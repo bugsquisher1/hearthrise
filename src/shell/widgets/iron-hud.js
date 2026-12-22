@@ -5,4 +5,5 @@ export { ironMemberHtml, patchIronMember, actHero } from './iron-party.js';
 export { targetHtml, patchTarget } from './iron-target.js';
 export { ironFeedHtml, patchIronFeed, actIronFeed } from './iron-feed.js';
 export { ironAnalyzerHtml, patchIronAnalyzer, actIronAnalyzer } from './iron-analyzer.js';
+export { depthHtml, glowDepth, openDepthGuide } from './depth-glow.js';
 export { dockHtml } from '../iron-dock.js';

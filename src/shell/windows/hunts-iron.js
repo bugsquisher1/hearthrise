@@ -5,13 +5,13 @@
 // ground's page (./hunt-iron-page.js). ./hunts.js loads this module with its stylesheet (src/styles/hunts-iron.css) the first time the window
 // opens with the switch on, and stays the window's one owner: it picks, asks, sends and says why. This module draws what it is handed.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/depth.js';
 import { rows, text, cls, prop, attr, element, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, withSeps } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { fitWords, adviceTag, adviceOf } from '../hunt-list.js';
-import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { heldOn, tallyLine } from '../../session/tally-sections.js';
 import { rowLines } from '../live-events-view.js';
 import { patchParts } from '../goto.js';
@@ -23,10 +23,12 @@ import { PARTY } from '../../data/party.js';
 import { foldRows, pastWords, lowRows, PAST } from './hunt-fold.js';
 import { chartHtml, patchChart, chartRegionOf, regionOf } from './hunt-chart.js';
 import { ironPageHtml } from './hunt-iron-page.js';
+import { modeBest } from './depth-bits.js';
 import { faceHtml, patchFace, fitSay } from './hunt-iron-face.js';
 
 export { patchIronGround, patchHeroes, patchTabs, packLine } from './hunt-iron-page.js';
-export { ironFacts } from './hunt-facts.js';
+export { ironFacts, riskHtml } from './hunt-facts.js';
+export { patchDepth, actDepth } from './hunts-depth.js';
 
 /** The window, built once per opening. `v`: { foot, doors }, hunts.js's own presses. */
 export function ironWindowHtml(v) {
@@ -55,7 +57,7 @@ export function regionPick(cs, list, region) {
 }
 
 /**
- * The list, the recommendation over it, the map and the party strip. `v`: { list, level, rec, step, kept, stay, tally, party, size, lead, busy } as
+ * The list, the recommendation over it, the map and the party strip. `v`: { list, level, rec, step, kept, stay, tally, bests, size, lead, busy } as
  * hunts.js reads them: `lead` the line over the list, `busy` a hunt or a Rejoin holds the window (the recommendation gives way to that line).
  */
 export function patchGrounds(root, ctx, sc, v) {
@@ -65,16 +67,18 @@ export function patchGrounds(root, ctx, sc, v) {
   /* a hunt that runs is a fact in the recommendation's place; a leave on its way, a Rejoin and a member's place keep the line that says so */
   text(now, v.busy && !v.current ? v.lead : '');
   prop(now, 'hidden', !v.busy || !!v.current);
-  const est = rec.said && rec.row ? estimateOf(cs, rec.row.hunt) : null;
-  prop(box, 'hidden', !v.current && (v.busy || !est));
+  /* AN HOUR'S PAY IS THE HERO'S OWN RECORD (owner 2026-12-22): its best over a hunt of ten minutes, of the kind the party hunts; nothing before one */
+  const bestLine = (hunt) => { const b = modeBest(v.bests && v.bests.grounds[hunt], v.size > 1).best; return b && b.xpH > 0 ? t('depth.best_line', { xp: whole(b.xpH) }) : ''; };
+  const said = rec.said && !!rec.row;
+  prop(box, 'hidden', !v.current && (v.busy || !said));
   if (v.current) {
     text(box.children[0], t('hunts.current'));
     text(box.children[1], huntName(v.current));
     text(box.children[2], '');
-  } else if (est) {
+  } else if (said) {
     text(box.children[0], t('hunts.tag_right_level'));
     text(box.children[1], rec.row.name);
-    text(box.children[2], t(v.size > 1 ? 'hunts.rec_pay_each' : 'hunts.rec_pay', { xp: whole(est.xp), gold: whole(est.gold) }));
+    text(box.children[2], '');
   }
   const { near, far, past } = foldRows(here, level, v.kept, new Set([rec.row && rec.row.hunt, step && step.hunt]));
   const low = lowRows(past, v.stay), shut = !sc.pastOpen;
@@ -84,7 +88,7 @@ export function patchGrounds(root, ctx, sc, v) {
     patch: (li, r) => {
       if (r === PAST) { const b = li.firstElementChild; text(b, pastWords(low, !shut)); attr(b, 'aria-expanded', String(!shut)); return; }
       prop(li, 'hidden', r.hunt !== sc.pick && shut && low.includes(r));
-      const on = sc.pick === r.hunt, fit = fitWords(r, level), tag = adviceTag(r, rec, step), pay = estimateOf(cs, r.hunt), word = li.querySelector('.hi-fit');
+      const on = sc.pick === r.hunt, fit = fitWords(r, level), tag = adviceTag(r, rec, step), word = li.querySelector('.hi-fit');
       cls(li, 'is-picked', on);
       cls(li, 'is-sel', on);
       cls(li, 'is-past', !!fit && fit.tone === 'below');
@@ -94,7 +98,7 @@ export function patchGrounds(root, ctx, sc, v) {
       attr(li, 'data-hs-first', on);
       text(word, tag || fitSay(fit));
       attr(word, 'data-tone', tag ? 'rec' : fit ? fit.tone : null);
-      text(li.querySelector('.hw-hunt-pay'), pay && pay.xp > 0 ? t('hunts.f_per_h', { n: whole(pay.xp), unit: 'XP' }) : '');
+      text(li.querySelector('.hw-hunt-pay'), bestLine(r.hunt));
       prop(li.querySelector('.hi-next'), 'hidden', next !== r.hunt);
       patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(v.tally, r.hunt).map(tallyLine)));
       rows(li.querySelector('.hw-hunt-events'), rowLines(cs, r.hunt), {

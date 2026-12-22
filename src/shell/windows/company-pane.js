@@ -86,13 +86,11 @@ export function patchStance(det, ctx, o) {
      climbs no step past the band's top, so there Bold goes no deeper, the server's held step (or the open hunt's) against the ground's own top */
   const top = !!d && (live ? live.step >= DANGER_GROUNDS[o.hunt].topStep : heldAtTop(d, o.hunt));
   for (const b of box.querySelectorAll('[data-risk]')) {
-    const id = b.getAttribute('data-risk'), words = stanceWords(id, under, top), parts = words.split(' · ');
+    const id = b.getAttribute('data-risk'), words = stanceWords(id, under, top), parts = words.split(' · '), lines = b.querySelectorAll('small');
+    /* the new interface's plates carry their own words (hunt-facts.js riskHtml) */
+    if (!lines.length) continue;
     attr(b, 'aria-label', stanceName(id) + ': ' + words);
-    b.querySelectorAll('small').forEach((e, i) => text(e, parts[i] || ''));
-    /* the new interface says it under the press (hunt-facts.js riskHtml) */
-    const line = box.querySelector('[data-risk-line="' + id + '"]');
-    text(line, words);
-    if (line) cls(line, 'is-on', risk === id);
+    lines.forEach((e, i) => text(e, parts[i] || ''));
   }
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
     : [live && live.from !== live.risk ? t('hunts.stance_after') : '', later ? t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' '));

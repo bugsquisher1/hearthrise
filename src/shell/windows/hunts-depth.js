@@ -1,0 +1,137 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/hunts-depth.js — HUNTING DEPTH ON THE PICKED GROUND'S PAGE (?ui=iron; the owner-approved Hunts layout, 2026-12-22).
+//
+//   the hero's best XP/h and Profit/h there, once a hunt of ten minutes stands: recorded, never an estimate
+//   the ground cut open at Depths 1, 10 and 20; Last Hunt, Personal Best and Starting Depth; the 20-segment bar; what the Depth being read pays
+//   the Depth Guide's press, and the guide itself over the ground list and the map (./depth-guide.js, fetched the first time it opens)
+//   the fixed Hunting Risk's tooltips
+//
+// patchDepth(root, ctx, sc, v)   after every patch of the page. sc.guide, sc.gtab, sc.cmp, sc.stat: the guide's own place; sc.seen: the Depth being read
+// actDepth(sc, action, el, repage)  the section's and the guide's presses. None of them sends anything.
+// ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/depth.js';
+import { text, attr, cls, prop } from '../../render/paint.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { whole, gold } from '../../render/format.js';
+import { t } from '../../render/player-text.js';
+import { IK } from '../../render/iron-kit.js';
+import { LANG } from '../../data/lang.js';
+import { riskOn } from '../../session/danger-sections.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
+import { takeGuide } from '../depth-door.js';
+import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, depthTip, previewWords, hover, barHtml, endsHtml, mountBar, modeBest } from './depth-bits.js';
+import { drawScene, drawMark } from './depth-scene.js';
+import { riskTip } from './hunt-facts.js';
+
+export { modeBest };
+
+const stamp = new URL(import.meta.url).search;
+const GUIDE = bodyLoader(new URL('./depth-guide.js', import.meta.url).href + stamp, 'controls.loading',
+  lazySheet(new URL('../../styles/depth-guide.css', import.meta.url).href + stamp, 'depth-guide'));
+
+/* the three readings, each with its mark on the bar */
+const READINGS = Object.freeze(['last', 'deep', 'start']);
+
+export function depthSectionHtml() {
+  return '<dl class="hf-rows hd-bests" hidden><div class="hf-row ik-row"><dt>' + esc(t('depth.best_xp')) + '</dt><dd></dd></div><div class="hf-row ik-row"><dt>' + esc(t('depth.best_profit')) + '</dt><dd data-tone="gold"></dd></div></dl>'
+    + '<section class="hd-depth" hidden><div class="hd-head">' + IK.sec(t('depth.head'), { attrs: { role: 'heading', 'aria-level': 4 } })
+    + IK.btn(t('depth.guide'), { act: 'depth-guide', cls: 'hd-guide', attrs: { 'aria-pressed': 'false' } }) + '</div>'
+    + '<canvas class="hd-scene" role="img"></canvas>'
+    + '<div class="hd-trip">' + READINGS.map((k) => '<div data-read="' + k + '"><span><canvas aria-hidden="true"></canvas><i></i></span><b></b></div>').join('') + '<div data-read="view"><span><i></i></span><b></b></div></div>'
+    + barHtml() + endsHtml()
+    + '<div class="hd-read"><span><i></i><b></b></span>' + ROWS.map(([, word, k]) => '<span data-k="' + k + '"><i>' + esc(t(word)) + '</i><b></b></span>').join('') + '</div></section>';
+}
+
+const FRESH = new WeakSet();   // a window's root already met: a new opening starts on the map
+const HELD = new WeakMap();    // the section -> { f, sc, ctx } its listeners read
+
+/** `v`: { r (huntRows row), level, party, bests }. */
+export function patchDepth(root, ctx, sc, v) {
+  const cs = ctx.character, hunt = v.r.hunt, det = root.querySelector('.hw-hunt-detail'), box = det.querySelector('.hd-depth');
+  const f = depthFacts(cs, hunt, v), risk = riskOn(cs, hunt);
+  if (!FRESH.has(root)) { FRESH.add(root); sc.guide = false; sc.records = null; }
+  if (takeGuide(cs, hunt)) { sc.gtab = null; openGuide(sc, f); }
+  if (sc.seen && sc.seen.hunt !== hunt) sc.seen = null;
+  const { best } = modeBest(v.bests && v.bests.grounds[hunt], !!v.party && v.party.seats.length > 1), bests = det.querySelector('.hd-bests'), rows = bests.querySelectorAll('.hf-row');
+  [[best && best.xpH > 0 ? whole(best.xpH) : ''], [best && best.balanceH > 0 ? gold(best.balanceH) : '']].forEach(([say], i) => { text(rows[i].lastElementChild, say); prop(rows[i], 'hidden', !say); });
+  prop(bests, 'hidden', !(best && (best.xpH > 0 || best.balanceH > 0)));
+  prop(box, 'hidden', !f);
+  wireRisks(det, { ctx, v, risk });
+  if (f) patchSection(box, ctx, sc, hunt, f);
+  attr(box.querySelector('.hd-guide'), 'aria-pressed', String(!!sc.guide && !!f));
+  const open = !!f && !!sc.guide;
+  cls(root, 'is-guide', open && !!GUIDE.body);
+  if (open && !GUIDE.body) { GUIDE.load(() => ctx.refresh('hunts')); return; }
+  if (GUIDE.body) GUIDE.body.patchGuide(root, ctx, sc, open ? { ...v, f, risk } : null);
+}
+
+function patchSection(box, ctx, sc, hunt, f) {
+  const first = !HELD.has(box);
+  HELD.set(box, { f, sc, ctx });
+  if (first) hover(box.querySelector('.hd-read'), () => { const h = HELD.get(box); return tipCard(t('depth.tip_title'), t('depth.tip_sub'), tipLine(t('depth.tip_rows')) + tipLine(previewWords(h.f))); });
+  /* a hidden tab has no width: its picture waits for the tab */
+  const wide = Math.floor(box.clientWidth / 2);
+  if (wide < 80) return;
+  /* in a hunt the bar stands at the party's Depth now; before one, at the Depth the next hunt starts at */
+  const visited = f.last !== null, at0 = f.live && visited ? f.last : f.start, sel = sc.seen ? sc.seen.depth : 0, read = sel || (visited ? at0 : f.of);
+  const short = ctx.doc.defaultView.innerHeight < 900, sprite = featuredSprite(ctx.doc, hunt, () => ctx.refresh('hunts'));
+  const cv = box.querySelector('.hd-scene'), sig = [hunt, wide, short, f.levels.join(), !!sprite].join('|');
+  if (cv.getAttribute('data-sig') !== sig) {
+    attr(cv, 'data-sig', sig);
+    drawScene(cv, wide, short ? 64 : 70, { hunt, left: Math.min(59, Math.round(wide * 0.27)), sprite, pay: [1, 10, f.of].map((d) => f.factors.loot[d - 1]) });
+  }
+  attr(cv, 'aria-label', t('depth.scene_aria', { ground: ctx.doc.defaultView ? box.closest('.hw-hunt-detail').querySelector('.hw-hd-name').textContent : '', of: f.of }));
+  const cell = (k, label, n) => {
+    const el = box.querySelector('[data-read="' + k + '"]'), mark = el.querySelector('canvas');
+    prop(el, 'hidden', n === null);
+    if (n === null) return;
+    if (mark && !mark.dpDrawn) { mark.dpDrawn = true; drawMark(mark, k); }
+    text(el.querySelector('i'), t(label)); text(el.querySelector('b'), ofDepths(n));
+  };
+  cell('last', f.live ? 'depth.now' : 'depth.last', f.last);
+  cell('deep', 'depth.deep', visited ? f.deep : null);
+  cell('start', 'depth.start', f.live && visited ? null : f.start);
+  cell('view', 'depth.previewing_depth', visited ? null : read);
+  const say = (d) => {
+    const at = d || read, line = box.querySelector('.hd-read');
+    if (!visited) text(box.querySelector('[data-read="view"] b'), ofDepths(at));
+    text(line.querySelector('i'), t(visited ? 'depth.previewing' : 'depth.multipliers'));
+    text(line.querySelector('b'), t('depth.at', { n: at }));
+    for (const [, , k] of ROWS) text(line.querySelector('[data-k="' + k + '"] b'), times(f.factors[k][at - 1]));
+  };
+  say(0);
+  const bar = box.querySelector('.dp-bar'), key = [wide, at0, f.deep, f.last, sel, visited, LANG()].join('|');
+  const o = { w: wide, start: at0, deep: f.deep || 0, last: f.last || 0, sel: sel || (visited ? 0 : f.of), at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))),
+    pick: (d) => { sc.seen = sc.seen && sc.seen.depth === d ? null : { hunt, depth: d }; patchSection(box, ctx, sc, hunt, f); } };
+  if (bar.dpKey === key && bar.dpBar) { bar.dpBar.o = o; if (bar.dpBar.hover) say(bar.dpBar.hover); return; }
+  bar.dpKey = key;
+  mountBar(bar, o);
+}
+
+/* the guide opens comparing the Depth the next hunt starts at with the deepest reached, or Depth 1 with Depth 20 on a ground never hunted */
+function openGuide(sc, f) {
+  sc.guide = true; sc.records = null;
+  if (!f) return;
+  /* where the party stands (in a hunt) or would start, against the next Depth or the deepest it has reached; a ground never hunted: both ends */
+  const from = Math.min(f.live && f.last !== null ? f.last : f.start, f.of - 1);
+  sc.cmp = f.last === null ? [1, f.of] : [from, Math.max(from + 1, f.deep || 0)];
+}
+
+/** The presses: the guide, its leaves, and the way back. True when it was one. */
+export function actDepth(root, ctx, sc, action, el, repage) {
+  if (action === 'depth-guide' && !sc.guide) { const h = HELD.get(root.querySelector('.hd-depth')); openGuide(sc, h && h.f); }
+  else if (action === 'depth-guide' || action === 'depth-map') sc.guide = false;
+  else if (action === 'depth-tab') sc.gtab = el.getAttribute('data-tab');
+  else return false;
+  repage();
+  return true;
+}
+
+/* each Risk's lines and what it costs, over its press in the page's fixed foot */
+const RISKED = new WeakMap();
+function wireRisks(det, held) {
+  const foot = det.querySelector('.hf-risk'), was = RISKED.has(foot);
+  RISKED.set(foot, held);
+  if (!was) for (const b of foot.querySelectorAll('[data-risk]')) hover(b, () => { const h = RISKED.get(foot); return riskTip(b.getAttribute('data-risk'), det); });
+}

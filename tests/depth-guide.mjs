@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+// tests/depth-guide.mjs — THE DEPTH GUIDE SAYS WHAT THE ENGINE DOES, AND DEPTH LIGHTS ONCE (?ui=iron, 2026-12-22).
+//
+//   DG-1  every multiplier is 1.00 at Depth 1 and more than that at Depth 20, for 1 to 4 heroes on every Depth ground; the Risk lines are the engine's
+//   DG-2  a pack's size and respawn on the Creatures tab are the ones the engine pulls for that party, never the ground as built
+//   DG-3  a retreat lands no deeper than it started, a death on Bold no deeper than a retreat, and the next hunt no deeper than the last
+//   DG-4  the server's recent hunts are read whole or dropped: a broken row never reaches the page, and no answer is null, not an empty list
+//   DG-5  the plate's glow: the first advance and the first retreat of an account, once each, only inside one hunt, and only once the server has
+//         said what the account has seen
+//   DG-6  a click on Depth asks for the guide on the ground being hunted, once, and an ended hunt asks for nothing
+//
+// Run: node tests/depth-guide.mjs            green only when every rule holds
+//      node tests/depth-guide.mjs --mutate   each rule bites: every planted fault below must turn it red by name
+// mutant-anchors: src/shell/depth-math.js, src/session/hunt-records.js, src/shell/widgets/depth-glow.js, src/shell/depth-door.js
+//
+// ci-step: client-guards | Depth guide - the engine's own numbers, and a glow once an account
+// ci-run: node tests/depth-guide.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/depth-guide.mjs --mutate
+import { cp, readFile, writeFile, rm, mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+async function rules(base) {
+  const fails = [], bad = (id, what, v) => fails.push(id + ' ' + what + ' ' + JSON.stringify(v));
+  const at = (p) => import(pathToFileURL(join(base, p)).href);
+  const M = await at('src/shell/depth-math.js'), { DANGER_GROUNDS, DANGER, RISKS, HOLDER, DEPTHS } = await at('src/data/danger.js');
+  const { HUNT_GROUNDS } = await at('src/data/hunt-grounds.js'), { dangerDial } = await at('src/core/hunt/danger.js');
+
+  for (const [hunt, d] of Object.entries(DANGER_GROUNDS)) for (const n of [1, 2, 3, 4]) {
+    const f = M.factorsOf(hunt, Array(n).fill(d.refLevel || d.entryLevel || 20));
+    for (const [k, v] of Object.entries(f || {})) if (v.length !== DEPTHS || v[0] !== 1 || !(v[DEPTHS - 1] > 1) || v.some((x) => !(x > 0) || !Number.isFinite(x))) bad('DG-1', hunt + ' ' + k + ' for ' + n, v.map((x) => +x.toFixed(2)));
+    const p = M.packsOf(hunt, n), top = dangerDial(HUNT_GROUNDS[hunt], d.topStep, n).pull[0];
+    if (!p || p.max < top || p.min > p.max || p.respawnS * 1000 !== DANGER.respawnMs) bad('DG-2', hunt + ' for ' + n, [p, top]);
+  }
+  for (const id of ['careful', 'steady', 'bold']) {
+    const l = M.linesOf(id), r = RISKS[id], out = (r.breakOff === false ? r.lastPm : r.fallPm) / 10;
+    if (l.retreat !== out || l.advance !== r.cleanPm / 10 || l.tankAdvance !== r.cleanPm * HOLDER.linePm / 10000) bad('DG-1', id + ' lines', l);
+  }
+  for (const hunt of Object.keys(DANGER_GROUNDS)) for (const depth of [1, 5, 10, 15, 20]) {
+    const l = M.landing(hunt, depth);
+    if (l.back[1] > depth || l.dead[1] > l.back[1] || l.next > depth || l.dead[0] < 1) bad('DG-3', hunt + ' from ' + depth, l);
+  }
+
+  const { recordsOf } = await at('src/session/hunt-records.js'), row = { at: 'x', mode: 'party', risk: 'bold', ms: 5, end: 10, deep: 20, xp_h: 7, profit_h: -3 };
+  const got = recordsOf({ ok: true, hunts: [row, null, { ...row, mode: 'raid' }, { ...row, ms: -1 }, { ...row, risk: 'mad', xp_h: null }] });
+  if (!got || got.length !== 2 || got[0].profitH !== -3 || got[0].xpH !== 7 || got[1].risk !== null || got[1].xpH !== null) bad('DG-4', 'the rows read', got);
+  if (recordsOf(null) !== null || recordsOf({ ok: false, hunts: [] }) !== null) bad('DG-4', 'no answer reads as no hunts', 0);
+
+  const G = await at('src/shell/widgets/depth-glow.js'), { AccountCoach } = await at('src/session/account-coach.js');
+  const plate = () => ({ a: {}, getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; } });
+  const tick = () => new Promise((r) => setTimeout(r, 0)), glow = (el) => el.getAttribute('data-glow');
+  const walk = async (cs, el, steps) => { const seen = []; for (const [key, depth] of steps) { G.glowDepth(el, cs, key, depth); await tick(); seen.push(glow(el)); el.removeAttribute('data-glow'); } return seen.join(); };
+  const coach = new AccountCoach(null), cs = { accountCoach: coach }, one = await walk(cs, plate(), [['a', 4], ['a', 5], ['a', 6], ['a', 3], ['a', 2], ['b', 9]]);
+  if (one !== ',advance,,retreat,,') bad('DG-5', 'one hunt lights', one);
+  const other = await walk({ accountCoach: coach }, plate(), [['c', 1], ['c', 2], ['c', 1]]);
+  if (other !== ',,') bad('DG-5', 'another hero of the account lights again', other);
+  if (G.depthMove({ key: 'a', depth: 3 }, { key: 'b', depth: 9 }) !== null) bad('DG-5', 'the next hunt\'s first Depth counts as an advance', 0);
+  const deaf = new AccountCoach({ rpc: async () => { throw new Error('offline'); } }), dark = await walk({ accountCoach: deaf }, plate(), [['a', 1], ['a', 2]]);
+  if (dark !== ',' || deaf.read.size) bad('DG-5', 'it lights before the server has said what was seen', dark);
+
+  const { takeGuide } = await at('src/shell/depth-door.js'), asked = [];
+  const out = () => ({ character: cs, wm: { openTab: (...a) => asked.push(a.join()) }, refresh: () => {} });
+  cs.read = (k) => (k === 'hunt' ? { session_id: 's', hunt_id: 'mill_cellar', ended: true } : undefined); G.openDepthGuide(out());
+  cs.read = (k) => (k === 'hunt' ? { session_id: 's', hunt_id: 'mill_cellar', ended: false } : undefined); G.openDepthGuide(out());
+  if (asked.join() !== 'hunts,mill_cellar' || takeGuide(cs, 'the_sewer') || !takeGuide(cs, 'mill_cellar') || takeGuide(cs, 'mill_cellar')) bad('DG-6', 'the ask', asked);
+  return fails;
+}
+
+const MUTANTS = [
+  ['DG-1', 'src/shell/depth-math.js', 'over = (v) => v.map((x) => x / v[0])', 'over = (v) => v.map((x) => x / v[1])'],
+  ['DG-2', 'src/shell/depth-math.js', 'respawnS: DANGER.respawnMs / 1000', 'respawnS: HUNT_GROUNDS[hunt].respawnMs / 1000'],
+  ['DG-3', 'src/shell/depth-math.js', 'Math.max(stepsOf(hunt).open, s - by)', 'Math.max(stepsOf(hunt).open, s + by)'],
+  ['DG-4', 'src/session/hunt-records.js', "&& nat(h.ms) !== null)", ')'],
+  ['DG-5', 'src/shell/widgets/depth-glow.js', '|| was.key !== now.key ', ''],
+  ['DG-5', 'src/shell/widgets/depth-glow.js', 'if (!ok || held', 'if (held'],
+  ['DG-6', 'src/shell/depth-door.js', '  WISH.delete(cs);\n', ''],
+];
+
+if (process.argv.includes('--mutate')) {
+  let missed = (await rules(ROOT)).length ? 1 : 0;
+  if (missed) console.log('✗ the clean tree is red: no proof');
+  for (const [id, file, from, to] of missed ? [] : MUTANTS) {
+    const dir = await mkdtemp(join(tmpdir(), 'depth-guide-'));
+    try {
+      await cp(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
+      const was = await readFile(join(dir, file), 'utf8');
+      const planted = was.includes(from);
+      await writeFile(join(dir, file), was.replace(from, to));
+      const hit = planted && (await rules(dir)).some((f) => f.startsWith(id + ' '));
+      if (!hit) missed++;
+      console.log((hit ? '✓ caught: ' : '✗ ' + (planted ? 'ESCAPED' : 'HARNESS, anchor not found') + ': ') + id + ' ' + file);
+    } finally { await rm(dir, { recursive: true, force: true }); }
+  }
+  process.exit(missed ? 1 : 0);
+}
+const fails = await rules(ROOT);
+for (const f of fails) console.log('✗ ' + f.slice(0, 400));
+console.log(fails.length ? '✗ depth-guide: ' + fails.length + ' red' : '✓ depth-guide: the guide says what the engine does, and Depth lights once an account');
+process.exit(fails.length ? 1 : 0);

@@ -145,6 +145,13 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en factions.said_venn_swap': ['we-voice', 'Venn speaks for the company: a character in the world'],
   'en panes.i_clicked_leave_hunt_and_the_screen': ['i-voice', 'the example in the bug report box: the player is the one speaking'],
   /* second-person: a line that names the player because it must, each by name (Tyler 2026-12-21: errors and warnings keep the sentence they need) */
+  'en hunts.fit_under': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
+  'en depth.tip_preview': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
+  'en depth.tip_preview_one': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
+  'en depth.weakest': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
+  'en depth.wisely': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
+  'en depth.above': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
+  'en depth.ideal': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en clan.invite_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en clan.removed_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en shop.offer_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],

@@ -2217,6 +2217,12 @@ jobs:
         run: |
           node tests/credits.mjs
           node tools/mutant-gate.mjs node tests/credits.mjs --selftest
+      # tests/depth-guide.mjs
+      - name: Depth guide - the engine's own numbers, and a glow once an account
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/depth-guide.mjs
+          node tools/mutant-gate.mjs node tests/depth-guide.mjs --mutate
       # tests/door-aware-waits.mjs
       - name: Door-aware waits - a page test waits for a window through waitWin, never on data-hs-built alone
         if: ${{ !cancelled() }}

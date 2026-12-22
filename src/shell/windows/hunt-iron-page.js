@@ -2,7 +2,7 @@
 // src/shell/windows/hunt-iron-page.js — THE PICKED GROUND'S PAGE UNDER THE NEW INTERFACE (?ui=iron, src/render/ui-skin.js).
 //
 // The owner-approved Hunts prototype's page (2026-12-22): the ground's name over its region and Levels, then four tabs over one scroll box.
-//   Overview      its theme, what is on there now, any warning, and the stat block (./hunt-facts.js: who may enter, the Risk, a death, the pay)
+//   Overview      any warning, Hunting Depth (./hunts-depth.js), its theme, what is on there now, and the stat block (./hunt-facts.js)
 //   Creatures     each in a recessed socket: its Level, how common it is, and what it casts or carries
 //   Loot          Rare Drops, Equipment and Materials, each with its chance per kill. Loot with no use but its price is left out
 //   Preparation   what each hero going carries, what the store sells once that is gone, and the hunt's own choices
@@ -31,10 +31,12 @@ import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
 import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
 import { PORTRAIT_DIR } from '../../render/creature-sprite.js';
-import { depthHtml, wantArt, paintSprite, patchDo } from './hunt-detail.js';
+import { wantArt, paintSprite, patchDo } from './hunt-detail.js';
 import { beforeLines, storeBuysOf } from '../hunt-go.js';
 import { factsHtml, patchRows } from './hunt-facts.js';
+import { depthSectionHtml } from './hunts-depth.js';
 import { faceHtml, patchFace, fitSay } from './hunt-iron-face.js';
+import { packsOf } from '../depth-math.js';
 import { regionOf } from './hunt-chart.js';
 
 export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepare']);
@@ -51,9 +53,9 @@ export function ironPageHtml(v) {
     + '<nav class="hw-hd-tabs" role="tablist">' + PAGE_TABS.map((k) => '<button type="button" role="tab" class="hw-hd-tab" data-hs-act="hd-tab" data-tab="' + k + '" aria-selected="false">'
       + esc(t('hunts.tab_' + k)) + '</button>').join('') + '</nav>'
     + '<div class="hw-hd-page" data-tab="overview">'
-    + pane('overview', '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
-      + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-warn"></p><p class="hw-hunt-party" hidden></p>' + factsHtml())
-    + pane('creatures', '<ul class="hi-mons"></ul><p class="hi-note hw-hunt-facts"></p><p class="hi-note hw-hd-bigpull" hidden></p>' + depthHtml())
+    + pane('overview', '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
+      + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
+    + pane('creatures', '<ul class="hi-mons"></ul><p class="hi-note hw-hunt-facts"></p><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', LOOT_HEADS.map(([k, id]) => '<section class="hi-loot" data-loot="' + k + '">' + h4(id) + '<ul class="hi-drops"></ul></section>').join('')
       + '<p class="hi-note">' + esc(t('hunts.loot_foot')) + '</p><p class="hi-note hw-hunt-traits"></p>')
     + pane('prepare', '<p class="hi-note hw-hunt-pack"></p><div class="hi-heroes"></div>'
@@ -97,9 +99,11 @@ const monHtml = (m, hunt) => '<li class="hi-mon" data-monster="' + esc(m.id) + '
 const dropHtml = (glyphs, x, rare) => '<li class="hi-drop" data-item="' + esc(x.id) + '"><span class="ik-sock' + (rare ? ' r-rare' : '') + '">' + itemIconHtml(glyphs, x.id) + '</span>'
   + '<span class="hi-drop-main"><b class="hi-drop-name' + (rare ? ' is-rare' : '') + '"></b><small class="hi-drop-by"></small></span><span class="hi-drop-odds"></span></li>';
 
-/** "6 packs of 2–4 and a boss. Respawn in 90s." Pure. */
-export const packLine = (r) => t(r.boss ? 'hunts.pack_line_boss' : 'hunts.pack_line', { count: r.packs, secs: r.respawnS,
-  size: r.packMin === r.packMax ? String(r.packMin) : t('hunts.pack_size', { min: r.packMin, max: r.packMax }) });
+/** "6 packs of 7–8 and a boss. Respawn in 15s.", as the engine sizes a pack for `heroes` on the Depth scale; elsewhere the ground's own row. Pure. */
+export function packLine(r, heroes = 1) {
+  const p = packsOf(r.hunt, heroes) || { min: r.packMin, max: r.packMax, respawnS: r.respawnS };
+  return t(r.boss ? 'hunts.pack_line_boss' : 'hunts.pack_line', { count: r.packs, secs: p.respawnS, size: p.min === p.max ? String(p.min) : t('hunts.pack_size', { min: p.min, max: p.max }) });
+}
 
 /** A drop's odds a kill: a percentage from 1%, "1 in 667" under it (HEARTHRISE-LANGUAGE-GUIDE.md section 4). Pure. */
 export const oddsWords = (p) => (p > 0 && p < 0.01 ? t('hunts.odds_in', { n: whole(Math.round(1 / p)) }) : chance(p));

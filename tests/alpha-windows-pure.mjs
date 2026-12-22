@@ -562,14 +562,10 @@ async function planRules(base) {
     const steady = HF.groundFacts({ ...base27, risk: 'steady' }), bold = HF.groundFacts({ ...base27, risk: 'bold' }), even = HF.groundFacts({ ...base27, risk: 'bold', cut: 500 });
     if (!/f_party_eligibility=! 1\/2/.test(read(steady.entry))) bad('a seat under the ground still counts in range', read(steady.entry));
     if (!/f_death=None/.test(read(steady.death)) || /f_xp_loss|f_skill_loss/.test(read(steady.death))) bad('Steady threatens a death', read(steady.death));
-    if (!/f_death=Yes \| f_xp_loss=Up to 6,000 XP\* \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=! 1\/2/.test(read(bold.death))) bad('Bold\'s penalty reads', read(bold.death));
+    if (!/f_death=Possible \| f_xp_loss=Up to 6,000 XP\* \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=! 1\/2/.test(read(bold.death))) bad('Bold\'s penalty reads', read(bold.death));
     if (!/f_xp_loss=Up to 3,000 XP\* \| f_skill_loss=3% of/.test(read(even.death))) bad('Blessings cut only one of the losses', read(even.death));
-    if (steady.hunting.length || steady.est) bad('a ground the server has not measured shows an estimate', steady.hunting);
-    const paid = (est) => read(HF.groundFacts({ ...base27, risk: 'steady', est }).hunting), pays = { open: 1, xp: 900, gold: 500 };
-    if (!/ir_cost_h=120 gp \| an_hero_profit=380 gp$/.test(paid({ ...pays, cost: 120 })) || !/an_hero_profit=−100 gp$/.test(paid({ ...pays, cost: 600 }))) bad('the supply cost and profit read', [paid({ ...pays, cost: 120 }), paid({ ...pays, cost: 600 })]);
-    const nets = [120, undefined].map((cost) => HF.groundFacts({ ...base27, risk: 'steady', est: { ...pays, cost } }).net);
-    if (nets.join() !== 'true,false') bad('the footnote says the costs are left out beside a profit', nets);
-    if (/ir_cost_h|an_hero_profit/.test(paid(pays))) bad('a cost the server is not sure of is shown', paid(pays));
+    /* what an hour pays is a player's own record, never an estimate beside a ground (Tyler 2026-12-22) */
+    if (Object.keys(steady).some((k) => /hunting|est|net/.test(k))) bad('a ground\'s facts carry an estimate', Object.keys(steady));
     /* the guide's voice under the switch (play-through 2026-12-22): the Level XP share is a row of the Party block with its rule in the tooltip,
        never "Hale's Level XP share: 36% (far under Level 25)" over it; the party's warning says it was told, and the press says Enter Anyway */
     { const moss = all.find((x) => x.hunt === 'mosslight_glade'), duo = { me: 0, isLeader: true, seats: [{ seat: 0, name: 'Marlow', level: 25 }, { seat: 1, name: 'Hale', level: 10 }] };
@@ -581,9 +577,12 @@ async function planRules(base) {
         const ask = enterAskOf({ r: moss, party: duo, level: 25, risk: 'steady', free: [], full: [] });
         if (!ask || !/Party notified\.$/.test(ask.words) || /again/i.test(ask.words)) bad('the party\'s warning under the switch reads', ask && ask.words);
       } finally { globalThis.document = was; } }
-    const line = (id) => String((RISKS[id].breakOff === false ? RISKS[id].lastPm : RISKS[id].fallPm) / 10);
-    for (const id of ['careful', 'steady', 'bold']) if (!HF.riskWords(id).includes(' ' + line(id) + '%')) bad(id + ' does not name the engine\'s line', HF.riskWords(id));
-    if (!HF.riskWords('steady').includes(String(RISKS.steady.fallPm * HOLDER.linePm / 10000) + '%') || !/can die/.test(HF.riskWords('bold')) || HF.riskWords(null) !== '') bad('the Risk lines read', HF.riskWords('steady'));
+    const { linesOf } = await imp('src/shell/depth-math.js');
+    for (const id of ['careful', 'steady', 'bold']) {
+      const at = linesOf(id), own = (RISKS[id].breakOff === false ? RISKS[id].lastPm : RISKS[id].fallPm) / 10;
+      if (at.retreat !== own || !HF.riskHtml().includes(at.retreat + '% HP')) bad(id + ' does not name the engine\'s line', [at, own]);
+    }
+    if (linesOf('steady').tankRetreat !== RISKS.steady.fallPm * HOLDER.linePm / 10000) bad('the tank\'s line reads', linesOf('steady'));
     const odds = [0.42, 0.014, 0.01, 0.0015, 0].map(PG.oddsWords).join(' '), time = [43200000, 9300000, 2700000].map(HI.staminaWords).join(' ');
     if (odds !== '42% 1.4% 1% 1 in 667 0%') bad('the odds read', odds);
     if (time !== '12h 2h 35m 45m') bad('Stamina reads', time);

@@ -31,7 +31,7 @@
 //   P6 packed supplies .. M30 (a hunt's bag is unreachable from list and Storage)
 //   P7 per-account caps . M18 (open + new-a-day across heroes) and M14 (gold a day)
 //   #3 lock order ....... M27 (source order on every body; the §9 copy refuses too)
-//   MKT-HISTORY-INDEX ... M31 (the account's history is read from its market rows alone, 1352; the same answer with and without)
+//   MKT-HISTORY-INDEX ... M31 (the account's history, 1352, and its 30-day sums, 1550, are read from its market rows alone; the same answer with and without)
 //   S-124 the ceiling ... M23b (no unit lists over what one account may spend, receive or trade in a day: it could never sell)
 //
 // ── WHAT THIS FILE DOES NOT PROVE ───────────────────────────────────────
@@ -45,7 +45,7 @@
 // A mutant the migration's own §9 refuses to install counts as CAUGHT (a broken
 // market that cannot be installed is the strongest outcome); every other mutant must
 // be caught by a leg here. A mutation nothing catches is SLIPPED and exits 1.
-// mutant-anchors: supabase/migrations/2027-01-12-market-account.sql supabase/migrations/2027-02-13-market-eligibility.sql supabase/migrations/1289-market-ceiling-day-cap.sql supabase/migrations/1352-market-history-index.sql
+// mutant-anchors: supabase/migrations/2027-01-12-market-account.sql supabase/migrations/2027-02-13-market-eligibility.sql supabase/migrations/1289-market-ceiling-day-cap.sql supabase/migrations/1352-market-history-index.sql supabase/migrations/1550-market-trait-filter.sql
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';
@@ -60,6 +60,7 @@ const MIG = '2027-01-12-market-account.sql';
 const ELIGIBLE = '2027-02-13-market-eligibility.sql';
 const CEILING = '1289-market-ceiling-day-cap.sql';
 const HISTORY = '1352-market-history-index.sql';
+const SUMS = '1550-market-trait-filter.sql';
 
 /* ── THE MUTATION CATALOGUE ─────────────────────────────────────────────────
    Each plants a real defect in the migration's text. `pairs` when a rule is stated
@@ -221,6 +222,11 @@ const MUTATIONS = {
     why: "the history's index holds the shop's rows, not the market's: every sign-in reads the account's whole month of ledger again",
     pairs: [["  where kind = 'trade' and intent like 'market\\_%';", "  where kind = 'shop' and intent like 'market\\_%';"],
       ['do $chk$\ndeclare v_def', 'create or replace function pg_temp.hr_history_check_off() returns void language plpgsql as $chk$\ndeclare v_def']],
+  },
+  sums_read_every_gold_row: {
+    file: SUMS,
+    why: "S-170: the 30-day sums ask in other words than the market index's, so every sign-in reads the account's whole month of gold rows",
+    pairs: [["and intent like 'market\\_%'   -- player_ledger_market_idx", '-- player_ledger_market_idx']],
   },
   ceiling_past_day_cap: {
     file: CEILING,
@@ -1194,15 +1200,22 @@ async function run(mutate) {
 
   // ══ M31 · MKT-HISTORY-INDEX: A LONG LEDGER DOES NOT SLOW "MY LISTINGS" (1352, 2026-12-19: 90 ms a call on production) ════
   await leg(async () => {
-    if (mutate && MUTATIONS[mutate].file !== HISTORY) return;   // an older file's mutant stops before 1352
+    if (mutate && ![HISTORY, SUMS].includes(MUTATIONS[mutate].file)) return;   // an older file's mutant stops before 1352
     await q(`insert into public.player_ledger (user_id, slot, kind, intent, gold, at)
-             select $1::uuid, 0, 'shop', 'm31_filler', 0, now() - (g * interval '2 minutes') from generate_series(1, 20000) g`, [A]);
+             select $1::uuid, 0, 'shop', 'm31_filler', 1, now() - (g * interval '2 minutes') from generate_series(1, 20000) g`, [A]);
     await db.exec('analyze public.player_ledger');
     const src = (await one("select prosrc s from pg_proc where oid = 'public.hr_market_mine(uuid,integer)'::regprocedure")).s;
     const at = src.indexOf('from (select at, slot, intent'), end = src.indexOf(') h;', at);
     ok(at > 0 && end > at, 'M31: the history read is not where this leg looks for it');
     const plan = JSON.stringify(await q('explain ' + src.slice(at + 6, end).replace('v_uid', `'${A}'::uuid`)));
     ok(/player_ledger_market_idx/.test(plan), `M31: the history is not read from the account's market rows: ${plan.slice(0, 400)}`);
+    /* 1352's own mutant stops before the sums exist */
+    const s0 = src.indexOf("coalesce(sum(case when intent like 'market"), s1 = src.indexOf(';', s0), sums = src.slice(src.lastIndexOf('select', s0), s1);
+    ok(s0 > 0 || (mutate && MUTATIONS[mutate].file === HISTORY), 'M31: the 30-day sums are not where this leg looks for them');
+    if (s0 > 0) {
+      const p2 = JSON.stringify(await q('explain ' + sums.replace('into v_totals', '').replace('v_uid', `'${A}'::uuid`)));
+      ok(/player_ledger_market_idx/.test(p2), `M31: the 30-day sums are not read from the account's market rows: ${p2.slice(0, 400)}`);
+    }
     const timed = async () => { await gate(); const t = performance.now(); const r = await mine(A); return { r, ms: performance.now() - t }; };
     await timed();
     const fast = await timed();

@@ -38,7 +38,7 @@ function draw(){const s=ST.t,sk=T.skill,L=LV[sk],run=s==='running'||T.run,active
   if(has)ge.appendChild(btn('Use',()=>{T.held[sk][size]=0;ST.t='item';draw_()},{off:lock}));else if(T.buying)ge.append(btn('Buy',()=>{T.buying=0;(T.held[sk]=T.held[sk]||{})[size]=1;T.today=(T.today||0)+1;draw_()},{sel:1}),btn('Cancel',()=>{T.buying=0;draw_()}));
   else ge.appendChild(btn(`Buy for ${fmt(PRICE[size])} gp`,()=>{T.buying=1;draw_()},{off:purse<PRICE[size]||s==='limit'}))}
  b.appendChild(ge);
- const sub=s==='limit'?'Daily limit reached. Resets at 6:00 PM.':!active&&!has&&purse<PRICE[size]?`Requires ${fmt(PRICE[size]-purse)} gp more.`:'';if(sub)b.appendChild(el('p','why',sub));
+ const sub=s==='limit'?'Daily limit reached. Resets at 6:00 PM.':!active&&!has&&purse<PRICE[size]?`Missing Gold: ${fmt(PRICE[size]-purse)} gp`:'';if(sub)b.appendChild(el('p','why',sub));
  b.appendChild(el('div','grow'));const ft=el('div','foot2');ft.style.alignItems='center';const why=WHYS[s];ft.appendChild(el('div','g grow',why?`<p class="why">${why}</p>`:`<span class="dim">${run?'Training continues offline.':'Gold'}</span> ${run?'':`<b class="gold">${fmt(purse)} gp</b>`}`));
  if(s==='party')ft.appendChild(btn('Leave Party',()=>{ST.t='ready';draw_()}));
  const stop=run&&btn('Stop Training',()=>{T.run=0;ST.t='ready';draw_()});if(stop&&!home)HK.hover(stop,()=>TIP('Stop Training','The hour already paid for is not refunded.'));ft.appendChild(run?stop:btn(home?'Start Training':`Start Training (${fmt(f)} gp/h)`,()=>{T.run=1;draw_()},{off:!!why}));b.appendChild(ft)}

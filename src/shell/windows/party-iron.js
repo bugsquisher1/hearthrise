@@ -269,7 +269,7 @@ function bonusHtml(c, card) {
   if (c.seats.length < 2 || !(PAY.partyPay > 1)) return '';
   const pct = (f) => '+' + Math.round((f - 1) * 100) + '%', two = banners(c.seats).length > 1, friend = two && PAY.friendPay > 0 ? 1 + PAY.friendPay : 0;
   const bit = (key, name, f, lines) => tipped(card(key, { name, sub: t(key === 'bonus' ? 'crew.bonus_who' : 'crew.coop_who'), rows: [[t('crew.level_xp'), pct(f), 'gain']], lines }), esc(name) + ' <b>' + esc(t('crew.bonus_v', { pct: pct(f) })) + '</b>', 'so-bonus');
-  return bit('bonus', t('crew.bonus'), PAY.partyPay, [t('crew.bonus_when'), t('crew.bonus_not')]) + (friend ? bit('coop', t('crew.coop'), friend, [t('crew.coop_when')]) : '');
+  return '<span class="so-bonuses">' + bit('bonus', t('crew.bonus'), PAY.partyPay, [t('crew.bonus_when'), t('crew.bonus_not')]) + (friend ? bit('coop', t('crew.coop'), friend, [t('crew.coop_when')]) : '') + '</span>';
 }
 
 const OUT = (ctx, cs) => { const o = partyOutOf(ctx.account, cs); return o ? o.own : []; };

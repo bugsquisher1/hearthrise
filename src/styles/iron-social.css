@@ -147,6 +147,7 @@
 :root[data-ui="iron"] .so-pips { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: 1px; }
 :root[data-ui="iron"] .so-pips > i { width: 8px; height: 8px; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-groove); }
 :root[data-ui="iron"] .so-pips > i.is-on { background: var(--k-ember-2); box-shadow: inset 0 0 0 2px var(--k-bronze); }
+:root[data-ui="iron"] .so-bonuses { display: flex; flex-direction: column; line-height: 17px; }
 :root[data-ui="iron"] .so-bonus { color: var(--k-label); }
 :root[data-ui="iron"] .so-bonus > b { margin-left: 6px; color: var(--k-gain); }
 :root[data-ui="iron"] :is(.so-seat-a, .so-seg, .so-gd, .so-row) .hh-tool { min-height: 0; font-size: var(--t-micro); line-height: 14px; padding: 0 5px 1px; }

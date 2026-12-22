@@ -33,6 +33,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { HUNTS, OPEN_HUNTS, CALLED_HUNTS, OPEN_HALL_HUNTS, TRAINING_HUNTS, TOWER_HUNTS } from '../src/data/hunts.js';
+import { WORLD_BOSS_HUNTS } from '../src/data/world-boss.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { isMain } from '../tests/_is-main.mjs';
 import { wholeViewOrRerun } from './pack/whole.mjs';
@@ -73,7 +74,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    1.6-1.85x): one hr_hunts row moves (wickstead band_min 8 -> 10, hr_hunt_below_range's warning); no spawn row moves. */
 /* 1220-wickstead-from-ten-hunts-catalogue is APPLIED history; 1252-new-grounds-hunts-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford re-cut 40-52 and the staged rows
    of Bellstone Cut, Hobb's Fell and the Saltings (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1245). */
-export const OUT_NAME = '1252-new-grounds-hunts-catalogue.generated.sql';
+/* 1252-new-grounds-hunts-catalogue is APPLIED history. THE WORLD BOSS'S ROOM (2026-12-22, src/data/world-boss.js) joins in 1563 with no spawn row, once
+   1562-world-boss.sql's door stands: a ground with no hr_hunts row reads as Level 0, so every check that takes "the lowest ground" took his closed room. */
+export const OUT_NAME = '1563-world-boss-hunts-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -106,7 +109,7 @@ export function huntRows(hunts, monsters) {
       /* A TRAINING DUMMY stands only on a training ground (src/data/training.js), and a training ground fields nothing else. */
       if ((m.dummy === true) !== !!h.train) throw new Error(`hunt ${h.id} spawn ${s.monster}: a dummy stands on a training ground, and only a dummy does`);
       /* (a keyed hall's boss is a boss row by design: src/data/boss-halls.js) */
-      for (const g of h.called === true || h.hall === true ? [] : GATE_KEYS) {
+      for (const g of h.called === true || h.hall === true || h.worldBoss === true ? [] : GATE_KEYS) {
         if (m[g] !== undefined && m[g] !== null && m[g] !== false) {
           throw new Error(`hunt ${h.id} spawn ${s.monster} carries its own gate (${g}); gated monsters are fought by declaration only`);
         }
@@ -120,12 +123,12 @@ export function huntRows(hunts, monsters) {
     if (!own(monsters, h.art)) throw new Error(`hunt ${h.id} art ${h.art} is not a monster id`);
     /* A called room's, a keyed hall's, a training ground's and the Tower's one door is its verb (hr_boss_call, hr_boss_hall_enter, hr_training_start,
        hr_tower_start): no spawn row names its foe. */
-    return { id: h.id, lo, hi, spawns: h.called === true || h.hall === true || h.train || h.tower === true ? [] : spawns };
+    return { id: h.id, lo, hi, spawns: h.called === true || h.hall === true || h.train || h.tower === true || h.worldBoss === true ? [] : spawns };
   }).sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
 /* A STAGED hunt (hunts.js `staged`: built, art pending) is not served: hr_hunts never names it. */
-export function render(hunts = [...OPEN_HUNTS, ...CALLED_HUNTS, ...OPEN_HALL_HUNTS, ...TRAINING_HUNTS, ...TOWER_HUNTS], monsters = MONSTERS) {
+export function render(hunts = [...OPEN_HUNTS, ...CALLED_HUNTS, ...OPEN_HALL_HUNTS, ...TRAINING_HUNTS, ...TOWER_HUNTS, ...WORLD_BOSS_HUNTS], monsters = MONSTERS) {
   const r = huntRows(hunts, monsters);
   /* THE TOWER'S DOOR FIRST (2027-04-24-tower-climb.sql): its hunt is in hr_hunts only where hr_hunt_admit already sends it to hr_tower_start */
   const towers = hunts.filter((h) => h.tower === true).map((h) => `'${h.id}'`);
@@ -136,6 +139,15 @@ begin
      or (to_regprocedure('public.hr_catacomb_start(integer,text,integer,uuid)') is null and exists (select 1 from public.hr_tower_rules r where r.wing is not null)) then
     raise exception 'PRECONDITION: apply 2027-04-24-tower-climb.sql (the Tower) and 2027-05-08-catacombs.sql (the Catacombs'' wings) first: a run ground joins hr_hunts only once hr_hunt_admit sends it to its one door and that door stands';
   end if;
+end $$;
+
+` : '';
+  /* HIS DOOR FIRST (1562-world-boss.sql): the ordinary Enter must already refuse his room */
+  const bossFirst = hunts.some((h) => h.worldBoss === true) ? `do $$
+begin
+  if to_regprocedure('public.hr_world_boss_enter(integer,uuid)') is null
+     or strpos(coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_admit(uuid,integer,text)')), ''), 'world_boss_only') = 0 then
+    raise exception 'PRECONDITION: apply 1562-world-boss.sql first: his room joins hr_hunts only once its one door stands'; end if;
 end $$;
 
 ` : '';
@@ -157,10 +169,10 @@ end $$;
 -- src/data/hunts.js). Idempotent: delete+insert inside the migration.
 -- THE BURNING TOWER (lane/c-tower-climb, 2026-11-15): its hunt joins with no spawn row, and only once its one door stands (the check below).
 -- THE UNMARKED CATACOMBS' WINGS (lane/c-catacombs, 2026-11-18): the descent's two run hunts join the same way, once hr_catacomb_start stands.
--- STATUS: STAGED, NOT APPLIED. ORDER: right AFTER 2027-05-08-catacombs.sql, the last of the lane's files.
+-- THE WORLD BOSS'S ROOM (2026-12-22): his one door is hr_world_boss_enter, so it joins with no spawn row too. ORDER: right AFTER 1562-world-boss.sql.
 -- ════════════════════════════════════════════════════════════════════════
 
-${doorFirst}create table if not exists public.hr_hunts (
+${doorFirst}${bossFirst}create table if not exists public.hr_hunts (
   hunt_id  text primary key check (hunt_id ~ '^[a-z0-9_]{1,64}$'),
   band_min int  not null check (band_min >= 0),
   band_max int  not null,

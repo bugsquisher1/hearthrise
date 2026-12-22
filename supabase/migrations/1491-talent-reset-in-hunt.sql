@@ -195,7 +195,7 @@ begin
   if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY-harness: hr_create_character(1) refused: %', v - 'envelope'; end if;
   update public.player_state set premium_until = null where user_id = c_a;
   select g.hunt_id into v_hunt from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id
-   where not exists (select 1 from public.hr_training_grounds t where t.hunt_id = g.hunt_id) order by coalesce(h.band_min, 100000), g.hunt_id limit 1;
+   where not exists (select 1 from public.hr_training_grounds t where t.hunt_id = g.hunt_id) order by coalesce(h.band_min, 0), g.hunt_id limit 1;
   v := public.hr_hunt_enter(0, v_hunt, '[]'::jsonb, 0, null, (k || '0001')::uuid);
   if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY-harness: enter (hero 0) refused: %', v - 'envelope'; end if;
   v_sid := (v->'session'->>'id')::uuid;

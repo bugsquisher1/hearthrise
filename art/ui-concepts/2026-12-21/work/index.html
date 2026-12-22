@@ -90,7 +90,8 @@ body.fix{overflow:auto}body.fix #world,body.fix #stage{position:absolute;inset:a
 .conv .it b{font:700 14px/1.2 'Alegreya Sans',sans-serif;color:#f1e7cc;text-shadow:0 1px 0 #000,0 0 3px #000;font-variant-numeric:lining-nums}
 .conv .it span{font:500 12px/1.2 'Alegreya Sans',sans-serif;color:#ddd3bd;text-shadow:0 1px 0 #000,0 0 3px #000;font-variant-numeric:lining-nums}
 .conv .it.short b,.conv .it.short span{color:#f0a090}
-.conv .arrow2{width:48px;height:28px;flex:none;margin-top:18px;image-rendering:pixelated;background-size:100% 100%;position:relative;z-index:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.conv .mid{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;z-index:1;flex:none;margin-top:-4px}.conv .mid .station{width:128px;height:80px;background-size:100% 100%;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}.conv .mid .sn{font:700 10px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#cbc3b2;text-shadow:0 1px 0 #000,0 0 3px #000}
+.conv .arrow2{width:48px;height:28px;flex:none;margin-top:0;image-rendering:pixelated;background-size:100% 100%;position:relative;z-index:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
 .bench{display:grid;grid-template-columns:128px 1fr;gap:10px;align-items:start;cursor:help}
 .bench .station{width:128px;height:80px;background-size:100% 100%;image-rendering:pixelated;border:1px solid #0b0c0d;box-shadow:inset 0 0 0 1px #2a2c30,0 1px 0 rgba(255,255,255,.04);background-color:#141518}
 .bench .upl{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#c9ab6e;text-decoration:none;border-bottom:1px solid #8f7445;cursor:pointer}.bench .upl.off{color:#7d776c;border-color:#4a4540;cursor:default}
@@ -98,7 +99,7 @@ body.fix{overflow:auto}body.fix #world,body.fix #stage{position:absolute;inset:a
 .trow{display:grid;grid-template-columns:120px repeat(5,1fr);gap:10px;align-items:center}
 .trow .tn b{display:block;font:700 15px Cinzel,serif;letter-spacing:.04em;color:#ead9ad}.trow .tn span{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#948d80}
 .tc{display:flex;flex-direction:column;align-items:center;gap:3px}.tc .station{width:128px;height:80px;background-size:100% 100%;image-rendering:pixelated;border:1px solid #0b0c0d;box-shadow:inset 0 0 0 1px #2a2c30;background-color:#141518}
-.tc.own .station{box-shadow:inset 0 0 0 1px #8f7445}.tc .tl{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#cbc3b2}.tc .tp{font:500 12px 'Alegreya Sans',sans-serif;color:#c9ab6e;font-variant-numeric:lining-nums}
+.tc.own .station{box-shadow:inset 0 0 0 1px #8f7445}.tnote{font:500 12px/1.4 'Alegreya Sans',sans-serif;color:#b4ad9d;margin:10px 4px 0;max-width:900px;border-top:1px solid #2a2c30;padding-top:8px}.tc{width:150px}.tc .tl{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#cbc3b2}.tc .td{font:500 11px/1.25 'Alegreya Sans',sans-serif;color:#b4ad9d;text-align:center;min-height:28px}.tc .td i{color:#8f8678;font-style:italic}.tc .tp{font:500 12px 'Alegreya Sans',sans-serif;color:#c9ab6e;font-variant-numeric:lining-nums}
 .covers b{color:#efe6cf;font-variant-numeric:lining-nums}
 .facts .warn{color:#d98a78}
 .bench .bt b{display:block;font:700 14px/1.2 'Alegreya Sans',sans-serif;color:#e6dcbc}
@@ -136,6 +137,15 @@ const JOBS=[
  {id:'chalked_water_rune',t:'runecutting',name:'Chalked Water Runes',verb:'Chalk',ing:'Chalking',sec:260,fee:0,takes:[['rune_blank','Rune Blanks',12,36]],makes:['chalked_water_rune','Chalked Water Runes',12,24],xp:290,use:30,shop:9,what:'Water Spell Charge'}];
 /* PROTOTYPE DATA: shop prices, tool life and bench tiers are stand-ins; the server prices all three. */
 const TOOL={cooking:['Press',7*3600+20*60,1],smithing:['Hammer',2*3600+5*60,0],fishing:['Rod',9*3600,2],farming:['Hoe',4*3600+30*60,1],mining:['Pick',40*60,0],woodcutting:['Axe',11*3600,1],woodcrafting:['Knife',6*3600,0],artificing:['Loupe',12*3600,0],runecutting:['Chisel',3*3600,1]};
+/* TIER LADDER (proposal for the owner, 2026-12-22): the same five steps on every bench, told apart by silhouette, materials and craftsmanship.
+   1 Handmade: field stone and rough timber, open fire, no metal. 2 Fitted: squared timber or dressed stone, iron fittings, a chimney or hood.
+   3 Guild: brick and masonry, iron doors, a second working surface, lit inside. 4 Master: cut stone with bronze bands, copper, hung tools, two fires or lamps.
+   5 Hearth-marked: the company crest in bronze, twin stacks or a double hearth, polished surfaces, gold only on the crest. */
+const LADDER=['Handmade','Fitted','Guild','Master','Hearth-marked'];
+const TIERS={cooking:['Stone dome oven, open mouth','Brick oven, iron door, short chimney','Arched brick hearth, lit door','Double oven, copper pots, iron hood','Great hearth, pot rail, twin fireboxes'],
+ smithing:['Stump anvil, stone fire pit','Iron anvil on a block, stone hearth, chimney','Brick forge, bellows, quench trough','Twin hearths, iron hood, tool rack','Bronze-banded hood, two anvils, crest'],
+ woodcrafting:['Sawhorse and log bench','Joiner\u2019s bench, vise, tool rack','Lathe, glue pot, timber rack','Wood store, hung planes, lamps'],
+ runecutting:['Slate table and chalk','Lectern, rune cabinet','Scriptorium desk, candles, essence lamp']};
 const BENCH={cooking:['Kitchen',1,5,'Cooking 21\u201340',150000,'Cooking 21'],smithing:['Forge',1,5,'Smithing 21\u201340',150000,'Smithing 21'],woodcrafting:['Workshop',1,4,'Woodcrafting 21\u201340',150000,'Woodcrafting 21'],runecutting:['Library',1,3,'Runecutting 21\u201340',150000,'Runecutting 21']}; /* four benches, bought once for the company; tier 1 free; gathering and Artificing have none */
 const NOW=18*3600+3*60,DAY_H=10; /* the hunting day is 10 h (12 with Premium) */const clock=s=>{const t=((s%86400)+86400)%86400;let h=Math.floor(t/3600),m=Math.floor((t%3600)/60);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
 const NEXT={cooking:['carrot_juice','Carrot Juice','Cooking 11'],smithing:['iron_bar','Iron Bars','Smithing 6'],runecutting:['scored_fire_rune','Scored Fire Runes','Runecutting 15']};
@@ -157,6 +167,7 @@ const C={st:'#5a5650',st2:'#74706a',st3:'#3b3936',wd:'#6b4a2a',wd2:'#8a6437',wd3
 /* drawn stations (PixelLab, art/ui-concepts/2026-12-21/gen-work/picks, 40 generations 2026-12-22): the sample the owner judges against the script ones */
 const DRAWN={cooking:{1:'kitchen-t1',3:'kitchen-t3',5:'kitchen-t5'},smithing:{1:'forge-t1'}};let artMode='drawn';
 function drawnFor(t,tier){const d=DRAWN[t];if(!d||artMode!=='drawn')return null;let best=null;for(const k in d)if(+k<=tier)best=d[k];return best}
+const STN=t=>({mining:'Rock Face',fishing:'Brook',farming:'Field',woodcutting:'Timber Stand',artificing:'Bench'})[t]||'';
 const STATION={};
 function station(t,tier){const k=t+':'+tier;if(STATION[k])return STATION[k];
  STATION[k]=px(64,40,r=>{const ground=()=>{r(0,36,64,4,C.st3);r(0,36,64,1,C.st)};
@@ -218,7 +229,7 @@ function render(){if(tiersOn)return;const st=document.getElementById('stage');st
  else if(J(jobId)&&J(jobId).t===trade){const c=calc(),j=c.j;right.appendChild(HK.sec('Work Order'));right.appendChild(el('h3',null,j.name));
   const cv=el('div','conv');cv.style.backgroundImage=`url(${surface(trade)})`;
   j.takes.forEach(t=>{const need=Math.round(Math.max(c.n,1)*t[2]);const short=t[3]<t[2];const it=el('div','it'+(short?' short':''));it.append(HK.slot({icon:IT(t[0]),px:true,size:64}),el('b',null,fmt(need)+' '+t[1]),el('span',null,'Held '+fmt(t[3])+(short?' \u00b7 Short '+fmt(t[2]-t[3]):'')));cv.appendChild(it)});
-  if(j.takes.length){const a=el('i','arrow2');a.style.backgroundImage=`url(${ARROW2})`;cv.appendChild(a)}
+  if(j.takes.length){const mid=el('div','mid');const stp=el('div','station');const B=BENCH[trade],tier=B?B[1]:1,dr=drawnFor(trade,tier);stp.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(trade,tier)})`;const a=el('i','arrow2');a.style.backgroundImage=`url(${ARROW2})`;mid.append(stp,a,el('span','sn',B?B[0]+' \u00b7 Tier '+tier:STN(trade)));cv.appendChild(mid)}
   const it=el('div','it out');it.append(HK.slot({icon:IT(j.makes[0]),px:true,eq:true,size:64}),el('b',null,fmt(c.out)+' '+j.makes[1]),el('span',null,j.what));cv.appendChild(it);right.appendChild(cv);
   const day=j.use?Math.max(1,Math.ceil(DAY_H*j.use/j.makes[2])):0;
   const am=el('div','amt');am.append(el('span','lab','Make'),HK.btn('\u2212',{off:c.n<=1,on:()=>{n=c.n-1;render()}}),el('span','num',fmt(c.out)),HK.btn('+',{off:c.n>=c.max,on:()=>{n=c.n+1;render()}}));
@@ -245,10 +256,11 @@ function render(){if(tiersOn)return;const st=document.getElementById('stage');st
 function setTrade(t){trade=t;const f=JOBS.find(j=>j.t===t);jobId=f?f.id:null;n=10;document.querySelectorAll('#bar [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render()}
 let tiersOn=false;
 function tiers(on){tiersOn=on;document.querySelectorAll('#bar [data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===(on?'1':'0')));if(!on){render();return}
- const st=document.getElementById('stage');st.innerHTML='';const A=HK.A,pad=A.FC*S+6;const w=HK.window({title:'Workbenches',w:pad*2+820,h:pad*2+470});const k=el('div','tiers');w.body.appendChild(k);
+ const st=document.getElementById('stage');st.innerHTML='';const A=HK.A,pad=A.FC*S+6;const w=HK.window({title:'Workbenches',w:pad*2+930,h:pad*2+660});const k=el('div','tiers');w.body.appendChild(k);
  for(const t of ['cooking','smithing','woodcrafting','runecutting']){const B=BENCH[t];const row=el('div','trow');row.appendChild(el('div','tn',`<b>${B[0]}</b><span>${TN(t)}</span>`));const prices=[0,150000,530000,1600000,3700000];
-  for(let i=1;i<=B[2];i++){const c=el('div','tc'+(i===1?' own':''));const pic=el('div','station');const dr=drawnFor(t,i),exact=dr&&DRAWN[t][i];pic.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(t,i)})`;if(dr&&!exact)pic.style.opacity='.55';c.append(pic,el('span','tl','Tier '+i+(dr&&!exact?' \u00b7 not drawn yet':'')),el('span','tp',i===1?'Free':fmt(prices[i-1])+' gp'));row.appendChild(c)}
+  for(let i=1;i<=B[2];i++){const c=el('div','tc'+(i===1?' own':''));const pic=el('div','station');const dr=drawnFor(t,i),exact=dr&&DRAWN[t][i];pic.style.backgroundImage=`url(${dr?ART+'gen-work/picks/'+dr+'.png':station(t,i)})`;if(dr&&!exact)pic.style.opacity='.55';c.append(pic,el('span','tl','Tier '+i+' \u00b7 '+LADDER[i-1]),el('span','td',TIERS[t][i-1]+(exact?'':' \u00b7 <i>proposed</i>')),el('span','tp',i===1?'Free':fmt(prices[i-1])+' gp'));row.appendChild(c)}
   k.appendChild(row)}
+ k.appendChild(el('div','tnote','Drawn so far: Kitchen 1, 3, 5 and Forge 1 (PixelLab, 40 generations). The sketched tiers are script placeholders standing in for the silhouette. Drawing the other 13 stations: about 10 generations each, 130, plus 20 held for one redraw a bench, 150 in all. The five gathering scenes and the Artificing bench have no tiers: one picture each, about 50.'));
  st.appendChild(w.win)}
 function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  const m=HEROES[2],t=HEROES[3];delete m.job;delete m.done;delete t.done;Object.assign(t,{job:'shrimp',left:125*60,p:.30,train:'Archery'});JOBS[1].takes[0][3]=438;pick=2;trade='cooking';jobId='turnip_juice';n=10;

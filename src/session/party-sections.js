@@ -164,13 +164,6 @@ export function invitesOf(cs) {
   return out;
 }
 
-/** The heroes a Join brings, the invited one first: the order this page sends them in (bringOrder, the server seats the share and passes over one that can't come). `others`: the
-    account's CharacterSessions. [] while the server says neither the share nor who is free. Pure. */
-export function joinsOf(inv, cs, others) {
-  if (inv.share === null || !inv.can) return [];
-  return [cs, ...bringOrder(cs, others).slice(0, 3)].filter((o) => inv.can.includes(o.slot)).slice(0, inv.share);
-}
-
 /** `party_notices` (2027-02-18-party-truth.sql): what another player's move did to THIS character: [{ id, kind, who, hunt, risk }], or null when the server sends none.
     `risk`: the stance a ground warning was asked on (1112-party-notice-risk.sql), null off the Danger scale, on any other kind, and for a stance this client does not know. */
 export function noticesOf(cs) {

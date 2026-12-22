@@ -26,7 +26,7 @@ import { markPlayer, playerTargetOf } from '../context-menu.js';
 import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 
 /* THE NEW INTERFACE'S LEADERBOARDS (?ui=iron, ./honor-iron.js) */
-const IRON = socialDoor('honor-iron.js');
+const IRON = socialDoor(new URL('./honor-iron.js', import.meta.url).href + new URL(import.meta.url).search);
 
 /** Asked again while the window stays open, and after a read that did not land (ms of the shell's clock). */
 const REASK_MS = 120000;

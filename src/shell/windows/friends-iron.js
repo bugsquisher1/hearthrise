@@ -6,6 +6,8 @@
 // link and the answers' words are its own. Three tabs: Friends, Requests, Blocked. Every fact is the server's (src/social/friends.js); one it does
 // not send (a clan, a note, when they were last online) is left out. The heroes are asked when a row is picked.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/clan.js';
+import '../../data/text/late/crew.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -18,6 +20,7 @@ import { setQuiet } from '../../social/friend-link.js';
 import { entriesFor, markPlayer, playerTargetOf } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
 import { skillName } from '../widgets/bits.js';
+import { askHeroes, heroesOf, mark } from '../../social/friend-more.js';
 import { doingWords } from './friends.js';
 import { lookOf } from './social-iron/figures.js';
 import { agoWords, attrsHtml, cardsOf, clearField, draw, footHtml, frameHtml, heroesHtml, hoverAct, inTown, patchField, roleName, settle, standHtml, tabsHtml, typed } from './social-iron/parts.js';
@@ -65,7 +68,8 @@ function friendsHtml(list, st, pick, party, card) {
 
 function requestsHtml(f, st, pick) {
   const act = (id, ...b) => '<span class="so-lan-a">' + b.map(([a, w, primary]) => IK.btn(w, { act: a, primary, off: st.pending, attrs: { 'data-id': id } })).join('') + '</span>';
-  const hero = (p) => (p.level !== null && p.role ? t('crew.level_role', { level: p.level, role: roleName(p.role) }) : '');
+  /* the row has room for the Level beside its two presses; the role stands under the picked player's hero */
+  const hero = (p) => (p.level !== null ? t('crew.level_n', { n: p.level }) : '');
   const got = f.incoming(), sent = f.outgoing();
   return head(t('crew.received'), got.length) + (got.length ? got.map((p) => rowHtml({ id: p.id, name: p.name, lit: true, on: pick && pick.id === p.id, line: hero(p), right: act(p.id, ['fr-yes', t('controls.accept'), true], ['fr-no', t('controls.decline')]) })).join('') : none(t('crew.none_received')))
     + head(t('crew.sent'), sent.length) + (sent.length ? sent.map((p) => rowHtml({ id: p.id, name: p.name, line: t('crew.awaiting'), right: act(p.id, ['fr-back', t('crew.cancel_request')]) })).join('') : none(t('crew.none_sent')));
@@ -97,7 +101,7 @@ function standOf(p, hero, heroes, party, dim, card) {
 
 function actsHtml(ctx, st, f, party, hero) {
   const list = entriesFor(target(f), menuProvidersOf(ctx)), entry = (id) => list.find((e) => e.id === id), inv = entry('party-invite'), off = st.pending;
-  const [word, no] = party.seats.has(f.id) ? [t('crew.in_your_party'), true] : party.invited.has(f.name) ? [t('crew.invited'), true] : inv ? [inv.off ? inv.label : t('crew.invite_to_party'), !!inv.off] : [null, true];
+  const [word, no] = party.seats.has(f.id) ? [t('crew.in_your_party'), true] : party.invited.has(f.name) ? [t('crew.invited'), true] : inv ? [inv.off ? (inv.label === t('shell.party_full') ? t('crew.party_full') : inv.label) : t('crew.invite_to_party'), !!inv.off] : [null, true];
   return (word ? IK.btn(word, { act: 'fr-run', primary: !no && f.online, off: off || no, cls: 'is-wide', attrs: { 'data-entry': 'party-invite' } }) : '')
     + IK.btn(t('crew.view_profile'), { act: 'fr-profile', off, cls: 'is-wide', attrs: { 'data-slot': hero ? hero.slot : f.slot } })
     + (entry('message') ? IK.btn(t('social.message'), { act: 'fr-run', off: off || !!entry('message').off, attrs: { 'data-entry': 'message' } }) : '') + menuBtn(off);
@@ -111,7 +115,7 @@ function linkHtml(ctx, st, card) {
   return '<span class="so-link-l"' + attrsHtml(card('link', { name: t('crew.link'), lines: [t('clan.link_explain')] })) + '>' + esc(t('crew.link')) + '</span>'
     + '<input class="so-link-f" readonly aria-label="' + esc(t('crew.link')) + '" value="' + esc(st.link || '') + '" placeholder="' + esc(st.link ? '' : t(st.linkFailed ? 'clan.link_none' : 'clan.link_wait')) + '">'
     + IK.btn(t(st.copied ? 'crew.copied' : 'clan.link_copy'), { act: 'fr-copy', off: !st.link })
-    + '<button type="button" role="checkbox" class="so-check" aria-checked="' + on + '" data-hs-act="fr-quiet"' + (st.pending || !p ? ' disabled' : '') + ' title="' + esc(t('clan.quiet_hint')) + '"><i></i>' + esc(t('crew.hide_lists')) + '</button>';
+    + '<button type="button" role="checkbox" class="so-check" aria-checked="' + on + '" data-hs-act="fr-quiet"' + (st.pending || !p ? ' disabled' : '') + ' title="' + esc(t(p ? 'clan.quiet_hint' : 'clan.quiet_wait')) + '"><i></i>' + esc(t('crew.hide_lists')) + '</button>';
 }
 
 /** Draw the Friends window into its host (`st`: ./friends.js's scratch). */
@@ -122,8 +126,8 @@ export function patchIron(root, ctx, st) {
   draw($('.so-tabs'), tabsHtml([['friends', t('social.friends')], ['requests', t('crew.requests'), got.length], ['blocked', t('crew.blocked')]], tab, 'fr-tab'));
   patchField(root, IK.btn(t('crew.add_friend'), { act: 'fr-add', off: st.pending }));
   const from = tab === 'friends' ? list.slice().sort((a, b) => Number(b.online) - Number(a.online) || Number(b.favorite === true) - Number(a.favorite === true)) : tab === 'requests' ? got : [];
-  const pick = from.find((x) => x.id === st.pick) || from[0] || null, heroes = (pick && f.heroesOf(pick.id)) || [], hero = pick ? heroOf(pick, st, heroes) : null;
-  if (pick) f.askHeroes(pick.id, ctx.now(), () => ctx.refresh('friends'));
+  const pick = from.find((x) => x.id === st.pick) || from[0] || null, heroes = (pick && heroesOf(ctx.account, pick.id)) || [], hero = pick ? heroOf(pick, st, heroes) : null;
+  if (pick) askHeroes(ctx.account, pick.id, ctx.now(), () => ctx.refresh('friends'));
   draw($('.so-post'), tab === 'friends' ? (list.length ? friendsHtml(list, st, pick, party, card) : head(t('social.friends'), 0) + none(f.read ? t('crew.no_friends') : t('social.loading_friends')))
     : tab === 'requests' ? requestsHtml(f, st, pick)
       : head(t('crew.blocked_players'), blocked.length) + (blocked.length ? blocked.map((p) => rowHtml({ id: p.id, name: p.name, right: '<span class="so-lan-a">' + IK.btn(t('crew.unblock'), { act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id } }) + '</span>' })).join('') : none(t('crew.no_blocked'))));
@@ -154,7 +158,7 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run, asked) {
   const social = ctx.account.social, id = el.getAttribute('data-id');
   if (action === 'fr-note') {
     if (ev.type === 'keydown' && ev.key === 'Enter') { el.blur(); return true; }
-    if (ev.type === 'change') { const note = el.value.replace(/\s+/g, ' ').trim(); run(social.friends.mark(id, { note }), t(note ? 'crew.note_saved' : 'crew.note_removed')); return true; }
+    if (ev.type === 'change') { const note = el.value.replace(/\s+/g, ' ').trim(); run(mark(ctx.account, id, { note }), t(note ? 'crew.note_saved' : 'crew.note_removed')); return true; }
     return false;
   }
   const add = () => {
@@ -177,7 +181,7 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run, asked) {
   if (action === 'fr-menu') { const b = el.getBoundingClientRect(); if (who) ctx.menu.open(who, { x: b.left, y: b.bottom + 4 }); return true; }
   if (st.pending) return true;
   if (action === 'fr-add') { add(); return true; }
-  if (action === 'fr-star') { const f = social.friends.friends().find((x) => x.id === id); if (f) run(social.friends.mark(id, { favorite: !f.favorite }), ''); return true; }
+  if (action === 'fr-star') { const f = social.friends.friends().find((x) => x.id === id); if (f) run(mark(ctx.account, id, { favorite: !f.favorite }), ''); return true; }
   if (action === 'fr-yes' || action === 'fr-no') { run(social.friends.answer(id, action === 'fr-yes'), action === 'fr-yes' ? t('social.friend_added') : t('crew.request_declined')); return true; }
   if (action === 'fr-back') { run(social.friends.remove(id), t('crew.request_cancelled')); return true; }
   if (action === 'fr-unblock') { const p = social.blocks.list().find((x) => x.id === id); run(social.blocks.set(id, false), p ? t('crew.unblocked', { name: p.name }) : ''); return true; }

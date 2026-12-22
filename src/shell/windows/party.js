@@ -36,7 +36,7 @@ import { joinedWords, andWords } from '../../data/party-words.js';
 import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 
 /* THE NEW INTERFACE'S PARTY (?ui=iron, ./party-iron.js) */
-const IRON = socialDoor('party-iron.js');
+const IRON = socialDoor(new URL('./party-iron.js', import.meta.url).href + new URL(import.meta.url).search);
 
 const TABS = Object.freeze([['party', t('social.party')], ['invites', t('social.invites')]]);
 

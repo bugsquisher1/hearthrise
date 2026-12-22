@@ -28,7 +28,7 @@ import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
 import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 
 /* THE NEW INTERFACE'S CLAN (?ui=iron, ./clan-iron.js) */
-const IRON = socialDoor('clan-iron.js');
+const IRON = socialDoor(new URL('./clan-iron.js', import.meta.url).href + new URL(import.meta.url).search);
 
 const STATE = new WeakMap();
 const stateOf = (body) => {

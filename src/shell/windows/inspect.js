@@ -23,7 +23,7 @@ import { t } from '../../render/player-text.js';
 import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 
 /* THE NEW INTERFACE'S CHARACTER PROFILE (?ui=iron, ./inspect-iron.js) */
-const IRON = socialDoor('inspect-iron.js');
+const IRON = socialDoor(new URL('./inspect-iron.js', import.meta.url).href + new URL(import.meta.url).search);
 
 /* the body's order, top to toe; a slot this client does not know goes last */
 const ORDER = Object.keys(EQUIP_SLOT_META);

@@ -7,6 +7,8 @@
 // the seats party-panel.js, the lead ./party-roster.js, tanking party-hold.js, the hunt's rule party-leave.js, the guide ./party-guide.js; what
 // a press sends is theirs too. A question stands in the foot (./social-iron/parts.js). Every number is the server's; one it does not send is left out.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/crew.js';
+import '../../data/text/late/sinks.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, cls } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
@@ -22,7 +24,7 @@ import { levelOf } from '../../session/character-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
-import { invitesOf, joinsOf, partyMembershipOf, partyPeopleOf, friendRoomOf, bringable, huntName, vitalsOf, roleIdOf } from '../../session/party-sections.js';
+import { bringOrder, invitesOf, partyMembershipOf, partyPeopleOf, friendRoomOf, bringable, huntName, vitalsOf, roleIdOf } from '../../session/party-sections.js';
 import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
 import { bringPartyHome, joinHomeOf, partyOutOf } from '../../session/party-home.js';
 import { askGuide, guideOf, hireGuide } from '../../session/party-guide.js';
@@ -82,12 +84,19 @@ export function campOf(ctx, cs) {
   return { p, r, own, seats, people };
 }
 
-const END_WORDS = Object.freeze({ left: 'st_left', died: 'st_died', stamina: 'st_stamina', gold_out: 'st_gold', bag_full: 'st_bag', heals_out: 'st_supplies', ammo_out: 'st_supplies', runes_out: 'st_supplies' });
+/** The heroes a Join brings, the invited one first: the order this page sends them in (bringOrder, the server seats the share and passes over one that can't come). `others`: the
+    account's CharacterSessions. [] while the server says neither the share nor who is free. Pure. */
+export function joinsOf(inv, cs, others) {
+  if (inv.share === null || !inv.can) return [];
+  return [cs, ...bringOrder(cs, others).slice(0, 3)].filter((o) => inv.can.includes(o.slot)).slice(0, inv.share);
+}
+
+const END_WORDS = Object.freeze({ left: 'crew.st_left', died: 'crew.st_died', stamina: 'crew.st_stamina', gold_out: 'crew.st_gold', bag_full: 'crew.st_bag', heals_out: 'crew.st_supplies', ammo_out: 'crew.st_supplies', runes_out: 'crew.st_supplies' });
 /* a seat's state: its words, and 'live' in a hunt, 'warn' for one that ended badly */
 function stateOf(m, offline) {
   if (m.ended) {
     const climb = m.ended.why === 'died' ? runFallWords(m.ended.hunt) : null;
-    return { words: climb ? climb.seat : t('crew.' + (END_WORDS[m.ended.why] || 'st_home')), tone: ['left', 'gold_out'].includes(m.ended.why) ? '' : 'warn' };
+    return { words: climb ? climb.seat : t(END_WORDS[m.ended.why] || 'crew.st_home'), tone: ['left', 'gold_out'].includes(m.ended.why) ? '' : 'warn' };
   }
   if (offline) return { words: t(m.away ? 'crew.st_away' : 'crew.st_offline'), tone: '' };
   if (!m.hunting) return { words: inTown(), tone: '' };
@@ -245,7 +254,7 @@ export function canAsk(ctx, cs) {
 
 function letterHtml(ctx, cs, c, i, sc) {
   const ground = i.hunt ? Object.values(HUNT_GROUNDS).find((g) => g.hunt === i.hunt) : null, band = ground && Array.isArray(ground.band) ? ground.band : null;
-  const all = ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs], come = joinsOf(i, cs, all), bar = i.bar ? refusalWords(i.bar, 'party_join') : '';
+  const all = ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs], come = joinsOf(i, cs, all), bar = i.bar === 'party_full' ? t('crew.party_full') : i.bar ? refusalWords(i.bar, 'party_join') : '';
   const leaves = joinHomeOf(ctx.account, cs).length ? 'crew.leaves_hunt' : c.p && c.seats.some((s) => !s.own) ? 'crew.leaves_party' : null;
   const line = (k, v, o = '') => '<p class="so-l-r' + o + '"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></p>';
   return '<article class="so-letter"><h4>' + esc(t('crew.invitation')) + '</h4><h3>' + esc(i.from) + '</h3>' + (i.hunt ? line(t('crew.last_hunt'), huntName(i.hunt)) : '') + (band ? line(t('crew.rec_level'), band[0] + '–' + band[1]) : '')

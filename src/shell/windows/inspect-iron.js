@@ -6,6 +6,7 @@
 // gear are hr_inspect's (src/social/inspect.js). Its answer never names a player's other heroes: the sockets show this account's own, or a friend's
 // as the friends list holds them (src/social/friends.js). What the server does not say is left out.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/crew.js';
 import { IK } from '../../render/iron-kit.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -21,6 +22,7 @@ import { standingOf } from '../item-standing.js';
 import { pieceName } from '../piece-words.js';
 import { markPlayer } from '../context-menu.js';
 import { gem } from './character/iron-parts.js';
+import { askHeroes, heroesOf } from '../../social/friend-more.js';
 import { placeOf } from './inspect.js';
 import { lookOf } from './social-iron/figures.js';
 import { cardsOf, draw, heroesHtml, hoverAct, roleName, settle, standHtml } from './social-iron/parts.js';
@@ -31,7 +33,7 @@ const SKELETON = '<div class="is-iron so so-profile"><div class="so-pf"><div cla
 function whoOf(ctx, v) {
   const social = ctx.account.social, mine = social.isSelf(v), f = mine ? null : social.friends.friends().find((x) => x.id === v.id) || null;
   const own = mine && typeof ctx.account.characters === 'function' ? ctx.account.characters().map((o) => ({ slot: o.slot, name: nameOf(o) || '', level: (levelOf(o) || { level: null }).level, role: roleIdOf(o), look: lookOf(o) })) : null;
-  return { mine, player: mine ? t('crew.you') : v.player || (f ? f.name : null), clan: v.clan !== undefined ? v.clan : f ? f.clan : undefined, heroes: own || (f && social.friends.heroesOf(f.id)) || [] };
+  return { mine, player: mine ? t('crew.you') : v.player || (f ? f.name : null), clan: v.clan !== undefined ? v.clan : f ? f.clan : undefined, heroes: own || (f && heroesOf(ctx.account, f.id)) || [] };
 }
 
 function gearHtml(ctx, g) {
@@ -44,7 +46,7 @@ function gearHtml(ctx, g) {
 export function patchIron(root, ctx, v) {
   if (!root.querySelector('.so-pf')) root.innerHTML = SKELETON;
   const $ = (q) => root.querySelector(q), card = cardsOf(root), ready = !!(v && v.gear), who = ready ? whoOf(ctx, v) : null, friends = ctx.account.social.friends;
-  if (who && !who.mine && friends.isFriend(v.id)) friends.askHeroes(v.id, ctx.now(), () => ctx.refresh('inspect'));
+  if (who && !who.mine && friends.isFriend(v.id)) askHeroes(ctx.account, v.id, ctx.now(), () => ctx.refresh('inspect'));
   const look = ready && v.look ? { sprite: v.look.sprite, dye: v.look.colors ? dyeKeyOf(v.look.colors) : null } : null, on = who ? who.heroes.find((h) => h.slot === v.slot) || null : null;
   draw($('.so-pf-a'), standHtml(look, { name: v ? v.name || t('panes.a_player') : '', title: ready && v.title ? v.title : '', dim: !look }) + (who && who.heroes.length > 1 ? heroesHtml(who.heroes, on, card) : ''));
   const says = !v ? t('heroes.inspect_none') : v.pending ? t('heroes.inspect_looking') : v.error ? refusalWords(v.error, 'inspect') : '';

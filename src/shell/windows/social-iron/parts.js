@@ -34,8 +34,8 @@ export const span = (ms) => hoursWords(ms).replace(/(\d) (?=[hm])/g, '$1');
 /** A length since something ended, in its largest unit: "12m ago", "2h ago", "6d ago", "3w ago". */
 export function agoWords(min) {
   const n = Math.max(1, Math.floor(min));
-  const [key, by] = n < 60 ? ['ago_m', 1] : n < 1440 ? ['ago_h', 60] : n < 20160 ? ['ago_d', 1440] : ['ago_w', 10080];
-  return t('crew.' + key, { n: Math.floor(n / by) });
+  const [key, by] = n < 60 ? ['crew.ago_m', 1] : n < 1440 ? ['crew.ago_h', 60] : n < 20160 ? ['crew.ago_d', 1440] : ['crew.ago_w', 10080];
+  return t(key, { n: Math.floor(n / by) });
 }
 
 /** A window's skeleton: the tabs, a name field with its press, the body's hosts, the foot. `field`: { act, label, press, max } or null. */

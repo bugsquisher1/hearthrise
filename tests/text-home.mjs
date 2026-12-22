@@ -57,6 +57,7 @@ export const DIRS = ['src/shell/', 'src/hunt-view/', 'src/app/', 'src/social/'];
 export const ALLOW = Object.freeze([
   { file: 'src/shell/windows/talents/iron-map.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the fire stands still for it' },
   { file: 'src/shell/windows/market/iron-scales.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the Weighhouse scales stand still for it' },
+  { file: 'src/shell/windows/social-iron/figures.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the Party campfire stands still for it' },
   { file: 'src/shell/windows/town-iron/strip.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the House, Farm and Havora scenes stand still for it' },
 ]);
 

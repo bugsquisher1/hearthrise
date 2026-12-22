@@ -38,7 +38,7 @@ export function resetWords(now) {
   return ms >= DAY ? t('crew.days_n', { n: Math.floor(ms / DAY) }) : shortTime(ms);
 }
 
-const rowHtml = (b, r, you) => '<div class="so-rk' + (r.mine ? ' is-mine' : '') + '" data-hs-act="who" data-rank="' + r.rank + '" tabindex="0"><span>' + esc(ordinal(r.place)) + '</span><b>' + esc(r.name) + (r.mine ? '<small>' + esc(you) + '</small>' : '') + '</b><span class="so-rk-v">' + esc(valueOf(b, r)) + '</span><span class="so-rk-x">' + esc(xpOf(b, r)) + '</span></div>';
+const rowHtml = (b, r, you) => '<div class="so-rk' + (r.mine ? ' is-mine' : '') + (xpOf(b, r) ? '' : ' is-one') + '" data-hs-act="who" data-rank="' + r.rank + '" tabindex="0"><span>' + esc(ordinal(r.place)) + '</span><b>' + esc(r.name) + (r.mine ? '<small>' + esc(you) + '</small>' : '') + '</b><span class="so-rk-v">' + esc(valueOf(b, r)) + '</span><span class="so-rk-x">' + esc(xpOf(b, r)) + '</span></div>';
 
 /* three steps: the first in the middle; `top` in the server's order (a tie keeps it) */
 const stepsHtml = (top) => [0, 1, 2].map((i) => {
@@ -52,7 +52,7 @@ const top3Html = (b, top) => [1, 0, 2].map((i) => {
 
 /* your best place, what the next one takes, what the board ranks by; its card names your other heroes, the row's its neighbors */
 function mineHtml(b, roll, card) {
-  const me = roll ? bestOf(roll) : null, head = t(b.accounts ? 'crew.lb_account' : 'crew.lb_best');
+  const me = roll ? bestOf(roll) : null, head = t(b.accounts ? 'crew.lb_account' : 'crew.your_heroes');
   if (!roll) return '';
   const others = !b.accounts && roll.mine.length > 1 ? attrsHtml(card('mine', { name: t('crew.your_heroes'), sub: labelOf(b), rows: roll.mine.slice().sort((x, y) => x.rank - y.rank).map((m) => [m.name, ordinal(m.place)]) })) : '';
   if (!me) return IK.sec(head) + IK.row(t('crew.lb_rank'), t('crew.lb_unranked')) + byHtml(b);

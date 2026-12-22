@@ -7,6 +7,7 @@
 // (./social-iron/parts.js). The cloth's dye and division follow the tag: the server keeps no colors, and every page draws a tag the same.
 // Every number is the server's roster or browser answer; the founding price is the one it quoted.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/crew.js';
 import '../../data/text/late/clan.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, text } from '../../render/paint.js';
@@ -205,15 +206,15 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run) {
   if (hoverAct(ctx, root, ev, el)) return true;
   const r = st.roster, account = ctx.account, id = el.getAttribute('data-id');
   if (!r) return false;
-  const say = (words) => { st.msg = words; repaint(); return true; };
+  const tell = (words) => { st.msg = words; repaint(); return true; };
   const search = () => { st.query = typed(root); st.tab = 'find'; st.pick = null; run(Promise.resolve({ ok: true }), ''); };
   const asks = () => {
     const name = typed(root);
-    if (!name) { say(t('social.enter_a_name')); return; }
+    if (!name) { tell(t('social.enter_a_name')); return; }
     run(invite(account, name).then((a) => { if (a.ok) clearField(root); return a; }), t('crew.cl_invited', { name }));
   };
   if (action === 'cl-q-key' || action === 'cl-who-key') {
-    if (ev.type !== 'keydown' || ev.key !== 'Enter' || st.pending) return false;
+    if (!(ev.type === 'keydown' && ev.key === 'Enter') || st.pending) return false;
     if (action === 'cl-q-key') search(); else asks();
     return true;
   }
@@ -242,15 +243,15 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run) {
   if (action === 'cl-form-policy') { st.form = { ...st.form, policy: id }; repaint(); return true; }
   if (action === 'cl-search') { search(); return true; }
   if (action === 'cl-invite') { asks(); return true; }
-  if (action === 'cl-found') { foundPress(ctx, st, r, say, repaint, run); return true; }
+  if (action === 'cl-found') { foundPress(ctx, st, r, tell, repaint, run); return true; }
   const wait = (key, words, verb, go) => { ask(st, key, words, verb, go); repaint(); return true; };
   if (r.clan) return mineAct(ctx, st, r, action, id, el, wait, run);
   const c = r.invites.concat(clansOf(st, r)).find((x) => x.id === id);
   if (!c) return false;
   if (action === 'cl-join') run(join(account, id), t('crew.cl_joined', { clan: c.name }));
-  else if (action === 'cl-decline') run(decline(account, id), t('crew.cl_invite_no'));
   else if (action === 'cl-ask') run(askJoin(account, id), t('crew.cl_ask_sent', { clan: c.name }));
   else if (action === 'cl-unask') run(withdrawAsk(account, id), t('crew.cl_ask_back'));
+  else if (action === 'cl-decline') run(decline(account, id), t('crew.cl_invite_no'));
   else return false;
   return true;
 }
@@ -280,10 +281,10 @@ function mineAct(ctx, st, r, action, id, el, wait, run) {
 }
 
 /* THE NAME FIRST, THE PRICE AFTER, as in the switch-off window: its shape, the server's word on it, then the question that names both */
-function foundPress(ctx, st, r, say, repaint, run) {
+function foundPress(ctx, st, r, tell, repaint, run) {
   const name = st.form.name.replace(/\s+/g, ' ').trim(), tag = st.form.tag.toUpperCase(), policy = st.form.policy, price = r.price;
   const fault = foundFault(name, tag);
-  if (fault) { say(refusalWords(fault, 'clan')); return; }
+  if (fault) { tell(refusalWords(fault, 'clan')); return; }
   st.pending = true; st.msg = ''; repaint();
   foundCheck(ctx.account, name, tag).then((refused) => {
     st.pending = false;

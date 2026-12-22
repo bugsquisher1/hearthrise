@@ -58,6 +58,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/shop-iron/services.js': 'a worn piece\'s Temper slot: worn already, it asks nothing',
   'src/shell/windows/farm-iron.js': 'a crop in the seed picker: its Farming Level is said on the row, with no Plant beside it (seedList)',
   'src/shell/windows/town-iron/frame.js': 'draws the socket the Farm and the House hand it: a seed, whose row says its Farming Level, or a material counted against its cost',
+  'src/shell/windows/inspect-iron.js': 'what another player\'s hero wears: worn already, it asks nothing',
   'src/shell/windows/storage-iron/over.js': 'Equip Rare: each hero\'s line says why the piece can\'t go on (gear-gate.js wearBlock), its Equip off with it',
   'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',
 });

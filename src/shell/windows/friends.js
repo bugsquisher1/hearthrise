@@ -32,7 +32,7 @@ import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 import { linkOf, linkUrl, setQuiet } from '../../social/friend-link.js';
 
 /* THE NEW INTERFACE'S FRIENDS (?ui=iron, ./friends-iron.js) */
-const IRON = socialDoor('friends-iron.js');
+const IRON = socialDoor(new URL('./friends-iron.js', import.meta.url).href + new URL(import.meta.url).search);
 
 const upperFirst = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const STATE = new WeakMap();

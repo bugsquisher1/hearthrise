@@ -4370,9 +4370,22 @@ const DB_ARMS = {
   STAMINA: async (db, M) => inTx(db, async () => {
     const problems = [];
     const { sid, from } = await hunter(db, M, { ...STRONG, stamina: 30 * 2000 });
+    /* 1536-best-with-the-end.sql: the settle that ends the hunt already holds its new best (this transaction is still open, so a fold left to the commit has not
+       run): the hunt is made long enough to count and an older best stands to be beaten. */
+    await db.query(`update public.hunt_sessions set entered_at = entered_at - interval '15 minutes' where id = $1`, [sid]);
+    await db.query(`insert into public.hunt_bests (user_id, slot, hunt_id, mode, xp_h, xp_session, balance_h, balance_session, supply_h)
+                    select user_id, slot, hunt_id, 'solo', 1, gen_random_uuid(), -1000000, gen_random_uuid(), 0 from public.hunt_sessions where id = $1`, [sid]);
     await run(db, M, from, ticksOf(90000, SPAN_MS));
+    const latest = await one(db, `select public.hr_hunt_bests_view($1::uuid, 0)->'latest'`, [UID]);
+    if (!latest || latest.session !== sid || latest.prev !== 1 || !(latest.xp_h > 1)) problems.push(`the settle that ended the hunt says its best is ${JSON.stringify(latest)}`);
     const s = await snapshot(db, sid);
     if (s.session.end_reason !== 'stamina' || Number(s.stamina) !== 0) problems.push(`a 30-swing pool ended ${s.session.end_reason} at ${s.stamina}`);
+    /* 1533-lifetime-hunting.sql: one hunt more in the hero's life, its minute on the ground. 1532-hunt-report-numbers.sql: every creature it killed is one
+       it had never killed. (BOTH-PATH compares both facts between the browser closed and a player's instants: they are in its snapshot.) */
+    const life = { hunts: Number(s.stats['stat:life:hunts:']), ms: Number(s.stats['stat:life:hunt_ms:']) }, onGround = Date.parse(s.session.ended_at) - from;
+    if (life.hunts !== 1 || life.ms !== onGround || !(onGround > 0)) problems.push(`a hunt of ${onGround} ms counts ${JSON.stringify(life)}`);
+    const slain = Object.keys(s.stats).filter((k) => /^stat:ev:kill_monster:.*:$/.test(k) && !/_called:$/.test(k)).map((k) => k.slice(21, -1)).sort();
+    if (!slain.length || slain.join() !== [...s.tally.first_kills].sort().join()) problems.push(`a new hero killed ${slain} and its first kills read ${s.tally.first_kills}`);
     /* The cap at the window follows premium: the engine read hands 8 h free, 12 h premium. */
     await db.query('rollback'); await db.query('begin');
     const free = await hunter(db, M, STRONG);
@@ -7665,6 +7678,9 @@ const DB_MUTANTS = [
     find: '    v_bless := public.hr_blessing_take(p_user, p_slot, p_session, v_dx, v_s.settled_to);', replace: '    v_bless := null;' },
   { arm: 'DEATHXP-BLESS', name: 'the death log drops the Blessings a death used', fn: 'public.hr_death_log_view(uuid,integer)',
     find: "then jsonb_build_object('blessings', jsonb_array_length(b.meta->'tiers'))", replace: "then '{}'::jsonb" },
+  { arm: 'STAMINA', name: 'a hunt that ends counts nothing for life', fn: 'public.hr_life_hunt()', find: "'stat', 'life:hunts', '', 1,", replace: "'stat', 'life:hunts', '', 0," },
+  { arm: 'STAMINA', name: 'a new best waits for the commit', fn: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', find: 'set constraints public.hr_hunt_best_on_end immediate;', replace: '' },
+  { arm: 'STAMINA', name: 'a first kill is not told', fn: 'public.hr_first_kill_note()', find: 'cardinality(t.first_kills) < 16', replace: 'false' },
   { arm: 'STAMINA', name: 'the applier stops proving the pool', fn: AM,
     find: '  if v_e <> greatest(0, v_s0 - v_paid) then', replace: '  if v_e < 0 then' },
   { arm: 'VALUE', name: 'the Level XP bound is gone', fn: AM,

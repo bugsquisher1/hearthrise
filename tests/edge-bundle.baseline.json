@@ -1285,7 +1285,12 @@
         "why": "lane/talents-anywhere-path merged on set/v0.3.37 +1045 B: core/talents.js roadsFor walks a weapon's own countries first (sword Flame Strike and Parry before Turning Blow) with a Level-1 road check; the engine walks it at every boundary"
       },
       {
-        "bytes": 4119108,
+        "bytes": 4113617,
+        "on": "2026-12-22",
+        "why": "the Rares browse passes a Trait and a lowest rank (market.js, request.js; 1550-market-trait-filter.sql)"
+      },
+      {
+        "bytes": 4119733,
         "on": "2026-12-22",
         "why": "armor cuts, capes and mana savings that do what they say on a scaled ground, and the sheet's two protection percents (owner 2026-12-22)"
       }

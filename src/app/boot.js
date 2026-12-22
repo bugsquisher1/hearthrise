@@ -98,19 +98,6 @@ function loadGameHalf(doc) {
   return ready.then(() => import('./game-half.js')).then((m) => { G = m; useHeroReaders(m.HERO_READERS); return Promise.all([m.loadIronHud(doc), m.loadEntry(doc)]).then(() => m); });
 }
 
-/** A private broadcast topic on the shared client: (topic, onMessage, onStatus) => leave. */
-function channelFor(client, auth) {
-  return (topic, onMessage, onStatus) => {
-    try { client.realtime.setAuth(auth.token()); } catch (e) { /* the join reports it */ }
-    const ch = client.channel(topic, { config: { private: true } });
-    ch.on('broadcast', { event: G.FRAME_EVENT }, (m) => onMessage(m && m.payload));
-    /* Left once; a status after the leave (removeChannel's own CLOSED) is not reported back. */
-    let left = false;
-    ch.subscribe((status) => { if (!left) onStatus(status); });
-    return () => { if (left) return; left = true; client.removeChannel(ch); };
-  };
-}
-
 function startApp(win) {
   /* What this load saw go wrong (src/net/diagnostics.js), on every host: a player's report attaches it.
      First, so its console copy sits under Sentry's. Then errors and replays (src/net/observability.js):
@@ -133,8 +120,9 @@ function startApp(win) {
   win.addEventListener('hr-late-import-failed', () => { fresh.check(true); });   // LATE_IMPORT_FAILED, src/utils/late-import.js
   /* the new interface's first screens (./iron/entry-door.js), once they are in and while it is drawn; null: today's */
   const door = () => (G ? G.entryOf(doc) : null);
-  const rootFor = (d) => { root.className = d ? 'app' : 'app is-auth'; return d; };
-  win.addEventListener(UI_SKIN_EVENT, () => { if (pane) G.loadIronHud(doc).then(() => { if (pane) showPane(true); }, gameFailed); });   // the size class crossed the phone query: the game again, in the skin now drawn
+  let again = null;   // draws the screen before the game once more, in the skin now drawn
+  const rootFor = (d, redo) => { again = redo; root.className = d ? 'app' : 'app is-auth'; return d; };
+  win.addEventListener(UI_SKIN_EVENT, () => { if (pane) G.loadIronHud(doc).then(() => { if (pane) showPane(true); }, gameFailed); else if (G && again) { const f = again; G.loadEntry(doc).then(() => { if (again === f) f(); }); } });   // the size class crossed the phone query: the game again, in the skin now drawn
   const HS = win.HearthriseStorage;
   const store = SESSION_CONFIG.authStore === 'tab' ? HS.session : HS;
   const authLock = authLockFor(win, store, SESSION_CONFIG.authKey);
@@ -185,7 +173,7 @@ function startApp(win) {
     clear();
     obs.screen('auth');
     if (win.HearthriseLanguage) win.HearthriseLanguage.mine('');   // nobody is signed in: a press on this screen is the next player's
-    const d = rootFor(door()), signedIn = () => startAccount(false);
+    const d = rootFor(door(), () => showAuth(mode)), signedIn = () => startAccount(false);
     if (d) { d.auth(root, { auth, mode, site, signedIn }); return; }
     const box = doc.createElement('main');
     box.className = 'auth';
@@ -197,7 +185,7 @@ function startApp(win) {
   function showClosed() {
     clear();
     obs.screen('closed');
-    const a = account, d = rootFor(door());
+    const a = account, d = rootFor(door(), showClosed);
     const draw = (to) => {
     /* set to be deleted (1322-account-privacy.sql): the way back, the date the server's */
     if (a.server.leaving() !== null && G) G.renderAccountLeaving(to, { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) });
@@ -213,7 +201,7 @@ function startApp(win) {
   function showReconnecting(retry) {
     if (!root.querySelector('[data-reconnecting]')) {
       clear();
-      const d = rootFor(door());
+      const d = rootFor(door(), () => { root.innerHTML = ''; showReconnecting(retry); });
       if (d) d.reconnecting(root, { now: () => { if (reconnect) reconnect.now(); } });
       else root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-reconnecting>'
         + '<h1 class="auth-title">' + AUTH_COPY.reconnecting + '</h1>'
@@ -309,7 +297,7 @@ function startApp(win) {
     const tokenForCall = async () => { const t = await tokens.fresh(); timing.sending(); return t; };
     const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection, press: G.createPressKeys,
       stale: () => fresh.check(true) });
-    account = new G.AccountSession({ auth, server, tab: HS.session, device: HS, channel: channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
+    account = new G.AccountSession({ auth, server, tab: HS.session, device: HS, channel: G.channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
       social: (acc) => new G.SocialSession({ account: acc, realtime: createSocialRealtime(client, auth.token) }) });
     account.subscribe((why) => {
       if (why === 'closed-game') showClosed();
@@ -334,6 +322,7 @@ function startApp(win) {
        window's link and quiet switch), never a second dynamic import(), whose own chunk split the sign-in stage's (SITE-10) */
     if (friendBack) G.arriveByLink(win, account);
     if (!resume) account.forgetOpen();
+    offered = false;
     await showCharacters(null, resume ? account.lastOpen() : null, resume);
   }
 
@@ -344,7 +333,7 @@ function startApp(win) {
   async function showCharacters(note, was, returning = false) {
     clear();
     obs.screen('characters');
-    const d = rootFor(door());
+    const d = rootFor(door(), () => showCharacters());
     if (d) d.entering(root);
     else { root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card">' + G.loadingCardHtml() + '</div></main>'; raiseBackdrop(root, win); }
     const a = account;
@@ -377,16 +366,16 @@ function startApp(win) {
     const now = unsure ? a.lastRoster() : null;
     if (now && !now.some((r) => r.unknown)) { await drawCharacters(now, Object.assign({}, ask, { was: null })); return; }
     if (unsure) waiting = ask;
-    const list0 = { roster, open: new Set(a.characters().map((c) => c.slot)), email: auth.email() || 'you',
+    const shown = { roster, open: new Set(a.characters().map((c) => c.slot)), email: auth.email() || 'you',
       stated: a.statedLimit(), limit: a.limit(), note: note || '', failed: openWhy === 'error' ? G.askWords('open') : '' };
     const d = door();
     if (d) {
       if (!unsure && !offered && roster.length && !roster.some((r) => r.exists || r.unnamed)) { offered = true; showCreate(roster[0].slot); return; }
-      d.heroes(root, list0);
+      d.heroes(root, shown);
       timing.drawn('characters');
       return;
     }
-    root.querySelector('.auth-card').innerHTML = G.characterListHtml(list0);
+    root.querySelector('.auth-card').innerHTML = G.characterListHtml(shown);
     ringCharacters(a, root.querySelector('.auth-card'));
     /* WHAT'S NEW (src/app/whats-new.js): once an account, from the account coach's server-held reads; display only */
     G.paintWhatsNew(root.querySelector('.whats-new'), a, { createdAtMs: createdAtOf(auth) }).catch(() => { /* display only: no card */ });
@@ -408,7 +397,7 @@ function startApp(win) {
   /* The creation step over the characters card: the hero enters town only on the server's yes. */
   function showCreate(slot) {
     clear();
-    const d = rootFor(door());
+    const d = rootFor(door(), () => showCreate(slot));
     if (!d) { root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card is-create"></div></main>'; raiseBackdrop(root, win); }
     const tokens = win.getComputedStyle(doc.documentElement);
     const step = {
@@ -469,7 +458,7 @@ function startApp(win) {
     if (!account) return;
     if (!strip) {
       clear();
-      root.className = 'app is-game';
+      root.className = 'app is-game'; again = null;
       const nav = doc.createElement('nav');
       const main = doc.createElement('main');
       main.className = 'game';

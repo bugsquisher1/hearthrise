@@ -18,6 +18,7 @@
 @keyframes id-veil { from { opacity: 1; } to { opacity: 0; } }
 
 :root[data-ui="iron"] .id-win { position: absolute; padding: calc(13 * var(--m-ap)) calc(13 * var(--m-ap)) calc(10 * var(--m-ap)); box-sizing: border-box; }
+:root[data-ui="iron"] .id-win > .ik-plate { max-width: calc(100% - 60 * var(--m-ap)); }   /* no cell beside it but a second window's Close */
 :root[data-ui="iron"] .id-body { position: relative; }
 :root[data-ui="iron"] .id-tall > .id-body { height: 100%; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
 :root[data-ui="iron"] .id-tall > .id-body > * { flex: none; }
@@ -119,7 +120,7 @@
 :root[data-ui="iron"] .is-tight > .id-sound i { margin: 0; }
 
 /* ── HERO CREATION ── */
-:root[data-ui="iron"] .id-create .ik-sec { margin: calc(3.5 * var(--m-ap)) 0 calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .id-create .ik-sec { margin: calc(5 * var(--m-ap)) 0 calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .id-create :is(.id-rule, .id-two > div) > .ik-sec { margin-top: 0; }
 :root[data-ui="iron"] .id-field.is-line { display: grid; grid-template-columns: 52px 1fr; align-items: center; margin: 0 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .id-field.is-line > .id-well { height: calc(17 * var(--m-ap)); }
@@ -138,11 +139,12 @@
 :root[data-ui="iron"] .id-way > .id-head > .id-best { margin-left: auto; }
 :root[data-ui="iron"] .id-says { font-size: var(--t-micro); line-height: 1.3; color: var(--k-label); }
 :root[data-ui="iron"] .id-way > .id-says { margin: 0 0 calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .id-two { display: flex; gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .id-two { display: flex; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .id-two .id-socks { flex-wrap: nowrap; gap: 1px; }
 :root[data-ui="iron"] .id-two > :last-child { flex: 1; }
 :root[data-ui="iron"] .id-socks { display: flex; flex-wrap: wrap; gap: 3px; }
 :root[data-ui="iron"] .id-socks > .ik-sock { padding: 0; border: 0; cursor: default; }
-:root[data-ui="iron"] .id-colors { display: grid; gap: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .id-colors { display: grid; gap: calc(2.5 * var(--m-ap)); }
 :root[data-ui="iron"] .id-colors > div { display: contents; }
 :root[data-ui="iron"] .id-colors:has([role]) { grid-template-columns: 74px 1fr; align-items: center; color: var(--k-label); }
 :root[data-ui="iron"] .id-colors > [role] { display: flex; }

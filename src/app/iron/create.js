@@ -50,10 +50,11 @@ export const firstGear = (set) => STARTER_SETS[set].concat(set === 'ranger' ? ['
 export const firstSupplies = () => Object.entries(Object.assign({}, HERO_KIT, ACCOUNT_KIT));
 
 const itemIcon = (id) => PIXEL_DIR + id + '.png';
-const itemTip = (id, q) => IK.tip({ icon: itemIcon(id), name: sourceName(id) }, q ? IK.row(t('entry.quantity'), whole(q)) : '', ITEMS[id] && ITEMS[id].reqLv ? IK.row(t('entry.required_level'), whole(ITEMS[id].reqLv)) : '');
+const itemName = (id) => (ITEMS[id] && ITEMS[id].n) || sourceName(id);
+const itemTip = (id, q) => IK.tip({ icon: itemIcon(id), name: itemName(id) }, q ? IK.row(t('entry.quantity'), whole(q)) : '', ITEMS[id] && ITEMS[id].reqLv ? IK.row(t('entry.required_level'), whole(ITEMS[id].reqLv)) : '');
 function abilityTip(a) {
   return IK.tip({ icon: ABILITY_DIR + a.id + '.png', name: sourceName(a.id), sub: t('entry.level_1_ability') }, '<p class="id-says">' + esc(t('entry.a_' + a.id, { pct: a.bonusPct || Math.round((a.healHpPm || 0) / 10), sec: (a.durMs || 0) / 1000 })) + '</p>'
-    + IK.row(t('entry.mana'), a.mana ? whole(a.mana) : t('early.rc_none')) + (a.rune ? IK.row(t('entry.rune'), sourceName(a.rune)) : '') + IK.row(t('entry.cooldown'), a.cdMs / 1000 + 's'));
+    + IK.row(t('entry.mana'), a.mana ? whole(a.mana) : t('early.rc_none')) + (a.rune ? IK.row(t('entry.rune'), itemName(a.rune)) : '') + IK.row(t('entry.cooldown'), a.cdMs / 1000 + 's'));
 }
 
 export function createScreen(win, stage, o) {
@@ -67,7 +68,7 @@ export function createScreen(win, stage, o) {
     + SETS.map((s) => '<button type="button" role="radio" data-id-set="' + s + '"><i><img src="' + esc(itemIcon(STARTER_SETS[s][0])) + '" alt="" width="32" height="32"></i><span>' + esc(t('entry.w_' + s)) + '</span></button>').join('') + '</div>'
     + '<div class="id-way"></div>'
     + IK.sec(t('entry.colors')) + '<div class="id-colors"></div>'
-    + (o.unnamed ? '' : '<div class="id-supplies">' + IK.sec(t('entry.supplies')) + link(t('entry.view_all'), { 'data-id-kit': '' }) + '</div><dl class="id-kit"><div><dt>' + esc(t('entry.food')) + '</dt><dd>' + whole(HERO_KIT.cooked_shrimp) + ' ' + esc(sourceName('cooked_shrimp'))
+    + (o.unnamed ? '' : '<div class="id-supplies">' + IK.sec(t('entry.supplies')) + link(t('entry.view_all'), { 'data-id-kit': '' }) + '</div><dl class="id-kit"><div><dt>' + esc(t('entry.food')) + '</dt><dd>' + whole(HERO_KIT.cooked_shrimp) + ' ' + esc(itemName('cooked_shrimp'))
       + '</dd></div><div><dt>' + esc(t('entry.weapons')) + '</dt><dd>' + esc(t('entry.all_practice')) + '</dd></div><div><dt>' + esc(t('entry.gold')) + '</dt><dd>' + gold(START_GOLD) + '</dd></div></dl>')
     + IK.sec(t('entry.party')) + '<p class="id-grow">' + esc(o.unnamed ? t('entry.name_first') : t('entry.party_grow', { level: RECRUITS.atLevel })) + '</p>'
     + '<footer class="id-go">' + IK.btn(t('entry.back'), { attrs: { 'data-id-back': '' } }) + '<span class="id-need"></span>' + IK.btn(t('entry.enter'), { primary: true, cls: 'id-main', attrs: { 'data-id-enter': '' } }) + '</footer></div>');
@@ -89,7 +90,7 @@ export function createScreen(win, stage, o) {
     for (const b of body.querySelectorAll('[data-id-set]')) { const on = b.getAttribute('data-id-set') === set; b.setAttribute('aria-checked', String(on)); /** @type {HTMLElement} */ (b).tabIndex = on ? 0 : -1; }
     q('.id-way').innerHTML = '<h2 class="id-head">' + esc(t('early.way_' + set)) + ' <small>' + esc(t('early.rc_' + f.role)) + '</small>' + (best ? '<span class="id-best">' + esc(t('entry.recommended')) + '</span>' : '') + '</h2>'
       + '<p class="id-says">' + esc(DOES(set)) + '<br>' + esc(t('entry.' + WHY[set])) + '</p><div class="id-two"><div>' + IK.sec(t('entry.equipment'))
-      + socks(gear.map((id) => IK.sock({ icon: itemIcon(id), alt: sourceName(id), q: HERO_KIT[id] || null, tag: 'button', attrs: { 'data-id-item': id } }))) + '</div><div>' + IK.sec(t('entry.abilities'))
+      + socks(gear.map((id) => IK.sock({ icon: itemIcon(id), alt: itemName(id), q: HERO_KIT[id] || null, tag: 'button', attrs: { 'data-id-item': id } }))) + '</div><div>' + IK.sec(t('entry.abilities'))
       + socks(casts.map((a) => IK.sock({ icon: ABILITY_DIR + a.id + '.png', alt: sourceName(a.id), tag: 'button', attrs: { 'data-id-ability': a.id } }))) + '</div></div>';
     tips(body);
   }
@@ -175,8 +176,8 @@ export function createScreen(win, stage, o) {
 
   function supplies() {
     const all = Object.values(STARTER_SETS).flat();
-    const box = node(doc, '<div>' + IK.sec(t('entry.supplies')) + firstSupplies().map(([id, n]) => '<p class="id-kitrow">' + IK.sock({ icon: itemIcon(id), alt: '', q: whole(n), v: 0 }) + '<span><b>' + esc(sourceName(id)) + '</b>' + esc(t('entry.use_' + id)) + '</span></p>').join('')
-      + IK.row(t('entry.gold'), gold(START_GOLD)) + IK.sec(t('entry.practice')) + '<div class="id-socks">' + all.map((id) => IK.sock({ icon: itemIcon(id), alt: sourceName(id), tag: 'button', attrs: { 'data-id-item': id } })).join('') + '</div><p class="id-says">' + esc(t('entry.practice_all')) + '</p></div>');
+    const box = node(doc, '<div>' + IK.sec(t('entry.supplies_all')) + firstSupplies().map(([id, n]) => '<div class="id-kitrow">' + IK.sock({ icon: itemIcon(id), alt: '', q: whole(n), v: 0 }) + '<span><b>' + esc(itemName(id)) + '</b>' + esc(t('entry.use_' + id)) + '</span></div>').join('')
+      + IK.row(t('entry.gold'), gold(START_GOLD)) + IK.sec(t('entry.practice')) + '<div class="id-socks">' + all.map((id) => IK.sock({ icon: itemIcon(id), alt: itemName(id), tag: 'button', attrs: { 'data-id-item': id } })).join('') + '</div><p class="id-says">' + esc(t('entry.practice_all')) + '</p></div>');
     stage.over({ title: t('entry.supplies'), width: 460, height: 560, body: box });
     tips(box);
   }
@@ -210,7 +211,7 @@ export function createScreen(win, stage, o) {
   paintColors();
   ready();
 
-  return { key: 'create', lit: true, title: t('entry.create_hero'), width: 460, height: (H) => (H > 900 ? 780 : 736), cls: 'id-tall', body,
+  return { key: 'create', lit: true, title: t('entry.create_hero'), width: 460, height: (H) => (H > 900 ? 752 : 736), cls: 'id-tall', body,
     figures: () => { figs = scene.stand(FIGHTERS.map((f) => ({ id: spriteOf(f), x: f.at[0], y: f.at[1] }))); return figs; },
     place() {
       const first = !stage.hits.firstChild;   // a redraw of the same screen lets them walk to their mark

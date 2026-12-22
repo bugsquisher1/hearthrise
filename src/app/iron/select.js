@@ -12,7 +12,7 @@ import { TOWN_NAME } from '../../data/world/town/plan.js';
 import { BUILD } from '../../build-info.js';
 import { END_WORDS } from '../../hunt-view/summary-model.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { gold, hoursMinutes, whole } from '../../render/format.js';
+import { gold, shortTime, whole } from '../../render/format.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { visitOf } from '../../session/roster-visit.js';
@@ -46,11 +46,11 @@ export function detailHtml(visit) {
   if (!visit) return '';
   const { doing, ended, stamina, away } = visit, job = doing.job, rest = stamina && stamina.rests ? stamina.capMs - stamina.ms : 0;
   let h = '';
-  if (job) h += IK.sec(t('entry.work')) + IK.row(job.name, job.leftMs ? t('entry.time_left', { time: hoursMinutes(job.leftMs) }) : t('entry.finished'));
-  else if (ended && END_WORDS[ended.reason]) h += IK.sec(t('entry.last_hunt')) + IK.row(END_WORDS[ended.reason], t('entry.time_ago', { time: hoursMinutes(ended.agoMs) }));
-  if (rest >= 60000) h += (h ? '' : IK.sec(t('entry.stamina'))) + IK.row(t('entry.full_stamina'), hoursMinutes(rest));
+  if (job) h += IK.sec(t('entry.work')) + IK.row(job.name, job.leftMs ? t('entry.time_left', { time: shortTime(job.leftMs) }) : t('entry.finished'));
+  else if (ended && END_WORDS[ended.reason]) h += IK.sec(t('entry.last_hunt')) + IK.row(END_WORDS[ended.reason], t('entry.time_ago', { time: shortTime(ended.agoMs) }));
+  if (rest >= 60000) h += (h ? '' : IK.sec(t('entry.stamina'))) + IK.row(t('entry.full_stamina'), shortTime(rest));
   if (away) {
-    h += IK.sec(t('entry.while_away', { time: hoursMinutes(away.ms) }))
+    h += IK.sec(t('entry.while_away', { time: shortTime(away.ms) }))
       + (away.level ? IK.row(t('entry.level'), t('entry.from_to', { from: away.level[0], to: away.level[1] }), { tone: 'gold' }) : '')
       + IK.row(t('entry.level_xp'), '+' + whole(away.xp)) + (away.kills ? IK.row(t('entry.kills'), whole(away.kills)) : '')
       + (away.gold ? IK.row(t('entry.gold'), (away.gold > 0 ? '+' : '') + gold(away.gold)) : '');
@@ -71,7 +71,7 @@ export function heroesScreen(win, stage, o) {
     return '<button type="button" class="id-hero ik-panel' + (held ? '' : ' is-empty') + '" data-id-hero="' + r.slot + '"><span class="id-face"><canvas width="' + FACE.size + '" height="' + FACE.size + '" aria-hidden="true"></canvas></span>'
       + '<span class="id-who"><b>' + esc(r.exists ? nameOf(r) : t(r.unnamed ? 'entry.unnamed' : 'entry.empty_slot')) + '</b>'
       + (r.unnamed ? '<span>' + esc(t('entry.name_required')) + '</span>' : d.text ? '<span class="id-doing is-' + d.kind + '"><i></i>' + esc(d.text) + '</span>' : '')
-      + (s ? '<span class="id-rest"><small>' + esc(t('entry.stamina')) + '</small><u><i style="width:' + Math.min(100, s.ms / s.capMs * 100).toFixed(1) + '%"></i></u><small>' + hoursMinutes(s.ms) + ' / ' + hoursMinutes(s.capMs) + '</small></span>' : '') + '</span>'
+      + (s ? '<span class="id-rest"><small>' + esc(t('entry.stamina')) + '</small><u><i style="width:' + Math.min(100, s.ms / s.capMs * 100).toFixed(1) + '%"></i></u><small>' + shortTime(s.ms) + ' / ' + shortTime(s.capMs) + '</small></span>' : '') + '</span>'
       + (r.exists && r.level ? '<span class="id-lv">' + esc(t('entry.level')) + '<b>' + r.level + '</b></span>' : '') + '</button>';
   }
   /* the recruits the server offers, at the Level it says */

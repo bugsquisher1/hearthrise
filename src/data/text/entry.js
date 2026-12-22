@@ -126,6 +126,7 @@ export const ENTRY_TEXT = Object.freeze({
   color_of: '{part} Color',
   color_n: '{part} Color {n}',
   supplies: 'Starting Supplies',
+  supplies_all: 'Supplies',
   view_all: 'View All',
   food: 'Food',
   weapons: 'Weapons',

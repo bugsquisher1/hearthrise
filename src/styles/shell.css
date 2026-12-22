@@ -865,6 +865,11 @@
   color: var(--k-btn); border-image-source: url('../../assets/ui/iron/kit/btn.png'); }
 :root[data-ui="iron"] :where(.hs-win, .ik) .hh-tool.is-link { border: 0; border-image: none; padding: 0; box-shadow: none; background: none; text-shadow: none; }
 
+/* the Hunting HUD's location slat: its presses are words on the steel (iron-hud.css) */
+:root[data-ui="iron"] .ht-tools > .hh-tool.is-link { min-height: 24px; margin: 0; border: 0; border-image: none; background: none; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .06em; color: var(--k-btn); }
+:root[data-ui="iron"] .ht-tools > .hh-tool.is-link:hover:not(:disabled) { color: var(--k-btn-sel); background: none; }
+:root[data-ui="iron"] .ht-tools > .hh-tool.is-link:disabled { color: var(--k-btn-off); }
+
 /* presses a lane drew for its own window (Work on parchment, the Weighhouse, the Book, Heroes): kept here, the one file that paints a press */
 :root[data-ui="iron"] .hw-mk-refresh { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; border: calc(3 * var(--m-ap)) solid transparent;
   border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; padding: calc(var(--m-ap)) calc(5 * var(--m-ap)); }
@@ -897,9 +902,9 @@
 :root[data-ui="iron"] .ht-tools > .hh-tool[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); color: var(--m-bone-1); box-shadow: none; }
 :root[data-ui="iron"] .ht-tools > .hh-tool:disabled { border-image-source: url('../../assets/ui/iron/btn-iron-off.png'); color: var(--m-stone-3); opacity: 1; }
 :root[data-ui="iron"] .ht-tools > .hh-tool[hidden] { display: none; }
-:root[data-ui="iron"] .hb-plaque .hh-tool { color: var(--m-stone-4); }
+:root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-tool { color: var(--m-stone-4); }
 :root[data-ui="iron"] .hb-plaque .hh-tool:hover:not(:disabled), :root[data-ui="iron"] .hb-plaque.is-open .hb-more { color: var(--m-bone-1); background: var(--m-raised); }
-:root[data-ui="iron"] .hb-plaque .hh-seg { font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--m-stone-4); background: none; border-bottom: 0; box-shadow: none; }
+:root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg { font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--m-stone-4); background: none; border-bottom: 0; box-shadow: none; }
 :root[data-ui="iron"] .hb-plaque .hh-seg:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised); }
-:root[data-ui="iron"] .hb-plaque .hh-seg[aria-pressed="true"], :root[data-ui="iron"] .hb-plaque .hh-seg[aria-pressed="true"]:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised);
+:root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg[aria-pressed="true"], :root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg[aria-pressed="true"]:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised);
   box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }

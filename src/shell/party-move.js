@@ -22,6 +22,7 @@ export function moveOf(o) {
   const risk = o.risk || null;
   if (same && (!risk || !out.risk || out.risk === risk)) return null;
   return {
+    same,
     words: same ? t('hunts.move_risk', { stance: t('hunts.stance_' + risk) }) : t('hunts.move_here'),
     off: out.others.length ? t('hunts.move_off', { names: listWords(out.others, 4), ground: huntName(out.hunt) }) : '',
   };

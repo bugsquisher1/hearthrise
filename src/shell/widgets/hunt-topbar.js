@@ -11,9 +11,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
-import { huntOf, analyzerOf, sessionClockMs, serverNowOf, staminaOf } from '../../session/hunt-sections.js';
+import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { text, prop, attr, cls } from '../../render/paint.js';
-import { clock, whole, hoursMinutes } from '../../render/format.js';
+import { clock, whole } from '../../render/format.js';
 import { track } from '../../net/observability.js';
 import { noAnswer, refusalText } from '../intent-words.js';
 import { pointerFor, actCoach, placeCoach } from '../launcher-coach.js';
@@ -38,6 +38,10 @@ import { huntReportOf } from '../../session/report-sections.js';
 import { depthFacts } from '../../hunt-view/hunt-report.js';
 import { causeLine } from '../hunt-report.js';
 import { HUNT_REPORT } from '../../data/hunt-report.js';
+import { targetHtml, patchTarget } from './iron-target.js';
+import { shortTime } from './iron-stamina.js';
+import { hudSheet } from './iron-hud-sheet.js';
+import { bossOf } from './boss-bar.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 
 /* Leave hunt's key (keys-2: it stood up to 69 Tabs away): window-focus.js presses this button for it; its tip names it where there are keys. */
@@ -70,28 +74,26 @@ export const lastHuntOnly = (h, train) => !train && !!h && !!h.ended;
    held task, Session), and the hunt's three presses in a compartment of their own. Display only: every value is the patch's, the server's. ══ */
 function ironTopbar() {
   const fact = (cls, key, val) => '<span class="ht-fact ' + cls + '"><span class="ht-k">' + t(key) + '</span>' + val + '</span>';
-  return '<div class="ht-bar is-iron" role="group" aria-label="' + t('hud.top_aria') + '">'
-    + '<div class="ht-place"><b class="ht-ground"><span class="ht-name"></span><span class="ht-wide ht-at"></span></b>'
+  return '<div class="ht-bar is-iron hi-piece" role="group" aria-label="' + t('hud.top_aria') + '">'
+    + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-wide ht-at"></span></b><div class="hi-slat ik-panel">'
     + '<div class="ht-facts">'
     + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
-    + fact('is-risk', 'hud.risk', '<b class="ht-mark" title="' + esc(tipOf('depth')) + '"></b>')
     + fact('is-depth', 'hud.depth', '<b class="ht-depth"></b>')
     + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
-    + fact('is-fell', 'hud.fell_back', '<b class="ht-fell"></b>')
-    + '<span class="ht-task" hidden></span>'
-    + fact('is-clock', 'hud.session', '<b class="ht-clock" title="' + t('hud.top_clock') + '"></b>')
-    + fact('is-stam', 'hud.hunting_time', '<b class="ht-stam" title="' + t('hud.stamina') + '"></b>')
-    + '<span class="ht-wide ht-fee" hidden></span></div></div>'
+    + fact('is-risk', 'hud.risk', '<b class="ht-mark" title="' + esc(tipOf('depth')) + '"></b>')
+    + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
+    + fact('is-clock', 'hud.ir_duration', '<b class="ht-clock"></b>')
+    + '<span class="ht-task" hidden></span><span class="ht-wide ht-fee" hidden></span></div>'
     + '<div class="ht-tools">'
-    + '<button type="button" class="hh-tool" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-det-word">' + t('hud.top_details_aria') + '</span><span class="ht-hunt-word" hidden></span></button>'
-    + '<button type="button" class="hh-tool" data-hs-act="summary">' + t('hud.top_summary') + '</button>'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-det-word">' + t('hud.top_details_aria') + '</span><span class="ht-hunt-word" hidden></span></button>'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.top_summary') + '</button>'
     + '<span class="ht-leaving" role="timer" hidden></span>'
-    + '<button type="button" class="hh-tool is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
+    + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
-    + '<span class="ht-leave-sure" hidden>' + t('hud.leave_again') + '</span>'
+    + '<span class="ht-leave-sure" hidden>' + t('hud.ir_leave_ask') + '</span>'
     + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span></button></div>'
-    + '<span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
-    + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>';
+    + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
+    + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + targetHtml();
 }
 
 /** The Danger scale's live Risk and Depth as the banner's two facts: { risk, after, depth } ('' each off the scale), every figure the server's
@@ -123,16 +125,12 @@ function patchIron(el, cs, h, train) {
   text(depth, m.depth);
   /* a Danger-scale ground's ladder counts the Depth, so its end ("20") is the Depth fact's own; a Level-ended ground keeps "Ends at Level 5" */
   const s = !train && h && !h.ended ? groundSteps(cs, h.huntId) : null;
-  /* HUNTING TIME: the day's hours left (the server's stamina, as the action bar's hub reads it), a fact of the hunt while it runs; the hub keeps
-     the buy press beside it (hunt.css hides the hub's own number while the banner shows it) */
-  const st = !train && h && !h.ended ? staminaOf(cs) : null;
-  text(el.querySelector('.ht-stam'), st ? hoursMinutes(st.shownMs) : '');
   cls(el.querySelector('.ht-steps'), 'is-depth', !!s && !(HUNT_GROUNDS[h.huntId] && Number.isInteger(HUNT_GROUNDS[h.huntId].endsAtLevel)));
 }
 
 /** The skeleton (built once). */
 export function renderHuntTopbar(ctx) {
-  if (uiIron(ctx && ctx.doc)) return ironTopbar();
+  if (uiIron(ctx && ctx.doc)) { hudSheet(ctx.doc); return ironTopbar(); }
   return '<div class="ht-bar" role="group" aria-label="' + t('hud.top_aria') + '">'
     /* A TRAINING SESSION (../training-now.js; lane/a-training-display) says what it does and where ("Training Melee", and on a wide bar
        "at the Training Yard"), its time left and the hour's fee, every figure the server's; Hunt analyzer reads Details and Leave hunt
@@ -177,19 +175,20 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   text(el.querySelector('.ht-name'), train ? train.doing : h && h.ended && ground ? t('hud.last_hunt', { ground: gname }) : gname);
   /* ...in the body face beside the name, never in the name's Cinzel capitals (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)"
      read as one shouted title; ART_DIRECTION section 10, Cinzel is for names, never numbers) */
-  if (el.querySelector('.ht-bar.is-iron')) patchIron(el, ctx.character, h, train);
+  const iron = uiIron(ctx.doc);
+  if (iron) { patchIron(el, ctx.character, h, train); patchTarget(el, ctx, !!train || !!bossOf(ctx.character, h)); }
   else text(el.querySelector('.ht-mark'), !train && h && !h.ended && marks.length ? ' ' + marks.join(', ') : '');
   text(el.querySelector('.ht-at'), train ? ' ' + train.at : '');
   const ms = sessionClockMs(a, now);
   const left = !!train && train.leftMs !== null;
   const clk = el.querySelector('.ht-clock');
-  text(clk, left ? t('training.bar_left', { time: clock(train.leftMs) }) : ms === null ? '' : clock(ms));
-  attr(clk, 'title', left ? t('training.bar_left_title') : t('hud.top_clock'));
+  text(clk, left ? t('training.bar_left', { time: clock(train.leftMs) }) : ms === null ? '' : iron ? ms < 60000 ? Math.floor(ms / 1000) + 's' : shortTime(ms) : clock(ms));
+  attr(clk, 'title', left ? t('training.bar_left_title') : t(iron ? 'hud.ir_duration' : 'hud.top_clock'));
   const fee = el.querySelector('.ht-fee');
   text(fee, train && train.feeH !== null ? t('training.bar_fee', { gold: whole(train.feeH) }) : '');
   prop(fee, 'hidden', !(train && train.feeH !== null));
   prop(el.querySelector('.ht-hunt-word'), 'hidden', !!train);
-  text(el.querySelector('.ht-det-word'), t(train ? 'training.bar_details' : el.querySelector('.ht-bar.is-iron') ? 'hud.top_details_aria' : 'hud.top_details_word'));
+  text(el.querySelector('.ht-det-word'), t(train ? 'training.bar_details' : iron ? 'hud.top_details_aria' : 'hud.top_details_word'));
   patchTowerBar(el.querySelector('.ht-tower'), ctx.character, h);
   patchSteps(el, ctx.character, train || !h || h.ended ? null : h.huntId);
   /* "No connection, nothing sent" is over once the server answers again (audit 2026-12-18: it stood on the bar for good) */
@@ -229,7 +228,8 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   prop(leave, 'hidden', over && !leave.hasAttribute('data-pending'));
   const details = el.querySelector('[data-hs-act="details"]');
   attr(details, 'aria-label', t(train ? 'training.bar_details' : 'hud.top_details_aria'));
-  prop(details, 'hidden', over);
+  /* ?ui=iron: the Analyzer made small still shows its headline, so its press is here only while the HUD layout hides it */
+  prop(details, 'hidden', over || (iron && ctx.hud.layoutOf('analyzer').visible));
   attr(details, 'aria-pressed', String(analyzerOpen(ctx)));
   prop(el.querySelector('.ht-clock'), 'hidden', over);
   /* The tutorial card hangs UNDER this bar while a hunt is open (the launcher's would cover Leave hunt). */

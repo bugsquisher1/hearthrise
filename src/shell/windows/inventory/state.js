@@ -20,7 +20,7 @@
 import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { bagOf, bagCapOf, goldOf, rulesOf, shopOf, equipmentOf, huntLootOf } from '../../../session/item-sections.js';
 import { settingsOf, analyzerOf } from '../../../session/hunt-sections.js';
-import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, saleTerms, namedFuelOf, outgrownIds, upgradeWanted, isSuperRare, cookOf } from '../../bag-model.js';
+import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, saleTerms, namedFuelOf, outgrownIds, isSuperRare, cookOf } from '../../bag-model.js';
 import { isRareOnly } from '../../hunt-ground-facts.js';
 import { wantedOf } from '../../loot-for.js';
 import { barKind, barIndexOf } from '../../bar-assign.js';
@@ -91,13 +91,15 @@ export function stateOf(ctx) {
   const seen = stored || Object.fromEntries(list.map((r) => [r.id, [r.qty, 0]]));
   const shown = view(list, { cat: prefs.cat, query: sc.query, sort: prefs.sort, bids: shop ? shop.bids : null, seen });
   const rules = rulesOf(cs), eq = equipmentOf(cs) || {}, upgrade = upgradeOf(cs);
+  /* what no bulk press takes: this hero's upgrades and what another hero of the company has a use for (loot-for.js wantedOf, as Sell spare
+     gear; blind player 2026-12-22: Select outgrown took two mates' upgrades) */
+  const wanted = wantedOf(cs, list, [cs, ...(typeof ctx.peers === 'function' ? ctx.peers() : [])]);
   return { cs, account: ctx.account || null, items: list, loaded: !!items, cap: bagCapOf(cs), gold: goldOf(cs), rules, shop, eq,
     bar: settingsOf(cs), prefs, sc, seen, unmarked: !stored, shown, qty: new Map(list.map((r) => [r.id, r.qty])),
     /* What "Equip upgrades" would put on (src/shell/upgrade-plan.js), from the same server sections. */
-    upgrade,
-    /* What "Select outgrown" selects (bag-model.js outgrownIds, Rares in): read off the server's bag, worn set and rules; never a locked stack,
-       nor a piece another hero of the company has a use for (loot-for.js wantedOf, as Sell spare gear; blind player 2026-12-22: it took two mates' upgrades). */
-    outgrown: outgrownIds(list, eq, rules, { wanted: wantedOf(cs, list, [cs, ...(typeof ctx.peers === 'function' ? ctx.peers() : [])]) }).filter((id) => !(rules && rules.locked.has(id))),
+    upgrade, wanted,
+    /* What "Select outgrown" selects (bag-model.js outgrownIds, Rares in): read off the server's bag, worn set and rules; never a locked stack. */
+    outgrown: outgrownIds(list, eq, rules, { wanted }).filter((id) => !(rules && rules.locked.has(id))),
     /* the window manager, for a press that is a link (Cook: the job's row in the Work window, bury.js) */
     wm: ctx.wm || null, refresh: typeof ctx.refresh === 'function' ? ctx.refresh : null };
 }
@@ -169,10 +171,9 @@ export function primaryOf(st, id) {
   return null;
 }
 
-/** What the category's Sell all names: the stacks shown, never one Equip upgrades would put on (bag-model.js upgradeWanted, as Select outgrown). */
+/** What the category's Sell all names: the stacks shown, never one a hero of the company has a use for (stateOf `wanted`, as Select outgrown). */
 export function sellCatIds(st) {
-  const wanted = upgradeWanted(st.upgrade);
-  return st.shown.map((r) => r.id).filter((id) => !wanted.has(id));
+  return st.shown.map((r) => r.id).filter((id) => !st.wanted.has(id));
 }
 
 /**

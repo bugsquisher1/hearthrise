@@ -395,6 +395,8 @@
     "node tests/party-one-unit-pure.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate": "client-guards",
     "node tests/path-reveal.mjs": "client-guards",
+    "node tests/phone-first-day.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate": "client-guards",
     "node tests/piece-client.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate": "client-guards",
     "node tests/piece-give-client.mjs": "client-guards",

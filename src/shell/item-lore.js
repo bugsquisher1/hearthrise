@@ -315,8 +315,6 @@ export function usesOf(id) {
   if (it.type === 'training' && it.training) out.push(t('item.train_open', { hours: it.training.hours, skill: skillName(it.training.skill) }));
   /* An outfit's bundle (chests.js CHEST_OUTFITS): used once, the hero owns the outfit for good, never "sell it" (QA gate 2026-11-17) */
   if (it.type === 'outfit_bundle' && typeof it.outfit === 'string' && Object.hasOwn(OUTFIT_ROWS, it.outfit)) out.push(t('item.outfit_unlocks', { outfit: OUTFIT_ROWS[it.outfit].label }));
-  /* A ground's strongbox (src/data/ground-caches.js) opens for one of three finds, never "sell it" (three blind players 2026-12-22) */
-  if (it.type === 'cache') out.push(t('summary.cache_found'));
   if (houseSpends(id)) out.push(t('item.house_asks'));
   if (temperSpends(id)) out.push(t('item.temper_asks'));
   if (carrySpends(id)) out.push(t('item.carry_asks'));

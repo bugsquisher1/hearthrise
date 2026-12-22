@@ -69,12 +69,12 @@ export function heroesIronHtml(parts) {
     + '<p class="hh-intent-msg hz-invite-msg" role="status" aria-live="polite"></p></div>'
     /* the one rename panel's hooks (characters.js patchRename and its presses), its facts as rows */
     + '<div class="hw-rename hz-pane" data-pane="rename"><h3 class="ik-sec hw-rename-head"></h3>'
-    + row('price', t('roster.row_price'), { tone: 'gold' }) + row('limit', t('roster.row_limit')) + row('length', t('roster.row_length'), { sub: true })
-    + '<label class="hz-well"><input type="text" class="hw-rename-in" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + esc(t('heroes.new_name')) + '" aria-label="' + esc(t('heroes.new_name')) + '"></label>'
+    + row('available', t('roster.row_available')) + row('price', t('roster.row_price'), { tone: 'gold' }) + row('limit', t('roster.row_limit')) + row('length', t('roster.row_length'), { sub: true })
+    + '<label class="hz-well"><input type="text" class="hw-rename-in" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + esc(t('roster.new_name')) + '" aria-label="' + esc(t('roster.new_name')) + '"></label>'
     + '<p class="hw-rename-quote ik-warn"></p>'
     + '<div class="hz-do">' + IK.btn('', { act: 'rename-ask' }) + '</div>'
-    + '<div class="hw-confirm" role="alertdialog" aria-label="' + esc(t('heroes.confirm_aria')) + '">' + IK.sec(t('roster.sec_confirm'))
-    + row('old', t('roster.row_old')) + row('new', t('heroes.new_name')) + row('pay', t('roster.row_price'), { tone: 'gold' })
+    + '<div class="hw-confirm" role="alertdialog" aria-label="' + esc(t('heroes.confirm_aria')) + '">' + '<h3 class="ik-sec hw-confirm-q"></h3>'
+    + row('pay', t('roster.row_cost'), { tone: 'gold' })
     + '<p class="hw-confirm-note ik-warn"></p><div class="hz-do">' + IK.btn(t('controls.cancel'), { act: 'rename-no' })
     + '<button type="button" class="hw-primary" data-hs-act="rename-yes"></button></div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'
@@ -146,7 +146,14 @@ export function activityFacts(cs, doing, now = serverNowOf(cs)) {
 const vital = (v, max) => (v === null ? '–' : whole(v) + ' / ' + whole(max));
 const roleWord = (id) => (id && Object.hasOwn(HUNT_ROLES, id) ? HUNT_ROLES[id].label : '');
 
-function patchHero(li, x, ctx, sc, words) {
+/* the states a row and the page share, in the new interface's words; an activity or a shortage is the server's reading in the shared words */
+const doingWords = (sum) => (sum.doing.kind === 'idle' ? t('roster.in_town') : sum.doing.text);
+const readyWords = (sum) => (sum.ready && sum.readyLine ? t('roster.ready') : sum.readyLine);
+/** A hero's party in a few words: it leads it, whose it is, or none (where the party hunts is the activity's to say). Pure. */
+export const partyWords = (party) => (!party ? t('roster.party_none') : party.isLeader ? t('roster.party_leads')
+  : party.leaderName ? t('roster.party_of', { name: party.leaderName }) : t('roster.party_in'));
+
+function patchHero(li, x, ctx, sc) {
   const { sum, cs } = x, v = sum.vitals, viewed = sum.slot === ctx.character.slot, lv = levelOf(cs), at = activityFacts(cs, sum.doing, clockOf(ctx, cs)), slot = String(sum.slot);
   const picked = sum.slot === sc.pick;
   cls(li, 'is-sel', picked);
@@ -159,14 +166,14 @@ function patchHero(li, x, ctx, sc, words) {
   attr(pick, 'data-slot', slot);
   attr(pick, 'aria-label', sum.name);
   attr(pick, 'aria-pressed', picked ? 'true' : 'false');
-  text(li.querySelector('.hz-doing'), sum.doing.text);
-  attr(li.querySelector('.hz-doing'), 'title', sum.doing.text);
+  text(li.querySelector('.hz-doing'), doingWords(sum));
+  attr(li.querySelector('.hz-doing'), 'title', doingWords(sum));
   const ready = li.querySelector('.hz-ready');
-  text(ready, sum.readyLine);
+  text(ready, readyWords(sum));
   cls(ready, 'is-ready', sum.ready);
   cls(ready, 'is-short', sum.loaded && !sum.ready);
   text(li.querySelector('.hz-clock'), at.hunted ? t('roster.time_hunted', { time: at.hunted }) : at.left ? t('roster.job_left', { left: at.left }) : '');
-  text(li.querySelector('.hz-party'), words.party(sum.party));
+  text(li.querySelector('.hz-party'), partyWords(sum.party));
   const [hp, mp, st] = li.querySelectorAll('.ik-bar');
   patchBar(hp, t('heroes.gauge_health'), v.hp, v.hpMax, v.hp === null ? t('heroes.hp_unknown') : vital(v.hp, v.hpMax));
   patchBar(mp, t('heroes.gauge_mana'), v.mana, v.manaMax, v.mana === null ? t('heroes.mana_unknown') : vital(v.mana, v.manaMax));
@@ -175,7 +182,7 @@ function patchHero(li, x, ctx, sc, words) {
   attr(show, 'data-slot', slot);
   attr(show, 'title', viewed ? null : t('roster.view_tip'));
   prop(show, 'disabled', viewed || !ctx.goTo);
-  text(show, t(viewed ? 'heroes.on_screen' : 'heroes.view'));
+  text(show, t(viewed ? 'heroes.on_screen' : 'roster.view'));
   const ren = li.querySelector('[data-hs-act="rename"]');
   attr(ren, 'data-slot', slot);
   prop(ren, 'disabled', sc.pending);
@@ -247,13 +254,13 @@ export function settlePick(ctx, sc, peers) {
 
 /**
  * The window as every hero's record reads now. `sc`: characters.js's scratch ({ pick, tab, pending, confirm, typed, partyMsg, inviting });
- * `words.party(party)` its party label; `inviteOf(sum)` the menu's own Invite entry for a hero, or null.
+ * `inviteOf(sum)` the menu's own Invite entry for a hero, or null.
  */
-export function patchHeroesIron(root, ctx, sc, sums, words, inviteOf) {
+export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   dress(root, ctx);
   const hunt = huntOf(ctx.character);
   cls(root, 'is-hunting', !!hunt && !hunt.ended);   // the hunt bar takes room over the window: heroes.css closes the rows up on a short screen
-  rows(root.querySelector('.hz-list'), sums, { key: (x) => String(x.sum.slot), build: () => heroRow(ctx.doc), patch: (li, x) => patchHero(li, x, ctx, sc, words) });
+  rows(root.querySelector('.hz-list'), sums, { key: (x) => String(x.sum.slot), build: () => heroRow(ctx.doc), patch: (li, x) => patchHero(li, x, ctx, sc) });
   const shut = ctx.account && typeof ctx.account.notOpen === 'function' ? ctx.account.notOpen() : [];
   rows(root.querySelector('.hz-shut'), shut, { key: (h) => String(h.slot), build: () => shutRow(ctx.doc), patch: patchShut });
   const foot = (k, v) => text(root.querySelector('[data-foot="' + k + '"] dd'), v);
@@ -279,12 +286,12 @@ export function patchHeroesIron(root, ctx, sc, sums, words, inviteOf) {
   for (const p of root.querySelectorAll('.hz-pane')) prop(p, 'hidden', p.getAttribute('data-pane') !== sc.tab);
 
   const at = activityFacts(cs, sum.doing, clockOf(ctx, cs));
-  setRow(root, 'doing', sum.doing.text);
+  setRow(root, 'doing', doingWords(sum));
   setRow(root, 'depth', at.depth);
   setRow(root, 'hunted', at.hunted);
   setRow(root, 'left', at.left);
-  setRow(root, 'ready', sum.readyLine, sum.ready ? 'gain' : sum.loaded ? 'loss' : '');
-  setRow(root, 'party', words.party(sum.party && { ...sum.party, hunt: null }));   // where it hunts is the Activity row's
+  setRow(root, 'ready', readyWords(sum), sum.ready ? 'gain' : sum.loaded ? 'loss' : '');
+  setRow(root, 'party', partyWords(sum.party));
   setRow(root, 'size', sum.party ? sum.party.seats.length + '/' + PARTY.maxSize : '');
   setRow(root, 'hp', vital(v.hp, v.hpMax));
   setRow(root, 'mana', vital(v.mana, v.manaMax));
@@ -298,11 +305,13 @@ export function patchHeroesIron(root, ctx, sc, sums, words, inviteOf) {
   text(root.querySelector('.hz-invite-msg'), sc.partyMsg);
 
   const q = renameOf(cs), price = !q ? '' : q.moderated ? t('roster.price_free') : gold(q.price);
+  /* in a hunt the tab says when a rename opens, and has no field to fill */
+  const later = !!q && !q.moderated && !q.available && q.why === 'hunt_open', pane = root.querySelector('[data-pane="rename"]');
+  setRow(root, 'available', later ? t('roster.after_hunt') : '');
   setRow(root, 'price', price);
   setRow(root, 'limit', q && q.moderated ? '' : t('roster.row_limit_v'));
-  setRow(root, 'length', t('heroes.create_name_hint'));
-  setRow(root, 'old', sum.name);
-  setRow(root, 'new', sc.typed);
+  setRow(root, 'length', later ? '' : t('heroes.create_name_hint'));
+  for (const el of [pane.querySelector('.hz-well'), pane.querySelector('.hw-rename-quote'), pane.querySelector('[data-hs-act="rename-ask"]').parentElement]) prop(el, 'hidden', later);
   setRow(root, 'pay', price);
   patchAlertLines(root.querySelector('[data-pane="alerts"]'), ctx, sum.slot);
 }

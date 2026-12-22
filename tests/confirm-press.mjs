@@ -74,6 +74,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/inventory/actions.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/grid.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/index.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/outfit-bundle.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
+  /* the new interface's Heroes markup: its rename asks on the window's own scratch */
+  'src/shell/windows/characters-iron.js': 'src/shell/windows/characters.js',
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
   'src/shell/windows/inventory/plan-copy.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/doll.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/key-ring.js': 'src/shell/windows/inventory/state.js',

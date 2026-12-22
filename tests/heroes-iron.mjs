@@ -29,7 +29,7 @@ const account = (town) => (e) => {
   if (town) inTown(e);
   e.hero_slots = [0, 1, 2, 3];
   e.account = Object.assign({}, e.account, { max_concurrent: 4 });
-  e.rename = { price: PRICE, level: 12, available: true, why: null };
+  e.rename = { price: PRICE, level: 12, available: town, why: town ? null : 'hunt_open' };
 };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 
@@ -69,6 +69,12 @@ async function checks(overrides, shots, opts) {
             if (r.rows.some((x) => !x.name || !/^\d+$/.test(x.level) || !x.doing)) fails.push('HI-1 a row does not say its name, Level and activity' + at + ' ' + JSON.stringify(r.rows));
             if (r.whole !== 4 || r.scrolls) fails.push('HI-1 only ' + r.whole + ' of 4 heroes stand whole in view' + at);
             if (r.overBar) fails.push('HI-1 the window lies over the action bar' + at);
+            if (!town) {   // a rename waits for the hunt's end: the tab says so, whole, with nothing to press
+              await page.click(W + '[data-hs-act="hero-tab"][data-tab="rename"]');
+              await page.waitForTimeout(250);
+              const p = await page.$eval(W + '[data-pane="rename"]', (e) => ({ says: e.innerText, field: !!e.querySelector('input').getClientRects().length, press: !!e.querySelector('[data-hs-act="rename-ask"]').getClientRects().length, cut: e.scrollHeight > e.clientHeight + 1 }));
+              if (!/After the Hunt/.test(p.says) || p.field || p.press || p.cut) fails.push('HI-1 the Rename tab in a hunt' + at + ' ' + JSON.stringify(p));
+            }
           }
         }
         if (errors.length) fails.push('HI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -84,7 +90,7 @@ async function checks(overrides, shots, opts) {
           const before = await page.evaluate(shown), asks = s.calls.length;
           await row(2).click({ position: { x: 160, y: 20 } });
           await page.waitForTimeout(250);
-          const r = await page.evaluate(LOOK, W), now = await page.evaluate(shown), moved = s.calls.slice(asks).filter((c) => !/^hr_(load|boot|account|put_client)|_(poll|view|quotes?)$|^hr-accrue$/.test(c.name)).map((c) => c.name);
+          const r = await page.evaluate(LOOK, W), now = await page.evaluate(shown), moved = s.calls.slice(asks).filter((c) => !/^hr_(load|boot|account|put_client|town_here)|_(poll|view|quotes?)$|^hr-accrue$/.test(c.name)).map((c) => c.name);
           if (!r) { fails.push('HI-2 a press on a row closed the window'); await ctx.close(); return; }
           if (r.rows.map((x) => +x.on).join('') !== '0010' || r.tab !== 'hero' || r.panes !== 'hero') fails.push('HI-2 a press on the third row opened ' + JSON.stringify([r.rows.map((x) => x.on), r.tab, r.panes]));
           if (now !== before || moved.length) fails.push('HI-2 picking a row changed the game: hero ' + before + ' to ' + now + ', asks ' + JSON.stringify(moved));
@@ -103,6 +109,8 @@ async function checks(overrides, shots, opts) {
           await page.fill(W + '.hw-rename-in', 'Wrenna');
           await page.click(W + '[data-hs-act="rename-ask"]');
           if (sent(s, 'hr_hero_rename').length) fails.push('HI-3 the first press spends the gold');
+          const ask = await page.$eval(W + '.hw-confirm', (e) => e.textContent);
+          if (!ask.includes(r.rows[1].name + ' to Wrenna?') || !new RegExp('\\b' + PRICE + ' gp').test(ask)) fails.push('HI-3 the confirmation does not say the whole act: ' + ask);
           await page.click(W + '[data-hs-act="rename-yes"]');
           await page.waitForTimeout(400);
           const b = sent(s, 'hr_hero_rename').map((c) => c.body);

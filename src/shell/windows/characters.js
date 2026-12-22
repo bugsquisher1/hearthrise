@@ -173,7 +173,7 @@ function patchRow(li, x, ctx) {
   prop(inv, 'disabled', scratchOf(ctx.character).inviting || (!!can && can.entry.off));
 }
 
-const renameAsk = (name, typed, q) => t(uiIron(globalThis.document) ? 'roster.confirm_q' : 'heroes.confirm_q', { name, typed, price: gold(q.price) });
+const renameAsk = (name, typed, q) => t('heroes.confirm_q', { name, typed, price: gold(q.price) });
 
 /** The rename panel: the chosen hero's quote, the account's gold, the typed name and the confirm step. */
 function patchRename(root, ctx, peers) {
@@ -188,14 +188,16 @@ function patchRename(root, ctx, peers) {
   if (!target) return;
   const name = summaryOf(target).name;
   const q = renameOf(target);
-  if (q && q.moderated) { patchFreeName(panel, sc, name); return; }
+  if (q && q.moderated) { patchFreeName(panel, sc, name, uiIron(ctx.doc)); return; }
   const purse = goldOf(target);
   text(panel.querySelector('.hw-rename-head'), t('heroes.rename_head', { name }));
   const short = !!q && purse !== null && purse < q.price;
-  const why = q && !q.available ? t(Object.prototype.hasOwnProperty.call(RENAME_WHY, q.why) ? RENAME_WHY[q.why] : 'heroes.rename_cant', { name }) : '';
+  const iron = uiIron(ctx.doc);
+  /* the new interface says an open hunt as a row (characters-iron.js) */
+  const why = q && !q.available && !(iron && q.why === 'hunt_open') ? t(Object.prototype.hasOwnProperty.call(RENAME_WHY, q.why) ? RENAME_WHY[q.why] : 'heroes.rename_cant', { name }) : '';
   /* the new interface shows the price as a row (characters-iron.js) */
   text(panel.querySelector('.hw-rename-quote'), !q ? t('heroes.rename_unpriced')
-    : [uiIron(ctx.doc) ? '' : t('heroes.rename_quote', { price: gold(q.price), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' '));
+    : [iron ? '' : t('heroes.rename_quote', { price: gold(q.price), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' '));
   const can = !!q && q.available && !short && !sc.pending;
   /* the question is the one asked (armed-ask.js): another price, or the hero called something else, takes it back */
   if (sc.confirm && (!can || renameAsk(name, sc.typed, q) !== sc.confirm)) sc.confirm = null;
@@ -208,9 +210,9 @@ function patchRename(root, ctx, peers) {
   const yes = panel.querySelector('[data-hs-act="rename-yes"]');
   cls(yes, 'is-on', !!sc.confirm);
   if (sc.confirm && q) {
-    text(cf.querySelector('.hw-confirm-q'), sc.confirm);
-    text(cf.querySelector('.hw-confirm-note'), t('heroes.confirm_note', { name }));
-    text(yes, uiIron(ctx.doc) ? t('controls.rename') : t('heroes.pay', { price: gold(q.price) }));
+    text(cf.querySelector('.hw-confirm-q'), iron ? t('roster.confirm_q', { name, typed: sc.typed }) : sc.confirm);
+    text(cf.querySelector('.hw-confirm-note'), iron ? t('roster.confirm_note') : t('heroes.confirm_note', { name }));
+    text(yes, t(iron ? 'heroes.rename_price' : 'heroes.pay', { price: gold(q.price) }));
   }
   prop(yes, 'disabled', sc.pending);
   text(panel.querySelector('.hh-intent-msg'), sc.msg);
@@ -218,12 +220,12 @@ function patchRename(root, ctx, peers) {
 }
 
 /** The panel for a name a Game Master took back: why, and one free press. */
-function patchFreeName(panel, sc, name) {
+function patchFreeName(panel, sc, name, iron) {
   sc.confirm = null;
-  text(panel.querySelector('.hw-rename-head'), t('heroes.rename_free_head', { name }));
-  text(panel.querySelector('.hw-rename-quote'), t('heroes.rename_moderated'));
+  text(panel.querySelector('.hw-rename-head'), t(iron ? 'heroes.rename_head' : 'heroes.rename_free_head', { name }));
+  text(panel.querySelector('.hw-rename-quote'), t(iron ? 'roster.name_reset' : 'heroes.rename_moderated'));
   const ask = panel.querySelector('[data-hs-act="rename-ask"]');
-  text(ask, t('heroes.rename_free'));
+  text(ask, t(iron ? 'controls.rename' : 'heroes.rename_free'));
   prop(ask, 'disabled', sc.pending);
   prop(panel.querySelector('.hw-rename-in'), 'disabled', sc.pending);
   cls(panel.querySelector('.hw-confirm'), 'is-on', false);
@@ -250,7 +252,7 @@ function patchIron(root, ctx, peers) {
   if (sc.tab === 'rename' && sc.slot === null) sc.slot = sc.pick;
   patchRename(root, ctx, peers);
   if (sc.slot !== null && sc.tab !== 'rename') { sc.pick = sc.slot; sc.tab = 'rename'; }
-  patchHeroesIron(root, ctx, sc, peers.map((cs) => ({ cs, sum: summaryOf(cs, ctx.alerts) })), { party: partyRowWords }, (x) => inviteEntry(ctx, x));
+  patchHeroesIron(root, ctx, sc, peers.map((cs) => ({ cs, sum: summaryOf(cs, ctx.alerts) })), (x) => inviteEntry(ctx, x));
   patchAlertSet(root, peers.find((cs) => cs.slot === sc.pick) || ctx.character);
   patchRecruits(root, ctx);
 }

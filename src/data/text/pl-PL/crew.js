@@ -145,6 +145,7 @@ export const CREW = {
   clan: 'Klan',
   no_clan: 'Bez klanu',
   role: 'Rola',
+  level_role: 'Poziom {level}, {role}',
   heroes: 'Bohaterowie',
   note: 'Notatka',
   note_tip: 'Widoczna tylko dla ciebie.',

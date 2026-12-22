@@ -159,6 +159,7 @@ export const CREW_TEXT = Object.freeze({
   clan: 'Clan',
   no_clan: 'No Clan',
   role: 'Role',
+  level_role: 'Level {level} {role}',
   heroes: 'Heroes',
   note: 'Note',
   note_tip: 'Only visible to you.',

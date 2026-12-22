@@ -173,13 +173,13 @@ function seatPress(ctx, cs, c, s, sc) {
   const back = s.own && c.p ? fallenOf(ctx.account, cs).find((x) => x.cs === s.own) : null, off = sc.pending;
   if (back) return { html: IK.btn(t('crew.rejoin'), { act: 'so-rejoin', off: off || !back.back, attrs: { 'data-slot': back.slot } }), quiet: false };
   if (!c.p) return null;
-  const r = c.r, all = c.own.size === r.members.length && r.members.length > 1, plan = companyPlanOf(cs) || {};
+  const r = c.r, all = c.own.size === r.members.length && r.members.length > 1, plan = companyPlanOf(cs);
   const slots = new Map([...c.own].map(([seat, o]) => [seat, o.slot])), lead = leadPressOf(r, s.m, all, slots), kick = r.isLeader && s.seat !== r.selfSeat;
   if (lead) {
     return { quiet: true, html: IK.btn(t('crew.promote'), { act: lead.act, off, attrs: { 'data-slot': lead.slot, 'data-seat': lead.seat } })
       + (kick ? '<button type="button" class="so-more" data-hs-act="so-menu" aria-label="' + esc(t('crew.actions')) + '" title="' + esc(t('crew.actions')) + '"></button>' : '') };
   }
-  if (all && plan.leadPinned && s.seat === r.leaderSeat && !r.anyHunting) return { quiet: false, html: IK.btn(t('crew.lead_reset'), { act: 'lead-unpin', off, attrs: { title: t('crew.lead_reset_tip') } }) };
+  if (all && plan && plan.leadPinned && s.seat === r.leaderSeat && !r.anyHunting) return { quiet: false, html: IK.btn(t('crew.lead_reset'), { act: 'lead-unpin', off, attrs: { title: t('crew.lead_reset_tip') } }) };
   return kick ? { quiet: true, html: IK.btn(t('crew.remove'), { act: 'so-kick', off, attrs: { 'data-seat': s.seat } }) } : null;
 }
 

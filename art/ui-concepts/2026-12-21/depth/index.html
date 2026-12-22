@@ -408,7 +408,7 @@ function depthSection(b,g){const r=rec(g),open=how==null?!r:how;
  if(open)b.appendChild(el('div','how',`<p><b>Greater Depth, Greater Rewards</b>Deeper monsters grant more experience, gold and loot. At Depth 20, a single kill can award 2–4× the experience of the same monster at Depth 1, and Rare equipment is twice as likely.</p>
 <p><b>Choosing a Hunting Ground</b>Below the Recommended Level, heroes deal less damage and earn less experience from each kill. Stronger monsters also take longer to defeat and may prevent your party from reaching greater Depths.</p>
 <p class="c">A party hunting deep within a familiar hunting ground can earn more than one struggling at the entrance of a harder one.</p>
-<p><b>Returning to a Hunting Ground</b>The next hunt begins a few Depths above where the last one ended. A hero new to the ground starts the party at Depth 1.</p>`))}
+<p><b>Returning to a Hunting Ground</b>The next hunt begins a few Depths shallower than the last one ended. A hero new to the ground starts the party at Depth 1.</p>`))}
 function records(b,g){const r=rec(g);if(!DEPTH_DATA[g.id])return;b.appendChild(HK.sec('Hunting Records'));
  if(!r){b.appendChild(el('div','note','No hunts recorded at this ground.'));return}
  const none='<span style="font-weight:500;color:#9c9484">No hunt of 10 minutes yet</span>';

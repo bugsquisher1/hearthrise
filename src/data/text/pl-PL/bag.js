@@ -182,7 +182,7 @@ export const BAG = {
   store_plan_open: 'Otwórz Ekwipunek',
   store_took_rare: 'Wyjęto: {item}',
   store_put_rare: 'Odłożono: {item}',
-  store_rares_now: 'Podczas polowania można przenosić tylko Rzadkie.',
+  store_rares_now: 'Podczas polowania można przenosić tylko rzadkie przedmioty.',
   iv_equipment: 'Wyposażenie',
   iv_combat: 'Walka',
   iv_hero: 'Bohater',

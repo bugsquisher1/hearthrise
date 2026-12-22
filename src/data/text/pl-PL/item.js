@@ -111,5 +111,5 @@ export const ITEM = {
   one_plain_emberhead_arrows: 'Prosta Żarogrotowa Strzała',
   one_plain_dawnpoint_arrows: 'Prosta Świtogrotowa Strzała',
   one_plain_iron_bolts: 'Prosty Żelazny Bełt',
-  piece_sealed_for: 'Pieczęć: {standing}, dla: {hero}',
+  piece_sealed_for: 'Pieczęć ({standing}) dla: {hero}',
 };

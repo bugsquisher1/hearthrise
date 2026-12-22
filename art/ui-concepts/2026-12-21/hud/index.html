@@ -831,7 +831,7 @@ function fits(it){const hs=HEROES.filter(h=>!h.owner&&!h.hid).concat((SC.awayH||
  let best=null;for(const r of rows)if(r.v==='up'&&(!best||r.d>best.d))best=r;if(best)best.v='best';return rows}
 const LAB={atkB:'Attack',strB:'Strength',rangeAtkB:'Ranged Attack',magicAtkB:'Magic Attack',defB:'Defense'};const sgn=v=>(v>0?'+':'\u2212')+Math.abs(v);
 function deltas(it,w,h){return ['defB','atkB','strB','rangeAtkB','magicAtkB'].map(k=>[LAB[k],(it[k]||0)-(w&&w[k]||0),(FITKEYS[h.role]||FITKEYS.Melee).includes(k)]).filter(a=>a[1])}
-const VD={best:['Best Fit','up'],up:['Upgrade','up'],side:['Sidegrade','side'],down:['Downgrade','down'],no:['Not Equippable','no'],worn:['Equipped','side']};
+const VD={best:['Best Upgrade','up'],up:['Upgrade','up'],side:['Sidegrade','side'],down:['Downgrade','down'],no:['Not Equippable','no'],worn:['Equipped','side']};
 const VPX={up:px(7,7,r=>{r(3,0,1,1,'#c3d4b0');r(2,1,3,1,'#8fa87a');r(1,2,5,1,'#8fa87a');r(0,3,7,1,'#8fa87a');r(2,4,3,1,'#8fa87a');r(2,5,3,1,'#8fa87a')}),down:px(7,7,r=>{r(3,6,1,1,'#d9a79b');r(2,5,3,1,'#b8776a');r(1,4,5,1,'#b8776a');r(0,3,7,1,'#b8776a');r(2,2,3,1,'#b8776a');r(2,1,3,1,'#b8776a')}),side:px(7,7,r=>{r(1,0,1,5,'#e6c986');r(0,1,3,1,'#e6c986');r(5,2,1,5,'#b59658');r(4,5,3,1,'#b59658')}),no:px(7,7,r=>r(1,3,5,1,'#8f8676'))};
 function chip(v){const [w,c]=VD[v];return `<span class="vd ${c}${v==='best'?' best':''}"><i style="background-image:url(${VPX[c]})"></i>${w}</span>`}
 function invCmp(it){if(!it.slot)return '';const keys={ring:['ring1','ring2']}[it.slot]||[it.slot];const eqd=keys.map(k=>INV.equipped[k]).filter(Boolean);if(eqd.includes(it))return `<div class="row sub tag"><span>Equipped</span><span></span></div>${HK.rule}`;const eq=eqd[0];if(!eq)return '';
@@ -882,14 +882,14 @@ function itemPane(W,H){const pad=HK.A.FC*S+6,PW=PANE_W,it=picked,seal=it==='seal
   const me=HEROES[view];let best=null;const mine=gearRows.find(r=>r.h.k===me.k);
   if(it.slot){b.appendChild(HK.sec('Fits Your Heroes'));const f=el('div','fit');gearRows.forEach(r=>{if(r.v==='best')best=r;const row=el('div','fr');
     let why='';if(r.v==='no')why=`Requires ${r.need[0]} ${r.need[1]} \u00b7 has ${have(r.h,r.need[0])}`;else if(r.v==='worn')why='Wearing it now';else{const parts=r.dl.slice().sort((x,y)=>(y[2]-x[2])||Math.abs(y[1])-Math.abs(x[1])).slice(0,3).map(a=>`<span class="${a[1]>0?'pos':'neg'}">${a[0]} ${sgn(a[1])}</span>`);
-     const tg=(it.traits||[]).map(t=>t[0]),tl=(r.worn&&r.worn.traits||[]).map(t=>t[0]);tg.filter(x=>!tl.includes(x)).forEach(x=>parts.push(`<span class="pos">gains ${x}</span>`));tl.filter(x=>!tg.includes(x)).forEach(x=>parts.push(`<span class="neg">loses ${x}</span>`));why=(r.worn?'Wears '+r.worn.n:'Nothing worn')+(parts.length?' \u00b7 '+parts.join(' \u00b7 '):'')}
+     const tg=(it.traits||[]).map(t=>t[0]),tl=(r.worn&&r.worn.traits||[]).map(t=>t[0]);tg.filter(x=>!tl.includes(x)).forEach(x=>parts.push(`<span class="pos">New: ${x}</span>`));tl.filter(x=>!tg.includes(x)).forEach(x=>parts.push(`<span class="neg">Lost: ${x}</span>`));why=(r.worn?'Wears '+r.worn.n:'Nothing worn')+(parts.length?' \u00b7 '+parts.join(' \u00b7 '):'')}
     row.innerHTML=`<div class="l1"><span class="hn${r.h.k===me.k?' me':''}">${r.h.n}</span>${chip(r.v)}</div><div class="l2">${why}</div>`;f.appendChild(row)});b.appendChild(f)}
   /* actions: the recommended one first and lit, every live action under it, none shortened */
   b.appendChild(HK.sec('Actions'));const acts=el('div','acts');const inBag=INV.bag.includes(it);
   const wearOn=(r)=>{const slot=it.slot==='ring1'||it.slot==='ring2'?'ring':it.slot;if(r.h.k===me.k){const keys={ring:['ring1','ring2']}[slot]||[slot];const k=keys.find(x=>!INV.equipped[x])||keys[0];const old=INV.equipped[k];INV.equipped[k]=it;INV.bag=INV.bag.filter(x=>x!==it);if(old)INV.bag.unshift(old);picked=it}else{INV.bag=INV.bag.filter(x=>x!==it);WORN[r.h.k][slot]=it;picked=null}inv(true)};
   const sell=()=>{INV.gold+=it.v*(it.q||1);INV.bag=INV.bag.filter(x=>x!==it);picked=null;inv(true)};
   if(it.slot){const worn=mine&&mine.v==='worn';const canMe=mine&&mine.v!=='no'&&!worn;
-   if(best)acts.appendChild(HK.btn('Equip on '+best.h.n+' \u00b7 Best Fit',{sel:true,on:()=>wearOn(best)}));
+   if(best)acts.appendChild(HK.btn('Equip on '+best.h.n+' \u00b7 Best Upgrade',{sel:true,on:()=>wearOn(best)}));
    if(canMe&&(!best||best.h.k!==me.k))acts.appendChild(HK.btn('Equip on '+me.n+(mine.v==='down'?' \u00b7 Downgrade':mine.v==='side'?' \u00b7 Sidegrade':''),{on:()=>wearOn(mine)}));
    if(worn)acts.appendChild(HK.btn('Equipped on '+me.n,{off:true}));
    if(mine&&mine.v==='no'&&!best)b.appendChild(el('div','why',`${me.n} needs ${mine.need[0]} ${mine.need[1]} to wear it (has ${have(me,mine.need[0])}).`))}

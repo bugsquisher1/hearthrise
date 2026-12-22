@@ -12,6 +12,7 @@
 // exactly that order (trade-intents.js startTradeOrder). On a server without orders the board orders by the whole quote and its count pick,
 // and says "about" (today's server makes whole batches). Nothing here prices anything.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/bench.js';
 import { text, cls, attr, prop, style, markup } from '../../../render/paint.js';
 import { whole, gold, hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -82,7 +83,7 @@ function boardHtml(cs) {
     + '<div class="wk-typed">' + IK.btn('\u2212', { act: 'wamt-step', attrs: { 'data-d': '-1', 'aria-label': t('bench.amount_down') } })
     + '<input class="hh-num wk-num" type="text" inputmode="numeric" autocomplete="off" data-hs-act="wamt-typed" aria-label="' + esc(t('bench.amount')) + '">'
     + IK.btn('+', { act: 'wamt-step', attrs: { 'data-d': '1', 'aria-label': t('bench.amount_up') } }) + '</div><small class="wk-amt-hint"></small></div>'
-    + '<div class="wk-facts">' + row('made', 'bench.makes') + row('takes', 'bench.takes') + row('xp', 'bench.skill_xp') + row('then', 'bench.then')
+    + '<div class="wk-facts">' + row('made', 'bench.makes') + row('takes', 'bench.takes') + row('xp', 'bench.skill_xp') + row('then', 'bench.level_after')
     + row('tool', 'bench.tool', { sub: true }) + row('cost', 'bench.cost', { tone: 'gold' }) + '</div>'
     + '<p class="wk-supply"><span class="wk-supply-w"></span></p>'
     + '<div class="wk-short"></div>'

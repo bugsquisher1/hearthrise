@@ -291,6 +291,7 @@ export function mountShell(root, o) {
         dockHome.set(e, home.left);
         if (left !== null) e.style.left = left + 'px';
       }
+      if (uiIron(doc)) for (const e of edgeEls) e.classList.toggle('is-beside', dockHome.has(e));   // the small top bar takes the room it left (iron-top.css)
       for (const e of els.filter(centred)) {
         const at = clearOfEdges(rel(e), edgeEls.map(rel), b.width, DOCK_EDGE, fixed);
         e.style.left = at.left + 'px';

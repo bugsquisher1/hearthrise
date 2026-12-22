@@ -93,7 +93,7 @@
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > :is(.hk-tasks-go, .it-go, .hs-purse) { min-height: 34px; margin: 0; }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > .it-go { padding: 0 8px; }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > .it-go > span { display: none; }
-:root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock)) .hs-widget.is-launchers:has(.it-go) { right: 398px !important; }
+:root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 398px !important; }
 @media (max-height: 899px) {
-  :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock)) .hs-widget.is-launchers:has(.it-go) { right: 298px !important; }
+  :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 298px !important; }
 }

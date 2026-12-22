@@ -308,7 +308,7 @@ function render(){if(tiersOn)return;const st=document.getElementById('stage');st
   }
  else{right.appendChild(HK.sec('Work Order'));right.appendChild(el('div','note',['mining','woodcutting','fishing','farming'].includes(trade)?'Choose a Job':'Choose a Recipe'))}
  cols.append(left,right);k.appendChild(cols);
- const foot=el('div','foot',`<span class="coin"><img src="${ROOT}assets/icons/gold.svg" alt=""> ${fmt(gold)}</span><i class="vdiv"></i><span class="cnt">${h.n}\u2019s Work Time <b>${dur(h.today)}</b> left</span><i class="vdiv"></i><span class="cnt">New work day in <b>${dur(RESET-NOW)}</b></span><span style="flex:1"></span><span class="cnt">Finished goods go to Storage</span>`);k.appendChild(foot);
+ const foot=el('div','foot',`<span class="coin"><img src="${ROOT}assets/icons/gold.svg" alt=""> ${fmt(gold)}</span><i class="vdiv"></i><span class="cnt">${h.n}\u2019s Work Time <b>${dur(h.today)}</b> left</span><i class="vdiv"></i><span class="cnt">Resets in <b>${dur(RESET-NOW)}</b></span><span style="flex:1"></span><span class="cnt">Finished goods go to Storage</span>`);k.appendChild(foot);
  st.appendChild(w.win)}
 
 function setTrade(t){trade=t;const f=JOBS.find(j=>j.t===t);jobId=f?f.id:null;n=10;document.querySelectorAll('#bar [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render()}

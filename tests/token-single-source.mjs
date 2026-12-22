@@ -86,7 +86,7 @@ const COMPONENT_SCOPED = {
   '--hi-core': 'the Hunting HUD\'s action bar: the medallion\'s room between the groups; local to .hi-bar',
   '--hi-in': 'the Hunting HUD\'s action bar: the drawn frame\'s own edge, which the rows stand inside; local to .hi-bar',
   '--hi-up': 'the Hunting HUD\'s action bar: how far its content rises into the frame\'s top edge; local to .hi-bar',
-  '--ht-glow': 'the hunt plate\'s Depth while it lights: gold for an advance, ember for a retreat, read by its one keyframe; local to button.ht-fact[data-glow]',
+  '--ht-glow': 'the hunt plate\'s Depth while it lights: gold for an advance, ember for a retreat, read by its one keyframe; local to .ht-fact.is-depth[data-glow]',
   '--hmap-pad': 'the Hunts parchment map: the chart\'s margin in map units (hunt-chart.js PAD), which the art, pins and marks are inset by; local to .hmap-chart',
   '--hi-gap': 'the Hunting HUD\'s action bar: the gap between its sockets, narrower on a short screen; local to .hi-bar',
   '--td-cell': 'paper-doll cell size; .td-doll re-declares it per breakpoint',

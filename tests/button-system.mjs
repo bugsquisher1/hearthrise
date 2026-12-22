@@ -74,6 +74,8 @@ export const CONTROLS = Object.freeze({
   'm-socket': 'row',
   // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box
   'ik-sock': 'row', 'rr-auto': 'choice', 'cb-offer': 'choice',
+  /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */
+  'dg-tab': 'tab',
   // the iron Character: a death's row, a dye's swatch and an outfit's or title's card
   /* the Talents window of the new interface: a rank on the stone, a talent's option, its rows, and the two worded switches */
   'it-stop': 'choice', 'it-option': 'choice', 'it-auto': 'choice', 'it-level': 'choice', 'it-way': 'row', 'it-back': 'row', 'it-more': 'choice',

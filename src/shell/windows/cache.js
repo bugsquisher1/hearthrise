@@ -88,7 +88,7 @@ function pieceRows(cs, id) {
 
 /** One reward as it stands on the stone: { kind, name, use, line, rare, facts: [{ label, value, change, tone }], icon }. */
 function rewardOf(ctx, o, item, fee) {
-  const cs = ctx.character, heroes = heroesOf(ctx), bid = o.item ? bidOf(cs, o.item) : null, worth = bid ? [{ label: t('early.cb_shop'), value: gold(bid * (o.qty || 1)), tone: 'gold' }] : [];
+  const cs = ctx.character, heroes = heroesOf(ctx), bid = o.item ? bidOf(cs, o.item) : null, worth = /** @type {any[]} */ (bid ? [{ label: t('early.cb_shop'), value: gold(bid * (o.qty || 1)), tone: 'gold' }] : []);
   if (o.kind === 'coin') {
     return { kind: t('early.cb_gold'), name: gold(o.qty), use: t('early.cb_at_once'), line: '', icon: null,
       facts: fee === null ? [] : [{ label: t('early.cb_cost'), value: MINUS + gold(fee) }, { label: t('early.cb_net'), value: (o.qty < fee ? MINUS : '+') + gold(Math.abs(o.qty - fee)), tone: 'gold' }] };

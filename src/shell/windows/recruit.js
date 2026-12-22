@@ -103,7 +103,7 @@ renderRecruit.patch = function patchRecruit(body, ctx) {
     key: (r) => String(r.slot),
     build: (r) => card(ctx, r),
     patch: (li, r) => {
-      const set = p.ways[r.i], canvas = li.querySelector('canvas');
+      const set = p.ways[r.i], canvas = /** @type {HTMLCanvasElement} */ (/** @type {unknown} */ (li.querySelector('canvas')));
       if (ART && canvas.getAttribute('data-set') !== set && drawOutfit(canvas, ART, spriteOf(set), { dir: 's', scale: 1, crop: FIGURE })) attr(canvas, 'data-set', set);
       text(li.querySelector('.rc-role'), t('early.rc_' + WAYS[set].word));
       text(li.querySelector('.rc-does'), t('early.does_' + set));

@@ -91,7 +91,8 @@ export function outfitPress(ctx, cs, sc, repaint, plan) {
     return bought.ok ? worn : bought;
   }, t('town.buying'), () => t('shop.outfit_done', { count, total: gold(plan.total) }), cs).then((r) => {
     /* A BATCH THAT STOPS SAYS HOW FAR IT GOT (final walkthrough 2026-12-22 #11): the refusal, and how many of the pieces were bought before it */
-    if (r && !r.ok && Number.isInteger(r.bought)) { sc.msg = [sc.msg, t('shop.outfit_part', { n: r.bought, count })].filter(Boolean).join(' · '); repaint(); }
+    const part = /** @type {{ ok: boolean, bought?: number }} */ (r);
+    if (part && !part.ok && Number.isInteger(part.bought)) { sc.msg = [sc.msg, t('shop.outfit_part', { n: part.bought, count })].filter(Boolean).join(' · '); repaint(); }
     return r;
   });
 }

@@ -872,7 +872,7 @@ async function townZoom(browser, base) {
   }
   const spot = (page) => page.evaluate(() => {
     const r = (q) => { const e = document.querySelector(q); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) }; };
-    return { minus: r('.world-zoom [data-zoom="-1"]'), plus: r('.world-zoom [data-zoom="1"]'), dock: r('.hi-dock'), online: r('.hs-online') };
+    return { minus: r('.world-zoom [data-zoom="-1"]'), plus: r('.world-zoom [data-zoom="1"]'), dock: r('.hi-dock'), online: r('.hs-online'), analyzer: r('[data-hs-widget="analyzer"]') };
   });
   for (const vp of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
     const tag = 'iron ' + vp.width + 'x' + vp.height;
@@ -888,6 +888,8 @@ async function townZoom(browser, base) {
         if (!(a.minus.r <= a.plus.l)) fails.push('WC-8 [' + tag + '] + stands before −');
         if (!(a.plus.b <= a.dock.t && a.plus.b >= a.dock.t - 12)) fails.push('WC-8 [' + tag + '] the control is not on the line just over the dock: ' + JSON.stringify(a));
         if (!(a.online.t < a.plus.b && a.plus.t < a.online.b && a.plus.r < a.online.l)) fails.push('WC-8 [' + tag + '] the control and the online count do not share one line: ' + JSON.stringify(a));
+        /* ...and the Analyzer over it ends above that line (hud-room.js dockFloor; at 1366 it lay 6 px over the control) */
+        if (a.analyzer && a.analyzer.l < a.online.r && a.minus.l < a.analyzer.r && a.analyzer.b > a.minus.t) fails.push('WC-8 [' + tag + '] the Analyzer reaches y ' + a.analyzer.b + ', over the zoom line at ' + a.minus.t);
         await press(page, '[data-hs-widget="analyzer"] .hs-wfold');
         await page.waitForTimeout(500);
         const b = await spot(page);
@@ -1035,6 +1037,7 @@ const MUTANTS = [
   ['an old bare pick still zooms one hero out (WC-9, report #75)', 'src/session/residue.js', 'return isObj(v) && TOWN_ZOOM.steps.includes(v.z)', 'if (TOWN_ZOOM.steps.includes(v)) return { z: v, at: 0 };\n  return isObj(v) && TOWN_ZOOM.steps.includes(v.z)'],
   ['a hunt holds the town\'s x2 pick: + never comes back to the hunt\'s own x3 at 2560 (WC-8, 2026-12-22)', 'src/world/town-zoom.js', 'return p !== null && p < TOWN_ZOOM.desktop ? p : null;', 'return p;'],
   ['under the switch the control still stands by the panel at the World\'s right edge (WC-8, 2026-12-22)', 'src/world/town-zoom.js', "const r = uiIron(doc) ? '' : (right + 10) + 'px';", "const r = (right + 10) + 'px';"],
+  ['under the switch the Analyzer lies over the zoom line again (WC-8, 2026-12-22)', 'src/shell/hud-room.js', 'barsAtHome().concat(holdFolds(rel), dockFloor(rel))', 'barsAtHome().concat(holdFolds(rel))'],
   ['under the switch the control floats in the World again (WC-8, 2026-12-22)', 'src/styles/iron-hud.css', ':root[data-ui="iron"] #panel-world .world-zoom { position: fixed;', ':root[data-ui="iron"] #panel-world .world-zoom-x { position: fixed;'],
   ['the phone takes the desktop\'s pick (WC-8)', 'src/world/town-zoom.js', 'const current = () => (phone() ? null : picked() ?? TOWN_ZOOM.desktop);', 'const current = () => (picked() ?? TOWN_ZOOM.desktop);'],
   ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],

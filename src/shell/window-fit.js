@@ -116,8 +116,8 @@ function clearTops(w, tops, gap, soft = [], bars = [], foot = Infinity) {
   if (top !== home) w.style.top = top + 'px';
 }
 
-/* A docked window's height with no cap from the last pass (its frame's own CSS still holds it inside the World). */
-function needed(w) {
+/** A docked window's height with no cap from the last pass (its frame's own CSS still holds it inside the World); the cap is put back. */
+export function needed(w) {
   const was = w.style.maxHeight;
   if (!was) return w.offsetHeight;
   w.style.maxHeight = '';

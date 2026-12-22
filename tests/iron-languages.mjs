@@ -15,11 +15,14 @@
 //   IL-6  the Shop (play-through fin2 3): every ware's name stands whole on its board, the longest Portuguese and Polish ones too
 //   IL-7  the Hunt Report (fin2 1, 2): the foot's purse, its Next press and its presses keep apart, and a hero's number keeps apart from
 //         its share of the party's, measured as a player sees the report with both drawn
+//   IL-8  English at 1366 (fin3): a long title on a narrow window (The Great Hearth, Tamsin's Tally, Friends) stands whole on
+//         its plate, a long hero name on a Hunts seat or a Shop service row wraps whole, never cut to an ellipsis, and the Hunt Report's
+//         left column ends on a whole task
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface in Portuguese and Polish - no word cut off, none over its neighbor
 // ci-run: node tests/iron-languages.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/heroes.css src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css
+// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/heroes.css src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css
 // ═════════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SUMMARY as PT_SUMMARY } from '../src/data/text/pt-BR/summary.js';
@@ -164,6 +167,69 @@ async function checks(overrides, shots, opts) {
       }
       await A.ctx.close();
     }
+    if (runs('IL-8')) {
+      const at = ' in English at 1366';
+      const B = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, mutateEnv: inTown, residue: { huntSummaries: [CARD] }, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
+      const { page } = B;
+      if (!B.up) fails.push('IL-8 the game did not open' + at);
+      else {
+        await page.evaluate(() => document.fonts.ready);
+        const byId = (id) => page.evaluate(async (i) => { const b = document.createElement('button'); b.setAttribute('data-hs-open', i); document.querySelector('.hs-launchers').appendChild(b); b.click(); b.remove();
+          for (let k = 0; k < 30 && !document.querySelector('[data-hs-win="' + i + '"]:not(.is-leaving) .hs-win-name'); k++) await new Promise((r) => setTimeout(r, 100)); }, id);
+        const shut = () => page.evaluate(() => document.querySelectorAll('[data-hs-close]').forEach((b) => { if (b.offsetParent) b.click(); }));
+        for (const id of ['hearth', 'tally', 'friends']) {
+          await byId(id); await page.waitForTimeout(400);
+          const bad = await page.evaluate(TITLE, id);
+          if (bad) fails.push('IL-8' + at + ' ' + id + ' ' + bad);
+          await shot(page, 'title-' + id + '-en-1366'); await shut(); await page.waitForTimeout(300);
+        }
+        /* a name as long as a player may pick, put on the row as drawn: it wraps inside its box, whole */
+        const LONG = 'Wilhelminawendmarrow';   // 20 letters, the longest name a hero takes (characters-iron.js maxlength)
+        const whole = (sel) => page.evaluate(([q, n]) => {
+          const e = document.querySelector(q);
+          if (!e || !e.getClientRects().length) return 'no ' + q + ' is drawn';
+          e.textContent = n;
+          const cs = getComputedStyle(e), box = e.parentElement.getBoundingClientRect(), r = e.getBoundingClientRect();
+          if (cs.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1) return q + ' cuts the name to an ellipsis';
+          /* ...and a row wide enough for this name is still drawn to cut a longer word (a narrower window, a wider face) */
+          if (cs.whiteSpace === 'nowrap' && cs.overflowX !== 'visible') return q + ' holds the name to one clipped line';
+          if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== 'visible') return q + ' clips the name';
+          return r.right > box.right + 1 ? q + ' runs past its row' : '';
+        }, [sel, LONG]);
+        await byId('hunts'); await page.waitForTimeout(600);
+        const seat = await whole('[data-hs-win="hunts"] .hi-seat-name');
+        if (seat) fails.push('IL-8' + at + ' Hunts: ' + seat);
+        await shut(); await page.waitForTimeout(300);
+        await byId('shop'); await page.waitForTimeout(600);
+        await page.click('[data-hs-win="shop"] [role="tab"]:has-text("Services")').catch(() => {});
+        await page.waitForTimeout(500);
+        const hero = await whole('[data-hs-win="shop"] .sp-hero b');
+        if (hero) fails.push('IL-8' + at + ' Shop: ' + hero);
+        await shut(); await page.waitForTimeout(300);
+        /* the Hunt Report's left column scrolls inside the stage and ends on a whole task, never through one (walkthrough 2026-12-22) */
+        if (!(await openWin(page, 'l', 'hunt-summary')) || !(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .is-staged > .rr-left'), null, 8000))) fails.push('IL-8 the Hunt Report did not open' + at);
+        else {
+          await page.waitForTimeout(900);
+          const cut = await page.evaluate(() => {
+            const s = document.querySelector('[data-hs-win="hunt-summary"] .is-staged > .rr-left'), r = s.getBoundingClientRect();
+            /* the trim's cap holds (window-fit.js trimEnds writes a max height): with height 0 and min-height 100% it was overruled */
+            const h0 = s.offsetHeight, was = s.style.maxHeight;
+            s.style.maxHeight = (h0 - 30) + 'px';
+            const h1 = s.offsetHeight;
+            s.style.maxHeight = was;
+            if (h1 > h0 - 29) return 'the left column ignores the trim\'s cap (' + h0 + ' px capped to ' + (h0 - 30) + ' stays ' + h1 + ')';
+            if (s.scrollHeight <= s.clientHeight + 1) return '';
+            const foot = r.top + s.clientTop + s.clientHeight;
+            const rows = [...s.querySelectorAll(':scope > *, :scope > * > *')].filter((e) => e.getClientRects().length).map((e) => [e, e.getBoundingClientRect()]).filter(([, q]) => q.height < s.clientHeight / 2);
+            const hit = rows.find(([, q]) => q.top < foot - 4 && q.bottom > foot + 4);
+            return hit ? 'the left column ends through "' + hit[0].textContent.trim().slice(0, 30) + '" (' + Math.round(hit[1].top) + '..' + Math.round(hit[1].bottom) + ' over the foot at ' + Math.round(foot) + ')' : '';
+          });
+          if (cut) fails.push('IL-8' + at + ' Hunt Report: ' + cut);
+          await shot(page, 'report-en-1366');
+        }
+      }
+      await B.ctx.close();
+    }
   });
 }
 
@@ -182,6 +248,10 @@ const MUTANTS = [
   ['IL-7 the number and its share hold one line', 'src/styles/report.css',
     ':root[data-ui="iron"] .rr-lead:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(3 * var(--m-ap)); }\n:root[data-ui="iron"] .rr-lead small { flex: 1 0 100%; }',
     ':root[data-ui="iron"] .rr-lead:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }\n:root[data-ui="iron"] .rr-lead small { grid-column: 1 / -1; }'],
+  ['IL-8 a long title is cut on its narrow plate again', 'src/shell/shell.js', 'if (ironNow) fitTitle(w);', ''],
+  ['IL-8 a Hunts seat cuts a long name again', 'src/styles/hunts-iron.css', '.hi-seat-name {', '.hi-seat-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
+  ['IL-8 a Shop service row cuts a long name again', 'src/styles/iron-shop.css', '.sp-hero b {', '.sp-hero b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
+  ['IL-8 the Hunt Report\'s left column ignores its trim again', 'src/styles/report.css', '.is-staged > .rr-left { position: relative; contain: size;', '.is-staged > .rr-left { position: relative; height: 0; min-height: 100%;'],
 ];
 
 async function main() {

@@ -17,6 +17,10 @@
 //   US-7  a phone draws today's game (critic 2026-12-21 P0-1, the coordinator's ruling for the owner): with the switch on and the phone
 //         query matching, no data-ui, no iron.css and uiIron() false; the query changing under the page redraws it both ways, and tells
 //         the page (UI_SKIN_EVENT) once a change; the switch off hears no change
+//   US-8  one window opened from another (fin3: Inventory from the Hunt Report): under the switch, at 1366, 1920 and 2560, a centred
+//         window a docked one opens over steps aside to the World's left, alone it stays centred, and with the switch off nothing moves;
+//         a floating window's foot ends one gap above the dock where its column crosses it, and only there (window-fit.js footRoom); a docked
+//         window is measured for the room under the target's frame at its content's height, its cap kept (window-fit.js needed)
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | UI skin - the new interface stays behind its switch, and its windows fit
 // ci-run: node tests/ui-skin.mjs
@@ -30,6 +34,7 @@ import { pickUiSkin, mountUiSkin, uiIron, UI_SKIN_EVENT, UI_SKIN_KEY } from '../
 import { MOBILE_QUERY } from '../src/render/mobile-query.js';
 import { ironWidth, IRON_L_MAX } from '../src/shell/iron-sizes.js';
 import * as WM from '../src/shell/window-manager.js';
+import { footRoom as FOOT, needed as NEEDED } from '../src/shell/window-fit.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -123,6 +128,22 @@ function checks(o = {}) {
   const over = wmAt(1920, 1080, true, rows);
   over.open('inventory'); over.open('hunts');
   if (!over.isOpen('inventory')) fail('US-3', 'an L window must lie over the dock, never close a docked one');
+  /* US-8 */
+  const foot = o.footRoom || FOOT;
+  for (const w of [1366, 1920, 2560]) {
+    const at = (on, ids) => { const wm = (o.wmAt || wmAt)(w, Math.round(w * 9 / 16), on, rows); for (const id of ids) wm.open(id); return wm.layout().find((x) => x.id === 'hunt-summary'); };
+    const both = at(true, ['hunt-summary', 'inventory']), alone = at(true, ['hunt-summary']), off = at(false, ['hunt-summary', 'inventory']);
+    if (!both || !both.aside) fail('US-8', 'at ' + w + ' the Hunt Report stays centred under the Inventory it opened');
+    if (!alone || alone.aside) fail('US-8', 'at ' + w + ' the Hunt Report alone stepped aside');
+    if (off && off.aside) fail('US-8', 'at ' + w + ' with the switch off the Hunt Report stepped aside');
+  }
+  const dock = { left: 1172, top: 600, width: 180, height: 154 };
+  if (foot(990, 472, 768, [dock], 12) !== 588) fail('US-8', 'a floating window over the dock\'s column may reach y ' + foot(990, 472, 768, [dock], 12) + ', not one gap above the dock (588)');
+  if (foot(109, 472, 768, [dock], 12) !== 756) fail('US-8', 'a floating window beside the dock is held by it: y ' + foot(109, 472, 768, [dock], 12));
+  /* ...and a docked window is placed under the target's frame by the height its content needs, not the cap the last pass gave it (Work cut at 1366) */
+  const capped = { style: { maxHeight: '359px' }, get offsetHeight() { return this.style.maxHeight ? 359 : 520; } };
+  const need = (o.needed || NEEDED)(capped);
+  if (need !== 520 || capped.style.maxHeight !== '359px') fail('US-8', 'a capped window measures ' + need + ' px with its cap ' + JSON.stringify(capped.style.maxHeight) + ', not the 520 its content needs, cap kept');
   /* US-6 */
   const src = readFileSync(join(ROOT, 'src', 'shell', 'iron-sizes.js'), 'utf8');
   const m = /const EDGE = (\d+), MIN_W = (\d+);/.exec(src);
@@ -157,10 +178,17 @@ function selftest() {
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'inventory' ? { ...r, size: 'l', over: undefined } : r)), ironWidth: (s, w) => (s === 'l' ? w + 300 : ironWidth(s, w)) }), 'US-4'), 'US-4: a window wider than the 1366 World is red');
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'storage' ? { ...r, size: 'm', beside: undefined } : r)), ironWidth: (s, w) => (s === 'm' ? 1200 : ironWidth(s, w)) }), 'US-4'), 'US-4: Storage pushed off by the bag at 1920 is red');
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'inventory' ? { ...r, size: 's' } : r)), ironWidth: (s, w) => (s === 's' ? 300 : ironWidth(s, w)) }), 'US-5') || has(checks({ ironWidth: (s, w) => (s === 's' ? 300 : ironWidth(s, w)) }), 'US-4'), 'US-4/5: a width the manager does not draw is red');
-  say(has(checks({ wmAt: (w, h, on, rows) => wmAt(w, h, on, rows.map(({ ironWidth: own, ...r }) => r)) }), 'US-4'), 'US-4: a window manager that forgets a row\'s own width is red');
+  say(has(checks({ wmAt: (w, h, on, rows) => wmAt(w, h, on, rows.map(({ ironWidth: own, besideWidth: bw, ...r }) => r)) }), 'US-4'), 'US-4: a window manager that forgets a row\'s own width is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: undefined }) }), 'US-7'), 'US-7: a switch that never asks the phone query is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: (q) => { const m = w.matchMedia(q); return { matches: m.matches, addEventListener() {} }; } }) }), 'US-7'), 'US-7: a switch that reads the phone once and never follows it is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, dispatchEvent: () => true }) }), 'US-7'), 'US-7: a redraw the page never hears of is red');
+  const laid = (f) => ({ wmAt: (...a) => { const wm = wmAt(...a); const lay = wm.layout; wm.layout = () => lay().map(f); return wm; } });
+  say(has(checks(laid((m) => Object.assign(m, { aside: false }))), 'US-8'), 'US-8: a Hunt Report left centred under the Inventory it opened is red');
+  say(has(checks(laid((m) => Object.assign(m, { aside: !!m.modal }))), 'US-8'), 'US-8: a centred window that steps aside alone is red');
+  say(has(checks({ needed: (w) => w.offsetHeight }), 'US-8'), 'US-8: a window measured at its last cap is red');
+  say(has(checks({ needed: (w) => { w.style.maxHeight = ''; return w.offsetHeight; } }), 'US-8'), 'US-8: a measure that drops the cap is red');
+  say(has(checks({ footRoom: (l, w, h, f, g) => h - g }), 'US-8'), 'US-8: a floating window let down under the dock is red');
+  say(has(checks({ footRoom: (l, w, h, f, g) => Math.min(h, ...f.map((q) => q.top)) - g }), 'US-8'), 'US-8: a dock that holds windows outside its column is red');
   console.log(n ? `ui-skin selftest: ${n} FAILED` : 'ui-skin selftest: ok');
   return n ? 1 : 0;
 }

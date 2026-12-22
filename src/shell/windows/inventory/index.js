@@ -273,5 +273,6 @@ renderInventory.events = INVENTORY_EVENTS;
 renderInventory.act = function act(ctx, body, action, ev, el) {
   const repaint = () => renderInventory.patch(body, ctx);
   if (IRON.body && ev.type === 'click' && IRON.body.actStoreRow(ctx, action, repaint)) return true;   // ?ui=iron: its row beside Storage
+  if (IRON.body && IRON.body.actItem(ctx, action, ev, el, repaint)) return true;   // ?ui=iron: Item Details (item-acts.js)
   return actInventory(ctx, body, action, ev, el, repaint);
 };

@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Flatten one concept page (hud, work, hunts, early, action-bar or depth) into a self-contained folder for upload as an artifact.
-Usage: python3 build-dist.py hud|work|hunts|early|action-bar|depth <out dir> [--pack]
+"""Flatten one concept page (hud, work, hunts, early, action-bar, depth or items) into a self-contained folder for upload as an artifact.
+Usage: python3 build-dist.py hud|work|hunts|early|action-bar|depth|items <out dir> [--pack]
 The page keeps its markup. Paths are rewritten: kit/ beside the page, repo assets under r/, concept art under a/. Sprite metadata is inlined."""
 import sys, os, re, json, shutil
 page, out = sys.argv[1], sys.argv[2]
 here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(os.path.join(here, '../../..'))
 html = open(os.path.join(here, page, 'index.html')).read()
 own = {}
-for f in re.findall(r'(?:src|href)="([\w-]+\.(?:js|css))"', html): own[f] = open(os.path.join(here, page, f)).read()
+if page == 'items':  # it runs on the early game page's own files, so they travel beside it
+    for f in re.findall(r'"\.\./early/([\w-]+\.(?:js|css))"', html): own[f] = open(os.path.join(here, 'early', f)).read()
+    html = html.replace('../early/', '')
+for f in re.findall(r'(?:src|href)="([\w-]+\.(?:js|css))"', html):
+    if f not in own: own[f] = open(os.path.join(here, page, f)).read()
 page_html = html; html = html + '\n'.join(own.values())  # the page's own files are searched for art paths too
 kitjs = open(os.path.join(here, 'kit/hearth-kit.js')).read(); kitcss = open(os.path.join(here, 'kit/hearth-kit.css')).read()
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out + '/kit')
@@ -22,6 +26,9 @@ if page == 'work' and os.path.isdir(os.path.join(here, 'gen-work/picks')):
     for f in os.listdir(os.path.join(here, 'gen-work/picks')): put('gen-work/picks/' + f, here, 'a/')
 put('window-frame/B4-01.png', here, 'a/'); put('title-plate/B4-01.png', here, 'a/'); put('assets/icons/gold.svg')
 for p in re.findall(r"""['"]((?:hearthfire|pixel)/[\w/]+)['"]""", kitjs + html): put('assets/icons-bundle/' + p + '.png')
+if page == 'items':
+    for p in re.findall(r'"(pixel/[\w/]+)"', html): put('assets/icons-bundle/' + p + '.png')
+    for f in os.listdir(os.path.join(here, 'items/sil')): put('sil/' + f, os.path.join(here, 'items'), '')
 meta = {}
 for s in re.findall(r"sheet:'(\w+)'", html): meta['art/world/heroes/' + s] = 1
 for s in re.findall(r"sheet\('([\w/-]+)'\)", html): meta[s] = 1
@@ -55,7 +62,7 @@ html = html.replace('<script src="kit/hearth-kit.js"></script>', '<script>window
 open(out + '/index.html', 'w').write(html)
 open(out + '/kit/hearth-kit.js', 'w').write(kitjs)
 open(out + '/kit/hearth-kit.css', 'w').write(kitcss.replace('../../../../assets/fonts/', '../r/assets/fonts/'))
-if page == 'early':  # small pictures travel in one pack.js, so the upload is a short list of files
+if page in ('early', 'items'):  # small pictures travel in one pack.js, so the upload is a short list of files
     import base64
     pack = {}
     for d, _, fs in os.walk(out):

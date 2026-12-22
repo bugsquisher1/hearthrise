@@ -49,6 +49,8 @@ export function scratchOf(cs) {
   let s = SCRATCH.get(cs);
   if (!s) {
     s = holdAsks('inventory', { tab: 'bag', query: '', sel: new Set(), cursor: null, anchor: null, base: null, menu: null, menuOwner: null, confirm: null, planCopy: null, slot: null,
+      /* the Item Details window (?ui=iron, item-acts.js): the Rare or the worn slot it is open on, its question, the whole table shown, what it opens on next */
+      piece: null, worn: null, ask: null, wide: false, itNext: null,
       pending: false, wearing: null, msg: '', msgAt: null, shownNew: new Set(), press: null, pressed: false, touch: false,
       /* the Trait piece whose Sell has said its price once (doll.js patchPieceFits): the next press sells it; and the piece and hero whose
          Give has asked once (piece-give.js giveKey): the next press gives it; and the piece whose Break down has named its parts */
@@ -56,7 +58,7 @@ export function scratchOf(cs) {
       /* Carry over's page (carry.js): the piece it is open on, the base picked, the piece once carried, where the hand goes after a repaint */
       carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null,
       /* Upgrade Bag's question beside Storage (store-row.js) */
-      bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null, bagAsk: null });
+      bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null, bagAsk: null, ask: null, piece: null, worn: null });
     SCRATCH.set(cs, s);
   }
   return s;

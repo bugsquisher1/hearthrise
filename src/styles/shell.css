@@ -853,6 +853,9 @@
 :root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool.is-primary, .hw-primary):not(.is-second) { color: var(--k-btn-sel); border-image-source: url('../../assets/ui/iron/kit/btn-primary.png'); }
 :root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool.is-primary, .hw-primary):not(.is-second):hover:not(:disabled, .is-off) { color: var(--k-btn-hover); border-image-source: url('../../assets/ui/iron/kit/btn-primary-hover.png'); }
 :root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool.is-primary, .hw-primary):not(.is-second):active:not(:disabled, .is-off) { color: var(--k-btn-down); border-image-source: url('../../assets/ui/iron/kit/btn-primary-down.png'); }
+/* ...and a demoted one keeps the plate and its letters under the pointer (the plain interface's framed look above is not this one's) */
+:root[data-ui="iron"] .hs-win :is(.hw-primary, .hh-tool.is-primary).is-second:is(:hover, :active):not(:disabled) {
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/btn-hover.png') 4 fill / calc(4 * var(--m-ap)) stretch; box-shadow: none; background: none; color: var(--k-btn-hover); font-family: var(--f-label); }
 :root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool:not(.is-link), .hw-primary):is(:disabled, .is-off) { opacity: 1; cursor: default; color: var(--k-btn-off); text-shadow: none;
   border-image-source: url('../../assets/ui/iron/kit/btn-off.png'); }
 :root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool:not(.is-link), .hw-primary):focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: var(--m-ap); }

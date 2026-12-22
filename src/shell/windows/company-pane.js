@@ -17,21 +17,19 @@
 //               (danger-intents.js setRisk), sent before Start, marked only from the server's `danger` section. Never the raw step.
 //   stanceHtml() / patchStance(det, ctx, o)   { hunt, follower, pending, die, out }: the pick, built once and patched; hidden off the scale. `die`: what a
 //               death takes on Bold in the hero's range (hunt-list.js boldDieWords), '' for none; `out` its party out hunting (party-home.js partyOutOf)
-// THE HOUR'S LINE (12-targets 22.5) under the depth: "Est. 31,000 Level XP/h · 10,000 gold/h each (before supplies)": what THIS company makes there on Steady
-//   from the depth it opens at, the server's numbers (the `gold_estimate` section); no line until they come, or where nobody measured its Level.
+// No XP or gold an hour is estimated here (owner 2026-12-22): the page says this hero's own best (hunt-list.js bestWords).
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, attr, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { runIntent } from '../intent-words.js';
 import { huntOf } from '../../session/hunt-sections.js';
-import { huntName, partyMembershipOf } from '../../session/party-sections.js';
+import { huntName } from '../../session/party-sections.js';
 import { companyPlanOf, groundSetupOf } from '../../session/company-sections.js';
 import { setHeroPlan, setGroundSetup } from '../../session/company-intents.js';
 import { dangerOf, onScale, depthOf, heldAtTop, STANCE_IDS } from '../../session/danger-sections.js';
 import { setRisk } from '../../session/danger-intents.js';
 import { partyOutOf } from '../../session/party-home.js';
-import { estimateOf, goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
-import { whole } from '../../render/format.js';
+import { goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
 import { DEFAULT_RISK, DANGER_GROUNDS } from '../../data/danger.js';
 import { asksFirst } from '../armed-ask.js';
 import { planAskOf } from '../go-ask.js';
@@ -54,7 +52,7 @@ export function stanceHtml() {
     /* ALL THREE SAID AT ONCE, each on its own press (2026-12-18: only the picked one's line showed, so a player had to press Bold to learn Bold can kill) */
     + '<span class="hh-segs">'
     + STANCE_IDS.map((id) => '<button type="button" class="hh-seg" data-hs-act="stance" data-risk="' + id + '"><b>' + stanceName(id) + '</b> <small></small> <small></small></button>').join('')
-    + '</span></span><p class="hw-stance-note"></p><p class="hw-before-line is-short hw-stance-die"></p><p class="hw-stance-depth"></p><p class="hw-stance-gold"></p></div>';
+    + '</span></span><p class="hw-stance-note"></p><p class="hw-before-line is-short hw-stance-die"></p><p class="hw-stance-depth"></p></div>';
 }
 
 /** The pick on a scale ground: the server's stance pressed, its plain line, and the depth this hero last held here. A member reads its
@@ -96,9 +94,6 @@ export function patchStance(det, ctx, o) {
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
   const held = d ? depthOf(o.hunt, live ? live.step : d.held[o.hunt]) : null;
   text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) + (top && risk !== 'bold' ? '. ' + t('hunts.bold_no_deeper') : '') : t('hunts.depth_new'));
-  /* ...on Steady, the Risk it was measured on: the other two say so */
-  const est = risk ? estimateOf(ctx.character, o.hunt) : null, party = partyMembershipOf(ctx.character);
-  text(box.querySelector('.hw-stance-gold'), est ? t(risk === 'steady' ? 'hunts.est_hour' : 'hunts.est_steady', { xp: whole(est.xp), gold: whole(est.gold), each: party && party.seats.length > 1 ? t('hunts.est_each') : '' }) : '');
 }
 
 /** The answer to a Risk press: "Risk saved: Bold", and "(from next hunt)" only while this hero or its party (`out`: party-home.js

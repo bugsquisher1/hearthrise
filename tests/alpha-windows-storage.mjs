@@ -421,6 +421,42 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    if (runs('AW-18r')) { // AW-18r A RARE IN STORAGE (owner 2026-12-22; 1512-rare-storage.sql, 1627-rare-storage-town.sql): in town the Inventory's Deposit and a press in
+      // the Storage window each send ONE hr_piece_store and the piece crosses with the answer; during a hunt both are off and say why. A stateful stub.
+      const P1 = '11111111-1111-4111-8111-111111111111', P2 = '22222222-2222-4222-8222-222222222222', STO = '[data-hs-win="storage"] ';
+      const rare = (id, base, slot) => ({ id, base, slot, rarity: 'rare', traits: [{ id: 'rams_head', rank: 1 }], signature: null, il: 20, ground: 'mill_cellar', depth: 1, found_by: 0, session: null, at_ms: 1, worn: null, escrow: null, sell: 100 });
+      const withRares = (e) => { e.pieces = { pieces: [rare(P1, 'iron_helm', 'helmet'), { ...rare(P2, 'leather_boots', 'boots'), stored: true }], sell_left: 9 }; };
+      const town = (e) => { for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); e.bank = {}; withRares(e); };
+      const side = (page, x) => page.$$eval(STO + '[data-side="' + x + '"] [data-piece]', (l) => l.map((e) => e.getAttribute('aria-label') + (e.getAttribute('aria-disabled') === 'true' ? ' (off)' : '')).join('; '));
+      for (const scene of ['town', 'hunt']) {
+        const { ctx, page, errors, s, up } = await open({ mutateEnv: scene === 'town' ? town : withRares });
+        if (!up) { fails.push('AW-18r the ' + scene + ' did not mount'); await ctx.close(); continue; }
+        s.onCall = (name, b) => { if (name === 'hr_piece_store') for (const p of s.env.pieces.pieces) if (b.p_pieces.includes(p.id)) { if (b.p_stored) p.stored = true; else delete p.stored; } };
+        const asks = () => sent(s, 'hr_piece_store').map((c) => (c.body.p_stored ? 'in ' : 'out ') + c.body.p_pieces.map((x) => (x === P1 ? 'helm' : 'boots')).join('+')).join(', ');
+        if (scene === 'town') {
+          await openWin(page, 'b', 'inventory');
+          await page.click('[data-hs-win="inventory"] [data-hs-act="piece-open"][data-piece="' + P1 + '"]');
+          await page.waitForTimeout(200);
+          await page.click('.hw-piece-fits [data-hs-act="store-piece"][data-piece="' + P1 + '"]');
+          if (!(await wait(page, () => !document.querySelector('[data-hs-act="piece-open"]'), null, 4000)) || asks() !== 'in helm') fails.push('AW-18r the Inventory\'s Deposit sent ' + asks());
+        }
+        await openWin(page, 't', 'storage');
+        await page.waitForTimeout(300);
+        const was = [await side(page, 'bank'), await side(page, 'bag')].join(' / ');
+        await shot(page, 'storage-rares-' + scene);
+        await page.click(STO + '[data-side="bank"] [data-piece="' + P2 + '"]', { force: true });
+        await page.waitForTimeout(500);
+        const now = [await side(page, 'bank'), await side(page, 'bag')].join(' / '), said = await page.$eval(STO + '.hh-intent-msg', (m) => m.textContent);
+        const boots = 'Rare Leather Boots · Ram\'s Head I', helm = 'Rare Iron Helm · Ram\'s Head I, Requires Level 10';
+        const want = scene === 'town' ? [helm + ': withdraw; ' + boots + ': withdraw / ', helm + ': withdraw / ' + boots + ': deposit', 'Withdrew Leather Boots', 'in helm, out boots']
+          : [boots + ': withdraw (off) / ' + helm + ': deposit (off)', boots + ': withdraw (off) / ' + helm + ': deposit (off)', 'Come back to town to use Storage.', ''];
+        const got = [was, now, said, asks()];
+        if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('AW-18r in the ' + scene + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
+        if (errors.length) fails.push('AW-18r console errors: ' + errors.slice(0, 3).join(' | '));
+        await ctx.close();
+      }
+    }
+
     if (runs('AW-18q', 'AW-18m')) { // AW-18q PRESSES QUEUE, AW-18m DEPOSIT ALL MATERIALS (audit 2026-11-18 A8: a full bag at Level 45 took 46 shift-clicks to empty, and two
       // presses a second dropped some and met "Too many changes at once. Try again in a moment."). A stateful stub: each answer moves the server's own counts.
       const town = (e) => {
@@ -507,6 +543,8 @@ const MUTANTS = [
   ['AW-65 the why stays up in town', 'src/shell/windows/storage.js', "  if (!away && (sc.msg === STORE_AWAY || sc.msg === STORE_TRAINING)) sc.msg = '';   // back in town, it no longer holds\n", ''],
   ['AW-113 Move all moves one', 'src/shell/windows/storage.js', "{ id, dir: action, qty: ev.shiftKey || storePrefsOf(residueOf(cs)).press === 'all' ? 'all' : 1 }", "{ id, dir: action, qty: ev.shiftKey ? 'all' : 1 }"],
   ['a press in Storage moves the whole stack', 'src/shell/windows/storage.js', "{ id, dir: action, qty: ev.shiftKey || storePrefsOf(residueOf(cs)).press === 'all' ? 'all' : 1 }", "{ id, dir: action, qty: 'all' }"],
+  ['AW-18r the Inventory never hears Deposit', 'src/shell/windows/inventory/actions.js', "'unequip', ...PIECE_ACTS,", "'unequip', 'wear-piece', 'wear-piece-on', 'sell-piece', 'break-piece',"],
+  ['AW-18r a Rare moves during a hunt', 'src/shell/windows/storage.js', "    if (el.getAttribute('aria-disabled') === 'true') { sayAway(cs, sc, repaint); return true; }\n", ''],
   ['AW-18q a press while another is out is dropped again (audit A8)', 'src/shell/windows/storage.js', '  sc.queue = queuePress(sc.queue, p);\n  if (sc.pending) {', '  if (sc.pending) return;\n  sc.queue = queuePress(sc.queue, p);\n  if (sc.pending) {'],
   ['AW-18q the queued whole stacks go one ask each (audit A8)', 'src/shell/windows/storage.js', '    const r = live.length > 1 && account ?', '    const r = false ?'],
   ['AW-18m Deposit all materials sends nothing (audit A8)', 'src/shell/windows/storage.js', "ids.length && ctx.account) then(moveMany(ctx.account, cs, sc, repaint, ids, 'deposit'));", 'ids.length && ctx.account) void ids;'],

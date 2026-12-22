@@ -397,6 +397,11 @@ export const REFUSAL_WORDS = {
   'Start Floor not reached': 'Andar Inicial ainda não alcançado',
   'Level too low for the Tower': 'Nível baixo demais para a Torre',
   'Party member\'s Level too low for the Tower': 'Nível de um membro do grupo baixo demais para a Torre',
+  'Enter from the World Boss panel': 'Entre pelo painel do Chefe Mundial',
+  'World boss not active': 'Chefe mundial inativo',
+  'Level too low for the world boss': 'Nível baixo demais para o chefe mundial',
+  'Party member\'s Level too low for the world boss': 'Membro do grupo com nível baixo demais para o chefe mundial',
+  'No rewards to claim': 'Nenhuma recompensa para resgatar',
   'Level too low for the Catacombs': 'Nível baixo demais para as Catacumbas',
   'Party member\'s Level too low for the Catacombs': 'Nível de um membro do grupo baixo demais para as Catacumbas',
   'Unknown wing': 'Ala desconhecida',
@@ -568,4 +573,5 @@ export const REFUSAL_WORDS = {
   'You\'ve opened all the caches you can today.': 'Você já abriu todos os baús que pode hoje.',
   'Pick how to open this cache first.': 'Primeiro escolha como abrir este baú.',
   'Only sealed caches can be set to Open.': 'O plano “Abrir” só vale para baús.',
+  'Come back to town to use Storage.': 'Volte à cidade para usar o Depósito.',
 };

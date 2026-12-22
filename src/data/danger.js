@@ -113,17 +113,22 @@ export const DANGER = Object.freeze({
 //   levelSteps 2  THE GAP READS THE HERO'S LEVEL (F-1b, lane/f1-pay-gap, 2026-12-03; 27 section 3, 04 section 7: payStep ^ (monster step - hero Level)).
 //               From a ground's entryLevel up, each Level of a hero over the row's refLevel takes this many steps off the gap its own XP and coin are
 //               paid by, and each Level under it adds them, between the ceilings and floors above: past its band a ground fades, and it pays the company that
-//               arrives. Drops read no Level: a ground's table is the ground's. Under the entry nothing moves (12-targets 11).
+//               arrives. Drops read no Level: a ground's table is the ground's.
+//   entryFadeLevels 10  UNDER THE ENTRY the entry Level's own steps fade in a straight line to 0 at this many Levels under it (owner 2026-12-22: they were gone
+//               one Level under it, 3 to 18% of a kill's XP and 36% at Coppercap Warrens). Never over what the entry is paid. Level still decides this part,
+//               so a new hero carried by high-Level friends is paid no more than the ground's table (12-targets 11, 38)
 //               2: 3 reads C7 0.77 to 0.80 on five grounds, 1 leaves a Level 55 four paid most in the Thicket
 //   openGap 120  a start ground pays from openStep + openGap (payRefOf), never its band's refStep (early-pace EP-6); 120 moved nothing
 //   partyPay 1.15  A PARTY PAYS EACH HEAD MORE THAN ALONE (lane/party-pay, 2026-12-11; 12-targets 31, measured there): a scale kill pays each of
 //               two or more living heroes levelShareXp / heroes x this (core/hunt/danger.js partyPayOf); alone x1; the Tower keeps its split.
 //               Under 2, so hr_danger_level_xp_max still bounds every share (gen-danger refuses otherwise)
+//   friendPay 0.05  THE CO-OP BONUS (owner 2026-12-22, "a small incentive for different accounts playing with each other"): added to partyPay when
+//               the living heroes at the kill belong to two or more accounts, whatever their number. Level XP only: never gold, drops or skill XP
 // A WALKING BOSS PAYS BY ITS HEALTH (Tyler 2026-12-22, systems audit item 15): on the four open grounds where a boss walks among the pack its kill
 // pays bossXpPm of the Level share, its Health over the ground's average Health a kill, and every other kill there restXpPm, so an hour there
 // pays what it paid (measured 2026-12-22: a Steady four at refLevel, 90 minutes, bosses 8, 9, 8 and 6 of 464, 441, 472 and 414 kills). Normal
 // monsters stay equal to each other. Set on both or neither (tools/gen-danger.mjs); no pair, every kill pays the share as before.
-export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, openGap: 120, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2, partyPay: 1.15 });
+export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, openGap: 120, friendPay: 0.05, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2, entryFadeLevels: 10, partyPay: 1.15 });
 
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).
 // A hero's GEAR PART is the gear table's (src/data/gear-steps.js, lane/g-gear-steps): each worn piece adds its item Level x its slot's
@@ -151,14 +156,17 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       rating step (the old chain's stat cliff is gone: a tier back read -7 own steps at 500, a tier ahead +15 at 1000), so at 500
 //                       a tier back moved Hask's Ford 0.8 of a depth. At 750 a tier each way moves 1.1 to 1.7 depths on both open grounds (r2-750,
 //                       6 seeds x 10 h, paired); at 1000 a tier back read -26 on Muster (2.8 depths, the band's edge)
-//   underEntrySteps 14  UNDER THE GROUND'S ENTRY LEVEL (the designer, lane/far-above-danger, 2026-12-01; 10 to 14, 12-targets 28): each Level a hero stands under its
-//                       ground's entryLevel adds this many power steps against it, on its blows, its heals and its shields on every stance, and
-//                       on Bold on the blows it takes (src/core/hunt/amount.js). ONE-SIDED: at or over the entry it is 0, so every band cut on a
-//                       fresh, reference or strong company is unchanged to the bit. Why: a Level is one 0.35% step and a monster's blow is a
-//                       share of the hero's own health, so nothing else in the fight tells a Level 1 hero from a Level 97 one by more than 1.4x.
-//                       EVERY STANCE (12-targets section 11): with the steps on Bold alone, a Steady hero out-earned its own
-//                       ground 25 to 41 Levels up. The blows it takes stay Bold's (C-3)
-export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 14 });
+//   underKitSteps 40, underKitFree 5  UNDER THE GROUND'S ENTRY LEVEL A HERO IS MEASURED BY ITS GEAR AND SKILL (owner 2026-12-22: "we shouldn't be giving
+//                       people DR because their level is lower"; 12-targets 38). A company starting on a ground brings its fresh kit's item Level and its
+//                       entry Level's skill (src/core/bands.js entryReadyPm: the middle of the two). A hero under the entry whose own middle is up to
+//                       underKitFree Levels short of that loses nothing; each Level past them adds underKitSteps power steps against it, on its blows,
+//                       its heals and its shields on every stance, and on Bold on the blows it takes (src/core/hunt/amount.js). 28 left a Level 30 at
+//                       Muster Barrows on Careful 0.56 and 0.68 of an at-Level hero's kills against FG-2's 0.55; 40 reads 0.51 and 0.48
+//   underEntrySteps 14  THE MOST THAT CAN COST, a Level under the entry (it was the whole rule, on Level alone, from lane/far-above-danger 2026-12-01 to
+//                       2026-12-22), so no hero is weaker than it was. ONE-SIDED: at or over the entry both are 0, so every band cut on a fresh,
+//                       reference or strong company is unchanged to the bit. Why there is a rule at all: a Level is one 0.35% step and a monster's blow
+//                       is a share of the hero's own health, so with none a Level 44 took twice its own ground's gold from Krell's Hold (12-targets 11)
+export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 14, underKitSteps: 40, underKitFree: 5 });
 /* gear-steps.js's door (tests/gear-steps.mjs GS-6): the gear table, carry-over, the Traits, a tier's item Level (chests.js reads it), an item's fixed Traits */
 export { GEAR_STEPS, CARRY, TRAITS, tierLevel, fixedTraitsOf } from './gear-steps.js';
 
@@ -444,6 +452,24 @@ export const DANGER_GROUNDS = Object.freeze({
 export const OPENING_MOVES = Object.freeze({
   the_saltings: Object.freeze({ pyre_field: Object.freeze({ refKillsHead: 158 }) }),
 });
+
+/* THE EVENT ROOMS (the world boss, src/data/world-boss.js): rooms on the scale with one door of their own, never in DANGER_GROUNDS, so no list, advice,
+   drop table, band or generator of open hunting grounds reads them. One room serves every Level: its boss is written for the reference company at
+   refLevel, and from there the climb finds each party its own step.
+     levelSteps    the steps a Level moves the pay gap here, in place of PAY.levelSteps (an open ground's fade): the MID four, geared for its Level,
+                   holds one step deeper a Level, so at 1 a party at the step its Level calls for earns the hours table at Level 13 and at Level 120 alike
+     onePull       the pull is the room's one boss at every step and for every company; the whole step is on him
+     hpPm, bossBlowPm  his health and his blow over the boss role's: one boss presses a four that a whole pull presses elsewhere
+     refKillsHead  his falls a head an hour for the reference four (36 a party): UNDER PAY.refKillsHead, so the server bounds a kill here by its own
+                   ceiling (hr_danger_bound)
+   MEASURED (tools/balance-program/world-boss.mjs, Steady, MID kits, 2 seeds x 4 h, Levels 13 to 120): 36 to 37 falls an hour at every Level, held
+   within 15 steps of the step its Level calls for, no death. */
+export const EVENT_GROUNDS = Object.freeze({
+  mill_pond: Object.freeze({ refStep: 160, floorStep: 60, topStep: 900, formulaStep: 200, gearLevel: tierLevel(2), entryLevel: 13, refLevel: 41, levelSteps: 1, refKillsHead: 9,
+    maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000, monsters: 'formula' }),
+});
+/** The scale row of ground `id`: an open ground's or an event room's, or null off the scale. The ENGINE's one read of a row by id. */
+export const scaleRowOf = (id) => (Object.hasOwn(DANGER_GROUNDS, id) ? DANGER_GROUNDS[id] : Object.hasOwn(EVENT_GROUNDS, id) ? EVENT_GROUNDS[id] : null);
 
 /* The depths a ground's band is cut into (12-targets.md 3.1). */
 export const DEPTHS = 20;

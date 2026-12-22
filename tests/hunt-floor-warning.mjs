@@ -167,9 +167,6 @@ async function run(base) {
   const mute = { ...HL.recommendation([20, 20], rows, null), levels: [20, 20], pays: null };
   ok('G8', mute.said === false && rows.every((r) => HL.adviceTag(r, mute, stepOf(mute, 20)) === '') && rows.every((r) => Number.isInteger(r.endsAt) || HL.nextGroundFrom(r.hunt, mute, rows) === null)
     && (HL.nextGroundFrom('mill_cellar', mute, rows) || {}).hunt === mute.row.hunt && HL.recommendation(400, rows, await paysFor(base, { level: 400 })).said === false, 'with no number it says ' + JSON.stringify(mute));
-  /* ...and it names both its numbers over the list (12-targets 22.6), or nothing */
-  ok('G8', HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4) === 'Wickstead suits you best now: about 38,000 Level XP and 10,000 gp an hour each.' && HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 1) === 'Wickstead suits you best now: about 38,000 Level XP and 10,000 gp an hour.'
-    && HL.adviceWords(four15, null, 4) === '' && HL.adviceWords(mute, { open: 0, xp: 1, gold: 1 }, 2) === '' && hwSrc.includes('adviceWords(rec, rec.said ? estimateOf(cs, rec.row.hunt) : null, size)') && hwSrc.includes('text(nowEl, said || leadWords('), 'the advice reads ' + JSON.stringify(HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4)));
   /* the road's own line (12-targets 22.9): past a band, the next that pays NEXT_BAND_PM of the best, and never one that pays less */
   const road = (glade) => HL.recommendation([20, 20], rows, { wickstead: 1000, meadowbrook_thicket: 900, mosslight_glade: glade }).row.hunt;
   ok('G8', road(HL.NEXT_BAND_PM) === 'mosslight_glade' && road(HL.NEXT_BAND_PM - 1) === 'wickstead', 'the road at the line: ' + JSON.stringify([road(HL.NEXT_BAND_PM), road(HL.NEXT_BAND_PM - 1)]));
@@ -590,7 +587,6 @@ const MUTANTS = [
   ['better gear is the next floor up, whatever it drops', 'src/data/hunt-tutorial.js', 'gearOf(r.hunt) > gearOf(advised) && r.band[0] - level', 'r.band[0] - level'],
   ['the coach\'s next ground is past the better gear (Coppercap at 14)', 'src/data/hunt-tutorial.js', '(!better || HUNT_INDEX[h].band[0] < step.band[0])', '!(step && step.hunt === h)'],
   ['better gear reaches past its dare', 'src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99'],
-  ['the advice names no number', 'src/shell/hunt-list.js', 'return a && a.said && est ? t(', 'return false ? t('],
   ['the coach says better gear with no advice', 'src/data/hunt-tutorial.js', 'if (!advised || !Number.isInteger(level)', 'if (!Number.isInteger(level)'],
   ['the party pitch names another ground', 'src/data/hunt-tutorial.js', "const fits = solo && facts.charLevel >= STEP_UP.fromLevel && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;", "const fits = solo && typeof facts.advised === 'string' ? 'millrace_sewer' : null;"],
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],

@@ -1,27 +1,13 @@
-// ════════════════════════════════════════════════════════════════════════
-// src/app/new-version.js — "A NEW VERSION IS OUT": ONE BANNER, ONE RELOAD.
+// src/app/new-version.js — "A NEW VERSION IS OUT": ONE RELOAD, OR ONE BANNER.
 //
-// A tab left open across a release keeps running the build it loaded, and once
-// the server half has moved on, an old client's asks are refused and its hero
-// snaps back on every answer (Tyler, 2026-10-22). So every open tab asks which
-// build the site serves now: src/build-info.js itself, fetched fresh (no-store,
-// a `?n=<now>` query so no cache answers for it; readServed in
-// src/session/server.js, the client's one network module). bump-version.sh writes that
-// file on every release, so there is no second copy of the version to forget.
-//
-//   every checkEveryMs, on focus and when the tab becomes visible: one check
-//   check(true)   a check right now, at most once per forcedGapMs: the server
-//                 link calls it when an answer looks like a stale client's
-//                 (src/session/server.js `stale`)
-//
-// When the served version is not the running one, ONE calm banner sits above
-// the game, in flow (it pushes the game down; it never covers the action bar
-// or a window): the line, Reload, and Later. Later hides it until the next
-// check finds the same thing. Reload deletes every Cache Storage entry and
-// unregisters every service worker (as src/platform/sw-killswitch.js does),
-// then reloads. A failed check shows nothing: only a version the site states
-// can raise the banner.
-// ════════════════════════════════════════════════════════════════════════
+// An old client's asks are refused once the server has moved on, so every tab asks which build the site serves: src/build-info.js itself, fresh
+// (readServed, src/session/server.js), at page start, every checkEveryMs, on focus, when shown again, and on check(true), which the server link calls
+// when an answer looks like a stale client's (at most once a forcedGapMs). A failed check shows nothing.
+// A PAGE NOBODY HAS TOUCHED RELOADS ITSELF (2026-12-22: a phone player came back twice to a build three days old). A phone's browser drops the tab and
+// draws its stored page on the return without asking the site, and the old worker (sw.js) still holds the old files. Untouched: since the page opened, or
+// since a return after awayMs with nothing half written, no hero being made and no window open. Once a version a tab, so a site still answering the old
+// page gets the banner, never a loop. The hunt is the server's: a reload stops none.
+// Otherwise one banner in flow above the game: the line, Reload, and Later (until the next check). A reload first clears the caches and workers.
 
 import { BUILD } from '../build-info.js';
 import { readServed } from '../session/server.js';
@@ -33,47 +19,59 @@ export const NEW_VERSION_COPY = Object.freeze({
   later: say('Later'),
 });
 
-export const NEW_VERSION_TIMING = Object.freeze({ checkEveryMs: 3 * 60 * 1000, forcedGapMs: 30 * 1000 });
+export const NEW_VERSION_TIMING = Object.freeze({ checkEveryMs: 3 * 60 * 1000, forcedGapMs: 30 * 1000, awayMs: 10 * 60 * 1000 });
+const RELOADED_FOR = 'hr-new-version';   // the tab store's note: the version this tab last reloaded itself for
 
+const TOUCHES = ['pointerdown', 'keydown', 'input'];
 const SERVED = /\bversion:\s*'(\d+\.\d+\.\d+)'/;
 
-/** The version a build-info.js text states, or null. Pure. */
 export function servedVersionOf(text) {
   const m = typeof text === 'string' ? SERVED.exec(text) : null;
   return m ? m[1] : null;
 }
 
-/** Delete every Cache Storage entry and unregister every service worker; never throws. */
+/** Something a reload would lose: words in a field, a hero being made, a window open. */
+function busy(doc) {
+  if (doc.querySelector('.auth-card.is-create, .hs-win:not([hidden])')) return true;
+  return Array.from(doc.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea')).some((f) => f.value !== f.defaultValue);
+}
+
 async function purge(win) {
   try {
     if (win.caches) await Promise.all((await win.caches.keys()).map((k) => win.caches.delete(k)));
-  } catch (e) { /* nothing cached to clear */ }
+  } catch (e) { /* none */ }
   try {
     const sw = win.navigator && win.navigator.serviceWorker;
     if (sw) await Promise.all((await sw.getRegistrations()).map((r) => r.unregister()));
-  } catch (e) { /* no worker to remove */ }
+  } catch (e) { /* none */ }
 }
 
 /**
- * Watch for a newer release and say so once.
+ * Watch for a newer release. `running`: this page's version; `url`: the served build-info.js; `fetch`, `now`, `timers: false`: a test's stand-ins.
  * @param {Window} win
- * @param {object} [o]
- * @param {string} [o.running]   the running version (BUILD.version)
- * @param {string} [o.url]       the served build-info.js
- * @param {typeof fetch} [o.fetch]   (a test's stand-in; the page's own fetch otherwise)
- * @param {() => number} [o.now]
- * @param {boolean} [o.timers]   false: no interval (a test drives check())
+ * @param {{ running?: string, url?: string, fetch?: typeof fetch, now?: () => number, timers?: boolean }} [o]
  * @returns {{ check(forced?: boolean): Promise<boolean>, shown(): boolean, reload(): Promise<void>, destroy(): void }}
  */
 export function mountNewVersion(win, o = {}) {
   const doc = win.document;
-  const running = o.running || BUILD.version;
+  const running = o.running || new URL(import.meta.url).searchParams.get('v') || BUILD.version;
   const url = o.url || new URL('../build-info.js', import.meta.url).href;
   const now = o.now || (() => Date.now());
   let el = null;
   let lastForced = -Infinity;
   let inFlight = null;
   let dead = false;
+  let touched = false;
+  let hiddenAt = null;
+
+  /* the one reload this tab may make by itself for `served`; false: the banner says it instead (a link's hash is read once, so it is never reloaded away) */
+  function mayReload(served) {
+    try {
+      if (touched || win.location.hash) return false;
+      const tab = win.HearthriseStorage.session;
+      return tab.get(RELOADED_FOR) !== served && tab.set(RELOADED_FOR, served, { durable: true });
+    } catch (e) { return false; }
+  }
 
   function button(what, text, press) {
     const b = doc.createElement('button');
@@ -110,7 +108,8 @@ export function mountNewVersion(win, o = {}) {
   async function ask() {
     const served = servedVersionOf(await readServed(url + '?n=' + now(), o.fetch));
     if (dead || !served || served === running) return false;
-    show();
+    if (mayReload(served)) await api.reload();
+    else show();
     return true;
   }
 
@@ -133,15 +132,24 @@ export function mountNewVersion(win, o = {}) {
       dead = true;
       if (timer !== null) win.clearInterval(timer);
       win.removeEventListener('focus', onWake);
-      doc.removeEventListener('visibilitychange', onWake);
+      doc.removeEventListener('visibilitychange', onSight);
+      for (const ev of TOUCHES) win.removeEventListener(ev, onTouch, true);
       hide();
     },
   };
 
+  function onTouch() { touched = true; }
+  function onSight() {
+    if (doc.visibilityState === 'hidden') { hiddenAt = now(); return; }
+    if (hiddenAt !== null && now() - hiddenAt >= NEW_VERSION_TIMING.awayMs && !busy(doc)) touched = false;
+    hiddenAt = null;
+    api.check();
+  }
   function onWake() { if (doc.visibilityState !== 'hidden') api.check(); }
-  /* a hidden page asks nothing: being shown again (onWake) asks at once */
   const timer = o.timers === false ? null : win.setInterval(() => { if (doc.visibilityState !== 'hidden') api.check(); }, NEW_VERSION_TIMING.checkEveryMs);
   win.addEventListener('focus', onWake);
-  doc.addEventListener('visibilitychange', onWake);
+  doc.addEventListener('visibilitychange', onSight);
+  for (const ev of TOUCHES) win.addEventListener(ev, onTouch, true);
+  if (o.timers !== false) api.check();
   return api;
 }

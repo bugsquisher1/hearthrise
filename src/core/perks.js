@@ -46,6 +46,7 @@
 // ============================================================
 
 import { ROOM_PERKS, ROOM_PERK_KEYS } from '../data/perks.js';
+import { WORLD_BOSS_BUFF } from '../data/world-boss.js';
 
 export { ROOM_PERKS, ROOM_PERK_KEYS };
 
@@ -197,6 +198,8 @@ export function normalisePerkState(raw) {
   return {
     rooms,
     propertyTier: nonNegInt(r.propertyTier),
+    /* THE WORLD BOSS'S BUFF (1562-world-boss.sql): the database says only whether it runs; the size is WORLD_BOSS_BUFF's */
+    ...(r.worldBossBuff === true ? { worldBossBuff: true } : {}),
   };
 }
 
@@ -230,6 +233,9 @@ export function permanentBonus(key, state) {
     const rung = ladder[Math.min(lv, ladder.length) - 1];
     if (own(rung, key)) t += Number(rung[key]) || 0;
   }
+
+  /* The world boss's buff: more damage for every hero of the account, on every hunt, while it runs. */
+  if (key === 'damage' && s.worldBossBuff === true) t += WORLD_BOSS_BUFF.damagePm / 1000;
 
   /* The property capstone. */
   if ((s.propertyTier | 0) >= CASTLE_TIER && own(CAPSTONE_PERKS, key)) {

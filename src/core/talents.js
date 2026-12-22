@@ -11,7 +11,8 @@
 // WHAT A BUILD GRANTS at Level L (grantsOf), read by the settle at every boundary (src/core/combat-sim.js syncUnit):
 //   ledger   POWER LEDGER ROWS that hold always (src/core/power-ledger.js clampLedger): the build slice's step rows (x ramp(L) there, the
 //            net clamped at buildStepsMax x ramp) and the idle points' cost in the `ranks` slice (pointSharePm of a step each, offense and
-//            defense, never ramped, never clamped: an unspent point, or a rank stone on a move the hero never casts)
+//            defense, never ramped, never clamped: an unspent point, or a rank stone on a move the hero never casts).
+//            A rank on a move it does cast strengthens that move (rankGives, data/talents.js RANK_BONUS)
 //   when     the step rows that hold on a condition, read per blow (src/core/hunt/talent-rows.js)
 //   mods     { moveId: { cdMs, mana, outPm, ... } } THE MOVE MODIFIERS, numbers already x ramp(L) and rounded to the engine's grid; whole rules
 //            (tiles, solo) whole from the start; a borrowed move's penalty (`penaltyPm`) whole (a price, not a talent number)
@@ -25,7 +26,7 @@
 // PURE ESM, dual-runtime (the edge imports it through combat-sim.js). No DOM, no clock, no Math.random.
 // ============================================================
 
-import { TALENT_RULES, TALENT_NODES, NODE_INDEX, BORROW_BANDS, BORROW_OPEN, BORROW_VALUES, COUNTRY_ROADS, HEARTH, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
+import { TALENT_RULES, RANK_BONUS, TALENT_NODES, NODE_INDEX, BORROW_BANDS, BORROW_OPEN, BORROW_VALUES, COUNTRY_ROADS, HEARTH, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
 import { ABILITIES, heals, abilitySkill } from '../data/abilities.js';
 import { ROLE_RULES } from '../data/rule-subjects.js';
 import { ROLE_KEYS, SHIELD_ARM } from '../data/hunt-roles.js';
@@ -356,6 +357,18 @@ const nativeMoves = (discipline) => Object.keys(ABILITIES).filter((id) => ABILIT
 const castable = (discipline, borrowed) => new Set([...nativeMoves(discipline), ...borrowed]);
 const groupOf = (g, moves) => [...moves].filter((m) => own(ABILITIES, m) && (g === '*heal' ? heals(ABILITIES[m]) : g === '*spell' ? abilitySkill(ABILITIES[m]) === 'magic' && ABILITIES[m].mana > 0 : m === g));
 
+/** WHAT `n` RANKS OF `move` GIVE IT (data/talents.js RANK_BONUS): { outPm } or its own row, { cdMs }, { statusMs } (on the engine's grid) or
+    { steps } of defense while it holds a taunt.
+    @returns {{ outPm?: number, cdMs?: number, statusMs?: number, steps?: number }} */
+export function rankGives(move, n) {
+  const B = RANK_BONUS, w = (Math.min(n, B.full) * 1000 + Math.max(0, n - B.full) * B.pastPm) / 1000;
+  const row = own(B.byMove, move) ? B.byMove[move] : { outPm: B.outPm }, out = {};
+  for (const f of Object.keys(row)) out[f] = f === 'steps' ? Math.round(row[f] * w * 1000) / 1000 : f === 'outPm' ? Math.round(row[f] * w) : Math.round((row[f] * w) / STEP) * STEP;
+  return out;
+}
+/** @type {{ outPm?: number, cdMs?: number, statusMs?: number, steps?: number }} */
+const NONE_OF = Object.freeze({});
+
 /**
  * WHAT BUILD `nodes` GRANTS a hero of `discipline` at Level `level` (the header): { ledger, when, mods, borrowed, held, idle }. Memoized
  * by (build, discipline, Level): a settle asks the same few a window. A build the catalogue refuses counts only its legal part.
@@ -401,10 +414,11 @@ export function grantsOf(nodesIn, discipline, level) {
     }
   };
   let idleRanks = 0;
+  const ranks = {};
   for (const [id, v] of Object.entries(nodes)) {
     const n = NODE_INDEX[id];
     if (!n.after.some((a) => owns(nodes, a))) continue;
-    if (n.kind === 'rank' || n.kind === 'open') { if (!moves.has(n.move)) idleRanks += n.kind === 'open' ? v : 1; continue; }
+    if (n.kind === 'rank' || n.kind === 'open') { const by = n.kind === 'open' ? v : 1; if (moves.has(n.move)) ranks[n.move] = (ranks[n.move] || 0) + by; else idleRanks += by; continue; }
     if (!wields(n)) continue;
     if (n.needs && Array.isArray(n.needs.crossroadsIn) && !n.needs.crossroadsIn.every((c) => crossroadsIn(nodes, c))) continue;
     apply(PICK_KINDS.includes(n.kind) ? (optionOf(n, v) || {}).effects : n.effects);
@@ -417,7 +431,7 @@ export function grantsOf(nodesIn, discipline, level) {
   }
   /* THE MODS, x ramp(L) on the numbers, whole on the rules, on the engine's grid */
   const mods = {};
-  for (const m of new Set([...Object.keys(raw), ...Object.keys(penalty)])) {
+  for (const m of new Set([...Object.keys(raw), ...Object.keys(penalty), ...Object.keys(ranks)])) {
     const r = raw[m] || {}, /** @type {Record<string, any>} */ o = {};
     for (const f of MOD_NUMBERS) {
       if (f === 'mana' && r.manaOff) { const m = r.manaOff + Math.round((r.mana - r.manaFlatOff) * k); if (m) o[f] = m; continue; }
@@ -428,6 +442,10 @@ export function grantsOf(nodesIn, discipline, level) {
     }
     for (const f of MOD_FLAGS) if (r[f]) o[f] = true;
     for (const f of Object.keys(MOD_WORDS)) if (typeof r[f] === 'string') o[f] = r[f];
+    /* ITS OWN RANKS (data/talents.js RANK_BONUS), on top, never ramped */
+    const own1 = ranks[m] ? rankGives(m, ranks[m]) : NONE_OF;
+    for (const f of ['outPm', 'cdMs', 'statusMs']) if (own1[f]) o[f] = (o[f] || 0) + own1[f];
+    if (own1.steps) when.push({ slice: 'ranks', raises: 'defense', steps: own1.steps, key: 'rank.' + m, when: 'taunting' });
     if (r.manaSavers) o.manaSavers = r.manaSavers;
     if (penalty[m]) o.penaltyPm = penalty[m];
     if (Object.keys(o).length) mods[m] = Object.freeze(o);

@@ -151,7 +151,7 @@ function formulaWords(f) {
       words: t('wiki.death_words', { share: pc(T.share), hours: T.hours, cuts: listWords(T.cuts.map((pm, i) => t('wiki.death_cut', { pct: pm / 10, count: i + 1 })), Infinity) }),
       example: t('wiki.death_example', { level: I.level, xp: whole(I.xp), result: whole(r), blessed: whole(f.example.blessed) }) };
     case 'party_xp': return { name: t('wiki.party_xp_name'),
-      words: t('wiki.party_xp_words', { kills: T.kills, party: T.party, step: Math.round(T.step * 1000) / 10 }),
+      words: t('wiki.party_xp_words', { kills: T.kills, party: T.party, coop: T.coop, step: Math.round(T.step * 1000) / 10 }),
       example: t('wiki.party_xp_example', { ground: I.ground, heroes: I.heroes, lo: I.lo.level, lo_need: whole(I.lo.need), lo_hours: hoursWord(I.lo.hours),
         result: whole(r), hi: I.hi.level, hi_need: whole(I.hi.need), hi_hours: hoursWord(I.hi.hours), other: whole(f.example.other) }) };
     default: return null;

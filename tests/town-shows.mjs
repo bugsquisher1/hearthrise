@@ -757,7 +757,7 @@ const ARMS = {
     const lines = await q(db, 'select public.hr_chat_row(m) r, m.channel from public.chat_messages m where m.from_id = $1 order by m.created_at, m.body', [A]);
     const said = (row) => X.CL.lineOf(row, { tz: 'utc' });
     const read = lines.map((l) => ({ channel: l.channel, line: said(l.r) }));
-    const powder = read.find((x) => x.line && x.line.parts.map((p) => p.text).join('') === 'Marlow threw Cinnabar on the Great Hearth.');
+    const powder = read.find((x) => x.line && x.line.parts.map((p) => p.text).join('') === 'Marlow threw Emberdust on the Great Hearth.');
     const round = read.find((x) => x.line && x.line.parts.map((p) => p.text).join('') === 'Marlow stood a round at the Tavern.');
     if (lines.length !== 2 || !powder || !round) return ['the lines are ' + JSON.stringify(lines)];
     if (powder.channel !== 'system' || !powder.line.system) out.push('the powder is not a System line: ' + powder.channel);
@@ -888,7 +888,7 @@ const ARMS = {
 
   'TS-WINDOW': async (db, X) => {
     const out = [];
-    if (X.HW.throwWords('cinnabar', 2000) !== 'Throw Cinnabar: 2,000 gp') out.push('the powder\'s button reads ' + X.HW.throwWords('cinnabar', 2000));
+    if (X.HW.throwWords('cinnabar', 2000) !== 'Throw Emberdust: 2,000 gp') out.push('the powder\'s button reads ' + X.HW.throwWords('cinnabar', 2000));
     if (X.HW.roundWords(5000) !== 'Stand a round: 5,000 gp') out.push('the round\'s button reads ' + X.HW.roundWords(5000));
     const html = X.HW.renderHavora({});
     for (const id of ['hearth', 'round', 'works']) if (!html.includes('data-tab="' + id + '"')) out.push('the window has no ' + id + ' tab');
@@ -906,7 +906,7 @@ const ARMS = {
     const s = X.TI.parseSinks(view);
     if (!s || s.powder.price !== 2000 || s.round.price !== 5000 || s.powder.perDay !== 5 || !s.crier || s.crier.price !== 1000 || s.crier.minLevel !== 10) out.push('the window parses ' + JSON.stringify(s));
     if (X.TI.parseSinks({ ok: true }) !== null) out.push('a broken answer parsed');
-    /* A PRICE THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS BY HOW MUCH (v0.2.97 gate, the Works tab's class: "Throw Cinnabar: 2,000 gp" live on a 500 gp purse).
+    /* A PRICE THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS BY HOW MUCH (v0.2.97 gate, the Works tab's class: "Throw Emberdust: 2,000 gp" live on a 500 gp purse).
        The real patch over plain elements, the envelope's purse against the server's quote; with no purse stated the server judges. */
     const poor = await buysOf(X, view, 500), flush = await buysOf(X, view, 9000), unsaid = await buysOf(X, view, null);
     if (!poor.powder.off || poor.powder.why !== 'Need 1,500 gp more' || poor.powder.line !== 'Need 1,500 gp more') out.push('with 500 gp the powder reads ' + JSON.stringify(poor.powder));

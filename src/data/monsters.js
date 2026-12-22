@@ -934,7 +934,7 @@ export const MONSTERS = {
     /* the helmets .0231 to .0247 (lane/d-harder-monsters, 2026-11-19): with the formula's tenth more HP the floor hero met fewer wasps, a helmet every 1.55 h (the band is 0.75-1.5) */
     drops: [{ id: 'barn_wasp_sting', everyHours: 0.5563, ch: 0.0616, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 1.39, ch: 0.0247, band: 'scarce' }, { id: 'leather_helmet', everyHours: 1.39, ch: 0.0247, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 1.39, ch: 0.0247, band: 'scarce' },
-      { id: 'leather_belt', everyHours: 14.83, ch: 0.00231, band: 'rare' }, { id: 'apprentice_belt', everyHours: 14.83, ch: 0.00231, band: 'rare' }, { id: 'wasp_sting', everyHours: 11, ch: 0.00312, band: 'rare' }] },
+      { id: 'leather_belt', everyHours: 14.83, ch: 0.00231, band: 'rare' }, { id: 'apprentice_belt', everyHours: 14.83, ch: 0.00231, band: 'rare' }, { id: 'wasp_sting', everyHours: 7, ch: 0.0049, band: 'rare' }] },
   barn_spider: { name: 'Barn Spider', icon: '🕷️', tier: 2, level: 13, cls: 'vermin', family: 'Vermin',
     /* the tank: slow and webbed in; fire takes the web */
     elements: { ember: -15, poison: 50 },
@@ -959,7 +959,7 @@ export const MONSTERS = {
     spells: ['smoke_pot'],
     drops: [{ id: 'wolf_pelt', everyHours: 0.4946, ch: 0.231, band: 'common' }, { id: 'bones', everyHours: 0.2966, ch: 0.385, band: 'common' }, { id: 'torn_company_badge', everyHours: 1.485, ch: 0.077, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 4.294, ch: 0.0266, band: 'scarce' }, { id: 'leather_body', everyHours: 4.294, ch: 0.0266, band: 'scarce' }, { id: 'apprentice_body', everyHours: 4.294, ch: 0.0266, band: 'scarce' },
-      { id: 'road_carnelian', everyHours: 49.46, ch: 0.00231, band: 'rare' }, { id: 'farmhouse_crook', everyHours: 11, ch: 0.0104, band: 'rare' }] },
+      { id: 'road_carnelian', everyHours: 49.46, ch: 0.00231, band: 'rare' }, { id: 'farmhouse_crook', everyHours: 7, ch: 0.0163, band: 'rare' }] },
 };
 
 /* GROUND PACKS (src/data/grounds): each pack's new monsters join the table, a copy each (the seal below writes onto its rows).

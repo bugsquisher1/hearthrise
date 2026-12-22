@@ -30,6 +30,7 @@
 //                    (BAND_TARGETS.scarce, Tyler 2026-10-23), for the reference group AND a party ground's second group
 //                    (BAND_ALT); a fresh solo hero at the floor holds all four slots of EACH weight within GEAR_HOURS
 //   rare-pace        each Rare item every 10-20 h per hero (a PENDING_ROWS row too, at the pace it will have);
+//                    a named weapon only one hero of a four can hold (ONE_HOLDER) every 10-20 h for that hero, on the four's own floor hour
 //   trophy-pace      each Trophy item every 125-150 h per hero, so a full Bestiary (x1.25) still waits 100 h
 //   gear-faucet      the equipment's expected sale value (the trader's price, loot-bands.js VENDOR_GEAR_RATES by tier) per
 //                    hero-hour is at most FAUCET of the coin
@@ -127,6 +128,12 @@ const BAND_ALT = Object.freeze({
   millrace_sewer: Object.freeze({ roles: PARTY, full: true, at: 'floor', today: 3422 }),
   coppercap_warrens: Object.freeze({ roles: Object.freeze(['tank']), full: true, at: 'soloFrom', today: 8427 }),
 });
+/* A NAMED WEAPON ONE HERO OF A FOUR CAN HOLD (2026-12-22). Loot is personal: each hero rolls a kill at 1/4, and gear of another way lands nothing
+   (tests/named-finds.mjs NF-2 hunts it), so a lone tank's kills say nothing about how long its holder waits. Every account hunts as a four
+   (Tyler 2026-12-12), so these rows are judged on the four's floor hour, per holder, in the same Rare band; the reference group's pace is not read. */
+const ONE_HOLDER = Object.freeze({
+  wickstead: Object.freeze({ wasp_sting: 'barn_wasp', farmhouse_crook: 'turncoat' }),
+});
 /* The party grounds whose Rare units must go through the party's rare roll (a GEAR_HOURS hunt at the floor). */
 const PARTY_REVEAL = Object.freeze({
   millrace_sewer: Object.freeze({ roles: PARTY, full: true }),
@@ -149,6 +156,7 @@ async function load(root) {
     ITEMS: (await imp(root, 'src/data/items.js')).ITEMS,
     HUNTS: (await imp(root, 'src/data/hunts.js')).HUNT_INDEX,
     G: await imp(root, 'src/data/hunt-grounds.js'),
+    DG: (await imp(root, 'src/data/danger.js')).DANGER_GROUNDS,
     packs: (await imp(root, 'src/data/grounds/index.js')).GROUND_PACKS,
     IMB: await imp(root, 'src/data/imbuements.js'),
     LB: await imp(root, 'src/data/loot-bands.js'),
@@ -427,7 +435,7 @@ function bandRules(M, P, monsters, R, gid, x, n, today, label, bossKills, judge 
     for (const p of list.filter((q) => q.band === band)) {
       const h = 1 / p.perH;
       const line = rule + ': ' + at + ' ' + (p.pending ? 'pending ' : '') + band + ' ' + p.id + ' (' + p.from.join(', ') + ') every ' + h.toFixed(2) + ' h per hero, outside ' + lo + '-' + hi + ' h';
-      if (!judge) continue;
+      if (!judge || (ONE_HOLDER[gid] || {})[p.id]) continue;   // ONE_HOLDER: judged by holderPaces
       /* a shared body's row: the band's floor here, its top where it is farmed (sharedPaces) */
       if (bodies && !p.pending && p.from.every((m) => bodies.has(m))) { R.ok(h >= lo, line); (shared[band + ':' + p.id] = shared[band + ':' + p.id] || []).push({ gid, h, hi, line }); continue; }
       R.ok(h >= lo && h <= hi, line);
@@ -440,6 +448,20 @@ function bandRules(M, P, monsters, R, gid, x, n, today, label, bossKills, judge 
   const fmax = E.gearBook > 0 ? Math.min(FAUCET * E.coin, (1 + TOTAL_RISE_MAX) * today - E.coin - E.commons - E.other) / E.gearBook : Infinity;
   return { E, total, today, fmax, label: label || '', scarce: range('scarce'), rare: range('rare'), trophy: range('trophy'), pieces: list,
     pending: list.filter((q) => q.pending).map((q) => q.id + ' ' + (1 / q.perH).toFixed(1) + ' h') };
+}
+/* ONE_HOLDER's rows on the four's floor hour, meaned over the default seed and TROPHY_SEEDS: hours of hunting until the holder finds one.
+   On the Danger scale at the ground's reference step, as a real hunt is: with no plan the pockets are pulled evenly and the kills by monster read wrong. */
+function holderPaces(M, P, monsters, R, gid, level) {
+  const rows = ONE_HOLDER[gid], out = [], [lo, hi] = M.LB.BAND_TARGETS.rare.hours;
+  const runs = [undefined, ...TROPHY_SEEDS].map((secret) => P.run(gid, level, PARTY, { spanMs: H, fullSet: false, monsters, plan: { risk: 'steady', danger: M.DG[gid].refStep }, ...(secret ? { secret } : {}) }));
+  for (const [item, mon] of Object.entries(rows)) {
+    const row = (monsters[mon].drops || []).find((d) => d.id === item);
+    const kills = runs.reduce((a, r) => a + (r.killsBy[mon] || 0) / (r.playedMs / H || 1), 0) / runs.length;
+    const h = row ? PARTY.length / (kills * M.drops.effectiveDropChance(row, { dropMult: monsters[mon].dropBonus || 1 })) : Infinity;
+    R.ok(h >= lo && h <= hi, 'rare-pace: ' + gid + ' (a four) rare ' + item + ' (' + mon + ') every ' + h.toFixed(2) + ' h for its holder, outside ' + lo + '-' + hi + ' h');
+    out.push(item + ' ' + h.toFixed(1) + ' h');
+  }
+  return out;
 }
 /* A shared body's row holds its band's top on the ground that pays it fastest (bandRules' `shared`); answers each one's farm ground. */
 function sharedPaces(R, shared) {
@@ -551,6 +573,7 @@ async function plays(M, P, monsters, R, print, only, fresh = !only) {
     const xv = vFull === ref.full ? x : P.run(gid, Math.max(1, floor), ref.roles, { spanMs: H, fullSet: vFull, monsters });
     const refKills = bossKillsOf(M, monsters, gid, xv, (secret) => P.run(gid, Math.max(1, floor), ref.roles, { spanMs: H, fullSet: vFull, monsters, secret }));
     row.bands = bandRules(M, P, monsters, R, gid, xv, n, TOTAL_TODAY[gid] ?? packCheck(M, gid, 'valueToday'), '', refKills, true, shared);
+    if (ONE_HOLDER[gid]) row.holders = holderPaces(M, P, monsters, R, gid, Math.max(1, floor));
     /* A PARTY GROUND's second group (the Sewer's party at the floor, the Warrens' lone hero at soloFrom) holds the bands too. */
     const alt = BAND_ALT[gid];
     if (alt) {
@@ -595,6 +618,7 @@ async function plays(M, P, monsters, R, print, only, fresh = !only) {
   }
   for (const [gid, b] of Object.entries(freshB)) console.log('  fresh solo hero, ' + gid + ', ' + GEAR_HOURS + ' h: slots held ' + b.held + ' | reveals on the settle: ' + b.reveal);
   for (const [gid, b] of Object.entries(partyB)) console.log('  party of four, ' + gid + ', ' + GEAR_HOURS + ' h at the floor: Rare units ' + b);
+  for (const r of rows) if (r.holders) console.log('  a named weapon for one hero of a four, ' + r.gid + ' L' + r.floor + ', hours for its holder: ' + r.holders.join(', '));
   if (farmed.length) console.log('  rows on a body several grounds share, judged where farmed (that ground, then the others): ' + farmed.join(' ; '));
 }
 
@@ -841,6 +865,8 @@ const playMutants = [
   { name: 'the Den Knot ten times rarer', rule: 'rare-pace: meadowbrook_thicket', edit: (ms) => { rowOf(ms, 'dire_gray', 'den_knot').ch /= 10; } },
   /* (lane/scale-grounds-sweep: the Sewer is bronze and its spider drops no bow, so the plant is the Rat King's grate) */
   { name: 'the Rat King\'s Kingsgrate too common for a solo hero', rule: 'rare-pace: millrace_sewer rare kingsgrate', edit: (ms) => { for (const d of ms.rat_king.drops) if (d.id === 'kingsgrate') d.ch = 0.08; } },
+  { name: 'the Farmhouse Crook twice as common for a four\'s healer', rule: 'rare-pace: wickstead (a four) rare farmhouse_crook', edit: (ms) => { rowOf(ms, 'turncoat', 'farmhouse_crook').ch *= 2; } },
+  { name: 'the Wasp Sting three times rarer for a four\'s mage', rule: 'rare-pace: wickstead (a four) rare wasp_sting', edit: (ms) => { rowOf(ms, 'barn_wasp', 'wasp_sting').ch /= 3; } },
   { name: 'Rook\'s Whistle at 1%', rule: 'rare-pace: mosslight_glade rare rooks_whistle', edit: (ms) => { rowOf(ms, 'rook_poacher', 'rooks_whistle').ch = 0.01; } },
   { name: 'the War Crown at 4%', rule: 'rare-pace: coppercap_warrens rare war_crown', edit: (ms) => { rowOf(ms, 'chief_coppercap', 'war_crown').ch = 0.04; } },
   { name: 'a boss Trophy every 44 h', rule: 'trophy-pace: meadowbrook_thicket', edit: (ms) => { ms.grayjaw.boss = true; ms.grayjaw.drops.push({ id: 'war_crown', ch: 0.001, band: 'trophy' }); } },

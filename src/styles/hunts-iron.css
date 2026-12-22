@@ -1,0 +1,237 @@
+/* ════════════════════════════════════════════════════════════════════════
+   hunts-iron.css — THE HUNTS WINDOW OF THE NEW INTERFACE (?ui=iron), from the owner-approved Hunts prototype (2026-12-22): the region's
+   grounds as plaques, the parchment map with the party under it, the picked ground's page. Loaded with src/shell/windows/hunts-iron.js the
+   first time the window opens with the switch on, after iron.css (the kit: .ik-*). One art px is --m-ap (2 screen px). Two screen classes:
+   a SHORT World (1366 x 768) packs tighter. Presses are the button system's (shell.css, IRON · foundation).
+   ════════════════════════════════════════════════════════════════════════ */
+:root[data-ui="iron"] .hw-hunts.is-iron { flex: 1 1 720px; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .is-iron > .hw-hunts-cols { grid-template-columns: 296px minmax(0, 1fr) 460px; column-gap: calc(9 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron :is(.hi-grounds, .hi-map, .hw-hunt-detail) { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+:root[data-ui="iron"] .is-iron .hw-hunt-detail { background: none; border: 0; }
+:root[data-ui="iron"] .is-iron [hidden] { display: none; }
+:root[data-ui="iron"] .is-iron .hi-note { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-meta); }
+:root[data-ui="iron"] .is-iron .hi-note:empty { display: none; }
+/* a ground's fit, everywhere it is said: quiet inks, never green and red (those compare equipment) */
+:root[data-ui="iron"] .is-iron .hi-fit { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .hi-fit[data-tone="rec"] { color: var(--k-xp-0); }
+:root[data-ui="iron"] .is-iron .hi-fit:is([data-tone="above"], [data-tone="far"]) { color: var(--k-fit-above); }
+:root[data-ui="iron"] .is-iron .hi-fit[data-tone="below"] { color: var(--k-fit-out); }
+
+/* ── THE GROUNDS: one plaque a ground, the picked one bronze-lit ── */
+:root[data-ui="iron"] .is-iron .hw-hunts-now { margin: 0 0 calc(3 * var(--m-ap)); color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .hi-rec { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(3 * var(--m-ap)); align-items: baseline; margin: 0 var(--m-ap) calc(4 * var(--m-ap)); color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hi-rec b { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .hi-rec small { grid-column: 1 / -1; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hw-hunt-list { flex: 1; background: none; border: 0; padding: 0 var(--m-ap) 0 0; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+:root[data-ui="iron"] .is-iron .hw-hunt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 calc(3 * var(--m-ap)); align-items: baseline; margin: 0 0 calc(2 * var(--m-ap)); padding: var(--m-ap) calc(3 * var(--m-ap)) calc(1.5 * var(--m-ap)); background: none; box-shadow: none; }
+:root[data-ui="iron"] .is-iron .hw-hunt:hover { filter: brightness(1.12); }
+:root[data-ui="iron"] .is-iron .hw-hunt:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: calc(-2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-hunt-name { grid-column: 1 / -1; font: 700 var(--t-body)/1.3 var(--f-display); letter-spacing: .02em; color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .hw-hunt :is(.hw-hunt-lv, .hw-hunt-pay) { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hw-hunt-pay { justify-self: end; font-weight: 700; color: var(--k-ink); }
+:root[data-ui="iron"] .is-iron .hw-hunt.is-past :is(.hw-hunt-name, .hw-hunt-lv, .hw-hunt-pay) { color: var(--k-fit-out); }
+:root[data-ui="iron"] .is-iron :is(.hw-hunt-tally, .hw-hunt-events) { grid-column: 1 / -1; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hw-hunt-tally:empty { display: none; }
+:root[data-ui="iron"] .is-iron .hw-hunt-event { font: 700 var(--t-micro)/1.3 var(--f-ui); }
+/* the plan's next hunt: the map's own red wax, on the plaque too */
+:root[data-ui="iron"] .is-iron .hi-next { width: calc(6 * var(--m-ap)); height: calc(6 * var(--m-ap)); position: absolute; right: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap)); background: var(--k-map-wax); box-shadow: inset 0 0 0 var(--m-ap) color-mix(in srgb, var(--k-map-slip) 45%, var(--k-map-wax)); }
+:root[data-ui="iron"] .is-iron .hw-hunt-fold { position: static; border: 0; margin: 0; background: none; }
+:root[data-ui="iron"] .is-iron .hw-fold-go { min-height: 0; padding: calc(2 * var(--m-ap)) 0; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--k-meta); text-align: center; }
+:root[data-ui="iron"] .is-iron .hw-fold-go:hover { background: none; color: var(--k-label); }
+
+/* ── THE MAP: the region's plaques stand on the chart; the chart is ink on parchment, tacked into a bronze-edged panel ── */
+:root[data-ui="iron"] .hmap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+:root[data-ui="iron"] .hmap-tabs { position: relative; z-index: 1; display: flex; gap: var(--m-ap); align-items: flex-end; padding-left: calc(4 * var(--m-ap)); margin-bottom: calc(-1 * var(--m-ap)); }
+:root[data-ui="iron"] .hmap-tab { padding: 0 calc(4 * var(--m-ap)) var(--m-ap); border: calc(4 * var(--m-ap)) solid transparent; border-bottom-width: 0; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+  background: none; image-rendering: pixelated; cursor: pointer; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-tab); white-space: nowrap; }
+:root[data-ui="iron"] .hmap-tab:hover { color: var(--k-tab-on); }
+:root[data-ui="iron"] .hmap-tab.is-on { border-image-source: url('../../assets/ui/iron/kit/panel-sel.png'); color: var(--k-tab-on); }
+:root[data-ui="iron"] .hmap-frame { position: relative; flex: 1; min-height: 0; }
+:root[data-ui="iron"] .hmap-sheet { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; background: var(--k-paper) url('../../assets/ui/iron/map/paper.png'); }
+:root[data-ui="iron"] .hmap-sheet.is-dragging { cursor: grabbing; }
+/* the sheet: the 520 x 430 unit chart inside a 24 unit margin (hunt-chart.js PAD), its edge four rings deep */
+:root[data-ui="iron"] .hmap-chart { --hmap-pad: 24; position: absolute; left: 0; top: 0; width: calc(568 * var(--m-ap)); height: calc(478 * var(--m-ap)); background: var(--k-paper) url('../../assets/ui/iron/map/paper.png');
+  box-shadow: inset 0 0 0 1px var(--k-paper-e0), inset 0 0 0 2px var(--k-paper-e1), inset 0 0 0 3px var(--k-paper-e2), inset 0 0 0 4px var(--k-paper-e3); transition: transform .25s ease-out; }
+:root[data-ui="iron"] .hmap-sheet.is-dragging .hmap-chart { transition: none; }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .hmap-chart { transition: none; } }
+:root[data-ui="iron"] .hmap-art { position: absolute; left: calc(var(--hmap-pad) * var(--m-ap)); top: calc(var(--hmap-pad) * var(--m-ap)); width: calc(520 * var(--m-ap)); height: calc(430 * var(--m-ap)); image-rendering: pixelated; user-select: none; pointer-events: none; }
+:root[data-ui="iron"] .hmap-art[hidden] { display: none; }
+:root[data-ui="iron"] :is(.hmap-pins, .hmap-marks) { position: absolute; left: calc(var(--hmap-pad) * var(--m-ap)); top: calc(var(--hmap-pad) * var(--m-ap)); width: 0; height: 0; }
+:root[data-ui="iron"] .hmap-marks { pointer-events: none; }
+:root[data-ui="iron"] .hmap-mark { position: absolute; left: calc(var(--pin-x) * var(--m-ap)); top: calc(var(--pin-y) * var(--m-ap)); transform: translate(-50%, -50%); white-space: nowrap; font: italic 600 var(--t-micro)/1 var(--f-ui); color: var(--k-map-mark); }
+:root[data-ui="iron"] .hmap-mark[data-anchor="start"] { transform: translate(0, -50%); }
+:root[data-ui="iron"] .hmap-mark[data-anchor="end"] { transform: translate(-100%, -50%); }
+:root[data-ui="iron"] .hmap-mark[data-ink="water"] { color: var(--k-map-water); }
+/* a tack in each corner of the frame, over the paper */
+:root[data-ui="iron"] .hmap-tack { position: absolute; z-index: 3; width: calc(6 * var(--m-ap)); height: calc(6 * var(--m-ap)); pointer-events: none; image-rendering: pixelated; background: url('../../assets/ui/iron/map/tack.png') 0 0 / 100% 100%; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hmap-tack:nth-of-type(even) { left: auto; right: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hmap-tack:nth-of-type(n+3) { top: auto; bottom: calc(3 * var(--m-ap)); }
+/* a seal: the ground's own creature stamped in ink on bone, ringed ink, bone, ink */
+:root[data-ui="iron"] .hmap-pin { position: absolute; left: calc((var(--pin-x) - 11) * var(--m-ap)); top: calc((var(--pin-y) - 11) * var(--m-ap)); width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; border: 0; background: none; cursor: pointer; color: var(--k-map-ink); }
+:root[data-ui="iron"] .hmap-seal { position: absolute; inset: 0; display: grid; place-items: center; box-sizing: border-box; background: var(--k-map-bone);
+  box-shadow: inset 0 0 0 var(--m-ap) var(--k-map-ink), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-map-bone), inset 0 0 0 calc(3 * var(--m-ap)) var(--k-map-ink); }
+:root[data-ui="iron"] .hmap-seal img { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .hmap-label { position: absolute; padding: 0 calc(1.5 * var(--m-ap)); white-space: nowrap; background: color-mix(in srgb, var(--k-paper) 85%, transparent); }
+:root[data-ui="iron"] .hmap-pin[data-anchor="middle"] .hmap-label { left: 50%; top: calc(23 * var(--m-ap)); transform: translateX(-50%); text-align: center; }
+:root[data-ui="iron"] .hmap-pin[data-anchor="start"] .hmap-label { left: calc(24 * var(--m-ap)); top: 50%; transform: translateY(-50%); }
+:root[data-ui="iron"] .hmap-pin[data-anchor="end"] .hmap-label { right: calc(24 * var(--m-ap)); top: 50%; transform: translateY(-50%); text-align: right; }
+:root[data-ui="iron"] .hmap-name { display: block; font: 700 var(--t-small)/1.05 var(--f-label); letter-spacing: .02em; color: var(--k-map-ink); }
+:root[data-ui="iron"] .hmap-pin[data-ink="above"]:not(.is-picked, :hover, :focus-visible) :is(.hmap-seal, .hmap-name) { opacity: .62; }
+:root[data-ui="iron"] .hmap-pin[data-ink="out"]:not(.is-picked, :hover, :focus-visible) :is(.hmap-seal, .hmap-name) { opacity: .5; }
+:root[data-ui="iron"] .hmap-pin:hover { z-index: 1; }
+:root[data-ui="iron"] .hmap-pin.is-picked { z-index: 2; }
+:root[data-ui="iron"] .hmap-pin.is-picked .hmap-seal { background: var(--k-map-slip); box-shadow: 0 0 0 var(--m-ap) var(--k-map-wax), inset 0 0 0 var(--m-ap) var(--k-map-slip), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-map-ink); }
+:root[data-ui="iron"] .hmap-pin.is-picked .hmap-label { background: var(--k-map-slip); box-shadow: 0 1px 0 var(--k-map-wax); }
+:root[data-ui="iron"] .hmap-pin.is-picked .hmap-name { color: var(--k-map-wax); }
+:root[data-ui="iron"] .hmap-pin.is-next .hmap-seal::after { content: ''; position: absolute; right: calc(-2 * var(--m-ap)); top: calc(-2 * var(--m-ap)); width: calc(6 * var(--m-ap)); height: calc(6 * var(--m-ap)); background: var(--k-map-wax);
+  box-shadow: inset 0 0 0 var(--m-ap) var(--k-map-wax), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-map-slip); }
+:root[data-ui="iron"] .hmap-pin:focus-visible { outline: none; }
+:root[data-ui="iron"] .hmap-pin:focus-visible .hmap-seal { outline: var(--m-ap) solid var(--k-map-wax); outline-offset: var(--m-ap); }
+:root[data-ui="iron"] .hmap-legend { display: flex; flex-wrap: wrap; gap: 0 calc(7 * var(--m-ap)); margin: 0; padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)) 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-meta); }
+:root[data-ui="iron"] .hmap-key { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .hmap-key::before { content: ''; box-sizing: border-box; width: calc(5 * var(--m-ap)); height: calc(5 * var(--m-ap)); background: var(--k-map-bone); border: var(--m-ap) solid var(--k-map-ink); }
+:root[data-ui="iron"] .hmap-key.is-above::before { opacity: .62; }
+:root[data-ui="iron"] .hmap-key.is-out::before { opacity: .4; }
+:root[data-ui="iron"] .hmap-key.is-next::before { background: var(--k-map-wax); border-color: var(--k-map-slip); }
+
+/* ── THE PARTY STRIP: four places, each hero's face, Level and Stamina against the picked ground ── */
+:root[data-ui="iron"] .is-iron .hi-party { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .is-iron .hi-face { position: relative; display: block; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); background: url('../../assets/ui/iron/kit/sock-empty-0.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] .is-iron .hi-face canvas { position: absolute; left: var(--m-ap); top: var(--m-ap); width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .is-iron .hi-seat { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "face name name" "face fit fit" "lv lv st"; gap: 0 calc(3 * var(--m-ap)); align-items: center; padding: 0 calc(2 * var(--m-ap)) var(--m-ap); min-width: 0; }
+:root[data-ui="iron"] .is-iron .hi-seat > .hi-face { grid-area: face; }
+:root[data-ui="iron"] .is-iron .hi-seat-name { grid-area: name; align-self: end; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .hi-seat > .hi-fit { grid-area: fit; align-self: start; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .is-iron :is(.hi-seat-lv, .hi-seat-st) { font: 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hi-seat-lv { grid-area: lv; margin-top: var(--m-ap); }
+:root[data-ui="iron"] .is-iron .hi-seat-st { grid-area: st; justify-self: end; margin-top: var(--m-ap); font-weight: 700; color: var(--k-ink); }
+:root[data-ui="iron"] .is-iron .hi-seat.is-open { display: grid; place-items: center; grid-template: none; }
+:root[data-ui="iron"] .is-iron .hi-seat-open { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-meta); }
+
+/* ── THE GROUND'S PAGE ── */
+:root[data-ui="iron"] .is-iron .hi-head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 0 calc(5 * var(--m-ap)); flex-wrap: wrap; margin: 0 0 calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-hd-name { font: 700 var(--t-h2)/1.15 var(--f-display); letter-spacing: .02em; color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .hi-where { margin: 0; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .hw-hd-tabs { flex: none; display: flex; gap: var(--m-ap); margin: 0 0 calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-hd-tab { position: relative; padding: var(--m-ap) calc(5 * var(--m-ap)) calc(3 * var(--m-ap)); background: none; border: 0; cursor: pointer; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-tab); white-space: nowrap; }
+:root[data-ui="iron"] .hw-hd-tab:first-child { padding-left: var(--m-ap); }
+:root[data-ui="iron"] .hw-hd-tab:hover { color: var(--k-tab-on); }
+:root[data-ui="iron"] .hw-hd-tab[aria-selected="true"] { color: var(--k-tab-on); }
+:root[data-ui="iron"] .hw-hd-tab[aria-selected="true"]::after { content: ''; position: absolute; left: calc(4 * var(--m-ap)); right: calc(4 * var(--m-ap)); bottom: 0; height: var(--m-ap); background: var(--k-head); }
+:root[data-ui="iron"] .hw-hd-tab:first-child[aria-selected="true"]::after { left: 0; }
+:root[data-ui="iron"] .hw-hd-tab:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 0; }
+/* something on Preparation stops or strips the hunt: a square mark after its word */
+:root[data-ui="iron"] .hw-hd-tab[data-tone="warn"]::before { content: ''; position: absolute; right: var(--m-ap); top: calc(3 * var(--m-ap)); width: calc(2 * var(--m-ap)); height: calc(2 * var(--m-ap)); background: var(--k-warn); }
+:root[data-ui="iron"] .is-iron .hw-hd-page { padding: 0 calc(3 * var(--m-ap)) calc(3 * var(--m-ap)) var(--m-ap); scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; scrollbar-gutter: stable; }
+:root[data-ui="iron"] .hw-hd-page[data-tab="overview"] > .hw-hd-pane:not([data-pane="overview"]),
+:root[data-ui="iron"] .hw-hd-page[data-tab="creatures"] > .hw-hd-pane:not([data-pane="creatures"]),
+:root[data-ui="iron"] .hw-hd-page[data-tab="loot"] > .hw-hd-pane:not([data-pane="loot"]),
+:root[data-ui="iron"] .hw-hd-page[data-tab="prepare"] > .hw-hd-pane:not([data-pane="prepare"]) { display: none; }
+/* MORE BELOW (hunt-iron-page.js patchTabs): the page's foot edge falls into shade while the pane runs on past it */
+:root[data-ui="iron"] .hw-hd-more { flex: none; position: relative; height: 0; }
+:root[data-ui="iron"] .hw-hunt-detail.is-more .hw-hd-more::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(10 * var(--m-ap)); pointer-events: none; background: linear-gradient(transparent, var(--k-body)); box-shadow: 0 1px 0 var(--k-bronze-dd); }
+/* every section head on the page is the kit's: small caps in bronze over a rule that fades out */
+:root[data-ui="iron"] .is-iron .hw-hunt-detail .hw-hd-h { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin: calc(6 * var(--m-ap)) 0 calc(1.5 * var(--m-ap)); font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .06em; text-transform: none; color: var(--k-head); }
+:root[data-ui="iron"] .is-iron .hw-hunt-detail .hw-hd-h::after { content: ''; position: static; flex: 1; width: auto; height: 1px; opacity: 1; background: linear-gradient(90deg, var(--k-bronze-dd), transparent); }
+:root[data-ui="iron"] .is-iron .hw-hd-pane section + section > .ik-sec, :root[data-ui="iron"] .is-iron .hf-blk > .ik-sec, :root[data-ui="iron"] .is-iron .hf-risk > .ik-sec { margin-top: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hf-entry > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
+
+/* Overview: the theme, what is on, then label and value rows */
+:root[data-ui="iron"] .is-iron .hw-hd-theme { margin: 0; font: 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-tab-n); }
+:root[data-ui="iron"] .is-iron .hw-hd-side:not([hidden]) { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 0; color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hw-hd-event { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hw-hd-event b { color: var(--k-xp-0); }
+:root[data-ui="iron"] .is-iron :is(.hw-hunt-warn, .hw-hunt-party) { margin: calc(2 * var(--m-ap)) 0 0; font: 600 var(--t-small)/1.35 var(--f-ui); color: var(--k-warn); white-space: pre-line; }
+:root[data-ui="iron"] .is-iron .hf-h > .hf-note { order: 2; font: 500 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-meta); }
+:root[data-ui="iron"] .is-iron .hf-h::after { order: 1; }
+:root[data-ui="iron"] .is-iron .hf-rows { margin: 0; }
+:root[data-ui="iron"] .is-iron .hf-row { padding: calc(.75 * var(--m-ap)) var(--m-ap); font: 500 var(--t-body)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hf-row dt { color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hf-row dd { margin: 0; text-align: right; }
+:root[data-ui="iron"] .is-iron .hf-row dd[data-tone="ok"] { color: var(--k-gain); }
+:root[data-ui="iron"] .is-iron .hf-row dd[data-tone="warn"] { color: var(--k-warn); }
+:root[data-ui="iron"] .is-iron .hf-row dd[data-tone="gold"] { color: var(--k-gold); }
+:root[data-ui="iron"] .is-iron .hf-row dd[data-tone="sub"] { font-weight: 500; color: var(--k-tab-n); }
+:root[data-ui="iron"] .is-iron .hf-foot { margin: var(--m-ap) var(--m-ap) 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-meta); }
+/* the Risk: three plates, what each means under it, the picked one's in light */
+:root[data-ui="iron"] .is-iron .hf-risks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m-ap) calc(2 * var(--m-ap)); margin-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hf-risks > .hh-tool { min-width: 0; margin: 0; }
+:root[data-ui="iron"] .is-iron .hf-risk-line { font: 600 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); text-align: center; text-wrap: balance; }
+:root[data-ui="iron"] .is-iron .hf-risk-line.is-on { color: var(--k-xp-0); }
+:root[data-ui="iron"] .is-iron .hw-stance-note { margin: var(--m-ap) var(--m-ap) 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hw-stance-note:empty { display: none; }
+
+/* Creatures: each in a recessed socket */
+:root[data-ui="iron"] .is-iron :is(.hi-mons, .hi-drops, .hi-lines) { margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .is-iron .hi-mon { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(5 * var(--m-ap)); align-items: center; padding: calc(1.5 * var(--m-ap)) 0; cursor: pointer; }
+:root[data-ui="iron"] .is-iron .hi-well { position: relative; overflow: hidden; display: grid; place-items: center; width: calc(33 * var(--m-ap)); height: calc(33 * var(--m-ap)); background: url('../../assets/ui/iron/kit/sock-empty-0.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] .is-iron .hi-mon:not(.is-drawn) canvas { visibility: hidden; }
+:root[data-ui="iron"] .is-iron .hi-well canvas { image-rendering: pixelated; }
+:root[data-ui="iron"] .is-iron .hi-mon-main { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+:root[data-ui="iron"] .is-iron .hi-mon-name { padding: 0; border: 0; background: none; cursor: pointer; font: 700 var(--t-body)/1.25 var(--f-display); letter-spacing: .01em; color: var(--k-value); text-align: left; text-decoration: none; }
+:root[data-ui="iron"] .is-iron .hi-mon:hover .hi-mon-name { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .is-iron :is(.hi-mon-sub, .hi-drop-by) { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-tab-n); }
+:root[data-ui="iron"] .is-iron :is(.hi-mon-sub, .hi-drop-by):empty { display: none; }
+:root[data-ui="iron"] .is-iron .hi-mon-side { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .hi-mon-lv { font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hi-mon-how { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-meta); }
+:root[data-ui="iron"] .is-iron .hi-mon[data-band="boss"] .hi-mon-how { color: var(--k-xp-0); }
+
+/* Loot */
+:root[data-ui="iron"] .is-iron .hi-drop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(5 * var(--m-ap)); align-items: center; padding: var(--m-ap) 0; }
+:root[data-ui="iron"] .is-iron .hi-drop .ik-sock { background-image: url('../../assets/ui/iron/kit/sock-0.png'); }
+:root[data-ui="iron"] .is-iron .hi-drop .ik-sock .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hi-drop-main { display: flex; flex-direction: column; min-width: 0; }
+:root[data-ui="iron"] .is-iron .hi-drop-name { font: 600 var(--t-body)/1.25 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .hi-drop-name.is-rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .is-iron .hi-drop-odds { font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+
+/* Preparation: a block a hero, then the store, the setup and the hunt's own choices */
+:root[data-ui="iron"] .is-iron .hi-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(5 * var(--m-ap)); align-items: start; padding: calc(3 * var(--m-ap)) 0; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .is-iron .hi-hero:first-child { padding-top: 0; }
+:root[data-ui="iron"] .is-iron .hi-hero:last-child { border-bottom: 0; }
+:root[data-ui="iron"] .is-iron .hi-hero-head { display: flex; align-items: baseline; justify-content: space-between; gap: calc(4 * var(--m-ap)); margin: 0 0 var(--m-ap); color: var(--k-tab-n); white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .hi-hero-head > b { font: 700 var(--t-body)/1.25 var(--f-display); color: var(--k-value); overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .is-iron .hi-hero-head .hi-fit { margin-left: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hi-line { color: var(--k-warn); font: 500 var(--t-small)/1.35 var(--f-ui); }
+:root[data-ui="iron"] .is-iron .hi-line.is-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hi-line-label { color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hi-line:not(.is-row) > .hi-line-label, :root[data-ui="iron"] .is-iron .hi-line-do:empty { display: none; }
+:root[data-ui="iron"] .is-iron .hi-line.is-row > .hi-line-text { font-weight: 700; text-align: right; white-space: pre-line; }
+:root[data-ui="iron"] .is-iron .hi-line.is-short > .hi-line-text { color: var(--k-warn); }
+:root[data-ui="iron"] .is-iron .hi-line.is-row > .hi-line-do { grid-column: 1 / -1; justify-self: end; }
+:root[data-ui="iron"] .is-iron .hw-go { padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); border: 0; background: none; box-shadow: none; }
+:root[data-ui="iron"] .is-iron .hw-go:hover:not(:disabled) { background: color-mix(in srgb, var(--k-ink) 5%, transparent); }
+:root[data-ui="iron"] .is-iron .hw-go.is-picked { background: color-mix(in srgb, var(--k-bronze) 14%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-bronze); }
+:root[data-ui="iron"] .is-iron .hw-go-name { font: 700 var(--t-small)/1.25 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .is-iron :is(.hw-go-what, .hw-go-note, .hw-after-note, .hw-hd-party-why, .hw-bring-none) { font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-tab-n); }
+:root[data-ui="iron"] .is-iron .hw-go-prep { margin-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-after-wear-name { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
+
+/* ── THE FOOT: Enter wide, Set as Next Hunt beside it; a refusal or an ask stands over them ── */
+:root[data-ui="iron"] .is-iron .hw-hd-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); margin: auto 0 0; padding: calc(4 * var(--m-ap)) 0 0; border: 0; background: none; box-shadow: none; }
+:root[data-ui="iron"] .is-iron .hw-hd-foot > p { flex: 1 0 100%; margin: 0; font: 600 var(--t-small)/1.35 var(--f-ui); color: var(--k-value); white-space: pre-line; }
+:root[data-ui="iron"] .is-iron .hw-hd-foot > p:empty { display: none; }
+:root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-enter-why { color: var(--k-warn); }
+:root[data-ui="iron"] .is-iron .hw-hd-foot > button { margin: 0; }
+:root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-hunt-enter { order: 1; flex: 1 1 auto; }
+:root[data-ui="iron"] .is-iron .hw-hunt-enter::after { content: none; }
+:root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-plan-here { order: 2; flex: none; }
+:root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-plan-here > small { display: none; }
+
+/* A SHORT WORLD (1366 x 768) */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .is-iron > .hw-hunts-cols { grid-template-columns: 236px minmax(0, 1fr) 396px; column-gap: calc(7 * var(--m-ap)); }
+  /* the plaque's pay stands under its Levels, so nothing is cut */
+  :root[data-ui="iron"] .is-iron .hw-hunt { padding: 0 calc(2 * var(--m-ap)) var(--m-ap); margin-bottom: var(--m-ap); grid-template-columns: auto minmax(0, 1fr) auto; }
+  :root[data-ui="iron"] .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; }
+  :root[data-ui="iron"] .is-iron .hw-hunt > .hi-fit { grid-column: 2 / 4; grid-row: 2; justify-self: end; }
+  :root[data-ui="iron"] .is-iron .hw-hunt > .hw-hunt-pay { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
+  :root[data-ui="iron"] .is-iron .hw-hunt > .hw-hunt-pay:empty { display: none; }
+  :root[data-ui="iron"] .is-iron .hf-row { padding-block: 0; font-size: var(--t-small); }
+  :root[data-ui="iron"] .is-iron .hw-hd-pane section + section > .ik-sec, :root[data-ui="iron"] .is-iron .hf-blk > .ik-sec, :root[data-ui="iron"] .is-iron .hf-risk > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-iron .hi-party { gap: calc(2 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-iron .hi-seat { padding: 0 var(--m-ap); column-gap: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-iron .hi-party .hi-fit { letter-spacing: 0; }
+  :root[data-ui="iron"] .is-iron .hi-seat-name { font-size: var(--t-micro); }
+}

@@ -44,7 +44,6 @@ import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { DEPTHS } from '../../data/danger.js';
-import { factsHtml } from './hunt-facts.js';
 
 const PREP_LABEL = SHELL_WINDOWS.find((w) => w.id === 'hunt-prep').label;
 /* How many loot rows a ground's page lists before "+N more" (one more row than this shows them all: a press to open one row is a wasted press). */
@@ -61,18 +60,17 @@ let ART = null;
 const asked = new Set();
 
 /* The page's parts, in reading order: the ground, who lives there, what drops, and the record. */
-const headHtml = (name = true) => '<header class="hw-hd-head">'
-  + (name ? '<h3 class="hw-hd-name"></h3>' : '') + '<p class="hw-hd-band"><span class="hw-hd-levels"></span>' + sepHtml('hw-hunt-sep', true) + '<span class="hw-hunt-fit"></span></p>'
+const headHtml = () => '<header class="hw-hd-head">'
+  + '<h3 class="hw-hd-name"></h3><p class="hw-hd-band"><span class="hw-hd-levels"></span>' + sepHtml('hw-hunt-sep', true) + '<span class="hw-hunt-fit"></span></p>'
   + '<p class="hw-hd-who"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
   + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-warn"></p></header>';
 const livesHtml = () => '<h4 class="hw-hd-h">' + t('hunts.head_lives') + '</h4><ul class="hw-hd-lineup" aria-label="' + t('hunts.head_lives') + '"></ul><p class="hs-note hw-hd-casts" hidden></p><p class="hs-note hw-hd-bigpull" hidden></p>';
 /* the ground's words under who lives there: on a short screen the first row of creatures shows whole (Tyler 2026-11-11) */
 const themeHtml = () => '<p class="hw-hd-theme"></p>';
 /* HOW DEPTH WORKS (Tyler 2026-12-20: "i dont see it listed on how depth really works"): on the page where a ground is picked, a press away */
-const depthHtml = () => moreHtml(['moves', 'pays', 'low'].map((k) => '<p class="hs-note">' + esc(t('hunts.depth_how_' + k, { of: DEPTHS })) + '</p>').join(''), 'hw-hd-depth-how', t('hunts.depth_how'));
-/* under the new interface the gear drops are Equipment and the rest Materials, under the tab named Loot (no heading repeats its tab) */
-const dropsHtml = (iron) => '<h4 class="hw-hd-h">' + t(iron ? 'hunts.head_gear' : 'hunts.head_drops') + ' <small class="hw-hd-per hw-hd-per-size"></small></h4><ul class="hw-hd-sets" aria-label="' + t('hunts.head_drops') + '"></ul>'
-  + '<h4 class="hw-hd-h">' + t(iron ? 'hunts.head_materials' : 'hunts.head_mats') + ' <small class="hw-hd-per hw-hd-mats-per"></small></h4><ul class="hw-hd-mats" aria-label="' + t('hunts.head_mats') + '"></ul>'
+export const depthHtml = () => moreHtml(['moves', 'pays', 'low'].map((k) => '<p class="hs-note">' + esc(t('hunts.depth_how_' + k, { of: DEPTHS })) + '</p>').join(''), 'hw-hd-depth-how', t('hunts.depth_how'));
+const dropsHtml = () => '<h4 class="hw-hd-h">' + t('hunts.head_drops') + ' <small class="hw-hd-per hw-hd-per-size"></small></h4><ul class="hw-hd-sets" aria-label="' + t('hunts.head_drops') + '"></ul>'
+  + '<h4 class="hw-hd-h">' + t('hunts.head_mats') + ' <small class="hw-hd-per hw-hd-mats-per"></small></h4><ul class="hw-hd-mats" aria-label="' + t('hunts.head_mats') + '"></ul>'
   + '<button type="button" class="hh-tool is-link hw-hd-mats-more" data-hs-act="loot-more" hidden></button>'
   + '<h4 class="hw-hd-h">' + t('hunts.head_rares') + ' <small class="hw-hd-per">' + t('hunts.rares_per') + '</small></h4><ul class="hw-hd-rares" aria-label="' + t('hunts.head_rares') + '"></ul>'
   + '<p class="hs-note hw-hunt-traits"></p>';
@@ -82,43 +80,8 @@ const bestsHtml = () => moreHtml('<section class="hw-hd-bests" aria-label="' + t
   + '<h4 class="hw-hd-h">' + t('hunts.head_packs') + '</h4><div class="hw-pull"><p class="hw-hunt-facts"></p></div>');
 
 /** The page's skeleton: the ground's facts (this module) and the slots hunts.js fills. */
-export function detailHtml(iron = false) {
-  /* THE NEW INTERFACE'S STAT BLOCK (?ui=iron: Entry Requirements, Death Penalty, Hunting as label and value rows, ./hunt-facts.js); none with the switch off */
-  return headHtml() + (iron ? factsHtml() : '') + livesHtml() + themeHtml() + depthHtml() + dropsHtml(false) + partyNoteHtml() + bestsHtml();
-}
-
-/* THE PAGE IN TABS (?ui=iron; critic audit 2026-12-21 P2-1: nine sections in a 318 px box at 1366, Loadout and Completion Settings four wheel-turns
-   down with nothing saying it scrolled). The name stands over the tabs; each tab is a pane of the one scroll box, so every slot hunts.js patches
-   stays in the page whatever tab is shown. `prep` is the going-hunting part (goHtml and the boss doors, hunts.js). Display only. */
-export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepare']);
-export function ironPageHtml(prep) {
-  const pane = (k, inner) => '<div class="hw-hd-pane" data-pane="' + k + '" role="tabpanel" aria-label="' + esc(t('hunts.tab_' + k)) + '">' + inner + '</div>';
-  return '<h3 class="hw-hd-name"></h3><nav class="hw-hd-tabs" role="tablist">' + PAGE_TABS.map((k) => '<button type="button" role="tab" class="hw-hd-tab" data-hs-act="hd-tab" data-tab="'
-    + k + '" aria-selected="false">' + esc(t('hunts.tab_' + k)) + '</button>').join('') + '</nav>'
-    + '<div class="hw-hd-page" data-tab="overview">'
-    + pane('overview', headHtml(false) + factsHtml() + themeHtml() + partyNoteHtml())
-    + pane('creatures', livesHtml() + depthHtml())
-    + pane('loot', dropsHtml(true) + bestsHtml())
-    + pane('prepare', prep) + '</div><div class="hw-hd-more" aria-hidden="true"></div>';
-}
-
-/** The tab shown (`tab`, one of PAGE_TABS) and the Preparation tab's warning mark (`warn`: a line under Before Entering stops or strips the hunt). */
-export function patchTabs(det, tab, warn) {
-  const page = det.querySelector('.hw-hd-page');
-  if (!page || !page.hasAttribute('data-tab')) return;
-  const on = PAGE_TABS.includes(tab) ? tab : PAGE_TABS[0];
-  if (page.getAttribute('data-tab') !== on) { attr(page, 'data-tab', on); page.scrollTop = 0; }
-  /* MORE BELOW, DRAWN (a scrollbar a system hides says nothing): the page's foot edge carries a mark while the pane runs on past the box */
-  if (!page.hdMore && typeof page.addEventListener === 'function') {
-    page.hdMore = () => cls(det, 'is-more', page.scrollTop + page.clientHeight < page.scrollHeight - 2);
-    page.addEventListener('scroll', page.hdMore, { passive: true });
-  }
-  if (page.hdMore) page.hdMore();
-  for (const b of det.querySelectorAll('.hw-hd-tab')) {
-    const k = b.getAttribute('data-tab');
-    attr(b, 'aria-selected', String(k === on));
-    attr(b, 'data-tone', k === 'prepare' && warn ? 'warn' : null);
-  }
+export function detailHtml() {
+  return headHtml() + livesHtml() + themeHtml() + depthHtml() + dropsHtml() + partyNoteHtml() + bestsHtml();
 }
 
 /* A creature opens its facts (windows/monster.js) on this ground: the whole figure is the link, and its name is the button a key presses. */
@@ -173,27 +136,13 @@ export function patchGo(det, ctx, v) {
   });
   const chosen = (v.setups || []).find((p) => p.preset === v.chosen);
   text(det.querySelector('.hw-go-note'), chosen && !chosen.inUse ? t('hunts.go_puts_on', { setup: chosen.name }) : '');
-  rows(det.querySelector('.hw-before'), (v.before || []).filter((l) => !v.iron || l.id !== 'blessings'), {
+  rows(det.querySelector('.hw-before'), v.before || [], {
     key: (l) => l.id,
-    build: () => element(ctx.doc, '<li class="hw-before-line">' + (v.iron ? '<span class="hw-before-label"></span>' : '') + '<span class="hw-before-text"></span><span class="hw-before-do"></span></li>'),
+    build: () => element(ctx.doc, '<li class="hw-before-line"><span class="hw-before-text"></span><span class="hw-before-do"></span></li>'),
     patch: (li, l) => {
-      const row = v.iron ? beforeRow(l) : { label: '', value: l.text }, lab = li.querySelector('.hw-before-label');
-      if (lab) { text(lab, row.label); cls(li, 'is-row', !!row.label); }
-      text(li.querySelector('.hw-before-text'), row.value);
+      text(li.querySelector('.hw-before-text'), l.text);
       cls(li, 'is-short', l.short);
-      /* a food or drink the bar names that only the account's Storage holds (hunt-go.js supplyWords `take`): Withdraw moves it to this bag */
-      /* ...and an own food or drink the bag carries that no slot names (hunt-go.js supplyWords `bar`): Put on the bar, ahead of the store's
-         slot (fast-forward round 3, pass G: 400 Cooked Shark packed, 820 store food bought) */
-      const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : []).concat(l.bar ? [{ item: l.bar, act: 'before-bar' }] : []);
-      rows(li.querySelector('.hw-before-do'), does, {
-        key: (x) => x.act + ':' + x.item,
-        build: (x) => element(ctx.doc, '<button type="button" class="hh-tool is-link hw-before-take" data-hs-act="' + x.act + '" data-item="' + esc(x.item) + '"></button>'),
-        patch: (b, x) => {
-          text(b, x.act === 'before-bar' ? t('prep.put_on_bar') : t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
-          if (x.act !== 'before-bar') attr(b, 'data-qty', String(x.qty));
-          prop(b, 'disabled', pending);
-        },
-      });
+      patchDo(li.querySelector('.hw-before-do'), ctx, l, pending);
     },
   });
   const pb = det.querySelector('.hw-hd-party');
@@ -217,15 +166,20 @@ export function patchGo(det, ctx, v) {
   text(none, v.partyBlock.split || v.partyBlock.bring.length ? '' : bringNone(v.partyBlock));
 }
 
-/* BEFORE ENTERING AS LABEL AND VALUE ROWS (?ui=iron; CLAUDE.md §11, critic audit 2026-12-21 P1-4: "Food: 144 Cooked Shrimp, then ..." read as
-   colon sentences): a line hunt-go.js writes as "<Label>: <value>" stands as a row, its label left; what follows the value's first stop (the
-   bag's food no slot uses, a Cook job) stands under the value, beside the press that fixes it. Any other line (a tally elsewhere, weak food)
-   is a full-width warning. The words are hunt-go.js's own, so the old interface reads them unchanged. Pure. */
-const ROW_IDS = /^(food|drink|rune|ammo|stamina|gold|bag(:\d+)?|weapon|other|none)$/;
-export function beforeRow(l) {
-  const at = ROW_IDS.test(l.id) ? l.text.indexOf(': ') : -1;
-  if (at <= 0) return { label: '', value: l.text };
-  return { label: l.text.slice(0, at), value: l.text.slice(at + 2).split('. ').join('\n') };
+/* THE PRESSES AT A SUPPLY LINE'S END. A food or drink the bar names that only the account's Storage holds (hunt-go.js supplyWords `take`): Withdraw moves
+   it to this bag. An own food or drink the bag carries that no slot names (`bar`): Put on the bar, ahead of the store's slot (fast-forward round 3,
+   pass G: 400 Cooked Shark packed, 820 store food bought). */
+export function patchDo(slot, ctx, l, pending, barWords = t('prep.put_on_bar')) {
+  const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : []).concat(l.bar ? [{ item: l.bar, act: 'before-bar' }] : []);
+  rows(slot, does, {
+    key: (x) => x.act + ':' + x.item,
+    build: (x) => element(ctx.doc, '<button type="button" class="hh-tool is-link hw-before-take" data-hs-act="' + x.act + '" data-item="' + esc(x.item) + '"></button>'),
+    patch: (b, x) => {
+      text(b, x.act === 'before-bar' ? barWords : t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
+      if (x.act !== 'before-bar') attr(b, 'data-qty', String(x.qty));
+      prop(b, 'disabled', pending);
+    },
+  });
 }
 
 /* Nobody to bring: the heroes in another party say whose and how to free them; heroes all in this party say nothing; none open, how to play one. */
@@ -250,18 +204,18 @@ function patchHow(how, m) {
 /* The area casters, one note under the line (lane/d-area-playtest): the page warns before the hunt does, and no card grows (AW-25c, AW-93). */
 const castsWords = (residents) => residents.filter((m) => m.casts && m.casts.length).map((m) => t('hunts.casts', { name: m.name, spells: listWords(m.casts) })).join(' ');
 
-/* One creature's picture, drawn once per creature (a canvas keeps it); nothing until its art has loaded. */
-function paintSprite(li, id) {
+/** One creature's picture (`how`: its scale and facing), drawn once per creature (a canvas keeps it); nothing until its art has loaded. */
+export function paintSprite(li, id, how = LINEUP_SPRITE) {
   const c = li.querySelector('canvas');
   if (!ART || !ART.has(id) || c.getAttribute('data-drawn') === id) return;
-  const ok = drawCreature(c, ART, id, LINEUP_SPRITE);
+  const ok = drawCreature(c, ART, id, how);
   c.setAttribute('data-drawn', id);
   cls(li, 'is-drawn', ok);
 }
 
-/* Load this ground's creature art (only the sheets that carry them, each once); when it lands, the open page is
-   patched again (its pictures appear). */
-function wantArt(doc, ids, repaint) {
+/** Load this ground's creature art (only the sheets that carry them, each once); when it lands, the open page is
+    patched again (its pictures appear). */
+export function wantArt(doc, ids, repaint) {
   const need = ids.filter((id) => !asked.has(id));
   if (!need.length) return;
   for (const id of need) asked.add(id);

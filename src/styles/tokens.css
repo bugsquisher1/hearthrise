@@ -752,6 +752,11 @@ body[data-ui="iron"] {
   --k-ember-0: #8a3a1a; --k-ember-1: #c8662e; --k-ember-2: #e08a3e; --k-ember-3: #f0a04a; --k-fire-glow: #ff8a30; --k-fire-glow-2: #ff7828;
   --k-hp-0: #c0452f; --k-hp-1: #9a2f20; --k-hp-2: #74211a; --k-mp-0: #5b93d6; --k-mp-1: #3a6eb0; --k-mp-2: #28507f;
   --k-xp-0: #e6c986; --k-job-2: #8a3a1a;
+  /* THE HUNTS MAP (src/styles/hunts-iron.css; the owner-approved Hunts prototype, 2026-12-22): ink, bone and red wax on parchment, the paper's four
+     edge rings, and the two quiet inks of a ground's fit (above the hero, outgrown) with its one warning */
+  --k-paper: #cdb88d; --k-paper-e0: #8e7651; --k-paper-e1: #a8906a; --k-paper-e2: #bba57b; --k-paper-e3: #c5b084;
+  --k-map-ink: #3a2a1c; --k-map-bone: #d9c69e; --k-map-slip: #f3e9d2; --k-map-wax: #8a2a1e; --k-map-mark: #5a4330; --k-map-water: #2e4a6a;
+  --k-fit-above: #b08a5a; --k-fit-out: #8b877d; --k-warn: #d9a66a;
 }
 
 /* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */

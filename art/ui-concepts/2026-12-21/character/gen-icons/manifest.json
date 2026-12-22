@@ -376,6 +376,47 @@
    "snapped": "snapped/skill-defense-01.png"
   },
   {
+   "key": "skill-defense:2",
+   "asset": "skill-defense",
+   "take": 2,
+   "file": "takes/skill-defense-02.png",
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    32
+   ],
+   "prompt": "a knight heater shield: flat straight top edge, straight sides that curve in to one sharp point at the bottom, like a pointed coat of arms. Iron face, bronze rim, one round bronze boss in the middle. Not round, not oval. A single object on its own, filling about 26 of the 32 pixels, few large shapes, readable at 32 pixels, clean edges, muted steel, aged bronze and ivory colors. Pixel art game UI icon, dark fantasy, handcrafted, dark one pixel outline, transparent background, no frame, no tile, no text. Light from the upper left, crisp hard pixels, no anti-aliasing, no glow, no halo, no letters, no numbers.",
+   "seed": 2202,
+   "palette": [
+    "#050607",
+    "#0b0c0e",
+    "#171918",
+    "#1d2024",
+    "#2a2f36",
+    "#3d434b",
+    "#6a7380",
+    "#8f98a4",
+    "#4a3b24",
+    "#6b5632",
+    "#8f7445",
+    "#b59658",
+    "#e6c986",
+    "#3a160c",
+    "#74211a",
+    "#b24e1e",
+    "#e08a3e",
+    "#ffd994",
+    "#e2d9c5",
+    "#261816",
+    "#3a2a22",
+    "#4d3a33"
+   ],
+   "job_id": "d76af99b-21c5-4300-bbde-02198a58a974",
+   "status": "completed",
+   "gens": 5,
+   "snapped": "snapped/skill-defense-02.png"
+  },
+  {
    "key": "skill-magic:1",
    "asset": "skill-magic",
    "take": 1,
@@ -627,16 +668,16 @@
   "usd": 25
  },
  "balance_after": {
-  "gens": 427,
+  "gens": 358,
   "usd": 25
  },
- "gens_total": 75,
+ "gens_total": 80,
  "gens_by_asset": {
   "challenge": 10,
   "green_sickness": 10,
   "hunters_mark": 10,
   "precision_shot": 10,
-  "skill-defense": 5,
+  "skill-defense": 10,
   "skill-magic": 10,
   "skill-melee": 10,
   "skill-ranged": 10
@@ -645,7 +686,7 @@
   "skill-melee": "skill-melee:1",
   "skill-ranged": "skill-ranged:2",
   "skill-magic": "skill-magic:1",
-  "skill-defense": "skill-defense:1",
+  "skill-defense": "skill-defense:2",
   "precision_shot": "precision_shot:1",
   "challenge": "challenge:2",
   "green_sickness": "green_sickness:1",

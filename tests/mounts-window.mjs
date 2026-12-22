@@ -23,11 +23,19 @@ import { bootReplay } from './schema-replay.mjs';
 import { MOUNTS } from '../src/data/mounts.js';
 import { REFUSAL_VERB_WORDS } from '../src/data/refusal-words.js';
 import { mountsOf } from '../src/session/mount-sections.js';
-import { buyMount, pickMount } from '../src/session/mount-intents.js';
+import { pickMount } from '../src/session/mount-intents.js';
 import { heroMount } from '../src/session/hero-look.js';
 import { walkerOf } from '../src/session/town-presence.js';
 import { mountLines } from '../src/shell/windows/character/mount-body.js';
 import { refusalText } from '../src/shell/intent-words.js';
+
+/* the shop's press is the shop lane's (hr_mount_buy, no client caller yet): the verb as the server answers it, its envelope taken */
+async function buyMount(account, cs, p_mount, p_price) {
+  const r = await account.server.rpc('hr_mount_buy', { p_slot: cs.slot, p_mount, p_price, p_idem: crypto.randomUUID() }), b = r.body || {};
+  if (b.ok !== true) return { ok: false, error: b.error, verb: 'mount_buy' };
+  await cs.load(b);
+  return { ok: true, gold: b.charged.gold };
+}
 
 const UID = '000000c0-0000-4000-a000-00000000a2f1';
 const [A, B] = MOUNTS;

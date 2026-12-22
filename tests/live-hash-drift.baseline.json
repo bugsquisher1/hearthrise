@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 10805,
+  "replay_ms": 10113,
   "counts": {
     "tracked_names": 1489,
     "entries": 1286
@@ -4536,10 +4536,12 @@
       "sig": "hr_chat_global_flush()",
       "name": "hr_chat_global_flush",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1041-social-clans.sql"
+        "1041-social-clans.sql",
+        "1639-trade-chat.sql"
       ],
       "live": {
         "md5": "1e4298d1963efa9c48267d5d0b8369df",
@@ -4548,11 +4550,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "1e4298d1963efa9c48267d5d0b8369df",
-        "norm_len": 1742,
+        "md5": "f3aea716e30f068f452406983df5d283",
+        "norm_len": 1854,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1041-social-clans.sql, 1639-trade-chat.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1639-trade-chat.sql."
     },
     {
       "sig": "hr_chat_history_floor()",
@@ -4729,6 +4732,7 @@
       ],
       "touched_by": [
         "1041-social-clans.sql",
+        "1639-trade-chat.sql",
         "2026-10-25-chat-channels.sql",
         "2026-11-19-chat-stream-safe.sql"
       ],
@@ -4739,11 +4743,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "afad7a2defa26f9f8885891816dbda3a",
-        "norm_len": 2318,
+        "md5": "ffe03c8254610daee1d4372bba681daa",
+        "norm_len": 2511,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1041-social-clans.sql, 1639-trade-chat.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1639-trade-chat.sql."
     },
     {
       "sig": "hr_chat_role_pick(p_user uuid, p_slot integer)",
@@ -4803,6 +4808,7 @@
       ],
       "touched_by": [
         "1041-social-clans.sql",
+        "1639-trade-chat.sql",
         "2026-10-25-chat-channels.sql",
         "2026-10-27-core-bodies.sql",
         "2027-03-13-gm-tools.sql"
@@ -4814,11 +4820,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c0a725148f6e32903dcdffbd506df379",
-        "norm_len": 4555,
+        "md5": "d5ef9c3df171a1946bbb980c4d2c1487",
+        "norm_len": 4695,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1041-social-clans.sql, 1639-trade-chat.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1639-trade-chat.sql."
     },
     {
       "sig": "hr_chat_topic(p_channel text)",
@@ -21811,10 +21818,12 @@
       "sig": "hr_report_player(p_slot integer, p_target uuid, p_target_slot integer, p_reason text, p_line_kind text, p_line uuid, p_note text, p_idem uuid)",
       "name": "hr_report_player",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1326-player-reports.sql"
+        "1326-player-reports.sql",
+        "1639-trade-chat.sql"
       ],
       "live": {
         "md5": "97dc6b203f3f4113a4ab85a26aaf1da1",
@@ -21823,11 +21832,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "97dc6b203f3f4113a4ab85a26aaf1da1",
-        "norm_len": 6708,
+        "md5": "ad879d397320e5d268b38ddbaaaa65b7",
+        "norm_len": 6756,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1326-player-reports.sql, 1639-trade-chat.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1639-trade-chat.sql."
     },
     {
       "sig": "hr_request_ip()",

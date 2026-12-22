@@ -2524,7 +2524,7 @@ const MUTANTS = [
   ['members run in another order than the server (LV-D)', 'src/hunt-view/live-engine.js', '.slice().sort((a, b) => (a.key < b.key ? -1 : 1))', '.slice().reverse()', /^LV-D/],
   ['a setup change is not written onto a standing hero (LV-S)', 'src/core/combat-sim.js', 'u.stance = s.stance;', 'void 0;', /^LV-S/],
   ['the party defaults read every member the read handed in, not the party standing (KNOWN-F1, LV-ROSTER)', 'src/core/combat-sim.js',
-    '    const roles = rolesOf(inWorld(members));', '    const roles = rolesOf(members);', /^LV-ROSTER/],
+    '    const roles = rolesOf(inWorld(members)), round = roundPmAt(ctx, members, atMs);', '    const roles = rolesOf(members), round = roundPmAt(ctx, members, atMs);', /^LV-ROSTER/],
   ['every start point reads as the setup already run (LV-S)', 'src/hunt-view/live-engine.js', 'setupOf(live) === st.setup,', 'true,', /^LV-S/],
   ['an empty own slot buys its store partner instead of falling to slot 2 (LV-$)', 'src/core/action-rules.js',
     "  if (c && c.source === 'own') return leftOf(hs, want) > 0 ? { id: want, source: 'own', price: 0 } : { why: 'none' };",

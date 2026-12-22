@@ -820,11 +820,11 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt'),
     ev: 'CONFIRMED (read)' }),
   L('econ.tally', 'economy', 'content', 'Tally task rewards', {
-    at: [at('src/data/tally-tasks.js', 'export const TALLY_TASKS'), at('supabase/migrations/1555-tally-daily-board.sql', 'case when p_on and mod(t.ground_ord + p_day + p_day / 5, 2) = 0 then t.cache_item end')],
+    at: [at('src/data/tally-tasks.js', 'export const TALLY_TASKS')],
     rows: rows('the task limits', [home('src/data/tally-tasks.js#TALLY_RULES', 'count'), home('src/data/tally-materials.js#TALLY_MATERIALS', 'count'), home('src/data/tally-tasks.js#BOARD_HOURS', 'count')]),
-    def: 'a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task\'s hours (taskHoursPm 1000) of wage at refLevel, a list price; the materials she gives once every piece is given; soloPm and fourPm (BOARD_HOURS unless a row says) are the measured hours the board says, alone from the quickest way to the slowest and in a four, display only (12-targets 22, tests/tally-hours.mjs). The daily board (1554 and 1555, switch tally_daily, off; 12-targets 22.10): nine more tasks from Wickstead to the Warrens counted for a four alone at about half an hour (8 to 70 kills, no soloPm), each with two materials (3 to 8 of a good; Tempering Salts 3 from the Glade up); one turning task a ground sits out each day, and every other ground pays its sealed cache, one a hero a day',
+    def: 'a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task\'s hours (taskHoursPm 1000) of wage at refLevel, a list price; the materials she gives once every piece is given; soloPm and fourPm (BOARD_HOURS unless a row says) are the measured hours the board says, alone from the quickest way to the slowest and in a four, display only (12-targets 22, tests/tally-hours.mjs)',
     range: 'whole',
-    touches: 'early gold and pieces, a ground\'s cache a day', out: [], f: [],
+    touches: 'early gold and pieces', out: [], f: [],
     perturb: NP('outside-hunt', 'the cells hold no task'),
     ev: 'CONFIRMED (read)' }),
   L('econ.companions', 'economy', 'content', 'Companions', {
@@ -847,7 +847,7 @@ export const GEAR_ECONOMY = [
   L('econ.clans', 'economy', 'global', 'Founding a clan', {
     at: [at('src/data/clans.js', 'foundGold: 100000,')],
     names: ['CLAN_RULES'],
-    def: 'a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, invites last 7 days; 30 members at most, a request to join stands 14 days and an account may have 3 waiting, and leadership can be claimed after 14 days without the leader by an officer, 28 by a member (limits, none moves gold)',
+    def: 'a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, 30 members, invites last 7 days, requests to join 14 (3 open at most); an absent leader can be replaced after 14 days by an officer, 28 by a member',
     range: 'whole',
     touches: 'a one-off gold sink', out: [], f: [],
     perturb: NP('outside-hunt'),

@@ -21,6 +21,7 @@
 .plaques{display:flex;gap:8px}
 .plaque{flex:1;min-width:0;display:flex;align-items:center;gap:8px;cursor:pointer;background:none;text-align:left;padding:2px 4px;font:500 13px/17px 'Alegreya Sans',sans-serif;color:#b9b09b;font-variant-numeric:lining-nums}
 .plaque b{display:block;font:700 15px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#e6dcbc}
+.plaque img.nopip{clip-path:polygon(0 0,100% 0,100% 82%,82% 82%,82% 100%,0 100%)}/* the item art's own size mark, one dot for 12 hours */
 .plaque img{width:32px;height:32px;image-rendering:pixelated;flex:none}
 .plaque:hover b,.plaque:focus-visible b,.plaque.sel b{color:#ffe9b8}.plaque:focus-visible{outline:none;border-image-source:var(--panel-sel)}
 .plaque[disabled]{cursor:default}.plaque.none img{opacity:.4;filter:saturate(.3)}
@@ -42,7 +43,7 @@
 .shaft .sky{position:absolute;inset:0;pointer-events:none;image-rendering:pixelated;width:354px;height:auto}
 .shaft .land{position:absolute;left:126px;width:102px;height:18px;background:var(--u-landings) 0 0/102px 90px no-repeat;image-rendering:pixelated}
 .shaft .tk{position:absolute;left:173px;width:8px;height:6px;background:var(--u-ticks) -8px 0/16px 6px;image-rendering:pixelated}.shaft .tk.lit{background-position:0 0}
-.shaft .lb{position:absolute;left:8px;width:112px;transform:translateY(-10px);text-align:right;background:none;border:0;padding:0;font:500 13px/17px 'Alegreya Sans',sans-serif;color:#b9b09b;font-variant-numeric:lining-nums;display:block}
+.shaft .lb{position:absolute;left:8px;width:112px;transform:translateY(-10px);text-align:right;background:none;border:0;padding:0;font:500 13px/17px 'Alegreya Sans',sans-serif;color:#b9b09b;font-variant-numeric:lining-nums;display:block;z-index:2}
 .shaft .lb b{font:700 15px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:#e6dcbc}
 .shaft button.lb{cursor:pointer}.shaft button.lb:hover b,.shaft button.lb:focus-visible b{color:#fff3d6;text-decoration:underline;text-underline-offset:3px}.shaft button.lb:focus-visible{outline:none}
 .shaft .lb.far b{color:#a39b8a}
@@ -52,7 +53,7 @@
 .shaft .who b{display:block;font:700 14px/16px 'Alegreya Sans',sans-serif;color:#cfc4a6}.shaft .who.you b{color:#ffe9b8}
 .shaft .who i{width:44px;height:40px;background:var(--u-heads) 0 0/1408px 40px;image-rendering:pixelated;flex:none}
 .shaft .who::before{content:'';position:absolute;left:-10px;top:21px;width:8px;height:2px;background:#8f7445}.shaft .who.you::before{background:#f0a04a}
-.shaft .foot-fire{position:absolute;left:113px;width:128px;height:124px;background:var(--u-fire) 0 0/1024px 124px;image-rendering:pixelated;animation:ff 1s steps(8) infinite}
+.shaft .foot-fire{position:absolute;clip-path:inset(0 19px);left:113px;width:128px;height:124px;background:var(--u-fire) 0 0/1024px 124px;image-rendering:pixelated;animation:ff 1s steps(8) infinite}
 @keyframes ff{to{background-position:-1024px 0}}
 .shaft.down .col{filter:brightness(.62) saturate(.55) hue-rotate(-6deg)}
 .shaft.down.bone .col{filter:brightness(.72) saturate(.3)}

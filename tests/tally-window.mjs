@@ -300,7 +300,14 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
     return { ctx, page, errors, s, up };
   };
-  const show = async (page) => { await page.keyboard.press('q'); return wait(page, () => document.querySelector('[data-hs-win="tally"] .hw-tally'), null, 4000); };
+  /* Q, her window, and THEN her board's answer: the window opens before hr_tally_view answers, so a rule that read the rows after a fixed
+     300 ms read an empty list on a slow runner (TW-21, run 51031153327). A board that never comes is left to the rule to say. */
+  const show = async (page) => {
+    await page.keyboard.press('q');
+    if (!(await wait(page, () => document.querySelector('[data-hs-win="tally"] .hw-tally'), null, 4000))) return false;
+    await wait(page, () => { const w = document.querySelector('[data-hs-win="tally"] .ht-wait'); return w && !w.classList.contains('is-on'); }, null, 4000);
+    return true;
+  };
   const sent = (s, n) => s.calls.filter((c) => c.name === n);
   const press = async (page, sel, rule) => { try { await page.click(sel, { timeout: 1500 }); return true; } catch { fails.push(rule + ' could not press ' + sel); return false; } };
   const tap = async (page, sel, rule) => { try { await page.tap(sel, { timeout: 1500 }); return true; } catch { fails.push(rule + ' could not tap ' + sel); return false; } };

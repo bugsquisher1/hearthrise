@@ -3186,7 +3186,7 @@ jobs:
         run: |
           node tests/weapon-glow-window.mjs
       # tests/work-benches.mjs
-      - name: Workbenches and tools - sold by the server only, a tier opens its recipes and works faster, a tool wears by work done (1501, 1502)
+      - name: Workbenches and tools - sold by the server only, a tier opens its recipes and works faster, a tool wears by work done, a made one is used first (1501, 1502, 1523)
         if: ${{ !cancelled() }}
         run: |
           node tools/gen-work-benches.mjs --check

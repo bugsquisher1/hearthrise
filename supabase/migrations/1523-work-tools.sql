@@ -120,8 +120,8 @@ $n$),
 $o$, $n$  -- WORK-BENCHES (1502-work-benches.sql): null while dark. WORK-TOOLS (1523-work-tools.sql): `made` of the tools come from Storage
 $n$),
       ('hr_trade_job_quote(uuid,integer,text,integer)', 1, $o$jsonb_build_object('tools', v_w->'tools',$o$, $n$jsonb_build_object('tools', v_w->'tools', 'made', v_w->'made',$n$),
-      ('hr_trade_job_quote(uuid,integer,text,integer)', 1, $o$the bench's pace and the tools this start replaces
-$o$, $n$the bench's pace and the tools this start replaces
+      ('hr_trade_job_quote(uuid,integer,text,integer)', 1, $o$s pace and the tools this start replaces
+$o$, $n$s pace and the tools this start replaces
   -- WORK-TOOLS (1523-work-tools.sql): `made` of them come from Storage
 $n$),
       -- the start: the due read again whole, the made tools taken inside the charge, the wear moved to the tool now in use

@@ -566,10 +566,10 @@ export const KIT_BATCHES = Object.freeze([
   /* THE TOOLS (2026-12-22, 09 4.19): the haft and one tool a trade that ships, at iron and oak, every row at its trade's Level 11. Read for
      repetition: nine tools of one cost, one a trade, so each is asked for by a different job */
   batch('work-tools', [
-    kitRow('haft', 1, 'Shape Tool Hafts'),
+    kitRow('haft', 1, 'Saw Tool Hafts'),
     kitRow('tool_pick', 1, 'Forge Pickaxes'),
     kitRow('tool_axe', 1, "Forge Woodcutter's Axes"),
-    kitRow('tool_rod', 1, 'Assemble Fishing Rods'),
+    kitRow('tool_rod', 1, 'Forge Fishing Rods'),
     kitRow('tool_hoe', 1, 'Forge Hoes'),
     kitRow('tool_knife', 1, 'Forge Kitchen Knives'),
     kitRow('tool_hammer', 1, 'Forge Smithing Hammers'),

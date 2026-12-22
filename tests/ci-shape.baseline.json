@@ -1107,6 +1107,8 @@
     "node tests/hunt-tick-shards.mjs --outage": "db-replay-3",
     "node tools/mutant-gate.mjs node tests/hunt-tick-shards.mjs --mutate --outage": "db-replay-3",
     "node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=11/13": "in-page-22",
+    "node tests/character-iron.mjs": "in-page-22",
+    "node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate": "in-page-22",
     "node tests/heroes-iron.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate": "in-page-22",
     "node tests/shop-iron.mjs": "in-page-22",

@@ -1,0 +1,158 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/character/iron-overview.js — THE NEW CHARACTER SCREEN'S OVERVIEW (?ui=iron, approved 2026-12-22): the worn set round the
+// hero in its niche, Level and the next milestone, the hero's and the engine's numbers with the combat skills, then the Traits at work.
+//
+// The sockets and the hero are built once and patched; the facts beside them are redrawn only when their words change (iron-parts.js draw).
+// ════════════════════════════════════════════════════════════════════════
+import { IK } from '../../../render/iron-kit.js';
+import { HUNT_ROLES } from '../../../data/hunt-roles.js';
+import { characterSheetOf, heroVitalsOf, wornTitleOf } from '../../../session/character-sections.js';
+import { nameOf, equipmentOf, temperStepsOf } from '../../../session/item-sections.js';
+import { staminaOf, analyzerOf } from '../../../session/hunt-sections.js';
+import { wornPiecesOf } from '../../../session/piece-sections.js';
+import { roleIdOf } from '../../../session/party-sections.js';
+import { attr, cls, markup, text } from '../../../render/paint.js';
+import { whole } from '../../../render/format.js';
+import { escapeHtml as esc } from '../../../utils/dom.js';
+import { t } from '../../../render/player-text.js';
+import { DOLL } from '../inventory/doll.js';
+import { wornItemLevel } from '../inventory/iron-sums.js';
+import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { bonus, draw, fact, gem, nicheHtml, percent, span } from './iron-parts.js';
+import { bonusOf, combatFacts, milestones, records, skillFacts, wornTraits, xpBonuses } from './iron-facts.js';
+
+const SHOWN_TRAITS = 5;
+const at = (level) => t('character.at_level', { level: whole(level) });
+
+export function overviewHtml() {
+  return '<div class="ic-over"><div class="ic-a"><div class="ic-doll">' + nicheHtml('ic-portrait') + '<b class="ic-name"></b><span class="ic-title"></span>'
+    + DOLL.map(([id, label]) => '<button type="button" class="ik-sock is-eq is-empty" data-hs-open="inventory" data-slot="' + id + '" aria-label="' + esc(label) + '"><span class="hw-ico"></span><span class="ik-sil" data-sil="' + id + '"></span></button>').join('')
+    + '</div><div class="ic-level"></div><div class="ic-xp"></div></div><div class="ic-b"><div class="ic-hero-facts"></div><div class="ic-skills"></div></div><div class="ic-d"></div><div class="ic-c"></div></div>';
+}
+
+function patchDoll(root, cs, glyphs) {
+  const eq = equipmentOf(cs) || {}, pieces = wornPiecesOf(cs);
+  const name = nameOf(cs) || '', title = root.querySelector('.ic-title');
+  text(root.querySelector('.ic-name'), name);
+  cls(root.querySelector('.ic-name'), 'is-long', name.length > 6);
+  text(title, wornTitleOf(cs) || '');
+  for (const b of root.querySelectorAll('.ic-doll > .ik-sock')) {
+    const slot = b.getAttribute('data-slot'), id = eq[slot] || null, piece = pieces[slot] || null, label = (DOLL.find(([k]) => k === slot) || [])[1];
+    attr(b, 'class', 'ik-sock is-eq' + (id ? gem(piece, id) : ' is-empty'));
+    markup(b.querySelector('.hw-ico'), id ? itemIconHtml(glyphs, piece || id) : '');
+    attr(b, 'data-item', id);
+    attr(b, 'aria-label', label + ': ' + (id ? itemName(id) : t('character.slot_empty')));
+  }
+}
+
+/** Until when a bonus lasts, in words ('' when the server does not say). */
+export const lastsWords = (b) => (b.lasts === 'always' ? t('character.permanent') : b.lasts === 'left' ? t('character.time_left', { time: span(b.ms) }) : b.lasts === 'ends' ? t('character.ends_in', { time: span(b.ms) }) : '');
+
+/* the pace of this hunt to the next Level, as the server prices it ('' out of one) */
+const nextOf = (cs) => { const a = analyzerOf(cs); return a && a.nextLevelMs > 0 ? span(a.nextLevelMs) : ''; };
+
+function levelHtml(cs) {
+  const v = heroVitalsOf(cs), next = nextOf(cs);
+  return v.level === null ? '' : '<div class="ic-lv"><span>' + esc(t('character.level')) + ' <b>' + whole(v.level) + '</b></span><span class="ic-next">' + esc(next && t('character.next_level', { time: next })) + '</span></div>'
+    + IK.bar('xp', v.xpPct || 0, Math.floor((v.xpPct || 0) * 100) + '%');
+}
+
+function xpHtml(cs, book) {
+  const v = heroVitalsOf(cs);
+  if (v.level === null) return '';
+  const list = xpBonuses(cs), skill = bonusOf(list, 'skill'), level = bonusOf(list, 'level');
+  const lines = (kind) => list.filter((b) => b.kind === kind).map((b) => [b.name + ' ' + bonus(b.f), lastsWords(b)]);
+  let h = '<div class="ic-under">' + IK.row(t('character.xp'), whole(v.into) + ' / ' + whole(v.need));
+  if (level) h += fact(t('character.level_xp_bonus'), bonus(level), { rows: lines('level') }, book);
+  if (skill) h += fact(t('character.skill_xp_bonus'), bonus(skill), { rows: lines('skill') }, book);
+  h += '</div>';
+  const m = milestones(cs);
+  if (m && (m.talent || m.list.length)) {
+    const said = m.talent ? [m.talent.name, m.talent.now ? t('character.now') : at(m.talent.level)] : null, rest = m.list.map((x) => [x.name, at(x.level)]);
+    const tip = book.add('milestones', { name: t('character.milestones'), sub: at(v.level), rows: (said ? [said] : []).concat(rest.slice(0, 5)) });
+    h += '<div class="ic-mile" data-ic-tip="' + tip['data-ic-tip'] + '">' + IK.sec(t('character.milestone')) + (said ? IK.row(said[0], said[1], { tone: m.talent.now ? 'gold' : '' }) : '')
+      + rest.slice(0, said ? 1 : 2).map((r) => IK.row(r[0], r[1])).join('') + '</div>';
+  }
+  return h;
+}
+
+/** What each number means, by its row (the approved cards). */
+export const CARDS = Object.freeze(Object.fromEntries(['health', 'mana', 'stamina', 'item_level', 'damage', 'hit', 'crit', 'defense', 'physical', 'elemental', 'bag', 'bestiary']
+  .map((k) => [k, { lines: [t('character.tip_' + k), t('character.tip_' + k + '_2')] }])));
+
+/** Health, Mana, Stamina, Item Level and Role, each only when the server sent it. `only`: the rows asked for. */
+export function heroRows(cs, book, only) {
+  const v = heroVitalsOf(cs), st = staminaOf(cs), c = combatFacts(cs), role = (c && c.role) || roleIdOf(cs);
+  const il = wornItemLevel(equipmentOf(cs) || {}, wornPiecesOf(cs), temperStepsOf(cs) || {});
+  const all = {
+    health: () => (v.hpMax === null ? '' : fact(t('character.health'), whole(v.hpMax), CARDS.health, book)),
+    mana: () => (v.manaMax === null ? '' : fact(t('character.mana'), whole(v.manaMax), CARDS.mana, book)),
+    stamina: () => (!st ? '' : fact(t('sheet.stamina'), span(st.shownMs), CARDS.stamina, book)),
+    il: () => (il === null ? '' : fact(t('character.item_level'), whole(il), CARDS.item_level, book)),
+    role: () => (role && HUNT_ROLES[role] ? IK.row(t('character.role'), HUNT_ROLES[role].label) : ''),
+  };
+  return only.map((k) => all[k]()).join('');
+}
+
+/** The engine's numbers; while its sheet is on the way, what the wait says (with Retry once an ask was lost). */
+export function combatRows(cs, book, sc, only) {
+  const sh = characterSheetOf(cs), c = combatFacts(cs), note = { lines: [t('character.same_level')] };
+  if (!c) return !sh ? '' : '<p class="ic-wait" role="status">' + esc(t(sc.sheetFailed ? 'heroes.sheet_failed' : 'heroes.sheet_loading')) + '</p>' + (sc.sheetFailed ? IK.btn(t('controls.retry'), { act: 'cs-sheet-retry' }) : '');
+  const all = {
+    damage: () => (c.damage ? fact(t('sheet.damage'), c.damage.min + '–' + c.damage.max, CARDS.damage, book) : ''),
+    hit: (mark) => (c.accuracyPct === null ? '' : fact(t('sheet.hit_chance'), percent(c.accuracyPct), mark ? { lines: CARDS.hit.lines.concat(note.lines) } : CARDS.hit, book, { mark })),
+    crit: () => (c.critPct === null ? '' : fact(t('sheet.critical_chance'), percent(c.critPct), CARDS.crit, book)),
+    defense: () => (c.defence === null ? '' : fact(t('sheet.defense'), whole(c.defence), CARDS.defense, book)),
+    physical: () => (c.physicalPct === null ? '' : fact(t('character.physical'), percent(c.physicalPct), CARDS.physical, book)),
+    elemental: () => (c.elementalPct === null ? '' : fact(t('character.elemental'), percent(c.elementalPct), CARDS.elemental, book)),
+  };
+  return only.map((k) => (k === 'hit*' ? all.hit(true) : all[k]())).join('');
+}
+
+function skillsHtml(cs, book) {
+  return skillFacts(cs).map((s) => {
+    const rows = [[t('character.level'), whole(s.level)]];
+    if (s.left !== null) rows.push([t('character.progress'), Math.floor(s.frac * 100) + '%'], [t('character.skill_need', { level: whole(s.level + 1) }), whole(s.left)]);
+    return '<div class="ic-skill" data-ic-tip="' + book.add('skill:' + s.id, { name: s.name, sub: t('character.skill_kind'), rows })['data-ic-tip'] + '"><i data-skill="' + s.id + '" aria-hidden="true"></i><span>' + esc(s.name) + '</span><b>' + whole(s.level) + '</b>'
+      + IK.bar('xp', s.frac, '') + '</div>';
+  }).join('');
+}
+
+/* a sentence's numbers stand out from its words */
+const numbers = (s) => esc(s).replace(/\d[\d.,]*%?/g, '<b>$&</b>');
+
+function traitsHtml(cs, book, glyphs) {
+  const list = wornTraits(cs);
+  if (!list.length) return IK.sec(t('character.sec_traits')) + '<p class="ic-mut">' + esc(t('character.no_traits')) + '</p>';
+  return IK.sec(t('character.sec_traits')) + list.slice(0, SHOWN_TRAITS).map((x, i) => {
+    const tip = book.add('trait:' + i, { name: x.name || x.from, sub: x.name ? x.from : '', tone: x.tone, lines: [x.text] })['data-ic-tip'];
+    return '<div class="ic-trait" data-ic-tip="' + tip + '"><span class="ik-sock v' + (i % 3) + gem(x.piece, x.item) + '"><span class="hw-ico">' + itemIconHtml(glyphs, x.piece || x.item) + '</span></span>'
+      + '<span>' + (x.name ? '<b class="rr-trait-name" data-r="' + x.tone + '">' + esc(x.name) + '</b>' : '') + '<span class="ic-trait-does">' + numbers(x.text) + '</span></span></div>';
+  }).join('');
+}
+
+/** Bestiary and this hero's best hour, as rows; '' with neither known. */
+export function huntingRows(cs, book) {
+  const b = (characterSheetOf(cs) || {}).bestiary, best = records(cs);
+  const money = best.length ? Math.max(...best.map((r) => r.balanceH)) : 0;
+  return (best.length ? IK.row(t('character.best_xp'), whole(best[0].xpH)) + (money > 0 ? IK.row(t('character.best_profit'), whole(money) + ' gp') : '') : '')
+    + (b ? fact(t('sheet.bestiary'), whole(b.slain) + ' / ' + whole(b.total), CARDS.bestiary, book) : '');
+}
+
+/** The parts a small screen stands in a column of their own (iron.js fitIron): the combat skills, then what the XP bar counts. */
+export function formOverview(pane, short) {
+  const skills = pane.querySelector('.ic-skills'), xp = pane.querySelector('.ic-xp'), d = pane.querySelector('.ic-d');
+  if ((skills.parentElement === d) === short) return;
+  if (short) d.append(skills, xp); else { pane.querySelector('.ic-b').append(skills); pane.querySelector('.ic-a').append(xp); }
+}
+
+export function patchOverview(root, ctx, sc, book) {
+  const cs = ctx.character, gap = '<div class="ic-gap"></div>', hunting = huntingRows(cs, book);
+  patchDoll(root, cs, ctx.glyphs);
+  draw(root.querySelector('.ic-level'), levelHtml(cs));
+  draw(root.querySelector('.ic-xp'), xpHtml(cs, book));
+  draw(root.querySelector('.ic-hero-facts'), IK.sec(t('character.sec_hero')) + heroRows(cs, book, ['health', 'mana', 'stamina', 'il', 'role']) + gap + IK.sec(t('character.sec_combat'))
+    + combatRows(cs, book, sc, ['damage', 'hit', 'crit', 'defense', 'physical', 'elemental']));
+  draw(root.querySelector('.ic-skills'), IK.sec(t('character.sec_skills')) + skillsHtml(cs, book));
+  draw(root.querySelector('.ic-c'), traitsHtml(cs, book, ctx.glyphs) + (hunting ? gap + IK.sec(t('character.sec_hunting')) + hunting : ''));
+}

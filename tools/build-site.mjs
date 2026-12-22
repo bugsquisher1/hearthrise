@@ -129,6 +129,7 @@ export const PUBLISH = Object.freeze([
   'assets/ui/iron/*.png',                                    // the new interface's materials (?ui=iron, src/render/ui-skin.js; windows.css IRON · foundation)
   'assets/ui/iron/kit/*.png',                                // the new interface's kit: the approved frame, sockets, plates, fire (iron.css IRON · kit)
   'assets/icons/gold.svg',                                   // the coin beside the gold in the new interface's Inventory (iron-inventory.css)
+  'assets/ui/iron/character/*.png',                          // the new interface's Character screen: the hero's niche, the combat skills (iron-character.css)
   'assets/ui/iron/hud/*.png',                                // the new interface's Hunting HUD: medallion, hearth fire, sockets, plates (iron-hud.css)
   'assets/ui/iron/report/*.png',                             // the new interface's Hunt Report: rolled scrolls, seals, marks (report.css, report-parchment.js)
   'assets/ui/iron/shop/*.png',                               // the new interface's Shop: the stall, Bess at her counter, signs, shelves, price tags (iron-shop.css)

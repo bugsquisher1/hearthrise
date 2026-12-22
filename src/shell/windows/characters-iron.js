@@ -24,6 +24,7 @@ import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/h
 import { openJobOf } from '../../session/trade-sections.js';
 import '../../data/text/late/roster.js';
 import { lazySheet } from '../lazy-sheet.js';
+import { paintFace } from '../face-socket.js';
 import { glyphSvg } from '../widgets/bits.js';
 import { ironMarks } from '../widgets/hunt-topbar.js';
 import { closeSplit } from '../own-party.js';

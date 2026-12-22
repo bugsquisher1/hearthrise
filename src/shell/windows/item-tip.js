@@ -152,12 +152,16 @@ function tipEl(doc) {
 
 /** Show the tooltip for `id` beside `anchor` (kept on screen). */
 export function showTip(doc, anchor, id, o) {
+  showHtml(doc, anchor, id + '|' + JSON.stringify(Object.assign({}, o, { skills: undefined, offers: undefined })), () => tipHtml(id, o));
+}
+
+/** The same card for what is no item (the Character screen's facts): `html()` is built only when `key` is not the card shown. */
+export function showHtml(doc, anchor, key, html) {
   const touch = touching(doc);
   if (touch && !(pressed && anchor.contains(pressed))) return;
   tipFor = anchor;
   const el = tipEl(doc);
-  const key = id + '|' + JSON.stringify(Object.assign({}, o, { skills: undefined, offers: undefined }));
-  if (el.getAttribute('data-for') !== key) { el.innerHTML = tipHtml(id, o); el.setAttribute('data-for', key); }
+  if (el.getAttribute('data-for') !== key) { el.innerHTML = html(); el.setAttribute('data-for', key); }
   el.classList.add('is-on');
   const view = doc.defaultView;
   const r = ((touch && anchor.closest('.hs-win')) || anchor).getBoundingClientRect();

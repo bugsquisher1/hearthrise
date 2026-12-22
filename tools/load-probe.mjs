@@ -144,7 +144,7 @@ const SETTLE = {
   frames_per_active_hour: 600,       // 10-29 busy hours: 567-627 an hour
   realtime_retained_days: 4,         // partitions 10-26..10-30 present at 10-30 02:30
   ledger_bytes_per_heavy_player_day: 11.8e6, // 21,061 rows, 8.63 MB of rows x 1.37 (indexes), 0d959747 10-29
-  ledger_retain_days: 90,            // hr_ledger_config.retain_days
+  ledger_retain_days: 30,            // hr_ledger_config.retain_days
 };
 
 // The world tick (hr_tick_config, read 10-30): a body carries at most

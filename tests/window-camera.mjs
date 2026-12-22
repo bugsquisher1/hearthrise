@@ -55,7 +55,7 @@
 //         each edge at least 80% as bright as the tile inside it), never a dark band
 //   WC-12 THE GREAT HEARTH ON A NEW HERO'S FIRST FRAME (the UI audit's town camera): on hearth_square's
 //         first stand, at 1440x900 the camera looks up the Hearth until its top shows or the hero
-//         stands one tile over the action bar; at 1920x1080 its whole top shows
+//         stands one tile over the action bar; at 1920x1080 it shows from its banner's rod down
 //   WC-13 THE FIGHT IN VIEW ON A PHONE (QA phone pass 2026-12-11: a healer at Distance 5 watched an empty
 //         corridor at 922x423): the Mill Cellar, a rat four tiles north of the hero, its figure in the World
 //         the panels leave; a 1280x800 desktop keeps the WC-7 rules with a rat seven tiles north
@@ -524,24 +524,25 @@ async function fightInView(browser, base) {
    fresh login never showed the Hearth's chimney, banner and crest) ──
    The hero on hearth_square's first stand (the server's `me`). At 1440x900 the camera looks up the Hearth until its top
    shows or the hero stands one tile over the action bar (the art, 390 px, is taller than the World over the bar, 325:
-   the hero cannot stay in view with the cupola too); at 1920x1080 its whole top shows. Either way the hero stands a
+   the hero cannot stay in view with the cupola too); at 1920x1080 it shows from the banner's rod down (58 art px under the
+   chimney's cap: the owner 2026-12-22 put the stand before the fire, stations.js HEARTH_FRONT). Either way the hero stands a
    tile clear of the bar. */
 async function hearthFrame(browser, base) {
-  const fails = [];
+  const fails = [], ROD_PX = 58;
   const [hx, hy] = HEARTH_STAND;
-  for (const [tag, vp, whole] of [['1440x900', { width: 1440, height: 900 }, false], ['1920x1080', { width: 1920, height: 1080 }, true]]) {
+  for (const [tag, vp, banner] of [['1440x900', { width: 1440, height: 900 }, false], ['1920x1080', { width: 1920, height: 1080 }, true]]) {
     const { ctx, page, errors, up } = await playOne(browser, base, vp, townEnvFor(0), Object.assign({}, STAND, { station: 'hearth_square', x: hx, y: hy, gx: hx, gy: hy, at: [hx, hy] }));
     try {
       if (!up || !(await wait(page, ([x, y]) => { const t = window.__world.stats(); return t.kind === 'town' && t.walk && t.walk.cell[0] === x && t.walk.cell[1] === y; }, HEARTH_STAND))) { fails.push('WC-12 [' + tag + '] the town did not mount with the hero on ' + HEARTH_STAND); continue; }
       await page.waitForTimeout(450);
       const v = await page.evaluate(([x, y, top]) => {
         const w = window.__world, s = w.stats(), c = document.querySelector('#panel-world canvas').getBoundingClientRect();
-        return { p: w.screenOf(x, y), top: w.screenOf(x, top).y, tile: 32 * s.z / s.dpr, edge: c.bottom - s.inset.bottom, canvasTop: c.top };
+        return { p: w.screenOf(x, y), top: w.screenOf(x, top).y, px: s.z / s.dpr, tile: 32 * s.z / s.dpr, edge: c.bottom - s.inset.bottom, canvasTop: c.top };
       }, [hx, hy, HEARTH_TOP / 32 - 0.5]);
       const over = v.edge - v.p.y, topShown = v.top >= v.canvasTop - 1;
       if (over < v.tile - 2) fails.push('WC-12 [' + tag + '] the hero stands ' + Math.round(over) + ' px over the action bar, under a tile');
       if (!topShown && Math.abs(over - v.tile) > 2) fails.push('WC-12 [' + tag + '] the Hearth\'s top is ' + Math.round(v.canvasTop - v.top) + ' px off the World with the hero ' + Math.round(over) + ' px over the bar: the camera could look further up');
-      if (whole && !topShown) fails.push('WC-12 [' + tag + '] the Hearth\'s top is ' + Math.round(v.canvasTop - v.top) + ' px off the World');
+      if (banner && v.top + ROD_PX * v.px < v.canvasTop - 1) fails.push('WC-12 [' + tag + '] the Hearth\'s banner is cut by ' + Math.round(v.canvasTop - v.top - ROD_PX * v.px) + ' px at the World\'s top');
     } finally {
       if (errors.length) fails.push('WC-12 [' + tag + '] console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

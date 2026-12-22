@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// ci-step: client-guards | First minute - a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar
+// ci-step: client-guards | First minute - a new hero stands at the Hearth with its task taken, its task and steps in the hunt bar
 // ci-run: node tests/first-minute.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/first-minute.mjs — THE FIRST MINUTE (lane/first-minute, the designer 2026-12-07). Pure node.
 //
-//   FM-1  Create hero's yes takes Tamsin's rat task (with the armor weight the hero wears) and THEN enters the Mill Cellar:
-//         two intents, in that order, nothing else; a refused take still enters; a hunt already open sends nothing
+//   FM-1  Create hero's yes takes Tamsin's rat task (with the armor weight the hero wears) and nothing else: the hero stays in town, at the
+//         Hearth (the owner 2026-12-22), no hunt starts; a refused take or a lost answer still opens the game; a task held already asks nothing
 //   FM-2  the hunt bar's task line is the held task on THIS ground, the server's count ("Giant Rats 3 of 15"); none elsewhere
 //   FM-3  the ground's steps: the Cellar steps by Levels to its Level 5 end from the server's Level and progress
 //   FM-4  a lone first hero's party shows the server's recruit seats on one dim line ("3 recruits join at Level 5"), lit once the server says ready,
@@ -13,7 +13,7 @@
 //   FM-5  the Tally widget goes quiet while the bar carries its one task, and speaks again for a second task or a done one
 //   node tests/first-minute.mjs
 // ════════════════════════════════════════════════════════════════════════
-import { startFirstHunt, FIRST_HUNT, FIRST_TASK, firstWeight } from '../src/app/first-hunt.js';
+import { takeFirstTask, firstTaskWithin, FIRST_TASK, firstWeight } from '../src/app/first-entry.js';
 import { taskLine, groundSteps } from '../src/shell/widgets/hunt-topbar.js';
 import { recruitRows } from '../src/shell/widgets/party-panel.js';
 import { tallyInBar } from '../src/shell/widgets/tally-hud.js';
@@ -22,6 +22,7 @@ import { tallyTask } from '../src/data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { gainsFigures } from '../src/hunt-view/hud-ledger.js';
 
+const FIRST_HUNT = 'mill_cellar';   // where the coach's first card sends a new hero (src/data/hunt-tutorial.js to_the_cellar)
 let fails = 0;
 const check = (id, ok, got) => { console.log((ok ? '  ok  ' : '  RED ') + id + (ok ? '' : ' -- ' + JSON.stringify(got))); if (!ok) fails++; };
 
@@ -35,28 +36,23 @@ const csOf = (sec, extra = {}) => Object.assign({ slot: 0, status: 'open', read:
   check('FM-1 the task and the ground are real rows, on one ground', tallyTask(FIRST_TASK) && tallyTask(FIRST_TASK).hunt === FIRST_HUNT && !!HUNT_GROUNDS[FIRST_HUNT], tallyTask(FIRST_TASK));
   const calls = [];
   const sec = { tally: tally([]), hunt_settings: { preset: 2, role: 'melee_dps' }, equipment: { weapon: 'practice_club' }, inventory: { cooked_shrimp: 150 } };
-  const cs = csOf(sec, { enterHunt: async (hunt, bag, preset) => { calls.push(['enter', hunt, bag, preset]); return { ok: true }; }, load: async () => true });
-  const account = { server: { rpc: async (fn, args) => { calls.push([fn, args.p_task, args.p_weight]); return { ok: true, body: { ok: true } }; } } };
-  const r = await startFirstHunt(account, cs);
-  check('FM-1 take, then enter, nothing else', calls.length === 2 && calls[0][0] === 'hr_tally_accept' && calls[0][1] === FIRST_TASK && calls[1][0] === 'enter'
-    && calls[1][1] === FIRST_HUNT && calls[1][3] === 2 && r.ok && r.took && r.entered, calls);
+  const enterHunt = async () => { calls.push(['enter']); return { ok: true }; };
+  const cs = csOf(sec, { enterHunt, load: async () => true, resync: async () => true });
+  const says = (body) => ({ server: { rpc: async (fn, args) => { calls.push([fn, args.p_task, args.p_weight]); return { ok: true, body }; } } });
+  const r = await takeFirstTask(says({ ok: true }), cs);
+  check('FM-1 the take and nothing else: no hunt starts', calls.length === 1 && calls[0][0] === 'hr_tally_accept' && calls[0][1] === FIRST_TASK && r.ok && r.took, calls);
   check('FM-1 the weight told is the role\'s when nothing heavy is worn', calls[0][2] === firstWeight(cs) && calls[0][2] === 'heavy', calls[0]);
-  check('FM-1 the food goes along', JSON.stringify(calls[1][2]) === JSON.stringify([{ item: 'cooked_shrimp', qty: 150 }]), calls[1][2]);
 
-  const c2 = [];
-  const refused = { server: { rpc: async () => { c2.push('take'); return { ok: true, body: { ok: false, error: 'tally_in_town' } }; } } };
-  const r2 = await startFirstHunt(refused, csOf(sec, { enterHunt: async () => { c2.push('enter'); return { ok: true }; }, resync: async () => true }));
-  check('FM-1 a refused take still enters', JSON.stringify(c2) === '["take","enter"]' && r2.entered && !r2.took, { c2, r2 });
+  calls.length = 0;
+  const r2 = await firstTaskWithin(says({ ok: false, error: 'tally_in_town' }), cs, setTimeout);
+  check('FM-1 a refused take is answered, and starts no hunt', r2 && !r2.ok && !r2.took && !calls.some((c) => c[0] === 'enter'), { calls, r2 });
 
-  const c3 = [];
-  const open = csOf(Object.assign({}, sec, { hunt: { session_id: 's1', hunt_id: FIRST_HUNT, ended: false } }), { enterHunt: async () => { c3.push('enter'); return { ok: true }; } });
-  const r3 = await startFirstHunt({ server: { rpc: async () => { c3.push('take'); return { ok: true, body: { ok: true } }; } } }, open);
-  check('FM-1 a hunt already open sends nothing', c3.length === 0 && r3.ok && !r3.entered, { c3, r3 });
+  calls.length = 0;
+  const r3 = await takeFirstTask(says({ ok: true }), csOf(Object.assign({}, sec, { tally: tally([rats(0)], 'heavy') }), { enterHunt }));
+  check('FM-1 a task already held is not taken twice', calls.length === 0 && r3.ok && !r3.took, { calls, r3 });
 
-  const c4 = [];
-  const heldAlready = csOf(Object.assign({}, sec, { tally: tally([rats(0)], 'heavy') }), { enterHunt: async () => { c4.push('enter'); return { ok: true }; } });
-  await startFirstHunt({ server: { rpc: async () => { c4.push('take'); return { ok: true, body: { ok: true } }; } } }, heldAlready);
-  check('FM-1 a task already held is not taken twice', JSON.stringify(c4) === '["enter"]', c4);
+  const r4 = await firstTaskWithin({ server: { rpc: () => new Promise(() => {}) } }, cs, setTimeout, 5);
+  check('FM-1 a lost answer does not hold the first screen', r4 === null, r4);
 }
 
 // FM-2

@@ -29,7 +29,7 @@
 //        tile of every WAY (town/plan.js WAYS: the high street, the gate road, the bridges, the east gate,
 //        the mine road, the south road, the boardwalk) is open and reachable, so a footprint, a fence or a
 //        prop dropped on a road can never cut the town in two
-//   ST-12 a new hero's first frame (2x at 1366x768, between the top bar and the action bar) holds the Great Hearth's fire and Tamsin; an account's four all see the fire
+//   ST-12 a new hero's first frame (2x at 1366x768, between the top bar and the action bar) holds the Great Hearth's fire and Tamsin; an account's four all stand before the fire and see it
 //   ST-11 a cook works at a cook fire: the kitchen's first stands (one per hero of an account) touch a spit or cauldron
 //   ST-8 arrival (the SERVER hands out the arrival station's stands, lowest first:
 //        2027-01-28-town-stands.sql): it has a primary stand for each of an account's
@@ -68,12 +68,12 @@ try {
     'src/data/world/stations.js', 'src/data/world/town/plan.js', 'src/data/world/maps/index.js', 'src/world/core/map-compile.js',
     'src/world/core/path.js', 'src/data/world/terrain.js', 'src/world/core/book.js', 'src/data/world/atlas-sets.js', 'src/data/skills.js',
     'src/data/gathering.js', 'src/data/shell-windows.js', 'src/data/hunts.js', 'src/data/trades.js'].map(imp));
-  const budget = await imp('src/data/world/art-budget.js');
+  const budget = await imp('src/data/world/art-budget.js'), camera = await imp('src/world/core/camera.js');
   const manifests = {};
   for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
   const book = bookm.createBook(manifests);
   const tables = { materials: terrain.MATERIALS, sprites: book.sprites, openClasses: terrain.OPEN_CLASSES, treeClasses: terrain.TREE_CLASSES, lights: terrain.LIGHTS, terrains: book.terrains };
-  M = { stations, plan, maps, mapc, path, skills, gathering, windows, hunts, trades, tables, terrain, grids: budget.GRIDS };
+  M = { stations, plan, maps, mapc, path, skills, gathering, windows, hunts, trades, tables, terrain, camera, grids: budget.GRIDS };
 } catch (e) { console.error('town-stations: harness — ' + (e && e.stack || e)); process.exit(2); }
 
 /** A landscape phone's view (CSS px) and the town's sprite of the gate a hunt comes back through. */
@@ -81,6 +81,8 @@ const PHONE = Object.freeze([844, 390]);
 const GATE_SPRITE = 'havora_gatehouse';
 /** ST-11: the kitchen pieces a cook cooks over (src/data/world/stations.js FIRES). */
 const COOK_FIRES = Object.freeze(['havora_cook_spit', 'havora_cook_cauldron']);
+/** ST-12: the plan row a new hero and one who died stand in, right before the Great Hearth's steps. */
+const HEARTH_FRONT_ROW = 50;
 /** ST-10: how far past a blocker a way is looked for, and the widest strip of rock that may not cut a way. */
 const DEAD_END_SPAN = 12, CLIFF_STRIP = 4;
 
@@ -271,16 +273,28 @@ function check(S, editRow = null) {
       ok('ST-11', !!at, 'the kitchen\'s stand ' + x + ',' + y + ' (among its first ' + heroes + ') is at no cook fire');
     }
   }
-  /* ST-12 THE FIRST FRAME (blind panel 11-03: "all I saw was grey paving"; Tyler 10-26: the town stays at 2x). The world's rows between the top bar and the action bar at 1366x768,
-     measured on the panel's shots (y 108 to 582, 64 CSS px a tile at 2x). The fire's tile (town/sites.js AMBIENT, lifted 86 art px) and Tamsin's crier (stations.js) stand in that frame. */
-  const FRAME_W = 1366 / 64, FRAME_H = (582 - 108) / 64;
-  const inFrame = ([x, y], [tx, ty]) => Math.abs(tx - x) <= FRAME_W / 2 - 1 && Math.abs(ty - y) <= FRAME_H / 2;
+  /* ST-12 THE FIRST FRAME (blind panel 11-03: "all I saw was grey paving"; Tyler 10-26: the town stays at 2x; the owner 2026-12-22: a new hero, and one who died, stands at the
+     Hearth). Each hero of an account stands in the row before the Hearth's fire (HEARTH_FRONT_ROW). The frame is the shipped camera's (core/camera.js frameView, which looks up at
+     the Hearth) in the World between the top bar and the action bar at 1366x768, measured on the panel's shots (y 108 to 582), at 2 CSS px an art px. The fire's foot (town/sites.js AMBIENT,
+     lifted onto the Hearth's grate), the hero and Tamsin's crier (stations.js) are in it. */
+  const T = map.T, Z = 2, VIEW = { w: 1366 / Z, h: 768 / Z }, BARS = { top: 108 / Z, bottom: (768 - 582) / Z };
+  const seenFrom = ([x, y], [px, py]) => {
+    const { cam } = M.camera.frameView({ x, y }, VIEW.w, VIEW.h, map, Z, T, { inset: BARS, keep: { x, y } });
+    return px >= cam.x && px <= cam.x + VIEW.w && py >= cam.y + BARS.top && py <= cam.y + VIEW.h - BARS.bottom;
+  };
+  const midOf = ([x, y]) => [(x + 0.5) * T, (y + 0.5) * T];
   const idle = S.STATION_BY_ID[S.ACTIVITY_STATIONS.idle];
-  const fireAt = M.plan.at(117, 46), tamsinAt = M.plan.at(104, 45);
-  if (idle) {
-    ok('ST-12', inFrame(idle.stands[0], fireAt), 'a new hero on ' + idle.stands[0] + ' does not see the fire at ' + fireAt);
-    ok('ST-12', inFrame(idle.stands[0], tamsinAt), 'a new hero on ' + idle.stands[0] + ' does not see Tamsin at ' + tamsinAt);
-    for (const at of idle.stands.slice(0, heroes)) ok('ST-12', Math.abs(fireAt[0] - at[0]) <= FRAME_W / 2 && Math.abs(fireAt[1] - at[1]) <= FRAME_H / 2, 'an account\'s hero on ' + at + ' does not see the fire at ' + fireAt);
+  const fire = map.ambient.find((a) => a.id === 'hearth_fire');
+  ok('ST-12', !!fire, 'the town map has no hearth_fire');
+  const tamsinAt = M.plan.at(104, 45), rowY = M.plan.at(0, HEARTH_FRONT_ROW)[1];
+  if (idle && fire) {
+    const fireAt = [fire.x, fire.y], fireFoot = [(fire.x + 0.5) * T + fire.dx, (fire.y + 1) * T - fire.lift];
+    ok('ST-12', seenFrom(idle.stands[0], midOf(tamsinAt)), 'a new hero on ' + idle.stands[0] + ' does not see Tamsin at ' + tamsinAt);
+    for (const at of idle.stands.slice(0, heroes)) {
+      ok('ST-12', at[1] === rowY && Math.abs(at[0] - fireAt[0]) <= 4, 'an account\'s hero on ' + at + ' does not stand before the Hearth\'s fire at ' + fireAt);
+      ok('ST-12', seenFrom(at, fireFoot), 'an account\'s hero on ' + at + ' does not see the fire at ' + fireAt);
+      ok('ST-12', seenFrom(at, midOf(at)), 'an account\'s hero on ' + at + ' is off its own first frame');
+    }
   }
   return fails;
 }
@@ -330,6 +344,8 @@ if (process.argv.includes('--selftest')) {
     ['ST-8', 'fewer arrival stands than an account\'s heroes', (c) => { by(c, 'gatehouse').primary = 3; }],
     ['ST-12', 'a new hero on the square\'s far corner again, grey paving and no fire', (c) => {
       const h = by(c, 'hearth_square'); h.stands = h.stands.slice().reverse(); }],
+    ['ST-12', 'a new hero on the west flank again, beside the Hearth and not before its fire', (c) => {
+      const h = by(c, 'hearth_square'); h.stands = h.stands.slice(7).concat(h.stands.slice(0, 7)); }],
     ['ST-11', 'the bread ovens listed first again (the first cook at the oven on the path)', (c) => {
       const k = by(c, 'tavern_kitchen'); k.stands = k.stands.slice(8, 12).concat(k.stands.slice(0, 8), k.stands.slice(12)); }],
   ];

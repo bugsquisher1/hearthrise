@@ -431,8 +431,10 @@ async function check(M) {
        showed the Hearth's chimney, banner and crest). The town's stages (the World's box and its action-bar inset):
        on a new hero's first stand (hearth_square's first) the camera looks up the Hearth until its top shows, or until
        the hero stands one tile over the bar (it can look no further; at 1440x900 the art, 390 px, is taller than the
-       World over the bar, 325), and fits its width while the hero stays in the middle half; at 1920x1080, and from two
-       rows north at 1440x900, its whole top shows. A World over the bar under half its height (the phone's 139 px)
+       World over the bar, 325), and fits its width while the hero stays in the middle half. The owner 2026-12-22 put that stand
+       before the fire (stations.js HEARTH_FRONT), three rows further south than the west flank beside it: at 1920x1080 it shows the
+       Hearth from its banner's rod down (HEARTH_ROD_PX under the chimney's cap); from the flank there, and two rows north of it at
+       1440x900, the whole top shows. A World over the bar under half its height (the phone's 139 px)
        frames nothing: the camera stays on the hero. On every tile near it the hero stands in the uncovered World, and
        a walk across the framing's edge moves the camera smoothly (never more than 3 px a px walked). */
     const town = compiled('town_common'), hs = town.shows.find((s) => s.id === 'great_hearth');
@@ -441,7 +443,8 @@ async function check(M) {
     const ho = town.objects.find((o) => o.id === 'great_hearth'), hsp = book.sprite('great_hearth');
     ok('C10', !!hs && !!ho && hs.box.x === ho.x * T + Math.floor((ho.fw * T) / 2) - hsp.anchor[0] && hs.box.y === (ho.y + ho.fh) * T - 1 - hsp.height
       && hs.box.w === hsp.frame[0] && hs.box.h === hsp.height, 'the town names the Great Hearth a showpiece, its box the art drawn: ' + JSON.stringify(hs && hs.box));
-    const first = M.stations.STATION_BY_ID.hearth_square.stands[0];
+    const idle = M.stations.STATION_BY_ID.hearth_square.stands, first = idle[0], flank = idle.find((p) => p[1] < first[1]);
+    const HEARTH_ROD_PX = 58;   // the banner's rod, art px under the art's visible top
     const TOWN_STAGES = [['1440x900', 1422, 828, 178], ['1280x800', 1262, 728, 178], ['922x423', 904, 371, 93], ['1920x1080', 1902, 1008, 178]];
     for (const [stage, W, H, bar] of hs ? TOWN_STAGES : []) {
       const vw = W / 2, vh = H / 2, ins = { bottom: bar / 2 }, u = vh - ins.bottom;
@@ -454,8 +457,11 @@ async function check(M) {
         ok('C10', (c.x <= hs.box.x + 0.5 && c.x + vw >= hs.box.x + hs.box.w - 0.5) || Math.abs(hx - vw / 4) <= 0.5 || Math.abs(hx - 3 * vw / 4) <= 0.5,
           stage + ': the Hearth\'s width is cut with the hero ' + hx.toFixed(0) + ' px in, inside the middle half of ' + vw);
       }
-      if (stage === '1920x1080') ok('C10', c.y <= hs.box.y + 0.5, stage + ': the Hearth\'s top is off the World: camera ' + c.y + ', top ' + hs.box.y);
-      if (stage === '1440x900') ok('C10', at(first[0], first[1] - 2).y <= hs.box.y + 0.5, stage + ': two rows north of the first stand, the Hearth\'s top is off the World');
+      if (stage === '1920x1080') {
+        ok('C10', c.y <= hs.box.y + HEARTH_ROD_PX, stage + ': the Hearth\'s banner is cut by the World\'s top: camera ' + c.y + ', rod ' + (hs.box.y + HEARTH_ROD_PX));
+        ok('C10', at(flank[0], flank[1]).y <= hs.box.y + 0.5, stage + ': on the west flank the Hearth\'s top is off the World');
+      }
+      if (stage === '1440x900') ok('C10', at(flank[0], flank[1] - 2).y <= hs.box.y + 0.5, stage + ': two rows north of the west flank\'s first stand, the Hearth\'s top is off the World');
       const n = hs.near, f = hs.fade;
       let bad = null;
       for (let y = n.y - f; y < n.y + n.h + f && !bad; y++) for (let x = n.x - f; x < n.x + n.w + f && !bad; x++) {

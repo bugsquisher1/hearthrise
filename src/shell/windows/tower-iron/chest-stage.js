@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/tower-iron/chest-stage.js — THE OPENING: the chest at four times its drawn size and everything else gone dark.
+// src/shell/windows/tower-iron/chest-stage.js — THE OPENING: the chest drawn large and everything else gone dark.
 //
-// One canvas in art pixels, shown at a whole x4, drawn from the clock alone: the key comes up and turns, the Cinders are drawn off the fire (more for a
+// One canvas in art pixels, shown at a whole x4 (x3 on a short screen), drawn from the clock alone: the key comes up and turns, the Cinders are drawn off the fire (more for a
 // dearer boost), the lid lifts, and a find rises on its light. EVERY CHEST WAS ROLLED BY THE SERVER BEFORE THIS PLAYS (./chest.js), so a skip changes
 // nothing. A press moves it on; a chest with no find moves on by itself. Colors are read from the sheet (tokens; iron-chest.css .ic-ink).
 // The loop stops with its canvas: a closed window, a skip or the next chest leaves nothing running.
@@ -12,8 +12,8 @@ import { icon } from './chest-view.js';
 
 const DIR = 'assets/ui/tower/';
 const METALS = Object.freeze(['bronze', 'silver', 'gold', 'platinum']);
-/** The stage's one density: every art pixel is ZOOM x ZOOM. */
-const ZOOM = 4;
+/* THE STAGE'S ONE DENSITY, a whole number: 4, or 3 on a short screen, where the chest, its light and the find need TALL art pixels */
+const TALL = 130, zoomOf = (px) => (px / 4 >= TALL ? 4 : 3);
 /* when the lid starts to lift, when the words stand, how long a chest with no find waits before the next (ms) */
 const LID = 1250, READY = 1900, WAIT = 3900;
 const INKS = Object.freeze(['low', 'mid', 'high', 'dark', 'gloom', 'spark', 'coal']);
@@ -48,7 +48,7 @@ function edgeOf(doc, w, h, top, tall, ink) {
 
 /* one frame at `t` ms into this chest; `now` turns what never stops (the fire, the rays) */
 function draw(s, t, now) {
-  const { x, w, h, a, ink } = s, find = s.find, cx = Math.round(w / 2), floor = h - 26, X0 = cx - 262, Y0 = floor - 89, OX = cx - 32, OY = floor - 79, lock = cx - 12 + Math.max(0, METALS.indexOf(s.metal)) * 8;
+  const { x, w, h, a, ink, floor, find } = s, cx = Math.round(w / 2), X0 = cx - 262, Y0 = floor - 89, OX = cx - 32, OY = floor - 79, lock = cx - 12 + Math.max(0, METALS.indexOf(s.metal)) * 8;
   const px = (X, Y, c, ww = 1, hh = 1) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), ww, hh); };
   const cut = (img, f, X, Y, fw, fh) => { if (img) x.drawImage(img, f * fw, 0, fw, fh, X, Y, fw, fh); };
   x.globalAlpha = 1; px(0, 0, ink.dark, w, h);
@@ -121,12 +121,12 @@ export function playChest(host, o) {
   const doc = host.ownerDocument, view = doc.defaultView;
   host.innerHTML = '<canvas aria-hidden="true"></canvas><div class="ic-say' + (o.says.cold ? ' is-cold' : '') + '" role="status" aria-live="polite"></div>' + (o.seat ? '<div class="ic-seat">' + esc(o.seat) + '</div>' : '')
     + INKS.map((n) => '<i class="ic-ink" data-ink="' + n + '" data-metal="' + esc(o.metal) + '"></i>').join('');
-  const canvas = host.querySelector('canvas'), w = Math.ceil(host.clientWidth / ZOOM), h = Math.ceil(host.clientHeight / ZOOM);
-  canvas.width = w; canvas.height = h; canvas.style.width = w * ZOOM + 'px'; canvas.style.height = h * ZOOM + 'px';
+  const canvas = host.querySelector('canvas'), zoom = zoomOf(host.clientHeight), w = Math.ceil(host.clientWidth / zoom), h = Math.ceil(host.clientHeight / zoom), floor = h - (h >= TALL ? 26 : 8);
+  canvas.width = w; canvas.height = h; canvas.style.width = w * zoom + 'px'; canvas.style.height = h * zoom + 'px';
   const x = canvas.getContext('2d'), ink = {};
   for (const n of INKS) ink[n] = view.getComputedStyle(host.querySelector('.ic-ink[data-ink="' + n + '"]')).color;
-  const box = TOWER_ART.FIREBOX, s = { key: o.key, canvas, x, w, h, ink, metal: o.metal, boost: o.boost, find: !!o.find, from: null, now: 0, said: false, onNext: o.onNext, a: { always: [] },
-    edge: edgeOf(doc, w, h, h - 26 - 89, box.h, ink.dark), outline: null };
+  const box = TOWER_ART.FIREBOX, s = { key: o.key, canvas, x, w, h, floor, ink, metal: o.metal, boost: o.boost, find: !!o.find, from: null, now: 0, said: false, onNext: o.onNext, a: { always: [] },
+    edge: edgeOf(doc, w, h, floor - 89, box.h, ink.dark), outline: null };
   x.imageSmoothingEnabled = false;
   LIVE.set(host, s);
   const pic = (n, src) => picture(doc, src).then((i) => { s.a[n] = i; });

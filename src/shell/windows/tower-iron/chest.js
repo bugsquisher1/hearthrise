@@ -90,6 +90,9 @@ export function patchChest(root, ctx, sc) {
   if (back && root.ownerDocument.activeElement !== back) back.focus({ preventScroll: true });
 }
 
+/* a short screen scrolls the right column: more chests bring what they come to into view, over the count that stays put */
+function seek(root, n) { const col = root.querySelector('.ic-right'); if (col) col.scrollTop = n > 1 ? col.scrollHeight : 0; }
+
 /* ONE hr_chest_open for `n` chests at the boost on screen */
 function open(ctx, sc, n, repaint) {
   const cs = ctx.character;
@@ -124,7 +127,7 @@ export function actChest(ctx, root, sc, action, ev, el, repaint) {
   if (action === 'ic-group') { const g = m.groups.find((x) => x.id === el.getAttribute('data-group')); if (g && g !== m.group) pick(g.keys.find((k) => k.heldAll > 0) || g.keys[0]); return true; }
   if (action === 'ic-key') { pick(m.group.keys.find((k) => k.key === el.getAttribute('data-key'))); return true; }
   const n = Number(el.getAttribute('data-n'));
-  if (action === 'ic-count') { if (Number.isSafeInteger(n) && n >= 1 && n <= m.most) { sc.icN = n; sc.msg = ''; repaint(); } return true; }
+  if (action === 'ic-count') { if (Number.isSafeInteger(n) && n >= 1 && n <= m.most) { sc.icN = n; sc.msg = ''; repaint(); seek(root, n); } return true; }
   if (!ctx.account) return true;
   if (action === 'ic-boost') {
     if (boostRow(m.k, n) && n !== m.boost.n) { sc.key = m.k.key; runIntent(sc, repaint, () => saveStokes(ctx.account, ctx.character, m.k.key, n), T('saving'), () => '', ctx.character); }

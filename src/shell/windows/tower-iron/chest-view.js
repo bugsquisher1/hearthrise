@@ -13,6 +13,7 @@ import { PIXEL_DIR } from '../../../data/item-art.js';
 import { ITEMS } from '../../../data/items.js';
 import { boostsOf, chancePpm, findSpread, untilFind } from '../../../core/chest-odds.js';
 import { itemName } from '../../widgets/bits.js';
+import { standingOf } from '../../item-standing.js';
 import { metalWord } from '../../tower-stage.js';
 import { signatureShown } from '../tower-chest.js';
 import { pct, mult, metalOf, keysWords, piecesOf } from './chest-model.js';
@@ -22,8 +23,8 @@ export const icon = (id) => PIXEL_DIR + id + '.png';
 const tip = (key) => ({ 'data-ic-tip': key });
 /** An item's socket with its hover. `name` for what the catalogue lists under another name (a Signature). */
 export const sock = (id, key, rarity, name) => IK.sock({ icon: icon(id), alt: name || itemName(id), rarity, v: 0, attrs: Object.assign({ tabindex: '0' }, tip(key)) });
-/** An item's rarity as its socket's gem. */
-export const rarityOf = (id) => (ITEMS[id] && ITEMS[id].rarity) || null;
+/** An item's rarity as its socket's gem, the one its card names (a Tower weapon always carries a Trait, so it is Rare). */
+export const rarityOf = (id) => { const s = standingOf(id); return s === 'rare' || s === 'very_rare' ? 'rare' : (ITEMS[id] && ITEMS[id].rarity) || null; };
 /** Cinders gained or spent, signed. */
 export const signed = (n) => (n < 0 ? MINUS : '+') + whole(Math.abs(n));
 /** What a chest calls an item under its socket: the short word the approved window uses, its full name on the hover. */
@@ -44,7 +45,7 @@ export function leftHtml(m) {
     + (rare.join('') ? IK.sec(T('separate')) + '<div class="ic-facts is-rare">' + rare.join('') + '</div>' : '')
     + IK.sec(T('every')) + '<div class="ic-facts">' + Object.entries(k.inside).map(([id, q]) => factHtml(id, 'always:' + id, '×' + whole(q), shortName(id), null)).join('') + '</div>'
     + IK.sec(T('total')) + '<div class="ic-costs">'
-    + IK.row(T('keys'), k.heldAll ? T('keys_of', { n: whole(n), have: whole(k.heldAll) }) : T('keys_none'), { tone: k.heldAll ? null : 'loss' })
+    + IK.row(T('keys'), k.heldAll ? T('keys_of', { n: whole(n), have: whole(k.heldAll) }) + ' ' + metalWord({ key: metalOf(k), name: k.name }) : T('keys_none'), { tone: k.heldAll ? null : 'loss' })
     + IK.row(T('held'), whole(m.cinders), { tone: m.why && m.why.id === 'short' ? 'loss' : null })
     + IK.row(T('spent'), cost, { attrs: m.boost.cost ? tip('spent') : null })
     + IK.row(T('found'), '+' + whole(sum.found), { attrs: tip('found') })
@@ -64,11 +65,13 @@ function keysHtml(m, busy) {
 /* the chance: the number, and beside it what makes it; under it what the next chest has */
 function chanceHtml(m) {
   const next = pct(chancePpm(m.k, m.dry + 1, m.boost)), x = (pm) => '<i>×</i>' + esc(mult(pm));
+  /* one chest's rule in full, and in one line for a short screen, where several chests say it once, in their own odds (iron-chest.css) */
+  const brief = m.ppm < 1000000 && m.n === 1 ? '<p class="ic-note is-brief">' + esc(T('many', { next })) + '</p>' : '';
   const words = m.ppm >= 1000000 ? T('sure', { next: pct(chancePpm(m.k, 0, m.boost)) }) : m.n > 1 ? T('many', { next }) : T('one_' + m.kind, { step: mult(m.stepPm), next });
   return IK.sec(T('sec_' + m.kind)) + '<div class="ic-chance' + (m.ppm >= 1000000 ? ' is-sure' : '') + '"><div class="ic-num" tabindex="0" data-ic-tip="final"><b>' + esc(pct(m.ppm)) + '</b><span>' + esc(T(m.n > 1 ? 'first_chest' : 'this_chest'))
     + '</span></div><div class="ic-sum">' + IK.row(T('base'), pct(m.k.basePm * 1000), { attrs: tip('base') })
     + IK.row(T('warmth'), x(m.warmPm), { html: true, cls: m.warmPm > 1000 ? 'is-hot' : '', attrs: tip('warmth') })
-    + IK.row(T('boost'), x(m.boost.pm), { html: true, cls: m.boost.n ? 'is-hot' : '', attrs: tip('boosted') }) + '</div></div><p class="ic-note">' + esc(words) + '</p>';
+    + IK.row(T('boost'), x(m.boost.pm), { html: true, cls: m.boost.n ? 'is-hot' : '', attrs: tip('boosted') }) + '</div></div><p class="ic-note' + (brief ? ' is-long' : m.n > 1 ? ' is-again' : '') + '">' + esc(words) + '</p>' + brief;
 }
 
 /** Is a boost dearer than the one that already makes the next chest sure? */
@@ -86,8 +89,8 @@ function adviceHtml(m) {
 
 function boostHtml(m, sc, busy) {
   const told = m.n === 1 || sc.icInfo;
-  return '<div class="ic-head">' + IK.sec(T('boost')) + (m.n > 1 ? IK.btn(T('what'), { act: 'ic-info', link: true, attrs: { 'aria-expanded': String(!!told), 'data-ic-tip': 'cinders' } }) : '') + '</div>'
-    + (told ? '<p class="ic-note">' + esc(T('info_' + m.kind)) + '</p>' : '')
+  return '<div class="ic-head">' + IK.sec(T('boost')) + IK.btn(T('what'), { act: 'ic-info', link: true, cls: m.n > 1 ? '' : 'is-spare', attrs: { 'aria-expanded': String(!!sc.icInfo), 'data-ic-tip': 'cinders' } }) + '</div>'
+    + (told ? '<p class="ic-note' + (sc.icInfo ? '' : ' is-offer') + '">' + esc(T('info_' + m.kind)) + '</p>' : '')
     + '<div class="ic-boosts" role="group" aria-label="' + esc(T('boost')) + '">' + boostsOf(m.k).map((b) => '<button type="button" class="hh-tool ic-boost' + (wasted(m, b) ? ' is-waste' : '') + '" data-hs-act="ic-boost" data-n="' + b.n
       + '" data-ic-tip="boost:' + b.n + '" aria-pressed="' + (b.n === m.boost.n) + '"' + (busy ? ' disabled' : '') + '><b>' + esc(b.n ? T('times', { x: mult(b.pm) }) : T('none')) + '<u>' + esc(pct(chancePpm(m.k, m.dry, b))) + '</u></b><span>'
       + esc(b.n ? T('cost', { n: whole(b.cost) }) : T('free')) + '</span></button>').join('') + '</div>' + adviceHtml(m);
@@ -108,7 +111,7 @@ function countHtml(m, busy) {
   const step = (words, n, off, label) => IK.btn(words, { act: 'ic-count', off: off || busy, attrs: { 'data-n': n, 'aria-label': label } });
   const week = m.fam ? '<span class="ic-week" tabindex="0" data-ic-tip="week"><span>' + esc(T('opens_left')) + '</span><span class="ic-embers" aria-hidden="true">'
     + Array.from({ length: m.fam.maxWeek }, (_, i) => '<i' + (i < m.left ? ' class="is-lit"' : '') + '></i>').join('') + '</span><b>' + esc(T('of', { n: m.left, max: m.fam.maxWeek })) + '</b></span>' : '';
-  return IK.sec(T('sec_count')) + '<div class="ic-count">' + step(MINUS, m.n - 1, m.n < 2, T('fewer')) + '<b>' + m.n + '</b>' + step('+', m.n + 1, m.n >= m.most, T('more')) + step(T('max'), m.most, m.n >= m.most, T('most')) + week + '</div>'
+  return IK.sec(T('sec_count'), { cls: 'is-count' }) + '<div class="ic-count">' + step(MINUS, m.n - 1, m.n < 2, T('fewer')) + '<b>' + m.n + '</b>' + step('+', m.n + 1, m.n >= m.most, T('more')) + step(T('max'), m.most, m.n >= m.most, T('most')) + week + '</div>'
     + (m.n > 1 ? severalHtml(m) : '');
 }
 

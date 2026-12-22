@@ -16,7 +16,7 @@ import { familyWord } from '../../tower-words.js';
 import { metalWord } from '../../tower-stage.js';
 import { signatureShown } from '../tower-chest.js';
 import { pct, mult } from './chest-model.js';
-import { sock, icon, signed } from './chest-view.js';
+import { sock, icon, signed, rarityOf } from './chest-view.js';
 import { signatureKind, warmthWords } from './chest-tips.js';
 
 const T = (key, v) => t('hearthchest.' + key, v);
@@ -55,7 +55,7 @@ export function lootHtml(m, r) {
   const { k } = m, plays = playsOf(r, k), n = plays.length, finds = plays.flatMap((p) => p.finds), best = finds.find((f) => f.rare) || finds[0], found = plays.some((p) => p.found);
   const scene = '<div class="ic-scene is-open" data-metal="' + esc(r.metal) + '" aria-hidden="true"><i class="ic-fire"></i><i class="ic-lid"></i>' + (best ? '<i class="ic-column"></i><img src="' + esc(icon(best.id)) + '" alt="" width="64" height="64">' : '') + '</div>';
   const none = '<p class="ic-note">' + esc(T('warm_now', { x: mult(m.warmPm), pct: pct(chancePpm(k, m.dry, { n: 0, pm: 1000, cost: 0 })) })) + '</p>';
-  const list = finds.length ? '<div class="ic-finds">' + finds.map((f) => '<div class="ik-panel ic-got">' + sock(f.id, f.tip, 'legendary', f.name) + '<div><b>' + esc(f.name) + '</b><span>' + esc([f.kind, f.does].filter(Boolean).join(', ')) + '</span>'
+  const list = finds.length ? '<div class="ic-finds">' + finds.map((f) => '<div class="ik-panel ic-got">' + sock(f.id, f.tip, f.rare ? 'legendary' : rarityOf(f.id), f.name) + '<div><b>' + esc(f.name) + '</b><span>' + esc([f.kind, f.does].filter(Boolean).join(', ')) + '</span>'
     + (f.need > 1 ? '<span>' + esc(T('required', { n: f.need })) + '</span>' : '') + '</div></div>').join('') + '</div>' : '';
   const log = plays.map((p, i) => IK.row(n > 1 ? T('log', { i: i + 1, pct: pct(p.ppm) }) : T('log_one', { pct: pct(p.ppm) }), p.found ? itemName(p.found) : T('not_found'), { tone: p.found ? 'gold' : null, attrs: { tabindex: '0', 'data-ic-tip': 'log:' + warmthWords(!!p.found, p.to) } })).join('');
   const net = (r.haul[CINDERS] || 0) - r.cindersSpent;

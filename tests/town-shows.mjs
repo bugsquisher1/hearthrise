@@ -210,6 +210,8 @@ export const MUTANTS = {
   bonus_from_now: { arm: 'TS-BONUS', why: 'a second round eats the hours the first still holds', db: [SHOW, 'select greatest(now(), coalesce(max(h.until_at), now())) as at', 'select now() as at'] },
   bonus_first_rung: { arm: 'TS-BONUS', why: 'every round adds the first round\'s hours', db: [SHOW, 'make_interval(hours => v_rule.bonus_hours[v_n + 1])', 'make_interval(hours => v_rule.bonus_hours[1])'] },
   bonus_ignores_switch: { arm: 'TS-BONUS', why: 'an account the switch is off for gets hours', db: [SHOW, "v_rule.bonus_pm is not null and public.hr_feature_on('round_bonus', v_uid) then", 'v_rule.bonus_pm is not null then'] },
+  price_ignores_switch: { arm: 'TS-BONUS', why: 'the dearer price is charged with no bonus behind it', db: ['public.hr_town_sink_price(uuid,text,integer)', "if v_before is not null and not public.hr_feature_on('round_bonus', p_user) then", 'if false then'] },
+  price_quoted_not_charged: { arm: 'TS-BONUS', why: 'the window quotes one price and the press charges another', db: [SHOW, 'public.hr_town_sink_price(v_uid, v_rule.sink_id, v_n)', 'public.hr_sink_price(v_rule.sink_id, v_n)'] },
   bonus_unsaid: { arm: 'TS-BONUS', why: 'the window never says when the hours end', js: ['src/session/town-intents.js', [['bonus: bonusOf(b.round.bonus, int(b.now_ms)), ', 'bonus: null, ']]] },
   bonus_open_to_clients: { arm: 'TS-BONUS', why: 'a player reads another account\'s hours', ddl: 'grant select on public.account_round_hours to authenticated' },
   /* THE STANDING GUARD */
@@ -553,8 +555,13 @@ const ARMS = {
     await rich(db, A); await rich(db, B);
     await db.query("update public.hr_feature_switches set scope = 'accounts', accounts = array[$1::uuid] where switch_id = 'round_bonus'", [A]);
     const hours = (u) => q(db, 'select round(extract(epoch from until_at - from_at) / 3600)::int as h, pm, (from_at = now()) as from_now, from_at::text as f, until_at::text as t from public.account_round_hours where user_id = $1 order by from_at', [u]);
-    /* the switch is off for this account: the price is charged, no hours, and the window sends no row */
-    if (!(await bought(db, B, 0, 'round', 20000)).ok || (await hours(B)).length) out.push('an account the switch is off for got hours: ' + JSON.stringify(await hours(B)));
+    /* the switch is off for this account: the price before is quoted and charged, no hours, and the window sends no row */
+    const cheap = await as(db, B, 'select public.hr_town_sinks_view(0)');
+    if (cheap.powder.price !== 2000 || cheap.round.price !== 5000) out.push('an account the switch is off for is quoted ' + cheap.powder.price + ' and ' + cheap.round.price);
+    const dear = await bought(db, B, 0, 'round', 20000);
+    if (dear.error !== 'quote_changed' || Number(dear.price) !== 5000) out.push('it pays the new price: ' + JSON.stringify(dear));
+    for (const p of [2000, 4000]) if (!(await bought(db, B, 0, 'cinnabar', p)).ok) out.push('it can not buy a powder at ' + p);
+    if (!(await bought(db, B, 0, 'round', 5000)).ok || (await hours(B)).length) out.push('an account the switch is off for got hours: ' + JSON.stringify(await hours(B)));
     if (X.HW.bonusRows(X.TI.parseSinks(await as(db, B, 'select public.hr_town_sinks_view(0)'))).length) out.push('its window says there is a bonus');
     const before = X.HW.bonusRows(X.TI.parseSinks(await as(db, A, 'select public.hr_town_sinks_view(0)'))).map((r) => r.join(' ')).join(' | ');
     if (before !== 'Party Damage +5% | Time Remaining Not Active | Next Round +4h') out.push('before a round the window reads: ' + before);
@@ -1155,6 +1162,8 @@ async function loadReaders(root) {
 async function runArm(db, X, id, mutant) {
   await db.query('begin');
   try {
+    /* A ROUND'S PARTY DAMAGE ON, so every arm plays the ladders the game is turning to; TS-BONUS plays the ladders before it (1629-round-bonus.sql) */
+    await db.query("update public.hr_feature_switches set scope = 'everyone', accounts = '{}' where switch_id = 'round_bonus'");
     if (mutant && mutant.db) {
       const [fn, ...pairs] = mutant.db;
       let def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [fn])).split(String.fromCharCode(13)).join('');

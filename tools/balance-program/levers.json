@@ -6,7 +6,7 @@
   "commit": "861ae52e3",
   "found": false
  },
- "authored": "cb3ae345977da168",
+ "authored": "36d03dfce99250c7",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 904,
-  "typed": 37475,
+  "typed": 37483,
   "files": 365,
   "lever": 334,
   "notLever": 570,
@@ -11399,7 +11399,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 89,
+    "mentionCount": 90,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15497,7 +15497,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 89,
+    "mentionCount": 90,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17562,12 +17562,12 @@
    "sites": [
     {
      "file": "src/data/gold-sinks.js",
-     "line": 75,
+     "line": 76,
      "text": "export const SINK_RULES = Object.freeze({",
      "binding": "SINK_RULES"
     }
    ],
-   "definition": "price ladders in milli-hours of wage at step 1, as list prices (27 E-6; src/data/wage.js wageLadder): powder 2k..10k, rounds 5k..20k, criers 1k..16k, the House dummy 150k..600k; hero colors 1,500 + 50 a Level (a Level formula the server prices in hr_sink_price, not yet the wage)",
+   "definition": "price ladders in milli-hours of wage at step 1, as list prices (27 E-6; src/data/wage.js wageLadder): powder 5k..25k, rounds 20k..60k with bonusHours 4, 12, 20 of bonusPm 1050 party damage (behind the switch round_bonus; pricesBefore 2k..10k and 5k..20k until then), criers 1k..16k, the House dummy 150k..600k; hero colors 1,500 + 50 a Level (a Level formula the server prices in hr_sink_price, not yet the wage)",
    "range": "whole; per-day caps. S-3 a: setup slots priced as ruled 11-05",
    "touches": "gold out",
    "outcomes": [],
@@ -22564,9 +22564,10 @@
     "priceBase",
     "pricePerLevel",
     "prices",
+    "pricesBefore",
     "seconds"
    ],
-   "typed": 54,
+   "typed": 62,
    "bindings": 1
   },
   "src/data/shops.js#HERO_SLOTS": {

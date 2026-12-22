@@ -756,7 +756,7 @@ export const GEAR_ECONOMY = [
   L('econ.town-sinks', 'economy', 'content', 'Town sinks (powder, rounds, criers, setup slots, colors, the House dummy)', {
     at: [at('src/data/gold-sinks.js', 'export const SINK_RULES')],
     rows: rows('the rename price', [home('src/data/hero-rename.js#HERO_RENAME', 'count')]),
-    def: 'price ladders in milli-hours of wage at step 1, as list prices (27 E-6; src/data/wage.js wageLadder): powder 2k..10k, rounds 5k..20k, criers 1k..16k, the House dummy 150k..600k; hero colors 1,500 + 50 a Level (a Level formula the server prices in hr_sink_price, not yet the wage)',
+    def: 'price ladders in milli-hours of wage at step 1, as list prices (27 E-6; src/data/wage.js wageLadder): powder 5k..25k, rounds 20k..60k with bonusHours 4, 12, 20 of bonusPm 1050 party damage (behind the switch round_bonus; pricesBefore 2k..10k and 5k..20k until then), criers 1k..16k, the House dummy 150k..600k; hero colors 1,500 + 50 a Level (a Level formula the server prices in hr_sink_price, not yet the wage)',
     range: 'whole; per-day caps. S-3 a: setup slots priced as ruled 11-05',
     touches: 'gold out', out: [], f: ['E36'],
     tests: [['tests/setup-slots.mjs', 'the slot ladder']], testReads: ['SINK_RULES'],

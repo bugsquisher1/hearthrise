@@ -24,6 +24,7 @@
 //   free           how many the hero has before the ladder starts
 //   seconds        how long one show plays; bookS  how far ahead the town books them
 //   gapS           the server-wide gap between two lines; minLevel  the Level a line takes; maxLetters  a line's length
+//   pricesBefore   the ladder an account pays while the switch `round_bonus` is off for it (1629-round-bonus.sql hr_town_sink_price)
 //   bonusHours     the hours of party damage the (n+1)th purchase of the day adds; bonusPm  a hero's damage under it, permille
 //   perMinute      the verb's own rate bucket
 //
@@ -75,11 +76,13 @@ export const ROUND_SHOW = Object.freeze({
 export const SINK_RULES = Object.freeze({
   powder: Object.freeze({
     scope: 'account', offers: Object.freeze(['cinnabar', 'quicklime', 'borax']),
-    hoursPm: Object.freeze([387, 773, 1160, 1547, 1933]), prices: wageLadder([387, 773, 1160, 1547, 1933], ACCOUNT_STEP), perDay: 5, seconds: 30, bookS: 300, perMinute: 10,
+    hoursPm: Object.freeze([387, 773, 1160, 1547, 1933]), prices: wageLadder([387, 773, 1160, 1547, 1933], ACCOUNT_STEP),
+    pricesBefore: wageLadder([155, 309, 464, 619, 773], ACCOUNT_STEP), perDay: 5, seconds: 30, bookS: 300, perMinute: 10,
   }),
   round: Object.freeze({
     scope: 'account', offers: Object.freeze(['round']),
-    hoursPm: Object.freeze([1547, 3093, 4640]), prices: wageLadder([1547, 3093, 4640], ACCOUNT_STEP), perDay: 3, seconds: 45, bookS: 180, perMinute: 10,
+    hoursPm: Object.freeze([1547, 3093, 4640]), prices: wageLadder([1547, 3093, 4640], ACCOUNT_STEP),
+    pricesBefore: wageLadder([387, 773, 1547], ACCOUNT_STEP), perDay: 3, seconds: 45, bookS: 180, perMinute: 10,
     bonusHours: Object.freeze([4, 12, 20]), bonusPm: 1050,
   }),
   crier: Object.freeze({

@@ -91,7 +91,8 @@ export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
       continue;
     }
     const parts = [t('away.carry_go', { name, ground: groundWords(h, riskOf) })];
-    if (h.party) parts.push(t('away.carry_party'));
+    /* a friend going beside it is named with the ground (carryToWords), so the party is said already */
+    if (h.party && !(plan.friends || []).some((f) => f.with === h.slot && (f.go || f.went))) parts.push(t('away.carry_party'));
     if (h.storage.length) parts.push(t('away.carry_storage', { items: itemsWords(h.storage) }));
     /* only a line the store sells is refilled in the hunt (designer 2026-12-02): a crafted line comes from the bag alone */
     const crafted = h.short.filter((s) => !BASIC_INDEX[s.item]), sold = h.short.filter((s) => BASIC_INDEX[s.item]);

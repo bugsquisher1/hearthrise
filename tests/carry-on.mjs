@@ -631,6 +631,8 @@ async function wordsArm() {
     const told = [{ go: true }, { go: false, why: 'away' }, { go: false, why: 'no_stamina' }, { go: false, why: 'busy' }].map((f) => S.newsLinesOf(S.carryLinesOf(withFenn(f)), withFenn(f)).map((l) => l.text).join('|'));
     if (S.carryToWords(withFenn({ go: true })) !== 'Brannoc, Fenn and Hew: Mosslight Glade (Steady)' || S.carryToWords(withFenn({ go: false, why: 'away' })) !== 'Brannoc and Hew: Mosslight Glade (Steady)')
       bad.push('CO-WORDS the press names the friend as ' + JSON.stringify([S.carryToWords(withFenn({ go: true })), S.carryToWords(withFenn({ go: false, why: 'away' }))]));
+    const beside = (f) => { const p = withFenn(f); p.heroes[0].party = true; return S.newsLinesOf(S.carryLinesOf(p), p).filter((l) => l.slot === 0).length; };
+    if (beside({ go: true }) !== 0 || beside({ go: false, why: 'away' }) !== 1) bad.push('CO-WORDS the hero beside a friend who goes is named twice: ' + JSON.stringify([beside({ go: true }), beside({ go: false, why: 'away' })]));
     if (told.join('; ') !== '; Fenn stays in town: player away.; Fenn stays in town: no stamina left.; Fenn stays in town') bad.push('CO-WORDS the friend\'s line reads ' + JSON.stringify(told));
     if (!stay || stay.words !== 'Fenn stays in town. Press again to go.' || G.askedPressWords(stay) !== 'Go without Fenn' || !/:without:Fenn$/.test(stay.key)) bad.push('CO-WORDS a Carry on that leaves a friend in town asks ' + JSON.stringify(stay));
     const none = [G.carryAskOf(mine, withFenn({ go: true })), G.carryAskOf(mine, withFenn({ go: false, why: 'away' })), G.carryAskOf(mine, { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }] })];

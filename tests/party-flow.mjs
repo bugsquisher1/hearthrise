@@ -1529,7 +1529,7 @@ const MUTANTS = [
     find: "returns interval language sql immutable set search_path = public, pg_catalog as $$ select interval '10 minutes' $$;",
     repl: "returns interval language sql immutable set search_path = public, pg_catalog as $$ select interval '75 seconds' $$;" },
   /* (the sweep proves "not hunting" twice, in its scan and again under the party lock: the mutant drops both) */
-  { arm: 'PF-KEEP', file: OWNSTAYS, why: 'the sweep drops a hunter',
+  { arm: 'PF-KEEP', fn: 'hr_hunt_party_sweep', why: 'the sweep drops a hunter',
     find: '     where not exists (select 1 from public.hunt_sessions h where h.user_id = m.user_id and h.slot = m.slot and h.ended_at is null)\n       and public.hr_party_last_seen',
     repl: '     where true\n       and public.hr_party_last_seen',
     also: ['       and not exists (select 1 from public.hunt_sessions h where h.user_id = m.user_id and h.slot = m.slot and h.ended_at is null)\n', ''] },
@@ -1548,7 +1548,7 @@ const MUTANTS = [
     find: 'if public.hr_party_lead_pass(v_l.id, public.hr_party_seat_keep()) then', repl: 'if false then' },
   { arm: 'PF-FRIENDS-STAY', fn: 'hr_party_lead_pass', why: 'the lead passes in the middle of a hunt',
     find: ' or exists (select 1 from public.hunt_sessions h where h.instance_id = p_party and h.ended_at is null)', repl: '' },
-  { arm: 'PF-OWN-AWAY', file: OWNSTAYS, why: 'two that lapse out of a friend\'s party are split up',
+  { arm: 'PF-OWN-AWAY', fn: 'hr_hunt_party_sweep', why: 'two that lapse out of a friend\'s party are split up',
     find: 'if not v_own and cardinality(v_slots) > 1 then', repl: 'if false then' },
   { arm: 'PF-GRANT', file: OWNSTAYS, why: 'the sweep is granted to authenticated',
     find: 'revoke execute on function public.hr_hunt_party_sweep(int) from public, anon, authenticated, service_role;',
@@ -1605,7 +1605,7 @@ MUTANTS.push(
     find: "    perform public.hr_party_notice(v_m.user_id, v_m.slot, 'disbanded', v_uid, p_slot);\n", repl: '    perform 1;\n' },
   { arm: 'PF-NOTICE', file: ALONE, why: 'a leaver tells no seat',
     find: "    perform public.hr_party_notice(v_m.user_id, v_m.slot, 'left', v_uid, p_slot);\n", repl: '    perform 1;\n' },
-  { arm: 'PF-NOTICE', file: OWNSTAYS, why: 'a lost seat tells nobody',
+  { arm: 'PF-NOTICE', fn: 'hr_hunt_party_sweep', why: 'a lost seat tells nobody',
     find: "        perform public.hr_party_notice(v_o.user_id, v_o.slot, 'dropped', v_m.user_id, v_slot);\n", repl: '        perform 1;\n' },
   { arm: 'PF-NOTICE', file: OWN, why: 'a decline reaches no idle inviter\'s screen',
     find: "    perform public.hr_party_nudge(new.user_id, new.slot);\n    return null;\n  elsif tg_table_name = 'player_equipment' then", repl: "    return null;\n  elsif tg_table_name = 'player_equipment' then" },
@@ -1684,11 +1684,11 @@ MUTANTS.push(
   { arm: 'PF-ALONE', file: ALONE, why: 'a leave pushes the seat it leaves alone twice (the seat that went, then its own)',
     find: '  if not public.hr_party_close_if_alone(v_pid, true, v_uid, p_slot) then\n    delete from public.hunt_party_members where party_id = v_pid and user_id = v_uid and slot = p_slot;\n',
     repl: '  delete from public.hunt_party_members where party_id = v_pid and user_id = v_uid and slot = p_slot;\n  if not public.hr_party_close_if_alone(v_pid) then\n' },
-  { arm: 'PF-ALONE', file: OWNSTAYS, why: 'a lost seat pushes the seat it leaves alone twice (the drop, then the pass)',
+  { arm: 'PF-ALONE', fn: 'hr_hunt_party_sweep', why: 'a lost seat pushes the seat it leaves alone twice (the drop, then the pass)',
     find: '      if not public.hr_party_close_if_alone(v_m.party_id, true, v_m.user_id, v_slot) then\n', repl: '      if true then\n' },
   { arm: 'PF-ALONE', fn: 'hr_hunt_party_kick', why: 'a kick leaves its leader in a party of one',
     find: "  perform public.hr_party_close_if_alone(v_pid);\n  v_r := jsonb_build_object('ok', true, 'leaving'", repl: "  v_r := jsonb_build_object('ok', true, 'leaving'" },
-  { arm: 'PF-ALONE', file: OWNSTAYS, why: 'the sweep never closes a party alone now (a declined invite, a listing taken down)',
+  { arm: 'PF-ALONE', fn: 'hr_hunt_party_sweep', why: 'the sweep never closes a party alone now (a declined invite, a listing taken down)',
     find: '     where p.closed_at is null and public.hr_party_alone(p.id)\n     order by p.created_at, p.id\n     limit greatest',
     repl: '     where false\n     order by p.created_at, p.id\n     limit greatest' },
   /* hr_party_alone runs 1059-no-party-finder.sql's splice of ALONE's body (no listing to wait for): planted in the live body. */
@@ -1822,7 +1822,9 @@ async function main() {
                                      where p.pronamespace = 'public'::regnamespace and p.proname = $1`, [mu.fn])).rows.map((r) => r.d);
       const holders = defs.filter((d) => d.split(mu.find).length === 2);
       if (holders.length !== 1) { console.error(`✗ ${mu.arm} (${mu.why}): ${holders.length} of ${defs.length} live bodies of ${mu.fn} hold the anchor exactly once`); missed++; continue; }
-      plans.push({ mu, shipped: holders[0] + ';', planted: holders[0].replace(mu.find, () => mu.repl) + ';' });
+      if (mu.also && holders[0].split(mu.also[0]).length !== 2) { console.error(`✗ ${mu.arm} (${mu.why}): ${mu.fn} does not hold the second anchor exactly once`); missed++; continue; }
+      const planted = holders[0].replace(mu.find, () => mu.repl);
+      plans.push({ mu, shipped: holders[0] + ';', planted: (mu.also ? planted.replace(mu.also[0], () => mu.also[1]) : planted) + ';' });
       continue;
     }
     const f = mu.file || FILE;

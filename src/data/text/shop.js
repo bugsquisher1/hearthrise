@@ -44,9 +44,9 @@ export const SHOP_TEXT = Object.freeze({
   style_ranged: 'Ranged',
   style_magic: 'Magic',
   def_guard: 'Defense',
-  def_heavy: 'Absorb',
-  def_medium: 'Dodge',
-  def_light: 'Ward',
+  def_heavy: 'Heavy',
+  def_medium: 'Medium',
+  def_light: 'Light',
   /* Built but switched off (audit 2026-11-29b B-07: no reason was given): trading stays off until the pre-launch security review signs it off.
      The player is told it is coming and that their listings are safe, never the team's review (newcomer audit 2026-12-05, CLAUDE.md §10). */
   /* PREMIUM, SAID (fit bar D7; src/shell/premium-words.js): the Services tab's block and its status, every figure from the data that grants it */

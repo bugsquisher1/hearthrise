@@ -1,0 +1,225 @@
+/* R-hunt, R-report, R-rules: the hunting screens of the refinement pass (Dec 20).
+   Built on materials.css. 1 art px = --ap (2 px at 1920, 3 px at 2560). Every colour is a materials.css token.
+   Identity: the hunt HUD is a hunter's harness hung on the edges of a live scene. The bar is a two-row belt of
+   iron pockets read left to right like a written order, the roll call on the left is every hero you have. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:var(--bone0);font:500 var(--t-row)/1.35 var(--sans);-webkit-font-smoothing:antialiased}
+img{image-rendering:pixelated}
+.num,.t-num{font-variant-numeric:lining-nums tabular-nums}
+.world{position:absolute;inset:0;background:url(img/bg-party.png) 0 0/1920px 1080px;image-rendering:pixelated}
+@media (min-width:2400px){.world{background:url(img/bg-party-2560.png) 0 0/2560px 1440px}}
+.world.barrows{background-image:url(img/r-hunt-bg-barrows.png)}
+@media (min-width:2400px){.world.barrows{background-image:url(img/r-hunt-bg-barrows-2560.png)}}
+.hud{position:absolute;z-index:2}
+.plate{padding:calc(3*var(--ap)) calc(5*var(--ap))}
+.sp{flex:1}
+.k-cap{font:700 var(--t-key)/1 var(--sans);color:var(--stone4);padding:var(--ap) calc(2*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--iron1),inset 0 calc(-1*var(--ap)) 0 var(--ap) var(--void);display:inline-block;margin-left:calc(2*var(--ap));letter-spacing:0}
+
+/* ---------- face: a 24 art px head crop of the world sprite (64 px sheet), at the integer scale */
+.face{width:calc(24*var(--ap));height:calc(24*var(--ap));flex:none;background-repeat:no-repeat;background-size:calc(64*var(--ap)) calc(64*var(--ap));
+  background-position:calc(-21*var(--ap)) calc(-19*var(--ap));image-rendering:pixelated}
+.face-well{border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-iron-well.png) 4 fill / calc(2*var(--ap)) stretch;flex:none;line-height:0}
+.f-aldric{background-image:url(img/hero-berserker.png)} .f-brannoc{background-image:url(img/hero-knight.png)}
+.f-maela{background-image:url(img/hero-druid.png)} .f-tamsin{background-image:url(img/hero-ranger.png)}
+
+.sel{display:inline-flex;align-items:center;gap:calc(3*var(--ap));border:calc(3*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(3*var(--ap)) stretch;
+  padding:0 calc(3*var(--ap));font:600 var(--t-row)/1.4 var(--sans);color:var(--bone1);white-space:nowrap}
+.sel::after{content:"";width:0;height:0;border:calc(2*var(--ap)) solid transparent;border-top:calc(3*var(--ap)) solid var(--stone4);margin-top:calc(2*var(--ap))}
+.sel img{width:calc(12*var(--ap));height:calc(12*var(--ap))}
+.step{display:inline-flex;align-items:center;border:calc(3*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(3*var(--ap)) stretch}
+.step>span{padding:0 calc(3*var(--ap));font:700 var(--t-row)/1.4 var(--sans);color:var(--stone4)}
+.step>b{padding:0 calc(3*var(--ap));font:700 var(--t-row)/1.4 var(--sans);color:var(--bone1);min-width:calc(9*var(--ap));text-align:center;box-shadow:inset var(--ap) 0 0 var(--iron0),inset calc(-1*var(--ap)) 0 0 var(--iron0)}
+.m-btn.sm{padding:calc(1*var(--ap)) calc(5*var(--ap)) calc(2*var(--ap));font-size:var(--t-label)}
+
+/* the place banner, top menu, purse, party plate and chat dock are shell.js and shell.css (shell pass, Dec 21) */
+.seat .lv,.badge{font:700 var(--t-label)/1 var(--sans)}
+
+/* ---------- right: "This hunt", the analyzer as a slip of numbers and a written log */
+.slip{right:0;width:calc(206*var(--ap));padding:calc(4*var(--ap)) calc(6*var(--ap)) calc(5*var(--ap));display:flex;flex-direction:column;gap:calc(4*var(--ap))}
+.slip .hd{display:flex;align-items:center;gap:calc(4*var(--ap))}
+.slip .big{display:grid;grid-template-columns:1fr 1fr;gap:calc(4*var(--ap))}
+.slip .big>div{display:flex;flex-direction:column;gap:var(--ap);padding:calc(3*var(--ap)) calc(4*var(--ap));border:calc(3*var(--ap)) solid transparent;border-image:url(img/m-iron-well.png) 4 fill / calc(3*var(--ap)) stretch}
+.slip .big b{font:700 var(--t-num-big)/1.1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--gold)}
+.slip .big b.wait{color:var(--stone3)}
+.tally{display:grid;grid-template-columns:1fr auto;gap:0 calc(6*var(--ap));font:500 var(--t-row)/1.4 var(--sans)}
+.tally span:nth-child(odd){color:var(--stone4)}
+.tally span:nth-child(even){color:var(--bone1);font-weight:700;text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.tally .prem{color:var(--stone4)}
+.log{display:flex;flex-direction:column;gap:calc(1*var(--ap));font:500 var(--t-row)/1.38 var(--sans);color:var(--bone0)}
+.log p{display:grid;grid-template-columns:calc(26*var(--ap)) 1fr;gap:calc(2*var(--ap))}
+.log p>span:first-child{color:var(--stone3);font:700 var(--t-label)/1.6 var(--sans);font-variant-numeric:lining-nums tabular-nums}
+.log b{color:var(--bone1)} .log .warn{color:var(--torch0);font-weight:700}
+.slip .ft{display:flex;align-items:center;gap:calc(5*var(--ap));font:500 var(--t-meta)/1 var(--sans)}
+.find{display:grid;grid-template-columns:auto 1fr;gap:calc(2*var(--ap)) calc(5*var(--ap));align-items:center}
+.find .m-socket{width:calc(30*var(--ap));height:calc(30*var(--ap))}
+.find .m-socket>img{width:calc(24*var(--ap));height:calc(24*var(--ap))}
+.find p{font:500 var(--t-row)/1.35 var(--sans)}
+.find p b.rare{color:var(--frost1)}
+
+/* ---------- bottom: the belt (the 20-slot priority bar). One page of ten pockets at full size, the other page as
+   small pockets under it, so every slot in use stays in sight. The Fight door folds the fight orders into the belt. */
+.belt{bottom:0;left:50%;transform:translateX(-50%);padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap));display:flex;flex-direction:column;gap:calc(2*var(--ap))}
+.strip{display:flex;align-items:center;gap:calc(5*var(--ap));padding-top:calc(1*var(--ap))}
+.strip .m-medallion{width:calc(20*var(--ap));height:calc(20*var(--ap));font-size:var(--t-row)}
+.strip .who{display:flex;align-items:baseline;gap:calc(3*var(--ap));white-space:nowrap}
+.strip .who b{font:700 var(--t-row)/1.15 var(--sans);color:var(--bone1)}
+.strip .xp{width:calc(96*var(--ap));display:flex;align-items:center;gap:calc(3*var(--ap))}
+.strip .xp .m-bar{height:calc(3*var(--ap));flex:1}
+.strip .xp .t-meta{white-space:nowrap}
+.strip .xp .t-meta b{color:var(--bone1)}
+.strip .setup{display:flex;align-items:baseline;gap:calc(3*var(--ap));white-space:nowrap}
+.strip .setup .nm{font:700 var(--t-row)/1.15 var(--sans);color:var(--bone1);text-decoration:underline dotted var(--iron2);text-decoration-thickness:var(--ap);text-underline-offset:4px}
+.rowline{display:flex;gap:calc(2*var(--ap));align-items:stretch}
+.pages{display:flex;flex-direction:column;gap:calc(1*var(--ap));justify-content:center;margin-right:calc(1*var(--ap))}
+.pages>span{flex:1;display:grid;place-items:center;width:calc(26*var(--ap));font:700 var(--t-label)/1.05 var(--sans);text-align:center;color:var(--stone3);
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-input.png) 4 fill / calc(2*var(--ap)) stretch;padding:0 var(--ap)}
+.pages>span.on{color:var(--bone1);background:var(--hover);border-image-source:url(img/m-btn-iron-down.png);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.pages>span:not(.on){color:var(--stone3)}
+.door{display:flex;flex-direction:column;justify-content:center;gap:calc(1*var(--ap));padding:0 calc(5*var(--ap));min-width:calc(52*var(--ap));margin-left:calc(2*var(--ap));
+  border:calc(3*var(--ap)) solid transparent;border-image:url(img/m-btn-iron.png) 3 fill / calc(3*var(--ap)) stretch;white-space:nowrap}
+.door .t-label{color:var(--stone4)} .door b{font:700 var(--t-row)/1.15 var(--sans);color:var(--bone1)} .door>span:last-child{font:500 var(--t-meta)/1.15 var(--sans);color:var(--bone0)}
+.door.open{border-image-source:url(img/m-btn-iron-down.png)}
+.charm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ap)}
+.charm .m-socket{width:calc(26*var(--ap));height:calc(26*var(--ap))}
+.minis{display:flex;align-items:center;gap:calc(1*var(--ap));padding-left:calc(4*var(--ap));box-shadow:inset var(--ap) 0 0 var(--void),inset calc(2*var(--ap)) 0 0 var(--iron0)}
+.minis>.t-label{margin-right:calc(2*var(--ap));white-space:nowrap}
+.minis>.t-meta{white-space:nowrap}
+.mpk,.mp-e{position:relative;width:calc(32px + 4*var(--ap));height:calc(32px + 4*var(--ap));display:grid;place-items:center;flex:none;
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-socket.png) 4 fill / calc(2*var(--ap)) stretch}
+.mpk>img{width:32px;height:32px}  /* the icon at 1x on both sizes: an integer scale */
+.mpk .mcd{position:absolute;left:0;right:0;top:0;background:var(--void);opacity:.72}
+.mpk.bang{border-image-source:url(img/m-socket-selected.png)}
+.mpk.bang::after{content:"!";position:absolute;right:calc(-2*var(--ap));top:calc(-3*var(--ap));font:700 var(--t-label)/1 var(--sans);color:var(--void);background:var(--torch0);padding:0 var(--ap);box-shadow:0 0 0 var(--ap) var(--void)}
+.mp-e>span{font:700 var(--t-label)/1 var(--sans);color:var(--stone2)}
+.pk{position:relative}
+.pk .no{position:absolute;left:calc(5*var(--ap));top:calc(4*var(--ap));font:700 var(--t-label)/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--stone4);z-index:2;
+  text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
+.pk .cd{position:absolute;left:calc(4*var(--ap));right:calc(4*var(--ap));top:calc(4*var(--ap));background:var(--void);box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--iron1);z-index:1}
+.pk .cdn{position:absolute;inset:0;display:grid;place-items:center;z-index:2;font:700 var(--t-num-big)/1 var(--sans);color:var(--bone1);font-variant-numeric:lining-nums tabular-nums;
+  text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
+.pk .gl{position:absolute;right:calc(3*var(--ap));top:calc(3*var(--ap));z-index:2;font:700 var(--t-label)/1 var(--sans);color:var(--void);background:var(--bone0);padding:0 var(--ap);box-shadow:0 0 0 var(--ap) var(--void)}
+.pk .gl.bang{background:var(--torch0)}
+.pk.lock::after{content:"";position:absolute;left:calc(6*var(--ap));right:calc(6*var(--ap));top:50%;height:calc(2*var(--ap));background:var(--blood1);box-shadow:0 var(--ap) 0 var(--void);transform:rotate(-35deg);z-index:2}
+.pk .need{position:absolute;left:calc(4*var(--ap));right:calc(4*var(--ap));bottom:calc(4*var(--ap));background:var(--void);padding:var(--ap) 0;text-align:center;z-index:3;font:700 var(--t-label)/1 var(--sans);color:var(--bone1);
+  text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
+.pk.empty .no{color:var(--stone2)}
+.pk .add{font:700 var(--t-num-big)/1 var(--sans);color:var(--stone3)}
+.pk.store>img{opacity:1}
+.pk .src{position:absolute;left:calc(4*var(--ap));bottom:calc(3*var(--ap));z-index:2;font:700 var(--t-label)/1 var(--lab);letter-spacing:.01em;color:var(--stone4);
+  text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
+.pk.firing{border-image-source:url(img/m-socket-selected.png)}
+
+/* ---------- the fight drawer: folded into the belt's Fight door, it opens upward from the belt's right end */
+.drawer{position:absolute;right:calc(-5*var(--ap));bottom:calc(100% - 1*var(--ap));width:calc(218*var(--ap));padding:calc(3*var(--ap)) calc(6*var(--ap)) calc(4*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap));z-index:3}
+.drawer .hd{display:flex;align-items:baseline;gap:calc(4*var(--ap))}
+.og{display:grid;grid-template-columns:auto 1fr;gap:calc(3*var(--ap)) calc(5*var(--ap));align-items:center}
+.og>.t-label{white-space:nowrap}
+.og .pair{display:flex;align-items:center;gap:calc(4*var(--ap));flex-wrap:nowrap}
+.og .note{grid-column:2;font:500 var(--t-meta)/1.3 var(--sans);color:var(--stone4);margin-top:calc(-2*var(--ap))}
+.drawer .ft{display:flex;align-items:center;gap:calc(5*var(--ap));padding-top:calc(3*var(--ap));box-shadow:inset 0 var(--ap) 0 var(--void),inset 0 calc(2*var(--ap)) 0 var(--iron0)}
+
+/* ---------- folds: one chevron glyph, the unfold word beside it */
+.chev{display:inline-block;width:0;height:0;border:calc(2*var(--ap)) solid transparent;border-top:calc(3*var(--ap)) solid currentColor;border-bottom:0;margin-left:calc(2*var(--ap));vertical-align:middle}
+.chev.up{border-top:0;border-bottom:calc(3*var(--ap)) solid currentColor}
+.unf{font:700 var(--t-label)/1 var(--lab);color:var(--stone4);white-space:nowrap;padding:var(--ap) calc(3*var(--ap)) calc(2*var(--ap));
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-btn-iron.png) 3 fill / calc(2*var(--ap)) stretch}
+/* folded slip */
+.slip.fold{width:calc(176*var(--ap));gap:calc(2*var(--ap));padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(4*var(--ap))}
+.slip.fold .hd{align-items:center}
+.slip.fold .one{display:flex;align-items:baseline;gap:calc(4*var(--ap))}
+.slip.fold .one b{margin-left:auto;font:700 var(--t-num-big)/1.1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--gold)}
+.slip.fold .one b.wait{color:var(--stone4);font-size:var(--t-row)}
+.slip.fold .last{display:grid;grid-template-columns:calc(24*var(--ap)) 1fr;gap:calc(2*var(--ap));font:500 var(--t-row)/1.3 var(--sans);color:var(--bone0)}
+.slip.fold .last>span:first-child{color:var(--stone3);font:700 var(--t-label)/1.5 var(--sans);font-variant-numeric:lining-nums tabular-nums}
+.slip.fold .last b{color:var(--bone1)} .slip.fold .last .warn{color:var(--torch0);font-weight:700}
+/* folded chat line (inside the shell's dock) */
+.cf{display:flex;align-items:center;gap:calc(4*var(--ap));white-space:nowrap}
+.cf .cnt{font:700 var(--t-label)/1 var(--sans);color:var(--void);background:var(--bone0);padding:var(--ap) calc(2*var(--ap))}
+.cf.end{margin-top:calc(1*var(--ap))}
+p.cl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- alert line and the moment card */
+.alert{top:calc(42*var(--ap));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(6*var(--ap));padding:calc(3*var(--ap)) calc(5*var(--ap)) calc(3*var(--ap)) calc(6*var(--ap));width:calc(300*var(--ap));flex-wrap:wrap;row-gap:calc(3*var(--ap))}
+.alert p{flex:1 1 calc(260*var(--ap));padding-right:calc(8*var(--ap))}
+.alert .acts{display:flex;align-items:center;gap:calc(6*var(--ap));flex-basis:100%;padding-left:calc(10*var(--ap))}
+.alert .m-btn,.alert .m-link{white-space:nowrap}
+.alert .pip{flex:none;width:calc(4*var(--ap));height:calc(12*var(--ap));background:var(--torch0);box-shadow:inset 0 calc(-2*var(--ap)) 0 var(--br2)}
+.alert p{font:500 var(--t-body)/1.3 var(--sans);color:var(--bone0)} .alert p b{color:var(--bone1)} .alert p .warn{color:var(--torch0);font-weight:700}
+.alert .x{position:absolute;right:calc(4*var(--ap));top:calc(3*var(--ap));font:700 var(--t-row)/1 var(--sans);color:var(--stone4);padding:0 calc(2*var(--ap))}
+.tip{position:absolute;z-index:6;padding:calc(3*var(--ap)) calc(5*var(--ap));max-width:calc(170*var(--ap));display:flex;flex-direction:column;gap:calc(1*var(--ap))}
+.tip .t-row b{color:var(--bone1)}
+.tip .ln{font:500 var(--t-meta)/1.35 var(--sans);color:var(--stone4)}
+.tip .ln b{color:var(--bone0)}
+.tip .warn{color:var(--torch0);font-weight:700;font-size:var(--t-row)}
+.hov{outline:var(--ap) solid var(--bone1);outline-offset:calc(-1*var(--ap))}
+.charm{display:flex;flex-direction:column;align-items:center;gap:var(--ap)}
+
+/* ---------- the live bar (in-flight fold, Dec 21): lane/hunt-bar-redesign 97cc395ee + lane/ammo-clear 3ef10693c.
+   Vitals | Food and Drink (+ Ammo) sockets | the moves in try order, 9 columns of 2 | the fight panel. The belt centres in the
+   room the party plate leaves, so it never runs under the chat dock. */
+.belt{left:calc(var(--sh-left) + (100% - var(--sh-left)) / 2);padding:calc(3*var(--ap)) calc(4*var(--ap))}
+.belt>.rowline{gap:calc(4*var(--ap));align-items:stretch}
+.vit{width:calc(90*var(--ap));display:flex;flex-direction:column;justify-content:center;gap:calc(2*var(--ap))}
+.vb{position:relative}
+.vb .m-bar.big{height:calc(9*var(--ap))}
+.vb .in{position:absolute;inset:0;display:flex;align-items:center;gap:calc(3*var(--ap));padding:0 calc(5*var(--ap));white-space:nowrap;
+  font:700 var(--t-label)/1 var(--sans);color:var(--bone1);
+  text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
+.vb .in .k{color:var(--bone0);font-family:var(--lab)}
+.vb .in .r{font-weight:500;color:var(--bone0)}
+.vb .in .hg{width:calc(4*var(--ap));height:calc(6*var(--ap));flex:none;background:var(--bone0);
+  clip-path:polygon(0 0,100% 0,100% 15%,60% 50%,100% 85%,100% 100%,0 100%,0 85%,40% 50%,0 15%)}
+.vb .in .plus{color:var(--void);background:var(--gold);text-shadow:none;padding:0 calc(2*var(--ap));line-height:1.15;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--br2)}
+/* the sockets: a bay cut off from the moves by an iron seam each side */
+.cons{display:flex;flex-direction:column;gap:calc(2*var(--ap));padding:0 calc(4*var(--ap));
+  box-shadow:inset var(--ap) 0 0 var(--void),inset calc(2*var(--ap)) 0 0 var(--iron0),inset calc(-1*var(--ap)) 0 0 var(--void),inset calc(-2*var(--ap)) 0 0 var(--iron0)}
+.cons .pair{display:flex;align-items:flex-start;gap:calc(1*var(--ap))}
+.cs{width:calc(56*var(--ap));display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;line-height:1.1}
+.cs .m-socket{margin-bottom:calc(1*var(--ap))}
+.cs .rk{position:absolute;left:calc(1*var(--ap));top:calc(1*var(--ap));font:700 var(--t-label)/1 var(--sans);color:var(--stone4);z-index:2;
+  text-shadow:var(--ap) 0 0 var(--void),calc(-1*var(--ap)) 0 0 var(--void),0 var(--ap) 0 var(--void),0 calc(-1*var(--ap)) 0 var(--void)}
+.cs.first .rk{color:var(--gold)}
+.cs .n{right:calc(1*var(--ap));bottom:calc(1*var(--ap))}
+.cs .k{font:700 var(--t-label)/1.15 var(--lab);color:var(--stone4)}
+.cs .w{font:700 var(--t-label)/1.15 var(--sans);color:var(--bone1);white-space:nowrap}
+.cs .more{font:500 var(--t-label)/1.15 var(--sans);color:var(--stone4);white-space:nowrap}
+.cs.wait .w{color:var(--torch0)}
+.cs.empty .glyph{font:700 var(--t-row)/1 var(--sans);color:var(--stone3)}
+.cs.empty .w{color:var(--torch0)}
+.cs.ammo{margin-left:calc(3*var(--ap));padding-left:calc(3*var(--ap));box-shadow:inset var(--ap) 0 0 var(--void),inset calc(2*var(--ap)) 0 0 var(--iron0)}
+.cs.hov .m-socket{border-image-source:url(img/m-socket-selected.png)}
+.swap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(12*var(--ap));height:calc(24*var(--ap));margin-top:calc(8*var(--ap));flex:none;
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-btn-iron.png) 3 fill / calc(2*var(--ap)) stretch;font:700 var(--t-row)/.8 var(--sans);color:var(--bone0)}
+.swap i{font-style:normal}
+.cons .own{font:700 var(--t-label)/1.15 var(--sans);color:var(--gold);text-align:center;padding:var(--ap) calc(3*var(--ap)) calc(2*var(--ap));
+  border:calc(2*var(--ap)) solid transparent;border-image:url(img/m-btn-iron.png) 3 fill / calc(2*var(--ap)) stretch}
+.cons.has-own .cs .k,.cons.has-own .cs .w,.cons.has-own .cs .more{display:none}
+/* the moves: every slot in view, numbered in the order the hero tries them */
+.grid{display:grid;grid-auto-rows:auto;gap:calc(2*var(--ap))}
+.grid .pk .no{left:calc(4*var(--ap));top:calc(3*var(--ap))}
+.grid .pk.empty .no{display:none}
+/* WHY A SLOT WAITS, SAID ON IT: a band across the slot's foot, a word or two (the hover keeps the sentence) */
+.pk .say{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:var(--ap) 0 calc(1*var(--ap));text-align:center;background:var(--void);
+  box-shadow:inset 0 var(--ap) 0 var(--iron1);font:700 var(--t-label)/1 var(--sans);letter-spacing:-.01em;color:var(--torch0)}
+.pk .say.off{background:var(--blood0);box-shadow:inset 0 var(--ap) 0 var(--blood1);color:var(--bone1)}
+.pk.has-say.wait>img{opacity:.6}
+.pk.has-say .n{bottom:auto;top:calc(-3*var(--ap))}
+.pk.lock::after{top:40%}
+/* the fight panel: the door, the setup's name, the way to Hunt prep */
+.side{display:flex;flex-direction:column;justify-content:space-between;gap:calc(2*var(--ap));padding-left:calc(2*var(--ap))}
+.side .door{margin-left:0;flex:1}
+.side .setup .nm{font:700 var(--t-label)/1.1 var(--sans);color:var(--bone1);text-decoration:underline dotted var(--iron2);text-decoration-thickness:var(--ap);text-underline-offset:4px;white-space:nowrap}
+.side .m-btn.sm{white-space:nowrap;justify-content:center}
+.drawer .m-input.gold{min-width:calc(30*var(--ap));justify-content:flex-end;font-weight:700}
+.tally .gain{color:var(--leaf5) !important}
+.tally .loss{color:var(--blood1) !important;font-size:var(--t-body)}
+.sh-place .steady{color:var(--torch0);font-weight:700}
+.deptip{max-width:calc(200*var(--ap))}
+/* 2560: chrome grows 1.5x and type 1.33x, so nine columns of 40 art px pockets would run past the room right of the plate.
+   The grid's pockets keep the icon at a whole 2x (64 px) in a tighter cut. */
+@media (min-width:2400px){
+  .grid .m-socket.pk{width:calc(64px + 8*var(--ap));height:calc(64px + 8*var(--ap))}
+  .grid .m-socket.pk>img{width:64px;height:64px}
+  .grid .pk .cd{max-height:64px}
+  .vit{width:calc(70*var(--ap))}
+  .cs{width:calc(50*var(--ap))}
+}

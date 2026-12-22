@@ -11,7 +11,8 @@
 -- `hunt_bests` says `latest` { session, hunt, mode, xp_h, prev } while the newest ended hunt is the one that set it. A first hunt on a ground sets a best
 -- over nothing and is not called one.
 -- FIRST KILL. The hero's kill counter for a creature (`ev:kill_monster:<id>`) is a row of player_progress that exists from its first kill on. A trigger on
--- that row's INSERT writes the creature on the tally of the hero's newest hunt: `first_kills`, no more than 16. An update (every later kill) never fires it.
+-- that row's INSERT writes the creature on the tally of the hero's newest hunt: `first_kills`, by id, no more than 16 (the first 16 by id: a set that
+-- comes out the same however the hunt's time was cut into settles, the hunt viewed or the browser closed). An update (every later kill) never fires it.
 -- COST: no query a settle; one row write for each creature a hero kills for the first time ever. About 50 bytes an envelope, 190 more while `latest` stands.
 -- EDGE: none.
 -- REVERSIBLE: restate the three images §0 names, drop the trigger, its function and the two columns.
@@ -36,7 +37,7 @@ end $mig$;
 alter table public.hunt_session_tally add column if not exists first_kills text[] not null default '{}';
 alter table public.hunt_session_tally drop constraint if exists hunt_session_tally_first_kills_ck;
 alter table public.hunt_session_tally add constraint hunt_session_tally_first_kills_ck check (cardinality(first_kills) <= 16);
-comment on column public.hunt_session_tally.first_kills is '1532-hunt-report-numbers.sql: the creatures this hero had never killed before this hunt, in the order they fell (hr_first_kill_note).';
+comment on column public.hunt_session_tally.first_kills is '1532-hunt-report-numbers.sql: the creatures this hero had never killed before this hunt, by id (hr_first_kill_note).';
 alter table public.hunt_bests add column if not exists xp_prev bigint;
 comment on column public.hunt_bests.xp_prev is '1532-hunt-report-numbers.sql: the best XP an hour that xp_session beat; null where it beat nothing (hr_hunt_best_fold).';
 
@@ -44,9 +45,9 @@ create or replace function public.hr_first_kill_note()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
   -- REPORT-NUMBERS (1532-hunt-report-numbers.sql): the row of a kill counter is new, so the hero never killed this creature before: its newest hunt says so.
-  update public.hunt_session_tally t set first_kills = t.first_kills || substring(new.key from 17)
-   where t.session_id = (select h.id from public.hunt_sessions h where h.user_id = new.user_id and h.slot = new.slot order by h.entered_at desc limit 1)
-     and cardinality(t.first_kills) < 16;
+  -- By id and cut to the first 16 of the whole set, so neither the order nor the cut depends on which settle a kill landed in.
+  update public.hunt_session_tally t set first_kills = (array(select k from unnest(t.first_kills || substring(new.key from 17)) k order by k collate "C"))[1:16]
+   where t.session_id = (select h.id from public.hunt_sessions h where h.user_id = new.user_id and h.slot = new.slot order by h.entered_at desc limit 1);
   return null;
 end $fn$;
 drop trigger if exists hr_first_kill_note on public.player_progress;
@@ -262,11 +263,11 @@ begin
     if (v->>'dealt')::bigint <> 900 or (v->>'healed')::bigint <> 40 or (v->>'taken')::bigint <> 310 or v ? 'first_kills' then raise exception 'report-numbers §3(a): the tally says %', v; end if;
     insert into public.player_progress as pp (user_id, slot, kind, key, period_key, value, state) values
         (v_u, 0, 'stat', 'ev:kill_monster:probe_new', '', 2, 'active'), (v_u, 0, 'stat', 'ev:kill_monster:probe_old', '', 1, 'active'),
-        (v_u, 0, 'stat', 'ev:kill_monster:probe_new', '2026-12-22', 2, 'active'), (v_u, 0, 'stat', 'ev:kill_monster:probe_boss_called', '', 1, 'active')
+        (v_u, 0, 'stat', 'ev:kill_monster:probe_a', '', 1, 'active'), (v_u, 0, 'stat', 'ev:kill_monster:probe_new', '2026-12-22', 2, 'active'), (v_u, 0, 'stat', 'ev:kill_monster:probe_boss_called', '', 1, 'active')
       on conflict (user_id, slot, kind, key, period_key) do update set value = pp.value + excluded.value;
     insert into public.player_progress as pp (user_id, slot, kind, key, period_key, value, state) values (v_u, 0, 'stat', 'ev:kill_monster:probe_new', '', 5, 'active')
       on conflict (user_id, slot, kind, key, period_key) do update set value = pp.value + excluded.value;
-    if public.hr_hunt_view(v_s[3])->'tally'->'first_kills' is distinct from '["probe_new"]'::jsonb or public.hr_hunt_view(v_s[2])->'tally' ? 'first_kills' then
+    if public.hr_hunt_view(v_s[3])->'tally'->'first_kills' is distinct from '["probe_a", "probe_new"]'::jsonb or public.hr_hunt_view(v_s[2])->'tally' ? 'first_kills' then
       raise exception 'report-numbers §3(b): the first kills read %', public.hr_hunt_view(v_s[3])->'tally'; end if;
     raise exception using errcode = 'HR532', message = 'report-numbers self-check complete - rolling back';
   exception when sqlstate 'HR532' then null;

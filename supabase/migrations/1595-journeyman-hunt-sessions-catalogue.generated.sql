@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 813144e881e3e08115cdb26da0e723651854b8d353cd0e7b250591451d72612d
+--   digest: 12296934cc4cc2cb6dcf0c86adb9f301b2626a345f0a2244c00b57957acb5fbb
 --   62 supplies, 223 hunts (named + training), 45 limits, 21 end reasons,
---   1383 vendor values, 48 store supplies paid per use, 5 target modes,
+--   1393 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 24 abilities, 10 action-set options, 34 hunt grounds
 --
 -- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
@@ -2663,6 +2663,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('fire_tenders_cap', 163),
   ('first_keepers_staff', 252),
   ('firstfell_hatchets', 252),
+  ('fishing_rod', 22),
   ('fishwifes_slippers', 63),
   ('flesher_blade', 26),
   ('fletchers_hood', 94),
@@ -2686,6 +2687,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('goldgill', 2),
   ('granary_whisker', 3),
   ('grave_dust', 13),
+  ('graver', 22),
   ('gray_dewclaw', 3),
   ('grayjaw_whisker', 6),
   ('grayjaws_ruff', 155),
@@ -2693,12 +2695,14 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('green_rivet', 14),
   ('hag_spade_head', 33),
   ('hall_key', 560),
+  ('handsaw', 22),
   ('hasks_coin', 21),
   ('heartgarnet_maul', 74),
   ('hearth_masons_maul', 277),
   ('hell_ember', 600),
   ('hive_wasp_stinger', 1),
   ('hodmans_boots', 31),
+  ('hoe', 22),
   ('hollow_sigil', 1400),
   ('houndskin_cloak', 108),
   ('hunter_necklace', 90),
@@ -2779,6 +2783,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('kindling_wand', 226),
   ('kingsgrate', 150),
   ('kingstooth', 300),
+  ('kitchen_knife', 22),
   ('klappas_club', 50),
   ('knotted_tails', 10),
   ('kobold_scale', 5),
@@ -2931,6 +2936,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('palisade_sword', 100),
   ('passing_bell_hammer', 214),
   ('peat_brick', 32),
+  ('pickaxe', 22),
   ('pike_band', 12),
   ('pike_ferrule', 19),
   ('pikemans_tabard', 14),
@@ -3131,6 +3137,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('slime_gel', 1),
   ('sluice_crust', 7),
   ('small_fang', 3),
+  ('smithing_hammer', 22),
   ('smolder_coal', 40),
   ('smolders_poker', 191),
   ('snakeskin_belt', 44),
@@ -3234,6 +3241,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('steelgrate', 73),
   ('steeplejacks_bow', 264),
   ('sticky_core', 1),
+  ('stone_chisel', 22),
   ('stone_maul', 55),
   ('studded_belt', 25),
   ('studded_belt_fine', 37),
@@ -3270,6 +3278,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('tollkeepers_sword', 112),
   ('tomato_juice', 2),
   ('tomato_seed', 22),
+  ('tool_haft', 11),
   ('torn_company_badge', 6),
   ('training_bow_12h', 2500),
   ('training_bow_24h', 4500),
@@ -3405,6 +3414,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('wolfram_warhammer_fine', 486),
   ('wolfram_warhammer_heavy', 324),
   ('wolfram_warhammer_true', 324),
+  ('woodcutters_axe', 22),
   ('woodwards_hood', 163),
   ('woolen_cloak', 72),
   ('wraith_veil', 294),
@@ -3521,7 +3531,7 @@ begin
      or (select count(*) from public.hr_hunt_travel) <> 223
      or (select count(*) from public.hr_hunt_limits) <> 45
      or (select count(*) from public.hr_hunt_end_reasons) <> 21
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1383
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1393
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)

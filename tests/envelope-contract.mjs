@@ -801,7 +801,7 @@ const DB_MUTANTS = [
   ['party', 'public.hr_hunt_party_view(uuid,integer)', "'stamina_ms', case when v_r.user_id = p_user then", "'stamina_ms', case when true then"],
   ['party', 'public.hr_hunt_party_view(uuid,integer)', "'stamina_ms', case when v_r.user_id = p_user then", "'stamina_ms', case when false then"],
   ['hunt', 'public.hr_hunt_view(uuid)', "'taken', coalesce((t.taken->>'total')", "'taken', coalesce((t.taken->>'sum')"],
-  ['hunt', 'public.hr_first_kill_note()', 'cardinality(t.first_kills) < 16', 'false'],
+  ['hunt', 'public.hr_first_kill_note()', 'unnest(t.first_kills || substring(new.key from 17))', 'unnest(t.first_kills)'],
   ['gold_estimate', 'public.hr_gold_estimate_view(uuid,integer)', "jsonb_build_object('cost', public.hr_round_about", "jsonb_build_object('bill', public.hr_round_about"],
   ['hunt_bests', 'public.hr_hunt_bests_view(uuid,integer)', "'min_ms', (extract(", "'minms', (extract("],  ['depot', 'public.hr_depot_view(uuid,integer)', "'cap', public.hr_depot_cap(p_user),", "'capacity', public.hr_depot_cap(p_user),"],
   ['home', 'public.hr_home_view(uuid,integer)', "'rooms', coalesce((select jsonb_agg(", "'room_list', coalesce((select jsonb_agg("],

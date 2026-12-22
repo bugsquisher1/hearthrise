@@ -117,6 +117,9 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
   /* the party guide's share (lane/trait-reroll): bought with gold for one hunt, registered as lever guide.price; its luck stays under the
      flame's ceiling (FLAME.luckMaxPm) and its Level XP is read by the server's own bound */
   'group-sinks.js': [[/^GUIDES\.(tracker|drillmaster)\.(luckPm|xpPm)$/, 'what one share of a party guide gives its next hunt (lever guide.price, levers.mjs)']],
+  /* a ground's sealed cache (lane/hunt-drops-3, 1438): its pace, fee, coin offer and sealed sale in hours of the ground's wage, registered as lever
+     cache.price and read by the generated catalogue (1437) the server's verbs price from, never by a hunted cell's carriers */
+  'ground-caches.js': [[/^CACHE\.(everyHours|feeHoursPm|coinHoursPm|saleHoursPm)$/, 'a cache\'s pace, fee, coin offer and sealed sale in wage hours (lever cache.price, levers.mjs), priced by the server from 1437']],
   'bosses.js': [[/^BOSS_KINDS\.\*\.xpPpm$/,'a boss kind\'s stat row over its role (lever mon.boss-kinds, levers.mjs): the boss stat formula, what a boss is written to, like STAT_FORMULA']],
 });
 

@@ -17,6 +17,7 @@
 //                     it but this window, nothing spends it.
 // Every count a pocket shows, and every action reads (`items`, `qty`), is the server's: a fuel run's spend shows on the next settle.
 // ════════════════════════════════════════════════════════════════════════
+import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { bagOf, bagCapOf, goldOf, rulesOf, shopOf, equipmentOf, huntLootOf } from '../../../session/item-sections.js';
 import { settingsOf, analyzerOf } from '../../../session/hunt-sections.js';
 import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, saleTerms, namedFuelOf, outgrownIds, upgradeWanted, isSuperRare, cookOf } from '../../bag-model.js';
@@ -35,6 +36,7 @@ import { sharedView, setSharedView } from '../../../session/shared-view.js';
 import { holdAsks, askStands } from '../../armed-ask.js';
 import { uiIron } from '../../../render/ui-skin.js';
 import { groupOf, inGroup } from './iron-kinds.js';
+import { catShown } from '../kind-row.js';
 import { storeWords } from '../../intent-words.js';
 
 const SCRATCH = new WeakMap();
@@ -82,9 +84,10 @@ export function stateOf(ctx) {
   const cs = ctx.character;
   const items = bagOf(cs);
   const shop = shopOf(cs);
-  const prefs = prefsOf(cs);
   const sc = scratchOf(cs);
   const list = items || [];
+  /* a remembered Junk pick with no junk left reads All (bag-model.js catShown); setPref writes from prefsOf, never from this */
+  const saved = prefsOf(cs), prefs = Object.assign({}, saved, { cat: catShown(saved.cat, list) });
   /* A character with no marks yet starts with everything already in the bag seen:
      "new" means new since the player last looked, not "never marked". */
   const stored = seenOf(cs);
@@ -159,6 +162,8 @@ export function primaryOf(st, id) {
   if (barKind(id) && st.bar && barIndexOf(st.cs, id) < 0) return ['bar', t('prep.put_on_bar')];
   /* a named fuel burns alone in the Great Hearth (bury.js burnNamed) */
   if (namedFuelOf(id)) return ['hearth', t('hearth.burn')];
+  /* a ground's cache opens in town, its panel under the line (cache.js) */
+  if (cacheGroundOf(id)) return ['cache', t('bag.open_cache')];
   /* an outfit's bundle is USED (QA gate 2026-11-17: the strip offered only Sell for the Key Warden); once the server says the hero owns the
      outfit, the bundle is kept to sell or trade and Sell is its press */
   if (bundleOutfitOf(id) && !bundleUseBlock(st.cs, id)) return ['use', t('controls.use')];

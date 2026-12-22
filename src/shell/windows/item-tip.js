@@ -25,6 +25,7 @@ import { ITEMS } from '../../data/items.js';
 import { JEWEL_PERKS, perkWords } from '../../data/jewelry.js';
 import { imbueOfItem, imbueEffect } from '../imbue-words.js';
 import { imbueBandOf } from '../../data/imbue-rules.js';
+import { demandWords } from '../market-demand.js';
 
 const GAP = 10;
 
@@ -32,7 +33,8 @@ const GAP = 10;
  * The tooltip's HTML for one item.
  * @param {string} id
  * @param {{qty?:number, bid?:number|null, worn?:string|null, free?:boolean, locked?:boolean, rule?:string|null, offers?:object[], skills?:object, level?:number|null, ground?:string|null, piece?:object|null, equipment?:object|null,
- *   temper?:{itemLevel?:number, rank:number, seated?:boolean}|null, imbue?:{name:string, msLeft:number}|null}} o
+ *   temper?:{itemLevel?:number, rank:number, seated?:boolean}|null, imbue?:{name:string, msLeft:number}|null, want?:{each:number}|null}} o
+ *   want: another player's best Wanted for it ({ each }: src/shell/market-demand.js), said with the shop's price in the value line
  *   ground: the hunt id of the hero's ground (widgets/first-target.js heroGroundOf), for the line on what the piece does there
  *   piece: the bag's piece row when it holds one (src/shell/item-standing.js), for its step: a Rare or Signature names it. Its value
  *     line is the piece's own `sell` (src/session/piece-sections.js), never `bid`, which prices a plain stack of its base
@@ -113,6 +115,9 @@ export function tipHtml(id, o) {
   const piece = opt.piece && typeof opt.piece === 'object' ? opt.piece : null;
   const bid = piece ? piece.sell : opt.bid;
   const sale = saleWords(id);
+  /* A PLAYER WANTS IT (market release 1): another player's Wanted is its own row above the shop's Sell Price (label and value, CLAUDE.md §11) */
+  const want = opt.want && Number.isSafeInteger(opt.want.each) ? opt.want : null;
+  if (want) h += '<p class="hw-tip-line hw-tip-want is-row"><small>' + t('market.want_tip_k') + '</small>' + esc(demandWords(want.each)) + '</p>';
   if (bid !== undefined && bid !== null) {
     h += '<p class="hw-tip-line is-row"><small>' + t('panes.value') + '</small>' + esc(t('panes.the_shop_pays', { bid: gold(bid), gold: piece ? '' : ' ' + t('panes.each', { gold: opt.qty > 1 ? t('panes.for', { bid: gold(bid * opt.qty), qty: whole(opt.qty) }) : '' }) })) + '</p>';
   }

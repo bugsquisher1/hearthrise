@@ -30,7 +30,7 @@ import { whole, gold } from '../../../render/format.js';
 import { closeFloatMenu } from '../float-menu.js';
 import { stateOf, scratchOf } from './state.js';
 import { huntOf } from '../../../session/hunt-sections.js';
-import { carryHtml } from './slot-doors.js';
+import { carryHtml, patchCacheLine } from './slot-doors.js';
 import { dollHtml, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, fitDoll, dollLeast, pieceStripHtml, patchPieceStrip } from './doll.js';
 import { toolbarHtml, gridHtml, toolsHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
 import { advancedHtml, patchAdvanced } from './advanced.js';
@@ -39,6 +39,8 @@ import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
 import { moreHtml } from '../../more.js';
 import { uiIron } from '../../../render/ui-skin.js';
+import { demandOpened, askDemand } from '../../market-demand.js';
+import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { bodyLoader } from '../../body-loader.js';
 import { lazySheet } from '../../lazy-sheet.js';
 
@@ -50,6 +52,7 @@ const IRON = bodyLoader(new URL('./iron.js', import.meta.url).href + new URL(imp
 export function renderInventory(ctx) {
   const g = ctx.glyphs;
   if (ctx.character) commitSeen(ctx.character);
+  demandOpened(ctx.character, 'bag');
   if (uiIron(ctx.doc)) {
     return '<div class="hw-inv iv" tabindex="0" data-hs-act="inv" aria-label="' + t('satchel.inventory') + '"' + (IRON.body ? ' data-iv>' + IRON.body.ironHtml(g)
       : '><p class="hh-empty is-on iv-wait" role="status"></p>') + '</div>';
@@ -207,6 +210,8 @@ renderInventory.patch = function patchInventory(body, ctx) {
   const st = stateOf(ctx), want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('inventory') : null;
   if (want === 'bag' || want === 'hunt') st.sc.tab = want;   // the tab the last hero's bag stood on (../../start-open.js)
   if (st.unmarked && st.loaded && st.items.length) commitSeen(st.cs, st.items.map((r) => r.id));
+  /* what other players want of the bag and the free Rares: one read an opening (market-demand.js) */
+  if (st.loaded) askDemand(st.cs, 'bag', st.items.map((r) => r.id), piecesOf(st.cs) ? freePiecesOf(st.cs).map((p) => p.id) : []);
   const root = body.querySelector('.hw-inv');
   if (root.classList.contains('iv')) { patchIron(root, st, ctx, () => renderInventory.patch(body, ctx)); return; }
   patchToolbar(root, st, ctx);
@@ -217,6 +222,7 @@ renderInventory.patch = function patchInventory(body, ctx) {
   patchSlotLine(root, st, ctx);
   patchPieceStrip(root, st, ctx);
   patchTools(root, st, ctx);
+  patchCacheLine(root, st, ctx);
   patchAdvanced(root, st, ctx);
   cls(root, 'is-pending', st.sc.pending);
   fitNow(root);
@@ -239,6 +245,7 @@ function patchIron(root, st, ctx, repaint) {
   }
   if (!root.hasAttribute('data-iv')) { root.innerHTML = IRON.body.ironHtml(ctx.glyphs); root.setAttribute('data-iv', ''); }
   IRON.body.foldMore(root);
+  patchCacheLine(root, st, ctx);
   IRON.body.patchIronBag(root, st, ctx, overBagWords);
   cls(root, 'is-pending', st.sc.pending);
   fitNow(root, repaint);

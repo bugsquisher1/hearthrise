@@ -14,7 +14,7 @@
 // mutant-anchors: src/core/temper-steps.js src/core/carry-over.js src/core/hunt/danger.js src/core/member.js src/core/trades.js src/core/hunt/amount.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
-//   TS-1  RANKS BY LEVEL: rank r opens at Level 40r, at most 5 (D-2)
+//   TS-1  RANKS BY LEVEL: rank 1 opens at Level 15 (firstAt, lane/temper-early), rank r >= 2 at Level 40r, at most 5 (D-2)
 //   TS-2  THE PRICES (21 section 2.2's table at item Level 60, wage 16,365): weapon rank 1 is 0.52 h (8,510 gold, half in kits); a whole
 //         kit's rank 1 is 2.6 h; the re-seat is 0.35 of the ranks' price at the new item Level (D-3)
 //   TS-3  THE SEAT is the server's (hr_temper_steps_of; 1063-flame-temper.sql §7 (c) unseats on a higher tier and re-seats)
@@ -40,7 +40,7 @@ async function pure(base) {
     imp('src/core/trades.js'), imp('src/data/temper.js'), imp('src/data/trades.js'), imp('src/core/hunt/amount.js')]);
   const out = [], ITEMS = items.ITEMS, W = dd.GEAR_STEPS.slotPm;
   /* TS-1 */
-  if ([0, 39, 40, 79, 80, 120, 160, 199, 200, 999].map(T.rankCapAt).join() !== '0,0,1,1,2,3,4,4,5,5') out.push('TS-1 ranks do not open at 40, 80, 120, 160, 200');
+  if ([0, 14, 15, 39, 40, 79, 80, 120, 160, 199, 200, 999].map(T.rankCapAt).join() !== '0,0,1,1,1,1,2,3,4,4,5,5') out.push('TS-1 ranks do not open at 15, 80, 120, 160, 200');
   /* TS-2 */
   if (T.rankMilliHours('weapon', 1) !== 520 || T.rankMilliHours('ring1', 1) !== 130) out.push('TS-2 rank 1 is not 0.52 h on a weapon and 0.13 h on a ring');
   const q = T.rankQuote('weapon', 1, 60);
@@ -108,7 +108,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['ranks open every 20 Levels', 'src/core/temper-steps.js', 'return Math.min(T.ranks, Math.floor(whole(level) / T.rankEvery));', 'return Math.min(T.ranks, Math.floor(whole(level) / 20));'],
+  ['ranks open every 20 Levels', 'src/core/temper-steps.js', 'return L < T.firstAt ? 0 : Math.min(T.ranks, Math.max(1, Math.floor(L / T.rankEvery)));', 'return L < T.firstAt ? 0 : Math.min(T.ranks, Math.max(1, Math.floor(L / 20)));'],
   ['the fee is the whole price', 'src/core/temper-steps.js', 'fee: Math.ceil((mh * (1000 - T.kitSharePm) * w) / 1000000),', 'fee: Math.ceil((mh * 1000 * w) / 1000000),'],
   ['slot weights ignored in the price', 'src/core/temper-steps.js', 'return Math.ceil((T.hoursPm * SLOTS.length * GEAR_STEPS.slotPm[slot] * r) / (1000 * RANK_SUM));', 'return Math.ceil((T.hoursPm * r) / RANK_SUM);'],
   ['the re-seat costs the whole ranks', 'src/core/temper-steps.js', 'Math.ceil((mh * T.carryPm * wage(whole(itemLevel) || 1)) / 1000000)', 'Math.ceil((mh * 1000 * wage(whole(itemLevel) || 1)) / 1000000)'],

@@ -11,6 +11,8 @@
 //   II-3  the Combat rows add up what the worn set adds; Item Level is the worn gear's mean (a Rare's own, Temper's raise), none worn is null
 //   II-4  a window let go near an edge docks there, anywhere else stays; the left dock stands beside the party's cards and under the hunt's bar
 //   II-5  the words: with the switch off every shared line is today's; with it on it is the brief's, and each is a real line in three languages
+//   II-6  at 1366 the bag and Storage it is opened from both stay open, inside the World, their frames lapping at most IRON_LAP; a placed
+//         window takes its short form to clear the action bar, and lies over it only where even that cannot
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron inventory - its tabs, its sums, its docks and its words
 // ci-run: node tests/iron-inventory.mjs
@@ -24,6 +26,9 @@ import * as Kinds from '../src/shell/windows/inventory/iron-kinds.js';
 import * as Sums from '../src/shell/windows/inventory/iron-sums.js';
 import * as Place from '../src/shell/iron-place.js';
 import * as Words from '../src/shell/windows/inventory/iron-words.js';
+import { createWindowManager } from '../src/shell/window-manager.js';
+import { IRON_LAP } from '../src/shell/iron-sizes.js';
+import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { t } from '../src/render/player-text.js';
 
 const ids = Object.keys(ITEMS), junk = ids.filter((id) => kindOf(id) === 'junk');
@@ -68,6 +73,16 @@ export function checks(o = {}) {
       page(true); must('II-5', tw(key, V) === t(own, V), key + ' with the switch on says ' + tw(key, V));
     }
   } finally { globalThis.document = was; }
+  /* II-6 (a 1366 screen's World is 1348 wide) */
+  for (const [w, a, b] of [[1348, 'storage', 'inventory'], [1348, 'inventory', 'storage'], [1262, 'storage', 'inventory']]) {
+    const wm = (o.wm || createWindowManager)({ windows: SHELL_WINDOWS, isPhone: () => false, world: () => ({ width: w, height: 690 }), reducedMotion: () => true, schedule: () => {}, iron: () => true, stack: () => false });
+    wm.open(a); wm.open(b);
+    const at = wm.layout().filter((x) => x.right !== undefined && x.right !== null).map((x) => ({ id: x.id, r: x.right, w: x.width })).sort((x, y) => x.r - y.r);
+    const say = b + ' opened beside ' + a + ' at ' + w + ' leaves ' + JSON.stringify(at);
+    must('II-6', wm.openIds().includes(a) && wm.openIds().includes(b) && at.length === 2, say);
+    if (at.length === 2) must('II-6', at[1].r + at[1].w <= w && at[0].r + at[0].w - at[1].r <= IRON_LAP, say);
+  }
+  must('II-6', P.roomOver(134, 583, 378) === 449 && P.roomOver(300, 583, 378) === Infinity, 'a placed window over the action bar: ' + P.roomOver(134, 583, 378) + ', ' + P.roomOver(300, 583, 378));
   return bad;
 }
 
@@ -87,6 +102,8 @@ function selftest() {
   say(red({ leftDock: (e, g, panels, bar) => Place.leftDock(e, g, [], bar) }, 'II-4'), 'II-4: a left dock over the party is red');
   say(red({ tw: (k, v) => t(Words.IRON_WORDS[k] || k, v) }, 'II-5'), 'II-5: the new words with the switch off are red');
   say(red({ tw: (k, v) => t(k, v) }, 'II-5'), 'II-5: today\'s words with the switch on are red');
+  say(red({ wm: (c) => createWindowManager({ ...c, world: () => ({ width: c.world().width - 100, height: 690 }) }) }, 'II-6'), 'II-6: a bag that closes the Storage it was opened from is red');
+  say(red({ roomOver: () => Infinity }, 'II-6'), 'II-6: a placed window over the action bar is red');
   console.log(n ? `iron-inventory selftest: ${n} FAILED` : 'iron-inventory selftest: ok');
   return n ? 1 : 0;
 }
@@ -96,7 +113,7 @@ try {
   else {
     const bad = checks();
     for (const b of bad) console.log('  ✗ ' + b);
-    console.log(bad.length ? `iron-inventory: ${bad.length} problem(s)` : '✓ iron-inventory: every item has one tab, the junk sale spares locks and gear, the worn set adds up, and the docks clear the HUD');
+    console.log(bad.length ? `iron-inventory: ${bad.length} problem(s)` : '✓ iron-inventory: every item has one tab, the junk sale spares locks and gear, the worn set adds up, the docks clear the HUD, and Storage keeps its bag');
     process.exitCode = bad.length ? 1 : 0;
   }
 } catch (e) { console.error('iron-inventory: harness error: ' + (e && e.stack ? e.stack : e)); process.exitCode = 2; }

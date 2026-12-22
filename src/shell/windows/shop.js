@@ -64,7 +64,7 @@ import { holdAsks, leaveAsks } from '../armed-ask.js';
 import { moreHtml, showMore } from '../more.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { sellPiece } from '../../session/piece-intents.js';
-import { pieceName, traitWords, standingWord, nameWithTraits } from '../piece-words.js';
+import { pieceName, traitWords, standingWord, nameWithTraits, levelWords } from '../piece-words.js';
 import { paneDoor } from '../window-door.js';
 import { uiIron } from '../../render/ui-skin.js';
 
@@ -300,8 +300,8 @@ export function pieceSales(cs) {
     why: p.sell === null ? t('bag.piece_store_none') : sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null })) };
 }
 
-/** A Rare's line on the Sell tab: its Traits, then its item Level, said only above 0 (critic 2026-12-21 P2-5: a starter base read "Item Level 0"). Pure. */
-export const pieceLine = (p) => [traitWords(p), p.il > 0 ? t('item.piece_item_level', { level: whole(p.il) }) : ''].filter(Boolean).join(' · ');
+/** A Rare's line on the Sell tab: its Traits, then its real item Level (piece-words.js levelWords), never "Item Level 0" (critic 2026-12-21 P2-5). Pure. */
+export const pieceLine = (p) => [traitWords(p), levelWords(p)].filter(Boolean).join(' · ');
 
 /* A piece's sale asked for that no longer stands as asked (sold, worn or listed elsewhere, or the server's price moved): asked again. */
 const pieceMoved = (ask, sales) => { const s = sales.pieces.find((x) => x.piece.id === ask.piece); return !s || s.why !== null || s.price !== ask.total; };

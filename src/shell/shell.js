@@ -43,8 +43,11 @@ import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron } from
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
-import { mountClickShield } from './click-shield.js'; import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
+import { mountClickShield } from './click-shield.js';
+import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
 import { pathShows } from '../session/path-sections.js';
+import { switchOn } from '../session/player-switch.js';
+import { STACK_WINDOWS } from '../data/the-path.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
@@ -58,7 +61,8 @@ import { mountContextMenu } from './context-menu.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
 import { followTalentAsk } from './talent-ask.js';
-import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js'; import { openEnd, standOver } from './last-stand.js';
+import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
+import { openEnd, standOver } from './last-stand.js';
 import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
 import { pressWindow } from './window-drag.js';
 import { leftDockOf } from './iron-place.js';
@@ -129,6 +133,7 @@ export function mountShell(root, o) {
     schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
     keyable: (id) => pathShows(ctx.peers(), ctx.account)(id),   // read on a key press, after ctx is built below: one list of heroes, ctx.peers
+    stack: () => switchOn(ctx.peers(), STACK_WINDOWS),   // Settings Keep several windows open; off, one window at a time (Tyler 2026-12-20)
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
   const hud = createShellHud({ host, opts, wm, phoneMq }), focus = createWindowFocus({ doc, wm, layer, boxes: [shell, screen] });
@@ -509,7 +514,7 @@ export function mountShell(root, o) {
     const t = e.target.closest('[data-hs-open],[data-hs-close],[data-hs-wreset]');
     if (!t) return;
     if (t.hasAttribute('data-hs-open')) { if (!again(e)) wm.toggle(t.getAttribute('data-hs-open')); }
-    else if (t.hasAttribute('data-hs-close')) wm.close(t.getAttribute('data-hs-close'));
+    else if (t.hasAttribute('data-hs-close')) wm.dismiss(t.getAttribute('data-hs-close'));
     else { hud.reset(); for (const r of wm.rows()) if (r.home || r.keepsPlace) places.write(r.id, null); wm.goHome(); }
   }
   /* A range reports on `input` (live), a checkbox on `change`: one write per gesture. */

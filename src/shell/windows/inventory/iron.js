@@ -26,6 +26,7 @@ import { huntOf } from '../../../session/hunt-sections.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord } from '../../piece-words.js';
+import { patchNeed } from './pockets.js';
 import { upgradeLineHtml } from '../../widgets/upgrade-line.js';
 import { huntLoot } from './state.js';
 import { DOLL, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, stackPieces } from './doll.js';
@@ -34,13 +35,14 @@ import { planCopyHtml } from './plan-copy.js';
 import { ringPaneHtml, patchRing } from './key-ring.js';
 import { advancedHtml, patchAdvanced } from './advanced.js';
 import { elsewhereHtml } from './elsewhere.js';
-import { carryHtml } from './slot-doors.js';
+import { carryHtml, cacheLineHtml } from './slot-doors.js';
 import { selectedIds } from './selection.js';
 import { standHtml, patchStand } from './stand.js';
 import { sumsHtml, patchSums } from './iron-sums.js';
 import { itemHtml, patchItem, gemOf } from './iron-item.js';
 import { IRON_CATS, groupCounts, junkIds } from './iron-kinds.js';
 import { rareSlotHtml, patchRareSlot } from './rare-slot.js';
+import { roomOver } from '../../iron-place.js';
 
 /** The bag's sockets a row, and the rows in view (iron-inventory.css draws the same two). */
 export const COLS = 8;
@@ -69,6 +71,7 @@ export function ironHtml(g) {
     + '<ul class="hw-pockets" role="listbox" aria-label="' + t('satchel.bag') + '" aria-multiselectable="true"></ul></div><p class="hh-empty hw-none"></p>' + elsewhereHtml() + '</section>'
     + huntPaneHtml() + ringPaneHtml() + '</div>'
     + '<div class="iv-over iv-slot ik-panel">' + CLOSE('slot') + slotLineHtml() + '</div>'
+    + '<div class="iv-over iv-cache ik-panel">' + CLOSE('item-close') + cacheLineHtml() + '</div>'
     + '<div class="iv-over iv-adv ik-panel">' + CLOSE('advanced-close') + advancedHtml() + '</div>'
     + '<div class="iv-says"><p class="hw-why hw-over"></p>' + bulkHtml(true) + '</div></section></div>'
     + '<div class="iv-foot"><i class="iv-coin" aria-hidden="true"></i><b class="hw-gold ik-gold"></b>' + IK.vdiv() + '<span class="hw-captext"></span>' + IK.vdiv()
@@ -86,7 +89,7 @@ function rareCells(st) {
 }
 
 const pieceCell = (g, p) => '<li class="hw-pocket ik-sock r-' + (p.rarity === 'signature' ? 'unique' : p.rarity === 'very_rare' ? 'epic' : 'rare') + '" role="option" tabindex="0" data-hs-act="piece-open" data-item="' + esc(p.base)
-  + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(g, p) + '</span><b class="hw-count"></b></li>';
+  + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(g, p) + '</span><b class="hw-count"></b><small class="hw-barkey hw-need"></small></li>';
 
 /* The sockets with nothing in them: every space the server's cap leaves on All (grid.js freeSpaces), else enough to finish the view. */
 function empties(st, filled, form) {
@@ -103,7 +106,7 @@ function patchCells(root, st, ctx, rare) {
   patchBagCells(root, st, ctx, list, {
     piece: (p) => element(ctx.doc, pieceCell(ctx.glyphs, p)),
     patchPiece: (li, p) => {
-      const n = rare.n.get(p.id), words = standingWord(p) + ' ' + pieceName(p) + (n > 1 ? ' ×' + n : '');
+      const n = rare.n.get(p.id), words = standingWord(p) + ' ' + pieceName(p) + (n > 1 ? ' ×' + n : '') + patchNeed(li, st.cs, p.base);
       text(li.querySelector('.hw-count'), n > 1 ? String(n) : '');
       attr(li, 'aria-label', words);
     },
@@ -145,8 +148,8 @@ function patchFoot(root, st, ctx, overWords) {
   attr(root.querySelector('[data-hs-act="sort-value"]'), 'aria-pressed', String(st.prefs.sort === 'value'));
   prop(root.querySelector('[data-hs-act="advanced"]'), 'checked', st.prefs.advanced);
   const junk = root.querySelector('[data-hs-act="sell-junk"]');
-  prop(junk, 'hidden', st.sc.tab !== 'bag' || !junkIds(st.items, st.rules).length);
-  prop(junk, 'disabled', st.sc.pending || !st.shop);
+  prop(junk, 'hidden', st.sc.tab !== 'bag' || !st.shop || !junkIds(st.items, st.rules).length);
+  prop(junk, 'disabled', st.sc.pending);
 }
 
 /** Paint everything from the server's sections. `overWords`: index.js overBagWords. */
@@ -163,6 +166,7 @@ export function patchIronBag(root, st, ctx, overWords) {
   const line = root.querySelector('.iv-slot');
   cls(line, 'is-on', !!sc.slot);
   attr(line.querySelector('.ik-cell'), 'data-slot', sc.slot || null);
+  cls(root.querySelector('.iv-cache'), 'is-on', !!sc.cache);
   patchTools(root, st, ctx);
   patchItem(root, st);
   /* one stack picked is the panel's: the selection's own line stands from two */
@@ -179,10 +183,15 @@ export function fitIronBag(root, repaint) {
   const was = root.getAttribute('data-form') || 'full';
   const cap = parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity;
   const need = frame.offsetHeight - body.clientHeight + root.scrollHeight + (was === 'short' ? extraOf(root) : 0);
-  const want = need > cap + 1 ? 'short' : 'full';
+  const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';
   if (want === was && root.hasAttribute('data-form')) return;
   root.setAttribute('data-form', want);
   if (want !== was) repaint();
+}
+/* the room a placed window has over the action bar (../../iron-place.js roomOver); a docked one is capped by the shell */
+function roomOverBar(frame, short) {
+  const bar = frame.classList.contains('is-floating') && frame.ownerDocument.querySelector('[data-hs-widget="action-bar"]');
+  return bar ? roomOver(frame.getBoundingClientRect().top, bar.getBoundingClientRect().top, short) : Infinity;
 }
 /* the px two more rows take, read off the sockets drawn */
 function extraOf(root) {

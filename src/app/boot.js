@@ -15,13 +15,11 @@
 //          character (src/app/world-pane.js); one alert centre for the account
 //          (src/shell/alerts.js) watches every open character
 //
-// Which open character is shown is AccountSession.viewed, a view pointer; a
-// switch remounts only the pane; the shown character streams live and the others play on the server (a plain
-// read a minute, CharacterSession.setViewed). A reload signs back in from the stored session and
-// reopens the heroes this tab had open, showing the one it showed (AccountSession.lastOpen, the tab
-// store; designer 10-30 #8: a hero picked once is never picked again by hand), as far as the server
-// still loads them: a shown hero it no longer holds does not load, and the characters screen is drawn
-// instead. A fresh tab reopens the heroes this device played last (critic 2026-12-21 P2-11); a sign-in and a sign-out start at the list.
+// The shown character is AccountSession.viewed, a view pointer: a switch remounts only the pane; it streams live and the others play
+// on the server (a plain read a minute, CharacterSession.setViewed). A reload signs back in from the stored session and reopens the
+// heroes this tab had open, the shown one shown (AccountSession.lastOpen; designer 10-30 #8: a hero picked once is never picked again
+// by hand), while the server still loads them; else the characters screen. A fresh tab reopens the heroes this device played last
+// (critic 2026-12-21 P2-11); a sign-in and a sign-out start at the list.
 //
 // THE CLOSED GAME: the server refuses a non-allowlisted account (403
 // hr_closed); the first such answer replaces everything with the closed notice
@@ -36,10 +34,10 @@
 // retried in the background.
 //
 // A LOGIN THE AUTH SERVER COULD NOT RENEW (audit 2026-12-17 client #1: an expired token and no network at boot drew the sign-in
-// form over a login that was still good): auth.unreachable() says the stored login is kept, so the page shows Reconnecting, asks
-// again (src/net/retry.js: backed off, at once when the browser is online again, or as soon as supabase-js renews it by itself,
-// onChange 'refreshed'), and goes on to the game with no password. A login the auth server refused is over: the sign-in form.
-// A stored login still being renewed after RECONNECT_SHOW_MS shows the same screen while it waits.
+// form over a good login): auth.unreachable() keeps the stored login, so the page shows Reconnecting, asks again (src/net/retry.js:
+// backed off, at once when the browser is back online, or when supabase-js renews it itself, onChange 'refreshed') and goes on to
+// the game with no password. A refused login is over: the sign-in form. A login still renewing after RECONNECT_SHOW_MS shows the
+// same screen while it waits.
 //
 // ANOTHER ACCOUNT SIGNED IN ON THIS DEVICE (another tab; src/net/auth.js 'switched'): the page
 // plays ONE account, so it reloads as the one the device now holds. Until it has, the account's

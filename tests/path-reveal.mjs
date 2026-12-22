@@ -4,8 +4,9 @@
 //
 //   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book, Friends and the Town menu's Shop and Tamsin's
 //         tally, and not Work, Storage, Market, Farm, House, Party or Clan (Friends from the start: fit bar C7)
-//   PR-2  each step opens exactly its windows: the first hunt's end and Level 5 give Storage, a party gives Party and Clan,
-//         Level 6 gives Work, Farm and House, Level 10 gives the Market. Leaderboards from Level 1
+//   PR-2  each step opens exactly its windows: the first hunt's end and Level 5 give Storage, Level 5 the Market (the Weighhouse,
+//         market release 1: hunt-tutorial.js WEIGHHOUSE_LEVEL), a party gives Party and Clan, Level 6 gives Work, Farm and House.
+//         Leaderboards from Level 1
 //   PR-3  fail open: a hero whose Level the server has not told hides nothing, and a window no Path row opens is always shown
 //   PR-4  every launcher window is either opened by a Path row or deliberately always shown, so a new window can't be left out
 //   PR-5  Settings Show every window shows them all, and its residue field is allowlisted
@@ -14,7 +15,7 @@
 //         and never the Levels (qa-mid-1211: "Party +20" stood in the Level column, a figure no hero has)
 //
 //   PR-8  a party invite waiting at Level 2 shows the Party window, where it is answered, and only while it waits (fit bar C7)
-//   PR-9  the Market opens where the server's gate does (hr_market_eligible): a hero under Level 10 whose company holds a MAKING trade at its
+//   PR-9  the Market opens where the server's gate does (hr_market_eligible): a hero under Level 5 whose company holds a MAKING trade at its
 //         bench level (30) sees the Weighhouse; one level short, or a gathering trade however high, does not (EA fit pass, lane/market-reach)
 //   PR-10 a clan joined or inviting the account (social-session.js clanDoor) shows the Clan at Level 1 and nothing else; without it the
 //         Path's own reveal stands (first-hour audit 2026-12-18). Its planted defects are tests/chat-social.mjs CN-4's
@@ -64,9 +65,9 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
     const gained = [...s].filter((w) => !base.has(w)).sort();
     check('PR-2', JSON.stringify(gained) === JSON.stringify([...adds].sort()), name + ' adds exactly ' + adds.join(', ') + ' (got ' + gained.join(', ') + ')');
   };
-  step('Level 5', hero({ level: 5 }), ['storage', 'hunt-party', 'clan']);
+  step('Level 5', hero({ level: 5 }), ['storage', 'hunt-party', 'clan', 'market']);
   step('a party seat at Level 2', hero({ level: 2, party: true }), ['hunt-party', 'clan']);
-  step('Level 6', hero({ level: 6 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house']);
+  step('Level 6', hero({ level: 6 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house', 'market']);
   step('a trade job at Level 3', hero({ level: 3, job: true }), ['skills-trade', 'farm', 'house', 'market']);
   step('Level 10', hero({ level: 10 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house', 'market']);
   step('Level 16', hero({ level: 16 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house', 'market']);

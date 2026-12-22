@@ -29,12 +29,12 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { primaryOf, confirmWords, sellCatIds, huntLoot, eatBlock, sameAsWorn } from './state.js';
-import { LOOT_CHOICES, planBlock, dispatchBlock } from '../../loot-dispatch.js';
+import { LOOT_CHOICES, choicesFor, planBlock, dispatchBlock } from '../../loot-dispatch.js';
 import { pocketHtml, patchCount, patchNeed } from './pockets.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { elsewhereHtml, patchElsewhere } from './elsewhere.js';
-import { kindPickHtml, kindRowHtml, patchKinds } from '../kind-row.js';
+import { kindPickHtml, kindRowHtml, patchKinds, kindsHeld } from '../kind-row.js';
 import { ringTabHtml, ringPaneHtml, patchRing } from './key-ring.js';
 import { buryLine, jobLinkOf, namedBlock, cookTarget } from './bury.js';
 import { gotoKey } from '../../goto.js';
@@ -45,12 +45,13 @@ import { storeAwayWords } from '../../storage-model.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { t } from '../../../render/player-text.js';
-import { tw } from './iron-words.js';
+import { ironOn, tw } from './iron-words.js';
 import { selectedIds, selectionWords, lockLabel } from './selection.js';
 import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
+import { cacheLineHtml } from './slot-doors.js';
 
 /* The This hunt row's choices: the three plans, then the pickup filter (loot-dispatch.js). */
-const RULE_OPTIONS = '<optgroup label="Loot plan">' + LOOT_CHOICES.filter((c) => c[2] === 'plan').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('')
+const RULE_OPTIONS = (ironOn() ? '<optgroup label="' + tw('satchel.loot_plan') + '">' : '<optgroup label="Loot plan">') + LOOT_CHOICES.filter((c) => c[2] === 'plan').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('')
   + '</optgroup><optgroup label="On pickup">' + LOOT_CHOICES.filter((c) => c[2] === 'pickup').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('') + '</optgroup>';
 /* The keys actions.js and selection.js read are listed behind the window's ? (src/data/shell-windows.js helpKeys, the bag.key_* rows). */
 
@@ -100,6 +101,7 @@ export const bagToolsHtml = () => '<div class="hw-tools"><button type="button" c
 
 export function toolsHtml(g) {
   return pickHtml(g)
+    + cacheLineHtml()   /* a picked cache's panel (slot-doors.js) */
     + upgradeLineHtml()
     + bulkHtml()
     /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses */
@@ -157,7 +159,7 @@ export function patchToolbar(root, st, ctx) {
   const q = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== q) prop(q, 'value', st.sc.query);
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', st.prefs.sort);
-  patchKinds(root, st.prefs.cat);
+  patchKinds(root, st.prefs.cat, kindsHeld(st.items));
   cls(root.querySelector('.hw-catpick'), 'is-off', st.sc.tab !== 'bag');
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === st.sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === st.sc.tab);
@@ -349,14 +351,16 @@ function patchHuntPane(root, st, ctx) {
     patch: (li, l) => {
       const inBag = st.qty.get(l.item) || 0;
       /* a plan the server refuses for this item (its starting kit, no shop price) is off, its reason on the row's line */
-      const offWhy = [...new Set(LOOT_CHOICES.map(([v]) => planBlock(l.item, v, bids, inBag > 0)).filter(Boolean))].join(' ');
+      const offWhy = [...new Set(choicesFor(l.item).map(([v]) => planBlock(l.item, v, bids, inBag > 0)).filter(Boolean))].join(' ');
       text(li.querySelector('.hw-loot-got'), t('satchel.loot_got', { vcount: whole(l.count) }));
       text(li.querySelector('.hw-loot-held'), t('satchel.loot_held', { inBag: whole(inBag) }));
       text(li.querySelector('.hw-loot-why'), [withNeed(st.cs, l.item), offWhy].filter(Boolean).join('. '));
       const sel = li.querySelector('select');
       if (st.rules) prop(sel, 'value', st.rules.loot[l.item] || 'keep');
       prop(sel, 'disabled', st.sc.pending || !st.rules);
-      for (const o of sel.options) { const why = planBlock(l.item, o.value, bids, inBag > 0); prop(o, 'disabled', !!why); attr(o, 'title', why || null); }
+      /* the open plans stand on a cache's row alone (loot-dispatch.js choicesFor) */
+      const mine = new Set(choicesFor(l.item).map((c) => c[0]));
+      for (const o of sel.options) { const why = planBlock(l.item, o.value, bids, inBag > 0); prop(o, 'hidden', !mine.has(o.value)); prop(o, 'disabled', !!why || !mine.has(o.value)); attr(o, 'title', why || null); }
       /* a stack that only pays coin (what Sell all junk sells): the row the coach's "Decide once" rings, never the
          Bones a skill trains on (played 2026-10-25: the first row, Bones, was ringed for "Sell at the shop") */
       attr(sel, 'data-coin', coin.has(l.item) ? '' : null);

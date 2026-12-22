@@ -127,6 +127,8 @@ export const WORK_TEXT = Object.freeze({
   job_day_used: 'No job time left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
+  /* an imbuement's job: what it will do for this hero, before it is made (shell/imbue-words.js imbueJobLine) */
+  job_imbue: '{effect} for {hours} hours of hunting. Putting it on costs {fee}',
   /* a kit's try lands {per} of its goods (QA pass 9: "each" beside "Makes about 1,095" had no unit): "Uses 1 Raw Shrimp per 146 Cooked Shrimp" */
   job_inputs_kit: 'A batch of {per} {item} uses {list}',
   /* where the goods went (QA pass 7: cooked food sat in Storage while hunt prep said none left) */

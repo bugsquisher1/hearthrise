@@ -79,7 +79,7 @@ export function fitDocked(layer, bars, gap, hunt = null) {
     let over = false;
     /* under ?ui=iron an L window (a map or a board) rises over the bar in town whenever its content needs the room; an S or M window stands
        above it and fits its content to that room (play-test 2026-12-21 P1-1: the Hunt Report and the bag covered the bar's right half; the
-       bag recomposes instead, inventory/fit-iron.js); in a hunt nothing rises, as ever */
+       bag recomposes instead, inventory/iron.js); in a hunt nothing rises, as ever */
     const rise = w.classList.contains('is-rise') || (ironRoot(w) && w.classList.contains('is-size-l'));
     if (cap !== null && !hunt && overBar(cap, Infinity, rise)) {
       /* what it needs: its height with no cap and no trims (the frame's own CSS still holds it inside the World) */

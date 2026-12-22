@@ -31,9 +31,10 @@ export function groupCounts(items) {
 /** The junk a player still holds, for the one press that sells it (a locked stack is never named). Pure. */
 export const junkIds = (items, rules) => items.filter((r) => kindOf(r.id) === 'junk' && !(rules && rules.locked.has(r.id))).map((r) => r.id);
 
-/** Under ?ui=iron (st.group) a slot's list and Advanced view lie over the bag: a tab or a search shows the bag again. */
+/** Under ?ui=iron (st.group) a slot's list, a cache's offers and Advanced view lie over the bag: a tab or a search shows the bag again. */
 export function bagShows(st, setPref) {
   if (!st.group) return;
   st.sc.slot = null;
+  st.sc.cache = null;
   if (st.prefs.advanced) setPref(st.cs, 'advanced', false);
 }

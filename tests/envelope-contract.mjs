@@ -304,7 +304,7 @@ function contract(R, cs, body, tl) {
   const tp = R.IS.temperStepsOf(cs), tps = body.temper_steps;
   need('temper_steps', !!tp && !!tps && !!tp.weapon && Object.keys(tp).length === Object.keys(tps).length
     && Object.entries(tps).every(([k, v]) => !!tp[k] && tp[k].rank === v.rank && tp[k].cap === v.cap && tp[k].seated === (v.seated === true) && tp[k].nextAt === v.next_at)
-    && tp.weapon.rank === 0 && tp.weapon.cap === 0 && tp.weapon.nextAt === 40,
+    && tp.weapon.rank === 0 && tp.weapon.cap === 1 && tp.weapon.nextAt === 15,
     'temperStepsOf yields ' + JSON.stringify(tp) + ' from ' + JSON.stringify(tps));
   /* Imbuements are ON (1136-imbue-live.sql, lane/imbue-live): the server projects the section and its readers yield it: nothing worn yet
      (imbuesOf null), a fee for each imbuement whose slot wears a piece, each its band's own (src/core/imbue.js applyFee: the price

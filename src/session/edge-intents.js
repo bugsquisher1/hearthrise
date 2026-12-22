@@ -27,7 +27,9 @@
 // market_buy's `max_each` can only refuse; `shown`, the gold shown, too). edgeBody refuses an unknown verb or
 // field rather than drop it, so a typo is loud, never silent. The piece verbs (1271-market-pieces.sql) are the market's
 // too: market_piece_list's `ask` is the same seller's price for their own piece (bounded by the server's band), market_piece_buy's
-// `max` can only refuse (the buyer pays the locked listing's ask).
+// `max` can only refuse (the buyer pays the locked listing's ask). A Wanted (a buy order: market_want_place, market_want_piece_place) is
+// the buyer's own price for what they want, the mirror of the seller's ask: `max_each` / `max` is what the server holds from the buyer's
+// purse and what a seller who fills it is paid, bounded by the server's band like an ask.
 // tests/client-intent-surface.mjs pins this table and MARKET_FIELDS (IS-5): a
 // new verb or field is a reviewed edit there as well as here.
 // ════════════════════════════════════════════════════════════════════════
@@ -56,6 +58,12 @@ export const EDGE_INTENTS = Object.freeze({
   market_piece_list: Object.freeze(['market']),
   market_piece_buy: Object.freeze(['market']),
   market_pieces: Object.freeze(['market']),
+  /* Wanted (buy orders): a Wanted for a stack or a piece, its cancel, and the two demand reads (other accounts' orders only). */
+  market_want_place: Object.freeze(['market']),
+  market_want_piece_place: Object.freeze(['market']),
+  market_want_cancel: Object.freeze(['market']),
+  market_wants: Object.freeze(['market']),
+  market_piece_wants: Object.freeze(['market']),
   /* The Game Master's stop (hr-accrue gm-stop.js): which hero, and why. The server refuses it to everyone without the server-written row. */
   gm_stop: Object.freeze(['gm']),
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out, by slot; the server picks every piece. */
@@ -72,6 +80,11 @@ export const MARKET_FIELDS = Object.freeze({
   market_piece_list: Object.freeze(['piece', 'ask']),
   market_piece_buy: Object.freeze(['listing', 'max']),
   market_pieces: Object.freeze(['slot', 'rarity', 'after', 'limit']),
+  market_want_place: Object.freeze(['item', 'qty', 'max_each']),
+  market_want_piece_place: Object.freeze(['slot', 'traits', 'min_rank', 'rarity', 'max']),
+  market_want_cancel: Object.freeze(['wanted']),
+  market_wants: Object.freeze(['items']),
+  market_piece_wants: Object.freeze(['pieces']),
 });
 const MARKET_OPTIONAL = Object.freeze({ market_browse: true, market_pieces: true });
 /* The rarities a piece listing has (hr-accrue request.js PIECE_RARITIES, market_piece_listings.rarity's CHECK). */
@@ -84,6 +97,8 @@ const OFFER = /^[a-z0-9_]{1,40}(?:\.[a-z0-9_]{1,40}){1,3}$/;
 const SLOT = /^[a-z0-9_]{1,32}$/;
 const qtyOk = (n) => Number.isInteger(n) && n >= 1 && n <= EDGE_LIMITS.qty;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/* the most Traits a piece Wanted names (any of them fills it) */
+export const WANT_TRAITS = 3;
 const whole = (n, max) => Number.isSafeInteger(n) && n >= 1 && n <= max;
 
 /* Each market subfield's bound: the engine's own (request.js readMarket). */
@@ -104,6 +119,11 @@ const MARKET_SUB = Object.freeze({
   max: (v) => whole(v, EDGE_LIMITS.marketPrice),
   slot: (v) => typeof v === 'string' && SLOT.test(v),
   rarity: (v) => PIECE_RARITIES.includes(v),
+  /* Wanted (buy orders): a piece Wanted's Traits (none to three, any of them) and its lowest rank, a Wanted's id, the pieces a demand read names */
+  traits: (v) => Array.isArray(v) && v.length <= WANT_TRAITS && v.every((x) => typeof x === 'string' && ID.test(x)) && new Set(v).size === v.length,
+  min_rank: (v) => Number.isInteger(v) && v >= 1 && v <= 5,
+  wanted: (v) => typeof v === 'string' && UUID.test(v),
+  pieces: (v) => Array.isArray(v) && v.length <= EDGE_LIMITS.marketItems && v.every((x) => typeof x === 'string' && UUID.test(x)),
 });
 
 const FIELD = Object.freeze({
@@ -187,6 +207,18 @@ export function edgeBody(slot, verb, fields, intentId) {
   return body;
 }
 
+/* A Wanted's answer beside the envelope (market_want_*: `wanted`, `canceled`) and a listing that filled Wanted orders on arrival
+   (market_list / market_piece_list `sold_now`), on the answer or its receipt (a replay's `decided`); null when it carries none. */
+const MARKET_SAID = Object.freeze([['wanted', 'wanted'], ['canceled', 'canceled'], ['sold_now', 'soldNow']]);
+function marketSaid(body, receipt) {
+  let out = null;
+  for (const [k, as] of MARKET_SAID) {
+    const v = body && body[k] && typeof body[k] === 'object' ? body[k] : receipt && receipt[k] && typeof receipt[k] === 'object' ? receipt[k] : null;
+    if (v) (out = out || {})[as] = v;
+  }
+  return out;
+}
+
 /**
  * An intent's answer with `paid`: the gold THIS intent moved, the server's receipt (spend.js; a replay's `decided`: what its key moved). The
  * purse moves with every hero's hunt and any window settled first, so its difference is not what the shop paid
@@ -198,17 +230,19 @@ export async function withReceipt(ask, send) {
   let paid = null;
   let receipt = null;
   let replayed = false;
+  let said = null;
   const r = await ask(async () => {
     const ans = await send();
     replayed = !!(ans && ans.body && ans.body.replayed === true);
     receipt = ans && ans.body && (replayed ? ans.body.decided : ans.body.receipt);
     if (!receipt || typeof receipt !== 'object') receipt = null;
     if (receipt && Number.isSafeInteger(receipt.gold)) paid = receipt.gold;
+    said = marketSaid(ans && ans.body, receipt);
     return ans;
   });
   if (!r || !r.ok) return r;
   /* `receipt`: the market's own object (listed, bought, cancelled); the envelope says the balance either way. */
-  return Object.assign({}, r, paid !== null ? { paid } : null, receipt ? { receipt } : null, replayed ? { replayed } : null);
+  return Object.assign({}, r, paid !== null ? { paid } : null, receipt ? { receipt } : null, replayed ? { replayed } : null, said);
 }
 
 /**

@@ -36,6 +36,10 @@ export function settle(wm, id, win, stage) {
   else if (to === 'left') wm.float(id, { x: 0, y: win.offsetTop });
 }
 
+/** The height a window at `top` may take to stay clear of the bar at `barTop`, when its short form (`short` px) can; put lower than that by
+ *  the player, it lies over the bar as they left it. Pure. */
+export const roomOver = (top, barTop, short) => (barTop - top >= short ? barTop - top : Infinity);
+
 /** Where the left dock stands: the World's edge, or in a hunt beside what the HUD keeps on the left (`panels`: the party's cards) and under
  *  the hunt's bar (`bar`), so Leave Hunt stays in reach. Pure. */
 export function leftDock(edge, gap, panels, bar = null) {

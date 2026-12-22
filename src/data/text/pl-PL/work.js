@@ -90,6 +90,7 @@ export const WORK = {
   job_fee_short: 'Kosztuje {fee} (brakuje {short})',
   jobs_one: 'Najpierw zatrzymaj trwającą pracę',
   job_day_used: 'Na dziś brak czasu pracy',
+  job_imbue: '{effect} przez {hours} h polowania. Nałożenie kosztuje {fee}',
   job_inputs: 'Zużywa na sztukę: {list}',
   job_inputs_kit: 'Partia ({per} {item}) zużywa: {list}',
   job_last: 'Ostatnia praca: {made} {name} w Magazynie (+{xp} XP, {trade})',

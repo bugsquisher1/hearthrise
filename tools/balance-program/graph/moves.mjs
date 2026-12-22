@@ -231,6 +231,9 @@ export const LEVER_MOVES = Object.freeze({
   'imbue.rules': [['+gear.special', 'an imbuement is 2 steps on its cell in the consumable slice (power-ledger.js), once the fight reads its condition'], ['+sink.other', 'the apply fee and the parts are burned']],
   'carry.price': [['+sink.other', 'parts and a fee in hours of wage a Trait step, burned (carry-over.js carryQuote)']],
   'reroll.price': [['+sink.other', 'a fee in hours of wage by the Trait\'s rank, growing with each reroll of the piece, burned (group-sinks.js rerollFee)']],
+  /* (lane/hunt-drops-3) the ground caches: one about every everyHours a hero, opened in town for a fee, one of its offers kept */
+  'cache.price': [['+sink.other', 'opening a cache burns feeHoursPm of the ground\'s wage (ground-caches.js CACHE, priced by the server from 1437)'],
+    ['~gold.day', 'the coin offer (coinHoursPm) and the sealed sale (saleHoursPm) pay hours of wage, as often as the pace (everyHours) lands one']],
   'guide.price': [['+sink.other', 'a fee in hours of wage a share, growing with each share, burned (group-sinks.js guideFee)']],
   'loot.pity': [['~drop.base', 'pity keeps the long-run Rare rate the stated one and narrows the spread between heroes (personal-loot.js)']],
   'gear.ground-tier': [['+gear.tier', 'a scale ground drops one base item Level (danger.js DANGER_GROUNDS gearLevel); a tier up is the next ground\'s base']],

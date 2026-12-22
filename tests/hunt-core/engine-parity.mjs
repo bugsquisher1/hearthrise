@@ -240,6 +240,9 @@ const SEED = '-4611686018427387904';
    back into this tree one by one: the set's src/core/hunt/roles.js, src/core/hunt/monster-roles.js and src/data/monster-roles.js hold all
    five pins (exit 0, 11 mutants caught); with only the set's roles.js back (this lane's reach, a row with no hero in it taking every row,
    monster-roles.js reachPick, kept) all five pins hold (exit 0): the pin alone moves muster-steps-4. */
+/* RE-PINNED 2026-12-20 (lane/hunt-drops-2), DATA ONLY; every kill count held. Cause: the junk cut took 14 Commons off the drop tables and their shop
+   value went into the kill's coin, so a kill draws fewer rows and pays other coin. Proof: this tree with lane/hunt-drops' src/data/monsters.js,
+   danger.js and ground packs laid back holds all five of that lane's pins. */
 /* RE-PINNED 2026-12-20 (lane/hunt-drops), DATA ONLY, the five scenarios' TALLIES, and the timelines where a landed piece is named; every world hash and kill count
    held. Cause: a plain drop now lands Fine one time in five (src/data/gear-profiles.js FINE.dropPm 200), so a landed piece is another id of the same base. Proof: the
    lane's first commit a71519fec2 with FINE.dropPm at 0 and nothing else changed holds all five old pins. */
@@ -355,6 +358,9 @@ const SEED = '-4611686018427387904';
    timeline moved at settle 10 (kills 254 as pinned); the other four held whole. Cause, proved on this tree with src/data/gear-cuts.js cutOfDrop
    answering the base alone (every pin held, exit 0): a plain piece now lands as itself or one of its cuts, chosen by where its own die fell
    (rng.land, the same one draw), so a drop's id in the timeline moves and no die does. */
+/* RE-PINNED 2026-12-20 (lane/hunt-drops-3, ground caches 1438), A ROW MEANT TO MOVE THEM: warrens-4's world moved at settle 10 (kills 254 as
+   pinned); the other four held whole. Cause, proved on this tree with hunt-grounds.js joining no CACHE_DROPS row (every pin held, exit 0): the
+   Warrens' sealed cache is one more drop row on its own die, so the stream after it moves. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

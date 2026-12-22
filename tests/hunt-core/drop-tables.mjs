@@ -5,7 +5,7 @@
 // EVERY WALKED GROUND IS ON THE LOOT BANDS (src/data/loot-bands.js; the Thicket the sample, Phase A, the other four in
 // batches of 20 rows or fewer, Phase B, 2026-10-23). The old one-equipment-row model retired with its last ground.
 //
-//   loot-structure   every row names a band, in band order (Trophy last); 1-2 Commons over 15% (COMMONS_PENDING monsters
+//   loot-structure   every row names a band, in band order (Trophy last); at most 2 Commons over 15%, none on a boneless body with nothing a trade takes (COMMONS_PENDING monsters
 //                    wait on the designer's trim), ONE Uncommon in (5%, 15%], every Scarce / Rare / Trophy row at 5% or
 //                    less; a monster's Scarce armour is helmet / body / legs / boots in heavy, medium AND light, once each per
 //                    slot it carries (weapons may join), wearable in the ground's band; a Trophy only on a boss. A REVEALED
@@ -22,8 +22,8 @@
 //   band-is-the-reveal  the roller (src/core/drops.js bandOf) reveals exactly the Rare and Trophy rows; Common, Uncommon and
 //                    Scarce are standard drops; an unbanded old-roster row (a lucky or salvage find) reveals by its odds
 //   build-coverage   each ground's Scarce rows cover helmet, body, legs and boots in all three weights (the tutorial excepted)
-//   four-slots       each monster has a Common that is its own product (not bones, nor the Hearth fuel a boneless body
-//                    drops in their place: src/data/hearth.js FAMILY_FUELS), at most one bones row, and EXACTLY one
+//   four-slots       no Common is an item nobody wants (a Common only the shop takes, or a retired drop: src/data/catalogue-coherence.js
+//                    VENDOR_TRASH and RETIRED_DROPS; the junk cut, 2026-12-20), at most one bones row, and EXACTLY one
 //                    part row (`part`, no other monster drops it, (5%, 15%], its book value from its Level: the imbuer's input
 //                    once an imbuement row names it, src/data/imbue-rules.js; the old kind and tier left with lane/tp-im-steps)
 //   gear-pace        (the floor hour, expected on its kills) each Scarce piece lands about once an hour per hero
@@ -156,7 +156,7 @@ async function load(root) {
     WEIGHT: (await imp(root, 'src/data/core-model.js')).ARMOUR_WEIGHT,
     live: (await imp(root, 'src/data/item-effects.js')).effectsAreLive,
     /* a boneless body's bones row (Tyler 10-25): its family's Hearth fuel */
-    bodyFuels: (await imp(root, 'src/data/hearth.js')).FAMILY_FUELS,
+    junk: await (async () => { const c = await imp(root, 'src/data/catalogue-coherence.js'); return new Set([...c.VENDOR_TRASH, ...c.RETIRED_DROPS]); })(),
     hfSources: new Set((await imp(root, 'src/data/hearthfind.js')).HEARTHFIND_TABLE.filter((r) => r.kind === 'monster').map((r) => r.id)),
     /* what a listed Shop row sells (catalogue-coherence: only a listed row is a door) */
     shopSold: new Set(SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_SOLD_KINDS.includes(o.kind)).map((o) => o.item)),
@@ -240,7 +240,7 @@ const cases = {
           }
           if (M.LB.REVEAL_BANDS.includes(d.band)) { const why = revealWhy(M, tag, id, d, gid); if (why) return why; }
         }
-        if (commons < 1 || (commons > 2 && !COMMONS_PENDING.includes(id))) return tag + ' has ' + commons + ' Common rows, the rule is 1-2';
+        if (commons > 2 && !COMMONS_PENDING.includes(id)) return tag + ' has ' + commons + ' Common rows, the rule is at most 2';
         if (uncommons !== 1) return tag + ' has ' + uncommons + ' Uncommon rows, the rule is one (its part)';
         if (trophies > 1) return tag + ' has ' + trophies + ' Trophy rows, the rule is one per boss';
         /* every slot a monster carries comes in heavy, medium AND light, once each (one slot where the kills allow it;
@@ -338,9 +338,11 @@ const cases = {
         if (it.v !== M.IMB.imbueValueFor(m.level) || it.raw !== true) return gid + ': ' + d.id + ' book value ' + it.v + ' (raw ' + it.raw + '), the rule is ' + M.IMB.imbueValueFor(m.level) + ', raw';
         if (!(d.ch > M.IMB.IMBUE_DROP.above && d.ch <= M.IMB.IMBUE_DROP.max)) return gid + ': ' + id + ' part row at ' + d.ch + ', not in the uncommon band';
         if (droppers[d.id].size !== 1) return gid + ': ' + d.id + ' is dropped by ' + [...droppers[d.id]].join(', ') + ', the ruling is one monster';
-        const boneRow = (x) => BONES.includes(x.id) || M.bodyFuels.includes(x.id);
-        if (drops.filter(boneRow).length > 1) return gid + ': ' + id + ' has two bones rows (bones, or the Hearth fuel of a boneless body)';
-        if (!drops.some((x) => x.band === 'common' && !boneRow(x))) return gid + ': ' + id + ' has no Common of its own (a part that sells or feeds a bench)';
+        const boneRow = (x) => BONES.includes(x.id);
+        if (drops.filter(boneRow).length > 1) return gid + ': ' + id + ' has two bones rows';
+        /* an open ground only: a staged one answers the day it opens */
+        const junk = !!M.G.OPEN_GROUNDS[gid] && drops.find((x) => x.band === 'common' && M.junk.has(x.id));
+        if (junk) return gid + ': ' + id + ' drops ' + junk.id + ', a Common no trade, bench or flame takes';
       }
     }
     return null;
@@ -762,9 +764,8 @@ const dataMutants = [
   { name: 'a part row at rare odds', case: 'four-slots', edit: (ms) => { ms.gray_wolf.drops.find((d) => d.id === 'gray_dewclaw').ch = 0.02; } },
   { name: 'a third Common (the old free-form list)', case: 'loot-structure', edit: (ms) => { ms.gray_wolf.drops.splice(1, 0, { id: 'wolf_pelt', ch: 0.3, band: 'common' }); } },
   { name: 'the Slime\'s Sticky Core back at 2% (an hourly "Rare")', case: 'four-slots', edit: (ms) => { Object.assign(rowOf(ms, 'slime', 'sticky_core'), { ch: 0.02, band: 'rare' }); } },
-  /* the spider's own product is its silk; its Dry Husk is its bones row (src/data/hearth.js FAMILY_FUELS) */
-  { name: 'the junk row lost', case: 'four-slots', edit: (ms) => { ms.cistern_spider.drops = ms.cistern_spider.drops.filter((d) => d.id !== 'silk_thread'); } },
-  { name: 'a boneless body drops bones beside its Hearth fuel', case: 'four-slots', edit: (ms) => { ms.sump_slime.drops.splice(2, 0, { id: 'bones', ch: 1, band: 'common' }); } },
+  { name: 'a Common nobody wants back on a body', case: 'four-slots', edit: (ms) => { ms.drain_rat.drops.push({ id: 'rat_tail', ch: 0.891, band: 'common' }); } },
+  { name: 'a second bones row on a body', case: 'four-slots', edit: (ms) => { ms.drain_rat.drops.push({ id: 'big_bones', ch: 0.3, band: 'common' }); } },
   { name: 'a part whose book value is not its dropper\'s Level', case: 'four-slots', edit: (ms) => { ms.rat_king.level = 30; } },
   /* the loot bands */
   /* (lane/scale-grounds-2) a scale ground's Rare off its base: Rook's tier-3 helmet back on the Glade, the next tier's piece the one-base rule removed */

@@ -42,9 +42,11 @@ export function lifeMs(quality) {
 /** The equip slot an imbuement sits in (its kind's), or null for no such imbuement. */
 export const imbueSlotOf = (id) => (own(IMBUE_RULES, id) ? IMBUE_SLOTS[IMBUE_RULES[id].kind] : null);
 
-/** THE APPLY FEE (hr_imbue_fee's twin), whole gold, burned: feeHoursPm of wage at the imbuement's band, no ramp (21 D-19). */
+/** THE APPLY FEE (hr_imbue_fee's twin), whole gold, burned: feeHoursPm of wage at the imbuement's band, no ramp (21 D-19). One made under
+    IMBUE.fullBand does smallPm of the work, so it costs smallPm of the fee (blind player 2026-12-20: 5,470 gp for +0.7%). */
 export function applyFee(band) {
-  return wagePrice(IMBUE.feeHoursPm, Math.max(1, Math.floor(Number(band) || 1)));
+  const b = Math.max(1, Math.floor(Number(band) || 1));
+  return wagePrice(b < IMBUE.fullBand ? (IMBUE.feeHoursPm * IMBUE.smallPm) / 1000 : IMBUE.feeHoursPm, b);
 }
 
 /** THE RECIPE an Artificing hero makes (21 section 3.2): { item, band, inputs: { item: count }, remains, workPm }, or null for no such row.
@@ -62,7 +64,9 @@ export function imbueStepsAt(band, heroLevel) {
   const b = whole(band), L = whole(heroLevel);
   if (!b || !L || b > L + GEAR_STEPS.wearAhead) return 0;
   /* the contest curve (src/core/trades.js behindPm's, the one power walk powSquare): a good n steps behind does 1 / (1 + powerStep)^n */
-  return IMBUE.steps / powSquare(1 + DANGER.powerStep, Math.max(0, L - b));
+  /* one made on a ground under IMBUE.fullBand is smallPm of the size (lane/hunt-drops-2) */
+  const size = b < IMBUE.fullBand ? (IMBUE.steps * IMBUE.smallPm) / 1000 : IMBUE.steps;
+  return size / powSquare(1 + DANGER.powerStep, Math.max(0, L - b));
 }
 
 /** THE WORN SET AS THE FIGHT PLAYS IT, from the server's list [{ id, band, msLeft }] read at `fromMs` (the hero's settled_to): an unknown

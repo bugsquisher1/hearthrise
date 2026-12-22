@@ -13,6 +13,7 @@
 // Anonymous: no seller or buyer name reaches this window; the server's reads hold listing
 // ids only. Every number is the server's and every control is off until it has answered.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/market.js';
 import { text, cls, attr, prop } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { gold } from '../../../render/format.js';

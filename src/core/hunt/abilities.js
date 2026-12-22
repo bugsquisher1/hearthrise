@@ -242,22 +242,20 @@ function runeFor(h, row, action) {
 /**
  * THE ITEM A SHOT ABILITY LOOSES (Andy 2026-10-23: Precision Shot and Flame Volley never fired for a
  * Ranger with no ammo worn, his arrows picked on the bar). The player picks every supply on the bar
- * (Tyler 2026-10-21), so a cast looses what the hero's basic attack would: the first ATTACK slot, in
- * bar order, whose conditions pass and that has a shot of an item the worn weapon can loose (own
- * first, then the store's partner: shotLine); the lane's default (d_attack) is the loaded ammo.
- * Null = no shot. Pure, and it reports no wait (pickSlot with no lane). The swing's own order and passes
- * (conditions.js attackOrder: carried stock first, the worn ammo ahead of the bar's other ammo, the store last).
+ * (Tyler 2026-10-21), so a cast looses what the hero's basic attack would: the first ATTACK row, in
+ * the engine's order (conditions.js attackOrder: ruled slots, the bar's other ammo, then the worn ammo),
+ * whose conditions pass and that has a shot of an item the worn weapon can loose (own first, then the
+ * store's partner: shotLine). Null = no shot. Pure, and it reports no wait (pickSlot with no lane).
  */
 function castShotOf(inst, hero, h, atMs) {
   const rows = slotsFor(h, 'attack');
   const order = attackOrder(rows.length ? rows : [DEFAULT_ATTACK_ROW]);
-  const act = (own) => (slot) => {
+  const got = pickSlot(inst, hero, h, order, (slot) => {
     const id = slot.action.id === 'loaded' ? h.ammo : slot.action.id;
     if (!id || !shootsItem(hero.role, itemRow(h, id))) return null;
-    const l = own ? ownShotLine(h, id) : shotLine(h, id);
+    const l = shotLine(h, id);
     return l.id && !l.why ? { id } : null;
-  };
-  const got = pickSlot(inst, hero, h, order, act(true), null, undefined, atMs) || pickSlot(inst, hero, h, order, act(false), null, undefined, atMs);
+  }, null, undefined, atMs);
   return got ? got.pick.id : null;
 }
 
@@ -782,10 +780,6 @@ function regenMana(u, dtMs, atMs, inst) {
  */
 export function shotLine(h, id) {
   return isRune(itemRow(h, id)) ? { why: 'none' } : shotLocked(h, id) ? { why: 'level' } : resolveLine(h && h.hs, id, undefined);
-}
-/** shotLine's carried half: own stock only, never the store (a shot's first pass, conditions.js attackOrder). */
-export function ownShotLine(h, id) {
-  return isRune(itemRow(h, id)) ? { why: 'none' } : shotLocked(h, id) ? { why: 'level' } : resolveLine(h && h.hs, id, null);
 }
 /* A SHOT THE HERO CAN'T USE YET (supplies keep their skill requirement, Tyler 2026-10-24: the ammo slot's equip gate held it and a bar slot walked round it, a Ranged 42 hero
    on Mithril Arrows, Ranged 45). Neither shot nor bought, and the next row fires. The slot is kept, never refused (designer 2026-11-03): a bar set up ahead wakes at the level

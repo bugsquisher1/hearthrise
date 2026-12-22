@@ -7,12 +7,15 @@ import { tw } from './iron-words.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemName } from '../../widgets/bits.js';
 import { eatBlock, loadsAmmo } from './state.js';
-import { LOOT_CHOICES, planBlock } from '../../loot-dispatch.js';
+import { choicesFor, planBlock } from '../../loot-dispatch.js';
 import { namedBlock } from './bury.js';
 import { wearBlock } from '../../gear-gate.js';
 import { storeWords } from '../../intent-words.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { tradingShut } from '../market-door.js';
+import { cacheGroundOf } from '../../../data/ground-caches.js';
+import { huntOf } from '../../../session/hunt-sections.js';
+import { nameOf } from '../../../session/item-sections.js';
 
 /** The item's context menu, as markup: every entry the stack has, an entry that is off with its reason on its own visible line under it
     (Tyler 10-25: "if I try to do something and can't, tell me why"; a title is not enough on a phone). A press in flight says nothing:
@@ -41,6 +44,7 @@ export function menuHtml(ctx, st, id) {
   /* a raw food: Cook opens its Cooking job in the Work window (goCook, through the window manager's one door: goto.js) */
   const ck = cookOf(id);
   if (ck) h += item('m-cook', ck.name, true);
+  if (cacheGroundOf(id)) h += item('m-cache', t('bag.open_cache'), true);
   if (barKind(id)) h += item('m-bar', bi >= 0 ? t('bag.on_bar', { key: barKeyLabel(bi) }) : t('bag.put_on_bar'), !!st.bar && bi < 0, '', st.bar ? '' : t('bag.bar_loading'));
   const sellWhy = locked ? '' : !st.shop ? t('bag.shop_loading') : !st.shop.bids.has(id) ? t('bag.shop_wont') : storeSpent(st.shop, id) ? storeWords(st.shop.store) : '';
   /* "Sell now", never a second "Sell": the Loot plan below holds Sell too (UI audit 2026-11-18) */
@@ -49,6 +53,7 @@ export function menuHtml(ctx, st, id) {
   /* trading off by the server's last market answer: one plain off line, never a press into a paused Weighhouse (market-door.js tradingShut) */
   if (tradingShut(st.cs)) h += item('m-market', t('bag.trading_later'), false, ' data-off-why="' + esc(t('bag.trading_later')) + '"', '');
   else h += item('m-market', tw('controls.list_on_market'), !locked, '', lockedWhy);
+  h += giveHtml(st, item);
   h += item('m-lock', locked ? t('controls.unlock') : t('controls.lock'), !!st.rules);
   h += item('m-select', sc.sel.has(id) ? t('controls.deselect') : t('controls.select'), true);
   h += item('m-link', t('bag.link'), !!(ctx.account && ctx.account.social));
@@ -62,7 +67,26 @@ export function menuHtml(ctx, st, id) {
   };
   for (const [group, words] of [['plan', tw('bag.loot_plan')], ['pickup', t('bag.on_pickup')]]) {
     h += '<span class="hw-menu-sub">' + words + '</span><span class="hw-menu-rules" role="group" aria-label="' + words + '">'
-      + LOOT_CHOICES.filter((c) => c[2] === group).map(choice).join('') + '</span>';
+      + choicesFor(id).filter((c) => c[2] === group).map(choice).join('') + '</span>';
   }
   return h;
+}
+
+const away = (cs) => { const hu = huntOf(cs); return !!(hu && !hu.ended); };
+
+/** The account's other heroes this stack can go to: [{ cs, name }], in slot order. */
+export function giveTargets(st) {
+  const all = st.account && typeof st.account.characters === 'function' ? st.account.characters() : [];
+  return (Array.isArray(all) ? all : []).filter((h) => h && h !== st.cs && Number.isInteger(h.slot) && h.slot !== st.cs.slot && h.status !== 'closed')
+    .sort((a, b) => a.slot - b.slot).map((cs) => ({ cs, name: nameOf(cs) || '' })).filter((g) => g.name);
+}
+
+/* "Give to <hero>": one entry a hero of the account, off with its reason while either is out hunting (1456 hr_item_give;
+   the server refuses the same). The whole stack goes; the UI overhaul may add a count later. */
+function giveHtml(st, item) {
+  const mine = away(st.cs);
+  return giveTargets(st).map((g) => {
+    const why = mine ? t('bag.give_in_town') : away(g.cs) ? t('bag.piece_suit_hunting', { name: g.name }) : '';
+    return item('m-give', t('bag.piece_give_to', { name: g.name }), !why, ' data-to="' + g.cs.slot + '"', why);
+  }).join('');
 }

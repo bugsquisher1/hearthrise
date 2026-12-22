@@ -975,6 +975,8 @@
     "node tools/mutant-gate.mjs node tests/account-privacy.mjs --mutate": "db-replay-4",
     "node tests/level-curve.mjs --shard=3/3 --keep-world": "db-replay-4",
     "node tools/mutant-gate.mjs node tests/level-curve.mjs --selftest --shard=3/3 --reuse-world": "db-replay-4",
+    "node tests/world-boss-db.mjs": "db-replay-4",
+    "node tools/mutant-gate.mjs node tests/world-boss-db.mjs --mutate": "db-replay-4",
     "node tests/faction-window.mjs": "in-page-39",
     "node tools/mutant-gate.mjs node tests/faction-window.mjs --mutate": "in-page-39",
     "node tools/world-art/tower-window-art.mjs --check": "in-page-39",

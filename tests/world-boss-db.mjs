@@ -1,0 +1,335 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/world-boss-db.mjs — THE WORLD BOSS ON THE REPLAYED CHAIN WITH THE SHIPPED ENGINE (supabase/migrations/1562-world-boss.sql).
+// ci-step: db-replay-4 | The world boss - one pool two accounts empty, marks paid once, one door, off means nothing
+// ci-run: node tests/world-boss-db.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/world-boss-db.mjs --mutate
+//
+//   node tests/world-boss-db.mjs            the guard
+//   node tests/world-boss-db.mjs --mutate   every planted defect must turn it red
+//
+// mutant-anchors: supabase/migrations/1562-world-boss.sql src/data/world-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs
+//
+//   WB-DATA   the server's rule, marks, cloaks and points of a fall are the data's, number for number
+//   WB-OFF    the switch off: no section, both verbs refuse world_boss_closed, his room is refused at every other door too, and nothing is written; on
+//             January 1 with it off the town's event list and the announcer say nothing of him
+//   WB-DOOR   the ordinary door and a party's Start refuse his room by name; under Level 13, a member under it, a member's own press and a party out hunting
+//             are each refused, nobody in
+//   WB-POOL   two accounts, each its own four on the real engine: one hunts with the browser closed (the tick), one watches (the edge's settle). Each earns its
+//             own points, both come off one pool, their sum is what the pool lost, and he falls once: one fire mark, one System line
+//   WB-PAID   each account claims once: the mark's buff, claw and cloak; the same key replays, a new key is refused, Storage and the journal hold one of each
+//   WB-LATE   points after the fall still count to the account's marks and move no second fall
+//   WB-BUFF   the damage buff is on every hero of the account, and on nobody else's
+//
+// Exit: 0 green · 1 red · 2 harness.
+// ════════════════════════════════════════════════════════════════════════
+import { isMain } from './_is-main.mjs';
+import { bootReplay, closeReplays } from './schema-replay.mjs';
+import { WORLD_BOSS, WORLD_BOSS_MARKS, WORLD_BOSS_CLOAKS, WORLD_BOSS_CLOAK_CUTS, WORLD_BOSS_TROPHY, WORLD_BOSS_BUFF } from '../src/data/world-boss.js';
+import { EVENT_GROUNDS } from '../src/data/danger.js';
+import { ITEMS } from '../src/data/items.js';
+import { pointsOfFall, calledStep } from '../tools/balance-program/world-boss-points.mjs';
+import { normalisePerkState, permanentBonus } from '../src/core/perks.js';
+
+const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
+const { one, q } = H;
+const ROOM = WORLD_BOSS.hunt;
+const FROM = 'mosslight_glade';
+const SPAN = 90000;                                    // one closed settle's window
+const [A, B, C] = ['0a', '0b', '0c'].map((n) => '00000000-0000-4000-8000-0000001562' + n);
+const NAMES = { [A]: 'Aldor', [B]: 'Brena', [C]: 'Corin' };
+/* a four in Level 40 steel: tank, melee, ranger, healer */
+const PLATE = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword' });
+const CLOTH = Object.freeze({ helmet: 'scholar_helmet', body: 'scholar_body', pants: 'scholar_pants', boots: 'scholar_boots', weapon: 'willow_staff' });
+const FOUR = [{ ...PLATE, shield: 'coppercap_shield' }, PLATE, PLATE, CLOTH];
+const idem = () => crypto.randomUUID();
+const num = async (db, sql, p) => Number(await one(db, sql, p));
+const short = (v) => JSON.stringify(v && v.error ? { error: v.error, need: v.need, have: v.have, who: v.who } : v && typeof v === 'object' ? { ok: v.ok, paid: v.paid } : v);
+
+async function as(db, uid, sql, params) {
+  await db.query('begin');
+  await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid]);
+  await db.query('delete from public.hr_rate_counters where user_id = $1', [uid]);
+  try { const v = await one(db, sql, params); await db.query('commit'); return v; } catch (e) { await db.query('rollback'); throw e; }
+}
+const enter = (db, uid, slot = 0, key) => as(db, uid, 'select public.hr_world_boss_enter($1, $2::uuid)', [slot, key || idem()]);
+const claim = (db, uid, key) => as(db, uid, 'select public.hr_world_boss_claim(0, $1::uuid)', [key || idem()]);
+const scope = (db, to, who = []) => db.query('update public.hr_feature_switches set scope = $2, accounts = $3::uuid[] where switch_id = $1', [WORLD_BOSS.switch, to, who]);
+const inRoom = (db, uid) => num(db, 'select count(*) from public.hunt_sessions where user_id = $1 and hunt_id = $2 and ended_at is null', [uid, ROOM]);
+const viewOf = (db, uid) => one(db, 'select public.hr_world_boss_view($1::uuid, 0)', [uid]);
+
+async function booted(boot) {
+  const { db } = await boot();
+  await H.pinDice(db);
+  const M = await H.loadEdge(H.ROOT);
+  await db.query('update public.hr_hunt_config set enabled = true where id');
+  await db.query('update public.hr_tick_config set enabled = true where id');
+  /* his window: opened three hours ago for everyone */
+  await db.query(`update public.hr_live_events set first_at = date_trunc('hour', now()) - interval '3 hours' where event_id = $1`, [WORLD_BOSS.event]);
+  return { db, M };
+}
+
+const hero0 = async (db, M, uid, o) => { await db.query('begin'); await H.character(db, M, uid, o); await db.query('commit'); };
+/* one account's four, named, in steel, its party led by the hero in slot 0 */
+async function four(db, M, uid, { level = 40, levels = [], heroes = 4 } = {}) {
+  await hero0(db, M, uid, { level, inv: { cooked_shrimp: 400 }, gold: 200000 });
+  for (let s = 0; s < heroes; s++) {
+    const lv = levels[s] ?? level;
+    if (s > 0) {
+      await db.query('update public.player_state set level_xp = greatest(level_xp, $2) where user_id = $1', [uid, M.XP.charXpForLevel(30)]);   // recruits open by the company's Level
+      const c = await as(db, uid, 'select public.hr_create_character($1)', [s]);
+      if (!c || c.created !== true) throw new Error('harness: hero ' + s + ' refused: ' + JSON.stringify(c).slice(0, 200));
+      await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, 'cooked_shrimp', 400) on conflict (user_id, slot, item_id) do update set qty = 400`, [uid, s]);
+      for (const k of ['melee', 'ranged', 'magic', 'defense']) {
+        await db.query('insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, $2, $3, $4) on conflict (user_id, slot, skill_id) do update set xp = excluded.xp', [uid, s, k, M.XP.skillXpForLevel(k, lv)]);
+      }
+    }
+    await db.query("update public.player_state set level_xp = $3, talent_auto = 'party', active_kind = 'idle', active_id = null where user_id = $1 and slot = $2", [uid, s, M.XP.charXpForLevel(lv)]);
+    for (const [slot, item] of Object.entries(FOUR[s])) {
+      await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, $2, $3, $4) on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id', [uid, s, slot, item]);
+    }
+    const named = await as(db, uid, 'select public.hr_character_name_set($1, $2, $3::uuid)', [s, NAMES[uid] + 'abcd'[s], idem()]);
+    if (!named || named.ok !== true) throw new Error('harness: name refused: ' + JSON.stringify(named).slice(0, 200));
+    if (s > 0) {
+      const inv = await as(db, uid, 'select public.hr_hunt_party_invite_own(0, $1, $2::uuid)', [s, idem()]);
+      if (!inv || inv.ok !== true) throw new Error('harness: hero ' + s + ' did not join: ' + JSON.stringify(inv).slice(0, 200));
+    }
+  }
+  /* the levels again: creating a hero may have raised nobody, but the company's gate read above did */
+  for (let s = 0; s < heroes; s++) await db.query('update public.player_state set level_xp = $3 where user_id = $1 and slot = $2', [uid, s, M.XP.charXpForLevel(levels[s] ?? level)]);
+}
+
+/* the account's open hunt, walked back to start at `anchorMs` */
+async function backdate(db, uid, anchorMs) {
+  const t = `to_timestamp(${Math.floor(anchorMs / 1000)})`;
+  const inst = await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and ended_at is null limit 1', [uid]);
+  await db.query(`update public.player_state ps set stamina_at = ${t} where user_id = $1 and stamina_at > ${t}`, [uid]);
+  await db.query(`update public.hunt_sessions set entered_at = ${t} - interval '1 minute', hunt_from = ${t}, settled_to = ${t}, next_swing_at = ${t} where instance_id = $1 and ended_at is null`, [inst]);
+  await db.query(`update public.hunt_instances set settled_to = ${t}, next_swing_at = ${t} where id = $1`, [inst]);
+  return inst;
+}
+const makeExec = (db) => async (text, params) => { await db.exec('set role hr_engine'); try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); } };
+
+/* `minutes` of the account's hunt, from `fromMs`: closed (the world tick) or viewed (the edge's own settle) */
+async function hunt(db, M, uid, door, fromMs, minutes) {
+  const exec = makeExec(db);
+  for (let at = fromMs + SPAN; at <= fromMs + minutes * 60000; at += SPAN) {
+    if (!await inRoom(db, uid)) return;
+    if (door === 'closed') {
+      await db.query('delete from public.hunt_tick_lease');
+      const hunts = (await q(db, 'select id, slot from public.hunt_sessions where user_id = $1 and ended_at is null order by slot', [uid])).map((s) => ({ user_id: uid, slot: s.slot, session_id: s.id }));
+      const r = (await M.TK.runTick({ exec, atMs: at, body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: SPAN, hunts } })).body;
+      if (!r.hunts || r.hunts.settled < 1) throw new Error('harness: the tick settled nothing: ' + JSON.stringify(r.hunts || r).slice(0, 300));
+    } else {
+      const v = await M.HS.settleHunt({ exec, user: uid, slot: 0, mode: 'settle', bucket: null, project: true, live: true, atMs: at, minWindowMs: 0 });
+      if (v.outcome !== 'paid') throw new Error('harness: the viewed settle paid nothing: ' + JSON.stringify({ o: v.outcome, r: v.reason, d: v.body && v.body.detail }).slice(0, 300));
+    }
+  }
+}
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ── WB-DATA, WB-OFF, WB-DOOR ─────────────────────────────────────────────── */
+async function doorArm(boot) {
+  const bad = [];
+  const { db, M } = await booted(boot);
+  const g = EVENT_GROUNDS[ROOM];
+  const r = (await q(db, 'select * from public.hr_world_boss_rule where id'))[0];
+  const want = { event_id: WORLD_BOSS.event, switch_id: WORLD_BOSS.switch, hunt_id: ROOM, monster_id: WORLD_BOSS.monster, min_level: WORLD_BOSS.minLevel, hour_points: WORLD_BOSS.pointsPartyHour,
+    fall_points: WORLD_BOSS.fallPoints, pool_floor_hours: WORLD_BOSS.poolFloorHours, pool_hours_each: WORLD_BOSS.poolHoursEach, aim_hour: WORLD_BOSS.resizeAimHour, resize_max_pm: WORLD_BOSS.resizeMaxPm,
+    trophy_item: WORLD_BOSS_TROPHY.id, ref_step: g.refStep, ref_level: g.refLevel, level_steps: g.levelSteps };
+  for (const [k, v] of Object.entries(want)) if (!same(typeof v === 'number' ? Number(r[k]) : r[k], v)) bad.push('WB-DATA the rule\'s ' + k + ' is ' + r[k] + ', the data says ' + v);
+  const marks = (await q(db, 'select mark, hours, buff_days, trophy, cloak from public.hr_world_boss_marks order by mark')).map((m) => [m.mark, Number(m.hours), m.buff_days, m.trophy, m.cloak]);
+  const wantMarks = WORLD_BOSS_MARKS.map((m) => [m.mark, m.hours, m.buffDays || 0, !!m.trophy, !!m.cloak]);
+  if (!same(marks, wantMarks)) bad.push('WB-DATA the marks are ' + JSON.stringify(marks) + ', the data says ' + JSON.stringify(wantMarks));
+  const cloaks = (await q(db, 'select role, min_level, item_id from public.hr_world_boss_cloaks')).map((c) => c.role + ' ' + c.min_level + ' ' + c.item_id).sort();
+  const wantCloaks = WORLD_BOSS_CLOAKS.flatMap((c) => WORLD_BOSS_CLOAK_CUTS[c.cut].roles.map((role) => role + ' ' + (ITEMS[c.twin].reqLv || 1) + ' ' + c.id)).sort();
+  if (!same(cloaks, wantCloaks)) bad.push('WB-DATA the cloaks differ: ' + cloaks.filter((x) => !wantCloaks.includes(x)).concat(wantCloaks.filter((x) => !cloaks.includes(x))).slice(0, 4).join(' | '));
+  for (const lv of [13, 41, 90, 180]) for (const d of [-400, -30, 0, 45, 5000]) {
+    const step = calledStep(lv) + d, got = await num(db, 'select public.hr_world_boss_points($1, $2)', [step, lv]);
+    if (got !== pointsOfFall(step, lv)) bad.push('WB-DATA a fall at step ' + step + ', Level ' + lv + ' is ' + got + ' points, the data\'s rule ' + pointsOfFall(step, lv));
+  }
+
+  /* THE SWITCH AS IT SHIPS */
+  const shipped = await one(db, 'select scope from public.hr_feature_switches where switch_id = $1', [WORLD_BOSS.switch]);
+  if (shipped !== 'off') bad.push('WB-OFF the switch ships ' + shipped);
+  await four(db, M, A);
+  let v = await enter(db, A);
+  if (v.error !== 'world_boss_closed') bad.push('WB-OFF Enter answered ' + short(v));
+  v = await claim(db, A);
+  if (v.error !== 'world_boss_closed') bad.push('WB-OFF Claim answered ' + short(v));
+  await one(db, 'select public.hr_world_boss_tick()');
+  if (await viewOf(db, A) !== null) bad.push('WB-OFF the section is there');
+  if (((await as(db, A, 'select public.hr_state_of($1::uuid, 0)', [A])) || {}).world_boss) bad.push('WB-OFF the hero\'s state carries the section');
+  if (await num(db, 'select count(*) from public.hr_world_boss_windows')) bad.push('WB-OFF a pool was opened');
+  const events = await as(db, A, 'select public.hr_live_events_view($1::uuid, 0)', [A]);
+  if (JSON.stringify(events).includes(WORLD_BOSS.event)) bad.push('WB-OFF the town\'s event list names him: ' + JSON.stringify(events).slice(0, 200));
+  const chat = await num(db, "select count(*) from public.chat_messages where body ilike '%mossback%'");
+  await one(db, 'select public.hr_live_events_announce()');
+  if (await num(db, "select count(*) from public.chat_messages where body ilike '%mossback%'") !== chat) bad.push('WB-OFF the announcer named him');
+
+  /* THE ONE DOOR */
+  await scope(db, 'everyone');
+  await hero0(db, M, C, { level: 12, inv: { cooked_shrimp: 50 }, gold: 1000 });
+  v = await as(db, C, `select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, $2::uuid)`, [ROOM, idem()]);
+  if (v.ok === true || !JSON.stringify(v).includes('world_boss_only')) bad.push('WB-DOOR the ordinary door answered ' + short(v));
+  v = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [ROOM, idem()]);
+  if (v.ok === true || !JSON.stringify(v).includes('world_boss_only')) bad.push('WB-DOOR a party\'s Start answered ' + short(v));
+  v = await enter(db, A, 1);
+  if (v.ok === true || v.error !== 'not_leader') bad.push('WB-DOOR a member\'s press answered ' + short(v));
+  await db.query('update public.player_state set level_xp = $2 where user_id = $1 and slot = 2', [A, M.XP.charXpForLevel(12)]);
+  v = await enter(db, A);
+  if (v.error !== 'world_boss_party_level' || v.who !== NAMES[A] + 'c' || v.need !== WORLD_BOSS.minLevel || v.have !== 12) bad.push('WB-DOOR a member under his Level answered ' + short(v));
+  await db.query('update public.player_state set level_xp = $2 where user_id = $1 and slot = 2', [A, M.XP.charXpForLevel(13)]);
+  v = await enter(db, C);
+  if (v.error !== 'world_boss_level' || v.have !== 12) bad.push('WB-DOOR a hero under his Level answered ' + short(v));
+  v = await claim(db, C);
+  if (v.error !== 'nothing_to_claim') bad.push('WB-DOOR a claim with no points answered ' + short(v));
+  if (await inRoom(db, A) || await inRoom(db, C)) bad.push('WB-DOOR a refused press left ' + await inRoom(db, A) + ' and ' + await inRoom(db, C) + ' heroes in his room');
+  const k = idem();
+  v = await enter(db, A, 0, k);
+  if (v.ok !== true || await inRoom(db, A) !== 4) bad.push('WB-DOOR a member at Level 13 is his Level: answered ' + short(v) + ' with ' + await inRoom(db, A) + ' in');
+  v = await enter(db, A, 0, k);
+  if (v.ok !== true || v.replayed !== true || await num(db, 'select count(*) from public.hunt_sessions where user_id = $1 and hunt_id = $2', [A, ROOM]) !== 4) bad.push('WB-DOOR the same key again answered ' + short(v));
+  v = await enter(db, A);
+  if (v.error !== 'party_hunting') bad.push('WB-DOOR a second press in his room answered ' + short(v));
+  /* the switch closes: the tick sends the four home, as a Leave does */
+  await scope(db, 'off');
+  await one(db, 'select public.hr_world_boss_tick()');
+  if (await num(db, 'select count(*) from public.hunt_sessions where user_id = $1 and ended_at is null and leave_at is null', [A])) bad.push('WB-OFF a four stayed in his room after the switch closed');
+  return bad;
+}
+
+/* ── WB-POOL, WB-PAID, WB-LATE, WB-BUFF ───────────────────────────────────── */
+async function poolArm(boot) {
+  const bad = [];
+  const { db, M } = await booted(boot);
+  await scope(db, 'everyone');
+  await four(db, M, A); await four(db, M, B);
+  for (const u of [A, B]) { const v = await enter(db, u); if (v.ok !== true || await inRoom(db, u) !== 4) return ['WB-POOL ' + NAMES[u] + ' did not get in: ' + short(v)]; }
+  if (await num(db, 'select count(*) from public.hr_world_boss_windows') !== 1) bad.push('WB-POOL two accounts opened more than one pool');
+  const from = Math.floor(Date.now() / 1000) * 1000 - 100 * 60000;
+  await backdate(db, A, from); await backdate(db, B, from);
+  await hunt(db, M, A, 'closed', from, 45);
+  await one(db, 'select public.hr_world_boss_tick()');
+  const milli = async (u) => num(db, 'select coalesce((select milli from public.hr_world_boss_shares where user_id = $1), 0)', [u]);
+  const pool = async () => (await q(db, 'select size, dealt, fell_at from public.hr_world_boss_windows'))[0];
+  const a1 = await milli(A);
+  if (!(a1 > 0)) return [...bad, 'WB-POOL 45 minutes with the browser closed earned no points'];
+  if (await milli(B)) bad.push('WB-POOL one account\'s falls paid another\'s points');
+  /* a pool the two empty together and neither alone: A's points now and half as many again */
+  await db.query('update public.hr_world_boss_windows set size = $1', [Math.ceil(1.5 * a1 / 1000)]);
+  await one(db, 'select public.hr_world_boss_tick()');
+  if ((await pool()).fell_at) bad.push('WB-POOL he fell with health left');
+  await hunt(db, M, B, 'viewed', from, 45);
+  const b1 = await milli(B);
+  if (!(b1 > 0)) return [...bad, 'WB-POOL 45 minutes watched earned no points'];
+  if (await milli(A) !== a1) bad.push('WB-POOL the second account\'s falls moved the first\'s points');
+  await one(db, 'select public.hr_world_boss_tick()'); await one(db, 'select public.hr_world_boss_tick()');
+  const p = await pool();
+  if (Number(p.dealt) !== Math.floor((a1 + b1) / 1000)) bad.push('WB-POOL the pool lost ' + p.dealt + ', the accounts earned ' + (a1 + b1) / 1000);
+  if (!p.fell_at) bad.push('WB-POOL ' + p.dealt + ' points off ' + p.size + ' and he stands');
+  const marks = () => num(db, 'select count(*) from public.hr_hearth_fire_boss'), lines = () => num(db, "select count(*) from public.chat_messages where from_name = 'Havora' and body like 'Havora drove Mossback off%'");
+  if (await marks() !== 1 || await lines() !== 1) bad.push('WB-POOL his fall made ' + await marks() + ' fire marks and ' + await lines() + ' System lines, want one each');
+  for (const u of [A, B]) {
+    const v = await viewOf(db, u);
+    if (!v || !v.pool || v.pool.left !== 0 || v.pool.fell !== true || v.points !== Math.floor((u === A ? a1 : b1) / 1000)) bad.push('WB-POOL ' + NAMES[u] + '\'s section reads ' + JSON.stringify(v && { pool: v.pool, points: v.points }));
+  }
+  /* the falls the engine played are the points: each hero's kills are its falls, a fall split over four */
+  const kills = await num(db, `select coalesce(sum(t.kills), 0) from public.hunt_session_tally t join public.hunt_sessions h on h.id = t.session_id where h.user_id = $1 and h.hunt_id = $2`, [A, ROOM]);
+  const falls = await num(db, 'select hero_falls from public.hr_world_boss_shares where user_id = $1', [A]);
+  if (kills !== falls) bad.push('WB-POOL ' + kills + ' hero kills in the tally and ' + falls + ' falls counted');
+  if (await num(db, `select count(*) from public.player_inventory where user_id in ($1, $2) and item_id like 'mossback%'`, [A, B])) bad.push('WB-POOL his body dropped a reward');
+
+  /* WB-LATE: he has fallen, the points go on */
+  await hunt(db, M, A, 'closed', from + 45 * 60000, 15);
+  await one(db, 'select public.hr_world_boss_tick()');
+  if (!(await milli(A) > a1)) bad.push('WB-LATE falls after his fall earned nothing');
+  if (await marks() !== 1 || await lines() !== 1) bad.push('WB-LATE a second fall was marked');
+
+  /* WB-PAID: lift each account to Mark 2 (the play above is minutes, the mark is six party hours) and claim */
+  const items = async (u) => (await q(db, 'select item_id, qty from public.account_bank where user_id = $1 order by item_id', [u])).map((i) => i.item_id + ' x' + i.qty);
+  const journal = (u) => num(db, "select count(*) from public.player_ledger where user_id = $1 and intent = 'world_boss_claim'", [u]);
+  if ((await claim(db, A)).error !== 'nothing_to_claim') bad.push('WB-PAID a mark was paid under its points');
+  await db.query('update public.hr_world_boss_shares set milli = $1', [WORLD_BOSS_MARKS[1].hours * WORLD_BOSS.pointsPartyHour * 1000]);
+  for (const u of [A, B]) {
+    const key = idem(), v = await claim(db, u, key);
+    const got = await items(u);
+    if (v.ok !== true || !same(v.paid.marks, [1, 2]) || got.length !== 2 || !got.includes(WORLD_BOSS_TROPHY.id + ' x1') || !got.some((x) => /^mossback_cloak_\w+ x1$/.test(x))) bad.push('WB-PAID ' + NAMES[u] + ' claimed ' + short(v) + ' and holds ' + got.join(', '));
+    const again = await claim(db, u, key), fresh = await claim(db, u);
+    if (again.ok !== true || again.replayed !== true) bad.push('WB-PAID the same key again answered ' + short(again));
+    if (fresh.error !== 'nothing_to_claim') bad.push('WB-PAID a new key answered ' + short(fresh));
+    if (!same(await items(u), got) || await journal(u) !== 3) bad.push('WB-PAID ' + NAMES[u] + ' was paid twice: ' + (await items(u)).join(', ') + ', ' + await journal(u) + ' journal rows');
+  }
+  /* Mark 3 adds days to Mark 1's, no second claw */
+  const until = await one(db, 'select buff_until from public.hr_world_boss_accounts where user_id = $1', [A]);
+  await db.query('update public.hr_world_boss_shares set milli = $1 where user_id = $2', [WORLD_BOSS_MARKS[2].hours * WORLD_BOSS.pointsPartyHour * 1000, A]);
+  const third = await claim(db, A);
+  const days = await one(db, 'select extract(epoch from (buff_until - $2::timestamptz)) / 86400 from public.hr_world_boss_accounts where user_id = $1', [A, until]);
+  if (third.ok !== true || !same(third.paid.marks, [3]) || third.paid.items.length || Math.abs(Number(days) - WORLD_BOSS_MARKS[2].buffDays) > 0.001) bad.push('WB-PAID Mark 3 answered ' + short(third) + ' and moved the buff by ' + days + ' days');
+
+  /* WB-BUFF: every hero of the account, and nobody else's */
+  await hero0(db, M, C, { level: 20, gold: 0 });
+  for (const [u, slot, on] of [[A, 0, true], [A, 3, true], [C, 0, false]]) {
+    const perks = await one(db, 'select public.hr_perks_of($1::uuid, $2)', [u, slot]);
+    if (('worldBossBuff' in perks) !== on) bad.push('WB-BUFF ' + NAMES[u] + '\'s hero ' + slot + (on ? ' has no mark' : ' has the mark'));
+    const more = permanentBonus('damage', normalisePerkState(perks)) - permanentBonus('damage', normalisePerkState({ ...perks, worldBossBuff: false }));
+    if (Math.abs(more - (on ? WORLD_BOSS_BUFF.damagePm / 1000 : 0)) > 1e-9) bad.push('WB-BUFF ' + NAMES[u] + '\'s hero ' + slot + ' deals ' + more + ' more damage');
+  }
+  return bad;
+}
+
+const ARMS = { door: doorArm, pool: poolArm };
+
+const F = (n, a) => 'public.' + n + '(' + a + ')';
+const MUTANTS = [
+  { name: 'the switch is not asked', arm: 'door', fn: F('hr_world_boss_window', 'uuid,timestamptz'), find: 'or not public.hr_feature_on(r.switch_id, p_user) then', repl: 'then', want: /WB-OFF/ },
+  { name: 'every door opens his room', arm: 'door', fn: F('hr_hunt_admit', 'uuid,integer,text'), find: "if current_setting('hr.world_boss', true) is distinct from p_hunt then", repl: 'if false then', want: /WB-DOOR/ },
+  { name: 'only the leader\'s Level is read', arm: 'door', fn: F('hr_world_boss_enter', 'integer,uuid'), find: 'where m.party_id = v_party and l.lv < r.min_level', repl: 'where false', want: /WB-DOOR a member under/ },
+  { name: 'a fall pays by a flat rate', arm: 'door', fn: F('hr_world_boss_points', 'integer,integer'), find: 'least(d.gap_max, p_step - public.hr_world_boss_called(p_level))', repl: '0', want: /WB-DATA a fall/ },
+  { name: 'a closed switch leaves heroes in his room', arm: 'door', fn: F('hr_world_boss_tick', ''), find: 'perform public.hr_hunt_leave_pending(s.user_id, s.slot);', repl: 'null;', want: /WB-OFF a four stayed/ },
+  { name: 'a settle forgets the points before it', arm: 'pool', fn: F('hr_world_boss_credit', 'text,integer,timestamptz,timestamptz,jsonb'), find: 'milli = s.milli + excluded.milli', repl: 'milli = excluded.milli', want: /WB-/ },
+  { name: 'he falls again every minute', arm: 'pool', fn: F('hr_world_boss_tick', ''), find: 'if v_sum = w.dealt then continue; end if;', repl: 'delete from public.hr_hearth_fire_boss; w.fell_at := null;', want: /WB-POOL his fall made/ },
+  { name: 'a mark is paid on every press', arm: 'pool', fn: F('hr_world_boss_claim', 'integer,uuid'), find: 'and m.mark <> all (h.claimed)', repl: '', want: /WB-PAID/ },
+  { name: 'a mark is paid with no points', arm: 'pool', fn: F('hr_world_boss_claim', 'integer,uuid'), find: 'h.milli >= m.hours::bigint * r.hour_points * 1000', repl: 'true', want: /WB-PAID a mark was paid under/ },
+  { name: 'everybody has the buff', arm: 'pool', fn: F('hr_perks_of', 'uuid,integer'), find: 'where b.user_id = p_user and b.buff_until > now()', repl: 'where b.buff_until > now()', want: /WB-BUFF/ },
+];
+
+async function main() {
+  const only = (process.argv.find((a) => a.startsWith('--arm=')) || '').slice(6);
+  if (process.argv.includes('--mutate') || process.argv.includes('--selftest')) {
+    if (process.env.HR_MUTANT_CONTROL) {
+      const bad = await ARMS.door(() => bootReplay());
+      console.log('world-boss-db --mutate: control ran the clean tree: ' + (bad.length ? bad.join('; ') : 'green'));
+      process.exit(0);
+    }
+    let escaped = 0;
+    const pick = (process.argv.find((a) => a.startsWith('--mutant=')) || '').slice(9);
+    const list = MUTANTS.filter((m) => (!pick || m.name.includes(pick)) && (!only || m.arm === only));
+    for (const m of list) {
+      const boot = async () => {
+        const b = await bootReplay();
+        const def = String(await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
+        if (!def.includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 70)));
+        await b.db.exec(def.replace(m.find, () => m.repl));
+        return b;
+      };
+      let got = [];
+      try { got = await ARMS[m.arm](boot); } catch (e) { if (/HARNESS/.test(String(e.message))) throw e; got = ['WB-THREW ' + String(e && e.message).slice(0, 200)]; }
+      await closeReplays();
+      const hit = got.some((p) => m.want.test(p));
+      if (!hit) escaped++;
+      console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + String(got[0] || 'every check held').slice(0, 160));
+    }
+    console.log(escaped ? `world-boss-db --mutate: ${escaped} ESCAPED` : `world-boss-db --mutate: ${list.length}/${list.length} caught`);
+    process.exit(escaped ? 1 : 0);
+  }
+  const bad = [];
+  for (const arm of Object.keys(ARMS)) if (!only || arm === only) { bad.push(...await ARMS[arm](() => bootReplay())); await closeReplays(); }
+  for (const p of bad) console.log('FAIL  ' + p);
+  console.log(bad.length ? 'world-boss-db: ' + bad.length + ' FAILED'
+    : 'world-boss-db: green (the data, the switch off, one door, one pool two accounts emptied with the browser open and closed, each mark paid once)');
+  process.exit(bad.length ? 1 : 0);
+}
+
+if (isMain(import.meta.url)) main().catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });

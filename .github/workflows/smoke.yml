@@ -5120,6 +5120,12 @@ jobs:
         run: |
           node tests/level-curve.mjs --shard=3/3 --keep-world
           node tools/mutant-gate.mjs node tests/level-curve.mjs --selftest --shard=3/3 --reuse-world
+      # tests/world-boss-db.mjs
+      - name: The world boss - one pool two accounts empty, marks paid once, one door, off means nothing
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/world-boss-db.mjs
+          node tools/mutant-gate.mjs node tests/world-boss-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-39 ── THE FACTION AND TOWER WINDOWS, SPLIT OUT OF in-page-25 2026-11-17 (lane/fix135-ci-budget).

@@ -58,7 +58,7 @@ const hero = (town, o = {}) => (e) => {
   e.pieces = { pieces: [piece(1, 'mithril_sword', 'weapon', 'very_rare', [{ id: 'worrier', rank: 2 }]), piece(2, 'mithril_platebody', 'body', 'rare', [{ id: 'clear_head', rank: 1 }]),
     piece(3, 'copper_ring', 'ring1', 'rare', [{ id: 'keepers_carry', rank: 3 }])], sell_left: 10 };
   e.character_sheet = { level: 64, max_hp: 4310, bestiary: { slain: 41, total: 107 }, fresh: true, combat: { role: 'melee_dps', weapon_type: 'sword', move_speed: 3200, damage: { min: 1, max: 214 }, accuracy_pct: 86.4,
-    crit_pct: 7.5, defence: 402, regen_pct: 100, dodge_pct: 12, absorb_pct: 31, ward: 9, steady_pct: 4, xp: { perks: 0.06, buffs: 0.05, combat: 0.1 } } };
+    crit_pct: 7.5, defence: 402, regen_pct: 100, dodge_pct: 12, absorb_pct: 31, ward: 9, steady_pct: 4, physical_pct: 7.1, elemental_pct: 4.4, xp: { perks: 0.06, buffs: 0.05, combat: 0.1 } } };
   e.buffs = [{ type: 'all_xp', magnitude: 5, remaining_ms: 42 * 60000 }];
   e.live_events = [{ id: 'hearthrise', type: 'xp_bonus', dial: 'xpPm', pm: 1250, scope: ['world'], starts: '2020-01-01T00:00:00Z', ends: iso(Date.now() + 38 * HOUR), live: true, sized: 'fire', lit: true }];
   e.hunt_bests = { min_ms: 600000, grounds: { pyre_field: { solo: null, party: { xp_h: 184200, balance_h: 21400 } }, muster_barrows: { solo: { xp_h: 90100, balance_h: 9100 }, party: { xp_h: 151800, balance_h: 24900 } } } };
@@ -129,7 +129,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await start({ mutateEnv: hero(true) });
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '60', Role: 'Melee DPS', Damage: '1–214', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '60', Role: 'Melee DPS', Damage: '1–214', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
         if (bad.length) fails.push('CI-2 the Overview reads ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, got[k]]))) + ', the server says ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, want[k]]))));
         const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim() + ' ' + Math.round(parseFloat(e.querySelector('.ik-bar > i').style.width))).join());

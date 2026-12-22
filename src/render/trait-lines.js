@@ -2,7 +2,8 @@
 // src/render/trait-lines.js — WHAT A TRAIT DOES, IN ONE SENTENCE (the approved Character screen, ?ui=iron).
 //
 // Built from the Trait's own rule (src/data/traits.js: raises, scope, move, when) and its rank's shown percent (src/data/gear-steps.js
-// shownPct), never typed a Trait at a time, so a rule that moves moves its sentence. "Your target" is the hero's own target; an enemy with
+// shownPct), never typed a Trait at a time, so a rule that moves moves its sentence. The sentences are the language guide's
+// (HEARTHRISE-LANGUAGE-GUIDE.md section 10): the unnamed subject is the hero wearing it. "Your target" is the hero's own target; an enemy with
 // no "your" is the one struck or the one striking; a healing Trait raises shields too. Pure; the words are data/text/character.js.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/character.js';
@@ -12,10 +13,10 @@ import { dec } from '../data/lang.js';
 import { t } from './player-text.js';
 
 const pct = (n) => dec(n) + '%';
-const KIND = Object.freeze({ spell: 'character.kind_spell', ranged: 'character.kind_ranged', area: 'character.kind_area' });
+const DEAL = Object.freeze({ spell: 'character.tr_deal_spell', ranged: 'character.tr_deal_ranged' });
 const EFFECTS = Object.freeze(['bleed', 'chill', 'sickness']);
 
-/* The condition's words, or null for one this file has no sentence for (tests/iron-character.mjs holds every Trait to one). */
+/* The condition's words, or null for one this file has no sentence for (tests/character-iron.mjs holds every Trait to one). */
 function condition(w, tr) {
   const side = w.op === 'gt' || w.op === 'gte' ? 'above' : 'below', off = tr.raises === 'offense', way = off ? 'to' : 'from';
   const at = (key) => t('character.' + key + '_' + side, { n: pct(w.value) });
@@ -31,7 +32,7 @@ function condition(w, tr) {
     case 'allies_below': return w.op === 'eq' ? t('character.c_none_below', { n }) : w.value === 1 ? t('character.c_any_below', { n }) : t('character.c_many_below', { count: w.value, n });
     case 'ally_hp_pct':
       if (side !== 'below') return null;
-      if (tr.raises === 'heal') return w.subject === 'lowest' ? at('c_on_allies') : w.subject === 'tank' ? at('c_on_tanks') : null;
+      if (tr.raises === 'heal' && w.subject === 'lowest') return at('c_on_allies');
       return w.subject === 'tank' ? at('c_tank') : w.subject === 'healer' ? at('c_healer') : null;
     case 'enemy_casting': return w.op === 'eq' ? t('character.c_none_casting') : w.subject === 'self' ? t('character.c_casting_you')
       : w.value > 1 ? t('character.c_many_casting', { count: w.value }) : t('character.c_casting');
@@ -39,7 +40,6 @@ function condition(w, tr) {
     case 'target_weak': return t('character.c_to_weak');
     case 'target_resists': return t('character.c_to_resists');
     case 'target_is_boss': return t('character.c_' + way + '_boss');
-    case 'enemies_in_aoe': return t('character.c_aoe', { count: w.value });
     case 'item_qty': return t('character.c_ammo', { count: w.value });
     default: return null;
   }
@@ -49,12 +49,15 @@ function condition(w, tr) {
 export function traitSentence(id, rank) {
   const tr = Object.hasOwn(TRAITS, id) ? TRAITS[id] : null, shown = GEAR_STEPS.shownPct.rank[rank - 1];
   if (!tr || shown === undefined) return '';
-  const cond = condition(tr.when, tr), p = pct(shown), party = tr.scope === 'party';
+  const w = tr.when, p = pct(shown), party = tr.scope === 'party';
+  if (w.metric === 'enemies_in_aoe') return tr.move === 'area' && tr.raises === 'offense' ? t('character.tr_deal_area', { p, count: w.value }) : '';
+  if (w.metric === 'target_weak' && tr.move === 'spell') return t('character.tr_deal_spell_weak', { p });
+  const cond = condition(w, tr);
   if (cond === null) return '';
   if (tr.trade) return t('character.tr_trade', { gain: pct(GEAR_STEPS.shownPct.tradeGain[rank - 1]), p, cond });
-  const from = ['effect_missing', 'target_is_boss'].includes(tr.when.metric);
-  const line = tr.raises === 'heal' ? t('character.tr_heal', { p, cond })
-    : tr.raises === 'offense' ? t(party ? 'character.tr_deal_party' : 'character.tr_deal', { p, kind: t(KIND[tr.move] || 'character.kind_any'), cond })
+  const from = ['effect_missing', 'target_is_boss'].includes(w.metric), ally = w.metric === 'ally_hp_pct';
+  const line = tr.raises === 'heal' ? (ally && w.subject === 'lowest' ? t('character.tr_heal_on', { p, on: cond }) : t(ally ? 'character.tr_heal_tank' : 'character.tr_heal', { p, cond }))
+    : tr.raises === 'offense' ? t(party ? 'character.tr_deal_party' : DEAL[tr.move] || 'character.tr_deal', { p, cond })
       : t(party ? 'character.tr_guard_party' : from ? 'character.tr_guard_from' : 'character.tr_guard', { p, cond });
   return line + (tr.startMin ? ' ' + t('character.tr_start', { n: String(tr.startMin.value) }) : '');
 }

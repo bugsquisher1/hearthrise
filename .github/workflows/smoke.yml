@@ -6472,6 +6472,12 @@ jobs:
           retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/character-iron.mjs
+      - name: Character under the new interface - every tab fits, the server's numbers, one ask a press
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/character-iron.mjs
+          node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
       # tests/heroes-iron.mjs
       - name: Heroes under the new interface - rows whole in view, one page a hero, rename asks once
         if: ${{ !cancelled() }}

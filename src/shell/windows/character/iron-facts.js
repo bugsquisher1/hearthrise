@@ -7,8 +7,8 @@
 //   records       this hero's best hunts by ground (hunt_bests)               skillFacts    the four combat skills
 // WHICH XP A BONUS RAISES (src/core: grantXp takes the perks and the food, addLevelXp takes the event alone): the House, Renown and food raise
 // SKILL XP; an event raises Level XP. They are never added into one total.
-// NOT DRAWN YET: Absorb, Dodge, Ward and Damage Reduction, whose effect is being corrected (guide §14 "On hold"); each is one row here when
-// it lands. A hero's lifetime Kills have no section the client reads.
+// NOT DRAWN: Absorb, Dodge, Ward and the old Damage Reduction, which no hunting ground reads (measured 2026-12-22): Physical and
+// Elemental Protection stand in their place. A hero's lifetime Kills have no section the client reads.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
 import { ITEMS } from '../../../data/items.js';
@@ -34,8 +34,16 @@ import { itemName } from '../../widgets/bits.js';
 import { t } from '../../../render/player-text.js';
 import { EQUIP_SLOTS } from '../../../data/gathering.js';
 
-/** The engine's combat numbers, or null until its sheet is fresh. */
-export const combatFacts = (cs) => { const s = characterSheetOf(cs); return s ? s.combat : null; };
+/**
+ * The engine's combat numbers, or null until its sheet is fresh. The two protections (what the worn gear keeps off a hit on a hunting ground)
+ * come with the armor fix of v0.3.37: a server without it sends neither, and their rows are not drawn.
+ */
+export function combatFacts(cs) {
+  const s = characterSheetOf(cs);
+  if (!s || !s.combat) return null;
+  const sent = (cs.read('character_sheet') || {}).combat || {}, pct = (v) => (Number.isFinite(v) && v >= 0 ? v : null);
+  return { ...s.combat, physicalPct: pct(sent.physical_pct), elementalPct: pct(sent.elemental_pct) };
+}
 
 /** The four combat skills in the sheet's order: [{ id, name, level, frac, left }]; `left` null once mastered. */
 export function skillFacts(cs) {

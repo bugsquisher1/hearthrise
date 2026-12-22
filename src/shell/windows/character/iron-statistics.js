@@ -48,7 +48,7 @@ function recordsHtml(cs) {
 export function patchStatistics(root, ctx, sc, book) {
   const cs = ctx.character, c = combatFacts(cs), life = lifetime(cs), of = (label, n) => (n === null ? '' : IK.row(t(label), whole(n)));
   draw(root.querySelector('.ic-a'), IK.sec(t('character.sec_offense')) + combatRows(cs, book, sc, ['damage', 'hit*', 'crit'])
-    + (c ? GAP + IK.sec(t('character.sec_survival')) + combatRows(cs, book, sc, ['defense']) + GAP + '<p class="ic-mut">* ' + esc(t('character.same_level')) + '</p>' : ''));
+    + (c ? GAP + IK.sec(t('character.sec_survival')) + combatRows(cs, book, sc, ['defense', 'physical', 'elemental']) + GAP + '<p class="ic-mut">* ' + esc(t('character.same_level')) + '</p>' : ''));
   draw(root.querySelector('.ic-b'), IK.sec(t('character.sec_resources')) + resources(cs, book) + bonusRows(cs, book));
   draw(root.querySelector('.ic-c'), IK.sec(t('character.sec_hunting')) + of('character.hunts', life.hunts)
     + (life.huntMs === null ? '' : IK.row(t('character.hunting_time'), life.huntMs < 60000 ? '0h' : span(life.huntMs))) + of('character.rare_drops', life.rares)

@@ -109,7 +109,7 @@
 :root[data-ui="iron"] .ic-d:empty { display: none; }
 :root[data-ui="iron"] .ic-skills { margin-top: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-skills > .ik-sec { margin-top: 0; }
-:root[data-ui="iron"] .ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(85 * var(--m-ap)) calc(84 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(82 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-doll { height: calc(107 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over :is(.ic-niche, .ic-title, .ic-next) { display: none; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-hero { left: calc(38 * var(--m-ap)); top: calc(1 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); }

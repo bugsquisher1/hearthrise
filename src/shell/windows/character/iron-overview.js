@@ -77,7 +77,7 @@ function xpHtml(cs, book) {
 }
 
 /** What each number means, by its row (the approved cards). */
-export const CARDS = Object.freeze(Object.fromEntries(['health', 'mana', 'stamina', 'item_level', 'damage', 'hit', 'crit', 'defense', 'bag', 'bestiary']
+export const CARDS = Object.freeze(Object.fromEntries(['health', 'mana', 'stamina', 'item_level', 'damage', 'hit', 'crit', 'defense', 'physical', 'elemental', 'bag', 'bestiary']
   .map((k) => [k, { lines: [t('character.tip_' + k), t('character.tip_' + k + '_2')] }])));
 
 /** Health, Mana, Stamina, Item Level and Role, each only when the server sent it. `only`: the rows asked for. */
@@ -103,6 +103,8 @@ export function combatRows(cs, book, sc, only) {
     hit: (mark) => (c.accuracyPct === null ? '' : fact(t('sheet.hit_chance'), percent(c.accuracyPct), mark ? { lines: CARDS.hit.lines.concat(note.lines) } : CARDS.hit, book, { mark })),
     crit: () => (c.critPct === null ? '' : fact(t('sheet.critical_chance'), percent(c.critPct), CARDS.crit, book)),
     defense: () => (c.defence === null ? '' : fact(t('sheet.defense'), whole(c.defence), CARDS.defense, book)),
+    physical: () => (c.physicalPct === null ? '' : fact(t('character.physical'), percent(c.physicalPct), CARDS.physical, book)),
+    elemental: () => (c.elementalPct === null ? '' : fact(t('character.elemental'), percent(c.elementalPct), CARDS.elemental, book)),
   };
   return only.map((k) => (k === 'hit*' ? all.hit(true) : all[k]())).join('');
 }
@@ -150,7 +152,7 @@ export function patchOverview(root, ctx, sc, book) {
   draw(root.querySelector('.ic-level'), levelHtml(cs));
   draw(root.querySelector('.ic-xp'), xpHtml(cs, book));
   draw(root.querySelector('.ic-hero-facts'), IK.sec(t('character.sec_hero')) + heroRows(cs, book, ['health', 'mana', 'stamina', 'il', 'role']) + gap + IK.sec(t('character.sec_combat'))
-    + combatRows(cs, book, sc, ['damage', 'hit', 'crit', 'defense']));
+    + combatRows(cs, book, sc, ['damage', 'hit', 'crit', 'defense', 'physical', 'elemental']));
   draw(root.querySelector('.ic-skills'), IK.sec(t('character.sec_skills')) + skillsHtml(cs, book));
   draw(root.querySelector('.ic-c'), traitsHtml(cs, book, ctx.glyphs) + (hunting ? gap + IK.sec(t('character.sec_hunting')) + hunting : ''));
 }

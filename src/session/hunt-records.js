@@ -6,6 +6,7 @@
 // only, and answers up to five a kind (with a party, alone), newest first: each hunt's Risk, length, final and deepest Danger step, and its
 // Level XP and profit an hour (null for a hunt too short to count). Nothing here computes a figure; a server that won't say answers null.
 // ════════════════════════════════════════════════════════════════════════
+import { baseOfCut } from '../data/gear-cuts.js';
 import { STANCE_IDS, onScale } from './danger-sections.js';
 
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
@@ -26,12 +27,13 @@ export async function readRecords(account, cs, hunt) {
   return ans && ans.ok ? recordsOf(ans.body) : null;
 }
 
-/** The account's log, bounded: { kills: { slot: { monster: n } } (each hero's own), items: Set (obtained on any ground) }, or null. Pure. */
+/** The account's log, bounded: { kills: { slot: { monster: n } } (each hero's own), items: Set (obtained on any ground, a
+ *  cut such as a Fine piece as its base, the id a drop table names) }, or null. Pure. */
 export function logOf(body) {
   const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   if (!body || body.ok !== true || !obj(body.kills) || !obj(body.found)) return null;
   return { kills: Object.fromEntries(Object.entries(body.kills).filter(([, k]) => obj(k)).map(([slot, k]) => [slot, Object.fromEntries(Object.entries(k).filter(([, n]) => nat(n) !== null))])),
-    items: new Set(Object.values(body.found).filter(Array.isArray).flat().filter((id) => typeof id === 'string')) };
+    items: new Set(Object.values(body.found).filter(Array.isArray).flat().filter((id) => typeof id === 'string').map(baseOfCut)) };
 }
 
 /** The server's log of this account, or null with no answer. */

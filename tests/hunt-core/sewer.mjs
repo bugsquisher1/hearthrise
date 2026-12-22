@@ -421,11 +421,11 @@ const cases = {
     /* (12-targets 22.6: one name an answer. The better gear is the Glade, the list's own tag, and no ground past it is named while it is new) */
     if ([inParty.text, ...inParty.also].some((t) => /Invite|Find a party|Next ground|Next Hunting Ground/.test(t)) || ![inParty.text, ...inParty.also].includes('Better gear: Mosslight Glade, Level 16')) return 'in a party it reads ' + JSON.stringify(inParty);
     const walked = at(17, { visited: new Set([THICKET, WICK, GLADE]) });
-    if (![walked.text, ...walked.also].includes('Next ground: Bellstone Cut, Level 24+')) return 'with the Glade walked it reads ' + JSON.stringify(walked);
+    if (![walked.text, ...walked.also].includes('Next Hunting Ground: Bellstone Cut, Level 24+')) return 'with the Glade walked it reads ' + JSON.stringify(walked);
     /* ...and at 5 the next ground is said, never a gear ground past five Levels up (12-targets 22.9), in no line of the card */
     const five = at(5, { visited: new Set([THICKET]), advised: THICKET });
     const sixUp = at(10, { gold: 15000, visited: new Set([THICKET, WICK]) });
-    if (![five.text, ...five.also].includes('Next ground: Wickstead, Level 10+') || [five, sixUp].some((g) => [g.text, ...g.also].some((t) => /^Better gear/.test(t)))) return 'at 5 and 10 it reads ' + JSON.stringify([five, sixUp]);
+    if (![five.text, ...five.also].includes('Next Hunting Ground: Wickstead, Level 10+') || [five, sixUp].some((g) => [g.text, ...g.also].some((t) => /^Better gear/.test(t)))) return 'at 5 and 10 it reads ' + JSON.stringify([five, sixUp]);
     /* a hero in its first Levels, before its recruits, hears no pitch (lane/a-party-coach-card) */
     const cellar = at(3, { visited: new Set(['mill_cellar']) });
     if ([cellar.text, ...cellar.also].some((t) => /^Find a party for/.test(t))) return 'a lone Level 3 hears a party pitch: ' + JSON.stringify(cellar);

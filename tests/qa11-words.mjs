@@ -60,7 +60,7 @@ async function pure(base) {
       const alone = HL.rangeWords(copper, 17, 500, 'bold', xp17, GA.stakesOf([lead], lead)).split('\n').pop(), cheap = HL.rangeWords(copper, 17, 500, 'bold', xp17, GA.stakesOf([of('Tilda', 3, 9, 0)], lead)).split('\n').pop();
       if (alone !== own || cheap !== own) fails.push('QW-DIE a hero whose own death is the dearest reads ' + JSON.stringify([alone, cheap]) + ', want ' + own);
       const page = readFileSync(join(base, 'src/shell/windows/hunts.js'), 'utf8');
-      if ((page.match(/levelXpOf\(cs\), stakes[,)]/g) || []).length !== 3) fails.push('QW-DIE the hunt page does not read the party\'s deaths');
+      if ((page.match(/levelXpOf\(cs\), stakes[,) ]/g) || []).length !== 3) fails.push('QW-DIE the hunt page does not read the party\'s deaths');
     }
     const RD = await imp('src/shell/room-death.js');
     const hero = (level, held) => cs({ level: { xp: charXpForLevel(level) + 5, level, into: 1, need: 9 }, name: 'Fenn', blessings: { held: [], permille: held ? 500 : 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 900, held }] } });
@@ -79,6 +79,14 @@ async function pure(base) {
     const said = ['rate_limited', 'http_429'].map((c) => IW.refusalWords(c, 'chat'));
     if (said.join('|') !== 'Too many messages at once. Try again in a moment.|Too many messages at once. Try again in a moment.' || IW.refusalWords('too_many_links', 'chat') !== IW.refusalWords('too_many_links') || !send.includes("refusalWords(r.error, 'chat')"))
       fails.push('QW-CHAT the chat rate limit reads ' + JSON.stringify(said));
+  }
+  { // QW-CHAT an empty channel names itself (owner 2026-12-22: "No party messages yet."): the party, Global and clan tabs each say their own line
+    const { t } = await imp('src/data/player-text.js'), chat = readFileSync(join(base, 'src/shell/windows/chat.js'), 'utf8');
+    const said = ['social.no_party_messages', 'social.no_global_messages', 'social.no_clan_messages'].map((k) => t(k));
+    if (said.join('|') !== 'No party messages yet.|No Global messages yet.|No clan messages yet.' || !/t\(NONE_YET\[tab\] \|\| 'social\.no_messages_yet'\)/.test(chat)
+      || !chat.includes("party: 'social.no_party_messages'")) fails.push('QW-CHAT an empty channel reads ' + JSON.stringify(said));
+    /* the bag's count reads count first: "14 / 100 Slots" */
+    if (t('satchel.of_spaces', { used: '14', cap: '100' }) !== '14 / 100 Slots') fails.push('QW-CHAT the bag\'s slots read ' + t('satchel.of_spaces', { used: '14', cap: '100' }));
   }
 
   { // QW-GOLD
@@ -238,6 +246,7 @@ const MUTANTS = [
   ['QW-DIE a Bold ground says it twice under the entry', 'src/shell/hunt-list.js', "Number.isInteger(level) && level >= r.band[0] ? worstDieWords", "Number.isInteger(level) ? worstDieWords"],
   ['QW-DIE the page quotes the leader\'s blessed death for the party', 'src/shell/hunt-list.js', "  return worst ? seatDieWords(", "  return false ? seatDieWords("],
   ['QW-CHAT a chat line sent too fast is a change', 'src/shell/windows/chat.js', "refusalWords(r.error, 'chat')", 'refusalWords(r.error)'],
+  ['QW-CHAT the party tab says "No messages yet"', 'src/shell/windows/chat.js', "t(NONE_YET[tab] || 'social.no_messages_yet')", "t('social.no_messages_yet')"],
   ['QW-DIE the hunt page forgets the party', 'src/shell/windows/hunts.js', "levelXpOf(cs), stakes, !!page)", "levelXpOf(cs), [], !!page)"],
   ['QW-DIE Hunt again forgets the party', 'src/shell/go-ask.js', "lv.xp : null, stakesOf(how.heroes, cs));", "lv.xp : null);"],
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],

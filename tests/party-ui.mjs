@@ -273,7 +273,7 @@ async function pureRules(M, base) {
     /* board 2026-10-25 #10: a hero back from a hunt that has since cooked or chopped and stopped is idle, not "the
        hunt is over" (the strip said so long after); the hunt's end is its summary's to say */
     const after = { read: (k) => (k === 'state' ? { active_kind: 'idle', active_id: null } : k === 'hunt' ? { session_id: 's', hunt_id: 'mill_cellar', ended: true } : null) };
-    if (M.PS.assignmentOf(after).text !== 'In town, idle') return 'an idle hero after a hunt reads ' + JSON.stringify(M.PS.assignmentOf(after).text);
+    if (M.PS.assignmentOf(after).text !== 'Idle in Havora') return 'an idle hero after a hunt reads ' + JSON.stringify(M.PS.assignmentOf(after).text);
     return true;
   });
 
@@ -2702,7 +2702,7 @@ async function pageRules(overrides, shots) {
         name: b.querySelector('.char-tab-name').textContent, doing: b.querySelector('.char-tab-doing').textContent, badge: b.querySelector('.char-badge').textContent, on: b.classList.contains('is-shown') })));
       const t0 = tabs.find((x) => x.slot === '0'), t1 = tabs.find((x) => x.slot === '1');
       if (!t0 || t0.name !== 'Tyler' || t0.doing !== 'Hunting in The Sewer' || t0.badge !== '1') fails.push('UI-1 [' + tag + '] tab 0 reads ' + JSON.stringify(t0));
-      if (!t1 || t1.name !== 'Druid' || t1.doing !== 'In town, idle' || !t1.on) fails.push('UI-1 [' + tag + '] tab 1 reads ' + JSON.stringify(t1));
+      if (!t1 || t1.name !== 'Druid' || t1.doing !== 'Idle in Havora' || !t1.on) fails.push('UI-1 [' + tag + '] tab 1 reads ' + JSON.stringify(t1));
       /* UI-BADGE [page]: the number's hover is the waiting line's own words and where a click goes, never a bare "1 alert" */
       const hover = await page.evaluate(() => { const b = document.querySelector('.char-tab[data-slot="0"] .char-badge'); return b && { title: b.getAttribute('title'), app: b.getAttribute('data-app'), slot: b.getAttribute('data-slot') }; });
       if (!hover || hover.app !== 'alert' || hover.slot !== '0' || !hover.title || /^\d+ alerts?$/.test(hover.title) || !hover.title.endsWith('\nClick the number to see the newest one'))

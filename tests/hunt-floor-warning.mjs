@@ -178,7 +178,7 @@ async function run(base) {
     visited: new Set(visited), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null, advised }); return g ? [g.text].concat(g.also) : []; };
   for (const lv of [5, 9, 14, 17, 20, 33, 47, 60]) for (const size of [1, 4]) {
     const a = await advice(lv, size), name = (h) => rows.find((r) => r.hunt === h).name, step = stepOf(a, lv), lines = goal(lv, a.row.hunt, size > 1, [a.row.hunt]);
-    const gear = lines.filter((l) => /^Better gear: /.test(l)), ahead = lines.filter((l) => /^Next ground: /.test(l)), pitch = lines.filter((l) => /^Find a party for /.test(l));
+    const gear = lines.filter((l) => /^Better gear: /.test(l)), ahead = lines.filter((l) => /^Next Hunting Ground: /.test(l)), pitch = lines.filter((l) => /^Find a party for /.test(l));
     ok('G8', gear.join() === (step ? 'Better gear: ' + name(step.hunt) + ', Level ' + step.band[0] : ''), size + ' at ' + lv + ': the coach says ' + JSON.stringify(gear) + ', the list tags ' + (step && step.hunt));
     ok('G8', pitch.join() === (size > 1 ? '' : 'Find a party for ' + name(a.row.hunt)), size + ' at ' + lv + ' reads ' + JSON.stringify(pitch) + ', the list recommends ' + a.row.hunt);
     ok('G8', ahead.length <= 1 && (!step || ahead.every((l) => Number((/Level (\d+)/.exec(l) || [])[1]) < step.band[0])), size + ' at ' + lv + ': the coach says ' + JSON.stringify(ahead) + ' past ' + (step && step.hunt));

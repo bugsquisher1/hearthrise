@@ -564,12 +564,14 @@ async function planRules(base) {
     if (!/f_death=None/.test(read(steady.death)) || /f_xp_loss|f_skill_loss/.test(read(steady.death))) bad('Steady threatens a death', read(steady.death));
     if (!/f_death=Yes \| f_xp_loss=Up to 6,000 XP\* \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=! 1\/2/.test(read(bold.death))) bad('Bold\'s penalty reads', read(bold.death));
     if (!/f_xp_loss=Up to 3,000 XP\* \| f_skill_loss=3% of/.test(read(even.death))) bad('Blessings cut only one of the losses', read(even.death));
-    if (steady.hunting.length || steady.est) bad('a ground the server has not measured shows an estimate', steady.hunting);
-    const paid = (est) => read(HF.groundFacts({ ...base27, risk: 'steady', est }).hunting), pays = { open: 1, xp: 900, gold: 500 };
-    if (!/ir_cost_h=120 gp \| an_hero_profit=380 gp$/.test(paid({ ...pays, cost: 120 })) || !/an_hero_profit=−100 gp$/.test(paid({ ...pays, cost: 600 }))) bad('the supply cost and profit read', [paid({ ...pays, cost: 120 }), paid({ ...pays, cost: 600 })]);
-    const nets = [120, undefined].map((cost) => HF.groundFacts({ ...base27, risk: 'steady', est: { ...pays, cost } }).net);
-    if (nets.join() !== 'true,false') bad('the footnote says the costs are left out beside a profit', nets);
-    if (/ir_cost_h|an_hero_profit/.test(paid(pays))) bad('a cost the server is not sure of is shown', paid(pays));
+    /* NO ESTIMATE BESIDE A GROUND (owner 2026-12-22: "It's going to be different for everyone"): the Hunting block holds this hero's best recorded hour
+       and nothing else, whatever estimate the server sent; with no record it holds nothing at all (no "no record" line) */
+    if (steady.hunting.length) bad('a ground with no record shows a Hunting row', steady.hunting);
+    const pays = { open: 1, xp: 900, gold: 500, cost: 120 };
+    const told = (o) => read(HF.groundFacts({ ...base27, risk: 'steady', ...o }).hunting);
+    if (told({ est: pays }) !== '') bad('an estimate stands beside the ground', told({ est: pays }));
+    if (told({ est: pays, best: 4321 }) !== 'f_best=4,321 XP/h') bad('the best recorded hour reads', told({ est: pays, best: 4321 }));
+    if (told({ best: 0 }) !== '' || told({ best: null }) !== '') bad('a missing record says something', [told({ best: 0 }), told({ best: null })]);
     /* the guide's voice under the switch (play-through 2026-12-22): the Level XP share is a row of the Party block with its rule in the tooltip,
        never "Hale's Level XP share: 36% (far under Level 25)" over it; the party's warning says it was told, and the press says Enter Anyway */
     { const moss = all.find((x) => x.hunt === 'mosslight_glade'), duo = { me: 0, isLeader: true, seats: [{ seat: 0, name: 'Marlow', level: 25 }, { seat: 1, name: 'Hale', level: 10 }] };
@@ -1952,7 +1954,7 @@ const MUTANTS = [
   ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchTabs, packLine } from', 'patchTabs } from'],
   ['plans: AW-27H Steady reads a death', 'src/shell/windows/hunt-facts.js', "const safe = (risk) => risk === 'careful' || risk === 'steady';", "const safe = (risk) => risk === 'careful';"],
   ['plans: AW-27H a Blessing leaves the skill loss whole', 'src/shell/windows/hunt-facts.js', 'LOSS_PCT * (1000 - least) / 100', 'LOSS_PCT * 1000 / 100'],
-  ['plans: AW-27H Profit/h leaves the supplies in', 'src/shell/windows/hunt-facts.js', 'const left = v.est.gold - v.est.cost;', 'const left = v.est.gold;'],
+  ['plans: AW-27H an estimate stands beside the ground again', 'src/shell/windows/hunt-facts.js', "  const hunting = Number.isInteger(v.best) && v.best > 0 ?", "  const hunting = v.est ? [['hunts.f_best', String(v.est.xp), '']] : Number.isInteger(v.best) && v.best > 0 ?"],
   ['plans: AW-27H Equipment lists the materials', 'src/shell/hunt-ground-facts.js', "(d.band === 'scarce') !== gear || ", ''],
   ['plans: AW-27 a club hero is warned about another weapon', 'src/shell/hunt-go.js', 'if (moveOffWeapon(s.discipline, a.id)) return null;', ''],
   ['plans: AW-64s a slot\'s cost says one store rune a cast', 'src/shell/cast-facts.js', "k.rune.source === 'store' ? t('bar.cost_price_casts',", "false ? t('bar.cost_price_casts',"],

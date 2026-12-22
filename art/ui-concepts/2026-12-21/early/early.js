@@ -45,61 +45,60 @@ const band=g=>g.lv.join('\u2013');
 
 /* ══ tasks: one list in three groups ══ */
 let T={};
-function seedTasks(){const c=SC;T={sell:c.town&&!c.clear&&!c.ten,equip:c.town&&!c.clear&&!c.ten,bless:c.town&&!c.clear?4:0,recruit:!!c.solo,travel:c.town&&!c.clear,want:!!c.ten&&!c.clear,paid:c.clear?3:c.ten?1:0,cached:!!c.clear,held:[],got:{},all:false};
+function seedTasks(){const c=SC;T={sell:c.town&&!c.clear&&!c.ten,equip:c.town&&!c.clear&&!c.ten,bless:c.town&&!c.clear?4:0,recruit:!!c.solo,travel:c.town&&!c.clear,want:!!c.ten&&!c.clear,paid:c.clear?3:c.ten?2:0,cached:!!c.clear||!!c.ten,held:[],done:[],fresh:c.ten&&!c.clear?1:0,hot:false,all:false};
  const H=(id,n,ground,have,need,pay,ic,x)=>Object.assign({id,n,ground,have,need,pay,ic},x||{});
  /* free: Tamsin's first task is paid without using one of the day's three (1420-tally-lesson-free.sql) */
- if(c.solo||(c.town&&!c.ten&&!c.clear))T.held=[H('rats','Giant Rats','The Mill Cellar',9,9,420,'pixel/heads/drain_rat',{good:'4 Copper Ore, 1 Silk Thread',free:1})];
+ if(c.solo||(c.town&&!c.ten&&!c.clear)){T.done=[H('rats','Giant Rats','The Mill Cellar',9,9,420,'pixel/heads/drain_rat',{good:'4 Copper Ore, 1 Silk Thread',free:1})];const o=INV.bag.find(b=>b.id==='copper_ore');if(o)o.q+=4;INV.bag.push({id:'silk_thread',n:'Silk Thread',v:55,icon:'hearthfire/items/silk_thread',q:1,kind:'material'})}
  if(c===SCN.sewer)T.held=[H('king','Rat King','The Sewer',2,5,4700,'pixel/heads/rat_king',{good:'3 Silk Thread'}),H('pups','Gray Wolf Pups','Meadowbrook Thicket',0,10,1400,'pixel/heads/gray_whelp')];
  if(c===SCN.depth)T.held=[H('king','Rat King','The Sewer',0,5,4700,'pixel/heads/rat_king',{good:'3 Silk Thread'})];
- if(c.ten&&!c.clear)T.held=[H('wolves','Gray Wolves','Meadowbrook Thicket',20,20,3800,'pixel/heads/gray_wolf',{cache:'Lost Traveler\u2019s Trunk'}),H('king','Rat King','The Sewer',3,5,4700,'pixel/heads/rat_king',{good:'3 Silk Thread'}),H('spiders','Barn Spiders','Wickstead',0,35,4700,'pixel/heads/barn_spider')];
+ const W=H('wolves','Gray Wolves','Meadowbrook Thicket',20,20,3800,'pixel/heads/gray_wolf',{cache:'Lost Traveler\u2019s Trunk'});
+ if(c.clear)T.done=[W,H('king','Rat King','The Sewer',5,5,4700,'pixel/heads/rat_king',{good:'3 Silk Thread'}),H('spiders','Barn Spiders','Wickstead',35,35,4700,'pixel/heads/barn_spider')];
+ if(c.ten&&!c.clear)T.done=[W],T.held=[H('king','Rat King','The Sewer',3,5,4700,'pixel/heads/rat_king',{good:'3 Silk Thread'}),H('spiders','Barn Spiders','Wickstead',0,35,4700,'pixel/heads/barn_spider')];
  if(c===SCN.adv)T.held=[H('buckers','Ogre Buckers','Hobb\u2019s Fell',64,150,31000,'pixel/heads/ogre_bucker'),H('boars','Camp Boars','Hobb\u2019s Fell',150,150,26000,'pixel/heads/camp_boar',{cache:'Lost Traveler\u2019s Trunk'}),H('hoods','Turncoats','Wickstead',5,12,4700,'pixel/heads/turncoat')]}
 const PURSE=()=>SC.purse;
 function pay(n){SC.purse+=n;E.flash=n>0;top3()}
 const lootVal=()=>INV.bag.filter(b=>['rat_tail','small_fang','bones'].includes(b.id)).reduce((a,b)=>a+b.v*b.q,0);
-const complete=t=>t.have>=t.need,claimable=()=>SC.town?T.held.filter(complete):[];
-/* the one place a reward is paid: the task list, the report, the badge, the purse, the counter and the Inventory all read what it changes */
-function claim(t){if(!T.held.includes(t)||!complete(t)||!SC.town)return;T.held=T.held.filter(q=>q!==t);T.got[t.id]=1;if(!t.free)T.paid++;if(t.cache&&E.board==='new')T.cached=true;
- if(t.id==='rats'){const o=INV.bag.find(b=>b.id==='copper_ore');if(o)o.q+=4;INV.bag.push({id:'silk_thread',n:'Silk Thread',v:55,icon:'hearthfire/items/silk_thread',q:1,kind:'material'})}pay(t.pay)}
-const cacheState=()=>T.cached?'Claimed':claimable().some(t=>t.cache)?'Ready to Claim':'Not Claimed';
+const complete=t=>t.have>=t.need;
+/* hunting tasks pay by themselves when the hunt ends (owner, 2026-12-22: "keep it"), and the Daily Cache comes with the pay. Nothing here is collected by hand. */
+const cacheState=()=>T.cached?'Claimed':'Not Claimed';
 /* the server's day ends at 00:00 UTC */
 const resetIn=()=>{const m=1440-Math.floor(Date.now()/6e4)%1440;return Math.floor(m/60)+'h '+m%60+'m'};
-const paidTip=()=>HK.tipHtml({name:'Rewards Claimed',sub:'Hunting Tasks'},HK.tr('Limit','3 per hero each day')+HK.tr('Resets In',resetIn())+HK.tr('Suggested Actions','Not Counted')+HK.tr('First Giant Rats Task','Not Counted'));
+const paidTip=()=>HK.tipHtml({name:'Rewards Claimed',sub:'Hunting Tasks'},HK.tr('Paid','When the Hunt Ends')+HK.tr('Limit','3 per hero each day')+HK.tr('Resets In',resetIn())+HK.tr('Suggested Actions','Not Counted')+HK.tr('First Giant Rats Task','Not Counted'));
 function recs(k){const g=GROUND[k],n=HEROES.filter(h=>!h.hid).length,lv=Math.min(...HEROES.filter(h=>!h.hid).map(h=>h.lv));return {g,n,lvOk:lv>=g.lv[0],pOk:n>=g.party}}
 function taskRows(){const R=[],town=!!SC.town;const add=(gr,id,ic,pxl,t,s,b,fn,x)=>R.push(Object.assign({gr,id,ic,px:pxl,t,s,b,fn},x||{}));
  const held=T.held,here=t=>t.ground===SC.name;
- const tam=t=>{const d=complete(t),c=d&&town;add(c?'claim':'hunt','t-'+t.id,IC(t.ic),1,t.n+(c?' Defeated':''),c?fmt(t.pay)+' gp':d?'Pays When the Hunt Ends':here(t)?'':t.ground,c?'Claim':null,()=>gone('t-'+t.id,()=>claim(t)),{n:d?'Complete':t.have+' / '+t.need,p:t.have/t.need,ok:d,tip:t})};
- if(town){held.filter(complete).forEach(tam);const S=(...a)=>add('do',...a);
+ const tam=t=>{const d=complete(t);add('hunt','t-'+t.id,IC(t.ic),1,t.n,d?'Pays When the Hunt Ends':here(t)?'':t.ground,null,null,{n:d?'Complete':t.have+' / '+t.need,p:t.have/t.need,ok:d,tip:t})};
+ if(town){T.done.forEach(t=>add('got','t-'+t.id,IC(t.ic),1,t.n+' Defeated',fmt(t.pay)+' gp'+(t.cache&&E.board==='new'?', Daily Cache':''),null,null,{n:'Claimed',tip:t}));const S=(...a)=>add('do',...a);
   if(T.recruit)S('recruit',HEROI,1,'Recruit Heroes','3 Heroes Available','Recruit',()=>gone('recruit',recruit));
   if(T.equip)S('equip',IC('pixel/items/bronze_helm'),1,'Equip an Upgrade','Bronze Helm','View',()=>{picked=INV.bag.find(b=>b.id==='bronze_helm')||null;inv(true)});
   if(T.sell)S('sell',IC('hearthfire/items/rat_tail'),0,'Sell Hunt Loot',fmt(lootVal())+' gp','Sell',()=>gone('sell',()=>{const v=lootVal();INV.bag=INV.bag.filter(b=>!['rat_tail','small_fang','bones'].includes(b.id));T.sell=false;pay(v);if(invOpen)inv(true)}));
   if(T.travel&&!T.recruit)S('go',MAPI(),1,'Recommended Hunt',SC.ten?GROUND.thicket.n:GROUND.sewer.n,'Travel',()=>go(SC.ten?'fell':'sewer'));
   if(T.bless)S('bless',IC('pixel/abilities/protective_ward'),1,'Receive a Blessing','Free Until Level 30','Bless',()=>gone('bless',()=>{T.bless=0;top3()}));
   if(T.want){const c=200*4,m=c-PURSE();S('want',IC('hearthfire/weapons/iron_sword'),0,'Buy Iron Weapons',m>0?'Need '+fmt(m)+' More gp':fmt(c)+' gp',m>0?null:'Buy',()=>gone('want',()=>{T.want=false;pay(-c)}),{no:m>0,n:''})}
-  held.filter(t=>!complete(t)).forEach(tam)}
+  held.forEach(tam)}
  else{held.filter(here).sort((a,b)=>complete(a)-complete(b)).forEach(tam);held.filter(t=>!here(t)).forEach(tam)}
  return R}
 const going=new Set();
 function gone(id,fn){const n=document.querySelectorAll(`#stage [data-t="${id}"]`);if(going.has(id))return;const done=()=>{going.delete(id);fn();refresh()};if(!n.length||!n[0].offsetParent&&!(n[1]&&n[1].offsetParent)){done();return}going.add(id);n.forEach(x=>x.classList.add('gone'));setTimeout(done,560)}
-const GN={claim:'Ready to Claim',do:'Suggested Actions',hunt:'Hunting Tasks'};
+const GN={got:'Completed',do:'Suggested Actions',hunt:'Hunting Tasks'};
 function tasks(){const h=$('tasks');h.innerHTML='';h.className='qp'+(E.tl?'':' shut');const R=taskRows();
  const hd=el('div','qh',`<span>Tasks</span><span class="g"></span>${(q=>q?`<span class="one">${q.t}<b>${q.n}</b></span>`:'')(R.find(r=>r.gr==='hunt'))}`);const c=el('span','cell');c.style.backgroundImage=`url(${HP.minus})`;c.title='Minimize Tasks';c.onclick=()=>showTasks(false);hd.appendChild(c);h.appendChild(hd);
- const L=el('div','l');for(const gr of ['claim','do','hunt']){let G2=R.filter(r=>r.gr===gr);if(!G2.length&&(gr!=='hunt'||!SC.town))continue;const head=el('div','grh '+gr,`<span>${GN[gr]}</span>${gr==='claim'?`<u>${G2.length}</u>`:''}<i></i>`);
+ const L=el('div','l');for(const gr of ['got','do','hunt']){let G2=R.filter(r=>r.gr===gr);if(!G2.length&&(gr!=='hunt'||!SC.town))continue;const head=el('div','grh '+gr,`<span>${GN[gr]}</span><i></i>`);
   if(gr==='hunt'){const p=el('span','pd',`Rewards Claimed <b>${T.paid} / 3</b>`);HK.hover(p,paidTip);head.appendChild(p)}L.appendChild(head);const more=gr==='do'&&G2.length>4&&!T.all?G2.length-3:0;if(more)G2=G2.slice(0,3);
-  G2.forEach(r=>{const d=el('div','tk'+(r.gr==='claim'?' cl':r.ok?' ok':'')+(!SC.town&&r.tip&&r.tip.ground!==SC.name?' off':''));d.dataset.t=r.id;d.innerHTML=`<img src="${r.ic}"${r.px?' class="p"':''} alt=""><div><div class="t">${r.t}</div>${r.s?`<div class="s${r.no?' no':''}">${r.s}</div>`:''}</div>`;
-   if(r.b){const q=el('span','qb'+(r.gr==='claim'?' cb':''),r.b);q.onclick=r.fn;d.appendChild(q)}else d.appendChild(el('span','n',r.n||''));if(r.p!=null&&!r.b)d.appendChild(el('div','pg',`<i style="width:${Math.min(100,r.p*100)}%"></i>`));
+  G2.forEach(r=>{const d=el('div','tk'+(r.gr==='got'?' got'+(T.hot?' cl':''):r.ok?' ok':'')+(!SC.town&&r.tip&&r.tip.ground!==SC.name?' off':''));d.dataset.t=r.id;d.innerHTML=`<img src="${r.ic}"${r.px?' class="p"':''} alt=""><div><div class="t">${r.t}</div>${r.s?`<div class="s${r.no?' no':''}">${r.s}</div>`:''}</div>`;
+   if(r.b){const q=el('span','qb',r.b);q.onclick=r.fn;d.appendChild(q)}else d.appendChild(el('span','n',r.n||''));if(r.p!=null&&!r.b)d.appendChild(el('div','pg',`<i style="width:${Math.min(100,r.p*100)}%"></i>`));
    if(r.tip)HK.hover(d,()=>HK.tipHtml({icon:r.ic,px:true,name:r.tip.n,sub:r.tip.ground},HK.tr('Defeated',r.tip.have+' / '+r.tip.need)+HK.tr('Pays',`<span class="gold">${fmt(r.tip.pay)} gp</span>`)+(r.tip.good?HK.tr('Also Pays',r.tip.good):'')+(r.tip.cache&&E.board==='new'?HK.tr('Daily Cache',r.tip.cache):'')));L.appendChild(d)});
   if(more){const m=el('div','mr',`Show ${more} More`);m.onclick=()=>{T.all=true;tasks();place()};L.appendChild(m)}
   if(gr==='hunt'&&!G2.length)L.appendChild(el('div','empty',T.paid>=3?'Daily Limit Reached':'No Hunting Tasks Held'))}
  h.appendChild(L);
- const f=el('div','tks'),o=el('span','lk','Task Board');o.onclick=()=>board(!E.tb);if(SC.town||E.board==='new')f.appendChild(o);const cs=cacheState();if(E.board==='new'&&SC.lv>=10)f.appendChild(el('span','dc',`Daily Cache: <b class="${cs==='Ready to Claim'?'rdy':''}">${cs}</b>`));if(f.firstChild)h.appendChild(f)}
-/* the list lives behind one icon in the top bar; its badge counts rewards ready to claim, nothing else */
+ const f=el('div','tks'),o=el('span','lk','Task Board');o.onclick=()=>board(!E.tb);if(SC.town||E.board==='new')f.appendChild(o);const cs=cacheState();if(E.board==='new'&&SC.lv>=10)f.appendChild(el('span','dc',`Daily Cache: <b>${cs}</b>`));if(f.firstChild)h.appendChild(f)}
+/* the list lives behind one icon in the top bar; its badge counts completed tasks the player has not seen yet, and opening the list clears it */
 const TASKI=px(16,16,r=>{r(2,1,12,15,K);r(3,2,10,13,'#d8c49a');r(3,2,10,1,'#f3e8c8');r(12,3,1,12,'#a8906a');r(3,14,10,1,'#a8906a');r(5,0,6,3,K);r(6,0,4,2,'#c9953f');r(6,0,4,1,'#ffd994');
  for(const y of [5,10]){r(8,y+1,4,1,'#5e4a2c');r(8,y+3,3,1,'#8a744c')}r(3,6,1,2,'#2f7a2c');r(4,7,1,2,'#2f7a2c');r(5,6,1,2,'#2f7a2c');r(6,5,1,2,'#2f7a2c');r(4,11,3,3,'#5e4a2c');r(5,12,1,1,'#f3e8c8')});
-const readyN=()=>claimable().length;
-function showTasks(on){E.tl=on;top3();tasks();hrep();place()}
-function taskIcon(){const R=taskRows(),n=readyN(),todo=R.filter(r=>r.gr==='do').length,cur=!SC.town&&R.find(r=>r.p!=null&&r.tip.ground===SC.name);const d=el('div','tb tki'+(E.tl?' on':''),`<img src="${TASKI}" alt="Tasks">${n?`<u>${n}</u>`:''}${cur?`<i class="${cur.ok?'ok':''}"><s style="width:${Math.min(100,cur.p*100)}%"></s></i>`:''}`);
+function showTasks(on){E.tl=on;if(on){if(T.fresh)T.hot=true;T.fresh=0}else T.hot=false;top3();tasks();hrep();place()}
+function taskIcon(){const R=taskRows(),n=SC.town?T.fresh:0,todo=R.filter(r=>r.gr==='do').length,cur=!SC.town&&R.find(r=>r.p!=null&&r.tip.ground===SC.name);const d=el('div','tb tki'+(E.tl?' on':''),`<img src="${TASKI}" alt="Tasks">${n?`<u>${n}</u>`:''}${cur?`<i class="${cur.ok?'ok':''}"><s style="width:${Math.min(100,cur.p*100)}%"></s></i>`:''}`);
  if(n>(E.tn||0))d.classList.add('new');E.tn=n;d.onclick=()=>{const t=$('tasks');showTasks(!E.tl||t.offsetParent===null)};
- HK.hover(d,()=>HK.tipHtml({name:'Tasks'},(SC.town?HK.tr('Ready to Claim',n,n?'gold':'')+HK.tr('Suggested Actions',todo):'')+HK.tr('Hunting Tasks',T.held.filter(t=>!SC.town||!complete(t)).length)+(cur?HK.rule+HK.tr(cur.t,cur.ok?'<span class="pos">Complete</span>':cur.n):'')));return d}
+ HK.hover(d,()=>HK.tipHtml({name:'Tasks'},(SC.town?(n?HK.tr('New Completed Tasks',n,'gold'):'')+HK.tr('Completed',T.done.length)+HK.tr('Suggested Actions',todo):'')+HK.tr('Hunting Tasks',T.held.length)+(cur?HK.rule+HK.tr(cur.t,cur.ok?'<span class="pos">Complete</span>':cur.n):'')));return d}
 /* Tamsin's board, a window you open */
 function board(on){E.tb=on;const h=$('tally2');h.style.display=on?'block':'none';if(!on)return;h.innerHTML='';const nw=E.board==='new';
  const all=[['wolves','Gray Wolves','Meadowbrook Thicket, Levels 8\u201314',20,3800,''].concat(nw?['Lost Traveler\u2019s Trunk']:[]),['king','Rat King','The Sewer, Levels '+band(GROUND.sewer),5,4700,'3 Silk Thread'],['briar','Briarcoat Wolves','Meadowbrook Thicket, Levels 8\u201314',12,5600,'']].concat(nw?[['spiders','Barn Spiders','Wickstead, Levels 13\u201322',35,4700,'']]:[]);
@@ -234,10 +233,10 @@ function hrep(){const h=$('hrep');h.className=E.rep?'on':'';if(!E.rep){h.innerHT
  const c=el('div','cols'),L=el('div'),R=el('div');const grp=(p,t,...n)=>{const g=el('div','grp');g.append(HK.sec(t),...n);p.appendChild(g);return g};
  const lg=grp(L,'Hunt Loot',shelf(6));lg.querySelector('.sec').insertAdjacentHTML('beforeend',`<span class="tot">${fmt(loot)} gp</span>`);
  grp(L,'Net Profit',HK.row('Loot Value',fmt(loot)+' gp'),HK.row('Gold Found',fmt(gold)+' gp'),HK.row('Supplies Used','\u2212'+fmt(sup)+' gp'));
- /* the task this hunt finished: same colors, same button and same claim as the Tasks list */
- const rt=T.held.find(t=>t.id==='rats'),tkc=el('div','tkc'+(rt?' cl':' got'));tkc.dataset.t='t-rats';tkc.innerHTML=`<img src="${IC('pixel/heads/drain_rat')}" alt=""><div><div class="t">Giant Rats Defeated</div><div class="s">420 gp, 4 Copper Ore, 1 Silk Thread</div></div>`;
- if(rt){const q=el('span','qb cb','Claim');q.onclick=()=>gone('t-rats',()=>claim(rt));tkc.appendChild(q)}else tkc.appendChild(el('span','n','Claimed'));const day=HK.row('Rewards Claimed Today',`${T.paid} / 3`);HK.hover(day,paidTip);
- grp(L,'Hunting Task',tkc,day,el('div','ex','Each hero can claim 3 hunting task rewards a day. This first task does not count.'));
+ /* the task this hunt finished, already paid */
+ const tkc=el('div','tkc cl');tkc.innerHTML=`<img src="${IC('pixel/heads/drain_rat')}" alt=""><div><div class="t">Giant Rats Defeated</div><div class="s">420 gp, 4 Copper Ore, 1 Silk Thread</div></div>`;
+ tkc.appendChild(el('span','n','Claimed'));const day=HK.row('Rewards Claimed Today',`${T.paid} / 3`);HK.hover(day,paidTip);
+ grp(L,'Hunting Task',tkc,day,el('div','ex','Paid when the hunt ends, up to 3 a day for each hero. This first task does not count.'));
  grp(L,'Statistics',HK.row('Damage Dealt','1,964'),HK.row('Damage Taken','212'));
  const tb=(hd,rows)=>el('table',null,'<tr>'+hd.map(x=>`<th>${x}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join(''));
  if(E.repFull)R.append(tb(['Creature','Kills','Damage Taken'],[['Giant Rat','47','212']]),tb(['Action','Damage','Share','DPS'],[['Attack','1,178','60%','0.9'],['Power Strike','786','40%','0.6']]),tb(['Skill','Before','After','XP Gained'],[['Melee','1','4','291'],['Defense','1','2','97']]),tb(['Supply','Used','Cost'],[['Cooked Shrimp','18',fmt(sup)+' gp']]));
@@ -262,7 +261,7 @@ function place(){const st=$('stage'),nar=st.classList.contains('nar'),iw=st.clie
 const castTick0=castTick;castTick=function(h,dt){if(!SC.town)castTick0(h,dt)};
 let lt=0;const live0=live;live=function(f){live0(f);if(++lt%8===0||f)place()};
 const crest0=crest;crest=function(){crest0()};
-const scene0=scene;scene=function(k){const s=SCN[k]||SCN.first;if(k==='first')s.solo=1;pmode=s.solo?'new':'own';picked=null;invOpen=false;E.rep=!!s.rep;E.repFull=false;E.shown=false;E.scene=k;E.tl=false;E.tn=0;if(s.late){const L=JSON.parse(LATE);INV.equipped=L[0];INV.bag=L[1];Object.assign(WORN,L[2]);INV.bagSize=100;UNOPENED=[]}else earlyInv(s.ten);SC=s;seedTasks();E.chat=!!s.town;feedTab='loot';if(['first','after'].includes(k))s.purse=920;if(k==='ten'||k==='busy')s.purse=660;unread=0;$('stage').classList.toggle('town',!!s.town);
+const scene0=scene;scene=function(k){const s=SCN[k]||SCN.first;if(k==='first')s.solo=1;pmode=s.solo?'new':'own';picked=null;invOpen=false;E.rep=!!s.rep;E.repFull=false;E.shown=false;E.scene=k;E.tl=false;E.tn=0;if(s.late){const L=JSON.parse(LATE);INV.equipped=L[0];INV.bag=L[1];Object.assign(WORN,L[2]);INV.bagSize=100;UNOPENED=[]}else earlyInv(s.ten);SC=s;seedTasks();E.chat=!!s.town;feedTab='loot';if(['first','after'].includes(k))s.purse=1340;if(k==='ten'||k==='busy')s.purse=660;unread=0;$('stage').classList.toggle('town',!!s.town);
  moment(false);blocked.clear();shutMenu();chatSet(false);back=0;ask=0;scene0(k);if(s.names)HEROES.forEach(h=>h.n=s.names[h.k]||h.n);HEROES.forEach(h=>{if(!s.late)h.lv=s.lv;h.sk=s.lv===5?4:0;if(s.town){h.hp[0]=h.hp[1];h.mp[0]=h.mp[1];h.xp=s.solo?4:h.xp;h.eta=22}});chat=s.chat.map(m=>m.slice());setClock();fx=[];seen={};E.ct='All';E.cs='Global';if(!s.town){statsMin=!s.late;stats();party();sign()}else{view=0;party();sign()}stand();crest();inv(false);board(false);refresh();chatBox();if(s.moment)setTimeout(()=>SC===s&&moment(true),1600);document.querySelectorAll('#bar2 [data-e]').forEach(b=>b.classList.toggle('on',b.dataset.e===k))};
 
 /* ══ review bar ══ */

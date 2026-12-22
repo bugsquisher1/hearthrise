@@ -143,14 +143,13 @@
 /* ── 2026-12-22 refinement pass ── */
 .qp:hover,.qp:focus-within{--qa:var(--qh,.84)}
 #tasks{--qa:.8;--qh:.9}
-/* tasks: three groups. Gold means a reward is waiting, in this list and in the report alike */
+/* tasks: three groups. Gold marks a newly completed task, in this list and in the report alike */
 .grh{display:flex;align-items:center;gap:7px;height:22px;padding:0 8px 0 10px;font:700 13px/22px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#b8ae99;background:rgba(5,6,7,.42);white-space:nowrap}.grh i{flex:1}.tk+.grh,.mr+.grh{border-top:1px solid rgba(110,104,92,.45)}
-.grh.claim{color:#ffd994}.grh u,.tb.tki u{text-decoration:none}.grh u{min-width:17px;height:16px;padding:0 4px;box-sizing:border-box;background:#b24e1e;color:#fff3d6;font:700 12px/16px 'Alegreya Sans',sans-serif;letter-spacing:0;text-align:center;text-shadow:none}
+.grh.got{color:#ffd994}.tb.tki u{text-decoration:none}.tk.got .n,#stage .tk.got .n{color:#a9c493}
 .pd{font:500 13px/16px 'Alegreya Sans',sans-serif;letter-spacing:0;color:#cbc3b2;cursor:default}.pd b{color:#efe6cf;font-weight:700}
 #tasks .tk{min-height:40px;padding:4px 8px}#tasks .grh+.tk{border-top:0}#tasks .empty{padding:7px 10px}.mr{padding:3px 10px 5px;font:700 13px/18px 'Alegreya Sans',sans-serif;color:#e6c986;cursor:pointer;border-top:1px solid rgba(110,104,92,.3)}.mr:hover{color:#fff3d6}
 .tk.cl,.tkc.cl{background:linear-gradient(90deg,rgba(201,149,63,.3),rgba(201,149,63,.1));box-shadow:inset 3px 0 0 #e6c986}.tk.cl .t,.tkc.cl .t{color:#ffe9b8}.tk.cl .s,.tkc.cl .s{color:#efd28c}
-#stage .qb.cb{background:linear-gradient(#a8742c,#7c4f1c);box-shadow:inset 0 0 0 1px #ffd994;color:#fff6e2}#stage .qb.cb:hover{background:linear-gradient(#c58d3a,#925f22)}
-.tks .dc b{color:#efe6cf}.tks .dc b.rdy{color:#ffd994}
+.tks .dc b{color:#efe6cf}
 /* party strip: the same two lines for every hero */
 .pc .nm{max-width:118px;overflow:hidden;text-overflow:ellipsis}.nar .pc .nm{max-width:78px}.pc.on{background:linear-gradient(transparent 30%,rgba(224,138,62,.22))}
 /* chat */

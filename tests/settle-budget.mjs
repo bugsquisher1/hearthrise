@@ -133,7 +133,9 @@ const RESTATED_AFTER = Object.freeze({ hr_hunt_view: '2027-02-18-party-truth.sql
      and hr_blessing_rule, which 1063-level-costs.sql drops */
   hr_blessings_view: '1063-level-costs.sql', hr_blessing_price: '1063-level-costs-catalogue.generated.sql',
   /* every hero regenerates at the base (lane/cloud-company-flame, 02 2b): the plan cache's pre-image reads the old Inner Flame Level's regen */
-  hr_vitals_of: '1155-retire-old-flame-regen.sql' });
+  hr_vitals_of: '1155-retire-old-flame-regen.sql',
+  /* each chest says what it holds: the plan cache's pre-image knows one Storage */
+  hr_depot_view: '1540-storage-chests-apart.sql' });
 /* Bodies a LATER file DROPPED with the system they served (the approved cuts, Tyler 2026-11-20, plan L10: the old dungeons'
    cooldown read and the gem rows' entitlement read; R11's no-party-finder the finder's seek read). No settle calls them at the
    chain end, and their SQL pre-images read tables that file drops too, so there is nothing to restore and nothing to compare:

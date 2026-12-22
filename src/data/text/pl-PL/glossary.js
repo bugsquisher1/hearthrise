@@ -9,7 +9,7 @@ export const GLOSSARY = {
   word_risk: 'Ryzyko',
   tip_risk: 'Jak mocno drużyna naciska, zanim cofnie się o Głębię. Na początku ustawione jest Zwykłe, a zginąć można tylko na Śmiałym.',
   word_stamina: 'Wigor',
-  tip_stamina: 'Czas polowania na dzień: {free} h albo {premium} h z Premium. Gdy się skończy, bohaterowie przechodzą do pracy w mieście.',
+  tip_stamina: 'Dzienny czas polowania: {free} h albo {premium} h z Premium. Gdy się skończy, bohaterowie mogą wrócić do ostatniej pracy w mieście.',
   word_hunting_block: 'Blok polowania',
   tip_hunting_block: '{hours} h wigoru więcej, za złoto. Każdy następny kosztuje więcej, do {perDay} dziennie.',
   tip_target: 'Którego potwora bohater atakuje najpierw. Kolejność ustawia się w Przygotowaniu polowania.',

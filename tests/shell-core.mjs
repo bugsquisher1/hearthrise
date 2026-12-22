@@ -1596,8 +1596,7 @@ async function runTests(mods) {
     eq(JSON.stringify(u.options.map((o) => o.value)), '["wait"]', 'under the yard\'s Level, the choices');
     eq(u.picked + ' · ' + u.note, 'wait · The yard opens at Level 10.', 'under the yard\'s Level, the pick and its line');
     /* (lane/sec-followups: this line still offered the retired fuel run as a job after the two lanes that wrote it merged.) A trade job is
-       no job to go back to either: it is the trade_jobs section's, never a pointer, and the server's hunt_after.job (hr_hunt_after_job)
-       names only an hr_activities row, which since 1162 holds combat alone. Offering one would promise a job hr_hunt_resume never starts. */
+       named apart (below): the server starts it by its own door, so its words never come from a town pointer. */
     eq(JSON.stringify(HA.afterChoices(hero({ choice: 'job', skill: null, job: ROCK }, { ...TR, rate: { ...TR.rate, level: 10 } })).options.map((o) => o.value)),
       '["wait","train:melee","train:ranged"]', 'at the yard\'s Level, its skills are offered (and no retired fuel run)');
     /* a server that sends no training offers none; one that sends no section draws no control */
@@ -1606,10 +1605,25 @@ async function runTests(mods) {
     /* a control value is a row of the data, or nothing is sent */
     eq(JSON.stringify([HA.afterPick('train:melee'), HA.afterPick('wait'), HA.afterPick('train'), HA.afterPick('wait:melee'), HA.afterPick('nap')]),
       '[{"choice":"train","skill":"melee"},{"choice":"wait","skill":null},null,null,null]', 'afterPick');
+    /* THE LAST TOWN JOB (systems audit item 7, 1575-stamina-to-work.sql): the server names it by its recipe and starts it when stamina ends the
+       hunt. The page offers it by name, says when it starts, and says what came of it. */
+    const WORK = { kind: 'trade_job', id: 'ore_b0', left: 3 };
+    const w = HA.afterChoices(hero({ choice: 'job', skill: null, job: WORK }));
+    eq(JSON.stringify(w.options.slice(0, 2)) + ' · ' + w.picked, '[{"value":"job","label":"Repeat last job: Mine Copper Ore"},{"value":"wait","label":"Wait in town"}] · job', 'the last town job, offered and picked');
+    eq(w.note, 'Starts when stamina runs out. If the hunt ends any other way, your hero waits in town.', 'the last town job: when it starts');
+    eq(JSON.stringify(HA.afterChoices(hero({ choice: 'job', skill: null, job: { ...WORK, id: 'no_such_job' } })).options.map((o) => o.value)),
+      '["wait","train:melee","train:ranged"]', 'a job that left the game is not offered');
+    const did = (done) => HA.afterDoneWords(hero({ choice: 'job', skill: null, job: WORK, last: { session: 's-1', choice: 'job', skill: null, done: { kind: 'trade_job', id: 'ore_b0', ...done } } }), 's-1', 'Wrenna');
+    eq(did({ state: 'pending' }), 'Wrenna is going back to work. Job: Mine Copper Ore.', 'the town job, on the way');
+    eq(did({ state: 'started', left: 3, fee: 40 }), 'Wrenna went back to work. Job: Mine Copper Ore.', 'the town job, begun');
+    eq(did({ state: 'waited', why: 'dearer' }), 'Wrenna waited in town. The last job costs more gold now: Mine Copper Ore.', 'the town job, dearer');
+    eq(did({ state: 'waited', why: 'count_cap' }), 'Wrenna waited in town. The last job couldn\'t start: Mine Copper Ore.', 'the town job, refused');
+    eq(did({ state: 'waited', why: 'moved_on' }), '', 'the player moved the hero first: nothing is said');
     /* the running hunt's own plan */
     const run = (choice, skill, job) => HA.thenWords(hero({ choice: 'wait', skill: null, job, now: { session: 's-9', choice, skill } }));
     eq(run('job', null, ROCK), 'After this, your hero waits in town.', 'then: a retired fuel run is no job');
     eq(run('job', null, null), 'After this, your hero waits in town.', 'then: no job is waiting');
+    eq(run('job', null, WORK), 'When stamina runs out, your hero repeats the last job: Mine Copper Ore.', 'then: the last town job');
     eq(run('train', 'melee', ROCK), 'After this, your hero trains Melee at the yard.', 'then: the yard');
     eq(HA.thenWords(hero({ choice: 'job', skill: null, job: ROCK })), '', 'no hunt running: no plan line');
     /* the Analyzer's After Hunt row (iron play-test P1-4): the value is the Hunts window's own option words, never a sentence */
@@ -1986,6 +2000,38 @@ async function runTests(mods) {
       many.destroy();
     });
 
+    t('R31 crops ready on the account\'s field are said once a batch, by the newest read, and the countdown asks the server (new-player test 2026-12-22)', () => {
+      const real = globalThis.setTimeout, waits = [];
+      globalThis.setTimeout = /** @type {any} */ ((f, ms) => { waits.push([f, ms]); return { unref() {} }; });
+      const plot = (i, ready, s) => ({ i, crop: 'turnip', ready, ready_in_s: s, waterable: false, regrows_left: 0, by: 0, by_name: 'Cass' });
+      const env = (at, plots) => ({ name: 'Cass', now: new Date(T0 + at * MIN).toISOString(), farm_land: { cap: 4, plot_level: 1, upgrade: null, plots } });
+      const said = (c) => c.list().filter((a) => a.kind === 'crops').map((a) => a.text);
+      try {
+        const cs = Object.assign(heroOf(env(0, [plot(0, false, 3600), plot(1, false, 7200)]), null, T0), { loads: 0, load() { this.loads++; return Promise.resolve(true); } });
+        const centre = centreOf(cs, 1), tell = (e) => { cs.env = e; for (const fn of cs.subs) fn(cs, 'changed'); };
+        ok(!said(centre).length, 'a growing field raised ' + JSON.stringify(said(centre)));
+        const due = waits.filter((w) => w[1] === 3601000);
+        ok(due.length === 1, 'the first crop\'s hour is timed once: ' + JSON.stringify(waits.map((w) => w[1])));
+        tell(cs.env);
+        ok(waits.filter((w) => w[1] === 3601000).length === 1, 'the same field section starts its countdown again');
+        due[0][0]();
+        ok(cs.loads === 1 && !said(centre).length, 'the countdown run out asks the server and says nothing itself: ' + cs.loads + ' ' + JSON.stringify(said(centre)));
+        tell(env(61, [plot(0, true, 0), plot(1, false, 3500)]));
+        const line = centre.list().find((a) => a.kind === 'crops');
+        ok(line && line.text === '1 plot ready to harvest' && line.action === 'farm' && line.button === 'Open Farm', 'the ripe plot reads ' + JSON.stringify(line));
+        tell(env(62, [plot(0, true, 0), plot(1, true, 0)]));
+        ok(said(centre).length === 1, 'the same batch is told twice: ' + JSON.stringify(said(centre)));
+        tell(env(63, []));
+        ok(!said(centre).length, 'the field harvested, the line stays');
+        /* another hero's older copy still holds the harvest */
+        tell(env(62, [plot(0, true, 0)]));
+        ok(!said(centre).length, 'an older read of the field raised ' + JSON.stringify(said(centre)));
+        tell(env(400, [plot(0, true, 0), plot(2, true, 0)]));
+        ok(said(centre).join() === '2 plots ready to harvest', 'the next batch reads ' + JSON.stringify(said(centre)));
+        centre.destroy();
+      } finally { globalThis.setTimeout = real; }
+    });
+
     /* ── R3k-R3m: the post-patch audit's return findings (2026-11-18, v0.2.139: B3 B4 B5) ── */
     const tick = () => new Promise((r) => setTimeout(r, 0));
     const centreWith = (cs, server, viewed = 0) => AL.createAlertCenter({ viewed, character: () => cs, characters: () => [cs], subscribe: () => () => {}, server },
@@ -2347,6 +2393,8 @@ const MUTANTS = [
   { test: 'R4b', file: 'src/session/residue.js', from: '  chatOpen: sanitizeSwitch,', to: '  chatOpenGone: sanitizeSwitch,' },
   /* R3f: when the hunt ends (lane/c-hunt-itinerary) */
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "      if (!doing) continue;\n", to: '' },
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "job.kind !== 'trade_job') return null;", to: "job.kind) return null;" },
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  if (d.kind === 'trade_job') return workDoneWords(d, name);\n", to: '' },
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  const d = a && a.last && a.last.session === id ? a.last.done : null;\n", to: "  const d = a && a.last ? a.last.done : null;\n" },
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  if (!a || !a.now) return '';\n  return planWords(", to: "  if (!a) return '';\n  return planWords(" },
   /* newcomer audit 2026-12-05: a Level gained in view is told again as gained away (the off-screen heroes' "Level 5 → 10") */
@@ -2531,6 +2579,12 @@ const MUTANTS = [
   { test: 'R3m', file: 'src/hunt-view/summary-model.js', from: 'coins + loot - balance', to: 'coins - balance' },
   { test: 'R3m', file: 'src/shell/away-recap.js', from: '  const why = goldOut ? bare(goldOut) :', to: '  const why = false ? bare(goldOut) :' },
   /* R9, R10: every surface says which gold it is (post-patch audit 2026-11-18, the end card) */
+  { test: 'R31', file: 'src/shell/farm-news.js', from: 'if (!ready || up)', to: 'if (!ready)' },
+  { test: 'R31', file: 'src/shell/farm-news.js', from: 'if (!plots || !(at >= newest)) return null;', to: 'if (!plots) return null;' },
+  { test: 'R31', file: 'src/shell/farm-news.js', from: 'if (!plots || timed.has(raw)) return null;', to: 'if (!plots) return null;' },
+  { test: 'R31', file: 'src/shell/alerts.js', from: " || (a.kind === 'crops' && !crops.standing())", to: '' },
+  { test: 'R31', file: 'src/shell/alerts.js', from: '    if (crop) now.push(crop);\n', to: '' },
+  { test: 'R31', file: 'src/shell/alerts.js', from: '    awaitCrops(cs);\n', to: '' },
   { test: 'R9', file: 'src/shell/windows/hunt-summary.js', from: '      goldFig(goldKeptOf(cur), cur.gold),', to: '      goldFig(null, cur.gold),' },
   { test: 'R9', file: 'src/shell/result-block.js', from: "  return Number.isFinite(coins) ? { key: 'gold', label: t('summary.fig_coins'),", to: "  return Number.isFinite(coins) ? { key: 'gold', label: t('summary.fig_gold')," },
   { test: 'R10', file: 'src/data/text/hud.js', from: "  an_gold: 'Coins',", to: "  an_gold: 'Gold'," },

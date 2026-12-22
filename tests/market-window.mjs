@@ -102,6 +102,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   /* W4 search */
   ok('W4', M.searchIds('coal', 50).includes('coal'), 'a search finds an item that may not be listed');
   ok('W4', M.searchIds('hearth token', 50).length === 0, 'a premium item (the planted probe) is not searchable');
+  ok('W4', M.searchIds('mossback', 50).length === 0 && M.searchIds('mossback', 50, true).length > 0, 'an event\'s rewards are searched only by an account that has the event');
   ok('W4', M.searchIds('c', 50).length === 0, 'one letter is not a search');
   ok('W4', M.searchIds('a', 50).length === 0 && M.searchIds('ore', 5).length <= 5, 'a search is bounded');
 

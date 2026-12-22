@@ -13,12 +13,12 @@
 //   CH-3 A DEPOSIT THAT NAMES ONE: a new kind goes there; more of it joins its stack whatever chest is named; a full chest refuses
 //        chest_full and a chest not built unknown_chest, moving nothing; a bulk press spills into the first chest with room.
 //   CH-4 A MOVE: stacks and Rares together, all or none, every count the same, never past the chest's size, never another account's; the
-//        same press again changes nothing. During a hunt a stack refuses and a Rare goes.
+//        same press again changes nothing. During a hunt a stack and a Rare both refuse (1627-rare-storage-town.sql).
 //   CH-5 A RARE OUT OF STORAGE is in no chest: withdrawn, worn or listed.
 //   CH-6 NAMES: by the hero-name rule, told in the section to its account alone, and the chest's own name back.
 // TRUE CONCURRENCY is argued, not run (PGlite is one backend): every writer of a chest holds the account's Storage key (CH-4 reads the order).
 //
-// mutant-anchors: supabase/migrations/1540-storage-chests-apart.sql
+// mutant-anchors: supabase/migrations/1540-storage-chests-apart.sql supabase/migrations/1627-rare-storage-town.sql
 // ci-step: db-replay-17 | Storage chests apart - each chest holds its own kinds inside its size, a move keeps every count, a name is its account's alone (1540)
 // ci-run: node tests/storage-chests-apart.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/storage-chests-apart.mjs --mutate
@@ -172,7 +172,7 @@ async function theCase(boot) {
   if (!enter || enter.ok !== true) throw new Error('HARNESS: the hunt was refused: ' + short(enter));
   const out = await put(db, C2, [d], null), rare = await put(db, C2, null, [P.cheap]);
   if (!out || out.error !== 'hunt_open' || await chestOf(db, d) !== C1) bad('CH-4 a stack moved during a hunt: ' + short(out));
-  if (!rare || rare.ok !== true || (await piece(db, P.cheap)).chest_id !== C2) bad('CH-4 a Rare could not move during a hunt: ' + short(rare));
+  if (!rare || rare.error !== 'hunt_open' || (await piece(db, P.cheap)).stored) bad('CH-4 a Rare moved during a hunt: ' + short(rare));
 
   /* CH-6 */
   const nm = await name(db, C1, '  Herb   Store ');
@@ -212,7 +212,8 @@ const MUTANTS = [
   { name: 'a move ignores the size', fn: PUT, find: 'if v_in > 0 and v_in > v_room then', repl: 'if false then', want: /^CH-4 two stacks/ },
   { name: 'a move takes a worn Rare', fn: PUT, find: 'if v_why is not null then', repl: 'if false then', want: /^CH-4 a worn|^THREW .*trait_pieces_stored_free/ },
   { name: 'a move asks no owner', fn: PUT, find: 'where user_id = v_uid and id = any (v_pieces) order by id for update', repl: 'where id = any (v_pieces) order by id for update', want: /^CH-4 another account's Rare/ },
-  { name: 'a stack moves during a hunt', fn: PUT, find: 'if cardinality(v_items) > 0 and v_s.id is not null then', repl: 'if false then', want: /^CH-4 a stack moved/ },
+  { name: 'a stack moves during a hunt', fn: PUT, find: 'if v_s.id is not null then', repl: 'if false then', want: /^CH-4 a stack moved/ },
+  { name: 'a Rare moves during a hunt', fn: PUT, find: 'if v_s.id is not null then', repl: 'if cardinality(v_items) > 0 and v_s.id is not null then', want: /^CH-4 a Rare moved/ },
   { name: 'the same move counts again', fn: PUT, find: 'if v_moved + v_n > 0 then', repl: 'if true then', want: /^CH-4 the same press/ },
   { name: 'the section keeps every chest to itself', fn: 'public.hr_depot_view(uuid,integer)', find: 'b.chest_id is not null group by', repl: 'false group by', want: /^CH-4 the move answered/ },
   { name: 'a Rare out of Storage keeps its chest', also: 'drop trigger hr_piece_unchest on public.trait_pieces; alter table public.trait_pieces drop constraint trait_pieces_chest_stored', want: /^CH-5 a Rare taken/ },
@@ -254,7 +255,7 @@ async function main() {
   problems.push(...await theCase(() => bootReplay()));
   await closeReplays();
   for (const p of problems) console.log('  ✗ ' + p);
-  console.log(problems.length ? 'storage-chests-apart: ' + problems.length + ' problem(s)' : '✓ storage-chests-apart: each chest holds its own kinds inside its size, a move keeps every count, a Rare moves any time, and a name is its account\'s alone');
+  console.log(problems.length ? 'storage-chests-apart: ' + problems.length + ' problem(s)' : '✓ storage-chests-apart: each chest holds its own kinds inside its size, a move keeps every count, nothing moves during a hunt, and a name is its account\'s alone');
   process.exitCode = problems.length ? 1 : 0;
 }
 if (isMain(import.meta.url)) await main();

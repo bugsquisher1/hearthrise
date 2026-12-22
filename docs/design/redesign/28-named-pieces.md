@@ -334,3 +334,28 @@ Game designer, zones branch (`claude/project-thread-8bqco0`), from `/mnt/project
 |---|---|---|---|---|---|---|
 | 1 | `smolders_poker` | Smolder's Poker | weapon, 140 | Charwood, Smolder | (b) | Damped Down III |
 | 2 | `colliers_hood` | Collier's Hood | helmet, 140 | Charwood, Dead Collier | (b) | Keeper's Carry III |
+
+## 11. Wickstead's two named pieces, 2026-12-22
+
+From the owner's old-ideas list (Brief 1): a four's first days hold a find with a name. The third of the brief, Quarry Chain, is a Signature (15 "Batch 7").
+
+**How it plays:** both drop on Wickstead, Levels 10 to 18, each about once in 11 to 12 hunted hours for the hero it is for. Wasp Sting is a mage's bronze wand that hits Vermin 7% harder, with spells as well as swings, so it beats the plain Oak Wand on Wickstead and in the Sewer. Farmhouse Crook is a healer's bronze staff with Surge: one heal or spell in five lands half again as hard.
+
+| # | Row | Name | Slot, item Level | Source | Ruling | Becomes |
+|---|---|---|---|---|---|---|
+| 1 | `wasp_sting` | Wasp Sting | weapon, 0 | Wickstead, Barn Wasp | (c) | Bane: Vermin, 7% |
+| 2 | `farmhouse_crook` | Farmhouse Crook | weapon, 0 | Wickstead, Turncoat | (c) | Surge 20% |
+
+- **Why not the Mill Cellar.** The brief put Wasp Sting on the Cellar's Hive Wasp. In 60 plays a new four was Level 5 in 3 to 5 minutes, the hunt ended, and no Hive Wasp had died, so no odds would ever drop it. The Barn Wasp is the next wasp a four meets.
+- **Why 7% and not the 40% other banes print.** On a hunting ground every conditional gain in the gear slice stops at 20 steps, 7.2% (`gear-steps.js` conditionalStepsMax). The Sting prints what it lands. The older bane weapons still print 40% or 10%: open, a ruling is owed on their number or on the cap.
+- **A bane is in a move's blow now** (`damage.js` moveBanePm). Before, only basic swings read it, and a mage's swings are about half its damage. Every bane weapon gains by this.
+- **Why Surge and not a healing Trait.** Snuffed and Damped Down held on 0% to 5% of heals on Wickstead, the Sewer and Bellstone Cut, so either would have done nothing at these Levels.
+- **Measured** on the starter four (tank, ranger, mage, healer in full own-tier sets, Steady, Level held, 8 seeds of 4 h, 2026-12-22), Level XP a hero-hour: the Sting over an Oak Wand +2.0% on Wickstead and +2.0% in the Sewer. The Crook over an Oak Staff at Surge 10% read +0.2%, so it was no find; at 20% it reads +2.3% at Level 13, +2.6% at Level 17 and nothing in the Sewer (standard error about 0.7).
+- **Drop times.** The rows are written at 7 h on the ground's reference four. The starter four, with a tank, kills fewer: on the Danger scale it kills about 71 Barn Wasps and 21 Turncoats an hour, so the hero each piece fits waits about 11 to 12 h, and the four finds one named piece about every 6 h. `tests/hunt-core/drop-tables.mjs` rare-pace (ONE_HOLDER) holds both inside the Rare band. Wickstead's Levels take a four about 13 h.
+
+Played by hand on the local world with a four, 2026-12-22. Wasp Sting and Farmhouse Crook each dropped by themselves in about 7 hunted hours
+on Wickstead, for the mage and the healer; Quarry Chain was placed in the tank's bag, not hunted for. Each was equipped from the Inventory and
+seen in the combat log (Greater Mend at 77 to 81 beside 47 to 69; "Rook gains Guarded" in the Bellstone Cut pulls). Two faults came out of it
+and are fixed: Equip Upgrades never offered Wasp Sting, because +7% on a small whole-number hit rounded away, and a comparison left out a perk.
+
+Server rows (v0.3.38): the items in 1557, 1592; bounds in 1558, 1595; item Levels in 1561, 1594; Quarry Chain in 1579, 1580, 1604; the chest's weapon families in 1581.

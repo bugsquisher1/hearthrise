@@ -645,7 +645,7 @@ const MUTANTS = [
   { name: 'a called kill counts as a kill', edits: [['src/core/hunt-rewards.js', "for (const m of members.values()) call(m.fx, 'updateQuest', 'kill_monster', 1, { target: t.kind });", "for (const m of members.values()) { m.hs.tally.kills += 1; call(m.fx, 'updateQuest', 'kill_any', 1, { target: t.kind }); call(m.fx, 'updateQuest', 'kill_monster', 1, { target: t.kind }); }"]], want: /BC-PAY/ },
   { name: 'the kill never reaches the title', edits: [['src/core/hunt-rewards.js', "for (const m of members.values()) call(m.fx, 'updateQuest', 'kill_monster', 1, { target: t.kind });", '']], want: /BC-PAY/ },
   { name: 'the kill ends nothing', edits: [['src/core/combat-sim.js', "for (const m of members) if (!m.left) m.hs.bossFelled = true;", '']], want: /BC-PAY|BC-FELLED/ },
-  { name: 'the kill ends only the window it fell in', edits: [['src/core/combat-sim.js', "typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true || m.hs.fellBack === true) {", "typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.fellBack === true) {"]], want: /BC-FELLED/ },
+  { name: 'the kill ends only the window it fell in', edits: [['src/core/action-rules.js', '  || hs.died === true || hs.bossFelled === true || hs.fellBack === true;', '  || hs.died === true || hs.fellBack === true;']], want: /BC-FELLED/ },
   { name: 'a death leaves the unticked friend in the room', edits: [['src/core/combat-sim.js', 'm.hero = Object.assign({}, m.hero, { leaveTogether: true });', '']], want: /BC-DEATH/ },
   /* THE RISK IN THE ROOM (BR-1) */
   { name: 'a room plays no Risk: Steady dies', edits: [['src/core/hunt/room-fall.js', "return st && st.breakOff !== false ?", 'return st && false ?']], want: /BC-RISK/ },
@@ -654,7 +654,7 @@ const MUTANTS = [
   { name: 'blows land after the fall back', edits: [['src/core/hunt/damage.js', '!target.alive || inst.fell) return', '!target.alive) return'], ['src/core/hunt/damage.js', '    if (inst.fell) return;\n', ''], ['src/core/hunt/world-step.js', ' if (inst.fell) break; }', ' }']], want: /BC-RISK/ },
   { name: 'the swing plays on past the fall back', edits: [['src/core/hunt/world-step.js', '    if (inst.fell) break;\n', ''], ['src/core/hunt/world-step.js', ' if (inst.fell) break; }', ' }'], ['src/core/hunt/damage.js', '!target.alive || inst.fell) return', '!target.alive) return'], ['src/core/hunt/damage.js', '    if (inst.fell) return;\n', '']], want: /BC-RISK/ },
   { name: 'a fall back ends nobody\'s hunt', edits: [['src/core/combat-sim.js', 'if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;', '']], want: /BC-RISK/ },
-  { name: 'the fall back ends only the window it fell in', edits: [['src/core/combat-sim.js', ' || m.hs.fellBack === true) {', ') {']], want: /BC-RISK/ },
+  { name: 'the fall back ends only the window it fell in', edits: [['src/core/action-rules.js', ' || hs.bossFelled === true || hs.fellBack === true;', ' || hs.bossFelled === true;']], want: /BC-RISK/ },
   { name: 'the holding tank reads the stance\'s own line', edits: [['src/core/hunt/room-fall.js', '  if (margin >= o.fallPm ||', '  if (pm >= o.fallPm ||']], want: /BC-RISK/ },
   { name: 'the party falls back after he is down', edits: [['src/core/hunt/room-fall.js', ' || !inst.world.units.some((m) => m.alive && m.kind === o.monster)) return;', ') return;']], want: /BC-RISK/ },
   { name: 'the fall names nobody', edits: [['src/core/hunt/room-fall.js', '...(seat === null ? {} : { hero: seat }),', '']], want: /BC-RISK/ },

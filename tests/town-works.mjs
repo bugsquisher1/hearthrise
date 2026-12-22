@@ -54,6 +54,7 @@ const MIG = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8')
 /* The newest catalogue (gen-town-works.mjs OUT_FILE) and the bodies on the sized goal (Tyler 2026-11-20, call 24-7); 2027-03-04 is their history. */
 const CATALOGUE = '1013-approved-rows-town-works-catalogue.generated.sql';
 const SIZED = '1014-works-goal-sized.sql';
+const REMEMBERS = '1626-havora-remembers.sql';   // splices SIZED's view: the finish day
 /* THE GOAL A REPLAY READS: no dozen accounts hunted this week, so the sized goal is the Weighhouse's least and each stage stands where the
    data file writes it. The arms read both from the data file, so a re-sized row moves them all. */
 const ST = TOWN_WORKS_DATA.weighhouse.stages.map((s) => s.at);
@@ -153,6 +154,7 @@ export const MUTANTS = {
   /* THE GOAL SIZED TO THE SERVER */
   sized_ignores_count: { arm: 'TW-SIZED', why: 'the goal never grows past the least, whatever the server', db: [SIZE_TO, 'least(1000000000::bigint, r.per_active * v_n)', 'least(1000000000::bigint, 0)'] },
   done_reopens: { arm: 'TW-SIZED', why: 'a done project reopens when the server grows', db: [SIZE_TO, "    v_goal := case when v_old is not null and v_total >= v_old then v_old\n                   when", '    v_goal := case when'] },
+  finish_day_lost: { arm: 'TW-VIEW', why: 'a finished project does not say when', db: [VIEW, "'finished_ms', case when v_left = 0 then", "'finished_ms', case when false then"] },
   stages_unscaled: { arm: 'TW-SIZED', why: 'the window reads the least\'s stages under a sized goal', db: [VIEW, '  v_p.stage_at := public.hr_town_works_stages(v_p.stage_at, v_goal);\n', ''] },
   map_unscaled: { arm: 'TW-SIZED', why: 'the map draws the least\'s stages under a sized goal', db: [EXTRAS, 'public.hr_town_works_stages(x.stage_at, public.hr_town_works_goal(x.project_id)) as stage_at', 'x.stage_at'] },
   count_takes_old: { arm: 'TW-SIZED', why: 'a hunt ten weeks old still counts', db: [COUNT, "where h.entered_at > now() - interval '7 days'", "where h.entered_at > now() - interval '70 days'"] },
@@ -649,9 +651,12 @@ const ARMS = {
     await setTotal(db, GOAL - 50);
     const lastCoins = await read(A);
     if (Number(lastCoins.min_gift) !== 50 || Number(lastCoins.max_gift) !== 50) out.push('the last coins read ' + JSON.stringify({ min: lastCoins.min_gift, max: lastCoins.max_gift }));
-    /* THE FINISH */
+    if (lastCoins.finished_ms !== null) out.push('a project being built has a finish day: ' + lastCoins.finished_ms);
+    /* THE FINISH, and the day it was finished (1626-havora-remembers.sql) */
     await setTotal(db, GOAL);
+    await db.query("update public.town_works_totals set finished_at = '2026-12-20 18:00:00+00' where project_id = $1", [P]);
     const done = await read(A);
+    if (Number(done.finished_ms) !== Date.UTC(2026, 11, 20, 18)) out.push('finished, the read does not say the day: ' + done.finished_ms);
     if (done.finished !== true || done.stage !== 4 || Number(done.max_gift) !== 0 || Number(done.left) !== 0) out.push('finished, the read answers ' + JSON.stringify(done));
     if (done.plaque.length !== 10) out.push('the plaque did not stay');
     /* NO HERO */
@@ -874,7 +879,10 @@ const ARMS = {
        Flame skill left (1164): the fixture rows stand in for the re-apply (tests/_fuel-runs.mjs; this arm's fixture is rolled back) */
     await plantFuelRuns(db);
     const before = await inventory();
-    for (const f of [CATALOGUE, SIZED]) await db.exec(plantIn(f));   // the newest catalogue and the bodies on it (2027-03-04 is their history)
+    /* SIZED pins its own view, and REMEMBERS splices it: the view goes back to SIZED's text first and is spliced again after, as a replay does */
+    const own = MIG(SIZED), at = own.indexOf('create or replace function public.hr_town_works_view(');
+    await db.exec(own.slice(at, own.indexOf('$fn$;', at) + 5));
+    for (const f of [CATALOGUE, SIZED, REMEMBERS]) await db.exec(plantIn(f));   // the newest catalogue and the bodies on it (2027-03-04 is their history)
     if ((await inventory()) !== before) out.push('a second apply moved a body');
     if ((await total(db)) !== 1000) out.push('a second apply lost the total: ' + (await total(db)));
     if (Number(await one(db, 'select gold from public.town_works_gifts where user_id = $1', [A])) !== 1000) out.push('a second apply lost the gifts');

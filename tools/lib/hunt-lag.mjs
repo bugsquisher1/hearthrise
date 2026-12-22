@@ -9,7 +9,8 @@
 // an unwatched one (by its own door or the tick) and its lag is the same sawtooth. Its screen freezes only when the door
 // stops answering, which leaves the hunt past the flush by more than a poll (once the lag passed the 32 s look-ahead).
 //   FREEZING  watched and lag > flush + one poll + slack: neither the confirm door nor the tick saved at the flush
-//   STALLED   lag > flush + 2 x cadence + slack: the tick itself is not keeping up (unwatched)
+//   STALLED   lag > flush x fold + 2 x cadence + slack: the tick itself is not keeping up (unwatched; a hunt nobody watches is due every
+//             flush x hr_tick_config.fold_windows, 3 min since 1619-hunt-save-every-3-min.sql), watched: past the flush alone
 //   ok        anything else, labelled watched / unwatched
 //
 //   node tools/lib/hunt-lag.mjs --selftest   the verdict table, each alarm proved to fire and to stay quiet
@@ -19,13 +20,14 @@ export const POLL_S = 16;   // src/session/config.js huntPollMs
 export const STALL_SLACK_S = 15;
 
 /** @returns {{ code: 'ok'|'FREEZING'|'STALLED', note: string }} */
-export function lagVerdict({ lagS, watched, flushS = 90, cadenceS = 10 }) {
+export function lagVerdict({ lagS, watched, flushS = 90, foldN = 1, cadenceS = 10 }) {
   const lag = Number(lagS);
-  const stallAt = Number(flushS) + 2 * Number(cadenceS) + STALL_SLACK_S;
+  const dueS = watched ? Number(flushS) : Number(flushS) * Number(foldN);
+  const stallAt = dueS + 2 * Number(cadenceS) + STALL_SLACK_S;
   const freezeAt = Number(flushS) + POLL_S + STALL_SLACK_S;
   if (watched && lag > freezeAt) return { code: 'FREEZING', note: `FREEZING: watched, server ${lag}s behind (its door saves at the ${flushS}s flush)` };
   if (lag > stallAt) return { code: 'STALLED', note: `STALLED: server ${lag}s behind, the tick should flush by ${stallAt}s` };
-  return { code: 'ok', note: watched ? `watched (saved at the ${flushS}s flush)` : `unwatched (tick flushes every ${flushS}s)` };
+  return { code: 'ok', note: watched ? `watched (saved at the ${flushS}s flush)` : `unwatched (tick flushes every ${dueS}s)` };
 }
 
 /* A hunt is WATCHED when a browser asked the `accrue` bucket for one of its heroes in the last 2 minutes (a viewed
@@ -52,6 +54,9 @@ function selftest() {
     [{ lagS: 126, watched: false }, 'STALLED'],
     [{ lagS: 126, watched: true }, 'FREEZING'],
     [{ lagS: 200, watched: false, flushS: 180 }, 'ok'],
+    [{ lagS: 200, watched: false, foldN: 2 }, 'ok'],
+    [{ lagS: 216, watched: false, foldN: 2 }, 'STALLED'],
+    [{ lagS: 126, watched: true, foldN: 2 }, 'FREEZING'],
   ];
   let bad = 0;
   for (const [inp, want] of cases) {

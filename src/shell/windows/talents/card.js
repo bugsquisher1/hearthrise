@@ -14,7 +14,7 @@ import { ABILITIES } from '../../../data/abilities.js';
 import { TALENT_SAYS } from '../../../data/talent-says.js';
 import { optionsOf, spendProblem, borrowBand } from '../../../core/talents.js';
 import { spentByRoad } from '../../../session/talent-sections.js';
-import { effectRows, rankCounts, tipAt, tipWords } from '../../talent-tips.js';
+import { effectRows, rankCounts, rankWords, tipAt, tipWords } from '../../talent-tips.js';
 import { settingsOf } from '../../../session/hunt-sections.js';
 import { movesOnBar } from '../../spell-news.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
@@ -78,12 +78,12 @@ const kindWords = (n) => {
   if (n.kind === 'vow' && n.country) return t('talents.kind_of', { kind: k, of: COUNTRY(n.country) });
   return k;
 };
-/* a stone's rule at the hero's Level (tipWords: the engine's own numbers there). A rank stone's is what the engine pays for it: its point is
-   no longer idle, on a move this hero casts */
+/* a stone's rule at the hero's Level (tipWords: the engine's own numbers there). A rank stone's is what the engine pays for it on a
+   move this hero casts (core/talents.js rankGives) */
 const tipOf = (n, v) => {
   const level = v.tl ? v.tl.level : 1;
-  if (n.kind === 'rank') return t(rankCounts(v.tl ? v.tl.nodes : {}, n.move, v.disc, level) ? 'talents.rank_tip' : 'talents.rank_tip_idle');
-  if (n.kind === 'open') return t(rankCounts(v.tl ? v.tl.nodes : {}, n.move, v.disc, level) ? 'talents.open_tip' : 'talents.rank_tip_idle');
+  if (n.kind === 'rank') return t(rankCounts(v.tl ? v.tl.nodes : {}, n.move, v.disc, level) ? 'talents.rank_tip' : 'talents.rank_tip_idle', rankWords(n.move));
+  if (n.kind === 'open') return t(rankCounts(v.tl ? v.tl.nodes : {}, n.move, v.disc, level) ? 'talents.open_tip' : 'talents.rank_tip_idle', rankWords(n.move));
   if (n.kind === 'crossroads' && ABILITIES[n.move]) return t('talents.choice_tip', { move: ABILITIES[n.move].n });
   if (n.kind === 'border') return t('talents.borrow_tip');
   return tipWords(n, null, level);

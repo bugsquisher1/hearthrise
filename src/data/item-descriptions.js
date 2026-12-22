@@ -17,12 +17,14 @@ import { IMBUE_DESC } from './imbuements.js';
 import { STYLE_GEAR_DESC } from './style-gear.js';
 import { BANDED_DESC } from './banded-weapons.js';
 import { BANDED_ARMOR_DESC } from './banded-armor.js';
+import { JOURNEYMAN_DESC } from './journeyman-pieces.js';
 import { SHIELD_DESC } from './shields.js';
 import { TRAINING_GEAR_DESC } from './training.js';
 import { CALL_ITEM_DESC } from './boss-calls.js';
 import { CHEST_ITEM_DESC } from './chests.js';
 import { CACHE_ITEM_DESC } from './ground-caches.js';
 import { CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
+import { WORLD_BOSS_TROPHY, WORLD_BOSS_CLOAKS, worldBossCloakLine } from './world-boss.js';
 import { TOWER_WEAPON_DESC } from './tower-weapons.js';
 import { GEAR_ITEMS, STEP_MATERIALS } from './gear-tiers.js';
 import { SHIELD_ITEMS } from './shields.js';
@@ -67,6 +69,8 @@ export const ITEM_DESC = {
   ...STEP_DESC,       // lane/gear-phase-b: the step tiers' pieces, a line a word (STEP_LORE above)
   /* Mage = wand + spellbook; Healer = staff (Tyler 2026-10-19). */
   'apprentice_wand': 'A short beech wand, light enough to leave a hand free for a spellbook',
+  'wasp_sting': 'The long sting of a Barn Wasp, set in a bronze handle. Vermin fall to it faster than to any plain wand',
+  'farmhouse_crook': 'A shepherd\'s crook from the burned farmhouse at Wickstead. A Turncoat had been leaning on it',
   'oak_wand': 'An oak wand with a brass tip, sturdier than the beech wand you started with',
   'willow_wand': 'A whippy willow wand that snaps a spell out quickly',
   'maple_wand': 'A maple wand turned on a lathe and worn smooth where you hold it',
@@ -90,7 +94,7 @@ export const ITEM_DESC = {
   ...CHAMPION_DESC,   // W0: the five field champions' relics
   ...DRINK_DESC,      // lane S2: the six mana drinks
   ...IMBUE_DESC,      // lane c-loot-loop: the imbuement slot's items
-  ...BANDED_DESC, ...BANDED_ARMOR_DESC,
+  ...BANDED_DESC, ...BANDED_ARMOR_DESC, ...JOURNEYMAN_DESC,
   ...STYLE_GEAR_DESC, // lane c-style-gear: the two new tier-2 weapons
   ...SHIELD_DESC,     // lane b-spell-roles: the five shields
   ...TRAINING_GEAR_DESC, // lane/c-training-gear: the training items, one line a skill
@@ -99,6 +103,7 @@ export const ITEM_DESC = {
   /* lane/c-catacombs: the Catacomb armor that ships now, its flavour line (the house's: no digit, no closing stop). The attribute's sentence
      with its number is the card's, from the item's own field and CATACOMB_ATTRS say (catacomb-armor.js), never a written line */
   ...Object.fromEntries(CATACOMB_ARMOR_SHIPPED.map((r) => [r.id, r.line.replace(/\.$/, '')])),
+  [WORLD_BOSS_TROPHY.id]: WORLD_BOSS_TROPHY.line, ...Object.fromEntries(WORLD_BOSS_CLOAKS.map((c) => [c.id, worldBossCloakLine(c)])),
   ...TOWER_WEAPON_DESC,  // lane/d-tower-weapons: who left each tower weapon on the Hearth's ledge
   ...CALL_ITEM_DESC,  // lane/d-boss-call-drops: the call-only pieces
   /* THE RUNES, family x tier (lane b-spell-content, 2026-10-23): what the rune casts, then one line of the mark. */
@@ -389,7 +394,7 @@ export const ITEM_DESC = {
   'oak_staff': 'A sturdy oak staff that makes a newer healer\'s heals a bit stronger',
   'plague_ichor': 'Nasty fluid drained from a sick creature. It burns your skin if you touch it',
   'potato': 'A firm potato dug out of the dirt. It\'s plain, but it fills you up',
-  'potato_seed': 'Potato seed for growing the potatoes that keep your pantry stocked',
+  'potato_seed': 'A bag of Potato seed. It cannot be planted. Sells for a few gold at the Shop',
   'pumpkin': 'A big, heavy pumpkin. It takes a while to grow, but it\'s worth the wait',
   'pumpkin_seed': 'Pumpkin seed that grows the biggest crop in your field',
   'crown_shard': 'A sliver of the Rat King\'s crown, hammered from drain-grate iron. A trader pays well for it',
@@ -487,8 +492,8 @@ export const ITEM_DESC = {
   'warlock_helmet': 'A warlock\'s dark cloth hat, made for someone who\'s all in on magic',
   'warlock_pants': 'A warlock\'s dark robe bottoms, for a caster who\'s given everything over to magic',
   'warlord_badge': 'A beat-up badge you took off a dead warlord. It proves you won a hard fight',
-  'wheat': 'A bundle of golden wheat. You can\'t eat much of it raw, but every loaf of bread starts here',
-  'wheat_seed': 'Wheat seed that grows the grain for bread and a lot of other cooking',
+  'wheat': 'A bundle of golden wheat. Used to build the first two levels of the Garden',
+  'wheat_seed': 'Wheat seed for the Farm. The first two levels of your Garden are built with Wheat',
   'willow_log': 'A supple willow log, mid-tier timber for planks and craft',
   'willow_longbow': 'A bendy willow longbow that holds steady for a good shot',
   'willow_plank': 'A flexible willow plank, mid-tier crafting timber',

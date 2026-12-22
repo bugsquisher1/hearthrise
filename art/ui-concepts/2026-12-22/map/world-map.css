@@ -1,0 +1,32 @@
+/* The Hunts window's region map. Every picture is pixel art shown at a whole scale (--wm-s). */
+.wm{position:absolute;inset:0;overflow:hidden;background:#14100c;--wm-s:2;--wm-ink:#2f2016;--wm-ink-2:#553a26;--wm-ink-3:#664529;--wm-water:#2c4b5c;--wm-red:#8a2a1e;--wm-above:#93301f;--wm-bone:#f0e6ca;--wm-halo:#cbb78c}
+.wm-sheet{position:absolute;inset:0;cursor:grab;touch-action:none}.wm-sheet.drag{cursor:grabbing}
+.wm-chart{position:absolute;left:0;top:0;will-change:transform}
+.wm-art,.wm-pin canvas{image-rendering:pixelated;pointer-events:none;user-select:none}
+.wm-art{position:absolute;left:0;top:0;width:100%;height:100%}
+.wm-names{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wm-names text{fill:var(--wm-ink-2);paint-order:stroke;stroke:var(--wm-halo);stroke-width:3px;stroke-linejoin:round}
+.wm-names .water{fill:var(--wm-water);font:italic 500 15px 'Alegreya Sans',sans-serif;letter-spacing:.12em}
+.wm-names .land{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.26em}
+.wm-names .way{font:italic 500 14px 'Alegreya Sans',sans-serif}
+.wm-names .town{font:700 17px Cinzel,serif;letter-spacing:.06em;fill:var(--wm-ink)}
+.wm-far .wm-names .water,.wm-far .wm-names .way{font-size:12px;letter-spacing:.02em}.wm-far .wm-names .land{font-size:12px;letter-spacing:.1em}.wm-far .wm-names .town{font-size:14px}
+.wm-pin{position:absolute;width:0;height:0;padding:0;margin:0;border:0;background:none;font:inherit;outline:none}
+.wm-pin .hit{position:absolute;cursor:pointer;left:calc(-26px*var(--wm-s));top:calc(-20px*var(--wm-s));width:calc(52px*var(--wm-s));height:calc(41px*var(--wm-s))}
+.wm-pin canvas{position:absolute}
+.wm-pin .ring{left:calc(-36px*var(--wm-s));top:calc(-29px*var(--wm-s));width:calc(72px*var(--wm-s));height:calc(56px*var(--wm-s));display:none}
+.wm-pin.sel .ring{display:block}
+.wm-pin .flag{left:calc(15px*var(--wm-s));top:calc(-30px*var(--wm-s));width:calc(13px*var(--wm-s));height:calc(17px*var(--wm-s));display:none}.wm-pin.next .flag{display:block}
+.wm-pin .n{position:absolute;z-index:2;white-space:nowrap;cursor:pointer;font:700 15px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:var(--wm-ink);padding:0 5px;
+ text-shadow:0 0 2px var(--wm-halo),0 0 3px var(--wm-halo),0 0 4px var(--wm-halo),0 0 4px var(--wm-halo),0 0 6px var(--wm-halo),1px 1px 0 var(--wm-halo),-1px -1px 0 var(--wm-halo),1px -1px 0 var(--wm-halo),-1px 1px 0 var(--wm-halo),2px 0 0 var(--wm-halo),-2px 0 0 var(--wm-halo)}
+.wm-far .wm-pin .n{font-size:13px;line-height:15px;padding:0 4px;letter-spacing:.01em}.wm-pin.sel .n{z-index:3}
+.wm-large.wm-far .wm-pin .n{font-size:15px;line-height:17px}.wm-large.wm-far .wm-names .water,.wm-large.wm-far .wm-names .way,.wm-large.wm-far .wm-names .land{font-size:14px}.wm-large.wm-far .wm-names .town{font-size:17px}
+.wm-pin.above .n{color:var(--wm-above)}.wm-pin.out .n{color:var(--wm-ink-3)}
+.wm-pin:hover .n,.wm-pin:focus-visible .n{color:#0f0904;text-decoration:underline;text-underline-offset:2px}.wm-pin:focus-visible .n{box-shadow:0 0 0 2px var(--wm-red)}
+.wm-pin.sel .n{color:var(--wm-bone);background:var(--wm-red);text-shadow:none;box-shadow:0 0 0 2px #4e130e,0 4px 0 -1px rgba(60,40,20,.35)}
+.wm-pin .n .seal{position:static;display:inline-block;width:11px;height:13px;margin-right:4px;vertical-align:-2px}
+.wm-zoom{position:absolute;right:26px;bottom:8px;display:flex;z-index:4}
+.wm-zoom button{width:28px;height:26px;padding:0;border:0;background:#1d2126;box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 4px #5e4a2c;cursor:pointer;position:relative}
+.wm-zoom button+button{margin-left:-2px}.wm-zoom button:hover:not(:disabled){box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 4px #b59658}.wm-zoom button:disabled{opacity:.45;cursor:default}
+.wm-zoom button::before,.wm-zoom .in::after{content:'';position:absolute;background:#e6dcbc}.wm-zoom button::before{left:9px;top:12px;width:10px;height:2px}.wm-zoom .in::after{left:13px;top:8px;width:2px;height:10px}
+.wm-key{display:inline-block;vertical-align:-3px;image-rendering:pixelated;margin-right:6px}

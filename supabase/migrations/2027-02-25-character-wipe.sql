@@ -16,7 +16,7 @@
 --   Then, 30 s later, read: select count(*) from public.player_state;   (players may have started again: heroes they made are theirs)
 --
 -- ── WHAT GOES, WHAT STAYS ────────────────────────────────────────────────────
---   GOES (c_wipe, 131 tables): heroes and every row keyed on one; the company's plans; the account's gold, Storage, house and land; names; parties;
+--   GOES (c_wipe, 134 tables): heroes and every row keyed on one; the company's plans; the account's gold, Storage, house and land; names; parties;
 --     hunts and their instances, worlds and leases; the ledger and its rollup; chat lines, whispers and world notices (a line names a
 --     hero); presence, town bodies and the play cap's claims; the rate counters, refusal aggregates and intent journal; the tick's
 --     per-character rows; clans; the town snapshot (its own 25 s cron rebuilds it); bought hero slots (flag rows in player_progress);
@@ -93,13 +93,15 @@ declare
     'hunt_session_events', 'hunt_session_tally', 'hunt_sessions', 'hunt_tick_lease',
     /* the last viewed ask's numbers of a hero's hunt (1060-watched-stamp.sql): its away card's baseline, gone with the hunts it marks */
     'hunt_watch',
+    /* what the engine foresees of a watched hunt until its next save (1618-hunt-look-ahead.sql): goes with the instance it plays */
+    'hunt_look',
     /* what each open hero's push topic was last sent (1076-frame-delta.sql): a wiped hero's next frame is whole, as a new one's */
     'hr_frame_memo',
     /* an open hunt session's held setup to its seed horizon (1005-lever-horizon.sql): goes with the sessions it holds for */
     'hunt_setup_holds',
     /* an open hunt instance's held scale to its seed horizon (1053-lever-gates.sql): goes with the instances it holds for */
     'hunt_scale_holds',
-    'account_gold_given', 'player_titles', 'town_shows', 'town_works_gifts', 'town_works_totals',
+    'account_gold_given', 'account_round_hours', 'player_titles', 'town_shows', 'town_works_gifts', 'town_works_totals',
     /* the Works' day's goals, sized from the accounts the wipe clears (1014-works-goal-sized.sql): the first read after re-sizes them */
     'hr_town_works_goals',
     /* scaled hunts' banked hours (2027-03-21-scaled-hunts.sql): a hero's, bought with gold the wipe also clears */
@@ -116,6 +118,8 @@ declare
     'hr_faction_companies', 'hr_faction_company_standing', 'hr_faction_company_claims',
     /* a hero's Burning Tower best and its climbs (2027-04-24-tower-climb.sql), and its place on the mode boards (2027-04-30-tower-board.sql) */
     'tower_progress', 'tower_runs', 'hr_mode_board', 'hr_mode_board_last',
+    /* the highest Tower landing an account's first clear was paid to (1591-tower-first-gold-account.sql): a wiped account climbs again as new */
+    'hr_tower_first_paid',
     /* a hero's Hearth Chest warmth, key count and default stokes, the journal of its keys used, and its Key Ring (2027-04-27-tower-chest.sql) */
     'chest_luck', 'chest_opens', 'player_key_ring',
     /* a hero's Hearth warmth for each key family (2027-05-08-catacombs.sql) */
@@ -132,6 +136,8 @@ declare
     /* the Great Hearth's fire (1043-hearthrise.sql): an account's fuel a day and the world boss falls that marked it, earned by heroes
        the wipe clears (the fire's one row stays and is reset below; a lit window's size stays) */
     'hr_hearth_fire_day', 'hr_hearth_fire_boss',
+    /* the world boss (1562-world-boss.sql): his windows' pools, an account's points in them, its marks and their damage buff, all earned by heroes the wipe clears */
+    'hr_world_boss_windows', 'hr_world_boss_accounts', 'hr_world_boss_shares',
     'party', 'party_hunt', 'party_hunt_roster_log', 'party_hunt_tally', 'party_invite', 'party_member', 'party_notices', 'party_seekers',
     'party_settle_boundary', 'party_tick_lease',
     'player_action_sets', 'player_blessings', 'player_cosmetics', 'player_equipment', 'player_hunt_active', 'player_hunt_presets',
@@ -241,6 +247,8 @@ declare
     'hr_tower_rules', 'hr_tower_floors',
     /* the gold a hero's first clear of a landing pays (1375-tower-first-gold.sql) */
     'hr_tower_first_gold',
+    /* what each house size takes off a hunting block (1596-house-hunting-blocks.sql): the rows stand, the houses go */
+    'hr_property_perks',
     /* the Hearth Chest's catalogue (2027-04-27-tower-chest-catalogue.generated.sql): the chest, its key families, keys, stokes, luck and weapons */
     'hr_chests', 'hr_chest_key_families', 'hr_chest_keys', 'hr_chest_stokes', 'hr_chest_luck', 'hr_chest_families', 'hr_chest_weapons', 'hr_chest_weapon_families',
     'hr_chest_outfits',
@@ -256,6 +264,8 @@ declare
     'hr_clan_rules', 'hr_chat_global_rule', 'hr_chat_slow_mode', 'hr_friend_link_rule',
     /* the Great Hearth's rule (1042-hearthrise-live-events-catalogue.generated.sql) */
     'hr_hearth_fire_rule',
+    /* the world boss's numbers, marks and cloaks (1562-world-boss.sql) */
+    'hr_world_boss_rule', 'hr_world_boss_marks', 'hr_world_boss_cloaks',
     /* the Temper kit a band (1069-gear-phase-b-flame-temper-catalogue.generated.sql, lane/tp-server-1): one item a band, no player in it */
     'hr_temper_kits',
     /* the flame, Temper, imbuement, loot-pity and carry-over catalogues (1063-flame-temper-catalogue.generated.sql) */

@@ -14,7 +14,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_risk: 'Risk',
   tip_risk: 'How hard the party pushes before falling back a Depth. Steady is the default, and death is possible only on Bold.',
   word_stamina: 'Stamina',
-  tip_stamina: 'Hunting time per day: {free} hours, or {premium} with Premium. When it runs out, heroes switch to town work.',
+  tip_stamina: 'Daily hunting time: {free} hours, or {premium} with Premium. When it runs out, heroes can return to their last town job.',
   word_hunting_block: 'Hunting block',
   tip_hunting_block: '{hours} more hours of stamina, bought with gold. Each one costs more than the last, up to {perDay} a day.',
   word_target: 'Target',

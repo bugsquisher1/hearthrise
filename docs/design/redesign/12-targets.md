@@ -923,7 +923,7 @@ The reference company (full day, no hall, blocks at 2) is unchanged at 85.5%.
 | FG-4 | One engine | Watched and closed answer alike |
 | FG-5 | A stretch stays a choice | 1 to 9 Levels under pays what its depth pays. At or over the entry nothing moves, to the bit |
 
-**Ruled: each Level under a ground's entry takes 13 steps off what a hero does, on every stance** (`POWER.underEntrySteps`; 10 when this table was read, 13 since 21.6, 14 since section 28). Its blows, its heals and its shields land that many steps weaker. On Bold the blows it takes are also that many steps harder, as before. One lever, no new number, no Level gate, no pay rule and no drop rule: XP, coin and drops fall together because kills do.
+**Ruled: each Level under a ground's entry takes 13 steps off what a hero does, on every stance** (`POWER.underEntrySteps`; 10 when this table was read, 13 since 21.6, 14 since section 28). Its blows, its heals and its shields land that many steps weaker. On Bold the blows it takes are also that many steps harder, as before. One lever, no new number, no Level gate, no pay rule and no drop rule: XP, coin and drops fall together because kills do. **Replaced 2026-12-22 by section 38:** gear and skill decide, and this is the most it can cost.
 
 **Why.** A Level is one 0.35% step and a monster's blow is a share of the hero's own health, so with no step under the entry a Level 1 hero fought a Level 97 monster in practice gear at 0.75 of the strength of a Level 97 hero in the ground's own kit. The steps stood on Bold alone, so the two stances that cannot die had no cost at all. Not a pay cut: the fight says it, so a player can see it. Not a step on the blows a safe hero takes: a blow past a stance's line is a death (C-3). The heals too, or the staff alone kept climbing: a Level 1 staff on Steady held Depth 20 on Pyre Field.
 
@@ -1678,7 +1678,7 @@ From Depth 1 the first hour on a new ground nets 0.35 to 0.80 of the wage (the l
 
 **Checked with the Coordinator's cloud run** (2026-12-05: the leak at 1,796 gold an hour; its suggestion, no bid for Carrot, Tomato, Pumpkin, Goldenroot and Emberfruit as for the Turnip, with the juices' bids halving). The cap gives that, except Goldenroot keeps 1 gold (its best seed sells 108 gold of roots for a 135 seed, so it mints nothing). **The juice side effect is intended:** a pressed drink's bid now counts its crop at the seed's cap, so carrot juice 2 to 1, tomato juice 4 to 2, cider 6 to 3, tea 8 to 5, cordial 12 to 6, which is the press's own floor work and no more. What a drink costs at the store per use (`hr_hunt_basic_supplies`, the crafted partners' list) does not move: 1138 changes only `hr_hunt_vendor_value`.
 
-**Named, for other owners:** (1) Potato has no consumer but the trader (no press, no House row). It was approved for cutting if it found none (Tyler, 2026-11-21, cut 9): the content lane's call. (2) The market's listable rule (`hr_market_items`) refuses an item with no vendor row (`no_shop_price`). The Turnip already reads it; after 1138 the Carrot, Tomato, Pumpkin and Emberfruit do too. Trading is paused in v0.3.0, so nothing plays it, but when it opens the rule must key on the market's own floor (13-market 2.7), not on the trader buying the item, or the farm's surplus cannot reach other players.
+**Named, for other owners:** (1) Potato has no consumer but the trader (no press, no House row). It was approved for cutting if it found none (Tyler, 2026-11-21, cut 9): the content lane's call; done 2026-12-22 (1609, 1610; the first two Garden rungs ask 8 and 20 Wheat). (2) The market's listable rule (`hr_market_items`) refuses an item with no vendor row (`no_shop_price`). The Turnip already reads it; after 1138 the Carrot, Tomato, Pumpkin and Emberfruit do too. Trading is paused in v0.3.0, so nothing plays it, but when it opens the rule must key on the market's own floor (13-market 2.7), not on the trader buying the item, or the farm's surplus cannot reach other players.
 
 ### 25.3 The store floor's daily budget: enforce it before Early Access
 
@@ -1962,6 +1962,8 @@ Bold's deaths in the two fours, a party-day: 4.0 -> 0.5 on the given bar, 1.4 ->
 
 **What owned it.** (1) THE SHARE SPLIT. A kill pays each living hero its own Level's share / the heroes (04 section 5), and a formula pull is the heroes x `encounterPerHero` of monsters at one health, so kills a head do not fall with the party's size (the Glade 20: the starter four 92 a head an hour, the pair 69, a hero alone 63 to 86). The party's edge was to be depth (04 section 7), but the first-week grounds' tops (130 to 170) hold every lone hero and the pair, and the four on the given bar holds under them (the Glade 20: 94 against 130, each kill paid 0.78 of a lone hero's), so the four's head read 1.10 of a hero alone and the pair's, whose tank and healer kill least, 0.91. (2) THE KILL RATE AGAINST THE GROUND'S HP is sized per hero and stays so: a pull grown past its heroes makes a party slower a head, and the formula grounds are cut on it. (3) THE STANCE. No pay multiplier (27 section 4 stands). Bold lost because it never broke a pull off: the front died mid-pull at any depth, 4.0 times a party-day; fall lines of 150 and 200 moved none of it.
 
+**A walking boss pays by its Health (Tyler, 2026-12-22, systems audit item 15).** On the four open grounds where a boss walks among the pack (the Sewer 7.1, the Warrens 8.4, Charwood 7.4, the Muster 7.6 times the share) its kill pays its Health over the ground's average, and every other kill there 0.85 to 0.90, so an hour pays what it paid: 0.98 to 1.01 over 24 hunts of 90 minutes at entry, reference and top Level. Levers: `bossXpPm`, `restXpPm` (`src/data/danger.js`).
+
 **Ruled.** PR-1 a party pays each head at least a hero alone on the ground built for it, a four 1.2 to 1.6 the same heroes alone (C-6). Lever: `PAY.partyPay` 1.15, 04 section 7's reserve lever, Level XP only (coin keeps its depth edge, `coinBelow`), two or more living heroes at the kill, the Tower untouched. PR-2 Bold earns more a head than Steady in a party wherever Steady does not already hold the top. Lever: `RISKS.bold.lastPm` 70: Bold fights a pull on past its fall line and breaks off only when a hero is under 7% HP, the holding tank read on its own HP (its 4.9% line lost the starter four's tank: 0.96 and 0.98 of Steady). PR-3 Bold still kills (one blow past 7%): 0.5 a party-day on the given bar, inside C-4; 0.25 on the played bar, under C-4's 0.3 by less than one death in the 80 party-hours read. Both levers are data; the server's XP bound a kill (a hero alone at the gap ceiling) holds while `partyPay` is under 2 (`gen-danger` refuses past it). Measured last line 50 and 60 moved nothing; 80 left Bold under Steady in two cells.
 
 **Bands it moved, and the dial set in the same pass.** Ground advice (`tests/ground-advice.mjs`): the four and the pair were told 0.76 to 0.85 of what they played, 10 arms red; `src/data/ground-pay.js` four and pair Level XP x 1.15 (the split pays it on the same kills at the same depth), green, `1212-party-pay-ground-pay.generated.sql` its forward file. `tests/party-pay.mjs` PP-2 (alone / the four's head, keep 0.4 to 1.0): 0.41 to 0.75, green; C-7's printed 0.5 to 0.8 is missed by the Sewer 0.41, the Warrens 0.42 and Muster 0.45, three party grounds the lone road sends nobody to at those Levels. C7 (`tests/level-curve.mjs`, a Steady mixed four on the hours table +-20%): x1.15 put Hask's Ford at 1.28 and 1.23 (Levels 45, 55) and the Flooded Wing at 1.29 (Level 160), the four holding 600 to 615 and 472 and killing 138 and 146 a head an hour against `refKillsHead` 135 and 121. The dial is the ground's `refKillsHead` (the kills a head its hour is cut over): Hask's Ford 146, with `coinPm` 6600 -> 7137 so `rowsKeptOf` leaves its coin hour where it was (the danger catalogue byte-identical; its scale drops and its Trait piece row, `1213-party-pay-trait-pieces-catalogue.generated.sql` the forward file after 1198, come 7.5% less often an hour, and its `ground-pay` Level XP rows x 135/146), the Flooded Wing 133. After: green, 0.88 to 1.18 on 32 cells (Hask's 1.18 and 1.14, the Flooded Wing 1.17 and 0.88).
@@ -2070,3 +2072,71 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 **Guards it re-aims (the designer's rulings, each proven red on the old reading).** (1) `tests/lineup-v4.mjs` V4-1: a one-style four is read against the better of the mixed four and the given four (`refOf`; the given four is the tank's mixed lineup V4-3 already counts as fronted). The deeper tops let a four of healers, which never dies and parks at the top, climb with them: it earned 1.00 to 1.02 of the one of each on five grounds (Muster, the Warrens, the Saltings, Carter's Rest, Wyvern Roost) and 0.89 to 0.996 of the given four there (Muster 289,662 against 327,007 Level XP a head an hour; Wyvern Roost 854,534 against 858,398). Two planted cases hold the new reference both ways. (2) `tests/hunt-core/first-week-bands.mjs` glade-harder, outgrown: it asked a lone mage at the Glade's top Level to reach the top in its first hour, which is the finding itself; now a mage ten Levels past the band, back at the reading's middle (105), reaches 160 and stops there (4 seeds of 4, 35 to 51 minutes). At the top Level the same mage reaches it on 3 seeds of 4; from the open step every Level from 31 to 45 stands at 135 after an hour, so the climb's speed, not the hero, is the first hour's limit. (3) `tests/new-ground.mjs` NG-3 reads the floor's margin on the mixed four's band; NG-11 asks every four-hunted pin for its `held` and `deep` cells. (4) `tests/hunt-floor-warning.mjs` G8 pinned QA's four of 15 to Wickstead; the rule it pins (the best paid) is unchanged and names the Thicket now, so the pin and its words follow.
 
 **Found, for others.** (1) The mage seat: in a four with a shield it holds 8 to 40 steps deeper than a hammer (the Ford 669 against 630, the Thicket 159 against 143, the Slake 136 against 118), so four starts in five (tank, bow, hammer, healer) read a depth or more under the middle. A roles question; no dial moves here. (2) The depth four arriving one tier back at the entry reads about Depth 7 on the Ford (634 in LOW kit at Level 40): 3.1a's Depth 4 is the mixed four's, whose floor stands as the safe first-hunt start for any four. (3) Inside a band one gear tier wide, Levels move the hold almost nothing (the Ford's depth four 668.8 at 40, 668.3 at 46): C-2's Level half on those grounds.
+
+## 36. A gold step at Level 15, and the Tower's first clears once an account (2026-12-22, designer; fit bar v0.3.36 C3)
+
+**How it plays:** from Level 15 the Shop sells three rings and two pairs of earrings, one perk each. A hero wears two of the rings and one pair, so a party saves about three hours for twelve pieces and picks which hero and which perk come first. The Tower's first climbs pay a good part of an hour's gold, not an evening's.
+
+**Found.** Three players each said gold stopped mattering from Level 11 to 19. The Shop sold nothing worn between Level 10 and 20, and EL-STAGE missed it, because it counts any open House row as a goal and nobody has bought one since December 19. The Tower was the smaller half: 145,600 gp for a party's Floors 10 to 40, about a sixth of what a four has earned by Level 20.
+
+**Priced from the model** (`first-weeks.mjs hourOf`, the four, Steady, supplies paid; not a played run). Level 10 to 20 takes 14.8 hours.
+
+| Level 10 to 20, a party of four | Before | After |
+|---|---|---|
+| Hunting, after supplies | 683,000 | 683,000 |
+| Tower first clears, Floors 10 to 40 | 145,600 | 36,400 |
+| New gear on sale | none | 168,000 (two rings and one pair of earrings a hero) |
+
+**Measured** (the real rows over the Level 10 jewelry, Mosslight Glade, a Level 17 four, 3 h, 40 seeds, on v0.3.37's armor rules): 58,622 to 61,056 XP an hour a head, +4.2% (error 0.7), no death either way. The fighters wore Flint, Sickle and Anvil Studs, the casters Bellows, Sickle and Lantern Drops.
+
+**Ruled.** (1) A landing's first clear pays an account once, every landing, at the same amounts (`1591`). It is paid in the name of the hero whose record lands first, so one hero's card shows it. (2) Five Level 15 pieces at item Level 25, perk tier 2, 14,000 gp each: Flint (Keen), Sickle (Follow-through), Bellows (Surge) Rings, Anvil Studs (Steady), Lantern Drops (Focus). No cloak: the Shop sells no tier cloak, and a Level 15 one would beat the Glade's Level 22 drop. (3) Next buy names the slot and its perks, never one piece, since the pick is the player's. The one-press party outfit does not buy them for the same reason.
+
+**With no Work job fee** (owner, 2026-12-22: four benches, tools at full price; the Work lane's `bfd055a72` merged with this one, `town-benches.mjs`). The fee took about 25,000 gp from a full-day four between Level 10 and 20. Bought tools take about 14,000 back and the first bench is 151,000, so the stretch has less spare gold, not more: 168,000 of jewelry, a bench and the tools come to about 335,000 of the 719,000 earned. Every price here stands. The house discount moves the share of gold spent by at most 0.8 of a point (the four that buys every House row: 98.4% to 97.6% at day 180), and `econ-levers` EL-WORK and EL-STAGE are green with both lanes in. The fee may only go in the release that lights the benches: without them the reference spends 82.3%, under the 85% floor.
+
+**Known.** The plain Level 30 Seam Jasper Band costs 1,500 gp, so a perk ring is a sidegrade past Level 30, not a rung. A healer holding the Farmhouse Crook (Surge 20%) gains nothing from the Bellows Ring, because a perk counts once a hero, and takes one of the other two.
+
+**Not done.** Necklaces and a Level 20 off-hand step. The Ironbound Shield and Oakboard Spellbook stay out of the Shop: both are Rare reveals at the Glade (about 31 hours each), and the Shop never sells what a Rare reveals (`drop-tables` loot-structure). So a tank keeps its Bronze-Rimmed Shield until one drops or Level 20's shelf. Moving both rows to `scarce`, then one id each in SHOP_ARMORY, opens it.
+
+## 37. A larger house makes hunting blocks cheaper (2026-12-22, designer; systems audit item 11)
+
+**How it plays:** the Farmstead takes 10% off every hunting block for the whole account, the Manor 15%, the Keep 20%, the Castle 25%. The deed says so before the purchase, and the Shop shows the House Discount beside the block it lowers.
+
+**Found.** A deed past the House added two farm beds and opened rooms that are off sale. Nobody had bought one since December 19, though Level 22 to 24 accounts held 610,000 to 1,050,000 gp. Hunting blocks were 64% of all gold spent in the Shop.
+
+**Why this one.** A home never grants XP or goods (Master Design Reference 9), so a stat was out. The discount lands on the purchase players already make most, changes what they pay the same day, and needs no new system.
+
+**Worth.** At Level 20 a party's first blocks of the day cost about 222,000 gp and its second about 333,000. The Farmstead (270,000 and goods) takes 22,000 off the first and 55,000 off both, so it pays back in about 12 days at one block a hero a day, or 5 days at two. A party that buys no blocks gains only the farm beds.
+
+**Bounds.** The price lever's band is 1.5 to 2.5 hours of wage an hour; the largest discount leaves 1.5, so a block still costs more than it earns (Tyler 2026-11-22: "pretty pricey"). EL-FIRST, EL-WEEK, EL-STAGE and EL-SINK read green with the discount in `stages.mjs` and `ledger.mjs`.
+
+## 38. Gear and skill, not Level, decide what an under-level hero loses (2026-12-22, designer; owner ruling)
+
+**How it plays:** a hero below a ground's Levels fights at full strength while its gear and skills are near what that ground's first heroes bring. A hero far behind on both still lands weaker blows, heals and shields. The bonus XP and gold a ground pays its first Levels fades over the 10 Levels below it, where it used to stop at once.
+
+**Owner, 2026-12-22:** "we shouldn't be giving people DR because their level is lower." Section 11 charged 14 steps (4.8%) a Level on Level alone, whatever the hero wore or had trained.
+
+**Ruled.** Under the entry, a hero's middle of gear Level and skill Level is read against the middle a company starting there brings (`bands.js entryReadyPm`). Up to `POWER.underKitFree` 5 Levels short is free, each Level past them costs `POWER.underKitSteps` 40 steps, and the total is never over `underEntrySteps` 14 a Level, so no hero is weaker than before. At or over the entry nothing changes. `PAY.entryFadeLevels` 10 fades the entry bonus.
+
+**Why not simply remove it.** With no rule, `tests/far-ground.mjs` reads 53 red cells: a Level 44 took twice its own ground's gold from Krell's Hold. At 28 steps two cells stay red (a Level 30 at Muster Barrows on Careful, 0.56 and 0.68 of an at-Level hero's kills against 0.55); at 40 they read 0.51 and 0.48 and the guard is green.
+
+**Measured** (fours of one Level, 2 hours a cell, 2 seeds, 4 on Bold; XP an hour a hero, before to after, usual kit / strong kit):
+
+| Ground, hero Level | Careful | Steady | Bold |
+|---|---|---|---|
+| Bellstone Cut, 19 (entry 24) | 34k to 53k / 55k to 81k | 47k to 67k / 63k to 83k | 40k to 70k / 59k to 83k |
+| Coppercap Warrens, 27 (entry 32) | 38k to 60k / 54k to 96k | 55k to 92k / 64k to 119k | 46k to 87k / 68k to 116k |
+| Muster Barrows, 50 (entry 55) | 107k to 165k / 174k to 270k | 147k to 198k / 199k to 289k | 117k to 204k / 190k to 292k |
+
+No Careful or Steady four died. Bold read 0 to 1 deaths a cell, 0 to 3 before.
+
+**Carried heroes** (one low hero with three Level 41s, Warrens, Steady, 2 hours, one seed): a carried Level 12 reads 44.7k XP an hour (44.2k before), a Level 20 59.1k (55.3k), a Level 5 119k both ways. The rule gives a carried hero at most 7% more here. That a Level 5 earns more than a Level 12 is older than this change and is not touched by it.
+
+**Player text.** The ground page's "How Depth works" said a kill above your Level gives the same XP. That was already untrue at the entry and is corrected in all three languages; DC-17 now reads the depth ratio at Levels under every entry.
+
+## 39. Nobody dies on Careful or Steady, whatever the hit (2026-12-22; owner ruling)
+
+**How it plays:** on Careful and Steady, a hit that would kill a hero leaves it at 1 health. The party breaks off at once, falls back as it does under its line, and rests until everyone is ready. On Bold the same hit kills.
+
+**Owner, 2026-12-22:** "yes it should guarantee it, if a huge hit occurs they don't die and just retreat and heal up." The stances broke off before a death (RD-Q3 a), so a death needed one hit from over the line to nothing; no measured hunt had one, and nothing forbade it. Boss rooms already held the rule (section 15).
+
+**It gives no Depth away.** The save is an ordinary fall back: `CLIMB.fallSteps` down, ten fights that don't count, and the same rest. Measured with and without it, 9 parties 24 to 145 Levels under their ground (fours, one-style fours and heroes alone; Muster, Gallowgate, Krell's Hold, the Warrens, Pyre Field), Careful and Steady, 2 hours, 2 seeds: every number is the same, all stood at Depth 1, no deaths either way.

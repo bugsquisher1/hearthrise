@@ -26,9 +26,9 @@
 //              Switch on: the hero waits (keep, its job untouched), the after-hunt sweep sends it to the end card's next ground (the twin's
 //              answer, the client's too), once; that hunt runs on the server with nobody watching and ends on stamina, and nothing
 //              goes out again (the hunting day stands)
-//   KG-PARTY   a company of two own heroes in one party (All come home): the leader outgrows the Cellar, the other comes home with it, both
-//              go out together (one instance) to the next ground. Under "The rest hunt on" the leader cannot rejoin its party on the ground it
-//              outgrew and does what the switch off does; with the leader out of stamina the member does not go alone
+//   KG-PARTY   a company of two own heroes in one party : the Cellar runs until both outgrow it, whatever the party's rule for a hero
+//              that comes home, and both go out together (one instance) to the next ground; a member a leader's end brought home does not go
+//              alone when that leader is out of stamina
 //   KG-VIEWED  BOTH PATHS, THE HUNT VIEWED: the real client (CharacterSession, the hunt page's press hunt-after-pane.js actAfter, carry-on-intents
 //              setCompanyLine) turns the switch on with ONE hr_company_line_set and reads it from the answer's envelope (no second read); the
 //              hunt ends while watched, the page reads "heading back out", the sweep runs, the page reads the new hunt and "kept going · ground"
@@ -318,7 +318,7 @@ async function partyArm(db, M) {
     const party = await two(null);
     await tickUntilHome(db, M, A);
     const [l0, l1] = [await lastOf(db, A, 0), await lastOf(db, A, 1)];
-    if (!l0 || l0.end_reason !== 'outgrown' || !l1 || l1.end_reason !== 'party_member_left') { bad.push('KG-PARTY HARNESS: the ends ' + JSON.stringify([l0 && l0.end_reason, l1 && l1.end_reason])); return; }
+    if (!l0 || l0.end_reason !== 'outgrown' || !l1 || l1.end_reason !== 'outgrown') { bad.push('KG-PARTY HARNESS: the ends ' + JSON.stringify([l0 && l0.end_reason, l1 && l1.end_reason])); return; }
     if (l0.after_done?.state !== 'keep' || l1.after_done?.state !== 'keep') bad.push('KG-PARTY the company did not wait: ' + JSON.stringify([l0.after_done, l1.after_done]));
     const want = await serverNext(db, A, 0, CELLAR), said = await clientNext(db, A, 0, CELLAR);
     if (!want || want !== said) bad.push(`KG-PARTY the next ground: the server ${want}, the client ${said}`);
@@ -326,30 +326,26 @@ async function partyArm(db, M) {
     const open = await openOf(db, A);
     if (open.length !== 2 || open.some((o) => o.hunt_id !== want || o.instance_id !== party)) bad.push('KG-PARTY the company went out as ' + JSON.stringify(open) + ', want both on ' + want + ' in ' + party);
   });
-  /* THE REST HUNT ON: the leader comes home alone and cannot rejoin a hunt on the ground it outgrew: it does what the switch off does */
+  /* THE REST HUNT ON: the same, a shared Cellar hunt runs until its last hero outgrows it (src/core/combat-sim.js), so nobody is left behind in it */
   await H.inTx(db, async () => {
-    await two('hunt_on');
-    await backdate(db, A, 6, 36000000);
-    const toMs = await nowMs(db), exec = H.makeExec(db);
-    for (let i = 0; i < 20 && !(await lastOf(db, A, 0)); i++) {
-      const p = await M.HS.readHuntSettle({ exec, user: A, slot: 0, grounds: {}, atMs: toMs }, 'tick');
-      if (p.answer) break;
-      const out = await M.HS.proposeHuntSettle(p, p.toMs, 0);
-      if (!out.out.accrued) break;
-      await M.HS.commitHuntSettle(exec, { ...out.commit, project: null });
-    }
-    const l0 = await lastOf(db, A, 0);
-    const open1 = await openOf(db, A);
-    if (!l0 || l0.end_reason !== 'outgrown' || open1.length !== 1 || open1[0].slot !== 1) { bad.push('KG-PARTY HARNESS (hunt on): ' + JSON.stringify([l0 && l0.end_reason, open1])); return; }
+    const party = await two('hunt_on');
+    await tickUntilHome(db, M, A);
+    const [l0, l1] = [await lastOf(db, A, 0), await lastOf(db, A, 1)];
+    if (l0?.end_reason !== 'outgrown' || l1?.end_reason !== 'outgrown' || String(l0.ended_at) !== String(l1.ended_at)) bad.push('KG-PARTY (hunt on) the ends ' + JSON.stringify([l0, l1]));
     await sweep(db);
-    const d0 = (await lastOf(db, A, 0)).after_done, open2 = await openOf(db, A);
-    if (!d0 || d0.state === 'keep' || d0.state === 'kept' || !d0.keep) bad.push('KG-PARTY (hunt on) the leader reads ' + JSON.stringify(d0) + ', want the switch-off outcome with why it stayed');
-    if (open2.length !== 1 || open2[0].slot !== 1 || open2[0].hunt_id !== CELLAR) bad.push('KG-PARTY (hunt on) the open hunts are ' + JSON.stringify(open2));
+    const open = await openOf(db, A);
+    if (open.length !== 2 || open.some((o) => o.hunt_id === CELLAR || o.instance_id !== party)) bad.push('KG-PARTY (hunt on) the company went out as ' + JSON.stringify(open));
   });
-  /* THE LEADER OUT OF STAMINA: the member does not go out alone */
+  /* THE LEADER OUT OF STAMINA: a member that came home only because the leader did does not go out alone. (A shared Cellar hunt ends for both at once, so the
+     two ends are written as the close writes any party's: the leader's own, the member's after it.) */
   await H.inTx(db, async () => {
     await two(null);
-    await tickUntilHome(db, M, A);
+    for (const [slot, why] of [[0, 'outgrown'], [1, 'party_member_left']]) {
+      const sid = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = $2 and ended_at is null', [A, slot]);
+      await db.query("select public.hr_hunt_close($1, $2, now() - interval '1 minute', true)", [sid, why]);
+      await db.query('select public.hr_hunt_resume($1, $2, $3, $4, 0)', [A, slot, sid, why]);
+    }
+    if ((await lastOf(db, A, 1))?.after_done?.state !== 'keep') bad.push('KG-PARTY HARNESS: the member does not wait on the press');
     await db.query('update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = $1 and slot = 0', [A]);
     await sweep(db);
     const d1 = (await lastOf(db, A, 1)).after_done;

@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-22",
- "digest": "95fb90ebedaca56dc20bce037c598834139a0a94f75f25506cb6eb13341051fc",
+ "digest": "b7bdd11a9312694d8fc426d7f0430ec814dd4bfee311f88be614209d5aaf110d",
  "counts": {
   "relations": 463,
-  "functions": 1266,
+  "functions": 1267,
   "policies": 127,
   "indexes": 680,
   "triggers": 167,
@@ -1479,6 +1479,7 @@
    "hr_talent_spend_suggested(p_slot integer, p_plan text, p_idem uuid)",
    "hr_talent_spent(p_nodes jsonb)",
    "hr_talent_standing()",
+   "hr_talent_test_read(p_user uuid, p_slot integer, p_nodes jsonb)",
    "hr_talent_walk(p_user uuid, p_slot integer, p_plan text, OUT n_spent integer, OUT disc text, OUT lv integer)",
    "hr_talent_walk_draft(p_user uuid, p_slot integer)",
    "hr_talents_engine_of(p_user uuid, p_slot integer)",

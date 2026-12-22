@@ -153,7 +153,7 @@ export function check(o) {
   if (!crew || crew.count !== 2 || !/^Mirela: /.test(crew.words)) out.push('GC-5 another hero\'s tied slots are not on the company card: ' + JSON.stringify(crew && [crew.count, crew.words]));
   const words = [o.words({ verdict: 'upgrade', name: 'Mirela' }), o.words({ verdict: 'later', name: 'Hollis' }),
     o.words(Object.assign({ name: 'Wren' }, o.judge(HERO, 'iron_helm_reinforced')))];
-  const wantWords = ['Upgrade for Mirela', 'Hollis grows into it', 'Sidegrade for Wren: +2 Absorb armor, -2 Melee accuracy'];
+  const wantWords = ['Upgrade for Mirela', 'Hollis grows into it', 'Sidegrade for Wren: +2 Heavy armor, -2 Melee accuracy'];
   if (words.join('|') !== wantWords.join('|')) out.push('GC-5 the find words read ' + JSON.stringify(words) + ', want ' + JSON.stringify(wantWords));
   /* GC-6: Orla, Level 20, wears a Bronze Platebody; the card's loot comes in with a Junk drop at its head */
   const sec = { name: 'Orla', equipment: { body: 'bronze_platebody', weapon: 'bronze_sword' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {} };

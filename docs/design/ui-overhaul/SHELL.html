@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hearth Ironwork, the one shell</title>
+<link rel="stylesheet" href="materials.css">
+<link rel="stylesheet" href="shell.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:var(--bone0);font:500 var(--t-row)/1.35 var(--sans);-webkit-font-smoothing:antialiased}
+.world{position:absolute;inset:0;background:url(img/bg-party.png) 0 0/1920px 1080px;image-rendering:pixelated}
+@media (min-width:2400px){.world{background:url(img/bg-party-2560.png) 0 0/2560px 1440px}}
+.world.town{background:url(img/r-party-bg-1920.png) 0 0/1920px 1080px}
+@media (min-width:2400px){.world.town{background:url(img/r-party-bg-2560.png) 0 0/2560px 1440px}}
+.demo{position:absolute;padding:calc(3*var(--ap)) calc(7*var(--ap)) calc(5*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.demo .grid{display:grid;grid-template-columns:auto 1fr;gap:calc(4*var(--ap)) calc(6*var(--ap));align-items:center}
+.demo .cols{display:grid;grid-template-columns:1fr 1fr;gap:calc(8*var(--ap))}
+.note{font:500 var(--t-meta)/1.35 var(--sans);color:var(--stone4)}
+.lw-row{display:flex;justify-content:space-between;gap:calc(6*var(--ap))}
+.lw-row b{color:var(--bone1)}
+.pair{position:absolute;top:var(--sh-top);left:var(--sh-left);display:flex;gap:0}
+.pair>section{padding:calc(3*var(--ap)) calc(7*var(--ap)) calc(5*var(--ap));display:flex;flex-direction:column;gap:calc(3*var(--ap))}
+.pkt{display:grid;gap:calc(2*var(--ap));padding:calc(3*var(--ap))}
+.pkt .m-socket{width:calc(40*var(--ap));height:calc(40*var(--ap));position:relative;display:flex;align-items:center;justify-content:center}
+.pkt .m-socket img{width:calc(32*var(--ap));height:calc(32*var(--ap));image-rendering:pixelated}
+.pkt .m-socket .n{position:absolute;right:calc(3*var(--ap));bottom:calc(2*var(--ap));font:700 var(--t-meta)/1 var(--sans);color:var(--bone1);text-shadow:0 var(--ap) 0 var(--void);font-variant-numeric:lining-nums tabular-nums}
+.foot2{display:flex;gap:calc(4*var(--ap));align-items:center}
+.foot2 .sp{flex:1}
+.r-back{font:700 var(--t-label)/1 var(--lab);color:var(--bone0);padding:calc(1*var(--ap)) calc(3*var(--ap));box-shadow:inset 0 0 0 var(--ap) var(--iron1)}
+.set{position:absolute;top:var(--sh-top);left:50%;transform:translateX(-50%);width:calc(500*var(--ap));padding:calc(3*var(--ap)) calc(7*var(--ap)) calc(5*var(--ap));display:flex;flex-direction:column}
+.set .cols2{display:grid;grid-template-columns:calc(110*var(--ap)) 1fr;gap:calc(8*var(--ap));margin-top:calc(3*var(--ap))}
+.cats{display:flex;flex-direction:column;padding:calc(2*var(--ap))}
+.cats span{font:700 var(--t-label)/1 var(--lab);color:var(--stone4);padding:calc(3*var(--ap)) calc(4*var(--ap))}
+.cats span.on{color:var(--bone1);background:var(--raised);box-shadow:inset calc(2*var(--ap)) 0 0 var(--br2)}
+.srow{display:grid;grid-template-columns:1fr auto;gap:calc(1*var(--ap)) calc(6*var(--ap));align-items:center;padding:calc(3*var(--ap)) 0;box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised)}
+.srow .t-meta{grid-column:1}
+.srow.hot{box-shadow:inset 0 calc(-1*var(--ap)) 0 var(--raised),inset calc(2*var(--ap)) 0 0 var(--br2);padding-left:calc(5*var(--ap))}
+</style>
+<script>
+const STATE = new URLSearchParams(location.search).get('state') || 'town';
+/* the hunt state passes live rows, the way R-hunt does */
+if (STATE === 'hunt') window.SHELL = {
+  place: { mode: 'hunt', place: 'Meadowbrook Thicket', risk: 'Steady', depth: '4,5', left: '9 h 54 m', plate: 'hunt', active: 'none', purse: '2,840' },
+  plateRows: [
+    { hero: 'aldric', cls: 'view', lv: 'Lv 6', hp: [171, 218], mp: [96, 150], rt: '41', st: 'Targeted', sup: '131 Cooked Shrimp' },
+    { hero: 'brannoc', lv: 'Lv 6', hp: [152, 236], mp: [120, 150], rt: '22', st: 'Targeted, holds the pack' },
+    { hero: 'maela', lv: 'Lv 6', hp: [198, 198], mp: [61, 162], rt: '34<small>heal</small>', st: 'Drinking', sup: '23 Turnip Juice' },
+    { hero: 'tamsin', lv: 'Lv 6', hp: [190, 190], mp: [130, 150], rt: '47', st: 'Bronze Arrows never run out' }],
+  plateFoot: 'Party <b>110</b> damage and <b>34</b> healing a second.',
+};
+if (STATE === 'rail') window.SHELL = { place: { plate: 'rail', active: 'work', roster: 'advanced', view: 'maela', purse: '1,284,600', sub: 'By the hearth', left: '7 h 20 m' }, unread: 3,
+  railRows: [{ hero: 'aldric', lv: 61, hp: [604, 808], mp: [520, 690] }, { hero: 'brannoc', lv: 60, hp: [498, 774], mp: [610, 690] },
+    { hero: 'maela', lv: 60, hp: [740, 740], mp: [730, 730], where: 'town' }, { hero: 'tamsin', lv: 60, hp: [740, 740], mp: [690, 690], warn: true, badge: '3' }] };
+/* ONE WINDOW AT A TIME (lane/one-window, Tyler 2026-12-20): only a beside pair shares the screen. The bag beside Storage is the drawn pair. */
+if (STATE === 'pair') window.SHELL = { place: { plate: 'rail', active: 'inventory', roster: 'early', view: 'maela', purse: '5,200', sub: 'By the hearth', left: '7 h 20 m' }, unread: 2 };
+/* Settings, Interface: the switch that brings the old dock back */
+if (STATE === 'settings') window.SHELL = { place: { plate: 'rail', active: 'menu', roster: 'early', view: 'maela', purse: '5,200', sub: 'By the hearth', left: '7 h 20 m' } };
+if (STATE === 'none') window.SHELL = { place: { plate: 'none', active: 'social', roster: 'early', purse: '5,200', sub: 'At the gate' } };
+</script>
+<script src="shell.js" data-active="inventory" data-place="Havora" data-sub="By the hearth" data-left="10 h" data-purse="5,200" data-plate="town" data-roster="early" data-view="maela" data-chat="early" data-dot="character"></script>
+</head><body>
+<div class="world" id="world"></div>
+<section class="demo m-window m-steel-frame" id="demo">
+  <div class="r-head"><h2 class="t-title" id="wt">Inventory</h2><span class="r-key" id="wk">B</span>
+    <div class="r-tabs"><span class="on">Bag</span><span>This hunt</span><span>Loot plan <span class="cnt">2</span></span><span class="lock">Storage</span></div>
+    <div class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></div></div>
+  <div class="m-rule"></div>
+  <div class="r-line"><p class="t-headline">Maela found a Rare pair of Apprentice Slippers. It is an upgrade.</p><span class="m-btn primary">Equip upgrades</span></div>
+  <div class="cols">
+    <div class="grid">
+      <span class="t-label">Style</span><span class="r-seg"><span>Offensive</span><span class="on">Balanced</span><span>Defensive</span></span>
+      <span class="t-label">Risk</span><span class="r-seg"><span>Careful</span><span class="on">Steady</span><span>Bold</span></span>
+      <span class="t-label">Chase</span><span class="r-seg"><span class="on">On</span><span>Off</span></span>
+      <span class="t-label">If out</span><span class="r-seg off"><span class="on">Buy more</span><span>Come home</span></span>
+      <span></span><span class="note">A locked toggle (the leader picks) keeps its choice in bone, not lit.</span>
+      <span class="t-label">Buttons</span><span style="display:flex;gap:calc(4*var(--ap))"><span class="m-btn">Sell all</span><span class="m-btn is-hover">Lock</span><span class="m-btn is-off">Deposit</span></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:calc(2*var(--ap))">
+      <span class="t-section">A list well</span>
+      <div class="m-list-well">
+        <div class="lw-row on"><span><b>Apprentice Slippers</b> Rare</span><span class="t-num">Level 1</span></div>
+        <div class="lw-row"><span><b>Graypelt Cloak</b></span><span class="t-num">Level 5</span></div>
+        <div class="lw-row"><span><b>Bronze Arrows</b> never run out</span><span class="t-num">free</span></div>
+        <div class="lw-row"><span><b>Cooked Trout</b> 40 in the bag</span><span class="t-num">8 gp</span></div>
+      </div>
+      <p class="note">Rows sit in recessed iron, parted by an engraved line. The open row is raised with a bronze edge.</p>
+    </div>
+  </div>
+</section>
+<script>
+const demo = document.getElementById('demo'), wt = document.getElementById('wt'), wk = document.getElementById('wk');
+if (STATE === 'hunt') demo.remove();
+else if (STATE === 'town') { demo.style.cssText = 'left:var(--sh-left);top:var(--sh-top);width:calc(380*var(--ap))'; document.getElementById('world').classList.add('town'); }
+else if (STATE === 'rail') { demo.classList.add('sh-area'); wt.textContent = 'Work'; wk.textContent = 'G'; document.getElementById('world').classList.add('town'); }
+else { demo.classList.add('sh-area'); wt.textContent = 'Party'; wk.textContent = 'Y'; document.getElementById('world').classList.add('town'); }
+
+if (STATE === 'pair' || STATE === 'settings') { demo.remove(); document.getElementById('world').classList.add('town'); }
+const IT = (id) => '../../../assets/icons-bundle/pixel/items/' + id + '.png';
+const pk = (rows, cols) => '<div class="pkt m-iron-well" style="grid-template-columns:repeat(' + cols + ',calc(40*var(--ap)))">' + rows.map(([ic, n, c]) => '<div class="m-socket ' + (c || '') + '">' + (ic ? '<img src="' + IT(ic) + '">' : '') + (n ? '<span class="n">' + n + '</span>' : '') + '</div>').join('') + '</div>';
+if (STATE === 'pair') {
+  const bag = [['raw_wolf_meat', 112], ['bones', 64], ['gray_dewclaw', 9], ['wolf_pelt', 40], ['grayjaw_whisker', 22], ['turnip_juice', 146], ['cooked_shrimp', 88], ['leather_boots', '', 'r-rare'],
+    ['bronze_helm'], ['apprentice_boots'], ['briar_burr', 5], ['whelp_milk_tooth', 14], ['dire_hackle', 3], ['den_knot', 1], [], [], [], [], [], [], [], [], [], []];
+  const sto = [['turnip', '2,190'], ['turnip_juice', 12], ['shrimp', 438], ['copper_ore', 14], ['rune_blank', 40], ['bones', 860], ['wolf_pelt', 214], ['cooked_trout', 60], ['bronze_bar', 30],
+    ['coarse_whetstone', 6], ['graypelt_cloak'], ['leather_helmet'], [], [], [], [], [], [], [], [], [], [], [], []];
+  document.body.insertAdjacentHTML('beforeend', '<div class="pair">'
+    + '<section class="m-window m-steel-frame"><div class="r-head"><h2 class="t-title">Inventory</h2><span class="r-key">B</span><div class="r-tabs"><span class="on">Bag</span><span>This hunt</span><span>Loot plan</span></div><div class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></div></div><div class="m-rule"></div>'
+    + '<div class="r-line"><p class="t-headline">Maela carries 14 stacks. 26 pockets are free.</p></div>' + pk(bag, 6) + '<div class="foot2"><span class="m-btn">Sort</span><span class="sp"></span><span class="m-btn">Deposit all</span></div></section>'
+    + '<section class="m-window m-steel-frame"><div class="r-head"><h2 class="t-title">Storage</h2><span class="r-key">T</span><div class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></div></div><div class="m-rule"></div>'
+    + '<div class="r-line"><p class="t-headline">Storage is shared by every hero.</p></div>' + pk(sto, 6) + '<div class="foot2"><span class="t-meta">Drag a stack across, or click it to move it.</span></div></section></div>');
+}
+if (STATE === 'settings') {
+  const rows = [['Language', 'Idioma: Português (Brasil). Język: Polski. Or English', '<span class="m-input" style="min-width:calc(70*var(--ap))">English</span>'],
+    ['Show tips', 'Shows coach cards under the icons and the criers\' calls in Local chat.', '<span class="r-seg"><span class="on">On</span><span>Off</span></span>'],
+    ['Window opacity', 'How solid every window and panel looks.', '<span class="m-input" style="min-width:calc(70*var(--ap))">100%</span>'],
+    ['Idle animations', 'Heroes, townsfolk and monsters breathe while they stand still.', '<span class="r-seg"><span class="on">On</span><span>Off</span></span>'],
+    ['Monster names', 'Shows monster names in hunts. Boss names always show.', '<span class="r-seg"><span class="on">On</span><span>Off</span></span>'],
+    ['Show every window', 'Lists every window in the top bar, even ones you haven\'t reached yet.', '<span class="r-seg"><span>On</span><span class="on">Off</span></span>'],
+    ['Keep several windows open', 'Opening a window leaves the others open. Off, a new window takes the place of the last one.', '<span class="r-seg"><span>On</span><span class="on">Off</span></span>', 'hot'],
+    ['HUD layout', 'Fade a panel, put back one you moved, or reset them all.', '<span class="m-btn">Open</span>']];
+  document.body.insertAdjacentHTML('beforeend', '<section class="set m-window m-steel-frame"><div class="r-head"><h2 class="t-title">Settings</h2><div class="r-chips"><span class="r-help">?</span><span class="r-esc">Esc</span></div></div><div class="m-rule"></div>'
+    + '<div class="r-line"><p class="t-headline">Which panels show and how windows behave.</p></div>'
+    + '<div class="cols2"><div class="cats m-list-well">' + ['Gameplay', 'Interface', 'Combat text', 'Effects', 'Sound', 'Chat & Social', 'Controls', 'Account', 'Help'].map((c) => '<span class="' + (c === 'Interface' ? 'on' : '') + '">' + c + '</span>').join('') + '</div>'
+    + '<div>' + rows.map(([l, h, c, k]) => '<div class="srow ' + (k || '') + '"><span class="t-row"><b style="color:var(--bone1)">' + l + '</b></span>' + c + '<span class="t-meta">' + h + '</span></div>').join('') + '</div></div></section>');
+}
+</script>
+</body></html>

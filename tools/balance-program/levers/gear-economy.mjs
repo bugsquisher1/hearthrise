@@ -29,9 +29,9 @@ export const GEAR_ECONOMY = [
     flags: [flag('ineffective', 'A tier of armor is worth 23 to 58% early and nothing once a set is at the 60% cap', '12-balance-pass item 6, MEASURED')],
     ev: 'CONFIRMED (read)' }),
   L('gear.accessories', 'equipment', 'content', 'Jewelry and cloaks', {
-    at: [at('src/data/slot-ladders.js', 'export const SLOT_ITEMS'), at('src/data/slot-ladders.js', 'const STEP_JEWELS = '), at('src/data/slot-ladders.js', 'const STEP_CAPE_TOP = '), at('src/data/slot-ladders.js', 'const STEP_CAPE_KEEP_PM = ')],
+    at: [at('src/data/slot-ladders.js', 'export const SLOT_ITEMS'), at('src/data/slot-ladders.js', 'const STEP_JEWELS = '), at('src/data/slot-ladders.js', 'const STEP_CAPE = ')],
     rows: rows('rings, earrings, necklaces and cloaks on SLOT_ITEMS', [home('src/data/slot-ladders.js#SLOT_ITEMS', 'keys'), home('src/data/slot-ladders.js#TIER_VALUE', 'count'), home('src/data/slot-ladders.js#priced', 'count')], field('src/data/slot-ladders.js', 'SLOT_ITEMS', 'atkB')),
-    def: 'a point of attack and strength a tier for every style (rings tiers 1-3, studs and necklaces 1-2), cloaks steadyPm; tiers 4 to 7 ruled, not built',
+    def: 'a point of attack and strength a tier for every style (rings tiers 1-3, studs and necklaces 1-2), cloaks steadyPm (1.5% at tier 1 to 5% at tier 8, landed whole on a scaled ground); tiers 4 to 7 ruled, not built',
     range: 'whole',
     touches: 'damage (plain jewelry is worth 9 to 23% Level pace to a lone hero, more than a weapon step)', out: KILL, f: ['C-JEWEL-PERKS'],
     perturb: P('patches/items-2.json gives the accessories tier 7 numbers; it needs its plan.jewelryStandIn step (matrix-plan.mjs: x0.5 from Level 110 to 185, x1.0 from 186; rows as the tree holds them under 110)'),
@@ -712,6 +712,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/faction-ground-balance.mjs', 'FG-PRICE: the wage hours at the Level, rounded up, growing with it; FG-STOCK: no power key']], testReads: ['FACTION_STOCK', 'stockPrice'],
     perturb: NP('outside-hunt', 'a piece is claimed or bought in town, never by a cell'),
     ev: 'STATED (25-factions.md section 2.4 starting values)' }),
+  L('econ.mount-price', 'economy', 'content', 'The town mounts\' prices', {
+    at: [at('src/data/mounts.js', 'export const MOUNTS = Object.freeze([')],
+    def: 'one gold price a mount: 4,000 / 6,000 / 8,000 / 10,000, paid once for the whole account; a look ridden in town only, 0 power steps',
+    range: 'whole gold; cheap (Tyler 2026-12-14), all under an hour\'s wage of a Level 12 four. SQL twin hr_mounts (1568, generated from this table), charged by hr_mount_buy (1569, S-178)',
+    touches: 'a once-per-account looks sink, 28,000 gold for all four; no fight, XP or clock reads it', out: [], f: [],
+    tests: [['tests/mounts-buy.mjs', 'the price is charged once, and a price the player did not see is refused']], testReads: ['MOUNTS', 'mounts.js'],
+    perturb: NP('outside-hunt', 'a mount is bought in town, never by a cell'),
+    ev: 'STATED (lane/mounts 2026-12-22 starting values)' }),
   L('econ.reset-price', 'economy', 'global', 'Talent reset price', {
     at: [at('src/data/talent-reset.js', '  hoursPm: 500,'), at('src/data/talent-reset.js', '  growthNum: 2,'), at('src/data/talent-reset.js', '  perDay: 16,'), at('src/data/talent-reset.js', '  freeUntilLevel: 40,')],
     def: 'every reset under Level freeUntilLevel is free, any number of times, and none is counted; from it a paid reset costs ceil(hoursPm / 1000 x wage(levelStep(L)) x (growthNum / growthDen)^n), n the resets paid that UTC day (src/core/wage.js resetPrice); a hero\'s first ever and Premium\'s first of the day are free and not counted; perDay is a blast radius',
@@ -847,7 +855,7 @@ export const GEAR_ECONOMY = [
   L('econ.clans', 'economy', 'global', 'Founding a clan', {
     at: [at('src/data/clans.js', 'foundGold: 100000,')],
     names: ['CLAN_RULES'],
-    def: 'a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, invites last 7 days',
+    def: 'a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, 30 members, invites last 7 days, requests to join 14 (3 open at most); an absent leader can be replaced after 14 days by an officer, 28 by a member',
     range: 'whole',
     touches: 'a one-off gold sink', out: [], f: [],
     perturb: NP('outside-hunt'),

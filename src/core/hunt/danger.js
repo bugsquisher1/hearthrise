@@ -27,12 +27,14 @@
 import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf } from '../../data/danger.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
+import { AMOUNT } from '../../data/amount.js';
 import { WAGE, powSquare } from '../../data/wage.js';
 import { levelHoursOf } from '../../data/core-model.js';
 import { charXpForLevel } from '../xp.js';
 import { temperLevelsOn } from '../temper-steps.js';
 import { makeEvent } from './events.js';
 import { isHero, isMonster } from './sides.js';
+import { practiceOf } from './practice.js';
 
 /* down (a pack): its monsters killed since it last stood up whole (spawnPack). A broken-off pack is re-pulled as it stands, its dead
    still down until its normal respawn (fitPull): never re-formed whole, so kill, break off, re-kill pays nothing twice (wave 1). */
@@ -248,6 +250,8 @@ export const itemLevelOf = (it) => {
   const n = Math.floor(Number(it && (Number.isInteger(it.iL) ? it.iL : it.reqLv)));
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
+/* A weapon's cut on the scale (data/amount.js cutSteps): Heavy adds item Levels to the offense rating, True takes them. 0 for any other piece. */
+const weaponCutSteps = (it) => (!it || it.slot !== 'weapon' ? 0 : it.cut === 'heavy' ? AMOUNT.cutSteps.weapon : it.cut === 'true' ? -AMOUNT.cutSteps.weapon : 0);
 /**
  * A HERO'S GEAR PART, in thousandths of a step (member.js heroSnapshot, from the server's gear and the catalogue): each worn piece's item
  * Level x its slot's weight (GEAR_STEPS.slotPm; a two-handed weapon also carries GEAR_STEPS.twoHand's other slots). A whole kit at item
@@ -258,7 +262,7 @@ export const itemLevelOf = (it) => {
 export function gearPartPm(equipment, items, temperSteps) {
   const eq = equipment || {}, W = GEAR_STEPS.slotPm;
   const at = (slot) => (eq[slot] && items ? items[eq[slot]] : null);
-  const levelOn = (slot) => { const il = itemLevelOf(at(slot)); return il > 0 ? il + temperLevelsOn(temperSteps, slot) : 0; };
+  const levelOn = (slot) => { const it = at(slot), il = itemLevelOf(it); return il > 0 ? il + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };
   const weapon = at('weapon');
   const carried = weapon && weapon.twoHanded === true ? GEAR_STEPS.twoHand : null;
   let sum = 0;
@@ -391,7 +395,8 @@ export function noteHurt(inst, u, source) {
     off only under its last line (`lastPm`; none: never), read on the HP itself, the holder's too. Read on every swing: an HP at or over the
     line is never under it, whoever holds (a margin is never under its HP). */
 export const breaksOff = (inst) => {
-  if (!dangerOn(inst.world)) return false;
+  /* (a practice fight has no fall back: its heroes are held over the line, practice.js heldBlow) */
+  if (!dangerOn(inst.world) || practiceOf(inst)) return false;
   const st = RISKS[inst.world.risk], line = breakLineOf(st);
   return inst.world.low < line && (st.breakOff === false || marginPm(inst) < line);
 };

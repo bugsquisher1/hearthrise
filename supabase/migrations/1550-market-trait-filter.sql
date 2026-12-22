@@ -239,6 +239,11 @@ declare
   --   no target the caller is not already authorised for. Re-derive that for
   --   the whole list every time it changes.
   c_engine_allow constant text[] := array[
+    -- ── ADDED 2026-12-22 — TALENT-TEST (1565-talent-test.sql) ────────────
+    -- At the HEAD, an INSERTION. NO VALUE MOVES: it answers the named account's
+    -- own heroes to the engine; it writes that account's rate counters and a
+    -- rate-limited press's sampled refusal row.
+    'hr_talent_test_read(uuid,integer,jsonb)',
     -- ── ADDED 2026-12-20 — MARKET-WANTED (1457-market-wanted.sql) ────────
     -- At the HEAD, an INSERTION: it removes nothing, so link 29's declared
     -- removals are EMPTY. Each claim:

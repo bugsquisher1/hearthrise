@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-8uknw7, 2026-12-22; Security S-177): hr_talent_test_read, the engine's one read for testing a talent build before spending points, behind the switch talent_test (off). It writes the rate counter and, for a rate-limited press, a refusal row; nothing else. EDGE-ORDER: before. It applies ahead of the hr-accrue deploy that carries talent-test.js; the other way round a press answers unavailable and nothing else changes."
+}

@@ -63,9 +63,14 @@ const STATS=[['Defense',D],['Attack',A],['Strength',T],['Ranged Attack',R],['Mag
 const SLOTN={helmet:'Helmet',cape:'Cape',body:'Body',belt:'Belt',pants:'Legs',boots:'Boots',necklace:'Necklace',earrings:'Earrings',gloves:'Gloves',ring:'Ring',weapon:'Main Hand',shield:'Off Hand'};
 const CLSN={plate:'Plate',leather:'Leather',cloth:'Cloth',sword:'Sword',hammer:'Two-Handed Hammer',axe:'Two-Handed Axes',bow:'Bow',crossbow:'Crossbow',staff:'Staff',wand:'Wand',shield:'Shield'};
 const typeOf=g=>g.slot==='weapon'?CLSN[g.cls]:g.slot==='shield'?'Shield':(g.cls?CLSN[g.cls]+' ':'')+SLOTN[g.slot];
-const WEARS={aldric:['plate','sword','hammer','axe'],brannoc:['plate','sword','shield'],maela:['cloth','staff','wand'],tamsin:['leather','bow','crossbow']};
-const canWear=(g,h)=>!g.cls||WEARS[h.k].includes(g.cls);
-const KEYS={Melee:[A,T,D],Tank:[D,T,A],Healer:[M,D],Ranger:[R,D]};
+/* The live wear rule (src/shell/item-lore.js needOf, src/data/gear-tiers.js LEVEL_REQ, read at v0.3.35): every piece here asks for the
+   hero's Level and nothing else. No armor or weapon is locked to a role. A weapon decides the role (src/data/hunt-roles.js), and a shield
+   can't go on beside a two-handed weapon. */
+const ROLEOF={sword:'Melee',hammer:'Melee',axe:'Melee',bow:'Ranger',crossbow:'Ranger',staff:'Healer',wand:'Mage'},TWOH=['hammer','axe','bow','staff'];
+const wcls=w=>w?w.cls||(/Staff/.test(w.n)?'staff':/Bow/.test(w.n)?'bow':/Crossbow/.test(w.n)?'crossbow':'sword'):null;
+const canWear=(g,h)=>h.lv>=g.lv;
+/* how much each number counts for a role: a stand-in for the live upgrade pick (src/core/upgrade-pick.js) */
+const KEYW={Melee:{[A]:2,[T]:1,[D]:1},Tank:{[D]:2,[T]:1,[A]:1},Healer:{[M]:2,[D]:1},Ranger:{[R]:2,[D]:1}};
 const worn=(id,n,slot,iL,st,icon,x)=>Object.assign({id,n,slot,iL,st,icon},x||{});
 const W1={sword:worn('ps','Practice Sword','weapon',0,{[A]:3,[T]:2},pi+'bronze_sword'),mace:worn('pm','Practice Sword','weapon',0,{[A]:3,[T]:2},pi+'bronze_sword'),staff:worn('pst','Practice Staff','weapon',0,{[M]:3},pi+'oak_staff'),bow:worn('pb','Practice Bow','weapon',0,{[R]:3},pi+'longbow')};
 const steel=(slot,n,st,icon,iL)=>worn('s_'+slot,n,slot,iL||40,st,icon,{rarity:'rare'});
@@ -116,14 +121,24 @@ const gp=n=>`<span class="gold">${fmt(n)} gp</span>`;
 const IC=p=>p.startsWith('gear/')?p+'.png':ROOT+'assets/icons-bundle/'+p+'.png';
 const isPx=p=>!p.startsWith('hearthfire/');
 const pic=(p,s)=>`<img src="${IC(p)}" class="${isPx(p)?'p':''}"${s?` style="width:${s}px;height:${s}px"`:''} alt="">`;
-function score(g,h){return KEYS[h.role].reduce((a,f)=>a+((g&&g.st&&g.st[f])||0),0)}
-function fits(g){const rows=heroes().map(h=>{if(!canWear(g,h))return {h,v:'no'};const w=ST.worn[h.k][g.slot]||null;if(h.lv<g.lv)return {h,w,v:'low'};const d=score(g,h)-score(w,h);return {h,w,d,v:w&&w.id===g.id?'worn':!w||d>0?'up':d<0?'down':'side'}});
- let best=null;for(const r of rows)if(r.v==='up'&&(!best||r.d>best.d))best=r;if(best&&rows.filter(r=>r.v==='up').length>1)best.v='best';return rows}
-const VPX={},VW={best:['Best Fit','up'],up:['Upgrade','up'],side:['Sidegrade','side'],worn:['Equipped','side'],down:['Downgrade','down'],no:['Not Equippable','no'],low:['Level Too Low','no']};
+function score(g,h){return Object.entries(KEYW[h.role]).reduce((a,[f,w])=>a+w*((g&&g.st&&g.st[f])||0),0)}
+/* the role a hero would play with this piece on, or null when it stays */
+function roleWith(g,h){if(g.slot==='weapon'){let r=ROLEOF[wcls(g)];if(r==='Melee'&&ST.worn[h.k].shield&&g.cls==='sword')r='Tank';if(h.role==='Tank'&&g.cls==='sword')r='Tank';return r===h.role?null:r}
+ if(g.slot==='shield')return h.role==='Melee'&&wcls(ST.worn[h.k].weapon)==='sword'?'Tank':null;return null}
+function fits(g){const rows=heroes().map(h=>{const w=ST.worn[h.k][g.slot]||null,mh=ST.worn[h.k].weapon;if(!canWear(g,h))return {h,w,v:'no',why:`Requires Level ${g.lv} \u00b7 has ${h.lv}`};
+  if(w&&w.id===g.id)return {h,w,v:'worn',why:'Wearing it now'};
+  if(g.slot==='shield'&&TWOH.includes(wcls(mh)))return {h,w,v:'no',why:mh.n+' takes both hands'};
+  const r=roleWith(g,h);if(r)return {h,w,v:'role',why:`${h.role} becomes ${r}`};
+  const d=score(g,h)-score(w,h)+((g.traits||[]).length-(w&&w.traits||[]).length)*.5;return {h,w,d,v:d>0?'up':d<0?'down':'side'}});
+ let best=null;for(const r of rows)if(r.v==='up'&&(!best||r.d>best.d))best=r;if(best)best.v='best';return rows}
+const VPX={},VW={best:['Best Upgrade','up'],up:['Upgrade','up'],side:['Sidegrade','side'],worn:['Equipped','side'],down:['Downgrade','down'],role:['New Role','side'],no:['Not Equippable','no']};
 const chip=v=>`<span class="vd ${VW[v][1]}${v==='best'?' best':''}"><i style="background-image:url(${VPX[VW[v][1]]})"></i>${VW[v][0]}</span>`;
 const wants=g=>g.slot&&fits(g).some(r=>r.v==='up'||r.v==='best');
 const statRows=g=>g.st?STATS.filter(s=>g.st[s[1]]).map(([n,f])=>[n,(g.st[f]>0?'+':'\u2212')+Math.abs(g.st[f])]):[];
-function fitBlock(g){const f=el('div','fit');for(const r of fits(g))f.innerHTML+=`<span class="hn">${r.h.n}</span><span class="wn">${r.v==='no'?(g.slot==='weapon'?'Other weapon':g.slot==='shield'?'Two-handed':CLSN[WEARS[r.h.k].find(c=>['plate','leather','cloth'].includes(c))]+' only'):r.w?r.w.n:'Empty slot'}</span>${chip(r.v)}`;return f}
+/* what changes on that hero: the numbers their role uses first, three at most, then Traits lost (the piece's own Traits stand above the list) */
+function diff(g,r){const k=KEYW[r.h.role],p=STATS.map(([n,f])=>[n,((g.st||{})[f]||0)-((r.w&&r.w.st||{})[f]||0),k[f]||0]).filter(a=>a[1]).sort((a,b)=>b[2]-a[2]||Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([n,v])=>`<span class="${v>0?'pos':'neg'}">${n} ${v>0?'+':'\u2212'}${Math.abs(v)}</span>`);
+ const a=(g.traits||[]).map(t=>t[0]),b=(r.w&&r.w.traits||[]).map(t=>t[0]);b.filter(x=>!a.includes(x)).forEach(x=>p.push(`<span class="neg">Lost: ${x}</span>`));return p}
+function fitBlock(g){const f=el('div','fit');for(const r of fits(g)){const d=r.why?[]:diff(g,r);f.innerHTML+=`<div class="fr"><span class="hn">${r.h.n}</span><span class="wn">${r.why||(r.w?'Wears '+r.w.n:'Nothing worn')}</span>${chip(r.v)}${r.why?'':`<span class="df">${d.join('')||'No difference'}</span>`}</div>`}return f}
 /* an item's numbers, two to a row */
 function statGrid(rows){const g=el('div','sg');rows.forEach(r=>g.appendChild(HK.row(r[0],r[1])));return g}
 const RARC=g=>g.rarity?`var(--rar-${g.rarity})`:'var(--ink)';

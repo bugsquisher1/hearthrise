@@ -36,8 +36,12 @@ canvas.pxc,img.pxi{image-rendering:pixelated;display:block}
 .vd{display:inline-flex;align-items:center;gap:5px;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;white-space:nowrap}
 .vd i{width:14px;height:14px;background-size:14px 14px;image-rendering:pixelated}
 .vd.up{color:#a9c094}.vd.down{color:#c98c7f}.vd.side{color:#d8b46c}.vd.no{color:#948d80}.vd.best{color:#c3d4b0}
-.hk .fit{display:grid;grid-template-columns:62px minmax(0,1fr) auto;column-gap:8px;row-gap:4px;align-items:center;margin-top:5px}
-.fit .hn{font:700 14px/1.15 'Alegreya Sans',sans-serif;color:#e6dcbc}.fit .wn{display:block;font:500 13px/1.2 'Alegreya Sans',sans-serif;color:#ada697;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk .fit{margin-top:4px}
+.fit .fr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:baseline;padding:2px 0 3px}
+.fit .hn{font:700 14px/1.15 'Alegreya Sans',sans-serif;color:#e6dcbc}.fit .wn{font:500 13px/1.2 'Alegreya Sans',sans-serif;color:#ada697;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fit .df{grid-column:1/-1;display:flex;flex-wrap:wrap;column-gap:12px;font:500 13px/1.25 'Alegreya Sans',sans-serif;color:#c4bcab}.fit .pos{color:#a9c094}.fit .neg{color:#c98c7f}
+.hk .back{position:absolute;right:238px;top:38px}
+.short .fit .fr{padding:0 0 1px}.fit .vd{align-self:start}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.acts .pbtn{text-align:center}.acts .wide{grid-column:1/-1}
 .qty{display:flex;gap:4px;margin:6px 0}.qty .pbtn{flex:1;text-align:center;padding-left:0;padding-right:0}
 .hk .stat{line-height:1.45}
@@ -77,6 +81,7 @@ canvas.pxc,img.pxi{image-rendering:pixelated;display:block}
 .counter{position:relative;display:flex;flex-direction:column;min-height:0}
 .counter .top{position:relative;height:112px;flex:none}
 .counter .top>canvas{position:absolute;left:0;top:0}
+
 .counter .top .obj{position:absolute;left:50%;bottom:24px;transform:translateX(-50%)}
 .counter .pan{flex:1;min-height:0;padding:8px 2px 0}
 .nm{font:700 16px/1.2 Cinzel,serif;letter-spacing:.03em}

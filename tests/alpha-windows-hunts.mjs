@@ -575,7 +575,7 @@ async function checks(overrides, shots, opts) {
          the fixture's hunt has ended (Use is town-only since presets C4; tests/preset-names.mjs holds that rule).
          The Shop lists the outfitter's gear above the tools (designer 2026-10-22, 2026-11-24-shop-outfitter.sql). */
       const tools = (e) => { e.shop = Object.assign({}, e.shop, { offers: e.shop.offers.concat([{ offer: 'supply.bronze_axe', item: 'bronze_axe', kind: 'tool', price: 120 },
-        { offer: 'supply.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 160 }]) });
+        { offer: 'supply.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 160 }, { offer: 'supply.flint_ring', item: 'flint_ring', kind: 'gear', price: 14000 }]) });
         e.state = Object.assign({}, e.state, { active_kind: 'training', active_id: 'yard' });
         e.hunt = Object.assign({}, e.hunt, { ended: true }); };
       const { ctx, page, s, errors, up } = await open({ mutateEnv: tools });
@@ -588,10 +588,13 @@ async function checks(overrides, shots, opts) {
         /* Buy, Sell, and Services (stamina and Blessings, Tyler 2026-10-25): no supply refill anywhere */
         if (shop.tabs.join() !== 'buy,sell,wardrobe,services' || shop.refill) fails.push('AW-7 the Shop\'s tabs are ' + JSON.stringify(shop) + ', want Buy, Sell, Wardrobe and Services and no refill'
           + ' [' + (await page.evaluate(() => { const w = document.querySelector('[data-hs-win="shop"]'); return w ? w.outerHTML.slice(0, 400) : 'no shop'; })) + '] ' + errors.slice(0, 2).join(' | '));
-        if (shop.lines.join() !== 'leather_gloves,bronze_axe') fails.push('AW-7 the Shop offers ' + JSON.stringify(shop.lines) + ', not the gear then the tools alone');
+        if (shop.lines.join() !== 'leather_gloves,flint_ring,bronze_axe') fails.push('AW-7 the Shop offers ' + JSON.stringify(shop.lines) + ', not the gear then the tools alone');
         /* AW-96 (first-30 play 2026-11-12): a row never says "0 in the bag"; it wrapped a new hero's every row to three lines */
         const zero = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-shop [data-pane="buy"] .hw-line small')).map((x) => x.textContent).filter((x) => /(^|, )0 in the bag/.test(x) || !/ each/.test(x)));
         if (zero.length) fails.push('AW-96 a Buy row says ' + JSON.stringify(zero));
+        /* what a piece does is its effect, never a thing held (2026-12-22: a ring's row read "Keen in bag") */
+        const ring = await page.evaluate(() => document.querySelector('.hw-shop [data-pane="buy"] .hw-line[data-item="flint_ring"] small').textContent);
+        if (!/^14,000 gp each, Keen(,|$)/.test(ring)) fails.push('AW-96 the Flint Ring\'s Buy row reads ' + JSON.stringify(ring));
         /* The session reader is the first filter (the Buy lists only draw their own kinds, so they mask it): it drops
            the fixture's food, drink and ammo itself. */
         const kept = await page.evaluate(async (offers) => (await import('/src/session/item-sections.js?v=0.1.0'))
@@ -1206,6 +1209,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['AW-96 a perk reads as held in the bag', 'src/shell/windows/shop.js', "does: does ? ', ' + does : ''", "does: does ? ', ' + does + ' in bag' : ''"],
   /* QA pass 7: food only Storage holds (a Cook job's meals) */
   ['AW-27m a party member may not withdraw (QA9 F3)', 'src/shell/windows/hunt-detail.js', "prop(b, 'disabled', pending);", "prop(b, 'disabled', !!v.off);"],
   ['AW-27s the Withdraw press is never drawn', 'src/shell/windows/hunt-detail.js', "const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : [])", "const does = ([])"],

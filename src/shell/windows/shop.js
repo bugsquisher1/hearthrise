@@ -206,7 +206,7 @@ function patchBuy(root, st, ctx) {
         const held = st.qty.get(o.item) || 0;
         /* what this hero cannot wear yet, on the row: buying it is still allowed */
         const mine = rowNeed(st.cs, o.item);
-        text(li.querySelector('small'), t('town.each', { price: gold(o.price), whole: held ? t('town.in_the_bag', { held: whole(held) }) : '', does: does ? t('town.in_bag', { does }) : '', need: need ? ', ' + need : '', mine: !need && mine ? ', ' + mine : '', gold: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
+        text(li.querySelector('small'), t('town.each', { price: gold(o.price), whole: held ? t('town.in_the_bag', { held: whole(held) }) : '', does: does ? ', ' + does : '', need: need ? ', ' + need : '', mine: !need && mine ? ', ' + mine : '', gold: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
         prop(li.querySelector('select'), 'value', String(n));
         const b = li.querySelector('[data-hs-act="buy"]');
         text(b, t('town.buy_for_2', { n, price: gold(o.price * n) }));

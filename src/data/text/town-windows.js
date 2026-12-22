@@ -106,7 +106,6 @@ export const TOWN_WINDOWS_TEXT = Object.freeze({
   how_many: 'How many',
   each: '{price} each{whole}{does}{need}{mine}{gold}',
   in_the_bag: ', {held} in the bag',
-  in_bag: ', {does} in bag',
   buy_for_2: 'Buy {n} for {price}',
   each_2: '{qty} at {bids} each{vt}',
   locked: ', locked',

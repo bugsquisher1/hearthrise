@@ -18,7 +18,7 @@ for f in ['medallion-96','socket-rest-22','socket-low-22','coin-12','coal-left-4
 if page == 'work' and os.path.isdir(os.path.join(here, 'gen-work/picks')):
     for f in os.listdir(os.path.join(here, 'gen-work/picks')): put('gen-work/picks/' + f, here, 'a/')
 put('window-frame/B4-01.png', here, 'a/'); put('title-plate/B4-01.png', here, 'a/'); put('assets/icons/gold.svg')
-for p in re.findall(r"'((?:hearthfire|pixel)/[\w/]+)'", kitjs + html): put('assets/icons-bundle/' + p + '.png')
+for p in re.findall(r"""['"]((?:hearthfire|pixel)/[\w/]+)['"]""", kitjs + html): put('assets/icons-bundle/' + p + '.png')
 meta = {}
 for s in re.findall(r"sheet:'(\w+)'", html): meta['art/world/heroes/' + s] = 1
 for s in re.findall(r"sheet\('([\w/-]+)'\)", html): meta[s] = 1
@@ -27,7 +27,7 @@ for s in re.findall(r"load\(ROOT\+'([\w/.-]+)'\)", html): put(s)
 for s in re.findall(r"load\(ART\+'([\w/.-]+)'\)", html): put(s, here, 'a/')
 if page == 'hunts':
     for m in re.findall(r"\['[^']+','(\w+)',\d+,'", html): put('assets/icons-bundle/pixel/heads/' + m + '.png')
-    for f in re.findall(r"'((?:items|armour|weapons|food|supplies)/\w+)'", html):
+    for f in re.findall(r"""['"]((?:items|armour|weapons|food|supplies)/\w+)['"]""", html):
         for base in ('hearthfire/', 'pixel/'):
             if os.path.exists(os.path.join(repo, 'assets/icons-bundle/' + base + f + '.png')): put('assets/icons-bundle/' + base + f + '.png')
 if os.path.isdir(os.path.join(here, page, 'map')):

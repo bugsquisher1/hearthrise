@@ -114,7 +114,7 @@ async function backdate(db, uid, anchorMs) {
 const makeExec = (db) => async (text, params) => { await db.exec('set role hr_engine'); try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); } };
 
 /* `minutes` of the account's hunt, from `fromMs`: closed (the world tick) or viewed (the edge's own settle) */
-async function hunt(db, M, uid, door, fromMs, minutes) {
+async function hunt(db, M, uid, door, fromMs, minutes, after = null) {
   const exec = makeExec(db);
   for (let at = fromMs + SPAN; at <= fromMs + minutes * 60000; at += SPAN) {
     if (!await inRoom(db, uid)) return;
@@ -127,6 +127,7 @@ async function hunt(db, M, uid, door, fromMs, minutes) {
       const v = await M.HS.settleHunt({ exec, user: uid, slot: 0, mode: 'settle', bucket: null, project: true, live: true, atMs: at, minWindowMs: 0 });
       if (v.outcome !== 'paid') throw new Error('harness: the viewed settle paid nothing: ' + JSON.stringify({ o: v.outcome, r: v.reason, d: v.body && v.body.detail }).slice(0, 300));
     }
+    if (after) await after();
   }
 }
 
@@ -240,12 +241,15 @@ async function poolArm(boot) {
   if (await num(db, 'select count(*) from public.hr_world_boss_windows') !== 1) bad.push('WB-POOL two accounts opened more than one pool');
   const from = Math.floor(Date.now() / 1000) * 1000 - 100 * 60000;
   await backdate(db, A, from); await backdate(db, B, from);
-  await hunt(db, M, A, 'closed', from, 45);
-  await one(db, 'select public.hr_world_boss_tick()');
   const milli = async (u) => num(db, 'select coalesce((select milli from public.hr_world_boss_shares where user_id = $1), 0)', [u]);
+  const kept = [];
+  await hunt(db, M, A, 'closed', from, 45, async () => { kept.push(await milli(A)); });
+  await one(db, 'select public.hr_world_boss_tick()');
   const pool = async () => (await q(db, 'select size, dealt, fell_at from public.hr_world_boss_windows'))[0];
   const a1 = await milli(A);
   if (!(a1 > 0)) return [...bad, 'WB-POOL 45 minutes with the browser closed earned no points'];
+  /* every settle adds to the points before it: they never fall, and they pass what the first paying settle gave */
+  if (kept.some((x, i) => i > 0 && x < kept[i - 1]) || a1 <= kept.find((x) => x > 0)) bad.push('WB-POOL the points after each settle read ' + [...new Set(kept)].join(', '));
   if (await milli(B)) bad.push('WB-POOL one account\'s falls paid another\'s points');
   /* a pool the two empty together and neither alone: A's points now and half as many again */
   await db.query('update public.hr_world_boss_windows set size = $1', [Math.ceil(1.5 * a1 / 1000)]);

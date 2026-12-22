@@ -22,7 +22,7 @@ import { seederFor } from './hunt-seed.js';
 import { memberSide, sharePurses } from '../../../src/core/member.js';
 /* THE INSTANCE WORLD a settle resumes and leaves (src/core/hunt/world-state.js),
    and the analyzer's tally of what each hero dealt, took and healed. */
-import { encode as encodeWorldRow, decodeStored as decodeWorldRow } from '../../../src/core/hunt/world-state.js';
+import { encodeText, decodeStored as decodeWorldRow } from '../../../src/core/hunt/world-state.js';
 import { tallyEvents } from '../../../src/core/hunt/tally.js';
 import { reportProposal, barPlayedOf, gearWornOf } from '../../../src/core/hunt/report.js';
 import { dangerOn } from '../../../src/core/hunt/danger.js';
@@ -32,7 +32,7 @@ import { roomOf } from '../../../src/core/hunt/boss-room.js';
    refuses a world past it before anything is proposed (accrueHunt). */
 import { HUNT_TUNING } from '../../../src/data/hunt-tuning.js';
 import { xpFracChanges } from '../../../src/core/progression.js';
-import { skillLevelFromXp, charLevelFromXp } from '../../../src/core/xp.js';
+import { skillLevelFromXp, charLevelFromXp, charXpForLevel, skillXpForLevel } from '../../../src/core/xp.js';
 /* THE DAILY/QUEST COUNTER CONTRACT (Designer Ruling 3.1). The key shapes, the
    day key, the clamp and the vocabulary live in ONE module that both this
    engine and the guard read; see its header for why `kind='daily'`/`kind='stat'`
@@ -71,7 +71,7 @@ function decodeWorld(stored) {
   const enc = typeof stored === 'string' ? JSON.parse(stored) : stored;
   return decodeWorldRow(enc);
 }
-export function encodeWorld(world) { return JSON.stringify(encodeWorldRow(world)); }
+export const encodeWorld = encodeText;
 
 /* The world bound is measured in UTF-8 bytes of the compact text (SKIP.WORLD_TOO_LARGE). */
 const utf8Bytes = (text) => new TextEncoder().encode(text).length;
@@ -188,7 +188,9 @@ export function accrueHunt(inp) {
          engine notes each Remains a hero picks up, and when, onto its list; the server walks the company's fire from it */
       ...(inp.flameDrops ? { flameDrops: inp.flameDrops } : {}),
       /* PERSONAL LOOT (hunt-settle.js, only when the instance's frozen rule says so): every roller's own drops on its own stream */
-      ...(inp.personalLoot === true ? { personalLoot: true } : {}) });
+      ...(inp.personalLoot === true ? { personalLoot: true } : {}),
+      /* THE LOOK-AHEAD (hunt-look.js): reads every swing's world and may end the span at one */
+      ...(typeof inp.onSwing === 'function' ? { onSwing: watching(inp.onSwing, sides) } : typeof inp.stopRun === 'function' ? { onSwing: () => inp.stopRun() } : {}) });
   const unitIds = [...new Set(Object.values(sim.members).map((m) => m.unitIdEver).filter(Number.isInteger))];
   /* THE LEDGER'S WINDOW (analyzerOf): on the scale, the swings this settle played and the seat of each hero (the server's hunt_sessions.seat) */
   const ledger = sim.world && dangerOn(sim.world) ? { step: sim.world.danger, fromMs: Math.floor(nat(inp.instance.nextSwingAtMs, fromMs)), toMs: sim.nextSwingAtMs,
@@ -231,6 +233,22 @@ export function accrueHunt(inp) {
     members: out,
     ...(faults.length ? { faults } : {}),
   };
+}
+
+/* THE LOOK-AHEAD'S EYES: the engine's hook with what memberDelta below would tell of the span so far that no world event dates (a Level or a
+   skill gained, a find, a day's prize): `gained`, true from the swing it came in. */
+function watching(onSwing, sides) {
+  const next = new Map();   // the xp the next Level of a hero's skill needs, worked out once
+  const past = (s, k, before, gain, levelOf, xpOf) => {
+    if (!(gain > 0)) return false;
+    const at = s.mi.key + k;
+    if (!next.has(at)) next.set(at, xpOf(levelOf(before) + 1));
+    return before + Math.floor(gain) >= next.get(at);
+  };
+  const told = (s) => (s.mi.hearthfindReady && s.finds.length > 0) || s.hs.prizeRolled === true
+    || past(s, ':level', s.levelXp0, s.levelGained(), charLevelFromXp, charXpForLevel)
+    || Object.keys(s.xpGained).some((k) => past(s, ':' + k, nat(s.skills0[k], 0), s.xpGained[k], (x) => skillLevelFromXp(k, x), (lv) => skillXpForLevel(k, lv)));
+  return (at) => onSwing({ ...at, gained: sides.some(told) });
 }
 
 /* ONE MEMBER'S PROPOSAL: the hr_apply delta and the session half. */

@@ -1360,9 +1360,14 @@
         "why": "the three named finds (items, drops, a Signature, a bane in a move's blow, Bone Wing's kill rate)"
       },
       {
-        "bytes": 4197247,
+        "bytes": 4211792,
         "on": "2026-12-22",
-        "why": "Bold's finds and harder blows, the pity lift, the Charwood's row, on the set with rank bonuses and the low-Level rule"
+        "why": "hunt look-ahead (1618) on set/v0.3.38: hunt-look.js and its store statements"
+      },
+      {
+        "bytes": 4215899,
+        "on": "2026-12-22",
+        "why": "Bold's finds and harder blows, the pity lift, the new default settings, on the set with the hunt look-ahead"
       }
     ]
   }

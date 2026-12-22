@@ -1322,7 +1322,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 313,
+   "replay": 314,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -2870,6 +2870,11 @@
    "class": "operational",
    "wiped_at_cutover": true,
    "note": "Ephemeral (1268-leave-then.sql): what follows a Join or an Invite pressed on a hero out hunting, one waiting row a hero until its heroes are home (30 minutes at most), then the outcome kept two days. Written only inside hr_hunt_leave_join / hr_hunt_leave_invite and the hr-leave-then sweep; RLS on, no policy, no client grant. Ships EMPTY. Losing every row costs the Join or Invite not yet sent: the Leaves already landed on hunt_sessions, the player presses Join again."
+  },
+  "hunt_look": {
+   "class": "operational",
+   "wiped_at_cutover": false,
+   "note": "WHAT THE ENGINE FORESEES OF A WATCHED HUNT UNTIL ITS NEXT SAVE (1618-hunt-look-ahead.sql): UNLOGGED, ships EMPTY, one row per watched hunt at most, dead after its next save. Written only by hr_hunt_look and hr_hunt_look_put (SECURITY DEFINER, hr_engine). No player value: a row pays nothing until hr_hunt_apply_instance proves it. Coming back EMPTY costs one engine run a watched hunt. RLS enabled, zero policies, zero grants."
   },
   "hunt_parties": {
    "class": "restore_only",

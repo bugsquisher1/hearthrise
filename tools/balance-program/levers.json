@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 915,
-  "typed": 39319,
+  "bindings": 917,
+  "typed": 39316,
   "files": 368,
   "lever": 342,
-  "notLever": 573,
+  "notLever": 575,
   "unclaimed": 0
  },
  "problems": [],
@@ -374,7 +374,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-spells.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -2245,7 +2245,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-spells.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -4681,7 +4681,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-spells.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5964,7 +5964,7 @@
      "tests/ground-boss.mjs",
      "tests/hearthfind-boss-rate.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 19,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6300,7 +6300,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-spells.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6393,7 +6393,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 128,
+    "mentionCount": 129,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6779,7 +6779,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10947,7 +10947,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11017,7 +11017,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11131,7 +11131,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11250,7 +11250,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "asserted"
    },
    "perturb": {
@@ -23183,7 +23183,7 @@
     "soloPm",
     "timePm"
    ],
-   "typed": 45,
+   "typed": 39,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

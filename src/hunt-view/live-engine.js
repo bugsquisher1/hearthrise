@@ -38,8 +38,8 @@ import { simulateHuntInstance, fightItems } from '../core/combat-sim.js';
 import { memberSide, frozenSide, frozenKey } from '../core/member.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
 import { goneOf } from './gone-units.js';
-import { huntTimeline, worldHash } from '../core/hunt-track.js';
-import { encode as encodeWorldRow, decodeStored as decodeWorldRow } from '../core/hunt/world-state.js';
+import { huntTimeline, worldKey } from '../core/hunt-track.js';
+import { encodeText as encodeWorld, decodeStored as decodeWorldRow } from '../core/hunt/world-state.js';
 import { COMBAT_BALANCE } from '../core/combat.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { stepCost } from '../core/hunt/grid.js';
@@ -65,7 +65,6 @@ const UNKNOWN_PURSE = Number.MAX_SAFE_INTEGER;
 const isInt = (v) => Number.isSafeInteger(v);
 /* An event drawn on the loot stream this prediction runs on a constant: never shown from here (the server's comes). */
 const predicted = (ev) => !SERVER_ONLY_EVENTS.includes(ev.type);
-const encodeWorld = (w) => JSON.stringify(encodeWorldRow(w));
 /* WHAT EACH HERO FIGHTS WITH: every member's `hero` (heroSetup: target, stance, chase, distance, the bar,
    density, thresholds) by member key, the viewer's own, and a peer's as the key of its whole frozen row (member.js
    frozenKey: its `hero` and the numbers it fights with). The server reads them afresh at every settle, so a start
@@ -292,7 +291,7 @@ export function createLiveEngine(o) {
     noteGains(s, sim, monsters, viewerCoinPm(s));   // the swing's coin multiple for the HUD's gold line, display only
     if (s.world) {
       const text = encodeWorld(s.world);
-      s.hashes.set(s.world.swing, worldHash(text));
+      s.hashes.set(s.world.swing, worldKey(s.world));
       if (s.hashes.size > KEEP_HASHES) s.hashes.delete(s.hashes.keys().next().value);
       s.texts.set(s.world.swing, text);
       if (s.texts.size > KEEP_TEXTS) s.texts.delete(s.texts.keys().next().value);

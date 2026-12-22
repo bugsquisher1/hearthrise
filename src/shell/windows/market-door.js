@@ -23,10 +23,14 @@ export function offerForSale(ctx, id, source) {
    server's last market answer for a hero, its rules' `enabled` (hr_market_rules) or a market_closed refusal. Until one is read the bag
    offers the press as before. CharacterSession -> true while trading is off. Display only: the server judges every listing. */
 const SHUT = new WeakMap();
+/* ...and the last answer for any hero: the rules are the market's, the same for every hero, so a hero the page opened after the answer (a
+   recruit, a party card picked with the bag open) reads it until its own comes (play-through 2026-12-22: each such bag asked a closed
+   market and was refused 409 market_closed). true while trading is off. */
+let lastShut = null;
 
 /** What the server's market answer said for this hero: `open` false is trading off. */
 export function noteTrading(cs, open) {
-  if (cs && typeof cs === 'object') SHUT.set(cs, open === false);
+  if (cs && typeof cs === 'object') { SHUT.set(cs, open === false); lastShut = open === false; }
 }
 
 /** The same from the server's raw rules (hr_market_rules `enabled`), for a reader loaded with the page (../market-watch.js): the window's
@@ -36,7 +40,7 @@ export function noteTradingRules(cs, raw) {
 }
 
 /** Is trading off for this hero, by the server's last market answer? Pure read. */
-export const tradingShut = (cs) => !!cs && SHUT.get(cs) === true;
+export const tradingShut = (cs) => !!cs && (SHUT.has(cs) ? SHUT.get(cs) === true : lastShut === true);
 
 /** The stack asked for, or null; asked once. */
 export function takeStack(cs) {

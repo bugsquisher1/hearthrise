@@ -232,16 +232,21 @@ export function underWords(r, seats, risk) {
   return t(safeRisk(risk) ? 'hunts.seats_under_safe' : 'hunts.seats_under', { count: names.length, who, level: r.band[0] });
 }
 
-/** THE LEVEL SHARE IN WORDS (xp-share.js reads the same row): each seat, this hero included at `myLevel`, that keeps less than a full share of Level XP on this ground, or ''. Pure. */
-export function shareWords(r, party, myLevel) {
-  if (!party) return '';
+/** THE SEATS THAT KEEP LESS THAN A FULL SHARE of Level XP on this ground (xp-share.js reads the same row), this hero included at `myLevel`:
+    [{ me, name, pct, top }] with `top` the party's highest Level, or [] alone or with nobody short. Pure. */
+export function shareSeats(r, party, myLevel) {
+  if (!party) return [];
   const seats = party.seats.map((s) => ({ me: s.seat === party.me, name: s.name, level: s.seat === party.me ? myLevel : s.level })).filter((s) => Number.isInteger(s.level));
   const top = Math.max(0, ...seats.map((s) => s.level));
   const ground = Object.values(HUNT_GROUNDS).find((g) => g.hunt === r.hunt);
-  const low = seats.map((s) => ({ ...s, pm: underFloorSharePm(ground, s.level, top) })).filter((s) => s.pm < 1000);
-  if (!low.length) return '';
-  return low.map((s) => (s.me ? t('hunts.share_you', { pct: Math.max(1, Math.round(s.pm / 10)), top })
-    : t('hunts.share_seat', { name: s.name, pct: Math.max(1, Math.round(s.pm / 10)), top }))).join(LINES);
+  return seats.map((s) => ({ ...s, pm: underFloorSharePm(ground, s.level, top) })).filter((s) => s.pm < 1000)
+    .map((s) => ({ me: s.me, name: s.name, pct: Math.max(1, Math.round(s.pm / 10)), top }));
+}
+
+/** THE LEVEL SHARE IN WORDS: shareSeats' seats one a line, or ''. Pure. */
+export function shareWords(r, party, myLevel) {
+  return shareSeats(r, party, myLevel).map((s) => (s.me ? t('hunts.share_you', { pct: s.pct, top: s.top })
+    : t('hunts.share_seat', { name: s.name, pct: s.pct, top: s.top }))).join(LINES);
 }
 
 /* TWO GROUNDS THIS CLOSE PAY THE SAME, permille of a reference hour (the noise of an hour): the higher floor is the pick. */

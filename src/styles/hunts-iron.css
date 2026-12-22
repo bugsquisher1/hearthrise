@@ -89,6 +89,13 @@
 :root[data-ui="iron"] .hmap-pin:focus-visible { outline: none; }
 :root[data-ui="iron"] .hmap-pin:focus-visible .hmap-seal { outline: var(--m-ap) solid var(--k-map-wax); outline-offset: var(--m-ap); }
 :root[data-ui="iron"] .hmap-legend { display: flex; flex-wrap: wrap; gap: 0 calc(7 * var(--m-ap)); margin: 0; padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)) 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-meta); }
+/* a region with no chart yet (hunt-chart.js blankNameOf): the bare paper, the ground's name set in the map's ink over Uncharted, and no legend */
+:root[data-ui="iron"] .hmap.is-blank :is(.hmap-chart, .hmap-legend) { display: none; }
+:root[data-ui="iron"] .hmap.is-blank .hmap-sheet { cursor: default; }
+:root[data-ui="iron"] .hmap-blank { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(3 * var(--m-ap)); margin: 0; pointer-events: none; text-align: center; }
+:root[data-ui="iron"] .hmap-blank[hidden] { display: none; }
+:root[data-ui="iron"] .hmap-blank-name { font: 700 var(--t-h1)/1.1 var(--f-display); letter-spacing: .04em; color: var(--k-map-ink); }
+:root[data-ui="iron"] .hmap-blank-note { padding-top: calc(3 * var(--m-ap)); border-top: var(--m-ap) solid var(--k-map-mark); font: italic 600 var(--t-small)/1 var(--f-ui); letter-spacing: .04em; color: var(--k-map-mark); }
 :root[data-ui="iron"] .hmap-key { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); white-space: nowrap; }
 :root[data-ui="iron"] .hmap-key::before { content: ''; box-sizing: border-box; width: calc(5 * var(--m-ap)); height: calc(5 * var(--m-ap)); background: var(--k-map-bone); border: var(--m-ap) solid var(--k-map-ink); }
 :root[data-ui="iron"] .hmap-key.is-above::before { opacity: .62; }

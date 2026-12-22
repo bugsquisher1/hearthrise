@@ -75,12 +75,12 @@
 //   ON-1  PLAYERS ONLINE (tracker r16; Tyler 2026-11-18; OP-1, 12-targets 20): the players, their heroes and the seven lines by
 //         activity come with hr_social_poll's answer (online_players, online, online_by), ONE request a poll naming the account's
 //         open character slots, replaced together by each answer; a refused, malformed or contradictory answer (lines that are not
-//         whole numbers adding up to the heroes, more players than heroes) reads "Players Online: —" with no lines, never the last numbers
+//         whole numbers adding up to the heroes, more players than heroes) reads "— players online" with no lines, never the last numbers
 //   ON-2  [page] the counter reads the server's "1 player online" at 12 px or more, on
 //         screen, overlapping no other widget; off by default on a phone
 //   ON-4  [page] the server's lines ("Heroes 3", "Hunting 1", "In town 2") show on hover and on keyboard focus, in order, a line at
 //         0 left out, on top, inside the screen, the counter's box unmoved; none without; the widget itself reads
-//         "6 players online" with its lines, then "Players Online: —" and no lines when the answer fails
+//         "6 players online" with its lines, then "— players online" and no lines when the answer fails
 //   ON-5  a hero that opens is stamped open at once, one poll for all that open together (the server pushes only to a stamped hero)
 //   ON-3  a page hidden past the grace keeps its account online for its friends: a slower poll, inside the server's online
 //         window on any timer the browser gives it, naming no hero (a hero nobody watches is not stamped watched); shown
@@ -719,7 +719,7 @@ async function pureRules(M) {
     if (M.online.onlineWords(soc.online.shown()) !== '1 player online' || lines() !== '[]') fail('ON-1 a count of 0 with two open heroes reads ' + M.online.onlineWords(soc.online.shown()) + ' ' + lines());
     answer = { online: null, online_players: null, online_by: null };
     poll(); for (let i = 0; i < 5; i++) await tick();
-    if (soc.online.count !== null || soc.online.by !== null || M.online.onlineWords(null) !== 'Players Online: —' || lines() !== '[]') fail('ON-1 a refused ask kept the old count ' + soc.online.count + ' or lines ' + lines());
+    if (soc.online.count !== null || soc.online.by !== null || M.online.onlineWords(null) !== '— players online' || lines() !== '[]') fail('ON-1 a refused ask kept the old count ' + soc.online.count + ' or lines ' + lines());
     answer = { online: 1, online_players: 'many', online_by: BY({ town: 1 }) };
     poll(); for (let i = 0; i < 5; i++) await tick();
     if (soc.online.count !== null) fail('ON-1 a malformed count was shown: ' + soc.online.count);
@@ -1524,7 +1524,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
             fails.push('ON-4 [' + tag + '] on ' + how + ' the lines read ' + JSON.stringify(x) + ' (box at rest ' + JSON.stringify(rest.box) + ')');
           }
         }
-        // The widget itself, with the answer present and then failed: "6 players online" and its lines, then "Players Online: —" and NO lines
+        // The widget itself, with the answer present and then failed: "6 players online" and its lines, then "— players online" and NO lines
         // (a failed answer never leaves the last lines up).
         const dash = await page.evaluate(async () => {
           const W = await import('/src/shell/widgets/online.js');
@@ -1537,7 +1537,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           host.remove();
           return out;
         });
-        if (JSON.stringify(dash) !== JSON.stringify([{ n: 'Players Online: —', lines: [] }, { n: '6 players online', lines: ['Heroes 14', 'Hunting 3', 'Gathering 2', 'In town 9'] }, { n: 'Players Online: —', lines: [] }])) {
+        if (JSON.stringify(dash) !== JSON.stringify([{ n: '— players online', lines: [] }, { n: '6 players online', lines: ['Heroes 14', 'Hunting 3', 'Gathering 2', 'In town 9'] }, { n: '— players online', lines: [] }])) {
           fails.push('ON-4 [' + tag + '] the widget with no answer, an answer, then a failed one reads ' + JSON.stringify(dash));
         }
       }

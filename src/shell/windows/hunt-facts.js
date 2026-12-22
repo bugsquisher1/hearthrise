@@ -20,14 +20,14 @@ import { DEATH_XP_LOSS, DEATH_HOURS } from '../../data/hunt-sessions.js';
 import { dec } from '../../data/lang.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
-import { deathXpPreview, bestXpH, seatsOutgrown } from '../hunt-list.js';
+import { deathXpPreview, bestXpH, seatsOutgrown, shareSeats } from '../hunt-list.js';
 import { stanceName } from './company-pane.js';
 
 const safe = (risk) => risk === 'careful' || risk === 'steady';
 const LOSS_PCT = Math.round(DEATH_XP_LOSS * 100);
 
 /**
- * The three blocks as rows: { entry, death, hunting, foot } where each row is [labelKey, value, tone] (tone: 'ok' | 'warn' | 'gold' | 'sub' | '').
+ * The three blocks as rows: { entry, death, hunting, foot } where each row is [labelKey, value, tone, tooltip?] (tone: 'ok' | 'warn' | 'gold' | 'sub' | '').
  * `v`: { r (huntRows row), level, party (partyMembershipOf), risk (riskOn: null off the Danger scale), cut (this hero's Blessing permille),
  * levelXp, stakes (go-ask.js stakesOf: this account's other heroes going), est (estimateOf), best (XP an hour, or null),
  * depth ({ depth, of, live } where the hunt stands or last stood, null for a ground never held, undefined off the scale) }. Pure.
@@ -46,6 +46,9 @@ export function groundFacts(v) {
     entry.push(['hunts.f_hero_level', (ok ? '✓ ' : '! ') + whole(level), ok ? 'ok' : 'warn']);
   }
   entry.push(['hunts.f_party', t('hunts.f_party_of', { n: r.heroes }), '']);
+  /* A HERO FAR UNDER THE PARTY'S HIGHEST LEVEL KEEPS LESS LEVEL XP (xp-share.js): a row each, its name saying which hero, the rule in the
+     row's tooltip (play-through 2026-12-22: "Hale's Level XP share: 36% (far under Level 25)" stood as a sentence over the block) */
+  for (const s of shareSeats(r, party, level)) entry.push([s.name ? '~' + t('hunts.f_share_seat', { name: s.name }) : 'hunts.f_share', s.pct + '%', 'warn', t('hunts.f_share_tip', { top: s.top })]);
   if (v.depth !== undefined) {
     const d = v.depth;
     entry.push(d ? [d.live ? 'hunts.f_depth_now' : 'hunts.f_depth_held', t('hunts.f_of', { n: d.depth, of: d.of }), 'sub'] : ['hunts.f_starts', '1', 'sub']);
@@ -117,7 +120,7 @@ export function patchRows(dl, ctx, list) {
   rows(dl, list, {
     key: (x) => x[0],
     build: () => element(ctx.doc, '<div class="hf-row ik-row"><dt></dt><dd></dd></div>'),
-    patch: (el, x) => { text(el.firstElementChild, x[0][0] === '~' ? x[0].slice(1) : t(x[0])); text(el.lastElementChild, x[1]); attr(el.lastElementChild, 'data-tone', x[2] || null); },
+    patch: (el, x) => { text(el.firstElementChild, x[0][0] === '~' ? x[0].slice(1) : t(x[0])); text(el.lastElementChild, x[1]); attr(el.lastElementChild, 'data-tone', x[2] || null); attr(el, 'title', x[3] || null); },
   });
 }
 

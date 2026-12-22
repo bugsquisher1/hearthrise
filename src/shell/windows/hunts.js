@@ -387,7 +387,7 @@ function patchPage(det, ctx, sc, v) {
   const out = party && !follower ? partyOutOf(ctx.account, cs) : null, move = moveOf({ party, follower, out, hunt: r.hunt, risk });
   const stakes = stakesOf(goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt), cs);
   if (page) page.ironFacts(det, ctx, v.bests, { r, level, party, risk, cut: blessed ? blessed.permille : 0, levelXp: levelXpOf(cs), stakes, est: estimateOf(cs, r.hunt) }, out);
-  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes, !!page), page ? '' : underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
+  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes, !!page), page ? '' : underWords(r, under, risk), page ? '' : shareWords(r, party, level),   /* the share is a row of the Party block (hunt-facts.js) */ boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
   /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
   /* While a hunt runs, its own page says what its hunt bag holds (in town, Before you go says what the bar spends). */
   const carried = now ? huntBagOf(cs) : null;

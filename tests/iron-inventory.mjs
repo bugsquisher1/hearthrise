@@ -11,10 +11,11 @@
 //   II-3  the Combat rows add up what the worn set adds; Item Level is the worn gear's mean (a Rare's own, Temper's raise), none worn is null
 //   II-4  a window let go near an edge docks there, anywhere else stays; the left dock stands beside the party's cards and under the hunt's bar
 //   II-5  the words: with the switch off every shared line is today's; with it on it is the brief's, and each is a real line in three languages
-//   II-6  at 1366 the bag and Storage it is opened from both stay open, inside the World, their frames lapping at most IRON_LAP; a placed
+//   II-6  at 1366 the bag and Storage it is opened from both stay open, inside the World, their frames apart (IRON_LAP only narrower); a placed
 //         window takes its short form to clear the action bar, and lies over it only where even that cannot
 //   II-7  a Rare's row has Deposit with the switch on (Withdraw, and no Sell or Break Down, on a stored one) and nothing new with it off; the
 //         press sends one intent for that piece alone, a stored one too
+//   II-9  a window's title plate under a centred window over it (the Hunt Report over the bag at 1920) is hidden, and only then
 //   II-8  the notice an Equip leaves when the role changes is one plain sentence (play-through 2026-12-22: "Style: a Ranger, bar updated")
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron inventory - its tabs, its sums, its docks and its words
@@ -29,7 +30,7 @@ import * as Kinds from '../src/shell/windows/inventory/iron-kinds.js';
 import * as Sums from '../src/shell/windows/inventory/iron-sums.js';
 import * as Place from '../src/shell/iron-place.js';
 import * as Words from '../src/shell/windows/inventory/iron-words.js';
-import { createWindowManager } from '../src/shell/window-manager.js';
+import { createWindowManager, DOCK_GAP } from '../src/shell/window-manager.js';
 import { IRON_LAP } from '../src/shell/iron-sizes.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import * as Doll from '../src/shell/windows/inventory/doll.js';
@@ -72,6 +73,17 @@ export function checks(o = {}) {
   const part = { bar: 1 }, top = (sel) => ({ querySelector: (q) => (sel && q.includes('.is-iron') ? part : null) });
   const plain0 = top(false);
   must('II-4', P.clearPart(top(true)) === part && P.clearPart(plain0) === plain0, 'a window stands under the target\'s frame, not the hunt\'s bar (at 1366 its foot was cut)');
+  /* ...and under the target's frame too where the window still ends above the bar (final play-through 2026-12-22 s16: at 1920 the bag covered it) */
+  const frame = { left: 828, top: 158, width: 262, height: 57 };
+  must('II-4', P.underTarget(161, 1019, 1899, 474, frame, 860, 12) === 227, 'at 1920 the bag stands at ' + P.underTarget(161, 1019, 1899, 474, frame, 860, 12) + ', not under the target\'s frame');
+  must('II-4', P.underTarget(161, 465, 1345, 378, frame, 583, 12) === 161, 'at 1366, with no room under the target\'s frame, the bag moved to ' + P.underTarget(161, 465, 1345, 378, frame, 583, 12));
+  must('II-4', P.underTarget(161, 1110, 1899, 474, frame, 860, 12) === 161 && P.underTarget(161, 1019, 1899, 474, null, 860, 12) === 161, 'a window beside the frame, or with no target, moved');
+  const shown = { querySelector: (q) => (q === '.hi-target:not([hidden])' ? part : null) };
+  must('II-4', P.softPart(shown) === part && P.softPart(plain0) === null, 'the target\'s frame is not the part a window clears when it can');
+  /* II-9 (final play-through 2026-12-22 r05: at 1920 "INVENTORY" stood over the Hunt Report's top edge) */
+  const bag = { left: 1019, top: 175, width: 880, height: 474, z: 10 }, report = { left: 433, top: 175, width: 1052, height: 790, z: 12 };
+  must('II-9', P.plateUnder(bag, [report]), 'the bag\'s title plate shows over the Hunt Report');
+  must('II-9', !P.plateUnder(bag, [{ ...report, width: 500 }]) && !P.plateUnder(bag, [{ ...report, z: 9 }]) && !P.plateUnder(bag, []), 'a plate beside the report, or over it, is hidden');
   /* II-5 */
   const page = (iron) => { globalThis.document = { documentElement: { getAttribute: () => (iron ? 'iron' : null) } }; };
   const was = globalThis.document;
@@ -103,6 +115,8 @@ export function checks(o = {}) {
     const say = b + ' opened beside ' + a + ' at ' + w + ' leaves ' + JSON.stringify(at);
     must('II-6', wm.openIds().includes(a) && wm.openIds().includes(b) && at.length === 2, say);
     if (at.length === 2) must('II-6', at[1].r + at[1].w <= w && at[0].r + at[0].w - at[1].r <= IRON_LAP, say);
+    /* the screen drawn for laps nothing: IRON_LAP is for a World narrower than 1366 (final play-through 2026-12-22 f11: the bag over Storage by 12 px) */
+    if (at.length === 2 && w >= 1348) must('II-6', at[0].r + at[0].w + DOCK_GAP <= at[1].r, say + ', the frames touching');
   }
   /* II-8 */
   const sw = o.styleWords || styleWords, bow = sw({ weapon: 'practice_club' }, { weapon: 'practice_bow' }), same0 = sw({ weapon: 'practice_bow' }, { weapon: 'shortbow' });
@@ -126,10 +140,16 @@ function selftest() {
   say(red({ leftDock: (e, g, panels) => Place.leftDock(e, g, panels) }, 'II-4'), 'II-4: a left dock over Leave Hunt is red');
   say(red({ leftDock: (e, g, panels, bar) => Place.leftDock(e, g, [], bar) }, 'II-4'), 'II-4: a left dock over the party is red');
   say(red({ clearPart: (e) => e }, 'II-4'), 'II-4: a window pushed under the target\'s frame is red');
+  say(red({ plateUnder: () => false }, 'II-9'), 'II-9: a plate over the Hunt Report is red');
+  say(red({ plateUnder: () => true }, 'II-9'), 'II-9: a plate hidden beside the report is red');
+  say(red({ underTarget: (top) => top }, 'II-4'), 'II-4: a bag over the target\'s frame with room under it is red');
+  say(red({ underTarget: (top, l, r, h, q, floor, gap) => (q ? Math.round(q.top + q.height + gap) : top) }, 'II-4'), 'II-4: a bag pushed under the frame into the action bar is red');
   say(red({ tw: (k, v) => t(Words.IRON_WORDS[k] || k, v) }, 'II-5'), 'II-5: the new words with the switch off are red');
   say(red({ tw: (k, v) => t(k, v) }, 'II-5'), 'II-5: today\'s words with the switch on are red');
-  say(red({ wm: (c) => createWindowManager({ ...c, world: () => ({ width: c.world().width - 100, height: 690 }) }) }, 'II-6'), 'II-6: a bag that closes the Storage it was opened from is red');
+  say(red({ wm: (c) => createWindowManager({ ...c, world: () => ({ width: c.world().width - 300, height: 690 }) }) }, 'II-6'), 'II-6: a bag that closes the Storage it was opened from is red');   // 300: since Storage folds the bag to 472, 100 px narrower still holds both
   say(red({ roomOver: () => Infinity }, 'II-6'), 'II-6: a placed window over the action bar is red');
+  const lapped = SHELL_WINDOWS.map((r) => (r.id === 'storage' ? { ...r, size: 's' } : r.id === 'inventory' ? { ...r, besideWidth: undefined } : r));
+  say(red({ wm: (c) => createWindowManager({ ...c, windows: lapped }) }, 'II-6'), 'II-6: the bag lapping Storage by 12 px at 1366 is red');
   say(red({ pieceFitHtml: (g, p) => Doll.pieceFitHtml(g, { ...p, stored: false }) }, 'II-7'), 'II-7: a stored Rare offered for sale is red');
   say(red({ pieceFitHtml: (g, p) => Doll.pieceFitHtml(g, p).replace('store-piece', 'x') }, 'II-7'), 'II-7: no Deposit is red');
   say(red({ actPiece: (st, a, el, r, send, tell) => Acts.actPiece({ ...st, sc: { ...st.sc, pending: true } }, a, el, r, send, tell) }, 'II-7'), 'II-7: a press that sends nothing is red');

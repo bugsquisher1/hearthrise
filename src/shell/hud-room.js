@@ -40,6 +40,19 @@ const PHONE_BAR_GAP = 2;
    card's own is not measured (the block offer stands wider). */
 const COACH_MIN_ROOM = 120;
 const COACH_WIDE = 260, OFFER_WIDE = 400, STRIP_MIN_PX = 240, STRIP_LINE_PX = 560;
+/* The narrowest the docked card stands beside a bar that clips its column (its title, its lines and its foot's two presses still fit). */
+export const COACH_NARROW = 232;
+
+/** THE CARD BESIDE THE BAR (?ui=iron; final play-through 2026-12-22 s14: at 1366 the combat controls raised the action bar, whose frame
+ *  reaches 9 px into the left column, and the card left the column for a strip across the field): the width the card docked at `left`,
+ *  `cw` wide, takes to end one gap before the bars `bars` that cross it, or null when it needs no narrowing or that would be under
+ *  COACH_NARROW. Pure. */
+export function coachBeside(left, cw, bars, gap, min = COACH_NARROW) {
+  if (!bars.length) return null;
+  const w = Math.floor(Math.min(...bars.map((q) => q.left)) - gap - left);
+  return w >= min && w < cw ? w : null;
+}
+
 /* The town card's tip stands at least this far in from its corners (shell.css: a 12 px notch, clear of the frame's corner stud). */
 const COACH_TIP_IN = 18;
 /* THE PANELS A PRESS OPENS OUT OF THE ACTION BAR (QA pass 11 B: an alert lay over the stamina panel's head and "5 online" over its Buy, the Hunt summary
@@ -290,7 +303,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const host = coachHost();
     if (!host) return;
     const card = host.querySelector(':scope > .hs-pointer');
-    let at = null, tight = false, strip = Infinity;
+    let at = null, tight = false, strip = Infinity, narrow = null;
     if (card && !isPhone() && host.offsetWidth) {
       const rel = relTo(worldHud), hb = rel(host);
       const inCol = (e) => !hud.isMoved(idOf(e)) && hud.layoutOf(idOf(e)).anchor === 'tl';
@@ -308,8 +321,12 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       for (const [k, v] of [['--coach-w', Math.floor(r - l) + 'px'], ['--coach-l', Math.ceil(l - hb.left) + 'px']]) if (host.style.getPropertyValue(k) !== v) host.style.setProperty(k, v);
       strip = r - l;
       /* the card's own width (the block offer stands wider than a tip, shell.css .is-offer) */
-      const cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE) : card.offsetWidth || COACH_WIDE;   // never the strip's own width, which is the bar's
-      const bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
+      let cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE)
+        : (host.style.getPropertyValue('--coach-cw') ? COACH_WIDE : card.offsetWidth) || COACH_WIDE;   // never the strip's own width, which is the bar's, nor the width it was narrowed to
+      let bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
+      /* under ?ui=iron a bar that only clips the card's right edge narrows the card, which keeps its column (coachBeside) */
+      narrow = uiIron(worldHud.ownerDocument) && !card.classList.contains('is-offer') ? coachBeside(left, cw, bars, gap) : null;
+      if (narrow !== null) { cw = narrow; bars = []; }
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
          lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card is a strip under the hunt bar (is-coach-tight, shell.css). */
       const plates = PLATES.map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]:not(.is-under-dock)')).filter((e) => e && e.offsetWidth && e.offsetHeight);
@@ -322,6 +339,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const was = [host.style.getPropertyValue('--coach-x'), host.style.getPropertyValue('--coach-y'), host.style.getPropertyValue('--coach-h')].join();
     if (!at) { if (was !== ',,') for (const k of ['--coach-x', '--coach-y', '--coach-h']) host.style.removeProperty(k); }
     else if (was !== [at.x + 'px', at.y + 'px', at.h + 'px'].join()) { host.style.setProperty('--coach-x', at.x + 'px'); host.style.setProperty('--coach-y', at.y + 'px'); host.style.setProperty('--coach-h', at.h + 'px'); }
+    const cwWas = host.style.getPropertyValue('--coach-cw'), cwNow = at && narrow !== null ? narrow + 'px' : '';
+    if (cwWas !== cwNow) { if (cwNow) host.style.setProperty('--coach-cw', cwNow); else host.style.removeProperty('--coach-cw'); }
     host.classList.toggle('is-coach-docked', !!at);
     host.classList.toggle('is-coach-tight', tight);
     host.classList.toggle('is-coach-narrow', tight && strip < STRIP_LINE_PX);

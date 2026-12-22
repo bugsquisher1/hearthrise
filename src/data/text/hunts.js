@@ -242,6 +242,8 @@ export const HUNTS_TEXT = Object.freeze({
   joined: '{name} joined the party',
   telling: 'Notifying party…',
   party_warned: 'Party notified. Press again to enter.',
+  /* the same under the new interface (?ui=iron): the press already reads Enter Anyway */
+  party_warned_iron: 'Party notified.',
   /* the far-pick warning was refused or never reached the server: {why} is the refusal's own words (src/shell/intent-words.js) */
   party_not_warned: 'Party not warned. {why}',
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
@@ -326,6 +328,10 @@ export const HUNTS_TEXT = Object.freeze({
   f_party: 'Party Size',
   f_party_of: '{n} Heroes',
   f_starts: 'Starting Depth',
+  /* a hero far under the party's highest Level keeps less Level XP (hunt-facts.js): the row's label, its tooltip */
+  f_share: 'Level XP Share',
+  f_share_seat: 'Level XP Share · {name}',
+  f_share_tip: 'A hero far below the party\'s highest Level ({top}) earns less Level XP.',
   f_depth_now: 'Current Depth',
   f_depth_held: 'Last Depth',
   f_skill_loss: 'Skill Loss on Death',

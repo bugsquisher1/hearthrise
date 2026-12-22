@@ -669,6 +669,12 @@ async function pure(base = ROOT) {
   const rawOff = entry2();
   rawNote(hero2, {});
   if (!/ disabled>Trading opens with the Market</.test(rawOff) || rawOff !== entry2()) fails.push('SW-5 the market watch\'s rules leave the bag reading ' + JSON.stringify([rawOff, entry2()]));
+  /* ...and a hero the page opened after the answer reads the market's last one until its own comes (play-through 2026-12-22: a party card
+     picked with the bag open asked a closed market, 409 market_closed) */
+  const hero3 = { slot: 2, read: () => null };
+  if (!MD.tradingShut(hero3)) fails.push('SW-5 a hero opened after the market said it is closed still asks it');
+  rawNote(hero2, { enabled: true });
+  if (MD.tradingShut(hero3) || MD.tradingShut(hero2)) fails.push('SW-5 the market\'s reopening is not read for every hero');
   return fails;
 }
 

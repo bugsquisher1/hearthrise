@@ -26,7 +26,8 @@ export function chartHtml() {
     + '<nav class="hmap-tabs" role="tablist">' + HUNT_CHART.map((c) => '<button type="button" role="tab" class="hmap-tab" data-hs-act="chart-region" data-region="' + c.region + '">'
       + esc(t('hunts.region_' + c.region)) + '</button>').join('') + '</nav>'
     + '<div class="hmap-frame ik-panel"><div class="hmap-sheet"><div class="hmap-chart"><img class="hmap-art" alt="" draggable="false">'
-    + '<div class="hmap-marks" aria-hidden="true"></div><div class="hmap-pins"></div></div></div>'
+    + '<div class="hmap-marks" aria-hidden="true"></div><div class="hmap-pins"></div></div>'
+    + '<p class="hmap-blank" hidden><b class="hmap-blank-name"></b><small class="hmap-blank-note">' + esc(t('hunts.map_uncharted')) + '</small></p></div>'
     + '<i class="hmap-tack"></i><i class="hmap-tack"></i><i class="hmap-tack"></i><i class="hmap-tack"></i></div>'
     + '<p class="hmap-legend"><span class="hmap-key is-in">' + esc(t('hunts.fit_in')) + '</span><span class="hmap-key is-above">' + esc(t('hunts.fit_under'))
     + '</span><span class="hmap-key is-out">' + esc(t('hunts.fit_outgrown')) + '</span><span class="hmap-key is-next">' + esc(t('hunts.next_mark')) + '</span></p></section>';
@@ -62,6 +63,14 @@ export function chartRegionOf(sc) {
   return (sc.pick && regionOf(sc.pick)) || HUNT_CHART[0].region;
 }
 
+/** What a chart with no drawing says on its paper: the picked ground's name where it is in that region, else the region's; null for a drawn
+    chart. `list`: the window's rows ({ hunt, name }). Pure. */
+export function blankNameOf(chart, pick, list) {
+  if (!chart || chart.art) return null;
+  const mine = pick && regionOf(pick) === chart.region ? (list || []).find((r) => r.hunt === pick) : null;
+  return mine ? mine.name : t('hunts.region_' + chart.region);
+}
+
 /** Paint the map for the list as the window holds it (rows from hunts.js), the hero's Level, the pick and the plan's next ground (`next`,
     the server's, marked in red wax). */
 export function patchChart(root, sc, list, level, next = null) {
@@ -73,6 +82,12 @@ export function patchChart(root, sc, list, level, next = null) {
     const on = b.getAttribute('data-region') === region;
     attr(b, 'aria-selected', String(on)); cls(b, 'is-on', on);
   }
+  /* A REGION WITH NO CHART YET (hunt-chart data `art` null): the bare paper carries the picked ground's name, else the region's, over
+     Uncharted, with no legend for pins it has none of (final play-through 2026-12-22 s11b: a blank sheet read as a missing picture) */
+  const blank = blankNameOf(chart, sc.pick, list);
+  cls(box, 'is-blank', blank !== null);
+  prop(box.querySelector('.hmap-blank'), 'hidden', blank === null);
+  text(box.querySelector('.hmap-blank-name'), blank || '');
   const drawnArt = box.querySelector('.hmap-art');
   if (chart.art) attr(drawnArt, 'src', ART + chart.art + '.png');
   prop(drawnArt, 'hidden', !chart.art);

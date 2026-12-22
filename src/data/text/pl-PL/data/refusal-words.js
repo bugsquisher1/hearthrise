@@ -384,6 +384,7 @@ export const REFUSAL_WORDS = {
   'Hunts are paused. Try again soon.': 'Polowania są wstrzymane. Spróbuj ponownie za jakiś czas.',
   'No stamina left': 'Brak wigoru',
   'Waits for its party leader to start': 'Czeka, aż zacznie przywódca drużyny',
+  'Each player must join a Bold hunt themselves': 'Do śmiałego polowania każdy gracz musi dołączyć osobiście',
   'Every hero is busy, so there\'s nothing to carry on.': 'Wszyscy bohaterowie są zajęci, więc nie ma czego kontynuować.',
   'Level too low for that hunt': 'Za niski poziom na to polowanie',
   'You\'ve outgrown this ground. Pick a harder one.': 'To łowisko jest już za łatwe. Wybierz trudniejsze.',

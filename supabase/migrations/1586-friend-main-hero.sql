@@ -12,12 +12,15 @@
 -- hr_social_target, hr_social_doing, hr_social_state and the clan roster.
 --   §1 hr_social_slot: the lowest slot, never the hero on screen. social_presence.slot is still written; nothing names by it.
 --   §2 hr_social_doing: the first hero's hunt or job; where it has neither, another hero's, with that hero's `name`. A hero that hides is never the one named.
+--   §2b HIDING: an account reads as hidden where its first hero hides or the hero on screen does (hr_social_quiet, read by the friends list and the clan
+--      roster). The Friends window's switch hides every hero; the older per-hero verb can still hide one, and playing that one stays hidden.
 --   §3 HIDING HOLDS FOR A NEW HERO: an account whose heroes all hide (the Friends window's Hide my heroes) recruits a hero that hides.
 -- SECURITY: no verb, argument, grant or table. A friend or clan mate may now read a second hero's name and hunt, only while the first hero is idle, only one
 --   that does not hide, and never when the first hero hides (both callers blank `doing` on it).
 -- COST: the slot read is one index lookup instead of three; the doing read scans one account's open sessions and jobs (at most six heroes).
 -- EDGE: none.
--- REVERSIBLE: re-run 2027-01-17-social-pass.sql (hr_social_slot) and 1425-working-heroes.sql §2 (hr_social_doing); drop trigger hr_presence_quiet_inherit.
+-- REVERSIBLE: re-run 2027-01-17-social-pass.sql (hr_social_slot) and 1425-working-heroes.sql §2 (hr_social_doing); drop trigger hr_presence_quiet_inherit;
+--   put 1534-friend-last-online.sql's hiding line back in hr_social_state and 1572-clan-basics.sql's in hr_clan_roster.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 THE PINS: each body the image this file was written over, or this file's own (a second apply) ──
@@ -63,6 +66,29 @@ returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
                   jsonb_build_object('kind', 'town'))
 $fn$;
 
+-- ── §2b WHO HIDES (hr_social_state and hr_clan_roster spliced; a line that moved refuses) ──
+create or replace function public.hr_social_quiet(p_user uuid)
+returns boolean language sql stable set search_path = public, pg_catalog as $fn$
+  -- MAIN-HERO (1586-friend-main-hero.sql): the hero the row names hides, or the one on screen does.
+  select coalesce(bool_or(coalesce(ps.presence_quiet, false)), false) from public.player_state ps
+   where ps.user_id = p_user
+     and (ps.slot = public.hr_social_slot(p_user) or ps.slot = (select sp.slot from public.social_presence sp where sp.user_id = p_user))
+$fn$;
+revoke all on function public.hr_social_quiet(uuid) from public, anon, authenticated, service_role;
+do $mig$
+declare v_def text; r record; v_old text;
+begin
+  for r in select * from (values ('public.hr_social_state(integer)', 'f.other'), ('public.hr_clan_roster()', 'm.user_id')) q(sig, who) loop
+    v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
+    continue when strpos(v_def, 'hr_social_quiet(') > 0;
+    v_old := 'coalesce((select ps.presence_quiet from public.player_state ps' || chr(10) || repeat(' ', 46) || 'where ps.user_id = ' || r.who
+          || ' and ps.slot = public.hr_social_slot(' || r.who || ')), false)';
+    if (length(v_def) - length(replace(v_def, v_old, ''))) <> length(v_old) then
+      raise exception 'PIN: % no longer holds the hiding line this file moves; re-derive', r.sig; end if;
+    execute replace(v_def, v_old, 'public.hr_social_quiet(' || r.who || ')');
+  end loop;
+end $mig$;
+
 -- ── §3 HIDING HOLDS FOR A NEW HERO ──
 create or replace function public.hr_presence_quiet_inherit()
 returns trigger language plpgsql set search_path = public, pg_catalog as $fn$
@@ -80,7 +106,7 @@ create trigger hr_presence_quiet_inherit before insert on public.player_state
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), executed and rolled back ──
 -- (a) the name stands whichever hero is on screen; (b) the first hero's own work is said first and unnamed; (c) another hero's is said with its name,
--- a hidden one's never; (d) a hero recruited by an account that hides is hidden, one recruited by an account that does not is not.
+-- a hidden one's never, and playing a hidden one hides the account; (d) a hero recruited by an account that hides is hidden, one recruited by an account that does not is not.
 do $chk$
 declare v_u uuid := gen_random_uuid(); v_kind text; d jsonb;
 begin
@@ -102,6 +128,9 @@ begin
     if (d->>'slot')::int is distinct from 3 or coalesce(d->>'name', '') = '' then raise exception 'main-hero §4(c): another hero''s work reads %', d; end if;
     update public.player_state set presence_quiet = true where user_id = v_u and slot = 3;
     if public.hr_social_doing(v_u)->>'kind' <> 'town' then raise exception 'main-hero §4(c): a hidden hero is named: %', public.hr_social_doing(v_u); end if;
+    if not public.hr_social_quiet(v_u) then raise exception 'main-hero §4(c): an account playing a hidden hero shows'; end if;
+    update public.social_presence set slot = 1 where user_id = v_u;
+    if public.hr_social_quiet(v_u) then raise exception 'main-hero §4(c): a hidden hero in town hides the one on screen'; end if;
     insert into public.player_state (user_id, slot) values (v_u, 4);
     if (select presence_quiet from public.player_state where user_id = v_u and slot = 4) then raise exception 'main-hero §4(d): one hidden hero hid a new one'; end if;
     update public.player_state set presence_quiet = true where user_id = v_u;

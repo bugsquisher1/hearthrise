@@ -17,6 +17,8 @@
 //   CI-4  the presses ask once, for this hero, at the server's price: a title, a look, a dye; a faction change asks before it sends
 //   CI-5  the switch off: today's window, with neither the new stylesheet nor the new code asked for
 //   CI-6  a new hero alone: no faces, no Faction tab, no invented row
+//   CI-7  the town's mounts: nothing of them while the server sends no section or the account owns none; else each owned one is drawn, a press
+//         sends ONE hr_mount_pick for this hero, Unequip sends one of none, and the row changes only from the answer; at 1920 the tab still fits
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Character under the new interface - every tab fits, the server's numbers, one ask a press
 // ci-run: node tests/character-iron.mjs
@@ -83,6 +85,15 @@ const young = (e) => {
   e.titles = { worn: null, rows: [] };
   e.outfit = Object.assign({}, e.outfit, { worn: null });
   e.talents = { live: true, level: 1, nodes: {}, points: 0, spent: 0, vow_slots: 0, auto: null, asks: false, builds: {} };
+};
+const MOUNT_ROWS = [['bellstone_ram', 4000], ['mosslight_elk', 6000], ['hold_charger', 8000], ['war_bull', 10000]].map(([mount, price]) => ({ mount, price }));
+const mounted = (owned, riding) => ({ mounts: { owned, riding, mounts: MOUNT_ROWS } });
+/* the Mount section as a player sees it, and whether each picture has any px; null while it is not there */
+const STALLS = (w) => {
+  const box = document.querySelector(w + '.ic-mounts');
+  if (!box || !box.getClientRects().length) return null;
+  return { says: box.innerText.replace(/\s+/g, ' ').trim(), on: [...box.querySelectorAll('.ic-stall.is-sel')].map((b) => b.dataset.mount).join(),
+    cards: [...box.querySelectorAll('.ic-stall')].map((b) => { const c = b.querySelector('canvas'); return b.dataset.mount + (c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v) ? '' : ' blank'); }).join() };
 };
 const TABS = { sheet: /Combat Skills/i, stats: /Hunting Records/i, outfit: /Dyes/i, titles: /Wolfslayer/i, faction: /Last Ember/i, deaths: /Rat King/i };
 const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]].filter(([n]) => !process.env.CI_ONE || n === process.env.CI_ONE);
@@ -261,6 +272,47 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('CI-6 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('CI-7')) {
+      for (const [what, o] of [['the server sends none', {}], ['the account owns none', mounted([], null)]]) {
+        const { ctx, page, up } = await start({ mutateEnv: hero(true, o) });
+        if (!up || !(await opened(page))) fails.push('CI-7 CONTROL: the window did not open');
+        else { await tab(page, 'outfit'); const r = await page.evaluate(STALLS, W); if (r) fails.push('CI-7 mounts are shown while ' + what + ': ' + JSON.stringify(r)); }
+        await ctx.close();
+      }
+      const all = MOUNT_ROWS.map((m) => m.mount);
+      for (const [at, width, height, town] of SCREENS) {
+        const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(town, mounted(all, 'mosslight_elk')), shippedFonts: true });
+        let answer = true;
+        s.answer = { hr_hero_colors_view: () => ({ ok: true, price: PRICE }), hr_mount_pick: (b) => { if (!answer) return { ok: false, error: 'mounts_closed' }; s.env.mounts = mounted(all, b.p_mount).mounts; return Object.assign(s.next(), { ok: true }); } };
+        if (!up || !(await opened(page))) { fails.push('CI-7 CONTROL: the window did not open at ' + at); await ctx.close(); continue; }
+        await tab(page, 'outfit');
+        const drawn = await wait(page, (w) => [...document.querySelectorAll(w + '.ic-stall canvas')].every((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v)), W, 5000);
+        const r = await page.evaluate(STALLS, W), l = await page.evaluate(LOOK, W);
+        if (!drawn || !r || r.cards !== all.join() || r.on !== 'mosslight_elk' || !/Mosslight Elk Unequip$/i.test(r.says)) fails.push('CI-7 the mounts at ' + at + ' read ' + JSON.stringify(r));
+        if (l.wide > 1 || l.cut.length || (width === 1920 && (l.scrolls > 1 || l.form !== 'full'))) fails.push('CI-7 with four mounts the tab at ' + at + ' scrolls ' + l.scrolls + ' px, runs off by ' + l.wide + ', cut ' + JSON.stringify(l.cut));
+        const seen = await page.evaluate((w) => { const b = document.querySelector(w + '.ic-ridden button'), p = b && b.closest('.ic-pane').getBoundingClientRect(), q = b && b.getBoundingClientRect(); return !!b && q.height > 8 && q.top >= p.top && q.bottom <= p.bottom + 1; }, W);
+        if (!seen) fails.push('CI-7 Unequip is out of sight at ' + at);
+        await shot(page, 'character-iron-' + at + '-mounts');
+        const asks = () => sent(s, 'hr_mount_pick').map((c) => c.body), reads = (re, on) => wait(page, ([w, src, o]) => { const b = document.querySelector(w + '.ic-mounts'), k = b && b.querySelector('.ic-stall.is-sel'); return !!b && new RegExp(src, 'i').test(b.innerText.replace(/\s+/g, ' ').trim()) && (k ? k.dataset.mount : '') === o; }, [W, re, on], 4000);
+        await page.click(W + '.ic-stall[data-mount="mosslight_elk"]');
+        await page.waitForTimeout(200);
+        if (asks().length) fails.push('CI-7 a press on the mount already equipped asks the server');
+        await page.click(W + '.ic-ridden [data-hs-act="mount-do"]');
+        if (!(await reads('None$', ''))) fails.push('CI-7 Unequip at ' + at + ' leaves ' + JSON.stringify(await page.evaluate(STALLS, W)));
+        await page.click(W + '.ic-stall[data-mount="war_bull"]');
+        if (!(await reads('War Bull Unequip$', 'war_bull'))) fails.push('CI-7 equipping at ' + at + ' leaves ' + JSON.stringify(await page.evaluate(STALLS, W)));
+        const stale = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '));
+        if (/War Bull[^]*Owned/i.test(stale)) fails.push('CI-7 the card still says Owned after the press at ' + at);
+        answer = false;
+        await page.click(W + '.ic-ridden [data-hs-act="mount-do"]');
+        await page.waitForTimeout(500);
+        const b = asks(), last = await page.evaluate(STALLS, W);
+        if (JSON.stringify(b.map((x) => [x.p_slot, x.p_mount])) !== '[[0,null],[0,"war_bull"],[0,null]]') fails.push('CI-7 the presses sent ' + JSON.stringify(b));
+        if (last.on !== 'war_bull' || !(await page.$eval(W + '.ic-says', (e) => e.textContent.trim()))) fails.push('CI-7 a refused Unequip reads ' + JSON.stringify(last));
+        if (errors.length) fails.push('CI-7 console errors at ' + at + ': ' + errors.slice(0, 2).join(' | '));
+        await ctx.close();
+      }
+    }
   });
 }
 
@@ -279,6 +331,11 @@ const MUTANTS = [
   ['CI-5 the new window is drawn for everyone', DIR + 'index.js', "if (uiIron(ctx.doc)) return '<div class=\"ic\"", "if (true) return '<div class=\"ic\""],
   ['CI-1 Equip Outfit scrolls away', 'src/styles/iron-character.css', 'position: sticky; bottom: 0; padding-bottom', 'padding-bottom'],
   ['CI-6 a new hero stands in an outfit it does not wear', DIR + 'iron-outfit.js', 'worn === id ?', 'o.worn === id ?'],
+  ['CI-7 an empty stable is shown', DIR + 'iron-outfit.js', "prop(box, 'hidden', !lines.length);\n  if (!lines.length) return;", "prop(box, 'hidden', false);\n  if (!lines.length) return;"],
+  ['CI-7 Unequip is under the fold on a small screen', 'src/styles/iron-character.css', '.ic-doll { height: calc(50 * var(--m-ap)); }', '.ic-doll { height: calc(126 * var(--m-ap)); }'],
+  ['CI-7 the open card outlives the press', DIR + 'iron-outfit.js', "if (ev.type === 'click' && action === 'mount-do') hideTip(ctx.doc);", ''],
+  ['CI-7 Unequip does nothing', DIR + 'iron-outfit.js', "if (ev.type === 'click' && actMount(ctx, action, el, repaint, sc)) return true;", "if (ev.type === 'click' && el.dataset.mount && actMount(ctx, action, el, repaint, sc)) return true;"],
+  ['CI-7 the equipped mount is not marked', DIR + 'iron-outfit.js', "cls(b, 'is-sel', l.on);", ''],
   ['CI-6 the Faction tab shows with no faction', DIR + 'iron.js', "prop(b, 'hidden', id === 'faction' && !side);", ''],
 ];
 

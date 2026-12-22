@@ -27,6 +27,7 @@ import { buyingOf, patchCounter } from './shop-iron/counter.js';
 import { fitsOf } from './shop-iron/compare.js';
 import { patchSell, actSell } from './shop-iron/sell.js';
 import { patchServices, actServices } from './shop-iron/services.js';
+import { actMount, mountPicked } from './shop-iron/mounts.js';
 import { speak, worthOf } from './shop-iron/say.js';
 
 const viewOf = (sc) => sc.view || (sc.view = { cat: 'all', pick: null, qty: 1, to: null, good: null, amt: null, svc: 'bless', who: null, tslot: null, say: '' });
@@ -89,9 +90,10 @@ function outfit(ctx, st, sc, view, repaint) {
 }
 
 function actBuy(ctx, st, sc, view, action, el, repaint) {
-  const pick = (offer) => { view.pick = view.pick === offer ? null : offer; view.qty = 1; view.to = null; sc.msg = ''; repaint(); return true; };
-  if (action === 'cat') { view.cat = el.getAttribute('data-cat'); repaint(); el.closest('.sp-left').querySelector('.sp-case').scrollTop = 0; return true; }
+  const pick = (offer) => { view.pick = view.pick === offer ? null : offer; view.qty = 1; view.to = null; sc.ask = null; sc.msg = ''; repaint(); return true; }, mount = mountPicked(st.cs, view);
+  if (action === 'cat') { const shelves = el.closest('.sp-left').querySelector('.sp-case'); view.cat = el.getAttribute('data-cat'); repaint(); shelves.scrollTop = 0; return true; }
   if (action === 'ware') return pick(el.getAttribute('data-offer'));
+  if (mount && actMount(ctx, st, sc, mount, action, repaint)) return true;
   if (action === 'qty') { view.qty = Number(el.getAttribute('data-n')) || 1; repaint(); return true; }
   if (action === 'deliver') { view.to = Number(el.getAttribute('data-slot')); repaint(); return true; }
   if (action === 'outfit') { outfit(ctx, st, sc, view, repaint); return true; }
@@ -126,7 +128,7 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
     return false;
   }
   if (ev.type !== 'click') return false;
-  if (action === 'back') { view.pick = null; view.good = null; sc.confirm = null; sc.msg = ''; repaint(); return true; }
+  if (action === 'back') { view.pick = null; view.good = null; sc.confirm = null; sc.ask = null; sc.msg = ''; repaint(); return true; }
   if (action === 'tab') {
     sc.tab = el.getAttribute('data-tab');
     leaveAsks('shop');

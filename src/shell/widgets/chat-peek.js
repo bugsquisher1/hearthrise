@@ -11,9 +11,12 @@
 import { text, rows, element, prop, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { glyphSvg } from '../launcher.js';
-import { uiIron } from '../../render/ui-skin.js';
-import { ironFeedHtml, patchIronFeed, actIronFeed } from './iron-feed.js';
+import { groundLootOf, nextGroundLoot } from '../../hunt-view/ground-loot.js';
+import { ironHud, drawnHud } from './iron-door.js';
 import { linkLabel } from '../../social/chat-lines.js';
+
+/* which drops show on the ground, for the new feed's press: handed to it, so the World and the HUD keep sharing one file (SITE-10) */
+const GROUND = Object.freeze({ of: groundLootOf, next: nextGroundLoot });
 
 /** How many of the newest lines the plate shows. */
 export const PEEK_LINES = 2;
@@ -36,7 +39,8 @@ export function peekLines(social, n = PEEK_LINES) {
 
 /** The skeleton (built once): one press, the chat glyph and two lines, or its label while there are none. */
 export function renderChatPeek(ctx) {
-  if (uiIron(ctx.doc)) return ironFeedHtml(ctx);   // ?ui=iron: the loot, combat and chat feed in its place
+  const hud = ironHud(ctx.doc);
+  if (hud) return hud.ironFeedHtml(ctx);   // ?ui=iron: the loot, combat and chat feed in its place
   return '<button type="button" class="hs-peek" data-hs-act="peek-open" aria-label="' + t('windows.chat_peek_open') + '">'
     + '<span class="hs-peek-ico" aria-hidden="true">' + glyphSvg(ctx.glyphs, 'uiChat') + '</span>'
     + '<ol class="hs-peek-lines"></ol><span class="hs-peek-none">' + t('windows.chat_peek_none') + '</span></button>';
@@ -45,7 +49,7 @@ export function renderChatPeek(ctx) {
 renderChatPeek.patch = function patchChatPeek(el, ctx) {
   if (el.querySelector('.hi-feed')) {
     const social = ctx.account && ctx.account.social;
-    patchIronFeed(el, ctx, (n) => ({ tab: social && social.chat ? tabOf(social.chat, social) : 'global', lines: peekLines(social, n) }));
+    drawnHud().patchIronFeed(el, ctx, (n) => ({ tab: social && social.chat ? tabOf(social.chat, social) : 'global', lines: peekLines(social, n) }), GROUND);
     return;
   }
   const b = el.querySelector('.hs-peek');
@@ -62,7 +66,7 @@ renderChatPeek.patch = function patchChatPeek(el, ctx) {
 
 /* A press opens the window: the player's own open, which keeps it open (start-open.js keepStart) and gives its field the caret. */
 renderChatPeek.act = function actChatPeek(ctx, el, action, ev, btn) {
-  if (ev.type === 'click' && actIronFeed(ctx, el, action, btn)) { renderChatPeek.patch(el, ctx); return true; }
+  if (ev.type === 'click' && drawnHud() && drawnHud().actIronFeed(ctx, el, action, btn, GROUND)) { renderChatPeek.patch(el, ctx); return true; }
   if (action !== 'peek-open' || ev.type !== 'click') return false;
   ctx.wm.open('chat');
   return true;

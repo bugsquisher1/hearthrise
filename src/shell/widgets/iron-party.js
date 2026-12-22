@@ -5,8 +5,7 @@
 // only the seat's markup, its face and the press that shows another of the player's own heroes.
 // ════════════════════════════════════════════════════════════════════════
 import { attr, cls, text, prop } from '../../render/paint.js';
-import { shortTime } from './iron-stamina.js';
-import { short } from '../../render/format.js';
+import { short, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { outfitArt, outfitMasks, outfitHead, drawOutfit, dyesOf } from '../../render/outfit-sprite.js';
 import { lookColors } from '../../data/outfits.js';

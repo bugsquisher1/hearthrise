@@ -3,6 +3,7 @@
 // what that standing gives and what joining or changing to it asks. Every time, need and gate is the server's `faction` section; the presses
 // are faction.js actFaction's (Join opens the join window, a change and its cancel ask here first).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { claimable, factionOf, standingOn } from '../../../session/faction-sections.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';

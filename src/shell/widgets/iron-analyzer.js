@@ -16,7 +16,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { huntOf, analyzerOf } from '../../session/hunt-sections.js';
 import { foldOpen, setFold } from '../hud-folds.js';
 import { foldButtonHtml } from '../widget-move.js';
-import { staminaRowHtml, patchStaminaRow, shortTime } from './iron-stamina.js';
+import { shortTime } from '../../render/format.js';
+import { staminaRowHtml, patchStaminaRow } from './iron-stamina.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 const FOLDS = Object.freeze(['an.page', 'an.stock']);

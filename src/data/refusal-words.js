@@ -199,6 +199,21 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     bad_tier: 'Not a glow',
     glow_not_owned: 'Glow not owned',
   }),
+  /* The town mounts (1569-mounts.sql hr_mount_buy / hr_mount_pick, src/session/mount-intents.js). */
+  mount_buy: Object.freeze({
+    bad_mount: 'Unknown mount',
+    unknown_mount: 'Unknown mount',
+    mount_owned: 'Mount already owned',
+    mounts_closed: 'Not for sale yet',
+    bad_quote: 'Price unavailable. Try again.',
+    quote_changed: 'The price changed. Check it again.',
+    insufficient_gold: 'Not enough gold',
+  }),
+  mount_pick: Object.freeze({
+    bad_mount: 'Unknown mount',
+    mount_not_owned: 'Mount not owned',
+    mounts_closed: 'Mounts unavailable',
+  }),
   /* A solo hunt can't grow a party, and a pending Leave is still a hunt until the hero is home (panel 2026-11-01). */
   party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite', party_hunting: 'Your party is out hunting. Invite when it comes home.' }),
   party_join: Object.freeze({ hunt_open: 'Leave your hunt to join', party_hunting: 'That party is out hunting. Join when it comes home.' }),
@@ -628,6 +643,10 @@ export const REFUSAL_WORDS = Object.freeze({
   glow_owned: 'Glow already owned',
   glow_out_of_order: 'Glows are bought in order',
   glow_not_owned: 'Glow not owned',
+  /* The town mounts (1569): the same words anywhere. */
+  mount_owned: 'Mount already owned',
+  mount_not_owned: 'Mount not owned',
+  mounts_closed: 'Mounts unavailable',
   /* Gear. requirement_not_met is said with its numbers (intent-words.js requirementWords): the hero's Level for gear
      (Tyler 2026-10-24), a skill for ammo in the ammo slot. This line is the one with no item named. */
   requirement_not_met: 'Requirement not met',

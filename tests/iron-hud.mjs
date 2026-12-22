@@ -39,7 +39,7 @@ import { ITEMS } from '../src/data/items.js';
 import { lootOrder } from '../src/shell/widgets/iron-feed.js';
 import { DOCK_ICONS, dockPlan } from '../src/shell/iron-dock.js';
 import { renderAnalyzer } from '../src/shell/widgets/analyzer.js';
-import { shortTime } from '../src/shell/widgets/iron-stamina.js';
+import { shortTime } from '../src/render/format.js';
 import { HUD_TEXT as en } from '../src/data/text/hud.js';
 import { HUD as pt } from '../src/data/text/pt-BR/hud.js';
 import { HUD as pl } from '../src/data/text/pl-PL/hud.js';

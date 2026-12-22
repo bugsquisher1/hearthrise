@@ -12,7 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { MONSTERS } from '../../data/monsters.js';
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
-import { whole, gold } from '../../render/format.js';
+import { whole, gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { deathLogOf } from '../../session/character-sections.js';
@@ -22,7 +22,6 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 import { liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
-import { shortTime } from '../widgets/iron-stamina.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 

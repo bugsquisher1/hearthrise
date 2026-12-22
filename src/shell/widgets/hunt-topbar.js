@@ -13,7 +13,7 @@ import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { text, prop, attr, cls } from '../../render/paint.js';
-import { clock, whole } from '../../render/format.js';
+import { clock, whole, shortTime } from '../../render/format.js';
 import { track } from '../../net/observability.js';
 import { noAnswer, refusalText } from '../intent-words.js';
 import { pointerFor, actCoach, placeCoach } from '../launcher-coach.js';
@@ -33,13 +33,11 @@ import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { huntGains } from '../hud-predict.js';
 import { ownPartyOut, leaveOwnParty } from '../../session/party-home.js';
 import { leaveOwnWord } from './party-leave.js';
-import { uiIron } from '../../render/ui-skin.js';
+import { ironHud } from './iron-door.js';
 import { huntReportOf } from '../../session/report-sections.js';
 import { depthFacts } from '../../hunt-view/hunt-report.js';
 import { causeLine } from '../hunt-report.js';
 import { HUNT_REPORT } from '../../data/hunt-report.js';
-import { targetHtml, patchTarget } from './iron-target.js';
-import { shortTime } from './iron-stamina.js';
 import { hudSheet } from './iron-hud-sheet.js';
 import { bossOf } from './boss-bar.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
@@ -72,7 +70,7 @@ export const lastHuntOnly = (h, train) => !train && !!h && !!h.ended;
 /* ══ IRON · hud: THE PLACE BANNER (?ui=iron, src/render/ui-skin.js; prototype docs/design/ui-overhaul/P/ .sh-place). The same parts under the
    same classes, so the one patch below fills both: the place's name over one row of label and value facts (Risk, Depth and its ladder, the
    held task, Session), and the hunt's three presses in a compartment of their own. Display only: every value is the patch's, the server's. ══ */
-function ironTopbar() {
+function ironTopbar(hud) {
   const fact = (cls, key, val) => '<span class="ht-fact ' + cls + '"><span class="ht-k">' + t(key) + '</span>' + val + '</span>';
   return '<div class="ht-bar is-iron hi-piece" role="group" aria-label="' + t('hud.top_aria') + '">'
     + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-wide ht-at"></span></b><div class="hi-slat ik-panel">'
@@ -93,7 +91,7 @@ function ironTopbar() {
     + '<span class="ht-leave-sure" hidden>' + t('hud.ir_leave_ask') + '</span>'
     + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span></button></div>'
     + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
-    + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + targetHtml();
+    + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + hud.targetHtml();
 }
 
 /** The Danger scale's live Risk and Depth as the banner's two facts: { risk, after, depth } ('' each off the scale), every figure the server's
@@ -130,7 +128,8 @@ function patchIron(el, cs, h, train) {
 
 /** The skeleton (built once). */
 export function renderHuntTopbar(ctx) {
-  if (uiIron(ctx && ctx.doc)) { hudSheet(ctx.doc); return ironTopbar(); }
+  const hud = ironHud(ctx && ctx.doc);
+  if (hud) { hudSheet(ctx.doc); return ironTopbar(hud); }
   return '<div class="ht-bar" role="group" aria-label="' + t('hud.top_aria') + '">'
     /* A TRAINING SESSION (../training-now.js; lane/a-training-display) says what it does and where ("Training Melee", and on a wide bar
        "at the Training Yard"), its time left and the hour's fee, every figure the server's; Hunt analyzer reads Details and Leave hunt
@@ -175,8 +174,8 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   text(el.querySelector('.ht-name'), train ? train.doing : h && h.ended && ground ? t('hud.last_hunt', { ground: gname }) : gname);
   /* ...in the body face beside the name, never in the name's Cinzel capitals (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)"
      read as one shouted title; ART_DIRECTION section 10, Cinzel is for names, never numbers) */
-  const iron = uiIron(ctx.doc);
-  if (iron) { patchIron(el, ctx.character, h, train); patchTarget(el, ctx, !!train || !!bossOf(ctx.character, h)); }
+  const iron = ironHud(ctx.doc);
+  if (iron) { patchIron(el, ctx.character, h, train); iron.patchTarget(el, ctx, !!train || !!bossOf(ctx.character, h)); }
   else text(el.querySelector('.ht-mark'), !train && h && !h.ended && marks.length ? ' ' + marks.join(', ') : '');
   text(el.querySelector('.ht-at'), train ? ' ' + train.at : '');
   const ms = sessionClockMs(a, now);

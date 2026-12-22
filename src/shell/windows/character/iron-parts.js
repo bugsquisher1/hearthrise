@@ -41,8 +41,12 @@ export function bookOf(root) {
   };
 }
 
-/** A fact with its card: IK.row, `tip` { book, key, card }. */
-export const fact = (label, value, card, book, o = /** @type {Record<string, any>} the kit's options (iron-kit.js KitOpts) */ ({})) => IK.row(o.mark ? label + '*' : label, value, {
+/**
+ * A fact with its card: IK.row, and the card `book` keeps under `o.key` (its label when it has none).
+ * @param {any} label @param {any} value @param {any} card @param {any} book
+ * @param {{ mark?: any, key?: string, html?: any, [k: string]: any }} o
+ */
+export const fact = (label, value, card, book, o = {}) => IK.row(o.mark ? label + '*' : label, value, {
   ...o, attrs: card ? book.add(o.key || label, { name: label, sub: o.html ? '' : String(value), ...card }) : null });
 
 /** Draw `html` into `host` when it changed; a control that held the keyboard gets it back (its own data- attributes name it). */

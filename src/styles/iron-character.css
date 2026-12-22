@@ -163,6 +163,20 @@
 :root[data-ui="iron"] .ic-acts > .ik-row { margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-press { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(4 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-press > .ic-mut { margin-right: auto; }
+/* the account's mounts under the niche: a card each, four across, then the one this hero rides */
+:root[data-ui="iron"] .ic-mounts { margin-top: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-stalls { display: grid; grid-template-columns: repeat(4, calc(28 * var(--m-ap))); gap: calc(2 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .ic-card.ic-stall { width: calc(28 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-stall > canvas { width: calc(26 * var(--m-ap)); height: calc(30 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-ridden { display: flex; align-items: center; justify-content: space-between; gap: calc(4 * var(--m-ap)); min-height: calc(17 * var(--m-ap)); margin-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-ridden > b { min-width: 0; color: var(--k-value); }
+/* short, with mounts: the hero stands on its pedestal at the Overview's short size, so the mounts and Unequip show without a scroll */
+:root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ic-doll { height: calc(50 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ic-niche { display: none; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ic-hero { left: calc(38 * var(--m-ap)); top: var(--m-ap); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ik-pedestal { left: calc(37 * var(--m-ap)); top: calc(35 * var(--m-ap)); width: calc(44 * var(--m-ap)); height: calc(15 * var(--m-ap)); background-size: 100% 100%; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-a:has(.ic-mounts:not([hidden])) .ic-turn { top: calc(20 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-mounts { margin-top: calc(2 * var(--m-ap)); }
 /* the Weapon Glow's own rows (glow-body.js), said once: the heading of a section, a name with its price beside it, no second telling of the next tier */
 :root[data-ui="iron"] .ic .gw-glow { margin-top: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .ic .gw-glow > .hs-sub { margin: 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .1em; color: var(--k-head); }

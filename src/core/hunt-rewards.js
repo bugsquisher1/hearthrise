@@ -190,7 +190,8 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
     }
   }
   if (sig) rollSignatures(sig, monId, atMs, whole);
-  for (const m of present) countKill(m, kind, !pay || pay.bestiary);
+  /* (a world boss's poachers count for nothing: the hunt's kills are his falls, the server's points, world-boss.js) */
+  if (!(row0.worldBoss && row0.add)) for (const m of present) countKill(m, kind, !pay || pay.bestiary);
   /* THE HEARTHFIND: LAST, after every other draw this kill makes, for the hero
      who landed it. The grant is hr_apply's, from its own catalogue. Never in a mode that counts no Bestiary. */
   if (pay && !pay.bestiary) return;

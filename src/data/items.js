@@ -25,6 +25,7 @@ import { CHEST_ITEM_ROWS, towerWeaponItems } from './chests.js';
 import { CACHE_ITEMS } from './ground-caches.js';
 import { FIST_LINE, FIST_ITEMS } from './fists.js';
 import { catacombArmorItems, CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
+import { worldBossItems } from './world-boss.js';
 import { scaleItemLevels, tierLevel, DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
 import { withGearStats, GEAR_STAT_FIELDS } from './gear-profiles.js';
 import { cutRowsOf } from './gear-cuts.js';
@@ -748,6 +749,13 @@ for (const [id, row] of Object.entries(towerWeaponItems(ITEMS))) {
    Silver, Gold and Platinum). New ids only, the Hearth Chest's Catacomb keys'. */
 for (const [id, row] of Object.entries(catacombArmorItems(ITEMS, CATACOMB_ARMOR_SHIPPED))) {
   if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('catacomb armor ' + id + ' is already an item');
+  ITEMS[id] = row;
+}
+
+/* THE WORLD BOSS'S REWARDS (src/data/world-boss.js worldBossItems): Mossback's Claw and his cloaks, each its rung's plain cloak plus one attribute.
+   New ids only; the one door that pays them is hr_world_boss_claim (1562-world-boss.sql), behind its switch. */
+for (const [id, row] of Object.entries(worldBossItems(ITEMS))) {
+  if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('world boss reward ' + id + ' is already an item');
   ITEMS[id] = row;
 }
 

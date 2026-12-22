@@ -51,6 +51,7 @@ import { jobFaces, IMBUE_JOBS } from './trades.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, CALLED_GROUNDS } from './hunt-grounds.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
 import { BOSS_CALLS } from './boss-calls.js';
+import { WORLD_BOSS_TROPHY, WORLD_BOSS_CLOAKS } from './world-boss.js';
 import { HUNT_INDEX } from './hunts.js';
 import { TRAINING_GEAR_ITEMS } from './training.js';
 import { CHEST_KEYS, CATACOMB_KEYS, HEARTH_CHEST_KEYS, CINDERS, CHEST_OUTFITS } from './chests.js';
@@ -80,6 +81,9 @@ export { ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS };
    still contains `needle`, so a row here cannot outlive the code it describes. */
 export const CODED_SOURCES = Object.freeze({
   burnt_food:    Object.freeze({ label: 'a burnt cook', file: 'src/data/core-model.js', needle: "BURNT_ITEM = 'burnt_food'" }),
+  /* the world boss's claw and cloaks: his chest pays them (1562-world-boss.sql), nothing drops them */
+  ...Object.fromEntries([WORLD_BOSS_TROPHY, ...WORLD_BOSS_CLOAKS].map((r) => [r.id, Object.freeze({ label: 'the world boss reward (hr_world_boss_claim)',
+    file: 'supabase/migrations/1562-world-boss.sql', needle: 'create or replace function public.hr_world_boss_claim(' })])),
   /* dungeon_scrip and hearth_token were cut whole with the old dungeons, the scrip and the bond (2026-11-20, plan L10). */
 });
 
@@ -124,7 +128,7 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   /* The Cellar's and the Warrens' imbuement items (loot bands phase C, the same promise), and the two boss Trophies: collector's
      pieces until the Trophy Room wall hangs boss trophies (it hangs Bestiary mounts only today). */
   'giant_rat_hide', 'hive_wasp_stinger', 'glowing_copper_fleck', 'skulkers_shiv', 'dented_copper_pot', 'foremans_lash', 'coppercaps_tallow',
-  'rat_kings_crown', 'coppercaps_cauldron',
+  'rat_kings_crown', 'coppercaps_cauldron', 'mossbacks_claw',
   /* Wickstead's four (lane b-greenhaven-6), the same promise. */
   'granary_whisker', 'loft_web', 'torn_company_badge',
   /* the boar and the bear (lane b-unsourced-items): their imbuement items */

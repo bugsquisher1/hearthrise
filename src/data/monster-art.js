@@ -267,4 +267,6 @@ export const HUNT_ART_ALIAS = Object.freeze({ rat_king_called: 'rat_king', chief
   /* Krell's Hall (src/data/grounds/krells_hold `hall`): Captain Hask stands up as himself. His row is the hall's own (he pays there); the
      drawing is the body everyone already met. Lord Krell wears his own. The two officers who stand up out of the hall floor are the Hold's
      Grave Guard (art/world/holdguard). */
-  hall_hask: 'captain_hask', hall_grave_guard: 'grave_guard' });
+  hall_hask: 'captain_hask', hall_grave_guard: 'grave_guard',
+  /* The world boss wears the Brook Bear until his own art lands (src/data/world-boss.js), his poachers the Glade's. */
+  mossback: 'brook_bear', mossback_poacher: 'glade_poacher' });

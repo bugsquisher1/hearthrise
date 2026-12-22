@@ -164,6 +164,7 @@ import { isShield } from '../src/data/shields.js';
 import { HUNT_XP } from '../src/data/hunt-xp.js';
 import { OPEN_GROUNDS, DENSITY_PICK, MAX_HEROES, densityFor, reachableOf } from '../src/data/hunt-grounds.js';
 import { CALLED_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, TRAINING_GROUNDS, TOWER_GROUNDS } from '../src/data/hunt-grounds.js';
+import { WORLD_BOSS_HUNTS, WORLD_BOSS_GROUNDS } from '../src/data/world-boss.js';
 import { HUNT_TUNING } from '../src/data/hunt-tuning.js';
 import { HUNT_REPORT } from '../src/data/hunt-report.js';
 import { PARTY } from '../src/data/party.js';
@@ -464,7 +465,11 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1481-stamina-keep-out-hunt-sessions-catalogue (lane/stamina-keep-out, 2026-12-21; Tyler: "remove it"): 1462 is staged before it and this forward file
    carries it whole (1459 to 1462's bounds, sheaf and bids). stamina_kept leaves the end reasons and hunt_sessions.end_reason's CHECK, stamina_keep_min and _max the limits, stamina_keep the
    set's options. ORDER: right after 1480-stamina-keep-out.sql (its section 0 refuses until no hunt body reads the keep and no hunt ended by it). */
-export const OUT_NAME = '1481-stamina-keep-out-hunt-sessions-catalogue.generated.sql';
+/* 1558-world-boss-hunt-sessions-catalogue (Mossback, the first world boss, 2026-12-22; src/data/world-boss.js): 1481 is staged before it and this forward file
+   carries it whole. The Mill Pond joins hr_hunt_grounds, hr_hunt_ground_spawns and hr_hunt_travel, served to one verb (hr_world_boss_enter, 1562) and left off
+   hr_hunts and the roster like a Tower floor; Mossback and his poachers get kill bounds with no coin and no drop, and the reward pieces join the shop's bids.
+   No limit, end reason or world shape moves. ORDER: after 1557, whose items it names. */
+export const OUT_NAME = '1558-world-boss-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -576,7 +581,7 @@ export function catalogueRows(src = {}) {
     consumableLaneMs: CONSUMABLE_RULES.laneMs, abilityLanes: ABILITY_LANES, abilities: ABILITIES,
     grounds: OPEN_GROUNDS, worldMaxBytes: HUNT_TUNING.worldMaxBytes, calledHunts: CALLED_HUNTS, calledGrounds: CALLED_GROUNDS, calls: BOSS_CALLS, callRules: BOSS_CALL_RULES, partyMax: PARTY.maxSize,
     trainingHunts: TRAINING_HUNTS, trainingGrounds: TRAINING_GROUNDS, training: { rules: TRAINING_RULES, places: TRAINING_PLACES, skills: TRAINING_SKILLS, homes: PROPERTY_TIERS, gear: TRAINING_GEAR, gearItems: TRAINING_GEAR_ITEMS, ratePm: TRAINING_RATE_PM },
-    towerHunts: TOWER_HUNTS, towerGrounds: TOWER_GROUNDS,
+    towerHunts: TOWER_HUNTS, towerGrounds: TOWER_GROUNDS, worldBossHunts: WORLD_BOSS_HUNTS, worldBossGrounds: WORLD_BOSS_GROUNDS,
     /* the OPEN halls only (a staged pack's hall is served nowhere); everyHall, staged too, is where a named add may stand (hallRows) */
     hallHunts: OPEN_HALL_HUNTS, hallGrounds: OPEN_HALL_GROUNDS, halls: OPEN_BOSS_HALLS, hallRules: BOSS_HALL_RULES, everyHall: HALL_GROUNDS,
     maxConcurrent: SESSION_CONFIG.maxConcurrentCharacters, maxSlot: SESSION_CONFIG.maxSlot,
@@ -595,6 +600,9 @@ export function catalogueRows(src = {}) {
   /* THE BURNING TOWER (tower.js) stands beside them too, served to one verb, hr_tower_start; the roster below leaves it out as well. */
   S.hunts = [...S.hunts, ...S.towerHunts];
   S.grounds = { ...S.grounds, ...S.towerGrounds };
+  /* THE WORLD BOSS'S ROOM (world-boss.js) stands beside them too, served to one verb, hr_world_boss_enter; it pays no coin and no drop, and the roster leaves it out. */
+  S.hunts = [...S.hunts, ...S.worldBossHunts];
+  S.grounds = { ...S.grounds, ...S.worldBossGrounds };
   /* THE KEYED HALLS (boss-halls.js) stand beside them as well, served to one verb, hr_boss_hall_enter; they PAY, so the roster and the drop bounds read them like any ground. */
   S.hunts = [...S.hunts, ...S.hallHunts];
   S.grounds = { ...S.grounds, ...S.hallGrounds };
@@ -936,7 +944,9 @@ export function catalogueRows(src = {}) {
     login: { item: lr.item ?? null, qty: lr.qty }, weapons, weaponRoles, shields,
     defaultTarget: S.defaultTarget, slotsMax: S.setLimits.slots,
     /* THE BURNING TOWER'S HUNTS (tower.js): served here; in hr_hunts only once its one door stands (2027-05-02-tower-hunts-catalogue) */
-    towerHunts: S.towerHunts.map((h) => h.id).sort() };
+    towerHunts: S.towerHunts.map((h) => h.id).sort(),
+    /* THE HUNTS hr_hunts NEVER NAMES: a Tower floor's until its door stood, and the world boss's room, which has a door of its own */
+    doorHunts: [...S.towerHunts, ...S.worldBossHunts].map((h) => h.id).sort() };
 }
 
 /* A boss row's two lines (src/core/hunt/boss-phases.js): adds at addsPm, a raised blow under enragePm, whole permille in order. */
@@ -2291,10 +2301,10 @@ ${r.abilities.filter((a) => a.area).map((a) => `    (${sq(a.id)}, ${sq(a.lane)},
                   and not exists (select 1 from public.hr_items i where i.item_id = l.item_id)) then
     raise exception 'a supply, vendor-value, ability-rune or login-reward row names an item hr_items does not have'; end if;
   -- (the Burning Tower's hunt joins hr_hunts only once its one door stands, 2027-05-02-tower-hunts-catalogue.generated.sql, after
-  --  2027-04-24-tower-climb.sql: until then the ordinary door's gate refuses what hr_hunts does not name)
-  if exists (select 1 from public.hr_hunt_travel t where not t.training and t.hunt_id <> all (array[${r.towerHunts.map(sq).join(', ')}]::text[])
+  --  2027-04-24-tower-climb.sql: until then the ordinary door's gate refuses what hr_hunts does not name. The world boss's room is never in it.)
+  if exists (select 1 from public.hr_hunt_travel t where not t.training and t.hunt_id <> all (array[${r.doorHunts.map(sq).join(', ')}]::text[])
                and not exists (select 1 from public.hr_hunts h where h.hunt_id = t.hunt_id))
-     or exists (select 1 from public.hr_hunt_grounds g where g.hunt_id <> all (array[${r.towerHunts.map(sq).join(', ')}]::text[])
+     or exists (select 1 from public.hr_hunt_grounds g where g.hunt_id <> all (array[${r.doorHunts.map(sq).join(', ')}]::text[])
                   and not exists (select 1 from public.hr_hunts h where h.hunt_id = g.hunt_id)) then
     raise exception 'a named hunt or a ground hunt is not in hr_hunts'; end if;
   if exists (select 1 from public.hr_hunt_travel t where t.training

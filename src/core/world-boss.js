@@ -1,5 +1,5 @@
 // ============================================================
-// src/core/world-boss.js — THE WORLD BOSS'S POINTS, the browser's and the measuring tool's twin of the server's rule (1560-world-boss.sql
+// src/core/world-boss.js — THE WORLD BOSS'S POINTS, the browser's and the measuring tool's twin of the server's rule (1562-world-boss.sql
 // hr_world_boss_points; tests/world-boss-db.mjs holds the two equal). The server writes every point; nothing here is ever sent.
 //
 // PURE ESM: no DOM, no clock.

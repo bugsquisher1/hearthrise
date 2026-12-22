@@ -37,7 +37,9 @@ const SHEET = {};
 const sig = (x) => Number(x.toPrecision(4));
 const icon = (id) => { const px = 'assets/icons-bundle/pixel/items/' + id + '.png', p = existsSync(join(root, px)) ? px : pathFor(id); return p ? p.replace('assets/icons-bundle/', '').replace('.png', '') : ''; };
 const out = {};
-for (const c of HUNT_CHART) for (const pin of c.pins) {
+/* the chart has no pins for the Morrow Hills yet; the map prototype places its two open grounds */
+const CHART = [...HUNT_CHART, { region: 'morrow_hills', pins: [{ hunt: 'charwood' }, { hunt: 'cobalt_delvings' }] }];
+for (const c of CHART) for (const pin of c.pins) {
   const id = pin.hunt, h = HUNT_INDEX[id], g = HUNT_GROUNDS[id], row = D.DANGER_GROUNDS[id];
   if (!h || h.staged === true || !row) continue;
   const open = D.openStepOf(row), steps = Array.from({ length: D.DEPTHS }, () => []);
@@ -48,7 +50,7 @@ for (const c of HUNT_CHART) for (const pin of c.pins) {
   for (const n of [1, 2, 3, 4]) { drop[n] = at.map((s) => Math.round(E.dangerDial(g, s, n).dropPm)); pull[n] = at.map((s) => E.dangerDial(g, s, n).pull[0]); share[n] = at.map((s) => sig(E.wholePullPay(g, s, n))); }
   const line = (x) => [x.id, x.name, icon(x.id), sig(x.chance)];
   out[id] = {
-    name: h.name, region: c.region, band: h.band, x: pin.x, y: pin.y, anchor: pin.anchor || '', head: pin.head, about: h.theme || '',
+    name: h.name, region: c.region, band: h.band, about: h.theme || '',
     packs: packs.length, size: [Math.min(...small.map((p) => p.length)), Math.max(...small.map((p) => p.length))], boss: small.length < packs.length, respawn: D.DANGER.respawnMs / 1000, written: g.respawnMs / 1000,
     cr: res.map((m) => [m.id, m.name, m.level, m.boss ? 'boss' : m.band, SHEET[m.id] || '']), drop, pull,
     mat: F.materialsOf(id).map((x) => [...line(x), x.carriers]), gear: F.gearOf(id).map((x) => [...line(x), x.carriers, ways(x.id)]),

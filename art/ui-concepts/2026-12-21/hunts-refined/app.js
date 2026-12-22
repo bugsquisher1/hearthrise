@@ -4,12 +4,13 @@ const PIC=p=>(window.HK_PACK&&HK_PACK[ROOT+p])||ROOT+p;
 const partyWords=()=>{const l=SC().heroes.map(h=>h.lv),a=Math.min(...l),b=Math.max(...l);return (l.length===1?'one hero at ':'your party of '+l.length+' at ')+(a===b?'Level '+a:'Levels '+a+'–'+b)};
 const IC=p=>PIC('assets/icons-bundle/'+p+'.png');
 const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
-const REGIONS={gh:{name:'Greenhaven',map:'greenhaven'},bm:{name:'The Barrow March',map:'barrow_march'}};
+const REGIONS={gh:{name:'Greenhaven',map:'greenhaven'},bm:{name:'The Barrow March',map:'barrow_march'},mh:{name:'The Morrow Hills',map:'morrow_hills'}};
 /* the grounds, as the game's own data has them (hunts-data.js) */
-const G=Object.keys(HUNTS).filter(k=>k[0]!=='_').map(id=>{const h=HUNTS[id];return {id,n:h.name,rg:h.region==='greenhaven'?'gh':'bm',b:h.band,about:h.about,h}});
+const G=Object.keys(HUNTS).filter(k=>k[0]!=='_').map(id=>{const h=HUNTS[id];return {id,n:h.name,rg:Object.keys(REGIONS).find(k=>REGIONS[k].map===h.region),b:h.band,about:h.about,h}});
 const HOW={common:'Common',uncommon:'Uncommon',rare:'Rare',boss:'Boss'};
 const CREATURE=new Map();for(const g of G)for(const c of g.h.cr)CREATURE.set(c[0],c);
 const FEAT=Object.fromEntries(G.map(g=>[g.id,()=>sheet(g.h.cr[0][4])]));
+STRATUM.charwood=THEMEOF.charwood='ash';
 const SHEETS={};
 /* ── the sample party: everything here stands in for what the server holds ── */
 /* supplies: own [id, name, carried, used an hour in the last hunt]; store [id, name, gold each, used an hour]; spare [id, name, carried, slot] */
@@ -30,17 +31,19 @@ const SCEN={
    {food:[OW('cooked_trout','Cooked Trout',240,12),ST('salted_trout','Salted Trout',8,17)],drink:[OW('goldenroot_tea','Goldenroot Tea',96,18),ST('thin_goldenroot_tea','Thin Goldenroot Tea',78,24)]},
    {food:[OW('cooked_trout','Cooked Trout',200,16),ST('salted_trout','Salted Trout',8,22)],drink:[],ammo:[OW('steel_arrows','Steel Arrows',4200,690),ST('plain_steel_arrows','Plain Steel Arrows',1,690)]}])}};
 /* the same party out hunting, its records and its hunt so far */
+/* a late party for the Morrow Hills */
+SCEN.end={gold:1840000,reserve:300,last:{id:'charwood',mins:402},pick:'charwood',heroes:SCEN.adv.heroes.map((h,j)=>({...h,lv:[142,143,141,142][j],kit:[142,143,141,142][j],spare:[],food:[OW('cooked_shark','Cooked Shark',[620,540,700,650][j],[46,60,18,22][j])],drink:h.drink.filter(x=>x.n!=null)}))};
 SCEN.hunt={...SCEN.adv,pick:'bellstone_cut',heroes:SCEN.adv.heroes.map(h=>({...h})),now:{id:'mosslight_glade',depth:14,start:10,risk:'steady',mins:112,xp:63400,gp:7900}};
 const REC={early:{mill_cellar:{last:4,deep:5,avg:3,xp:0,gp:0}},adv:{
  mosslight_glade:{last:14,deep:18,avg:14,xp:71200,gp:9100,risk:'steady',log:[['steady',192,14,15,64100,8300],['steady',341,16,17,71200,9100],['bold',154,8,18,66900,7600],['careful',480,11,12,52300,8700],['steady',6,9,9,0,0]]},
- wickstead:{last:18,deep:20,avg:17,xp:58600,gp:12400,risk:'steady'},millrace_sewer:{last:20,deep:20,avg:18,xp:47300,gp:11200,risk:'bold'}}};
+ wickstead:{last:18,deep:20,avg:17,xp:58600,gp:12400,risk:'steady'},millrace_sewer:{last:20,deep:20,avg:18,xp:47300,gp:11200,risk:'bold'}},end:{charwood:{last:11,deep:13,avg:10,xp:612000,gp:41200,risk:'steady'}}};
 REC.early.mill_cellar.xp=88400;REC.early.mill_cellar.gp=6100;REC.early.mill_cellar.risk='steady';REC.hunt=REC.adv;
 /* lifetime kills an account, by creature */
 const KILLS={early:{rat:1240,slime:890,hive_wasp:310,drain_rat:0},adv:{rat:2610,slime:1904,hive_wasp:733,drain_rat:9120,culvert_bat:4460,sump_slime:5230,kobold_tosher:2870,cistern_spider:610,gray_wolf:6420,gray_whelp:5110,briarcoat_wolf:2740,dire_gray:905,granary_rat:3320,barn_wasp:2210,orchard_boar:2050,barn_spider:1180,carrion_crow:6420,walking_vine:3010,glade_poacher:2760,brook_bear:640,goblin_sluicer:88,rook_poacher:0}};
-KILLS.hunt={...KILLS.adv};
+KILLS.hunt={...KILLS.adv};KILLS.end={...KILLS.adv,soot_devil:3120,dead_collier:1840,reek:212,char_oak:160,smolder:0};
 /* what this account has had from each ground (the server keeps no such list yet) */
-const HAD={early:['bones','rat_tail','slime_gel'],adv:['bones','raw_bear_meat','bear_pelt','crow_feather','iron_belt','studded_belt','adept_belt','iron_platelegs','adept_boots','iron_boots','bramble_blade','goblin_ear','oak_logs','vine_cutting']};HAD.hunt=HAD.adv;
-const RISK={careful:{n:'Careful',hp:'Retreat at 45% HP',word:'No Deaths',death:false},steady:{n:'Steady',hp:'Retreat at 25% HP',word:'No Deaths',death:false},bold:{n:'Bold',hp:'Retreat at 7% HP',word:'Death Possible',death:true}};
+const HAD={early:['bones','rat_tail','slime_gel'],adv:['bones','raw_bear_meat','bear_pelt','crow_feather','iron_belt','studded_belt','adept_belt','iron_platelegs','adept_boots','iron_boots','bramble_blade','goblin_ear','oak_logs','vine_cutting']};HAD.hunt=HAD.end=HAD.adv;
+const RISK={careful:{n:'Careful',hp:'Retreat early',word:'No Deaths',death:false},steady:{n:'Steady',hp:'Balanced progression',word:'No Deaths',death:false},bold:{n:'Bold',hp:'Push deeper',word:'Death Possible',death:true}};
 const wide=(t,w)=>`<div style="white-space:normal;max-width:${w||290}px;padding-top:4px">${t}</div>`;
 const blessedN=()=>SC().heroes.filter(h=>h.blessed).length;
 const lossRows=()=>{const hs=SC().heroes,n=blessedN(),xp=n===hs.length?'Up to 3% of total XP':n?'Up to 3% or 6% of total XP':'Up to 6% of total XP',sk=n===hs.length?'3% of level progress':n?'3% or 6% of level progress':'6% of level progress';return [['XP Lost on Death',xp],['Skill Progress Lost on Death',sk],['Depth Lost on Death','About 10 or more']]};
@@ -48,6 +51,9 @@ const riskTip=k=>{const l=LINES[k];return HK.tipHtml({name:RISK[k].n,sub:'Huntin
  wide({careful:'The party retreats early. No hero can die.',steady:'Balances progression and safety. No hero can die.',bold:'The party pushes deepest, and a strong hit can kill a hero before the retreat.'}[k])+HK.rule
  +HK.tr('Retreats Below',l.ret+'% HP')+HK.tr('Tank Retreats Below',l.retT+'% HP')+HK.tr('Advances Above',l.adv+'% HP')+HK.tr('Tank Advances Above',l.advT+'% HP')+HK.rule
  +(k==='bold'?lossRows().map(([a,b])=>HK.tr(a,b)).join('')+HK.tr('Blessings',blessedN()+'/'+SC().heroes.length)+wide('After a death, the rest of the hunt uses Steady.'):HK.tr('Death Risk','No Death Risk')))};
+/* what a death on Bold costs, under the Risk buttons on every tab the moment Bold is picked */
+function penalty(){const n=blessedN(),t=SC().heroes.length,pc=n===t?'3%':'6%',q=el('div','dpen num',[['Up to '+pc,'Total XP Lost'],['Up to '+pc,'Skill Progress Lost'],['About 10+','Depths Lost'],[n+'/'+t,'Blessings']].map(([v,l],i)=>`<div class="${i<3?'die':n<t?'warn':'ok'}"><b>${v}</b><span>${l}</span></div>`).join(''));
+ HK.hover(q,()=>HK.tipHtml({name:'Death Penalty',sub:'Each hero who dies on Bold'},lossRows().map(([a,b])=>HK.tr(a,b)).join('')+HK.tr('Blessings',n+'/'+t)+HK.rule+wide('A Blessing halves both losses for its hero, and the death uses it up. One death never takes more than 7.5 hours of hunting XP. A hero can lose a Level.')));return q}
 /* ── state ── */
 let scen='early',region='gh',pick=null,risk='steady',tab='overview',nextHunt=null,foldOut=true,psize=4,recMode='full',cmpOpen=false,lootTab='seals',lootD=0,W=null,toastT=0;
 const FULL={};
@@ -68,7 +74,7 @@ const odds=p=>p<=0?'–':p>=.01?(p*100>=10?Math.round(p*100):(p*100).toFixed(1).
 const ini=()=>$('stage').classList;
 /* ── the window ── */
 /* the map itself is ../../2026-12-22/map/world-map.js, drawn by the map thread: it keeps its own pins, panning and zoom */
-const mapState=()=>({region:REGIONS[region].map,pick:pick&&pick.id,next:nextHunt&&nextHunt.id,fit:id=>fitOf(gById(id)),name:id=>gById(id).n,show:id=>!!gById(id),
+const mapState=()=>({region:REGIONS[region].map,pick:pick&&pick.id,next:nextHunt&&nextHunt.id,fit:id=>fitOf(gById(id)),name:id=>gById(id).n,show:id=>!!gById(id),seen:id=>!!(rec(gById(id))||NOW()&&NOW().id===id),
  tip:id=>{const g=gById(id);return HK.tipHtml({name:g.n,sub:'Level '+g.b[0]+'–'+g.b[1]+' · '+FITW[fitOf(g)]},'')},onPick:id=>setPick(gById(id))});
 const drawChart=()=>WM.update(mapState());
 function build(){$('tip')&&($('tip').style.display='none');const hud=$('hud');hud.innerHTML='';const st=$('stage'),nar=ini().contains('nar'),sh=ini().contains('short'),big=st.clientWidth>=2300;st.classList.toggle('big',big);
@@ -100,11 +106,11 @@ function ledger(){const L=$('ledgerc');const keep=$('ledger')?$('ledger').scroll
  const here=G.filter(g=>g.rg===region&&g!==best).sort((a,b)=>a.b[0]-b.b[0]),by=f=>here.filter(g=>fitOf(g)===f);
  if(best)group('Recommended',[best],'rec');
  group('In Range',by('in'));
- const outs=by('out').reverse();
+ const outs=by('out').reverse();if(outs.includes(pick))foldOut=false;
  const fold=()=>{if(!outs.length)return;const f=el('div','fold',foldOut?`Show Outgrown Grounds (${outs.length})`:'Hide Outgrown Grounds');f.onclick=()=>{foldOut=!foldOut;ledger()};if(!foldOut){group('Outgrown',outs,'out')}box.appendChild(f)};
  group('Above Your Level',by('above'),'above');fold();box.scrollTop=keep}
-function partyStrip(){const p=$('party');p.innerHTML='';for(const h of SC().heroes){const f=pick?fitOf(pick,h.lv):'in',c=el('div','pc'),fc=el('div','pface');if(SHEETS[h.k])fc.appendChild(bust(SHEETS[h.k]));
-  c.append(fc,el('div',null,`<div class="pn">${h.n}</div><div class="pl"><span>Level <b>${h.lv}</b></span></div><div class="pl ps"><span>Stamina</span><b class="num">${dur(h.st)}</b></div>`),el('div','pf '+f,pick?FITW[f]:''));p.appendChild(c)}}
+function partyStrip(){const p=$('party');p.innerHTML='';/* the list already says how a ground suits the party, so a card speaks only when the heroes differ */const mixed=pick&&new Set(SC().heroes.map(h=>fitOf(pick,h.lv))).size>1;for(const h of SC().heroes){const f=pick?fitOf(pick,h.lv):'in',c=el('div','pc'),fc=el('div','pface');if(SHEETS[h.k])fc.appendChild(bust(SHEETS[h.k]));
+  c.append(fc,el('div',null,`<div class="pn">${h.n}</div><div class="pl"><span>Level <b>${h.lv}</b></span></div><div class="pl ps"><span>Stamina</span><b class="num">${dur(h.st)}</b></div>`));if(mixed)c.appendChild(el('div','pf '+f,FITW[f]));p.appendChild(c)}}
 /* ── the warning over a ground above the party's Level ── */
 /* what the approved gear and skill rule takes from a hero under a ground's lowest Level: 5 Levels short of its starting kit are free, then about 13% each, never past about 5% a Level under */
 function short(g,h){const D=DEPTH_DATA[g.id],un=D.entry-h.lv;if(un<=0)return 0;const st=Math.min(un*14,Math.max(0,(D.kit/100-h.kit-5)*40));return Math.round((1-Math.pow(1.0035,-st))*100)}
@@ -114,26 +120,27 @@ function warning(g){const D=DEPTH_DATA[g.id],gap=D.entry-partyMin();if(gap<=0)re
   :w>=10?`Your party is ${lv(gap)} below the recommended minimum. Weaker equipment and skills will slow kills and Depth progress.`
   :`Your party is ${lv(gap)} below the recommended minimum. Its equipment and skills are strong enough to fight at full power here.`;
  const b=el('div','warnbox '+c,`<b>${t}</b><p>${base}</p>`);
- if(w)b.appendChild(el('div','wr',`<span>Damage and Healing</span><b>−${w}% for the weakest hero</b>`));
- b.appendChild(el('div','wr '+(RISK[risk].death?'die':'ok'),RISK[risk].death?`<span>Death Risk on Bold</span><b>${w>=10?'High':'Possible'} · Up to ${blessedN()===SC().heroes.length?3:6}% of total XP</b>`:`<span>Death Risk on ${RISK[risk].n}</span><b>No Death Risk</b>`));
+ const f=el('div','wf');b.appendChild(f);if(w){const q=el('div','wr',`<span>Damage and Healing</span><b>−${w}%</b>`);HK.hover(q,()=>HK.tipHtml({name:'Damage and Healing',sub:'From equipment and skills'},SC().heroes.map(h=>HK.tr(h.n,'−'+short(g,h)+'%')).join('')));f.appendChild(q)}
+ f.appendChild(el('div','wr '+(RISK[risk].death?'die':'ok'),`<span>Death Risk</span><b>${RISK[risk].death?w>=10?'High':'Possible':'No Death Risk'}</b>`));
  return b}
 /* ── the ground's page ── */
 const TABS=[['overview','Overview'],['creatures','Creatures'],['loot','Loot'],['prep','Preparation']];
 function page(){const R=$('page'),old=$('pbody'),y=old&&old.dataset.k===(pick&&pick.id)+tab+lootTab?old.scrollTop:0;R.innerHTML='';const g=pick;if(!g)return;const now=NOW(),here=now&&now.id===g.id;
- R.appendChild(el('div','gh',`<span class="t">${g.n}</span><span class="s">${g.n.length>17&&$('stage').classList.contains('nar')?'':REGIONS[g.rg].name+' · '}Level ${g.b[0]}–${g.b[1]}</span>`));
+ R.appendChild(el('div','gh',`<span class="t">${g.n}</span>`));
  const tabs=el('div');tabs.id='ptabs';for(const [k,t] of TABS){const s=el('span','tab'+(k===tab?' sel':''),t+(k==='prep'&&warnings().some(w=>w.hot)?'<i class="mk"></i>':''));s.onclick=()=>{tab=k;page();revSync()};tabs.appendChild(s)}R.appendChild(tabs);
  const b=el('div');b.id='pbody';b.dataset.k=g.id+tab+lootTab;R.appendChild(b);
  ({overview:overviewTab,creatures:creaturesTab,loot:lootTabView,prep:prepTab})[tab](b,g);
  /* the foot: Risk and the hunt's own buttons, on every tab */
  const foot=el('div');foot.id='foot';foot.appendChild(HK.sec('Hunting Risk'));const r3=el('div','rk3');
  for(const k in RISK){const q=RISK[k],rb=HK.btn(`<b>${q.n}</b><span>${q.hp}</span><span class="${q.death?'die':''}">${q.word}</span>`,{sel:k===risk,on:()=>setRisk(k)});HK.hover(rb,()=>riskTip(k));r3.appendChild(rb)}
+ foot.appendChild(r3);if(RISK[risk].death)foot.appendChild(penalty());
  const acts=el('div');acts.id='acts';let main;
  if(here){const same=now.risk===risk;main=HK.btn(same?'Hunting Now':'Restart on '+RISK[risk].n,{off:same,on:same?null:()=>setCompare(true)})}
  else if(now)main=HK.btn('Switch Hunting Ground',{sel:cmpOpen,on:()=>setCompare(!cmpOpen)});
  else main=HK.btn('Start Hunt',{on:()=>toast(`The party is entering ${g.n} on ${RISK[risk].n}.`)});
  main.classList.add('big');
  const next=HK.btn(g===nextHunt?'Next Hunt ✓':'Set as Next Hunt',{sel:g===nextHunt,on:()=>{nextHunt=g===nextHunt?null:g;ledger();page();drawChart()}});if(!here)acts.append(main,next);else acts.append(main);
- foot.append(r3,acts);R.appendChild(foot);trim(b);b.scrollTop=y;const im=[...b.querySelectorAll('img')].filter(i=>!i.complete);if(im.length)Promise.all(im.map(i=>new Promise(k=>i.onload=i.onerror=k))).then(()=>{if(b.isConnected&&!b.scrollTop)trim(b)})}
+ foot.append(acts);R.appendChild(foot);trim(b);b.scrollTop=y;const im=[...b.querySelectorAll('img')].filter(i=>!i.complete);if(im.length)Promise.all(im.map(i=>new Promise(k=>i.onload=i.onerror=k))).then(()=>{if(b.isConnected&&!b.scrollTop)trim(b)})}
 function toast(t){let n=$('toast');if(n)n.remove();n=el('div','hk-panel',t);n.id='toast';$('hud').appendChild(n);clearTimeout(toastT);toastT=setTimeout(()=>n.remove(),2800)}
 /* ── Overview ── */
 function overviewTab(b,g){const now=NOW(),r=rec(g);
@@ -145,7 +152,6 @@ function overviewTab(b,g){const now=NOW(),r=rec(g);
  if(r&&r.xp){cell('Best XP per Hour',fmt(r.xp),r.risk?'Recorded on '+RISK[r.risk].n:'Recorded');cell('Best Profit per Hour',fmt(r.gp)+' gp','After supplies','gold')}
  else{perf.classList.add('none');perf.innerHTML='<span>No Record Yet</span><small>Recorded per hero after a hunt of 10 minutes or longer.</small>'}
  b.appendChild(perf);
- if(RISK[risk].death){b.appendChild(HK.sec('Death Penalty'));for(const [a,c] of lossRows())b.appendChild(HK.row(a,c));const n=blessedN(),t=SC().heroes.length;const q=HK.row('Blessings',`<span class="${n===t?'ok':'warn'}">${n===t?'✓':'!'} ${n}/${t}</span>`);HK.hover(q,()=>HK.tipHtml({name:'Blessings'},wide('A Blessing halves both losses for its hero, and the death uses it up. One death never takes more than 7.5 hours of hunting XP. A hero can lose a Level.')));b.appendChild(q)}
  b.appendChild(el('div','note lore',g.about))}
 /* ── Creatures ── */
 const LADDER=[['Quarry',2500,'1.00'],['Stalker',5000,'1.01'],['Slayer',10000,'1.02'],['Nemesis',20000,'1.03']];

@@ -480,7 +480,8 @@ async function run(mutate) {
   obs.p6_goal_gone = chainEnd
     ? (await p6q('select to_regprocedure($1) is null as gone', [GOAL_BODY]))[0].gone : true;
   /* a body a later file RENAMED carries its guard under its new name at the chain end (the probes above run before it) */
-  const RENAMED = { 'public.hr_put_client_state__ungated(int,jsonb,uuid)': 'public.hr_put_client_states__ungated(jsonb,uuid)' };   // 1183-presence-batch.sql
+  const RENAMED = { 'public.hr_put_client_state__ungated(int,jsonb,uuid)': 'public.hr_put_client_states__ungated(jsonb,uuid)',   // 1183-presence-batch.sql
+    'public.hr_bank_move(int,text,bigint,text,uuid)': 'public.hr_bank_move(int,text,bigint,text,uuid,text)' };                         // 1520-storage-chests-apart.sql added p_chest
   for (const sig of (chainEnd ? GUARDED.map((s) => RENAMED[s] || s) : [...GUARDED, GOAL_BODY])) {
     let row = null;
     try {

@@ -580,6 +580,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bag_empty: 'Bag empty',
   bag_short: 'Not enough left',
   bank_full: 'Storage full',
+  chest_full: 'Chest full',
   storage_full: 'Storage full',
   insufficient_bank: 'Not enough in Storage',
   /* The loot plan and Dispatch loot (2027-01-23-loot-dispatch.sql). */

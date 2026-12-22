@@ -10,7 +10,7 @@
   "hr_action_set_options(p_slot integer, p_preset integer, p_opts jsonb, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_action_set_put(p_slot integer, p_preset integer, p_name text, p_slots jsonb, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_action_set_rename(p_slot integer, p_preset integer, p_name text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
-  "hr_bank_move(p_slot integer, p_item text, p_qty bigint, p_dir text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
+  "hr_bank_move(p_slot integer, p_item text, p_qty bigint, p_dir text, p_idem uuid, p_chest text)": "moved 2026-12-22 from the 5-argument row pinned 2026-11-19 (1520-storage-chests-apart.sql added p_chest; the same write, the same answer)",
   "hr_bank_move_many(p_slot integer, p_items jsonb, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_catacomb_start(p_slot integer, p_wing text, p_landing integer, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_character_name_set(p_slot integer, p_name text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",

@@ -86,6 +86,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/farm-iron.js': 'src/shell/windows/farm-body.js imports the new interface\'s Farm by URL on its first open while the switch is on',
   'src/shell/windows/house-iron.js': 'src/shell/windows/house.js imports the new interface\'s House by URL on its first open while the switch is on',
   'src/shell/windows/havora-iron.js': 'src/shell/windows/havora/index.js imports the new interface\'s Havora by URL on its first open while the switch is on',
+  'src/shell/windows/work-iron/body.js': 'src/shell/windows/work.js imports the new interface\'s Work (its order board and Workstations) by URL on its first open while the switch is on',
   'src/shell/windows/storage-iron.js': 'src/shell/windows/storage.js imports the new interface\'s Storage by URL on its first open while the switch is on',
   'src/shell/windows/clan.js': 'src/shell/windows/clan-door.js imports the Clan by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/windows/work.js': 'src/shell/windows/work-door.js imports the Work window by URL on its first open (lane/merge-reds-1206b)',

@@ -105,6 +105,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/characters.js': 'src/shell/renderers.js imports Characters by URL on the window\'s first open, src/app/party-unit.js on a load that owes a recruit its seat (lane/town-perf-1217)',
   'src/shell/windows/hunt-prep.js': 'src/shell/renderers.js imports Hunt prep by URL on the window\'s first open (lane/town-perf-1217)',
   'src/shell/windows/temper-pane.js': 'src/shell/windows/temper-door.js imports the Temper section by URL the first time the Services tab is drawn while the server sends temper_steps (lane/boot-path-cut)',
+  'src/shell/windows/inventory/iron.js': 'src/shell/windows/inventory/index.js imports the new interface\'s Inventory by URL on the window\'s first open, only with ?ui=iron on',
   'src/shell/windows/inventory/imbue-line.js': 'src/shell/windows/inventory/slot-doors.js imports the Imbue block by URL the first time a slot line opens on an imbuable slot while the server sends imbues (lane/boot-path-cut)',
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/slot-doors.js imports the Carry over panel by URL the first time a slot line shows a free Trait piece (lane/boot-path-cut)',
   'src/shell/windows/inventory/piece-give.js': 'src/shell/windows/inventory/slot-doors.js imports a Rare\'s Give press by URL the first time a slot line shows a piece the server says may be given (lane/k9778z-give, 1267-piece-give.sql)',

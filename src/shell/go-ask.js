@@ -204,9 +204,9 @@ export function goerOf(account, slot, hunt, joins) {
 
 /** THE FRIENDS A CARRY ON ASKS ABOUT (blind playthrough 2026-12-13: a friend stood in town, unasked): the press takes a friend's seat that is ready
     (1588-carry-on-with-friends.sql, the server's plan `friends`), so the only one asked about is here and cannot go yet (no stamina, a full bag): wait, or go.
-    A friend who is away is never asked about: the card's line says it, and it joins later with its own Carry on. Names in seat order, once each. Pure. */
+    One who is away, was taken out by its own player, or goes into a Bold hunt by its own press is never asked about: the card's line says it, and it joins later with its own Carry on. Names in seat order, once each. Pure. */
 export function friendsLeftOf(plan) {
-  return [...new Set((plan && Array.isArray(plan.friends) ? plan.friends : []).filter((f) => !f.go && f.why !== 'away').map((f) => f.name))];
+  return [...new Set((plan && Array.isArray(plan.friends) ? plan.friends : []).filter((f) => !f.go && !['away', 'stays', 'bold_own'].includes(f.why)).map((f) => f.name))];
 }
 
 /** The ask of the press a Carry on plan is for: every hero it would send, each on its own ground, and the friends it would leave in town

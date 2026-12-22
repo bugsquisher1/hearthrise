@@ -97,6 +97,9 @@
 //              closed); Wren's two bought blocks read whole after a day idle; Enter with party walks Wren into the party's instance and names
 //              Marlow in `left`, untouched on the same seat clock; the world tick settles Wren alone to her stamina end; Carry on does the same;
 //              unseen past the keep the sweep drops Marlow and Wren hunts on (the hunt viewed: tests/party-ui.mjs UI-AWAY)
+//   CO-SAFE    ANOTHER PLAYER'S PRESS (Security review 2026-12-22 of S-189): never past the friend's own Leave or a block, never into a hunt that can
+//              kill a hero that plays no such hunt, never a stranger's to lead, never a lead kept by a press that sent nobody, never a higher Risk; it is
+//              signed on the hero it sent, and every seat hears a new leader.
 //   CO-FRIENDS CARRY ON TAKES THE FRIEND (1588-carry-on-with-friends.sql; play report 2026-12-22: "Go without Robin Vale" every day). Wren (two
 //              heroes) leads Marlow, another account. Here: Wren's press sends all three into one hunt and the plan said so. Away: named, left
 //              with the seat, and Marlow's own Carry on joins the running hunt. No stamina: named, nobody is held back. Wren away: Marlow's
@@ -1916,9 +1919,118 @@ async function friendsArm(db, M) {
   });
 }
 
+/* ── CO-SAFE (Security review 2026-12-22 of S-189): what another account's press may never do to a hero ── */
+async function safeArm(db, M) {
+  const bad = [];
+  return H.inTx(db, async () => {
+    const { party, at } = await friendsParty(db, M);
+    const lead = async () => ((await one(db, 'select leader_user from public.hunt_parties where id = $1', [party])) === A ? 'A' : 'B');
+    const out = async () => (await q(db, 'select user_id, slot from public.hunt_sessions where instance_id = $1 and ended_at is null', [party])).map((h) => (h.user_id === A ? 'A' : 'B') + h.slot).sort().join();
+    const risk = (u, r) => db.query('insert into public.hero_plans as hp (user_id, slot, risk) values ($1, 0, $2) on conflict (user_id, slot) do update set risk = excluded.risk', [u, r]);
+    const close = async (u, why) => { await db.query('select public.hr_hunt_close(h.id, $2, now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null', [u, why]); };
+    const home = async (whyB = 'stamina') => {
+      await close(B, whyB); await close(A, 'stamina');
+      for (const u of [A, B]) { await backdate(db, u, 6, 60000); await ageEnded(db, u); }
+      await db.query("update public.player_state set stamina_ms = 36000000, stamina_at = now(), active_kind = 'idle', active_id = null where user_id in ($1, $2)", [A, B]);
+      await db.query('delete from public.hr_rate_counters where user_id in ($1, $2)', [A, B]);
+    };
+    const go = async (u) => { const p = await plan(db, u); return { p, v: await press(db, u, p.gold) }; };
+    const friend = (r) => { const f = ((r.v && r.v.friends) || [])[0] || {}; return f.went === true ? 'went' : String(f.why); };
+    const notes = async (u, slot) => (await q(db, "select n->>'kind' k, n->>'who' who from jsonb_array_elements(public.hr_state_of($1, $2)->'party_notices') n", [u, slot])).map((n) => n.k + ':' + n.who).sort().join();
+    const by = async () => (await q(db, 'select user_id, slot, started_by_user u, started_by_slot s from public.hunt_sessions where instance_id = $1 and ended_at is null', [party]))
+      .map((h) => (h.user_id === A ? 'A' : 'B') + h.slot + '<' + (h.u ? (h.u === A ? 'A' : 'B') + h.s : '-')).sort().join();
+    await risk(A, 'steady'); await risk(B, 'steady');
+    /* a party's Start says whose press it was, on the other account's hero alone */
+    const r0 = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [THICKET, idem()]);
+    if (!r0 || r0.ok !== true) return ['CO-SAFE HARNESS: the first Start answered ' + JSON.stringify(r0 && r0.error)];
+    if (await by() !== 'A0<-,A1<-,B0<A0') bad.push('CO-SAFE a Start is signed ' + await by());
+    await home();
+    /* ...a Carry on too, and the hero it took hears who and where */
+    let r = await go(A);
+    if (friend(r) !== 'went' || await by() !== 'A0<-,A1<-,B0<A0') bad.push('CO-SAFE a Carry on is signed ' + await by() + ', the friend ' + friend(r));
+    if (await notes(B, 0) !== 'brought:Wren') bad.push('CO-SAFE the hero brought in reads ' + await notes(B, 0));
+    /* (1) its own Leave stands, until it hunts with the party again */
+    await home('left');
+    r = await go(A);
+    if (friend(r) !== 'stays' || r.p.friends[0].go || await out() !== 'A0,A1') bad.push('CO-SAFE a friend who left by hand is walked back in: ' + friend(r) + ', out ' + await out());
+    const back = await as(db, B, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [THICKET, '[]', idem()]);
+    if (!back || back.ok !== true) bad.push('CO-SAFE the friend could not go back in on their own: ' + JSON.stringify(back && back.error));
+    await home();
+    r = await go(A);
+    if (friend(r) !== 'went') bad.push('CO-SAFE a friend back in the party stays out: ' + friend(r));
+    /* ...and under the ground's Level it hears so, as from a leader's pick */
+    await home();
+    await db.query('delete from public.party_notices');
+    const floor = await one(db, 'select band_min from public.hr_hunts where hunt_id = $1', [THICKET]);
+    await db.query('update public.hr_hunts set band_min = 7 where hunt_id = $1', [THICKET]);
+    r = await go(A);
+    if (friend(r) !== 'went' || await notes(B, 0) !== 'brought:Wren,ground_warn:Wren') bad.push('CO-SAFE a friend under the ground\'s Level hears ' + await notes(B, 0) + ', ' + friend(r));
+    await db.query('update public.hr_hunts set band_min = $2 where hunt_id = $1', [THICKET, floor]);
+    /* ...a removal is not their own word, once they take a seat again */
+    await home('left');
+    await db.query('update public.hunt_sessions set removed_by_user = $1, removed_by_slot = 0 where user_id = $2', [A, B]);
+    r = await go(A);
+    if (friend(r) !== 'went') bad.push('CO-SAFE a friend removed once and back in the party stays out: ' + friend(r));
+    /* (2) a block either way */
+    for (const [x, y] of [[A, B], [B, A]]) {
+      await home();
+      await db.query('insert into public.chat_blocks (blocker_id, blocked_id) values ($1, $2)', [x, y]);
+      r = await go(A);
+      if (friend(r) !== 'stays' || await out() !== 'A0,A1') bad.push('CO-SAFE a blocked player\'s hero is walked in: ' + friend(r));
+      await db.query('delete from public.chat_blocks where blocker_id = $1', [x]);
+    }
+    /* (3) no hero is walked into a hunt that can kill it, but one that plays such hunts and came home alive */
+    await home();
+    await risk(A, 'bold');
+    r = await go(A);
+    if (friend(r) !== 'bold_own' || r.p.friends[0].why !== 'bold_own' || await out() !== 'A0,A1') bad.push('CO-SAFE a friend on Steady is walked into a Bold hunt: ' + friend(r) + ', out ' + await out());
+    await home();
+    await risk(B, 'bold');
+    r = await go(A);
+    if (friend(r) !== 'went') bad.push('CO-SAFE a friend on Bold too stays out of a Bold hunt: ' + friend(r));
+    await home('died');
+    r = await go(A);
+    if (friend(r) !== 'bold_own') bad.push('CO-SAFE a friend who just died is walked into a Bold hunt: ' + friend(r));
+    await home();
+    /* (4) the lead: never a stranger's, nor a blocked player's */
+    await risk(A, 'steady');
+    await at(A, '9 hours');
+    await db.query('delete from public.party_notices');
+    await db.query('delete from public.friend_links');
+    r = await go(B);
+    if (r.p.go !== 0 || r.p.heroes[0].why !== 'party_leader' || await lead() !== 'A' || await out() !== '') bad.push('CO-SAFE a stranger takes the lead: ' + JSON.stringify(r.p.heroes[0]) + ', leads ' + await lead() + ', out ' + await out());
+    if (bad.length) return bad;
+    await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', [A, B]);
+    /* ...all or nothing: the play cap says no in the plan, a door that says no at the press leaves the lead */
+    await db.query("insert into public.player_state (user_id, slot, active_kind, active_id) select $1, s, 'artisan', 'x' from generate_series(1, 4) s", [B]);
+    let p = await plan(db, B);
+    if ((p.heroes.find((h) => h.slot === 0) || {}).why !== 'too_many_playing') bad.push('CO-SAFE the plan forgets the play cap: ' + JSON.stringify(p.heroes));
+    await db.query('delete from public.player_state where user_id = $1 and slot > 0', [B]);
+    await db.exec(`create function pg_temp.no_door() returns trigger language plpgsql as $t$ begin raise exception using errcode = 'HRJ01', message = 'trade_job_open'; end $t$;
+      create trigger co_safe_no_door before insert on public.hunt_sessions for each row execute function pg_temp.no_door();`);
+    r = await go(B);
+    await db.exec('drop trigger co_safe_no_door on public.hunt_sessions');
+    if (r.p.go !== 1 || !r.v || r.v.went !== 0 || await lead() !== 'A' || (await notes(A, 0) + await notes(B, 0)) !== '') bad.push('CO-SAFE a press that sent nobody kept the lead: leads ' + await lead() + ', ' + JSON.stringify(r.v && (r.v.error || r.v.heroes.map((h) => h.why))) + ', told ' + await notes(A, 0));
+    /* ...and the party keeps its Risk; the card says so before the press, and every seat hears who leads */
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [B]);
+    r = await go(B);
+    const played = await one(db, 'select risk from public.hunt_instances where id = $1', [party]);
+    if (await lead() !== 'B' || played !== 'steady' || r.p.heroes[0].risk !== 'steady') bad.push('CO-SAFE the pass raised the Risk: leads ' + await lead() + ', plays ' + played + ', the plan says ' + r.p.heroes[0].risk);
+    if (await notes(A, 0) !== 'led:Marlow' || await notes(A, 1) !== 'led:Marlow' || await notes(B, 0) !== 'lead:Wren') bad.push('CO-SAFE the seats hear ' + JSON.stringify([await notes(A, 0), await notes(A, 1), await notes(B, 0)]));
+    /* what the card says of each: the line, and no question about a friend who goes in on their own */
+    const [S, G, W, I] = [await imp('src/shell/carry-on.js'), await imp('src/shell/go-ask.js'), await imp('src/data/party-words.js'), await imp('src/session/carry-on-intents.js')];
+    const card = I.planOf({ heroes: [{ slot: 0, name: 'Wren', state: 'go', hunt: THICKET, risk: 'steady', party: true }], friends: ['bold_own', 'stays', 'no_stamina'].map((why, i) => ({ name: 'F' + i, seat: i + 1, with: 0, go: false, why })) });
+    const said = S.carryLinesOf(card, () => ({ risk: 'bold' })).map((l) => l.text);
+    if (!/\(Steady\)/.test(said[0]) || said[1] !== 'F0 stays in town: each player must join a Bold hunt themselves.' || said[2] !== 'F1 stays in town' || G.friendsLeftOf(card).join() !== 'F2') bad.push('CO-SAFE the card says ' + JSON.stringify(said) + ', asks about ' + G.friendsLeftOf(card));
+    const word = (kind) => W.noticeWords({ kind, who: 'Wren' }, { name: 'Marlow', ground: 'Mill Cellar' });
+    if (word('led') !== 'Wren now leads the party' || word('brought') !== 'Wren started a hunt at Mill Cellar with Marlow') bad.push('CO-SAFE the notices read ' + word('led') + ' / ' + word('brought'));
+    return bad;
+  });
+}
+
 const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: idemArm, bless: blessArm, loot: lootArm, apart: apartArm, words: wordsArm, apply: applyArm,
   four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, controls: controlsArm,
-  pending: pendingArm, carry: carryArm, home: homeArm, away: awayArm, regearparty: regearPartyArm, friends: friendsArm };
+  pending: pendingArm, carry: carryArm, home: homeArm, away: awayArm, regearparty: regearPartyArm, friends: friendsArm, safe: safeArm };
 
 /* ── THE MUTANTS: a defect planted in the booted chain's live body (SQL) or a served copy of a client module ── */
 const FN = { plan: 'public.hr_carry_on_plan_of(uuid,integer[])', press: 'public.hr_carry_on(integer[],bigint,uuid)', wear: 'public.hr_company_wear_apply(uuid,integer[],jsonb,uuid)',
@@ -1952,9 +2064,25 @@ const MUTANTS = [
   { name: 'a member waits on a leader who is away', arm: 'friends', want: /^CO-FRIENDS a member's press with the leader away/, fn: FN.plan,
     find: 'and m.user_id = v_p.leader_user and m.slot = v_p.leader_slot), false) then', replace: 'and false), false) then' },
   { name: 'the member who starts is not the leader', arm: 'friends', want: /^CO-FRIENDS a member's press with the leader away/, fn: FN.press,
-    find: '    if not public.hr_party_lead_pass(v_id, public.hr_party_away_after(), v_uid, v_slot) then', replace: '    if false then' },
+    find: 'and not public.hr_party_lead_pass(v_id, public.hr_party_away_after(), v_uid, v_slot) then', replace: 'and false then' },
   { name: 'the plan promises a friend who is away', arm: 'friends', want: /^CO-FRIENDS a friend who is away/, fn: 'public.hr_carry_on_friends_of(uuid,jsonb)',
-    find: "'go', coalesce(r.v->>'ok', 'false') = 'true'", replace: "'go', true" },
+    find: "'go', w.why is null", replace: "'go', true" },
+  /* CO-SAFE: each rule of the 2026-12-22 review, undone */
+  ...[['a stranger takes the lead', /^CO-SAFE a stranger/, 'public.hr_party_lead_heir(uuid,uuid)', 'public.hr_social_friends(p_leader, p_user)', 'true'],
+    ['a press that sent nobody keeps the lead', /^CO-SAFE a press that sent nobody/, FN.press, '    begin\n      -- (1) LOOT BY PLAN', "    perform public.hr_party_lead_pass(public.hr_hunt_party_of(v_uid, v_slot), public.hr_party_away_after(), v_uid, v_slot);\n    begin\n      -- (1) LOOT BY PLAN"],
+    ['the plan forgets the play cap', /^CO-SAFE the plan forgets/, FN.plan, 'v_r := public.hr_play_refusal(p_uid, v_st.slot, null);', 'v_r := null;'],
+    ['the new leader brings a higher Risk', /^CO-SAFE the pass raised/, 'public.hr_party_lead_pass(uuid,interval,uuid,integer)', '   where ts.rank > fs.rank;\n  if v_risk', '   where false;\n  if v_risk'],
+    ['the old leader is not told', /^CO-SAFE the seats hear/, 'public.hr_party_lead_pass(uuid,interval,uuid,integer)', "v_m.slot, 'led'", "v_m.slot, 'no_kind'"],
+    ['a friend\'s own Leave is forgotten', /^CO-SAFE a friend who left by hand/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', "x.end_reason in ('left', 'changed')", 'false'],
+    ['a removal reads as their own Leave', /^CO-SAFE a friend removed once/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', ' and x.removed_by_user is null', ''],
+    ['a block is not read', /^CO-SAFE a blocked/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', 'when public.hr_social_blocked(p_uid, p_user) then', 'when false then'],
+    ['a friend is walked into a hunt that can kill it', /^CO-SAFE a friend on Steady/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', 's.risk = p_risk and not s.break_off', 'false'],
+    ['a friend just killed goes straight back', /^CO-SAFE a friend who just died/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', "= 'died')", "= 'no_such_end')"],
+    ['a Carry on is not signed', /^CO-SAFE a Carry on is signed/, 'public.hr_carry_on_bring(uuid,jsonb)', 'set started_by_user = p_uid, started_by_slot = (v_f->>\'with\')::int', 'set version = version'],
+    ['a Start is not signed', /^CO-SAFE a Start is signed/, 'public.hr_hunt_party_start(integer,text,uuid)', 'set started_by_user = v_uid, started_by_slot = p_slot', 'set version = version'],
+    ['a friend under the ground\'s Level is not warned', /^CO-SAFE a friend under/, 'public.hr_carry_on_bring(uuid,jsonb)', "'ground_warn'", "'no_kind'"],
+    ['the hero brought in is not told', /^CO-SAFE the hero brought in/, 'public.hr_carry_on_bring(uuid,jsonb)', "'brought'", "'no_kind'"]]
+    .map(([name, want, fn, find, replace]) => ({ name, arm: 'safe', want, fn, find, replace })),
   { name: 'another account\'s idle party is joined', arm: 'refuse', want: /^CO-REFUSE a hero in another account/, fn: FN.plan,
     find: '      if v_p.leader_user <> p_uid\n', replace: '      if false and v_p.leader_user <> p_uid\n' },
   { name: 'the key is never kept', arm: 'idem', want: /^CO-IDEM the same key/, fn: FN.press,
@@ -1990,7 +2118,7 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\\.$/, '') }) });", "        : t('away.carry_training', { name }) });"] },
-  { name: 'a friend who is away is asked about every day (2026-12-22)', arm: 'words', want: /^CO-WORDS a friend who goes, one who is away/, src: ['src/shell/go-ask.js', "!f.go && f.why !== 'away'", '!f.go'] },
+  { name: 'a friend who is away is asked about every day (2026-12-22)', arm: 'words', want: /^CO-WORDS a friend who goes, one who is away/, src: ['src/shell/go-ask.js', "!f.go && !['away', 'stays', 'bold_own'].includes(f.why)", '!f.go'] },
   { name: 'the card says the press\'s grounds twice', arm: 'words', want: /^CO-WORDS the press's grounds are said twice/, src: ['src/shell/carry-on.js', 'told.get(l.slot) !== l.text', 'true'] },
   { name: 'the press names no ground', arm: 'words', want: /^CO-WORDS the card's press names no ground/, src: ['src/shell/carry-on.js', "    to: carryToWords(s.plan, leadPlays.bind(null, ctx.account)) };", "    to: '' };"] },
   { name: 'the press hides who stays in town', arm: 'words', want: /^CO-WORDS the (press|card's press) reads/, src: ['src/shell/carry-on.js',

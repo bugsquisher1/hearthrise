@@ -206,7 +206,8 @@ const fuelMove = (item, from, to) => "hr_flame_fuel row '" + item + "' moves: '"
 const WORLD_MOVES = Object.freeze({});
 /* THE CUT AS IT STOOD STAGED (the --mutate fixture for the world-move proofs, lane/levels-19-31 2026-12-17): no staged pack owes a world
    move today, so the proofs that WORLD_MOVES sets aside exactly what it names run on a scratch tree with Bellstone Cut put back as it was
-   before it opened (staged, no file, the whole flame-temper file 1253 that burns its four Remains at 40). Its control is green. */
+   before it opened (staged, no file, the whole flame-temper file 1253 that burns its four Remains at 40, and none of Tamsin's tasks on it: 1554
+   named three once it was open, and her generator refuses a task on a ground no hero can enter). Its control is green. */
 const CUT_MOVES = Object.freeze(['big_bones', 'bone_chips', 'bones', 'grave_dust'].map((x) => fuelMove(x, 40, 24)));
 function restagedCut() {
   const base = scratchTree();
@@ -214,8 +215,9 @@ function restagedCut() {
   const pt = readFileSync(pf, 'utf8'), gt = readFileSync(gf, 'utf8');
   const p2 = pt.replace(/^(\s*)status: ("|')open\2,$/m, "$1status: 'staged',").replace(/^(\s*)sql: ("|')[^"']*\2,$/m, '$1sql: null,');
   const g2 = gt.replace(/^export const OUT_NAME = '[^']+';$/m, "export const OUT_NAME = '1253-new-grounds-flame-temper-catalogue.generated.sql';");
-  if (p2 === pt || g2 === gt) throw new Error('restagedCut: the fixture planted nothing');
-  writeFileSync(pf, p2); writeFileSync(gf, g2);
+  const tf = join(base, 'src', 'data', 'tally-tasks.js'), tt = readFileSync(tf, 'utf8'), t2 = tt.replace(/^  row\(\{ id: '[^']+', hunt: 'bellstone_cut',.*\n/gm, '');
+  if (p2 === pt || g2 === gt || t2 === tt) throw new Error('restagedCut: the fixture planted nothing');
+  writeFileSync(pf, p2); writeFileSync(gf, g2); writeFileSync(tf, t2);
   return base;
 }
 function scratchTree(from = ROOT) {

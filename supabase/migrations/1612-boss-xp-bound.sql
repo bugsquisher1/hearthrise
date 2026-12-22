@@ -8,7 +8,7 @@
 -- THE CHANGE. hr_danger_bound's level_xp_max is raised by the ground's boss_xp_pm (hr_danger_grounds, 1607), 1000 on every ground with no walking boss,
 -- where nothing moves. It is a ceiling a kill, not what a kill pays: the engine alone writes a settle's XP. Rounded up, as the ceiling it raises is.
 -- EDGE: before (an older engine pays under this ceiling; a newer engine needs it). REVERSIBLE: re-apply 1056's hr_danger_bound.
--- PRE-EA SECURITY LIST: S-199 (Level XP credit bound).
+-- PRE-EA SECURITY LIST: S-203 (Level XP credit bound).
 -- ════════════════════════════════════════════════════════════════════════
 
 do $mig$

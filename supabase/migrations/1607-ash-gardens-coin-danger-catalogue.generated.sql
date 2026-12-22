@@ -143,7 +143,7 @@ insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_ma
   ('the_icehouse', 160, 125, 1062, 12501, 1000),
   ('the_slake', 100, 45, 1062, 7612, 1000),
   ('the_tanyards', 130, 70, 1062, 6843, 1000),
-  ('wickstead', 80, 35, 1062, 24075, 1000);
+  ('wickstead', 72, 35, 1062, 27254, 1000);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
 create or replace function public.hr_danger_hours_for(p_level int)

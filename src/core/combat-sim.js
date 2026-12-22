@@ -245,8 +245,7 @@ function cascadeFrom(m, why, members, own, at, room) {
 /* OUTGROWN (action-rules.js): `levelNow` is the LOWEST Level still hunting, so a party goes home when its last hero reaches the ground's `endsAt`
    (2026-12-22). A browser's peer carries no Level XP (member.js frozenSide): a viewed party hunts on until the server's settle ends it. */
 function readLevels(members, endsAt) {
-  const here = endsAt === null ? [] : members.filter((m) => !m.left);
-  const lowest = here.length ? Math.min(...here.map((m) => charLevelFromXp(m.state.levelXp))) : null;
+  const here = endsAt === null ? [] : members.filter((m) => !m.left), lowest = here.length ? Math.min(...here.map((m) => charLevelFromXp(m.state.levelXp))) : null;
   for (const m of members) Object.assign(m.hs, { endsAtLevel: endsAt, levelNow: lowest });
 }
 
@@ -518,8 +517,7 @@ export function simulateHuntInstance(inst, ctx) {
         /* THE TRAIT ROLL (src/core/trait-roll.js): only on the scale and only when the server hands one (ctx.traitDrops, on its
            trait_drops switch). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */
         ...(ctx.traitDrops && scale && !train ? { traitDrops: traitSwing(ctx.traitDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 't:' + u, sw)), traitTables) } : {}),
-        /* A GROUND WEEKEND (src/core/live-events.js findMultFor): the server's windows, handed only while one is on */
-        ...(typeof ctx.findMultOf === 'function' ? { findMultOf: ctx.findMultOf } : {}),
+        ...(typeof ctx.findMultOf === 'function' ? { findMultOf: ctx.findMultOf } : {}),   // A GROUND WEEKEND (live-events.js findMultFor): the server's windows
         /* PERSONAL LOOT (hunt-rewards.js payPersonal; the instance's frozen personal_loot, handed only by the server's read): each roller's
            own stream for the swing, seed domain l:<unit>, made the first time that hero rolls in it */
         ...(ctx.personalLoot === true ? { personal: true, lootRngOf: lootStreams(ctx, sw) } : {}),

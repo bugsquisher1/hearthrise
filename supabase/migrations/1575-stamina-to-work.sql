@@ -13,7 +13,8 @@
 -- THE RULE. A hero whose choice is the job, and whose hunt ends because its stamina or its hunting hours are spent, starts its LAST town job
 -- again once it has walked home: the same recipe, as many sets as last time, or as many as the day, the time left and the goods allow.
 --   ONLY those two ends. After any other end (a death, a full bag) the hero can hunt again, and a job would be in the way.
---   THE GOLD: never more than that last job's own fee. A start that would take more (a tool worn out, a dearer rate) waits in town.
+--   THE GOLD: never more than that last job's own fee, plus a tool worn out on the job once `work_benches` is lit (a pressed start buys it too).
+--   A start at a dearer rate waits in town.
 --   THE DOOR: hr_trade_job_start, called as the hero's own account as the yard's start is (hr_hunt_after_start): every gate, price, take and
 --   journal row is the press's own, on a key made from the hunt, so it can happen once.
 --   A PLAYER WHO ACTS FIRST WINS: a hero that is no longer idle, or has hunted since, is left alone. The job stops like any other.
@@ -82,7 +83,7 @@ begin
         v_q := public.hr_trade_job_quote(v_s.user_id, v_s.slot, v_j->>'id', v_n);
         v_gold := coalesce((v_q #>> '{work,gold}')::bigint, (v_q->>'fee')::bigint);
         if coalesce(v_q->>'ok', 'false') <> 'true' then v_why := coalesce(v_q->>'error', 'refused');
-        elsif v_gold > (v_j->>'fee')::bigint then v_why := 'dearer';
+        elsif v_gold - coalesce((v_q #>> '{work,tool_gold}')::bigint, 0) > (v_j->>'fee')::bigint then v_why := 'dearer';   -- a tool worn out on the job is bought as a pressed start buys it
         else
           -- hr_trade_job_start is the ONE door: called as the hunt's own hero (its JWT subject for this call, then put back).
           v_sub := current_setting('request.jwt.claim.sub', true); v_claims := current_setting('request.jwt.claims', true);

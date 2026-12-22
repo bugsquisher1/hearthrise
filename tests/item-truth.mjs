@@ -143,7 +143,7 @@ const RULES = {
   'IT-5': (M) => {
     const bad = [];
     for (const [hunt, level, danger] of [['meadowbrook_thicket', 10, 0], ['muster_barrows', 90, 200]]) {
-      const seen = { hp: 0, xp: 0 }, top = {};
+      const seen = { hp: 0, xp: 0 }, top = {}, kinds = new Set();
       let low = danger, high = danger;
       const kitOf = (role) => M.P.kitFor(level, role, true);
       const pages = {};
@@ -153,10 +153,10 @@ const RULES = {
         onWindow: (out) => {
           const w = M.WS.decodeStored(typeof out.world === 'string' ? JSON.parse(out.world) : out.world);
           low = Math.min(low, w.danger); high = Math.max(high, w.danger);
-          for (const u of w.units) if (u.kind && M.MONSTERS[u.kind]) { seen.hp += 1; if (!steps().some((s) => page(u.kind, s).hp === u.maxHp)) bad.push(hunt + ' ' + u.kind + ' has ' + u.maxHp + ' Health, its page says ' + page(u.kind, high).hp); }
-          const any = Object.keys(M.MONSTERS).find((k) => w.units.some((u) => u.kind === k));
+          for (const u of w.units) if (u.kind && M.MONSTERS[u.kind]) { kinds.add(u.kind); seen.hp += 1; if (!steps().some((s) => page(u.kind, s).hp === u.maxHp)) bad.push(hunt + ' ' + u.kind + ' has ' + u.maxHp + ' Health, its page says ' + page(u.kind, high).hp); }
+          /* (a walking boss pays by its Health, so a kill's XP is held to the pages of the kinds this hunt has met, not to one page for them all) */
           for (const e of out.events) {
-            if (e.type === 'xp' && any) { seen.xp += 1; if (!steps().some((s) => page(any, s).xp === e.amount)) bad.push(hunt + ' a kill pays ' + e.amount + ' Level XP, the page says ' + page(any, high).xp); }
+            if (e.type === 'xp' && kinds.size) { seen.xp += 1; if (![...kinds].some((k) => steps().some((s) => page(k, s).xp === e.amount))) bad.push(hunt + ' a kill pays ' + e.amount + ' Level XP, no page of ' + [...kinds].join(', ') + ' says so'); }
             const seat = e.type === 'dmg' && e.ability === 'basic' && out.units[e.u] ? out.members.findIndex((m) => m.hunt.unit_id === e.t) : -1;
             if (seat >= 0) { const k = out.units[e.u][0], x = top[k] || (top[k] = { n: 0, over: null, part: 0 });
               /* (the hunt climbs as it plays: each hit is held to the page at its own window's depth, in the gear of the hero it struck; a Brute's

@@ -34,6 +34,7 @@ import { huntOf } from './hunt-sections.js';
 import { partyMembershipOf } from './party-sections.js';
 import { companyPlanOf } from './company-sections.js';
 import { COMPANY_LINES } from '../data/company-lines.js';
+import { STANCE_IDS } from './danger-sections.js';
 
 const VERB = 'carry_on';
 const PLAN = 'carry_on_plan';
@@ -75,6 +76,7 @@ function heroOf(h) {
     loot: h.loot === true,
     job: typeof h.job === 'string' && CODE.test(h.job) ? h.job : null,
     after: typeof h.after === 'string' && CODE.test(h.after) ? h.after : null,
+    risk: STANCE_IDS.includes(h.risk) ? h.risk : null,
     joins: typeof h.joins === 'string' && h.joins.trim() ? h.joins.trim().slice(0, 40) : null,
     /* the press's answer: the task Tamsin's board gave on entry; a pending seat */
     task: typeof h.task === 'string' && CODE.test(h.task) ? h.task : null,

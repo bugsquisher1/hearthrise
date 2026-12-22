@@ -1315,9 +1315,14 @@
         "why": "set/v0.3.38: playing with a friend (combat-sim shared Cellar end at Level 5, carry-on into a friend's hero) on top of weekends"
       },
       {
-        "bytes": 4160135,
+        "bytes": 4148523,
         "on": "2026-12-22",
-        "why": "claude/project-thread-djrvqr: set/v0.3.38 plus the systems audit engine changes (dhrdg0), whose raises did not add"
+        "why": "merge: weekends + friend play + mounts with new-player part 2 (Wickstead danger.js) and v0.3.37 reds fixes (talent-test rewardSwing move)"
+      },
+      {
+        "bytes": 4160400,
+        "on": "2026-12-22",
+        "why": "the systems audit fixes merged onto set/v0.3.38: ammo, bane and Trait terms in the open grounds' damage, signature-chance.js, killWeight's boss pay, the follower walk-back, the last town job after stamina"
       }
     ]
   }

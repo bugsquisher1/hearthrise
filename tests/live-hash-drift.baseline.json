@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 3755,
+  "replay_ms": 10211,
   "counts": {
-    "tracked_names": 1465,
-    "entries": 1262
+    "tracked_names": 1472,
+    "entries": 1269
   },
   "functions": [
     {
@@ -3749,8 +3749,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d92e111b7a8dec374fe95f832a934ab5",
-        "norm_len": 12487,
+        "md5": "d071f6b5152741409653ed15af28e62a",
+        "norm_len": 12350,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -3767,8 +3767,26 @@
       ],
       "live": null,
       "replay": {
-        "md5": "146465010afd74d35a67954c2828c40a",
-        "norm_len": 2455,
+        "md5": "ade1faf946c2f635457dcde9bd49ea47",
+        "norm_len": 3418,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1588-carry-on-with-friends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1588-carry-on-with-friends.sql."
+    },
+    {
+      "sig": "hr_carry_on_friend_stays(p_uid uuid, p_party uuid, p_user uuid, p_slot integer, p_joined timestamp with time zone, p_hunt text, p_risk text)",
+      "name": "hr_carry_on_friend_stays",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1588-carry-on-with-friends.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "2922d065fcc930141ba6e19d866ecde5",
+        "norm_len": 1140,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -3785,8 +3803,8 @@
       ],
       "live": null,
       "replay": {
-        "md5": "6ed452ce68c0605e9631bb394a048d11",
-        "norm_len": 1228,
+        "md5": "19d6369f3c21b5305860fa9524b0dd78",
+        "norm_len": 1391,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -3862,12 +3880,30 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "370e70e0bb7b783bf685cfc5f1887cd6",
-        "norm_len": 15605,
+        "md5": "011f6962673b3a1f132ba05c60a8ae3c",
+        "norm_len": 16070,
         "source": "computed-from-replay"
       },
       "agree": false,
       "why": "STAGED for the v0.3.38 release by 1024-carry-on.sql, 1051-company-start.sql, 1120-carry-on-company-home.sql, 1127-storage-first.sql, 1132-storage-share.sql, 1588-carry-on-with-friends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1588-carry-on-with-friends.sql."
+    },
+    {
+      "sig": "hr_carry_on_risk_of(p_party uuid, p_uid uuid, p_hunt text)",
+      "name": "hr_carry_on_risk_of",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1588-carry-on-with-friends.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "2bd91c48a1fb80b15bb578d3510f938e",
+        "norm_len": 667,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1588-carry-on-with-friends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1588-carry-on-with-friends.sql."
     },
     {
       "sig": "hr_carry_on_scope_ok(p_slots integer[])",
@@ -5732,7 +5768,8 @@
       ],
       "touched_by": [
         "1041-social-clans.sql",
-        "1572-clan-basics.sql"
+        "1572-clan-basics.sql",
+        "1586-friend-main-hero.sql"
       ],
       "live": {
         "md5": "e862fb017a08b5acc6965f503787a9f9",
@@ -5741,12 +5778,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e7bb03b462b30c6eda171a4d816a28bb",
-        "norm_len": 4484,
+        "md5": "f4e448126ef66804f264745ab79268fa",
+        "norm_len": 4370,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1041-social-clans.sql, 1572-clan-basics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1572-clan-basics.sql."
+      "why": "STAGED for the v0.3.38 release by 1041-social-clans.sql, 1572-clan-basics.sql, 1586-friend-main-hero.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1586-friend-main-hero.sql."
     },
     {
       "sig": "hr_clan_vote_settle(p_clan_id uuid)",
@@ -6576,7 +6613,8 @@
         "1296-six-grounds-danger-catalogue.generated.sql",
         "1333-bellstone-danger-catalogue.generated.sql",
         "1353-quick-cellar-danger-catalogue.generated.sql",
-        "1431-junk-cut-danger-catalogue.generated.sql"
+        "1431-junk-cut-danger-catalogue.generated.sql",
+        "1602-wickstead-pay-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d38e11e4ad367f151b11ed132b423c0c",
@@ -6585,11 +6623,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d38e11e4ad367f151b11ed132b423c0c",
-        "norm_len": 1048,
+        "md5": "adefce9574ab4b8d03cb47bc02878389",
+        "norm_len": 1053,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1055-danger-scale-danger-catalogue.generated.sql, 1061-danger-grounds-danger-catalogue.generated.sql, 1189-levers-cellar-danger-catalogue.generated.sql, 1209-newcomer-pace-danger-catalogue.generated.sql, 1217-pay-bands-coin-danger-catalogue.generated.sql, 1226-wickstead-from-ten-danger-catalogue.generated.sql, 1251-new-grounds-danger-catalogue.generated.sql, 1272-depth-four-danger-catalogue.generated.sql, 1280-two-grounds-danger-catalogue.generated.sql, 1296-six-grounds-danger-catalogue.generated.sql, 1333-bellstone-danger-catalogue.generated.sql, 1353-quick-cellar-danger-catalogue.generated.sql, 1431-junk-cut-danger-catalogue.generated.sql, 1602-wickstead-pay-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1602-wickstead-pay-danger-catalogue.generated.sql."
     },
     {
       "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -6612,7 +6651,8 @@
         "1296-six-grounds-danger-catalogue.generated.sql",
         "1333-bellstone-danger-catalogue.generated.sql",
         "1353-quick-cellar-danger-catalogue.generated.sql",
-        "1431-junk-cut-danger-catalogue.generated.sql"
+        "1431-junk-cut-danger-catalogue.generated.sql",
+        "1602-wickstead-pay-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d4fae2d67e001e5299a98fb63c7a3a14",
@@ -6621,11 +6661,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d4fae2d67e001e5299a98fb63c7a3a14",
-        "norm_len": 752,
+        "md5": "8362653f0cded8939ae9a97ad244b106",
+        "norm_len": 757,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1055-danger-scale-danger-catalogue.generated.sql, 1061-danger-grounds-danger-catalogue.generated.sql, 1189-levers-cellar-danger-catalogue.generated.sql, 1209-newcomer-pace-danger-catalogue.generated.sql, 1217-pay-bands-coin-danger-catalogue.generated.sql, 1226-wickstead-from-ten-danger-catalogue.generated.sql, 1251-new-grounds-danger-catalogue.generated.sql, 1272-depth-four-danger-catalogue.generated.sql, 1280-two-grounds-danger-catalogue.generated.sql, 1296-six-grounds-danger-catalogue.generated.sql, 1333-bellstone-danger-catalogue.generated.sql, 1353-quick-cellar-danger-catalogue.generated.sql, 1431-junk-cut-danger-catalogue.generated.sql, 1602-wickstead-pay-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1602-wickstead-pay-danger-catalogue.generated.sql."
     },
     {
       "sig": "hr_danger_of(p_instance uuid)",
@@ -9812,7 +9853,8 @@
         "1303-six-grounds-ground-pay.generated.sql",
         "1337-bellstone-ground-pay.generated.sql",
         "1350-small-company-ground-pay.generated.sql",
-        "1530-ground-supply-cost.generated.sql"
+        "1530-ground-supply-cost.generated.sql",
+        "1603-climbing-hour.generated.sql"
       ],
       "live": {
         "md5": "fc71d7dccaabbae21cf1c03ec0ba3382",
@@ -9821,12 +9863,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "91722d368ec7985bfa87133dd46587f6",
-        "norm_len": 3200,
+        "md5": "28717bd84d91ef87b04975b7b7f8c03f",
+        "norm_len": 3570,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1060-gold-estimate-catalogue.generated.sql, 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1530-ground-supply-cost.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1060-gold-estimate-catalogue.generated.sql, 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql, 1603-climbing-hour.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1603-climbing-hour.generated.sql."
     },
     {
       "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -9921,7 +9963,8 @@
         "1303-six-grounds-ground-pay.generated.sql",
         "1337-bellstone-ground-pay.generated.sql",
         "1350-small-company-ground-pay.generated.sql",
-        "1530-ground-supply-cost.generated.sql"
+        "1530-ground-supply-cost.generated.sql",
+        "1603-climbing-hour.generated.sql"
       ],
       "live": {
         "md5": "06ae4c7251ebd4aac5639b198387077a",
@@ -9930,12 +9973,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "384f660c4b87713077128f4bdd7ff4e1",
-        "norm_len": 3209,
+        "md5": "50f00612675549408d97a50cd9a94685",
+        "norm_len": 3204,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1530-ground-supply-cost.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql, 1603-climbing-hour.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1603-climbing-hour.generated.sql."
     },
     {
       "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -9957,7 +10000,8 @@
         "1303-six-grounds-ground-pay.generated.sql",
         "1337-bellstone-ground-pay.generated.sql",
         "1350-small-company-ground-pay.generated.sql",
-        "1530-ground-supply-cost.generated.sql"
+        "1530-ground-supply-cost.generated.sql",
+        "1603-climbing-hour.generated.sql"
       ],
       "live": {
         "md5": "ae043bf746a989108a8b1a1e209585fe",
@@ -9966,12 +10010,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "02bbbbf07e59a9de7434bfc2d672c307",
-        "norm_len": 59400,
+        "md5": "902f05ec33b030ec76c34810dbcbe5f9",
+        "norm_len": 61750,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1530-ground-supply-cost.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql, 1603-climbing-hour.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1603-climbing-hour.generated.sql."
     },
     {
       "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -11090,6 +11134,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_hero_risk_for(p_user uuid, p_slot integer, p_hunt text)",
+      "name": "hr_hero_risk_for",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1587-friends-stay-grouped.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "7775849aae442fbb17c59ef64f4bb6c5",
+        "norm_len": 566,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1587-friends-stay-grouped.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1587-friends-stay-grouped.sql."
     },
     {
       "sig": "hr_hero_seed(p_user uuid, p_slot integer)",
@@ -13466,6 +13528,7 @@
         "1106-party-pending-start.sql",
         "1127-party-start-leaves-away.sql",
         "1183-boot-one-read.sql",
+        "1588-carry-on-with-friends.sql",
         "2026-10-25-party-invites.sql",
         "2026-10-27-core-bodies.sql",
         "2026-10-28-party-flow.sql",
@@ -13480,11 +13543,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "204cba4623cb405f72af046840508f6f",
-        "norm_len": 9752,
+        "md5": "f51378e26d00115e40c2de71ed1c65b2",
+        "norm_len": 10045,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1106-party-pending-start.sql, 1127-party-start-leaves-away.sql, 1183-boot-one-read.sql, 1588-carry-on-with-friends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1588-carry-on-with-friends.sql."
     },
     {
       "sig": "hr_hunt_party_sweep(p_limit integer)",
@@ -13508,8 +13572,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "063f8c6ed06075f702eb8c06478ec136",
-        "norm_len": 4419,
+        "md5": "50a4411a716595a2c3dd0a423f3d7e43",
+        "norm_len": 4456,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -16591,6 +16655,24 @@
       "agree": true
     },
     {
+      "sig": "hr_level_xp_in(p_xp bigint, p_pm integer)",
+      "name": "hr_level_xp_in",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1603-climbing-hour.generated.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "6c9daf38331132506aee3aefb539dbbc",
+        "norm_len": 778,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1603-climbing-hour.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1603-climbing-hour.generated.sql."
+    },
+    {
       "sig": "hr_life_hunt()",
       "name": "hr_life_hunt",
       "tracked_by": [
@@ -19218,6 +19300,24 @@
       "agree": true
     },
     {
+      "sig": "hr_party_lead_heir(p_leader uuid, p_user uuid)",
+      "name": "hr_party_lead_heir",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1587-friends-stay-grouped.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "bf3fdf370e3319f0a1a5d84054079236",
+        "norm_len": 356,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1587-friends-stay-grouped.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1587-friends-stay-grouped.sql."
+    },
+    {
       "sig": "hr_party_lead_of(p_party uuid)",
       "name": "hr_party_lead_of",
       "tracked_by": [
@@ -19250,8 +19350,8 @@
       ],
       "live": null,
       "replay": {
-        "md5": "55b97ebdb6c5beadd4c48d9cad7cc49e",
-        "norm_len": 1541,
+        "md5": "f3e4984848e857bce017fd69a56f820f",
+        "norm_len": 3414,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -19431,6 +19531,7 @@
       ],
       "touched_by": [
         "1112-party-notice-risk.sql",
+        "1587-friends-stay-grouped.sql",
         "2027-02-18-party-truth.sql"
       ],
       "live": {
@@ -19440,11 +19541,30 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "187032a37c2b11b9e0604dfd26225f2d",
-        "norm_len": 1329,
+        "md5": "2a92308c6f4315942d577fb3f9f4953c",
+        "norm_len": 1347,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1112-party-notice-risk.sql, 1587-friends-stay-grouped.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1587-friends-stay-grouped.sql."
+    },
+    {
+      "sig": "hr_party_notice_keep(p_kind text)",
+      "name": "hr_party_notice_keep",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1587-friends-stay-grouped.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "1425e037730bf0dbac6e0a03cc13968c",
+        "norm_len": 321,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1587-friends-stay-grouped.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1587-friends-stay-grouped.sql."
     },
     {
       "sig": "hr_party_notices_view(p_user uuid, p_slot integer)",
@@ -19457,6 +19577,7 @@
       "touched_by": [
         "1112-party-notice-risk.sql",
         "1115-far-pick-taken-back.sql",
+        "1587-friends-stay-grouped.sql",
         "2027-02-18-party-truth.sql"
       ],
       "live": {
@@ -19466,11 +19587,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "4a869f7ae0d68538e50283b3f54bac64",
-        "norm_len": 1314,
+        "md5": "4358ffc3cfc9a98adcc7f015f0de0d0a",
+        "norm_len": 1332,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1112-party-notice-risk.sql, 1115-far-pick-taken-back.sql, 1587-friends-stay-grouped.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1587-friends-stay-grouped.sql."
     },
     {
       "sig": "hr_party_nudge(p_user uuid, p_slot integer)",
@@ -21981,7 +22103,8 @@
         "1303-six-grounds-ground-pay.generated.sql",
         "1337-bellstone-ground-pay.generated.sql",
         "1350-small-company-ground-pay.generated.sql",
-        "1530-ground-supply-cost.generated.sql"
+        "1530-ground-supply-cost.generated.sql",
+        "1603-climbing-hour.generated.sql"
       ],
       "live": {
         "md5": "37902f06d5ffeead6ce6840258d69eec",
@@ -23177,6 +23300,24 @@
       "agree": true
     },
     {
+      "sig": "hr_social_quiet(p_user uuid)",
+      "name": "hr_social_quiet",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1586-friend-main-hero.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "a41666f9e738f89f6f45ebcec7b146cc",
+        "norm_len": 520,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1586-friend-main-hero.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1586-friend-main-hero.sql."
+    },
+    {
       "sig": "hr_social_resolve(p_target text)",
       "name": "hr_social_resolve",
       "tracked_by": [
@@ -23235,6 +23376,7 @@
       ],
       "touched_by": [
         "1534-friend-last-online.sql",
+        "1586-friend-main-hero.sql",
         "2026-10-25-social.sql",
         "2027-01-17-social-pass.sql"
       ],
@@ -23245,12 +23387,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0ea7c2ce48b6d9f5b71f0c18ac848f05",
-        "norm_len": 3040,
+        "md5": "fdb5112de9818bc20c64ea6b335869d5",
+        "norm_len": 2928,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1534-friend-last-online.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1534-friend-last-online.sql."
+      "why": "STAGED for the v0.3.38 release by 1534-friend-last-online.sql, 1586-friend-main-hero.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1586-friend-main-hero.sql."
     },
     {
       "sig": "hr_social_target(p_target text, OUT target_user uuid, OUT target_slot integer)",
@@ -24506,12 +24648,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5c9093a9a8c470e4cb206dda9157b55a",
-        "norm_len": 8477,
+        "md5": "aebd678b0ba6d143e3e11acdd9bd4309",
+        "norm_len": 8595,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1131-tally-terms-at-take.sql, 1133-tally-outgrown.sql, 1203-tally-own-take.sql, 1420-tally-lesson-free.sql, 1555-tally-daily-board.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1555-tally-daily-board.sql."
+      "why": "STAGED for the v0.3.38 release by 1131-tally-terms-at-take.sql, 1133-tally-outgrown.sql, 1203-tally-own-take.sql, 1420-tally-lesson-free.sql, 1555-tally-daily-board.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1555-tally-daily-board.sql."
     },
     {
       "sig": "hr_tally_claims_immutable()",

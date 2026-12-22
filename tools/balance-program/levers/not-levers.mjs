@@ -108,6 +108,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/gold-estimate.js#PAST_HOLD', why: 'a step past every hold (DANGER.stepMax): the row\'s own hold is read; display' },
   { at: 'src/core/gold-estimate.js#payPm', why: 'the three permilles a row holds; display' },
   { at: 'src/core/gold-estimate.js#estimate', why: 'the mean of four permilles (two hours, Level XP and gold); display' },
+  { at: 'src/core/gold-estimate.js#levelXpIn', why: 'a float epsilon that ends the walk through the hours table when the hour is spent; display, no fight, purse or clock reads it' },
   { at: 'src/core/trades.js#UH', why: 'a unit: micro-hours in an hour (the catalogue counts work in them)' },
   { at: 'src/core/trades.js#HOUR_MS', why: 'a unit: ms in an hour' },
   { at: 'src/core/trades.js#jobBound', why: 'the XP unit (worked ms x the XP factor permille over 10^6 is seconds of work): the rate is econ.trade-table' },

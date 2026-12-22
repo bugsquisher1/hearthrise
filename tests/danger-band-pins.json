@@ -266,12 +266,13 @@
    ]
   },
   "wickstead": {
-   "refStep": 80,
+   "refStep": 72,
    "floorStep": 35,
    "topStep": 190,
    "refKillsHead": 140,
    "refHeld": 125,
-   "coinPm": 15850,
+   "coinPm": 16900,
+   "hand": "the designer 2026-12-22 (new-player test): refStep 72, not the measured 80, and coinPm 16900, not 15850: the four made 0.87x to 0.92x the Thicket's gold at 10 to 13, so moving up lost gold. Now 1.01x to 1.03x its gold and 1.06x its Level XP. The monsters (formulaStep 70) and the hold stand",
    "print": "4adf71de4218811d",
    "verdict": "OPEN",
    "levels": {

@@ -212,6 +212,7 @@ import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows, rowIcon } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { TALLY_TEXT } from '../src/data/text/tally.js';
+import { BAG_TEXT } from '../src/data/text/bag.js';
 import { HEROES_TEXT } from '../src/data/text/heroes.js';
 import { HUD_TEXT } from '../src/data/text/hud.js';
 import { HUD as HUD_PT } from '../src/data/text/pt-BR/hud.js';
@@ -2332,6 +2333,8 @@ async function offerPrice(page, tag, fails) {
 }
 
 /* ── PH-44 ── The bag in a hunt: a picked piece's why in view beside its off Equip, on the line pinned to the sheet's foot. */
+/* the why a bow has beside the worn Iron Sword (src/shell/gear-gate.js huntSwapWords: hunt_weapon_type, wears 'sword') */
+const HUNT_SWORD_WHY = BAG_TEXT.hunt_weapon_only.replace('{type}', 'sword');
 async function huntBag(page, tag, fails) {
   if (!(await openKey(page, 'b', 'inventory'))) { fails.push('PH-44 [' + tag + '] CONTROL: B did not open the Inventory'); return; }
   await page.waitForTimeout(400);
@@ -2346,7 +2349,8 @@ async function huntBag(page, tag, fails) {
       body: { top: Math.round(b.top), bottom: Math.round(Math.min(b.bottom, innerHeight)) } };
   });
   if (!m.off) fails.push('PH-44 [' + tag + '] CONTROL: the bow\'s Equip is not off in a hunt ' + JSON.stringify(m));
-  else if (!/hunt/i.test(m.words) || !m.why || m.why.top < m.body.top - 1 || m.why.bottom > m.body.bottom + 1) fails.push('PH-44 [' + tag + '] the off Equip\'s why is not in the sheet: ' + JSON.stringify(m));
+  else if (m.words !== HUNT_SWORD_WHY) fails.push('PH-44 [' + tag + '] the off Equip\'s why is not the hunt\'s ("' + HUNT_SWORD_WHY + '"): ' + JSON.stringify(m));
+  else if (!m.why || m.why.top < m.body.top - 1 || m.why.bottom > m.body.bottom + 1) fails.push('PH-44 [' + tag + '] the off Equip\'s why is not in the sheet: ' + JSON.stringify(m));
 }
 
 /* ── PH-46 / 47 / 48 ── The fast-forward playtest's phone faults (2026-12-06, 750x342 and 667x375), in town. */
@@ -2986,7 +2990,9 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const vp of run('huntbag') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }] : []) { // PH-44
       const tag = tagOf(vp);
-      const o = await open(vp, HUNT, (env) => { env.inventory = Object.assign({}, ALPHA.inventory); for (const id of MATERIALS) env.inventory[id] = 3; });   // a long bag: the picked line pins
+      /* a long bag (the picked line pins), and the Iron Sword the rule names worn: without it the hero is unarmed in the hunt and the why is
+         another rule's (bag.hunt_weapon_town) */
+      const o = await open(vp, HUNT, (env) => { env.inventory = Object.assign({}, ALPHA.inventory); for (const id of MATERIALS) env.inventory[id] = 3; env.equipment = Object.assign({}, ALPHA.equipment); });
       if (!o.up) { fails.push('PH-44 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
       await huntBag(o.page, tag, fails);
       await shot(o.page, 'hunt-bag-' + tag);

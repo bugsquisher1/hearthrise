@@ -96,9 +96,9 @@ end $fn$;
 do $mig$
 declare r record; v_def text; v_sig text; v_done boolean;
 begin
-  for v_sig in select unnest(array['hr_trade_open_of(uuid,integer,text)', 'hr_trade_quotes_of(uuid,integer,text)', 'hr_trade_job_quote(uuid,integer,text,integer)',
-                                   'hr_trade_job_start(integer,text,integer,bigint,uuid)', 'hr_work_view(uuid)']) loop
-    v_def := replace(pg_get_functiondef(('public.' || v_sig)::regprocedure), chr(13), '');
+  foreach v_sig in array array['public.hr_trade_open_of(uuid,integer,text)', 'public.hr_trade_quotes_of(uuid,integer,text)', 'public.hr_trade_job_quote(uuid,integer,text,integer)',
+                                   'public.hr_trade_job_start(integer,text,integer,bigint,uuid)', 'public.hr_work_view(uuid)'] loop
+    v_def := replace(pg_get_functiondef(v_sig::regprocedure), chr(13), '');
     v_done := strpos(v_def, 'WORK-TOOLS (1523') > 0;
     continue when v_done;
     for r in select * from (values
@@ -183,7 +183,7 @@ $o$, $n$  if v_w is null then return null; end if;
 $n$),
       ('hr_work_view(uuid)', 1, $o$jsonb_build_object('life_ms', t.life_ms, 'price',$o$,
        $n$jsonb_build_object('life_ms', t.life_ms, 'made_life_ms', (select max(m.life_ms) from public.hr_trade_tools m), 'price',$n$)
-    ) x(sig, n, was, now_) where x.sig = v_sig loop
+    ) x(sig, n, was, now_) where 'public.' || x.sig = v_sig loop
       if (length(v_def) - length(replace(v_def, r.was, ''))) <> r.n * length(r.was) then
         raise exception 'PIN: % no longer holds "%" % time(s); re-derive §3', v_sig, left(btrim(r.was), 60), r.n; end if;
       v_def := replace(v_def, r.was, r.now_);

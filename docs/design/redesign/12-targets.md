@@ -2085,7 +2085,7 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 | Tower first clears, Floors 10 to 40 | 145,600 | 36,400 |
 | New gear on sale | none | 168,000 (two rings and one pair of earrings a hero) |
 
-**Measured** (the real rows over the Level 10 jewelry, Mosslight Glade, a Level 17 four, 3 h, 10 seeds): 58,781 to 61,754 XP an hour a head, +5.1% (each side within 600), held step 75.7 to 80.3, no death either way.
+**Measured** (the real rows over the Level 10 jewelry, Mosslight Glade, a Level 17 four, 3 h, 40 seeds, on v0.3.37's armor rules): 58,622 to 61,056 XP an hour a head, +4.2% (error 0.7), no death either way. The fighters wore Flint, Sickle and Anvil Studs, the casters Bellows, Sickle and Lantern Drops.
 
 **Ruled.** (1) A landing's first clear pays an account once, every landing, at the same amounts (`1591`). It is paid in the name of the hero whose record lands first, so one hero's card shows it. (2) Five Level 15 pieces at item Level 25, perk tier 2, 14,000 gp each: Flint (Keen), Sickle (Follow-through), Bellows (Surge) Rings, Anvil Studs (Steady), Lantern Drops (Focus). No cloak: the Shop sells no tier cloak, and a Level 15 one would beat the Glade's Level 22 drop. (3) Next buy names the slot and its perks, never one piece, since the pick is the player's. The one-press party outfit does not buy them for the same reason.
 

@@ -1835,7 +1835,8 @@ const MUTANTS = [
   /* T9 the whole shelf: across shelves the cheapest the purse covers, never the shelf order; the deed's gates;
      the hero slot from the account section; a refill only after a hunt out of stamina */
   { test: 'T9', file: NEXT, from: "  fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));\n", to: '' },
-  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows,", to: "const SHELF = Object.freeze([weaponRows, roomRows, chestRows," },
+  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([weaponRows, perkRows, roomRows, deedRows, chestRows,", to: "const SHELF = Object.freeze([weaponRows, perkRows, roomRows, chestRows," },
+  { test: 'T12c', file: NEXT, from: "fitsLevel(ITEMS[id], level)) && !c.ids.some((id) => inBag(o, id)));", to: "fitsLevel(ITEMS[id], level)));" },
   { test: 'T9', file: NEXT, from: "if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];", to: 'if (!c) return [];' },
   { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null,", to: 'refill: huntBlockOf(cs),' },
   /* GOLD WALKS THE BANDS (designer 2026-12-11, lane/gold-economy): small change, the Saving for row, the late shelf and its gates */

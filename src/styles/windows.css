@@ -1656,7 +1656,7 @@
    picked one outlined in gold, like the Hearth's powders), the picked skill's quote as a short ledger, and the one press
    stuck to the window's foot. ── */
 .tw-train [hidden] { display: none; }
-.tw-train .hs-sub { margin-top: 12px; }
+.tw-train .hs-sub, .gw-mount .hs-sub { margin-top: 12px; }
 .tw-lead { margin: 2px 0 10px; font-size: var(--t-body); line-height: 1.4; color: var(--ink); }
 .tw-line { margin: 0 0 2px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .tw-line:empty { display: none; }

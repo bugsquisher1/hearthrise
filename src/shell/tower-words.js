@@ -115,6 +115,7 @@ export function towerRefusal(r) {
   if (r.error === 'party_hunting') return t('tower.off_party_hunting');
   if (r.error === 'hunt_open' || r.error === 'activity_running' || r.error === 'in_hunt') return t('tower.off_hunting');
   if (r.error === 'no_key') return t('tower.off_no_key');
+  if (r.error === 'short_cinders') return t('tower.stoke_short');
   if (r.error === 'week_limit' && num(r.limit)) return t('tower.off_week', { max: r.limit });
   if (r.error === 'chest_not_ready') return t('tower.not_ready');
   return null;

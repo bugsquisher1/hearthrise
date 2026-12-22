@@ -542,7 +542,7 @@ These win over any older word in this guide.
 - Announcement: "Drinks are on [Hero]! A round for everyone in Havora!" An announcement in the town's own voice may use exclamation marks.
 - Powders: **Emberdust** (red), **Frostsalt** (white) and **Verdant Ash** (green), not Cinnabar, Quicklime and Borax (owner, 05:54 UTC). Built for v0.3.37. Portuguese: Pó de Brasa, Sal Gélido, Cinza Verdejante. Polish: Pył Żaru, Mroźna Sól, Zielony Popiół. The ids in code stay `cinnabar`, `quicklime` and `borax`. The Quicklime Wight and the Lime Kilns keep their names: there, quicklime is the real thing.
 
-### Early game (owner's review, 13:46 UTC)
+### Early game (owner's reviews, 13:46, 15:47 and 15:49 UTC; approved for building 16:21 UTC)
 
 These win over any older word in this guide.
 
@@ -551,12 +551,26 @@ These win over any older word in this guide.
 | You've outgrown this hunting ground. | Ground outgrown at Level 5 | A sentence: the hunt ended at the ground's maximum Level. The number stays in Maximum Level. |
 | Equip an Upgrade | Equip 1 better piece | For one upgrade. With a count, Equip Upgrades (3). |
 | Receive a Blessing | Blessed | The objective only. The status on a hero stays Blessed. |
-| Next Hunting Ground | Next ground | Full term |
+| Recommended Hunt | Next ground, Next Hunting Ground | |
 | Idle in Havora | In town, idle | The hero's real location fills the name. |
 | Item Details | More | Only where that is what it opens. |
 | Hunt Loot | This Hunt | Heading of the loot list |
 | 14 / 100 Slots | Slots 14 / 100 | Count first |
 | No party messages yet. | No messages yet | The party tab. Other tabs name their own channel. |
+| You're ready for a greater challenge. | (first hunt only) | The first hunt only. Later hunts keep "You've outgrown this hunting ground." |
+| 4 Levels Gained | Levels gained as a sentence | 1 Level Gained for one |
+| View Statistics | (none) | Button |
+| Rewards Claimed Today | (none) | The Tasks list says Rewards Claimed. Hunting tasks pay automatically, so never write Ready to Claim or a Claim button for them. |
+| gp/h | gp an hour |  |
+| Hero Level, Melee Skill | Level, Melee beside each other | Where both stand together and could be confused |
+| Heroes Available; button Recruit Heroes | Recruits Available |  |
+| Giant Rats Defeated | Kill count with no name | The creature, plural, then Defeated |
+| Need 140 More gp | Need 140 more | The reason beside a button. As a label and value it stays Gold Needed. |
+| Send a message to Global... | Message everyone… | Names the channel |
+| 214 Players Online | 214 online | In the game only. Sign-in shows no count. |
+| Free Until Level 30 | Free below Level 30 | Blessings |
+
+Not the owner's own words, but in the design they approved: the task groups are Suggested Actions, Hunting Tasks and Completed. A paid task and an opened Daily Cache read Claimed, an unopened cache Not Claimed.
 
 Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 

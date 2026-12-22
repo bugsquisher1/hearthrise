@@ -46,8 +46,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    SPARE MANA LAST (lane/playtest-fixes, 2026-12-06, fast-forward playtest P1-3): 1168-talents-spare-road-catalogue, a bar move held back for
    spare mana walked after the bar's others (a mage: Fireball first).
    THE OPEN MOVE FIRST (lane/v0324-fix-gear, 2026-12-18): 1351-talents-open-move-first-catalogue, the first road is never a move with an
-   unlock Level (a club: Power Strike before Turning Cut, locked until Melee 5). */
-export const OUT_NAME = '1351-talents-open-move-first-catalogue.generated.sql';
+   unlock Level (a club: Power Strike before Turning Cut, locked until Melee 5).
+   OWN WEAPON FIRST (lane/talents-anywhere-path, 2026-12-21 owner report): 1492-talents-own-road-first-catalogue, a weapon's own countries'
+   roads before any other's (a sword: Flame Strike and Parry before the Club's Turning Blow; two axes: Gash before it). */
+export const OUT_NAME = '1492-talents-own-road-first-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const PLANS = Object.freeze(['party', 'solo']);
 
@@ -137,7 +139,8 @@ export function buildSql(r) {
 --   hr_talent_nodes        ${r.nodes.length} nodes (the whole map: the Great Hearth, seven countries, nine borders)
 --   hr_talent_options      ${r.options.length} options, each lent move with the Level it opens at
 --   hr_talent_suggest      ${r.suggest.length} steps of "Spend as suggested" (${r.open.length} disciplines x ${PLANS.join(', ')}), never a vow; the roads of
---                          the moves each weapon's default bar casts first, led by one with no unlock Level, one held back for spare mana last of them (src/core/talents.js roadsFor), then the rest in map order
+--                          each weapon's own countries first, then the rest; in each the moves its default bar casts first, one held back for spare mana last of them, then map order;
+--                          led by a road with no unlock Level (src/core/talents.js roadsFor)
 --   hr_talent_open         ${r.open.length} open roads, hr_talent_disciplines ${r.disciplines.length} role keys
 -- HELD: ${r.held.length} rules the engine plays as nothing yet (src/core/talents.js heldRules; 0 steps, listed so a live switch is a decision):
 ${heldText}

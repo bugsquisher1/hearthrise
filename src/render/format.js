@@ -101,6 +101,7 @@ const AT_TIME = inLang(() => new Intl.DateTimeFormat(whenLocale(), { hour: 'nume
 const AT_DAY = inLang(() => new Intl.DateTimeFormat(whenLocale(), { weekday: 'short' }));
 const AT_DAY_LONG = inLang(() => new Intl.DateTimeFormat(whenLocale(), { weekday: 'long' }));
 const AT_DATE = inLang(() => new Intl.DateTimeFormat(whenLocale(), { month: 'short', day: 'numeric' }));
+const AT_DAY_FULL = inLang(() => new Intl.DateTimeFormat(whenLocale(), { month: 'long', day: 'numeric', year: 'numeric' }));
 const DAY_MS = 86400000;
 const dayKey = (ms) => { const d = new Date(ms); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
 
@@ -116,6 +117,9 @@ export function localWhen(atMs, nowMs, long = false) {
   return AT_DATE().format(atMs) + ' ' + time;
 }
 
+/** A server instant's day in the player's own clock: "December 20, 2026". */
+export const localDay = (atMs) => (ok(atMs) ? AT_DAY_FULL().format(atMs) : DASH);
+
 /** 0..1 → "62%". */
 export function pct(f) { return ok(f) ? Math.round(Math.max(0, Math.min(1, f)) * 100) + '%' : DASH; }
 
@@ -126,3 +130,6 @@ export function chance(f) {
   if (p === 0) return '0%';
   return p < 0.01 ? say('under 0.01%') : dec(Number(p.toPrecision(2))) + '%';
 }
+
+/** A length of time as the new HUD writes it: 9h 42m, 42m (hoursWords, each number beside its unit). */
+export const shortTime = (ms) => hoursWords(ms).replace(/(\d)\s(?=[^\d\s])/g, '$1');

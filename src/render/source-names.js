@@ -133,6 +133,18 @@ export function groundTraits(huntId) {
   return names;
 }
 
+/* item slot -> the ids of the Traits a Rare of it may roll on an open ground, by name */
+const BY_SLOT = new Map();
+/** The Traits a Rare piece of equip slot `slot` may carry, as ids sorted by name (a piece Wanted's choices); [] for a slot none roll on. */
+export function slotTraits(slot) {
+  if (BY_SLOT.has(slot)) return BY_SLOT.get(slot);
+  const live = new Set(Object.values(OPEN_GROUNDS).filter((g) => g && Object.hasOwn(DANGER_GROUNDS, g.id) && DANGER_GROUNDS[g.id].maxRank >= 1).map((g) => g.id));
+  const ids = Object.freeze(Object.keys(TRAITS).filter((id) => TRAITS[id].slot === slot && live.has(TRAITS[id].source))
+    .sort((a, b) => String(nameOf(a)).localeCompare(String(nameOf(b)))));
+  BY_SLOT.set(slot, ids);
+  return ids;
+}
+
 const spelled = (id) => { const s = String(id).replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
 
 /** The name of `id`, else the id spelled out ("Frozen ground"), never blank. */

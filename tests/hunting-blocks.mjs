@@ -78,16 +78,11 @@ const quote = (db) => one(db, "select public.hr_time_quote($1, 0, 'hunt')", [UID
 const session = async (db, sid) => (await q(db, `select end_reason, floor(extract(epoch from ended_at) * 1000)::bigint::text as ended,
     floor(extract(epoch from hunt_from) * 1000)::bigint::text as from_ms from public.hunt_sessions where id = $1`, [sid]))[0];
 
-/* The whole day is judged here, so this hero keeps none of it (hunt-sessions.js STAMINA_KEEP; tests/stamina-keep.mjs holds the keep). Picked in
-   town: the setup is frozen at Enter. */
-const keepNone = (db) => () => db.query(`insert into public.player_action_sets (user_id, slot, preset, name, slots, options)
-  values ($1, 0, public.hr_hunt_active_set($1, 0), 'Hunt', '[]', '{"stamina_keep": 0}')
-  on conflict (user_id, slot, preset) do update set options = player_action_sets.options || '{"stamina_keep": 0}'`, [UID]);
 /* A free hero hunting on the fixture ground, entered `minutesAgo` ago, its pool rested full at the hunt's start (stamina_ms 0 rested
    11 h, so the pool is whatever the cap is: the day the catalogue rules, not a number this test types). */
 async function freeHunter(db, M, minutesAgo, premium = false) {
   await db.query("update public.hr_flags set enabled = $1 where key = 'beta_premium'", [premium]);
-  const h = await H.hunter(db, M, { ...H.STRONG, level: LEVEL, minutesAgo, inv: { cooked_shrimp: 400 }, bag: [{ item: 'cooked_shrimp', qty: 300 }], gold: 1000000, beforeEnter: keepNone(db) });
+  const h = await H.hunter(db, M, { ...H.STRONG, level: LEVEL, minutesAgo, inv: { cooked_shrimp: 400 }, bag: [{ item: 'cooked_shrimp', qty: 300 }], gold: 1000000 });
   await db.query(`update public.player_state set stamina_ms = 0, stamina_at = (select hunt_from - interval '11 hours' from public.hunt_sessions where id = $2)
                    where user_id = $1 and slot = 0`, [UID, h.sid]);
   return h;

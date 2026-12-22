@@ -92,11 +92,13 @@ import { runUnlockBuy } from './unlock-buy.js';
 import { runTrophyClaim } from './trophy-claim.js';
 import { runCompanyWear } from './company-wear.js';
 import { runSheet } from './character-sheet.js';
+import { runTalentTest } from './talent-test.js';
 import { runEquip } from './equip.js';
 import { runEat } from './eat.js';
 import {
   runMarketList, runMarketCancel, runMarketBuy, runMarketBrowse, runMarketItem, runMarketMine,
   runMarketPieceList, runMarketPieceBuy, runMarketPieces,
+  runMarketWantPlace, runMarketWantPiecePlace, runMarketWantCancel, runMarketWants, runMarketPieceWants,
 } from './market.js';
 import { runGmStop } from './gm-stop.js';
 import { withCors } from './cors.js';
@@ -585,6 +587,18 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
       return await reply(out.body, out.status);
     }
 
+    /* ── TEST A TALENT BUILD (./talent-test.js) ─────────────────────────────
+       The slot and the draft. Practice fights on the one combat engine over server state; nothing is written but the rate counter. */
+    if (intent.verb === 'talent_test') {
+      const out = await runTalentTest({
+        exec,
+        user,                       // the VERIFIED subject, never a body field
+        slot,
+        draft: intent.draft,
+      });
+      return await reply(out.body, out.status);
+    }
+
     if (intent.verb === 'sheet') {
       const out = await runSheet({
         exec,
@@ -635,6 +649,27 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
     }
     if (intent.verb === 'market_pieces') {
       const out = await runMarketPieces({ exec, user, slot, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    /* WANTED ORDERS (lane/market-wanted-server; 1457-market-wanted.sql): the same literal hand-over, the `market` object only. */
+    if (intent.verb === 'market_want_place') {
+      const out = await runMarketWantPlace({ exec, user, slot, intentId: intent.intentId, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    if (intent.verb === 'market_want_piece_place') {
+      const out = await runMarketWantPiecePlace({ exec, user, slot, intentId: intent.intentId, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    if (intent.verb === 'market_want_cancel') {
+      const out = await runMarketWantCancel({ exec, user, slot, intentId: intent.intentId, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    if (intent.verb === 'market_wants') {
+      const out = await runMarketWants({ exec, user, slot, market: intent.market });
+      return await reply(out.body, out.status);
+    }
+    if (intent.verb === 'market_piece_wants') {
+      const out = await runMarketPieceWants({ exec, user, slot, market: intent.market });
       return await reply(out.body, out.status);
     }
 

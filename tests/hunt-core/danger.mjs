@@ -474,7 +474,10 @@ const CASES = {
       if (JSON.stringify(got.slice(0, own.length)) !== JSON.stringify(own)) return m + '\'s own rows moved on the wing';
       if (JSON.stringify(got.slice(own.length)) !== JSON.stringify(wing.drops)) return m + ' on the wing carries ' + (got.length - own.length) + ' of the ground\'s ' + wing.drops.length + ' rows';
     }
-    if (M.cs.huntPlayOf('muster_barrows', null).monsters !== null) return 'a ground with no rows of its own reads a changed table';
+    /* (lane/hunt-drops-3) every open ground now carries its sealed cache (1438), so the bare ground is any one with no rows of its own */
+    const bare = 'hobbs_fell';
+    if ((M.grounds.HUNT_GROUNDS[bare].drops || []).length) return 'CONTROL: ' + bare + ' has rows of its own now: name another bare ground';
+    if (M.cs.huntPlayOf(bare, null).monsters !== null) return 'a ground with no rows of its own (' + bare + ') reads a changed table';
     return null;
   },
   pay(M) {

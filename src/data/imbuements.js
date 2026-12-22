@@ -9,8 +9,8 @@
 // step bench may take a ground's part (src/data/drop-hours.js made.part). A part no row names is Junk in the bag and sells (the bag's
 // rule, src/shell/bag-model.js plannedUse). The old `imbue: { kind, tier }` field promised an imbuement every part would feed; the
 // redesign makes imbuements a sample of rows instead, each a trade between two grounds (21 D-12).
-// The first grounds' parts below feed no imbuement row: under Level 45 an imbuement is worth under a quarter of a step after the ramp
-// (src/data/power-ledger.js ramp), so these parts are gold for a new player.
+// Five of the first grounds' parts below make the first five imbuements, half the size of a later one (imbue-rules.js IMBUE.openBand,
+// lane/hunt-drops-2). The rest are still gold for a new player.
 //
 // ART: each id has its own 32x32 pixel icon at assets/icons-bundle/pixel/items/<id>.png
 // (tests/pixel-icons.mjs: palette-locked, unique, no shared art).

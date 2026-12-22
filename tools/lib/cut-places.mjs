@@ -60,6 +60,9 @@ export const EXEMPT = {
   'hr_faction_company_claims.piece_id': 'a faction outfit piece (hr_faction_outfits), not an hr_items id',
   'hero_tally_claims.item_id': 'a paid claim\'s record (the day\'s count reads it), never a credit',
   'hero_tally_claims.task_id': 'a paid claim\'s record, never a credit',
+  'hero_tally_claims.cache_item': 'a paid claim\'s record of its sealed cache (one a hero a day is counted from it), never a credit',
+  'hero_tally_tasks.cache_item': 'the sealed cache a held task pays (1555-tally-daily-board.sql): the claim reads it through hr_items, so a cache cut '
+    + 'since the take is never paid and the task still pays its gold and pick (tests/cut-sweep.mjs CS-TALLY)',
   'hero_tally_given.item_id': 'the pieces a hero was given, read only to skip them in the next pick: a cut id there skips nothing',
   'hero_tally_given.task_id': 'the given piece\'s task, a record',
   'hero_tally_asks.task_id': 'an ask names a task; its answer takes it through hr_tally_take, whose hr_tally_blocker refuses a task the catalogue no longer has (unknown_task)',
@@ -94,6 +97,10 @@ export const EXEMPT = {
   'hr_kill_credit_log.target': 'a monster; the kill credit\'s audit log, never a credit',
   'hr_tick_shadow.would_items': 'a shadow settle\'s would-be numbers, never applied',
   'hr_tick_probe.input': 'a probe\'s recorded input, never applied',
+  'cache_offers.item_id': 'the sealed cache an open consumed (1438-ground-caches.sql): read only for the pick\'s journal and its Trait piece\'s '
+    + 'ground, never credited; the offer a pick takes goes through hr_apply, which refuses an unknown item',
+  'market_wanted.item_id': 'a Wanted order names the item it buys (1457-market-wanted.sql): a fill moves only goods a seller holds (a cut item\'s '
+    + 'are deleted by the held block), and hr_market_expire refunds the held gold of an item order whose item is no longer listable',
 };
 
 /** Every classified column, `table.column` -> disposition. */

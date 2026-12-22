@@ -182,11 +182,7 @@ const nowMs = async (db) => Number(await one(db, 'select floor(extract(epoch fro
 const HUID = () => H.UIDS[0];
 async function freeHunter(db, M, minutesAgo) {
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
-  const h = await H.hunter(db, M, { ...H.STRONG, level: 25, minutesAgo, inv: { cooked_shrimp: 400 }, bag: [{ item: 'cooked_shrimp', qty: 300 }], gold: 1000000,
-    /* the day runs its stamina dry: no Stamina to keep (1399-stamina-keep.sql; frozen at Enter, as hunting-blocks keepNone) */
-    beforeEnter: () => db.query(`insert into public.player_action_sets (user_id, slot, preset, name, slots, options)
-      values ($1, 0, public.hr_hunt_active_set($1, 0), 'Hunt', '[]', '{"stamina_keep": 0}')
-      on conflict (user_id, slot, preset) do update set options = player_action_sets.options || '{"stamina_keep": 0}'`, [HUID()]) });
+  const h = await H.hunter(db, M, { ...H.STRONG, level: 25, minutesAgo, inv: { cooked_shrimp: 400 }, bag: [{ item: 'cooked_shrimp', qty: 300 }], gold: 1000000 });
   await db.query(`update public.player_state set stamina_ms = 0, stamina_at = (select hunt_from - interval '11 hours' from public.hunt_sessions where id = $2)
                    where user_id = $1 and slot = 0`, [HUID(), h.sid]);
   return h;

@@ -175,7 +175,7 @@ export class SocialSession {
   _clanWord(w) {
     if (this._dead || !w) return;
     this.clanWords += 1;
-    if (w.kind === 'removed') this.chat.refresh();
+    if (w.kind === 'removed' || w.kind === 'accepted') this.chat.refresh();   // accepted: this account is in a clan now, so the Clan tab comes
     if (w.kind === 'invite' && w.clanId) this.clanInvites.add(w.clanId);
     for (const fn of Array.from(this._clanFns)) { try { fn(w); } catch (e) { console.error('[social] a clan listener failed', e); } }
   }

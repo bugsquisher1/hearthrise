@@ -41,6 +41,7 @@ import { STANCE_IDS } from './danger-sections.js';
 import { t } from '../data/player-text.js';
 import { heroVitalsOf } from './character-sections.js';
 import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
+import { TOWN_NAME } from '../data/world/town/plan.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -203,7 +204,7 @@ export function assignmentOf(cs) {
   /* a hero at a job (09 4.17): its pointer is idle and the server refuses every other start, so the job is what it is doing */
   const job = !st.active_kind || st.active_kind === 'idle' ? openJobOf(cs) : null;
   if (job) return { kind: 'busy', where: null, text: job.due ? t('work.doing_due', { name: job.name }) : t('work.doing', { name: job.name }) };
-  if (!st.active_kind || st.active_kind === 'idle') return { kind: 'idle', where: null, text: t('link.in_town_idle') };
+  if (!st.active_kind || st.active_kind === 'idle') return { kind: 'idle', where: null, text: t('link.in_town_idle', { town: TOWN_NAME }) };
   const what = townActivityWords(st) || String(st.active_kind).replace(/_/g, ' ');
   return { kind: 'busy', where: null, text: t('link.in_town', { what }) };
 }

@@ -572,11 +572,11 @@ async function wordsArm() {
     const at = (go, ...states) => I.planOf({ go, gold: 0, heroes: states.map((state, slot) => ({ slot, state, name: 'H' + slot, hunt: CELLAR })) });
     const said = [S.carryGoWords(at(3, 'go', 'go', 'go', 'no')), S.carryGoWords(at(3, 'go', 'parked', 'go', 'go')), S.carryGoWords(at(4, 'go', 'go', 'go', 'go')),
       S.carryGoWords(at(3, 'go', 'go', 'go', 'busy')), S.carryGoWords(at(3, 'go', 'go', 'go', 'no'), [3]), S.carryGoWords(at(1, 'go')), S.carryGoWords(null)];
-    if (said.join('|') !== 'Carry on (3 of 4)|Carry on (3 of 4)|Carry on|Carry on|Carry on|Carry on|Carry on') bad.push('CO-WORDS the press reads ' + JSON.stringify(said));
+    if (said.join('|') !== 'Continue (3 of 4 Heroes)|Continue (3 of 4 Heroes)|Continue|Continue|Continue|Continue|Continue') bad.push('CO-WORDS the press reads ' + JSON.stringify(said));
     const plan = at(3, 'go', 'go', 'go', 'no'), hero = { slot: 0, read: () => undefined };
     const ctx = { character: hero, peers: () => [hero], account: { characters: () => [hero], character: () => null, server: { rpc: async () => ({ ok: true, body: { ok: true, go: 3, gold: 0, heroes: plan.heroes } }) } } };
     await new Promise((done) => S.followCarry(ctx, done, true));
-    if (S.carryPressOf(ctx).label !== 'Carry on (3 of 4)') bad.push('CO-WORDS the card\'s press reads ' + JSON.stringify(S.carryPressOf(ctx)));
+    if (S.carryPressOf(ctx).label !== 'Continue (3 of 4 Heroes)') bad.push('CO-WORDS the card\'s press reads ' + JSON.stringify(S.carryPressOf(ctx)));
     /* ...AND WHERE IT SENDS WHOM (QoL audit 2026-12-18: four heroes sent off, no ground named): one ground once, the one who stays unnamed */
     if (!/^H0: Mill Cellar \(Steady\)\. /.test(S.carryPressOf(ctx).to) || S.carryToWords(plan) !== 'H0, H1 and H2: Mill Cellar (Steady)' || S.carryToWords(at(0, 'no', 'busy')) !== '') bad.push('CO-WORDS the card\'s press names no ground: ' + JSON.stringify(S.carryPressOf(ctx)));
   }
@@ -1236,7 +1236,7 @@ async function controlsArm(db, M) {
        one press, no hunt without one): a job's end starts nothing; the plan waits for Carry on, and the answer's line says so. */
     const PT = await imp('src/render/player-text.js');
     const said = PT.t('hunts.plan_saved', { ground: 'Mill Cellar' });
-    if (!/Carry on/.test(said)) bad.push('CO-CONTROLS the plan\'s answer does not say what starts it: ' + JSON.stringify(said) + ' (QA 16: the player waited for the job\'s end to start it)');
+    if (!/\bContinue\b/.test(said)) bad.push('CO-CONTROLS the plan\'s answer does not say what starts it: ' + JSON.stringify(said) + ' (QA 16: the player waited for the job\'s end to start it)');
     const job = await tradeJobOf(db, A, 1);
     if (!job) bad.push('CO-CONTROLS HARNESS: no trade job would start for hero 1');
     else {
@@ -1978,7 +1978,7 @@ const MUTANTS = [
     '  const planned = plannedBeside(account, peers);', '  const planned = [];'] },
   /* QA pass 16 item 4: "Set as next hunt" during a job, and the player waited for the job's end to start it */
   { name: 'the plan\'s answer does not say what starts it (QA 16)', arm: 'controls', want: /^CO-CONTROLS the plan's answer/, src: ['src/data/text/hunts.js',
-    "  plan_saved: 'Next hunt: {ground}. It starts when you press Carry on.',", "  plan_saved: 'Next Start: {ground}',"] },
+    "  plan_saved: 'Next hunt: {ground}. It starts when you press Continue.',", "  plan_saved: 'Next Start: {ground}',"] },
   /* EVERY START PACKS WHAT THE HERO'S OWN ENTER PACKS (1107-start-packs-the-bag.sql) */
   { name: 'the One Start packs the last hunt\'s lines (the QA bug: recruits carry nothing)', arm: 'carry', want: /^CO-CARRY (closed|viewed)\/carry: Bryn/, fn: FN.press,
     find: '      v_bag := public.hr_hunt_saved_bag(v_uid, v_slot);\n',

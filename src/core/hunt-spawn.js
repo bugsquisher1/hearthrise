@@ -8,7 +8,6 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNT_ROLES, roleForWeapon, disciplineOf } from '../data/hunt-roles.js';
-import { STAMINA_KEEP } from '../data/hunt-sessions.js';
 import { disciplineAbilities, ABILITIES } from '../data/abilities.js';
 import { makeUnit, makeWorld } from './hunt/world-state.js';
 import { spawnPack, pullLeader, PHASE } from './hunt/pull-cycle.js';
@@ -113,8 +112,6 @@ export function heroSetup(o) {
        for every member (hr_hunt_instance_read `leave_together`); anything but an explicit true is off, so an
        engine reading a server that does not carry it sends nobody home (combat-sim.js cascadeFrom). */
     leaveTogether: o.leaveTogether === true,
-    /* THE STAMINA ITS HUNTS LEAVE OVER, minutes (hunt-sessions.js STAMINA_KEEP): only the party leader's counts (combat-sim.js) */
-    staminaKeep: Number.isInteger(opt.stamina_keep) ? opt.stamina_keep : STAMINA_KEEP.default,
     /* THE GATHERING SHARE: stored, INERT until the gathering engine lands (hunt-sessions.js GATHER_SHARE). */
     gatherShare: Number.isInteger(opt.gather_share) ? opt.gather_share : 0, gatherInert: true,
     actionSet: pick('action_set', 'hunt'),

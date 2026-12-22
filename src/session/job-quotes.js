@@ -76,7 +76,7 @@ function lastOf(l, rows) {
   if (!r || !id(l.recipe)) return null;
   return { id: typeof l.id === 'string' ? l.id : null, recipe: l.recipe, trade: (rows.find((x) => x.id === l.recipe) || { trade: null }).trade, name: typeof l.name === 'string' ? say(l.name) : l.recipe, face: id(l.face), settledAt: ms(l.settled_at),
     end: typeof r.end === 'string' ? r.end : null, attempts: count(r.attempts) ?? 0, plain: count(r.plain) ?? 0, fine: count(r.fine) ?? 0,
-    master: count(r.master) ?? 0, returned: count(r.returned) ?? 0, refunded: count(r.refunded) ?? 0, xp: count(r.xp) ?? 0,
+    master: count(r.master) ?? 0, returned: count(r.returned) ?? 0, refunded: count(r.refunded) ?? 0, feeBack: count(r.fee_refund) ?? 0, xp: count(r.xp) ?? 0,
     sets: count(r.sets), out: count(r.out) ?? 1, took: placesOf(r.took), back: placesOf(r.back) };
 }
 

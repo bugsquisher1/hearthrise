@@ -3,7 +3,6 @@ export const HUNT_SESSIONS = {
   Details: 'Szczegóły',
   'Hunt again': 'Poluj znowu',
   'Left the hunt': 'Polowanie opuszczone',
-  'Home with stamina to spare': 'Powrót z zapasem wigoru',
   'Out of stamina': 'Koniec wigoru',
   "You're down to the gold you wanted to keep.": 'Zostało tylko złoto, które chcesz odłożyć.',
   'Bag full': 'Pełna torba',

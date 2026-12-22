@@ -40,13 +40,9 @@ import { RECRUITS } from './recruits.js';
 
 const style = (id, role, weapons, name, does, uses) => Object.freeze({ id, role, weapons: Object.freeze(weapons), name, does, uses });
 
-/* The lead line above the rows: the rule itself. The sword and shield are WORN, not in the bag (start-kit.js
-   START_EQUIPMENT). Every sentence ends: the line under it is the account's hero slots, the SERVER'S line (hero-create.js; QA audit
-   2026-11-18 N8: "Switch any time in town Hero slots: 1, buy 3 more, all 4 play at once" ran on, and its numbers were typed here). */
-export const HOW_YOU_FIGHT_LEAD = 'No classes. Every weapon is yours. The one in hand sets how this hero fights. Switch any time in town.';
-/* THE STARTING PURSE is every way's, so it is said once under the lead, never on one card (audit 2026-11-29 R-20: only the Wand's card said it).
-   The number is the kit's (start-kit.js START_CURRENCY), never typed here. */
-export const START_GOLD_LINE = 'You start with ' + START_CURRENCY.gold.toLocaleString('en-US') + ' gold.';
+/* The rule above the cards as rows (CLAUDE.md §11): [label key, value key] in src/data/text/heroes.js; the purse is the kit's number */
+export const HOW_YOU_FIGHT_ROWS = Object.freeze([['class', 'class_none'], ['role', 'role_by'], ['swap', 'swap_when']]);   // heroes.create_<k>
+export const START_GOLD = START_CURRENCY.gold;
 
 /* ── THE WEAPON PICK AT CREATION (GR-24; designer ruling D-1, review/05-designer-rulings.md sections 1.2 and 1.5) ──
    One card for each STARTER_SETS row (a new way to fight is one more row there and here). `does` and `uses` say what the way
@@ -59,15 +55,15 @@ export const START_GOLD_LINE = 'You start with ' + START_CURRENCY.gold.toLocaleS
    playtest 2026-12-06; tests/hero-creation.mjs H-C8). It names only what a way alone spends: arrows, mana and drinks. */
 const pick = (set, name, does, uses, more = {}) => Object.freeze({ set, name, does, uses: uses || null, tag: more.tag || null, mark: more.mark || null, cost: more.cost || null });
 export const STARTER_PICKS = Object.freeze([
-  pick('tank', 'Sword and shield', 'Holds monsters off the party', null),
+  pick('tank', 'Sword and Shield', 'Holds monsters off the party', null),
   /* the two up-close ways read apart (audit 2026-11-29 R-20: both cards said "Hits hardest, up close", and the Hatchets card named runes, which
      fuel spells only: src/data/hunt-roles.js SHOT_SKILL). Their own disciplines (src/data/abilities.js): two axes bleed, the club crushes. */
   pick('dual_axes', 'Hatchets', 'Up close, blows that bleed', null),
-  pick('club', 'Club', 'Up close, heavy crushing blows', null, { mark: 'Good first hero' }),
-  pick('ranger', 'Bow and crossbow', 'Shoots from range', 'Free Bronze Arrows'),
+  pick('club', 'Club', 'Up close, heavy crushing blows', null, { mark: 'Recommended' }),
+  pick('ranger', 'Bow and Crossbow', 'Shoots from range', 'Free Bronze Arrows'),
   /* the old line's "costs about 100 gold more than it earns" was a stub never measured on the wage (kit 0.2 to 0.3 of pay, 12-targets); no
      number is said until one is measured */
-  pick('mage', 'Wand and spellbook', 'Casts spells', 'Uses mana and drinks', {
+  pick('mage', 'Wand and Spellbook', 'Casts spells', 'Uses mana and drinks', {
     cost: 'Fireball uses Fire runes and some mana. Make runes in town, or buy them as you cast. A store rune is ' + CHARGE_SHEAF + ' casts.' }),
   pick('healer', 'Staff', 'Heals the party', 'Uses mana and drinks', {
     /* its heals are Water rune spells (abilities.js greater_mend); said like the wand's, never a bare "Uses runes" beside "Uses mana" (QA pass 8).
@@ -77,16 +73,16 @@ export const STARTER_PICKS = Object.freeze([
 /* Heroes two to four are RECRUITS (Tyler RD-Q6 a, 2026-11-22): their jobs are src/data/recruits.js RECRUITS.jobs, the server's to pick. */
 
 export const HOW_YOU_FIGHT = Object.freeze([
-  style('hold', 'tank', ['practice_sword', 'practice_shield'], 'Sword and shield',
+  style('hold', 'tank', ['practice_sword', 'practice_shield'], 'Sword and Shield',
     'Holds monsters off the party', null),
   /* Each name says the weapons the hero holds, by their item names (fresh-account play 11-13: this said "Two axes or a hammer"
      while the bag tip said "Hatchets or a club" over Practice Hatchets and a Practice Club). Ruling 4 (10-24) names the crush
      family Hammer; the starter item is still a Club, so the item's name wins here until the item is renamed. */
-  style('hit', 'melee_dps', ['practice_hatchets', 'practice_club'], 'Hatchets or a club',
+  style('hit', 'melee_dps', ['practice_hatchets', 'practice_club'], 'Hatchets or Club',
     'Hits hardest, up close', null),
-  style('shoot', 'ranger', ['practice_bow', 'practice_crossbow'], 'Bow or crossbow',
+  style('shoot', 'ranger', ['practice_bow', 'practice_crossbow'], 'Bow or Crossbow',
     'Shoots from range', 'Free Bronze Arrows'),
-  style('cast', 'mage', ['practice_wand', 'practice_spellbook'], 'Wand and spellbook',
+  style('cast', 'mage', ['practice_wand', 'practice_spellbook'], 'Wand and Spellbook',
     'Casts spells', 'Uses mana and drinks'),
   style('heal', 'healer', ['practice_staff'], 'Staff',
     'Heals the party', 'Uses mana and drinks'),

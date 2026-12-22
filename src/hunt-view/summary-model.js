@@ -54,7 +54,6 @@ export const END_WORDS = Object.freeze({
   bag_full: t('summary.end_bag_full'),
   rule: t('summary.end_rule'),
   stamina: t('summary.end_stamina'),
-  stamina_kept: t('summary.end_stamina_kept'),
   hours: t('summary.end_hours'),
   boss_time: t('summary.end_boss_time'),
   floor_time: t('summary.end_floor_time'),
@@ -134,7 +133,7 @@ export function endWords(reason, forfeit, by, hero, why, hunt) {
   if (forfeit !== true && hunt && Object.hasOwn(short, reason) && (roomOfHunt(hunt) || {}).kind === 'call') return short[reason];
   /* A GROUND OUTGROWN names the Level its hunt ends at (src/data/hunt-grounds.js endsAtLevel, the row the server's catalogue is generated from) */
   const ends = reason === 'outgrown' && hunt ? (groundOfHunt(hunt) || {}).endsAtLevel : null;
-  if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown', { level: ends });
+  if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown');
   return (forfeit === true && FORFEIT_WORDS[reason]) || END_WORDS[reason] || t('summary.end_plain');
 }
 
@@ -192,7 +191,9 @@ function countPairs(v) {
 }
 
 /* Gear a hero can wear (ammo is a supply), or a Rare row somewhere (the Hunts page's own test): the finds worth a line of their own. */
-const standout = (id) => { const it = ITEMS[id]; return !!(it && it.slot && it.slot !== 'ammo') || isRareItem(id); };
+const standout = (id) => { const it = ITEMS[id]; return !!(it && it.slot && it.slot !== 'ammo') || isRareItem(id) || isCache(id); };
+/* a sealed cache leads (blind player 2026-12-20: two barrels came and nothing said so; 1438-ground-caches.sql) */
+const isCache = (id) => !!(ITEMS[id] && ITEMS[id].type === 'cache');
 const each = (r) => (Number.isFinite(r.value) && r.count > 0 ? r.value / r.count : -1);
 
 /**
@@ -203,7 +204,7 @@ const each = (r) => (Number.isFinite(r.value) && r.count > 0 ? r.value / r.count
  * @returns {{item:string, count:number, value?:number|null}[]}
  */
 export function rankLoot(rows) {
-  return (rows || []).slice().sort((a, b) => (standout(b.item) - standout(a.item)) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
+  return (rows || []).slice().sort((a, b) => (Number(isCache(b.item)) - Number(isCache(a.item))) || (standout(b.item) - standout(a.item)) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
 }
 
 /** The gear and Rares in these rows, { item: count }: what the away stamp keeps of a hunt's finds. */
@@ -412,6 +413,8 @@ export function buildSummary(s, an, deaths, role, stop, line, report, roles) {
     lvFrom: line ? line.lvFrom : null, lvTo: line ? line.lvTo : null, ups: line ? line.ups : [],
     standing: line && Array.isArray(line.standing) ? line.standing : [],
     died: s.died, loot, supplies,
+    /* 1532-hunt-report-numbers.sql: the hero's own damage dealt, healing done and damage taken, and the creatures it had never killed before */
+    dealt: int(tl.dealt), healed: int(tl.healed), taken: int(tl.taken), first: Array.isArray(tl.first_kills) ? tl.first_kills : [],
     preset: s.preset, hoursLimit: s.hoursLimit, bag: s.bag, deaths,
     loss: lossLine({ hunt: s.hunt, reason: s.reason, fight: s.fight || null, role: role || null, roles: roles || null }),
     series: seriesLine(s.call || null),

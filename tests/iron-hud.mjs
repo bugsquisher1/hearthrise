@@ -1,0 +1,300 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/iron-hud.mjs — THE HUNTING HUD BEHIND ?ui=iron (owner 2026-12-21): the rules its widgets draw by.
+//
+//   node tests/iron-hud.mjs             the guard
+//   node tests/iron-hud.mjs --selftest  each check goes red on a planted defect
+//
+//   IH-1  the medallion: the hearth's five stages begin where the design says; health lies left, mana right, both from the bottom, and
+//         experience runs clockwise from the top
+//   IH-2  Show Loot: four picks in a ring, each showing what its name says; a value this build does not know shows everything
+//   IH-3  the loot feed: a stack found again moves to the foot, and another hunt's items leave
+//   IH-4  the dock: its windows in the drawn order, a window with no drawn icon last and never dropped, the groups kept
+//   IH-5  a length of time is written as the language brief writes it (2h 35m), in every language's shape
+//   IH-6  the sheet: every rule is scoped to the switch, and every picture it draws is in the repository and in the publish set
+//   IH-8  switch off, the Hunt Analyzer is today's: each section under its own tab (2026-12-22: the shared builder took the list's index as the
+//         tab, so every section was hidden for players)
+//   IH-9  the talent card rings the Talents socket in a dock that has one, and Character's icon only in a row without it (play-through
+//         2026-12-22 P1: the shell's ring sat on Character while the row ringed Talents)
+//   IH-10 an open pop-up of the bar stands over the panels beside it (play-through 2026-12-22 P1: Advanced Combat Settings under the Analyzer)
+//   IH-11 a panel the HUD sends to wait under a window (is-under-dock) is hidden whole: the sheet's "pieces stay visible" rule never beats it
+//         (play-through 2026-12-22 P2: the Analyzer under the Inventory or the Hunt Report still drew, half its title over their edge)
+//   IH-12 the hunt's coach card keeps its column beside a bar that clips it, narrowed (final play-through 2026-12-22 s14: at 1366 the controls
+//         sent it across the field)
+//   IH-13 the bar's groups (owner 2026-12-22, version A): an ability by its lane, food, drink and ammunition never in an ability slot, every
+//         one of the twenty slots shown once, a drop only inside its own group
+//   IH-14 a slot's state: a lock beats a cooldown, a cooldown beats a wait, a switched-off slot says so, a lock names the skill it needs
+//   IH-15 a supply shows the rule the engine uses next, and is low at ten or fewer: amber with a backup, red without
+//   IH-16 the use lines stand where the food, the drink and the fall back really happen, on the channel they belong to
+//   IH-17 a percent's press goes to the next five, never past 5 or 95
+//   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
+// Exit: 0 green · 1 a check failed · 2 harness error.
+// ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
+// ci-run: node tests/iron-hud.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/iron-hud.mjs --selftest
+// mutant-anchors: none — every mutant is planted in memory
+// ════════════════════════════════════════════════════════════════════════
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { HEARTH_STAGES, hearthStage, channelAt } from '../src/shell/widgets/iron-medal.js';
+import { groundLootOf, nextGroundLoot, showsOnGround } from '../src/hunt-view/ground-loot.js';
+import { isRareItem } from '../src/core/rare-items.js';
+import { GROUND_LOOT } from '../src/session/residue.js';
+import { ITEMS } from '../src/data/items.js';
+import { lootOrder } from '../src/shell/widgets/iron-feed.js';
+import { DOCK_ICONS, dockPlan } from '../src/shell/iron-dock.js';
+import { renderAnalyzer } from '../src/shell/widgets/analyzer.js';
+import { shortTime } from '../src/render/format.js';
+import { HUD_TEXT as enHud } from '../src/data/text/hud.js';
+import { IRONHUD_TEXT as enIron } from '../src/data/text/ironhud.js';
+import { HUD as ptHud } from '../src/data/text/pt-BR/hud.js';
+import { IRONHUD as ptIron } from '../src/data/text/pt-BR/ironhud.js';
+import { HUD as plHud } from '../src/data/text/pl-PL/hud.js';
+import { IRONHUD as plIron } from '../src/data/text/pl-PL/ironhud.js';
+import { PUBLISH } from '../tools/build-site.mjs';
+import { ringPlan } from '../src/shell/launcher-coach.js';
+import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
+import { coachBeside } from '../src/shell/hud-room.js';
+import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
+import { rowsHtml, slotState } from '../src/shell/widgets/iron-slots.js';
+import { unmetOf } from '../src/shell/widgets/iron-waits.js';
+import { supplyPlan, stepPct } from '../src/shell/widgets/iron-supplies.js';
+import { useLines } from '../src/shell/widgets/iron-bar.js';
+import { linePixels } from '../src/shell/widgets/iron-medal.js';
+
+/* the HUD's words: its rows of the shared table (ir_, ground_) and its own late table */
+const words = (hud, iron) => ({ ...hud, ...Object.fromEntries(Object.entries(iron).map(([k, v]) => ['ir_' + k, v])) });
+const en = words(enHud, enIron), pt = words(ptHud, ptIron), pl = words(plHud, plIron);
+
+const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const SHEET = readFileSync(join(ROOT, 'src', 'styles', 'iron-hud.css'), 'utf8');
+const ART = 'assets/ui/iron/hud/';
+
+/** The selectors of `css` that are not scoped to the switch. Pure. */
+export function unscoped(css) {
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...body.matchAll(/([^{};]+)\{[^{}]*\}/g)].map((m) => m[1].trim())
+    .filter((s) => !/^:root\[data-ui="iron"\]/.test(s) && !/^(from|to|[\d.]+%)(\s*,\s*[\d.]+%)*$/.test(s));
+}
+const tokens = (s) => [...String(s && typeof s === 'object' ? s.other : s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
+
+/** The icon-row control `plan` (ringPlan's selectors) rings first in a row holding the sockets `ids` (the shapes ringPlan writes for the row). Pure. */
+export function rungIn(plan, ids) {
+  for (const q of plan) {
+    const m = /^\.hs-launchers(?::not\(:has\(\[data-hs-open="([a-z-]+)"\]\)\))? \[data-hs-open="([a-z-]+)"\]$/.exec(q);
+    if (m && !(m[1] && ids.includes(m[1])) && ids.includes(m[2])) return m[2];
+  }
+  return null;
+}
+const TALENT_CARD = HUNT_TUTORIAL.find((c) => c.anchor === 'talents');
+
+/** The z-index the sheet gives the bar's widget while a pop-up is open (0 when none). Pure. */
+export function popLift(css) {
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const m = [...body.matchAll(/([^{};]+)\{([^{}]*)\}/g)].find((r) => /\.hs-widget:has\(\.hi-pop\.is-open\)\s*$/.test(r[1].trim()));
+  const z = m && /z-index:\s*(\d+)/.exec(m[2]);
+  return z ? Number(z[1]) : 0;
+}
+
+/** The visibility the sheet's last rule gives a HUD piece inside a widget waiting under the dock ('' when no rule names that case). Pure. */
+export function waitingPiece(css) {
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...body.matchAll(/([^{};]+)\{([^{}]*)\}/g)].filter((r) => /\.hs-widget\.is-under-dock\s+:is\(\.hi-bar,\s*\.hi-piece\)\s*$/.test(r[1].trim()));
+  const v = rules.length ? /visibility:\s*(\w+)/.exec(rules[rules.length - 1][2]) : null;
+  return v ? v[1] : '';
+}
+
+/* a bar as the server sends it: two of its own abilities each side of its supplies, and free slots */
+const use = (id, below, more = {}) => ({ action: { type: 'consume', id }, conditions: [{ metric: id.includes('juice') ? 'self_mana_pct' : 'self_hp_pct', op: 'lt', value: below }], join: 'and', ...more });
+const cast = (id) => ({ action: { type: 'ability', id }, conditions: [], join: 'and' });
+const BAR = [cast('challenge'), use('cooked_shrimp', 60), cast('power_strike'), use('salted_shrimp', 45), use('turnip_juice', 30), { empty: true }, { action: { type: 'attack_with_item', id: 'iron_arrows' }, conditions: [], join: 'and' }, { empty: true }];
+const SET = { slots: BAR, store: [{ id: 'salted_shrimp', price: 3 }], supplySource: 'store', onEmpty: 'switch', role: 'melee' };
+
+const REAL = { barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+
+export function check(M) {
+  const reds = [];
+  const ok = (id, cond, why) => { if (!cond) reds.push(id + ' ' + why); };
+  /* IH-1 */
+  HEARTH_STAGES.forEach((from, i) => {
+    ok('IH-1', M.hearthStage(from) === i, 'the hearth at ' + from + ' is stage ' + M.hearthStage(from) + ', not ' + i);
+    if (i) ok('IH-1', M.hearthStage(from - 0.001) === i - 1, 'the hearth grows to stage ' + i + ' before ' + from);
+  });
+  const left = M.channelAt(20, 50), right = M.channelAt(79, 50), low = M.channelAt(35, 74), top = M.channelAt(35, 25), xp = M.channelAt(86, 49);
+  ok('IH-1', left.ch === 'hp' && right.ch === 'mana', 'the left channel is ' + left.ch + ' and the right ' + right.ch);
+  ok('IH-1', low.at < left.at && left.at < top.at, 'health does not fill from the bottom: ' + [low.at, left.at, top.at].map((n) => n.toFixed(2)));
+  ok('IH-1', xp.ch === 'xp' && Math.abs(xp.at - 0.25) < 0.02, 'experience at three o\'clock reads ' + xp.ch + ' ' + xp.at.toFixed(2) + ', not a quarter');
+  /* IH-2 */
+  let mode = GROUND_LOOT[0];
+  const seen = GROUND_LOOT.map(() => (mode = M.nextGroundLoot(mode)));
+  ok('IH-2', new Set(seen).size === GROUND_LOOT.length && mode === GROUND_LOOT[0], 'the picks do not go round: ' + seen.join());
+  ok('IH-2', M.groundLootOf({ record: { residue: {} } }) === 'all' && M.groundLootOf(null) === 'all', 'a character who never picked does not see all loot');
+  const ids = Object.keys(ITEMS), rare = ids.find(isRareItem), cheap = ids.find((id) => !isRareItem(id) && ITEMS[id].v === 1), dear = ids.find((id) => !isRareItem(id) && ITEMS[id].v >= 40);
+  const shows = (m, id) => M.showsOnGround(m, id, 40);
+  ok('IH-2', !!rare && !!cheap && !!dear, 'the catalogue has no Rare, no 1 gp item or no dear one to try: ' + [rare, cheap, dear]);
+  ok('IH-2', shows('all', cheap) && shows('all', rare), 'All hides a drop');
+  ok('IH-2', shows('value', rare) && shows('value', dear) && !shows('value', cheap), 'Valuables shows ' + cheap + ' or hides ' + rare + ' or ' + dear);
+  ok('IH-2', shows('rare', rare) && !shows('rare', dear), 'Rare Only shows ' + dear + ' or hides ' + rare);
+  ok('IH-2', !shows('none', rare), 'None shows ' + rare);
+  /* IH-3 */
+  const was = new Map(), L = (o) => Object.entries(o).map(([item, count]) => ({ item, count }));
+  M.lootOrder(was, L({ a: 1, b: 1, c: 1 }));
+  ok('IH-3', M.lootOrder(was, L({ a: 2, b: 1, c: 1 })).join() === 'b,c,a', 'a stack found again is not at the foot: ' + [...was.keys()]);
+  ok('IH-3', M.lootOrder(was, L({ c: 1 })).join() === 'c', 'the last hunt\'s items stayed: ' + [...was.keys()]);
+  /* IH-4 */
+  const row = (id) => ({ row: { id } }), plan = [row('unheard'), row('hunts'), { group: 'town' }, row('inventory'), row('skills-trade'), { group: 'menu' }];
+  const d = M.dockPlan(plan, { id: 'talents' });
+  ok('IH-4', d.sockets.map((r) => r.id).join() === 'inventory,talents,hunts,skills-trade,unheard', 'the dock stands ' + d.sockets.map((r) => r.id));
+  ok('IH-4', d.words.map((g) => g.group).join() === 'town,menu', 'the dock\'s groups are ' + d.words.map((g) => g.group));
+  for (const f of Object.values(DOCK_ICONS)) ok('IH-4', existsSync(join(ROOT, ART, 'nav-' + f + '.png')), 'nav-' + f + '.png is missing');
+  /* IH-5 */
+  const H = 3600000, times = [[2 * H + 35 * 60000, '2h 35m'], [42 * 60000, '42m'], [3 * H, '3h']];
+  for (const [ms, says] of times) ok('IH-5', M.shortTime(ms) === says, ms + ' ms reads "' + M.shortTime(ms) + '", not "' + says + '"');
+  /* IH-6 */
+  ok('IH-6', unscoped(M.sheet).length === 0, 'outside the switch: ' + unscoped(M.sheet).slice(0, 3).join(' | '));
+  const drawn = [...M.sheet.matchAll(/url\(["']?([^"')]+)/g)].map((m) => m[1]).filter((u) => u.includes('/iron/hud/')).map((u) => u.split('/').pop().split('?')[0]);
+  ok('IH-6', drawn.length > 10, 'the sheet draws only ' + drawn.length + ' of the HUD\'s pictures');
+  const have = new Set(readdirSync(join(ROOT, ART)));
+  for (const f of new Set(drawn)) ok('IH-6', have.has(f), f + ' is drawn and not in ' + ART);
+  ok('IH-6', M.publish.includes(ART + '*.png'), ART + '*.png is not published');
+  /* IH-8 */
+  const tabs = [...M.analyzer().matchAll(/class="ha-sec" data-sec="(\w+)" data-tab="(\w*)"/g)].map((m) => m[1] + ':' + m[2]);
+  ok('IH-8', tabs.join() === 'totals:session,rates:session,supplies:session,loot:session,training:training,bySkill:training,byMonster:taken,takenEl:taken,byAbility:dealt,dealtEl:dealt', 'the switch-off Hunt Analyzer\'s sections stand ' + tabs);
+  /* IH-9 */
+  const shut = { open: () => false }, talentsOpen = { open: (id) => id === 'talents' };
+  ok('IH-9', !!TALENT_CARD, 'no coach card points at the talents');
+  if (TALENT_CARD) {
+    const iron = ['inventory', 'character', 'talents', 'hunts'], off = ['inventory', 'character', 'hunts'];
+    ok('IH-9', M.ringPlan(TALENT_CARD, shut).length && rungIn(M.ringPlan(TALENT_CARD, shut), iron) === 'talents', 'in the iron dock the talent card rings ' + rungIn(M.ringPlan(TALENT_CARD, shut), iron));
+    ok('IH-9', rungIn(M.ringPlan(TALENT_CARD, shut), off) === 'character', 'switch off, the talent card rings ' + rungIn(M.ringPlan(TALENT_CARD, shut), off));
+    ok('IH-9', rungIn(M.ringPlan(TALENT_CARD, talentsOpen), iron) === null, 'with Talents open the iron dock still rings ' + rungIn(M.ringPlan(TALENT_CARD, talentsOpen), iron));
+  }
+  /* IH-10 */
+  ok('IH-10', popLift(M.sheet) > 0, 'the bar\'s widget does not rise while a pop-up is open');
+  /* IH-11 */
+  ok('IH-11', waitingPiece(M.sheet) === 'hidden', 'a waiting widget\'s pieces are drawn (' + (waitingPiece(M.sheet) || 'no rule') + ')');
+  /* IH-12 */
+  const bar = (left) => ({ left, top: 555, width: 822, height: 196 });
+  ok('IH-12', M.coachBeside(21, 260, [bar(272)], 12) === 239, 'at 1366 with the controls open the card beside the bar is ' + M.coachBeside(21, 260, [bar(272)], 12) + ' wide, not 239 in its column');
+  ok('IH-12', M.coachBeside(21, 260, [], 12) === null && M.coachBeside(21, 260, [bar(200)], 12) === null, 'the card narrows with no bar in its column, or to a sliver');
+  ok('IH-12', /\.is-coach-docked > \.hs-pointer:not\(\.is-min\) \{ width: var\(--coach-cw/.test(M.sheet), 'the sheet does not draw the docked card at the width it was given');
+  /* IH-13 */
+  const g = M.barGroups(BAR, 'melee'), hg = M.barGroups([cast('green_sickness'), cast('greater_mend')], 'healer');
+  ok('IH-13', g.groups[0].at.join() === '2' && g.groups[1].at.join() === '0', 'Power Strike and Challenge stand in ' + JSON.stringify(g.groups.map((x) => x.at)));
+  ok('IH-13', g.supplies.food.join() === '1,3' && g.supplies.drink.join() === '4' && g.supplies.ammo.join() === '6', 'the supplies are ' + JSON.stringify(g.supplies));
+  ok('IH-13', [...g.groups.flatMap((x) => x.at), ...Object.values(g.supplies).flat(), ...g.free].sort((a, b) => a - b).join() === BAR.map((_, i) => i).join(), 'a slot is lost or shown twice');
+  ok('IH-13', g.rank.get(0) === 1 && g.rank.get(2) === 2, 'priority is not the abilities\' own order: ' + JSON.stringify([...g.rank]));
+  ok('IH-13', hg.groups[0].at.join() === '1' && hg.groups[1].at.join() === '0', 'a Healer\'s left group is not Healing: ' + JSON.stringify(hg.groups));
+  const lv = (n) => ({ melee: { level: n }, magic: { level: 1 } }), bare = [cast('power_strike'), { empty: true }, { empty: true }], bg = M.barGroups(bare, 'melee');
+  const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at5 = M.groupOffers(bg.groups, bare, 'club', lv(5));
+  ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5' && at1[1].add.join() === 'mend', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
+  ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.length, 'at Melee Level 5 Turning Blow is still locked: ' + JSON.stringify(at5[0]));
+  const cells = M.groupCells([0], [1, 2], false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], [], true, at1[0]);
+  ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).every((c) => c.empty && !c.plus && !c.later), 'the free cells are ' + JSON.stringify(cells));
+  ok('IH-13', full.length === 10 && !full.some((c) => c.plus || c.later), 'with every slot in use the bar still offers one');
+  const stops = (c) => (M.rowsHtml(c, 5, 'Offense').match(/tabindex="0"/g) || []).length;
+  ok('IH-13', stops(M.groupCells([0], [1], false)) === 2 && stops(cells) === 3, 'the keyboard reaches ' + stops(M.groupCells([0], [1], false)) + ' cells with one ability and nothing to add');
+  ok('IH-13', M.mayMove(g, 0, 2, 5) && !M.mayMove(g, 1, 2, 5) && !M.mayMove(g, 1, 2, 0), 'a drop crosses the groups, or its own free slot refuses it');
+  /* IH-14 */
+  const cool = { since: 2000, cdMs: 6000 }, s = (sl, why, c, conflict) => M.slotState(sl, why, c, conflict);
+  const lock = s({}, { code: 'unlock', cap: { skill: 'Ranged', level: 5 } }, cool, null);
+  ok('IH-14', lock.k === 'lock' && lock.req === 5 && lock.skill === 'Ranged', 'a locked ability reads ' + JSON.stringify(lock));
+  ok('IH-14', s({ enabled: false }, null, cool, null).k === 'off', 'a switched-off slot reads ' + s({ enabled: false }, null, cool, null).k);
+  ok('IH-14', s({}, null, { since: 100, cdMs: 6000 }, null).k === 'cast' && s({}, null, { since: 6000, cdMs: 6000 }, null).k === 'ready', 'a cast does not light its slot, or a finished cooldown stays');
+  /* what holds a slot back: the condition that fails with its reading, none where one of an Or holds */
+  const two = [{ metric: 'self_hp_pct', op: 'lt', value: 60 }, { metric: 'enemies_in_aoe', op: 'gte', value: 2 }], read = [{ held: false, now: 86 }, { held: true, now: 3 }];
+  const un = M.unmetOf({ conditions: two, join: 'and' }, read);
+  ok('IH-14', un.length === 1 && un[0].c === two[0] && un[0].now === 86, 'the unmet condition is ' + JSON.stringify(un));
+  ok('IH-14', M.unmetOf({ conditions: two, join: 'or' }, read).length === 0 && M.unmetOf({ conditions: two, join: 'and' }, null).length === 0, 'a slot one of whose Or conditions holds still waits');
+  const c2 = s({}, { code: 'mana' }, cool, null);
+  ok('IH-14', c2.k === 'cool' && c2.left === 4000 && Math.abs(c2.share - 2 / 3) < 1e-9, 'a slot on cooldown reads ' + JSON.stringify(c2));
+  ok('IH-14', s({}, { code: 'mana' }, null, null).k === 'mana' && s({}, { code: 'runes_out' }, null, null).k === 'miss' && s({}, { code: 'wait_until' }, null, null).k === 'wait', 'no mana, no runes and a condition are not told apart');
+  /* IH-15 */
+  const food = (n, set = SET) => M.supplyPlan('food', [1, 3], set, { count: () => n }), stop = { ...SET, supplySource: 'bag', onEmpty: 'stop' };
+  ok('IH-15', food(40).next.id === 'cooked_shrimp' && !food(40).low, 'with 40 carried the food is ' + food(40).next.id + (food(40).low ? ', low' : ''));
+  ok('IH-15', food(10).low && food(10).backed, 'ten left with shop food behind it is not low with a backup');
+  ok('IH-15', food(10, stop).low && !food(10, stop).backed, 'ten left with nothing behind it reads as backed');
+  ok('IH-15', (food(0).next || {}).id === 'salted_shrimp' && food(0).next.price === 3 && !food(0).low, 'an empty bag does not turn to the shop\'s food');
+  ok('IH-15', food(0, stop).next === null, 'with nothing left and no shop the food is still ' + JSON.stringify(food(0, stop).next));
+  const offSet = { ...SET, slots: BAR.map((x, i) => (i === 1 ? { ...x, enabled: false } : x)) };
+  ok('IH-15', (food(40, offSet).next || {}).id === 'salted_shrimp', 'a rule switched off is still the one in use');
+  /* IH-16 */
+  const sup = (set, n) => ({ food: M.supplyPlan('food', [1, 3], set, { count: () => n }), drink: M.supplyPlan('drink', [4], set, { count: () => n }) });
+  const steady = M.useLines(sup(SET, 40), 'steady', 'melee');
+  ok('IH-16', steady.food === 60 && steady.drink === 30 && steady.fall === 25, 'on Steady the lines stand at ' + JSON.stringify(steady));
+  ok('IH-16', M.useLines(sup(SET, 0), 'careful', 'melee').food === 45 && M.useLines(sup(SET, 40), 'careful', 'melee').fall === 45, 'food gone from the bag still draws its line, or Careful is not at 45');
+  ok('IH-16', M.useLines(sup(SET, 40), null, 'melee').fall === null && M.useLines(sup(SET, 40), 'steady', 'tank').fall < 25, 'a fall back line in town, or a tank\'s at everyone\'s');
+  for (const [isLeft, ch] of [[true, 'hp'], [false, 'mana']]) for (const at of [0.25, 0.6]) {
+    const px = M.linePixels(at, isLeft, false).map((q) => channelAt(q.x, q.y)).filter((q) => q && q.ch !== 'xp');
+    ok('IH-16', px.length > 4 && px.every((q) => q.ch === ch && Math.abs(q.at - at) < 0.05), 'the line at ' + at + ' of ' + ch + ' lies at ' + JSON.stringify(px.slice(0, 3)));
+  }
+  /* IH-17 */
+  ok('IH-17', M.stepPct(60, 1) === 65 && M.stepPct(60, -1) === 55 && M.stepPct(62, 1) === 65 && M.stepPct(62, -1) === 60, '62% goes to ' + M.stepPct(62, -1) + ' and ' + M.stepPct(62, 1));
+  ok('IH-17', M.stepPct(95, 1) === 95 && M.stepPct(5, -1) === 5, 'the percent leaves 5 to 95');
+  /* IH-7 */
+  const own = Object.keys(M.words.en).filter((k) => /^(ir|ground)_/.test(k));
+  ok('IH-7', own.length > 100, 'only ' + own.length + ' of the HUD\'s own words');
+  for (const [lang, table] of Object.entries(M.words)) for (const k of own) ok('IH-7', !!table[k] && tokens(table[k]) === tokens(M.words.en[k]), lang + ' ' + k + ' is ' + JSON.stringify(table[k]));
+  return reds;
+}
+
+const MUTANTS = [
+  ['IH-1', 'the fire grows a stage late', { hearthStage: (x) => Math.max(0, hearthStage(x) - (x > 0.5 ? 1 : 0)) }],
+  ['IH-1', 'health and mana swapped', { channelAt: (x, y) => channelAt(99 - x, y) }],
+  ['IH-1', 'the channels fill from the top', { channelAt: (x, y) => channelAt(x, 99 - y) }],
+  ['IH-2', 'the picks stop at the last', { nextGroundLoot: (m) => GROUND_LOOT[Math.min(GROUND_LOOT.length - 1, GROUND_LOOT.indexOf(m) + 1)] }],
+  ['IH-2', 'Rare Only shows a dear common item', { showsOnGround: (m, id, lv) => showsOnGround(m === 'rare' ? 'value' : m, id, lv) }],
+  ['IH-2', 'Valuables shows everything', { showsOnGround: (m, id, lv) => showsOnGround(m === 'value' ? 'all' : m, id, lv) }],
+  ['IH-3', 'the feed keeps the first order', { lootOrder: (seen, loot) => { for (const l of loot) seen.set(l.item, l.count); return [...seen.keys()]; } }],
+  ['IH-4', 'an undrawn window is dropped', { dockPlan: (p, t) => { const d = dockPlan(p, t); return { ...d, sockets: d.sockets.filter((r) => DOCK_ICONS[r.id]) }; } }],
+  ['IH-4', 'the rows keep the launcher\'s order', { dockPlan: (p, t) => ({ ...dockPlan(p, t), sockets: p.filter((e) => e.row).map((e) => e.row).concat(t) }) }],
+  ['IH-5', 'the unit stands apart from its number', { shortTime: (ms) => shortTime(ms).replace(/(\d)([hm])/g, '$1 $2') }],
+  ['IH-6', 'a rule outside the switch', { sheet: SHEET + '\n.hs-widget { opacity: 0; }' }],
+  ['IH-6', 'a picture that is not there', { sheet: SHEET + '\n:root[data-ui="iron"] .x { background: url("../../assets/ui/iron/hud/no-such.png"); }' }],
+  ['IH-6', 'the art is not published', { publish: PUBLISH.filter((p) => !p.startsWith(ART)) }],
+  ['IH-8', 'a section\'s tab is its place in the list', { analyzer: () => { let i = 0; return renderAnalyzer({ doc: null }).replace(/(class="ha-sec" data-sec="\w+" data-tab=")\w+/g, (_, a) => a + i++); } }],
+  ['IH-9', 'the talent card rings Character (the coach\'s old way)', { ringPlan: (c, at) => ringPlan(c, at).filter((q) => !q.endsWith('"talents"]')).map((q) => q.replace(/:not\(:has\([^)]*\)\)/, '')) }],
+  ['IH-9', 'the Talents socket rings while its window is open', { ringPlan: (c, at) => ['.hs-launchers [data-hs-open="talents"]'].concat(ringPlan(c, at)) }],
+  ['IH-10', 'the pop-up stays in page order', { sheet: SHEET.replace(/\.hs-widget:has\(\.hi-pop\.is-open\)\s*\{[^}]*\}/, '') }],
+  ['IH-11', 'the pieces stay visible under a window', { sheet: SHEET.replace(/:root\[data-ui="iron"\] \.hs-widget\.is-under-dock :is\(\.hi-bar, \.hi-piece\) \{[^}]*\}/, '') }],
+  ['IH-12', 'the card leaves its column for a strip over the field', { coachBeside: () => null }],
+  ['IH-12', 'the card narrows into the bar', { coachBeside: (l, cw, bars) => (bars.length ? Math.min(...bars.map((q) => q.left)) - l : null) }],
+  ['IH-12', 'the sheet keeps the card 260 wide', { sheet: SHEET.replace(/width: var\(--coach-cw, 260px\)/, 'width: 260px') }],
+  ['IH-13', 'food stands among the abilities', { barGroups: (b, r) => { const x = barGroups(b, r); x.groups[1].at.push(...x.supplies.food.splice(0)); return x; } }],
+  ['IH-13', 'a Healer reads Attack first', { barGroups: (b) => barGroups(b, 'melee') }],
+  ['IH-13', 'a full bar offers a slot', { groupCells: (at, free, open, o) => groupCells(at, free.length ? free : [9], open, o) }],
+  ['IH-13', 'a locked ability is offered as free', { groupOffers: (...a) => groupOffers(...a).map((o) => ({ add: [...o.add, ...o.later.map((x) => x.id)], later: [] })) }],
+  ['IH-13', 'a lock never opens', { groupOffers: (g, s, d, k) => groupOffers(g, s, d, { ...k, melee: { level: 1 } }) }],
+  ['IH-13', 'the keyboard cannot reach a free slot', { rowsHtml: (c, ...a) => rowsHtml(c.map((x) => (x.empty && !x.plus && !x.later ? { ...x, slot: null } : x)), ...a) }],
+  ['IH-13', 'a drop crosses the groups', { mayMove: (p, _k, from, to) => mayMove(p, 0, from, to) || mayMove(p, 1, from, to) }],
+  ['IH-14', 'a lock says no skill', { slotState: (...a) => ({ ...slotState(...a), skill: undefined }) }],
+  ['IH-14', 'every condition reads as unmet', { unmetOf: (sl, r) => (r ? sl.conditions.map((c, i) => ({ c, now: r[i].now })) : []) }],
+  ['IH-14', 'a cooldown hides behind the mana', { slotState: (sl, why, c, x) => slotState(sl, why, why && why.code === 'mana' ? null : c, x) }],
+  ['IH-14', 'a switched-off slot reads ready', { slotState: (sl, ...a) => slotState({ ...sl, enabled: true }, ...a) }],
+  ['IH-15', 'low is never backed', { supplyPlan: (...a) => ({ ...supplyPlan(...a), backed: false }) }],
+  ['IH-15', 'a switched-off rule is used', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, slots: set.slots.map((x) => ({ ...x, enabled: true })) }, o) }],
+  ['IH-15', 'the shop is not counted', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, store: [] }, o) }],
+  ['IH-16', 'a tank falls back where everyone does', { useLines: (x, r) => useLines(x, r, 'melee') }],
+  ['IH-16', 'the food line is the lowest rule', { useLines: (x, r, w) => ({ ...useLines(x, r, w), food: 45 }) }],
+  ['IH-16', 'the line lies on the other ring', { linePixels: (at, l, p) => linePixels(at, !l, p) }],
+  ['IH-16', 'the line is measured from the top', { linePixels: (at, l, p) => linePixels(1 - at, l, p) }],
+  ['IH-17', 'the percent runs past its ends', { stepPct: (v, by) => v + by * 5 }],
+  ['IH-7', 'a language lost a word', { words: { en, pt, pl: { ...pl, ir_gold: undefined } } }],
+  ['IH-7', 'a translation lost its {name}', { words: { en, pt: { ...pt, ir_remove_tip: 'Remover do grupo' }, pl } }],
+];
+
+const reds = check(REAL);
+if (process.argv.includes('--selftest')) {
+  let bad = reds.length;
+  for (const r of reds) console.log('✗ clean run is red: ' + r);
+  for (const [id, name, patch] of MUTANTS) {
+    const hit = check({ ...REAL, ...patch }).some((r) => r.startsWith(id + ' '));
+    console.log((hit ? '✓ ' : '✗ ') + id + ' ' + name + (hit ? '' : ' was not caught'));
+    if (!hit) bad++;
+  }
+  process.exit(bad ? 1 : 0);
+}
+for (const r of reds) console.log('✗ ' + r);
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-17 hold');
+process.exit(reds.length ? 1 : 0);

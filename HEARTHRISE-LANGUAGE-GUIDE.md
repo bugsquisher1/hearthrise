@@ -5,7 +5,7 @@ The permanent reference for every word a player reads: windows, HUD, buttons, to
 - **Source:** the owner's language brief of 2026-12-22. Mechanics checked against `set/v0.3.37`.
 - **Precedence:** where this guide and an older word list differ, this guide wins. That covers `docs/design/ui-overhaul/STYLE-GUIDE.md`, `docs/DESIGN_STANDARDS.md` §3 and the wording tables in the interface standards document. Newer words from the owner beat this guide.
 - **Scope of approval:** wording only. A line never changes a mechanic, and a mechanic is never invented to make a line work. If the words and the game disagree, the words are wrong.
-- Terms marked **(open)** wait for the owner. Section 15 lists them. Use the word given here until they are decided.
+- Section 15 lists what the owner decided, and when.
 
 ## 1. Two writing styles
 
@@ -34,7 +34,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 8. No question or story headings: "Who can die", "What next".
 9. No he, she, his, her or their in a label. Use a hero's name only where it tells the player which hero.
 10. The game never says "I" or "we". "Connection lost. Retrying…", not "I couldn't connect".
-11. "You" and "your" are fine in a sentence or tooltip. Leave them out of labels, except to tell your things from someone else's: Your Heroes, Your Listings.
+11. "You" and "your" are fine in a sentence or tooltip. Not in onboarding steps, coach cards or talent guide cards (owner, 2026-12-21). Leave them out of labels, except to tell your things from someone else's: Your Heroes, Your Listings.
 12. One thing has one name on every screen.
 13. Never shorten an action, price or item name to fit. Change the layout or the wording.
 14. American spelling. No semicolons in player text. No exclamation marks outside dialogue.
@@ -44,7 +44,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 - **Title Case:** window titles, headings, tabs, labels, buttons, statuses, and the names of items, creatures, places, Traits and talents.
 - **Sentence case with a period:** descriptions, tooltips' sentences, notifications, errors, dialogue.
 - **Confirmation titles** are questions in sentence case, with proper names capitalized: "Sell Iron Sword for 200 gp?"
-- In Title Case, keep a, an, the, and, or, for, of, on, in, to, at, by and vs. lower case unless first or last: "List on Market", "XP Loss on Death", "Auto-open Seals".
+- In Title Case, keep a, an, the, and, or, for, of, on, in, to, at, by and vs. lower case unless first or last: "List on Market", "XP Loss on Death", "Auto-Open Seals".
 - **Always capitalized, even in a sentence:** Level (the hero's Level), Trait, Blessing, Rare / Very Rare / Signature, Rare Seal, Risk, Careful / Steady / Bold, Depth, Storage, Market, Premium, Crowns, and skill names (Melee, Cooking).
 - **Lower case in a sentence:** hero, party, hunt, gold, stamina, supplies, kill, health, mana.
 
@@ -159,7 +159,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 | Consumed · 50% Less XP Lost | Used, Loss Halved | |
 | Break Seal | Open It | opens one |
 | Open All (5) | Break All 5 | |
-| Auto-open Seals, Auto-open: Off | Auto Open | |
+| Auto-Open Seals, Auto-Open: Off | Auto Open | |
 | Rare Seal ×2 | Unopened Rare Drops, 2 Sealed | |
 | Left-click to open. | Click: Open | |
 
@@ -199,7 +199,7 @@ Comparison headings: New, Lost, and the changed stats ("−8 Attack · −7 Stre
 | Use | Not | Note |
 |---|---|---|
 | Trait Effects, No Active Traits | No Traits Equipped | only when no Trait is worn |
-| Time Hunted, Best XP/h, Next Level | Hours Hunted | |
+| Total Hunting Time, Highest XP/h, Highest Profit/h, Next Level in 3h 12m | Time Hunted, Best XP/h | owner, 2026-12-22 review. "Hunting Time" in a narrow column |
 | View Talents, View Talent Tree | Open Her Road, Open the Full Map | |
 | Points Invested | Spent | |
 | Available | Open Road | |
@@ -207,11 +207,13 @@ Comparison headings: New, Lost, and the changed stats ("−8 Attack · −7 Stre
 | Next Unlocks | Upcoming | |
 | No Rank Limit | Maximum Points: Unlimited | |
 | +1 per Level | Every Level | |
-| 1 Talent Point | Cost 1 Point | |
+| Learn Talent, Cost 1 Talent Point | Learn, Cost 1 Point | owner, 2026-12-22 review |
+| Current · Level 22, Preview · Level 200 | Level 22, Level 200 | owner, 2026-12-22 review |
+| Active Bonuses, Lingering Effects, Offense & Defense, Damage & Efficiency | Total Bonuses, Lasting Effect, Power or Guard, Damage or Mana | owner, 2026-12-22 review |
 | 0/2 Borrowed Talents | 0/2 Borrowed | |
 | Show Recommended Path | Recommended Path | shows only |
-| Apply Recommended Build | Auto-pick Recommended Route | spends points |
-| Reset Talents, Free until Level 40 | Start Over in Town | |
+| Auto-Allocate Points | Auto-pick Recommended Route, Apply Recommended Build | owner, 2026-12-22 review. On or Off; spends present and future points |
+| Reset Talents, Free Until Level 40, First Reset Free, Confirm Reset | Start Over in Town | owner, 2026-12-22 review |
 | Talent Guide | How This Works | |
 
 Name a branch for what its choices share instead of repeating "Choose 1 of 3". Keep "Choose 1 of 3" only where they share nothing.
@@ -266,7 +268,7 @@ Never swap average, median, estimated value and last sale. Name the number for h
 ### Bestiary and journal
 | Use | Not | Note |
 |---|---|---|
-| Book | Adventurer's Journal **(open)** | |
+| Book | Adventurer's Journal | owner, 2026-12-22: keep Book |
 | 9 of 99 Creatures Discovered | Discovered 9/99 | |
 | Page 5 of 99 | 5/99 | |
 | Mastery | Kills | for rank progress; "641 / 2,500 Kills" |
@@ -297,7 +299,7 @@ Order: name, what it does, current value, requirement or cost, control.
 > **Rare Seal ×2**
 > Contains a Rare item.
 > Left-click to open.
-> Auto-open: Off
+> Auto-Open: Off
 
 - Add something the screen doesn't show. If there is nothing to add, there is no tooltip.
 - Two sentences at most, then label and value rows.
@@ -319,16 +321,16 @@ A sentence, present tense, starting with what it does. State whose health, whose
 
 1. **Damage:** "Deals 2.5% more damage while below 70% health." The unnamed subject is always the hero wearing it.
 2. **Damage taken:** "Reduces damage taken by 1.5% while above 90% health."
-3. **Healing:** "Increases healing by 2.5% while …"
+3. **Healing:** "Increases healing and shields by 2.5% while …" for a Trait. A healing talent raises healing only.
 4. **Whole party:** "The party deals 2.5% more damage to bosses."
-5. Conditions on the enemy name the enemy: "to enemies above 70% health".
+5. Conditions on an enemy's health read the hero's own target: "while your target is above 70% health". Status conditions name the enemy: "to bleeding enemies". Status names keep their capital: Chilled, Sick.
 6. A drawback is in the same sentence or the next one, never hidden.
 7. Exact thresholds stay wherever the rule has one number. Where the game says "low health", the threshold moves with Risk (below 60% on Careful, 40% on Steady, 23% on Bold, lower for the tank), so write "at low health" and explain it once in a hover: "Low health means within 15% of the point where the party retreats." `talent-rows.js` NEAR_FALL_PM
 
 **A talent** shows, in this order: what it does, current values, cost and cooldown, trade-off, requirement, next rank. Ranks don't make an ability stronger. A rank gives about 0.12% damage or damage reduction to the hero, so the next-rank line says that and nothing more.
 
 ### The Traits, rewritten
-`{x}` is the rank's shown value. Conditions checked in `src/data/traits.js`.
+`{x}` is the rank's shown value. Conditions checked in `src/data/traits.js`. Three things the game does that the words must keep: a health condition on an enemy reads the hero's own target, even for an area attack; healing Traits also raise shields; the status is named Sick, not poisoned.
 
 | Trait | Text |
 |---|---|
@@ -336,17 +338,17 @@ A sentence, present tense, starting with what it does. State whose health, whose
 | Soft Scale | Deals {x}% more damage to enemies weak to the attack. |
 | Ram's Head | Deals {x}% more damage to enemies that resist the attack. |
 | Worrier | Deals {x}% more damage to bleeding enemies. |
-| Snuffed | The party deals {x}% more damage to chilled enemies. |
+| Snuffed | The party deals {x}% more damage to Chilled enemies. |
 | Last File | Reduces damage taken by {x}% while below 70% health. |
 | Bailey Stand | Reduces damage taken from bosses by {x}%. |
 | Barred Door | Reduces damage taken by {x}% while 2 or more party members are below 70% health. |
 | Tarred Through | Reduces damage taken by {x}% while an enemy is casting a spell. |
 | First Rank | Reduces damage taken by {x}% while your target is above 70% health. |
-| Pyre Tender | Increases healing by {x}% while 2 or more party members are below 50% health. |
-| Empty Wagon | Increases healing by {x}% while below 15% mana. |
+| Pyre Tender | Increases healing and shields by {x}% while 2 or more party members are below 50% health. |
+| Empty Wagon | Increases healing and shields by {x}% while below 15% mana. |
 | Slack Water | Deals {x}% more damage while the party's health is above 95%. |
 | Goaded | Deals {x}% more damage while 2 or more party members are below 70% health. |
-| Keeper's Carry | Increases healing on allies below 50% health by {x}%. |
+| Keeper's Carry | Increases healing and shields on allies below 50% health by {x}%. |
 | Full Wick | Spells deal {x}% more damage while above 80% mana. |
 | Pauper's Share | Reduces damage taken by {x}% while your healer is below 30% mana. |
 | Floodmark | Reduces damage taken by {x}% while an enemy is casting a spell against you. |
@@ -354,58 +356,58 @@ A sentence, present tense, starting with what it does. State whose health, whose
 | Carter's Flight | Reduces damage taken by {x}% while the party's health is below 75%. |
 | Scorched Grip | Deals {x}% more damage while below 70% health. |
 | Slate Hand | Deals {x}% more damage while an enemy is casting a spell. |
-| Behind the Bar | Increases healing by {x}% while below 50% health. |
+| Behind the Bar | Increases healing and shields by {x}% while below 50% health. |
 | Banked Coals | Spells deal {x}% more damage while below 30% mana. |
-| Numbed | Reduces damage taken from chilled enemies by {x}%. |
-| Long Rite | Increases healing by {x}% while the party's health is below 80%. |
+| Numbed | Reduces damage taken from Chilled enemies by {x}%. |
+| Long Rite | Increases healing and shields by {x}% while the party's health is below 80%. |
 | Captain's Due | Deals {x}% more damage to bosses. |
 | Raised Colors | The party deals {x}% more damage to bosses. |
 | Crag Shelter | Reduces damage taken by {x}% while below 30% mana. |
-| Lime Pit | Deals {x}% more damage to poisoned enemies. |
-| Dunn's Warning | Increases healing by {x}% while an enemy is casting a spell. |
-| Early Start | Deals {x}% more damage to enemies above 70% health. |
+| Lime Pit | Deals {x}% more damage to Sick enemies. |
+| Dunn's Warning | Increases healing and shields by {x}% while an enemy is casting a spell. |
+| Early Start | Deals {x}% more damage while your target is above 70% health. |
 | Banded Oath | Reduces damage the party takes by {x}% while 2 or more party members are below 50% health. |
 | Lookout's Promise | Deals {x}% more damage while your tank is below 50% health. |
-| Full Cellar | Increases healing by {x}% while above 80% mana. |
+| Full Cellar | Increases healing and shields by {x}% while above 80% mana. |
 | Bottom of the Quiver | Ranged attacks deal {x}% more damage with 50 or fewer arrows left. Requires starting the hunt with 100 or more. |
 | Hask's Bargain | Deals {gain}% more damage while below 90% health, but takes {x}% more damage. |
-| Stair Bearer | Increases healing on your tank by {x}% while your tank is below 50% health. |
+| Stair Bearer | Increases healing and shields on your tank by {x}% while your tank is below 50% health. |
 | Bolting Team | Deals {x}% more damage while the party's health is below 50%. |
-| Sour Vault | Reduces damage taken from poisoned enemies by {x}%. |
+| Sour Vault | Reduces damage taken from Sick enemies by {x}%. |
 | Packed Ice | Reduces damage taken by {x}% while above 90% health. |
 | Clear Head | Deals {x}% more damage while no enemy is casting a spell against you. |
-| Pruning Cut | Deals {x}% more damage to enemies below 50% health. |
+| Pruning Cut | Deals {x}% more damage while your target is below 50% health. |
 | Deep Roots | Reduces damage taken by {x}% while any party member is below 70% health. |
-| Long Draw | Ranged attacks deal {x}% more damage to enemies above 70% health. |
+| Long Draw | Ranged attacks deal {x}% more damage while your target is above 70% health. |
 | Liquor Soak | Reduces damage taken by {x}% while 2 or more enemies are casting spells. |
 | Slaked Lime | Spells deal {x}% more damage to enemies weak to them. |
-| Kiln Watch | Increases healing by {x}% while the party's health is below 50%. |
+| Kiln Watch | Increases healing and shields by {x}% while the party's health is below 50%. |
 | Bog Footing | Reduces damage taken by {x}% while below 50% health. |
 | Drowned Oath | Deals {x}% more damage while any party member is below 50% health. |
-| Candle Stub | Increases healing on allies below 30% health by {x}%. |
-| Seam Sense | Deals {x}% more damage to enemies below 30% health. |
+| Candle Stub | Increases healing and shields on allies below 30% health by {x}%. |
+| Seam Sense | Deals {x}% more damage while your target is below 30% health. |
 | Hangman's Knot | Reduces damage taken by {x}% while 2 or more party members are below 50% health. |
 | Short Drop | Deals {x}% more damage while below 50% health. |
-| Damped Down | Increases healing by {x}% while 2 or more enemies are casting spells. |
+| Damped Down | Increases healing and shields by {x}% while 2 or more enemies are casting spells. |
 | Ash Walker | Reduces damage taken by {x}% while your target winds up an attack. |
 | Low Beam | Reduces damage taken by {x}% while your target is below 50% health. |
-| Rat Catcher | Deals {x}% more damage to enemies below 40% health. |
+| Rat Catcher | Deals {x}% more damage while your target is below 40% health. |
 | Held Stair | Deals {x}% more damage while your tank is below 70% health. |
 | Den Watch | Reduces damage taken by {x}% while your healer is below 70% health. |
-| Scatter the Pack | Spells deal {x}% more damage to enemies above 60% health. |
-| Briar Salve | Increases healing on your tank by {x}% while your tank is below 60% health. |
+| Scatter the Pack | Spells deal {x}% more damage while your target is above 60% health. |
+| Briar Salve | Increases healing and shields on your tank by {x}% while your tank is below 60% health. |
 | Sluice Rush | Deals {x}% more damage while the party's health is below 80%. |
-| Down the Drain | Spells deal {x}% more damage to enemies below 50% health. |
-| High and Dry | Increases healing by {x}% while below 40% mana. |
+| Down the Drain | Spells deal {x}% more damage while your target is below 50% health. |
+| High and Dry | Increases healing and shields by {x}% while below 40% mana. |
 | Hue and Cry | Deals {x}% more damage while any party member is below 70% health. |
-| Hayloft | Deals {x}% more damage to marked enemies. |
+| Hayloft | Deals {x}% more damage while your target is marked. |
 | Low Lamp | Spells deal {x}% more damage while below 50% mana. |
 | Stand Between | Reduces damage taken by {x}% while any party member is below 50% health. |
 | Last Light | Deals {x}% more damage while your healer is below 50% mana. |
-| Spore Dust | Deals {x}% more damage to poisoned enemies. |
+| Spore Dust | Deals {x}% more damage to Sick enemies. |
 | Covering Shot | Deals {x}% more damage while your healer is below 70% health. |
-| First Blast | Spells deal {x}% more damage to enemies above 70% health. |
-| Field Dressing | Increases healing by {x}% while 2 or more party members are below 70% health. |
+| First Blast | Spells deal {x}% more damage while your target is above 70% health. |
+| Field Dressing | Increases healing and shields by {x}% while 2 or more party members are below 70% health. |
 
 ## 11. Worldbuilding
 
@@ -469,13 +471,52 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 12. **The day** resets at midnight UTC. Show the player's own clock time.
 13. **Mastery ranks** at 2,500, 5,000, 10,000 and 20,000 kills. `bestiary.js`
 
-## 15. Waiting for the owner
+14. **Names.** A hero (3 to 20 characters) and a clan (3 to 24) may use A to Z without accents, numbers, spaces and `- ' . _`, and must start and end with a letter or number. The server refuses anything else, so an error says all of it.
+15. **Stopping a job.** Finished items and their XP stay. Ingredients of sets not started come back, and so does the unused share of the fee.
+16. **Blessing figures** in a hunt report are Level XP, with "+ skill XP" when skill progress was protected too.
+17. **An unarmed hero in a hunt** can't equip a weapon until town. An armed hero can swap to another weapon of the same type during a hunt, so "Weapons can be changed only in town" is false.
+18. **"Rare Drops" and "Rare Seals" are different counts.** The first is plain items that only drop as Rares, in the sell confirmation. The second is unopened Rares.
+19. **A yes/no test on the Action Bar** needs its own "is" (Polish "jest", Portuguese "é" or "está"), in the sentence and in the tooltip. The game turns "is" into "is not"; without it, the test and its opposite read the same. `tests/lang-pack.mjs` LP-14 checks it.
 
-| # | Question | Until then |
-|---|---|---|
-| 1 | Rename the Book to "Adventurer's Journal"? | Book |
-| 2 | Workstation tier names. "Reinforced" and "Fitted" are already gear cuts (`gear-cuts.js`), so neither can name a tier | current names |
-| 3 | The chat channel for everyone: "Global" (the game) or "World" (the approved HUD) | each as it is |
+### On hold: armor numbers that are not true on hunting grounds
+Reproduced twice on v0.3.36, the second time independently (`/mnt/project-files/language/combat-reproduction.md`). These are faults in the game or its displayed numbers, not in the words. The owner approved fixing them. **Never reword a line to match the fault.** Until the fix ships, write nothing new about them:
+- **Absorb, Dodge, Ward:** no effect on open hunting grounds. They work in the boss halls, the Burning Tower and the Unmarked Catacombs.
+- **Damage reduction on capes, boots and food:** stops at about 1.7% on hunting grounds. Capes shown at 2.4% or more overstate it.
+- **Elemental and physical resistance:** true up to 6.7%, then stops there on hunting grounds.
+- **Gear cuts:** on hunting grounds Reinforced and Heavy lose accuracy and gain nothing. Fitted and True gain accuracy and lose nothing.
+
+Trait, Signature and talent lines are not affected.
+
+## 15. The owner's answers, 2026-12-22
+
+- **Book** keeps its name. Not Adventurer's Journal.
+- **Workstation tiers:** Rustic, Sturdy, Artisan, Masterwork, Hearthforged, the same for every profession. "Reinforced" and "Fitted" are gear cuts (`gear-cuts.js`), so neither names a tier.
+- **Global** is the chat channel for everyone. Not World.
+- **Bess Tolliver** is the shopkeeper.
+- **Chests:** each Storage chest holds its own items and the player can rename it. Prototype only so far; the live game has one shared Storage.
+- The older writing rules and word tests follow this guide (section 17).
+
+### Farm, House and Havora (owner's review, 04:55 UTC)
+
+These win over any older word in this guide.
+
+| Use | Instead of |
+|---|---|
+| Gold Needed (every screen) | Missing Gold |
+| Tavern; button Buy a Round | Round, Tavern Round |
+| Town Projects | Works |
+| Contributors, Total Raised, Daily Donation Remaining, Next Milestone | Plaque, Donated, Remaining Today, Next Stage |
+| Complete, Walls Raised | Finished, Walled |
+| Next Property, Upgrade to [Property Name], View House | Next Home, Upgrade House, Open House |
+| Replant, Previous Crop, Plots Left Empty, Crops Unlocked | Replant With, Same Crop, Left Empty, Unlocked |
+| Requires House Deed, Requires Farmstead Deed, Requires Keep Deed | House Deed, Farmstead Deed, Keep Deed |
+| Crimson Flame, Ivory Flame, Emerald Flame | Red Fire, White Fire, Green Fire |
+
+- Great Hearth: "Change the color of the Great Hearth for 30 seconds. Everyone in Havora will see who kindled the flame."
+- Tavern: "Buy a round for everyone in Havora and light up Hearth Square with 45 seconds of fireworks."
+- Town project: "Help the people of Havora build a new stone hall on the east bank."
+- Announcement: "Drinks are on [Hero]! A round for everyone in Havora!" An announcement in the town's own voice may use exclamation marks.
+- Not decided: whether Cinnabar, Quicklime and Borax become Emberdust, Frostsalt and Verdant Ash. Keep the live names until the owner says yes.
 
 Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 
@@ -494,17 +535,22 @@ Settled by the game's own rules, where the brief's example would have been false
 
 Check hover text, disabled buttons, empty lists and errors as well as the first view.
 
-## 17. Older project rules that disagree with this guide
+## 17. How the project's rules and tests follow this guide
 
-Not changed yet. They need the owner's approval, and until then they still gate the game's text.
+The owner approved this on 2026-12-22 ("Yes, update them").
 
-| Where | What it says now | What it has to say |
-|---|---|---|
-| `CLAUDE.md` §11 | points to `STYLE-GUIDE.md` as the detailed guide; `Level Range` and `Party Eligibility` under "Entry Requirements" | point to this guide; use Recommended Level and Heroes in Range; add the two writing styles |
-| `docs/DESIGN_STANDARDS.md` §3 | controls say one word; no "upon"; no em dashes at all | a control names its action in one to four words, in title case; "Consumed upon death" is allowed; an em dash is allowed only between an action and its price |
-| `docs/design/ui-overhaul/STYLE-GUIDE.md` | an older word list | one line that points here |
-| `tests/plain-words.mjs` | `jargon` refuses "Gold Reserve"; on the new UI branch `question-heading` refuses "When Supplies Run Out"; `stiff` refuses "upon"; `machinery` refuses "Servers Online"; `dot-chain` refuses two dots in a line; the example fixes speak as "I" | allow those approved terms by name, replace the example fixes, and add rules for "I", "we", pronouns in labels and spaced units ("2 h") |
-| `tests/read-receipts.mjs` | the reader passes a line "a person would say … across a table" | two questions: interface lines are judged by section 16, worldbuilding lines by section 11 |
-| `tests/window-rules.mjs` | runs the plain-words rules on drawn rows; numbers count double toward density | stop joining a label and its value into one line; count a label and value row as one thing |
-| tests that quote a line word for word (`tests/qa11-words.mjs`, `qa12`, `qa13`, `qa15`, `premium-words`, `refusal-words`, `play-gate-words`) | the old wording, wherever a corrected line is quoted | the new line, changed in the same commit as the text. What the test protects stays |
-| `src/data/text/pt-BR`, `pl-PL` | translations of the old lines | every changed English line needs both translations, with its own reader |
+| Where | What it does now |
+|---|---|
+| `CLAUDE.md` §11 | points here for every word, names the two writing styles, and its sample rows use the game's real rules |
+| `docs/DESIGN_STANDARDS.md` §3 | a control names its action in up to four words, title case; "Consumed upon death" is allowed; the one em dash sits between a service and its price |
+| `docs/design/ui-overhaul/STYLE-GUIDE.md` | one line that points here |
+| `tests/plain-words.mjs` | `CLAUSE` names the pieces of the Action Bar's sentence ("your target is Marked"), which are never drawn alone. `APPROVED` lists the terms here that a rule would refuse, each with its rule: Gold Reserve, When Supplies Run Out, Consumed upon death, Servers Online, Your Heroes and the like. New rules: `i-voice` (no "I" outside a character's line) and `spaced-unit` (2h, not 2 h) |
+| `tests/plain-words.owed.json` | the older English lines those two rules found. It only shrinks: reword a line, then run `node tests/plain-words.mjs --shrink` |
+| `tests/read-receipts.mjs` | the fresh reader judges interface lines and worldbuilding lines by this guide, each in its own style |
+| `tests/window-rules.mjs` | runs the same rules on lines as drawn, except `spaced-unit` until its owed lines are gone |
+
+Not automatic:
+- **Tests that quote a line word for word** (`qa11-words`, `qa12`, `qa13`, `qa15`, `premium-words`, `refusal-words`, `play-gate-words`) change in the same commit as the line. What the test protects stays.
+- **Portuguese and Polish** change with every changed English line, with their own reader.
+- **A term a rule refuses** goes into `APPROVED` with its rule. The rule is never loosened, and the term is never turned into a sentence.
+- Lines with two or more " · " are still refused. Put the facts in rows.

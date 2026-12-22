@@ -57,7 +57,7 @@ try {
   await p.page.waitForTimeout(800);
   const foot = await p.page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
     return b && { text: b.textContent, gold: b.classList.contains('is-primary'), go: b.getAttribute('data-hs-goto') }; });
-  step('RW-2 the end card\'s gold press is Recruit your party, to All characters', !!foot && foot.text === 'Recruit your party' && foot.gold && /^characters\|/.test(foot.go || ''), JSON.stringify(foot));
+  step('RW-2 the end card\'s gold press is Recruit your party, to All characters', !!foot && foot.text === 'Recruit Party' && foot.gold && /^characters\|/.test(foot.go || ''), JSON.stringify(foot));
   await p.shot('end-card');
 
   // RW-3 All characters holds the press
@@ -80,7 +80,7 @@ try {
   await p.page.waitForTimeout(800);
   const gone = await p.page.evaluate(() => { const el = document.querySelector('[data-hs-win="characters"] .hw-recruits'); return { hidden: !el || el.hidden, rows: el ? el.querySelectorAll('.hw-recruit').length : 0, msg: el ? el.querySelector('.hw-recruits-msg').textContent : '' }; });
   const section = (await sql('select public.hr_state_of($1, 0)->\'recruits\' as r', [uid]))[0].r;
-  step('RW-4 ...the press is gone (the window and the server\'s section)', gone.rows === 0 && section === null && / joined your party$/.test(gone.msg), JSON.stringify({ gone, section }));
+  step('RW-4 ...the press is gone (the window and the server\'s section)', gone.rows === 0 && section === null && / joined the party$/.test(gone.msg), JSON.stringify({ gone, section }));
   await p.shot('recruited');
 
   // RW-5 RELOAD

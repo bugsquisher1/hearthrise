@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Flatten one concept page (hud, work or hunts) into a self-contained folder for upload as an artifact.
-Usage: python3 build-dist.py hud|work|hunts <out dir>
+"""Flatten one concept page (hud, work, hunts, early, action-bar or depth) into a self-contained folder for upload as an artifact.
+Usage: python3 build-dist.py hud|work|hunts|early|action-bar|depth <out dir> [--pack]
 The page keeps its markup. Paths are rewritten: kit/ beside the page, repo assets under r/, concept art under a/. Sprite metadata is inlined."""
 import sys, os, re, json, shutil
 page, out = sys.argv[1], sys.argv[2]
 here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(os.path.join(here, '../../..'))
 html = open(os.path.join(here, page, 'index.html')).read()
+own = {}
+for f in re.findall(r'(?:src|href)="([\w-]+\.(?:js|css))"', html): own[f] = open(os.path.join(here, page, f)).read()
+page_html = html; html = html + '\n'.join(own.values())  # the page's own files are searched for art paths too
 kitjs = open(os.path.join(here, 'kit/hearth-kit.js')).read(); kitcss = open(os.path.join(here, 'kit/hearth-kit.css')).read()
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out + '/kit')
 def put(rel, base=repo, pre='r/'):
@@ -18,28 +21,64 @@ for f in ['medallion-96','socket-rest-22','socket-low-22','coin-12','coal-left-4
 if page == 'work' and os.path.isdir(os.path.join(here, 'gen-work/picks')):
     for f in os.listdir(os.path.join(here, 'gen-work/picks')): put('gen-work/picks/' + f, here, 'a/')
 put('window-frame/B4-01.png', here, 'a/'); put('title-plate/B4-01.png', here, 'a/'); put('assets/icons/gold.svg')
-for p in re.findall(r"'((?:hearthfire|pixel)/[\w/]+)'", kitjs + html): put('assets/icons-bundle/' + p + '.png')
+for p in re.findall(r"""['"]((?:hearthfire|pixel)/[\w/]+)['"]""", kitjs + html): put('assets/icons-bundle/' + p + '.png')
 meta = {}
 for s in re.findall(r"sheet:'(\w+)'", html): meta['art/world/heroes/' + s] = 1
 for s in re.findall(r"sheet\('([\w/-]+)'\)", html): meta[s] = 1
 for s in meta: put(s + '.png'); meta[s] = json.load(open(os.path.join(repo, s + '.json')))
 for s in re.findall(r"load\(ROOT\+'([\w/.-]+)'\)", html): put(s)
 for s in re.findall(r"load\(ART\+'([\w/.-]+)'\)", html): put(s, here, 'a/')
-if page == 'hunts':
+if page in ('hunts', 'depth'):
     for m in re.findall(r"\['[^']+','(\w+)',\d+,'", html): put('assets/icons-bundle/pixel/heads/' + m + '.png')
-    for f in re.findall(r"'((?:items|armour|weapons|food|supplies)/\w+)'", html):
+    for f in re.findall(r"""['"]((?:items|armour|weapons|food|supplies)/\w+)['"]""", html):
         for base in ('hearthfire/', 'pixel/'):
             if os.path.exists(os.path.join(repo, 'assets/icons-bundle/' + base + f + '.png')): put('assets/icons-bundle/' + base + f + '.png')
-if os.path.isdir(os.path.join(here, page, 'map')):
-    for f in os.listdir(os.path.join(here, page, 'map')): put(page + '/map/' + f, here, 'a/')
+maps = 'hunts' if page == 'depth' else page  # the depth page draws the hunts maps
+if os.path.isdir(os.path.join(here, maps, 'map')):
+    for f in os.listdir(os.path.join(here, maps, 'map')): put(maps + '/map/' + f, here, 'a/')
 for a in re.findall(r"AB\('(\w+)'\)|\['(\w+)','[^']+',\d+,\d+,[01]\]", html): put('assets/icons-bundle/pixel/abilities/' + (a[0] or a[1]) + '.png')
-for a in (re.findall(r"(?:id|makes):\[?'(\w+)'|takes:\[\['(\w+)'|\{id:'(\w+)'|:\['(\w+)','[^']+','(?:Requires )?\w+ \d+'\]", html) if page != 'hunts' else []):
+for a in (re.findall(r"(?:id|makes):\[?'(\w+)'|takes:\[\['(\w+)'|\{id:'(\w+)'|:\['(\w+)','[^']+','(?:Requires )?\w+ \d+'\]", html) if page not in ('hunts', 'depth') else []):
     for x in a:
         if x: put('assets/icons-bundle/pixel/items/' + x + '.png')
 for a in re.findall(r"'((?:r-)?work-\w+|bg-hearth)'", html): put('docs/design/ui-overhaul/img/' + a + '.png')
+if page == 'action-bar':
+    # the bar reads its icons from its data, so ship every icon named there and every ability tile it can show
+    for p in set(re.findall(r'"((?:hearthfire|pixel|items|armour|weapons|food|supplies)/[\w/-]+)"', html)):
+        for base in ('', 'hearthfire/', 'pixel/'):
+            if os.path.exists(os.path.join(repo, 'assets/icons-bundle/' + base + p + '.png')): put('assets/icons-bundle/' + base + p + '.png')
+    for f in sorted(os.listdir(os.path.join(repo, 'assets/icons-bundle/pixel/abilities'))):
+        if f[:-4] in html: put('assets/icons-bundle/pixel/abilities/' + f)
+html = page_html
+for f, t in own.items(): open(os.path.join(out, f), 'w').write(t)
 html = html.replace('../kit/', 'kit/').replace("HK.boot({art:'../'})", "HK.boot({root:'r/',art:'a/'})")
 html = html.replace('<script src="kit/hearth-kit.js"></script>', '<script>window.HK_META=' + json.dumps(meta, separators=(',', ':')) + '</script>\n<script src="kit/hearth-kit.js"></script>')
 open(out + '/index.html', 'w').write(html)
 open(out + '/kit/hearth-kit.js', 'w').write(kitjs)
 open(out + '/kit/hearth-kit.css', 'w').write(kitcss.replace('../../../../assets/fonts/', '../r/assets/fonts/'))
+if page == 'early':  # small pictures travel in one pack.js, so the upload is a short list of files
+    import base64
+    pack = {}
+    for d, _, fs in os.walk(out):
+        for f in fs:
+            q = os.path.join(d, f)
+            if f.endswith('.png') and os.path.getsize(q) < 60000:
+                pack[os.path.relpath(q, out)] = ('data:image/svg+xml' if f.endswith('.svg') else 'data:image/png') + ';base64,' + base64.b64encode(open(q, 'rb').read()).decode(); os.remove(q)
+    open(out + '/pack.js', 'w').write('window.PACK=' + json.dumps(pack, indent=0) + ';')
+    for f, a, r in [('kit/hearth-kit.js', 'i.src=src}', 'i.src=(window.PACK||{})[src]||src}'), ('index.html', "const IC=p=>ROOT+'assets/icons-bundle/'+p+'.png'", "const IC=p=>PACK['r/assets/icons-bundle/'+p+'.png']||ROOT+'assets/icons-bundle/'+p+'.png'"), ('index.html', '<script src="kit/', '<script src="pack.js"></script><script src="kit/')]:
+        t = open(os.path.join(out, f)).read(); assert a in t, a; open(os.path.join(out, f), 'w').write(t.replace(a, r, 1))
 n = sum(len(f) for _, _, f in os.walk(out)); print(page, n, 'files')
+if '--pack' in sys.argv:  # every picture goes into one script, so an upload is a handful of files
+    import base64
+    packed = {}
+    for d, _, fs in os.walk(out):
+        for f in fs:
+            p = os.path.join(d, f)
+            if f.endswith('.png'):
+                packed[os.path.relpath(p, out)] = 'data:image/png;base64,' + base64.b64encode(open(p, 'rb').read()).decode(); os.remove(p)
+    open(out + '/pack.js', 'w').write('window.HK_PACK=' + json.dumps(packed, separators=(',', ':')) + ';')
+    k = open(out + '/kit/hearth-kit.js').read(); assert 'i.src=src}' in k
+    open(out + '/kit/hearth-kit.js', 'w').write(k.replace('i.src=src}', 'i.src=(window.HK_PACK&&HK_PACK[src])||src}', 1))
+    h = open(out + '/index.html').read(); ic = "const IC=p=>ROOT+'assets/icons-bundle/'+p+'.png';"; assert ic in h
+    h = h.replace(ic, "const IC=p=>HK_PACK[ROOT+'assets/icons-bundle/'+p+'.png']||'';").replace('<script>window.HK_META=', '<script src="pack.js"></script>\n<script>window.HK_META=', 1)
+    open(out + '/index.html', 'w').write(h)
+    print(sum(len(f) for _, _, f in os.walk(out)), 'files after packing')

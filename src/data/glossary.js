@@ -52,6 +52,10 @@ export const GLOSSARY = Object.freeze([
     () => ({ pct: BLESSING.cutPm / 10, level: BLESSING.freeUntilLevel })),
   row('rare', ['rare', 'rares'], ['hunts']),
   row('trait', ['trait', 'traits'], ['hunts'], { sec: 'traits', id: 'carry_over' }),
+  /* an imbuement, a monster's kind and moving a Trait: three words the Hunts and the bag say that had no page (blind player 2026-12-20) */
+  row('imbuement', ['imbuement', 'imbuements', 'imbue'], ['inventory']),
+  row('monster_kind', ['swarm', 'swarms', 'brute', 'brutes', 'shooter', 'shooters', 'caster', 'casters', 'stalker', 'stalkers', 'warder', 'warders'], ['hunts']),
+  row('carry_over', ['carry over'], ['inventory'], { sec: 'traits', id: 'carry_over' }),
   row('remains', ['remains'], ['hearth', 'inventory']),
   row('storage', ['storage'], ['storage', 'inventory']),
   row('town_work', ['town work', 'work', 'job', 'jobs'], ['skills-trade']),

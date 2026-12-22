@@ -77,4 +77,7 @@ export const WIKI = {
   trait_later: '{count} [Cecha jeszcze nie wypada|Cechy jeszcze nie wypadają|Cech jeszcze nie wypada]',
   trait_later_note: 'Są tutaj, żeby było wiadomo, co się szykuje.',
   trait_no_drop: 'Jeszcze nie wypada',
+  party_xp_name: 'XP Poziomu w drużynie',
+  party_xp_words: 'Każde zabicie daje każdemu bohaterowi część XP potrzebnego do jego następnego Poziomu.\nTa część jest dobrana tak, by Poziom zajął przewidzianą liczbę godzin przy {kills} zabiciach na godzinę.\nPolowanie głębiej daje {step}% więcej XP za każdy stopień głębokości. Bohater poniżej idealnego Poziomu terenu liczy się kilka stopni głębiej, a bohater powyżej zakresu Poziomów kilka stopni płycej.\nW drużynie ta część dzieli się między bohaterów żywych w chwili zabicia, a potem mnoży przez {party} za wspólne polowanie.\nKażdy bohater dostaje XP za każde zabicie, bez względu na to, kto zada cios.\nNiższy bohater dostaje mniej XP za zabicie, ale potrzebuje go mniej na każdy Poziom, więc wszyscy awansują w podobnym tempie.',
+  party_xp_example: 'Na terenie {ground} na zwykłej głębokości, w drużynie {heroes} bohaterów: bohater na Poziomie {lo} potrzebuje {lo_need} XP, co ma zająć {lo_hours}, i dostaje {result} XP za zabicie. Bohater na Poziomie {hi} potrzebuje {hi_need} XP, co ma zająć {hi_hours}, i dostaje {other}.',
 };

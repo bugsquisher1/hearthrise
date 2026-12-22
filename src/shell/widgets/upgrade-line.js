@@ -8,9 +8,9 @@
 // (`sc.wearing`, display only, the same mark a single Wear shows). The worn
 // set and the bag change only from that envelope; a refusal changes nothing
 // and says why ON THIS LINE, where the press was (intent-words.js; it sat at
-// the window's foot, out of view, Tyler 2026-10-24). While the server holds
-// the hero's hunt open the button is off and the line says so (gear-gate.js):
-// the engine refuses every equip mid-hunt.
+// the window's foot, out of view, Tyler 2026-10-24). In a hunt the plan
+// is cut to the hunt's rules, a Rare's too (gear-gate.js huntPlan); at the Training
+// Yard the button is off and the line says so.
 // ════════════════════════════════════════════════════════════════════════
 import { bagOf, equipmentOf, skillsOf, roleOf, rulesOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -92,13 +92,13 @@ export function patchUpgradeLine(root, plan, on, pending, o) {
  */
 export function equipUpgrades(cs, sc, repaint, plan, account) {
   const slots = Object.keys(plan.ops || {});
-  /* a free Rare in the plan goes on by its own verb (hr_piece_wear), in town only: a hunt's plan carries none (gear-gate.js huntPlan) */
+  /* a free Rare in the plan goes on by its own verb (hr_piece_wear), in town: a hunt's plan holds it in `ops` (gear-gate.js huntPlan) */
   const wear = Array.isArray(plan.wear) ? plan.wear : [];
   if ((!slots.length && !wear.length) || sc.pending) return Promise.resolve({ ok: false, error: 'busy' });
   sc.msgAt = 'upgrade';
   const locked = gearLockWhy(cs, 'upgrades');
   if (locked) { sc.msg = locked; repaint(); return Promise.resolve({ ok: false, error: 'hunt_open' }); }
-  sc.wearing = { slots: slots.concat(wear.map((w) => w.slot)), items: slots.map((s) => plan.ops[s]) };
+  sc.wearing = { slots: slots.concat(wear.map((w) => w.slot)), items: slots.map((s) => plan.ops[s]).filter((v) => typeof v === 'string') };
   const n = slots.length + wear.length;
   /* in a hunt ONE hr_hunt_equip (the plan is already cut to the hunt's rules: upgradeOf); the pieces go on at the seed horizon */
   const hunt = huntGear(cs);

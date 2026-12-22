@@ -64,23 +64,28 @@ import { holdAsks, leaveAsks } from '../armed-ask.js';
 import { moreHtml, showMore } from '../more.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { sellPiece } from '../../session/piece-intents.js';
-import { pieceName, traitWords, standingWord, nameWithTraits } from '../piece-words.js';
+import { pieceName, traitWords, standingWord, nameWithTraits, levelWords } from '../piece-words.js';
 import { paneDoor } from '../window-door.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
 
 /* the Wardrobe tab, loaded the first time it is shown (./wardrobe.js; the town's boot path stays as it was) */
-const WARDROBE = paneDoor(new URL('./wardrobe.js', import.meta.url).href + new URL(import.meta.url).search);
+export const WARDROBE = paneDoor(new URL('./wardrobe.js', import.meta.url).href + new URL(import.meta.url).search);
 
-const TABS = Object.freeze([['buy', t('controls.buy')], ['sell', t('controls.sell')], ['wardrobe', t('shop.wd_tab')], ['services', t('town.services')]]);
+/* THE NEW INTERFACE (?ui=iron): the Shop as Bess's stall (./shop-iron.js), its words and its sheet fetched with it the first time it is drawn; players
+   on today's look never load any of it. The body swaps the drawing and its own presses; the intents, prices and rules above and below are one. */
+const IRON = bodyLoader(new URL('./shop-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/iron-shop.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-shop'));
+
+export const TABS = Object.freeze([['buy', t('controls.buy')], ['sell', t('controls.sell')], ['wardrobe', t('shop.wd_tab')], ['services', t('town.services')]]);
 const QTYS = Object.freeze([1, 5, 10, 25, 50, 100]);
-/* The Buy tab's lists, by the server's offer kind: [kind, heading, the one line under it]. The gear line says
-   why it is there (designer 2026-10-22: Defense trains only in armour; monsters drop the big pieces). */
+/* The Buy tab's lists, by the server's offer kind: [kind, heading, a line under it]. No list carries a standing line (CLAUDE.md §11: the
+   heading says it). The Shop sells a seed only to a hero the field would let plant it (1089-shop-seed-gate.sql, audit 2026-11-29 R-14). */
 const BUY_GROUPS = Object.freeze([
-  ['gear', t('town.gear'), t('shop.gear_note')],
+  ['gear', t('town.gear'), ''],
   ['tool', t('town.tools'), ''],
-  /* The seed counter (designer 2026-10-22): one seed grows one crop on a farm plot. The Shop sells a seed only to a hero
-     the field would let plant it (1089-shop-seed-gate.sql, audit 2026-11-29 R-14: a Farming 1 hero paid for a Carrot Seed
-     no plot would take). */
-  ['seed', t('town.seeds'), t('town.one_seed_one_crop_on_a_farm_plot')],
+  ['seed', t('town.seeds'), ''],
 ]);
 
 /**
@@ -110,10 +115,11 @@ export function sellFacts(r, locked, shop) {
 const QTYS_BY_KIND = Object.freeze({ gear: Object.freeze([1, 2]) });
 const SCRATCH = new WeakMap();
 /** The window's display scratch per CharacterSession (its tab, counts picked, the confirmation, the press out, the line). */
-export const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('shop', { tab: 'buy', qty: {}, confirm: null, pending: false, msg: '', msgAt: null, wear: false, wearing: null }, { confirm: null }); SCRATCH.set(cs, s); } return s; };
+export const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('shop', { tab: 'buy', qty: {}, confirm: null, ask: null, pending: false, msg: '', msgAt: null, wear: false, wearing: null }, { confirm: null, ask: null }); SCRATCH.set(cs, s); } return s; };
 
 /** The skeleton (built once per opening). */
-export function renderShop() {
+export function renderShop(ctx) {
+  if (ctx && uiIron(ctx.doc)) return '<div class="hw-shop is-iron sp"></div>';
   return '<div class="hw-shop">'
     + '<div class="hw-tabs" role="tablist">' + TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '">' + esc(l) + '</button>').join('') + '</div>'
     + '<p class="hw-cap"><span class="hw-gold"></span><span class="hw-shop-note"></span></p>'
@@ -172,7 +178,7 @@ function patchGoals(root, st, ctx) {
       text(li.querySelector('b'), g.title);
       text(li.querySelector('small'), g.words);
       const b = li.querySelector('button');
-      if (g.all) { text(b, t('town.buy_for_2', { n: g.all.buys.length, price: gold(g.all.total) })); attr(b, 'title', g.all.title); } else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));
+      if (g.all) { text(b, t('shop.outfit_buy', { count: g.all.buys.length, price: gold(g.all.total) })); attr(b, 'title', g.all.title); } else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));
       prop(b, 'disabled', st.sc.pending);
     },
   });
@@ -247,6 +253,9 @@ export function pieceSales(cs) {
     why: p.sell === null ? t('bag.piece_store_none') : sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null })) };
 }
 
+/** A Rare's line on the Sell tab: its Traits, then its real item Level (piece-words.js levelWords), never "Item Level 0" (critic 2026-12-21 P2-5). Pure. */
+export const pieceLine = (p) => [traitWords(p), levelWords(p)].filter(Boolean).join(' · ');
+
 /* A piece's sale asked for that no longer stands as asked (sold, worn or listed elsewhere, or the server's price moved): asked again. */
 const pieceMoved = (ask, sales) => { const s = sales.pieces.find((x) => x.piece.id === ask.piece); return !s || s.why !== null || s.price !== ask.total; };
 
@@ -262,7 +271,7 @@ function patchPieceSales(root, st, ctx, sales) {
     patch: (li, s) => {
       text(li.querySelector('b'), standingWord(s.piece) + ' ' + pieceName(s.piece));
       /* its Traits and item Level, one short line (where it was found is its card's: a row of three lines crowded its Sell) */
-      text(li.querySelector('small'), [traitWords(s.piece), Number.isInteger(s.piece.il) ? t('item.piece_item_level', { level: whole(s.piece.il) }) : ''].filter(Boolean).join(' · '));
+      text(li.querySelector('small'), pieceLine(s.piece));
       const b = li.querySelector('button');
       /* off for a rule, the button says which (say-why SW-2), as the bag's own Sell does */
       text(b, s.why || t('shop.piece_sell_for', { gold: gold(s.price) }));
@@ -350,6 +359,11 @@ renderShop.patch = function patchShop(body, ctx) {
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('shop') : null;
   if (want && TABS.some(([id]) => id === want) && want !== st.sc.tab) { st.sc.tab = want; leaveAsks('shop'); st.sc.msg = ''; st.sc.msgAt = null; st.sc.wear = false; }
   const root = body.querySelector('.hw-shop');
+  if (root.classList.contains('is-iron')) {
+    if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('shop')); return; }
+    IRON.body.patchIron(root, ctx, st, !!want);
+    return;
+  }
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === st.sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === st.sc.tab);
   text(root.querySelector('.hw-gold'), t('town.purse', { gold: gold(st.gold) }));
@@ -399,6 +413,7 @@ function buyOffer(cs, sc, repaint, offer) {
 renderShop.act = function actShop(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
+  if (uiIron(ctx.doc)) return !!IRON.body && IRON.body.actIron(ctx, body, sc, action, ev, el, () => renderShop.patch(body, ctx));
   const repaint = () => renderShop.patch(body, ctx);
   const shop = shopOf(cs);
   if (ev.type === 'mouseover' && action === 'line') {

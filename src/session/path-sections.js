@@ -64,7 +64,7 @@ export function pathFactsOf(heroes) {
     if (party && party.seats.length >= 2) events.add('party_ready');
     if (grounds.some((g) => !!g.party)) { events.add('party_ready'); events.add('party_hunt_10min'); events.add('party_hunt_15min'); }
     /* a hunting day that ended, or a job in town: the hero works, so Work and its places are useful now (the rest_plan row too) */
-    if ((h && h.ended && (h.endReason === 'stamina' || h.endReason === 'stamina_kept')) || (jobs && jobs.job)) { events.add('first_stamina_end'); events.add('party_hunt_10min'); }
+    if ((h && h.ended && h.endReason === 'stamina') || (jobs && jobs.job)) { events.add('first_stamina_end'); events.add('party_hunt_10min'); }
     for (const [w, holds] of Object.entries(WAITING)) if (holds(cs)) waiting.add(w);
     for (const [w, open] of Object.entries(GATED)) if (open(cs, lv.level)) gates.add(w);
   }

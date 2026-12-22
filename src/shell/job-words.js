@@ -28,6 +28,8 @@ import { whole, gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { wherePlaces } from './item-lore.js';
+/* an imbuement's job says what it will do (work-jobs.js reads a job's words here) */
+export { imbueJobLine } from './imbue-words.js';
 import { dropHuntsOf } from './hunt-ground-facts.js';
 import { busyWords } from './training-words.js';
 
@@ -78,7 +80,8 @@ export function nothingMadeWords(r) {
   if (!r) return '';
   const n = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
   if (n(r.attempts) || n(r.plain) || n(r.fine) || n(r.master) || n(r.xp)) return '';
-  return t(n(r.refunded) ? 'work.job_last_none' : 'work.job_last_none_bare', { name: r.name });
+  /* the fee is said back only when the server's settle paid one back (`fee_refund`, 1365): a free job had none (critic iron-play P1-7) */
+  return t(n(r.feeBack) ? 'work.job_last_none' : 'work.job_last_none_bare', { name: r.name });
 }
 
 /** Why this hero can't hunt, train or fuel the Great Hearth now: the job the server says it works. '' when it works none. */

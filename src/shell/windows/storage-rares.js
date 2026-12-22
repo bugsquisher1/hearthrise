@@ -1,0 +1,45 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/storage-rares.js — THE ACCOUNT'S RARES IN THE STORAGE WINDOW (1512-rare-storage.sql; owner, 2026-12-22).
+//
+// A Rare is a row of the account's, not a stack: it takes no space on either side and moves whole, during a hunt too. Free ones stand after the
+// bag's stacks and stored ones after Storage's; a press sends ONE hr_piece_store and the piece crosses only with its answer's envelope.
+//   raresShown(cs, side, o)          the pieces of one side ('bag' | 'bank') under the window's kind and search
+//   rareHtml(ctx, p, side) · patchRare(li, p, side, off)
+//   moveRare(ctx, sc, repaint, id, side)   the press
+// ════════════════════════════════════════════════════════════════════════
+import { attr } from '../../render/paint.js';
+import { t } from '../../render/player-text.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { freePiecesOf, storedPiecesOf } from '../../session/piece-sections.js';
+import { storePieces } from '../../session/piece-intents.js';
+import { itemIconHtml } from '../widgets/bits.js';
+import { pieceName, standingWord, nameWithTraits, traitRules } from '../piece-words.js';
+import { runIntent } from '../intent-words.js';
+import { kindOf } from '../bag-model.js';
+
+const on = (cs, side) => (side === 'bank' ? storedPiecesOf(cs) : freePiecesOf(cs));
+
+/** The Rares of one side the kind chip and the search leave in view, newest first. */
+export function raresShown(cs, side, o) {
+  const q = String(o.query || '').trim().toLowerCase();
+  return on(cs, side).filter((p) => (o.cat === 'all' || o.cat === 'rare' || o.cat === kindOf(p.base)) && (!q || (standingWord(p) + ' ' + nameWithTraits(p)).toLowerCase().includes(q)));
+}
+
+export const rareHtml = (ctx, p, side) => '<li class="hw-pocket is-gear" role="option" tabindex="-1" draggable="false" data-hs-act="' + (side === 'bank' ? 'rare-withdraw' : 'rare-deposit')
+  + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, p) + '</span></li>';
+
+export function patchRare(li, p, side, off) {
+  const name = standingWord(p) + ' ' + nameWithTraits(p);
+  attr(li, 'title', [standingWord(p) + ' ' + pieceName(p), ...traitRules(p).map((r) => (p.signature ? '' : r.head + ': ') + r.text)].join('\n'));
+  attr(li, 'aria-label', t(side === 'bank' ? 'bag.store_aria_take' : 'bag.store_aria_put', { item: name }));
+  attr(li, 'aria-disabled', String(off));
+}
+
+/** ONE piece across; true when the press named one. */
+export function moveRare(ctx, sc, repaint, id, side) {
+  const cs = ctx.character, p = on(cs, side).find((x) => x.id === id), into = side === 'bag';
+  if (!p || sc.pending) return !!p;
+  runIntent(sc, repaint, () => storePieces(ctx.account, cs, [p], into), t(into ? 'bag.store_putting' : 'bag.store_taking'),
+    () => t(into ? 'bag.store_put_rare' : 'bag.store_took_rare', { item: pieceName(p) }), cs);
+  return true;
+}

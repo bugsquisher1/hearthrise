@@ -2,23 +2,22 @@
 
 Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the prototype, not in the live game.
 
-## Requires my decision (8)
+## Requires my decision (3)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
-| Prototype | Book | Book | Adventurer’s Journal | Your idea. It is a good worldbuilding name but Book is what the live menu, the shortcut and the tutorial say. Not changed until you choose. |
-| Prototype | Chat | Global (live game) and World (Hunting HUD) | Global | One name for the open channel. Global is what players see today. |
-| Prototype | Shop | (new) Bess Tolliver, shopkeeper | (your choice) | A proposed name. The game has no named shopkeeper. |
-| Prototype | Sign-in and Heroes | An idle MMORPG for a party of four. | Gather your party. Forge your legacy. | Your tagline. Four of your alternatives are behind the review switch. |
+| Prototype | Hunt Analyzer tabs | Taken · Dealt | Taken · Dealt on the tab, Damage Taken · Damage Dealt in the tooltip and heading | You asked for the full words. Five tabs do not fit in one row at a readable size, so the full words sit in the tooltip and the heading under the tab. A second row of tabs would fit them. |
 | Prototype | Sign-in and Heroes | (missing) | Remember Me | Signing in is always remembered today. A working checkbox is new work, so it needs your yes. |
 | Prototype | Sign-in and Heroes | (missing) | 1,284 Players Online (hidden) | The live count is only given to signed-in players, so this needs a server change. The number is made up |
-| Prototype | Storage | (new) named chests as tabs | (your choice) | Storage is one shared space in the game and a chest only adds slots. Separate chests need a server change. |
-| Prototype | Work · Workstation tiers | Handmade · Fitted · Guild · Master · Hearth-marked | Rustic · Reinforced · Artisan · Masterwork · Hearthforged | Your suggestions. “Reinforced” and “Fitted” are already names of gear cuts in the game, so a tier with either name would clash. |
 
-## Requires mechanical verification (9)
+## Requires mechanical verification (13)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
+| Prototype | Character and Traits | Absorb, Dodge and Ward descriptions | Hold until the rule is fixed | Measured: no effect on any open hunting ground. They work only in the boss halls and the Burning Tower (talents/armor-check.md). |
+| Prototype | Character and Traits | Less damage taken on capes, boots and food | Hold until the rule is fixed | Measured: 1.7% for every one of them on hunting grounds, whatever number is shown. |
+| Prototype | Character and Traits | Elemental and physical resistance above 6.7% | Hold until the rule is fixed | Measured: it stops at 6.7% on hunting grounds. |
+| Prototype | Character and Traits | Reinforced, Fitted, Heavy and True descriptions | Hold until the rule is fixed | Measured: Reinforced and Heavy only lose accuracy. Fitted and True only gain it. The promised trade does not happen. |
 | Prototype | Shop, Storage and Services | (none) | Deposit Matching Items | New button the owner asked for. The game has no such action yet |
 | Prototype | Sign-in and Heroes | Letters, numbers, spaces, hyphens and apostrophes only. | Only letters, numbers, spaces, hyphens and apostrophes are allowed. | Full rule. The live game words this rule two ways, see Doubts |
 | Prototype | Work | Stop keeps what is made. | Stop Job. The hover text says what is kept. | What a stopped job keeps has to match the game’s own rule before the line is written. |
@@ -29,31 +28,16 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (349)
+## Requires correction (335)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
-| Prototype | Character · Deaths | Experience Lost | XP Lost | Same word as the Hunt Report and the Hunts window. |
-| Prototype | Character · Faction | First Flame Standing 40 h | First Flame Standing 40h | Standard duration format. |
-| Prototype | Character · Statistics | Speed 3.2 Tiles / s | Movement Speed 3.2 tiles/s | One rate format, like XP/h. |
-| Prototype | Character · Talents | at low Health | at low health, with a hover: Low health means within 15% of the point where the party retreats. | The threshold follows the Risk: below 60% on Careful, 40% on Steady, 23% on Bold, and lower for the tank. One hover explains it once. Read in talent-rows.js and danger.js. |
-| Prototype | Character · Talents | above 70% Health | above 70% health | Lower case in a sentence, the same as every Trait line. |
 | Prototype | HUD loot feed heading | Ground Loot | Loot | “Show Loot” is a button’s word. This is the heading of a list, so it takes the noun. |
-| Prototype | Hero Creation | The target takes 20% more damage for 8s | Increases damage taken by the target by 20% for 8s. | Full sentence with one clear subject, like the other ability lines. |
-| Prototype | Hero Creation | Hits an enemy and interrupts its attack | Hits one enemy and interrupts its attack. | Ability descriptions end with a period on every screen. |
-| Prototype | Settings · Blocked Players | Blocked players cannot message, add or inspect you. | Blocked players cannot message you, add you as a friend or view your profile. | “Inspect” is replaced by View Profile, and “add” had no object. |
-| Prototype | Settings · Controls | Inspect | View Profile | One word for the same window on every screen. |
-| Prototype | Settings · Help, Depth and Risk | The party advances while fights go well and falls back when they become too dangerous. | The party advances while fights go well and retreats when they become too dangerous. | “Party Retreated” is the term in the Hunt Report. |
-| Prototype | Settings · Help, Depth and Risk | Highest difficulty and rewards. Heroes can die. | Hunts at the greatest Depth. Heroes can die. | Steady usually earns more over a full day. |
-| Prototype | Settings · Help, Loot | Sell Spare Gear | Sell Outgrown Gear | Says which gear is sold. |
-| Prototype | Settings · Help, Risk | Lowest difficulty. Heroes cannot die. | Lowest risk. Heroes cannot die. | The setting is called Risk. It chooses how deep the party goes. |
-| Prototype | Settings · Party panel | Shows the HP and MP of each party member. | Shows the health and mana of each party member. | HP and MP on bars and rows, full words in sentences. |
-| Prototype | Training | Requires 1,200 gp more. | Missing Gold: 1,200 gp | Same label as the Shop. |
-| Prototype | Training | Time Trained | Session Duration | Same label as the Heroes window. |
 | Prototype | Work | Pick a job (empty work order) | Choose a Recipe | Matches “Locked Recipes” on the same screen. |
 | Live game | Account | I couldn't connect. Try again. | Connection lost. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:21) |
 | Live game | Account | I couldn't connect. Pressing it again is safe. | Connection lost. It is safe to try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:48) |
 | Live game | Account | I couldn't connect, so your account is still set to be deleted. Try again. | Connection lost. The account is still scheduled for deletion. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:68) |
+| Live game | Account and Market | Download my data · Delete my account · Keep my account · My listings · Hide my heroes | Download Account Data · Delete Account · Keep Account · My Listings · Hide Heroes | “My” is only useful where it separates your things from other players’ things. (account.js:16, 38, 63, market.js:8, clan.js:80) |
 | Live game | Action Bar | You have no ammo. Put arrows or bolts on the bar. | No ammo. Add arrows or bolts to the Action Bar. | Conversational. A standard label or state says it faster. (bar.js:201) |
 | Live game | Action Bar | Target takes {pct}% more damage for {secs} s | Increases damage taken by the target by {pct}% for {secs}s. | Standard number and time format. (bar.js:78) |
 | Live game | Action Bar | Causes {status} for {secs} s | Applies {status} for {secs}s. | Standard number and time format. (bar.js:99) |
@@ -73,6 +57,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Action Bar | {name}, {price} g per {n} casts, needs {needs} | {name}, {price} gp per {n} casts, needs {needs} | Standard number and time format. (bar.js:161) |
 | Live game | Action Bar | {secs} s | {secs}s | Standard number and time format. (bar.js:251) |
 | Live game | Action Bar | Half now, the rest over {secs} s. {lane} s cooldown. | Half now, the rest over {secs}s. {lane}s cooldown. | Standard number and time format. (bar.js:271) |
+| Live game | Action Bar conditions | my HP, my mana, my target | HP, Mana, Current Target | The interface speaks as “I”: “Waiting until my HP is below 60%.” becomes “Waiting until HP is below 60%.” The words are joined into sentences, so test every combination. (condition-metrics.js:102, bar.js:276) |
 | Live game | Bug report | I couldn't read that report. Add a line and send it again. | The report could not be sent. Add more detail and try again. | The interface speaks as “I”. Interface language has no narrator. (panes.js:92) |
 | Live game | Bug report | On this hunt, running {lags} s behind, seat {seat} | On this hunt, running {lags}s behind, seat {seat} | Standard number and time format. (panes.js:49) |
 | Live game | Burning Tower | Kill XP: 50% of hunting | XP/h: About 50% of Hunting | False as written: a kill gives 37.5%. The hour is about half. (tower.js, session-modes.js) |
@@ -383,10 +368,11 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (527)
+## Already corrected (589)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
+| Prototype | Book | Book | Book | You chose to keep the name on 2026-12-22. The menu, the shortcut and the tutorial already say Book. |
 | Prototype | Book · Chronicle | To Unlock | Unlock Requirement | A heading, not a fragment. |
 | Prototype | Book · Creature and ground pages | Hero Level 5–15 | Recommended Level 5–15 | It is advice, not a requirement. Same words as Hunts. |
 | Prototype | Book · Creature page | Combat Statistics | Combat | Shorter heading. |
@@ -416,6 +402,18 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Book · Rare Drops | Not Found | Not Yet Found | “Not Found” reads as an error. |
 | Prototype | Book · Skills | Maximum Level: None | Maximum Level: No Limit | “None” could mean there is no Level. |
 | Prototype | Book · Skills | Health and access to harder hunting grounds | Health, equipment and talent points | No hunting ground is locked by Level. Equipment and talent points are. |
+| Prototype | Character | Next Level 3 h 12 m | Next Level in 3h 12m | Owner's words |
+| Prototype | Character | Best XP/h, Best Profit/h | Highest XP/h, Highest Profit/h | Owner's words, and the same for profit |
+| Prototype | Character | Time Hunted | Total Hunting Time. "Hunting Time" where the column is narrow | Owner's words |
+| Prototype | Character | Experience Lost | XP Lost | Guide |
+| Prototype | Character | 40 h, 2.0 s, 3.2 Tiles / s | 40h, 2s, 3.2 tiles/s | Guide |
+| Prototype | Character | No Traits | No Active Traits | Guide |
+| Prototype | Character | Home and Renown | House and Renown | The House is the game's name for it |
+| Prototype | Character | Critical hits deal double damage. | The chance for a basic attack to deal 50% more damage. Abilities do not critically hit. | combat.js critMult 1.5. The old line was wrong |
+| Prototype | Character | (none) | Next Milestone, Upcoming Milestones, Permanent, 42m Left, Ends in 1d 14h | New labels for the owner's review points |
+| Prototype | Character and Traits | to enemies above 70% health | while your target is above 70% health | The game reads the hero’s own target, even for an area attack (conditions.js target_hp_pct). |
+| Prototype | Character and Traits | Increases healing (Traits) | Increases healing and shields | Healing Traits also raise shields (amount.js healAmount). Healing talents do not. |
+| Prototype | Character and Traits | poisoned enemies | Sick enemies | Sickness is the status the Trait checks (traits.js, statuses.js). Poison is a different one. |
 | Prototype | Chat | Cry It for 1,000 gp | Announce — 2,000 gp | Plain verb; the example is the day's second. Checked in the game code. |
 | Prototype | Chat | Today 1 / 3 | Announcements 1/5 | The limit is 5 a day an account. Checked in the game code: src/data/gold-sinks.js. |
 | Prototype | Chat | (missing) | The price doubles with each announcement and returns to 1,000 gp daily. | 1,000 / 2,000 / 4,000 / 8,000 / 16,000 gp. Checked in the game code. |
@@ -424,6 +422,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Chat | Global is busy. Next message in 8 s. | Slow mode. Next message in 8s. | Standard term |
 | Prototype | Chat | Filters, 2 Off | Filters (2 Hidden) | Clear state |
 | Prototype | Chat | Dealt / Taken / Heals / Experience | Damage Dealt / Damage Taken / Healing / XP | Full terms |
+| Prototype | Chat | Global (live game) and World (Hunting HUD) | Global | You chose Global on 2026-12-22. The Hunting HUD says it too now. |
 | Prototype | Clan | Joining | Membership | Names the setting |
 | Prototype | Clan | Make Officer / Make Member | Promote / Demote | Standard terms |
 | Prototype | Clan | Make Leader | Transfer Leadership; Transfer leadership to Orla? Your rank becomes Officer. | States the consequence |
@@ -432,6 +431,29 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Clan | Found Clan for 100,000 gp | Found Clan — 100,000 gp | Price format. Checked in the game code: price. |
 | Prototype | Clan | Name or tag already taken. | That name or tag is already in use. | Sentence |
 | Prototype | Clan | Nothing Found | No Matching Clans | Says what |
+| Prototype | Farm and House | Work to Do / Whole Field | Tend the Field — 600 gp | One action with its price on the button |
+| Prototype | Farm and House | Plant With: Same crop | Replant With: Same Crop | Title case; it replants after the harvest |
+| Prototype | Farm and House | Seeds Held, Seeds Used, Seeds Bought | Seeds Owned; Plant Turnip ×1: Seeds owned, or the price | Owned is the guide's word; the price stands beside the crop it buys |
+| Prototype | Farm and House | None right now | None ready | Short state |
+| Prototype | Farm and House | Stays Empty | Left Empty | Plain label for plots without a seed |
+| Prototype | Farm and House | Each plot gets back what grew there | Replants each plot with its last crop | Clear effect |
+| Prototype | Farm and House | Grows twice as fast for 2 h | Doubles growth for 2h | Watering rule, guide time format |
+| Prototype | Farm and House | Harvests a Seed | Harvests per Seed, Harvests Remaining | Familiar form, and what is left on a vine |
+| Prototype | Farm and House | Grade, Next Grade Grows | Soil Grade, Next Grade Unlocks | Names the thing; Unlocks is the guide's word |
+| Prototype | Farm and House | Every hero (Shared By) | Collected By | States who may harvest |
+| Prototype | Farm and House | Improve Soil · price | Improve Soil — 510 gp | Price format |
+| Prototype | Farm and House | (none) | House Deed, Farmstead Deed, Manor Deed, Keep Deed, Castle Deed | Names what unlocks a plot or a room |
+| Prototype | Farm and House | Gold After | Remaining Gold, or Missing Gold when short | Owner's words |
+| Prototype | Farm and House | Held | Owned | Guide wording |
+| Prototype | Farm and House | Buy Chest | Expand Storage (+100) — 350,000 gp | Same words as the Storage window |
+| Prototype | Farm and House | Save for This Work | Set as Savings Goal | Same words as the Shop |
+| Prototype | Farm and House | Follows the highest hero Level | Price Based On: Highest Hero Level | Label and value |
+| Prototype | Farm and House | Looks only, no stats | Cosmetic only | Familiar term |
+| Prototype | Farm and House | Food and drink effects last longer, Usual length | Extends food and drink effects; Food and Drink Duration +40% | States the effect and the number |
+| Prototype | Farm and House | Training with no hourly fee, In Use, Heroes at Once | Trains without an hourly fee, Training Now, Capacity | Familiar terms |
+| Prototype | Farm and House | Next Unlock, Opens | Unlocks | One word for one thing |
+| Prototype | Farm and House | Fully built, Complete home | Fully Upgraded | Guide wording |
+| Prototype | Farm and House | Not built, All built | Not Built, All Built | Title case labels |
 | Prototype | Friends | In Party | In Your Party | Owner |
 | Prototype | Friends | In Town | In Havora | Owner. One town exists today |
 | Prototype | Friends | Offline | Last online 2h ago | Owner. in the prototype. The server stores the time but does not send it |
@@ -444,6 +466,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Friends | Yes. Bring Hale and Osric. (Wren in chat) | Yes. Bring Osric. | Wren and Hale are heroes of one player |
 | Prototype | HUD | Continue Hunting · Return Together · Hunt Report · Hunt Prep · Leave Hunt | (unchanged) | Already the brief's words |
 | Prototype | HUD, every clock | 2 h 35 m, 7 m | 2h 35m, 7m | Section 1 number format |
+| Prototype | Havora | (new) | Throw Cinnabar — 2,000 gp · Buy a Round — 5,000 gp · Donated · Next Stage · Remaining Today · Minimum donation: 100 gp · Fuel to Next Bonus | New screen, written to the guide. |
 | Prototype | Heroes | 9 h 40 m · 12 m ago | 9h 40m · 12m ago | Standard duration format. |
 | Prototype | Heroes · Alerts tab | No alerts from Brannoc. | No alerts. | The panel already shows the hero. |
 | Prototype | Heroes · Alerts tab | Alerts from the hero on screen also show over the hunt. The rest wait here. | (removed) | Standing instruction. |
@@ -483,7 +506,6 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Heroes · Roster | Show | View Hero | Names what the click does. Its tooltip adds “Other heroes keep hunting and working.” |
 | Prototype | Heroes · Tabs | Alerts · 1 | Alerts (1) | Standard counter. |
 | Prototype | Hunt Analyzer | When a Hero Runs Out of Stamina | When Stamina Runs Out | Section 2 |
-| Prototype | Hunt Analyzer tabs | Taken · Dealt | Damage Taken · Damage Dealt | Section 2, named by the owner. (tab font 10 px at 1366 to fit) |
 | Prototype | Hunt Report | 7 h 40 m | 7h 40m | The guide’s term. |
 | Prototype | Hunt Report | Profit | Net Profit | The guide’s term. |
 | Prototype | Hunt Report | Gold Looted | Gold Collected | The guide’s term. |
@@ -546,8 +568,8 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Hunts · Preparation tab | Set in the Hunting HUD. Rares can be equipped in a hunt. | Change these during a hunt from the action bar. | The second sentence had nothing to do with these rows. |
 | Prototype | Hunts · Risk | Careful: No Death · Shallow | Careful: Retreats at 45% HP | Says how the choices differ, with the game’s own numbers (danger.js). |
 | Prototype | Hunts · Risk | Steady: No Death · Deeper | Steady: Retreats at 25% HP | Same. |
-| Prototype | Hunts · Risk | Bold: Death Risk · Deepest | Bold: Heroes Can Die | States the consequence. The tooltip adds “Highest difficulty and rewards. Heroes can die.” |
-| Prototype | Hunts · Risk | Highest difficulty and rewards. The party does not retreat to prevent a death. Heroes can die. | Hunts at the greatest Depth. The party retreats only when a hero drops below 7% health. Heroes can die. | Bold does retreat, under 7% HP, and Steady usually earns more over a full day. (danger.js, 12-targets.md C-4) |
+| Prototype | Hunts · Risk | Bold: Death Risk · Deepest | Bold: Heroes Can Die | States the consequence. The tooltip gives the full rule. |
+| Prototype | Hunts · Risk | Highest difficulty and rewards. The party does not retreat to prevent a death. Heroes can die. | Hunts at the greatest Depth. The party retreats only when a hero drops below 7% health. Heroes can die. | Bold does retreat, below 7% health, and Steady usually earns more over a full day. (danger.js, 12-targets.md C-4) |
 | Prototype | Item Details | Item | Item Details | Section 6 |
 | Prototype | Item Details | Fits Your Heroes | Equipment Comparison | Section 6 |
 | Prototype | Item Details | Wears Steel Sword | Steel Sword | Section 6 |
@@ -653,7 +675,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Settings | Marks on the ground where a monster spell is about to land. Never below half. | Opacity of ground markers for incoming monster spells. Minimum 50%. | Direct, standard wording |
 | Prototype | Settings | Hits, loot, Level ups, buying and selling. | Plays sounds for hits, loot, level-ups and trading. | Direct, standard wording |
 | Prototype | Settings | How loud the sound effects play. | Volume of sound effects. | Direct, standard wording |
-| Prototype | Settings | Their chat stays hidden, and they can’t message, add or inspect this account. | Blocked players cannot message, add or inspect you. Their chat is hidden. | Direct, standard wording |
+| Prototype | Settings | Their chat stays hidden, and they can’t message, add or inspect this account. | Blocked players cannot message you, add you or view your profile. Their chat is hidden. | Direct, standard wording |
 | Prototype | Settings | Open Friends | View Blocked Players | Familiar label |
 | Prototype | Settings | Everything Hearthrise keeps about the account, as one file. | Downloads a file of all data stored for this account. | Direct, standard wording |
 | Prototype | Settings | Deletes the account and every hero. It can be stopped within 7 days. | Permanently deletes the account and all heroes after 7 days. Can be canceled before then. | Consequence and the 7 days stated first |
@@ -664,10 +686,10 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Settings | The last two chat lines while Chat is closed. | Shows the last two messages while Chat is closed. | Direct, standard wording |
 | Prototype | Settings | Events on now or starting soon. | Shows current and upcoming events. | Direct, standard wording |
 | Prototype | Settings | The hunting ground, the Depth, and Leave Hunt. | Shows the hunting ground, current Depth and Leave Hunt. | Direct, standard wording |
-| Prototype | Settings | Health and mana of each party member. | Shows the HP and MP of each party member. | Direct, standard wording |
+| Prototype | Settings | Health and mana of each party member. | Shows the health and mana of each party member. | Direct, standard wording |
 | Prototype | Settings | XP, gold and loot of the hunt. | Shows XP, gold and loot for the current hunt. | Direct, standard wording |
 | Prototype | Settings | Kills counted for Tamsin’s tasks. | Shows kill progress for Tamsin’s tasks. | Direct, standard wording |
-| Prototype | Settings | A boss’s health during the fight. | Shows the HP of the current boss. | Direct, standard wording |
+| Prototype | Settings | A boss’s health during the fight. | Shows the health of the current boss. | Direct, standard wording |
 | Prototype | Settings | What the hero uses in a hunt, and when. | Shows the abilities and supplies used during hunts. | Direct, standard wording |
 | Prototype | Settings | Level XP Gained | XP Gained | Familiar label |
 | Prototype | Settings | Level Ups | Level-Ups | Familiar label |
@@ -686,23 +708,26 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Settings | Who made the icons, fonts and libraries. | Icon, font and software credits. | Direct, standard wording |
 | Prototype | Settings | Show | View | Familiar label |
 | Prototype | Settings | Nothing Found | No Results | Familiar label |
+| Prototype | Settings | Inspect (key I) | View Profile | Language review |
 | Prototype | Settings | Delete in 7 Days (one button) | Delete this account? Type DELETE and the password, then Delete Account | The live steps and the full consequence were missing |
 | Prototype | Settings · Help, Action Bar | Each slot holds one spell, food or drink, with up to 3 conditions. The first slot that can be used is used, so the most important one goes first. | Each slot holds one ability, food or drink, with up to 3 conditions. The first available slot is used, so place the highest priority first. | Rewritten in standard terms. |
-| Prototype | Settings · Help, Armor and Defense | Defense rises only while armor is worn, from the blows taken. Weights can be mixed freely. Monsters drop helmets, bodies, legs and boots. The Shop sells gloves and belts. Heavy: Max HP up to +28%, absorbs part of each blow. Medium: More blows miss. Light: Max mana up to +35%, takes a set amount off each blow. | Defense increases when a hero takes hits while wearing armor. Armor types can be mixed. Monsters drop helmets, body armor, legs and boots. The Shop sells gloves and belts. Heavy: Up to +28% max HP. Absorbs part of each hit.. Medium: Monsters miss more often.. Light: Up to +35% max MP. Reduces each hit by a fixed amount.. | Rewritten in standard terms. |
+| Prototype | Settings · Help, Armor and Defense | Defense rises only while armor is worn, from the blows taken. Weights can be mixed freely. Monsters drop helmets, bodies, legs and boots. The Shop sells gloves and belts. Heavy: Max HP up to +28%, absorbs part of each blow. Medium: More blows miss. Light: Max mana up to +35%, takes a set amount off each blow. | Defense increases when a hero takes hits while wearing armor. Armor types can be mixed. Monsters drop helmets, body armor, legs and boots. The Shop sells gloves and belts. Heavy: Up to +28% max HP. Medium: No max HP or MP bonus. Light: Up to +35% max MP. | Rewritten in standard terms. The absorb, dodge and ward effects are on hold (section 14 of the guide) |
 | Prototype | Settings · Help, Auto-Fight | Heroes walk, fight and loot on their own once a hunt starts. The action bar decides what each hero uses, and when. | Heroes move, fight and loot automatically during a hunt. The Action Bar sets which abilities and supplies each hero uses, and when. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Death | Only Bold can kill. On Careful and Steady the party falls back first. A death ends the hunt and brings the hero back to town. It can cost a Level. Level XP Lost: 6%, at most 7.5 h of progress. Blessing: Cuts the loss. Below Level 30: Blessings are free. | Heroes can only die on Bold. On Careful and Steady, the party retreats before a death. Death ends the hunt and returns the hero to town. A hero can lose a Level. XP Loss on Death: 6%, up to 7.5h of progress. Blessing: Reduces XP and skill loss by 50%. Below Level 30: Blessings are free. | Rewritten in standard terms. |
-| Prototype | Settings · Help, Depth and Risk | Every hunting ground has 20 Depths. The party goes deeper by itself while fights go well, and backs off when one gets too close. Deeper monsters are tougher and give more XP, gold and loot. Careful: Stays shallow, nobody dies. Steady: The usual Risk, nobody dies. Bold: Deepest and richest, heroes can die. | Each hunting ground has 20 Depths. The party advances while fights go well and falls back when they become too dangerous. Deeper monsters are stronger and give more XP, gold and loot. Careful: Lowest difficulty. Heroes cannot die.. Steady: Default difficulty. Heroes cannot die.. Bold: Highest difficulty and rewards. Heroes can die.. | Rewritten in standard terms. |
+| Prototype | Settings · Help, Depth and Risk | Every hunting ground has 20 Depths. The party goes deeper by itself while fights go well, and backs off when one gets too close. Deeper monsters are tougher and give more XP, gold and loot. Careful: Stays shallow, nobody dies. Steady: The usual Risk, nobody dies. Bold: Deepest and richest, heroes can die. | Each hunting ground has 20 Depths. The party advances while fights go well and retreats when they become too dangerous. Deeper monsters are stronger and give more XP, gold and loot. Careful: Lowest risk. Heroes cannot die.. Steady: Default risk. Heroes cannot die.. Bold: Hunts at the greatest Depth. Heroes can die.. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Farm | Crops grow during hunts and offline. Every new account starts with turnip seeds. Watering doubles growth for 2 hours. Some crops grow back after a harvest. Farm: J. Harvest and Replant: Plants the same crop again. Harvest Only: Leaves the plot empty. | Crops grow during hunts and while offline. New accounts start with Turnip Seeds. Watering doubles growth speed for 2 hours. Some crops regrow after a harvest. Open Farm: J. Harvest and Replant: Plants the same crop again. Harvest Only: Leaves the plot empty. | Rewritten in standard terms. |
-| Prototype | Settings · Help, Food and Drinks | Food heals and drink restores mana. Carried supplies are used first and cost nothing. Supplies bought during a hunt cost gold each time one is used. The hunt ends when the gold runs out. Raw fish and meat are cooked at Work. Cook in the bag opens the job. | Food restores HP. Drinks restore MP. Carried supplies are used first. When they run out, more can be bought automatically with gold. The hunt ends when gold runs out. Raw fish and meat must be cooked at Work before use. | Rewritten in standard terms. |
+| Prototype | Settings · Help, Food and Drinks | Food heals and drink restores mana. Carried supplies are used first and cost nothing. Supplies bought during a hunt cost gold each time one is used. The hunt ends when the gold runs out. Raw fish and meat are cooked at Work. Cook in the bag opens the job. | Food restores health. Drinks restore mana. Carried supplies are used first. When they run out, more can be bought automatically with gold. The hunt ends when gold runs out. Raw fish and meat must be cooked at Work before use. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Gold | Supplies bought during a hunt cost gold as they are used. Shop: Starter weapons, gloves, belts, capes, jewelry, seeds. Services: Stamina, Blessings. | Supplies bought during a hunt cost gold as they are used. Shop: Starter weapons, gloves, belts, capes, jewelry and seeds. Services: Stamina and Blessings. | Rewritten in standard terms. |
-| Prototype | Settings · Help, Levels and Skills | Every kill earns Level XP. Each Level gives more health and mana, and there is no highest Level. Gear has a Level to reach before it can be worn. Arrows, whetstones and runes need their own skill. Combat skills rise with use. | Kills grant XP. Each Level increases max HP and MP. There is no Level cap. Equipment requires a hero Level. Arrows, whetstones and runes require a skill level. Combat skills increase with use. | Rewritten in standard terms. |
-| Prototype | Settings · Help, Loot | Loot goes into the bag as it drops. Materials are used by recipes, the House and Tempering. An item set once to Sell or Deposit keeps that plan. Dispatch Loot carries out every plan at once, in town. Sell All Junk: In the Shop. Sell Spare Gear: Never worn or Rare gear. | Loot goes to the Inventory. Materials are used in recipes, House upgrades and Tempering. Set an item to Sell or Deposit once. Apply Loot Rules then sells and deposits every such item in town. Sell All Junk: Sells all junk items. Sell Spare Gear: Sells outgrown gear, never equipped or Rare items. | Rewritten in standard terms. |
+| Prototype | Settings · Help, Levels and Skills | Every kill earns Level XP. Each Level gives more health and mana, and there is no highest Level. Gear has a Level to reach before it can be worn. Arrows, whetstones and runes need their own skill. Combat skills rise with use. | Kills grant XP. Each Level increases maximum health and mana. There is no Level cap. Equipment requires a hero Level. Arrows, whetstones and runes require a skill level. Combat skills increase with use. | Rewritten in standard terms. |
+| Prototype | Settings · Help, Loot | Loot goes into the bag as it drops. Materials are used by recipes, the House and Tempering. An item set once to Sell or Deposit keeps that plan. Dispatch Loot carries out every plan at once, in town. Sell All Junk: In the Shop. Sell Spare Gear: Never worn or Rare gear. | Loot goes to the Inventory. Materials are used in recipes, House upgrades and Tempering. Set an item to Sell or Deposit once. Apply Loot Rules then sells and deposits every such item in town. Sell All Junk: Sells all junk items. Sell Outgrown Gear: Sells outgrown gear, never equipped or Rare items. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Offline Hunting | Hunts keep running with the game closed. A hunt ends when stamina runs out, a hero dies, the gold for supplies runs out, or on Leave Hunt. | Hunts continue while the game is closed. A hunt ends when stamina runs out, a hero dies, gold for supplies runs out, or the party leaves. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Recruits | Every account starts with one hero. At Level 5, three recruits join together. All four play at once, and join the party right away. | Each account starts with one hero. Three recruits join at Level 5. All four heroes play at once and join the party automatically. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Stamina | Hunting spends one minute of stamina a minute. Outside a hunt it fills just as fast, even offline. Maximum: 10 h, 12 h with Premium. Hunting Block: +2 h, 2 a day. | Hunting uses 1 minute of stamina per minute. Stamina recovers at the same rate outside hunts, including offline. Maximum: 10h (12h with Premium). Hunting Block: +2h, up to 2 per day. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Talents | Every Level from Level 2 gives a Talent point. The recommended route spends each point on its own. A planned route spends them in the order picked. Both keep going offline, and can be changed in Character, under Talents. | Each Level from Level 2 grants 1 Talent Point. Points can be spent automatically on the recommended build or on a planned route, including offline. Change this in Character, under Talents. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Weapons and Roles | There are no classes. The weapon sets how a hero fights, and any hero can switch by equipping another one. Sword and Shield: Holds monsters. Hatchets or Club: Hits hard up close. Bow or Crossbow: Shoots from range. Wand and Spellbook: Casts spells. Staff: Heals. | There are no classes. A hero’s role comes from the equipped weapon. Equip a different weapon to change roles. Sword and Shield: Tank. Hatchets or Club: Melee Damage. Bow or Crossbow: Ranged Damage. Wand and Spellbook: Magic Damage. Staff: Healer. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Work | Between hunts, heroes gather, farm and craft in town, even offline. A job has to stop before a hunt starts. Crafting takes from the bag first, then Storage. Finished goods go to Storage. After a hunt a hero can return to the job, wait, or train. Work: G. | Heroes gather, farm and craft in town, including offline. Stop a job before starting a hunt. Crafting uses materials from the Inventory first, then Storage. Finished items go to Storage. After a hunt, a hero can return to work, wait or train. Open Work: G. | Rewritten in standard terms. |
+| Prototype | Shop | (new) | Fills an empty {slot} slot. · Largest {stat} gain in the party. · {stat} is a Ranger’s main stat. | New lines, written to the guide. |
+| Prototype | Shop | (new) Bess Tolliver, shopkeeper | Bess Tolliver | You approved the name on 2026-12-22. |
 | Prototype | Shop, Storage and Services | Click Moves: One, All | Transfer Quantity: Single, Stack | Owner's words |
 | Prototype | Shop, Storage and Services | Run Loot Plan | Apply Loot Rules | Owner's words |
 | Prototype | Shop, Storage and Services | Store Materials | Deposit Materials | One pair, Deposit and Withdraw |
@@ -726,6 +751,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Shop, Storage and Services | Sidegrade, Best | Trade-off, Recommended | Guide verdicts |
 | Prototype | Shop, Storage and Services | Keeper's Carry on Boarhide Body | Tarred Through: Reduces damage taken by 2.5% while an enemy is casting a spell. | Keeper's Carry only appears on helmets |
 | Prototype | Shop, Storage and Services | Pauper's Share: Shares 6% of damage taken with the party. | Lookout's Promise: Deals 2.5% more damage while your tank is below 50% health. | The old line described an effect the game doesn't have, on the wrong slot |
+| Prototype | Sign-in and Heroes | An idle MMORPG for a party of four. | Gather your party. Forge your legacy. | Your tagline, from 2026-12-22. |
 | Prototype | Sign-in and Heroes | (missing) | Idle MMORPG / Play Solo or with Friends | Keeps the genre clear beside a tagline that does not name it |
 | Prototype | Sign-in and Heroes | Sign In (window title) | Welcome Back | Your suggestion. |
 | Prototype | Sign-in and Heroes | (missing) | New to Hearthrise? / Create Account | Create Account is easier to find |
@@ -776,21 +802,21 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Sign-in and Heroes | Shoots from the back of the party. Bronze Arrows are free. | Deals damage from range. Bronze Arrows are free and unlimited. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | Fire and frost over whole groups. Attacks use mana, so drinks matter. | Deals fire and frost damage from range. Spells use mana and runes. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | Keeps the party standing. Heals use mana, so drinks matter. | Heals the party. Spells use mana and runes. | Direct, standard wording |
-| Prototype | Sign-in and Heroes | Nearby creatures turn on this hero | Forces nearby enemies to attack this hero | Direct, standard wording |
-| Prototype | Sign-in and Heroes | A burning blow | Deals fire damage to one enemy | Familiar label |
-| Prototype | Sign-in and Heroes | A heavy blow | Deals heavy damage to one enemy | Familiar label |
-| Prototype | Sign-in and Heroes | Two cuts that leave a bleed | Hits twice and makes the enemy bleed | Direct, standard wording |
-| Prototype | Sign-in and Heroes | A blow that breaks a creature’s wind-up | Hits an enemy and interrupts its attack | Direct, standard wording |
-| Prototype | Sign-in and Heroes | A hard shot, at archers and casters first | Deals heavy damage. Targets archers and casters first | Direct, standard wording |
-| Prototype | Sign-in and Heroes | The marked creature takes 20% more damage for 8 s | The target takes 20% more damage for 8s | Direct, standard wording |
-| Prototype | Sign-in and Heroes | Burning arrows over an area | Deals fire damage in an area | Direct, standard wording |
-| Prototype | Sign-in and Heroes | Fire damage over an area | Deals fire damage in an area | Direct, standard wording |
-| Prototype | Sign-in and Heroes | Heavy frost damage to one creature | Deals heavy frost damage to one enemy | Direct, standard wording |
-| Prototype | Sign-in and Heroes | A shield on the caster | Shields the caster from damage | Direct, standard wording |
-| Prototype | Sign-in and Heroes | A strong heal on one hero | Greatly heals one hero | Direct, standard wording |
-| Prototype | Sign-in and Heroes | Poison over an area | Deals poison damage in an area | Familiar label |
-| Prototype | Sign-in and Heroes | A shield on one hero | Shields one hero from damage | Direct, standard wording |
-| Prototype | Sign-in and Heroes | Heals the caster for 11% of maximum health | Heals the caster for 11% of max HP | Direct, standard wording |
+| Prototype | Sign-in and Heroes | Nearby creatures turn on this hero | Forces nearby enemies to attack this hero. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | A burning blow | Deals fire damage to one enemy. | Familiar label |
+| Prototype | Sign-in and Heroes | A heavy blow | Deals heavy damage to one enemy. | Familiar label |
+| Prototype | Sign-in and Heroes | Two cuts that leave a bleed | Hits twice and makes the enemy bleed. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | A blow that breaks a creature’s wind-up | Hits an enemy and interrupts its attack. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | A hard shot, at archers and casters first | Deals heavy damage. Targets archers and casters first. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | The marked creature takes 20% more damage for 8 s | The target takes 20% more damage for 8s. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | Burning arrows over an area | Deals fire damage in an area. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | Fire damage over an area | Deals fire damage in an area. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | Heavy frost damage to one creature | Deals heavy frost damage to one enemy. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | A shield on the caster | Shields the caster from damage. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | A strong heal on one hero | Greatly heals one hero. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | Poison over an area | Deals poison damage in an area. | Familiar label |
+| Prototype | Sign-in and Heroes | A shield on one hero | Shields one hero from damage. | Direct, standard wording |
+| Prototype | Sign-in and Heroes | Heals the caster for 11% of maximum health | Heals the caster for 11% of maximum health. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | Never run out | Unlimited | Familiar label |
 | Prototype | Sign-in and Heroes | Cooking ingredient | Cooking Ingredient | Capital letters |
 | Prototype | Sign-in and Heroes | Blade ammo | Blade Whetstone | Familiar label |
@@ -806,7 +832,27 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Sign-in and Heroes | Settings, under Help | In Settings, under Help | Familiar label |
 | Prototype | Sign-in and Heroes | Hunts carry on afterward. | Hunts continue afterward. | Familiar label |
 | Prototype | Sign-in and Heroes | (missing) | Weak Password / Email Refused / Email Delayed / Failed | Missing before |
+| Prototype | Storage | (new) | Rename Chest · Restore Name · Only you see this name. · Use at least 3 characters. | New lines, written to the guide. |
+| Prototype | Storage | (new) named chests as tabs | Each chest holds its own items and can be renamed | You approved the prototype on 2026-12-22. The live game still has one shared Storage, so this needs a server change before players see it. |
 | Prototype | Storage | Expand Storage (+20) for gold (from the brief) | Upgrade Bag (+20 Slots) | Gold buys bag slots. Storage grows by building House chests. |
+| Prototype | Talents | Recommended Path / Auto-Apply Recommended Build | Auto-Allocate Points, with On or Off | Owner's words |
+| Prototype | Talents | (tooltip) Spends new Talent Points on the recommended build | Automatically spends available and future Talent Points along the recommended path, even while offline. Vows must be chosen manually. | Owner's words |
+| Prototype | Talents | Level 22 / Level 200 | Current · Level 22 / Preview · Level 200 | Owner's words |
+| Prototype | Talents | Learn | Learn Talent | Owner's words |
+| Prototype | Talents | 1 Talent Point | Cost 1 Talent Point | Owner's words |
+| Prototype | Talents | Free below Level 40 | Free Until Level 40 | Owner's words |
+| Prototype | Talents | Free First Reset | First Reset Free | Owner's words |
+| Prototype | Talents | Total Bonuses | Active Bonuses | Owner's words |
+| Prototype | Talents | Power or Guard | Offense & Defense | Owner's words |
+| Prototype | Talents | Damage or Mana | Damage & Efficiency | Owner's words |
+| Prototype | Talents | Lasting Effect | Lingering Effects | Owner's words |
+| Prototype | Talents | Reset Aldric's talents? | Reset Talents / 63 Talent Points will be refunded. / Reset Cost / Gold Remaining / Cancel, Confirm Reset | Owner's layout. The real cost at Level 64 is 8,315 gp, not 8,314 |
+| Prototype | Talents | Level 24 | Unlocks at Level 24 | The number needs its meaning. The low channel shows only "Level 24" because the full label overlaps there |
+| Prototype | Talents | Reduces Power Strike's mana cost, starting at Level 42. | No benefit until Level 42, then reduces Power Strike's mana cost. | The delay has to be the first thing read |
+| Prototype | Talents | Recommended (on a talent that does nothing yet) | Recommended from Level 17 | It was not true yet |
+| Prototype | Talents | (none) | After Learning, Vow Slots, Maximum Rank None, Applies to All Damage, Planned, Learned, Add to Plan | New labels for the owner's review points |
+| Prototype | Talents | near fall-back / Low Health | at low health, with a Low Health tooltip | Guide |
+| Prototype | Talents, Character | Health, Mana inside a sentence | health, mana | Guide |
 | Prototype | The Burning Tower | Hunting. The Tower opens to this hero when the hunt ends. | Aldric is hunting. Entry is available from town. | Direct, standard wording |
 | Prototype | The Burning Tower | Tamsin is at Work. Stop the job to climb. | Tamsin is working. Stop the job to enter. | Direct, standard wording |
 | Prototype | The Burning Tower | Only the party leader starts a climb. | Only the party leader can start a climb. | Direct, standard wording |
@@ -898,7 +944,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Training | Pay … gp | Buy | The button repeats the action |
 | Prototype | Training | Buy | Buy for … gp | Familiar label |
 | Prototype | Training | 10 bought today. New day at 12:00 AM. | Daily limit reached. Resets at 6:00 PM. | Daily limits reset at midnight UTC, shown in the player’s own time. 6:00 PM is a stand-in |
-| Prototype | Training | … gp short. | Requires … gp more. | Familiar label |
+| Prototype | Training | … gp short. | Missing Gold: … gp | Familiar label |
 | Prototype | Training | Training goes on with the game closed. | Training continues offline. | Direct, standard wording |
 | Prototype | Training | Purse | Gold | Familiar label |
 | Prototype | Training | (missing) | The hour already paid for is not refunded. / Start Training (… gp/h) | Missing before |
@@ -912,5 +958,6 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Work order | Covers 10 h of party hunting · kept in Storage | Enough for 10 hours of party hunting. (storage line in the hover) | Section 10 |
 | Prototype | Work order | 10 h Supply | 10h Supply | Section 10 |
 | Prototype | Work order | Start Pressing | Press Juice | Section 10 |
+| Prototype | Work · Workstation tiers | Handmade · Fitted · Guild · Master · Hearth-marked | Rustic · Sturdy · Artisan · Masterwork · Hearthforged | You chose these on 2026-12-22. “Reinforced” and “Fitted” are gear cuts, so neither names a tier. The Work prototype shows them. |
 | Prototype | Work, finished job | Experience 5,400 Cooking | XP Earned 5,400 Cooking | Section 10 |
 | Prototype | Workbenches | Brick oven, iron door, short chimney (picture captions); "255 generations" | Level 21–40 · 5% faster; count removed | Players never see art notes |

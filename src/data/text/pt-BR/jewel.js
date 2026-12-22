@@ -3,7 +3,7 @@ export const JEWEL = {
   requires: 'Requer {skill} {need}, você tem {have}',
   limit_hallmark: 'Você já fez os {limit} Selos de hoje. Vêm mais à meia-noite UTC.',
   limit_reforge: 'Você já usou as {limit} reforjas de hoje. Vêm mais à meia-noite UTC.',
-  bars_short: 'Requer {need} {bar} (você tem {have})',
+  bars_short: 'Requer {need} {bar} ({have} em posse)',
   gem_short: 'Você precisa de {gem}. {where}A Casa da Balança também vende.',
   gold_short: 'Faltam {gold}',
   held: 'você tem {n}',

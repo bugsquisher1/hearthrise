@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (mounts in town, backlog Brief 5, 2026-12-22): hr_town_look gains `mount`, the mount the hero rides, null while the `mounts` switch is off. Restates 1104-weapon-glow-seen.sql's body, md5-pinned. ORDER: after 1569. EDGE: none. CLIENT: either order."
+}

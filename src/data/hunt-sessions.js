@@ -54,13 +54,6 @@ export const GOLD_FLOOR = Object.freeze({ min: 0, max: 100000, default: 300 });
 export const SUPPLY_SOURCE = Object.freeze({ modes: Object.freeze(['mine', 'store']), default: 'mine' });
 export const ON_EMPTY = Object.freeze({ modes: Object.freeze(['switch', 'end']), default: 'switch' });
 
-/* STAMINA KEPT FOR THE PLAYER (playtest loops 8 to 10, 2026-12-20: three players in a row came back from a night's hunt to 0 minutes of stamina and
-   stopped playing), in whole minutes: a hunt ends `stamina_kept` once its hero is down to this much. A hunt that set out with no more than twice
-   that runs to the end, so the minutes kept can be spent (src/core/action-rules.js). In a party the leader's pick counts. 0 keeps none. A room,
-   a run (the Tower) and a yard never end by it. */
-export const STAMINA_KEEP = Object.freeze({ min: 0, max: 240, default: 120, step: 60 });
-export const staminaKeepMs = (min) => (Number(min) || 0) * 60000;
-
 /* THE GATHERING SHARE (Tyler 2026-10-18): the percent of a hunt's time a hero spends
    gathering on the ground (0 = fight only). STORED AND VALIDATED ONLY: INERT until the
    gathering engine lands (a later lane); no engine reads it yet (heroSetup carries it
@@ -103,8 +96,6 @@ export const ACTION_SET_OPTIONS = Object.freeze({
      hr_hunt_density_set and frozen on the instance at hunt start; 2026-11-17-hunt-density-home.sql.) */
   /* GATHER_SHARE: stored, inert. */
   gather_share: Object.freeze({ kind: 'limit', limit: 'gather_share', default: GATHER_SHARE.default }),
-  /* the stamina the hero's hunts leave over, in minutes (STAMINA_KEEP) */
-  stamina_keep: Object.freeze({ kind: 'limit', limit: 'stamina_keep', default: STAMINA_KEEP.default }),
 });
 
 /* THE VALUE BOUND'S HEADROOM (Security GO item 3, 2026-10-15). A settle's
@@ -222,7 +213,7 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
 /* `no_kills` (B-08): no monster in the hero's world died for NO_KILL_END_MIN (combat-sim.js `killAt`). Proven by 1096-no-kills.sql. */
 /* `fell_back` (BR-1, 12-targets 15.2; Tyler's RD-Q3 a): a boss room on Careful or Steady turned the party back (src/core/hunt/room-fall.js): a loss
    for everyone, no XP lost, Blessings kept, the fight's stamina and a hall's key spent. */
-export const END_ORDER = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'stamina_kept', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
+export const END_ORDER = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
 
 /* THE ENDS THAT NEVER SEND THE PARTY HOME (game designer, lane/bag-full-party, 2026-12-05; QA pass 18 P1-1: one hero's bag at 100 of 100
    sent four heroes home 53 minutes into a day, "Waited in town: 23 h 6 min"; and the Coordinator's newcomer audit of v0.3.1: one Bold death
@@ -268,7 +259,7 @@ export const NO_KILL_END_MIN = 90;
    2026-10-31 "bench jobs dont"): only a bench that was running at Enter, for
    the smaller of its own count and what the bag plus Storage could make then
    (player_state.last_activity_left), so never the hunt's loot. */
-export const RESUME_AFTER_END = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'stamina_kept', 'hours', 'boss_time', 'floor_time', 'no_fight', 'no_kills', 'server']);
+export const RESUME_AFTER_END = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'no_fight', 'no_kills', 'server']);
 
 /* The non-hunt activity kinds a character's "last activity" may name. `training`
    is RESERVED for the combat redesign (train a chosen combat skill in town while
@@ -317,7 +308,6 @@ export const END_REASON_COPY = Object.freeze({
   bag_full: Object.freeze({ one: 'Bag full' }),
   rule: Object.freeze({ one: 'Stop rule met' }),
   stamina: Object.freeze({ one: 'Out of stamina' }),
-  stamina_kept: Object.freeze({ one: 'Home with stamina to spare' }),
   hours: Object.freeze({ one: 'Time limit reached: 1 h', other: 'Time limit reached: {n} h' }),
   left: Object.freeze({ one: 'Left the hunt' }),
   changed: Object.freeze({ one: 'Moved on to {hunt}' }),

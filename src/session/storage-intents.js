@@ -11,6 +11,8 @@
 //       of them, and a refusal names the stack (`item`) and where it stopped
 //   lockItems(account, cs, items, locked)      hr_item_lock_many: the ids and on
 //       or off; all of them, or none and the refusal names the id
+//   giveItem(account, cs, item, qty, to)       hr_item_give (1456-item-give.sql): a
+//       count of one bag stack to another of the account's heroes; BOTH are re-read
 // The client names ids only, never a count, a price or a total. On ok the
 // character is RE-READ (the bag, Storage and the rules change only from the
 // server's envelope; the account's other heroes show that Storage from it). A
@@ -24,6 +26,7 @@ import { refusalOf } from './refusal.js';
 const ITEM = /^[a-z0-9_]{1,64}$/;
 /** The most one press names: the server's per-call cap (2027-04-13-bank-move-many.sql c_max_items). */
 export const MANY_MAX = 1000;
+const CHEST = /^[a-z0-9_]{1,40}$/;
 const newIdem = () => globalThis.crypto.randomUUID();
 
 /** A list of distinct item ids the server would take: 1..MANY_MAX, each an id, none twice. */
@@ -51,13 +54,14 @@ function ask(account, cs, verb, send, after, onOk) {
 /**
  * Many WHOLE stacks between `cs`'s bag and the account's Storage (deposit | withdraw), all or nothing.
  * @param {string[]} items the stack ids, in the shown order
+ * @param {string|null} [chest] a deposit's chest, for a kind Storage does not hold yet (1540-storage-chests-apart.sql; a full one passes it to the next with room)
  * @returns {Promise<{ok:true, count:number}|{ok:false, error:string, verb:string, item?:string, index?:number}>}
  */
-export function moveStorageMany(account, cs, items, dir) {
-  const verb = 'bank_move_many';
-  if (!idList(items) || (dir !== 'deposit' && dir !== 'withdraw')) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
+export function moveStorageMany(account, cs, items, dir, chest) {
+  const verb = 'bank_move_many', into = dir === 'deposit' && chest ? { chest } : null;
+  if (!idList(items) || (into && !CHEST.test(String(chest))) || (dir !== 'deposit' && dir !== 'withdraw')) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
   return ask(account, cs, verb,
-    () => account.server.rpc('hr_bank_move_many', { p_slot: cs.slot, p_items: items.map((item) => ({ item, dir })), p_idem: newIdem() }),
+    () => account.server.rpc('hr_bank_move_many', { p_slot: cs.slot, p_items: items.map((item) => Object.assign({ item, dir }, into)), p_idem: newIdem() }),
     () => cs.resync(),
     (body) => ({ ok: true, count: Number.isSafeInteger(body.count) ? body.count : items.length }));
 }
@@ -74,4 +78,22 @@ export function lockItems(account, cs, items, locked) {
     () => account.server.rpc('hr_item_lock_many', { p_slot: cs.slot, p_items: items, p_locked: locked === true, p_idem: newIdem() }),
     null,
     (body) => ({ ok: true, count: Number.isSafeInteger(body.count) ? body.count : items.length }));
+}
+
+/**
+ * Give `qty` of `cs`'s bag stack `item` to `to`, another hero of the same account (hr_item_give): no trip through Storage.
+ * Both heroes are re-read on ok; a refusal resyncs the giver once (its counts were stale).
+ * @returns {Promise<{ok:true, qty:number}|{ok:false, error:string, verb:string}>}
+ */
+export function giveItem(account, cs, item, qty, to) {
+  const verb = 'item_give';
+  if (typeof item !== 'string' || !ITEM.test(item) || !Number.isSafeInteger(qty) || qty < 1 || qty > 1000000
+    || !to || to === cs || !Number.isInteger(to.slot) || (cs && to.slot === cs.slot)) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
+  return ask(account, cs, verb,
+    () => account.server.rpc('hr_item_give', { p_slot: cs.slot, p_to_slot: to.slot, p_item: item, p_qty: qty, p_idem: newIdem() }),
+    () => cs.resync(),
+    async (body) => {
+      if (to.status !== 'closed') await to.load();
+      return { ok: true, qty: Number.isSafeInteger(body.qty) ? body.qty : qty };
+    });
 }

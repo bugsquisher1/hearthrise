@@ -136,10 +136,11 @@ export function bestOf(list, piecesOf = () => [], useOf = null) {
       for (const id of Array.isArray(a.facts.finds) ? a.facts.finds : a.facts.best ? [a.facts.best] : []) {
         if (typeof id !== 'string' || !id) continue;
         const use = useOf(id) || null;
-        const r = use && Object.hasOwn(USE_RANK, use.verdict) ? USE_RANK[use.verdict] : kindOf(id) === 'rare' ? SELLS_HIGH : null;
+        /* a sealed cache leads the plain finds: it waits for an Open in town (blind player 2026-12-20: the card never named the barrel) */
+        const r = ITEMS[id] && ITEMS[id].type === 'cache' ? -1 : use && Object.hasOwn(USE_RANK, use.verdict) ? USE_RANK[use.verdict] : kindOf(id) === 'rare' ? SELLS_HIGH : null;
         if (r === null || r > rank || (r === rank && worth(id) <= worth(top.id))) continue;
         rank = r;
-        top = { id, piece: null, a, use: r === SELLS_HIGH ? null : use };
+        top = { id, piece: null, a, use: r === SELLS_HIGH || r < 0 ? null : use };
       }
     }
     return top;
@@ -160,7 +161,7 @@ function stateOf(a, cs) {
   return h.ended ? (typeof h.endReason === 'string' && h.endReason ? h.endReason : 'ended') : 'hunting';
 }
 /* The reasons a headline names in its own words; any other end reads as the hunt that ended. */
-const SAID = Object.freeze(['hunting', 'stamina', 'stamina_kept', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown']);
+const SAID = Object.freeze(['hunting', 'stamina', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown']);
 /* ...and a training session's, which is no hunt (Tyler 2026-11-16; "Pellow ran out of gold for supplies" was said of a hero at the yard). */
 const YARD_SAID = Object.freeze(['hunting', 'hours', 'gold_out']);
 

@@ -141,7 +141,7 @@ export const TRAITS = Object.freeze({
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% damage while an enemy is casting',
     fixedOn: Object.freeze({ cutters_mitts: 1 }) }),
   behind_the_bar: T({ n: 23, name: 'Behind the Bar', slot: 'gloves', raises: 'heal', key: 'self_mend', source: 'mosslight_glade', seat: 'healer',
-    when: W('self_hp_pct', 'lt', 50), tip: '+{pct}% healing while you\'re below 50% health' }),
+    when: W('self_hp_pct', 'lt', 50), tip: '+{pct}% healing while below 50% health' }),
   /* belt */
   banked_coals: T({ n: 24, name: 'Banked Coals', slot: 'belt', raises: 'offense', move: 'spell', key: 'mana', source: 'ox_road', seat: 'mage',
     when: W('self_mana_pct', 'lt', 30), tip: '+{pct}% spell damage below 30% mana' }),

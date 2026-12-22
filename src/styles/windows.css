@@ -148,6 +148,10 @@
 .hw-services, .hw-work-blocks { position: relative; }
 .hw-sell-ask { position: sticky; top: 32px; z-index: 1; height: 0; }
 :is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute; inset-inline: 0; z-index: 1; margin: 0; }
+/* ...and it reads as lying OVER the rows, never as a row cut through its price (playtest 2026-12-20: the sale's question sat on a row's "Sell for
+   186 gp" and read as cutting the price off): a drop shadow under it, and the sale's rows dimmed while it stands */
+.hw-sell-ask > .hw-confirm { box-shadow: var(--steel-well), 0 10px 18px color-mix(in srgb, var(--world-shadow) 60%, transparent); }
+.hw-pane:has(.hw-sell-ask > .hw-confirm.is-on) .hw-sell-list { opacity: .35; }
 /* Temper under Services (temper-pane.js): a row's lines wrap; why its press is off reads in the cost colour, where the salts are made under it. */
 /* Its head keeps the room every head of the tab has over it (qa-mid-1211 f: "Bless all" sat on TEMPER at 1440x900; the head is its host's first
    child, so hunt.css .hs-sub:first-child took its 12 px) */
@@ -165,8 +169,9 @@
 /* what Sell spare gear keeps, one sentence beside its press (shop.js patchSell) */
 .hw-tools > .hw-sell-spare-say { flex: 1 1 180px; margin: 0; }
 .hw-tools > .hw-sell-spare-say[hidden] { display: none; }
-.hw-confirm-do { display: flex; gap: 6px; margin-top: 8px; }
-.hw-confirm-do .hw-primary { display: inline-block; }
+/* its presses wrap rather than run out of the box, so the price on Sell for is always whole (playtest 2026-12-20) */
+.hw-confirm-do { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.hw-confirm-do .hw-primary { display: inline-block; max-width: 100%; white-space: normal; }
 .hw-pane:has(.hw-confirm.is-on) .hw-pick .hw-primary { display: none; }
 /* The answer to a press stays in view wherever the window is scrolled, in the confirmation's well (shell.css), not
    small grey text under the last row (Tyler 2026-11-01: "it was hard to see"). */
@@ -258,7 +263,8 @@
 .hw-loot-row .hw-ico { width: max(40px, calc(var(--icon-1) + 4px)); height: max(40px, calc(var(--icon-1) + 4px)); }
 .hw-loot-row .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
 .hw-loot-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.hw-loot-name small { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.hw-loot-name small { display: flex; flex-wrap: wrap; column-gap: 12px; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.hw-loot-why:empty { display: none; }
 .hw-loot-note { margin: 8px 2px 0; font-size: var(--t-micro); color: var(--ink-3); }
 
 /* ── The context menu: a plain list beside the stack ── */
@@ -291,6 +297,7 @@
 /* a piece that stands out names itself in its frame's colour (src/shell/item-standing.js); plain gear reads in ink */
 .hw-tip-name.is-rare, .hw-tip-name.is-very_rare { color: var(--rar-rare); }
 .hw-tip-name.is-signature { color: var(--rar-unique); }
+.hw-tip-want { color: var(--gold-2); }   /* another player's Wanted beside the shop's price (item-tip.js, market release 1) */
 .hw-tip-kind { display: block; color: var(--ink-3); }
 .hw-tip-flavour { display: block; margin-top: 4px; color: var(--ink-2); }
 .hw-tip-stats { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 6px 0 0; }
@@ -459,6 +466,7 @@
 .hw-reroll[hidden], .hw-guide[hidden] { display: none; }
 /* the Trait reroll (inventory/reroll.js) and the party's guide (party-guide.js) stand in the same block: a head, a line, rows; the paid press last */
 .hw-reroll-pay { display: flex; justify-content: flex-end; margin: 4px 2px 0; }
+.hw-reroll-pay[hidden] { display: none; }
 .hw-carry-head { margin: 0 2px 2px; font-size: var(--t-small); font-weight: 700; color: var(--ink); }
 .hw-carry-sub { margin: 0 2px 4px; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 
@@ -488,7 +496,7 @@
 .hw-store-well { min-height: calc(2 * max(round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px), calc(var(--icon-1) + 4px)) + round(down, clamp(2px, 2px + (100vw - 1024px) / 128, 4px), 1px) + 8px);
   overflow-y: auto; overscroll-behavior: contain; padding: 4px; background: var(--surf-sunken); box-shadow: var(--hw-well); }
 .hw-store-well > .hw-store-none { margin: 2px 2px 6px; }
-.hw-store.is-off .hw-pocket { cursor: default; opacity: .6; }
+.hw-store.is-off .hw-pocket:not([data-piece]) { cursor: default; opacity: .6; }
 .hw-store-n { font-family: var(--f-ui); font-weight: 400; letter-spacing: 0; color: var(--ink-3); }
 /* under both, the bulk moves and their words; then Details: how a press moves a stack, a loot plan, the House's next chest and Expand with why it is off beside it */
 .hw-store .hs-note:empty { display: none; }
@@ -1137,7 +1145,11 @@
 .hs-win .hsum-foot > .hh-intent-msg:not(:empty) { position: static; }
 .hw-party-acts { flex-wrap: wrap; }
 .hw-party-next { margin: 8px 0 0; }
-.hw-party-class { margin: 4px 0 0; }
+.hw-party-class { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0 0; }
+.hw-party-class[hidden] { display: none; }
+.hw-party-class b { color: var(--ink); }
+/* the hero on screen, marked by its name's ink, never "(you)" (iron play-test P1-4) */
+.hw-seat.is-self .hw-seat-name { color: var(--gold-2); }
 .hw-party-acts .hw-primary { margin-right: auto; }
 .hw-party-acts [hidden] { display: none; }
 /* Who to invite, under the Party window's tabs (party.js), on every tab. */
@@ -1178,6 +1190,13 @@
 /* The recruit press (recruits-pane.js, Tyler RD-Q6 a): above the heroes while the server offers it; a row a recruit, its job then its name. */
 .hw-recruits { margin: 0 0 8px; }
 .hw-recruits[hidden] { display: none; }
+.hw-recruits-lead:empty { display: none; }
+/* the offer as two rows (iron play-test P1-4: "Recruits Available: 3 · Recruit Level 5") */
+.hw-recruits-facts { display: grid; grid-template-columns: max-content max-content; gap: 2px 24px; margin: 0 0 6px; }
+.hw-recruits-facts[hidden] { display: none; }
+.hw-recruits-facts div { display: contents; }
+.hw-recruits-facts dt { color: var(--ink-2); }
+.hw-recruits-facts dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 /* what the recruits are for, under the press (Tyler 2026-12-18) */
 .hw-recruits-guide { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; padding: 8px 10px 8px 26px; border-left: 2px solid var(--gold); background: var(--bg-1); font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .hw-recruits-guide li::marker { color: var(--gold); }
@@ -1232,6 +1251,11 @@
   /* the recruits and their press in one view */
   .hw-recruits > .hw-ledger-head { display: none; }
   .hw-recruits-list { gap: 2px; }
+  /* ...what a weapon does under its row, the sheet's width: one line, not two (750x342: the second recruit lay under the press) */
+  .hw-recruit { flex-wrap: wrap; row-gap: 0; }
+  .hw-recruit-job { display: contents; }
+  .hw-recruit-way { flex: 1 1 0; width: auto; min-width: 0; }
+  .hw-recruit-job small { order: 1; flex: 1 0 100%; }
   .hw-alert-list { width: 300px; }
   /* ONE CARD, SOLID (phone playtest 2026-10-31: two see-through alerts over a tip, none of them readable): the newest
      alert alone, on the coach card's own fill, and a count of what waits behind it; closing it shows the next. */
@@ -1559,6 +1583,8 @@
 .ht-row-name small > .ht-row-sep { display: none; }
 .ht-pay { display: flex; flex-direction: column; min-width: 0; }
 .ht-pay b { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.ht-pay .ht-pay-cache { color: var(--gold-2); }
+.ht-pay .ht-pay-cache:empty { display: none; }
 /* the once note: one line under her board, not under every row */
 .ht-board-once { margin: 4px 2px 0; font-size: var(--t-micro); color: var(--gold-2); line-height: 1.35; }
 .ht-board-once:empty { display: none; }
@@ -1642,7 +1668,7 @@
    picked one outlined in gold, like the Hearth's powders), the picked skill's quote as a short ledger, and the one press
    stuck to the window's foot. ── */
 .tw-train [hidden] { display: none; }
-.tw-train .hs-sub { margin-top: 12px; }
+.tw-train .hs-sub, .gw-mount .hs-sub { margin-top: 12px; }
 .tw-lead { margin: 2px 0 10px; font-size: var(--t-body); line-height: 1.4; color: var(--ink); }
 .tw-line { margin: 0 0 2px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .tw-line:empty { display: none; }
@@ -1707,20 +1733,20 @@
 
 /* ── The Clan (src/shell/windows/clan.js), the friend link and quiet presence (friends.js), the presence strip (presence-strip.js) and
       the Hearthrise's fire (hearth-fire.js): lane/c-social FB-12. A clan's list reads like a register, a member's line like a roster. ── */
-.hcl-none, .hcl-mine, .hcl-admin, .hcl-inv-head, .hcl-out-head, .hcl-empty, .hcl-alone { display: none; }
-.hcl-none.is-on, .hcl-mine.is-on, .hcl-admin.is-on, .hcl-inv-head.is-on, .hcl-out-head.is-on, .hcl-empty.is-on, .hcl-alone.is-on { display: block; }
+.hcl-none, .hcl-mine, .hcl-admin, .hcl-lead, .hcl-ask-head, .hcl-req-head, .hcl-inv-head, .hcl-out-head, .hcl-empty, .hcl-alone { display: none; }
+.hcl-none.is-on, .hcl-mine.is-on, .hcl-admin.is-on, .hcl-lead.is-on, .hcl-ask-head.is-on, .hcl-req-head.is-on, .hcl-inv-head.is-on, .hcl-out-head.is-on, .hcl-empty.is-on, .hcl-alone.is-on { display: block; }
 .hcl-explain { margin: 0 2px 10px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.4; }
 .hcl-line, .hcl-found { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
 .hcl-field { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; font-family: var(--f-ui); font-size: var(--t-small); }
 /* the name and the tag each keep room for their words (QA pass 14: "2 to 4 letters" was cut at every size); the hint is not a tag, so not in capitals */
 .hcl-found .hcl-fname { flex: 1 1 120px; }
-.hcl-found .hcl-ftag { flex: 0 0 160px; text-transform: uppercase; }
+.hcl-found .hcl-ftag { flex: 0 0 176px; text-transform: uppercase; }
 .hcl-found .hcl-ftag::placeholder { text-transform: none; }
 .hcl-check { display: flex; align-items: center; gap: 6px; font-size: var(--t-small); color: var(--ink-2); }
 .hcl-found .hh-tool.is-primary { flex-basis: 100%; }
 .hcl-list { margin: 0 0 8px; padding: 0; list-style: none; }
 .hcl-row { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; column-gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--line-soft); }
-.hcl-list.is-clans .hcl-row, .hcl-list.is-invites .hcl-row, .hcl-list.is-invited .hcl-row { grid-template-columns: 1fr auto; }
+.hcl-list.is-clans .hcl-row, .hcl-list.is-asked .hcl-row, .hcl-list.is-requests .hcl-row, .hcl-list.is-invites .hcl-row, .hcl-list.is-invited .hcl-row { grid-template-columns: 1fr auto; }
 .hcl-row .hf-dot { grid-row: 1 / 3; }
 .hcl-row.is-online .hf-dot { background: var(--green); }
 .hcl-who-name { color: var(--ink); font-weight: 700; }
@@ -1731,6 +1757,10 @@
 .hcl-tag { color: var(--gold); }
 .hcl-count { margin: 0 2px 10px; font-size: var(--t-micro); color: var(--ink-2); }
 .hcl-leave { margin-top: 10px; }
+.hcl-lead { margin: 0 0 12px; }
+.hcl-facts { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0 2px 8px; font-size: var(--t-small); }
+.hcl-facts dt { color: var(--ink-2); }
+.hcl-facts dd { margin: 0; color: var(--ink); text-align: right; }
 .hf-explain { margin: 2px 2px 6px; font-size: var(--t-micro); color: var(--ink-3); line-height: 1.35; }
 .hf-link { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; color: var(--ink-2); font-family: var(--f-ui); font-size: var(--t-micro); }
 .hf-quiet { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: var(--t-small); color: var(--ink); }

@@ -53,7 +53,9 @@ import { goldOf } from './_gold.mjs';
 const MUTATE = process.argv.includes('--mutate');
 const FILE = '2027-01-23-loot-dispatch.sql';
 const COPY_FILE = '2027-04-24-loot-plan-copy.sql';
-const STORE_FILE = '1288-store-day-budget.sql';   // restates hr_loot_dispatch last (N-17): its mutants are planted there
+const STORE_FILE = '1288-store-day-budget.sql';   // restated hr_loot_dispatch (N-17), the image 1457 (renumbered from 1390) was written against
+const CACHE_FILE = '1438-ground-caches.sql';      // restated hr_loot_rule_set (the caches' open plans) after 1130
+const DISPATCH_FILE = '1457-market-wanted.sql';    // restates hr_loot_dispatch last (Wanted orders: the players first): its mutants are planted there
 const MIG = join(ROOT, 'supabase', 'migrations', FILE);
 const idem = () => crypto.randomUUID();
 
@@ -360,17 +362,26 @@ const ARMS = {
         await db.exec(plans.slice(at, plans.indexOf('end $fn$;', at) + 'end $fn$;'.length));
       }
       /* 1366-talents-in-hunt.sql restated the two presses after them again: 1130's pre image of hr_talent_spend (1064's) and 1360's own
-         hr_talent_build_save go back first, and 1366 is laid last. */
+         hr_talent_build_save go back first, and 1366 is laid last. 1491-talent-reset-in-hunt.sql restated hr_talent_reset whole after 1130 the
+         same way: 1130's pre image of it (1064's) goes back first, and 1491 is laid after 1366. 1531-own-party-stamina.sql restated
+         hr_hunt_party_view whole after 1130 too: 1130's pre image (1093-party-rule.sql's, written in capitals) goes back, and 1531 is laid last. */
       const mig = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
-      for (const [f, fn] of [['1064-roads-sample.sql', 'public.hr_talent_spend('], ['1360-talents-one-route.sql', 'public.hr_talent_build_save(']]) {
-        const text = mig(f), at = text.indexOf('create or replace function ' + fn), tag = at < 0 ? null : /\bas (\$\w*\$)/i.exec(text.slice(at));
-        if (!tag) return ['HARNESS: ' + f + ' no longer restates ' + fn];
-        const open = at + tag.index + tag[0].length;
-        await db.exec(text.slice(at, text.indexOf(tag[1], open) + tag[1].length) + ';');
+      /* one body as file `f` writes it (its create statement alone, any case), or null when the file no longer restates it */
+      const bodyIn = (f, fn) => {
+        const text = mig(f), at = text.toLowerCase().indexOf('create or replace function ' + fn), tag = at < 0 ? null : /\bas (\$\w*\$)/i.exec(text.slice(at));
+        return tag ? text.slice(at, text.indexOf(tag[1], at + tag.index + tag[0].length) + tag[1].length) + ';' : null;
+      };
+      for (const [f, fn] of [['1064-roads-sample.sql', 'public.hr_talent_spend('], ['1064-roads-sample.sql', 'public.hr_talent_reset('], ['1360-talents-one-route.sql', 'public.hr_talent_build_save('],
+        ['1093-party-rule.sql', 'public.hr_hunt_party_view(']]) {
+        const body = bodyIn(f, fn);
+        if (!body) return ['HARNESS: ' + f + ' no longer restates ' + fn];
+        await db.exec(body);
       }
       await db.exec(sweep);
       await db.exec(mig('1360-talents-one-route.sql'));
       await db.exec(mig('1366-talents-in-hunt.sql'));
+      await db.exec(mig('1491-talent-reset-in-hunt.sql'));
+      await db.exec(mig('1531-own-party-stamina.sql'));
       /* 1219-one-hunt-road-pick.sql dropped the road's party columns (one kind of hunt), which 1186's self-check reads: its columns go back first
          (inside the rolled-back transaction), then 1186, and 1219 again after it, as a retry of the staged tail does. */
       await db.exec('alter table public.hr_road_grounds add column if not exists party boolean not null default false, add column if not exists solo_from integer');
@@ -382,9 +393,39 @@ const ARMS = {
       /* 1288-store-day-budget.sql restated hr_loot_dispatch (the store's day for town goods, N-17): this file laid again puts the older Dispatch
          back, so 1288 is laid after it. */
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', STORE_FILE), 'utf8').replace(/\r\n/g, '\n'));
+      /* 1438-ground-caches.sql restated hr_loot_rule_set (the open plans) and hr_loot_plan_refusal after 1130: laying 1130 again puts 1130's
+         setter back, so 1438 is laid after it (its §0 takes 1130's image as its pre), as a retry of the staged tail does. */
+      await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', CACHE_FILE), 'utf8').replace(/\r\n/g, '\n'));
+      /* 1457-market-wanted.sql restated hr_loot_dispatch after 1288 (Sell meets the Wanted orders first): laying 1288 again puts 1288's Dispatch
+         back, so 1457 is laid after it, as a retry of the staged tail does. */
+      /* 1550-market-trait-filter.sql restated hr_assert_grant_hygiene and hr_market_mine after 1457 and grew hr_market_pieces to eight
+         arguments: laying 1457 again puts its hygiene back, whose engine allowlist names the six-argument browse, so the engine's execute on
+         the eight-argument one goes back to 1550's pre state first (inside the rolled-back transaction), and 1550 is laid after 1457, as a
+         retry of the staged tail does. 1511-rare-sealed.sql restated hr_market_piece_wants after 1457: its body alone goes back after 1457
+         (the whole file would lay hr_trait_pieces_view, which 1512 and 1540 moved on again). */
+      await db.exec(`do $x$ begin if exists (select 1 from pg_roles where rolname = 'hr_engine')
+        and to_regprocedure('public.hr_market_pieces(uuid,integer,text,text,text,integer,text,integer)') is not null then
+        revoke execute on function public.hr_market_pieces(uuid, integer, text, text, text, integer, text, integer) from hr_engine; end if;
+        /* and 1565's read, which 1457's allowlist does not name (1550's does) */
+        if exists (select 1 from pg_roles where rolname = 'hr_engine') and to_regprocedure('public.hr_talent_test_read(uuid,integer,jsonb)') is not null then
+        revoke execute on function public.hr_talent_test_read(uuid, integer, jsonb) from hr_engine; end if; end $x$;`);
+      await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', DISPATCH_FILE), 'utf8').replace(/\r\n/g, '\n'));
+      const wants = bodyIn('1511-rare-sealed.sql', 'public.hr_market_piece_wants(');
+      if (!wants) return ['HARNESS: 1511-rare-sealed.sql no longer restates hr_market_piece_wants'];
+      await db.exec(wants);
+      await db.exec(mig('1550-market-trait-filter.sql'));
+      /* and 1565-talent-test.sql, whose engine grant was taken back above */
+      await db.exec(mig('1565-talent-test.sql'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = JSON.stringify([await inventory(db), await bodies(), await rows()]);
-    return before === after ? [] : ['a second apply moved the schema, a body or a baseline row'];
+    if (before === after) return [];
+    /* name the first thing that moved: the schema, a body (with its grants) or a baseline row */
+    const rowsOf = (part) => { const v = typeof part === 'string' && /^[[{]/.test(part) ? JSON.parse(part) : part;
+      return (Array.isArray(v) ? v : v && typeof v === 'object' ? Object.entries(v) : [v]).map((r) => JSON.stringify(r)); };
+    const [b, a] = [JSON.parse(before), JSON.parse(after)].map((x) => x.map(rowsOf));
+    const moved = ['the schema', 'a body', 'a baseline row'].map((what, i) => [what, b[i].filter((r) => !a[i].includes(r)), a[i].filter((r) => !b[i].includes(r))])
+      .find(([, was, now]) => was.length || now.length);
+    return ['a second apply moved ' + (moved ? moved[0] + ': was ' + String(moved[1][0]).slice(0, 160) + ', now ' + String(moved[2][0]).slice(0, 160) : 'the schema, a body or a baseline row')];
   },
 };
 
@@ -398,24 +439,25 @@ const MUTANTS = [
     find: '  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n  if not public.hr_rpc_gate', repl: '  if not public.hr_rpc_gate' },
   { arm: 'LD-COPY', file: COPY_FILE, why: 'the copy writes nothing',
     find: '    perform public.hr_item_rule_put(v_uid, p_slot, v_row.item_id, v_row.locked, v_row.want, v_row.restock);\n', repl: '' },
-  { arm: 'LD-FULL', file: STORE_FILE, why: 'a deposit ignores the Storage room',
+  { arm: 'LD-FULL', file: DISPATCH_FILE, why: 'a deposit ignores the Storage room',
     find: '      if not public.hr_storage_room_fits(v_uid, v_row.item_id) then', repl: '      if false and not public.hr_storage_room_fits(v_uid, v_row.item_id) then' },
-  { arm: 'LD-PLAY', file: STORE_FILE, why: 'the sale pays twice the catalogue bid',
+  { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'the sale pays twice the catalogue bid',
     find: '      v_gold   := v_gold + v_q * v_row.unit;', repl: '      v_gold   := v_gold + 2 * v_q * v_row.unit;' },
-  { arm: 'LD-PLAY', file: STORE_FILE, why: 'a hunting hero is dispatched',
+  { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'a hunting hero is dispatched',
     find: '  if v_s.id is not null then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object(\'ok\', false, \'error\', \'hunting\'',
     repl: '  if false then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object(\'ok\', false, \'error\', \'hunting\'' },
-  { arm: 'LD-PLAY', file: STORE_FILE, why: 'a locked stack is dispatched',
+  { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'a locked stack is dispatched',
     find: '    if v_row.locked then v_locked := v_locked + 1; continue; end if;', repl: '    if false then v_locked := v_locked + 1; continue; end if;' },
   { arm: 'LD-PLAY', why: 'a sell plan sells at pickup again',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule in ('ignore', 'sell') and not r.locked" },
   /* Both key checks out (one backend cannot race two presses, so either check alone still answers the replay here). */
-  { arm: 'LD-REPLAY', file: STORE_FILE, why: 'a decided key runs again',
+  { arm: 'LD-REPLAY', file: DISPATCH_FILE, why: 'a decided key runs again',
     pairs: [['  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n  -- SETTLE', '  v_r := null;\n  -- SETTLE'],
       ['  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n  -- A hero', '  v_r := null;\n  -- A hero']] },
-  { arm: 'LD-SETTER', why: 'the setter takes a start-kit sell plan',
+  /* hr_loot_plan_refusal's last author is 1438-ground-caches.sql (the open plans), so its two mutants are planted there */
+  { arm: 'LD-SETTER', file: CACHE_FILE, why: 'the setter takes a start-kit sell plan',
     find: "    when p_plan = 'sell' and (exists (select 1 from public.hr_start_inventory k where k.item_id = p_item)", repl: "    when false and (exists (select 1 from public.hr_start_inventory k where k.item_id = p_item)" },
-  { arm: 'LD-KIT', why: 'a start-kit deposit is refused again',
+  { arm: 'LD-KIT', file: CACHE_FILE, why: 'a start-kit deposit is refused again',
     find: "    when p_plan = 'sell' and (exists (select 1 from public.hr_start_inventory k where k.item_id = p_item)", repl: "    when p_plan in ('sell', 'deposit') and (exists (select 1 from public.hr_start_inventory k where k.item_id = p_item)" },
 ];
 

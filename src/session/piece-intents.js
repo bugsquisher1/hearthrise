@@ -60,3 +60,11 @@ export function givePiece(account, cs, piece, to) {
   if (!piece || !ID.test(String(piece.id)) || !to || !ID.test(String(to.user)) || !Number.isInteger(to.slot) || to.slot < 0 || to.slot > 5) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return ask(account, cs, 'piece_give', (server) => server.rpc('hr_piece_give', { p_slot: cs.slot, p_piece: piece.id, p_to_user: to.user, p_to_slot: to.slot, p_idem: newIdem() }));
 }
+
+/** Put the account's free pieces in Storage, or take them out (1512-rare-storage.sql): all of them or none, and again is no change, so no key. */
+export function storePieces(account, cs, pieces, stored) {
+  const ids = Array.isArray(pieces) ? pieces.map((p) => String(p && p.id)) : [];
+  if (!ids.length || ids.length > 200 || !ids.every((id) => ID.test(id)) || new Set(ids).size !== ids.length) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return ask(account, cs, 'piece_store', (server) => server.rpc('hr_piece_store', { p_slot: cs.slot, p_pieces: ids, p_stored: stored === true }))
+    .then((r) => (r.ok ? r : Object.assign(r, { verb: 'piece_store' })));
+}

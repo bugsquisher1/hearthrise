@@ -119,8 +119,9 @@ export function gearPicks(o) {
   return picks.map((p) => Object.assign({}, p, { gold: price.get(p.id), offer: offer.get(p.id) }));
 }
 
-/** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). */
-export const gearPicksOf = (cs, plan) => (Number.isSafeInteger(goldOf(cs)) ? gearPicks(inputsOf(cs, plan)) : []);
+/** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). `purse`: what to spend
+    instead (the new Shop's Savings Goals ask with no limit: what the party would put on, whatever it costs). */
+export const gearPicksOf = (cs, plan, purse = goldOf(cs)) => (Number.isSafeInteger(purse) ? gearPicks(Object.assign(inputsOf(cs, plan), { purse })) : []);
 
 function gearBuy(o) {
   const p = gearPicks(o)[0];
@@ -219,8 +220,8 @@ function findPiece(o) {
    { kind, gold, title, words, icon, glyph, place }. A rung that needs a material, a property tier or a free dummy the hero has not got is
    never a candidate, so gold alone stands between the purse and every one. A new sink is one reader in SHELF. */
 
-/* { what, title } of a shelf rung: its name and price, and the Next buy line over them. */
-const named = (name, price) => { const w = what(name, price); return { what: w, title: buyLine(w) }; };
+/* { name, what, title } of a shelf rung: its name, its name and price, and the Next buy line over them. */
+const named = (name, price) => { const w = what(name, price); return { name, what: w, title: buyLine(w) }; };
 
 /* The House's next room rungs the house is ready for, materials in hand (the bag, then Storage), cheapest first. */
 function roomRows(o) {
@@ -371,6 +372,15 @@ function inputsOf(cs, plan) {
     chosen: tally ? tally.weight : null, prefer: preferredWeight(tally ? tally.weight : null, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
     home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces: wornPiecesOf(cs),
     refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
+}
+
+/** What gold buys outside the Shop, for the new Shop's Savings Goals: the House's next deed first, then every other rung cheapest first
+    ({ name, gold, place }), [] with no purse read. */
+export function savingsOf(cs) {
+  const o = inputsOf(cs, null);
+  if (!Number.isSafeInteger(o.purse)) return [];
+  const rest = [roomRows, chestRows, bagRows, dummyRows, ringRows, glowRows, workRows].flatMap((read) => read(o)).sort((a, b) => a.gold - b.gold);
+  return deedRows(o).concat(rest);
 }
 
 /** This character's next buy, from what the server sent. `plan`: the bag's own Equip upgrades (upgrade-line.js upgradeOf), put on first. */

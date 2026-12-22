@@ -77,4 +77,7 @@ export const WIKI = {
   trait_later: { one: '1 Traço ainda não cai', other: '{count} Traços ainda não caem' },
   trait_later_note: 'Eles estão aqui para você saber o que vem por aí.',
   trait_no_drop: 'Ainda não cai',
+  party_xp_name: 'XP de Nível em grupo',
+  party_xp_words: 'Cada abate paga a cada herói uma parte do XP do próximo Nível desse herói.\nEssa parte é calculada para que o Nível leve as horas previstas, a {kills} abates por hora.\nCaçar mais fundo dá {step}% a mais de XP por degrau de profundidade. Um herói abaixo do Nível ideal da área conta como se estivesse alguns degraus mais fundo, e um herói acima da faixa de Nível conta como alguns degraus mais raso.\nEm grupo, a parte é dividida entre os heróis vivos no abate e depois multiplicada por {party} por caçarem juntos.\nTodo herói recebe por todo abate, não importa quem dá o golpe final.\nUm herói de Nível mais baixo ganha menos XP por abate, mas precisa de menos para cada Nível, então todos sobem de Nível mais ou menos no mesmo ritmo.',
+  party_xp_example: 'Em {ground}, na profundidade de sempre, num grupo de {heroes}: um herói de Nível {lo} precisa de {lo_need} XP, o que deve levar {lo_hours}, e ganha {result} XP por abate. Um herói de Nível {hi} precisa de {hi_need} XP, o que deve levar {hi_hours}, e ganha {other}.',
 };

@@ -435,13 +435,14 @@ function suppliesOf(sup, price) {
   };
 }
 
-/* One mode's personal best ({ xp_h, balance_h }, whole numbers an hour), or null. */
-const bestOf = (b) => (isObj(b) && int(b.xp_h) !== null && int(b.balance_h) !== null ? { xpH: b.xp_h, balanceH: b.balance_h } : null);
+/* One mode's personal best ({ xp_h, balance_h }, whole numbers an hour, and `deep`, the deepest Danger step: 1643), or null. */
+const bestOf = (b) => (isObj(b) && int(b.xp_h) !== null && int(b.balance_h) !== null ? { xpH: b.xp_h, balanceH: b.balance_h, deep: int(b.deep) } : null);
 
 /**
  * `hunt_bests` (hr_hunt_bests_view): THIS hero's best XP per hour and best balance per hour on each
  * ground, solo and party apart, from its finished hunts of at least `min_ms` (each figure its own best).
- * { minMs, grounds: { [hunt]: { solo: {xpH, balanceH}|null, party: ...|null } } }, or null (nothing sent).
+ * `latest`: the newest ended hunt, while it is the one that beat an older best (1532): { session, hunt, xpH, prev }, else null.
+ * { minMs, grounds: { [hunt]: { solo: {xpH, balanceH}|null, party: ...|null } }, latest }, or null (nothing sent).
  */
 export function huntBestsOf(cs) {
   const b = section(cs, 'hunt_bests');
@@ -452,7 +453,9 @@ export function huntBestsOf(cs) {
       if (str(hunt) && isObj(m)) grounds[hunt] = { solo: bestOf(m.solo), party: bestOf(m.party) };
     }
   }
-  return { minMs: b.min_ms, grounds };
+  const l = b.latest;
+  return { minMs: b.min_ms, grounds,
+    latest: isObj(l) && str(l.session) && str(l.hunt) && int(l.xp_h) !== null && int(l.prev) !== null ? { session: l.session, hunt: l.hunt, xpH: l.xp_h, prev: l.prev } : null };
 }
 
 /**
@@ -486,12 +489,6 @@ export function huntTargetKindOf(cs) {
 function partyViewOf(v, hero, price) {
   const party = viewOf(v, price);
   return party ? Object.assign(party, { kills: hero.kills }) : null;
-}
-
-/** The stamina this hero's hunts leave over, whole minutes, the server's (hunt_settings.stamina_keep, 1399-stamina-keep.sql); null when it has not said. */
-export function staminaKeepOf(cs) {
-  const raw = section(cs, 'hunt_settings');
-  return raw && Number.isSafeInteger(raw.stamina_keep) && raw.stamina_keep >= 0 ? raw.stamina_keep : null;
 }
 
 /** `hunt_analyzer`: the server's session stats, hero and party. Null for a free character or no hunt. */

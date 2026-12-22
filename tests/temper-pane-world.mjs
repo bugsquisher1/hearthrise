@@ -10,7 +10,7 @@
 // in CI by tests/temper-pane.mjs.
 //
 //   TW-1  dark (the switch off, as before 1142): R opens the Shop on Services, and Stamina and Blessings show with no Temper section
-//   TW-2  lit: a new hero reads "Opens at Level 40" and no rows; a Level 40 hero on Steel: the section lists each worn piece with its Temper, the next rank's gold and salts (the server's
+//   TW-2  lit: a new hero reads "Opens at Level 15" and no rows; a Level 40 hero on Steel: the section lists each worn piece with its Temper, the next rank's gold and salts (the server's
 //         quote, hr_temper_rank_quote) and Temper for that gold
 //   TW-3  the first press asks (Sure?, the ask's words on the section's line) and sends nothing; the next tempers the weapon to 1 from the
 //         answer; the slots now short of salts say how many more and link where they are made
@@ -70,13 +70,13 @@ try {
   step('TW-1 dark: Services shows Stamina and Blessings and no Temper', !r.shown && r.stamina && r.blessings > 0 && r.rows.length === 0, JSON.stringify(r));
   if (shots) await a.shot('services-dark');
 
-  /* ── TW-2 ── lit: a new hero under Level 40 reads when Temper opens, no row of locks */
+  /* ── TW-2 ── lit: a new hero under Level 15 (lane/temper-early) reads when Temper opens, no row of locks */
   await sql("update public.hr_flags set enabled = true where key = 'temper_steps'");
   await a.reload(); await page.waitForSelector('.hs-launchers'); await openServices();
   await page.waitForFunction(() => { const b = document.querySelector('.hw-services .hw-temper'); return b && !b.hidden; }, null, { timeout: 15000 }).catch(() => {});
   r = await read();
   const opens = await page.evaluate(() => { const e = document.querySelector('.hw-temper-none'); return e && e.getClientRects().length ? e.textContent : null; });
-  step('TW-2 lit under Level 40: one line says when Temper opens', r.shown && r.rows.length === 0 && opens === t('shop.temper_opens', { level: 40 }), JSON.stringify(r) + ' | ' + opens);
+  step('TW-2 lit under Level 15: one line says when Temper opens', r.shown && r.rows.length === 0 && opens === t('shop.temper_opens', { level: 15 }), JSON.stringify(r) + ' | ' + opens);
   if (shots) await a.shot('services-under-40');
   /* the hero where the smith's crier speaks to it */
   await sql('update public.player_state set level_xp = public.hr_char_xp_for_level(40) where user_id = $1 and slot = 0', [uid]);
@@ -115,7 +115,7 @@ try {
   const done = r.rows.find((x) => x.slot === 'weapon'), body = r.rows.find((x) => x.slot === 'body');
   step('TW-3 the next press tempers the weapon to 1, from the answer', done.now === plus && done.next === t('shop.temper_next_at', { level: 80 }) && done.btnHidden
     && r.msg === said, JSON.stringify(done) + ' | ' + r.msg);
-  step('TW-3 a slot now short of salts says how many more and where they are made', !!body && body.off && /^Need \d+ more Fine Tempering Salts$/.test(body.why) && /Smithing/.test(body.where) && body.link && /^Temper for [\d,]+ gp$/.test(body.btn), JSON.stringify(body));
+  step('TW-3 a slot now short of salts says how many more and where they are made', !!body && body.off && /^You need \d+ more Fine Tempering Salts$/.test(body.why) && /Smithing/.test(body.where) && body.link && /^Temper for [\d,]+ gp$/.test(body.btn), JSON.stringify(body));
   if (shots) await a.shot('temper-done');
   /* the section where the smith's crier link brings it (its data-hs-find): the slots short of salts, in view */
   if (shots) { await page.evaluate(() => document.querySelector('.hw-temper').scrollIntoView({ block: 'start' })); await page.waitForTimeout(300); await a.shot('temper-short'); }

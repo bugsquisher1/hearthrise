@@ -234,7 +234,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
 /* 1458-practice-sell-items-catalogue (lane/practice-sell-1gp, 2026-12-20; Tyler: "allow players to sell the practice items for 1 gp each"; was 1390, renumbered on lane/v0336): 1435 is staged
    before it and this forward file carries it whole. Eleven rows move, value 0 -> 1: the practice kit's nine, the Practice Wraps and the Oak
    Practice Blade. ORDER: after 1435 and 1457; before 1461 (the bids). EDGE: before the engine. */
-/* 1551-named-finds-items-catalogue (2026-12-22, named finds before Level 35): 1458 is APPLIED history and this forward file carries it whole.
+/* 1520-work-tools-items-catalogue (09-crafting 4.19, 2026-12-22): 1458 is APPLIED history and this forward file carries it whole. Ten rows are
+   added, the nine trade tools and their haft; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1521. */
+/* 1551-named-finds-items-catalogue (2026-12-22, named finds before Level 35): 1520 is staged before it and this forward file carries it whole.
    Wasp Sting and Farmhouse Crook join the items; no other row moves. EDGE: before the engine. */
 const OUT = join(ROOT, 'supabase', 'migrations', '1551-named-finds-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own

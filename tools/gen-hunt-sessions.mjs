@@ -464,7 +464,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1481-stamina-keep-out-hunt-sessions-catalogue (lane/stamina-keep-out, 2026-12-21; Tyler: "remove it"): 1462 is staged before it and this forward file
    carries it whole (1459 to 1462's bounds, sheaf and bids). stamina_kept leaves the end reasons and hunt_sessions.end_reason's CHECK, stamina_keep_min and _max the limits, stamina_keep the
    set's options. ORDER: right after 1480-stamina-keep-out.sql (its section 0 refuses until no hunt body reads the keep and no hunt ended by it). */
-/* 1581-named-finds-hunt-sessions-catalogue (2026-12-22, named finds before Level 35): 1481 is APPLIED history and this forward file carries it whole.
+/* 1524-work-tools-hunt-sessions-catalogue (09-crafting 4.19, 2026-12-22): 1481 is APPLIED history and this forward file carries it whole. Only the
+   vendor values move: ten rows added, the tools and their haft. No bound, sheaf, bid or end reason moves. ORDER: after 1520. EDGE-ORDER: either. */
+/* 1581-named-finds-hunt-sessions-catalogue (2026-12-22, named finds before Level 35): 1524 is staged before it and this forward file carries it whole.
    The Barn Wasp and the Turncoat may drop them, both are weapons and bids. ORDER: after 1551. EDGE: before the engine (the new drops under the old bounds are refused). */
 export const OUT_NAME = '1581-named-finds-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);

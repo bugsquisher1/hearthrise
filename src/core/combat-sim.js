@@ -60,6 +60,7 @@ import { BOSS_CALLS } from '../data/boss-calls.js';
 import { roomOf } from './hunt/boss-room.js';
 import { roomFallOf } from './hunt/room-fall.js';
 import { trainOf, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
+import { practiceOf } from './hunt/practice.js';
 import { towerOf, towerMonsters, towerEndsAt } from './hunt/tower.js';
 import { sessionPayOf } from '../data/session-modes.js';
 import { dangerOn, dangerDial, openDanger, riskOf, heroCount } from './hunt/danger.js';
@@ -330,6 +331,7 @@ export function simulateHuntInstance(inst, ctx) {
      spent or proposed (the server's pool rests while the hero trains): the same for every member, from the ground, never stored. */
   const train = trainOf(ctx.ground);
   if (train) for (const m of members) m.hs.staminaMs = null;
+  const practice = practiceOf(ctx);
   /* THE SESSION MODE (src/data/session-modes.js; Tyler 2026-11-14): the instance's, frozen by the server when it started and read
      back by the edge (hunt_instances.session_mode); absent, the default. A death is priced at its share, the same for every member. */
   const deathShare = modeDeathShare(ctx.sessionMode);
@@ -517,7 +519,8 @@ export function simulateHuntInstance(inst, ctx) {
       for (const e of r.events) worldEvents.push(e);
       /* The rewards' own events (a party's rare roll) follow the swing's, on the server-only `r` stream. */
       /* A KEYED HALL'S BOSS pays his rows as the hall's DAILY PRIZE (boss-halls.js; hunt-rewards.js payPrize): the room names him. */
-      const deaths = rewardSwing(byUnit, r.events, world, { rng: createRng(seedOf(ctx, 'r', sw)), monsters: lootRowsOf(ctx.ground.id, play, ctx.monsters), tier: scale, ground: ctx.ground, hearthfind: ctx.hearthfind, call,
+      /* (A PRACTICE FIGHT pays nothing: practice.js, src/core/practice-run.js) */
+      const deaths = practice ? [] : rewardSwing(byUnit, r.events, world, { rng: createRng(seedOf(ctx, 'r', sw)), monsters: lootRowsOf(ctx.ground.id, play, ctx.monsters), tier: scale, ground: ctx.ground, hearthfind: ctx.hearthfind, call,
         ...(fullPay ? {} : { pay }), ...(room && room.kind === 'hall' ? { prize: room.monster } : {}), ...(train ? { train } : {}), emit: (e) => worldEvents.push(e), ...(ctx.signatureDrops && !train ? { signatureDrops: ctx.signatureDrops, sigStep: scale ? world.danger : null, sigStreamOf: (u) => createRng(seedOf(ctx, 'n:' + u, sw)), sigTables } : {}),
         /* THE TRAIT ROLL (src/core/trait-roll.js): only on the scale and only when the server hands one (ctx.traitDrops, on its
            trait_drops switch). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */

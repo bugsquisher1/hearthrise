@@ -519,9 +519,10 @@ function effect(inst, u, row, t, sc, v) {
   /* (the cast's tally, fire's: kept only for a hero that reacts to its own cast, the HP its hits took and the monsters its status landed on) */
   const tally = v && v.tally ? v.tally : null;
   const strike = (m) => {
+    /** @type {{ dmg: number, killed: boolean, felled?: boolean }} */
     const r = landHit(inst, sc, u, m, dmg(), el, hitTag, sg);
     if (row.leechPm) leechBack(u, row, r.dmg, sc);
-    if (back) { if (r.dmg > 0) back.hits++; if (r.killed) back.kills++; }
+    if (back) { if (r.dmg > 0) back.hits++; if (r.killed || r.felled) back.kills++; }
     if (tally) tally.dmg += r.dmg;
   };
   /* The row's status on `m` after a hit (applyStatus refuses a look-alike) and its source: the unit, its own largest blow (a

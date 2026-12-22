@@ -25,6 +25,9 @@
 //         that asks for it"). Before the close (a pulled pack's brutes and swarm take the nearest hero of any row, and pin a ranged hero
 //         they reach: monster-roles.js reachPick, roles.js rangedPos) three mages and a healer earned 1.24 to 1.75x the mixed four on
 //         every measured ground.
+//         A CLOSE CALL IS PLAYED AGAIN (2026-12-22): 3 seeds read a four to about 2%, and two grounds' best fours stood 0.2% and 0.8% apart. When
+//         V4-3 is red and a frontless four leads by CLOSE_PCT or less, the fours that close to the top are played on CLOSE_SEEDS seeds and
+//         judged by the same rule: a tie is still a win for the frontless four. A wider lead is red at once (closeOf, playedAgain).
 // JUDGED ONLY ON A GROUND OF BASE TIER 1 OR MORE (the designer's ruling 29-tuning-pass.md 7.5, read for V4 as it reads for C-2;
 // lane/scale-grounds-2, 2026-11-23): a ground whose base is tier 0 (DANGER_GROUNDS gearLevel under GEAR_STEPS.tierSteps: the Mill Cellar,
 // Meadowbrook Thicket) is the starting kit, where a Level 3 hero has no style yet to mix, so a lineup reading there is not a lineup
@@ -100,6 +103,7 @@ const healedOf = (styles) => styles.some((s) => STYLE_ROWS[s].role === 'healer')
 const foursOf = (w, g) => [['the mixed four', MIXED, w.mixed[g]], ...STYLES.map((s) => ['the four of ' + s, [s, s, s, s], w.mono[g] && w.mono[g][s]]),
   ...(w.lineups ? Object.entries(LINEUPS).filter(([id]) => id !== 'one_each').map(([id, st]) => [id, st, w.lineups[g] && w.lineups[g][id]]) : [])];
 const SEEDS = 3, HOURS = 2;
+export const CLOSE_PCT = 2, CLOSE_SEEDS = 12;
 /* one worker a core: the parent only waits on them (held-four.mjs's default leaves a core idle, a quarter of a 4-core runner) */
 const WORKERS = Math.max(1, Math.min(8, cpus().length));
 /* the plain run's measured world, handed to the --mutate after it in the same CI step; older than this is never read */
@@ -200,6 +204,35 @@ async function measure({ levelUp = 0, only = null } = {}) {
   return w;
 }
 
+/** The fours to play again: on each judged ground where a frontless four leads the best fronted four with a healer by CLOSE_PCT or less, every
+    such four (fronted with a healer, or frontless) within CLOSE_PCT under the fronted best, as [ground, name, styles]. A wider lead: none. Pure. */
+export function closeOf(w) {
+  if (!judge(w).some((x) => x.startsWith('V4-3'))) return [];
+  const out = [];
+  for (const g of judgedOf(w.base)) {
+    const all = foursOf(w, g).filter(([, st, x]) => Number.isFinite(x) && (!frontedOf(st) || healedOf(st)));
+    const top = (fronted) => Math.max(...all.filter(([, st]) => frontedOf(st) === fronted).map(([, , x]) => x));
+    const f = top(true), b = top(false);
+    if (b >= f && b <= f * (1 + CLOSE_PCT / 100)) for (const [n, st, x] of all) if (x >= f * (1 - CLOSE_PCT / 100)) out.push([g, n, st]);
+  }
+  return out;
+}
+/** `w` with each close four's reading taken on CLOSE_SEEDS seeds instead of SEEDS. */
+export async function playedAgain(w) {
+  const close = closeOf(w);
+  if (!close.length) return w;
+  const r = await playCells(ROOT, close.map(([g, n, st]) => ({ id: `${g}:again:${n}`, ground: g, L: refLevelOf(g), styles: st, risk: 'steady', hours: HOURS, seeds: CLOSE_SEEDS })), { workers: WORKERS });
+  const out = { ...w, mixed: { ...w.mixed }, mono: { ...w.mono }, lineups: { ...w.lineups } };
+  for (const [g, n] of close) {
+    const x = r[`${g}:again:${n}`].xpHeadH, style = STYLES.find((s) => n === 'the four of ' + s);
+    console.log(`  close: ${g}: ${n} ${Math.round(x)} on ${CLOSE_SEEDS} seeds`);
+    if (style) out.mono[g] = { ...out.mono[g], [style]: x };
+    else out.lineups[g] = { ...out.lineups[g], [n === 'the mixed four' ? 'one_each' : n]: x };
+    if (n === 'the mixed four') out.mixed[g] = x;
+  }
+  return out;
+}
+
 /** The plain run's world (--reuse-world), or null: no file, a file this old, or one that is not a world. */
 function keptWorld() {
   try {
@@ -212,7 +245,7 @@ function keptWorld() {
 async function mutate(argv) {
   const kept = argv.includes('--reuse-world') ? keptWorld() : null;
   console.log(kept ? `lineup-v4 --mutate: the plain run's measured world (${WORLD_FILE})` : 'lineup-v4 --mutate: measuring the world');
-  const w = kept || await measure();
+  const w = kept || await playedAgain(await measure());
   if (judge(w).length) { console.error('lineup-v4 --mutate: the shipped game already fails (run the guard)'); process.exit(1); }
   const G = judgedOf(w.base);
   const g = G[0];
@@ -297,6 +330,15 @@ async function mutate(argv) {
     console.log(`  ${ok ? 'ok  ' : 'MISS'} ${name}`);
     if (!ok) miss += 1;
   }
+  /* WHAT IS PLAYED AGAIN: two grounds inside CLOSE_PCT, never a wider win, and nothing while the claim is green */
+  if (w.lineups) for (const [name, m, want] of [
+    ['a tie on two grounds is played again, both fours of it', lineBoth('frontless_mages', 1), (c) => [f1, f2].every((x) => c.some(([a, n]) => a === x && n === 'frontless_mages') && c.some(([a, , st]) => a === x && frontedOf(st)))],
+    ['a win of 5% on two grounds is red at once', lineBoth('frontless_mages', 1.05), (c) => !c.some(([a]) => a === f1 || a === f2)],
+    ['a green reading is not played again', w, (c) => c.length === 0]]) {
+    const ok = want(closeOf(m));
+    console.log(`  ${ok ? 'ok  ' : 'MISS'} ${name}`);
+    if (!ok) miss += 1;
+  }
   /* THE ENGINE: every one-style four 40 Levels over the mixed four must out-earn it at least once (the measure can see a winner) */
   {
     const two = clean.length >= 2 ? [c1, c2] : G;
@@ -321,7 +363,7 @@ async function mutate(argv) {
 
 async function main(argv) {
   if (argv.includes('--mutate')) return mutate(argv);
-  const w = await measure();
+  const w = await playedAgain(await measure());
   if (argv.includes('--keep-world')) writeFileSync(WORLD_FILE, JSON.stringify(w));
   const out = judge(w);
   for (const x of out) console.error('✗ ' + x);

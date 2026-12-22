@@ -32,6 +32,16 @@ export const JOB_WHYS = Object.freeze({
   rune_ice: 'Ice runes power your ice spells. Make a stack before a long hunt so you never run out.',
   rune_poison: 'Poison runes power your poison spells. They come from the same blanks as every other rune.',
   rune_rupture: 'Rupture runes power your rupture spells. Cut them yourself and save your gold for gear.',
+  haft: 'Tool Hafts are the handles for hand tools. Every tool a smith makes needs a haft.',
+  tool_pick: 'Mining jobs wear out Pickaxes. Crafted ones last longer than bought ones.',
+  tool_axe: 'Woodcutting jobs wear out Woodcutter\'s Axes. Crafted ones last longer than bought ones.',
+  tool_rod: 'Fishing jobs wear out Fishing Rods. Crafted ones last longer than bought ones.',
+  tool_hoe: 'Farming jobs wear out Hoes. Crafted ones last longer than bought ones.',
+  tool_knife: 'Cooking jobs wear out Kitchen Knives. Crafted ones last longer than bought ones.',
+  tool_hammer: 'Smithing jobs wear out Smithing Hammers. Crafted ones last longer than bought ones.',
+  tool_saw: 'Woodcrafting jobs wear out Handsaws. Crafted ones last longer than bought ones.',
+  tool_chisel: 'Runecutting jobs wear out Stone Chisels. Crafted ones last longer than bought ones.',
+  tool_graver: 'Artificing jobs wear out Gravers. Crafted ones last longer than bought ones.',
   imbue: 'Imbuements add a lasting bonus to a gear slot. They use parts you pick up while hunting, so they turn loot into power.',
 });
 

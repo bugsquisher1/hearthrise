@@ -945,8 +945,43 @@ async function pureRules(M) {
     if (asked.rows() !== 'hunts,clan') fail('CN-4 one of two invites declined shut the Clan');
     asked.end();
     const member = await open(CLAN, []);
-    if (member.rows() !== 'hunts,clan' || member.asks() !== 0) fail('CN-4 a Level 1 member reads ' + member.rows() + ' (' + member.asks() + ' roster reads, want none)');
+    if (member.rows() !== 'hunts,clan' || member.asks() !== 1) fail('CN-4 a Level 1 member reads ' + member.rows() + ' (' + member.asks() + ' roster reads, want one a page: CN-5)');
     member.end();
+  }
+
+  // CN-5 THE CLAN BASICS SAY THEMSELVES (1572-clan-basics.sql): a request pushed to a leader online, and its yes to the one who asked (whose Clan tab
+  // comes at once); a request made, or a leader gone quiet, while the page was closed is said once on load; the claim's line in the clan's chat has
+  // no sender, so it reads as the server's, never as a player's
+  {
+    const E = 'eeeeeeee-0000-4000-8000-0000000000e1', R = 'aaaaaaaa-0000-4000-8000-0000000000c3';
+    const waits = { ok: true, role: 'officer', me: UID, price: null, invites: [], invited: [], members: [],
+      clan: { id: E, name: 'Probe Wardens', tag: 'PWD', join_policy: 'invite', members: 2, member_cap: 30, leader: 'Kell' },
+      requests: [{ id: R, name: 'Cole', slot: 0, level: 9, asked_ms: 5 }], leadership: { away_days: 15, can_claim: true, wait: null, officer_days: 14, member_days: 28 } };
+    const { acct, calls, cs } = fakeAccount({ hr_social_poll: { ok: true, friends: [], incoming: [], outgoing: [], blocks: [] },
+      hr_chat_recent: { ok: true, lines: [], party: null, clan: CLAN }, hr_clan_roster: () => waits });
+    acct.characters = () => [cs];
+    const rt = fakeRealtime();
+    const soc = new M.store.SocialSession({ account: acct, realtime: rt, timers: { setTimer: () => 1, clearTimer: () => {}, now: () => 0, later: () => {} } });
+    acct.social = soc;
+    const said = [];
+    const watch = M.watch.mountSocialWatch(acct, { list: () => [], dismiss: () => {}, say: (c, a) => said.push(a) });
+    soc.start();
+    for (let i = 0; i < 40; i++) await tick();
+    const load = said.filter((a) => a.kind === 'clan').map((a) => a.text);
+    if (JSON.stringify(load) !== '["Cole asked to join [PWD] Probe Wardens","The leader of [PWD] Probe Wardens is absent. You can claim leadership."]') fail('CN-5 on load the clan said ' + JSON.stringify(load));
+    said.length = 0;
+    const chats = () => calls.filter((c) => c.name === 'hr_chat_recent').length, c0 = chats();
+    rt.clanWord(M.rt.clanWordOf({ payload: { t: 'clan', kind: 'request', clan: 'Probe Wardens', tag: 'PWD', clan_id: E, by: 'Cole' } }));
+    const c1 = chats();
+    rt.clanWord(M.rt.clanWordOf({ payload: { t: 'clan', kind: 'accepted', clan: 'Probe Wardens', tag: 'PWD', clan_id: E, by: 'Kell' } }));
+    for (let i = 0; i < 5; i++) await tick();
+    if (JSON.stringify(said.map((a) => a.text)) !== '["Cole asked to join [PWD] Probe Wardens","Kell accepted your request to join [PWD] Probe Wardens"]') fail('CN-5 the pushes said ' + JSON.stringify(said.map((a) => a.text)));
+    if (c1 !== c0 || chats() !== c0 + 1) fail('CN-5 the yes re-read the channels ' + (chats() - c1) + ' time(s), want once (the Clan tab), and a request ' + (c1 - c0) + ', want none');
+    watch.destroy(); soc.destroy();
+    const row = { id: 'dddddddd-0000-4000-8000-0000000000d1', channel: CLAN, from_id: null, from_name: 'Bram', body: 'claimed leadership of the clan. Kell was away for 15 days.', created_at: '2026-12-22T10:00:00Z' };
+    const line = M.lines.lineOf(row), forged = M.lines.lineOf(Object.assign({}, row, { from_id: R }));
+    if (!line.system || line.channel !== CLAN || line.parts.map((p) => p.text).join('') !== 'Bram claimed leadership of the clan. Kell was away for 15 days.') fail('CN-5 the claim\'s line reads ' + JSON.stringify(line));
+    if (forged.system) fail('CN-5 a player\'s own line in the clan reads as the server\'s');
   }
 
   // CN-3 THE OPEN CLAN WINDOW FOLLOWS THE CLAN (QA pass 16 A: a removed member's open window kept "2 members" and Leave clan; the leader's kept
@@ -959,7 +994,7 @@ async function pureRules(M) {
     const member = (id, name, role) => ({ id, name, slot: 0, role, level: 5, online: true });
     let roster = { ok: true, clan: clanCard(2), role: 'leader', me: A, members: [member(A, 'Kell', 'leader'), member(B, 'Bram', 'member')],
       invited: [{ id: C, name: 'Cole' }], invites: [], price: null };
-    const { acct, calls } = fakeAccount({ hr_clan_roster: () => roster, hr_clan_browser: { ok: true, clans: [] } });
+    const { acct, calls } = fakeAccount({ hr_clan_roster: () => roster, hr_clan_browser: { ok: true, clans: [] }, hr_clan_request_withdraw: { ok: false, error: 'no_clan' } });
     acct.social = { clanWords: 0 };
     let now = 1000;
     const stub = () => { const e = { textContent: '', value: '', hidden: false, disabled: false, attrs: {}, on: new Set(), style: {} };
@@ -989,6 +1024,18 @@ async function pureRules(M) {
     await settle();
     if (reads() !== 3 || body.querySelector('.hcl-mine').classList.contains('is-on') || !body.querySelector('.hcl-none').classList.contains('is-on'))
       fail('CN-3 a removal left the open window on the clan (' + reads() + ' reads)');
+    /* the last press's words go with the clan they were about ("Request sent to Lantern Row" stood in the window of the clan that said yes) */
+    const msg = () => body.querySelector('.hcl-msg').textContent;
+    W.renderClan.act(ctx, body, 'unask', { type: 'click' }, stub());
+    await settle();
+    const before = msg();
+    acct.social.clanWords += 1;
+    await settle();
+    if (!before || msg() !== before) fail('CN-3 CONTROL: a refused press reads ' + JSON.stringify(before) + ', then ' + JSON.stringify(msg()) + ' with no change of clan');
+    roster = { ok: true, clan: clanCard(2), role: 'member', me: A, members: [member(A, 'Kell', 'member')], invited: [], invites: [], price: null };
+    acct.social.clanWords += 1;
+    await settle();
+    if (msg() !== '') fail('CN-3 let into a clan, the window still says ' + JSON.stringify(msg()));
     /* never two reads at once */
     const st = { read: true, loading: true, pending: false, words: 0, readAt: 0 };
     if (W.rosterDue(st, 1, 10 ** 9)) fail('CN-3 a read is due while one is in flight');
@@ -2103,14 +2150,18 @@ const PURE_MUTANTS = [
   ['a friend\'s ask waits for the poll: the inbox nudge is unheard (FR-NUDGE, P-09)', 'src/social/social-session.js',
     "    if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, nudged, this._gate.wrap(nudged));\n", ''],
   ['the inbox drops the clan word (CN-1)', 'src/social/realtime.js', 'if (w) for (const fn of Array.from(box.clan)) fn(w);', ''],
-  ['a removal leaves the Clan tab standing (CN-2)', 'src/social/social-session.js', "    if (w.kind === 'removed') this.chat.refresh();\n", ''],
+  ['a removal leaves the Clan tab standing (CN-2)', 'src/social/social-session.js', "w.kind === 'removed' || ", ''],
   ['a Level 1 member has no Clan door (CN-4)', 'src/social/social-session.js', 'return !!this.chat.clan || ', 'return '],
   ['an invite pushed opens no Clan door (CN-4)', 'src/social/social-session.js', "    if (w.kind === 'invite' && w.clanId) this.clanInvites.add(w.clanId);\n", ''],
   ['an invite from before the load opens no Clan door (CN-4)', 'src/shell/social-watch.js', '    askClans();\n', ''],
   ['the icon row drops the Clan door (CN-4)', 'src/session/path-sections.js', "(id === 'clan' && !!account?.social?.clanDoor) || ", ''],
+  ['a request waiting is said by nobody (CN-5)', 'src/shell/social-watch.js', 'if (cs) for (const w of m.clanWaits(r))', 'if (false) for (const w of m.clanWaits(r))'],
+  ['an accepted account gets no Clan tab (CN-5)', 'src/social/social-session.js', " || w.kind === 'accepted'", ''],
+  ['a clan line with any sender reads as the server\'s (CN-5)', 'src/social/chat-lines.js', "if (!whisper && !fromId && typeof row.channel", 'if (!whisper && typeof row.channel'],
   ['a clan word is counted by nobody (CN-3)', 'src/social/social-session.js', '    this.clanWords += 1;\n', ''],
   ['the open Clan window reads its roster once (CN-3)', 'src/shell/windows/clan.js', '  if (rosterDue(st, words, now)) {', '  if (!st.read) {'],
   ['the open Clan window reads on its clock alone (CN-3)', 'src/shell/windows/clan.js', 'return words !== st.words || (now', 'return (now'],
+  ['a press\'s words outlive the clan they were about (CN-3)', 'src/shell/windows/clan.js', 'if (own && r.ok && st.roster', 'if (false && r.ok && st.roster'],
   ['two roster reads at once (CN-3)', 'src/shell/windows/clan.js', '  if (st.loading || st.pending) return false;\n', ''],
   ['a clan word is said by nobody (CN-2)','src/shell/social-watch.js', "const offClan = typeof social.onClan === 'function' ? social.onClan(clanWord) : () => {};", 'const offClan = () => {};'],
   ['a not_in_clan answer keeps the tab (CN-2)', 'src/social/chat-store.js', "      if (error === 'not_in_clan' || error === 'not_in_party') this.refresh();\n", ''],

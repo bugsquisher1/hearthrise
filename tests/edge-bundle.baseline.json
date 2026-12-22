@@ -1290,19 +1290,24 @@
         "why": "the Rares browse passes a Trait and a lowest rank (market.js, request.js; 1550-market-trait-filter.sql)"
       },
       {
-        "bytes": 4119733,
+        "bytes": 4117187,
         "on": "2026-12-22",
-        "why": "armor cuts, capes and mana savings that do what they say on a scaled ground, and the sheet's two protection percents (owner 2026-12-22)"
+        "why": "the nine trade tools and their haft (09 4.19): ten items with their descriptions and ten job recipes in the shared data the engine loads"
       },
       {
-        "bytes": 4122581,
+        "bytes": 4139027,
+        "on": "2026-12-22",
+        "why": "the talent build test: talent-test.js, core/practice-run.js and core/hunt/practice.js (claude/project-thread-8uknw7, S-177)"
+      },
+      {
+        "bytes": 4145143,
+        "on": "2026-12-22",
+        "why": "set/v0.3.37 merge: armor and mana fixes (+5,895 B, AMOUNT.cutSteps, capes, protection) raised on claude/project-thread-0syooh from an older base; their raise and the talent-test raise (practice.js) did not add"
+      },
+      {
+        "bytes": 4148613,
         "on": "2026-12-22",
         "why": "Three named finds: their rows, lines and Quarry Chain's rule, the bane in a move's blow, a hit's attacker count"
-      },
-      {
-        "bytes": 4123203,
-        "on": "2026-12-22",
-        "why": "Three named finds joined with set/v0.3.37: both sides' bytes together, 622 over"
       }
     ]
   }

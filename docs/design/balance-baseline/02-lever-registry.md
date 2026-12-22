@@ -39,16 +39,16 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 55 | 42 | 2 | 11 | 0 | 0 | 49 | 42 |
-| **All** | **258** | 146 | 30 | 56 | 26 | 25 | 147 | 151 |
+| Economy sources and sinks | 56 | 42 | 2 | 12 | 0 | 0 | 50 | 43 |
+| **All** | **259** | 146 | 30 | 57 | 26 | 25 | 148 | 152 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 888 (in 361 files, 36758 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 899 (in 364 files, 36850 typed numbers) |
 | Claimed by a lever | 331 |
-| Claimed by a not-a-lever reason | 557 |
+| Claimed by a not-a-lever reason | 568 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 17 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -328,6 +328,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.hunt-block` Bought hunting block price | Economy sources and sinks | a block is bought in town or mid-hunt, never by a cell. Tools/balance-program/stamina-day.mjs models the day |
 | outside-hunt | `econ.jewelry-crafting` Jewelry tiers, Hallmark and rolls | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.job-fee` The job fee | Economy sources and sinks | a gold sink of town work |
+| outside-hunt | `econ.mount-price` The town mounts' prices | Economy sources and sinks | a mount is bought in town, never by a cell |
 | outside-hunt | `econ.per-input` The most goods one input makes | Economy sources and sinks | a unit of town goods, never a pay or a cost |
 | outside-hunt | `econ.piece-value` What a Trait piece is worth, and what the store pays for one | Economy sources and sinks | a sale in town, never read by a cell |
 | outside-hunt | `econ.refill` Stamina refill price | Economy sources and sinks | retired from play. Tools/balance-program/stamina-day.mjs models the day |

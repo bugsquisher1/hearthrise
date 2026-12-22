@@ -420,6 +420,12 @@ function contract(R, cs, body, tl) {
   const fire = R.LE.fireOf(cs);
   need('hearth_fire', !!fire && fire.marks === 0 && fire.of === 5 && fire.fuel === 0 && fire.goal > 0 && fire.need > 0 && fire.pm === 1100 && fire.full === false,
     'fireOf yields ' + JSON.stringify(fire) + ' from ' + JSON.stringify(body.hearth_fire));
+  /* the world boss (1562-world-boss.sql hr_world_boss_view; src/session/world-boss.js, the Hunts window's panel): his window holds now, the pool is
+     whole, two marks' points are in and neither is taken, and his damage mark runs */
+  const wb = R.WB.worldBossOf(cs);
+  need('world_boss', !!wb && wb.live === true && wb.rehearsal === false && wb.minLevel === 13 && wb.startsMs < Date.now() && wb.endsMs > Date.now() && wb.nextMs > wb.endsMs
+    && !!wb.pool && wb.pool.size > 0 && wb.pool.left === wb.pool.size && wb.pool.fell === false && wb.points === 6000 && wb.due === 2 && wb.buffMs > Date.now()
+    && wb.marks.length === 3 && wb.marks.every((m) => m.claimed === false), 'worldBossOf yields ' + JSON.stringify(wb) + ' from ' + JSON.stringify(body.world_boss));
   /* quiet presence for the account (1045-ground-presence.sql hr_presence_view; the Friends window's switch reads it) */
   need('presence', !!body.presence && body.presence.quiet === false, 'the presence section reads ' + JSON.stringify(body.presence));
   /* the Farm window (2026-11-26-farm-window.sql): a fresh hero's field — room for 2 plots at the Camp, tier 1, the tier-2 price */
@@ -522,7 +528,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
   'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'hall_works', 'hunt_equip',
-  'leave_then', 'crowns']);
+  'leave_then', 'crowns', 'world_boss']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -583,7 +589,7 @@ async function readers(root) {
     SK: await import(u('src/data/skills.js')),
     PS: await import(u('src/session/party-sections.js')), ACC: await import(u('src/session/account-session.js')),
     CS: await import(u('src/session/character-sections.js')), FS: await import(u('src/session/farm-sections.js')), FT: await import(u('src/session/farm-tend.js')), HO: await import(u('src/session/home-sections.js')),
-    TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), LE: await import(u('src/session/live-event-sections.js')),
+    TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), WB: await import(u('src/session/world-boss.js')), LE: await import(u('src/session/live-event-sections.js')),
     TR: await import(u('src/session/training-sections.js')), FX: await import(u('src/session/faction-sections.js')),
     TWR: await import(u('src/session/tower-sections.js')), CAT: await import(u('src/session/catacomb-sections.js')),
     HA: await import(u('src/session/hunt-after-sections.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
@@ -640,6 +646,13 @@ async function realBody(db, M, H) {
      transaction only), so the section lists it and the fire is projected; set AFTER the settle above, so no settle number moves. */
   await db.query("update public.hr_feature_switches set scope = 'everyone', updated_at = now() where switch_id = 'event_xp_bonus'");
   await db.query("update public.hr_live_events set first_at = now() - interval '1 hour', every_days = null where event_id = 'hearthrise'");
+  /* THE WORLD BOSS (1562-world-boss.sql): his switch on for everyone, his window holding now, 6,000 points in it and his mark running, inside this test only */
+  await db.query("update public.hr_feature_switches set scope = 'everyone', updated_at = now() where switch_id = 'event_world_boss'");
+  await db.query("update public.hr_live_events set first_at = now() - interval '1 hour' where event_id = 'mossback'");
+  await db.query('select public.hr_world_boss_tick()');
+  await db.query(`insert into public.hr_world_boss_shares (window_start, user_id, milli, hero_falls)
+    select max(w.window_start), $1::uuid, 6000000, 1 from public.hr_world_boss_windows w`, [H.UIDS[0]]);
+  await db.query("insert into public.hr_world_boss_accounts (user_id, buff_until) values ($1::uuid, now() + interval '1 day')", [H.UIDS[0]]);
   /* THE FACTIONS (2027-04-23-faction-section.sql): their switch on for everyone, inside this test's transaction only. */
   await db.query("update public.hr_feature_switches set scope = 'everyone', updated_at = now() where switch_id = 'factions'");
   /* THE BURNING TOWER (2027-04-28-tower-section.sql) and THE KEY RING (2027-04-27-tower-chest.sql), whose section rides the Tower's switch:
@@ -834,6 +847,9 @@ const DB_MUTANTS = [
   /* lane/b-live-events-client: the plate and the Hunts lines read each event's window and dial from the section */
   ['live_events', 'public.hr_live_events_view(uuid,integer)', "'starts', x.starts,", "'start', x.starts,"],
   ['live_events', 'public.hr_live_events_view(uuid,integer)', "'pm', case when x.sized_by = 'fire' then coalesce(x.lit_pm, v_proj) else x.pm end,", "'permille', case when x.sized_by = 'fire' then coalesce(x.lit_pm, v_proj) else x.pm end,"],
+  /* Mossback (1562-world-boss.sql): the panel reads the pool and what is still to be claimed */
+  ['world_boss', 'public.hr_world_boss_view(uuid,integer)', "'left', greatest(0, p.size - p.dealt)", "'rest', greatest(0, p.size - p.dealt)"],
+  ['world_boss', 'public.hr_world_boss_view(uuid,integer)', "'buff_until', (select", "'buff', (select"],
   /* lane/c-social: the Hearth tab reads the fire's marks and the fuel to the next one; the Friends window reads quiet presence */
   ['hearth_fire', 'public.hr_hearth_fire_view(uuid,integer)', "'fuel', f.fuel, 'goal', f.goal, 'need', v_need,", "'fuel', f.fuel, 'goal', f.goal, 'needed', v_need,"],
   ['presence', 'public.hr_presence_view(uuid,integer)', "select jsonb_build_object('quiet',", "select jsonb_build_object('is_quiet',"],

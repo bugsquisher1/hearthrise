@@ -1,15 +1,21 @@
--- 1628-settle-leaf-functions.sql (claude/project-thread-m4q94d, 2026-12-22): FOUR SMALL FUNCTIONS A SAVE CALLS OVER AND OVER, THE SAME ANSWERS FOR LESS
+-- 1628-settle-leaf-functions.sql (claude/project-thread-m4q94d, 2026-12-22): THE SMALL FUNCTIONS A SAVE CALLS OVER AND OVER, THE SAME ANSWERS FOR LESS
 --
 -- WHY. Measured on PostgreSQL 17 with the shipped engine (tools/perf/hunt-profile.mjs --funcs, a closed Krell four, a save): hr_danger_world parses
 --   the whole 45 KB world 9 times to read three of its fields; hr_char_level walks its curve in numeric 70 times; hr_max_hp and hr_max_mana read
---   four limits a call, one function call each, 12 times.
--- WHAT. The same four signatures, volatility, search_path and grants (create or replace keeps them); no caller changes.
+--   four limits a call, one function call each, 12 times. A watched save prices the store's 53 rows ten times over (once a hero a read, once
+--   for the bar), each row working the same wage out again, and hr_hunt_member_read, plain SQL, is planned anew at every statement.
+-- WHAT. The same signatures, volatility, search_path and grants (create or replace keeps them); no answer changes.
 --   hr_danger_world   parses only the world's own fields: the text up to its units. Where that text could read otherwise than the whole (a second
 --                     copy of a key after the units, an escape there, another spelling) it parses the whole, as before.
 --                     A text whose units are not JSON at all is refused by hr_hunt_apply_instance before anything asks this.
 --   hr_char_level     searches in float8, then settles the last step in numeric, the arithmetic it always used.
 --   hr_max_hp, hr_max_mana   read their four limits in one statement.
--- MONEY SURFACE: hr_char_level and hr_danger_world are read by the settle's bounds. §2 holds both to the bodies they replace.
+--   hr_store_prices   NEW, internal: every hr_store_terms row's hr_store_price at one step, the wage worked out once. The twin is held to
+--                     hr_store_price by §2 here and by tests/store-step.mjs SS-PRICE on the whole chain.
+--   hr_hunt_member_read, hr_hunt_settings_view   take their prices from it (spliced, pinned); the first is planned once a backend
+--                     (2027-02-10-settle-plan-cache.generated.sql's shape).
+-- MONEY SURFACE (13-security-list.md S-210): hr_char_level and hr_danger_world are read by the settle's bounds; the prices are what the engine and
+--   the bar quote. The bill itself still asks hr_store_price (hr_hunt_apply_member). §2 holds each to the body it replaces.
 
 do $$
 begin
@@ -33,20 +39,23 @@ end $$;
 create or replace function public.hr_danger_world(p_world text)
  returns jsonb language plpgsql stable set search_path to 'public', 'pg_catalog'
 as $function$
-declare v_w jsonb; v_s public.hr_hunt_world_shape%rowtype; v_f jsonb; v_at int; v_rest text;
+declare v_w jsonb; v_s public.hr_hunt_world_shape%rowtype; v_f jsonb; v_t text := p_world || ''; v_at int; v_head text; v_rest text;   -- v_t: unpacked once, not at every look
 begin
   -- DANGER-SCALE (1056-danger-scale.sql); 1628-settle-leaf-functions.sql: the fields asked for stand before the units (world-state.js encode).
   if p_world is null then return null; end if;
-  v_at := position('],"u":[' in p_world);
+  v_at := position('],"u":[' in v_t);
   if v_at > 0 then
-    v_rest := substr(p_world, v_at);
+    v_head := left(v_t, v_at);
+    -- the text past the head (replace: no walk over its characters); a key that opens an object of its own ({"s":"chill",...}, an effect on a
+    -- unit) is not one of the world's
+    v_rest := replace(replace(v_t, v_head, ''), '{"s":', '');
     if position('\' in v_rest) > 0 or position('"w":' in v_rest) > 0 or position('"v":' in v_rest) > 0 or position('"s":' in v_rest) > 0
-       or right(p_world, 1) <> '}' then v_at := 0; end if;
+       or v_t not like '%}' then v_at := 0; end if;
   end if;
-  begin v_w := case when v_at > 0 then left(p_world, v_at) || '}' else p_world end::jsonb;
+  begin v_w := case when v_at > 0 then v_head || '}' else v_t end::jsonb;
   exception when others then
     if v_at = 0 then return null; end if;
-    begin v_w := p_world::jsonb; exception when others then return null; end;
+    begin v_w := v_t::jsonb; exception when others then return null; end;
   end;
   select * into v_s from public.hr_hunt_world_shape w where w.id;
   if not found or jsonb_typeof(v_w) <> 'object' or (v_w->>'v') is distinct from v_s.version::text or (v_w->>'s') is distinct from v_s.shape::text
@@ -116,6 +125,57 @@ begin
   return floor((v_base + v_per * (greatest(1, coalesce(p_level, 1)) - 1)) * (1000 + floor(v_pm * greatest(0, coalesce(p_light, 0)) / v_slots)) / 1000)::int;
 end $function$;
 
+-- ONE STEP'S PRICES, every row of the store: hr_store_price's own arithmetic, in its order, on the wage taken once.
+create or replace function public.hr_store_prices(p_step integer)
+ returns jsonb language plpgsql stable set search_path to 'public', 'pg_catalog'
+as $function$
+declare v_w float8 := public.hr_wage(p_step)::float8;
+begin
+  return (select coalesce(jsonb_object_agg(q.basic_id, greatest(q.floor_gold, (floor(q.x) + case when q.x - floor(q.x) >= 0.5::float8 then 1 else 0 end)::bigint)), '{}'::jsonb)
+            from (select t.basic_id, t.floor_gold,
+                         case when t.line = 'meal' then ((t.coef * v_w) * t.amount::float8) / t.per::float8 else (t.coef * v_w) / t.per::float8 end as x
+                    from public.hr_store_terms t) q);
+end $function$;
+revoke all on function public.hr_store_prices(integer) from public, anon, authenticated, service_role;
+
+-- The two readers: each body the image this file was written over, or this file's own (a second apply leaves it alone).
+do $mig$
+declare r record; v_src text; v_new text; v_def text;
+begin
+  for r in select * from (values
+    ('public.hr_hunt_member_read(public.hunt_sessions)', 'deabd8403b522284568459538b4fc566',
+     $a$'price', public.hr_store_price(b.basic_id, (select public.hr_store_step(p_s.instance_id, p_s.user_id, p_s.slot))),$a$,
+     $b$'price', pr.v->b.basic_id,$b$,
+     $a$from public.hr_hunt_basic_supplies b), '{}'::jsonb),$a$,
+     $b$from public.hr_hunt_basic_supplies b
+                          -- 1628-settle-leaf-functions.sql: the whole list at that step, once
+                          cross join (select public.hr_store_prices(public.hr_store_step(p_s.instance_id, p_s.user_id, p_s.slot)) as v offset 0) pr), '{}'::jsonb),$b$),
+    ('public.hr_hunt_settings_view(uuid,integer)', '7ce1334ea2c4d5de9cdc8cdfe5901be5',
+     $a$public.hr_store_price(b.basic_id, (select public.hr_store_step(null, p_user, p_slot))) as price_at$a$,
+     $b$(pr.v->>b.basic_id)::bigint as price_at$b$,
+     $a$from public.hr_hunt_basic_supplies b) q)$a$,
+     $b$from public.hr_hunt_basic_supplies b
+                                 -- 1628-settle-leaf-functions.sql: the whole list at that step, once
+                                 cross join (select public.hr_store_prices(public.hr_store_step(null, p_user, p_slot)) as v offset 0) pr) q)$b$)
+    ) as t(sig, pre, was1, now1, was2, now2)
+  loop
+    select prosrc into v_src from pg_proc where oid = r.sig::regprocedure;
+    continue when position('1628-settle-leaf-functions.sql' in v_src) > 0;
+    if md5(v_src) is distinct from r.pre then
+      raise exception '1628 PIN: % is neither the image this was written over (%) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pre, md5(v_src); end if;
+    v_new := replace(replace(v_src, r.was1, r.now1), r.was2, r.now2);
+    if length(v_new) - length(v_src) <> length(r.now1) - length(r.was1) + length(r.now2) - length(r.was2) then raise exception '1628 SPLICE: % does not hold its anchors once each', r.sig; end if;
+    v_def := pg_get_functiondef(r.sig::regprocedure);
+    if r.sig like '%member_read%' then
+      -- planned once a backend, not once a statement
+      v_new := E'\n#variable_conflict use_column\nbegin\n  return (select hr_q.v from (\n' || v_new || E'\n  ) as hr_q(v) limit 1);\nend\n';
+      if position(E'\n LANGUAGE sql\n' in v_def) = 0 then raise exception '1628 SPLICE: % is not plain SQL', r.sig; end if;
+      v_def := replace(v_def, E'\n LANGUAGE sql\n', E'\n LANGUAGE plpgsql\n');
+    end if;
+    execute replace(v_def, v_src, v_new);
+  end loop;
+end $mig$;
+
 -- ── §2 SELF-CHECK: each answer against the body it replaces (first apply), or against the curve and the limits (every apply) ─────────
 do $$
 declare
@@ -142,7 +202,8 @@ begin
     raise exception '1628 §2: a second list of fields after the units was not read'; end if;
   if v_was then
     foreach v_w in array array[v_c, replace(v_c, '"p":[]', '"p":[],"w":[]'), replace(v_c, '"p":[]', '"p":[],"\u0077":[]'), replace(v_c, '"bold"', '"],\"u\":["'),
-        replace(v_c, '"bold"', '"],"u":["'), left(v_c, 40), replace(v_c, ',"u":', ', "u":'), replace(v_c, '"v":', '"v":9'), replace(v_c, '"p":[]', '"p":[],"s":1'), '[]', '', 'x', '{}'] loop
+        replace(v_c, '"bold"', '"],"u":["'), left(v_c, 40), replace(v_c, ',"u":', ', "u":'), replace(v_c, '"v":', '"v":9'), replace(v_c, '"p":[]', '"p":[],"s":1'), replace(v_c, '[1,"a"]', '[1,[{"s":"chill","n":2}]]'),
+        replace(v_c, '[1,"a"]', '[1,{"n":2,"s":"chill"}]'), replace(v_c, '"p":[]', '"p":[{"s":1}],"s":1'), '[]', '', 'x', '{}'] loop
       execute 'select count(*) where public.hr_danger_world($1) is distinct from pg_temp.was_hr_danger_world($1)' into v_n using v_w;
       if v_n > 0 then raise exception '1628 §2: hr_danger_world parts from the body it replaces on %', left(v_w, 200); end if;
     end loop;
@@ -153,7 +214,15 @@ begin
       or public.hr_max_mana(lv, h) is distinct from floor((public.hr_hunt_limit('mana_base')::bigint + public.hr_hunt_limit('mana_per_level')::bigint * (greatest(1, lv) - 1))
            * (1000 + floor(public.hr_hunt_limit('light_mana_permille')::bigint * greatest(0, h) / public.hr_hunt_limit('armour_slots'))) / 1000)::int;
   if v_bad > 0 then raise exception '1628 §2: a hero''s maxima moved at % of 180', v_bad; end if;
-  raise notice '1628 settle-leaf-functions: four functions answer as they did';
+  -- the list of prices: every row at every step the wage tells apart in play, and past both its ends
+  select count(*) into v_bad from (select g as step, public.hr_store_prices(g) as v from (select generate_series(-1, 400) as g union all select generate_series(401, 4100, 97)) x) k
+    cross join public.hr_store_terms t where (k.v->>t.basic_id)::bigint is distinct from public.hr_store_price(t.basic_id, k.step);
+  if v_bad > 0 then raise exception '1628 §2: hr_store_prices parts from hr_store_price on % prices', v_bad; end if;
+  if not exists (select 1 from public.hr_store_terms) then raise exception '1628 §2: no store row was compared'; end if;
+  if (select l.lanname from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = 'public.hr_hunt_member_read(public.hunt_sessions)'::regprocedure) <> 'plpgsql'
+     or has_function_privilege('authenticated', 'public.hr_hunt_member_read(public.hunt_sessions)', 'execute') or has_function_privilege('authenticated', 'public.hr_store_prices(integer)', 'execute') then
+    raise exception '1628 §2: a read is planned each time, or a client may call it'; end if;
+  raise notice '1628 settle-leaf-functions: each answers as it did';
 end $$;
 drop function if exists pg_temp.was_hr_danger_world(text);
 drop function if exists pg_temp.was_hr_char_level(bigint);

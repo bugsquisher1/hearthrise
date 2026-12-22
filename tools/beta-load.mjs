@@ -232,18 +232,22 @@ async function workerMain() {
   const hello = (a, early) => invoke(early ? 'hello_early' : 'hello', async (s) => {
     const marker = `${a.uid.toLowerCase()}:${a.viewed}`;
     const x = execOf(s, marker);
-    await x(`select public.hr_rate_gate($1::uuid, $2::int, 'accrue:' || $2::text) as allowed`, [a.uid, a.viewed]);
-    await x('select public.hr_accrue_read($1::uuid, $2::int) as state, public.hr_accrue_cap_ms($1::uuid, $2::int) as cap_ms, now() as now', [a.uid, a.viewed]);
-    await x('select monster_id, kills from public.hr_bestiary_of($1::uuid, $2::int)', [a.uid, a.viewed]);
-    await x('select monster_id, stage from public.hr_trophy_of($1::uuid, $2::int)', [a.uid, a.viewed]);
-    await x('select public.hr_hunt_open_of($1::uuid, $2::int) as session', [a.uid, a.viewed]);
-    await x('select count(*)::int as n from public.hr_collection_of($1::uuid, $2::int)', [a.uid, a.viewed]);
-    await x(`select (public.hr_seed($1::uuid, $2::int, $3) & 4294967295)::bigint as seed,
-             public.hr_seed($1::uuid, $2::int, $4)::text as salt, public.hr_perks_of($1::uuid, $2::int) as perks`, [a.uid, a.viewed, 'accrue:x', 'intent:accrue:x']);
+    /* a hunter's own ask (`have` or `confirm`) goes straight to its hunt, on the gate's bucket; only one that names neither reads the town first */
+    const straight = !early || Number.isSafeInteger(a.held);
+    if (!straight) {
+      await x(`select public.hr_rate_gate($1::uuid, $2::int, 'accrue:' || $2::text) as allowed`, [a.uid, a.viewed]);
+      await x('select public.hr_accrue_read($1::uuid, $2::int) as state, public.hr_accrue_cap_ms($1::uuid, $2::int) as cap_ms, now() as now', [a.uid, a.viewed]);
+      await x('select monster_id, kills from public.hr_bestiary_of($1::uuid, $2::int)', [a.uid, a.viewed]);
+      await x('select monster_id, stage from public.hr_trophy_of($1::uuid, $2::int)', [a.uid, a.viewed]);
+      await x('select public.hr_hunt_open_of($1::uuid, $2::int) as session', [a.uid, a.viewed]);
+      await x('select count(*)::int as n from public.hr_collection_of($1::uuid, $2::int)', [a.uid, a.viewed]);
+      await x(`select (public.hr_seed($1::uuid, $2::int, $3) & 4294967295)::bigint as seed,
+               public.hr_seed($1::uuid, $2::int, $4)::text as salt, public.hr_perks_of($1::uuid, $2::int) as perks`, [a.uid, a.viewed, 'accrue:x', 'intent:accrue:x']);
+    }
     const t = performance.now();
     /* the shipped client's ask names the version its record holds whole (character-session.js `have`): the last answer that carried it;
        its landed poll runs a prediction, so it CONFIRMS (hunt-ask.js `confirm`: saved at the flush, hunt-settle.js flushDue) */
-    const v = await HS.settleHunt({ exec: x, user: a.uid, slot: a.viewed, mode: 'settle', bucket: null, project: true, live: true, look: true,
+    const v = await HS.settleHunt({ exec: x, user: a.uid, slot: a.viewed, mode: 'settle', bucket: straight ? 'accrue' : null, project: true, live: true, look: true,
       ...(early ? { minWindowMs: 1e15 } : { confirm: true }), ...(Number.isSafeInteger(a.held) ? { have: a.held } : {}),
       /* --shape=lt: the runner's engine budget (ltNormalise), as each tick body gets */
       ...(Number.isFinite(workerData.engineBudgetMs) ? { budget: HS.engineBudget(workerData.engineBudgetMs) } : {}) });

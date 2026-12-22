@@ -37,8 +37,9 @@ import { equipWord } from './state.js';
 import { showTip } from '../item-tip.js';
 import { pieceDemandOf } from '../../market-demand.js';
 import { t } from '../../../render/player-text.js';
+import { ironOn, tw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
-import { wornPieceOf, freePiecesOf, piecesOf, pieceById } from '../../../session/piece-sections.js';
+import { wornPieceOf, freePiecesOf, storedPiecesOf, piecesOf, pieceById } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { pieceGoesOn } from '../../piece-suits.js';
@@ -63,11 +64,11 @@ export function fitsSlot(id, slot) {
   return !!(ITEMS[id] && ITEMS[id].slot && expandItemSlot(ITEMS[id].slot).includes(slot));
 }
 
-/** The doll column's skeleton; under the new interface's switch (`stand`, ?ui=iron) the hero stands between its sockets (stand.js). */
-export function dollHtml(g, stand) {
+/** The doll column's skeleton. */
+export function dollHtml(g) {
   const slot = ([id, label, glyph]) => '<button type="button" class="hw-slot is-empty" data-hs-act="slot" data-slot="' + id + '" draggable="false" aria-label="' + esc(label) + '" title="' + esc(label) + '">'
     + '<span class="hw-ico"></span><span class="hw-ghost">' + glyphSvg(g, glyph) + '</span></button>';
-  return '<div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + DOLL.map(slot).join('') + (stand || '') + '</div>';
+  return '<div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + DOLL.map(slot).join('') + '</div>';
 }
 
 /* EVERY WORN SLOT IN VIEW (Tyler 2026-11-17: "the Inventory screen is still clunky, why am i scrolling to see my belt/ammo
@@ -282,10 +283,8 @@ export function pieceSlotOf(p) {
   return it && it.slot ? expandItemSlot(it.slot)[0] || null : null;
 }
 
-/** The strip of the account's free Trait pieces under the bag (hidden while the server sends none): a press opens the piece's slot line.
- *  ?ui=iron (play-test 2026-12-21 P0-2: a strip under the bag took a row of it at 1366): a fold in the foot, Rares, opening over the bag. */
-export function pieceStripHtml(iron = false) {
-  if (iron) return '<details class="hs-more hw-piece-strip" hidden><summary class="hh-tool is-link">' + t('bag.piece_strip') + '</summary><div class="hs-more-in"><span class="hw-piece-icons"></span></div></details>';
+/** The strip of the account's free Trait pieces under the bag (hidden while the server sends none): a press opens the piece's slot line. */
+export function pieceStripHtml() {
   return '<div class="hw-piece-strip" hidden><small>' + t('bag.piece_strip') + '</small><span class="hw-piece-icons"></span></div>';
 }
 
@@ -339,8 +338,8 @@ export const rerolls = (p) => !!p && p.rarity === 'rare' && p.traits.length === 
 export function breakWords(p, asking, away, name) {
   const parts = carriesOver(p) ? breakParts(p) : null;
   if (!parts) return null;
-  if (away) return { text: t('bag.break_down'), off: away };
-  if (!asking) return { text: t('bag.break_down'), off: null };
+  if (away) return { text: tw('bag.break_down'), off: away };
+  if (!asking) return { text: tw('bag.break_down'), off: null };
   const names = parts.map((x) => t('bag.break_part', { count: x.qty, name: itemName(x.id) })).join(', ');
   return { text: name ? t('bag.break_ask_suit', { name, parts: names }) : t('bag.break_ask', { gold: gold(p.sell || 0), parts: names }), off: null };
 }
@@ -350,19 +349,27 @@ function patchRerollPress(b, sc, id) {
   prop(b, 'disabled', sc.pending);
 }
 
+/* STORAGE FOR A RARE (?ui=iron; 1512-rare-storage.sql): Deposit on a free piece's row, Withdraw on a stored one's. Never part of a bulk press. */
+const storeHtml = (p) => '<button type="button" class="hh-tool" data-hs-act="store-piece" data-piece="' + esc(p.id) + '">' + t(p.stored ? 'controls.withdraw' : 'controls.deposit') + '</button>';
+
 /** A free piece's fit row: its icon in its frame, the name and lines the patch fills, Equip, Sell and (not on a Signature) Carry over. Pure. */
 export function pieceFitHtml(glyphs, p) {
   /* fit-row: a hover shows the piece's card, its Traits' rules with it (dollTip); a press on the row itself does nothing */
   return '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(p.base) + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(glyphs, p) + '</span>'
     + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small><small class="hw-fit-from"></small></span>'
     + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
+    + (p.stored ? '' : '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>')
     + '<button type="button" class="hh-tool" data-hs-act="wear-piece-on" data-piece="' + esc(p.id) + '" hidden></button>'
-    + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
+    + (ironOn() ? storeHtml(p) : '')
+    + (p.stored ? '</span></li>' : freeActsHtml(p));
+}
+/* the presses only a piece out of Storage has */
+function freeActsHtml(p) {
+  return (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
     + (rerolls(p) ? '<button type="button" class="hh-tool" data-hs-act="reroll-piece">' + t('bag.reroll') + '</button>' : '')
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="break-piece" data-piece="' + esc(p.id) + '" hidden></button>' : '')
     /* the Weighhouse's Sell on this piece (market-door.js offerForSale, 1271-market-pieces.sql): another player may pay more than the store */
-    + '<button type="button" class="hh-tool" data-hs-act="market-piece" data-piece="' + esc(p.id) + '">' + t('controls.list_on_market') + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="market-piece" data-piece="' + esc(p.id) + '">' + tw('controls.list_on_market') + '</button>'
     + giveHtml() + '</span></li>';
 }
 
@@ -386,9 +393,9 @@ export function pieceSuitWords(suit, sellGold, away) {
 function patchPieceFits(line, st, ctx, o) {
   const { sc } = st;
   const sec = piecesOf(st.cs);
-  const { list, n } = stackPieces(sec ? freePiecesOf(st.cs).filter((p) => fitsSlot(p.base, sc.slot)) : []);
+  const { list, n } = stackPieces(sec ? freePiecesOf(st.cs).concat(ironOn() ? storedPiecesOf(st.cs) : []).filter((p) => fitsSlot(p.base, sc.slot)) : []);
   rows(line.querySelector('.hw-piece-fits'), list, {
-    key: (p) => p.id,
+    key: (p) => (p.stored ? 'stored:' : '') + p.id,
     build: (p) => element(ctx.doc, pieceFitHtml(ctx.glyphs, p)),
     patch: (li, p) => {
       text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p) + timesOf(n, p));
@@ -407,7 +414,7 @@ function patchPieceFits(line, st, ctx, o) {
       /* in a hunt it goes on her by the hunt's rules: off only when they refuse it, the hover saying which */
       const onWhy = suit && !suit.mine && huntGear(suit.cs) ? wearBlock(suit.cs, p.base, pieceSlotOf(p), p.id) : '';
       const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!onWhy);
-      text(li.querySelector('.hw-fit-from'), [sw.line, fit.from].filter(Boolean).join(' · '));
+      text(li.querySelector('.hw-fit-from'), [p.stored ? t('bag.store_in_storage') : '', sw.line, fit.from].filter(Boolean).join(' · '));
       const onB = li.querySelector('[data-hs-act="wear-piece-on"]');
       prop(onB, 'hidden', !sw.press);
       text(onB, sw.off || sw.press);   // off, the press itself reads why ("Wenna is hunting")
@@ -417,11 +424,14 @@ function patchPieceFits(line, st, ctx, o) {
       const wearB = li.querySelector('[data-hs-act="wear-piece"]');
       prop(wearB, 'disabled', sc.pending || off || short);
       attr(wearB, 'data-off-why', short ? need.text : off ? offWhy : null);
+      const storeB = li.querySelector('[data-hs-act="store-piece"]');
+      if (storeB) prop(storeB, 'disabled', sc.pending);
+      if (p.stored) return;
       const sellB = li.querySelector('[data-hs-act="sell-piece"]');
       const asking = sc.sellPiece === p.id;
       /* off for a rule, the button says which (say-why SW-2): the store buys none, or the day's sales are spent */
       const why = p.sell === null ? t('bag.piece_store_none') : sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null;
-      text(sellB, why ? why : asking ? sw.ask : t('controls.sell') + ' · ' + gold(p.sell));
+      text(sellB, why ? why : asking ? sw.ask : ironOn() ? t('satchel.sell_for', { total: gold(p.sell) }) : t('controls.sell') + ' · ' + gold(p.sell));
       cls(sellB, 'is-primary', asking && !why);
       prop(sellB, 'disabled', sc.pending || !!why);
       attr(sellB, 'data-off-why', why);
@@ -442,7 +452,7 @@ function patchPieceFits(line, st, ctx, o) {
       /* List on market: off, saying so, while the server's last market answer says trading is off (market-door.js tradingShut) */
       const mkB = li.querySelector('[data-hs-act="market-piece"]');
       const shut = tradingShut(st.cs);
-      text(mkB, shut ? t('bag.trading_later') : t('controls.list_on_market'));
+      text(mkB, shut ? t('bag.trading_later') : tw('controls.list_on_market'));
       prop(mkB, 'disabled', sc.pending || shut);
       attr(mkB, 'data-off-why', shut ? t('bag.trading_later') : null);
       /* Give to a friend who sat in the hunt it dropped in, one press a hero the server names (piece-give.js, through slot-doors.js) */
@@ -456,7 +466,7 @@ function patchPieceFits(line, st, ctx, o) {
 export function dollTip(ctx, st, el, action) {
   const id = el.getAttribute('data-item');
   if (!id) return;
-  const slot = action === 'slot' ? el.getAttribute('data-slot') : st.sc.slot;
+  const slot = action === 'slot' ? el.getAttribute('data-slot') : action === 'piece-open' ? pieceSlotOf({ base: id }) : st.sc.slot;
   const shop = shopOf(st.cs);
   const lv = levelOf(st.cs);
   /* a worn Trait piece's tip names its step (item-tip.js `piece`): the server's row, read while its base is the slot's */

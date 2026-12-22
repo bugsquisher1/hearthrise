@@ -336,10 +336,10 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
     { cond: '!prim || !!wearWhy', words: 'wearWhy || buryWhy', where: 'the picked stack\'s line (.hw-pick-why): Equip\'s and Cook all\'s reason' },
     { cond: '!st.shop', words: "t('satchel.loading_shop_prices')", where: 'Sell selected / Sell all: off only before the shop section loads; the tools row value line says so' },
-    { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag && !gone ? dWhy : '', false);", where: 'Dispatch Loot: its own line in the foot (out hunting, reading the bag, no plan set); gone with no plan set, and under ?ui=iron gone in a hunt and always there in town (P2-15)' },
+    { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag && !gone ? (unplanned ? tw('shop.dispatch_none_set') : dWhy) : '', false);", where: 'Dispatch Loot: its own line in the foot (out hunting, reading the bag, no plan set); gone with no plan set, and under ?ui=iron gone in a hunt and always there in town (P2-15)' },
     { cond: '!!why', words: "text(li.querySelector('.hw-loot-why'), [withNeed(st.cs, l.item), offWhy]", where: 'the This hunt row: a plan the server refuses for the item (starting kit, no shop price) is said on the row\'s why line (.hw-loot-why)' },
     { cond: 'sc.confirm.empty', words: 'hw-confirm-note', where: 'the confirmation lists what is kept' },
-    { cond: '!st.rules', words: "t('satchel.loading_loot_plans')", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
+    { cond: '!st.rules', words: "tw('satchel.loading_loot_plans')", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
     { cond: '!cur', words: "cls(pick, 'is-on', !!cur)", where: 'More sits on the picked line, which shows only with a stack picked' },
   ],
   'src/shell/windows/inventory/key-ring.js': [
@@ -395,10 +395,14 @@ export const REASONS = Object.freeze({
     /* a Rare's Sell in the Shop (lane/drop-notice-phone, hr_piece_sell): off when the store pays nothing for it or today's piece sales are spent */
     { cond: 'sc.pending || !!s.why', words: "text(b, s.why || t('shop.piece_sell_for'", where: 'a Rare\'s Sell: the button itself reads why (the store does not buy it, today\'s piece sales are spent), and data-off-why says it on a press' },
   ],
+  'src/shell/windows/kind-row.js': [
+    /* the phone picker's held-only kind (Junk, v0.3.36): an option the bag holds none of is hidden as well as off, so nothing shows off */
+    { cond: 'off(o.value)', words: "prop(o, 'hidden', off(o.value));", where: 'kind picker: a held-only kind with none held is hidden, never shown off' },
+  ],
   'src/shell/windows/storage.js': [
     { cond: 'sc.pending || !!gWhy', words: "text(root.querySelector('.hw-store-grow .hw-why'), gWhy);", where: 'Expand in Storage: the line under it says the bag is being read, at its top, the gold is being read, or how much more gold (expandBlock)' },
     { cond: 'sc.pending || !!dWhy', words: "text(root.querySelector('.hw-store-do .hw-why'), away || unplanned ? '' : dWhy);", where: 'Dispatch loot in Storage: its own line (the store note says a hunt; with no plan set the press is not drawn)' },
-    { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
+    { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ?", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
   ],
   'src/shell/windows/services.js': [
     /* a bought hunting block (1058-hunting-blocks.sql): the quote line's words live in the text home (shop.block_full, block_used, block_quote_short) */
@@ -486,6 +490,10 @@ export const REASONS = Object.freeze({
     { cond: '!can', words: "t('heroes.rename_short', { gold: gold(purse) })", where: 'the rename quote: price, why not available, or the gold you have' },
     { cond: 'can.entry.off', words: 'text(inv, can ? can.entry.label', where: 'the phone\'s Invite: an off entry reads its reason as its label ("Party full")' },
   ],
+  'src/shell/windows/characters-iron.js': [
+    { cond: 'viewed || !ctx.goTo', words: "t(viewed ? 'heroes.on_screen'", where: 'the button reads Viewing' },
+    { cond: 'sc.inviting || (!!can && !!can.entry.off)', words: "text(inv, can ? can.entry.label", where: 'Invite: an off entry reads its reason as its label ("Party full")' },
+  ],
   'src/shell/windows/character/outfit.js': [
     { cond: '!owned || !!noVersion || (o.worn || null) === d.outfit', words: "(noVersion ? ', ' + noVersion : o && !owned ? t('sheet.not_owned') : '')", where: 'the picked outfit\'s name under the preview says not owned, or that this weapon has no version of the look ("No Sword version"; a tile so is dimmed and says so on the pointer); Equip needs another outfit' },
     { cond: '!offer', words: "cls(save, 'is-on', offer)", where: 'with nothing to pay for the button isn\'t shown at all, and the line above the picker says what this outfit shows or why it has no colors' },
@@ -542,6 +550,11 @@ export const REASONS = Object.freeze({
     { cond: 'pending || !!why', words: "attr(b, 'title', why || null)", where: 'Leave party and Disband while the party hunts: a press on either says "Not during a hunt" or "Party still hunting" beside it (off-why.js)' },
   ],
   'src/shell/widgets/party-hold.js': [],
+  /* the Hunting HUD's party card (?ui=iron): the face is a press only on another of the player's own heroes; on the hero shown or another
+     player's hero it is no press by design, and the card reads that member's name alone (no Show hero) */
+  'src/shell/widgets/iron-party.js': [
+    { cond: 'go === null', words: "attr(face, 'aria-label', go === null ? m.name : t('party.show_hero', { name: m.name }))", where: 'a party card\'s face on the hero shown or another player\'s hero: no press by design; the own-hero card is marked is-own and reads Show hero' },
+  ],
   /* THE PARTY'S ONE RULE (1093-party-rule.sql): off on every seat but the leader's, and its label says who picks it */
   'src/shell/widgets/party-leave.js': [
     { cond: '!v.isLeader', words: "t('party.rule_read', { name: v.leader })", where: 'The party rule on a seat that does not lead: the label reads "Out of Stamina or Supplies (Set by Brenna)"' },

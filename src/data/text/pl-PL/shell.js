@@ -98,7 +98,7 @@ export const SHELL = {
   and_2: '{x} oraz {a}',
   windows: 'Okna',
   dont_pick_up: 'Nie podnoś',
-  sell_kit_from_inventory: 'Sprzęt startowy sprzedaje się z Ekwipunku',
+  sell_kit_from_inventory: 'Sprzedaj sprzęt startowy z Ekwipunku',
   dispatch_loot_works_in_town: 'Przycisk Rozdziel łupy działa tylko w mieście',
   loading_bag: 'Wczytywanie torby…',
   stacks: '{n} [stos|stosy|stosów]',

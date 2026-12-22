@@ -89,6 +89,10 @@ export function patchStance(det, ctx, o) {
     const id = b.getAttribute('data-risk'), words = stanceWords(id, under, top), parts = words.split(' · ');
     attr(b, 'aria-label', stanceName(id) + ': ' + words);
     b.querySelectorAll('small').forEach((e, i) => text(e, parts[i] || ''));
+    /* the new interface says it under the press (hunt-facts.js riskHtml) */
+    const line = box.querySelector('[data-risk-line="' + id + '"]');
+    text(line, words);
+    if (line) cls(line, 'is-on', risk === id);
   }
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
     : [live && live.from !== live.risk ? t('hunts.stance_after') : '', later ? t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' '));

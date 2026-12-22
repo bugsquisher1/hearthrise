@@ -8,12 +8,9 @@
 //        → an empty (or unnamed) slot opens the creation step (src/app/hero-create.js): a name, a way to fight and four
 //          colours, ONE intent; a hero enters town on the server's yes. The rest of the company is recruited in one press at
 //          Level 5, in the game (src/shell/windows/recruits-pane.js)
-//        → the game: the character strip (src/app/character-strip.js; up to the
-//          server's concurrent limit, each its own CharacterSession, and the
-//          account's heroes not open here, one Play press each), built
-//          once, and the World pane with the shell over it for the VIEWED
-//          character (src/app/world-pane.js); one alert centre for the account
-//          (src/shell/alerts.js) watches every open character
+//        → the game: the character strip (character-strip.js; up to the server's concurrent limit, each its own CharacterSession, and
+//          the account's heroes not open here, one Play press each), built once; the World pane with the shell over it for the
+//          VIEWED character (world-pane.js); one alert centre for the account (src/shell/alerts.js) over every open character
 //
 // The shown character is AccountSession.viewed, a view pointer: a switch remounts only the pane; it streams live and the others play
 // on the server (a plain read a minute, CharacterSession.setViewed). A reload signs back in from the stored session and reopens the
@@ -21,28 +18,23 @@
 // by hand), while the server still loads them; else the characters screen. A fresh tab reopens the heroes this device played last
 // (critic 2026-12-21 P2-11); a sign-in and a sign-out start at the list.
 //
-// THE CLOSED GAME: the server refuses a non-allowlisted account (403
-// hr_closed); the first such answer replaces everything with the closed notice
-// (src/app/closed-notice.js: their account id to pass on, and Check again).
+// THE CLOSED GAME: the first 403 hr_closed (an account not on the allowlist) replaces everything with the closed notice
+// (closed-notice.js: the account id to pass on, and Check again).
 //
-// A NEW RELEASE (src/app/new-version.js): every screen, signed in or not, asks
-// which build the site serves; a different one raises one reload banner. An
-// answer that looks like a stale client's asks at once.
+// A NEW RELEASE (new-version.js): every screen asks which build the site serves; a different one raises one reload banner. An answer
+// that looks like a stale client's asks at once.
 //
-// A DEAD SESSION (a refresh the server refuses, or a sign-out in another tab)
-// closes every character and lands on sign-in with one plain line; nothing is
-// retried in the background.
+// A DEAD SESSION (a refused refresh, or a sign-out in another tab) closes every character and lands on sign-in with one plain line;
+// nothing is retried in the background.
 //
-// A LOGIN THE AUTH SERVER COULD NOT RENEW (audit 2026-12-17 client #1: an expired token and no network at boot drew the sign-in
-// form over a good login): auth.unreachable() keeps the stored login, so the page shows Reconnecting, asks again (src/net/retry.js:
-// backed off, at once when the browser is back online, or when supabase-js renews it itself, onChange 'refreshed') and goes on to
-// the game with no password. A refused login is over: the sign-in form. A login still renewing after RECONNECT_SHOW_MS shows the
-// same screen while it waits.
+// A LOGIN THE AUTH SERVER COULD NOT RENEW (audit 2026-12-17 client #1: no network at boot drew the sign-in form over a good login):
+// auth.unreachable() keeps it, so the page shows Reconnecting, asks again (retry.js: backed off, at once when back online, or when
+// supabase-js renews it itself, onChange 'refreshed') and goes on to the game with no password. A refused login is over: the sign-in
+// form. One still renewing after RECONNECT_SHOW_MS shows the same screen while it waits.
 //
-// ANOTHER ACCOUNT SIGNED IN ON THIS DEVICE (another tab; src/net/auth.js 'switched'): the page
-// plays ONE account, so it reloads as the one the device now holds. Until it has, the account's
-// server link sends nothing (auth.tokensFor: its own login's token only), so no call made for one
-// account reaches another's heroes and no answer of another's reaches this page (Andy 2026-11-06).
+// ANOTHER ACCOUNT SIGNED IN ON THIS DEVICE (another tab; auth.js 'switched'): the page plays ONE account, so it reloads as the one the
+// device now holds. Until then its server link sends nothing (auth.tokensFor: its own login's token only), so no call or answer
+// crosses between accounts (Andy 2026-11-06).
 // ════════════════════════════════════════════════════════════════════════
 
 import { SUPABASE_CONFIG, createSupabaseClient, authLockFor } from '../net/supabase-bootstrap.js';
@@ -85,12 +77,11 @@ const DISCORD = 'https://discord.gg/NH44eMUYDK';
 /* How long a stored login's renewal may run at boot before the page says it is reconnecting (supabase-js retries for about 50 s). */
 const RECONNECT_SHOW_MS = 4000;
 
-/* THE GAME HALF (src/app/game-half.js): the account, its heroes, the World pane and the shell, about 450 modules the
-   sign-in screen never draws. This module's own imports are only what that screen needs, so the form shows after a few
-   dozen files (lane b-first-load 2026-11-13: it waited for all 520). The game half is asked for as this module runs, its
-   files all at once (GAME_MODULES, generated: tests/module-preload.mjs --write; one import level at a time they would
-   come in about eight round trips), so they land while the player types and a returning player's page still asks for
-   everything at once. Nothing below the sign-in screen runs before it is in: startAccount awaits it. */
+/* THE GAME HALF (game-half.js): the account, its heroes, the World pane and the shell, which the sign-in screen never draws. This
+   module imports only what that screen needs, so the form shows after a few dozen files (lane b-first-load 2026-11-13). The game half is
+   asked for as this module runs, its files all at once (GAME_MODULES, generated: tests/module-preload.mjs --write; one import level at a
+   time is about eight round trips), so they land while the player types. Nothing below the sign-in screen runs before it is in:
+   startAccount awaits it. */
 /** @type {typeof import('./game-half.js')} */
 let G = /** @type {any} */ (null);
 function loadGameHalf(doc) {
@@ -515,16 +506,15 @@ function startApp(win) {
     if (go.point) strip.point(go.point);
   }
 
-  /* A HERO THE STRIP LISTS AS NOT OPEN (character-strip.js; Andy 2026-11-09: a reload reopens only this tab's heroes): one press
-     opens it beside the others and shows it, while the server's play-at-once limit has a seat (AccountSession.open answers
-     'limit' and sends nothing when it has none); else the strip says why in a plain line. */
-  async function openHero(slot) {
+  /* A HERO THE STRIP LISTS AS NOT OPEN (character-strip.js; Andy 2026-11-09: a reload reopens only this tab's heroes): one press opens
+     it beside the others and shows it, with `winId`; past the server's play-at-once limit ('limit', nothing sent) the strip says why. */
+  async function openHero(slot, winId = null) {
     const a = account;
     if (!a || !strip || !Number.isInteger(slot)) return;
-    if (a.character(slot)) { goTo(slot, null); return; }
+    if (a.character(slot)) { goTo(slot, winId); return; }
     const r = await a.open(slot);
     if (a !== account) return;
-    if (r.ok) a.view(slot);
+    if (r.ok) { openAfter = winId; a.view(slot); }
     else if (strip) strip.refused(slot, r.reason === 'limit' ? 'full' : 'failed');
   }
 
@@ -540,7 +530,7 @@ function startApp(win) {
     else if (what === 'show') goTo(slot, null);
     /* a hero's alert badge (character-strip.js alertGo): that hero, and where its newest line leads */
     else if (what === 'alert') goToAlert(slot);
-    else if (what === 'open-hero') openHero(slot);
+    else if (what === 'open-hero') openHero(slot, t.getAttribute('data-win'));
     else if (what === 'all') { if (pane && e.detail < 2) pane.shell.toggle('characters'); }
     /* the strip's Recruit (character-strip.js recruitsReady): All characters, opened, never closed by the press */
     else if (what === 'recruit') { if (pane) pane.shell.open('characters'); }

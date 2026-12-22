@@ -32,6 +32,11 @@ export function targetOptionsHtml() {
   return Object.entries(TARGET_MODES).map(([id, m]) => '<option value="' + esc(id) + '">' + esc(m.label) + '</option>').join('');
 }
 
+/** The same modes as presses, one a row (the new action bar's Target list); their pressed state and Follow's words are patchControls'. */
+export function targetButtonsHtml() {
+  return Object.entries(TARGET_MODES).map(([id, m]) => '<button type="button" class="hh-seg" data-opt="target_mode" data-val="' + esc(id) + '" data-hs-act="opt" aria-pressed="false">' + esc(m.label) + '</button>').join('');
+}
+
 /** The fight setting's buttons; with `group` (a class), inside their group named "Fighting style" (prep.stance: never "stance" to a
     player, Steam EA fit bar B5, Risk being the other choice). */
 export function stanceButtonsHtml(group = '') {
@@ -60,8 +65,8 @@ function goldFloorHtml() {
 
 /** The bar's Gold reserve row: the label, the field and its unit. What it does is the bar's tooltip (fight-tips.js 'gold'), never a standing
     paragraph under it (iron play-test P1-4, CLAUDE.md §11). */
-export function goldReserveHtml() {
-  return '<label class="hb-pl-row is-gold" data-hs-act="tip" data-tip-for="gold"><span class="hb-label">' + t('prep.gold') + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>';
+export function goldReserveHtml(words = null) {
+  return '<label class="hb-pl-row is-gold" data-hs-act="tip" data-tip-for="gold"><span class="hb-label">' + (words || t('prep.gold')) + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>';
 }
 
 /** Patch every [data-opt] control under `root` to the server's settings; off while pending or unknown. */
@@ -80,6 +85,11 @@ export function patchControls(root, cs) {
     else if (el.tagName === 'SELECT') { if (v !== null && !pending) prop(el, 'value', String(key === 'target_mode' ? follow.shown(v) : v)); }
     else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));
     else if (key === 'chase') attr(el, 'aria-pressed', String(v === true));
+    else if (key === 'target_mode') {
+      const id = el.getAttribute('data-val');
+      attr(el, 'aria-pressed', String(v !== null && follow.shown(v) === id));
+      if (id === 'follow') { prop(el, 'hidden', follow.alone); text(el, follow.words); }
+    }
   }
   for (const out of root.querySelectorAll('[data-show]')) {
     const v = s ? valueOf(s, out.getAttribute('data-show'), cs) : null;
@@ -155,7 +165,10 @@ function optionFor(el, cs) {
     /* Only a whole number in the server's range is sent; anything else snaps back to the server's value. */
     return now === null || !Number.isSafeInteger(n) || n < GOLD_FLOOR.min || n > GOLD_FLOOR.max || n === now ? null : { gold_floor: n };
   }
-  if (key === 'target_mode') return TARGET_MODES[el.value] && el.value !== valueOf(s, key, cs) ? { target_mode: el.value } : null;
+  if (key === 'target_mode') {
+    const id = el.tagName === 'SELECT' ? el.value : el.getAttribute('data-val');
+    return TARGET_MODES[id] && id !== valueOf(s, key, cs) ? { target_mode: id } : null;
+  }
   return null;
 }
 

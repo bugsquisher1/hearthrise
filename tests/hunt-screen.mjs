@@ -122,7 +122,7 @@
 //         in the analyzer's own words
 //   HS-30 A TRAINING SESSION'S HUNT BAR says what is happening (lane/a-training-display): "Training Melee at the Training Yard",
 //         the time left (the server's start plus its longest run), the hour's fee and Stop training; the hero's tab says the same
-//   HS-32 (UI audit 2026-11-18) Summary pressed in a hunt shows the hunt on now (its ground, Hunting since, the analyzer's kills; no Hunt again),
+//   HS-32 (UI audit 2026-11-18) Summary pressed in a hunt shows the hunt on now (its ground, Hunting since or Hunting now, the analyzer's kills; no Hunt again),
 //         the earlier hunt listed under it; the analyzer's list ends on a whole row at rest (1440x900, 1366x640)
 //   HS-33 (Tyler 2026-12-06) ONE HERO LINE A PANEL: the analyzer leads with the server's XP and profit an hour, large, above its tabs;
 //         its Session sections and the party's DPS and HPS start folded, a press is kept in the residue (hudFolds) and holds over a
@@ -1862,7 +1862,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             return { title: w.querySelector('.hsum-title').textContent, when: w.querySelector('.hsum-when').textContent, again: !!w.querySelector('[data-hs-act="again"]:not([hidden])'),
               text: w.querySelector('.hsum-card').textContent, past: Array.from(w.querySelectorAll('.hsum-past b')).map((b) => b.textContent) }; });
           const kills = FIXTURE.hunt_analyzer.hero.kills.toLocaleString('en-US');
-          if (!sum || sum.title !== 'Mill Cellar' || !/^Hunting since/.test(sum.when) || sum.again || !sum.text.includes(kills) || !sum.past.includes('Wickstead'))
+          if (!sum || sum.title !== 'Mill Cellar' || !/^Hunting (since|now)\b/.test(sum.when) || sum.again || !sum.text.includes(kills) || !sum.past.includes('Wickstead'))
             fails.push('HS-32 Summary in a hunt shows ' + JSON.stringify(sum && { title: sum.title, when: sum.when, again: sum.again, past: sum.past, kills: sum.text.includes(kills) }) + ', not the hunt on now (' + kills + ' kills) over the earlier one');
         }
         await ctx.close();
@@ -2305,7 +2305,7 @@ const MUTANTS = [
   ['the countdown line is not shown', 'src/shell/widgets/hunt-topbar.js', "  prop(line, 'hidden', !leaving || over);", "  prop(line, 'hidden', true);"],
   ['the leave closes a whole poll late', 'src/session/hunt-poll.js', "  return closeMs === null ? ms : Math.min(ms, closeMs);", "  return ms;"],
   ['a free character gets no basic analyzer', 'src/shell/widgets/analyzer.js', 'const a = analyzerOf(ctx.character);', 'const a = premium ? analyzerOf(ctx.character) : null;'],
-  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));", ''],
+  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: shortTime(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));", ''],
   ['the metric picker is a hard-coded list', 'src/shell/windows/configure-action.js', "options(METRICS.map((m) => [m.id, m.say]))", "options([['self_hp_pct', 'My HP %'], ['self_mana_pct', 'My mana %']])"],
   ['the controls stay on while a bar intent is in flight', 'src/shell/windows/configure-action.js', '  const off = s.pending;', '  const off = false;'],
   ['the bar hides in town', 'src/data/hud-widgets.js', "removable: true, when: 'always',\n    phone: Object.freeze({ dy: 2 }),", "removable: true, when: 'hunt',\n    phone: Object.freeze({ dy: 2 }),"],

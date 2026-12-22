@@ -3290,7 +3290,7 @@ const PURE_MUTANTS = [
   ['a guarding tank reads as too weak (Tyler 2026-10-22)', 'src/hunt-view/live-engine.js', ": picked ? 'guard' : 'weak');", ": 'weak');"],
   ['a pick made mid-lap reads as in force', 'src/hunt-view/live-engine.js', '{ runs: runs + lap, hold: world.holdNext }', '{ runs: runs + lap }'],
   ['a weak pick raises no warning', 'src/shell/widgets/party-hold.js', '    if (own && underHoldFloor(own, known)) warn =', '    if (false) warn ='],
-  ['DPS and HPS shows with nobody hunting', 'src/shell/widgets/party-panel.js', "  prop(expand, 'hidden', !r.anyHunting);", "  prop(expand, 'hidden', false);"],
+  ['DPS and HPS shows with nobody hunting', 'src/shell/widgets/party-panel.js', "  prop(expand, 'hidden', iron ? !r.members.length : !r.anyHunting);", "  prop(expand, 'hidden', iron ? !r.members.length : false);"],
   /* UI-LEAVE-OWN (newcomer audit v0.3.10): the account's own heroes leave in one press */
   ['the own-heroes Leave sends on the first press', 'src/shell/widgets/party-leave.js', '  if (!sc.leaveOwnArmed) {\n', '  if (false) {\n'],
   ['the own-heroes Leave shows for one own hero', 'src/shell/widgets/party-leave.js', "const OWN_WORDS = Object.freeze({ 2: 'party.leave_own_both',", "const OWN_WORDS = Object.freeze({ 1: 'party.leave_own_both', 2: 'party.leave_own_both',"],
@@ -3305,7 +3305,7 @@ const PURE_MUTANTS = [
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
   ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],
   ['a press on what the server holds is sent', 'src/shell/widgets/party-leave.js', ' || want === v.together || sc.pending) return true;', ' || sc.pending) return true;'],
-  ['a seat that does not lead reads the switch as its own', 'src/shell/widgets/party-leave.js', "  const label = v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader });", "  const label = t('away.line_falls');"],
+  ['a seat that does not lead reads the switch as its own', 'src/shell/widgets/party-leave.js', "  const label = says || (v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader }));", "  const label = says || t('away.line_falls');"],
   ['the rule set names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }', '{ p_slot: cs.slot, p_on: on, p_user: account.userId, p_idem: newIdem() }'],
   ['the rule set re-reads only the asker', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));'],
   ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],

@@ -53,7 +53,7 @@ import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
-import { detailHtml, patchGround, goHtml, patchGo, ironPageHtml, patchTabs } from './hunt-detail.js';
+import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
 import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
 import { splitHere, splitWhy, pressSplit } from '../own-party.js';
 import { assignToBar } from '../bar-assign.js';
@@ -75,10 +75,15 @@ import { companyPlanOf } from '../../session/company-sections.js';
 import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { moveOf } from '../party-move.js';
 import { uiIron } from '../../render/ui-skin.js';
-import { chartHtml, patchChart } from './hunt-chart.js';
-import { ironFacts } from './hunt-facts.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
-import { foldRows, foldWords, pastWords, lowRows, FOLD, PAST } from './hunt-fold.js';
+import { foldRows, foldWords, FOLD } from './hunt-fold.js';
+
+/* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
+const stamp = new URL(import.meta.url).search;
+const IRON = bodyLoader(new URL('./hunts-iron.js', import.meta.url).href + stamp, 'controls.loading',
+  lazySheet(new URL('../../styles/hunts-iron.css', import.meta.url).href + stamp, 'hunts-iron'));
 
 const SCRATCH = new WeakMap();
 /* `paged`: on a phone, the picked ground's page is open in place of the list. */
@@ -209,29 +214,30 @@ function carriedWords(lines) {
   return t('hunts.bag_holds', { items: lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.id, l.qty)).join(', ') });
 }
 
-/* The going-hunting part of the page: what the hunt bag holds, Go as and Before you go, and the boss doors. */
-const prepHtml = () => '<p class="hw-hunt-pack"></p>' + goHtml() + callHtml() + hallHtml();
+/* The page's foot: the presses that go, or say why not, and (`stance`) the Risk beside them. The new interface keeps the Risk on its Overview. */
+const footHtml = (stance) => '<div class="hw-hd-foot">' + stance + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
+  + '<p class="hw-enter-why"></p>' + planHtml() + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + t('controls.leave_party') + '</button>'
+  /* the leader's one press for the whole party (party-home.js), shown while an own hero of it is out */
+  + '<button type="button" class="hh-tool" data-hs-act="party-home" hidden>' + t('hunts.party_home') + '</button>'
+  + '<button type="button" class="hh-tool" data-hs-act="stop-jobs" hidden></button>'
+  /* Wait: the leader's other answer to "Corwenna is away" (go-ask.js), shown only while that ask stands */
+  + '<button type="button" class="hh-tool hw-hunt-wait" data-hs-act="ask-wait" hidden>' + t('hunts.wait') + '</button>'
+  + '<button type="button" class="hw-primary is-on hw-hunt-enter" data-hs-act="enter">' + t('controls.enter') + '</button></div>';
 
 /** The skeleton (built once per opening): the notes, then the list beside the picked ground's page. A fresh opening
  *  forgets an Enter the player pressed in an earlier one (its close is spent or moot), and a confirm asked in one (QA pass 9 F1). */
 export function renderHunts(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; sc.farOpen = false; sc.pastOpen = false; sc.linked = sc.pick; dropAsk(sc); }
+  /* the new interface builds its own window into this shell (hunts-iron.js), or says it is on its way */
+  if (ctx && uiIron(ctx.doc)) return '<div class="hw-hunts is-iron"></div>';
   return '<div class="hw-hunts">'
     + '<p class="hs-note hw-hunts-now"></p>'
     + '<div class="hw-hunts-cols"><ul class="hw-hunt-list" role="listbox" aria-label="' + t('hunts.win_list') + '"></ul>'
-    + (ctx && uiIron(ctx.doc) ? chartHtml() : '')   /* THE HUNTS MAP between the list and the page, new interface only (hunt-chart.js) */
     /* The page scrolls in its own box and Enter stands below it (windows.css), never over the lineup or the drops. */
-    + '<section class="hw-hunt-detail" aria-label="' + t('hunts.win_page') + '">' + (ctx && uiIron(ctx.doc) ? ironPageHtml(prepHtml())   /* in tabs (hunt-detail.js) */
-      : '<div class="hw-hd-page">' + detailHtml() + prepHtml() + '</div>')
+    + '<section class="hw-hunt-detail" aria-label="' + t('hunts.win_page') + '"><div class="hw-hd-page">' + detailHtml()
+    + '<p class="hw-hunt-pack"></p>' + goHtml() + callHtml() + hallHtml() + '</div>'
     /* THE RISK BESIDE ENTER (newcomer audit 2026-12-05: under Packs it sat ~1,100 px below the page's fold, so a first Enter never met it) */
-    + '<div class="hw-hd-foot">' + stanceHtml() + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
-    + '<p class="hw-enter-why"></p>' + planHtml() + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + t('controls.leave_party') + '</button>'
-    /* the leader's one press for the whole party (party-home.js), shown while an own hero of it is out */
-    + '<button type="button" class="hh-tool" data-hs-act="party-home" hidden>' + t('hunts.party_home') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="stop-jobs" hidden></button>'
-    /* Wait: the leader's other answer to "Corwenna is away" (go-ask.js), shown only while that ask stands */
-    + '<button type="button" class="hh-tool hw-hunt-wait" data-hs-act="ask-wait" hidden>' + t('hunts.wait') + '</button>'
-    + '<button type="button" class="hw-primary is-on hw-hunt-enter" data-hs-act="enter">' + t('controls.enter') + '</button></div>'
+    + footHtml(stanceHtml())
     + '</section></div></div>';
 }
 
@@ -259,10 +265,14 @@ export { FOLD_OVER_LEVELS, foldRows, foldWords } from './hunt-fold.js';
 renderHunts.patch = function patchHunts(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
+  const root = body.querySelector('.hw-hunts'), iron = uiIron(ctx.doc);
+  if (iron && !root.querySelector('.hw-hunts-cols')) {
+    if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('hunts')); return; }
+    IRON.body.buildIron(root, { foot: footHtml(''), doors: callHtml() + hallHtml() });
+  }
   /* a link that named a ground (src/shell/goto.js: "Dropped by Rat at Mill Cellar") picks it */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('hunts') : null;
   if (want) { pickHunt(cs, want); sc.linked = want; }
-  const root = body.querySelector('.hw-hunts');
   const list = huntRows();
   const h = huntOf(cs);
   const now = h && !h.ended ? h : null;
@@ -305,7 +315,8 @@ renderHunts.patch = function patchHunts(body, ctx) {
   const trains = now ? trainingPhrase(now.huntId) : null;
   const leaving = !!now && typeof cs.leaveAt === 'function' && cs.leaveAt() !== null;
   const said = now || rejoin || follower ? '' : adviceWords(rec, rec.said ? estimateOf(cs, rec.row.hunt) : null, size);
-  text(nowEl, said || leadWords({ trains, now, leaving, rejoin, follower, party }));
+  const lead = leadWords({ trains, now, leaving, rejoin, follower, party });
+  if (!iron) text(nowEl, said || lead);
   /* The how-to (not a running hunt) gives its room to the ground's page on the phone sheet. */
   cls(nowEl, 'is-hint', !now && !rejoin);
   /* The advice's two tags: the ground that pays most, and the one whose gear beats it. */
@@ -314,41 +325,43 @@ renderHunts.patch = function patchHunts(body, ctx) {
      every ground it holds a record on, and a held tally's. A line pressed here never moves: the pick alone is no reason, it only stays shown */
   const plan = companyPlanOf(cs), kept = new Set([sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt,
     ...Object.keys(bests ? bests.grounds : {}), ...list.filter((r) => heldOn(tally, r.hunt).length).map((r) => r.hunt)]);
-  const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, step && step.hunt])), shut = !sc.farOpen;
-  /* ...and the outgrown, behind their own line, new interface only (hunt-fold.js) */
-  const low = uiIron(ctx.doc) ? lowRows(past, new Set([sc.pick, sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt])) : [], lowShut = !sc.pastOpen;
-  rows(root.querySelector('.hw-hunt-list'), [...near, ...past.filter((r) => !low.includes(r)), ...(low.length ? [PAST, ...low] : []), ...(far.length ? [FOLD, ...far] : [])], {
-    key: (r) => r.hunt,
-    build: (r) => element(ctx.doc, r === FOLD || r === PAST ? '<li class="hw-hunt-fold" role="presentation"><button type="button" class="hw-fold-go" data-hs-act="' + (r === FOLD ? 'far' : 'past') + '"></button></li>' : lineHtml(r, ctx.glyphs)),
-    patch: (li, r) => {
-      if (r === FOLD || r === PAST) { const b = li.firstElementChild, open = r === FOLD ? !shut : !lowShut; text(b, r === FOLD ? foldWords(far, open) : pastWords(low, open)); attr(b, 'aria-expanded', String(open)); return; }
-      prop(li, 'hidden', r.hunt !== sc.pick && ((shut && far.includes(r)) || (lowShut && low.includes(r))));
-      const on = sc.pick === r.hunt;
-      cls(li, 'is-picked', on);
-      attr(li, 'aria-selected', String(on));
-      /* the list is ONE Tab stop, the picked line, and H puts the focus there (window-focus.js data-hs-first; keys-2: 15 Tabs to Enter) */
-      attr(li, 'tabindex', on ? '0' : '-1');
-      attr(li, 'data-hs-first', on);
-      const fit = fitWords(r, level);
-      const band = li.querySelector('.hw-hunt-fit');
-      text(band, fit ? fit.words : '');
-      attr(band, 'data-tone', fit ? fit.tone : null);
-      prop(band.previousElementSibling, 'hidden', !fit || !fit.words);
-      const tag = adviceTag(r, rec, step), best = bestLine(bests, r.hunt, !!fit && fit.tone === 'below', estimateOf(cs, r.hunt)) || '';
-      text(li.querySelector('.hw-hunt-fits'), tag);
-      text(li.querySelector('.hw-hunt-bestline'), best);
-      prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag || !best);
-      /* Tamsin's tallies held on this ground, the server's count ("Gray Wolves 112/200"). */
-      patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(tally, r.hunt).map(tallyLine)));
-      /* A live event on this ground or its boss, the server's (live-events-view.js rowLines): Open Halls frees its call out. */
-      rows(li.querySelector('.hw-hunt-events'), rowLines(cs, r.hunt), {
-        key: (l) => l.id,
-        build: () => element(ctx.doc, '<small class="hw-hunt-event"><b></b></small>'),
-        patch: (s, l) => text(s.querySelector('b'), l.words),
-      });
-    },
-  });
-  if (uiIron(ctx.doc)) patchChart(root, sc, list, level, new Set(shut ? far.filter((r) => r.hunt !== sc.pick).map((r) => r.hunt) : []));
+  if (iron) {
+    IRON.body.patchGrounds(root, ctx, sc, { list, level, rec, step, kept, tally, size, lead, busy: !!now || !!rejoin || follower, current: now && !trains && !leaving ? now.huntId : null, next: plan && plan.planHunt,
+      stay: new Set([sc.pick, sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt]) });
+  } else {
+    const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, step && step.hunt])), shut = !sc.farOpen;
+    rows(root.querySelector('.hw-hunt-list'), [...near, ...past, ...(far.length ? [FOLD, ...far] : [])], {
+      key: (r) => r.hunt,
+      build: (r) => element(ctx.doc, r === FOLD ? '<li class="hw-hunt-fold" role="presentation"><button type="button" class="hw-fold-go" data-hs-act="far"></button></li>' : lineHtml(r, ctx.glyphs)),
+      patch: (li, r) => {
+        if (r === FOLD) { const b = li.firstElementChild; text(b, foldWords(far, !shut)); attr(b, 'aria-expanded', String(!shut)); return; }
+        prop(li, 'hidden', r.hunt !== sc.pick && shut && far.includes(r));
+        const on = sc.pick === r.hunt;
+        cls(li, 'is-picked', on);
+        attr(li, 'aria-selected', String(on));
+        /* the list is ONE Tab stop, the picked line, and H puts the focus there (window-focus.js data-hs-first; keys-2: 15 Tabs to Enter) */
+        attr(li, 'tabindex', on ? '0' : '-1');
+        attr(li, 'data-hs-first', on);
+        const fit = fitWords(r, level);
+        const band = li.querySelector('.hw-hunt-fit');
+        text(band, fit ? fit.words : '');
+        attr(band, 'data-tone', fit ? fit.tone : null);
+        prop(band.previousElementSibling, 'hidden', !fit || !fit.words);
+        const tag = adviceTag(r, rec, step), best = bestLine(bests, r.hunt, !!fit && fit.tone === 'below', estimateOf(cs, r.hunt)) || '';
+        text(li.querySelector('.hw-hunt-fits'), tag);
+        text(li.querySelector('.hw-hunt-bestline'), best);
+        prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag || !best);
+        /* Tamsin's tallies held on this ground, the server's count ("Gray Wolves 112/200"). */
+        patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(tally, r.hunt).map(tallyLine)));
+        /* A live event on this ground or its boss, the server's (live-events-view.js rowLines): Open Halls frees its call out. */
+        rows(li.querySelector('.hw-hunt-events'), rowLines(cs, r.hunt), {
+          key: (l) => l.id,
+          build: () => element(ctx.doc, '<small class="hw-hunt-event"><b></b></small>'),
+          patch: (s, l) => text(s.querySelector('b'), l.words),
+        });
+      },
+    });
+  }
   /* The line the window opens on stands in view: it can be the last on the list (openingPick). */
   if (sc.shown !== sc.pick) { sc.shown = sc.pick; revealInWindow(root.querySelector('.hw-hunt[data-hunt="' + sc.pick + '"]')); }
   const r = list.find((x) => x.hunt === sc.pick) || null;
@@ -363,8 +376,8 @@ renderHunts.patch = function patchHunts(body, ctx) {
 /* THE PICKED GROUND'S PAGE: its facts (hunt-detail.js), the warning, the pull size, what it carries, Enter. */
 function patchPage(det, ctx, sc, v) {
   const { r, level, size, party, follower, now, rejoin } = v;
-  const cs = ctx.character;
-  patchGround(det, ctx, r, { level, size, bests: v.bests, worn: wornWeightOf(equipmentOf(cs) || {}), equipment: equipmentOf(cs) || null, allLoot: sc.allLoot === r.hunt, repaint: () => ctx.refresh('hunts') });
+  const cs = ctx.character, iron = uiIron(ctx.doc), page = iron ? IRON.body : null;
+  (page ? page.patchIronGround : patchGround)(det, ctx, r, { level, size, bests: v.bests, worn: wornWeightOf(equipmentOf(cs) || {}), equipment: equipmentOf(cs) || null, allLoot: sc.allLoot === r.hunt, repaint: () => ctx.refresh('hunts') });
   /* the floor is a warning (Tyler 2026-11-04 UTC): this hero's own gap, and a leader's every seat's too. The first press of Enter arms the one confirm (renderHunts.act). */
   const under = party && !follower ? seatsUnder(r, party, level).under : [];
   /* the death line says the share a death would really take with the Blessings the server says are on (designer re-read 2026-11-11) */
@@ -373,8 +386,8 @@ function patchPage(det, ctx, sc, v) {
   /* THE LEADER'S PARTY OUT (newcomer audit 2026-12-11 #3): another ground, or a Risk its hunt does not play, is one press (party-move.js) */
   const out = party && !follower ? partyOutOf(ctx.account, cs) : null, move = moveOf({ party, follower, out, hunt: r.hunt, risk });
   const stakes = stakesOf(goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt), cs);
-  ironFacts(det, ctx, v.bests, { r, level, party, risk, cut: blessed ? blessed.permille : 0, levelXp: levelXpOf(cs), stakes, est: estimateOf(cs, r.hunt) }); // ?ui=iron stat block
-  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes), underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
+  if (page) page.ironFacts(det, ctx, v.bests, { r, level, party, risk, cut: blessed ? blessed.permille : 0, levelXp: levelXpOf(cs), stakes, est: estimateOf(cs, r.hunt) }, out);
+  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes, !!page), page ? '' : underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
   /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
   /* While a hunt runs, its own page says what its hunt bag holds (in town, Before you go says what the bar spends). */
   const carried = now ? huntBagOf(cs) : null;
@@ -383,20 +396,21 @@ function patchPage(det, ctx, sc, v) {
   const setups = setupsOf(cs);
   const chosen = chosenOf(sc, setups, goAsOf(cs, r.hunt));
   const other = (setups || []).find((p) => p.preset === chosen && !p.inUse);
-  const before = now ? [] : beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null, going: goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt) });
+  const going = goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt);
+  const before = now || page ? [] : beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null, going });
   const free = freeHeroes(cs, ctx.peers()), split = splitHere(ctx.account, cs, r.hunt);
   patchGo(det, ctx, {
     setups, chosen, off: sc.pending || !!now || follower,
     /* Withdraw is this hero's own bag, never the party's plan: a member's is on as the leader's is (QA pass 9 F3) */
-    before, pending: sc.pending, iron: uiIron(ctx.doc),
+    before, pending: sc.pending,
     /* ONE KIND OF HUNT (Tyler 2026-12-12): every ground's page offers the way to a four, to a hero alone or its party's leader */
     partyBlock: !follower && (!party || party.isLeader) ? {
-      why: split ? splitWhy(split) : party ? t('hunts.party_lead', { count: party.seats.length }) : uiIron(ctx.doc) ? '' : heroWords(r),   // Entry Requirements says it (iron)
+      why: split ? splitWhy(split) : party ? t('hunts.party_lead', { count: party.seats.length }) : iron ? '' : heroWords(r),   // Entry Requirements says it (iron)
       invite: t('hunts.party_invite'),
       split: !!split, bring: free, away: partiedHeroes(cs, ctx.peers()), others: openOthers(cs, ctx.peers()), full: !!party && party.full,
     } : null,
   });
-  patchTabs(det, sc.tab, (before || []).some((l) => l.short));
+  if (page) page.patchTabs(det, sc.tab, page.patchHeroes(det, ctx, { r, now, going, other: other ? other.name : null, pending: sc.pending }));
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
   patchAfter(det, ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
@@ -413,7 +427,7 @@ function patchPage(det, ctx, sc, v) {
   const enter = det.querySelector('.hw-hunt-enter');
   attr(enter, 'data-hunt', r.hunt);
   const armed = !!ask && askStands(sc, ask.key);
-  text(enter, armed ? askedPressWords(ask) : move ? move.words : back ? t(rejoinWord(party)) : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
+  text(enter, armed ? askedPressWords(ask) : move ? (page && !move.same ? t('hunts.move_party') : move.words) : back ? t(rejoinWord(party)) : party && !follower ? t(page ? 'hunts.enter_party' : 'controls.enter_with_party') : t('controls.enter'));
   prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too). */
   /* the foot's own presses: the Risk pick's stand in it too and are patchStance's (a member's stay off, HS-14) */
@@ -432,7 +446,7 @@ function patchPage(det, ctx, sc, v) {
   text(det.querySelector('[data-hs-act="leave-party"]'), leaveWord(sc));
   prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length);
   /* The packs as the ground is built (on the Danger scale a pull grows with the depth the party holds: the Risk's lines say it). */
-  text(det.querySelector('.hw-hunt-facts'), packWords(r, null));
+  text(det.querySelector('.hw-hunt-facts'), page ? page.packLine(r) : packWords(r, null));
   text(det.querySelector('.hw-hunt-traits'), traitsWords(r.hunt));
 }
 
@@ -464,7 +478,14 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.chartRegion = null; repage();
     return true;
   }
-  if (action === 'chart-region') { sc.chartRegion = el.getAttribute('data-region'); repaint(); return true; }
+  /* a region's tab shows its grounds, its map and its best ground's page (hunts-iron.js regionPick) */
+  if (action === 'chart-region') {
+    sc.chartRegion = el.getAttribute('data-region');
+    const to = IRON.body && IRON.body.regionPick(cs, huntRows(), sc.chartRegion);
+    if (to) { sc.pick = to; sc.auto = false; sc.msg = ''; sc.pastOpen = false; }
+    repage();
+    return true;
+  }
   if (action === 'far' || action === 'past') { const k = action === 'far' ? 'farOpen' : 'pastOpen'; sc[k] = !sc[k]; repaint(); return true; }
   if (action === 'hd-tab') { sc.tab = el.getAttribute('data-tab'); repaint(); return true; }
   if (action === 'back') { sc.paged = false; repage(); return true; }

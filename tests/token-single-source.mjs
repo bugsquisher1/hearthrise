@@ -81,6 +81,9 @@ const SOURCE_SHEET = 'tokens.css';
 /* B — the whole allowlist. Each entry says WHY it is local; an entry without a
    reason is an entry nobody defended. */
 const COMPONENT_SCOPED = {
+  '--hi-slot': 'the Hunting HUD\'s action bar: one ability socket\'s side, which its wings, bays and second row are cut from; local to .hi-bar',
+  '--hmap-pad': 'the Hunts parchment map: the chart\'s margin in map units (hunt-chart.js PAD), which the art, pins and marks are inset by; local to .hmap-chart',
+  '--hi-gap': 'the Hunting HUD\'s action bar: the gap between its sockets, narrower on a short screen; local to .hi-bar',
   '--td-cell': 'paper-doll cell size; .td-doll re-declares it per breakpoint',
   '--coach-foot': 'the phone coach card foot row (Got it and the tips switch): --tap on a card with a foot, 0px without; local to .hs-pointer',
   '--job-ico': 'the Work window\'s job card: its icon\'s width, which the lines under it start from; local to .hw-jobs-detail > .hw-work-row',
@@ -100,8 +103,10 @@ const COMPONENT_SCOPED = {
   '--hp-groove': 'the new interface (?ui=iron): the groove under a Hunts/Prep/Party row; local to those three windows',
   '--iv-sock': 'the new interface (?ui=iron): the Inventory and Storage socket size; local to .hw-inv / .hw-store, re-declared per screen class',
   '--iv-gap': 'the new interface (?ui=iron): the Inventory and Storage socket gap; local to .hw-inv / .hw-store',
-  '--iv-doll': 'the new interface (?ui=iron): the worn-set socket size on the stand; local to .hw-doll, re-declared on a tall World',
-  '--iv-fig': 'the new interface (?ui=iron): the hero figure width on the stand; local to .hw-doll, re-declared on a tall World',
+  '--iv-step': 'the new interface (?ui=iron): one Inventory socket and its gap, the grid unit of the bag and the worn set; local to .iv (iron-inventory.css)',
+  '--iv-rows': 'the new interface (?ui=iron): the rows the Inventory shows, 6 or the short form\'s 4; local to .iv',
+  '--iv-c': 'the new interface (?ui=iron): a worn slot\'s column on the doll; varies per .hw-slot and per form',
+  '--iv-r': 'the new interface (?ui=iron): a worn slot\'s row on the doll; varies per .hw-slot and per form',
 };
 
 /* Root-level dials WRITTEN BY JS, never declared in CSS. */

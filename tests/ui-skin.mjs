@@ -104,11 +104,14 @@ function checks(o = {}) {
   /* US-4, US-5 */
   for (const r of rows) {
     if (!r.size || r.modal || r.home || r.resizable) continue;
-    const wm = wmAt(1366, 768, true, rows);
+    const wm = (o.wmAt || wmAt)(1366, 768, true, rows);
     wm.open(r.id);
     const e = wm.layout().find((x) => x.id === r.id);
-    if (!(width(r.size, 1366) <= 1366 - 2 * WM.DOCK_EDGE)) fail('US-4', r.id + ' (' + r.size + ') is ' + width(r.size, 1366) + ' px wide at 1366, wider than the World');
-    if (e && e.width !== width(r.size, 1366) && e.width !== 1366 - 2 * WM.DOCK_EDGE) fail('US-4', r.id + ' must take its ' + r.size + ' width at 1366, drew ' + e.width);
+    const own = r.ironWidth || 0;   // a row drawn to its art's own width (Inventory: eight sockets, the doll, the numbers)
+    if (own) {
+      if (!e || e.width !== Math.min(own, 1366 - 2 * WM.DOCK_EDGE)) fail('US-4', r.id + ' must draw its own ' + own + ' px, no wider than the World, drew ' + (e && e.width));
+    } else if (!(width(r.size, 1366) <= 1366 - 2 * WM.DOCK_EDGE)) fail('US-4', r.id + ' (' + r.size + ') is ' + width(r.size, 1366) + ' px wide at 1366, wider than the World');
+    if (!own && e && e.width !== width(r.size, 1366) && e.width !== 1366 - 2 * WM.DOCK_EDGE) fail('US-4', r.id + ' must take its ' + r.size + ' width at 1366, drew ' + e.width);
     const off = wmAt(1920, 1080, false, rows);
     off.open(r.id);
     const f = off.layout().find((x) => x.id === r.id);
@@ -154,6 +157,7 @@ function selftest() {
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'inventory' ? { ...r, size: 'l', over: undefined } : r)), ironWidth: (s, w) => (s === 'l' ? w + 300 : ironWidth(s, w)) }), 'US-4'), 'US-4: a window wider than the 1366 World is red');
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'storage' ? { ...r, size: 'm', beside: undefined } : r)), ironWidth: (s, w) => (s === 'm' ? 1200 : ironWidth(s, w)) }), 'US-4'), 'US-4: Storage pushed off by the bag at 1920 is red');
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'inventory' ? { ...r, size: 's' } : r)), ironWidth: (s, w) => (s === 's' ? 300 : ironWidth(s, w)) }), 'US-5') || has(checks({ ironWidth: (s, w) => (s === 's' ? 300 : ironWidth(s, w)) }), 'US-4'), 'US-4/5: a width the manager does not draw is red');
+  say(has(checks({ wmAt: (w, h, on, rows) => wmAt(w, h, on, rows.map(({ ironWidth: own, ...r }) => r)) }), 'US-4'), 'US-4: a window manager that forgets a row\'s own width is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: undefined }) }), 'US-7'), 'US-7: a switch that never asks the phone query is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: (q) => { const m = w.matchMedia(q); return { matches: m.matches, addEventListener() {} }; } }) }), 'US-7'), 'US-7: a switch that reads the phone once and never follows it is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, dispatchEvent: () => true }) }), 'US-7'), 'US-7: a redraw the page never hears of is red');

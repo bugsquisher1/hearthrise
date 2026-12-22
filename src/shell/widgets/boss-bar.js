@@ -72,7 +72,7 @@ function groundBossOf(cs, h) {
 }
 
 /* The boss the bar follows now, { monster, name, pm }, or null: a room's boss (a called room's or a keyed hall's), else a ground's. */
-function bossOf(cs, h) {
+export function bossOf(cs, h) {
   if (!h || h.ended) return null;
   const room = roomOfHunt(h.huntId);
   if (room) return { monster: room.monster, name: room.Boss, pm: bossPmOf(cs, h, room.monster) };

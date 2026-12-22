@@ -45,12 +45,13 @@ import { storeAwayWords } from '../../storage-model.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { t } from '../../../render/player-text.js';
+import { ironOn, tw } from './iron-words.js';
 import { selectedIds, selectionWords, lockLabel } from './selection.js';
 import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
 import { cacheLineHtml } from './slot-doors.js';
 
 /* The This hunt row's choices: the three plans, then the pickup filter (loot-dispatch.js). */
-const RULE_OPTIONS = '<optgroup label="Loot plan">' + LOOT_CHOICES.filter((c) => c[2] === 'plan').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('')
+const RULE_OPTIONS = (ironOn() ? '<optgroup label="' + tw('satchel.loot_plan') + '">' : '<optgroup label="Loot plan">') + LOOT_CHOICES.filter((c) => c[2] === 'plan').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('')
   + '</optgroup><optgroup label="On pickup">' + LOOT_CHOICES.filter((c) => c[2] === 'pickup').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('') + '</optgroup>';
 /* The keys actions.js and selection.js read are listed behind the window's ? (src/data/shell-windows.js helpKeys, the bag.key_* rows). */
 
@@ -76,37 +77,48 @@ export function gridHtml() {
   return '<section class="hw-pane" data-pane="bag">'
     + '<ul class="hw-pockets" role="listbox" aria-label="' + t('satchel.bag') + '" aria-multiselectable="true"></ul>'
     + '<p class="hh-empty hw-none"></p>' + elsewhereHtml() + '</section>'
-    + '<section class="hw-pane" data-pane="hunt">'
-    + '<p class="hw-cap"><span class="hw-loot-sum"></span></p>'
-    + '<ul class="hw-loot"></ul><p class="hh-empty hw-loot-none">' + t('satchel.nothing_picked_up_yet') + '</p>'
-    + '<p class="hw-loot-note"></p></section>' + ringPaneHtml();
+    + huntPaneHtml() + ringPaneHtml();
 }
+/** This hunt's pane: what the hunt picked up, each with its loot plan. */
+export const huntPaneHtml = () => '<section class="hw-pane" data-pane="hunt">'
+  + '<p class="hw-cap"><span class="hw-loot-sum"></span></p>'
+  + '<ul class="hw-loot"></ul><p class="hh-empty hw-loot-none">' + t('satchel.nothing_picked_up_yet') + '</p>'
+  + '<p class="hw-loot-note"></p></section>';
 
-/** The picked stack's line: under the bag, or under ?ui=iron the window's foot (index.js), its ways inside it, so the bag never gives up a
-    row when a stack is picked (play-test 2026-12-21 P1-3). */
-export function pickHtml(g, iron) {
+/** The picked stack's line, under the bag (the new interface has its own: iron-item.js). */
+function pickHtml(g) {
   return '<div class="hw-pick"><span class="hw-pick-ico"></span><span class="hw-pick-name"><b></b><small></small></span>'
-    + (iron ? '<button type="button" class="hh-tool hw-store-one" data-hs-act="deposit-one" hidden>' + t('controls.deposit') + '</button>' : '')
     + '<button type="button" class="hw-primary" data-hs-act="primary"></button>'
     + '<button type="button" class="hh-tool hw-more" data-hs-act="more" aria-label="' + t('satchel.more_for_this_item') + '">' + glyphSvg(g, 'uiPlus') + '</button>'
     /* why its press is off stands IN the picked line, so it pins with it on a phone (QA pass 16, 844x390: Equip greyed mid-hunt, its reason under the fold) */
-    + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p>' + (iron ? '<p class="hw-pick-ways"></p></div>' : '</div><p class="hw-pick-ways"></p>');
+    + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p></div><p class="hw-pick-ways"></p>';
 }
 
-/** Under both columns: the picked stack's line (but under ?ui=iron, where the foot holds it), the bulk tools and their confirmation. */
+/** Under both columns: the picked stack's line, the bulk tools and their confirmation. */
 /** The bag's two bulk presses, Select Outgrown and the category's Sell All (patchTools). */
 export const bagToolsHtml = () => '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="select-outgrown"></button>'
   + '<button type="button" class="hh-tool" data-hs-act="sell-cat"></button></div>';
 
-export function toolsHtml(g, iron) {
-  return (iron ? '' : pickHtml(g, false))
-    /* a picked cache's panel (slot-doors.js) stands under the bag in both skins: under ?ui=iron the foot holds the pick line, not the panel */
-    + cacheLineHtml()
+export function toolsHtml(g) {
+  return pickHtml(g)
+    + cacheLineHtml()   /* a picked cache's panel (slot-doors.js) */
     + upgradeLineHtml()
-    + '<div class="hw-burying" role="status"><span class="hw-burying-q"></span><button type="button" class="hh-tool" data-hs-act="bury-stop">' + t('controls.stop') + '</button></div>'
+    + bulkHtml()
+    /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses */
+    + bagToolsHtml()
+    + planCopyHtml()   /* plan-copy.js keeps its own class names (why Dispatch is off: the window's foot, index.js) */
+    + msgHtml();
+}
+
+/* the window's own line: the last press's answer */
+const msgHtml = () => '<p class="hh-intent-msg" role="status" aria-live="polite"></p>';
+
+/** The job at work, the selection's line and the sale's question; `msg`: the window's own line with them (the new interface, iron.js). */
+export function bulkHtml(msg = false) {
+  return '<div class="hw-burying" role="status"><span class="hw-burying-q"></span><button type="button" class="hh-tool" data-hs-act="bury-stop">' + t('controls.stop') + '</button></div>'
     /* the selection line ("3 selected · value 120 gp", selection.js) with its bulk tools (the glossary's words, controls.js); it shows while a selection stands */
     + '<div class="hw-bulk"><span class="hw-selcount"></span>'
-    + '<button type="button" class="hh-tool" data-hs-act="sell-sel">' + t('controls.sell_selected') + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="sell-sel">' + tw('controls.sell_selected') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="deposit-sel">' + t('controls.deposit') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="lock-sel">' + t('controls.lock') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="clear-sel">' + t('controls.clear') + '</button></div>'
@@ -115,10 +127,7 @@ export function toolsHtml(g, iron) {
     + '<div class="hw-confirm" role="alertdialog" aria-label="' + t('satchel.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div>'
-    /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses (?ui=iron: in the foot too) */
-    + (iron ? '' : bagToolsHtml())
-    + planCopyHtml()   /* plan-copy.js keeps its own class names (why Dispatch is off: the window's foot, index.js) */
-    + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>';
+    + (msg ? msgHtml() : '');
 }
 
 /* "1 more on the way" / "4 being used": a pending part of a count, in words (none since the bench cut: the server's count is the count). */
@@ -196,6 +205,23 @@ function patchBagPane(root, st, ctx) {
   patchElsewhere(pane, ctx, sc.query);
 }
 
+/** The new interface's cells (?ui=iron, iron.js): `list` of { key, r: a stack } | { key, p: a free Rare } | { key } (an empty socket), each a kit
+    socket (render/iron-kit.js .ik-sock). `o`: piece, patchPiece (a Rare's cell), gem (an item's rarity class). */
+export function patchBagCells(root, st, ctx, list, o) {
+  const pane = root.querySelector('[data-pane="bag"]');
+  rows(pane.querySelector('.hw-pockets'), list, {
+    key: (c) => c.key,
+    build: (c) => {
+      if (c.p) return o.piece(c.p);
+      const li = element(ctx.doc, c.r ? pocketHtml(c.r.id, ctx.glyphs) : '<li class="hw-pocket is-space is-empty" aria-hidden="true"></li>');
+      li.className += ' ik-sock' + (c.r ? o.gem(c.r.id) : '');
+      return li;
+    },
+    patch: (li, c) => { if (c.r) patchPocket(li, c.r, st); else if (c.p) o.patchPiece(li, c.p); },
+  });
+  patchElsewhere(pane, ctx, st.sc.query);
+}
+
 /** The picked stack's line, the bulk tools and the confirmation (under both columns). */
 export function patchTools(root, st, ctx) {
   const { sc, prefs } = st;
@@ -270,9 +296,9 @@ export function patchTools(root, st, ctx) {
      town always shows it, off with its reason ("No loot plans set") until a stack has a plan */
   const iron = !!root.querySelector('.hw-stand'), h = iron ? huntOf(st.cs) : null, gone = iron ? !!(h && !h.ended) : unplanned;
   prop(db, 'hidden', !onBag || gone);
-  attr(db, 'title', dWhy || t('satchel.deposits_every_stack_planned_deposit'));
+  attr(db, 'title', dWhy || tw('satchel.deposits_every_stack_planned_deposit'));
   prop(db, 'disabled', sc.pending || !!dWhy);
-  whyLine(root.querySelector('.hw-dispatch-why'), onBag && !gone ? dWhy : '', false);
+  whyLine(root.querySelector('.hw-dispatch-why'), onBag && !gone ? (unplanned ? tw('shop.dispatch_none_set') : dWhy) : '', false);
   patchPlanCopy(root, st, ctx, onBag);
   const cb = tools.querySelector('[data-hs-act="sell-cat"]');
   /* gone when all it shows is kept for Equip upgrades (sellCatIds): it would ask about nothing */
@@ -288,7 +314,7 @@ export function patchTools(root, st, ctx) {
   const val = st.shop ? bagValue(st.items, st.shop.bids) : null;
   /* under the bag, one short label; the stacks the shop prices nothing are counted on the pointer */
   const valEl = root.querySelector('.hw-value');
-  text(valEl, !st.shop ? t('satchel.loading_shop_prices') : !val ? t('satchel.value') : t('satchel.worth_is', { gold: gold(val.total) }));
+  text(valEl, !st.shop ? t('satchel.loading_shop_prices') : !val ? t('satchel.value') : tw('satchel.worth_is', { gold: gold(val.total) }));
   attr(valEl, 'title', val && val.unpriced ? t('satchel.worth_at_the_shops_prices_unpriced', { unpriced: val.unpriced }) : null);
 
   /* a sale that moved (a stack sold or spent elsewhere, another bid) is asked again (armed-ask.js) */
@@ -321,7 +347,7 @@ function patchHuntPane(root, st, ctx) {
     build: (l) => element(ctx.doc, '<li class="hw-loot-row" data-hs-act="loot-row" data-item="' + esc(l.item) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l.item) + '</span>'
       /* two labeled counts side by side, never "×1 this hunt, 1 in the bag" (iron play-test P1-4), then what holds a plan off */
       + '<span class="hw-loot-name"><b>' + esc(itemName(l.item)) + '</b><small><span class="hw-loot-got"></span><span class="hw-loot-held"></span><span class="hw-loot-why"></span></small></span>'
-      + '<select class="hh-select" data-hs-act="rule" data-item="' + esc(l.item) + '" data-rule-item="' + esc(l.item) + '" aria-label="' + t('satchel.loot_plan') + '">' + RULE_OPTIONS + '</select></li>'),
+      + '<select class="hh-select" data-hs-act="rule" data-item="' + esc(l.item) + '" data-rule-item="' + esc(l.item) + '" aria-label="' + tw('satchel.loot_plan') + '">' + RULE_OPTIONS + '</select></li>'),
     patch: (li, l) => {
       const inBag = st.qty.get(l.item) || 0;
       /* a plan the server refuses for this item (its starting kit, no shop price) is off, its reason on the row's line */
@@ -341,8 +367,8 @@ function patchHuntPane(root, st, ctx) {
     },
   });
   cls(pane.querySelector('.hw-loot-none'), 'is-on', !loot.length);
-  text(pane.querySelector('.hw-loot-note'), st.rules ? t('satchel.dispatch_loot_stores_and_sells_by_plan')
-    : t('satchel.loading_loot_plans'));
+  text(pane.querySelector('.hw-loot-note'), st.rules ? tw('satchel.dispatch_loot_stores_and_sells_by_plan')
+    : tw('satchel.loading_loot_plans'));
 }
 
 /** The grid column for the open tab. */

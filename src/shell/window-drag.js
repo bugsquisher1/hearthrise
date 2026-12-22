@@ -8,6 +8,7 @@
 // nothing, so the click lands on the same X and closes.
 // ════════════════════════════════════════════════════════════════════════
 import { pressGrip } from './window-sizes.js';
+import { grabs, settle } from './iron-place.js';
 
 /* How far a press on a window's head must travel before it is a drag (a click never floats a window). */
 const DRAG_SLOP_PX = 5;
@@ -19,7 +20,8 @@ export function pressWindow(e, { wm, shell, host, phoneMq, sizes, keepPlace }) {
   const id = win.getAttribute('data-hs-win');
   wm.focus(id);
   if (!phoneMq.matches && pressGrip(e, { wm, store: { write(i, s) { sizes.write(i, s); keepPlace(i); } }, host })) return;
-  const head = e.target.closest('[data-hs-drag]');
+  /* ?ui=iron: a window that keeps its place is dragged by its body too, and docks where it is let go near an edge (iron-place.js) */
+  const kept = wm.keepsPlace(id), head = e.target.closest('[data-hs-drag]') || (kept && grabs(e));
   if (!head || e.button !== 0 || phoneMq.matches) return;
   const b = shell.getBoundingClientRect(), r = win.getBoundingClientRect();
   /* A modal (Configure action) is held wholly inside the World, so the manager takes its measured height. */
@@ -32,7 +34,7 @@ export function pressWindow(e, { wm, shell, host, phoneMq, sizes, keepPlace }) {
     dragging = true;
     wm.float(id, { x: m.clientX - b.left - ox, y: m.clientY - b.top - oy, h });
   };
-  const up = () => { if (dragging) keepPlace(id); host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); };
+  const up = () => { if (dragging && kept) settle(wm, id, win, shell); if (dragging) keepPlace(id); host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); };
   host.addEventListener('pointermove', move);
   host.addEventListener('pointerup', up);
 }

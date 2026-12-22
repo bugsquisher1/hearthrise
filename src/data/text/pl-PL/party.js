@@ -3,6 +3,8 @@ export const PARTY = {
   offline: 'Offline',
   room_hunt: 'Wybierz polowanie',
   leader_mark: 'Przywódca drużyny',
+  details: 'Szczegóły drużyny',
+  show_hero: 'Pokaż: {name}',
   a_member: 'Członek drużyny',
   depth_label: 'Premia drużyny',
   depth_pay: 'Większa Głębia ({place})',

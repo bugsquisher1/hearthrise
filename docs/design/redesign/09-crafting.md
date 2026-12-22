@@ -1316,6 +1316,18 @@ The full day with its hall sits 0.3 of a point over its range: it has something 
 
 A company past a gate at the apply buys the tier before it works those recipes again. MEASURED on 21 December: no live company has a making trade at Level 21 (the highest is Cooking, just under it), so nobody loses a recipe today. The release note says it plainly. The Crowns tool of 3.7 waits for the Crowns store.
 
+### 4.20 Work ordered by an exact amount (2026-12-22, game designer; the owner: "600 turnip juice", "instead of 2 hours of turnip juice")
+
+**How it plays.** The player orders goods, not hours: 600 Turnip Juice takes 600 turnips and makes 600. The time is shown beside it.
+
+- **The last batch may be short.** 600 is four batches of 146 and one of 16. The short batch takes that share of a batch's inputs, time and XP. Pay, XP, material and time a good do not move, so no balance number does.
+- **The lot** is the fewest goods whose every input is whole, worked out from the recipe, never set by hand: 1 for meals, drinks, crops, fish, Rune Essence and Blank Runes; 15 Whetstones, 100 Arrowheads, 1,500 Arrows, Bolts or Runes. One plank or bone can't be split, and rounding it up would make a small order dearer a good.
+- **An amount is what is worked, not what is promised.** A recipe the trade can still fail lands fewer; the order says its expected yield. Working until 600 are finished would need inputs nobody can quote at the start.
+- **Max** is the most the materials (bag and Storage), the work day and the time left allow, to the good.
+- **After a hunt** the hero goes back to the same amount, or to the most the materials left allow.
+
+Built in `1645-work-amounts.sql` (S-212), under 4.19's switch; `1646-kit-real-hours.sql` adds the company's real use an hour for the line beside the amount. The proof is `tests/work-benches.mjs` WA-*.
+
 ## 5. The supply and demand lifecycle
 
 **What this model is.** Arithmetic on stated inputs. Nothing in this section was run on the engine. The inputs that only the engine or live play can give are named in section 5.8.

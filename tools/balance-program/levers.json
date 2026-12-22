@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "020c03d112dfb27d",
+ "authored": "b6c7e43ab9533fe0",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -124,16 +124,7 @@
   "notLever": 569,
   "unclaimed": 0
  },
- "problems": [
-  {
-   "kind": "anchor",
-   "what": "spell.default-bar: src/data/rule-subjects.js has 0 line(s) holding \"const SPARE_MANA = \", the row names 1"
-  },
-  {
-   "kind": "home",
-   "what": "src/data/rule-subjects.js#HOARFROST_WHEN (spell.default-bar) matches no binding that holds a typed number"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -3783,7 +3774,7 @@
      "binding": "SICKNESS_WHEN"
     }
    ],
-   "definition": "the default bar's triggers: cast spare spells at 70% mana, Sickness when the lowest ally is at 70% and mana at 78% ...",
+   "definition": "the default bar's triggers: Frost Lance and Hoarfrost whenever they are ready (no mana gate, 2026-12-22), Sickness when the lowest ally is at 70% and mana at 78% ...",
    "range": "percent 0..100",
    "touches": "mana sustainability and damage of every cell (the cells play the default bar)",
    "outcomes": [
@@ -3826,8 +3817,7 @@
    "rows": {
     "what": "the other default triggers",
     "homes": [
-     "src/data/rule-subjects.js#RAKING_WHEN",
-     "src/data/rule-subjects.js#HOARFROST_WHEN"
+     "src/data/rule-subjects.js#RAKING_WHEN"
     ]
    },
    "flags": [],

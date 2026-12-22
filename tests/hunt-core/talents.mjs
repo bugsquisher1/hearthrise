@@ -197,7 +197,7 @@ const cases = {
     }
     const mage = T.spendSuggested({}, 'destruction', 'party', 14);
     if (!mage['fireball.w2'] || mage['frost_lance.w1'] || T.suggestedOpen('destruction') !== 'fireball.open') return 'a Level 14 mage\'s suggested build: ' + Object.keys(mage).join(', ');
-    if (!T.barMovesOf('destruction', true).includes('frost_lance')) return 'CONTROL: the mage\'s default Frost Lance no longer waits on spare mana (rule-subjects.js SPARE_MANA): re-read this rule';
+    if (!T.barMovesOf('destruction', true).includes('frost_lance')) return 'CONTROL: the mage\'s default Frost Lance is no longer a late road (rule-subjects.js ROUTE_LATE): re-read this rule';
     return null;
   },
   /* THE OPEN MOVE FIRST (playtest 2026-12-18: a new club hero's points went to Turning Blow, locked until Melee 5, and bought nothing). For every
@@ -687,7 +687,7 @@ const mutants = [
   { name: 'a locked bar move is walked first', case: 'road-open-first', edits: [[T, '  const lead = r.find((m) => usable(m));', '  const lead = r[0];']] },
   { name: 'a road that leaves a locked one is walked first', case: 'road-open-first', edits: [[T, ' || usable(p.move, d + 1)); };', ' || true); };']] },
   { name: 'the spare-mana read takes every bar move', case: 'road-spare-last',
-    edits: [[T, ".filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },
+    edits: [[T, ".filter((s) => !spare || ROUTE_LATE.includes(s.action.id) || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },
   { name: 'the bar read is another weapon\'s', case: 'road-own-first',
     edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
   { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },

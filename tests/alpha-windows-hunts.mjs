@@ -300,7 +300,7 @@ async function huntsPure(imp) {
      own leader Bran) read "Bran leads the party" with Risk and Enter off; #2 a switch to another hero of the party lost the picked ground; #7 the coach's
      "Choose a Risk" opened on the last tab, not the Overview the Risk stands on */
   {
-    const HS = await imp('src/shell/windows/hunt-scratch.js'), PID = '0a47c0de-0000-4000-a000-00000000f1a3';
+    const HS = { ...(await imp('src/shell/windows/hunt-scratch.js')), ...(await imp('src/shell/windows/hunts.js')) }, PID = '0a47c0de-0000-4000-a000-00000000f1a3';
     const own = (slot, lead, id = PID) => ({ slot, status: 'ready', read: (k) => (k === 'party' ? { id, members: [{ seat: 0, name: 'Bran' }, { seat: 1, name: 'Una' }], self_seat: slot, leader_seat: lead } : null) });
     const bran = own(0, 0), una = own(1, 0), other = own(1, 0, '0a47c0de-0000-4000-a000-00000000f1a4'), alone = { slot: 2, status: 'ready', read: () => null };
     const who = [HS.huntHeroOf(una, [bran, una]), HS.huntHeroOf(bran, [bran, una]), HS.huntHeroOf(other, [bran, other]), HS.huntHeroOf(una, [una]), HS.huntHeroOf(alone, [bran, alone])];

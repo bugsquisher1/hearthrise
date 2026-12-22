@@ -46,7 +46,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy } from '../intent-words.js';
-import { armAsk, armTold, askStands, dropAsk } from '../armed-ask.js';
+import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, planAskOf, askedPressWords, partyWentWords, goingOwn, fullBagsOf, stakesOf } from '../go-ask.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { rejoinWord } from '../../hunt-view/summary-model.js';
@@ -79,14 +79,26 @@ import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
 import { foldRows, foldWords, FOLD } from './hunt-fold.js';
-import { scratchOf, leadCtx, coachedTab, pickHunt } from './hunt-scratch.js';
+import { scratchSlot, leadCtx, coachedTab } from './hunt-scratch.js';
 
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
 const stamp = new URL(import.meta.url).search;
 const IRON = bodyLoader(new URL('./hunts-iron.js', import.meta.url).href + stamp, 'controls.loading',
   lazySheet(new URL('../../styles/hunts-iron.css', import.meta.url).href + stamp, 'hunts-iron'));
 
-export { pickHunt, pickedHuntOf, huntHeroOf } from './hunt-scratch.js';
+export { pickedHuntOf, huntHeroOf } from './hunt-scratch.js';
+
+/* the window's scratch, held under it (armed-ask.js); `paged`: on a phone, the picked ground's page is open in place of the list */
+export const scratchOf = (cs) => {
+  const { store, key } = scratchSlot(cs);
+  if (!store.has(key)) store.set(key, holdAsks('hunts', { pick: null, auto: false, pending: false, msg: '', paged: false }));
+  return store.get(key);
+};
+/** Pick a hunt in this character's Hunts window (the World's door does, before it opens the window). */
+export function pickHunt(cs, hunt) {
+  const sc = cs ? scratchOf(cs) : null;
+  if (sc && huntRows().some((r) => r.hunt === hunt)) { sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.door = true; }
+}
 
 /* The character's Level XP as the server states it, or null (the death line's XP). */
 function levelXpOf(cs) { const lv = levelRowOf(cs); return lv && Number.isInteger(lv.xp) ? lv.xp : null; }

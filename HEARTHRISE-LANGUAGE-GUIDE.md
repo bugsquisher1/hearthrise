@@ -116,7 +116,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 | Choose Hunting Ground | Pick a Hunt | |
 | Choose Next Hunt, Hunt Settings | What Next | |
 | Recommended Level 5–15 | Level Requirements | nothing stops a low-Level hero, see 14.1 |
-| Heroes in Range 4/4 | Party Eligibility, Eligible Heroes **(open)** | same reason |
+| Heroes in Range 4/4 | Party Eligibility, Eligible Heroes | same reason |
 | In Range, Underleveled, Outgrown | Above Level | a hero compared with a ground |
 | Maximum Level | Outgrown At | only grounds that end a hunt at a Level |
 | Death Penalty | Who Can Die | |
@@ -506,5 +506,5 @@ Not changed yet. They need the owner's approval, and until then they still gate 
 | `tests/plain-words.mjs` | `jargon` refuses "Gold Reserve"; `stiff` refuses "upon"; `machinery` refuses "Servers Online"; `dot-chain` refuses two dots in a line; the example fixes speak as "I" | allow those approved terms by name, replace the example fixes, and add rules for "I", "we", pronouns in labels and spaced units ("2 h") |
 | `tests/read-receipts.mjs` | the reader passes a line "a person would say … across a table" | two questions: interface lines are judged by section 16, worldbuilding lines by section 11 |
 | `tests/window-rules.mjs` | runs the plain-words rules on drawn rows; numbers count double toward density | stop joining a label and its value into one line; count a label and value row as one thing |
-| `tests/copy-lint.mjs` and the control-word checks | written for sentence-case, one-word controls | title case and section 7's button list |
+| tests that quote a line word for word (`tests/qa11-words.mjs`, `qa12`, `qa13`, `qa15`, `premium-words`, `refusal-words`, `play-gate-words`) | the old wording, wherever a corrected line is quoted | the new line, changed in the same commit as the text. What the test protects stays |
 | `src/data/text/pt-BR`, `pl-PL` | translations of the old lines | every changed English line needs both translations, with its own reader |

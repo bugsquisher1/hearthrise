@@ -149,7 +149,7 @@ export function trait(id, rank) {
   const under = () => String(w.subject).slice(6) + '% health', cast = (n) => (n > 1 ? `${n} or more enemies are casting spells` : 'an enemy is casting a spell'), foe = (n) => (off ? `to ${n}` : `from ${n}`);
   const cond = {
     target_hp_pct: () => `while your target is ${at} health`, target_winding_up: () => 'while your target is casting a spell', target_marked: () => 'while your target is marked by Hunter\u2019s Mark',
-    self_hp_pct: () => `while ${at} health`, self_mana_pct: () => `while ${at} mana`, party_hp_pct: () => `while the party\u2019s total health is ${at}`,
+    self_hp_pct: () => `while you are ${at} health`, self_mana_pct: () => `while you are ${at} mana`, party_hp_pct: () => `while the party\u2019s total health is ${at}`,
     ally_mana_pct: () => `while your ${w.subject} is ${at} mana`,
     allies_below: () => (w.op === 'eq' ? `while no hero in the party is below ${under()}` : w.value === 1 ? `while any hero in the party is below ${under()}` : `while ${w.value} or more heroes in the party are below ${under()}`),
     ally_hp_pct: () => (heal ? `on ${w.subject === 'lowest' ? 'allies' : w.subject + 's'} ${at} health` : `while your ${w.subject} is ${at} health`),

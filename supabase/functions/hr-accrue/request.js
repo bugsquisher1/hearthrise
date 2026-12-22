@@ -276,7 +276,9 @@ export const MARKET_KEYS = Object.freeze(
     /* the piece verbs' (1271-market-pieces.sql) */
     'piece', 'ask', 'max', 'slot', 'rarity',
     /* the Wanted orders' (1457-market-wanted.sql) */
-    'traits', 'min_rank', 'wanted', 'pieces'],
+    'traits', 'min_rank', 'wanted', 'pieces',
+    /* the piece browse by Trait (1550-market-trait-filter.sql); its rank is `min_rank` */
+    'trait'],
 );
 /** The rarities a piece listing has (market_piece_listings.rarity's CHECK). */
 export const PIECE_RARITIES = Object.freeze(['rare', 'very_rare', 'signature']);
@@ -459,7 +461,8 @@ function readUuid(v) {
  *   after    a catalogue-shaped id (the browse's keyset)    limit  whole, 1..MAX_MARKET_ITEMS
  *   piece    a canonical lowercase uuid      ask / max  whole, 1..MAX_MARKET_PRICE (the piece verbs)
  *   slot     an equip slot (PIECE_SLOT_RE)   rarity  one of PIECE_RARITIES
- *   traits   0..MAX_WANT_TRAITS distinct catalogue-shaped ids    min_rank  whole, 1..MAX_WANT_RANK (a piece order)
+ *   traits   0..MAX_WANT_TRAITS distinct catalogue-shaped ids    min_rank  whole, 1..MAX_WANT_RANK (a piece order, a piece browse)
+ *   trait    a catalogue-shaped id (a piece browse)
  *   wanted   a canonical lowercase uuid (an order)   pieces  0..MAX_MARKET_ITEMS canonical lowercase uuids (the caller's pieces)
  *
  * @returns a null-prototype object, or `null` when `market` is absent or not a plain object.
@@ -491,6 +494,7 @@ export function readMarket(body) {
       && a.every((x) => typeof x === 'string' && CATALOGUE_ID_RE.test(x))) ? a.slice() : null;
   }
   if (own('min_rank')) out.min_rank = readWhole(m.min_rank, MAX_WANT_RANK);
+  if (own('trait')) out.trait = (typeof m.trait === 'string' && CATALOGUE_ID_RE.test(m.trait)) ? m.trait : null;
   if (own('wanted')) out.wanted = readUuid(m.wanted);
   if (own('traits')) {
     const a = m.traits;

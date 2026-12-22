@@ -6,7 +6,7 @@
      nearby tile every 3 s, and times each frame's people step + compose + draw.
        http://localhost:<port>/tools/qa/town-crowd.html?n=240&w=844&h=390&dpr=3&s=10
      n bodies (40), at=x,y the hero's map tile (the hearth's fuel row), w x h the stage in CSS px (the window's), dpr the device pixel ratio (the screen's), s seconds (10),
-     walk per cent walking (25), plates=0 no nameplates, gpu=1 a pixel read back each frame. Read window.crowd when document.title is 'done', or paste tools/qa/pane-probe.js
+     walk per cent walking (25), plates=0 no nameplates, mounts=1 every walker rides a town mount, gpu=1 a pixel read back each frame. Read window.crowd when document.title is 'done', or paste tools/qa/pane-probe.js
      (it finds canvas.world-canvas) for the page-level fps. The plan's budget: <= 4 ms a frame for units on a mid phone.
 -->
 <html><head><meta charset="utf-8"><title>town crowd</title>
@@ -16,7 +16,7 @@
 <style>html,body{margin:0;background:#0b0a0c;color:#e6dcbc;font:12px monospace}#stage{position:relative;overflow:hidden}#stage canvas{position:absolute;inset:0;width:100%;height:100%}#out{position:fixed;left:4px;bottom:4px;background:#000c;padding:4px;white-space:pre}</style>
 </head><body><div id="stage"></div><div id="out">loading…</div>
 <script type="module">
-import { loadAtlases } from '../../src/world/atlas.js';
+import { loadAtlases, loadAtlasSet } from '../../src/world/atlas.js';
 import { STUB_SPRITE } from '../../src/world/core/book.js';
 import { compileMap } from '../../src/world/core/map-compile.js';
 import { reachFrom } from '../../src/world/core/path.js';
@@ -27,6 +27,8 @@ import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../../src/data/world/terrain.js
 import { STATION_BY_ID } from '../../src/data/world/stations.js';
 import { TOWN_PRESENCE } from '../../src/data/town-presence.js';
 import { OUTFITS } from '../../src/data/hunt-outfits.js';
+import { WORN_SETS, MOUNT_SETS } from '../../src/data/world/atlas-sets.js';
+import { MOUNTS } from '../../src/data/mounts.js';
 import { BUILD } from '../../src/build-info.js';
 
 const q = new URLSearchParams(location.search);
@@ -43,6 +45,12 @@ const styles = getComputedStyle(document.documentElement);
 const css = (name) => styles.getPropertyValue(name).trim();
 
 const { book, images } = await loadAtlases({ doc: document, version: BUILD.cache });
+/* the sets a frame fetches on need (src/world/worn-sets.js): the crowd wears and rides them all */
+for (const set of [...Object.keys(WORN_SETS), ...Object.keys(MOUNT_SETS)]) {
+  const { manifest, image } = await loadAtlasSet({ doc: document, version: BUILD.cache }, set);
+  book.add(set, manifest);
+  images[set] = image;
+}
 const sprites = new Proxy(book.sprites, { get: (t, k) => t[k] || STUB_SPRITE });
 const tables = { materials: MATERIALS, sprites, openClasses: OPEN_CLASSES, lights: LIGHTS };
 const map = compileMap(WORLD_MAPS.find((m) => m.id === 'town_common'), tables);
@@ -61,7 +69,7 @@ open.sort((a, b) => Math.hypot(a[0] - hero[0], a[1] - hero[1]) - Math.hypot(b[0]
 const looks = Object.keys(OUTFITS);
 const hex = (i) => i.toString(16).padStart(12, '0');
 const people = open.slice(0, N).map(([x, y], i) => ({ id: '00000000-0000-4000-8000-' + hex(i), slot: 0, name: 'Crowd ' + (i + 1), level: 1 + (i * 7) % 90,
-  role: null, outfit: looks[i % looks.length], x, y, gx: x, gy: y, dir: 's' }));
+  role: null, outfit: looks[i % looks.length], mount: q.get('mounts') === '1' ? MOUNTS[i % MOUNTS.length].id : null, x, y, gx: x, gy: y, dir: 's' }));
 let seed = 7;
 const rand = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
 function reaim() {

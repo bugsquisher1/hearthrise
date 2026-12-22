@@ -63,6 +63,11 @@ export const CLASSES = Object.freeze({
   // A lean hound as long as a wolf (the Pyre Field's Lurcher): head-on it stands taller than the 48 px vermin frame holds, so it
   // takes the beast's frame and anchor and is measured as vermin are, by its longer side.
   hound: row({ frame: [64, 64], anchor: [32, 56], body: [34, 44], measure: 'max', contact: 'unit', shadow: 'ellipse', layer: 'unit' }),
+  // A town mount (tools/world-art/import-mounts-2026-12-22.mjs): a saddled animal walking under its rider in a town, never a hunt. Its frames
+  // share one baseline a facing (a lifted hoof leaves the floor), so it is held to that by tests/mounts-draw.mjs, not frame by frame.
+  // Its front is the neck and head drawn over the rider: nothing to stand on, no shadow, blank where nothing is in front.
+  mount: row({ frame: [72, 72], anchor: [36, 68], body: [44, 66], measure: 'h', contact: 'raised', shadow: 'ellipse', layer: 'unit' }),
+  mount_front: row({ frame: [72, 72], anchor: [36, 68], body: [8, 66], measure: 'h', contact: 'raised', shadow: null, layer: 'unit' }),
   box: row({ body: [12, 20], measure: 'h', maxW: 28, contact: 'solid', shadow: 'ellipse', layer: 'prop' }),
   clutter: row({ body: [12, 22], measure: 'h', maxW: 28, contact: 'solid', shadow: 'ellipse', layer: 'prop' }),
   bed: row({ body: [40, 60], measure: 'h', contact: 'legged', shadow: 'ellipse', layer: 'prop' }),

@@ -115,7 +115,7 @@ begin
   if exists (select 1 from pg_roles where rolname = 'hr_engine') then grant execute on function public.hr_talent_test_read(uuid, integer, jsonb) to hr_engine; end if;
 end $mig$;
 
--- THE DETECTOR, LINK 30: tools/derive-grant-hygiene.mjs extracts 1457-market-wanted.sql's body (link 29) and INSERTS the one read at the head
+-- THE DETECTOR, LINK 31: tools/derive-grant-hygiene.mjs extracts 1550-market-trait-filter.sql's body (link 30) and INSERTS the one read at the head
 -- of c_engine_allow. Insertions only.
 revoke execute on function public.hr_assert_grant_hygiene(boolean)
   from public, anon, authenticated, service_role;
@@ -162,7 +162,7 @@ declare
   --   the whole list every time it changes.
   c_engine_allow constant text[] := array[
     -- ── ADDED 2026-12-22 — TALENT-TEST (1565-talent-test.sql) ────────────
-    -- At the HEAD, an INSERTION: it removes nothing, so link 30's declared
+    -- At the HEAD, an INSERTION: it removes nothing, so link 31's declared
     -- removals are EMPTY. NO VALUE MOVES: it answers the named account's own
     -- heroes to the engine and writes that account's rate counter alone.
     'hr_talent_test_read(uuid,integer,jsonb)',
@@ -230,7 +230,9 @@ declare
     'hr_market_piece_buy(uuid,integer,uuid,uuid,bigint)',
     -- read-only in value (it spends a read counter): open piece listings by
     -- slot and rarity, cheapest first, <= 50 a call, no account id or name.
-    'hr_market_pieces(uuid,integer,text,text,text,integer)',
+    -- RESTATED 2026-12-22 (1550-market-trait-filter.sql): two more filters, a
+    -- Trait id and a lowest rank. The same rows, narrowed: nothing more is told.
+    'hr_market_pieces(uuid,integer,text,text,text,integer,text,integer)',
     -- ── ADDED 2026-12-04 — UNLOCK_BUY AT THE SHOWN PRICE (lane/sec-fix-b, Security B-4) ──
     -- At the HEAD, an INSERTION: it removes nothing, so link 25's declared
     -- removals do not move. The function is 1130-unlock-shown-price.sql's.

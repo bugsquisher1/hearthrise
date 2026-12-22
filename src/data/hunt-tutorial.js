@@ -93,6 +93,7 @@ import { RUNE_FAMILIES } from './runes.js';
 import { ROLE_DEFAULTS, ACTION_SET_LIMITS } from './rule-subjects.js';
 import { START_EQUIPMENT, START_BAR } from './start-kit.js';
 import { RECRUITS } from './recruits.js';
+import { PARTY } from './party.js';
 import { manyName } from './plurals.js';
 import { DANGER_GROUNDS, DEPTHS } from './danger.js';
 import { BAR_TEXT } from './text/bar.js';
@@ -772,6 +773,8 @@ const outsideParty = (f) => {
   /* a hero in no party has no seats to read: every other hero is outside it */
   const seated = Array.isArray(f.partyNames) ? f.partyNames : f.inParty === false ? [] : null;
   if (!hs || !seated) return null;
+  /* a full party has no seat to bring anyone to (blind friends 2026-12-22: two players and their recruits, "Press Bring all" over a page with no such press) */
+  if (seated.length >= PARTY.maxSize) return [];
   const promised = (h) => Number.isInteger(h.joins) && (h.joins === f.self || seated.includes((hs.find((x) => x.slot === h.joins) || {}).name));
   return hs.filter((h) => h.slot !== f.self && h.open === true && typeof h.hunting === 'boolean' && !!h.name && !seated.includes(h.name) && !promised(h));
 };

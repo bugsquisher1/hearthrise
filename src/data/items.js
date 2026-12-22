@@ -569,7 +569,7 @@ export const ITEMS={
   cobalt_temper_salts: {n:'Cobalt Tempering Salts', icon:'🧂', v:250, tag:'temper'},
   wolfram_ore: {n:'Wolfram Ore', icon:'🪨', v:111},
   wolfram_bar: {n:'Wolfram Bar', icon:'⬛', v:1230},
-  /* THE TOOLS (09 4.19): a haft from two Oak Planks, a tool from two Iron Bars and a haft, each booked under its inputs so one sold back loses
+  /* THE TOOLS (09 4.19): a haft from four Oak Planks, a tool from four Iron Bars and a haft, each booked under its inputs so one sold back loses
      money. No job asks for one as an input: a start takes its trade's (src/data/trades.js toolItemOf, 1522-work-tools.sql) */
   tool_haft: {n:'Tool Haft', icon:'🪵', v:55},
   pickaxe: {n:'Pickaxe', icon:'⛏️', v:110, tag:'tool'},

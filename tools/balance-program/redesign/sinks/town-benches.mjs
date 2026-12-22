@@ -55,9 +55,9 @@ export function townOf({ jobFee = 0, benches = [], trades = MAKERS, speedPm = 0,
   };
 }
 
-/* RULED (2026-12-22, 09-crafting 4.19): a bench on each making trade with a recipe ladder, tier 2 to 5; a tool holds half a work-hour of goods, and the Shop asks 1.5x that */
+/* RULED (2026-12-22, 09-crafting 4.19): a bench on each making trade with a recipe ladder, tier 2 to 5; a tool holds a work-hour of goods, and the Shop asks 1.5x that */
 export const BENCH_HOURS = Object.freeze([10, 30, 75, 150]);
-const RULED = { benches: BENCH_HOURS, speedPm: 50, toolHours: 12, toolWork: 0.5, shopHours: 0.1875 };
+const RULED = { benches: BENCH_HOURS, speedPm: 50, toolHours: 12, toolWork: 1, shopHours: 0.375 };
 const NINE = Object.keys(TRADE_SHARE);
 export const CASES = {
   'today: 25% job fee': null,

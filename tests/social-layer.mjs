@@ -21,6 +21,9 @@
 //   SL-STRIP   THE PRESENCE STRIP answers a ground nobody hunts with a total of 0 and no party, and refuses a malformed ground
 //   SL-LAST-ONLINE  WHEN A FRIEND WAS LAST ONLINE (1534-friend-last-online.sql): minutes, then hours, then days; nothing while online, nothing
 //              ever for one that hides, and a stranger is in no list
+//   SL-ONE-NAME  A FRIEND KEEPS ONE NAME (1586-friend-main-hero.sql; two friends 2026-12-22: "Robin Vale" read "Kett" once Kett was on screen, and
+//              Invite went to Kett): the row, an id and a sender read the account's first hero whichever is on screen; another hero's hunt or job is
+//              said with its name only while the first is idle, never a hidden one's; a hero recruited by an account that hides is hidden
 //   SL-NUDGE   A FRIEND'S ASK REACHES THE OTHER SCREEN AT ONCE (1091-social-nudge.sql; audit 2026-11-29 P-09: it waited for the 30 s
 //              poll): an ask is one { t:'social' } on the asked account's inbox, never the asker's; the accept reaches the asker, never the
 //              account that answered; a removal reaches the removed friend; an account open in no client gets none
@@ -212,6 +215,43 @@ const ARMS = {
     await db.query('update public.player_state set presence_quiet = true where user_id = $1', [B]);
     const hid = (await list())[0];
     if (hid.online !== false || 'seen_min' in hid) bad.push('a friend that hides says when it was last online: ' + JSON.stringify(hid));
+    return bad;
+  },
+
+  /* 1586-friend-main-hero.sql: one account, one name, whichever hero is on screen */
+  'SL-ONE-NAME': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Asker', 24 * 30], [B, 'Probe Asked', 24 * 30]]);
+    await as(db, A, 'select public.hr_friend_request($1)', [B]);
+    await as(db, B, 'select public.hr_friend_answer($1, true)', [A]);
+    await db.query("insert into public.player_state (user_id, slot) values ($1, 1), ($1, 2)", [B]);
+    await db.query("insert into public.character_names (user_id, slot, name, canonical) values ($1, 0, 'Probe Robin', 'probe robin'), ($1, 1, 'Probe Kett', 'probe kett') on conflict (user_id, slot) do update set name = excluded.name, canonical = excluded.canonical", [B]);
+    const row = async () => ((await as(db, A, 'select public.hr_social_state(0)')).friends || [])[0] || {};
+    for (const slot of [0, 1]) {
+      await as(db, B, 'select public.hr_social_state($1)', [slot]);
+      if (await one(db, 'select slot from public.social_presence where user_id = $1', [B]) !== slot) return ['harness: hero ' + slot + ' is not the one on screen'];
+      const f = await row();
+      if (f.name !== 'Probe Robin' || f.slot !== 0) bad.push('with hero ' + slot + ' on screen the friend reads ' + JSON.stringify(f));
+      const t = await one(db, "select target_slot from public.hr_social_target($1)", [B]);
+      if (t !== 0) bad.push('with hero ' + slot + ' on screen an invite by the row goes to hero ' + t);
+    }
+    /* another hero at work: said with its name while the first is idle, never once the first works or that hero hides */
+    const kind = await one(db, "select kind from public.hr_trade_kinds where trade = 'mining' and stage = 'gather' order by kind limit 1");
+    const job = (slot) => db.query(`insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
+      values ($1, $2, gen_random_uuid(), 'ore_b0', $3, 'mining', 'copper_ore', 0, 1, 1, 10, 0, '{}'::jsonb, '{"bag":{},"storage":{}}'::jsonb, 1, now(), now() + interval '1 hour')`, [B, slot, kind]);
+    await job(1);
+    let d = (await row()).doing;
+    if (!d || d.kind !== 'working' || d.name !== 'Probe Kett') bad.push('the other hero\'s job reads ' + JSON.stringify(d));
+    await db.query('update public.player_state set presence_quiet = true where user_id = $1 and slot = 1', [B]);
+    d = (await row()).doing;
+    if (!d || d.kind !== 'town' || d.name) bad.push('a hidden hero is named: ' + JSON.stringify(d));
+    await db.query('update public.player_state set presence_quiet = false where user_id = $1 and slot = 1', [B]);
+    await job(0);
+    d = (await row()).doing;
+    if (!d || d.kind !== 'working' || 'name' in d) bad.push('the first hero\'s own job reads ' + JSON.stringify(d));
+    await db.query('update public.player_state set presence_quiet = true where user_id = $1', [B]);
+    await db.query('insert into public.player_state (user_id, slot) values ($1, 4)', [B]);
+    if (await one(db, 'select presence_quiet from public.player_state where user_id = $1 and slot = 4', [B]) !== true) bad.push('a hero recruited by an account that hides shows');
     return bad;
   },
 
@@ -594,6 +634,10 @@ const MUTANTS = [
   { arm: 'SL-LAST-ONLINE', name: 'a friend that hides says when it was online', sql: () => planted('public.hr_social_state(integer)', "case when q.quiet then jsonb_build_object('online', false, 'doing', null)", "case when q.quiet then jsonb_build_object('online', false, 'doing', null, 'seen_min', 1)") },
   { arm: 'SL-LAST-ONLINE', name: 'the minutes are said past an hour', sql: () => planted('public.hr_social_state(integer)', 'when a.m < 1440 then a.m / 60 * 60', 'when a.m < 1440 then a.m') },
   { arm: 'SL-LAST-ONLINE', name: 'a friend online now says a time', sql: () => planted('public.hr_social_state(integer)', 'when sp.seen_at <= now() - c_online then', 'when sp.seen_at <= now() then') },
+  /* SL-ONE-NAME (1586-friend-main-hero.sql): the bug itself, then each rule beside it */
+  { arm: 'SL-ONE-NAME', name: 'the hero on screen names the friend (2026-12-22)', sql: () => planted('public.hr_social_slot(uuid)', 'select min(ps.slot)::int from public.player_state ps where ps.user_id = p_user', 'select coalesce((select sp.slot::int from public.social_presence sp where sp.user_id = p_user), min(ps.slot)::int) from public.player_state ps where ps.user_id = p_user') },
+  { arm: 'SL-ONE-NAME', name: 'a hidden hero is named', sql: () => planted('public.hr_social_doing(uuid)', ' and not coalesce(ps.presence_quiet, false)', '') },
+  { arm: 'SL-ONE-NAME', name: 'a new hero of a hidden account shows', sql: 'drop trigger hr_presence_quiet_inherit on public.player_state' },
   /* SL-NUDGE (1091-social-nudge.sql): the bug itself, then each rule of the sender, planted into its own body */
   { arm: 'SL-NUDGE', name: 'an ask waits for the poll: no nudge on a request (P-09)', sql: 'drop trigger hr_social_nudge_request on public.friend_requests' },
   { arm: 'SL-NUDGE', name: 'a removal reaches nobody: no nudge on a friendship', sql: 'drop trigger hr_social_nudge_link on public.friend_links' },

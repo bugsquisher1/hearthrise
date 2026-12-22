@@ -82,10 +82,18 @@ function heroOf(h) {
   };
 }
 
-/** The server's plan (or a press's answer), bounded: { heroes, go, gold, went }. */
+/** One friend's seat of a party the press starts (1588-carry-on-with-friends.sql): it goes too, or stays in town and why. `with`: the own hero beside it. */
+function friendOf(f) {
+  if (!isObj(f) || typeof f.name !== 'string' || !f.name.trim() || !Number.isInteger(f.with) || f.with < 0 || f.with > MAX_SLOT) return null;
+  return { name: f.name.trim().slice(0, 40), with: f.with, seat: whole(f.seat) || 0, go: f.go === true, went: f.went === true,
+    why: typeof f.why === 'string' && CODE.test(f.why) ? f.why : null };
+}
+
+/** The server's plan (or a press's answer), bounded: { heroes, go, gold, went, friends }. */
 export function planOf(b) {
   const heroes = isObj(b) && Array.isArray(b.heroes) ? b.heroes.slice(0, MAX_SLOT + 1).map(heroOf).filter(Boolean) : [];
   return { heroes, go: whole(isObj(b) ? b.go : null) || 0, gold: whole(isObj(b) ? b.gold : null) || 0, went: whole(isObj(b) ? b.went : null) || 0,
+    friends: isObj(b) && Array.isArray(b.friends) ? b.friends.slice(0, 12).map(friendOf).filter(Boolean) : [],
     /* the company's "Wear upgrades" line as the server holds it (unknown: off, so nothing goes on that the player did not ask for) */
     wearOn: isObj(b) && b.wear_upgrades === true };
 }

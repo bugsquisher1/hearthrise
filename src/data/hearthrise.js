@@ -2,9 +2,8 @@
 // src/data/hearthrise.js — THE HEARTHRISE'S FIRE: HOW THE FUEL THE TOWN BURNS SIZES THE XP WEEKEND (the designer's ruling D-7 section
 // 1.3, docs/design/overhaul/review/06-designer-rulings-w1.md; built by lane/c-social, FB-12).
 //
-// Every fuel item burned at the Great Hearth adds 1 to one server-wide fire, and a named fuel adds an hour of bones. (The everyday
-// fuel runs that fed it, src/data/hearth.js HEARTH_FUELS, retired with the old Inner Flame skill, lane/cloud-retire-flame-skill
-// 2026-12-05: until the company flame's Remains feed it, CONFLICTS 2026-12-05, only a named fuel grows it.) When the Hearthrise lights (src/data/live-events.js,
+// Every one of the Remains burned, by hand or in a hunt as it drops, adds 1 to one server-wide fire (1574-hearth-fire-remains.sql; between
+// the old fuel runs' end on 2026-12-05 and that file, Remains fed nothing), and a named fuel adds an hour of bones. When the Hearthrise lights (src/data/live-events.js,
 // weekend 1 of the 28 day cycle) the server reads the fire ONCE:
 //   fuelMarks = floor(marks x fuel / goal), at most `marks`
 //   marks     = the smaller of `marks` and fuelMarks + the boss marks (one when the server drives the world boss off)

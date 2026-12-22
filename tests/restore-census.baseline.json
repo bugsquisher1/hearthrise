@@ -1560,7 +1560,7 @@
   },
   "hr_crop_plot_tier": {
    "class": "seeded",
-   "replay": 9,
+   "replay": 8,
    "note": "Generated farm catalogue (2026-08-22-farm-catalogues.generated.sql, tools/gen-farm-catalogues.mjs --check): which crops each plot tier is allowed to grow. Rebuilt from repo, never restored."
   },
   "hr_crops": {

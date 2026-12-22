@@ -1,6 +1,8 @@
 // src/data/text/pl-PL/work.js — src/data/text/work.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const WORK = {
   jobs_head: 'Prace',
+  rule_needs: 'Kupuje tylko, gdy w sakiewce jest co najmniej {need}, żeby zawsze zostało {reserve}',
+  rule_short: 'Za mało złota na zakup. Potrzeba {need} w sakiewce, żeby zawsze zostało {reserve}',
   rule_setting: 'Zapisywanie…',
   rule_off: 'Wył.',
   away_job_done: 'Praca skończona',

@@ -244,7 +244,7 @@ export const NO_STORE_PARTNER = Object.freeze(Object.assign(Object.create(null),
 // ONE STORE CEILING (27-formula-overhaul.md K-3, lane/prices-wage-hours 2026-11-23): SHOP_PREMIUM 2 is retired into
 // store-kit.js STORE_KIT.storeCeiling, the one lever that also prices the store's basics, so the store is dearer than the crafted
 // good by the same factor for every tool, piece and seed it sells (store-kit.js storeAsk). No row types its gold.
-/* The kinds the Shop's Buy tab lists and `shop_buy` sells; every other row is a price only. */
+/* The kinds the Shop's Buy tab lists and `shop_buy` sells; every other row is a price only ('retired': a good the Shop has stopped selling). */
 export const SHOP_SOLD_KINDS = Object.freeze(['tool', 'gear', 'seed']);
 /* The slots the Shop may sell gear for: the ones no walked ground's regular gear drops (a Rare named piece, such as
    Grayjaw's Ruff, may share a slot with a Shop basic: tests/hunt-core/forest-cave.mjs shop-outfits-defense). */
@@ -317,7 +317,7 @@ export const SUPPLY_SHOP_OFFERS = Object.freeze([
   good('turnip_seed', 'seed'),
   good('carrot_seed', 'seed'),
   good('wheat_seed', 'seed'),
-  good('potato_seed', 'seed'),
+  good('potato_seed', 'retired'),   // (sold no more; its price stays, so the store's bid for one in a bag is unchanged)
   good('tomato_seed', 'seed'),
   good('pumpkin_seed', 'seed'),
   good('goldenroot_seed', 'seed'),

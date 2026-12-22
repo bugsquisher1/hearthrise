@@ -26,7 +26,7 @@
 -- READERS: 1063-flame-temper.sql (the verbs, the settle's decay and timers, the sections), restated for the kit a band and the band lock by
 --   1071-tp-im-server.sql. The drop roller (lane/drop-formula) reads hr_flame_luck_pm, hr_flame_top_rank_pm and the loot twins at its
 --   window's start.
--- ORDER: 1552 in its name, after every file on its base (a re-seed: its readers, 1063-flame-temper.sql and its restatements, are in place). Needs hr_wage (1058-hunting-blocks-catalogue.generated.sql). Idempotent: tables made
+-- ORDER: 1578 in its name, after every file on its base (a re-seed: its readers, 1063-flame-temper.sql and its restatements, are in place). Needs hr_wage (1058-hunting-blocks-catalogue.generated.sql). Idempotent: tables made
 --   if missing, rows rewritten whole, functions restated: a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables and internal functions, revoked from every client role. No value moves here.
 -- REVERSIBLE: drop the functions and the tables (after 1063-flame-temper.sql's readers are gone).
@@ -203,7 +203,7 @@ insert into public.hr_flame_fuel (item_id, band) values
   ('wraith_veil', 70);
 delete from public.hr_temper_rules;
 insert into public.hr_temper_rules (id, ranks, il_per_rank, rank_every, first_at, hours_pm, kit_share_pm, carry_pm, kit_hours_pm, n_slots, rank_sum, tier_steps) values
-  (1, 5, 1, 40, 15, 3000, 500, 350, 100, 13, 15, 20);
+  (1, 5, 2, 40, 15, 3000, 500, 350, 100, 13, 15, 20);
 delete from public.hr_temper_slots;
 insert into public.hr_temper_slots (equip_slot, slot_pm) values
   ('weapon', 200),

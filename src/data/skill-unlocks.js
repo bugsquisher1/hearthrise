@@ -38,7 +38,7 @@ function unlocks() {
   UNLOCKS = new Map();
   const add = (skill, lv, what, use, id) => { if (!(lv > 1) || !what) return; if (!UNLOCKS.has(skill)) UNLOCKS.set(skill, []); UNLOCKS.get(skill).push([lv, what, use || '', id || null]); };
   /* (no bench row is left: the Hearth's fuel runs, the last, retired with the old Inner Flame skill, 2026-12-05) */
-  for (const c of Object.values(CROPS)) if (c) add('farming', c.req || c.lv, c.prod ? nameOf(c.prod) : c.name, nodeUse('farming'));
+  for (const c of Object.values(CROPS)) if (c && !('retired' in c)) add('farming', c.req || c.lv, c.prod ? nameOf(c.prod) : c.name, nodeUse('farming'));
   /* (a call-only piece, src/data/boss-calls.js CALL_ITEMS, is a 1% chase off a called boss's win, never the next step up) */
   const reach = new Map([...reachableSources()].filter(([, door]) => !/_called$/.test(door)));
   /* (a cut, src/data/gear-cuts.js, is its base piece in another shape: the base names the unlock once) */

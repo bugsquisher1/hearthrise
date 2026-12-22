@@ -969,7 +969,9 @@ const CASES = {
     const N = 100000, r = (s) => Math.pow(1 + DANGER.powerStep, s);
     const base = blow(instOn('steady'), heroAt(60), rat, N);
     const rows = [b(14, 'v')];
-    if (blow(instOn(''), heroAt(60, rows), rat, N) !== blow(instOn(''), heroAt(60), rat, N)) return 'the ledger stepped a blow off the scale';
+    /* off the scale too (Krell's Hall, the Burning Tower; amount.js chainSteps, 2026-12-22: they read no ledger row, so a Trait or a talent did nothing there) */
+    const offBase = blow(instOn(''), heroAt(60), rat, N), offRow = blow(instOn(''), heroAt(60, rows), rat, N);
+    if (Math.abs(offRow / offBase - r(near(off(rows, 60), 0) ? 0 : Math.round(off(rows, 60)))) > 0.001 || offRow === offBase) return 'the ledger stepped a blow off the scale by x' + offRow / offBase;
     const at60 = blow(instOn('steady'), heroAt(60, rows), rat, N) / base, at200 = blow(instOn('steady'), heroAt(200, rows), rat, N) / blow(instOn('steady'), heroAt(200), rat, N);
     if (Math.abs(at60 - r(4)) > 6e-4 || Math.abs(at200 - r(14)) > 6e-4) return 'the engine stepped a blow x' + at60 + ' at Level 60 and x' + at200 + ' at 200, not x' + r(4) + ' and x' + r(14);
     const def = [g(10, 'a', { raises: 'defense' })];

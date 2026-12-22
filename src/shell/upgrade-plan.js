@@ -86,7 +86,7 @@
 import { EQUIP_SLOT_META } from '../data/gathering.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
 import { MONSTER_CLASSES } from '../core/bane.js';
-import { pickUpgrades, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf } from '../core/upgrade-pick.js';
+import { pickUpgrades, banePctOf, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf } from '../core/upgrade-pick.js';
 import { itemName } from './widgets/bits.js';
 import { traitWords, pieceName, standingWord } from './piece-words.js';
 import { t } from '../render/player-text.js';
@@ -137,7 +137,7 @@ export function gainsOf(before, after, cost = false) {
   /* a perk gained or raised, by the name the piece and the tooltip give it (upgradeWords drops it when the piece's name says it) */
   for (const p of perksIn(after, before)) if (perkOf(after, p) > perkOf(before, p)) out.push({ label: JEWEL_PERKS[p].name, perk: p, text: t('shop.upgrade_adds_perk', { perk: JEWEL_PERKS[p].name }) });
   /* a bane gained: listed after the stats, so the preview's first gain stays the accuracy or damage it adds */
-  for (const c of MONSTER_CLASSES) if (after.banes[c] > before.banes[c] + EPS) out.push({ label: 'bane', bane: c, text: t('item.bane_more', { pct: Math.round((after.banes[c] - 1) * 100), kind: baneKindName(c) }) });
+  for (const c of MONSTER_CLASSES) if (after.banes[c] > before.banes[c] + EPS) out.push({ label: 'bane', bane: c, text: t('item.bane_more', { pct: banePctOf(after.banes[c]), kind: baneKindName(c) }) });
   /* a resistance gained where it plays, last for the same reason */
   for (const k of resistsIn(after, before)) if (resistOf(after, k) > resistOf(before, k)) out.push({ label: 'resist', resist: k, text: t('shop.upgrade_resist_gain', { pct: (resistOf(after, k) - resistOf(before, k)) / 10, element: elementWord(k) }) });
   return out;

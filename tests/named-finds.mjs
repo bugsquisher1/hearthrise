@@ -143,7 +143,7 @@ const MUTANTS = [
   ['the Barn Wasp loses the Sting', 'src/data/monsters.js', "{ id: 'wasp_sting', everyHours", "{ id: 'practice_wand', everyHours"],
   ['the Crook is a mage\'s staff', 'src/data/items.js', "farmhouse_crook:{n:'Farmhouse Crook',icon:'🔮',v:80,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration'", "farmhouse_crook:{n:'Farmhouse Crook',icon:'🔮',v:80,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'destruction'"],
   ['the Chain drops on another ground', 'src/data/signatures.js', "quarry_chain: drop('bellstone_cut', 'iron_belt'),", "quarry_chain: drop('hasks_ford', 'iron_belt'),"],
-  ['a move never reads the bane', 'src/core/hunt/damage.js', '(ability && ability.answerPm) || moveBanePm(inst, source, target)', 'ability && ability.answerPm'],
+  ['a move never reads the bane', 'src/core/hunt/damage.js', '(ability && ability.banePm) || moveBanePm(inst, source, target)', 'ability && ability.banePm'],
   ['the snapshot drops the bane', 'src/core/member.js', '...(c.eq && c.eq.bane ? { bane: { ...c.eq.bane } } : {}),', ''],
   ['the unit never carries the bane', 'src/core/combat-sim.js', 'if (snap.bane) u.bane = snap.bane;', 'if (snap.bane) u.noBane = 1;'],
   ['the Crook never surges', 'src/data/items.js', 'jewelPerks:{surge:200}},', 'jewelPerks:{surge:1}},'],

@@ -700,4 +700,12 @@ export const COMBAT = [
     tests: [['tests/hunt-core/amount.mjs', 'cuts-and-capes: each cut moves its own number, the right way']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'the matrix kits wear standard pieces, never a cut'),
     ev: 'MEASURED (tests/hunt-core/amount.mjs; seven open grounds before and after, 2026-12-22)' }),
+  L('amount.ammo-steps', 'base-damage', 'global', 'What arrows, bolts and whetstones add on a scaled ground', {
+    at: [at('src/data/amount.js', 'ammoSteps: Object.freeze({')],
+    def: 'steps each ammo adds to every blow of the hero that carries it; a store shot adds BASIC_EFFECT_SHARE of them; the free rungs (bronze, coarse) add 0',
+    range: 'steps, rising with the tier, never over conditionalStepsMax (20, one tier)',
+    touches: 'whether bought or made ammo pays for itself, so the Work jobs that make it have a buyer', out: [...KILL], f: ['C-TIER'],
+    tests: [['tests/item-truth.mjs', 'IT-1 an arrow and a whetstone add the steps their row says']], testReads: ['AMOUNT'],
+    perturb: NP('not-in-runs', 'the matrix kits carry the free ammo'),
+    ev: 'MEASURED (fours on 20 open grounds, 3 seeds, before and after, 2026-12-22: paid ammo 0 to +8% XP an hour, no deaths)' }),
 ];

@@ -1820,7 +1820,7 @@ const MUTANTS = [
   /* the designer's 2026-12-10 re-read: Go on alone a link straight to Hunts, or Hunts opened over a town card */
   { test: 'T6', file: TOWN, from: "icon: null, glyph: 'uiMap', town: !!party,", to: "icon: null, glyph: 'uiMap', town: false," },
   { test: 'T6', file: TOWN, from: "return card && coachWindow(card) !== 'hunts' ? 'town' : 'hunts';", to: "return 'hunts';" },
-  { test: 'T12', file: NEXT, from: "level: level + WEAPON_AHEAD,", to: 'level,' },
+  { test: 'T12', file: NEXT, from: 'level: level + WEAPON_AHEAD,\n    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });\n  const p = plan.picks.find', to: 'level,\n    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });\n  const p = plan.picks.find' },
   { test: 'T12', file: NEXT, from: "if (ahead && ahead.gold <= o.purse && !small(ahead)) return ahead;", to: '' },
   { test: 'T5', file: NEXT, from: "(Number(!!a.replaces) - Number(!!b.replaces)) || ", to: '' },
   { test: 'T5', file: NEXT, from: "x.kind === 'gear' && x.price <= o.purse && ", to: "x.kind === 'gear' && " },

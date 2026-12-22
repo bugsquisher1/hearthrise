@@ -333,7 +333,7 @@ export const HUNTS_TEXT = Object.freeze({
   f_skill_loss_to: 'Up to {pct}% of skill level progress',
   f_death_foot: '* {pct}% of total XP, at most {hours}h of hunting XP. Can cost a Level. Blessings reduce the loss.',
   f_est_foot: 'Measured on Steady, before supply costs.',
-  f_est_foot_net: 'Measured on Steady.',
+  f_est_foot_net: 'Estimated at Steady Risk.',
   f_price: '{price} gp {each}',
   f_gold_reserve: 'Gold Reserve',
   /* the new interface's own words for lines today's shares (the owner's language brief, 2026-12-22): today's keep theirs until it is on */

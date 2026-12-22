@@ -194,7 +194,11 @@ export function readRares(ctx, cs, sc, more) {
     if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules, cs);
     const page = piecesPageOf(r.body);
-    f.byTrait = r.body.by_trait === true;
+    /* The page names the Trait and the lowest rank it applied. One that names others is not the filter's page: the filter goes, and the Rares
+       are read again without it. */
+    const by = r.body.by_trait;
+    f.byTrait = !!by && typeof by === 'object' && (by.trait || '') === f.trait && by.min_rank === (f.trait ? f.rank : 1);
+    if (!f.byTrait && f.trait) { f.trait = ''; f.rank = 1; setTimeout(() => readRares(ctx, cs, sc), 0); return null; }
     const had = more && f.rows ? f.rows : [];
     const seen = new Set(had.map((x) => x.id));
     f.rows = had.concat(page.rows.filter((x) => !seen.has(x.id)));

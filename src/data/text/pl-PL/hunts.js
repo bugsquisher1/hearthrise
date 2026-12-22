@@ -238,7 +238,7 @@ export const HUNTS = {
   f_skill_loss_to: 'Do {pct}% postępu umiejętności',
   f_death_foot: '* {pct}% całego XP, najwyżej {hours}h XP z polowania. Może kosztować poziom. Błogosławieństwa zmniejszają stratę.',
   f_est_foot: 'Mierzone przy ryzyku Zwykłe, bez kosztu zapasów.',
-  f_est_foot_net: 'Mierzone przy ryzyku Zwykłe.',
+  f_est_foot_net: 'Szacunki dla ryzyka: Zwykłe.',
   f_price: '{price} gp {each}',
   f_gold_reserve: 'Rezerwa złota',
   enter_party: 'Wejdź z drużyną',

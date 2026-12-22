@@ -11,7 +11,8 @@
 //   IM-1  every tab stands whole inside its window at 1366×768 and 1920×1080, the deal and its press in view, and no press in the row over
 //         the ledger lies under another (a Trait and its rank picked: four lists), nor under the chat lines
 //   IM-2  a purchase across two listings: the table names what each gives, the sum is theirs, and ONE market_buy a listing goes out at its price
-//   IM-3  the Trait list stands only when the server's page says `by_trait`; a Trait and a rank picked are asked for by id and number
+//   IM-3  the Trait list stands only when the server's page says `by_trait`; a Trait and a rank picked are asked for by id and number;
+//         a page that did not apply the Trait asked never passes for filtered (the filter goes, the Rares are read again)
 //   IM-4  History: the 30-day sums are the server's and stand only when it sends them; a Wanted's posting shows its fee, never the gold held
 //   IM-5  the Market closed: Browse and Sell are the ledger shut, asking for no price, and My Listings still cancels
 //   IM-6  the switch off: the live window as it was, and the new stylesheet never asked for
@@ -52,7 +53,7 @@ function stub(s, o = {}) {
     if (o.closed && verb !== 'market_cancel') return { ok: false, verb, error: 'market_closed' };
     if (verb === 'market_browse') return { ok: true, rules, next: null, items: (m.items || ['wolf_pelt']).map(sum) };
     if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' ? ASKS : [], bids: { orders: 0, qty: 0, best_each: null } };
-    if (verb === 'market_pieces') return Object.assign({ ok: true, rules, next: null, pieces: [{ listing_id: id(4), ask: 30000, expires_at: at(6), mine: false, piece: HELM }] }, o.old ? {} : { by_trait: true });
+    if (verb === 'market_pieces') return Object.assign({ ok: true, rules, next: null, pieces: [{ listing_id: id(4), ask: 30000, expires_at: at(6), mine: false, piece: HELM }] }, o.old ? {} : { by_trait: { trait: (!o.drops && m.trait) || null, min_rank: (!o.drops && m.min_rank) || 1 } });
     if (verb === 'market_wants' || verb === 'market_piece_wants') return { ok: true, wants: {} };
     if (verb === 'market_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, item_id: 'wolf_pelt', qty: m.qty, ask_each: m.max_each, gold_gross: m.qty * m.max_each } });
     if (verb === 'market_cancel') { const [l] = listings.splice(0, 1); return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: l.id, item_id: l.item_id, qty: l.qty, to: 'storage' } }); }
@@ -140,6 +141,16 @@ async function checks(overrides, shots, opts) {
       }
       await end('IM-3', A);
     }
+    if (runs('IM-3')) {
+      const A = await start('IM-3', { drops: true });
+      if (A) {
+        const { page, s } = A;
+        await rares(page); await pick(page, 'trait', 'last_file'); await page.waitForTimeout(500);
+        const last = bodies(s, 'market_pieces').pop(), says3 = await says(page, '[data-drop="trait"]');
+        if ('trait' in last || !/All Traits/.test(says3)) fails.push('IM-3 a page that dropped the Trait passes for filtered: the list says ' + JSON.stringify(says3) + ', the last read asked ' + JSON.stringify(last));
+        await end('IM-3', A);
+      }
+    }
     if (runs('IM-4')) for (const old of [true, false]) {
       const A = await start('IM-4', { old });
       if (!A) continue;
@@ -149,7 +160,7 @@ async function checks(overrides, shots, opts) {
       if (old ? sums.join('') : !/98,765 gp/.test(sums[0]) || !/4,321 gp/.test(sums[1])) fails.push('IM-4 the 30-day sums ' + (old ? 'stand with none sent: ' : 'are not the server\'s: ') + JSON.stringify(sums));
       const spent = (await rowsOf(page, 'spent')).join(' ; '), got = (await rowsOf(page, 'got')).join(' ; '), back = (await rowsOf(page, 'back')).join(' ; ');
       if (!/Posting Fee.* 5 gp$/.test(spent) || /505/.test(spent)) fails.push('IM-4 a Wanted\'s posting reads: ' + spent);
-      if (!/Sold.*144 gp/.test(got) || !/Wanted Canceled.*40 gp/.test(back)) fails.push('IM-4 a sale into a Wanted and a Wanted taken back read: ' + got + ' / ' + back);
+      if (!/Sold.*144 gp/.test(got) || !/Wanted Listing Canceled.*40 gp/.test(back)) fails.push('IM-4 a sale into a Wanted and a Wanted taken back read: ' + got + ' / ' + back);
       await end('IM-4', A);
     }
     if (runs('IM-5')) {
@@ -182,6 +193,7 @@ const MUTANTS = [
   ['IM-1 the chat lines lie over the window and take its presses', 'src/styles/iron-hud.css', '.is-under-dock :is(.hi-bar, .hi-piece) { visibility: hidden; }', '.is-under-dock :is(.hi-bar, .hi-piece) { visibility: visible; }'],
   ['IM-1 Post Wanted goes back into the row of lists', IRON, "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>',", "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>' + IK.btn(t('market.mi_post_wanted'), { act: 'mw-popen' }),"],
   ['IM-3 the Trait list stands for a server that cannot read it', RARES, 'if (!sc.rares.byTrait) return out;', ''],
+  ['IM-3 a page that dropped the Trait passes for filtered', 'src/shell/windows/market/state.js', "if (!f.byTrait && f.trait) { f.trait = ''; f.rank = 1; setTimeout(() => readRares(ctx, cs, sc), 0); return null; }", ''],
   ['IM-3 the rank picked is not asked for', 'src/session/market-intents.js', '  if (o && o.minRank) m.min_rank = o.minRank;\n', ''],
   ['IM-4 a Wanted\'s held gold reads as spent', BOOKS, "(h.what === 'wanted' ? h.fee || 0 : Math.abs(h.gold))", 'Math.abs(h.gold)'],
   ['IM-4 a sale into a Wanted reads as the Wanted\'s end', BOOKS, "(h.isWanted && WANTED_BACK[h.what])", "(h.isWanted && WANTED_BACK.cancelled)"],

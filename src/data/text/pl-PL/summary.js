@@ -213,7 +213,7 @@ export const SUMMARY = {
   rp_highlights: 'Najważniejsze z polowania',
   rp_first: 'Pierwsze zabicie',
   rp_best_by: 'Rekord ({name})',
-  rp_share: '{pct}% drużyny',
+  rp_share: '{pct}% sumy drużyny',
   rp_standing: 'Reputacja: {side}',
   rp_spare: 'Sprzedaj Zbędny Sprzęt',
   rp_next: 'Następna Pieczęć',

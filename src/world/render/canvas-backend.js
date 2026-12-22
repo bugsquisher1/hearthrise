@@ -508,7 +508,7 @@ export function createCanvasBackend(o) {
     /* FLOATS, after the names: a float over a unit (compose.js `unit`, `base`) is lifted clear of that unit's laid name plate */
     const nameTop = new Map();
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
-    aims(list, at, nameTop);
+    aims(list, at, nameTop); const step = Number(tone('float-step')) || 0;   // Settings, Combat Text Size: Large is one whole type px more
     /* A float never prints over another or a name (core/plates.js stackFloats): each is measured where it would stand, a heavy one at
        its pop's size, every laid plate standing first 2 px higher; one that would touch rises clear. budgetFloats (ART_DIRECTION 11):
        3 over a unit, 8 on screen, the latest kept. */
@@ -523,12 +523,12 @@ export function createCanvasBackend(o) {
       const lift = top !== undefined && f.base != null ? Math.max(0, at(f.x, f.base)[1] - (top - 2)) : 0;
       const foot = y - lift;
       if (face) {
-        const tf = wt.scale(face, zs), most = f.heavy ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0, room = tf + most;
+        const tf = wt.scale(face, zs) + step, most = f.heavy ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0, room = tf + most;
         const w = wt.width(f.text, face) * room;
         return { f, face, x, k: tf + (pop >= 1 + (HIT_WEIGHT.pop - 1) / 2 ? most : 0), box: { l: x - w / 2, r: x + w / 2, t: foot - wt.height(face) * room, b: foot, age: f.age } };
       }
       const grow = (f.heavy ? HIT_WEIGHT.scale : 1) * pop;
-      const px = Math.round(grow * Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr)));
+      const px = Math.round((1 + step * 0.4) * grow * Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr)));
       const reach = Math.round(px * (f.heavy ? HIT_WEIGHT.pop / pop : 1));
       ctx.font = '800 ' + reach + 'px ' + (css('--f-ui') || 'sans-serif');
       const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));

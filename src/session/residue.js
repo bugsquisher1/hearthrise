@@ -17,6 +17,7 @@ import { PANEL_ALPHA, CHAT_ALPHA } from '../data/panel-alpha.js';
 import { TOWN_ZOOM } from '../data/world/view-zoom.js';
 import { FX_ALPHA_ROW } from '../data/fx-alpha.js';
 import { SOUND_VOLUME } from '../data/sound-switches.js';
+import { FLASH, MARK_COLOR, TEXT_FROM, TEXT_SIZE } from '../data/play-switches.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -304,8 +305,9 @@ function sanitizeSwitch(v) {
   return isObj(v) && typeof v.on === 'boolean' && Number.isSafeInteger(v.at) && v.at >= 0 ? { on: v.on, at: v.at } : undefined;
 }
 
-/* The language's pick (src/data/lang.js LANGUAGE_PICK): { v, at }, one of its values and when it was picked, else none. */
-const sanitizeLanguage = (v) => (isObj(v) && LANGUAGE_PICK.values.includes(v.v) && Number.isSafeInteger(v.at) && v.at >= 0 ? { v: v.v, at: v.at } : undefined);
+/* A word switch's pick (the language, src/data/lang.js LANGUAGE_PICK; src/data/play-switches.js): { v, at }, one of its values and when it was
+   picked, else none. */
+const wordPick = (sw) => (v) => (isObj(v) && sw.values.includes(v.v) && Number.isSafeInteger(v.at) && v.at >= 0 ? { v: v.v, at: v.at } : undefined);
 
 /* A value switch's pick (src/session/player-switch.js switchValue: the effect opacities, src/data/fx-alpha.js): { v, at }, a whole
    percent inside the row's range and on its step, and when it was picked (the newest any open hero holds is the pick), else none. */
@@ -352,7 +354,7 @@ const SANITIZERS = Object.freeze({
   marketSeen: sanitizeMarketSeen,   // display state: the newest market sale already told (src/shell/market-watch.js); gates and spends nothing
   townZoom: sanitizeTownZoom,       // display preference: the viewer's town zoom, one for every hero (src/world/town-zoom.js); gates and spends nothing
   shareReplay: sanitizeSwitch,      // display preference: whether the screen may be recorded, one for every hero (src/session/replay-pref.js); gates and spends nothing
-  language: sanitizeLanguage,       // display preference: the language the screen is read in, one for every hero (src/session/language-pick.js); gates and spends nothing
+  language: wordPick(LANGUAGE_PICK), // display preference: the language the screen is read in, one for every hero (src/session/language-pick.js); gates and spends nothing
   idleMotion: sanitizeSwitch,       // display preference: whether standing units breathe, one for every hero (src/world/idle-motion.js); gates and spends nothing
   monsterNames: sanitizeSwitch,     // display preference: whether every living monster in a hunt shows its name, one for every hero (src/data/world/monster-names.js); gates and spends nothing
   stackWindows: sanitizeSwitch,     // display preference: windows stay open side by side instead of one at a time, one for every hero (src/data/the-path.js STACK_WINDOWS); gates and spends nothing
@@ -370,6 +372,10 @@ const SANITIZERS = Object.freeze({
   tasksSeen: sanitizeTasksSeen,     // display state: the newest paid hunting task the Tasks list has shown this hero (src/shell/widgets/iron-tasks.js); gates and spends nothing
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
   sfxOn: sanitizeSwitch,           // display preference: whether sound effects play, one for every hero (src/data/sounds.js); gates and spends nothing
+  textFrom: (v) => (TEXT_FROM.values.includes(v) ? v : undefined), // display preference: whose combat text this hero's screen shows (src/hunt-view/scene-read.js); gates and spends nothing
+  textSize: wordPick(TEXT_SIZE),    // display preference: the combat text's size, one for every hero (src/shell/play-prefs.js); gates and spends nothing
+  markColor: wordPick(MARK_COLOR),  // display preference: the danger marks' color, one for every hero (src/shell/play-prefs.js); gates and spends nothing
+  flashFx: sanitizeSwitch,          // display preference: bright flashes, or a fade in their place, one for every hero (src/shell/play-prefs.js); gates and spends nothing
   sfxVol: valuePick(SOUND_VOLUME),  // display preference: the sound volume, a percent, one for every hero (src/render/sound.js); gates and spends nothing
 });
 

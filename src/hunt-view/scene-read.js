@@ -12,6 +12,7 @@ import { levelOf, wornTitleOf } from '../session/character-sections.js';
 import { fxAlphaOf } from './fx-prefs.js';
 import { switchOn } from '../session/player-switch.js';
 import { MONSTER_NAMES } from '../data/world/monster-names.js';
+import { FLASH } from '../data/play-switches.js';
 import { towerLookOf, liveFloorOf } from './tower-look.js';
 import { heroesOf } from './hero-roster.js';
 import { equipmentOf } from '../session/item-sections.js';
@@ -41,11 +42,14 @@ export function readHunt(cs, peers) {
   const people = partyPeopleOf(cs);
   const live = livesOf(cs);
   const heroes = heroesOf(cs, p, people, live, peers);   // hero-roster.js
+  const viewed = h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null);
+  /* Show Text From (src/data/play-switches.js TEXT_FROM): with Only My Hero, a number shows when it is on the viewed hero or by it */
+  const mine = (u, by) => ((cs && cs.record && cs.record.residue) || {}).textFrom !== 'me' || u === viewed || by === viewed;
   return {
     units: h ? h.units : new Map(),
     heroes,
     people,
-    viewed: h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null),
+    viewed, mine, soft: !switchOn(openHeroes(cs, peers), FLASH),   // soft: Flashing Effects off, so a bright effect fades in (scene-fx.js)
     /* every hero's mana and shield as the prediction plays them (hunt-sections.js playedSince): the snapshot's are the last save's, up to 90 s old */
     play: playedSince(cs, 0)?.heroes,
     viewedShield: h ? h.hero.shield : null,
@@ -67,7 +71,8 @@ export function readHunt(cs, peers) {
     level: (levelOf(cs) || {}).level ?? null,
     /* the viewed hero's worn title, under its name (Tyler 2026-11-08); the party section carries no member's title yet */
     title: wornTitleOf(cs),
-    shown: (type, boss) => floatShown(cs, type, boss ? 'boss' : 'regular'),
+    /* does this type's text show over that target? `u` and `by`: whom it is on and whose it is (none: no hero's in particular) */
+    shown: (type, boss, u, by) => floatShown(cs, type, boss ? 'boss' : 'regular') && (u === undefined || mine(u, by)),
     /* the Monster names switch (src/data/world/monster-names.js): the newest pick any open hero holds, read each frame */
     names: switchOn(openHeroes(cs, peers), MONSTER_NAMES),
     /* the Burning Tower's fire: which pour a monster stands in (towerLookOf) */

@@ -1,0 +1,172 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/settings-iron.mjs — SETTINGS UNDER THE NEW INTERFACE (?ui=iron; the owner's approved Settings prototype, 2026-12-22):
+// src/shell/windows/settings-iron.js and settings-iron/*, its data src/data/settings-iron.js, its sheet src/styles/iron-settings.css.
+//
+//   node tests/settings-iron.mjs                 every rule: the pure ones, then the real page on a stub server
+//   node tests/settings-iron.mjs --pure          the pure rules alone
+//   node tests/settings-iron.mjs --mutate        every planted defect must turn its rule RED
+//   ... --shots DIR                              each page at each size, for the visual gate
+//
+//   ST-1  every live setting has a home in the new window, once; no page's Restore Defaults holds the language or the session recording
+//   ST-2  whose text shows: with Only My Hero another hero's number is hidden and the viewed hero's own, given or taken, stays
+//   ST-3  at 1366×768 and 1920×1080, in town and in a hunt: every page opens, its presses and the foot stand in view with no scrolling, and
+//         the window is over no action bar
+//   ST-4  a preset writes its whole set, a switch thrown by hand makes it Custom, Apply to All Heroes says what it did
+//   ST-5  Restore Defaults asks first, puts back that page alone, and Undo puts back what was there; a search finds a setting and works it
+//   ST-6  text size, danger mark color and flashing effects are on the page at once, and gone with their default
+//   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
+// ci-run: node tests/settings-iron.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
+// mutant-anchors: src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron src/shell/windows/settings.js src/shell/play-prefs.js src/styles/iron-settings.css
+// ════════════════════════════════════════════════════════════════════════
+import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { SETTINGS } from '../src/data/settings.js';
+import { KEEP, PAGES, PRESETS, ROWS, SCOPES, restorable } from '../src/data/settings-iron.js';
+import { readHunt } from '../src/hunt-view/scene-read.js';
+
+const W = '[data-hs-win="settings"] ';
+const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
+const town = (e) => { for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
+const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
+const openSettings = async (page) => await openWin(page, 'Escape', 'settings') && wait(page, (q) => { const e = document.querySelector(q + '.si-page'); return !!e && getComputedStyle(e.closest('.si')).display === 'grid'; }, W, 9000);
+const cat = async (page, id) => { await page.click(W + '.si-cats [data-cat="' + id + '"]'); await page.waitForTimeout(200); };
+const root = (page, name) => page.evaluate((n) => document.documentElement.getAttribute(n), name);
+const own = (s, field) => s.residue[field];   // what the server was given to keep
+const settled = (page) => page.waitForTimeout(1600);   // a residue put goes out in a second
+
+/* the two live rows that are not one setting: the key list is Controls, a note is one of Help's topics */
+const DRAWN_AS_PAGES = { hotkey: 'controls', note: 'help', notes: 'help' };
+function pure() {
+  const fails = [], homes = PAGES.flatMap((p) => p.sections.flatMap((s) => s.rows));
+  for (const r of SETTINGS) {
+    const n = homes.filter((id) => id === r.id).length;
+    if (r.id === 'ui.hudWindow' || DRAWN_AS_PAGES[r.type]) continue;
+    if (n !== 1) fails.push('ST-1 the live setting ' + r.id + ' has ' + n + ' homes in the new window');
+  }
+  for (const id of homes) if (!ROWS[id]) fails.push('ST-1 a page names a setting that is not one: ' + id);
+  for (const p of PAGES) for (const s of p.sections) if (s.scope !== null && !SCOPES.includes(s.scope)) fails.push('ST-1 a section is no one\'s: ' + p.id + ' ' + s.id);
+  for (const p of PAGES) if (restorable(p.id).some((r) => ['ui.language', 'help.replay'].includes(r.id))) fails.push('ST-1 Restore Defaults on ' + p.id + ' reaches the language or the recording');
+  if (KEEP.length !== 2) fails.push('ST-1 KEEP is ' + KEEP.join());
+  /* a hero in a party of two: unit 1 is the viewed one, unit 2 another hero, unit 7 a monster */
+  const cs = (textFrom) => ({ slot: 0, uid: 'u', record: { residue: { textFrom, combatText: PRESETS.find((p) => p.id === 'all').shows } }, read: () => null, live: { heroUnits: () => [{ unit: 1, seat: 0, self: true }, { unit: 2, seat: 1, self: false }] } });
+  const all = readHunt(cs('all')), me = readHunt(cs('me')), at = (r) => [r.shown('dealt', false, 7, 1), r.shown('taken', false, 1, 7), r.shown('heal', false, 1, 2), r.shown('dealt', false, 7, 2), r.shown('taken', false, 2, 7)].map(Number).join('');
+  if (at(all) !== '11111') fails.push('ST-2 with every hero\'s text on, the numbers shown are ' + at(all));
+  if (at(me) !== '11100') fails.push('ST-2 with Only My Hero the numbers shown are ' + at(me) + ', want the viewed hero\'s three alone');
+  return fails;
+}
+
+/* What of the open page is in view: every press of the foot and the page's first, whole, inside the window; is the window over the action bar? */
+const VIEW = (w) => {
+  const root = document.querySelector(w + '.si'), win = root.closest('.hs-win').getBoundingClientRect(), page = root.querySelector('.si-page').getBoundingClientRect(), bar = document.querySelector('.hb-bar');
+  const inside = (e, box) => { const b = e.getBoundingClientRect(); return b.height > 6 && b.top >= box.top - 1 && b.bottom <= box.bottom + 1 && b.left >= box.left - 1 && b.right <= box.right + 1; };
+  const first = root.querySelector('.si-page button, .si-page select, .si-page input, .si-page .si-key');
+  const cut = Array.from(root.querySelectorAll('.si-page button, .si-foot button, .si-cats > button, .si-label')).filter((e) => e.scrollWidth > e.clientWidth + 1 && !e.classList.contains('si-spot')).map((e) => e.textContent.trim().slice(0, 30));
+  return { first: !!first && inside(first, page), foot: Array.from(root.querySelectorAll('.si-foot button')).every((e) => inside(e, win)), cats: Array.from(root.querySelectorAll('.si-cats > button')).every((e) => inside(e, win)),
+    over: !!bar && bar.getBoundingClientRect().height > 0 && win.bottom > bar.getBoundingClientRect().top + 1, cut, small: Array.from(root.querySelectorAll('*')).some((e) => e.children.length === 0 && e.textContent.trim() && e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 12) };
+};
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, pure, async ({ fails, open, shot, runs }) => {
+    if (runs('ST-3')) for (const viewport of SIZES) for (const place of ['town', 'hunt']) {
+      const at = ' in ' + place + ' at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: place === 'town' ? town : null });
+      if (!up || !(await openSettings(page))) { fails.push('ST-3 Settings did not open' + at); await ctx.close(); continue; }
+      for (const p of PAGES) {
+        await cat(page, p.id);
+        if (['combat', 'effects', 'access', 'interface'].includes(p.id)) await page.waitForTimeout(shots ? 900 : 100);
+        const r = await page.evaluate(VIEW, W);
+        await shot(page, 'settings-iron-' + p.id + '-' + place + '-' + viewport.width);
+        if (!r.first || !r.foot || !r.cats || r.over || r.small || r.cut.length) fails.push('ST-3 the ' + p.id + ' page' + at + ' reads ' + JSON.stringify(r));
+      }
+      if (errors.length) fails.push('ST-3 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
+    if (runs('ST-4', 'ST-5', 'ST-6')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], shippedFonts: true, before: iron, mutateEnv: town });
+      if (!up || !(await openSettings(page))) fails.push('ST-4 Settings did not open');
+      else {
+        const lit = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '[data-hs-act="preset"][aria-pressed="true"]')).map((b) => b.getAttribute('data-id')).join(), W);
+        const press = async (sel) => { await page.click(W + sel); await page.waitForTimeout(150); };
+        await cat(page, 'combat');
+        if (await lit() !== 'std') fails.push('ST-4 a hero who never touched Combat Text reads ' + await lit() + ', want Default');
+        for (const p of PRESETS) {
+          await press('[data-hs-act="preset"][data-id="' + p.id + '"]');
+          const on = await page.evaluate((w) => Object.fromEntries(Array.from(document.querySelectorAll(w + '.si-table [data-sid]')).map((b) => [b.getAttribute('data-sid').slice(6), b.getAttribute('aria-checked') === 'true'])), W);
+          const from = await page.$eval(W + '[data-sid="text.from"]', (e) => e.value);
+          if (await lit() !== p.id || from !== p.from || Object.entries(on).some(([k, v]) => { const [f, over] = k.split('.'); return p.shows[f][over] !== v; })) fails.push('ST-4 the preset ' + p.id + ' reads ' + await lit() + ', ' + from + ', ' + JSON.stringify(on));
+        }
+        await press('[data-sid="float.dealt.regular"]');
+        const said = await page.$eval(W + '.si-copy', (e) => e.textContent);
+        if (await lit() !== '' || !/Custom/.test(said)) fails.push('ST-4 a switch thrown by hand reads ' + await lit() + ' ' + said);
+        await press('[data-hs-act="copy"]');
+        const copied = await page.$eval(W + '.si-copy', (e) => e.textContent);
+        if (!/heroes/i.test(copied) || /Current/.test(copied)) fails.push('ST-4 Apply to All Heroes says ' + copied);
+        await settled(page);
+        if (!own(s, 'combatText') || own(s, 'combatText').dealt.regular !== true || own(s, 'textFrom') !== 'all') fails.push('ST-4 the server was given ' + JSON.stringify([own(s, 'combatText'), own(s, 'textFrom')]));
+
+        const foot = () => page.$eval(W + '.si-foot', (e) => e.textContent);
+        await cat(page, 'effects');
+        await page.$eval(W + '[data-sid="fx.peer"]', (e) => { e.value = '40'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); });
+        await page.waitForTimeout(150);
+        await cat(page, 'combat');
+        await press('[data-hs-act="restore"]');
+        if (await lit() !== '' || !/\?/.test(await foot())) fails.push('ST-5 Restore Defaults did not ask first: ' + await foot());
+        await press('[data-hs-act="restore-yes"]');
+        const back = await lit();
+        await press('[data-hs-act="undo"]');
+        if (back !== 'std' || await lit() !== '') fails.push('ST-5 restored to ' + back + ', undone to ' + await lit());
+        await cat(page, 'effects');
+        if (await page.$eval(W + '[data-sid="fx.peer"]', (e) => e.value) !== '40') fails.push('ST-5 Restore Defaults on Combat Text reached Effects');
+        await page.fill(W + '[data-hs-act="search"]', 'flash');
+        await page.waitForTimeout(250);
+        const found = await page.evaluate((w) => Array.from(document.querySelectorAll(w + '.si-page [data-sid]')).map((e) => e.getAttribute('data-sid')).join(), W);
+        if (found !== 'fx.flash') fails.push('ST-5 a search for flash finds ' + found);
+        else await press('[data-sid="fx.flash"]');
+        if (await root(page, 'data-flash') !== 'off') fails.push('ST-6 Flashing Effects off is not on the page: ' + await root(page, 'data-flash'));
+        await page.fill(W + '[data-hs-act="search"]', '');
+        await page.waitForTimeout(200);
+        await cat(page, 'access');
+        const mark = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--world-mark-fill').trim()), red = await mark();
+        await page.selectOption(W + '[data-sid="fx.markColor"]', 'blue');
+        await page.selectOption(W + '[data-sid="text.size"]', 'large');
+        await page.waitForTimeout(200);
+        const step = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--world-float-step').trim());
+        if (await mark() === red || await step() !== '1') fails.push('ST-6 the World reads marks ' + await mark() + ' (red: ' + red + ') and text step ' + await step());
+        await press('[data-hs-act="restore"]'); await press('[data-hs-act="restore-yes"]');
+        if (await root(page, 'data-marks') !== null || await root(page, 'data-text-size') !== null || await root(page, 'data-flash') !== null || await mark() !== red) fails.push('ST-6 at their defaults the settings are still on the page');
+      }
+      if (errors.length) fails.push('ST-4 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
+    if (runs('ST-7')) {
+      const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: town });
+      if (!up || !(await openWin(page, 'Escape', 'settings'))) fails.push('ST-7 CONTROL: the live Settings did not open');
+      const r = await page.evaluate((w) => ({ si: document.querySelectorAll('.si').length, live: document.querySelectorAll(w + '[role="switch"], ' + w + 'input, ' + w + 'select').length, asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /iron-settings|settings-iron/.test(u)) }), W);
+      if (r.si || !r.live || r.asked.length) fails.push('ST-7 with the switch off the window is not the live one: ' + JSON.stringify(r));
+      await ctx.close();
+    }
+  });
+}
+
+const MUTANTS = [
+  ['ST-2 Only My Hero shows everyone', 'src/hunt-view/scene-read.js', "textFrom !== 'me' ||", "textFrom !== 'nobody' ||"],
+  ['ST-3 the foot is under the page', 'src/styles/iron-settings.css', 'height: 640px;', 'height: 1640px; flex-shrink: 0 !important;'],
+  ['ST-4 a preset leaves whose text as it was', 'src/shell/windows/settings-iron/combat.js', "ctx.character.setResidue('textFrom', p.from);", ''],
+  ['ST-5 Restore Defaults never asks', 'src/shell/windows/settings-iron/restore.js', "if (action === 'restore') { v.ask = true; return true; }", "if (action === 'restore') action = 'restore-yes';"],
+  ['ST-6 the danger mark color is written nowhere', 'src/shell/play-prefs.js', "['data-marks', MARK_COLOR]", "['data-marks-off', MARK_COLOR]"],
+  ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'uiIron(ctx.doc)', 'true'],
+];
+
+async function main() {
+  const g = { guard: 'tests/settings-iron.mjs', green: 'every live setting has a home; presets, restore, undo and search do what they say; each pick reaches the game; the presses stand in view at both sizes; the switch off is the live window',
+    pure, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  if (process.argv.includes('--mutate')) return mutate(g);
+  return plain(g);
+}
+
+main().then((code) => process.exit(code));

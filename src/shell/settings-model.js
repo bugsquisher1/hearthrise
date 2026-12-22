@@ -40,8 +40,8 @@ export function read(ctx, row) {
   if (b.store === 'residue') { const v = residueOf(ctx)[b.field]; return v === undefined ? row.default : v; }
   /* a player switch: the newest pick any open hero holds, else its default (another when the device asks for reduced motion) */
   if (b.store === 'switch' && row.type === 'slider') return switchValue(peersOf(ctx), b.sw);
-  /* the one word switch is the language: with no pick, the page's own */
-  if (b.store === 'switch' && row.type === 'choice') { const p = switchWord(peersOf(ctx), b.sw); return p ? p.v : pageLang(); }
+  /* a word switch with no pick is its initial word; the language has none, so it is the page's own */
+  if (b.store === 'switch' && row.type === 'choice') { const p = switchWord(peersOf(ctx), b.sw); return p ? p.v : b.sw.initial || pageLang(); }
   if (b.store === 'switch') return switchOn(peersOf(ctx), b.sw, typeof ctx.reducedMotion === 'function' && ctx.reducedMotion() === true);
   if (row.scope === 'server' && ctx.character && typeof ctx.character.settingOf === 'function') {
     const v = ctx.character.settingOf(row.id);

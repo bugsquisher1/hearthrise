@@ -22,13 +22,13 @@ const DELETE_SAID = new Set(['password', 'stale_signin', 'rate_limited', 'networ
 const DATA_SAID = new Set(['export_limit', 'rate_limited', 'network']);
 
 /** The words for a refused deletion's code. Pure. */
-function refusalWords(code) {
+export function refusalWords(code) {
   if (code === 'word') return t('account.refused_word', { word: ACCOUNT_DELETE_WORD });
   return DELETE_SAID.has(code) ? t('account.refused_' + code) : t('account.refused_other');
 }
 
 /** The words for a refused download's code. Pure. */
-function dataWords(code) { return DATA_SAID.has(code) ? t('account.data_' + code) : t('account.data_other'); }
+export function dataWords(code) { return DATA_SAID.has(code) ? t('account.data_' + code) : t('account.data_other'); }
 
 /** The file's name: the day it was made, so two downloads don't overwrite each other's meaning. Pure. */
 function exportFileName(madeAt) {
@@ -79,8 +79,8 @@ renderAccount.patch = function patchAccount(body, ctx) {
   text(dl, fetching ? t('account.data_busy') : t('account.data_go'));
 };
 
-/* The server's JSON as a file the browser saves. Display only: nothing in it is read back. */
-function save(doc, data) {
+/** The server's JSON as a file the browser saves. Display only: nothing in it is read back. */
+export function save(doc, data) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = doc.createElement('a');

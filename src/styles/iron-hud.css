@@ -505,6 +505,10 @@
   :root[data-ui="iron"] .hi-gp.is-supplies > .hi-gh { transform: translateX(6px); }
   :root[data-ui="iron"] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }   /* clear of the corner braces */
 }
+/* Settings, Flashing Effects off: a Level gained rises on the medallion instead of bursting */
+:root[data-ui="iron"][data-flash="off"] .is-levelup .hi-hearth { background-position-y: -368px; animation: hi-soft 2s ease-out 1 both; }
+:root[data-ui="iron"][data-flash="off"] .is-levelup :is(.hi-clasps, .hi-trail > .is-wave) { animation: none; }
+@keyframes hi-soft { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui="iron"] :is(.hi-hearth, .hi-fireglow, .hi-clasps, .hi-trail > i), :root[data-ui="iron"] .hi-sup.is-low::after { animation: none; }
 }

@@ -63,6 +63,8 @@ import { WORLD } from './world.js';
 import { CHRONICLE } from './chronicle.js';
 import { GLOW } from './glow.js';
 import { STALL } from './stall.js';
+import { SETGUIDE } from './setguide.js';
+import { SETWIN } from './setwin.js';
 import { ESTATE } from './estate.js';
 import { CHESTS } from './chests.js';
 import { MOUNTS } from './mounts.js';
@@ -164,6 +166,8 @@ const SURFACES = {
   chronicle: CHRONICLE,
   glow: GLOW,
   stall: STALL,
+  setwin: SETWIN,
+  setguide: SETGUIDE,
   estate: ESTATE,
   chests: CHESTS,
   mounts: MOUNTS,

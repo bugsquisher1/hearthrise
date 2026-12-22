@@ -57,10 +57,10 @@ export const BAR_SLOTS = Object.freeze({ rows: 2, cols: 10 });
 
 export const BAR_ANSWER_MS = 10000;
 
-/* USE LINES (owner 2026-12-22: "make use lines optional in settings"): the marks on the new action bar's Health and Mana rings, gold where food or
+/* FOOD AND DRINK THRESHOLDS (owner 2026-12-22: "make use lines optional in settings"): off until the player turns them on; the marks on the new action bar's Health and Mana rings, gold where food or
    drink is used and white where the party falls back. The player's switch, kept for every hero (src/session/player-switch.js). */
 export const USE_LINES = Object.freeze({
   field: 'useLines',
-  defaultOn: true,
-  label: 'Show Use Lines',
+  defaultOn: false,
+  label: 'Show Food and Drink Thresholds',
 });

@@ -157,8 +157,8 @@ export function createHuntScene(o) {
     fx.push({ id, start, life: fxLifeOf(book, id, lifeMs), lift: lift || 0, on: u !== undefined ? spriteOf(u) : null, by, ...place });
     if (fx.length > MAX_FX) fx.splice(0, fx.length - MAX_FX);
   }
-  function addFloat(u, type, text, kind, start, big, heavy) {
-    if (!read.shown(type, isBoss(u))) return;
+  function addFloat(u, type, text, kind, start, big, heavy, by) {
+    if (!read.shown(type, isBoss(u), u, by)) return;
     const p = tl.positionAt(u, start);
     if (!p) return;
     let dx = 0, dy = big ? BIG_DY : NAME_DY;
@@ -216,7 +216,7 @@ export function createHuntScene(o) {
   /* A BLOW THAT DID NO HARM: a spark at the struck unit's edge, on the side the blow came from, and no word. It follows
      the unit, and its toggle is the one the word had. A blow inside gapMs of the last spark on that unit shows none. */
   function glance(ev, start) {
-    if (!read.shown('miss', isBoss(ev.t))) return;
+    if (!read.shown('miss', isBoss(ev.t), ev.t, ev.u)) return;
     const last = glanced.get(ev.t);
     if (last !== undefined && Math.abs(start - last) < GLANCE_FX.gapMs) return;
     const a = fixed(ev.u, start), b = fixed(ev.t, start);
@@ -236,7 +236,7 @@ export function createHuntScene(o) {
     const start = tl.clientAt(ev.atMs) ?? now;
     const num = (u, n, land) => {
       const heavy = weightOf(n, (read.units.get(u) || {}).hpMax);
-      addFloat(u, isHero(u) ? 'taken' : 'dealt', String(n), isHero(u) ? 'hurt' : 'hit', land, false, heavy);
+      addFloat(u, isHero(u) ? 'taken' : 'dealt', String(n), isHero(u) ? 'hurt' : 'hit', land, false, heavy, ev.u);
       /* a heavy blow on or by the viewed hero kicks the World (SCREEN_KICK); a status tick never does */
       const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
       if (kick) kicks.push({ at: land, amp: kick });
@@ -249,7 +249,7 @@ export function createHuntScene(o) {
       case 'dmg': if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(ev.t, ev.amount, land = hit(ev, start)); break;
       case 'miss': glance(ev, start); break;
       case 'heal': {
-        if (ev.amount > 0) addFloat(ev.t, 'heal', '+' + ev.amount, 'heal', start);
+        if (ev.amount > 0) addFloat(ev.t, 'heal', '+' + ev.amount, 'heal', start, false, false, ev.u);
         /* sized to the heal (HEAL_FX): a tick or a bite of food is a ring under the feet, only a big heal bursts */
         const h = ev.amount > 0 && Number.isInteger(ev.t) ? healFxOf(ev) : null;
         if (h) addFx(h.fx, start, at(ev.t), h.lift, undefined, ev.t, Number.isInteger(ev.u) ? ev.u : ev.t);
@@ -258,7 +258,7 @@ export function createHuntScene(o) {
       case 'cast': {
         const r = CAST_FX.ability[ev.ability] || CAST_FX.role[roleOf(ev.u)];
         if (r) addFx(r.fx, start, at(ev.u), r.lift, Math.min(CAST_FX.maxMs, r.lifeMs || CAST_FX.maxMs), undefined, ev.u);
-        addFloat(ev.u, 'ability', abilityName(ev.ability), 'ability', start);
+        addFloat(ev.u, 'ability', abilityName(ev.ability), 'ability', start, false, false, isHero(ev.u) ? ev.u : read.viewed);
         break;
       }
       case 'kill': {
@@ -271,7 +271,7 @@ export function createHuntScene(o) {
           const loot = ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => showsOnGround(read.groundLoot, id, read.level)) : [];
           if (loot.length) {
             addFx(LOOT_FX.fx, start, fixed(ev.t, start) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
-            addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start);
+            addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start, false, false, read.viewed);
           }
           /* A BOSS FALLS: said big where he stood, as a Level is (playtest loop 2026-12-19: his death looked like any rat's) */
           if (isBoss(ev.t)) { const p = fixed(ev.t, start); if (p) floats.push({ text: t('battle.boss_falls', { name: monsterName(kindOf(ev.t)) }), kind: 'xp', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life: SCENE_TIMING.levelMs, big: true }); }
@@ -458,7 +458,7 @@ export function createHuntScene(o) {
       }
       if (out.plate && !out.plate.text) delete out.plate;
       const stacks = bleed.get(u) || 0;
-      if (stacks > 0 && (hero || read.shown('bleed_badge', isBoss(u)))) out.badge = stacks;
+      if (stacks > 0 && (hero ? read.mine(u) : read.shown('bleed_badge', isBoss(u)))) out.badge = stacks;
     }
     return out;
   }
@@ -541,7 +541,7 @@ export function createHuntScene(o) {
     kicks = kicks.filter((k) => now - k.at < SCREEN_KICK.lifeMs);
     /* the shield, then each blow's effect or chip spray, one that follows a unit where it is DRAWN this frame (scene-fx.js) */
     const drawn = new Map((hero ? [hero] : []).concat(units).map((d) => [d.unit, d]));
-    const effects = effectsAt(fx, now, { first: shields, drawn, tl, alphaOf });
+    const effects = effectsAt(fx, now, { first: shields, drawn, tl, alphaOf, soft: read.soft });
     const shown = floats.filter((e) => now >= e.start).map((e) => ({ text: e.text, kind: e.kind, unit: e.unit, x: e.x, y: e.y, dx: e.dx, dy: e.dy, age: now - e.start, life: e.life, big: e.big, heavy: e.heavy }));
     const heroes = (hero ? [hero] : []).concat(units.filter((d) => !d.under && isHero(d.unit))).map((d) => ({ x: d.x, y: d.y }));   // a group spell marks each (spell-marks.js)
     /* fall-hold.js F2: how long the viewed hero's fall has left to play (its death clip's length from its drawn death), else null */

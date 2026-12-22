@@ -122,7 +122,7 @@ export const TALLY_TASKS = Object.freeze([
      the real engine (tests/tally-ladder.mjs, the new hero as life.mjs plays it, the quickest and the slowest way): the pups 0.05 to 0.5 h, the
      wolves 0.5 to 1.2 h, the Briarcoats 0.8 to 1.8 h of the hunt they are taken at. The gold is each one's hours of wage (hoursPm). */
   row({ id: 'thicket_gray_whelps', hunt: 'meadowbrook_thicket', monster: 'gray_whelp', label: 'Gray Wolf Pups', count: 10, hoursPm: 300, party: false, soloPm: [250, 500], fourPm: 250 }),
-  row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 20, hoursPm: 800, party: false, soloPm: [500, 1000], fourPm: 500 }),
+  row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 20, hoursPm: 800, party: false, soloPm: [500, 1500], fourPm: 500 }),
   row({ id: 'thicket_briarcoats', hunt: 'meadowbrook_thicket', monster: 'briarcoat_wolf', label: 'Briarcoat Wolves', count: 12, hoursPm: 1200, party: false, soloPm: [500, 1500], fourPm: 500 }),
   /* Wickstead, the solo 8-18 ground, had no task: from the Thicket to the Glade a lone hero had only the wolves (designer
      2026-10-31, lane/b-core-loop-20h). The deserters who burned the farm. Played at Levels 10-16: ~50 Turncoats of the
@@ -130,13 +130,13 @@ export const TALLY_TASKS = Object.freeze([
      first picks here are the Iron Platebody and Platelegs (its Scarce rows), worn at 15: a goal for Levels 8-14. */
   /* piecesFrom the Glade (lane/scale-grounds-sweep): Wickstead drops bronze since 12-targets 8.3, so her Wickstead pieces are iron's, the hand-up a tier
      over the ground's own as the Glade's are the Warrens' */
-  row({ id: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', label: 'Turncoats', count: 12, party: false, turns: true, piecesFrom: 'mosslight_glade' }),
+  row({ id: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', label: 'Turncoats', count: 12, party: false, turns: true, soloPm: [1500, 3000], piecesFrom: 'mosslight_glade' }),
   /* The designer's Sewer materials (2026-10-23). */
   row({ id: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', label: 'the Rat King', count: 5, party: true, soloPm: [1000, 1500], fourPm: 1000 }),
   /* THE LEVEL 18-30 GOAL (designer 2026-11-02, lane/b-rulings-1102): no ground offered a new piece from 18 to 30, and the Glade drops Iron about hourly, so her
      Iron here paid nothing a hero lacked. She pays the Steel set instead, once each, worn at 30: a set to finish before the Warrens. Steel bids 0.14 of book
      (10-23), so it is no faucet, and paid-per-day caps it. */
-  row({ id: 'glade_poachers', hunt: 'mosslight_glade', monster: 'glade_poacher', label: 'Glade Poachers', count: 24, party: false, turns: true, fourPm: 400, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'glade_poachers', hunt: 'mosslight_glade', monster: 'glade_poacher', label: 'Glade Poachers', count: 24, party: false, turns: true, soloPm: [2000, 3000], fourPm: 400, piecesFrom: 'coppercap_warrens' }),
   row({ id: 'warrens_goblin_diggers', hunt: 'coppercap_warrens', monster: 'goblin_digger', label: 'Goblin Diggers', count: 30, party: true, turns: true, soloPm: [1000, 2000], fourPm: 400 }),
   /* THE BARROW MARCH (designer 2026-11-15, lane/d-audit-balance-2; the playthrough audit's F28: at Level 87 her board offered nothing above the
      Warrens' Level 32). One task a March ground, five rows, which is the sample and the set. MEASURED on the real settle
@@ -171,7 +171,7 @@ export const TALLY_TASKS = Object.freeze([
   row({ id: 'bellstone_bowmen', hunt: 'bellstone_cut', monster: 'turncoat_bowman', label: 'Turncoat Bowmen', count: 35, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
   row({ id: 'bellstone_pit_drowned', hunt: 'bellstone_cut', monster: 'pit_drowned', label: 'Pit Drowned', count: 26, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
   row({ id: 'warrens_goblin_skulkers', hunt: 'coppercap_warrens', monster: 'goblin_skulker', label: 'Goblin Skulkers', count: 50, party: false, turns: true, daily: true, soloPm: null }),
-  row({ id: 'warrens_foremen', hunt: 'coppercap_warrens', monster: 'hobgoblin_foreman', label: 'Hobgoblin Foremen', count: 8, party: false, turns: true, daily: true, soloPm: null }),
+  row({ id: 'warrens_foremen', hunt: 'coppercap_warrens', monster: 'hobgoblin_foreman', label: 'Hobgoblin Foremen', count: 8, party: false, turns: true, daily: true, soloPm: null, fourPm: 600 }),
 ]);
 
 /** What each task does on the daily board: { id: { turns, sits, groundOrd, cache } }. `turns` how many tasks of its ground take turns (null:

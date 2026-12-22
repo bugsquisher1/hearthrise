@@ -635,7 +635,14 @@
     "tools/balance-program/redesign/grounds/charwood-held.json",
     "tools/balance-program/redesign/grounds/charwood-deep.json"
    ],
-   "hand": "2026-12-22 (the decision audit): refKillsHead 145 by hand, not the measured 120: a mixed four kills 120 a head here, but the four with a Mage kills 170, and at 145 it levels at 310k an hour beside the Delvings' 315k, its faction partner, which must pay the same. hpPm 850: eight monsters reached the tank at once and a four fell back even at step 0."
+   "hand": "2026-12-22 (the decision audit): refKillsHead 145 by hand, not the measured 120: a mixed four kills 120 a head here, but the four with a Mage kills 170, and at 145 it levels at 310k an hour beside the Delvings' 315k, its faction partner, which must pay the same. hpPm 850: eight monsters reached the tank at once and a four fell back even at step 0.",
+   "firstHours": {
+    "level": 142,
+    "hours": 2,
+    "seeds": 4,
+    "coinPm": 2000,
+    "wagePm": 957
+   }
   },
   "the_icehouse": {
    "refStep": 160,

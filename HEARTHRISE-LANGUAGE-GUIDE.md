@@ -115,7 +115,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 |---|---|---|
 | Choose Hunting Ground | Pick a Hunt | |
 | Choose Next Hunt, Hunt Settings | What Next | |
-| Recommended Level 5–15 | Level Requirements **(open)** | nothing stops a low-Level hero, see 14.1 |
+| Recommended Level 5–15 | Level Requirements | nothing stops a low-Level hero, see 14.1 |
 | Heroes in Range 4/4 | Party Eligibility, Eligible Heroes **(open)** | same reason |
 | In Range, Underleveled, Outgrown | Above Level | a hero compared with a ground |
 | Maximum Level | Outgrown At | only grounds that end a hunt at a Level |
@@ -241,8 +241,8 @@ A production quote is an amount and what it covers: "Turnip Juice ×730" and "En
 |---|---|---|
 | Lowest Price | Lowest Now | cheapest open listing |
 | Last Sale | Last Price | one real sale |
-| Typical Price **(open)** | Usual Price, Average Price | live shows a median, see 14.6 |
-| Above Typical, Below Typical **(open)** | Above Usual Price | |
+| Typical Price | Usual Price, Average Price | live shows a median, see 14.6 |
+| Above Typical, Below Typical | Above Usual Price | |
 | Price Each, Quantity, Total Cost | Each, Amount, Sum | |
 | Max | Max Affordable | |
 | Selected | Buying | |
@@ -323,7 +323,7 @@ A sentence, present tense, starting with what it does. State whose health, whose
 4. **Whole party:** "The party deals 2.5% more damage to bosses."
 5. Conditions on the enemy name the enemy: "to enemies above 70% health".
 6. A drawback is in the same sentence or the next one, never hidden.
-7. Exact thresholds stay. "Low health" is not a rule.
+7. Exact thresholds stay wherever the rule has one number. Where the game says "low health", the threshold moves with Risk (below 60% on Careful, 40% on Steady, 23% on Bold, lower for the tank), so write "at low health" and explain it once in a hover: "Low health means within 15% of the point where the party retreats." `talent-rows.js` NEAR_FALL_PM
 
 **A talent** shows, in this order: what it does, current values, cost and cooldown, trade-off, requirement, next rank. Ranks don't make an ability stronger. A rank gives about 0.12% damage or damage reduction to the hero, so the next-rank line says that and nothing more.
 
@@ -474,14 +474,10 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 | # | Question | Until then |
 |---|---|---|
 | 1 | Rename the Book to "Adventurer's Journal"? | Book |
-| 2 | Workstation tier names (Rustic, Reinforced, Artisan, Masterwork, Hearthforged were ideas) | current names |
-| 3 | "Level Requirements" and "Eligible Heroes" describe a gate the game doesn't have | Recommended Level, Heroes in Range |
-| 4 | "Average Price" would be false, the game uses a median | Typical Price |
-| 5 | "+4% combat XP" for the Drillmaster would be false | Level XP |
-| 6 | "Expand Storage (+20)" for gold would be false | Upgrade Bag |
-| 7 | "When Stamina Runs Out" also decides supplies and the Gold Reserve | show it with "When Supplies Run Out" as one setting: When Stamina or Supplies Run Out |
-| 8 | The rank "Stalker" is also the name of a monster family | keep both |
-| 9 | The chat channel for everyone: "Global" (the game) or "World" (the approved HUD) | each as it is |
+| 2 | Workstation tier names. "Reinforced" and "Fitted" are already gear cuts (`gear-cuts.js`), so neither can name a tier | current names |
+| 3 | The chat channel for everyone: "Global" (the game) or "World" (the approved HUD) | each as it is |
+
+Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 
 ## 16. Check before you hand over a screen
 
@@ -497,3 +493,18 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 10. Does it sound natural read aloud?
 
 Check hover text, disabled buttons, empty lists and errors as well as the first view.
+
+## 17. Older project rules that disagree with this guide
+
+Not changed yet. They need the owner's approval, and until then they still gate the game's text.
+
+| Where | What it says now | What it has to say |
+|---|---|---|
+| `CLAUDE.md` §11 | points to `STYLE-GUIDE.md` as the detailed guide; `Level Range` and `Party Eligibility` under "Entry Requirements" | point to this guide; use Recommended Level and Heroes in Range; add the two writing styles |
+| `docs/DESIGN_STANDARDS.md` §3 | controls say one word; no "upon"; no em dashes at all | a control names its action in one to four words, in title case; "Consumed upon death" is allowed; an em dash is allowed only between an action and its price |
+| `docs/design/ui-overhaul/STYLE-GUIDE.md` | an older word list | one line that points here |
+| `tests/plain-words.mjs` | `jargon` refuses "Gold Reserve"; `stiff` refuses "upon"; `machinery` refuses "Servers Online"; `dot-chain` refuses two dots in a line; the example fixes speak as "I" | allow those approved terms by name, replace the example fixes, and add rules for "I", "we", pronouns in labels and spaced units ("2 h") |
+| `tests/read-receipts.mjs` | the reader passes a line "a person would say … across a table" | two questions: interface lines are judged by section 16, worldbuilding lines by section 11 |
+| `tests/window-rules.mjs` | runs the plain-words rules on drawn rows; numbers count double toward density | stop joining a label and its value into one line; count a label and value row as one thing |
+| `tests/copy-lint.mjs` and the control-word checks | written for sentence-case, one-word controls | title case and section 7's button list |
+| `src/data/text/pt-BR`, `pl-PL` | translations of the old lines | every changed English line needs both translations, with its own reader |

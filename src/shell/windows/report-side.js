@@ -46,7 +46,7 @@ export function dressReport(root, ctx) {
   const sec = (cls2, title, extra = '') => make('<section class="rp-grp ' + cls2 + '" hidden><h4 class="ik-sec"><span>' + title + '</span>' + extra + '</h4></section>');
   const seals = sec('rp-seals', t('summary.rp_seals'), '<button type="button" class="rr-auto" data-hs-act="rare-auto" hidden><i aria-hidden="true"></i><span>' + t('summary.rr_auto') + '</span></button>');
   seals.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-rows"></div>'));
-  const deaths = sec('rp-deaths', t('summary.rp_deaths'));
+  const deaths = sec('rp-deaths', t('sheet.deaths'));
   deaths.append(make('<ul class="rp-falls"></ul>'));
   const loot = sec('rp-loot', t('summary.rp_loot'), '<b class="rp-tot"></b>');
   loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small></span><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></div>'));
@@ -132,7 +132,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   const list = cur ? (cards.size >= seats ? [...cards.values()] : [cur]) : [], sums = cur ? figures(cards, cur, list) : null;
   prop(q('.rp-head'), 'hidden', !cur && root.classList.contains('is-bare'));
   prop(q('.rp-kick'), 'hidden', !cur);
-  text(q('.rp-kick'), cur ? t(cur.live ? 'summary.rp_now' : 'summary.rp_done') : '');
+  text(q('.rp-kick'), cur ? t(cur.live ? 'summary.live_row' : 'summary.rp_done') : '');
   cls(q('.rp-kick'), 'is-live', !!cur && !!cur.live);
   const d = cur && cur.report && cur.report.depth, deep = d ? Math.max(d.deep || 0, d.held || 0) : 0;
   text(q('.rp-depth'), [deep ? t('summary.rp_depth', { depth: deep }) : '', cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : ''].filter(Boolean).join('  ·  '));
@@ -155,7 +155,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
       if (!x.s && !x.p) return;
       const on = x.s ? sealed && st.kind === x.s.r : !sealed && st.pick === x.p.id, name = x.s ? sealWords(x.s) : pieceName(x.p);
       cls(b, 'is-sel', on); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', name);
-      attr(b, 'title', x.s ? name + '\n' + t('summary.rr_rule') : name + (x.p.stored ? '\n' + t('summary.rp_stored') : ''));
+      attr(b, 'title', x.s ? name + '\n' + t('summary.rr_rule') : name + (x.p.stored ? '\n' + t('work.ir_stored') : ''));
       if (x.s) text(b.querySelector('.ik-q'), x.s.n > 1 ? whole(x.s.n) : '');
       else cls(b, 'is-dep', x.p.stored);
     } });
@@ -168,7 +168,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
     patch: (li, x) => {
       const by = x.monster && MONSTERS[x.monster] ? MONSTERS[x.monster].name : '';
       text(li.querySelector('p span'), by ? t('summary.rp_slain', { name: x.name, monster: by }) : t('summary.rp_died', { name: x.name }));
-      factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('summary.rp_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('summary.rp_none')]]);
+      factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('hunts.f_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('away.ir_none')]]);
     } });
   /* ── Loot Kept ── */
   const kept = cur ? lootKept(cards, loot) : [], sec2 = left.querySelector('.rp-loot'), here = newest && !!cur;
@@ -197,7 +197,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   const net = left.querySelector('.rp-net'), high = left.querySelector('.rp-high');
   prop(net, 'hidden', !sums || sums.coins === null);
   text(net.querySelector('.rp-tot'), sums && sums.net !== null ? gold(sums.net) : '');
-  factRow(net.querySelector('.rp-rows'), doc, sums && sums.coins !== null ? [[t('summary.rp_coins'), signed(sums.coins)], fin(sums.loot) ? [t('hud.ir_loot'), signed(sums.loot)] : null, [t('hud.ir_cost'), '−' + gold(sums.spent)]] : []);
+  factRow(net.querySelector('.rp-rows'), doc, sums && sums.coins !== null ? [[t('hud.ir_gold'), signed(sums.coins)], fin(sums.loot) ? [t('hud.ir_loot'), signed(sums.loot)] : null, [t('hud.ir_cost'), '−' + gold(sums.spent)]] : []);
   const stand = (cur && cur.standing) || [];
   prop(high, 'hidden', !stand.length);
   factRow(high.querySelector('.rp-rows'), doc, stand.map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold']));

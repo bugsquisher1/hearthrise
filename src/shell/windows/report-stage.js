@@ -67,7 +67,7 @@ export function stageHtml() {
     + '<div class="rr-presses is-next">' + press('rare-next', t('summary.rp_next')) + '</div>'
     + '<div class="rr-presses">' + press('rare-break', t('summary.rr_break'), 'is-primary rr-break') + press('rare-all', '', 'rr-all-kind') + press('rare-all', '', 'rr-all')
     + press('rare-wear', '', 'is-primary rr-wear') + press('rare-store', '', 'rr-store') + '</div></div>'
-    + '<div class="rr-tabs" hidden>' + IK.tabs(IK.tab(t('summary.rp_tab_gear'), { act: 'rare-tab', attrs: { 'data-id': 'gear' } }) + IK.tab(t('summary.rp_tab_res'), { act: 'rare-tab', attrs: { 'data-id': 'res' } })) + '</div>'
+    + '<div class="rr-tabs" hidden>' + IK.tabs(IK.tab(t('sheet.equipment'), { act: 'rare-tab', attrs: { 'data-id': 'gear' } }) + IK.tab(t('summary.rp_tab_res'), { act: 'rare-tab', attrs: { 'data-id': 'res' } })) + '</div>'
     + '<div class="rr-row"><ul class="rr-heroes"></ul><canvas class="rr-ledge" width="' + SHEET[0] + '" height="' + LEDGE_H + '" aria-hidden="true"></canvas><div class="rr-facts"></div></div><p class="rr-msg" role="status" aria-live="polite"></p>';
 }
 
@@ -238,7 +238,7 @@ export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, tow
   show('.rr-all-kind', still && stacks.length > 1 && n > 1, still ? t('summary.rp_all_kind', { rarity: standingWord({ rarity: st.kind }), count: whole(n) }) : '');
   show('.rr-all', still && wait.length > 1, t('summary.rp_all', { count: whole(wait.length) }));
   show('.is-next button', inked && wait.length > 0);
-  const why = loose && who && v.key !== 'no' ? wearBlock(who, p.base, slotOf(p), p.id) : '', wear = show('.rr-wear', loose && !!who && v.key !== 'no', who ? t('summary.rp_equip_on', { name: nameOf(who) }) : '');
+  const why = loose && who && v.key !== 'no' ? wearBlock(who, p.base, slotOf(p), p.id) : '', wear = show('.rr-wear', loose && !!who && v.key !== 'no', who ? t('bag.piece_wear_on', { name: nameOf(who) }) : '');
   if (why) prop(wear, 'disabled', true);
   attr(wear, 'title', why || null); attr(wear, 'data-off-why', why || null);
   show('.rr-store', loose, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));

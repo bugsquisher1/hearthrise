@@ -480,6 +480,7 @@ export const REFUSAL_WORDS = {
   'Read only': 'Tylko do odczytu',
   'Your tally is full. Finish or abandon a task first.': 'Masz komplet zleceń. Najpierw ukończ albo porzuć jedno.',
   'Tamsin\'s board is in town': 'Tablica Tamsin jest w mieście',
+  'Not on today\'s board': 'Nie ma na dzisiejszej tablicy',
   'Tamsin pays in town': 'Tamsin płaci w mieście',
   'No such task': 'Nie ma takiego zlecenia',
   'Task not held': 'Nie masz tego zlecenia',

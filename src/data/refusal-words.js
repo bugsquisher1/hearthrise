@@ -890,6 +890,7 @@ export const REFUSAL_WORDS = Object.freeze({
   weight_needed: 'Pick an armor weight first',
   tally_full: 'Your tally is full. Finish or abandon a task first.',
   tally_in_town: 'Tamsin\'s board is in town',
+  not_posted: 'Not on today\'s board',
   tally_pays_in_town: 'Tamsin pays in town',
   unknown_task: 'No such task',
   not_held: 'Task not held',

@@ -1654,7 +1654,7 @@
   },
   "hr_feature_switches": {
    "class": "operator_tunable",
-   "replay": 9,
+   "replay": 10,
    "wiped_at_cutover": false,
    "live_value": {
     "measured": "2026-11-14",
@@ -2468,17 +2468,17 @@
   },
   "hr_tally_materials": {
    "class": "seeded",
-   "replay": 34,
+   "replay": 52,
    "note": "Generated catalogue (2026-12-23-tally-catalogue.generated.sql from src/data/tally-tasks.js): each kill task's materials, Tamsin's pick once every piece of its ground is given. Rebuilt from repo, never restored."
   },
   "hr_tally_pieces": {
    "class": "seeded",
-   "replay": 123,
+   "replay": 135,
    "note": "Generated catalogue (2026-12-23-tally-catalogue.generated.sql, derived from the loot bands: the Scarce armour rows of each ground's monsters): every piece Tamsin can give on a ground, with its weight, slot and tier. Rebuilt from repo, never restored."
   },
   "hr_tally_tasks": {
    "class": "seeded",
-   "replay": 13,
+   "replay": 22,
    "note": "Generated catalogue (2026-12-23-tally-catalogue.generated.sql from src/data/tally-tasks.js TALLY_TASKS): each kill task's ground, monster, count and gold. UPSERTED; hero_tally_tasks references it. Rebuilt from repo, never restored."
   },
   "hr_tally_tiers": {

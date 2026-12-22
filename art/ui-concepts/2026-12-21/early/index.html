@@ -348,6 +348,8 @@ body.fix{overflow:auto}
   <div id="chat"></div>
   <div id="chatp"></div>
   <div id="hrep"></div>
+  <div id="recw"></div>
+  <div id="dguide"></div>
   <div id="tally2"></div>
 </div>
 <div id="rev"><button id="revT">Review</button><div id="bar">
@@ -1065,7 +1067,7 @@ function fit(){const st=$('stage'),n=st.clientWidth<=1500,s=st.clientHeight<=820
 
 const G={},SH={};
 async function world(){const cv=$('world'),x=cv.getContext('2d'),st=$('stage');
- G.early=await load(ROOT+'art/world/forest-floor/meadowbrook_ground.png');G.adv=await load(ROOT+'art/world/fell/hobbs_fell_ground.png');G.sewer=await load(ROOT+'art/world/sewer/sewer_ground.png');G.town=await load(ART+'early/town.png');G.glade=await load(ROOT+'art/world/glade-floor/mosslight_ground.png');SH.fk_brute=await sheet('art/world/heroes/outfit_brute');SH.fk_knight=await sheet('art/world/heroes/outfit_knight');SH.fk_dawn=await sheet('art/world/heroes/outfit_dawnward');SH.fk_coat=await sheet('art/world/heroes/outfit_sweeps_coat');SH.fk_axe=await sheet('art/world/heroes/outfit_berserker');SH.walking_vine=await sheet('art/world/glade/walking_vine');SH.glade_poacher=await sheet('art/world/glade/glade_poacher');SH.carrion_crow=await sheet('art/world/glade/carrion_crow');SH.slime=await sheet('art/world/hunt/slime');SH.culvert_bat=await sheet('art/world/hunt/culvert_bat');SH.cistern_spider=await sheet('art/world/hunt/cistern_spider');SH.rat_king=await sheet('art/world/hunt/rat_king');
+ G.early=await load(ROOT+'art/world/forest-floor/meadowbrook_ground.png');G.adv=await load(ROOT+'art/world/fell/hobbs_fell_ground.png');G.sewer=await load(ROOT+'art/world/sewer/sewer_ground.png');G.town=await load(ART+'early/town.png');G.glade=await load(ROOT+'art/world/glade-floor/mosslight_ground.png');SH.fk_brute=await sheet('art/world/heroes/outfit_brute');SH.fk_knight=await sheet('art/world/heroes/outfit_knight');SH.fk_dawn=await sheet('art/world/heroes/outfit_dawnward');SH.fk_coat=await sheet('art/world/heroes/outfit_sweeps_coat');SH.fk_axe=await sheet('art/world/heroes/outfit_berserker');SH.fk_sorc=await sheet('art/world/farheroes/outfit_sorcerer');SH.walking_vine=await sheet('art/world/glade/walking_vine');SH.glade_poacher=await sheet('art/world/glade/glade_poacher');SH.carrion_crow=await sheet('art/world/glade/carrion_crow');SH.slime=await sheet('art/world/hunt/slime');SH.culvert_bat=await sheet('art/world/hunt/culvert_bat');SH.cistern_spider=await sheet('art/world/hunt/cistern_spider');SH.rat_king=await sheet('art/world/hunt/rat_king');
  SH.rat=await sheet('art/world/hunt/rat');SH.camp_boar=await sheet('art/world/fellfolk/camp_boar');SH.ogre_bucker=await sheet('art/world/fellfolk/ogre_bucker');SH.ogre_hurler=await sheet('art/world/fellfolk/ogre_hurler');SH.pitch_pine=await sheet('art/world/fellfolk/pitch_pine');SH.foreman_hobb=await sheet('art/world/fellfolk/foreman_hobb');
  const icons={};for(const k in ITEMS)icons[k]=await load(IC(ITEMS[k][0]));const t0=performance.now();let last=t0;
  let X0=0,Y0=0;const B=(X,Y,W,H,c)=>{x.fillStyle=c;x.fillRect(Math.round(X0+X),Math.round(Y0+Y),W,H)};
@@ -1123,6 +1125,8 @@ async function world(){const cv=$('world'),x=cv.getContext('2d'),st=$('stage');
 <script src="seal.js"></script>
 <script src="returns.js"></script>
 <script src="town.js"></script>
+<script src="recruit.js"></script>
+<script src="depth.js"></script>
 <script src="early.js"></script>
 <script src="more.js"></script>
 </body></html>

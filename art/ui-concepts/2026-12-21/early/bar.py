@@ -13,6 +13,8 @@ else:
         if re.search(r'(?:^|[;{}\s])(?:let|const|function)\s+%s\b' % n, mine) or re.search(r'(?:let|const) [^;=]*=[^;]*,%s=' % n, mine): js = re.sub(r'(?<![\w.\'])%s\b(?!:)' % n, n + '_b', js); print('renamed', n)
     a = 'applyParty=function(){SC.awayH=[];SC.recruits=false};'; assert a in js; js = js.replace(a, 'const applyParty_b=applyParty;applyParty=function(){SC.awayH=[];applyParty_b()};')
     a = 'n[1]>h.lv?'; assert a in js; js = js.replace(a, 'n[1]>(h.sk||h.lv)?')
-    for a, b in (('left=n-h.lv', 'left=n-(h.sk||h.lv)'), ("' Level',h.lv)", "' Level',h.sk||h.lv)")): assert js.count(a) == 1; js = js.replace(a, b)
+    for a, b in (('left=n-h.lv', 'left=n-(h.sk||h.lv)'), ("' Level',h.lv)", "' Level',h.sk||h.lv)"),
+        # attacks follow the role, so a recruit given another weapon fights with it
+        ("if(h.k==='tamsin'){if(r&&", "if(h.role==='Ranger'){if(r&&"), ("else if(h.k==='maela'){fx.push({k:'bolt'", "else if(/Healer|Mage/.test(h.role)){fx.push({k:'bolt'")): assert a in js; js = js.replace(a, b)
     open(os.path.join(here, 'bar.js'), 'w').write('/* Made by bar.py from ' + D + ' at ' + REF + ' (the approved bar, version A). Do not edit. */\n' + js)
     open(os.path.join(here, 'bar.css'), 'w').write(rd('bar.css').decode() + rd('early.css').decode())

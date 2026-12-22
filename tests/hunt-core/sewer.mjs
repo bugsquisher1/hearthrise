@@ -1675,7 +1675,7 @@ const cases = {
     if (at < 0 || onIds[at - 1] !== 'first_level') return 'with the Roads on, the Talent point does not follow Level 2: ' + onIds.join(' > ');
     if (onIds.filter((x) => x !== 'talent_point').join() !== off.join()) return 'the Roads on moves the rest of the first hour: ' + onIds.join(' > ') + ' vs ' + off.join(' > ');
     const tp = on[at].card;
-    if (tp.title !== 'Talent Point' || tp.text !== 'Open Talents and spend Talent Points.' || M.tut.coachWindow(tp) !== 'character' || M.tut.coachTab(tp) !== 'talents') return 'the Talent card reads ' + JSON.stringify(tp && [tp.title, tp.text, tp.anchor]);
+    if (tp.title !== 'Talent Point' || tp.text !== 'View Talents and spend Talent Points.' || M.tut.coachWindow(tp) !== 'character' || M.tut.coachTab(tp) !== 'talents') return 'the Talent card reads ' + JSON.stringify(tp && [tp.title, tp.text, tp.anchor]);
     if (off.includes('talent_point')) return 'with the Roads off a Talent card comes';
     /* THE COMPANY: Level 5 in town, the recruits joined, the party made one invite at a time (played 2026-11-23: done on the first invite) */
     const floor = M.HUNTS.millrace_sewer.band[0];
@@ -1981,7 +1981,7 @@ const cases = {
     if (inserts !== 2 || !node || !/:new$/.test(node.key)) return 'the hunt bar did not redraw the coach on a new card (' + inserts + ' draws, ' + (node && node.key) + ')';
     press(cs, 'coach-open');
     const open = draw(cs);
-    if (open.includes('is-min') || open.includes('hs-coach-new') || !open.includes('Combat is automatic and continues')) return 'opened, the coach is not its full text: ' + open;
+    if (open.includes('is-min') || open.includes('hs-coach-new') || !open.includes('Combat is automatic, even with the game closed.')) return 'opened, the coach is not its full text: ' + open;
     press(cs, 'coach-min');
     if (draw(cs).includes('hs-coach-new')) return 'opening did not clear the mark';
     placeCoach(bar, draw(cs));
@@ -2440,8 +2440,9 @@ const cases = {
     if (L.noteCoachSight(ctxOf(s2, null, 60000), fs, true)) return 'a Got it card was marked read on sight';
 
     /* FOLDED NEVER STICKS (Tyler 2026-10-28, "Your hero just drank" sat folded forever): a folded read-on-sight card is
-       on screen as its tab and is read there; folded or open, a card a read finishes (Got it too) has a close that
-       records the read; a card the server finishes has no close (its done is the server's) */
+       on screen as its tab and is read there; a card a read finishes has a way out that records the read: folded, its
+       close; open, Got it, its one way out (iron play-test P2-7: the cross is the folded tab's alone); a card the server
+       finishes has no close (its done is the server's) */
     const drink = M.tut.HUNT_TUTORIAL.find((r) => r.id === 'first_drink');
     const sf = hero(town(), { read: [], min: true, seen: 'first_drink' });
     const tab = L.coachHtml(sf, drink);
@@ -2452,7 +2453,9 @@ const cases = {
     if (!L.noteCoachSight(ctxOf(sf, null, L.readMs(drink) + 1), drink, L.coachOnScreen([dom], drink))) return 'a folded read-on-sight card was not read on its tab';
     for (const [c, open] of [[drink, false], [drink, true], [fs, false], [fs, true]]) {
       const x = hero(town(), open ? { read: [] } : { read: [], min: true, seen: c.id });
-      if (!L.coachHtml(x, c).includes('data-hs-act="coach-close"')) return (open ? 'open ' : 'folded ') + c.id + ' has no close';
+      const h = L.coachHtml(x, c);
+      if (open ? !h.includes('data-hs-act="coach-got"') || h.includes('data-hs-act="coach-close"') : !h.includes('data-hs-act="coach-close"'))
+        return (open ? 'open ' + c.id + ' has no Got it, or a second close' : 'folded ' + c.id + ' has no close');
     }
     /* the close press on the card the coach holds records its read; folded stays folded */
     const fx = { character: hero(g.record.data, { read: KNOWN.filter((x) => x !== 'styles'), min: true }), account: null, wm: { openIds: () => [], isOpen: () => false } };
@@ -2954,6 +2957,9 @@ const mutants = [
     edits: [['src/shell/launcher-coach.js', 'default: return (card.hooks || []).slice().reverse();', 'default: return (card.hooks || []).slice();']] },
   { name: 'the Blessing cards still point at the old Services window', case: 'tutorial-shell-facts',
     edits: [['src/data/hunt-tutorial.js', "'shop', true, 'services'),", "'services', true),"]] },
+  /* iron play-test P2-7: an open card's one way out is Got it; the cross is the folded tab's alone */
+  { name: 'an open card draws the cross beside Got it again', case: 'tutorial-shell-facts',
+    edits: [['src/shell/launcher-coach.js', `esc(t('coach.minimize')) + '"></button><b>'`, `esc(t('coach.minimize')) + '"></button>' + close + '<b>'`]] },
 ];
 
 /* fixtures/h1.js `plant`, widened to the world engine and its manifests (the map cases read them):

@@ -64,7 +64,8 @@ try {
   await page.waitForFunction(() => { const c = document.querySelector('.hero-preview'); return c && c.getContext('2d').getImageData(96, 96, 1, 1) && c.toDataURL().length > 2000; }, null, { timeout: 15000 });
   await page.waitForTimeout(600);
   const hash = (q) => page.evaluate((s) => document.querySelector(s).toDataURL(), q);
-  const note = await page.evaluate(() => document.querySelector('.hero-note').textContent);
+  /* the outfit row's value (a label/value row, CLAUDE.md §11: hero-create.js startRowsHtml) */
+  const note = await page.evaluate(() => document.querySelector('.hero-note dd').textContent);
   /* before a pick the outfit is the weapon's to set, so none is named (audit 2026-11-29 R-20) */
   const startLine = t('heroes.create_start_none');
   step('CW-2 the step names no outfit before a weapon is picked', note === startLine && !note.includes(OUTFIT_ROWS[START_OUTFIT].label), note + ' vs ' + startLine);

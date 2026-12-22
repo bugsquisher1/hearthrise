@@ -1,0 +1,43 @@
+// src/data/text/roster.js — THE HEROES WINDOW'S OWN WORDS UNDER ?ui=iron (src/shell/windows/characters-iron.js): one row a hero, then the picked
+// hero's Hero, Rename and Alerts tabs. Read by t('roster.<key>'); the words both interfaces share stay in heroes.js.
+
+export const ROSTER_TEXT = Object.freeze({
+  /* THE COMMAND CENTRE UNDER ?ui=iron (src/shell/windows/characters-iron.js): one row a hero, then the picked hero's Hero, Rename and Alerts tabs. */
+  tab_hero: 'Hero',
+  tab_rename: 'Rename',
+  tab_alerts: 'Alerts',
+  sec_status: 'Status',
+  sec_vitals: 'Vitals',
+  sec_confirm: 'Confirm Rename',
+  row_activity: 'Activity',
+  row_ready: 'Readiness',
+  row_hunted: 'Time Hunted',
+  row_left: 'Time Left',
+  row_party: 'Party',
+  row_party_size: 'Party Size',
+  row_stash: 'Inventory Value',
+  row_price: 'Price',
+  price_free: 'Free',
+  row_limit: 'Rename Limit',
+  row_limit_v: '1 per day',
+  row_length: 'Name Length',
+  row_old: 'Current Name',
+  /* {left} what is left of the job or {time} what the hunt has run, beside the hero's row */
+  job_left: '{left} left',
+  time_hunted: '{time} hunted',
+  stamina_bar: 'Stamina {time}',
+  confirm_q: 'Rename {name} to {typed} for {price}?',
+  recruits_go: { one: 'Recruit 1 Hero', other: 'Recruit {count} Heroes' },
+  view_tip: 'Switches the view to this hero while the others stay active.',
+  view_sheet: 'View Character',
+  alert_count: { one: '1 Alert', other: '{count} Alerts' },
+  alerts_none: 'No Alerts',
+  alert_now: 'Now',
+  alert_ago: '{time} ago',
+  alerts_read: 'Mark All Read',
+  foot_heroes: 'Heroes',
+  foot_party: 'In a Party',
+  foot_hunting: 'Hunting',
+  foot_working: 'Working',
+  foot_gold: 'Shared Gold',
+});

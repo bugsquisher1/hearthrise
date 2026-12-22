@@ -5,6 +5,7 @@ import { CLAN } from './clan.js';
 import { FARM } from './farm.js';
 import { HEARTH } from './hearth.js';
 import { CARRY } from './carry.js';
+import { ROSTER } from './roster.js';
 import { SINKS } from './sinks.js';
 import { TALENTS } from './talents.js';
 import { TALLY } from './tally.js';
@@ -94,6 +95,7 @@ const SURFACES = {
   farm: FARM,
   hearth: HEARTH,
   carry: CARRY,
+  roster: ROSTER,
   sinks: SINKS,
   talents: TALENTS,
   tally: TALLY,

@@ -1306,47 +1306,6 @@
 :root[data-ui="iron"] .mf-book .mf-note { color: var(--m-ink-2); }
 :root[data-ui="iron"] .hs-win[data-hs-win="monster"] .hs-win-body { display: flex; flex-direction: column; overflow: hidden; }
 
-/* Heroes (characters.js): one row per hero in a list well, role glyph, name with Level and state, three thin gauges, View at right; the
-   recruit press reads as a form; the parties count and the alert settings sit under the list as labelled rows. */
-:root[data-ui="iron"] .hw-command { display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-command .hw-ledger-head { margin: 0; padding-bottom: var(--m-ap); font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em;
-  color: var(--m-bronze-3); border-bottom: calc(.5 * var(--m-ap)) solid var(--m-iron-1); }
-:root[data-ui="iron"] .hw-command .hw-ledger-head::after { display: none; }
-:root[data-ui="iron"] .hw-chars.m-list-well { padding: var(--m-ap) calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-char { display: grid; grid-template-columns: calc(16 * var(--m-ap)) minmax(0, 1fr) calc(44 * var(--m-ap)); gap: calc(4 * var(--m-ap));
-  align-items: center; padding: calc(3 * var(--m-ap)) calc(2 * var(--m-ap)); border-top: 0; }
-:root[data-ui="iron"] .hw-char + .hw-char { box-shadow: inset 0 calc(.5 * var(--m-ap)) 0 var(--m-void); }
-:root[data-ui="iron"] .hw-char.is-shown { background: var(--m-raised); box-shadow: inset calc(var(--m-ap)) 0 0 var(--m-bronze-2); }
-:root[data-ui="iron"] .hw-char .hw-roleglyph { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-char.is-shown .hw-roleglyph { color: var(--m-bronze-3); }
-:root[data-ui="iron"] .hw-char-main { gap: calc(1.5 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-char-name { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--m-bone-1); }
-:root[data-ui="iron"] .hw-char-doing { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-char-gauges { gap: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-char-gauges .hh-gauge { height: calc(7 * var(--m-ap)); background: var(--m-void); border: 0; border-radius: 0; box-shadow: inset 0 0 0 calc(.5 * var(--m-ap)) var(--m-iron-1); }
-:root[data-ui="iron"] .hw-char-gauges .hh-gauge-text { font: 600 var(--t-small) var(--f-ui); line-height: calc(7 * var(--m-ap)); color: var(--m-bone-1); text-shadow: 0 1px 0 var(--m-void); }
-:root[data-ui="iron"] .hw-char-gauges .is-hp .hh-gauge-fill { background: var(--m-blood-1); }
-:root[data-ui="iron"] .hw-char-gauges .is-mana .hh-gauge-fill { background: var(--m-water-1); }
-:root[data-ui="iron"] .hw-char-gauges .is-stamina .hh-gauge-fill { background: var(--m-leaf-3); }
-:root[data-ui="iron"] .hw-char-facts { gap: 0 calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-char-ready { color: var(--m-leaf-4); }
-:root[data-ui="iron"] .hw-char-ready.is-short { color: var(--m-torch-0); font-weight: 700; }
-:root[data-ui="iron"] .hw-char-do { gap: calc(1.5 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-char-do .hh-tool { width: 100%; }
-:root[data-ui="iron"] .hw-parties-line { white-space: pre-line; margin: 0; font: 500 var(--t-small)/1.5 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-parties-line::first-line { font: 600 var(--t-body)/1.5 var(--f-ui); color: var(--m-bone-1); }
-:root[data-ui="iron"] .hw-recruits { display: flex; flex-direction: column; gap: calc(2 * var(--m-ap)); margin: 0; }
-:root[data-ui="iron"] .hw-recruits[hidden] { display: none; }
-:root[data-ui="iron"] .hw-recruits-lead { margin: 0; font: 600 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-1); }
-:root[data-ui="iron"] .hw-recruits-list { gap: calc(2 * var(--m-ap)); margin: 0; }
-:root[data-ui="iron"] .hw-recruit-job small { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hw-recruits-guide { border-left-color: var(--m-bronze-2); background: var(--m-body); font: 500 var(--t-small)/1.45 var(--f-ui); color: var(--m-bone-0); }
-:root[data-ui="iron"] .hw-recruits-guide li::marker { color: var(--m-bronze-2); }
-:root[data-ui="iron"] .hw-recruits-do { background: none; }
-:root[data-ui="iron"] .hw-alertset > summary { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); text-decoration: none; }
-:root[data-ui="iron"] .hw-alert-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(8 * var(--m-ap)); padding: 0; list-style: none;
-  font: 500 var(--t-body)/1.6 var(--f-ui); color: var(--m-bone-0); }
-
 /* ══ IRON · rest — lane 7: every window not redrawn (frame and wording only). Only this lane writes between this line and the next IRON mark. ══ */
 /* CONFIGURE ACTION (play-test 2026-12-21 P2-18): no copy of the pick above the column heads; the pick's row is marked in the list and the
    detail beside it names it, so the heads stand at the top */

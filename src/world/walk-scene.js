@@ -90,6 +90,7 @@ export function createWalkScene(map, o) {
       const { anim, age } = walkClip(o.sprites[heroId], at, steer.restMs(now), pickFacing);
       return {
         hero: { id: heroId, dye: o.heroDye ? o.heroDye() : null, glow: o.heroGlow ? o.heroGlow() : null, x: hx, y: hy, dir: at.dir, diag: at.diag, anim, age,
+          riding: at.moving && !!at.far,   // the party behind it mounts and dismounts with it (party-follow.js)
           ride: map.kind === 'town' && o.heroMount ? rideOf(o.heroMount(), at) : null },
         camera: f ? { x: hx + (f[0] - hx) * CAMERA_LEAN, y: hy + (f[1] - hy) * CAMERA_LEAN } : null,
         units, bubbles: [], props: o.props && o.props.length ? props.concat(o.props) : props,

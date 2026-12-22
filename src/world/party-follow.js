@@ -85,7 +85,7 @@ export function createPartyFollow() {
   return {
     /**
      * @param {object} map  the compiled town or home map
-     * @param {{x: number, y: number, dir: string}} lead  the viewed hero as drawn
+     * @param {{x: number, y: number, dir: string, riding?: boolean}} lead  the viewed hero as drawn
      * @param {{key: string, id: string, dye?: any, glow?: any, mount?: string|null, plate?: object, ref?: object}[]} bodies  the followers' looks, in seat order
      * @param {object} sprites  the map's sprite book (the walk clip's length)
      * @param {number} now  ms
@@ -105,10 +105,11 @@ export function createPartyFollow() {
         else if (f.goal[0] !== to[0] || f.goal[1] !== to[1]) { f.goal = to; f.steer.walkTo(to, now, false); }
         const at = f.steer.step(now);
         const { anim, age } = walkClip(sprites[b.id], at, f.steer.restMs(now), pickFacing);
-        /* standing, a follower faces the way the party faces */
+        /* standing, a follower faces the way the party faces; it rides for as long as its lead's walk, so a turn's short pause never
+           drops it off its mount for a blink */
         units.push({ id: b.id, x: onPixel(at.x), y: onPixel(at.y), dir: at.moving ? at.dir : lead.dir, diag: at.moving ? at.diag : null, anim, age,
           dye: b.dye == null ? null : b.dye, glow: b.glow == null ? null : b.glow, plate: b.plate || null, ref: b.ref || null, party: true,
-          ride: map.kind === 'town' ? rideOf(b.mount, at) : null });
+          ride: map.kind === 'town' ? rideOf(b.mount, lead.riding ? { ...at, moving: true, far: true } : at) : null });
       });
       for (const k of Array.from(feet.keys())) if (!live.has(k)) feet.delete(k);
       return units;

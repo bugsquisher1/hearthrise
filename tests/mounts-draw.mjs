@@ -13,6 +13,7 @@
 //
 //   MD-RIDE   your hero, a walker and a party follower each ride the mount they are given while they walk: animal, hero, animal's head
 //   MD-STOP   the frame it stops, and on a step of one tile, the hero is on foot
+//   MD-ONE    a party follower gets on with its lead and off when it stops, once each, turns and all
 //   MD-TOWN   on a hunt's or a home's map a unit that says it rides composes to exactly the list it composes to on foot
 //   MD-ART    every mount of src/data/mounts.js has its two sprites in the mount set, a seat for all eight facings and every walk frame, and
 //             no pixel under its feet; the set lists exactly its manifest
@@ -33,9 +34,9 @@ const manifest = (set) => JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas
 /** The rules, over the modules under `base`. Returns the broken ones. */
 async function run(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  const [{ composeFrame }, { createBook }, walk, town, follow, { createWornSets }, sets, mounts, { MOUNT_SEATS }, { RIDER_CUT }] = await Promise.all([
+  const [{ composeFrame }, { createBook }, walk, town, follow, { createWornSets }, sets, mounts, { MOUNT_SEATS }, { RIDER_CUT }, { createSteer }] = await Promise.all([
     imp('src/world/core/compose.js'), imp('src/world/core/book.js'), imp('src/world/walk-scene.js'), imp('src/world/town-scene.js'), imp('src/world/party-follow.js'),
-    imp('src/world/worn-sets.js'), imp('src/data/world/atlas-sets.js'), imp('src/data/mounts.js'), imp('src/data/world/mount-seats.js'), imp('src/world/core/riding.js')]);
+    imp('src/world/worn-sets.js'), imp('src/data/world/atlas-sets.js'), imp('src/data/mounts.js'), imp('src/data/world/mount-seats.js'), imp('src/world/core/riding.js'), imp('src/world/steer-local.js')]);
   const bad = [];
   const ok = (rule, cond, msg) => { if (!cond) bad.push(rule + '  ' + msg); };
   const book = createBook({ heroes: manifest('heroes'), farheroes: manifest('farheroes'), mounts: manifest('mounts') });
@@ -78,6 +79,17 @@ async function run(base) {
   pf.frame(map, { x: 10, y: 14, dir: 's' }, body, book.sprites, T0 + 10);
   const f1 = pf.frame(map, { x: 10, y: 14, dir: 's' }, body, book.sprites, at(2.5));
   ok('MD-RIDE', drawn(compose('town', null, f1)) === TRIO('outfit_knight', B), 'a party follower walking draws ' + drawn(compose('town', null, f1)));
+  /* the party mounts and dismounts as one: over a walk with a turn, a follower gets on once and off once */
+  const pt = follow.createPartyFollow(), lead = createSteer(map, [10, 10]), three = ['a:1', 'a:2', 'a:3'].map((key) => ({ key, id: 'outfit_knight', mount: B }));
+  const turns = [0, 0, 0], was = [false, false, false], goals = [[15, 12], [15, 18]];
+  let dir = 's', now = T0;
+  for (let i = 0; i < 700; i++, now += 16) {
+    let l = lead.step(now);
+    if (!l.moving && goals.length && i > 5) { lead.walkTo(goals.shift(), now, false); l = lead.step(now); }
+    if (l.moving) dir = l.dir;
+    pt.frame(map, { x: l.x, y: l.y, dir, riding: l.moving && l.far }, three, book.sprites, now).forEach((u, k) => { if (!!u.ride !== was[k]) { was[k] = !was[k]; turns[k]++; } });
+  }
+  ok('MD-ONE', turns.join() === '2,2,2' && !was.includes(true), 'over one walk with a turn the followers got on or off ' + turns.join() + ' times, want 2 each');
   const home = mapOf('home'), ph = follow.createPartyFollow();
   ph.frame(home, { x: 10, y: 10, dir: 's' }, body, book.sprites, T0); ph.frame(home, { x: 10, y: 14, dir: 's' }, body, book.sprites, T0 + 10);
   ok('MD-TOWN', !ph.frame(home, { x: 10, y: 14, dir: 's' }, body, book.sprites, at(2.5))[0].ride, 'a follower at home rides');
@@ -137,9 +149,10 @@ async function run(base) {
 const MUTANTS = [
   ['a hunt draws a rider', 'src/world/core/compose.js', "map.kind === 'town' && u.ride", 'u.ride', 'MD-TOWN'],
   ['a hero at home rides', 'src/world/walk-scene.js', "map.kind === 'town' && o.heroMount", 'o.heroMount', 'MD-TOWN'],
-  ['a follower at home rides', 'src/world/party-follow.js', "map.kind === 'town' ? rideOf(b.mount, at) : null", 'rideOf(b.mount, at)', 'MD-TOWN'],
+  ['a follower at home rides', 'src/world/party-follow.js', "ride: map.kind === 'town' ? rideOf(", 'ride: true ? rideOf(', 'MD-TOWN'],
   ['a standing hero rides', 'src/world/core/riding.js', 'id && at.moving && at.far', 'id && (at.moving ? at.far : true)', 'MD-STOP'],
   ['a one-tile step mounts up', 'src/world/core/riding.js', 'at.moving && at.far', 'at.moving', 'MD-STOP'],
+  ['a follower drops off its mount at a turn', 'src/world/party-follow.js', 'lead.riding ? ', 'false ? ', 'MD-ONE'],
   ['the walkers never ride', 'src/world/town-scene.js', 'ride: rideOf(p.w.mount, at)', 'ride: null', 'MD-RIDE'],
   ['the head is not drawn over the rider', 'src/world/core/compose.js', "if (art) place(over", "if (false) place(over", 'MD-RIDE'],
   ['the hero rides before the art lands', 'src/world/worn-sets.js', 'u.ride && !landed.has(set)', 'u.ride && false', 'MD-LAZY'],

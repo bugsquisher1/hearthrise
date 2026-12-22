@@ -2503,7 +2503,9 @@ async function workOffPress(page, tag, fails) {
 }
 
 /* ── PH-43 ── Every placeholder a page shows fits its box whole (QA pass 14: "3 to 20 letters or num" at 844x390, "Message everyo" at 1024x768),
-   measured in the box's own font; a placeholder the page hides (the phone bag's, beside its kinds) is none. */
+   measured in the box's own font; a placeholder the page hides (the phone bag's, beside its kinds) is none.
+   The room is the border box less its borders and padding: Chrome 158 (Chromium build 1243) reports a text field's clientWidth without its padding, so
+   clientWidth less the padding took the padding twice (the Clan tag and Chat read cut on a phone with room to spare). */
 const PLACEHOLDERS_CUT = () => {
   const c = document.createElement('canvas').getContext('2d');
   return Array.from(document.querySelectorAll('input[placeholder]')).filter((e) => e.getClientRects().length && e.offsetWidth && e.placeholder
@@ -2511,7 +2513,7 @@ const PLACEHOLDERS_CUT = () => {
     const s = getComputedStyle(e), p = getComputedStyle(e, '::placeholder');
     c.font = p.fontStyle + ' ' + p.fontWeight + ' ' + p.fontSize + ' ' + p.fontFamily;
     const words = p.textTransform === 'uppercase' ? e.placeholder.toUpperCase() : e.placeholder;
-    return { box: e.className, words: e.placeholder, room: Math.floor(e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), need: Math.ceil(c.measureText(words).width) };
+    return { box: e.className, words: e.placeholder, room: Math.floor(e.offsetWidth - ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((n, k) => n + parseFloat(s[k]), 0)), need: Math.ceil(c.measureText(words).width) };
   }).filter((x) => x.need > x.room);
 };
 async function placeholdersFit(page, tag, where, fails) {

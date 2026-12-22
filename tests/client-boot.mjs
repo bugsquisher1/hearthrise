@@ -403,11 +403,17 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       for (const [tag, file] of [['a file of the entry\'s graph', 'src/app/legal-reader.js'], ['a classic script', 'src/vendor/supabase-js-']]) {
         const s = await fresh();
         const docs = docsOf(s.page);
-        let hits = 0;
-        await s.page.route(FAILS(file), (r) => (++hits === 1 ? answer503(r) : r.fallback()));
+        let hits = 0, healed = false;
+        /* Chrome 158 (Chromium build 1243) asks again for a module whose preload failed (build 1234, Playwright's pin, keeps the failure in the module map): the page's import got
+           the file in the same document, so the page needed no reload and must take none (want 1); a file only a new load can bring, 2 */
+        await s.page.route(FAILS(file), (r) => { if (++hits > 1 && docs.n === 1) healed = true; return hits === 1 ? answer503(r) : r.fallback(); });
         await s.page.goto(base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
         if (!(await atSignIn(s.page))) fails.push('B-19 [' + tag + '] one 503 on ' + file + ' stopped the page: ' + JSON.stringify((await s.page.evaluate(() => document.body.innerText)).slice(0, 120)));
-        else if (docs.n !== 2) fails.push('B-19 [' + tag + '] the page took ' + docs.n + ' document load(s), want 2');
+        else {
+          if (healed) await s.page.waitForTimeout(1500);   // past the first reload's pause (load-shell.js RETRY_PAUSES): none may come under the player
+          const want = healed ? 1 : 2;
+          if (docs.n !== want) fails.push('B-19 [' + tag + '] the page took ' + docs.n + ' document load(s), want ' + want);
+        }
         if (!hits) fails.push('B-19 [' + tag + '] CONTROL: the route never answered');
         await s.ctx.close();
       }

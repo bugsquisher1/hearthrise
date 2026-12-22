@@ -572,6 +572,9 @@ async function planRules(base) {
     if (told({ est: pays }) !== '') bad('an estimate stands beside the ground', told({ est: pays }));
     if (told({ est: pays, best: 4321 }) !== 'f_best=4,321 XP/h') bad('the best recorded hour reads', told({ est: pays, best: 4321 }));
     if (told({ best: 0 }) !== '' || told({ best: null }) !== '') bad('a missing record says something', [told({ best: 0 }), told({ best: null })]);
+    /* ...and each ground's plaque says the hero's best recorded hour (hunt-list.js bestLine over the server's hunt_bests), never the server's estimate */
+    { const src = readFileSync(join(base, 'src/shell/windows/hunts-iron.js'), 'utf8');
+      if (/estimateOf/.test(src) || !src.includes("text(li.querySelector('.hw-hunt-pay'), bestLine(bests, r.hunt) || '')")) bad('a plaque reads an estimate, or not the best recorded hour', 'hunts-iron.js'); }
     /* the guide's voice under the switch (play-through 2026-12-22): the Level XP share is a row of the Party block with its rule in the tooltip,
        never "Hale's Level XP share: 36% (far under Level 25)" over it; the party's warning says it was told, and the press says Enter Anyway */
     { const moss = all.find((x) => x.hunt === 'mosslight_glade'), duo = { me: 0, isLeader: true, seats: [{ seat: 0, name: 'Marlow', level: 25 }, { seat: 1, name: 'Hale', level: 10 }] };
@@ -1954,6 +1957,7 @@ const MUTANTS = [
   ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchTabs, packLine } from', 'patchTabs } from'],
   ['plans: AW-27H Steady reads a death', 'src/shell/windows/hunt-facts.js', "const safe = (risk) => risk === 'careful' || risk === 'steady';", "const safe = (risk) => risk === 'careful';"],
   ['plans: AW-27H a Blessing leaves the skill loss whole', 'src/shell/windows/hunt-facts.js', 'LOSS_PCT * (1000 - least) / 100', 'LOSS_PCT * 1000 / 100'],
+  ['plans: AW-27H a plaque reads the estimate again', 'src/shell/windows/hunts-iron.js', "bestLine(bests, r.hunt) || ''", "(estimateOf(cs, r.hunt) || {}).xp || ''"],
   ['plans: AW-27H an estimate stands beside the ground again', 'src/shell/windows/hunt-facts.js', "  const hunting = Number.isInteger(v.best) && v.best > 0 ?", "  const hunting = v.est ? [['hunts.f_best', String(v.est.xp), '']] : Number.isInteger(v.best) && v.best > 0 ?"],
   ['plans: AW-27H Equipment lists the materials', 'src/shell/hunt-ground-facts.js', "(d.band === 'scarce') !== gear || ", ''],
   ['plans: AW-27 a club hero is warned about another weapon', 'src/shell/hunt-go.js', 'if (moveOffWeapon(s.discipline, a.id)) return null;', ''],

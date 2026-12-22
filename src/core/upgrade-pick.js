@@ -178,7 +178,11 @@ const xpOf = (skills) => Object.fromEntries(Object.entries(skills || {}).map(([k
 function numbersOf(worn, level, set = true, skills = null) {
   const { eq, setBonus, profile } = loadoutOf(worn, ITEMS);
   const at = preyAt(level), xp = xpOf(skills), prey = {};
-  for (const c of Object.keys(at)) prey[c] = at[c].map((id) => { const r = playerCombatRolls(MONSTERS[id], { equipment: worn, items: ITEMS, eq, profile, setBonus: null, skills: xp }); const bane = (r.weak && r.weak.baneMult) || 1; return (r.accuracy * r.maxHit * (1 + banePctOf(bane) / 100)) / bane; });
+  for (const c of Object.keys(at)) {
+    /* the bane goes on the blow here: the largest hit is a whole number, so +7% rounded away */
+    const more = 1 + banePctOf(baneMultFor(c, eq.bane)) / 100;
+    prey[c] = at[c].map((id) => { const r = playerCombatRolls(MONSTERS[id], { equipment: worn, items: ITEMS, eq: { ...eq, bane: null }, profile, setBonus: null, skills: xp }); return r.accuracy * r.maxHit * more; });
+  }
   let acc = 0, dmg = 0;
   for (const id of Object.values(worn)) {
     const it = ITEMS[id];

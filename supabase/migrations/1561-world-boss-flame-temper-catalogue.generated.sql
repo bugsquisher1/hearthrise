@@ -13,7 +13,7 @@
 --   hr_temper_kits (8 rows, lane/tp-server-1: the Temper kit a band, 21 D-14; a band with no row, or whose kit is no hr_items row
 --     yet, is refused kits_owed, never sold for gold alone). hr_temper_rules.kit_item, 1063's one kit column, is no longer written: it
 --     stays a null column with no reader while 1063-flame-temper-catalogue.generated.sql (STAGED) is in the replay, since that file writes it.
---   hr_item_levels (1083 gear rows: the iL a scale ground's drop carries, else its Level requirement)
+--   hr_item_levels (1085 gear rows: the iL a scale ground's drop carries, else its Level requirement)
 --   hr_imbue_rules (10 rows), hr_imbue_levers (1 row), hr_loot_rules (1 row), hr_carry_rules (1 row)
 --     hr_imbue_levers.ramp_level has no reader once 1078-imbue-fee-timer.sql lands (the fee reads the band, 21 D-19). It stays, written,
 --     while 1063-flame-temper-catalogue.generated.sql (STAGED) is in the replay: that file's insert names it (not null) and its piece and
@@ -706,6 +706,7 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('ember_warhammer_heavy', 100),
   ('ember_warhammer_true', 100),
   ('fang_studs', 20),
+  ('farmhouse_crook', 0),
   ('ferrymans_bow', 60),
   ('fire_tenders_cap', 100),
   ('first_keepers_staff', 120),
@@ -1204,6 +1205,7 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('warlock_pants_reinforced', 60),
   ('warlords_torc', 60),
   ('washerwomans_slippers', 20),
+  ('wasp_sting', 0),
   ('watchknight_belt', 80),
   ('watchknight_body', 80),
   ('watchknight_boots', 80),
@@ -1616,7 +1618,7 @@ do $mig$
 declare v_r record; v_j jsonb; v_t text;
 begin
   if (select count(*) from public.hr_flame_levels) <> 99 or (select count(*) from public.hr_flame_fuel) <> 6
-     or (select count(*) from public.hr_temper_slots) <> 13 or (select count(*) from public.hr_item_levels) <> 1083
+     or (select count(*) from public.hr_temper_slots) <> 13 or (select count(*) from public.hr_item_levels) <> 1085
      or (select count(*) from public.hr_imbue_rules) <> 10 or (select sum(slot_pm) from public.hr_temper_slots) <> 1000
      or (select count(*) from public.hr_temper_kits) <> 8 then
     raise exception 'VERIFY(a): a catalogue table is not the data''s'; end if;
@@ -2103,5 +2105,5 @@ begin
   if has_function_privilege('authenticated', 'public.hr_temper_kit_at(integer)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_imbue_wearable(integer,integer)', 'execute') then
     raise exception 'VERIFY(r): a client role runs the kit or band-lock twin'; end if;
-  raise notice 'gen-flame-temper: 99 Flame Levels, 6 fuels, 13 Temper slots, 8 Temper kits, 1083 item Levels, 10 imbuements; every twin pinned; all green';
+  raise notice 'gen-flame-temper: 99 Flame Levels, 6 fuels, 13 Temper slots, 8 Temper kits, 1085 item Levels, 10 imbuements; every twin pinned; all green';
 end $mig$;

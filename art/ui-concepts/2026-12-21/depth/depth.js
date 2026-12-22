@@ -44,16 +44,21 @@ function depthScene(wpx,o){const w=Math.floor(wpx/2),h=o.short?64:70,c=el('canva
  if(o.sprite)[1,2,3].forEach(i=>{const r=R[i],s=rimmed(o.sprite,[null,null,'#8a4a22','#ff8a3a'][i]),mid=(r.x+step+r.e-(i===1?6:12))/2,X=Math.round(Math.max(r.x+3,mid-s.width/2)),Y=r.f-s.height+(i>1?1:0);x.globalAlpha=.45;P('#000',X+3,r.f-1,s.width-6,2);x.globalAlpha=1;
   const lo=Math.max(top(i)+2,Y),cut=lo-Y;x.drawImage(s,0,cut,s.width,s.height-cut,X,lo,s.width,s.height-cut)});
  return c}
-function depthBar(wpx,o){const w=Math.floor(wpx/2),g=Math.floor(w/DEPTHS),W=g*DEPTHS,c=el('canvas','dbar');const top=o.deep?8:0,h=top+9;c.width=W;c.height=h;c.style.width=W*2+'px';c.style.height=h*2+'px';const x=c.getContext('2d');const P=(col,X,Y,A,B)=>{x.fillStyle=col;x.fillRect(X,Y,A||1,B||1)};
- for(let i=0;i<DEPTHS;i++){const X=i*g,d=i+1,key=d===1||d===10||d===20,Y=top;P('#050607',X,Y,g,9);P(key?'#8f7445':'#3a4048',X,Y+8,g-1,1);P(key?'#6b5632':'#1a1d21',X,Y,g-1,1);P('#0b0c0e',X+1,Y+1,g-3,6);
-  const on=o.start&&d<=o.start,was=o.deep&&d<=o.deep;if(on){P('#b24e1e',X+1,Y+1,g-3,6);P('#e08a3e',X+1,Y+1,g-3,3);P('#ffd994',X+1,Y+1,g-3,1)}else if(was){P('#4a2c1a',X+1,Y+1,g-3,6);P('#6e3f20',X+1,Y+1,g-3,1)}
-  if(o.hover===d){P('#efe6cf',X,Y,g-1,1);P('#efe6cf',X,Y+8,g-1,1)}}
+/* o.start: filled to the next start. o.deep: a pennant over the deepest reached. o.last: a bone pin under the Depth the last hunt ended at.
+   o.sel: the Depth being read. o.paper: ink on parchment */
+function depthBar(wpx,o){const w=Math.floor(wpx/2),g=Math.floor(w/DEPTHS),W=g*DEPTHS,c=el('canvas','dbar');const top=o.deep?8:o.sel?1:0,h=top+9+(o.last?6:1);c.width=W;c.height=h;c.style.width=W*2+'px';c.style.height=h*2+'px';const x=c.getContext('2d');const P=(col,X,Y,A,B)=>{x.fillStyle=col;x.fillRect(X,Y,A||1,B||1)};
+ const K=o.paper?{bg:'#3a2a1c',key:'#8a2a1e',seg:'#8e7651',off:'#b9a378',on:['#8a2a1e','#a53a2a','#c65a40'],sel:'#3a2a1c'}:{bg:'#050607',key:'#8f7445',seg:'#3a4048',off:'#0b0c0e',on:['#b24e1e','#e08a3e','#ffd994'],sel:'#efe6cf'};
+ for(let i=0;i<DEPTHS;i++){const X=i*g,d=i+1,key=d===1||d===10||d===20,Y=top;P(K.bg,X,Y,g,9);P(key?K.key:K.seg,X,Y+8,g-1,1);P(key?(o.paper?K.key:'#6b5632'):(o.paper?K.seg:'#1a1d21'),X,Y,g-1,1);P(K.off,X+1,Y+1,g-3,6);
+  const on=o.start&&d<=o.start,was=o.deep&&d<=o.deep;if(on){P(K.on[0],X+1,Y+1,g-3,6);P(K.on[1],X+1,Y+1,g-3,3);P(K.on[2],X+1,Y+1,g-3,1);if(d===o.start&&!o.paper){P('#ffd994',X+1,Y+1,g-3,6);P('#fff0c4',X+1,Y+1,g-3,2)}}else if(was){P('#4a2c1a',X+1,Y+1,g-3,6);P('#6e3f20',X+1,Y+1,g-3,1)}
+  if(o.hover===d||o.sel===d){P(K.sel,X,Y,g-1,1);P(K.sel,X,Y+8,g-1,1);P(K.sel,X,Y,1,9);P(K.sel,X+g-2,Y,1,9)}}
  if(o.deep){const X=(o.deep-1)*g+Math.floor(g/2)-1;P('#d8b46c',X,0,1,9);P('#b03a22',X+1,1,5,4);P('#d5573a',X+1,1,5,1);P('#050607',X+5,2,1,2)}
+ if(o.last){const X=(o.last-1)*g+Math.floor(g/2)-1,Y=top+10;P('#e8dfc6',X,Y);P('#e8dfc6',X-1,Y+1,3);P('#e8dfc6',X-2,Y+2,5,2);P('#9c9484',X-2,Y+4,5)}
  return c}
-/* the bar with its readings: hover any segment for that Depth's own numbers */
+/* the bar with its readings: hover any segment for that Depth's own numbers, click to keep it */
 function depthBarLive(wpx,o){const box=el('div','dbarbox');let hov=0;const cv=depthBar(wpx,o);box.appendChild(cv);const g=cv.width/DEPTHS;
- const redraw=h=>{if(h===hov)return;hov=h;const n=depthBar(wpx,{...o,hover:h});const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.drawImage(n,0,0)};
+ const redraw=h=>{if(h===hov)return;hov=h;const n=depthBar(wpx,{...o,hover:h});const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.drawImage(n,0,0);if(o.over)o.over(h)};
  const at=e=>Math.max(1,Math.min(DEPTHS,1+Math.floor((e.clientX-cv.getBoundingClientRect().left)/2/g)));
  let cur=1;cv.addEventListener('mousemove',e=>{cur=at(e);redraw(cur)},true);cv.addEventListener('mouseleave',()=>redraw(0));cv.addEventListener('mouseenter',e=>{cur=at(e)},true);
- if(o.tip){HK.hover(cv,()=>o.tip(cur));let last=0;cv.addEventListener('mousemove',()=>{if(cur!==last){last=cur;const t=document.getElementById('tip');if(t&&t.style.display!=='none')cv.dispatchEvent(new MouseEvent('mouseenter'))}})}
+ if(o.pick){cv.style.cursor='pointer';cv.addEventListener('click',e=>{const t=document.getElementById('tip');if(t)t.style.display='none';o.pick(at(e))})}
+ if(o.tip){HK.hover(cv,()=>o.tip(cur));let last=0;cv.addEventListener('mousemove',()=>{if(cur!==last){last=cur;const t=document.getElementById('tip');if(t&&t.style.display!=='none')t.innerHTML=o.tip(cur)}})}
  return box}

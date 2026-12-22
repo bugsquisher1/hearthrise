@@ -19,15 +19,12 @@ import { ownPartyOut, leaveOwnParty } from '../session/party-home.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { deathLogOf } from '../session/character-sections.js';
 import { t } from '../render/player-text.js';
-import { awayNowOf, STAMP_EVERY_MS, LEAVE_EVERY_MS } from './away-recap.js';
+import { awayNowOf, ONE_SPAN_MS } from './away-recap.js';
 import { heroesOf } from './away-party.js';
 import { monsterName } from './widgets/bits.js';
 
 export const awayLinesOf = (ctx) => (ctx.alerts ? ctx.alerts.list().filter((a) => a.kind === 'away') : []).sort((a, b) => a.slot - b.slot);
 export const goneOf = (a) => (a.facts && a.facts.gone) || 0;
-/* Two absences closer than one stamp's pace are one (away-recap.js: a hero in view is stamped every STAMP_EVERY_MS, a leave at most every
-   LEAVE_EVERY_MS, so the viewed hero's stamp and the rest's can stand minutes apart: "Away 12 h 13 min" over three lines of 12 h 16 min) */
-export const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;
 /** ONE SPAN FOR THE PARTY (QA pass 11: "Away 10 h 23 min" over a hero's 30 min; qa-mid-1211: a day of town work headed the
     card with one hero's job, in caps): the absence every line tells (stamps within ONE_SPAN_MS are one), else the shortest, the player's
     own, and a hero's line longer than that by ONE_SPAN_MS or more says its own on its row. 0 with no line. Pure. */
@@ -58,4 +55,7 @@ export function othersOf(ctx, slots) {
   return heroesOf(list, (a) => { const o = hero(a); return o && !a.work ? awayNowOf(o, a) : null; }).map((h) => ({ slot: h.slot, name: h.name, said: [fell.get(h.slot) || h.said, h.nums].filter(Boolean).join(' ') }));
 }
 
-export const leaveNow = (ctx) => (ownPartyOut(ctx.account, ctx.character).length > 1 ? leaveOwnParty(ctx.account, ctx.character) : ctx.character.leaveHunt());
+export function leaveNow(ctx) {
+  if (ownPartyOut(ctx.account, ctx.character).length > 1) return leaveOwnParty(ctx.account, ctx.character);
+  return ctx.character.leaveHunt();
+}

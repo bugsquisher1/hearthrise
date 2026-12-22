@@ -157,6 +157,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? 'summary.live_row' : 'summary.rp_done'));
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const d = cur && cur.report && cur.report.depth, deep = d ? Math.max(d.deep || 0, d.held || 0) : 0;
+  /* a reason longer than the line takes its own, so nothing divides it from the Depth */
+  prop(q('.rp-dot'), 'hidden', (q('.hsum-reason').textContent || '').length > 60);
   const whose = cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : '';
   text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t('early.wb_still') : '', deep ? t('summary.rp_depth', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
   rows(q('.rp-figs'), sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),

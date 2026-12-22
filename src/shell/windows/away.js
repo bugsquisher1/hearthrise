@@ -29,7 +29,7 @@ import { t } from '../../render/player-text.js';
 import { itemName, itemIconHtml, skillName, revealInWindow } from '../widgets/bits.js';
 import { goldFig } from '../result-block.js';
 import { withNeed } from '../gear-gate.js';
-import { awayNowOf } from '../away-recap.js';
+import { awayNowOf, ONE_SPAN_MS } from '../away-recap.js';
 import { deathWords, blessingsMissing, deathPopupOf, seeLastDeath } from '../death-popup.js';
 import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { deathLogOf } from '../../session/character-sections.js';
@@ -57,7 +57,7 @@ import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
 import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, rested } from '../away-party.js';
 import { cookNextOf, cookLink } from '../cook-next.js'; import { lootFor, lootForWords } from '../loot-for.js';
-import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf, ONE_SPAN_MS } from '../return-report.js';
+import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf } from '../return-report.js';
 import { patchIronAway, ironAwayTitle } from './away-iron.js'; import { pressRareSquare } from '../rare-square.js';
 
 /* THE COOK LINE: the shown hero first, then the card's heroes in order, the first whose bar buys store food while it holds raw food a Cook

@@ -214,10 +214,8 @@ renderCache.act = function actCache(ctx, body, action, ev, el) {
     const ops = sc.done ? wearable(cs, sc.done.offers[sc.done.n]) : null;
     if (ops) {
       runIntent(sc, again, async () => {
-        const r = await cs.edgeIntent('equip', { equip: ops });
-        if (!r || !r.ok) return r;
-        sc.worn = true;
-        const bar = await tidyBarAfterSwap(cs, ops);
+        const r = await cs.edgeIntent('equip', { equip: ops }), bar = r && r.ok ? await tidyBarAfterSwap(cs, ops) : null;
+        if (r && r.ok) sc.worn = true;
         return bar && !bar.ok ? bar : r;
       }, t('bag.equipping'), null, cs);
     }

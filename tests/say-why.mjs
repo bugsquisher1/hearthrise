@@ -333,6 +333,18 @@ export const REASONS = Object.freeze({
     { cond: 'v.off || w.off', words: 'text(buy, w.label);', where: 'a Rare\'s Buy: the press itself reads what the purse is short of ("Need 24,800 gold more", buyWords), and data-off-why says it on a press' },
   ],
   /* The Weighhouse under ?ui=iron: the reason stands as a row over the total, and data-off-why says it on a press */
+  /* the early game's windows under ?ui=iron */
+  'src/shell/windows/recruit.js': [
+    { cond: 'sc.pending || !o.ready', words: "'early.rc_wait', { count", where: 'a hero\'s weapons and name: the line above the heroes says at which Level they can be recruited (Recruiting… on the press while one is out)' },
+    { cond: 'sc.pending || !o || !o.ready', words: "'early.rc_wait', { count", where: 'Recruit: the same line; hidden with no offer' },
+  ],
+  'src/shell/windows/cache.js': [
+    { cond: 'sc.pending || !!kept', words: "'early.cb_got', { thing", where: 'the three rewards once one is taken: the line at the foot says which one was added' },
+    { cond: 'sc.pending || !!dead', words: "attr(b, 'data-off-why', dead || null)", where: 'Open and Keep: the foot says why (Need 140 More gp, Choose a Reward), and data-off-why says it on the press' },
+  ],
+  'src/shell/windows/death-iron.js': [
+    { cond: 'sc.pending || missing === false || !!short', words: "text(q('.dc-say'), sc.msg || (missing && why ? why : ''))", where: 'Bless: reads Blessed once the hero is, and the line under it says the gold missing' },
+  ],
   'src/shell/windows/market/iron-parts.js': [
     { cond: '!!o.off', words: "attr(b, 'data-off-why', (o.off && o.why) || null);", where: 'the sheet\'s presses: the terms over them hold the reason as a row (Untradeable, Minimum Price, Gold After), and data-off-why says it on a press' },
     { cond: '!!off', words: "t('market.no_sellers_2')", where: 'How Many and Send To: off with nobody selling, which the open listings say, or while a lost answer is out, which the terms say' },

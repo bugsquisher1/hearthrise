@@ -6,7 +6,7 @@ const { ABILITIES: A, DISCIPLINE_IDS } = await import(src + 'data/abilities.js')
 const { DANGER } = await import(src + 'data/danger.js'), { GEAR_STEPS, TRAITS } = await import(src + 'data/gear-steps.js');
 const { stepsOf, ratioOf } = await import(src + 'core/hunt/amount.js'), { ramp } = await import(src + 'data/power-ledger.js'), { CHALLENGE } = await import(src + 'data/hunt-roles.js');
 
-const n1 = (v) => String(Math.round(Math.abs(v) * 10) / 10), pc = (pm) => n1(pm / 10) + '%', s = (ms) => n1(ms / 1000) + ' s';
+const n1 = (v) => String(Math.round(Math.abs(v) * 10) / 10), pc = (pm) => n1(pm / 10) + '%', s = (ms) => { const v = n1(ms / 1000); return v + (v === '1' ? ' second' : ' seconds'); };
 /* a mark, a slow and a weakening are power steps in a hunt, each held to one tier (amount.js blowAmount): the percent a blow really moves */
 const held = (mult) => ratioOf(Math.min(GEAR_STEPS.conditionalStepsMax, stepsOf(mult)));
 export const MORE = (pm) => Math.round((held(1 + pm / 1000) - 1) * 100) + '%', LESS = (pm) => Math.round((1 - 1 / held(1 + pm / 1000)) * 100) + '%';
@@ -24,7 +24,7 @@ export function status(id, ms, who, many) {
   if (id === 'bleed') return `${who} ${v('gain', 'gains')} 1 stack of Bleed for ${s(t)}.`;
   throw new Error('no words for status ' + id);
 }
-const WHEN = { party: 'while in a party', solo: 'while hunting alone', near_fall: 'at low Health', shielded: 'while shielded', taunting: 'while enemies are taunted' };
+const WHEN = { party: 'while in a party', solo: 'while hunting alone', near_fall: 'at low Health', shielded: 'while shielded', taunting: 'while taunting' };
 const whenOf = (w) => { if (!w) return ''; if (WHEN[w]) return WHEN[w]; const [, m, ms] = w.split(':'); return `for ${s(+ms)} after ${nm(m)}`; };
 
 /* the node alone as a build the engine counts (src/shell/talent-tips.js loneBuild) */
@@ -59,23 +59,26 @@ export function words(n, pick, L) {
   }
   /* a drawback under a benefit that already names the ability says "its" */
   const own = raw.map((e) => e.move || e.of).find((m) => m && A[m]), P = own && poss(nm(own)), its = (t) => (P && b.join(' ').includes(nm(own)) ? t.replace(P, 'its') : t);
-  return { b: [...new Set(b)], c: [...new Set(c)].map(its), idle };
+  /* one change to two abilities is one sentence */
+  const two = (q) => q.reduce((o, t) => { const m = /^(Increases|Reduces) (.+) damage by (.+)$/.exec(t), i = m ? o.findIndex((u) => { const k = /^(Increases|Reduces) (.+) damage by (.+)$/.exec(u); return k && k[1] === m[1] && k[3] === m[3] && k[2] !== 'all'; }) : -1, e = /^(.+) hits (again .+) of its damage\.$/.exec(t), j = e ? o.findIndex((u) => u.endsWith(` hits ${e[2]} of its damage.`)) : -1;
+    if (i >= 0) o[i] = o[i].replace(' damage by', ` and ${m[2]} damage by`); else if (j >= 0) o[j] = `${o[j].split(' hits ')[0]} and ${e[1]} hit ${e[2]} of their damage.`; else o.push(t); return o; }, []);
+  return { b: two([...new Set(b)]), c: two([...new Set(c)].map(its)), idle };
 }
 
 function react(e, r, b, idle, raw) {
   const of = e.of ? nm(e.of) : null, a = e.of ? A[e.of] : null, many = a && area(a);
-  if (e.on === 'crit') { idle.push('crit'); b.push(`Critical hits apply ${raw.filter((x) => x.on === 'crit').length} stacks of Bleed.`); return; }
+  if (e.on === 'crit') { idle.push('crit'); b.push(`Critical hits add ${raw.filter((x) => x.on === 'crit').length} stacks of Bleed.`); return; }
   if (e.do === 'status') {
-    if (e.on === 'hit_taken') return void b.push(status(e.status, e.ms, 'Enemies that land a melee hit', true));
-    if (e.clockMs) return void b.push(status(e.status, e.ms, 'Enemies hit', true).replace(/\.$/, `, once every ${s(e.clockMs)} per enemy.`));
+    if (e.on === 'hit_taken') return void b.push(status(e.status, e.ms, 'Enemies that strike this hero in melee', true));
+    if (e.clockMs) return void b.push(status(e.status, e.ms, 'Enemies hit', true).replace(/\.$/, `, once every ${s(e.clockMs)} for each enemy.`));
     return void b.push(status(e.status, e.ms, many ? `Enemies hit by ${of}` : `An enemy hit by ${of}`, many));
   }
   if (e.do === 'echo') return void b.push(`${of} hits again after ${s(e.ms)} for ${pc(r.pm)} of its damage.`);
-  if (e.do === 'carry') return void b.push(`When ${of || 'an attack'} kills, ${pc(r.pm)} of the excess damage hits the nearest enemy within ${e.r} tiles.`);
+  if (e.do === 'carry') return void b.push(`When ${of || 'an attack'} kills, ${pc(r.pm)} of the leftover damage hits the nearest enemy within ${e.r} tiles.`);
   if (e.do === 'mana') return void b.push(e.on === 'shield_break' ? `Restores ${pc(r.pm)} of maximum mana when the barrier breaks.` : `Restores ${pc(r.pm)} of maximum mana for each enemy ${of} hits.`);
   if (e.do === 'heal') return void b.push(e.to === 'lowest' ? `${of} also heals the most wounded ally for ${pc(r.pm)} of its damage.` : e.on === 'kill' ? `Each kill restores ${pc(r.pm)} of maximum Health.` : `Restores ${pc(r.pm)} of maximum Health for each enemy ${of} hits.`);
-  if (e.do === 'reset') return void b.push(e.on === 'taunt_lost' ? `${nm(e.move)} is ready again when a taunt ends early.` : e.on === 'shield_break' ? `Reduces ${poss(nm(e.move))} cooldown by ${s(e.ms)} when it breaks.` : `Each kill reduces ${poss(nm(e.move))} cooldown by ${s(e.ms)}, up to ${s(e.capMs)} per cast.`);
-  if (e.do === 'cast') return void b.push(e.move === '*heal' ? `The next heal on an ally at low Health is instant and costs no mana, once every ${s(e.clockMs)} per ally.` : e.on === 'ally_hit' ? `Casts ${nm(e.move)} automatically when a back-row ally is attacked.` : e.on === 'near_fall' ? `Casts ${nm(e.move)} automatically when an ally is at low Health.` : `Casts ${nm(e.move)} again when it breaks, once every ${s(e.clockMs)}.`);
+  if (e.do === 'reset') return void b.push(e.on === 'taunt_lost' ? `${nm(e.move)} is ready again when a taunt ends early.` : e.on === 'shield_break' ? `Reduces ${poss(nm(e.move))} cooldown by ${s(e.ms)} when it breaks.` : `Each kill reduces ${poss(nm(e.move))} cooldown by ${s(e.ms)}, up to ${s(e.capMs)} each time it is used.`);
+  if (e.do === 'cast') return void b.push(e.move === '*heal' ? `The next heal on an ally at low Health is instant and costs no mana, once every ${s(e.clockMs)} for each ally.` : e.on === 'ally_hit' ? `Casts ${nm(e.move)} automatically when a back-row ally is attacked.` : e.on === 'near_fall' ? `Casts ${nm(e.move)} automatically when an ally is at low Health.` : `Casts ${nm(e.move)} again when it breaks, once every ${s(e.clockMs)}.`);
   throw new Error('reaction ' + e.do);
 }
 
@@ -100,24 +103,24 @@ function mod(e, n, pick, g, L, b, c, idle, seen) {
       case 'statusMs': { const q = a.status === 'parried' ? N : ST[a.status].name; put(true, x ? `Extends ${q} by ${s(x)}.` : `Extends ${q}, starting at Level ${from(f)}.`); break; }
       case 'holdMs': put(true, x ? `Extends taunts by ${s(x)}.` : `Extends taunts, starting at Level ${from(f)}.`); break;
       case 'tauntRadius': put(true, `Extends ${poss(N)} range by ${v} tile.`); break;
-      case 'r': put(true, `Extends ${poss(N)} reach by ${v} tile.`); break;
+      case 'r': put(true, `Extends ${poss(N)} range by ${v} tile.`); break;
       case 'radius': put(v > 0, `Only reaches allies within ${a.radius + v} tiles.`); break;
       case 'range': put(true, `Extends ${poss(N)} range by ${v} ${v > 1 ? 'tiles' : 'tile'}.`); break;
       case 'maxHits': put(v > 0, v > 0 ? `${N} can hit ${a.maxHits + v} enemies.` : `Hits at most ${a.maxHits + v} enemies.`); break;
       case 'side': put(true, `Widens ${poss(N)} area to ${3 + v}\u00d7${3 + v} tiles.`); break;
       case 'extra': put(true, `${N} shields a second ally.`); break;
       case 'limit': put(false, `Only shields the ${v} most wounded allies.`); break;
-      case 'pick': if (v === 'target') put(false, 'Only affects the main target.'); else if (v === 'most_held') put(false, 'Only shields the ally with the most attackers.'); break;
+      case 'pick': if (v === 'target') put(false, 'Only hits the main target.'); else if (v === 'most_held') put(false, 'Only shields the ally with the most attackers.'); break;
       case 'hotMs': if (e.hotAll) put(false, `The healing is spread over ${s(v)}.`); break;
       case 'hotAll': break;
-      case 'hotPm': put(true, `Heals a further ${pc(x)} of the amount over ${s(e.hotMs)}.`); break;
-      case 'alsoPm': put(true, `Also heals the ${e.alsoPick === 'nearest' ? 'nearest' : 'next most wounded'} ally for ${pc(x)} of the amount.`); break;
+      case 'hotPm': put(true, `Heals another ${pc(x)} over ${s(e.hotMs)}.`); break;
+      case 'alsoPm': put(true, `Also heals the ${e.alsoPick === 'nearest' ? 'nearest' : 'next most wounded'} ally for ${pc(x)} as much.`); break;
       case 'alsoPick': break;
       case 'nearFallPm': put(true, `Increases ${what} by ${pc(x)} ${a.target === 'self' ? '' : 'on allies '}at low Health.`); break;
       case 'notNearFallPm': put(false, `Reduces it by ${pc(x)} ${a.target === 'self' ? 'above low Health' : 'on other allies'}.`); break;
       case 'frontPm': put(true, `Increases ${what} by ${pc(x)} on the front row.`); break;
       case 'backPm': put(false, `Reduces it by ${pc(x)} on the back row.`); break;
-      case 'selfPm': put(true, `Increases ${what} by ${pc(x)} on the caster.`); break;
+      case 'selfPm': put(true, `Increases ${what} by ${pc(x)} on this hero.`); break;
       case 'othersPm': put(false, `Reduces it by ${pc(x)} on allies.`); break;
       case 'tankPm': put(true, `Increases ${what} by ${pc(x)} on tanks.`); break;
       case 'onWindupPm': put(true, `Increases ${what} by ${pc(x)} while an enemy is casting.`); break;
@@ -128,7 +131,7 @@ function mod(e, n, pick, g, L, b, c, idle, seen) {
       case 'cleanse': put(true, `Removes ${v} harmful effect from each ally healed.`); break;
       case 'refund': put(true, 'Casting again on the same ally refunds the unused shield as mana.'); break;
       case 'holdAll': put(true, 'Stalkers stay taunted for the full duration.'); break;
-      case 'solo': put(true, `${N} can also be cast while hunting alone.`); break;
+      case 'solo': put(true, `${N} can be used while hunting alone.`); break;
       case 'ground': put(true, v === 'burning_ground' ? `Leaves the ground burning for ${s(ST[v].durationMs)}, damaging enemies on it.` : `Freezes the ground for ${s(ST[v].durationMs)}. Enemies on it deal ${LESS(ST.chill.slowPm)} less damage.`); break;
       case 'also': put(true, status(v, 0, area(a) ? `Enemies hit by ${N}` : `The target of ${N}`, area(a))); break;
       case 'windupSlowPm': put(true, `Chilled enemies take ${pc((ST.chill.slowPm * v) / 1000)} longer to cast.`); break;

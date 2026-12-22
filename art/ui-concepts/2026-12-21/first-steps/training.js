@@ -23,18 +23,18 @@ function draw(){const s=ST.t,sk=T.skill,L=LV[sk],run=s==='running'||T.run,active
  const w=640,x=W-w-Math.round(W<=1500?W*.03:W*.08);YARD.view(x);YARD.fight={skill:sk,on:run&&s!=='locked'};
  const nm=el('div','nm','Aldric');$('names').appendChild(nm);TOWN.tick.push(()=>{if(YARD.pos){nm.style.left=YARD.pos[0]+'px';nm.style.top=YARD.pos[1]+'px'}});
  const o=win('Training',w,Math.min(H-40,run?590:s.startsWith('ended')?608:578),x),b=o.body,lock=run||s==='locked'||s==='closed';b.style.padding='2px 6px 0';
- if(s==='ended')put(b,row('Last Session','Melee 19h, Out of Gold','gold'),el('div','gap'));
+ if(s==='ended')put(b,row('Last Training Session','Melee 19h, Out of Gold','gold'),el('div','gap'));
  const pl=el('div','plaques');for(const k in NAME){const q=el('button','plaque hk-panel'+(k===sk?' sel':''),`<img class="nopip" src="${item('training_'+GEAR[k]+'_12h')}" alt=""><span><b>${NAME[k]}</b>Level ${LV[k][0]}</span>`);q.type='button';q.disabled=run;q.onclick=()=>{T.skill=k;if(T.place==='home'&&k!=='defense')T.place='yard';draw_()};HK.hover(q,()=>TIP(NAME[k],({melee:'Used with swords, clubs and hatchets.',ranged:'Used with bows and crossbows.',magic:'Used with wands, spellbooks and staves.',defense:'Monsters miss more often. Trains at 15% of the rate of other skills.'})[k],item('training_'+GEAR[k]+'_12h'),'Level '+LV[k][0]));pl.appendChild(q)}
  b.append(HK.sec('Skill'),el('div','g4'),pl,el('div','gap'));
  const owned=sk==='defense'||s==='home',pc=el('div','plaques');const place=(k,n,sub,off,tip)=>{const q=el('button','plaque place hk-panel'+(T.place===k?' sel':''),`<span><b>${n}</b>${sub}</span>`);q.type='button';q.disabled=run||off;q.onclick=()=>{T.place=k;draw_()};HK.hover(q,()=>TIP(n,tip));if(off)q.style.opacity=.72;return q};
  pc.append(place('yard','Training Yard',s==='closed'?'Closed':fmt(fee(L[0]))+' gp/h',false,'Available from Level 10. The fee increases with skill level and is charged at the start of each hour.'),place('home','Home Dummy',s==='busy'?'In Use: Brannoc':owned?'Free':`${NAME[sk]} Not Unlocked`,!owned,owned?'No hourly fee. Trains one hero at a time.':'Unlocked in the House, one skill at a time. Requires the Homestead.'));
  b.append(HK.sec('Location'),el('div','g4'),pc,el('div','gap'));
- b.appendChild(HK.sec(run?'Current Session':'Session (No Time Limit)'));const sw=el('div','stick'),aw=280;sw.appendChild(stick(aw,reach*12,L[1]*12,reach<1&&cover?reach*12:null,run));const at=h=>(5+(aw-10)*h)*2;
+ b.appendChild(HK.sec(run?'Current Training Session':'Training Session (No Time Limit)'));const sw=el('div','stick'),aw=280;sw.appendChild(stick(aw,reach*12,L[1]*12,reach<1&&cover?reach*12:null,run));const at=h=>(5+(aw-10)*h)*2;
  const lab=(cls,h,t,al)=>{const q=el('span',cls,t);q.style.left=at(h)+'px';q.style.transform=al==='r'?'translateX(-100%)':al==='l'?'none':'translateX(-50%)';sw.appendChild(q)};
  lab('up',L[1],`<b>${Math.round(L[1]*100)}%</b>`);if(reach<1&&cover)lab('up',reach,'Gold Runs Out',reach>.88?'r':'');lab('dn',0,`${NAME[sk]} ${L[0]}`,'l');lab('dn',1,`${NAME[sk]} ${L[0]+1}`,'r');b.appendChild(sw);
  const g=el('div','two rows');const nx=row('Next Level',`${NAME[sk]} ${L[0]+1} in ${hm(need)}`);
  if(run)g.append(row('Time Trained',hm(el0)),row('Gold Spent',home?'None':fmt(f*4)+' gp'),row('XP/h',fmt(xp),active?'gold':''),row('Fee',home?'Free':fmt(f)+' gp/h'),nx,home?row('Ends','When Stopped'):row('Gold Runs Out In',lasts(left),cover<12?'warn':''));
- else g.append(row('XP/h',fmt(xp),active?'gold':''),row('Fee',home?'Free':fmt(f)+' gp/h'),nx,home?row('Ends','When Stopped'):row('Gold Lasts',cover?lasts(cover):'\u2014',cover<12?'warn':''));
+ else g.append(row('XP/h',fmt(xp),active?'gold':''),row('Fee',home?'Free':fmt(f)+' gp/h'),nx,home?row('Ends','When Stopped'):row('Gold Runs Out In',cover?lasts(cover):'\u2014',cover<12?'warn':''));
  put(b,g,el('div','gap'));b.appendChild(HK.sec(`Training Items (Bought Today: ${s==='limit'?10:T.today||0} / 10)`));
  const size=T.size||12,ge=el('div','gear'),id=h=>'training_'+GEAR[sk]+'_'+h+'h',has=T.held[sk]&&T.held[sk][size];
  const sl=HK.slot({icon:item(id(size)),px:1,rarity:active?'legendary':'',tip:()=>TIP(GN[sk],`+100% ${NAME[sk]} XP for ${size} hours of training. Counts down only while training ${NAME[sk]}.`,item(id(size)),size+'h')});ge.appendChild(sl);

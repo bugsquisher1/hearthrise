@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Flatten one concept page (hud, work or hunts) into a self-contained folder for upload as an artifact.
-Usage: python3 build-dist.py hud|work|hunts <out dir>
+"""Flatten one concept page (hud, work, hunts or early) into a self-contained folder for upload as an artifact.
+Usage: python3 build-dist.py hud|work|hunts|early <out dir>
 The page keeps its markup. Paths are rewritten: kit/ beside the page, repo assets under r/, concept art under a/. Sprite metadata is inlined."""
 import sys, os, re, json, shutil
 page, out = sys.argv[1], sys.argv[2]
 here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(os.path.join(here, '../../..'))
 html = open(os.path.join(here, page, 'index.html')).read()
+own = {}
+for f in re.findall(r'(?:src|href)="([\w-]+\.(?:js|css))"', html): own[f] = open(os.path.join(here, page, f)).read()
+page_html = html; html = html + '\n'.join(own.values())  # the page's own files are searched for art paths too
 kitjs = open(os.path.join(here, 'kit/hearth-kit.js')).read(); kitcss = open(os.path.join(here, 'kit/hearth-kit.css')).read()
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out + '/kit')
 def put(rel, base=repo, pre='r/'):
@@ -37,6 +40,8 @@ for a in (re.findall(r"(?:id|makes):\[?'(\w+)'|takes:\[\['(\w+)'|\{id:'(\w+)'|:\
     for x in a:
         if x: put('assets/icons-bundle/pixel/items/' + x + '.png')
 for a in re.findall(r"'((?:r-)?work-\w+|bg-hearth)'", html): put('docs/design/ui-overhaul/img/' + a + '.png')
+html = page_html
+for f, t in own.items(): open(os.path.join(out, f), 'w').write(t)
 html = html.replace('../kit/', 'kit/').replace("HK.boot({art:'../'})", "HK.boot({root:'r/',art:'a/'})")
 html = html.replace('<script src="kit/hearth-kit.js"></script>', '<script>window.HK_META=' + json.dumps(meta, separators=(',', ':')) + '</script>\n<script src="kit/hearth-kit.js"></script>')
 open(out + '/index.html', 'w').write(html)

@@ -1926,7 +1926,7 @@ const MUTANTS = [
     find: "return public.hr_note_rejection(c_verb, p_slot, v_q) || jsonb_build_object('quote', public.hr_trade_quotes_of(v_uid, p_slot, p_recipe)->0->'quote'); end if;",
     repl: 'return public.hr_note_rejection(c_verb, p_slot, v_q); end if;' },
   { arm: 'TJ-STALE', name: 'short_inputs keeps the old row on screen', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
-    find: "\n        || jsonb_build_object('quote', public.hr_trade_quotes_of(v_uid, p_slot, p_recipe)->0->'quote');", repl: ';' },
+    find: "'error', 'short_inputs'))\n        || jsonb_build_object('quote', public.hr_trade_quotes_of(v_uid, p_slot, p_recipe)->0->'quote');", repl: "'error', 'short_inputs'));" },
   { arm: 'TJ-LEAN', name: 'THE SECTION QUOTES EVERY RECIPE AGAIN', fn: 'public.hr_trade_jobs_view(uuid,integer)',
     find: "    'job', v_job);", repl: "    'job', v_job, 'recipes', public.hr_trade_quotes_of(p_user, p_slot, null));" },
   { arm: 'TJ-LEAN', name: 'the section prices every recipe under another name, its keys unchanged', fn: 'public.hr_trade_jobs_view(uuid,integer)',

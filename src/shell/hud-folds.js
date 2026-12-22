@@ -15,6 +15,11 @@ export const FOLD_DEFAULTS = Object.freeze({
   'an.supplies': false,  // ...Supplies used
   'an.loot': false,      // ...Loot collected
   'pp.stats': false,     // the Party panel's DPS and HPS
+  'hb.second': false,    // the new action bar's second row of ten
+  'hb.controls': false,  // ...its combat controls
+  'an.page': true,       // the new Analyzer's page under its tabs
+  'an.stock': false,     // ...what the hunt used, under Stamina
+  'hb.pct': false,       // ...health and mana as a share instead of numbers
 });
 
 const savedOf = (cs) => (cs && cs.record && cs.record.residue && cs.record.residue.hudFolds) || null;

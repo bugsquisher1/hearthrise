@@ -520,13 +520,13 @@ function startApp(win) {
   /* A HERO THE STRIP LISTS AS NOT OPEN (character-strip.js; Andy 2026-11-09: a reload reopens only this tab's heroes): one press
      opens it beside the others and shows it, while the server's play-at-once limit has a seat (AccountSession.open answers
      'limit' and sends nothing when it has none); else the strip says why in a plain line. */
-  async function openHero(slot) {
+  async function openHero(slot, winId = null) {
     const a = account;
     if (!a || !strip || !Number.isInteger(slot)) return;
-    if (a.character(slot)) { goTo(slot, null); return; }
+    if (a.character(slot)) { goTo(slot, winId); return; }
     const r = await a.open(slot);
     if (a !== account) return;
-    if (r.ok) a.view(slot);
+    if (r.ok) { openAfter = winId; a.view(slot); }
     else if (strip) strip.refused(slot, r.reason === 'limit' ? 'full' : 'failed');
   }
 
@@ -542,7 +542,7 @@ function startApp(win) {
     else if (what === 'show') goTo(slot, null);
     /* a hero's alert badge (character-strip.js alertGo): that hero, and where its newest line leads */
     else if (what === 'alert') goToAlert(slot);
-    else if (what === 'open-hero') openHero(slot);
+    else if (what === 'open-hero') openHero(slot, t.getAttribute('data-win'));
     else if (what === 'all') { if (pane && e.detail < 2) pane.shell.toggle('characters'); }
     /* the strip's Recruit (character-strip.js recruitsReady): All characters, opened, never closed by the press */
     else if (what === 'recruit') { if (pane) pane.shell.open('characters'); }

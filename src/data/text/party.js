@@ -17,6 +17,8 @@ export const PARTY_TEXT = Object.freeze({
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */
   leader_mark: 'Party leader',
+  details: 'Party Details',
+  show_hero: 'Show {name}',
   /* a lone first hero's seats to come (party-panel.js recruitRows): dim until the server's Level, then lit */
   recruit_at: { one: '{count} recruit joins at Level {n}', other: '{count} recruits join at Level {n}' },
   recruit_ready: { one: '{count} recruit is ready in town', other: '{count} recruits are ready in town' },

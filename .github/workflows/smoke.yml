@@ -2295,6 +2295,12 @@ jobs:
         run: |
           node tests/hunt-screen-pure.mjs
           node tools/mutant-gate.mjs node tests/hunt-screen-pure.mjs --mutate
+      # tests/iron-hud.mjs
+      - name: Iron HUD - the Hunting HUD behind its switch draws by its rules
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-hud.mjs
+          node tools/mutant-gate.mjs node tests/iron-hud.mjs --selftest
       # tests/item-standing.mjs
       - name: Presentation floor - the Rare and Signature frame
         if: ${{ !cancelled() }}

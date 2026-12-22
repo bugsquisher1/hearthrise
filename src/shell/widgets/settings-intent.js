@@ -32,6 +32,11 @@ export function targetOptionsHtml() {
   return Object.entries(TARGET_MODES).map(([id, m]) => '<option value="' + esc(id) + '">' + esc(m.label) + '</option>').join('');
 }
 
+/** The same modes as presses, one a row (the new action bar's Target list); their pressed state and Follow's words are patchControls'. */
+export function targetButtonsHtml() {
+  return Object.entries(TARGET_MODES).map(([id, m]) => '<button type="button" class="hh-seg" data-opt="target_mode" data-val="' + esc(id) + '" data-hs-act="opt" aria-pressed="false">' + esc(m.label) + '</button>').join('');
+}
+
 /** The fight setting's buttons; with `group` (a class), inside their group named "Fighting style" (prep.stance: never "stance" to a
     player, Steam EA fit bar B5, Risk being the other choice). */
 export function stanceButtonsHtml(group = '') {
@@ -60,14 +65,14 @@ function goldFloorHtml() {
 
 /** The bar's Gold reserve row: the label, the field and its unit. What it does is the bar's tooltip (fight-tips.js 'gold'), never a standing
     paragraph under it (iron play-test P1-4, CLAUDE.md §11). */
-export function goldReserveHtml() {
-  return '<label class="hb-pl-row is-gold" data-hs-act="tip" data-tip-for="gold"><span class="hb-label">' + t('prep.gold') + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>';
+export function goldReserveHtml(label = t('prep.gold')) {
+  return '<label class="hb-pl-row is-gold" data-hs-act="tip" data-tip-for="gold"><span class="hb-label">' + label + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>';
 }
 
 /** The bar's Stamina to keep row: whole hours from none to the catalogue's top (STAMINA_KEEP); what it does is the tooltip (fight-tips.js). */
-export function staminaKeepHtml() {
+export function staminaKeepHtml(label = t('prep.stamina')) {
   const hours = Array.from({ length: (STAMINA_KEEP.max - STAMINA_KEEP.min) / STAMINA_KEEP.step + 1 }, (_, i) => STAMINA_KEEP.min + i * STAMINA_KEEP.step);
-  return '<label class="hb-pl-row is-stamina" data-hs-act="tip" data-tip-for="stamina"><span class="hb-label">' + t('prep.stamina') + '</span><select class="hh-select" data-opt="stamina_keep" data-hs-act="opt" aria-label="' + t('prep.stamina') + '">'
+  return '<label class="hb-pl-row is-stamina" data-hs-act="tip" data-tip-for="stamina"><span class="hb-label">' + label + '</span><select class="hh-select" data-opt="stamina_keep" data-hs-act="opt" aria-label="' + label + '">'
     + hours.map((m) => '<option value="' + m + '">' + (m ? t('prep.stamina_hours', { count: m / 60 }) : t('prep.stamina_none')) + '</option>').join('') + '</select></label>';
 }
 
@@ -87,6 +92,11 @@ export function patchControls(root, cs) {
     else if (el.tagName === 'SELECT') { if (v !== null && !pending) prop(el, 'value', String(key === 'target_mode' ? follow.shown(v) : v)); }
     else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));
     else if (key === 'chase') attr(el, 'aria-pressed', String(v === true));
+    else if (key === 'target_mode') {
+      const id = el.getAttribute('data-val');
+      attr(el, 'aria-pressed', String(v !== null && follow.shown(v) === id));
+      if (id === 'follow') { prop(el, 'hidden', follow.alone); text(el, follow.words); }
+    }
   }
   for (const out of root.querySelectorAll('[data-show]')) {
     const v = s ? valueOf(s, out.getAttribute('data-show'), cs) : null;
@@ -167,7 +177,10 @@ function optionFor(el, cs) {
     const now = staminaKeepOf(cs), n = Number(el.value);
     return now === null || !Number.isSafeInteger(n) || n < STAMINA_KEEP.min || n > STAMINA_KEEP.max || n === now ? null : { stamina_keep: n };
   }
-  if (key === 'target_mode') return TARGET_MODES[el.value] && el.value !== valueOf(s, key, cs) ? { target_mode: el.value } : null;
+  if (key === 'target_mode') {
+    const id = el.tagName === 'SELECT' ? el.value : el.getAttribute('data-val');
+    return TARGET_MODES[id] && id !== valueOf(s, key, cs) ? { target_mode: id } : null;
+  }
   return null;
 }
 

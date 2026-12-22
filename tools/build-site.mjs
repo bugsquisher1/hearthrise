@@ -128,6 +128,7 @@ export const PUBLISH = Object.freeze([
   'assets/brand/screen-hunt.jpg',                            // the front page's one screenshot of the game (index.html)
   'assets/ui/iron/*.png',                                    // the new interface's materials (?ui=iron, src/render/ui-skin.js; windows.css IRON · foundation)
   'assets/ui/iron/kit/*.png',                                // the new interface's kit: the approved frame, sockets, plates, fire (iron.css IRON · kit)
+  'assets/ui/iron/hud/*.png',                                // the new interface's Hunting HUD: medallion, hearth fire, sockets, plates (iron-hud.css)
   'assets/ui/iron/map/*.png',                                // the new interface's Hunts map: region sheets and creature seals (src/shell/windows/hunt-chart.js)
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw
   'assets/ui/tower/*.png',                                   // the Burning Tower window: chimney, firebox, chests (tower.css)

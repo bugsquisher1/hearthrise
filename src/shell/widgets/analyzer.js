@@ -47,6 +47,10 @@ import { t } from '../../render/player-text.js';
 import { LIVE_EVENTS } from '../../data/live-events.js';
 import { heroNow } from '../hud-predict.js';
 import { foldOpen, setFold } from '../hud-folds.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { shortTime } from './iron-stamina.js';
+import { actStaminaBuy } from './stamina-buy.js';
+import { ironAnalyzerHtml, patchIronAnalyzer, actIronAnalyzer } from './iron-analyzer.js';
 
 /* THE HERO LINE (Tyler 2026-12-06: "make XP/hr and profit/hr more visually prominent"): the two numbers a hunter reads, large, over
    everything else; the Session sections under them start folded (../hud-folds.js). Profit an hour is premium's row (rates.balance), so a
@@ -111,7 +115,7 @@ const orBlank = (v) => (v === null || v === undefined ? '' : gold(v));
 const TABS = Object.freeze([['session', t('hud.an_tab_session')], ['training', t('hud.an_tab_training')], ['taken', t('hud.an_tab_taken')], ['dealt', t('hud.an_tab_dealt')]]);
 /* What only a premium character sees: these stats (section.stat), and every section off the Session tab. */
 const PREMIUM_STATS = new Set(['totals.waste', 'rates.rawLevelXp', 'rates.waste', 'rates.balance']);
-const premiumTab = (tab) => tab !== 'session';
+const premiumTab = (tab) => tab !== 'session' && tab !== 'loot';
 
 /* THE LEVEL XP A LIVE EVENT ADDED (the session's tally xp_event, hunt-sections.js analyzerFrom): its own row under Level XP, named by the
    XP event's own words (src/data/live-events.js `analyzer`: "Weekend bonus"), shown only when the server counted some (§6: the browser
@@ -137,12 +141,12 @@ const SECTIONS = Object.freeze([
 
 const statId = (k, from) => (from ? from + '.' + k : k);
 
-function sectionHtml(s) {
+function sectionHtml(s, tab = s.tab, words = {}) {
   const prem = (k) => (PREMIUM_STATS.has(s.id + '.' + k) ? ' data-premium' : '');
-  const stats = s.stats ? '<dl class="ha-stats">' + s.stats.map(([k, label, , from]) => '<dt' + prem(k) + '>' + esc(label) + '</dt><dd data-stat="' + statId(k, from) + '"' + prem(k) + '></dd>').join('') + '</dl>'
+  const stats = s.stats ? '<dl class="ha-stats">' + s.stats.map(([k, label, , from]) => '<dt' + prem(k) + '>' + esc(words[s.id + '.' + k] || label) + '</dt><dd data-stat="' + statId(k, from) + '"' + prem(k) + '></dd>').join('') + '</dl>'
     + (s.id === 'rates' ? '<p class="hs-note ha-later" hidden>' + esc(RATE_LATER) + '</p>' : '') : '';
-  return '<section class="ha-sec" data-sec="' + s.id + '" data-tab="' + s.tab + '"' + (premiumTab(s.tab) ? ' data-premium' : '') + '>'
-    + '<h3 class="ha-sec-head"><button type="button" class="ha-fold" data-hs-act="fold" aria-expanded="true">' + esc(s.title) + '</button></h3>'
+  return '<section class="ha-sec" data-sec="' + s.id + '" data-tab="' + tab + '"' + (premiumTab(s.tab) ? ' data-premium' : '') + '>'
+    + '<h3 class="ha-sec-head"><button type="button" class="ha-fold" data-hs-act="fold" aria-expanded="true">' + esc(words[s.id] || s.title) + '</button></h3>'
     + '<div class="ha-sec-body">' + stats + (s.stats ? '' : '<ul class="ha-list"></ul><p class="ha-none">' + t('hud.an_none') + '</p>') + '</div></section>';
 }
 
@@ -151,6 +155,7 @@ function sectionHtml(s) {
  *  out was the 13 px box in Settings). The hero / party switch is the body's, under the clocks: beside the name and
  *  the fold it wrapped the name onto two lines at 290 px (2026-10-25). */
 export function renderAnalyzer(ctx) {
+  if (uiIron(ctx && ctx.doc)) return ironAnalyzerHtml(ctx, { sections: SECTIONS, sectionHtml, hero: HERO_HTML, train: TRAIN_HTML, tabs: TABS });
   const scope = '<span class="ha-scope" role="group" aria-label="' + t('hud.an_scope') + '">'
     + '<button type="button" class="hh-tool" data-hs-act="scope" data-scope="hero" aria-pressed="true">' + t('hud.an_hero') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="scope" data-scope="party" aria-pressed="false">' + t('hud.an_party') + '</button></span>';
@@ -206,6 +211,7 @@ export function ownSuppliesLast(hero, bag, sessionMs) {
 }
 
 function patchView(root, v, ctx, premium, lasts = new Map()) {
+  const iron = root.classList.contains('hi-analyzer');   // ?ui=iron: its own words (iron-analyzer.js)
   for (const s of SECTIONS) {
     const sec = root.querySelector('[data-sec="' + s.id + '"]');
     /* A free character's premium sections hold nothing: written empty, so a hero that lost premium keeps no old figure. */
@@ -232,16 +238,16 @@ function patchView(root, v, ctx, premium, lasts = new Map()) {
         text(li.querySelector('.ha-name'), skillName(it.skill));
         text(li.querySelector('.ha-count'), '+' + whole(it.xp));
         text(li.querySelector('.ha-val'), it.perHour === null ? '–' : t('hud.an_per_hour', { n: whole(it.perHour) }));
-        text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));
+        text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: shortTime(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));
       }, ctx);
     } else if (s.list === 'supplies') {
       /* what the store was paid in all, its own row when the lines can't each say theirs (hunt-sections.js suppliesOf) */
       const lines = v.storePaid === null || v.storePaid === undefined ? v.supplies : v.supplies.concat({ item: null, source: 'paid', count: null, gold: v.storePaid });
       patchList(sec.querySelector('.ha-list'), lines, (it) => it.item + ':' + it.source, (li, it) => {
-        text(li.querySelector('.ha-name'), it.source === 'paid' ? t('hud.an_store_paid') : itemName(it.item) + ' ' + t(it.source === 'own' ? 'hud.an_own' : 'hud.an_store'));
+        text(li.querySelector('.ha-name'), it.source === 'paid' ? t('hud.an_store_paid') : itemName(it.item) + (iron ? '' : ' ' + t(it.source === 'own' ? 'hud.an_own' : 'hud.an_store')));
         text(li.querySelector('.ha-count'), it.source === 'paid' ? '' : '×' + whole(it.count));
-        text(li.querySelector('.ha-val'), it.source === 'own' ? t('hud.an_from_bag') : orBlank(it.gold));
-        text(li.querySelector('.ha-eta'), it.source === 'own' && lasts.has(it.item) ? t('hud.an_lasts', { time: hoursWords(lasts.get(it.item)) }) : '');
+        text(li.querySelector('.ha-val'), it.source === 'own' ? t(iron ? 'hud.ir_carried' : 'hud.an_from_bag') : orBlank(it.gold));
+        text(li.querySelector('.ha-eta'), it.source === 'own' && lasts.has(it.item) ? iron ? t('hud.ir_left', { time: shortTime(lasts.get(it.item)) }) : t('hud.an_lasts', { time: hoursWords(lasts.get(it.item)) }) : '');
       }, ctx);
     } else if (s.list === 'loot') {
       patchList(sec.querySelector('.ha-list'), v.loot, (it) => it.item, (li, it) => {
@@ -280,6 +286,12 @@ function snapRows(panel) {
 }
 
 renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
+  patchNumbers(el, ctx);
+  if (el.querySelector('.hi-analyzer')) patchIronAnalyzer(el, ctx);
+  if (analyzerOf(ctx.character)) snapRows(el.querySelector('.ha-analyzer'));
+};
+
+function patchNumbers(el, ctx) {
   const panel = el.querySelector('.ha-analyzer');
   const premium = isPremium(ctx.character);
   const a = analyzerOf(ctx.character);
@@ -292,7 +304,7 @@ renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
   /* The premium rows: shown only to a premium character; a free one gets the one quiet line. */
   for (const n of panel.querySelectorAll('[data-premium]')) prop(n, 'hidden', !premium);
   prop(panel.querySelector('.ha-more'), 'hidden', premium);
-  if (!premium && panel.getAttribute('data-tab') && panel.getAttribute('data-tab') !== 'session') {
+  if (!premium && panel.getAttribute('data-tab') && premiumTab(panel.getAttribute('data-tab'))) {
     attr(panel, 'data-tab', 'session');
     for (const b of panel.querySelectorAll('.ha-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === 'session'));
   }
@@ -326,10 +338,10 @@ renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
   patchHero(panel, view, premium, sessionMs);
   patchFolds(panel, ctx.character);
   patchView(panel, view, ctx, premium, scope === 'hero' && !a.ended ? ownSuppliesLast(a.hero, huntBagOf(ctx.character), a.sessionMs) : undefined);
-  snapRows(panel);
-};
+}
 
 renderAnalyzer.act = function actAnalyzer(ctx, el, action, ev, btn) {
+  if (action.startsWith('stam-') && actStaminaBuy(ctx, el, action, ev, () => renderAnalyzer.patch(el, ctx))) return;
   if (ev.type !== 'click') return;
   if (action === 'hide') { ctx.hud.setVisible('analyzer', false); return; }
   const panel = el.querySelector('.ha-analyzer');
@@ -350,6 +362,6 @@ renderAnalyzer.act = function actAnalyzer(ctx, el, action, ev, btn) {
     cls(sec, 'is-folded', !open);
     snapRows(panel);
     return;
-  } else return;
+  } else if (!actIronAnalyzer(ctx, el, action, btn)) return;
   renderAnalyzer.patch(el, ctx);
 };

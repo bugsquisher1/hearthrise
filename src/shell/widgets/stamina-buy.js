@@ -151,8 +151,8 @@ export function patchStaminaBuy(el, ctx) {
   prop(go, 'disabled', !!why || s.pending);
   attr(go, 'title', why);
   text(box.querySelector('.hb-buy-msg'), s.msg);
-  /* Over the stamina line, kept inside the bar. */
-  const bar = el.querySelector('.hb-bar').getBoundingClientRect(), plus = el.querySelector('.hb-stam-buy').getBoundingClientRect();
+  /* Over the stamina line, kept inside what holds it. */
+  const bar = box.parentElement.getBoundingClientRect(), plus = el.querySelector('.hb-stam-buy').getBoundingClientRect();
   box.style.left = Math.round(Math.max(0, Math.min(bar.width - box.offsetWidth, plus.left - bar.left + plus.width / 2 - box.offsetWidth / 2))) + 'px';
 }
 

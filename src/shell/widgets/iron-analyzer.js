@@ -1,0 +1,74 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/widgets/iron-analyzer.js — THE HUNT ANALYZER'S FRAME UNDER ?ui=iron (the approved Hunting HUD, owner 2026-12-21). The numbers,
+// the scopes, the tabs and every write are analyzer.js's; this is where they stand:
+//
+//   whose numbers      the scope presses first (the hero by name, the party), the way to the next Level beside them
+//   the headline       XP/h and Profit/h
+//   the tabs           Session, Training, Taken, Dealt, Loot; the arrow before them folds the page under them
+//   Stamina & Supplies Stamina with its plus, what the hunt has used, and what the hero does after it
+//
+// Its rail cell makes it small: scope, headline and Stamina stay (the HUD layout's own fold, ../widget-move.js, kept per character).
+// ════════════════════════════════════════════════════════════════════════
+import { IK } from '../../render/iron-kit.js';
+import { text, attr, cls } from '../../render/paint.js';
+import { t } from '../../render/player-text.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { huntOf, analyzerOf } from '../../session/hunt-sections.js';
+import { foldOpen, setFold } from '../hud-folds.js';
+import { foldButtonHtml } from '../widget-move.js';
+import { staminaRowHtml, patchStaminaRow, shortTime } from './iron-stamina.js';
+import { hudSheet } from './iron-hud-sheet.js';
+
+const FOLDS = Object.freeze(['an.page', 'an.stock']);
+/* The Loot list has a tab of its own here; the supplies stand with Stamina under the page. */
+const TAB_OF = Object.freeze({ loot: 'loot', supplies: 'stock' });
+/* This HUD's own words over analyzer.js's rows and heads (owner's language brief 2026-12-22): section.stat, or the section's id. */
+const w = (k) => t('hud.ir_' + k);
+const WORDS = Object.freeze({ 'totals.levelXp': w('xp'), 'totals.gold': w('gold'), 'totals.lootValue': w('loot'), 'totals.waste': w('cost'), 'totals.balance': w('profit'), 'rates.rawLevelXp': w('base'),
+  'rates.goldAndLoot': w('income'), 'rates.waste': w('cost_h'), bySkill: w('by_skill'), byMonster: w('taken_by'), takenEl: w('taken_type'), byAbility: w('dealt_by'), dealtEl: w('dealt_type') });
+const TAB_TIP = Object.freeze({ taken: w('taken'), dealt: w('dealt') });
+const foldHtml = (key, label, cls2) => '<button type="button" class="hi-an-fold ' + cls2 + '" data-hs-act="an-fold" data-x="' + key + '" aria-expanded="true"' + (label ? '' : ' aria-label="' + t('hud.an_page') + '" title="' + t('hud.an_page') + '"') + '><i aria-hidden="true"></i>' + esc(label) + '</button>';
+
+/** The panel's skeleton from analyzer.js's own parts: { sections, sectionHtml(s, tab), hero, train, tabs }. */
+export function ironAnalyzerHtml(ctx, p) {
+  hudSheet(ctx.doc);
+  const sec = (s) => p.sectionHtml(s, TAB_OF[s.id] || s.tab, WORDS);
+  const scope = (id, label) => '<button type="button" class="hh-tool" data-hs-act="scope" data-scope="' + id + '" aria-pressed="' + (id === 'hero') + '">' + label + '</button>';
+  const tab = ([id, label], i) => '<button type="button" role="tab" class="ha-tab ik-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (TAB_TIP[id] ? ' title="' + TAB_TIP[id] + '" aria-label="' + TAB_TIP[id] + '"' : '') + (id === 'session' || id === 'loot' ? '' : ' data-premium') + '>' + label + '</button>';
+  return '<section class="hh-panel ha-analyzer hi-analyzer hi-piece ik-win ik" aria-label="' + t('hud.an_title') + '">' + IK.fire()
+    + '<header class="hh-panel-head ik-plate" data-hs-wdrag title="' + t('widgets.drag_to_move') + '"><h2 class="hh-panel-title">' + t('hud.an_title') + '</h2></header>'
+    + foldButtonHtml(t('hud.an_title'))
+    + '<div class="hh-panel-body"><p class="ha-wait">' + w('wait') + '</p><div class="ha-main"><p class="ha-ended" role="status">' + t('hud.an_ended') + '</p>'
+    + '<div class="hi-an-top"><span class="ha-scope" role="group" aria-label="' + t('hud.an_scope') + '">' + scope('hero', '') + scope('party', t('hud.an_party')) + '</span>'
+    + '<span class="ha-clocks"><span class="hi-an-session"><small>' + t('hud.an_session') + '</small><b data-clock="session"></b></span><span data-premium><small>' + t('hud.an_next_level') + '</small><b data-clock="next"></b></span></span></div>'
+    + p.hero
+    + '<div class="ha-tabs ik-tabs" role="tablist">' + foldHtml('an.page', '', 'is-page') + p.tabs.concat([['loot', t('hud.an_sec_loot')]]).map(tab).join('') + '</div>'
+    + '<div class="ha-scroll">' + p.train + p.sections.filter((s) => s.id !== 'supplies').map(sec).join('') + '</div>'
+    + '<div class="hi-an-stock">' + foldHtml('an.stock', t('hud.an_stock'), 'is-stock') + staminaRowHtml()
+    + '<div class="hi-an-more">' + p.sections.filter((s) => s.id === 'supplies').map(sec).join('') + '<p class="ha-then" hidden><small>' + t('hud.an_after') + '</small><b></b></p></div></div>'
+    + '<p class="hs-note ha-more" hidden>' + t('hud.an_more') + '</p></div></div></section>';
+}
+
+/** What analyzer.js does not write: the hero's name on its scope press, the folds and Stamina. */
+export function patchIronAnalyzer(el, ctx) {
+  const panel = el.querySelector('.hi-analyzer'), cs = ctx.character;
+  text(panel.querySelector('[data-scope="hero"][data-hs-act]'), huntOf(cs)?.hero?.name || t('hud.an_hero'));
+  /* whose rates these are, said on the figures themselves */
+  const party = panel.getAttribute('data-scope') === 'party' && panel.classList.contains('has-party');
+  if (party) { text(panel.querySelector('[data-hero="xp"] + small'), w('party_xp')); text(panel.querySelector('[data-hero-label]'), w('party_profit')); } else text(panel.querySelector('[data-hero="xp"] + small'), t('hud.an_hero_xp'));
+  const a = analyzerOf(cs), next = panel.querySelector('[data-clock="next"]');
+  if (next.textContent && a && a.nextLevelMs !== null) text(next, shortTime(Math.max(0, a.nextLevelMs - (a.ended ? 0 : Math.max(0, ctx.now() - cs.receivedAt)))));
+  for (const key of FOLDS) {
+    const open = foldOpen(cs, key);
+    attr(panel.querySelector('.hi-an-fold[data-x="' + key + '"]'), 'aria-expanded', String(open));
+    cls(panel, 'no-' + key.slice(3), !open);
+  }
+  patchStaminaRow(el, ctx);
+}
+
+/** Its own presses; true when one was handled (the caller paints again). */
+export function actIronAnalyzer(ctx, el, action, btn) {
+  if (action !== 'an-fold') return false;
+  setFold(ctx.character, btn.getAttribute('data-x'), btn.getAttribute('aria-expanded') !== 'true');
+  return true;
+}

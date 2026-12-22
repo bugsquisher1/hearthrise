@@ -318,11 +318,16 @@ function sanitizeWhisperRead(v) {
   return Object.fromEntries(rows.slice(0, WHISPER_READ_MAX));
 }
 
+/** Which drops a fallen creature shows (src/hunt-view/ground-loot.js), the default first. */
+export const GROUND_LOOT = Object.freeze(['all', 'value', 'rare', 'none']);
+const sanitizeGroundLoot = (v) => (GROUND_LOOT.includes(v) ? v : undefined);
+
 /** field -> sanitizer. The keys ARE the allowlist. */
 const SANITIZERS = Object.freeze({
   hudLayout: sanitizeHudLayout,     // display preference: the HUD layout (show, fade, place, fold); gates and spends nothing
   hudFolds: sanitizeHudFolds,       // display preference: which secondary HUD rows stand open (src/shell/hud-folds.js); gates and spends nothing
   combatText: sanitizeCombatText,   // display preference: which floating numbers show; gates and spends nothing
+  groundLoot: sanitizeGroundLoot,   // display preference: which drops show as a creature falls; gates and spends nothing
   combatLog: sanitizeCombatLog,     // display preference: the combat log's filters; gates and spends nothing
   bagSeen: sanitizeBagSeen,         // display state: which bag stacks carry the "new" mark; gates and spends nothing
   bagView: sanitizeBagView,         // display preference: the Inventory's category, sort and Advanced view; gates and spends nothing

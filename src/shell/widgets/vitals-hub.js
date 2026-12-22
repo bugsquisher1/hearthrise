@@ -69,12 +69,12 @@ export function hubHtml(glyphs) {
    (its icon stands for them). Brannoc 10-22: the bag alone read "Food ×0" mid-hunt, Enter moves the food out of it. */
 /* ONLY WHAT THE BAR NAMES (fast-forward playtest 2026-12-06: "Food ×400" over 400 Cooked Shark no slot named while the hero ate store
    Lobster): with the server's bar read, a food no working slot names is `idle`, the largest such stack, said in the title. */
-export function foodOf(bag, set) {
+export function foodOf(bag, set, kind = 'food') {
   const named = set ? new Set(set.slots.filter((s) => !s.empty && s.enabled && s.action.type === 'consume').map((s) => s.action.id)) : null;
   let n = 0, top = null, idle = null;
   for (const l of bag || []) {
     const c = CONSUMABLES[l.id];
-    if (!c || c.source !== 'own' || c.kind !== 'food') continue;
+    if (!c || c.source !== 'own' || c.kind !== kind) continue;
     if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }
     n += l.qty;
     if (!top || l.qty > top.qty) top = l;
@@ -94,12 +94,13 @@ export function foodStockOf(bag, bank, set) {
   return [...m].map(([id, qty]) => ({ id, qty }));
 }
 
-/* The store food the bar names first (a slot on, its store partner or the row itself), as the server prices it, or null. */
-export function storeFoodOf(settings) {
+/* The store food the bar names first (a slot on, its store partner or the row itself), as the server prices it, or null. `kind` is the store
+   row's: 'heal' for food, 'mana' for drink. */
+export function storeFoodOf(settings, kind = 'heal') {
   if (!settings) return null;
   for (const s of settings.slots) {
     if (s.empty || s.enabled === false || s.action.type !== 'consume') continue;
-    const row = settings.store.find((b) => b.kind === 'heal' && b.id === (s.action.store || s.action.id));
+    const row = settings.store.find((b) => b.kind === kind && b.id === (s.action.store || s.action.id));
     if (row) return row;
   }
   return null;

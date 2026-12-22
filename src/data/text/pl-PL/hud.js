@@ -180,6 +180,8 @@ export const HUD = {
   an_close: 'Zamknij analizę polowania',
   an_wait: 'Zbieranie danych…',
   an_ended: 'Ostatnie polowanie',
+  ir_online: '{n} online',
+  ir_online_none: '— online',
   ir_party_xp: 'XP/h drużyny',
   ir_party_profit: 'Zysk/h drużyny',
   ir_xp: 'Zdobyte XP',

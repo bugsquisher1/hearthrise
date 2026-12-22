@@ -68,7 +68,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { keyBelongsToField } from '../utils/dom.js';
-import { ironWidth, ownWidth, IRON_DOCK_MAX, IRON_LAP } from './iron-sizes.js';
+import { ironWidth, ownWidth, IRON_DOCK_MAX, IRON_LAP, asideOf } from './iron-sizes.js';
 import { validateWindowRows } from './window-rows.js';
 /* the catalogue's rules live in ./window-rows.js; its callers keep reading them here */
 export { validateWindowRows, leavingFor } from './window-rows.js';
@@ -558,7 +558,7 @@ export function createWindowManager(o) {
       out.push(e);
     }
     entering.clear();
-    return out;
+    return iron() && !phone ? asideOf(out, world().width) : out;   // a centred window a docked one opens over steps aside (iron-sizes.js)
   }
 
   function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }

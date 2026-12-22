@@ -53,7 +53,7 @@ import { createShellHud, fightOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, trimEnds } from './window-fit.js';
-import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold } from './window-head.js';
+import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, windowCoachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
@@ -204,6 +204,7 @@ export function mountShell(root, o) {
       /* A modal the player dragged (desktop) sits where it was put: no longer centred by its CSS. */
       const moved = !!p.modal && Number.isFinite(p.x);
       el.classList.toggle('is-moved', moved);
+      el.classList.toggle('is-aside', !!p.aside);   // ?ui=iron: a docked window opened over it (iron-sizes.js asideOf)
       el.style.left = p.docked || (p.modal && !moved) ? '' : p.x + 'px';
       el.style.top = p.docked || (p.modal && !moved) || home ? '' : p.y + 'px';
       el.style.bottom = home ? p.bottom + 'px' : '';
@@ -363,7 +364,7 @@ export function mountShell(root, o) {
     /* ...and under ?ui=iron under the target's frame too, where the window still ends above the bar (iron-place.js underTarget). Its place is
        kept while it hides between fights, so the window never hops as targets come and go. */
     const soft = keepers.map((e) => { const f = softPart(e); if (f) targetSeen.set(e, rel(f)); return targetSeen.get(e) || null; }).filter(Boolean);
-    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep, soft } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
+    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep, soft } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
        Measured from its home column every time, so it comes back when the panel gets shorter. */
@@ -470,7 +471,8 @@ export function mountShell(root, o) {
        (launcher-coach.js shown, getClientRects), and asked after the patches below it forced a whole layout inside the
        tick (perf lane 2026-10-28: up to 79 ms of an 81 ms tick at 4x CPU). A control that appears on this tick is
        ringed on the next, 250 ms later. One gold plate per window reads the same laid-out page (window-head.js). */
-    for (const w of layer.querySelectorAll(':scope > .hs-win')) oneGold(w);
+    const ironNow = uiIron(doc);
+    for (const w of layer.querySelectorAll(':scope > .hs-win')) { oneGold(w); if (ironNow) fitTitle(w); }
     ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();

@@ -32,7 +32,7 @@
 
 /* ── the two columns ── */
 :root[data-ui="iron"] .is-told .rr-cols, :root[data-ui="iron"] .rr-cols.is-staged { grid-template-columns: minmax(0, 1fr) calc(330 * var(--m-ap)); gap: calc(8 * var(--m-ap)); }
-:root[data-ui="iron"] .is-staged > .rr-left { position: relative; height: 0; min-height: 100%; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }   /* as tall as the stage, its own scroll */
+:root[data-ui="iron"] .is-staged > .rr-left { position: relative; contain: size; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }   /* as tall as the stage (its size contained, so it never sizes the stage) and its own scroll, ending on a whole task (window-fit.js trimEnds): a task cut mid-sentence read as clipped (walkthrough 2026-12-22) */
 /* the header, the stage and Loot Kept say these; the card's own nodes stay for a climb's and a training card */
 :root[data-ui="iron"] .is-told .rr-left > :is(.hres, .ir-res-head, .hsum-party, .hsum-h-loot, .hsum-rares, .hsum-loot) { display: none; }
 :root[data-ui="iron"] .rr-left > .rp-seals { order: 0; }
@@ -197,10 +197,10 @@
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions > [data-hs-act="coach-next"] { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: center; }
 
 /* the report and the navigation dock stand side by side only in a large World: else the dock and the loot feed wait under it, as under a map */
-:root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) .hi-dock { visibility: hidden; }
+:root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: hidden; }
 :root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) .hs-widget.is-chat-peek { opacity: 0; pointer-events: none; }
 @media (min-width: 1600px) and (min-height: 960px) {
-  :root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) .hi-dock { visibility: visible; }
+  :root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: visible; }
   :root[data-ui="iron"]:has(.hs-win.is-size-r.is-modal:not(.is-leaving)) .hs-widget.is-chat-peek { opacity: 1; pointer-events: auto; }
 }
 /* a short World: the header, the scroll, the heroes and the figures under them pack tighter, so the whole report stands at 1366 x 768 */

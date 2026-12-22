@@ -2,19 +2,21 @@
 // src/shell/widgets/iron-slots.js — THE ABILITY SLOTS OF THE NEW ACTION BAR (?ui=iron; owner 2026-12-22, version A "Refined").
 //
 // A slot is the ability's own picture, and its state is read at a glance:
-//   the light under it   lit: automation on and nothing in the way · half-lit: it waits for its condition · out: off, locked or unable
-//   over the picture     a clockwise sweep with whole seconds while it cools, a lit edge while it is cast, grey while it is off or locked
-//   upper right          a padlock, a blue drop (mana), a red mark (its rune or ammunition is out), a coin (a rune bought at each use), or
-//                        the creatures or heroes its condition waits for ("2+")
+//   the light under it   gold: ready · amber: on, and waiting for a condition, its cooldown, mana or a supply · out: turned off
+//   over the picture     a clockwise sweep with whole seconds while it cools, a lit edge while it is cast, grey only while it is off
+//   upper right          what is missing: a blue drop (mana), a red mark (its rune or ammunition), a coin (a rune bought at each use), or the
+//                        targets or heroes its condition waits for ("2+")
+//   a locked ability     no picture: its skill over a padlock and the Level, or the weapon it needs (owner 2026-12-22)
+//   an empty cell        gold corners and a plus for an ability the hero can add, the abilities still locked, and faint spare ones
 //   lower right          the runes carried · upper left, with the pointer on the bar: its priority
-// Every reason is slot-waits.js slotWhy's, the one the classic bar and Configure Action give. The tooltip's numbers are what the hunt on
+// Every reason is slot-waits.js slotWhy's, the one the classic bar and Configure Action give, and iron-waits.js words it. The tooltip's numbers are what the hunt on
 // screen would land now (src/hunt-view/cast-view.js), else the share of Max Hit the ability deals.
 //
 // Display only: a press opens Configure Action or sends the one slot intent the caller owns (iron-bar.js).
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
 import { cooldownOf } from '../../hunt-view/cast-view.js';
-import { ABILITIES, ABILITY_RULES, landsBlow, shells, partyOnly } from '../../data/abilities.js';
+import { ABILITIES, ABILITY_RULES, abilitySkill, landsBlow, shells, partyOnly } from '../../data/abilities.js';
 import { ABILITY_ART, ABILITY_DIR } from '../../data/item-art.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
 import { huntOf } from '../../session/hunt-sections.js';
@@ -25,9 +27,9 @@ import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { castOf, sharePct, floorWords } from '../cast-facts.js';
-import { factsOf, actionName } from '../action-facts.js';
-import { conditionTip } from '../bar-draft.js';
+import { factsOf, actionName, rowNeed } from '../action-facts.js';
 import { actionIconHtml, runeWords, skillName } from './bits.js';
+import { line, statusRow, leftRow, whenRows, unmetOf, waitRows, lockRows, missingRows } from './iron-waits.js';
 
 /** How long a cast lights its slot. */
 export const CAST_MS = 450;
@@ -37,19 +39,16 @@ const ART = 24;              // the slot in art pixels, drawn at two screen pixe
 /* Reasons that lock a slot until the hero changes (a padlock), and reasons that are a supply gone (a red mark). */
 const LOCKS = new Set(['unknown', 'inactive', 'weapon', 'unlock', 'rune_level', 'store_level', 'server']);
 const MISSING = new Set(['runes_out', 'rune', 'ammo', 'stock', 'none_left', 'store_off']);
-/* Reasons the rows above already say whole; any other reason keeps its own line in the tooltip. */
-const SAID = new Set(['mana', 'unlock', 'wait_until', 'wait_allies_below', 'wait_enemies_in_aoe', 'party_only']);
 
 const secsWord = (ms) => t('ironhud.secs', { n: dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000) });
-const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
- * What a slot is doing: { k, need?, req?, skill? (the skill level `req` is), left?, share?, conflict? }. k: 'lock' | 'off' | 'cast' | 'cool' | 'miss' | 'mana' | 'wait' | 'ready'.
+ * What a slot is doing: { k, need?, req?, skill? (the skill level `req` is), arm? (locked by the weapon), left?, share?, conflict? }. k: 'lock' | 'off' | 'cast' | 'cool' | 'miss' | 'mana' | 'wait' | 'ready'.
  * `why` is slotWhy's answer; `cool` the ms since its last cast and its cooldown, or null; `conflict` an earlier slot that always goes first. Pure.
  */
 export function slotState(sl, why, cool, conflict) {
   if (sl.enabled === false) return { k: 'off' };
-  if (why && LOCKS.has(why.code)) return why.cap ? { k: 'lock', req: why.cap.level, skill: why.cap.skill } : { k: 'lock', req: null };
+  if (why && LOCKS.has(why.code)) return why.cap ? { k: 'lock', req: why.cap.level, skill: why.cap.skill } : { k: 'lock', req: null, arm: why.code === 'weapon' };
   if (cool && cool.since >= 0 && cool.since < CAST_MS) return { k: 'cast' };
   if (cool && cool.since >= 0 && cool.since < cool.cdMs) return { k: 'cool', left: cool.cdMs - cool.since, share: 1 - cool.since / cool.cdMs };
   if (why && MISSING.has(why.code)) return { k: 'miss' };
@@ -60,34 +59,23 @@ export function slotState(sl, why, cool, conflict) {
   return { k: 'ready' };
 }
 
-/** One condition as a tooltip's value: "Health is below 60%", "2+ creatures in the area". */
-export function whenWords(c) {
-  const what = c.metric === 'self_hp_pct' ? 'health' : c.metric === 'self_mana_pct' ? 'mana' : c.metric === 'party_hp_pct' ? 'party'
-    : c.metric === 'ally_hp_pct' && (!c.subject || c.subject === 'lowest') ? 'ally' : null;
-  if (what && ['lt', 'lte', 'gt', 'gte'].includes(c.op)) return t('ironhud.is_' + c.op, { what: t('ironhud.what_' + what), n: c.value });
-  if (c.metric === 'allies_below' && c.op === 'gte') return t('ironhud.when_heroes', { n: c.value, pct: String(c.subject || 'under_50').replace('under_', '') });
-  if (c.metric === 'enemies_in_aoe' && c.op === 'gte') return t('ironhud.when_area', { n: c.value });
-  return upper(conditionTip(c));
-}
-
-/** The rows that say when a slot is used: "Use When" and, under it, the rest joined by And or Or. */
-export function whenRows(sl) {
-  if (!sl.conditions.length) return IK.row(t('ironhud.use_when'), t('ironhud.when_ready'));
-  return sl.conditions.map((c, i) => IK.row(i ? t(sl.join === 'or' ? 'ironhud.or' : 'ironhud.and') : t('ironhud.use_when'), whenWords(c))).join('');
-}
-
 /* ── the slot's markup and its patch ── */
 
-const cellHtml = (c) => (c.empty
-  ? '<li class="hb-slot is-empty' + (c.plus ? ' is-plus' : '') + '"' + (c.slot === null ? '' : ' data-slot="' + c.slot + '"') + ' data-hs-act="slot" role="button" tabindex="' + (c.plus ? 0 : -1) + '" aria-label="' + t(c.plus ? 'ironhud.add_ability' : 'ironhud.slot_empty') + '"></li>'
+/* a lock's face: the skill over the padlock and its Level, or the padlock over the weapon it needs */
+const lockHtml = (word, level) => '<span class="hi-lock' + (level === null ? ' is-arm' : '') + '" aria-hidden="true"><span>' + word + '</span><i></i><b>' + (level === null ? '' : level) + '</b></span>';
+const cellHtml = (c, tab) => (c.empty
+  ? '<li class="hb-slot is-empty' + (c.plus ? ' is-plus' : c.later ? ' st-lock' : ' is-spare') + '"' + (c.slot === null ? '' : ' data-slot="' + c.slot + '"') + (c.later ? ' data-later="' + c.later.id + '"' : '')
+    + ' data-hs-act="slot" role="button" tabindex="' + (c.plus || c.later || tab ? 0 : -1) + '" aria-label="' + (c.later ? esc(actionName({ type: 'ability', id: c.later.id }) + ', ' + t('ironhud.st_level', { skill: skillName(c.later.skill), level: c.later.level })) : t(c.plus ? 'ironhud.slot_open' : 'ironhud.slot_empty')) + '">'
+    + (c.later ? lockHtml(t('ironhud.sk_' + c.later.skill), c.later.level) : '') + '</li>'
   : '<li class="hb-slot" data-slot="' + c.slot + '" data-hs-act="slot" role="button" tabindex="0" draggable="true" aria-haspopup="menu"><span class="hb-slot-ico"></span>'
     + '<canvas class="hi-sweep" width="' + ART + '" height="' + ART + '" aria-hidden="true"></canvas><b class="hi-sec"></b><small class="hi-qty"></small><i class="hi-mark" aria-hidden="true"></i>'
-    + '<small class="hi-need"></small><small class="hi-req"></small><small class="hi-pri"></small><i class="hi-lamp" aria-hidden="true"></i></li>');
+    + '<small class="hi-need"></small><small class="hi-pri"></small><i class="hi-lamp" aria-hidden="true"></i>' + lockHtml('', null) + '</li>');
 
 /** Write a group's rows, the first row nearest the bar's foot. `cells` is bar-groups.js groupCells's. */
 export function rowsHtml(cells, per, label) {
   let h = '';
-  for (let r = cells.length / per - 1; r >= 0; r--) h += '<ol class="hb-slots"' + (r ? '' : ' aria-label="' + esc(label) + '"') + '>' + cells.slice(r * per, (r + 1) * per).map(cellHtml).join('') + '</ol>';
+  const spare = cells.some((c) => c.plus) ? null : cells.find((c) => c.empty && !c.later && c.slot !== null);   // with nothing new to add, the keyboard still reaches one free slot
+  for (let r = cells.length / per - 1; r >= 0; r--) h += '<ol class="hb-slots"' + (r ? '' : ' aria-label="' + esc(label) + '"') + '>' + cells.slice(r * per, (r + 1) * per).map((c) => cellHtml(c, c === spare)).join('') + '</ol>';
   return h;
 }
 
@@ -131,7 +119,7 @@ export function coolOf(cs, sl, casts, now) {
 }
 
 const STATES = ['lock', 'off', 'cast', 'cool', 'miss', 'mana', 'wait', 'ready'];
-const MARK_OF = Object.freeze({ lock: 'lock', miss: 'miss', mana: 'mana' });
+const MARK_OF = Object.freeze({ miss: 'miss', mana: 'mana' });
 
 /** Patch one filled cell. `v`: { sl, st (slotState), cast (castOf), rank }. */
 export function patchCell(li, ctx, v) {
@@ -139,28 +127,26 @@ export function patchCell(li, ctx, v) {
   if (li.getAttribute('data-item') !== key) { attr(li, 'data-item', key); li.querySelector('.hb-slot-ico').innerHTML = actionIconHtml(ctx.glyphs, sl.action); }
   for (const k of STATES) cls(li, 'st-' + k, st.k === k);
   const rune = cast && cast.rune;
-  attr(li.querySelector('.hi-mark'), 'data-mark', MARK_OF[st.k] || (rune && rune.source === 'store' && st.k !== 'off' ? 'coin' : null));
+  attr(li.querySelector('.hi-mark'), 'data-mark', MARK_OF[st.k] || (rune && rune.source === 'store' && st.k !== 'off' && st.k !== 'lock' ? 'coin' : null));
   text(li.querySelector('.hi-need'), st.conflict ? '!' : st.need || '');
-  text(li.querySelector('.hi-req'), st.req ? t('ironhud.lv', { level: st.req }) : '');
+  if (st.k === 'lock') {
+    const face = li.querySelector('.hi-lock');
+    cls(face, 'is-arm', !st.req);
+    text(face.firstChild, st.req ? t('ironhud.sk_' + abilitySkill(cast.row)) : st.arm && cast ? t('ironhud.arm_' + cast.row.disciplines[0]) : '');
+    text(face.lastChild, st.req ? String(st.req) : '');
+  }
   text(li.querySelector('.hi-qty'), st.k === 'lock' || !rune || rune.source === 'store' ? '' : whole(st.k === 'miss' ? 0 : rune.have));
   text(li.querySelector('.hi-pri'), String(rank));
   text(li.querySelector('.hi-sec'), st.k === 'cool' ? String(Math.ceil(st.left / 1000)) : '');
   drawSweep(li.querySelector('.hi-sweep'), st.k === 'cool' ? st.share : 0);
-  attr(li, 'aria-label', actionName(sl.action) + ', ' + t('ironhud.priority') + ' ' + rank + ', ' + statusWords(st, cast));
+  attr(li, 'aria-label', actionName(sl.action) + ', ' + t('ironhud.priority') + ' ' + rank + ', ' + (st.req ? t('ironhud.st_level', { skill: st.skill, level: st.req }) : statusWords(st)));
 }
 
 /* ── the tooltip ── */
 
-const missingName = (cast) => (cast && cast.rune && cast.rune.source !== 'own' ? runeWords(cast.row.rune, 1) : t('hud.ammo'));
-
 /** The Status row's words. */
-export function statusWords(st, cast) {
-  if (st.k === 'miss') return t('ironhud.st_miss', { item: missingName(cast) });
-  if (st.k === 'lock' && st.req) return t('ironhud.st_level', { skill: st.skill, level: st.req });
-  if (st.conflict) return t('ironhud.st_never');
-  return t('ironhud.st_' + st.k);
-}
-const TONE = Object.freeze({ ready: 'gain', cast: 'gold', off: 'loss', miss: 'loss', lock: 'loss' });
+export const statusWords = (st) => t(st.conflict ? 'ironhud.st_never' : 'ironhud.st_' + st.k);
+const TONE = Object.freeze({ ready: 'gain', cast: 'gold', cool: 'gold', wait: 'wait', off: 'off', miss: 'loss', mana: 'mana', lock: 'loss' });
 
 const spanWords = ([lo, hi]) => (lo === hi ? whole(lo) : whole(lo) + '–' + whole(hi));
 
@@ -179,32 +165,51 @@ function landsRow(k, live) {
   return IK.row(t(label), floor ? share + ', ' + floor : share);
 }
 
-function runeRows(k, st, store) {
+/* the rune a cast spends: carried, or bought at each use */
+function runeRows(k, store) {
   const rune = k.rune;
-  if (!rune) return '';
-  const name = rune.id ? rune.name : missingName(k);
-  const use = IK.row(t(st.k === 'miss' ? 'ironhud.requires' : 'ironhud.consumes'), '1 ' + name);
-  if (rune.source !== 'store') return use + IK.row(t('hud.ir_carried'), whole(st.k === 'miss' ? 0 : rune.have));
-  return use + IK.row(t('ironhud.shop_price'), t('ironhud.price_uses', { price: gold(rune.price), n: sheafOfStore(store.find((r) => r.id === rune.id)) }));
+  if (!rune || !rune.id) return '';
+  return IK.row(t('ironhud.rune'), rune.name) + (rune.source !== 'store' ? IK.row(t('ironhud.runes_now'), whole(rune.have))
+    : IK.row(t('ironhud.auto_buy'), t('ironhud.price_uses', { price: gold(rune.price), n: sheafOfStore(store.find((r) => r.id === rune.id)) })));
+}
+
+/* What the slot is doing and why, first in its tooltip. */
+function stateRows(v) {
+  const { sl, st, why, cast: k, mana } = v, status = statusRow(statusWords(st), TONE[st.k]), hint = () => IK.row(t('ironhud.right_click'), t('ironhud.enable'));
+  if (st.conflict) return status + line(t('ironhud.never', { action: actionName(sl.action), n: v.conflictRank }), 'wait');
+  switch (st.k) {
+    case 'ready': return status + (v.read || !sl.conditions.length ? line(t('ironhud.met')) : '');
+    case 'cast': return status + line(t('ironhud.in_use'));
+    case 'cool': return status + leftRow(st.left);
+    case 'off': return status + line(t('ironhud.auto_off')) + hint();
+    case 'mana': return status + line(t('ironhud.need_mana', { n: whole(mana) }), 'mana') + (Number.isFinite(v.manaNow) ? IK.row(t('ironhud.mana_now'), whole(Math.floor(v.manaNow))) : '');
+    case 'miss': return status + missingRows(why.code === 'ammo' ? null : runeWords(k.row.rune, 1));
+    case 'lock': {
+      const need = why.code === 'weapon' && v.facts.set && v.facts.set.discipline ? rowNeed(sl.action, { discipline: v.facts.set.discipline }) : null;
+      return status + lockRows({ level: st.req ? { skill: st.skill, need: st.req, has: k.level } : null, weapon: need ? { need, worn: t('ironhud.arm_' + v.facts.set.discipline) } : null, text: why.text });
+    }
+    default: {
+      if (why.code === 'party_only') return status + line(t('ironhud.wait_for', { what: t('ironhud.w_party') }), 'wait');
+      const unmet = why.code.startsWith('never_') ? [] : unmetOf(sl, v.read);
+      return status + (unmet.length ? waitRows(unmet) : line(why.text, 'wait'));
+    }
+  }
 }
 
 /**
- * A filled slot's tooltip. `v`: { sl, st, why, cast, rank, conflict, conflictRank, role, store, facts (factsOf's context), live (castView) }.
+ * An ability's tooltip. `v`: { sl, st, why, cast, rank (null for one not on the bar), conflict, conflictRank, role, store, facts (factsOf's
+ * context), live (castView), read (cast-view.js conditionsNow), manaNow }.
  */
 export function slotTipHtml(v) {
   const { sl, st, why, cast: k, live } = v;
-  if (!k) return IK.tip({ name: actionName(sl.action) }, IK.row(t('ironhud.status'), why ? why.text : statusWords(st, k), { tone: TONE[st.k] }));
+  if (!k) return IK.tip({ name: actionName(sl.action) }, statusRow(statusWords(st), TONE[st.k]) + (why ? line(why.text) : ''));
   const f = factsOf(sl.action, v.facts), extra = f.effect.filter((x) => !f.numbers.includes(x));
   const mana = live ? live.mana : k.mana, cdMs = live ? live.cdMs : k.row.cdMs;
-  const note = v.conflict ? t('ironhud.never', { action: actionName(sl.action), n: v.conflictRank }) : why && !SAID.has(why.code) ? why.text : '';
-  const p = (words, c = '') => (words ? '<p' + (c ? ' class="' + c + '"' : '') + '>' + esc(words) + '</p>' : '');
-  const body = p(f.type) + extra.map((x) => p(x)).join('') + '<div class="ik-tip-rule"></div>'
-    + IK.row(t('ironhud.status'), statusWords(st, k), { tone: TONE[st.k] }) + p(note, 'is-note')
+  const p = (words) => (words ? '<p>' + esc(words) + '</p>' : '');
+  const body = stateRows({ ...v, mana }) + '<div class="ik-tip-rule"></div>' + p(f.type) + extra.map(p).join('')
     + landsRow(k, live)
-    + IK.row(t('ironhud.mana_cost'), mana > 0 ? whole(mana) : t('ironhud.none'))
-    + IK.row(t('ironhud.cooldown'), secsWord(cdMs)) + (st.k === 'cool' ? IK.row(t('ironhud.remaining'), secsWord(Math.ceil(st.left / 1000) * 1000), { tone: 'gold' }) : '')
-    + runeRows(k, st, v.store) + (k.row.ammo > 0 ? IK.row(t('ironhud.ammo_used'), whole(k.row.ammo)) : '');
-  const foot = IK.row(t('ironhud.automation'), t(sl.enabled === false ? 'ironhud.off' : 'ironhud.on'), sl.enabled === false ? { tone: 'loss' } : {})
-    + IK.row(t('ironhud.priority'), String(v.rank)) + (partyOnly(k.row, v.role) ? IK.row(t('ironhud.party_only'), t('ironhud.yes')) : '') + whenRows(sl);
+    + IK.row(t('ironhud.mana_cost'), mana > 0 ? whole(mana) : t('ironhud.none')) + IK.row(t('ironhud.cooldown'), secsWord(cdMs))
+    + (st.k === 'miss' || st.k === 'lock' ? '' : runeRows(k, v.store)) + (k.row.ammo > 0 ? IK.row(t('ironhud.ammo_used'), whole(k.row.ammo)) : '');
+  const foot = v.rank === null || st.k === 'lock' ? '' : IK.row(t('ironhud.priority'), String(v.rank)) + (partyOnly(k.row, v.role) ? IK.row(t('ironhud.party_only'), t('ironhud.yes')) : '') + whenRows(sl);
   return IK.tip({ icon: ABILITY_ART.includes(sl.action.id) ? ABILITY_DIR + sl.action.id + '.png' : null, name: actionName(sl.action), sub: t('ironhud.ability', { skill: skillName(k.skill) }) }, body, foot);
 }

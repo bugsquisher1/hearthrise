@@ -56,8 +56,9 @@ import { PUBLISH } from '../tools/build-site.mjs';
 import { ringPlan } from '../src/shell/launcher-coach.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { coachBeside } from '../src/shell/hud-room.js';
-import { barGroups, groupCells, mayMove } from '../src/shell/bar-groups.js';
-import { slotState } from '../src/shell/widgets/iron-slots.js';
+import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
+import { rowsHtml, slotState } from '../src/shell/widgets/iron-slots.js';
+import { unmetOf } from '../src/shell/widgets/iron-waits.js';
 import { supplyPlan, stepPct } from '../src/shell/widgets/iron-supplies.js';
 import { useLines } from '../src/shell/widgets/iron-bar.js';
 import { linePixels } from '../src/shell/widgets/iron-medal.js';
@@ -76,7 +77,7 @@ export function unscoped(css) {
   return [...body.matchAll(/([^{};]+)\{[^{}]*\}/g)].map((m) => m[1].trim())
     .filter((s) => !/^:root\[data-ui="iron"\]/.test(s) && !/^(from|to|[\d.]+%)(\s*,\s*[\d.]+%)*$/.test(s));
 }
-const tokens = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
+const tokens = (s) => [...String(s && typeof s === 'object' ? s.other : s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
 
 /** The icon-row control `plan` (ringPlan's selectors) rings first in a row holding the sockets `ids` (the shapes ringPlan writes for the row). Pure. */
 export function rungIn(plan, ids) {
@@ -110,7 +111,7 @@ const cast = (id) => ({ action: { type: 'ability', id }, conditions: [], join: '
 const BAR = [cast('challenge'), use('cooked_shrimp', 60), cast('power_strike'), use('salted_shrimp', 45), use('turnip_juice', 30), { empty: true }, { action: { type: 'attack_with_item', id: 'iron_arrows' }, conditions: [], join: 'and' }, { empty: true }];
 const SET = { slots: BAR, store: [{ id: 'salted_shrimp', price: 3 }], supplySource: 'store', onEmpty: 'switch', role: 'melee' };
 
-const REAL = { barGroups, groupCells, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -185,9 +186,15 @@ export function check(M) {
   ok('IH-13', [...g.groups.flatMap((x) => x.at), ...Object.values(g.supplies).flat(), ...g.free].sort((a, b) => a - b).join() === BAR.map((_, i) => i).join(), 'a slot is lost or shown twice');
   ok('IH-13', g.rank.get(0) === 1 && g.rank.get(2) === 2, 'priority is not the abilities\' own order: ' + JSON.stringify([...g.rank]));
   ok('IH-13', hg.groups[0].at.join() === '1' && hg.groups[1].at.join() === '0', 'a Healer\'s left group is not Healing: ' + JSON.stringify(hg.groups));
-  const cells = M.groupCells([2], g.free, false), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], [], true);
-  ok('IH-13', cells.length === 5 && cells.filter((c) => c.plus).length === 1 && cells[1].plus && cells[1].slot === 5, 'the free cells are ' + JSON.stringify(cells));
-  ok('IH-13', full.length === 10 && !full.some((c) => c.plus), 'with every slot in use the bar still offers one');
+  const lv = (n) => ({ melee: { level: n }, magic: { level: 1 } }), bare = [cast('power_strike'), { empty: true }, { empty: true }], bg = M.barGroups(bare, 'melee');
+  const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at5 = M.groupOffers(bg.groups, bare, 'club', lv(5));
+  ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5' && at1[1].add.join() === 'mend', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
+  ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.length, 'at Melee Level 5 Turning Blow is still locked: ' + JSON.stringify(at5[0]));
+  const cells = M.groupCells([0], [1, 2], false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], [], true, at1[0]);
+  ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).every((c) => c.empty && !c.plus && !c.later), 'the free cells are ' + JSON.stringify(cells));
+  ok('IH-13', full.length === 10 && !full.some((c) => c.plus || c.later), 'with every slot in use the bar still offers one');
+  const stops = (c) => (M.rowsHtml(c, 5, 'Offense').match(/tabindex="0"/g) || []).length;
+  ok('IH-13', stops(M.groupCells([0], [1], false)) === 2 && stops(cells) === 3, 'the keyboard reaches ' + stops(M.groupCells([0], [1], false)) + ' cells with one ability and nothing to add');
   ok('IH-13', M.mayMove(g, 0, 2, 5) && !M.mayMove(g, 1, 2, 5) && !M.mayMove(g, 1, 2, 0), 'a drop crosses the groups, or its own free slot refuses it');
   /* IH-14 */
   const cool = { since: 2000, cdMs: 6000 }, s = (sl, why, c, conflict) => M.slotState(sl, why, c, conflict);
@@ -195,6 +202,11 @@ export function check(M) {
   ok('IH-14', lock.k === 'lock' && lock.req === 5 && lock.skill === 'Ranged', 'a locked ability reads ' + JSON.stringify(lock));
   ok('IH-14', s({ enabled: false }, null, cool, null).k === 'off', 'a switched-off slot reads ' + s({ enabled: false }, null, cool, null).k);
   ok('IH-14', s({}, null, { since: 100, cdMs: 6000 }, null).k === 'cast' && s({}, null, { since: 6000, cdMs: 6000 }, null).k === 'ready', 'a cast does not light its slot, or a finished cooldown stays');
+  /* what holds a slot back: the condition that fails with its reading, none where one of an Or holds */
+  const two = [{ metric: 'self_hp_pct', op: 'lt', value: 60 }, { metric: 'enemies_in_aoe', op: 'gte', value: 2 }], read = [{ held: false, now: 86 }, { held: true, now: 3 }];
+  const un = M.unmetOf({ conditions: two, join: 'and' }, read);
+  ok('IH-14', un.length === 1 && un[0].c === two[0] && un[0].now === 86, 'the unmet condition is ' + JSON.stringify(un));
+  ok('IH-14', M.unmetOf({ conditions: two, join: 'or' }, read).length === 0 && M.unmetOf({ conditions: two, join: 'and' }, null).length === 0, 'a slot one of whose Or conditions holds still waits');
   const c2 = s({}, { code: 'mana' }, cool, null);
   ok('IH-14', c2.k === 'cool' && c2.left === 4000 && Math.abs(c2.share - 2 / 3) < 1e-9, 'a slot on cooldown reads ' + JSON.stringify(c2));
   ok('IH-14', s({}, { code: 'mana' }, null, null).k === 'mana' && s({}, { code: 'runes_out' }, null, null).k === 'miss' && s({}, { code: 'wait_until' }, null, null).k === 'wait', 'no mana, no runes and a condition are not told apart');
@@ -251,9 +263,13 @@ const MUTANTS = [
   ['IH-12', 'the sheet keeps the card 260 wide', { sheet: SHEET.replace(/width: var\(--coach-cw, 260px\)/, 'width: 260px') }],
   ['IH-13', 'food stands among the abilities', { barGroups: (b, r) => { const x = barGroups(b, r); x.groups[1].at.push(...x.supplies.food.splice(0)); return x; } }],
   ['IH-13', 'a Healer reads Attack first', { barGroups: (b) => barGroups(b, 'melee') }],
-  ['IH-13', 'a full bar offers a slot', { groupCells: (at, free, open) => groupCells(at, free.length ? free : [9], open) }],
+  ['IH-13', 'a full bar offers a slot', { groupCells: (at, free, open, o) => groupCells(at, free.length ? free : [9], open, o) }],
+  ['IH-13', 'a locked ability is offered as free', { groupOffers: (...a) => groupOffers(...a).map((o) => ({ add: [...o.add, ...o.later.map((x) => x.id)], later: [] })) }],
+  ['IH-13', 'a lock never opens', { groupOffers: (g, s, d, k) => groupOffers(g, s, d, { ...k, melee: { level: 1 } }) }],
+  ['IH-13', 'the keyboard cannot reach a free slot', { rowsHtml: (c, ...a) => rowsHtml(c.map((x) => (x.empty && !x.plus && !x.later ? { ...x, slot: null } : x)), ...a) }],
   ['IH-13', 'a drop crosses the groups', { mayMove: (p, _k, from, to) => mayMove(p, 0, from, to) || mayMove(p, 1, from, to) }],
   ['IH-14', 'a lock says no skill', { slotState: (...a) => ({ ...slotState(...a), skill: undefined }) }],
+  ['IH-14', 'every condition reads as unmet', { unmetOf: (sl, r) => (r ? sl.conditions.map((c, i) => ({ c, now: r[i].now })) : []) }],
   ['IH-14', 'a cooldown hides behind the mana', { slotState: (sl, why, c, x) => slotState(sl, why, why && why.code === 'mana' ? null : c, x) }],
   ['IH-14', 'a switched-off slot reads ready', { slotState: (sl, ...a) => slotState({ ...sl, enabled: true }, ...a) }],
   ['IH-15', 'low is never backed', { supplyPlan: (...a) => ({ ...supplyPlan(...a), backed: false }) }],

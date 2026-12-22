@@ -4,16 +4,17 @@
 //
 //   medallion  iron-medal.js at the centre, set through the bar's top edge; the hero's name and the way to the next Level above it, Health and
 //              Mana as numbers under it (a press shows them as a share)
-//   groups     Supplies (food and drink) and Attack on its left, Support & Healing and Equipped (ammunition) on its right (../bar-groups.js). The
+//   groups     Supplies (food and drink) and Offense on its left, Support and Equipment (ammunition) on its right (../bar-groups.js). The
 //              second row opens upward and never moves the first; the press that opens it counts the abilities it hides
 //   a slot     iron-slots.js. A press opens its short menu, a right press turns its automation on or off
 //   supplies   one socket a kind; a press opens the Supplies window with every rule of it (iron-supplies.js)
-//   controls   target, fighting style, preset and movement as one rail of pop-ups, closed until the press under the medallion opens it
+//   an empty   available for an ability the hero can add, or the next ones still locked, else spare (bar-groups.js groupOffers)
+//   controls   Combat Rules: target, fighting style, preset and movement as one rail of pop-ups, closed until the press under the medallion opens it
 //
 // Every value is the server's; what is open or closed is display state (../hud-folds.js). The switch-off bar is action-bar.js's own markup.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
-import { castView, restores as restoredBy } from '../../hunt-view/cast-view.js';
+import { castView, conditionsNow, restores as restoredBy } from '../../hunt-view/cast-view.js';
 import { IK } from '../../render/iron-kit.js';
 import { text, attr, cls, prop } from '../../render/paint.js';
 import { whole, shortTime } from '../../render/format.js';
@@ -39,7 +40,7 @@ import { castOf } from '../cast-facts.js';
 import { serverBar, sendBar, answerWithin } from '../bar-draft.js';
 import { actionName } from '../action-facts.js';
 import { refusalWords } from '../intent-words.js';
-import { BAR_SUPPLIES, barGroups, groupCells, hiddenCount, mayMove, belowOf, PER_ROW } from '../bar-groups.js';
+import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, belowOf, PER_ROW } from '../bar-groups.js';
 import { foodStockOf } from './vitals-hub.js';
 import { nameEditorHtml } from '../inline-name.js';
 import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, followOf } from './settings-intent.js';
@@ -47,6 +48,7 @@ import { firstTargetHtml } from './first-target.js';
 import { staminaRowHtml } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
 import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml } from './iron-slots.js';
+import { emptyTipHtml, unmetOf } from './iron-waits.js';
 import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, addSupply, actRule, flush, setOn } from './iron-supplies.js';
 import { openLayer, closeLayer, layerOpen, standOver, showIronTip, hideIronTip, patchIronTip } from './iron-layers.js';
 import { hudSheet } from './iron-hud-sheet.js';
@@ -70,7 +72,7 @@ const popHtml = (id, label, body, hook = '', cls2 = '') => '<div class="hi-pop i
 
 const groupHtml = (side, body, id, label = '') => '<div class="hi-gp is-' + id + '"><h3 class="hi-gh" data-hs-act="hi-head" data-x="' + side + '">' + label + '</h3>' + body + '</div>';
 const wellHtml = (kinds) => '<div class="hi-well">' + kinds.map(supplyHtml).join('') + '</div>';
-const keyHtml = (x) => '<button type="button" class="hi-key" data-hs-act="hi-fold" data-x="' + x + '"><i class="hi-g" aria-hidden="true"></i><u class="hi-more-n"></u></button>';
+const keyHtml = (x, word) => '<button type="button" class="hi-key" data-hs-act="hi-fold" data-x="' + x + '"><i class="hi-g" aria-hidden="true"></i><span>' + word + '</span><u class="hi-more-n"></u></button>';
 const DIVIDER = '<i class="hi-dvd" aria-hidden="true"></i>';
 
 /** The bar's skeleton (built once). `prepDoor` is action-bar.js's door to Hunt Prep. */
@@ -91,7 +93,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'
     + '<div class="hi-row">' + supplies + DIVIDER + rows('l')
     + '<div class="hi-core">' + medalHtml() + vital('hp', t('hud.hp')) + vital('mana', t('hud.mana'))
-    + '<span class="hi-keeper" data-coach-hook="fight-settings">' + keyHtml('hb.second') + keyHtml('hb.controls') + '</span></div>'
+    + '<span class="hi-keeper" data-coach-hook="fight-settings">' + keyHtml('hb.second', t('ironhud.abilities')) + keyHtml('hb.controls', t('ironhud.combat_rules')) + '</span></div>'
     + rows('r') + DIVIDER + equipped + '</div>'
     + suppliesHtml()
     + '<div class="ik-panel hi-menu" role="menu"><b class="hi-pop-h"></b>' + ['edit', 'toggle', 'clear'].map((x) => '<button type="button" class="hh-seg" role="menuitem" data-hs-act="hi-menu" data-x="' + x + '"></button>').join('') + '</div>'
@@ -133,11 +135,14 @@ function counterOf(cs, set, facts) {
   return (sl, id) => (Number.isInteger(sl.count) && !Object.hasOwn(ATTACK_KINDS, sl.action.id) ? stockNow(sl.count, facts.used, id) : of(sl.action.type === 'consume' ? food : facts.bag, id));
 }
 
+/* The conditions the supply used next waits for, by the engine's own test (none in town). */
+const unmetSupply = (n, k) => { const r = n.supplies[k] && n.supplies[k].next; return r && r.sl && n.hero ? unmetOf(r.sl, conditionsNow(n.ctx.character.live, n.hero.unit, r.sl)) : []; };
+
 function patchGroups(el, n, two) {
   n.plan.groups.forEach((g, k) => {
     const gp = el.querySelector('.hi-gp.is-' + 'lr'[k]), rows = gp.querySelector('.hi-rows'), label = t('ironhud.group_' + g.id);
     text(gp.querySelector('.hi-gh'), label);
-    const cells = groupCells(g.at, n.plan.free, two), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.empty ? '-' : '') + c.slot).join();
+    const cells = groupCells(g.at, n.plan.free, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
     if (PLAN.get(rows) !== key) { rows.innerHTML = rowsHtml(cells, PER_ROW, label); PLAN.set(rows, key); }
   });
   for (const li of el.querySelectorAll('.hi-rows .hb-slot:not(.is-empty)')) patchCell(li, n.ctx, n.view(Number(li.getAttribute('data-slot'))));
@@ -160,7 +165,8 @@ export function patchIronBar(el, ctx, b) {
     const sl = b.slots[i], why = slotWhy(sl, b.facts), conflict = b.conflicts.get(i) || null;
     return { i, sl, why, conflict, rank: plan.rank.get(i), conflictRank: conflict ? plan.rank.get(conflict.by) : null, cast: castOf(sl.action, castCtx), st: slotState(sl, why, coolOf(cs, sl, b.casts, b.now), conflict) };
   };
-  const n = { ctx, set, role, plan, supplies, view, hero, castCtx, v };
+  const offers = groupOffers(plan.groups, b.slots, set ? set.discipline : null, skills);
+  const n = { ctx, set, role, plan, offers, supplies, view, hero, castCtx, v, facts: b.facts, left: 0 };
   NOW.set(el, n);
   watchRight(el);
 
@@ -192,15 +198,16 @@ export function patchIronBar(el, ctx, b) {
     text(k.querySelector('.hi-more-n'), more ? '+' + more : '');
   };
   key('hb.second', two, t(two ? 'ironhud.hide_second' : 'ironhud.show_second'), two ? 0 : hiddenCount(plan.groups));
-  key('hb.controls', ctl, t(ctl ? 'hud.hide_controls' : 'ironhud.show_controls'), 0);
+  key('hb.controls', ctl, t(ctl ? 'ironhud.hide_controls' : 'ironhud.show_controls'), 0);
 
   patchGroups(el, n, two);
   /* food and drink share one cooldown: the hero's last bite or drink, as the scene played it (action-bar.js watchCasts) */
   const ate = b.casts.at.get('supply'), left = Number.isFinite(ate) ? CONSUMABLE_RULES.laneMs - Math.max(0, b.now - ate) : 0;
+  n.left = Math.max(0, left);
   for (const s of el.querySelectorAll('.hi-sup')) {
     const k = s.getAttribute('data-kind');
     prop(s, 'disabled', !set);
-    if (supplies[k]) patchSupply(s, ctx, supplies[k], k === 'ammo' ? 0 : left);
+    if (supplies[k]) patchSupply(s, ctx, supplies[k], k === 'ammo' ? 0 : left, unmetSupply(n, k).length > 0);
   }
   if (layerOpen(el, 'supplies')) { if (set) patchSupplies(el.querySelector('.hi-supwin'), ctx, supplies, SAYS.get(el)); else closeLayer(el, 'supplies'); }
   patchControlsRail(el, cs, set);
@@ -215,7 +222,15 @@ const restores = (n) => (kind, amount) => (n.hero ? restoredBy(n.ctx.character.l
 
 function tipOfSlot(el, i) {
   const n = NOW.get(el), v = n.view(i), live = n.hero && v.cast ? castView(n.ctx.character.live, n.hero.unit, v.sl.action.id, v.cast.version, v.cast.pm) : null;
-  return slotTipHtml({ ...v, role: n.role, store: n.castCtx.store, facts: n.castCtx, live });
+  return slotTipHtml({ ...v, role: n.role, store: n.castCtx.store, facts: n.castCtx, live, manaNow: n.v.mana, read: n.hero ? conditionsNow(n.ctx.character.live, n.hero.unit, v.sl) : null });
+}
+
+/* An empty cell: a locked ability to come reads as it would on the bar; else what the cell could take. */
+function tipOfEmpty(el, hit) {
+  const n = NOW.get(el), id = hit.getAttribute('data-later'), o = n.offers[hit.closest('.hi-gp.is-r') ? 1 : 0];
+  if (!id) return emptyTipHtml(hit.classList.contains('is-plus') ? o.add.map((x) => actionName({ type: 'ability', id: x })) : []);
+  const sl = { action: { type: 'ability', id }, conditions: [], join: 'and' }, why = slotWhy(sl, n.facts);
+  return why ? slotTipHtml({ sl, why, st: slotState(sl, why, null, null), cast: castOf(sl.action, n.castCtx), rank: null, role: n.role, store: n.castCtx.store, facts: n.castCtx, live: null, read: null }) : emptyTipHtml([actionName(sl.action)]);
 }
 
 function tipOfHead(el, x) {
@@ -240,8 +255,11 @@ function tipOfMedal(el) {
 /* The hover of `hit`, or null for a thing with none. */
 function tipFor(el, action, hit) {
   const i = Number(hit.getAttribute('data-slot'));
-  if (action === 'slot') return hit.classList.contains('is-empty') ? (hit.classList.contains('is-plus') ? () => IK.tip({ name: t('ironhud.add_ability') }) : null) : () => tipOfSlot(el, i);
-  if (action === 'hi-supply') return () => supplyTipHtml(NOW.get(el).ctx, NOW.get(el).supplies[hit.getAttribute('data-kind')], restores(NOW.get(el)));
+  if (action === 'slot') return hit.classList.contains('is-empty') ? () => tipOfEmpty(el, hit) : () => tipOfSlot(el, i);
+  if (action === 'hi-supply') {
+    const k = hit.getAttribute('data-kind');
+    return () => { const n = NOW.get(el); return supplyTipHtml(n.ctx, n.supplies[k], restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
+  }
   if (action === 'hi-medal') return () => tipOfMedal(el);
   if (action === 'hi-head' && hit.getAttribute('data-x') !== 'equipped') return () => tipOfHead(el, hit.getAttribute('data-x'));
   return null;

@@ -5,12 +5,14 @@
 // Loaded with the bar, never on the town's load.
 // ════════════════════════════════════════════════════════════════════════
 import { COMBAT_BALANCE } from '../core/combat.js';
+import { holds } from '../core/hunt/conditions.js';
 import { rowFor } from '../core/hunt/talent-rows.js';
 import { stepsOn, blowAmount, healAmount, manaOn, supplyOn } from '../core/hunt/amount.js';
 import { PIPE_TOP, landHit } from '../core/hunt/damage.js';
 import { formulaTable } from '../core/hunt/monster-formula.js';
 import { castAmount, versionOf } from '../data/abilities.js';
 import { HUNT_STANCES, DEFAULT_STANCE } from '../data/rule-subjects.js';
+import { METRICS } from '../data/condition-metrics.js';
 
 /* One hit of `o.row` on `foe`, landed by the engine's own blow on COPIES of the two (the copy's HP past any hit, so nothing falls). */
 function hitOn(world, ground, u, foe, o) {
@@ -61,3 +63,21 @@ export function cooldownOf(live, unit, id) { const h = at(live, unit), row = h ?
 
 /** What a food (`stat` 'hp') or a drink ('mana') of `n` restores to hero `unit` on this ground. Null with no hunt running. */
 export function restores(live, unit, stat, n) { const h = at(live, unit); return h ? supplyOn({ world: h.w.world, ground: h.w.ground }, h.u, stat, n) : null; }
+
+const RANGE = new Map(METRICS.filter((m) => m.range).map((m) => [m.id, m.range]));
+/* The number condition `c` reads now, asked of the engine's own test (conditions.js holds): the most it is still at or over. Null with nobody to read. */
+function readingOf(cx, c) {
+  const range = RANGE.get(c.metric), over = (n) => holds(cx, { ...c, op: 'gte', value: n });
+  if (!range || !over(range[0])) return null;
+  let [lo, hi] = range;
+  while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (over(mid)) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+
+/** Slot `sl`'s conditions as hero `unit` stands now: [{ held, now }], `now` the whole percent or count each reads (null for a yes or no). Null with no hunt running. */
+export function conditionsNow(live, unit, sl) {
+  const p = live && live.peek ? live.peek() : null, side = p && p.st.sides.find((x) => x.member.unitId === unit), u = side && p.st.world.units.find((x) => x.id === unit);
+  if (!u || !u.alive || !Array.isArray(sl.conditions)) return null;
+  const m = side.member, cx = { inst: { world: p.st.world, grid: p.st.where.grid }, u, h: { hs: m.hs, range: m.hero.range, ammo: m.hero.ammo, items: p.st.items }, slot: sl, aim: null, ally: null, atMs: p.st.next };
+  return sl.conditions.map((c) => ({ held: holds(cx, c), now: readingOf(cx, c) }));
+}

@@ -30,7 +30,8 @@ import { assignToBar } from '../bar-assign.js';
 import { tableOf } from '../action-table.js';
 import { BAR_SUPPLIES, belowOf } from '../bar-groups.js';
 import { itemIconHtml, itemName } from './bits.js';
-import { drawSweep, whenRows, whenWords } from './iron-slots.js';
+import { drawSweep } from './iron-slots.js';
+import { statusRow, leftRow, line, waitRows, whenRows, whenWords } from './iron-waits.js';
 
 /** Carried units at or under which a supply is low. */
 export const LOW = 10;
@@ -86,14 +87,15 @@ export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skil
 export const supplyHtml = (kind) => '<button type="button" class="hi-sup" data-hs-act="hi-supply" data-kind="' + kind + '" aria-haspopup="dialog"><span class="hi-sup-ico"></span>'
   + '<canvas class="hi-sweep" width="24" height="24" aria-hidden="true"></canvas><b class="hi-sec"></b><small class="hi-qty"></small><i class="hi-mark" aria-hidden="true"></i><i class="hi-lamp" aria-hidden="true"></i></button>';
 
-/** Patch a kind's socket. `left`: the ms left of the cooldown food and drink share (0 with none running). */
-export function patchSupply(b, ctx, p, left) {
+/** Patch a kind's socket. `left`: the ms left of the cooldown food and drink share (0 with none running); `waits`: its condition does not hold now. */
+export function patchSupply(b, ctx, p, left, waits) {
   const r = p.next || p.rules[0] || null, id = r && r.id ? r.id : '', out = !!r && !p.next;
   if (b.getAttribute('data-item') !== id) { attr(b, 'data-item', id); b.querySelector('.hi-sup-ico').innerHTML = id ? itemIconHtml(ctx.glyphs, id) : ''; }
   attr(b, 'data-slots', p.rules.map((x) => x.slot).join(' '));
   cls(b, 'is-empty', !id);
   cls(b, 'is-out', out);
   cls(b, 'is-lit', !!p.next);
+  cls(b, 'is-idle', !!p.next && (waits || left > 0));
   cls(b, 'is-low', !!id && (out || (p.low && !p.backed)));
   cls(b, 'is-backed', p.low && p.backed);
   cls(b, 'is-shop', !!p.next && p.next.price !== null);
@@ -107,13 +109,20 @@ export function patchSupply(b, ctx, p, left) {
 /* "38", "Unlimited" or a shop price */
 const stockWords = (r) => (r.price !== null ? (r.sheaf > 1 ? t('ironhud.price_shots', { price: gold(r.price), n: r.sheaf }) : t('ironhud.price_each', { price: gold(r.price) })) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n));
 
-/** A socket's tooltip. `restores(kind, n)`: what `n` restores to this hero now. */
-export function supplyTipHtml(ctx, p, restores) {
+/* What the socket is doing, first in its tooltip. */
+function stateRows(p, { left, unmet }) {
+  if (!p.next) return p.rules.some((r) => r.on) ? statusRow(t('ironhud.st_miss'), 'loss') : statusRow(t('ironhud.st_off'), 'off') + line(t('ironhud.auto_off'));
+  if (left > 0) return statusRow(t('ironhud.st_cool'), 'gold') + leftRow(left);
+  return unmet.length ? statusRow(t('ironhud.st_wait'), 'wait') + waitRows(unmet) : statusRow(t('ironhud.st_ready'), 'gain');
+}
+
+/** A socket's tooltip. `restores(kind, n)`: what `n` restores to this hero now; `now`: { left, unmet (iron-waits.js unmetOf) }. */
+export function supplyTipHtml(ctx, p, restores, now) {
   const r = p.next || p.rules.find((x) => x.id) || null;
-  if (!r) return IK.tip({ name: KIND_NAME[p.kind], sub: t('ironhud.none') });
+  if (!r) return IK.tip({ name: KIND_NAME[p.kind], sub: t('ironhud.none') }, p.kind === 'ammo' ? IK.row(t('ironhud.used_with'), t('ironhud.bows')) : '', IK.row(t('ironhud.click'), t('ironhud.set_supplies')));
   const c = CONSUMABLES[r.id], row = settingsOf(ctx.character).store.find((x) => x.id === r.id);
   const amount = p.kind === 'ammo' ? null : row && row.amount ? row.amount : c ? c.amount : null;
-  let body = amount ? IK.row(t('ironhud.restores'), whole(restores(p.kind, amount)) + ' ' + STAT_NAME[p.kind]) : '';
+  let body = stateRows(p, now) + '<div class="ik-tip-rule"></div>' + (amount ? IK.row(t('ironhud.restores'), whole(restores(p.kind, amount)) + ' ' + STAT_NAME[p.kind]) : '');
   body += IK.row(t(r.price !== null ? 'ironhud.shop_price' : 'hud.ir_carried'), p.next ? stockWords(r) : '0', p.low || !p.next ? { tone: 'loss' } : {});
   body += r.sl && (r.sl.conditions.length || p.kind !== 'ammo') ? whenRows(r.sl) : IK.row(t('ironhud.use_when'), t('ironhud.every_shot'));
   if (p.kind !== 'ammo') body += IK.row(t('ironhud.shared_cooldown'), t('ironhud.secs', { n: CONSUMABLE_RULES.laneMs / 1000 }));

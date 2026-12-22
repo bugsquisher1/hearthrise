@@ -759,7 +759,7 @@ body[data-ui="iron"] {
   /* THE ACTION BAR'S INSIDE (iron-hud.css; owner-approved "Refined", 2026-12-22): the cooldown's shade and hand, the use lines on the rings, a slot's
      light, and a supply that runs low */
   --k-bar-shade: rgba(6, 8, 14, .62); --k-bar-edge: rgba(255, 214, 130, .9);
-  --k-lamp-1: #ffc64e; --k-low: #e4503a;
+  --k-lamp-1: #ffc64e; --k-lamp-2: #c98434; --k-low: #e4503a;
 }
 
 /* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */

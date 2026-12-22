@@ -32,7 +32,6 @@ export const HUD = {
   level_to_next: 'Poziom {level}: {pct}% do {next}',
   stamina: 'Wigor: pozostały czas polowania',
   charm: 'Talizman',
-  hide_controls: 'Ukryj ustawienia walki',
   movement: 'Ruch',
   keep_distance: 'Dystans {n}',
   more: 'Więcej',

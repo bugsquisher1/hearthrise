@@ -2,14 +2,14 @@
 // src/shell/bar-groups.js — HOW THE NEW ACTION BAR (?ui=iron) SHOWS THE SAME TWENTY SLOTS (owner 2026-12-22: version A, "Refined").
 //
 // The server keeps one list of twenty slots in priority order. The bar draws it in groups, so a player finds an action by what it does:
-//   abilities   by the lane they fire in (src/data/abilities.js `lane`): Attack on the left, Support & Healing on the right; a Healer reads
-//               Healing first, Support & Attack second. Lanes never wait on each other, so a group changes no order the engine reads
+//   abilities   by the lane they fire in (src/data/abilities.js `lane`): Offense on the left, Support (heals too) on the right; a Healer reads
+//               Healing first, Support & Offense second. Lanes never wait on each other, so a group changes no order the engine reads
 //   supplies    food, drink and ammunition leave the action slots: one socket a kind, and every rule in the Supplies window
 // Within a group the order is the server's. `rank` is an ability's place among the abilities, the priority a player reads.
 //
 // PURE: slot views in (hunt-sections.js settingsOf().slots), plain rows out. Nothing here gates, sends or keeps anything.
 // ════════════════════════════════════════════════════════════════════════
-import { ABILITIES } from '../data/abilities.js';
+import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { CONSUMABLES } from '../data/consumables.js';
 
 /** The cells of one row of a group. */
@@ -48,16 +48,35 @@ export function barGroups(slots, role) {
 }
 
 /**
- * The cells group `at` draws with `open` rows showing (the second row and any under it): [{ slot, empty, plus }], first row first, a whole
- * number of rows. An empty cell stands for the free slot a new action takes: the first after the group's last, else the first anywhere, null
- * with all twenty in use. `plus` marks the one empty cell that offers it.
+ * The abilities each group could still hold with the worn weapon: [{ add, later }] in the groups' order. `add`: the ids this hero can use now and
+ * has in no slot; `later`: { id, skill, level } for one whose skill stands under its Level, the nearest first. No slot is ever locked, an ability
+ * is (owner 2026-12-22): these are what an empty cell says. Empty before the server's weapon and skills have come. Pure.
  */
-export function groupCells(at, free, open) {
+export function groupOffers(groups, slots, discipline, skills) {
+  const out = groups.map(() => ({ add: /** @type {string[]} */ ([]), later: /** @type {{ id: string, skill: string, level: number }[]} */ ([]) }));
+  if (!discipline || !skills) return out;
+  const held = new Set(slots.filter((s) => s && !s.empty && s.action.type === 'ability').map((s) => s.action.id));
+  for (const r of Object.values(ABILITIES)) {
+    if (!r.active || held.has(r.id) || !(r.universal || r.disciplines.includes(discipline))) continue;
+    const o = out[groups.findIndex((g) => g.lanes.includes(r.lane))], skill = abilitySkill(r), has = (skills[skill] || { level: 1 }).level;
+    if (r.unlock && has < r.unlock) o.later.push({ id: r.id, skill, level: r.unlock }); else o.add.push(r.id);
+  }
+  for (const o of out) o.later.sort((a, b) => a.level - b.level);
+  return out;
+}
+
+/**
+ * The cells group `at` draws with `open` rows showing (the second row and any under it): [{ slot, empty, plus, later }], first row first, a
+ * whole number of rows. An empty cell stands for the free slot a new action takes: the first after the group's last, else the first anywhere,
+ * null with all twenty in use. By `offer` (groupOffers) the first empty cells are available, one an ability the hero can add (`plus`), the
+ * next show the abilities still locked (`later`), and the rest are spare.
+ */
+export function groupCells(at, free, open, offer = { add: [], later: [] }) {
   const rows = open ? Math.max(2, Math.ceil(at.length / PER_ROW)) : 1;
   const last = at.length ? at[at.length - 1] : -1;
   const next = free.find((i) => i > last) ?? free[0] ?? null;
-  const cells = at.slice(0, rows * PER_ROW).map((slot) => ({ slot, empty: false, plus: false }));
-  while (cells.length < rows * PER_ROW) cells.push({ slot: next, empty: true, plus: cells.length === at.length && next !== null });
+  const cells = at.slice(0, rows * PER_ROW).map((slot) => ({ slot, empty: false, plus: false, later: null }));
+  for (let k = 0; cells.length < rows * PER_ROW; k++) cells.push({ slot: next, empty: true, plus: next !== null && k < offer.add.length, later: next === null ? null : offer.later[k - offer.add.length] || null });
   return cells;
 }
 

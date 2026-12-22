@@ -32,7 +32,6 @@ export const HUD = {
   level_to_next: 'Nível {level}: {pct}% para o {next}',
   stamina: 'Vigor: tempo de caça restante',
   charm: 'Amuleto',
-  hide_controls: 'Ocultar controles de combate',
   movement: 'Movimento',
   keep_distance: 'Distância {n}',
   more: 'Mais',

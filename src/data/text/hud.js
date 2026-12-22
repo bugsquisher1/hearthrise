@@ -33,7 +33,6 @@ export const HUD_TEXT = Object.freeze({
   stamina: 'Stamina: hunting time left',
   charm: 'Charm',
   /* The new action bar (iron-bar.js): its second row, its controls and its supply sockets. */
-  hide_controls: 'Hide Combat Controls',
   movement: 'Movement',
   keep_distance: 'Distance {n}',
   more: 'More',

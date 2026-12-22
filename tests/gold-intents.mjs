@@ -1224,6 +1224,8 @@ async function run(mutate) {
        legacy seed.* bundle it replaced is gone (one item, one price). */
     const { CROPS } = await import('../src/data/gathering.js');
     for (const c of Object.values(CROPS)) {
+      /* (a retired crop's seed is refused by its own row: shop-seed-gate.mjs SG-RETIRED) */
+      if ('retired' in c) { ok(!cat.GOLD_OFFERS['supply.' + c.seed], 'G-SEEDS: the retired ' + c.seed + ' is still sold'); continue; }
       ok(Boolean(cat.GOLD_OFFERS['supply.' + c.seed]) && !cat.GOLD_OFFERS['seed.' + c.seed] && !cat.OFFER_REFUSALS['seed.' + c.seed],
         'G-SEEDS: ' + c.seed + ' is not sold by exactly its seed-counter row');
     }

@@ -78,14 +78,15 @@ function marketStub(book, s, rules = RULES) {
       /* it fills at once against the listing at 50 when it pays that much; the rest waits with its gold held */
       const fill = m.item === 'wolf_pelt' && m.max_each >= 50 ? Math.min(2, m.qty) : 0;
       const w = { id: 'cccccccc-0000-4000-8000-00000000000' + book.wanted.length, kind: 'item', item_id: m.item, crit: null, qty_wanted: m.qty, qty_left: m.qty - fill,
-        filled: fill, spent: fill * 50, max_each: m.max_each, held: (m.qty - fill) * m.max_each, fee: Math.max(1, Math.ceil(m.qty * m.max_each / 100)),
+        max_each: m.max_each, held: (m.qty - fill) * m.max_each, fee: Math.max(1, Math.ceil(m.qty * m.max_each / 100)),
         posted_at: new Date().toISOString(), expires_at: later() };
       if (w.qty_left) book.wanted.push(w);
-      return write(body.verb, { wanted: w });
+      /* as 1457-market-wanted.sql answers: a Wanted that filled whole never rested (no id), and what filled is `bought_now` */
+      return write(body.verb, Object.assign({ wanted: w.qty_left ? w : Object.assign({}, w, { id: null, expires_at: null }) }, fill ? { bought_now: { qty: fill, gross: fill * 50, fills: 1 } } : {}));
     }
     if (body.verb === 'market_want_piece_place') {
       const w = { id: 'cccccccc-0000-4000-8000-0000000000f' + book.wanted.length, kind: 'piece', item_id: null, crit: { slot: m.slot, traits: m.traits, min_rank: m.min_rank, rarity: m.rarity },
-        qty_wanted: 1, qty_left: 1, filled: 0, spent: 0, max_each: m.max, held: m.max, fee: Math.ceil(m.max / 100), posted_at: new Date().toISOString(), expires_at: later() };
+        qty_wanted: 1, qty_left: 1, max_each: m.max, held: m.max, fee: Math.ceil(m.max / 100), posted_at: new Date().toISOString(), expires_at: later() };
       book.wanted.push(w);
       return write(body.verb, { wanted: w });
     }
@@ -93,7 +94,7 @@ function marketStub(book, s, rules = RULES) {
       const i = book.wanted.findIndex((w) => w.id === m.wanted);
       if (i < 0) return { ok: false, verb: body.verb, error: 'gone' };
       const [w] = book.wanted.splice(i, 1);
-      return write(body.verb, { canceled: { id: w.id, refunded: w.held } });
+      return write(body.verb, { cancelled: { wanted_id: w.id, refunded: w.held } });
     }
     if (body.verb === 'market_list') {
       /* the bids take what they want at their price: 3 pelts at 90 */
@@ -132,9 +133,12 @@ export async function pure(base = ROOT) {
   ok('MW-PURE', MW.wantedLine(w, now) === 'Buying 3 of 5 Shortbows, up to 9,000 each. 6 days left.', 'My listings\' line: ' + MW.wantedLine(w, now));
   const pw = MW.wantedOf({ id: 'cccccccc-0000-4000-8000-000000000002', kind: 'piece', crit: { slot: 'shield', traits: ['last_file'], min_rank: 2, rarity: 'rare' }, qty_wanted: 1, qty_left: 1, max_each: 40000, held: 40000, expires_at: new Date(now + 6 * 86400000).toISOString() });
   ok('MW-PURE', /^Buying a Rare Offhand with Last File at rank II or better, up to 40,000\. 6 days left\.$/.test(MW.wantedLine(pw, now)), 'a piece Wanted\'s line: ' + MW.wantedLine(pw, now));
-  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { qtyLeft: 0, spent: 45000, qtyWanted: 5 })) === 'Bought 5 Shortbows at once for 45,000 gold.', 'filled at once: ' + MW.placedWords(Object.assign({}, w, { qtyLeft: 0, spent: 45000 })));
-  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { spent: 18000 })) === 'Bought 2 at once for 18,000 gold. The other 3 wait with 27,000 gold held.', 'part filled: ' + MW.placedWords(Object.assign({}, w, { spent: 18000 })));
-  ok('MW-PURE', MW.placedWords(Object.assign({}, w, { qtyLeft: 5 })) === 'Your Wanted is up. 27,000 gold is held until it fills.', 'resting: ' + MW.placedWords(Object.assign({}, w, { qtyLeft: 5 })));
+  /* the answers of 1457-market-wanted.sql as edge-intents.js hands them on: filled whole (no id), filled in part, resting */
+  const said = (qtyLeft, boughtNow, more) => MW.placedWords({ wanted: Object.assign({ id: qtyLeft ? 'cccccccc-0000-4000-8000-000000000001' : null, kind: 'item', item_id: 'shortbow', qty_wanted: 5, qty_left: qtyLeft, max_each: 9000, held: qtyLeft * 9000 }, more), ...(boughtNow ? { boughtNow } : {}) });
+  ok('MW-PURE', said(0, { qty: 5, gross: 45000, fills: 2 }) === 'Bought 5 Shortbows at once for 45,000 gold.', 'filled at once: ' + said(0, { qty: 5, gross: 45000, fills: 2 }));
+  ok('MW-PURE', said(3, { qty: 2, gross: 18000, fills: 1 }) === 'Bought 2 at once for 18,000 gold. The other 3 wait with 27,000 gold held.', 'part filled: ' + said(3, { qty: 2, gross: 18000, fills: 1 }));
+  ok('MW-PURE', said(5) === 'Your Wanted is up. 45,000 gold is held until it fills.', 'resting: ' + said(5));
+  ok('MW-PURE', /16,372 gold/.test(said(0, { qty: 1, gross: 16372, fills: 1, piece: {} }, { kind: 'piece', item_id: null, qty_wanted: 1 })), 'a Rare Wanted that filled at once does not say what it paid: ' + said(0, { qty: 1, gross: 16372, fills: 1, piece: {} }, { kind: 'piece', item_id: null, qty_wanted: 1 }));
   ok('MW-PURE', MW.canceledWords({ id: 'x', refunded: 27000 }) === 'Wanted taken down. 27,000 gold is back in your purse.', 'the cancel');
   ok('MW-PURE', MW.soldNowWords({ qty: 2, gross: 18000 }, 5, 9000) === 'Sold 2 to players for 18,000. The other 3 are listed at 9,000 each.' && MW.soldNowWords({ qty: 2, gross: 18000 }, 2, 9000) === 'Sold 2 to players for 18,000.', 'sold_now: ' + MW.soldNowWords({ qty: 2, gross: 18000 }, 5, 9000));
   ok('MW-PURE', MW.sellBidWords({ bestEach: 9000 }, 310) === 'A player wants this for 9,000 each. The shop pays 310.', 'the Sell headline');
@@ -308,6 +312,8 @@ const MUTANTS = [
   ['MW-EMPTY an item nobody sells shows Buy, not the Wanted form', 'src/shell/windows/market/wanted.js', 'return available === 0 || sc.wform.open', 'return sc.wform.open'],
   ['MW-EMPTY the form hides the gold it holds', 'src/shell/windows/market/wanted.js', "text(foot.querySelector('.hw-mk-wterms'), hold && !why ?", "text(foot.querySelector('.hw-mk-wterms'), false ?"],
   ['MW-FILL the page forgets its bids', 'src/shell/windows/market/browse.js', "text(root.querySelector('.hw-mk-bids'), page ? bidsWords(page.bids) : '');", "text(root.querySelector('.hw-mk-bids'), '');"],
+  ['MW-FILL the browser drops what filled at once', 'src/session/edge-intents.js', "['bought_now', 'boughtNow'], ", ''],
+  ['MW-MINE the browser drops what came back', 'src/session/edge-intents.js', "['cancelled', 'canceled']", "['canceled', 'canceled']"],
   ['MW-MINE My listings drops the Wanted', 'src/shell/windows/market/ledger.js', '    patchWantedMine(root, v);\n', '\n'],
   ['MW-PIECE the piece form drops its Traits', 'src/shell/windows/market/wanted.js', 'traits: p.traits.slice(), rank', 'traits: [], rank'],
   ['MW-SELL the price ignores the bid', 'src/shell/windows/market/sell.js', 'if (bidEach !== null && f.bidFor !== id && f.typed !== id)', 'if (false)'],

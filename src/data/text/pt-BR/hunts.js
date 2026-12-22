@@ -189,7 +189,7 @@ export const HUNTS = {
   map_pine_slope: 'Encosta dos Pinheiros',
   map_havora: 'Havora',
   map_to_morrow: 'Para Morrow',
-  map_from_krells_hold: 'Da Fortaleza de Krell',
+  map_from_krells_hold: 'Da Fortaleza do Krell',
   map_zoom_in: 'Aproximar',
   map_zoom_out: 'Afastar',
   key_hunted: 'Já Caçada',

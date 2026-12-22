@@ -65,7 +65,7 @@ function wornEdge(P, W, H) {
     let deep = 1;
     for (let i = 0; i < long; i++) {
       if (i % 3 === 0) deep = Math.max(0, Math.min(3, deep + Math.round(noise(i + side * 999) * 2.4 - 1.2)));
-      for (const [ink, thick] of [['m-earth-5', deep + 2], ['k-bronze-d', deep + 1], ['k-mk-page-lo', deep ? 1 : 0]]) {
+      for (const [ink, thick] of /** @type {[string, number][]} */ ([['m-earth-5', deep + 2], ['k-bronze-d', deep + 1], ['k-mk-page-lo', deep ? 1 : 0]])) {
         const at = side > 1 ? far - thick : 0;
         if (down) P(ink, at, i, thick, 1); else P(ink, i, at, 1, thick);
       }
@@ -75,7 +75,7 @@ function wornEdge(P, W, H) {
 
 /* the surveyor's frame: two ruled lines with the pen lifting here and there, and degree marks between them */
 function ruledFrame(P, W, H) {
-  for (const [k, ink] of [[8, 'k-mk-page-lo'], [12, 'k-bronze-d']]) {
+  for (const [k, ink] of /** @type {[number, string][]} */ ([[8, 'k-mk-page-lo'], [12, 'k-bronze-d']])) {
     for (let i = 0; i < W - 2 * k; i++) {
       if (noise(i + k) > 0.03) P(ink, k + i, k, 1, 1);
       if (noise(i + k * 9) > 0.03) P(ink, k + i, H - 1 - k, 1, 1);

@@ -47,7 +47,7 @@
 :root[data-ui="iron"] .is-iron .hw-fold-go:hover { background: none; color: var(--k-label); }
 
 /* ── THE MAP (hunt-map.js): the region tabs stand on the frame; the drawn land is one px a px, every picture on it at the zoom's whole scale (--hmap-s) ── */
-:root[data-ui="iron"] .hmap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+:root[data-ui="iron"] .hmap { --hmap-s: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .hmap-tabs { position: relative; z-index: 1; display: flex; gap: var(--m-ap); align-items: flex-end; padding-left: calc(4 * var(--m-ap)); margin-bottom: calc(-1 * var(--m-ap)); }
 :root[data-ui="iron"] .hmap-tab { padding: 0 calc(4 * var(--m-ap)) var(--m-ap); border: calc(4 * var(--m-ap)) solid transparent; border-bottom-width: 0; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch;
   background: none; image-rendering: pixelated; cursor: pointer; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-tab); white-space: nowrap; }
@@ -86,13 +86,13 @@
 :root[data-ui="iron"] .hmap-name > .hmap-seal { display: inline-block; width: 11px; height: 13px; margin-right: 4px; vertical-align: -2px; }
 /* the zoom: two plates in the paper's corner */
 :root[data-ui="iron"] .hmap-zoom { position: absolute; z-index: 4; right: 26px; bottom: 8px; display: flex; }
-:root[data-ui="iron"] .hmap-zoom > button { position: relative; width: 28px; height: 26px; padding: 0; border: 0; background: var(--k-mk-front); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-bronze-dd); cursor: pointer; }
-:root[data-ui="iron"] .hmap-zoom > button + button { margin-left: -2px; }
-:root[data-ui="iron"] .hmap-zoom > button:is(:hover, :focus-visible):not(:disabled) { outline: none; box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-bronze); }
-:root[data-ui="iron"] .hmap-zoom > button:disabled { opacity: .45; cursor: default; }
-:root[data-ui="iron"] .hmap-zoom > button::before, :root[data-ui="iron"] .hmap-zoom > .is-in::after { content: ''; position: absolute; background: var(--k-ink); }
-:root[data-ui="iron"] .hmap-zoom > button::before { left: 9px; top: 12px; width: 10px; height: 2px; }
-:root[data-ui="iron"] .hmap-zoom > .is-in::after { left: 13px; top: 8px; width: 2px; height: 10px; }
+:root[data-ui="iron"] .hmap-step { position: relative; width: 28px; height: 26px; padding: 0; border: 0; background: var(--k-mk-front); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-bronze-dd); cursor: pointer; }
+:root[data-ui="iron"] .hmap-step + button { margin-left: -2px; }
+:root[data-ui="iron"] .hmap-step:is(:hover, :focus-visible):not(:disabled) { outline: none; box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-bronze); }
+:root[data-ui="iron"] .hmap-step:disabled { opacity: .45; cursor: default; }
+:root[data-ui="iron"] .hmap-step::before, :root[data-ui="iron"] .hmap-step.is-in::after { content: ''; position: absolute; background: var(--k-ink); }
+:root[data-ui="iron"] .hmap-step::before { left: 9px; top: 12px; width: 10px; height: 2px; }
+:root[data-ui="iron"] .hmap-step.is-in::after { left: 13px; top: 8px; width: 2px; height: 10px; }
 :root[data-ui="iron"] .hmap-tack { position: absolute; z-index: 3; width: calc(6 * var(--m-ap)); height: calc(6 * var(--m-ap)); pointer-events: none; image-rendering: pixelated; background: url('../../assets/ui/iron/map/tack.png') 0 0 / 100% 100%; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .hmap-tack:nth-of-type(even) { left: auto; right: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .hmap-tack:nth-of-type(n+3) { top: auto; bottom: calc(3 * var(--m-ap)); }
@@ -263,11 +263,11 @@
 :root[data-ui="iron"] .is-iron .hl-at > b { font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-ember-3); }
 :root[data-ui="iron"] .is-iron .hl-at > :last-child { margin-left: auto; }
 :root[data-ui="iron"] .is-iron .hl-tabs { display: flex; gap: var(--m-ap); margin-top: calc(3 * var(--m-ap)); box-shadow: inset 0 -1px 0 var(--k-bronze-dd); }
-:root[data-ui="iron"] .is-iron .hl-tabs > button { flex: auto; padding: var(--m-ap) var(--m-ap) calc(2 * var(--m-ap)); border: 0; background: none; cursor: pointer; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .03em; color: var(--k-tab); white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .hl-tab { flex: auto; padding: var(--m-ap) var(--m-ap) calc(2 * var(--m-ap)); border: 0; background: none; cursor: pointer; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .03em; color: var(--k-tab); white-space: nowrap; }
 :root[data-ui="iron"] .is-iron .hl-tabs i { font: 500 var(--t-micro)/1 var(--f-ui); letter-spacing: 0; color: var(--k-meta); }
-:root[data-ui="iron"] .is-iron .hl-tabs > button:is(:hover, [aria-selected="true"]) { color: var(--k-tab-on); }
-:root[data-ui="iron"] .is-iron .hl-tabs > [aria-selected="true"] { box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--k-head); }
-:root[data-ui="iron"] .is-iron .hl-tabs > button:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: -1px; }
+:root[data-ui="iron"] .is-iron .hl-tab:is(:hover, [aria-selected="true"]) { color: var(--k-tab-on); }
+:root[data-ui="iron"] .is-iron .hl-tab[aria-selected="true"] { box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--k-head); }
+:root[data-ui="iron"] .is-iron .hl-tab:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: -1px; }
 :root[data-ui="iron"] .is-iron .hl-sec { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin: calc(5 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hl-sec:first-child { margin-top: var(--m-ap); }
 :root[data-ui="iron"] .is-iron .hl-sec > .ik-sec { flex: 1; margin: 0; }
@@ -307,7 +307,7 @@
 :root[data-ui="iron"] .is-iron .hw-go-prep { margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-after-wear-name { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
 
-/* Preparation (hunt-prep.js): what needs attention, then a hero a row under its supplies */
+/* Preparation (hunt-iron-prep.js): what needs attention, then a hero a row under its supplies */
 :root[data-ui="iron"] .is-iron .hp-need { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(4 * var(--m-ap)); align-items: center; margin: 0 0 calc(2 * var(--m-ap)); padding: calc(1.5 * var(--m-ap)) calc(3 * var(--m-ap)); background: color-mix(in srgb, var(--k-bronze) 10%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-bronze); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hp-need.is-short { background: color-mix(in srgb, var(--k-loss) 12%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-loss); }
 :root[data-ui="iron"] .is-iron .hp-need > b { color: var(--k-value); }
@@ -372,7 +372,8 @@
 /* A BIG SCREEN (2560 x 1440): the columns widen, the window stands tall, and tokens.css sets the page's type larger */
 @media (min-width: 2300px) and (min-height: 1200px) {
   :root[data-ui="iron"] .is-iron > .hw-hunts-cols { grid-template-columns: 392px minmax(0, 1fr) 640px; column-gap: calc(14 * var(--m-ap)); }
-  :root[data-ui="iron"] .hw-hunts.is-iron { flex-basis: 1100px; }
+  :root[data-ui="iron"] .hw-hunts.is-iron { flex-basis: 1100px;
+    --t-micro: var(--big-micro); --t-small: var(--big-small); --t-body: var(--big-body); --t-lead: var(--big-lead); --t-h2: var(--big-h2); --t-num: var(--big-num); }
   :root[data-ui="iron"] .is-iron :is(.hp-heads, .hp-row) { grid-template-columns: minmax(0, 1fr) 86px 86px 138px 92px; }
 }
 @media (max-height: 899px) {

@@ -4,7 +4,7 @@
 //
 //   sceneFit(wide, high)     which of a ground's pictures fits a place (src/data/depth-scenes.js SCENE_SIZES)
 //   drawScene(cv, fit, o)    that picture, a ground cut open (tools/make-depth-scenes.mjs): the way in, then its creature at Depths 1, 10 and 20 with
-//                            the heap of pay growing. o: { hunt, sprite, pay (three factors), then (called when the picture has come) }
+//                            the heap of pay growing. o: { hunt, sprite, pay (three factors), after (called when the picture has come) }
 //   drawBar(cv, w, o)        the 20-segment bar: lit to `start`, dim to `deep` with a pennant on it, a pin under `last`, a frame on `sel` or
 //                            `hover`; `end`: closed by the Depth 20 medallion, lit (true) or cold (false); `paper`: in ink
 //   drawCurve(cv, w, h, o)   one column a Depth: o { v, on: [a, b], hover, foe }
@@ -99,7 +99,7 @@ const COINS = Object.freeze(['k-mk-coin-3', 'm-gold', 'm-coal-3']);
 export function drawScene(cv, fit, o) {
   const z = SCENE_SIZES[fit.size], doc = cv.ownerDocument, { g, P, A } = sheet(cv, z.w, z.h, fit.px), { step, rooms } = floorsOf(z);
   P('k-void', 0, 0, z.w, z.h);
-  const picture = pictureOf(doc, o.hunt + '-' + fit.size, o.then);
+  const picture = pictureOf(doc, o.hunt + '-' + fit.size, o.after);
   if (!picture) return;
   g.drawImage(picture, 0, 0);
   /* the reward: a heap that grows with what a kill pays there */

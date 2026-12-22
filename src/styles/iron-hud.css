@@ -211,13 +211,13 @@
 :root[data-ui="iron"] .ht-facts > :not([hidden]) ~ :not([hidden]), :root[data-ui="iron"] .ht-tools > :not([hidden]) { box-shadow: inset 1px 0 0 var(--k-vdiv), inset 2px 0 0 var(--k-vdiv-lo); }
 :root[data-ui="iron"] .ht-fact { display: inline-flex; align-items: baseline; gap: 7px; }
 /* Depth opens the guide, and lights for an account's first advance and first retreat (widgets/depth-glow.js) */
-:root[data-ui="iron"] button.ht-fact { margin: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-:root[data-ui="iron"] button.ht-fact:hover > b { color: var(--k-gold); }
-:root[data-ui="iron"] button.ht-fact[data-glow] { animation: ht-depth-glow 1.6s steps(8) 8 alternate; --ht-glow: var(--k-gold); }
-:root[data-ui="iron"] button.ht-fact[data-glow="retreat"] { --ht-glow: var(--k-ember-2); }
-:root[data-ui="iron"] button.ht-fact[data-glow] > * { color: var(--ht-glow); }
+:root[data-ui="iron"] .ht-fact[data-hs-act] { margin: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .ht-fact[data-hs-act]:hover > b { color: var(--k-gold); }
+:root[data-ui="iron"] .ht-fact[data-hs-act][data-glow] { animation: ht-depth-glow 1.6s steps(8) 8 alternate; --ht-glow: var(--k-gold); }
+:root[data-ui="iron"] .ht-fact[data-hs-act][data-glow="retreat"] { --ht-glow: var(--k-ember-2); }
+:root[data-ui="iron"] .ht-fact[data-hs-act][data-glow] > * { color: var(--ht-glow); }
 @keyframes ht-depth-glow { from { background: color-mix(in srgb, var(--ht-glow) 6%, transparent); } to { background: color-mix(in srgb, var(--ht-glow) 34%, transparent); } }
-@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] button.ht-fact[data-glow] { animation: none; background: color-mix(in srgb, var(--ht-glow) 24%, transparent); } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .ht-fact[data-hs-act][data-glow] { animation: none; background: color-mix(in srgb, var(--ht-glow) 24%, transparent); } }
 :root[data-ui="iron"] .ht-facts > .ht-fact:has(> b:empty), :root[data-ui="iron"] .ht-facts > .ht-steps.is-depth { display: none; }
 :root[data-ui="iron"] .ht-k { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
 :root[data-ui="iron"] .ht-fact > b, :root[data-ui="iron"] .ht-bar.is-iron :is(.ht-mark, .ht-clock, .ht-task, .ht-end) { margin: 0; font: 700 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }

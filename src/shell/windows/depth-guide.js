@@ -79,7 +79,7 @@ function rewardsLeaf(L, R, o) {
   L.innerHTML = head(t('depth.head'), o.v.r.name) + para(t('depth.about', { of: f.of })) + '<canvas class="dg-scene" role="img" aria-label="' + esc(t('depth.scene_aria', { ground: o.v.r.name, of: f.of })) + '"></canvas>'
     + table([[[''], ...three.map((d) => [t('depth.at', { n: d })])], ...ROWS.map(([label, k]) => [[t(label)], ...three.map((d, i) => [times(f.factors[k][d - 1]), i < 2 ? '' : k === 'pack' ? 'is-foe' : 'is-good'])])], 'is-three') + para(partyWords(f), 'dg-fine');
   const cv = L.querySelector('.dg-scene');
-  drawScene(cv, sceneFit(o.w, art, o.big ? [2, 3] : [2]), { hunt: o.hunt, sprite: o.sprite, pay: three.map((d) => f.factors.loot[d - 1]), then: () => o.ctx.refresh('hunts') });
+  drawScene(cv, sceneFit(o.w, art, o.big ? [2, 3] : [2]), { hunt: o.hunt, sprite: o.sprite, pay: three.map((d) => f.factors.loot[d - 1]), after: () => o.ctx.refresh('hunts') });
   L.querySelector('.is-three').style.width = cv.style.width;
   compare(R, o);
 }

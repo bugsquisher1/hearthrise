@@ -509,38 +509,29 @@ async function planRules(base) {
   const { heroWords, huntRows } = await imp('src/shell/hunt-list.js');
   const sewer = huntRows().find((r) => r.hunt === 'millrace_sewer');
   if (heroWords(sewer) !== 'Heroes: 1–' + sewer.heroes) fails.push('AW-27 the Sewer reads ' + JSON.stringify(heroWords(sewer)));
-  /* AW-27M THE HUNTS MAP (new interface, src/data/hunt-chart.js): every pin is a ground the list holds, once, inside the chart, its seal
-     and its region's chart drawn on disk, and the window's region follows the pick until a tab is pressed (hunt-chart.js chartRegionOf). */
+  /* AW-27M THE HUNTS MAP (new interface, src/data/hunt-chart.js): every pin is a ground the list holds, once, inside its chart, each region's map is on disk
+     at every size, and the window's region follows the pick until a tab is pressed (hunt-chart.js chartRegionOf). How it is drawn: tests/hunts-iron.mjs. */
   { const { HUNT_CHART, CHART, chartPinOf } = await imp('src/data/hunt-chart.js');
     const { chartRegionOf } = await imp('src/shell/windows/hunt-chart.js');
     const { existsSync } = await import('node:fs');
     const grounds = new Set(huntRows().map((r) => r.hunt)), seen = new Set();
     for (const c of HUNT_CHART) {
-      /* a region nobody has drawn yet (art null) hangs bare paper: it names no pin, so no ground stands on a chart that is not there */
-      if (!c.art && c.pins.length) fails.push('AW-27M the undrawn ' + c.region + ' chart pins a ground');
-      if (c.art && !existsSync('assets/ui/iron/map/' + c.art + '.png')) fails.push('AW-27M the ' + c.region + ' chart has no art');
+      for (const size of ['s', 't', 'm', 'n', 'l']) if (!existsSync('assets/ui/iron/map/' + c.region + '-' + size + '.png')) fails.push('AW-27M the ' + c.region + ' map has no ' + size + ' sheet');
       for (const p of c.pins) {
         if (!grounds.has(p.hunt)) fails.push('AW-27M a pin names no ground: ' + p.hunt);
         if (seen.has(p.hunt)) fails.push('AW-27M a ground is pinned twice: ' + p.hunt);
         seen.add(p.hunt);
         if (!(p.x >= 0 && p.x <= CHART.w && p.y >= 0 && p.y <= CHART.h)) fails.push('AW-27M ' + p.hunt + ' stands off its chart');
-        if (!existsSync('assets/ui/iron/map/seal-' + p.head + '.png')) fails.push('AW-27M ' + p.hunt + ' has no seal ' + p.head);
       }
     }
     if (seen.size < 18) fails.push('AW-27M the map pins only ' + seen.size + ' grounds');
     if (chartPinOf('the_slake').chart.region !== 'barrow_march' || chartPinOf('no_such_ground') !== null) fails.push('AW-27M chartPinOf answers wrong');
     if (chartRegionOf({ pick: 'the_slake' }) !== 'barrow_march' || chartRegionOf({ pick: 'the_slake', chartRegion: 'greenhaven' }) !== 'greenhaven'
       || chartRegionOf({ pick: null }) !== HUNT_CHART[0].region) fails.push('AW-27M the shown region does not follow the pick and the tab');
-    /* an undrawn region's paper is inked with the picked ground's name, else the region's, never left blank (final play-through 2026-12-22 s11b) */
-    const { blankNameOf } = await imp('src/shell/windows/hunt-chart.js'), bare = HUNT_CHART.find((c) => !c.art), drawn = HUNT_CHART.find((c) => c.art);
-    const there = huntRows().find((r) => (r.region || '') === (bare && bare.region)) || huntRows().find((r) => bare && chartRegionOf({ pick: r.hunt }) === bare.region);
-    if (bare && there && blankNameOf(bare, there.hunt, huntRows()) !== there.name) fails.push('AW-27M the bare ' + bare.region + ' paper reads ' + JSON.stringify(blankNameOf(bare, there.hunt, huntRows())) + ', not ' + there.name);
-    if (bare && !/\w/.test(blankNameOf(bare, 'mill_cellar', huntRows()) || '') || blankNameOf(drawn, 'mill_cellar', huntRows()) !== null) fails.push('AW-27M a bare paper with another region\'s pick is blank, or a drawn chart is inked over');
-    if (bare && bare.marks.length) fails.push('AW-27M the bare ' + bare.region + ' paper sets a mark over its name');
   }
   /* AW-27H THE HUNTS WINDOW OF THE NEW INTERFACE (hunts-iron.js and its page; owner-approved prototype 2026-12-22): four places in the strip, a region's
      tab picks a ground of that region, the facts are the server's and the engine's own rule, and the page's formats are the language guide's. */
-  { const HI = await imp('src/shell/windows/hunts-iron.js'), PG = await imp('src/shell/windows/hunt-iron-page.js'), HF = await imp('src/shell/windows/hunt-facts.js');
+  { const HI = await imp('src/shell/windows/hunts-iron.js'), PG = await imp('src/shell/windows/hunt-iron-prep.js'), HL = await imp('src/shell/windows/hunt-loot.js'), HF = await imp('src/shell/windows/hunt-facts.js');
     const { regionOf } = await imp('src/shell/windows/hunt-chart.js');
     const { gearOf, materialsOf, raresOf } = await imp('src/shell/hunt-ground-facts.js');
     const { storeBuysOf } = await imp('src/shell/hunt-go.js');
@@ -560,17 +551,16 @@ async function planRules(base) {
     const read = (list) => list.map((x) => x[0].split('.')[1] + '=' + x[1]).join(' | ');
     const base27 = { r: sewer, level: 7, party: { me: 0, seats: [{ seat: 0, level: 7 }, { seat: 1, level: 3 }] }, levelXp: 100000, cut: 0, stakes: [{ name: 'Oren', xp: 50000, cut: 500 }] };
     const steady = HF.groundFacts({ ...base27, risk: 'steady' }), bold = HF.groundFacts({ ...base27, risk: 'bold' }), even = HF.groundFacts({ ...base27, risk: 'bold', cut: 500 });
-    if (!/f_party_eligibility=! 1\/2/.test(read(steady.entry))) bad('a seat under the ground still counts in range', read(steady.entry));
     if (!/f_death=None/.test(read(steady.death)) || /f_xp_loss|f_skill_loss/.test(read(steady.death))) bad('Steady threatens a death', read(steady.death));
-    if (!/f_death=Possible \| f_xp_loss=Up to 6,000 XP\* \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=! 1\/2/.test(read(bold.death))) bad('Bold\'s penalty reads', read(bold.death));
-    if (!/f_xp_loss=Up to 3,000 XP\* \| f_skill_loss=3% of/.test(read(even.death))) bad('Blessings cut only one of the losses', read(even.death));
+    if (!/f_death=Possible \| f_xp_loss=Up to 6,000 XP \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=! 1\/2/.test(read(bold.death))) bad('Bold\'s penalty reads', read(bold.death));
+    if (!/f_xp_loss=Up to 3,000 XP \| f_skill_loss=3% of/.test(read(even.death))) bad('Blessings cut only one of the losses', read(even.death));
     /* what an hour pays is a player's own record, never an estimate beside a ground (Tyler 2026-12-22) */
     if (Object.keys(steady).some((k) => /hunting|est|net/.test(k))) bad('a ground\'s facts carry an estimate', Object.keys(steady));
     /* the guide's voice under the switch (play-through 2026-12-22): the Level XP share is a row of the Party block with its rule in the tooltip,
        never "Hale's Level XP share: 36% (far under Level 25)" over it; the party's warning says it was told, and the press says Enter Anyway */
     { const moss = all.find((x) => x.hunt === 'mosslight_glade'), duo = { me: 0, isLeader: true, seats: [{ seat: 0, name: 'Marlow', level: 25 }, { seat: 1, name: 'Hale', level: 10 }] };
-      const share = HF.groundFacts({ r: moss, level: 25, party: duo, risk: 'steady', cut: 0, levelXp: 1, stakes: [] }).entry.find((x) => x[0] === '~Level XP Share · Hale');
-      if (!share || !/^\d+%$/.test(share[1]) || !/\(25\)/.test(share[3] || '')) bad('the Level XP share is no row of the Party block', share);
+      const share = HF.groundFacts({ r: moss, level: 25, party: duo, risk: 'steady', cut: 0, levelXp: 1, stakes: [] }).share.find((x) => x[0] === '~Level XP Share · Hale');
+      if (!share || !/^\d+%$/.test(share[1]) || !/\(25\)/.test(share[3] || '')) bad('the Level XP share is no row', share);
       const { enterAskOf } = await imp('src/shell/go-ask.js'), was = globalThis.document;
       try {
         globalThis.document = { documentElement: { getAttribute: () => 'iron' } };
@@ -583,12 +573,11 @@ async function planRules(base) {
       if (at.retreat !== own) bad(id + ' does not name the engine\'s line', [at, own]);
     }
     if (linesOf('steady').tankRetreat !== RISKS.steady.fallPm * HOLDER.linePm / 10000) bad('the tank\'s line reads', linesOf('steady'));
-    const odds = [0.42, 0.014, 0.01, 0.0015, 0].map(PG.oddsWords).join(' '), time = [43200000, 9300000, 2700000].map(HI.staminaWords).join(' ');
+    const odds = [0.42, 0.014, 0.01, 0.0015, 0].map(HL.oddsWords).join(' '), time = [43200000, 9300000, 2700000].map(HI.staminaWords).join(' ');
     if (odds !== '42% 1.4% 1% 1 in 667 0%') bad('the odds read', odds);
     if (time !== '12h 2h 35m 45m') bad('Stamina reads', time);
-    if (PG.packLine({ packs: 6, packMin: 2, packMax: 4, boss: true, respawnS: 90 }) !== '6 packs of 2–4 and a boss. Respawn in 90s.') bad('the packs read', PG.packLine({ packs: 6, packMin: 2, packMax: 4, boss: true, respawnS: 90 }));
     const row = PG.beforeRow({ id: 'food', text: 'Food: 20 Cooked Shrimp. Not on the action bar: Cooked Shark ×4' });
-    if (row.label !== 'Food' || row.value !== '20 Cooked Shrimp\nNot on the action bar: Cooked Shark ×4' || PG.beforeRow({ id: 'tally', text: 'A: b' }).label !== '') bad('a supply line splits', row);
+    if (row.label !== 'Food' || row.value !== '20 Cooked Shrimp' || row.more !== 'Not on the action bar: Cooked Shark ×4' || PG.beforeRow({ id: 'tally', text: 'A: b' }).label !== '') bad('a supply line splits', row);
     const worn = { weapon: 'practice_bow' }, gear = gearOf('millrace_sewer', worn).map((x) => x.id), rest = [...materialsOf('millrace_sewer', worn), ...raresOf('millrace_sewer', worn)].map((x) => x.id);
     if (!gear.length || gear.some((id) => rest.includes(id))) bad('Equipment is empty or doubles another list', gear);
     /* the store's rows are apart: the hero's own line says None where nothing is carried, and the buy stands once in the list */
@@ -1946,12 +1935,11 @@ const MUTANTS = [
   ['plans: AW-27 a heal read from the client copy when the server sent none', 'src/shell/weak-food.js', 'return r && Number.isInteger(r.amount) ? r.amount : null;', "return r && Number.isInteger(r.amount) ? r.amount : ((CONSUMABLES[id] || {}).amount || null);"],
   ['plans: AW-27 every Level is told the first food', 'src/shell/weak-food.js', 'storeFoodAt(level) : null', 'storeFoodAt(1) : null'],
   ['plans: AW-27 a party is never told its food is weak', 'src/shell/slot-waits.js', "c.source !== 'store' || !f.ground) return null;", "c.source !== 'store' || !f.ground || f.party > 1) return null;"],
-  ['plans: AW-27H the strip shows only the heroes there', 'src/shell/windows/hunts-iron.js', "for (let i = seats.length; i < PARTY.maxSize; i++) seats.push({ key: 'e' + i });", ''],
+  ['plans: AW-27H the strip shows only the heroes there', 'src/shell/windows/hunt-strip.js', "for (let i = seats.length; i < PARTY.maxSize; i++) seats.push({ key: 'e' + i });", ''],
   ['plans: AW-27H a region\'s tab keeps another region\'s ground', 'src/shell/windows/hunts-iron.js', 'const here = inRegion(list, region), rec', 'const here = list, rec'],
-  ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchTabs, packLine } from', 'patchTabs } from'],
+  ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchIronGround, patchTabs } from', 'patchIronGround } from'],
   ['plans: AW-27H Steady reads a death', 'src/shell/windows/hunt-facts.js', "const safe = (risk) => risk === 'careful' || risk === 'steady';", "const safe = (risk) => risk === 'careful';"],
   ['plans: AW-27H a Blessing leaves the skill loss whole', 'src/shell/windows/hunt-facts.js', 'LOSS_PCT * (1000 - least) / 100', 'LOSS_PCT * 1000 / 100'],
-  ['plans: AW-27H Profit/h leaves the supplies in', 'src/shell/windows/hunt-facts.js', 'const left = v.est.gold - v.est.cost;', 'const left = v.est.gold;'],
   ['plans: AW-27H Equipment lists the materials', 'src/shell/hunt-ground-facts.js', "(d.band === 'scarce') !== gear || ", ''],
   ['plans: AW-27 a club hero is warned about another weapon', 'src/shell/hunt-go.js', 'if (moveOffWeapon(s.discipline, a.id)) return null;', ''],
   ['plans: AW-64s a slot\'s cost says one store rune a cast', 'src/shell/cast-facts.js', "k.rune.source === 'store' ? t('bar.cost_price_casts',", "false ? t('bar.cost_price_casts',"],

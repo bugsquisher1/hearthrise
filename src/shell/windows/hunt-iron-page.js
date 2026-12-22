@@ -5,7 +5,7 @@
 //   Overview      any warning (./hunt-facts.js), Hunting Depth and the hero's recorded best (./hunts-depth.js), its theme and what is on there now
 //   Creatures     the packs, then each creature in a recessed socket: its Level, how common it is, what it casts or carries, and its Bestiary page
 //   Loot          Rare and Signature Seals, Rare Drops, Equipment and Materials, each at the Depth being read (./hunt-loot.js)
-//   Preparation   Stamina, what needs attention, the supplies carried and bought (./hunt-prep.js), and the hunt's own choices
+//   Preparation   Stamina, what needs attention, the supplies carried and bought (./hunt-iron-prep.js), and the hunt's own choices
 // Every control is today's own (hunts.js and company-pane.js act on the same data-hs-act), so the two interfaces send the same intents.
 // This module draws; it holds no state and sends nothing. Loaded with ./hunts-iron.js on the window's first open.
 // ════════════════════════════════════════════════════════════════════════
@@ -36,7 +36,7 @@ import { hover, tipCard, tipLine, tipRow, depthFacts } from './depth-bits.js';
 import { patchCrown } from './hunt-crown.js';
 import { DEPTHS } from '../../data/danger.js';
 import { stripSeats } from './hunt-strip.js';
-import { prepHtml } from './hunt-prep.js';
+import { prepHtml } from './hunt-iron-prep.js';
 import { packsOf, readingAt } from '../depth-math.js';
 import { lootHtml } from './hunt-loot.js';
 import { lastDepthReached } from './hunt-chart.js';

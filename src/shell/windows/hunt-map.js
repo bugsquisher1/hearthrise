@@ -99,11 +99,11 @@ const pinHtml = (p, x, y) => '<button type="button" class="hmap-pin" data-hs-act
 /** The map in `host`. */
 export function huntMap(host) {
   const doc = host.ownerDocument, view = doc.defaultView;
-  markup(host, '<div class="hmap-sheet"><div class="hmap-chart"></div></div><div class="hmap-zoom"><button type="button" class="is-out" aria-label="' + esc(t('hunts.map_zoom_out'))
-    + '"></button><button type="button" class="is-in" aria-label="' + esc(t('hunts.map_zoom_in')) + '"></button></div>');
+  markup(host, '<div class="hmap-sheet"><div class="hmap-chart"></div></div><div class="hmap-zoom"><button type="button" class="hmap-step is-out" aria-label="' + esc(t('hunts.map_zoom_out'))
+    + '"></button><button type="button" class="hmap-step is-in" aria-label="' + esc(t('hunts.map_zoom_in')) + '"></button></div>');
   const box = host.querySelector('.hmap-sheet'), board = host.querySelector('.hmap-chart'), [out, into] = host.querySelectorAll('.hmap-zoom button');
   /* the map as it stands: what it shows, its sheet, its zoom, where it is dragged to, and the land drawn for it */
-  const st = { o: null, L: null, s: 1, x: 0, y: 0, land: null, dragged: false };
+  const st = { o: null, L: null, s: 1, x: 0, y: 0, w: 0, h: 0, land: null, dragged: false };
   const chartOf = () => HUNT_CHART.find((c) => c.region === st.o.region), pinsNow = () => [...board.querySelectorAll('.hmap-pin')];
   const rowOf = (el) => st.o.pins.find((p) => p.hunt === el.getAttribute('data-hunt'));
   let art = null;
@@ -145,7 +145,7 @@ export function huntMap(host) {
       const text = /** @type {SVGTextContentElement} */ (g.querySelector('text')), town = text.classList.contains('is-town'), letters = [];
       for (let i = 0; i < text.getNumberOfChars(); i++) { const e = text.getExtentOfChar(i); letters.push([e.x, e.y, e.x + e.width, e.y + e.height]); }
       const at = (dx, dy) => letters.map((b) => [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy]);
-      const cost = ([dx, dy]) => at(dx, dy).reduce((c, b) => c + (inside(b) ? 0 : 99) + taken.reduce((n, f) => n + over(b, f), 0), 0);
+      const cost = (/** @type {number[]} */ [dx, dy]) => at(dx, dy).reduce((c, b) => c + (inside(b) ? 0 : 99) + taken.reduce((n, f) => n + over(b, f), 0), 0);
       const open = NUDGES.filter(([dx, dy]) => !text.classList.contains('is-water') || Math.hypot(dx, dy) <= RIVER_REACH).map((n) => ({ n, c: cost(n) })), best = open.reduce((a, b) => (b.c < a.c ? b : a));
       attr(g, 'transform', 'translate(' + best.n.join(' ') + ')');
       const kept = town || best.c <= COVERS;

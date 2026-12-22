@@ -118,7 +118,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   const cv = box.querySelector('.hd-scene'), sig = [hunt, fit.size, fit.px, f.levels.join(), !!sprite].join('|');
   if (cv.getAttribute('data-sig') !== sig) {
     attr(cv, 'data-sig', sig);
-    drawScene(cv, fit, { hunt, sprite, pay: [1, 10, f.of].map((d) => f.factors.loot[d - 1]), then: () => { attr(cv, 'data-sig', null); ctx.refresh('hunts'); } });
+    drawScene(cv, fit, { hunt, sprite, pay: [1, 10, f.of].map((d) => f.factors.loot[d - 1]), after: () => { attr(cv, 'data-sig', null); ctx.refresh('hunts'); } });
   }
   attr(cv, 'aria-label', t('depth.scene_aria', { ground: ctx.doc.defaultView ? box.closest('.hw-hunt-detail').querySelector('.hw-hd-name').textContent : '', of: f.of }));
   const cell = (k, label, n) => {

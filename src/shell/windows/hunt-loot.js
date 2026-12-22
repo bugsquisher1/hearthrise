@@ -36,7 +36,7 @@ const slotWord = (slot) => (EQUIP_SLOT_META[slot] || EQUIP_SLOT_META[slot + '1']
 export const oddsWords = (p) => (p > 0 && p < 0.01 ? t('hunts.odds_in', { n: whole(Math.round(1 / p)) }) : chance(p));
 
 export const lootHtml = () => '<div class="hl-head"><p class="hl-at"><span>' + esc(t('depth.loot_at')) + '</span><b></b><span></span></p>' + barHtml()
-  + '<nav class="hl-tabs" role="tablist">' + TABS.map(([k, id]) => '<button type="button" role="tab" data-hs-act="depth-loot" data-tab="' + k + '" aria-selected="false">' + esc(t(id)) + ' <i></i></button>').join('') + '</nav></div>'
+  + '<nav class="hl-tabs" role="tablist">' + TABS.map(([k, id]) => '<button type="button" role="tab" class="hl-tab" data-hs-act="depth-loot" data-tab="' + k + '" aria-selected="false">' + esc(t(id)) + ' <i></i></button>').join('') + '</nav></div>'
   + '<div class="hl-body" role="tabpanel"></div>';
 
 const head = (words, aside = '') => '<div class="hl-sec"><div class="ik-sec" role="heading" aria-level="4">' + esc(words) + '</div>' + (aside ? '<small>' + esc(aside) + '</small>' : '') + '</div>';
@@ -95,7 +95,7 @@ export function patchLoot(root, ctx, sc, hunt, f, repaint) {
   /* a tab with nothing in it is not offered */
   const has = { seals: v.seal || signs.length ? 1 : 0, rares: lists.rares.length, gear: lists.gear.length, materials: lists.materials.length };
   const tab = has[sc.lootTab] ? sc.lootTab : (TABS.find(([k]) => has[k]) || TABS[0])[0];
-  for (const b of pane.querySelectorAll('.hl-tabs > button')) {
+  for (const b of pane.querySelectorAll('.hl-tab')) {
     const k = b.getAttribute('data-tab');
     prop(b, 'hidden', !has[k]);
     attr(b, 'aria-selected', String(k === tab));

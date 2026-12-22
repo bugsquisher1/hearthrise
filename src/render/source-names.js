@@ -115,13 +115,16 @@ export const itemTraits = (id) => fixedTraitsOf(id);
 /* the Trait slots an open hunting ground `g` (an OPEN_GROUNDS row) drops a piece of, with a rank to roll: the roller's own rule */
 const slotsRolled = (g) => (g && Object.hasOwn(DANGER_GROUNDS, g.id) && DANGER_GROUNDS[g.id].maxRank >= 1 ? traitSlotsDropped(g, GEAR_STEPS.traitSlots) : []);
 
+/** The Depth each Trait rank opens at on ground `hunt` (a DANGER_GROUNDS id), the first rank first; [] where no Trait drops. */
+export const rankDepthsOf = (hunt) => (Object.hasOwn(DANGER_GROUNDS, hunt) ? GEAR_STEPS.rankDepths.slice(0, DANGER_GROUNDS[hunt].maxRank) : []);
+
 /** Every Trait and where it drops today (the header's traitHomes), in the Trait rows' order. */
 export function traitHomes() {
   const open = new Map();
   for (const [hunt, g] of Object.entries(OPEN_GROUNDS)) for (const slot of slotsRolled(g)) open.set(g.id + ':' + slot, hunt);
   return Object.entries(TRAITS).map(([id, row]) => {
     const ground = open.get(row.source + ':' + row.slot) || null;
-    return { id, name: row.name, slot: row.slot, seat: traitSeat(id), ground, ranks: ground ? GEAR_STEPS.rankDepths.slice(0, DANGER_GROUNDS[row.source].maxRank) : [],
+    return { id, name: row.name, slot: row.slot, seat: traitSeat(id), ground, ranks: ground ? rankDepthsOf(row.source) : [],
       fixed: Object.entries(row.fixedOn || {}).map(([item, rank]) => ({ item, rank })) };
   });
 }

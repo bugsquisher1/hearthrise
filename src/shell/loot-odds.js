@@ -13,7 +13,6 @@
 // ════════════════════════════════════════════════════════════════════════
 import { DANGER_GROUNDS } from '../data/danger.js';
 import { DROP_HOURS, chanceOf } from '../data/drop-hours.js';
-import { GEAR_STEPS } from '../data/gear-steps.js';
 import { HUNT_GROUNDS } from '../data/hunt-grounds.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SIGNATURES } from '../data/signatures.js';
@@ -22,7 +21,7 @@ import { depthRarePm, killsHeadHour } from '../core/drop-rate.js';
 import { dangerDial, wholePullPay } from '../core/hunt/danger.js';
 import { lootShareOf } from '../core/prize-fit.js';
 import { homesOn, killChance } from '../core/signature-roll.js';
-import { groundCells } from '../render/source-names.js';
+import { groundCells, rankDepthsOf } from '../render/source-names.js';
 import { stepAt } from './depth-math.js';
 
 const heroes = (n) => Math.max(1, Math.min(4, n));
@@ -41,7 +40,7 @@ export function sealOf(hunt, n) {
   const row = DANGER_GROUNDS[hunt], cells = row ? Object.entries(groundCells(hunt)) : [];
   if (!cells.length) return null;
   const g = HUNT_GROUNDS[hunt], base = chanceOf(DROP_HOURS.rarity.rare.everyHours, killsHeadHour(g));
-  const opens = GEAR_STEPS.rankDepths.slice(0, row.maxRank).map((depth, i) => ({ rank: i + 1, depth })), topPct = DROP_HOURS.topRankPm / 10;
+  const opens = rankDepthsOf(hunt).map((depth, i) => ({ rank: i + 1, depth })), topPct = DROP_HOURS.topRankPm / 10;
   return {
     chance: (depth) => { const s = stepAt(hunt, depth); return base * depthRarePm(hunt, s) / 1000 * wholePullPay(g, s, heroes(n)); },
     slots: cells.map(([slot, traits]) => ({ slot, traits })),

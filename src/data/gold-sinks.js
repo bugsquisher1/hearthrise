@@ -6,7 +6,10 @@
 // regenerates the server's copy (hr_sink_rules); its --check fails a stale one. The server never reads a price from the client:
 // a verb takes the price the player SAW, re-quotes from hr_sink_rules on the server clock and answers quote_changed if it moved.
 //
-// NOTHING IS ROLLED: every row buys a known thing. No XP, no drop chance, no power. A sink row never reaches the Hearthrise event.
+// NOTHING IS ROLLED: every row buys a known thing. No XP and no drop chance. A sink row never reaches the Hearthrise event.
+// ONE ROW BUYS POWER (owner 2026-12-22): a round gives the buyer's party 5% more damage for the hours it adds (1629-round-bonus.sql, the switch
+// `round_bonus`). Another round adds hours, never damage, and two buyers in one party are worth one. MEASURED that day on fours, Steady, 6 seeds x
+// 2 h: about 5% more XP and gold from Level 10, 2,000 to 2,500 gold a party-hour to Level 41, so a round costs more gold than it brings back.
 //
 // THE ROW (one per sink; a row with no `prices` is priced by Level):
 //   scope          whose count it climbs on: 'account' (what others see, so four heroes share one ladder), 'hero' (what a hero wears)
@@ -21,6 +24,8 @@
 //   free           how many the hero has before the ladder starts
 //   seconds        how long one show plays; bookS  how far ahead the town books them
 //   gapS           the server-wide gap between two lines; minLevel  the Level a line takes; maxLetters  a line's length
+//   pricesBefore   the ladder an account pays while the switch `round_bonus` is off for it (1629-round-bonus.sql hr_town_sink_price)
+//   bonusHours     the hours of party damage the (n+1)th purchase of the day adds; bonusPm  a hero's damage under it, permille
 //   perMinute      the verb's own rate bucket
 //
 // SETUP SLOTS ARE NOT SOLD: saving a setup is free, every hero holds the whole setup limit (redesign direction 9, Tyler approved
@@ -71,11 +76,14 @@ export const ROUND_SHOW = Object.freeze({
 export const SINK_RULES = Object.freeze({
   powder: Object.freeze({
     scope: 'account', offers: Object.freeze(['cinnabar', 'quicklime', 'borax']),
-    hoursPm: Object.freeze([155, 309, 464, 619, 773]), prices: wageLadder([155, 309, 464, 619, 773], ACCOUNT_STEP), perDay: 5, seconds: 30, bookS: 300, perMinute: 10,
+    hoursPm: Object.freeze([387, 773, 1160, 1547, 1933]), prices: wageLadder([387, 773, 1160, 1547, 1933], ACCOUNT_STEP),
+    pricesBefore: wageLadder([155, 309, 464, 619, 773], ACCOUNT_STEP), perDay: 5, seconds: 30, bookS: 300, perMinute: 10,
   }),
   round: Object.freeze({
     scope: 'account', offers: Object.freeze(['round']),
-    hoursPm: Object.freeze([387, 773, 1547]), prices: wageLadder([387, 773, 1547], ACCOUNT_STEP), perDay: 3, seconds: 45, bookS: 180, perMinute: 10,
+    hoursPm: Object.freeze([1547, 3093, 4640]), prices: wageLadder([1547, 3093, 4640], ACCOUNT_STEP),
+    pricesBefore: wageLadder([387, 773, 1547], ACCOUNT_STEP), perDay: 3, seconds: 45, bookS: 180, perMinute: 10,
+    bonusHours: Object.freeze([4, 12, 20]), bonusPm: 1050,
   }),
   crier: Object.freeze({
     scope: 'account', offers: Object.freeze([]),

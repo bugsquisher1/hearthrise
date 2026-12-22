@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hearthrise town windows</title>
+<meta name="claude:search" content="Clickable prototype of the town windows of Hearthrise, a pixel-art MMORPG. The Shop is a market stall with an awning, shelves of goods with parchment price tags and a counter, with tabs for Buy, Sell, Wardrobe and Services. Storage is an open ironbound chest beside the Inventory. A Review panel switches window, party Level and screen size.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="../../2026-12-21/kit/hearth-kit.css">
+<link rel="stylesheet" href="town.css">
+</head><body>
+<div id="stage"><canvas id="world"></canvas><div id="hud" class="hk"></div></div>
+<div id="rev"><button id="revT">Review</button><div id="bar">
+ <span>Window</span><div><button data-s="win:shop">Shop</button><button data-s="win:storage">Storage</button></div>
+ <span>Party</span><div><button data-s="scen:early">First Days</button><button data-s="scen:mid">Level 28</button><button data-s="scen:late">Level 64</button></div>
+ <span data-for="shop">Tab</span><div data-for="shop"><button data-s="tab:buy">Buy</button><button data-s="tab:sell">Sell</button><button data-s="tab:wardrobe">Wardrobe</button><button data-s="tab:services">Services</button></div>
+ <span data-for="shop">Crowns</span><div data-for="shop"><button data-s="crowns:closed">Not Sold Yet</button><button data-s="crowns:open">On Sale</button></div>
+ <span>Size</span><div><button data-s="size:fit">Fit</button><button data-s="size:1366x768">1366 × 768</button><button data-s="size:1920x1080">1920 × 1080</button></div>
+</div></div>
+<script src="../../2026-12-21/kit/hearth-kit.js"></script>
+<script src="town.js"></script>
+<script src="shop.js"></script>
+<script src="storage.js"></script>
+<script src="boot.js"></script>
+</body></html>

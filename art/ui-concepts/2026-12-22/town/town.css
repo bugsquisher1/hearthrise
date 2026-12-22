@@ -1,0 +1,134 @@
+/* Town windows: shared pieces on top of the Hearth kit (../../2026-12-21/kit). Prototype only. */
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
+#stage{position:relative;width:100vw;height:100vh;overflow:hidden}
+#world{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#hud{position:absolute;inset:0}
+body.fix{overflow:auto}
+.shadow{filter:drop-shadow(0 6px 0 rgba(0,0,0,.35)) drop-shadow(0 0 18px rgba(0,0,0,.55))}
+canvas.pxc,img.pxi{image-rendering:pixelated;display:block}
+
+/* review panel: not part of the design */
+#rev{position:fixed;top:10px;left:10px;z-index:80;font:500 12px 'Alegreya Sans',sans-serif;color:#cfc8b8;white-space:nowrap}
+#rev button{font:inherit;background:#1d1f23;color:#cfc8b8;border:1px solid #3a3d44;border-radius:4px;padding:3px 9px;cursor:pointer}
+#rev button.on{background:#8f7445;color:#111;border-color:#b59658}
+#bar{display:grid;grid-template-columns:auto auto;gap:4px 8px;align-items:center;background:rgba(8,8,10,.92);padding:6px 8px;border-radius:6px;margin-top:4px}
+#bar div{display:flex;gap:4px}
+#rev.shut #bar{display:none}
+
+/* wood: signs, shelf boards and price tags */
+.sign{position:relative;display:inline-flex;align-items:center;height:30px;border:8px solid transparent;border-image:var(--sign) 4 fill / 8px stretch;image-rendering:pixelated;padding:0 14px;font:700 14px/1 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#d9c79f;text-shadow:0 1px 0 #120b07;cursor:pointer;user-select:none}
+.sign::before,.sign::after{content:'';position:absolute;top:-20px;width:4px;height:14px;background:var(--chain) 0 0/4px 12px;image-rendering:pixelated}
+.sign::before{left:6px}.sign::after{right:6px}
+.sign:hover{border-image-source:var(--sign-h);color:#fff0cf}
+.sign.on{border-image-source:var(--sign-on);color:#ffe9b8}
+.sign.on>i{position:absolute;left:8px;right:8px;bottom:-5px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 15%,#f0a04a 50%,#c8662e 85%,transparent);box-shadow:0 0 7px 1px rgba(224,138,62,.5);animation:coal 4s ease-in-out infinite}
+.tag{display:inline-flex;align-items:center;justify-content:center;height:20px;border:6px solid transparent;border-image:var(--tag) 3 fill / 6px stretch;image-rendering:pixelated;padding:0 3px;font:700 13px/1 'Alegreya Sans',sans-serif;color:#3a2a1c;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.tag.red{color:#8a2a1e}
+.note{font:500 13px/1.35 'Alegreya Sans',sans-serif;color:#ada697}
+.scroll{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#6b5632 #0b0d10}
+.scroll::-webkit-scrollbar{width:12px}.scroll::-webkit-scrollbar-track{background:#0b0d10;box-shadow:inset 2px 0 0 #050607}.scroll::-webkit-scrollbar-thumb{background:#4a3b24;border:2px solid #050607;box-shadow:inset 2px 2px 0 #8f7445}
+.pface{position:relative;overflow:hidden;background:var(--sock) 0 0/100% 100%;image-rendering:pixelated;flex:none}
+.pface canvas{position:absolute;image-rendering:pixelated}
+.who{display:flex;gap:6px}
+.who .w{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;flex:1;min-width:0;padding-bottom:5px;position:relative;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:#bdb5a5}
+.who .w:hover{color:#e6dcbc}.who .w.on{color:#ffe9b8}
+.who .w.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#c8662e 15%,#f0a04a 50%,#c8662e 85%,transparent)}
+.vd{display:inline-flex;align-items:center;gap:5px;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;white-space:nowrap}
+.vd i{width:14px;height:14px;background-size:14px 14px;image-rendering:pixelated}
+.vd.up{color:#a9c094}.vd.down{color:#c98c7f}.vd.side{color:#d8b46c}.vd.no{color:#948d80}.vd.best{color:#c3d4b0}
+.hk .fit{display:grid;grid-template-columns:62px minmax(0,1fr) auto;column-gap:8px;row-gap:4px;align-items:center;margin-top:5px}
+.fit .hn{font:700 14px/1.15 'Alegreya Sans',sans-serif;color:#e6dcbc}.fit .wn{display:block;font:500 13px/1.2 'Alegreya Sans',sans-serif;color:#ada697;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.acts .pbtn{text-align:center}.acts .wide{grid-column:1/-1}
+.qty{display:flex;gap:4px;margin:6px 0}.qty .pbtn{flex:1;text-align:center;padding-left:0;padding-right:0}
+.hk .stat{line-height:1.45}
+.said{min-height:19px;font:500 14px/19px 'Alegreya Sans',sans-serif;color:#d8c9a0}
+
+/* ── the Shop ── */
+#shop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.stall{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 372px;column-gap:16px;grid-template-rows:74px minmax(0,1fr)}
+.awn{grid-column:1/-1;position:relative}
+.awn canvas{position:absolute;left:-6px;top:-8px}
+.awn .signs{position:absolute;left:14px;top:36px;display:flex;gap:10px}
+.awn .purse{position:absolute;right:2px;top:44px;display:flex;align-items:center;gap:6px;font:700 16px 'Alegreya Sans',sans-serif;color:#efe6cf;font-variant-numeric:lining-nums tabular-nums}
+.left{display:flex;flex-direction:column;min-height:0;min-width:0}
+.left .tabs{margin-bottom:6px;flex:none}
+.shelves{flex:1;min-height:0;box-shadow:0 0 0 2px #050607}
+.case{position:relative;background:#120d0a var(--back) 0 0/256px 128px;image-rendering:pixelated}
+.sh-h{position:relative;height:24px;padding:4px 10px 0;font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#c9ab6e;background:linear-gradient(rgba(5,6,7,.9),rgba(5,6,7,.35));display:flex;justify-content:space-between}
+.sh-h span{color:#ada697;letter-spacing:.02em;font:500 13px 'Alegreya Sans',sans-serif}
+.shelf{display:grid;position:relative}
+.ware{position:relative;height:114px;cursor:pointer}
+.ware .ic{position:absolute;left:50%;top:2px;width:64px;height:64px;margin-left:-32px;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
+.ware .ic img{width:64px;height:64px;object-fit:contain}
+.ware .ic img.p{image-rendering:pixelated}
+.ware .bd{position:absolute;left:0;right:0;top:66px;height:22px;background:var(--board) 0 0/128px 22px;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;font:700 12px/1 'Alegreya Sans',sans-serif;color:#e4d3ac;text-shadow:0 1px 0 #1c1009;white-space:nowrap}
+.ware .pt{position:absolute;left:0;right:0;top:92px;height:20px;display:flex;align-items:center;justify-content:center;gap:6px}
+.ware .tag{position:relative}
+.ware .tag::before{content:'';position:absolute;left:50%;top:-12px;width:2px;height:8px;background:#8d7a58}
+.ware:hover .bd{color:#fff0cf;background-image:var(--board-h)}
+.ware:hover::before,.ware.pick::before{content:'';position:absolute;inset:0 0 48px;background:radial-gradient(ellipse 60px 44px at 50% 100%,rgba(240,160,74,.22),transparent 75%)}
+.ware.pick .bd{background-image:var(--board-on);color:#ffe9b8}
+.ware.pick .bd::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#c8662e 15%,#f0a04a 50%,#c8662e 85%,transparent);box-shadow:0 0 7px 1px rgba(224,138,62,.5)}
+.ware .lv{position:relative;font:700 12px 'Alegreya Sans',sans-serif;color:#d98a78;white-space:nowrap}
+.ware .up{position:absolute;left:8px;top:7px;width:14px;height:14px;background-size:14px 14px;image-rendering:pixelated}
+.ware.lock .ic{filter:brightness(.62) saturate(.6) drop-shadow(0 3px 0 rgba(0,0,0,.55))}
+.ware .held{position:absolute;left:calc(50% + 24px);top:49px;font:700 12px 'Alegreya Sans',sans-serif;color:#f1e7cc;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+/* the counter */
+.counter{position:relative;display:flex;flex-direction:column;min-height:0}
+.counter .top{position:relative;height:112px;flex:none}
+.counter .top>canvas{position:absolute;left:0;top:0}
+.counter .top .obj{position:absolute;left:50%;bottom:24px;transform:translateX(-50%)}
+.counter .pan{flex:1;min-height:0;padding:8px 2px 0}
+.nm{font:700 16px/1.2 Cinzel,serif;letter-spacing:.03em}
+.ty{font:500 13px 'Alegreya Sans',sans-serif;color:#c4bcab;margin:2px 0 6px}
+.pu{display:grid;grid-template-columns:40px 56px 1fr auto;gap:8px;align-items:center;padding:2px 0;font:700 14px 'Alegreya Sans',sans-serif;color:#e6dcbc}
+.pu .its{display:flex;gap:2px}.pu .its span{display:block;flex:0 1 32px;min-width:0;height:32px}.pu .its img{width:32px;height:32px;cursor:help;image-rendering:pixelated;display:block}
+.goal{cursor:pointer;margin-top:5px}.goal:hover .stat span{color:#fff0cf}.goal .hk-bar{height:12px}
+/* wardrobe */
+.ware.look{height:134px}.ware.look .ic{top:2px;width:104px;height:86px;margin-left:-52px;overflow:hidden}
+.ware.look .bd{top:86px}.ware.look .pt{top:112px}.ware.look:hover::before,.ware.look.pick::before{bottom:48px}
+.ware.look .ic canvas{position:absolute;image-rendering:pixelated}
+.counter.tall .top{height:236px}
+.turn{position:absolute;right:8px;bottom:8px}
+/* services */
+.niches{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.niche{position:relative;cursor:pointer;background:#120d0a var(--back) 0 0/256px 128px;image-rendering:pixelated;box-shadow:0 0 0 2px #050607,inset 0 0 40px rgba(0,0,0,.75);overflow:hidden}
+.niche .gl{position:absolute;inset:0;pointer-events:none}
+.niche .pr{position:absolute;left:50%;bottom:62px;transform:translateX(-50%)}
+.niche .bd2{position:absolute;left:0;right:0;bottom:0;height:62px;background:var(--board) 0 0/128px 22px;border-top:2px solid #050607}
+.niche .bd2 b{display:block;font:700 16px Cinzel,serif;letter-spacing:.05em;color:#ead9ad;text-align:center;padding-top:9px;text-shadow:0 1px 0 #120b07}
+.niche .bd2 span{display:block;text-align:center;font:500 14px 'Alegreya Sans',sans-serif;color:#e4d3ac;text-shadow:0 1px 0 #120b07;font-variant-numeric:lining-nums}
+.niche:hover .bd2 b{color:#fff0cf}
+.niche.on{box-shadow:0 0 0 2px #050607,0 0 0 4px #8f7445,inset 0 0 40px rgba(0,0,0,.6)}
+.niche.on .bd2::after{content:'';position:absolute;left:12%;right:12%;bottom:3px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 15%,#f0a04a 50%,#c8662e 85%,transparent);box-shadow:0 0 7px 1px rgba(224,138,62,.5)}
+.br{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:4px 0}
+.br b{font:700 14px/1.15 'Alegreya Sans',sans-serif;color:#e6dcbc}.br small{display:block;font:500 13px/1.2 'Alegreya Sans',sans-serif;color:#ada697}
+.tslots{display:grid;grid-template-columns:repeat(6,44px);gap:4px 10px;margin:6px 0 4px}
+.tslots .t{position:relative;cursor:pointer}.pips{display:flex;gap:2px;justify-content:center;margin-top:3px}.pips i{width:6px;height:6px;background:#171a1e;box-shadow:inset 0 0 0 1px #3d434b}.pips i.f{background:#e08a3e;box-shadow:inset 0 0 0 1px #8a3a1a}.pips i.u{background:#5f3a22;box-shadow:inset 0 0 0 1px #6b5632}
+.slot.pick{box-shadow:0 0 0 2px #c9ab6e,0 0 8px 1px rgba(224,138,62,.45)}
+/* sell tray */
+.tray{padding:8px 10px 12px;background:#120d0a var(--back) 0 0/256px 128px;box-shadow:0 0 0 2px #050607}
+.tray .g{display:grid;gap:4px;margin:6px 0 10px}
+
+/* ── Storage ── */
+#store{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:12px;align-items:stretch}
+#store .doll{position:relative}
+.summ{flex:1;padding-top:4px;min-width:0}
+.igrid{display:grid;gap:4px}
+.chest{position:relative}
+.lid{position:relative}
+.lid .cnt{position:absolute;left:0;right:0;text-align:center}
+.tray2{position:relative;background:#0d0a08;box-shadow:0 0 0 2px #050607}
+.slot .lk{position:absolute;left:4px;bottom:4px;width:10px;height:12px;background:var(--lock) 0 0/10px 12px;image-rendering:pixelated;z-index:2}
+.rooms{display:flex;gap:10px;align-items:center}
+.room{display:flex;align-items:center;gap:6px;font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}
+.room.off{color:#948d80}.room img{image-rendering:pixelated;width:36px;height:36px}.room.off img{filter:brightness(.35) saturate(.3)}
+.cbar{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.ask{position:absolute;z-index:30}
+
+.sg{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+.counter .cfoot{flex:none;padding:0 2px}
+.counter .pan{overflow-x:hidden}
+.tray .g{gap:8px 12px}.sl{position:relative;width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}.sl .tag{height:18px;font-size:12px}.sl.no .tag{color:#6d5a3c}
+.said:empty{min-height:4px}
+.short .goal{margin-top:2px}

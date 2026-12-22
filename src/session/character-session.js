@@ -57,6 +57,8 @@ import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
 import { observeSessions, announceSession } from './session-observers.js';
 import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
+import { ITEM, lockAsk, lootRuleAsk, presetSaveAsk, presetApplyAsk } from './bag-asks.js';
+import { huntOpenIn } from './roster-read.js';
 
 export const FRAME_EVENT = 'frame';
 
@@ -64,10 +66,9 @@ export const FRAME_EVENT = 'frame';
    registry is its own import-free module so a watcher can register before this graph loads (session-observers.js). */
 export { observeSessions };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ITEM = /^[a-z0-9_]{1,64}$/;
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
-const LOOT_RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore']);
 export { frameTopic };   // the push channel's topic rule lives in frame-channel.js
+const badIntent = () => Promise.resolve({ ok: false, error: 'bad_intent' });
 
 export class CharacterSession {
   /**
@@ -82,11 +83,17 @@ export class CharacterSession {
    * @param {() => number} [o.now]   the display clock (ms) the timeline plays on ([o.clock]: the one a live catch-up slice is timed on)
    * @param {object} [o.intents]  the account's intent ledger (default: the server link's)
    * @param {ResiduePut} [o.residue]  the account's residue writer (residue-put.js): every hero's residue in one put a burst
+   * @param {boolean} [o.viewed]  shown on open (AccountSession.view; default true)
+   * @param {() => number} [o.clock]  the clock a live catch-up slice is timed on (live-link.js)
    */
   constructor(o) {
     if (!Number.isInteger(o.slot) || o.slot < 0 || o.slot > SESSION_CONFIG.maxSlot) throw new RangeError('bad slot ' + o.slot);
     this.slot = o.slot;
     this.uid = o.uid;
+    /** The account's hooks (AccountSession._open; null alone): a shared table moved, a setup changed mid-hunt, the newest purse and Storage.
+        @type {((kind: string, from: number) => void) | null} */ this.onShared = null;
+    /** @type {((from: number) => void) | null} */ this.onSetup = null;
+    /** @type {(() => any) | null} */ this.accountPurse = null; /** @type {(() => any) | null} */ this.accountStorage = null;
     this._server = catchUpLink(o.server, { hunting: () => this._huntOpen(), catchUp: () => this.hello() });   // catch-up.js
     /** The account's asks in flight (intent-ledger.js): the server link's, shared by every character. */
     this.intents = o.intents || (o.server && o.server.intents) || createIntentLedger();
@@ -159,10 +166,7 @@ export class CharacterSession {
   }
 
   /* Does the server hold a hunt open for this character (its last word, never a guess)? */
-  _huntOpen() {
-    const h = this.read('hunt');
-    return !!h && typeof h === 'object' && typeof h.session_id === 'string' && h.ended !== true;
-  }
+  _huntOpen() { return huntOpenIn(this.read('hunt')); }   // roster-read.js
 
   /** The SERVER's clock now (ms), measured from its answers (timeline.js T3), or null before one came. */
   serverNow() { return this.timeline.serverNowAt(this._now()); }
@@ -180,6 +184,15 @@ export class CharacterSession {
     if (!this._viewed) { if (close !== null) this._poll.arm(Math.max(this._pace.waitMs(), close)); return; }   // only its clock's end
     const ms = Math.max(this._pace.waitMs(), pollDelayMs(this.read('hunt'), this.liveLink, close));
     if (deferred && !this.liveLink.want) this._poll.defer(ms); else this._poll.arm(ms);   // a frame brings no start point: an ask for one waits for none
+  }
+
+  /** Another hero of the account changed its setup mid-hunt (AccountSession onSetup): a hunt this one predicts asks for a start point
+      at once, which carries that hero's new setup if it fights beside this one (live-link.js sameSetup restarts; a running engine
+      only: live-link.js ask). */
+  askLive() {
+    if (this._closed || !this._huntOpen()) return;
+    this.liveLink.ask();
+    if (this.liveLink.want) this._armHuntPoll(false);
   }
 
   /** Shown or not (AccountSession.view). Viewed again it asks ONE settle at once (the server's state, a start point). */
@@ -265,8 +278,13 @@ export class CharacterSession {
     if (this._closed) return { ok: false, error: 'closed' };
     return this.intents.track('action_set_options', async () => {
       const ans = await this._server.rpc('hr_action_set_options', { p_slot: this.slot, p_preset: preset, p_opts: opts, p_idem: newIdem() });
-      /* Mid-hunt the next settle runs the new setup: the live view asks for a start point carrying it at once (r10). */
-      if (ans.ok && ans.body && ans.body.ok === true && this._huntOpen()) this.liveLink.ask();
+      /* Mid-hunt the next settle runs the new setup: the live view asks for a start point carrying it at once (r10), and so does the
+         hero ON SCREEN when it is another of the account (onSetup, AccountSession): a party-mate's view runs this hero's old setup
+         until a commit names it stale (peersStale), up to a whole poll later (Tyler 12-20: the tank's new Target "took a bit"). */
+      if (ans.ok && ans.body && ans.body.ok === true && this._huntOpen()) {
+        this.liveLink.ask();
+        if (typeof this.onSetup === 'function') this.onSetup(this.slot);
+      }
       return this._settled(ans);
     });
   }
@@ -336,30 +354,12 @@ export class CharacterSession {
     return read === true ? edgeRead(await this._server.accrue(body)) : withReceipt((send) => this._ask(verb, send, true), () => this._server.accrue(body));
   }
 
-  /** Lock (or unlock) an item so no bulk sale can take it; the server keeps the lock. */
-  async lockItem(item, locked) {
-    if (this._closed || !ITEM.test(String(item))) return { ok: false, error: 'bad_intent' };
-    return this._ask('item_lock', () => this._server.rpc('hr_item_lock', { p_slot: this.slot, p_item: item, p_locked: locked === true, p_idem: newIdem() }));
-  }
-
-  /** The item's loot plan (keep in bag, deposit in storage, sell: run by loot-intents.js) or its pickup filter (ignore). */
-  async setLootRule(item, rule) {
-    if (this._closed || !ITEM.test(String(item)) || !LOOT_RULES.includes(rule)) return { ok: false, error: 'bad_intent' };
-    return this._ask('loot_rule_set', () => this._server.rpc('hr_loot_rule_set', { p_slot: this.slot, p_item: item, p_rule: rule, p_idem: newIdem() }));
-  }
-
-  /** Save the current action set and gear as a hunt preset (the server snapshots its own state). */
-  async savePreset(preset, name) {
-    const n = String(name || '').trim().slice(0, 24);
-    if (this._closed || !Number.isInteger(preset) || preset < 0 || preset > 7 || !n) return { ok: false, error: 'bad_intent' };
-    return this._ask('hunt_preset_save', () => this._server.rpc('hr_hunt_preset_save', { p_slot: this.slot, p_preset: preset, p_name: n, p_idem: newIdem() }));
-  }
-
-  /** Put a saved preset back on: its gear from the bag and its action set. */
-  async applyPreset(preset) {
-    if (this._closed || !Number.isInteger(preset) || preset < 0 || preset > 7) return { ok: false, error: 'bad_intent' };
-    return this._ask('hunt_preset_apply', () => this._server.rpc('hr_hunt_preset_apply', { p_slot: this.slot, p_preset: preset, p_idem: newIdem() }));
-  }
+  /** Item marks and saved setups, one ask each, shaped by bag-asks.js: a lock no bulk sale takes, a loot plan or pickup filter, a preset saved
+      or put on. A malformed word (null) is refused here and never sent. */
+  lockItem(item, locked) { const a = this._closed ? null : lockAsk(this.slot, item, locked); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
+  setLootRule(item, rule) { const a = this._closed ? null : lootRuleAsk(this.slot, item, rule); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
+  savePreset(preset, name) { const a = this._closed ? null : presetSaveAsk(this.slot, preset, name); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
+  applyPreset(preset) { const a = this._closed ? null : presetApplyAsk(this.slot, preset); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
 
   /* ── The party (S1 hr_hunt_party_*; the invite, start and restart verbs are this lane's asks, CONFLICTS.md
      2026-10-18 party UI). Each is one intent naming THIS character's slot and ids or a seat; no user id, no

@@ -59,6 +59,10 @@ async function checks(overrides) {
       const P = await import(hrefOf('/boss-hall-pane.js').href);
       const { MONSTERS } = await import(hrefOf('/data/monsters.js').href);
       MONSTERS[named] = namedRow;
+      /* the fixture's key, the Goblin Totem, left every drop table in the junk cut (src/data/retired-drops.js): the Goblin's row carries it
+         here, so BH-1's line still reads the monster whose drops name the key (run 50818132047) */
+      const goblinDrops = MONSTERS.goblin.drops;
+      MONSTERS.goblin.drops = goblinDrops.concat([{ id: hall.key, ch: 0.01 }]);
       const king = MONSTERS.rat_king_called;
       const keep = king.phases;
       king.phases = Object.assign({}, keep, { hasten: { spell: 'squeal', cdPm: 500 } });
@@ -229,7 +233,7 @@ async function checks(overrides) {
         P.actHall(np.ctx, 'hall-warn', () => P.patchHall(np.det, np.ctx, np.vv, np.h), run);
         daily.noneWarn = np.read();
         return { bars, panes, sentAfterWarn, warned, calls: calls.slice(0, before), runs: runs.slice(0, 1), partyWarn, daily, krellTable };
-      } finally { king.phases = keep; delete MONSTERS[named]; }
+      } finally { king.phases = keep; delete MONSTERS[named]; MONSTERS.goblin.drops = goblinDrops; }
     }, { named: NAMED, namedRow: ROWS[NAMED], hall: { ...HALL_ROW } });
     const b = r.bars;
     /* BH-3 */
@@ -263,7 +267,7 @@ async function checks(overrides) {
     {
       const P = await import(new URL('../src/shell/windows/boss-hall-pane.js', import.meta.url).href);
       const got = P.tipLines({ bars: ['Party: a tank, a healer, a hammer and a mage'] }, { seats: [{ role: 'tank' }, { role: 'healer' }, { role: 'ranger' }, { role: 'mage' }] });
-      if (got.join('|') !== 'Recommended: a tank, a healer, a hammer and a mage|Your party: Melee (shield), Healer, Ranger, Mage') fails.push('BH-1 the hall reads the party as ' + JSON.stringify(got));
+      if (got.join('|') !== 'Recommended: a tank, a healer, a hammer and a mage|Party: Tank, Healer, Ranged DPS, Magic DPS') fails.push('BH-1 the hall reads the party as ' + JSON.stringify(got));
     }
     /* the hall's door says it in the one weak-food rule's words, naming the slot (the full-game audit's A25: "Change that slot" named none) */
     if (pn.peer.food !== 'Salted Shrimp in Mender\'s slot 1 is too weak here. Use Salted Lobster.') fails.push('BH-1 a party hero\'s weak food reads ' + JSON.stringify(pn.peer));

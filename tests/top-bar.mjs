@@ -43,6 +43,7 @@
 //   TB-10 ONE PRESS SHOWS THE WINDOW (Tyler 2026-12-18: "when i'm in the Character screen, i can't click into the hunt tab"; 1366x657 in a hunt, a
 //         real pointer, as TB-11 to TB-14): Hunts, then Character over it, then one press on Hunts (and on H) brings Hunts to the front, both
 //         ways round and for All characters; a window showing a page of its own goes back to itself; one in plain view still closes
+//         (played again with Keep several windows open, the one mode where a window can lie under another)
 //   TB-11 A DOUBLE-CLICK IS ONE PRESS: on Hunts, on Town and on All characters it leaves the thing open
 //   TB-12 HUNT DETAILS SHOWS ITS PANEL: pressed with Character docked over the panel's place, the analyzer is on screen; so is one the
 //         window hid after it was switched on
@@ -252,6 +253,26 @@ async function checks(overrides, shots, firstRed = false) {
         for (const w of words) {
           if (w.word !== names[w.id] || !w.whole || w.px < 12) fails.push('TB-14 ' + w.id + ' does not read its name whole: ' + JSON.stringify(w));
           if (w.under) fails.push('TB-14 ' + w.id + ': its tip hangs under the row, over the hunt bar');
+        }
+      }
+      await ctx.close();
+    }
+    { // TB-10 with Keep several windows open (src/data/the-path.js STACK_WINDOWS): one window at a time, the default, never leaves one under
+      // another (Character takes Hunts' place), so only here does a window lie covered, and only here does its icon's press decide what
+      // Tyler hit (run 50818132047: after lane/one-window the mutant below read caught by nothing)
+      const { ctx, page, up } = await open({ width: 1366, height: 657 }, () => {}, { chatOpen: { on: false, at: 1 }, stackWindows: { on: true, at: 1 } });
+      if (!up || !(await wait(page, () => document.querySelector('.ht-bar [data-hs-act="details"]')))) fails.push('TB-10 (several open) the hunt never came up');
+      else {
+        const icon = (id) => '.hs-launchers > .hs-launch[data-hs-open="' + id + '"]';
+        const mouse = async (q) => { const b = await page.locator(q).first().boundingBox(); if (!b) { fails.push('TB-10 nothing to press at ' + q); return; } await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 }); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(220); };
+        const at = (id) => page.evaluate((w) => { const e = document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving)'); if (!e) return 'shut'; const r = e.getBoundingClientRect();
+          return [[.5, .04], [.95, .5], [.5, .5]].every(([x, y]) => { const h = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return h && e.contains(h); }) ? 'front' : 'behind'; }, id);
+        const want = async (what, id, is) => { const got = await at(id); if (got !== is) fails.push('TB-10 (several open) ' + what + ': ' + id + ' is ' + got + ', want ' + is); };
+        for (const [a, b] of [['hunts', 'character'], ['character', 'hunts']]) {
+          await closeAll(page); await mouse(icon(a)); await mouse(icon(b));
+          if (await at(a) !== 'behind') { fails.push('TB-10 (several open) CONTROL: ' + a + ' is not under ' + b + ' (' + await at(a) + ')'); continue; }
+          await mouse(icon(a)); await want(a + ' under ' + b + ', then ' + a + ' again', a, 'front');
+          await mouse(icon(a)); await want(a + ' pressed in plain view', a, 'shut');
         }
       }
       await ctx.close();
@@ -580,15 +601,15 @@ async function checks(overrides, shots, firstRed = false) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
-  ['Tamsin\'s tally back in the row', 'src/data/shell-windows.js', "id: 'tally', place: 'town', label: 'Tamsin\\'s tally', key: 'q', group: 'town',", "id: 'tally', place: 'town', label: 'Tamsin\\'s tally', key: 'q',"],
-  ['the Menu group holds Settings alone', 'src/data/shell-windows.js', "id: 'report', label: 'Report a problem', key: 'f', group: 'menu',", "id: 'report', label: 'Report a problem', key: 'f', launcher: false,"],
+  ['Tamsin\'s tally back in the row', 'src/data/shell-windows.js', "id: 'tally', place: 'town', label: 'Tamsin\\'s Tally', key: 'q', group: 'town',", "id: 'tally', place: 'town', label: 'Tamsin\\'s Tally', key: 'q',"],
+  ['the Menu group holds Settings alone', 'src/data/shell-windows.js', "id: 'report', label: 'Report a Problem', key: 'f', group: 'menu',", "id: 'report', label: 'Report a Problem', key: 'f', launcher: false,"],
   ['a pick leaves the menu open', 'src/shell/launcher-menu.js', "if (ev.type === 'click') { setMenu(ctx, el, null, draw); if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }", "if (ev.type === 'click') { if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }"],
   ['a window opened by key leaves the menu open', 'src/shell/launcher-menu.js', '  if (m && m.seen !== openKey(ctx.wm)) { MENU.delete(ctx.wm); return null; }', ''],
   ['Esc over the menu opens Settings too', 'src/shell/launcher-menu.js', '    e.preventDefault(); e.stopPropagation();\n    shut(true);', '    shut(true);'],
   ['a press elsewhere leaves the menu open', 'src/shell/launcher-menu.js', "  doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shutAfterPress(); }, true);", ''],
   ['the menu shuts under the press, so the icon pressed with it open never opens (TB-4, play pass 11-28)', 'src/shell/launcher-menu.js', "    doc.addEventListener('pointerup', later, true);\n", '    shut(false);\n'],
   ['a press on another group\'s icon only shuts the first menu (TB-4)', 'src/shell/launcher-menu.js', 'shut(false, was); };', 'shut(false); };'],
-  ['a press on the covered window\'s icon shuts it unseen (TB-10, Tyler 2026-12-18)', 'src/shell/window-manager.js', '    return seen ? close(id) : focus(id);', '    return close(id);'],
+  ['a press on the covered window\'s icon shuts it unseen (TB-10, Tyler 2026-12-18)', 'src/shell/window-manager.js', '    return seen ? dismiss(id) : focus(id);', '    return dismiss(id);'],
   ['a window showing a page of its own is shut by its icon (TB-10)', 'src/shell/window-manager.js', '    if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }', '    if (pages.has(id)) return close(id);'],
   ['a double-click opens a window and shuts it (TB-11)', 'src/shell/shell.js', "if (!again(e)) wm.toggle(", 'wm.toggle('],
   ['a mouse double-click opens a window and shuts it (TB-11)', 'src/shell/top-press.js', "if (!again(e)) act(", 'act('],
@@ -600,7 +621,7 @@ const MUTANTS = [
   ['a double-click on All characters opens and shuts it (TB-11)', 'src/app/boot.js', "if (pane && e.detail < 2) pane.shell.toggle('characters');", "if (pane) pane.shell.toggle('characters');"],
   ['Hunt details lights and its panel waits under the dock (TB-12)', 'src/shell/shell.js', 'pressDetails(e, { wm, layer, worldHud }, () => onAct(e))', 'onAct(e)'],
   ['the row redrawn under a held press loses the click (TB-13)', 'src/shell/shell.js', 'else if (!pressHold.holds(el)) markup(', 'else markup('],
-  ['an icon has no word (TB-14)', 'src/data/shell-windows.js', "id: 'hunts', label: 'Hunts', named: true,", "id: 'hunts', label: 'Hunts',"],
+  ['an icon has no word (TB-14)', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', label: 'Hunts', named: true,", "id: 'hunts', size: 'l', label: 'Hunts',"],
   ['a group\'s icon has no word (TB-14)', 'src/shell/launcher.js', "glyphSvg(ctx.glyphs, g.glyph) + wordHtml(g.label)", 'glyphSvg(ctx.glyphs, g.glyph)'],
   ['a named icon\'s tip hangs over the hunt bar again (TB-14)', 'src/styles/shell.css', "content: attr(data-key); top: 2px;", 'content: attr(data-key);'],
   ['the name chips hide under the coach card (TB-8, QA audit 2026-11-18 N5)', 'src/styles/shell.css', 'top: calc(100% + 6px); right: 0; z-index: 11;', 'top: calc(100% + 6px); right: 0;'],
@@ -619,7 +640,7 @@ const MUTANTS = [
   ['the docked coach card stays under the open menu', 'src/styles/shell.css', '.is-coach-docked > .hs-launchers:has(> .hs-launch-group.is-menu) > .hs-pointer { right: max(var(--coach-r), calc(100% - var(--hs-menu-left, 100%) + 8px)); }\n', ''],
   ['the open menu is never measured, so the card cannot dock clear', 'src/shell/launcher-menu.js', '  if (!id) return;\n  dockClear(el);\n', '  if (!id) return;\n'],
   ['a row redrawn under the open menu drops the keyboard', 'src/render/paint.js', "  if (back && typeof back.focus === 'function') back.focus();\n", ''],
-  ['Hunt prep loses the bar\'s setup press', 'src/shell/widgets/action-bar.js', "  if (action === 'setups' && ev.type === 'click') { ctx.show('hunt-prep'); return; }", ''],
+  ['Hunt prep loses the bar\'s setup press', 'src/shell/widgets/action-bar.js', "  if (action === 'setups' && ev.type === 'click') { closePop(el); ctx.show('hunt-prep'); return; }", ''],
   ['the bar\'s Hunt prep press is a tick again', 'src/shell/widgets/action-bar.js', "glyphSvg(g, PREP.glyph)", "glyphSvg(g, 'uiCheck')"],
   ['the bar\'s Hunt prep press loses its name', 'src/shell/widgets/action-bar.js', "aria-label=\"' + esc(PREP.label) + (key ? ' (' + esc(key) + ')' : '') + '\"'", "aria-label=\"Saved setups: switch or save\"'"],
   ['the Hunt prep tip hangs under the bar, off the screen', 'src/styles/hunt.css', '.hb-tip { display: none; position: absolute; bottom: calc(100% + 6px);', '.hb-tip { display: none; position: absolute; top: calc(100% + 6px);'],

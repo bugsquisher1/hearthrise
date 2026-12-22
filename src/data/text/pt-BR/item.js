@@ -111,4 +111,5 @@ export const ITEM = {
   one_plain_emberhead_arrows: 'Flecha Simples de Brasa',
   one_plain_dawnpoint_arrows: 'Flecha Simples de Aço-aurora',
   one_plain_iron_bolts: 'Virote Simples de Ferro',
+  piece_sealed_for: 'Lacre {standing} para {hero}',
 };

@@ -300,7 +300,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   /* ONE LINE INSIDE A WINDOW (newcomer panel 2026-11-01: at 1366x768 a window under its card showed 1 to 3 rows): the ring shows the
      control, the words run to the line's end, and More (fitCoachLine: only when they don't fit) opens the whole card for that window's stay. */
   const line = !!inWin && !min;
-  const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (close ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
+  const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (close && min ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
     + esc(card.id + (min ? (fresh ? ':new' : ':min') : '')) + '"' + (card.anchor ? ' data-anchor="' + esc(card.anchor) + '"' : '') + '>';
   if (min) {
     return head + '<button type="button" class="hs-coach-tab" data-hs-act="coach-open" aria-expanded="false" aria-label="'
@@ -319,7 +319,8 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   const also = Array.isArray(card.also) && card.also.length ? card.also : null;
   const open = !!also && ALSO_OPEN.get(cs) === card.id;
   return head + '<button type="button" class="hs-coach-min" data-hs-act="coach-min" aria-expanded="true" aria-label="'
-    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b>' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text">' + esc(card.text) + '</span>'
+    /* ONE WAY TO CLOSE AN OPEN CARD (iron play-test P2-7): Got It; the dash folds it; the cross is the folded tab's alone */
+    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button><b>' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(card.text) + '"' : '') + '>' + esc(card.text) + '</span>'
     + (line ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="false" hidden>' + esc(t('coach.more')) + '</button>' : '')
     + (also ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="' + open + '">' + esc(t(open ? 'coach.less' : 'coach.more')) + '</button><span class="hs-coach-also"' + (open ? '' : ' hidden') + '>'
       + also.map((g) => '<span class="hs-coach-goal">' + esc(g) + '</span>').join('') + '</span>' : '')

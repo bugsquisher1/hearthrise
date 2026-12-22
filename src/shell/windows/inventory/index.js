@@ -29,35 +29,56 @@ import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { whole, gold } from '../../../render/format.js';
 import { closeFloatMenu } from '../float-menu.js';
 import { stateOf, scratchOf } from './state.js';
-import { carryHtml } from './slot-doors.js';
+import { huntOf } from '../../../session/hunt-sections.js';
+import { carryHtml, patchCacheLine } from './slot-doors.js';
 import { dollHtml, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, fitDoll, dollLeast, pieceStripHtml, patchPieceStrip } from './doll.js';
 import { toolbarHtml, gridHtml, toolsHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
 import { advancedHtml, patchAdvanced } from './advanced.js';
 import { actInventory, commitSeen, INVENTORY_EVENTS } from './actions.js';
 import { t } from '../../../render/player-text.js';
+import { tw } from './iron-words.js';
 import { moreHtml } from '../../more.js';
+import { uiIron } from '../../../render/ui-skin.js';
+import { demandOpened, askDemand } from '../../market-demand.js';
+import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
+import { bodyLoader } from '../../body-loader.js';
+import { lazySheet } from '../../lazy-sheet.js';
+
+/* THE NEW INVENTORY (?ui=iron: iron.js, its sheet with it), asked for the first time the window opens under the switch; at this module's own stamp */
+const IRON = bodyLoader(new URL('./iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../../styles/iron-inventory.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-inventory'));
 
 /** The skeleton (built once per opening). */
 export function renderInventory(ctx) {
   const g = ctx.glyphs;
   if (ctx.character) commitSeen(ctx.character);
+  demandOpened(ctx.character, 'bag');
+  if (uiIron(ctx.doc)) {
+    return '<div class="hw-inv iv" tabindex="0" data-hs-act="inv" aria-label="' + t('satchel.inventory') + '"' + (IRON.body ? ' data-iv>' + IRON.body.ironHtml(g)
+      : '><p class="hh-empty is-on iv-wait" role="status"></p>') + '</div>';
+  }
   return '<div class="hw-inv" tabindex="0" data-hs-act="inv" aria-label="' + t('satchel.inventory') + '">'
     + toolbarHtml(g)
     + '<div class="hw-inv-cols">' + dollHtml(g)
     + '<div class="hw-inv-side"><div class="hw-inv-scroll"><div class="hw-inv-grid" data-hs-act="grid">' + gridHtml() + '</div></div>'
     /* under the bag, about the bag: the armor worn, what it is worth, Advanced view */
-    + '<div class="hw-inv-under">' + moreHtml(weightsHtml() + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + t('satchel.advanced_view') + '</label>', 'hw-inv-more') + '</div>'
+    + underHtml()
     + pieceStripHtml()
     + '<p class="hw-why hw-over"></p>'
     + slotLineHtml() + toolsHtml(g) + advancedHtml() + '</div></div>'
     /* THE FOOT (UI audit 2026-11-18 UI-5: three rows of bag under a stack of lines): the bag's spaces, the gold and Dispatch loot on one line
        under both columns, why Dispatch is off under it, so the grid takes the window's height */
-    + '<div class="hw-inv-foot"><span class="hw-capacity"><span class="hw-capbar" role="meter" aria-label="' + t('satchel.bag_spaces_used') + '" aria-valuemin="0"><i class="hw-capfill"></i></span><small class="hw-captext"></small></span>'
+    + '<div class="hw-inv-foot">'
+    + '<span class="hw-capacity"><span class="hw-capbar" role="meter" aria-label="' + t('satchel.bag_spaces_used') + '" aria-valuemin="0"><i class="hw-capfill"></i></span><small class="hw-captext"></small></span>'
     + '<b class="hw-gold"></b><p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p>'
-    + '<button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button></div>'
+    + '<button type="button" class="hh-tool" data-hs-act="dispatch">' + tw('controls.dispatch_loot') + '</button></div>'
     /* Carry over, a page of this window (carry.js): shown alone while a press holds it open */
     + carryHtml() + '</div>';
 }
+
+/* the bag's Details: the armor worn, what it is worth, Advanced view */
+const underHtml = () => '<div class="hw-inv-under">' + moreHtml(weightsHtml() + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> '
+  + tw('satchel.advanced_view') + '</label>', 'hw-inv-more') + '</div>';
 
 /** What a bag at or past its spaces means (midgame panel 2026-11-01: "114 of 100 spaces" with no word): the server's rule, 1094-bag-full-ends-hunt.sql: a full bag ends the hunt, and a bag a hunt's walk home or a once-ever reward left over its cap only shrinks. Pure. */
 export function overBagWords(used, cap) {
@@ -93,7 +114,7 @@ function keepPickClear(root, st) {
   if (st.sc.clearSig === sig) return;
   st.sc.clearSig = sig;
   const col = [root.querySelector('.hw-inv-side'), root].find((e) => e && e.clientHeight && e.scrollHeight > e.clientHeight);
-  if (!shown || !col) return;
+  if (!shown || !col || !col.contains(shown)) return;   // ?ui=iron: the picked stack stands in the foot, never under the column
   const box = col.getBoundingClientRect();
   const floor = line.textContent ? Math.min(box.bottom, line.getBoundingClientRect().top) : box.bottom;
   const over = shown.getBoundingClientRect().bottom - floor;
@@ -158,10 +179,17 @@ function seatFoot(root, phone) {
   if (root.style.getPropertyValue('--hw-doll-w') !== w) { if (w) root.style.setProperty('--hw-doll-w', w); else root.style.removeProperty('--hw-doll-w'); }
 }
 
-function fitNow(root) {
+/* `iron`: the new interface's repaint, for a form that changes what the grid draws (null: today's window) */
+function fitNow(root, iron = null) {
   const view = root.ownerDocument.defaultView;
   if (!view) return;
-  const fit = () => { if (root.classList.contains('is-carry')) return; const phone = view.matchMedia(MOBILE_QUERY).matches; seatFoot(root, phone); fitDoll(root, phone); seatFoot(root, phone); snapBag(root, phone); };
+  const fit = () => {
+    if (root.classList.contains('is-carry')) return;
+    const phone = view.matchMedia(MOBILE_QUERY).matches;
+    if (iron) { IRON.body.fitIronBag(root, iron); return; }   // ?ui=iron: iron.js, its forms
+    seatFoot(root, phone); fitDoll(root, phone); seatFoot(root, phone);
+    snapBag(root, phone);
+  };
   fit();
   const frame = root.closest('.hs-win');
   if (WATCHED.has(root) || !frame || !view.ResizeObserver) return;
@@ -174,7 +202,7 @@ function fitNow(root) {
   });
   ro.observe(frame);
   if (frame.parentElement) ro.observe(frame.parentElement);
-  const cols = root.querySelector('.hw-inv-cols');
+  const cols = root.querySelector('.hw-inv-cols, .iv-body');
   if (cols) ro.observe(cols);
 }
 
@@ -182,7 +210,10 @@ renderInventory.patch = function patchInventory(body, ctx) {
   const st = stateOf(ctx), want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('inventory') : null;
   if (want === 'bag' || want === 'hunt') st.sc.tab = want;   // the tab the last hero's bag stood on (../../start-open.js)
   if (st.unmarked && st.loaded && st.items.length) commitSeen(st.cs, st.items.map((r) => r.id));
+  /* what other players want of the bag and the free Rares: one read an opening (market-demand.js) */
+  if (st.loaded) askDemand(st.cs, 'bag', st.items.map((r) => r.id), piecesOf(st.cs) ? freePiecesOf(st.cs).map((p) => p.id) : []);
   const root = body.querySelector('.hw-inv');
+  if (root.classList.contains('iv')) { patchIron(root, st, ctx, () => renderInventory.patch(body, ctx)); return; }
   patchToolbar(root, st, ctx);
   patchDoll(root, st, ctx);
   patchWeights(root, st);
@@ -191,6 +222,7 @@ renderInventory.patch = function patchInventory(body, ctx) {
   patchSlotLine(root, st, ctx);
   patchPieceStrip(root, st, ctx);
   patchTools(root, st, ctx);
+  patchCacheLine(root, st, ctx);
   patchAdvanced(root, st, ctx);
   cls(root, 'is-pending', st.sc.pending);
   fitNow(root);
@@ -198,8 +230,28 @@ renderInventory.patch = function patchInventory(body, ctx) {
   keepPickClear(root, st);
   showSlotLine(root, st);
   backToLine(root, st);
-  if (!st.sc.menu) closeFloatMenu(ctx.doc, st.sc.menuOwner || null);   // its own menu only: a world or chat menu stays open
+  closeOwnMenu(ctx, st);
 };
+
+/* A repaint closes this window's own menu only: a world or chat menu stays open. */
+const closeOwnMenu = (ctx, st) => { if (!st.sc.menu) closeFloatMenu(ctx.doc, st.sc.menuOwner || null); };
+
+/* THE NEW INVENTORY (?ui=iron): its code and sheet come once, then every patch is iron.js's; the repaint, the focus and the menu are this window's own */
+function patchIron(root, st, ctx, repaint) {
+  if (!IRON.body) {
+    IRON.load(() => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
+    text(root.querySelector('.iv-wait'), IRON.words());
+    return;
+  }
+  if (!root.hasAttribute('data-iv')) { root.innerHTML = IRON.body.ironHtml(ctx.glyphs); root.setAttribute('data-iv', ''); }
+  IRON.body.foldMore(root);
+  patchCacheLine(root, st, ctx);
+  IRON.body.patchIronBag(root, st, ctx, overBagWords);
+  cls(root, 'is-pending', st.sc.pending);
+  fitNow(root, repaint);
+  backToLine(root, st);
+  closeOwnMenu(ctx, st);
+}
 
 /* CARRY OVER SHUT: the slot line is back where the press was, and the press has the hand again (keys and readers go on from there). */
 function backToLine(root, st) {

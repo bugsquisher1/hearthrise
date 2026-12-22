@@ -21,7 +21,7 @@
 //   QW-UNIT    A6: a job's quote names its goods ("Makes about 20,878 Turnips")
 //   QW-MINUS   A7: one minus: the formatter's negative and every signed line take the true minus, no hyphen sign in the text tables
 //   QW-CASE    A8: Settings keeps the glossary's "Level XP" and a window's own name inside a sentence
-//   QW-CROP    A9: a field never planted offers "Pick a crop", never "The same crop as before"
+//   QW-CROP    A9: a field never planted offers "Select Crop", never "The same crop as before"
 //   QW-KEYS    A10: Help names no window key on a touch screen or the phone layout
 //   QW-AWAY    B: the return card's short line says of what and why; an invite names the hero as the server spells it; the party line skips a
 //              ground the party outgrew
@@ -45,15 +45,15 @@ async function pure(base) {
     const r = { rules: [['e1', 'power_strike', 0, 40, '', 'd', 400], ['d_food', 'salted_trout', 1, 499, '', 'h', 30], ['d_drink', 'thin_turnip_juice', 2, 0, 'never_true', '', -1]] };
     const sup = [['salted_shrimp', 'store', 483], ['salted_trout', 'store', 16]];
     const said = W.rulesLines(r, null, sup).map((l) => l.text);
-    is('QW-RECAP', said.slice(0, 3), ['Power Strike used 40 times, for 40% of your damage', 'Salted Trout used 16 times, for 3% of your healing', 'Salted Shrimp used 483 times'], 'a slot whose food changed mid-hunt');
-    is('QW-RECAP', W.rulesLines(r, null, null).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of your healing', 'a card with no supplies to read');
-    is('QW-RECAP', W.rulesLines(r, null, [['salted_trout', 'bag', 499]]).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of your healing', 'a slot that ate its own food alone');
+    is('QW-RECAP', said.slice(0, 3), ['Power Strike used 40 times, for 40% of damage dealt', 'Salted Trout used 16 times, for 3% of healing done', 'Salted Shrimp used 483 times'], 'a slot whose food changed mid-hunt');
+    is('QW-RECAP', W.rulesLines(r, null, null).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of healing done', 'a card with no supplies to read');
+    is('QW-RECAP', W.rulesLines(r, null, [['salted_trout', 'bag', 499]]).map((l) => l.text)[1], 'Salted Trout used 499 times, for 3% of healing done', 'a slot that ate its own food alone');
   }
 
   { // QW-SUP
     const W = await imp('src/shell/hunt-report.js');
     is('QW-SUP', [W.earnedLine({ goldH: 4812, wasteH: 0 }), W.ledgerLines({ sup: [[1, 0]] })[0], t('hud.an_supplies_cost'), t('hud.an_supplies_h')],
-      ['Coins and loot per hour: 4,812. Supplies bought per hour: 0.', 'Supplies bought per hour at Depth 1: 0', 'Supplies bought', 'Supplies bought per hour'], 'the gold an hour of supplies');
+      ['Coins and loot per hour: 4,812. Supplies bought per hour: 0.', 'Supplies bought per hour at Depth 1: 0', 'Supplies Bought', 'Supplies Bought/h'], 'the gold an hour of supplies');
   }
 
   { // QW-HELP
@@ -73,7 +73,7 @@ async function pure(base) {
     const st = (left) => ({ shownMs: left, capMs: 12 * H });
     is('QW-STAM', [S.staminaNowWords(st(13 * H + 17 * 60000), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(5 * H), { boughtToday: 0, blockMs: 2 * H }),
       S.staminaNowWords(st(5 * H), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(13 * H), null), S.staminaNowWords(null, null)],
-    ['13 h 17 m of 14 h', '5 h of 12 h', '5 h of 12 h', '13 h left. Your day is 12 h plus what you bought.', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
+    ['13 h 17 m of 14 h', '5 h of 12 h', '5 h of 12 h', '13 h left. Daily cap 12 h, plus bought time.', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
   }
 
   { // QW-UNIT
@@ -98,7 +98,7 @@ async function pure(base) {
     const { SETTINGS } = await imp('src/data/settings.js');
     const help = (id) => (SETTINGS.find((r) => r.id === id) || {}).help || '';
     is('QW-CASE', [help('float.xp.regular'), help('float.dealt.boss'), help('key.tally')],
-      ['Show Level XP gained over monsters during a hunt.', 'Show damage dealt over bosses during a hunt.', 'Press this key to open or close the Tamsin\'s tally window.'], 'Settings\' help');
+      ['Show Level XP gained over monsters during a hunt.', 'Show damage dealt over bosses during a hunt.', 'Opens or closes Tamsin\'s Tally window.'], 'Settings\' help');
     if (SETTINGS.some((r) => /level xp|tamsin's|\bhud\b/.test(r.help || ''))) fails.push('QW-CASE a Settings line lowers a glossary word or a name');
   }
 
@@ -107,7 +107,7 @@ async function pure(base) {
     const bill = (o) => Object.assign({ harvest: [], plant: [], water: [], empty: [], seeds: [] }, o);
     is('QW-CROP', [FT.ownCrop(bill({ empty: [{ i: 0, crop: null, why: 'unplanted' }] })), FT.ownCrop(bill({ plant: [{ i: 0, crop: 'turnip' }] })), FT.ownCrop(bill({ harvest: [1] })), FT.ownCrop(null)],
       [false, true, true, false], 'a field never sown, one to replant, one ready, no bill');
-    is('QW-CROP', t('farm.tend_pick_none'), 'Pick a crop', 'the first choice over a field never sown');
+    is('QW-CROP', t('farm.tend_pick_none'), 'Select Crop', 'the first choice over a field never sown');
   }
 
   { // QW-KEYS
@@ -143,7 +143,7 @@ const MUTANTS = [
   ['QW-MINUS the formatter writes Intl\'s hyphen', 'src/render/format.js', 'return n < 0 ? MINUS + NUM().format(-n) : NUM().format(n || 0);', 'return NUM().format(n || 0);'],
   ['QW-MINUS a text table signs with a hyphen', 'src/data/text/shop.js', "upgrade_resist_gain: '−{pct}% {element} damage taken',", "upgrade_resist_gain: '-{pct}% {element} damage taken',"],
   ['QW-CASE Settings lowers Level XP', 'src/data/settings.js', "help: 'Show ' + inSentence(f.label) + ' over '", "help: 'Show ' + f.label.toLowerCase() + ' over '"],
-  ['QW-CASE a window\'s name is lowered', 'src/data/settings.js', "help: 'Press this key to open or close the ' + w.label + ' window.',", "help: 'Press this key to open or close the ' + w.label.toLowerCase() + ' window.',"],
+  ['QW-CASE a window\'s name is lowered', 'src/data/settings.js', "help: 'Opens or closes ' + (/'s /.test(w.label) ? '' : 'the ') + w.label + ' window.',", "help: 'Opens or closes ' + (/'s /.test(w.label) ? '' : 'the ') + w.label.toLowerCase() + ' window.',"],
   ['QW-CROP every field has a crop of its own', 'src/shell/windows/farm-tend.js', 'return !!all && (all.plant.length > 0 ||', 'return true || (all.plant.length > 0 ||'],
   ['QW-KEYS Help keeps its keys on touch', 'src/shell/windows/settings.js', '(keyless ? withoutKeys(l) : l)', 'l'],
   ['QW-AWAY the short line says no why', 'src/data/text/away.js', "{items} short of what the last hunt used.',\n", "{items} short.',\n"],

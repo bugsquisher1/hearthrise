@@ -1,0 +1,176 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/ui-skin.mjs — THE NEW INTERFACE STAYS BEHIND ITS SWITCH, AND ITS WINDOWS FIT (owner 2026-12-21: off by default until the
+// owner has played it; windows over the world in S, M and L, never a full-screen takeover; 1366×768 the smallest screen).
+//
+//   node tests/ui-skin.mjs             the guard
+//   node tests/ui-skin.mjs --selftest  each check goes red on a planted defect
+//
+//   US-1  the switch: off unless asked (?ui=iron) or kept on this device; ?ui=off forgets it; a strange value is off
+//   US-2  every CSS rule a sheet adds after its first "IRON ·" mark is scoped :root[data-ui="iron"] (or body[data-ui="iron"], which
+//         mountUiSkin marks with it), so the switch off is today's game
+//   US-3  the sizes: S and M at 1920 and 1366, L the World less its edges, capped; under the switch an L row lies over the dock
+//   US-4  at 1366×768, with the switch on, every window with a size opens no wider than the World less its edges, and Inventory
+//         stands beside Storage at 1920 without closing it
+//   US-5  with the switch off, the window manager draws today's widths, row for row
+//   US-6  iron-sizes.js repeats the window manager's edge and smallest width: they agree
+//   US-7  a phone draws today's game (critic 2026-12-21 P0-1, the coordinator's ruling for the owner): with the switch on and the phone
+//         query matching, no data-ui, no iron.css and uiIron() false; the query changing under the page redraws it both ways, and tells
+//         the page (UI_SKIN_EVENT) once a change; the switch off hears no change
+// Exit: 0 green · 1 a check failed · 2 harness error.
+// ci-step: client-guards | UI skin - the new interface stays behind its switch, and its windows fit
+// ci-run: node tests/ui-skin.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/ui-skin.mjs --selftest
+// mutant-anchors: none — every mutant is planted in memory
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pickUiSkin, mountUiSkin, uiIron, UI_SKIN_EVENT, UI_SKIN_KEY } from '../src/render/ui-skin.js';
+import { MOBILE_QUERY } from '../src/render/mobile-query.js';
+import { ironWidth, IRON_L_MAX } from '../src/shell/iron-sizes.js';
+import * as WM from '../src/shell/window-manager.js';
+import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
+
+const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const STYLES = join(ROOT, 'src', 'styles');
+const sheets = () => Object.fromEntries(readdirSync(STYLES).filter((f) => f.endsWith('.css')).map((f) => [f, readFileSync(join(STYLES, f), 'utf8')]));
+
+/** The rules after a sheet's first IRON mark that are not scoped to the switch. Pure. */
+export function unscoped(css) {
+  const at = css.indexOf('/* ══ IRON ·');
+  if (at < 0) return [];
+  const body = css.slice(at).replace(/\/\*[\s\S]*?\*\//g, '');
+  const out = [];
+  for (const m of body.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
+    for (const sel of topLevel(m[1]).map((s) => s.trim()).filter(Boolean)) if (!/^(?::root|body)\[data-ui="iron"\]/.test(sel) && !/^(from|to|\d+%)$/.test(sel)) out.push(sel);
+  }
+  return out;
+}
+
+/* a selector list split at its own commas, never inside :is( ) or :where( ) */
+function topLevel(list) {
+  const out = [];
+  let depth = 0, at = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] === '(') depth++;
+    else if (list[i] === ')') depth--;
+    else if (list[i] === ',' && !depth) { out.push(list.slice(at, i)); at = i + 1; }
+  }
+  return out.concat(list.slice(at));
+}
+
+/* A page for mountUiSkin: <html>, <body> and <head> enough to hold data-ui and the sheet's <link>, a device store, and the phone query
+   (MOBILE_QUERY only) that `phone(on)` flips as a resized window would. */
+function fakePage({ stored = 'iron', search = '', phone = false } = {}) {
+  const el = () => { const a = {}; return { setAttribute: (k, v) => { a[k] = String(v); }, getAttribute: (k) => (k in a ? a[k] : null), removeAttribute: (k) => { delete a[k]; } }; };
+  const links = [];
+  const head = { appendChild: (l) => { links.push(l); l.remove = () => links.splice(links.indexOf(l), 1); } };
+  const doc = { documentElement: el(), body: el(), head, createElement: () => el(),
+    querySelector: (q) => (q === 'link[data-ui-sheet="iron"]' ? links.find((l) => l.getAttribute('data-ui-sheet') === 'iron') || null : null) };
+  const kept = { [UI_SKIN_KEY]: stored };
+  const mq = { matches: phone, heard: [], addEventListener: (t, fn) => { if (t === 'change') mq.heard.push(fn); } };
+  const told = [];
+  const win = { document: doc, location: { search }, HearthriseStorage: { get: (k) => kept[k] ?? null, set: (k, v) => { kept[k] = v; }, remove: (k) => { delete kept[k]; } },
+    matchMedia: (q) => (q === MOBILE_QUERY ? mq : { matches: false, addEventListener() {} }),
+    CustomEvent: class { constructor(type, o) { this.type = type; this.detail = o && o.detail; } }, dispatchEvent: (e) => { told.push(e.type + ':' + e.detail); return true; } };
+  const state = () => ({ html: doc.documentElement.getAttribute('data-ui'), body: doc.body.getAttribute('data-ui'), sheets: links.length, iron: uiIron(doc) });
+  return { win, state, told, phone(on) { mq.matches = on; for (const fn of mq.heard.slice()) fn({ matches: on }); }, heard: () => mq.heard.length };
+}
+const drawsNothing = (s) => s.html === null && s.body === null && s.sheets === 0 && s.iron === false;
+const drawsIron = (s) => s.html === 'iron' && s.body === 'iron' && s.sheets === 1 && s.iron === true;
+
+/* the dock's own rules (Settings Keep several windows open, on): one window at a time is shell-core W31's to play (window-manager.js `stack`) */
+function wmAt(width, height, iron, windows = SHELL_WINDOWS) {
+  return WM.createWindowManager({ windows, isPhone: () => false, world: () => ({ width, height }), reducedMotion: () => true, schedule: () => {}, iron: () => iron, stack: () => true });
+}
+
+function checks(o = {}) {
+  const pick = o.pick || pickUiSkin, width = o.ironWidth || ironWidth, css = o.sheets || sheets(), rows = o.rows || SHELL_WINDOWS;
+  const bad = [], fail = (id, what) => bad.push(id + ' ' + what);
+  /* US-1 */
+  const p = (s, st) => pick(s, st);
+  if (p('', null).skin !== '') fail('US-1', 'a device that never chose must have the current interface');
+  if (p('?ui=iron', null).skin !== 'iron' || p('?ui=iron', null).store !== 'iron') fail('US-1', '?ui=iron must turn it on and keep it');
+  if (p('?x=1', 'iron').skin !== 'iron' || p('?x=1', 'iron').store !== null) fail('US-1', 'a kept pick must hold over a reload, untouched');
+  if (p('?ui=off', 'iron').skin !== '' || p('?ui=off', 'iron').store !== '') fail('US-1', '?ui=off must turn it off and forget it');
+  if (p('?ui=glass', null).skin !== '' || p('', 'glass').skin !== '') fail('US-1', 'an unknown skin must be off');
+  /* US-2 */
+  for (const [f, text] of Object.entries(css)) for (const sel of unscoped(text)) fail('US-2', f + ': "' + sel + '" is not scoped :root[data-ui="iron"]');
+  /* US-3 */
+  if (width('s', 1920) !== 560 || width('m', 1920) !== 880) fail('US-3', 'S and M at 1920 must be 560 and 880');
+  if (width('s', 1366) !== 456 || width('m', 1366) !== 800) fail('US-3', 'S and M at 1366 must be 456 and 800');
+  if (width('l', 1366) !== 1366 - 2 * WM.DOCK_EDGE || width('l', 3440) !== IRON_L_MAX) fail('US-3', 'L must be the World less its edges, capped');
+  /* US-4, US-5 */
+  for (const r of rows) {
+    if (!r.size || r.modal || r.home || r.resizable) continue;
+    const wm = (o.wmAt || wmAt)(1366, 768, true, rows);
+    wm.open(r.id);
+    const e = wm.layout().find((x) => x.id === r.id);
+    const own = r.ironWidth || 0;   // a row drawn to its art's own width (Inventory: eight sockets, the doll, the numbers)
+    if (own) {
+      if (!e || e.width !== Math.min(own, 1366 - 2 * WM.DOCK_EDGE)) fail('US-4', r.id + ' must draw its own ' + own + ' px, no wider than the World, drew ' + (e && e.width));
+    } else if (!(width(r.size, 1366) <= 1366 - 2 * WM.DOCK_EDGE)) fail('US-4', r.id + ' (' + r.size + ') is ' + width(r.size, 1366) + ' px wide at 1366, wider than the World');
+    if (!own && e && e.width !== width(r.size, 1366) && e.width !== 1366 - 2 * WM.DOCK_EDGE) fail('US-4', r.id + ' must take its ' + r.size + ' width at 1366, drew ' + e.width);
+    const off = wmAt(1920, 1080, false, rows);
+    off.open(r.id);
+    const f = off.layout().find((x) => x.id === r.id);
+    if (!f || f.width !== Math.min(r.width, 1920 - 2 * WM.DOCK_EDGE) || f.size !== null) fail('US-5', r.id + ' must draw today\'s ' + r.width + ' px with the switch off, drew ' + (f && f.width));
+  }
+  const pair = wmAt(1920, 1080, true, rows);
+  pair.open('storage'); pair.open('inventory');
+  if (!(pair.isOpen('storage') && pair.isOpen('inventory'))) fail('US-4', 'Inventory must open beside Storage at 1920 without closing it');
+  const over = wmAt(1920, 1080, true, rows);
+  over.open('inventory'); over.open('hunts');
+  if (!over.isOpen('inventory')) fail('US-3', 'an L window must lie over the dock, never close a docked one');
+  /* US-6 */
+  const src = readFileSync(join(ROOT, 'src', 'shell', 'iron-sizes.js'), 'utf8');
+  const m = /const EDGE = (\d+), MIN_W = (\d+);/.exec(src);
+  if (!m || +m[1] !== WM.DOCK_EDGE || +m[2] !== WM.RESIZE_MIN.w) fail('US-6', 'iron-sizes.js EDGE and MIN_W must equal window-manager.js DOCK_EDGE and RESIZE_MIN.w');
+  /* US-7 */
+  const mount = o.mount || mountUiSkin;
+  const ph = fakePage({ phone: true });
+  const drawnOnPhone = mount(ph.win);
+  if (drawnOnPhone !== '' || !drawsNothing(ph.state())) fail('US-7', 'a phone with the switch on must draw today\'s game (no data-ui, no iron.css, uiIron false), drew ' + JSON.stringify([drawnOnPhone, ph.state()]));
+  ph.phone(false);
+  if (!drawsIron(ph.state()) || ph.told.join() !== UI_SKIN_EVENT + ':iron') fail('US-7', 'the window grown past the phone query must draw the new interface and tell the page once, drew ' + JSON.stringify([ph.state(), ph.told]));
+  ph.phone(true);
+  if (!drawsNothing(ph.state()) || ph.told.length !== 2) fail('US-7', 'the window back under the phone query must draw today\'s game again and tell the page, drew ' + JSON.stringify([ph.state(), ph.told]));
+  const desk = fakePage({ phone: false });
+  if (mount(desk.win) !== 'iron' || !drawsIron(desk.state())) fail('US-7', 'a desktop with the switch on must draw the new interface, drew ' + JSON.stringify(desk.state()));
+  const off = fakePage({ stored: null, phone: false });
+  mount(off.win); off.phone(true); off.phone(false);
+  if (!drawsNothing(off.state()) || off.told.length) fail('US-7', 'with the switch off a size change must draw nothing and tell nobody, drew ' + JSON.stringify([off.state(), off.told]));
+  return bad;
+}
+
+function selftest() {
+  let n = 0;
+  const say = (ok, what) => { console.log((ok ? '  ok    ' : '  FAILED ') + what); if (!ok) n++; };
+  const has = (bad, id) => bad.some((b) => b.startsWith(id + ' '));
+  say(!checks().length, 'the tree is green');
+  say(has(checks({ pick: () => ({ skin: 'iron', store: null }) }), 'US-1'), 'US-1: a switch that is always on is red');
+  say(has(checks({ pick: (s) => (/ui=off/.test(s) ? { skin: 'iron', store: 'iron' } : pickUiSkin(s, null)) }), 'US-1'), 'US-1: ?ui=off that leaves it on is red');
+  say(has(checks({ sheets: { 'x.css': '.a{color:red}\n/* ══ IRON · hud ══ */\n.hs-win{color:var(--m-gold)}' } }), 'US-2'), 'US-2: an unscoped rule after the mark is red');
+  say(!has(checks({ sheets: { 'x.css': '.a{color:red}\n/* ══ IRON · hud ══ */\n:root[data-ui="iron"] .hs-win{color:var(--m-gold)}' } }), 'US-2'), 'US-2: a scoped rule passes, and a rule before the mark is not its business');
+  say(has(checks({ ironWidth: (s, w) => (s === 'm' ? 880 : ironWidth(s, w)) }), 'US-3'), 'US-3: an M that ignores the small screen is red');
+  say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'inventory' ? { ...r, size: 'l', over: undefined } : r)), ironWidth: (s, w) => (s === 'l' ? w + 300 : ironWidth(s, w)) }), 'US-4'), 'US-4: a window wider than the 1366 World is red');
+  say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'storage' ? { ...r, size: 'm', beside: undefined } : r)), ironWidth: (s, w) => (s === 'm' ? 1200 : ironWidth(s, w)) }), 'US-4'), 'US-4: Storage pushed off by the bag at 1920 is red');
+  say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'inventory' ? { ...r, size: 's' } : r)), ironWidth: (s, w) => (s === 's' ? 300 : ironWidth(s, w)) }), 'US-5') || has(checks({ ironWidth: (s, w) => (s === 's' ? 300 : ironWidth(s, w)) }), 'US-4'), 'US-4/5: a width the manager does not draw is red');
+  say(has(checks({ wmAt: (w, h, on, rows) => wmAt(w, h, on, rows.map(({ ironWidth: own, ...r }) => r)) }), 'US-4'), 'US-4: a window manager that forgets a row\'s own width is red');
+  say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: undefined }) }), 'US-7'), 'US-7: a switch that never asks the phone query is red');
+  say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: (q) => { const m = w.matchMedia(q); return { matches: m.matches, addEventListener() {} }; } }) }), 'US-7'), 'US-7: a switch that reads the phone once and never follows it is red');
+  say(has(checks({ mount: (w) => mountUiSkin({ ...w, dispatchEvent: () => true }) }), 'US-7'), 'US-7: a redraw the page never hears of is red');
+  console.log(n ? `ui-skin selftest: ${n} FAILED` : 'ui-skin selftest: ok');
+  return n ? 1 : 0;
+}
+
+try {
+  if (process.argv.includes('--selftest')) process.exitCode = selftest();
+  else {
+    const bad = checks();
+    for (const b of bad) console.log('  ✗ ' + b);
+    console.log(bad.length ? `ui-skin: ${bad.length} problem(s)` : '✓ ui-skin: the switch is off by default and draws nothing on a phone, every IRON rule is scoped to it, and every sized window fits 1366');
+    process.exitCode = bad.length ? 1 : 0;
+  }
+} catch (e) { console.error('ui-skin harness error:', e && e.stack || e); process.exitCode = 2; }

@@ -27,7 +27,8 @@
 //         THE ROLL (GEAR_STEPS.traitRoll, 24-content-pipeline.md G8): slot first, then the (ground, slot) cell, no cell over cellMax
 //   GS-6  ONE DOOR: the only files under src/ or supabase/functions/ that import gear-steps.js are src/data/danger.js, the roller
 //         src/core/trait-roll.js, the worn-Trait rules src/core/hunt/trait-rules.js and the hunt view's name resolver
-//         src/render/source-names.js (an event's `tr`, on a hero that wears a Trait piece), the only one that
+//         src/render/source-names.js (an event's `tr`, on a hero that wears a Trait piece), the Book (src/shell/wiki-model.js) and the cache
+//         catalogue (src/core/ground-caches.js), the only one that
 //         imports traits.js is gear-steps.js (the generated lists src/app/game-modules.js, what to preload, and src/app/word-tables.js, whose words a language replaces, may name both), and no other src
 //         file names a Trait's id or name (no drop table, item, text or screen)
 //
@@ -68,8 +69,11 @@ const IMPORTERS = Object.freeze({
   /* the roller (lane/drop-formula) reads the Traits to roll them: tests/drop-formula.mjs DF-6 holds that only the server's switch hands it a
      roll. The engine's worn-Trait rules (lane/traits-in-engine) read them to play them and the hunt view's name resolver to name an event's
      `tr`: tests/hunt-core/trait-rules.mjs `live` holds that only the server's read hands a hero a worn Trait (live since lane/traits-live).
-     The Book's Traits tab (wiki-model.js, lane/carry-rank) reads the Levels each rank drops from, the same rows the roller rolls by */
-  'gear-steps.js': new Set(['src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/shell/wiki-model.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
+     The Book's Traits tab (wiki-model.js, lane/carry-rank) reads the Levels each rank drops from, the same rows the roller rolls by. The
+     cache catalogue (src/core/ground-caches.js, lane/hunt-drops-3) reads each home ground's Traits and seats for tools/gen-ground-caches.mjs,
+     the server's catalogue: the server alone rolls on it (tests/ground-caches-db.mjs) */
+  'gear-steps.js': new Set(['src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/shell/wiki-model.js',
+    'src/core/ground-caches.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
   'traits.js': new Set(['src/data/gear-steps.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
 });
 /* (and the Portuguese of danger.js's own rows, the Traits' names its keys: src/data/text/pt-BR/data/danger.js, tests/lang-pack.mjs) */

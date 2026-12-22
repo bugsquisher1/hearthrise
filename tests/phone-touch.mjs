@@ -174,7 +174,7 @@
 //         sheet, on the picked line pinned to its foot
 //   PH-45 A NEW BAR SAYS NO ALARM IN TOWN (844x390; QA pass 16: "Out of Turnip Juice" on a new hero's slot 5, "Food: ~4 gp" read as minus 4): in
 //         town an own drink with none in the bag and a store drink after it is drawn as ever (no strike), its words "No ... in bag"; out of own
-//         food the socket reads "Food: N gp" (no sign before the price)
+//         food the socket reads "N gp each" (no sign before the price)
 //   The fast-forward playtest (2026-12-06, in town at 750x342, 667x375 and 844x390):
 //   PH-46 A PICKED ITEM'S EQUIP TAKES THE PRESS: its line pinned to the sheet's foot is on top (the bag's foot stuck on it and took the press for
 //         Dispatch loot), and Dispatch loot is in reach at the bag's end
@@ -209,6 +209,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows, rowIcon } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { TALLY_TEXT } from '../src/data/text/tally.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
@@ -831,12 +832,12 @@ async function barFits(page, tag, fails) {
 /* ── PH-8 ── THE PHONE'S BAR NEVER COSTS THE DESKTOP (Tyler 10-25: "I don't want to sacrifice shit on desktop for mobile
    ever"). At 1280x800 (a Steam Deck), 1440x900 and 1920x1080 the bar is on screen, every filled slot's icon is 64 px (its
    32 art px at x2, the bigger icons he asked for), the setup, its buttons, target, stance, chase, distance and the
-   stamina "+" are in view and pressable without opening anything (the Gold reserve and Stamina to keep live in More settings), the ring's words sit inside its disc and no pixel
+   stamina "+" are in view and pressable without opening anything (the Gold reserve lives in More settings), the ring's words sit inside its disc and no pixel
    medallion (its clock ticks and stepped bezel) is left. */
 const DESK_BAR = `(() => {
   const bar = document.querySelector('.hb-bar').getBoundingClientRect();
   const icons = Array.from(document.querySelectorAll('.hb-slot[data-item] .hh-icon')).map((i) => Math.round(i.getBoundingClientRect().width) + 'x' + Math.round(i.getBoundingClientRect().height));
-  const ctl = Array.from(document.querySelectorAll('.hb-plaque [data-opt]:not([data-opt="gold_floor"], [data-opt="stamina_keep"]), .hb-plaque .hb-more, .hb-plaque .hb-prep, .hb-set .hs-name, .hb-stam-buy'));
+  const ctl = Array.from(document.querySelectorAll('.hb-plaque [data-opt]:not([data-opt="gold_floor"]), .hb-plaque .hb-more, .hb-plaque .hb-prep, .hb-set .hs-name, .hb-stam-buy'));
   return { inside: bar.left >= 0 && bar.right <= innerWidth && bar.bottom <= innerHeight, icons, n: ctl.length,
     hidden: ctl.filter((c) => !(window.__onScreen(window.__r(c)) && window.__hits(c))).map((c) => c.getAttribute('data-opt') || c.className) };
 })()`;
@@ -1085,13 +1086,15 @@ async function createDoor(browser, base, vp, fails) {
    and a lead moved down and narrowed through. Twice over is about what v0.2.134 said, the length the step was built to hold (a translation, a
    longer rule). Served over the page's own copy (a served mutant stays), never written to the tree: the layout reads the words the page draws. */
 const HOW_STYLE = 'const style = (id, role, weapons, name, does, uses) => Object.freeze({ id, role, weapons: Object.freeze(weapons), name, does, uses });';
-const HOW_LEAD = /export const HOW_YOU_FIGHT_LEAD = ('(?:[^'\\]|\\.)*');/;
-const howTwice = (src) => src.replace(HOW_STYLE, () => HOW_STYLE.replace('does, uses });', "does: does + ' ' + does, uses: uses + ' ' + uses });"))
-  .replace(HOW_LEAD, (m, lit) => 'export const HOW_YOU_FIGHT_LEAD = ' + lit + " + ' ' + " + lit + ';');
+/* the rule above the cards is three label/value rows (iron play-test P1-4, CLAUDE.md §11), their values the heroes text table's: each is doubled */
+const HOW_ROWS = /(\n  create_(?:class_none|role_by|swap_when): )('(?:[^'\\]|\\.)*')/g;
+const howTwice = (src) => src.replace(HOW_STYLE, () => HOW_STYLE.replace('does, uses });', "does: does + ' ' + does, uses: uses + ' ' + uses });"));
+const rowsTwice = (src) => src.replace(HOW_ROWS, (m, k, lit) => k + lit + " + ' ' + " + lit);
 const HOW_TWICE = async (page) => {
-  const real = await readFile(join(ROOT, 'src/data/how-to-play.js'), 'utf8');
-  if (!real.includes(HOW_STYLE) || !HOW_LEAD.test(real)) throw new Error('PH-28: src/data/how-to-play.js moved its style() or its lead');
+  const real = await readFile(join(ROOT, 'src/data/how-to-play.js'), 'utf8'), words = await readFile(join(ROOT, 'src/data/text/heroes.js'), 'utf8');
+  if (!real.includes(HOW_STYLE) || (words.match(HOW_ROWS) || []).length !== 3) throw new Error('PH-28: src/data/how-to-play.js moved its style() or src/data/text/heroes.js its rule rows');
   await page.route(/\/src\/data\/how-to-play\.js(\?|$)/, async (r) => { const res = await r.fetch(); return r.fulfill({ response: res, body: howTwice(await res.text()) }); });
+  await page.route(/\/src\/data\/text\/heroes\.js(\?|$)/, async (r) => { const res = await r.fetch(); return r.fulfill({ response: res, body: rowsTwice(await res.text()) }); });
 };
 async function heroDoor(page, tag, fails) {
   await wait(page, () => document.querySelector('[data-app="create"]'));
@@ -1391,6 +1394,11 @@ async function titlesBalance(page, sel, tag, fails) {
     if (typeof keepLastWords !== 'function') return { control: 'src/render/format.js has no keepLastWords' };
     const b = p.querySelector('b'), keep = b.innerHTML, bad = [], own = b.textContent;
     if (own.trim().split(/ +/).length >= 3 && !/ \S+\s*$/.test(own)) bad.push('the open card\'s title "' + own + '" does not hold its last two words together');
+    /* the card's drawing itself (launcher-coach.js coachHtml) on a title of three words or more: the 12-21 titles are short, so the open
+       card may show two words and prove nothing on its own */
+    const { coachHtml } = await import(new URL('src/shell/launcher-coach.js?v=' + v, location.href).href);
+    const drawn = (coachHtml({ read: () => undefined, record: { residue: {} } }, { id: 'ph27', title: list[0][1], text: 'x' }).match(/<b>([^<]*)<\/b>/) || [])[1] || '';
+    if (!/\u00a0\S+$/.test(drawn)) bad.push('the card draws its title "' + drawn + '" without holding its last two words together');
     let wrapped = 0;
     /* At the card's own width, and at 150 px: the guards' fallback face is narrower than Cinzel and wraps no title at 260 px. */
     for (const w of ['', '150px']) {
@@ -1769,7 +1777,7 @@ async function touchHunt(page, s, tag, fails) {
   /* After her board's answer: the line once stood only until the board had loaded. */
   for (let i = 0; i < 60 && !s.calls.some((c) => c.name === 'hr_tally_view'); i++) await page.waitForTimeout(50);
   await page.waitForTimeout(400);
-  const line = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="tally"] .ht-board-why'); return !!l && l.getClientRects().length > 0 && /^You can take more tasks in town/.test(l.textContent); });
+  const line = await page.evaluate((said) => { const l = document.querySelector('[data-hs-win="tally"] .ht-board-why'); return !!l && l.getClientRects().length > 0 && l.querySelector('span').textContent === said; }, TALLY_TEXT.board_hunting);
   if (!line) fails.push('PH-14 [' + tag + '] hunting, her board does not say why every Take is grey');
 }
 
@@ -2275,8 +2283,12 @@ async function offerPrice(page, tag, fails) {
   await page.waitForTimeout(300);
   const o = await page.evaluate((p) => {
     const card = Array.from(document.querySelectorAll('.hs-pointer.is-offer')).find((e) => e.getClientRects().length && e.textContent.includes(p));
-    /* the offer's words and its price line at a longer language's length (v0.3.22 cut the English short): the price wraps, the words scroll */
-    for (const q of ['.hs-coach-text', '.hs-coach-price']) { const e = card.querySelector(q), w = e && document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode(); if (w) w.data += ' ' + w.data; }
+    /* the offer's words and its price line at a longer language's length (v0.3.22 and the 12-21 voice cut the English short): the words
+       stand at 210 characters (twice the longest pt-BR/pl-PL offer line), the price doubled: the price wraps, the words scroll */
+    for (const q of ['.hs-coach-text', '.hs-coach-price']) {
+      const e = card.querySelector(q), w = e && document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode();
+      if (w) w.data = q === '.hs-coach-text' ? (w.data + ' ').repeat(Math.ceil(210 / (w.data.length + 1))).slice(0, 210) : w.data + ' ' + w.data;
+    }
     /* the innermost element that holds the price: its whole box shows, inside every box that clips it, at the scroll it opens with */
     const line = Array.from(card.querySelectorAll('*')).filter((e) => e.textContent.includes(p)).pop();
     const q = window.__r(line);
@@ -2393,7 +2405,7 @@ async function townBarWords(page, tag, fails) {
   });
   if (!m.slot) fails.push('PH-45 [' + tag + '] CONTROL: no Turnip Juice slot on the bar');
   else if (m.slot.off || /Out of/.test(m.slot.label) || !/You have no Turnip Juice in your bag/.test(m.slot.label)) fails.push('PH-45 [' + tag + '] a new hero\'s own juice reads as an alarm in town: ' + JSON.stringify(m.slot));
-  if (!/^Food: \d[\d,]* gp$/.test(m.food || '')) fails.push('PH-45 [' + tag + '] out of own food the socket reads ' + JSON.stringify(m.food));
+  if (!/^\d[\d,]* gp each$/.test(m.food || '')) fails.push('PH-45 [' + tag + '] out of own food the socket reads ' + JSON.stringify(m.food));
 }
 
 /* ── PH-42 ── The Work sheet's first press stands in the sheet unscrolled: a job's Start with work left, the block's Buy with the day spent. */
@@ -3444,7 +3456,7 @@ const MUTANTS = [
   ['PH-27 the presses keep a column down the card', 'src/styles/shell.css', '  .hs-pointer:not(.is-min) > .hs-coach-min { position: static; grid-area: 1 / 3; width: 40px; height: 40px; }\n', '  .hs-pointer:not(.is-min) > .hs-coach-min { position: absolute; top: 0; right: 0; width: 44px; height: 44px; }\n  .hs-pointer:not(.is-min) { padding-right: 48px !important; }\n'],
   ['PH-27 the town\'s card stays narrow', 'src/styles/shell.css', '{ width: min(340px, calc(50vw - 56px)); right: calc(100vw - 8px - min(340px, calc(50vw - 56px))); }', '{ width: 200px; }'],
   ['PH-27 a wrapped title leaves its last word alone', 'src/render/format.js', '.split(/ +/).length >= 3 ? t.replace(', '.split(/ +/).length >= 99 ? t.replace('],
-  ['PH-27 the open card draws its title unglued', 'src/shell/launcher-coach.js', "'<b>' + esc(keepLastWords(card.title)) + '</b>", "'<b>' + esc(card.title) + '</b>"],
+  ['PH-27 the open card draws its title unglued', 'src/shell/launcher-coach.js', "<b>' + esc(keepLastWords(card.title)) + '</b>", "<b>' + esc(card.title) + '</b>"],
   ['PH-27 the words under the hunt bar set at 1.3','src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-text { line-height: 1.25; }\n', ''],
   ['PH-27 the card under the hunt bar keeps its presses on the title\'s row', 'src/styles/shell.css', '  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) { padding: 0 0 0 12px; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot > :is(.hs-coach-got, .hs-coach-off) { min-height: 40px; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-min { grid-area: 3 / 3; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > b { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }\n', '  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) { padding: 0 0 0 12px; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min) > .hs-coach-foot > :is(.hs-coach-got, .hs-coach-off) { min-height: 40px; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-min { grid-area: 3 / 3; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > b { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }\n'],
   ['PH-27 the card under the hunt bar stays narrow', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min) { width: min(320px, 100%); }\n', '  .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min) { width: min(200px, 100%); }\n'],
@@ -3458,7 +3470,8 @@ const MUTANTS = [
      reads the font's width any more; PH-7, PH-26 and PH-27 keep their own font-size-adjust lines. */
   ['PH-27 the tip never goes', 'src/styles/shell.css', "  .hs-pointer:not(.is-min) > .hs-coach-text::after { content: ''; display: block; height: .5lh; margin: -.5lh -14px 0 0; background: var(--bg-2); }\n", ''],
   ['PH-28 the lead stays in the column', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px; margin: 0; line-height: 1.3; }\n', ''],
-  ['PH-28 the longer lead runs past the step', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px;', '  .hero-how-lead { position: absolute; left: 0; top: 90px; width: 150px;'],
+  /* the rule is three short rows since the iron play-test (P1-4), so the lead is moved further down to run past the step */
+  ['PH-28 the longer lead runs past the step', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px;', '  .hero-how-lead { position: absolute; left: 0; top: 170px; width: 150px;'],
   ['PH-28 the lead lies on the name\'s field', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px;', '  .hero-how-lead { position: absolute; left: 0; top: 42px;'],
   ['PH-28 a refusal pushes Enter town off the screen', 'src/styles/app.css', '  .auth-card.is-create:has(.auth-message:not(:empty)) .hero-body { height: min(calc(100vh - 176px), 246px); }\n', ''],
   ['PH-28 nothing says the column runs on', 'src/app/hero-create.js', '    if (more.hidden !== hide) more.hidden = hide;\n', ''],

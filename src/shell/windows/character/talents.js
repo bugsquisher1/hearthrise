@@ -14,7 +14,7 @@
 // The full map (Vows, borrowed skills, one point at a time) is the Talents window, behind Advanced.
 // ════════════════════════════════════════════════════════════════════════
 import { talentsOf, totalsOf, PLAN_KEY } from '../../../session/talent-sections.js';
-import { tipWords } from '../../talent-tips.js';
+import { effectRows, effectParts, tipWords } from '../../talent-tips.js';
 import { setTalentAuto, saveBuild, resetTalents } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
@@ -22,6 +22,7 @@ import { wornRoleKey, disciplineOf } from '../../../data/hunt-roles.js';
 import { ITEMS } from '../../../data/items.js';
 import { NODE_INDEX } from '../../../data/talents.js';
 import { TALENT_SAYS } from '../../../data/talent-says.js';
+import { TALENT_RESET } from '../../../data/talent-reset.js';
 import { ABILITIES, heals } from '../../../data/abilities.js';
 import { optionsOf, suggestedPick } from '../../../core/talents.js';
 import { skillsOf, picksOf, choose, fillRoute, levelsOf, recommendedDraft } from '../../../core/talent-picks.js';
@@ -34,6 +35,8 @@ import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { dec } from '../../../data/lang.js';
 import '../../../data/text/late/talents.js';
+import { uiIron } from '../../../render/ui-skin.js';
+import { POWER_LEDGER } from '../../../data/power-ledger.js';
 
 /* the tab's name and whether it is offered are its door's (./talents-door.js): this card loads the first time the tab is shown */
 
@@ -137,13 +140,14 @@ function patchSkills(root, ctx, sc, v) {
   const set = settingsOf(ctx.character), bar = set ? movesOnBar(set) : null;
   const list = v.disc ? skillsOf(v.disc) : [];
   const planned = new Map(v.picks.map((p) => [p.id, p.pick]));
-  const held = (id) => (own(v.tl.nodes, id) ? v.tl.nodes[id] : null);
+  const held = (id) => (own(v.tl.nodes, id) ? v.tl.nodes[id] : null), iron = uiIron(ctx.doc);
   if (sc.tlOpen === undefined && list.length) sc.tlOpen = (list.find((s) => s.choices.some((id) => !held(id) && !planned.has(id))) || list[0]).move;
   rows(root.querySelector('.hw-tl-skills'), list, {
     key: (s) => s.move,
     /* its own class first: window-fit.js takes rows alike by tag and first class, and an open skill and its options are read by scrolling, never put off whole */
     build: (s) => element(ctx.doc, '<li class="is-' + s.move + ' hw-tl-skill"><button type="button" class="hw-tl-head" data-hs-act="tl-skill" data-move="' + s.move + '" aria-expanded="false">'
-      + '<span class="hw-ico" aria-hidden="true">' + actionIconHtml(ctx.glyphs, { type: 'ability', id: s.move }) + '</span><span class="hw-line-name"><b></b><small></small></span></button>'
+      + '<span class="hw-ico" aria-hidden="true">' + actionIconHtml(ctx.glyphs, { type: 'ability', id: s.move }) + '</span><span class="hw-line-name"><b></b><small></small>'
+      + (iron ? '<small class="hw-tl-off"></small>' : '') + '</span></button>'
       + '<div class="hw-tl-body">' + s.choices.map((id) => '<section data-choice="' + id + '"><h4></h4><ul class="hw-ledger">'
         + optionsOf(NODE_INDEX[id]).map((o) => '<li class="is-' + o.id + ' hw-line" data-pick="' + o.id + '"><span class="hw-line-name"><b></b><small class="hw-tl-says"></small></span>'
           + '<span class="hw-tl-flag"></span><button type="button" class="hh-tool" data-hs-act="tl-pick" data-node="' + id + '" data-pick="' + o.id + '"></button></li>').join('') + '</ul></section>').join('')
@@ -154,8 +158,10 @@ function patchSkills(root, ctx, sc, v) {
       cls(li, 'is-open', on);
       text(li.querySelector('.hw-tl-head b'), moveName(s.move));
       const made = s.choices.map((id) => (held(id) ? pickName(id, held(id)) : planned.has(id) ? t('talents.pick_at', { name: pickName(id, planned.get(id)), level: whole(v.levels[id] || 0) }) : '')).filter(Boolean);
-      const off = bar && !bar.has(s.move) ? [t('talents.not_on_bar')] : [];
-      text(li.querySelector('.hw-tl-head small'), (made.length ? made : [t('talents.choices_open', { count: s.choices.length })]).concat(off).join(', '));
+      const off = bar && !bar.has(s.move) ? [t('talents.not_on_bar')] : [], offEl = li.querySelector('.hw-tl-off');
+      /* the new interface sets "Not on Action Bar" apart, its own line in the warning colour (critic audit 2026-12-21 P2-6: it read as one of the Levels) */
+      if (offEl) text(offEl, off.join(''));
+      text(li.querySelector('.hw-tl-head small'), (made.length ? made : [t('talents.choices_open', { count: s.choices.length })]).concat(offEl ? [] : off).join(', '));
       cls(li, 'is-made', made.length > 0);
       if (!on) return;
       s.choices.forEach((id, i) => {
@@ -166,8 +172,10 @@ function patchSkills(root, ctx, sc, v) {
           const o = pickOf(id, row.getAttribute('data-pick')), mine = got === o.id || (!got && want === o.id);
           cls(row, 'is-current', mine);
           text(row.querySelector('b'), o.id === best ? t('talents.recommended', { name: o.n }) : o.n);
-          /* what it does, in words. Its numbers grow with the Level and are the map's (Advanced): "+0.3% damage" at Level 2 told a new player nothing */
-          text(row.querySelector('.hw-tl-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : tipWords(NODE_INDEX[id], o, v.tl.level));
+          /* its effects as label/value rows at the hero's Level (CLAUDE.md §11); words only where the option names no number */
+          const says = row.querySelector('.hw-tl-says'), parts = iron ? effectParts(NODE_INDEX[id], o, v.tl.level) : [];
+          if (parts.length) fxRows(ctx, says, parts);
+          else text(says, effectRows(NODE_INDEX[id], o, v.tl.level) || (TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : tipWords(NODE_INDEX[id], o, v.tl.level)));
           text(row.querySelector('.hw-tl-flag'), !mine || (v.planning && !got) ? '' : got ? t('talents.owned') : t('talents.level', { level: whole(v.levels[id] || 0) }));
           const b = row.querySelector('button');
           text(b, mine ? t('talents.unpick') : t('talents.pick'));
@@ -177,6 +185,18 @@ function patchSkills(root, ctx, sc, v) {
         }
       });
     },
+  });
+}
+
+/* AN OPTION'S EFFECTS, ONE A LINE WITH ITS SENSE (?ui=iron; talent-tips.js effectParts): what helps the hero in the gain colour, the price paid in the
+   cost colour, and the size it grows to as the line's tooltip, so "+0.5%" at Level 9 reads as the start of "+30%" (the owner's ruling: a talent's
+   number is shown at the hero's Level) */
+function fxRows(ctx, says, parts) {
+  if (says.firstChild && says.firstChild.nodeType === 3) says.textContent = '';
+  rows(says, parts, {
+    key: (x) => x.text,
+    build: () => element(ctx.doc, '<span class="hw-tl-fx"></span>'),
+    patch: (el, x) => { text(el, x.text); attr(el, 'data-tone', x.tone || null); attr(el, 'title', x.full ? t('talents.fx_full', { level: whole(POWER_LEDGER.rampLevel), fx: x.full }) : null); },
   });
 }
 
@@ -201,7 +221,8 @@ function patchGuide(root, sc, v) {
   sc.tlCard = card;
   if (!card) return;
   text(box.querySelector('small'), t('talents.guide_n', { n: g.at + 1, of: list.length }));
-  text(box.querySelector('p'), t('talents.guide_' + card[0]));
+  /* the free reset's Level is the data row's (src/data/talent-reset.js), the same number the server's quote reads (hr_level_costs) */
+  text(box.querySelector('p'), t('talents.guide_' + card[0], { level: TALENT_RESET.freeUntilLevel }));
   text(box.querySelector('[data-hs-act="tl-guide-end"]'), t('talents.guide_skip'));
   prop(box.querySelector('[data-hs-act="tl-guide-end"]'), 'hidden', g.at === list.length - 1);
   text(box.querySelector('[data-hs-act="tl-guide-next"]'), t(g.at === list.length - 1 ? 'talents.guide_done' : 'talents.guide_next'));
@@ -213,8 +234,8 @@ function patchGuide(root, sc, v) {
 const signed = (v) => (v > 0 ? '+' : '−') + dec(Math.abs(v));
 const pctOf = (pm) => signed(Math.round(pm) / 10);
 const secOf = (ms) => signed(Math.round(ms / 100) / 10);
-/* a move's sum, its parts in one line ("Reach +1, Damage −0.6%") */
-function moveWords(o) {
+/* a move's sum, its parts in one line ("Reach +1, Damage −0.6%"), or one a line (`sep` '\n', the new interface) */
+function moveWords(o, sep = ', ') {
   const out = [];
   if (o.outPm) out.push(t(ABILITIES[o.move] && heals(ABILITIES[o.move]) ? 'talents.total_out_heal' : 'talents.total_out_damage', { value: pctOf(o.outPm) }));
   if (o.cdMs) out.push(t('talents.total_cd', { value: secOf(o.cdMs) }));
@@ -226,7 +247,7 @@ function moveWords(o) {
   if (o.statusMs) out.push(t('talents.total_status', { value: secOf(o.statusMs) }));
   if (o.holdMs) out.push(t('talents.total_hold', { value: secOf(o.holdMs) }));
   if (o.penaltyPm) out.push(t('talents.total_borrowed', { value: pctOf(-o.penaltyPm) }));
-  return out.join(', ');
+  return out.join(sep);
 }
 /* a condition's label: "In a party", "After Turning Blow (4 s)" */
 function whenWords(w) {
@@ -241,13 +262,14 @@ const powerWords = (r) => [r.offense ? t('talents.total_damage') + ' ' + t('tale
 function patchTotals(root, ctx, tl, roleKey) {
   const disc = disciplineOf(roleKey);
   const tot = tl && disc ? totalsOf(tl.nodes, disc, tl.level) : null;
-  const lines = [];
+  /* the new interface writes a row's several effects one a line, never a chain (critic audit 2026-12-21 P2-6) */
+  const lines = [], sep = uiIron(ctx.doc) ? '\n' : ', ';
   if (tot) {
     if (tot.offense) lines.push({ key: 'off', name: t('talents.total_damage'), value: t('talents.total_pct', { value: signed(tot.offense) }) });
     if (tot.defense) lines.push({ key: 'def', name: t('talents.total_taken'), value: t('talents.total_pct', { value: signed(-tot.defense) }) });
     for (const w of tot.when) lines.push({ key: 'w:' + w.when, name: whenWords(w.when), value: powerWords(w) });
-    for (const o of tot.moves) lines.push({ key: 'm:' + o.move, name: ABILITIES[o.move] ? ABILITIES[o.move].n : o.move, value: moveWords(o) });
-    for (const x of tot.extras) lines.push({ key: 'x:' + x.n, name: x.n, value: tipWords(x.node, x.pick, tot.level) });
+    for (const o of tot.moves) lines.push({ key: 'm:' + o.move, name: ABILITIES[o.move] ? ABILITIES[o.move].n : o.move, value: moveWords(o, sep) });
+    for (const x of tot.extras) lines.push({ key: 'x:' + x.n, name: x.n, value: sep === ', ' ? tipWords(x.node, x.pick, tot.level) : tipWords(x.node, x.pick, tot.level).split(' · ').join(sep) });
     if (tot.idle > 0) lines.push({ key: 'idle', name: t('talents.total_idle'), value: whole(tot.idle) });
   }
   text(root.querySelector('.hw-tl-total-h'), tot ? t('talents.total_head', { level: whole(tot.level) }) : '');

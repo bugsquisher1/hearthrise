@@ -18,7 +18,7 @@ export const CHRONICLE = {
   page_sewer: 'Woda, która obraca młyńskie koło, nie kończy biegu przy młynie. Płynie dalej pod Havorą starymi kamiennymi tunelami, a razem z nią ląduje tam wszystko, co spłynie z ulic. Szczury też.\n\nSzczury w Kanałach nie są takie jak te z piwnicy. Są większe, wredniejsze i wszystkie jakby zmierzały w tę samą stronę. Spotkasz tam także nietoperze i śluz, który zbiera się w studzienkach. Kiedyś wprowadziło się kilka koboldów i już zostały, a stare cysterny są pełne pająków.\n\nZapytaj kogokolwiek, kto spędził tam trochę czasu, a powie ci, że szczury słuchają Króla Szczurów. Zajmuje ostatnią salę i nie wychodzi do byle kogo.',
   title_rat_king: 'Król Szczurów',
   teaser_rat_king: 'Coś w Kanałach nosi koronę.',
-  opens_rat_king: 'Otwiera się, gdy pokonasz Króla Szczurów',
+  opens_rat_king: 'Otwiera się po pokonaniu Króla Szczurów',
   page_rat_king: 'Król Szczurów naprawdę nosi koronę. Ktoś wykuł ją z żelaznych krat z młynówki, wygiął i wcisnął mu na głowę. To pierwsza rzecz, którą widać, gdy wreszcie wejdziesz do jego sali.\n\nDruga to jego ogony. Ma ich za sobą całą wiązkę, splątaną tak ciasno, że żaden szczur nigdy by się nie wyrwał. Łowcy odcinają ten węzeł i niosą go do domu.\n\nSpal węzeł w Wielkim Palenisku, a ogień zrobi się bagiennie niebieski, raz strzeli i będzie syczał przez jakąś minutę. Wszyscy na rynku wiedzą, co to znaczy, bo zdobyć go można tylko w jeden sposób: zejść do Kanałów i mu go odebrać.',
   title_wickstead: 'Renegaci z Wickstead',
   teaser_wickstead: 'Ktoś spalił farmę przy drodze do Gąszczu.',

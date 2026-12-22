@@ -41,7 +41,7 @@
 //   PN-11 SAVING A SETUP IS FREE (redesign direction 9, 1049-setups-free.sql): a hero with no gold and three setups saves a fourth
 //         with ONE hr_hunt_preset_save and nothing else; the column has no Buy control and names no price or purchase; a save the server
 //         refuses past its limit says the server's number and nothing to buy; Use equipped asks once then saves over the picked setup;
-//         with every number used Save is off and the window says "Delete one to save a new setup."
+//         with every number used Save is off and the window says "Setup Limit Reached (5 / 5)"
 //   PN-12 NO COUNT, NO FREE SLOT (audit 11-09 F5, §6 fail safe): with no setup_slots section and one setup saved, Save current setup
 //         is off, nothing is for sale and the window says "Loading setup slots…"; with no hunt_presets the none line says
 //         "Loading setups…" (both are projected: never "switch on when the server starts keeping them")
@@ -62,6 +62,9 @@ import { bootAnswer } from './_boot-answer.mjs';
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const { BAR_ANSWER_MS } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-hud.js')).href);
 const { ACTION_SET_LIMITS } = await import(pathToFileURL(join(ROOT, 'src/data/rule-subjects.js')).href);
+/* the rows' words are the Hunt prep text table's (§11 labels), read here so a moved word is not a red */
+const { t } = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href);
+const IN_USE = t('prep.in_use') + ', ', IN_USE_BAR = t('prep.in_use_bar') + ', ';
 const RPCS = ['hr_hunt_preset_rename', 'hr_hunt_preset_delete', 'hr_action_set_rename'];
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
@@ -152,7 +155,7 @@ async function checks(overrides) {
     if (!(await signIn(page, 'http://127.0.0.1:' + port)) || !(await openPrep(page))) throw new Error('the shell or Hunt prep did not open');
     // PN-7 (the fixture's hero is on set 0)
     const use7 = await page.evaluate((sels) => sels.map((sel) => { const li = document.querySelector(sel); return li && { cur: li.classList.contains('is-current'), small: li.querySelector('small').textContent }; }), [ROW(0), ROW(3)]);
-    if (!use7[0] || !use7[0].cur || !/^In use, /.test(use7[0].small) || use7[1].cur || /In use/.test(use7[1].small)) fails.push('PN-7 the setup in use is not marked: ' + JSON.stringify(use7));
+    if (!use7[0] || !use7[0].cur || !use7[0].small.startsWith(IN_USE) || use7[1].cur || use7[1].small.includes(t('prep.in_use'))) fails.push('PN-7 the setup in use is not marked: ' + JSON.stringify(use7));
     await page.click(ROW(3) + ' small');
     await page.waitForTimeout(120);
     if (await page.isVisible(ROW(0) + ' .hw-del') || !(await page.isVisible(ROW(3) + ' .hw-del'))) fails.push('PN-7 Delete is offered on the setup in use (or not on the picked other)');
@@ -168,7 +171,7 @@ async function checks(overrides) {
     }, [ROW(0), ROW(3), ROW(4)]);
     const [on0, same3, bow4] = off8.rows;
     if (!off8.over || !off8.add || !off8.fresh || !off8.why) fails.push('PN-8 with a hunt open New and Use equipped read ' + JSON.stringify(off8));
-    if (!on0 || !on0.use || !/^In use, /.test(on0.small)) fails.push('PN-8 the setup in use offers Use in a hunt: ' + JSON.stringify(on0));
+    if (!on0 || !on0.use || !on0.small.startsWith(IN_USE)) fails.push('PN-8 the setup in use offers Use in a hunt: ' + JSON.stringify(on0));
     if (!same3 || same3.use || /in town/.test(same3.small)) fails.push('PN-8 a setup of the worn weapon type cannot swap in a hunt: ' + JSON.stringify(same3));
     if (!bow4 || !bow4.use || !/\. This setup needs a bow or a crossbow\. You can only equip it in town\.$/.test(bow4.small)) fails.push('PN-8 a setup of another weapon type reads ' + JSON.stringify(bow4));
     await page.click(ROW(3) + ' .hw-use');
@@ -256,9 +259,9 @@ async function checks(overrides) {
     await reload(page);
     await openPrep(page);
     await page.waitForTimeout(300);
-    /* PN-11 none saved is said as one plain sentence, beside a bar that still names its set (Tyler 2026-12-19) */
+    /* PN-11 none saved is said as its one label, beside a bar that still names its set (§11, Tyler 2026-12-21) */
     const noneLine = await page.evaluate(() => ({ line: document.querySelector('.hw-presets-none.is-on')?.textContent || '', bar: document.querySelector('.hb-set .hs-name-t')?.textContent || '' }));
-    if (!noneLine.bar || noneLine.line !== 'You haven\'t saved a setup yet.') fails.push('PN-11 none saved reads ' + JSON.stringify(noneLine));
+    if (!noneLine.bar || noneLine.line !== t('prep.setups_none')) fails.push('PN-11 none saved reads ' + JSON.stringify(noneLine));
     // PN-8 back in town: the hunt has ended; setups 0 and 2 exist, so the next is number 1.
     s.env.hunt.ended = true;
     /* the setup in use after a mid-hunt swap: another setup's gear is still on (the server's wearing false) */
@@ -268,7 +271,7 @@ async function checks(overrides) {
     await page.waitForTimeout(300);
     if (await page.isVisible('[data-hs-win="hunt-prep"] .hw-town-only')) fails.push('PN-8 in town the window still says setups change in town');
     const town8 = await page.evaluate((sel) => document.querySelector(sel + ' small').textContent, ROW(0));
-    if (!/^In use \(bar only\), /.test(town8)) fails.push('PN-8 the setup in use after a bar-only swap reads "' + town8 + '"');
+    if (!town8.startsWith(IN_USE_BAR)) fails.push('PN-8 the setup in use after a bar-only swap reads "' + town8 + '"');
     await page.click('[data-hs-win="hunt-prep"] [data-hs-act="new"]');
     await page.waitForTimeout(120);
     await page.fill('[data-hs-win="hunt-prep"] .hw-preset-name', 'Thicket solo');
@@ -291,7 +294,7 @@ async function checks(overrides) {
       await page.waitForTimeout(300);
       const past = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-prep"]');
         return { save: w.querySelector('[data-hs-act="save-new"]').disabled, why: w.querySelector('.hw-slot-why').hidden ? '' : w.querySelector('.hw-slot-why').textContent }; });
-      if (!past.save || past.why !== `You already have ${lim} setups saved, and that's the most you can have. Delete one to save a new setup.`) fails.push('PN-9 a sixth setup can be saved when the server counts past the limit: ' + JSON.stringify(past));
+      if (!past.save || past.why !== `Setup Limit Reached (${lim} / ${lim})`) fails.push('PN-9 a sixth setup can be saved when the server counts past the limit: ' + JSON.stringify(past));
       s.env.setup_slots = was;
     }
     // PN-11
@@ -331,13 +334,13 @@ async function checks(overrides) {
       await page.click('[data-hs-win="hunt-prep"] [data-hs-act="save-new"]');
       await page.waitForTimeout(500);
       p = await prep();
-      if (p.msg !== `You already have ${max} setups saved, and that's the most you can have. Delete one to save a new setup.`) fails.push('PN-11 a refused save says ' + JSON.stringify(p.msg));
+      if (p.msg !== `Setup Limit Reached (${max} / ${max})`) fails.push('PN-11 a refused save says ' + JSON.stringify(p.msg));
       s.refuseSave = null;
       /* every number used: Save is off and the window says the only way left, with no price */
       s.env.hunt_presets = setups(upTo(max));
       await at();
       p = await prep();
-      if (p.buy || !p.save || p.why !== `You already have ${max} setups saved, and that's the most you can have. Delete one to save a new setup.`) fails.push('PN-11 at the limit: ' + JSON.stringify({ save: p.save, buy: p.buy, why: p.why }));
+      if (p.buy || !p.save || p.why !== `Setup Limit Reached (${max} / ${max})`) fails.push('PN-11 at the limit: ' + JSON.stringify({ save: p.save, buy: p.buy, why: p.why }));
       /* Use equipped asks once (nothing sent), then ONE hr_hunt_preset_save over the picked setup (the one in use, 0); its answer never
          hides why Save is off (the full line stands beside the news) */
       const overBefore = sent(s, 'hr_hunt_preset_save').length;
@@ -349,7 +352,7 @@ async function checks(overrides) {
       const over = sent(s, 'hr_hunt_preset_save').slice(overBefore);
       if (over.length !== 1 || over[0].body.p_preset !== 0) fails.push('PN-11 Use equipped sent ' + JSON.stringify(over.map((c) => c.body)));
       p = await prep();
-      if (!/^Replaced/.test(p.msg) || p.why !== `You already have ${max} setups saved, and that's the most you can have. Delete one to save a new setup.`) fails.push('PN-11 an answer hid why Save is off: ' + JSON.stringify({ msg: p.msg, why: p.why }));
+      if (!/^Saved equipped gear and Action Bar to /.test(p.msg) || p.why !== `Setup Limit Reached (${max} / ${max})`) fails.push('PN-11 an answer hid why Save is off: ' + JSON.stringify({ msg: p.msg, why: p.why }));
       /* A SETUP SAVED BEFORE THE ONE-SETUP MODEL, on a number past the limit (5 to 7): it keeps every control */
       s.env.hunt_presets = setups([0, max]);
       await at();
@@ -398,7 +401,7 @@ const MUTANTS = [
   ['the count is the limit again', 'src/shell/windows/hunt-prep/setups.js', 'const count = Math.min(slots ? slots.count : 0, MAX_PRESETS);', 'const count = MAX_PRESETS;'],
   ['with no server count every slot is free (PN-12)', 'src/shell/windows/hunt-prep/setups.js', 'const count = Math.min(slots ? slots.count : 0, MAX_PRESETS);', 'const count = Math.min(slots ? slots.count : MAX_PRESETS, MAX_PRESETS);'],
   /* SAVING IS FREE (1049-setups-free.sql): the full line offers a purchase again, and a free number stays shut (PN-11). */
-  ['the full line offers a slot for sale', 'src/shell/setup-words.js', "return t('shell.delete_one_to_save_a_new_setup', { held });", "return held + ' Delete one, or buy a sixth for 15,000 gp.';"],
+  ['the full line offers a slot for sale', 'src/shell/setup-words.js', "return t('shell.setup_limit_reached', { vcount: count });", "return t('shell.setup_limit_reached', { vcount: count }) + ' Delete one, or buy a sixth for 15,000 gp.';"],
   ['a free number stays shut with no gold', 'src/shell/windows/hunt-prep/setups.js', 'const full = presets && firstFree(presets) >= count;', 'const full = presets && firstFree(presets) >= 3;'],
   /* SETUPS SWAP MID-HUNT, BAR ONLY (Tyler 2026-11-17): the old town-only rule back, and a setup of another weapon type let through */
   ['Use stays off for every setup in a hunt', 'src/shell/windows/hunt-prep/setups.js', "  if (p.discipline === set.discipline) return { ok: true, why: '' };", "  if (false) return { ok: true, why: '' };"],

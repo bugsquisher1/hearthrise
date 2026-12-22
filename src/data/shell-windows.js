@@ -14,6 +14,9 @@
 //            null: a modal only the game opens (the play cap's popup)
 //   glyph    a window.HR_GLYPHS key (src/data/glyphs.js)
 //   width    docked width on desktop, CSS px (the phone uses one sheet width)
+//   size     's' | 'm' | 'r' | 'w' | 'l': the width under the new interface's switch (?ui=iron; src/shell/window-manager.js IRON_SIZES)
+//   ironWidth   its own width there, where the class's compact one cannot hold it (the Inventory: the worn set beside eight sockets)
+//   keepsPlace  true: there the player drags it by its body, docks it left or right, and finds it where it was left (src/shell/iron-place.js)
 //   object   the frame's object variant (ART_DIRECTION §6): plain | satchel | doll | ledger | deed | book
 //   launcher false keeps a window off the icon row (reached from another window)
 //   group    a LAUNCHER_GROUPS id: the row's icon lives in that group's menu, one press under the group's own icon (launcher.js)
@@ -41,7 +44,8 @@
 //   helpKeys [text ids]: the window's keys, listed under its help line behind the same ? (never on a touch screen),
 //            one hint a row read as "<key> to <what it does>" (window-head.js keysHtml)
 //
-// THE COEXISTENCE TABLE (UX flow audit 2026-11-11, src/shell/window-manager.js): which windows stay open together.
+// THE COEXISTENCE TABLE (UX flow audit 2026-11-11, src/shell/window-manager.js): which windows stay open together. Since
+// Tyler 2026-12-20 ("opening windows is cluttering") ONE window is open at a time; only a `beside` pair shares the screen.
 //   beside   [ids]: windows that dock side by side past the dock's 60% (the bag and the window a bag task needs:
 //            Storage, the Shop, Character), so at 1440 neither closes the other
 //   over     true: wider than the dock (Hunts, Hunt prep), it lies over the docked windows and closes none
@@ -84,47 +88,49 @@ export const LAUNCHER_GROUPS = Object.freeze([
 ]);
 
 export const SHELL_WINDOWS = Object.freeze([
-  Object.freeze({ id: 'hunts', label: 'Hunts', named: true, key: 'h', glyph: 'uiMap', width: 960, object: 'plain', over: true, help: 'windows.help_hunts' }),
-  Object.freeze({ id: 'inventory', label: 'Inventory', named: true, key: 'b', glyph: 'navInventory', width: 560, object: 'satchel', help: 'windows.help_inventory',
+  Object.freeze({ id: 'hunts', size: 'l', label: 'Hunts', named: true, key: 'h', glyph: 'uiMap', width: 960, object: 'plain', over: true, help: 'windows.help_hunts' }),
+  Object.freeze({ id: 'inventory', size: 'm', ironWidth: 880, keepsPlace: true, label: 'Inventory', named: true, key: 'b', glyph: 'navInventory', width: 560, object: 'satchel', help: 'windows.help_inventory',
     helpKeys: Object.freeze(['bag.key_search', 'bag.key_move', 'bag.key_use', 'bag.key_select', 'bag.key_range', 'bag.key_all', 'bag.key_clear',
       'bag.key_sell', 'bag.key_lock']),
     beside: Object.freeze(['storage', 'shop', 'character']) }),
-  Object.freeze({ id: 'character', label: 'Character', named: true, key: 'c', glyph: 'navCharacter', width: 560, object: 'ledger' }),
+  Object.freeze({ id: 'character', size: 'm', label: 'Character', named: true, key: 'c', glyph: 'navCharacter', width: 560, object: 'ledger' }),
   /* THE ROADS (lane/r-ui-roads, 18-roads-review-ux.md): the Talents map, a window wider than the dock (it lies over it, as Hunts does);
      offered only while the server sends the `talents` section (the Roads switch). Every letter is a window's or WASD's and the top bar
-     holds 8 presses (tests/top-bar.mjs TB-1), so the Character window's Talents tab opens it (Open map), not an icon of its own. */
-  Object.freeze({ id: 'talents', label: 'Talents', key: null, noShortcut: true, launcher: false, section: 'talents', glyph: 'uiStar', width: 1000,
+     holds 8 presses (tests/top-bar.mjs TB-1), so the Character window's Talents tab opens it (Open map), not an icon of its own.
+     Under ?ui=iron its Build tab is a list and two choice columns, so M; its map (The Roads) is L (owner 2026-12-21: only a map or a board is L;
+     play-test 2026-12-21 P1-1). The door says the tab it shows (windows/talents.js, window-manager.js showsTab). */
+  Object.freeze({ id: 'talents', size: 'm', tabSize: Object.freeze({ roads: 'l' }), label: 'Talents', key: null, noShortcut: true, launcher: false, section: 'talents', glyph: 'uiStar', width: 1000,
     object: 'plain', over: true, help: 'windows.help_talents' }),
   /* The band says "Skills" (UI audit 2026-11-18: "Gathering and crafting" took two lines beside Back, ?, the key and Close, and the
      window can't be wider: it docks beside Party, 440, inside 60% of a 1440 World, tests/shell-core.mjs W18). Its two sections
      name the rest; the icon row keeps the full label. */
   /* WORK IS FOUND (lane/work-discovery, blind audit 2026-12-07: nobody found town work in 85 minutes behind an unlabeled pick): its icon
      carries its name (`named`), and the Town menu lists it too (`menuToo`, a second door launcher.js draws; the row's icon stays the one TB-1 counts). */
-  Object.freeze({ id: 'skills-trade', label: 'Work', title: 'Work', named: true, menuToo: 'town', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
+  Object.freeze({ id: 'skills-trade', size: 'm', label: 'Work', title: 'Work', named: true, menuToo: 'town', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
   /* Services (stamina, Blessings) is the Shop's third tab (Tyler 2026-10-25: "Lets move services to the 'shop' menu"):
      its old key R opens the Shop on it. */
-  Object.freeze({ id: 'shop', place: 'town', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),
+  Object.freeze({ id: 'shop', size: 'm', place: 'town', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),
   /* The Weighhouse (market design 2026-10-24): one window with four tabs, for every hero, hunting or not. */
-  Object.freeze({ id: 'market', place: 'town', label: 'Market', title: 'The Weighhouse', key: 'm', group: 'town', glyph: 'navMarket', width: 820, object: 'ledger' }),
+  Object.freeze({ id: 'market', size: 'm', place: 'town', label: 'Market', title: 'The Weighhouse', key: 'm', group: 'town', glyph: 'navMarket', width: 820, object: 'ledger' }),
   /* Two containers side by side (UI audit 2026-11-18 #4): six pockets a row in each at 1280 and up, and still beside the bag (560) at 1280 (W18). */
-  Object.freeze({ id: 'storage', label: 'Storage', key: 't', group: 'town', glyph: 'uiChest', width: 660, object: 'satchel', help: 'windows.help_storage' }),
+  Object.freeze({ id: 'storage', size: 's', label: 'Storage', key: 't', group: 'town', glyph: 'uiChest', width: 660, object: 'satchel', help: 'windows.help_storage' }),
   /* Tamsin's tally (2026-12-23-tally-tasks.sql): kill tasks counted by the server, paid in town. Her board on the
      Common opens it too (src/data/world/stations.js TAP_OPENS), and so does the HUD's tally. */
-  Object.freeze({ id: 'tally', place: 'town', label: 'Tamsin\'s tally', key: 'q', group: 'town', glyph: 'navBounty', width: 460, object: 'ledger' }),
+  Object.freeze({ id: 'tally', place: 'town', label: 'Tamsin\'s Tally', key: 'q', group: 'town', glyph: 'navBounty', width: 460, object: 'ledger' }),
   /* What gold buys in town (Tyler 2026-11-04; the designer's gold sinks section): Hearth powders, a round at the Tavern, later the Town Works. X is its shortcut (every
      other letter is taken and WASD walks; You died gave X up, a popup only the game opens). The Tavern on the map opens it on Round. Its label is the city's name, read from the one place it lives.
      Its glyph is the Hearth's fire: the castle is the Town group's own (LAUNCHER_GROUPS). */
-  Object.freeze({ id: 'havora', place: 'town', label: TOWN_NAME, key: 'x', group: 'town', glyph: 'uiFire', width: 420, object: 'ledger' }),
+  Object.freeze({ id: 'havora', size: 's', place: 'town', label: TOWN_NAME, key: 'x', group: 'town', glyph: 'uiFire', width: 420, object: 'ledger' }),
   /* THE HEARTH PANEL, the company's Inner Flame (21-flame-temper-imbue-loot.md section 1.5; lane/cloud-company-flame): its Level, height, Rare
      chance, Burn and the stoke rule. Shown only while the server sends the `flame` section (the inner_flame switch); the Hearth's stands
      open it (src/data/world/stations.js), and while it is dark they open the bag, as before. No key: every letter is taken. */
   Object.freeze({ id: 'hearth', place: 'town', label: 'Hearth', title: 'The Great Hearth', key: null, noShortcut: true, group: 'town', section: 'flame', orElse: 'inventory',
     glyph: 'uiFlame', width: 400, object: 'ledger' }),
   /* The farm plots (P1 2026-10-22: no client door to farming). Per hero: each hero has its own plots on the server. */
-  Object.freeze({ id: 'farm', label: 'Farm', key: 'j', group: 'town', glyph: 'uiSprout', width: 440, object: 'plain' }),
+  Object.freeze({ id: 'farm', size: 's', label: 'Farm', key: 'j', group: 'town', glyph: 'uiSprout', width: 440, object: 'plain' }),
   /* Lane S2: stamina refills, blessings and the character's name, each priced by the server. */
   /* The account's one house (Tyler 2026-10-15): the property, its rooms and the storage chests, bought from any character. */
-  Object.freeze({ id: 'house', label: 'House', key: 'e', group: 'town', glyph: 'navHouse', width: 480, object: 'deed' }),
+  Object.freeze({ id: 'house', size: 's', label: 'House', key: 'e', group: 'town', glyph: 'navHouse', width: 480, object: 'deed' }),
   /* Combat training (the designer's "2026-11-13 Combat training spec"): one combat skill for gold by the hour at the yard, or free
      on the house dummy. Shown only while the server sends the `training` section; the yard's dummies open it, and while it is
      hidden the yard opens Hunts, as before. No letter: the yard and the icon open it. */
@@ -145,28 +151,29 @@ export const SHELL_WINDOWS = Object.freeze([
      glyph, the name, the key), so does Hunt prep under a ground's Go as, and P. Its glyph is a written plan (Tyler 2026-11-17: the
      tick it had read as a confirm, and nobody found Hunt prep behind it). It rises over the bar in town when it needs the room (Coordinator
      review 2026-11-17: at 1518x845 the dock left it 526 px and its bar's slots 11-20 ran under Close and Save; the bar it edits is this). */
-  Object.freeze({ id: 'hunt-prep', label: 'Hunt prep', key: 'p', launcher: false, glyph: 'uiQuests', width: 1040, object: 'plain', over: true, rise: true, help: 'windows.help_prep' }),
+  Object.freeze({ id: 'hunt-prep', size: 'm', label: 'Hunt prep', key: 'p', launcher: false, glyph: 'uiQuests', width: 1040, object: 'plain', over: true, rise: true, help: 'windows.help_prep' }),
   /* Week plan step 16 + QoL 3: the party, and every open character on one screen (opened from the
      character strip's "All characters", so it takes no launcher icon). */
-  Object.freeze({ id: 'hunt-party', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, object: 'plain' }),
-  Object.freeze({ id: 'characters', label: 'Heroes', key: 'o', glyph: 'navProfile', width: 460, object: 'ledger', launcher: false }),
+  Object.freeze({ id: 'hunt-party', size: 'm', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, object: 'plain' }),
+  Object.freeze({ id: 'characters', size: 'w', label: 'Heroes', key: 'o', glyph: 'navProfile', width: 460, object: 'ledger', launcher: false }),
   /* UI audit 2026-11-18 #2, Tyler 2026-12-07: the return is ONE centred card (src/shell/windows/away.js opens it from the alert centre's away lines) */
-  Object.freeze({ id: 'away', label: 'While you were away', key: null, noShortcut: true, glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }),
+  Object.freeze({ id: 'away', size: 'm', label: 'Offline Progress', key: null, noShortcut: true, glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }),
   /* No `rise` on this card or the away card (v0.2.141 gate and QA pass 10: at 1440x900 each lay over the action bar): the result leads and the presses' foot is sticky, so the card reads
      from the top and its presses stay in view while it scrolls above the bar; on a short World (UI audit 2026-11-18 #1: 404 px of a 1,194 px
-     card) it rises as any window does (window-fit.js, DOCK_ROOM_PX) */
-  Object.freeze({ id: 'hunt-summary', label: 'Hunt summary', key: 'l', glyph: 'uiCheck', width: 420, object: 'ledger', launcher: false }),
-  Object.freeze({ id: 'hud', label: 'HUD layout', key: 'u', glyph: 'uiSettings', width: 410, object: 'plain', launcher: false }),
+     card) it rises as any window does (window-fit.js, DOCK_ROOM_PX); 460 as the away card, so its foot's presses keep one row (AW-95, 2026-12-21:
+     Next, Hunt again and Open Inventory wrapped at 420 and pushed the first find under the foot at 1366x768) */
+  Object.freeze({ id: 'hunt-summary', size: 'r', label: 'Hunt summary', key: 'l', glyph: 'uiCheck', width: 460, object: 'ledger', launcher: false }),
+  Object.freeze({ id: 'hud', label: 'HUD Layout', key: 'u', glyph: 'uiSettings', width: 410, object: 'plain', launcher: false }),
   /* One bar slot: what it does and when (opened by a press on a bar slot, in town or in a hunt). */
   Object.freeze({ id: 'configure-action', label: 'Configure action', key: 'k', glyph: 'uiTarget', width: 880, object: 'plain', launcher: false, modal: true, help: 'windows.help_configure',
     pageOf: Object.freeze(['hunt-prep']) }),
   /* Tyler 2026-10-19: a death opens a centred popup (src/shell/death-popup.js opens it; its key shows the last death). */
   Object.freeze({ id: 'death', label: 'Defeated', key: null, glyph: 'uiSkull', width: 420, object: 'ledger', launcher: false, modal: true }),
   /* Tyler 2026-11-01: the play cap's refusal opens a centered popup (windows/play-cap.js). It has nothing to say until the server refuses a start, so no key. */
-  Object.freeze({ id: 'play-cap', label: 'Too many heroes playing', key: null, glyph: 'uiWarn', width: 420, object: 'plain', launcher: false, modal: true }),
+  Object.freeze({ id: 'play-cap', label: 'Hero Limit Reached', key: null, glyph: 'uiWarn', width: 420, object: 'plain', launcher: false, modal: true }),
   /* Tyler 2026-11-14: after a hero's first Krell kill, Holly and Venn ask it to pick a side (windows/faction-join.js opens it once; the
      Character window's Faction tab offers it again). Shown only while the server sends the `factions` section (its switch). */
-  Object.freeze({ id: 'faction-join', label: 'Choose a side', key: null, noShortcut: true, section: 'factions', glyph: 'uiFlame', width: 640, object: 'ledger', launcher: false, modal: true }),
+  Object.freeze({ id: 'faction-join', label: 'Choose a Side', key: null, noShortcut: true, section: 'factions', glyph: 'uiFlame', width: 640, object: 'ledger', launcher: false, modal: true }),
   /* Tyler 2026-12-19: the first Talent point asks how points are spent (src/shell/talent-ask.js opens it once, from the server's `asks`). */
   Object.freeze({ id: 'talent-ask', label: 'Talents', key: null, noShortcut: true, section: 'talents', glyph: 'uiSpark', width: 460, object: 'plain', launcher: false, modal: true }),
   /* Tyler 2026-10-22: "Chat window: resizable, opens by default at the bottom-left". It opens floating there (never docked) as the
@@ -187,28 +194,29 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Leaderboards (lane/b-leaderboards, 2026-10-31; named by Tyler 2026-11-01): Havora's heroes in order, one board at a
      time, every place and number the server's (src/data/honor-roll.js names the boards). */
   Object.freeze({ id: 'honor', label: 'Leaderboards', key: 'z', group: 'social', glyph: 'uiTrophy', width: 440, object: 'book' }),
-  Object.freeze({ id: 'inspect', label: 'Inspect', key: 'i', glyph: 'navCharacter', width: 340, object: 'doll', launcher: false }),
+  /* beside Character: another hero's gear read against your own (one window at a time, Tyler 2026-12-20) */
+  Object.freeze({ id: 'inspect', label: 'Inspect', key: 'i', glyph: 'navCharacter', width: 340, object: 'doll', launcher: false, beside: Object.freeze(['character']) }),
   /* REPORT A PLAYER (1326-player-reports.sql): opened by the player menu's Report on a name, so no icon and no key. */
-  Object.freeze({ id: 'report-player', label: 'Report player', key: null, noShortcut: true, launcher: false, glyph: 'uiWarn', width: 360, object: 'plain' }),
+  Object.freeze({ id: 'report-player', label: 'Report Player', key: null, noShortcut: true, launcher: false, glyph: 'uiWarn', width: 360, object: 'plain' }),
   /* THE BOOK (the wiki, work ledger item 9, Tyler: public formulas; and the Chronicle, Tyler 2026-11-16 "Yeah build the chronicle"): the story
      so far as this hero has lived it, then skills, grounds and formulas generated from the data rows and the engine's own functions
      (src/shell/wiki-model.js), so it can never disagree with a hunt. Every letter is taken, so its key is the slash. The bar's groups made room
      for its icon; Settings, Help opens it too (src/data/settings.js). The Chronicle is its first tab (src/shell/windows/wiki.js). */
-  Object.freeze({ id: 'wiki', label: 'Book', named: true, key: '/', glyph: 'uiBook', width: 620, object: 'book', help: 'windows.help_wiki' }),
+  Object.freeze({ id: 'wiki', size: 'm', label: 'Book', named: true, key: '/', glyph: 'uiBook', width: 620, object: 'book', help: 'windows.help_wiki' }),
   Object.freeze({ id: 'settings', label: 'Settings', key: 'escape', group: 'menu', glyph: 'uiSettings', width: 540, object: 'plain', escape: true }),
   /* A player's problem report, straight to the team through the bug-report bridge (also in Settings, Help: a phone's way in). */
-  Object.freeze({ id: 'report', label: 'Report a problem', key: 'f', group: 'menu', glyph: 'uiWarn', width: 420, object: 'plain' }),
+  Object.freeze({ id: 'report', label: 'Report a Problem', key: 'f', group: 'menu', glyph: 'uiWarn', width: 420, object: 'plain' }),
   /* Who made the icons, fonts and libraries (src/data/credits.js; the icons' CC BY 3.0 asks for it). Settings, Help opens it: no key, no icon. */
   Object.freeze({ id: 'credits', label: 'Credits', key: null, noShortcut: true, launcher: false, glyph: 'uiBook', width: 460, object: 'plain' }),
   /* YOUR ACCOUNT (1322-account-privacy.sql): a copy of your data, and Delete account. Reached only from Settings, Account, as its page. */
-  Object.freeze({ id: 'account', label: 'Your account', key: null, noShortcut: true, launcher: false, glyph: 'uiSettings', width: 460, object: 'plain',
+  Object.freeze({ id: 'account', label: 'Account', key: null, noShortcut: true, launcher: false, glyph: 'uiSettings', width: 460, object: 'plain',
     pageOf: Object.freeze(['settings']) }),
   /* SHARE PLAN (lane/wn-sh SH, 20-v030 band 5): this hero's plan and Roads build as a code, and a friend's code read into this hero's own
      plan editor (src/shell/windows/plan-share.js). No key: every letter is taken; the Menu is the way in. */
-  Object.freeze({ id: 'plan-share', label: 'Share plan', key: null, noShortcut: true, group: 'menu', glyph: 'uiQuests', width: 460, object: 'ledger' }),
+  Object.freeze({ id: 'plan-share', label: 'Share Plan', key: null, noShortcut: true, group: 'menu', glyph: 'uiQuests', width: 460, object: 'ledger' }),
   /* One monster's facts, a page of the encyclopedia (Tyler 2026-11-09: every monster's stats are visible). A creature on a hunt's page opens it
      (src/shell/goto.js), so it has no icon and no key. It opens at the bottom-left, beside the Hunts window it was opened from: docked, it would close it. */
-  Object.freeze({ id: 'monster', label: 'Monster facts', key: null, noShortcut: true, launcher: false, glyph: 'uiBook', width: 420, height: 560, home: 'bl', object: 'book',
+  Object.freeze({ id: 'monster', size: 'm', label: 'Bestiary', key: null, noShortcut: true, launcher: false, glyph: 'uiBook', width: 420, height: 560, home: 'bl', object: 'book',
     pageOf: Object.freeze(['hunts']) }),
   /* The owner's tools (2027-03-13-gm-tools.sql). No key: nobody else's keyboard reaches an empty window; the icon is the way in. */
   Object.freeze({ id: 'game-master', label: 'Game Master', key: null, group: 'menu', gm: true, glyph: 'uiTarget', width: 520, object: 'ledger' }),

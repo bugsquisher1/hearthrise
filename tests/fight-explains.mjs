@@ -30,10 +30,12 @@ import { withServerLevel } from './_server-level.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { ABILITIES } from '../src/data/abilities.js';
+import { t } from '../src/render/player-text.js';
 
 const MOVES = Object.values(ABILITIES).filter((a) => a.active).length;
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
+const lineRe = (line) => new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
 const LOAD_MS = 15000;
 const wait = (page, fn, arg, ms = LOAD_MS) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
@@ -100,8 +102,9 @@ async function checks(overrides, shots) {
       if (end.words !== 'Ends at Level 5' || end.seen === phone || (!phone && !end.inside)) fails.push('FE-4 [' + tag + '] the steps do not say where they end: ' + JSON.stringify(end));
       /* FE-2 */
       const want = [['setup', null, /saved?|settings/i], ['prep', null, /Hunt prep.*setups/], ['more', null, /More fight settings.*Gold to keep/], ['target', null, /attack first/],
-        ['stance', 'offensive', /deal 10% more damage and take 10% more\./], ['stance', 'balanced', /normal damage/], ['stance', 'defensive', /deal 10% less damage and take 15% less\./],
-        ['chase', null, /Chase is on, so your hero walks up/], ['distance', null, /A melee hero fights next to its target/]];
+        /* a stance's line is its Hunt prep stat row (§11): the tip's <b> name and <p> line join in textContent, so the row is matched as it ends */
+        ['stance', 'offensive', lineRe(t('prep.stance_more', { dealt: 10, taken: 10 }))], ['stance', 'balanced', lineRe(t('prep.stance_balanced'))], ['stance', 'defensive', lineRe(t('prep.stance_less', { dealt: 10, taken: 15 }))],
+        ['chase', null, /Chase on: the hero walks up/], ['distance', null, /A melee hero fights next to its target/]];
       const sent = () => s.calls.filter((c) => c.name === 'hr_action_set_options').length;
       for (const [id, val, re] of want) {
         if (phone && id === 'target') continue;

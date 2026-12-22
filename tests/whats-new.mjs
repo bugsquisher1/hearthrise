@@ -112,7 +112,7 @@ const ARMS = {
     }
     /* after a wipe no card says the heroes came along (Tyler 2026-12-19, the 0.3.1 card on the open beta's morning) */
     const beta = whatsNewOf({ version: '0.3.25', read: new Set(['whats_new_0_3_1']), createdAtMs: Date.parse('2026-12-18T12:00:00Z') });
-    if (!beta || /came with you/.test(beta.fresh) || !/wiped/.test(beta.fresh)) p.push('the open beta\'s card does not say the heroes were wiped: ' + JSON.stringify(beta));
+    if (!beta || /came with you/.test(beta.fresh) || !/were (wiped|reset)/.test(beta.fresh)) p.push('the open beta\'s card does not say the heroes were wiped: ' + JSON.stringify(beta));
     if (of({ version: '0.3.0', createdAtMs: at - DAY, read: new Set(['whats_new_0_3_0']) }) !== null) p.push('a read card shows again');
     /* a forNew row: a new account sees it with no fresh line; a later build with no date on the row still shows it, its fresh line
        waiting on the row's own date */

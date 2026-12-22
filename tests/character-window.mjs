@@ -252,15 +252,15 @@ async function checks(overrides, shots) {
         if (tabs.join('|') !== 'Character|Outfit|Titles|Deaths') fails.push('CW-1 the tabs are ' + tabs.join('|'));
         /* CW-2: exactly the section's numbers. */
         const L = await lines(page);
-        const want = { Damage: '1–17', 'Hit chance': '74.5%', 'Critical chance': '4.5%', Defense: '23', Dodge: '12.5%', Absorb: '31%', Ward: '4', 'Max mana': '60', 'Max health': '220',
-          Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'Home and renown': '+2%', Total: '+2%' };
+        const want = { Damage: '1–17', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', Defense: '23', Dodge: '12.5%', Absorb: '31%', Ward: '4', 'Max Mana': '60', 'Max Health': '220',
+          Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'Home and Renown': '+2%', Total: '+2%' };
         for (const [k, v] of Object.entries(want)) if (L[k] !== v) fails.push('CW-2 ' + k + ' reads ' + JSON.stringify(L[k]) + ', the server sent ' + v);
         if ('Prayer ward' in L || 'Gear' in L || 'Food and drink' in L) fails.push('CW-3 a zero line is drawn: ' + JSON.stringify(L));
         const level = await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-cs-lv').textContent);
         if (level !== 'Level 21') fails.push('CW-2 the level reads ' + JSON.stringify(level));
         const words = await page.evaluate(() => document.querySelector('[data-hs-win="character"]').textContent);
         for (const w of ['Leech', 'Protection', 'Proficiency', 'Mount']) if (words.includes(w)) fails.push('CW-3 the window draws a "' + w + '" line the engine does not have');
-        if (!/7 of 119 creatures slain/.test(words)) fails.push('CW-2 the bestiary line is missing');
+        if (!/7 of 119 creatures killed/.test(words)) fails.push('CW-2 the bestiary line is missing');
         const combatSkills = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill-name')).map((b) => b.textContent));
         if (!combatSkills.includes('Melee') || combatSkills.includes('Attack') || combatSkills.includes('Mining')) fails.push('CW-6 the Character window\'s skills are ' + combatSkills.join(','));
         /* CW-6b (Tyler 10-19: "Oak Wand (staff)"): a wand reads (wand), a staff (staff), a spellbook (spellbook). Gear is
@@ -410,10 +410,10 @@ async function checks(overrides, shots) {
         await push(page, s);
         await page.waitForTimeout(1000);
         const L = await lines(page);
-        for (const k of ['Damage', 'Hit chance', 'Critical chance', 'Defense', 'Dodge', 'Absorb', 'Ward', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
-        if (L['Max health'] !== '220') fails.push('CW-3 the server-owned max health is gone with the stale sheet: ' + JSON.stringify(L));
+        for (const k of ['Damage', 'Hit Chance', 'Critical Chance', 'Defense', 'Dodge', 'Absorb', 'Ward', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
+        if (L['Max Health'] !== '220') fails.push('CW-3 the server-owned max health is gone with the stale sheet: ' + JSON.stringify(L));
         /* Max mana is a vital like max health (Tyler 10-19): the server's hunt vitals carry it when the sheet is stale. */
-        if (L['Max mana'] !== '60') fails.push('CW-3 max mana went with the stale sheet instead of reading the server vitals: ' + JSON.stringify(L));
+        if (L['Max Mana'] !== '60') fails.push('CW-3 max mana went with the stale sheet instead of reading the server vitals: ' + JSON.stringify(L));
         if (sheetAsks(s).length !== 2) fails.push('CW-3 the opening plus a stale version asked the engine ' + sheetAsks(s).length + ' times, not 2');
         const ask = sheetAsks(s)[1];
         if (ask && Object.keys(ask.body).some((k) => !['slot', 'verb', 'intentId'].includes(k))) fails.push('CW-3 the sheet ask carries ' + JSON.stringify(ask.body));
@@ -432,7 +432,7 @@ async function checks(overrides, shots) {
           const L = {};
           for (const el of document.querySelectorAll('[data-hs-win="character"] .hw-cs-line')) if (getComputedStyle(el).display !== 'none') L[el.querySelector('dt').textContent] = el.querySelector('dd').textContent;
           const max = (q) => { const v = t(q); return v && v.includes('/') ? v.split('/')[1].replace(/,/g, '') : null; };
-          return { tab: { level: (t('[data-hs-win="character"] .hw-cs-lv') || '').replace('Level ', ''), hp: (L['Max health'] || '').replace(/,/g, ''), mana: (L['Max mana'] || '').replace(/,/g, '') },
+          return { tab: { level: (t('[data-hs-win="character"] .hw-cs-lv') || '').replace('Level ', ''), hp: (L['Max Health'] || '').replace(/,/g, ''), mana: (L['Max Mana'] || '').replace(/,/g, '') },
             hud: { level: t('.hb-lv'), hp: max('.hb-read-v[data-v="hp"]'), mana: max('.hb-read-v[data-v="mana"]') } };
         });
         const same = (when, want) => both().then((r) => {
@@ -567,7 +567,7 @@ async function checks(overrides, shots) {
       if (up && await openWin(page, 'c', 'character')) {
         await waitCombat(page);
         const L = await lines(page);
-        if ('Max mana' in L) fails.push('CW-3 a max mana the server did not send reads ' + L['Max mana']);
+        if ('Max Mana' in L) fails.push('CW-3 a max mana the server did not send reads ' + L['Max Mana']);
         if (L.Damage !== '1–17') fails.push('CW-3 the other lines went with it: ' + JSON.stringify(L));
       } else fails.push('CW-3 the no-mana character did not open');
       await ctx.close();
@@ -594,7 +594,7 @@ async function checks(overrides, shots) {
             }
             return { n: vit.length, names: vit.map((v) => v.querySelector('dt').textContent), bad };
           }, vp[2] || 0);
-          if (['Max health', 'Max mana'].some((k) => !r.names.includes(k))) fails.push('CW-7 at ' + vp.join('x') + ' only ' + r.names.join(',') + ' show');
+          if (['Max Health', 'Max Mana'].some((k) => !r.names.includes(k))) fails.push('CW-7 at ' + vp.join('x') + ' only ' + r.names.join(',') + ' show');
           if (r.bad.length) fails.push('CW-7 at ' + vp.join('x') + ': ' + r.bad.join('; '));
         } else fails.push('CW-7 the window did not open at ' + vp.join('x'));
         await ctx.close();

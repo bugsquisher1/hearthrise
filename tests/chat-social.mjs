@@ -9,7 +9,7 @@
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js src/shell/windows/clan.js src/data/social-menu.js
+// mutant-anchors: src/social/ src/shell/window-drag.js src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js src/shell/windows/clan.js src/data/social-menu.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half of every rule (the sender's name, level and role stamped by
@@ -1276,8 +1276,10 @@ async function startOpen(browser, base) {
 /* CW-8d (see the head). */
 async function asideInHunt(browser, base) {
   const fails = [];
-  /* asked: QA pass 15, a four-seat party at 1366x768, Chat opened by the player in town (its X, then Enter) before the hunt */
-  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }, { width: 1366, height: 768, asked: true }]) {
+  /* asked: QA pass 15, a four-seat party at 1366x768, Chat opened by the player in town (its X, then Enter) before the hunt. This fixture's panel
+     has no leader's rows and its foot ("Supplies are paid per hero.", 2026-12-21) is one line, not two, so its column runs out of room 16 px
+     lower than the game QA played: 752 px plays the cramped column QA met at 768 (the CONTROL below holds it under 160 px) */
+  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }, { width: 1366, height: 752, asked: true }]) {
     const tag = vp.width + 'x' + vp.height;
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
     const page = await ctx.newPage();
@@ -1421,7 +1423,9 @@ async function fullParty(browser, base, shots) {
     /* the tips start folded in this fixture: the player presses the tab (Chat is open and asked for, so the column has no room) */
     const tab = await page.$('[data-hs-widget="hunt-topbar"] > .hs-pointer.is-min [data-hs-act="coach-open"]');
     if (tab) { await tab.click({ timeout: 3000 }).catch(() => fails.push('CW-8c a press on the folded tip did not land')); await page.waitForTimeout(500); }
-    await page.setViewportSize({ width: 1280, height: 800 });   // a Steam Deck: the analyzer stands under the hunt bar, beside the strip
+    /* a Steam Deck's width: the analyzer stands under the hunt bar, beside the strip; 784 px high, not 800, as the panel's foot is one line (see CW-8d's
+       1366x752): the column keeps under 120 px below the four-seat panel, so the card has no room in it (the CONTROL below) */
+    await page.setViewportSize({ width: 1280, height: 784 });
     await page.waitForTimeout(900);
     const cards = await page.evaluate(() => {
       const host = document.querySelector('[data-hs-widget="hunt-topbar"]');
@@ -2141,7 +2145,7 @@ const PAGE_MUTANTS = [
   ['the bag\'s repaint closes every menu', 'src/shell/windows/inventory/index.js', 'closeFloatMenu(ctx.doc, st.sc.menuOwner || null);', 'closeFloatMenu(ctx.doc);'],
   ['the chat docks on the right', 'src/data/shell-windows.js', "height: 280, home: 'bl', resizable: true,", "height: 280, resizable: true,"],
   ['the chat is opaque', 'src/styles/hunt.css', '.hs-win[data-hs-win="chat"] { background: var(--chat-bg); }', '.hs-win[data-hs-win="chat"] { background: var(--modal-bg); }'],
-  ['where the player put the chat is not kept (CW-7b)', 'src/shell/shell.js', 'if (dragging) keepPlace(id);', 'void dragging;'],
+  ['where the player put the chat is not kept (CW-7b)', 'src/shell/window-drag.js', 'if (dragging) keepPlace(id);', 'void dragging;'],
   ['the chat size is not kept', 'src/shell/window-sizes.js', "      character.setResidue('winSize',", "      void character; void ("],
   ['the level is dropped from a line', 'src/shell/windows/chat.js', "(l.level !== null ? esc(l.level) : '')", "''"],
   ['no unread dot', 'src/shell/windows/chat.js', "cls(b, 'is-unread', tt.unread > 0 && tt.id !== tab);", "cls(b, 'is-unread', false);"],

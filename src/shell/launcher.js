@@ -16,6 +16,10 @@ import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
 import { pointerFor, actCoach, rowRing, coachFactsOf } from './launcher-coach.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
+import { goldOf } from '../session/item-sections.js';
+import { whole } from '../render/format.js';
+import { dockHtml } from './iron-dock.js';
 
 /** The chip text for a row's shortcut key: 'b' -> 'B', 'enter' -> 'Enter'. */
 export function keyLabel(key) {
@@ -48,7 +52,7 @@ export function launcherRows(ctx) {
 
 /* TALENT POINTS TO SPEND, ON CHARACTER'S ICON (Tyler 2026-12-18: "There is no indication that i have points to spend"): the server's points
    less the spent (talent-sections.js), for the hero on screen. The coach's card says it once, and only with tips on. */
-const pointsFor = (ctx, r) => { const tl = r.id === 'character' ? talentsOf(ctx.character, null, 'party') : null; return tl ? tl.left : 0; };
+const pointsFor = (ctx, r) => { const tl = r.id === (uiIron(ctx.doc) ? 'talents' : 'character') ? talentsOf(ctx.character, null, 'party') : null; return tl ? tl.left : 0; };
 /* BETTER GEAR WAITING IN THE BAG, ON INVENTORY'S (audit 2026-12-18): what its Equip upgrades would put on, in town, where gear goes on. */
 const betterFor = (ctx, r) => { const h = r.id === 'inventory' ? huntOf(ctx.character) : null; return r.id === 'inventory' && !(h && !h.ended) ? (coachFactsOf(ctx.character, ctx.account).upgrades || []).length : 0; };
 /** What waits behind a row's icon: { n, words }, n 0 for nothing. */
@@ -93,6 +97,13 @@ function groupHtml(ctx, e, open, ring, menu, too = []) {
     + '</span>';
 }
 
+/* ══ IRON · hud: THE PURSE at the menu's end (?ui=iron; prototype .sh-purse): the account's gold as the server last said it (goldOf), never
+   counted here; nothing when the server has not said it. Display only. ══ */
+function purseHtml(ctx) {
+  const g = goldOf(ctx.character);
+  return g === null ? '' : '<span class="hs-purse" role="img" aria-label="' + esc(t('hud.purse') + ' ' + whole(g)) + '" title="' + esc(t('hud.purse')) + '"><i class="hs-coin" aria-hidden="true"></i><b>' + whole(g) + '</b></span>';
+}
+
 /** The `launchers` widget body: one button per window row that has a launcher, and one per group (its menu under it while open).
  *  The coach's ring is drawn here when the card's way starts at an icon (src/data/hunt-tutorial.js coachIcon): on the window's icon,
  *  or, for a grouped window, on its item while the menu is open and on the group's icon while it is shut, last of the button's
@@ -103,8 +114,11 @@ export function renderLaunchers(ctx) {
   const ring = rowRing(ctx, open);
   const menu = menuOpenOf(ctx);
   const rows = launcherRows(ctx), too = rows.filter((r) => r.menuToo);
-  const items = barPlan(rows).map((e) => (e.row ? iconHtml(ctx, e.row, open.has(e.row.id), ring === e.row.id) : groupHtml(ctx, e, open, ring, menu, too)));
-  return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + items.join('') + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
+  const plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id), group = (e) => groupHtml(ctx, e, open, ring, menu, too);
+  /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
+  const talents = ctx.wm.row && ctx.wm.row('talents');
+  const row = uiIron(ctx.doc) ? dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
+  return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + row + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 
 /* The row's own controls: a group's icon (its menu), a menu's item (it opens its window), and the coach's fold and open (an icon

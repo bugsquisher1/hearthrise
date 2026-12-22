@@ -100,7 +100,7 @@ export function renderFarm() {
     + '<section class="hw-sow"><h3 class="hw-ledger-head is-on hw-sow-head"></h3><ul class="hw-ledger hw-seeds"></ul>'
     + '<p class="hs-note hw-sow-none"></p><div class="hw-tools"><button type="button" class="hh-tool is-link" data-hs-act="shop">' + esc(t('farm.open_shop')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="unpick">' + esc(t('controls.close')) + '</button></div></section>'
-    + '<h3 class="hw-ledger-head is-on">' + esc(t('farm.tier_head')) + '</h3><p class="hs-note hw-tier"></p>'
+    + '<h3 class="hw-ledger-head is-on">' + esc(t('farm.tier_head')) + '</h3><div class="hs-note hw-tier"></div>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="upgrade"></button></div>'
     + moreHtml('<p class="hs-note hw-farm-shared">' + esc(t('farm.shared')) + '</p>')
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
@@ -214,8 +214,14 @@ function patchTier(root, st) {
      ... at Farming 5" beside "Carrot: Needs Farming 10"): its own level is said beside it, from the same CROPS row. */
   const adds = up ? unlockedCrops(up.level).filter((id) => requiredPlotLevel(id) === up.level)
     .map((id) => (CROPS[id] && CROPS[id].req > up.farming ? t('farm.tier_crop_needs', { crop: cropName(id), level: CROPS[id].req }) : cropName(id))).join(', ') : '';
-  const next = !up ? t('farm.tier_top') : t('farm.tier_next', { crops: adds, level: up.farming });
-  text(root.querySelector('.hw-tier'), t('farm.tier_grows', { crops: grows }) + ' ' + next);
+  /* label and value rows (CLAUDE.md §11): the tier, what it grows, what the next adds and what it needs */
+  const facts = [[t('farm.tier_row_tier'), whole(lv)], [t('farm.tier_row_crops'), grows]]
+    .concat(up ? [[t('farm.tier_row_next'), adds], [t('farm.tier_row_needs'), t('farm.tier_needs', { level: up.farming })]] : [[t('farm.tier_row_next'), t('farm.tier_none')]]);
+  const dl = root.querySelector('.hw-tier'), sig = JSON.stringify(facts);
+  if (dl.getAttribute('data-sig') !== sig) {
+    dl.innerHTML = facts.map(([k, v]) => '<p class="hw-row"><span>' + esc(k) + '</span> <b>' + esc(v) + '</b></p>').join('');
+    dl.setAttribute('data-sig', sig);
+  }
   const btn = root.querySelector('[data-hs-act="upgrade"]');
   text(btn, up ? payWord(st.sc, 'soil', up.gold, t('farm.improve', { price: gold(up.gold) })) : t('farm.improve_top'));
   const afford = !!up && st.purse !== null && st.purse >= up.gold;
@@ -247,7 +253,9 @@ renderFarm.patch = function patchFarm(body, ctx) {
   };
   /* The land's plots, then any EXTRA plot past them (the server's `extra`), in index order. */
   const extras = Array.from(land.plots.keys()).filter((i) => i >= land.cap).sort((a, b) => a - b);
-  text(root.querySelector('.hw-farm-land'), t('farm.land_room', { count: land.cap })
+  /* planted of the land's plots, as a row: "Plots: 1 / 2" (CLAUDE.md §11) */
+  const planted = Array.from({ length: land.cap }, (_, i) => i).filter((i) => land.plots.get(i)).length;
+  text(root.querySelector('.hw-farm-land'), t('farm.land_room', { count: land.cap, used: whole(planted) })
     + (extras.length ? ' ' + t('farm.land_extra', { count: extras.length }) : ''));
   const ids = Array.from({ length: land.cap }, (_, i) => i).concat(extras);
   rows(root.querySelector('.hw-field'), ids, { key: String, build: (i) => element(ctx.doc, plotHtml(i)), patch: (li, i) => patchPlot(li, i, st, now) });

@@ -12,7 +12,7 @@ export const JEWEL_TEXT = Object.freeze({
   requires: 'Requires {skill} {need}, have {have}',
   limit_hallmark: 'You\'ve made all {limit} Hallmarks for today. More come at midnight UTC.',
   limit_reforge: 'You\'ve used all {limit} reforges for today. More come at midnight UTC.',
-  bars_short: 'Needs {need} {bar} (you have {have})',
+  bars_short: 'Needs {need} {bar} ({have} owned)',
   gem_short: 'You need a {gem}. {where}The Weighhouse sells them too.',
   gold_short: 'Need {gold} more',
   /* What the hero holds of an input, bag and Storage together. */

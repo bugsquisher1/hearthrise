@@ -149,7 +149,7 @@ ARMS['NY-GOLD'] = async (X) => {
   const yard = hero(0, 'Brannick', 'gold_out', keep(300)), read = yard.read;
   yard.read = (k) => (k === 'hunt' ? Object.assign({}, read('hunt'), { hunt_id: 'training_yard_melee' }) : read(k));
   const trained = rowOf(yard);
-  if (!trained || trained.text !== 'Brannick: Training ended (no gold for the next hour)' || trained.go !== 'train' || trained.label !== 'Train again') out.push('a yard out of gold reads ' + JSON.stringify(trained));
+  if (!trained || trained.text !== 'Brannick: Training ended (no gold for the next hour)' || trained.go !== 'train' || trained.label !== 'Train Again') out.push('a yard out of gold reads ' + JSON.stringify(trained));
   const food = rowOf(hero(0, 'Brannick', 'heals_out', keep(100000)));
   if (!food || food.text !== 'Brannick ran out of food.') out.push('a heals_out end reads ' + JSON.stringify(food));
   return out;

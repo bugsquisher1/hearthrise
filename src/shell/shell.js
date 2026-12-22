@@ -39,12 +39,15 @@
 //
 // Mounted by src/app/world-pane.js over one character's World.
 // ════════════════════════════════════════════════════════════════════════
-import { MOBILE_QUERY } from '../render/mobile-query.js';
+import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron } from '../render/ui-skin.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
-import { createWindowManager, DOCK_EDGE, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
-import { mountClickShield } from './click-shield.js'; import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
+import { createWindowManager, DOCK_EDGE, DOCK_GAP, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
+import { mountClickShield } from './click-shield.js';
+import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
 import { pathShows } from '../session/path-sections.js';
+import { switchOn } from '../session/player-switch.js';
+import { STACK_WINDOWS } from '../data/the-path.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
@@ -58,9 +61,13 @@ import { mountContextMenu } from './context-menu.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
 import { followTalentAsk } from './talent-ask.js';
-import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js'; import { openEnd, standOver } from './last-stand.js';
-import { sizeStore, placeStore, gripHtml, pressGrip } from './window-sizes.js';
+import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
+import { openEnd, standOver } from './last-stand.js';
+import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
+import { pressWindow } from './window-drag.js';
+import { leftDockOf, clearPart } from './iron-place.js';
 import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
+import { chooseByHand, openWaiting } from '../session/rare-open.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
@@ -72,8 +79,6 @@ import { settledObserver } from './settled-observer.js';
 
 /* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
 const DISPLAY_TICK_MS = 250, PASS_STALE_MS = 8 * DISPLAY_TICK_MS;
-/* How far a press on a window's head must travel before it is a drag (a click never floats a window). */
-const DRAG_SLOP_PX = 5;
 /* The widgets the coach card hangs under (launcher.js: the icon row in town, the hunt bar in a hunt). */
 const COACH_HOSTS = '[data-hs-widget="launchers"], [data-hs-widget="hunt-topbar"]', SHORT_ROOM = 112;
 /* A phone's sheet stands this far above the action bar in a hunt (the phone's widgets keep 4 px from every edge, hud-widgets.js). */
@@ -98,8 +103,7 @@ const EXTRA_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu', 'pointerd
 export function mountShell(root, o) {
   const opts = o || {};
   const host = opts.host || window;
-  const doc = host.document;
-  const phoneMq = host.matchMedia(MOBILE_QUERY);
+  const doc = host.document, phoneMq = host.matchMedia(MOBILE_QUERY);
   const motionMq = host.matchMedia('(prefers-reduced-motion: reduce)');
   const reducedMotion = () => motionMq.matches;
 
@@ -118,16 +122,18 @@ export function mountShell(root, o) {
   const layer = shell.querySelector('[data-hs-layer]');
 
   const sizes = sizeStore(opts.character), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn), () => fightOn(opts));
-  const places = placeStore(() => ctx.peers()), keepPlace = (id) => { const at = wm.placedAt(id); if (at) places.write(id, at); };   // Chat, where the player put it
+  const places = placeStore(() => ctx.peers()), keepPlace = (id) => { const at = wm.placedAt(id); if (at || wm.keepsPlace(id)) places.write(id, at); };   // Chat, and under ?ui=iron the Inventory, where the player put it
   const wm = createWindowManager({
     windows: SHELL_WINDOWS,
     sizeOf: (id) => sizes.read(id), placeOf: (id) => places.read(id),
-    isPhone: () => phoneMq.matches,
+    isPhone: () => phoneMq.matches, iron: () => uiIron(doc),   // ?ui=iron (src/render/ui-skin.js): rows take their size class
+    leftDock: () => leftDockOf(shell, worldHud, DOCK_EDGE, DOCK_GAP),
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, byHand: handHeld, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
     keyable: (id) => pathShows(ctx.peers(), ctx.account)(id),   // read on a key press, after ctx is built below: one list of heroes, ctx.peers
+    stack: () => switchOn(ctx.peers(), STACK_WINDOWS),   // Settings Keep several windows open; off, one window at a time (Tyler 2026-12-20)
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
   const hud = createShellHud({ host, opts, wm, phoneMq }), focus = createWindowFocus({ doc, wm, layer, boxes: [shell, screen] });
@@ -138,17 +144,16 @@ export function mountShell(root, o) {
     account: opts.account || null,
     alerts: opts.alerts || null,
     goTo: opts.goTo || null,
-    isPhone: () => phoneMq.matches, reducedMotion,
+    isPhone: () => phoneMq.matches, reducedMotion, place: () => placeWidgets(),   // place: a widget that grew without a resize (the fight panel's fold, hud-room.js BAR_FOLD) asks for a pass
     now: () => host.performance.now(), passNow() { const at = host.performance.now(); if (passAt === null || !(at - passAt <= PASS_STALE_MS)) passAt = at; return passAt; }, // TR-9 (DISPLAY_TICK_MS)
     show(id) { if (hud.row(id)) hud.setVisible(id, true); else wm.open(id); },
   };
-
   ctx.menu = mountContextMenu(ctx, [shell, screen], () => menuProvidersOf(ctx));
 
   /* ── Windows, reconciled by id ── */
   function frame(row) {
     const el = doc.createElement('section');
-    el.className = 'hs-win is-' + row.object + (row.rise ? ' is-rise' : '');   // is-rise: over the bar in town when it needs the room (window-fit.js)
+    el.className = 'hs-win is-' + row.object + (row.rise ? ' is-rise' : '') + (row.size ? ' is-size-' + row.size : '');   // is-rise: over the bar in town when it needs the room; is-size-*: the size class under ?ui=iron (window-fit.js)
     el.setAttribute('data-hs-win', row.id);
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', row.label);
@@ -186,8 +191,8 @@ export function mountShell(root, o) {
       el.classList.toggle('is-leaving', p.leaving);
       el.classList.toggle('is-floating', !p.docked && !p.modal);
       el.classList.toggle('is-modal', !!p.modal);
-      el.classList.toggle('is-top', p.top);
-      el.style.zIndex = String(p.z);
+      el.classList.toggle('is-top', p.top); el.style.zIndex = String(p.z);
+      if (p.size) for (const z of ['s', 'm', 'r', 'l']) el.classList.toggle('is-size-' + z, p.size === z);   // ?ui=iron: a tab can draw at another size class (window-manager.js showsTab)
       el.style.width = p.width ? p.width + 'px' : '';
       el.style.height = p.height ? p.height + 'px' : '';
       el.classList.toggle('is-sized', !!p.height);
@@ -345,8 +350,8 @@ export function mountShell(root, o) {
     const hunting = fightOn(opts);
     const bars = phoneMq.matches ? [] : shown.filter((e) => hud.layoutOf(e.getAttribute('data-hs-widget')).anchor === 'bc').map(rel);
     /* ...and a docked desktop window starts under the hunt bar (hud-widgets.js keepClear); the phone's waits beside the sheet (clearOfDock). */
-    const keep = phoneMq.matches ? [] : shown.filter((e) => hud.row(e.getAttribute('data-hs-widget')).keepClear).map(rel);
-    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep } : null);   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
+    const keep = phoneMq.matches ? [] : shown.filter((e) => hud.row(e.getAttribute('data-hs-widget')).keepClear).map((e) => rel(clearPart(e)));
+    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
        Measured from its home column every time, so it comes back when the panel gets shorter. */
@@ -460,6 +465,7 @@ export function mountShell(root, o) {
     /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; then the party's away seat (town-poll.js). */
     for (const p of ctx.peers()) { settleDoneJob(p); landDoneTries(ctx.account, p); }
     if (ctx.character) settleAwaySeat(ctx.character);
+    if (ctx.character) (uiIron(doc) ? chooseByHand : openWaiting)(ctx.account, ctx.character);   // Rares open by hand where a seal is drawn (1510)
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];
       const el = render.patch && (row.layer === 'screen' ? screenHud : worldHud).querySelector('[data-hs-widget="' + row.id + '"]');
@@ -508,8 +514,8 @@ export function mountShell(root, o) {
     const t = e.target.closest('[data-hs-open],[data-hs-close],[data-hs-wreset]');
     if (!t) return;
     if (t.hasAttribute('data-hs-open')) { if (!again(e)) wm.toggle(t.getAttribute('data-hs-open')); }
-    else if (t.hasAttribute('data-hs-close')) wm.close(t.getAttribute('data-hs-close'));
-    else { hud.reset(); for (const r of wm.rows()) if (r.home) places.write(r.id, null); wm.goHome(); }
+    else if (t.hasAttribute('data-hs-close')) wm.dismiss(t.getAttribute('data-hs-close'));
+    else { hud.reset(); for (const r of wm.rows()) if (r.home || r.keepsPlace) places.write(r.id, null); wm.goHome(); }
   }
   /* A range reports on `input` (live), a checkbox on `change`: one write per gesture. */
   function onInput(e) {
@@ -524,33 +530,8 @@ export function mountShell(root, o) {
     }
   }
   function onKey(e) { if ((!ownsKey(e) || handHeld(e.target)) && focus.key(e, () => wm.handleKey(e))) e.preventDefault(); }
-  /* A press on a window raises it (z only: the dock never moves, window-manager.js slots); a press on
-     its head (desktop) drags it off the dock. The X is a button: its press raises nothing and drags
-     nothing, so the click lands on the same X and closes. */
-  function onPointerDown(e) {
-    const win = e.target.closest('.hs-win');
-    if (!win) return;
-    if (e.target.closest('[data-hs-close],[data-hs-back],[data-hs-help]')) return;
-    const id = win.getAttribute('data-hs-win');
-    wm.focus(id);
-    if (!phoneMq.matches && pressGrip(e, { wm, store: { write(i, s) { sizes.write(i, s); keepPlace(i); } }, host })) return;
-    const head = e.target.closest('[data-hs-drag]');
-    if (!head || e.button !== 0 || phoneMq.matches) return;
-    const b = shell.getBoundingClientRect(), r = win.getBoundingClientRect();
-    /* A modal (Configure action) is held wholly inside the World, so the manager takes its measured height. */
-    const h = wm.row(id).modal ? r.height : undefined;
-    const ox = e.clientX - r.left, oy = e.clientY - r.top;
-    /* A press that wanders under DRAG_SLOP_PX is a click, not a drag: it never floats the window. */
-    let dragging = false;
-    const move = (m) => {
-      if (!dragging && Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < DRAG_SLOP_PX) return;
-      dragging = true;
-      wm.float(id, { x: m.clientX - b.left - ox, y: m.clientY - b.top - oy, h });
-    };
-    const up = () => { if (dragging) keepPlace(id); host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); };
-    host.addEventListener('pointermove', move);
-    host.addEventListener('pointerup', up);
-  }
+  /* a press on a window raises it, and on its head drags it off the dock (./window-drag.js) */
+  function onPointerDown(e) { pressWindow(e, { wm, shell, host, phoneMq, sizes, keepPlace }); }
   function onSizeClass() { wm.resize(); hud.reload(); }
   function onResize() { paintWindows(); paintWidgets(); }
 

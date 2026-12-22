@@ -26,6 +26,11 @@
 //             just hunted, by the server's Levels, its Show opening that ground in Hunts. Never the gold press (it points, Hunt again stays),
 //             EXCEPT after a ground outgrown (audit 2026-11-19 L2: the card opened on a greyed Hunt again and this row sat under the sticky
 //             foot): Hunt again can't go, so the next ground is the press over every chore, the summary's foot carrying it as Go to <ground>
+//   work      OUT OF STAMINA, A JOB (Tyler 2026-12-21: "if they come back with zero stamina they can go gather/craft"; playtest loops 8 to 10
+//             quit on a return with nothing to do): a hunt that ended `stamina` while its hero stands idle in town without the stamina for a
+//             hunt (away-party.js rested). Town work uses none, so its press opens Work's Jobs list, the first row and the gold press ahead of the
+//             chores: Hunt again would stop within minutes (under 30 min back), or be refused with none. The away card's own press says the same
+//             (away-party.js nextOf `work`)
 //   tower     THE BURNING TOWER'S FIRST CLIMB (session/tower-sections.js towerWaits): from its Level until the hero has cleared a floor, after the chores,
 //             its press opening the Tower's Climb tab. Never for a seat its leader moves, nor a hero with no stamina for it
 //   again     Hunt again, the summary's own press
@@ -46,13 +51,12 @@ import { spareOf } from './loot-for.js';
 import { nextBuyOf } from './next-buy.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { THE_PATH } from '../data/the-path.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { moveStorageMany } from '../session/storage-intents.js';
 import { huntOf, sessionModeOfHunt, huntBestsOf, serverNowOf } from '../session/hunt-sections.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { partyMembershipOf } from '../session/party-sections.js';
+import { partyMembershipOf, assignmentOf } from '../session/party-sections.js';
 import { towerWaits } from '../session/tower-sections.js';
 import { rested } from './away-party.js';
 import { recruitsOf } from '../session/recruit-sections.js';
@@ -95,10 +99,7 @@ function pressPays(bag, first, terms) {
 const lessSpent = (store, spent) => (store && spent > 0 ? { ...store, left: Math.max(0, store.left - spent) } : store);
 /** @typedef {Map<string, number>} Bids  item id to the shop's bid (gold per unit) */
 
-
-/* THE PATH'S OWN LINE for the first Level 5 (src/data/the-path.js first_level_5, designer D-1): the end card says it word for word when it is
-   that moment, the Mill Cellar outgrown with the recruits ready; any later outgrown ground with the press still waiting says the summary's line. */
-const FIRST_LEVEL_5 = THE_PATH.find((r) => r.id === 'first_level_5');
+/* THE RECRUIT ROW says the recruits' Level as a fact (critic iron-play P1-4: the Path's two sentences stood under it); the Path's line stays the coach's. */
 
 /* THE RECRUITS this account's one hero has earned (Tyler RD-Q6 a; the server's `recruits` section, recruit-sections.js), with the outgrown
    ground's name: { name, ground, count, level, first }, or null when the server offers no press ready now. */
@@ -122,7 +123,7 @@ function crewOf(cs) {
  *           store?: {limit:number, left:number, goods:Set<string>}|null, spent?: number,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
- *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean,
+ *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean, work?: boolean,
  *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
  *           spare?: {lines:{item:string,qty:number}[]}|null, side?: {id:string, words:string}[]|null }} o
  *        spare: Sell spare gear's sale (loot-for.js spareOf);
@@ -132,6 +133,7 @@ function crewOf(cs) {
  *        needs: what the House's next steps name (bag-model.js upgradeNeeds), which no junk sale takes; sold: the junk this card's sale took with no plan;
  *        free: the hunt's mode takes nothing for a death (the Tower), so no Bless step; ground: the next ground (nextGroundFrom) and the Levels it was read for;
  *        outgrown: the hunt ended `outgrown` (hunt-grounds.js endsAtLevel), so it has no Hunt again and the next ground is the press;
+ *        work: the hunt ended `stamina` and the hero stands idle without the stamina for a hunt, so a job in town is the press;
  *        party: the account still has heroes to make when a ground is outgrown (the Path's first_level_5, designer D-1): Build your party is
  *        the press, and the next ground stays as the second, "Go on alone";
  *        led: the hero sits in a party it does not lead (its leader picks the hunt);
@@ -148,6 +150,9 @@ export function townSteps(o) {
     if (step.count > 0) out.push(Object.assign(step, { done: false }));
     else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: step.doneTitle || did.get(step.id) || step.title, words: '' }));
   };
+  /* work: out of stamina and idle, a job in town, FIRST and the gold press, ahead of the chores (an outgrown ground's rule, audit 2026-11-19 L2:
+     with Hunt again spent, the chores' gold row lay under the sticky foot; the local world at 1440x900, 2026-12-21: a fourth row is under the fold) */
+  if (o && o.work) out.push({ id: 'work', count: 1, done: false, title: t('summary.job_title'), words: t('summary.job_words'), verb: t('summary.job_go'), icon: null, glyph: 'uiPickaxe', place: { kind: 'job' } });
   /* equip: the plan's picks, ONE delta */
   const plan = o && o.plan;
   const picks = plan && Array.isArray(plan.picks) ? plan.picks : [];
@@ -219,19 +224,18 @@ export function townSteps(o) {
   add({ id: 'bless', count: offer ? missing.length : 0, title: b && b.tiers.length === 1 ? t('summary.bless_none') : t('summary.bless_n', { names: listWords(missing.map((x) => ROMAN[x.tier] || String(x.tier))) }),
     /* one Blessing's row reads as a state, so once it is on it says the new one, never the one it was pressed in (QA pass 9: "Not blessed · Done") */
     doneTitle: b && b.tiers.length === 1 && !missing.length ? t('summary.bless_on') : '',
-    words: !offer ? '' : [does, price].filter(Boolean).join(' '),
+    /* the price is the row's fact; what a Blessing does is its hover (critic iron-play P1-4: three sentences under one row) */
+    words: !offer ? '' : price, tip: offer ? does : '',
     verb: t('summary.bless'), icon: null, tiers: missing.map((x) => x.tier), cost });
   /* RECRUIT YOUR PARTY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): a ground outgrown while the server offers the recruit press.
      The press opens All characters, where ONE press makes the recruits (windows/recruits-pane.js); the next ground stays, "Go on alone" */
   const crew = o && Number.isInteger(o.crew) ? o.crew : 1;
   const party = o && o.outgrown && o.party && o.party.count > 0 && crew < 2 ? o.party : null;
   if (party) {
-    const first = FIRST_LEVEL_5 && party.first;
     /* a short title and the line as its words, so the gold press never squeezes a two-sentence title (art review 2026-11-21 #5); the
        Characters press's own glyph, never the Bless shield a step without one borrows (#6) */
     out.push({ id: 'party', count: party.count, done: false, title: t('summary.party_title', { count: party.count }),
-      words: first ? FIRST_LEVEL_5.line.replace('{Name}', party.name)
-        : t('summary.party_line', { name: party.name, ground: party.ground, count: party.count, level: party.level }),
+      words: t('summary.party_line', { level: party.level }),
       verb: t('summary.party_go'), icon: null, glyph: 'navProfile', place: { kind: 'recruits' } });
   }
   /* ground: the step up the Hunts list recommends, after the chores and before the buy; it points, so never the gold press */
@@ -272,7 +276,8 @@ export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
   return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
-    outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs), needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
+    outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs),
+    work: !!h && h.ended && h.endReason === 'stamina' && !rested(cs) && assignmentOf(cs).kind === 'idle', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
 
 /* THE CARD A HERO'S FREE BLESSING IS SAID ON TODAY (critic 1 F20): hero -> { day, card }, this page's memory (display only; a reload says it once more). */

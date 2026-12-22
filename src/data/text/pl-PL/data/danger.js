@@ -45,7 +45,7 @@ export const DANGER = {
   'Slate Hand': 'Łupkowa Dłoń',
   '+{pct}% damage while an enemy is casting': '+{pct}% obrażeń, gdy wróg rzuca czar',
   'Behind the Bar': 'Za Szynkwasem',
-  '+{pct}% healing while you\'re below #% health': '+{pct}% leczenia, gdy masz poniżej #% zdrowia',
+  '+{pct}% healing while below #% health': '+{pct}% leczenia przy zdrowiu poniżej #%',
   'Banked Coals': 'Przysypany Żar',
   '+{pct}% spell damage below #% mana': '+{pct}% obrażeń zaklęć poniżej #% many',
   Numbed: 'Zdrętwienie',

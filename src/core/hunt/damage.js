@@ -38,7 +38,7 @@ import { makeEvent } from './events.js';
 import { roleOf, elementOn, inRange, peel, engaged } from './targeting.js';
 import { fallen } from './pull-cycle.js';
 import { shareKillXp } from './xp-share.js';
-import { payBasic, shotLine, ownShotLine } from './abilities.js';
+import { payBasic, shotLine } from './abilities.js';
 import { slotsFor, shotPasses, attackOrder, bestAim, footprintOf, inFootprint, itemRow, DEFAULT_ATTACK_ROW } from './conditions.js';
 import { shootsItem } from '../../data/hunt-roles.js';
 import { mitigate, mitigationOf, NO_MITIGATION } from '../mitigation.js';
@@ -56,7 +56,7 @@ import { stepsOn, blowAmount, manaOn } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { AMOUNT } from '../../data/amount.js';
 import { isEnemy, isAlly, isHero, isMonster } from './sides.js';
-import { queueOn, reactorsOf } from './react-queue.js';
+import { queueOn, reactorsOf, reactsOn } from './react-queue.js';
 import { nearFall } from './talent-rows.js';
 import { leechOn } from './imbue-leech.js';
 import { shotCredit, noteShot } from './signature-costs.js';
@@ -305,6 +305,16 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   return r;
 }
 
+/* A CRIT ON THE SCALE is averaged into every blow (amount.js), so no blow ever says it was one. A hero whose rows react to a crit counts
+   its chance up instead, on its cooldowns ('~n:crit', permille, persisted with them so a settle cut keeps it): every whole 1,000 is one
+   crit's moment. No dice, and a hero without such a row counts nothing, so every other hunt plays as it played. */
+function critDue(inst, u) {
+  if (!stepsOn(inst) || inst.reacting || !(u.critPm > 0) || !reactsOn(u, 'crit')) return false;
+  const at = u.cds && Number.isInteger(u.cds['~n:crit']) ? u.cds['~n:crit'] : 0, sum = at + Math.min(1000, u.critPm);
+  u.cds = Object.assign({}, u.cds || {}, { '~n:crit': sum % 1000 });
+  return sum >= 1000;
+}
+
 /* THE MOMENTS A HERO'S REACTIONS READ (react-queue.js), from one landed blow: the dealer's hit, crit and kill (a tick or an exact piece
    is no hit; a kill says what the blow had past the HP it took), the target's hit taken (from beside it: melee), an ally hit by a
    monster, a hero falling across its near-fall line (talent-rows.js nearFall), a shell broken (its caster's), and a monster's blow a
@@ -314,7 +324,7 @@ function noteMoments(inst, source, target, before, r, ability, crit, brokeBy, sh
   const blow = !(ability && ability.dot);
   if (isHero(source)) {
     if (blow && r.dmg > 0) queueOn(inst, source, 'hit', { t: target, dmg: r.dmg, ability: id });
-    if (blow && crit && r.dmg > 0) queueOn(inst, source, 'crit', { t: target, dmg: r.dmg, ability: id });
+    if (blow && r.dmg > 0 && (crit || critDue(inst, source))) queueOn(inst, source, 'crit', { t: target, dmg: r.dmg, ability: id });
     if (r.killed && isMonster(target)) queueOn(inst, source, 'kill', { t: target, over: r.over || 0, ability: id });
   }
   /* (lane/signatures-batch-4) the breaking blow's dealer rides the moment (`src`): a status lands on the monster that broke it, Thrower's Ring */
@@ -505,9 +515,9 @@ const shotWait = (l) => (l.why === 'gold_short' || l.why === 'level' ? l.why : '
 /* The attack slot a hero's swing takes now: { pick: { ammo (an item id, or null =
    nothing to pay), price (the item the blow is priced with: blow above), size, aim,
    mana? + magicXpMult? (a caster's basic) }, rule, mask, label } or null. An item slot
-   is a shooter's; one with no stock or no aim falls back to the next. THE ORDER (Andy #63; conditions.js
-   attackOrder): a bar slot with conditions, then the worn ammo, then the bar's other ammo, each first on
-   what the hero carries (`own`), and only then, in the same order, from the store. */
+   is a shooter's; one with no stock or no aim falls back to the next. THE ORDER (conditions.js attackOrder):
+   a bar slot with conditions, then the bar's other ammo, then the worn ammo, each on what the hero carries
+   of it and then its store partner before the next row is tried. */
 function pickShot(inst, u, h, t, sc) {
   const row = roleOf(u);
   if (!row) return null;
@@ -515,7 +525,7 @@ function pickShot(inst, u, h, t, sc) {
   /* OUT OF GOLD FOR THE BASIC ENDS THE HUNT (Tyler 10-14): when nothing carried can shoot and the purse cannot buy
      the worn ammo's store shot, the swing the hero would take cannot be paid (goldOut), unless another row can. */
   let wornShort = false;
-  const got = shotPasses(inst, u, h, rows, (own) => (slot, cx) => {
+  const got = shotPasses(inst, u, h, rows, (slot, cx) => {
     const id = slot.action.id;
     if (id === 'loaded') {
       /* THE YARD'S BASIC (training.js trainingBasic): free, whatever the hero carries; no mana, no shot. */
@@ -532,10 +542,10 @@ function pickShot(inst, u, h, t, sc) {
       const fits = !!h && !!h.ammo && shootsItem(u.role, itemRow(h, h.ammo));
       /* A bow or crossbow with nothing it can loose loaded has no shot: no swing (the lane waits, no_stock). */
       if (shoots && !fits) return { why: 'no_stock' };
-      /* The worn ammo's own shot, or (the second pass) its store partner; neither: the next row. */
-      const w = shoots ? (own ? ownShotLine(h, h.ammo) : shotLine(h, h.ammo)) : null;
+      /* The worn ammo's own shot, else its store partner; neither: the next row. */
+      const w = shoots ? shotLine(h, h.ammo) : null;
       if (w && (!w.id || w.why)) {
-        if (!own && w.why === 'gold_short') wornShort = true;
+        if (w.why === 'gold_short') wornShort = true;
         return { why: shotWait(w) };
       }
       return { ammo: shoots ? h.ammo : null, price: shoots ? h.ammo : undefined, size: 1, aim: t };
@@ -545,7 +555,7 @@ function pickShot(inst, u, h, t, sc) {
     /* AN ITEM THE WORN WEAPON CANNOT SHOOT IS NO SHOT (Andy 2026-10-23): the slot is passed over and the next
        one fires. A bow loosed Copper Whetstones (Melee ammo), one a shot, from a slot ahead of its arrows. */
     if (!shootsItem(u.role, itemRow(h, id))) return null;
-    const l = own ? ownShotLine(h, id) : shotLine(h, id);
+    const l = shotLine(h, id);
     if (!l.id || l.why) return { why: shotWait(l) };
     const size = footprintOf(slot, h);
     /* A ONE-TARGET item shoots the swing's own target, as the loaded ammo does (a pull's first shot at a pack

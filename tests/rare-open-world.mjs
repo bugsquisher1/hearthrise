@@ -1,0 +1,162 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/rare-open-world.mjs — RARES OPENED BY HAND, PLAYED: THE REAL GAME UNDER ?ui=iron, NO PRODUCTION.
+//
+//   node tests/rare-open-world.mjs [--shots DIR] [--viewport 1366x768]     exit 0 green, 1 red, 2 harness
+//
+// Owner 2026-12-22: Rares open by hand by default, wait in one square with their count, or Auto Open. tools/qa/local-world.mjs plays the real
+// play.html and engine on the replayed chain, in this process's own database. The finds are planted there (a Rare is one in 15 hours), in the
+// words 1510-rare-open.sql's trigger gives a hunt's own. A manual tool as end-card-world.mjs is (tests/guards-unregistered.json); the rules
+// are proven in CI by tests/rare-open-db.mjs (the server) and tests/rare-open-client.mjs.
+//   RW-1  the first page that draws the seal writes the default: this account opens by hand
+//   RW-2  the Hunt Report stands on the seal, the square counts what waits, and no word on the page names an unopened Rare
+//   RW-3  Break Seal opens ONE, the oldest; the sheet names it and the count falls by one
+//   RW-4  Equip puts it on the hero named; the server holds it worn
+//   RW-5  Auto Open opens what waits and is the server's after a reload
+//   RW-6  with the switch off the page opens what waits, so the same account sees every Rare as it always did
+//   RW-8  a Rare opens with a hunt on, and the hunt goes on
+//   RW-9  the return card shows the seal and its count, never the Rare's name, and its press opens the report on the seal
+//   RW-10 a Rare goes into Storage from the Hunt Report during a hunt, stands there after a reload, and comes out from the Storage window
+//   RW-7  no console error, nothing left the machine
+// mutant-anchors: none — a manual walk of the real game; the rules are mutation-proven in tests/rare-open-db.mjs
+// ════════════════════════════════════════════════════════════════════════
+import { resolve as resolvePath } from 'node:path';
+import { openWorld } from '../tools/qa/local-world.mjs';
+
+const args = process.argv.slice(2);
+const arg = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
+const shots = arg('--shots') ? resolvePath(arg('--shots')) : null;
+const [width, height] = (arg('--viewport') || '1366x768').split('x').map(Number);
+const fails = [];
+const step = (name, ok, got) => { console.log((ok ? '  ok   ' : '  RED  ') + name + (ok ? '' : ' -- ' + String(got).slice(0, 600))); if (!ok) fails.push(name); };
+const WIN = '[data-hs-win="hunt-summary"]';
+const FINDS = [['hunter_necklace', 'necklace'], ['leather_boots', 'boots'], ['bronze_sword', 'weapon']];
+
+const world = await openWorld({ tickMs: false });
+let code = 0;
+try {
+  const sql = async (q, a) => (await world.db.query(q, a || [])).rows;
+  const p = await world.play({ account: 'opener', viewport: { width, height }, shots });
+  await p.createHero('Sella');
+  const uid = (await sql('select id from auth.users where email = $1', [p.email]))[0].id;
+  const section = async () => (await sql("select public.hr_state_of($1, 0)->'pieces' as s", [uid]))[0].s;
+  const enter = async (query) => {
+    await p.page.goto(world.url + query, { waitUntil: 'load' });
+    await p.page.waitForSelector('[data-app="play"], .hs-launchers', { timeout: 60000 });
+    if (await p.page.$('[data-app="play"]')) await p.page.click('[data-app="play"]');
+    await p.page.waitForSelector('.hs-launchers', { timeout: 60000 });
+    await p.page.waitForTimeout(1500);
+  };
+  const open = async () => { if (!(await p.page.$(WIN))) await p.page.keyboard.press('l'); await p.page.waitForSelector(WIN + ' .hsum-card.is-on', { timeout: 20000 }); await p.page.waitForTimeout(1200); };
+  const press = (sel) => p.page.click(WIN + ' ' + sel);
+
+  await p.enterHunt('mill_cellar');
+  const last = 'select id, instance_id, end_reason, ended_at from public.hunt_sessions where user_id = $1 order by entered_at desc limit 1';
+  let s = (await sql(last, [uid]))[0];
+  for (let i = 0; i < 12 && !s.ended_at; i++) { await world.skip(5); s = (await sql(last, [uid]))[0]; }
+  step('CONTROL the first hunt ended', !!s.ended_at, JSON.stringify(s));
+  /* the rest of the company, so the stage holds four */
+  await p.page.waitForSelector(WIN + ' [data-hs-act="next-ground"]', { timeout: 60000 });
+  await press('[data-hs-act="next-ground"]');
+  await p.page.click('[data-hs-win="characters"] [data-hs-act="recruit-go"]', { timeout: 20000 });
+  await p.page.waitForTimeout(3000);
+
+  await enter('?ui=iron');
+  step('RW-1 the default is written: this account opens by hand', (await section()).auto_open === false, JSON.stringify(await section()));
+  const trait = (await sql('select trait_id from public.hr_piece_traits limit 1').catch(() => []))[0];
+  const id = trait ? trait.trait_id : 'early';
+  for (const [i, [base, slot]] of FINDS.entries()) {
+    await sql(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, session_id, kill_unit, at_ms, unopened)
+      values ($1, 0, $2, $3, 5, $4, $5::jsonb, 'mill_cellar', 1, 1, $6, $7, $8, $9, true)`,
+    [uid, base, slot, i === 1 ? 'very_rare' : 'rare', JSON.stringify([{ id, rank: 1 }].concat(i === 1 ? [{ id: 'ledge_footing', rank: 1 }] : [])), s.instance_id, s.id, 900 + i, Date.now() - 60000 + i * 1000]);
+  }
+  await enter('?ui=iron');
+  await open();
+  const text = () => p.page.evaluate((w) => document.querySelector(w).innerText + ' ' + [...document.querySelectorAll(w + ' [title]')].map((e) => e.title).join(' '), WIN);
+  const count = () => p.page.evaluate((w) => { const b = document.querySelector(w + ' .rr-square'); return b.hidden ? 0 : Number(b.querySelector('.n').textContent || 1); }, WIN);
+  step('RW-2 one square, three waiting', (await count()) === 3, await count());
+  const said = await p.page.evaluate(() => document.body.innerText);
+  step('RW-2 ...and nothing on the page names one', !/Bronze Platelegs|Leather Boots|Bronze Sword/i.test((await text()) + said), said);
+  const shut = (await section()).pieces;
+  step('RW-2 ...nor does the server say what one is', shut.length === 3 && shut.every((x) => x.unopened === true && !('base' in x) && !('traits' in x) && !('sell' in x)), JSON.stringify(shut));
+  await p.shot('rare-sealed');
+  await press('.rr-break');
+  await p.page.waitForTimeout(700); await p.shot('rare-breaking');
+  await p.page.waitForTimeout(1800);
+  const sec = await section();
+  step('RW-3 one press opened the oldest alone', sec.pieces.filter((x) => x.unopened).length === 2 && sec.pieces.some((x) => x.base === FINDS[0][0] && x.unopened !== true) && (await count()) === 2, JSON.stringify(sec));
+  await p.shot('rare-open');
+  if (process.env.HR_BOXES) console.log(await p.page.evaluate((w) => ['.hs-win-body','.rr-cols','.rr','.rr-sheet','.rr-bar','.rr-heroes','.rr-ledge','.rr-facts','.hsum-foot','.hsum-actions'].map((q) => { const e = document.querySelector(w + ' ' + q); if (!e) return q + ' -'; const r = e.getBoundingClientRect(); return q + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' sh' + e.scrollHeight + ' ch' + e.clientHeight; }).join('\n'), WIN));
+  await press('.rr-facts [data-hs-act="rare-wear"]:not([hidden]):not([disabled])').catch(() => {});
+  await p.page.waitForTimeout(1500);
+  const worn = (await section()).pieces.find((x) => x.base === FINDS[0][0]).worn;
+  step('RW-4 Equip put it on', !!worn, JSON.stringify(worn));
+  await p.shot('rare-worn');
+  await press('.rr-auto');
+  await p.page.waitForTimeout(1500);
+  await p.shot('rare-auto');
+  await enter('?ui=iron');
+  const after = await section();
+  step('RW-5 Auto Open opened what waited and is remembered', after.auto_open === true && !after.pieces.some((x) => x.unopened), JSON.stringify(after));
+  await open();
+  await p.shot('rare-none-waiting');
+  await sql('update public.trait_pieces set unopened = true where user_id = $1 and base = $2', [uid, FINDS[2][0]]);
+  await enter('?ui=off');
+  await p.page.waitForTimeout(1500);
+  await open();
+  step('RW-6 with the switch off what waits is opened, and the card names every Rare, and has no seal', /Bronze Sword/i.test(await text()) && !(await p.page.$('.rr')), await text());
+  await p.shot('rare-switch-off');
+  /* a hunt open, by hand again: what waits opens there as it does in town */
+  await enter('?ui=iron');
+  await open();
+  await press('.rr-auto');
+  await p.page.waitForTimeout(1200);
+  await sql('update public.trait_pieces set unopened = true where user_id = $1 and base = $2', [uid, FINDS[1][0]]);
+  await enter('?ui=iron');
+  await p.enterHunt('millrace_sewer');
+  await p.page.waitForTimeout(2500);
+  await open();
+  await p.shot('rare-in-hunt');
+  await press('.rr-break');
+  await p.page.waitForTimeout(2500);
+  const going = (await sql(last, [uid]))[0];
+  step('RW-8 opened with the hunt on, and the hunt goes on', (await section()).pieces.every((x) => !x.unopened) && !going.ended_at, JSON.stringify([await section(), going]));
+  await p.shot('rare-in-hunt-open');
+  const kept = async () => (await section()).pieces.filter((x) => x.stored === true).map((x) => x.base).join();
+  await press('.rr-store');
+  await p.page.waitForTimeout(1500);
+  step('RW-10 Deposit in the hunt', (await kept()) === FINDS[1][0], JSON.stringify(await section()));
+  await p.shot('rare-stored');
+  await enter('?ui=iron');
+  await p.page.keyboard.press('t');
+  const BANK = '[data-hs-win="storage"] [data-side="bank"] [data-piece]';
+  await p.page.waitForSelector(BANK, { timeout: 20000 });
+  await p.page.waitForTimeout(800);
+  await p.shot('rare-in-storage');
+  step('RW-10 ...where the hunt\'s note says a Rare still moves', /Only Rares can be moved during a hunt/.test(await p.page.evaluate(() => document.querySelector('[data-hs-win="storage"]').innerText)));
+  await p.page.click(BANK);
+  await p.page.waitForTimeout(1500);
+  step('RW-10 ...and Withdraw from the Storage window', (await kept()) === '' && !(await p.page.$(BANK)), JSON.stringify(await section()));
+  if (process.env.HR_BOXES) console.log(await p.page.evaluate((w) => [...document.querySelectorAll(w + ' .rr-left > *')].filter((e) => e.offsetHeight).map((e) => e.className + ' ' + e.offsetHeight + ' ' + e.innerHTML.slice(0, 90)).join('\n'), WIN));
+
+  /* the page closed while the hunt runs on, and the return card: the seal and its count, never the name */
+  await sql('update public.trait_pieces set unopened = true, session_id = $2, at_ms = $3 where user_id = $1 and base = $4', [uid, going.id, Date.now(), FINDS[2][0]]);
+  await p.page.goto('about:blank');
+  await world.skip(60, { away: true });
+  await enter('?ui=iron');
+  const AWAY = '[data-hs-win="away"]';
+  await p.page.waitForSelector(AWAY + ' .rr-square', { timeout: 20000 });
+  await p.page.waitForTimeout(1500);
+  const told = await p.page.evaluate((w) => document.querySelector(w).innerText, AWAY);
+  await p.shot('rare-return-card');
+  step('RW-9 the return card shows the seal and names nothing', /Rare Seal/i.test(told) && !/Bronze Sword/i.test(told), told);
+  await p.page.click(AWAY + ' button[data-hs-act="rare-square"]:not(.rr-square)');
+  await p.page.waitForSelector(WIN + ' .rr-break:not([hidden])', { timeout: 20000 });
+  step('RW-9 its press opens the Hunt Report on the seal', true);
+
+  step('RW-7 no console error, nothing left the machine', !p.errors.length && !p.offsite.length, JSON.stringify([p.errors, p.offsite]));
+} catch (e) { console.error('rare-open-world: HARNESS ' + (e && e.stack || e)); code = 2; }
+await world.close();
+code = code || (fails.length ? 1 : 0);
+console.log(code === 2 ? 'rare-open-world: HARNESS' : code ? 'rare-open-world: RED, ' + fails.length + ' step(s)' : 'rare-open-world: opened by hand, one square, Auto Open remembered, the old card unchanged');
+process.exit(code);

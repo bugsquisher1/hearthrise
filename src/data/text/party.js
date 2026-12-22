@@ -10,20 +10,25 @@ export const PARTY_TEXT = Object.freeze({
   a_member: 'A party member',
   /* ON A DANGER SCALE GROUND (every open ground): a party's bonus is the deeper hold, and depth pays each hero more (12-targets C-6) */
   /* a party's edge on the scale is the depth it holds (12-targets C-6, measured: tests/party-pay.mjs) */
-  depth_pay: 'A party hunts deeper in {place}, so each of you gets more XP and gold.',
+  /* a label and its value, the why in its tooltip (iron play-test P1-4: "...so each of you gets more XP and gold.") */
+  depth_label: 'Party Bonus',
+  depth_pay: 'Higher Depth in {place}',
+  depth_tip: 'A party holds a higher Depth than one hero alone, and each hero earns more XP and gold there.',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */
   leader_mark: 'Party leader',
+  details: 'Party Details',
+  show_hero: 'Show {name}',
   /* a lone first hero's seats to come (party-panel.js recruitRows): dim until the server's Level, then lit */
   recruit_at: { one: '{count} recruit joins at Level {n}', other: '{count} recruits join at Level {n}' },
   recruit_ready: { one: '{count} recruit is ready in town', other: '{count} recruits are ready in town' },
-  lead_words: '{name} leads. The leader walks in front and picks the hunt.',
+  lead_words: 'Party Leader: {name}',
   kick_ask: 'Remove {name} from the party?',
   /* Leave party's first press (widgets/party-panel.js leaveOrDisband): the second leaves */
   leave_ask: 'Leave the party?',
   kicked: '{name} was removed from the party',
   lead_pin: 'Lead',
-  lead_unpin: 'Let the front lead',
+  lead_unpin: 'Reset Leader',
   lead_pinned: 'The party has a new leader',
   /* the leader handed the lead to another seat, a friend's included (1207-party-lead-give.sql) */
   lead_given: 'Lead handed over',
@@ -45,19 +50,20 @@ export const PARTY_TEXT = Object.freeze({
   invite_room: 'Invite sent to {name}. {room} step out to make room when they join.',
   invite_room_one: 'Invite sent to {name}. {room} steps out to make room when they join.',
   /* the Party window of a full party whose own heroes can make room, before an invite goes out */
-  invite_full: 'Your party is full. Your newest heroes step out when a friend joins.',
+  invite_full: 'Party full. A joining friend replaces the newest hero.',
   invite_hunting: 'Party out hunting',
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
-  rule_read: 'Out of stamina or supplies ({name} picks)',
+  rule_read: 'Out of Stamina or Supplies (Set by {name})',
   /* the rule's other ends, in the seat and summary words (gold_out, rule, outgrown: hunt-sessions.js "All come home answers"), then the
      ends that send only that hero home under either line (LEAVES_ALONE, ENDS_ALONE) */
   rule_tip: 'The same choice applies when a hero is down to the gold they wanted to keep, hits a stop rule or gets too strong for the ground. A hero who leaves, dies or fills their bag goes home alone.',
   /* ONE PRESS BRINGS THE ACCOUNT'S OWN HEROES HOME (src/shell/widgets/party-leave.js, PRIORITY_BOARD 2026-12-11 item 4): under the switch,
      by how many of this account's heroes hunt the party's hunt; the first press arms it */
-  leave_own_both: 'Leave, both',
-  leave_own_three: 'Leave, all three',
-  leave_own_four: 'Leave, all four',
+  /* one word per action (iron play-test P2-17): the top bar's Leave Hunt, with how many own heroes go */
+  leave_own_both: 'Leave Hunt (Both)',
+  leave_own_three: 'Leave Hunt (All 3)',
+  leave_own_four: 'Leave Hunt (All 4)',
   leave_own_arm: 'Press again to confirm',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',
@@ -77,7 +83,7 @@ export const PARTY_TEXT = Object.freeze({
   split_bold: '{name} will lead, so everyone hunts at Bold Risk, where heroes can die.',
   split_go: 'Invite all',
   /* the top bar's Invite all (character-strip.js): what it does, its press under way, and the second press a Bold leader asks for */
-  invite_all_title: 'Put all your heroes in one party',
+  invite_all_title: 'Invite every hero on the account',
   invite_all_going: 'Inviting…',
   invite_all_again: 'Press “Invite all” again to go.',
   split_going: 'They are walking home to meet up. Then they go back out together.',
@@ -90,12 +96,11 @@ export const PARTY_TEXT = Object.freeze({
   seat_home: 'Back in town',
   /* a full bag is that hero's own end, never the party's (lane/bag-full-party): "Wren: Bag full · The rest hunt on" */
   seat_bag: 'Bag full',
-  seat_end_rest: '{member}: {why}. The rest hunt on.',
+  seat_end_rest: '{member}: {why}. The party continues hunting.',
   seat_end_alone: '{member}: {why}. {name} hunts on alone.',
   /* THE INVITES OUT (R-27): a party of one that has asked is waiting, not alone */
-  invited_wait: 'You invited {names}. Waiting for an answer.',
-  invited_more: 'Pick a hunt, then press Enter with party. Still waiting on {names}.',
+  invited_wait: 'Invited: {names} · Awaiting Reply',
+  invited_more: 'Invited: {names} · Hunt: Not Selected',
   /* the Targeted tag's tooltip (targeting.js: no threat meter; shooters.js: a shooter aims at the farthest hero) */
   targeted_why: 'A monster is attacking this hero. It stays on them until they fall, someone hits it, or the tank uses Challenge. Shooters aim at the hero standing farthest away.',
-  you_tag: '(you)',
 });

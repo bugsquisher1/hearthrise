@@ -22,6 +22,16 @@ export function huntPlayOf(groundId) {
   return { monsters: hallTable(groundId, MONSTERS) || groundDropsOn(groundId, MONSTERS) };
 }
 
+/* THE ROWS A SWING'S LOOT READS (combat-sim.js rewardSwing): the play's, or the instance's own table `rows` when it hands one (a drop-table
+   fixture, tests/hunt-core/fixtures/play-ground.mjs) with the ground's own rows joined to ITS monsters. Since every open ground carries its
+   sealed cache (1438) the play's table won over a fixture's edit (drop-tables' fresh-hero mutants escaped). An empty or absent table, or the
+   catalogue itself, reads exactly what it always read; the fight's own rows stay the play's. */
+export function lootRowsOf(groundId, play, rows) {
+  const own = !!rows && rows !== MONSTERS && typeof rows === 'object' && Object.keys(rows).length > 0;
+  if (!own || runRulesOf(groundId) || hallTable(groundId, MONSTERS)) return play.monsters || rows;
+  return groundDropsOn(groundId, rows) || rows;
+}
+
 /* A GROUND'S OWN DROP ROWS (src/data/hunt-grounds.js `drops`: the Catacombs' wings, src/data/catacomb-wings.js; lane/r10-more-grounds): every
    monster that stands on the ground carries them after its own rows, so no earlier draw on the seeded stream moves (loot-bands.js), through the
    instance's one door to a monster row. Null for a ground with none, so every other hunt reads exactly what it always read. The unscaled

@@ -69,9 +69,36 @@ const REROLL_WORDS = Object.freeze({
   insufficient_gold: 'Not enough gold',
 });
 
+const RARE_OPEN_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', pieces_dark: 'Rares Cannot Be Opened Now', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found',
+  bad_value: 'Auto-open Seals Did Not Change', bad_intent: 'The Rare Did Not Open' });
+/* A Rare into Storage or out of it (1512-rare-storage.sql; src/session/piece-intents.js storePieces) */
+const RARE_STORE_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', piece_worn: 'Unequip It First', piece_escrowed: 'In Use or Listed for Sale',
+  piece_sealed: 'Break Its Seal First', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found', bad_pieces: 'The Rare Did Not Move', bad_value: 'The Rare Did Not Move',
+  bad_intent: 'The Rare Did Not Move' });
+/* A ground's cache (1438-ground-caches.sql, src/session/ground-caches.js): the open, the pick and the planned stack */
+const CACHE_WORDS = Object.freeze({
+  not_open: 'You can\'t open caches yet.',
+  hunt_open: 'You can open caches after the hunt.',
+  unknown_cache: 'That isn\'t a cache.',
+  no_cache: 'You don\'t have that cache any more.',
+  offer_open: 'Keep one thing from your open cache first.',
+  no_offer: 'You already picked from that cache.',
+  not_offered: 'Pick one of the things shown.',
+  cache_day_cap: 'You\'ve opened all the caches you can today.',
+  no_plan: 'Pick how to open this cache first.',
+  pieces_dark: 'You can\'t take Rare pieces right now. Pick one of the other rewards.',
+  bad_quote: 'I couldn\'t get the price. Try again.',
+  quote_changed: 'The price changed. Check it again.',
+  insufficient_gold: 'Not enough gold',
+});
+
 /* A code that reads better for the verb the engine refused (its answer echoes `verb`): verb -> code -> line, checked
    before REFUSAL_WORDS. Gear is changed in town (equip.js refuses an equip while the hero's hunt is open). */
 export const REFUSAL_VERB_WORDS = Object.freeze({
+  /* opening a Rare, and Auto Open (1510-rare-open.sql; src/session/rare-open.js) */
+  piece_open: RARE_OPEN_WORDS,
+  piece_auto_open: RARE_OPEN_WORDS,
+  piece_store: RARE_STORE_WORDS,
   market_list: MARKET_WORDS,
   market_cancel: MARKET_WORDS,
   market_buy: MARKET_WORDS,
@@ -115,6 +142,9 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   /* The Trait reroll (1368-trait-reroll.sql, src/session/trait-reroll.js): the paid press and the pick */
   trait_reroll: REROLL_WORDS,
   reroll_pick: REROLL_WORDS,
+  cache_open: CACHE_WORDS,
+  cache_pick: CACHE_WORDS,
+  cache_open_many: CACHE_WORDS,
   /* One share of the party's guide (1369-party-guide.sql hr_guide_hire, src/session/party-guide.js) */
   guide_hire: Object.freeze({
     not_open: 'Party guides aren\'t open yet.',
@@ -208,11 +238,16 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     hunt_open: 'Storage is in town, so nothing moved.',
     bank_full: 'Storage is full, so nothing moved.',
     bag_full: 'Your bag is full, so nothing was taken out.',
-    item_locked: 'One of them is locked, so nothing moved.',
+    item_locked: 'A locked item blocked the move. Nothing moved.',
     too_many_items: 'That\'s too many stacks. Pick fewer.',
   }),
   item_lock_many: Object.freeze({
     too_many_items: 'That\'s too many items. Pick fewer.',
+  }),
+  /* One hero hands a stack to another (1456-item-give.sql): both must be in town, and the taker needs room. */
+  item_give: Object.freeze({
+    hunt_open: 'Both heroes must be in town, so nothing moved.',
+    bag_full: 'The other hero\'s bag is full, so nothing moved.',
   }),
   /* The First target on one ground (2027-04-22-target-kind.sql hr_hunt_target_kind_set). */
   hunt_target_kind_set: Object.freeze({
@@ -382,6 +417,7 @@ export const REFUSAL_WORDS = Object.freeze({
   pieces_dark: 'Not open yet',
   piece_worn: 'A hero is wearing it. Take it off first.',
   piece_escrowed: 'Listed for sale',
+  piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
   not_sellable: 'The store does not buy this',
   sell_day_cap: 'No more sales to the store today',
   store_budget: 'Town goods limit reached today',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much
@@ -393,7 +429,7 @@ export const REFUSAL_WORDS = Object.freeze({
   not_friend: 'Not on your friends list',
   piece_twin: 'Already has a piece from that kill',
   give_day_cap: 'No gifts left today',
-  receive_day_cap: 'They have had 3 gifts today',
+  receive_day_cap: 'Recipient gift limit reached (3 a day)',
   /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes) */
   signature: 'A Signature cannot be carried over',
   no_trait: 'No Trait to carry over',
@@ -409,6 +445,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_other_trait: 'There\'s no other Trait for this slot yet.',
   reroll_day_cap: 'You\'ve used all your rerolls for today.',
   no_offer: 'That offer is gone.',
+  /* A ground's cache (1438), for a reader with no verb to go by */
+  offer_open: 'Keep one thing from your open cache first.',
+  cache_day_cap: 'You\'ve opened all the caches you can today.',
   small_party: 'Your party needs at least 2 heroes.',
   guide_locked: 'Your party already has the other guide.',
   guide_full: 'All shares bought',
@@ -430,7 +469,7 @@ export const REFUSAL_WORDS = Object.freeze({
   swap_open: 'Swap already under way',
   swap_cooldown: 'Changed sides too recently',
   no_swap: 'No swap under way',
-  swap_short: 'Swap needs more hunting on their grounds',
+  swap_short: 'Faction swap locked. Requires more kills on the faction\'s hunting grounds.',
   piece_owned: 'Already owned',
   /* 1068-faction-company.sql: a closed piece, a paid piece pressed as a claim, a free piece pressed as a buy */
   piece_closed: 'Not on offer',
@@ -556,7 +595,8 @@ export const REFUSAL_WORDS = Object.freeze({
   insufficient_bank: 'Not enough in Storage',
   /* The loot plan and Dispatch loot (2027-01-23-loot-dispatch.sql). */
   nothing_to_dispatch: 'No Deposit or Sell plans set',
-  start_kit: 'Shop doesn\'t buy starting kit',
+  start_kit: 'Starting kit items sell from the Inventory',
+  not_a_cache: 'Only sealed caches can be set to Open.',
   /* The House window (2026-11-29-house-home.sql, hr_unlock_buy) and the storage chests (hr_storage_chest_build). */
   already_owned: 'Already owned',
   prereq_property_tier: 'You need a bigger home. Buy the next one on the Deed tab in House.',
@@ -595,7 +635,7 @@ export const REFUSAL_WORDS = Object.freeze({
   kits_owed: 'No Tempering Salts for this metal yet',
   nothing_to_seat: 'Nothing to re-seat',
   two_handed: 'That weapon takes two hands. Take off what\'s in your other hand first.',
-  would_confiscate: 'This hero is busy. Stop what they\'re doing first.',
+  would_confiscate: 'This hero is busy. Stop the current activity first.',
   /* Services. A bought hunting block (1058-hunting-blocks.sql hr_time_buy): stamina_full = a full day of blocks is already banked. */
   stamina_full: 'Stamina full',
   block_limit: 'You\'ve bought all the stamina you can today. More comes at midnight UTC.',
@@ -649,6 +689,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bad_subject: 'Choice doesn\'t fit this test',
   bad_join: 'Choose all or any',
   bad_slot: 'Slot refused',
+  same_hero: 'Choose a different hero to give to.',   // hr_item_give (1456): a hero cannot give to itself
   bad_store: 'Store item doesn\'t fit this slot',
   bad_own: 'Runes don\'t fit this spell',
   bad_on_empty: 'Choose what happens when runes run out',
@@ -687,7 +728,7 @@ export const REFUSAL_WORDS = Object.freeze({
   activity_locked: 'Level too low for that hunt',
   /* A ground whose hunt ends at a Level (2027-05-28-cellar-outgrown.sql; hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the hero is at it. */
   outgrown: 'You\'ve outgrown this ground. Pick a harder one.',
-  activity_running: 'This hero is busy. Stop what they\'re doing first.',
+  activity_running: 'This hero is busy. Stop the current activity first.',
   /* A hero at a trade job does nothing else (1073 hr_trade_job_busy; 1080-job-busy-truth.sql: every hunt door says so by name). */
   trade_job_open: 'This hero is at a job. Stop the job first.',
   same_hunt: 'Already hunting there',

@@ -303,6 +303,7 @@ export function createAuth(o) {
       for (const k of cfg.retiredAuthKeys) store.remove(k);
     }
     if (o.tab) { o.tab.remove(cfg.tabKey); o.tab.remove(cfg.openKey); }
+    if (o.device) o.device.remove(cfg.openKey);   // the heroes this device played last (account-session.js lastOpen)
   }
 
   return {

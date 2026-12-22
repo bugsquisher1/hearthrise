@@ -46,6 +46,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { harnessFail, judge, judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { SHELL_TEXT } from '../src/data/text/shell.js';
 
 const ARGS = process.argv.slice(2);
 const SHOTS = ARGS.includes('--shots') ? ARGS[ARGS.indexOf('--shots') + 1] : null;
@@ -83,6 +84,8 @@ const QUIET = Object.freeze({
   /* THE FIRST MINUTE (src/app/first-hunt.js, lane/first-minute): sent once for a hero just made, not for a press of these verbs */
   'const r = await takeTask(account, cs, FIRST_TASK': 'the first minute\'s courtesy take of Tamsin\'s rat task: the hunt goes on without it, and her card in town offers the task again with its own Take, which speaks',
   'startFirstHunt(account, cs).then(done': 'the first minute\'s Enter for a hero just made: a refusal opens the hero in town on the coach\'s card, whose Enter is the press that says why',
+  /* Wanted demand (market-demand.js, lane/market-wanted-client): the bag's and Storage's one read per opening, never a press */
+  askDemand: 'the bag\'s and Storage\'s demand read on opening (market-demand.js): a refusal leaves the tips on the shop\'s value, waits five minutes, and the next opening asks again',
 });
 const RESERVED = new Set(['if', 'for', 'while', 'switch', 'catch', 'function', 'return']);
 
@@ -194,6 +197,9 @@ const BUSY = /!?\(?\b(?:st\.|sc\.|s\.|o\.|a\.|party\.|st\.sc\.)*(?:pending|sendi
  * why, which must be in the file. `where` names where they show. The report's table is this list.
  */
 export const REASONS = Object.freeze({
+  'src/shell/windows/report-stage.js': [
+    { cond: '!!why', words: "text(el.querySelector('.rr-msg'), st.msg || offWhy)", where: 'Equip on an opened Rare: the bar\'s message line says why the chosen hero can\'t wear it now, and data-off-why and the title say it on a press' },
+  ],
   'src/shell/windows/training.js': [
     /* live audit 2026-12-07: Buy off on a purse short of it; the row's price line says "need N more" */
     { cond: '!!why', words: "text(row.querySelector('.tw-gear-fig'), gearPriceWords(o.price, purse))", where: 'Training Buy: the row\'s price line says how much more gold it needs, and data-off-why and the title say it on a press' },
@@ -315,6 +321,11 @@ export const REASONS = Object.freeze({
     { cond: 'v.off || !!g', words: "t('shop.offer_lost')", where: 'a Rare\'s price and chips: while a lost answer is out they hold the price that was sent, and the window\'s line says to press again' },
     { cond: 'v.off || (!g && !!s.why)', words: "text(foot.querySelector('.hw-mk-why'), s.why || f.msg);", where: 'List a Rare: its own line says the reason (set a price, under the store\'s price, over the highest price the server said, short of the fee), and data-off-why says it on a press' },
   ],
+  /* Wanted orders (market release 1, lane/market-wanted-client): Browse's Post a Wanted and the piece Wanted under Rares */
+  'src/shell/windows/market/wanted.js': [
+    { cond: 'v.off || !!g', words: "text(foot.querySelector('.hw-mk-why'), why);", where: 'a Wanted\'s fields: off while the window is off (its state line says why) or while a lost answer is out, when they hold what was sent and the press reads Try again' },
+    { cond: 'v.off || !!why', words: "text(form.querySelector('.hw-mk-why'), why);", where: 'Post a Wanted: its own line says the reason (how many, the price under the floor or over the most, short of the gold held, the Wanted limit)' },
+  ],
   'src/shell/windows/market/rares.js': [
     { cond: 'v.off || w.off', words: 'text(buy, w.label);', where: 'a Rare\'s Buy: the press itself reads what the purse is short of ("Need 24,800 gold more", buyWords), and data-off-why says it on a press' },
   ],
@@ -325,10 +336,10 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
     { cond: '!prim || !!wearWhy', words: 'wearWhy || buryWhy', where: 'the picked stack\'s line (.hw-pick-why): Equip\'s and Cook all\'s reason' },
     { cond: '!st.shop', words: "t('satchel.loading_shop_prices')", where: 'Sell selected / Sell all: off only before the shop section loads; the tools row value line says so' },
-    { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag && !unplanned ? dWhy : '', false);", where: 'Dispatch loot: its own line under the tools row (out hunting, reading the bag); gone with no plan set' },
-    { cond: '!!why', words: "(offWhy ? '. ' + offWhy : '')", where: 'the This hunt row: a plan the server refuses for the item (starting kit, no shop price) is said on the row line' },
+    { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag && !gone ? (unplanned ? tw('shop.dispatch_none_set') : dWhy) : '', false);", where: 'Dispatch Loot: its own line in the foot (out hunting, reading the bag, no plan set); gone with no plan set, and under ?ui=iron gone in a hunt and always there in town (P2-15)' },
+    { cond: '!!why', words: "text(li.querySelector('.hw-loot-why'), [withNeed(st.cs, l.item), offWhy]", where: 'the This hunt row: a plan the server refuses for the item (starting kit, no shop price) is said on the row\'s why line (.hw-loot-why)' },
     { cond: 'sc.confirm.empty', words: 'hw-confirm-note', where: 'the confirmation lists what is kept' },
-    { cond: '!st.rules', words: "t('satchel.loading_loot_plans')", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
+    { cond: '!st.rules', words: "tw('satchel.loading_loot_plans')", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
     { cond: '!cur', words: "cls(pick, 'is-on', !!cur)", where: 'More sits on the picked line, which shows only with a stack picked' },
   ],
   'src/shell/windows/inventory/key-ring.js': [
@@ -338,9 +349,9 @@ export const REASONS = Object.freeze({
     /* the yard turns every gear press off; in a hunt nothing comes off alone (Tyler 2026-12-06, gear-gate.js huntWearWhy) */
     { cond: '!worn || !!offWhy', words: 'said ? sc.msg : offWhy', where: 'the slot line says why: the yard is running, or in a hunt gear comes off in town' },
     { cond: 'locked || !!off', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
-    { cond: 'o.locked || short', words: 'short ? need.text : o && o.locked ? o.lockWhy', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level, or that Rares go on in town (a hunt) or the yard\'s words; where it was found is its own plain line (blind newcomer audit v0.3.10)' },
+    { cond: 'sc.pending || off || short', words: 'pieceFitLines(p, need, { locked: off, lockWhy: offWhy })', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level, the hunt\'s rule for it (huntWearWhy) or the yard\'s words; where it was found is its own plain line (blind newcomer audit v0.3.10)' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
-    { cond: 'sc.pending || !bw || !!bw.off', words: 'breakWords(p, sc.breakPiece === p.id, o.locked ? o.lockWhy : null, suit && suit.name)', where: 'a Trait piece\'s Break down (1408-break-down.sql): off only in a hunt or the yard, which the row\'s need line says (pieceFitLines), and a press says it (data-off-why)' },
+    { cond: 'sc.pending || !bw || !!bw.off', words: 'bw.text + (bw.off && !o.locked ? \' · \' + bw.off : \'\')', where: 'a Trait piece\'s Break down (1408-break-down.sql): off in a hunt, which the button says, or the yard, which the row\'s need line says (pieceFitLines), and a press says it (data-off-why)' },
     { cond: 'sc.pending || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
     /* Equip on the hero a Rare suits (piece-suits.js): off while that hero is out hunting */
     { cond: 'sc.pending || !!sw.off', words: 'text(onB, sw.off || sw.press)', where: 'a Trait piece\'s Equip on another hero: the press itself reads "Wenna is hunting" while she is out' },
@@ -359,6 +370,10 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !!off', words: "off || says)", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
   ],
   /* lane/carry-rank: the Carry over page's one press; the line over it speaks for every rule */
+  /* lane/hunt-drops-3: a cache's Open; the panel's line says the ask, the purse, the day, the open offer or the server's own refusal */
+  'src/shell/windows/inventory/cache.js': [
+    { cond: 'sc.pending || !!off || !!offer', words: 'off || says)', where: 'the panel\'s line: cacheOffWhy (asking, the purse, the day, a cache not listed, the server\'s refusal), or the open offer\'s pick line while Open is hidden; data-off-why says it on a press' },
+  ],
   'src/shell/windows/inventory/carry.js': [
     { cond: "sc.pending || !!off || (!done && !row)", words: 'esc(said || off)', where: 'the foot\'s line over the press: the hunt\'s lock, what is short, the server\'s own refusal, or that no piece fits; data-off-why says it on a press' },
   ],
@@ -380,10 +395,14 @@ export const REASONS = Object.freeze({
     /* a Rare's Sell in the Shop (lane/drop-notice-phone, hr_piece_sell): off when the store pays nothing for it or today's piece sales are spent */
     { cond: 'sc.pending || !!s.why', words: "text(b, s.why || t('shop.piece_sell_for'", where: 'a Rare\'s Sell: the button itself reads why (the store does not buy it, today\'s piece sales are spent), and data-off-why says it on a press' },
   ],
+  'src/shell/windows/kind-row.js': [
+    /* the phone picker's held-only kind (Junk, v0.3.36): an option the bag holds none of is hidden as well as off, so nothing shows off */
+    { cond: 'off(o.value)', words: "prop(o, 'hidden', off(o.value));", where: 'kind picker: a held-only kind with none held is hidden, never shown off' },
+  ],
   'src/shell/windows/storage.js': [
     { cond: 'sc.pending || !!gWhy', words: "text(root.querySelector('.hw-store-grow .hw-why'), gWhy);", where: 'Expand in Storage: the line under it says the bag is being read, at its top, the gold is being read, or how much more gold (expandBlock)' },
     { cond: 'sc.pending || !!dWhy', words: "text(root.querySelector('.hw-store-do .hw-why'), away || unplanned ? '' : dWhy);", where: 'Dispatch loot in Storage: its own line (the store note says a hunt; with no plan set the press is not drawn)' },
-    { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
+    { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ?", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
   ],
   'src/shell/windows/services.js': [
     /* a bought hunting block (1058-hunting-blocks.sql): the quote line's words live in the text home (shop.block_full, block_used, block_quote_short) */
@@ -467,9 +486,13 @@ export const REASONS = Object.freeze({
     { cond: '!!rWhy', words: "text(root.querySelector('.hv-why[data-of=\"round\"]'), rWhy)", where: 'a round for a hero out hunting, or one the purse can\'t pay: the line over the button says where the Tavern is or how much more, and data-off-why on a press' },
   ],
   'src/shell/windows/characters.js': [
-    { cond: "x.slot === ctx.character.slot || !ctx.goTo", words: "t('heroes.on_screen')", where: 'the button reads On screen' },
+    { cond: "x.slot === ctx.character.slot || !ctx.goTo", words: "t('heroes.on_screen')", where: 'the button reads Viewing' },
     { cond: '!can', words: "t('heroes.rename_short', { gold: gold(purse) })", where: 'the rename quote: price, why not available, or the gold you have' },
     { cond: 'can.entry.off', words: 'text(inv, can ? can.entry.label', where: 'the phone\'s Invite: an off entry reads its reason as its label ("Party full")' },
+  ],
+  'src/shell/windows/characters-iron.js': [
+    { cond: 'viewed || !ctx.goTo', words: "t(viewed ? 'heroes.on_screen'", where: 'the button reads Viewing' },
+    { cond: 'sc.inviting || (!!can && !!can.entry.off)', words: "text(inv, can ? can.entry.label", where: 'Invite: an off entry reads its reason as its label ("Party full")' },
   ],
   'src/shell/windows/character/outfit.js': [
     { cond: '!owned || !!noVersion || (o.worn || null) === d.outfit', words: "(noVersion ? ', ' + noVersion : o && !owned ? t('sheet.not_owned') : '')", where: 'the picked outfit\'s name under the preview says not owned, or that this weapon has no version of the look ("No Sword version"; a tile so is dimmed and says so on the pointer); Equip needs another outfit' },
@@ -527,9 +550,14 @@ export const REASONS = Object.freeze({
     { cond: 'pending || !!why', words: "attr(b, 'title', why || null)", where: 'Leave party and Disband while the party hunts: a press on either says "Not during a hunt" or "Party still hunting" beside it (off-why.js)' },
   ],
   'src/shell/widgets/party-hold.js': [],
+  /* the Hunting HUD's party card (?ui=iron): the face is a press only on another of the player's own heroes; on the hero shown or another
+     player's hero it is no press by design, and the card reads that member's name alone (no Show hero) */
+  'src/shell/widgets/iron-party.js': [
+    { cond: 'go === null', words: "attr(face, 'aria-label', go === null ? m.name : t('party.show_hero', { name: m.name }))", where: 'a party card\'s face on the hero shown or another player\'s hero: no press by design; the own-hero card is marked is-own and reads Show hero' },
+  ],
   /* THE PARTY'S ONE RULE (1093-party-rule.sql): off on every seat but the leader's, and its label says who picks it */
   'src/shell/widgets/party-leave.js': [
-    { cond: '!v.isLeader', words: "t('party.rule_read', { name: v.leader })", where: 'The party rule on a seat that does not lead: the label reads "Out of stamina or supplies (Brenna picks)"' },
+    { cond: '!v.isLeader', words: "t('party.rule_read', { name: v.leader })", where: 'The party rule on a seat that does not lead: the label reads "Out of Stamina or Supplies (Set by Brenna)"' },
   ],
   'src/shell/widgets/hunt-topbar.js': [],
   'src/shell/context-menu.js': [
@@ -543,11 +571,11 @@ export const REASONS = Object.freeze({
   'src/shell/windows/farm-body.js': [
     { cond: '!r.why', words: 'r.why', where: 'the crop row\'s own why' },
     { cond: '!verb', words: 'verb', where: 'the plot says what it needs' },
-    { cond: 'st.farming < up.farming || !afford', words: "t('farm.tier_next", where: 'the tier line names the price and Farming level (OPEN: does not say which is short)' },
+    { cond: 'st.farming < up.farming || !afford', words: "t('farm.tier_row_needs'), t('farm.tier_needs', { level: up.farming })", where: 'the Soil rows name the Farming level the next tier requires, and the press its price (OPEN: does not say which is short)' },
   ],
   /* Tend the field (1017-tend-the-field.sql): off only when the server's bill has nothing to do, and the bill's first line says so */
   'src/shell/windows/farm-tend.js': [
-    { cond: '!b.work', words: "if (!b.work && !out.some(Boolean)) out.push(t('farm.tend_nothing'));", where: 'Tend the field: the bill above it reads "The field needs nothing now.", and every plot it leaves empty says why' },
+    { cond: '!b.work', words: "if (!b.work && !out.length) out.push(['', t('farm.tend_none')]);", where: 'Tend Field: Pending Work above it reads "None", and every plot it leaves empty says why on its row' },
   ],
   'src/shell/windows/configure-action.js': [
     { cond: 'm.range[', words: "prop(num, 'value', String(c.value))", where: 'a step with nowhere to go: the number beside it is at its end' },
@@ -717,7 +745,8 @@ async function screens(overrides) {
             const why = b && b.nextElementSibling && b.nextElementSibling.matches('.hw-mi-why') ? b.nextElementSibling : null;
             return { off: !!b && b.disabled, why: why && why.textContent, shown: !!why && why.getBoundingClientRect().height > 0 };
           });
-          if (!p.off || p.why !== 'The Shop doesn\'t buy your starting kit' || !p.shown) fails.push('SW-4 the loot plan\'s Sell on a starting-kit item reads ' + JSON.stringify(p));
+          /* the words are the catalogue's (lane/practice-sell-1gp: the kit sells from the inventory, never by a loot plan) */
+          if (!p.off || !SHELL_TEXT.sell_kit_from_inventory || p.why !== SHELL_TEXT.sell_kit_from_inventory || !p.shown) fails.push('SW-4 the loot plan\'s Sell on a starting-kit item reads ' + JSON.stringify(p));
           await shot('plan-kit-sell');
           await page.keyboard.press('Escape');
         }

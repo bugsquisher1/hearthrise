@@ -74,6 +74,8 @@ function harness(WMmod, opts) {
     reducedMotion: () => env.reduced,
     schedule: (fn, ms) => env.timers.push({ fn, ms }),
     sizeOf: o.sizeOf,
+    iron: o.iron ? () => true : undefined,   // the new interface's switch (src/render/ui-skin.js): rows take their size class
+    stack: () => o.stack !== false,   // the dock's own rules; W31 plays the default, one window at a time
   });
   const events = [];
   wm.subscribe((e) => events.push(e));
@@ -335,7 +337,7 @@ async function runTests(mods) {
     const make = (phone) => {
       const picks = [];
       const wm = WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => ({ width: 1440, height: 860 }), reducedMotion: () => false,
-        schedule: (fn) => fn(), keep: (id, open) => picks.push(id + ':' + open) });
+        schedule: (fn) => fn(), keep: (id, open) => picks.push(id + ':' + open), stack: () => true });
       return { wm, picks };
     };
     const { wm, picks } = make(false);
@@ -454,6 +456,92 @@ async function runTests(mods) {
     for (const id of ['hunt-party', 'skills-trade']) eq(L.find((p) => p.id === id).right, before[id], id + ' moved under Hunts');
     over.wm.open('friends');
     ok(over.wm.isOpen('hunts') && over.wm.isOpen('friends'), 'a window opened over Hunts made room by closing Hunts: ' + over.wm.openIds());
+  });
+  /* ── W45: ONE RULE FOR A SECOND WINDOW under ?ui=iron (owner 2026-12-21: S, M and L, only a map or a board is L; play-test 2026-12-21 P1-1:
+     Character opened on top of Talents, Talents' Build tab took the whole World) ── */
+  t('W45 under the switch a second window opens beside the first or takes its place, never on top; only an L lies over the dock', () => {
+    const box = (p, w) => (p.docked ? [w - p.right - p.width, w - p.right] : [p.x, p.x + p.width]);
+    const crosses = (a, b) => a[0] < b[1] && b[0] < a[1];
+    const sized = SW.filter((r) => r.size && !r.modal && !r.home && !r.pageOf && !r.resizable).map((r) => r.id);
+    for (const width of [1920, 1366]) for (const a of sized) for (const b of sized) {
+      if (a === b) continue;
+      const { wm } = harness(WM, { windows: SW, width, iron: true });
+      wm.open(a); wm.open(b);
+      const L = wm.layout().filter((p) => !p.leaving), nb = L.find((p) => p.id === b);
+      ok(nb && nb.top, width + ': ' + b + ' opened after ' + a + ' is not open on top');
+      if (nb.size === 'l') { ok(wm.isOpen(a), width + ': the L ' + b + ' closed ' + a + ' under it'); continue; }
+      for (const p of L) if (p.id !== b) ok(!crosses(box(nb, width), box(p, width)), width + ': ' + b + ' opened on top of ' + p.id);
+    }
+    /* Talents: its Build tab is M and stands beside or replaces Character; its map is L, and a window opened over the map closes it */
+    const tl = harness(WM, { windows: SW, width: 1920, iron: true });
+    tl.wm.open('character');
+    tl.wm.from('character', () => tl.wm.openTab('talents', 'build'));
+    const t1 = tl.wm.layout().find((p) => p.id === 'talents');
+    eq([t1.size, t1.width], ['m', 880], 'the Build tab draws at M');
+    eq(tl.wm.openIds(), ['talents'], 'Talents beside Character crosses the dock: it takes Character\'s place');
+    ok(tl.wm.back('talents') && tl.wm.isOpen('character') && !tl.wm.isOpen('talents'), 'Back from Talents returns to Character');
+    tl.wm.from('character', () => tl.wm.openTab('talents', 'build'));
+    tl.wm.showsTab('talents', 'roads');
+    const t2 = tl.wm.layout().find((p) => p.id === 'talents');
+    ok(t2.size === 'l' && t2.width > 880 && t2.width <= 1920 - 2 * WM.DOCK_EDGE, 'The Roads draws at L: ' + JSON.stringify([t2.size, t2.width]));
+    tl.wm.open('inventory');
+    ok(!tl.wm.isOpen('talents') && tl.wm.isOpen('inventory'), 'a window opened over the map lay on it: ' + tl.wm.openIds());
+    const hu = harness(WM, { windows: SW, width: 1920, iron: true });
+    hu.wm.open('inventory'); hu.wm.open('hunts');
+    ok(hu.wm.isOpen('inventory') && hu.wm.layout().find((p) => p.id === 'hunts').top, 'Hunts (L) lies over the dock and closes nothing');
+    hu.wm.toggle('inventory');
+    ok(hu.wm.isOpen('inventory') && !hu.wm.isOpen('hunts'), 'the bag raised over the map lay on it: ' + hu.wm.openIds());
+    hu.wm.from('inventory', () => hu.wm.open('hunts'));
+    hu.wm.from('hunts', () => hu.wm.open('hunt-party'));
+    ok(!hu.wm.isOpen('hunts') && hu.wm.back('hunt-party') && hu.wm.isOpen('hunts'), 'Party opened from Hunts takes its place, and Back returns to it');
+    /* the switch off keeps today's: Talents lies over the dock and a window opened after it stands on it */
+    const off = harness(WM, { windows: SW, width: 1920 });
+    off.wm.open('talents'); off.wm.open('character');
+    eq(off.wm.openIds(), ['talents', 'character'], 'with the switch off Talents and Character stay open as today');
+  });
+  t('W31 one window at a time (Tyler 2026-12-20: "opening windows is cluttering"): a new window takes the place of the open one, a beside pair stays, Chat and pop-ups are never closed, Back returns', () => {
+    const { wm } = harness(WM, { windows: SW, width: 2560, stack: false });
+    wm.open('character'); wm.open('skills-trade');
+    eq(wm.openIds(), ['skills-trade'], 'two windows the table does not pair stayed open together on a screen with room for both');
+    wm.open('inventory'); wm.open('storage');
+    eq(wm.openIds(), ['inventory', 'storage'], 'the bag and Storage are a pair');
+    wm.open('shop');
+    eq(wm.openIds(), ['inventory', 'shop'], 'the Shop takes Storage\'s place beside the bag');
+    wm.open('character');
+    eq(wm.openIds(), ['inventory', 'character'], 'Character takes the Shop\'s place beside the bag');
+    wm.open('inspect');
+    eq(wm.openIds(), ['character', 'inspect'], 'Inspect pairs with Character, and the bag leaves (one partner at most)');
+    wm.open('hunts');
+    eq(wm.openIds(), ['hunts'], 'Hunts lay over windows the table does not pair with it');
+    wm.open('chat'); wm.open('away');
+    eq(wm.openIds(), ['hunts', 'chat', 'away'], 'Chat or a pop-up closed the window under it');
+    wm.close('away'); wm.open('wiki');
+    eq(wm.openIds(), ['chat', 'wiki'], 'Chat is part of the screen: a new window never closes it');
+    wm.close('wiki');
+    wm.open('hunts');
+    wm.from('hunts', () => wm.goTo('shop', { tab: 'services' }));
+    eq(wm.openIds(), ['chat', 'shop'], 'a window opened from inside Hunts takes its place');
+    ok(wm.back('shop') && wm.openIds().join() === 'chat,hunts', 'Back from the Shop did not bring Hunts back: ' + wm.openIds());
+    const many = harness(WM, { windows: SW, width: 2560 });
+    many.wm.open('character'); many.wm.open('skills-trade');
+    eq(many.wm.openIds(), ['character', 'skills-trade'], 'the switch Keep several windows open leaves the dock its own rules');
+  });
+  t('W31b one window at a time keeps the way back (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings): Esc, the X and the key again bring back what a window replaced, pairs whole', () => {
+    const { wm } = harness(WM, { windows: SW, width: 2560, stack: false });
+    wm.open('character'); wm.open('hunts');
+    eq(wm.openIds(), ['hunts'], 'Hunts did not take Character\'s place');
+    ok(wm.handleKey(key('Escape')), 'Esc on Hunts did nothing');
+    eq(wm.openIds(), ['character'], 'Esc on Hunts did not bring Character back');
+    ok(wm.handleKey(key('Escape')), 'Esc on Character did nothing');
+    eq(wm.openIds(), [], 'Esc on Character brought something back or opened a menu');
+    wm.open('inventory'); wm.open('character'); wm.open('wiki'); wm.open('hunts');
+    eq(wm.openIds(), ['hunts'], 'Hunts did not take the Book\'s place');
+    wm.dismiss('hunts');
+    eq(wm.openIds(), ['wiki'], 'the X on Hunts did not bring the Book back');
+    wm.toggle('wiki');
+    eq(wm.openIds(), ['inventory', 'character'], 'shutting the Book did not bring back the bag and Character together');
+    wm.open('hunts'); wm.clearWay();
+    eq(wm.openIds(), [], 'the way into a hunt brought a replaced window back over the fight');
   });
   t('W19 Back returns to the window a press came from, along the chain', () => {
     const { wm } = harness(WM, { windows: SW, width: 1440 });
@@ -633,8 +721,8 @@ async function runTests(mods) {
     const there = { total: 2, parties: [{ name: 'Ann', size: 2 }, { name: 'Zed', size: 1 }] };
     eq([PS.othersOf(there, cs('sewer'), true).total, PS.othersOf(there, cs('sewer'), true).parties.map((p) => p.name), PS.othersOf(there, cs('sewer'), false).total], [1, ['Zed'], 2],
       'its own party, led by Ann and listed by the server, counts as another');
-    eq(PS.headWords(0, 'The Sewer', true), 'Your party is at The Sewer', 'alone with its own party');
-    eq(PS.headWords(2, 'The Sewer', true), '3 parties are at The Sewer, yours included', 'its own and two others');
+    eq(PS.headWords(0, 'The Sewer', true), 'Party at The Sewer', 'alone with its own party');
+    eq(PS.headWords(2, 'The Sewer', true), '3 parties at The Sewer, including this one', 'its own and two others');
     eq(PS.headWords(0, 'The Sewer', false), '', 'nobody (nothing to say, Tyler 2026-12-19)');
   });
   t('H11 a docked window never covers a right-anchored widget: it slides left of the dock, else waits hidden (r11)', () => {
@@ -889,7 +977,7 @@ async function runTests(mods) {
   t('W15c Chat opens where the player put it (Tyler 2026-12-19: Enter opened it bottom right): after a close, a reload and a phone turn, held on screen; Reset sends it home', () => {
     const rows = [{ id: 'chat', label: 'Chat', key: 'enter', width: 400, height: 280, home: 'bl', startsOpen: 'chatOpen', typing: true }, { id: 'bag', label: 'Bag', key: 'b', width: 400 }];
     let kept = null, phone = false, size = { width: 1920, height: 1000 };
-    const make = () => WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => size, reducedMotion: () => true, schedule: (fn) => fn(), placeOf: () => kept });
+    const make = () => WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => size, reducedMotion: () => true, schedule: (fn) => fn(), placeOf: () => kept, stack: () => true });
     const at = (wm, id = 'chat') => { const e = wm.layout().find((x) => x.id === id); return [e.x, e.y, e.bottom]; };
     const wm = make();
     wm.handleKey(key('Enter'));
@@ -1498,10 +1586,10 @@ async function runTests(mods) {
     const ROCK = { kind: 'artisan', id: 'fuel_bones' };
     const a = HA.afterChoices(hero({ choice: 'job', skill: null, job: ROCK }));
     eq(JSON.stringify(a.options.map((o) => o.value)), '["wait","train:melee","train:ranged"]', 'the choices, in the data\'s order, with no retired fuel run');
-    ok(a.picked === 'wait' && /no job to go back to/.test(a.note), 'the server\'s job choice over a retired fuel run reads as waiting: ' + JSON.stringify(a));
+    ok(a.picked === 'wait' && /^No job to resume$/.test(a.note), 'the server\'s job choice over a retired fuel run reads as waiting: ' + JSON.stringify(a));
     /* no job to go back to: the job is not offered, and the default reads as what will happen */
     const c = HA.afterChoices(hero({ choice: 'job', skill: null, job: null }));
-    ok(!c.options.some((o) => o.value === 'job') && c.picked === 'wait' && /no job to go back to/.test(c.note), 'no job: ' + JSON.stringify(c));
+    ok(!c.options.some((o) => o.value === 'job') && c.picked === 'wait' && /^No job to resume$/.test(c.note), 'no job: ' + JSON.stringify(c));
     /* training: the yard's fee and its longest stay, the server's; under its Level, why the hero would wait */
     const d = HA.afterChoices(hero({ choice: 'train', skill: 'melee', job: ROCK }));
     eq(d.picked, 'train:melee', 'a training choice is picked with its skill');
@@ -1529,6 +1617,11 @@ async function runTests(mods) {
     eq(run('job', null, null), 'After this, your hero waits in town.', 'then: no job is waiting');
     eq(run('train', 'melee', ROCK), 'After this, your hero trains Melee at the yard.', 'then: the yard');
     eq(HA.thenWords(hero({ choice: 'job', skill: null, job: ROCK })), '', 'no hunt running: no plan line');
+    /* the Analyzer's After Hunt row (iron play-test P1-4): the value is the Hunts window's own option words, never a sentence */
+    const val = (choice, skill, job) => HA.thenValue(hero({ choice: 'wait', skill: null, job, now: { session: 's-9', choice, skill } }));
+    eq(val('job', null, null), 'Wait in town', 'then row: no job is waiting');
+    eq(val('train', 'melee', ROCK), 'Train Melee at the yard', 'then row: the yard');
+    eq(HA.thenValue(hero({ choice: 'job', skill: null, job: ROCK })), '', 'then row: no hunt running, no row');
     /* a training session never reads as a hunt (lane/a-training-leftovers: the yard's analyzer read "After this hunt ..."): the plan is a label
        that names no session (lane/c-training-gear-arm), the same for the yard, the house dummy and a hunt */
     const on = (huntId) => HA.thenWords({ read: (k) => ({ hunt_after: { choice: 'wait', skill: null, job: null, now: { session: 's-9', choice: 'wait', skill: null } },
@@ -1813,6 +1906,41 @@ async function runTests(mods) {
       const card = centre.list().filter((a) => a.kind === 'away').sort((a, b) => a.slot - b.slot).map((a) => [a.slot, a.facts.gold]);
       eq(card, [[0, 11900], [1, 11901]], 'the card tells both heroes, the viewed one first');
       eq(card.reduce((n, r) => n + r[1], 0), 23801, 'and the party gold is every hero\'s');
+      centre.destroy();
+    });
+
+    /* R3w THE RETURN WAITS FOR ITS OWN READ (Tyler 2026-12-20, live: four heroes 2 h 48 min on Mosslight Glade, the server's 949 kills and ~37,800 gp
+       each; the card said Pontiac "Reached Level 19 and earned 27,409 gp" and the other three ~1,050 gp and no Level). The page was hidden, so each
+       hero's record was the one it held when it hid; shown again, a hero's first event before its catch-up landed judged the whole absence
+       against the hunt's first minutes. Judged only from an envelope applied after the page was shown, every hero tells the same absence. */
+    t('R3w a page hidden hours judges each hero from its catch-up, never from the record it held when it hid', () => {
+      const party = ['Fingerguns', 'Pontiac'].map((name, slot) => {
+        const env = { name, level: { xp: XP57, level: 57, into: 0, need: 1 },
+          hunt: { session_id: 's-' + slot, hunt_id: 'mosslight_glade', ended: false, session: {}, hero: {}, pose: { units: [] } },
+          hunt_analyzer: { hero: { kills: 30, coins: 1300, waste: 250 } } };
+        return Object.assign(heroOf(env, { s: 's-' + slot, at: T0, xp: XP57, lv: 57, h: 'mosslight_glade', gold: 0, sp: 0, kills: 0 }, T0 + 5 * MIN), { slot, receivedAt: 1000 });
+      });
+      const centre = AL.createAlertCenter({ viewed: 0, character: (s) => party[s], characters: () => party, subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
+      const say = (cs) => { for (const fn of cs.subs) fn(cs, 'changed'); };
+      const card = () => centre.list().filter((a) => a.kind === 'away').sort((a, b) => a.slot - b.slot).map((a) => [a.slot, a.facts.gold]);
+      /* as on the live page: the player looked at another window first (no stamp is renewed then), and the tab then hid */
+      centre.attend(false);
+      centre.leaving({ hidden: true });
+      /* the viewed hero streams a few seconds on (awayAfterMs) */
+      party[0].receivedAt = 1100;
+      say(party[0]);
+      /* 2 h 48 min on the page is shown: the server's clock is now, every record still the one held at the hide */
+      for (const cs of party) cs.serverNow = () => T0 + 168 * MIN;
+      centre.shown();
+      for (const cs of party) say(cs);
+      eq(card(), [], 'a hero was judged from the record it held when the page hid');
+      /* each catch-up lands: the whole absence */
+      party.forEach((cs, i) => {
+        cs.env = Object.assign({}, cs.env, { level: { xp: XP57 + 9000, level: 57, into: 0, need: 1 }, hunt_analyzer: { hero: { kills: 949, coins: 37800 + i, waste: 2520 } } });
+        cs.receivedAt = 9000 + i;
+        say(cs);
+      });
+      eq(card(), [[0, 35280], [1, 35281]], 'every hero tells the whole absence from its catch-up');
       centre.destroy();
     });
 
@@ -2126,7 +2254,7 @@ async function runTests(mods) {
     t('R10 the analyzer says which figure its coins row is, on the hero\'s tab and the party\'s (post-patch audit, analyzer)', () => {
       const html = AN.renderAnalyzer({});
       ok(/<dt>Coins<\/dt><dd data-stat="gold">/.test(html) && !/<dt>Gold<\/dt><dd data-stat="gold">/.test(html), 'the coins row is labelled Coins');
-      ok(/<dt>Coins and loot value per hour<\/dt><dd data-stat="perHour\.goldAndLoot">/.test(html), 'and its rate says it is coins and loot');
+      ok(/<dt>Coins \+ Loot\/h<\/dt><dd data-stat="perHour\.goldAndLoot">/.test(html), 'and its rate says it is coins and loot');
     });
 
     t('R11 an own supply says how long it lasts at the hunt\'s rate, once the server rates it (critic 2026-12-13 C1-F28)', () => {
@@ -2196,7 +2324,7 @@ const MUTANTS = [
   { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (x.source !== 'own' || !(x.count > 0)", to: "if (!(x.count > 0)" },
   /* live audit 2026-12-07 (lane/audit-ui-1208) */
   { test: 'W40', file: 'src/shell/click-shield.js', from: 'now.at - last.at < SHIELD_MS', to: 'false' },
-  { test: 'W41', file: WM_FILE, from: 'at.get(id) && at.get(id) !== scene', to: 'false' },
+  { test: 'W41', file: 'src/shell/window-rows.js', from: 'at.get(id) && at.get(id) !== scene', to: 'false' },
   { test: 'W42', file: 'src/shell/widgets/hunt-topbar.js', from: '!train && !!h && !!h.ended', to: 'false' },
   { test: 'W43', file: WM_FILE, from: 'width: Math.min(width(id), Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE))', to: 'width: width(id)' },
   { test: 'W44', file: 'src/styles/hunt.css', from: '@media (max-width: 900px) { .hb-read-r { display: none; } }', to: '' },
@@ -2225,7 +2353,7 @@ const MUTANTS = [
   /* R3f: when the hunt ends (lane/c-hunt-itinerary) */
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "      if (!doing) continue;\n", to: '' },
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  const d = a && a.last && a.last.session === id ? a.last.done : null;\n", to: "  const d = a && a.last ? a.last.done : null;\n" },
-  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  if (!a || !a.now) return '';\n", to: "  if (!a) return '';\n" },
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  if (!a || !a.now) return '';\n  return planWords(", to: "  if (!a) return '';\n  return planWords(" },
   /* newcomer audit 2026-12-05: a Level gained in view is told again as gained away (the off-screen heroes' "Level 5 → 10") */
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'was.s === next.s && (was.lv === next.lv || !Number.isSafeInteger(was.lv)) && next.at', to: 'was.s === next.s && next.at' },
   /* newcomer audit 2026-12-05: the yard offered under its Level */
@@ -2244,11 +2372,22 @@ const MUTANTS = [
   { test: 'W17', file: WH_FILE, from: "    + (help ? '<button type=\"button\" class=\"hs-help\"", to: "    + (false ? '<button type=\"button\" class=\"hs-help\"" },
   { test: 'W17', file: WH_FILE, from: "  const key = row.key && !row.noShortcut && !touch ?", to: '  const key = row.key ?' },
   { test: 'W17', file: 'src/data/shell-windows.js', from: "help: 'windows.help_shop', ", to: '' },
-  { test: 'W17', file: WM_FILE, from: "    if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id)))", to: '    if (false)' },
-  { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * DOCK_MAX;', to: '    return world().width * DOCK_MAX;' },
-  { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * DOCK_MAX;', to: '    return occ.length ? world().width - DOCK_EDGE : world().width * DOCK_MAX;' },
+  { test: 'W17', file: 'src/shell/window-rows.js', from: "    if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id)))", to: '    if (false)' },
+  { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);', to: '    return world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);' },
+  { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);', to: '    return occ.length ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);' },
   { test: 'W18', file: WM_FILE, from: '    if (isOver(id)) { slot.set(id, DOCK_EDGE); return; }\n', to: '' },
+  /* W45: one rule for a second window under the switch (play-test 2026-12-21 P1-1) */
+  { test: 'W45', file: WM_FILE, from: '    for (const x of live()) if (x !== id && isOver(x)) close(x);\n', to: '' },
+  { test: 'W45', file: WM_FILE, from: "const isOver = (id) => (iron() ? sizeClass(id) === 'l' : rows.get(id).over === true);", to: "const isOver = (id) => rows.get(id).over === true || (iron() && sizeClass(id) === 'l');" },
+  { test: 'W45', file: WM_FILE, from: '(r.tabSize && r.tabSize[tabShown.get(id)]) || r.size || null', to: 'r.size || null' },
+  { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'm',", to: "id: 'talents', size: 'l'," },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
+  { test: 'W31', file: WM_FILE, from: '    if (!stack() && !isPhone() && !isModal(id) && !starting && !rows.get(id).startsOpen) {', to: '    if (false) {' },
+  { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x)).pop();", to: "      const partner = null;" },
+  { test: 'W31', file: WM_FILE, from: "      const others = open.filter((x) => x !== id && !isModal(x) && !leaving.has(x) && !rows.get(x).startsOpen);", to: "      const others = open.filter((x) => x !== id && !leaving.has(x));" },
+  { test: 'W31', file: 'src/data/shell-windows.js', from: ", beside: Object.freeze(['character']) }),", to: " }),"},
+  { test: 'W31b', file: WM_FILE, from: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);', to: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);' },
+  { test: 'W31b', file: WM_FILE, from: '      if (gone.length && !returning) tookPlace.set(id, gone);', to: '      if (gone.length && !returning) tookPlace.set(id, gone.slice(-1));' },
   { test: 'W18', file: 'src/data/shell-windows.js', from: "    beside: Object.freeze(['storage', 'shop', 'character']) }", to: "    beside: Object.freeze(['storage']) }" },
   { test: 'W19', file: WM_FILE, from: '    if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);', to: '    cameFrom.delete(id);' },
   { test: 'W19', file: WM_FILE, from: '    try { close(id); openWindow(to); }', to: '    try { close(id); }' },
@@ -2386,8 +2525,8 @@ const MUTANTS = [
   /* R3m (post-140 audit C9): the reserve line claims no cause */
   { test: 'R3m', file: 'src/data/text/summary.js', from: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins.'", to: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins, so your gold fell to your {floor} reserve.'" },
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
-  { test: 'R3p', file: 'src/data/text/away.js', from: 'find the setting called "Out of stamina or supplies". Set it to "The rest hunt on".', to: 'find Leave if anyone leaves.' },
-  { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'To keep your hero busy, open Hunts and choose an option under When the hunt ends.'", to: "next_gather: 'To keep your hero busy, open Hunts and choose an option under After the hunt.'" },
+  { test: 'R3p', file: 'src/data/text/away.js', from: 'Set "Out of Stamina or Supplies" to "Continue Hunting" in the Party window.', to: 'set Leave if anyone leaves.' },
+  { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'To keep your hero busy, open Hunts and choose an option under Completion Settings.'", to: "next_gather: 'To keep your hero busy, open Hunts and choose an option under After the hunt.'" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',
     also: [{ file: 'src/session/past-hunt.js', from: '  if (m.has(session)) { const v = m.get(session); return v instanceof Promise ? v : pastHuntOf(cs, session); }\n', to: '' }] },
@@ -2465,7 +2604,7 @@ const MUTANTS = [
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: " || !RESUME_AFTER_END.includes(h.endReason)) return null;", to: ') return null;' },
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: "if (st.active_kind !== 'idle') return null;", to: '' },
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: "hours: 'away.next_longer', ", to: '' },
-  { test: 'R3n', file: 'src/shell/after-hunt.js', from: "\n  stamina: 'away.next_stamina', stamina_kept: 'away.next_kept', party_member_left:", to: '\n  party_member_left:' },
+  { test: 'R3n', file: 'src/shell/after-hunt.js', from: "\n  stamina: 'away.next_stamina', party_member_left:", to: '\n  party_member_left:' },
   /* R3p: a party end the hero's box chose names the box (post-140 audit C1) */
   { test: 'R3p', file: 'src/shell/after-hunt.js', from: ", party_member_left: 'away.next_party', party_member_died: 'away.next_party',", to: ',' },
   /* R3p-member (QA pass 9): the party tip is the leader's switch, never told to a member */

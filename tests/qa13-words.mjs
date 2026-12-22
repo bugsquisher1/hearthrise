@@ -120,7 +120,7 @@ async function pure(base) {
     }
     /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
     for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);
-    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Out of gold to spend'], ['outgrown', 'Your hero outgrew this ground at Level 5, so the hunt ended by itself'], ['heals_out', 'Out of supplies']]) {
+    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Out of gold to spend'], ['outgrown', 'Ground outgrown at Level 5'], ['heals_out', 'Out of supplies']]) {
       const r = await run({ viewed: 0, order: [1], why, solo: true });
       is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar ended. ' + said + '.'], ['Sol’s hunt in Mill Cellar ended. ' + said + '.']], 'a hero off screen whose hunt ended ' + why);
     }
@@ -173,7 +173,7 @@ async function pure(base) {
     is('QX-WORDS', [lost(760), lost(490), lost(170), lost(490, 'boss_time')], ['Lost with the boss at 76% HP / Food eaten: 0', 'Lost with adds alive, boss at 49% HP / Area attacks cast: 0', 'Lost with the boss enraged at 17% HP / Food eaten: 0', 'Time up, adds alive, boss at 49% HP / Area attacks cast: 0'], 'where a called fight was lost');
     is('QX-WORDS', WJ.inputWords({ id: 'meal_b0', face: 'cooked_shrimp', inputs: { shrimp: 1 } }), 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp', 'a kit\'s inputs');
     is('QX-WORDS', DO.DOLL.find(([s]) => s === 'necklace')[1], 'Necklace', 'the necklace\'s slot');
-    is('QX-WORDS', [t('training.to_level', { hours: '1 hour', skill: 'Melee', level: 8 }), t('hunts.plan_set')], ['Melee 8 within 1 hour', 'Undo next hunt'], 'the training pace and the plan\'s press');
+    is('QX-WORDS', [t('training.to_level', { hours: '1 hour', skill: 'Melee', level: 8 }), t('hunts.plan_is')], ['Melee 8 within 1 hour', '✓ Next Hunt'], 'the training pace and the plan\'s press');
     if (/(\d+\.\d+)%/.test(t('hunts.room_safe', { pct: 45, tank: 31 })) || !/Math\.floor\(RISKS/.test(readFileSync(join(base, 'src/shell/room-death.js'), 'utf8')) || !RD) fails.push('QX-WORDS a boss room\'s tank line reads a part of a percent');
     const NB = readFileSync(join(base, 'src/shell/next-buy.js'), 'utf8');
     if (!NB.includes(".replace(/ \\d$/, '').toLowerCase()")) fails.push('QX-WORDS the next buy names "ring 1", a slot no window shows');

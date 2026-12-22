@@ -112,7 +112,7 @@ export async function readWindows(o) {
     const c = { words: words(shown), numbers: (shown.join(' ').match(/\d[\d,.]*/g) || []).length, presses: $$('button, select, input, a[href]', w).filter((e) => seen(e, w)).length };
     const h = w.querySelector('.hs-win-title, [data-hs-title], h2, h1');
     if (!h || !say(h.innerText)) hit('headline', 'the window has no title');
-    return { view, ...c, score: c.words + 2 * c.numbers + 3 * c.presses, lines, hits };
+    return { view, ...c, score: c.words + c.numbers + 3 * c.presses, lines, hits };
   }
 
   const views = [];

@@ -40,8 +40,10 @@ export const R10C_PICKS = Object.freeze([
   /* batch a1: swing diagonals, six of the nine raw frames, the blow on index 3 (HERO_SWING). Misses: the dawnward's north-east (bursts); the berserker's ne, se, sw and the dawnward's se lose the weapon mid-swing (anim-audit [weapon]). */
   ...[['brute', 'ne', 2, [0, 2, 3, 5, 6, 8]], ['brute', 'nw', 2, [0, 1, 4, 5, 6, 8]], ['brute', 'sw', 1, [0, 2, 3, 4, 7, 8]],
     ['berserker', 'nw', 2, [0, 2, 4, 5, 6, 8]],
-    ['dawnward', 'nw', 1, [0, 2, 3, 5, 6, 8]],
-    ['knight', 'ne', 2, [0, 1, 5, 6, 7, 8]], ['knight', 'nw', 2, [0, 2, 5, 6, 7, 8]], ['knight', 'se', 2, [0, 2, 4, 5, 6, 8]], ['knight', 'sw', 2, [0, 2, 3, 4, 6, 8]],
+    /* dawnward nw cut 12-20 with the knight's: both rolls drop the shield and punch with the bare fist */
+    /* knight 12-20 (Tyler: the shield, not the sword, struck on some facings): se and sw re-picked to r1's sword thrust (r2 punched and flung
+       the shield), frames past its bursts; nw cut (r1 burst and paled, r2 punched with the empty hand), so a foe north-west swings through n or w */
+    ['knight', 'ne', 2, [0, 1, 5, 6, 7, 8]], ['knight', 'se', 1, [0, 1, 2, 6, 7, 8]], ['knight', 'sw', 1, [0, 1, 1, 6, 7, 8]],
     ['sweeps_coat', 'ne', 2, [0, 2, 3, 4, 6, 8]], ['sweeps_coat', 'nw', 1, [0, 2, 3, 4, 6, 8]], ['sweeps_coat', 'se', 1, [0, 2, 4, 5, 6, 8]], ['sweeps_coat', 'sw', 2, [0, 2, 3, 5, 6, 8]]]
     .map(([o, f, k, lay]) => row('heroes', o, 'attack', f, k, lay)),
   /* batch a2 (its own folder): the far heroes' and the emberkeeper's swing diagonals, and the druid's south at last.

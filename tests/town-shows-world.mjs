@@ -8,7 +8,7 @@
 // process's in-memory database only, so the walk starts at the stage the design names (Level 10, 15.7k at hour 10); nothing here touches production. A manual walk
 // (tests/guards-unregistered.json); the rules are mutation-proven in CI by tests/town-shows.mjs and tests/town-crier.mjs.
 //
-//   SW-1  the Havora icon opens the window on the server's quote: Throw Cinnabar: 2,000 gp
+//   SW-1  the Havora icon opens the window on the server's quote: Throw Cinnabar for 2,000 gp
 //   SW-2  a press pays the first price, the purse drops from the envelope, the hero walks to the Hearth, the fire swaps to the powder's art, the line is in Local
 //   SW-3  the window re-reads and quotes the next price; after a reload it opens on the color thrown last
 //   SW-4  the Round tab stands a round: fireworks over Hearth Square, a line in System
@@ -60,7 +60,7 @@ try {
   // ── SW-1 ──
   await page.waitForSelector('.hs-launchers [data-hs-group="' + groupOf('havora') + '"]', { timeout: 30000 });
   await pressBar(page, 'havora');
-  const quoted = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Cinnabar: 2,000 gp/);
+  const quoted = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Cinnabar for 2,000 gp/);
   step('SW-1 the Havora icon opens the window on the server\'s quote', quoted, await textOf('[data-hs-win="havora"]'));
   await page.waitForTimeout(500);   // the window's own fade
   await p.shot('havora-hearth');
@@ -78,7 +78,7 @@ try {
   step('SW-2 the square burns the powder, its buyer named', flame[0].f && flame[0].f.flame === 'cinnabar' && flame[0].f.by === 'Marlow', JSON.stringify(flame[0].f));
 
   // ── SW-3 ──
-  const next = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Cinnabar: 4,000 gp/);
+  const next = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Cinnabar for 4,000 gp/);
   step('SW-3 the window re-reads and quotes the next price', next, await textOf('[data-hs-win="havora"] [data-hs-act="powder"]'));
   await page.click('[data-hs-win="havora"] [data-show="borax"]');
   const pick = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Borax: 4,000 gp/, 5000);
@@ -104,7 +104,7 @@ try {
 
   // ── SW-4 ──
   await page.click('[data-hs-win="havora"] [data-tab="round"]');
-  const roundWords = await waitText('[data-hs-win="havora"] [data-hs-act="round"]', /Stand a round: 5,000 gp/);
+  const roundWords = await waitText('[data-hs-win="havora"] [data-hs-act="round"]', /Buy a Round for 5,000 gp/);
   await p.shot('havora-round');
   await page.click('[data-hs-win="havora"] [data-hs-act="round"]');
   const roundPaid = await waitText('[data-hs-win="havora"] .hh-intent-msg', /Paid 5,000 gp/);

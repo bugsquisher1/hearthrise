@@ -184,7 +184,7 @@ async function pure(base) {
     if (!/, Rare$/.test(L.kindWords(tw))) out.push('IS-2 a Tower weapon\'s kind line is ' + L.kindWords(tw));
     if (PW.standingWord(tw) !== 'Rare') out.push('IS-2 a worn Tower weapon\'s slot says ' + JSON.stringify(PW.standingWord(tw)) + ', not Rare');
     const vs = (TIP.tipHtml('steel_sword', { worn: tw }).match(/<p class="hw-tip-cmp">([^<]*)<\/p>/) || [])[1];
-    if (vs !== 'vs ' + said + ':') out.push('IS-2 the compare against a worn Tower weapon reads ' + JSON.stringify(vs));
+    if (vs !== 'Compared to ' + said) out.push('IS-2 the compare against a worn Tower weapon reads ' + JSON.stringify(vs));
     if (PW.nameWithTraits('steel_sword') !== B.itemName('steel_sword') || PW.standingWord('steel_sword') !== '' || !P.pocketHtml('steel_sword', G).includes('aria-label="' + B.itemName('steel_sword') + '"')) {
       out.push('IS-2 (CONTROL) a plain sword reads ' + JSON.stringify([PW.nameWithTraits('steel_sword'), PW.standingWord('steel_sword')]));
     }

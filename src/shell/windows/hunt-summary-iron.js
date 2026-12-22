@@ -1,0 +1,93 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/hunt-summary-iron.js — THE HUNT REPORT UNDER THE NEW INTERFACE (?ui=iron, src/render/ui-skin.js; UI overhaul lane 3).
+//
+// The end card (./hunt-summary.js) keeps every row, press and rule it has; under the switch this module adds what the prototype draws
+// and today's card lacks:
+//   THE STAGE    the right-hand column (./report-stage.js): a Rare under its seal, the square of unopened ones, and the heroes, each with
+//                this hunt's figures or what the opened Rare changes on it.
+//   THE RESULT   the three figures in genre words with their unit, their owner and their period (independent review B6: "every value
+//                names owner, period and unit"): Experience in XP with XP/h, Gold Kept with its coins and supplies as two rows, Kills with
+//                the Duration; a head over them names whose they are.
+// With the switch off nothing here runs and the card is today's. Display only: every number is the stored summary's (the server's).
+// ════════════════════════════════════════════════════════════════════════
+import { text, cls, prop, attr, element } from '../../render/paint.js';
+import { whole, gold } from '../../render/format.js';
+import { t } from '../../render/player-text.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { goldKeptOf } from '../../hunt-view/summary-model.js';
+import { spanWords } from '../after-hunt.js';
+import { unopenedOf } from '../../session/piece-sections.js';
+import { bodyLoader } from '../body-loader.js';
+
+export const ironOn = (ctx) => !!ctx && uiIron(ctx.doc);
+
+/* the stage is only the new interface's: its code comes with the first report shown under it (the town's boot path, SITE-10) */
+const STAGE = bodyLoader(new URL('./report-stage.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+
+/**
+ * THE FIGURES IN THE GENRE'S WORDS (pure): the same three the card leads with (./hunt-summary.js resultOf), each with its unit, Gold Kept's
+ * coins and supplies as two parts (the block stacks them, ../result-block.js subParts) and the time as Duration. `r` is resultOf(cur).
+ */
+export function ironResultOf(r, cur) {
+  const kept = goldKeptOf(cur);
+  const figs = r.figs.filter(Boolean).map((f) => {
+    if (f.key === 'xp') return { key: 'xp', label: t('summary.ir_fig_xp'), value: t('summary.ir_xp', { amount: f.value }),
+      sub: Number.isFinite(cur.xpH) && cur.xpH > 0 ? t('summary.ir_xp_h', { amount: whole(cur.xpH) }) : '' };
+    if (f.key === 'gold') return { key: 'gold', label: kept ? t('summary.ir_fig_gold') : f.label, value: f.value,
+      sub: kept ? [t('summary.ir_coins', { gold: gold(kept.coins) }), kept.spent > 0 ? t('summary.ir_supplies', { gold: gold(kept.spent) }) : ''].filter(Boolean).join(', ') : '' };
+    if (f.key === 'kills') return { key: 'kills', label: f.label, value: f.value, sub: '' };
+    return f;
+  });
+  return Object.assign({}, r, { level: null, ups: r.ups, figs });
+}
+
+/* THE TWO COLUMNS, made once: the card's own blocks on the left, the stage on the right, the presses under both. The blocks are the card's
+   nodes moved, never copies, so every row and press it had is where its own code finds it. */
+function columns(root, ctx) {
+  let cols = root.querySelector('.rr-cols');
+  if (cols) return cols;
+  const card = root.querySelector('.hsum-card'), foot = card.querySelector('.hsum-foot'), left = element(ctx.doc, '<section class="rr-left"></section>');
+  cols = element(ctx.doc, '<section class="rr-cols"></section>');
+  for (const el of [...card.children]) if (el !== foot) left.appendChild(el);
+  /* HUNT HISTORY closes the column (critic iron-play P1-6: it sat under the foot, out of the card) */
+  for (const el of [root.querySelector('.hsum-h-past'), root.querySelector('.hsum-past')]) if (el) left.appendChild(el);
+  left.querySelector('.hres').before(element(ctx.doc, '<h4 class="hw-ledger-head is-on ir-res-head"><span></span><small></small></h4>'));
+  cols.appendChild(left);
+  cols.appendChild(element(ctx.doc, '<section class="rr" hidden><p class="hh-empty is-on" role="status"></p></section>'));
+  card.insertBefore(cols, foot);
+  return cols;
+}
+
+/** The two columns, the result's head and the stage, painted under the switch; nothing runs with it off.
+ * @param {Element} root @param {any} ctx
+ * @param {{ cur: any, name?: string, crew?: any, rares?: any }} v  `cur` null: no card, or a climb's, which keeps its own table: the
+ *   stage then stands only while a Rare waits or was just opened. @returns {boolean} whether the stage stands */
+export function patchIronReport(root, ctx, { cur, name, crew, rares }) {
+  if (!ironOn(ctx)) return false;
+  const cols = columns(root, ctx), stage = cols.querySelector('.rr'), told = !!cur && !cur.train, on = told || unopenedOf(ctx.character).length > 0 || (!!STAGE.body && STAGE.body.openedHere(ctx)), head = cols.querySelector('.ir-res-head');
+  prop(stage, 'hidden', !on);
+  cls(cols, 'is-staged', on);
+  prop(head, 'hidden', !told);
+  /* the result's owner and period: the hero on screen, the hunt's length */
+  text(head.querySelector('span'), t('summary.ir_result'));
+  text(head.querySelector('small'), told ? [name, Number.isFinite(cur.ms) && cur.ms > 0 ? spanWords(cur.ms) : ''].filter(Boolean).join('  ·  ') : '');
+  if (on && !STAGE.body) { text(stage.firstElementChild, STAGE.words()); STAGE.load(() => ctx.refresh('hunt-summary')); }
+  else if (on) {
+    if (!stage.hasAttribute('data-stage')) { stage.innerHTML = STAGE.body.stageHtml(); attr(stage, 'data-stage', ''); }
+    STAGE.body.patchStage(stage, ctx, { cur: told ? cur : null, rares: rares || [], crew: crew || [] });
+  }
+  return on;
+}
+
+/** A press on the stage; true when it was the stage's. */
+export const actIronReport = (ctx, root, action, el, repaint) => ironOn(ctx) && !!STAGE.body && STAGE.body.actStage(ctx, root.querySelector('.rr'), action, el, repaint);
+
+/** The finder's row on the moment: "Found By" and the hero's name, or nothing. */
+export function whoRow(el, who) {
+  prop(el, 'hidden', !who);
+  text(el.querySelector('.ir-who-k'), who ? t('summary.ir_found_by') : '');
+  text(el.querySelector('b'), who || '');
+}
+
+/** The window's name under the switch ("Hunt Report"); null keeps the row's. */
+export const ironReportTitle = (ctx) => (ironOn(ctx) ? t('summary.ir_title') : null);

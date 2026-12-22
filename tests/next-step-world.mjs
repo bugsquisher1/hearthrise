@@ -58,7 +58,7 @@ try {
   await page.waitForTimeout(2000);
   const sum = await page.evaluate(() => document.querySelector('.hsum-card').innerText.replace(/\s+/g, ' '));
   const lead = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')].filter((b) => b.offsetParent).map((b) => b.textContent));
-  step('NS-3 the end card: Recruit your party, and the Sewer named', JSON.stringify(lead) === '["Recruit your party"]' && /Sewer/.test(sum), JSON.stringify(lead) + ' ' + sum.slice(0, 300));
+  step('NS-3 the end card: Recruit your party, and the Sewer named', JSON.stringify(lead) === '["Recruit Party"]' && /Sewer/.test(sum), JSON.stringify(lead) + ' ' + sum.slice(0, 300));
   await p.shot('end-card');
 
   presses = 0;
@@ -67,7 +67,7 @@ try {
   await page.waitForTimeout(5000);
   const seated = (await sql(`select count(*)::int as n from public.hunt_party_members`))[0].n;
   const msg = await page.evaluate(() => document.querySelector('.hw-recruits-msg')?.textContent || '');
-  step('NS-4 one recruit press seats all four in one party', seated === 4 && /joined your party/.test(msg), seated + ' ' + msg);
+  step('NS-4 one recruit press seats all four in one party', seated === 4 && /joined the party/.test(msg), seated + ' ' + msg);
   await p.shot('recruited');
 
   for (const b of await page.$$('.hs-win-close, [data-hs-close]')) await b.click().catch(() => {});
@@ -79,7 +79,7 @@ try {
   await press('[data-hs-open="hunts"]');
   const rec = await page.evaluate(() => (document.querySelector('[data-hs-win="hunts"]')?.innerText || '').replace(/\s+/g, ' '));
   const picked = await page.evaluate(() => document.querySelector('.hw-hunt.is-picked')?.dataset.hunt || '');
-  step('NS-6 Hunts recommends the Sewer and opens on it', /The Sewer suits you best now|The Sewer Levels [^A-Z]*In range Recommended/.test(rec) && picked === 'millrace_sewer', picked + ' ' + rec.slice(0, 600));
+  step('NS-6 Hunts recommends the Sewer and opens on it', /Recommended: The Sewer|The Sewer Levels [^A-Z]*In Range Recommended/.test(rec) && picked === 'millrace_sewer', picked + ' ' + rec.slice(0, 600));
 
   for (let i = 0; i < 2; i++) {
     const enter = await page.$('[data-hs-win="hunts"] [data-hs-act="enter"]:not([disabled])');

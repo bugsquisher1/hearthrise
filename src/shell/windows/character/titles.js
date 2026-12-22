@@ -18,8 +18,15 @@ import { runIntent, paysFirst, payWord } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { titleBadgeHtml } from './title-art.js';
 
-/** The Titles tab's skeleton. */
-export function titlesHtml() {
+/** The Titles tab's skeleton. `iron`: the new interface (?ui=iron, src/render/ui-skin.js) draws a ledger with its column heads, and
+    no standing lines over it (CLAUDE.md §11: what a title is and how one is earned live in the Help panel). */
+export function titlesHtml(iron = false) {
+  if (iron) {
+    return '<section class="hw-cs-titles is-iron">'
+      + '<div class="itl-head" aria-hidden="true"><span></span><span>' + t('sheet.col_title') + '</span><span>' + t('sheet.col_requirement') + '</span><span>' + t('sheet.col_cost') + '</span><span></span></div>'
+      + '<ul class="hw-ledger hw-titles"></ul><p class="hh-empty hw-titles-none"></p>'
+      + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></section>';
+  }
   return '<section class="hw-cs-titles">'
     + '<p class="hs-note">' + t('sheet.shown_beside_the_name_in_town_and_chat') + '</p><p class="hs-note">' + t('sheet.unlocked_by_kills_then_gold') + '</p>'
     + '<ul class="hw-ledger hw-titles"></ul><p class="hh-empty hw-titles-none"></p>'
@@ -52,15 +59,26 @@ export function patchTitles(body, ctx, sc) {
   const root = body.querySelector('.hw-cs-titles');
   const titles = titlesOf(cs);
   const purse = goldOf(cs);
+  const iron = root.classList.contains('is-iron');
   rows(root.querySelector('.hw-titles'), titles ? titles.rows : [], {
     key: (r) => r.id,
     build: (r) => element(ctx.doc, '<li class="hw-line hw-title"><span class="hw-ico" aria-hidden="true">' + titleBadgeHtml(ctx.glyphs, r.id) + '</span><span class="hw-line-name"><b></b><small></small></span>'
+      + (iron ? '<span class="itl-req"><span></span><b></b></span><span class="itl-cost"></span>' : '')
       + '<button type="button" class="hh-tool" data-hs-act="title-go" data-title="' + r.id + '"></button></li>'),
     patch: (li, r) => {
       const w = rowWords(r, purse);
       cls(li, 'is-current', r.worn);
       text(li.querySelector('b'), lineOf(r).name);
-      text(li.querySelector('small'), w.small);
+      if (iron) {
+        /* the ledger's columns: the kills asked (ticked once done), the claim's gold; the name's line says only Equipped or Owned */
+        const done = r.held || r.have >= r.kills;
+        text(li.querySelector('small'), r.held ? (r.worn ? t('sheet.equipped') : t('sheet.owned')) : '');
+        text(li.querySelector('.itl-req span'), r.held ? '' : (done ? '✓ ' : '') + lineOf(r).label);
+        text(li.querySelector('.itl-req b'), r.held ? '' : whole(Math.min(r.have, r.kills)) + ' / ' + whole(r.kills));
+        cls(li.querySelector('.itl-req'), 'is-done', done);
+        text(li.querySelector('.itl-cost'), r.held || !r.price ? '' : gold(r.price));
+        cls(li.querySelector('.itl-cost'), 'is-short', !r.held && purse !== null && purse < r.price);
+      } else text(li.querySelector('small'), w.small);
       const b = li.querySelector('button');
       prop(b, 'hidden', w.press === null);
       text(b, w.press === null ? '' : r.held ? w.press : payWord(sc, r.id, r.price, w.press));

@@ -21,7 +21,8 @@
 //   foot      the status line (pending, the server's refusal in words), Empty slot,
 //             Cancel, Save
 // Nothing applies until Save; Save, Empty slot and a move each send ONE intent
-// (bar-draft.js), every control stays off until the server has answered, and a refusal
+// (bar-draft.js; opened from Hunt prep, Save and Empty slot save that setup, one press),
+// every control stays off until the server has answered, and a refusal
 // keeps the draft and outlines its condition. On a phone (922×423) it is a full sheet.
 // ════════════════════════════════════════════════════════════════════════
 import { METRICS, MAX_CONDITIONS, VALUE_IDS } from '../../data/condition-metrics.js';
@@ -224,10 +225,10 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   /* What the hero carries NOW (carriedOf): in a hunt, the hunt bag. */
   const bag = carriedOf(cs);
   const v = viewOf(cs);
-  const tab = v.tab || (d.action.id ? tabOf(d.action) : LAST_TAB.get(cs) || 'spells');
+  const tab = v.tab || (d.action.id || d.action.type === 'attack_with_item' ? tabOf(d.action) : LAST_TAB.get(cs) || 'spells');
   /* What a use costs and lands is this hero's (cast-facts.js): its bag, the server's store rows, its skills, its supply setting, its worn ammo. */
   const facts = { bag, store: set.store, skills: skillsOf(cs), set, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo };
-  const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, set, picked: d.action });
+  const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, set, worn: facts.worn, picked: d.action });
   const picked = rowIn(table, d.action);
   /* THE TOP LINE */
   text(root.querySelector('.ca-rank'), t('hunting.slot', { open: s.open + 1, open2: s.open === 0 ? t('hunting.tried_first') : t('hunting.tried_after_slot', { open: s.open }) }));
@@ -253,8 +254,8 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   cls(lead, 'is-blank', !d.action.id);
   text(root.querySelector('.ca-verb'), d.action.id ? say.verb : t('hunting.choose_an_action'));
   text(root.querySelector('.ca-item'), say.item);
-  text(root.querySelector('.ca-note'), say.note ? ' ' + say.note : '');
-  text(root.querySelector('.ca-ready'), d.action.id && !d.conditions.length ? ' ' + t('hunting.whenever_it_is_ready') : '');
+  text(root.querySelector('.ca-note'), say.note ? (say.stop ? '. ' : ' ') + say.note : '');
+  text(root.querySelector('.ca-ready'), d.action.id && !d.conditions.length && d.action.type !== 'attack_with_item' ? ' ' + t('hunting.whenever_it_is_ready') : '');
   root.querySelectorAll('.ca-cond').forEach((row, i) => patchCond(row, d.conditions[i], i, s, ctx.doc));
   text(root.querySelector('.ca-weapon'), weaponWarning(d.action, set.discipline, set.role, skillsOf(cs)));
   /* The heal warning: the hero's hunt (running, else the last one), its biggest blow for any party size (2026-11-08), the server's max HP. */

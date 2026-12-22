@@ -30,13 +30,13 @@ export const FARM_TEXT = Object.freeze({
 
   /* The window's frame. */
   /* the land is the account's: a crop any hero planted is any hero's to harvest, into that hero's bag (tests/shared-farm.mjs F2; QA pass 14) */
-  shared: 'All your heroes share this land and one Farming Level. Any of them can harvest any plot.',
+  shared: 'Shared by All Heroes: Plots and Farming Level',
   plots_aria: 'Plots',
   open_shop: 'Open Shop',
   tier_head: 'Soil',
   purse: 'Gold: {gold}',
-  land_room: { one: 'You can plant {count} plot.', other: 'You can plant {count} plots.' },
-  land_extra: { one: '{count} extra plot disappears after you harvest it.', other: '{count} extra plots disappear after you harvest them.' },
+  land_room: { one: 'Plots: {used} / {count}', other: 'Plots: {used} / {count}' },
+  land_extra: { one: 'Extra Plots: {count} (single harvest)', other: 'Extra Plots: {count} (single harvest)' },
 
   /* One plot. */
   plot_aria_ready: '{crop}, ready',
@@ -65,10 +65,10 @@ export const FARM_TEXT = Object.freeze({
   water: 'Water',
   watered: 'Watered',
   /* under the plots while one still grows: what the press does (src/core/farm.js WATER_RATE, WATER_WINDOW_H; hr_farm_water) */
-  water_does: 'Watering makes a crop grow twice as fast for 2 h.',
+  water_does: 'Watering: 2× Growth Speed for 2 h',
 
   /* The seed picker. */
-  sow_head: 'Plant in plot {n}',
+  sow_head: 'Plot {n}',
   why_reading: 'Loading Farming level…',
   why_farming: 'Needs Farming {level}',
   why_tier: 'Needs plot tier {tier}',
@@ -86,26 +86,34 @@ export const FARM_TEXT = Object.freeze({
   makes_food: 'Cooked into {foods}',
 
   /* Tend the field (supabase/migrations/1017-tend-the-field.sql): the server's bill, then one press. */
-  tend_head: 'Tend the field',
-  tend_pick: 'Plant with',
-  tend_pick_own: 'The same crop as before',
+  tend_head: 'Pending Work',
+  tend_pick: 'Crop',
+  tend_pick_own: 'Same as Before',
   /* a field never planted has no crop of its own to go back in (src/shell/windows/farm-tend.js ownCrop; QA pass 15) */
-  tend_pick_none: 'Pick a crop',
-  tend_harvest: { one: 'Harvest {count} ready plot', other: 'Harvest {count} ready plots' },
-  tend_plant_own: { one: 'Replant {count} plot (same crop)', other: 'Replant {count} plots (same crop)' },
-  tend_plant_pick: { one: 'Plant {crop} in {count} plot', other: 'Plant {crop} in {count} plots' },
-  tend_water: { one: 'Water {count} plot', other: 'Water {count} plots' },
-  tend_seed_have: 'Uses {qty} {seed} you have',
-  tend_seed_have_buy: 'Uses {qty} {seed} and buys {more} more for {gold}',
-  tend_seed_buy: 'Buys {qty} {seed} for {gold}',
-  tend_empty_unplanted: { one: 'Plot {plots} is empty. Pick a crop to plant it.', other: 'Plots {plots} are empty. Pick a crop to plant them.' },
-  tend_empty_level_too_low: { one: 'Plot {plots} stays empty. {crop} requires Farming {level}.', other: 'Plots {plots} stay empty. {crop} requires Farming {level}.' },
-  tend_empty_plot_tier_locked: { one: 'Plot {plots} stays empty. {crop} needs better soil (tier {level}).', other: 'Plots {plots} stay empty. {crop} needs better soil (tier {level}).' },
-  tend_empty_no_seed_for_sale: { one: 'Plot {plots} stays empty. You have no {seed}, and the Shop doesn\'t sell it.', other: 'Plots {plots} stay empty. You have no {seed}, and the Shop doesn\'t sell it.' },
-  tend_empty_cannot_afford: { one: 'Plot {plots} stays empty. You have no {seed} and not enough gold to buy it.', other: 'Plots {plots} stay empty. You have no {seed} and not enough gold to buy it.' },
-  tend_nothing: 'The field needs nothing now.',
-  tend_go: 'Tend the field',
-  tend_go_gold: 'Tend the field for {gold}',
+  tend_pick_none: 'Select Crop',
+  tend_go: 'Tend Field',
+  tend_go_gold: 'Tend Field for {gold}',
+  tier_none: 'Top Tier Reached',
+  tier_needs: 'Farming {level}',
+  tier_row_needs: 'Requires',
+  tier_row_next: 'Next Tier Adds',
+  tier_row_crops: 'Crops',
+  tier_row_tier: 'Soil Tier',
+  tend_none: 'None',
+  tend_why_cannot_afford: 'No {seed}, Not Enough Gold',
+  tend_why_no_seed_for_sale: 'No {seed}, Not Sold in Shop',
+  tend_why_plot_tier_locked: '{crop}: Requires Soil Tier {level}',
+  tend_why_level_too_low: '{crop}: Requires Farming {level}',
+  tend_why_unplanted: 'Empty',
+  tend_row_plots: { one: 'Plot {plots}', other: 'Plots {plots}' },
+  tend_row_cost: 'Seed Cost',
+  tend_row_buy: 'Seeds Bought',
+  tend_row_seeds: 'Seeds Used',
+  tend_plots: { one: '{count} plot', other: '{count} plots' },
+  tend_row_water: 'Water',
+  tend_row_plant: 'Plant {crop}',
+  tend_row_replant: 'Replant',
+  tend_row_harvest: 'Harvest',
   tending: 'Tending the field…',
   tended_harvest: 'Harvested {items}',
   tended_planted: { one: 'Planted {count} plot', other: 'Planted {count} plots' },
@@ -117,12 +125,9 @@ export const FARM_TEXT = Object.freeze({
   tended_failed_water: 'Plot {n} was not watered',
 
   /* The plot tier. */
-  tier_grows: 'Your soil grows {crops}.',
-  tier_next: 'Better soil adds {crops}. Improving it needs Farming {level}.',
-  tier_top: 'Your soil is the best there is.',
   tier_crop_needs: '{crop} (Farming {level})',
-  improve: 'Improve the soil for {price}',
-  improve_top: 'Top tier',
+  improve: 'Improve Soil for {price}',
+  improve_top: 'Top Tier',
 
   /* What a press says, from the server's answer. */
   planting: 'Planting…',

@@ -97,7 +97,8 @@
 //        that slot with the typed name, the picked colours and the set plays it. A RELOAD REOPENS
 //        THE TAB'S HEROES (designer 10-30 #8: a hero picked once is never re-picked):
 //        the shown hero is shown again and the other plays beside it, nothing pressed;
-//        a fresh tab lists both heroes by name; once the server no longer holds the
+//        a fresh tab reopens the heroes the device played last (critic 12-21 P2-11), a device
+//        with no record lists both heroes by name; once the server no longer holds the
 //        shown hero a reload falls back to the characters screen. EVERY HERO IN THE
 //        STRIP (Andy 2026-11-09: "refreshed ... only showed 3 chars"): a reload of a
 //        tab that had only Tester open lists Fennick beside it as not open (Level from
@@ -1437,7 +1438,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         step.destroy(); card.remove();
         return { lit, ways, said, before, sent, mark };
       });
-      if (pick.lit !== 0 || pick.ways !== 6 || pick.before !== 0 || pick.said !== 'Pick how this hero fights first' || pick.sent.join() !== 'club' || pick.mark !== 'Good first hero')
+      if (pick.lit !== 0 || pick.ways !== 6 || pick.before !== 0 || pick.said !== 'Choose a starting weapon first.' || pick.sent.join() !== 'club' || pick.mark !== 'Recommended')
         fails.push('B-9 the first hero\'s pick reads ' + JSON.stringify(pick));
       /* THE PRESS MOVES ON (friends' panel 2026-11-01): off with its words while the server is out; a lost answer's retry keeps its key; once made, no press asks again. */
       const press = await page.evaluate(async () => {
@@ -1583,14 +1584,23 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           if (!opened) fails.push('B-9 one press on Fennick, not open, did not play Fennick beside Tester: ' + JSON.stringify(await page.evaluate(() => ({
             shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot, tabs: Array.from(document.querySelectorAll('.char-tab, .char-unopened')).map((t) => t.className + ':' + t.getAttribute('data-slot')) }))));
         }
-        /* A fresh tab (its own tab store) starts at the characters screen, both heroes by name. */
+        /* A FRESH TAB (its own tab store) REOPENS WHAT THIS DEVICE PLAYED LAST (critic 2026-12-21 P2-11: four heroes, every load stopped on four
+           Play presses): Tester and Fennick, Fennick shown, with no list and no press. A device with no record lists both heroes by name. */
         const tab = await ctx.newPage();
         await stubServer(tab, o);
         await tab.goto(base + '/play.html', { waitUntil: 'load' });
-        await wait(tab, () => document.querySelectorAll('[data-app="play"]').length === 2);
-        const after = await tab.evaluate(() => Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.replace(/\s+/g, ' ').trim()));
-        if (after.length !== 2 || !/^Tester/.test(after[0]) || !/^Fennick/.test(after[1])) fails.push('B-9 a fresh tab lists the heroes as ' + JSON.stringify(after));
+        const reopened = await wait(tab, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick');
+        if (!reopened || await tab.$('.char-list')) fails.push('B-9 a fresh tab did not reopen the device\'s last heroes on Fennick: ' + JSON.stringify(await tab.evaluate(() => ({ shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot,
+          tabs: Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent), list: Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.trim()) }))));
         await tab.close();
+        await page.evaluate(() => window.HearthriseStorage.remove('hr-open'));
+        const tab2 = await ctx.newPage();
+        await stubServer(tab2, o);
+        await tab2.goto(base + '/play.html', { waitUntil: 'load' });
+        await wait(tab2, () => document.querySelectorAll('[data-app="play"]').length === 2);
+        const after = await tab2.evaluate(() => Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.replace(/\s+/g, ' ').trim()));
+        if (after.length !== 2 || !/^Tester/.test(after[0]) || !/^Fennick/.test(after[1])) fails.push('B-9 a fresh tab on a device with no record lists the heroes as ' + JSON.stringify(after));
+        await tab2.close();
         /* The server no longer holds Fennick: the reload falls back to the characters screen. */
         delete o.heroes[1];
         await page.reload({ waitUntil: 'load' });
@@ -1760,7 +1770,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (!(await landOnNotice(page))) fails.push('B-7 the closed answer did not show the closed notice');
       else if (notice) {
         const said = await page.evaluate((q) => document.querySelector(q).innerText, NOTICE);
-        if (!/Hearthrise is invite only, and this account isn.t on the list yet/.test(said) || !/signed up/i.test(said) || !/Send this account id to your inviter/.test(said)) fails.push('B-7 the notice does not say what is going on and what to do: ' + JSON.stringify(said));
+        if (!/Hearthrise is invite only, and this account isn.t on the list yet/.test(said) || !/signed up/i.test(said) || !/Send this Account ID to the player who sent the invite/.test(said)) fails.push('B-7 the notice does not say what is going on and what to do: ' + JSON.stringify(said));
         if (!said.includes(UID)) fails.push('B-7 the notice does not show the account id: ' + JSON.stringify(said));
         if (/qa@example\.test/.test(said)) fails.push('B-7 the notice shows more of the account than its id');
 
@@ -1892,11 +1902,13 @@ const MUTANTS = [
     "else if (what === 'create') account.create(slot, 'New hero', { head: 13, body: 5, legs: 3, feet: 0 }).then(() => play(slot));"],
   ['a reload lands on the characters screen again (B-9)', 'src/app/boot.js', '    else if (auth.userId()) startAccount(true);', '    else if (auth.userId()) startAccount(false);'],
   ['a reload over a read the server did not answer waits for ever (B-9)', 'src/app/boot.js', "      else if (why === 'roster' && waiting && waiting.seq === paneSeq) drawCharacters(account.lastRoster(), waiting);\n", ''],
-  ['a reload whose shown hero does not load stays on the reading screen (B-9)', 'src/app/boot.js', 'if (was && (!unsure || rosterSlots.includes(was.viewed)) && await play(was.viewed, was.slots)) return;', 'if (was) { await play(was.viewed, was.slots); return; }'],
+  ['a reload whose shown hero does not load stays on the reading screen (B-9)', 'src/app/boot.js', 'if (was && (!unsure || rosterSlots.includes(was.viewed)) && !(was.device && roster.some((r) => r.unnamed)) && await play(was.viewed, was.slots)) return;', 'if (was) { await play(was.viewed, was.slots); return; }'],
+  ['a fresh tab forgets what the device played last (B-9, critic 12-21 P2-11)', 'src/session/account-session.js', 'return openOf(this._tab, this.userId, this.config) || (d && { ...d, device: true });', 'return openOf(this._tab, this.userId, this.config);'],
+  ['a device record skips a hero still to name (B-9, R-24)', 'src/app/boot.js', ' && !(was.device && roster.some((r) => r.unnamed))', ''],
   /* lane/a-strip-all-heroes (Andy 2026-11-09): the strip lists every hero on the account, one press opens one not open */
   ['a hero this tab never opened is missing from the strip again (B-9)', 'src/app/character-strip.js', 'const unopened = o.account.notOpen().filter(', 'const unopened = [].filter('],
-  ['a press on a hero not open does nothing (B-9)', 'src/app/boot.js', "    else if (what === 'open-hero') openHero(slot);\n", ''],
-  ['a hero opened from the strip is not shown (B-9)', 'src/app/boot.js', '    if (r.ok) a.view(slot);\n', '    if (r.ok) void slot;\n'],
+  ['a press on a hero not open does nothing (B-9)', 'src/app/boot.js', "    else if (what === 'open-hero') openHero(slot, t.getAttribute('data-win'));\n", ''],
+  ['a hero opened from the strip is not shown (B-9)', 'src/app/boot.js', '    if (r.ok) { openAfter = winId; a.view(slot); }\n', '    if (r.ok) { openAfter = winId; void slot; }\n'],
   ['a hero not open shows live bars (B-9)', 'src/app/character-strip.js', `<small class="char-tab-doing"></small></span></span></button></li>';`,
     `<small class="char-tab-doing"></small></span><span class="char-bars"><i class="char-bar is-hp"><i></i></i></span></span></button></li>';`],
   ['the heroes a reload reopens show Play on the way (B-9)', 'src/app/boot.js', ', soon: () => soon });', ' });'],

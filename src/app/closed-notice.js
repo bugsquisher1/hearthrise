@@ -60,7 +60,7 @@ export function renderClosedNotice(root, o) {
     + '<p class="auth-lead">' + esc(DOORS_TEXT.ready) + '</p>'
     : '<h1 class="auth-title">' + say('Signed up') + '</h1>'
     + '<p class="auth-lead">' + say('Hearthrise is invite only, and this account isn\'t on the list yet.') + '</p>'
-    + '<p class="auth-lead">' + say('Send this account id to your inviter') + '</p>'
+    + '<p class="auth-lead">' + say('Send this Account ID to the player who sent the invite') + '</p>'
     + '<div class="auth-id"><code class="auth-id-value">' + esc(o.id || '') + '</code>'
     + '<button type="button" class="hh-tool" data-closed="copy">' + say('Copy') + '</button></div>';
   root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-closed-notice>' + head

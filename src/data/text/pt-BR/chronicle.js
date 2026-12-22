@@ -18,7 +18,7 @@ export const CHRONICLE = {
   page_sewer: 'A água que gira a roda do moinho não para no moinho. Ela segue por baixo de Havora em velhos túneis de pedra, e tudo o que escorre das ruas acaba lá embaixo com ela, ratos inclusive.\n\nOs ratos do Esgoto não são como os do porão. São maiores e mais cruéis, e parecem todos ir para o mesmo lado. Lá embaixo você também vai topar com morcegos e com a gosma que se junta nos poços. Alguns kobolds se mudaram para lá em algum momento e nunca mais saíram, e as cisternas velhas estão cheias de aranhas.\n\nPergunte a quem já passou um tempo lá embaixo e vão dizer que os ratos seguem o Rei dos Ratos. Ele ocupa a última sala, e não aparece para qualquer um.',
   title_rat_king: 'O Rei dos Ratos',
   teaser_rat_king: 'Alguma coisa lá no Esgoto usa uma coroa.',
-  opens_rat_king: 'Abre quando você vence o Rei dos Ratos',
+  opens_rat_king: 'Abre após a derrota do Rei dos Ratos',
   page_rat_king: 'O Rei dos Ratos usa mesmo uma coroa. Ela foi martelada com as grades de ferro do canal do moinho, entortada e enfiada na cabeça dele, e é a primeira coisa que você nota quando enfim entra na sala.\n\nA segunda coisa são os rabos. Um monte deles está amarrado num nó atrás dele, tão apertado que nenhum rato jamais conseguiria se soltar, e os caçadores cortam esse nó e levam para casa.\n\nQueime o nó na Grande Fogueira e o fogo fica de um azul pantanoso, dá um estalo e chia por mais ou menos um minuto. Todo mundo na praça sabe o que isso quer dizer, porque o único jeito de conseguir um é descer ao Esgoto e tirar dele.',
   title_wickstead: 'Os Vira-casacas de Wickstead',
   teaser_wickstead: 'Alguém queimou uma fazenda na estrada do Matagal.',

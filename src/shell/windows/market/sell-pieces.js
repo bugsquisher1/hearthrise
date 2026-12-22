@@ -9,6 +9,7 @@
 // press. The chips are what no other account can steer (market-pieces.js pieceChips): the ask that matches the store, this piece's last.
 // ONE PRESS, ONE KEY: a lost answer keeps the gesture, and the next press resends exactly it (market-intents.js marketPieceList).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/market.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
@@ -58,7 +59,7 @@ function lastAsk(sc, id) {
 /** What the Rares source leaves out, as labels: "Worn: 2 · Listed: 1" ('' for nothing). Pure over the section. */
 export function keptPieces(sec) {
   if (!sec) return '';
-  const worn = sec.pieces.filter((p) => p.worn).length, listed = sec.pieces.filter((p) => !p.worn && p.escrow).length;
+  const worn = sec.pieces.filter((p) => p.worn).length, listed = sec.pieces.filter((p) => !p.worn && p.escrow === 'market').length;
   return [worn ? t('shop.piece_kept_worn', { count: whole(worn) }) : '', listed ? t('shop.piece_kept_listed', { count: whole(listed) }) : ''].filter(Boolean).join(' · ');
 }
 
@@ -157,7 +158,8 @@ async function runList(o) {
     if (r.error === 'price_above_cap' && r.figures && Number.isSafeInteger(r.figures.ceiling)) f.ceil.set(g.piece, r.figures.ceiling);
   } else {
     const fee = goldWords(r.receipt && Number.isSafeInteger(r.receipt.fee) ? r.receipt.fee : sc.rules ? feeOf(sc.rules, 1, g.ask) : 0);
-    sc.msg = t('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
+    /* a piece that met a Wanted sold to it at once (market release 1), at the Wanted's price */
+    sc.msg = r.soldNow && Number.isSafeInteger(r.soldNow.gross) ? t('market.want_sold_piece', { name: g.name, gold: goldWords(r.soldNow.gross) }) : t('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
     f.piece = null; f.pask = '';
     sc.paged = false;
   }

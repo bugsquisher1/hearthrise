@@ -61,12 +61,13 @@ export function talentsSectionOf(sec) {
   };
 }
 
-/* THE NEXT RESET'S QUOTE (1063-level-costs.sql hr_talent_reset_quote, the section's `reset`): { price, free ('first' | 'premium' | null) },
-   or null when the server offers none (no quote, `available` false: the day's resets spent). The press sends this price back, only
-   compared (hr_talent_reset answers quote_changed for another). */
+/* THE NEXT RESET'S QUOTE (1063-level-costs.sql hr_talent_reset_quote, the section's `reset`): { price, free ('level' | 'first' | 'premium' |
+   null) }, or null when the server offers none (no quote, `available` false: the day's resets spent). 'level' is every reset under the free
+   Level (1473-talent-reset-free.sql). The press sends this price back, only compared (hr_talent_reset answers quote_changed for another). */
+const FREE_WHY = new Set(['level', 'first', 'premium']);
 function resetOf(q) {
   if (!isObj(q) || q.available !== true || !Number.isSafeInteger(q.price) || q.price < 0) return null;
-  return { price: q.price, free: q.free === 'first' || q.free === 'premium' ? q.free : null };
+  return { price: q.price, free: FREE_WHY.has(q.free) ? q.free : null };
 }
 
 /**

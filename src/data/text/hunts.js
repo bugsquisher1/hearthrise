@@ -14,7 +14,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* Who lives here: one note under the line names each area caster's spells (src/shell/windows/hunt-detail.js), so no card grows a line. */
   casts: '{name} casts {spells}.',
   /* a keyed hall's tips: the party it would take, each role from that hero's kit (boss-hall-pane.js tipLines) */
-  hall_your_party: 'Your party: {roles}',
+  hall_your_party: 'Party: {roles}',
   hall_recommended: 'Recommended: {who}',
   /* A BOSS ROOM'S OWN RISK PICK (src/shell/windows/room-risk.js riskHtml), named apart from the ground's Risk under Enter (fast-forward round 3,
      pass H: Krell's Hold showed two rows both called Risk, the hall's first; Bold pressed there left the ground on Steady) */
@@ -41,7 +41,7 @@ export const HUNTS_TEXT = Object.freeze({
 
   /* The band, and a ground above the hero. */
   band: 'Levels {lo}–{hi}',
-  band_you: 'Levels {lo}–{hi} (you: {level})',
+  band_you: 'Levels {lo}–{hi} (hero: {level})',
   /* Three lines (Tyler 2026-11-14): "{n} Levels under" / "Higher risk, better loot" / "Death: −6% Level XP" */
   above_level: 'Higher risk, better loot',
   far_above_level: 'Much higher risk, better loot',
@@ -66,9 +66,9 @@ export const HUNTS_TEXT = Object.freeze({
   seat_die_none: 'Death, {name}: No Level XP to lose',
   /* a called room or a keyed hall on its Risk (BR-1, 12-targets 15.2 part 7): {pct} the stance's own line, {tank} the holding tank's
      (danger.js HOLDER: QA pass 12, a Steady four won with its tank at 22% under 'Falls back under 25% health'); Bold never falls back */
-  room_die: 'Can die (no fall back)',
-  room_safe: 'You fall back under {pct}% health ({tank}% for the tank), so nobody dies',
-  room_leader: 'Can die only on Bold',
+  room_die: 'Death: Possible',
+  room_safe: 'Fall Back: Below {pct}% Health (Tank {tank}%)',
+  room_leader: 'Death: Bold Only',
   room_warned: 'Party warned',
   /* a seat in the danger lines (under the floor, Bold's floor): 'Brennick (5)' */
   seat_lv: '{name} ({level})',
@@ -88,49 +88,58 @@ export const HUNTS_TEXT = Object.freeze({
   best_none: 'No record yet. Hunt {min} minutes to set one.',
   best_line: 'Best {xp} Level XP/h',
   /* what the ground pays the company at today's Level, in the record's place on the list (hunt-list.js bestLine) */
-  est_line: 'About {xp} Level XP an hour',
+  est_line: 'Est. {xp} XP/h',
 
   /* the line the far grounds wait behind (hunts.js foldRows): {level} the lowest first Level among them */
   far_more: { one: '{count} more ground from Level {level}', other: '{count} more grounds from Level {level}' },
   far_hide: { one: 'Hide {count} ground from Level {level}', other: 'Hide {count} grounds from Level {level}' },
+  /* ...and the outgrown, behind their own line (?ui=iron, hunt-fold.js pastWords) */
+  past_more: { one: '{count} Outgrown Ground', other: '{count} Outgrown Grounds' },
+  past_hide: { one: 'Hide {count} Outgrown Ground', other: 'Hide {count} Outgrown Grounds' },
 
   /* Where the hero stands, and who may come. */
-  fit_above: 'Above level',
-  fit_far: 'Far above level',
-  fit_below: 'Below level',
-  fit_in: 'In range',
-  /* a ground whose hunt ends at a Level this hero stands at (hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the server refuses it */
+  /* the three the map's legend says too (hunt-list.js fitWords): far above keeps its own tone, and every ground under the hero is Outgrown, a
+     ground whose hunt ends at a Level this hero stands at (hunt-grounds.js endsAtLevel: the Mill Cellar's 5) too, which the server refuses */
+  fit_above: 'Above Level',
+  fit_in: 'In Range',
   fit_outgrown: 'Outgrown',
-  heroes_up_to: 'Up to {max} players can hunt here together.',
-  heroes_one: 'Players: 1',
+  heroes_up_to: 'Heroes: 1–{max}',
+  heroes_one: 'Heroes: 1',
 
   /* THE WINDOW (src/shell/windows/hunts.js, hunt-detail.js): heads, the lead line, presses and answers. {ground} a hunt's name. */
   win_list: 'Hunts',
-  win_page: 'Selected hunt',
+  win_page: 'Selected Hunt',
   head_packs: 'Packs',
   head_lives: 'Enemies',
   head_drops: 'Drops',
   head_mats: 'Loot',
+  /* THE PAGE IN TABS (?ui=iron, hunt-detail.js ironPageHtml): the tabs, and the Loot tab's two heads (no head repeats its tab) */
+  tab_overview: 'Overview',
+  tab_creatures: 'Creatures',
+  tab_loot: 'Loot',
+  tab_prepare: 'Preparation',
+  head_gear: 'Equipment',
+  head_materials: 'Materials',
   /* the loot rows past the first few (hunt-detail.js LOOT_SHOWN): {count} more, the press that lists them */
   loot_more: { one: '+{count} more', other: '+{count} more' },
-  head_rares: 'Rare drops',
-  head_best: 'Best here',
-  head_go_as: 'Go as',
+  head_rares: 'Rare Drops',
+  head_best: 'Personal Best',
+  head_go_as: 'Loadout',
   /* THE COMPANY'S PLAN ON A GROUND (src/shell/windows/company-pane.js, 1051-company-start.sql) */
-  plan_here: 'Hunt here next',
-  /* under both, on the same press: "Set as next hunt" never said that nothing starts (2026-12-18) */
-  plan_when: 'Starts when you press Carry on',
-  plan_goes: 'Pressing Carry on brings you here',
-  plan_set: 'Undo next hunt',
+  plan_here: 'Set as Next Hunt',
+  /* the press once set, pressed (company-pane.js patchPlan); what each does is its tooltip: "Set as next hunt" never said that nothing starts (2026-12-18) */
+  plan_is: '✓ Next Hunt',
+  plan_tip: 'Sets the next hunt. Press "Continue" to start it.',
+  plan_clear_tip: 'Clear Next Hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
-  plan_saved: 'Next hunt: {ground}. It starts when you press Carry on.',
+  plan_saved: 'Next hunt: {ground}. It starts when you press Continue.',
   plan_undone: 'Next hunt: same as last',
   setup_saved: 'Setup set to {ground}',
-  head_before: 'Before entering',
-  head_party: 'With a party',
+  head_before: 'Before Entering',
+  head_party: 'Party',
   rares_per: 'chance per kill of its creature',
-  per_kill_alone: 'chance per kill when you hunt alone',
+  per_kill_alone: 'chance per kill, solo',
   per_kill_party: 'chance per kill in a party of {n} (each drop goes to one hero)',
   level_band: 'Levels {lo}–{hi}',
   /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells), said as what they are:
@@ -150,7 +159,7 @@ export const HUNTS_TEXT = Object.freeze({
   alone_left: '{names} will stay in town. Bring them to hunt together.',
   /* Bold at the ground's floor Level: a death takes a Level, under the floor */
   bold_floor: 'Bold: a death drops {who} under Level {level}',
-  bold_floor_you: 'Bold: a death drops you under Level {level}',
+  bold_floor_you: 'Bold: a death drops the hero below Level {level}',
   lead_follower: 'Your party leader picks the hunt.',
   lead_party: 'Pick a hunt, then press Enter with party.',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */
@@ -182,7 +191,7 @@ export const HUNTS_TEXT = Object.freeze({
   party_bring: 'Bring {name}',
   /* every hero of this account in town and in no party, in one press (hunt-detail.js, party-intents.js bringOwnHeroes) */
   party_bring_all: 'Bring all',
-  bringing_all: 'Bringing your heroes…',
+  bringing_all: 'Adding Heroes…',
   joined_all: '{names} joined the party',
   go_on_now: 'on now',
   go_puts_on: 'Enter equips {setup} first',
@@ -193,16 +202,17 @@ export const HUNTS_TEXT = Object.freeze({
   stance_bold: 'Bold',
   /* RD-Q3 a (Tyler 2026-11-22): Careful and Steady fall back before a death, only Bold dies (lane/first-hour-rewrite: the old lines said
      "Rare deaths" and "Occasional deaths", which the ruling makes a bug) */
-  /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between */
-  stance_line_careful: 'Can\'t die · Shallow',
-  stance_line_steady: 'Can\'t die · Deeper',
-  stance_line_bold: 'Can die · Deepest',
+  /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between;
+     each part as short as the old "Can't die" (a phone's foot holds the three Risks, Set as Next Hunt and Enter on one row: phone-touch PH-52, PH-25) */
+  stance_line_careful: 'No Death · Shallow',
+  stance_line_steady: 'No Death · Deeper',
+  stance_line_bold: 'Death Risk · Deepest',
   /* under the ground's entry: the same without the pay (company-pane.js) */
-  stance_under_careful: 'Can\'t die · Backs off',
-  stance_under_steady: 'Can\'t die · Safe depth',
-  stance_under_bold: 'Can die · Deepest',
+  stance_under_careful: 'No Death · Retreats',
+  stance_under_steady: 'No Death · Safe Depth',
+  stance_under_bold: 'Death Risk · Deepest',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Can die · Top Depth',
+  stance_top_bold: 'Death Risk · Deepest',
   bold_no_deeper: 'Bold goes no deeper here.',
   stance_saved: 'Risk set to {stance}, starting with your next hunt.',
   stance_saved_now: 'Risk set to {stance}.',
@@ -216,24 +226,24 @@ export const HUNTS_TEXT = Object.freeze({
   /* said as the report's cause line says it (visual pass 2: "Held depth: Depth 1 of 20" said depth twice) */
   depth_now: 'Now at Depth {depth} of {of}',
   depth_held: 'Last held Depth {depth} of {of}',
-  depth_new: 'Starts at Depth 1, so it pays less at first',
+  depth_new: 'Starts at Depth 1',
   /* how Depth works, on the ground's page (tests/danger-client.mjs DC-17 holds the figures to src/core/hunt/danger.js) */
-  depth_how: 'How Depth works',
+  depth_how: 'Depth Rules',
   depth_how_moves: 'Every ground has {of} Depths. Your party goes deeper by itself while fights go well, and backs off when one gets too close.',
   depth_how_pays: 'Each Depth has tougher monsters that give more XP, gold and loot. A kill at Depth {of} gives about two to four times the XP of one at Depth 1.',
   depth_how_low: 'You get the same XP for a kill on a ground above your Level. You earn less there because you kill slower and stay shallower.',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
   est_hour: 'About {xp} Level XP and {gold} gp an hour{each}, before supplies.',
   est_steady: 'On Steady, about {xp} Level XP and {gold} gp an hour{each}, before supplies.',
-  est_each: ' each',
+  est_each: ' per hero',
   /* the recommendation with both its numbers, over the list */
-  advice: '{ground} suits you best now: about {xp} Level XP and {gold} gp an hour{each}.',
+  advice: 'Recommended: {ground} (Est. {xp} XP/h, {gold} gp/h{each})',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',
   party_warned: 'Your party was warned. Press again to go.',
   /* the far-pick warning was refused or never reached the server: {why} is the refusal's own words (src/shell/intent-words.js) */
-  party_not_warned: 'Your party wasn\'t warned. {why}',
+  party_not_warned: 'Party not warned. {why}',
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
   enter_anyway_hint: 'Press again to go.',
   /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */
@@ -257,4 +267,91 @@ export const HUNTS_TEXT = Object.freeze({
   setting_off: 'Setting off for {ground}…',
   on_way: 'Heading to {ground}',
   hall_party_tip: 'Party: ',
+  /* THE NEW INTERFACE'S STAT BLOCK (?ui=iron, src/shell/windows/hunt-facts.js; CLAUDE.md §11: label and value rows) */
+  map_label: 'Hunting Grounds Map',
+  region_greenhaven: 'Greenhaven',
+  region_barrow_march: 'The Barrow March',
+  /* the chart's own names (src/data/hunt-chart.js marks): places of the world, so title case like the grounds */
+  map_bellstone_ridge: 'Bellstone Ridge',
+  map_copper_hill: 'Copper Hill',
+  map_meadowbrook: 'The Meadowbrook',
+  map_to_barrow_march: 'To the Barrow March',
+  map_south_road: 'South Road',
+  map_hasks_river: 'Hask\'s River',
+  map_from_havora: 'From Havora',
+  map_pine_slope: 'The Pine Slope',
+  f_head_entry: 'Party',
+  f_head_death: 'Death Penalty',
+  f_head_hunting: 'Hunting',
+  f_level_range: 'Recommended Level',
+  f_hero_level: 'Hero Level',
+  f_party_eligibility: 'Heroes in Range',
+  f_death: 'Death Risk',
+  f_death_possible: 'Yes',
+  f_death_none: 'None',
+  f_blessing: 'Blessing',
+  f_blessings: 'Blessings',
+  f_blessing_on: 'Active',
+  f_next_blessing: 'Next Blessing',
+  f_none: 'None',
+  f_xp_loss: 'XP Loss on Death',
+  f_xp: '{xp} XP',
+  f_up_to: 'Up to {xp} XP',
+  f_xp_h: 'XP/h',
+  f_gold_h: 'Gold/h',
+  f_best: 'Personal Best',
+  f_per_h: '{n} {unit}/h',
+  f_per_hero: 'Est. per Hero',
+  f_of: '{n}/{of}',
+  level_range: '{lo}–{hi}',
+  /* THE HUNTS WINDOW OF THE NEW INTERFACE (hunts-iron.js, hunt-iron-page.js; the owner-approved prototype, 2026-12-22) */
+  where: '{region} · Level {lo}–{hi}',
+  band_short: 'Level {lo}–{hi}',
+  head_grounds: 'Hunting Grounds',
+  rec_pay: '{xp} XP/h · {gold} gp/h',
+  rec_pay_each: '{xp} XP/h · {gold} gp/h per Hero',
+  next_mark: 'Next Hunt',
+  region_morrow_hills: 'The Morrow Hills',
+  map_uncharted: 'Uncharted',
+  strip_stamina: 'Stamina',
+  strip_open: 'Open Spot',
+  head_runs_out: 'When Supplies Run Out',
+  loot_foot: 'Chance per kill. Each drop goes to one hero.',
+  cr_casts: 'Casts {spells}',
+  cr_rare: 'Drops {items}',
+  how_common: 'Common',
+  how_uncommon: 'Uncommon',
+  how_rare: 'Rare',
+  how_boss: 'Boss',
+  f_party: 'Party Size',
+  f_party_of: '{n} Heroes',
+  f_starts: 'Starting Depth',
+  f_depth_now: 'Current Depth',
+  f_depth_held: 'Last Depth',
+  f_skill_loss: 'Skill Loss on Death',
+  f_skill_loss_of: '{pct}% of skill level progress',
+  f_skill_loss_to: 'Up to {pct}% of skill level progress',
+  f_death_foot: '* {pct}% of total XP, at most {hours}h of hunting XP. Can cost a Level. Blessings reduce the loss.',
+  f_est_foot: 'Measured on Steady, before supply costs.',
+  f_price: '{price} gp {each}',
+  f_gold_reserve: 'Gold Reserve',
+  /* the new interface's own words for lines today's shares (the owner's language brief, 2026-12-22): today's keep theirs until it is on */
+  enter_party: 'Enter with Party',
+  below_ground: { one: '{count} Level below this hunting ground', other: '{count} Levels below this hunting ground' },
+  risk_careful: 'Retreats when a hero falls below {hp}% health (tank: {tank}%).',
+  risk_steady: 'Retreats when a hero falls below {hp}% health (tank: {tank}%).',
+  risk_bold: 'Retreats only when a hero falls below {hp}% health. Heroes can die.',
+  pack_size: '{min}–{max}',
+  pack_line: { one: '{count} pack of {size}. Respawns in {secs}s.', other: '{count} packs of {size}. Respawn in {secs}s.' },
+  pack_line_boss: { one: '{count} pack of {size} and a boss. Respawn in {secs}s.', other: '{count} packs of {size} and a boss. Respawn in {secs}s.' },
+  not_slotted: 'Not on the action bar: {item} ×{qty}',
+  add_to_bar: 'Add to Action Bar',
+  odds_in: '1 in {n}',
+  current: 'Current Hunt',
+  fit_under: 'Underleveled',
+  move_party: 'Move Party Here',
+  return_town: 'Return to Town',
+  open_prep: 'Hunt Preparation',
+  hm: '{h}h {m}m',
+  unlimited: 'Unlimited',
 });

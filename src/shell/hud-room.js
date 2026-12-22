@@ -22,6 +22,7 @@
 // DOM reads and style writes only. Each writes only what changed, and reads no height of its own to set its room,
 // so the size change a write causes settles in the next pass (shell.js's observer).
 // ════════════════════════════════════════════════════════════════════════
+import { uiIron } from '../render/ui-skin.js';
 import { DOCK_CAP_MIN_PX, alertSpot, coachNeeds, liftOverBars, panelRoom, placeWidget, slideClear, stackRoom } from './hud.js';
 
 /* A stack of alerts is never squeezed shorter than one alert with its button. */
@@ -45,6 +46,11 @@ const COACH_TIP_IN = 18;
    open beside it, so the bar could not rise over the plates): while one is open the plates clear it, as they clear a window. Its size is watched
    (shell.js), so opening and closing one is a pass. A tooltip is not one: a plate never jumps for a hover. */
 export const BAR_PANELS = '.hb-buy, .hb-drop';
+/* THE FIGHT PANEL'S FOLD-OUT, OPEN (action-bar.js setPanel; critic 2026-12-21 P2-10: at 1366x768 Advanced Combat Settings opened over the Hunt
+   Analyzer): it rises out of the bar's right end. Under the new interface (src/render/ui-skin.js), on a desktop, it is held short enough that a
+   panel in its column keeps its row's least height (hud-widgets.js `min`) and scrolls its own rows; the panel then ends above it, as above the
+   bar. The press that opens or closes it asks for the pass (ctx.place). */
+export const BAR_FOLD = '.hb-plaque.is-open .hb-pl-fold';
 /* THE SCREEN'S PLATES at the bottom left (src/data/hud-widgets.js): the players-online line and Chat, small (8b.4). Each slides clear of a docked
    window, is a floor to the coach's card in its column, and the alerts stand clear of it. */
 const PLATES = Object.freeze(['online', 'chat-peek']);
@@ -119,6 +125,26 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     });
   }
 
+  /* The open fold-outs as bars, each first held short of the panels in its column (BAR_FOLD). A style write, then its own box read back. */
+  function holdFolds(rel) {
+    if (!uiIron(worldHud.ownerDocument)) return [];
+    const out = [];
+    for (const f of worldHud.querySelectorAll(BAR_FOLD)) {
+      if (!f.offsetWidth) continue;
+      const q = rel(f), bottom = q.top + q.height;
+      let floor = null;
+      for (const e of worldEls()) {
+        const L = hud.layoutOf(idOf(e)), p = rel(e);
+        if (isBar(e) || !e.offsetWidth || L.anchor[0] !== 't' || !(p.left < q.left + q.width + gap && q.left < p.left + p.width + gap)) continue;
+        floor = Math.max(floor ?? 0, p.top + (L.folded ? p.height : (hud.row(idOf(e)).min || [0, 0])[1]) + gap);
+      }
+      const v = floor === null ? '' : Math.max(0, Math.floor(bottom - floor)) + 'px';
+      if (f.style.maxHeight !== v) f.style.maxHeight = v;
+      out.push(rel(f));
+    }
+    return out;
+  }
+
   /* --hs-room per panel. The stack first (hud.js stackRoom: the analyzer leaves room for the Tally under it); on a desktop every
      top-corner panel then ends above the floor, and an analyzer that cannot leave the Tally its room keeps a readable height,
      the Tally taking what is left. A moved panel may sit anywhere: its room is its column's, from the top. */
@@ -126,7 +152,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const phone = isPhone();
     const rel = relTo(worldHud), height = worldHud.getBoundingClientRect().height;
     const els = worldEls();
-    const bars = phone ? els.filter(isBar).map(rel) : barsAtHome();
+    const bars = phone ? els.filter(isBar).map(rel) : barsAtHome().concat(holdFolds(rel));
     const room = new Map();
     const take = (el, r) => room.set(el, r === null ? (room.get(el) ?? null) : Math.min(r, room.get(el) ?? r));
     for (const row of hud.rows()) {

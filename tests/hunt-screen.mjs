@@ -122,7 +122,7 @@
 //         in the analyzer's own words
 //   HS-30 A TRAINING SESSION'S HUNT BAR says what is happening (lane/a-training-display): "Training Melee at the Training Yard",
 //         the time left (the server's start plus its longest run), the hour's fee and Stop training; the hero's tab says the same
-//   HS-32 (UI audit 2026-11-18) Summary pressed in a hunt shows the hunt on now (its ground, In progress, the analyzer's kills; no Hunt again),
+//   HS-32 (UI audit 2026-11-18) Summary pressed in a hunt shows the hunt on now (its ground, Hunting since or Hunting now, the analyzer's kills; no Hunt again),
 //         the earlier hunt listed under it; the analyzer's list ends on a whole row at rest (1440x900, 1366x640)
 //   HS-33 (Tyler 2026-12-06) ONE HERO LINE A PANEL: the analyzer leads with the server's XP and profit an hour, large, above its tabs;
 //         its Session sections and the party's DPS and HPS start folded, a press is kept in the residue (hudFolds) and holds over a
@@ -438,7 +438,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       // ONE hr_action_set_options with an absolute value, and the re-read envelope's value replaces it. An option the
       // server leaves unset (here the target and the gold to keep) is off: the client never fills it (CLAUDE.md §6).
       const { ctx, page, s, up } = await open({ town: true, prep: (sv) => {
-        Object.assign(sv.env.hunt_settings, { role: 'ranger', target_mode: null, stance: 'balanced', distance: 3, chase: false, gold_floor: null, stamina_keep: 120 });
+        Object.assign(sv.env.hunt_settings, { role: 'ranger', target_mode: null, stance: 'balanced', distance: 3, chase: false, gold_floor: null });
         sv.onOptions = (o) => Object.assign(sv.env.hunt_settings, o);
       } });
       if (!up) fails.push('HS-27 the town bar did not mount');
@@ -453,9 +453,14 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* the server's lone-Ranger pick (3 tiles, chase off, Balanced) is live; the two it left unset are off and empty */
         if (t0.off.join() !== 'target_mode,gold_floor') fails.push('HS-27 in town the bar controls off are ' + JSON.stringify(t0.off) + ' (want only the two the server left unset: target_mode, gold_floor)');
         if (t0.dist !== '3' || t0.stance !== 'balanced' || t0.chase !== 'false' || t0.gold !== '') fails.push('HS-27 in town the panel does not show only the server\'s values: ' + JSON.stringify(t0));
-        /* the gold to keep says what it does, in plain words under the field (Tyler 10-25), and the server's cap on it (QA pass 8), at the 12 px floor or more */
-        const note = await page.evaluate((p) => { const n = document.querySelector(p + ' .is-gold + .hb-pl-note'); return n ? { t: n.textContent, px: parseFloat(getComputedStyle(n).fontSize) } : null; }, P);
-        if (!note || note.t !== 'When you\'re down to this much gold, you stop buying supplies. The hunt ends when they run out. You can keep up to ' + GOLD_FLOOR.max.toLocaleString('en-US') + '.' || !(note.px >= 12)) fails.push('HS-27 the gold to keep has no plain-English line under it: ' + JSON.stringify(note));
+        /* the gold to keep says what it does (Tyler 10-25) and the server's cap on it (QA pass 8) in its tooltip, at the 12 px floor or more, never a
+           standing paragraph under the field (iron play-test P1-4, CLAUDE.md §11) */
+        await page.click(P + ' .hb-more');
+        await page.hover(P + ' .is-gold .hb-label');
+        const note = await page.evaluate((p) => { const n = document.querySelector('.hb-tip.is-on p'), under = document.querySelector(p + ' .is-gold + .hb-pl-note');
+          return n ? { t: n.textContent, px: parseFloat(getComputedStyle(n).fontSize), under: !!under } : { under: !!under }; }, P);
+        if (note.t !== 'Supply purchases stop when gold falls to this amount, and the hunt ends when supplies run out. Maximum ' + GOLD_FLOOR.max.toLocaleString('en-US') + ' gp.' || !(note.px >= 12) || note.under) fails.push('HS-27 the gold to keep says what it does nowhere, or as a standing paragraph: ' + JSON.stringify(note));
+        await page.click(P + ' .hb-pl-head [data-hs-act="panel"]');
         const before = s.sent('hr_action_set_options').length;
         await page.click(P + ' [data-opt="distance"][data-val="1"]');
         await until(() => s.sent('hr_action_set_options').length > before);
@@ -583,13 +588,13 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await pushEnvelope(page, s);
         await iconsIn();
         const f3 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
-        if (f3[0] !== 'Food: 14 gp' || f3[1] !== 'No food in your hunt bag. Your bar buys Salted Shrimp for 14 gp each.') fails.push('HS-18 out of own food with store shrimp on the bar, the socket reads ' + JSON.stringify(f3));
+        if (f3[0] !== '14 gp each' || f3[1] !== 'No food in the hunt bag. The Action Bar buys Salted Shrimp for 14 gp each.') fails.push('HS-18 out of own food with store shrimp on the bar, the socket reads ' + JSON.stringify(f3));
         /* own food no slot names is not counted and is said: the bar buys the store's past it */
         s.env.hunt.session.bag = [{ item: 'cooked_shark', left: 400, loaded: 400, essential: true }];
         await pushEnvelope(page, s);
         await iconsIn();
         const f5 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
-        if (f5[0] !== 'Food: 14 gp' || f5[1] !== 'You have Cooked Shark in your hunt bag, but it isn\'t on your bar. Your bar buys Salted Shrimp for 14 gp each.') fails.push('HS-18 400 Cooked Shark no slot names, the socket reads ' + JSON.stringify(f5));
+        if (f5[0] !== '14 gp each' || f5[1] !== 'Cooked Shark is in the hunt bag but not on the Action Bar. The Action Bar buys Salted Shrimp for 14 gp each.') fails.push('HS-18 400 Cooked Shark no slot names, the socket reads ' + JSON.stringify(f5));
         s.env.hunt.session.bag = [];
         s.env.hunt_settings.slots = [];
         await pushEnvelope(page, s);
@@ -688,7 +693,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
            from its sliders, shut at first. */
         const P = '.hb-plaque';
         await wait(page, (p) => document.querySelector(p + ' [data-opt="stance"]:not([disabled])'), P);
-        const hidden = await page.evaluate((p) => Array.from(document.querySelectorAll(p + ' [data-opt]:not([data-opt="gold_floor"]):not([data-opt="stamina_keep"])')).map((c) => {
+        const hidden = await page.evaluate((p) => Array.from(document.querySelectorAll(p + ' [data-opt]:not([data-opt="gold_floor"])')).map((c) => {
           const r = c.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           return r.width > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && (h === c || c.contains(h)) ? null : c.getAttribute('data-opt') + ' ' + (c.getAttribute('data-val') || ''); }).filter(Boolean), P);
         if (hidden.length) fails.push('HS-12 fight controls not in view and pressable on the desktop bar before anything opens: ' + hidden.join(', '));
@@ -726,7 +731,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* HS-12: exactly target, stance, chase and distance; no eat/drink thresholds, no supplies, no density, no gathering; J opens nothing. */
         s.optionsReply = { ok: true };
         const opts = await page.evaluate((p) => Array.from(new Set(Array.from(document.querySelectorAll(p + ' [data-opt]')).map((e) => e.getAttribute('data-opt')))).sort().join(), P);
-        if (opts !== 'chase,distance,gold_floor,stamina_keep,stance,target_mode') fails.push('HS-12 the panel holds ' + opts);
+        if (opts !== 'chase,distance,gold_floor,stance,target_mode') fails.push('HS-12 the panel holds ' + opts);
         /* The fold-out stands above the bar (never over its slots) and is on top where it stands. */
         await unfold();
         const fold = await page.evaluate(() => { const m = document.querySelector('.hb-pl-fold'), c = m.querySelector('[data-opt="gold_floor"]');
@@ -832,7 +837,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const sent = s.sent('hr_hunt_target_kind_set').slice(b0).map((c) => c.body);
         if (!done || sent.length !== 1 || sent[0].p_slot !== 0 || sent[0].p_hunt !== 'mill_cellar' || sent[0].p_kind !== 'slime' || !/^[0-9a-f-]{36}$/.test(String(sent[0].p_idem)))
           fails.push('HS-29 one pick sent ' + JSON.stringify(sent) + ' and shows ' + JSON.stringify(await read()));
-        if (!/Slime/.test((await read()).note)) fails.push('HS-29 the line under the pick does not name the server\'s Slime: ' + JSON.stringify(await read()));
+        /* the row under the pick names the ground the pick is kept for, never a sentence restating the pick (iron play-test P1-4) */
+        if ((await read()).note !== 'GroundMill Cellar') fails.push('HS-29 the row under the pick does not name its ground: ' + JSON.stringify(await read()));
         if (shots) await page.screenshot({ path: join(shots, 'hunt-1440x900-first-target.png') });
         /* Refused: the server's Slime stays, the line says why. */
         s.kindReply = { ok: false, error: 'bad_kind' };
@@ -858,7 +864,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           delete s.env.hunt_target_kind;
           await pushEnvelope(page, s);
           const why = await wait(page, (q) => { const e = document.querySelector(q);
-            return e && e.disabled && /^Still connecting…$/.test(e.closest('.hb-pl-first').querySelector('.hb-pl-note').textContent); }, SEL);
+            return e && e.disabled && /^Still connecting…$/.test(e.closest('.hb-pl-first').querySelector('.hb-pl-val').textContent); }, SEL);
           if (!why) fails.push('HS-29 with no picks from the server the First target is not off with its reason: ' + JSON.stringify(await read()));
         }
       }
@@ -947,7 +953,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         });
         const fx = FIXTURE.hunt_analyzer.hero;
         const wantLines = Object.entries(fx.xp).filter(([k]) => k !== 'level').sort((x, y) => y[1] - x[1])
-          .map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1), '+' + v.toLocaleString('en-US'), fx.skills[k].per_hour.toLocaleString('en-US') + ' an hour',
+          .map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1), '+' + v.toLocaleString('en-US'), fx.skills[k].per_hour.toLocaleString('en-US') + '/h',
             /* …and its next level in, as the server sent it (eta_h hours; a maxed skill's 0 says nothing). */
             fx.skills[k].eta_h > 0 ? 'next level in ' + Math.floor(fx.skills[k].eta_h) + ':' + String(Math.round(fx.skills[k].eta_h * 60) % 60).padStart(2, '0') + 'h' : '']);
         const wantTotal = Object.entries(fx.xp).filter(([k]) => k !== 'level').reduce((t, [, v]) => t + v, 0).toLocaleString('en-US');
@@ -1234,8 +1240,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           || r.leave !== 'Stop training' || r.tab !== 'Training Melee at the Training Yard') {
           fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", the two paid hours less 20 minutes, 170 gp/h, Stop training): ' + JSON.stringify(r));
         }
-        if (!r.train || !/Melee level 20/.test(r.train) || !/Melee XP per hour 30,000/.test(r.train) || !/Fee per hour 170 gp/.test(r.train)
-          || !/Paid so far 340 gp/.test(r.train) || !r.huntRows || r.huntRows.length) {
+        if (!r.train || !/Melee level 20/.test(r.train) || !/Melee XP per hour 30,000/.test(r.train) || !/Fee per Hour 170 gp/.test(r.train)
+          || !/Total Paid 340 gp/.test(r.train) || !r.huntRows || r.huntRows.length) {
           fails.push('HS-31 a training session\'s analyzer shows hunting rows, or not the server\'s training figures: ' + JSON.stringify(r));
         }
         if (errors.length) fails.push('HS-30 console errors: ' + errors.slice(0, 3).join(' | '));
@@ -1580,7 +1586,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const mid = await items();
         const midLine = await line();
         if (JSON.stringify(mid) !== JSON.stringify(before)) fails.push('HS-19 the bar moved before the server answered: ' + JSON.stringify(mid.slice(0, 4)));
-        if (midLine !== 'Moving it…') fails.push('HS-19 no in-flight line on a drop: ' + JSON.stringify(midLine));
+        if (midLine !== 'Moving…') fails.push('HS-19 no in-flight line on a drop: ' + JSON.stringify(midLine));
         const sw = base.slice(); sw[0] = base[2]; sw[2] = base[0];
         await lastIs('the in-flight swap', { n: 4, bar: sw });
         if (JSON.stringify(await items()) !== JSON.stringify(before)) fails.push('HS-19 the bar shows a move the server’s bar does not hold');
@@ -1641,7 +1647,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await pushEnvelope(page, s);
         await page.waitForTimeout(300);
         const want = [
-          [0, 'mana', /^Needs 6 mana \(you have 2\)$/, false],
+          [0, 'mana', /^Needs 6 mana \(2 available\)$/, false],
           [1, 'rune', /^You have no Fire rune\. Pick the store rune/, true],
           [2, 'none left', /^You're out of Cooked Trout\. Your next food or drink slot takes over\.$/, true],
           [5, 'store off', /^When this runs out, you leave the hunt\.$/, true],
@@ -1856,7 +1862,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             return { title: w.querySelector('.hsum-title').textContent, when: w.querySelector('.hsum-when').textContent, again: !!w.querySelector('[data-hs-act="again"]:not([hidden])'),
               text: w.querySelector('.hsum-card').textContent, past: Array.from(w.querySelectorAll('.hsum-past b')).map((b) => b.textContent) }; });
           const kills = FIXTURE.hunt_analyzer.hero.kills.toLocaleString('en-US');
-          if (!sum || sum.title !== 'Mill Cellar' || !/^In progress/.test(sum.when) || sum.again || !sum.text.includes(kills) || !sum.past.includes('Wickstead'))
+          if (!sum || sum.title !== 'Mill Cellar' || !/^Hunting (since|now)\b/.test(sum.when) || sum.again || !sum.text.includes(kills) || !sum.past.includes('Wickstead'))
             fails.push('HS-32 Summary in a hunt shows ' + JSON.stringify(sum && { title: sum.title, when: sum.when, again: sum.again, past: sum.past, kills: sum.text.includes(kills) }) + ', not the hunt on now (' + kills + ' kills) over the earlier one');
         }
         await ctx.close();
@@ -2299,7 +2305,7 @@ const MUTANTS = [
   ['the countdown line is not shown', 'src/shell/widgets/hunt-topbar.js', "  prop(line, 'hidden', !leaving || over);", "  prop(line, 'hidden', true);"],
   ['the leave closes a whole poll late', 'src/session/hunt-poll.js', "  return closeMs === null ? ms : Math.min(ms, closeMs);", "  return ms;"],
   ['a free character gets no basic analyzer', 'src/shell/widgets/analyzer.js', 'const a = analyzerOf(ctx.character);', 'const a = premium ? analyzerOf(ctx.character) : null;'],
-  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));", ''],
+  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: shortTime(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));", ''],
   ['the metric picker is a hard-coded list', 'src/shell/windows/configure-action.js', "options(METRICS.map((m) => [m.id, m.say]))", "options([['self_hp_pct', 'My HP %'], ['self_mana_pct', 'My mana %']])"],
   ['the controls stay on while a bar intent is in flight', 'src/shell/windows/configure-action.js', '  const off = s.pending;', '  const off = false;'],
   ['the bar hides in town', 'src/data/hud-widgets.js', "removable: true, when: 'always',\n    phone: Object.freeze({ dy: 2 }),", "removable: true, when: 'hunt',\n    phone: Object.freeze({ dy: 2 }),"],

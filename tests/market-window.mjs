@@ -204,7 +204,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   /* W13 ONE CLOSED LINE (the designer 2026-11-30, CONFLICTS.md F2): trade, named offers included, opens on day one; Havora's Weighhouse Works
      never gates it, so a closed Market never tells a Works story ("Opens at 250,000 gp"). Off is the server's switch alone. */
   const built = { project: 'weighhouse', total: 125000, goal: 250000, perDay: 78000, finished: false };
-  const closedLine = 'Trading is paused and will be back soon. Your listings are safe.';
+  const closedLine = 'Trading paused. Listings are kept.';
   ok('W13', W.blockWords({ closed: true, works: built }) === closedLine && W.blockWords({ closed: true }) === closedLine && W.blockWords({ closed: false }) === '',
     'a closed Market reads ' + JSON.stringify(W.blockWords({ closed: true, works: built })) + ', not the one closed line');
 
@@ -214,12 +214,12 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const e = (o) => B.emptyOf({ query: '', closed: false, forSale: null, ...o });
   const shut = e({ closed: true, works: built }) || {};
   ok('W14', shut.kind === 'closed' && !/Works|Opens at/.test(shut.body || ''), 'a closed Market promises a Works opening: ' + JSON.stringify(shut));
-  ok('W14', /back soon/.test(shut.body || '') && !/Closed for now/.test(shut.head || ''), 'a switched-off Weighhouse gives no reason: ' + JSON.stringify(shut));
+  ok('W14', /Listings are kept/.test(shut.body || '') && !/Closed for now/.test(shut.head || ''), 'a switched-off Weighhouse gives no reason: ' + JSON.stringify(shut));
   /* ...in the player's words, never the team's (newcomer audit 2026-12-05: "Security review before launch" on the Market) */
   for (const [k, s] of [['market_closed_body', shut.body || ''], ['market_closed_head', shut.head || ''], ['market_paused_line', W.blockWords({ closed: true })]])
     ok('W14', !/security|review|launch|audit/i.test(s), 'the closed Market tells the player a team note (shop.' + k + '): ' + JSON.stringify(s));
   const open = e({ forSale: [] });
-  ok('W14', !!open && open.kind === 'open' && /List items from your bag/.test(open.body), 'an open, empty market reads ' + JSON.stringify(open));
+  ok('W14', !!open && open.kind === 'open' && /List items from Inventory or Storage/.test(open.body), 'an open, empty market reads ' + JSON.stringify(open));
   ok('W14', e({ forSale: ['coal'] }) === null && e({ forSale: null }) === null && e({ forSale: [], query: 'coal' }) === null, 'the empty page shows over a list, before the read or over a search');
 
   /* W15 (audit 2026-11-29b B-10) BUY ASKS FIRST: the first press is a question at the server's asks; only the same plan pressed again buys */
@@ -235,9 +235,12 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
     const X = await import(pathToFileURL(join(base, 'src/shell/windows/market/state.js')).href);
     const sc = { msg: '', cancels: new Map() };
     ok('W19', X.cancelWord(sc, 'a') === 'Cancel' && X.cancelAsks(sc, 'a', 'storage', 12) === true, 'one press on Cancel takes the listing down');
-    ok('W19', sc.msg === "Cancel this listing? The goods go back to Storage. You don't get the 12 gold fee back.", 'the question reads ' + JSON.stringify(sc.msg));
-    ok('W19', X.cancelWord(sc, 'a') === 'Cancel it' && X.cancelWord(sc, 'b') === 'Cancel', 'the asked row alone reads its answer');
-    ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === true && /back to Rares\. You don't get the listing fee back\.$/.test(sc.msg), 'another row asks its own question: ' + sc.msg);
+    const { t: tt } = await import(pathToFileURL(join(base, 'src/render/player-text.js')).href);
+    const { goldWords: gw } = await import(pathToFileURL(join(base, 'src/shell/market-model.js')).href);
+    const asked = tt('shop.cancel_ask_fee', { where: tt('shop.to_storage'), fee: gw(12) });
+    ok('W19', sc.msg === asked && /Storage/.test(sc.msg) && /\b12\b/.test(sc.msg) && /not refunded/.test(sc.msg), 'the question reads ' + JSON.stringify(sc.msg) + ', not ' + JSON.stringify(asked));
+    ok('W19', X.cancelWord(sc, 'a') === 'Cancel Listing' && X.cancelWord(sc, 'b') === 'Cancel', 'the asked row alone reads its answer');
+    ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === true && /return to Rares\. The listing fee is not refunded\.$/.test(sc.msg), 'another row asks its own question: ' + sc.msg);
     ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === false, 'the second press does not go');
     X.cancelKey(sc, 'c');
     ok('W19', X.cancelAsks(sc, 'c', 'storage', 5) === false, 'a press whose answer was lost asks again');
@@ -253,9 +256,11 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const shutRow = M.sellRowWords(null, 5, 3, true), openRow = M.sellRowWords(null, 5, 3, false);
   /* W17 (QA 2026-12-17, the label sweep dropped the stops) NO TWO LABELS RUN ON: each line holds a dot between what it says */
   const none = M.noneWords({ lastEach: 12, lastAt: 0 }, 2 * 86400000), shutOut = W.blockWords({ locked: true, rules: { minLevel: 10, minSkillLevel: 30 } });
-  ok('W17', none === 'No sellers · Last sold 2 days ago for 12 each' && M.noneWords({ lastEach: null }, 0) === 'No sellers', 'an item nobody sells reads ' + JSON.stringify(none));
+  ok('W17', none === 'No sellers · Last sold 2 days ago for 12 gp each' && M.noneWords({ lastEach: null }, 0) === 'No sellers', 'an item nobody sells reads ' + JSON.stringify(none));
   ok('W17', shutOut === 'Requires Level 10 or a bench skill at 30. You can still browse.', 'an account under the Level reads ' + JSON.stringify(shutOut));
-  ok('W16', !/Reading|paused/i.test(shutRow) && /shop/i.test(shutRow) && /Reading the market/.test(openRow), 'a closed Market Sell row reads ' + JSON.stringify(shutRow));
+  const { t: t16 } = await import(pathToFileURL(join(base, 'src/render/player-text.js')).href);
+  const reading = t16('market.reading_the_market'), shopSays = t16('market.the_shop_pays', { bid: '5' });
+  ok('W16', !/paused/i.test(shutRow) && !shutRow.includes(reading) && shutRow.includes(shopSays) && openRow.includes(reading), 'a closed Market Sell row reads ' + JSON.stringify(shutRow));
 
   /* W10 the residue */
   ok('W10', R.RESIDUE_FIELDS.includes('marketView') && R.RESIDUE_FIELDS.includes('marketSeen'), 'the two fields are not on the allowlist');

@@ -5,7 +5,7 @@
 // Body, Legs and Feet, see the hero update as you pick. The hero enters town
 // only after you confirm." THE WEAPON PICK (GR-24, chapter 08 section 2.1): one
 // card for each way to fight (src/data/how-to-play.js STARTER_PICKS), none picked
-// for the player, the Club marked "Good first hero"; Enter town waits for a pick.
+// for the player, the Club marked "Recommended"; Enter town waits for a pick.
 // No class is locked: every hero owns every practice weapon and the one in hand
 // sets how it fights.
 // ONE HERO FIRST (Tyler RD-Q6 a, 2026-11-22): this step makes the account's first
@@ -24,10 +24,10 @@
 // the prefix, and the step's .hc-body laid every chat line out (2026-10-24).
 // ════════════════════════════════════════════════════════════════════════
 
-import { HOW_YOU_FIGHT, HOW_YOU_FIGHT_LEAD, STARTER_PICKS, START_GOLD_LINE } from '../data/how-to-play.js';
+import { HOW_YOU_FIGHT, HOW_YOU_FIGHT_ROWS, STARTER_PICKS, START_GOLD } from '../data/how-to-play.js';
 import { STARTER_SETS } from '../data/start-kit.js';
 import { escapeHtml as esc, roveStep } from '../utils/dom.js';
-import { sepHtml } from '../render/format.js';
+import { whole } from '../render/format.js';
 import { BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, REGION_LABEL, REGION_PIECE, HERO_DYES_SHOWN, OUTFIT_ROWS } from '../data/outfits.js';
 import { OUTFITS, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { refusalWords } from '../shell/intent-words.js';
@@ -36,7 +36,6 @@ import { createWorldType, typeCovers, typeWidth, typeScale } from '../render/wor
 import { loadAtlasSet } from '../world/atlas.js';
 import { focusOffTouch } from './sign-in.js';
 import { t } from '../render/player-text.js';
-import { say } from '../data/lang.js';
 
 /* The preview's whole-number scale: a 64 px sprite at 3 = 192 px; the other outfits at 1. */
 export const PREVIEW_SCALE = 3;
@@ -90,7 +89,16 @@ export function previewDyes(colors, colorOf) {
     2026-11-29 R-20: "Starting outfit: Plate Harness" stood over every weapon until one was picked). Pure. */
 export function startWords(set) {
   if (!set) return t('heroes.create_start_none');
-  return t('heroes.create_start', { outfit: OUTFIT_ROWS[outfitFor(set)].label });
+  return OUTFIT_ROWS[outfitFor(set)].label;
+}
+
+/** One label/value row. Pure. */
+const factHtml = (label, value, cls = '') => '<div class="hero-fact' + (cls ? ' ' + cls : '') + '"><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
+
+/** The form's rows: the outfit and the starting gold. Pure. */
+export function startRowsHtml(set) {
+  return '<dl class="hero-facts">' + factHtml(t('heroes.create_start'), startWords(set), 'hero-note')
+    + factHtml(t('heroes.create_gold'), t('heroes.create_gold_n', { gold: whole(START_GOLD) }), 'hero-purse') + '</dl>';
 }
 
 /** A color region's legend on the outfit the big preview wears (`set`: the way picked, or none yet): the part it dyes there ("Head: Plume"),
@@ -135,11 +143,11 @@ export function pickCardsHtml(picked) {
   return '<div class="hero-ways" role="group" aria-label="' + t('heroes.create_pick') + '">'
     + STARTER_PICKS.map((r) => '<button type="button" class="hero-way" data-hero-set="' + r.set + '" aria-pressed="' + (picked === r.set) + '"'
       /* its accessible name is the weapon and what it does, never the whole card read run together (QA pass 6) */
-      + ' aria-label="' + esc(r.name + ', ' + r.does) + '">'
+      + ' aria-label="' + esc(r.name + ', ' + r.does) + '"'
+      + (r.cost ? ' title="' + esc(r.cost) + '"' : '') + '>'
       + '<b>' + esc(r.name) + '</b>' + (r.mark ? ' <span class="hero-way-mark">' + esc(r.mark) + '</span>' : '')
-      + '<span class="hero-way-does">' + esc(r.does) + (r.uses ? sepHtml() + esc(r.uses) : '') + '</span>'
+      + '<span class="hero-way-does">' + esc(r.does) + '</span>' + (r.uses ? '<span class="hero-way-uses">' + esc(r.uses) + '</span>' : '')
       + (r.tag ? '<span class="hero-way-tag">' + esc(r.tag) + '</span>' : '')
-      + (r.cost ? '<span class="hero-way-cost">' + esc(r.cost) + '</span>' : '')
       + '</button>').join('') + '</div>';
 }
 
@@ -158,7 +166,7 @@ export function swatchesHtml(g, at) {
     this step's: art review 2026-11-21 #4, the room is the cards'). Pure. */
 export function howYouFightHtml(picked = null) {
   return '<section class="hero-how" aria-labelledby="hero-how-title"><h2 class="hero-how-title hs-sub" id="hero-how-title">' + t('heroes.create_pick') + '</h2>'
-    + '<p class="hero-how-lead">' + say(HOW_YOU_FIGHT_LEAD) + '</p>'
+    + '<dl class="hero-how-lead hero-facts">' + HOW_YOU_FIGHT_ROWS.map(([k, v]) => factHtml(t('heroes.create_' + k), t('heroes.create_' + v))).join('') + '</dl>'
     + pickCardsHtml(picked)
     + '<p class="hero-how-more" hidden>' + t('heroes.create_more') + '</p></section>';
 }
@@ -243,7 +251,7 @@ export function renderHeroCreate(card, o) {
     + '<div class="hero-body">'
     + (dyes ? '<div class="hero-look"><canvas class="hero-preview" width="' + 64 * PREVIEW_SCALE + '" height="' + 64 * PREVIEW_SCALE + '" role="img" aria-label="' + t('heroes.create_preview') + '"></canvas>'
       + '<div class="hero-others">' + OTHER_OUTFITS.map((id) => '<canvas class="hero-other" data-hero-outfit="' + id + '" width="64" height="64" role="img" aria-label="' + t('heroes.create_preview_in', { outfit: OUTFIT_ROWS[id].label }) + '"></canvas>').join('') + '</div>'
-      + '<p class="hero-note">' + startWords(picked) + '</p><p class="hero-purse">' + say(START_GOLD_LINE) + '</p></div>' : '')
+      + startRowsHtml(picked) + '</div>' : '')
     + '<div class="hero-form">'
     + '<label class="auth-field">' + t('heroes.create_name') + '<input type="text" class="hero-name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + t('heroes.create_name_hint') + '"></label>'
     + (dyes ? colorsHtml(colors, picked) : '')
@@ -317,7 +325,7 @@ export function renderHeroCreate(card, o) {
       picked = set;
       msg.textContent = lineAfterPick(msg.textContent);
       for (const b of card.querySelectorAll('[data-hero-set]')) b.setAttribute('aria-pressed', String(b === way));
-      const note = card.querySelector('.hero-note');
+      const note = card.querySelector('.hero-note dd');
       if (note) note.textContent = startWords(picked);
       for (const lg of card.querySelectorAll('[data-hero-legend]')) {
         const g = lg.getAttribute('data-hero-legend'), fs = lg.closest('.hero-region');

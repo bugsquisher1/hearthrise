@@ -315,7 +315,7 @@ async function pure(base) {
     S.slots[5] = { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and', usable: false, why: 'store_off', count: null };
     S.slots[7] = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [], join: 'and', usable: false, count: 3 };
     const want = [
-      [0, 'mana', /^Needs 6 mana \(you have 2\)$/, false],
+      [0, 'mana', /^Needs 6 mana \(2 available\)$/, false],
       [1, 'rune', /^You have no Fire rune\. Pick the store rune/, true],
       [2, 'none left', /^You're out of Cooked Trout\. Your next food or drink slot takes over\.$/, true],
       [5, 'store off', /^When this runs out, you leave the hunt\.$/, true],
@@ -509,7 +509,7 @@ async function pure(base) {
 /* The 21 mutants of tests/hunt-screen.mjs planted in modules with no DOM, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each one's page rule (tests/hunt-screen.mutant-rules.json) is the rule that catches it here. */
 const MUTANTS = [
-  ['the analyzer\'s button is named Hunt details again (HS-4)', 'src/data/text/hud.js', "top_details_word: 'analyzer'", "top_details_word: 'details'"],
+  ['the analyzer\'s button is named Hunt details again (HS-4)', 'src/data/text/hud.js', "top_details_word: 'Analyzer'", "top_details_word: 'Details'"],
   /* Tyler 10-25: ammo on its own tab (HS-27, HS-7). */
   ['ammo mixed back into Food & drink (HS-27, HS-7)', 'src/shell/action-table.js', [["    return { runs, empty: runs.length ? null : t('bar.no_food') };\n", ''], ["  if (tab !== 'ammo') return { runs, empty: null };\n", '']]],
   ['the struck reason of a food slot ignores the server', 'src/shell/action-facts.js', "    if (sl.why === 'none_left') {", "    if (false) {"],

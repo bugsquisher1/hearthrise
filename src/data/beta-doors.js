@@ -14,7 +14,7 @@ const AT = Date.parse(DOORS_OPEN_AT);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /* Here and not in src/data/text: the sign-in screen loads this file, and the whole text table would come with a row of it. */
-export const DOORS_TEXT = Object.freeze({ soon: say('Doors open'), late: say('Opening any minute'), ready: say('Your account is ready'), shut: say('Not open yet') });
+export const DOORS_TEXT = Object.freeze({ soon: say('Doors open'), late: say('Opening any minute'), ready: say('Account Ready'), shut: say('Not open yet') });
 
 export function doorsAt(now) {
   if (!(now >= AT - DAY_MS && now < AT + DAY_MS)) return null;

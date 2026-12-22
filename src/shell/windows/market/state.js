@@ -12,6 +12,7 @@ import { marketKey } from '../../../session/market-gesture.js';
 import { rulesOf, summaryOf, asksOf, listingOf, goldWords, MARKET_TABS } from '../../market-model.js';
 import { piecesPageOf, minePieceOf } from '../../market-pieces.js';
 import { historyRowOf, offersOf } from '../../market-news.js';
+import { bidsOf, wantedOf } from '../../market-wanted.js';
 import { takeStack, noteTrading } from '../market-door.js';
 import { readOffers } from '../../../session/offer-intents.js';
 import { offersNow } from '../../../session/offer-view.js';
@@ -39,7 +40,9 @@ export function marketScratch(cs) {
       /* Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it */
       sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null },
       /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
-      offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() } }, { buyAsk: null, rareAsk: null });
+      offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() },
+      /* WANTED (wanted.js): the item page's form (`open` the item it stands on instead of Buy), the piece form under Rares, a key per Cancel */
+      wform: { open: null, item: null, qty: '1', each: '', filled: null, piece: null, keys: new Map() } }, { buyAsk: null, rareAsk: null });
     SCRATCH.set(cs, s);
   }
   return s;
@@ -145,7 +148,7 @@ export function readItem(ctx, cs, sc, id) {
     const s = summaryOf(r.body.item);
     if (s) { sc.known.set(id, s); sc.knownAt.set(id, Date.now()); }
     sc.page = { id, item: s, asks: asksOf(r.body.asks), history: Array.isArray(r.body.history) ? r.body.history : [],
-      recent: Array.isArray(r.body.recent) ? r.body.recent : [], at: Date.now() };
+      recent: Array.isArray(r.body.recent) ? r.body.recent : [], bids: bidsOf(r.body.bids), at: Date.now() };
     ctx.refresh('market');
   });
 }
@@ -161,6 +164,9 @@ export function readMine(ctx, cs, sc) {
       /* the account's own piece listings (1271-market-pieces.sql), beside the stacks */
       pieces: (Array.isArray(r.body.pieces) ? r.body.pieces : []).map(minePieceOf).filter(Boolean),
       history: (Array.isArray(r.body.history) ? r.body.history : []).map(historyRowOf).filter(Boolean),
+      /* the account's own Wanted (market release 1), and how many it may hold */
+      wanted: (Array.isArray(r.body.wanted) ? r.body.wanted : []).map(wantedOf).filter(Boolean),
+      maxWanted: Number.isSafeInteger(r.body.max_wanted) && r.body.max_wanted > 0 ? r.body.max_wanted : null,
       today: r.body.today && typeof r.body.today === 'object' ? r.body.today : {} };
     ctx.refresh('market');
   });

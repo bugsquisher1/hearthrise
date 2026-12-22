@@ -32,6 +32,12 @@
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { pageRun, plain, mutate, shardPlan, wait, openWin, sent } from './_alpha-windows.mjs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT } from './_client-harness.mjs';
+/* Cancel's question is the Shop text table's, its fee any amount (§11 labels; lane 6 money reads '{n} gp') */
+const { t } = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href);
+const CANCEL_ASK = '^' + t('shop.cancel_ask_fee', { where: t('shop.to_rares'), fee: '\u0000' }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\u0000', '[\\d,]+ gp') + '$';
 
 const HELM = '11111111-1111-4111-8111-111111111111', BODY = '22222222-2222-4222-8222-222222222222', WORN = '33333333-3333-4333-8333-333333333333';
 const RULES = { enabled: true, fee_bp: 100, fee_min: 1, cut_bp: 400, ttl_h: 168, max_listings: 50, max_lists_per_day: 200, max_spend_per_day: 2000000,
@@ -150,7 +156,7 @@ async function checks(overrides, shots, opts) {
       const kept = await textOf(a, W + '.hw-mk-sell .hw-mk-kept');
       if (!/Worn: 1/.test(kept || '')) fails.push('MPW-SELL the line over the list does not count the worn piece: ' + JSON.stringify(kept));
       await a.fill('#hw-mk-pask', '30000');
-      const terms = await wait(a, () => /Listing fee: 300 gold/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent) && /Net: 28,800/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent), null, 3000);
+      const terms = await wait(a, () => /Listing fee: 300 gp/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent) && /Net: 28,800/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent), null, 3000);
       if (!terms) fails.push('MPW-SELL the sheet does not say the fee and the net before the press: ' + JSON.stringify(await textOf(a, '.hw-mk-pfoot .hw-mk-terms')));
       await shot(a, 'market-pieces-sell-1440x900');
       const before = sent(A.s, 'hr-accrue', 'market_piece_list').length;
@@ -170,7 +176,7 @@ async function checks(overrides, shots, opts) {
       await tab(a, 'mine');
       const mine = await wait(a, () => /Rare Steel Helm · Last File II/.test(document.querySelector('.hw-mk-mine').innerText), null, 6000);
       const row = await rowText(a, W + '.hw-mk-mine', 'Rare Steel Helm');
-      if (!mine || !/30,000 gold \(7 days left\)/.test(row || '') || !/Cancel/.test(row || '')) fails.push('MPW-SELL My listings does not name the piece, its Trait, price and time, with Cancel: ' + JSON.stringify(row));
+      if (!mine || !/30,000 gp \(7 days left\)/.test(row || '') || !/Cancel/.test(row || '')) fails.push('MPW-SELL My listings does not name the piece, its Trait, price and time, with Cancel: ' + JSON.stringify(row));
     }
     /* ── MPW-BROWSE: another account finds it under Rares and buys it after one ask ── */
     const B = await open({ mutateEnv: inTown([], 100000) });
@@ -183,7 +189,7 @@ async function checks(overrides, shots, opts) {
     const r = found ? await rowText(b, W + '.hw-mk-rlist', 'Rare Steel Helm') : null;
     if (!found) fails.push('MPW-BROWSE Browse\'s Rares does not show the listed piece');
     else {
-      for (const [what, re] of [['its Trait and rank', /Last File II/], ['its item Level', /Item Level 40/], ['where it was found', /Found at [^\n]*Muster Barrows, depth 3/], ['its price', /30,000 gold/], ['its time left', /7 days left/]]) {
+      for (const [what, re] of [['its Trait and rank', /Last File II/], ['its item Level', /Item Level 40/], ['where it was found', /Found at [^\n]*Muster Barrows, depth 3/], ['its price', /30,000 gp/], ['its time left', /7 days left/]]) {
         if (!re.test(r)) fails.push('MPW-BROWSE the row does not say ' + what + ': ' + JSON.stringify(r));
       }
       const cheap = await b.evaluate(() => [...document.querySelectorAll('.hw-mk-rlist li b')].map((x) => x.textContent));
@@ -193,7 +199,7 @@ async function checks(overrides, shots, opts) {
       await b.waitForTimeout(500);
       const asked = await rowText(b, W + '.hw-mk-rlist', 'Rare Steel Helm');
       if (sent(B.s, 'hr-accrue', 'market_piece_buy').length !== n0) fails.push('MPW-BROWSE Buy\'s first press bought without asking');
-      if (!/Buy Rare Steel Helm for 30,000 gold\?/.test(asked || '') || !/Confirm: 30,000 gold/.test(asked || '')) fails.push('MPW-BROWSE the first press does not ask on the row with the price: ' + JSON.stringify(asked));
+      if (!/Buy Rare Steel Helm for 30,000 gp\?/.test(asked || '') || !/Confirm: 30,000 gp/.test(asked || '')) fails.push('MPW-BROWSE the first press does not ask on the row with the price: ' + JSON.stringify(asked));
       await shot(b, 'market-pieces-browse-confirm-1440x900');
       await pressIn(b, W + '.hw-mk-rlist', 'Rare Steel Helm', 'mr-buy');
       await wait(b, () => ![...document.querySelectorAll('.hw-mk-rlist li')].some((li) => /Rare Steel Helm/.test(li.innerText)), null, 6000);
@@ -202,20 +208,20 @@ async function checks(overrides, shots, opts) {
         fails.push('MPW-BROWSE the second press did not send ONE market_piece_buy with the row\'s price as its ceiling: ' + JSON.stringify(buys));
       if (await rowText(b, W + '.hw-mk-rlist', 'Rare Steel Helm')) fails.push('MPW-BROWSE the bought row is still for sale');
       await tab(b, 'history');
-      const hist = await wait(b, () => /Bought Rare Steel Helm · Last File II for 30,000 gold/.test(document.querySelector('.hw-mk-hist').innerText), null, 6000);
+      const hist = await wait(b, () => /Bought Rare Steel Helm · Last File II for 30,000 gp/.test(document.querySelector('.hw-mk-hist').innerText), null, 6000);
       if (!hist) fails.push('MPW-BROWSE the buyer\'s History does not name the piece bought: ' + JSON.stringify(await textOf(b, W + '.hw-mk-hist')));
     }
     /* ── MPW-BOOKS: the seller's History and Cancel ── */
     await tab(a, 'history');
     await a.click(W + '.hw-mk-refresh');
-    const sold = await wait(a, () => /Sold Rare Steel Helm · Last File II for 30,000 gold\. Received: 28,800 gold/.test(document.querySelector('.hw-mk-hist').innerText), null, 6000);
+    const sold = await wait(a, () => /Sold Rare Steel Helm · Last File II for 30,000 gp\. Received: 28,800 gp/.test(document.querySelector('.hw-mk-hist').innerText), null, 6000);
     if (!sold) fails.push('MPW-BOOKS the seller\'s History does not name the piece sold and what it paid: ' + JSON.stringify(await textOf(a, W + '.hw-mk-hist')));
     await tab(a, 'mine');
     await wait(a, () => /Very Rare Steel Platebody/.test(document.querySelector('.hw-mk-mine').innerText), null, 6000);
     const c0 = sent(A.s, 'hr-accrue', 'market_cancel').length;
     if (!(await pressIn(a, W + '.hw-mk-mine', 'Very Rare Steel Platebody', 'mk-cancel'))) fails.push('MPW-BOOKS My listings offers no Cancel on a piece listing');
     /* one press only asks, with the fee it loses (QoL audit 2026-12-18); the second sends */
-    const asks = await wait(a, () => /^Cancel this listing\? The goods go back to Rares\. You don.t get the .* gold fee back\.$/.test(document.querySelector('.hw-mk-msg').textContent), null, 3000);
+    const asks = await wait(a, (re) => new RegExp(re).test(document.querySelector('.hw-mk-msg').textContent), CANCEL_ASK, 3000);
     if (!asks || sent(A.s, 'hr-accrue', 'market_cancel').length !== c0) fails.push('MPW-BOOKS Cancel\'s first press did not only ask: ' + JSON.stringify(await textOf(a, W + '.hw-mk-msg')));
     await a.waitForTimeout(600);
     if (!(await pressIn(a, W + '.hw-mk-mine', 'Very Rare Steel Platebody', 'mk-cancel'))) fails.push('MPW-BOOKS the asked Cancel went');

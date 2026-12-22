@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/text/town.js — WHAT THE TOWN ITSELF SAYS OF A SURFACE WHOSE WORDS LOAD LATE (lane/town-perf-1217).
 //
-// Twelve surfaces' words come with the windows that read them (./late/<surface>.js), not with the town's first load. A row of such a
+// The late surfaces' words come with the windows that read them (./late/<surface>.js), not with the town's first load. A row of such a
 // surface that a module of the town's own load reads (an alert, the social strip, a window's loading line) stands here instead of in
 // the surface's file; its id is the same ('farm.loading'). ./text-table.js holds these beside the town's own surfaces.
 // tests/text-home.mjs TH-7 says which file a row belongs in.
@@ -30,7 +30,7 @@ export const TOWN_TEXT = Object.freeze({
     /* ── THE PRESENCE STRIP (MM-20), on a ground's page ── */
     strip_count: Object.freeze({ one: '1 other party is hunting {ground}', other: '{count} other parties are hunting {ground}' }),
     /* the viewer's own party is set on this ground (QA pass 4: a joiner read "No other party" beside its own party), counted with the rest */
-    strip_own: Object.freeze({ one: 'Your party is at {ground}', other: '{count} parties are at {ground}, yours included' }),
+    strip_own: Object.freeze({ one: 'Party at {ground}', other: '{count} parties at {ground}, including this one' }),
     strip_party: '{name}, party of {size}',
     strip_tag: '[{tag}] {name}, party of {size}',
   }),
@@ -39,6 +39,38 @@ export const TOWN_TEXT = Object.freeze({
   }),
   hearth: Object.freeze({
     burn: 'Burn',
+  }),
+  market: Object.freeze({
+    /* a market refusal and what can't be listed (src/shell/market-words.js, read by intent-words.js on every screen) */
+    not_bought_by_the_shop_own_use_only: 'not bought by the shop, own use only',
+    starting_kit: 'starting kit',
+    gifts_and_trophies: 'gifts and trophies',
+    premium_rewards: 'premium rewards',
+    these_cant_be_sold_to_other_players: 'These can\'t be sold to other players{whynot}',
+    not_tradeable: 'not tradeable',
+    stacks_here_cant_be_sold_to_other: Object.freeze({ one: 'Not Tradeable: {kept} Stack', other: 'Not Tradeable: {kept} Stacks' }),
+    requires_level_or_a_bench_skill_at: 'Requires Level {minLevel} or a bench skill at {minSkill}',
+    not_enough_left: 'Not enough left',
+    below_the_shop_price: 'Below the shop price',
+    below_the_shop_price_2: 'Below the shop price: {floor}{r}',
+    above_the_highest_price: 'Above the highest price{whole}',
+    storage_full_for_unsold_items_build: 'Storage has no room for unsold items. Build {name}.',
+    the: 'the {name}',
+    another_chest: 'another chest',
+    max_listings: 'Max listings: {limit}',
+    daily_limit_listings_resets_at: 'You\'ve made all {limit} listings for today. You can list more at {resetWords}.',
+    listing_fee_gold: 'Listing fee: {need} gold',
+    need_gold_have: 'Need {need} gold, have {have}',
+    there_arent_that_many_left_at_that: 'There aren\'t that many left at that price.',
+    only_are_left_at_that_price: Object.freeze({ one: 'Only {available} is left at that price.', other: 'Only {available} are left at that price.' }),
+    bag_full_send_it_to_storage: 'Your bag is full. Send it to Storage.',
+    each_word: ' each',
+    /* another player's Wanted in the bag's and Storage's tips and on Dispatch's line (src/shell/market-demand.js) */
+    want_tip_k: 'Wanted',
+    want_tip: '{each} gp each',
+    want_to_players: 'Sold {n} {item} to players for {gold}',
+    want_to_players_many: Object.freeze({ one: 'Sold {n} stack to players for {gold}', other: 'Sold {n} stacks to players for {gold}' }),
+    want_shop_would: 'The shop would have paid {gold}',
   }),
   talents: Object.freeze({
     tab: 'Talents',
@@ -50,9 +82,9 @@ export const TOWN_TEXT = Object.freeze({
     auto_spent_heroes: 'Talent points spent for {count} heroes',
   }),
   tally: Object.freeze({
-    follow: 'Auto-accept the party leader\'s Tally tasks',
+    follow: 'Auto-Accept Leader\'s Tasks',
     ask: '{who} took {task}. Take it too?',
-    ask_someone: 'Your party',
+    ask_someone: 'A party member',
     /* the cards of several own heroes for ONE take as one line (src/shell/tally-asks.js tallyAskText): {heroes} their names; Take answers each */
     ask_heroes: '{who} took {task}. Should {heroes} take it too?',
     /* why a hero can't take it yet, said once, naming the heroes it holds back: {why} in the refusal's own words */
@@ -60,7 +92,7 @@ export const TOWN_TEXT = Object.freeze({
     own_wait: '{who} took {task}. It goes to {heroes} on the next hunt.',
     own_full: '{who} took {task}. It goes to {heroes} when there is room.',
     /* the toast of her pay to two or more heroes at once, one line for the party (src/data/alerts.js merge): {count} heroes, {gold} the sum */
-    paid_heroes: 'Tamsin paid {count} heroes {gold} for their tallies',
+    paid_heroes: 'Tamsin paid {gold} to {count} heroes.',
   }),
   wiki: Object.freeze({
     loading: 'Loading the Book…',
@@ -87,9 +119,9 @@ export const TOWN_TEXT = Object.freeze({
        numbers and the family's name are the server's (src/session/tower-sections.js familyOf, hr_chest_section's families). */
     key_family: '{name} Keys',
     /* Why Use is off (the screen's own knowledge of the server's numbers; the server still judges). */
-    off_no_key: 'You don\'t have this key',
+    off_no_key: 'Key not owned',
     /* ...and right after the press that used it, under its loot */
-    off_last_key: 'That was your last key',
+    off_last_key: 'Last key used',
     off_week: 'Weekly limit reached ({max})',
     /* The weapon families, as a label names them (gear-tiers.js WEAPON_FAMILIES keys; the crush family is "Hammer", Tyler 10-24). */
     family_sword: 'Sword',

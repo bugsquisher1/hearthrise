@@ -18,11 +18,11 @@ export const WORK_TEXT = Object.freeze({
   works_give_left_today: 'Give the {gold} left today',
   /* THE COMPANY'S TRADES AND THE HERO'S WORK DAY (1059-company-trades.sql; Tyler 2026-11-22): the ledger's Levels are the company's,
      and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
-  company_trades: 'All your heroes share these trade Levels.',
+  company_trades: 'Trade Levels are account-wide.',
   /* {at} the server's next UTC midnight in the player's own clock (src/render/format.js localWhen) */
-  day_left: 'You have {left} of job time left today.',
+  day_left: 'Job Time Left: {left}',
   day_done: 'No job time left today',
-  day_resets: ' Next reset: {at}.',
+  day_resets: ' Resets: {at}',
   /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
   block_quote: 'You\'ve bought {n} of {max} today. Each one costs more than the last.',
@@ -58,8 +58,8 @@ export const WORK_TEXT = Object.freeze({
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
   /* the running job and when it ends (QA pass 9: its count is TRIES, a word no new player reads, so the line names the job, not the tries) */
-  job_now: '{name} is done in {left}. The goods go to Storage.',
-  job_now_landed: '{name} is done in {left}. {n} {item} in Storage so far.',
+  job_now: '{name}: {left} Remaining',
+  job_now_landed: '{name}: {left} Remaining. {n} {item} in Storage.',
   job_due: '{name}: done',
   /* past the end on this screen's clock, not yet on the server's: Collect waits for the server's word (audit 2026-12-07 part 2) */
   job_finishing: '{name}: finishing',
@@ -75,15 +75,15 @@ export const WORK_TEXT = Object.freeze({
   job_holds: '{name} can\'t hunt while this job runs.',
   job_holds_party: 'Your party can\'t hunt while {name} works.',
   /* the three lengths beside the Amount (windows/work-jobs.js spanCount) */
-  job_span_label: 'How long',
+  job_span_label: 'Duration',
   job_span_day: 'All day',
   job_start: 'Start',
   /* a job row's tries to start, the whole quote until one is picked (QA pass 15: Smelt took every Copper Ore) */
   job_amount: 'Amount',
   /* ...and what it counts, under the box (QA pass 16 A: "143" beside "Makes about 20,878" had no unit): a kit's batches, any other row's times */
   job_amount_batches: 'Amount in batches',
-  job_unit_batches: 'batches',
-  job_unit_times: 'times',
+  job_unit_batches: 'Batches',
+  job_unit_times: 'Times',
   /* a kit that uses nothing (Pull Turnips): its batch, the Amount's unit */
   job_batch: 'A batch is {per} {item}',
   /* every count names its good, {item} the row's goods (QA pass 15: "Makes about 20,878" named no Turnips) */
@@ -107,7 +107,7 @@ export const WORK_TEXT = Object.freeze({
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
   job_quote_rule: 'That includes the job time you buy each day.',
   /* the time left fits no try of this job (1109 work_cap need_ms) */
-  job_time_short: 'Needs {need} of job time (you have {left})',
+  job_time_short: 'Needs {need} of job time ({left} left)',
   job_needs: 'Requires {trade} {level}',
   job_needs_have: 'Requires {trade} {level}, now {have}',
   /* a band opens with a depth record on a ground of that band or deeper: the first of those grounds, or none of them open in this build */
@@ -121,18 +121,20 @@ export const WORK_TEXT = Object.freeze({
   job_fetched: 'Moved to Storage',
   job_short_item: 'Not enough {item}',
   job_fee: 'Costs {fee}',
-  job_fee_short: 'Costs {fee} (you need {short} more)',
+  job_fee_short: 'Costs {fee} ({short} short)',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
-  jobs_one: 'A hero does one job at a time. Stop this one first.',
+  jobs_one: 'Stop the running job first',
   job_day_used: 'No job time left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
+  /* an imbuement's job: what it will do for this hero, before it is made (shell/imbue-words.js imbueJobLine) */
+  job_imbue: '{effect} for {hours} hours of hunting. Putting it on costs {fee}',
   /* a kit's try lands {per} of its goods (QA pass 9: "each" beside "Makes about 1,095" had no unit): "Uses 1 Raw Shrimp per 146 Cooked Shrimp" */
   job_inputs_kit: 'A batch of {per} {item} uses {list}',
   /* where the goods went (QA pass 7: cooked food sat in Storage while hunt prep said none left) */
   job_last: 'Last job: {made} {name} in Storage (+{xp} {trade} XP)',
   /* a job stopped before its first set ({name} the job's): nothing made, its fee back (src/shell/job-words.js nothingMadeWords) */
-  job_last_none: 'Last job: {name} stopped. You got the fee back.',
+  job_last_none: 'Last job: {name} stopped, fee refunded',
   job_last_none_bare: 'Last job: {name} stopped',
   job_last_fine: '{n} Fine',
   job_last_master: '{n} Master',
@@ -182,11 +184,28 @@ export const WORK_TEXT = Object.freeze({
   away_job_done: 'Job done',
   job_show: 'Show job',
   /* a job's 'Why do this?' (src/shell/windows/work-why.js): the plain reason, then the numbers */
-  why_head: 'Why do this?',
-  why_cost: 'Your cost: {cost} per 100',
-  why_cost_free: 'Your cost: no gold, just job time',
-  why_shop: 'Shop price: {price} per 100',
-  why_bid: 'The shop pays {price} per 100',
-  why_feeds: 'Used for: {list}',
-  why_hunt: '100 covers about {hunt} of hunting',
+  why_head: 'Job Value',
+  why_cost: 'Cost per 100',
+  why_cost_free: 'Job Time Only',
+  why_shop: 'Shop Price per 100',
+  why_bid: 'Sell Price per 100',
+  why_feeds: 'Used In',
+  why_hunt: 'Hunt Time per 100 Units',
+  of_output: 'Output',
+  of_duration: 'Duration',
+  of_cost: 'Cost',
+  of_supply: 'Hunting Supply',
+  of_none: 'None',
+  /* the running job, picked (work-iron.js patchRun): its time left and what it already put in Storage */
+  ir_left: 'Time Left',
+  ir_stored: 'In Storage',
+  of_supply_real: 'Party Use (7 Days): {n} {item} per Hunting Hour',
+  of_supply_est: 'Estimated Use (1 Hero): {n} {item} per Hunting Hour',
+  ot_fee: 'Fee',
+  ot_fee_v: 'Charged at Start',
+  ot_stop: 'Stop Early',
+  ot_stop_v: 'Unused Time Refunded',
+  ot_hunt: 'Hunting',
+  ot_hunt_v: 'Unavailable During Job',
+  why_use: 'Used For',
 });

@@ -4,6 +4,7 @@
 // Read by the Talents window's card and the Character window's Talents tab, both late: nothing here is on the town's load. Display only.
 //   tipAt(n, pick, level)      the tip with each growing number at its size there: { tip, from, ramps }
 //   tipWords(n, pick, level)   the same as one line
+//   effectRows(n, pick, level) an option's effects as label/value rows, one a line ('' when no number)
 //   rankCounts(...)            does a rank stone's point count for this hero's weapon
 // ════════════════════════════════════════════════════════════════════════
 import { grantsOf, suggestedPick } from '../core/talents.js';
@@ -51,10 +52,13 @@ function grownAt(n, pick, level) {
 /* every number of a tip: its value, its unit, and the number it starts from ("Chill 6 s (from 4 s)") */
 const TIP_NUMBER = /([+−]?)(\d+(?:[.,]\d+)?)(%| s(?![\p{L}]))?(?: \(\p{L}+ (\d+(?:[.,]\d+)?)(?:%| s)\))?/gu;
 const num = (s) => Number(String(s || 0).replace(',', '.'));
-/* the tip's words with each growing number at its size at `level`, or null when none of them is anything yet */
-function tipGrown(tip, n, pick, level) {
+/* A number a player wants lower (a cooldown, a mana cost, damage taken: a defense step is written with a minus) is a gain when it falls. */
+const LOWER_IS_BETTER = /(^|\.)(cdMs|cdPm|mana|manaPm)$|^step\.defense\./;
+/* the tip's numbers matched to the engine's fields: each spot of the tip with its size at `level` (`now`, null when unmatched) and whether it helps
+   the hero (`good`, null when unmatched); `any` false when none of them is anything yet */
+function matchSpots(tip, n, pick, level) {
   const full = grownAt(n, pick, FULL), now = grownAt(n, pick, level);
-  const spots = [...tip.matchAll(TIP_NUMBER)].map((m) => ({ at: m.index + m[1].length, sign: m[1], raw: m[2], v: num(m[2]), unit: (m[3] || '').trim(), base: num(m[4]), now: null }));
+  const spots = [...tip.matchAll(TIP_NUMBER)].map((m) => ({ at: m.index + m[1].length, sign: m[1], raw: m[2], v: num(m[2]), unit: (m[3] || '').trim(), base: num(m[4]), now: null, good: null }));
   let any = full.size === 0;
   for (const [key, f] of full) {
     const v = now.has(key) ? now.get(key).v : 0, size = Math.abs(f.v);
@@ -63,12 +67,21 @@ function tipGrown(tip, n, pick, level) {
       && (key.startsWith('step.') ? Math.abs(s.v - size) <= 0.3 : s.base ? Math.abs(s.v - s.base - size) < 1e-9 || Math.abs(s.v / s.base - 1 - size / 100) < 1e-9 : Math.abs(s.v - size) < 1e-9);
     const free = spots.filter((s) => s.now === null);
     /* a number the tip says another way (a share of the move's own time, a rounded gain) is the one left of its sort, else the first percent */
-    const spot = free.find(fits) || spots.find(fits) || free.find((s) => s.unit === f.unit) || free.find((s) => s.unit === '%');
+    /* ...a status's or a hold's own length first where it is written "(from 4 s)", a change of anything else where it is not: "Chill 6 s (from 4 s) ·
+       Cooldown +2 s" grows both by 2 s, and the chill's number is never the cooldown's */
+    const own = (s) => !!s.base === /(statusMs|holdMs)$/.test(key);
+    const spot = free.find((s) => fits(s) && own(s)) || free.find(fits) || spots.find(fits) || free.find((s) => s.unit === f.unit) || free.find((s) => s.unit === '%');
     if (!spot) continue;
     const exact = fits(spot);
     spot.now = exact && !spot.base ? Math.abs(v) : spot.base + (spot.v - spot.base) * Math.abs(v) / size;
     if (!exact && key.startsWith('step.')) spot.now = Math.abs(v);
+    spot.good = LOWER_IS_BETTER.test(key) ? f.v < 0 : f.v > 0;
   }
+  return { spots, any };
+}
+/* the tip's words with each growing number at its size at `level`, or null when none of them is anything yet */
+function tipGrown(tip, n, pick, level) {
+  const { spots, any } = matchSpots(tip, n, pick, level);
   if (!any) return null;
   let out = '', i = 0;
   for (const s of spots) {
@@ -101,6 +114,35 @@ export function tipAt(n, pick, level) {
 export function tipWords(n, pick, level) {
   const x = tipAt(n, pick, level);
   return x.from ? t(/[.!?]$/.test(x.tip) ? 'talents.tip_from_says' : 'talents.tip_from', { tip: x.tip, level: x.from }) : x.tip;
+}
+
+/** A choice option's effects as label/value rows at the hero's Level ("Damage +30%", "Cooldown +2 s"), one a line (CLAUDE.md §11), or ''
+    when its tip names no number; the caller then says it in words (talent-says.js). */
+export function effectRows(n, pick, level) {
+  const words = tipWords(n, pick, level);
+  return /\d/.test(words) ? words.split(' · ').join('\n') : '';
+}
+
+/**
+ * A CHOICE OPTION'S EFFECTS AS ROWS WITH THEIR SENSE (critic audit 2026-12-21 P2-6: "Cooldown +0.1 s" on the recommended pick read as noise, a penalty
+ * or both): [{ text, tone, full }], one an effect at the hero's Level (effectRows' own words). `tone` 'gain' when the number helps the hero, 'cost'
+ * when it is the price paid, '' for a rule with no growing number; `full` the same effect at full size (Level 200), '' when it is already that. The
+ * sense is the engine's field, never the sign: a cooldown or a mana cost that falls is a gain. [] when the tip names no number. Display only.
+ */
+export function effectParts(n, pick, level) {
+  const words = effectRows(n, pick, level);
+  if (!words) return [];
+  const tip = (pick ? pick.tip : n && n.tip) || '', lines = words.split('\n'), fulls = tip.split(' · ');
+  const { spots } = matchSpots(tip, n, pick, FULL);
+  let i = 0;
+  const tones = fulls.map((part) => {
+    const from = i, to = i + part.length;
+    i = to + 3;
+    const own = spots.filter((x) => x.at >= from && x.at < to && x.good !== null);
+    return !own.length ? '' : own.some((x) => !x.good) ? 'cost' : 'gain';
+  });
+  const same = lines.length === fulls.length;
+  return lines.map((text, k) => ({ text, tone: same ? tones[k] : '', full: same && fulls[k] !== text ? fulls[k] : '' }));
 }
 
 /** Does a rank of `move` count for a hero of `discipline` with this build (core/talents.js grantsOf: a rank on a move the hero never casts

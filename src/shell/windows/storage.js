@@ -44,6 +44,7 @@
 // hr_bank_move_many (storage-model.js queuePress, nextBatch). A refusal stops
 // the queue and says why: nothing more is sent on a guess.
 // ════════════════════════════════════════════════════════════════════════
+import { uiIron } from '../../render/ui-skin.js';
 import { bagOf, bankOf, depotOf, shopOf, bagExpandOf, goldOf, rulesOf } from '../../session/item-sections.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
 import { STORE_SEEN_MAX } from '../../session/residue.js';
@@ -56,12 +57,14 @@ import { itemName, itemNameFor } from '../widgets/bits.js';
 import { nameWithTraits } from '../piece-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { BAG_SORTS, view } from '../bag-model.js';
-import { kindPickHtml, kindRowHtml, patchKinds } from './kind-row.js';
+import { kindPickHtml, kindRowHtml, patchKinds, catShown, kindsHeld } from './kind-row.js';
+import { raresShown, rareHtml, patchRare, moveRare } from './storage-rares.js';
 import { storePrefsOf, markStored, materialsToStore, queuePress, nextBatch, storeAwayWords } from '../storage-model.js';
 import { runIntent, paysFirst, payWord } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
 import { pocketHtml, patchCount, patchNeed } from './inventory/pockets.js';
 import { showTip, hideTip } from './item-tip.js';
+import { demandOpened, askDemand, demandOf } from '../market-demand.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { amountHtml, amountOf, stepAmount } from '../widgets/amount.js';
 import { dispatchBlock, runDispatch } from '../loot-dispatch.js';
@@ -83,6 +86,13 @@ const bagSeenOf = (cs, bag) => residueOf(cs).bagSeen || Object.fromEntries(bag.m
 /** The skeleton (built once per opening). */
 export function renderStorage(ctx) {
   const g = ctx.glyphs;
+  /* THE NEW INTERFACE (?ui=iron; owner 2026-12-21: "Storage opens beside the bag, never inside it"): Storage is a small window of its own
+     stock, and the bag stands beside it, opened with it (windows.css "IRON · inventory" hides this window's copy of the bag). */
+  if (uiIron(ctx.doc) && ctx.wm && typeof ctx.wm.openIds === 'function' && !ctx.wm.openIds().includes('inventory')) {
+    const view = ctx.doc.defaultView;
+    if (view) view.setTimeout(() => { if (!ctx.wm.openIds().includes('inventory')) ctx.wm.open('inventory'); }, 0);
+  }
+  demandOpened(ctx.character, 'storage');
   return '<div class="hw-store">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('bag.store_search') + '" aria-label="' + t('bag.store_search') + '" autocomplete="off"></span>' + kindPickHtml('cat')
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
@@ -145,12 +155,13 @@ function freeRoom(o, phone, stacks, room) {
   return Math.max(0, room.cap - used - (Number.isSafeInteger(room.reserved) ? room.reserved : 0));
 }
 
-function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces) {
-  rows(root.querySelector('.hw-pockets[data-side="' + side + '"]'), shown.concat(Array.from({ length: spaces }, (_, i) => ({ space: i }))), {
-    key: (r) => (r.space === undefined ? r.id : ' space:' + r.space),
-    build: (r) => element(ctx.doc, r.space === undefined ? pocketHtml(r.id, ctx.glyphs, side === 'bank' ? 'withdraw' : 'deposit') : '<li class="hw-pocket is-space" aria-hidden="true"></li>'),
+function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces, rares) {
+  rows(root.querySelector('.hw-pockets[data-side="' + side + '"]'), shown.concat(rares.map((p) => ({ rare: p })), Array.from({ length: spaces }, (_, i) => ({ space: i }))), {
+    key: (r) => (r.rare ? ' rare:' + r.rare.id : r.space === undefined ? r.id : ' space:' + r.space),
+    build: (r) => element(ctx.doc, r.rare ? rareHtml(ctx, r.rare, side) : r.space === undefined ? pocketHtml(r.id, ctx.glyphs, side === 'bank' ? 'withdraw' : 'deposit') : '<li class="hw-pocket is-space" aria-hidden="true"></li>'),
     patch: (li, r) => {
       if (r.space !== undefined) return;
+      if (r.rare) { patchRare(li, r.rare, side, scratchOf(ctx.character).pending); return; }
       patchCount(li, r.qty);
       attr(li, 'aria-label', t(side === 'bank' ? 'bag.store_aria_take' : 'bag.store_aria_put', { item: nameWithTraits(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '') + patchNeed(li, ctx.character, r.id) }));
       attr(li, 'aria-disabled', String(off));
@@ -162,7 +173,7 @@ function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces) {
     : grow ? t('bag.store_bag_of', { n: whole(list.length), cap: whole(grow.cap) }) : t('town.stacks', { count: list.length, list: whole(list.length) }));
   const none = root.querySelector('[data-none="' + side + '"]');
   /* a container drawn with its free room reads as empty by itself: the words stand only where no pocket does */
-  cls(none, 'is-on', !shown.length && !spaces);
+  cls(none, 'is-on', !shown.length && !spaces && !rares.length);
   text(none, list.length ? t('bag.store_no_match') : side === 'bank' ? t('bag.store_empty') : t('bag.store_bag_empty'));
 }
 
@@ -171,21 +182,38 @@ function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces) {
    pocket in view whole. Measured with both wells at their top only (a well the player scrolled keeps its height, nothing jumps under the hand),
    on every patch and when the window's box changes. A phone's sheet scrolls as one and is left alone. Layout reads, then style writes. */
 function snapWells(root, phone) {
-  const wells = Array.from(root.querySelectorAll('.hw-store-well'));
+  /* the new interface (?ui=iron) draws one well, Storage's own (the bag stands beside it in its own window), in a cut iron border: a hidden
+     well is not measured, and the well's bottom border is added below the cut (a scroll box clips at its padding edge), so the box's visible floor
+     is the cut and the last row it keeps shows whole */
+  const iron = uiIron(root.ownerDocument);
+  const wells = Array.from(root.querySelectorAll('.hw-store-well')).filter((w) => !iron || w.getClientRects().length);
   if (wells.some((w) => w.scrollTop > 0)) return;
   for (const w of wells) if (w.style.maxHeight) w.style.maxHeight = '';
-  if (phone || wells.length < 2) return;
+  if (phone || wells.length < (iron ? 1 : 2)) return;
+  /* THE IRON WELL FILLS ITS WINDOW (build-thread gate 08:59: at 1366 it kept 2 rows in a window 39 px short of its cap): the well is folded
+     shut to read what the window holds without it, so its floor is wherever the window's cap lets it reach, and it keeps every row whole above it */
+  const frame = iron ? root.closest('.hs-win') : null;
+  const cap = frame ? parseFloat(frame.style.maxHeight) || parseFloat(root.ownerDocument.defaultView.getComputedStyle(frame).maxHeight) : NaN;
+  const shut = Number.isFinite(cap) ? wells.map((w) => { w.style.maxHeight = '0px'; return w.offsetHeight; }) : null;
+  const grow = shut ? Math.max(0, Math.floor(cap - frame.offsetHeight)) : 0;
   let end = Infinity;
-  for (const w of wells) {
-    if (w.scrollHeight <= w.clientHeight + 1) continue;
-    const top = w.getBoundingClientRect().top, foot = top + w.clientTop + w.clientHeight;
-    let cut = foot;
+  wells.forEach((w, i) => {
+    if (!shut && w.scrollHeight <= w.clientHeight + 1) return;
+    const cs = iron ? root.ownerDocument.defaultView.getComputedStyle(w) : null;
+    const px = (k) => (cs ? parseFloat(cs[k]) || 0 : 0);
+    const top = w.getBoundingClientRect().top;
+    const foot = shut ? top + shut[i] + grow - px('borderBottomWidth') : top + w.clientTop + w.clientHeight;
+    let cut = Infinity;
     for (const li of w.querySelectorAll('.hw-pocket')) {
       const q = li.getBoundingClientRect();
-      if (q.height > 0 && q.top < foot - 0.5 && q.bottom > foot + 0.5) cut = Math.min(cut, q.top);
+      if (q.height > 0 && q.bottom > foot + 0.5) cut = Math.min(cut, q.top);
     }
-    end = Math.min(end, Math.floor(cut - top));
-  }
+    if (!Number.isFinite(cut)) { if (!shut) cut = foot; else return; }   // every row fits under the cap: the well takes its own height
+    /* the box's height to the cut and its own foot, less what max-height leaves out on a content-box well */
+    const edge = cs && cs.boxSizing === 'content-box' ? px('paddingTop') + px('borderTopWidth') + px('paddingBottom') + px('borderBottomWidth') : 0;
+    end = Math.min(end, Math.floor(cut - top + px('borderBottomWidth') - edge));
+  });
+  if (shut) for (const w of wells) w.style.maxHeight = '';
   if (Number.isFinite(end)) for (const w of wells) w.style.maxHeight = end + 'px';
 }
 
@@ -209,6 +237,8 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const sc = scratchOf(cs);
   const root = body.querySelector('.hw-store');
   const bank = bankOf(cs), bag = bagOf(cs);
+  /* what other players want of what it shows: one read an opening (market-demand.js) */
+  if (bank && bag) askDemand(cs, 'storage', bank.concat(bag).map((r) => r.id), []);
   const h = huntOf(cs);
   const away = !!(h && !h.ended);
   /* a press while another is out is queued, never dropped: the stacks stay pressable then (the window is is-pending) */
@@ -217,19 +247,21 @@ renderStorage.patch = function patchStorage(body, ctx) {
   /* "Recently added": mark the stacks in storage now; one residue put only when a mark changed. */
   const marks = bank ? markStored(residueOf(cs).storeSeen || null, bank, STORE_SEEN_MAX) : null;
   if (marks) queueMicrotask(() => cs.setResidue('storeSeen', marks));
-  const o = { cat: prefs.cat, query: sc.query, sort: prefs.sort, bids: (shopOf(cs) || {}).bids };
+  /* a held-only kind (Junk, bag-model.js HELD_ONLY_CATS) is offered while either well holds some; a remembered pick of it with none reads All */
+  const both = (bank || []).concat(bag || []);
+  const o = { cat: catShown(prefs.cat, both), query: sc.query, sort: prefs.sort, bids: (shopOf(cs) || {}).bids };
   const input = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== input) prop(input, 'value', sc.query);
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', prefs.sort);
   prop(root.querySelector('[data-hs-act="press-moves"]'), 'value', prefs.press);
-  patchKinds(root, prefs.cat);
-  text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)
+  patchKinds(root, o.cat, kindsHeld(both));
+  text(root.querySelector('.hw-store-note'), away ? (raresShown(cs, 'bank', { cat: 'all' }).length ? t('bag.store_rares_now') : storeAwayWords(cs))
     : !bank ? t('bag.store_reading') : '');
   text(root.querySelector('.hw-store-help'), (keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : t(all ? 'bag.store_help_mouse_all' : 'bag.store_help_mouse')));
   const depot = depotOf(cs);
   const phone = !!(ctx.isPhone && ctx.isPhone());
   patchSide(root, ctx, 'bank', bank || [], view(bank || [], Object.assign({ seen: marks || residueOf(cs).storeSeen || {} }, o)), off, depot, null,
-    bank ? freeRoom(o, phone, bank.length, depot) : 0);
+    bank ? freeRoom(o, phone, bank.length, depot) : 0, raresShown(cs, 'bank', o));
   /* "73 of 100 stacks. 2 more are kept free for your market listings." (a listing's return always has its place) */
   const kept = depot && depot.reserved ? t('bag.store_kept', { count: depot.reserved }) + '. ' : '';
   text(root.querySelector('.hw-store-room'), !depot ? '' : kept + (depot.next
@@ -237,7 +269,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
     : t('bag.store_all_built')));
   const grow = bagExpandOf(cs);
   patchSide(root, ctx, 'bag', bag || [], view(bag || [], Object.assign({ seen: bagSeenOf(cs, bag || []) }, o)), off, null, grow,
-    bag && grow ? freeRoom(o, phone, bag.length, { cap: grow.cap }) : 0);
+    bag && grow ? freeRoom(o, phone, bag.length, { cap: grow.cap }) : 0, raresShown(cs, 'bag', o));
   const gWhy = expandBlock(grow, goldOf(cs));
   const gb = root.querySelector('[data-hs-act="expand"]');
   text(gb, grow && grow.next ? payWord(sc, 'expand', grow.next.gold, t('bag.store_expand_at', { n: whole(grow.next.adds), gold: gold(grow.next.gold) })) : t('controls.expand'));
@@ -371,10 +403,13 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
     if (ev.type === 'click' && !sc.pending && !el.disabled && ids.length && ctx.account) then(moveMany(ctx.account, cs, sc, repaint, ids, 'deposit'));
     return ev.type === 'click';
   }
+  if (action === 'rare-withdraw' || action === 'rare-deposit') {
+    return ev.type === 'click' && moveRare(ctx, sc, repaint, el.getAttribute('data-piece'), action === 'rare-withdraw' ? 'bank' : 'bag');
+  }
   if (action !== 'withdraw' && action !== 'deposit') return false;
   const id = el.getAttribute('data-item');
   const type = ev.type;
-  if (type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs) }); return false; }
+  if (type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs), want: demandOf(cs, id) }); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   if (type === 'pointerup' || type === 'pointercancel') { clearTimeout(sc.press); return false; }
   const off = el.getAttribute('aria-disabled') === 'true';

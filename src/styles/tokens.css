@@ -710,3 +710,70 @@ body[data-theme="hearthlight"] {
 @font-face { font-family: 'Alegreya Sans SC'; font-style: normal; font-weight: 700; font-display: swap; src: url('../../assets/fonts/alegreya-sans-sc-latin-ext-700-normal.woff2') format('woff2');
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 /* /WEB FONTS */
+
+/* ══ IRON · foundation: THE NEW INTERFACE'S PALETTE (Hearth Ironwork, the UI overhaul; on only under ?ui=iron, src/render/ui-skin.js) ══
+   Every value is a hr-world-56-v2 palette entry (docs/design/ui-overhaul/BUILD-PLAN.md §2, MATERIALS.md). Two parts:
+   1. the material ramps (--m-*), read by the materials in windows.css (.m-* classes) and by every lane's own rules;
+   2. today's role tokens re-pointed at them, so every window that has not been redrawn yet already wears the new palette.
+   Written on body too (mountUiSkin marks both): the older blocks set their tokens on body[data-theme="hearthlight"], and this block, at the
+   same weight and later, wins there. */
+:root[data-ui="iron"],
+body[data-ui="iron"] {
+  /* one art px of the materials (2 CSS px at 100 %, whole device px at 125 and 150 %) */
+  --m-ap: var(--art-px);
+  --m-void: #0b0a0c; --m-body: #17141a; --m-raised: #231d1f; --m-hover: #2f2723;
+  --m-iron-0: #2c2e33; --m-iron-1: #4a4d54; --m-iron-2: #6e727a;
+  --m-bronze-0: #4a2e18; --m-bronze-1: #7a4f26; --m-bronze-2: #a8743a; --m-bronze-3: #cfa25c; --m-gold: #e8c547;
+  --m-bone-0: #c9bfa0; --m-bone-1: #e6dcbc; --m-stone-2: #6a6865; --m-stone-3: #8a867d; --m-stone-4: #aaa49a;
+  --m-ink: #2a1c14; --m-ink-2: #553a26; --m-ink-red: #5e1a1f; --m-ink-rare: #1a4469; --m-ink-epic: #4e2a78; --m-earth-5: #a88457; --m-leaf-3: #3d6234;
+  --m-torch-0: #f2a03a; --m-torch-1: #ffd36a; --m-blood-0: #8e1f1f; --m-blood-1: #c23a2a;
+  --m-frost-0: #4fa8e8; --m-frost-1: #a8e4ff; --m-water-1: #2b4a6a; --m-leaf-4: #557a3e; --m-leaf-5: #73944c; --m-venom: #7ccf4a;
+  /* type: the one scale (--t-*) and the faces (--f-*) above; the iron skin adds no second scale (tests/type-tokens.mjs). The prototype's
+     roles map onto it: title/headline/number h2, section/body/action lead, row/flavor body, meta/label/key small, display h1.
+     Reading face Alegreya Sans, its small caps for section heads only, Cinzel for titles. */
+  --f-ui: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+
+  /* today's roles, re-pointed (BUILD-PLAN.md §2): gold is only the one primary press and a chased number; a picked tab is bronze */
+  --bg-0: var(--m-void); --bg-1: var(--m-body); --bg-2: var(--m-raised); --bg-3: var(--m-hover); --bg-card: var(--m-raised);
+  --ink: var(--m-bone-1); --ink-2: var(--m-bone-0); --ink-3: var(--m-stone-3);
+  --gold: var(--m-gold); --gold-3: var(--m-bronze-2); --red: var(--m-blood-1); --green: var(--m-leaf-5);
+  --steel: var(--m-iron-2); --hl: var(--m-bone-1);
+
+  /* THE KIT (docs/design/ui-overhaul/IRON-KIT.md; the owner-approved Inventory C · Refined 2 and the sixth-pass HUD, INTERFACE-STANDARDS.md
+     "Colour" and "HUD design system"): the exact values the approved pieces are drawn in, read by iron.css's IRON · kit block and the
+     kit presses in shell.css. Bronze edges and rules, never fills; colour inside a window belongs to the items and the hero. */
+  --k-void: #050607; --k-body: #16181a; --k-groove: #3d434b; --k-rule-dark: #24272c; --k-vdiv: #3b3f45; --k-vdiv-lo: #0b0c0d;
+  --k-bronze: #b59658; --k-bronze-d: #8f7445; --k-bronze-dd: #5e4a2c;
+  --k-title: #ead9ad; --k-ink: #e6dcbc; --k-value: #efe6cf; --k-label: #cbc3b2; --k-count: #ada697; --k-meta: #948d80; --k-head: #c9ab6e;
+  --k-tab: #bdb5a5; --k-tab-on: #f4e8c8; --k-tab-n: #b4ad9d; --k-placeholder: #857f73; --k-tip-head: #15181c;
+  --k-btn: #ece2c6; --k-btn-hover: #fff6dc; --k-btn-down: #bfb497; --k-btn-sel: #ffe9b8; --k-btn-off: #5f5c56;
+  --k-gain: #9cc27a; --k-loss: #d98a78; --k-gold: #e3c77e;
+  --k-ember-1: #c8662e; --k-ember-2: #e08a3e; --k-ember-3: #f0a04a; --k-fire-glow: #ff8a30; --k-fire-glow-2: #ff7828;
+  --k-hp-0: #c0452f; --k-hp-1: #9a2f20; --k-hp-2: #74211a; --k-mp-0: #5b93d6; --k-mp-1: #3a6eb0; --k-mp-2: #28507f;
+  --k-xp-0: #e6c986; --k-job-2: #8a3a1a;
+  /* THE HUNTS MAP (src/styles/hunts-iron.css; the owner-approved Hunts prototype, 2026-12-22): ink, bone and red wax on parchment, the paper's four
+     edge rings, and the two quiet inks of a ground's fit (above the hero, outgrown) with its one warning */
+  --k-paper: #cdb88d; --k-paper-e1: #a8906a; --k-paper-e2: #bba57b; --k-paper-e3: #c5b084;
+  --k-map-ink: #3a2a1c; --k-map-bone: #d9c69e; --k-map-slip: #f3e9d2; --k-map-wax: #8a2a1e; --k-map-mark: #5a4330; --k-map-water: #2e4a6a;
+  --k-fit-above: #b08a5a; --k-warn: #d9a66a;
+}
+
+/* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · hunts-party — lane 2: Hunts map, Hunt Prep, Party. Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */
+:root[data-ui="iron"] {
+  /* the Hunt Report's sheet, the Hunts chart's paper: lit face to burnt edge, read by its canvas (src/shell/windows/report-parchment.js) */
+  --m-paper-0: #d5c296; --m-paper-1: #cdb88d; --m-paper-2: #b9a378; --m-paper-3: #a8906a; --m-paper-4: #8e7651;
+  --m-burn-0: #573619; --m-burn-1: #2c180d; --m-burn-2: #140b07;
+  --m-coal-0: #55200f; --m-coal-1: #b24e1e; --m-coal-2: #e08a3e; --m-coal-3: #ffd994;
+}
+
+/* ══ IRON · inventory — lane 4: Inventory, Storage, item tooltips. Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ IRON · rest — lane 7: every window not redrawn (frame and wording only). Only this lane writes between this line and the next IRON mark. ══ */

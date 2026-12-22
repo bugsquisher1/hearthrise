@@ -48,7 +48,7 @@
 //         docked window starts under the hunt bar and ends above the action bar; a phone's sheet is full height and the bar steps beside
 //         it, its fight panel back as the sheet closes), and the window opened ends above the action bar wherever its column crosses it
 //   AW-94 ONE WINDOW HEADER (UX flow audit 2026-11-11): at 1440 every keyed row of src/data/shell-windows.js opens wearing the same band
-//         (Back, title, ? where it has help or glossary words, key, Close); a creature on a ground's page opens Monster facts as a PAGE of Hunts with Back,
+//         (Back, title, ? where it has help or glossary words, key, Close); a creature on a ground's page opens the Bestiary as a PAGE of Hunts with Back,
 //         and a link out of it opens a window whose Back says Back to Hunts and goes there; the bag stays open beside Storage, the Shop
 //         and Character; Hunts lies over Party and Gathering without closing them; two more gold plates planted in the Shop leave one gold
 //
@@ -188,7 +188,7 @@ async function checks(overrides, shots, opts) {
           fails.push('AW-16 with the Inventory docked the camera shows past the map: map ' + JSON.stringify([tl.x - half, tl.y - half, br.x + half, br.y + half].map(Math.round)) + ' vs canvas ' + JSON.stringify([box.left, box.top, box.right, box.bottom].map(Math.round)));
         /* The capacity bar and the gold under the two columns. */
         const foot = await page.evaluate(() => ({ cap: document.querySelector('.hw-captext').textContent, gold: document.querySelector('.hw-gold').textContent }));
-        if (!/ of 40 spaces$/.test(foot.cap) || foot.gold !== 'Gold: 5,200 gp') fails.push('AW-14 the Inventory foot reads ' + JSON.stringify(foot));
+        if (!/^Slots \d+ \/ 40$/.test(foot.cap) || foot.gold !== 'Gold: 5,200 gp') fails.push('AW-14 the Inventory foot reads ' + JSON.stringify(foot));
         if (shots) await shot(page, 'alpha-1440x900-inventory-town');
         /* AW-14 going hunting is two presses from town: the mill hatch opens Hunts on the Mill Cellar, Enter goes. */
         await page.keyboard.press('Escape');
@@ -699,8 +699,8 @@ async function checks(overrides, shots, opts) {
           await wait(page, () => document.querySelector('.hs-win[data-hs-win="hunts"] > .hs-win-body.is-page[data-hs-win="monster"] .mf-name'), null, 3000);
           await page.waitForTimeout(300);
           const pg = await page.evaluate(() => ({ page: !!document.querySelector('.hs-win[data-hs-win="hunts"] > .is-page[data-hs-win="monster"]'), second: !!document.querySelector('.hs-win[data-hs-win="monster"]'),
-            own: document.querySelector('.hs-win[data-hs-win="hunts"] > .hs-win-body:not(.is-page)').getClientRects().length > 0, name: document.querySelector('.hs-win[data-hs-win="hunts"] .hs-win-name').textContent }));
-          if (!pg.page || pg.second || pg.own || pg.name !== 'Monster facts' || !(await shown('[data-hs-win="hunts"] .hs-win-head .hs-back'))) fails.push('AW-94 Monster facts from Hunts is not a page with Back: ' + JSON.stringify(pg));
+            own: !!document.querySelector('.hs-win[data-hs-win="hunts"] > .hs-win-body:not(.is-page)')?.getClientRects().length, name: document.querySelector('.hs-win[data-hs-win="hunts"] .hs-win-name')?.textContent ?? null }));
+          if (!pg.page || pg.second || pg.own || pg.name !== 'Bestiary' || !(await shown('[data-hs-win="hunts"] .hs-win-head .hs-back'))) fails.push('AW-94 Monster facts from Hunts is not a page with Back: ' + JSON.stringify(pg));
           if (shots) await shot(page, 'header-1440-monster-page');
           /* a link out of the page opens its window, whose Back names Hunts and goes there */
           const out = await page.evaluate(() => { const l = Array.from(document.querySelectorAll('[data-hs-win="monster"] [data-hs-goto]')).find((a) => !/^(hunts|monster)\|/.test(a.getAttribute('data-hs-goto')) && a.getClientRects().length);
@@ -740,8 +740,9 @@ async function checks(overrides, shots, opts) {
         await openWin(page, 'y', 'hunt-party');
         await page.keyboard.press('g'); await page.waitForTimeout(250);
         await page.keyboard.press('h'); await page.waitForTimeout(350);
-        const three = (await rects()).map((x) => x.id).sort().join();
-        if (three !== 'hunt-party,hunts,skills-trade') fails.push('AW-94 at 1440 Hunts closed the windows under it: ' + three);
+        /* one window at a time (Tyler 2026-12-20, window-manager.js): Hunts takes the place of windows it does not pair with */
+        const one = (await rects()).map((x) => x.id).sort().join();
+        if (one !== 'hunts') fails.push('AW-94 at 1440 Hunts left windows it does not pair with open: ' + one);
         /* a bar slot pressed in Hunt prep opens Configure action as its page, not a second window */
         if (!(await openWin(page, 'p', 'hunt-prep')) || !(await wait(page, () => document.querySelector('[data-hs-win="hunt-prep"] .hb-slot[data-slot="0"]'), null, 3000))) fails.push('AW-94 CONTROL: Hunt prep shows no bar slot');
         else {
@@ -759,6 +760,25 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(600);
           const gold = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="shop"] :is(.hw-primary, .hh-tool.is-primary):not(.is-second)')).filter((b) => b.getClientRects().length).length);
           if (gold !== 1) fails.push('AW-94 the Shop shows ' + gold + ' gold plates at once');
+        }
+      }
+      await ctx.close();
+    }
+    { // AW-94 Hunts over the dock, with Keep several windows open (src/data/the-path.js STACK_WINDOWS): one window at a time, the default, shuts the
+      // others when Hunts opens, so only here does Hunts lie OVER the docked windows and close none (run 50818132047: after lane/one-window
+      // the mutant that drops `over` read caught by nothing)
+      const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, residue: { stackWindows: { on: true, at: 1 } } });
+      if (!up) fails.push('AW-94 (several open) the 1440 screen did not mount');
+      else {
+        const ids = () => page.evaluate(() => Array.from(document.querySelectorAll('.hs-win:not(.is-leaving)')).map((w) => w.getAttribute('data-hs-win')).sort().join());
+        await openWin(page, 'y', 'hunt-party');
+        await page.keyboard.press('g'); await page.waitForTimeout(250);
+        const two = await ids();
+        if (two !== 'hunt-party,skills-trade') fails.push('AW-94 (several open) CONTROL: Party and Work are not open side by side: ' + two);
+        else {
+          await page.keyboard.press('h'); await page.waitForTimeout(350);
+          const three = await ids();
+          if (three !== 'hunt-party,hunts,skills-trade') fails.push('AW-94 (several open) at 1440 Hunts closed the windows under it: ' + three);
         }
       }
       await ctx.close();
@@ -806,7 +826,7 @@ const MUTANTS = [
   ['AW-94 a page is never drawn in its host', 'src/shell/shell.js', '      if (showPage(el, page)) refresh(page);\n', ''],
   ['AW-94 the host\'s own body shows under its page', 'src/styles/shell.css', '.hs-shell .hs-win > .hs-win-body[hidden] { display: none; }\n', ''],
   ['AW-94 the header has no ?', 'src/shell/window-head.js', "    + (help ? '<button type=\"button\" class=\"hs-help\"", "    + (false ? '<button type=\"button\" class=\"hs-help\""],
-  ['AW-94 the bag and Storage cannot stay open together at 1440', 'src/shell/window-manager.js', '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * DOCK_MAX;', '    return world().width * DOCK_MAX;'],
+  ['AW-94 the bag and Storage cannot stay open together at 1440', 'src/shell/window-manager.js', '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);', '    return world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);'],
   ['AW-94 Hunts closes the windows under it again', 'src/shell/window-manager.js', '    if (isOver(id)) { slot.set(id, DOCK_EDGE); return; }\n', ''],
   ['AW-93 the empty Market hides its press again', 'src/styles/market.css', 'flex: 1; min-height: 0; overflow-y: auto; flex-direction: column;', 'flex: 1; flex-direction: column;'],
   ['AW-62 the Shop\'s confirmation hides the rares', 'src/shell/windows/shop.js', "[p.spare ? spareNames(p.lines) : rareSaleWords(p.lines), p.kept.length", "[p.kept.length"],

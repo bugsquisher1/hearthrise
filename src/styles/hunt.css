@@ -156,7 +156,9 @@
 .hp-hold-warn { margin: 4px 0 0; font-size: var(--t-micro); color: var(--red); }
 .hp-hold-warn:empty { display: none; }
 /* "Leave if anyone leaves the hunt or dies" (party-leave.js): the viewer's own row only, under its gauges; it wraps in the phone's 200 px board. */
-.hp-foot { margin: 8px 0 0; padding-top: 6px; border-top: 2px solid var(--steel-sep); font-size: var(--t-micro); color: var(--ink-3); }
+.hp-foot { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; padding-top: 6px; border-top: 2px solid var(--steel-sep); font-size: var(--t-micro); color: var(--ink-3); }
+.hp-foot[hidden] { display: none; }
+.hp-foot b { font-weight: 600; color: var(--ink-2); }
 .hp-party.is-empty .hp-foot { display: none; }
 .hp-acts { display: flex; gap: 6px; margin-top: 8px; }
 .hp-acts.is-off { display: none; }
@@ -167,7 +169,7 @@
 .hp-say { display: grid; }
 .hp-say > * { grid-area: 1 / 1; }
 .hp-say > .hp-msg:not(:empty) { margin: 8px 0 0; padding-top: 8px; }
-.hp-say > .hp-msg:not(:empty) + .hp-foot { color: transparent; text-shadow: none; transition: none; }
+.hp-say > .hp-msg:not(:empty) + .hp-foot, .hp-say > .hp-msg:not(:empty) + .hp-foot b { color: transparent; text-shadow: none; transition: none; }
 .hp-leave-own.is-kept[hidden] { display: inline-flex; visibility: hidden; }
 /* FOUR HEROES IN VIEW (QA pass 10, 844x390: two, the second's mana cut by a state line, Remove on a row of its own; QA pass 13, 1280x720: the fourth's
    mana and the party's presses cut): where the panel has no room for a seat's four lines (hud-room.js holdSeats; a phone's never has) a seat is its
@@ -229,8 +231,9 @@
 .ha-hero ~ .ha-clocks { font-size: var(--t-micro); color: var(--ink-2); }
 .ha-hero ~ .ha-clocks small { display: inline; margin-right: 6px; }
 /* Where the hero goes after this hunt: one quiet line, gone when there is nothing to say. */
-.ha-then { margin: 0 0 6px; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); text-align: center; }
-.ha-then:empty { display: none; }
+.ha-then { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); }
+.ha-then[hidden] { display: none; }
+.ha-then b { font-weight: 600; color: var(--ink); text-align: right; }
 .ha-clocks small { display: block; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; }
 .ha-clocks b { font-variant-numeric: lining-nums tabular-nums; }
 .ha-tabs, .hc-tabs { display: flex; gap: 2px; margin-bottom: 6px; border-bottom: 1px solid var(--line-soft); }
@@ -346,6 +349,8 @@
 .hb-pl-head { display: flex; align-items: center; justify-content: space-between; min-height: 30px; font-family: var(--f-label); font-size: var(--t-micro); letter-spacing: .04em; color: var(--ink-3); }
 .hb-label { flex: none; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; }
 .hb-pl-note { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
+.hb-pl-note.is-fact { display: flex; justify-content: space-between; gap: 8px; }   /* a label and its value (CLAUDE.md §11) */
+.hb-pl-note.is-fact b { font-weight: 600; color: var(--ink); text-align: right; }
 .hb-pl-note.is-target { display: none; }   /* the bar's tooltip says it; a phone's sheet shows it under Target */
 /* The First target (first-target.js): its row and the line naming the ground, gone where the ground offers no choice. */
 .hb-pl-first { display: flex; flex-direction: column; gap: 4px; }
@@ -473,8 +478,13 @@
 .hb-buy .hb-buy-premium.is-on { display: block; }
 .hb-buy-go { align-self: stretch; margin-top: 4px; min-height: 34px; }
 .hb-socket { display: flex; flex-direction: column; align-items: center; gap: 2px; align-self: end; }
+.hb-socket[hidden] { display: none; }
 .hb-socket.is-food { grid-area: food; }
-.hb-socket.is-charm { grid-area: charm; }
+.hb-socket.is-charm, .hb-socket.is-ammo { grid-area: charm; }
+/* THE AMMO SOCKET (vitals-hub.js patchAmmo): a press, so it reads as one; struck through when the hero has nothing to shoot */
+.hb-socket.is-ammo { padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.hb-socket.is-ammo:hover .hb-socket-ico, .hb-socket.is-ammo:focus-visible .hb-socket-ico { box-shadow: var(--steel-well), inset 0 0 0 1px var(--gold); }
+.hb-socket.is-ammo.is-dry .hb-socket-k { color: var(--hud-hp-ink); }
 .hb-socket-ico { width: clamp(40px, 10.15625vw - 62px, 68px); height: clamp(40px, 10.15625vw - 62px, 68px); display: grid; place-items: center; background: var(--bg-1); box-shadow: var(--steel-well); }
 .hb-socket-ico .hh-icon.is-glyph .hs-glyph, .hb-socket-ico > .hs-glyph { width: 40%; height: 40%; color: var(--ink-3); }
 .hb-socket-k { font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
@@ -543,7 +553,7 @@ select.ca-token { field-sizing: content; }
 .ca-head, .ca-row { display: grid; grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 48px 88px 64px; align-items: center; column-gap: 12px; padding: 0 8px; }
 .ca-row.is-spell, .ca-run[data-run="spells"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 44px 76px 140px; }
 /* ammo: its price stands once, under "g per shot" (playtest 2026-12-01), so its empty column 1 takes no room */
-.ca-row.is-ammo, .ca-run[data-run="ammo"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 88px 64px; }
+.ca-row.is-ammo, .ca-run[data-run="ammo"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 128px 64px; }
 .ca-row.is-ammo .ca-c[data-c="1"], .ca-run[data-run="ammo"] .ca-head .ca-c[data-c="1"] { display: none; }
 .ca-head { position: sticky; top: 0; z-index: 1; min-height: 28px; background: var(--bg-1); font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); }
 .ca-head .ca-c { text-align: right; }
@@ -573,6 +583,8 @@ select.ca-token { field-sizing: content; }
 .ca-c { text-align: right; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; color: var(--ink-2); }
 .ca-row .ca-c[data-c="0"] { color: var(--hud-hp-ink); }
 .ca-row.is-mana .ca-c[data-c="0"] { color: var(--hud-mana-ink); }
+/* an arrow's damage is no heal: the row's own ink, never the HP red (Tyler 2026-12-20: "why is this color red?") */
+.ca-row.is-ammo .ca-c[data-c="0"] { color: var(--ink); }
 .ca-row .ca-sort { color: var(--ink); font-weight: 700; }
 .ca-row.is-store .ca-c[data-c="3"], .ca-row.is-none .ca-c { color: var(--ink-3); }
 .ca-pinned { display: none; position: sticky; top: 0; z-index: 2; }
@@ -869,7 +881,7 @@ label.st-line { cursor: pointer; }
   .hb-slot.is-off::after { top: calc(50% - 1px); height: 2px; }
   /* The hub: the ring, and beside it four lines (HP, MP, stamina, food). The Charm socket (empty until charms exist)
      and the regen lines stay on the desktop; the ring carries the level and the XP % (its words are its title). */
-  .hb-hub { flex: none; grid-template-columns: 72px auto; grid-template-rows: repeat(4, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
+  .hb-hub { flex: none; grid-template-columns: 72px auto; grid-template-rows: repeat(5, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food" "medal ammo"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
   .hb-medal { width: 72px; height: 72px; align-self: center; }
   .hb-lv-k, .hb-xp-k { display: none; }
   /* no "Lv" over the number here, so nothing to ride up for: the stack sits on centre */
@@ -884,6 +896,9 @@ label.st-line { cursor: pointer; }
   .hb-socket.is-charm { display: none; }
   .hb-socket.is-food { flex-direction: row; align-self: auto; line-height: 1.15; }
   .hb-socket.is-food .hb-socket-ico { display: none; }
+  /* the Ammo socket is a fifth line under Food, its words only (a hero that shoots nothing has none, and the row takes no room) */
+  .hb-socket.is-ammo { grid-area: ammo; flex-direction: row; align-self: auto; line-height: 1.15; min-height: 0; }
+  .hb-socket.is-ammo .hb-socket-ico { display: none; }
   /* The fight panel in two rows of thumb-sized controls: stance and Chase; the setup corner (its name, the saved
      setups, the sliders) and distance. */
   .hb-plaque { width: auto; align-self: center; display: grid; grid-template-columns: minmax(clamp(46px, calc((100vw - 667px) * .5), 64px), auto) auto auto auto auto; grid-template-rows: 36px 36px; gap: 3px 2px; grid-template-areas: "stance stance stance stance chase" "set prep more dist dist"; padding-left: 4px; }
@@ -978,6 +993,7 @@ label.st-line { cursor: pointer; }
   /* (the gold and cooldown columns, data-c 1, give way to the detail beside the list) */
   .ca-head, .ca-row { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 88px 64px; column-gap: 6px; padding: 0 4px; }
   .ca-row.is-spell, .ca-run[data-run="spells"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 44px 140px; }
+  .ca-row.is-ammo, .ca-run[data-run="ammo"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 104px 64px; }
   /* The heads stick to the sheet's scroller while their run scrolls under them: solid, so no row reads through. */
   .ca-head { min-height: 24px; background: var(--bg-0); }
   .ca-head .ca-c[data-c="1"], .ca-row .ca-c[data-c="1"] { display: none; }

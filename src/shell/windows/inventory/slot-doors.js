@@ -140,6 +140,11 @@ export function actGive(st, el, repaint, send) {
 /** The cache panel's place, under the picked line (grid.js toolsHtml). */
 export const cacheLineHtml = () => place('hw-cache-host');
 
+/** Whether the panel stays open on `sc.cache`: the cache still in the bag (`qty`), an offer the server holds (`standing`), or the panel's own
+    press still in flight or its answer not yet aged out (intent-words.js answerAges): a Keep that took the last pick says what was kept there,
+    never left at "Saving…" in a closed panel (live play 2026-12-22). Pure. */
+export const cacheStays = (sc, qty, standing) => !!sc.cache && (qty.has(sc.cache.id) || !!standing || (sc.msgAt === 'cache' && (sc.pending || !!sc.msg)));
+
 /** The cache panel (cache.js patchCache) while a press holds it open; the cache gone from the bag with no offer standing, it closes. */
 export function patchCacheLine(root, st, ctx) {
   const sc = st.sc;
@@ -148,7 +153,7 @@ export function patchCacheLine(root, st, ctx) {
   if (!cache.body) cache.load(repaintOf(ctx));
   const standing = cache.body ? cache.body.standingOffer(st, ctx) : null;
   if (!sc.cache && standing) sc.cache = { id: standing };
-  if (sc.cache && !st.qty.has(sc.cache.id) && !standing) sc.cache = null;
+  if (sc.cache && !cacheStays(sc, st.qty, standing)) sc.cache = null;
   const on = !!sc.cache;
   const el = drawn(root, ctx, 'hw-cache-host', on, on, cache, 'cacheLineHtml');
   if (el) cache.body.patchCache(el.firstElementChild, st, ctx);

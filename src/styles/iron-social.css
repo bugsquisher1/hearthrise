@@ -32,10 +32,22 @@
 :root[data-ui="iron"] .so-mi { justify-content: space-between; gap: 16px; }
 :root[data-ui="iron"] .so-mi > i { font-style: normal; font-size: var(--t-micro); color: var(--k-meta); }
 
+/* a short screen (1366×768): the window ends above the action bar and takes back the air over its tabs */
+:root[data-ui="iron"] .so[data-short] { margin-block: -10px -4px; }
+
 /* ══ PARTY ══ */
 :root[data-ui="iron"] .so-party { height: 604px; }
 :root[data-ui="iron"] .so-party[data-tab="party"] .so-p-invites, :root[data-ui="iron"] .so-party[data-tab="invites"] .so-p-party { display: none; }
 :root[data-ui="iron"] .so-p-party { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+/* a short screen: the window ends above the action bar, so what stands under the plates has its own tab */
+:root[data-ui="iron"] .so-party[data-short] { height: 423px; }
+:root[data-ui="iron"] .so-party[data-short] .so-camp { margin-top: 6px; }
+:root[data-ui="iron"] .so-party[data-short] .so-seats { height: 129px; }
+:root[data-ui="iron"] .so-party[data-short] .so-seat { padding-top: 6px; }
+:root[data-ui="iron"] .so-party[data-short] .so-seat-r { margin-bottom: 2px; }
+:root[data-ui="iron"] .so-party[data-short] .so-seat-a { margin-top: -1px; }
+:root[data-ui="iron"] .so-party[data-short][data-tab="party"] .so-low, :root[data-ui="iron"] .so-party[data-tab="more"] :is(.so-camp, .so-seats) { display: none; }
+:root[data-ui="iron"] .so-party[data-tab="more"] .so-p-invites { display: none; }
 /* the hall: its stone, the fire's light on it, the fire itself (24 frames, 95 ms each) */
 :root[data-ui="iron"] .so-camp { position: relative; flex: none; width: 800px; height: 214px; margin-top: 8px; overflow: hidden; box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .so-camp :is(i, canvas, .so-fig) { position: absolute; pointer-events: none; }
@@ -150,8 +162,95 @@
 :root[data-ui="iron"] .so-l-r.is-warn > b { color: var(--k-map-wax); }
 :root[data-ui="iron"] .so-l-faces { display: flex; gap: 8px; margin: 4px 0; }
 :root[data-ui="iron"] .so-l-faces > span { width: 44px; text-align: center; font: 500 var(--t-micro)/14px var(--f-ui); white-space: nowrap; }
-:root[data-ui="iron"] .so-l-f { display: block; width: 32px; height: 32px; margin-bottom: 2px; padding: 6px; background: var(--k-body); box-shadow: inset 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-groove); }
+:root[data-ui="iron"] .so-l-f { box-sizing: border-box; display: block; width: 44px; height: 44px; margin-bottom: 2px; padding: 6px; background: var(--k-body); box-shadow: inset 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-groove); }
 :root[data-ui="iron"] .so-l-acts { display: flex; gap: 8px; margin-top: auto; }
+
+/* ══ A HERO'S STAND, AND A PLAYER'S HEROES ══ */
+:root[data-ui="iron"] .so-stand { position: relative; width: 200px; height: 262px; margin: 0 auto; overflow: hidden; }
+:root[data-ui="iron"] .so-stand > * { position: absolute; }
+:root[data-ui="iron"] .so-stand > .ic-niche { left: 30px; top: 0; width: 140px; height: 236px; background: url('../../assets/ui/iron/character/niche.png') 0 0 / 100% 100% no-repeat; }
+:root[data-ui="iron"] .so-stand > .ik-pedestal { left: 34px; top: 204px; width: 132px; height: 45px; background-size: 100% 100%; }
+:root[data-ui="iron"] .so-stand > .so-hero { left: -28px; top: -8px; }
+:root[data-ui="iron"] .so-stand.is-dim > :is(.ic-niche, .ik-pedestal, .so-hero) { filter: brightness(.5) saturate(.45); }
+:root[data-ui="iron"] .so-stand > :is(.so-stand-n, .so-stand-t) { left: 36px; right: 36px; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .so-stand-n { top: 26px; font: 700 var(--t-lead)/22px var(--f-display); color: var(--k-value); }
+:root[data-ui="iron"] .so-stand-t { top: 47px; font: 700 var(--t-micro)/16px var(--f-label); letter-spacing: .04em; color: var(--k-label-b, var(--k-head)); }
+:root[data-ui="iron"] .so[data-short] .so-stand { height: 200px; }
+:root[data-ui="iron"] .so[data-short] .so-stand > .ic-niche { top: -46px; }
+:root[data-ui="iron"] .so[data-short] .so-stand > .ik-pedestal { top: 152px; }
+:root[data-ui="iron"] .so[data-short] .so-stand > .so-hero { top: -58px; }
+:root[data-ui="iron"] .so[data-short] .so-stand-n { top: 0; }
+:root[data-ui="iron"] .so[data-short] .so-stand-t { top: 20px; }
+:root[data-ui="iron"] .so-four { display: grid; grid-template-columns: repeat(4, 44px); gap: 8px; height: 48px; }
+:root[data-ui="iron"] .so-sock { position: relative; padding: 0; cursor: pointer; }
+:root[data-ui="iron"] .so-sock > .so-face { position: absolute; left: 6px; top: 6px; }
+:root[data-ui="iron"] .so-sock > i { position: absolute; right: 3px; top: 3px; width: 8px; height: 8px; background: var(--k-ember-2); box-shadow: 0 0 0 2px var(--k-void); }
+
+/* ══ FRIENDS ══ */
+:root[data-ui="iron"] .so-friends { height: 588px; }
+:root[data-ui="iron"] .so-friends[data-short] { height: 423px; }
+:root[data-ui="iron"] .so-friends > .so-foot { height: 24px; }
+:root[data-ui="iron"] .so-friends[data-short] > .so-foot { position: absolute; left: 236px; right: 326px; top: 6px; justify-content: center; pointer-events: none; }
+:root[data-ui="iron"] .so-fr { flex: 1; display: grid; grid-template-columns: 310px 1fr; column-gap: 18px; min-height: 0; padding-top: 10px; }
+:root[data-ui="iron"] .so-post { overflow: hidden auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+:root[data-ui="iron"] .so-post-h, :root[data-ui="iron"] .so-lan { padding-left: 56px; background: url('../../assets/ui/iron/social/post.png') 6px 0 / 8px 8px repeat-y; }
+:root[data-ui="iron"] .so-post-h { display: flex; align-items: center; height: 26px; }
+:root[data-ui="iron"] .so-post-h > .ik-sec { flex: 1; margin: 0; }
+:root[data-ui="iron"] .so-post > .so-post-none { padding: 6px 0 12px 62px; background: url('../../assets/ui/iron/social/post.png') 6px 0 / 8px 8px repeat-y; color: var(--k-meta); }
+:root[data-ui="iron"] .so-lan { position: relative; height: 46px; cursor: pointer; }
+:root[data-ui="iron"] .so-lan > i { position: absolute; left: 6px; top: 0; width: 44px; height: 46px; background: url('../../assets/ui/iron/social/lantern-off.png') 0 0 / 100% 100%; }
+:root[data-ui="iron"] .so-lan.is-lit > i { background-image: url('../../assets/ui/iron/social/lantern-on.png'); }
+:root[data-ui="iron"] .so-lan-b { position: relative; display: flex; align-items: center; height: 42px; padding: 0 10px 0 6px; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .so-lan:hover > .so-lan-b { background: var(--k-hover, color-mix(in srgb, var(--k-groove) 22%, transparent)); }
+:root[data-ui="iron"] .so-lan.is-on > .so-lan-b { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-2) 16%, transparent), transparent 70%); box-shadow: inset 2px 0 0 var(--k-ember-2); }
+:root[data-ui="iron"] .so-lan-w { flex: 1; min-width: 0; display: grid; }
+:root[data-ui="iron"] .so-lan-w > b { overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/18px var(--f-ui); color: var(--k-tab-n); white-space: nowrap; }
+:root[data-ui="iron"] .so-lan.is-lit .so-lan-w > b { color: var(--k-value); }
+:root[data-ui="iron"] .so-lan-w small { margin-left: 8px; font: 700 var(--t-micro) var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+:root[data-ui="iron"] .so-lan-w > span { overflow: hidden; text-overflow: ellipsis; font: 500 var(--t-micro)/16px var(--f-ui); color: var(--k-label); white-space: nowrap; }
+:root[data-ui="iron"] .so-lan-b > em { position: absolute; right: 10px; top: 4px; font: 700 var(--t-micro)/14px var(--f-label); letter-spacing: .06em; color: var(--k-head); white-space: nowrap; }
+:root[data-ui="iron"] .so-lan-a { display: flex; gap: 6px; }
+:root[data-ui="iron"] .so-lan-a :is(.hh-tool, .hw-primary) { min-height: 0; padding: 0 6px 1px; font-size: var(--t-micro); line-height: 14px; }
+:root[data-ui="iron"] .so-star { flex: none; width: 18px; height: 18px; margin: 0 8px 0 2px; padding: 0; border: 0; background: url('../../assets/ui/iron/social/star-off.png') 0 0 / 100% 100%; cursor: pointer; }
+:root[data-ui="iron"] .so-star.is-on { background-image: url('../../assets/ui/iron/social/star-on.png'); }
+:root[data-ui="iron"] .so-star:hover { filter: brightness(1.4); }
+:root[data-ui="iron"] .so-who { display: grid; grid-template-columns: 200px 236px; column-gap: 16px; min-height: 0; }
+:root[data-ui="iron"] .so-who[data-blocked] { grid-template-columns: 0 1fr; column-gap: 0; }
+:root[data-ui="iron"] .so-who-r { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+:root[data-ui="iron"] .so-name-h { height: 30px; overflow: hidden; text-overflow: ellipsis; font: 700 21px/30px var(--f-display); color: var(--k-value); white-space: nowrap; }
+:root[data-ui="iron"] .so-facts .ik-sec { margin-top: 0; }
+:root[data-ui="iron"] .so-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .so-note { margin-top: 4px; }
+:root[data-ui="iron"] .so-memo { width: 236px; height: 88px; overflow: hidden; background: url('../../assets/ui/iron/social/note.png') 0 0 / 236px 116px no-repeat; }
+:root[data-ui="iron"] .so-memo > textarea { box-sizing: border-box; display: block; width: 208px; height: 68px; margin: 12px 14px 0; padding: 0; border: 0; outline: 0; background: none; resize: none; font: 500 var(--t-small)/18px var(--f-ui); color: var(--k-map-ink); }
+:root[data-ui="iron"] .so-memo > textarea::placeholder { color: var(--k-map-mark); }
+:root[data-ui="iron"] .so-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; padding-bottom: 6px; }
+:root[data-ui="iron"] .so-acts > .is-wide { grid-column: 1 / 3; }
+:root[data-ui="iron"] .so[data-short] .so-acts > .is-wide { grid-column: auto; }
+:root[data-ui="iron"] .so-acts > :is(.hh-tool, .hw-primary) { min-width: 0; padding-inline: 2px; }
+:root[data-ui="iron"] .so[data-short] .so-acts > :is(.hh-tool, .hw-primary) { font-size: var(--t-micro); }
+:root[data-ui="iron"] .so[data-short] .so-memo { height: 48px; }
+:root[data-ui="iron"] .so[data-short] .so-memo > textarea { height: 38px; margin-top: 8px; }
+:root[data-ui="iron"] .so-link { flex: none; display: grid; grid-template-columns: auto 1fr auto auto; column-gap: 10px; align-items: center; height: 44px; margin-top: 6px; border-top: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .so-link-l { font: 700 var(--t-micro) var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .so-link-f { min-width: 0; height: 28px; box-sizing: border-box; padding: 0 8px; border: 0; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-groove); font: 500 var(--t-small) var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .so-check { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font: 500 var(--t-small) var(--f-ui); color: var(--k-label); cursor: pointer; }
+:root[data-ui="iron"] .so-check > i { width: 14px; height: 14px; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-groove); }
+:root[data-ui="iron"] .so-check[aria-checked="true"] > i { background: var(--k-ember-2); box-shadow: inset 0 0 0 2px var(--k-bronze), inset 0 0 0 4px var(--k-void); }
+
+/* ══ CHARACTER PROFILE ══ */
+:root[data-ui="iron"] .so-profile { height: 452px; }
+:root[data-ui="iron"] .so-profile[data-short] { height: 423px; }
+:root[data-ui="iron"] .so-pf { flex: 1; display: grid; grid-template-columns: 200px 190px 1fr; column-gap: 24px; min-height: 0; padding-top: 6px; }
+:root[data-ui="iron"] .so-pf .ik-sec:first-child { margin-top: 0; }
+:root[data-ui="iron"] .so-gears { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+:root[data-ui="iron"] .so-gear { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; }
+:root[data-ui="iron"] .so-gear > .ik-sock { flex: none; }
+:root[data-ui="iron"] .so-gear > span:last-child { display: grid; min-width: 0; }
+:root[data-ui="iron"] .so-gear small { font: 500 var(--t-micro)/15px var(--f-ui); color: var(--k-tab-n); }
+:root[data-ui="iron"] .so-gear b { overflow: hidden; font: 700 var(--t-small)/16px var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .so-gear b:is(.is-rare, .is-very_rare) { color: var(--rar-rare); }
+:root[data-ui="iron"] .so-gear b.is-signature { color: var(--rar-unique); }
 
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui="iron"] :is(.so-fire, .so-light, .so-gfig, .so-torch) { animation: none; }

@@ -17,7 +17,7 @@ import { HUNT_ROLES } from '../../../data/hunt-roles.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { showHtml, hideTip } from '../item-tip.js';
 import { draw } from '../character/iron-parts.js';
-import { figureHtml, paintFigures } from './figures.js';
+import { faceHtml, figureHtml, lookOf, paintFigures } from './figures.js';
 
 export { draw };
 
@@ -90,6 +90,13 @@ export function hoverAct(ctx, root, ev, el) {
 export const standHtml = (look, o = /** @type {{ name?: string, title?: string, dim?: boolean }} */ ({})) => '<div class="so-stand' + (o.dim ? ' is-dim' : '') + '"><i class="ic-niche" aria-hidden="true"></i>' + IK.pedestal()
   + (look ? figureHtml(look, { still: o.dim }) : '') + (o.name ? '<b class="so-stand-n">' + esc(o.name) + '</b>' : '') + (o.title ? '<span class="so-stand-t">' + esc(o.title) + '</span>' : '') + '</div>';
 
+/** A player's heroes in four sockets, the one shown selected: [{ slot, name, level, role, ... }] (or a look of its own); `dots`: the slots in your party. */
+export function heroesHtml(heroes, on, card, o = /** @type {{ dots?: Set<number> }} */ ({})) {
+  return IK.sec(t('crew.heroes')) + '<div class="so-four">' + heroes.map((h) => '<button type="button" class="ik-sock so-sock' + (on && on.slot === h.slot ? ' is-sel" aria-pressed="true' : '') + '" data-hs-act="so-hero" data-slot="' + h.slot + '" data-tip="'
+    + esc(card('hero' + h.slot, { name: h.name, sub: h.level === null ? roleName(h.role) : t('crew.level_role', { level: h.level, role: roleName(h.role) }), rows: o.dots && o.dots.has(h.slot) ? [[t('social.party'), t('crew.in_your_party')]] : [] })['data-tip'])
+    + '" aria-label="' + esc(h.name) + '">' + faceHtml(h.look || lookOf(h)) + (o.dots && o.dots.has(h.slot) ? '<i></i>' : '') + '</button>').join('') + '</div>';
+}
+
 /** The name field's press, redrawn beside the field so a caret in it stays. */
 export function patchField(root, press) {
   const host = root.querySelector('.so-field-do');
@@ -100,4 +107,11 @@ export const typed = (root) => { const i = root.querySelector('.so-field input')
 export const clearField = (root) => { const i = root.querySelector('.so-field input'); if (i) i.value = ''; };
 
 /** After every draw: the heroes under `root`, and which tab stands open (the sheet reads it). */
-export function settle(root, ctx, tab) { attr(root, 'data-tab', tab); paintFigures(root, ctx.doc); }
+export function settle(root, ctx, tab) {
+  const so = root.querySelector('.so');
+  attr(so, 'data-tab', tab);
+  attr(so, 'data-short', isShort(ctx.doc) ? '' : null);
+  paintFigures(root, ctx.doc);
+}
+/** A short screen (1366×768): the room over the action bar is about 450 px, so a window takes its short form (the sheet's [data-short]). */
+export function isShort(doc) { const v = doc && doc.defaultView; return !!(v && v.matchMedia && v.matchMedia('(max-height: 899px)').matches); }

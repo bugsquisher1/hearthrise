@@ -12,6 +12,7 @@
 //   gear    [{ slot, item, piece, temper }]: piece { base, rarity, traits, signature, il } for a Rare, Very Rare or
 //           Signature (the shape src/shell/item-standing.js reads), else null; temper: its seated rank, else 0
 // ════════════════════════════════════════════════════════════════════════
+import { clanOf } from './friends.js';
 import { roleForWeapon } from '../data/hunt-roles.js';
 import { TITLE_WORDS } from '../data/titles.js';
 import { t } from '../data/player-text.js';
@@ -49,6 +50,8 @@ function inspectView(b) {
     /* the title the hero wears: a catalogue's words (hr_title_of), and refused here if it ever isn't plain words */
     title: typeof b.title === 'string' && TITLE_WORDS.test(b.title) ? say(b.title) : null,
     slot: Number.isInteger(b.slot) ? b.slot : null,
+    /* 1650-social-screens.sql: the name that player goes by and their clan, or undefined while the server doesn't say */
+    player: typeof b.player === 'string' && b.player.trim() ? b.player.trim().slice(0, 24) : undefined, clan: clanOf(b.clan),
     level: Number.isInteger(b.level) ? b.level : null,
     role: weapon ? roleForWeapon(weapon, typeof b.role === 'string' ? b.role : null) : null,
     look: lookOf(b.look),

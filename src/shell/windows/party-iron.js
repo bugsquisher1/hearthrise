@@ -3,7 +3,7 @@
 // the camp fire, each player's cloth hangs over that player's heroes with the crown sewn on the leader's, and a plate under each hero says how it is.
 //
 // ./party.js fetches this body, its words and its sheet (src/styles/iron-social.css) the first time the Party window is drawn under the new
-// interface, and hands it every patch and press. Two tabs: Party, and Invitations as letters. The rules are the switch-off window's own modules:
+// interface, and hands it every patch and press. Two tabs: Party, and Invitations as letters; a short screen gives the settings and the guides a tab of their own. The rules are the switch-off window's own modules:
 // the seats party-panel.js, the lead ./party-roster.js, tanking party-hold.js, the hunt's rule party-leave.js, the guide ./party-guide.js; what
 // a press sends is theirs too. A question stands in the foot (./social-iron/parts.js). Every number is the server's; one it does not send is left out.
 // ════════════════════════════════════════════════════════════════════════
@@ -40,7 +40,7 @@ import { rejoinOf, rejoinOff, rejoinWord } from './hunts.js';
 import { leadPressOf } from './party-roster.js';
 import { guideRows } from './party-guide.js';
 import { figureHtml, faceHtml, lookOf } from './social-iron/figures.js';
-import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, inTown, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
+import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, inTown, isShort, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
 
 const SEATS = 4;
 /* where each hero stands: art px from its seat's middle, the side of the fire it is on, how near the fire's light is */
@@ -49,7 +49,7 @@ const STAND = Object.freeze([{ x: 86, dir: 'se', light: 0.6 }, { x: 278, dir: 's
 const GUIDES = Object.freeze({ tracker: { size: 64, frames: 4, foot: 58 }, drillmaster: { size: 48, frames: 9, foot: 44 } });
 const guideName = (id) => t(id === 'tracker' ? 'crew.guide_tracker' : 'crew.guide_drillmaster');
 
-const SKELETON = frameHtml('so-party', { act: 'so-name', label: t('social.a_players_name') },
+const SKELETON = frameHtml('so-party', { act: 'so-name', label: t('crew.player_name') },
   '<div class="so-p-party"><div class="so-camp"><i class="so-hall" aria-hidden="true"></i><i class="so-light" aria-hidden="true"></i><i class="so-fire" aria-hidden="true"></i>'
   + '<div class="so-guide-at"></div><div class="so-figs"></div><div class="so-bans"></div>'
   + '<div class="so-hots">' + Array.from({ length: SEATS }, (_, i) => '<span class="so-hot" data-hs-act="so-pick" data-i="' + i + '"></span>').join('') + '</div></div>'
@@ -72,10 +72,10 @@ export function campOf(ctx, cs) {
   const r = p ? liveRoster(cs, rosterOf(cs)) : null, v = vitalsOf(cs), h = huntOf(cs), out = h && !h.ended;
   const members = r ? r.members : [{ seat: 0, name: nameOf(cs) || '', level: (levelOf(cs) || { level: null }).level, role: roleIdOf(cs), hunting: !!out, away: false, ended: null, hp: v.hp, hpMax: v.hpMax, mana: v.mana, manaMax: v.manaMax, staminaLowMs: null, eating: false, drinking: false }];
   const seats = members.slice(0, SEATS).map((m) => {
-    const mine = own.get(m.seat), who = people.get(m.seat), vit = mine ? vitalsOf(mine) : null, offline = !mine && (m.away || seatOffline(people, social, m.seat));
+    const mine = own.get(m.seat), who = people.get(m.seat), vit = mine ? vitalsOf(mine) : null, offline = !mine && (m.away || seatOffline(people, social, m.seat)), full = !!vit && !m.hunting && Number.isFinite(vit.hpMax);
     return { m, seat: m.seat, own: mine || null, id: who ? who.id : null, target: p ? seatPlayer(people, m, r.selfSeat) : null, name: m.name, level: m.level, role: m.role,
       look: mine ? lookOf(mine) : lookOf({ outfit: who && who.outfit, role: m.role, dye: who && who.dye }), player: mine ? null : (who && who.player) || null,
-      hp: vit && !m.hunting ? vit.hp : m.hp, hpMax: vit && !m.hunting ? vit.hpMax : m.hpMax, mp: vit && !m.hunting ? vit.mana : m.mana, mpMax: vit && !m.hunting ? vit.manaMax : m.manaMax,
+      hp: full ? vit.hp : m.hp, hpMax: full ? vit.hpMax : m.hpMax, mp: full ? vit.mana : m.mana, mpMax: full ? vit.manaMax : m.manaMax,
       stamina: vit ? vit.staminaMs : m.staminaLowMs, low: Number.isFinite(m.staminaLowMs), dim: offline || !!m.ended, state: stateOf(m, offline) };
   });
   return { p, r, own, seats, people };
@@ -267,7 +267,7 @@ const OUT = (ctx, cs) => { const o = partyOutOf(ctx.account, cs); return o ? o.o
 function pressesHtml(ctx, cs, c, sc) {
   const off = sc.pending, p = c.p, out = OUT(ctx, cs), h = huntOf(cs), back = rejoinOf(p, h && !h.ended ? h : null), press = (act, word, why, o = {}) => IK.btn(word, { act, off: off || !!why, attrs: { title: why || null, 'data-off-why': why || null }, ...o });
   return (p && out.length ? press('so-home', t('crew.leave_hunt')) : '')
-    + (p ? press('so-leave', t('controls.leave_party'), leaveOff(c.r)) : '') + (p && c.r.isLeader ? press('so-disband', t('crew.disband'), disbandOff(c.r)) : '')
+    + (p ? press('so-leave', t('crew.leave'), leaveOff(c.r)) : '') + (p && c.r.isLeader ? press('so-disband', t('crew.disband'), disbandOff(c.r)) : '')
     + (back ? press('party-hunts', t(rejoinWord(p) === 'hunts.join' ? 'crew.join_hunt' : 'crew.rejoin'), rejoinOff(back), { primary: true })
       : (p ? c.r.isLeader && !c.r.anyHunting : !(h && !h.ended)) ? press('party-hunts', t('crew.choose_ground'), '', { primary: true }) : '');
 }
@@ -276,8 +276,8 @@ function pressesHtml(ctx, cs, c, sc) {
 export function patchIron(root, ctx, sc, tab) {
   if (!root.querySelector('.so-camp')) root.innerHTML = SKELETON;
   const $ = (q) => root.querySelector(q), cs = ctx.character, inv = invitesOf(cs) || [], c = campOf(ctx, cs), card = cardsOf(root);
-  const at = tab === 'invites' ? 'invites' : 'party', asked = (c.p && c.p.invited) || [];
-  draw($('.so-tabs'), tabsHtml([['party', t('social.party')], ['invites', t('crew.invitations'), inv.length]], at, 'party-tab'));
+  const short = isShort(ctx.doc), at = tab === 'invites' ? 'invites' : short && tab === 'more' ? 'more' : 'party', asked = (c.p && c.p.invited) || [];
+  draw($('.so-tabs'), tabsHtml([['party', t('social.party')], ...(short ? [['more', t(c.seats.length > 1 ? 'crew.settings_tab' : 'crew.friends_online')]] : []), ['invites', t('crew.invitations'), inv.length]], at, 'party-tab'));
   patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }));
   const foot = (own, idle) => draw($('.so-foot'), footHtml(sc, own, idle));
   if (at === 'invites') {

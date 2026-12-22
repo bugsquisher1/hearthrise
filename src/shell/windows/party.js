@@ -33,13 +33,10 @@ import { holdAsks } from '../armed-ask.js';
 import { keylessOn } from '../key-words.js';
 import { homeThenJoin, joinHomeOf } from '../../session/party-home.js';
 import { joinedWords, andWords } from '../../data/party-words.js';
-import { uiIron } from '../../render/ui-skin.js';
-import { bodyLoader } from '../body-loader.js';
-import { lazySheet } from '../lazy-sheet.js';
+import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 
-/* THE NEW INTERFACE'S PARTY (?ui=iron, ./party-iron.js): its body, words and sheet come the first time it is drawn */
-const HERE = new URL(import.meta.url);
-const IRON = bodyLoader(new URL('./party-iron.js', HERE).href + HERE.search, 'controls.loading', lazySheet(new URL('../../styles/iron-social.css', HERE).href + HERE.search, 'iron-social'));
+/* THE NEW INTERFACE'S PARTY (?ui=iron, ./party-iron.js) */
+const IRON = socialDoor('party-iron.js');
 
 const TABS = Object.freeze([['party', t('social.party')], ['invites', t('social.invites')]]);
 
@@ -54,7 +51,7 @@ function partyScratch(cs) {
 
 /** The skeleton (built once per opening). */
 export function renderParty(ctx) {
-  if (uiIron(ctx && ctx.doc)) return '<div class="hw-party so-host"></div>';
+  if (IRON.on(ctx && ctx.doc)) return HOST;
   return '<div class="hw-party">'
     + '<div class="hw-tabs" role="tablist">' + TABS.map(([id, l]) => '<button type="button" role="tab" class="hw-tab" data-hs-act="party-tab" data-tab="' + id + '" aria-selected="false">' + esc(l) + '</button>').join('') + '</div>'
     /* "Only players you invite can join" needs a way to invite (panel 2026-11-01): a name, one intent, its answer in words. */
@@ -105,16 +102,10 @@ export function invitedWords(account, cs, who, own) {
   return room.length ? t(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: who, room: andWords(room) }) : t('social.invite_sent_to', { r: who });
 }
 
-/* the new drawing, or its loading line */
-function patchHost(root, body, ctx, sc, tab) {
-  if (IRON.body) IRON.body.patchIron(root, ctx, sc, tab);
-  else { text(root, IRON.words()); IRON.load(() => { text(root, ''); renderParty.patch(body, ctx); }); }
-}
-
 renderParty.patch = function patchParty(body, ctx) {
   const cs = ctx.character;
   const sc = partyScratch(cs);
-  const root = body.querySelector('.hw-party');
+  const root = body.querySelector('.hw-party'), host = hostIn(body);
   const inv = invitesOf(cs) || [];
   const mine = partyMembershipOf(cs);
   /* A pick lasts while the party it was made in does: joining or leaving one opens the window afresh. */
@@ -124,8 +115,8 @@ renderParty.patch = function patchParty(body, ctx) {
   const seatsKey = partyKey + ':' + (mine ? mine.seats.length : 0);
   if (sc.msgSeats !== seatsKey) { if (sc.msgSeats !== undefined && !sc.pending) sc.msg = ''; sc.msgSeats = seatsKey; }
   /* The tab the player picked (Your party only while in one); until then Your party while in one, else Invites. */
-  const picked = sc.tab === 'party' && !mine && !root.classList.contains('so-host') ? null : sc.tab;
-  if (root.classList.contains('so-host')) { patchHost(root, body, ctx, sc, picked || 'party'); return; }
+  const picked = sc.tab === 'party' && !mine && !host ? null : sc.tab;
+  if (host) { IRON.patch(host, () => renderParty.patch(body, ctx), (m) => m.patchIron(host, ctx, sc, picked || 'party')); return; }
   const tab = picked || (mine ? 'party' : 'invites');
   for (const b of root.querySelectorAll('.hw-tab')) {
     attr(b, 'aria-selected', String(b.getAttribute('data-tab') === tab));
@@ -163,7 +154,7 @@ renderParty.act = function actParty(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = partyScratch(cs);
   const repaint = () => renderParty.patch(body, ctx);
-  const host = body.querySelector('.so-host');
+  const host = hostIn(body);
   if (host && IRON.body && IRON.body.actIron(ctx, host, sc, action, ev, el, repaint, (name, done) => inviteTyped(ctx, sc, repaint, name, done))) return true;
   if (ev.type !== 'click') return false;
   if (action === 'party-tab') { sc.tab = el.getAttribute('data-tab'); sc.msg = ''; repaint(); return true; }

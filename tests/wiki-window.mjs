@@ -68,8 +68,8 @@ const { MAX_LEVEL, isCapped } = await src('src/core/xp.js');
 /* a capped skill (gathering or crafting) in the data: the bench cut left none (src/data/skills.js), so no page may name a cap */
 const CAP = Object.keys(SKILLS_DEF).some(isCapped) ? MAX_LEVEL : null;
 
-const FORMULAS = ['hit', 'max', 'mon_hit', 'mon_max', 'level_curve', 'skill_xp', 'death', 'party_xp'];
-const EXAMPLES = ['hit', 'max', 'mon_hit', 'mon_max', 'death', 'party_xp'];
+const FORMULAS = ['hit', 'blow', 'rating', 'max', 'mon_hit', 'mon_blow', 'mon_max', 'level_curve', 'skill_xp', 'death', 'party_xp'];
+const EXAMPLES = ['hit', 'blow', 'rating', 'max', 'mon_hit', 'mon_blow', 'mon_max', 'death', 'party_xp'];
 const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 /* THE XP TABLES, BY HAND from the curves' data rows (src/data/core-model.js), never through src/core/xp.js. The Level curve:
@@ -142,6 +142,10 @@ function byHand(id, T, I) {
       const aim = Math.max(1, I.aim), d = T.base + I.defense;
       return { result: clampTo(aim >= d ? 1 - d / (2 * aim) : aim / (2 * d), T.min, T.max) };
     }
+    /* the open grounds' rule (systems audit item 23, 2026-12-22): the Book taught the old one, which only the halls, the Tower and the Catacombs use */
+    case 'blow': return { result: Math.round((T.hp + T.per * (I.level - 1)) * T.swings.sword * T.step ** (I.rating - I.ground)) };
+    case 'rating': return { result: I.level + (I.il - I.level) * (I.il > I.level ? T.over : T.under) + (I.skill - I.level) * T.skill };
+    case 'mon_blow': return { result: Math.max(1, Math.round(I.base * T.share * ((T.hp + T.per * (I.me - 1)) / (T.hp + T.per * (I.level - 1))) * T.step ** (I.ground - I.rating))) };
     case 'mon_max': return { result: Math.max(1, Math.floor(I.atk * (T.byTier[I.tier] || T.scale))) };
     case 'death': return { result: Math.floor(I.xp * T.share), blessed: Math.floor(I.xp * (T.share * (1000 - I.cut) / 1000)) };
     /* each hero's slice of its own next Level, by the depth's ratio, split between the heroes, x the party pay */
@@ -153,7 +157,7 @@ function byHand(id, T, I) {
   }
 }
 /* The number the sentence must say: a share in percent to one decimal, else a whole number as the game writes it. */
-const said = (id, v) => (id === 'hit' || id === 'mon_hit' ? Math.round(v * 1000) / 10 + '%' : whole(v));
+const said = (id, v) => (id === 'hit' || id === 'mon_hit' ? Math.round(v * 1000) / 10 + '%' : id === 'rating' ? String(Math.round(v * 10) / 10) : whole(v));
 const near = (a, b) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) < 1e-9;
 
 /** WK-1/WK-3's check of one example: [] when it agrees. */
@@ -300,6 +304,31 @@ async function canonRules(overrides) {
   return /\b(?:He|he|his)\b/.test(grayjaw) || !/\b(?:She|she)\b/.test(grayjaw) ? ['WK-5 the Thicket page says of Grayjaw: ' + JSON.stringify(grayjaw.slice(0, 160))] : [];
 }
 
+/* WK-10, against real hunts: the average plain hit the Book works out is the one a hero lands, and a ground's page lists every element a monster
+   there really hits with (a hunt played on the engine, tests/hunt-core/fixtures/play-ground.mjs), and nothing else its spells do not carry. */
+async function groundRules() {
+  const out = [], { groundPages } = await src('src/shell/wiki-model.js'), { castsOf, spellOn } = await src('src/data/monster-spells.js'), { fightersOn } = await src('src/shell/ground-fight.js');
+  const { blowAmount, refRatingPm } = await src('src/core/hunt/amount.js'), { heroHitOf } = await src('src/shell/ground-fight.js');
+  let some = 0;
+  for (const p of groundPages(null)) {
+    const g = Object.values(OPEN_GROUNDS).find((x) => x.hunt === p.id), rows = fightersOn(g);
+    const want = new Set(['physical', ...p.monsters.flatMap((m) => castsOf(rows[m.id]).map((c) => spellOn(rows[m.id], c)).filter((s) => s.hitPm && s.shape !== 'mend').map((s) => s.element || 'physical'))]);
+    some += want.size - 1;
+    if ([...want].sort().join() !== [...p.deals].sort().join()) out.push('WK-10 ' + p.id + ' reads ' + p.deals.join() + ', its monsters hit with ' + [...want].join());
+    if (p.rating !== null && p.rating !== refRatingPm(g) / 1000) out.push('WK-10 ' + p.id + ' reads Rating ' + p.rating);
+  }
+  if (!some) out.push('WK-10 (CONTROL) no open ground hits with an element');
+  /* the engine's own blow at the middle of its roll, for a hero of nothing but a Level, gear and a skill */
+  const g = Object.values(OPEN_GROUNDS).find((x) => x.hunt === 'muster_barrows');
+  for (const [heroLv, gearPm, skillGapPm] of [[60, 60000, 0], [70, 50000, 4000], [62, 80000, -8000]]) {
+    const u = { id: 1, side: 'hero', heroLv, gearPm, skillGapPm, blowBp: 580 }, inst = { world: { risk: 'steady', danger: 0 }, ground: g, units: [] };
+    const said = heroHitOf(g, 'sword', u).hit, trace = {};
+    blowAmount(inst, { source: u, target: { id: 2, side: 'mon', kind: 'barrow_pikeman' }, mean: 500.5, mult: 1000, el: 1000, critMult: 1.5, rng: { int: () => 1000 }, trace });
+    if (Math.abs(trace.n - said) > 0.5 + 1e-9) out.push('WK-10 a Level ' + heroLv + ' hero hits for ' + trace.n + ', the Book works out ' + said);
+  }
+  return out;
+}
+
 /* WK-9's data half, against the catalogues themselves: the Traits, the grounds open today and the top rank each ground rolls. */
 async function traitRules() {
   const out = [], { traitPages } = await src('src/shell/wiki-model.js');
@@ -382,7 +411,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const m = (await readFile(join(ROOT, p), 'utf8')).match(GATE_WORDS);
       if (m) fails.push('WK-1 ' + p + ' says a ground opens at a Level, but none is gated: "' + m[0] + '"');
     }
-    fails.push(...await chronicleRules(), ...await traitRules());
+    fails.push(...await chronicleRules(), ...await traitRules(), ...await groundRules());
     /* ONE BAND ON EVERY SCREEN (retention dive 2026-11-20: the Book said the Mill Cellar is Levels 1-8 while Hunts said 1-4): each ground's page
        and the Chronicle's shut page say the Hunts list's band */
     const { huntRows } = await src('src/shell/hunt-list.js');
@@ -631,6 +660,8 @@ const MUTANTS = [
   ['the Chronicle has no page list again (WK-7)', 'src/shell/windows/wiki-body.js', "'</p>' + tocHtml(ctx, c)", "'</p>'"],
   ['a found page in the list turns to nothing (WK-7)', 'src/shell/windows/wiki-body.js', "if (at) at.scrollIntoView({ block: 'start' });", 'if (at) void at;'],
   ['the grounds\' creatures are names, never figures (WK-8)', 'src/shell/windows/wiki-body.js', "cls(li, 'is-drawn', drawCreature(c, ART, id, LINEUP_SPRITE));", "cls(li, 'is-drawn', false);"],
+  ['the engine\'s hits grow with the wrong share of Health (WK-10)', 'src/shell/ground-fight.js', 'hit: refHealth(scaleRow(g).refLevel) *', 'hit: 1.2 * refHealth(scaleRow(g).refLevel) *'],
+  ['a ground\'s page forgets its elements (WK-10)', 'src/shell/ground-fight.js', 'if (s && s.hitPm > 0', 'if (false && s.hitPm > 0'],
   ['an example\'s sentence drops its answer', 'src/shell/windows/wiki-body.js', "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: r }) };", "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: '?' }) };"],
 ];
 

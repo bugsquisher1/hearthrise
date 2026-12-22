@@ -388,8 +388,10 @@ export const DANGER_GROUNDS = Object.freeze({
      next ground is to pay 1.10x (tests/ground-advice.mjs GA-STEP). Nothing at 110 or under moves */
   krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 160, refKillsHead: 126, refHeld: 115, coinPm: 3780, rowsKillsHead: 120, fadeSteps: 14, topLevel: 110, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),
   /* THE ASH GARDENS (the designer, 2026-12-15): the rune ground at 90-99, beside Krell's Hold. Band, kill rate and coin level by
-     tools/new-ground.mjs on the Steady four */
-  ash_gardens: ground({ refStep: 80, floorStep: 25, topStep: 135, refKillsHead: 140, refHeld: 105, coinPm: 3310, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),
+     tools/new-ground.mjs on the Steady four. coinPm 3310 -> 4300 (systems audit item 19, 2026-12-22): Krell's Hold paid more XP and nearly twice the
+     net gold at every Level of its band, so it was never the hunt to pick. The four now earns 1.14 of the wage at 90 and 1.02 at 99, and nets 0.78 and
+     0.67 (0.49 and 0.40 before; Krell's Hold about 0.95 and 0.80): still less than the Hold */
+  ash_gardens: ground({ refStep: 80, floorStep: 25, topStep: 135, refKillsHead: 140, refHeld: 105, coinPm: 4300, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),
   /* THE SIX GROUNDS' GEAR AND COIN (2026-12-17; the Tanyards, the Lime Kilns, Sallow Moss, the Delvings, the Charwood, Gallowgate): bands cut on
      gear an open ground drops or the Shop sells (09-crafting 4.13 as re-ruled, tools/lib/open-gear.mjs), coinPm by hand on the first 2 h
      from the floor, not new-ground's 12 h climb, which overpaid them by up to 1.48x the wage (tests/danger-band-pins.json says each) */

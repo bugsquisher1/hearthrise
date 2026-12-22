@@ -33,12 +33,16 @@ import { MAX_LEVEL, isCapped, skillXpForLevel, charXpForLevel } from '../core/xp
 import { COMBAT_BALANCE, WEAKNESS_BONUS, playerCombatRolls, monsterAccuracy, monsterMaxHit } from '../core/combat.js';
 import { TO_HIT } from '../data/to-hit.js';
 import { levelDeathLoss } from '../core/action-rules.js';
+import { fightersOn, damageTypesOn, heroHitOf, monsterHitOf } from './ground-fight.js';
+import { heldMorePct, refRatingPm } from '../core/hunt/amount.js';
+import { AMOUNT } from '../data/amount.js';
+import { VITALS } from '../data/core-model.js';
 import { residentsOf, raresOf, materialsOf, dropHuntsOf } from './hunt-ground-facts.js';
 import { traitHomes } from '../render/source-names.js';
 import { GEAR_STEPS } from '../data/gear-steps.js';
 import { CARRY_RANK_FROM } from '../data/carry-ranks.js';
 import { GLOSSARY } from '../data/glossary.js';
-import { DANGER_GROUNDS, PAY } from '../data/danger.js';
+import { DANGER, DANGER_GROUNDS, PAY, POWER } from '../data/danger.js';
 import { levelShareXp, levelShareAt, refKillsOf, hoursForLevel, wholePullPay, partyPayOf, REF_HEROES } from '../core/hunt/danger.js';
 
 /**
@@ -105,13 +109,14 @@ function groundsInOrder() {
 /* The Book's chance is one kill's for the whole party, at the ground's opening depth (ground-fight.js readAt). */
 const PARTY_KILL = Object.freeze({ share: 1 });
 
-/** The Hunting grounds section: [{ id, name, theme, band, monsters: [{ id, name, level, boss }], drops: [{ id, name, from, chance }] }].
+/** The Hunting grounds section: [{ id, name, theme, band, rating (null off the scale), deals: [element ids], monsters: [{ id, name, level, boss }], drops: [{ id, name, from, chance }] }].
     `equipment` (the server's worn set): the drops this hero's way can land (hunt-ground-facts.js, prize-fit.js lootFitOf). */
 export function groundPages(equipment) {
   return groundsInOrder().map(({ g, row }) => {
     const rares = raresOf(g.hunt, equipment, PARTY_KILL).map((r) => ({ id: r.id, name: r.name, from: r.carrier.name, chance: r.chance }));
     const mats = materialsOf(g.hunt, equipment, PARTY_KILL).slice(0, MATERIALS_SHOWN).map((m) => ({ id: m.id, name: m.name, from: null, chance: m.chance }));
     return { id: g.hunt, name: huntName(g.hunt), theme: row.theme || '', band: shownBand(g.hunt),
+      rating: DANGER_GROUNDS[g.hunt] ? refRatingPm(g) / 1000 : null, deals: damageTypesOn(g, residentsOf(g.hunt).map((m) => m.id)),
       monsters: residentsOf(g.hunt).map((m) => ({ id: m.id, name: m.name, level: m.level, boss: m.boss })),
       drops: rares.concat(mats) };
   });
@@ -151,13 +156,19 @@ function partyHero(ground, level) {
     xp: Math.floor((slice / REF_HEROES) * partyPayOf(REF_HEROES) + 1e-9) };
 }
 
-/** The worked examples' monster: the first creature a hero meets (lowest ground first) that has some defense, so every term of every
-    example counts; else the first it meets; never a boss. */
+/** The worked examples' monster on an open ground: the first creature a hero meets (lowest ground first) that has some defense, else the first
+    it meets; never a boss. Its numbers are the ground's own table's (ground-fight.js fightersOn: the row a hunt there fights), never the catalogue's. */
 function exampleMonster() {
-  const met = groundsInOrder().flatMap(({ g }) => residentsOf(g.hunt)).filter((m) => !m.boss && MONSTERS[m.id]);
-  const pick = met.find((m) => (MONSTERS[m.id].def || 0) > 0) || met[0];
-  return pick ? Object.assign({ id: pick.id }, MONSTERS[pick.id]) : null;
+  const met = groundsInOrder().filter(({ g }) => DANGER_GROUNDS[g.hunt]).flatMap(({ g }) => residentsOf(g.hunt).map((m) => ({ g, m }))).filter(({ m }) => !m.boss && MONSTERS[m.id]);
+  const pick = met.find(({ m }) => (MONSTERS[m.id].def || 0) > 0) || met[0];
+  return pick ? { ground: pick.g, id: pick.m.id, ...(fightersOn(pick.g)[pick.m.id] || MONSTERS[pick.m.id]) } : null;
 }
+/* THE HUNTS OFF THE DANGER SCALE keep the older damage rule (damage.js hurt: Krell's Hall, the Burning Tower, the Catacombs), so the Book states
+   both. Their example is Lord Krell and a hero of his hall's Levels. */
+const HALL_BOSS = 'lord_krell';
+const HALL_LEVEL = 100;
+/* The open grounds' example hero: a Level over the wolf's ground, in gear of its own Level for a weapon and none for armor. */
+const EXAMPLE_ITEM_LEVEL = 4;
 
 const B = COMBAT_BALANCE;
 
@@ -172,7 +183,13 @@ export function formulaPages(heroLevel = null) {
   const L = EXAMPLE_LEVEL;
   const skills = { melee: skillXpForLevel('melee', L), defense: skillXpForLevel('defense', L) };
   const rolls = playerCombatRolls(mon, { skills, equipment: {}, items: {} });
-  const scale = B.monsterDamageScaleByTier[mon.tier] || B.monsterAttackDamageScale;
+  const boss = { id: HALL_BOSS, ...MONSTERS[HALL_BOSS] };
+  const hall = playerCombatRolls(boss, { skills: { melee: skillXpForLevel('melee', HALL_LEVEL) }, equipment: {}, items: {} });
+  const scale = B.monsterDamageScaleByTier[boss.tier] || B.monsterAttackDamageScale;
+  const me = { heroLv: L, gearPm: 1000 * EXAMPLE_ITEM_LEVEL, skillGapPm: 0 }, mine = heroHitOf(mon.ground, 'sword', me);
+  const its = monsterHitOf(mon.ground, mon.id, { heroLv: L, armorGearPm: 1000 * EXAMPLE_ITEM_LEVEL, skillGapPm: 0 });
+  const health = { hp: VITALS.hpBase, per: VITALS.hpPerLevel }, rating = { over: POWER.weightGearPm / 1000, under: POWER.weightGearBelowPm / 1000, skill: POWER.weightSkillPm / 1000 };
+  const swings = Object.fromEntries(Object.keys(AMOUNT.blowTopBp).filter((k) => k !== 'neutral').map((k) => [k, heroHitOf(mon.ground, k, me).share]));
   const deathXp = charXpForLevel(DEATH_EXAMPLE_LEVEL);
   /* the ONE Blessing (lane/level-costs, 2026-11-22) */
   const oneCut = BLESSING.cutPm;
@@ -182,15 +199,23 @@ export function formulaPages(heroLevel = null) {
     { id: 'hit',
       terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max, weak: WEAKNESS_BONUS.accuracy },
       example: { inputs: { level: L, accuracy: 0, evasion: mon.evasion || 0, weak: rolls.weak.matched, monster: mon.name }, result: rolls.accuracy } },
+    { id: 'blow',
+      terms: { ...health, swings, step: 1 + DANGER.powerStep, weak: heldMorePct(Math.round((WEAKNESS_BONUS.damage - 1) * 1000)), spread: AMOUNT.rollSpreadPm / 1000 },
+      example: { inputs: { rating: mine.rating, ground: mine.ground, level: DANGER_GROUNDS[mon.ground.hunt].refLevel, name: huntName(mon.ground.hunt) }, result: Math.round(mine.hit) } },
+    { id: 'rating', terms: rating,
+      example: { inputs: { level: L, il: EXAMPLE_ITEM_LEVEL, skill: L }, result: mine.rating } },
     { id: 'max',
       terms: { lvl: B.strengthLevelScale, str: B.strengthBonusScale, flat: B.playerBaseMaxHit, cut: B.monsterDefenseDamageReduction, weak: WEAKNESS_BONUS.damage },
-      example: { inputs: { level: L, strength: 0, defScore: mon.def || 0, weak: rolls.weak.matched, monster: mon.name }, result: rolls.maxHit } },
+      example: { inputs: { level: HALL_LEVEL, strength: 0, defScore: boss.def || 0, weak: hall.weak.matched, monster: boss.name }, result: hall.maxHit } },
     { id: 'mon_hit',
       terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max },
       example: { inputs: { aim: mon.aim || 0, defense: L, monster: mon.name }, result: monsterAccuracy(mon, L) } },
+    { id: 'mon_blow',
+      terms: { ...health, share: its.share, step: 1 + DANGER.powerStep },
+      example: { inputs: { base: its.base, rating: its.rating, ground: its.ground, me: L, level: DANGER_GROUNDS[mon.ground.hunt].refLevel, monster: mon.name, name: huntName(mon.ground.hunt) }, result: its.hit } },
     { id: 'mon_max',
       terms: { scale: B.monsterAttackDamageScale, byTier: B.monsterDamageScaleByTier },
-      example: { inputs: { atk: mon.atk || 1, tier: mon.tier || 1, scale, monster: mon.name }, result: monsterMaxHit(mon) } },
+      example: { inputs: { atk: boss.atk || 1, tier: boss.tier || 1, scale, monster: boss.name }, result: monsterMaxHit(boss) } },
     { id: 'level_curve', rows: levelXpRows(heroLevel) },
     /* the fighting skills share one curve, the Level clock (src/core/xp.js), read through the first of them (Inner Flame keeps its own) */
     { id: 'skill_xp', rows: COMBAT_SKILLS.length ? xpRows(SKILL_TABLE, (l) => skillXpForLevel(COMBAT_SKILLS[0], l)) : [],

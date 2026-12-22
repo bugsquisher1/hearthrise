@@ -68,7 +68,7 @@ const { atTier } = await src('src/core/hunt/dial.js');
 const { huntPlayOf, swingRows } = await src('src/core/hunt/play-rows.js');
 const { MONSTER_ROLES } = await src('src/data/monster-roles.js');
 const { AMOUNT } = await src('src/data/amount.js');
-const { refHealth, refRatingPm, defensePm, defenseGearPm, ratioOf, heldMorePct } = await src('src/core/hunt/amount.js');
+const { refHealth, refRatingPm, defensePm, defenseGearPm, ratioAt, heldMorePct } = await src('src/core/hunt/amount.js');
 const { nameOf } = await src('src/render/source-names.js');
 /* the hero's own way: under personal loot the server pays it only the gear its worn set wears (src/core/prize-fit.js lootFitOf, the roller's filter) */
 const { lootFitOf } = await src('src/core/prize-fit.js');
@@ -91,8 +91,8 @@ function expected(id, hunt) {
   const perTier = COMBAT_BALANCE.monsterDamageScaleByTier[row.tier] || COMBAT_BALANCE.monsterAttackDamageScale;
   const most = Math.max(1, Math.floor(fights.atk * perTier)), role = MONSTER_ROLES[fights.role];
   const blow = role && role.maxHitPm ? Math.max(1, Math.floor((most * role.maxHitPm) / 1000)) : most;
-  const gap = Math.round((refRatingPm(ground) - defensePm({ heroLv: level, armorGearPm: defenseGearPm(BASE_ENV.equipment, ITEMS).armorPm }, false)) / 1000);
-  const top = ((blow + 1) / 2) * (AMOUNT.pressurePm / 1000) * (refHealth(level) / refHealth(scale.refLevel)) * ratioOf(gap) * ((1000 + AMOUNT.rollSpreadPm) / 1000);
+  const gap = (refRatingPm(ground) - defensePm({ heroLv: level, armorGearPm: defenseGearPm(BASE_ENV.equipment, ITEMS).armorPm }, false)) / 1000;
+  const top = ((blow + 1) / 2) * (AMOUNT.pressurePm / 1000) * (refHealth(level) / refHealth(scale.refLevel)) * ratioAt(gap) * ((1000 + AMOUNT.rollSpreadPm) / 1000);
   const gp = row.gp.map((n) => Math.floor(((n * dial.coinPm) / 1000) * coinLevelRatio(ground, step, level)));
   const els = ELEMENTS.filter((e) => row.elements && row.elements[e]).map((e) => t(row.elements[e] > 0 ? 'monster.el_less' : 'monster.el_more',
     { pct: row.elements[e] > 0 ? row.elements[e] : heldMorePct(-row.elements[e] * 10), element: t('monster.el_' + e) }));
@@ -222,10 +222,13 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     for (const id of met) {
       const f = monsterFactsOf(id);
       if (!f) { fails.push('MF-7 ' + id + ' stands on an open ground and has no page'); continue; }
-      const words = ['monster.weak_' + MONSTERS[id].weaponWeak, 'monster.el_' + f.deals, ...f.elements.map((e) => 'monster.el_' + e.element), ...f.drops.map((d) => 'monster.band_' + d.band), ...f.homes.map((h) => 'monster.how_' + h.how)];
+      const words = ['monster.weak_' + MONSTERS[id].weaponWeak, ...f.deals.map((e) => 'monster.el_' + e), ...f.elements.map((e) => 'monster.el_' + e.element), ...f.drops.map((d) => 'monster.band_' + d.band), ...f.homes.map((h) => 'monster.how_' + h.how)];
       for (const w of words) if (!hasText(w)) fails.push('MF-7 ' + id + ' asks for the word ' + w + ', which the text home does not have');
       if (!(f.hp >= 1) || !(Number.isInteger(f.maxHit) && f.maxHit >= 1) || !f.homes.length || f.drops.some((d) => !(d.chance > 0 && d.chance <= 1) || !d.uses.length)) fails.push('MF-7 ' + id + ' has a fact that is not a fact: ' + JSON.stringify({ hp: f.hp, maxHit: f.maxHit }));
     }
+    /* MF-7b: a spell's element is on the page (systems audit item 24: the row always said Physical) */
+    const slake = monsterFactsOf('bargeman', 'the_slake') || { deals: [] };
+    if (!slake.deals.includes('frost')) fails.push('MF-7 the Slake\'s frost caster deals ' + slake.deals.join());
     for (const b of LOOT_BANDS) if (!hasText('monster.band_' + b)) fails.push('MF-7 the band ' + b + ' has no word');
   }
 

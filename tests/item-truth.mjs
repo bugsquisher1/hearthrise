@@ -176,7 +176,7 @@ const MUTANTS = [
   { name: 'the page says the old weakness', rule: 'IT-3', edits: [['src/shell/monster-facts.js', 'const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);', 'const more = (pct) => pct;']] },
   { name: 'the Hall reads no Trait or Temper again', rule: 'IT-4', edits: [[D, '  if (by) { const at', '  if (false) { const at']] },
   { name: 'the page reads the catalogue\'s Health', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'return { hp: Math.max(1, fights.hp || 1), maxHit: topHit(g, fights, a),', 'return { hp: MONSTERS[id].hp, maxHit: topHit(g, fights, a),']] },
-  { name: 'Max Hit forgets the hero\'s Level', rule: 'IT-5', edits: [['src/shell/ground-fight.js', '(refHealth(a.level) / refHealth(L0))', '1']] },
+  { name: 'Max Hit forgets the hero\'s Level', rule: 'IT-5', edits: [['src/shell/ground-fight.js', '(refHealth(level) / refHealth(scaleRow(g).refLevel))', '1']] },
 ];
 
 const R = makeReport('item-truth');

@@ -152,7 +152,7 @@ renderMonster.patch = function patchMonster(body, ctx) {
   set('hp', whole(f.hp));
   set('max_hit', whole(f.maxHit));
   set('swing', t('monster.swing_value', { secs: f.swingMs / 1000 }));
-  set('deals', elWord(f.deals));
+  set('deals', listWords(f.deals.map(elWord), Infinity));
   const weak = f.weak && hasText('monster.weak_' + f.weak.weapon) ? t('monster.weak_' + f.weak.weapon, { pct: f.weak.damagePct, acc: f.weak.accuracyPct }) : '';
   show('weak', weak);
   set('takes', takesWords(f.elements));

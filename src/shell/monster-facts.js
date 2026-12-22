@@ -11,7 +11,7 @@
 //   Depth         that depth, "5 of 20" (drop-rate.js depthOf), on a ground of the Danger scale
 //   Abilities     the area spells the row the fight plays casts (monster-spells.js)
 //   Attack Speed  combat.js COMBAT_BALANCE.tickMs, the one basic-attack interval
-//   Damage Type   physical: the engine gives a monster's blow no element (hunt-spawn.js)
+//   Damage Type   physical, the plain blow's (hunt-spawn.js gives it no element), then each element its spells hit with (ground-fight.js damageTypesOn)
 //   Weak to       the row's weaponWeak, paid by combat.js WEAKNESS_BONUS, its damage as the scale lands it (amount.js heldMorePct)
 //   Elements      core/elements.js elementPermille, for each element of data/elements.js
 //   drops         every row of its table, its chance on one kill by the roller's own sum (drops.js
@@ -28,14 +28,14 @@ import { ITEMS } from '../data/items.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { huntName } from '../session/party-sections.js';
 import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
-import { fightOf, fightersOn, rowsOn, dropMods, signaturesOn } from './ground-fight.js';
+import { fightOf, fightersOn, rowsOn, damageTypesOn, dropMods, signaturesOn } from './ground-fight.js';
 import { heldMorePct } from '../core/hunt/amount.js';
 import { DEPTHS } from '../data/danger.js';
 import { depthOf } from '../core/drop-rate.js';
 import { castsOf } from '../data/monster-spells.js';
 import { onScale } from '../session/danger-sections.js';
 import { shownBand } from './hunt-list.js';
-import { ELEMENTS, PHYSICAL } from '../data/elements.js';
+import { ELEMENTS } from '../data/elements.js';
 import { elementPermille } from '../core/elements.js';
 import { COMBAT_BALANCE, WEAKNESS_BONUS, weaknessInfo } from '../core/combat.js';
 import { bandOf, effectiveDropChance } from '../core/drops.js';
@@ -83,7 +83,7 @@ function usesFor(item) {
 
 /**
  * Monster `id`'s facts, or null for a monster no open ground holds:
- * { id, name, family, level, boss, depth: { at, of } | null, hp, maxHit, swingMs, casts: [names], deals,
+ * { id, name, family, level, boss, depth: { at, of } | null, hp, maxHit, swingMs, casts: [names], deals: [element ids],
  *   weak: { weapon, damagePct, accuracyPct } | null, elements: [{ element, pct }] (pct LESS taken, negative = more), xp (each hero's), gold: [lo, hi] (the
  *   party's), drops: [{ id, name, band, chance (this hero's), uses: [{ words, place }] }], homes (homesOf) },
  * on the ground hunt `from` names, else its first. `equipment` (the server's worn set): a gear row its way does not wear is left out, as
@@ -109,7 +109,7 @@ export function monsterFactsOf(id, from = null, equipment = null, atOf = null) {
     maxHit: fight.maxHit,
     swingMs: COMBAT_BALANCE.tickMs,
     casts: castsOf(fightersOn(g)[id] || row).map((s) => nameOf(s) || s),
-    deals: PHYSICAL,
+    deals: damageTypesOn(g, [id]),
     weak: weak.matched ? { weapon: row.weaponWeak, damagePct: more(pctOf(WEAKNESS_BONUS.damage)), accuracyPct: pctOf(weak.accuracyMult) } : null,
     elements: ELEMENTS.map((element) => ({ element, pct: (1000 - elementPermille(row, element)) / 10 })).filter((e) => e.pct !== 0).map((e) => (e.pct < 0 ? { element: e.element, pct: -more(-e.pct) } : e)),
     xp: fight.xp,

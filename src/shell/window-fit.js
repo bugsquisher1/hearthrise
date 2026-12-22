@@ -31,6 +31,9 @@ const MORE = '--hs-row-more';
    39). Back at its top it is fitted again: a pass there moves no row. */
 const held = new WeakSet(), seen = new WeakSet();
 const kept = (e) => held.has(e) || (e.scrollTop > 0 && seen.has(e));
+/* A HELD LIST AT ITS TOP TAKES ROOM THAT CAME FREE, when it is this much or more (playtest loop 11: the Farm's coach card closed on Tend's
+   press, and its plots stayed cut at the height the card had left them). At its top a taller list moves no row. */
+const FREED_PX = 48;
 const HOLD = ['pointerdown', 'keydown'];
 function watch(frame, view) {
   /* A TAB GIVES THE REGION BACK: what it holds next is another pane's, so the height the player kept for this one is measured afresh (the Work
@@ -127,6 +130,11 @@ export function trimEnds(frame) {
   if (!lastPass.has(frame)) watch(frame, view);
   if (lastPass.get(frame) === passInputs(frame, view)) return;   // nothing the pass measures has moved: its trims stand, nothing is written
   let stands = false;
+  for (const e of frame.querySelectorAll('[' + TRIM + ']')) if (held.has(e) && !e.scrollTop && e.style.maxHeight) {
+    const was = e.style.maxHeight, h = e.offsetHeight;
+    e.style.maxHeight = '';
+    if (e.offsetHeight - h >= FREED_PX) held.delete(e); else e.style.maxHeight = was;
+  }
   clearTrims(frame);
   /* outer regions first (document order): a region that a nested one crosses gives the nested one the cut */
   for (const s of frame.querySelectorAll('*')) {

@@ -159,7 +159,7 @@ export const COACH_TEXT = Object.freeze({
   /* Hunt together (hunt-tutorial.js party_own): the ground page's one press. {bring} is "Bring all" or "Bring {name}" */
   party_own: 'Open Hunts and press {bring}.',
   party_own_at: 'Open Hunts, pick {ground} and press {bring}.',
-  harvest_ready: 'Open the Farm and press Harvest, then press Turnip Juice.',
+  harvest_ready: 'Harvest your turnips on the Farm, then press them into juice in Work.',
   harvest_cook: 'Open Work, go to Jobs and start {recipe}.',
   juice_slot: 'Put {item} in an empty slot.',
   juice_slot_before: 'Put {item} in a slot before {slot}.',

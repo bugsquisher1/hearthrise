@@ -6,6 +6,7 @@ export const HUNTING_TEXT = Object.freeze({
   drink: 'Drink',
   runes: 'Runes',
   carried_put_it_on_the_bar: 'Nothing uses the {qty} {item} in the bag',
+  stored_put_it_on_the_bar: 'Not on the action bar: {qty} {item} in Storage',
   will_not_fire: '{x} won\'t fire{fixes}',
   pick_on_the_slot: ' until you pick {x} on the action bar',
   gp: '{name} ({x} gp)',

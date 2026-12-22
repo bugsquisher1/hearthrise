@@ -65,7 +65,6 @@ export function goldReserveHtml() {
     + '<p class="hb-pl-note">' + t('prep.gold_line_max', { gold: whole(GOLD_FLOOR.max) }) + '</p>';
 }
 
-
 /** Patch every [data-opt] control under `root` to the server's settings; off while pending or unknown. */
 export function patchControls(root, cs) {
   const s = settingsOf(cs);

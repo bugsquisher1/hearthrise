@@ -22,6 +22,7 @@ import { wornRoleKey, disciplineOf } from '../../../data/hunt-roles.js';
 import { ITEMS } from '../../../data/items.js';
 import { NODE_INDEX } from '../../../data/talents.js';
 import { TALENT_SAYS } from '../../../data/talent-says.js';
+import { TALENT_RESET } from '../../../data/talent-reset.js';
 import { ABILITIES, heals } from '../../../data/abilities.js';
 import { optionsOf, suggestedPick } from '../../../core/talents.js';
 import { skillsOf, picksOf, choose, fillRoute, levelsOf, recommendedDraft } from '../../../core/talent-picks.js';
@@ -186,9 +187,9 @@ function patchReset(root, sc, v) {
   if (!rq || sc.tlReset !== rq.price) sc.tlReset = null;
   const price = rq ? (rq.price ? gold(rq.price) : t('talents.reset_free')) : '';
   prop(b, 'hidden', !(v.tl.spent > 0));
-  /* the one Talents press the server keeps for town (1366-talents-in-hunt.sql) */
-  text(b, v.hunting ? t('talents.start_over_town') : !rq ? t('talents.reset_none') : t(sc.tlReset === null ? 'talents.start_over' : 'talents.start_over_ask', { price }));
-  prop(b, 'disabled', v.hunting || sc.pending || !rq);
+  /* any time, in a hunt too (1491-talent-reset-in-hunt.sql: the fight already shown keeps its build, as a spend's does) */
+  text(b, !rq ? t('talents.reset_none') : t(sc.tlReset === null ? 'talents.start_over' : 'talents.start_over_ask', { price }));
+  prop(b, 'disabled', sc.pending || !rq);
 }
 
 /* THE SHORT GUIDE (talent-ask.js starts it with the first answer): one card at a time, the part it speaks of outlined */
@@ -201,7 +202,8 @@ function patchGuide(root, sc, v) {
   sc.tlCard = card;
   if (!card) return;
   text(box.querySelector('small'), t('talents.guide_n', { n: g.at + 1, of: list.length }));
-  text(box.querySelector('p'), t('talents.guide_' + card[0]));
+  /* the free reset's Level is the data row's (src/data/talent-reset.js), the same number the server's quote reads (hr_level_costs) */
+  text(box.querySelector('p'), t('talents.guide_' + card[0], { level: TALENT_RESET.freeUntilLevel }));
   text(box.querySelector('[data-hs-act="tl-guide-end"]'), t('talents.guide_skip'));
   prop(box.querySelector('[data-hs-act="tl-guide-end"]'), 'hidden', g.at === list.length - 1);
   text(box.querySelector('[data-hs-act="tl-guide-next"]'), t(g.at === list.length - 1 ? 'talents.guide_done' : 'talents.guide_next'));
@@ -291,6 +293,8 @@ export function actTalents(ctx, sc, action, ev, el, repaint) {
   if (action === 'tl-way') {
     const way = el.getAttribute('data-way');
     sc.msg = '';
+    /* answered from the tab, ahead of the popup (it waits for town): the same guide */
+    if (tl.asks && !ask.guide) ask.guide = { way: way === 'route' ? 'route' : 'party', at: 0 };
     if (way === 'route') { if (!v.planning) { ask.planning = true; sc.tlDraft = undefined; sc.tlOpen = undefined; } return again(); }
     if (v.auto) return true;
     if (tl.auto && tl.auto !== 'route') { ask.planning = false; sc.tlDraft = undefined; return again(); }   // planning left unsaved: the server's way stands
@@ -314,7 +318,7 @@ export function actTalents(ctx, sc, action, ev, el, repaint) {
   }
   if (action === 'tl-reset') {
     const rq = tl.spent > 0 ? tl.reset : null;
-    if (!rq || v.hunting) return true;
+    if (!rq || sc.pending) return true;
     if (sc.tlReset !== rq.price) { sc.tlReset = rq.price; return again(); }
     sc.tlReset = null;
     /* the standing rule would walk every point back at the next Level, so the reset turns it off first (a refused Off sends no reset) */

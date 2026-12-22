@@ -358,7 +358,26 @@ ARMS['NY-UNDER'] = async (X) => {
   return out;
 };
 
+/* NY-UNBLESSED (playtest loop 6, 2026-12-20: the recruits hunted two hours unblessed): while a Blessing is free, one costs row counts every hero
+   without one, with Bless all; a priced Blessing, a blessed company and a death row that already asks make none. */
+ARMS['NY-UNBLESSED'] = async (X) => {
+  const out = [];
+  const bl = (held, price = 0) => ({ blessings: { tiers: [{ tier: 1, permille: 500, price, held }], permille: held ? 500 : 0, free_until: 30 } });
+  const rowOf = (peers) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn: true }).find((r) => r.kind === 'unblessed') || null;
+  const three = rowOf([hero(0, 'Tess', 'stamina', bl(true)), hero(1, 'Wren', 'stamina', bl(false)), hero(2, 'Bryn', 'stamina', bl(false))]);
+  if (!three || three.text !== '2 heroes have no Blessing. It\'s free until Level 30.' || three.label !== 'Bless all' || three.go !== 'bless_all' || three.slot !== 1) out.push('two bare heroes read ' + JSON.stringify(three));
+  const one = rowOf([hero(0, 'Tess', 'stamina', bl(true)), hero(1, 'Wren', 'stamina', bl(false))]);
+  if (!one || one.text !== 'Wren has no Blessing. It\'s free until Level 30.' || one.label !== 'Bless') out.push('one bare hero reads ' + JSON.stringify(one));
+  if (rowOf([hero(0, 'Tess', 'stamina', bl(true))])) out.push('a blessed hero is asked to bless');
+  if (rowOf([hero(0, 'Tess', 'stamina', bl(false, 900))])) out.push('a priced Blessing is offered on the away card');
+  const died = { ...bl(false), death_log: [{ id: 7, at: '2026-11-21T09:00:00Z', hunt: 'mill_cellar', session: FIXTURE.hunt.session_id, monster: 'rat', xp: 4200, xp_lost: { level: 4200 }, saved: null }] };
+  if (rowOf([hero(1, 'Wren', 'died', died)])) out.push('a death row and this one both ask to bless');
+  return out;
+};
+
 const MUTANTS = [
+  ['a priced Blessing is offered', 'NY-UNBLESSED', 'src/shell/needs-you/unblessed.js', 'x.price === 0', 'x.price >= 0'],
+  ['two rows ask to bless', 'NY-UNBLESSED', 'src/shell/needs-you/unblessed.js', ' || death.rowOf(ctx)', ''],
   ['under the floor by any gap is a row', 'NY-UNDER', 'src/shell/needs-you/under-level.js', 'if (gap >= FAR_UNDER_LEVELS)', 'if (gap > 0)'],
   ['the nearest under is named first', 'NY-UNDER', 'src/shell/needs-you/under-level.js', 'b.gap - a.gap', 'a.gap - b.gap'],
   ['the under row offers no ground', 'NY-UNDER', 'src/shell/needs-you/under-level.js', 'a.row.band[0] < r.band[0] ? a.row : null', 'false ? a.row : null'],

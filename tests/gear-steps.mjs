@@ -27,7 +27,8 @@
 //         THE ROLL (GEAR_STEPS.traitRoll, 24-content-pipeline.md G8): slot first, then the (ground, slot) cell, no cell over cellMax
 //   GS-6  ONE DOOR: the only files under src/ or supabase/functions/ that import gear-steps.js are src/data/danger.js, the roller
 //         src/core/trait-roll.js, the worn-Trait rules src/core/hunt/trait-rules.js and the hunt view's name resolver
-//         src/render/source-names.js (an event's `tr`, on a hero that wears a Trait piece), the only one that
+//         src/render/source-names.js (an event's `tr`, on a hero that wears a Trait piece), the Book (src/shell/wiki-model.js) and the cache
+//         catalogue (src/core/ground-caches.js), the only one that
 //         imports traits.js is gear-steps.js (the generated lists src/app/game-modules.js, what to preload, and src/app/word-tables.js, whose words a language replaces, may name both), and no other src
 //         file names a Trait's id or name (no drop table, item, text or screen)
 //
@@ -67,8 +68,12 @@ const BANNED = /\b(shadow|void|ancient|eternal|dark|forgotten)\b|of doom|of the 
 const IMPORTERS = Object.freeze({
   /* the roller (lane/drop-formula) reads the Traits to roll them: tests/drop-formula.mjs DF-6 holds that only the server's switch hands it a
      roll. The engine's worn-Trait rules (lane/traits-in-engine) read them to play them and the hunt view's name resolver to name an event's
-     `tr`: tests/hunt-core/trait-rules.mjs `live` holds that only the server's read hands a hero a worn Trait (live since lane/traits-live) */
-  'gear-steps.js': new Set(['src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
+     `tr`: tests/hunt-core/trait-rules.mjs `live` holds that only the server's read hands a hero a worn Trait (live since lane/traits-live).
+     The Book's Traits tab (wiki-model.js, lane/carry-rank) reads the Levels each rank drops from, the same rows the roller rolls by. The
+     cache catalogue (src/core/ground-caches.js, lane/hunt-drops-3) reads each home ground's Traits and seats for tools/gen-ground-caches.mjs,
+     the server's catalogue: the server alone rolls on it (tests/ground-caches-db.mjs) */
+  'gear-steps.js': new Set(['src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/shell/wiki-model.js',
+    'src/core/ground-caches.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
   'traits.js': new Set(['src/data/gear-steps.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
 });
 /* (and the Portuguese of danger.js's own rows, the Traits' names its keys: src/data/text/pt-BR/data/danger.js, tests/lang-pack.mjs) */
@@ -257,7 +262,13 @@ export function problems(d) {
   if (roll.slotFirst !== true || !(Number.isInteger(roll.cellMax) && roll.cellMax >= 1) || !(Number.isInteger(roll.seatsMin) && roll.seatsMin >= 2)) out.push('GS-5 traitRoll is not slot first with a whole cellMax and a seatsMin of 2 or more');
   const cells = new Map();
   for (const [id, t] of rows) { const k = t.source + ' ' + t.slot; cells.set(k, (cells.get(k) || []).concat(id)); }
-  for (const [k, ids] of cells) if (ids.length > (roll.cellMax || 0)) out.push('GS-5 the cell ' + k + ' holds ' + ids.length + ' Traits, over traitRoll.cellMax ' + roll.cellMax + ': ' + ids.join(', '));
+  /* a ground whose pool is one cell (the Mill Cellar's helmets) holds up to soloCellMax there, one Trait a seat and no seat twice */
+  if (!(Number.isInteger(roll.soloCellMax) && roll.soloCellMax >= roll.cellMax && roll.soloCellMax <= Object.keys(d.HUNT_ROLES).length)) out.push('GS-5 traitRoll.soloCellMax is not a whole number from cellMax to one a seat');
+  for (const [k, ids] of cells) {
+    const solo = [...cells.keys()].filter((o) => o.split(' ')[0] === k.split(' ')[0]).length === 1;
+    if (ids.length > ((solo ? roll.soloCellMax : roll.cellMax) || 0)) out.push('GS-5 the cell ' + k + ' holds ' + ids.length + ' Traits, over traitRoll.' + (solo ? 'soloCellMax ' + roll.soloCellMax : 'cellMax ' + roll.cellMax) + ': ' + ids.join(', '));
+    if (solo && ids.length > roll.cellMax && new Set(ids.map((id) => d.TRAITS[id].best.seat)).size !== ids.length) out.push('GS-5 the lone cell ' + k + ' holds two Traits for one seat: ' + ids.join(', '));
+  }
   for (const src of pools) {
     const pool = d.traitPool(src);
     if (new Set(pool.map((id) => d.TRAITS[id].best.seat)).size < 2) out.push('GS-5 ' + src + '\'s pool serves one seat');
@@ -366,6 +377,9 @@ const MUTANTS = [
   ['GS-5 a pair roller that pairs one key', (d) => { d.veryRarePairs = (tr, b, src, s) => (s === 'cape' ? [['captains_due', 'raised_colors']] : []); }],
   ['GS-5 a slot whose only pairs are banned', (d) => { d.GEAR_STEPS.veryRareBanned = ['banded_oath+bottom_of_the_quiver', 'banded_oath+full_cellar', 'banded_oath+hasks_bargain', 'banded_oath+lookouts_promise', 'bottom_of_the_quiver+full_cellar', 'bottom_of_the_quiver+hasks_bargain', 'bottom_of_the_quiver+lookouts_promise', 'full_cellar+hasks_bargain', 'full_cellar+lookouts_promise', 'hasks_bargain+lookouts_promise']; }],
   ['GS-5 a cell of three', (d) => { d.TRAITS.keepers_carry.source = 'catacomb_bone_wing'; d.TRAITS.keepers_carry.best.ground = 'catacomb_bone_wing'; }],
+  ['GS-5 a lone cell past one a seat', (d) => { d.GEAR_STEPS.traitRoll = { ...d.GEAR_STEPS.traitRoll, soloCellMax: 4 }; }],
+  ['GS-5 a lone cell with a seat twice', (d) => { d.TRAITS.low_beam.best.seat = 'healer'; }],
+  ['GS-5 five in one cell of a ground with more', (d) => { for (const id of d.traitPool('millrace_sewer')) d.TRAITS[id].slot = id === 'high_and_dry' ? 'body' : 'boots'; }],
   ['GS-5 a roll that is not slot first', (d) => { d.GEAR_STEPS.traitRoll = { ...d.GEAR_STEPS.traitRoll, slotFirst: false }; }],
   ['GS-5 a ground off the tier', (d) => { d.DANGER_GROUNDS.muster_barrows.gearLevel += 5; }],
   ['GS-5 a ground under tier 0', (d) => { d.DANGER_GROUNDS.muster_barrows.gearLevel = -20; }],

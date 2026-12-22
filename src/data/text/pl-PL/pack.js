@@ -4,6 +4,7 @@ import { CATACOMB } from './catacomb.js';
 import { CLAN } from './clan.js';
 import { FARM } from './farm.js';
 import { HEARTH } from './hearth.js';
+import { CARRY } from './carry.js';
 import { SINKS } from './sinks.js';
 import { TALENTS } from './talents.js';
 import { TALLY } from './tally.js';
@@ -54,6 +55,7 @@ import { SATCHEL } from './satchel.js';
 import { WORLD } from './world.js';
 import { CHRONICLE } from './chronicle.js';
 import { GLOW } from './glow.js';
+import { MOUNTS } from './mounts.js';
 import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
@@ -92,6 +94,7 @@ const SURFACES = {
   clan: CLAN,
   farm: FARM,
   hearth: HEARTH,
+  carry: CARRY,
   sinks: SINKS,
   talents: TALENTS,
   tally: TALLY,
@@ -142,6 +145,7 @@ const SURFACES = {
   world: WORLD,
   chronicle: CHRONICLE,
   glow: GLOW,
+  mounts: MOUNTS,
   house: HOUSE,
   jewel: JEWEL,
 };

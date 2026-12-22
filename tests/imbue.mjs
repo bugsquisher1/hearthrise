@@ -16,7 +16,7 @@
 // mutant-anchors: src/core/imbue.js src/data/imbue-rules.js src/core/power-ledger.js src/core/hunt-spawn.js src/data/power-ledger.js src/core/hunt/imbue-leech.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
-//   IM-1  THE ROWS: the sample of five, Edge on the weapon, Ward on the body, Leech on the helmet; every part from an open ground other than
+//   IM-1  THE ROWS: the first five and the early five (an early part's home is its hunt's own row), Edge on the weapon, Ward on the body, Leech on the helmet; every part from an open ground other than
 //         its best one (D-12); no family key, no in_fight, no flat row, no condition that matches nothing, no Trait's key; one stacking key
 //         each (the data's validator, and planted rows it must refuse)
 //   IM-2  LIFE: plain 20, fine 25, master 30 hunted hours (D-7); no quality, no life
@@ -24,7 +24,7 @@
 //         the piece it goes on or the hero's Level (hr_imbue_fee's pins are 1069's VERIFY(n); the verb's are 1078's §5 and worn-imbues-db WI-6)
 //   IM-4  THE BAND is the part's home ground's entry Level; THE RECIPE is 5 of its part and 4 Remains at that band, 0.53 work-hours
 //   IM-5  THE WORN SET: one a kind (the first stays), an unknown id, a spent one and a band no whole number dropped
-//   IM-6  THE STEPS: 2 at or under the band, the contest curve past it, none past wearAhead under it
+//   IM-6  THE STEPS: 2 at or under the band (1 under band 40, IMBUE.smallPm), the contest curve past it, none past wearAhead under it
 //   IM-7  THE SLICE (D-1, D-11): three worn at Level 200 fill the consumable cap of 6 between them, so a damage meal adds nothing on any
 //         blow; one fires only on its channel and its condition; the cap and the rows are whole at every Level (21 D-16, lane/designer-
 //         imbue-calls: a Level 60 Edge reads 2 of a cap of 6, not 0.6 of 1.8); a forged fourth row is clamped at the cap; a conditional
@@ -53,13 +53,20 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
 
 async function pure(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href + '?t=' + Date.now());
-  const [D, C, wage, PL, TR, TT] = await Promise.all([imp('src/data/imbue-rules.js'), imp('src/core/imbue.js'), imp('src/data/wage.js'),
-    imp('src/core/power-ledger.js'), imp('src/core/trades.js'), imp('src/data/traits.js')]);
+  const [D, C, wage, PL, TR, TT, HU, MO] = await Promise.all([imp('src/data/imbue-rules.js'), imp('src/core/imbue.js'), imp('src/data/wage.js'),
+    imp('src/core/power-ledger.js'), imp('src/core/trades.js'), imp('src/data/traits.js'),
+    imp('src/data/hunts.js'), imp('src/data/monsters.js')]);
   const out = [];
   /* IM-1 */
   for (const p of D.validateImbues()) out.push('IM-1 ' + p);
   const ids = Object.keys(D.IMBUE_RULES).sort().join();
-  if (ids !== 'brute_edge,fire_edge,fire_ward,life_leech,mana_leech') out.push('IM-1 the sample is ' + ids);
+  if (ids !== 'brute_edge,brute_ward,fire_edge,fire_ward,life_leech,mana_leech,small_brute_edge,small_life_leech,small_mana_leech,swarm_edge') out.push('IM-1 the rows are ' + ids);
+  /* the early parts' homes (EARLY_PART_HOME) are what the hunts and their bodies say: an open ground, its band floor, and a body on it that drops the part */
+  for (const [id, [ground, band]] of Object.entries(D.EARLY_PART_HOME)) {
+    const h = HU.OPEN_HUNTS.find((x) => x.id === ground);
+    if (!h || h.band[0] !== band) out.push('IM-1 ' + id + ': its home ' + ground + ' is not an open hunt from Level ' + band);
+    else if (!h.spawns.some((s) => ((MO.MONSTERS[s.monster] || {}).drops || []).some((d) => d.id === id))) out.push('IM-1 ' + id + ': no body of ' + ground + ' drops it');
+  }
   if (C.imbueSlotOf('fire_ward') !== 'body' || C.imbueSlotOf('brute_edge') !== 'weapon' || C.imbueSlotOf('life_leech') !== 'helmet' || C.imbueSlotOf('nope') !== null) out.push('IM-1 a kind sits in the wrong slot');
   const plant = (patch, want) => {
     const got = D.validateImbues({ ...D.IMBUE_RULES, brute_edge: { ...D.IMBUE_RULES.brute_edge, ...patch } });
@@ -92,10 +99,11 @@ async function pure(base) {
   for (const other of [1, 20, 60, 120, 200, 400]) {
     if (C.applyFee(70, other) !== 6813) out.push('IM-3 the band 70 fee reads its second argument ' + other + ': ' + C.applyFee(70, other));
   }
-  if (C.applyFee(120) !== Math.ceil(0.4 * wage.wage(120)) || C.applyFee(45) !== Math.ceil(0.4 * wage.wage(45))) out.push('IM-3 the fee is not 0.4 h of wage at its band');
+  if (C.applyFee(120) !== Math.ceil(0.4 * wage.wage(120)) || C.applyFee(45) !== Math.ceil(0.4 * wage.wage(45)) || C.applyFee(40) !== Math.ceil(0.4 * wage.wage(40))) out.push('IM-3 the fee is not 0.4 h of wage at its band');
+  if (C.applyFee(39) !== Math.ceil(0.2 * wage.wage(39)) || C.applyFee(15) !== Math.ceil(0.2 * wage.wage(15))) out.push('IM-3 a half-size imbuement does not cost half the fee');
   if (C.applyFee(0) !== C.applyFee(1) || C.applyFee('x') !== C.applyFee(1) || C.applyFee(70.9) !== 6813) out.push('IM-3 a band that is no whole number is not held to a whole band of 1 or more');
   /* IM-4 (the Fire Ward's home, Hask's Ford, opens at 40 since its re-cut, lane/v0312-grounds) */
-  if (D.imbueBandOf('brute_edge') !== 70 || D.imbueBandOf('mana_leech') !== 55 || D.imbueBandOf('fire_ward') !== 40 || D.imbueBandOf('nope') !== null) out.push('IM-4 a band is not its part\'s home ground\'s entry Level');
+  if (D.imbueBandOf('brute_edge') !== 70 || D.imbueBandOf('mana_leech') !== 55 || D.imbueBandOf('fire_ward') !== 40 || D.imbueBandOf('swarm_edge') !== 15 || D.imbueBandOf('small_mana_leech') !== 16 || D.imbueBandOf('nope') !== null) out.push('IM-4 a band is not its part\'s home ground\'s entry Level');
   const rc = C.imbueRecipe('brute_edge');
   if (!rc || rc.item !== 'imbue_brute_edge' || rc.band !== 70 || JSON.stringify(rc.inputs) !== JSON.stringify({ pike_ferrule: 5 }) || rc.remains !== 4 || rc.workPm !== 530 || C.imbueRecipe('nope') !== null) out.push('IM-4 the Brute Edge recipe is ' + JSON.stringify(rc));
   /* IM-5 */
@@ -106,6 +114,7 @@ async function pure(base) {
   /* IM-6 */
   if (!near(C.imbueStepsAt(70, 70), 2) || !near(C.imbueStepsAt(70, 60), 2)) out.push('IM-6 an imbuement at or over its hero is not 2 steps');
   if (Math.abs(C.imbueStepsAt(70, 160) - (2 * TR.behindPm(90)) / 1000) > 0.002 || !(C.imbueStepsAt(70, 160) < 2)) out.push('IM-6 a band 90 Levels behind is not the contest curve: ' + C.imbueStepsAt(70, 160));
+  if (!near(C.imbueStepsAt(39, 39), 1) || !near(C.imbueStepsAt(40, 40), 2) || C.imbueStepsAt(15, 4) !== 0 || !near(C.imbueStepsAt(15, 5), 1)) out.push('IM-6 an imbuement under band 40 is not half the size, or one at band 40 is not whole');
   if (C.imbueStepsAt(85, 74) !== 0 || !(C.imbueStepsAt(85, 75) > 0)) out.push('IM-6 an imbuement more than wearAhead over its hero is worn');
   /* IM-7: rows through the one clamp */
   const knight = { role: 'brute', element: null }, ember = { role: null, element: 'ember' }, plain = { role: 'swarm', element: null };
@@ -226,8 +235,7 @@ const MUTANTS = [
   ['a flat row passes', 'src/data/imbue-rules.js', 'if (!r.when && !r.convert && !r.leech)', 'if (false)'],
   ['quality sets no life', 'src/core/imbue.js', '(1000 + IMBUE.lifeRungPm * rung)', '(1000)'],
   ['the fee reads the worn piece\'s item Level', 'src/core/imbue.js', 'export function applyFee(band) {', 'export function applyFee(band, itemLevel) { if (itemLevel) band = itemLevel;'],
-  ['the fee ramps by the hero\'s Level again', 'src/core/imbue.js', 'return wagePrice(IMBUE.feeHoursPm, Math.max(1, Math.floor(Number(band) || 1)));',
-    'return Math.ceil(wagePrice(IMBUE.feeHoursPm, Math.max(1, Math.floor(Number(band) || 1))) * 60 / 200);'],
+  ['the fee ramps by the hero\'s Level again', 'src/core/imbue.js', ': IMBUE.feeHoursPm, b);', ': IMBUE.feeHoursPm, b) * 60 / 200;'],
   ['the band is the best ground\'s', 'src/data/imbue-rules.js', 'out.set(id, { ground: p.id, band: p.hunt.band[0], open:', 'out.set(id, { ground: p.id, band: p.hunt.band[1], open:'],
   ['a second of one kind is worn', 'src/core/imbue.js', 'if (!byKind.has(kind)) byKind.set(kind,', 'byKind.set(kind + byKind.size,'],
   ['a spent imbuement is worn', 'src/core/imbue.js', ': whole(x.msLeft) ? (from === null', ': true ? (from === null'],
@@ -238,7 +246,11 @@ const MUTANTS = [
   ['a run-out imbuement still stands', 'src/core/imbue.js', 'w.untilMs === null || w.untilMs > atMs', 'true'],
   ['a run-out lands one boundary late', 'src/core/imbue.js', 'w.untilMs === null || w.untilMs > atMs', 'w.untilMs === null || w.untilMs >= atMs'],
   ['heroSetup never reads the read\'s instant', 'src/core/hunt-spawn.js', 'wornImbuesOf(o.wornImbues, o.readAtMs)', 'wornImbuesOf(o.wornImbues)'],
-  ['no contest curve behind the band', 'src/core/imbue.js', 'return IMBUE.steps / powSquare(1 + DANGER.powerStep, Math.max(0, L - b));', 'return IMBUE.steps;'],
+  ['no contest curve behind the band', 'src/core/imbue.js', 'return size / powSquare(1 + DANGER.powerStep, Math.max(0, L - b));', 'return size;'],
+  ['an early imbuement costs the whole fee', 'src/core/imbue.js', '(IMBUE.feeHoursPm * IMBUE.smallPm) / 1000', 'IMBUE.feeHoursPm'],
+  ['an early imbuement is whole', 'src/core/imbue.js', 'const size = b < IMBUE.fullBand ?', 'const size = false ?'],
+  ['an early part\'s band is under the opening one', 'src/data/imbue-rules.js', 'Math.max(IMBUE.openBand, home.band)', 'home.band'],
+  ['an early part\'s home is another ground', 'src/data/imbue-rules.js', "kobold_scale: Object.freeze(['millrace_sewer', 5])", "kobold_scale: Object.freeze(['meadowbrook_thicket', 5])"],
   ['a band past wearAhead is worn', 'src/core/imbue.js', 'if (!b || !L || b > L + GEAR_STEPS.wearAhead) return 0;', 'if (!b || !L) return 0;'],
   ['an imbuement fires on any monster', 'src/core/imbue.js', 'else if (on && holdsOn(r, ctx)) {', 'else if (on) {'],
   ['a waiting imbuement takes no room', 'src/core/power-ledger.js', 'if (ch.fire.has(key) || !ch.mine.has(key) || ch.mine.get(key)[0] <= 0) room += g;', 'if (false) room += g;'],

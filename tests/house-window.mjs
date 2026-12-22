@@ -171,7 +171,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const upBtn = await txt(page, '.hw-deed [data-hs-act="house-ask"]');
         const roomBtns = await page.evaluate((q) => [...document.querySelectorAll(q)].map((b) => b.textContent), W + '.hw-rooms [data-hs-act="house-ask"].is-on');
         if (deed.length !== 1 || upBtn !== 'Upgrade House' || roomBtns.some((b) => /House/.test(b)) || !roomBtns.includes('Upgrade Room')
-          || !/Farmstead/.test(deed[0].t) || !/It adds 2 farm beds for all your heroes\. It opens the Cellar\./.test(deed[0].t) || !/2,500 gp/.test(deed[0].t) || deed[0].btn !== 'off' || !deed[0].short.some((m) => /Oak Log/i.test(m))
+          || !/Farmstead/.test(deed[0].t) || !/It adds 2 farm beds for all your heroes\. It opens the Cellar\. Hunting blocks cost 10% less\./.test(deed[0].t) || !/2,500 gp/.test(deed[0].t) || deed[0].btn !== 'off' || !deed[0].short.some((m) => /Oak Log/i.test(m))
           || deed[0].short.some((m) => /Copper/i.test(m)) || /10,000/.test(deed[0].t)) {
           fails.push('HW-2 the deed reads ' + JSON.stringify(deed));
         }

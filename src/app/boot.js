@@ -417,7 +417,7 @@ function startApp(win) {
         if (a !== account) return false;
         roster = read;
         rosterSlots = read.filter((r) => r.exists).map((r) => r.slot);
-        /* THE FIRST MINUTE (first-hunt.js): the hero just made opens in the Mill Cellar, fighting, its rat task taken */
+        /* THE FIRST MINUTE (first-entry.js): the hero just made opens in town at the Great Hearth, its rat task taken */
         return play(slot, rosterSlots, true);
       },
       back: () => showCharacters(),
@@ -438,8 +438,8 @@ function startApp(win) {
     }
     if (a !== account) return false;
     a.view(slot);
-    /* a refusal leaves the hero in town with the coach, as any refused press does; a call with no answer stops waiting (first-hunt.js FIRST_WAIT_MS) */
-    if (first) await G.firstHuntWithin(a, r.session, (f, ms) => win.setTimeout(f, ms));
+    /* taken before the game shows, so the coach's first card is the hunt; a call with no answer stops waiting (first-entry.js FIRST_WAIT_MS) */
+    if (first) await G.firstTaskWithin(a, r.session, (f, ms) => win.setTimeout(f, ms));
     if (a !== account) return false;
     const next = new Set(others);
     soon = next;

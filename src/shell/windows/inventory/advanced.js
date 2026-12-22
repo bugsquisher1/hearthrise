@@ -16,6 +16,7 @@
 import { ITEMS } from '../../../data/items.js';
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
 import { BUFFS_DEF } from '../../../core/buffs.js';
+import { mealPct } from '../../../core/hunt/amount.js';
 import { buffsOf, imbuesOf, roleOf } from '../../../session/item-sections.js';
 import { partyOf, selfMemberOf } from '../../../session/hunt-sections.js';
 import { rows, text, cls, element } from '../../../render/paint.js';
@@ -61,7 +62,9 @@ function roleWords(cs, eq) {
 function buffWords(b) {
   const d = BUFFS_DEF[b.type];
   const label = d ? d.label : b.type.replace(/_/g, ' ');
-  const amount = d && d.isPercent ? '+' + dec(b.magnitude) + '%' : '+' + dec(b.magnitude);
+  /* (a meal's damage or damage cut as a hunt really lands it: amount.js mealPct) */
+  const real = mealPct(b.type, b.magnitude);
+  const amount = d && d.isPercent ? '+' + dec(real === null ? b.magnitude : Math.round(real * 10) / 10) + '%' : '+' + dec(b.magnitude);
   return [label, t('satchel.left', { amount, msLeft: timeLeft(b.msLeft) })];
 }
 

@@ -69,14 +69,14 @@ export default definePack({
       name: 'Ash Briar', icon: '🌿', tier: 5, level: 90, cls: 'plant', family: 'Plant', speed: 3400,
       /* the common majority: a creeping thorn bush on root legs, grey stems and grey-green leaves, red hooked thorns. The legs */
       role: 'swarm',
-      drops: [{ id: 'pithwood', everyHours: 0.03, ch: 0.544, band: 'common' }, { id: 'grave_dust', everyHours: 0.08, ch: 0.204, band: 'common' }, { id: 'briar_hook', everyHours: 0.2, ch: 0.0816, band: 'uncommon' },
+      drops: [{ id: 'grave_dust', everyHours: 0.08, ch: 0.204, band: 'common' }, { id: 'briar_hook', everyHours: 0.2, ch: 0.0816, band: 'uncommon' },
         { id: 'rune_platelegs', everyHours: 1.5, ch: 0.0109, band: 'scarce' }, { id: 'wyvernhide_pants', everyHours: 1.5, ch: 0.0109, band: 'scarce' }, { id: 'sorcerer_pants', everyHours: 1.5, ch: 0.0109, band: 'scarce' }],
       hp: 131, atk: 65, aim: 91, evasion: 35, def: 4, xp: 1138, gp: [19, 58], formula: true },
     seed_spitter: {
       name: 'Seed Spitter', icon: '🌰', tier: 5, level: 92, cls: 'plant', family: 'Plant', speed: 2800,
       /* the glass: a fat grey-green gourd plant that spits hard seeds from the beds. The swords and the helmets */
       role: 'shooter',
-      drops: [{ id: 'pithwood', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.163, ch: 0.3, band: 'common' }, { id: 'spitter_seed', everyHours: 0.4, ch: 0.122, band: 'uncommon' },
+      drops: [{ id: 'magic_essence', everyHours: 0.163, ch: 0.3, band: 'common' }, { id: 'spitter_seed', everyHours: 0.4, ch: 0.122, band: 'uncommon' },
         { id: 'rune_sword', everyHours: 1, ch: 0.049, band: 'scarce' },
         { id: 'rune_helm', everyHours: 1.1, ch: 0.0445, band: 'scarce' }, { id: 'wyvernhide_helmet', everyHours: 1.1, ch: 0.0445, band: 'scarce' }, { id: 'sorcerer_helmet', everyHours: 1.1, ch: 0.0445, band: 'scarce' }],
       hp: 125, atk: 86, aim: 126, evasion: 35, def: 4, xp: 1315, gp: [18, 56], formula: true },
@@ -103,7 +103,7 @@ export default definePack({
          THE WARDER (monster-roles.js; the scale only): the growth around her rallies to her (the role's mend on her own pack). Kill her first.
          Her crown and, rarely, her billhooks */
       role: 'warder',
-      drops: [{ id: 'pithwood', ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.68, ch: 0.504, band: 'common' }, { id: 'marls_thorn_crown', everyHours: 2.6, ch: 0.132, band: 'uncommon' },
+      drops: [{ id: 'magic_essence', everyHours: 0.68, ch: 0.504, band: 'common' }, { id: 'marls_thorn_crown', everyHours: 2.6, ch: 0.132, band: 'uncommon' },
         { id: 'marls_billhooks', everyHours: 82, ch: 0.00418, band: 'rare' }],
       hp: 295, atk: 86, aim: 114, evasion: 63, def: 33, xp: 3098, gp: [43, 130], formula: true },
   },

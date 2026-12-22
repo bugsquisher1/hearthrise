@@ -220,6 +220,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           return Math.round(Math.abs((s.left + s.right) / 2 - (p.left + p.right) / 2));
         }));
         if (off.some((d) => d > 2)) fails.push('FW-1 a plot\'s words stand off its centre (px): ' + JSON.stringify(off));
+        /* playtest loop 9: a fourth plot on a row of its own, and the window ended over it */
+        const cols = await page.evaluate(() => getComputedStyle(document.querySelector('[data-hs-win="farm"] .hw-field')).gridTemplateColumns.split(' ').length);
+        if (cols < 4) fails.push('FW-1 the field holds ' + cols + ' plots a row, want 4');
         // FW-3 (before anything changes): Harvest only on the server's ready plot
         if (await shown(page, W + '.hw-plot[data-plot="0"] .hw-harvest')) fails.push('FW-3 the growing plot shows Harvest');
         if (!(await shown(page, W + '.hw-plot[data-plot="1"] .hw-harvest'))) fails.push('FW-3 the ready plot shows no Harvest');

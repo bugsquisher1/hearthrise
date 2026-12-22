@@ -18,8 +18,8 @@
 //   carryAskOf(account, plan)   ...the heroes the server's Carry on plan would send, and the friends it would leave in town (friendsLeftOf)
 //   leadPlays(account, slot, hunt, joins)  the Risk a hero would play, its party's: the one rule the ask and Carry on's lines (carry-on.js) read
 // A BAG NEARLY FULL (lane/bag-full-party, QA pass 18 P1-1: the four went in at 91, 90, 97 and 97 of 100 spaces unasked, and the last space
-// ended the day): every press above names this account's going heroes whose bag stands at the near-full line (hunt-sessions.js
-// BAG_NEAR_FULL_PM) with their spaces, and asks once. A full bag ends only that hero's hunt (ENDS_ALONE), so it is a warning, never a gate.
+// ended the day): every press above names this account's going heroes whose bag stands at the near-full line, not yet full (hunt-sessions.js
+// BAG_NEAR_FULL_PM) with their spaces, and asks once. A bag filling ends only that hero's hunt (ENDS_ALONE), so it is a warning, never a gate; a bag already full is the server's refusal.
 //   goingOwn(peers, cs, party, rejoining)  this account's heroes a press sends: a leader's Start takes every own hero seated in its party
 //   fullBagsOf(heroes)          their bags at the line, [{ name, used, cap }]: what the ask's `o.full` (and goAskOf's `how.heroes`) carries
 // Answers { key, words, tell } or null. Asked and answered through armed-ask.js. Display only: the server judges every press. No DOM, no clock.
@@ -100,10 +100,12 @@ export function stakesOf(heroes, cs) {
   });
 }
 
-/** THE BAGS AT THE NEAR-FULL LINE among `heroes` (sessions), [{ name, used, cap }], in their order. Pure over the sections. */
+/** THE BAGS AT THE NEAR-FULL LINE among `heroes` (sessions), [{ name, used, cap }], in their order. Pure over the sections. A FULL bag is never
+    asked about: the server keeps that hero home (1205-full-bag-stays-home.sql), so "Press again to go" over it was a press that could not go (blind
+    player 2026-12-22); the first press goes and its refusal names the hero. */
 export function fullBagsOf(heroes) {
   return (Array.isArray(heroes) ? heroes : []).filter(Boolean).map((h) => ({ name: nameOf(h) || '', room: bagRoomOf(h) }))
-    .filter((x) => x.room && x.room.near).map((x) => ({ name: x.name, used: x.room.used, cap: x.room.cap }));
+    .filter((x) => x.room && x.room.near && x.room.used < x.room.cap).map((x) => ({ name: x.name, used: x.room.used, cap: x.room.cap }));
 }
 
 /* The ask `ask` (or none) with the bags at the line said first: its words lead with each hero's spaces, and its key carries them, so a bag
@@ -167,7 +169,7 @@ export function groupAskOf(heroes) {
     by.get(k).seats.push(h);
   }
   /* ...and each one whose bag stands at the near-full line (goerOf `bag`) */
-  const full = heroes.filter((h) => h.bag && h.bag.near).map((h) => ({ name: h.name, used: h.bag.used, cap: h.bag.cap }));
+  const full = heroes.filter((h) => h.bag && h.bag.near && h.bag.used < h.bag.cap).map((h) => ({ name: h.name, used: h.bag.used, cap: h.bag.cap }));
   if (!by.size) return withBags(null, full, 'go');
   const list = [...by];
   return withBags({ key: 'go:' + list.map(([k, g]) => k + ':' + g.seats.map((s) => s.slot).join()).join('|'), tell: false,
@@ -200,19 +202,11 @@ export function goerOf(account, slot, hunt, joins) {
     bag: cs ? bagRoomOf(cs) : null };
 }
 
-/** ANOTHER PLAYER'S SEATS A CARRY ON WOULD LEAVE IN TOWN (blind playthrough 2026-12-13: the leader's Carry on sent him out alone and his friend stood
-    in town, unasked): the press sends this account's heroes only, so a seat of a going hero's party that no hero of this account sits in and
-    that is not out hunting stays behind. Names in seat order, once each. Pure over the sections. */
-export function friendsLeftOf(account, plan) {
-  const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  const names = [];
-  for (const h of (plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((x) => x.state === 'go' && x.hunt)) {
-    const p = partyMembershipOf(all.find((o) => o && o.slot === h.slot));
-    if (!p) continue;
-    const own = new Set(all.map((o) => partyMembershipOf(o)).filter((q) => q && q.id === p.id).map((q) => q.me));
-    for (const s of p.seats) if (!own.has(s.seat) && !s.hunting && s.name && !names.includes(s.name)) names.push(s.name);
-  }
-  return names;
+/** THE FRIENDS A CARRY ON ASKS ABOUT (blind playthrough 2026-12-13: a friend stood in town, unasked): the press takes a friend's seat that is ready
+    (1588-carry-on-with-friends.sql, the server's plan `friends`), so the only one asked about is here and cannot go yet (no stamina, a full bag): wait, or go.
+    One who is away, was taken out by its own player, or goes into a Bold hunt by its own press is never asked about: the card's line says it, and it joins later with its own Carry on. Names in seat order, once each. Pure. */
+export function friendsLeftOf(plan) {
+  return [...new Set((plan && Array.isArray(plan.friends) ? plan.friends : []).filter((f) => !f.go && !['away', 'stays', 'bold_own'].includes(f.why)).map((f) => f.name))];
 }
 
 /** The ask of the press a Carry on plan is for: every hero it would send, each on its own ground, and the friends it would leave in town
@@ -220,7 +214,7 @@ export function friendsLeftOf(account, plan) {
 export function carryAskOf(account, plan) {
   const ask = groupAskOf((plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt)
     .map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {})));
-  const left = friendsLeftOf(account, plan);
+  const left = friendsLeftOf(plan);
   if (!left.length) return ask;
   const stay = t(left.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: listWords(left) });
   return { key: (ask ? ask.key : 'go') + ':without:' + left.join(), tell: false, without: left, words: sentence(stay) + ' ' + (ask ? ask.words : t('hunts.enter_anyway_hint')) };

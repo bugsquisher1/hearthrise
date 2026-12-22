@@ -33,7 +33,7 @@ import { SLOT_ITEMS } from '../src/data/slot-ladders.js';
 import { CROPS } from '../src/data/gathering.js';
 import { CRIER } from '../src/data/chat-channels.js';
 import { ABILITIES } from '../src/data/abilities.js';
-import { wordPages, skillPages, groundPages, formulaPages } from '../src/shell/wiki-model.js';
+import { wordPages, skillPages, groundPages, formulaPages, traitPages } from '../src/shell/wiki-model.js';
 import { tipOf } from '../src/render/gloss.js';
 import { headHtml } from '../src/shell/window-head.js';
 
@@ -132,7 +132,8 @@ export function checkWindows(rows, windows, head = headHtml) {
 }
 
 const book = () => ({ skills: new Set(skillPages().map((p) => p.id)), grounds: new Set(groundPages().map((p) => p.id)),
-  formulas: new Set(formulaPages().map((p) => p.id)), words: new Set(wordPages().map((p) => p.id)) });
+  formulas: new Set(formulaPages().map((p) => p.id)), words: new Set(wordPages().map((p) => p.id)),
+  traits: new Set(['carry_over', 'reroll', ...traitPages().map((p) => p.id)]) });
 
 function runAll(o = {}) {
   const rows = o.rows || GLOSSARY;

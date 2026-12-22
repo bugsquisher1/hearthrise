@@ -42,6 +42,9 @@ export const TEMPER_STEPS = Object.freeze({
   ranks: 5,
   ilPerRank: 1,
   rankEvery: 40,
+  /* RANK 1 FROM LEVEL 15 (lane/temper-early, 2026-12-21; the middle-game plan Tyler OK'd: the Shop sells nothing between Iron at 10 and Banded at
+     20, and playtests banked 100k-400k gold there): rank 1 opens at firstAt, rank r >= 2 at rankEvery x r as before (80, 120, 160, 200) */
+  firstAt: 15,
   hoursPm: 3000,
   kitSharePm: 500,
   carryPm: 350,

@@ -692,6 +692,12 @@ const COACH = `(() => { const p = document.querySelector('.hs-widget .hs-pointer
     dash: window.__onScreen(window.__r(dash)) && window.__hits(dash), text: t && window.__r(t), top: t ? t.scrollTop : 0, end: t ? t.scrollHeight - t.clientHeight : 0,
     lines: t ? t.clientHeight / parseFloat(getComputedStyle(t).lineHeight) : 0 }; })()`;
 const coachState = (page) => page.evaluate((src) => (0, eval)(src), COACH);
+/* longCoach's field stands ready, so its notice is up (alerts.js `crops`, 30 s), and on a short phone any alert puts the coach away (shell.js
+   is-short-room). These rules are the coach's own, so the notice is dismissed first, as a player would. */
+async function cropsSeen(page) {
+  while (await page.click('.hw-alert-x', { timeout: 1500 }).then(() => true, () => false));
+  await page.waitForTimeout(400);
+}
 async function coachFits(page, tag, fails, phone) {
   const c = await coachState(page);
   if (!c) { fails.push('PH-6 [' + tag + '] CONTROL: no open coach card'); return; }
@@ -831,7 +837,7 @@ async function barFits(page, tag, fails) {
 /* ── PH-8 ── THE PHONE'S BAR NEVER COSTS THE DESKTOP (Tyler 10-25: "I don't want to sacrifice shit on desktop for mobile
    ever"). At 1280x800 (a Steam Deck), 1440x900 and 1920x1080 the bar is on screen, every filled slot's icon is 64 px (its
    32 art px at x2, the bigger icons he asked for), the setup, its buttons, target, stance, chase, distance and the
-   stamina "+" are in view and pressable without opening anything, the ring's words sit inside its disc and no pixel
+   stamina "+" are in view and pressable without opening anything (the Gold reserve lives in More settings), the ring's words sit inside its disc and no pixel
    medallion (its clock ticks and stepped bezel) is left. */
 const DESK_BAR = `(() => {
   const bar = document.querySelector('.hb-bar').getBoundingClientRect();
@@ -976,7 +982,9 @@ async function coachSheet(page, tag, fails) {
    up still has a note, "You are hunting in …", and on a phone it gives the sheet's room to the card and the grounds as well. */
 async function coachSheetHunting(page, tag, fails) {
   await page.click('.hs-launch[data-hs-open="hunts"]', { timeout: 2500 }).catch(() => null);
-  if (!(await wait(page, () => document.querySelector('[data-hs-win="hunts"] .hs-win-coach .hs-pointer') && document.querySelector('.hw-hunts-now') && document.querySelector('.hw-hunt b'), null, 4000))) { fails.push('PH-18 [' + tag + '] CONTROL: no card in Hunts mid-hunt'); return; }
+  if (!(await wait(page, () => document.querySelector('[data-hs-win="hunts"] .hs-win-coach') && document.querySelector('.hw-hunts-now') && document.querySelector('.hw-hunt b'), null, 4000))) { fails.push('PH-18 [' + tag + '] CONTROL: no Hunts window mid-hunt'); return; }
+  /* no card of today's chain points into Hunts mid-hunt (the Sewer's waits for town since playtest loop 8), so a card is planted, as AW-62 does */
+  await page.evaluate(() => document.querySelector('[data-hs-win="hunts"] .hs-win-coach').insertAdjacentHTML('beforeend', '<p class="hs-pointer"><b>A card</b></p>'));
   await page.waitForTimeout(250);
   const n = await page.evaluate(() => { const note = document.querySelector('.hw-hunts-now'); return { hint: note.classList.contains('is-hint'), said: note.textContent, box: note.getClientRects().length }; });
   if (n.hint || !/^You're hunting /.test(n.said)) fails.push('PH-18 [' + tag + '] CONTROL: mid-hunt the note reads ' + JSON.stringify(n));
@@ -2501,7 +2509,9 @@ async function workOffPress(page, tag, fails) {
 }
 
 /* ── PH-43 ── Every placeholder a page shows fits its box whole (QA pass 14: "3 to 20 letters or num" at 844x390, "Message everyo" at 1024x768),
-   measured in the box's own font; a placeholder the page hides (the phone bag's, beside its kinds) is none. */
+   measured in the box's own font; a placeholder the page hides (the phone bag's, beside its kinds) is none.
+   The room is the border box less its borders and padding: Chrome 158 (Chromium build 1243) reports a text field's clientWidth without its padding, so
+   clientWidth less the padding took the padding twice (the Clan tag and Chat read cut on a phone with room to spare). */
 const PLACEHOLDERS_CUT = () => {
   const c = document.createElement('canvas').getContext('2d');
   return Array.from(document.querySelectorAll('input[placeholder]')).filter((e) => e.getClientRects().length && e.offsetWidth && e.placeholder
@@ -2509,7 +2519,7 @@ const PLACEHOLDERS_CUT = () => {
     const s = getComputedStyle(e), p = getComputedStyle(e, '::placeholder');
     c.font = p.fontStyle + ' ' + p.fontWeight + ' ' + p.fontSize + ' ' + p.fontFamily;
     const words = p.textTransform === 'uppercase' ? e.placeholder.toUpperCase() : e.placeholder;
-    return { box: e.className, words: e.placeholder, room: Math.floor(e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), need: Math.ceil(c.measureText(words).width) };
+    return { box: e.className, words: e.placeholder, room: Math.floor(e.offsetWidth - ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((n, k) => n + parseFloat(s[k]), 0)), need: Math.ceil(c.measureText(words).width) };
   }).filter((x) => x.need > x.room);
 };
 async function placeholdersFit(page, tag, where, fails) {
@@ -2690,6 +2700,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       for (const [where, fixture, prep] of [['hunt', HUNT, longCoach], ['town', ALPHA, inTown]]) {
         const o = await open(vp, fixture, prep, { route: LONG_WORDS });
         if (!o.up) { fails.push('PH-6 [' + tag + '] the ' + where + ' did not mount'); await o.ctx.close(); continue; }
+        await cropsSeen(o.page);
         await shot(o.page, 'coach-long-' + where + '-' + tag);
         await coachFits(o.page, tag + ' ' + where, fails, vp.width < 1024);
         await done(o, tag);
@@ -2697,6 +2708,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       /* A RETURN NEVER LOSES THE CARD (v0.2.90): it folds to a tab a press can reach, and the press opens it. */
       const back = await open(vp, HUNT, longCoach, { back: true });
       if (!back.up) { fails.push('PH-6 [' + tag + ' return] the hunt did not mount'); await back.ctx.close(); continue; }
+      await cropsSeen(back.page);
       const tab = await back.page.evaluate(() => { const t = document.querySelector('.hs-widget .hs-pointer.is-min .hs-coach-tab'); return !!t && window.__onScreen(window.__r(t)) && window.__hits(t); });
       if (!tab) fails.push('PH-6 [' + tag + ' return] the folded card has no tab a press can reach');
       else {
@@ -3024,12 +3036,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const c = await open(SMALLEST, ALPHA, (env) => { reading(env, 'bless', charXpForLevel(5)); longBag(env); env.danger = { risk: 'bold', held: {}, playing: null };
         env.blessings = { tiers: [1, 2, 3].map((tier) => ({ tier, permille: 320, price: 0, held: false })), permille: 0, free_until: 30 }; });
       if (c.up) { await gotItRests(c.page, tag, fails); await done(c, tag); } else fails.push('PH-18 [' + tag + '] the town did not mount');
-      /* The one card that still lies over a running hunt's Hunts: "Into the sewer, together", a hero in a party on the Thicket at the Sewer's Level. */
-      const h = await open(SMALLEST, HUNT, (env) => { const seat = HUNT.party.members[0].seat;
-        env.hunt = Object.assign({}, env.hunt, { hunt_id: 'meadowbrook_thicket' });
-        env.state = Object.assign({}, env.state, { level_xp: charXpForLevel(HUNT_INDEX.millrace_sewer.band[0]) });
-        env.party = Object.assign(clone(HUNT.party), { id: '11111111-0000-4000-8000-00000000000b', max: 4, self_seat: seat, leader_seat: seat });
-        env.client_state = Object.assign({}, env.client_state, { coach: { read: readSoFar('go_below') } }); });
+      const h = await open(SMALLEST, HUNT);
       if (h.up) { await coachSheetHunting(h.page, tag, fails); await done(h, tag); } else fails.push('PH-18 [' + tag + '] the hunt did not mount');
     }
     if (run('apart')) { // PH-19
@@ -3387,7 +3394,7 @@ const MUTANTS = [
   ['PH-14 the key chips stay on touch', 'src/styles/shell.css', ':root.is-touch .hs-win-head .hs-key, :root.is-touch :is(.hs-launch, .hs-keytip)::before { display: none; }', ':root.is-touch :is(.hs-launch, .hs-keytip)::before { display: none; }'],
   ['PH-14 a grey button says nothing', 'src/shell/off-why.js', "if (words) show(b, words); else hide();", "hide();"],
   ['PH-14 a slot\'s sheet does not say why', 'src/shell/windows/configure-action.js', "text(root.querySelector('.ca-why'), fireWhy ? fireWhy.text : '');", ''],
-  ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : hunting ? t('tally.board_hunting') : takeWhyOf(tally, hunting, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, hunting, suggest);"],
+  ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, st.away, suggest);"],
   ['PH-15 a sliver of card stays under a tall alert', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar.is-short-room > .hs-pointer { display: none; }\n', ''],
   ['PH-6 a press on a folded card\'s tab opens nothing on a return', 'src/shell/coach-rest.js', '  if (r && r.seen === card.id && r.min !== true) return false;\n', ''],
   ['PH-15 every alert stacks on a phone', 'src/styles/windows.css', '  .hw-alert-list > .hw-alert:not(:first-child) { display: none; }\n', ''],
@@ -3488,7 +3495,7 @@ const MUTANTS = [
   ['PH-42 a spent day keeps the block at the list\'s foot', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', false);"],
   ['PH-42 a press on an off Start leaves the old answer on the line', 'src/shell/windows/work.js', "renderWork.events = Object.freeze(['pointerdown']);\n", ''],
   ['PH-42 a strip past its edge has no more press', 'src/shell/windows/work-jobs.js', '  catsCue(pane);\n', ''],
-  ['PH-42 no back press once the strip is scrolled', 'src/shell/windows/work-jobs.js', " prop(back, 'hidden', !(strip.scrollLeft > 1));", ''],
+  ['PH-42 no back press once the strip is scrolled', 'src/shell/windows/work-cats-cue.js', " prop(back, 'hidden', !(strip.scrollLeft > 1));", ''],
   ['PH-42 the more press is a sliver', 'src/styles/work.css', 'z-index: 1; min-width: 40px; min-height: 40px; padding: 0;', 'z-index: 1; min-width: 16px; min-height: 40px; padding: 0;'],
   ['PH-42 out hunting the card keeps the list\'s room', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) .hw-jobs-side { display: none; }\n', ''],
   ['PH-42 out hunting the day line keeps its two rows', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) > .hw-jobs-now { display: none; }\n', ''],

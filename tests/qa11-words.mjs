@@ -115,6 +115,12 @@ async function pure(base) {
       const words = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }).join(' · ');
       /* the Mill Cellar ends at Level 5, before the party comes: one time is its whole story */
       if (t.hunt === 'mill_cellar') { if (!/, about 3 m$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
+      /* the daily board's tasks are counted for a four alone (owner 2026-12-12: nothing is tuned on a lone hero): a party reads its time, a hero alone its Level */
+      if (t.daily) {
+        const party = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }, { party: true }).join(' · ');
+        if (t.soloPm !== null || !(t.fourPm > 0 && t.fourPm <= 1000) || !/^Level \d+$/.test(words) || !/^Level \d+, about [\d.]+ [hm]$/.test(party)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([t.soloPm, t.fourPm, words, party]));
+        continue;
+      }
       if (!(Array.isArray(t.soloPm) && t.soloPm.length === 2 && t.soloPm[0] < t.soloPm[1] && t.fourPm > 0 && t.fourPm <= t.soloPm[0])) fails.push('QW-TALLY ' + t.id + ' holds no two times: ' + JSON.stringify([t.soloPm, t.fourPm]));
       /* one time a row, the one for how the hero plays now (Tyler 2026-12-19) */
       const four = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }, { party: true }).join(' · ');
@@ -242,6 +248,7 @@ const MUTANTS = [
   ['QW-RISK a Risk promises pay under the entry', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'false'],
   ['QW-RISK no Risk ever says its pay', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'true'],
   ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 20, hoursPm: 800, party: false, soloPm: [500, 1000]", "label: 'Gray Wolves', count: 200, hoursPm: 800, party: false, soloPm: [6000, 7000]"],
+  ['QW-TALLY a daily task takes a four half its day', 'src/data/tally-tasks.js', "label: 'Orchard Boars', count: 8, party: false, turns: true, daily: true, soloPm: null,", "label: 'Orchard Boars', count: 80, party: false, turns: true, daily: true, soloPm: null, fourPm: 5000,"],
   ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm) }", "gold: Math.round(goldOf(r, hoursPm) * r.count / 60) }"],
   ['QW-TALLY one time for a lone hero and a four', 'src/shell/windows/tally.js', "const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;", "const both = false;"],
   ['QW-PRICE the town price before Enter', 'src/shell/hunt-go.js', "supplyWords(onGround(s, cs, o && o.hunt), cs,", "supplyWords(s, cs,"],

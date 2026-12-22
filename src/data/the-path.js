@@ -107,6 +107,15 @@ export const SHOW_EVERY_WINDOW = Object.freeze({
   label: 'Show every window',
 });
 
+/* SEVERAL WINDOWS (Tyler 2026-12-20: "opening windows is cluttering, allow only certain windows open at once"): the player's switch, kept for
+   every hero (src/session/player-switch.js). Off by default: one window at a time, a `beside` pair at most (src/shell/window-manager.js). On, the
+   dock keeps up to three side by side, as a wide screen has room for. */
+export const STACK_WINDOWS = Object.freeze({
+  field: 'stackWindows',
+  defaultOn: false,
+  label: 'Keep several windows open',
+});
+
 /**
  * The value a REF names in `mods` ({ [file]: module namespace }), or undefined when its file, export, row or field is missing.
  * '*' in a path reads every row of an object or array and answers the list of their values (a way's moves). Pure.

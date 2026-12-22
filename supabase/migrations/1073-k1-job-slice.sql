@@ -249,12 +249,15 @@ insert into public.hr_flags (key, enabled, note) values
 -- Remembered here, before §3 restates them, and put back by this file's last block (§10), as 1090's body is.
 -- So too 1129-terms-at-start.sql's hr_trade_job_start (the Storage room its settle will need, decided at the start; lane/sec-fix-b) and
 -- its hr_trade_job_close (the job's own `out`, which still carries 1110's mark). And 1365-job-landing.sql's hr_trade_jobs_view (`landed`).
+-- And every job body 1502-work-benches.sql wrote (its WORK-BENCHES mark).
 do $keep$
 begin
   perform set_config('hr.keep_1073_quotes', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\n' order by p.proname) from pg_proc p
-    where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_trade_quotes_of', 'hr_trade_job_close', 'hr_trade_job_start', 'hr_trade_jobs_view')
+    where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_trade_quotes_of', 'hr_trade_job_close', 'hr_trade_job_start', 'hr_trade_jobs_view',
+           'hr_trade_open_of', 'hr_trade_job_quote', 'hr_trade_job_quotes', 'hr_trade_job_wants_block')
       and (position('JOB-QUOTE-TIME (1109' in p.prosrc) > 0 or position('MEAL-SET-KIT (1110' in p.prosrc) > 0
-           or position('TERMS-AT-START (1129' in p.prosrc) > 0 or position('JOB-LANDING (job-landing' in p.prosrc) > 0)), ''), false);
+           or position('TERMS-AT-START (1129' in p.prosrc) > 0 or position('JOB-LANDING (job-landing' in p.prosrc) > 0
+           or position('WORK-BENCHES (1502' in p.prosrc) > 0)), ''), false);
 end $keep$;
 
 -- ── §3 INTERNAL ──────────────────────────────────────────────────────────────

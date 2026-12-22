@@ -130,8 +130,11 @@ async function dispatch(cx, uid) {
   const { runDispatch } = await mod(cx.base, 'src/shell/loot-dispatch.js'), sc = { pending: false, msg: '' };
   let body = null;
   await fresh(cx.db, uid);
+  /* the hero as the client holds it: the server's projection. Dispatch reads the bag and the plans from it to decide whether a stack moves
+     at all (src/shell/loot-dispatch.js dispatchAll, since the planned caches), so a hero that reads nothing never reaches the verb. */
+  const env = (await envOf(cx.db, uid, 0)) || {};
   const rpc = async (name, a) => ({ ok: true, status: 200, body: (body = await tryIt(cx.db, () => asAuth(cx.db, uid, 'select public.' + name + '($1, $2::uuid)', [a.p_slot, a.p_idem]))) });
-  await runDispatch({ server: { rpc } }, { slot: 0, status: 'open', load: async () => {}, read: () => undefined }, sc, () => {});
+  await runDispatch({ server: { rpc } }, { slot: 0, status: 'open', load: async () => {}, read: (k) => env[k] }, sc, () => {});
   return { ...body, said: sc.msg };
 }
 async function planAs(db, uid, rules) {

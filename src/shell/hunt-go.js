@@ -29,7 +29,8 @@ import { partyMembershipOf, huntName, bringable } from '../session/party-section
 import { tallyOf, countsWords } from '../session/tally-sections.js';
 import { ITEMS } from '../data/items.js';
 import { HUNT_ROLES, wornRoleKey, roleForWeapon, shootsItem } from '../data/hunt-roles.js';
-import { attackOrder, DEFAULT_ATTACK_ROW, runeSupplyOf } from '../core/hunt/conditions.js';
+import { runeSupplyOf } from '../core/hunt/conditions.js';
+import { shotPlan, mainShot } from './ammo-plan.js';
 import { ammoPerShot } from '../core/ammo.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { ABILITIES } from '../data/abilities.js';
@@ -42,7 +43,7 @@ import { t } from '../render/player-text.js';
 import { heroVitalsOf } from '../session/character-sections.js';
 import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
 import { cookNextOf } from './cook-next.js';
-import { storeUsePrice, CHARGE_SHEAF } from '../data/supply-basics.js';
+import { storeUsePrice, CHARGE_SHEAF, sheafOfStore } from '../data/supply-basics.js';
 import { DANGER_GROUNDS, DANGER, openStepOf } from '../data/danger.js';
 import { depthStep } from '../core/wage.js';
 import { dangerOf, onScale } from '../session/danger-sections.js';
@@ -161,8 +162,11 @@ function spareOf(kind, rows, named) {
 /* "Carried: 12 Cooked Trout, put it on the bar", or '' (spareOf). Display only. */
 function spareWords(kind, rows, named) {
   const best = spareOf(kind, rows, named);
-  return best ? t('hunting.carried_put_it_on_the_bar', { qty: whole(best.qty), item: itemNameFor(best.id, best.qty) }) : '';
+  return best ? t(best.stored ? 'hunting.stored_put_it_on_the_bar' : 'hunting.carried_put_it_on_the_bar', { qty: whole(best.qty), item: itemNameFor(best.id, best.qty) }) : '';
 }
+/* WHAT A START COULD DRAW: the bag, and the Storage stacks the bag has none of (a job's goods land in Storage, and a start draws what the bar names:
+   1127-storage-first.sql; playtest loop 12: 1,460 Turnip Juice there, and the store's bought beside it) */
+const drawable = (carried, stored) => [...carried, ...[...stored].filter(([id]) => !carried.some((r) => r.id === id && r.qty > 0)).map(([id, qty]) => ({ id, qty, stored: true }))];
 
 function bareWords(kind, parts, carried) {
   if (kind !== 'rune') return spareWords(kind, carried, new Set(parts.map((p) => (p.own ? p.own.id : null)))) || t(BARE_WORDS[kind]);
@@ -214,42 +218,6 @@ function runeLine(parts, carried) {
   return liveRunes(live) + (dead.length ? '. ' + bareWords('rune', dead, carried) : '');
 }
 
-/* WHAT A SHOOTER WILL SPEND, IN THE ENGINE'S ORDER (conditions.js attackOrder, damage.js pickShot; Andy #63, #74): the bar's
-   ammo slots with conditions, then the worn ammo, then the bar's other ammo, each on what the hero carries; only then, in the
-   same order, the store. A free stack with no condition never runs out, so nothing behind it ever flies, the store included.
-   A slot's ammo the hero's skill can't use yet is passed over (abilities.js shotLine) and listed in `locked` with its words.
-   { order: [ids], own: [{ id, n, free }], store: [storeOf rows], locked: [{ id, text }] }. */
-function shotPlan(s, worn, carried, skills) {
-  const rows = s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'attack_with_item').map((sl) => ({ rule: sl.id, slot: sl }));
-  const order = [], locked = [];
-  for (const r of attackOrder(rows.concat([DEFAULT_ATTACK_ROW]))) {
-    const id = r.slot.action.id === 'loaded' ? worn : r.slot.action.id;
-    if (!id || !shootsItem(s.role, ITEMS[id])) continue;
-    const short = shortOf(id, skills, null);
-    if (short) { if (!locked.some((l) => l.id === id)) locked.push({ id, text: short.text }); continue; }
-    const ruled = r.slot.conditions.length > 0, seen = order.find((o) => o.id === id);
-    if (seen) seen.ruled = seen.ruled && ruled;
-    else order.push({ id, ruled });
-  }
-  const own = [], store = [];
-  let endless = false;
-  for (const o of order) {
-    const n = (carried.find((r) => r.id === o.id) || {}).qty || 0;
-    if (n <= 0) continue;
-    const free = ammoPerShot(ITEMS[o.id]) === 0;
-    own.push({ id: o.id, n, free });
-    if (free && !o.ruled) { endless = true; break; }
-  }
-  if (!endless && (s.supplySource === 'store' || s.onEmpty === 'switch')) {
-    for (const o of order) {
-      const st = storeOf({ type: 'attack_with_item', id: o.id }, s.store);
-      if (st) store.push(st);
-      if (st && !o.ruled) break;
-    }
-  }
-  return { order: order.map((o) => o.id), own, store, locked };
-}
-
 /* THE AMMO LINE: { id, text, short, pays }, or null for a hero whose weapon shoots nothing. `short` when nothing can be shot:
    the bar names no shot for a bow that shoots what is worn, so this line is the only warning of a hero that will not attack at
    all (first-hour play 2026-10-31). The free rung shows no count: "49 of yours" read as 49 shots left (designer 2026-10-31). A
@@ -260,20 +228,23 @@ function shotLine(s, cs, carried) {
   const worn = (equipmentOf(cs) || {}).ammo || null;
   const skills = skillsOf(cs);
   const plan = shotPlan(s, worn, carried, skills);
+  const own = plan.steps.filter((x) => x.n > 0), store = plan.steps.filter((x) => x.store).map((x) => x.store);
   const waiting = plan.locked.map((l) => ', ' + itemName(l.id) + ': ' + l.text).join('');
-  const dry = !!worn && shootsItem(s.role, ITEMS[worn]) && !((carried.find((r) => r.id === worn) || {}).qty > 0) ? t('hunting.no_left', { item: itemName(worn) }) : null;
-  if (!plan.own.length && !plan.store.length) {
+  /* the worn ammo run dry is said only when the line reaches it: a pick on the bar that fires stands in front of it */
+  const main = mainShot(plan);
+  const dry = !!worn && (!main || main.id === worn) && shootsItem(s.role, ITEMS[worn]) && !((carried.find((r) => r.id === worn) || {}).qty > 0) ? t('hunting.no_left', { item: itemName(worn) }) : null;
+  if (!plan.steps.length) {
     const spare = carried.find((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && !shortOf(r.id, skills, null));
     return { id: 'ammo', text: t('hunting.ammo_no_attacks', { dry: dry || t('hunting.none_loaded'), itemName: spare ? t('hunting.bag_put_on_the_bar', { item: itemName(spare.id) }) : t('hunting.empty_slot_ammo_pick_a_store_shot'), waiting }), short: true, pays: false };
   }
   const parts = (dry ? [dry] : [])
-    .concat(plan.own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' ' + t('hunting.loaded_tag') : '')))
-    .concat(plan.store.map((st) => t('hunting.gp_4', { name: st.name, x: useAt({ price: st.price, to: dearest(s, st.id) }), x2: t('prep.per_shots', { n: CHARGE_SHEAF }) })));
-  const idle = plan.own.length && !plan.own[0].free ? []
-    : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.order.includes(r.id) && !shortOf(r.id, skills, null));
+    .concat(own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' ' + t('hunting.loaded_tag') : '')))
+    .concat(store.map((st) => t('hunting.gp_4', { name: st.name, x: useAt({ price: st.price, to: dearest(s, st.id) }), x2: t('prep.per_shots', { n: sheafOfStore(st) }) })));
+  const idle = own.length && !own[0].free ? []
+    : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.steps.some((x) => x.id === r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);
-  return { id: 'ammo', text: t('hunting.ammo') + ': ' + parts.join(t('hunting.and_then') + ' ') + (plan.own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
-    + (spare ? t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: plan.store.length > 0 };
+  return { id: 'ammo', text: t('hunting.ammo') + ': ' + parts.join(t('hunting.and_then') + ' ') + (own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
+    + (spare ? t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: store.length > 0 };
 }
 
 /** The hunt screen's warning: a hero hunting with a weapon that can shoot nothing won't attack at all (the panel 2026-11-01
@@ -305,6 +276,7 @@ export function supplyWords(s, cs, carried) {
   const kinds = new Map();
   const seen = new Set();
   const stored = new Map((bankOf(cs) || []).map((r) => [r.id, r.qty]));
+  const could = drawable(carried, stored);
   const inHunt = !!huntBagOf(cs);
   for (const sl of s.slots) {
     const p = slotSupply(sl, s, carried);
@@ -332,21 +304,21 @@ export function supplyWords(s, cs, carried) {
     if (kind === 'rune') { out.push({ id: kind, text: KIND_WORDS[kind] + ': ' + runeLine(parts, carried), short: false }); continue; }
     /* A food or drink the bag holds and no slot names goes unused, whatever else the bar buys (panel 2026-11-01: 78 Turnip Juice sat
        through a hunt under "Drink: from the store"; a slot names ONE item, Tyler 2026-10-21): said beside what the bar will do. */
-    const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, carried, barNames(s)) : '';
+    const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, could, barNames(s)) : '';
     /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed and a hunt that bought 820 store food): `bar` the stack
        Put on the bar sets ahead of the store's slot (bar-assign.js assignToBar), whatever else the bar holds */
-    const spareId = HEADS_UP_KINDS.has(kind) ? (spareOf(kind, carried, barNames(s)) || {}).id || null : null;
+    const spareId = HEADS_UP_KINDS.has(kind) ? (spareOf(kind, could, barNames(s)) || {}).id || null : null;
     /* nothing usable: the stocks are listed, never chained with "then" (no fallback runs between empties) */
     const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));
     /* ...and the store buys the food while the bag holds raw food a Cook job takes (cook-next.js; critic audit 2026-12-11 P1-2): `cook` its job */
     const cook = kind === 'food' && !spare && !take.length && !parts.some((p) => p.own && p.own.n > 0) && parts.some((p) => p.store) ? cookNextOf(cs) : null;
-    out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), ...(cook ? { cook: cook.job } : {}), text: KIND_WORDS[kind] + ': ' + (words.length ? words.join(usable ? t('hunting.and_then') + ' ' : ', ') : t('hunting.nothing_this_bar_can_use')) + (usable ? '' : '. ' + bareWords(kind, parts, carried)) + (spare ? '. ' + spare : '')
+    out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), ...(cook ? { cook: cook.job } : {}), text: KIND_WORDS[kind] + ': ' + (words.length ? words.join(usable ? t('hunting.and_then') + ' ' : ', ') : t('hunting.nothing_this_bar_can_use')) + (usable ? '' : '. ' + bareWords(kind, parts, could)) + (spare ? '. ' + spare : '')
       + (cook ? '. ' + t('prep.go_cook', { n: whole(cook.n), item: itemNameFor(cook.raw, cook.n) }) : ''), short: false });
   }
   /* A kind the bar has no slot for at all, with a stack waiting. */
   for (const kind of HEADS_UP_KINDS) {
-    const spare = !kinds.has(kind) && (kinds.has('food') || kinds.has('drink')) ? spareOf(kind, carried, barNames(s)) : null;
-    if (spare) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot', { kindwords: KIND_WORDS[kind], kind: spareWords(kind, carried, barNames(s)) }), short: false });
+    const spare = !kinds.has(kind) && (kinds.has('food') || kinds.has('drink')) ? spareOf(kind, could, barNames(s)) : null;
+    if (spare) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot', { kindwords: KIND_WORDS[kind], kind: spareWords(kind, could, barNames(s)) }), short: false });
   }
   if (!kinds.has('food') && !kinds.has('drink')) out.push({ id: 'none', text: t('prep.go_no_food_drink'), short: false });
   return { lines: out, paysStore };

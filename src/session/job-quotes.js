@@ -161,6 +161,14 @@ export function askJobQuotes(account, cs, opened, done) {
   return nowOf(cs) - h.askedAt < wait ? false : send(account, cs, h, done);
 }
 
+/** The press on screen moved goods into Storage for this list (the window's Move to Storage): its next ask goes at once, not after the wait
+    (playtest loop 11: "Moved to Storage" stood over "Not enough materials" until another job was pressed). */
+export function askAgain(cs) {
+  const h = heldOf(cs);
+  h.again = true;
+  h.askedAt = -Infinity;
+}
+
 /** The result of `job` (its id) once the server has settled it, or null until it is read: asked for at most once every ASK_EVERY_MS. */
 export function askLastJob(account, cs, job, done) {
   if (!usable(account, cs)) return null;

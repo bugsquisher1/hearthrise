@@ -62,13 +62,19 @@ export const HELD_HOME_OFFERS = Object.freeze([]);
     a sold rung pays has a live reader. */
 export const HELD_HOME_ROOMS = Object.freeze(['trophy', 'shrine', 'kitchen', 'forge', 'library', 'workshop']);
 
-/** PROPERTY_TIERS[i] is property tier i. `rooms` are the rooms tier i first opens. */
+/** LEVER (econ.house-block-off): what a house of each size takes off every bought hunting block of the account, in permille of its price
+    (12-targets 37; src/core/wage.js houseBlockPrice; the server's twin is hr_property_perks, 1596-house-hunting-blocks.sql). At most 250: the
+    block stays inside its 1.5 to 2.5 hours of wage. */
+const HOUSE_BLOCK_OFF_PM = Object.freeze([0, 0, 100, 150, 200, 250]);
+
+/** PROPERTY_TIERS[i] is property tier i. `rooms` are the rooms tier i first opens, `blockOffPm` the lever's row above. */
 export const PROPERTY_TIERS = Object.freeze([
   {
     "id": "camp",
     "step": 1,
     "name": "Cottage",
     "plots": 2,
+    "blockOffPm": HOUSE_BLOCK_OFF_PM[0],
     "rooms": []
   },
   {
@@ -76,6 +82,7 @@ export const PROPERTY_TIERS = Object.freeze([
     "step": 1,
     "name": "House",
     "plots": 4,
+    "blockOffPm": HOUSE_BLOCK_OFF_PM[1],
     "rooms": [
       "kitchen",
       "garden"
@@ -86,6 +93,7 @@ export const PROPERTY_TIERS = Object.freeze([
     "step": 10,
     "name": "Farmstead",
     "plots": 6,
+    "blockOffPm": HOUSE_BLOCK_OFF_PM[2],
     "rooms": [
       "workshop",
       "cellar",
@@ -97,6 +105,7 @@ export const PROPERTY_TIERS = Object.freeze([
     "step": 30,
     "name": "Manor",
     "plots": 8,
+    "blockOffPm": HOUSE_BLOCK_OFF_PM[3],
     "rooms": [
       "library"
     ]
@@ -106,6 +115,7 @@ export const PROPERTY_TIERS = Object.freeze([
     "step": 55,
     "name": "Keep",
     "plots": 10,
+    "blockOffPm": HOUSE_BLOCK_OFF_PM[4],
     "rooms": [
       "shrine",
       "trophy"
@@ -116,6 +126,7 @@ export const PROPERTY_TIERS = Object.freeze([
     "step": 90,
     "name": "Castle",
     "plots": 12,
+    "blockOffPm": HOUSE_BLOCK_OFF_PM[5],
     "rooms": []
   }
 ]);

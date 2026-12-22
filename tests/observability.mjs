@@ -88,7 +88,7 @@ import { gunzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
-import { pinFonts } from './_test-fonts.mjs';
+import { pinFonts, pinnedTokens } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { harnessFail, judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
@@ -197,6 +197,11 @@ async function page(browser, base, o) {
   });
   await pg.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
   await pinFonts(pg);
+  /* ...and the pinned tokens.css is this tree's, never hearthrise.net's: pinFonts' route fetches the URL the page asked for, which here is the
+     production origin (the live site's sheet on GitHub; refused where the network is closed, and then load-shell.js asks for the lost sheet
+     again every 2.5 s, a head that never stops changing, so no click on the page was ever dead: OB-13). Registered later, so it wins. */
+  await pg.route('**/src/styles/tokens.css*', (r) => pinnedTokens({ fetch: () => r.fetch({ url: base + new URL(r.request().url()).pathname }),
+    fulfill: (o) => r.fulfill(o), abort: (e) => r.abort(e) }));
   await pg.route(SENTRY, (r) => { seen.sentry.push(r.request().postData() || ''); return r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }); });
   await pg.route(POSTHOG, (r) => {
     const req = r.request();

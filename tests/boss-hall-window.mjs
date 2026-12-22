@@ -59,6 +59,10 @@ async function checks(overrides) {
       const P = await import(hrefOf('/boss-hall-pane.js').href);
       const { MONSTERS } = await import(hrefOf('/data/monsters.js').href);
       MONSTERS[named] = namedRow;
+      /* the fixture's key, the Goblin Totem, left every drop table in the junk cut (src/data/retired-drops.js): the Goblin's row carries it
+         here, so BH-1's line still reads the monster whose drops name the key (run 50818132047) */
+      const goblinDrops = MONSTERS.goblin.drops;
+      MONSTERS.goblin.drops = goblinDrops.concat([{ id: hall.key, ch: 0.01 }]);
       const king = MONSTERS.rat_king_called;
       const keep = king.phases;
       king.phases = Object.assign({}, keep, { hasten: { spell: 'squeal', cdPm: 500 } });
@@ -229,7 +233,7 @@ async function checks(overrides) {
         P.actHall(np.ctx, 'hall-warn', () => P.patchHall(np.det, np.ctx, np.vv, np.h), run);
         daily.noneWarn = np.read();
         return { bars, panes, sentAfterWarn, warned, calls: calls.slice(0, before), runs: runs.slice(0, 1), partyWarn, daily, krellTable };
-      } finally { king.phases = keep; delete MONSTERS[named]; }
+      } finally { king.phases = keep; delete MONSTERS[named]; MONSTERS.goblin.drops = goblinDrops; }
     }, { named: NAMED, namedRow: ROWS[NAMED], hall: { ...HALL_ROW } });
     const b = r.bars;
     /* BH-3 */

@@ -15,7 +15,7 @@
 //   resistPm { element }       less damage from one element (combat.js equipmentStats -> elements.js resistProfile, capped at 40%)
 //   steadyPm                   a share off every blow (combat.js equipmentStats -> mitigation.js steadyPmOf, the cape's field)
 // One attribute for each slot and weight, the same kind at every tier, so a player learns it once (CATACOMB_ATTRS). Sizes follow the
-// special-attribute catalogue's at that tier (lane/d-special-attributes: + the style's skill 2 to tier 4 and 3 from tier 5, 10% of an
+// special-attribute catalogue's at that tier (lane/d-special-attributes: + the style's skill 2 to tier 4 and 3 from tier 5, 6.5% of an
 // element); the plate boots' steady is this file's (CONFLICTS 2026-11-16: one table should hold it). MEASURED, not assumed
 // (tools/balance-sim/catacomb-armor.mjs): the design's +1 Defense plate helm beat the NEXT tier's helm on damage taken at 30, 60 and 88
 // (a Defense level is worth more than a tier of helm armor), so the plate helm carries the plate wearer's +Melee instead. Past Platinum a key's
@@ -47,10 +47,10 @@ export const WING_LEAN = Object.freeze({
 export const CATACOMB_ATTRS = Object.freeze({
   'helmet:plate': Object.freeze({ field: 'meleePlus', size: Object.freeze({ 2: 2, 4: 2, 6: 3, 7: 3 }), say: 'Your Melee counts as {n} higher while you wear it.' }),
   'helmet:leather': Object.freeze({ field: 'rangedPlus', size: Object.freeze({ 2: 2, 4: 2, 6: 3, 7: 3 }), say: 'Your Ranged counts as {n} higher while you wear it.' }),
-  'helmet:cloth': Object.freeze({ field: 'resistPm', element: 'ember', size: Object.freeze({ 2: 100, 4: 100, 6: 100, 7: 100 }), say: 'You take {n}% less fire damage.' }),
+  'helmet:cloth': Object.freeze({ field: 'resistPm', element: 'ember', size: Object.freeze({ 2: 65, 4: 65, 6: 65, 7: 65 }), say: 'You take {n}% less fire damage.' }),
   'boots:plate': Object.freeze({ field: 'steadyPm', size: Object.freeze({ 2: 10, 4: 15, 6: 20, 7: 30 }), say: 'Every hit on you does {n}% less damage.' }),
-  'boots:leather': Object.freeze({ field: 'resistPm', element: 'poison', size: Object.freeze({ 2: 100, 4: 100, 6: 100, 7: 100 }), say: 'You take {n}% less poison damage.' }),
-  'boots:cloth': Object.freeze({ field: 'resistPm', element: 'frost', size: Object.freeze({ 2: 100, 4: 100, 6: 100, 7: 100 }), say: 'You take {n}% less ice damage.' }),
+  'boots:leather': Object.freeze({ field: 'resistPm', element: 'poison', size: Object.freeze({ 2: 65, 4: 65, 6: 65, 7: 65 }), say: 'You take {n}% less poison damage.' }),
+  'boots:cloth': Object.freeze({ field: 'resistPm', element: 'frost', size: Object.freeze({ 2: 65, 4: 65, 6: 65, 7: 65 }), say: 'You take {n}% less ice damage.' }),
 });
 
 const p = (id, key, slot, weight, twin, name, line) => Object.freeze({ id, key, slot, weight, twin, name, line });

@@ -96,11 +96,8 @@ try {
   if (shots) await a.shot('create-picked');
 
   /* ── CW-3 ── */
-  /* A NEW HERO LANDS HUNTING (src/app/first-hunt.js). This walk is a town walk (CW-6 needs the body in town, CW-10 enters the hunt
-     itself), so the page's two first-hunt calls are refused here exactly as local-world's createHero does by default. Without it the
-     hero hunted from creation: no town body for the second account to see (CW-6), and a level gained mid-walk moved the per-level
-     price under the button (CW-9/CW-10 "Prices changed" or a charge). */
-  const FIRST = /\/rest\/v1\/rpc\/(hr_hunt_enter|hr_tally_accept)(\?|$)/;
+  /* The task a new hero's first entry takes (src/app/first-entry.js) is refused here, exactly as local-world's createHero does by default. */
+  const FIRST = /\/rest\/v1\/rpc\/hr_tally_accept(\?|$)/;
   const refuseFirst = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
   await page.route(FIRST, refuseFirst);
   await page.fill('.hero-name', 'Marlow');

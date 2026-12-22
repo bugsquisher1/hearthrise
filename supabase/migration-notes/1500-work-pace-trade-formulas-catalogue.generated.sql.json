@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-ijmntn, 2026-12-22; 09-crafting 4.19; for the release after v0.3.36): the trades catalogue whole, 1433's rows and numbers unchanged; hr_trade_job_bound admits a work pace up to 1200 permille (a top-tier workbench) where it held it at 1000. Every live caller passes 1000, so nothing changes until 1502's switch is lit. After 1433 (and 1470/1471 if they ship). EDGE-ORDER: either (the edge imports src/core/trades.js; its payload hash moves with the new exports, no engine number does)."
+}

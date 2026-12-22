@@ -15,6 +15,7 @@ export const HEROES = {
   title_ready_free: '{name}: nowy tytuł {title}. Odbierzesz go za darmo.',
   title_ready_more: '{name}: nowy tytuł {title} i jeszcze {count} [inny|inne|innych].',
   title_ready_heroes: 'Nowe tytuły czekają na {count} [bohatera|bohaterów|bohaterów].',
+  crops_ready: '{count} [grządka gotowa|grządki gotowe|grządek gotowych] do zbioru',
   slot_name: 'Bohater {n}',
   icons_head: 'Co otwierają ikony',
   character_list: 'Lista bohaterów',

@@ -1248,6 +1248,81 @@
         "bytes": 4059168,
         "on": "2026-12-20",
         "why": "v0.3.34: the faster trade curve's rule in src/core, which the edge ships with the trades module"
+      },
+      {
+        "bytes": 4082875,
+        "on": "2026-12-20",
+        "why": "v0.3.35: Fine pieces, eighteen Traits and the banded armor in the item and drop tables the engine reads, and the kept stamina"
+      },
+      {
+        "bytes": 4109827,
+        "on": "2026-12-21",
+        "why": "v0.3.36 server set on lane/v0336: the junk cut's meats and early imbuements in the item, trade and imbue tables (+4.2 KB), the ground caches in the item and drop tables (+10.3 KB), the Tower's first-gold rows and chest odds (+1.0 KB), Temper's first_at (+0.4 KB), and Wanted orders' five market verbs in market.js, request.js, intents.js and index.ts (+11.0 KB), measured per merge"
+      },
+      {
+        "bytes": 4110030,
+        "on": "2026-12-21",
+        "why": "practice-sell-1gp on lane/v0336: the practice kit, Practice Wraps and Oak Practice Blade at value 1 in items.js and fists.js, which the edge's vendorPriceOf reads (+203 B)"
+      },
+      {
+        "bytes": 4110439,
+        "on": "2026-12-21",
+        "why": "ammo-clear on lane/v0336: supply-basics.js AMMO_SHEAF/sheafOf (iron ammo gives more shots a buy) and the one-pass picked-ammo order in conditions.js, Tyler 2026-12-20 (+409 B)"
+      },
+      {
+        "bytes": 4111966,
+        "on": "2026-12-22",
+        "why": "talent fixes 30a10d583: Bleed strength read on scaled grounds, crit reacts (Open Wounds, Butcher) in core/hunt amount/damage/status + truer talent tips in data/talents.js (owner approved 2026-12-22)"
+      },
+      {
+        "bytes": 4112168,
+        "on": "2026-12-22",
+        "why": "Pinning Frost breaks armor, Single Dose hits harder and sooner, Hard Freeze silences: three option rows and one reaction"
+      },
+      {
+        "bytes": 4113213,
+        "on": "2026-12-22",
+        "why": "lane/talents-anywhere-path merged on set/v0.3.37 +1045 B: core/talents.js roadsFor walks a weapon's own countries first (sword Flame Strike and Parry before Turning Blow) with a Level-1 road check; the engine walks it at every boundary"
+      },
+      {
+        "bytes": 4113617,
+        "on": "2026-12-22",
+        "why": "the Rares browse passes a Trait and a lowest rank (market.js, request.js; 1550-market-trait-filter.sql)"
+      },
+      {
+        "bytes": 4117187,
+        "on": "2026-12-22",
+        "why": "the nine trade tools and their haft (09 4.19): ten items with their descriptions and ten job recipes in the shared data the engine loads"
+      },
+      {
+        "bytes": 4139027,
+        "on": "2026-12-22",
+        "why": "the talent build test: talent-test.js, core/practice-run.js and core/hunt/practice.js (claude/project-thread-8uknw7, S-177)"
+      },
+      {
+        "bytes": 4145143,
+        "on": "2026-12-22",
+        "why": "set/v0.3.37 merge: armor and mana fixes (+5,895 B, AMOUNT.cutSteps, capes, protection) raised on claude/project-thread-0syooh from an older base; their raise and the talent-test raise (practice.js) did not add"
+      },
+      {
+        "bytes": 4147847,
+        "on": "2026-12-22",
+        "why": "set/v0.3.38: featured weekends (+2,699 B, live find windows in core) on top of the v0.3.37 armor and talent-test raises"
+      },
+      {
+        "bytes": 4148229,
+        "on": "2026-12-22",
+        "why": "set/v0.3.38: playing with a friend (combat-sim shared Cellar end at Level 5, carry-on into a friend's hero) on top of weekends"
+      },
+      {
+        "bytes": 4148523,
+        "on": "2026-12-22",
+        "why": "merge: weekends + friend play + mounts with new-player part 2 (Wickstead danger.js) and v0.3.37 reds fixes (talent-test rewardSwing move)"
+      },
+      {
+        "bytes": 4153654,
+        "on": "2026-12-22",
+        "why": "the Level 15 rings and earrings (journeyman-pieces.js, their gear stats), which the settle reads off a worn hero, and the house's block discount in homestead-tiers.js"
       }
     ]
   }

@@ -19,6 +19,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { refusalWords } from '../intent-words.js';
 import { huntName } from '../../session/party-sections.js';
+import { skillName } from '../widgets/bits.js';
+import { lowerFirst } from '../../render/format.js';
 import { menuProvidersOf } from '../menu-providers.js';
 import { entriesFor, markPlayer, playerTargetOf } from '../context-menu.js';
 import { blocksHtml, patchBlocks, actBlocks } from './block-list.js';
@@ -28,12 +30,19 @@ import { t } from '../../render/player-text.js';
 import '../../data/text/late/clan.js';
 import { linkOf, linkUrl, setQuiet } from '../../social/friend-link.js';
 
+const upperFirst = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const STATE = new WeakMap();
 const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = { pending: false, msg: '', asked: false, link: null, linkAsked: false, linkFailed: false, copied: false }; STATE.set(body, s); } return s; };
 
-/** What a friend is doing, in words. Pure. */
+/** What a friend is doing, in words. Pure. A hero that hunts or works with its player away says what it does, never "Offline"
+    (WORKING-HEROES, Tyler 2026-12-20: "these characters are mining why are they showing offline?"). */
 export function doingWords(f) {
-  const where = f.doing && f.doing.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(f.doing.hunt) }) : f.doing ? t('social.in_town') : '';
+  const d = f.doing;
+  const at = d && d.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(d.hunt) })
+    : d && d.kind === 'working' && d.trade ? lowerFirst(skillName(d.trade)) : '';
+  const busy = at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at;   // another of the account's heroes is at it (1586-friend-main-hero.sql)
+  if (!f.online && busy) return upperFirst(busy);
+  const where = busy || (d ? t('social.in_town') : '');
   return (f.online ? t('social.online') : t('social.offline')) + (where ? ', ' + where : '');
 }
 
@@ -51,7 +60,7 @@ export function renderFriends() {
     + '<label class="hf-quiet"><input type="checkbox" data-hs-act="quiet"> ' + esc(t('clan.quiet_label')) + '</label><p class="hf-explain hf-quiet-why">' + esc(t('clan.quiet_hint')) + '</p></div>';
 }
 
-/* A row names ONE hero (the server's person: the account's current character and its slot). The name, the menu's
+/* A row names ONE hero (the server's person: the account's first hero and its slot, 1586-friend-main-hero.sql). The name, the menu's
    target and its slot are patched on every paint, so a rename or a switch of heroes shows at the next read. */
 const target = (p) => ({ kind: 'player', id: p.id, name: p.name, slot: Number.isInteger(p.slot) ? p.slot : null });
 function patchPerson(el, p) {

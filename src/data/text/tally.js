@@ -18,6 +18,7 @@ export const TALLY_TEXT = Object.freeze({
   say_done_town: 'That\'s all {count}. Let me get your pay.',
   say_done_bag: 'That\'s all {count}, but your bag\'s full. Make room and I\'ll pay you.',
   say_paid: 'There you go, {gold} gold and {pick}. Want another?',
+  say_paid_cache: 'There you go, {gold} gold, {pick} and {cache}. Want another task?',
   say_capped: 'That\'s {n} today, and {n}\'s all I pay for. Bring the {label} back tomorrow.',
   say_capped_none: 'That\'s {n} today, and {n}\'s all I pay for. Come back tomorrow.',
   /* a held task on a ground the hero has outgrown, let go at the town visit (1133-tally-outgrown.sql; QA pass 16: the crier kept waiting) */
@@ -37,6 +38,11 @@ export const TALLY_TEXT = Object.freeze({
 
   /* A held task's entry: what she pays for it (her board's own line), and a done one's next step. */
   get: 'Reward: {gold} and {pick}',
+  /* THE DAILY CACHE (1555-tally-daily-board.sql): a task whose ground pays its sealed cache today; one a hero a day */
+  get_cache: 'Reward: {gold}, {pick} and {cache}',
+  cache_open: 'Daily Cache: Available',
+  cache_claimed: 'Daily Cache: Claimed',
+  cache_why: 'Only the first cache task you finish each day pays its cache.',
   /* {items} the pieces two of her tasks pay (tally.js onceWords) */
   once: 'She gives each of these once, for the first task you finish: {items}.',
   done_hunting: 'Done. Collect in town.',
@@ -62,6 +68,9 @@ export const TALLY_TEXT = Object.freeze({
   board_level: 'Level {level}',
   /* how long a task's count is to hunt at its ground's floor, "1 h" or "5 m" (tally.js rowLevelParts), alone ("1.5–2.5 h") and in a party of four ("30 m"), each its own piece */
   /* on every board row while her day's pay is used up: a task taken now is paid after the reset (critic 1 F8) */
+  /* the tasks this hero holds already take today's last pay, or all but one (tally.js takeWhyOf) */
+  board_spent: 'You\'ve taken today\'s {n} paid tasks. Tamsin pays for a new one after the daily reset.',
+  board_last: 'She pays for one more task today.',
   board_after_reset: 'Tamsin is done paying for today. Take a task now and she pays after the reset.',
   /* a task far above the hero's Level (hunt-list.js FAR_UNDER_LEVELS, as the Hunts list says it): the row says so and Take asks once (critic 1 F21) */
   board_far: 'Far above your Level',
@@ -108,6 +117,7 @@ export const TALLY_TEXT = Object.freeze({
   /* HER BOARD'S PAID LIST (windows/tally.js): what she paid this hero over the last day, a task a row: {task}, {gold}, {pick} */
   head_paid: 'Paid',
   paid_row: '{task}: {gold} and {pick}',
+  paid_row_cache: '{task}: {gold}, {pick} and {cache}',
   taking: 'Taking it…',
   giving_up: 'Giving it up…',
   saving: 'Saving…',

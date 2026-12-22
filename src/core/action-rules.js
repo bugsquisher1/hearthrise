@@ -288,7 +288,7 @@ const END_CHECKS = Object.freeze({
      (combat-sim.js cascadeFrom); a flag of the span, never stored. */
   party_member_died: (hs) => hs.partyEnd === 'died' && hs.died !== true,
   party_member_left: (hs) => hs.partyEnd === 'left' && hs.died !== true,
-  /* OUTGROWN: the hero's Level at this boundary stands at its ground's endsAtLevel (hunt-grounds.js) or over; both working values of
+  /* OUTGROWN: the lowest Level in the hero's party at this boundary (alone, its own) stands at its ground's endsAtLevel (hunt-grounds.js) or over; both working values of
      the span, set by combat-sim.js readLevels, never stored. */
   outgrown: (hs) => Number.isInteger(hs.endsAtLevel) && Number.isInteger(hs.levelNow) && hs.levelNow >= hs.endsAtLevel,
   heals_out: (hs) => essentialOut(hs, 'heal'),

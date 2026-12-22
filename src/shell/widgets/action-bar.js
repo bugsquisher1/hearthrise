@@ -411,8 +411,20 @@ function renameSet(ctx, el, ev, hit) {
   return true;
 }
 
-function openOn(ctx, i) {
-  openSlot(ctx.character, i);
+/* THE AMMO SOCKET'S PRESS (vitals-hub.js patchAmmo; Tyler 2026-12-20): the hero's ammo slot, the first ammo slot on the bar with no
+   condition (the pick that fires when no rule holds), else any ammo slot, else the next empty slot opened as an ammo pick. */
+function ammoSlotOf(s) {
+  const at = (ok) => s.slots.findIndex((x) => x && !x.empty && x.action.type === 'attack_with_item' && ok(x));
+  const plain = at((x) => !(x.conditions || []).length);
+  if (plain >= 0) return plain;
+  const any = at(() => true);
+  if (any >= 0) return any;
+  const e = Array.from({ length: SLOTS }, (_, i) => s.slots[i]).findIndex((x) => !x || x.empty);
+  return e >= 0 ? e : null;
+}
+
+function openOn(ctx, i, kind) {
+  openSlot(ctx.character, i, kind);
   resetConfigureView(ctx.character);
   ctx.show('configure-action');
   ctx.refresh('configure-action');
@@ -438,6 +450,12 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   if (action === 'set-rename-key') return renameSet(ctx, el, ev, hit);
   if (action === 'slot-page' && ev.type === 'click') { pageSlots(el); return; }
   if (action === 'setups' && ev.type === 'click') { ctx.show('hunt-prep'); return; }
+  if (action === 'ammo' && ev.type === 'click') {
+    const s = settingsOf(ctx.character);
+    const i = s ? ammoSlotOf(s) : null;
+    if (i !== null) openOn(ctx, i, 'ammo');
+    return;
+  }
   /* the door to Settings > Effects: the one Settings window on its own tab (window-manager.js openTab) */
   if (action === 'effects' && ev.type === 'click') { ctx.wm.openTab('settings', 'effects'); return; }
   if (action.startsWith('stam-')) { actStaminaBuy(ctx, el, action, ev, () => renderActionBar.patch(el, ctx)); return; }

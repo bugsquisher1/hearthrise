@@ -49,6 +49,12 @@ export const GLOSSARY_TEXT = Object.freeze({
   /* the hall and the town */
   word_inner_flame: 'Luck',
   tip_inner_flame: 'Your account\'s bonus to rare drops. Burn Remains at the Great Hearth to raise it, and hunting slowly uses it up.',
+  word_imbuement: 'Imbuement',
+  tip_imbuement: 'A bonus you add to gear you\'re wearing, and it lasts for a set number of hunting hours. Make one in Jobs under Artificing, then add it from your bag in town.',
+  word_monster_kind: 'Monster kinds',
+  tip_monster_kind: 'Brutes hit your front row hard and Swarms come in packs. Shooters and Casters hit your back row, Stalkers go for your weakest hero, and Warders heal the other monsters.',
+  word_carry_over: 'Carry over',
+  tip_carry_over: 'Moves the Traits from an old Rare onto a better piece for the same slot. It costs gold and a few monster parts from the hunting ground the Trait comes from.',
   word_remains: 'Remains',
   tip_remains: 'Bones, claws and dust from monsters. Burn them at the Great Hearth for luck.',
   word_stoke: 'Auto-burn',

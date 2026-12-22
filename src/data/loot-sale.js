@@ -20,6 +20,7 @@
 // PURE ESM, dual-runtime (the edge prices every sale with it). Data only.
 // ════════════════════════════════════════════════════════════════════════
 
+import { RETIRED_SALE_PM } from './retired-drops.js';
 import { OPEN_GROUNDS, OPEN_HALL_GROUNDS } from './hunt-grounds.js';
 import { MONSTERS } from './monsters.js';
 import { GROUND_GP_FIT } from './balance-sheet.js';
@@ -51,7 +52,7 @@ export function saleFitPm(grounds = { ...OPEN_GROUNDS, ...OPEN_HALL_GROUNDS }, m
       if (d && typeof d.id === 'string') best[d.id] = Math.max(best[d.id] || 0, pm);
     }
   }
-  const out = Object.create(null);
+  const out = Object.assign(Object.create(null), RETIRED_SALE_PM);
   for (const [id, pm] of Object.entries(best)) if (pm < 1000 && !produced.has(id)) out[id] = pm;
   return Object.freeze(out);
 }

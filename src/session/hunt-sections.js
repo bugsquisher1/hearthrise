@@ -441,7 +441,8 @@ const bestOf = (b) => (isObj(b) && int(b.xp_h) !== null && int(b.balance_h) !== 
 /**
  * `hunt_bests` (hr_hunt_bests_view): THIS hero's best XP per hour and best balance per hour on each
  * ground, solo and party apart, from its finished hunts of at least `min_ms` (each figure its own best).
- * { minMs, grounds: { [hunt]: { solo: {xpH, balanceH}|null, party: ...|null } } }, or null (nothing sent).
+ * `latest`: the newest ended hunt, while it is the one that beat an older best (1532): { session, hunt, xpH, prev }, else null.
+ * { minMs, grounds: { [hunt]: { solo: {xpH, balanceH}|null, party: ...|null } }, latest }, or null (nothing sent).
  */
 export function huntBestsOf(cs) {
   const b = section(cs, 'hunt_bests');
@@ -452,7 +453,9 @@ export function huntBestsOf(cs) {
       if (str(hunt) && isObj(m)) grounds[hunt] = { solo: bestOf(m.solo), party: bestOf(m.party) };
     }
   }
-  return { minMs: b.min_ms, grounds };
+  const l = b.latest;
+  return { minMs: b.min_ms, grounds,
+    latest: isObj(l) && str(l.session) && str(l.hunt) && int(l.xp_h) !== null && int(l.prev) !== null ? { session: l.session, hunt: l.hunt, xpH: l.xp_h, prev: l.prev } : null };
 }
 
 /**

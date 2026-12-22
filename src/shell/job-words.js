@@ -9,6 +9,7 @@
 //   jobHolders(cs, peers, party) the own heroes whose jobs hold that press, this one first: Hunts' one press stops them
 //   leaderJobHolds(cs, peers, block) a door's off line is a member's party at a job: Leave party stands beside it
 //   pressJobBlock(cs, peers, party)  the one a press meets: a party's start partyJobBlock's, a press that walks this hero alone jobBlock's
+//   jobHoldWords(cs)         what a job costs this hero before it starts: it can't hunt, nor can its party; or ''
 //   startJobBlock(cs)        why this hero can start no job: it hunts, trains, fuels the Great Hearth, or ''
 //   shutWords(cs, r)         why a Jobs row is shut, in the server's own numbers; shortOf the material it lacks, with where to get it
 //   jobRefusal(r, cs)        a refused press's words, or null (the shared table then says it)
@@ -18,7 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { openJobOf } from '../session/trade-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
-import { nameOf, goldOf } from '../session/item-sections.js';
+import { nameOf, goldOf, bagOf } from '../session/item-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { TRADES } from '../data/trades.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from '../data/danger.js';
@@ -27,6 +28,8 @@ import { whole, gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { wherePlaces } from './item-lore.js';
+/* an imbuement's job says what it will do (work-jobs.js reads a job's words here) */
+export { imbueJobLine } from './imbue-words.js';
 import { dropHuntsOf } from './hunt-ground-facts.js';
 import { busyWords } from './training-words.js';
 
@@ -115,6 +118,15 @@ export function pressJobBlock(cs, peers, party) {
   return party ? partyJobBlock(cs, peers) : jobBlock(cs);
 }
 
+/** WHAT A JOB COSTS BEFORE IT STARTS (playtest loop 11: "jobs and hunts exclude each other; nothing told me before I started"): this hero can't
+    hunt while it runs, and its party can't start without it. It stands while the job runs too, so the list under it never moves; '' while none
+    can start. Pure. */
+export function jobHoldWords(cs) {
+  if (startJobBlock(cs)) return '';
+  const name = nameOf(cs) || t('away.your_hero'), party = partyMembershipOf(cs);
+  return t(party && party.seats.length > 1 ? 'work.job_holds_party' : 'work.job_holds', { name });
+}
+
 /** Why this hero can start no job now, or ''. */
 export function startJobBlock(cs) {
   const h = huntOf(cs);
@@ -160,9 +172,23 @@ export function shortOf(r, held) {
   if (!r.quote || r.quote.ok || r.quote.error !== 'short_inputs') return null;
   for (const [id, n] of Object.entries(r.inputs)) {
     const have = held[id] || 0;
-    if (have < n) return { head: t('work.job_short_of', { need: whole(n), item: itemNameFor(id, n), have: whole(have) }), places: wherePlaces(id).slice(0, 1) };
+    if (have < n) return { head: t('work.job_short_of', { need: whole(n), item: itemNameFor(id, n), have: whole(have) }), places: wherePlaces(id).slice(0, 1), item: id, lack: n - have };
   }
   return null;
+}
+
+/**
+ * THE HERO WHO HOLDS WHAT A SHORT ROW LACKS (playtest loop 6: a job said "have 0" while a recruit's bag held the stack, and the player went bag by
+ * bag): the account's other hero in town whose bag holds enough of it, the most first, or null. A job reads this hero's bag and Storage, so the
+ * press beside it puts that stack in Storage. Pure over the sections. @returns {{slot:number, name:string, qty:number, item:string}|null}
+ */
+export function holderOf(peers, cs, short) {
+  if (!short || !Array.isArray(peers)) return null;
+  const has = peers.filter((o) => o && o !== cs && !(huntOf(o) && !huntOf(o).ended)).map((o) => {
+    const r = (bagOf(o) || []).find((x) => x.id === short.item);
+    return { slot: o.slot, name: nameOf(o) || '', qty: r ? r.qty : 0, item: short.item };
+  }).filter((h) => h.name && h.qty >= short.lack);
+  return has.sort((a, b) => b.qty - a.qty || a.slot - b.slot)[0] || null;
 }
 
 /** Why a row is shut, in the server's own words and numbers ('' when its quote is open and the purse pays it). */

@@ -31,7 +31,7 @@ export { renderHeroCreate } from './hero-create.js';
 /* an account set to be deleted signs in to its way back (1322-account-privacy.sql): the screen and its one ask */
 export { renderAccountLeaving } from './account-leaving.js';
 export { keepAccount } from '../session/account-privacy.js';
-export { firstHuntWithin } from './first-hunt.js';
+export { firstTaskWithin } from './first-entry.js';
 export { finishRecruits } from './party-unit.js';
 export { askWords, fullWords } from './slot-offer.js';
 export { characterListHtml, loadingCardHtml } from './character-list.js';

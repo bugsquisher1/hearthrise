@@ -45,14 +45,14 @@ export function staminaLines(p, session, hero, ownSeat) {
 
 /** ONE PICK, ONE WARNING (QA pass 14 sweep: the server writes a `ground_warn` notice to EACH hero under the ground's floor, so three own heroes
     read three lines for one pick): for notice `n` of hero `cs`, every open own hero holding the same warning (who, ground, Risk), in slot order,
-    named by `who`, and the key alerts.js fire folds the party's line by (`party`, `seat`); null for any other notice or a hero in no party. Pure. */
+    named by `who` (a new leader or a friend's Carry on is said to every hero of the party too, 1587 and 1588), and the key alerts.js fire folds the party's line by (`party`, `seat`); null for any other notice or a hero in no party. Pure. */
 export function warnedOf(account, cs, n, who) {
   if (n.kind === 'room') return steppedOutOf(account, cs, n, who);
-  const p = n.kind === 'ground_warn' ? partyMembershipOf(cs) : null;
+  const p = n.kind === 'ground_warn' || n.kind === 'led' || n.kind === 'brought' ? partyMembershipOf(cs) : null;
   if (!p) return null;
-  const same = (m) => m.kind === 'ground_warn' && m.who === n.who && m.hunt === n.hunt && m.risk === n.risk;
+  const same = (m) => m.kind === n.kind && m.who === n.who && m.hunt === n.hunt && m.risk === n.risk;
   const heroes = account.characters().filter((o) => o === cs || (noticesOf(o) || []).some(same)).sort((a, b) => a.slot - b.slot);
-  return { names: andWords(heroes.map(who)), party: p.id, seat: 'warn:' + n.who + ':' + n.hunt + ':' + n.risk };
+  return { names: andWords(heroes.map(who)), party: p.id, seat: (n.kind === 'ground_warn' ? 'warn' : n.kind) + ':' + n.who + ':' + n.hunt + ':' + n.risk };
 }
 
 /** ONE JOIN, ONE LINE (friends flow 2026-12-13: two heroes stepped out for a friend read two lines): for a `room` notice of hero `cs`, the own

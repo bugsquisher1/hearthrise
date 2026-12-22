@@ -84,7 +84,11 @@ async function pure(base) {
     ok('MPC-1', !!body('market_pieces', {}), 'market_pieces refuses an unfiltered first page');
     const pb = body('market_pieces', { slot: 'helmet', rarity: 'very_rare', after: CURSOR, limit: 25 });
     ok('MPC-1', pb && same(pb.market, { slot: 'helmet', rarity: 'very_rare', after: CURSOR, limit: 25 }), 'market_pieces drops a filter or the cursor: ' + JSON.stringify(pb));
+    const pt = body('market_pieces', { slot: 'helmet', trait: 'last_file', min_rank: 2 });
+    ok('MPC-1', pt && same(pt.market, { slot: 'helmet', trait: 'last_file', min_rank: 2 }), 'market_pieces drops the Trait or its rank: ' + JSON.stringify(pt));
     for (const [why, verb, m] of [
+      ['a Trait that is no id', 'market_pieces', { trait: 'Last File' }],
+      ['a rank of nothing', 'market_pieces', { trait: 'last_file', min_rank: 0 }],
       ['a piece that is no id', 'market_piece_list', { piece: 'steel_helm', ask: 30000 }],
       ['no ask', 'market_piece_list', { piece: HELM }],
       ['a zero ask', 'market_piece_list', { piece: HELM, ask: 0 }],

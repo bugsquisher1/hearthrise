@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Rare opening, 2026-12-22; owner: \"default it by letting them open them, and they stack up in a single square, or they can opt to auto open\"): trait_pieces.unopened and company_plans.rares_auto_open, two triggers on trait_pieces, hr_trait_pieces_view restated from 1267-piece-give.sql (md5-pinned), new verbs hr_piece_open and hr_piece_auto_open. ON THE PRE-EA SECURITY LIST (13-security-list.md S-143). After 1267 and 1490. EDGE-ORDER: either (no edge change). CLIENT: this file first, then the client; an older client ignores the flag and any use opens the piece."
+}

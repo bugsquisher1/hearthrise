@@ -286,7 +286,9 @@ async function checks(overrides, shots, { arm = null } = {}) {
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-    const s = Object.assign({ env: Object.assign(clone(BASE_ENV), clone(TOWN)), version: 1, calls: [], residue: {}, tower: null, answer: null }, s0);
+    /* the Tower stands beside Havora, its door (TW-13): the player's switch Keep several windows open (src/data/the-path.js STACK_WINDOWS;
+       off by default since Tyler 2026-12-20, one window at a time, which tests/shell-core.mjs W31 plays) */
+    const s = Object.assign({ env: Object.assign(clone(BASE_ENV), clone(TOWN)), version: 1, calls: [], residue: { stackWindows: { on: true, at: 1 } }, tower: null, answer: null }, s0);
     await stub(page, s);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
     return { ctx, page, errors, s, up };
@@ -334,7 +336,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (!v || v.best !== '27' || v.rank !== null || v.next !== 'Bronze Key | Floor 30 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || v.pips !== '1111111000')
           fails.push('TW-2 Best Floor / Next Key read ' + JSON.stringify(v && [v.best, v.rank, v.next, v.pips]));
         /* the gold waiting on the way to the first key (1365): the next landing the hero has not cleared */
-        if (!v || v.first !== 'Floor 30: 5,000 gp') fails.push('TW-2 the first-climb gold reads ' + JSON.stringify(v && v.first));
+        if (!v || v.first !== 'Floor 30: 11,000 gp') fails.push('TW-2 the first-climb gold reads ' + JSON.stringify(v && v.first));
         if (!v || v.starts.join() !== '0,10,20*' || v.optionText.join() !== 'Floor 1,Floor 11,Floor 21') fails.push('TW-2 the Start Floor select reads ' + JSON.stringify(v && [v.starts, v.optionText]));
         if (!v || v.go !== 'on' || v.why || v.startOn !== 'Floor 21') fails.push('TW-2 Enter in town with a listed floor is ' + JSON.stringify(v && [v.go, v.why, v.startOn]));
         /* THE TOWER: a landing every 10th floor to a little past the best, each in its key's metal (Bronze from 10, Silver from 40, the
@@ -385,6 +387,11 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const w = await climbView(page), at = (f) => (w && w.labels.find((l) => l.floor === f)) || {};
         if (!w || w.next !== 'Bronze Key | Floor 40 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || w.pips !== '0000000000' || at(40).tag !== 'Next key' || at(20).tag !== '' || at(20).words !== '20')
           fails.push('TW-2 a best of 16 under a first key at Floor 40 reads ' + JSON.stringify(w && [w.next, w.pips, at(20), at(40)]));
+        /* a landing another hero of the account cleared pays nothing here (1591): the server's `first_paid`, never this hero's best */
+        s.tower = Object.assign(section({ best: 16, checkpoints: [0, 10], from: { bronze: 40, silver: 80 } }), { first_paid: 30 });
+        await replay(page); await openTower(page);
+        const p = await climbView(page);
+        if (!w || w.first !== 'Floor 20: 7,000 gp' || !p || p.first !== 'Floor 40: 15,000 gp') fails.push('TW-2 the first-climb gold of an account paid to Floor 30 reads ' + JSON.stringify([w && w.first, p && p.first]));
       }
       /* YOUR PARTY on the tower at the server's bests; the field (rank, rivals) only when the server sends one */
       s.tower = section({ party: [{ seat: 1, name: 'Mira', floor: 21, outfit: 'ranger' }] });
@@ -1031,7 +1038,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* a popup may open a beat after the card on a slow machine (run 50594901280 read it too early) */
       if (await wait(page, () => !!document.querySelector('[data-hs-win="death"]'), null, 1500)) fails.push('TW-6 the death popup opened for the Tower');
       /* QA pass 15 B: a death on Floor 69 read only "New best": the card's head names how the climb ended, like every end card */
-      if (!got || !/^Knocked out, no XP lost\. Floor 33\b/.test(got.reason)) fails.push('TW-6 the end card\'s head names no end: ' + JSON.stringify(got && got.reason));
+      if (!got || !/^Knocked out, no XP lost\. (Floor 33\b|The monsters on Floor 33 are Level 33, and )/.test(got.reason)) fails.push('TW-6 the end card\'s head names no end: ' + JSON.stringify(got && got.reason));
       /* a fall that cost nothing (QA gate 2026-11-17): no Bless step and no "Defeated" coach, no hunt advice on the top line */
       if (!got || got.steps.includes('bless') || /Defeated/.test(got.next) || /gathering/i.test(got.reason)) fails.push('TW-6 a free fall upsells: ' + JSON.stringify(got && [got.steps, got.next, got.reason]));
       if (shots) { await page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-summary"] .hs-win-body'); if (b) b.scrollTop = 0; }); await page.screenshot({ path: join(shots, 'tower-end-card-desktop-1440x900.png') }); }
@@ -1213,9 +1220,10 @@ async function checks(overrides, shots, { arm = null } = {}) {
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
   ['TW-2 the first-climb gold is never said', 'src/shell/windows/tower.js', "  prop(pay, 'hidden', !first);", "  prop(pay, 'hidden', true);"],
+  ['TW-2 the first-climb gold is offered twice', 'src/shell/windows/tower.js', '(tw.firstPaid === null ? tw.bestFloor : tw.firstPaid)', 'tw.bestFloor'],
   ['TW-6 the end card drops the gold the first landings paid', 'src/shell/tower-words.js', 'if (run && run.firstGold > 0)', 'if (false)'],
   ['TW-2 a seat\'s marker forgets its colors', 'src/shell/windows/tower.js', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)), dye: dyeOf(p.seat) }', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)) }'],
-  ['TW-6 the end card\'s head names no end (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "climb ? [reasonWords(cur, nameOf(cs), null, null), cur.reason === 'died' && out && out.v].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') :", "climb ? '' :"],
+  ['TW-6 the end card\'s head names no end (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') :", "climb ? '' :"],
   ['TW-6 the end card\'s hero forgets its colors', 'src/shell/tower-end-card.js', 'sprite: heroSprite(cs), dye: heroDye(cs) }', 'sprite: heroSprite(cs) }'],
   /* audit 2026-11-29 R-26: a number on the tower or the chest names what it counts */
   ['TW-4 a key slot\'s count names nothing again ("x0")', 'src/shell/windows/tower-chest.js', "t('tower.key_held', { count: whole(k.heldAll) })", "t('tower.count', { count: whole(k.heldAll) })"],

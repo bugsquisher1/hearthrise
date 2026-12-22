@@ -80,7 +80,7 @@ export const COACH = {
   press_touch: 'Przytrzymaj',
   party_own: 'Otwórz Polowania i kliknij {bring}.',
   party_own_at: 'Otwórz Polowania, wybierz łowisko {ground} i kliknij {bring}.',
-  harvest_ready: 'Otwórz Farmę i kliknij Zbierz, potem kliknij Sok z Rzepy.',
+  harvest_ready: 'Zbierz rzepę na Farmie, a potem wyciśnij z niej sok w Pracy.',
   harvest_cook: 'Otwórz Pracę, przejdź do Prac i zacznij pracę: {recipe}.',
   juice_slot: 'Umieść w pustym miejscu: {item}.',
   juice_slot_before: 'Umieść przed miejscem {slot}: {item}.',

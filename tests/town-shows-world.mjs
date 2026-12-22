@@ -8,7 +8,7 @@
 // process's in-memory database only, so the walk starts at the stage the design names (Level 10, 15.7k at hour 10); nothing here touches production. A manual walk
 // (tests/guards-unregistered.json); the rules are mutation-proven in CI by tests/town-shows.mjs and tests/town-crier.mjs.
 //
-//   SW-1  the Havora icon opens the window on the server's quote: Throw Cinnabar: 2,000 gp
+//   SW-1  the Havora icon opens the window on the server's quote: Throw Emberdust: 2,000 gp
 //   SW-2  a press pays the first price, the purse drops from the envelope, the hero walks to the Hearth, the fire swaps to the powder's art, the line is in Local
 //   SW-3  the window re-reads and quotes the next price; after a reload it opens on the color thrown last
 //   SW-4  the Round tab stands a round: fireworks over Hearth Square, a line in System
@@ -60,14 +60,21 @@ try {
   // ── SW-1 ──
   await page.waitForSelector('.hs-launchers [data-hs-group="' + groupOf('havora') + '"]', { timeout: 30000 });
   await pressBar(page, 'havora');
-  const quoted = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Cinnabar: 2,000 gp/);
+  const quoted = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Emberdust: 2,000 gp/);
   step('SW-1 the Havora icon opens the window on the server\'s quote', quoted, await textOf('[data-hs-win="havora"]'));
   await page.waitForTimeout(500);   // the window's own fade
   await p.shot('havora-hearth');
 
+  /* a buy asks first ("Pay 2,000 gp?"): the second press pays */
+  const buy = async (act) => {
+    const at = '[data-hs-win="havora"] [data-hs-act="' + act + '"]';
+    await page.click(at);
+    if (await waitText('[data-hs-win="havora"] .hh-intent-msg', /^Pay [\d,]+ gp\?/, 3000)) await page.click(at);
+  };
+
   // ── SW-2 ──
   const before = await purse();
-  await page.click('[data-hs-win="havora"] [data-hs-act="powder"]');
+  await buy('powder');
   const paid = await waitText('[data-hs-win="havora"] .hh-intent-msg', /Paid 2,000 gp/);
   step('SW-2 a press pays the first price', paid && (await purse()) === before - 2000, JSON.stringify({ msg: await textOf('[data-hs-win="havora"] .hh-intent-msg'), purse: await purse() }));
   const shown = await waitText('[data-hs-win="havora"] .hv-gold', /98,000 gp/);
@@ -78,26 +85,26 @@ try {
   step('SW-2 the square burns the powder, its buyer named', flame[0].f && flame[0].f.flame === 'cinnabar' && flame[0].f.by === 'Marlow', JSON.stringify(flame[0].f));
 
   // ── SW-3 ──
-  const next = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Cinnabar: 4,000 gp/);
+  const next = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Emberdust: 4,000 gp/);
   step('SW-3 the window re-reads and quotes the next price', next, await textOf('[data-hs-win="havora"] [data-hs-act="powder"]'));
   await page.click('[data-hs-win="havora"] [data-show="borax"]');
-  const pick = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Borax: 4,000 gp/, 5000);
+  const pick = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Verdant Ash: 4,000 gp/, 5000);
   step('SW-3 a pick moves the button', pick, await textOf('[data-hs-win="havora"] [data-hs-act="powder"]'));
-  await page.click('[data-hs-win="havora"] [data-hs-act="powder"]');
+  await buy('powder');
   await waitText('[data-hs-win="havora"] .hh-intent-msg', /Paid 4,000 gp/);
   await p.reload();
   await page.waitForSelector('.hs-launchers [data-hs-group="' + groupOf('havora') + '"]', { timeout: 30000 });
   await pressBar(page, 'havora');
-  const remembered = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Borax: 6,000 gp/);
+  const remembered = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Verdant Ash: 6,000 gp/);
   step('SW-3 after a reload it opens on the color thrown last, at the next price', remembered, await textOf('[data-hs-win="havora"] [data-hs-act="powder"]'));
 
   // ── SW-6 ── (the price moves under an open window: another hero of the account bought)
   await sql("insert into public.player_ledger (user_id, slot, kind, intent, gold, meta) values ($1, 0, 'shop', 'town_show:borax:6000', -6000, '{\"probe\":true}'::jsonb)", [uid]);
   const purse6 = await purse();
-  await page.click('[data-hs-win="havora"] [data-hs-act="powder"]');
+  await buy('powder');
   const moved = await waitText('[data-hs-win="havora"] .hh-intent-msg', exactly(sinkRefusal({ verb: 'town_powder', error: 'quote_changed', price: 8000 }, null)));
   step('SW-6 a stale price says so and charges nothing', moved && (await purse()) === purse6, JSON.stringify({ msg: await textOf('[data-hs-win="havora"] .hh-intent-msg'), purse: await purse(), was: purse6 }));
-  const reread = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Borax: 8,000 gp/);
+  const reread = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Verdant Ash: 8,000 gp/);
   step('SW-6 the window shows the new price', reread, await textOf('[data-hs-win="havora"] [data-hs-act="powder"]'));
   await page.waitForTimeout(300);
   await p.shot('havora-hearth-stale');
@@ -106,7 +113,7 @@ try {
   await page.click('[data-hs-win="havora"] [data-tab="round"]');
   const roundWords = await waitText('[data-hs-win="havora"] [data-hs-act="round"]', /Stand a round: 5,000 gp/);
   await p.shot('havora-round');
-  await page.click('[data-hs-win="havora"] [data-hs-act="round"]');
+  await buy('round');
   const roundPaid = await waitText('[data-hs-win="havora"] .hh-intent-msg', /Paid 5,000 gp/);
   step('SW-4 the Round tab stands a round', roundWords && roundPaid, await textOf('[data-hs-win="havora"]'));
   const round = await sql("select public.hr_town_shows_of('town_common') s");
@@ -119,6 +126,11 @@ try {
   await page.waitForTimeout(350);
   await p.shot('round-fireworks-2');
 
+  const cry = async () => {   // asks first, as the powder does
+    await page.click('[data-hs-win="chat"] .hc-cry');
+    if (await waitText('[data-hs-win="chat"] .hc-crier-msg', /^Pay [\d,]+ gp\?/, 3000)) await page.click('[data-hs-win="chat"] .hc-cry');
+  };
+
   // ── SW-5 ──
   await page.keyboard.press('Enter');
   await page.waitForSelector('[data-hs-win="chat"] .hc-field', { timeout: 15000 });
@@ -128,13 +140,13 @@ try {
   step('SW-5 the Town Crier\'s button reads the server\'s price', cryWords, await textOf('[data-hs-win="chat"] .hc-crier'));
   const purse0 = await purse();
   await page.fill('[data-hs-win="chat"] .hc-field', 'see www.example.test for rat tails');
-  await page.click('[data-hs-win="chat"] .hc-cry');
+  await cry();
   const said = await waitText('[data-hs-win="chat"] .hc-crier-msg', exactly(REFUSAL_WORDS.crier_link));
   step('SW-5 a web address is refused in words, charging nothing', said && (await purse()) === purse0, await textOf('[data-hs-win="chat"] .hc-crier-msg'));
   /* the refusal's re-quote is still the Cry press's own ask: press again once it is answered (tests/_press.mjs) */
   step('SW-5 the Cry button is given back after its refusal', await answered(page, '[data-hs-win="chat"] .hc-cry', 30000), await textOf('[data-hs-win="chat"] .hc-crier'));
   await page.fill('[data-hs-win="chat"] .hc-field', 'selling rat tails, ask Marlow');
-  await page.click('[data-hs-win="chat"] .hc-cry');
+  await cry();
   const gone = await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-hs-win="chat"] .hc-line.is-crier')).some((l) => /selling rat tails/.test(l.textContent)), null, { timeout: 15000 }).then(() => true, () => false);
   step('SW-5 a clean line pays and reaches Global with its gold bar', gone && (await purse()) === purse0 - 1000, JSON.stringify({ purse: await purse(), was: purse0, msg: await textOf('[data-hs-win="chat"] .hc-crier-msg') }));
   const nextCry = await waitText('[data-hs-win="chat"] .hc-cry', /Cry it: 2,000 gp/);

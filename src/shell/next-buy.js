@@ -6,6 +6,7 @@
 // (lane/a-next-steps; the designer's handoff, board "2026-11-15 The audit's balance findings" F8 and F12: gear ahead as power):
 //   weapon   the Shop's armory weapon of the hero's family it wears within WEAPON_AHEAD Levels (designer 2026-12-11), covered: gear's, ahead of the rest;
 //            short: on the shelf, so the nearest names it with how much more it needs
+//   perk     a ring or earrings with a perk of the player's choosing (perkRows), covered: after the weapon; short: on the shelf
 //   gear     a Shop piece Equip upgrades would put on (upgrade-plan.js upgradePlan, the one plan every Equip press uses,
 //            over the worn set after the bag's own upgrades go on): a weapon first, then a bare slot, then the cheapest, never one the bag holds. Its weight rule
 //            is the plan's (weightFits, designer ruling 2b of 2026-11-18): a bare slot any weight, a worn piece off the
@@ -42,7 +43,7 @@ import { EQUIP_SLOT_META, EQUIP_SLOTS, expandItemSlot } from '../data/gathering.
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
 import { MATERIAL_TIERS } from '../data/gear-tiers.js';
 import { upgradePlan, preferredWeight, meets, offWeight, weightFits } from './upgrade-plan.js';
-import { wherePlaces } from './item-lore.js';
+import { wherePlaces, perkNames } from './item-lore.js';
 import { itemName } from './widgets/bits.js';
 import { gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
@@ -153,6 +154,25 @@ function weaponRows(o) {
   const w = what(itemName(p.id), price.get(p.id), now ? null : it.reqLv || 1);
   return [{ kind: 'weapon', gold: price.get(p.id), what: w, title: buyLine(w),
     words: gains && p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) }) : '', icon: p.id, place: { kind: 'shop', item: p.id } }];
+}
+
+/* A PERK TO CHOOSE (2026-12-22, src/data/journeyman-pieces.js): the Shop's rings and earrings that each beat what the slot wears and trade off
+   among themselves (upgrade-plan.js `choices`), within WEAPON_AHEAD Levels as the weapon is. Equip upgrades never breaks that tie, so gearBuy never
+   names one; this names the slot and its perks and the player picks. Rings first. None while the bag holds one of them. */
+function perkRows(o) {
+  const level = Number.isInteger(o.level) ? o.level : null;
+  const offers = (o.shop && o.shop.offers ? o.shop.offers : []).filter((x) => x.kind === 'gear' && ITEMS[x.item] && ITEMS[x.item].jewelPerks && Number.isSafeInteger(x.price));
+  if (level === null || !offers.length) return [];
+  const price = new Map(offers.map((x) => [x.item, x.price]));
+  const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: level + WEAPON_AHEAD,
+    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });
+  const open = plan.choices.filter((c) => !c.keeps && c.ids.every((id) => price.has(id) && fitsLevel(ITEMS[id], level)) && !c.ids.some((id) => inBag(o, id)));
+  const c = open.find((x) => ITEMS[x.ids[0]].slot === 'ring') || open[0];
+  if (!c) return [];
+  const id = [...c.ids].sort((a, b) => (price.get(a) - price.get(b)) || (a < b ? -1 : 1))[0], it = ITEMS[id];
+  const w = what(t(it.slot === 'ring' ? 'summary.name_perk_ring' : 'summary.name_perk_earrings'), price.get(id), meets(it, o.skills, level) ? null : it.reqLv);
+  return [{ kind: 'perk', gold: price.get(id), what: w, title: buyLine(w), words: listWords(c.ids.map((x) => itemName(x) + ' (' + perkNames(x) + ')'), 3, 'or'), icon: id,
+    place: { kind: 'shop', item: id } }];
 }
 
 /* Every armor row for a slot, by weight, built once from the catalogue (a new piece's row joins with no code). */
@@ -303,7 +323,7 @@ function ringRows(o) {
 }
 
 /* Every shelf, in the order a tie of one price goes. */
-const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows, bagRows, dummyRows, ringRows, glowRows, workRows, refillRows]);
+const SHELF = Object.freeze([weaponRows, perkRows, roomRows, deedRows, chestRows, bagRows, dummyRows, ringRows, glowRows, workRows, refillRows]);
 
 /* SMALL CHANGE NEVER HOLDS THE LINE (designer 2026-12-11, lane/gold-economy; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023): a covered
    rung under 1/SMALL_CHANGE of the purse is passed over while a dearer covered rung stands. It is still bought where it lives. */
@@ -312,7 +332,7 @@ const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
 
 /**
  * The one buy to name, or null (no purse read yet, or nothing on the shelf at all):
- *   1. a Shop piece Equip upgrades would put on (gearBuy), then the armory's weapon the hero grows into, the purse covering it (weaponRows)
+ *   1. a Shop piece Equip upgrades would put on (gearBuy), then the armory's weapon the hero grows into, then a perk to choose, the purse covering it (weaponRows, perkRows)
  *   2. else each shelf's next rung the purse covers (else its first), and of those the CHEAPEST the purse covers worth a twentieth of it (then
  *      the small change), its materials in hand (a refill after 4)
  *   3. else the deed the purse covers, with the materials it waits on
@@ -341,6 +361,8 @@ export function nextBuy(o) {
   /* the armory's weapon the hero grows into, once the purse covers it: power before comfort, as gearBuy */
   const ahead = weaponRows(o)[0];
   if (ahead && ahead.gold <= o.purse && !small(ahead)) return ahead;
+  const perk = perkRows(o)[0];
+  if (perk && perk.gold <= o.purse && !small(perk)) return perk;
   if (deed) return deed;
   const fronts = [];
   SHELF.forEach((read, rank) => {
@@ -407,6 +429,26 @@ function nextWeapon(o) {
   return null;
 }
 
+/* The Shop's next armor step (playtest loop 10, 2026-12-20: Banded armor at Level 20 sat in the Buy list while the goal named a Level 30 weapon): the
+   piece of the hero's own weight at the lowest Level still ahead, the dearest of that step first (the body). One row or null. */
+const ARMOR_AHEAD = 10;   // Levels: a step further off is no next step yet
+function nextArmor(o) {
+  const level = Number.isInteger(o.level) ? o.level : null;
+  const rows = (o.shop && o.shop.offers ? o.shop.offers : []).filter((x) => x.kind === 'gear' && ITEMS[x.item] && ITEMS[x.item].type === 'armor' && Number.isSafeInteger(x.price)
+    && ITEMS[x.item].reqLv > level && ITEMS[x.item].reqLv <= level + ARMOR_AHEAD);
+  if (level === null || !rows.length) return null;
+  const at = Math.min(...rows.map((x) => ITEMS[x.item].reqLv)), step = rows.filter((x) => ITEMS[x.item].reqLv === at), price = new Map(step.map((x) => [x.item, x.price]));
+  const plan = upgradePlan({ bag: step.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: at, pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });
+  const p = plan.picks.filter((x) => price.has(x.id) && !inBag(o, x.id)).sort((a, b) => price.get(b.id) - price.get(a.id))[0];
+  return p ? { kind: 'next', title: t('shop.goal_next_armor', { item: itemName(p.id), level: at }), words: t('shop.goal_next_price', { price: gold(price.get(p.id)) }), icon: p.id,
+    place: { kind: 'shop', item: p.id } } : null;
+}
+/* The sooner of the two steps: the armor's before a weapon of a later Level. */
+function nextStep(o) {
+  const a = nextArmor(o), w = weaponRows(o).length ? null : nextWeapon(o);
+  return a && w ? (ITEMS[a.icon].reqLv <= ITEMS[w.icon].reqLv ? a : w) : a || w;
+}
+
 /* A goal that is only a look: the weapon glow and the hall's works. */
 const LOOKS = ['glow', 'work'];
 
@@ -433,8 +475,8 @@ export function shopGoals(o) {
       icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
   /* at most three rows: a goal the purse covers stands before one it saves for; the House deed it saved for stays named until it is bought,
      as ready, with where (critic 2026-12-13 C1-F13: "Saving for: House" became "Saving for: Weapon glow" the moment the purse covered it) */
-  /* power before a look: the next weapon stands in a look's place, unless the Shop has the hero's next one */
-  const goal = hall ? h : save ? ahead : null, next = goal && LOOKS.includes(goal.kind) && !weaponRows(shelf).length ? nextWeapon(shelf) : null;
+  /* power before a look: the next weapon or armor step stands in a look's place; a weapon only when the Shop has none the hero is close to */
+  const goal = hall ? h : save ? ahead : null, next = goal && LOOKS.includes(goal.kind) ? nextStep(shelf) : null;
   return [ready(buy), next || hall || save, block].filter(Boolean);
 }
 

@@ -149,7 +149,7 @@ export function nameOf(cs) {
   return isObj(h) && isObj(h.hero) ? str(h.hero.name, 40) : null;
 }
 
-const RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore']);
+const RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore', 'open_gear', 'open_parts', 'open_coin']);   // the open plans: a cache's (1438)
 
 /** `bag_rules`: locks and the loot filter. Null = the server has none of it yet (controls stay off). */
 export function rulesOf(cs) {

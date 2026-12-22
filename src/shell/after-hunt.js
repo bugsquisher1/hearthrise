@@ -148,11 +148,13 @@ export function afterHuntOf(st, h, nowMs, spare, leads = true) {
   /* a purse that ran out over a reserve of 0 has no reserve to lower (QA pass 11 F6; withFloor) */
   const next = h.endReason === 'gold_out' && h.goldFloor === 0 ? 'away.next_gold_gone' : NEXT[h.endReason] || 'away.next_gather';
   /* the party tip names the leader's switch: a hero that does not pick it is told nothing it cannot set (picksPartyRule) */
+  /* ...and a hero already in a party, two friends off the Cellar, is not told to recruit one: the card's Next ground row is the way on */
+  if (next === 'away.next_outgrown' && h.partied) return { kind: 'waited', idleMs, next: null };
   return { kind: 'waited', idleMs, next: next === 'away.next_party' && !leads ? null : next };
 }
 
-/** The ended hunt `h` with the gold reserve it ended at (`goldFloor`, the server's; null for not said), which its tip reads. */
-export const withFloor = (cs, h) => Object.assign({}, h, { goldFloor: sessionFloorOf(cs, h.sessionId) });
+/** The ended hunt `h` with the gold reserve it ended at (`goldFloor`, the server's; null for not said) and whether its hero sits in a party (`partied`), which its tip reads. */
+export const withFloor = (cs, h) => Object.assign({}, h, { goldFloor: sessionFloorOf(cs, h.sessionId), partied: partyMembershipOf(cs) !== null });
 
 /** Does this hero pick its party's "If one comes home"? The leader does; a hero in no party has no rule to be told of. The party tip names that
     switch, so only the hero that can set it reads it (QA pass 9: a member read "Tip: Party → If one comes home → The rest hunt on" after its

@@ -62,6 +62,7 @@ import { runIntent, paysFirst, payWord } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
 import { pocketHtml, patchCount, patchNeed } from './inventory/pockets.js';
 import { showTip, hideTip } from './item-tip.js';
+import { demandOpened, askDemand, demandOf } from '../market-demand.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { amountHtml, amountOf, stepAmount } from '../widgets/amount.js';
 import { dispatchBlock, runDispatch } from '../loot-dispatch.js';
@@ -83,6 +84,7 @@ const bagSeenOf = (cs, bag) => residueOf(cs).bagSeen || Object.fromEntries(bag.m
 /** The skeleton (built once per opening). */
 export function renderStorage(ctx) {
   const g = ctx.glyphs;
+  demandOpened(ctx.character, 'storage');
   return '<div class="hw-store">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('bag.store_search') + '" aria-label="' + t('bag.store_search') + '" autocomplete="off"></span>' + kindPickHtml('cat')
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
@@ -209,6 +211,8 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const sc = scratchOf(cs);
   const root = body.querySelector('.hw-store');
   const bank = bankOf(cs), bag = bagOf(cs);
+  /* what other players want of what it shows: one read an opening (market-demand.js) */
+  if (bank && bag) askDemand(cs, 'storage', bank.concat(bag).map((r) => r.id), []);
   const h = huntOf(cs);
   const away = !!(h && !h.ended);
   /* a press while another is out is queued, never dropped: the stacks stay pressable then (the window is is-pending) */
@@ -374,7 +378,7 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
   if (action !== 'withdraw' && action !== 'deposit') return false;
   const id = el.getAttribute('data-item');
   const type = ev.type;
-  if (type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs) }); return false; }
+  if (type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs), want: demandOf(cs, id) }); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   if (type === 'pointerup' || type === 'pointercancel') { clearTimeout(sc.press); return false; }
   const off = el.getAttribute('aria-disabled') === 'true';

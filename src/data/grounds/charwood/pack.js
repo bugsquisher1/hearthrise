@@ -93,7 +93,7 @@ export default definePack({
       name: 'Char Oak', icon: '🌳', tier: 6, level: 142, cls: 'plant', family: 'Plant', speed: 2400,
       /* the tank: a burned oak walking, split with orange cracks. Slow and thick, weak to the sword */
       role: 'brute',
-      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.183, ch: 0.3, band: 'common' }, { id: 'char_oak_knot', everyHours: 0.5, ch: 0.11, band: 'uncommon' }],
+      drops: [{ id: 'coal', everyHours: 0.183, ch: 0.3, band: 'common' }, { id: 'char_oak_knot', everyHours: 0.5, ch: 0.11, band: 'uncommon' }],
       hp: 306, atk: 126, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
     smolder: {
       name: 'Smolder', icon: '🔥', tier: 6, level: 147, cls: 'demon', family: 'Demon', speed: 3000, boss: true,

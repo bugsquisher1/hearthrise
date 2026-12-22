@@ -53,14 +53,16 @@ import { foldOpen, setFold } from '../hud-folds.js';
    free hero's second number is coins and loot an hour, named so. Before the server's rate window both read a dash and say when. */
 const HERO_HTML = '<div class="ha-hero"><span class="ha-big"><b data-hero="xp"></b><small>' + esc(t('hud.an_hero_xp')) + '</small></span>'
   + '<span class="ha-big"><b data-hero="profit"></b><small data-hero-label></small></span><p class="ha-hero-note"></p></div>';
-function patchHero(panel, v, premium) {
+/* past the window the rates wait on the next save: "Rates after 10 min" stood over a 10:49 hunt (playtest loop 12) */
+export const laterWords = (ms) => (ms >= ANALYZER_RATE_AFTER_MS ? t('hud.an_hero_soon') : t('hud.an_hero_later', { min: Math.round(ANALYZER_RATE_AFTER_MS / 60000) }));
+function patchHero(panel, v, premium, ms) {
   const ph = v.rated ? v.perHour : null;
   const profit = ph ? (premium ? ph.balance : ph.goldAndLoot) : null;
   text(panel.querySelector('[data-hero="xp"]'), ph ? whole(ph.levelXp) : '–');
   text(panel.querySelector('[data-hero="profit"]'), ph ? gold(profit) : '–');
   cls(panel.querySelector('[data-hero="profit"]'), 'is-loss', Number.isFinite(profit) && profit < 0);
   text(panel.querySelector('[data-hero-label]'), t(premium ? 'hud.an_hero_profit' : 'hud.an_hero_loot'));
-  text(panel.querySelector('.ha-hero-note'), v.rated ? '' : t('hud.an_hero_later', { min: Math.round(ANALYZER_RATE_AFTER_MS / 60000) }));
+  text(panel.querySelector('.ha-hero-note'), v.rated ? '' : laterWords(ms));
 }
 /* The Session sections' folds: the player's pick, kept per character, else folded. */
 function patchFolds(panel, cs) {
@@ -306,7 +308,8 @@ renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
   text(panel.querySelector('.ha-then'), a.ended ? '' : thenWords(ctx.character));
   const since = ctx.character.receivedAt;
   const live = !a.ended && Number.isFinite(since) ? Math.max(0, ctx.now() - since) : 0;
-  text(panel.querySelector('[data-clock="session"]'), clock(sessionClockMs(a, serverNowOf(ctx.character))));
+  const sessionMs = sessionClockMs(a, serverNowOf(ctx.character));
+  text(panel.querySelector('[data-clock="session"]'), clock(sessionMs));
   /* NEXT LEVEL IN stays away until the server has a rate (first-hour play 2026-10-31: "Next level in: after 10 min" read as
      a promise, with Level 3 landing at minute 3); the Per hour section's line says when it comes. */
   const nextClock = panel.querySelector('[data-clock="next"]');
@@ -317,7 +320,7 @@ renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
   } else text(panel.querySelector('.ha-later'), RATE_LATER);
   /* THE HERO'S TOTALS RISE BETWEEN SAVES (../hud-predict.js): the saved figures plus what the prediction played since, display only */
   const view = scope === 'party' ? a.party : heroNow(ctx.character, a.hero);
-  patchHero(panel, view, premium);
+  patchHero(panel, view, premium, sessionMs);
   patchFolds(panel, ctx.character);
   patchView(panel, view, ctx, premium, scope === 'hero' && !a.ended ? ownSuppliesLast(a.hero, huntBagOf(ctx.character), a.sessionMs) : undefined);
   snapRows(panel);

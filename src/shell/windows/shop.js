@@ -43,12 +43,15 @@ import { whole, gold, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName, glyphSvg } from '../widgets/bits.js';
 import { shopGoalsOf } from '../next-buy.js';
+import { wearInputOf, weightOf } from '../../core/upgrade-pick.js';
+import { bandedArmorFrom } from '../../data/banded-armor.js';
+import { ITEMS } from '../../data/items.js';
 import { outfitHeroes, outfitPlan, outfitPress, outfitWords } from '../party-outfit.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { kindOf, sellPlan, saleTerms, lootSale, lootKept, sellQty, upgradeNeeds, saleMoved } from '../bag-model.js';
 import { spareOf as spareGear } from '../loot-for.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
-import { toolEffect, rareSaleWords } from '../item-lore.js';
+import { toolEffect, perkNames, rareSaleWords } from '../item-lore.js';
 import { runIntent, offerNeedWords, storeWords, sayOff } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
@@ -61,7 +64,7 @@ import { holdAsks, leaveAsks } from '../armed-ask.js';
 import { moreHtml, showMore } from '../more.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { sellPiece } from '../../session/piece-intents.js';
-import { pieceName, traitWords, standingWord, nameWithTraits } from '../piece-words.js';
+import { pieceName, traitWords, standingWord, nameWithTraits, levelWords } from '../piece-words.js';
 import { paneDoor } from '../window-door.js';
 
 /* the Wardrobe tab, loaded the first time it is shown (./wardrobe.js; the town's boot path stays as it was) */
@@ -175,13 +178,20 @@ function patchGoals(root, st, ctx) {
   });
 }
 
+/** The gear list's offers for this hero: the banded armor (src/data/banded-armor.js) in three weights is three lists of six, so only the weight Equip
+    upgrades would dress it in stands there (upgrade-pick.js preferredWeight), all three while the hero has none yet. Every other offer stays. Pure over the sections. */
+export function shelfFor(cs, offers) {
+  const weight = wearInputOf((k) => cs.read(k), cs.slot).prefer;
+  return weight ? offers.filter((o) => bandedArmorFrom(o.item) === null || weightOf(ITEMS[o.item]) === weight) : offers;
+}
+
 function patchBuy(root, st, ctx) {
   patchGoals(root, st, ctx);
   /* The server's offers as the session reads them: gear and tools (item-sections.js shopOf drops any other kind),
      each kind under its own heading, in the server's order. */
   const offers = st.shop ? st.shop.offers : [];
   for (const [kind] of BUY_GROUPS) {
-    const mine = offers.filter((o) => o.kind === kind);
+    const mine = shelfFor(st.cs, offers.filter((o) => o.kind === kind));
     for (const el of root.querySelectorAll('.hw-buy-head[data-kind="' + kind + '"], .hw-buy-note[data-kind="' + kind + '"]')) cls(el, 'is-on', mine.length > 0);
     rows(root.querySelector('.hw-buy-list[data-kind="' + kind + '"]'), mine, {
       key: (o) => o.offer,
@@ -190,13 +200,13 @@ function patchBuy(root, st, ctx) {
         const n = st.sc.qty[o.offer] || 1;
         /* Held shut by the server (its `needs`) or short of the server's gold: Buy is off and the row says why (say-why, buyFacts). */
         const { need, short, why } = buyFacts(o, n, st.gold);
-        /* A tool says what it buys (panel 2026-11-01: the Shop listed them with no benefit). */
-        const does = toolEffect(o.item);
+        /* A tool says what it buys (panel 2026-11-01: the Shop listed them with no benefit), a ring or earrings with a perk names it. */
+        const does = toolEffect(o.item) || perkNames(o.item);
         /* "0 in the bag" is said only when it is not 0 (first-30 play 2026-11-12: it wrapped every new hero's row to three lines) */
         const held = st.qty.get(o.item) || 0;
         /* what this hero cannot wear yet, on the row: buying it is still allowed */
         const mine = rowNeed(st.cs, o.item);
-        text(li.querySelector('small'), t('town.each', { price: gold(o.price), whole: held ? t('town.in_the_bag', { held: whole(held) }) : '', does: does ? t('town.in_bag', { does }) : '', need: need ? ', ' + need : '', mine: !need && mine ? ', ' + mine : '', gold: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
+        text(li.querySelector('small'), t('town.each', { price: gold(o.price), whole: held ? t('town.in_the_bag', { held: whole(held) }) : '', does: does ? ', ' + does : '', need: need ? ', ' + need : '', mine: !need && mine ? ', ' + mine : '', gold: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
         prop(li.querySelector('select'), 'value', String(n));
         const b = li.querySelector('[data-hs-act="buy"]');
         text(b, t('town.buy_for_2', { n, price: gold(o.price * n) }));
@@ -252,7 +262,7 @@ function patchPieceSales(root, st, ctx, sales) {
     patch: (li, s) => {
       text(li.querySelector('b'), standingWord(s.piece) + ' ' + pieceName(s.piece));
       /* its Traits and item Level, one short line (where it was found is its card's: a row of three lines crowded its Sell) */
-      text(li.querySelector('small'), [traitWords(s.piece), Number.isInteger(s.piece.il) ? t('item.piece_item_level', { level: whole(s.piece.il) }) : ''].filter(Boolean).join(' · '));
+      text(li.querySelector('small'), [traitWords(s.piece), levelWords(s.piece)].filter(Boolean).join(' · '));
       const b = li.querySelector('button');
       /* off for a rule, the button says which (say-why SW-2), as the bag's own Sell does */
       text(b, s.why || t('shop.piece_sell_for', { gold: gold(s.price) }));

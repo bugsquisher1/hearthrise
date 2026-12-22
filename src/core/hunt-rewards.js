@@ -51,7 +51,7 @@ import { MONSTERS, monsterLevelOf } from '../data/monsters.js';
 import { BOSS_CALL_RULES } from '../data/boss-calls.js';
 import { levelAtTier } from './hunt/dial.js';
 import { rollDropTable, rollPrize, dropEvent } from './drops.js';
-import { prizeFitOf, lootFitOf } from './prize-fit.js';
+import { prizeFitOf, lootShareOf } from './prize-fit.js';
 import { charLevelFromXp } from './xp.js';
 import { applyGoldFind } from './pacing.js';
 import { COMBAT_XP } from '../data/core-model.js';
@@ -66,6 +66,7 @@ import { coinLevelRatio } from './hunt/danger.js';
 import { noteTookPart, rollersOf } from './hunt/took-part.js';
 import { makeEvent } from './hunt/events.js';
 import { trainingSwing } from './hunt/training.js';
+import { practiceOf } from './hunt/practice.js';
 import { isHero, isMonster } from './hunt/sides.js';
 
 const call = (fx, name, ...args) => (fx && typeof fx[name] === 'function' ? fx[name](...args) : undefined);
@@ -173,6 +174,8 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   const whole = ctx.tier && Number.isFinite(ctx.tier.whole) ? ctx.tier.whole : 1;
   /* THE SIGNATURE ROLL (src/core/signature-roll.js; only when the server hands the window one, on its signatures switch): who rolls, read
      before the kill pays (the prize clears what it reads), rolled after the Trait roll on each hero's own `n:<unit>` stream */
+  /* A GROUND WEEKEND (src/core/live-events.js findMultFor; absent with none on): each hero's own dial at this kill's own time, on its Rares alone */
+  const finds = (id) => findsOf(ctx, id, atMs);
   const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;
   /* A KEYED HALL'S BOSS (ctx.prize, combat-sim.js from the room): his rows are the hall's DAILY PRIZE, each hero's own roll (payPrize),
      never the shared table. Every other kill, his adds' included, rolls as it always did, draw for draw. */
@@ -186,10 +189,10 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
       const by = ctx.personal ? rollersOf(ids, unitIn(world)) : ids;
       /* every hero at the kill's worn set, so a Rare's base fits the hero of the four whose seat its Trait is sized for (trait-roll.js fitWornFor) */
       const company = present.map((m) => m.worn);
-      by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole); });
+      by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole, finds(id)); });
     }
   }
-  if (sig) rollSignatures(sig, monId, atMs, whole);
+  if (sig) rollSignatures(sig, monId, atMs, whole, finds);
   for (const m of present) countKill(m, kind, !pay || pay.bestiary);
   /* THE HEARTHFIND: LAST, after every other draw this kill makes, for the hero
      who landed it. The grant is hr_apply's, from its own catalogue. Never in a mode that counts no Bestiary. */
@@ -197,6 +200,9 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   const roll = { rng, fx: lead.fx, hearthfind: ctx.hearthfind };
   resolveHearthfind(lead.state, 'monster', kind, roll);
 }
+
+/* What a ground weekend makes hero `id`'s Rares worth at `atMs` (ctx.findMultOf, the server's windows), 1 with none. */
+const findsOf = (ctx, id, atMs) => (typeof ctx.findMultOf === 'function' ? ctx.findMultOf({ id }, atMs) : 1);
 
 /* A world's unit by id (the rewards' lookups of a kill's few heroes). */
 const unitIn = (world) => (id) => world.units.find((u) => u.id === id) || null;
@@ -208,7 +214,7 @@ function payDrops(present, ids, lead, row, ctx, world, atMs, monId) {
   const rng = ctx.rng;
   /* ON THE DANGER SCALE the swing's dial carries the depth's share of the table (danger.js dangerDial dropPm: loot follows depth); off it none */
   const depthPm = ctx.tier && Number.isFinite(ctx.tier.dropPm) ? ctx.tier.dropPm : undefined;
-  const rolled = rollDropTable(row.drops, { depthPm, dropMult: lead.weakness(row).dropMult, dropBuff: lead.bonus('dropRate') }, rng);
+  const rolled = rollDropTable(row.drops, { depthPm, dropMult: lead.weakness(row).dropMult, dropBuff: lead.bonus('dropRate'), featuredMult: findsOf(ctx, lead.unitId, atMs) }, rng);
   const offset = present.length > 1 && rolled.events.length ? rng.int(0, present.length - 1) : 0;
   let k = 0;
   for (const ev of rolled.events) {
@@ -238,7 +244,8 @@ function payDrops(present, ids, lead, row, ctx, world, atMs, monId) {
    roller, row j of the kill's guaranteed rows (in table order) to by[(start + j) mod by.length], `start` the dead monster's unit + the
    swing (payKill's coin remainder starts there), so the turns move kill by kill, two guarantees land on two seats, and any cut of the
    windows deals the same. Each roller takes its dealt units first, then rolls its other rows; its stream draws only for those.
-   ITS OWN WAY (prize-fit.js lootFitOf; 12-targets 33): a roller lands only the gear its worn weapon, shield and armor weight wear. A piece of
+   ITS OWN WAY (prize-fit.js lootShareOf; 12-targets 33): a roller lands the gear its worn weapon, shield and armor weight wear at the row's whole
+   pace, and another weight's plain armor at a share of it (loot-bands.js OFF_WEIGHT_PM). Any other piece of
    another way draws its die like any row and lands nothing, for this hero and no other, so every roller draws what it always drew and its
    pace on each piece of its way is unchanged. No gear row is a guarantee (tests/personal-loot-play.mjs PLP-6), so a dealt row is never filtered. */
 function payPersonal(present, ids, row, ctx, world, atMs, monId) {
@@ -260,9 +267,10 @@ function payPersonal(present, ids, row, ctx, world, atMs, monId) {
     for (const d of dealt.get(id) || []) giveDrop(m, id, dropEvent(d), ctx, atMs);
     if (!rolled.length) continue;
     /* the roller's own odds: the depth's share of the table, its weakness and its drop buff, at 1 / (the rollers); and its own way (prize-fit.js
-       lootFitOf, the server's worn set): a piece of another way draws its die and lands nothing, passed to no other seat (12-targets 33) */
-    const own = { depthPm, dropMult: m.weakness(row).dropMult, dropBuff: m.bonus('dropRate'), share: by.length };
-    for (const ev of rollDropTable(rolled, own, ctx.lootRngOf(id), lootFitOf(m.worn)).events) giveDrop(m, id, ev, ctx, atMs);
+       lootShareOf, the server's worn set): a piece of another way draws its die and lands nothing (another weight's plain armor, at its share),
+       passed to no other seat (12-targets 33) */
+    const own = { depthPm, dropMult: m.weakness(row).dropMult, dropBuff: m.bonus('dropRate'), featuredMult: findsOf(ctx, id, atMs), share: by.length };
+    for (const ev of rollDropTable(rolled, own, ctx.lootRngOf(id), lootShareOf(m.worn)).events) giveDrop(m, id, ev, ctx, atMs);
   }
 }
 
@@ -311,6 +319,7 @@ function calledSwing(members, events, world, unitOf, boss, ctx) {
  * `world` is the instance world AFTER the swing (a corpse is still a unit).
  * `ctx` = { rng (the swing's `r` stream), monsters?, tier? (the swing's dial, src/core/hunt/dial.js: the Danger scale step's), hearthfind? (the indexed table; the catalogue's when absent),
  *   personal? + lootRngOf(unit)? (PERSONAL LOOT, payPersonal: each roller's own drops on its own stream; absent, the party's one roll),
+ *   findMultOf?(hero, atMs) (a ground weekend: how much likelier a Rare is for that hero then, src/core/live-events.js; absent, 1),
  *   emit?(event) (the instance's world events: a party's `rare_roll`), call? (the room's boss call: it pays only his drops, on his kill),
  *   prize? (a keyed hall's boss, by id: his rows are each hero's own daily roll, payPrize),
  *   train? (a training ground's { place, skill }: it pays that skill only, src/core/hunt/training.js),
@@ -318,6 +327,8 @@ function calledSwing(members, events, world, unitOf, boss, ctx) {
  * Answers the swing's deaths: [{ unit, atMs, monster }], in event order.
  */
 export function rewardSwing(members, events, world, ctx) {
+  /* A PRACTICE FIGHT (src/core/hunt/practice.js) pays nothing */
+  if (practiceOf(ctx)) return [];
   const unitOf = (id) => world.units.find((u) => u.id === id) || null;
   if (ctx.call) return calledSwing(members, events, world, unitOf, ctx.call.monster, ctx);
   /* A TRAINING GROUND (src/core/hunt/training.js): the trained skill only, at its share; nothing else by any route. */

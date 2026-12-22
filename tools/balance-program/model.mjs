@@ -57,6 +57,7 @@ export const LEVERS = Object.freeze([
   { id: 'solo-boost', cls: 'multiply', on: 'level_xp', size: '+15% alone', label: 'RULED', system: 'parties' },
   { id: 'new-elements', cls: 'multiply', on: 'level_xp', size: 'lone sword +12.8% (one spell), +29.2% (both)', label: 'CITED', system: 'necrotic-storm' },
   { id: 'bonus-weekend', cls: 'multiply', on: 'level_xp', size: '+25% for 3 days in 14', label: 'DESIGNED', system: 'live-events' },
+  { id: 'ground-weekend', cls: 'multiply', on: 'items', size: '+25% on a kill\'s Rare rolls on one ground for 3 days in 28', label: 'DESIGNED (MM-42); dark behind the switch event_ground_finds', system: 'live-events' },
   { id: 'faction-skill', cls: 'multiply', on: 'level_xp', size: 'unsized', label: 'PROPOSED', system: 'faction-skills' },
   { id: 'stamina-cap', cls: 'time', on: 'hunt_hours', size: 'free 8 h bar, premium 12 h bar', label: 'RULED', system: 'stamina' },
   { id: 'refills', cls: 'time', on: 'hunt_hours', size: 'up to 4 h each, six a day', label: 'RULED', system: 'stamina-refill' },
@@ -80,7 +81,7 @@ export const LEVERS = Object.freeze([
   { id: 'blessings', cls: 'sink', on: 'gold', size: 'keeps 25 / 50 / 75% of a death\'s Level XP for a fee by Level', label: 'RULED (11-10)', system: 'blessings' },
   { id: 'premium-gift', cls: 'source', on: 'items', size: 'Premium\'s daily gift', label: 'RULED (24-4, amended C9)', system: 'premium' },
   /* Booked 2026-11-23 (G14 strangers, lane/ci-reds-client-1123): the redesign's Trait faucet and the company flame's luck on it. */
-  { id: 'rare-hours', cls: 'source', on: 'items', size: 'a Rare every 40 hunted hours a hero at the reference step, a Very Rare every 400; x1 to x3 by depth; the top open rank 500 permille, at most 800', label: 'READ FROM DATA (drop-hours.js; 13-market 3.2, 12-targets 3.3, 21 D-4)', system: 'loot' },
+  { id: 'rare-hours', cls: 'source', on: 'items', size: 'a Rare every 8 hunted hours a hero at depth 1, a Very Rare every 400; x1 to x2 by depth; the top open rank 500 permille, at most 800', label: 'READ FROM DATA (drop-hours.js; 13-market 3.2, 12-targets 3.3, 21 D-4)', system: 'loot' },
   { id: 'flame-luck', cls: 'multiply', on: 'items', size: 'a fed company\'s Rare and Very Rare chance x1 to x1.6 (never reached), after depth and before pity; the top open rank x the same, at most 800 permille', label: 'READ FROM DATA; DESIGNED (21 section 1, D-4, D-5); dark behind the switch inner_flame', system: 'inner-flame' },
 ]);
 
@@ -109,7 +110,7 @@ export const LEVER_KEYS = Object.freeze({
   'tier:dangerous': 'tier-party', 'tier:deadly': 'tier-party', 'party:class-xp': 'tier-party', 'party:solo': 'solo-boost',
   'session-mode:tower': 'session-share', 'session-mode:catacomb': 'session-share',
   'scaled-hunt': 'scaled-hunts',
-  'event:xp_bonus': 'bonus-weekend', 'event:open_halls': 'event-fee',
+  'event:xp_bonus': 'bonus-weekend', 'event:open_halls': 'event-fee', 'event:ground_finds': 'ground-weekend',
   'skill-xp:ability': 'way', 'skill-xp:basic': 'way',
   'temper:blows': 'tempering', 'temper:armor': 'tempering', 'temper-steps': 'tempering',
   'training-item': 'skill-bump',

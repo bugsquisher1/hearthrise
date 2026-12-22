@@ -105,7 +105,6 @@ export const TOWN = {
   nothing_to_sell: 'Nada para vender',
   each: '{price} cada{whole}{does}{need}{mine}{gold}',
   in_the_bag: ', {held} na bolsa',
-  in_bag: ', {does} na bolsa',
   buy_for_2: 'Comprar {n} por {price}',
   each_2: '{qty} a {bids} cada{vt}',
   locked: ', com tranca',

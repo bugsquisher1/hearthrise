@@ -11,7 +11,7 @@ import { withGearStats } from './gear-profiles.js';
 
 export const WAVE3_ITEMS = withGearStats({
   demoncaller_staff: {n:'Demoncaller',icon:'🪄',v:13600,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,rarity:'epic',tier:6,reqSkill:'level',reqLv:68},
-  chitinweave_cloak: {n:'Chitinweave Cloak',icon:'🧥',v:15200,type:'armor',slot:'cape',steadyPm: 220,rarity:'epic',tier:6,reqSkill:'level',reqLv:76},
+  chitinweave_cloak: {n:'Chitinweave Cloak',icon:'🧥',v:15200,type:'armor',slot:'cape',steadyPm: 40,rarity:'epic',tier:6,reqSkill:'level',reqLv:76},
 });
 
 export const WAVE3_DESC = {

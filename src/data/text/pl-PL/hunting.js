@@ -16,6 +16,7 @@ export const HUNTING = {
   value: 'Wartość',
   runes: 'Runy',
   carried_put_it_on_the_bar: 'W torbie leży bez użycia: {qty} {item}',
+  stored_put_it_on_the_bar: 'Poza paskiem akcji: {qty} {item} w Magazynie',
   will_not_fire: '{x}: nie zadziała{fixes}',
   pick_on_the_slot: ' bez wybrania na pasku akcji: {x}',
   gp: '{name} ({x} gp)',

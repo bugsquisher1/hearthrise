@@ -23,7 +23,7 @@
 // NEEDS YOU (designer D-2 section 2.3, lane/c-company; ../needs-you.js): at most three rows that need a decision, under Details.
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
-import { partyMembershipOf } from '../../session/party-sections.js';
+import { partyMembershipOf, assignmentOf } from '../../session/party-sections.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { itemName, itemIconHtml, skillName, revealInWindow } from '../widgets/bits.js';
@@ -31,6 +31,7 @@ import { goldFig } from '../result-block.js';
 import { withNeed } from '../gear-gate.js';
 import { awayNowOf, STAMP_EVERY_MS, LEAVE_EVERY_MS } from '../away-recap.js';
 import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
+import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { nameOf } from '../../session/item-sections.js';
@@ -117,7 +118,7 @@ const restartable = (hunt) => !!hunt && !roomOfHunt(hunt) && !trainedBy(hunt) &&
    ground (audit 2026-11-19 L2: "Go to Meadowbrook Thicket", the summary foot's own press), else the Hunt summary */
 const outgrownOf = (cs) => { const h = cs && huntOf(cs); return !!h && h.ended && h.endReason === 'outgrown'; };
 /* the window a press opens, a hero's own or a Needs you row's; `train`, `work` and `farm` are the stamina-free loops too (../after-hunt.js staminaFreeOf) */
-const OPENS = { hunts: 'hunts', bag: 'inventory', storage: 'storage', work: 'skills-trade', farm: 'farm', train: 'training', summary: 'hunt-summary', ground: 'hunts', bless: 'shop', prep: 'hunt-prep', recruits: 'characters', talents: 'talents' };
+const OPENS = { hunts: 'hunts', tower: 'tower', bag: 'inventory', storage: 'storage', work: 'skills-trade', farm: 'farm', train: 'training', summary: 'hunt-summary', ground: 'hunts', bless: 'shop', prep: 'hunt-prep', recruits: 'characters', talents: 'talents' };
 /**
  * One hero's block as it reads now: the result (a hunt's, two server answers), the best find, the line under it, and its press.
  * `go`: 'again' (the server's restart), 'train' (the Training window), 'summary' (that hero's Hunt summary) or 'show' / 'bag' (that hero).
@@ -256,6 +257,8 @@ function heroRow(ctx) {
  * Pure: { act, a?, label? }.
  */
 export function leadOf(free, carry, next) {
+  if (next && Number.isInteger(next.work)) return { act: 'away-work', label: t('away.work_next'), slot: next.work };
+  if (next && Number.isInteger(next.tower)) return { act: 'away-tower', label: t('away.tower_next'), slot: next.tower };
   if (next && next.rest) return { act: 'away-ok', label: t('away.lead_rest') };
   if (carry) return { act: 'away-carry' };
   return free ? { act: 'away-go', a: free } : { act: 'away-ok', label: t('away.card_ok') };
@@ -266,12 +269,16 @@ renderAway.patch = function patchAway(body, ctx) {
   const list = linesOf(ctx);
   const own = (a) => heroOf(ctx, a);
   /* Carry on, while on offer, is the card's one press (../carry-on.js); its plan stands over the press */
-  const carry = patchCarry(root.querySelector('.haway-carry'), ctx);
-  cls(root, 'is-carry', carry);
+  const plan = root.querySelector('.haway-carry'), carry = patchCarry(plan, ctx);
   /* what needs a decision, from the server's projection: the heroes' envelopes and the server's Carry on plan */
   /* ...each row's words, and its press only where the card's one press is not the same move (needs-you.js pressHeld) */
   const blocks = new Map(list.map((a) => [a, awayBlockOf(own(a), a)]));
-  const next = nextOf(list, own), lead = leadOf(freeLineOf(list, own), carry, next), held = lead.a ? [blocks.get(lead.a).go + ':' + lead.a.slot] : [];
+  const idle = ctx.peers().filter((p) => assignmentOf(p).kind === 'idle').map((p) => ({ slot: p.slot, name: nameOf(p) || t('away.your_hero') }));
+  const next = nextOf(list, own, idle), lead = leadOf(freeLineOf(list, own), carry, next), held = lead.a ? [blocks.get(lead.a).go + ':' + lead.a.slot] : [];
+  /* the plan stands only over its own press (playtest loop 8: a paragraph a hero on what to pack, over a press that went nowhere) */
+  const carrying = lead.act === 'away-carry';
+  cls(root, 'is-carry', carrying);
+  if (carry && !carrying) prop(plan, 'hidden', true);
   /* a hero's press: its words ("Sending…" while its ask is out), its go */
   const pressOf = (el, a) => {
     text(el, a.pending ? t('heroes.sending') : againArmed(ctx, a) ? t('controls.enter_anyway') : blocks.get(a).label);
@@ -323,9 +330,10 @@ renderAway.patch = function patchAway(body, ctx) {
   /* THE ONE PRESS, and what it answered */
   const go = root.querySelector('.haway-lead-go'), cp = carryPressOf(ctx), to = root.querySelector('.haway-carry-to');
   /* where the press sends whom, beside it whatever the card is scrolled to */
-  text(to, carry ? cp.to : '');
-  prop(to, 'hidden', !carry || !cp.to);
+  text(to, carrying ? cp.to : '');
+  prop(to, 'hidden', !carrying || !cp.to);
   attr(go, 'data-hs-act', lead.act);
+  attr(go, 'data-slot', lead.act === 'away-work' || lead.act === 'away-tower' ? String(lead.slot) : null);
   if (lead.a) pressOf(go, lead.a);
   else {
     for (const k of ['data-go', 'data-hunt', 'data-alert']) attr(go, k, null);
@@ -432,6 +440,20 @@ async function regearPress(ctx, body, slots) {
   if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);
 }
 
+/* BLESS ALL FROM THE CARD (needs-you/unblessed.js): the Services tab's own routine over every hero, only while each Blessing is free. */
+async function blessPress(ctx, body) {
+  const st = needStateOf(ctx);
+  if (st.pending) return;
+  st.pending = true; st.msg = '';
+  renderAway.patch(body, ctx);
+  let r;
+  try { r = await blessEveryHero(heroesToBless(ctx.peers(), null).filter((h) => h.left.every((x) => x.price === 0)).map((h) => h.cs), null); }
+  catch (e) { r = { ok: false, error: 'network' }; }
+  st.pending = false;
+  st.msg = r.ok ? t('away.needs_blessed', { count: r.heroes }) : refusalWords(r.error);
+  if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);
+}
+
 /* A PRESS AND WHAT IT ANSWERED, BOTH IN VIEW (QA pass 11 B: in a short card the armed question lay on the Enter anyway press it asked for). The
    card's lines stand in its flow under their press (summary.css), never stuck over it; the paint that writes the pressed row's line (a question at
    once, else the server's answer) moves the body just enough to show it whole above the foot. The one press answers under itself. */
@@ -493,6 +515,7 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
   if (action === 'away-need') {
     const go = el.getAttribute('data-go');
     /* "Equip upgrades and go back in" (D-2 rule 8): the card stays while the heroes come home, are dressed and go back; off until then */
+    if (go === 'bless_all') { blessPress(ctx, body); return true; }
     if (go === 'regear') { regearPress(ctx, body, (el.getAttribute('data-slots') || '').split(',').filter(Boolean).map(Number)); return true; }
     openFor(ctx, Number(el.getAttribute('data-slot')), go, el);
     return true;
@@ -505,6 +528,10 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
     else ctx.goTo?.(slot, 'skills-trade');
     return true;
   }
+  /* a job for the idle hero the card names (../away-party.js nextOf `work`) */
+  if (action === 'away-work') { openFor(ctx, Number(el.getAttribute('data-slot')), 'work', el); return true; }
+  /* ...or the Burning Tower, for the hero it waits for */
+  if (action === 'away-tower') { openFor(ctx, Number(el.getAttribute('data-slot')), 'tower', el); return true; }
   /* the party's Talent line (../away-party.js awayTalentOf): the Talents of the hero it names first */
   if (action === 'away-talents') { openFor(ctx, Number(el.getAttribute('data-slot')), 'talents', el); return true; }
   /* away-free: a stamina-free loop's press (its own act: a phone hides the first hero's row copy of away-go, summary.css) */

@@ -10,6 +10,7 @@
 // alone shows nothing. Display only.
 //
 //   partyResultRows(cs, cur, peers, summariesOf)  the rows (pure)
+//   mateCardsOf(cs, cur, peers, summariesOf)  the other own heroes' cards of the same hunt, for Top loot (pure)
 //   partySpotHead(hunt)  the run column's head ('' off a run)
 //   partyResultHtml()  /  patchPartyResult(el, doc, rows, head)
 // ════════════════════════════════════════════════════════════════════════
@@ -46,12 +47,19 @@ function spotOf(o, card, hunt) {
   return last ? (last.top !== null ? last.top + 1 : last.start) : null;
 }
 
+/* A CLIMB'S GOLD COUNTS WHAT ITS FIRST FLOORS PAID (playtest loop 12: 34,000 gp paid, and every hero's row read a loss): the server's own sum
+   for that climb (1375-tower-first-gold.sql), which the hunt's ledger leaves out */
+function firstGoldOf(o, card, hunt) {
+  const run = runRulesOf(hunt), sec = run && run.family !== 'catacomb' ? towerOf(o) : null, last = sec && sec.last;
+  return last && last.firstGold > 0 && last.session === String(card.id).toLowerCase() ? last.firstGold : 0;
+}
+
 /**
  * @param {object} cs  the hero on screen
  * @param {object} cur  its card (sanitized summary: hunt, at, ms, lvFrom, lvTo, xp, gold, train)
  * @param {object[]} peers  the account's open heroes
  * @param {(o: object) => object[]} cardsOf  a hero's kept cards (summary-recorder.js summariesOf)
- * @returns {{seat: number, name: string, self: boolean, own: boolean, lvFrom: number|null, lvTo: number|null, xp: number|null, gold: number|null,
+ * @returns {{seat: number, name: string, self: boolean, own: boolean, slot: number|null, lvFrom: number|null, lvTo: number|null, xp: number|null, gold: number|null,
  *   spot: number|'on'|null}[]}
  */
 export function partyResultRows(cs, cur, peers, cardsOf) {
@@ -68,11 +76,28 @@ export function partyResultRows(cs, cur, peers, cardsOf) {
     const h = o && !card ? huntOf(o) : null;
     const on = !!h && !h.ended && h.huntId === cur.hunt && spotOf(o, null, cur.hunt) === 'on';
     if (o && !card && !on) continue;
-    out.push({ seat: s.seat, name: o ? nameOf(o) || s.name : s.name, self: o === cs, own: !!o,
-      lvFrom: card ? card.lvFrom : s.level, lvTo: card ? card.lvTo : s.level, xp: card ? card.xp : null, gold: card ? goldOf(card) : null,
+    out.push({ seat: s.seat, name: o ? nameOf(o) || s.name : s.name, self: o === cs, own: !!o, slot: o ? o.slot : null,
+      lvFrom: card ? card.lvFrom : s.level, lvTo: card ? card.lvTo : s.level, xp: card ? card.xp : null, gold: !card ? null : goldOf(card) === null ? null : goldOf(card) + firstGoldOf(o, card, cur.hunt),
       spot: on ? 'on' : o ? spotOf(o, card, cur.hunt) : null });
   }
   return out.length > 1 ? out : [];
+}
+
+/**
+ * THE PARTY'S OWN FINDS (playtest 2026-12-20: Top loot told only the hero on screen): each OTHER own hero's card of this same party hunt (the
+ * rows above read the same cards), with its finder. Another player's hero is not this account's to read. [{ hero, name, loot }], [] off a party.
+ * Pure over the sections and `cardsOf`.
+ */
+export function mateCardsOf(cs, cur, peers, cardsOf) {
+  const p = cs ? partyMembershipOf(cs) : null;
+  if (!p || !cur || cur.train || p.seats.length < 2) return [];
+  const people = partyPeopleOf(cs), me = people.get(p.me);
+  return p.seats.flatMap((s) => {
+    const who = people.get(s.seat);
+    const o = s.seat !== p.me && me && who && who.id === me.id ? (peers || []).find((x) => x && x.slot === who.slot) : null;
+    const card = o ? sanitizeSummaries(cardsOf(o)).find((c) => sameHunt(c, cur)) : null;
+    return card ? [{ hero: o, name: nameOf(o) || s.name, loot: card.loot }] : [];
+  });
 }
 
 /** The run column's head for `hunt`: Floor on the Tower, Room in the Catacombs, '' off a run ground. Pure. */

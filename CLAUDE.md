@@ -211,11 +211,11 @@ Before EA: the one full adversarial Security review (§2) is GO with its changes
 Hearthrise must feel handcrafted and be recognisable from a screenshot without its logo. It must never read as a generated dashboard or a pile of easy-to-build systems. Quality over quantity; player experience over feature count. These rules rank below §1–§4.
 
 - **Read the matching doc only when the task needs it.** Never preload all three; briefs name the one that applies.
-  - `docs/DESIGN_STANDARDS.md`: designing or changing a system, a creature or hunting ground, an item, progression or economy numbers, or player-facing text and names.
+  - `docs/DESIGN_STANDARDS.md`: designing or changing a system, a creature or hunting ground, an item, progression or economy numbers, or player-facing text and names (§11 rules the voice).
   - `docs/ART_DIRECTION.md`: any sprite, icon, tile, effect, CSS or screen layout. The pixel-world specs it points to (`src/data/world/art-budget.js`, `palette.js`, `tests/world-assets.mjs`) are law.
   - `docs/QUALITY_CHECKLIST.md`: before reporting a feature, content batch or UI change as done.
 - **Identity:** Tibia and Huntera inspire mechanics only, never names, sprites, maps, UI or text. No filler names (Shadow, Void, Ancient, Eternal, Dark, Forgotten). Creatures, places, items and lore connect to each other.
-- **Player text:** every window is one plain-sentence headline, one next step, and the rest behind Details or cut (2026-12-19, `docs/DESIGN_STANDARDS.md` §3 "One headline, one next step"); a control keeps its one glossary word, and facts are never strung together with dots. Sentences (lore, coach cards) are plain English in Tyler's voice: no semicolons, em dashes or colon-joined clauses (2026-11-06); American spelling (2026-10-28).
+- **Player text:** follows §11 (the game's voice, Tyler 2026-12-21). American spelling (2026-10-28).
 - **Purpose test:** every system answers which player problem it solves, what decision it adds, and what it plugs into. If it fails, merge, simplify or cut it. More systems is not a better game.
 - **No mass generation:** a batch of more than 20 rows starts as a sample of about 5, played and reviewed, then expands in batches of 20 or fewer, audited for repetition.
 - **Pixel art:** integer scales only; no smooth scaling or blur; one grid, one palette, one perspective.
@@ -223,3 +223,55 @@ Hearthrise must feel handcrafted and be recognisable from a screenshot without i
 - **Visual quality is a first-class requirement (Tyler, 2026-12-20).** Never assume that a functional, organized or visually consistent implementation is necessarily a well-designed one. Hearthrise requires bespoke game interfaces with a recognizable artistic identity. When custom artwork, additional design exploration or structural changes would materially improve the experience, explicitly identify those opportunities. Never silently compromise artistic quality for implementation convenience. **Throughout the UI/UX overhaul, every UI, art or layout session and agent reads `HEARTHRISE-UI-OVERHAUL.md` (Tyler's brief, verbatim) before starting and keeps to its artistic direction and phase order.**
 - **Evidence, not self-praise:** no balance number or quality score without evidence; done, verified and assumed are reported separately; a builder never scores their own work.
 - **Challenge Tyler:** call generic, redundant or over-complicated ideas what they are, with a better option. There is no approval wait: decide, build, validate, report.
+
+---
+
+## 11. The game's voice (Tyler, 2026-12-21)
+
+This section is the ONLY voice rule for interface text. It replaces the 11-09 "Tyler's voice", the 11-16 "natural RPG voice" and the 12-19 "one plain-sentence headline, one next step" rulings, which produced a conversational, narrated interface. Tyler on the UI overhaul prototype: the interface was "excessively conversational, over-explanatory, unnaturally personalized, and occasionally patronizing", and it "makes the game feel artificially whimsical, juvenile, and AI-generated." Hearthrise is a mature, immersive, old-school fantasy MMORPG with considerable mechanical depth.
+
+**Two voices, kept apart.**
+- **Operational language** (window titles, headings, labels, buttons, tabs, stat rows, errors, tooltips): standard MMORPG terms an experienced RPG player already knows, headings in title case, facts as label/value rows. No sentences where a label, number, icon, bar or state says it.
+- **Narrative voice** (proper names, lore, creature and item descriptions, discoveries, factions, achievements): this is where personality goes, written with care.
+
+**Naming rule (Tyler, 2026-12-21 evening).** Personality lives in proper names: The Roads (liked as the talent system's name), The Weighhouse, The Hearth, places, factions. Buttons and headings stay standard: View Talents, Buy / Sell, Return to Town, Entry Requirements.
+
+**Stat blocks are label/value rows**, label left, value right:
+```
+ENTRY REQUIREMENTS
+Level Range          5–15
+Party Eligibility    ✓ 4/4
+
+DEATH PENALTY
+Blessings            ✓ 4/4
+Experience Loss      3%*
+* of the experience required for the level
+```
+
+**No pronouns in labels.** Never he, she, his, her, they or their in a label, heading or button ("Open her Road" is "View Talents"). A hero's name appears only where it resolves which hero, such as when managing several.
+
+**Still in force beside this section:** no filler names (§10 Identity, `docs/DESIGN_STANDARDS.md` §2); controls use the genre's standard word (`docs/DESIGN_STANDARDS.md` §3 "Controls say one word"); never "we" in player-facing text, patch notes or Discord notes (Tyler, 2026-12-21); a sentence that remains (tooltip, onboarding step, warning, error) is correct plain English with no semicolons, em dashes or server talk; warnings and real consequences stay visible, as labeled facts beside the control they belong to. No reassurance and no standing instructions; explanations go in tooltips and onboarding.
+
+**The detailed style guide** is `docs/design/ui-overhaul/STYLE-GUIDE.md` (from the UI overhaul lane, `claude/project-thread-f5rq57`: term list, row patterns, before and after). Every session or agent that writes a visible string reads it first. It details this section and cannot loosen it.
+
+**Guards are behind this ruling.** These were written for the old sentence voice and are OUTDATED for UI labels. They must be rewritten to this section, with mutation proofs, before the UI overhaul goes to production. Until then they still gate `src/` (§2: never skipped or loosened); a line this section requires that a guard refuses is a guard to fix, never a reason to write a sentence.
+- `tests/plain-words.mjs`: each rule's `instead` and `good` lines teach sentences (`dot-chain` "Your party came home. {member} was carried up and lost no XP.", `machinery` "I couldn't connect. Press it again.", `at-once-label` "You can play one hero at a time."); `dot-chain` reads a line of more than one ` · ` as a telegram, and the selftest requires the old conversational lines ("You're out of {item}. Your next food or drink slot takes over.") to pass every rule.
+- `tests/window-rules.mjs`: runs those plain-words rules on lines as drawn, so a stat row that renders its parts on one line with dots goes red; its `density` score weighs each number double, so rows that replace a sentence can read as the window filling up.
+- `tests/read-receipts.mjs`: the reader signs a line when "a person would say it, in those words, to somebody across a table", which judges a label by the conversational voice.
+
+### Tyler's brief (2026-12-21, verbatim)
+
+Examples of the language to remove: Who can go, Who can die, Open her Road, What she wears, What they did, How close it came, What she carries, Who lives here, What happens next, What 80 batches are worth.
+
+1. **Professional MMORPG terminology.** Use concise, established, recognizable terminology for mechanical systems and operational controls. Examples: Entry Requirements, Death Penalty, Equipment, Combat Statistics, Hunting Efficiency, Supply Consumption, Production Summary, Creature Information, Talent Progression, Party Management. Avoid turning interface headings into conversational questions or fragments of narration.
+2. **Eliminate unnecessary personalization.** Avoid repeatedly referencing the selected character by name or using he, she, his, her, they, and their when the context is already established. "Maela wears a Maple Staff" is unnecessary when I am looking at Maela's equipment. "Open her Road" should be "View Talents" or an equally clear and appropriate action. Use character names where they resolve ambiguity, particularly when managing multiple heroes.
+3. **Communicate through design.** Where information can be communicated through alignment, labels, numerical values, icons, progress bars, or visual states, avoid writing an explanatory paragraph. Instead of "All four can enter. Levels 5 to 15, and your heroes are all Level 6." consider `Level Range 5–15` / `Party Eligibility 4/4`. Instead of "All four are Blessed. A death costs 3% of a Level." consider `Blessings 4/4` / `XP Loss 3% of level`. Design the information presentation alongside the wording. Do not simply replace sentences with shorter sentences.
+4. **Trust the player.** Avoid explaining obvious interface elements. Avoid repeating information already communicated through the visual design. Avoid permanently displaying instructions that experienced players will have read hundreds of times. Use contextual tooltips, optional assistance, and appropriate onboarding for genuinely unfamiliar mechanics. Preserve necessary warnings and meaningful consequences.
+5. **Establish a mature editorial voice.** The game's operational language should be: confident, concise, precise, natural, consistent, mature, familiar to experienced RPG players. Avoid: storybook narration, artificial friendliness, forced whimsy, unnecessary conversational language, excessive reassurance, patronizing explanations, AI-generated filler, invented terminology for ordinary interface functions, arbitrary capitalization, overly literal descriptions of what the player can already see.
+6. **Preserve artistic personality.** Original terminology is encouraged when it contributes to Hearthrise's worldbuilding and identity. The Roads, The Weighhouse, named locations, creature lore, item descriptions, discoveries, factions, and achievements are opportunities for creative writing. Separate the game's narrative voice from its operational interface language. Do not eliminate personality from the game. Apply personality deliberately where it has artistic value.
+7. **Reevaluate visual composition.** After revising the wording, reconsider the composition of each interface. Shorter and clearer terminology should create opportunities for improved spacing, alignment, hierarchy, and information density. Do not preserve layouts that were designed around unnecessarily verbose descriptions. Challenge the use of generic rectangular containers, excessive labels, repetitive panels, and decorative elements.
+8. **Prioritize design quality.** For this phase, focus your attention on: artistic identity, originality, typography, visual hierarchy, composition, material quality, iconography, editorial quality, immersion, overall presentation, the satisfaction of interacting with the interface. Functional completeness, backend integration, exhaustive state persistence, and production engineering can be addressed during their appropriate development phases.
+9. **Perform a global editorial audit.** Review every visible string throughout the proposed overhaul. Do not limit this exercise to the examples I have provided. Identify the underlying writing patterns responsible for these issues and correct them consistently throughout the entire interface. Establish a persistent editorial style guide that future development agents must follow.
+10. **Present the revised prototypes.** Maintain the interactive prototypes so I can experience the revised designs personally. Provide representative before-and-after comparisons of the wording and composition. I want to evaluate whether Hearthrise feels like a professionally designed, distinctive MMORPG that I would genuinely enjoy playing for thousands of hours. Exercise your own artistic judgment and identify additional issues that I have not explicitly called out.
+
+Points 8 and 10 were written for the UI overhaul prototype phase; the rest are standing rules for every surface.

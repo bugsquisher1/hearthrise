@@ -6,7 +6,7 @@
 // drawn only while the server sends the `temper_steps` section (null while its switch is off: the whole section is hidden). Each worn
 // piece, in the game's slot order (src/data/gathering.js EQUIP_SLOTS, head to foot), says:
 //   its slot's Temper     the ranks bought of five and the item Level they give, or that they wait for a re-seat on a higher tier
-//   the next step         a rank: "+1 item Level", the band's Tempering Salts (how many held, bag plus Storage: the verb takes from both)
+//   the next step         a rank: the band's Tempering Salts (how many held, bag plus Storage: the verb takes from both)
 //                         and the gold, both the server's quote; a re-seat: its gold; else the Level the next rank opens at, or full
 //   the press             Temper for / Re-seat for the quoted gold: the first press asks once with the purse left (12-targets 18), the
 //                         next is ONE hr_temper_rank or hr_temper_seat at that price (src/session/temper-intents.js). The rank moves
@@ -30,6 +30,7 @@ import { wherePlaces } from '../item-lore.js';
 import { placesParts, patchParts } from '../goto.js';
 import { runIntent, purseShort, needGoldWords, sayOff } from '../intent-words.js';
 import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
+import { moreHtml, showMore } from '../more.js';
 
 const ORDER = EQUIP_SLOTS;
 const SCRATCH = new WeakMap();
@@ -92,8 +93,9 @@ function askWords(cs, r) {
 export function temperPaneHtml() {
   return '<div class="hw-temper" data-hs-find="temper" hidden>'
     + '<h3 class="hs-sub">' + esc(t('shop.temper_head')) + '</h3>'
-    + '<p class="hs-note hw-temper-what">' + esc(t('shop.temper_note')) + '</p>'
     + '<ul class="hw-ledger hw-temper-list"></ul>'
+    /* what a rank does, once, behind Details (CLAUDE.md §11: explanations are not standing lines; more.js) */
+    + moreHtml('<p class="hs-note hw-temper-what">' + esc(t('shop.temper_note')) + '</p>', 'hw-temper-more')
     + '<p class="hh-empty hw-temper-none">' + esc(t('shop.temper_none')) + '</p>'
     + '<p class="hh-intent-msg hw-temper-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -106,9 +108,9 @@ function linesOf(r) {
   if (r.kind === 'seat') return [status, t('shop.temper_seat_next', { rank: r.rank }), ''];
   if (r.kind === 'full') return [status, t('shop.temper_full'), ''];
   if (r.kind === 'locked') return [status, r.nextAt ? t('shop.temper_next_at', { level: r.nextAt }) : '', ''];
-  /* the salts it takes, held or not; short of them, the why line says how many more in its place */
-  return [status, t('shop.temper_next', { next: r.rank + 1 }),
-    r.kind === 'rank' && r.held >= r.kits ? t('shop.temper_needs', { kits: whole(r.kits), kit: itemName(r.kit), held: whole(r.held) }) : ''];
+  /* no "the next rank adds 1 Item Level" line: the section's note says what a rank does once, the press says the price (CLAUDE.md §11).
+     The salts it takes, held or not; short of them, the why line says how many more in its place */
+  return [status, '', r.kind === 'rank' && r.held >= r.kits ? t('shop.temper_needs', { kits: whole(r.kits), kit: itemName(r.kit), held: whole(r.held) }) : ''];
 }
 
 /** Patch the section from the server's sections (the Services tab's patch). Hidden whole while the server sends no `temper_steps`. */
@@ -123,7 +125,7 @@ export function patchTemperPane(root, ctx) {
   text(none, v.opensAt && Number.isFinite(v.opensAt) ? t('shop.temper_opens', { level: v.opensAt }) : t('shop.temper_none'));
   cls(none, 'is-on', !v.rows.length);
   /* before its Level the pane only says when it opens */
-  prop(box.querySelector('.hw-temper-what'), 'hidden', !v.rows.length);
+  showMore(box.querySelector('.hw-temper-more'), !!v.rows.length);
   rows(box.querySelector('.hw-temper-list'), v.rows, {
     key: (r) => r.slot + ':' + r.item,
     build: (r) => element(ctx.doc, '<li class="hw-line hw-temper-row" data-slot="' + esc(r.slot) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, r.item) + '</span>'

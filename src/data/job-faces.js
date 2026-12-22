@@ -30,7 +30,9 @@ import { GEAR_STEPS } from './danger.js';
    band 6 Big Bones (the Ox Road: yoke_ox, wagonmaster), band 7 Dragon Bones (the Wyvern Roost: every wyvern, its only Remains), band 8
    Big Bones (both Catacomb wings: bone_wall, and keeper_dunn in the Flooded Wing). */
 export const STREAM_FACES = Object.freeze({ remains: Object.freeze(['bones', 'bones', 'bones', 'grave_dust', 'big_bones',
-  'big_bones', 'big_bones', 'dragon_bones', 'big_bones']) });
+  'big_bones', 'big_bones', 'dragon_bones', 'big_bones']),
+  /* the meat a band's bodies drop, the roast's raw good (trades.js KINDS.roast): gray wolves at band 0, the Brook Bear at band 1 */
+  meat: Object.freeze(['raw_wolf_meat', 'raw_bear_meat']) });
 
 /** The item a hunted stream drops at `band` (null: none named). */
 export const streamFaceOf = (stream, band) => (STREAM_FACES[stream] && STREAM_FACES[stream][band]) || null;

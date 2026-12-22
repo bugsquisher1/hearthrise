@@ -352,7 +352,7 @@ const cases = {
       const fit = made.has(s.slot)
         ? Object.keys(M.SLOT).filter((x) => M.ITEMS[x] && M.ITEMS[x].slot === it.slot && M.ITEMS[x].tier === k.weaponTier)
         /* (a cut, src/data/gear-cuts.js, is its base piece in another shape: the base is the tier's piece) */
-        : Object.keys(M.ITEMS).filter((x) => M.ITEMS[x].slot === it.slot && M.ITEMS[x].tier === k.weaponTier && !M.ITEMS[x].cutOf
+        : Object.keys(M.ITEMS).filter((x) => M.ITEMS[x].slot === it.slot && M.ITEMS[x].tier === k.weaponTier && !M.ITEMS[x].cutOf && !/^banded_/.test(x)   // a banded piece is the Shop's step, never a Chest base
             && M.DR.kindOf(M.ITEMS[x]) === 'armor:' + weight[M.ROLES.WEIGHT_FOR_ROLE[s.best.seat]]);
       if (fit.length !== 1 || fit[0] !== d.base) return id + ': the ' + s.best.seat + '\'s ' + s.slot + ' of tier ' + k.weaponTier + ' is ' + JSON.stringify(fit) + ', not ' + d.base;
     }
@@ -399,12 +399,12 @@ const mutants = [
   { name: 'the chance ignores the monster\'s share', case: 'SD-3', edits: [[RL, '? chanceOf(hours, k * share) : null;', '? chanceOf(hours, k) : null;']] },
   { name: 'the roll is not split over the heroes', case: 'SD-3', edits: [[RL, 'const p = (sg.chance[kind] / seats.n) * ', 'const p = sg.chance[kind] * ']] },
   { name: 'the hall rolls at the Signature\'s hours alone', case: 'SD-3', edits: [[RL, '? Math.min(1, k / hours) : null;', '? Math.min(1, 1 / hours) : null;']] },
-  { name: 'the roll draws on the kill\'s r stream', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs, whole);', '  if (sig) { sig.sg.rngOf = () => ctx.rng; rollSignatures(sig, monId, atMs, whole); }']] },
+  { name: 'the roll draws on the kill\'s r stream', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs, whole, finds);', '  if (sig) { sig.sg.rngOf = () => ctx.rng; rollSignatures(sig, monId, atMs, whole, finds); }']] },
   { name: 'each hero rolls on one shared stream', case: 'SD-4', edits: [[CS, "(u) => createRng(seedOf(ctx, 'n:' + u, sw))", "(u) => createRng(seedOf(ctx, 'n:0', sw))"]] },
   { name: 'the piece forgets its depth', case: 'SD-4', edits: [[RL, 'return { hall, homes, chance, depth: hall ? 1 : depthOf(ground.id, step) };', 'return { hall, homes, chance, depth: 1 };']] },
-  { name: 'the piece forgets its kill', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs, whole);', '  if (sig) rollSignatures(sig, undefined, atMs, whole);']] },
+  { name: 'the piece forgets its kill', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs, whole, finds);', '  if (sig) rollSignatures(sig, undefined, atMs, whole, finds);']] },
   { name: 'the hall rolls for every hero there', case: 'SD-5', edits: [[RL, 'const by = ids.filter((id, i) => present[i].prizeLeft === true);', 'const by = ids;']] },
-  { name: 'the seats are read after the prize is taken', case: 'SD-5', edits: [[HR, '  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;\n', ''], [HR, '  if (sig) rollSignatures(sig, monId, atMs, whole);', '  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;\n  if (sig) rollSignatures(sig, monId, atMs, whole);']] },
+  { name: 'the seats are read after the prize is taken', case: 'SD-5', edits: [[HR, '  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;\n', ''], [HR, '  if (sig) rollSignatures(sig, monId, atMs, whole, finds);', '  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;\n  if (sig) rollSignatures(sig, monId, atMs, whole, finds);']] },
   { name: 'the hall split over the heroes there', case: 'SD-5', edits: [[RL, 'return by.length ? { sg, kind, by, n: 1, present, ids, finds, mark } : null;', 'return by.length ? { sg, kind, by, n: ids.length, present, ids, finds, mark } : null;']] },
   { name: 'the edge hands a roll on a truthy switch', case: 'SD-6', also: ['supabase/functions/hr-accrue'], edits: [[HSF, '  if (!inst || inst.signature_drops !== true) return null;', '  if (!inst || !inst.signature_drops) return null;']] },
   { name: 'the edge drops the Signatures it found', case: 'SD-6', also: ['supabase/functions/hr-accrue'], edits: [[HSF, '  const named = sigs ? sigs.found', '  const named = false ? sigs.found']] },

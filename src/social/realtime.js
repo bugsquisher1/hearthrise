@@ -37,12 +37,14 @@ const PUBLIC = /^(global|system)$/;
 const INBOX = /^(party|clan):[0-9a-f-]{36}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const lineOf = (m) => (m && m.payload && m.payload.line) || null;
-/** A clan's word as the server wrote it (1127-clan-nudge.sql): { kind: 'invite'|'removed', clan, tag, clanId, by }, or null. Words only: an Accept
+/** A clan's word as the server wrote it (1127-clan-nudge.sql): { kind, clan, tag, clanId, by }, or null: an invite, a removal, a
+    request to join this account's clan, or its own request accepted (1572-clan-basics.sql). Words only: an Accept
     is the ordinary join verb, which the server decides afresh. Pure. */
+const CLAN_WORDS = Object.freeze(['invite', 'removed', 'request', 'accepted']);
 export function clanWordOf(m) {
   const p = m && m.payload;
   const s = (v, n) => (typeof v === 'string' && v && v.length <= n ? v : null);
-  if (!p || p.t !== 'clan' || (p.kind !== 'invite' && p.kind !== 'removed') || !s(p.clan, 24)) return null;
+  if (!p || p.t !== 'clan' || !CLAN_WORDS.includes(p.kind) || !s(p.clan, 24)) return null;
   return { kind: p.kind, clan: p.clan, tag: s(p.tag, 8), clanId: typeof p.clan_id === 'string' && UUID.test(p.clan_id) ? p.clan_id : null, by: s(p.by, 24) };
 }
 const linesOf = (m) => (m && m.payload && Array.isArray(m.payload.lines) ? m.payload.lines : []);

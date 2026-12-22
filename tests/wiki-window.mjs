@@ -36,6 +36,10 @@
 //   WK-7  THE PAGE LIST (UI audit 2026-11-18 UI-9): under the count, every Chronicle page in order, numbered; a found one a press that turns
 //         to its page, a shut one under its lock
 //   WK-8  the Hunting grounds tab draws every creature as the Hunts window does: its figure at the world's x2, the link to its page
+//   WK-9  TRAITS (Tyler 2026-12-20: "add the traits and where they're found in the book and explain carry over"): every Trait has a row; one
+//         that a ground drops names an OPEN ground and no rank above the ground's own; one nothing drops stands in the closed last fold and
+//         names no ground; the slot and the rank pressed are the ones shown, with the rank's own sentence; the search finds a Trait by name
+//         and opens Carry over's fold by its words; nothing overflows the phone and no text is under 12 px there
 //   WK-6  THE CHRONICLE FOLLOWS THE SERVER, IN THE PAGE (1440x900): the pages an envelope opens are the ones shown, a shut page says
 //         what opens it and its ground's name opens that ground in Hunts; an envelope that adds a ground opens its page while
 //         the Book is open; a RELOAD on the same envelope shows the same pages (nothing kept by the browser)
@@ -64,8 +68,8 @@ const { MAX_LEVEL, isCapped } = await src('src/core/xp.js');
 /* a capped skill (gathering or crafting) in the data: the bench cut left none (src/data/skills.js), so no page may name a cap */
 const CAP = Object.keys(SKILLS_DEF).some(isCapped) ? MAX_LEVEL : null;
 
-const FORMULAS = ['hit', 'max', 'mon_hit', 'mon_max', 'level_curve', 'skill_xp', 'death'];
-const EXAMPLES = ['hit', 'max', 'mon_hit', 'mon_max', 'death'];
+const FORMULAS = ['hit', 'max', 'mon_hit', 'mon_max', 'level_curve', 'skill_xp', 'death', 'party_xp'];
+const EXAMPLES = ['hit', 'max', 'mon_hit', 'mon_max', 'death', 'party_xp'];
 const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 /* THE XP TABLES, BY HAND from the curves' data rows (src/data/core-model.js), never through src/core/xp.js. The Level curve:
@@ -140,6 +144,11 @@ function byHand(id, T, I) {
     }
     case 'mon_max': return { result: Math.max(1, Math.floor(I.atk * (T.byTier[I.tier] || T.scale))) };
     case 'death': return { result: Math.floor(I.xp * T.share), blessed: Math.floor(I.xp * (T.share * (1000 - I.cut) / 1000)) };
+    /* each hero's slice of its own next Level, by the depth's ratio, split between the heroes, x the party pay */
+    case 'party_xp': {
+      const one = (h) => Math.floor((h.need / (h.hours * T.kills)) * h.ratio / I.heroes * T.party + 1e-9);
+      return { result: one(I.lo), other: one(I.hi) };
+    }
     default: return null;
   }
 }
@@ -154,6 +163,8 @@ export function checkExample(rule, c, words) {
   const out = [];
   if (!near(c.result, want.result)) out.push(rule + ' ' + c.id + ': the engine says ' + c.result + ', its stated terms make ' + want.result);
   if ('blessed' in want && !near(c.blessed, want.blessed)) out.push(rule + ' ' + c.id + ' with a Blessing: the engine says ' + c.blessed + ', its stated terms make ' + want.blessed);
+  if ('other' in want && !near(c.other, want.other)) out.push(rule + ' ' + c.id + ' for the higher hero: the engine says ' + c.other + ', its stated terms make ' + want.other);
+  if ('other' in want && words !== undefined && !words.includes(whole(c.other))) out.push(rule + ' ' + c.id + '\'s example does not say ' + whole(c.other) + ': ' + JSON.stringify(words));
   if (words !== undefined && !words.includes(said(c.id, c.result))) out.push(rule + ' ' + c.id + '\'s example does not say ' + said(c.id, c.result) + ': ' + JSON.stringify(words));
   return out;
 }
@@ -289,6 +300,59 @@ async function canonRules(overrides) {
   return /\b(?:He|he|his)\b/.test(grayjaw) || !/\b(?:She|she)\b/.test(grayjaw) ? ['WK-5 the Thicket page says of Grayjaw: ' + JSON.stringify(grayjaw.slice(0, 160))] : [];
 }
 
+/* WK-9's data half, against the catalogues themselves: the Traits, the grounds open today and the top rank each ground rolls. */
+async function traitRules() {
+  const out = [], { traitPages } = await src('src/shell/wiki-model.js');
+  const { TRAITS } = await src('src/data/traits.js'), { DANGER_GROUNDS } = await src('src/data/danger.js');
+  const rows = traitPages(), open = new Set(Object.values(OPEN_GROUNDS).map((g) => g.hunt));
+  if (rows.map((r) => r.id).sort().join() !== Object.keys(TRAITS).sort().join()) out.push('WK-9 the Book lists ' + rows.length + ' Traits of ' + Object.keys(TRAITS).length);
+  for (const r of rows) {
+    const g = r.home && DANGER_GROUNDS[r.home.hunt];
+    if (r.home && (!open.has(r.home.hunt) || TRAITS[r.id].source !== r.home.hunt || r.rank !== g.maxRank)) out.push('WK-9 ' + r.id + ' reads ' + JSON.stringify(r.home) + ' (open ' + open.has(r.home.hunt) + ', top rank ' + (g && g.maxRank) + ')');
+    if (!r.home && !r.fixed.length && r.rank) out.push('WK-9 ' + r.id + ' drops nowhere and says rank ' + r.rank);
+    for (const f of r.fixed) if (!open.has(f.hunt)) out.push('WK-9 ' + r.id + ' sends a hero for ' + f.item + ' to ' + f.hunt);
+  }
+  const n = (f) => rows.filter(f).length;
+  if (!n((r) => r.home) || !n((r) => !r.rank)) out.push('WK-9 (CONTROL) ' + n((r) => r.home) + ' Traits drop and ' + n((r) => !r.rank) + ' do not');
+  return out;
+}
+/* WK-9's page half, with the Book open at either size. */
+async function traitPage(page, shots, size) {
+  const out = [];
+  await page.click(W + ' .hw-tab[data-tab="traits"]');
+  await page.waitForTimeout(200);
+  const read = () => page.evaluate((w) => {
+    /* (a shut fold skips its rows' layout, so their old boxes still read) */
+    const seen = (e) => e.getClientRects().length > 0 && !e.parentElement.closest('details:not([open])'), sec = document.querySelector(w + ' section.wk-sec[data-wk-sec="traits"]'), later = sec.querySelector('.wk-trait-later');
+    return { rows: [...sec.querySelectorAll('.wk-trait')].filter(seen).map((r) => ({ id: r.getAttribute('data-wk-id'), slot: r.getAttribute('data-slot'), rule: r.querySelector('.wk-trait-rule').textContent, link: !!r.querySelector('[data-hs-goto]') })),
+      say: sec.querySelector('.wk-trait-say').textContent, open: [...sec.querySelectorAll('details[open]')].filter(seen).map((d) => d.getAttribute('data-wk-id') || 'later'),
+      later: { n: later.querySelectorAll('.wk-trait').length, links: later.querySelectorAll('[data-hs-goto]').length, says: later.querySelector('summary').textContent } };
+  }, W);
+  const all = await read();
+  if (all.rows.length < 30 || !all.rows.every((r) => r.link && /\d/.test(r.rule)) || all.open.length) out.push('WK-9 the tab shows ' + JSON.stringify(all).slice(0, 400));
+  if (!all.later.n || all.later.links || !all.later.says.startsWith(all.later.n + ' Traits')) out.push('WK-9 the Traits nothing drops read ' + JSON.stringify(all.later));
+  if (shots) await page.screenshot({ path: join(shots, 'wiki-traits-' + size + '.png') });
+  await page.click(W + ' [data-hs-act="wk-slot"][data-slot="body"]');
+  await page.click(W + ' [data-hs-act="wk-rank"][data-rank="2"]');
+  await page.waitForTimeout(150);
+  const ring = await read(), was = all.rows.find((r) => r.slot === 'body');
+  if (!ring.rows.length || ring.rows.some((r) => r.slot !== 'body')) out.push('WK-9 the Body chip shows ' + JSON.stringify(ring.rows.map((r) => r.id)));
+  else if (ring.rows[0].id !== was.id || ring.rows[0].rule === was.rule || !/Level 40/.test(ring.say)) out.push('WK-9 rank II reads ' + JSON.stringify([ring.rows[0], ring.say]));
+  if (shots) await page.screenshot({ path: join(shots, 'wiki-traits-body-' + size + '.png') });
+  const name = await page.evaluate(([w, id]) => document.querySelector(w + ' .wk-trait[data-wk-id="' + id + '"] .wk-trait-name').textContent, [W, all.rows[0].id]);
+  const found = await search(page, name);
+  if (!found.includes('traits:' + all.rows[0].id)) out.push('WK-9 searching ' + JSON.stringify(name) + ' shows ' + JSON.stringify(found));
+  await search(page, 'the old piece is destroyed');
+  const how = await read();
+  if (how.open.join() !== 'carry_over') out.push('WK-9 searching Carry over\'s words opens ' + JSON.stringify(how.open));
+  if (shots) await page.screenshot({ path: join(shots, 'wiki-traits-search-' + size + '.png') });
+  await search(page, '');
+  if ((await read()).open.length) out.push('WK-9 a cleared search leaves a fold open');
+  const m = await page.evaluate(measure, W);
+  if (m.over > 1 || m.small) out.push('WK-9 at ' + size + ' the tab reads ' + JSON.stringify(m));
+  return out;
+}
+
 async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   const fails = [...await canonRules(overrides)];
   /* a planted copy of the Chronicle's words is judged by the rule above alone: the pages below draw the shipped table */
@@ -303,7 +367,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     if (formulas.map((f) => f.id).join() !== FORMULAS.join()) fails.push('WK-1 the formulas are ' + formulas.map((f) => f.id).join() + ', not ' + FORMULAS.join());
     for (const f of formulas) {
       if (f.rows) fails.push(...checkTable('WK-1', f.id, f.rows));
-      else fails.push(...checkExample('WK-1', Object.assign({ id: f.id, terms: f.terms, inputs: f.example.inputs, result: f.example.result, blessed: f.example.blessed })));
+      else fails.push(...checkExample('WK-1', Object.assign({ id: f.id, terms: f.terms, inputs: f.example.inputs, result: f.example.result, blessed: f.example.blessed, other: f.example.other })));
     }
     /* the hero's own Level: a row already (7), one put in its place (13), one past the table's last (400), none at all */
     const { levelXpRows } = await src('src/shell/wiki-model.js');
@@ -318,7 +382,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const m = (await readFile(join(ROOT, p), 'utf8')).match(GATE_WORDS);
       if (m) fails.push('WK-1 ' + p + ' says a ground opens at a Level, but none is gated: "' + m[0] + '"');
     }
-    fails.push(...await chronicleRules());
+    fails.push(...await chronicleRules(), ...await traitRules());
     /* ONE BAND ON EVERY SCREEN (retention dive 2026-11-20: the Book said the Mill Cellar is Levels 1-8 while Hunts said 1-4): each ground's page
        and the Chronicle's shut page say the Hunts list's band */
     const { huntRows } = await src('src/shell/hunt-list.js');
@@ -380,6 +444,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (drawn.length !== wantMons || drawn.some((f) => !f.drawn || !f.x2 || !f.link))
           fails.push('WK-8 the grounds\' creatures read ' + JSON.stringify(drawn.filter((f) => !f.drawn || !f.x2 || !f.link).slice(0, 3)) + ' (' + drawn.length + ' figures of ' + wantMons + ')');
         if (shots) { await page.waitForTimeout(200); await page.screenshot({ path: join(shots, 'wiki-desktop-grounds-1440x900.png') }); }
+        fails.push(...await traitPage(page, shots, '1440x900'));
         await page.click(W + ' .hw-tab[data-tab="formulas"]');
         await page.waitForTimeout(150);
         const forms = await shownPages(page);
@@ -423,6 +488,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           await page.evaluate((w) => document.querySelector(w + ' .wk-page[data-wk-id="death"]').scrollIntoView({ block: 'start' }), W);
           await page.waitForTimeout(150);
           await page.screenshot({ path: join(shots, 'wiki-desktop-death-1440x900.png') });
+          await page.evaluate((w) => document.querySelector(w + ' .wk-page[data-wk-id="party_xp"]').scrollIntoView({ block: 'start' }), W);
+          await page.waitForTimeout(150);
+          await page.screenshot({ path: join(shots, 'wiki-desktop-party-xp-1440x900.png') });
         }
       }
       if (errors.length) fails.push('WK-2 console errors: ' + errors.slice(0, 3).join(' | '));
@@ -451,6 +519,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           }
         }
       }
+      if (up && await page.$(W)) fails.push(...await traitPage(page, shots, '922x423'));
       if (errors.length) fails.push('WK-4 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -548,8 +617,12 @@ const MUTANTS = [
   ['the death page says "Never below Level 1" again', 'src/data/text/wiki.js', "combat skill progress.\\nBlessings shrink", "combat skill progress.\\nNever below Level 1.\\nBlessings shrink"],
   ['the wiki states a base rating the engine does not use', 'src/shell/wiki-model.js', 'terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max, weak:', 'terms: { base: TO_HIT.base + 5, min: TO_HIT.min, max: TO_HIT.max, weak:'],
   ['Settings, Help has no door to the Wiki', 'src/data/settings.js', "  type: 'action', open: 'wiki',", "  type: 'action', open: 'report',"],
+  ['a Trait nothing drops names its ground (WK-9)', 'src/shell/windows/wiki-traits.js', ": '<span>' + esc(t('wiki.trait_no_drop')) + '</span>';", ": groundLink('gallowgate');"],
+  ['a slot\'s press shows every slot (WK-9)', 'src/shell/windows/wiki-traits.js', "const one = !q && sc.slot !== 'all';", 'const one = false;'],
+  ['a rank\'s press leaves the sentences at rank I (WK-9)', 'src/shell/windows/wiki-traits.js', "traitRule(row.getAttribute('data-wk-id'), rank)", "traitRule(row.getAttribute('data-wk-id'), 1)"],
+  ['a search never opens the fold it found (WK-9)', 'src/shell/windows/wiki-traits.js', 'if (hit && !d.open)', 'if (false && !d.open)'],
   ['the search never finds a page', 'src/shell/windows/wiki-body.js', 'const on = q ? findText(p).includes(q) :', 'const on = q ? false :'],
-  ['the Book opens on the Skills, not the story', 'src/shell/windows/wiki-body.js', "s = { tab: 'chronicle', query: '' }", "s = { tab: 'skills', query: '' }"],
+  ['the Book opens on the Skills, not the story', 'src/shell/windows/wiki-body.js', "s = { tab: 'chronicle',", "s = { tab: 'skills',"],
   ['a title with no kills opens its page', 'src/shell/chronicle-model.js', '(kills.get(id) || 0) >= 1', '(kills.get(id) || 0) >= 0'],
   ['any title\'s kills open the Rat King\'s page', 'src/shell/chronicle-model.js', "if (o.kind === 'kills') return o.titles.some((id) => (kills.get(id) || 0) >= 1);", "if (o.kind === 'kills') return Array.from(kills.values()).some((n) => n >= 1);"],
   ['the latest hunt opens nothing', 'src/session/hunt-sections.js', '  if (h && h.huntId) seen.add(h.huntId);\n  return seen;', '  return seen;'],

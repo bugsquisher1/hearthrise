@@ -266,7 +266,7 @@ export const COMBAT = [
     flags: [flag('contradictory', 'The Catacombs\' mode row is a copy of the Tower\'s, marked ASSUMED', '44 P-X15, CONFIRMED')],
     ev: 'CONFIRMED (read)' }),
   L('level.xp-event', 'level-scaling', 'exception-intentional', 'The Hearthrise XP weekend and its fire', {
-    at: [at('src/data/live-events.js', "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire'"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250])'), at('src/data/hearthrise.js', 'fireShare: 250, fireDayCapShares: 4')],
+    at: [at('src/data/live-events.js', "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire'"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250]),  // the Hearthrise\'s floor'), at('src/data/hearthrise.js', 'fireShare: 250, fireDayCapShares: 4')],
     names: ['LIVE_EVENTS', 'LIVE_EVENT_TYPES', 'HEARTHRISE_FIRE'],
     def: 'every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day',
     range: 'permille 1100..1250 (LIVE_EVENT_TYPES.xp_bonus.range). Design hypotheses (D-7, 2026-11-21); the fuel a reference account finds a day is a stand-in (FIRE_REFERENCE_DAY)',
@@ -692,4 +692,12 @@ export const COMBAT = [
     tests: [['tests/hunt-core/amount.mjs', 'slope: armor reads a plain blow, ward an elemental one, the split in steps']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'played by the V1 probe; no matrix run plans a stance'),
     ev: 'STATED (04 section 2: three rows; the size the old share at the reference)' }),
+  L('amount.cut-steps', 'armor-mitigation', 'global', 'What a gear cut moves on a scaled ground', {
+    at: [at('src/data/amount.js', 'cutSteps: Object.freeze({')],
+    def: 'item Levels a cut adds to its one rating: a Reinforced piece adds its weight\'s steps to armor and ward (x its slot weight) and a Fitted one takes them off; a Heavy weapon adds them to its blow and a True one takes them off. The base piece reads 0',
+    range: 'steps, above 0 and under tierSteps (20), so a cut never beats the next tier',
+    touches: 'whether a Reinforced or Heavy piece is a real trade for the accuracy it gives up', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
+    tests: [['tests/hunt-core/amount.mjs', 'cuts-and-capes: each cut moves its own number, the right way']], testReads: ['AMOUNT'],
+    perturb: NP('not-in-runs', 'the matrix kits wear standard pieces, never a cut'),
+    ev: 'MEASURED (tests/hunt-core/amount.mjs; seven open grounds before and after, 2026-12-22)' }),
 ];

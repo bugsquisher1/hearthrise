@@ -66,7 +66,13 @@ const CACHE = new WeakMap();
 
 const scaled = (n, f) => Math.max(1, Math.floor((n * f) / 1000000));
 const scaleBase = (b, f) => (Array.isArray(b) ? Object.freeze(b.map((x) => scaled(x, f))) : Number.isInteger(b) ? scaled(b, f) : b);
-const manaOf = (m, mod) => Math.max(0, Math.round((m * (1000 + (mod.manaPm || 0))) / 1000) + (mod.mana || 0));
+/* a mana cost with modifier `mod`: a share off takes at least 1 a talent that saves it (`manaSavers`: core/talents.js grantsOf), and a move that
+   costs mana always costs at least 1 */
+const manaOf = (m, mod) => {
+  const share = Math.round((m * (1000 + (mod.manaPm || 0))) / 1000);
+  const n = (mod.manaPm < 0 && mod.manaSavers > 0 ? Math.min(share, m - mod.manaSavers) : share) + (mod.mana || 0);
+  return Math.max(m > 0 ? 1 : 0, n);
+};
 
 /* a discipline's own reach: the range of the role its first role key plays (hunt-roles.js ROLE_KEYS: restoration, the healer's 7 tiles) */
 const NATIVE_REACH = Object.freeze(Object.values(ROLE_KEYS).reduce((o, k) => {
@@ -124,9 +130,14 @@ export function moddedRow(row, mod) {
   if (hit) return hit;
   const o = { ...row };
   if (mod.cdMs || mod.cdPm) o.cdMs = Math.max(STEP, Math.round(((row.cdMs * (1000 + (mod.cdPm || 0))) / 1000 + (mod.cdMs || 0)) / STEP) * STEP);
-  if (mod.mana || mod.manaPm) {
+  if (mod.mana || mod.manaPm || mod.manaSavers) {
     o.mana = manaOf(row.mana, mod);
-    if (Array.isArray(row.versions)) o.versions = Object.freeze(row.versions.map((m) => manaOf(m, mod)));
+    /* (the unmodified costs, for the scale: amount.js manaOn keeps a saving a whole mana after it sizes the cost to the hero's Level) */
+    if (o.mana < row.mana) o.manaFull = row.mana;
+    if (Array.isArray(row.versions)) {
+      o.versions = Object.freeze(row.versions.map((m) => manaOf(m, mod)));
+      if (o.versions.some((m, i) => m < row.versions[i])) o.versionsFull = row.versions;
+    }
   }
   /* what it lands: (1000 + outPm) x (1000 - a borrow's penalty), in millionths, on every share and its beginner's floor */
   const f = (1000 + (mod.outPm || 0)) * (1000 - (mod.penaltyPm || 0));

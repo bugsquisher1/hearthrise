@@ -19,8 +19,8 @@
 //            it, its town materials and parts by SHARE (never a count), its hunted inputs by the cover rule (never a count)
 //   RUNGS    a trade's ladder: rung r opens at trade Level 1 + (r - 1) x span. A RECIPE is (kind, rung) and its BAND is a number on the job
 //            (the band of its materials, 09 section 4.2), so every recipe and activity is a generated row of (trade, band, tier)
-//   SHIPS    'v030' or 'later' (20-v030 section 1.4: Alchemy, the camp pot and worn-out tools wait; their rows are here so they land with no
-//            new code)
+//   SHIPS    'v030', 'tools' (open only while hr_flags 'work_benches' is lit, 09 4.19) or 'later' (20-v030 section 1.4: Alchemy and the camp
+//            pot wait; their rows are here so they land with no new code)
 //
 // STARTING VALUES, NOT RULINGS (Tyler 2026-11-21: in band is enough). Each lever names its 09 line; JUDGMENT marks a value 09 leaves
 // open, and the Lab or the designer settles it.
@@ -77,12 +77,12 @@ export const TRADE_LEVERS = Object.freeze({
   /* 09 2.5, 4.6: the store's basics sit storeLag item steps (one gear tier) behind the hero's band and cost storeCeiling (STORE_KIT) times
      the crafted good's V there; the store bids floorShare of V, at most storeBudget hours of wage an account a day */
   store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),
-  /* 09 3.7, 4.7 (Tyler 2026-11-22: "tools break after 12 hours of use"): a Plain tool lasts toolHours work-hours, each quality rung adds
-     lifeRung of that (Fine 15, Master 18); it holds toolWork work-hours of goods */
-  tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1.0 }),
+  /* 09 3.7, 4.7 (Tyler 2026-11-22: "tools break after 12 hours of use"): the Shop's tool lasts toolHours work-hours, each rung adds
+     lifeRung of that; a made tool is one rung up (WORK_TOOL). It holds toolWork work-hours of goods (09 4.19: an hour) */
+  tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1 }),
   /* 09 5.4 THE COVER RULE: a hero who uses a hunting stream's sinks fully burns cover hour-units for each hour-unit that hero drops
      (an hour-unit is what one hunted hero-hour drops, 13-market 3.2). A hunted input is a share of its stream's cover, never a count */
-  cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2 }),
+  cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0 }),
 });
 
 /* THE NUMBERS 21 OWNS, READ HERE, NEVER COPIED (lane/flame-temper-build's rows; 21-flame-temper-imbue-loot.md sections 2.2 and 3.2):
@@ -95,6 +95,20 @@ export const BORROWED = Object.freeze({
   imbueLifeRung: IMBUE.lifeRungPm / 1000,
   temperKitWork: TEMPER_STEPS.kitHoursPm / 1000 / STORE_KIT.townWageShare,
 });
+
+/* WORKBENCHES AND THE COMPANY'S TOOLS (09-crafting 4.19; Tyler 2026-12-22: no job fee, "charge an arm and a leg for workbench upgrades").
+   Read by tools/gen-work-benches.mjs, which writes the server's catalogue; dark until hr_flags 'work_benches' is lit. A bench belongs to
+   the company. Tier t opens its trade's recipes from Level 1 + (t - 1) x levelSpan and works batches speedStep faster a tier; tier 1 is
+   owned, and a tier that opens no recipe is never sold. `hours` is each tier's price in hours of wage at the first band it opens. */
+export const WORK_BENCHES = Object.freeze({
+  levelSpan: 20, speedStep: 0.05, hours: Object.freeze([0, 10, 30, 75, 150]),
+  trades: Object.freeze({ cooking: 'Kitchen', smithing: 'Forge', woodcrafting: 'Workshop', runecutting: 'Library' }),
+});
+/* One tool a trade for the whole company, replaced at the next job's start: a made one from the bag or Storage first, which lasts
+   `madeHours` of work (one life rung over the Shop's), else the Shop's, `hours` of work for `shopHours` hours of the top hero's wage (the
+   store's ask over a tool's own work, 09 4.6). The first of each trade is owned, and is the Shop's. No number here is typed. */
+export const WORK_TOOL = Object.freeze({ hours: TRADE_LEVERS.tool.hours, madeHours: TRADE_LEVERS.tool.hours * (1 + TRADE_LEVERS.tool.lifeRung),
+  shopHours: TRADE_LEVERS.tool.work * STORE_KIT.townWageShare * STORE_KIT.storeCeiling });
 
 /* THE TEN TRADES (09 section 1; 20 section 1.4 for what v0.3.0 opens). `tool` is the working name of its tool (09 3.7). `was` names the
    live skill a renamed trade replaces (09 2.2, 2.9): the cut that lights the job slice deletes that skill, and nothing carries over (09 4.11:
@@ -139,6 +153,11 @@ const BASE_KINDS = {
   /* THE MEAL LINE (09 3.2: a meal and a drink, the only things that restore health and mana, CR-Q2 a). JUDGMENT: half the line each */
   meal: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.5, effect: 1, opens: 1, from: [share('fish', 1)], rolls: 'step', ships: 'v030' }),
   drink: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.5, effect: 1, opens: 1, from: [share('grain', 1)], rolls: 'step', ships: 'v030' }),
+  /* THE ROAST (lane/hunt-drops-2, 2026-12-20; the hunt-drops design: every Common a hunt drops feeds a trade): a meal cooked from the meat a hunt
+     brings home, one cut a meal, so no hour of fishing goes into it. `alt`: it stands in for the meal and adds nothing to the line's split. A
+     fifth of a meal's set, so an evening's meat fills one. Its work is the cook's share alone: the hunt did the gathering (`hunted` meat is its
+     raw good, counted one for one, never by the cover rule) */
+  roast: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.1, alt: true, effect: 1, opens: 1, hunted: [hunted('meat', 1)], rolls: 'step', ships: 'v030' }),
   /* THE CHARGE LINE (09 3.2): one kind a style, each the whole charge line, so the bill is the same for every style */
   honing_stone: freeze({ trade: 'smithing', stage: 'make', line: 'charge', split: 1, effect: 1, opens: 1, from: [share('bar', 1)], rolls: 'step', ships: 'v030' }),
   arrowhead: freeze({ trade: 'smithing', stage: 'make', budget: Object.freeze({ of: 'arrow', share: 0.5 }), opens: 1, from: [share('bar', 1)], ships: 'v030' }),
@@ -153,9 +172,9 @@ const BASE_KINDS = {
   camp_pot: freeze({ trade: 'cooking', stage: 'make', line: 'draught', split: 1, effect: 4, opens: 5, from: [share('grain', 1)], hunted: [hunted('common_part', 1)], rolls: 'step', ships: 'later' }),
   /* DURABLE WORK (21 2.2: half a Temper rank is kits at the piece's band; v0.3.0 has no salvage, so no scrap here yet) */
   temper_kit: freeze({ trade: 'smithing', stage: 'make', budget: 'temperKit', opens: 3, from: [share('bar', 1)], ships: 'v030' }),
-  /* TOOLS (09 3.7): a smithed head on a haft from Woodcrafting, "the arrow turned around". Out of v0.3.0 (20 1.4: they ship with the Crown
-     tools); the rows are here so they land with no new code */
-  haft: freeze({ trade: 'woodcrafting', stage: 'make', budget: Object.freeze({ of: 'tool', share: 0.5 }), opens: 2, from: [share('shaft', 1)], ships: 'later' }),
+  /* TOOLS (09 3.7, 4.19): a smithed head on a haft from Woodcrafting, "the arrow turned around". SHIPS 'tools': their jobs open with the
+     server's switch hr_flags 'work_benches' (1522-work-tools.sql) and are in no list while it is off */
+  haft: freeze({ trade: 'woodcrafting', stage: 'make', budget: Object.freeze({ of: 'tool', share: 0.5 }), opens: 2, from: [share('shaft', 1)], ships: 'tools' }),
 };
 
 /* The rune families a Runecutter cuts: one kind each, so a stack of fire runes is not a stack of ice runes. The family list is the live
@@ -166,7 +185,7 @@ const RUNE_KINDS = Object.fromEntries(CRAFTED_RUNE_FAMILIES.map((f) => ['rune_' 
 
 /* One tool a trade (09 3.7), made by Smithing from bars and a haft. Its work is toolWork (the `budget: 'tool'` rows read it) */
 const TOOL_KINDS = Object.fromEntries(Object.entries(TRADES).map(([t, row]) => ['tool_' + row.tool, freeze({ trade: 'smithing', stage: 'make',
-  budget: 'tool', opens: 2, forTrade: t, parts: ['haft'], from: [share('bar', 1)], rolls: 'life', life: 'tool', ships: 'later' })]));
+  budget: 'tool', opens: 2, forTrade: t, parts: ['haft'], from: [share('bar', 1)], rolls: 'life', life: 'tool', ships: 'tools' })]));
 
 export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });
 
@@ -224,8 +243,8 @@ export function validate(L = TRADE_LEVERS, kinds = KINDS, trades = TRADES, lines
     if (k.stage === 'gather' && trades[k.trade] && trades[k.trade].stage !== 'gather') out.push(id + ': a make trade does not gather');
     if (k.stage !== 'gather' && trades[k.trade] && trades[k.trade].stage !== 'make') out.push(id + ': a gather trade does not make');
     if (!Number.isInteger(k.opens) || k.opens < 1 || k.opens > L.rungs.count) out.push(id + ': opens at rung ' + k.opens);
-    if (!['v030', 'later'].includes(k.ships)) out.push(id + ': ships ' + k.ships);
-    if (k.ships === 'v030' && trades[k.trade] && trades[k.trade].ships !== 'v030') out.push(id + ': ships before its trade');
+    if (!['v030', 'tools', 'later'].includes(k.ships)) out.push(id + ': ships ' + k.ships);
+    if (k.ships !== 'later' && trades[k.trade] && trades[k.trade].ships !== 'v030') out.push(id + ': ships before its trade');
     for (const m of k.from || []) {
       if (!kinds[m.kind] || !['gather', 'refine'].includes(kinds[m.kind].stage)) out.push(id + ': material ' + m.kind + ' is not a gathered or refined kind');
       if (!(m.share > 0)) out.push(id + ': material ' + m.kind + ' has no share');
@@ -256,7 +275,7 @@ export function validate(L = TRADE_LEVERS, kinds = KINDS, trades = TRADES, lines
   const charges = ids.filter((id) => kinds[id].line === 'charge');
   if (charges.some((id) => kinds[id].split !== 1 || kinds[id].effect !== 1)) out.push('a charge kind is not the whole charge line: the styles would pay different bills');
   for (const line of Object.keys(lines)) {
-    const sp = ids.filter((id) => kinds[id].line === line && kinds[id].effect !== 4).reduce((a, id) => a + (kinds[id].line === 'charge' ? 0 : kinds[id].split), 0);
+    const sp = ids.filter((id) => kinds[id].line === line && kinds[id].effect !== 4 && !kinds[id].alt).reduce((a, id) => a + (kinds[id].line === 'charge' ? 0 : kinds[id].split), 0);
     if (line !== 'charge' && line !== 'draught' && Math.abs(sp - 1) > 1e-9) out.push('the ' + line + ' line\'s kinds split ' + sp + ' of it, not all');
   }
   /* the named kit recipes read these kinds (09 4.9) */
@@ -323,6 +342,8 @@ export const KIT_FACES = Object.freeze({
   bolt: Object.freeze([null, 'iron_bolts']),
   fish: Object.freeze(['shrimp', 'trout', 'pikeperch', 'goldgill', 'lobster', 'swordfish', 'frostfin', 'shark', 'moonfish']),
   meal: Object.freeze(['cooked_shrimp', 'cooked_trout', 'cooked_pikeperch', 'cooked_goldgill', 'cooked_lobster', 'cooked_swordfish', 'cooked_frostfin', 'cooked_shark', 'cooked_moonfish']),
+  /* the roasts: wolf from the Thicket's wolves (band 0), bear from the Glade's Brook Bear (band 1). No open ground past them drops a meat */
+  roast: Object.freeze(['roast_wolf', 'bear_steak']),
   /* the crop a drink is pressed from (drinks.js: the turnip's juice is the first mana drink, the carrot's the second), and the drink */
   grain: Object.freeze(['turnip', 'carrot', 'tomato', 'pumpkin', 'goldenroot', 'emberfruit']),
   drink: Object.freeze(['turnip_juice', 'carrot_juice', 'tomato_juice', 'pumpkin_cider', 'goldenroot_tea', 'emberfruit_cordial']),
@@ -333,6 +354,17 @@ export const KIT_FACES = Object.freeze({
      Emberforged, and Dawnsteel's, Cobalt's and Wolfram's are new (09 4.16). Band 0 has none: Bronze is never tempered (a rank opens at Level
      40, where Steel is worn). A rank at item Level iL takes the kits of bandOf(iL) (src/core/temper-steps.js) */
   temper_kit: TEMPER_KITS,
+  /* THE TOOLS (09 4.19): one face each, no tiers, so every trade's tool is iron on oak whatever its Level. Trade -> tool is KINDS.forTrade */
+  haft: Object.freeze([null, 'tool_haft']),
+  tool_pick: Object.freeze([null, 'pickaxe']),
+  tool_axe: Object.freeze([null, 'woodcutters_axe']),
+  tool_rod: Object.freeze([null, 'fishing_rod']),
+  tool_hoe: Object.freeze([null, 'hoe']),
+  tool_knife: Object.freeze([null, 'kitchen_knife']),
+  tool_hammer: Object.freeze([null, 'smithing_hammer']),
+  tool_saw: Object.freeze([null, 'handsaw']),
+  tool_chisel: Object.freeze([null, 'stone_chisel']),
+  tool_graver: Object.freeze([null, 'graver']),
 });
 /* THE HUNTED STREAMS' FACES (STREAM_FACES: Remains a band, lane/k1-job-slice's call) and THE IMBUEMENT JOBS (IMBUE_JOBS, one Artificing
    job an imbuement) live in ./job-faces.js, so the item table reads them without loading this catalogue; re-exported here. */
@@ -342,13 +374,18 @@ export { STREAM_FACES, streamFaceOf, IMBUE_JOBS, imbueJobId };
 export const NEW_FACES = Object.freeze({ iron_arrowheads: 'Iron Arrowheads', steel_arrowheads: 'Steel Arrowheads',
   mithril_arrowheads: 'Mithril Arrowheads', rune_ore: 'Rune Ore', rune_arrowheads: 'Rune Arrowheads', ember_arrowheads: 'Emberforged Arrowheads',
   ember_whetstone: 'Emberforged Whetstone', dawn_arrowheads: 'Dawnsteel Arrowheads', cobalt_ore: 'Cobalt Ore',
-  cobalt_bar: 'Cobalt Bar', wolfram_ore: 'Wolfram Ore', wolfram_bar: 'Wolfram Bar', ...TEMPER_KIT_NEW });
+  cobalt_bar: 'Cobalt Bar', wolfram_ore: 'Wolfram Ore', wolfram_bar: 'Wolfram Bar', ...TEMPER_KIT_NEW,
+  tool_haft: 'Tool Haft', pickaxe: 'Pickaxe', woodcutters_axe: "Woodcutter's Axe", fishing_rod: 'Fishing Rod', hoe: 'Hoe', kitchen_knife: 'Kitchen Knife',
+  smithing_hammer: 'Smithing Hammer', handsaw: 'Handsaw', stone_chisel: 'Stone Chisel', graver: 'Graver' });
+
+/** The item a trade's tool is (09 4.19), or null: no tool of it is made (Alchemy, until it ships). */
+export const toolItemOf = (trade) => { const id = Object.keys(TOOL_KINDS).find((k) => TOOL_KINDS[k].forTrade === trade); return (KIT_FACES[id] || []).find(Boolean) || null; };
 
 /** THE JOB'S DOORS for catalogue-coherence (data only, no counts): one row a job recipe, { id, trade, band, output, inputs: [item ids] }, the
     band whose ground's depth record opens it, the output its face and the inputs the faces of its parts, materials and hunted streams at its band (src/core/trades.js jobRecipes is the
     same list with counts). A face that is not named (null) is left in as null, so the guard sees the hole. */
-export function jobFaces() {
-  const out = KIT_RECIPES.map((r) => {
+export function jobFaces({ tools = false } = {}) {
+  const out = KIT_RECIPES.filter((r) => tools || KINDS[r.kind].ships !== 'tools').map((r) => {
     const k = KINDS[r.kind];
     const ins = [...(k.parts || []), ...(k.from || []).map((m) => m.kind)].map((kind) => faceOf(kind, r.band));
     const hunt = (k.hunted || []).map((h) => streamFaceOf(h.stream, r.band));
@@ -521,6 +558,25 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('fish', 8, 'Catch Moonfish'),
     kitRow('meal', 8, 'Cook Moonfish'),
   ]),
+  /* THE ROASTS (lane/hunt-drops-2, 2026-12-20): the two meats the open grounds drop and nothing cooked */
+  batch('roasts', [
+    kitRow('roast', 0, 'Cook Wolf Meat'),
+    kitRow('roast', 1, 'Cook Bear Steaks'),
+  ]),
+  /* THE TOOLS (2026-12-22, 09 4.19): the haft and one tool a trade that ships, at iron and oak, every row at its trade's Level 11. Read for
+     repetition: nine tools of one cost, one a trade, so each is asked for by a different job */
+  batch('work-tools', [
+    kitRow('haft', 1, 'Saw Tool Hafts'),
+    kitRow('tool_pick', 1, 'Forge Pickaxes'),
+    kitRow('tool_axe', 1, "Forge Woodcutter's Axes"),
+    kitRow('tool_rod', 1, 'Forge Fishing Rods'),
+    kitRow('tool_hoe', 1, 'Forge Hoes'),
+    kitRow('tool_knife', 1, 'Forge Kitchen Knives'),
+    kitRow('tool_hammer', 1, 'Forge Smithing Hammers'),
+    kitRow('tool_saw', 1, 'Forge Handsaws'),
+    kitRow('tool_chisel', 1, 'Forge Stone Chisels'),
+    kitRow('tool_graver', 1, 'Forge Gravers'),
+  ]),
 ]);
 export const KIT_RECIPES = Object.freeze(KIT_BATCHES.flatMap((b) => b.rows));
 
@@ -561,7 +617,7 @@ export function validateKitRecipes(batches = KIT_BATCHES, kinds = KINDS, trades 
     const k = kinds[r.kind];
     if (Object.keys(r).sort().join() !== 'band,id,kind,name') out.push(r.id + ': a kit recipe holds only its kind, band, id and name');
     if (!k) { out.push(r.id + ': no kind ' + r.kind); continue; }
-    if (k.ships !== 'v030' || !trades[k.trade] || trades[k.trade].ships !== 'v030') out.push(r.id + ': ' + r.kind + ' does not ship in v0.3.0');
+    if (k.ships === 'later' || !trades[k.trade] || trades[k.trade].ships !== 'v030') out.push(r.id + ': ' + r.kind + ' does not ship in v0.3.0');
     if (!Number.isInteger(r.band) || r.band < 0) out.push(r.id + ': band ' + r.band + ' is not a whole band');
     if (r.id !== recipeId(r.kind, r.band)) out.push(r.id + ': the id is not recipeId(kind, band)');
     /* one row a kind a band: the id is (kind, band), so a second row for a kind at a band is the same id twice */

@@ -161,6 +161,10 @@ export const IRONHUD = {
   taken: 'Otrzymane obrażenia',
   healed: 'Wyleczone obrażenia',
   dealt: 'Zadane obrażenia',
+  /* a hero's hover in the top bar */
+  top_stamina: 'Wigor: {left} z {cap}',
+  top_health: 'Zdrowie: {n}',
+  top_mana: 'Mana: {n}',
   stamina_left: 'Pozostały wigor',
   coach_spot_empty: 'puste miejsce',
   coach_cellar_rule: 'Otwórz Zapasy, aby zmienić, kiedy bohater je. Teraz: gdy zdrowie jest poniżej {pct}%.',

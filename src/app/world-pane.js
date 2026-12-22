@@ -30,6 +30,7 @@ import { roomWindowOf } from '../data/world/house-layouts.js';
 import { connection, loadingWords } from '../net/connection.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { rowOffered } from '../shell/launcher.js';
+import { ironHud } from '../shell/widgets/iron-door.js';
 import { keyBelongsToField } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
 
@@ -57,6 +58,12 @@ export function tapWindowOf(kind, d, character) {
   if (kind === 'keeper') return KEEPER_WINDOWS.has(detail.window) ? shownOr(detail.window, character) : null;
   if (kind === 'room' || kind === 'house') return typeof detail.room === 'string' && detail.room ? shownOr(roomWindowOf(detail.room), character) : null;
   return null;
+}
+
+/* An inset of `box`'s edges, counted from the edges of `outer` round it (elements). */
+function outward(inset, box, outer) {
+  const b = box.getBoundingClientRect(), o = outer.getBoundingClientRect(), n = (v) => v || 0;
+  return Object.assign({}, inset, { left: n(inset.left) + b.left - o.left, right: n(inset.right) + o.right - b.right, top: n(inset.top) + b.top - o.top, bottom: n(inset.bottom) + o.bottom - b.bottom });
 }
 
 /* The place's name and its Town / Home switch (world-boot.js paintChrome names the scene and presses its button). ONE TOP BAR (UI audit
@@ -195,7 +202,12 @@ export async function mountWorldPane(host, character, o) {
   }
   doc.removeEventListener('keydown', holdKey, true);
   for (const k of held) doc.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, k)));
-  const offInset = shell.onInset((inset) => { if (runtime) runtime.setInset(inset); });
+  /* ?ui=iron: the World fills the screen behind the top bar and the shell stands inside it (iron-top.css), so the shell's inset is counted from
+     the canvas's edges, and again when the shell changes size (into a hunt, back to town). Without the switch the two boxes are one. */
+  let inset = null, watchBox = null;
+  const place = () => { if (runtime && inset) runtime.setInset(bleeds ? outward(inset, stage.querySelector('.hs-shell'), stage.querySelector('.world-canvas')) : inset); };
+  const bleeds = !!ironHud(doc), offInset = shell.onInset((i) => { inset = i; place(); });
+  if (bleeds && doc.defaultView.ResizeObserver) { watchBox = new doc.defaultView.ResizeObserver(place); watchBox.observe(stage.querySelector('.hs-shell')); }
   /* ONE REPAINT PER TASK (tests/perf-budget.mjs; live v0.2.23, Andy in Firefox): an answer emits, and
      its listeners emit again inside it (an alert writes its residue, the summary recorder its list), so
      one answer repainted the shell and drew the World two or three times over (16 ms an answer, 80 ms
@@ -212,6 +224,7 @@ export async function mountWorldPane(host, character, o) {
       gone = true;
       offChar();
       offInset();
+      if (watchBox) watchBox.disconnect();
       shell.destroy();
       if (runtime) runtime.destroy();
       chrome.remove();

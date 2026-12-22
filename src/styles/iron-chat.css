@@ -170,8 +170,11 @@
 :root[data-ui="iron"] .hk-tasks > footer { display: flex; align-items: center; justify-content: space-between; flex: none; gap: 8px; padding: 5px 8px 5px 10px; border-top: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); }
 :root[data-ui="iron"] .hk-cache[hidden] { display: none; }
 
-/* in a hunt the list stands under the Hunt Analyzer, as wide, which draws its folded form meanwhile (iron-hud.css .is-folded) */
+/* in a hunt the list stands under the Hunt Analyzer, as wide; on a short window the Analyzer draws its folded form meanwhile (iron-hud.css .is-folded) */
 :root[data-ui="iron"] .hs-hud:has(.hs-widget.is-tally:not(.is-quiet) > .hk-tasks):has(> .is-analyzer) .hk-tasks { width: 372px; }
-:root[data-ui="iron"] .hs-hud:has(.hs-widget.is-tally:not(.is-quiet) > .hk-tasks) > .is-analyzer .hi-analyzer :is(.ha-tabs, .ha-scroll, .hi-an-fold, .hi-an-more, .ha-more, .hs-wfold) { display: none; }
 /* the World's zoom presses step aside of it */
 :root[data-ui="iron"] #panel-world:has(.hs-widget.is-tally:not(.is-quiet, .is-moved) > .hk-tasks):not(:has(.hs-widget.is-analyzer)) .world-zoom { margin-right: 302px; }
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .hs-hud:has(.hs-widget.is-tally:not(.is-quiet) > .hk-tasks):has(> .is-analyzer) .hk-tasks { width: 272px; }
+  :root[data-ui="iron"] .hs-hud:has(.hs-widget.is-tally:not(.is-quiet) > .hk-tasks) > .is-analyzer .hi-analyzer :is(.ha-tabs, .ha-scroll, .hi-an-fold, .hi-an-more, .ha-more, .hs-wfold) { display: none; }
+}

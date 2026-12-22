@@ -163,7 +163,7 @@ export const STALL_TEXT = Object.freeze({
   auto: 'Auto-Buy',
   auto_off: 'Off',
   auto_day: '{hours} a Day',
-  auto_when: 'Buys when stamina runs out during a hunt.',
+  auto_when: 'Buys a stamina refill when stamina runs out during a hunt.',
   stam_buy: 'Buy {hours} — {price}',
   buy: 'Buy',
   stam_ask: 'Buy {hours} of Stamina for {name} for {price}?',

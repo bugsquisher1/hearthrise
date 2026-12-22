@@ -32,7 +32,7 @@ export const SOCIAL = {
   loading_chat: 'Wczytywanie czatu…',
   no_messages_yet: 'Brak wiadomości.',
   no_party_messages: 'Brak wiadomości drużyny.',
-  no_global_messages: 'Brak wiadomości na kanale Globalny.',
+  no_global_messages: 'Brak wiadomości na kanale globalnym.',
   no_clan_messages: 'Brak wiadomości klanu.',
   s_player: 'Gracz, który prowadzi bohatera {name}',
   hunting_in: 'poluje {hunt:w}',

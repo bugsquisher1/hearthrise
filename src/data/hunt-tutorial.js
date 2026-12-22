@@ -342,7 +342,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', { kind: 'enter', hunt: CELLAR },
     /* "Select Mill Cellar, then Enter": on a phone the sheet opens on the list, so the first press is the row
        (playtest 2026-10-29: the card said Enter while the ring sat on the row) */
-    { inWindow: 'Select Mill Cellar, then Enter.' }),
+    { inWindow: 'Select Mill Cellar, then the Enter button.' }),
   /* ── A BOW WITH NOTHING LOADED (first-hour play 2026-10-31: the kit's bow shot nothing for 7 minutes and no card said
      why, since the first kill's card waits for a kill that never comes). Equip loads a shot now (bag-model.js equipOps);
      these catch a hero who took it off or came by another door. First, so they stand before that wait. ── */

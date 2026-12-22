@@ -94,7 +94,7 @@ export const COACH_TEXT = Object.freeze({
   plant_land_in: 'Press Plant on each empty plot.',
   back_down_title: 'Requires Level {level}',
   back_down: 'Open Hunts, pick the {ground} and press Enter.',
-  back_down_in: 'Select {ground}, then Enter.',
+  back_down_in: 'Select {ground}, then the Enter button.',
   /* THE FIRST DANGEROUS RUN (board 2026-11-15 F5: Normal costs no food to Level 15, Dangerous does and gives more XP); {ground} a ground in the
      hero's range with a Dangerous tier */
   /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */

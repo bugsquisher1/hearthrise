@@ -1,7 +1,7 @@
 // src/data/text/pt-BR/tasks.js — src/data/text/tasks.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const TASKS = {
   tasks: 'Tarefas',
-  count_new: 'Tarefas ({count} novas)',
+  count_new: 'Tarefas (Novas: {count})',
   close: 'Minimizar Tarefas',
   completed: 'Concluídas',
   suggested: 'Ações Sugeridas',

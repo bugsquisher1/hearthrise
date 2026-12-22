@@ -32,7 +32,7 @@ export const COACH = {
   back_down_title: 'Requer Nível {level}',
   back_down: 'Abra Caçadas, escolha {ground} e pressione Entrar.',
   back_to_party: 'Abra Caçadas, escolha {ground} e pressione Entrar. O grupo ainda está caçando lá.',
-  back_down_in: 'Selecione {ground}, depois Entrar.',
+  back_down_in: 'Selecione {ground} e depois Entrar.',
   tamsins_task: 'Abra a Contagem (Q) e pressione Aceitar em {count} {label}.',
   tamsins_task_in: 'Escolha armadura de peso {weight}, depois pressione Aceitar em {label}.',
   tamsins_task_in_any: 'Escolha um peso de armadura, depois pressione Aceitar em {label}.',

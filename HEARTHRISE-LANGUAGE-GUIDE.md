@@ -44,7 +44,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 - **Title Case:** window titles, headings, tabs, labels, buttons, statuses, and the names of items, creatures, places, Traits and talents.
 - **Sentence case with a period:** descriptions, tooltips' sentences, notifications, errors, dialogue.
 - **Confirmation titles** are questions in sentence case, with proper names capitalized: "Sell Iron Sword for 200 gp?"
-- In Title Case, keep a, an, the, and, or, for, of, on, in, to, at, by and vs. lower case unless first or last: "List on Market", "XP Loss on Death", "Auto-open Seals".
+- In Title Case, keep a, an, the, and, or, for, of, on, in, to, at, by and vs. lower case unless first or last: "List on Market", "XP Loss on Death", "Auto-Open Seals".
 - **Always capitalized, even in a sentence:** Level (the hero's Level), Trait, Blessing, Rare / Very Rare / Signature, Rare Seal, Risk, Careful / Steady / Bold, Depth, Storage, Market, Premium, Crowns, and skill names (Melee, Cooking).
 - **Lower case in a sentence:** hero, party, hunt, gold, stamina, supplies, kill, health, mana.
 
@@ -159,7 +159,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 | Consumed · 50% Less XP Lost | Used, Loss Halved | |
 | Break Seal | Open It | opens one |
 | Open All (5) | Break All 5 | |
-| Auto-open Seals, Auto-open: Off | Auto Open | |
+| Auto-Open Seals, Auto-Open: Off | Auto Open | |
 | Rare Seal ×2 | Unopened Rare Drops, 2 Sealed | |
 | Left-click to open. | Click: Open | |
 
@@ -299,7 +299,7 @@ Order: name, what it does, current value, requirement or cost, control.
 > **Rare Seal ×2**
 > Contains a Rare item.
 > Left-click to open.
-> Auto-open: Off
+> Auto-Open: Off
 
 - Add something the screen doesn't show. If there is nothing to add, there is no tooltip.
 - Two sentences at most, then label and value rows.
@@ -471,12 +471,19 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 12. **The day** resets at midnight UTC. Show the player's own clock time.
 13. **Mastery ranks** at 2,500, 5,000, 10,000 and 20,000 kills. `bestiary.js`
 
+14. **Names.** A hero (3 to 20 characters) and a clan (3 to 24) may use A to Z without accents, numbers, spaces and `- ' . _`, and must start and end with a letter or number. The server refuses anything else, so an error says all of it.
+15. **Stopping a job.** Finished items and their XP stay. Ingredients of sets not started come back, and so does the unused share of the fee.
+16. **Blessing figures** in a hunt report are Level XP, with "+ skill XP" when skill progress was protected too.
+17. **An unarmed hero in a hunt** can't equip a weapon until town. An armed hero can swap to another weapon of the same type during a hunt, so "Weapons can be changed only in town" is false.
+18. **"Rare Drops" and "Rare Seals" are different counts.** The first is plain items that only drop as Rares, in the sell confirmation. The second is unopened Rares.
+19. **A yes/no test on the Action Bar** needs its own "is" (Polish "jest", Portuguese "é" or "está"), in the sentence and in the tooltip. The game turns "is" into "is not"; without it, the test and its opposite read the same. `tests/lang-pack.mjs` LP-14 checks it.
+
 ### On hold: armor numbers that are not true on hunting grounds
-Measured 2026-12-22 by the Character and Talents thread (`/mnt/project-files/talents/armor-check.md`). On every open hunting ground these numbers don't do what they say. They work in the boss halls and the Burning Tower. Until the owner picks a fix, don't write or repeat a line about what they do:
-- **Absorb, Dodge, Ward:** no effect.
-- **Damage reduction on capes, boots and food:** 1.7% for all of them, whatever number is shown.
-- **Elemental and physical resistance above 6.7%:** stops at 6.7%.
-- **Gear cuts:** Reinforced and Heavy lose accuracy and gain nothing. Fitted and True gain accuracy and lose nothing.
+Reproduced twice on v0.3.36, the second time independently (`/mnt/project-files/language/combat-reproduction.md`). These are faults in the game or its displayed numbers, not in the words. The owner approved fixing them. **Never reword a line to match the fault.** Until the fix ships, write nothing new about them:
+- **Absorb, Dodge, Ward:** no effect on open hunting grounds. They work in the boss halls, the Burning Tower and the Unmarked Catacombs.
+- **Damage reduction on capes, boots and food:** stops at about 1.7% on hunting grounds. Capes shown at 2.4% or more overstate it.
+- **Elemental and physical resistance:** true up to 6.7%, then stops there on hunting grounds.
+- **Gear cuts:** on hunting grounds Reinforced and Heavy lose accuracy and gain nothing. Fitted and True gain accuracy and lose nothing.
 
 Trait, Signature and talent lines are not affected.
 
@@ -485,7 +492,31 @@ Trait, Signature and talent lines are not affected.
 - **Book** keeps its name. Not Adventurer's Journal.
 - **Workstation tiers:** Rustic, Sturdy, Artisan, Masterwork, Hearthforged, the same for every profession. "Reinforced" and "Fitted" are gear cuts (`gear-cuts.js`), so neither names a tier.
 - **Global** is the chat channel for everyone. Not World.
+- **Bess Tolliver** is the shopkeeper.
+- **Chests:** each Storage chest holds its own items and the player can rename it. Prototype only so far; the live game has one shared Storage.
 - The older writing rules and word tests follow this guide (section 17).
+
+### Farm, House and Havora (owner's review, 04:55 UTC)
+
+These win over any older word in this guide.
+
+| Use | Instead of |
+|---|---|
+| Gold Needed (every screen) | Missing Gold |
+| Tavern; button Buy a Round | Round, Tavern Round |
+| Town Projects | Works |
+| Contributors, Total Raised, Daily Donation Remaining, Next Milestone | Plaque, Donated, Remaining Today, Next Stage |
+| Complete, Walls Raised | Finished, Walled |
+| Next Property, Upgrade to [Property Name], View House | Next Home, Upgrade House, Open House |
+| Replant, Previous Crop, Plots Left Empty, Crops Unlocked | Replant With, Same Crop, Left Empty, Unlocked |
+| Requires House Deed, Requires Farmstead Deed, Requires Keep Deed | House Deed, Farmstead Deed, Keep Deed |
+| Crimson Flame, Ivory Flame, Emerald Flame | Red Fire, White Fire, Green Fire |
+
+- Great Hearth: "Change the color of the Great Hearth for 30 seconds. Everyone in Havora will see who kindled the flame."
+- Tavern: "Buy a round for everyone in Havora and light up Hearth Square with 45 seconds of fireworks."
+- Town project: "Help the people of Havora build a new stone hall on the east bank."
+- Announcement: "Drinks are on [Hero]! A round for everyone in Havora!" An announcement in the town's own voice may use exclamation marks.
+- Not decided: whether Cinnabar, Quicklime and Borax become Emberdust, Frostsalt and Verdant Ash. Keep the live names until the owner says yes.
 
 Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 
@@ -513,7 +544,7 @@ The owner approved this on 2026-12-22 ("Yes, update them").
 | `CLAUDE.md` §11 | points here for every word, names the two writing styles, and its sample rows use the game's real rules |
 | `docs/DESIGN_STANDARDS.md` §3 | a control names its action in up to four words, title case; "Consumed upon death" is allowed; the one em dash sits between a service and its price |
 | `docs/design/ui-overhaul/STYLE-GUIDE.md` | one line that points here |
-| `tests/plain-words.mjs` | `APPROVED` lists the terms here that a rule would refuse, each with its rule: Gold Reserve, When Supplies Run Out, Consumed upon death, Servers Online, Your Heroes and the like. New rules: `i-voice` (no "I" outside a character's line) and `spaced-unit` (2h, not 2 h) |
+| `tests/plain-words.mjs` | `CLAUSE` names the pieces of the Action Bar's sentence ("your target is Marked"), which are never drawn alone. `APPROVED` lists the terms here that a rule would refuse, each with its rule: Gold Reserve, When Supplies Run Out, Consumed upon death, Servers Online, Your Heroes and the like. New rules: `i-voice` (no "I" outside a character's line) and `spaced-unit` (2h, not 2 h) |
 | `tests/plain-words.owed.json` | the older English lines those two rules found. It only shrinks: reword a line, then run `node tests/plain-words.mjs --shrink` |
 | `tests/read-receipts.mjs` | the fresh reader judges interface lines and worldbuilding lines by this guide, each in its own style |
 | `tests/window-rules.mjs` | runs the same rules on lines as drawn, except `spaced-unit` until its owed lines are gone |

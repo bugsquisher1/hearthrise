@@ -62,12 +62,12 @@ export const BAG_TEXT = Object.freeze({
   select_outgrown: 'Select Outgrown Gear ({count})',
   select_outgrown_tip: 'Gear at or below the tier worn in its slot',
   /* A sale's confirmation: the Rares in it, and the stacks one sale leaves for the next press (64 a sale). */
-  confirm_rares: 'Rares: {count}',
+  confirm_rares: 'Rare Drops: {count}',
   confirm_super_rares: 'Super Rare: {count}',
   confirm_remaining: { one: 'Remaining: {count} stack', other: 'Remaining: {count} stacks' },
   /* Deposit: ONE storage move of every selected stack, whole (all or nothing); the count is the server's. */
   putting_away: 'Depositing…',
-  put_away: { one: 'Put away {count} stack', other: 'Put away {count} stacks' },
+  put_away: { one: 'Deposited {count} stack', other: 'Deposited {count} stacks' },
   storage_away: 'Come back to town to use Storage.',
   /* Lock and Unlock: ONE lock of every selected stack (all or nothing). */
   locking: 'Locking…',
@@ -163,7 +163,7 @@ export const BAG_TEXT = Object.freeze({
   hunt_goes_on: 'Your hero puts it on within a minute.',
   hunt_going_on: 'Going on: {item}',
   hunt_weapon_only: 'Only another {type} while hunting',
-  hunt_weapon_town: 'Take up a weapon after the hunt',
+  hunt_weapon_town: 'Unarmed heroes can equip a weapon only in town.',
   hunt_type_axe: 'pair of axes',
   /* the Club way's weapons are hammer-typed (items.js practice_club, stone_maul): a club hero reads its own word (blind newcomer audit v0.3.10) */
   hunt_type_hammer: 'club or hammer',

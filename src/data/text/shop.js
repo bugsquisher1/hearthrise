@@ -155,7 +155,7 @@ export const SHOP_TEXT = Object.freeze({
   /* the whole party's next pieces in one press (src/shell/party-outfit.js): {who} the hero or how many, {left} what the purse keeps */
   outfit_party: 'Party Upgrades',
   outfit_one: 'Gear Upgrades',
-  outfit_words: 'Gold After: {left}',
+  outfit_words: '{who} · Gold After: {left}',
   outfit_buy: { one: 'Buy 1 Piece for {price}', other: 'Buy {count} Pieces for {price}' },
   col_item: 'Item',
   col_each: 'Price Each',

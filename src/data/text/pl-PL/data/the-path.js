@@ -11,7 +11,7 @@ export const THE_PATH = {
   'Level #: choose a Risk for The Sewer. Steady is the default. Death is possible only on Bold.': 'Poziom #: wybierz Ryzyko dla Kanałów. Domyślne jest Zwykłe. Zginąć można tylko na Śmiałym.',
   'Party ready for The Sewer.': 'Drużyna gotowa na Kanały.',
   'When Stamina runs out, heroes switch to town work.': 'Gdy skończy się wigor, bohaterowie przechodzą do pracy w mieście.',
-  'Offline hunting continues for about {hours} more hours, followed by town work.': 'Polowanie offline potrwa jeszcze około {hours} h, potem drużyna przejdzie do pracy w mieście.',
+  'Offline hunting continues for about {hours} more hours, then town work. Check back in about {back} hours.': 'Polowanie offline potrwa jeszcze około {hours}h, potem praca w mieście. Zajrzyj ponownie za około {back}h.',
   'Level #: Wickstead unlocks.': 'Poziom #: odblokowuje Wickstead.',
   'Level #: Graypelt Cloak. Dropped by gray wolves in the Thicket.': 'Poziom #: Płaszcz z Szarej Skóry. Wypada z szarych wilków w Gąszczu.',
   'All heroes returned to town.': 'Wszyscy bohaterowie wrócili do miasta.',

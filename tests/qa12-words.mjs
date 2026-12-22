@@ -42,10 +42,10 @@ async function pure(base) {
     const row = (o) => ({ id: 9, at: '2026-11-01T00:00:00Z', hunt: 'millrace_sewer', session: U(1), monster: 'rat_king', xp: 16349, xp_lost: { level: 15149, melee: 1200 }, saved: null, ...o });
     const both = row({}), bare = row({ xp: 15149, xp_lost: { level: 15149 } }), blest = row({ saved: { level: 300, melee: 20 }, blessings: 1 });
     const parsed = (r) => PO.deathLogOf(cs({ death_log: [r] }))[0];
-    const summary = (r) => RP.riskLines(HR.reportFacts(rep, { deaths: [parsed(r)], enteredMs: 0 }), null).map((l) => l.text).filter((x) => /Death cost|Blessings saved/.test(x));
+    const summary = (r) => RP.riskLines(HR.reportFacts(rep, { deaths: [parsed(r)], enteredMs: 0 }), null).map((l) => l.text).filter((x) => /Death cost|Protected by Blessings/.test(x));
     is('QV-DEATH', summary(both), ['Death cost 15,149 Level XP + skill XP'], 'the Hunt summary of a death that took Melee XP');
     is('QV-DEATH', summary(bare), ['Death cost 15,149 Level XP'], 'the Hunt summary of a death that took Level XP alone');
-    is('QV-DEATH', summary(blest), ['Death cost 15,149 Level XP + skill XP', 'Blessings saved 300 Level XP + skill XP'], 'the Hunt summary of a blessed death');
+    is('QV-DEATH', summary(blest), ['Death cost 15,149 Level XP + skill XP', 'Protected by Blessings: 300 Level XP + skill XP'], 'the Hunt summary of a blessed death');
     is('QV-DEATH', [both, bare].map((r) => DT.lostWords(parsed(r))), ['15,149 Level XP + skill XP lost', '15,149 Level XP lost'], 'the Deaths tab, closed');
     const dead = (r) => ND.rowOf({ peers: () => [cs({ name: 'Rook', death_log: [r], blessings: { held: [], tiers: [{ tier: 1, permille: 320, price: 110, held: false }], permille: 0 },
       hunt: { ended: true, session: { id: U(1), hunt: 'millrace_sewer', end_reason: 'died', phase: 'ended', entered_at: '2026-11-01T00:00:00Z', ended_at: '2026-11-01T00:20:00Z' }, session_id: U(1), hunt_id: 'millrace_sewer' } })] });

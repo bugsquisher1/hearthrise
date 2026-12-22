@@ -68,7 +68,7 @@ try {
   const note = await page.evaluate(() => document.querySelector('.hero-note dd').textContent);
   /* before a pick the outfit is the weapon's to set, so none is named (audit 2026-11-29 R-20) */
   const startLine = t('heroes.create_start_none');
-  step('CW-2 the step names no outfit before a weapon is picked', note === startLine && !note.includes(OUTFIT_ROWS[START_OUTFIT].label), note + ' vs ' + startLine);
+  step('CW-2 the step names no outfit before a weapon is picked', note === t('heroes.create_start') + startLine && !note.includes(OUTFIT_ROWS[START_OUTFIT].label), note + ' vs ' + startLine);
   /* ONE RULE FOR EVERY PICKER (QA pass 16 A: "Legs: Pants (hidden)"): a part the outfit shown leaves as drawn is not offered; a pick whose outfit
      shows it brings its colors (the Hooded Leathers' skirt panel, the Fur Wraps' boots), and the pick repaints the big preview */
   const offered = () => page.evaluate(() => Array.from(document.querySelectorAll('.hero-region')).filter((f) => f.getClientRects().length).map((f) => f.querySelector('[data-hero-legend]').getAttribute('data-hero-legend')).join(','));

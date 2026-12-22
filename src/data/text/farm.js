@@ -76,7 +76,7 @@ export const FARM_TEXT = Object.freeze({
   /* No seed and the Shop sells it: the label after it is the link to the Shop's row for that seed (src/shell/goto.js); farm.js decides the link, never by these words. */
   why_no_seeds_head: 'No seeds',
   shop_sells_seeds: 'Shop: {price}',
-  seed_line: 'Grows in {hours} h. {status}',
+  seed_line: 'Grows in {hours}h. {status}',
   seeds_in_bag: { one: '{held} seed in bag', other: '{held} seeds in bag' },
   seeds_in_bag_storage: { one: '{held} seed in bag and Storage', other: '{held} seeds in bag and Storage' },
   sow_all: 'Plant {n} empty plots',

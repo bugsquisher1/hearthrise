@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-22",
- "digest": "369c702c7df571ec7e0149a2d4967b9bee07d3fd1a59152481ae309210888da2",
+ "digest": "92c5cba793494f0157cfac2ecdf15427caa309e7be73972a5cd0b86be92a5238",
  "counts": {
   "relations": 451,
   "functions": 1230,
@@ -1179,7 +1179,7 @@
    "hr_market_piece_listing_immutable()",
    "hr_market_piece_meets(p_crit jsonb, p_slot text, p_rarity text, p_traits jsonb)",
    "hr_market_piece_wants(p_user uuid, p_slot integer, p_pieces uuid[])",
-   "hr_market_pieces(p_user uuid, p_slot integer, p_piece_slot text, p_rarity text, p_after text, p_limit integer)",
+   "hr_market_pieces(p_user uuid, p_slot integer, p_piece_slot text, p_rarity text, p_after text, p_limit integer, p_trait text, p_min_rank integer)",
    "hr_market_place(p_uid uuid, p_slot integer, p_version bigint, p_intent_id uuid, p_source text, p_item_id text, p_qty bigint, p_ask_each bigint, p_for uuid)",
    "hr_market_read_gate(p_user uuid, p_slot integer, p_verb text)",
    "hr_market_rules()",

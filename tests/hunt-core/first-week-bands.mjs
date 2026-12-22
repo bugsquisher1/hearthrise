@@ -408,7 +408,7 @@ const mutants = [
   /* RE-AIMED onto the scale (2026-12-12, as the Sewer's below): the Granary Rat's hand row moved nothing a four on Steady meets. MEASURED written for
      Level 60 (refLevel 13 -> 60): the starter four's tank dipped 14 times in its hour, the melee four's 6 */
   { name: 'Wickstead\'s monsters are written for a Level 60 hero (refLevel 13 -> 60): a fresh four\'s tank keeps dipping under 25%', case: 'four-wickstead',
-    edits: [['src/data/danger.js', "traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13,", "traits: traitPool('wickstead'), entryLevel: 10, refLevel: 60,"]] },
+    edits: [['src/data/danger.js', "traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13,", "traits: traitPool('wickstead'), entryLevel: 12, refLevel: 60,"]] },
   /* THE UNIQUE CATCH (proved when written): at atk 12 drop-tables (floor-hour, caster-floor, ranger-floor), sewer,
      conditions and forest-cave all stay green, since their heroes wear the ladder kit's armour; only a fresh party in the
      practice sets dips (the tank: 3 in 2 h). level-curve C1 asks for a re-measure, not a fix. RE-AIMED on the formula's bat (atk 6 at
@@ -423,8 +423,8 @@ const mutants = [
      at every step (DANGER_GROUNDS monsters 'formula'), so the Culvert Bat's hand atk 7 -> 18 (and 30) moved nothing a four meets. What a fresh four
      can meet is the ground written too hard at its floor: MEASURED written for Level 60, the starter and melee fours' tank dipped 9-21 times an hour
      (Level 20 and 30: 3, inside the climb's noise) */
-  { name: 'the Sewer\'s monsters are written for a Level 60 hero (refLevel 12 -> 60): a fresh four\'s tank keeps dipping under 25% at the floor', case: 'four-millrace_sewer',
-    edits: [['src/data/danger.js', "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12,", "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 60,"]] },
+  { name: 'the Sewer\'s monsters are written for a Level 60 hero (refLevel 7 -> 60): a fresh four\'s tank keeps dipping under 25% at the floor', case: 'four-millrace_sewer',
+    edits: [['src/data/danger.js', "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7,", "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 60,"]] },
 ];
 
 const R = makeReport('hunt-core/first-week-bands');

@@ -81,9 +81,7 @@ export function monsterLevelOf(row) {
   if (Number.isInteger(row.level) && row.level > 0) return row.level;
   return MONSTER_LEVEL_BY_TIER[row.tier] || 0;
 }
-/* THE LEVEL A PAGE SHOWS (Tyler 2026-12-22: the Rat King reads about 10, not 25): `shownLevel` where the row has one, else the Level above. The Sewer opens at 5 and
-   its monsters fight at the ground's own reference Level (src/core/hunt/monster-formula.js), so their Levels of 10 to 25 told a new party to stay away from a
-   King it beats on its first trip. `level` still cuts the row's coin, its part's book value and the Defense XP of a blow, so no pay moves with the label. */
+/* THE LEVEL A PAGE SHOWS (Tyler 2026-12-22: the Rat King reads about 10, not 25): a label. `level` still cuts coin, part values and Defense XP, so no pay moves with it. */
 export const shownLevelOf = (row) => (row && Number.isInteger(row.shownLevel) ? row.shownLevel : monsterLevelOf(row));
 
 export function monsterSpeedOf(row) {

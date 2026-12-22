@@ -88,7 +88,7 @@ update public.hr_tally_tasks set ord = ord + 1000000;
 insert into public.hr_tally_tasks (task_id, ord, hunt_id, monster_id, target, gold, party, turns, sits, ground_ord, cache_item, daily) values
   ('cellar_giant_rats', 1, 'mill_cellar', 'rat', 9, 420, false, null, null, 0, null, false),
   ('thicket_gray_whelps', 2, 'meadowbrook_thicket', 'gray_whelp', 10, 1400, false, null, null, 2, 'cache_meadowbrook_thicket', false),
-  ('thicket_gray_wolves', 3, 'meadowbrook_thicket', 'gray_wolf', 20, 3800, false, null, null, 2, 'cache_meadowbrook_thicket', false),
+  ('thicket_gray_wolves', 3, 'meadowbrook_thicket', 'gray_wolf', 18, 3800, false, null, null, 2, 'cache_meadowbrook_thicket', false),
   ('thicket_briarcoats', 4, 'meadowbrook_thicket', 'briarcoat_wolf', 12, 5600, false, null, null, 2, 'cache_meadowbrook_thicket', false),
   ('wickstead_turncoats', 5, 'wickstead', 'turncoat', 12, 4700, false, 3, 0, 3, 'cache_wickstead', false),
   ('sewer_rat_king', 6, 'millrace_sewer', 'rat_king', 5, 4600, true, null, null, 1, 'cache_millrace_sewer', false),

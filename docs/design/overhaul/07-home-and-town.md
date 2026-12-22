@@ -363,7 +363,7 @@ The huge hearth in the center of Havora (RULED 10-25, art approved). PROVISIONAL
 | Named fuels | One very rare fuel for each ground or boss. It burns alone, pays a burst of Inner Flame XP and colors the flame for everyone in the square for a while (RULED 10-25) |
 | The Hearthrise | The whole server fills the Hearth with fuel, then everyone gets a Level XP bonus for a time, then it resets. No decay and no upkeep (RULED 10-25). It is fed by fuel only, never by gold (RULED 11-04). No event pays over +25% (RULED) |
 | Town Works | A server-wide project paid by gold gifts that changes the town, with a plaque of the biggest givers (RULED 11-04). A new project every month with a goal sized to the server, and the Gold Given board is its plaque (RULED 11-20, 24-10). Goal `max(250,000, 20,000 x weekly active accounts)`, formula `E41`. A gift is 100 gold at least and 25,000 a day an account at most. A project is looks only and no formula reads its total (RULED 11-04) |
-| Powders | Gold buys a pinch that colors the flame for 30 seconds: Cinnabar, Quicklime, Borax. The price climbs with each use in a day. The named fuels' colors are never for sale (RULED 11-04) |
+| Powders | Gold buys a pinch that colors the flame for 30 seconds: Emberdust, Frostsalt, Verdant Ash. The price climbs with each use in a day. The named fuels' colors are never for sale (RULED 11-04) |
 
 **The merged design.** PROVISIONAL GR-82, Tyler said yes on the page, reversal, let stand on the page.
 

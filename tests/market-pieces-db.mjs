@@ -77,6 +77,9 @@ const buy = (db, u, slot, listing, max, key = idem()) =>
   engine(db, 'select public.hr_market_piece_buy($1::uuid, $2::int, $3::uuid, $4::uuid, $5::bigint)', [u, slot, key, listing, String(max)]);
 const browse = (db, u, slot, pieceSlot, rarity, after, limit) =>
   engine(db, 'select public.hr_market_pieces($1::uuid, $2::int, $3::text, $4::text, $5::text, $6::int)', [u, slot, pieceSlot ?? null, rarity ?? null, after ?? null, limit ?? null]);
+/* by Trait and lowest rank (1550-market-trait-filter.sql) */
+const byTrait = (db, u, trait, rank, pieceSlot = null) => engine(db,
+  'select public.hr_market_pieces($1::uuid, 0, $2::text, null, null, 50, $3::text, $4::int)', [u, pieceSlot, trait, rank]);
 const cancel = (db, u, slot, listing, key = idem()) =>
   engine(db, 'select public.hr_market_cancel($1::uuid, $2::int, $3::uuid, $4::uuid)', [u, slot, key, listing]);
 const mine = (db, u) => engine(db, 'select public.hr_market_mine($1::uuid, 0)', [u]);
@@ -199,7 +202,7 @@ async function tradeCase(boot) {
   await want2('an account under the market\'s Level', await list(db, UID.C, 0, P.cs, F), 'market_locked');
   if (!same(before, await snapshot(db))) bad('MP-2 a refused list moved something');
   for (const role of ['authenticated', 'anon']) {
-    for (const sig of ['hr_market_piece_list(uuid,integer,uuid,uuid,bigint)', 'hr_market_piece_buy(uuid,integer,uuid,uuid,bigint)', 'hr_market_pieces(uuid,integer,text,text,text,integer)']) {
+    for (const sig of ['hr_market_piece_list(uuid,integer,uuid,uuid,bigint)', 'hr_market_piece_buy(uuid,integer,uuid,uuid,bigint)', 'hr_market_pieces(uuid,integer,text,text,text,integer,text,integer)']) {
       if (await one(db, 'select has_function_privilege($1, $2, \'execute\')', [role, 'public.' + sig])) bad(`MP-2 the client role ${role} can execute ${sig}`);
     }
   }
@@ -267,6 +270,21 @@ async function tradeCase(boot) {
   for (const [label, r, field] of [['a bad cursor', await browse(db, UID.B, 0, null, null, 'nope', 50), 'after'],
     ['a bad rarity', await browse(db, UID.B, 0, null, 'legendary', null, 50), 'rarity'],
     ['a bad slot', await browse(db, UID.B, 0, 'Body!', null, null, 50), 'slot']]) {
+    if (!r || r.error !== 'bad_request' || !r.detail || r.detail.field !== field) bad(`MP-4 ${label} answered ${short(r)}`);
+  }
+
+  /* the Trait filter: First Rank is on every Rare here and, at rank 2, on the Very Rare; Second Rank on the Very Rare alone; a Signature has no Trait */
+  await fresh(db);
+  const ids = (r) => (r && Array.isArray(r.pieces) ? r.pieces.map((x) => x.listing_id) : null);
+  const wantIds = (keep) => want4.map((w) => w.id).filter((id) => keep.includes(id));
+  for (const [label, r, keep] of [['First Rank', await byTrait(db, UID.B, 'first_rank', null), [L.late, L.cheap, L.dear, L.vr]],
+    ['First Rank from rank 2', await byTrait(db, UID.B, 'first_rank', 2, 'body'), [L.vr]], ['Second Rank', await byTrait(db, UID.B, 'second_rank', 1), [L.vr]],
+    ['Second Rank from rank 2', await byTrait(db, UID.B, 'second_rank', 2), []], ['any Trait from rank 2', await byTrait(db, UID.B, null, 2), [L.vr]],
+    ['First Rank on a ring', await byTrait(db, UID.B, 'first_rank', null, 'ring'), []]]) {
+    if (!same(ids(r), wantIds(keep)) || r.by_trait !== true) bad(`MP-4 the Trait filter, ${label}: reads ${short(r)}, want ${wantIds(keep).length} piece(s)`);
+  }
+  for (const [label, r, field] of [['a bad Trait', await byTrait(db, UID.B, 'First Rank', null), 'trait'], ['a bad rank', await byTrait(db, UID.B, 'first_rank', 0), 'min_rank'],
+    ['a rank past the last', await byTrait(db, UID.B, 'first_rank', 11), 'min_rank']]) {
     if (!r || r.error !== 'bad_request' || !r.detail || r.detail.field !== field) bad(`MP-4 ${label} answered ${short(r)}`);
   }
 
@@ -442,12 +460,14 @@ async function tradeCase(boot) {
 /* --mutate: a SQL defect planted in a replayed function body (or the schema), after the chain installed it */
 const LIST = 'public.hr_market_piece_list(uuid,integer,uuid,uuid,bigint)';
 const BUY = 'public.hr_market_piece_buy(uuid,integer,uuid,uuid,bigint)';
-const BROWSE = 'public.hr_market_pieces(uuid,integer,text,text,text,integer)';
+const BROWSE = 'public.hr_market_pieces(uuid,integer,text,text,text,integer,text,integer)';
 const BAND = 'public.hr_market_piece_band(text,integer,jsonb)';
 const CANCEL = 'public.hr_market_cancel(uuid,integer,uuid,uuid)';
 const EXPIRE = 'public.hr_market_expire(integer,uuid)';
 const PLACE = 'public.hr_market_place(uuid,integer,bigint,uuid,text,text,bigint,bigint,uuid)';
 const MUTANTS = [
+  { name: 'the browse forgets the rank', fn: BROWSE, find: "and (e->>'rank')::int >= v_rank", repl: '', want: /^MP-4 the Trait filter, First Rank from rank 2/ },
+  { name: 'the browse forgets the Trait', fn: BROWSE, find: "(p_trait is null or e->>'id' = p_trait) and ", repl: '', want: /^MP-4 the Trait filter, Second Rank/ },
   { name: 'the buyer pays their max', fn: BUY, find: '    v_gross := v_row.ask;\n', repl: '    v_gross := p_max;\n', want: /^MP-6 the (buyer paid|answer)/ },
   { name: 'the seller keeps the cut', fn: BUY, find: '    v_spurse := public.hr_purse_move(v_row.user_id, v_net, 0);', repl: '    v_spurse := public.hr_purse_move(v_row.user_id, v_gross, 0);', want: /^MP-6 the seller got/ },
   { name: 'the piece stays the seller\'s', fn: BUY, find: '    update public.trait_pieces set escrow = null, user_id = v_uid, found_slot = v_slot, session_id = null where id = v_p.id;',

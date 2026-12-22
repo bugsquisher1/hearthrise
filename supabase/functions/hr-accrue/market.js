@@ -15,7 +15,7 @@
 // taxonomy, the lock order). A Rare, Very Rare or Signature is ONE server row, listed as itself:
 //   market_piece_list  { market: { piece, ask } }                                -> hr_market_piece_list
 //   market_piece_buy   { market: { listing, max } }                              -> hr_market_piece_buy
-//   market_pieces      { market: { slot?, rarity?, after?, limit?: 1..50 } }    -> hr_market_pieces
+//   market_pieces      { market: { slot?, rarity?, trait?, min_rank?, after?, limit?: 1..50 } } -> hr_market_pieces (1550)
 //   (a piece listing is cancelled by market_cancel, and market_mine answers it in `pieces`)
 // A piece is the ACCOUNT's, never a bag's: no piece verb settles or carries a version (gateOnly).
 //
@@ -130,7 +130,7 @@ const PIECE_LIST_SQL = `
 const PIECE_BUY_SQL = `
   select public.hr_market_piece_buy($1::uuid, $2::int, $3::uuid, $4::uuid, $5::bigint) as res`;
 const PIECES_SQL = `
-  select public.hr_market_pieces($1::uuid, $2::int, $3::text, $4::text, $5::text, $6::int) as res`;
+  select public.hr_market_pieces($1::uuid, $2::int, $3::text, $4::text, $5::text, $6::int, $7::text, $8::int) as res`;
 /* THE WANT STATEMENTS (1457-market-wanted.sql): the bind order IS that file's signature order. The Traits and the
    piece ids travel as a TEXT array literal (catalogue-shaped ids and canonical uuids: no comma, brace, quote or space). */
 const WANT_PLACE_SQL = `
@@ -368,18 +368,18 @@ export async function runMarketPieceBuy(o) {
   });
 }
 
-/** PIECES: the open piece listings by slot and rarity, cheapest first, a page at a time (the cursor is the `next` before). */
+/** PIECES: the open piece listings by slot, rarity, Trait and its lowest rank, cheapest first, a page at a time (the cursor is the `next` before). */
 export async function runMarketPieces(o) {
   const { exec, user, slot } = o;
   const m = o.market || Object.create(null);
   /* An ABSENT subfield is `undefined` (request.js); a present unreadable one is `null`. */
-  for (const f of ['slot', 'rarity', 'after', 'limit']) {
+  for (const f of ['slot', 'rarity', 'after', 'limit', 'trait', 'min_rank']) {
     if (m[f] === null) return shape(PIECES_VERB, INTENT_ERRORS.BAD_REQUEST, { field: f });
   }
   const opt = (f) => (has(m, f) && m[f] !== undefined ? m[f] : null);
   return runRead({
     exec, verb: PIECES_VERB, sql: PIECES_SQL,
-    args: [user, slot, opt('slot'), opt('rarity'), opt('after'), opt('limit')],
+    args: [user, slot, opt('slot'), opt('rarity'), opt('after'), opt('limit'), opt('trait'), opt('min_rank')],
   });
 }
 

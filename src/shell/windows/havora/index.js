@@ -46,7 +46,7 @@ const pickedOf = (sc) => {
   return sc.pick || (last && offers.includes(last) ? last : offers[0]);
 };
 
-/** "Throw Cinnabar: 2,000 gp". Pure. */
+/** "Throw Emberdust: 2,000 gp". Pure. */
 export function throwWords(show, price) {
   return t('town.throw', { label: SHOW_FLAMES[show].label, gold: Number.isSafeInteger(price) ? ': ' + gold(price) : '' });
 }

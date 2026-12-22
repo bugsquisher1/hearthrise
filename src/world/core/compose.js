@@ -571,7 +571,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     const dir = book.facing(u.id, anim, u.dir || 's', u.diag);
     const i = ride ? 0 : Number.isInteger(u.frame) ? u.frame : clipFrame(book, u.id, anim, dir, u.age == null ? state.t || 0 : u.age);
     const on = ride ? { anim: 'walk', dir: book.facing(ride.id, 'walk', u.dir || 's', u.diag), kind: 'unit', alpha: u.alpha, ref: u.ref } : null;
-    const seat = ride ? seatOf(ride, on.dir, book.frames(ride.id, 'walk', on.dir)) : null;
+    const seat = ride ? seatOf(ride, book.sprite(ride.id).seats[on.dir]) : null;
     if (ride) place(ride.id, u.x, u.y, Object.assign({ i: seat.i }, on));
     const d = place(u.id, u.x, u.y, { anim, dir, i, kind: 'unit', alpha: u.alpha, ref: u.ref, bias: u.under ? -UNDER : 0, shadow: u.under || ride ? false : undefined,
       dx: seat ? seat.x : 0, lift: seat ? -seat.y : 0 });

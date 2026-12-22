@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/text/mounts.js — A HERO'S TOWN MOUNT, IN WORDS (the Outfit tab's Mount row, src/shell/windows/character/mount-body.js).
+// src/data/text/mounts.js — A HERO'S TOWN MOUNT, IN WORDS (the Outfit tab's Mount row, src/shell/windows/character/mount.js).
 // One row per label, read by t('mounts.<key>').
 // ════════════════════════════════════════════════════════════════════════
 

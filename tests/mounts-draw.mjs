@@ -34,9 +34,9 @@ const manifest = (set) => JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas
 /** The rules, over the modules under `base`. Returns the broken ones. */
 async function run(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  const [{ composeFrame }, { createBook }, walk, town, follow, { createWornSets }, sets, mounts, { MOUNT_SEATS }, { RIDER_CUT }, { createSteer }] = await Promise.all([
+  const [{ composeFrame }, { createBook }, walk, town, follow, { createWornSets }, sets, mounts, { RIDER_CUT }, { createSteer }] = await Promise.all([
     imp('src/world/core/compose.js'), imp('src/world/core/book.js'), imp('src/world/walk-scene.js'), imp('src/world/town-scene.js'), imp('src/world/party-follow.js'),
-    imp('src/world/worn-sets.js'), imp('src/data/world/atlas-sets.js'), imp('src/data/mounts.js'), imp('src/data/world/mount-seats.js'), imp('src/world/core/riding.js'), imp('src/world/steer-local.js')]);
+    imp('src/world/worn-sets.js'), imp('src/data/world/atlas-sets.js'), imp('src/data/mounts.js'), imp('src/world/core/riding.js'), imp('src/world/steer-local.js')]);
   const bad = [];
   const ok = (rule, cond, msg) => { if (!cond) bad.push(rule + '  ' + msg); };
   const book = createBook({ heroes: manifest('heroes'), farheroes: manifest('farheroes'), mounts: manifest('mounts') });
@@ -98,7 +98,7 @@ async function run(base) {
   ok('MD-TOWN', !hs.frame({ kind: 'home' }, at(2.5)).hero.ride, 'your hero at home rides');
 
   /* MD-TOWN: the draw list itself */
-  const unit = { id: 'outfit_knight', x: 6, y: 6, dir: 'e', anim: 'walk', age: 120, bar: 1, plate: { text: 'P', kind: 'peer' } }, riding = { ...unit, ride: { id: 'mount_' + A, mount: A, walked: 2 } };
+  const unit = { id: 'outfit_knight', x: 6, y: 6, dir: 'e', anim: 'walk', age: 120, bar: 1, plate: { text: 'P', kind: 'peer' } }, riding = { ...unit, ride: { id: 'mount_' + A, walked: 2 } };
   for (const kind of ['hunt', 'home']) for (const [h, u] of [[riding, []], [null, [riding]]]) {
     const foot = (o) => (o ? unit : null);
     ok('MD-TOWN', JSON.stringify(compose(kind, h, u)) === JSON.stringify(compose(kind, foot(h), u.map(foot))), 'on a ' + kind + ' map a unit that says it rides is not drawn as it is on foot');
@@ -110,9 +110,9 @@ async function run(base) {
   for (const { id } of mounts.MOUNTS) {
     const w = built.sprites['mount_' + id];
     for (const d of FACINGS8) {
-      const n = w && w.anims.walk.dirs[d] ? w.anims.walk.dirs[d].length : 0, seats = (MOUNT_SEATS[id] || {})[d] || [];
+      const n = w && w.anims.walk.dirs[d] ? w.anims.walk.dirs[d].length : 0, seats = ((w && w.seats) || {})[d] || [];
       ok('MD-ART', n > 0 && seats.length === n, `${id} facing ${d}: ${n} frames, ${seats.length} seats`);
-      const l = compose('town', { ...riding, dir: d[0], diag: d.length > 1 ? d : null, ride: { id: 'mount_' + id, mount: id, walked: 0.9 } });
+      const l = compose('town', { ...riding, dir: d[0], diag: d.length > 1 ? d : null, ride: { id: 'mount_' + id, walked: 0.9 } });
       const rider = l.sprites.find((x) => x.id === 'outfit_knight'), beast = l.sprites.find((x) => x.id === 'mount_' + id);
       const lift = beast && rider ? beast.y + 68 - (rider.y + 58) : 0;
       ok('MD-ART', lift >= 12 && lift <= 44 && rider.cut && rider.cut[1] === RIDER_CUT.rows, `${id} facing ${d}: the hero's feet sit ${lift} px over the animal's`);

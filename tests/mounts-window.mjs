@@ -8,7 +8,7 @@
 // ci-run: node tests/mounts-window.mjs
 //
 // The client half on the real modules (mount-sections.js, mount-intents.js, hero-look.js heroMount, town-presence.js walkerOf,
-// character/mount-body.js mountLines, refusal-words.js) and the real server (the replayed chain, PGlite, each verb called as PostgREST calls
+// character/mount.js mountLines, refusal-words.js) and the real server (the replayed chain, PGlite, each verb called as PostgREST calls
 // it). The character is a double that holds the envelope it was given, as CharacterSession does.
 //   MW-DARK   the switch off: no section, no row, no mount drawn, and a buy is refused in the verb's own words
 //   MW-PLAY   the shelf at the server's prices; ONE hr_mount_buy at the seen price; the answer's envelope owns it, this hero rides it, the
@@ -26,7 +26,7 @@ import { mountsOf } from '../src/session/mount-sections.js';
 import { pickMount } from '../src/session/mount-intents.js';
 import { heroMount } from '../src/session/hero-look.js';
 import { walkerOf } from '../src/session/town-presence.js';
-import { mountLines } from '../src/shell/windows/character/mount-body.js';
+import { mountLines } from '../src/shell/windows/character/mount.js';
 import { refusalText } from '../src/shell/intent-words.js';
 
 /* the shop's press is the shop lane's (hr_mount_buy, no client caller yet): the verb as the server answers it, its envelope taken */

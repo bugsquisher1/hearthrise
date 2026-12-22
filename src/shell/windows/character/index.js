@@ -6,7 +6,7 @@
 //               the engine's combat numbers, the bestiary, the XP bonuses
 //   outfit.js   Outfit: the preview, the outfit grid, the dyes, Save (one intent); loaded the first time it is shown
 //   glow.js     the Outfit tab's Weapon Glow row (a door: ./glow-body.js loads once the server sends the section)
-//   mount.js    the Outfit tab's Mount row (a door: ./mount-body.js loads once the account owns a mount)
+//   mount.js    the Outfit tab's Mount row, loaded with it
 //   deaths.js   Deaths: the server's death log
 //   titles.js   Titles: what this hero has earned the right to be called; loaded the first time it is shown
 //   faction.js  Faction: the hero's side, standing, swap and the pieces standing buys (only while the server sends its section; loaded the
@@ -40,7 +40,6 @@ import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
 /* the Talents tab's card loads the first time it is shown (./talents-door.js) */
 import { talentsHtml, patchTalents, actTalents, talentsShown, talentsLeft, TALENTS_TAB } from './talents-door.js';
 import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
-import { MOUNT_HTML, patchMount, actMount } from './mount.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { paneDoor } from '../../window-door.js';
 import { t } from '../../../render/player-text.js';
@@ -132,7 +131,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
     const base = (outfitOf(cs) || {}).base || null;
     patchSheet(body, ctx, (canvas) => paintCanvas(ctx.doc, canvas, heroSprite(cs), 's', PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.sheetFailed === true);
   } else if (sc.tab === 'outfit') {
-    const outfit = OUTFIT.show(paneOf(body, 'outfit'), (m) => m.outfitHtml(ctx.glyphs) + GLOW_HTML + MOUNT_HTML, () => ctx.refresh('character'));
+    const outfit = OUTFIT.show(paneOf(body, 'outfit'), (m) => m.outfitHtml(ctx.glyphs) + GLOW_HTML + m.MOUNT_HTML, () => ctx.refresh('character'));
     if (!outfit) return;
     const d = outfit.draftOf(cs, sc);
     /* every outfit in the grid and the big preview wear the colors being tried on: one set, across every outfit; a faction look at the creation
@@ -142,7 +141,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
     outfit.patchOutfit(body, ctx, sc, MASKS, (canvas, id) => paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), FIGURE), () => renderCharacter.patch(body, ctx));
     paintCanvas(ctx.doc, body.querySelector('.hw-of-preview'), OUTFITS[d.outfit], outfit.facingOf(sc), outfit.PREVIEW_SCALE, dyesFor(d.outfit));
     patchGlow(body, ctx, () => renderCharacter.patch(body, ctx));
-    patchMount(body, ctx, () => renderCharacter.patch(body, ctx));
+    outfit.patchMount(body, ctx);
   } else if (sc.tab === 'titles') {
     const ti = TITLES.show(paneOf(body, 'titles'), (m) => m.titlesHtml(), () => ctx.refresh('character'));
     if (ti) ti.patchTitles(body, ctx, sc);
@@ -162,9 +161,9 @@ renderCharacter.act = function actCharacter(ctx, body, action, ev, el) {
   const repaint = () => renderCharacter.patch(body, ctx);
   if (action === 'cs-sheet-retry' && ev.type === 'click') { retrySheet(sc); repaint(); return true; }
   if (action === 'cs-tab' && ev.type === 'click') { sc.tab = el.getAttribute('data-tab'); sc.msg = ''; leaveAsks('character'); repaint(); return true; }
-  if (sc.tab === 'outfit' && ev.type === 'click' && (actGlow(ctx, action, el, repaint) || actMount(ctx, action, el, repaint))) return true;
+  if (sc.tab === 'outfit' && ev.type === 'click' && actGlow(ctx, action, el, repaint)) return true;
   const outfit = OUTFIT.shown(paneOf(body, 'outfit')), faction = FACTION.shown(paneOf(body, 'faction')), titles = TITLES.shown(paneOf(body, 'titles'));
-  if (sc.tab === 'outfit' && outfit && outfit.actOutfit(ctx, sc, action, ev, el, repaint)) return true;
+  if (sc.tab === 'outfit' && outfit && (outfit.actMount(ctx, action, el, repaint) || outfit.actOutfit(ctx, sc, action, ev, el, repaint))) return true;
   if (sc.tab === 'titles' && titles && titles.actTitles(ctx, sc, action, ev, el, repaint)) return true;
   if (sc.tab === 'faction' && faction && faction.actFaction(ctx, sc, action, ev, el, repaint)) return true;
   if (sc.tab === 'talents' && actTalents(ctx, sc, action, ev, el, repaint)) return true;

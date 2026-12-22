@@ -5,7 +5,7 @@
 //   node tests/phone-first-day.mjs            the rules
 //   node tests/phone-first-day.mjs --mutate   every planted defect must turn a rule RED
 //
-// ci-step: client-guards | A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
+// ci-step: in-page-60 | A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
 // ci-run: node tests/phone-first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate
 //

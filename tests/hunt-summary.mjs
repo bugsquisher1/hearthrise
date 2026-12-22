@@ -927,6 +927,33 @@ async function runTests(M) {
     }
   });
 
+  await t('T12c the Level 15 step (fit-bar v0.3.36 C3): from Level 12 Next buy names a ring to choose, then the second, then earrings, then nothing, and the server sells each', async () => {
+    const { NB } = M;
+    const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
+    const JP = await import(pathToFileURL(join(ROOT, 'src/data/journeyman-pieces.js')).href);
+    const IT = (await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href)).ITEMS;
+    const SBUY = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/shop-buy.js')).href);
+    const offers = SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_LISTED_OFFER_IDS.has(o.offer)).map((o) => ({ offer: o.offer, item: o.item, kind: o.kind, price: o.price }));
+    const worn = { weapon: 'iron_warhammer', helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platelegs', boots: 'iron_boots', gloves: 'iron_gauntlets', belt: 'iron_belt',
+      cape: 'traveler_cape', necklace: 'wolfbone_torc', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet' };
+    const buy = (over, level = 15, purse = 60000, bag = []) => NB.nextBuy({ purse, equipment: { ...worn, ...over }, prefer: 'heavy', chosen: 'heavy', shop: { offers, bids: new Map() },
+      skills: { melee: { level: 15, xp: 0 }, defense: { level: 15, xp: 0 } }, level, bag, bank: [], dummy: null, home: null });
+    const say = (r) => r && [r.kind, r.title, r.words, r.place && r.place.item];
+    eq(say(buy({})), ['perk', 'Next buy: Ring with a perk (14,000 gp)', 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through)', 'bellows_ring'], 'two Level 10 rings on');
+    eq(say(buy({}, 12)), ['perk', 'Next buy: Ring with a perk (14,000 gp, Level 15)', 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through)', 'bellows_ring'], 'three Levels before, a goal');
+    eq(buy({}, 11), null, 'four Levels before, nothing yet');
+    eq((say(buy({}, 15, 9000)) || [])[2], 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through). Need 5,000 gp more.', 'a short purse saves for it');
+    eq((say(buy({ ring1: 'flint_ring' })) || [])[2], 'Bellows Ring (Surge) or Sickle Ring (Follow-through)', 'one worn: the same perk twice is no choice');
+    eq((say(buy({ ring1: 'flint_ring', ring2: 'bellows_ring' })) || [])[2], 'Anvil Studs (Steady) or Lantern Drops (Focus)', 'both rings on: the earrings');
+    eq(buy({ ring1: 'flint_ring', ring2: 'bellows_ring', earrings: 'lantern_drops' }), null, 'all on: nothing, no perk is traded for another');
+    eq(say(buy({}, 15, 60000, [{ id: 'sickle_ring', qty: 1 }]))[1], 'Next buy: Earrings with a perk (14,000 gp)', 'a ring in the bag is worn first, never bought twice');
+    for (const id of JP.JOURNEYMAN_PIECES) {
+      const r = SBUY.resolveOffer('supply.' + id);
+      ok(r.ok && r.offer.gold === SB.armoryPrice(id) && r.offer.gold === 14000, id + ' is sold at the armory\'s price: ' + JSON.stringify(r).slice(0, 160));
+    }
+    ok(JP.JOURNEYMAN_PIECES.every((id) => IT[id].reqLv === 15 && Object.keys(IT[id].jewelPerks).length === 1), 'each is worn from Level 15 and has one perk');
+  });
+
   await t('T13 GOLD WALKS THE BANDS: the Shop names a buy worth the purse and what it saves for next, hour, day two and week two, at the data\'s prices', async () => {
     const { NB } = M;
     /* designer 2026-12-11, lane/gold-economy (fit bar C3; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023; bot run 4: 9 of 109 sinks bought).
@@ -958,7 +985,7 @@ async function runTests(M) {
     ok(deed('homestead') - 21590 < 30000 / 2, 'the House is under half an hour of a four\'s pay past the weapon: ' + (deed('homestead') - 21590));
 
     /* DAY TWO: Level 15, the critic's 341,023, the House owned and the hero geared. Never small change: a dearer rung the purse covers holds the line */
-    const geared = { ...club, weapon: 'iron_warhammer', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet', necklace: 'wolfbone_torc' };
+    const geared = { ...club, weapon: 'iron_warhammer', earrings: 'anvil_studs', ring1: 'flint_ring', ring2: 'sickle_ring', necklace: 'wolfbone_torc' };
     const sk15 = { melee: { level: 15, xp: 0 }, defense: { level: 12, xp: 0 } };
     const glow15 = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 15) } };
     const day2 = { purse: 341023, equipment: geared, skills: sk15, level: 15, home: { tier: 1, tiers: tiers(1), rooms: [room('garden', 0, 1), room('cellar', 0, 1)] },
@@ -1192,7 +1219,7 @@ async function runTests(M) {
     const e40 = buy({ equipment: noEar, skills: sk40, level: 40, shop: shop(['fang_studs', 195]) });
     eq(e40 && [e40.kind, e40.title], ['gear', 'Next buy: Fang Studs (195 gp)'], 'Level 40: the Fang Studs are one tier behind, still the buy');
     const f40 = buy({ equipment: noEar, skills: sk40, level: 40, purse: 150, shop: shop(['fang_studs', 195]) });
-    eq(f40 && [f40.kind, f40.title, f40.place], ['find', 'Next upgrade: Fang Studs (earrings)', { kind: 'shop', item: 'fang_studs' }], 'a bare earrings slot is read as armor is');
+    eq(f40 && [f40.kind, f40.title, f40.place], ['find', 'Next upgrade: Anvil Studs (earrings)', { kind: 'shop', item: 'anvil_studs' }], 'a bare earrings slot is read as armor is');
   });
 
   await t('T6 THE NEXT GROUND: back from a ground the Hunts list no longer recommends, the card names the step up it does, by the server\'s Levels, and Show opens it', async () => {
@@ -1237,14 +1264,17 @@ async function runTests(M) {
     eq(ground(await home('millrace_sewer', 7)), null, 'on the recommended ground already, nothing');
     eq(ground(await home('the_burning_tower', 30)), null, 'the Tower is no ground of the list');
     /* a party: every seat's Level, as the Hunts window reads them (one kind of hunt: no tie goes to a party ground; the Thicket and the Sewer pay a four
-       of 6 within TIE_PM on one floor, so the name decides, as hunt-list.js bestPaid and its SQL twin do) */
+       within TIE_PM on one floor, so the higher pay decides, as hunt-list.js bestPaid and its SQL twin do) */
     const party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
       members: [{ seat: 0, name: 'Tyler', level: 7, weapon: 'shield' }, { seat: 1, name: 'Mira', level: 6, weapon: 'bow' }, { seat: 2, name: 'Oren', level: 6, weapon: 'staff' }, { seat: 3, name: 'Sef', level: 7, weapon: 'sword' }] };
     /* ...but a NEW four, never below, goes to the Sewer first (hunt-list.js firstFour, v0.3.26): the place the coach sends it */
     eq(ground(await home('mill_cellar', 7, party)), ['Next ground: The Sewer', bandOf('millrace_sewer') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
       'a new party of four at 6 and 7: the Sewer first');
-    eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer')), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
-      'a party of four at 6 and 7: the Thicket, for the seats\' Levels');
+    /* been there before, the pay decides: the Sewer at 6 and 7, the Thicket at 8 and 9 (the early order pays, danger.js 2026-12-22) */
+    const later = { ...party, members: party.members.map((m) => ({ ...m, level: m.level + 2 })) };
+    eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer'))[0], 'Next ground: The Sewer', 'a party of four at 6 and 7 that knows the Sewer: still the Sewer');
+    eq(ground(await home('mill_cellar', 9, later, 'millrace_sewer')), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Levels 8–9', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
+      'a party of four at 8 and 9: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
        again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt again */
     eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Your hero outgrew this ground at Level 5, so the hunt ended by itself', 'an outgrown Cellar names its Level');
@@ -1790,7 +1820,7 @@ const MUTANTS = [
   /* the designer's 2026-12-10 re-read: Go on alone a link straight to Hunts, or Hunts opened over a town card */
   { test: 'T6', file: TOWN, from: "icon: null, glyph: 'uiMap', town: !!party,", to: "icon: null, glyph: 'uiMap', town: false," },
   { test: 'T6', file: TOWN, from: "return card && coachWindow(card) !== 'hunts' ? 'town' : 'hunts';", to: "return 'hunts';" },
-  { test: 'T12', file: NEXT, from: "level: level + WEAPON_AHEAD,", to: 'level,' },
+  { test: 'T12', file: NEXT, from: 'level: level + WEAPON_AHEAD,\n    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });\n  const p = plan.picks.find', to: 'level,\n    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });\n  const p = plan.picks.find' },
   { test: 'T12', file: NEXT, from: "if (ahead && ahead.gold <= o.purse && !small(ahead)) return ahead;", to: '' },
   { test: 'T5', file: NEXT, from: "(Number(!!a.replaces) - Number(!!b.replaces)) || ", to: '' },
   { test: 'T5', file: NEXT, from: "x.kind === 'gear' && x.price <= o.purse && ", to: "x.kind === 'gear' && " },
@@ -1808,7 +1838,8 @@ const MUTANTS = [
   /* T9 the whole shelf: across shelves the cheapest the purse covers, never the shelf order; the deed's gates;
      the hero slot from the account section; a refill only after a hunt out of stamina */
   { test: 'T9', file: NEXT, from: "  fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));\n", to: '' },
-  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows,", to: "const SHELF = Object.freeze([weaponRows, roomRows, chestRows," },
+  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([weaponRows, perkRows, roomRows, deedRows, chestRows,", to: "const SHELF = Object.freeze([weaponRows, perkRows, roomRows, chestRows," },
+  { test: 'T12c', file: NEXT, from: "fitsLevel(ITEMS[id], level)) && !c.ids.some((id) => inBag(o, id)));", to: "fitsLevel(ITEMS[id], level)));" },
   { test: 'T9', file: NEXT, from: "if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];", to: 'if (!c) return [];' },
   { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null,", to: 'refill: huntBlockOf(cs),' },
   /* GOLD WALKS THE BANDS (designer 2026-12-11, lane/gold-economy): small change, the Saving for row, the late shelf and its gates */

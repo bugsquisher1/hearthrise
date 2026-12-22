@@ -3274,7 +3274,7 @@ const PURE_MUTANTS = [
   /* UI-SEAT (audit 2026-11-29 P-10): the bug itself, then the panel's old name-only target */
   ['the Party window\'s seats name nobody (UI-SEAT, P-10)', 'src/shell/windows/party-roster.js', '      markPlayer(li, seatPlayer(people, m, r.selfSeat));\n', ''],
   ['a seat names its player by name only (UI-SEAT)', 'src/shell/widgets/party-panel.js', '  return p ? { id: p.id, name: m.name, slot: p.slot } : { name: m.name };', '  return { name: m.name };'],
-  ['an away seat reads as in town', 'src/shell/widgets/party-panel.js', "  if (m.away) return m.seatMs === null ? t('widgets.away') : t('widgets.away_seat_kept_min', { x: Math.max(1, Math.ceil(m.seatMs / 60000)) });\n", ''],
+  ['an away seat reads as in town', 'src/shell/widgets/party-panel.js', "  if (m.away) return m.seatMs === null", '  if (m.away && !m.seatMs) return m.seatMs === null'],
   ['the party panel names no holder (bug #59)', 'src/shell/widgets/party-panel.js', '  const all = turnsOf(cs);', '  const all = null;'],
   ['the holder ignores the laps run (bug #59)', 'src/hunt-view/live-engine.js', '{ runs: runs + lap, hold: world.holdNext }', '{ runs: lap, hold: world.holdNext }'],
   ['a tank too weak to hold reads as waiting its turn (bug #59)', 'src/shell/widgets/party-hold.js', "  if (turn === 'weak') return t('widgets.too_weak_to_hold');\n", ''],

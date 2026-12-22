@@ -100,6 +100,9 @@ create table if not exists public.hr_danger_grounds (
 -- THE FLOOR (lane/first-hunt-floor, 2026-12-01): made if missing. Every row this file writes carries it (§3 VERIFY a); the column stays
 -- nullable because 1055, which writes the table's first cut without it, must still run on a second apply of the staged tail.
 alter table public.hr_danger_grounds add column if not exists floor_step int check (floor_step >= 0);
+-- THE BOSS'S PAY (systems audit item 15, 2026-12-22): what a walking boss's kill pays of the Level share, permille (src/data/danger.js bossXpPm; 1000 where
+-- none walks), made if missing, 1000 by default (an older cut of this file writes the table without it). Read by 1612-boss-xp-bound.sql.
+alter table public.hr_danger_grounds add column if not exists boss_xp_pm int not null default 1000 check (boss_xp_pm between 1000 and 10000);
 alter table public.hr_danger_rules enable row level security;
 alter table public.hr_danger_stances enable row level security;
 alter table public.hr_danger_grounds enable row level security;
@@ -120,27 +123,27 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('steady', 1, 250, 450, 'careful', true),
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
-insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
-  ('ash_gardens', 80, 25, 1062, 5059),
-  ('bellstone_cut', 85, 80, 1062, 19021),
-  ('charwood', 50, 20, 1062, 3438),
-  ('cobalt_delvings', 130, 85, 1062, 5365),
-  ('coppercap_warrens', 80, 25, 1062, 7092),
-  ('gallowgate', 90, 40, 1062, 3501),
-  ('hasks_ford', 590, 555, 1426, 8770),
-  ('krells_hold', 40, 0, 1062, 8264),
-  ('lime_kilns', 130, 75, 1062, 5572),
-  ('meadowbrook_thicket', 110, 0, 1062, 65145),
-  ('mill_cellar', 120, 0, 1062, 165235),
-  ('millrace_sewer', 60, 0, 1062, 10466),
-  ('mosslight_glade', 60, 0, 1062, 14215),
-  ('muster_barrows', 610, 520, 1426, 9116),
-  ('pyre_field', 50, 0, 1062, 6517),
-  ('sallow_moss', 120, 65, 1062, 5050),
-  ('the_icehouse', 160, 125, 1062, 12501),
-  ('the_slake', 100, 45, 1062, 7612),
-  ('the_tanyards', 130, 70, 1062, 6843),
-  ('wickstead', 80, 35, 1062, 24075);
+insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max, boss_xp_pm) values
+  ('ash_gardens', 80, 25, 1062, 5059, 1000),
+  ('bellstone_cut', 85, 80, 1062, 19021, 1000),
+  ('charwood', 50, 20, 1062, 3438, 7400),
+  ('cobalt_delvings', 130, 85, 1062, 5365, 1000),
+  ('coppercap_warrens', 80, 25, 1062, 7092, 8400),
+  ('gallowgate', 90, 40, 1062, 3501, 1000),
+  ('hasks_ford', 590, 555, 1426, 8770, 1000),
+  ('krells_hold', 40, 0, 1062, 7601, 1000),
+  ('lime_kilns', 130, 75, 1062, 5572, 1000),
+  ('meadowbrook_thicket', 110, 0, 1062, 65145, 1000),
+  ('mill_cellar', 120, 0, 1062, 165235, 1000),
+  ('millrace_sewer', 60, 0, 1062, 10466, 7100),
+  ('mosslight_glade', 60, 0, 1062, 14215, 1000),
+  ('muster_barrows', 610, 520, 1426, 9116, 7600),
+  ('pyre_field', 50, 0, 1062, 6517, 1000),
+  ('sallow_moss', 120, 65, 1062, 5050, 1000),
+  ('the_icehouse', 160, 125, 1062, 12501, 1000),
+  ('the_slake', 100, 45, 1062, 7612, 1000),
+  ('the_tanyards', 130, 70, 1062, 6843, 1000),
+  ('wickstead', 72, 35, 1062, 27254, 1000);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
 create or replace function public.hr_danger_hours_for(p_level int)

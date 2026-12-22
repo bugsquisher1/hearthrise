@@ -382,6 +382,8 @@ const ARMS = {
       await db.exec(mig('1366-talents-in-hunt.sql'));
       await db.exec(mig('1491-talent-reset-in-hunt.sql'));
       await db.exec(mig('1531-own-party-stamina.sql'));
+      /* 1587-friends-stay-grouped.sql moved the seat clock inside 1531's view, so it is laid after it */
+      await db.exec(mig('1587-friends-stay-grouped.sql'));
       /* 1219-one-hunt-road-pick.sql dropped the road's party columns (one kind of hunt), which 1186's self-check reads: its columns go back first
          (inside the rolled-back transaction), then 1186, and 1219 again after it, as a retry of the staged tail does. */
       /* 1575-stamina-to-work.sql patched hr_hunt_resume and three after-hunt bodies after 1186, whose §0 accepts only its own images: 1575's one

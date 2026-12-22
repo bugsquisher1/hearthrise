@@ -50,6 +50,8 @@ export const HOUSE_TEXT = Object.freeze({
   deed_opens_room: 'the {room}',
   /* the beds the deed itself adds (src/data/homestead-tiers.js `plots`), in front of the rooms it opens */
   deed_beds: { one: 'It adds {count} farm bed for all your heroes.', other: 'It adds {count} farm beds for all your heroes.' },
+  /* what the deed takes off every bought hunting block (src/data/homestead-tiers.js `blockOffPm`), after the beds and rooms */
+  deed_block_off: 'Hunting blocks cost {pct}% less.',
   deed_next_home: 'Next size',
   deed_after: 'After the {tier}',
   upgrade_house: 'Upgrade House',

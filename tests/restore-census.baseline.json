@@ -571,6 +571,7 @@
    "hr-hearthrise | * * * * * | select public.hr_hearthrise_tick()",
    "hr-hunt-after | * * * * * | select public.hr_hunt_after_sweep(50)",
    "hr-hunt-party-sweep | * * * * * | select public.hr_hunt_party_sweep(200)",
+   "hr-hunt-tally-prune | 41 9 * * * | select public.hr_hunt_tally_prune(20000)",
    "hr-intents-prune | 17 * * * * | select public.hr_intents_prune()",
    "hr-kill-credit-prune | 40 4 * * * | select public.hr_kill_credit_prune()",
    "hr-leave-then | 10 seconds | select public.hr_leave_then_sweep(50)",
@@ -743,6 +744,7 @@
   "hr_kill_credit_log",
   "hr_name_holds",
   "hr_return_anchor",
+  "hr_tower_first_paid",
   "hunt_bag",
   "hunt_bag_pending",
   "hunt_bests",
@@ -942,7 +944,7 @@
   "account_mounts": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "PLAYER VALUE (bought with gold, 4,000 to 10,000 gp each). The town mounts an ACCOUNT owns, for all its heroes, one row a mount (1569-mounts.sql). Written only by hr_mount_buy under the hero lock; RLS on, no client privilege, projected by the mounts section. A rebuild returns it EMPTY: every account loses the mounts it paid for. The ledger (intent mount:<id>:<price>, gold_kind shop) re-derives it only inside the ledger's retention window. Restore it with the accounts.",
+   "note": "PLAYER VALUE (bought with gold, 2.5 to 25 million gp each). The town mounts an ACCOUNT owns, for all its heroes, one row a mount (1569-mounts.sql). Written only by hr_mount_buy under the hero lock; RLS on, no client privilege, projected by the mounts section. A rebuild returns it EMPTY: every account loses the mounts it paid for. The ledger (intent mount:<id>:<price>, gold_kind shop) re-derives it only inside the ledger's retention window. Restore it with the accounts.",
    "replay": 0
   },
   "account_play_net": {
@@ -1309,7 +1311,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 308,
+   "replay": 310,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -2018,7 +2020,7 @@
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 1390,
+   "replay": 1395,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -2068,17 +2070,17 @@
   },
   "hr_item_levels": {
    "class": "seeded",
-   "replay": 1073,
+   "replay": 1078,
    "note": "Generated catalogue (1063-flame-temper-catalogue.generated.sql, tools/gen-flame-temper.mjs from src/data/items.js): each gear row's item Level (a scale drop's iL, else its Level requirement), which prices Temper and imbuement fees and seats Temper. Empty, every piece reads as no piece (no_piece); rebuilt from repo, never restored."
   },
   "hr_item_slots": {
    "class": "seeded",
-   "replay": 1129,
+   "replay": 1137,
    "note": "Generated catalogue — which items may occupy which equipment slot. 222 rows on 2026-08-15, 275 now. Rebuilt from repo, never restored."
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 1464,
+   "replay": 1469,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2192,7 +2194,7 @@
   },
   "hr_mounts": {
    "class": "seeded",
-   "note": "Generated catalogue (1568-mounts-catalogue.generated.sql, tools/gen-mounts.mjs from src/data/mounts.js): one row a town mount by id, in shelf order, with its price in gold. Empty, hr_mount_buy answers unknown_mount and no mount can be bought, no gold moves. Rebuilt from repo, never restored.",
+   "note": "Generated catalogue (1617-mounts-dear-catalogue.generated.sql, tools/gen-mounts.mjs from src/data/mounts.js): one row a town mount by id, in shelf order, with its price in gold. Empty, hr_mount_buy answers unknown_mount and no mount can be bought, no gold moves. Rebuilt from repo, never restored.",
    "replay": 4
   },
   "hr_name_blocklist": {
@@ -2279,6 +2281,11 @@
    "replay": 1,
    "note": "Generated catalogue (2026-10-23-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data): the premium daily login reward (src/data/premium.js); null item until the designer adds one. Rebuilt from repo, never restored; nothing player-owned."
   },
+  "hr_property_perks": {
+   "class": "seeded",
+   "replay": 6,
+   "note": "1596-house-hunting-blocks.sql: what each house size takes off a bought hunting block, in permille; the twin of src/data/homestead-tiers.js blockOffPm (tests/hunting-blocks.mjs HB-HOUSE). Empty, a house takes nothing off and no error says so. Rebuilt from repo, never restored."
+  },
   "hr_rate_counters": {
    "class": "operational",
    "note": "Unlogged rate-limit counters. 1,012 in production, 9 in a rebuild (the migrations' own self-checks spend budget). Losing them resets every rate window to empty — the correct failure direction, and self-healing within a minute. UNLOGGED means they do not survive a crash by design, so nothing may depend on them."
@@ -2363,7 +2370,7 @@
   },
   "hr_shop_supply_offers": {
    "class": "seeded",
-   "replay": 97,
+   "replay": 102,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
   "hr_signature_chest_drops": {
@@ -2630,6 +2637,11 @@
    "class": "seeded",
    "replay": 10,
    "note": "1375-tower-first-gold.sql: the gold a hero's first clear of Burning Tower landing 10, 20 and 30 pays, once for good; the twin of src/data/tower.js TOWER_FIRST_GOLD (tests/tower-chest.mjs TCH-FIRST). Empty, a first climb pays nothing and no error says so. Rebuilt from repo, never restored."
+  },
+  "hr_tower_first_paid": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER PROGRESS (1591-tower-first-gold-account.sql) - the highest Burning Tower landing an account was paid its first-clear gold for (raise-only). Losing a row pays the account every landing again; written only by the hr_tower_first_pay trigger under the purse lock; RLS on, no policy, no client write."
   },
   "hr_tower_floors": {
    "class": "seeded",

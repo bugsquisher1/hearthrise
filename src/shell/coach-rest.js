@@ -3,6 +3,7 @@
 import { huntOf } from '../session/hunt-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { bossFought } from './widgets/boss-bar.js';
 
 /** How long a card stays up before a later one replaces it: about 4 words a second, 4 to 9 s. */
 export function readMs(card) {
@@ -26,14 +27,15 @@ export function firstHourOf(cs) {
   return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_HOUR_BELOW;
 }
 export function restsNow(ctx, card) {
+  const cs = ctx.character, r = cs.record && cs.record.residue ? cs.record.residue.coach : null, pressed = !!r && r.seen === card.id && r.min !== true;
+  /* A BOSS FIGHT IS WATCHED (new-player test 2026-12-22, phone: a tip stood over the first boss's HP): any card is its title until he falls or
+     walks off, in the first hour too, unless the player opened it */
+  if (!pressed && bossFought(cs)) return true;
   /* A card whose title says nothing alone keeps its words (newcomer panel 2026-11-01: "Cash in", "Your first Level"). */
   if (card.holdOpen) return false;
-  const cs = ctx.character;
   if (firstHourOf(cs)) return false;
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
-  if (now === null) return false;
-  const r = cs.record && cs.record.residue ? cs.record.residue.coach : null;
-  if (r && r.seen === card.id && r.min !== true) return false;
+  if (now === null || pressed) return false;
   /* BACK FROM AN ABSENCE the away line speaks first (away-recap.js): no card opens over the hunt the player came back to */
   const h = huntOf(cs);
   if (r && r.back && h && h.sessionId === r.back) return true;

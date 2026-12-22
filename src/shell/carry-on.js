@@ -49,6 +49,7 @@ const lower = (s) => (s && /^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLowerCase() + s.sli
    Barrows, Normal." on a ground that has no Normal); off the scale (a yard, a room) nothing. */
 const playsOn = (h, riskOf) => {
   if (!onScale(h.hunt)) return '';
+  if (h.risk) return t('hunts.stance_' + h.risk);   // the press takes the lead: the server's Risk for the party (1588)
   const r = typeof riskOf === 'function' ? riskOf(h.slot, h.hunt, h.joins) : null;
   if (r === undefined) return '';
   const stance = t('hunts.stance_' + (r?.risk || DEFAULT_RISK));

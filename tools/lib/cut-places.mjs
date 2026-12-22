@@ -60,6 +60,9 @@ export const EXEMPT = {
   'hr_faction_company_claims.piece_id': 'a faction outfit piece (hr_faction_outfits), not an hr_items id',
   'hero_tally_claims.item_id': 'a paid claim\'s record (the day\'s count reads it), never a credit',
   'hero_tally_claims.task_id': 'a paid claim\'s record, never a credit',
+  'hero_tally_claims.cache_item': 'a paid claim\'s record of its sealed cache (one a hero a day is counted from it), never a credit',
+  'hero_tally_tasks.cache_item': 'the sealed cache a held task pays (1555-tally-daily-board.sql): the claim reads it through hr_items, so a cache cut '
+    + 'since the take is never paid and the task still pays its gold and pick (tests/cut-sweep.mjs CS-TALLY)',
   'hero_tally_given.item_id': 'the pieces a hero was given, read only to skip them in the next pick: a cut id there skips nothing',
   'hero_tally_given.task_id': 'the given piece\'s task, a record',
   'hero_tally_asks.task_id': 'an ask names a task; its answer takes it through hr_tally_take, whose hr_tally_blocker refuses a task the catalogue no longer has (unknown_task)',

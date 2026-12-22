@@ -102,8 +102,18 @@ const ARMS = {
     if (!odd) out.push('CONTROL: no row holds a bar of its own nobody is sure of');
     if (four.sure !== true || one.sure !== true || !unsure || unsure.xp !== null || unsure.gold !== null || !Number.isInteger(unsure.pay)) out.push('a company nobody is sure of is shown ' + JSON.stringify(unsure) + ' (sure ' + [four.sure, one.sure, mine.sure] + ')');
     const p = rows.find((r) => r[1] + 20 < r[4]), c = { level: p[0], me: p[0] + 4, size: 4, role: null, own: 0, open: floor }, e = X.GE.estimate(M, c), me = c.me;
-    const wantXp = X.GE.roundAbout(Math.floor(((X.XP.charXpForLevel(me + 1) - X.XP.charXpForLevel(me)) * p[1]) / (X.DG.hoursForLevel(me) * 1000))), wantGold = X.GE.roundAbout(Math.floor((X.W.wage(c.level) * p[2]) / 1000));
+    const wantXp = X.GE.roundAbout(X.GE.levelXpIn(X.XP.charXpForLevel(me), p[1])), wantGold = X.GE.roundAbout(Math.floor((X.W.wage(c.level) * p[2]) / 1000));
     if (!e || e.open !== floor || e.pay !== Math.trunc((p[1] + p[3] + p[4] + p[6]) / 4) || e.xp !== wantXp || e.gold !== wantGold) out.push('the window is sent ' + JSON.stringify(e) + ', want ' + JSON.stringify({ open: floor, pay: Math.trunc((p[1] + p[3] + p[4] + p[6]) / 4), xp: wantXp, gold: wantGold }));
+    /* THE CLIMB (2026-12-22): the hour is walked minute by minute here, each at the rate of the Level the hero has reached; a company told its first
+       Level's rate all hour was promised 100,000 where 63,000 was paid. An hour that ends inside its Level is that one rate */
+    const rate = (L) => (X.XP.charXpForLevel(L + 1) - X.XP.charXpForLevel(L)) / X.DG.hoursForLevel(L);
+    const walk = (xp, pm) => { let at = xp; for (let i = 0; i < 36000; i++) at += (rate(X.XP.charLevelFromXp(Math.floor(at))) * pm) / 36e6; return at - xp; };
+    for (const [L, pm] of [[5, 710], [6, 720], [8, 830], [10, 1020], [20, 900], [60, 1000]]) {
+      const from = X.XP.charXpForLevel(L), got = X.GE.levelXpIn(from, pm), want = walk(from, pm);
+      if (!(Math.abs(got - want) <= want * 0.005)) out.push(`THE CLIMB: an hour at ${pm} of the table from Level ${L} is told ${got}, a minute-by-minute walk pays ${Math.round(want)}`);
+    }
+    const early = X.GE.estimate('millrace_sewer', { level: 6, me: 6, xp: X.XP.charXpForLevel(6), size: 4, role: null, own: 0, open: 0 });
+    if (!(early && early.xp < rate(6) * 0.6)) out.push('THE CLIMB: a new Level 6 four on the Sewer is told ' + (early && early.xp) + ', its first Level\'s rate all hour');
     /* THE STORE'S BILL (1530): gold less net, two figures; a bar of its own is told it only where the bill and what is left both stand within a quarter of
        the given bar's and the played one's, and the XP and gold beside it are shown all the same */
     const bill = X.GE.roundAbout(Math.floor((X.W.wage(c.level) * (p[2] - p[3])) / 1000));
@@ -187,6 +197,8 @@ const ARMS = {
 };
 
 const MUTANTS = [
+  ['an hour is paid at the Level it starts on (2026-12-22)', 'GE-RULE', 'src/core/gold-estimate.js', 'if (left <= rest) return', 'if (true) return'],
+  ['a climbing hero is told its Level\'s start', 'GE-RULE', 'src/core/gold-estimate.js', 'left -= rest; at = next;', 'at = next;'],
   ['a hero under the floor is paid', 'GE-RULE', 'src/core/gold-estimate.js', 'c.level < floor || ', ''],
   ['a Level nobody measured is paid', 'GE-RULE', 'src/core/gold-estimate.js', ' || c.level > rows[rows.length - 1][0]) return null;', ') return null;'],
   ['the reader steps between Levels', 'GE-RULE', 'src/core/gold-estimate.js', 'return (k) => lerp(a[k], b[k], n, d);', 'return (k) => a[k];'],

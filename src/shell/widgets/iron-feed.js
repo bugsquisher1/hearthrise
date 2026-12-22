@@ -14,7 +14,6 @@ import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { logFor } from '../../hunt-view/combat-log.js';
-import { groundLootOf, nextGroundLoot } from '../../hunt-view/ground-loot.js';
 import { CHAT_TABS } from '../../data/chat-channels.js';
 import { isRareOnly } from '../bag-model.js';
 import { heroNow } from '../hud-predict.js';
@@ -53,7 +52,7 @@ export function ironFeedHtml(ctx) {
 }
 
 /** Patch the feed; `chat(n)` is chat-peek.js's lines, { tab, lines }. */
-export function patchIronFeed(el, ctx, chat) {
+export function patchIronFeed(el, ctx, chat, ground) {
   const box = el.querySelector('.hi-feed'), cs = ctx.character, h = huntOf(cs), hunting = !!h && !h.ended;
   prop(box, 'hidden', ctx.wm.isOpen('chat'));
   const tab = hunting ? box.getAttribute('data-tab') : 'chat';
@@ -68,7 +67,7 @@ export function patchIronFeed(el, ctx, chat) {
       build: (l) => element(ctx.doc, '<li>' + itemIconHtml(ctx.glyphs, l.item) + '<span></span><small></small><b></b></li>'),
       patch: (li, l) => { cls(li, 'is-rare', isRareOnly(l.item)); text(li.querySelector('span'), itemName(l.item)); text(li.querySelector('small'), '×' + whole(l.count)); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
     });
-    text(box.querySelector('.hi-feed-ground button'), t('hud.ground_' + groundLootOf(cs)));
+    text(box.querySelector('.hi-feed-ground button'), t('hud.ground_' + ground.of(cs)));
   } else if (tab === 'combat') {
     rows(box.querySelector('.is-combat'), logFor(cs).lines().slice(-FEED_LINES), { key: (l) => l.key, build: () => element(ctx.doc, '<li></li>'), patch: (li, l) => { attr(li, 'data-type', l.type); text(li, l.text); } });
   } else {
@@ -82,9 +81,9 @@ export function patchIronFeed(el, ctx, chat) {
 }
 
 /** Its presses; true when one was handled. */
-export function actIronFeed(ctx, el, action, btn) {
+export function actIronFeed(ctx, el, action, btn, ground) {
   if (action === 'feed-tab') attr(el.querySelector('.hi-feed'), 'data-tab', btn.getAttribute('data-x'));
-  else if (action === 'feed-ground') ctx.character.setResidue('groundLoot', nextGroundLoot(groundLootOf(ctx.character)));
+  else if (action === 'feed-ground') ctx.character.setResidue('groundLoot', ground.next(ground.of(ctx.character)));
   else return false;
   return true;
 }

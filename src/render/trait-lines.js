@@ -14,32 +14,35 @@ import { t } from './player-text.js';
 
 const pct = (n) => dec(n) + '%';
 const DEAL = Object.freeze({ spell: 'character.tr_deal_spell', ranged: 'character.tr_deal_ranged' });
-const EFFECTS = Object.freeze(['bleed', 'chill', 'sickness']);
+const EFFECTS = Object.freeze({
+  bleed: ['character.c_to_bleed', 'character.c_from_bleed'], chill: ['character.c_to_chill', 'character.c_from_chill'],
+  sickness: ['character.c_to_sickness', 'character.c_from_sickness'],
+});
 
 /* The condition's words, or null for one this file has no sentence for (tests/character-iron.mjs holds every Trait to one). */
 function condition(w, tr) {
-  const side = w.op === 'gt' || w.op === 'gte' ? 'above' : 'below', off = tr.raises === 'offense', way = off ? 'to' : 'from';
-  const at = (key) => t('character.' + key + '_' + side, { n: pct(w.value) });
+  const side = w.op === 'gt' || w.op === 'gte' ? 'above' : 'below', off = tr.raises === 'offense';
+  const v = { n: pct(w.value) };
   const n = pct(Number(String(w.subject).slice(6)) || 0);
   switch (w.metric) {
-    case 'target_hp_pct': return at('c_target');
+    case 'target_hp_pct': return t('character.c_target_' + side, v);
     case 'target_winding_up': return t('character.c_target_casting');
     case 'target_marked': return t('character.c_target_marked');
-    case 'self_hp_pct': return at('c_self_hp');
-    case 'self_mana_pct': return at('c_self_mana');
-    case 'party_hp_pct': return at('c_party_hp');
-    case 'ally_mana_pct': return w.subject === 'healer' && side === 'below' ? at('c_healer_mana') : null;
+    case 'self_hp_pct': return t('character.c_self_hp_' + side, v);
+    case 'self_mana_pct': return t('character.c_self_mana_' + side, v);
+    case 'party_hp_pct': return t('character.c_party_hp_' + side, v);
+    case 'ally_mana_pct': return w.subject === 'healer' && side === 'below' ? t('character.c_healer_mana_' + side, v) : null;
     case 'allies_below': return w.op === 'eq' ? t('character.c_none_below', { n }) : w.value === 1 ? t('character.c_any_below', { n }) : t('character.c_many_below', { count: w.value, n });
     case 'ally_hp_pct':
       if (side !== 'below') return null;
-      if (tr.raises === 'heal' && w.subject === 'lowest') return at('c_on_allies');
-      return w.subject === 'tank' ? at('c_tank') : w.subject === 'healer' ? at('c_healer') : null;
+      if (tr.raises === 'heal' && w.subject === 'lowest') return t('character.c_on_allies_' + side, v);
+      return w.subject === 'tank' ? t('character.c_tank_' + side, v) : w.subject === 'healer' ? t('character.c_healer_' + side, v) : null;
     case 'enemy_casting': return w.op === 'eq' ? t('character.c_none_casting') : w.subject === 'self' ? t('character.c_casting_you')
       : w.value > 1 ? t('character.c_many_casting', { count: w.value }) : t('character.c_casting');
-    case 'effect_missing': return EFFECTS.includes(w.value) ? t('character.c_' + way + '_' + w.value) : null;
+    case 'effect_missing': return EFFECTS[w.value] ? t(EFFECTS[w.value][off ? 0 : 1]) : null;
     case 'target_weak': return t('character.c_to_weak');
     case 'target_resists': return t('character.c_to_resists');
-    case 'target_is_boss': return t('character.c_' + way + '_boss');
+    case 'target_is_boss': return t(off ? 'character.c_to_boss' : 'character.c_from_boss');
     case 'item_qty': return t('character.c_ammo', { count: w.value });
     default: return null;
   }

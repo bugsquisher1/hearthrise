@@ -32,7 +32,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { analyzerOf, isPremium, partyOf, sessionClockMs, serverNowOf, huntBagOf } from '../../session/hunt-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
-import { whole, gold, clock, hoursMinutes, hoursWords } from '../../render/format.js';
+import { whole, gold, clock, hoursMinutes, hoursWords, shortTime } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { panelHtml, itemIconHtml, itemName, monsterName, abilityName, elementName, skillName } from './bits.js';
 import { rowNeed } from '../gear-gate.js';
@@ -47,10 +47,8 @@ import { t } from '../../render/player-text.js';
 import { LIVE_EVENTS } from '../../data/live-events.js';
 import { heroNow } from '../hud-predict.js';
 import { foldOpen, setFold } from '../hud-folds.js';
-import { uiIron } from '../../render/ui-skin.js';
-import { shortTime } from './iron-stamina.js';
+import { ironHud, drawnHud } from './iron-door.js';
 import { actStaminaBuy } from './stamina-buy.js';
-import { ironAnalyzerHtml, patchIronAnalyzer, actIronAnalyzer } from './iron-analyzer.js';
 
 /* THE HERO LINE (Tyler 2026-12-06: "make XP/hr and profit/hr more visually prominent"): the two numbers a hunter reads, large, over
    everything else; the Session sections under them start folded (../hud-folds.js). Profit an hour is premium's row (rates.balance), so a
@@ -155,7 +153,8 @@ function sectionHtml(s, tab = s.tab, words = {}) {
  *  out was the 13 px box in Settings). The hero / party switch is the body's, under the clocks: beside the name and
  *  the fold it wrapped the name onto two lines at 290 px (2026-10-25). */
 export function renderAnalyzer(ctx) {
-  if (uiIron(ctx && ctx.doc)) return ironAnalyzerHtml(ctx, { sections: SECTIONS, sectionHtml, hero: HERO_HTML, train: TRAIN_HTML, tabs: TABS });
+  const hud = ironHud(ctx && ctx.doc);
+  if (hud) return hud.ironAnalyzerHtml(ctx, { sections: SECTIONS, sectionHtml, hero: HERO_HTML, train: TRAIN_HTML, tabs: TABS });
   const scope = '<span class="ha-scope" role="group" aria-label="' + t('hud.an_scope') + '">'
     + '<button type="button" class="hh-tool" data-hs-act="scope" data-scope="hero" aria-pressed="true">' + t('hud.an_hero') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="scope" data-scope="party" aria-pressed="false">' + t('hud.an_party') + '</button></span>';
@@ -287,7 +286,7 @@ function snapRows(panel) {
 
 renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
   patchNumbers(el, ctx);
-  if (el.querySelector('.hi-analyzer')) patchIronAnalyzer(el, ctx);
+  if (el.querySelector('.hi-analyzer')) drawnHud().patchIronAnalyzer(el, ctx);
   if (analyzerOf(ctx.character)) snapRows(el.querySelector('.ha-analyzer'));
 };
 
@@ -362,6 +361,6 @@ renderAnalyzer.act = function actAnalyzer(ctx, el, action, ev, btn) {
     cls(sec, 'is-folded', !open);
     snapRows(panel);
     return;
-  } else if (!actIronAnalyzer(ctx, el, action, btn)) return;
+  } else if (!drawnHud() || !drawnHud().actIronAnalyzer(ctx, el, action, btn)) return;
   renderAnalyzer.patch(el, ctx);
 };

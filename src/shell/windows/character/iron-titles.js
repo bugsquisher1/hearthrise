@@ -3,6 +3,7 @@
 // how far this hero is, its price, its press. The kills, the price and what is held are the server's (`titles`); a claim over the pay-first
 // line asks once more on the same button (titles.js actTitles, which sends every press here).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { TITLES } from '../../../data/titles.js';
 import { titlesOf } from '../../../session/character-sections.js';

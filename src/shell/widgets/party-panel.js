@@ -48,11 +48,10 @@ import { afterLeave, disbandParty, leaveParty } from '../../session/party-intent
 import { runIntent, refusalWords } from '../intent-words.js';
 import { ASK_STANDS_MS, asksFirst, askStands, holdAsks } from '../armed-ask.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
-import { uiIron } from '../../render/ui-skin.js';
+import { ironHud, drawnHud } from './iron-door.js';
 import { short, whole } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
 import { markPlayer } from '../context-menu.js';
-import { ironMemberHtml, patchIronMember, actHero } from './iron-party.js';
 import { hudSheet } from './iron-hud-sheet.js';
 import { gaugeHtml, patchGauge, panelHtml, monsterName } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
@@ -65,7 +64,7 @@ import { fallenOf, seatKiller, wayBackOf, rejoinAsk, rejoinPress, rejoinedWords 
 import { t } from '../../render/player-text.js';
 
 function memberHtml(glyphs, iron) {
-  if (iron) return ironMemberHtml(glyphs);
+  if (iron) return iron.ironMemberHtml(glyphs);
   return '<li class="hp-m">'
     + '<span class="hp-portrait" aria-hidden="true"></span>'
     + '<div class="hp-main">'
@@ -83,7 +82,7 @@ function memberHtml(glyphs, iron) {
 function patchMember(el, m, party, glyphs) {
   const role = m.role && HUNT_ROLES[m.role];
   const portrait = el.querySelector('.hp-portrait'), card = el.classList.contains('is-card');
-  if (card) patchIronMember(el, m, party.ctx, party.selfSeat);
+  if (card) drawnHud().patchIronMember(el, m, party.ctx, party.selfSeat);
   else if (portrait.getAttribute('data-role') !== String(m.role)) {
     portrait.innerHTML = glyphSvg(glyphs, ROLE_GLYPH[m.role] || 'uiPeople');
     attr(portrait, 'data-role', String(m.role));
@@ -342,7 +341,7 @@ const seatFigures = (m) => [m.hp === null ? '–' : whole(m.hp) + ' / ' + whole(
 
 /** The skeleton (built once). The fold is the phone's (hunt.css); the desktop panel never folds. */
 export function renderPartyPanel(ctx) {
-  const iron = uiIron(ctx && ctx.doc);
+  const iron = ironHud(ctx && ctx.doc);
   if (iron) hudSheet(ctx.doc);
   const rest = holdHtml() + ruleHtml()
     + '<div class="hp-acts"><button type="button" class="hh-tool" data-hs-act="leave" hidden>' + t('controls.leave_party') + '</button>'
@@ -369,12 +368,12 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   patchFallen(el, fallen, sc, ctx.doc);
   rows(el.querySelector('.hp-members'), r.members, {
     key: (m) => m.seat,
-    build: () => element(ctx.doc, memberHtml(ctx.glyphs, uiIron(ctx.doc))),
+    build: () => element(ctx.doc, memberHtml(ctx.glyphs, ironHud(ctx.doc))),
     patch: (row, m) => patchMember(row, m, view, ctx.glyphs),
   });
   patchRecruitRows(el.querySelector('.hp-recruits'), recruitRows(ctx.character, r), ctx.doc);
   const expand = el.querySelector('[data-hs-act="expand"]');
-  const iron = uiIron(ctx.doc);
+  const iron = ironHud(ctx.doc);
   prop(expand, 'hidden', iron ? !r.members.length : !r.anyHunting);   // the new cards' details carry the party's own controls too
   /* DPS and HPS are the secondary rows: folded until pressed, and the press kept per character (../hud-folds.js) */
   const stats = (iron || r.anyHunting) && foldOpen(ctx.character, 'pp.stats');
@@ -417,7 +416,7 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
     return;
   }
   const cs = ctx.character;
-  if (!cs || actHero(ctx, action, btn, ev)) return;
+  if (!cs || (drawnHud() && drawnHud().actHero(ctx, action, btn, ev))) return;
   const sc = scOf(el);
   const repaint = () => renderPartyPanel.patch(el, ctx);
   if (action !== 'fallen-back') sc.fellAt = null;

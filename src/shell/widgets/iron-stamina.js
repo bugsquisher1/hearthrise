@@ -5,13 +5,10 @@
 // ════════════════════════════════════════════════════════════════════════
 import { staminaOf } from '../../session/hunt-sections.js';
 import { text, attr, style } from '../../render/paint.js';
-import { hoursWords } from '../../render/format.js';
+import { shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { staminaPlusHtml, staminaBuyHtml, patchStaminaBuy } from './stamina-buy.js';
-
-/** A length of time as the new HUD writes it: 9h 42m, 42m (format.js hoursWords, each number beside its unit). */
-export const shortTime = (ms) => hoursWords(ms).replace(/(\d)\s(?=[^\d\s])/g, '$1');
 
 /** The row and the dialog its plus opens. */
 export function staminaRowHtml() {

@@ -2,6 +2,7 @@
 // src/shell/windows/character/iron-deaths.js — THE NEW CHARACTER SCREEN'S DEATHS (?ui=iron): the server's death log, newest first: what killed
 // the hero, where, when and the Level XP it took; a row opens on the rest (each skill's XP, the Level lost, what the Blessings kept).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { deathLogOf } from '../../../session/character-sections.js';
 import { huntName } from '../../../session/party-sections.js';

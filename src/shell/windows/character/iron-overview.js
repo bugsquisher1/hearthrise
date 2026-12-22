@@ -4,6 +4,7 @@
 //
 // The sockets and the hero are built once and patched; the facts beside them are redrawn only when their words change (iron-parts.js draw).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
 import { characterSheetOf, heroVitalsOf, wornTitleOf } from '../../../session/character-sections.js';

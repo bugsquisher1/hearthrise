@@ -74,6 +74,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/talent-ask.js': 'src/shell/renderers.js imports the first Talent point\'s popup by URL on its first open (lane/talents-simple)',
   'src/shell/windows/plan-share.js': 'src/shell/windows/plan-share-door.js imports Share plan by URL on the window\'s first open (lane/qa12-fixes)',
   'src/shell/windows/hunts-iron.js': 'src/shell/windows/hunts.js imports the new interface\'s Hunts window by URL on its first open while the switch is on',
+  'src/shell/widgets/iron-hud.js': 'src/shell/widgets/iron-door.js imports the new interface\'s HUD by URL before the game is mounted, only with ?ui=iron on',
   'src/shell/windows/character/iron.js': 'src/shell/windows/character/index.js imports the new interface\'s Character window by URL on its first open while the switch is on',
   'src/shell/windows/shop-iron.js': 'src/shell/windows/shop.js imports the new interface\'s Shop by URL on its first open while the switch is on',
   'src/shell/windows/storage-iron.js': 'src/shell/windows/storage.js imports the new interface\'s Storage by URL on its first open while the switch is on',

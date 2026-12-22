@@ -8,6 +8,8 @@
 // THE MOUNTS the account owns stand under the niche: a press on one equips it on this hero, Unequip takes it off (mount.js actMount). None of it
 // is drawn while the account owns none, or while the server sends no `mounts` section (the `mounts` switch).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/character.js';
+import '../../../data/text/late/mounts.js';
 import { IK } from '../../../render/iron-kit.js';
 import { OUTFIT_ROWS, DYE_COUNT, dyeKeyOf, lookColors, outfitOfLook } from '../../../data/outfits.js';
 import { OUTFITS } from '../../../data/hunt-outfits.js';

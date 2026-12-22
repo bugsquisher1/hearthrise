@@ -19,7 +19,7 @@ import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 import { goldOf } from '../session/item-sections.js';
 import { whole } from '../render/format.js';
-import { dockHtml } from './iron-dock.js';
+import { ironHud } from './widgets/iron-door.js';
 
 /** The chip text for a row's shortcut key: 'b' -> 'B', 'enter' -> 'Enter'. */
 export function keyLabel(key) {
@@ -118,7 +118,7 @@ export function renderLaunchers(ctx) {
   const plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id), group = (e) => groupHtml(ctx, e, open, ring, menu, too);
   /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
   const talents = ctx.wm.row && ctx.wm.row('talents');
-  const row = uiIron(ctx.doc) ? dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
+  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
   return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + row + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 

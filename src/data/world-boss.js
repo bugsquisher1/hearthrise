@@ -91,17 +91,21 @@ export const cloakId = (cut, rung) => 'mossback_cloak_' + cut + '_' + (rung + 1)
 /** Every cloak as { id, cut, rung, twin }, rung by rung. */
 export const WORLD_BOSS_CLOAKS = freeze(WORLD_BOSS_CLOAK_TWINS.flatMap((twin, rung) => Object.keys(WORLD_BOSS_CLOAK_CUTS).map((cut) =>
   freeze({ id: cloakId(cut, rung), cut, rung, twin }))));
-export const WORLD_BOSS_CLOAK_LINE = 'Woven from the thick fur and moss Mossback leaves on the mill wall';
+/* A cloak's line: what its rung is made of, then how its cut is made. */
+const CLOAK_CLOTH = freeze(['Rough wool', 'Houndskin', 'An old war banner', 'Spidersilk', 'Archmage cloth']);
+const CLOAK_CUT = freeze({ defense: 'cut wide to cover a shield arm', melee: 'cut short to free the sword arm', ranged: 'slit at the side to clear a quiver', focus: 'hemmed with moss that smells of rain' });
+export const worldBossCloakLine = (c) => CLOAK_CLOTH[c.rung] + ' lined with Mossback\'s fur, ' + CLOAK_CUT[c.cut];
 
 /** The item rows, { id: row }, from the catalogue `items` they join: his claw, and each cloak its twin's row with every field copied, its own name,
-    its one attribute and `statsAs` (worn, sized and priced as its twin). Throws when a twin is missing. Pure. */
+    its one attribute and `statsAs` (worn, sized and priced as its twin). `event`: no list of what comes next or what trades names it while he is off
+    (skill-unlocks.js, market-model.js searchIds). Throws when a twin is missing. Pure. */
 export function worldBossItems(items) {
   /** @type {Record<string, any>} */
   const out = { [WORLD_BOSS_TROPHY.id]: { ...WORLD_BOSS_TROPHY.row } };
   for (const c of WORLD_BOSS_CLOAKS) {
     const base = items && Object.hasOwn(items, c.twin) ? items[c.twin] : null, cut = WORLD_BOSS_CLOAK_CUTS[c.cut];
     if (!base) throw new Error('src/data/world-boss.js: ' + c.id + ' has no twin ' + c.twin);
-    out[c.id] = { ...base, n: 'Mossback ' + cut.word + ' Cloak', rarity: 'unique', statsAs: c.twin,
+    out[c.id] = { ...base, n: 'Mossback ' + cut.word + ' Cloak', rarity: 'unique', event: true, statsAs: c.twin,
       ...(cut.perk ? { jewelPerks: { [cut.perk]: cut.at[c.rung] } } : { [cut.field]: cut.at[c.rung] }) };
   }
   return out;

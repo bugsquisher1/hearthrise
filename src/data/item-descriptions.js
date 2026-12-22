@@ -23,7 +23,7 @@ import { CALL_ITEM_DESC } from './boss-calls.js';
 import { CHEST_ITEM_DESC } from './chests.js';
 import { CACHE_ITEM_DESC } from './ground-caches.js';
 import { CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
-import { WORLD_BOSS_TROPHY, WORLD_BOSS_CLOAKS, WORLD_BOSS_CLOAK_LINE } from './world-boss.js';
+import { WORLD_BOSS_TROPHY, WORLD_BOSS_CLOAKS, worldBossCloakLine } from './world-boss.js';
 import { TOWER_WEAPON_DESC } from './tower-weapons.js';
 import { GEAR_ITEMS, STEP_MATERIALS } from './gear-tiers.js';
 import { SHIELD_ITEMS } from './shields.js';
@@ -100,7 +100,7 @@ export const ITEM_DESC = {
   /* lane/c-catacombs: the Catacomb armor that ships now, its flavour line (the house's: no digit, no closing stop). The attribute's sentence
      with its number is the card's, from the item's own field and CATACOMB_ATTRS say (catacomb-armor.js), never a written line */
   ...Object.fromEntries(CATACOMB_ARMOR_SHIPPED.map((r) => [r.id, r.line.replace(/\.$/, '')])),
-  [WORLD_BOSS_TROPHY.id]: WORLD_BOSS_TROPHY.line, ...Object.fromEntries(WORLD_BOSS_CLOAKS.map((c) => [c.id, WORLD_BOSS_CLOAK_LINE])),
+  [WORLD_BOSS_TROPHY.id]: WORLD_BOSS_TROPHY.line, ...Object.fromEntries(WORLD_BOSS_CLOAKS.map((c) => [c.id, worldBossCloakLine(c)])),
   ...TOWER_WEAPON_DESC,  // lane/d-tower-weapons: who left each tower weapon on the Hearth's ledge
   ...CALL_ITEM_DESC,  // lane/d-boss-call-drops: the call-only pieces
   /* THE RUNES, family x tier (lane b-spell-content, 2026-10-23): what the rune casts, then one line of the mark. */

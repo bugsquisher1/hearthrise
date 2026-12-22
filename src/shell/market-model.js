@@ -138,11 +138,12 @@ function tradeableIds() {
   return TRADEABLE;
 }
 
-/** A search over the catalogue's names (listed or not), at most `max` ids: the names that start with it first. */
-export function searchIds(query, max) {
+/** A search over the catalogue's names (listed or not), at most `max` ids: the names that start with it first. `events`: the account has the world
+    boss (his section is in the envelope), so his rewards are searched too. */
+export function searchIds(query, max, events) {
   const q = fold(query).trim();
   if (q.length < 2) return [];
-  const hits = tradeableIds().map((id) => [id, fold(itemName(id))]).filter(([, n]) => n.includes(q));
+  const hits = tradeableIds().filter((id) => events || !ITEMS[id].event).map((id) => [id, fold(itemName(id))]).filter(([, n]) => n.includes(q));
   hits.sort((a, b) => (b[1].startsWith(q) - a[1].startsWith(q)) || a[1].localeCompare(b[1]));
   return hits.slice(0, max).map(([id]) => id);
 }

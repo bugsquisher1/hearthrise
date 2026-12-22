@@ -102,7 +102,7 @@
 .supA .st button{width:22px;height:22px;padding:0;font:800 15px/20px 'Alegreya Sans',sans-serif;background:#1b1e22;color:#e6c986;border:0;box-shadow:0 0 0 1px #050607,inset 0 0 0 1px #6b5632;cursor:pointer}.supA .st button:hover{background:#383027}
 .supA .rm{font:800 20px/20px 'Alegreya Sans',sans-serif;color:#a08f72;cursor:pointer;text-align:center}.supA .rm:hover{color:#ff9a84}.supA .ft{display:flex;justify-content:flex-end;margin-top:8px}
 .popl{z-index:70!important}
-/* ══ early progression: empty, open and locked, the named controls, the XP bar ══ */
+/* ══ early progression: empty, open and locked, the named controls ══ */
 .ab.spare{cursor:default}.ab.spare>.fr{opacity:.38}.ab.spare:hover{filter:none}
 .ab.open .pl{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);background:linear-gradient(#ffd98a,#d99a3a) 50%/4px 16px no-repeat,linear-gradient(#f0b856,#f0b856) 50%/16px 4px no-repeat;filter:drop-shadow(0 0 0 #050607) drop-shadow(0 0 4px rgba(255,184,70,.55))}
 .ab:has(.lk) .art{filter:grayscale(1) brightness(.5)!important}
@@ -115,8 +115,3 @@
 .rf .kb img{height:18px}.rf .kb img.ar{height:10px;margin-left:1px}.rf .kb.on{color:#ffd98a}
 .rf .kb u{right:auto;left:-6px}
 .rf #medal .vn{margin:0 15px}
-.rf #medal .xp{display:none}
-#medal .xpb{position:absolute;left:50%;transform:translateX(-50%);top:-20px;display:flex;align-items:center;gap:6px;font:800 14px/16px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums tabular-nums;color:#f0d596;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 4px #000}
-#medal .xpb i{width:84px;height:8px;background:#0b0c0e;box-shadow:0 0 0 1px #050607,0 0 0 2px #8f7445,0 0 0 3px #050607;overflow:hidden}
-#medal .xpb i b{display:block;height:100%;background:linear-gradient(#ffe9a8 0 2px,#e0a13c 2px 6px,#a8691e 6px)}
-#medal .xpb .p{min-width:28px}

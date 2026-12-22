@@ -1,7 +1,7 @@
 """Writes early/bar.js and early/bar.css: the approved action bar (version A, Refined), copied unchanged from the action bar thread's branch.
 Only three things differ: names already used by this page get a trailing _b, its heroes keep this page's party rules, and a lock reads the skill when this page gives one (the first hunt ends at Level 5 with Melee 4)."""
 import os, re, base64, subprocess
-here = os.path.dirname(os.path.abspath(__file__)); REF = 'fc26ec773'; D = 'art/ui-concepts/2026-12-21/action-bar/'
+here = os.path.dirname(os.path.abspath(__file__)); REF = 'f491d63cd'; D = 'art/ui-concepts/2026-12-21/action-bar/'
 if os.path.exists(os.path.join(here, 'bar.js')) and subprocess.run(['git', 'cat-file', '-e', REF], cwd=here, capture_output=True).returncode: pass
 else:
     rd = lambda f: subprocess.run(['git', 'show', REF + ':' + D + f], cwd=here, capture_output=True, check=True).stdout

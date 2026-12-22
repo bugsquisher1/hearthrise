@@ -16,6 +16,8 @@
 //   II-7  a Rare's row has Deposit with the switch on (Withdraw, and no Sell or Break Down, on a stored one) and nothing new with it off; the
 //         press sends one intent for that piece alone, a stored one too
 //   II-8  the notice an Equip leaves when the role changes is one plain sentence (play-through 2026-12-22: "Style: a Ranger, bar updated")
+//   II-9  a Rare deposited while the new Storage stands open on a chest goes into that chest: ONE hr_storage_chest_put naming the chest and the
+//         piece, through the chest verbs piece-acts.js imports on need (off the town's load, tools/build-site.mjs SITE-10); none open, ONE hr_piece_store
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron inventory - its tabs, its sums, its docks and its words
 // ci-run: node tests/iron-inventory.mjs
@@ -36,6 +38,7 @@ import * as Doll from '../src/shell/windows/inventory/doll.js';
 import * as Acts from '../src/shell/windows/inventory/piece-acts.js';
 import { t } from '../src/render/player-text.js';
 import { styleWords } from '../src/shell/bag-model.js';
+import * as OpenChest from '../src/shell/open-chest.js';
 
 const ids = Object.keys(ITEMS), junk = ids.filter((id) => kindOf(id) === 'junk');
 const V = { hero: 'Ada', from: 'Ada', gold: '5 gp' };   // every blank these lines hold
@@ -111,11 +114,33 @@ export function checks(o = {}) {
   return bad;
 }
 
-function selftest() {
+/** II-9 (its own, async: the chest verbs load on need). Every finding as "RULE words"; `o` swaps in a planted defect. */
+export async function chestChecks(o = {}) {
+  const bad = [], must = (ok, say) => { if (!ok) bad.push('II-9 ' + say); };
+  const p = { id: '22222222-2222-4222-8222-222222222222', base: 'iron_belt', slot: 'belt', rarity: 'rare', traits: [], stored: false };
+  const note = o.noteOpenChest || OpenChest.noteOpenChest;
+  for (const chest of ['millrace_crate', null]) {
+    const calls = [];
+    const account = { server: { rpc: async (name, args) => { calls.push({ name, args }); return { ok: true, body: { ok: true } }; } } };
+    const cs = { slot: 0, status: 'ready', read: (k) => (k === 'pieces' ? { pieces: [p] } : null), load: async () => {} };
+    let run = null;
+    note(chest ? { isConnected: true } : null, chest);
+    try {
+      (o.actPiece || Acts.actPiece)({ cs, sc: { pending: false, slot: 'belt' }, account }, 'store-piece', { getAttribute: () => p.id }, () => {}, (r) => { run = r; }, () => {});
+      const r = run ? await run() : null;
+      const want = chest ? [{ name: 'hr_storage_chest_put', args: { p_slot: 0, p_chest: chest, p_items: [], p_pieces: [p.id] } }]
+        : [{ name: 'hr_piece_store', args: { p_slot: 0, p_pieces: [p.id], p_stored: true } }];
+      must(same(calls, want) && !!r && r.ok === true, (chest ? 'with Storage open on ' + chest : 'with no chest open') + ' a Deposit sent ' + JSON.stringify(calls) + ' and ended ' + JSON.stringify(r));
+    } finally { OpenChest.noteOpenChest(null, null); }
+  }
+  return bad;
+}
+
+async function selftest() {
   let n = 0;
   const say = (ok, words) => { if (!ok) n += 1; console.log((ok ? '  ok    ' : '  FAIL  ') + words); };
   const red = (o, rule) => checks(o).some((b) => b.startsWith(rule));
-  say(!checks().length, 'the tree is green');
+  say(!checks().length && !(await chestChecks()).length, 'the tree is green');
   say(red({ inGroup: (id, g) => g === 'all' || (kindOf(id) !== 'junk' && Kinds.inGroup(id, g)) }, 'II-1'), 'II-1: junk under no tab is red');
   say(red({ junkIds: (items) => Kinds.junkIds(items, null) }, 'II-2'), 'II-2: a locked stack in the sale is red');
   say(red({ junkIds: (items) => items.map((r) => r.id) }, 'II-2'), 'II-2: gear in the sale is red');
@@ -128,20 +153,24 @@ function selftest() {
   say(red({ clearPart: (e) => e }, 'II-4'), 'II-4: a window pushed under the target\'s frame is red');
   say(red({ tw: (k, v) => t(Words.IRON_WORDS[k] || k, v) }, 'II-5'), 'II-5: the new words with the switch off are red');
   say(red({ tw: (k, v) => t(k, v) }, 'II-5'), 'II-5: today\'s words with the switch on are red');
-  say(red({ wm: (c) => createWindowManager({ ...c, world: () => ({ width: c.world().width - 100, height: 690 }) }) }, 'II-6'), 'II-6: a bag that closes the Storage it was opened from is red');
+  /* the bag kept at its full width beside Storage (its row's besideWidth gone) closes the Storage it was opened from; a World 100 px narrower
+     no longer does since the bag folds there (Storage lane, 2026-12-22), so that arm planted no defect */
+  say(red({ wm: (c) => createWindowManager({ ...c, windows: c.windows.map((r) => (r.besideWidth ? { ...r, besideWidth: undefined } : r)) }) }, 'II-6'), 'II-6: a bag that closes the Storage it was opened from is red');
   say(red({ roomOver: () => Infinity }, 'II-6'), 'II-6: a placed window over the action bar is red');
   say(red({ pieceFitHtml: (g, p) => Doll.pieceFitHtml(g, { ...p, stored: false }) }, 'II-7'), 'II-7: a stored Rare offered for sale is red');
   say(red({ pieceFitHtml: (g, p) => Doll.pieceFitHtml(g, p).replace('store-piece', 'x') }, 'II-7'), 'II-7: no Deposit is red');
   say(red({ actPiece: (st, a, el, r, send, tell) => Acts.actPiece({ ...st, sc: { ...st.sc, pending: true } }, a, el, r, send, tell) }, 'II-7'), 'II-7: a press that sends nothing is red');
   say(red({ styleWords: () => 'Style: a Ranger, bar updated' }, 'II-8'), 'II-8: the old Equip notice is red');
+  say((await chestChecks({ noteOpenChest: () => {} })).length > 0, 'II-9: a Deposit that forgets the open chest is red');
+  say((await chestChecks({ actPiece: (st, a, el, r, send, tell) => Acts.actPiece(st, a, el, r, (run, ...w) => send(async () => ({ ok: true }), ...w), tell) })).length > 0, 'II-9: a Deposit that never reaches the chest verbs is red');
   console.log(n ? `iron-inventory selftest: ${n} FAILED` : 'iron-inventory selftest: ok');
   return n ? 1 : 0;
 }
 
 try {
-  if (process.argv.includes('--selftest')) process.exitCode = selftest();
+  if (process.argv.includes('--selftest')) process.exitCode = await selftest();
   else {
-    const bad = checks();
+    const bad = checks().concat(await chestChecks());
     for (const b of bad) console.log('  ✗ ' + b);
     console.log(bad.length ? `iron-inventory: ${bad.length} problem(s)` : '✓ iron-inventory: every item has one tab, the junk sale spares locks and gear, the worn set adds up, the docks clear the HUD, and Storage keeps its bag');
     process.exitCode = bad.length ? 1 : 0;

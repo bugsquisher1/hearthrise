@@ -485,6 +485,8 @@ Trait, Signature and talent lines are not affected.
 - **Book** keeps its name. Not Adventurer's Journal.
 - **Workstation tiers:** Rustic, Sturdy, Artisan, Masterwork, Hearthforged, the same for every profession. "Reinforced" and "Fitted" are gear cuts (`gear-cuts.js`), so neither names a tier.
 - **Global** is the chat channel for everyone. Not World.
+- **Bess Tolliver** is the shopkeeper.
+- **Chests:** each Storage chest holds its own items and the player can rename it. Prototype only so far; the live game has one shared Storage.
 - The older writing rules and word tests follow this guide (section 17).
 
 Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).

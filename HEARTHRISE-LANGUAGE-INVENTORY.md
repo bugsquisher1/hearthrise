@@ -2,15 +2,13 @@
 
 Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the prototype, not in the live game.
 
-## Requires my decision (5)
+## Requires my decision (3)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
 | Prototype | Hunt Analyzer tabs | Taken · Dealt | Taken · Dealt on the tab, Damage Taken · Damage Dealt in the tooltip and heading | You asked for the full words. Five tabs do not fit in one row at a readable size, so the full words sit in the tooltip and the heading under the tab. A second row of tabs would fit them. |
-| Prototype | Shop | (new) Bess Tolliver, shopkeeper | (your choice) | A proposed name. The game has no named shopkeeper. |
 | Prototype | Sign-in and Heroes | (missing) | Remember Me | Signing in is always remembered today. A working checkbox is new work, so it needs your yes. |
 | Prototype | Sign-in and Heroes | (missing) | 1,284 Players Online (hidden) | The live count is only given to signed-in players, so this needs a server change. The number is made up |
-| Prototype | Storage | (new) named chests as tabs | (your choice) | Storage is one shared space in the game and a chest only adds slots. Separate chests need a server change. |
 
 ## Requires mechanical verification (13)
 
@@ -370,7 +368,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (587)
+## Already corrected (589)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -729,6 +727,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Settings · Help, Weapons and Roles | There are no classes. The weapon sets how a hero fights, and any hero can switch by equipping another one. Sword and Shield: Holds monsters. Hatchets or Club: Hits hard up close. Bow or Crossbow: Shoots from range. Wand and Spellbook: Casts spells. Staff: Heals. | There are no classes. A hero’s role comes from the equipped weapon. Equip a different weapon to change roles. Sword and Shield: Tank. Hatchets or Club: Melee Damage. Bow or Crossbow: Ranged Damage. Wand and Spellbook: Magic Damage. Staff: Healer. | Rewritten in standard terms. |
 | Prototype | Settings · Help, Work | Between hunts, heroes gather, farm and craft in town, even offline. A job has to stop before a hunt starts. Crafting takes from the bag first, then Storage. Finished goods go to Storage. After a hunt a hero can return to the job, wait, or train. Work: G. | Heroes gather, farm and craft in town, including offline. Stop a job before starting a hunt. Crafting uses materials from the Inventory first, then Storage. Finished items go to Storage. After a hunt, a hero can return to work, wait or train. Open Work: G. | Rewritten in standard terms. |
 | Prototype | Shop | (new) | Fills an empty {slot} slot. · Largest {stat} gain in the party. · {stat} is a Ranger’s main stat. | New lines, written to the guide. |
+| Prototype | Shop | (new) Bess Tolliver, shopkeeper | Bess Tolliver | You approved the name on 2026-12-22. |
 | Prototype | Shop, Storage and Services | Click Moves: One, All | Transfer Quantity: Single, Stack | Owner's words |
 | Prototype | Shop, Storage and Services | Run Loot Plan | Apply Loot Rules | Owner's words |
 | Prototype | Shop, Storage and Services | Store Materials | Deposit Materials | One pair, Deposit and Withdraw |
@@ -834,6 +833,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Sign-in and Heroes | Hunts carry on afterward. | Hunts continue afterward. | Familiar label |
 | Prototype | Sign-in and Heroes | (missing) | Weak Password / Email Refused / Email Delayed / Failed | Missing before |
 | Prototype | Storage | (new) | Rename Chest · Restore Name · Only you see this name. · Use at least 3 characters. | New lines, written to the guide. |
+| Prototype | Storage | (new) named chests as tabs | Each chest holds its own items and can be renamed | You approved the prototype on 2026-12-22. The live game still has one shared Storage, so this needs a server change before players see it. |
 | Prototype | Storage | Expand Storage (+20) for gold (from the brief) | Upgrade Bag (+20 Slots) | Gold buys bag slots. Storage grows by building House chests. |
 | Prototype | Talents | Recommended Path / Auto-Apply Recommended Build | Auto-Allocate Points, with On or Off | Owner's words |
 | Prototype | Talents | (tooltip) Spends new Talent Points on the recommended build | Automatically spends available and future Talent Points along the recommended path, even while offline. Vows must be chosen manually. | Owner's words |

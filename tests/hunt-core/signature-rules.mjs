@@ -219,8 +219,10 @@ const cases = {
     const BATCH_5 = ['stable_trolls_maul', 'ledgehide_breeches', 'troll_pickers_hooks'];
     /* BATCH 6 (the designer, 2026-12-15, 15 "Batch 6": one a last-pool ground, each on a piece already built) */
     const BATCH_6 = ['fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern'];
+    /* BATCH 7 (2026-12-22, 15 "Batch 7": the first under Level 40) */
+    const BATCH_7 = ['quarry_chain'];
     const ids = Object.keys(M.SG.SIGNATURES);
-    if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6).join()) return 'the Signatures are ' + ids + ', not the ruled sample and batches 2 to 6';
+    if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6, BATCH_7).join()) return 'the Signatures are ' + ids + ', not the ruled sample and batches 2 to 7';
     /* (batch 4 is 14 rows: these nine and the five rewritten; batch 5 is 9 rows on 8 new pieces, plus the Candle's reshape) */
     if (BATCH_4.length + 5 > 20) return 'batch 4 is ' + (BATCH_4.length + 5) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
     if (BATCH_5.length + 7 > 20) return 'batch 5 is ' + (BATCH_5.length + 7) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
@@ -1840,6 +1842,29 @@ const cases = {
     if (k.shield !== cap) return 'a pull of seven: a shield of ' + k.shield + ' (want the 50% cap, ' + cap + ')';
     return null;
   },
+  'chain-pack-guard': (M) => {
+    /* #54 Quarry Chain: a hit taken with three living monsters on the wearer Guards it (10% less damage) for 4 s. Two on it, a third on another
+       hero or fallen, another hero's own hit: nothing */
+    const k = H(M, 1, 12, 3, 'tank', { hp: 9000, maxHp: 9000 }), o = H(M, 2, 11, 3, 'healer', { hp: 9000, maxHp: 9000 });
+    const ms = [0, 1, 2, 3].map((i) => E(M, 10 + i, 0, 13, 2 + i, 1));
+    const inst = fight(M, [k, o, ...ms]);
+    wear(M, k, 'quarry_chain');
+    const sc = sc2(M, 86);
+    const hit = (t, by) => { const was = t.hp; blowAt(M, inst, sc, by || ms[0], t, 100, 'bite'); M.RX.drainReactions(inst, sc); return was - t.hp; };
+    ms[0].target = 1; ms[1].target = 1; ms[2].target = 2; ms[3].target = 1; ms[3].alive = false;
+    const plain = hit(k);
+    if (!(plain > 0)) return 'CONTROL: the blow took ' + plain;
+    if (stacksOf(k, 'guarded').length) return 'Guarded with two living monsters on it';
+    ms[2].target = 1;
+    hit(o, ms[1]);
+    if (stacksOf(k, 'guarded').length || stacksOf(o, 'guarded').length) return 'another hero\'s hit Guarded somebody';
+    hit(k);
+    const g = stacksOf(k, 'guarded');
+    if (g.length !== 1 || g[0].left !== 4000) return 'three on it: ' + JSON.stringify(g) + ' (want Guarded for 4 s)';
+    if (stacksOf(o, 'guarded').length) return 'the whole party was Guarded';
+    if (M.ST.STATUSES.guarded.takenPm !== -100) return 'Guarded takes ' + M.ST.STATUSES.guarded.takenPm;
+    return null;
+  },
 };
 
 /* one declaration a line: tests/mutant-anchors.mjs resolves a file constant by its own line (four on one line read as the last, damage.js) */
@@ -2053,6 +2078,11 @@ const mutants = [
   { name: 'the Idol lasts 6 s', case: 'idol-cast-embolden', edits: [[SG, "do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }", "do: 'boon', to: 'party', status: 'emboldened' }"]] },
   { name: 'the Lantern has no cap', case: 'lantern-pull-shield', edits: [[SG, "{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }", "{ on: 'pull', do: 'shield', pm: 100 }"]] },
   { name: 'the Lantern shields 5% a monster', case: 'lantern-pull-shield', edits: [[SG, "{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }", "{ on: 'pull', do: 'shield', pm: 50, capPm: 500 }"]] },
+  /* BATCH 7 (2026-12-22) */
+  { name: 'the Chain Guards at two', case: 'chain-pack-guard', edits: [[SG, "{ on: 'hit_taken', min: 3,", "{ on: 'hit_taken', min: 2,"]] },
+  { name: 'the Chain Guards the party', case: 'chain-pack-guard', edits: [[SG, "to: 'self', status: 'guarded', ms: 4000 }]", "to: 'party', status: 'guarded', ms: 4000 }]"]] },
+  { name: 'a hit taken counts the fallen', case: 'chain-pack-guard', edits: [[DM, 'm.alive === true && isMonster(m) && m.target === t.id', 'isMonster(m) && m.target === t.id']] },
+  { name: 'a hit taken counts every monster', case: 'chain-pack-guard', edits: [[DM, 'isMonster(m) && m.target === t.id ? 1', 'isMonster(m) ? 1']] },
 ];
 
 const R = makeReport('signature-rules');

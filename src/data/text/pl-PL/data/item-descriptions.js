@@ -127,6 +127,8 @@ export const ITEM_DESCRIPTIONS = {
   'A cerecloth cloak. Cerecloth is the waxed linen the Keepers wrap the dead in': 'Woskowany płaszcz. Woskowane płótno to len, w który Opiekunowie zawijają zmarłych',
   'A short beech wand, light enough to leave a hand free for a spellbook': 'Krótka bukowa różdżka, dość lekka, by druga ręka mogła trzymać księgę zaklęć',
   'An oak wand with a brass tip, sturdier than the beech wand you started with': 'Dębowa różdżka z mosiężną końcówką, mocniejsza niż bukowa, od której się zaczyna',
+  'The long sting of a Barn Wasp, fixed to a bronze handle. Vermin die faster to it than to any plain wand': 'Długie żądło Osy ze Stodoły osadzone w brązowym uchwycie. Szkodniki giną od niego szybciej niż od zwykłej różdżki',
+  'A shepherd\'s crook from the burned farmhouse at Wickstead. A Turncoat had been leaning on it': 'Pasterska laska ze spalonego domu w Wickstead. Podpierał się nią Renegat',
   'A whippy willow wand that snaps a spell out quickly': 'Giętka wierzbowa różdżka, która szybko wypuszcza zaklęcie',
   'A maple wand turned on a lathe and worn smooth where you hold it': 'Klonowa różdżka, toczona i wygładzona w miejscu, gdzie się ją trzyma',
   'A dark yew wand that hums a little right before your spell goes off': 'Ciemna cisowa różdżka, która cicho brzęczy tuż przed zaklęciem',

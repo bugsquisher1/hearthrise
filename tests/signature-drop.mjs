@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/signature-drop.mjs — THE SIGNATURE DROP: THE 23, WHERE EACH ROLLS, AT WHAT RATE, AS WHAT PIECE, BOTH DOORS
+// tests/signature-drop.mjs — THE SIGNATURE DROP: THE 29, WHERE EACH ROLLS, AT WHAT RATE, AS WHAT PIECE, BOTH DOORS
 // (lane/cloud-signatures-drop, systems, 2026-12-05; 20-v030-the-roads.md 1.3 and 1.3a the designer's rules, src/core/signature-roll.js the roll,
 // src/data/signatures.js SIGNATURE_DROPS; CLAUDE.md §4 both paths).
 //
 //   node tests/signature-drop.mjs               the guard, then its planted mutants
 //   node tests/signature-drop.mjs --no-mutants  the guard alone
 //
-//   SD-1  THE DROPS: SIGNATURE_DROPS is exactly the 23 of 20 1.3 and the last-pool grounds' five (v0.3.18) by number, each on the home 20 1.3 names (its ground, its monster, Captain
-//         Hask on Muster Barrows and Lord Krell in his hall; the Chest's three on their locks); all 28 drop: 25 through the settle
+//   SD-1  THE DROPS: SIGNATURE_DROPS is exactly the 23 of 20 1.3 and the last-pool grounds' five (v0.3.18) and Bellstone Cut's one (v0.3.37) by number, each on the home 20 1.3 names (its ground, its monster, Captain
+//         Hask on Muster Barrows and Lord Krell in his hall; the Chest's three on their locks); all 29 drop: 26 through the settle
 //         (homesOn) and the Chest's three on their locks (src/core/chest-signatures.js chestHomes, the server's hr_chest_open), none
 //         both; #30, #39, #40 and every row homed on a staged ground have no drop row and roll nowhere (homesOn of every staged ground and
 //         every other open ground is empty, no lock prices them); every monster home is killed on its ground (a share of its kills) or
@@ -37,7 +37,7 @@
 //         stack inside a sure thing; the Platinum and Silver locks price none
 //
 // mutant-anchors: src/core/signature-roll.js src/core/hunt-rewards.js src/core/combat-sim.js src/data/signatures.js supabase/functions/hr-accrue/hunt-settle.js src/core/action-rules.js src/core/chest-signatures.js
-// ci-step: in-page-9 | Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
+// ci-step: in-page-9 | Signatures drop - the 29, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
 // ci-run: node tools/gen-signature-drops.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-signature-drops.mjs --selftest
 // ci-run: node tests/signature-drop.mjs
@@ -78,6 +78,8 @@ const THE_DROPS = Object.freeze({
   krells_hold: [3, 35, 44], krells_hold_hall: [13], 'chest:bronze': [16], 'chest:gold': [19, 37],
   /* the last-pool grounds (v0.3.18, 2026-12-17), one each */
   the_tanyards: [49], lime_kilns: [50], sallow_moss: [51], cobalt_delvings: [52], gallowgate: [53],
+  /* the first one under Level 40 (2026-12-22) */
+  bellstone_cut: [54],
 });
 const ALL_N = Object.values(THE_DROPS).flat().length, SETTLE_N = Object.entries(THE_DROPS).filter(([h]) => !h.startsWith('chest:')).flatMap(([, ns]) => ns).length;
 const OUT = Object.freeze([30, 39, 40]);
@@ -123,7 +125,7 @@ const cases = {
     const SD = M.SG.SIGNATURE_DROPS;
     const want = Object.values(THE_DROPS).flat().sort((a, b) => a - b);
     const have = Object.keys(SD).map((id) => (M.SG.SIGNATURES[id] || {}).n).sort((a, b) => a - b);
-    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five';
+    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five and Bellstone Cut\'s one';
     for (const n of OUT) { const s = sigOfN(M, n); if (s && own(SD, s.id)) return '#' + n + ' ' + s.id + ' has a drop row (out of v0.3.0)'; }
     for (const [home, ns] of Object.entries(THE_DROPS)) {
       for (const n of ns) {

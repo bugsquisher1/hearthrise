@@ -102,4 +102,6 @@ export const SIGNATURES = {
   'Flame Strike: your party deals #% more damage for # s': 'Płomienne Uderzenie: twoja drużyna zadaje o #% więcej obrażeń przez # s',
   'Grave Lantern': 'Cmentarna Latarnia',
   'When a pack turns on your party: a shield of #% of your max health for each monster in it, at most #%': 'Gdy grupa rusza na twoją drużynę: tarcza o wartości #% twojego maks. zdrowia za każdego jej potwora, najwyżej #%',
+  'Quarry Chain': 'Łańcuch z Kamieniołomu',
+  'When you are hit while # or more enemies are attacking you: you take #% less damage for # s': 'Gdy otrzymujesz cios, a atakuje cię co najmniej # wrogów: otrzymujesz o #% mniej obrażeń przez # s',
 };

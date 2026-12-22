@@ -54,6 +54,7 @@ import { effectPm } from './status-effects.js';
 import { noteHurt, breaksOff } from './danger.js';
 import { stepsOn, blowAmount, manaOn } from './amount.js';
 import { traitsField } from './trait-rules.js';
+import { baneMultFor, classOfMonster } from '../bane.js';
 import { AMOUNT } from '../../data/amount.js';
 import { isEnemy, isAlly, isHero, isMonster } from './sides.js';
 import { queueOn, reactorsOf, reactsOn } from './react-queue.js';
@@ -177,6 +178,11 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
   return landOn(inst, target, source, n);
 }
 
+/* A MOVE'S BANE, permille: a worn bane is damage to that kind of monster, so an ability or a tick reads it as a swing does (a swing's comes in
+   its own `answerPm`, beside the weapon weakness no move has). Undefined for a hero with none. */
+const moveBanePm = (inst, source, target) => (source && source.bane && isMonster(target)
+  ? Math.round(baneMultFor(classOfMonster(rowOf(inst, target.kind)), source.bane) * 1000) : undefined);
+
 /* THE PIPELINE'S BLOW (src/core/hunt/amount.js blowAmount), its context from what hurt was handed: the move's multipliers (its version or
    store share, the dealer's stance, the target's stance, a called boss's guard) as one base-share permille, the element answer as steps,
    the mark and the slow that landHit and the dealer carry (`ability.markPm`, the source's slowPm), and the hit's tag (`tag`: the move a
@@ -190,7 +196,7 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   if (arm > 0) mult = (mult * (1000 - arm)) / 1000;
   mult = (mult * stanceOf(source).dealt * stanceOf(target).taken) / 1000000;
   return { source, target, mean: Math.max(0, mean), mult, el: isMonster(target) ? weakShare(el, ability) : el, ward: !!element && element !== 'physical', element: element || null,
-    answerPm: ability && ability.answerPm, markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0,
+    answerPm: (ability && ability.answerPm) || moveBanePm(inst, source, target), markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0,
     critMult: COMBAT_BALANCE.critMult, rng, tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined) };
 }
 /* WHAT A BLOW DOES ONCE ITS AMOUNT IS KNOWN (both chains): the target's shield first, then HP. */
@@ -315,6 +321,9 @@ function critDue(inst, u) {
   return sum >= 1000;
 }
 
+/* How many living monsters are on hero `t` as a hit lands on it (a `hit_taken` row's `min`: Quarry Chain's three). */
+const attackersOf = (inst, t) => inst.world.units.reduce((n, m) => n + (m.alive === true && isMonster(m) && m.target === t.id ? 1 : 0), 0);
+
 /* THE MOMENTS A HERO'S REACTIONS READ (react-queue.js), from one landed blow: the dealer's hit, crit and kill (a tick or an exact piece
    is no hit; a kill says what the blow had past the HP it took), the target's hit taken (from beside it: melee), an ally hit by a
    monster, a hero falling across its near-fall line (talent-rows.js nearFall), a shell broken (its caster's), and a monster's blow a
@@ -334,7 +343,7 @@ function noteMoments(inst, source, target, before, r, ability, crit, brokeBy, sh
   /* A MONSTER'S DEATH, whoever's blow (a Signature's `pass`, Lurcher's Collar): its Mark as it fell rides the moment */
   if (r.killed && isMonster(target)) for (const h of rs) queueOn(inst, h, 'death', { t: target, markPm: Number.isInteger(target.markPm) ? target.markPm : 0, markUntil: Number.isInteger(target.markUntil) ? target.markUntil : 0 });
   if (!isHero(target) || !(r.dmg > 0)) return;
-  if (blow) queueOn(inst, target, 'hit_taken', { src: source, melee: isMonster(source) && cheb(source, target) <= 1, ability: id });
+  if (blow && reactsOn(target, 'hit_taken')) queueOn(inst, target, 'hit_taken', { src: source, melee: isMonster(source) && cheb(source, target) <= 1, ability: id, n: attackersOf(inst, target) });
   /* THE HERO'S OWN HEALTH after a blow (a row's line, belowPm, read as it lands: Cairn Belt) */
   if (target.alive) queueOn(inst, target, 'hp_below', { t: target });
   if (blow && isMonster(source)) for (const h of rs) if (h !== target && isAlly(h, target)) queueOn(inst, h, 'ally_hit', { t: target, src: source });

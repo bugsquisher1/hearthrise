@@ -383,6 +383,12 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'hangman_crale' }, best: { seat: 'tank', ground: 'gallowgate' },
     tip: 'When a pack turns on your party: a shield of 10% of your max health for each monster in it, at most 50%',
     reacts: [{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }] }),
+  /* BATCH 7 (2026-12-22): the first Signature under Level 40. Bellstone Cut: a hauling chain off the Pit Drowned (base iron_belt). It is held up
+     by every blow while the pack is on the tank, so it ends 4 s after the third monster falls */
+  quarry_chain: sig({ id: 'quarry_chain', n: 54, name: 'Quarry Chain', slot: 'belt',
+    home: { kind: 'monster', id: 'pit_drowned' }, best: { seat: 'tank', ground: 'bellstone_cut' },
+    tip: 'When you are hit while 3 or more enemies are attacking you: you take 10% less damage for 4 s',
+    reacts: [{ on: 'hit_taken', min: 3, do: 'boon', to: 'self', status: 'guarded', ms: 4000 }] }),
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`
@@ -431,6 +437,8 @@ export const SIGNATURE_DROPS = Object.freeze({
   sallows_wreath: drop('sallow_moss', 'duskweave_helmet'),
   kobold_idol: drop('cobalt_delvings', 'cobalt_necklace'),
   grave_lantern: drop('gallowgate', 'wolfram_shield'),
+  /* Bellstone Cut, the first a four can find (batch 7) */
+  quarry_chain: drop('bellstone_cut', 'iron_belt'),
   /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
   lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
   lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),

@@ -513,6 +513,8 @@ export const CATALOGUE_COHERENCE = {
   'Practice Spellbook': 'Grimório de Treino',
   'Practice Staff': 'Cajado de Treino',
   'Klappa\'s Klub': 'Klava do Klappa',
+  'Wasp Sting': 'Ferrão de Vespa',
+  'Farmhouse Crook': 'Cajado da Fazenda',
   'Cooked Shrimp': 'Camarão Cozido',
   'Cooked Trout': 'Truta Cozida',
   'Cooked Lobster': 'Lagosta Cozida',

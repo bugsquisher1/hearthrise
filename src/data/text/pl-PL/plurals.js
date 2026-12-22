@@ -22,7 +22,7 @@ Kieł Kły Kłów;Kij Kije Kijów;Kilof Kilofy Kilofów;Kirys Kirysy Kirysów;Kl
 Kłoda Kłody Kłód;Kocioł Kotły Kotłów;Kociołek Kociołki Kociołków;Kodeks Kodeksy Kodeksów;Kolacja Kolacje Kolacji;Kolczuga Kolczugi Kolczug;Kolczyki Kolczyki Kolczyków
 Kolia Kolie Kolii;Kołnierz Kołnierze Kołnierzy;Kora Kory Kor;Kordiał Kordiały Kordiałów;Korona Korony Koron;Korzeń Korzenie Korzeni;Kostur Kostury Kosturów
 Kości Kości Kości;Kość Kości Kości;Kozik Koziki Kozików;Kosz Kosze Koszy;Kółko Kółka Kółek;Krata Kraty Krat;Krewetka Krewetki Krewetek;Księga Księgi Ksiąg;Kufer Kufry Kufrów;Kula Kule Kul;Kusza Kusze Kusz
-Kwiat Kwiaty Kwiatów;Latarnia Latarnie Latarni;Lejce Lejce Lejców;List Listy Listów;Lotka Lotki Lotek;Lotki Lotki Lotek;Łańcuch Łańcuchy Łańcuchów;Łój Łój Łoju;Łuk Łuki Łuków
+Kwiat Kwiaty Kwiatów;Laska Laski Lasek;Latarnia Latarnie Latarni;Lejce Lejce Lejców;List Listy Listów;Lotka Lotki Lotek;Lotki Lotki Lotek;Łańcuch Łańcuchy Łańcuchów;Łój Łój Łoju;Łuk Łuki Łuków
 Łupek Łupki Łupków;Łupina Łupiny Łupin;Łuska Łuski Łusek;Łyżka Łyżki Łyżek;Maczuga Maczugi Maczug;Magnetyt Magnetyty Magnetytów;Marchew Marchwie Marchwi;Medal Medale Medali
 Miecz Miecze Mieczy;Miecznik Mieczniki Mieczników;Mięso Mięsa Mięs;Mitenki Mitenki Mitenek;Młot Młoty Młotów;Moneta Monety Monet;Mroźnopłetw Mroźnopłetwy Mroźnopłetwów
 Muł Muły Mułów;Nagolenice Nagolenice Nagolenic;Napierśnik Napierśniki Napierśników;Nasiono Nasiona Nasion;Naszyjnik Naszyjniki Naszyjników;Nić Nici Nici;Nit Nity Nitów

@@ -31,6 +31,9 @@ const SECOND = new Set(['charred_sabre']);
     calls and gens in that folder's note.json and import-list.json). They replaced the re-dyed placeholders of last-pool-part-icons.mjs. */
 export const PICKS_LAST_POOL = join(ROOT, 'art', 'world-src', 'gen-2026-12-14', 'signatures-last-pool', 'picks');
 const LAST_POOL = new Set(['fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern']);
+/** Batch 7's one (Quarry Chain, 2026-12-22): a pick drawn on lane/art-gen-2026-12-14, 32x32, binary alpha. */
+export const PICKS_GAPS = join(ROOT, 'art', 'world-src', 'gen-2026-12-14', 'items-gaps', 'picks');
+const GAPS = new Set(['quarry_chain']);
 
 /** Every Signature's piece, in the data's order. */
 /* an id still drawn as a placeholder by last-pool-part-icons.mjs has no pick yet and stays out */
@@ -38,7 +41,7 @@ export const SIGNATURE_PICK_IDS = Object.freeze((Array.isArray(SIGNATURES) ? SIG
   .filter((id) => !Object.hasOwn(LAST_POOL_PLACEHOLDERS, id)));
 
 /** One Signature's icon from its pick, finished and checked. */
-export const signaturePick = (id) => iconOf(id, LAST_POOL.has(id) ? PICKS_LAST_POOL : SECOND.has(id) ? PICKS_S4 : PICKS);
+export const signaturePick = (id) => iconOf(id, LAST_POOL.has(id) ? PICKS_LAST_POOL : GAPS.has(id) ? PICKS_GAPS : SECOND.has(id) ? PICKS_S4 : PICKS);
 
 function main() {
   const check = process.argv.includes('--check');

@@ -227,6 +227,13 @@ export const ITEMS={
      Iron Warhammer: the formula's club at its own Level 5, between the two (tests/style-gear.mjs SG-7; it was the Iron Warhammer's damage with
      its accuracy three under, an offset the redesign retired, docs/design/redesign/28-named-pieces.md). */
   klappas_club:{n:'Klappa\'s Klub',icon:'🏏',v:100,type:'weapon',slot:'weapon',weaponType:'hammer',twoHanded:true,tier:1,rarity:'uncommon',reqSkill:'level',reqLv:5},
+  /* WICKSTEAD'S TWO NAMED FINDS (docs/design/redesign/28-named-pieces.md section 11): a bronze piece to the number, each with one rule. The bane
+     is 7%, the most one conditional gain lands on a hunting ground (hunt/amount.js holds it to 20 steps), so the card and the blow agree.
+     Surge is the jewelry's rule (jewelry.js JEWEL_PERKS), the larger one worn counting. */
+  wasp_sting:{n:'Wasp Sting',icon:'🪄',v:55,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'destruction',tier:1,rarity:'uncommon',reqSkill:'level',reqLv:1,step:0,
+    bane:{class:'vermin',mult:1.07},effects:['bane']},
+  farmhouse_crook:{n:'Farmhouse Crook',icon:'🔮',v:80,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,tier:1,rarity:'uncommon',reqSkill:'level',reqLv:1,step:0,
+    jewelPerks:{surge:100}},
   iron_sword:{n:'Iron Sword',icon:'⚔️',v:200,type:'weapon',slot:'weapon',weaponType:'sword'},
   steel_sword:{n:'Steel Sword',icon:'⚔️',v:800,type:'weapon',slot:'weapon',weaponType:'sword'},
   rune_sword:{n:'Rune Sword',icon:'⚔️',v:5000,type:'weapon',slot:'weapon',weaponType:'sword'},

@@ -766,8 +766,8 @@ const REACT_FIELDS = new Set(['kind', 'id', 'on', 'do', 'move', 'of', 'pm', 'ms'
 const REACT_TO = Object.freeze({ heal: ['self', 'lowest', 'target', 'party', 'again'], mana: ['target'], boon: ['self', 'party'] });
 const FAMILIES = Object.freeze(Object.keys(RUNE_FAMILIES));
 /* the moments that carry a count `n` (react-queue.js callers): a cast's monsters its status landed on, the wind-ups a cast ended, a taunt's
-   monsters, a pull's pack */
-const COUNTED = Object.freeze(['cast', 'interrupt', 'taunt', 'pull']);
+   monsters, a pull's pack, the monsters attacking a hero as a hit lands on it (Quarry Chain) */
+const COUNTED = Object.freeze(['cast', 'interrupt', 'taunt', 'pull', 'hit_taken']);
 /* the unit rules (Hold Fast's no-switch, Bodyguard's share, Still Mind's regen): pm fields ramp, the rest whole */
 export const UNIT_FIELDS = Object.freeze({ noSwitch: 'flag', guardPm: 'pm', guardR: 'whole', stillMs: 'whole', stillRegenPm: 'pm' });
 

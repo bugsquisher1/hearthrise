@@ -59,6 +59,10 @@
 //            Muster Barrows (a weapon; the priests' spirits break a file of men) and Goaded from Hask's Ford (the legs; the boilers are
 //            driven at the pans), two seats (mage and melee). The Muster keeps Long Rite and Captain's Due (healer, melee), the Ford
 //            Carter's Flight and Hask's Bargain (healer, melee)
+//            TEN CONDITIONS THAT NEVER HELD (systems audit item 17, 2026-12-22): nine waited for a party close to death or two casters at once
+//            and held on 0.0 to 2% of their seat's own blows or heals at home. Their lines moved to hold on 9 to 25% there (Steady, the
+//            ground's own Level: tests/hunt-core/trait-rules.mjs home). The tenth, Bailey Stand, reads a boss: it works in Krell's Hall
+//            since the old formula reads Traits (amount.js chainSteps)
 // TRAITS ROLL IN v0.3.0 (lane/traits-live): the rows homed on an open ground roll as Rares (src/core/trait-roll.js); no drop table names
 // them. The engine PLAYS a worn Trait (src/core/hunt/trait-rules.js: each row a rule on a conditional step of the gear slice), but only on a
 // hero the server's read hands one (tests/hunt-core/trait-rules.mjs live); the Lab and the tests do too. tests/gear-steps.mjs GS-6 holds
@@ -109,11 +113,11 @@ export const TRAITS = Object.freeze({
   first_rank: T({ n: 10, name: 'First Rank', slot: 'body', raises: 'defense', key: 'fresh', source: 'wickstead', seat: 'tank',
     when: W('target_hp_pct', 'gt', 70), tip: '−{pct}% damage taken while your target is above 70% health' }),
   pyre_tender: T({ n: 11, name: 'Pyre Tender', slot: 'body', raises: 'heal', key: 'mass_heal', source: 'pyre_field', seat: 'healer',
-    when: W('allies_below', 'gte', 2, 'under_50'), tip: '+{pct}% healing while 2+ party members are below 50% health',
+    when: W('allies_below', 'gte', 2, 'under_70'), tip: '+{pct}% healing while 2+ party members are below 70% health',
     fixedOn: Object.freeze({ sowers_apron: 2 }) }),
   /* legs */
   empty_wagon: T({ n: 12, name: 'Empty Wagon', slot: 'pants', raises: 'heal', key: 'dry_heal', source: 'wickstead', seat: 'healer',
-    when: W('self_mana_pct', 'lt', 15), tip: '+{pct}% healing below 15% mana' }),
+    when: W('self_mana_pct', 'lt', 25), tip: '+{pct}% healing below 25% mana' }),
   slack_water: T({ n: 13, name: 'Slack Water', slot: 'pants', raises: 'offense', key: 'unhurt', source: 'the_slake', seat: 'ranger',
     when: W('party_hp_pct', 'gt', 95), tip: '+{pct}% damage while the party is above 95% health' }),
   goaded: T({ n: 14, name: 'Goaded', slot: 'pants', raises: 'offense', key: 'rally', source: 'hasks_ford', movesTo: 'the_saltings', seat: 'melee_dps',
@@ -141,7 +145,7 @@ export const TRAITS = Object.freeze({
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% damage while an enemy is casting',
     fixedOn: Object.freeze({ cutters_mitts: 1 }) }),
   behind_the_bar: T({ n: 23, name: 'Behind the Bar', slot: 'gloves', raises: 'heal', key: 'self_mend', source: 'mosslight_glade', seat: 'healer',
-    when: W('self_hp_pct', 'lt', 50), tip: '+{pct}% healing while you\'re below 50% health' }),
+    when: W('self_hp_pct', 'lt', 75), tip: '+{pct}% healing while you\'re below 75% health' }),
   /* belt */
   banked_coals: T({ n: 24, name: 'Banked Coals', slot: 'belt', raises: 'offense', move: 'spell', key: 'mana', source: 'ox_road', seat: 'mage',
     when: W('self_mana_pct', 'lt', 30), tip: '+{pct}% spell damage below 30% mana' }),
@@ -206,25 +210,25 @@ export const TRAITS = Object.freeze({
   slaked_lime: T({ n: 47, name: 'Slaked Lime', slot: 'gloves', raises: 'offense', move: 'spell', key: 'weakness', source: 'lime_kilns', seat: 'mage',
     when: W('target_weak', 'eq', true), tip: '+{pct}% spell damage vs targets weak to it' }),
   kiln_watch: T({ n: 48, name: 'Kiln Watch', slot: 'helmet', raises: 'heal', key: 'mass_heal', source: 'lime_kilns', seat: 'healer',
-    when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party is below 50% health' }),
+    when: W('party_hp_pct', 'lt', 85), tip: '+{pct}% healing while the party is below 85% health' }),
   bog_footing: T({ n: 49, name: 'Bog Footing', slot: 'pants', raises: 'defense', key: 'low_hp', source: 'sallow_moss', seat: 'tank',
     when: W('self_hp_pct', 'lt', 50), tip: '−{pct}% damage taken below 50% health' }),
   drowned_oath: T({ n: 50, name: 'Drowned Oath', slot: 'belt', raises: 'offense', key: 'rally', source: 'sallow_moss', seat: 'melee_dps',
-    when: W('allies_below', 'gte', 1, 'under_50'), tip: '+{pct}% damage while any party member is below 50% health' }),
+    when: W('allies_below', 'gte', 1, 'under_60'), tip: '+{pct}% damage while any party member is below 60% health' }),
   candle_stub: T({ n: 51, name: 'Candle Stub', slot: 'body', raises: 'heal', key: 'rescue', source: 'cobalt_delvings', seat: 'healer',
-    when: W('ally_hp_pct', 'lt', 30, 'lowest'), tip: '+{pct}% healing on targets below 30% health' }),
+    when: W('ally_hp_pct', 'lt', 60, 'lowest'), tip: '+{pct}% healing on targets below 60% health' }),
   seam_sense: T({ n: 52, name: 'Seam Sense', slot: 'gloves', raises: 'offense', key: 'execute', source: 'cobalt_delvings', seat: 'ranger',
     when: W('target_hp_pct', 'lt', 30), tip: '+{pct}% damage vs targets below 30% health' }),
   hangmans_knot: T({ n: 53, name: 'Hangman\'s Knot', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'gallowgate', seat: 'tank',
-    when: W('allies_below', 'gte', 2, 'under_50'), tip: '−{pct}% damage taken while 2+ party members are below 50% health' }),
+    when: W('allies_below', 'gte', 1, 'under_60'), tip: '−{pct}% damage taken while any party member is below 60% health' }),
   short_drop: T({ n: 54, name: 'Short Drop', slot: 'body', raises: 'offense', key: 'desperate', source: 'gallowgate', seat: 'melee_dps',
-    when: W('self_hp_pct', 'lt', 50), tip: '+{pct}% damage below 50% health' }),
+    when: W('self_hp_pct', 'lt', 75), tip: '+{pct}% damage below 75% health' }),
   /* THE THREE GROUNDS AFTER (the designer, 2026-12-15, next-grounds-2026-12-15.md: six new Traits, two a ground, on slots each ground
      drops, no moves). THE CHARWOOD's two. The first weapon Trait that raises healing: Smolder's Poker carries it fixed (a healer's
      staff, review row 11), and a healer's plain staff rolls it there. Collier's Hood, the second chase, carries the Mill Cellar's
      rescue rule fixed at its top rank */
   damped_down: T({ n: 55, name: 'Damped Down', slot: 'weapon', raises: 'heal', key: 'forewarn', source: 'charwood', seat: 'healer',
-    when: W('enemy_casting', 'gte', 2, 'any'), tip: '+{pct}% healing while 2+ enemies are casting',
+    when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% healing while an enemy is casting',
     fixedOn: Object.freeze({ smolders_poker: 3 }) }),
   ash_walker: T({ n: 56, name: 'Ash Walker', slot: 'boots', raises: 'defense', key: 'brace', source: 'charwood', seat: 'tank',
     when: W('target_winding_up', 'eq', true), tip: '−{pct}% damage taken while your target is winding up' }),

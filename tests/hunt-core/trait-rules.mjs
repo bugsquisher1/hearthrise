@@ -398,6 +398,29 @@ const cases = {
     if (closed.sig !== viewed.sig) return 'the wider whens settled in 10-minute and 100-second windows played two hunts';
     return null;
   },
+  /* NINE TRAITS THAT NEVER HELD (systems audit item 17, 2026-12-22: Kiln Watch 0.0% of its healer's heals at home, Behind the Bar 0.1%, ...):
+     each worn by a four on its home ground at the ground's own Level, Steady, holds on at least HOME_MIN percent of its own seat's blows,
+     hits taken or heals. MEASURED on two seeds of an hour: 9% (Damped Down) to 25%. */
+  home: async (M) => {
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+    const P = await loadPlay(M.root), D = (await import(pathToFileURL(join(M.root, 'src/data/danger.js')).href + V)).DANGER_GROUNDS, HOME_MIN = 5, low = [];
+    for (const id of ['pyre_tender', 'kiln_watch', 'behind_the_bar', 'empty_wagon', 'candle_stub', 'drowned_oath', 'hangmans_knot', 'short_drop', 'damped_down']) {
+      const t = M.GS.TRAITS[id], g = D[t.source], seat = t.best.seat, unit = {};
+      let n = 0, held = 0;
+      P.run(t.source, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true,
+        plan: { risk: 'steady', danger: g.refStep }, traits: () => [{ id, rank: 3 }],
+        onWindow: (out) => {
+          for (const m of out.members) unit[m.hunt.unit_id] = m.key.split(':')[1];
+          for (const e of out.events || []) {
+            if (t.raises === 'heal' ? e.type !== 'heal' || unit[e.u] !== seat : e.type !== 'dmg' || unit[t.raises === 'offense' ? e.u : e.t] !== seat) continue;
+            n++;
+            if (String(e.tr || '').split(',').includes(id)) held++;
+          }
+        } });
+      if (!(n > 50 && held * 100 >= HOME_MIN * n)) low.push(t.name + ' ' + held + ' of ' + n);
+    }
+    return low.length ? 'under ' + HOME_MIN + '% of their seat\'s events at home: ' + low.join(', ') : null;
+  },
 };
 
 const TR = 'src/core/hunt/trait-rules.js';
@@ -434,6 +457,7 @@ const mutants = [
   { name: 'Carter\'s Flight read past its line', case: 'wider-whens', edits: [[TD, "when: W('party_hp_pct', 'lt', 75)", "when: W('party_hp_pct', 'lt', 85)"]] },
   { name: 'a tooltip left on the old number', case: 'wider-whens', edits: [[TD, "tip: '+{pct}% healing while the party is below 80% health'", "tip: '+{pct}% healing while the party is below 50% health'"]] },
   { name: 'the settle on the old lines', case: 'wider-settle', edits: [[TD, "when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health'", "when: W('self_hp_pct', 'lt', 40), tip: '−{pct}% damage taken below 70% health'"]] },
+  { name: 'Kiln Watch waits for half health again', case: 'home', edits: [[TD, "when: W('party_hp_pct', 'lt', 85), tip: '+{pct}% healing while the party is below 85% health'", "when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party is below 50% health'"]] },
   { name: 'Traits switched back off', case: 'live', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
   { name: 'the settle hands a hero its worn Traits', case: 'live', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
   { name: 'a hero whose Traits went keeps its rules', case: 'live', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },

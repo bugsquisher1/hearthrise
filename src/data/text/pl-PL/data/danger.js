@@ -103,7 +103,6 @@ export const DANGER = {
   'Hangman\'s Knot': 'Węzeł Kata',
   'Short Drop': 'Krótka Zapadnia',
   'Damped Down': 'Przytłumiony',
-  '+{pct}% healing while #+ enemies are casting': '+{pct}% leczenia, gdy #+ wrogów rzuca czar',
   'Ash Walker': 'Popielny Wędrowiec',
   '−{pct}% damage taken while your target is winding up': '−{pct}% otrzymywanych obrażeń, gdy twój cel szykuje cios',
   'Low Beam': 'Niska Belka',

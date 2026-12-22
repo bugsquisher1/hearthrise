@@ -12,7 +12,8 @@
 //   HU-2  the map: no two names lie over each other in any region, and a press on a name picks that ground
 //   HU-3  on Bold what a death takes stands under the Risk on every tab; on Steady it does not
 //   HU-4  XP and profit an hour are the player's own record or "No Record Yet", never an estimate
-//   HU-5  leaving a hunt for another ground opens the comparison and sends nothing; Keep Current Hunt closes it and sends nothing
+//   HU-5  leaving a hunt for another ground opens the comparison and sends nothing; its presses and the foot's are whole in
+//         view at every size; Keep Current Hunt closes it and sends nothing
 //   HU-6  the Loot tab's chances: Depth 20 pays more a kill than Depth 1 on every ground (between them a bigger pack may pay less a kill), a Rare
 //         Seal's rank odds add up to 100 percent, and a party that can use nothing of a drop has no chance at it
 //   HU-7  the warning: none at or over the ground's Level, and the loss it names grows with every Level short
@@ -22,7 +23,7 @@
 // ci-step: in-page-22 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
 // ci-run: node tests/hunts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js
+// mutant-anchors: src/styles/hunts-iron.css src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -157,26 +158,30 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-4', it);
     }
-    if (runs('HU-5')) {
-      const it = await show(SIZES[0], { now: 'mosslight_glade' }), { page, s } = it;
-      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-5 CONTROL: the window did not open');
+    if (runs('HU-5')) await Promise.all(SIZES.map(async (viewport) => {
+      const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { now: 'mosslight_glade' }), { page, s } = it;
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-5 CONTROL: the window did not open' + size);
       else {
         await page.waitForTimeout(400);
-        const from = s.calls.length;
+        const from = s.calls.length, foot = await page.evaluate((w) => [...document.querySelectorAll(w + '.hw-hd-foot > button')].filter((b) => b.getClientRects().length && b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent), W);
+        if (foot.length) fails.push('HU-5 a press on the foot is cut short' + size + ' ' + JSON.stringify(foot));
         await page.click(W + '.hw-hunt-enter');
         const up = await wait(page, (w) => { const e = document.querySelector(w + '.hc'); return !!e && e.getClientRects().length > 0; }, W, 3000);
-        await shot(page, 'hunts-iron-1366-compare');
-        if (!up) fails.push('HU-5 the press opened no comparison');
+        await page.waitForTimeout(200);
+        await shot(page, 'hunts-iron-' + viewport.width + '-compare');
+        if (!up) fails.push('HU-5 the press opened no comparison' + size);
         else {
+          const out = await page.evaluate((w) => { const box = document.querySelector(w + '.hc').getBoundingClientRect(); return [...document.querySelectorAll(w + '.hc-do button')].filter((b) => { const r = b.getBoundingClientRect(); return r.top < box.top || r.bottom > box.bottom; }).map((b) => b.textContent); }, W);
+          if (out.length) fails.push('HU-5 the comparison\'s presses need a scroll' + size + ' ' + JSON.stringify(out));
           await page.click(W + '.hc [data-hs-act="depth-stay"]');
           await page.waitForTimeout(300);
-          if (await seen(page, '.hc')) fails.push('HU-5 Keep Current Hunt left the comparison open');
+          if (await seen(page, '.hc')) fails.push('HU-5 Keep Current Hunt left the comparison open' + size);
         }
         const did = acts(s, from);
-        if (did.length) fails.push('HU-5 looking at the comparison asked the server ' + JSON.stringify(did));
+        if (did.length) fails.push('HU-5 looking at the comparison asked the server' + size + ' ' + JSON.stringify(did));
       }
       await done('HU-5', it);
-    }
+    }));
     if (runs('HU-8')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account() });
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('HU-8 the live window did not open');
@@ -206,6 +211,7 @@ const MUTANTS = [
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "on = v.risk === 'bold';", 'on = true;'],
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
   ['HU-5 the first press moves the hunt', 'src/shell/windows/hunts.js', 'if (moving && uiIron(ctx.doc) && IRON.body.heldBack(', 'if (false && IRON.body.heldBack('],
+  ['HU-5 the comparison\'s presses scroll away', 'src/styles/hunts-iron.css', '.hc-do { position: sticky;', '.hc-do { position: static;'],
   ['HU-9 a tooltip keeps the page its element was built in', 'src/shell/windows/depth-bits.js', 'const on = () => { const h = html(); if (h) showHtml(el.ownerDocument,', 'const doc = el.ownerDocument, on = () => { const h = html(); if (h) showHtml(doc,'],
   ['pure: HU-6 a Seal is as likely at every Depth', 'src/shell/loot-odds.js', 'depthRarePm(hunt, s) / 1000 * wholePullPay(g, s, heroes(n))', '1'],
   ['pure: HU-6 the top rank is drawn on top of the others', 'src/shell/loot-odds.js', 'pct: 100 - topPct }', 'pct: 100 }'],

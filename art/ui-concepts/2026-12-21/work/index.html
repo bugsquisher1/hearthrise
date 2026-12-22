@@ -245,7 +245,7 @@ function tiers(on){tiersOn=on;document.querySelectorAll('#bar [data-b]').forEach
  for(const t of ['cooking','smithing','woodcrafting','runecutting']){const B=BENCH[t];const row=el('div','trow');row.appendChild(el('div','tn',`<b>${B[0]}</b><span>${TN(t)}</span>`));const prices=[0,150000,530000,1600000,3700000];
   for(let i=1;i<=B[2];i++){const c=el('div','tc'+(i===1?' own':''));const pic=el('div','station');pic.style.backgroundImage=`url(${station(t,i)})`;c.append(pic,el('span','tl','Tier '+i),el('span','tp',i===1?'Free':fmt(prices[i-1])+' gp'));row.appendChild(c)}
   k.appendChild(row)}
- k.appendChild(el('div','note','Script-drawn stand-ins. Each tier adds to the station: chimney, iron door, pot rack, gilt trim. The drawn set is on the PixelLab list, not yet spent.'));st.appendChild(w.win)}
+ st.appendChild(w.win)}
 function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  const m=HEROES[2],t=HEROES[3];delete m.job;delete m.done;delete t.done;Object.assign(t,{job:'shrimp',left:125*60,p:.30,train:'Archery'});JOBS[1].takes[0][3]=438;pick=2;trade='cooking';jobId='turnip_juice';n=10;
  if(s==='short'){jobId='cooked_shrimp';JOBS[1].takes[0][3]=96;n=3}

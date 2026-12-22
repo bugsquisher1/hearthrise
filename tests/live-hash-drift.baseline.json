@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 26722,
+  "replay_ms": 29386,
   "counts": {
-    "tracked_names": 1458,
-    "entries": 1255
+    "tracked_names": 1459,
+    "entries": 1256
   },
   "functions": [
     {
@@ -1881,8 +1881,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f71cc57a638624b7a5959a826408961f",
-        "norm_len": 60252,
+        "md5": "6de0397320171ee40e017dfe19533d15",
+        "norm_len": 60564,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -24068,6 +24068,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_talent_test_read(p_user uuid, p_slot integer, p_nodes jsonb)",
+      "name": "hr_talent_test_read",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1565-talent-test.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "eb86d4ad892284acee76fd9ddb7e448d",
+        "norm_len": 6125,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.37 release by 1565-talent-test.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1565-talent-test.sql."
     },
     {
       "sig": "hr_talent_walk(p_user uuid, p_slot integer, p_plan text, OUT n_spent integer, OUT disc text, OUT lv integer)",

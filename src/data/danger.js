@@ -433,6 +433,24 @@ export const OPENING_MOVES = Object.freeze({
   the_saltings: Object.freeze({ pyre_field: Object.freeze({ refKillsHead: 148 }) }),
 });
 
+/* THE EVENT ROOMS (the world boss, src/data/world-boss.js): rooms on the scale with one door of their own, never in DANGER_GROUNDS, so no list, advice,
+   drop table, band or generator of open hunting grounds reads them. One room serves every Level: its boss is written for the reference company at
+   refLevel, and from there the climb finds each party its own step.
+     levelSteps    the steps a Level moves the pay gap here, in place of PAY.levelSteps (an open ground's fade): the MID four, geared for its Level,
+                   holds one step deeper a Level, so at 1 a party at the step its Level calls for earns the hours table at Level 13 and at Level 120 alike
+     onePull       the pull is the room's one boss at every step and for every company; the whole step is on him
+     hpPm, blowPm  his health and his blow over the boss role's: one boss presses a four that a whole pull presses elsewhere
+     refKillsHead  his falls a head an hour for the reference four (36 a party): UNDER PAY.refKillsHead, so the server bounds a kill here by its own
+                   ceiling (hr_danger_bound)
+   MEASURED (tools/balance-program/world-boss.mjs, Steady, MID kits, 2 seeds x 4 h, Levels 13 to 120): 36 to 37 falls an hour at every Level, held
+   within 15 steps of the step its Level calls for, no death. */
+export const EVENT_GROUNDS = Object.freeze({
+  mill_pond: Object.freeze({ refStep: 160, floorStep: 60, topStep: 900, formulaStep: 200, gearLevel: tierLevel(2), entryLevel: 13, refLevel: 41, levelSteps: 1, refKillsHead: 9,
+    maxRank: 0, onePull: true, hpPm: 650, blowPm: 3000, monsters: 'formula' }),
+});
+/** The scale row of ground `id`: an open ground's or an event room's, or null off the scale. The ENGINE's one read of a row by id. */
+export const scaleRowOf = (id) => (Object.hasOwn(DANGER_GROUNDS, id) ? DANGER_GROUNDS[id] : Object.hasOwn(EVENT_GROUNDS, id) ? EVENT_GROUNDS[id] : null);
+
 /* The depths a ground's band is cut into (12-targets.md 3.1). */
 export const DEPTHS = 20;
 

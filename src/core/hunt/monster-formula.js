@@ -31,9 +31,9 @@
 // ============================================================
 
 import { MONSTER_ROLES, MONSTER_FORMULA, roleSpellId } from '../../data/monster-roles.js';
-import { DANGER, DANGER_GROUNDS } from '../../data/danger.js';
+import { DANGER, scaleRowOf } from '../../data/danger.js';
 import { refCompany } from '../reference-company.js';
-import { HUNT_GROUNDS, monstersOn } from '../../data/hunt-grounds.js';
+import { HUNT_GROUNDS, WORLD_BOSS_GROUNDS, monstersOn } from '../../data/hunt-grounds.js';
 import { aimFor, evasionFor } from '../../data/to-hit.js';
 import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { spellsOf, spellRow, mends, SPELL_ROLL, SPELL_BOUNDS } from '../../data/monster-spells.js';
@@ -51,7 +51,7 @@ const subSteps = (ms) => Math.max(stepMs, Math.round(ms / stepMs) * stepMs);
 
 /** The ground's row when its switch is on and it anchors a reference (refStep and refLevel), else null. */
 export function formulaGround(groundId) {
-  const g = own(DANGER_GROUNDS, groundId) ? DANGER_GROUNDS[groundId] : null;
+  const g = typeof groundId === 'string' ? scaleRowOf(groundId) : null;
   return g && g.monsters === 'formula' && Number.isInteger(g.refStep) && Number.isInteger(g.refLevel) ? g : null;
 }
 export const formulaOn = (groundId) => formulaGround(groundId) !== null;
@@ -61,6 +61,7 @@ export const formulaOn = (groundId) => formulaGround(groundId) !== null;
    (danger.js dangerDial), so the row written here x it is the monster at a gap of 0. The reference is the formula's anchor (danger.js
    formulaStepOf: the row's formulaStep, else its refStep). */
 function refMultiple(g) {
+  if (g.onePull) return powStep(1 + DANGER.powerStep, formulaStepOf(g));
   const n0 = formulaBasePull(g, REF_HEROES);
   const at = formulaStepOf(g);
   const pull = Math.max(1, Math.min(DANGER.pullMax, Math.round(n0 * powStep(1 + DANGER.pullStep, at))));
@@ -152,10 +153,14 @@ function derivedRow(row, groundId) {
   const L = g.refLevel;
   /* a ground's own health dial (DANGER_GROUNDS hpPm, permille; absent 1000): the Mill Cellar, a room played alone */
   const hpPm = Number.isInteger(g.hpPm) && g.hpPm > 0 ? g.hpPm : 1000;
-  const out = { ...row, hp: Math.max(1, Math.round((s.hp / m) * hpPm / 1000)), atk: r3(s.maxHit / m / scaleOf(row)), level: L,
+  /* ...and an event room's blow dial (EVENT_GROUNDS blowPm): one boss presses a four that a whole pull presses elsewhere */
+  const blowPm = Number.isInteger(g.blowPm) && g.blowPm > 0 && row.boss === true ? g.blowPm : 1000;
+  const out = { ...row, hp: Math.max(1, Math.round((s.hp / m) * hpPm / 1000)), atk: r3((s.maxHit / m / scaleOf(row)) * (blowPm / 1000)), level: L,
     aim: Math.max(1, Math.round(aimFor(F.REF.hit, L))), evasion: Math.max(1, Math.round(evasionFor(F.REF.heroHit, L, 1))),
     def: Math.max(0, Math.round(F.REF.defPerLevel * L)), armorPm: s.armorPm, formula: 'role' };
   const ids = Object.keys(s.spells);
+  /* an event room's boss keeps his other spells as written, a share of the blow derived here */
+  if (g.onePull) for (const [id] of mine) if (!ids.includes(id)) ids.push(id);
   if (ids.length) { out.spells = ids; out.spellRows = s.spells; } else delete out.spells;
   return Object.freeze(out);
 }
@@ -178,7 +183,7 @@ export function formulaTable(groundId, base) {
   if (!formulaOn(groundId) || !base) return null;
   const hit = TABLES.get(groundId);
   if (hit && hit.base === base) return hit.table;
-  const ground = own(HUNT_GROUNDS, groundId) ? HUNT_GROUNDS[groundId] : null;
+  const ground = own(HUNT_GROUNDS, groundId) ? HUNT_GROUNDS[groundId] : own(WORLD_BOSS_GROUNDS, groundId) ? WORLD_BOSS_GROUNDS[groundId] : null;
   if (!ground) return null;
   const table = Object.assign({}, base);
   for (const id of monstersOn(ground)) { const r = formulaRow(base[id], groundId); if (r) table[id] = r; }

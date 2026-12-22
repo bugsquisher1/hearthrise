@@ -67,6 +67,7 @@ import { MONSTER_LEVEL_BY_TIER } from './core-model.js';
 import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { BOSS_CALLS } from './boss-calls.js';
+import { WORLD_BOSS_MONSTERS } from './world-boss.js';
 
 /* HUNT SPEED (HUNT_SCREEN_SPEC §3.1 #4): a row's `speed` is MILLITILES per second
    (src/data/hunt-tuning.js units; the sewer roster's values are the sim's, ASSUMED).
@@ -969,6 +970,9 @@ for (const [id, row] of Object.entries(foldRows('monster', {}, GROUND_PACKS, (p)
   if (Object.prototype.hasOwnProperty.call(MONSTERS, id)) throw new Error('ground pack: monster ' + id + ' is already taken; a pack only adds');
   MONSTERS[id] = { ...row };
 }
+
+/* THE WORLD BOSS'S ROOM (src/data/world-boss.js): his row and his poachers', a copy each as a pack's. */
+for (const [id, row] of Object.entries(WORLD_BOSS_MONSTERS)) MONSTERS[id] = { ...row };
 
 /* CALLED TABLES (boss-calls.js BOSS_CALLS; tools/gen-hunt-sessions.mjs holds the rule): a called boss's win drops his field row's table at
    its rates, then his call-only piece, so a field row re-derived from its hours (tools/gen-drop-hours.mjs) carries his called twin along */

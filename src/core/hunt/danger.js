@@ -24,7 +24,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { DANGER, CLIMB, RISKS, PAY, DANGER_GROUNDS, GEAR_STEPS, HOLDER, payRefOf } from '../../data/danger.js';
+import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf } from '../../data/danger.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
 import { WAGE, powSquare } from '../../data/wage.js';
@@ -48,7 +48,7 @@ const clampStep = (s) => Math.max(0, Math.min(DANGER.stepMax, Number.isInteger(s
 /* THE TOP OF THE GROUND (lane/r10-more-grounds; 12-targets.md 3.2): no step past its band's topStep (DANGER_GROUNDS), so the climb stops at
    depth 20 on every stance and a start held from before plays there; a ground with no row is held only by the scale's stepMax. */
 const stepOn = (ground, s) => {
-  const row = ground && own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : null;
+  const row = groundRow(ground);
   return Math.min(row && Number.isInteger(row.topStep) ? row.topStep : DANGER.stepMax, clampStep(s));
 };
 
@@ -116,6 +116,7 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
 function formulaPull(ground, s, heroes, dial) {
   const fg = groundRow(ground);
   if (!fg || fg.monsters !== 'formula' || !Number.isInteger(fg.refLevel)) return dial;
+  if (fg.onePull) return { ...dial, whole: 1, pull: [1, 1, 1, 1], hpPm: 1000 * powStep(1 + DANGER.powerStep, s), dmgPm: 1000 * powStep(1 + DANGER.powerStep, s) };
   const nf = formulaBasePull(fg, heroes);
   const pull = pullAt(nf, s);
   const each = 1000 * powStep(1 + DANGER.powerStep, s) * (nf / pull);
@@ -133,7 +134,7 @@ function formulaPull(ground, s, heroes, dial) {
     head or rounds within an eighth of it (so no new hero's first hours move), and off the formula (one pull for every company). */
 export function wholePullPay(ground, step, heroes) {
   const g = groundRow(ground);
-  if (!g || g.monsters !== 'formula' || !Number.isInteger(g.refLevel) || !Number.isInteger(heroes) || heroes < 1 || heroes >= REF_HEROES) return 1;
+  if (!g || g.monsters !== 'formula' || g.onePull || !Number.isInteger(g.refLevel) || !Number.isInteger(heroes) || heroes < 1 || heroes >= REF_HEROES) return 1;
   const at = stepOn(ground, step);
   if (at <= formulaStepOf(g)) return 1;
   const own4 = pullAt(formulaBasePull(g, REF_HEROES), at), mine = pullAt(formulaBasePull(g, heroes), at);
@@ -216,7 +217,8 @@ function gapOf(ground, step, level = null) {
 }
 /* ...AND THE HERO'S LEVEL MOVES IT (src/data/danger.js PAY.levelSteps): the steps its Levels under the row's refLevel add and its Levels over it
    take, 0 with no Level (the dial, the drops), off the scale or under the ground's entry. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */
-const levelGap = (row, level) => (row && Number.isInteger(level) && level >= row.entryLevel ? PAY.levelSteps * (row.refLevel - level) + entryGap(row, level) - fadeGap(row, level) : 0);
+const levelStepsOf = (row) => (Number.isInteger(row.levelSteps) ? row.levelSteps : PAY.levelSteps);   // an event room's own (EVENT_GROUNDS levelSteps)
+const levelGap = (row, level) => (row && Number.isInteger(level) && level >= row.entryLevel ? levelStepsOf(row) * (row.refLevel - level) + entryGap(row, level) - fadeGap(row, level) : 0);
 /* ...AND UNDER ITS REFERENCE LEVEL A GROUND MAY PAY ITS FIRST LEVELS AT ITS OWN RATE (src/data/danger.js DANGER_GROUNDS entrySteps, lane/small-company-pay
    2026-12-18), the fade's mirror: each Level of a hero under refLevel adds the row's entrySteps to the gap instead of PAY.levelSteps (a row with none adds
    those). gapOf's ceilings hold the sum, so the most a kill pays is unchanged. */
@@ -267,7 +269,7 @@ export function gearPartPm(equipment, items, temperSteps) {
   if (carried) sum += carried.reduce((a, s) => a + (W[s] || 0), 0) * levelOn('weapon');
   return sum;
 }
-const groundRow = (ground) => (ground && own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : null);
+const groundRow = (ground) => (ground ? scaleRowOf(ground.id) : null);
 /* THE POWER STEP ON A BLOW lives in the amount pipeline now (src/core/hunt/amount.js, lane/stage3-pipeline, 27 D-1 to D-8): the gear part,
    the skill part and the ledger are the hero's ratings in the one step contest, no longer a patch after the old chain. */
 /* (1 + powerStep) ^ steps, either sign, once per whole step (the Burning Tower's depth, src/core/hunt/tower.js) */

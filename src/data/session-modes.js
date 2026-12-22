@@ -57,6 +57,9 @@ export const SESSION_MODES = Object.freeze({
      Its checkpoints are the vault doors, every 10th room (src/data/tower.js CATACOMB_RULES.landingEvery). */
   catacomb: Object.freeze({ id: 'catacomb', deathLossPm: 0, blessings: false, xpPm: 375, coin: false, drops: false, bestiary: false, stamina: true,
     checkpointEvery: 10 }),
+  /* The world boss (src/data/world-boss.js): a hunt's death and a hunt's XP, and no coin, drops or Bestiary, because its marks are the reward. */
+  world_boss: Object.freeze({ id: 'world_boss', deathLossPm: 1000, blessings: true, xpPm: 1000, coin: false, drops: false, bestiary: false, stamina: true,
+    checkpointEvery: 0 }),
 });
 
 /* The mode of every ground that names none. */

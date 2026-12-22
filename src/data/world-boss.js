@@ -1,0 +1,74 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/data/world-boss.js — THE WORLD BOSS: ONE POOL THE WHOLE SERVER EMPTIES, FROM EACH PARTY'S OWN ROOM.
+//
+// docs/design/overhaul/review/06-designer-rulings-w1.md section 2 (owner approved 2026-11-22). Each account sends its own four into its own copy of
+// the Mill Pond. Mossback never dies there: when his health is empty he slips under the water, the fall counts as points, and he
+// stands again DANGER.respawnMs later. Every account's points come off one health pool. The server alone writes a point, the pool and a reward
+// (supabase/migrations/1560-world-boss.sql); the browser names no number.
+//
+// THE ROOM IS ON THE DANGER SCALE (src/data/danger.js EVENT_GROUNDS), so Risk, the climb, the fall back and a hunt with the browser closed are
+// the open grounds' own. It is on no list: one verb opens it, hr_world_boss_enter, while the event's window and its switch are open.
+//
+// POINTS. A fall is worth WORLD_BOSS.fallPoints x (1 + PAY.payStepXp) ^ gap: the same depth rule a kill's Level XP reads, where the gap is the step he fell
+// at less the step the party's highest Level calls for (EVENT_GROUNDS refStep, levelSteps a Level over refLevel). So an hour is worth the same points at
+// Level 13 and at Level 100, a party that plays above its Level earns more, and a high-Level party gains nothing by standing at a low step.
+// fallPoints is set so the reference four on Steady earns pointsPartyHour in an hour (MEASURED: tools/balance-program/world-boss.mjs).
+//
+// PURE ESM. Data only.
+// ════════════════════════════════════════════════════════════════════════
+
+const freeze = Object.freeze;
+const rows = (...list) => freeze(list.map(([monster, x, y]) => freeze({ monster, x, y })));
+
+export const WORLD_BOSS = freeze({
+  event: 'mossback', switch: 'event_world_boss', hunt: 'mill_pond', monster: 'mossback', mode: 'world_boss',
+  minLevel: 13,
+  /* one party hour on Steady at the step its Level calls for, in points, and one fall's worth there */
+  pointsPartyHour: 1000,
+  fallPoints: 27,
+  /* the pool in party hours: never under poolFloorHours, else poolHoursEach for each account active in the week before the window; toward its
+     resizeAtHour it is re-sized once by at most a quarter, from the pace so far */
+  poolFloorHours: 12, poolHoursEach: 3, resizeAtHour: 48, resizeMaxPm: 250,
+});
+
+/* THE MARKS, in party hours of the account's own points: once each in a window, never by rank, and still paid after he falls. */
+export const WORLD_BOSS_MARKS = freeze([
+  freeze({ mark: 1, hours: 2, buffDays: 7, trophy: 'mossbacks_claw' }),
+  freeze({ mark: 2, hours: 6, cloak: true }),
+  freeze({ mark: 3, hours: 12, buffDays: 14 }),
+]);
+/* Mark 1's buff: every hero of the account deals this much more damage, on every hunt. */
+export const WORLD_BOSS_BUFF = freeze({ damagePm: 50 });
+
+/* THE ROOM: the Mosslight Springs, the clearing at the head of the brook where the bears drink (the Glade's own map until his art lands). */
+export const WORLD_BOSS_GROUNDS = freeze({
+  [WORLD_BOSS.hunt]: freeze({
+    id: WORLD_BOSS.hunt, hunt: WORLD_BOSS.hunt, map: 'mosslight_glade', worldBoss: true, mode: WORLD_BOSS.mode,
+    start: freeze([freeze([46, 11]), freeze([45, 11]), freeze([47, 11]), freeze([46, 12])]),
+    pockets: freeze([freeze({ room: freeze([40, 1, 57, 8]), spawns: rows([WORLD_BOSS.monster, 50, 4]),
+      adds: rows(['mossback_poacher', 44, 3], ['mossback_poacher', 56, 6]) })]),
+    route: freeze([0]), respawnMs: 15000, pullDist: 1.5, groupFit: 'both',
+  }),
+});
+export const WORLD_BOSS_HUNTS = freeze([freeze({
+  id: WORLD_BOSS.hunt, region: 'greenhaven', name: 'The Mill Pond', theme: 'World boss',
+  worldBoss: true, band: freeze([WORLD_BOSS.minLevel, 200]), spawns: freeze([freeze({ monster: WORLD_BOSS.monster, w: 1 })]),
+  family: 'Mammal', art: WORLD_BOSS.monster, travelS: 0, pull: 1, respawnMs: 15000 })]);
+
+/* HIS ROWS (monsters.js folds them in). On the formula (monster-formula.js) his health, blows and aim are the boss role's at the room's refLevel; the
+   typed ones are the same row off the scale. No coin and no drops: the marks are the reward. `worldBoss` keeps him out of the Bestiary. His
+   poachers pay nothing (xp 0) and leave with him. */
+const quiet = freeze({ formation: true, worldBoss: true, gp: freeze([0, 0]), drops: freeze([]) });
+export const WORLD_BOSS_MONSTERS = freeze({
+  mossback: freeze({ name: 'Mossback', icon: '🐻', tier: 3, level: 41, cls: 'mammal', family: 'Mammal', ...quiet, boss: true, role: 'brute',
+    elements: freeze({ ember: -15, frost: 25 }), spells: freeze(['mossback_swipe', 'mossback_slam']),
+    hp: 6000, atk: 60, aim: 60, evasion: 30, def: 10, xp: 1000, speed: 3000,
+    phases: freeze({ addsPm: 500, enragePm: 250, enrageAtkPm: 1400, guardPm: 800, hasten: freeze({ spell: 'mossback_slam', cdPm: 500 }) }) }),
+  mossback_poacher: freeze({ name: 'Glade Poacher', icon: '🏹', tier: 2, level: 41, cls: 'human', family: 'Human', ...quiet, add: true, role: 'shooter',
+    hp: 260, atk: 24, aim: 60, evasion: 24, def: 5, xp: 0, speed: 3400 }),
+});
+/* His two spells: the marked Swipe a tank takes and the party's slam, which comes twice as often once he is enraged. */
+export const WORLD_BOSS_SPELLS = freeze({
+  mossback_swipe: freeze({ n: 'Swipe', shape: 'cone', len: 2, range: 1, windupMs: 1600, cdMs: 12000, hitPm: 2000, element: null }),
+  mossback_slam: freeze({ n: 'Slam', shape: 'group', range: 6, windupMs: 2000, cdMs: 20000, hitPm: 400, element: null }),
+});

@@ -138,6 +138,7 @@ import { TRAINING_PLACES, TRAINING_SKILLS, trainingHuntId } from './training.js'
 import { sessionModeOf } from './session-modes.js';
 import { TOWER_RULES, CATACOMB_RULES, RUN_GROUNDS, runRulesOf } from './tower.js';
 import { CATACOMB_WING_GROUNDS } from './catacomb-wings.js';
+import { WORLD_BOSS_GROUNDS } from './world-boss.js';
 import { BASE_DROPS } from './base-drops.js';
 import { CACHE_DROPS } from './ground-caches.js';
 import { ITEMS } from './items.js';
@@ -381,8 +382,11 @@ export const TOWER_GROUNDS = Object.freeze({
 /** The ground row a hunt is fought on, called rooms, keyed halls, training grounds and the Tower included, or null: the engine's and the scene's one lookup. */
 export function groundOfHunt(huntId) {
   return Object.values(HUNT_GROUNDS).find((g) => g.hunt === huntId) || CALLED_GROUNDS[huntId] || HALL_GROUNDS[huntId] || TRAINING_GROUNDS[huntId]
-    || TOWER_GROUNDS[huntId] || null;
+    || TOWER_GROUNDS[huntId] || WORLD_BOSS_GROUNDS[huntId] || null;
 }
+
+/* THE WORLD BOSS'S ROOM (src/data/world-boss.js), re-exported beside the other rooms: one door, no list. */
+export { WORLD_BOSS_GROUNDS };
 
 /** The grounds a player can enter: every row whose hunt is not `staged` (hunts.js). The server catalogue reads these. */
 export const OPEN_GROUNDS = Object.freeze(Object.fromEntries(Object.entries(HUNT_GROUNDS).filter(([, g]) => !(HUNT_INDEX[g.hunt] && HUNT_INDEX[g.hunt].staged === true))));
@@ -590,7 +594,7 @@ export function validateGround(row, refs) {
 export function validate() {
   const out = [];
   for (const [key, row] of [...Object.entries(HUNT_GROUNDS), ...Object.entries(CALLED_GROUNDS), ...Object.entries(HALL_GROUNDS), ...Object.entries(TRAINING_GROUNDS),
-    ...Object.entries(TOWER_GROUNDS)]) {
+    ...Object.entries(TOWER_GROUNDS), ...Object.entries(WORLD_BOSS_GROUNDS)]) {
     if (row.id !== key) out.push(key + ': row id ' + row.id + ' does not match its key');
     out.push(...validateGround(row));
   }

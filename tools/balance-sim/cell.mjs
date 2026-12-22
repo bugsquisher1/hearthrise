@@ -164,7 +164,7 @@ export async function loadCellRunner(root) {
        Every encounter (one floor's room, pull to pull) is tagged with its floor: heroes[i].towerEnc [[floor, low HP %]], and the party's
        tower { from, top, cleared [[floor, ms from the start]] }. A cell without it plays exactly as before. */
     const run = cell.tower && Number.isInteger(cell.tower.floor) ? cell.tower : null;
-    const ground = run ? G.groundOfHunt(cell.ground) : G.HUNT_GROUNDS[cell.ground];
+    const ground = run ? G.groundOfHunt(cell.ground) : G.HUNT_GROUNDS[cell.ground] || G.WORLD_BOSS_GROUNDS[cell.ground];
     if (!ground || (run && ground.tower !== true)) throw new Error('balance-sim: no ' + (run ? 'run ' : '') + 'ground ' + cell.ground);
     /* cell.seats [{ role, style?, levelXp, skills { skill: xp }, equipment, bar, options, bag }]: REAL HEROES, seat by seat (calibrate.mjs:
        a recorded hunt's party as the server held it: its own XP, worn set, stored bar, hunt options and carried stock). Nothing is dressed
@@ -565,6 +565,8 @@ export async function loadCellRunner(root) {
         if (Array.isArray(cell.signatureBySeat)) opts.signature = (role, i) => cell.signatureBySeat[i] || null;
         /* a what-if on the ground's own row (respawnMs, pockets ...): a copy, never the frozen table */
         if (cell.groundPatch) opts.ground = { ...ground, ...cell.groundPatch };
+        /* THE WORLD BOSS'S ROOM (src/data/world-boss.js): on no list, in its own session mode */
+        if (ground.worldBoss) Object.assign(opts, { ground: opts.ground || ground, sessionMode: ground.mode });
         if (run) Object.assign(opts, { ground: opts.ground || ground, sessionMode: ground.mode, tower: { floor: run.floor }, dropEnded: true });
         /* cell.resolveOnly: the seats this runner would field, played by nobody (resolvedOf): Balance Lab v3 plays the same seats in the browser */
         if (cell.resolveOnly) return resolvedOf(cell, party, roles, levels, kits, opts);

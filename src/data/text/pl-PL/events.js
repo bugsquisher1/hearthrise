@@ -8,4 +8,5 @@ export const EVENTS = {
   sheet_where: '{where}',
   next_in: 'Następne: {event} za {count} [dzień|dni|dni]',
   next_gives: '+{low}–{high}% XP Poziomu przez {count} [dzień|dni|dni]',
+  next_finds: '+{pct}% szansy na Rzadkie przedmioty przez {count} [dzień|dni|dni]',
 };

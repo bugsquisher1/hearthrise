@@ -127,10 +127,11 @@ export function signatureSeats(sg, ctx, present, ids, kind, world, trait) {
  * THE KILL'S ROLL (hunt-rewards.js payKill, AFTER the kill paid and the Trait roll ran): each seat in unit-id order, on its own stream, one
  * draw a Signature homed on the seats' monster (sorted by id), the first hit ends that hero's roll; a hero whose Trait roll found a piece on
  * this kill (the Trait finds past the seats' mark) draws nothing. `kill` the monster's unit, `atMs` the instant, `whole` the share a
- * small company's whole monster pays (danger.js wholePullPay, S-125; a hall's daily roll reads none). Pushes each piece onto the
+ * small company's whole monster pays (danger.js wholePullPay, S-125; a hall's daily roll reads none), `eventOf(unit)` a ground weekend's
+ * dial for that hero then (src/core/live-events.js; absent, 1). Pushes each piece onto the
  * swing's `found` and answers them.
  */
-export function rollSignatures(seats, kill, atMs, whole = 1) {
+export function rollSignatures(seats, kill, atMs, whole = 1, eventOf = null) {
   if (!seats) return [];
   const sg = seats.sg, kind = seats.kind;
   const traitKeys = new Set(seats.finds ? seats.finds.slice(seats.mark).map((f) => f.key) : []);
@@ -139,9 +140,9 @@ export function rollSignatures(seats, kill, atMs, whole = 1) {
   for (const id of seats.by) {
     const m = seats.present[seats.ids.indexOf(id)];
     if (!m || traitKeys.has(m.key)) continue;
-    const rng = sg.rngOf(id);
+    const rng = sg.rngOf(id), chance = eventOf ? p * eventOf(id) : p;
     for (const h of sg.homes[kind]) {
-      if (!(rng.next() < p)) continue;
+      if (!(rng.next() < chance)) continue;
       const piece = { key: m.key, unit: id, rarity: 'signature', signature: h.id, slot: h.slot, base: h.base, ground: sg.ground, mon: kind,
         step: sg.step, depth: sg.depth, iL: h.iL, ...(Number.isInteger(kill) ? { kill } : {}), ...(Number.isFinite(atMs) ? { atMs } : {}) };
       sg.found.push(piece);

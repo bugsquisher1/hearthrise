@@ -7,6 +7,9 @@
 // browser's live view pay a kill by its own combat time, never by when the settle ran (the designer's rule 2), viewed or not.
 // No window holds the instant: 1000, the row as written. A malformed window is no window (the server's numbers, never repaired here).
 //
+// A GROUND WEEKEND'S DIAL (1583-ground-weekends.sql hr_live_find_windows, the member read's `live_finds`) is the same shape and the same read:
+// how much likelier a Rare is on the ground its row names, by the kill's own time (findMultFor; hunt-rewards.js).
+//
 // PURE ESM, dual-runtime. No clock, no randomness: the instant is the kill's (xp-share.js passes sc.atMs).
 // ============================================================
 
@@ -33,3 +36,6 @@ export function xpMultFor(sides, windowsOf) {
     return hit ? pmAt(hit[1], atMs) / 1000 : 1;
   };
 }
+
+/** THE PER-HERO RARE FIND HOOK (hunt-rewards.js `ctx.findMultOf(hero, atMs)`): the same read over each member's ground weekend windows. */
+export const findMultFor = xpMultFor;

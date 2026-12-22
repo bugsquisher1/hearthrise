@@ -15,6 +15,7 @@
 //   p(rarity) = chanceOf(its hours, the ground's reference kills a head an hour) / heroes at the kill
 //               x depthRarePm (x1 at depth 1 to x2 at depth 20)
 //               x (1000 + luckPm) / 1000 (the hero's company flame, 21 section 1.2: after depth, before pity)
+//               x a ground weekend's dial at the kill's own time (src/core/live-events.js findMultFor; 1 with none on)
 //               x the small company's share of a whole monster (danger.js wholePullPay, S-125: 1 for a four)
 //   then pity, one draw: a hit ends the kill's roll for that hero, a miss counts toward the next. THE ONE PITY (designer, lane/designer-pity,
 //   2026-11-26; 12-targets 8.6) is personal loot's (src/core/personal-loot.js pityChance / pityAfter, PERSONAL_LOOT): it counts the FINDS
@@ -148,11 +149,13 @@ function basesOf(ground) {
  * ONE HERO'S ROLL ON ONE KILL. `tr` is the swing's roll (traitSwing): { ground, step, depth, rarePm, kills, hours?, luckPm, pity, found }.
  * `key` the hero's member key, `unit` its unit id, `n` the heroes at the kill, `rng` the hero's own stream, `atMs` the kill's instant and
  * `kill` the dead monster's unit id (the kill that made the piece), `worn` the hero's equipment (the base's kind, step 5), `whole` the share a
- * small company's whole monster pays (danger.js wholePullPay, S-125; 1 for a four). Pushes a piece
+ * small company's whole monster pays (danger.js wholePullPay, S-125; 1 for a four), `event` a ground weekend's dial then (1 with none on). THE
+ * EVENT NEVER ENTERS THE CARRY: every roll is likelier by the dial and no more, and a miss owes what it owes with no event, so pity stays
+ * under the server's step a kill (hr_trait_pieces_land pity_over). Pushes a piece
  * onto tr.found and answers it, or null. Pity is held in tr.pity[key][rarity] (the server's carry, hero_pity: read in, written back after
  * the window), in PITY_UNIT parts of the finds owed (src/data/party.js).
  */
-export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn, company, whole = 1) {
+export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn, company, whole = 1, event = 1) {
   if (!tr || !(n >= 1)) return null;
   const luck = (tr.luckPm && Number.isFinite(tr.luckPm[key]) && tr.luckPm[key] > 0) ? tr.luckPm[key] : 0;
   const pity = tr.pity[key] || (tr.pity[key] = {});
@@ -163,7 +166,7 @@ export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn, company, wh
     const p = ((chanceOf(hours, tr.kills) || 0) / n) * (tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole;
     const owed = Number.isSafeInteger(pity[rarity]) && pity[rarity] > 0 ? pity[rarity] : 0;
     const on = tr.pityOn[rarity] === true;
-    const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p));
+    const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p)) * event;
     pity[rarity] = on ? pityAfter(owed, p, hit) : 0;
     if (!hit) continue;
     const piece = makePiece(rarity, tr.ground, tr.step, tr.depth, luck, rng, tr.cells, tr.slots[rarity], tr.bases, worn, tr.baseFit, company);

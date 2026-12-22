@@ -88,6 +88,8 @@ export const SERVER_WORDS = {
   'Havora Mossback is at the Mill Pond until {when}': 'Havora Mossback jest przy Młyńskim Stawie do: {when}',
   'Havora Hearthrise over. Next: {when}': 'Koniec Havora Hearthrise. Następne: {when}',
   'Havora Mossback went back up the brook. Next: {when}': 'Havora Mossback wraca w górę potoku. Następnym razem: {when}',
+  'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': 'Havora Weekend: {ground}. +{pct}% szansy na Rzadkie przedmioty. Koniec: {when}',
+  'Havora {ground} Weekend over': 'Havora Koniec weekendu: {ground}',
   '{day} at {time} UTC': '{day}, godz. {time} UTC',
   '{day} {n} {month} at {time} UTC': '{day}, {n} {month}, godz. {time} UTC',
   'Preset #': 'Zestaw #',

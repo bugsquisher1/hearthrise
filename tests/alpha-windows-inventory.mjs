@@ -375,6 +375,13 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
           await page.waitForTimeout(300);
           if (!(await page.$('[data-hs-win="inventory"]')) || await page.$('.iv-item.is-on')) fails.push('AW-141 Escape does not close Item Details alone' + at);
         }
+        /* the press with the keys goes with what it shut (a Reroll taken closed the whole Inventory on Escape, 2026-12-22): the next Escape is still Item Details' */
+        if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="weapon"]') && await press('.iv-item.is-on [data-hs-act="it-slot"]') && await press('[data-hs-win="inventory"] .iv-slot > .is-close')) {
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(300);
+          if (!(await page.$('[data-hs-win="inventory"]'))) { fails.push('AW-141 Escape after a slot\'s list was shut closes the Inventory' + at); await ctx.close(); continue; }
+          if (await page.$('.iv-item.is-on')) fails.push('AW-141 Escape after a slot\'s list was shut leaves Item Details open' + at);
+        }
         if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="helmet"]')) {
           const d = await read();
           if (!d.list) fails.push('AW-141 a slot\'s list does not stand over the bag' + at + ': ' + JSON.stringify(d));
@@ -386,6 +393,17 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
           const k = await read();
           if (!k.picked) fails.push('AW-141 a picked stack does not show its press' + at + ': ' + JSON.stringify(k));
           still(k, 'a pick');
+        }
+        /* with no room beside it Item Details covers the Inventory: the list it opens must still take a press (a Reroll opened under it, 2026-12-22) */
+        if (viewport.width === 1366) {
+          await page.keyboard.press('Escape');
+          await page.setViewportSize({ width: 1024, height: 768 });
+          await page.waitForTimeout(500);
+          if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="weapon"]')) {
+            if (!(await page.$('.iv-item.is-on.is-over'))) fails.push('AW-141 CONTROL: Item Details does not cover the Inventory at 1024x768, so this proves nothing');
+            if (await press('.iv-item.is-on [data-hs-act="it-slot"]')) await press('[data-hs-win="inventory"] .iv-slot > .is-close');
+          }
+          await page.setViewportSize(viewport);
         }
         if (shots) await shot(page, 'iron-hunt-inventory-' + viewport.width + 'x' + viewport.height);
         if (errors.length) fails.push('AW-141 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -1172,6 +1190,9 @@ const MUTANTS = [
   ['AW-141 the window keeps its six rows whatever the room (P0-2)', 'src/shell/windows/inventory/iron.js', "  const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';", "  const want = 'full';"],
   ['AW-141 a slot\'s list sizes the window (P1-3)', 'src/styles/iron-inventory.css', 'box-sizing: border-box; height: 0;', 'box-sizing: border-box;'],
   ['AW-141 the bag leaves its Rares out', 'src/shell/windows/inventory/iron.js', "on = st.group === 'all' || st.group === 'gear';", 'on = false;'],
+  ['AW-141 the keys are lost with the press that closed a list', 'src/shell/windows/inventory/iron.js', "if (held && (!root.contains(at)", "if (false && (!root.contains(at)"],
+  ['AW-141 a list\'s X shuts Item Details too', 'src/shell/windows/inventory/item-acts.js', "if (sc.slot && el.matches('.is-close')) return false;", ''],
+  ['AW-141 a covering Item Details hides the list it opened', 'src/styles/iron-inventory.css', '.iv-item.is-under { visibility: hidden; }', '.iv-item.is-under { visibility: visible; }'],
   ['AW-141 Apply Loot Rules is offered in a hunt (P2-15)', 'src/shell/windows/inventory/grid.js', 'gone = iron ? !!(h && !h.ended) : unplanned;', 'gone = unplanned;'],
   ['AW-32b the item menu says Sell twice', 'src/shell/windows/inventory/menu.js', "h += item('m-sell', tw('controls.sell_now'),", "h += item('m-sell', t('controls.sell'),"],
   /* UI audit 2026-11-18 #4: Storage's two containers side by side */

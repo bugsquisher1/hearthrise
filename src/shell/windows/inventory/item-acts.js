@@ -58,6 +58,7 @@ export function actItem(ctx, action, ev, el, repaint) {
   if (action === 'piece-open') { const was = sc.piece === el.getAttribute('data-piece'); open(sc, was ? {} : { piece: el.getAttribute('data-piece') }); repaint(); return true; }
   if (action === 'slot') {
     const s = el.getAttribute('data-slot');
+    if (sc.slot && el.matches('.is-close')) return false;   // the list's own X: Item Details stays, as it does on Escape
     if (!st.eq[s] || sc.slot) { shut(sc); return false; }
     open(sc, sc.worn === s ? {} : { worn: s }); repaint();
     return true;
@@ -76,9 +77,13 @@ export function actItem(ctx, action, ev, el, repaint) {
     case 'it-unequip': D.wear(st, repaint, sub.slot, null, 'item'); return true;
     case 'it-slot': Object.assign(sc, { slot: el.getAttribute('data-slot'), msg: '', msgAt: null }); repaint(); return true;
     case 'it-market': offerForSale(ctx, sub.piece ? sub.piece.id : sub.id, sub.piece ? 'pieces' : 'bag'); return true;
-    case 'it-store': depositRare(st, sub, send); return true;
-    case 'it-reroll': sc.slot = sub.slot || pieceSlotOf(sub.piece); sc.reroll = null; return actReroll(st, 'reroll-piece', asEl({ 'data-piece': sub.piece.id }), repaint, send);
+    case 'it-reroll':
+      sc.slot = sub.slot || pieceSlotOf(sub.piece); sc.reroll = null;
+      actReroll(st, 'reroll-piece', asEl({ 'data-piece': sub.piece.id }), repaint, send);
+      if (sc.reroll) sc.reroll.item = true;
+      return true;
     case 'it-carry': sc.slot = pieceSlotOf(sub.piece); return actCarry(st, 'carry-piece', asEl({ 'data-piece': sub.piece.id }), repaint, send);
+    case 'it-store': depositRare(st, sub, send); return true;
     case 'it-sell': sell(st, sub, repaint); return true;
     case 'it-ask': ask(st, sub, el); repaint(); return true;
     case 'it-no': sc.ask = null; repaint(); return true;

@@ -196,6 +196,9 @@
 :root[data-ui="iron"] .iv-over > .ik-cell { position: absolute; top: 0; right: calc(2 * var(--m-ap)); z-index: 1; }
 :root[data-ui="iron"] .iv-adv { z-index: 3; }
 :root[data-ui="iron"] .iv .hw-slotline { margin: 0; padding: 0; border: 0; }
+/* a Reroll open stands alone: the slot's other pieces come back when it closes */
+:root[data-ui="iron"] .iv .hw-slotline:has(.hw-reroll-host:not([hidden])) > :not(.hw-reroll-host) { display: none; }
+:root[data-ui="iron"] .iv > .iv-item.is-under { visibility: hidden; }
 :root[data-ui="iron"] .iv :is(.hw-slothead, .hw-ledger-head.is-on) { margin: 0 calc(16 * var(--m-ap)) calc(2 * var(--m-ap)) 0; font: 700 var(--t-micro)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); border: 0; background: none; text-transform: none; }
 :root[data-ui="iron"] .iv :is(.hw-worn.is-on, .hw-fit) { border: 0; box-shadow: inset 0 1px 0 var(--k-rule-dark); min-height: calc(20 * var(--m-ap)); }
 :root[data-ui="iron"] .iv :is(.hw-worn-name, .hw-fit-name > b) { font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--k-value); }

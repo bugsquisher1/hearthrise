@@ -40,7 +40,7 @@ import { selectedIds } from './selection.js';
 import { standHtml, patchStand } from './stand.js';
 import { sumsHtml, patchSums } from './iron-sums.js';
 import { itemHtml, patchItem, gemOf, pieceGem } from './iron-item.js';
-import { rareShown } from './item-facts.js';
+import { rareShown, subjectOf } from './item-facts.js';
 import { IRON_CATS, groupCounts, junkIds } from './iron-kinds.js';
 import { rareSlotHtml, patchRareSlot } from './rare-slot.js';
 export { actStoreRow } from './store-row.js';
@@ -153,7 +153,16 @@ function patchFoot(root, st, ctx, overWords) {
 
 /** Paint everything from the server's sections. `overWords`: index.js overBagWords. */
 export function patchIronBag(root, st, ctx, overWords) {
+  const doc = root.ownerDocument, held = root.contains(doc.activeElement);
+  paintBag(root, st, ctx, overWords);
+  /* the press that had the keys is gone or off (a sale, a Trait taken): the Inventory takes them, so the next Escape is still this window's */
+  const at = doc.activeElement;
+  if (held && (!root.contains(at) || at.disabled || !at.getClientRects().length || at.closest('.iv-item.is-under'))) root.focus({ preventScroll: true });
+}
+function paintBag(root, st, ctx, overWords) {
   const { sc } = st, rare = rareShown(st);
+  /* Reroll pressed in Item Details goes with the item: the Inventory closed and opened again shows neither */
+  if (sc.reroll && sc.reroll.item && !subjectOf(st)) Object.assign(sc, { reroll: null, slot: null });
   /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */
   cls(root, 'is-folded', !!ctx.wm && ctx.wm.sizeOf('inventory') !== null && ctx.wm.sizeOf('inventory').w < FOLDED_BELOW);
   patchTabs(root, st, ctx, rare);
@@ -170,6 +179,9 @@ export function patchIronBag(root, st, ctx, overWords) {
   attr(line.querySelector('.ik-cell'), 'data-slot', sc.slot || null);
   cls(root.querySelector('.iv-cache'), 'is-on', !!sc.cache);
   patchItem(root, st, ctx);
+  /* with no room beside the Inventory Item Details covers it: what it opened there (a slot's list, Reroll, a cache) is shown, and it comes back after */
+  const pane = root.querySelector('.iv-item');
+  cls(pane, 'is-under', pane.classList.contains('is-over') && !!(sc.slot || sc.cache));
   patchTools(root, st, ctx);
   /* one stack picked is the panel's: the selection's own line stands from two */
   cls(root.querySelector('.hw-bulk'), 'is-on', sc.tab === 'bag' && selectedIds(sc, st.items).length > 1);

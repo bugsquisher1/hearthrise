@@ -145,13 +145,6 @@ function heroesHtml(st, rows, wide, slim) {
 
 /* ── the window ── */
 export function patchItem(root, st, ctx) {
-  const pane = root.querySelector('.iv-item'), doc = root.ownerDocument, held = pane.contains(doc.activeElement);
-  fill(root, st, ctx);
-  /* the press that had the keys is gone or off: the Inventory takes them, so the next Escape is still this window's */
-  const at = doc.activeElement;
-  if (held && (!pane.contains(at) || at.disabled || !pane.classList.contains('is-on'))) root.focus({ preventScroll: true });
-}
-function fill(root, st, ctx) {
   settleNext(st);
   const { sc } = st, pane = root.querySelector('.iv-item'), found = subjectOf(st), sub = found && Object.assign({ itemLevel: null, unmet: null }, found);
   cls(pane, 'is-on', !!sub);

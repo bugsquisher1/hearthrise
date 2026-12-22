@@ -46,7 +46,7 @@
 :root[data-ui="iron"] .is-iron .hw-fold-go { min-height: 0; padding: calc(2 * var(--m-ap)) 0; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--k-meta); text-align: center; }
 :root[data-ui="iron"] .is-iron .hw-fold-go:hover { background: none; color: var(--k-label); }
 
-/* ── THE MAP: the region's plaques stand on the chart; the chart is ink on parchment, tacked into a bronze-edged panel ── */
+/* ── THE MAP (hunt-map.js): the region tabs stand on the frame; the drawn land is one px a px, every picture on it at the zoom's whole scale (--hmap-s) ── */
 :root[data-ui="iron"] .hmap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .hmap-tabs { position: relative; z-index: 1; display: flex; gap: var(--m-ap); align-items: flex-end; padding-left: calc(4 * var(--m-ap)); margin-bottom: calc(-1 * var(--m-ap)); }
 :root[data-ui="iron"] .hmap-tab { padding: 0 calc(4 * var(--m-ap)) var(--m-ap); border: calc(4 * var(--m-ap)) solid transparent; border-bottom-width: 0; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch;
@@ -54,59 +54,51 @@
 :root[data-ui="iron"] .hmap-tab:hover { color: var(--k-tab-on); }
 :root[data-ui="iron"] .hmap-tab.is-on { border-image-source: url('../../assets/ui/iron/kit/panel-sel.png'); color: var(--k-tab-on); }
 :root[data-ui="iron"] .hmap-frame { position: relative; flex: 1; min-height: 0; }
-:root[data-ui="iron"] .hmap-sheet { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; background: var(--k-paper) url('../../assets/ui/iron/map/paper.png'); }
+:root[data-ui="iron"] .hmap-map { position: absolute; inset: 0; overflow: hidden; background: var(--k-paper) url('../../assets/ui/iron/map/paper.png'); }
+:root[data-ui="iron"] .hmap-sheet { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; }
 :root[data-ui="iron"] .hmap-sheet.is-dragging { cursor: grabbing; }
-/* the sheet: the 520 x 430 unit chart inside a 24 unit margin (hunt-chart.js PAD), its edge four rings deep */
-:root[data-ui="iron"] .hmap-chart { --hmap-pad: 24; position: absolute; left: 0; top: 0; width: calc(568 * var(--m-ap)); height: calc(478 * var(--m-ap)); background: var(--k-paper) url('../../assets/ui/iron/map/paper.png');
-  box-shadow: inset 0 0 0 1px var(--k-bronze-d), inset 0 0 0 2px var(--k-paper-e1), inset 0 0 0 3px var(--k-paper-e2), inset 0 0 0 4px var(--k-paper-e3); transition: transform .25s ease-out; }
-:root[data-ui="iron"] .hmap-sheet.is-dragging .hmap-chart { transition: none; }
-@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .hmap-chart { transition: none; } }
-:root[data-ui="iron"] .hmap-art { position: absolute; left: calc(var(--hmap-pad) * var(--m-ap)); top: calc(var(--hmap-pad) * var(--m-ap)); width: calc(520 * var(--m-ap)); height: calc(430 * var(--m-ap)); image-rendering: pixelated; user-select: none; pointer-events: none; }
-:root[data-ui="iron"] .hmap-art[hidden] { display: none; }
-:root[data-ui="iron"] :is(.hmap-pins, .hmap-marks) { position: absolute; left: calc(var(--hmap-pad) * var(--m-ap)); top: calc(var(--hmap-pad) * var(--m-ap)); width: 0; height: 0; }
-:root[data-ui="iron"] .hmap-marks { pointer-events: none; }
-:root[data-ui="iron"] .hmap-mark { position: absolute; left: calc(var(--pin-x) * var(--m-ap)); top: calc(var(--pin-y) * var(--m-ap)); transform: translate(-50%, -50%); white-space: nowrap; font: italic 600 var(--t-micro)/1 var(--f-ui); color: var(--k-map-mark); }
-:root[data-ui="iron"] .hmap-mark[data-anchor="start"] { transform: translate(0, -50%); }
-:root[data-ui="iron"] .hmap-mark[data-anchor="end"] { transform: translate(-100%, -50%); }
-:root[data-ui="iron"] .hmap-mark[data-ink="water"] { color: var(--k-map-water); }
-/* a tack in each corner of the frame, over the paper */
+:root[data-ui="iron"] .hmap-chart { position: absolute; left: 0; top: 0; }
+:root[data-ui="iron"] :is(.hmap-art, .hmap-names) { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+:root[data-ui="iron"] .hmap-map canvas { image-rendering: pixelated; pointer-events: none; }
+/* the land's own names, set along its rivers and ridges: a pale edge of paper lifts the ink off the drawing */
+:root[data-ui="iron"] .hmap-names { overflow: visible; }
+:root[data-ui="iron"] .hmap-names text { fill: var(--m-ink-2); stroke: var(--k-paper); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; }
+:root[data-ui="iron"] .hmap-names .is-water { fill: var(--k-map-water); font: italic 500 var(--t-small)/1 var(--f-ui); letter-spacing: .04em; }
+:root[data-ui="iron"] .hmap-names .is-way { font: italic 500 var(--t-micro)/1 var(--f-ui); letter-spacing: .02em; }
+:root[data-ui="iron"] .hmap-names .is-town { fill: var(--m-ink); font: 700 var(--t-body)/1 var(--f-display); letter-spacing: .06em; }
+/* a ground: its drawing, its name where the map found room for it, the ring of the pick and the pennant of the next hunt */
+:root[data-ui="iron"] .hmap-pin { position: absolute; width: 0; height: 0; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+:root[data-ui="iron"] .hmap-pin > * { position: absolute; }
+:root[data-ui="iron"] .hmap-hit { left: calc(-26px * var(--hmap-s)); top: calc(-20px * var(--hmap-s)); width: calc(52px * var(--hmap-s)); height: calc(41px * var(--hmap-s)); }
+:root[data-ui="iron"] .hmap-ring { left: calc(-36px * var(--hmap-s)); top: calc(-29px * var(--hmap-s)); width: calc(72px * var(--hmap-s)); height: calc(56px * var(--hmap-s)); }
+:root[data-ui="iron"] .hmap-flag { left: calc(15px * var(--hmap-s)); top: calc(-30px * var(--hmap-s)); width: calc(13px * var(--hmap-s)); height: calc(17px * var(--hmap-s)); }
+:root[data-ui="iron"] :is(.hmap-pin:not(.is-picked) > .hmap-ring, .hmap-pin:not(.is-next) > .hmap-flag) { display: none; }
+:root[data-ui="iron"] .hmap-name { z-index: 2; padding: 0 5px; white-space: nowrap; font: 700 var(--t-small)/1.15 var(--f-label); letter-spacing: .02em; color: var(--m-ink);
+  text-shadow: 1px 1px 0 var(--k-paper), -1px -1px 0 var(--k-paper), 1px -1px 0 var(--k-paper), -1px 1px 0 var(--k-paper), 2px 0 0 var(--k-paper), -2px 0 0 var(--k-paper), 0 0 3px var(--k-paper), 0 0 5px var(--k-paper); }
+:root[data-ui="iron"] .is-far:not(.is-large) .hmap-name { padding: 0 4px; font-size: var(--t-micro); letter-spacing: 0; }
+:root[data-ui="iron"] .hmap-pin[data-ink="above"] .hmap-name { color: var(--k-hp-1); }
+:root[data-ui="iron"] .hmap-pin[data-ink="out"] .hmap-name { color: var(--k-mk-page-lo); }
+:root[data-ui="iron"] .hmap-pin:is(:hover, :focus-visible) .hmap-name { color: var(--k-mk-plate-ink); text-decoration: underline; text-underline-offset: 2px; }
+:root[data-ui="iron"] .hmap-pin.is-picked { z-index: 2; }
+:root[data-ui="iron"] .hmap-pin.is-picked .hmap-name { background: var(--k-map-wax); color: var(--k-map-slip); text-shadow: none; box-shadow: 0 0 0 2px var(--k-mk-hide-3); }
+:root[data-ui="iron"] .hmap-pin:focus-visible { outline: none; }
+:root[data-ui="iron"] .hmap-pin:focus-visible .hmap-name { outline: 2px solid var(--k-map-wax); outline-offset: 2px; }
+:root[data-ui="iron"] .hmap-name > .hmap-seal { display: inline-block; width: 11px; height: 13px; margin-right: 4px; vertical-align: -2px; }
+/* the zoom: two plates in the paper's corner */
+:root[data-ui="iron"] .hmap-zoom { position: absolute; z-index: 4; right: 26px; bottom: 8px; display: flex; }
+:root[data-ui="iron"] .hmap-zoom > button { position: relative; width: 28px; height: 26px; padding: 0; border: 0; background: var(--k-mk-front); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-bronze-dd); cursor: pointer; }
+:root[data-ui="iron"] .hmap-zoom > button + button { margin-left: -2px; }
+:root[data-ui="iron"] .hmap-zoom > button:is(:hover, :focus-visible):not(:disabled) { outline: none; box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-bronze); }
+:root[data-ui="iron"] .hmap-zoom > button:disabled { opacity: .45; cursor: default; }
+:root[data-ui="iron"] .hmap-zoom > button::before, :root[data-ui="iron"] .hmap-zoom > .is-in::after { content: ''; position: absolute; background: var(--k-ink); }
+:root[data-ui="iron"] .hmap-zoom > button::before { left: 9px; top: 12px; width: 10px; height: 2px; }
+:root[data-ui="iron"] .hmap-zoom > .is-in::after { left: 13px; top: 8px; width: 2px; height: 10px; }
 :root[data-ui="iron"] .hmap-tack { position: absolute; z-index: 3; width: calc(6 * var(--m-ap)); height: calc(6 * var(--m-ap)); pointer-events: none; image-rendering: pixelated; background: url('../../assets/ui/iron/map/tack.png') 0 0 / 100% 100%; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .hmap-tack:nth-of-type(even) { left: auto; right: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .hmap-tack:nth-of-type(n+3) { top: auto; bottom: calc(3 * var(--m-ap)); }
-/* a seal: the ground's own creature stamped in ink on bone, ringed ink, bone, ink */
-:root[data-ui="iron"] .hmap-pin { position: absolute; left: calc((var(--pin-x) - 11) * var(--m-ap)); top: calc((var(--pin-y) - 11) * var(--m-ap)); width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; border: 0; background: none; cursor: pointer; color: var(--k-map-ink); }
-:root[data-ui="iron"] .hmap-seal { position: absolute; inset: 0; display: grid; place-items: center; box-sizing: border-box; background: var(--k-map-bone);
-  box-shadow: inset 0 0 0 var(--m-ap) var(--k-map-ink), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-map-bone), inset 0 0 0 calc(3 * var(--m-ap)) var(--k-map-ink); }
-:root[data-ui="iron"] .hmap-seal img { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
-:root[data-ui="iron"] .hmap-label { position: absolute; padding: 0 calc(1.5 * var(--m-ap)); white-space: nowrap; background: color-mix(in srgb, var(--k-paper) 85%, transparent); }
-:root[data-ui="iron"] .hmap-pin[data-anchor="middle"] .hmap-label { left: 50%; top: calc(23 * var(--m-ap)); transform: translateX(-50%); text-align: center; }
-:root[data-ui="iron"] .hmap-pin[data-anchor="start"] .hmap-label { left: calc(24 * var(--m-ap)); top: 50%; transform: translateY(-50%); }
-:root[data-ui="iron"] .hmap-pin[data-anchor="end"] .hmap-label { right: calc(24 * var(--m-ap)); top: 50%; transform: translateY(-50%); text-align: right; }
-:root[data-ui="iron"] .hmap-name { display: block; font: 700 var(--t-small)/1.05 var(--f-label); letter-spacing: .02em; color: var(--k-map-ink); }
-:root[data-ui="iron"] .hmap-pin[data-ink="above"]:not(.is-picked, :hover, :focus-visible) :is(.hmap-seal, .hmap-name) { opacity: .62; }
-:root[data-ui="iron"] .hmap-pin[data-ink="out"]:not(.is-picked, :hover, :focus-visible) :is(.hmap-seal, .hmap-name) { opacity: .5; }
-:root[data-ui="iron"] .hmap-pin:hover { z-index: 1; }
-:root[data-ui="iron"] .hmap-pin.is-picked { z-index: 2; }
-:root[data-ui="iron"] .hmap-pin.is-picked .hmap-seal { background: var(--k-map-slip); box-shadow: 0 0 0 var(--m-ap) var(--k-map-wax), inset 0 0 0 var(--m-ap) var(--k-map-slip), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-map-ink); }
-:root[data-ui="iron"] .hmap-pin.is-picked .hmap-label { background: var(--k-map-slip); box-shadow: 0 1px 0 var(--k-map-wax); }
-:root[data-ui="iron"] .hmap-pin.is-picked .hmap-name { color: var(--k-map-wax); }
-:root[data-ui="iron"] .hmap-pin.is-next .hmap-seal::after { content: ''; position: absolute; right: calc(-2 * var(--m-ap)); top: calc(-2 * var(--m-ap)); width: calc(6 * var(--m-ap)); height: calc(6 * var(--m-ap)); background: var(--k-map-wax);
-  box-shadow: inset 0 0 0 var(--m-ap) var(--k-map-wax), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-map-slip); }
-:root[data-ui="iron"] .hmap-pin:focus-visible { outline: none; }
-:root[data-ui="iron"] .hmap-pin:focus-visible .hmap-seal { outline: var(--m-ap) solid var(--k-map-wax); outline-offset: var(--m-ap); }
-:root[data-ui="iron"] .hmap-legend { display: flex; flex-wrap: wrap; gap: 0 calc(7 * var(--m-ap)); margin: 0; padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)) 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-meta); }
-/* a region with no chart yet (hunt-chart.js blankNameOf): the bare paper, the ground's name set in the map's ink over Uncharted, and no legend */
-:root[data-ui="iron"] .hmap.is-blank :is(.hmap-chart, .hmap-legend) { display: none; }
-:root[data-ui="iron"] .hmap.is-blank .hmap-sheet { cursor: default; }
-:root[data-ui="iron"] .hmap-blank { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(3 * var(--m-ap)); margin: 0; pointer-events: none; text-align: center; }
-:root[data-ui="iron"] .hmap-blank[hidden] { display: none; }
-:root[data-ui="iron"] .hmap-blank-name { font: 700 var(--t-h1)/1.1 var(--f-display); letter-spacing: .04em; color: var(--k-map-ink); }
-:root[data-ui="iron"] .hmap-blank-note { padding-top: calc(3 * var(--m-ap)); border-top: var(--m-ap) solid var(--k-map-mark); font: italic 600 var(--t-small)/1 var(--f-ui); letter-spacing: .04em; color: var(--k-map-mark); }
+:root[data-ui="iron"] .hmap-legend { display: flex; flex-wrap: wrap; gap: 0 calc(6 * var(--m-ap)); margin: 0; padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)) 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .04em; color: var(--k-meta); }
 :root[data-ui="iron"] .hmap-key { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); white-space: nowrap; }
-:root[data-ui="iron"] .hmap-key::before { content: ''; box-sizing: border-box; width: calc(5 * var(--m-ap)); height: calc(5 * var(--m-ap)); background: var(--k-map-bone); border: var(--m-ap) solid var(--k-map-ink); }
-:root[data-ui="iron"] .hmap-key.is-above::before { opacity: .62; }
-:root[data-ui="iron"] .hmap-key.is-out::before { opacity: .4; }
-:root[data-ui="iron"] .hmap-key.is-next::before { background: var(--k-map-wax); border-color: var(--k-map-slip); }
+:root[data-ui="iron"] .hmap-key > canvas { flex: none; image-rendering: pixelated; }
 
 /* ── THE PARTY STRIP: four places, each hero's face, Level and Stamina against the picked ground ── */
 :root[data-ui="iron"] .is-iron .hi-party { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 0; padding: 0; list-style: none; }

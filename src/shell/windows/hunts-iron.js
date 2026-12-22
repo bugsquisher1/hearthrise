@@ -109,7 +109,7 @@ export function patchGrounds(root, ctx, sc, v) {
     },
   });
   patchParty(root.querySelector('.hi-party'), ctx, list.find((r) => r.hunt === sc.pick) || null);
-  patchChart(root, sc, list, level, next);
+  patchChart(root, cs, sc, { list, level, next, bests: v.bests });
 }
 
 /**

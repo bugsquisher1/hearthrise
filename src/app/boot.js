@@ -55,7 +55,7 @@ import { mountLauncherNames } from '../shell/launcher-names.js';
 import { connection, mountConnectionLine } from '../net/connection.js';
 import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
-import { mountDevicePx } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT } from '../render/ui-skin.js';
+import { mountDevicePx } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 import { say, pageLang } from '../data/lang.js';
 import { keepTrying } from '../net/retry.js';
@@ -533,7 +533,7 @@ function startApp(win) {
     else if (what === 'open-hero') openHero(slot, t.getAttribute('data-win'));
     else if (what === 'all') { if (pane && e.detail < 2) pane.shell.toggle('characters'); }
     /* the strip's Recruit (character-strip.js recruitsReady): All characters, opened, never closed by the press */
-    else if (what === 'recruit') { if (pane) pane.shell.open('characters'); }
+    else if (what === 'recruit') { if (pane) pane.shell.open(uiIron(doc) ? 'recruit' : 'characters'); }
     else if (what === 'invite-all') { if (strip && e.detail < 2) strip.invitePressed(); }
     else if (what === 'create') showCreate(slot);
   });

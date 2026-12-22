@@ -12,9 +12,12 @@
 //   iron-item.js   the picked stack's panel, over the hero's facts: the one file the approved Item Details replaces
 //   iron-sums.js   Combat and Hero          iron-kinds.js   the tabs' groups, and the junk a player still holds
 //   rare-slot.js   the first square         stand.js        the hero
-// What a press opens stands OVER the bag (a slot's line, Advanced view, a sale's question), so the window never changes size under the hand.
+// What a press opens stands OVER the bag (a slot's line, Advanced view), so the window never changes size under the hand. What the window SAYS (an
+// answer, a selection, a sale's question, a full bag) takes its room from the grid's foot and covers nothing (Tyler 2026-12-22); the job at work is
+// the hero strip's and the Work window's to say.
 // Every count, price and gate is the server's envelope (state.js); nothing here predicts one.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/early.js';
 import { IK } from '../../../render/iron-kit.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
@@ -28,7 +31,6 @@ import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { patchNeed } from './pockets.js';
 import { upgradeLineHtml } from '../../widgets/upgrade-line.js';
-import { huntLoot } from './state.js';
 import { DOLL, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, stackPieces } from './doll.js';
 import { huntPaneHtml, bulkHtml, bagToolsHtml, patchBagCells, patchGrid, patchTools, freeSpaces } from './grid.js';
 import { planCopyHtml } from './plan-copy.js';
@@ -63,22 +65,24 @@ export function ironHtml(g) {
     + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label>';
   /* what a player reaches for now and then: old junk's one sale (only while some is held), the other sorts, the bulk presses, the loot plans' run, the bag's worth, Advanced view */
   const more = '<details class="hs-more iv-more"><summary class="hh-tool">' + t('bag.iv_more') + '</summary><div class="hs-more-in ik-panel">'
-    + '<button type="button" class="hh-tool" data-hs-act="sell-junk" hidden>' + t('bag.iv_sell_junk') + '</button>' + sort + bagToolsHtml() + '<div class="iv-dispatch"><button type="button" class="hh-tool" data-hs-act="dispatch">' + tw('controls.dispatch_loot') + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="sell-junk" hidden>' + t('bag.iv_sell_junk') + '</button>' + sort
+    + '<button type="button" class="hh-tool iv-rules" data-hs-act="tab" data-tab="hunt" hidden>' + t('bag.iv_rules') + '</button>' + bagToolsHtml() + '<div class="iv-dispatch"><button type="button" class="hh-tool" data-hs-act="dispatch">' + tw('controls.dispatch_loot') + '</button>'
     + '<p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p></div>' + planCopyHtml() + weightsHtml()
     + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + tw('satchel.advanced_view') + '</label></div></details>';
   return '<div class="iv-body"><section class="iv-left">' + IK.sec(t('bag.iv_equipment'))
     + '<div class="iv-set"><div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + standHtml() + DOLL.map(slot).join('') + '</div>'
     + '<div class="iv-col">' + sumsHtml() + upgradeLineHtml() + itemHtml() + '</div></div></section>'
-    + '<section class="iv-right">' + tabs + '<div class="iv-well">'
+    + '<section class="iv-right">' + tabs + '<div class="iv-view"><div class="iv-page" hidden>' + IK.sec('')
+    + '<button type="button" class="hh-tool is-link" data-hs-act="tab" data-tab="bag">' + t('bag.iv_back') + '</button></div><div class="iv-well">'
     + '<section class="hw-pane" data-pane="bag" data-hs-act="grid"><div class="iv-cells ik-grid" style="--ik-cols:' + COLS + '">' + rareSlotHtml()
     + '<ul class="hw-pockets" role="listbox" aria-label="' + t('satchel.bag') + '" aria-multiselectable="true"></ul></div><p class="hh-empty hw-none"></p>' + elsewhereHtml() + '</section>'
     + huntPaneHtml() + ringPaneHtml() + '</div>'
     + '<div class="iv-over iv-slot ik-panel">' + CLOSE('slot') + slotLineHtml() + '</div>'
     + '<div class="iv-over iv-cache ik-panel">' + CLOSE('item-close') + cacheLineHtml() + '</div>'
     + '<div class="iv-over iv-adv ik-panel">' + CLOSE('advanced-close') + advancedHtml() + '</div>'
-    + '<div class="iv-says"><p class="hw-why hw-over"></p>' + bulkHtml(true) + '</div></section></div>'
+    + '<div class="iv-says">' + IK.btn(t('early.cb_owed'), { act: 'cache-owed', primary: true, attrs: { hidden: true } }) + '<p class="hw-why hw-over"></p>' + bulkHtml(true) + '</div></div></section></div>'
     + '<div class="iv-foot"><i class="iv-coin" aria-hidden="true"></i><b class="hw-gold ik-gold"></b>' + IK.vdiv() + '<span class="hw-captext"></span>' + IK.vdiv()
-    + page('hunt', t('bag.iv_this_hunt')) + page('ring', t('bag.ring_tab')) + more
+    + page('hunt', t('bag.iv_hunt_loot')) + page('ring', t('bag.ring_tab')) + more
     + IK.search({ placeholder: t('satchel.search_items'), label: t('satchel.search_items'), attrs: { 'data-hs-act': 'search', class: 'hw-q' } })
     + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + '</div>'
     + storeRowHtml() + carryHtml();
@@ -121,6 +125,15 @@ function patchCells(root, st, ctx, rare) {
   text(none, !empty ? '' : st.sc.query ? t('satchel.no_matches') : st.group === 'all' ? t('satchel.bag_empty') : t('bag.iv_no_kind', { kind: label }));
 }
 
+const hunting = (st) => { const h = huntOf(st.cs); return !!h && !h.ended; };
+
+/* The hunt's page is left when its hunt starts or ends under it: what it lists is another thing then */
+function leavePage(st) {
+  const { sc } = st, out = hunting(st);
+  if (sc.tab === 'hunt' && sc.pageOut !== undefined && sc.pageOut !== out) sc.tab = 'bag';
+  sc.pageOut = sc.tab === 'hunt' ? out : undefined;
+}
+
 /* The tabs with their counts, the two other pages (each shown while there is something on it), and which stands. */
 function patchTabs(root, st, ctx, rare) {
   const n = groupCounts(st.items), { sc } = st;
@@ -129,9 +142,16 @@ function patchTabs(root, st, ctx, rare) {
     text(b.querySelector('.ik-n'), whole(n[id] + (id === 'all' || id === 'gear' ? rare.all : 0)));
     attr(b, 'aria-selected', String(on));
   }
-  const h = huntOf(st.cs);
-  prop(root.querySelector('.hw-tab[data-tab="hunt"]'), 'hidden', !(h && !h.ended) && !(huntLoot(st.cs) || []).length);
+  /* what a hunt is bringing in is a hunt's page; in town the same rows are the loot rules, behind More (Tyler 2026-12-22: "clicking 'this hunt' in
+     town is confusing") */
+  const out = hunting(st);
+  prop(root.querySelector('.hw-tab[data-tab="hunt"]'), 'hidden', !out);
+  prop(root.querySelector('.iv-rules'), 'hidden', out);
   patchRing(root, st, ctx.doc, ctx.glyphs);
+  /* a page over the bag says which it is and leads back */
+  const head = root.querySelector('.iv-page');
+  prop(head, 'hidden', sc.tab === 'bag');
+  text(head.querySelector('.ik-sec'), sc.tab === 'ring' ? t('bag.ring_tab') : sc.tab === 'hunt' ? t(out ? 'bag.iv_hunt_loot' : 'bag.iv_rules') : '');
   for (const b of root.querySelectorAll('.iv-foot > .hw-tab')) attr(b, 'aria-pressed', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
 }
@@ -158,6 +178,7 @@ function patchFoot(root, st, ctx, overWords) {
 /** Paint everything from the server's sections. `overWords`: index.js overBagWords. */
 export function patchIronBag(root, st, ctx, overWords) {
   const { sc } = st, rare = rareCells(st);
+  leavePage(st);
   /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */
   cls(root, 'is-folded', !!ctx.wm && ctx.wm.sizeOf('inventory') !== null && ctx.wm.sizeOf('inventory').w < FOLDED_BELOW);
   patchTabs(root, st, ctx, rare);
@@ -207,13 +228,13 @@ function extraOf(root) {
   return rowsAt.length > 1 ? (ROWS.full - ROWS.short) * (rowsAt[1] - rowsAt[0]) : 0;
 }
 
-/* MORE folds away on the next press outside it, and on the junk sale, whose question shows over the bag. One listener a window body. */
+/* MORE folds away on the next press outside it, on the junk sale, whose question shows under the bag, and on Loot Rules, whose page takes its place. One listener a window body. */
 const folding = new WeakSet();
 export function foldMore(root) {
   if (folding.has(root)) return;
   folding.add(root);
   root.addEventListener('click', (e) => {
     const more = root.querySelector('.iv-more[open]');
-    if (more && (!more.contains(e.target) || e.target.closest('[data-hs-act="sell-junk"]'))) more.open = false;
+    if (more && (!more.contains(e.target) || e.target.closest('[data-hs-act="sell-junk"], .iv-rules'))) more.open = false;
   });
 }

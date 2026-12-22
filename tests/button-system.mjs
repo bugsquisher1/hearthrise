@@ -71,7 +71,7 @@ export const CONTROLS = Object.freeze({
   // a drawn item socket pressed to show its item (the Hunt Report's Rares, the square of unopened ones)
   'm-socket': 'row',
   // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box
-  'ik-sock': 'row', 'rr-auto': 'choice',
+  'ik-sock': 'row', 'rr-auto': 'choice', 'cb-offer': 'choice',
   // the iron Character: a death's row, a dye's swatch and an outfit's or title's card
   /* the Talents window of the new interface: a rank on the stone, a talent's option, its rows, and the two worded switches */
   'it-stop': 'choice', 'it-option': 'choice', 'it-auto': 'choice', 'it-level': 'choice', 'it-way': 'row', 'it-back': 'row', 'it-more': 'choice',

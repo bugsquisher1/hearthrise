@@ -6522,6 +6522,12 @@ jobs:
         run: |
           node tests/character-iron.mjs
           node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
+      # tests/early-iron.mjs
+      - name: The early game under the new interface - recruits, Caches, the death card, Welcome Back
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/early-iron.mjs
+          node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
       # tests/heroes-iron.mjs
       - name: Heroes under the new interface - rows whole in view, one page a hero, rename asks once
         if: ${{ !cancelled() }}
@@ -6540,6 +6546,12 @@ jobs:
         run: |
           node tests/iron-market.mjs
           node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
+      # tests/iron-steady.mjs
+      - name: The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-steady.mjs
+          node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
       # tests/shop-iron.mjs
       - name: Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
         if: ${{ !cancelled() }}

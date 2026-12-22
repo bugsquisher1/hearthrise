@@ -31,7 +31,8 @@ import { tallyOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { huntGains } from '../hud-predict.js';
-import { ownPartyOut, leaveOwnParty } from '../../session/party-home.js';
+import { ownPartyOut } from '../../session/party-home.js';
+import { leaveNow } from '../return-report.js';
 import { leaveOwnWord } from './party-leave.js';
 import { ironHud } from './iron-door.js';
 import { huntReportOf } from '../../session/report-sections.js';
@@ -336,7 +337,7 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   track('leave_hunt_clicked');
   attr(btn, 'data-pending', true);
   renderHuntTopbar.patch(el, ctx);
-  const r = ownPartyOut(ctx.account, ctx.character).length > 1 ? await leaveOwnParty(ctx.account, ctx.character) : await ctx.character.leaveHunt();
+  const r = await leaveNow(ctx);
   attr(btn, 'data-pending', null);
   attr(el.querySelector('.hh-intent-msg'), 'data-lost', !r.ok && connection.state() === 'lost' ? true : null);
   text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));

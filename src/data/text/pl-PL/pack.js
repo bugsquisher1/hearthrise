@@ -6,6 +6,7 @@ import { FARM } from './farm.js';
 import { HEARTH } from './hearth.js';
 import { CARRY } from './carry.js';
 import { ROSTER } from './roster.js';
+import { EARLY } from './early.js';
 import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
 import { TALENTS } from './talents.js';
@@ -106,6 +107,7 @@ const SURFACES = {
   chatbox: CHATBOX,
   tasks: TASKS,
   roster: ROSTER,
+  early: EARLY,
   character: CHARACTER,
   sinks: SINKS,
   talents: TALENTS,

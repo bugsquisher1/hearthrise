@@ -156,6 +156,12 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Week plan step 16 + QoL 3: the party, and every open character on one screen (opened from the
      character strip's "All characters", so it takes no launcher icon). */
   Object.freeze({ id: 'hunt-party', size: 'm', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, object: 'plain' }),
+  /* RECRUIT HEROES (?ui=iron; owner-approved prototype 2026-12-22): the recruit press with each hero's weapon and name (src/shell/windows/recruit.js). Every
+     recruit door opens it under the new interface (src/shell/goto.js `recruits`); today's stands in All characters. */
+  Object.freeze({ id: 'recruit', label: 'Recruit Heroes', key: null, noShortcut: true, glyph: 'uiPeople', width: 960, object: 'ledger', launcher: false, modal: true }),
+  /* THE CACHE (?ui=iron; owner-approved prototype 2026-12-22; 1438-ground-caches.sql): a ground's sealed cache, its price and its three rewards
+     (src/shell/windows/cache.js). The bag's Open leads here under the new interface; today's panel stands under the picked line. */
+  Object.freeze({ id: 'cache', label: 'Cache', key: null, noShortcut: true, glyph: 'uiChest', width: 760, object: 'ledger', launcher: false, modal: true }),
   Object.freeze({ id: 'characters', size: 'w', label: 'Heroes', key: 'o', glyph: 'navProfile', width: 460, object: 'ledger', launcher: false }),
   /* UI audit 2026-11-18 #2, Tyler 2026-12-07: the return is ONE centred card (src/shell/windows/away.js opens it from the alert centre's away lines) */
   Object.freeze({ id: 'away', size: 'm', label: 'Offline Progress', key: null, noShortcut: true, glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }),

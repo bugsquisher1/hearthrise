@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Flatten one concept page (hud, work or hunts) into a self-contained folder for upload as an artifact.
-Usage: python3 build-dist.py hud|work|hunts|action-bar <out dir>
+"""Flatten one concept page (hud, work, hunts, early or action-bar) into a self-contained folder for upload as an artifact.
+Usage: python3 build-dist.py hud|work|hunts|early|action-bar <out dir>
 The page keeps its markup. Paths are rewritten: kit/ beside the page, repo assets under r/, concept art under a/. Sprite metadata is inlined."""
 import sys, os, re, json, shutil
 page, out = sys.argv[1], sys.argv[2]
 here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(os.path.join(here, '../../..'))
 html = open(os.path.join(here, page, 'index.html')).read()
+own = {}
+for f in re.findall(r'(?:src|href)="([\w-]+\.(?:js|css))"', html): own[f] = open(os.path.join(here, page, f)).read()
+page_html = html; html = html + '\n'.join(own.values())  # the page's own files are searched for art paths too
 kitjs = open(os.path.join(here, 'kit/hearth-kit.js')).read(); kitcss = open(os.path.join(here, 'kit/hearth-kit.css')).read()
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out + '/kit')
 def put(rel, base=repo, pre='r/'):
@@ -44,10 +47,22 @@ if page == 'action-bar':
             if os.path.exists(os.path.join(repo, 'assets/icons-bundle/' + base + p + '.png')): put('assets/icons-bundle/' + base + p + '.png')
     for f in sorted(os.listdir(os.path.join(repo, 'assets/icons-bundle/pixel/abilities'))):
         if f[:-4] in html: put('assets/icons-bundle/pixel/abilities/' + f)
+html = page_html
+for f, t in own.items(): open(os.path.join(out, f), 'w').write(t)
 html = html.replace('../kit/', 'kit/').replace("HK.boot({art:'../'})", "HK.boot({root:'r/',art:'a/'})")
 html = html.replace('<script src="kit/hearth-kit.js"></script>', '<script>window.HK_META=' + json.dumps(meta, separators=(',', ':')) + '</script>\n<script src="kit/hearth-kit.js"></script>')
 open(out + '/index.html', 'w').write(html)
 open(out + '/kit/hearth-kit.js', 'w').write(kitjs)
 open(out + '/kit/hearth-kit.css', 'w').write(kitcss.replace('../../../../assets/fonts/', '../r/assets/fonts/'))
-for f in re.findall(r'<script src="([\w-]+\.js)"></script>', html): shutil.copy(os.path.join(here, page, f), out)  # a page's own script
+if page == 'early':  # small pictures travel in one pack.js, so the upload is a short list of files
+    import base64
+    pack = {}
+    for d, _, fs in os.walk(out):
+        for f in fs:
+            q = os.path.join(d, f)
+            if f.endswith('.png') and os.path.getsize(q) < 60000:
+                pack[os.path.relpath(q, out)] = ('data:image/svg+xml' if f.endswith('.svg') else 'data:image/png') + ';base64,' + base64.b64encode(open(q, 'rb').read()).decode(); os.remove(q)
+    open(out + '/pack.js', 'w').write('window.PACK=' + json.dumps(pack, indent=0) + ';')
+    for f, a, r in [('kit/hearth-kit.js', 'i.src=src}', 'i.src=(window.PACK||{})[src]||src}'), ('index.html', "const IC=p=>ROOT+'assets/icons-bundle/'+p+'.png'", "const IC=p=>PACK['r/assets/icons-bundle/'+p+'.png']||ROOT+'assets/icons-bundle/'+p+'.png'"), ('index.html', '<script src="kit/', '<script src="pack.js"></script><script src="kit/')]:
+        t = open(os.path.join(out, f)).read(); assert a in t, a; open(os.path.join(out, f), 'w').write(t.replace(a, r, 1))
 n = sum(len(f) for _, _, f in os.walk(out)); print(page, n, 'files')

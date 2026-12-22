@@ -203,6 +203,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/report-side.js': [
     { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on Loot Kept during a hunt: the small line under the item says Deposit in Town' },
   ],
+  'src/shell/windows/report-cache.js': [
+    { cond: 'live ||', words: "if (item && live) return refusalWords('hunt_open', 'cache_open')", where: 'Open on a cache during a hunt: the small line under its name says caches open after the hunt' },
+  ],
   'src/shell/windows/training.js': [
     /* live audit 2026-12-07: Buy off on a purse short of it; the row's price line says "need N more" */
     { cond: '!!why', words: "text(row.querySelector('.tw-gear-fig'), gearPriceWords(o.price, purse))", where: 'Training Buy: the row\'s price line says how much more gold it needs, and data-off-why and the title say it on a press' },
@@ -337,6 +340,18 @@ export const REASONS = Object.freeze({
     { cond: 'v.off || w.off', words: 'text(buy, w.label);', where: 'a Rare\'s Buy: the press itself reads what the purse is short of ("Need 24,800 gold more", buyWords), and data-off-why says it on a press' },
   ],
   /* The Weighhouse under ?ui=iron: the reason stands as a row over the total, and data-off-why says it on a press */
+  /* the early game's windows under ?ui=iron */
+  'src/shell/windows/recruit.js': [
+    { cond: 'sc.pending || !o.ready', words: "'early.rc_wait', { count", where: 'a hero\'s weapons and name: the line above the heroes says at which Level they can be recruited (Recruiting… on the press while one is out)' },
+    { cond: 'sc.pending || !o || !o.ready', words: "'early.rc_wait', { count", where: 'Recruit: the same line; hidden with no offer' },
+  ],
+  'src/shell/windows/cache.js': [
+    { cond: 'sc.pending || !!kept', words: "'early.cb_got', { thing", where: 'the three rewards once one is taken: the line at the foot says which one was added' },
+    { cond: 'sc.pending || !!dead', words: "attr(b, 'data-off-why', dead || null)", where: 'Open and Keep: the foot says why (Need 140 More gp, Choose a Reward), and data-off-why says it on the press' },
+  ],
+  'src/shell/windows/death-iron.js': [
+    { cond: 'sc.pending || missing === false || !!short', words: "text(q('.dc-say'), sc.msg || (missing && why ? why : ''))", where: 'Bless: reads Blessed once the hero is, and the line under it says the gold missing' },
+  ],
   'src/shell/windows/market/iron-parts.js': [
     { cond: '!!o.off', words: "attr(b, 'data-off-why', (o.off && o.why) || null);", where: 'the sheet\'s presses: the terms over them hold the reason as a row (Untradeable, Minimum Price, Gold After), and data-off-why says it on a press' },
     { cond: '!!off', words: "t('market.no_sellers_2')", where: 'How Many and Send To: off with nobody selling, which the open listings say, or while a lost answer is out, which the terms say' },

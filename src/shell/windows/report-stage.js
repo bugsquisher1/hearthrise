@@ -36,10 +36,14 @@ import { putOn } from './inventory/piece-acts.js';
 import { huntGear, wearBlock } from '../gear-gate.js';
 import { needOf, signatureRuleOf } from '../item-lore.js';
 import { runIntent } from '../intent-words.js';
+import { asksFirst, dropAsk, holdAsks } from '../armed-ask.js';
+import { leaveNow } from '../return-report.js';
+import '../../data/text/late/early.js';
 import { skillWord } from '../training-words.js';
 import { takeSquareWish } from '../rare-square.js';
 import { IK } from '../../render/iron-kit.js';
 import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, layOf, drawSheet, drawLedge } from './report-parchment.js';
+import { actReportCache } from './report-cache.js';
 import { dressReport, cardsOf, patchSide, deathsOf, netOf, gemOf } from './report-side.js';
 
 const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
@@ -53,7 +57,7 @@ const STAGES = new WeakMap();
 const stageOf = (ctx) => {
   const key = ctx.account || ctx.character;
   let s = STAGES.get(key);
-  if (!s) { s = { pick: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, stow: [], pending: false, msg: '' }; STAGES.set(key, s); }
+  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, stow: [], box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
   return s;
 };
 const heroesOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [ctx.character]).filter((o) => !!nameOf(o)).slice(0, 4);
@@ -326,15 +330,17 @@ function patchResult(li, ctx, o, cards, newest) {
 
 /** A press on the report; true when it was the stage's. `pressed`: where across the page it landed, for the stack under it. */
 export function actStage(ctx, el, action, target, repaint, pressed = null) {
-  if (!action.startsWith('rare-')) return false;
+  if (!action.startsWith('rare-') && !action.startsWith('cache-')) return false;
   const st = stageOf(ctx), cs = ctx.character, slot = Number(target.getAttribute('data-slot'));
   const moving = st.broke !== null, pick = (id) => { if (!moving && !st.pending) { st.pick = id; st.msg = ''; repaint(); } };
   if (action === 'rare-square') { const r = target.getAttribute('data-r'); if (!moving && !st.pending) { if (r) st.kind = r; st.pick = SEAL; st.msg = ''; repaint(); } return true; }
+  if (actReportCache(ctx, st, action, target, repaint)) return true;
   if (action === 'rare-next') { pick(SEAL); return true; }
   if (action === 'rare-show') { pick(target.getAttribute('data-piece')); return true; }
   if (action === 'rare-hero') { st.hero = slot; repaint(); return true; }
   if (action === 'rare-tab') { st.tab = target.getAttribute('data-id') === 'res' ? 'res' : 'gear'; repaint(); return true; }
   if (action === 'rare-loot') { st.loot = target.getAttribute('data-it'); repaint(); return true; }
+  if (actSide(ctx, st, action, repaint)) return true;
   if (action === 'rare-on') { ctx.wm.close('hunt-summary'); return true; }
   if (action === 'rare-auto') {
     const sec = piecesOf(cs), waits = unopenedOf(cs).map((p) => p.id);
@@ -397,3 +403,13 @@ const stackAt = (canvas, lay, x) => {
   const b = canvas.getBoundingClientRect(), at = (x - b.left) / (b.width || 1) * SHEET[0];
   return lay.length ? lay.slice().sort((p, q) => Math.abs(p.cx - at) - Math.abs(q.cx - at))[0].r : null;
 };
+
+/** The return's own presses: Leave Hunt (asked first), Return to Town, Away Details. True when it was one of them. */
+function actSide(ctx, st, action, repaint) {
+  if (action === 'rare-home') { ctx.wm.close('hunt-summary'); return true; }
+  if (action === 'rare-away') { dropAsk(st); ctx.wm.open('away'); return true; }
+  if (action !== 'rare-leave') return false;
+  if (st.pending || asksFirst(st, { key: 'leave', words: t('early.wb_leave_ask') })) { repaint(); return true; }
+  runIntent(st, repaint, () => leaveNow(ctx), t('early.wb_leaving'), () => '', ctx.character);
+  return true;
+}

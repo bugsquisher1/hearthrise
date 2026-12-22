@@ -177,6 +177,8 @@ export const HUD = {
   an_close: 'Fechar o analisador de caçada',
   an_wait: 'Coletando dados…',
   an_ended: 'Caçada terminada: resumo da sessão',
+  ir_online: '{n} online',
+  ir_online_none: '— online',
   ir_party_xp: 'XP/h do grupo',
   ir_party_profit: 'Lucro/h do grupo',
   ir_xp: 'XP ganho',

@@ -26,6 +26,11 @@ export function onlineWords(n) {
   return count(n) ? t('hud.online_n', { count: n, n: whole(n) }) : t('hud.online_none');
 }
 
+/** The same, short, for the line it shares with the zoom over the dock under ?ui=iron: "214 online", "— online". Pure. */
+export function onlineShort(n) {
+  return count(n) ? t('hud.ir_online', { n: whole(n) }) : t('hud.ir_online_none');
+}
+
 /** The hover's lines, [{ id, text: "Hunting 3" }]: the heroes in all, then ONLINE_LINES in order; a line at 0 is left out; none without a breakdown. Pure. */
 export function onlineLines(by) {
   if (!by) return [];

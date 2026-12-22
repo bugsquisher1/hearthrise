@@ -385,10 +385,11 @@ async function huntCamera(browser, base) {
 }
 
 /* One slot signed in and playing `env` on a `viewport` page (stubSlots; `stand`: its town stand), the World hooked. */
-async function playOne(browser, base, viewport, env, stand) {
+async function playOne(browser, base, viewport, env, stand, iron = false) {
   const s = { env: { 0: env }, version: 1, stand: stand || null };
   const ctx = await browser.newContext({ viewport });
   const page = await ctx.newPage();
+  if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
   page.setDefaultTimeout(6000);
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -788,7 +789,11 @@ async function checks(overrides, pages = null) {
    at every zoom a press on a ground tile walks to THAT tile and a right-click on the peer names the peer; − draws
    x1 on the next frame with the hero on screen and puts { z: 1 } into the residue (one hr_put_client_state);
    the wheel steps back to x2. Reloaded with that residue the town opens at x1. A 2560 px window draws the town at
-   x2 too (no longer the wide x3). On the phone (922x423) there is no control and the screen class's x2 stays. */
+   x2 too (no longer the wide x3). On the phone (922x423) there is no control and the screen class's x2 stays.
+   IN A HUNT + COMES ALL THE WAY BACK (owner 2026-12-22, the Mill Cellar): at 2560 px the hunt opens at its own x3; − draws x1 and +
+   draws x3 again, with + off there (it stopped at x2, + off, and the hunt's own framing never came back).
+   UNDER ?ui=iron THE CONTROL HAS ONE SPOT (owner 2026-12-22, the + and − adrift in the World once the Analyzer folded): − then + on the
+   players-online line, the − at the dock's left end, in town and in a hunt at 1366x768 and 1920x1080, and folding the Analyzer moves neither. */
 const TAP_AT = { x2: [11, 12], x1: [13, 12] };   // the arrival yard, south of the stand (a new tile per zoom: the hero stands on the last)
 async function townZoom(browser, base) {
   const fails = [];
@@ -841,6 +846,54 @@ async function townZoom(browser, base) {
     const { ctx, page, errors, up } = await enter(browser, base, vp, residue || undefined);
     if (!up) fails.push('WC-8 the town did not mount (' + tag + ')');
     else if ((await zoomNow(page)) !== want) fails.push('WC-8 [' + tag + '] the town opens at x' + (await zoomNow(page)) + ', want x' + want);
+    if (errors.length) fails.push('WC-8 console errors (' + tag + '): ' + errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, errors, up } = await playOne(browser, base, { width: 2560, height: 1271 }, cellarEnv(CELLAR.start));
+    const hunt = up && await wait(page, () => { const t = window.__world.stats(); return t.kind === 'hunt' && t.scene === 'mill_cellar'; });
+    if (!hunt) fails.push('WC-8 the Mill Cellar hunt did not mount at 2560');
+    else {
+      await page.waitForTimeout(450);
+      const plusOff = () => page.evaluate(() => document.querySelector('.world-zoom [data-zoom="1"]').disabled);
+      const opens = await zoomNow(page);
+      if (opens !== 3) fails.push('WC-8 [hunt 2560] the hunt opens at x' + opens + ', want its own x3');
+      await press(page, '.world-zoom [data-zoom="-1"]');
+      await settle(page);
+      if ((await zoomNow(page)) !== 1) fails.push('WC-8 [hunt 2560] − drew x' + (await zoomNow(page)) + ', want x1');
+      await press(page, '.world-zoom [data-zoom="1"]');
+      await settle(page);
+      const back = await zoomNow(page);
+      if (back !== opens) fails.push('WC-8 [hunt 2560] + came back to x' + back + ', not to the x' + opens + ' the hunt opened at');
+      if (!(await plusOff())) fails.push('WC-8 [hunt 2560] + is still on at the hunt\'s own zoom');
+    }
+    if (errors.length) fails.push('WC-8 console errors (hunt 2560): ' + errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+  const spot = (page) => page.evaluate(() => {
+    const r = (q) => { const e = document.querySelector(q); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) }; };
+    return { minus: r('.world-zoom [data-zoom="-1"]'), plus: r('.world-zoom [data-zoom="1"]'), dock: r('.hi-dock'), online: r('.hs-online') };
+  });
+  for (const vp of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    const tag = 'iron ' + vp.width + 'x' + vp.height;
+    const { ctx, page, errors, up } = await playOne(browser, base, vp, cellarEnv(CELLAR.start), null, true);
+    const hunt = up && await wait(page, () => { const t = window.__world.stats(); return t.kind === 'hunt' && document.querySelector('[data-hs-widget="analyzer"] .hs-wfold') && document.querySelector('.hi-dock'); });
+    if (!hunt) fails.push('WC-8 [' + tag + '] the hunt did not mount under the switch');
+    else {
+      await page.waitForTimeout(450);
+      const a = await spot(page);
+      if (!a.minus || !a.plus || !a.dock || !a.online) fails.push('WC-8 [' + tag + '] a piece is missing: ' + JSON.stringify(a));
+      else {
+        if (Math.abs(a.minus.l - a.dock.l) > 1) fails.push('WC-8 [' + tag + '] − stands at x ' + a.minus.l + ', not at the dock\'s left end (' + a.dock.l + ')');
+        if (!(a.minus.r <= a.plus.l)) fails.push('WC-8 [' + tag + '] + stands before −');
+        if (!(a.plus.b <= a.dock.t && a.plus.b >= a.dock.t - 12)) fails.push('WC-8 [' + tag + '] the control is not on the line just over the dock: ' + JSON.stringify(a));
+        if (!(a.online.t < a.plus.b && a.plus.t < a.online.b && a.plus.r < a.online.l)) fails.push('WC-8 [' + tag + '] the control and the online count do not share one line: ' + JSON.stringify(a));
+        await press(page, '[data-hs-widget="analyzer"] .hs-wfold');
+        await page.waitForTimeout(500);
+        const b = await spot(page);
+        if (JSON.stringify(b.minus) !== JSON.stringify(a.minus) || JSON.stringify(b.plus) !== JSON.stringify(a.plus)) fails.push('WC-8 [' + tag + '] folding the Analyzer moved the control: ' + JSON.stringify(a.minus) + ' -> ' + JSON.stringify(b.minus));
+      }
+    }
     if (errors.length) fails.push('WC-8 console errors (' + tag + '): ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
@@ -980,6 +1033,9 @@ const MUTANTS = [
   ['a hero reads only its own pick (WC-9, report #75)', 'src/world/town-zoom.js', 'const p = newestPick(heroes());', 'const p = newestPick(character ? [character] : []);'],
   ['the oldest pick wins (WC-9)', 'src/world/town-zoom.js', 'if (p && (!best || p.at > best.at)) best = p;', 'if (p && (!best || p.at < best.at)) best = p;'],
   ['an old bare pick still zooms one hero out (WC-9, report #75)', 'src/session/residue.js', 'return isObj(v) && TOWN_ZOOM.steps.includes(v.z)', 'if (TOWN_ZOOM.steps.includes(v)) return { z: v, at: 0 };\n  return isObj(v) && TOWN_ZOOM.steps.includes(v.z)'],
+  ['a hunt holds the town\'s x2 pick: + never comes back to the hunt\'s own x3 at 2560 (WC-8, 2026-12-22)', 'src/world/town-zoom.js', 'return p !== null && p < TOWN_ZOOM.desktop ? p : null;', 'return p;'],
+  ['under the switch the control still stands by the panel at the World\'s right edge (WC-8, 2026-12-22)', 'src/world/town-zoom.js', "const r = uiIron(doc) ? '' : (right + 10) + 'px';", "const r = (right + 10) + 'px';"],
+  ['under the switch the control floats in the World again (WC-8, 2026-12-22)', 'src/styles/iron-hud.css', ':root[data-ui="iron"] #panel-world .world-zoom { position: fixed;', ':root[data-ui="iron"] #panel-world .world-zoom-x { position: fixed;'],
   ['the phone takes the desktop\'s pick (WC-8)', 'src/world/town-zoom.js', 'const current = () => (phone() ? null : picked() ?? TOWN_ZOOM.desktop);', 'const current = () => (picked() ?? TOWN_ZOOM.desktop);'],
   ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
   ['a phone\'s hunt camera leaves the fight under its panels (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: null,'],

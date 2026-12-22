@@ -83,9 +83,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    whole. The armory sells the seven banded weapons at its hours of wage; no other row moves. ORDER: after 1360. */
 /* 1394-banded-armor-alpha-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1371 is staged before it and this forward file carries it
    whole. The eighteen banded armor pieces are added; no row moves. */
-/* 1601-shield-armory-alpha-catalogue (new-player test, 2026-12-22): 1394 is APPLIED history and this forward file carries it whole. The armory
-   sells the Ironbound Shield, Level 10, at its hours of wage; no other row moves. */
-export const OUT_NAME = '1601-shield-armory-alpha-catalogue.generated.sql';
+export const OUT_NAME = '1394-banded-armor-alpha-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* The shop's word for a supply kind (what the Shop window files it under). */

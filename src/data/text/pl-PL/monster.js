@@ -45,4 +45,5 @@ export const MONSTER = {
   band_scarce: 'Skąpe',
   band_key: 'Klucz',
   band_always: 'Zawsze',
+  band_cache: 'Skrzynka',
 };

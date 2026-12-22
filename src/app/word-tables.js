@@ -29,6 +29,7 @@ import { TRAITS as data_gear_steps_TRAITS } from '../data/gear-steps.js';
 import { ARMOUR_SLOTS as data_gear_tiers_ARMOUR_SLOTS, GEAR_ITEMS as data_gear_tiers_GEAR_ITEMS, MATERIAL_TIERS as data_gear_tiers_MATERIAL_TIERS, SPELLBOOKS as data_gear_tiers_SPELLBOOKS, WEAPON_FAMILIES as data_gear_tiers_WEAPON_FAMILIES } from '../data/gear-tiers.js';
 import { GLOSSARY as data_glossary_GLOSSARY } from '../data/glossary.js';
 import { SHOW_FLAMES as data_gold_sinks_SHOW_FLAMES } from '../data/gold-sinks.js';
+import { CACHE_ITEMS as data_ground_caches_CACHE_ITEMS, CACHE_ITEM_DESC as data_ground_caches_CACHE_ITEM_DESC, GROUND_CACHES as data_ground_caches_GROUND_CACHES } from '../data/ground-caches.js';
 import { default as data_grounds_ash_gardens_map_default } from '../data/grounds/ash_gardens/map.js';
 import { default as data_grounds_ash_gardens_pack_default } from '../data/grounds/ash_gardens/pack.js';
 import { default as data_grounds_bellstone_cut_map_default } from '../data/grounds/bellstone_cut/map.js';
@@ -125,7 +126,7 @@ import { BASIC_INDEX as data_supply_basics_BASIC_INDEX } from '../data/supply-ba
 import { NODE_INDEX as data_talents_NODE_INDEX } from '../data/talents.js';
 import { TALLY_KEEPER as data_tally_tasks_TALLY_KEEPER, TALLY_TASKS as data_tally_tasks_TALLY_TASKS } from '../data/tally-tasks.js';
 import { TEMPER_KIT_NEW as data_temper_TEMPER_KIT_NEW } from '../data/temper.js';
-import { SHOW_EVERY_WINDOW as data_the_path_SHOW_EVERY_WINDOW, THE_PATH as data_the_path_THE_PATH } from '../data/the-path.js';
+import { SHOW_EVERY_WINDOW as data_the_path_SHOW_EVERY_WINDOW, STACK_WINDOWS as data_the_path_STACK_WINDOWS, THE_PATH as data_the_path_THE_PATH } from '../data/the-path.js';
 import { TIPS as data_tips_TIPS } from '../data/tips.js';
 import { TITLES as data_titles_TITLES } from '../data/titles.js';
 import { TOWER_WEAPONS as data_tower_weapons_TOWER_WEAPONS, TOWER_WEAPON_DESC as data_tower_weapons_TOWER_WEAPON_DESC } from '../data/tower-weapons.js';
@@ -187,6 +188,7 @@ export const WORD_TABLES = [
   data_gear_tiers_ARMOUR_SLOTS, data_gear_tiers_GEAR_ITEMS, data_gear_tiers_MATERIAL_TIERS, data_gear_tiers_SPELLBOOKS, data_gear_tiers_WEAPON_FAMILIES,
   data_glossary_GLOSSARY,
   data_gold_sinks_SHOW_FLAMES,
+  data_ground_caches_CACHE_ITEMS, data_ground_caches_CACHE_ITEM_DESC, data_ground_caches_GROUND_CACHES,
   data_grounds_ash_gardens_map_default,
   data_grounds_ash_gardens_pack_default,
   data_grounds_bellstone_cut_map_default,
@@ -283,7 +285,7 @@ export const WORD_TABLES = [
   data_talents_NODE_INDEX,
   data_tally_tasks_TALLY_KEEPER, data_tally_tasks_TALLY_TASKS,
   data_temper_TEMPER_KIT_NEW,
-  data_the_path_SHOW_EVERY_WINDOW, data_the_path_THE_PATH,
+  data_the_path_SHOW_EVERY_WINDOW, data_the_path_STACK_WINDOWS, data_the_path_THE_PATH,
   data_tips_TIPS,
   data_titles_TITLES,
   data_tower_weapons_TOWER_WEAPONS, data_tower_weapons_TOWER_WEAPON_DESC,

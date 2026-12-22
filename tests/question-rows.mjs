@@ -145,22 +145,28 @@ async function checks(overrides, shots, opts = {}) {
           await page.waitForTimeout(300);
         }
       }
-      if (tag === 'desk') { // QR-ENTER
-        s.onCall = null;
-        const hunting = clone(s.env);
-        await openWin(page, 'q', 'tally');
-        await page.keyboard.press('h');
-        await waitWin(page, 'hunts', 3000);
-        await page.click(WIN('hunts') + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
-        await page.waitForTimeout(400);
-        if (!(await page.$(WIN('tally')))) fails.push('QR-ENTER CONTROL: Tamsin\'s board is not open');
-        Object.assign(s.env, { hunt: Object.assign({}, hunting.hunt, { ended: false, hunt_id: 'meadowbrook_thicket', session: { id: hunting.hunt.session_id, hunt: 'meadowbrook_thicket', phase: 'hunt', entered_at: s.env.now } }),
-          state: Object.assign({}, hunting.state, { active_kind: 'combat', active_id: 'meadowbrook_thicket' }) });
-        await tap(page, WIN('hunts') + '.hw-hunt-enter');
-        await page.waitForTimeout(400);
-        await pushEnvelope(page, s);
-        const gone = await wait(page, () => !document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)') && !document.querySelector('[data-hs-win="tally"]:not(.is-leaving)'), null, 4000);
-        if (!gone) fails.push('QR-ENTER after Enter ' + JSON.stringify(await page.evaluate(() => ({ open: [...document.querySelectorAll('[data-hs-win]:not(.is-leaving)')].map((e) => e.getAttribute('data-hs-win')), msg: (document.querySelector('[data-hs-win="hunts"] .hh-intent-msg') || {}).textContent }))));
+      if (tag === 'desk') { // QR-ENTER, with Keep several windows open (src/data/the-path.js STACK_WINDOWS): one window at a time, the default,
+        // shuts the board when Hunts opens, so only here does Enter's own clearing keep it off the hunt (run 50818132047, after lane/one-window)
+        const { ctx, page, s, up } = await open({ viewport, mutateEnv: town, residue: { stackWindows: { on: true, at: 1 } } });
+        if (!up) fails.push('QR-ENTER CONTROL: the page did not mount with several windows open');
+        else {
+          s.onCall = null;
+          const hunting = clone(s.env);
+          await openWin(page, 'q', 'tally');
+          await page.keyboard.press('h');
+          await waitWin(page, 'hunts', 3000);
+          await page.click(WIN('hunts') + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
+          await page.waitForTimeout(400);
+          if (!(await page.$(WIN('tally')))) fails.push('QR-ENTER CONTROL: Tamsin\'s board is not open');
+          Object.assign(s.env, { hunt: Object.assign({}, hunting.hunt, { ended: false, hunt_id: 'meadowbrook_thicket', session: { id: hunting.hunt.session_id, hunt: 'meadowbrook_thicket', phase: 'hunt', entered_at: s.env.now } }),
+            state: Object.assign({}, hunting.state, { active_kind: 'combat', active_id: 'meadowbrook_thicket' }) });
+          await tap(page, WIN('hunts') + '.hw-hunt-enter');
+          await page.waitForTimeout(400);
+          await pushEnvelope(page, s);
+          const gone = await wait(page, () => !document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)') && !document.querySelector('[data-hs-win="tally"]:not(.is-leaving)'), null, 4000);
+          if (!gone) fails.push('QR-ENTER after Enter ' + JSON.stringify(await page.evaluate(() => ({ open: [...document.querySelectorAll('[data-hs-win]:not(.is-leaving)')].map((e) => e.getAttribute('data-hs-win')), msg: (document.querySelector('[data-hs-win="hunts"] .hh-intent-msg') || {}).textContent }))));
+        }
+        await ctx.close();
       }
       if (errors.length) fails.push('QR [' + tag + '] console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();

@@ -286,7 +286,9 @@ async function checks(overrides, shots, { arm = null } = {}) {
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-    const s = Object.assign({ env: Object.assign(clone(BASE_ENV), clone(TOWN)), version: 1, calls: [], residue: {}, tower: null, answer: null }, s0);
+    /* the Tower stands beside Havora, its door (TW-13): the player's switch Keep several windows open (src/data/the-path.js STACK_WINDOWS;
+       off by default since Tyler 2026-12-20, one window at a time, which tests/shell-core.mjs W31 plays) */
+    const s = Object.assign({ env: Object.assign(clone(BASE_ENV), clone(TOWN)), version: 1, calls: [], residue: { stackWindows: { on: true, at: 1 } }, tower: null, answer: null }, s0);
     await stub(page, s);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
     return { ctx, page, errors, s, up };
@@ -334,7 +336,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (!v || v.best !== '27' || v.rank !== null || v.next !== 'Bronze Key | Floor 30 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || v.pips !== '1111111000')
           fails.push('TW-2 Best Floor / Next Key read ' + JSON.stringify(v && [v.best, v.rank, v.next, v.pips]));
         /* the gold waiting on the way to the first key (1365): the next landing the hero has not cleared */
-        if (!v || v.first !== 'Floor 30: 5,000 gp') fails.push('TW-2 the first-climb gold reads ' + JSON.stringify(v && v.first));
+        if (!v || v.first !== 'Floor 30: 11,000 gp') fails.push('TW-2 the first-climb gold reads ' + JSON.stringify(v && v.first));
         if (!v || v.starts.join() !== '0,10,20*' || v.optionText.join() !== 'Floor 1,Floor 11,Floor 21') fails.push('TW-2 the Start Floor select reads ' + JSON.stringify(v && [v.starts, v.optionText]));
         if (!v || v.go !== 'on' || v.why || v.startOn !== 'Floor 21') fails.push('TW-2 Enter in town with a listed floor is ' + JSON.stringify(v && [v.go, v.why, v.startOn]));
         /* THE TOWER: a landing every 10th floor to a little past the best, each in its key's metal (Bronze from 10, Silver from 40, the

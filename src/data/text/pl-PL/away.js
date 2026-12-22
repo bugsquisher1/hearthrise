@@ -2,7 +2,6 @@
 export const AWAY = {
   your_hero: 'Bohater',
   next_stamina: 'Gdy wigor się odnawia, masz do wyboru: {loops}.',
-  next_kept: 'Możesz już znowu polować.',
   free_yard: 'trening na placu',
   free_work: 'praca',
   free_farm: 'farma',
@@ -27,8 +26,6 @@ export const AWAY = {
   lead_hunting_party: 'Twoja drużyna wciąż poluje.',
   lead_stamina_one: '{name}: skończył się wigor.',
   lead_stamina_party: 'Twojej drużynie skończył się wigor.',
-  lead_stamina_kept_one: 'Bohater {name} jest już w domu i ma jeszcze trochę wigoru.',
-  lead_stamina_kept_party: 'Twoja drużyna wróciła i zostawiła ci trochę wigoru.',
   lead_hours_one: '{name}: polowanie trwało pełny czas.',
   lead_hours_party: 'Twoja drużyna polowała przez pełny czas.',
   lead_died_one: '{name} nie żyje.',

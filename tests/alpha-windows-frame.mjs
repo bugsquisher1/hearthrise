@@ -699,7 +699,7 @@ async function checks(overrides, shots, opts) {
           await wait(page, () => document.querySelector('.hs-win[data-hs-win="hunts"] > .hs-win-body.is-page[data-hs-win="monster"] .mf-name'), null, 3000);
           await page.waitForTimeout(300);
           const pg = await page.evaluate(() => ({ page: !!document.querySelector('.hs-win[data-hs-win="hunts"] > .is-page[data-hs-win="monster"]'), second: !!document.querySelector('.hs-win[data-hs-win="monster"]'),
-            own: document.querySelector('.hs-win[data-hs-win="hunts"] > .hs-win-body:not(.is-page)').getClientRects().length > 0, name: document.querySelector('.hs-win[data-hs-win="hunts"] .hs-win-name').textContent }));
+            own: !!document.querySelector('.hs-win[data-hs-win="hunts"] > .hs-win-body:not(.is-page)')?.getClientRects().length, name: document.querySelector('.hs-win[data-hs-win="hunts"] .hs-win-name')?.textContent ?? null }));
           if (!pg.page || pg.second || pg.own || pg.name !== 'Monster facts' || !(await shown('[data-hs-win="hunts"] .hs-win-head .hs-back'))) fails.push('AW-94 Monster facts from Hunts is not a page with Back: ' + JSON.stringify(pg));
           if (shots) await shot(page, 'header-1440-monster-page');
           /* a link out of the page opens its window, whose Back names Hunts and goes there */
@@ -740,8 +740,9 @@ async function checks(overrides, shots, opts) {
         await openWin(page, 'y', 'hunt-party');
         await page.keyboard.press('g'); await page.waitForTimeout(250);
         await page.keyboard.press('h'); await page.waitForTimeout(350);
-        const three = (await rects()).map((x) => x.id).sort().join();
-        if (three !== 'hunt-party,hunts,skills-trade') fails.push('AW-94 at 1440 Hunts closed the windows under it: ' + three);
+        /* one window at a time (Tyler 2026-12-20, window-manager.js): Hunts takes the place of windows it does not pair with */
+        const one = (await rects()).map((x) => x.id).sort().join();
+        if (one !== 'hunts') fails.push('AW-94 at 1440 Hunts left windows it does not pair with open: ' + one);
         /* a bar slot pressed in Hunt prep opens Configure action as its page, not a second window */
         if (!(await openWin(page, 'p', 'hunt-prep')) || !(await wait(page, () => document.querySelector('[data-hs-win="hunt-prep"] .hb-slot[data-slot="0"]'), null, 3000))) fails.push('AW-94 CONTROL: Hunt prep shows no bar slot');
         else {
@@ -759,6 +760,25 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(600);
           const gold = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="shop"] :is(.hw-primary, .hh-tool.is-primary):not(.is-second)')).filter((b) => b.getClientRects().length).length);
           if (gold !== 1) fails.push('AW-94 the Shop shows ' + gold + ' gold plates at once');
+        }
+      }
+      await ctx.close();
+    }
+    { // AW-94 Hunts over the dock, with Keep several windows open (src/data/the-path.js STACK_WINDOWS): one window at a time, the default, shuts the
+      // others when Hunts opens, so only here does Hunts lie OVER the docked windows and close none (run 50818132047: after lane/one-window
+      // the mutant that drops `over` read caught by nothing)
+      const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, residue: { stackWindows: { on: true, at: 1 } } });
+      if (!up) fails.push('AW-94 (several open) the 1440 screen did not mount');
+      else {
+        const ids = () => page.evaluate(() => Array.from(document.querySelectorAll('.hs-win:not(.is-leaving)')).map((w) => w.getAttribute('data-hs-win')).sort().join());
+        await openWin(page, 'y', 'hunt-party');
+        await page.keyboard.press('g'); await page.waitForTimeout(250);
+        const two = await ids();
+        if (two !== 'hunt-party,skills-trade') fails.push('AW-94 (several open) CONTROL: Party and Work are not open side by side: ' + two);
+        else {
+          await page.keyboard.press('h'); await page.waitForTimeout(350);
+          const three = await ids();
+          if (three !== 'hunt-party,hunts,skills-trade') fails.push('AW-94 (several open) at 1440 Hunts closed the windows under it: ' + three);
         }
       }
       await ctx.close();

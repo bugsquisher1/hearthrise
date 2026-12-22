@@ -126,7 +126,6 @@ export const SHOP = {
   temper_status: '{slot}: Têmpera {rank} de {max}, Nível de Item {level}',
   temper_status_plus: '{slot}: Têmpera {rank} de {max}, Nível de Item {level} (+{rank})',
   temper_status_unseated: '{slot}: Têmpera {rank} de {max} (precisa reencaixar)',
-  temper_next: 'A Têmpera {next} dá +1 Nível de Item.',
   temper_needs: 'Usa {kits} {kit} (você tem {held})',
   temper_next_at: 'Próximo grau no Nível {level}',
   temper_full: 'Têmpera completa',

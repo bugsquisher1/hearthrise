@@ -148,6 +148,10 @@
 .hw-services, .hw-work-blocks { position: relative; }
 .hw-sell-ask { position: sticky; top: 32px; z-index: 1; height: 0; }
 :is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute; inset-inline: 0; z-index: 1; margin: 0; }
+/* ...and it reads as lying OVER the rows, never as a row cut through its price (playtest 2026-12-20: the sale's question sat on a row's "Sell for
+   186 gp" and read as cutting the price off): a drop shadow under it, and the sale's rows dimmed while it stands */
+.hw-sell-ask > .hw-confirm { box-shadow: var(--steel-well), 0 10px 18px color-mix(in srgb, var(--world-shadow) 60%, transparent); }
+.hw-pane:has(.hw-sell-ask > .hw-confirm.is-on) .hw-sell-list { opacity: .35; }
 /* Temper under Services (temper-pane.js): a row's lines wrap; why its press is off reads in the cost colour, where the salts are made under it. */
 /* Its head keeps the room every head of the tab has over it (qa-mid-1211 f: "Bless all" sat on TEMPER at 1440x900; the head is its host's first
    child, so hunt.css .hs-sub:first-child took its 12 px) */
@@ -165,8 +169,9 @@
 /* what Sell spare gear keeps, one sentence beside its press (shop.js patchSell) */
 .hw-tools > .hw-sell-spare-say { flex: 1 1 180px; margin: 0; }
 .hw-tools > .hw-sell-spare-say[hidden] { display: none; }
-.hw-confirm-do { display: flex; gap: 6px; margin-top: 8px; }
-.hw-confirm-do .hw-primary { display: inline-block; }
+/* its presses wrap rather than run out of the box, so the price on Sell for is always whole (playtest 2026-12-20) */
+.hw-confirm-do { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.hw-confirm-do .hw-primary { display: inline-block; max-width: 100%; white-space: normal; }
 .hw-pane:has(.hw-confirm.is-on) .hw-pick .hw-primary { display: none; }
 /* The answer to a press stays in view wherever the window is scrolled, in the confirmation's well (shell.css), not
    small grey text under the last row (Tyler 2026-11-01: "it was hard to see"). */
@@ -291,6 +296,7 @@
 /* a piece that stands out names itself in its frame's colour (src/shell/item-standing.js); plain gear reads in ink */
 .hw-tip-name.is-rare, .hw-tip-name.is-very_rare { color: var(--rar-rare); }
 .hw-tip-name.is-signature { color: var(--rar-unique); }
+.hw-tip-want { color: var(--gold-2); }   /* another player's Wanted beside the shop's price (item-tip.js, market release 1) */
 .hw-tip-kind { display: block; color: var(--ink-3); }
 .hw-tip-flavour { display: block; margin-top: 4px; color: var(--ink-2); }
 .hw-tip-stats { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 6px 0 0; }

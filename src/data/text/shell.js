@@ -95,7 +95,7 @@ export const SHELL_TEXT = Object.freeze({
   and_2: '{x}, and {a}',
   windows: 'Windows',
   dont_pick_up: 'Don\'t pick up',
-  shop_doesnt_buy_starting_kit: 'The Shop doesn\'t buy your starting kit',
+  sell_kit_from_inventory: 'Sell your starting kit from your inventory',
   shop_wont_buy_this: 'The Shop won\'t buy this',
   dispatch_loot_works_in_town: 'Dispatch loot only works in town',
   loading_bag: 'Loading bag…',

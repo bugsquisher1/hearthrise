@@ -39,6 +39,8 @@
 //          character fed by frames sends no hello while the frames come
 //          (never an ask for a start point: no frame carries one, and none counts against it)
 //   BACK-1 a hero switched to, or a page shown again, whose one settle brought nothing asks again within a second
+//   SETUP-PEER a setup saved mid-hunt on a hero not on screen makes the hero on screen ask for a start point at once (its party-mate's
+//          new Target reaches the prediction within the live ask, not a poll later; Tyler 12-20)
 //   HUNT-4 the push is the feed: an unviewed hunter fed a frame every 10 s makes no call; a lost channel brings
 //          the re-read at once (not a whole deferral later), a flapping one asks once, a quiet one keeps its minute
 //   ASK-1  one character sustains at most 6 engine asks a minute (the accrue budget is the ACCOUNT's 30): a
@@ -296,6 +298,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/hall-works-intents.js': { rule: 1 },
   /* 1238-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
   'src/session/party-intents.js': { rule: 12 },
+  /* lane/hunt-drops-3 (1438-ground-caches.sql): open, pick and open-under-a-plan share one press on the one rule, driven by its Open */
+  'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
   'src/session/title-intents.js': { rule: 1 },
   /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
@@ -356,6 +360,11 @@ const ASKVIA_RULE_CALLS = Object.freeze([
     mod.askReroll(quoting({ ok: true, why: null, trait: 'first_rank', rank: 1, fee: 5, shows: 2, offer: null, version: 1 }), cs, '11111111-1111-4111-8111-111111111111', true, null);
     await new Promise((r) => setTimeout(r, 0));
     return ['11111111-1111-4111-8111-111111111111'];
+  }],
+  ['src/session/ground-caches.js', 'openCache', 'hr_cache_open', async (cs, mod) => {
+    mod.askCaches(quoting({ ok: true, caches: { cache_mill_cellar: { fee: 5, coin: 1 } }, offer: null, day: { done: 0, max: 3 }, press: 5 }), cs, true, null);
+    await new Promise((r) => setTimeout(r, 0));
+    return ['cache_mill_cellar'];
   }],
   ['src/session/party-guide.js', 'hireGuide', 'hr_guide_hire', async (cs, mod) => {
     const seat = (n) => ({ seat: n, name: 'Seat' + n, level: 60, weapon: 'blade' }), read = cs.read.bind(cs);
@@ -1847,6 +1856,33 @@ async function rules(M) {
     if (due.length !== 2) return 'a later nudge armed nothing';
     hub.send(topic, { t: 'state', frame: 6, env: env(6, said(4)) });
     return acc.character(1).record.version === 6 || 'a real frame no longer reaches the session (version ' + acc.character(1).record.version + ')';
+  });
+  /* SETUP-PEER (Tyler 12-20: "switched my tank to Highest HP % and it doesn't seem to be doing that"). A setup saved mid-hunt on a
+     hero NOT on screen reaches the hero that is at once: its running prediction asks for a start point (which carries the mate's
+     new setup) within the live ask, not at the next poll's commit 16 s later. */
+  await t('SETUP-PEER', async () => {
+    const open = (v) => env(v, Object.assign(said(4), { hunt: { session_id: 'h1', hunt_id: 'mill_cellar', ended: false } }));
+    const srv = fakeServer({ 0: open(5), 1: open(5) });
+    const read = srv.rpc;
+    srv.rpc = async (name, args) => (name === 'hr_action_set_options'
+      ? (srv.calls.push([name, args]), { ok: true, status: 200, body: { ok: true }, closed: false }) : read(name, args));
+    const tm = { setTimer: () => 1, clearTimer: () => {} };
+    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: srv, tab: memStore(), channel: fakeHub().channel, timers: tm });
+    for (const s of [0, 1]) await acc.open(s);
+    acc.view(0);
+    await new Promise((r) => setImmediate(r));
+    const on = acc.character(0), mate = acc.character(1);
+    if (!on || !mate) return 'CONTROL: the two heroes did not open';
+    /* hero 0's prediction runs, its start point in hand: nothing wanted */
+    on.liveLink.engine.running = () => true; on.liveLink.want = false;
+    const arms = [];
+    const arm = on._poll.arm.bind(on._poll);
+    on._poll.arm = (ms) => { arms.push(ms); arm(ms); };
+    const r = await mate.setHuntOptions(0, { target_mode: 'highest_pct' });
+    if (!r || r.ok !== true) return 'CONTROL: the mate\'s save was refused: ' + JSON.stringify(r);
+    if (on.liveLink.want !== true) return 'the hero on screen did not ask for a start point after its party-mate\'s setup changed';
+    const soonest = Math.min(...arms);
+    return soonest < CFG.SESSION_CONFIG.huntPollMs || 'the start point is asked ' + soonest + ' ms on (the ordinary poll), not at once';
   });
   /* ONE PARTY, EVERY OWN HERO IN IT (QA pass 10 F6: hero 1 pressed Join and the viewed hero 0's party list lacked it for over a minute). */
   await t('PEERS-1', async () => {
@@ -3523,6 +3559,7 @@ const MUTANTS = [
   ['a refused faction press is not re-read (A20)', 'src/session/faction-intents.js', '      await afterRefusal(cs, ans);   // the screen was behind the server: re-read once (A20)\n', ''],
   ['a new askVia call site goes unclassified (REFUSE-ASKVIA)', 'src/session/town-intents.js',
     'export function readSinks(account, cs) {', "export const unclassifiedAsk = (account, cs) => askVia(cs, 'x', async () => ({ ok: true }));\nexport function readSinks(account, cs) {"],
+  ['a refused cache press keeps the stale bag (REFUSE-ASKVIA, lane/hunt-drops-3)', 'src/session/ground-caches.js', '    await afterRefusal(cs, ans);\n', ''],
   ['a dropped network is read as a refusal (lane/a-quote-changed)', 'src/session/refusal.js',
     "  return (ans.ok === true || ans.status === 409) && ans.body.error !== 'rate_limited';", "  return ans.body.error !== 'rate_limited';"],
   ['a refused training start keeps the stale fee (lane/a-quote-changed)', 'src/session/training-intents.js',
@@ -3768,7 +3805,7 @@ const MUTANTS = [
   ['a confirm\'s answer is re-read in full', 'src/session/character-session.js', ' || confirmedAnswer(ans.body, this._wholeAt)', ''],
   ['a confirm carrying the character whole is played slim', 'src/session/hunt-ask.js', "  if (body.state) return cs._take(body, 'hello');\n", ''],
   ['the close is asked every 2 s past leave_at', 'src/session/hunt-leave.js', 'Math.max(SESSION_CONFIG.leaveRetryMs, Math.ceil(-left))', 'SESSION_CONFIG.leaveRetryMs'],
-  ['an ended hunt keeps re-reading', 'src/session/character-session.js', "typeof h.session_id === 'string' && h.ended !== true;", "typeof h.session_id === 'string';"],
+  ['an ended hunt keeps re-reading', 'src/session/roster-read.js', "typeof h.session_id === 'string' && h.ended !== true;", "typeof h.session_id === 'string';"],
   ['a pending leave waits for the world tick', 'src/session/character-session.js', "      if (!(await this.hello()) && !this._closed) await this.load();", "      await this.load();"],
   ['a refused settle leaves the leave unseen', 'src/session/character-session.js', "      if (!(await this.hello()) && !this._closed) await this.load();", "      await this.hello();"],
   ['the close waits a whole poll past leave_at', 'src/session/hunt-poll.js', "  return closeMs === null ? ms : Math.min(ms, closeMs);", "  return ms;"],
@@ -3803,6 +3840,8 @@ const MUTANTS = [
     "if (!(restated && this._take(restated, 'load'))) await afterRefusal(this, ans);", 'await afterRefusal(this, ans);'],
   ['every refusal re-reads', 'src/session/read-gate.js', '    if (wait <= 0) return this._resyncNow();', '    return this._resyncNow();'],
   ['every read is sent on its own', 'src/session/read-gate.js', '    if (!this._out) return this._send();', '    return this._send();'],
+  ['a setup saved mid-hunt never tells the hero on screen', 'src/session/character-session.js', "        if (typeof this.onSetup === 'function') this.onSetup(this.slot);\n", ''],
+  ['the hero on screen asks for its start point only at the next poll', 'src/session/character-session.js', '    if (this.liveLink.want) this._armHuntPoll(false);\n', ''],
   ['a farm action never tells the account', 'src/session/farm-intents.js', "    if (typeof cs.onShared === 'function') cs.onShared('farm', cs.slot);\n", ''],
   ['the account ignores a farm change', 'src/session/account-session.js', "const SHARED_KINDS = new Set(['farm']);", "const SHARED_KINDS = new Set([]);"],
   ['an idle settle replaces the character','src/session/character-session.js', "if (ans.ok && ans.body && ans.body.accrued !== true) return this.load();", ""],

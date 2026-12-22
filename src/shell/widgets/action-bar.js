@@ -47,7 +47,7 @@ import { resetConfigureView } from '../windows/configure-action-door.js';
 import { assignToBar, barKind } from '../bar-assign.js';
 import { DRAG_TYPE } from '../windows/inventory/actions.js';
 import { refusalWords } from '../intent-words.js';
-import { targetOptionsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, staminaKeepHtml, effectsDoorHtml, patchControls, sendOption } from './settings-intent.js';
+import { targetOptionsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, patchControls, sendOption } from './settings-intent.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { nameEditorHtml, openNameEditor, nameKey, tipName } from '../inline-name.js';
 import { renameActionSet } from '../../session/preset-intents.js';
@@ -153,7 +153,7 @@ export function renderActionBar(ctx) {
     + '<div class="hb-pl-fold"><div class="hb-pl-head"><b>' + t('widgets.more_fight_settings') + '</b><button type="button" class="hh-tool" data-hs-act="panel" aria-label="' + t('controls.close') + '">×</button></div>'
     /* THE FIRST TARGET (first-target.js): the monster the hero goes for first on this ground, before the Target order */
     + firstTargetHtml()
-    + goldReserveHtml() + staminaKeepHtml()
+    + goldReserveHtml()
     + effectsDoorHtml() + '</div></div>'
     + '<div class="hb-pl-row is-stance">' + stanceButtonsHtml('hb-stance') + '</div>'
     + '<div class="hb-pl-row is-move"><button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false" data-coach-hook="chase">' + t('widgets.chase') + '</button>'
@@ -411,8 +411,20 @@ function renameSet(ctx, el, ev, hit) {
   return true;
 }
 
-function openOn(ctx, i) {
-  openSlot(ctx.character, i);
+/* THE AMMO SOCKET'S PRESS (vitals-hub.js patchAmmo; Tyler 2026-12-20): the hero's ammo slot, the first ammo slot on the bar with no
+   condition (the pick that fires when no rule holds), else any ammo slot, else the next empty slot opened as an ammo pick. */
+function ammoSlotOf(s) {
+  const at = (ok) => s.slots.findIndex((x) => x && !x.empty && x.action.type === 'attack_with_item' && ok(x));
+  const plain = at((x) => !(x.conditions || []).length);
+  if (plain >= 0) return plain;
+  const any = at(() => true);
+  if (any >= 0) return any;
+  const e = Array.from({ length: SLOTS }, (_, i) => s.slots[i]).findIndex((x) => !x || x.empty);
+  return e >= 0 ? e : null;
+}
+
+function openOn(ctx, i, kind) {
+  openSlot(ctx.character, i, kind);
   resetConfigureView(ctx.character);
   ctx.show('configure-action');
   ctx.refresh('configure-action');
@@ -438,6 +450,12 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   if (action === 'set-rename-key') return renameSet(ctx, el, ev, hit);
   if (action === 'slot-page' && ev.type === 'click') { pageSlots(el); return; }
   if (action === 'setups' && ev.type === 'click') { ctx.show('hunt-prep'); return; }
+  if (action === 'ammo' && ev.type === 'click') {
+    const s = settingsOf(ctx.character);
+    const i = s ? ammoSlotOf(s) : null;
+    if (i !== null) openOn(ctx, i, 'ammo');
+    return;
+  }
   /* the door to Settings > Effects: the one Settings window on its own tab (window-manager.js openTab) */
   if (action === 'effects' && ev.type === 'click') { ctx.wm.openTab('settings', 'effects'); return; }
   if (action.startsWith('stam-')) { actStaminaBuy(ctx, el, action, ev, () => renderActionBar.patch(el, ctx)); return; }

@@ -67,4 +67,5 @@ export const MONSTER_TEXT = Object.freeze({
   band_key: 'Key',
   band_trophy: 'Trophy',
   band_always: 'Always',
+  band_cache: 'Cache',
 });

@@ -126,6 +126,18 @@ export function traitSlotsDropped(ground, traitSlots, monsters = MONSTERS, items
   return [...out].sort();
 }
 
+/** A ground's ROLLABLE CELLS, { slot: [Trait ids] }: the Trait slots (`traitSlots`, gear-steps.js) it drops a piece of that hold a Trait
+    (`traits`, gear-steps.js TRAITS) whose home it is. The caller hands both: this file does not import the Traits (gear-steps GS-6). */
+export function rollableCells(ground, traitSlots, traits) {
+  const slots = traitSlotsDropped(ground, traitSlots);
+  const out = {};
+  for (const s of slots) {
+    const ids = Object.keys(traits).filter((id) => traits[id].source === ground.id && traits[id].slot === s).sort();
+    if (ids.length) out[s] = ids;
+  }
+  return out;
+}
+
 /** THE BASES a Trait piece found on `ground` may be, { Trait slot: [item ids] } sorted (lane/t1-traits-drop, 2026-11-26): the pieces its drop
     rows carry in each Trait slot at the ground's base item Level `gearLevel` (12-targets 3.3: the ground fixes the base, one base a ground,
     8.3), or, in a slot whose rows carry none at that Level, every piece they carry there; never a named piece (isNamed). A Rare is the piece

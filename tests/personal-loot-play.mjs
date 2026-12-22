@@ -329,15 +329,16 @@ async function pure(base) {
   {
     const { loadPlay } = await imp('tests/hunt-core/fixtures/play-ground.mjs');
     const P = await loadPlay(base);
-    const go = (gid, roles, windowMs) => P.run(gid, 5, roles, { spanMs: 3600000, windowMs, personalLoot: true, equipment: (role) => ({ ...KITS[role] }),
+    const go = (gid, roles, windowMs, hours) => P.run(gid, 5, roles, { spanMs: hours * 3600000, windowMs, personalLoot: true, equipment: (role) => ({ ...KITS[role] }),
       plan: { risk: 'steady', danger: 0 } });
     const bags = (r) => JSON.stringify(r.heroes.map((k) => [k, Object.entries(r.heroItems[k] || {}).sort()]));
     const four = ['tank', 'ranger', 'mage', 'healer'];
     const gear = {};
     /* the four on the Thicket, the lone mage on the Sewer (the start flow's first real ground), both at Level 5 */
-    for (const [label, gid, roles, least] of [['the starter four', 'meadowbrook_thicket', four, 100], ['a lone mage', 'millrace_sewer', ['mage'], 30]]) {
-      const closed = go(gid, roles, 600000), viewed = go(gid, roles, 30000);
-      if (closed.totals.kills < least) out.push('PLP-7 CONTROL: ' + label + ' killed ' + closed.totals.kills + ' in an hour on ' + gid);
+    /* (the lone mage hunts two hours since the junk cut, lane/hunt-drops-2: a kill draws fewer rows, so the first hour's dice fell on no piece) */
+    for (const [label, gid, roles, least, hours] of [['the starter four', 'meadowbrook_thicket', four, 100, 1], ['a lone mage', 'millrace_sewer', ['mage'], 30, 2]]) {
+      const closed = go(gid, roles, 600000, hours), viewed = go(gid, roles, 30000, hours);
+      if (closed.totals.kills < least) out.push('PLP-7 CONTROL: ' + label + ' killed ' + closed.totals.kills + ' on ' + gid);
       if (bags(closed) !== bags(viewed)) out.push('PLP-7 ' + label + ': the watched and the closed hunt stored other bags:\n      closed ' + bags(closed).slice(0, 400) + '\n      viewed ' + bags(viewed).slice(0, 400));
       if (closed.world !== viewed.world) out.push('PLP-7 ' + label + ': the watched and the closed hunt stored other worlds');
       for (const [door, r] of [['closed', closed], ['viewed', viewed]]) r.heroes.forEach((k, i) => {
@@ -347,7 +348,7 @@ async function pure(base) {
         if (door === 'closed') gear[label + ' ' + roles[i]] = items.filter((id) => gearOf(ITEMS[id]) && mayLand(WAYS[roles[i]], id)).sort().join(' ') || 'none';
       });
     }
-    if (gear['a lone mage mage'] === 'none') out.push('PLP-7 CONTROL: the lone mage found no piece of its own way in an hour on the Sewer');
+    if (gear['a lone mage mage'] === 'none') out.push('PLP-7 CONTROL: the lone mage found no piece of its own way in two hours on the Sewer');
     out.way = 'PLP-7 an hour at Level 5, the gear each seat holds: ' + Object.entries(gear).map(([k, v]) => k + ': ' + v).join('; ');
   }
 

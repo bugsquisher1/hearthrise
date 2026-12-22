@@ -117,7 +117,7 @@ function shotProblem(a, role, skills) {
     weapon (the server's role, hunt_settings.role) cannot shoot or the hero's skill (`skills`, the server's) cannot use yet; '' otherwise.
     A warning, never a refusal (art spec §8): the bar is configured for whichever weapon the hero wields next. */
 export function weaponWarning(a, disc, role, skills) {
-  if (a && a.type === 'attack_with_item') return shotProblem(a, role, skills);
+  if (a && a.type === 'attack_with_item') return a.id ? shotProblem(a, role, skills) : '';
   const r = a && a.type === 'ability' ? ABILITIES[a.id] : null;
   if (!r || r.universal || (disc && r.disciplines.includes(disc))) return '';
   return t('bar.cast_wrong_weapon', { weapons: weaponsFor(r) });

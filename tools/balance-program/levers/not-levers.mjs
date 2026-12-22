@@ -9,6 +9,9 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/beta-doors.js#*_MS', why: 'the day before the beta\'s opening and the day past it, when the closed screen names its time: words on a screen, no economy or pace' },
   { at: 'src/data/keep-going.js#KEEP_GOING', why: 'the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day' },
   { at: 'src/core/imbue.js#leechPay', why: 'the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm' },
+  { at: 'src/data/imbue-rules.js#EARLY_PART_HOME', why: 'where an early part drops: each ground and its hunt\'s band floor, copied from hunts.js and held to it by tests/imbue.mjs IM-1; the lever is IMBUE.openBand' },
+  { at: 'src/data/ground-caches.js#cacheGroundOf', why: 'the length of the "cache_" prefix an item id is read past: string arithmetic, no economy' },
+  { at: 'src/data/retired-drops.js#RETIRED_SALE_PM', why: 'what the shop already paid for four items no body drops any more, pinned so a held stack gains nothing by waiting: nothing new enters the economy under it' },
   /* targets */
   { at: 'src/data/balance-sheet.js#BALANCE_SHEET', why: 'balance TARGETS the guards judge against (close calls, typical low HP, XP against the contract, the fresh hero, harder-tier XP, blow shares): BL-3\'s target spec, not a gameplay number' },
   { at: 'src/data/core-model.js#paceTargetsOf', why: 'LEVEL_PACE.targets\' benchmark Levels (the pace TARGET, below) on any levers: a career snapshot measured on another clock reads its own (tools/balance-sim/skill-lines.mjs)' },
@@ -106,7 +109,6 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/trades.js#permille', why: 'the validator\'s float tolerance' },
   { at: 'src/core/work-day.js#*', why:'calendar arithmetic of the work day (ms a UTC day, ms a minute, the YYYY-MM-DD fields, a window\'s days scanned): the hours are the levers (econ.work-day, econ.work-premium)' },
   /* player choice bounds and history */
-  { at: 'src/data/hunt-sessions.js#STAMINA_KEEP', why: 'the player\'s own pick: how much of the day a hunt leaves over (0 to 4 h), never more of it' }, { at: 'src/data/hunt-sessions.js#staminaKeepMs', why: 'minutes to ms' },
   { at: 'src/data/hunt-sessions.js#SESSION_LIMITS', why: 'the hours a player may set a hunt to (1..24) and the bag lines shown' },
   { at: 'src/data/hunt-sessions.js#STAMINA_LOW_MIN', why: 'a low-stamina warning' }, { at: 'src/data/hunt-sessions.js#BAG_NEAR_FULL_PM', why: 'a nearly-full bag warning (Enter\'s ask, the checklist, the crier): moves no outcome' }, { at: 'src/data/hunt-sessions.js#SESSIONS_KEPT', why: 'hunt history kept' },
   { at: 'src/data/hunt-sessions.js#ANALYZER_RATE_AFTER_MS', why: 'when the analyzer shows a rate' }, { at: 'src/data/hunt-sessions.js#NO_FIGHT_END_MIN', why: 'a stall stop (a hunt with no fight for 10 minutes ends): a safety rule, and the matrix\'s TOOL RED' }, { at: 'src/data/hunt-sessions.js#NO_KILL_END_MIN', why: 'a stall stop (a hunt with no kill for 90 minutes ends): a safety rule, set over the longest gap between kills at every floor (tools/balance-program/redesign/kill-gaps.mjs)' },

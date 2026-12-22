@@ -229,7 +229,12 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    whole. The eighteen banded armor pieces are added; no row moves. */
 /* 1400-hunt-drops (lane/hunt-drops, 2026-12-20; src/data/gear-cuts.js): 1370 is the file before this one and this one carries it whole. Every
    plain piece with cuts gains a Fine row (3 item Levels up, 1.5 times its base's price), and the cuts' numbers move with GEAR_CUTS. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1400-hunt-drops-items-catalogue.generated.sql');
+/* 1430-junk-cut-items-catalogue (lane/hunt-drops-2) and 1435-ground-caches-items-catalogue (lane/hunt-drops-3, 2026-12-20): the meats and early
+   imbuements, then the 20 ground caches, each carrying the file before it whole. */
+/* 1458-practice-sell-items-catalogue (lane/practice-sell-1gp, 2026-12-20; Tyler: "allow players to sell the practice items for 1 gp each"; was 1390, renumbered on lane/v0336): 1435 is staged
+   before it and this forward file carries it whole. Eleven rows move, value 0 -> 1: the practice kit's nine, the Practice Wraps and the Oak
+   Practice Blade. ORDER: after 1435 and 1457; before 1461 (the bids). EDGE: before the engine. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1458-practice-sell-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

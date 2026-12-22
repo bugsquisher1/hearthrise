@@ -124,7 +124,6 @@ export const SHOP = {
   temper_status: '{slot}: Hart {rank} z {max}, Poziom Przedmiotu {level}',
   temper_status_plus: '{slot}: Hart {rank} z {max}, Poziom Przedmiotu {level} (+{rank})',
   temper_status_unseated: '{slot}: Hart {rank} z {max} (trzeba osadzić na nowo)',
-  temper_next: 'Hart {next} daje +1 Poziom Przedmiotu.',
   temper_needs: 'Zużywa {kits} {kit} (masz {held})',
   temper_next_at: 'Następna ranga na Poziomie {level}',
   temper_full: 'W pełni zahartowane',

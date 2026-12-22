@@ -52,6 +52,9 @@ export const SUMMARY_TEXT = Object.freeze({
   for_later: '{name} grows into it',
   for_weight: 'Not your armor type',
   for_spare: 'Spare',
+  /* a party's Top loot says whose each find is (loot-for.js topLoot), before its use */
+  found_by: 'Found by {name}',
+  cache_found: 'Open it in town and keep one of three finds',
   sell_words: 'Marked Sell: {names}',
   /* Always sell these (L03): after that sale, the junk it sold with no plan, its plan set to Sell in one press. {names} the items */
   always: 'Always sell these',
@@ -135,6 +138,10 @@ export const SUMMARY_TEXT = Object.freeze({
   tower_title: 'Climb the Burning Tower',
   tower_words: 'Each floor is harder than the last. If you lose a fight, you keep all your XP.',
   tower_go: 'Climb',
+  /* out of stamina and idle in town (back-in-town.js `work`): the row's heading, its one fact, and its press, which opens Work on its Jobs (CLAUDE.md §11) */
+  job_title: 'Jobs',
+  job_words: 'No stamina cost',
+  job_go: 'Work',
   /* The answers. */
   selling: 'Selling…',
   depositing: 'Depositing…',
@@ -209,7 +216,6 @@ export const SUMMARY_TEXT = Object.freeze({
   end_bag_full: 'The bag filled up',
   end_rule: 'Stop rule met',
   end_stamina: 'Ran out of stamina',
-  end_stamina_kept: 'Came home with stamina to spare',
   end_hours: 'Hunted the full time',
   end_boss_time: 'Time ran out',
   end_floor_time: 'Floor time ran out',

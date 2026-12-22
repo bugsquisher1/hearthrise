@@ -169,7 +169,6 @@ export const SHOP_TEXT = Object.freeze({
   temper_status: '{slot}: Temper {rank} of {max}, Item Level {level}',
   temper_status_plus: '{slot}: Temper {rank} of {max}, Item Level {level} (+{rank})',
   temper_status_unseated: '{slot}: Temper {rank} of {max} (needs a re-seat)',
-  temper_next: 'Temper {next} adds 1 Item Level.',
   temper_needs: 'Uses {kits} {kit} (you have {held})',
   temper_next_at: 'Next rank at Level {level}',
   temper_full: 'Fully tempered',

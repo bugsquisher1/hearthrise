@@ -6,6 +6,10 @@
 //            floated window (dragged by its head) leaves the dock. The dock never
 //            covers more than DOCK_MAX of the World: opening one that would cross
 //            it closes the oldest docked window. At most MAX_OPEN open in all.
+//   one      ONE WINDOW AT A TIME (Tyler 2026-12-20): opening a window closes the others but its newest `beside` partner;
+//            Chat (startsOpen) and the modals are never closed by it. The way back (back) returns to the window it replaced,
+//            and the player's shut (dismiss: Esc, the X, the key again) brings back the windows it took the place of.
+//            The player's switch (o.stack, Settings Keep several windows open) turns it off: the dock rules below then hold.
 //   slots    a docked window keeps its SLOT (its offset from the right edge) for
 //            as long as it is open: focusing, opening or closing another window
 //            never moves or resizes it (Tyler 10-18: an X press that re-sorted the
@@ -64,6 +68,9 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { keyBelongsToField } from '../utils/dom.js';
+import { validateWindowRows } from './window-rows.js';
+/* the catalogue's rules live in ./window-rows.js; its callers keep reading them here */
+export { validateWindowRows, leavingFor } from './window-rows.js';
 
 export const MAX_OPEN = 3;
 export const DOCK_MAX = 0.6;
@@ -84,70 +91,8 @@ export const DOCK_ROOM_PX = 490;
     whenever its content needs more, whatever the World's height. Pure. */
 export function overBar(cap, need, rise = false) { return Number.isFinite(cap) && (rise || cap < DOCK_ROOM_PX) && need > cap; }
 
-/* The slash opens the Wiki: every letter is a window's or WASD's. */
 /* how long after a hunt's start closes the windows an Escape still means them */
 const CLEARED_MS = 3000;
-const KEY_RE = /^([a-z]|\/|enter|escape)$/;
-
-/** Throws on a catalogue the manager cannot honour; returns the rows by id. */
-/** The open windows a move to `scene` ('town' | 'home') leaves behind: a place's window belongs to its place. Pure. */
-export function leavingFor(rows, openIds, scene) {
-  const at = new Map(rows.map((r) => [r.id, r.place]));
-  return openIds.filter((id) => at.get(id) && at.get(id) !== scene);
-}
-
-export function validateWindowRows(rows) {
-  if (!Array.isArray(rows)) throw new Error('shell windows: rows must be an array');
-  const byId = new Map(), keys = new Map();
-  let escapes = 0;
-  for (const r of rows) {
-    if (!r || typeof r.id !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(r.id)) throw new Error('shell windows: bad id ' + JSON.stringify(r && r.id));
-    if (byId.has(r.id)) throw new Error('shell windows: duplicate id ' + r.id);
-    if (typeof r.label !== 'string' || !r.label) throw new Error('shell windows: ' + r.id + ' has no label');
-    const noKey = r.key === null && ((r.modal === true && r.launcher === false)   // a popup only the game opens
-      || r.noShortcut === true                                                    // a launcher row with no letter left for it: the icon opens it
-      || r.gm === true);                                                          // the Game Master's window: a key would open an empty window on anyone's keyboard
-    if (!noKey && !KEY_RE.test(r.key || '')) throw new Error('shell windows: ' + r.id + ' key must be a letter, the slash, enter or escape');
-    if (keys.has(r.key)) throw new Error('shell windows: key ' + r.key + ' is both ' + keys.get(r.key) + ' and ' + r.id);
-    /* tabKeys: a second shortcut that opens this window on one of its tabs ({ r: 'services' }: R opens the Shop on Services) */
-    if (r.tabKeys !== undefined) {
-      if (!r.tabKeys || typeof r.tabKeys !== 'object') throw new Error('shell windows: ' + r.id + ' tabKeys is an object');
-      for (const [k, tab] of Object.entries(r.tabKeys)) {
-        if (!/^[a-z]$/.test(k) || typeof tab !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(tab)) throw new Error('shell windows: ' + r.id + ' tab key ' + k + ' must be a letter naming a tab');
-        if (keys.has(k) || k === r.key) throw new Error('shell windows: key ' + k + ' is both ' + (keys.get(k) || r.id) + ' and ' + r.id + '\'s ' + tab + ' tab');
-        keys.set(k, r.id + ':' + tab);
-      }
-    }
-    if (!(r.width > 0)) throw new Error('shell windows: ' + r.id + ' needs a positive width');
-    if (r.modal !== undefined && r.modal !== true) throw new Error('shell windows: ' + r.id + ' modal is true or absent');
-    if (r.home !== undefined && r.home !== 'bl') throw new Error('shell windows: ' + r.id + " home is 'bl' or absent");
-    if (r.resizable !== undefined && r.resizable !== true) throw new Error('shell windows: ' + r.id + ' resizable is true or absent');
-    /* a window the coach's card stays up beside sits home in the far corner: a docked one would take the card's place */
-    if (r.besideCoach !== undefined && !(r.besideCoach === true && r.home === 'bl')) throw new Error('shell windows: ' + r.id + ' besideCoach is true on a home window, or absent');
-    /* a window open at start sits home in its corner: docked, it would take the dock's place before the player opened anything */
-    if (r.startsOpen !== undefined && !(typeof r.startsOpen === 'string' && /^[a-z][A-Za-z0-9]{0,31}$/.test(r.startsOpen) && r.home === 'bl')) throw new Error('shell windows: ' + r.id + ' startsOpen names a residue field, on a home window');
-    if (r.typing !== undefined && r.typing !== true) throw new Error('shell windows: ' + r.id + ' typing is true or absent');
-    if ((r.home || r.resizable) && !(r.height > 0)) throw new Error('shell windows: ' + r.id + ' needs a positive height to sit home or resize');
-    if ((r.home || r.resizable) && r.modal) throw new Error('shell windows: ' + r.id + ' a modal neither sits home nor resizes');
-    if (r.share !== undefined && !(r.share > 0 && r.share < 1 && r.home && r.resizable)) throw new Error('shell windows: ' + r.id + ' share is a part of the World, on a resizable home row');
-    if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id))) throw new Error('shell windows: ' + r.id + ' beside is a list of other windows');
-    if (r.over !== undefined && !(r.over === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' over is true on a docked row, or absent');
-    if (r.rise !== undefined && !(r.rise === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' rise is true on a docked row, or absent');
-    if (r.pageOf !== undefined && !(Array.isArray(r.pageOf) && r.pageOf.length && r.pageOf.every((x) => typeof x === 'string' && x !== r.id) && r.launcher === false)) throw new Error('shell windows: ' + r.id + ' pageOf lists its hosts, on a row with no launcher icon');
-    if (r.place !== undefined && r.place !== 'town') throw new Error('shell windows: ' + r.id + " place is 'town' or absent");
-    if (r.help !== undefined && !/^[a-z]+\.[a-z0-9_]+$/.test(r.help)) throw new Error('shell windows: ' + r.id + ' help names a text row');
-    /* a group's menu holds icons: a row kept off the icon row has none to put there (launcher-menu.js barPlan names the group) */
-    if (r.group !== undefined && !(typeof r.group === 'string' && /^[a-z]+$/.test(r.group) && r.launcher !== false)) throw new Error('shell windows: ' + r.id + ' group names a group, on a row with an icon');
-    if (r.named !== undefined && !(r.named === true && r.launcher !== false && !r.group)) throw new Error('shell windows: ' + r.id + ' named is true, on a row with its own icon');
-    if (r.menuToo !== undefined && !(typeof r.menuToo === 'string' && /^[a-z]+$/.test(r.menuToo) && !r.group && r.launcher !== false)) throw new Error('shell windows: ' + r.id + ' menuToo names a group, on a row with its own icon');
-    if (r.escape) escapes++;
-    byId.set(r.id, r);
-    if (!noKey) keys.set(r.key, r.id);
-  }
-  if (escapes > 1) throw new Error('shell windows: more than one escape row');
-  for (const r of rows) for (const x of (r.beside || []).concat(r.pageOf || [])) if (!byId.has(x)) throw new Error('shell windows: ' + r.id + ' names no window ' + x);
-  return byId;
-}
 
 /** True when a key event must not reach the shell: typing (the one key rule), IME, or a modifier chord.
  *  `byHand(el)`: a pointer left the focus on el (window-focus.js handHeld), so Enter is the shell's.
@@ -189,6 +134,7 @@ function pressesControl(ev) {
  * @param {(el:Element) => boolean} [o.byHand]  did a pointer press, not a key, leave the focus on this control?
  * @param {(id:string, open:boolean) => any} [o.keep]  the player opened or closed a startsOpen row (the host keeps the pick)
  * @param {(id:string) => boolean} [o.covered]  does another open window lie over this one on screen? (default: one above it in the stack)
+ * @param {() => boolean} [o.stack]  true: windows stay open side by side (MAX_OPEN, the dock); false (default): one at a time, a `beside` pair at most
  * @param {(id:string) => boolean} [o.keyable]  false: the window's key does nothing (its icon is not shown yet: src/session/path-sections.js)
  */
 export function createWindowManager(o) {
@@ -211,8 +157,10 @@ export function createWindowManager(o) {
   const findWanted = new Map();  // id -> the row a link asked it to bring into view (goTo), until the shell finds it
   const pages = new Map();       // host id -> the page id it shows (a pageOf row opened from inside it)
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
+  const tookPlace = new Map();   // id -> the windows it closed as it opened, one at a time (dismiss brings them back)
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
   const byHand = o.byHand || (() => false);
+  const stack = o.stack || (() => false);   // the player's Settings switch Keep several windows open (src/data/the-path.js STACK_WINDOWS)
   const keyable = o.keyable || (() => true);   // a window the Path has not shown yet answers no key
   const covered = o.covered || ((id) => live().slice(live().indexOf(id) + 1).length > 0);   // is anything drawn over this open window?
   const keep = o.keep || (() => {});   // (id, open): the player opened or closed a startsOpen row
@@ -332,6 +280,18 @@ export function createWindowManager(o) {
     if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);
     drop(id, true);
     if (isPhone() && !isModal(id)) for (const other of open.slice()) drop(other);
+    /* ONE WINDOW AT A TIME (Tyler 2026-12-20: "opening windows is cluttering, allow only certain windows open at once (ones you may need
+       to look at both at the same time)"): a window opened by the player takes the place of what is open, keeping only its newest
+       partner from the coexistence table (`beside`: the bag and Storage, the Shop or Character). Chat (startsOpen, part of the
+       screen) and the modals stay; a window opened from inside another keeps its way back (back), so nothing is lost. */
+    if (!returning) tookPlace.delete(id);   // a window brought back keeps what it had replaced, so Esc walks the whole way back
+    if (!stack() && !isPhone() && !isModal(id) && !starting && !rows.get(id).startsOpen) {
+      const others = open.filter((x) => x !== id && !isModal(x) && !leaving.has(x) && !rows.get(x).startsOpen);
+      const partner = others.filter((x) => besides(id, x)).pop();
+      const gone = others.filter((x) => x !== partner);
+      for (const x of gone) close(x);
+      if (gone.length && !returning) tookPlace.set(id, gone);
+    }
     /* The cap counts the dock and the floats only: a modal floats over them and never closes one
        (Tyler v0.2.6: Configure action evicted the oldest docked window and the camera moved). */
     /* ...nor one sliding out (QA pass 13: B, Escape, C, Escape, H in a breath closed Chat, the oldest) */
@@ -371,6 +331,18 @@ export function createWindowManager(o) {
     return true;
   }
 
+  /* THE PLAYER SHUTS A WINDOW (Esc, its X, its key again): one at a time, the windows it took the place of come back, as a stacked dock
+     would still show them under it (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings). */
+  function dismiss(id) {
+    const host = hostOf(id) || id, was = live().includes(host) ? tookPlace.get(host) : null;
+    if (!close(id)) return false;
+    if (was && host === id) {
+      tookPlace.delete(id);
+      try { returning = true; for (const x of was) if (rows.has(x)) openWindow(x); } finally { returning = false; }
+    }
+    return true;
+  }
+
   function focus(id) {
     if (hostOf(id)) return focus(hostOf(id));
     if (!open.includes(id) || leaving.has(id)) return false;
@@ -384,7 +356,7 @@ export function createWindowManager(o) {
     if (!isOpen(id)) return openWindow(id);
     const seen = !covered(hostOf(id) || id);
     if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }   // it shows one of its pages: its own body again
-    return seen ? close(id) : focus(id);
+    return seen ? dismiss(id) : focus(id);
   }
 
   /** Open (or raise) `id` on `tab`: its renderer takes the wish on its next patch (takeTab). */
@@ -455,7 +427,7 @@ export function createWindowManager(o) {
   let clearedAt = -Infinity;
   function onEscape() {
     const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));
-    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);
+    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);
     /* the window this press was for closed itself a moment ago (clearWay): it opens no menu over the new fight (playtest loop 11, three times) */
     if (Date.now() - clearedAt < CLEARED_MS) return true;
     for (const r of rows.values()) if (r.escape) return openWindow(r.id);
@@ -570,7 +542,7 @@ export function createWindowManager(o) {
   }
 
   return {
-    open: openWindow, close, toggle, focus, float, dock, placedAt, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart,
+    open: openWindow, close, dismiss, toggle, focus, float, dock, placedAt, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart,
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

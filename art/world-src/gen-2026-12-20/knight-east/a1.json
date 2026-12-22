@@ -1,0 +1,57 @@
+{
+ "conc": 4,
+ "jobs": {
+  "outfit_knight-attack-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_knight/attack/east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_knight/east.png"
+    },
+    "action": "raises the sword in the right hand and swings it down and forward in a clear slash at the target in front, then returns to its stance, both feet planted. The shield stays held still against the body on the far side and never pushes forward. It stands side-on in profile the whole time, never turning toward the viewer. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_knight-attack-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_knight/attack/east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_knight/east.png"
+    },
+    "action": "raises the sword in the right hand and swings it down and forward in a clear slash at the target in front, then returns to its stance, both feet planted. The shield stays held still against the body on the far side and never pushes forward. It stands side-on in profile the whole time, never turning toward the viewer. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_knight-attack-east-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_knight/attack/east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_knight/east.png"
+    },
+    "action": "raises the sword in the right hand and swings it down and forward in a clear slash at the target in front, then returns to its stance, both feet planted. The shield stays held still against the body on the far side and never pushes forward. It stands side-on in profile the whole time, never turning toward the viewer. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_knight-attack-east-r4": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_knight/attack/east-r4",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_knight/east.png"
+    },
+    "action": "raises the sword in the right hand and swings it down and forward in a clear slash at the target in front, then returns to its stance, both feet planted. The shield stays held still against the body on the far side and never pushes forward. It stands side-on in profile the whole time, never turning toward the viewer. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

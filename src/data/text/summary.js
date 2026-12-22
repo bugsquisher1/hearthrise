@@ -32,7 +32,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* The one press of each row: the glossary's words (src/data/text/controls.js: Equip, Sell, Deposit); Bless is the Services tab's own word. */
   bless: 'Bless',
   /* Equip: what Equip upgrades would put on (src/shell/upgrade-plan.js), its words under the count. */
-  equip_n: { one: 'Equip 1 better piece', other: 'Equip {count} better pieces' },
+  equip_n: { one: 'Equip an Upgrade', other: 'Equip Upgrades ({count})' },
   /* THE SLOTS LEFT TO THE PLAYER (back-in-town.js `choose`): pieces that trade off, never picked for them; the press opens the bag */
   choose_n: { one: 'Choose 1 piece', other: 'Choose {count} pieces' },
   choose: 'Choose',
@@ -71,8 +71,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Bless: the Blessings not on, each at the price the server quotes now. */
   bless_n: 'Bless {names}',
   /* ...one Blessing (lane/level-costs, 2026-11-22): the row's title is its state, its press is Bless */
-  bless_none: 'Not blessed',
-  bless_on: 'Blessed',
+  bless_none: 'Receive a Blessing',
   /* what a Blessing does (L03, retention R6): {pct} the cut with every tier on, the server's top tier */
   bless_does: 'A Blessing cuts the XP a death costs by {pct}. One death uses it up.',
   bless_free: 'Free below Level {level}',
@@ -122,8 +121,8 @@ export const SUMMARY_TEXT = Object.freeze({
   buy_need: 'Need {short} more',
   /* THE NEXT GROUND (src/shell/hunt-list.js nextGroundFrom; audit 2026-11-18 A12: Hunt again kept a hero in the Mill Cellar all night after Level 5):
      the Hunts list's Recommended ground when it is a step up from the one just hunted. {band} its Levels, {levels} the hero's (or the party's) */
-  ground_up: 'Next ground: {ground}',
-  ground_up_words: '{band}, recommended for {levels}',
+  ground_up: 'Next Hunting Ground',
+  ground_up_words: '{ground} · {band}',
   /* ...and after a ground outgrown, the card's gold press (audit 2026-11-19 L2), on the summary's foot and the away card: it opens that ground in Hunts */
   go_ground: 'Go to {ground}',
   /* A GROUND OUTGROWN WITH THE RECRUITS READY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): the line, its press, and the next ground as
@@ -132,7 +131,6 @@ export const SUMMARY_TEXT = Object.freeze({
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit Party',
   /* ...never "Go on alone" (blind newcomer audit v0.3.10): every account hunts as a four, so the row is the hero hunting on before its recruits */
-  alone_to: 'Hunt on at {ground}',
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
   alone_go: 'Go',
   /* the Burning Tower's first climb */
@@ -191,7 +189,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_party_member_left: 'A party member left',
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
-  end_outgrown: 'Ground outgrown at Level {level}',
+  end_outgrown: 'You\'ve outgrown this hunting ground.',
   end_outgrown_plain: 'Ground outgrown',
   end_heals_out: 'Ran out of food',
   end_ammo_out: 'Ran out of ammo',

@@ -33,7 +33,7 @@ export const CHESTS_TEXT = Object.freeze({
   slots: 'Storage Slots',
   requires: 'Requires',
   price: 'Price',
-  gold_left: 'Remaining Gold',
+  gold_left: 'Gold After Purchase',
   gold_needed: 'Gold Needed',
   grow: 'Expand Storage (+{n}) — {price}',
   grow_ask: 'Add {n} storage slots for {price}?',

@@ -24,7 +24,7 @@ export const FARM = {
   loading: 'Wczytywanie farmy…',
   open_shop: 'Otwórz Sklep',
   tier_head: 'Ziemia',
-  purse: 'Złoto: {gold}',
+  purse: 'Dostępne złoto: {gold}',
   land_room: 'Grządki: {used} / {count}',
   land_extra: 'Dodatkowe Grządki: {count} (na jeden zbiór)',
   plot_aria_ready: '{crop}, gotowe',

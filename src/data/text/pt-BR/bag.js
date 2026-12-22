@@ -194,7 +194,7 @@ export const BAG = {
   iv_sort_value: 'Ordenar por valor',
   iv_sell_junk: 'Vender tralha',
   iv_more: 'Mais',
-  iv_this_hunt: 'Caçada',
+  iv_this_hunt: 'Saque da Caçada',
   iv_rules_apply: 'Aplicar regras de espólios',
   iv_rules_applying: 'Aplicando as regras de espólios…',
   iv_rules_note: 'Na cidade, as regras de espólios depositam ou vendem os itens',

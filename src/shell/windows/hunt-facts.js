@@ -29,7 +29,8 @@ const LOSS_PCT = Math.round(DEATH_XP_LOSS * 100);
 /**
  * The three blocks as rows: { entry, death, hunting, foot } where each row is [labelKey, value, tone, tooltip?] (tone: 'ok' | 'warn' | 'gold' | 'sub' | '').
  * `v`: { r (huntRows row), level, party (partyMembershipOf), risk (riskOn: null off the Danger scale), cut (this hero's Blessing permille),
- * levelXp, stakes (go-ask.js stakesOf: this account's other heroes going), est (estimateOf), best (XP an hour, or null),
+ * levelXp, stakes (go-ask.js stakesOf: this account's other heroes going), best (this hero's best recorded XP an hour there, or null: never an
+ * estimate, owner 2026-12-22),
  * depth ({ depth, of, live } where the hunt stands or last stood, null for a ground never held, undefined off the scale) }. Pure.
  */
 export function groundFacts(v) {
@@ -76,19 +77,9 @@ export function groundFacts(v) {
   /* THE NEXT BLESSING'S PRICE, beside the row it raises: the server's Blessings section, and only while it costs gold */
   if (can && v.nextBlessing > 0) death.push(['hunts.f_next_blessing', gold(v.nextBlessing), 'gold']);
 
-  const hunting = [];
-  if (v.est && v.est.xp > 0) {
-    hunting.push(['hunts.f_xp_h', whole(v.est.xp), '']);
-    hunting.push(['hunts.f_gold_h', gold(v.est.gold), 'gold']);
-    /* the supplies an hour, where the server is sure of them, and what the gold above leaves after them */
-    if (Number.isInteger(v.est.cost)) {
-      const left = v.est.gold - v.est.cost;
-      hunting.push(['hud.ir_cost_h', gold(v.est.cost), '']);
-      hunting.push(['hud.an_hero_profit', (left < 0 ? '−' : '') + gold(Math.abs(left)), left < 0 ? 'warn' : 'gold']);
-    }
-  }
-  if (Number.isInteger(v.best) && v.best > 0) hunting.push(['hunts.f_best', t('hunts.f_per_h', { n: whole(v.best), unit: 'XP' }), 'sub']);
-  return { entry, death, hunting, foot, est: !!v.est && v.est.xp > 0, net: !!v.est && Number.isInteger(v.est.cost), perHero: !!seats || others.length > 0 };
+  /* HUNTING: this hero's best recorded hour on the ground, and nothing before there is one (no estimate: it differs for every party) */
+  const hunting = Number.isInteger(v.best) && v.best > 0 ? [['hunts.f_best', t('hunts.f_per_h', { n: whole(v.best), unit: 'XP' }), '']] : [];
+  return { entry, death, hunting, foot };
 }
 
 const blk = (k, head, inner = '') => '<section class="hf-blk hf-' + k + '"><div class="ik-sec hf-h" role="heading" aria-level="4"><span>' + esc(t(head)) + '</span><small class="hf-note"></small></div><dl class="hf-rows"></dl>' + inner + '</section>';
@@ -113,7 +104,7 @@ export function riskWords(risk) {
 export function factsHtml() {
   /* Death Penalty and Hunting are one pair: side by side in a short World, so the Overview stands whole at 1366 x 768 (play-through fin2 4) */
   return '<div class="hf">' + blk('entry', 'hunts.f_head_entry') + riskHtml() + '<div class="hf-pair">' + blk('death', 'hunts.f_head_death', '<p class="hf-foot" hidden></p>')
-    + blk('hunting', 'hunts.f_head_hunting', '<p class="hf-foot" hidden></p>') + '</div></div>';
+    + blk('hunting', 'hunts.f_head_hunting') + '</div></div>';
 }
 
 /** Rows [labelKey, or '~' and the words themselves, value, tone] under `dl`, patched in place. */
@@ -134,11 +125,6 @@ export function patchFacts(det, ctx, v) {
   patchRows(box.querySelector('.hf-death .hf-rows'), ctx, f.death);
   patchRows(box.querySelector('.hf-hunting .hf-rows'), ctx, f.hunting);
   prop(box.querySelector('.hf-hunting'), 'hidden', !f.hunting.length);
-  const note = box.querySelector('.hf-hunting .hf-note'), said = box.querySelector('.hf-hunting .hf-foot'), est = f.est ? t(f.net ? 'hunts.f_est_foot_net' : 'hunts.f_est_foot') : '';
-  text(note, f.est && f.perHero ? t('hunts.f_per_hero') : '');
-  prop(said, 'hidden', !f.est); text(said, est);
-  /* a short World hides the footnote under the pair (hunts-iron.css), so the head carries it too */
-  attr(box.querySelector('.hf-hunting .hf-h'), 'title', est || null);
   const foot = box.querySelector('.hf-death .hf-foot');
   prop(foot, 'hidden', !f.foot);
   text(foot, f.foot || '');

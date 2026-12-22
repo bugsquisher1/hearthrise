@@ -243,7 +243,7 @@ export const BAG_TEXT = Object.freeze({
   iv_sort_value: 'Sort by Value',
   iv_sell_junk: 'Sell Junk',
   iv_more: 'More',
-  iv_this_hunt: 'This Hunt',
+  iv_this_hunt: 'Hunt Loot',
   iv_rules_apply: 'Apply Loot Rules',
   iv_rules_applying: 'Applying loot rules…',
   iv_rules_note: 'Loot rules deposit and sell items in town',

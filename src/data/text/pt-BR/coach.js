@@ -96,7 +96,7 @@ export const COACH = {
   goal_party: 'Encontre um grupo para {ground}',
   goal_gear: 'Próximo equipamento no Nível {level}: {gear}',
   goal_gear_at: 'Próximo equipamento no Nível {level}: {gear} ({ground})',
-  goal_ground: 'Próxima área: {ground}, Nível {level}+',
+  goal_ground: 'Próxima Área de Caça: {ground}, Nível {level}+',
   goal_plant: 'Plante uma semente na Fazenda (J)',
   goal_skill: 'A seguir, com {skill} {level}: {unlock}',
   offer_title: 'Tempo de caça extra',

@@ -7,15 +7,14 @@
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, element, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { whole, withSeps } from '../../render/format.js';
+import { withSeps } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
-import { fitWords, adviceTag, adviceOf } from '../hunt-list.js';
-import { estimateOf } from '../../session/gold-estimate-sections.js';
+import { fitWords, adviceTag, adviceOf, bestLine } from '../hunt-list.js';
 import { heldOn, tallyLine } from '../../session/tally-sections.js';
 import { rowLines } from '../live-events-view.js';
 import { patchParts } from '../goto.js';
-import { partyOf, staminaOf } from '../../session/hunt-sections.js';
+import { partyOf, staminaOf, huntBestsOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf, partyPeopleOf, huntName } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf } from '../../session/item-sections.js';
@@ -65,16 +64,18 @@ export function patchGrounds(root, ctx, sc, v) {
   /* a hunt that runs is a fact in the recommendation's place; a leave on its way, a Rejoin and a member's place keep the line that says so */
   text(now, v.busy && !v.current ? v.lead : '');
   prop(now, 'hidden', !v.busy || !!v.current);
-  const est = rec.said && rec.row ? estimateOf(cs, rec.row.hunt) : null;
-  prop(box, 'hidden', !v.current && (v.busy || !est));
+  /* NO ESTIMATE BESIDE A GROUND (owner 2026-12-22: "It's going to be different for everyone"): the recommendation names its ground, and a plaque says
+     only this hero's best recorded hour there (the server's hunt_bests: finished hunts of 10 minutes or more), nothing before there is one */
+  const said = !!(rec.said && rec.row), bests = huntBestsOf(cs);
+  prop(box, 'hidden', !v.current && (v.busy || !said));
   if (v.current) {
     text(box.children[0], t('hunts.current'));
     text(box.children[1], huntName(v.current));
     text(box.children[2], '');
-  } else if (est) {
+  } else if (said) {
     text(box.children[0], t('hunts.tag_right_level'));
     text(box.children[1], rec.row.name);
-    text(box.children[2], t(v.size > 1 ? 'hunts.rec_pay_each' : 'hunts.rec_pay', { xp: whole(est.xp), gold: whole(est.gold) }));
+    text(box.children[2], '');
   }
   const { near, far, past } = foldRows(here, level, v.kept, new Set([rec.row && rec.row.hunt, step && step.hunt]));
   const low = lowRows(past, v.stay), shut = !sc.pastOpen;
@@ -84,7 +85,7 @@ export function patchGrounds(root, ctx, sc, v) {
     patch: (li, r) => {
       if (r === PAST) { const b = li.firstElementChild; text(b, pastWords(low, !shut)); attr(b, 'aria-expanded', String(!shut)); return; }
       prop(li, 'hidden', r.hunt !== sc.pick && shut && low.includes(r));
-      const on = sc.pick === r.hunt, fit = fitWords(r, level), tag = adviceTag(r, rec, step), pay = estimateOf(cs, r.hunt), word = li.querySelector('.hi-fit');
+      const on = sc.pick === r.hunt, fit = fitWords(r, level), tag = adviceTag(r, rec, step), word = li.querySelector('.hi-fit');
       cls(li, 'is-picked', on);
       cls(li, 'is-sel', on);
       cls(li, 'is-past', !!fit && fit.tone === 'below');
@@ -94,7 +95,7 @@ export function patchGrounds(root, ctx, sc, v) {
       attr(li, 'data-hs-first', on);
       text(word, tag || fitSay(fit));
       attr(word, 'data-tone', tag ? 'rec' : fit ? fit.tone : null);
-      text(li.querySelector('.hw-hunt-pay'), pay && pay.xp > 0 ? t('hunts.f_per_h', { n: whole(pay.xp), unit: 'XP' }) : '');
+      text(li.querySelector('.hw-hunt-pay'), bestLine(bests, r.hunt) || '');
       prop(li.querySelector('.hi-next'), 'hidden', next !== r.hunt);
       patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(v.tally, r.hunt).map(tallyLine)));
       rows(li.querySelector('.hw-hunt-events'), rowLines(cs, r.hunt), {

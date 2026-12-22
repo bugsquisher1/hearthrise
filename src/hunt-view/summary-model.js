@@ -133,7 +133,7 @@ export function endWords(reason, forfeit, by, hero, why, hunt) {
   if (forfeit !== true && hunt && Object.hasOwn(short, reason) && (roomOfHunt(hunt) || {}).kind === 'call') return short[reason];
   /* A GROUND OUTGROWN names the Level its hunt ends at (src/data/hunt-grounds.js endsAtLevel, the row the server's catalogue is generated from) */
   const ends = reason === 'outgrown' && hunt ? (groundOfHunt(hunt) || {}).endsAtLevel : null;
-  if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown', { level: ends });
+  if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown');
   return (forfeit === true && FORFEIT_WORDS[reason]) || END_WORDS[reason] || t('summary.end_plain');
 }
 

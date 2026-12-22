@@ -51,7 +51,7 @@ export const STALL_TEXT = Object.freeze({
   goes_to: 'Delivered To',
   give_to: 'Deliver to {name}',
   total: 'Total',
-  gold_left: 'Remaining Gold',
+  gold_left: 'Gold After Purchase',
   gold_needed: 'Gold Needed',
   buy_one: 'Buy for {price}',
   buy_many: 'Buy {n} for {price}',

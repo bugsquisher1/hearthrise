@@ -24,7 +24,7 @@ export const CHESTS = {
   slots: 'Espaços do Depósito',
   requires: 'Requer',
   price: 'Preço',
-  gold_left: 'Ouro Restante',
+  gold_left: 'Ouro Após a Compra',
   gold_needed: 'Ouro Necessário',
   grow: 'Ampliar Depósito (+{n}) — {price}',
   grow_ask: 'Adicionar {n} espaços ao Depósito por {price}?',

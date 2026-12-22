@@ -46,6 +46,8 @@ import { linkHtml } from '../goto.js';
 import { t } from '../../render/player-text.js';
 
 const STATE = new WeakMap();
+/* A tab with no line yet names its own channel (owner 2026-12-22: "No party messages yet."); a whisper or a log tab reads the plain line. */
+const NONE_YET = Object.freeze({ party: 'social.no_party_messages', global: 'social.no_global_messages', clan: 'social.no_clan_messages' });
 const ROW = Object.freeze(Object.fromEntries(CHAT_TABS.map((tt) => [tt.id, tt])));
 const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = { tab: null, sending: false, msg: '', rev: -1 }; STATE.set(body, s); } return s; };
 const socialOf = (ctx) => (ctx.account && ctx.account.social) || null;
@@ -201,7 +203,7 @@ function patchTalk(body, ctx, social, st) {
   if (atBottom || st.jump) { list.scrollTop = list.scrollHeight; st.jump = false; prop(pill, 'hidden', true); }
   else if (added) prop(pill, 'hidden', false);
   const none = body.querySelector('.hc-none.is-talk');
-  text(none, lines.length ? '' : social.chat.loading ? t('social.loading_chat') : t('social.no_messages_yet'));
+  text(none, lines.length ? '' : social.chat.loading ? t('social.loading_chat') : t(NONE_YET[tab] || 'social.no_messages_yet'));
   cls(none, 'is-on', !lines.length);
   social.chat.view(whisper ? null : tab, true);
   social.whispers.view(whisper ? tab : null, true);

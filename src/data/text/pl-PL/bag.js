@@ -194,7 +194,7 @@ export const BAG = {
   iv_sort_value: 'Sortuj wg wartości',
   iv_sell_junk: 'Sprzedaj śmieci',
   iv_more: 'Więcej',
-  iv_this_hunt: 'To polowanie',
+  iv_this_hunt: 'Łup z polowania',
   iv_rules_apply: 'Zastosuj zasady łupów',
   iv_rules_applying: 'Stosowanie zasad łupów…',
   iv_rules_note: 'W mieście zasady łupów odkładają i sprzedają przedmioty',

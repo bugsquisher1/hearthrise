@@ -24,7 +24,7 @@ export const CHESTS = {
   slots: 'Miejsca w Magazynie',
   requires: 'Wymaga',
   price: 'Cena',
-  gold_left: 'Pozostałe Złoto',
+  gold_left: 'Złoto po zakupie',
   gold_needed: 'Brakujące Złoto',
   grow: 'Powiększ Magazyn (+{n}) — {price}',
   grow_ask: 'Dodać miejsca w Magazynie ({n}) za {price}?',

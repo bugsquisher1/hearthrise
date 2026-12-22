@@ -24,7 +24,7 @@ export const FARM = {
   loading: 'Carregando a fazenda…',
   open_shop: 'Abrir a Loja',
   tier_head: 'Terra',
-  purse: 'Ouro: {gold}',
+  purse: 'Ouro Disponível: {gold}',
   land_room: { one: 'Canteiros: {used} / {count}', other: 'Canteiros: {used} / {count}' },
   land_extra: { one: 'Canteiro Extra: {count} (válido por uma colheita)', other: 'Canteiros Extras: {count} (válidos por uma colheita)' },
   plot_aria_ready: '{crop}, no ponto',

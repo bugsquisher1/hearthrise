@@ -34,7 +34,7 @@ export const FARM_TEXT = Object.freeze({
   plots_aria: 'Plots',
   open_shop: 'Open Shop',
   tier_head: 'Soil',
-  purse: 'Gold: {gold}',
+  purse: 'Available Gold: {gold}',
   land_room: { one: 'Plots: {used} / {count}', other: 'Plots: {used} / {count}' },
   land_extra: { one: 'Extra Plots: {count} (single harvest)', other: 'Extra Plots: {count} (single harvest)' },
 

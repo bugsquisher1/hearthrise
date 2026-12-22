@@ -222,8 +222,9 @@ export function townSteps(o) {
   const does = Number.isSafeInteger(top) && top > 0 ? t('summary.bless_does', { pct: Math.round(top / 10) + '%' }) : '';
   const price = cost > 0 ? t('summary.bless_cost', { total: gold(cost) }) : t('summary.bless_free', { level: b && b.freeUntil !== null ? b.freeUntil : '' });
   add({ id: 'bless', count: offer ? missing.length : 0, title: b && b.tiers.length === 1 ? t('summary.bless_none') : t('summary.bless_n', { names: listWords(missing.map((x) => ROMAN[x.tier] || String(x.tier))) }),
-    /* one Blessing's row reads as a state, so once it is on it says the new one, never the one it was pressed in (QA pass 9: "Not blessed · Done") */
-    doneTitle: b && b.tiers.length === 1 && !missing.length ? t('summary.bless_on') : '',
+    /* one Blessing's row is the objective "Receive a Blessing", the same words before and after it is done (owner 2026-12-22: the objective is
+       never "Blessed", the hero's status) */
+    doneTitle: '',
     /* the price is the row's fact; what a Blessing does is its hover (critic iron-play P1-4: three sentences under one row) */
     words: !offer ? '' : price, tip: offer ? does : '',
     verb: t('summary.bless'), icon: null, tiers: missing.map((x) => x.tier), cost });
@@ -242,14 +243,14 @@ export function townSteps(o) {
   const g = o && o.ground;
   const lv = g && g.row && Array.isArray(g.levels) ? g.levels.filter(Number.isInteger) : [];
   if (lv.length) {
-    const lo = Math.min(...lv), hi = Math.max(...lv);
-    const levels = lo === hi ? t('hunts.level_one', { level: lo }) : t('hunts.levels_range', { lo, hi });
     /* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read: its Show opened Hunts and Enter, so a lone hero never stood in town
        and Tamsin's wolves, selling and Bless were passed by): `town`, its press stands the hero in town under the coach, whose last town card
        is this ground's Enter (windows/hunt-summary.js aloneThroughTown); `place` stays the ground, its way when the coach has nothing to say */
-    out.push({ id: 'ground', count: 1, done: false, title: t(party ? 'summary.alone_to' : 'summary.ground_up', { ground: g.row.name }), name: g.row.name,
+    /* "Next Hunting Ground" over "The Sewer · Levels 5–19" (owner 2026-12-22): a ground's Levels are advice, so its row names the band, never
+       "recommended for" the heroes' own Levels; a lone hero offered recruits reads the same row, its press "Go" the way on alone */
+    out.push({ id: 'ground', count: 1, done: false, title: t('summary.ground_up'), name: g.row.name,
       verb: t(party ? 'summary.alone_go' : 'controls.show'), icon: null, glyph: 'uiMap', town: !!party,
-      words: t('summary.ground_up_words', { band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }), levels }), place: { kind: 'hunt', hunt: g.row.hunt } });
+      words: t('summary.ground_up_words', { ground: g.row.name, band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }) }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }
   /* tower: the first climb, the press once the chores are done */
   if (o && o.tower && !o.led) out.push({ id: 'tower', count: 1, done: false, title: t('summary.tower_title'), words: t('summary.tower_words'), verb: t('summary.tower_go'), icon: null, glyph: 'uiFlame', place: { kind: 'tower' } });

@@ -189,7 +189,7 @@ export const COACH_TEXT = Object.freeze({
   goal_party: 'Find a party for {ground}',
   goal_gear: 'Next gear at Level {level}: {gear}',
   goal_gear_at: 'Next gear at Level {level}: {gear} ({ground})',
-  goal_ground: 'Next ground: {ground}, Level {level}+',
+  goal_ground: 'Next Hunting Ground: {ground}, Level {level}+',
   goal_plant: 'Plant a seed on the Farm (J)',
   goal_skill: 'Next at {skill} {level}: {unlock}',
   /* THE BLOCK RULE'S ONE OFFER (src/shell/time-offer-card.js, 12-targets 9.3): the purse first holds 3 days of pay. {n} a choice the

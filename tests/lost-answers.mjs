@@ -334,7 +334,7 @@ const MUTANTS = [
   ['a gateway error is the server\'s word (LA-1)', 'src/session/server.js', "  return ans.status === 0 ? ans.error === 'network' : ans.status >= 500", "  return ans.status === 0 ? ans.error === 'network' : ans.status >= 600"],
   ['a yes cut off on its way is a refusal (LA-1)', 'src/session/server.js', 'cut = res.ok && res.status !== 204;', 'body = null;'],
   ['a background put is held (LA-1)', 'src/session/server.js', '&& !BACKGROUND.has(name)', ''],
-  ['nothing changed on a lost answer (LA-2)', 'src/data/refusal-words.js', "  network: 'I couldn\\'t connect. Try again.',", "  network: 'No connection, nothing changed',"],
+  ['nothing changed on a lost answer (LA-2)', 'src/data/refusal-words.js', "  network: 'Couldn\\'t connect. Try again.',", "  network: 'No connection, nothing changed',"],
   ['nothing changed on an unanswered press (LA-2)', 'src/data/refusal-words.js', "  unanswered: 'Couldn\\'t connect. It\\'s safe to try again.',", "  unanswered: 'Not done, nothing changed',"],
   ['a warning nobody answered for says nobody was warned (LA-2)', 'src/shell/intent-words.js', "r.verb === 'hunt_party_warn' && !noAnswer(r)", "r.verb === 'hunt_party_warn'"],
   ['the market takes an unanswered press for a no (LA-2)', 'src/session/market-gesture.js', "r.error === 'unanswered' || ", ''],

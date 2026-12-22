@@ -418,7 +418,7 @@ export function grantsOf(nodesIn, discipline, level) {
   /* THE MODS, x ramp(L) on the numbers, whole on the rules, on the engine's grid */
   const mods = {};
   for (const m of new Set([...Object.keys(raw), ...Object.keys(penalty)])) {
-    const r = raw[m] || {}, o = {};
+    const r = raw[m] || {}, /** @type {Record<string, any>} */ o = {};
     for (const f of MOD_NUMBERS) {
       if (f === 'mana' && r.manaOff) { const m = r.manaOff + Math.round((r.mana - r.manaFlatOff) * k); if (m) o.mana = m; continue; }
       if (!Number.isInteger(r[f]) || r[f] === 0) continue;

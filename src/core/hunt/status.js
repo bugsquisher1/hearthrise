@@ -37,7 +37,7 @@ import { STATUSES, STATUS_KEYS, validateStatus, ticks, slowAt } from '../../data
 import { heroElementPermille } from '../elements.js';
 import { makeEvent } from './events.js';
 import { landHit } from './damage.js';
-import { stepsOn, healAmount } from './amount.js';
+import { stepsOn, healAmount, chainHeal } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { healIn } from './heal-cut.js';
 import { isHero, isEnemy } from './sides.js';
@@ -280,11 +280,11 @@ function tickOne(inst, sc, unit, row, st, units) {
   const scale = Number.isInteger(st.pw) ? (st.scale * st.pw) / 1000 : st.scale;
   const amount = piped ? ((row.tick[0] + row.tick[1]) / 2) * (scale / 1000) : tickAmount(roll, scale);
   if (row.heals) {
-    const healer = piped ? (st.src === null ? null : units.find((u) => u.id === st.src) || null) || unit : null;
+    const healer = (st.src === null ? null : units.find((u) => u.id === st.src) || null) || unit;
     /* (`to`: the hero it heals, a worn Trait's per-target condition; the Traits that held ride its heal event, src/core/hunt/trait-rules.js) */
     /** @type {{ rng: any, to: any, traits?: string[] }} */
     const hc = { rng: sc.rng, to: unit };
-    healTick(inst, sc, unit, st, piped ? healAmount(inst, healer, amount, hc) : amount, hc.traits);
+    healTick(inst, sc, unit, st, piped ? healAmount(inst, healer, amount, hc) : chainHeal(inst, healer, amount, hc), hc.traits);
     return;
   }
   if (row.ground && row.lays) {

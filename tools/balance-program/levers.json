@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "4e1b924fe44bb14a",
+ "authored": "e06aa37ed77ec91f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,9 +63,9 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 258,
+  "levers": 259,
   "byCategory": {
-   "base-damage": 14,
+   "base-damage": 15,
    "skill-scaling": 10,
    "level-scaling": 9,
    "weapon-power": 6,
@@ -87,7 +87,7 @@
    "party": 4
   },
   "byClass": {
-   "global": 146,
+   "global": 147,
    "archetype": 30,
    "content": 56,
    "exception-intentional": 17,
@@ -100,13 +100,13 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 41,
    "not-playable:harness-fixed": 5,
-   "not-playable:not-in-runs": 58,
+   "not-playable:not-in-runs": 59,
    "variant": 5,
    "not-playable:not-built": 27,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 151,
+   "asserted": 152,
    "mentioned only": 87,
    "none": 20
   },
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 887,
-  "typed": 36741,
+  "bindings": 888,
+  "typed": 36771,
   "files": 361,
   "lever": 331,
-  "notLever": 556,
+  "notLever": 557,
   "unclaimed": 0
  },
  "problems": [],
@@ -5273,7 +5273,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 62,
+     "line": 65,
      "text": "rollSpreadPm: 200,",
      "binding": "AMOUNT"
     }
@@ -5318,12 +5318,12 @@
      "tests/alpha-windows-work.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/instant-press.mjs",
-     "tests/kill-daily-credit.mjs"
+     "tests/instant-press.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5342,7 +5342,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 64,
+     "line": 67,
      "text": "blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, ranged: 600, magic: 820, neutral: 580 }),",
      "binding": "AMOUNT"
     }
@@ -5392,12 +5392,12 @@
      "tests/alpha-windows-work.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/instant-press.mjs",
-     "tests/kill-daily-credit.mjs"
+     "tests/instant-press.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5416,7 +5416,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 65,
+     "line": 68,
      "text": "pressurePm: 450,",
      "binding": "AMOUNT"
     }
@@ -5461,12 +5461,12 @@
      "tests/alpha-windows-work.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/instant-press.mjs",
-     "tests/kill-daily-credit.mjs"
+     "tests/instant-press.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5485,13 +5485,13 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 67,
+     "line": 70,
      "text": "heavy: Object.freeze({ armorSteps: 15, wardSteps: -15 }),",
      "binding": "AMOUNT"
     },
     {
      "file": "src/data/amount.js",
-     "line": 69,
+     "line": 72,
      "text": "light: Object.freeze({ armorSteps: -15, wardSteps: 15 }),",
      "binding": "AMOUNT"
     }
@@ -5536,12 +5536,12 @@
      "tests/alpha-windows-work.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/instant-press.mjs",
-     "tests/kill-daily-credit.mjs"
+     "tests/instant-press.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5560,7 +5560,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 71,
+     "line": 74,
      "text": "cutSteps: Object.freeze({",
      "binding": "AMOUNT"
     }
@@ -5613,12 +5613,12 @@
      "tests/alpha-windows-work.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/instant-press.mjs",
-     "tests/kill-daily-credit.mjs"
+     "tests/instant-press.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5629,6 +5629,72 @@
    },
    "flags": [],
    "evidence": "MEASURED (tests/hunt-core/amount.mjs; seven open grounds before and after, 2026-12-22)"
+  },
+  {
+   "id": "amount.ammo-steps",
+   "category": "base-damage",
+   "name": "What arrows, bolts and whetstones add on a scaled ground",
+   "sites": [
+    {
+     "file": "src/data/amount.js",
+     "line": 78,
+     "text": "ammoSteps: Object.freeze({",
+     "binding": "AMOUNT"
+    }
+   ],
+   "definition": "steps each ammo adds to every blow of the hero that carries it; a store shot adds BASIC_EFFECT_SHARE of them; the free rungs (bronze, coarse) add 0",
+   "range": "steps, rising with the tier, never over conditionalStepsMax (20, one tier)",
+   "touches": "whether bought or made ammo pays for itself, so the Work jobs that make it have a buyer",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/item-truth.mjs",
+      "what": "IT-1 an arrow and a whetstone add the steps their row says",
+      "reads": [
+       "AMOUNT"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/_alpha-windows.mjs",
+     "tests/alpha-windows-work.mjs",
+     "tests/hunt-core/amount.mjs",
+     "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/engine-parity.mjs",
+     "tests/hunt-core/monster-formula.mjs",
+     "tests/hunt-live.mjs",
+     "tests/instant-press.mjs"
+    ],
+    "mentionCount": 12,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix kits carry the free ammo",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (fours on 20 open grounds, 3 seeds, before and after, 2026-12-22: paid ammo 0 to +8% XP an hour, no deaths)"
   },
   {
    "id": "mon.hp-line",
@@ -6336,7 +6402,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 124,
+    "mentionCount": 125,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6722,7 +6788,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -8225,7 +8291,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 55,
+    "mentionCount": 56,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8461,7 +8527,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 55,
+    "mentionCount": 56,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8554,7 +8620,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 55,
+    "mentionCount": 56,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8864,9 +8930,9 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs",
      "tests/hunt-event-names.mjs",
-     "tests/tower-climb.mjs"
+     "tests/monster-facts.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8942,9 +9008,9 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs",
      "tests/hunt-event-names.mjs",
-     "tests/tower-climb.mjs"
+     "tests/monster-facts.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9051,9 +9117,9 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs",
      "tests/hunt-event-names.mjs",
-     "tests/tower-climb.mjs"
+     "tests/monster-facts.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9117,9 +9183,9 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs",
      "tests/hunt-event-names.mjs",
-     "tests/tower-climb.mjs"
+     "tests/monster-facts.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10675,7 +10741,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10745,7 +10811,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10859,7 +10925,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10978,7 +11044,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12019,7 +12085,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12117,7 +12183,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12897,7 +12963,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 55,
+    "mentionCount": 56,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12972,7 +13038,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 55,
+    "mentionCount": 56,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13054,7 +13120,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 62,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14880,7 +14946,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -20686,21 +20752,34 @@
    "keys": [
     "armorSteps",
     "axe",
+    "dawn_whetstone",
+    "dawnpoint_arrows",
+    "ember_whetstone",
+    "emberhead_arrows",
     "fitLevel",
     "hammer",
     "heavy",
+    "iron_arrows",
+    "iron_bolts",
+    "iron_whetstone",
     "light",
     "magic",
     "medium",
+    "mithril_arrows",
+    "mithril_whetstone",
     "neutral",
     "pressurePm",
     "ranged",
     "rollSpreadPm",
+    "rune_arrows",
+    "rune_whetstone",
+    "steel_arrows",
+    "steel_whetstone",
     "sword",
     "wardSteps",
     "weapon"
    ],
-   "typed": 17,
+   "typed": 30,
    "bindings": 1
   },
   "src/data/balance-sheet.js#STAT_FORMULA": {

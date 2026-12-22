@@ -1293,6 +1293,16 @@
         "bytes": 4119512,
         "on": "2026-12-22",
         "why": "the armor, cape and mana fixes of claude/project-thread-0syooh (cuts as item Levels, a cape's whole cut, protection and meal percents), merged onto set/v0.3.37"
+      },
+      {
+        "bytes": 4125241,
+        "on": "2026-12-22",
+        "why": "ammo steps, own caps for crit, weakness and bane, and the Traits, imbuements and Temper of the old chain (systems audit items 1, 4, 5, 8)"
+      },
+      {
+        "bytes": 4126001,
+        "on": "2026-12-22",
+        "why": "hr-accrue: Traits, Temper and ammo steps play off the danger scale and on it (systems audit items 1, 4, 5, 8), 760 bytes more for the fraction of a point a small step lands"
       }
     ]
   }

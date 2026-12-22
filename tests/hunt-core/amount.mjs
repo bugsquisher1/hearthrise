@@ -193,14 +193,18 @@ const cases = {
     if (!(s12 > CAP)) return 'CONTROL: x1.2 is under the cap';
     if (steps({ answerPm: 1200 }) !== CAP) return 'a weapon answer of x1.2 is ' + steps({ answerPm: 1200 }) + ' steps, not held to ' + CAP;
     if (steps({ answerPm: 1050 }) !== A.stepsOf(1.05)) return 'a small answer is not its whole steps';
-    /* a crit chance is its mean: 20% at x1.5 is x1.1; with an answer they share the gear slice's cap */
+    /* a crit chance is its mean: 20% at x1.5 is x1.1; a crit, the weapon's answer, bane and a worn Trait's gear slice each hold their own cap */
     const crit = { ...ref, critPm: 200 };
     const t = {};
     A.blowAmount(inst, { source: crit, target: rat, mean: 1000, el: 1000, rng: LOW, critMult: 1.5, trace: t });
     if (t.steps !== Math.min(CAP, A.stepsOf(1.1))) return 'a 20% crit at x1.5 is ' + t.steps + ' steps, not ' + Math.min(CAP, A.stepsOf(1.1));
     const both = {};
     A.blowAmount(inst, { source: crit, target: rat, mean: 1000, el: 1000, rng: LOW, critMult: 1.5, answerPm: 1100, trace: both });
-    if (both.steps !== CAP) return 'a crit and an answer together read ' + both.steps + ' steps, past the gear slice\'s ' + CAP;
+    if (both.steps !== 2 * CAP) return 'a crit and an answer together read ' + both.steps + ' steps, not ' + CAP + ' each';
+    if (steps({ banePm: 1400 }) !== CAP || steps({ banePm: 1400, answerPm: 1200 }) !== 2 * CAP) return 'a bane weapon that answers its monster reads ' + steps({ banePm: 1400, answerPm: 1200 }) + ' steps, not ' + 2 * CAP;
+    const worn = {}, trait = { ...crit, ledger: [{ slice: 'gear', raises: 'offense', steps: 10, key: 't' }] };
+    A.blowAmount(inst, { source: trait, target: rat, mean: 1000, el: 1000, rng: LOW, critMult: 1.5, answerPm: 1200, trace: worn });
+    if (worn.steps !== 2 * CAP + 10) return 'a Trait beside a crit and an answer adds ' + (worn.steps - 2 * CAP) + ' steps, not its 10';
     /* a monster's resistance is a whole cost; its weakness a held gain */
     if (steps({ el: 800 }) !== A.stepsOf(0.8)) return 'a resistance of 800 is ' + steps({ el: 800 }) + ' steps, not ' + A.stepsOf(0.8) + ' whole';
     if (steps({ el: 1500 }) !== CAP) return 'a weakness of 1500 is ' + steps({ el: 1500 }) + ' steps, not held';
@@ -479,7 +483,8 @@ const mutants = [
   { name: 'a heal read on the ground\'s Level', case: 'scale', edits: [[A, ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L);', ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(refLevelOf(inst.ground));']] },
   { name: 'nearest is the lower step', case: 'exact', edits: [[A, '  const n = mult * mult <= ratioOf(lo) * ratioOf(hi) ? lo : hi;', '  const n = lo;']] },
   { name: 'no conditional ceiling', case: 'conditional', edits: [[A, 'const held = (n) => (n > CAP ? CAP : n);', 'const held = (n) => n;']] },
-  { name: 'the answer outside the gear slice', case: 'conditional', edits: [[A, "    if (answer > 0) add('gear', answer, 'answer');", "    if (answer > 0) add('temper', answer, 'answer');"]] },
+  { name: 'crit and the answer share one cap', case: 'conditional', edits: [[A, "* (c.critMult - 1)))\n  + Math.max(0, held(", "* (c.critMult - 1))) * (c.answerPm ? 0 : 1)\n  + Math.max(0, held("]] },
+  { name: 'bane adds nothing', case: 'conditional', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },
   { name: 'a crit reads its whole size, not its mean', case: 'conditional', edits: [[A, "stepsOf(1 + (int(u.critPm) / 1000) * (c.critMult - 1))", "stepsOf(c.critMult)"]] },
   { name: 'a slow is a gain', case: 'conditional', edits: [[A, '  if (c.slowPm > 0) cond -= held(', '  if (c.slowPm > 0) cond += held(']] },
   { name: 'no roll', case: 'roll', edits: [[A, '  const roll = c.rng.int(1000 - sp, 1000 + sp);\n  const n = Math.max(1, Math.round(base * mult', '  const roll = 1000;\n  const n = Math.max(1, Math.round(base * mult']] },

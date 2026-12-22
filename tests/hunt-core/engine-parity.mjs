@@ -361,6 +361,9 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-20 (lane/hunt-drops-3, ground caches 1438), A ROW MEANT TO MOVE THEM: warrens-4's world moved at settle 10 (kills 254 as
    pinned); the other four held whole. Cause, proved on this tree with hunt-grounds.js joining no CACHE_DROPS row (every pin held, exit 0): the
    Warrens' sealed cache is one more drop row on its own die, so the stream after it moves. */
+/* RE-PINNED 2026-12-22 (systems audit items 1, 4, 5, 8), RULES MEANT TO MOVE IT: muster-steps-4 only (kills 188 as pinned at settle 4), the
+   four off the scale held whole. On the scale a critical hit, a weakness and a bane weapon each count under their own cap instead of sharing the
+   gear's one, and the ranger's arrows add their tier's steps (src/core/hunt/amount.js strikeSteps, AMOUNT.ammoSteps). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

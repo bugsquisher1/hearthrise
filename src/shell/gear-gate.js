@@ -6,7 +6,7 @@
 // nothing). The facts the client already holds from the server decide it:
 //   the hero's session open in the server's `hunt` section. At the Training Yard every equip waits for town (equip.js `hunt_open`,
 //                     hr_hunt_equip `training_open`). In a HUNT (Tyler 2026-12-06) a piece from the bag goes on by the hunt's rules
-//                     (1175-hunt-equip.sql hr_hunt_equip): armor freely, the weapon only for one of its type, and nothing that changes
+//                     (1175-hunt-equip.sql hr_hunt_equip; a Rare too, Tyler 2026-12-21): armor freely, the weapon only for one of its type, and nothing that changes
 //                     the role, the ammo slot or lowers max health or mana (huntSwapRefusal, the server's checks in its order, read
 //                     over the worn set and the pieces already on their way: the `hunt_equip` section)
 //   the requirement   the item's catalogue row (a skill, or the hero's Level:
@@ -68,15 +68,21 @@ export function huntBase(cs) {
 export const huntPendingSlots = (cs) => huntEquipOf(cs).map((p) => p.slot);
 
 /** The press's delta in a hunt: `id` into `slot` with the off-hand off beside a two-handed weapon (bag-model.js equipOps, no ammo: the ammo
-    slot stays as it is in a hunt), or `{ slot: null }` to take it off. */
-export function huntOps(slot, id, base) {
+    slot stays as it is in a hunt), or `{ slot: null }` to take it off. `piece`: the id of the account's Trait piece whose base `id` is: its op
+    is { piece, base }. */
+export function huntOps(slot, id, base, piece) {
+  /** @type {Record<string, any>} */
   const ops = id ? equipOps(slot, id, base) : { [slot]: null };
   delete ops.ammo;
+  if (id && piece) ops[slot] = { piece, base: id };
   return ops;
 }
 
+/* the item an op leaves in its slot: a Trait piece's is its base */
+const itemIn = (v) => (v && typeof v === 'object' ? v.base : v);
+
 /**
- * THE HUNT'S RULES (1175-hunt-equip.sql hr_hunt_equip, Tyler 2026-12-06), PURE: the server's refusal of putting `ops` ({ slot: id | null })
+ * THE HUNT'S RULES (1175-hunt-equip.sql hr_hunt_equip, Tyler 2026-12-06), PURE: the server's refusal of putting `ops` ({ slot: id | { piece, base } | null })
  * on over `base` (huntBase), in its order, as { error, ... }, or null when it would go on. `pending`: the slots still on their way. The
  * server re-checks every one (and the Level, which needOf words); this only keeps the screen from offering what it refuses.
  */
@@ -86,16 +92,16 @@ export function huntSwapRefusal(base, ops, pending = [], items = ITEMS) {
   for (const k of Object.keys(o).sort()) {
     if (k === 'ammo') return { error: 'hunt_ammo', equip_slot: k };
     if (pending.includes(k)) return { error: 'equip_pending', equip_slot: k };
-    const id = o[k];
+    const id = itemIn(o[k]);
     if (id === null) {
-      const w = typeof o.weapon === 'string' ? items[o.weapon] : null;
+      const w = o.weapon ? items[itemIn(o.weapon)] : null;
       if (k !== 'shield' || !w || w.twoHanded !== true) return { error: 'hunt_take_off', equip_slot: k };
       if (b[k]) eff[k] = null;
       continue;
     }
     const it = items[id];
     if (!it || !expandItemSlot(it.slot).includes(k)) return { error: 'wrong_slot', item_id: id, equip_slot: k };
-    if (b[k] !== id) eff[k] = id;
+    if (b[k] !== id || id !== o[k]) eff[k] = id;   // a Rare over its own plain base is a change: its Traits
   }
   if (!Object.keys(eff).length) return { error: 'no_change' };
   const after = Object.assign({}, b);
@@ -127,26 +133,25 @@ export function huntSwapWords(r) {
 }
 
 /** In a hunt: why putting `id` into `slot` (null: the slot its item goes in), or taking `slot`'s piece off (`id` null), would be refused
-    by the hunt's rules, in words, or ''. '' outside a hunt. */
-export function huntWearWhy(cs, slot, id) {
+    by the hunt's rules, in words, or ''. '' outside a hunt. `piece`: huntOps's. */
+export function huntWearWhy(cs, slot, id, piece) {
   if (!huntGear(cs)) return '';
   const base = huntBase(cs);
   const k = slot || (id ? equipSlotFor(id, base) : null);
   if (!k) return '';
-  return huntSwapWords(huntSwapRefusal(base, huntOps(k, id, base), huntPendingSlots(cs)));
+  return huntSwapWords(huntSwapRefusal(base, huntOps(k, id, base, piece), huntPendingSlots(cs)));
 }
 
 /** "Equip upgrades" in a hunt: the plan (upgrade-plan.js) cut to what the hunt's rules let on, each op kept only beside the ones kept before
-    it; the plan whole outside a hunt. */
+    it; the plan whole outside a hunt. A free Rare is an op like any other here ({ piece, base }): one hr_hunt_equip puts the plan on. */
 export function huntPlan(cs, plan) {
   if (!plan || !huntGear(cs)) return plan;
   const base = huntBase(cs), pending = huntPendingSlots(cs), ops = {};
-  for (const k of Object.keys(plan.ops || {})) {
-    const next = Object.assign({}, ops, { [k]: plan.ops[k] });
-    if (!huntSwapRefusal(base, next, pending)) ops[k] = plan.ops[k];
+  const rares = (plan.picks || []).filter((p) => p.piece).map((p) => [p.slot, { piece: p.piece, base: p.id }]);
+  for (const [k, op] of Object.entries(plan.ops || {}).concat(rares)) {
+    if (!huntSwapRefusal(base, Object.assign({}, ops, { [k]: op }), pending)) ops[k] = op;
   }
-  /* a free Rare goes on in town only (hr_piece_wear refuses a hunt): none is in a hunt's plan */
-  return Object.assign({}, plan, { ops, picks: plan.picks.filter((p) => !p.piece && ops[p.slot] === p.id), wear: [] });
+  return Object.assign({}, plan, { ops, picks: plan.picks.filter((p) => (p.piece ? !!ops[p.slot] && ops[p.slot].piece === p.piece : ops[p.slot] === p.id)), wear: [] });
 }
 
 /** The hero's requirement for `id` in words against the server's numbers: { text, short }, or null (none). */
@@ -166,11 +171,11 @@ export const withNeed = (cs, id, words = '') => { const need = rowNeed(cs, id); 
 
 /**
  * Why putting `id` on (or, with no id, taking a piece off) would be refused, in words, or '' when the server's
- * sections say nothing against it (or do not know yet). `slot`: the slot the press names (none: the one `id` goes in).
+ * sections say nothing against it (or do not know yet). `slot`: the slot the press names (none: the one `id` goes in). `piece`: huntOps's.
  */
-export function wearBlock(cs, id, slot) {
+export function wearBlock(cs, id, slot, piece) {
   if (gearLocked(cs) && !huntGear(cs)) return gearLockWhy(cs);
-  const hunt = gearLocked(cs) ? huntWearWhy(cs, slot || null, id || null) : '';
+  const hunt = gearLocked(cs) ? huntWearWhy(cs, slot || null, id || null, piece) : '';
   if (hunt) return hunt;
   const need = id ? gearNeed(cs, id) : null;
   return need && need.short ? need.text + '.' : '';

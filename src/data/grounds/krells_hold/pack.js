@@ -151,7 +151,7 @@ export default definePack({
          15 met an hour, so the 5% ceiling). He is the first monster whose drop opens a fight: the Hall Key off his ring (the Key band,
          loot-bands.js, about one every two hours). */
       spells: ['hot_pitch'], weaponWeak: 'hammer', weaponResist: [], // designer round 3, 2026-11-12: no sword resist, the hammer edge stays
-      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'gold_bar', everyHours: 0.556, ch: 0.3, band: 'common' }, { id: 'gatekeepers_chain', everyHours: 1.667, ch: 0.1, band: 'uncommon' },
+      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'gatekeepers_chain', everyHours: 1.667, ch: 0.1, band: 'uncommon' },
         { id: 'rune_platebody', everyHours: 3.333, ch: 0.05, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 3.333, ch: 0.05, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 3.333, ch: 0.05, band: 'scarce' },
         { id: 'rune_warhammer', everyHours: 3.333, ch: 0.05, band: 'scarce' },
         { id: 'hall_key', everyHours: 6.4, ch: 0.026, band: 'key' }],

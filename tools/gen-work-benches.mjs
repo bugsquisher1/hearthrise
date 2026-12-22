@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tools/gen-work-benches.mjs — GENERATE THE SERVER'S WORKBENCH TIERS AND TOOL TERMS (docs/design/redesign/09-crafting.md section 4.19).
+//
+// src/data/trades.js holds the rule (WORK_BENCHES: which trades have a bench, the hours of wage a tier costs, the Levels it spans, its
+// speed; WORK_TOOL: a tool's hours and its Shop price in hours of wage). This writes the server's copy, so no price is typed twice:
+//   hr_bench_tiers   one row a trade and tier: the trade Level its recipes open from, its gold, its work pace in permille. A tier no job
+//                    recipe of the trade needs is not written, so it is never sold
+//   hr_work_tool     one row: a tool's life in work-ms and its Shop price in micro-hours of the top hero's wage
+//   hr_work_tool_price(L)   the gold of one tool for a company whose top hero is Level L
+//
+// THE FORWARD-FILE RULE: an applied file is history and is never regenerated in place; changed rows are a new sequence file (OUT_NAME).
+//
+//   node tools/gen-work-benches.mjs            write OUT_NAME
+//   node tools/gen-work-benches.mjs --check    exit 1 if OUT_NAME is not what it would write
+//   node tools/gen-work-benches.mjs --selftest every refusal bites
+//
+// mutant-anchors: none — --selftest plants defects in an in-memory copy of the rows; no tracked file is patched
+//
+// REFUSES (throws, nothing written): a bench trade with no job recipe or none past its first tier; a first tier that costs gold; a tier
+// that costs no more than the one before it; a price past a safe integer; a pace that is not a whole permille; a tool with no life or price.
+// ════════════════════════════════════════════════════════════════════════
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+import { isMain } from '../tests/_is-main.mjs';
+import { sourceQuery } from './lib/version-stamp.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const OUT_NAME = '1501-work-benches-catalogue.generated.sql';
+const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
+const HOUR_MS = 3600000;
+const UH = 1e6;
+/* the top-hero Levels the tool's price twin is pinned at */
+export const PIN_LEVELS = Object.freeze([1, 2, 40, 99, 150, 400, 4000]);
+
+async function load(root) {
+  const q = sourceQuery(root);
+  const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
+  const [data, core, wage] = await Promise.all([imp('src/data/trades.js'), imp('src/core/trades.js'), imp('src/data/wage.js')]);
+  return { benches: data.WORK_BENCHES, tool: data.WORK_TOOL, recipes: core.jobRecipes(), tierOf: core.benchTierOf, paceOf: core.benchPacePm, listPrice: wage.wageListPrice, wage: wage.wage };
+}
+
+/** One tool's gold for a company whose top hero is Level L: shopHours of its wage, rounded up once. */
+export const toolPrice = (tool, wage, L) => Number((BigInt(Math.round(tool.shopHours * UH)) * BigInt(wage(L)) + 999999n) / 1000000n);
+
+/** The resolved rows and pins, refused on a defect. */
+export function rowsOf(d) {
+  const { benches: B, tool } = d;
+  const tiers = [];
+  for (const [trade, name] of Object.entries(B.trades)) {
+    const top = Math.min(B.hours.length, Math.max(0, ...d.recipes.filter((r) => r.trade === trade).map((r) => d.tierOf(r.R))));
+    if (top < 2) throw new Error('gen-work-benches: ' + trade + ' has no recipe past its first tier, so its bench would open nothing');
+    for (let t = 1; t <= top; t++) {
+      const hoursPm = Math.round(B.hours[t - 1] * 1000);
+      /* the hours at the first band the tier opens (ten trade Levels a band, twenty steps a band) */
+      const price = d.listPrice(hoursPm, 2 * B.levelSpan * (t - 1));
+      const pace = d.paceOf(t);
+      if (t === 1 && price !== 0) throw new Error('gen-work-benches: the first tier is owned, and it costs ' + price);
+      if (t > 1 && !(price > tiers[tiers.length - 1].price)) throw new Error('gen-work-benches: ' + trade + ' tier ' + t + ' costs ' + price + ', no more than the tier before it');
+      if (!Number.isSafeInteger(price)) throw new Error('gen-work-benches: ' + trade + ' tier ' + t + ' costs ' + price + ', past a safe integer');
+      if (!Number.isInteger(pace) || pace < 1000) throw new Error('gen-work-benches: ' + trade + ' tier ' + t + ' works at ' + pace + ' permille');
+      tiers.push({ trade, name, tier: t, opens: 1 + (t - 1) * B.levelSpan, hoursPm, price, pace });
+    }
+  }
+  if (!tiers.length) throw new Error('gen-work-benches: no trade has a bench');
+  const lifeMs = Math.round(tool.hours * HOUR_MS), priceUh = Math.round(tool.shopHours * UH);
+  if (!(lifeMs > 0) || !(priceUh > 0)) throw new Error('gen-work-benches: a tool must last and cost');
+  return { tiers, lifeMs, priceUh, pins: PIN_LEVELS.map((L) => ({ L, g: toolPrice(tool, d.wage, L) })) };
+}
+
+export function buildSql(r) {
+  const digest = r.tiers.map((t) => [t.trade, t.tier, t.opens, t.price, t.pace].join(':')).join(',');
+  return `-- ════════════════════════════════════════════════════════════════════════
+-- Hearthrise — WORKBENCH TIERS AND THE COMPANY'S TOOL  (GENERATED — DO NOT EDIT)
+--
+--   Generated by tools/gen-work-benches.mjs from src/data/trades.js (WORK_BENCHES, WORK_TOOL), src/core/trades.js (jobRecipes) and
+--   src/data/wage.js. Any hand edit FAILS \`node tools/gen-work-benches.mjs --check\`.
+--
+-- WHAT (09-crafting.md section 4.19): the numbers the server sells a workbench and a tool from.
+--   hr_bench_tiers        ${r.tiers.length} rows, rewritten whole: a trade's bench tier, the trade Level its recipes open from, its gold and its pace.
+--   hr_work_tool          a tool's life in work-ms and its Shop price in micro-hours of wage.
+--   hr_work_tool_price(L) internal: ceil(price_uh x hr_wage(L) / 1,000,000).
+-- READERS: 1502-work-benches.sql, dark until hr_flags 'work_benches' is lit.
+-- Idempotent: a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
+-- EXPLOIT SURFACE: none here. Catalogue tables, RLS on, no policy and no grant to any client role; the twin owner-only.
+-- REVERSIBLE: drop the function and both tables (after 1502's readers).
+-- ════════════════════════════════════════════════════════════════════════
+
+do $mig$
+begin
+  if to_regprocedure('public.hr_wage(integer)') is null then
+    raise exception 'PRECONDITION: the wage first (hr_wage, 1058-hunting-blocks-catalogue.generated.sql)'; end if;
+end $mig$;
+
+create table if not exists public.hr_bench_tiers (
+  trade    text   not null check (trade ~ '^[a-z]{1,16}$'),
+  tier     int    not null check (tier >= 1),
+  opens    int    not null check (opens between 1 and 99),
+  hours_pm bigint not null check (hours_pm >= 0),
+  price    bigint not null check (price >= 0),
+  pace_pm  int    not null check (pace_pm between 1000 and 10000),
+  primary key (trade, tier)
+);
+create table if not exists public.hr_work_tool (
+  id       boolean primary key default true check (id),
+  life_ms  bigint not null check (life_ms > 0),
+  price_uh bigint not null check (price_uh > 0)
+);
+alter table public.hr_bench_tiers enable row level security;
+alter table public.hr_work_tool enable row level security;
+revoke all on public.hr_bench_tiers, public.hr_work_tool from public, anon, authenticated, service_role;
+comment on table public.hr_bench_tiers is '${OUT_NAME}: each workbench tier, the trade Level it opens, its gold and its work pace (src/data/trades.js WORK_BENCHES).';
+comment on table public.hr_work_tool is '${OUT_NAME}: a company tool''s life and Shop price (src/data/trades.js WORK_TOOL).';
+
+delete from public.hr_bench_tiers;
+insert into public.hr_bench_tiers (trade, tier, opens, hours_pm, price, pace_pm) values
+${r.tiers.map((t) => `  ('${t.trade}', ${t.tier}, ${t.opens}, ${t.hoursPm}, ${t.price}, ${t.pace})`).join(',\n')};
+insert into public.hr_work_tool (id, life_ms, price_uh) values (true, ${r.lifeMs}, ${r.priceUh})
+  on conflict (id) do update set life_ms = excluded.life_ms, price_uh = excluded.price_uh;
+
+create or replace function public.hr_work_tool_price(p_level int)
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+begin
+  -- WORK-BENCHES (${OUT_NAME}): one tool's gold, WORK_TOOL.shopHours of the wage at Level p_level, rounded up once.
+  return (select div(t.price_uh::numeric * public.hr_wage(greatest(1, coalesce(p_level, 1))) + 999999, 1000000)::bigint from public.hr_work_tool t);
+end $fn$;
+
+do $mig$
+declare v_role text;
+begin
+  revoke execute on function public.hr_work_tool_price(integer) from public, anon, authenticated, service_role;
+  foreach v_role in array array['hr_engine', 'hr_tick'] loop
+    if exists (select 1 from pg_roles where rolname = v_role) then execute format('revoke all on function public.hr_work_tool_price(integer) from %I', v_role); end if;
+  end loop;
+end $mig$;
+
+-- ── SELF-CHECK ───────────────────────────────────────────────────────────────
+do $chk$
+declare v text; r record;
+begin
+  select string_agg(t.trade || ':' || t.tier || ':' || t.opens || ':' || t.price || ':' || t.pace_pm, ',' order by array_position(array[${[...new Set(r.tiers.map((t) => t.trade))].map((t) => "'" + t + "'").join(', ')}], t.trade), t.tier)
+    into v from public.hr_bench_tiers t;
+  if v is distinct from '${digest}' then raise exception 'VERIFY: the bench tiers read %', v; end if;
+  for r in select * from (values ${r.pins.map((p) => `(${p.L}, ${p.g}::bigint)`).join(', ')}) p(l, g) loop
+    if public.hr_work_tool_price(r.l) is distinct from r.g then
+      raise exception 'VERIFY: a tool at Level % costs %, src/data/wage.js says %', r.l, public.hr_work_tool_price(r.l), r.g; end if;
+  end loop;
+  if has_table_privilege('authenticated', 'public.hr_bench_tiers', 'select') or has_table_privilege('anon', 'public.hr_work_tool', 'select')
+     or has_function_privilege('authenticated', 'public.hr_work_tool_price(integer)', 'execute') then
+    raise exception 'VERIFY: a client role reaches the catalogue'; end if;
+end $chk$;
+`;
+}
+
+async function selftest() {
+  const d = await load(ROOT);
+  const B = d.benches;
+  const plants = {
+    'a trade with no ladder': { ...d, benches: { ...B, trades: { ...B.trades, artificing: 'Studio' } } },
+    'a first tier that costs gold': { ...d, benches: { ...B, hours: [1, 10, 30, 75, 150] }, listPrice: (h) => h },
+    'a ladder that does not climb': { ...d, benches: { ...B, hours: [0, 10, 10, 75, 150] }, listPrice: (h) => h },
+    'a price past a safe integer': { ...d, listPrice: (h) => (h ? h * 1e13 : 0) },
+    'a pace of part of a permille': { ...d, paceOf: () => 1000.5 },
+    'a tool that never wears': { ...d, tool: { hours: 0, shopHours: 0.1875 } },
+    'a free tool': { ...d, tool: { hours: 12, shopHours: 0 } },
+    'no bench at all': { ...d, benches: { ...B, trades: {} } },
+  };
+  let bad = 0;
+  rowsOf(d);
+  for (const [name, p] of Object.entries(plants)) {
+    let threw = false;
+    try { rowsOf(p); } catch { threw = true; }
+    if (!threw) { bad++; console.error('NOT REFUSED: ' + name); }
+  }
+  console.log(bad ? 'gen-work-benches --selftest: ' + bad + ' escaped' : 'gen-work-benches --selftest: ' + Object.keys(plants).length + ' refusals bite');
+  return bad ? 1 : 0;
+}
+
+if (isMain(import.meta.url)) {
+  if (process.argv.includes('--selftest')) process.exit(await selftest());
+  const sql = buildSql(rowsOf(await load(ROOT)));
+  if (process.argv.includes('--check')) {
+    const have = (await readFile(OUT, 'utf8').catch(() => '')).replace(/\r/g, '');
+    if (have !== sql) { console.error('gen-work-benches --check: ' + OUT_NAME + ' is not what src/data says; run node tools/gen-work-benches.mjs'); process.exit(1); }
+    console.log('gen-work-benches --check: the bench catalogue matches src/data');
+  } else { await writeFile(OUT, sql); console.log('wrote ' + OUT_NAME); }
+}

@@ -9,6 +9,7 @@ import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { netEachOf, netLotOf } from '../../market-model.js';
 import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/market.js';
 
 /* `note` stands beside the value (a consequence: never only a hover); `tip` is the value's hover (the working behind it) */
 const row = (label, value, note = '', tip = '') => '<div class="hw-mk-tr"><dt>' + esc(label) + '</dt><dd' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + esc(value)

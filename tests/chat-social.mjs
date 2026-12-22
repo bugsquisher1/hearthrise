@@ -2145,7 +2145,7 @@ const PAGE_MUTANTS = [
   ['the bag\'s repaint closes every menu', 'src/shell/windows/inventory/index.js', 'closeFloatMenu(ctx.doc, st.sc.menuOwner || null);', 'closeFloatMenu(ctx.doc);'],
   ['the chat docks on the right', 'src/data/shell-windows.js', "height: 280, home: 'bl', resizable: true,", "height: 280, resizable: true,"],
   ['the chat is opaque', 'src/styles/hunt.css', '.hs-win[data-hs-win="chat"] { background: var(--chat-bg); }', '.hs-win[data-hs-win="chat"] { background: var(--modal-bg); }'],
-  ['where the player put the chat is not kept (CW-7b)', 'src/shell/shell.js', 'if (dragging) keepPlace(id);', 'void dragging;'],
+  ['where the player put the chat is not kept (CW-7b)', 'src/shell/window-drag.js', 'if (dragging) keepPlace(id);', 'void dragging;'],
   ['the chat size is not kept', 'src/shell/window-sizes.js', "      character.setResidue('winSize',", "      void character; void ("],
   ['the level is dropped from a line', 'src/shell/windows/chat.js', "(l.level !== null ? esc(l.level) : '')", "''"],
   ['no unread dot', 'src/shell/windows/chat.js', "cls(b, 'is-unread', tt.unread > 0 && tt.id !== tab);", "cls(b, 'is-unread', false);"],

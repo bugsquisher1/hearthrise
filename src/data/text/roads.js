@@ -286,7 +286,7 @@ export const ROADS_TEXT = Object.freeze({
   ranks_head: 'Ability Ranks',
   no_max: 'No Maximum',
   ranks_tip: 'Ranks 1 to 5 lead to the talents of {move}. There is no maximum rank.',
-  ranks_tip_bonus: 'Each rank strengthens {move}. After Rank {n}, each rank adds a quarter as much.',
+  ranks_tip_bonus: 'Each rank strengthens {move}, and Ranks 1 to 5 also unlock its talents. After Rank {n}, it takes {count} ranks to gain the bonus of one earlier rank.',
   on_bar: 'Action Bar',
   not_equipped: 'Not Equipped',
   idle: 'Unspent Talent Points',

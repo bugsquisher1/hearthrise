@@ -23,7 +23,7 @@ import { fact } from '../character/iron-parts.js';
 import { abilityIcon, pieceUrl, talentIcon } from './iron-art.js';
 import { abilityLine } from './iron-map.js';
 import { abilityRows, borrowedCount, branchOf, canLearn, canUse, countryName, crossingNodes, idleEach, idleOf, inReach, isBranch, isPick, leadsTo, nameOf, needName, nextSlotAt,
-  optionOf, optionsOf, own, pathPick, pays, rankBonus, rankOf, toneOf, upcoming, weaponsOf, whenOf, VOW_LEVEL } from './iron-facts.js';
+  nextGain, optionOf, optionsOf, own, pathPick, pays, rankBonus, rankOf, toneOf, upcoming, weaponsOf, whenOf, VOW_LEVEL } from './iron-facts.js';
 
 /** The Level the preview shows: every talent at its full size. */
 const FULL = TALENT_RULES.pointLevels[TALENT_RULES.pointLevels.length - 1];
@@ -109,10 +109,10 @@ function abilityPanel(sc, v, book, n) {
   else if (v.bar && !v.bar.has(m)) html += IK.row(t('roads.on_bar'), t('roads.not_equipped'), { tone: 'loss' });
   html += gap();
   if (one) {
-    const a = rankBonus(m, use ? rank : 0), b = rankBonus(m, use ? rank + 1 : 0);
-    html += IK.sec(t('roads.rank_bonus')) + '<div class="it-ranks"><span></span><small>' + esc(t('roads.rank_n', { n: rank })) + '</small><i></i><small>' + esc(t('roads.rank_n', { n: rank + 1 })) + '</small><span>' + esc(a.label) + '</span><b>' + esc(a.value) + '</b><i>\u203a</i><b class="is-next">' + esc(b.value) + '</b></div>';
+    const a = rankBonus(m, use ? rank : 0), next = use ? nextGain(m, rank) : rank + 1, b = rankBonus(m, use ? next : 0);
+    html += IK.sec(t('roads.rank_bonus')) + '<div class="it-ranks"><span></span><small>' + esc(t('roads.rank_n', { n: rank })) + '</small><i></i><small>' + esc(t('roads.rank_n', { n: next })) + '</small><span>' + esc(a.label) + '</span><b>' + esc(a.value) + '</b><i>\u203a</i><b class="is-next">' + esc(b.value) + '</b></div>';
   } else html += IK.sec(t('roads.ranks_head'));
-  html += IK.row(t('roads.leads_to'), leadsTo(v, m, stop)) + fact(t('roads.max_rank'), t('roads.none'), { name: t('roads.ranks_head'), sub: t('roads.no_max'), lines: [one && full ? t('roads.ranks_tip_bonus', { move: nm, n: full }) : t('roads.ranks_tip', { move: nm })] }, book);
+  html += IK.row(t('roads.leads_to'), leadsTo(v, m, stop)) + fact(t('roads.max_rank'), t('roads.none'), { name: t('roads.ranks_head'), sub: t('roads.no_max'), lines: [one && full ? t('roads.ranks_tip_bonus', { move: nm, n: full.full, count: full.every }) : t('roads.ranks_tip', { move: nm })] }, book);
   const idle = idleRows(v, book);
   return html + (idle ? gap() + idle : '');
 }

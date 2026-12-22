@@ -277,7 +277,7 @@ export const ROADS = {
   ranks_head: 'Rangi umiejętności',
   no_max: 'Bez maksimum',
   ranks_tip: 'Rangi od 1 do 5 prowadzą do talentów umiejętności {move}. Nie ma maksymalnej rangi.',
-  ranks_tip_bonus: 'Każda ranga wzmacnia umiejętność {move}. Po Randze {n} każda kolejna daje ćwierć tej premii.',
+  ranks_tip_bonus: 'Każda ranga wzmacnia umiejętność {move}, a Rangi od 1 do 5 odblokowują też jej talenty. Powyżej Rangi {n} premia rośnie wolniej: {count} kolejnych rang daje tyle co jedna wcześniejsza.',
   on_bar: 'Pasek akcji',
   not_equipped: 'Poza paskiem',
   idle: 'Niewydane punkty talentów',

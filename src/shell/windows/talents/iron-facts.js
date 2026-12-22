@@ -212,11 +212,17 @@ export function rankBonus(move, n) {
   const one = ranksGive(move, 1), g = ranksGive(move, n);
   if (!Object.keys(one).length) return null;
   const signed = (x, s) => (x ? (x < 0 ? MINUS : '+') : '') + s;
-  if (own(one, 'cdMs')) return { label: t('roads.cooldown'), value: signed(g.cdMs || 0, secondsShort(Math.abs(g.cdMs || 0))) };
+  if (own(one, 'cdMs')) return { label: t('roads.cooldown'), value: signed(g.cdMs || 0, dec(Math.round(Math.abs(g.cdMs || 0) / 10) / 100) + 's') };
   if (own(one, 'statusMs')) return { label: t('roads.chill_time'), value: signed(g.statusMs || 0, dec(Math.round((g.statusMs || 0) / 10) / 100) + 's') };
-  if (own(one, 'steps')) { const p = Math.round((g.steps || 0) * DANGER.powerStep * 1000) / 10; return { label: t('roads.taunt_guard'), value: (p ? MINUS : '') + dec(p) + '%' }; }
-  const a = ABILITIES[move], p = Math.round((g.outPm || 0)) / 10;
+  if (own(one, 'steps')) { const p = Math.round((g.steps || 0) * DANGER.powerStep * 10000) / 100; return { label: t('roads.taunt_guard'), value: (p ? MINUS : '') + dec(p) + '%' }; }
+  const a = ABILITIES[move], p = Math.round((g.outPm || 0) * 10) / 100;
   return { label: t(Number.isInteger(a.shieldPm) ? 'roads.shield' : Number.isInteger(a.hitPm) ? 'roads.damage' : 'roads.healing'), value: signed(p, dec(p) + '%') };
+}
+/** The next rank after `n` that adds anything: the engine rounds a small gain away, so past the first ranks one alone may add nothing. */
+export function nextGain(move, n) {
+  const now = JSON.stringify(ranksGive(move, n));
+  for (let k = n + 1; k <= n + 60; k++) if (JSON.stringify(ranksGive(move, k)) !== now) return k;
+  return n + 1;
 }
 
 /** What idle points cost, as the engine counts them (core/talents.js grantsOf `idle`: every unspent point, and every rank of an ability the weapon

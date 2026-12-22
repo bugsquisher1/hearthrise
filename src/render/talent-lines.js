@@ -306,11 +306,11 @@ export function ranksGive(move, n) {
   if (guard) out.steps = guard.steps;
   return out;
 }
-/** The rank past which each one gives less than the first did, whatever the ability, or null while they never do. Read off a plain damage rank:
-    a cooldown's or a chill's gain sits on the engine's 50 ms grid. */
+/** Where ranks slow down, whatever the ability: { full, every }: past rank `full`, `every` ranks give what one of the first did. Null while they
+    never slow. Read off a plain damage rank, over a long run: the engine keeps whole permille, so one slow rank alone may add nothing. */
 export function fullRanks() {
-  const one = ranksGive('power_strike', 1).outPm;
+  const at = (n) => ranksGive('power_strike', n).outPm, one = at(1), far = 1000;
   if (!one) return null;
-  for (let n = 2; n <= 60; n++) if (ranksGive('power_strike', n).outPm !== n * one) return n - 1;
+  for (let n = 2; n <= 60; n++) if (at(n) !== n * one) { const gain = at(n - 1 + far) - at(n - 1); return gain > 0 ? { full: n - 1, every: Math.round((one * far) / gain) } : null; }
   return null;
 }

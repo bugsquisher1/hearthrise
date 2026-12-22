@@ -66,7 +66,9 @@
   "account": 153,
   "plan-share": 18,
   "monster": 20,
-  "game-master": 5
+  "game-master": 5,
+  "recruit": 93,
+  "cache": 25
  },
  "phone": {
   "hunts": 65,
@@ -135,6 +137,8 @@
   "account": 65,
   "plan-share": 18,
   "monster": 20,
-  "game-master": 5
+  "game-master": 5,
+  "recruit": 38,
+  "cache": 25
  }
 }

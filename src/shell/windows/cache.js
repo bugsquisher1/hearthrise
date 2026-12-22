@@ -38,6 +38,7 @@ import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { cacheOffWhy } from './inventory/cache.js';
 import { drawStone, drawCoins, STONE, COINS } from './early-art.js';
 import '../../data/text/late/early.js';
+import '../../data/text/late/sinks.js';
 
 const LINES = 5;   // a reward's stat lines at most: the window never scrolls at 1366 x 768
 
@@ -189,7 +190,7 @@ renderCache.patch = function patchCache(body, ctx) {
   cls(msg, 'is-short', !sc.msg && (short > 0 || !!off) && !c.loading);
   const press = (act, on, words, dead) => { const b = root.querySelector('[data-hs-act="' + act + '"]'); prop(b, 'hidden', !on); if (words !== undefined) text(b, words); prop(b, 'disabled', sc.pending || !!dead); attr(b, 'data-off-why', dead || null); };
   press('cb-sell', sealed && bid !== null, askStands(sc, 'sell:' + v.item) ? t('controls.sure') : t('early.cb_sell', { gold: gold(bid || 0) }));
-  press('cb-open', sealed, askStands(sc, 'open:' + v.item) ? t('controls.sure') : v.fee === null ? t('sinks.cache_open') : t('sinks.cache_open_for', { gold: gold(v.fee) }), off);
+  press('cb-open', sealed, askStands(sc, 'pay:' + v.item) ? t('controls.sure') : v.fee === null ? t('sinks.cache_open') : t('sinks.cache_open_for', { gold: gold(v.fee) }), off);
   press('cb-keep', v.step === 'open', sc.pick === null ? t('early.cb_choose_one') : t('early.cb_keep', { thing: v.offers[sc.pick] ? rewardOf(ctx, v.offers[sc.pick], v.item, v.fee).name : '' }), sc.pick === null ? t('early.cb_choose_one') : '');
   const wears = kept ? wearable(cs, kept) : null;
   press('cb-wear', !!kept && (!!wears || sc.worn), sc.worn ? t('early.cb_worn', { name: nameOf(cs) }) : t('early.cb_wear', { name: nameOf(cs) }), sc.worn ? t('early.cb_worn', { name: nameOf(cs) }) : '');
@@ -223,7 +224,7 @@ renderCache.act = function actCache(ctx, body, action, ev, el) {
   }
   if (v.step !== 'sealed') return true;
   /* gold spent, or the item gone for good: the first press asks, the second does it */
-  const key = (action === 'cb-open' ? 'open:' : 'sell:') + v.item;
+  const key = (action === 'cb-open' ? 'pay:' : 'sell:') + v.item;
   if (!askStands(sc, key)) { armAsk(sc, key, action === 'cb-open' ? t('early.cb_ask_open', { gold: gold(v.fee) }) : t('early.cb_ask_sell', { gold: gold(bidOf(cs, v.item)) })); again(); return true; }
   dropAsk(sc);
   if (action === 'cb-open') runIntent(sc, again, async () => { const r = await openCache(ctx.account, cs, v.item); if (r.ok) { sc.paid = v.fee; sc.pick = null; } return r; }, t('sinks.cache_opening'), null, cs);

@@ -25,8 +25,8 @@ import '../../data/text/late/roster.js';
 
 /* the six starting weapons in the order they stand, each with the role it sets (src/data/hunt-roles.js ids) and that role's word */
 const WAYS = Object.freeze({
-  tank: Object.freeze({ role: 'tank', word: 'rc_tank' }), healer: Object.freeze({ role: 'healer', word: 'rc_healer' }), ranger: Object.freeze({ role: 'ranger', word: 'rc_ranger' }),
-  mage: Object.freeze({ role: 'mage', word: 'rc_mage' }), club: Object.freeze({ role: 'melee_dps', word: 'rc_melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'rc_melee' }),
+  tank: Object.freeze({ role: 'tank', word: 'tank' }), healer: Object.freeze({ role: 'healer', word: 'healer' }), ranger: Object.freeze({ role: 'ranger', word: 'ranger' }),
+  mage: Object.freeze({ role: 'mage', word: 'mage' }), club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }),
 });
 const SETS = Object.freeze(Object.keys(WAYS));
 const spriteOf = (set) => outfitSprite(null, (WAYS[set] || WAYS.club).role);
@@ -73,8 +73,8 @@ export function renderRecruit() {
 }
 
 function card(ctx, r) {
-  const weapons = SETS.map((s) => '<button type="button" class="ik-sock v0" data-hs-act="recruit-way" data-set="' + s + '" data-i="' + r.i + '" title="' + esc(t('early.w_' + s)) + '" aria-label="'
-    + esc(t('early.w_' + s) + ', ' + t('early.' + WAYS[s].word)) + '">' + itemIconHtml(ctx.glyphs, STARTER_SETS[s][0]) + '</button>').join('');
+  const weapons = SETS.map((s) => '<button type="button" class="ik-sock v0" data-hs-act="recruit-way" data-set="' + s + '" data-i="' + r.i + '" title="' + esc(t('early.way_' + s)) + '" aria-label="'
+    + esc(t('early.way_' + s) + ', ' + t('early.rc_' + WAYS[s].word)) + '">' + itemIconHtml(ctx.glyphs, STARTER_SETS[s][0]) + '</button>').join('');
   return element(ctx.doc, '<li class="rc-hero"><span class="rc-stand"><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas>' + IK.pedestal() + '</span>'
     + '<b class="rc-role"></b><p class="rc-does"></p><p class="rc-weapon"><span>' + esc(t('early.rc_weapon')) + '</span><b></b></p><div class="rc-ways" role="group">' + weapons + '</div>'
     + '<label class="rc-name"><span>' + esc(t('early.rc_name')) + '</span><input type="text" maxlength="20" autocomplete="off" spellcheck="false" data-hs-act="recruit-name" data-i="' + r.i + '" placeholder="' + esc(t('early.rc_random')) + '"></label>'
@@ -105,9 +105,9 @@ renderRecruit.patch = function patchRecruit(body, ctx) {
     patch: (li, r) => {
       const set = p.ways[r.i], canvas = li.querySelector('canvas');
       if (ART && canvas.getAttribute('data-set') !== set && drawOutfit(canvas, ART, spriteOf(set), { dir: 's', scale: 1, crop: FIGURE })) attr(canvas, 'data-set', set);
-      text(li.querySelector('.rc-role'), t('early.' + WAYS[set].word));
-      text(li.querySelector('.rc-does'), t('early.d_' + set));
-      text(li.querySelector('.rc-weapon b'), t('early.w_' + set));
+      text(li.querySelector('.rc-role'), t('early.rc_' + WAYS[set].word));
+      text(li.querySelector('.rc-does'), t('early.does_' + set));
+      text(li.querySelector('.rc-weapon b'), t('early.way_' + set));
       for (const b of li.querySelectorAll('.rc-ways > button')) {
         const on = b.getAttribute('data-set') === set;
         cls(b, 'is-sel', on); attr(b, 'aria-pressed', String(on)); prop(b, 'disabled', sc.pending || !o.ready);
@@ -142,7 +142,7 @@ renderRecruit.act = function actRecruit(ctx, body, action, ev, el) {
   if (action === 'recruit-name') {
     if (ev.type === 'input') { p.names[i] = el.value; if (p.faults[i]) { judge(ctx, p); repaint(); } return true; }
     if (ev.type === 'focusout') { judge(ctx, p); repaint(); return true; }
-    if (ev.type !== 'keydown' || ev.key !== 'Enter') return false;
+    if (!(ev.type === 'keydown' && ev.key === 'Enter')) return false;
   } else if (action !== 'recruit-send' || ev.type !== 'click') return false;
   if (sc.pending || !x.o.ready) return true;
   const bad = judge(ctx, p), focus = (at) => { const f = body.querySelectorAll('.rc-name input')[at]; if (f) f.focus(); };

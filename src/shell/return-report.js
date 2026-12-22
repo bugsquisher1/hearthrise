@@ -6,7 +6,7 @@
 //   oneSpanOf(list)    how long the player was away, one span for the party
 //   returnOf(ctx)      { ms, list } while the hero on screen has an away line of a hunt its report can tell, else null: with the switch off, for a
 //                      job, a training session, a climb or the night after a hunt that ended itself, the return card stands (windows/away.js)
-//   othersOf(ctx, slots)  the away rows of the heroes the report's hunt does not name: [{ slot, name, said }]
+//   othersOf(ctx, slots, slainWords)  the away rows of the heroes the report's hunt does not name: [{ slot, name, said }]
 //   leaveNow(ctx)      Leave Hunt, the hunt bar's own: the account's whole party when more than one of it is out
 // windows/away.js `follow` opens the report and reads the lines once it is closed; Away Details opens the full card over the same lines.
 // Every number is the server's. No DOM but leaveNow's press.
@@ -18,7 +18,6 @@ import { liveSummaryOf, summariesOf } from '../hunt-view/summary-recorder.js';
 import { ownPartyOut, leaveOwnParty } from '../session/party-home.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { deathLogOf } from '../session/character-sections.js';
-import { t } from '../render/player-text.js';
 import { awayNowOf, ONE_SPAN_MS } from './away-recap.js';
 import { heroesOf } from './away-party.js';
 import { monsterName } from './widgets/bits.js';
@@ -47,10 +46,10 @@ export function returnOf(ctx) {
   return top && top.id === a.session && !top.train ? { ms: oneSpanOf(list), list } : null;
 }
 
-export function othersOf(ctx, slots) {
+export function othersOf(ctx, slots, slainWords) {
   const list = awayLinesOf(ctx).filter((a) => !slots.includes(a.slot)), hero = (a) => ctx.peers().find((p) => p.slot === a.slot) || null;
   /* a hero that fell and stands in town: who killed it, the server's death row */
-  const slain = (a) => { const o = hero(a), h = o && huntOf(o), row = h && h.ended && h.endReason === 'died' ? (deathLogOf(o) || []).find((r) => r.session === h.sessionId) : null; return row && row.monster ? t('early.wb_slain', { monster: monsterName(row.monster) }) : ''; };
+  const slain = (a) => { const o = hero(a), h = o && huntOf(o), row = h && h.ended && h.endReason === 'died' ? (deathLogOf(o) || []).find((r) => r.session === h.sessionId) : null; return row && row.monster ? slainWords(monsterName(row.monster)) : ''; };
   const fell = new Map(list.map((a) => [a.slot, a.work ? '' : slain(a)]));
   return heroesOf(list, (a) => { const o = hero(a); return o && !a.work ? awayNowOf(o, a) : null; }).map((h) => ({ slot: h.slot, name: h.name, said: [fell.get(h.slot) || h.said, h.nums].filter(Boolean).join(' ') }));
 }

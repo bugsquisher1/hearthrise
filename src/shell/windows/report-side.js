@@ -198,7 +198,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   const plays = cur && cur.live && falls.length && d && d.from && d.risk && d.from !== d.risk ? d : null;
   factRow(deaths.querySelector('.rp-after'), doc, plays ? [[t('early.dc_risk'), t('hunts.stance_' + plays.from) + ' \u2192 ' + t('hunts.stance_' + plays.risk)]] : []);
   /* ── the heroes this hunt does not name, and the full card ── */
-  const others = left.querySelector('.rp-others'), rest = ret ? othersOf(ctx, [...cards.keys()]) : [];
+  const others = left.querySelector('.rp-others'), rest = ret ? othersOf(ctx, [...cards.keys()], (monster) => t('early.wb_slain', { monster })) : [];
   prop(others, 'hidden', !ret); prop(others.querySelector('h4'), 'hidden', !rest.length);
   rows(others.querySelector('.rp-rest'), rest, { key: (h) => String(h.slot), build: () => element(doc, '<li><b></b><span></span></li>'), patch: (li, h) => { text(li.firstElementChild, h.name); text(li.lastElementChild, h.said); } });
   /* ── Loot Kept ── */

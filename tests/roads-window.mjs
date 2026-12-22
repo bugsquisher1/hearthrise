@@ -59,7 +59,8 @@
 //         −80% power", Shelter "Full power"; on the phone the line lies whole on the town's sheet
 //   RW-19 ONE SETTING: the Character window's Talents tab and the map's band show the same server `auto`: the tab's two ways pressed
 //         exactly as it says; the tab's press is ONE hr_talent_auto_set (the one-shot hr_talent_spend_suggested is gone); the map card's
-//         Spent (nothing picked) names the server's roads; while the hero hunts all answer as in town, a changed plan says when it counts, and only Reset waits for town (1366)
+//         Spent (nothing picked) names the server's roads; while the hero hunts all answer as in town (1366), Reset too (1491: its price on the
+//         button, the ask, then Auto-pick off and ONE hr_talent_reset at that price), and a changed plan says when it counts
 //   RW-33 THE FIRST POINT ASKS (Tyler 2026-12-19: "Give an option on the first level up"): while the server says `asks` and a point is
 //         there, one popup with "Plan a route" and "Auto-pick recommended route"; never without a point, or once chosen. Later closes it for good
 //   RW-34 PLAN A ROUTE: it sends nothing until Save route; each skill offers two choices of three in words; a pick says its Level; Save is ONE
@@ -735,19 +736,20 @@ async function checks(overrides, opts = {}) {
       if (errors.length) fails.push('RW-12 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
-    /* RW-19, HUNTING: the hero's own picks answer in a hunt as the automatic ones do (1366-talents-in-hunt.sql): only starting over waits for town */
+    /* RW-19, HUNTING: the hero's own picks answer in a hunt as the automatic ones do (1366-talents-in-hunt.sql), and so does starting over
+       (1491-talent-reset-in-hunt.sql; Tyler 2026-12-21: "This is always available to be reset") */
     {
       const { ctx, page, errors, s } = await open(SECTION(OWNED, LEVEL, pointsAt(LEVEL) - 1, { auto: 'party' }), undefined, false, { hunt: clone(BASE_ENV.hunt), ...SEVERAL });
       const C = '[data-hs-win="character"] ';
       await openMap(page);
       const map = await page.evaluate((W) => { const go = document.querySelector(W + ' [data-hs-act="rd-auto"]'), rb = document.querySelector(W + ' [data-hs-act="rd-reset"]');
         return { go: go.disabled, reset: [rb.textContent, rb.disabled].join() }; }, W);
-      if (map.go || map.reset !== 'Reset in town,true') fails.push('RW-19 while hunting the map\'s band reads ' + JSON.stringify(map));
+      if (map.go || map.reset !== 'Reset · 1,200 gp,false') fails.push('RW-19 while hunting the map\'s band reads ' + JSON.stringify(map));
       await page.evaluate((C) => document.querySelector(C + '.hw-tab[data-tab="talents"]').click(), C);
       await page.waitForTimeout(300);
       const tab = await page.evaluate((C) => { const rb = document.querySelector(C + '[data-hs-act="tl-reset"]');
         return { ways: [...document.querySelectorAll(C + '.hw-tl-way')].map((b) => b.disabled).join(), reset: [rb.textContent, rb.disabled].join() }; }, C);
-      if (tab.ways !== 'false,false' || tab.reset !== 'Start over in town,true') fails.push('RW-19 while hunting the tab reads ' + JSON.stringify(tab));
+      if (tab.ways !== 'false,false' || tab.reset !== 'Start over · 1,200 gp,false') fails.push('RW-19 while hunting the tab reads ' + JSON.stringify(tab));
       else {
         const said = await page.evaluate(async (C) => {
           const $ = (q) => document.querySelector(C + q), wait = () => new Promise((r) => setTimeout(r, 200));
@@ -764,6 +766,17 @@ async function checks(overrides, opts = {}) {
         const went = s.calls.filter((c) => /^hr_talent/.test(c.name)).map((c) => c.name + ':' + (c.body.p_hunt || c.body.p_plan)).join();
         if (said !== 'In a hunt, a saved change counts after about half a minute.') fails.push('RW-19 a pick changed in a hunt says ' + JSON.stringify(said));
         if (went !== 'hr_talent_build_save:hero,hr_talent_auto_set:route') fails.push('RW-19 a route saved in a hunt sent ' + JSON.stringify(went));
+        /* Start over in the hunt: the first press asks with the price, the second turns Auto-pick off and sends ONE reset at that price */
+        const before = s.calls.length;
+        const asked = await page.evaluate(async (C) => {
+          const b = document.querySelector(C + '[data-hs-act="tl-reset"]');
+          b.click(); await new Promise((r) => setTimeout(r, 200));
+          return [b.textContent, b.disabled].join();
+        }, C);
+        await page.evaluate((C) => document.querySelector(C + '[data-hs-act="tl-reset"]').click(), C);
+        await page.waitForTimeout(700);
+        const reset = s.calls.slice(before).filter((c) => /^hr_talent/.test(c.name)).map((c) => c.name + ':' + (c.name === 'hr_talent_reset' ? c.body.p_price : c.body.p_plan)).join();
+        if (asked !== 'Take all points back? 1,200 gp,false' || reset !== 'hr_talent_auto_set:null,hr_talent_reset:1200') fails.push('RW-19 Start over in a hunt asked ' + JSON.stringify(asked) + ' and sent ' + JSON.stringify(reset));
       }
       if (errors.length) fails.push('RW-19 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -1004,7 +1017,10 @@ const MUTANTS = [
   { name: 'the guide never fills in the free reset\'s Level', file: 'src/shell/windows/character/talents.js', from: "{ level: TALENT_RESET.freeUntilLevel }", to: '{}', want: /RW-35/ },
   { name: 'a choice taken off leaves what hung from it', file: 'src/core/talent-picks.js', from: 'p.id !== id && !through(p.id, id)', to: 'p.id !== id', want: /RW-36/ },
   { name: 'Fill the rest leaves choices open', file: 'src/core/talent-picks.js', from: 'if (isChoice(id) && !has(id)) picks.push', to: 'if (false) picks.push', want: /RW-36/ },
-  { name: 'the band\'s toggle is off in a hunt again', file: 'src/shell/windows/talents/index.js', from: "prop(go, 'disabled', sc.pending);", to: "prop(go, 'disabled', hunting || sc.pending);", want: /RW-19/ },
+  { name: 'the band\'s toggle is off in a hunt again', file: 'src/shell/windows/talents/index.js', from: "prop(go, 'disabled', sc.pending);", to: "prop(go, 'disabled', !!(cs.read('hunt') && cs.read('hunt').session_id) || sc.pending);", want: /RW-19/ },
+  /* 1491-talent-reset-in-hunt.sql (Tyler 2026-12-21: "This is always available to be reset"): Reset answers in a hunt, on both surfaces */
+  { name: 'the band\'s Reset waits for town again', file: 'src/shell/windows/talents/index.js', from: "prop(rb, 'disabled', sc.pending || !rq);", to: "prop(rb, 'disabled', !!(cs.read('hunt') && cs.read('hunt').session_id) || sc.pending || !rq);", want: /RW-19/ },
+  { name: 'the tab\'s Start over waits for town again', file: 'src/shell/windows/character/talents.js', from: "    if (!rq || sc.pending) return true;", to: "    if (!rq || sc.pending || v.hunting) return true;", want: /RW-19/ },
   { name: 'the map card says nothing of what is spent (Points 0, unexplained)', file: 'src/shell/windows/talents/card.js', from: "const spent = tl ? spentByRoad(tl.nodes) : [];", to: "const spent = [];", want: /RW-19/ },
   { name: 'Take on whatever the server holds', file: 'src/shell/windows/talents/card.js', from: "prop(take, 'disabled', !can || pending);", to: "prop(take, 'disabled', pending);", want: /RW-[79]/ },
   { name: 'the route not drawn', file: 'src/shell/windows/talents/map.js', from: "const st = onRoute.has(id) ? 'route' : (v.states[id] || 'locked');", to: "const st = v.states[id] || 'locked';", want: /RW-7/ },

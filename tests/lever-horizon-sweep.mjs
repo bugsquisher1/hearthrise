@@ -16,7 +16,7 @@
 //   column directly; a NEW client verb writes the leader's line unguarded; the commit side: hr_flame_stoke_set loses its hunt_open refusal,
 //   a NEW verb raises the company fire, a NEW verb writes the task board, a NEW verb raises a standing take (1203's hero_tally_asks row is
 //   scoped by verb); hr_talent_build_save saves the walked ground's build mid-hunt,
-//   1141-talents-armed.sql); no tracked file is patched
+//   1141-talents-armed.sql); the play's: a talent press or a Reset in a hunt holds nothing (1366, 1491); no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
 // A settle plays its window from the window's START with the inputs it reads as they stand when it runs, and the browser holds the next
@@ -103,6 +103,10 @@ export const ACCEPTED = Object.freeze([
      member whose hunt this settle ENDED, lands the hero's standing takes in a place its pay or let-go freed (hr_tally_own_land) */
   { col: 'hero_tally_asks.*', side: 'apply', verbs: ['hr_tally_accept', 'hr_tally_ask_answer', 'hr_tally_collect', 'hr_tally_drop'],
     why: 'a party tally card or a standing take (1177, 1182, 1203; S-82, S-84, S-94), read by the commit only in hr_tally_claim, which hr_hunt_apply_instance calls for a member whose hunt this settle ENDED, after hr_tally_count has credited the window: a paid task\'s own standing row goes, and a place the pay or a let-go freed lands the hero\'s standing takes (hr_tally_own_land through hr_tally_take, which answers tally_in_town while the hero hunts, so a running hunt\'s commit lands none). A write mid-window (a party take raising a card or a standing take, a No thanks, an abandon\'s own row) changes only which task the hero holds once home: a task landed there starts at 0 kills, after the window\'s count, and pays only on completion (hr_tally_claim, day-capped, journalled). Nothing the engine plays reads it and no end comes forward (Security 2026-12-11 v0.3.8 review, lever horizon: a standing take never lands mid-hunt, V8-7)' },
+  ...['user_id', 'rares_auto_open'].map((c) => ({ col: 'company_plans.' + c, side: 'apply', verbs: ['hr_piece_auto_open'],
+    why: 'Auto Open (1510-rare-open.sql, S-143), read by the commit only in hr_piece_unopened as the land writes a Rare: it picks whether that piece lands marked not opened yet, never whether, what or to whom it drops. The verb\'s insert keys the account\'s own row (user_id) with keep_going at its default, false, which is what hr_keep_going_holds answers where there is no row. No fight, end or pay reads either. Named by column: keep_going from this verb is red' })),
+  { col: 'trait_pieces.stored', side: 'apply', verbs: ['hr_piece_store'],
+    why: 'the Storage mark (1512-rare-storage.sql, S-146). No settle reads it: hr_apply is matched on the word alone (\'stored\' is a key of its version-conflict answer, beside its equip op\'s read of trait_pieces by worn_slot). The verb marks only a FREE piece (piece_worn, piece_escrowed), so no piece a hunt wears or has on its way moves. Named by column: worn_slot from this verb is red' },
   { col: 'hr_faction_companies.*', side: 'apply', verbs: ['hr_faction_join', 'hr_faction_swap_cancel', 'hr_faction_swap_finish', 'hr_faction_swap_start'],
     why: 'the company\'s side, read by hr_faction_credit to file the window\'s standing time: a join or swap mid-window files at most that window\'s minutes to the new side, under the hero\'s day cap and the swap\'s room. Standing time, never a fight input' },
   { col: 'account_bank.*', side: 'apply',
@@ -308,7 +312,6 @@ export async function play(db) {
       ['hr_temper_rank', 'select public.hr_temper_rank(0, $1, 0, $2::uuid)', () => [eslot, key()]],
       ['hr_temper_seat', 'select public.hr_temper_seat(0, $1, 0, $2::uuid)', () => [eslot, key()]],
       ['hr_talent_spend_suggested', `select public.hr_talent_spend_suggested(0, 'solo', $1::uuid)`, () => [key()]],
-      ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
       ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
       ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
       ['hr_loot_plan_copy', 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', () => [key()]],
@@ -342,8 +345,8 @@ export async function play(db) {
         (select jsonb_agg(b.nodes order by b.hunt_id) from public.hero_talent_builds b where b.user_id = $1),
         (select jsonb_agg(r order by r.item_id) from public.player_item_rules r where r.user_id = $1),
         (select companion_equipped from public.player_state where user_id = $1 and slot = 0), (select stoke::text from public.company_flame where user_id = $1)))`, [U]);
-    /* HELD, NOT REFUSED (1366-talents-in-hunt.sql): the four talent presses answer in a hunt, and what the engine reads stays as the hunt was shown
-       until the horizon (hr_talents_engine_of answers the hold) */
+    /* HELD, NOT REFUSED (1366-talents-in-hunt.sql; the Reset since 1491-talent-reset-in-hunt.sql): the five talent presses answer in a hunt, and
+       what the engine reads stays as the hunt was shown until the horizon (hr_talents_engine_of answers the hold) */
     await db.query("update public.player_state set level_xp = public.hr_char_xp_for_level(20) where user_id = $1 and slot = 0", [U]);
     const reads = () => one('select public.hr_talents_engine_of($1::uuid, 0)::text', [U]);
     const PLAN = `select public.hr_talent_build_save(0, 'hero', '{"mend.r1": true, "mend.r2": true}'::jsonb, $1::uuid)`, ROUTE = "select public.hr_talent_auto_set(0, 'route', $1::uuid)";
@@ -351,7 +354,9 @@ export async function play(db) {
       ['hr_talent_spend', "select public.hr_talent_spend(0, 'mend.r1', null, $1::uuid)", null],
       ['hr_talent_spend_plan', "select public.hr_talent_spend_plan(0, 'hero', $1::uuid)", PLAN],
       ['hr_talent_build_save', PLAN, ROUTE],
-      ['hr_talent_auto_set', "select public.hr_talent_auto_set(0, 'party', $1::uuid)", null]]) {
+      ['hr_talent_auto_set', "select public.hr_talent_auto_set(0, 'party', $1::uuid)", null],
+      /* Tyler 2026-12-21: "This is always available to be reset" (free under Level 40); a point spent first, so there is one to take back */
+      ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', "select public.hr_talent_spend(0, 'mend.r1', null, $1::uuid)"]]) {
       await db.query('savepoint held');
       if (first) { const f = await ask(first, [key()]); if (!f || f.ok !== true) problems.push(`${verb}: HARNESS: the press before it answered ${JSON.stringify(f).slice(0, 200)}`); }
       await db.query('delete from public.hunt_setup_holds');
@@ -375,13 +380,15 @@ export async function play(db) {
   return problems;
 }
 
-const PLAY_VERBS = 10;
+const PLAY_VERBS = 9;
 /* the play's plants (each restated over the whole chain, put back after) */
 const PLAY_PLANTS = [
   { name: 'hr_talent_build_save holds nothing (1366: a plan saved in a hunt is walked before the horizon)',
     fn: 'public.hr_talent_build_save(integer,text,jsonb,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
   { name: 'hr_talent_auto_set holds nothing (1366)',
     fn: 'public.hr_talent_auto_set(integer,text,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
+  { name: 'hr_talent_reset holds nothing (1491: a reset in a hunt clears the build the fight already shown plays)',
+    fn: 'public.hr_talent_reset(integer,bigint,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
   { name: 'hr_temper_rank answers an open hunt again (C-2, dark)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',
     find: '  v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);\n  if v_r is not null then return v_r; end if;\n', replace: '' },
   { name: 'hr_flame_stoke_set records its key no more (C-4: a late retry overwrites the newer rule)', fn: 'public.hr_flame_stoke_set(jsonb,integer,uuid)',
@@ -435,6 +442,10 @@ const PLANTS = [
         return jsonb_build_object('ok', true); end $f$;
       grant execute on function public.hr_zz_sweep_probe_ask(int, text) to authenticated;
       insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values ('hr_zz_sweep_probe_ask', 'p_slot integer, p_task text', 'authenticated', 'lever-horizon-sweep --selftest plant');` },
+  { side: 'apply', name: 'hr_piece_auto_open also turns Keep Going on (1510: its rows name user_id and rares_auto_open alone)', fn: 'public.hr_piece_auto_open(integer,boolean)',
+    find: 'do update set rares_auto_open = excluded.rares_auto_open,', replace: 'do update set rares_auto_open = excluded.rares_auto_open, keep_going = true,' },
+  { name: 'hr_piece_store takes a worn piece off (1512: its row names stored alone)', fn: 'public.hr_piece_store(integer,uuid[],boolean)',
+    find: 'update public.trait_pieces set stored = p_stored where', replace: 'update public.trait_pieces set stored = p_stored, worn_slot = null where' },
 ];
 
 async function main() {

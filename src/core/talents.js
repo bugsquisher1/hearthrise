@@ -28,7 +28,7 @@
 import { TALENT_RULES, TALENT_NODES, NODE_INDEX, BORROW_BANDS, BORROW_OPEN, BORROW_VALUES, COUNTRY_ROADS, HEARTH, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
 import { ABILITIES, heals, abilitySkill } from '../data/abilities.js';
 import { ROLE_RULES } from '../data/rule-subjects.js';
-import { ROLE_KEYS } from '../data/hunt-roles.js';
+import { ROLE_KEYS, SHIELD_ARM } from '../data/hunt-roles.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 
@@ -167,6 +167,7 @@ export function suggestedPick(node, plan) {
 /* a road's nodes in walking order: 3 stones, crossroads I, its waystone, 2 stones, crossroads II, its waystone */
 const ROAD_ORDER = ['r1', 'r2', 'r3', 'x1', 'w1', 'r4', 'r5', 'x2', 'w2'];
 const roadNodes = (move) => ROAD_ORDER.map((s) => move + '.' + s).filter((id) => own(NODE_INDEX, id));
+const ROAD_DEPTH = 8; // the most roads a way runs back: a recursion guard
 
 /** The moves a bar left empty casts for `discipline` (its role's ROLE_RULES rows it holds); `spare`: only those held for spare mana. */
 export function barMovesOf(discipline, spare) {
@@ -177,15 +178,22 @@ export function barMovesOf(discipline, spare) {
     .filter((id) => own(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(discipline)));
 }
 
-/** The roads `discipline` walks (17 section 1), in map order: its country's, others its weapon casts, the Hearth's; its bar's moves
-    first, an open one leading, spare mana's last. */
+/** The roads `discipline` walks (17 section 1), as "Spend as suggested" walks them. OWN WEAPON FIRST (owner report 2026-12-21: a sword
+    spent 9 points on the Club's Turning Blow before its Flame Strike and Parry): its own countries' roads (a shield's hold its sword's,
+    SHIELD_ARM), then the other moves it casts, then the Hearth's; in each its bar's moves first, spare mana's last of them. The first road
+    and its way are usable from Level 1 (a club: Power Strike, as Turning Blow waits for Melee 5 and Stagger leaves it). */
 export function roadsFor(discipline) {
-  const shared = Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH)
+  const mine = new Set([discipline, ...Object.keys(SHIELD_ARM).filter((w) => own(ROLE_KEYS, w) && ROLE_KEYS[SHIELD_ARM[w]].discipline === discipline).map((w) => ROLE_KEYS[w].discipline)]);
+  const shared = (kin) => Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH && mine.has(c) === kin)
     .flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));
   const bar = barMovesOf(discipline), late = barMovesOf(discipline, true);
   const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);
-  const r = [...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);
-  return [...new Set([r.find((m) => !ABILITIES[m].unlock)].concat(r))];
+  const byBar = (list) => list.sort((a, b) => rank(a) - rank(b));
+  const r = [...byBar([...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared(true)]), ...byBar(shared(false))].concat(COUNTRY_ROADS[HEARTH]);
+  const usable = (m, d = 0) => { const a = NODE_INDEX[m + '.r1'], p = a && a.after.length === 1 ? NODE_INDEX[a.after[0]] : null;
+    return own(ABILITIES, m) && !ABILITIES[m].unlock && (!p || p.kind !== 'crossroads' || typeof p.move !== 'string' || d > ROAD_DEPTH || usable(p.move, d + 1)); };
+  const lead = r.find((m) => usable(m));
+  return [...new Set(lead ? [lead, ...r] : r)];
 }
 
 /**
@@ -198,7 +206,7 @@ export function suggestedOrder(discipline, plan) {
   const push = (id) => { if (seen.has(id) || !own(NODE_INDEX, id)) return; seen.add(id); const n = NODE_INDEX[id]; out.push([id, PICK_KINDS.includes(n.kind) ? suggestedPick(n, plan) : true]); };
   const wayTo = (m, depth) => {
     const r1 = NODE_INDEX[m + '.r1'], from = r1 && r1.after.length === 1 ? r1.after[0] : null, p = from && !seen.has(from) && own(NODE_INDEX, from) ? NODE_INDEX[from] : null;
-    if (!p || p.kind !== 'crossroads' || typeof p.move !== 'string' || depth > 8) return;
+    if (!p || p.kind !== 'crossroads' || typeof p.move !== 'string' || depth > ROAD_DEPTH) return;
     wayTo(p.move, depth + 1);
     for (const id of roadNodes(p.move)) { push(id); if (id === from) break; }
   };

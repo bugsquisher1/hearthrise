@@ -67,7 +67,7 @@ export function words(n, pick, L) {
 
 function react(e, r, b, idle, raw) {
   const of = e.of ? nm(e.of) : null, a = e.of ? A[e.of] : null, many = a && area(a);
-  if (e.on === 'crit') { idle.push('crit'); b.push(`Critical hits add ${raw.filter((x) => x.on === 'crit').length} stacks of Bleed.`); return; }
+  if (e.on === 'crit') { b.push(`Critical hits add ${raw.filter((x) => x.on === 'crit').length} stacks of Bleed.`); return; }
   if (e.do === 'status') {
     if (e.on === 'hit_taken') return void b.push(status(e.status, e.ms, 'Enemies that strike this hero in melee', true));
     if (e.clockMs) return void b.push(status(e.status, e.ms, 'Enemies hit', true).replace(/\.$/, `, once every ${s(e.clockMs)} for each enemy.`));
@@ -136,7 +136,7 @@ function mod(e, n, pick, g, L, b, c, idle, seen) {
       case 'also': put(true, status(v, 0, area(a) ? `Enemies hit by ${N}` : `The target of ${N}`, area(a))); break;
       case 'windupSlowPm': put(true, `Chilled enemies take ${pc((ST.chill.slowPm * v) / 1000)} longer to cast.`); break;
       /* a status's strength: a tick never reads it (status.js tickOne) and a slow or a mark is past its cap either way */
-      case 'statusPm': { idle.push(`${m}.statusPm`); if (v > 0) put(true, `Increases ${ST[a.status].name} ${a.status === 'bleed' ? 'damage' : 'strength'} by ${pc(x)}.`); break; }
+      case 'statusPm': if (a.status === 'bleed') put(v > 0, `${v > 0 ? 'Increases' : 'Reduces'} Bleed damage by ${pc(x)}.`); else idle.push(`${m}.statusPm`); break;
       default: throw new Error('no words for mod ' + f);
     }
   }

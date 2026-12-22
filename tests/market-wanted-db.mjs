@@ -163,6 +163,8 @@ async function legs(db, problems) {
     return Number(r.p) + Number(r.h) + Number(r.lf) + Number(r.wf) + Number(r.t1) + Number(r.t2);
   };
   const g0 = await goldIn();
+  const purses0 = {};
+  for (const u of ACCOUNTS) purses0[u] = await purse(db, u);
   let shopPaid = 0;
 
   /* MW-1 THE ORDER'S REFUSALS */
@@ -426,6 +428,14 @@ async function legs(db, problems) {
   if (odd) bad(`MW-11 ${odd} open order(s) hold other than qty_left x max_each`);
   const g1 = await goldIn();
   if (g1 !== g0 + shopPaid) bad(`MW-11 the run's gold moved ${g1 - g0 - shopPaid} beyond the shop's pay (${shopPaid})`);
+  /* the 30-day sums (1550-market-trait-filter.sql) against the purses, which never read them: what an account is down is what it spent, less
+     what sales paid, and what its open orders still hold */
+  for (const [who, u] of Object.entries(UID)) {
+    const t = (await mine(db, u)).totals;
+    const heldNow = Number(await one(db, 'select coalesce(sum(held), 0) from public.market_wanted where user_id = $1', [u]));
+    const down = purses0[u] - await purse(db, u) + (u === S ? shopPaid : 0);
+    if (!t || Number(t.spent) - Number(t.received) !== down - heldNow) bad(`MW-11 ${who}'s 30-day sums read ${JSON.stringify(t)}, the purse is down ${down} with ${heldNow} held`);
+  }
   return problems;
 }
 
@@ -440,7 +450,12 @@ const PLIST = 'public.hr_market_piece_list(uuid,integer,uuid,uuid,bigint)';
 const EXPIRE = 'public.hr_market_expire(integer,uuid)';
 const WANTS = 'public.hr_market_wants(uuid,integer,text[])';
 const DISPATCH = 'public.hr_loot_dispatch(integer,uuid)';
+const MINE = 'public.hr_market_mine(uuid,integer)';
 const MUTANTS = [
+  { name: 'the 30-day sums call a Wanted\'s held gold spent', want: /^MW-11 .*30-day sums/,
+    plant: [[MINE, "greatest(0, coalesce((meta->>'fee')::bigint, 0)) else 0 end", 'greatest(0, -gold) else 0 end']] },
+  { name: 'the 30-day sums forget the posting fee', want: /^MW-11 .*30-day sums/,
+    plant: [[MINE, "greatest(0, coalesce((meta->>'fee')::bigint, 0)) else 0 end", '0 else 0 end']] },
   { name: 'the buyer is not charged at a resting fill', want: /^MW-3 the buyers' purses/,
     plant: [[SETTLE, '    v_purse := public.hr_purse_move(v_w.user_id, -v_gross, 0);\n', '    v_purse := public.hr_purse_move(v_w.user_id, 0, 0);\n']] },
   { name: 'a resting fill pays the seller the ask, not the order\'s max', want: /^MW-3 the (list did not sell|seller was paid)/,

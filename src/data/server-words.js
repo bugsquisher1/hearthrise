@@ -4,7 +4,7 @@
 // the Town Works' gift, hr_live_events_announce). Each is here as `its English: the words read`, the English a key, so it stays English while the
 // words are put in the language (src/data/lang.js). A line no row matches is read as the server wrote it. tests/lang-pack.mjs holds every
 // body those functions write to a row. PURE ESM.
-import { LANG, say, fill, loc } from './lang.js';
+import { say, fill, loc } from './lang.js';
 import { ROOM_RUNGS } from './homestead-tiers.js';
 
 /** A room and its rung, as hr_home_view splits an offer's name ("Garden — Kitchen Garden"), read by src/session/home-sections.js. */
@@ -38,6 +38,8 @@ export const TOWN_LINES = Object.freeze({
 /** The server's names inside a line, and its days and months ("Sunday at 22:00 UTC", "Sunday 3 January at 22:00 UTC"). */
 export const NOTICE_NAMES = Object.freeze({
   'the Rat King': 'the Rat King', 'Chief Coppercap': 'Chief Coppercap', 'a boss': 'a boss', Rare: 'Rare', 'Very Rare': 'Very Rare', Signature: 'Signature',
+  /* hr_town_show writes a powder's id with a capital; players read its name (gold-sinks.js SHOW_FLAMES) */
+  Cinnabar: 'Emberdust', Quicklime: 'Frostsalt', Borax: 'Verdant Ash',
   Sunday: 'Sunday', Monday: 'Monday', Tuesday: 'Tuesday', Wednesday: 'Wednesday', Thursday: 'Thursday', Friday: 'Friday', Saturday: 'Saturday',
   January: 'January', February: 'February', March: 'March', April: 'April', May: 'May', June: 'June', July: 'July', August: 'August',
   September: 'September', October: 'October', November: 'November', December: 'December', 'Name hidden': 'Name hidden',
@@ -59,9 +61,9 @@ function whenWords(v) {
 }
 const shape = (key) => new RegExp('^' + key.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{([a-z]+)\\?\}/g, '(?<$1>.+?)') + '$');
 
-/** `body` (a HERO_LINES or TOWN_LINES line as the server wrote it) in the player's language; its [[item:…]] marks stay for the reader. */
+/** `body` (a HERO_LINES or TOWN_LINES line as the server wrote it) in the player's language, English too: a powder's name isn't its id. Its [[item:…]] marks stay
+    for the reader. */
 export function noticeLine(table, body) {
-  if (LANG() === 'en') return body;
   for (const key of Object.keys(table)) {
     const m = shape(key).exec(body);
     if (!m) continue;

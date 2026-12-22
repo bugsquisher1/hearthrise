@@ -116,7 +116,8 @@ function contract(R, cs, body, tl) {
   // hunt_bests (the hunt picker's personal bests): the earlier finished solo hunt, solo only
   const hb = R.HS.huntBestsOf(cs);
   const mc = hb && hb.grounds.mill_cellar;
-  need('hunt_bests', !!hb && hb.minMs === 600000 && !!mc && !!mc.solo && mc.solo.xpH === 2000 && mc.solo.balanceH === 200 && mc.party === null,
+  need('hunt_bests', !!hb && hb.minMs === 600000 && !!mc && !!mc.solo && mc.solo.xpH === 2000 && mc.solo.balanceH === 200 && mc.party === null
+    && !!hb.latest && hb.latest.hunt === 'mill_cellar' && hb.latest.xpH === 2000 && hb.latest.prev === 1000 && typeof hb.latest.session === 'string',
     'huntBestsOf yields ' + JSON.stringify(hb) + ' from ' + JSON.stringify(body.hunt_bests));
   /* (hunt_tier, the hunt picker's tier per ground, and scaled_hunts left with the tiers and the scaled hunts: 1072-retire-tier-chain.sql) */
   need('hunt_tier', !('hunt_tier' in body) && !('scaled_hunts' in body), 'the envelope still carries a retired section: ' + JSON.stringify(Object.keys(body).filter((k) => k === 'hunt_tier' || k === 'scaled_hunts')));
@@ -148,6 +149,13 @@ function contract(R, cs, body, tl) {
     const m = p.members.flatMap((x) => missing(x, ['unit', 'name', 'level', 'hp', 'hpMax', 'mana', 'manaMax', 'dealt', 'healed', 'dps', 'hps', 'role']).map((k) => x.unit + '.' + k));
     need('party', !m.length && p.self !== null && p.leader !== null, 'partyOf misses ' + m.join(', ') + ' self ' + p.self + ' leader ' + p.leader);
   }
+  /* 1531-own-party-stamina.sql: this account's own seat says its pool, the other player's says nothing of it */
+  const mine = p && p.members.find((x) => x.unit === p.self), theirs = p && p.members.find((x) => x.unit !== p.self);
+  need('party', !!mine && isNum(mine.staminaMs) && mine.staminaMs > 0 && !!theirs && theirs.staminaMs === null, 'the seats\' stamina reads ' + JSON.stringify([mine && mine.staminaMs, theirs && theirs.staminaMs]));
+  /* 1532-hunt-report-numbers.sql: the hunt's own totals and the creatures it killed for the first time, from a real settle */
+  const told = body.hunt && body.hunt.session && body.hunt.session.tally;
+  need('hunt', !!told && isNum(told.dealt) && told.dealt > 0 && isNum(told.healed) && isNum(told.taken) && told.taken > 0 && Array.isArray(told.first_kills) && told.first_kills.length > 0
+    && told.first_kills.every((id) => !!R.M.MONSTERS[id]), 'the tally says ' + JSON.stringify(told && { dealt: told.dealt, healed: told.healed, taken: told.taken, first_kills: told.first_kills }));
   const pm = R.PS.partyMembershipOf(cs);
   /* THE PARTY'S ONE RULE (1093-party-rule.sql hr_party_leave_together_of): the leader's line, unsaid All come home (1111-party-home-together.sql,
      QA pass 8); and the invites out, none */
@@ -269,7 +277,7 @@ function contract(R, cs, body, tl) {
   // what an hour of each ground pays this company (1119-ground-pay.generated.sql `gold_estimate`, gold-estimate-sections.js estimateOf, paysOf): every ground
   // it may enter, the server's numbers; the readers hand back exactly what the server sent
   const ge = body.gold_estimate, geg = ge && ge.grounds && Object.entries(ge.grounds);
-  need('gold_estimate', !!geg && isNum(ge.level) && geg.length > 0 && geg.every(([h, g]) => { const e = R.GE.estimateOf(cs, h); return !!e && e.open === g.open && e.xp === g.xp && e.gold === g.gold && isNum(g.pay) && R.GE.paysOf(cs)[h] === g.pay; })
+  need('gold_estimate', !!geg && isNum(ge.level) && geg.length > 0 && geg.some(([, g]) => isNum(g.cost) && g.cost > 0) && geg.every(([h, g]) => { const e = R.GE.estimateOf(cs, h); return !!e && e.open === g.open && e.xp === g.xp && e.gold === g.gold && e.cost === g.cost && isNum(g.pay) && R.GE.paysOf(cs)[h] === g.pay; })
     && R.GE.estimateOf(cs, 'the_burning_tower') === null,
     'paysOf yields ' + JSON.stringify(R.GE.paysOf(cs)) + ' from ' + JSON.stringify(ge));
   // the company's plan (1051-company-start.sql): a new account's lines read the defaults (Wear upgrades on, All come home since 1111, Keep going off
@@ -540,13 +548,17 @@ async function seedS2(db, M, H) {
   await db.query("select set_config('request.jwt.claim.sub', '', true)");
   /* A notice to this character: what the other player's move did (the verbs write it; PF-NOTICE plays them). */
   await db.query("select public.hr_party_notice($1, 0, 'left', $2, 0)", [me, other]);
+  /* hunt_bests: a slower half hour before it (500 XP, no coins), so the next one beats a best */
+  const past = async (h, xp, coins) => {
+    const id = await H.one(db, "insert into public.hunt_sessions (user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, ended_at, end_reason) "
+      + "select $1, 0, 'mill_cellar', t, t, t + interval '30 minutes', t + interval '30 minutes', t + interval '30 minutes', 'left' from (select now() - $2::interval as t) q returning id", [me, h]);
+    await db.query('insert into public.hunt_session_tally (session_id, user_id, slot, xp, coins) values ($1, $2, 0, $3::jsonb, $4)', [id, me, JSON.stringify({ level: xp }), coins]);
+    await db.query('select public.hr_hunt_best_fold($1)', [id]);
+  };
+  await past('3 hours', 500, 0);
   /* hunt_bests: an earlier 30-minute solo hunt on the Mill Cellar, finished and folded by the server's own fold
      (2026-11-04-hunt-bests.sql): 1,000 XP and 100 gp of coins in half an hour = 2,000 XP and 200 gp an hour. */
-  const sid = await H.one(db, "insert into public.hunt_sessions (user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, ended_at, end_reason) "
-    + "values ($1, 0, 'mill_cellar', now() - interval '2 hours', now() - interval '2 hours', now() - interval '90 minutes', "
-    + "now() - interval '90 minutes', now() - interval '90 minutes', 'left') returning id", [me]);
-  await db.query(`insert into public.hunt_session_tally (session_id, user_id, slot, xp, coins) values ($1, $2, 0, '{"level": 1000}'::jsonb, 100)`, [sid, me]);
-  await db.query('select public.hr_hunt_best_fold($1)', [sid]);
+  await past('2 hours', 1000, 100);
 }
 
 /* Every section key a client reader reads, from the source. */
@@ -784,6 +796,13 @@ const DB_MUTANTS = [
   ['outfit', 'public.hr_outfit_view(uuid,integer)', "'owned', to_jsonb(v_owned)", "'have', to_jsonb(v_owned)"],
   ['death_log', 'public.hr_death_log_view(uuid,integer)', "'monster', nullif(", "'killer', nullif("],
   ['hunt_bests', 'public.hr_hunt_bests_view(uuid,integer)', "jsonb_build_object('xp_h', b.xp_h,", "jsonb_build_object('xph', b.xp_h,"],
+  ['hunt_bests', 'public.hr_hunt_bests_view(uuid,integer)', "'prev', b.xp_prev", "'prior', b.xp_prev"],
+  ['hunt_bests', 'public.hr_hunt_best_fold(uuid)', 'then b.xp_h else b.xp_prev end', 'then b.xp_prev else b.xp_prev end'],
+  ['party', 'public.hr_hunt_party_view(uuid,integer)', "'stamina_ms', case when v_r.user_id = p_user then", "'stamina_ms', case when true then"],
+  ['party', 'public.hr_hunt_party_view(uuid,integer)', "'stamina_ms', case when v_r.user_id = p_user then", "'stamina_ms', case when false then"],
+  ['hunt', 'public.hr_hunt_view(uuid)', "'taken', coalesce((t.taken->>'total')", "'taken', coalesce((t.taken->>'sum')"],
+  ['hunt', 'public.hr_first_kill_note()', 'cardinality(t.first_kills) < 16', 'false'],
+  ['gold_estimate', 'public.hr_gold_estimate_view(uuid,integer)', "jsonb_build_object('cost', public.hr_round_about", "jsonb_build_object('bill', public.hr_round_about"],
   ['hunt_bests', 'public.hr_hunt_bests_view(uuid,integer)', "'min_ms', (extract(", "'minms', (extract("],  ['depot', 'public.hr_depot_view(uuid,integer)', "'cap', public.hr_depot_cap(p_user),", "'capacity', public.hr_depot_cap(p_user),"],
   ['home', 'public.hr_home_view(uuid,integer)', "'rooms', coalesce((select jsonb_agg(", "'room_list', coalesce((select jsonb_agg("],
   ['now', 'public.hr_state_of(uuid,integer)', "'now', now(),", "'stamp', now(),"],

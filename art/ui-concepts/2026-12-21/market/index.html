@@ -145,7 +145,10 @@ body.fix{overflow:auto}
 .fnote{font:500 12px/16px 'Alegreya Sans',sans-serif;color:#a39b8a}
 .socks{display:flex;flex-wrap:wrap;gap:4px;padding:2px 0 4px}
 .socks .slot.pick{outline:2px solid #d8b46c;outline-offset:0}
-.trait b{color:#efe6cf}.trait{font:500 14px/19px 'Alegreya Sans',sans-serif;color:#cbc3b2}
+/* Trait: the name in the item's rarity color and small caps, the effect in plain text under it */
+.trait b{display:block;font:700 15px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:var(--tc)}
+.trait span{display:block;margin-top:1px;font:500 14px/18px 'Alegreya Sans',sans-serif;color:#cbc3b2}
+.trait+.trait{margin-top:9px}
 /* pop-up list */
 .popl{position:absolute;z-index:40;border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;image-rendering:pixelated;padding:2px 4px;min-width:150px;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;filter:drop-shadow(0 4px 0 rgba(0,0,0,.5));max-height:330px;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a3d44 transparent}
 .popl div{padding:3px 6px;cursor:pointer;white-space:nowrap}.popl div:hover{color:#fff6dc;background:#23272d}.popl div.on{color:#ffe9b8;font-weight:700}
@@ -380,7 +383,8 @@ function index(b,items,cur,cb){const x=el('div');x.id='idx';for(const [k,t,g] of
 const img=(ic,px)=>`<span class="ic"><img src="${IC(ic)}" alt=""${px?' class="px"':''}></span>`;
 let list=()=>{},side=()=>{};
 const itemTip=t=>HK.tipHtml({icon:IC(t.ic),name:t.n,sub:CATW[t.cat],px:t.ic.startsWith('pixel')},HK.tr('Shop Pays',gp(t.shop),'gold')+(usual(t.id)?HK.tr('Usual Price',gp(usual(t.id)),'gold'):'')+(t.lore?HK.rule+`<div style="color:#cbc3b2;max-width:250px">${t.lore}</div>`:''));
-const pieceTip=p=>HK.tipHtml({icon:IC(p.ic),px:p.px,name:p.n,color:RAR[p.r][2],gem:RAR[p.r][2],sub:`<b>${RAR[p.r][0]}</b> ${p.slot}`},p.st.map(([a,c])=>HK.tr(a,c)).join('')+HK.rule+`<div>${p.tr?`<b>${p.tr}</b><br>`:''}${p.tx}${p.tr2?`<br><b>${p.tr2}</b><br>${p.tx2}`:''}</div>`+HK.rule+HK.tr('Item Level',p.il)+HK.tr('Required Level',p.req)+HK.tr('Found',p.at+', Depth '+p.dp,'sub'));
+const traits=p=>[[p.tr,p.tx],[p.tr2,p.tx2]].filter(x=>x[1]).map(([n,x])=>`<div class="trait" style="--tc:${RAR[p.r][2]}">${n?`<b>${n}</b>`:''}<span>${x}</span></div>`).join('');
+const pieceTip=p=>HK.tipHtml({icon:IC(p.ic),px:p.px,name:p.n,color:RAR[p.r][2],gem:RAR[p.r][2],sub:`<b>${RAR[p.r][0]}</b> ${p.slot}`},p.st.map(([a,c])=>HK.tr(a,c)).join('')+HK.rule+traits(p)+HK.rule+HK.tr('Item Level',p.il)+HK.tr('Required Level',p.req)+HK.tr('Found',p.at+', Depth '+p.dp,'sub'));
 /* ── Browse ── */
 function rowsOf(){const f=q.trim().toLowerCase();let ids=Object.keys(IT);if(f.length>1)ids=ids.filter(i=>IT[i][0].toLowerCase().includes(f));else ids=ids.filter(i=>forSale(i)>0&&(cat==='all'||IT[i][1]===cat));if(st==='empty')ids=f.length>1?ids:[];
  const L=i=>BOOK[i].recent[0].min;const by={price:(a,b)=>(lowest(a)==null)-(lowest(b)==null)||lowest(a)-lowest(b),most:(a,b)=>forSale(b)-forSale(a),recent:(a,b)=>L(a)-L(b),name:()=>0}[sort];return ids.sort((a,b)=>by(a,b)||IT[a][0].localeCompare(IT[b][0]))}
@@ -434,7 +438,7 @@ function rares(b){if(shut())return browse(b);tool('browse');index(b,CATS.map(c=>
  list=()=>{box.innerHTML='';const f=q.trim().toLowerCase();const ks=['p1','p2','p3','p4','p5','p6','p7','p8'].filter(k=>P[k].ask&&(k!=='p3'||A.pcs.includes(k))).filter(k=>(fslot==='All Slots'||P[k].slot===fslot)&&(frar==='All Rarities'||RAR[P[k].r][0]===frar)&&(f.length<2||P[k].n.toLowerCase().includes(f))&&!P[k].gone).sort((a,c)=>P[a].ask-P[c].ask);if(st==='empty')ks.length=0;if(!ks.includes(rp))rp=ks[0]||null;if(!ks.length)box.appendChild(el('div','none','Nothing Listed'));
   for(const k of ks){const p=P[k],r=el('div','lr two'+(k===rp?' sel':''),img(p.ic,p.px)+`<span class="nm ${RAR[p.r][1]}">${p.n}<small>${p.tr?p.tr+(p.tr2?', '+p.tr2:''):RAR[p.r][0]}</small></span><span class="r">${p.req}</span><span class="r">${left(p.h)}</span><span class="r g acct">${gp(p.ask)}</span>`);r.onclick=()=>{rp=k;ask1=false;say('');list();side()};HK.hover(r.querySelector('.nm'),()=>pieceTip(p));box.appendChild(r)}};
  side=()=>rareSheet();list();side()}
-function pieceCols(p,right){const c=el('div','cols grow'),L=el('div'),R=el('div');L.append(HK.sec('Statistics'));for(const [a,v] of p.st)L.append(HK.row(a,v));L.append(HK.row('Item Level',p.il),HK.row('Required Level',p.req));const s=HK.sec(p.tr?'Traits':'Signature Effect');s.classList.add('mt');L.append(s,el('div','trait',(p.tr?`<b>${p.tr}</b><br>`:'')+p.tx+(p.tr2?`<br><b>${p.tr2}</b><br>${p.tx2}`:'')));right(R);c.append(L,R);return c}
+function pieceCols(p,right){const c=el('div','cols grow'),L=el('div'),R=el('div');L.append(HK.sec('Statistics'));for(const [a,v] of p.st)L.append(HK.row(a,v));L.append(HK.row('Item Level',p.il),HK.row('Required Level',p.req));const s=HK.sec(p.tr?'Traits':'Signature Effect');s.classList.add('mt');L.append(s,el('div','',traits(p)));right(R);c.append(L,R);return c}
 const pieceHead=p=>el('div','hd',`<span class="t" style="color:${RAR[p.r][2]}">${p.n}</span><span class="s">${RAR[p.r][0]} ${p.slot}</span>`);
 function rareSheet(kick){const S=$('sheet');S.innerHTML='';if(!rp){weigh(null);return}const p=P[rp];weigh({ic:p.ic,px:p.px,name:p.n,qty:1,one:1,total:p.ask,price:p.ask,usual:null},kick);S.append(pieceHead(p));
  S.appendChild(pieceCols(p,R=>{R.append(HK.sec('Listing'),HK.row('Price',GP(p.ask)),HK.row('Shop Pays',GP(p.shop)),HK.row('Expires',left(p.h)));const s=HK.sec('Origin');s.classList.add('mt');R.append(s,HK.row('Found',p.at),HK.row('Depth',p.dp));if(p.fit&&!p.mine){const f=HK.sec('Party');f.classList.add('mt');R.append(f,HK.row('Upgrade For',p.fit))}}));

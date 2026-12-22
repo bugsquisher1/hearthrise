@@ -51,6 +51,7 @@
       "level",
       "live_events",
       "login",
+      "mounts",
       "must_rename",
       "name",
       "now",
@@ -122,5 +123,5 @@
       "tool_carry"
     ]
   },
-  "generatedAt": "2026-12-15"
+  "generatedAt": "2026-12-22"
 }

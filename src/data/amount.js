@@ -49,8 +49,11 @@
 //                  move both defense ratings (src/core/hunt/amount.js defenseGearPm), Heavy and True the offense rating (danger.js gearPartPm).
 //                  15, a weight's own split and under a tier (20). Cloth 5: its accuracy cut moves a hit chance by about a point, a third of
 //                  what plate's moves (MEASURED at the reference monsters), so its protection moves a third as far
+//   ammoSteps      ARROWS, BOLTS AND WHETSTONES ON THE SCALE (systems audit item 1, 2026-12-22: the scale read no ammo, so a Dawnpoint arrow
+//                  hit like the free one). Steps each adds to the attacks and abilities of the hero that carries it: about 1.4% a rung, the
+//                  last at conditionalStepsMax (one tier). The free rungs add 0. A store shot adds BASIC_EFFECT_SHARE of its steps
 //   (crit)         D-8: a critical blow is no longer a second roll. A hero's crit chance c (gear, sets, Keen) is worth its mean,
-//                  1 + c x (critMult - 1), as conditional steps in the gear slice (src/core/power-ledger.js, under conditionalStepsMax)
+//                  1 + c x (critMult - 1), as conditional steps, held to conditionalStepsMax on its own outside the gear slice (27 D-8)
 // Every other D-8 multiplier (the weapon weakness, bane, an element's bonus, a mark, a slow, the hero's resistances, Tempering) is turned
 // into conditional steps the same way, by src/core/hunt/amount.js stepsOf (exact, no logarithm: the browser and the edge agree to the bit).
 //
@@ -71,5 +74,10 @@ export const AMOUNT = Object.freeze({
   cutSteps: Object.freeze({
     armor: Object.freeze({ heavy: 15, medium: 15, light: 5 }),
     weapon: 15,
+  }),
+  ammoSteps: Object.freeze({
+    iron_arrows: 4, steel_arrows: 8, mithril_arrows: 12, rune_arrows: 15, emberhead_arrows: 18, dawnpoint_arrows: 20,
+    iron_bolts: 4,
+    iron_whetstone: 4, steel_whetstone: 8, mithril_whetstone: 12, rune_whetstone: 15, ember_whetstone: 18, dawn_whetstone: 20,
   }),
 });

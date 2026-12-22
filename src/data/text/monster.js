@@ -29,10 +29,13 @@ export const MONSTER_TEXT = Object.freeze({
      the labels are the approved wiki mock's). A line that explains how the game works
      instead of stating a fact about this monster is cut (Tyler 2026-11-11, on "shared by the heroes who were there"). */
   h_fight: 'In a fight',
+  depth: 'Depth',
+  depth_value: '{depth} of {of}',
   hp: 'Health',
   max_hit: 'Max Hit',
   swing: 'Attack Speed',
   swing_value: '{secs} s',
+  casts: 'Abilities',
   deals: 'Damage Type',
   weak: 'Weak to',
   weak_sword: 'Swords: +{pct}% damage, +{acc}% accuracy',
@@ -53,12 +56,15 @@ export const MONSTER_TEXT = Object.freeze({
   h_kill: 'What a kill gives',
   xp: 'Level XP',
   gold: 'Gold',
+  gold_party: 'Party Gold',
   gold_value: '{lo} to {hi} gp',
   gold_one: '{lo} gp',
 
   /* Its drops. */
   h_drops: 'Drops',
   per_kill: 'Chance per kill',
+  per_kill_hero: 'Chance per kill, each hero',
+  per_kill_party: 'Party chance per kill',
   no_drops: 'No drops',
   band_common: 'Common',
   band_uncommon: 'Uncommon',
@@ -68,4 +74,5 @@ export const MONSTER_TEXT = Object.freeze({
   band_trophy: 'Trophy',
   band_always: 'Always',
   band_cache: 'Cache',
+  band_signature: 'Signature',
 });

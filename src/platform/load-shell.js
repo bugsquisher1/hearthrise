@@ -3,7 +3,7 @@
 //
 // A classic script, the first thing in the body, so a slow first visit has a shell it believes in while the page's
 // modules arrive: the bar is how many of the modules this page preloads have landed (their resource timings). boot.js
-// removes the shell with the first screen; nothing here watches after that.
+// removes the shell with the first screen.
 //
 // ONE FILE NEVER DECIDES THE PAGE (live v0.2.83: float-menu.js answered 503 once, of some 240 files, and the page stopped until
 // a reload). A new `?v=` means CDN misses on the origin, so this falls hardest on first visitors. A module that failed stays
@@ -79,10 +79,9 @@
     if (!win.HearthriseRetryLoad()) sayFailed();
   }
 
-  /* THE BAR TELLS THE TRUTH (QA pass 14, 2026-12-04: it read full at 20 s and at 40 s while nothing could be used). It counts only the
-     page's own script files that have landed, of the ones it has asked for: the sign-in half's (the tags and preloads in the page) up to
-     SIGN_IN_SHARE, then the game half's (the preloads boot.js adds as it starts it) up to SIGN_IN_SHARE + GAME_SHARE. The rest is
-     the first screen taking over: the shell goes, so the bar never reads full while the shell is up. It never moves back. */
+  /* THE BAR TELLS THE TRUTH (QA 2026-12-04: it read full while nothing could be used). It counts only the
+     page's own script files that have landed, of the ones asked for: the page's tags and preloads up to SIGN_IN_SHARE, then the ones
+     boot.js adds for the game up to GAME_SHARE more. The rest is the first screen taking over. It never moves back. */
   function paint() {
     if (!fill) return;
     var own = 0, ownIn = 0, game = 0, gameIn = 0;
@@ -117,8 +116,8 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', failedNow); else failedNow();
   }, true);
 
-  /* A LOST STYLESHEET IS ASKED FOR AGAIN (QA 2026-12-17: windows.css never came, and every window stood unstyled until a reload by hand). The
-     modules do not wait on it, so the first screen comes up without it; a sheet, unlike a module, loads on a second asking, so the page stays.
+  /* A LOST STYLESHEET IS ASKED FOR AGAIN (QA 2026-12-17: every window stood unstyled until a reload by hand). A sheet, unlike a module,
+     loads on a second asking, so the page stays.
      The head's sheets hold this script back: each has landed or failed by now, and a failed one has no rule, or none that can be read.
      It is asked for on its own link, so the order of the sheets holds. */
   /** @type {NodeListOf<HTMLLinkElement>} */ (/** @type {unknown} */ (doc.querySelectorAll('link[rel="stylesheet"]'))).forEach(function (link) {
@@ -126,4 +125,10 @@
     link.onerror = askAgain;
     try { if (!link.sheet.cssRules.length) askAgain(); } catch (e) { askAgain(); }
   });
+
+  /* A PHONE HELD UPRIGHT, now or later: its card (.turn-phone) may turn the screen itself. */
+  var upright = win.matchMedia('(orientation: portrait) and (pointer: coarse)');
+  function askTurn() { if (upright.matches) import('./turn-phone.js').catch(function () { }); }
+  upright.addEventListener('change', askTurn);
+  askTurn();
 })(window);

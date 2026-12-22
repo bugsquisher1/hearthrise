@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-22",
- "digest": "a0029a030eb0d6cdd2f1f32c1b83630c8160498eca51a33a13530682dcd2ded2",
+ "digest": "ed20391e607e908b07b3b15be919f8a2d1ffd290ba2af25504307173cb50db09",
  "counts": {
   "relations": 467,
   "functions": 1286,
@@ -15,7 +15,7 @@
   "indexes": 685,
   "triggers": 168,
   "constraints": 2213,
-  "columns": 2798,
+  "columns": 2799,
   "rls": 429,
   "event_triggers": 1
  },
@@ -6941,6 +6941,7 @@
    "hr_work_tool.id boolean NOT NULL",
    "hr_work_tool.life_ms bigint NOT NULL",
    "hr_work_tool.price_uh bigint NOT NULL",
+   "hr_world_boss_accounts.buff_from timestamp with time zone NOT NULL",
    "hr_world_boss_accounts.buff_until timestamp with time zone",
    "hr_world_boss_accounts.trophy_at timestamp with time zone",
    "hr_world_boss_accounts.user_id uuid NOT NULL",

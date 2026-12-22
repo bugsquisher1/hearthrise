@@ -21,7 +21,7 @@
 //             own points, both come off one pool, their sum is what the pool lost, and he falls once: one fire mark, one System line
 //   WB-PAID   each account claims once: the mark's buff, claw and cloak; the same key replays, a new key is refused, Storage and the journal hold one of each
 //   WB-LATE   points after the fall still count to the account's marks and move no second fall
-//   WB-BUFF   the damage buff is on every hero of the account, and on nobody else's
+//   WB-BUFF   the damage buff is on every hero of the account, and on nobody else's; a mark claimed mid-hunt plays from the next Enter
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -298,9 +298,16 @@ async function poolArm(boot) {
   const days = await one(db, 'select extract(epoch from (buff_until - $2::timestamptz)) / 86400 from public.hr_world_boss_accounts where user_id = $1', [A, until]);
   if (third.ok !== true || !same(third.paid.marks, [3]) || third.paid.items.length || Math.abs(Number(days) - WORLD_BOSS_MARKS[2].buffDays) > 0.001) bad.push('WB-PAID Mark 3 answered ' + short(third) + ' and moved the buff by ' + days + ' days');
 
-  /* WB-BUFF: every hero of the account, and nobody else's */
+  /* WB-BUFF: every hero of the account, and nobody else's; and a mark claimed mid-hunt waits for the next Enter (lever horizon): A's four
+     entered before the claim, so they play without it until the mark is one that began before their Enter */
   await hero0(db, M, C, { level: 20, gold: 0 });
-  for (const [u, slot, on] of [[A, 0, true], [A, 3, true], [C, 0, false]]) {
+  const cases = [[A, 0, false], [A, 3, false], [C, 0, false]];
+  for (const [u, slot] of [[A, 0], [A, 3]]) {
+    if ('worldBossBuff' in await one(db, 'select public.hr_perks_of($1::uuid, $2)', [u, slot])) bad.push('WB-BUFF ' + NAMES[u] + '\'s hero ' + slot + ' plays a mark claimed in its running hunt');
+  }
+  await db.query('update public.hr_world_boss_accounts set buff_from = (select min(h.entered_at) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null) where user_id = $1', [A]);
+  cases.splice(0, 2, [A, 0, true], [A, 3, true]);
+  for (const [u, slot, on] of cases) {
     const perks = await one(db, 'select public.hr_perks_of($1::uuid, $2)', [u, slot]);
     if (('worldBossBuff' in perks) !== on) bad.push('WB-BUFF ' + NAMES[u] + '\'s hero ' + slot + (on ? ' has no mark' : ' has the mark'));
     const more = permanentBonus('damage', normalisePerkState(perks)) - permanentBonus('damage', normalisePerkState({ ...perks, worldBossBuff: false }));
@@ -324,6 +331,8 @@ const MUTANTS = [
   { name: 'a mark is paid on every press', arm: 'pool', fn: F('hr_world_boss_claim', 'integer,uuid'), find: 'and m.mark <> all (h.claimed)', repl: '', want: /WB-PAID/ },
   { name: 'a mark is paid with no points', arm: 'pool', fn: F('hr_world_boss_claim', 'integer,uuid'), find: 'h.milli >= m.hours::bigint * r.hour_points * 1000', repl: 'true', want: /WB-PAID a mark was paid under/ },
   { name: 'everybody has the buff', arm: 'pool', fn: F('hr_perks_of', 'uuid,integer'), find: 'where b.user_id = p_user and b.buff_until > now()', repl: 'where b.buff_until > now()', want: /WB-BUFF/ },
+  { name: 'a mark claimed mid-hunt plays in that hunt', arm: 'pool', fn: F('hr_perks_of', 'uuid,integer'),
+    find: ' and b.buff_until > now()\n           and b.buff_from <= coalesce(', repl: ' and b.buff_until > now()\n           and b.buff_from <= greatest(now(), ', want: /WB-BUFF .* plays a mark claimed/ },
 ];
 
 async function main() {

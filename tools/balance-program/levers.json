@@ -3,10 +3,10 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e3",
-  "found": false
+  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
+  "ruleCodeSameAsBaseline": false
  },
- "authored": "56a91875eb8282d7",
+ "authored": "38f8badec24721a7",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,14 +117,19 @@
   }
  },
  "census": {
-  "bindings": 887,
-  "typed": 36738,
-  "files": 361,
+  "bindings": 888,
+  "typed": 36789,
+  "files": 362,
   "lever": 331,
   "notLever": 556,
-  "unclaimed": 0
+  "unclaimed": 1
  },
- "problems": [],
+ "problems": [
+  {
+   "kind": "unclaimed",
+   "what": "src/data/mounts.js#MOUNTS:10 holds 4 typed number(s) [4000 6000 8000 10000] and no lever row or NOT_LEVERS reason claims it"
+  }
+ ],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -8148,7 +8153,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8384,7 +8389,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8477,7 +8482,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11949,7 +11954,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12047,7 +12052,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12827,7 +12832,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12902,7 +12907,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12984,7 +12989,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14125,9 +14130,10 @@
      "tests/ground-caches-db.mjs",
      "tests/pglite-template.mjs",
      "tests/return-load.mjs",
+     "tests/tally-daily.mjs",
      "tests/town-presence.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14810,7 +14816,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17336,7 +17342,7 @@
      "tests/needs-you.mjs",
      "tests/new-ground.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17862,14 +17868,20 @@
    "sites": [
     {
      "file": "src/data/tally-tasks.js",
-     "line": 97,
+     "line": 109,
      "text": "export const TALLY_TASKS = Object.freeze([",
      "binding": "TALLY_TASKS"
+    },
+    {
+     "file": "supabase/migrations/1555-tally-daily-board.sql",
+     "line": 80,
+     "text": "case when p_on and mod(t.ground_ord + p_day + p_day / 5, 2) = 0 then t.cache_item end",
+     "binding": null
     }
    ],
-   "definition": "a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task's hours (taskHoursPm 1000) of wage at refLevel, a list price; the materials she gives once every piece is given; soloPm and fourPm (BOARD_HOURS unless a row says) are the measured hours the board says, alone from the quickest way to the slowest and in a four, display only (12-targets 22, tests/tally-hours.mjs)",
+   "definition": "a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task's hours (taskHoursPm 1000) of wage at refLevel, a list price; the materials she gives once every piece is given; soloPm and fourPm (BOARD_HOURS unless a row says) are the measured hours the board says, alone from the quickest way to the slowest and in a four, display only (12-targets 22, tests/tally-hours.mjs). The daily board (1554 and 1555, switch tally_daily, off; 12-targets 22.10): nine more tasks from Wickstead to the Warrens counted for a four alone at about half an hour (8 to 70 kills, no soloPm), each with two materials (3 to 8 of a good; Tempering Salts 3 from the Glade up); one turning task a ground sits out each day, and every other ground pays its sealed cache, one a hero a day",
    "range": "whole",
-   "touches": "early gold and pieces",
+   "touches": "early gold and pieces, a ground's cache a day",
    "outcomes": [],
    "formulas": [],
    "reach": {
@@ -17877,20 +17889,20 @@
     "closure": 0
    },
    "class": "content",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "change": "mixed: data and sql",
    "tests": {
     "asserts": [],
     "mentions": [
      "tests/catalogue-coherence.mjs",
      "tests/qa11-words.mjs",
+     "tests/tally-daily.mjs",
      "tests/tally-first-task-fits.mjs",
      "tests/tally-hours.mjs",
      "tests/tally-ladder.mjs",
      "tests/tally-tasks.mjs",
-     "tests/tally-window-pure.mjs",
-     "tests/wage-prices.mjs"
+     "tests/tally-window-pure.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -18032,12 +18044,12 @@
    "sites": [
     {
      "file": "src/data/clans.js",
-     "line": 22,
+     "line": 27,
      "text": "foundGold: 100000,",
      "binding": "CLAN_RULES"
     }
    ],
-   "definition": "a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, invites last 7 days",
+   "definition": "a clan costs 100,000 gold to found; names 3..24 letters, tags 2..4, invites last 7 days; 30 members at most, a request to join stands 14 days and an account may have 3 waiting, and leadership can be claimed after 14 days without the leader by an officer, 28 by a member (limits, none moves gold)",
    "range": "whole",
    "touches": "a one-off gold sink",
    "outcomes": [],
@@ -20056,7 +20068,7 @@
    "keys": [
     "qty"
    ],
-   "typed": 29,
+   "typed": 47,
    "bindings": 1
   },
   "src/data/tally-tasks.js#BOARD_HOURS": {
@@ -22310,7 +22322,7 @@
     "soloPm",
     "timePm"
    ],
-   "typed": 28,
+   "typed": 39,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {
@@ -22338,13 +22350,18 @@
    "pin": "count",
    "keys": [
     "browserMax",
+    "claimMemberDays",
+    "claimOfficerDays",
     "foundGold",
     "inviteDays",
+    "memberCap",
     "nameMax",
     "nameMin",
+    "requestDays",
+    "requestMax",
     "tagMax"
    ],
-   "typed": 6,
+   "typed": 11,
    "bindings": 1
   }
  }

@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 10502,
+  "replay_ms": 3990,
   "counts": {
     "tracked_names": 1465,
     "entries": 1262
@@ -27915,7 +27915,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "dda2623cfdca7f8239c66d7e80342e52",
@@ -27924,12 +27925,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "735ee421d7a7bdeab65e13c25f153b6b",
-        "norm_len": 741,
+        "md5": "e39ad7e70e3c24e35451ab7b445117e4",
+        "norm_len": 747,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_behind_pm(p_steps integer)",
@@ -27946,7 +27947,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e4c20a4459c1f4eb62f8f325ae31c638",
@@ -27955,12 +27957,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "6e6e8ba9d5bd960528f0860746ddeaab",
-        "norm_len": 818,
+        "md5": "79e6816f87b01d68709725e4b4e8e397",
+        "norm_len": 824,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_fine_pm(p_level integer, p_r integer)",
@@ -27977,7 +27979,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1ffb9ed6d997f6e843c7ba98d92203fc",
@@ -27986,12 +27989,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "cef2cbe0149a61d509b5da789182b518",
-        "norm_len": 655,
+        "md5": "93598cd4e436783c96e98b291851ef76",
+        "norm_len": 661,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_job_bound(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint)",
@@ -28008,7 +28011,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2d442e0a62fccbbffecc9c39b96cdb70",
@@ -28017,12 +28021,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2b112d77932ee8489e5a57d3cee5326c",
-        "norm_len": 1962,
+        "md5": "ac6b18d80036cb7ef016c4f4e4e39713",
+        "norm_len": 1968,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_job_busy()",
@@ -28137,7 +28141,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "46debb2db1cf7595db7bbc67adb09bc0",
@@ -28146,12 +28151,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "19841f2ba47256eca1f85732598b3cf8",
-        "norm_len": 899,
+        "md5": "02bf01a64e35521506a6404ac456ba88",
+        "norm_len": 905,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_job_land(p_slot integer)",
@@ -28411,7 +28416,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "3a5767338ad740bb48ff1bbf14b2ef2e",
@@ -28420,12 +28426,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "29fd0f333df1148e5df3a6d188fb21c5",
-        "norm_len": 432,
+        "md5": "88c6abf5df5ebed611bf13604522518d",
+        "norm_len": 438,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_level_of(p_user uuid, p_trade text)",
@@ -28464,7 +28470,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c6cd8158c42bbdb61b2480d283778d9b",
@@ -28473,12 +28480,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "81786a6bb26e0473ebcd39b40640f160",
-        "norm_len": 678,
+        "md5": "0f3f1b2fbc9e0047c83078ac77a5af7c",
+        "norm_len": 684,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_mulberry(p_a bigint)",
@@ -28495,7 +28502,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "6a4be3e53b6565da08e6b2b22fd1cb87",
@@ -28504,12 +28512,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f328bc39ece5656e6c3f56edb274b874",
-        "norm_len": 987,
+        "md5": "31c277ad5546244c44140df1a123eb61",
+        "norm_len": 993,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_open_of(p_user uuid, p_slot integer, p_recipe text)",
@@ -28580,7 +28588,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ba19109d777524fd62b84c24e810bf4d",
@@ -28589,12 +28598,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5e8d7b1b146cf97e16fb8a418be57e17",
-        "norm_len": 3483,
+        "md5": "c46c1424e868d7fc08abd17ca48d94c6",
+        "norm_len": 3489,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_speed_pm(p_level integer)",
@@ -28611,7 +28620,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "64be1e2d1747c043f3e4afd6c1b57baa",
@@ -28620,12 +28630,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0b3e889b7211e2cbcab8187ca0dbeac8",
-        "norm_len": 481,
+        "md5": "1eb9db0b9084033a5f4936012c0f7a0b",
+        "norm_len": 487,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_store_ask(p_kind text, p_hero_step integer)",
@@ -28642,7 +28652,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ea6a27f6d1747aceb76c23ed34a9ac2f",
@@ -28651,12 +28662,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "25f07e8131ccb3f6381fdf1a5e5ea790",
-        "norm_len": 888,
+        "md5": "792b9a5c98de7ce0b521a3742748e9a9",
+        "norm_len": 894,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_store_bid(p_kind text, p_band integer, p_q integer)",
@@ -28673,7 +28684,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "dbfcb4e4a52eccbf49e0d21ac33a8207",
@@ -28682,12 +28694,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "163e59d59b9ab6234cde3588d47701b9",
-        "norm_len": 613,
+        "md5": "b48acc1aa7bd2fad267bcf1446eeebde",
+        "norm_len": 619,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_store_step(p_hero_step integer)",
@@ -28704,7 +28716,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "33c01d4f42c727801275846b463ecbbf",
@@ -28713,12 +28726,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "1a2a037973a115221a597c02239eb4f6",
-        "norm_len": 535,
+        "md5": "94b28a2962f24f880fee9a711fb8ae53",
+        "norm_len": 541,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_tool_life_ms(p_q integer)",
@@ -28735,7 +28748,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b64d54ba9eba355ae2ba572c0e997c00",
@@ -28744,12 +28758,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b5f212dec9b13961eec5197250b24454",
-        "norm_len": 545,
+        "md5": "2ebea55152e99d17287d306f3b7d2f62",
+        "norm_len": 551,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_tool_rent(p_kind text, p_hero_step integer)",
@@ -28766,7 +28780,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2d03c764b03f9e86e42dea876c5f2539",
@@ -28775,12 +28790,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3832234f78f622b7878ac2f25ed356dc",
-        "norm_len": 848,
+        "md5": "5623bb8d54c6be3bb5deca26c07c3122",
+        "norm_len": 854,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_tool_speed_pm(p_tool_band integer, p_job_band integer)",
@@ -28797,7 +28812,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ef69ea25706895cac3f6aadb3e78f0aa",
@@ -28806,12 +28822,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "cbc6cfb4f689d645d45d6ebb460b45cb",
-        "norm_len": 604,
+        "md5": "66f745789364b1f96e788b5a88a3f9d0",
+        "norm_len": 610,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_value(p_kind text, p_band integer, p_q integer)",
@@ -28828,7 +28844,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "af333792180133763052aacea642bb57",
@@ -28837,12 +28854,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "eaa1bf27063d7dad2d89b01c6dbf88eb",
-        "norm_len": 1110,
+        "md5": "614e2795661d0f0385d45417e9128578",
+        "norm_len": 1116,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_work_stop(p_user uuid, p_slot integer, p_from timestamp with time zone)",
@@ -28881,7 +28898,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d3f8da684e6fc2c9c3e87f25f79ff222",
@@ -28890,12 +28908,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f19667ff0e1360d9544ff311fd0f887f",
-        "norm_len": 750,
+        "md5": "0246c31d063021e83a204f7a9080c21b",
+        "norm_len": 756,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_yield_pm(p_level integer, p_r integer, p_mastery boolean, p_bench_pm integer)",
@@ -28912,7 +28930,8 @@
         "1389-trade-fast-start-trade-formulas-catalogue.generated.sql",
         "1433-junk-cut-trade-formulas-catalogue.generated.sql",
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
-        "1521-work-tools-trade-formulas-catalogue.generated.sql"
+        "1521-work-tools-trade-formulas-catalogue.generated.sql",
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b610249c34a4878ac588d2f0625265db",
@@ -28921,12 +28940,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3e744781ad36601fcdc7df5712c714b4",
-        "norm_len": 1057,
+        "md5": "b2bd3ff983f6b5079c7b997f98a2ea99",
+        "norm_len": 1063,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1521-work-tools-trade-formulas-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1615-full-price-tools-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_training_fee(p_level integer)",
@@ -30332,16 +30351,17 @@
         "restate"
       ],
       "touched_by": [
-        "1501-work-benches-catalogue.generated.sql"
+        "1501-work-benches-catalogue.generated.sql",
+        "1614-full-price-tools-benches-catalogue.generated.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "5a49f6bb65a58fae69f45bc3f8a0f6d0",
-        "norm_len": 478,
+        "md5": "e9057ebd074618ea5cb69e904439f0cd",
+        "norm_len": 490,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1501-work-benches-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1501-work-benches-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.38 release by 1501-work-benches-catalogue.generated.sql, 1614-full-price-tools-benches-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1614-full-price-tools-benches-catalogue.generated.sql."
     },
     {
       "sig": "hr_work_tools_due(p_worn bigint, p_life bigint, p_shop bigint, p_made_life bigint, p_stock bigint)",

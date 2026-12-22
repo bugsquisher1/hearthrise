@@ -3,6 +3,8 @@
   "AW-18m Deposit all materials takes a locked stack (audit A8)": "AW-18m",
   "AW-18q a press while another is out is dropped again (audit A8)": "AW-18q",
   "AW-18q the queued whole stacks go one ask each (audit A8)": "AW-18q",
+  "AW-18r a Rare moves during a hunt": "AW-18r",
+  "AW-18r the Inventory never hears Deposit": "AW-18r",
   "AW-65 a list that stands scrolled is fitted afresh (run 47041810311)": "AW-65",
   "AW-65 a press mid-hunt says nothing": "AW-65",
   "AW-65 a press's answer takes its row from the bag (UI audit #4)": "AW-65",

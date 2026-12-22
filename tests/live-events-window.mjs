@@ -21,6 +21,8 @@
 //             sends ONE hr_boss_call at 0; quoteOf keeps a quote of 0 and callOut sends 0; a price under 0 is no quote and no ask
 //   LW-NEXT   A QUIET WEEKEND SAYS WHAT COMES NEXT (D-7): one quiet plate, "Next: Hearthrise in 6 days" and what it gives, in its last week and from Level 10, and nothing in Hunts
 //   LW-BOSS   A WORLD BOSS'S WEEKEND (no dial) names him on the plate, never as a gain, and writes no Hunts line
+//   LW-GROUND A GROUND WEEKEND (MM-42) names its ground on the plate as a gain, writes one Hunts line, on its own ground, and says so on that
+//             ground's page and no other's; its press opens Hunts there; days off, the quiet plate names it and what it gives
 //   LW-CLOCK  THE SERVER'S CLOCK: an event starting within a day is a quiet "starts" plate and nothing in Hunts; in its last hour it
 //             counts down ("ends in 42 min"); when the window closes on the server's clock the plate goes at once
 //
@@ -48,6 +50,8 @@ const iso = (ms) => new Date(ms).toISOString();
 /* A row as hr_live_events_view sends it. */
 const XP = (o = {}) => Object.assign({ id: 'hearthrise', type: 'xp_bonus', dial: 'xpPm', pm: 1160, scope: ['world'], starts: iso(NOW - 6 * H), ends: iso(NOW + 60 * H), live: true,
   sized: 'fire', lit: true, boss: null }, o);
+const FIND = (o = {}) => Object.assign({ id: 'glade_weekend', type: 'ground_finds', dial: 'findPm', pm: 1250, scope: ['mosslight_glade'], starts: iso(NOW - 6 * H), ends: iso(NOW + 60 * H), live: true,
+  sized: null, lit: false, boss: null }, o);
 const BOSS = (o = {}) => Object.assign({ id: 'mossback', type: 'world_boss', dial: null, pm: 1000, scope: ['world'], starts: iso(NOW - 6 * H), ends: iso(NOW + 60 * H), live: true,
   sized: null, lit: false, boss: 'mossback' }, o);
 /* The server's quote (hr_boss_call_view, 2027-04-24-boss-call-series.sql): one fight's price, the slider's top and the bill of every count. */
@@ -271,6 +275,33 @@ async function checks(overrides) {
       if (Object.values(r.rows).some((l) => l.length) || r.page.length) fails.push('LW-BOSS the boss writes in Hunts: ' + JSON.stringify({ rows: r.rows, page: r.page }));
       await ctx.close();
     }
+    /* LW-GROUND: on now, then six days off */
+    {
+      const { ctx, page, errors } = await open([FIND()], QUOTE({}), 10);
+      await press(page, '[data-hs-act="event-open"]', 'LW-GROUND');
+      await wait(page, () => !!document.querySelector('.hw-hd-event'));
+      const r = await read(page);
+      const p = r.plates[0] || {};
+      if (r.plates.length !== 1 || p.head !== 'Mosslight Glade: +25% Rare Drop Chance' || !p.gain || p.soon || p.when !== 'ends Sat 6:00 AM'
+        || p.title !== '+25% Rare, Very Rare and Signature drop chance in Mosslight Glade until Saturday 6:00 AM') fails.push('LW-GROUND the plate reads ' + JSON.stringify(r.plates));
+      const lines = Object.entries(r.rows).filter(([, l]) => l.length);
+      if (JSON.stringify(lines) !== JSON.stringify([['mosslight_glade', ['+25% Rare Drop Chance this weekend']]])) fails.push('LW-GROUND Hunts lines read ' + JSON.stringify(lines));
+      if (r.page.length !== 1 || r.page[0].text !== '+25% Rare Drop Chance this weekend Ends Saturday 6:00 AM') fails.push('LW-GROUND the press opened a page that reads ' + JSON.stringify(r.page));
+      await page.click('.hw-hunt[data-hunt="millrace_sewer"]').catch(() => fails.push('LW-GROUND the Sewer is not on the list'));
+      await page.waitForTimeout(200);
+      const other = await read(page);
+      if (other.page.length) fails.push('LW-GROUND the Sewer\'s page reads ' + JSON.stringify(other.page));
+      if (errors.length) fails.push('LW-GROUND console errors: ' + errors.join(' | ').slice(0, 300));
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open([FIND({ starts: iso(NOW + 6 * 24 * H - 6 * H), ends: iso(NOW + 9 * 24 * H - 6 * H), live: false })], QUOTE({}), 10);
+      await hunts(page);
+      const r = await read(page);
+      if (r.plates.length !== 1 || r.plates[0].head !== 'Next: Mosslight Glade Weekend in 6 days' || r.plates[0].when !== '+25% Rare Drop Chance for 3 days' || r.plates[0].gain) fails.push('LW-GROUND six days off reads ' + JSON.stringify(r.plates));
+      if (Object.values(r.rows).some((l) => l.length) || r.page.length) fails.push('LW-GROUND a weekend not on yet writes in Hunts: ' + JSON.stringify({ rows: r.rows, page: r.page }));
+      await ctx.close();
+    }
     /* LW-CLOCK: soon, the last hour, and a window closing on the server's clock */
     {
       const { ctx, page, errors } = await open([XP({ starts: iso(NOW + 17 * H), ends: iso(NOW + 89 * H), live: false, lit: false, pm: 1130 })], QUOTE({}));
@@ -318,9 +349,9 @@ const MUTANTS = [
   { name: 'the percent is the data\'s, not the server\'s', file: 'src/shell/live-events-view.js', from: 'const vars = { pct: dec(pctOf(x.e.pm)),', to: 'const vars = { pct: dec(pctOf(1250)),', want: /LW-PLAY/ },
   { name: 'an event not on yet reads as on', file: 'src/shell/live-events-view.js', from: "return e.startsMs - now <= LIVE_EVENT_SHOWN.soonMs ? 'soon' : 'later';", to: "return e.startsMs - now <= LIVE_EVENT_SHOWN.soonMs ? 'on' : 'later';", want: /LW-CLOCK/ },
   { name: 'a closed window stays until the next envelope', file: 'src/shell/live-events-view.js', from: '  if (now >= e.endsMs) return null;\n', to: '', want: /LW-CLOCK/ },
-  { name: 'a world XP event writes on every Hunts line', file: 'src/shell/live-events-view.js', from: "if (ON.has(x.state) && x.e.dial === 'xpPm' && x.e.scope.includes(hunt))", to: "if (ON.has(x.state) && x.e.dial === 'xpPm' && reaches(x.e, hunt))", want: /LW-PLAY/ },
+  { name: 'a world XP event writes on every Hunts line', file: 'src/shell/live-events-view.js', from: "if (ON.has(x.state) && gains(x.e) && x.e.scope.includes(hunt))", to: "if (ON.has(x.state) && x.e.dial === 'xpPm' && reaches(x.e, hunt))", want: /LW-PLAY/ },
   { name: 'a quiet weekend says nothing', file: 'src/shell/live-events-view.js', from: '  if (out.length) return out;\n', to: '  return out;\n', want: /LW-NEXT/ },
-  { name: 'a world boss reads as an XP gain', file: 'src/shell/live-events-view.js', from: "soon, gain: e.dial === 'xpPm', ending: ending(x),", to: 'soon, gain: true, ending: ending(x),', want: /LW-BOSS/ },
+  { name: 'a world boss reads as an XP gain', file: 'src/shell/live-events-view.js', from: "soon, gain: gains(e), ending: ending(x),", to: 'soon, gain: true, ending: ending(x),', want: /LW-BOSS/ },
   { name: 'a fight keeps its fee\'s words when it costs no gold', file: 'src/shell/windows/boss-call-pane.js', from: 'callWords(free ? S.eachFree : S.each, call, one)', to: 'callWords(S.each, call, one)', want: /LW-PLAY/ },
   { name: 'HUD layout lists the plate with the switches off', file: 'src/shell/hud-settings.js', from: "hud.rows().filter(listed).map(line)", to: 'hud.rows().map(line)', want: /LW-OFF/ },
   { name: 'Settings lists the plate with the switches off', file: 'src/data/settings.js', from: "...('section' in w && w.section ? { visibleWhen:", to: "...(false ? { visibleWhen:", want: /LW-OFF/ },

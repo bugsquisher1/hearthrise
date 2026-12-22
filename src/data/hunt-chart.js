@@ -1,57 +1,69 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/hunt-chart.js — THE HUNTS MAP (UI overhaul, ?ui=iron): the surveyor's chart of each region.
+// src/data/hunt-chart.js — THE HUNTS MAP (UI overhaul, ?ui=iron): the drawn map of each region (owner-approved, 2026-12-22).
 //
-// One row a region: its drawn chart (assets/ui/iron/map/<art>.png, ink on transparent, drawn at 2 px a chart
-// unit on a 520 x 430 unit sheet: ported from the prototype's R-map charts, tools/ui-proto/r_map_chart.py on
-// claude/project-thread-f5rq57) and its ground pins. A pin is where a ground sits on the chart (x, y in chart
-// units), which side its name stands (anchor: middle under the seal, start to the right, end to the left), the
-// ink seal drawn from one of its creatures (assets/ui/iron/map/seal-<head>.png), and where its name wraps (wrap:
-// the word count on the first line). A ground with no pin is shown in the list only. The chart's own names (a ridge, a river, a road out) are
-// `marks`, set in type over the art (x, y the anchor point in chart units; anchor as a pin's; ink 'water' for a river's name): type, so it
-// reads in the player's language and in the place names' small caps, and a name the sheet's edge would cut is not shown (critic audit
-// 2026-12-21 P2-2: "to the l", "tl"; "south road" in lower case beside the small-caps grounds).
-// Data only: the chart's states (picked, in range, above, outgrown) are the window's (src/shell/windows/hunt-chart.js).
+// One row a region. Its land is drawn afresh for each of SHEETS' sizes (assets/ui/iron/map/<region>-<size>.png), never one sheet scaled, and
+// a place is a spot in chart units (520 x 430) that every size reads the same way (src/shell/windows/hunt-map.js). `pins` are the
+// hunting grounds: where each stands, and its drawing in places.png (`art`: x, y, w, h; the same drawing in the pen alone lies INK_ROW
+// lower). `still` are the other spots the land was drawn around at one size on every sheet (the town, a clearing), so distances
+// stretch around them and not through them. `names` are set in type along a path, so they read in the player's language: land, water, way
+// (a road out) or town, `side` the end they start from; a path runs longer than its English name,
+// so a translation has room. A ground with no pin is shown in the list only.
+// The sheets are drawn by art/ui-concepts/2026-12-22/map/draw (regions.py, places.py); SHEETS, EDGE and BLEED are that tool's own.
+// Data only: a ground's state (picked, above, hunted, Depth 20) is the window's (src/shell/windows/hunt-chart.js).
 // ════════════════════════════════════════════════════════════════════════
 
-/** The chart sheet in chart units (one art px each). */
+/** The chart in chart units. */
 export const CHART = Object.freeze({ w: 520, h: 430 });
 
+/** Each drawn size in px, largest first, inside BLEED px of land that runs on past it; the chart stands EDGE px in from the size's own edge. */
+export const SHEETS = Object.freeze({ l: [976, 968], n: [752, 688], m: [692, 593], t: [564, 590], s: [564, 456] });
+export const EDGE = 24;
+export const BLEED = 64;
+
+/** How far under a ground's drawing in color the same one stands in the pen alone (places.png). */
+export const INK_ROW = 220;
+
 export const HUNT_CHART = Object.freeze([
-  Object.freeze({ region: 'greenhaven', art: 'greenhaven', pins: Object.freeze([
-    { hunt: 'mill_cellar', x: 110, y: 318, head: 'rat' },
-    { hunt: 'millrace_sewer', x: 226, y: 330, head: 'drain_rat' },
-    { hunt: 'meadowbrook_thicket', x: 300, y: 158, head: 'gray_wolf', wrap: 1 },
-    { hunt: 'wickstead', x: 372, y: 294, head: 'granary_rat' },
-    { hunt: 'mosslight_glade', x: 452, y: 92, head: 'carrion_crow', wrap: 1 },
-    { hunt: 'coppercap_warrens', x: 474, y: 34, head: 'goblin_scavenger', anchor: 'end' },
-    { hunt: 'bellstone_cut', x: 86, y: 118, head: 'banded_deserter' },
-    { hunt: 'gallowgate', x: 200, y: 170, head: 'body_taker', anchor: 'start' },
-  ].map((p) => Object.freeze(p))), marks: Object.freeze([
-    { key: 'bellstone_ridge', x: 260, y: 64 },
-    { key: 'copper_hill', x: 517, y: 59, anchor: 'end' },
-    { key: 'meadowbrook', x: 438, y: 194, ink: 'water' },
-    { key: 'to_barrow_march', x: 517, y: 256, anchor: 'end' },
-    { key: 'south_road', x: 212, y: 422 },
-  ].map((m) => Object.freeze(m))) }),
-  Object.freeze({ region: 'barrow_march', art: 'barrow-march', pins: Object.freeze([
-    { hunt: 'hasks_ford', x: 196, y: 110, head: 'banded_pikeman', anchor: 'end' },
-    { hunt: 'the_icehouse', x: 292, y: 80, head: 'ice_block', anchor: 'start' },
-    { hunt: 'the_slake', x: 372, y: 256, head: 'greened_pikeman', anchor: 'start' },
-    { hunt: 'muster_barrows', x: 128, y: 242, head: 'barrow_pikeman', anchor: 'start' },
-    { hunt: 'pyre_field', x: 236, y: 316, head: 'charred_pikeman', anchor: 'start' },
-    { hunt: 'krells_hold', x: 402, y: 140, head: 'farmhand', anchor: 'end' },
-    { hunt: 'ash_gardens', x: 496, y: 222, head: 'ash_briar', anchor: 'end' },
-    { hunt: 'the_tanyards', x: 294, y: 176, head: 'pit_rat', anchor: 'start' },
-    { hunt: 'lime_kilns', x: 470, y: 330, head: 'kiln_mote', anchor: 'end' },
-    { hunt: 'sallow_moss', x: 440, y: 380, head: 'turf_imp', anchor: 'end' },
-  ].map((p) => Object.freeze(p))), marks: Object.freeze([
-    { key: 'hasks_river', x: 173, y: 50, ink: 'water' },
-    { key: 'from_havora', x: 3, y: 144, anchor: 'start' },
-    { key: 'pine_slope', x: 84, y: 194 },
-  ].map((m) => Object.freeze(m))) }),
-  /* THE MORROW HILLS HAVE NO CHART YET (owed: a drawn sheet): the tab is here so its grounds stay in the list; the window inks the picked
-     ground's name on the bare paper, marked Uncharted (src/shell/windows/hunt-chart.js, final play-through 2026-12-22 s11b) */
-  Object.freeze({ region: 'morrow_hills', art: null, pins: Object.freeze([]), marks: Object.freeze([]) }),
+  Object.freeze({ region: 'greenhaven', still: [[172, 250], [284, 338]], pins: Object.freeze([
+    { hunt: 'mill_cellar', x: 110, y: 318, art: [280, 55, 49, 51] },
+    { hunt: 'millrace_sewer', x: 226, y: 330, art: [336, 55, 50, 43] },
+    { hunt: 'meadowbrook_thicket', x: 300, y: 158, art: [224, 55, 55, 52] },
+    { hunt: 'wickstead', x: 372, y: 294, art: [168, 165, 53, 49] },
+    { hunt: 'mosslight_glade', x: 452, y: 92, art: [0, 110, 53, 53] },
+    { hunt: 'coppercap_warrens', x: 474, y: 34, art: [280, 0, 55, 43] },
+    { hunt: 'bellstone_cut', x: 86, y: 118, art: [56, 0, 55, 54] },
+    { hunt: 'gallowgate', x: 200, y: 170, art: [336, 0, 53, 46] },
+  ].map((p) => Object.freeze(p))), names: Object.freeze([
+    { key: 'bellstone_ridge', kind: 'land', path: [[150, 74], [230, 70], [320, 74]] },
+    { key: 'copper_hill', kind: 'land', path: [[380, -2], [526, -2]], side: 'end' },
+    { key: 'meadowbrook', kind: 'water', path: [[320, 250], [360, 228], [376, 202], [402, 182], [420, 152]] },
+    { key: 'to_barrow_march', kind: 'way', path: [[330, 251], [524, 251]], side: 'end' },
+    { key: 'south_road', kind: 'way', path: [[200, 428], [360, 428]], side: 'start' },
+    { key: 'havora', kind: 'town', path: [[-20, 244], [146, 244]], side: 'end' },
+  ].map((n) => Object.freeze(n))) }),
+  Object.freeze({ region: 'barrow_march', still: [[48, 196], [420, 198]], pins: Object.freeze([
+    { hunt: 'hasks_ford', x: 196, y: 110, art: [0, 55, 49, 44] },
+    { hunt: 'the_icehouse', x: 292, y: 80, art: [280, 110, 50, 44] },
+    { hunt: 'the_slake', x: 372, y: 256, art: [0, 165, 55, 42] },
+    { hunt: 'muster_barrows', x: 128, y: 242, art: [56, 110, 53, 48] },
+    { hunt: 'pyre_field', x: 236, y: 316, art: [168, 110, 52, 42] },
+    { hunt: 'krells_hold', x: 402, y: 140, art: [112, 55, 50, 50] },
+    { hunt: 'ash_gardens', x: 496, y: 222, art: [0, 0, 55, 37] },
+    { hunt: 'the_tanyards', x: 294, y: 176, art: [56, 165, 49, 36] },
+    { hunt: 'lime_kilns', x: 470, y: 330, art: [168, 55, 53, 43] },
+    { hunt: 'sallow_moss', x: 440, y: 380, art: [224, 110, 48, 43] },
+  ].map((p) => Object.freeze(p))), names: Object.freeze([
+    { key: 'hasks_river', kind: 'water', path: [[218, 76], [226, 44], [236, 6]] },
+    { key: 'from_havora', kind: 'way', path: [[-6, 132], [70, 128], [150, 124]], side: 'start' },
+    { key: 'pine_slope', kind: 'land', path: [[-10, 146], [164, 146]] },
+  ].map((n) => Object.freeze(n))) }),
+  Object.freeze({ region: 'morrow_hills', still: [[92, 326], [232, 296], [330, 170]], pins: Object.freeze([
+    { hunt: 'cobalt_delvings', x: 176, y: 170, art: [224, 0, 49, 51] },
+    { hunt: 'charwood', x: 438, y: 268, art: [168, 0, 52, 43] },
+  ].map((p) => Object.freeze(p))), names: Object.freeze([
+    { key: 'to_morrow', kind: 'way', path: [[410, 6], [524, 6]], side: 'start' },
+    { key: 'from_krells_hold', kind: 'way', path: [[-4, 372], [190, 372]], side: 'start' },
+  ].map((n) => Object.freeze(n))) }),
 ]);
 
 /** The chart row and pin a ground stands on, or null (a ground with no pin is in the list only). Pure. */

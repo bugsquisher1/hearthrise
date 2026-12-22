@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/far-ground.mjs — A GROUND FAR ABOVE A HERO IS NEVER ITS BEST HOUR (the designer, lane/qa9-far, 2026-12-02; docs/design/redesign/
-// 12-targets.md section 11, FG-1 to FG-4; the lever src/data/danger.js POWER.underEntrySteps, src/core/hunt/amount.js underEntrySteps).
+// 12-targets.md section 11, FG-1 to FG-4; the levers src/data/danger.js POWER.underKitSteps, underKitFree and
+// underEntrySteps, section 38; src/core/hunt/amount.js underEntrySteps).
 //
 // A lone hero stood FAR_UNDER Levels or more under a ground's entry, its Level held, in its Level's MID kit, from the band's floor, against the
 // same hero on its own ground from its held start, on the real engine (tools/balance-program/redesign/held-four.mjs; each store use priced as
@@ -56,7 +57,9 @@ export const WORDS = Object.freeze([
 const SAYS = Object.freeze({ low: 'Few kills, little XP or gold', can: 'Few kills, can lose gold', loses: 'Few kills, loses gold' });
 export const SAFE = Object.freeze(['careful', 'steady']);
 export const FAR_UNDER = 20, OWN_MAX = 0.8, KILLS_MAX = 0.55;
-const HOURS = 1, SEEDS = 2;
+/* ROWS[2]'s own sample on Bold: a Level 20 hammer at Hask's Ford falls about once in 4 to 5 hours, so two hours read no death by luck (2026-12-22: 0 of 2
+   and 3 of 16 on one engine, 1 of 2 and 4 of 16 on the one before it). */
+const HOURS = 1, SEEDS = 2, BOLD_SEEDS = 16;
 const WORLD_FILE = join(tmpdir(), 'hr-far-ground-world.json');
 const key = (r, what) => r.join(':') + ':' + what;
 const wordKey = (x, i) => 'words:' + x.slice(0, 3).join(':') + ':' + x[4 + i].join(':');
@@ -68,7 +71,7 @@ export async function measure() {
   for (const r of ROWS) {
     const far = r[3], floor = DANGER_GROUNDS[far].floorStep;
     for (const risk of SAFE) { add(r, 'own:' + risk, { ground: r[2], risk }); add(r, 'far:' + risk, { ground: far, risk, start: floor }); }
-    add(r, 'far:bold', { ground: far, risk: 'bold', start: floor });
+    add(r, 'far:bold', { ground: far, risk: 'bold', start: floor, seeds: r === ROWS[2] ? BOLD_SEEDS : SEEDS });
     add(r, 'level', { ground: far, L: DANGER_GROUNDS[far].entryLevel });
   }
   add(ROWS[2], 'closed', { ground: ROWS[2][3], start: DANGER_GROUNDS[ROWS[2][3]].floorStep, windowMs: 600000 });

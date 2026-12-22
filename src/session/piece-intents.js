@@ -13,6 +13,8 @@
 //   givePiece(account, cs, piece, to)          hr_piece_give (1267-piece-give.sql) to `to`, one of the heroes the section names under the
 //                                              piece's `give` ({ user, slot }); the server re-proves the seat, the friendship, the 48 h, once ever
 //                                              and the day's three, and the answer is the giver's envelope
+//   storePieces(account, cs, pieces, stored)   hr_piece_store (1512-rare-storage.sql): free pieces into Storage (true) or stored ones out of it, in town only
+//                                              (1627-rare-storage-town.sql)
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';

@@ -326,9 +326,14 @@ async function main() {
     /* SB-4's mutants, planted after the files: a converted helper that answers one key differently (the hero's base HP:
        the reads move), and one the COMMIT runs that stamps a hunt's gold under another kind (only the written rows move). */
     const sb4Mutants = [
-      ['helperAnswersMoved', 'a restated helper answers base HP + 1', `create or replace function public.hr_hunt_limit(p_key text) returns integer language plpgsql stable
-      set search_path = public, pg_catalog as $m$ begin return (select value from public.hr_hunt_limits where key = p_key)
-        + case when p_key = 'hp_base' then 1 else 0 end; end $m$;`, (d) => d.some((k) => !k.startsWith('rows ') && k !== 'commit')],
+      ['helperAnswersMoved', 'a restated helper answers base HP + 1', () => {
+        const file = readFileSync(join(ROOT, 'supabase', 'migrations', '1628-settle-leaf-functions.sql'), 'utf8').replace(/\r\n/g, '\n');
+        const at = file.indexOf('create or replace function public.hr_max_hp(');
+        const ddl = file.slice(at, file.indexOf('$function$;', at) + 11);
+        const moved = ddl.replace('floor((v_base + v_per', 'floor((v_base + 1 + v_per');
+        if (at < 0 || moved === ddl) throw new Error('settle-budget: 1628 no longer states hr_max_hp over v_base');
+        return moved;
+      }, (d) => d.some((k) => !k.startsWith('rows ') && k !== 'commit')],
       /* the trigger stamps every gold row's kind with it: an allowed kind, so the commit lands and only its rows move */
       ['commitHelperMoved', 'the commit\'s gold-kind helper files hunt loot as a sale', () => {
         const ddl = backToSql('hr_gold_kind')();

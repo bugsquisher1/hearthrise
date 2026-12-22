@@ -99,6 +99,8 @@ export const ACCEPTED = Object.freeze([
      engine: the window was rolled by the read, so a write here can move what the commit LANDS or does after the fight, never the fight. ── */
   { col: 'company_flame.*', side: 'apply', verbs: ['hr_flame_burn', 'hr_hearth_burn'],
     why: 'the company fire, read by the commit\'s walk only (hr_flame_settle: where the window\'s Remains burn; a fuller fire burns fewer) and by a session a swap opens, which freezes its own luck at its insert as an Enter does (hr_flame_session_freeze). Luck is read from hunt_flame alone, frozen per hunt: a hand burn or a named burst mid-hunt moves the fire, never the running hunt\'s luck, an end or a roll (Security 2026-12-06 SF-3). The stoke rule answers hunt_open (hr_flame_stoke_set)' },
+  ...['user_id', 'buff_until', 'buff_from'].map((c) => ({ col: 'hr_world_boss_accounts.' + c, verbs: ['hr_world_boss_claim'],
+    why: 'Mossback\'s Mark (1562-world-boss.sql), read by hr_perks_of as a hunt\'s damage perk. It is FROZEN AT ENTER: the perk is on only when the mark began (buff_from, set as a claim turns it on) at or before the open session\'s entered_at, so a mark claimed mid-hunt plays from the hero\'s next Enter, never in the window the browser has seen; a claim that extends a running mark keeps its buff_from and moves no fight. Named by column: another column from this verb is red' })),
   ...['hero_tally', 'hero_tally_tasks', 'hero_tally_claims', 'hero_tally_given'].map((t) => ({ col: t + '.*', side: 'apply',
     verbs: ['hr_tally_accept', 'hr_tally_set', 'hr_tally_collect', 'hr_tally_drop', 'hr_tally_ask_answer'],
     why: 'the task board: hr_tally_count credits the window\'s kills (meta.km) to the tasks open on that ground as they stand at the commit, and hr_tally_claim pays a finished one under its day cap. A task taken mid-window counts at most that window\'s kills from its start (one settle window, about 2 min); it pays only on completion, journalled. Nothing the engine plays reads it. A party card\'s Take (hr_tally_ask_answer, 1177) and a follow take for another hero are hr_tally_take, which answers tally_in_town while that hero hunts (Security S-82)' })),
@@ -108,8 +110,6 @@ export const ACCEPTED = Object.freeze([
     why: 'a party tally card or a standing take (1177, 1182, 1203; S-82, S-84, S-94), read by the commit only in hr_tally_claim, which hr_hunt_apply_instance calls for a member whose hunt this settle ENDED, after hr_tally_count has credited the window: a paid task\'s own standing row goes, and a place the pay or a let-go freed lands the hero\'s standing takes (hr_tally_own_land through hr_tally_take, which answers tally_in_town while the hero hunts, so a running hunt\'s commit lands none). A write mid-window (a party take raising a card or a standing take, a No thanks, an abandon\'s own row) changes only which task the hero holds once home: a task landed there starts at 0 kills, after the window\'s count, and pays only on completion (hr_tally_claim, day-capped, journalled). Nothing the engine plays reads it and no end comes forward (Security 2026-12-11 v0.3.8 review, lever horizon: a standing take never lands mid-hunt, V8-7)' },
   ...['user_id', 'rares_auto_open'].map((c) => ({ col: 'company_plans.' + c, side: 'apply', verbs: ['hr_piece_auto_open'],
     why: 'Auto Open (1510-rare-open.sql, S-143), read by the commit only in hr_piece_unopened as the land writes a Rare: it picks whether that piece lands marked not opened yet, never whether, what or to whom it drops. The verb\'s insert keys the account\'s own row (user_id) with keep_going at its default, false, which is what hr_keep_going_holds answers where there is no row. No fight, end or pay reads either. Named by column: keep_going from this verb is red' })),
-  { col: 'trait_pieces.stored', side: 'apply', verbs: ['hr_piece_store'],
-    why: 'the Storage mark (1512-rare-storage.sql, S-146). No settle reads it: hr_apply is matched on the word alone (\'stored\' is a key of its version-conflict answer, beside its equip op\'s read of trait_pieces by worn_slot). The verb marks only a FREE piece (piece_worn, piece_escrowed), so no piece a hunt wears or has on its way moves. Named by column: worn_slot from this verb is red' },
   { col: 'hr_faction_companies.*', side: 'apply', verbs: ['hr_faction_join', 'hr_faction_swap_cancel', 'hr_faction_swap_finish', 'hr_faction_swap_start'],
     why: 'the company\'s side, read by hr_faction_credit to file the window\'s standing time: a join or swap mid-window files at most that window\'s minutes to the new side, under the hero\'s day cap and the swap\'s room. Standing time, never a fight input' },
   { col: 'account_bank.*', side: 'apply',
@@ -129,7 +129,7 @@ export const ACCEPTED = Object.freeze([
   ...['work_day', 'work_ms'].map((c) => ({ col: 'player_state.' + c, side: 'apply', verbs: ['hr_trade_job_end'],
     why: 'the town work day, folded by hr_apply for a town accrual; its writer is a job\'s close, and a hunting hero holds no job (hr_trade_job_busy keeps a hero with a job out of a hunt, hr_trade_job_start answers busy while it hunts)' })),
   { col: 'player_state.updated_at', side: 'apply', why: 'the row\'s stamp: the commit\'s bodies set it (updated_at = now()) and the word matches other tables\'; no decision reads it' },
-  { col: 'trade_jobs.*', side: 'apply', verbs: ['hr_trade_job_start', 'hr_trade_job_end'],
+  { col: 'trade_jobs.*', side: 'apply', verbs: ['hr_trade_job_start', 'hr_trade_order_start', 'hr_trade_job_end'],
     why: 'read only by the guard hr_trade_job_busy when the commit moves a hero off idle (the after-hunt plan): a hero holding a job is kept out of a new activity, after the fight' },
   { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_gm_unban', 'hr_gm_ban'], why: 'a ranking\'s hidden flag, read when a Tower run ends (its board line), written only by a GM verb (the ban read HOLDS through its hunt stop\'s close until 1191-leave-one-hero.sql made that close an exit window, not a horizon)' },
   { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_account_keep'],
@@ -447,8 +447,18 @@ const PLANTS = [
       insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values ('hr_zz_sweep_probe_ask', 'p_slot integer, p_task text', 'authenticated', 'lever-horizon-sweep --selftest plant');` },
   { side: 'apply', name: 'hr_piece_auto_open also turns Keep Going on (1510: its rows name user_id and rares_auto_open alone)', fn: 'public.hr_piece_auto_open(integer,boolean)',
     find: 'do update set rares_auto_open = excluded.rares_auto_open,', replace: 'do update set rares_auto_open = excluded.rares_auto_open, keep_going = true,' },
-  { name: 'hr_piece_store takes a worn piece off (1512: its row names stored alone)', fn: 'public.hr_piece_store(integer,uuid[],boolean)',
-    find: 'update public.trait_pieces set stored = p_stored where', replace: 'update public.trait_pieces set stored = p_stored, worn_slot = null where' },
+  { name: 'hr_piece_store marks a Rare mid-hunt again (1627-rare-storage-town.sql: Storage is in town, its hunt_open refusal gone)', fn: 'public.hr_piece_store(integer,uuid[],boolean)',
+    find: "  if v_s.id is not null then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open', 'hunt', v_s.hunt_id)); end if;\n", replace: '' },
+  { name: 'a Tavern round\'s hours count from now in a hunt (1629-round-bonus.sql: hr_town_show loses its seed-horizon hold)', fn: 'public.hr_town_show(integer,text,bigint,uuid)',
+    find: 'greatest(now(), coalesce(max(h.until_at), now()),\n                                (select max(public.hr_hunt_seed_horizon(o.id)) from public.hunt_sessions o where o.user_id = v_uid and o.ended_at is null)) as at',
+    replace: 'greatest(now(), coalesce(max(h.until_at), now())) as at' },
+  { name: 'a NEW client verb turns Mossback\'s Mark on (the hr_world_boss_accounts rows are scoped by verb)', sql: `
+      create function public.hr_zz_sweep_probe_mark(p_slot int) returns jsonb language plpgsql security definer
+        set search_path = public, pg_catalog as $f$ begin
+        update public.hr_world_boss_accounts set buff_until = now() + interval '1 day' where user_id = auth.uid();
+        return jsonb_build_object('ok', true); end $f$;
+      grant execute on function public.hr_zz_sweep_probe_mark(int) to authenticated;
+      insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values ('hr_zz_sweep_probe_mark', 'p_slot integer', 'authenticated', 'lever-horizon-sweep --selftest plant');` },
 ];
 
 async function main() {

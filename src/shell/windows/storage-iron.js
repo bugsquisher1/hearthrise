@@ -25,7 +25,7 @@ import { heroGroundOf } from '../widgets/first-target.js';
 import { askDemand, demandOf } from '../market-demand.js';
 import { nameWithTraits, standingWord } from '../piece-words.js';
 import { noteOpenChest } from '../open-chest.js';
-import { markStored } from '../storage-model.js';
+import { markStored, storeAwayWords } from '../storage-model.js';
 import { hideTip, showTip } from './item-tip.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { patchCount, patchNeed, pocketHtml } from './inventory/pockets.js';
@@ -68,7 +68,7 @@ function chestsHtml(store, at, fill) {
   }).join('');
 }
 
-/* the grid: Rares, then stacks, then the empty sockets. A stack stands still during a hunt; a Rare never does */
+/* the grid: Rares, then stacks, then the empty sockets. A stack stands still during a hunt; so does a Rare (1627-rare-storage-town.sql) */
 function patchCells(root, ctx, sc, shown, spaces, still) {
   const list = shown.rares.map((p) => ({ key: ' rare:' + p.id, p })).concat(shown.stacks.map((r) => ({ key: r.id, r })), Array.from({ length: spaces }, (_, i) => ({ key: ' space:' + i })));
   rows(root.querySelector('.hw-pockets'), list, {
@@ -169,7 +169,7 @@ function patchFoot(root, cs, sc, store, prefs, at, hunt, bank) {
   cls(g, 'is-on', ok);
   const say = root.querySelector('.stg-say'), many = store.apart && store.chests.filter((c) => c.built).length > 1;
   const keys = [t('chests.key_stack'), t('chests.key_some'), t('chests.key_options')].concat(at.mode === 'chest' && many ? [t('chests.key_drag')] : []);
-  const said = sc.msg || (hunt ? t('bag.store_rares_now') : store.reserved ? t('chests.reserved', { n: whole(store.reserved) }) : '');
+  const said = sc.msg || (hunt ? storeAwayWords(cs) : store.reserved ? t('chests.reserved', { n: whole(store.reserved) }) : '');
   markup(say, said ? esc(said) : keys.map((k) => '<span>' + esc(k) + '</span>').join(''));
   cls(say, 'is-answer', !!sc.msg);
   cls(say, 'is-said', !sc.msg && (hunt || !!store.reserved));
@@ -194,9 +194,9 @@ function optionsMenu(ctx, body, sc, at, thing, repaint) {
   if (!store || (!row && !p)) return;
   const here = p ? p.chest || STARTER : store.chestOf(row.id), list = [];
   if (p) list.push(['m-equip', t('controls.equip')]);
-  list.push(['m-out', t('controls.withdraw')]);
+  if (!away(cs)) list.push(['m-out', t('controls.withdraw')]);
   if (row && row.qty > 1) list.push(['m-some', t('chests.some')]);
-  if (store.apart) for (const c of store.chests) if (c.built && c.id !== here) list.push(['m-to', t('chests.move_to', { chest: shortName(c) }), ' data-chest="' + esc(c.id) + '"']);
+  if (store.apart && !away(cs)) for (const c of store.chests) if (c.built && c.id !== here) list.push(['m-to', t('chests.move_to', { chest: shortName(c) }), ' data-chest="' + esc(c.id) + '"']);
   hideTip(ctx.doc);
   openFloatMenu(ctx.doc, '<b class="hw-menu-title">' + esc(p ? standingWord(p) + ' ' + nameWithTraits(p) : itemName(row.id)) + '</b>' + MENU(list), at, {
     label: t('chests.options'), alive: () => body.isConnected, onClose: () => {},
@@ -222,7 +222,7 @@ function actThing(ctx, body, root, sc, ev, el, repaint) {
   const cs = ctx.character, piece = el.getAttribute('data-piece'), thing = piece ? { piece } : { item: el.getAttribute('data-item') }, type = ev.type;
   if (type === 'mouseover') { tipAt(ctx, sc, root, el, thing); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
-  if (type === 'contextmenu') { ev.preventDefault(); if (piece || !away(cs)) optionsMenu(ctx, body, sc, { x: ev.clientX, y: ev.clientY }, thing, repaint); else sayHeld(sc, repaint); return true; }
+  if (type === 'contextmenu') { ev.preventDefault(); if (piece || !away(cs)) optionsMenu(ctx, body, sc, { x: ev.clientX, y: ev.clientY }, thing, repaint); else sayHeld(cs, sc, repaint); return true; }
   if (type === 'dragstart') { hideTip(ctx.doc); startDrag(ctx, sc, ev, thing, repaint); return false; }
   if (type === 'keydown') {
     if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); return true; }
@@ -231,15 +231,15 @@ function actThing(ctx, body, root, sc, ev, el, repaint) {
   }
   if (type !== 'click') return false;
   hideTip(ctx.doc);
+  if (away(cs)) { sayHeld(cs, sc, repaint); return true; }
   if (piece) { const p = storedPiecesOf(cs).find((x) => x.id === piece); if (p) moveRareOut(ctx, sc, repaint, p); return true; }
   const row = (bankOf(cs) || []).find((r) => r.id === thing.item);
-  if (away(cs)) { sayHeld(sc, repaint); return true; }
   if (!row) return true;
   if ((ev.ctrlKey || ev.metaKey) && row.qty > 1) { const r = el.getBoundingClientRect(); askAmount(ctx, body, cs, sc, repaint, row, 'withdraw', { x: r.left, y: r.bottom }, t('chests.some')); return true; }
   press(ctx.account, cs, sc, repaint, { id: row.id, dir: 'withdraw', qty: ev.shiftKey || viewOf(cs).press === 'all' ? 'all' : 1 });
   return true;
 }
-const sayHeld = (sc, repaint) => { if (!sc.pending) { sc.msg = t('bag.store_rares_now'); repaint(); } };
+const sayHeld = (cs, sc, repaint) => { if (!sc.pending) { sc.msg = storeAwayWords(cs); repaint(); } };
 
 function actOver(ctx, root, sc, action, el, repaint) {
   const cs = ctx.character, f = root.querySelector('.stg-name > input');

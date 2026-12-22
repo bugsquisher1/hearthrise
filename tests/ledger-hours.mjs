@@ -53,6 +53,10 @@ const MIG = '1047-hourly-journal.sql';
    Named, not gen-hunt-sessions OUT_NAME (run 50580202829): 1361 writes the same shape after 1322-account-privacy.sql, which pins the fence
    (hr_ledger_immutable) two mutants here rewrite, so a replay past it refuses the mutant before an arm can. A new shape moves this line. */
 const STANDS_ON = '1245-gear-cuts-hunt-sessions-catalogue.generated.sql';
+/* The items the engine drops today are newer than that file: in 36 minutes of a closed hunt (12 saves of 3 minutes, 1619) one can fall that
+   the older chain refuses (unknown_item, value_over). A mutant's fixtures save at the older pace, and one refused so plays again. */
+const OLD_CLOSED_MS = 100000;
+const OLD_TRIES = 3;
 const PLAY = Object.freeze(['lone_L10_meadowbrook_thicket', 'supply4_L50_hasks_ford_deadly', 'krell4_L80_deadly_watched', 'town_hour_bench']);
 const SPREAD_S = 15;
 
@@ -136,7 +140,7 @@ async function playOne(db, M, name, o = {}) {
   const f = FIXTURES[name];
   const id0 = Number(await one(db, 'select coalesce(max(id), 0) from public.player_ledger'));
   const fx = await f.build(db, M);
-  await measure(db, M, fx, f.door, null, f.minSettles);
+  await measure(db, M, fx, f.door, null, f.minSettles, o.closedMs);
   const users = [...new Set(fx.heroes.map((h) => h[0]))];
   const n = await spread(db, users, id0);
   const days = Number(await one(db, `select count(distinct date_trunc('day', at)) from public.player_ledger where user_id = any ($1::uuid[]) and id > $2`, [users, id0]));
@@ -240,14 +244,21 @@ async function runAll(patches) {
   const red = []; const lines = [];
   await db.query('begin');
   try {
-    for (const name of PLAY) {
+    const plays = PLAY.map((name) => ({ name, again: patches ? OLD_TRIES : 0 }));
+    for (const play of plays) {
+      const { name } = play;
       await db.query('savepoint fx');
       try {
-        const r = await playOne(db, M, name);
+        const r = await playOne(db, M, name, patches ? { closedMs: OLD_CLOSED_MS } : {});
         red.push(...r.red);
         lines.push(`  ${name.padEnd(30)} ${r.n} rows written; ${r.fold.rows_in || 0} folded into ${r.fold.rows_out || 0} hour rows over ${r.hours} hero-hour(s); ${r.fold.left || 0} kept for an unknown key`);
         if (FIXTURES[name].door !== 'roster' && (name.startsWith('lone') || FIXTURES[name].door === 'watched')) red.push(...await nextSave(db, M, name, r.fx));
-      } catch (e) { red.push(`${name}: ${String(e.message || e).split('\n')[0].slice(0, 300)}`); }
+      } catch (e) {
+        const why = String(e.message || e).split('\n')[0];
+        /* the older chain refused an item it does not know: the same fixture again, on the dice the first play left off at */
+        if (play.again > 0 && /did not settle: .*"(unknown_item|value_over)"/.test(why)) plays.push({ name, again: play.again - 1 });
+        else red.push(`${name}: ${why.slice(0, 300)}`);
+      }
       finally { await db.query('rollback to savepoint fx'); }
     }
     red.push(...await cronArms(db));

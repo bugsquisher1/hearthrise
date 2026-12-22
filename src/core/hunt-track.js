@@ -31,10 +31,21 @@
 // ============================================================================
 
 import { EVENT_VERSION } from './hunt/events.js';
-import { reconcileText } from './hunt/world-state.js';
+import { reconcileText, reconcileTextOf } from './hunt/world-state.js';
 
 export const MAX_STEPS = 4000;
 export const MAX_EVENTS = 2000;
+
+/** `events` with each one's id: its instant and its place among that instant's events. One that has an id keeps it. */
+export function eventIds(events) {
+  const seen = new Map();
+  return events.map((x) => {
+    const at = Math.floor(Number(x && x.atMs) || 0);
+    const k = seen.get(at) || 0;
+    seen.set(at, k + 1);
+    return Object.assign({ id: at + '.' + k }, x);
+  });
+}
 
 /**
  * The playback buffer of one settle: { v, from, to, steps, events, cut }.
@@ -44,13 +55,7 @@ export function huntPlayback(track, events, fromMs, toMs) {
   const t = Array.isArray(track) ? track : [];
   const e = Array.isArray(events) ? events : [];
   const steps = t.slice(Math.max(0, t.length - MAX_STEPS)).map((s) => [s.u, s.x, s.y, s.atMs]);
-  const seen = new Map();
-  const withIds = e.map((x) => {
-    const at = Math.floor(Number(x && x.atMs) || 0);
-    const k = seen.get(at) || 0;
-    seen.set(at, k + 1);
-    return Object.assign({ id: at + '.' + k }, x);
-  });
+  const withIds = eventIds(e);
   const ev = withIds.slice(Math.max(0, withIds.length - MAX_EVENTS));
   return {
     v: EVENT_VERSION,
@@ -90,12 +95,15 @@ export function huntTimeline(track, events, fromMs, toMs, serverNowMs, units) {
  * digest: it only detects divergence, and the server's world is always the one kept.
  */
 export function worldHash(text) {
-  if (typeof text !== 'string') return null;
-  const t = reconcileText(text);
+  return typeof text === 'string' ? fnv(reconcileText(text)) : null;
+}
+/** worldHash of a world in hand, to the digit, without writing its text and reading it back. */
+export const worldKey = (world) => fnv(reconcileTextOf(world));
+function fnv(t) {
   let h = 0x811c9dc5;
   for (let i = 0; i < t.length; i++) {
     h ^= t.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
+    h = Math.imul(h, 0x01000193);
   }
-  return h.toString(16).padStart(8, '0');
+  return (h >>> 0).toString(16).padStart(8, '0');
 }

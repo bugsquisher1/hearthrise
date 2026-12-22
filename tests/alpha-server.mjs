@@ -490,11 +490,12 @@ const READ_PATCH_LAST = READ_RESTATE_LAST;
 /* hr_hunt_instance_read's last author (A-PARTY plants its kick line there): restated whole, no splice after it
    (2027-04-24-tower-climb.sql §5: 2027-04-25-boss-daily.sql's splice of 2027-04-23-session-modes.sql's text plus the
    instance's tower_floor; it applies after boss-daily). */
-const READ_LAST = '1369-party-guide.sql';   // (1157-signature-drops.sql's body with the hunt guide's XP windows; 1157's was 1077-worn-imbues.sql's body with 1117's Risk splice, plus the Signature drops)
+const READ_LAST = '1583-ground-weekends.sql';   // (1369-party-guide.sql's body with the weekend grounds; 1369's was 1157-signature-drops.sql's with the hunt guide's XP windows)
 /* ...and its last author once a PATCH counts: 1117-boss-room-risk.sql's splice of the room's Risk (1074-inner-flame-luck.sql's of the flame fuel was folded
    into 1076's whole restatement, which 1077-worn-imbues.sql restated whole again). When this names READ_LAST, a plant there is flagged by neither reading. */
-/* (lane/trait-reroll) 1369-party-guide.sql restates it WHOLE after 1157-signature-drops.sql, so it is the last author in both readings */
-const READ_PATCH_LAST_INSTANCE = '1369-party-guide.sql';
+/* (lane/trait-reroll) 1369-party-guide.sql restated it WHOLE after 1157-signature-drops.sql, and 1583-ground-weekends.sql WHOLE again after it,
+   so 1583 is the last author in both readings (measured: staleAnchors names 1583 with and without patches) */
+const READ_PATCH_LAST_INSTANCE = '1583-ground-weekends.sql';
 export function memberPlant(find, repl) {
   return { file: MEMBER_LAST, fn: 'hr_hunt_apply_member', find, repl };
 }

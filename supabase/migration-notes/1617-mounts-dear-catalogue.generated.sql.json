@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (mounts in town, 2026-12-22; the owner: \"way more expensive\"): hr_mounts' four rows rewritten with new prices (2,500,000 / 6,000,000 / 12,000,000 / 25,000,000 gold), generated from src/data/mounts.js by tools/gen-mounts.mjs. No player row, no function, no grant. ORDER: after 1568 and 1569. EDGE: none. CLIENT: either order (the shelf shows the server's price). The `mounts` switch stays off. ON THE PRE-EA SECURITY LIST (S-200, with S-178)."
+}

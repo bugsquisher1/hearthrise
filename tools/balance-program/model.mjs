@@ -57,6 +57,7 @@ export const LEVERS = Object.freeze([
   { id: 'solo-boost', cls: 'multiply', on: 'level_xp', size: '+15% alone', label: 'RULED', system: 'parties' },
   { id: 'new-elements', cls: 'multiply', on: 'level_xp', size: 'lone sword +12.8% (one spell), +29.2% (both)', label: 'CITED', system: 'necrotic-storm' },
   { id: 'bonus-weekend', cls: 'multiply', on: 'level_xp', size: '+25% for 3 days in 14', label: 'DESIGNED', system: 'live-events' },
+  { id: 'ground-weekend', cls: 'multiply', on: 'items', size: '+25% on a kill\'s Rare rolls on one ground for 3 days in 28', label: 'DESIGNED (MM-42); dark behind the switch event_ground_finds', system: 'live-events' },
   { id: 'faction-skill', cls: 'multiply', on: 'level_xp', size: 'unsized', label: 'PROPOSED', system: 'faction-skills' },
   { id: 'stamina-cap', cls: 'time', on: 'hunt_hours', size: 'free 8 h bar, premium 12 h bar', label: 'RULED', system: 'stamina' },
   { id: 'refills', cls: 'time', on: 'hunt_hours', size: 'up to 4 h each, six a day', label: 'RULED', system: 'stamina-refill' },
@@ -82,6 +83,8 @@ export const LEVERS = Object.freeze([
   /* Booked 2026-11-23 (G14 strangers, lane/ci-reds-client-1123): the redesign's Trait faucet and the company flame's luck on it. */
   { id: 'rare-hours', cls: 'source', on: 'items', size: 'a Rare every 8 hunted hours a hero at depth 1, a Very Rare every 400; x1 to x2 by depth; the top open rank 500 permille, at most 800', label: 'READ FROM DATA (drop-hours.js; 13-market 3.2, 12-targets 3.3, 21 D-4)', system: 'loot' },
   { id: 'flame-luck', cls: 'multiply', on: 'items', size: 'a fed company\'s Rare and Very Rare chance x1 to x1.6 (never reached), after depth and before pity; the top open rank x the same, at most 800 permille', label: 'READ FROM DATA; DESIGNED (21 section 1, D-4, D-5); dark behind the switch inner_flame', system: 'inner-flame' },
+  /* Booked 2026-12-22 (the world boss, 1562-world-boss.sql; switch event_world_boss off): in the permanent-damage pool, so it adds. */
+  { id: 'world-boss-mark', cls: 'add', on: 'power', size: '+5% damage for 7 days, 14 at most from one window every 28 days', label: 'READ FROM DATA; DESIGNED (dark until the owner has played it)', system: 'world-boss' },
 ]);
 
 /* THE CLASSES A LEVER MAY HOLD (balance guard G14). The four stack classes, a gold source or sink (30-plan section B's "Source" and "Sink"),
@@ -109,7 +112,7 @@ export const LEVER_KEYS = Object.freeze({
   'tier:dangerous': 'tier-party', 'tier:deadly': 'tier-party', 'party:class-xp': 'tier-party', 'party:solo': 'solo-boost',
   'session-mode:tower': 'session-share', 'session-mode:catacomb': 'session-share',
   'scaled-hunt': 'scaled-hunts',
-  'event:xp_bonus': 'bonus-weekend', 'event:open_halls': 'event-fee',
+  'event:xp_bonus': 'bonus-weekend', 'event:open_halls': 'event-fee', 'event:ground_finds': 'ground-weekend',
   'skill-xp:ability': 'way', 'skill-xp:basic': 'way',
   'temper:blows': 'tempering', 'temper:armor': 'tempering', 'temper-steps': 'tempering',
   'training-item': 'skill-bump',
@@ -117,7 +120,7 @@ export const LEVER_KEYS = Object.freeze({
   'stamina:free': 'stamina-cap', 'stamina:premium': 'stamina-cap', 'premium:stamina': 'stamina-cap', 'premium:login': 'premium-gift',
   'refill': 'refills',
   'hero-slot': 'hero-slots',
-  'drop-hours': 'rare-hours', 'flame-luck': 'flame-luck',
+  'drop-hours': 'rare-hours', 'flame-luck': 'flame-luck', 'world-boss:damage': 'world-boss-mark',
 });
 
 /* WHERE every dive measures. `open` false = the ground is staged; measure.mjs plays it with gear.openAlso. */
@@ -281,10 +284,10 @@ export const POPULATIONS = Object.freeze([
 /* SERVER COST (corrected by the platform dive, docs/design/balance-program/28-platform.md, 2026-11-20).
    REAL = production, read-only: `node tools/balance-program/platform-read.local.mjs` (pg_stat_statements since 2026-10-31,
    the journal since 2026-10-19). MEASURED = tests/per-player-cost.baseline.json on the replayed chain. The first cut of this
-   block said 360 settles an hour: nothing settles at the 10 s cadence. An away hero commits 36 times an hour (the 90 s flush),
-   a watched one 198, and the journal says real heroes ran at 110 (87 over the last nine days). */
+   block said 360 settles an hour: nothing settles at the 10 s cadence. An away hero committed 36 times an hour (the 90 s flush; 20 at 3 minutes, 1619),
+   a watched one 198 (40 since the 90 s watched flush), and the journal says real heroes ran at 110 (87 over the last nine days). */
 export const COST = Object.freeze({
-  commitsAnHour: { watched: 198, away: 36 },   // CITED (audit 11-19), and REAL: away days journal 36 to 52 accrue rows a hero-hour
+  commitsAnHour: { watched: 40, away: 20 },   // the save rhythm: a watched hunt every 90 s (hunt-settle.js HUNT_FLUSH_MS; the bench plays 37.5), a closed one every 3 minutes (1619)
   real: {
     read: '2026-11-20',
     combatSettlesAHeroHour: 110,               // REAL: 178,830 combat accrue rows / 1,630 hunted hero-hours (87 over the last nine days)

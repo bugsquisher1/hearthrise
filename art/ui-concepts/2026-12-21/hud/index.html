@@ -387,12 +387,12 @@ const SCN={
   drops:[['tail',.6,1,2],['bones',.5,1,1],['fang',.25,1,1]],rare:'boar',val:10,depth:3,risk:'Steady',task:null,gold:86,bought:0,online:214,tk:[['rat',100]],el2:[['Physical',100]],hk:1,xpk:.15,regen:1.1,
   mobs:[['rat',46,-18],['rat',42,52],['rat',108,-54],['rat',126,24]],
   stat:{aldric:[21480,0,310],brannoc:[9120,0,15260],maela:[0,14870,0],tamsin:[18340,0,120]},
-  chat:[['p','Party','Rook','One more hour, then town.'],['c','Clan','Ysolde','Selling Boarhide Body, 900 gp.'],['w','World','Hale','Buying Small Fangs, 20 gp each.']]},
+  chat:[['p','Party','Rook','One more hour, then town.'],['c','Clan','Ysolde','Selling Boarhide Body, 900 gp.'],['w','Global','Hale','Buying Small Fangs, 20 gp each.']]},
  adv:{name:'Hobb\u2019s Fell',g:'adv',cam:[900,640],lv:64,stance:'Bold',el:142,xph:2418000,xpg:5722600,slain:1386,sup:6240,floor:500,bag:{tusk:310,knot:420,bristle:505},seed:[['tusk',4],['knot',6],['bristle',9]],
   drops:[['tusk',.5,1,2],['knot',.45,1,2],['bristle',.5,1,3]],rare:'hatchets',val:60,auto:1,depth:14,risk:'Bold',task:['Ogre Buckers',64,150],gold:12480,bought:1140,online:214,event:['+25% XP','Ends Mon 6:00 AM'],tk:[['ogre_bucker',31],['camp_boar',24],['foreman_hobb',21],['pitch_pine',14],['ogre_hurler',10]],el2:[['Physical',86],['Fire',14]],hk:19,xpk:.04,regen:13,
   mobs:[['camp_boar',60,-30],['camp_boar',50,62],['ogre_bucker',150,-96],['ogre_bucker',165,10],['camp_boar',150,118],['ogre_hurler',262,-92],['pitch_pine',270,-34],['foreman_hobb',335,84],['ogre_hurler',405,-8],['ogre_bucker',250,165]],
   stat:{aldric:[1482000,0,61400],brannoc:[512000,0,1174000],maela:[188000,1236000,22800],tamsin:[1391000,0,48200]},
-  chat:[['p','Party','Rook','Hobb is up again. Hold the line.'],['c','Clan','Ysolde','Buying Pitch Knots, 60 gp each.'],['w','World','Hale','Selling Firstfell Hatchets, 17,900 gp.']]}};
+  chat:[['p','Party','Rook','Hobb is up again. Hold the line.'],['c','Clan','Ysolde','Buying Pitch Knots, 60 gp each.'],['w','Global','Hale','Selling Firstfell Hatchets, 17,900 gp.']]}};
 const OUTFIT={aldric:{sheet:'outfit_berserker'},brannoc:{sheet:'outfit_knight'},maela:{sheet:'outfit_dawnward'},tamsin:{sheet:'outfit_sweeps_coat'},away:{sheet:'outfit_brute'}};
 let SC=SCN.adv,HEROES=[],BY={};
 const sup=(ic,n,q,eff,cd,cond,next,amt,low)=>({ic,n,q,eff,cd,cond,next,amt,low,cdl:0,on:1,store:q!=null&&q!==Infinity&&amt>0,bought:0});
@@ -1095,7 +1095,7 @@ async function world(){const cv=$('world'),x=cv.getContext('2d'),st=$('stage');
  addEventListener('click',e=>{if(POP&&!POP.contains(e.target)&&!e.target.closest('.popb'))closePop();if(!e.target.closest('.popb')&&!e.target.closest('.fly'))document.querySelectorAll('.fly.on,.gb.on').forEach(n=>n.classList.remove('on'))});on('data-r',b=>setRows(b.dataset.r==='1'));on('data-z',b=>size(b.dataset.z));
  addEventListener('resize',fit);$('veil').onclick=()=>{leave(false);report(false)};
  setInterval(()=>live(false),120);setInterval(()=>{flame=(flame+1)%6},420);
- const more=[['p','Party','Rook','Bags are half full.'],['c','Clan','Ysolde','Sold. Thank you.'],['w','World','Hale','Selling Rat Tails, 5 gp each.']];let ci=0;
+ const more=[['p','Party','Rook','Bags are half full.'],['c','Clan','Ysolde','Sold. Thank you.'],['w','Global','Hale','Selling Rat Tails, 5 gp each.']];let ci=0;
  setInterval(()=>{chat.push(more[ci++%more.length]);if(chat.length>12)chat.shift();if(feedTab==='chat')feed();else{unread++;feed()}},21000);
  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape')e.target.blur();if(e.key==='Enter'&&e.target.value.trim()){chat.push(['p','Party',HEROES[view].n,e.target.value.trim().replace(/</g,'&lt;')]);feed();$('say').focus()}return}if(e.key==='Escape'&&picked&&invOpen){picked=null;inv(true);return}
   const k=e.key.toUpperCase();const d=$('dk-'+k);if(d){d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),600)}

@@ -138,10 +138,10 @@ const JOBS=[
 /* PROTOTYPE DATA: shop prices, tool life and bench tiers are stand-ins; the server prices all three. */
 const TOOL={cooking:['Press',7*3600+20*60,1],smithing:['Hammer',2*3600+5*60,0],fishing:['Rod',9*3600,2],farming:['Hoe',4*3600+30*60,1],mining:['Pick',40*60,0],woodcutting:['Axe',11*3600,1],woodcrafting:['Knife',6*3600,0],artificing:['Loupe',12*3600,0],runecutting:['Chisel',3*3600,1]};
 /* TIER LADDER (proposal for the owner, 2026-12-22): the same five steps on every bench, told apart by silhouette, materials and craftsmanship.
-   1 Handmade: field stone and rough timber, open fire, no metal. 2 Fitted: squared timber or dressed stone, iron fittings, a chimney or hood.
-   3 Guild: brick and masonry, iron doors, a second working surface, lit inside. 4 Master: cut stone with bronze bands, copper, hung tools, two fires or lamps.
-   5 Hearth-marked: the company crest in bronze, twin stacks or a double hearth, polished surfaces, gold only on the crest. */
-const LADDER=['Handmade','Fitted','Guild','Master','Hearth-marked'];
+   1 Rustic (was Handmade): field stone and rough timber, open fire, no metal. 2 Sturdy (was Fitted): squared timber or dressed stone, iron fittings, a chimney or hood.
+   3 Artisan (was Guild): brick and masonry, iron doors, a second working surface, lit inside. 4 Masterwork (was Master): cut stone with bronze bands, copper, hung tools, two fires or lamps.
+   5 Hearthforged (was Hearth-marked; owner 2026-12-22 04:28Z): the company crest in bronze, twin stacks or a double hearth, polished surfaces, gold only on the crest. */
+const LADDER=['Rustic','Sturdy','Artisan','Masterwork','Hearthforged'];
 const TIERS={cooking:['Stone dome oven, open mouth','Brick oven, iron door, short chimney','Arched brick hearth, lit door','Double oven, copper pots, iron hood','Great hearth, pot rail, twin fireboxes'],
  smithing:['Stump anvil, stone fire pit','Iron anvil on a block, stone hearth, chimney','Brick forge, bellows, anvil on a stump','Twin hearths, iron hood, tool rack','Bronze-banded hood, two anvils, crest'],
  woodcrafting:['Sawhorse and log bench','Joiner\u2019s bench, vise, tool rack','Lathe, glue pot, timber rack','Wood store, hung planes, lamps'],

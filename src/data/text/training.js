@@ -53,6 +53,9 @@ export const TRAINING_TEXT = Object.freeze({
      the alert all read these. {hours} the longest session. */
   ended_gold_out: 'Training ended (no gold for the next hour)',
   ended_hours: 'Training ended ({hours} h reached)',
+  ended_duration: 'Training ended (duration reached)',
+  ended_target_level: 'Training ended (target level reached)',
+  ended_gold_reserve: 'Training ended (gold reserve reached)',
   ended_left: 'Training stopped',
   ended_other: 'Training ended',
   /* THE AWAY LINE (src/shell/away-recap.js) and THE ALERT (src/shell/alerts.js) for a training session. {at} the bar's place words,

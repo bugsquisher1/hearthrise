@@ -135,7 +135,7 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Combat training (the designer's "2026-11-13 Combat training spec"): one combat skill for gold by the hour at the yard, or free
      on the house dummy. Shown only while the server sends the `training` section; the yard's dummies open it, and while it is
      hidden the yard opens Hunts, as before. No letter: the yard and the icon open it. */
-  Object.freeze({ id: 'training', place: 'town', label: 'Training', title: 'Training Yard', key: null, noShortcut: true, group: 'town', section: 'training', orElse: 'hunts',
+  Object.freeze({ id: 'training', size: 'm', ironWidth: 912, place: 'town', label: 'Training', title: 'Training Yard', key: null, noShortcut: true, group: 'town', section: 'training', orElse: 'hunts',
     glyph: 'uiSword', width: 420, object: 'ledger' }),
   /* The Burning Tower (Tyler 2026-11-14; the board's "2026-11-14 The Burning Tower"): the climb's start floors, this week's keys and the Hearth
      Chest, one window. Shown only while the server sends the `tower` section (the burning_tower switch); the Great Hearth's tap opens it

@@ -34,6 +34,14 @@ import { TRAINING_GEAR } from '../../data/training.js';
 import { leavingLine } from '../widgets/hunt-topbar.js';
 import { connection } from '../../net/connection.js';
 import { holdAsks } from '../armed-ask.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
+
+/* THE NEW INTERFACE (?ui=iron): the approved Training window (./training-iron.js), its words and its sheet fetched with it the first time it is
+   drawn; players on today's look never load any of it. The body swaps the drawing and its own presses; the intents and rules here are one. */
+const IRON = bodyLoader(new URL('./training-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/iron-training.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-training'));
 
 /* The ground a training session runs on (src/data/hunts.js, the server half): its hunt is the run, not "out hunting". */
 const YARD_GROUND = 'training_yard';
@@ -70,26 +78,33 @@ export function opensAt(tr) {
  * server's own record: out hunting, in a party, no quote, a purse under the first hour, a dummy in use.
  */
 export function startBlock(cs, tr, skill, where) {
-  const h = huntOf(cs);
-  if (h && !h.ended && h.huntId !== YARD_GROUND) return t('training.hunting');
-  const job = jobBlock(cs);
-  if (job) return job;
-  /* THE LEVEL GATE (the server's rate row: the Level it opens at and this hero's) */
-  const need = opensAt(tr);
-  if (need) return t('training.low_level', { need });
-  if (partyOf(cs)) return t('training.in_party');
-  const q = quoteFor(tr, skill);
-  if (!skill || !q) return t('training.closed');
-  if (where === 'house') {
-    if (tr.dummy && tr.dummy.busy) return t('training.dummy_busy', { who: tr.dummy.busy });
-    return '';
-  }
-  const purse = goldOf(cs);
-  if (purse !== null && purse < q.feeH) return t('training.short_gold', { fee: whole(q.feeH), purse: whole(purse) });
-  return '';
+  const b = blockOf(cs, tr, skill, where);
+  if (!b) return '';
+  if (b.why === 'job') return b.words;
+  if (b.why === 'level') return t('training.low_level', { need: b.level });
+  if (b.why === 'busy') return t('training.dummy_busy', { who: b.who });
+  if (b.why === 'short') return t('training.short_gold', { fee: whole(b.fee), purse: whole(b.purse) });
+  return t({ hunting: 'training.hunting', party: 'training.in_party', closed: 'training.closed' }[b.why]);
 }
 
-const serverNow = (cs) => { const v = typeof cs.serverNow === 'function' ? cs.serverNow() : null; return Number.isFinite(v) ? v : Date.now(); };
+/** The same as facts, { why, ... }, or null: each window says it in its own words. */
+export function blockOf(cs, tr, skill, where) {
+  const h = huntOf(cs);
+  if (h && !h.ended && h.huntId !== YARD_GROUND) return { why: 'hunting' };
+  const job = jobBlock(cs);
+  if (job) return { why: 'job', words: job };
+  /* THE LEVEL GATE (the server's rate row: the Level it opens at and this hero's) */
+  const need = opensAt(tr);
+  if (need) return { why: 'level', level: need };
+  if (partyOf(cs)) return { why: 'party' };
+  const q = quoteFor(tr, skill);
+  if (!skill || !q) return { why: 'closed' };
+  if (where === 'house') return tr.dummy && tr.dummy.busy ? { why: 'busy', who: tr.dummy.busy } : null;
+  const purse = goldOf(cs);
+  return purse !== null && purse < q.feeH ? { why: 'short', fee: q.feeH, purse } : null;
+}
+
+export const serverNow = (cs) => { const v = typeof cs.serverNow === 'function' ? cs.serverNow() : null; return Number.isFinite(v) ? v : Date.now(); };
 
 /* How long an ended session stays the headline (display only). */
 const ENDED_SHOWS_MS = 24 * 3600000;
@@ -109,14 +124,15 @@ function headline(cs, tr, skill, where) {
   if (last && last.at !== null && now - last.at < ENDED_SHOWS_MS) {
     const o = { name, skill: skillWord(last.skill) };
     if (last.reason === 'gold_out') return t('training.lead_gold_out', o);
-    if (last.reason === 'hours' && tr.maxHours) return t('training.lead_hours', { ...o, hours: t('training.time_hours', { count: tr.maxHours }) });
+    if (last.reason === 'hours' && !last.timed && tr.maxHours) return t('training.lead_hours', { ...o, hours: t('training.time_hours', { count: tr.maxHours }) });
   }
   return t('training.lead');
 }
 
 /** The skeleton (built once per opening). */
 export function renderTraining(ctx) {
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.skill = null; sc.where = 'yard'; sc.msg = ''; sc.ask = null; }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.skill = null; sc.where = 'yard'; sc.msg = ''; sc.ask = null; sc.view = null; }
+  if (ctx && uiIron(ctx.doc)) return '<div class="tw-train is-iron tr"></div>';
   return '<div class="tw-train">'
     + '<p class="tw-lead"></p>'
     + '<div class="tw-form">'
@@ -243,6 +259,17 @@ function patchGear(root, tr, skill, sc, purse) {
   text(root.querySelector('.tw-gear-day'), day);
 }
 
+/** A STOP PENDING (post-140 audit C10: the window stood unchanged for 16 s after Stop): the words the hunt bar says
+    (widgets/hunt-topbar.js leavingLine), counted to the SERVER's close (CharacterSession.leaveCountdown: a training leave closes at
+    the press, 2027-05-20-yard-stop.sql), until the server's run is over; '' while none pends. `root` keeps when it was first drawn. */
+export function stoppingWords(ctx, cs, root, run) {
+  const cd = run && typeof cs.leaveCountdown === 'function' ? cs.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined) : null;
+  const at = typeof ctx.now === 'function' ? ctx.now() : Date.now();
+  if (cd === null) STOP_SINCE.delete(root);
+  else if (!STOP_SINCE.has(root) || cd.phase === 'counting') STOP_SINCE.set(root, at);
+  return cd !== null ? leavingLine(cd, at - STOP_SINCE.get(root), connection.state()) : '';
+}
+
 renderTraining.patch = function patchTraining(body, ctx) {
   const cs = ctx.character;
   const root = body.querySelector('.tw-train');
@@ -250,6 +277,11 @@ renderTraining.patch = function patchTraining(body, ctx) {
   const tr = trainingOf(cs);
   if (!tr) { if (ctx.wm && typeof ctx.wm.close === 'function') ctx.wm.close('training'); return; }
   const sc = scratchOf(cs);
+  if (root.classList.contains('is-iron')) {
+    if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('training')); return; }
+    IRON.body.patchIron(root, ctx, cs, tr, sc);
+    return;
+  }
   const purse = goldOf(cs), run = tr.run;
 
   /* THE CHOICES */
@@ -289,14 +321,7 @@ renderTraining.patch = function patchTraining(body, ctx) {
   /* the hour's fee stands on the press that pays it, once */
   text(go, where === 'house' || !q ? t('training.press_start') : t('training.press_start_fee', { gold: whole(q.feeH) }));
   prop(go, 'disabled', sc.pending || !!block);
-  /* A STOP PENDING (post-140 audit C10: the window stood unchanged for 16 s after Stop): Stop off, and the words the hunt bar says
-     (widgets/hunt-topbar.js leavingLine), counted to the SERVER's close (CharacterSession.leaveCountdown: a training leave closes at
-     the press, 2027-05-20-yard-stop.sql), until the server's run is over. */
-  const cd = run && typeof cs.leaveCountdown === 'function' ? cs.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined) : null;
-  const at = typeof ctx.now === 'function' ? ctx.now() : Date.now();
-  if (cd === null) STOP_SINCE.delete(root);
-  else if (!STOP_SINCE.has(root) || cd.phase === 'counting') STOP_SINCE.set(root, at);
-  const stopping = cd !== null ? leavingLine(cd, at - STOP_SINCE.get(root), connection.state()) : '';
+  const stopping = stoppingWords(ctx, cs, root, run);
   prop(stop, 'disabled', sc.pending || !!stopping);
   attr(stop, 'data-off-why', stopping || null);
   text(root.querySelector('.tw-stop-why'), stopping);
@@ -307,20 +332,24 @@ renderTraining.patch = function patchTraining(body, ctx) {
 };
 
 renderTraining.act = function actTraining(ctx, body, action, ev, el) {
-  if (ev.type !== 'click') return false;
+  const iron = !!body.querySelector('.tw-train.is-iron');
+  if (ev.type !== 'click' && !iron) return false;
   const cs = ctx.character;
   if (!cs) return false;
   const sc = scratchOf(cs);
   const repaint = () => ctx.refresh('training');
   const tr = trainingOf(cs);
-  if (!tr) return false;
+  if (!tr || (iron && !IRON.body)) return false;
+  if (iron && IRON.body.actIron(ctx, cs, tr, sc, action, ev, el, repaint)) return true;
+  if (ev.type !== 'click') return false;
   if (action === 'skill') { const k = el.getAttribute('data-skill'); if (tr.skills.includes(k)) { sc.skill = k; sc.msg = ''; repaint(); } return true; }
   if (action === 'where') { sc.where = el.getAttribute('data-where') === 'house' ? 'house' : 'yard'; sc.msg = ''; repaint(); return true; }
   if (sc.pending || !ctx.account) return false;
   if (action === 'train-start') {
     const skill = skillPicked(sc, tr), where = wherePicked(sc, tr, skill), q = quoteFor(tr, skill);
     if (startBlock(cs, tr, skill, where) || !q) { repaint(); return true; }
-    runIntent(sc, repaint, () => startTraining(ctx.account, cs, { skill, where, feeSeen: where === 'house' ? 0 : q.feeH }), t('training.busy_start'),
+    const stop = iron ? IRON.body.stopToSend(cs, tr, sc) : null;
+    runIntent(sc, repaint, () => startTraining(ctx.account, cs, { skill, where, feeSeen: where === 'house' ? 0 : q.feeH, stop }), t('training.busy_start'),
       () => t('training.started'), cs);
     return true;
   }
@@ -362,3 +391,7 @@ renderTraining.act = function actTraining(ctx, body, action, ev, el) {
   }
   return false;
 };
+
+/* the pointer over a plaque, a figure or an hour (./training-iron.js, under the new interface; today's window answers clicks alone) */
+renderTraining.events = Object.freeze(['mouseover', 'mouseout']);
+renderTraining.title = (ctx) => (ctx && uiIron(ctx.doc) && IRON.body ? IRON.body.titleWords() : null);

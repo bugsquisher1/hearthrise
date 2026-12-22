@@ -6,10 +6,11 @@
 // server's when its migration lands:
 //   null / absent   the server does not offer training to this hero: the Training window is hidden and the yard opens Hunts
 //   { skills: ['melee', ...],                         the skills the yard trains
-//     max_hours,                                       a session ends `hours` after this many
+//     max_hours,                                       a session ends `hours` after this many, null for no longest session
+//     limits,                                          true while a start takes a `stop`: the hours, the level or the gold kept that end it first
 //     quotes: [{ skill, level, fee_h, xp_h, item, hours_to_next }],   the yard's price and pace for each skill at the hero's level: xp_h its
 //                                                       own rate (1201: Defense 15%), the item's while `item` (that skill's item time runs)
-//     run: { skill, where, since, fee_h, paid } | null,           the session now (a hunt on the `training_yard` ground)
+//     run: { skill, where, since, fee_h, paid, stop } | null,     the session now (a hunt on the `training_yard` ground)
 //     last_stop: { reason, skill, at, session, xp, paid, level, from } | null,   the last ended session and what it came to
 //     dummy: { needs, has_home, owned: [skill], ladder: [gold], next_price, busy },   the account's house dummy
 //     rate: { xp_h, xp_h_item, boost_pm, min_level, level },          THE FIXED RATE (2027-04-23-training-gear.sql, Tyler 2026-11-14)
@@ -22,7 +23,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { trainingOf as trainingHuntOf, trainingFee, TRAINING_RULES } from '../data/training.js';
 import { SKILLS_DEF } from '../data/skills.js';
-import { skillLevelFromXp } from '../core/xp.js';
+import { skillLevelFromXp, skillXpForLevel } from '../core/xp.js';
 import { t } from '../data/player-text.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -51,10 +52,16 @@ function quoteOf(q) {
   return Object.freeze({ skill: q.skill, level: nat(q.level), feeH: q.fee_h, xpH: nat(q.xp_h), item: q.item === true, hoursToNext: nat(q.hours_to_next) });
 }
 
+/** What ends a session by the player's own word: { hours, level, reserve }, each a whole number over 0 or null. */
+function stopOf(s) {
+  const one = (v) => (nat(v) > 0 ? v : null);
+  return isObj(s) ? Object.freeze({ hours: one(s.hours), level: one(s.level), reserve: one(s.reserve) }) : null;
+}
+
 function runOf(r) {
   if (!isObj(r) || !word(r.skill) || at(r.since) === null) return null;
   return Object.freeze({ skill: r.skill, where: PLACES.includes(r.where) ? r.where : 'yard', since: at(r.since), feeH: nat(r.fee_h) ?? 0, paid: nat(r.paid) ?? 0,
-    boosted: r.boosted === true, boostMs: nat(r.boost_ms) ?? 0 });
+    boosted: r.boosted === true, boostMs: nat(r.boost_ms) ?? 0, stop: stopOf(r.stop) });
 }
 
 function rateOf(r) {
@@ -85,11 +92,13 @@ function shopOf(s) {
 }
 
 /* The last ended session: why, which skill, when, and what it came to (2027-04-23-training-gear.sql: `session` its id, `xp` the
-   skill's XP its tally holds, `paid` its fee rows' gold, `level` / `from` the skill's level now and before that XP; null where unsent). */
-function lastStopOf(l) {
+   skill's XP its tally holds, `paid` its fee rows' gold, `level` / `from` the skill's level now and before that XP; null where unsent).
+   `timed`: its `hours` end was the duration the player set (the section's `limits`), not the longest session. */
+function lastStopOf(l, limits) {
   if (!isObj(l) || !word(l.reason) || !word(l.skill)) return null;
   const sid = typeof l.session === 'string' && l.session && l.session.length <= 64 ? l.session : null;
-  return Object.freeze({ reason: l.reason, skill: l.skill, at: at(l.at), session: sid, xp: nat(l.xp), paid: nat(l.paid), level: nat(l.level), from: nat(l.from) });
+  return Object.freeze({ reason: l.reason, skill: l.skill, at: at(l.at), session: sid, xp: nat(l.xp), paid: nat(l.paid), level: nat(l.level), from: nat(l.from),
+    timed: limits && l.reason === 'hours' });
 }
 
 function dummyOf(d) {
@@ -116,9 +125,10 @@ export function trainingOf(cs) {
   return Object.freeze({
     skills: Object.freeze(s.skills.filter(word).slice(0, 16)),
     maxHours: nat(s.max_hours),
+    limits: s.limits === true,
     quotes: Object.freeze(quotes),
     run: runOf(s.run),
-    lastStop: lastStopOf(s.last_stop),
+    lastStop: lastStopOf(s.last_stop, s.limits === true),
     dummy: dummyOf(s.dummy),
     rate: rateOf(s.rate),
     gear: Object.freeze((Array.isArray(s.gear) ? s.gear : []).slice(0, 16).map(gearOf).filter(Boolean)),
@@ -163,20 +173,30 @@ export function yardHoursCovered(skill, xp, xpH, purse, max) {
   return hours;
 }
 
+/* a purse that pays for more hours than this in a row ends nothing a player waits for */
+const FAR_HOURS = 2000;
+
 /**
- * When the run ends by itself: { ms, gold }, `ms` the time left on the server's clock and `gold` true when the purse runs out before the
- * longest session does. `paidHours` the hours the session has paid (its hours_limit), or null: the hour it stands in. Null without a run. Pure.
+ * When the run ends by itself: { ms, gold }, `ms` the time left on the server's clock and `gold` true when the purse runs out before anything
+ * else does. `paidHours` the hours the session has paid (its hours_limit), or null: the hour it stands in. The longest session, and the
+ * run's own `stop` (its hours, its level at the rate now, the gold it keeps), end it first when they come first. Null without a run, and
+ * when nothing ends it. Pure.
  */
 export function runLeftOf(tr, { xp, purse, paidHours = null }, serverNowMs) {
   const run = tr && tr.run;
-  if (!run || !tr.maxHours || !Number.isFinite(serverNowMs)) return null;
-  const HOUR = TRAINING_RULES.hourMs, gone = Math.max(0, serverNowMs - run.since), most = Math.max(0, tr.maxHours * HOUR - gone);
-  const q = quoteFor(tr, run.skill);
-  if (run.where !== 'yard' || !q || q.xpH === null || !Number.isSafeInteger(xp) || !Number.isSafeInteger(purse)) return { ms: most, gold: false };
-  const paid = Math.min(tr.maxHours, paidHours > 0 ? paidHours : Math.floor(gone / HOUR) + 1);
+  if (!run || !Number.isFinite(serverNowMs)) return null;
+  const HOUR = TRAINING_RULES.hourMs, stop = run.stop || {}, gone = Math.max(0, serverNowMs - run.since);
+  const top = Math.min(tr.maxHours || Infinity, stop.hours || Infinity), q = quoteFor(tr, run.skill);
+  let most = Math.max(0, top * HOUR - gone);
+  const rated = !!q && q.xpH > 0 && Number.isSafeInteger(xp);
+  if (stop.level && rated) most = Math.min(most, Math.max(0, Math.ceil((skillXpForLevel(run.skill, stop.level) - xp) * HOUR / q.xpH)));
+  const other = () => (Number.isFinite(most) ? { ms: most, gold: false } : null);
+  if (run.where !== 'yard' || !rated || !Number.isSafeInteger(purse)) return other();
+  const far = Math.min(top, FAR_HOURS), paid = Math.min(top, paidHours > 0 ? paidHours : Math.floor(gone / HOUR) + 1);
   const rest = Math.max(0, paid * HOUR - gone);
-  const more = yardHoursCovered(run.skill, xp + Math.floor(q.xpH * rest / HOUR), q.xpH, purse, tr.maxHours - paid);
-  return paid + more < tr.maxHours ? { ms: rest + more * HOUR, gold: true } : { ms: most, gold: false };
+  const more = yardHoursCovered(run.skill, xp + Math.floor(q.xpH * rest / HOUR), q.xpH, purse - (stop.reserve || 0), far - paid);
+  const ms = rest + more * HOUR;
+  return paid + more < far && ms < most ? { ms, gold: !stop.reserve } : other();
 }
 
 /** How long the run has gone (ms) at `serverNowMs`; display only, never under 0. */

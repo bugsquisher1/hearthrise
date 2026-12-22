@@ -31,6 +31,9 @@ export function timeWords(ms) {
 export function endedWords(last) {
   if (!last) return '';
   if (last.reason === 'gold_out') return t('training.ended_gold_out');
+  if (last.timed) return t('training.ended_duration');
+  if (last.reason === 'target_level') return t('training.ended_target_level');
+  if (last.reason === 'gold_reserve') return t('training.ended_gold_reserve');
   if (last.reason === 'hours') return t('training.ended_hours', { hours: TRAINING_RULES.maxHours });
   if (last.reason === 'left') return t('training.ended_left');
   return t('training.ended_other');

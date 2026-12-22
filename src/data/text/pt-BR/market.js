@@ -165,7 +165,7 @@ export const MARKET = {
   want_filled_all: 'Comprou {n} {item} na hora por {spent}.',
   want_filled_piece: 'Comprou uma na hora por {spent}.',
   want_filled_some: { one: 'Comprou {n} na hora por {spent}. A última espera com {held} reservado.', other: 'Comprou {n} na hora por {spent}. As outras {left} esperam com {held} reservado.' },
-  want_canceling: 'Retirando o Pedido…',
+  want_canceling: 'Cancelando o Pedido…',
   want_canceled: 'Pedido retirado. {gold} voltou para a sua bolsa de ouro.',
   want_canceled_plain: 'Pedido retirado.',
   want_lost: 'Sem resposta, pode clicar de novo com segurança',

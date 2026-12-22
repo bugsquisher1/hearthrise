@@ -40,7 +40,7 @@ export const HUD_TEXT = Object.freeze({
   ammo_store: '{n} for {price}',
   ammo_none: 'No ammo',
   ammo_free_title: 'Ammo: {item}, free and unlimited.',
-  ammo_n_title: 'Ammo: {item}, {n} carried. The store sells more when it runs out.',
+  ammo_n_title: 'Ammo: {item}, {n} carried. More is bought from the store when it runs out.',
   ammo_store_title: 'Ammo: {item} from the store, {n} shots for {price}.',
   ammo_none_title: 'No ammo. The hero cannot attack.',
   ammo_press: 'Press to choose the ammo and when to switch.',

@@ -122,7 +122,7 @@
 .hw-mk-wantfoot .hw-mk-field > label { flex: none; width: 170px; }
 .hw-mk-wrow .hw-ico svg { width: var(--icon-1); height: var(--icon-1); color: var(--ink-2); }
 .hw-mk-wantfoot .hw-mk-terms { margin-top: 2px; }
-.hw-mk-wback[hidden], .hw-mk-wopen[hidden], .hw-mk-wsec[hidden], .hw-mk-sale-h[hidden], .hw-mk-pwant[hidden], .hw-mk-pwform[hidden], .hw-mk-pwopen[hidden], .hw-mk-pwtr[hidden] { display: none; }
+.hw-mk-wback[hidden], .hw-mk-wopen[hidden], .hw-mk-wsec[hidden], .hw-mk-sale-h[hidden], .hw-mk-pwant[hidden], .hw-mk-pwform[hidden], .hw-mk-pwopen[hidden], .hw-mk-field[hidden] { display: none; }
 /* the piece Wanted under Rares: its press beside the list, and its form in the list's place */
 .hw-mk-pwant { flex: none; display: flex; flex-direction: column; }
 .hw-mk-pwopen { align-self: flex-start; margin-top: 8px; }

@@ -14,7 +14,7 @@
 //                   common it is (src/shell/hunt-ground-facts.js)
 //   what drops      the gear, a line a tier in each armour weight (the hero's own first), the materials a
 //                   recipe or the House spends, then every Rare and Trophy with its carrier; each with its chance per kill
-//   your best       the server's hunt_bests, or ONE "No best here yet"
+//   your best       the server's hunt_bests, nothing before there is one
 // then the pull size (src/shell/windows/hunts.js) and the going-hunting part
 // (goHtml / patchGo, from src/shell/hunt-go.js): Go as (the setups as lines, the
 // one in use first choice), Before you go (what the bar spends and what it costs)
@@ -33,6 +33,7 @@ import { bandWords, fitWords, heroWords, healerNote, bestWords } from '../hunt-l
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { settingsOf, partyOf } from '../../session/hunt-sections.js';
 import { residentsOf, scarceSetOf, raresOf, bigPullParts, lootOf } from '../hunt-ground-facts.js';
+import { depthAt } from '../ground-fight.js';
 import { creatureArt, drawCreature, PORTRAIT_DIR } from '../../render/creature-sprite.js';
 import { chance, listWords, sepHtml, withSeps, whole } from '../../render/format.js';
 import { gotoAttr, patchParts } from '../goto.js';
@@ -77,7 +78,7 @@ export function detailHtml() {
     + '<p class="hs-note hw-hunt-traits"></p>'
     + '<p class="hw-hunt-party" hidden></p>'
     + moreHtml('<section class="hw-hd-bests" aria-label="' + t('hunts.head_best') + '"><h4 class="hw-hd-h">' + t('hunts.head_best') + '</h4>'
-    + '<p class="hw-hd-best hw-hunt-best-top"></p><p class="hw-hd-best hw-hunt-best-none"></p></section>'
+    + '<p class="hw-hd-best hw-hunt-best-top"></p></section>'
     + '<h4 class="hw-hd-h">' + t('hunts.head_packs') + '</h4><div class="hw-pull"><p class="hw-hunt-facts"></p></div>');
 }
 
@@ -195,7 +196,11 @@ function patchHow(how, m) {
   text(how.querySelector('.hw-hd-mon-band'), t('monster.how_' + (m.boss ? 'boss' : m.band)));
 }
 /* The area casters, one note under the line (lane/d-area-playtest): the page warns before the hunt does, and no card grows (AW-25c, AW-93). */
-const castsWords = (residents) => residents.filter((m) => m.casts && m.casts.length).map((m) => t('hunts.casts', { name: m.name, spells: listWords(m.casts) })).join(' ');
+const castsWords = (residents) => {
+  const by = new Map();
+  for (const m of residents) for (const c of m.casts || []) by.set(c, (by.get(c) || []).concat(m.name));
+  return by.size ? t('hunts.casts', { list: Array.from(by, ([spell, names]) => t('hunts.cast_by', { spell, names: names.join(', ') })).join(', ') }) : '';
+};
 
 /* One creature's picture, drawn once per creature (a canvas keeps it); nothing until its art has loaded. */
 function paintSprite(li, id) {
@@ -249,7 +254,9 @@ export function patchGround(det, ctx, r, o) {
   const residents = residentsOf(r.hunt);
   wantArt(ctx.doc, residents.map((m) => m.id), repaint);
   const size = Math.max(1, Number(o.size) || 1);
-  const rares = raresOf(r.hunt, o.equipment || null), carriers = new Set(rares.map((x) => x.carrier.id));
+  /* where this hero hunts it: the depth it opens at and its company, so every chance is its own (ground-fight.js; audit 2026-12-22 item 6) */
+  const at = { step: depthAt(ctx.character, r.hunt), size };
+  const rares = raresOf(r.hunt, o.equipment || null, at), carriers = new Set(rares.map((x) => x.carrier.id));
   const lineup = det.querySelector('.hw-hd-lineup');
   rows(lineup, residents, {
     key: (m) => r.hunt + ':' + m.id,
@@ -274,12 +281,11 @@ export function patchGround(det, ctx, r, o) {
   prop(bigPull, 'hidden', !bigParts.length);
   /* What drops here and how often (Tyler 2026-10-24: "a % drop chance or nothing at all"): the gear a line a tier, the
      hero's own armour weight first ("Helmets and boots: Studded, Iron, Adept · Iron Sword") with the chance a kill here drops
-     any piece of it, then each Rare and Trophy, item and carrier, with its chance per kill of that creature. The odds
-     are the engine's own rows, the same for every party size (hunt-ground-facts.js), never a number typed here. */
-  /* PER KILL, FOR THE WHOLE PARTY (blind party test 2026-11-01; played): each kill rolls the row's own odds for any party size, and each drop goes to one hero
-     (hunt-rewards.js payKill). */
+     any piece of it, then each Rare, Signature and Trophy, item and carrier, with its chance per kill of that creature. The odds
+     are the engine's own rows (hunt-ground-facts.js), never a number typed here. */
+  /* PER KILL, THIS HERO'S OWN: every hero at a kill rolls each row at its part of the chance (hunt-rewards.js payPersonal). */
   text(det.querySelector('.hw-hd-per-size'), size > 1 ? t('hunts.per_kill_party', { n: size }) : t('hunts.per_kill_alone'));
-  rows(det.querySelector('.hw-hd-sets'), scarceSetOf(r.hunt, o.worn || null, o.equipment || null), {
+  rows(det.querySelector('.hw-hd-sets'), scarceSetOf(r.hunt, o.worn || null, o.equipment || null, at), {
     key: (e) => String(e.tier),
     build: () => element(ctx.doc, '<li class="hw-hd-set"><span><b class="hw-hd-set-lines"></b><span class="hw-hd-set-what"></span></span>'
       + '<span class="hw-hd-odds"></span></li>'),
@@ -295,7 +301,7 @@ export function patchGround(det, ctx, r, o) {
   });
   /* EVERY OTHER DROP (panel 2026-11-01: Drops listed gear only; QA audit 2026-11-18 N9: the sell loot was missing too), likeliest first: the
      first LOOT_SHOWN, then "+N more" opens the rest (`o.allLoot`, hunts.js's display scratch). The rows look like the Rare list's. */
-  const loot = lootOf(r.hunt, o.equipment || null), all = !!o.allLoot || loot.length <= LOOT_SHOWN + 1;
+  const loot = lootOf(r.hunt, o.equipment || null, at), all = !!o.allLoot || loot.length <= LOOT_SHOWN + 1;
   const shown = new Set(loot.slice(0, all ? loot.length : LOOT_SHOWN).map((x) => x.id));
   /* said once (the screen check, 2026-12-19: "chance per kill, hunting alone" on Drops and again on Loot): Loot says it only when no Drops head stands over it */
   text(det.querySelector('.hw-hd-mats-per'), det.querySelector('.hw-hd-sets').children.length ? '' : size > 1 ? t('hunts.per_kill_party', { n: size }) : t('hunts.per_kill_alone'));
@@ -333,12 +339,25 @@ export function patchGround(det, ctx, r, o) {
   const said = healerNote(r.hunt, heroVitalsOf(cs).level, (set && set.discipline) || null, healed);
   text(note, said);
   prop(note, 'hidden', !said);
-  /* This hero's best here (the server's hunt_bests): one line, else one "No best here yet". */
+  /* This hero's best recorded hour here, or no heading over nothing. */
   const best = bestWords(bests, r.hunt);
-  /* No hunt_bests section from the server: no heading over nothing. */
+  text(det.querySelector('.hw-hunt-best-top'), best);
   prop(det.querySelector('.hw-hd-bests'), 'hidden', !best);
-  for (const [q, v] of [['.hw-hunt-best-top', best && best.best], ['.hw-hunt-best-none', best && best.none]]) {
-    text(det.querySelector(q), v || '');
-    prop(det.querySelector(q), 'hidden', !v);
+}
+
+/* A key on the list's picked line: another line is picked by the same press a click makes, and keeps the focus; Enter is the page's Enter
+   (its confirm asks as it does for a click), held or not, never Chat's. */
+const STEP = Object.freeze({ ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity });
+export function pickByKey(body, ev, el) {
+  if (ev.altKey || ev.ctrlKey || ev.metaKey) return false;
+  if (ev.key === 'Enter') {
+    const go = body.querySelector('.hw-hunt-enter');
+    if (!ev.repeat && go && !go.disabled && go.getClientRects().length) { go.focus({ preventScroll: true }); go.click(); }
+    return true;
   }
+  if (!(ev.key in STEP)) return false;
+  const lines = Array.from(body.querySelectorAll('.hw-hunt:not([hidden])')), at = lines.indexOf(el);
+  const to = lines[Math.max(0, Math.min(lines.length - 1, at + STEP[ev.key]))];
+  if (to && to !== el) { to.click(); to.focus(); }
+  return true;
 }

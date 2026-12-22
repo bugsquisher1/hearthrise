@@ -2561,6 +2561,7 @@ async function stub(page, s) {
     if (name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(body.p_puts || {})) Object.assign(s.residue[slot], p); return json({ ok: true }); }
     if (PARTY_RPCS.includes(name)) {
       await new Promise((ok) => setTimeout(ok, s.delayMs));
+      if (name === 'hr_hunt_party_invite_own' && s.seatOwn) s.env[body.p_slot].party = s.seatOwn;   // UI-BRING: the seat the server gave, read after it
       return json(name === 'hr_hunt_party_start' && s.startReplies.length ? s.startReplies.shift() : name === 'hr_hunt_party_warn' && s.warnReplies.length ? s.warnReplies.shift()
         : name === 'hr_hunt_party_invite' && s.inviteReplies.length ? s.inviteReplies.shift() : { ok: true });
     }
@@ -3033,6 +3034,41 @@ async function pageRules(overrides, shots) {
         if (told !== 'Your party is heading to The Sewer. Mira stayed in town and kept a spot in the party.') fails.push('UI-AWAY [' + tag + '] the answer reads ' + JSON.stringify(told));
         Object.assign(away, { away: false, seat_ms: null });
         await pushEnvelope(page, s, 0);
+        /* UI-BRING (2026-12-22, a real player: the four split while they were away, Enter twice sent one hero, who came home after 38 s, and the player
+           never came back). THE HUNT VIEWED, a hero in no party beside one of the account's own: the first press sends nothing and names it, the lit press
+           brings it and starts the PARTY's hunt, and only Enter alone goes alone. */
+        const partied = s.env[0].party, own = s.env[1].hunt;
+        s.env[0].party = null;
+        s.env[1].hunt = null;
+        await pushEnvelope(page, s, 0);
+        await pushEnvelope(page, s, 1);
+        const ALONE = W + '[data-hs-act="enter-alone"]';
+        const pageB = () => page.evaluate(([q, a]) => { const e = document.querySelector(a); return [document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent, document.querySelector(q + '.hh-intent-msg').textContent, e && e.getClientRects().length ? e.textContent : '-'].join('|'); }, [W, ALONE]);
+        const counts = () => ['hr_hunt_party_invite_own', 'hr_hunt_party_start', 'hr_hunt_enter'].map((n) => sent(s, n).length);
+        const from = counts(), since = () => counts().map((n, i) => n - from[i]).join();
+        await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name');
+        await page.waitForTimeout(650);
+        if ((await pageB()) !== 'Enter||-') fails.push('UI-BRING [' + tag + '] CONTROL: before the press the page reads ' + JSON.stringify(await pageB()));
+        await page.click(go);
+        await page.waitForTimeout(650);
+        if ((await pageB()) !== 'Bring Druid and enter|Not in your party: Druid.|Enter alone' || since() !== '0,0,0') fails.push('UI-BRING [' + tag + '] the first press reads ' + JSON.stringify(await pageB()) + ' and sent (bring, party start, lone enter) ' + since());
+        await page.click(ALONE).catch(() => fails.push('UI-BRING [' + tag + '] Enter alone is not on screen'));
+        await page.waitForTimeout(900);
+        if (since() !== '0,0,1') fails.push('UI-BRING [' + tag + '] Enter alone sent (bring, party start, lone enter) ' + since());
+        if (!(await wait(page, (q) => document.querySelector(q), W, 500))) await openWin(page, 'h', 'hunts');
+        await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name');
+        await page.waitForTimeout(650);
+        s.seatOwn = partied;
+        await page.click(go);
+        await page.waitForTimeout(650);
+        await page.click(go);
+        await page.waitForTimeout(2200);
+        if (since() !== '1,1,1') fails.push('UI-BRING [' + tag + '] the lit press sent (bring, party start, lone enter) ' + since() + ', want one bring and one party start more; the page reads ' + JSON.stringify(await pageB().catch(() => null)));
+        s.seatOwn = null;
+        s.env[0].party = partied;
+        s.env[1].hunt = own;
+        await pushEnvelope(page, s, 0);
+        await pushEnvelope(page, s, 1);
       }
       /* UI-4: the command centre lists both characters. */
       if (!(await openWin(page, 'o', 'characters'))) fails.push('UI-4 [' + tag + '] O did not open the command centre');
@@ -3421,6 +3457,9 @@ const PAGE_MUTANTS = [
   ['Wait is never offered (UI-AWAY)', 'src/shell/windows/hunts.js', "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', !(armed && ask.without));", "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', true);"],
   ['Wait leaves the ask standing, one press from going (UI-AWAY)', 'src/shell/windows/hunts.js', "if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }", "if (action === 'ask-wait') { repaint(); return true; }"],
   ['the answer never says who stayed in town (UI-AWAY)', 'src/shell/go-ask.js', "left.length ? t('hunts.party_left'", "false ? t('hunts.party_left'"],
+  ['the second press still sends one hero alone (UI-BRING)', 'src/shell/windows/hunts.js', 'if (ask && ask.bring && !alone) {', 'if (false) {'],
+  ['Enter alone is never offered (UI-BRING)', 'src/shell/windows/hunts.js', "'hidden', !(armed && ask.bring));", "'hidden', true);"],
+  ['a press brings the heroes and never starts (UI-BRING)', 'src/shell/windows/hunts.js', "go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go);", 'false) return;'],
   ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],

@@ -36,13 +36,18 @@
 //   wears (src/core/prize-fit.js lootFitOf, the filter hunt-rewards.js payPersonal hands the roller). Every list here that names or prices
 //   a drop (scarceSetOf, raresOf, materialsOf, lootOf) takes the hero's worn set `equipment` and reads through that same filter, so a piece
 //   the server will never pay this hero is never shown with a chance; no `equipment` (or no weapon worn) narrows nothing, as the server.
+//   THE GROUND'S OWN ROWS AND THE HERO'S DEPTH (systems audit 2026-12-22, items 2 and 10): every list reads the rows a hunt on this ground pays
+//   from (ground-fight.js rowsOn: the catalogue's with the ground's cache and gear joined) and its Signatures; `at` ({ step, size }) is where
+//   this hero hunts it, so a chance is its own at that depth in that company. No `at`: the row's own chance, before any depth or company.
 // ════════════════════════════════════════════════════════════════════════
 import { wornWeightOf } from '../core/upgrade-pick.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, OPEN_HALL_GROUNDS, DENSITY_PICK, pullRows } from '../data/hunt-grounds.js';
 import { hallOfHunt, hallBossOf } from '../data/boss-halls.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';
-import { castsOf, spellRow } from '../data/monster-spells.js';
+import { rowsOn, fightersOn, dropMods, signaturesOn } from './ground-fight.js';
+import { castsOf } from '../data/monster-spells.js';
+import { nameOf as spellName } from '../render/source-names.js';
 import { ITEMS } from '../data/items.js';
 import { bandOf, effectiveDropChance } from '../core/drops.js';
 import { lootFitOf } from '../core/prize-fit.js';
@@ -68,18 +73,18 @@ function shareBand(share) {
 
 /**
  * The ground's creatures, most common first (then lowest Level): [{ id, name, level, boss, points,
- * share, band, casts }]. `casts`: the names of the area spells it casts now (monster-spells.js), so the page warns before the hunt does. [] for a ground the data does not know.
+ * share, band, casts }]. `casts`: the names of the area spells it casts on this ground (monster-spells.js castsOf over the row the fight plays), so the page warns before the hunt does. [] for a ground the data does not know.
  */
 export function residentsOf(hunt) {
   const g = groundOf(hunt);
   if (!g) return [];
   const points = new Map();
   for (const p of g.pockets) for (const s of p.spawns) points.set(s.monster, (points.get(s.monster) || 0) + 1);
-  const all = Array.from(points.values()).reduce((tt, n) => tt + n, 0);
+  const all = Array.from(points.values()).reduce((tt, n) => tt + n, 0), fighters = fightersOn(g);
   return Array.from(points, ([id, n]) => {
     const m = MONSTERS[id] || {};
     return { id, name: m.name || id, level: Number.isInteger(m.level) ? m.level : null, boss: m.boss === true, points: n, share: n / all, band: shareBand(n / all),
-      casts: castsOf(m).map((s) => (spellRow(s) || {}).n || s) };
+      casts: castsOf(fighters[id] || m).map((s) => spellName(s) || s) };
   }).sort((a, b) => b.points - a.points || (a.level || 0) - (b.level || 0) || (a.name < b.name ? -1 : 1));
 }
 
@@ -125,9 +130,9 @@ function dropsAt(item) {
   const standing = [], pulled = [];
   for (const g of Object.values(OPEN_GROUNDS)) {
     const here = new Set(g.pockets.flatMap((p) => (p.pack || p.spawns).concat(p.spawns).map((s) => s.monster)));
-    const names = [];
+    const names = [], pays = rowsOn(g);
     for (const id of here) {
-      if (!((MONSTERS[id] || {}).drops || []).some((d) => d && d.id === item)) continue;
+      if (!((pays[id] || {}).drops || []).some((d) => d && d.id === item)) continue;
       if (standsAsBuilt(g, id)) names.push(MONSTERS[id].name);
       else pulled.push({ g, id, pull: pullThatBrings(g, id) });
     }
@@ -137,7 +142,7 @@ function dropsAt(item) {
      ("Dropped by Lord Krell at Krell's Hall"). Before lane/c-krell-uniques every one of Krell's pieces read "grounds that aren't open yet". */
   for (const g of Object.values(OPEN_HALL_GROUNDS)) {
     const boss = hallBossOf(g);
-    if (boss && ((MONSTERS[boss] || {}).drops || []).some((d) => d && d.id === item)) standing.push({ g, names: [MONSTERS[boss].name] });
+    if (boss && ((rowsOn(g)[boss] || {}).drops || []).some((d) => d && d.id === item)) standing.push({ g, names: [MONSTERS[boss].name] });
   }
   return { standing: standing.sort((a, b) => groundFloor(a.g) - groundFloor(b.g)), best: pulled.sort((a, b) => a.pull - b.pull)[0] || null };
 }
@@ -192,9 +197,9 @@ export { wornWeightOf };
    the bonus out, so the Cellar's Slime read its Slime Gel 13% under what the server rolls). */
 /* The rows of a drop table this hero can land (lootFitOf over its worn set; every row with no way known). */
 const fitRows = (equipment) => { const fit = lootFitOf(equipment); return fit ? (d) => fit(d) === true : () => true; };
-const rowChance = (monster, d) => effectiveDropChance(d, { dropMult: weaknessInfo(MONSTERS[monster], null).dropMult });
+const rowChance = (g, monster, d, at) => effectiveDropChance(d, at ? dropMods(g, monster, at) : { dropMult: weaknessInfo(MONSTERS[monster], null).dropMult });
 /* That one kill of `monster` drops ANY of `rows` (every row rolls on its own: drops.js rollDropTable). */
-const anyOf = (monster, rows) => 1 - rows.reduce((p, d) => p * (1 - rowChance(monster, d)), 1);
+const anyOf = (g, monster, rows, at) => 1 - rows.reduce((p, d) => p * (1 - rowChance(g, monster, d, at)), 1);
 
 /* THE KILLS A HUNT MAKES HERE: each creature's share of the spawn points on the route (every pocket, for every party size), the ground as built. */
 function killMixOf(g) {
@@ -210,16 +215,16 @@ function killMixOf(g) {
  * drops any piece of the tier, for any party size. [] for a ground with none. `equipment` (the server's worn set): only the pieces its way
  * wears (lootFitOf); a tier with none of them is left out.
  */
-export function scarceSetOf(hunt, worn, equipment) {
-  const g = groundOf(hunt), fits = fitRows(equipment);
+export function scarceSetOf(hunt, worn, equipment, at = null) {
+  const g = groundOf(hunt), fits = fitRows(equipment), pays = rowsOn(g);
   const order = worn && WEIGHTS.includes(worn) ? [worn, ...WEIGHTS.filter((w) => w !== worn)] : WEIGHTS;
   const tiers = new Map();
-  const at = (tt) => { if (!tiers.has(tt)) tiers.set(tt, { tier: tt, weights: new Set(), slots: new Set(), weapons: [], rows: new Map() }); return tiers.get(tt); };
+  const tierOf = (tt) => { if (!tiers.has(tt)) tiers.set(tt, { tier: tt, weights: new Set(), slots: new Set(), weapons: [], rows: new Map() }); return tiers.get(tt); };
   for (const r of residentsOf(hunt)) {
-    for (const d of (MONSTERS[r.id] || {}).drops || []) {
+    for (const d of (pays[r.id] || {}).drops || []) {
       const it = d && d.band === 'scarce' && fits(d) && ITEMS[d.id];
       if (!it) continue;
-      const e = at(Number(it.tier) || 1), w = ARMOUR_WEIGHT[it.armourClass];
+      const e = tierOf(Number(it.tier) || 1), w = ARMOUR_WEIGHT[it.armourClass];
       if (!e.rows.has(r.id)) e.rows.set(r.id, []);
       e.rows.get(r.id).push(d);
       if (it.type === 'armor' && w && SLOT_WORDS[it.slot]) { e.weights.add(it.armourClass); e.slots.add(it.slot); }
@@ -235,7 +240,7 @@ export function scarceSetOf(hunt, worn, equipment) {
     weapons: e.weapons,
     /* one list, never "bodies, legs; Bramble Blade" (v0.2.100 played on Wickstead) */
     what: listWords([...slots, ...e.weapons], Infinity),
-    chance: Array.from(e.rows, ([id, rows]) => (mix.get(id) || 0) * anyOf(id, rows)).reduce((tt, c) => tt + c, 0),
+    chance: Array.from(e.rows, ([id, rows]) => (mix.get(id) || 0) * anyOf(g, id, rows, at)).reduce((tt, c) => tt + c, 0),
   }; });
 }
 
@@ -244,45 +249,48 @@ export function scarceSetOf(hunt, worn, equipment) {
  * Silk Thread had no page to be found on): [{ id, name, carriers: [names], chance }], likeliest first, `chance` that one kill here,
  * drops it, for any party size (the same mix and roller as the gear's). A Rare row stays on the Rare list. [] for a ground with none.
  */
-export function materialsOf(hunt, equipment) { const fits = fitRows(equipment); return dropTally(hunt, (d) => fits(d) && isSpentMaterial(d.id)); }
+export function materialsOf(hunt, equipment, at = null) { const fits = fitRows(equipment); return dropTally(hunt, (d) => fits(d) && isSpentMaterial(d.id), at); }
 
 /**
  * EVERY OTHER DROP TOO (QA audit 2026-11-18 N9: the Mill Cellar's card left out Rat Tail, Venom Sac, Stinger, Hide and Sticky Core, most of what
  * ten minutes there dropped): every row a kill here can roll that is not gear (the Drops list) or a Rare, materials and sell loot alike, in
  * materialsOf's shape and order. The engine's own rows and roller, never a list typed here.
  */
-export function lootOf(hunt, equipment) { return dropTally(hunt, fitRows(equipment)); }
+export function lootOf(hunt, equipment, at = null) { return dropTally(hunt, fitRows(equipment), at); }
 
 /* A ground's kill-mix drop rows that `keep` takes, past gear and Rares (their own lists), tallied per item, likeliest first. */
-function dropTally(hunt, keep) {
+function dropTally(hunt, keep, at) {
   const g = groundOf(hunt);
   if (!g) return [];
-  const mix = killMixOf(g), found = new Map();
+  const mix = killMixOf(g), found = new Map(), pays = rowsOn(g);
   for (const [id, share] of mix) {
-    for (const d of (MONSTERS[id] || {}).drops || []) {
+    for (const d of (pays[id] || {}).drops || []) {
       if (!d || !d.id || d.band === 'scarce' || d.lucky === true || d.salvage === true || isRare(d) || !keep(d)) continue;
       if (!found.has(d.id)) found.set(d.id, { id: d.id, name: nameOf(d.id), carriers: [], chance: 0 });
       const e = found.get(d.id);
       e.carriers.push(MONSTERS[id].name);
-      e.chance += share * rowChance(id, d);
+      e.chance += share * rowChance(g, id, d, at);
     }
   }
   return [...found.values()].filter((e) => e.chance > 0).sort((a, b) => b.chance - a.chance || (a.name < b.name ? -1 : 1));
 }
 
 /**
- * Every Rare and Trophy item here and its carrier, Rares first: [{ id, name, trophy, carrier: { id, name }, chance }],
- * `chance` per kill of the carrier, for any party size. `equipment`: only the ones its way wears (lootFitOf).
+ * Every Rare and Trophy item here and its carrier, Rares first, then the Signatures whose home is a creature here (signature-roll.js), then Trophies:
+ * [{ id, name, trophy, signature, carrier: { id, name }, chance }], `chance` per kill of the carrier. `equipment`: only the ones its way
+ * wears (lootFitOf); a Signature by the piece it is made on.
  */
-export function raresOf(hunt, equipment) {
-  const out = [], fits = fitRows(equipment);
+export function raresOf(hunt, equipment, at = null) {
+  const g = groundOf(hunt), out = [], fits = fitRows(equipment), pays = rowsOn(g);
   /* A creature only a bigger pull brings carries its Rares too (the Brook Bear's Claw). */
   for (const r of [...residentsOf(hunt), ...bigPullOf(hunt)]) {
-    for (const d of ((MONSTERS[r.id] || {}).drops || []).filter((d) => isRare(d) && fits(d))) {
+    for (const d of ((pays[r.id] || {}).drops || []).filter((d) => isRare(d) && fits(d))) {
       if (!out.some((x) => x.id === d.id && x.carrier.id === r.id)) {
-        out.push({ id: d.id, name: nameOf(d.id), trophy: bandOf(d) === 'trophy', carrier: { id: r.id, name: r.name }, chance: rowChance(r.id, d) });
+        out.push({ id: d.id, name: nameOf(d.id), trophy: bandOf(d) === 'trophy', signature: false, carrier: { id: r.id, name: r.name }, chance: rowChance(g, r.id, d, at) });
       }
     }
+    for (const s of signaturesOn(g, r.id, at)) if (fits({ id: s.base })) out.push({ id: s.id, name: s.name, trophy: false, signature: true, carrier: { id: r.id, name: r.name }, chance: s.chance });
   }
-  return out.sort((a, b) => Number(a.trophy) - Number(b.trophy));
+  const rank = (x) => (x.signature ? 1 : x.trophy ? 2 : 0);
+  return out.sort((a, b) => rank(a) - rank(b));
 }

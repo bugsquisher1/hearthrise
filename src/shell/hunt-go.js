@@ -26,6 +26,7 @@
 import { settingsOf, staminaOf, huntOf, goldFloorOf, huntBagOf } from '../session/hunt-sections.js';
 import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, bagRoomOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName, bringable } from '../session/party-sections.js';
+import { openJobOf } from '../session/trade-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
 import { ITEMS } from '../data/items.js';
 import { HUNT_ROLES, wornRoleKey, roleForWeapon, shootsItem } from '../data/hunt-roles.js';
@@ -407,7 +408,7 @@ export function blessingWords(b) {
 export function freeHeroes(cs, all) {
   const inTown = (o) => { const h = huntOf(o); return !h || h.ended; };
   return (all || []).filter((o) => o && o !== cs && o.status !== 'closed' && Number.isInteger(o.slot) && bringable(o, cs) && inTown(o))
-    .map((o) => ({ slot: o.slot, name: heroNameOf(o) }));
+    .map((o) => Object.assign({ slot: o.slot, name: heroNameOf(o) }, openJobOf(o) ? { job: true } : {}));   // job: at Work, so it can't go now
 }
 /* A hero's name as the strip shows it, or its slot's when the server has not said one. */
 const heroNameOf = (o) => nameOf(o) || t('hunting.character', { slot: o.slot + 1 });

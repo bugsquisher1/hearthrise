@@ -1330,7 +1330,12 @@
         "why": "the co-op bonus (owner 2026-12-22): PAY.friendPay and the engine counting the accounts of the living heroes at a kill (xp-share.js accountsOf, accountHook)"
       },
       {
-        "bytes": 4158467,
+        "bytes": 4167465,
+        "on": "2026-12-22",
+        "why": "the systems audit fixes merged onto set/v0.3.38 (49eb2b2d31): ammo, bane and Trait terms in the open grounds' damage, signature-chance.js, killWeight's boss pay, the follower walk-back, the last town job after stamina"
+      },
+      {
+        "bytes": 4170534,
         "on": "2026-12-22",
         "why": "talents.js RANK_BONUS and rankGives: each talent rank strengthens its own ability (owner 2026-12-22)"
       }

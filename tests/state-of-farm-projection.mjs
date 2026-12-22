@@ -253,7 +253,7 @@ async function runAll(db) {
   // hr_farm_water appends now(); rather than fight the clock, plant in the past
   // and write the history the RPC would have written, then prove the RPC APPENDS
   // (rather than overwrites) so the projected array is the one it maintains.
-  /* The LONGEST tier-1 crop: the plot must still be GROWING after four hours
+  /* The LONGEST tier-1 crop: the plot must still be GROWING after three and a half hours
      plus four waterings, or hr_farm_water refuses with already_ready and the
      fixture stops exercising the history at all. */
   const cropRow = (await db.query(
@@ -263,22 +263,22 @@ async function runAll(db) {
   const crop = cropRow.crop_id;
   const baseH = Number(cropRow.base_hours);
   /* THE FIXTURE WINDOW, stated so a Designer ladder change fails loudly rather
-     than silently making this vacuous. Plant 4h ago and seed three waterings at
-     3.5/3/2.5h — all older than the 2h WATER_WINDOW, so hr_farm_water accepts a
+     than silently making this vacuous. Plant 3.5h ago and seed three waterings at
+     3.2/2.8/2.4h (4h until the potato, the 10 h crop, was retired 2026-12-22) — all older than the 2h WATER_WINDOW, so hr_farm_water accepts a
      FOURTH (it refuses `still_watered` inside the window) — which makes the
-     server's effective growth 4 + min(3x2, 4) = 8h. The crop must need MORE than
+     server's effective growth 3.5 + min(3x2, 3.5) = 7h. The crop must need MORE than
      that or the plot is already_ready and the RPC refuses for the other reason. */
-  ok(baseH > 8, `the fixture crop needs more than the 8 effective hours the fixture produces `
+  ok(baseH > 7, `the fixture crop needs more than the 7 effective hours the fixture produces `
      + `(${crop} base_hours ${baseH}) — pick a longer crop or retune the ages above`);
   const ago = (h) => `now() - interval '${(h * 3600).toFixed(0)} seconds'`;
   await db.exec(shared
     ? `insert into public.account_farm_plots (user_id, plot_idx, crop_id, planted_at, waterings, regrow_count, planted_by)
-    values ('${A}', 0, '${crop}', ${ago(4)}, array[${ago(3.5)}, ${ago(3)}, ${ago(2.5)}]::timestamptz[], 0, 0)
+    values ('${A}', 0, '${crop}', ${ago(3.5)}, array[${ago(3.2)}, ${ago(2.8)}, ${ago(2.4)}]::timestamptz[], 0, 0)
     on conflict (user_id, plot_idx) do update
       set crop_id=excluded.crop_id, planted_at=excluded.planted_at, waterings=excluded.waterings;`
     : `insert into public.player_farm (user_id, slot, plot_idx, crop_id, planted_at, watered_at, waterings)
-    values ('${A}', 0, 0, '${crop}', ${ago(4)}, ${ago(2.5)},
-            array[${ago(3.5)}, ${ago(3)}, ${ago(2.5)}]::timestamptz[])
+    values ('${A}', 0, 0, '${crop}', ${ago(3.5)}, ${ago(2.4)},
+            array[${ago(3.2)}, ${ago(2.8)}, ${ago(2.4)}]::timestamptz[])
     on conflict (user_id, slot, plot_idx) do update
       set crop_id=excluded.crop_id, planted_at=excluded.planted_at,
           watered_at=excluded.watered_at, waterings=excluded.waterings;`);

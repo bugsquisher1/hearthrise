@@ -1,9 +1,10 @@
 /* The Hunts window's region map: terrain on parchment cut to the window, a drawing for each hunting ground, names set in type over it.
    It opens on the whole region and zooms to twice that. A drawing is in the pen alone until the party has hunted there, then in color.
-   WM.mount(el, { region, pick, next, fit(id) -> 'in'|'above'|'out', seen(id), name(id), show(id), tip(id) -> html, onPick(id) }) then WM.update({...}).
+   A ground whose last Depth was reached (crowned) carries a small seal before its name.
+   WM.mount(el, { region, pick, next, fit(id) -> 'in'|'above'|'out', seen(id), crowned(id), name(id), show(id), tip(id) -> html, onPick(id) }) then WM.update({...}).
    Places are chart units (520 x 430, src/data/hunt-chart.js); art comes from draw/ (python3 draw/regions.py, draw/places.py). */
 const WM = (() => {
-  const EDGE = 24, BLEED = 40, FRAME = 14, SIZES = { s: [564, 456], t: [564, 590], m: [692, 593], l: [836, 753] };  // as in draw/regions.py
+  const EDGE = 24, BLEED = 64, FRAME = 14, SIZES = { s: [564, 456], t: [564, 590], m: [692, 593], n: [752, 688], l: [976, 968] };  // as in draw/regions.py
   /* isNew: a place this map proposes; the rest are the game's own. */
   const P = (id, x, y, isNew) => ({ id, x, y, isNew: !!isNew });
   const MAPS = {
@@ -32,7 +33,7 @@ const WM = (() => {
 
   /* The largest sheet that fits the box, laid in its middle; the paper is the box itself, so no border is ever left bare. */
   function lay(region, w, h) {
-    const z = ['l', 'm', 't', 's'].find((k) => SIZES[k][0] <= w + 4 && SIZES[k][1] <= h + 4) || 's', [sw, sh] = SIZES[z], W = Math.max(w, sw), H = Math.max(h, sh);
+    const z = ['l', 'n', 'm', 't', 's'].find((k) => SIZES[k][0] <= w + 4 && SIZES[k][1] <= h + 4) || 's', [sw, sh] = SIZES[z], W = Math.max(w, sw), H = Math.max(h, sh);
     return { z, W, H, kx: (sw - 2 * EDGE) / 520, ky: (sh - 2 * EDGE) / 430, x0: Math.floor((W - sw) / 2) + EDGE, y0: Math.floor((H - sh) / 2) + EDGE, fixed: MAPS[region].pins.map((p) => [p.x, p.y]).concat(MAPS[region].town ? [MAPS[region].town] : []) };
   }
   /* Chart units to the map's px: distances stretch with the size, except close to a ground or the town, whose drawings do not. */
@@ -77,8 +78,14 @@ const WM = (() => {
     r(1, 0, 2, 17, '#2a1c14'); r(1, 1, 1, 15, '#b98f48'); [[9, 0], [10, 0], [9, 0], [7, 1], [9, 0], [10, 0], [9, 0]].forEach(([w], i) => { r(3, 1 + i, w, 1, i < 2 ? '#ab4a30' : '#8a2a1e'); r(3 + w, 1 + i, 1, 1, '#3e1216'); });
     r(3, 0, 9, 1, '#3e1216'); r(3, 8, 9, 1, '#3e1216'); c.className = 'flag'; return c;
   }
-  /** The legend's mark for a state, drawn as the map draws it: 'seen', 'unseen', 'above' or 'next'. */
+  /* Depth 20 Reached: a gold seal round a flame, set before the ground's name so the two find room as one. */
+  const SEAL = [{ o: '#17110b', G: '#f0c868', g: '#b98f48', d: '#7a5a2c', k: '#1c1512', F: '#c8481e', Y: '#f0a04a', W: '#fff0c4' }, '...ooooo...', '..oGGGGGo..', '.oGkkFkkgo.', 'oGkkFFkkkgo', 'oGkkFYFkkgo', 'oGkFYYFFkgo', 'oGkFYWYFkgo', 'ogkkFWFkkdo', '.ogkkkkkdo.', '..oggdddo..', '...oodoo...', '....odo....', '.....o.....'];
+  function seal() {
+    const [ink, ...rows] = SEAL, c = canvas(11, 13), x = c.getContext('2d'); rows.forEach((s, j) => [...s].forEach((ch, i) => { if (ink[ch]) { x.fillStyle = ink[ch]; x.fillRect(i, j, 1, 1); } })); c.className = 'seal'; return c;
+  }
+  /** The legend's mark for a state, drawn as the map draws it: 'seen', 'unseen', 'above', 'next' or 'crowned'. */
   function key(kind) {
+    if (kind === 'crowned') { const c = seal(); c.className = 'wm-key'; c.style.width = '11px'; c.style.height = '13px'; return c; }
     if (kind === 'next') { const c = flag(); c.className = 'wm-key'; c.style.width = '13px'; c.style.height = '17px'; return c; }
     const c = canvas(kind === 'above' ? 18 : 14, 14), x = c.getContext('2d'); x.fillStyle = '#cbb78c'; x.fillRect(0, 0, c.width, 14);
     if (kind === 'above') { x.fillStyle = '#93301f'; ['........', '..#.....', '.#.#.##.', '.###.#.#', '.#.#.#.#', '.#.#.##.'].forEach((s, j) => [...s].forEach((ch, i) => { if (ch === '#') x.fillRect(i * 2, j * 2 + 1, 2, 2); })); }
@@ -122,12 +129,12 @@ const WM = (() => {
   function center() { const q = pinOf(S.o.pick), on = q && q.region === S.o.region, [x, y] = on ? at(S.L, q.p.x, q.p.y) : [S.L.W / 2, S.L.H / 2]; move(S.sheet.clientWidth / 2 - x * S.s, S.sheet.clientHeight / 2 - y * S.s); }
 
   function draw() {
-    const o = S.o, m = MAPS[o.region], s = S.s, L = S.L = lay(o.region, S.sheet.clientWidth, S.sheet.clientHeight), st = S; S.el.style.setProperty('--wm-s', s); S.el.classList.toggle('wm-far', s === 1); S.chart.innerHTML = ''; S.chart.style.width = L.W * s + 'px'; S.chart.style.height = L.H * s + 'px';
+    const o = S.o, m = MAPS[o.region], s = S.s, L = S.L = lay(o.region, S.sheet.clientWidth, S.sheet.clientHeight), st = S; S.el.style.setProperty('--wm-s', s); S.el.classList.toggle('wm-far', s === 1); S.el.classList.toggle('wm-large', L.z === 'n' || L.z === 'l'); S.chart.innerHTML = ''; S.chart.style.width = L.W * s + 'px'; S.chart.style.height = L.H * s + 'px';
     const k = o.region + L.z + L.W + 'x' + L.H; if (S.art && S.art.k === k) S.chart.append(S.art); else sheet(o.region, L.z).then((t) => { if (S !== st || st.L !== L) return; st.art = ground(L, t); st.art.k = k; st.chart.prepend(st.art); settle(); });
     S.chart.insertAdjacentHTML('beforeend', names(m, L, s));
     for (const p of m.pins.slice().sort((a, b) => a.y - b.y)) {
       if (o.show && !o.show(p.id)) continue; const [x, y] = at(L, p.x, p.y), b = el('button', 'wm-pin'); b.type = 'button'; b.dataset.id = p.id; b.style.left = x * s + 'px'; b.style.top = y * s + 'px';
-      const label = o.name(p.id); b.setAttribute('aria-label', label); b.append(ring(), el('span', 'hit'), el('span', 'n', label), flag()); S.chart.append(b);
+      const label = o.name(p.id); b.setAttribute('aria-label', label); b.append(ring(), el('span', 'hit'), el('span', 'n', label), flag()); if (o.crowned && o.crowned(p.id)) b.querySelector('.n').prepend(seal()); S.chart.append(b);
       if (o.tip && window.HK && HK.hover) HK.hover(b, () => S.o.tip(p.id));
     }
     state(); settle(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (S === st && st.L === L) settle(); });
@@ -163,7 +170,7 @@ const WM = (() => {
   }
   /** Change what is picked, planned or shown. A new region or pick brings the ground into view. */
   function update(o) {
-    const n = { ...S.o, ...o }, turned = n.region !== S.o.region || (o.show && [...S.chart.querySelectorAll('.wm-pin')].length !== MAPS[n.region].pins.filter((p) => o.show(p.id)).length), moved = n.pick !== S.o.pick; S.o = n; if (turned) draw(); else state(); if (turned || (moved && S.s > 1)) center();
+    const n = { ...S.o, ...o }, turned = n.region !== S.o.region || (o.show && [...S.chart.querySelectorAll('.wm-pin')].length !== MAPS[n.region].pins.filter((p) => o.show(p.id)).length), moved = n.pick !== S.o.pick, won = [...S.chart.querySelectorAll('.wm-pin')].some((b) => !!b.querySelector('.seal') !== !!(n.crowned && n.crowned(b.dataset.id))); S.o = n; if (turned || won) draw(); else state(); if (turned || (moved && S.s > 1)) center();
   }
-  return { MAPS, load, mount, update, key, place, ring, pinOf };
+  return { MAPS, load, mount, update, key, place, ring, seal, pinOf };
 })();

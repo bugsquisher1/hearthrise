@@ -93,7 +93,7 @@ function build(){$('tip')&&($('tip').style.display='none');const hud=$('hud');hu
  const ch=el('div');ch.id='chart';
  for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const t=el('span','tack');t.style[a?'right':'left']='6px';t.style[b?'bottom':'top']='6px';ch.appendChild(t)}
  wrap.append(rt,ch);C.appendChild(wrap);
- const lg=el('div',null,'<span class="seen"><i></i>Hunted</span><span class="unseen"><i></i>Not Yet Hunted</span><span class="above"><i></i>Above Your Level</span><span class="next"><i></i>Next Hunt</span>');lg.id='cleg';C.appendChild(lg);
+ const lg=el('div',null,'<span class="seen"><i></i>Hunted</span><span class="unseen"><i></i>Not Yet Hunted</span><span class="above"><i></i>Above Your Level</span><span class="next"><i></i>Next Hunt</span>'+(G.some(g=>g.rg===region&&reached(g))?'<span class="crowned"><i></i>Depth 20</span>':''));lg.id='cleg';C.appendChild(lg);
  const ps=el('div');ps.id='party';C.appendChild(ps);hud.appendChild(W.win);WM.mount(ch,mapState());for(const i of lg.querySelectorAll('i'))i.replaceWith(WM.key(i.parentNode.className));
  ledger();partyStrip();page();guideView();compareView()}
 /* the page ends on a whole row: what doesn't fit waits below, and an arrow says so. A grid is cut between its own rows, and a heading never ends the page */

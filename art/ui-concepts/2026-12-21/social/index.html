@@ -268,20 +268,48 @@ function banner(w,c){const [a,b,h]=c,cv=el('canvas');const W=w/2,H=25;cv.width=W
  r(4,3,1,19,'#050607');r(W-5,3,1,19,'#050607');r(0,0,W,4,'#050607');r(0,1,W,1,'#4a505a');r(0,2,W,1,'#2a2f36');r(1,0,3,4,'#8f7445');r(W-4,0,3,4,'#8f7445');for(let X=9;X<W-8;X+=18){r(X,0,3,5,'#050607');r(X+1,1,1,3,'#b59658')}
  return cv}
 /* the hall behind the party: dressed stone, a flagged floor, light in steps from the fire */
-function hall(lit){const c=el('canvas'),W=400,H=107;c.width=W;c.height=H;c.style.cssText='left:0;top:0;width:800px;height:214px';const x=c.getContext('2d'),r=(X,Y,w,h,k)=>{x.fillStyle=k;x.fillRect(X,Y,w,h)},rd=rng(5150),FL=74;
+function hall(){const c=el('canvas'),W=400,H=107;c.width=W;c.height=H;c.style.cssText='left:0;top:0;width:800px;height:214px';const x=c.getContext('2d'),r=(X,Y,w,h,k)=>{x.fillStyle=k;x.fillRect(X,Y,w,h)},rd=rng(5150),FL=74;
  r(0,0,W,H,'#0b0c0e');
  for(let row=0;row<8;row++){const y=row*10-4;let X=-Math.floor(rd()*20);while(X<W){const w=18+Math.floor(rd()*14),k=['#191c20','#1c1f23','#16191d','#1e2226'][Math.floor(rd()*4)];r(X,y,w-1,9,k);r(X,y,w-1,1,'#262a2f');r(X,y+8,w-1,1,'#101215');if(rd()<.25)r(X+3+Math.floor(rd()*(w-8)),y+3,3,1,'#121417');X+=w}}
  // skirting course, then flagstones with joints that run to the fire's vanishing point
  r(0,FL-7,W,7,'#2a2e33');r(0,FL-7,W,1,'#41474e');r(0,FL-2,W,2,'#08090a');for(let X=11;X<W;X+=34)r(X,FL-6,1,5,'#121417');
  r(0,FL,W,H-FL,'#3a3834');const Y0=[0,4,10,19,33],vx=200,vy=-40;
  for(let q=0;q<4;q++){const y0=FL+Y0[q],y1=FL+Y0[q+1];for(let y=y0;y<y1;y++){const z=(FL+33-vy)/(y-vy);for(let X=0;X<W;X++){const u=(X-vx)*z+4000+(q%2)*26,c=Math.floor(u/52),j=u-c*52,h=(c*7+q*13)%5;x.fillStyle=y===y1-1||j<1.4?'#141412':y===y0?'#55514a':['#3b3935','#36342f','#403d38','#393733','#33312d'][h];x.fillRect(X,y,1,1)}}}
- if(lit)for(const [rx,ry,a] of [[170,60,.05],[125,46,.06],[84,33,.08],[48,20,.1]]){x.fillStyle=`rgba(224,122,48,${a})`;for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(1-(y*y)/(ry*ry)));x.fillRect(200-w,84+y,w*2,1)}}
  return c}
-/* fire, from the Character screen */
-const FPAL=[null,'#2a100a','#4a170c','#7c2c14','#a8431a','#c8662e','#e08a3e','#f6a244','#ffbf66','#ffd994','#ffe9b8'];
-class Fire{constructor(w,h){this.w=w;this.h=h;this.g=new Float32Array(w*h);for(let i=0;i<60;i++)this.step()}
- step(){const{w,h,g}=this,b=(h-1)*w;for(let x=0;x<w;x++){const u=Math.abs((x+.5)/w-.5)*2;g[b+x]=u<.94?10*(1-u*u*.25)*(Math.random()<.9?1:.5):0}const cool=10/(h*.95);for(let y=0;y<h-1;y++)for(let x=0;x<w;x++){const sx=Math.min(w-1,Math.max(0,x+((Math.random()*3)|0)-1)),u=Math.abs((x+.5)/w-.5)*2;g[y*w+x]=Math.max(0,g[(y+1)*w+sx]-Math.random()*cool*2*(1+u*u*.9))}}
- draw(c){c.clearRect(0,0,this.w,this.h);for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const v=Math.round(this.g[y*this.w+x]);if(v>0){c.fillStyle=FPAL[v];c.fillRect(x,y,1,1)}}}}
+/* ══ fire ══ shaped flames in flat bands, grown from the approved HUD hearth (hud/index.html flameSet): every tongue has a body, a lean and a tip.
+   tongues: [[x, height, half width, phase]...]; each bends more toward its tip, and a lick breaks off the tall ones. */
+const HEAT=['#8a2c12','#c4481a','#e8792a','#f9a83e','#ffd873','#fff4cf'];
+function flames(x,base,tongues,f,k=1,hot=0){const at=new Map(),put=(X,Y,v)=>{const q=X+','+Y;if(v>(at.get(q)??-1))at.set(q,v)};
+ for(const [cx,h0,hw,p] of tongues){const w=f*.62+p*1.9,h=h0*(1+.13*Math.sin(w*1.3)+.06*Math.sin(w*2.9)),top=Math.round(h);
+  for(let u=0;u<=top;u++){const t=u/h,lean=(Math.sin(w-u*.24)*1.9-cx*.13)*t*t*k*1.5,half=hw*(t<.22?.78+t:Math.pow(Math.max(0,1-(t-.22)/.78),.72))+.2,c=cx+lean;
+   for(let X=Math.ceil(c-half);X<=c+half;X++){const d=Math.abs(X-c)/(half||1),v=(1-d*d)*(1.12-t*.98);put(X,u,v+hot)}}
+  if(h0>13){const a=(f+p*5)%14;if(a<7){const Y=top+1+a,X=Math.round(cx+Math.sin(w-Y*.24)*2.2*k);put(X,Y,.3-a*.03);put(X,Y+1,.12);if(a<4){put(X+1,Y,.12);put(X,Y-1,.34)}}}}
+ for(const [q,v] of at){const [X,u]=q.split(',').map(Number);x.fillStyle=HEAT[v<.13?0:v<.3?1:v<.5?2:v<.7?3:v<.9?4:5];x.fillRect(X,base-u,1,1)}}
+/* the camp fire, 40 x 44 at the heroes' own pixel: a ring of field stones, crossed logs, a coal bed, five flames */
+const STONES={back:[[8,34,3.4,2.4],[14,32,3.6,2.4],[21,31,3.8,2.4],[28,32,3.4,2.4],[33,34,3,2.4]],front:[[4,37,3.8,3],[35.5,37,3.8,3],[9.5,40,4.2,3],[30.5,40,4.4,3],[17,41,4.2,2.8],[24,41,3.8,2.8]]};
+function stone(r,[cx,cy,a,b],front){const e=(X,Y,g)=>((X-cx)/(a+g))**2+((Y-cy)/(b+g))**2<=1;for(let Y=Math.floor(cy-b-2);Y<=cy+b+2;Y++)for(let X=Math.floor(cx-a-2);X<=cx+a+2;X++){if(!e(X,Y,.9))continue;if(!e(X,Y,0)){r(X,Y,1,1,'#08070a');continue}const u=(Y-cy)/b,s=(20-X)*Math.sign(20-cx)/20,toward=(X-cx)/a*Math.sign(20-cx);
+  r(X,Y,1,1,front?(u<-.45?(toward>-.3?'#e8a05a':'#8d8a88'):u<.1?(toward>.35?'#a4714c':'#6b6e75'):u<.55?'#4b4e56':'#303239'):(u>.25?'#d98a48':u>-.3?'#8a6248':'#4b4a4e'))}}
+function campBack(){const c=el('canvas');c.width=40;c.height=44;const x=c.getContext('2d'),r=(X,Y,w,h,k)=>{x.fillStyle=k;x.fillRect(X,Y,w,h)};
+ STONES.back.forEach(q=>stone(r,q,false));
+ for(let Y=33;Y<=41;Y++){const w=Math.round(14*Math.sqrt(Math.max(0,1-((Y-37)/4.6)**2)));r(20-w,Y,w*2,1,Y<35?'#2a100a':'#3c150b')}return c}
+function log(r,x0,y0,x1,y1){const n=Math.abs(x1-x0);for(let i=0;i<=n;i++){const X=x0+Math.sign(x1-x0)*i,Y=Math.round(y0+(y1-y0)*i/n);r(X,Y,1,4,'#1d0c08')}for(let i=0;i<=n;i++){const X=x0+Math.sign(x1-x0)*i,Y=Math.round(y0+(y1-y0)*i/n),m=i/n;r(X,Y,1,1,m>.55?'#f0a04a':'#b9793f');r(X,Y+1,1,1,m>.7?'#c8662e':i%5===2?'#4a2f1c':'#7a4c2a');r(X,Y+2,1,1,m>.75?'#7c2c14':'#4a2f1c')}
+ const s=Math.sign(x1-x0);r(x0-s,y0-1,1,5,'#08070a');r(x0,y0,1,3,'#d9b27a');r(x0,y0+1,1,1,'#8f6238')}
+const CAMP=[[-7,12,3,1],[7,11,3,2.2],[-3.5,18,3.8,3.1],[4,17,3.6,4.4],[0,27,5.2,0]];let CBACK=null;
+function campPaint(x,f){const r=(X,Y,w,h,k)=>{x.fillStyle=k;x.fillRect(X,Y,w,h)};x.clearRect(0,0,40,44);if(!CBACK)CBACK=campBack();x.drawImage(CBACK,0,0);
+ x.save();x.translate(20,0);flames(x,37,CAMP,f);x.restore();
+ log(r,32,36,21,32);log(r,7,36,19,32);
+ x.save();x.translate(20,0);flames(x,38,[[-4,7,2.4,5],[3.5,8,2.6,2.7],[0,5,2.6,1.2]],f+3,1,.36);x.restore();
+ for(let i=0;i<22;i++){const X=9+i,g=(i*7+(f>>1)*((i%3)+1))%9;r(X,38+(i*5)%2,1,1,g<2?'#ffd873':g<4?'#f28a30':g<7?'#b8401a':'#5c1c0e')}
+ STONES.front.forEach(q=>stone(r,q,true));
+ for(let i=0;i<4;i++){const a=(f+i*6)%24;if(a>17)continue;const X=20+Math.round(Math.sin(i*2.4+a*.3)*(3+a*.35))+(i%2?3:-3),Y=22-a-i;if(Y>=0)r(X,Y,1,1,a<7?'#ffd873':a<13?'#e8792a':'#8a2c12')}}
+/* firelight on a hero: a warm rim on the side that faces the fire, fading into the body */
+function firelit(src,side,k){const w=src.width,h=src.height,c=el('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(src,0,0);const D=x.getImageData(0,0,w,h),d=D.data,S=new Uint8ClampedArray(d),A=(X,Y)=>X<0||X>=w?0:S[(Y*w+X)*4+3];
+ for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){const i=(Y*w+X)*4;if(S[i+3]<40)continue;const lum=S[i]+S[i+1]+S[i+2];let n=5;for(let j=1;j<5;j++)if(A(X+side*j,Y)<40){n=j;break}const low=Math.min(1,Math.max(0,(Y-14)/30)),dark=lum<60;let q=(n<=1?.5:n===2?.62:n===3?.36:n===4?.18:.07)*k*(.55+.45*low);if(dark)q*=n===1?.34:.08;
+  d[i]=S[i]+(255-S[i])*q;d[i+1]=S[i+1]+(150-S[i+1])*q;d[i+2]=S[i+2]+(58-S[i+2])*q}x.putImageData(D,0,0);return c}
+/* its light on the hall: strongest on the floor by the stones, climbing the wall behind, in dithered steps */
+function campLight(){const W=400,H=107,FL=74,c=el('canvas');c.width=W;c.height=H;c.style.cssText='left:0;top:0;width:800px;height:214px;z-index:0;mix-blend-mode:screen';const x=c.getContext('2d'),D=x.createImageData(W,H),B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const fl=y>=FL,dx=(X-200)/(fl?165:120),dy=(y-(fl?100:70))/(fl?60:66),v=Math.max(0,1-Math.sqrt(dx*dx+dy*dy)),q=Math.pow(v,1.7)*(fl?1:.62)*7,k=Math.floor(q+(B[(y%4)*4+X%4]+.5)/16)/7,i=(y*W+X)*4;D.data[i]=190*k;D.data[i+1]=92*k;D.data[i+2]=26*k;D.data[i+3]=255}
+ x.putImageData(D,0,0);return c}
 /* dyes: the rule of src/world/hero-dye.js */
 const DYES=['#2f2723','#6a6865','#e6dcbc','#8a6440','#a8743a','#5e1a1f','#c23a2a','#f2a03a','#e8c547','#6b7a38','#3d6234','#7ccf4a','#4f7a80','#2b4a6a','#4fa8e8','#5c6c7a'],KEYS={head:[255,0,0],body:[0,255,0],legs:[0,0,255],feet:[255,255,0]};
 function dyeRow(hex,v){const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),mx=Math.max(r,g,b)||1,k=(v/255)*(.4+.6*mx/255);return [r/mx*255*k,g/mx*255*k,b/mx*255*k]}
@@ -290,7 +318,8 @@ function frame(n,dir,f){const h=HERO[n],key=n+dir+f;if(FC2[key])return FC2[key];
  if(h.col&&masks[h.sh]){const m=el('canvas');m.width=m.height=sh.fw;const mx=m.getContext('2d');mx.drawImage(masks[h.sh],f*sh.fw,R.row*sh.fh,sh.fw,sh.fh,0,0,sh.fw,sh.fh);const M=mx.getImageData(0,0,sh.fw,sh.fh).data,D=x.getImageData(0,0,sh.fw,sh.fh);
   for(let i=0;i<M.length;i+=4){if(M[i+3]<128)continue;for(const k in KEYS){if(h.col[k]==null)continue;const q=KEYS[k];if(Math.abs(M[i]-q[0])+Math.abs(M[i+1]-q[1])+Math.abs(M[i+2]-q[2])<60){const o=dyeRow(DYES[h.col[k]],Math.max(D.data[i],D.data[i+1],D.data[i+2]));D.data[i]=o[0];D.data[i+1]=o[1];D.data[i+2]=o[2]}}}x.putImageData(D,0,0)}
  return FC2[key]=c}
-function figure(n,dir,scale,still){const c=el('canvas','hero'),sh=sheets[HERO[n].sh];c.width=c.height=sh.fw;c.style.width=c.style.height=sh.fw*scale+'px';const x=c.getContext('2d'),go=f=>{x.clearRect(0,0,sh.fw,sh.fh);x.drawImage(frame(n,dir,f),0,0)};go(0);if(!still){const off=Math.floor(Math.random()*4);TICK.push(t=>{if(t%3===0)go((t/3+off)|0)})}return c}
+const LIT={};
+function figure(n,dir,scale,still,glow){const c=el('canvas','hero'),sh=sheets[HERO[n].sh];c.width=c.height=sh.fw;c.style.width=c.style.height=sh.fw*scale+'px';const x=c.getContext('2d'),go=f=>{x.clearRect(0,0,sh.fw,sh.fh);let im=frame(n,dir,f);if(glow){f=f%4;const k=n+dir+f+glow;im=LIT[k]||(LIT[k]=firelit(im,glow>0?1:-1,Math.abs(glow)))}x.drawImage(im,0,0)};go(0);if(!still){const off=Math.floor(Math.random()*4);TICK.push(t=>{if(t%3===0)go((t/3+off)|0)})}return c}
 function face(n,px2){const c=el('canvas','face');c.width=c.height=16;const f=frame(n,'s',0),d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let top=0;s:for(let y=0;y<f.height;y++)for(let x=20;x<44;x++)if(d[(y*f.width+x)*4+3]>40){top=y;break s}c.getContext('2d').drawImage(f,24,Math.max(0,top-1),16,16,0,0,16,16);c.style.cssText=`left:6px;top:6px;width:${px2}px;height:${px2}px`;return c}
 let TICK=[],T=0;setInterval(()=>{T++;TICK.forEach(f=>f(T))},95);
 /* parchment and wax, the Hunts chart's recipe */
@@ -362,15 +391,15 @@ function party(){const nar=1,W=HK.window({title:'Party',w:904,h:664}),k=el('div'
    if(PT.hunt)[lv,di].forEach(b=>{if(b)b.classList.add('off')});add(f,lv,di)}
   if(isLead()&&!PT.hunt)f.append(HK.btn('Pick a Hunt',{sel:true,on:()=>{say('Opens Hunts.');render()}}))}
  k.appendChild(f);return W.win}
-function roster(k){const c=el('div');c.id='camp';c.appendChild(hall(true));
+function roster(k){const c=el('div');c.id='camp';c.appendChild(hall());
  // banners: one cloth for each player, over that player's seats
  const by=[];PT.seats.forEach((n,i)=>{const u=ownerOf(n),l=by[by.length-1];if(l&&l.u===u)l.n++;else by.push({u,i,n:1})});if(PT.fresh)by[0].n=4;let q=0;const cl={};
  for(const b of by){if(!(b.u in cl))cl[b.u]=b.u==='me'?'me':q++;const w=b.n*200-16,d=el('div','ban');d.style.left=b.i*200+8+'px';d.style.width=w+'px';d.append(banner(w,CLOTH[cl[b.u]]),el('span',null,b.u==='me'?'Your Heroes':b.u));if(b.u!=='me')d.oncontextmenu=e=>menu(e,b.u);c.appendChild(d)}
  // the fire
- const ring=el('canvas');ring.width=ring.height=32;ring.getContext('2d').drawImage(ART2.ring,0,0);ring.style.cssText='left:336px;top:86px;width:128px;height:128px;z-index:1';const fl=el('canvas');fl.width=26;fl.height=40;fl.style.cssText='left:374px;top:96px;width:52px;height:80px;z-index:2';const F=new Fire(26,40),fx=fl.getContext('2d');F.draw(fx);TICK.push(()=>{F.step();F.draw(fx)});c.append(ring,fl);
+ const gl=campLight(),fl=el('canvas'),fx=fl.getContext('2d');fl.width=40;fl.height=44;fl.id='fire';fl.style.cssText='left:320px;top:34px;width:160px;height:176px;z-index:2';campPaint(fx,0);TICK.push(t=>{campPaint(fx,t);gl.style.opacity=[1,.94,.88,.97,.9,1,.85,.93][(t>>1)%8]});c.append(gl,fl);
  for(let i=0;i<4;i++){const n=PT.seats[i],x=i*200+100+[-14,-22,22,14][i],dir=i<2?'se':'sw',g=n||(PT.fresh?OWN[i]:null);
-  const sh=el('canvas');sh.width=26;sh.height=7;const sx=sh.getContext('2d');for(let y=-3;y<=3;y++){const w=Math.round(12*Math.sqrt(1-y*y/12));sx.fillStyle='rgba(0,0,0,.45)';sx.fillRect(13-w,3+y,w*2,1)}sh.style.cssText=`left:${x-52}px;top:178px;width:104px;height:28px;z-index:1`;if(n)c.appendChild(sh);
-  if(g){const h=figure(g,dir,4,!n);if(!n)h.classList.add('ghost');else if(PT.st[n]==='offline'||homeNow(n))h.classList.add('dim');h.style.left=x-128+'px';h.style.top=194-58*4+'px';c.appendChild(h)}
+  const sh=el('canvas'),far=i%3===0;sh.width=30;sh.height=7;const sx=sh.getContext('2d');for(let y=-3;y<=3;y++){const w=Math.round((far?14:12)*Math.sqrt(1-y*y/12));sx.fillStyle='rgba(0,0,0,.55)';sx.fillRect(15-w,3+y,w*2,1)}sh.style.cssText=`left:${x-60+(i<2?-1:1)*(far?22:16)}px;top:180px;width:120px;height:28px;z-index:1`;if(n)c.appendChild(sh);
+  if(g){const h=figure(g,dir,4,!n,n?(i<2?1:-1)*(i%3?1:.6):0);if(!n)h.classList.add('ghost');else if(PT.st[n]==='offline'||homeNow(n))h.classList.add('dim');h.style.left=x-128+'px';h.style.top=194-58*4+'px';c.appendChild(h)}
   const hot=el('div','hot');hot.style.left=i*200+'px';if(n){hot.oncontextmenu=e=>menu(e,n);if(n===seatOn()&&PT.seats.length>1)hot.classList.add('on');hot.onclick=()=>{PT.sel=n;render()}}c.appendChild(hot)}
  k.appendChild(c);
  const st=el('div');st.id='seats';for(let i=0;i<4;i++)st.appendChild(seat(i));k.appendChild(st);
@@ -505,7 +534,7 @@ function cloth(tag){const W=80,H=138,c=el('canvas');c.width=W;c.height=H;const x
   ['...o...','...oo..','..oyo..','.oyyoo.','.oyWyo.','.oyWyo.','..ooo..'].forEach((q,j)=>[...q].forEach((k,i)=>{if(PAL[k])r(W/2-7+i*2,26+j*2,2,2,PAL[k])}))}
  r(0,2,W,5,'#050607');r(0,3,W,1,'#8d8f8c');r(0,4,W,2,'#4a505a');for(const X of [0,W-5]){r(X,0,5,9,'#050607');r(X+1,1,3,7,'#b59658');r(X+1,1,3,1,'#e6c986')}for(let X=12;X<W-10;X+=14){r(X,1,4,8,'#050607');r(X+1,2,2,6,'#b59658')}
  return c}
-function torch(host,x,y){const b=px(12,22,r=>{r(4,6,4,14,'#050607');r(5,6,2,13,'#6b5632');r(2,5,8,4,'#050607');r(3,6,6,2,'#8f7445');r(1,14,10,3,'#050607');r(2,15,8,1,'#4a505a')});const i=el('img');i.src=b;i.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:24px;height:44px;image-rendering:pixelated`;const f=el('canvas');f.width=10;f.height=16;f.style.cssText=`left:${x+2}px;top:${y-20}px;width:20px;height:32px;z-index:2`;const F=new Fire(10,16),q=f.getContext('2d');F.draw(q);TICK.push(()=>{F.step();F.draw(q)});host.append(i,f)}
+function torch(host,x,y){const b=px(12,22,r=>{r(4,6,4,14,'#050607');r(5,6,2,13,'#6b5632');r(2,5,8,4,'#050607');r(3,6,6,2,'#8f7445');r(1,14,10,3,'#050607');r(2,15,8,1,'#4a505a')});const i=el('img');i.src=b;i.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:24px;height:44px;image-rendering:pixelated`;const f=el('canvas'),q=f.getContext('2d'),o=x%7;f.width=16;f.height=24;f.style.cssText=`left:${x-4}px;top:${y-34}px;width:32px;height:48px;z-index:2`;const go=t=>{q.clearRect(0,0,16,24);q.save();q.translate(8,0);flames(q,22,[[-2,8,2.2,1],[2,9,2.2,2.4],[0,15,3.3,0]],t+o,.8);q.restore()};go(0);TICK.push(go);host.append(i,f)}
 /* one wall for the clan's cloth and the winners' steps */
 function wall(W,H,lights,floor){const c=el('canvas');c.width=W;c.height=H;c.style.cssText=`left:0;top:0;width:${W*2}px;height:${H*2}px`;const x=c.getContext('2d'),r=(X,Y,w,h,k)=>{x.fillStyle=k;x.fillRect(X,Y,w,h)},rd=rng(W*3+H);r(0,0,W,H,'#0b0c0e');
  for(let row=0;row*10-4<H;row++){const y=row*10-4;let X=-Math.floor(rd()*20);while(X<W){const w=18+Math.floor(rd()*14),k=['#191c20','#1c1f23','#16191d','#1e2226'][Math.floor(rd()*4)];r(X,y,w-1,9,k);r(X,y,w-1,1,'#262a2f');r(X,y+8,w-1,1,'#101215');X+=w}}
@@ -565,7 +594,7 @@ function scene(k){PT=SCEN[k]();ask=null;document.querySelectorAll('[data-s]').fo
 function peopleSet(k){people(k);document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===k));render()}
 function size(z){const s=$('stage');document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));if(z==='fit'){s.style.width='100vw';s.style.height='100vh';document.body.classList.remove('fix')}else{const [w,h]=z.split('x');s.style.width=w+'px';s.style.height=h+'px';document.body.classList.add('fix')}fit()}
 function fit(){const s=$('stage'),n=s.clientWidth<1860;s.classList.toggle('nar',n);if(n&&wins.length>1)wins=[wins[0]];render()}
-(async()=>{await HK.boot({art:'../'});pieces();ART2.ring=await load(ROOT+'art/world/morrow/mh_fire_ring.png');
+(async()=>{await HK.boot({art:'../'});pieces();
  const bg=await load(ROOT+'docs/design/ui-overhaul/img/bg-hearth.png');$('stage').style.backgroundImage=`url(${bg.src})`;
  [sheets.berserker,sheets.knight,sheets.dawnward,sheets.sweeps_coat,sheets.brute,sheets.druid,sheets.ranger,sheets.sorcerer,sheets.witch]=await Promise.all([sheet('art/world/heroes/outfit_berserker'),sheet('art/world/heroes/outfit_knight'),sheet('art/world/heroes/outfit_dawnward'),sheet('art/world/heroes/outfit_sweeps_coat'),sheet('art/world/heroes/outfit_brute'),sheet('art/world/farheroes/outfit_druid'),sheet('art/world/farheroes/outfit_ranger'),sheet('art/world/farheroes/outfit_sorcerer'),sheet('art/world/farheroes/outfit_witch')]);
  [masks.berserker,masks.knight,masks.dawnward,masks.sweeps_coat]=await Promise.all([load(ROOT+'art/world/hunt-masks/outfit_berserker_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_knight_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_dawnward_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_sweeps_coat_mask.png')]);

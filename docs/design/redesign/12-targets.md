@@ -2151,8 +2151,9 @@ No Careful or Steady four died. Bold read 0 to 1 deaths a cell, 0 to 3 before.
 |---|---|---|
 | Mage's Frost Lance, Hoarfrost (`rule-subjects.js`) | no mana gate (was 70%) | the gate held back the hero's strongest casts; off, +20% to +34% XP above the Sewer |
 | Starting style | tank Defensive, the rest Offensive | +14% to +20% on four grounds |
-| Monster Health (`MONSTER_FORMULA.REF.dps`) | not moved | the owner, 2026-12-22: "No Health increase". A trial at x1.24 kept the Mage four at the old pace and took 20% from every hero whose settings were already good |
+| Monster Health (`MONSTER_FORMULA.REF.dps`) | not moved (the Cellar's own dial below) | the owner, 2026-12-22: "No Health increase". A trial at x1.24 kept the Mage four at the old pace and took 20% from every hero whose settings were already good |
 | The Charwood | `floorStep` 15, `topStep` 150, `coinPm` 2000 (`1622`) | a four on the new defaults holds 50 to 66 there, where the old ones held 12 to 42; its hour pays 1.015 of the wage |
+| The Cellar `hpPm` | 380 (was 400) | the first hero is a tank and starts on Defensive, so Level 5 came at 0.087 h, over its 0.085 h; now 0.082 h, and Level 10 at 1.95 h (aim 2) |
 | The Slake `fadeSteps`, `topLevel` | 3, 65 | a lone Mage twenty Levels past the ground still read 1.01 of the hours table (GA-OUT); inside the band nothing moves |
 | `RISKS.bold.findPm`, `blowPm` | 1250, 1150 | the prize and its price |
 

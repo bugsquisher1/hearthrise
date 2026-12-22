@@ -1145,7 +1145,7 @@ const MUTANTS = [
   ['jobs: a quote\'s time names nothing (qa-mid-1211 a)', 'src/data/text/work.js', "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). Takes {hours}.',", "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). {hours}.',"],
   ['jobs: a short job\'s dot is a word that ends a line (qa-mid-1211 b)', 'src/shell/windows/work-jobs.js', '  return [short.head].concat(short.places.length ? [SEP_PART].concat(', "  return [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? [].concat("],
   /* QA pass 14 */
-  ['jobs: the real use an hour is not read', 'src/session/job-quotes.js', 'stock: stockOf(b.stock), use: useOf(b.use) }', 'stock: stockOf(b.stock), use: {} }'],
+  ['jobs: the real use an hour is not read', 'src/session/job-quotes.js', 'stock: stockOf(b.stock), use: useOf(b.use), work', 'stock: stockOf(b.stock), use: {}, work'],
   ['jobs: a bad rate is read', 'src/session/job-quotes.js', 'Number.isFinite(n) && n > 0 && n < 1e9', 'Number.isFinite(n)'],
   ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
   ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],
@@ -1168,7 +1168,7 @@ const MUTANTS = [
   ['jobs: the away card never reads the job\'s result', 'src/shell/alerts.js', "{ askPast(cs, a); askJob(cs, a); }", "{ askPast(cs, a); }"],
   ['jobs: a count beside a plain name', 'src/shell/windows/shop.js', "import { shopOf, bagOf,", "const oneOff = (n, id) => whole(n) + ' ' + itemName(id);\nimport { shopOf, bagOf,"],
   ['jobs: a refused start keeps the old quote', 'src/session/trade-intents.js', '    if (recipe && b.quote) replaceQuote(cs, recipe, b.quote);\n', ''],
-  ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at)', 'Math.max(0, ends - Date.now())'],
+  ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at) + rule : count(q.spent_ms)', 'Math.max(0, ends - Date.now()) + rule : count(q.spent_ms)'],
   ['jobs: the coach reads no trade XP', 'src/session/tutorial-sections.js', '    tradeXp: tradeXpOf(cs),\n', ''],
   ['jobs: a gathering trade opens the Weighhouse card', 'src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
   ['jobs: the coach rings no job', 'src/shell/launcher-coach.js', "typeof g.job !== 'string' ? [] : [inWin(", "true ? [] : [inWin("],

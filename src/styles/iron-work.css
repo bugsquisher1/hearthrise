@@ -8,7 +8,7 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 :root[data-ui="iron"] .wk { position: relative; flex: 0 1 auto; display: grid; grid-template-rows: calc(42 * var(--m-ap)) minmax(0, 1fr) auto; box-sizing: border-box; height: 760px; min-height: 0;
   color: var(--k-ink); font: 500 var(--t-body)/1.35 var(--f-ui); image-rendering: pixelated; }
-:root[data-ui="iron"] .wk [hidden] { display: none !important; }
+:root[data-ui="iron"] .wk.wk.wk [hidden][hidden] { display: none; }
 :root[data-ui="iron"] .wk :is(p, h3, h4) { margin: 0; }
 :root[data-ui="iron"] .wk .hh-icon, :root[data-ui="iron"] .wk .hh-std::before { image-rendering: pixelated; }
 

@@ -95,7 +95,7 @@ export const DETAILS = {
   s_rangeStrB: 'Siła dyst.',
   s_magicAtkB: 'Atak mag.',
   s_magicStrB: 'Siła mag.',
-  critB: 'Trafienie krytyczne',
+  critB: 'Szansa na trafienie krytyczne',
   s_critB: 'Kryt.',
   s_steadyPm: 'Red. obr.',
   s_hp: 'Zdrowie',

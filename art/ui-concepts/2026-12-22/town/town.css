@@ -242,3 +242,38 @@ canvas.pxc,img.pxi{image-rendering:pixelated;display:block}
 .ctx{z-index:45;white-space:nowrap}
 .cname span{white-space:pre}
 .qty .qown{align-self:center;justify-self:end;text-align:right;font:500 14px/18px 'Alegreya Sans',sans-serif;color:#b4ad9d;white-space:nowrap;padding-left:10px}.qown b{color:#efe6cf;font-weight:700}
+
+/* ── the House, second pass: labels only under the pointer or on the picked room, a way round the rooms, property preview ── */
+.home .room .nplate{opacity:0;transition:opacity .12s;pointer-events:none;z-index:3}.home .room:hover .nplate,.home .room.pick .nplate{opacity:1}
+.home .room:hover{box-shadow:inset 0 0 0 1px rgba(230,201,134,.5),inset 0 0 26px rgba(240,160,74,.14)}.home .room.pick{box-shadow:inset 0 0 0 1px #d8b46c,inset 0 0 26px rgba(240,160,74,.22)}
+.home .later{position:absolute;left:0;top:0;opacity:0;transition:opacity .16s;pointer-events:none}.home .later.on{opacity:1}
+.home .actor{cursor:pointer;z-index:2;clip-path:inset(0 22% 0 22%)}
+.home .hglow{position:absolute;pointer-events:none;background:radial-gradient(closest-side,rgba(255,170,80,.34),rgba(255,150,60,0));animation:hglow 2.3s steps(6) infinite alternate}@keyframes hglow{0%{opacity:.5}35%{opacity:.85}60%{opacity:.6}100%{opacity:1}}
+.home .wander{animation:wander 16s steps(40) infinite alternate}@keyframes wander{0%,18%{transform:translateX(0)}50%,64%{transform:translateX(38px)}100%{transform:translateX(-10px)}}
+@media (prefers-reduced-motion:reduce){.home .hglow,.home .wander{animation:none}}
+.pvsign{position:absolute;right:14px;top:12px;padding:8px 18px 10px;text-align:right;background:rgba(9,11,14,.78);box-shadow:0 0 0 2px #050607,0 0 0 3px #6b5632}.pvsign small{display:block;font:500 14px/16px 'Alegreya Sans',sans-serif;color:#cbc3b2}.pvsign b{font:700 26px/28px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:#ffe9b8}
+.hnav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;flex:none;margin-bottom:8px}.hn{height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#0d0f12;box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 3px #2c3036}.hn canvas{display:block}.hn:hover{box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 3px #8f7445}.hn.on{box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 4px #d8b46c,inset 0 0 16px rgba(224,138,62,.3)}.hn.lock canvas{filter:brightness(.4) saturate(.35)}
+.htop.prop{padding:4px 10px;gap:12px}.htop.prop>span{flex:1}.htop.prop b{font-size:28px}.htop.prop canvas{width:84px!important;height:84px!important;object-fit:contain}
+.pvs{display:flex;gap:4px}.pva{width:28px;height:34px;display:flex;align-items:center;justify-content:center;font:700 26px/1 'Alegreya Sans',sans-serif;padding-bottom:4px;box-sizing:border-box;color:#e6c986;cursor:pointer;background:#16181a;box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 3px #5e4a2c}.pva:hover{color:#fff0cf;box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 3px #d8b46c}.pva.off{opacity:.35;cursor:default}
+.mready{display:flex;gap:8px;flex-wrap:wrap}.mready span{display:flex;flex-direction:column;align-items:center}.mready small{font:500 13px/16px 'Alegreya Sans',sans-serif;color:#cbc3b2}
+.nxt{display:flex;align-items:center;justify-content:space-between;margin:-2px 0 2px}.nxt .pbtn{min-width:104px}
+.body .br.mat{padding-top:2px;padding-bottom:2px}
+
+/* ── the Farm, second pass ── */
+.bed .glint{position:absolute;width:10px;height:10px;background:linear-gradient(#ffe9b0,#ffe9b0) 4px 0/2px 10px no-repeat,linear-gradient(#ffe9b0,#ffe9b0) 0 4px/10px 2px no-repeat;opacity:0;animation:glint 3.6s steps(5) infinite;pointer-events:none}@keyframes glint{0%,70%{opacity:0}78%{opacity:.9}86%{opacity:.4}92%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bed .glint{animation:none;opacity:.6}}
+.bed.ghost .bd{padding:0 4px;font-size:13px}.bed.ghost.far .bd{opacity:0}.bed.ghost.far:hover .bd{opacity:1}
+.stat.why{align-items:flex-start}.stat.why b{font-weight:500;color:#cbc3b2;white-space:normal;text-align:right;max-width:230px}
+.short .htop.prop canvas{width:64px!important;height:64px!important}.short .top.htop{height:84px;min-height:0;padding:0 10px}.short .htop.prop b{font-size:26px;line-height:26px}.short .hn{height:42px}.nxt .pbtn{display:flex;justify-content:center}
+
+/* ── Havora, second pass ── */
+.fsign{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-width:236px;box-sizing:border-box;padding:8px 20px 9px;text-align:center;background:rgba(9,11,14,.86);box-shadow:0 0 0 2px #050607,0 0 0 4px #6b5632,0 0 0 5px #050607}.fsign b{display:block;font:700 23px/25px 'Alegreya Sans SC',sans-serif;letter-spacing:.03em;color:var(--fl)}.fsign span,.fsign em{display:block;font:500 15px/19px 'Alegreya Sans',sans-serif;color:#d8d0bf}.fsign em{color:#a59e90;font-variant-numeric:lining-nums tabular-nums}
+.pow{position:relative}.pow .ptag{font:700 12px/14px 'Alegreya Sans',sans-serif;font-style:normal;color:#ffd98f;margin-top:2px}.fdot{display:inline-block;width:8px;height:8px;margin-right:7px;box-shadow:0 0 0 2px #050607}.ago{color:#a59e90;font-weight:500;margin-left:6px}.fpips b{font:700 17px/18px 'Alegreya Sans',sans-serif;color:#ffd98f;align-self:center;margin-left:8px}
+.rsign{position:absolute;left:50%;transform:translateX(-50%);padding:9px 26px 10px;text-align:center;white-space:nowrap;background:var(--board) 0 0/128px 100%;image-rendering:pixelated;box-shadow:0 0 0 2px #050607,0 0 0 4px #8f7445,0 0 0 6px #050607,0 0 26px 6px rgba(240,160,74,.3);z-index:3}.rsign b{display:block;font:700 24px/27px 'Alegreya Sans SC',sans-serif;letter-spacing:.02em;color:#ffe9b8;text-shadow:0 2px 0 #1c1009}.rsign span{font:500 16px/19px 'Alegreya Sans',sans-serif;color:#ecdcb6;text-shadow:0 1px 0 #1c1009}
+.mug.up{animation:cheers 1.5s steps(5) infinite alternate}@keyframes cheers{0%,20%{transform:translateY(4px)}70%,100%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){.mug.up{animation:none}}
+.plq.brass{padding:9px 14px 10px;background:linear-gradient(#5b4522,#46351b);box-shadow:inset 0 0 0 2px #1c140a,inset 0 0 0 3px #a88a52,inset 0 0 0 5px #3b2c16}.plq.brass div{color:#ead9ae}.plq.brass b,.plq.brass em{color:#f0dfb4;text-shadow:0 -1px 0 #231808}.plq.brass i{color:#c4ab74}.plq.brass .rest{margin-top:5px;padding-top:5px;border-top:1px solid #8f7445}.plq.brass .rest b{font-weight:500}.plq.brass .me b,.plq.brass .me em{color:#ffe08c}
+.give.two{grid-template-columns:1fr 1.25fr!important}
+.scbtn{position:absolute!important;right:12px;top:12px;z-index:3;padding-left:16px!important;padding-right:16px!important}
+.plq.brass{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:22px}.plq.brass .rest{grid-column:1/3;grid-row:6}
+.flag:last-child b{font-size:14.5px;letter-spacing:0}
+.short .pow .ptag{display:none}.short .plq.brass{padding:6px 12px}.short .plq.brass div{line-height:18px}.short .plq.brass .rest{margin-top:2px;padding-top:2px}

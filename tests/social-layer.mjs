@@ -40,6 +40,9 @@
 //                 holds the next ask; joining anywhere ends the rest; an open clan, a fourth ask, a member's answer and a blocked asker are held off
 //   SL-CLAIM      a leader away 13 days is named to nobody and can't be replaced; an officer can at 14, a member at 28, a newcomer never; the old leader
 //                 stays as an officer, the chat says so in the client's words, and a leader back online for a minute keeps the clan
+//   SL-TRADE      THE TRADE CHANNEL (1639-trade-chat.sql, owner 2026-12-22): a line said in Trade reaches another player's history and one pushed batch
+//                 beside Global's, never pushed twice; the same press makes one line; a mute, a block and the send limit hold; each room is slowed by
+//                 its own lines alone; the line can be reported with Trade's lines around it, and the Game Master reads where it was said
 //   SL-LEDGER     D-5: an account in no clan, a removed member and anon read none of a clan's journal; its member reads all of it
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -572,6 +575,67 @@ const ARMS = {
     return bad;
   },
 
+  /* 1639-trade-chat.sql: Trade could be read and never written (hr_chat_send answered bad_channel) */
+  'SL-TRADE': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Seller', 24 * 30], [B, 'Probe Buyer', 24 * 30], [C, 'Probe Crowd', 24 * 30]]);
+    await pushTransport(db);
+    const fresh = () => db.query('delete from public.hr_rate_counters where user_id = any ($1::uuid[])', [[A, B, C]]);
+    const say = (uid, kind, body, key) => as(db, uid, 'select public.hr_chat_send(0, $1, $2, $3::uuid)', [kind, body, key || crypto.randomUUID()]);
+    const recent = async (uid) => (await as(db, uid, 'select public.hr_chat_recent(0)')) || {};
+    const reads = async (uid, body) => ((await recent(uid)).lines || []).filter((l) => l.body === body && l.channel === 'trade').length;
+    const key = crypto.randomUUID();
+    const first = await say(A, 'trade', 'zq selling a hoe', key);
+    if (!first || first.ok !== true || first.line.channel !== 'trade' || first.line.from_name !== 'Probe Seller') return ['a line said in Trade answered ' + JSON.stringify(first)];
+    const twice = await say(A, 'trade', 'zq selling a hoe', key);
+    if (!twice || twice.replayed !== true || twice.line.id !== first.line.id) bad.push('the same press answered ' + JSON.stringify(twice));
+    if ((await recent(B)).trade !== 'trade' || await reads(B, 'zq selling a hoe') !== 1) bad.push('another player does not read the line in Trade');
+    /* one batch for both rooms, each row naming its own; nothing pushed a line at a time */
+    await say(C, 'global', 'zq good evening');
+    await db.query(`update public.hr_chat_flush set flushed_to = now() - interval '1 minute' where channel = 'global'`);
+    await db.query('update public.hr_chat_global_rule set settle_s = 0');
+    await one(db, 'select public.hr_chat_global_flush()');
+    const pushed = (await db.query('select topic, event, payload from realtime.messages')).rows;
+    const rooms = pushed.flatMap((m) => m.payload.lines || [m.payload.line]).filter((l) => /^zq /.test(l.body)).map((l) => l.channel + ' ' + l.body).sort();
+    if (pushed.length !== 1 || pushed[0].topic !== 'chat:global' || pushed[0].event !== 'lines' || JSON.stringify(rooms) !== '["global zq good evening","trade zq selling a hoe"]') {
+      bad.push('the push was ' + JSON.stringify(pushed.map((m) => [m.topic, m.event])) + ' with ' + JSON.stringify(rooms)); }
+    /* a block hides the sender; the table too */
+    await db.query('insert into public.chat_blocks (blocker_id, blocked_id) values ($1, $2)', [C, A]);
+    if (await reads(C, 'zq selling a hoe') !== 0 || Number(await as(db, C, `select count(*) from public.chat_messages where channel = 'trade' and from_id = $1`, [A])) !== 0) bad.push('a blocked player\'s Trade line is read');
+    /* the report: Trade's lines around it, none of Global's; a Trade line nobody named wrote is not theirs */
+    const rep = (line, who) => as(db, B, `select public.hr_report_player(0, $1::uuid, 0, 'spam', 'chat', $2::uuid, null, gen_random_uuid())`, [who, line]);
+    const wrong = await rep(first.line.id, C);
+    if (!wrong || wrong.error !== 'no_player') bad.push('a Trade line filed against another player answered ' + JSON.stringify(wrong));
+    const filed = await rep(first.line.id, A);
+    const ev = await one(db, 'select evidence from public.hr_player_reports where reporter = $1 and line_id = $2', [B, first.line.id]);
+    if (!filed || filed.ok !== true || !ev || ev.channel !== 'trade' || !(ev.lines || []).some((l) => l.reported && l.body === 'zq selling a hoe') || (ev.lines || []).some((l) => l.body === 'zq good evening')) {
+      bad.push('reporting the Trade line answered ' + JSON.stringify(filed) + ' and copied ' + JSON.stringify(ev)); }
+    /* each room is slowed by its own lines: C fills one, A has just spoken in both */
+    const busy = Number(await one(db, 'select min(lines_per_min) from public.hr_chat_slow_mode'));
+    for (const [full, open] of [['trade', 'global'], ['global', 'trade']]) {
+      await db.query('delete from public.chat_messages where channel in (\'global\', \'trade\')');
+      await fresh();
+      await say(A, open, 'zq two');
+      await db.query(`insert into public.chat_messages (channel, from_id, from_name, body, from_slot) select $1::text, $2::uuid, 'x', 'zq busy ' || n, 0 from generate_series(1, $3::int) n`, [full, C, busy]);
+      const heard = await say(A, full, 'zq one');   // spoken only in the other room: nothing to wait for in this one
+      if (!heard || heard.ok !== true) bad.push('a first line in a busy ' + full + ' answered ' + JSON.stringify(heard) + ' after a line in ' + open);
+      const slowed = await say(A, full, 'zq three'), free = await say(A, open, 'zq four');
+      if (!slowed || slowed.error !== 'slow_mode' || !(slowed.wait_s >= 1)) bad.push('a second line in a busy ' + full + ' answered ' + JSON.stringify(slowed));
+      if (!free || free.ok !== true) bad.push('a busy ' + full + ' held a line in ' + open + ': ' + JSON.stringify(free));
+    }
+    /* the send limit is one for every room; a mute holds in Trade */
+    await db.query('delete from public.chat_messages where channel in (\'global\', \'trade\')');
+    await fresh();
+    const five = [];
+    for (let i = 0; i < 6; i++) five.push((await say(A, i % 2 ? 'trade' : 'global', 'zq ' + i)).error || 'ok');
+    if (five.join() !== 'ok,ok,ok,ok,ok,rate_limited') bad.push('six lines at once over two rooms answered ' + five.join());
+    await fresh();
+    await db.query(`insert into public.hr_chat_mutes (user_id, until) values ($1, now() + interval '1 hour')`, [A]);
+    const muted = await say(A, 'trade', 'zq hush');
+    if (!muted || muted.error !== 'muted') bad.push('a muted player\'s Trade line answered ' + JSON.stringify(muted));
+    return bad;
+  },
+
   'SL-STRIP': async (db) => {
     const bad = [];
     await players(db, [[A, 'Probe Strip', 24 * 30]]);
@@ -640,6 +704,15 @@ const MUTANTS = [
   { arm: 'SL-CLAIM', name: 'a newcomer takes a quiet clan', sql: () => planted('public.hr_clan_claim_state(uuid)', "'too_new'", 'null') },
   { arm: 'SL-CLAIM', name: 'a leader here is replaced', sql: () => planted('public.hr_clan_claim_state(uuid)', "'leader_active'", 'null') },
   { arm: 'SL-CLAIM', name: 'the clan is not told', sql: 'create or replace function public.hr_clan_notice(p_clan uuid, p_from text, p_body text) returns void language sql as $f$ select $f$' },
+  /* SL-TRADE (1639-trade-chat.sql): the bug itself, then each rule beside it */
+  { arm: 'SL-TRADE', name: 'Trade takes no line', sql: () => planted('public.hr_chat_send(integer,text,text,uuid)', "('global', 'trade', 'party', 'clan')", "('global', 'party', 'clan')") },
+  { arm: 'SL-TRADE', name: 'a Trade line is said in Global', sql: () => planted('public.hr_chat_send(integer,text,text,uuid)', 'v_channel := p_kind;', "v_channel := 'global';") },
+  { arm: 'SL-TRADE', name: 'Trade is slowed by Global\'s lines', sql: () => planted('public.hr_chat_send(integer,text,text,uuid)', "where m.channel = v_channel and m.created_at > now() - interval '1 minute'", "where m.channel = 'global' and m.created_at > now() - interval '1 minute'") },
+  { arm: 'SL-TRADE', name: 'a line in the other room starts the wait', sql: () => planted('public.hr_chat_send(integer,text,text,uuid)', 'where m.channel = v_channel and m.created_at > now() - make_interval', "where m.channel in ('global', 'trade') and m.created_at > now() - make_interval") },
+  { arm: 'SL-TRADE', name: 'the history leaves Trade out', sql: () => planted('public.hr_chat_recent(integer)', "m.channel = 'trade' and", 'false and') },
+  { arm: 'SL-TRADE', name: 'the batch leaves Trade out: a line waits for the next read', sql: () => planted('public.hr_chat_global_flush()', "m.channel in ('global', 'trade')", "m.channel = 'global'") },
+  { arm: 'SL-TRADE', name: 'a Trade line is pushed on its own too', sql: () => planted('public.hr_chat_topic(text)', "('global', 'system')", "('global', 'trade', 'system')") },
+  { arm: 'SL-TRADE', name: 'a Trade line can\'t be reported', sql: () => planted('public.hr_report_player(integer,uuid,integer,text,text,uuid,text,uuid)', "m.channel in ('global', 'trade')", "m.channel = 'global'") },
   { arm: 'SL-LEDGER', name: 'every role reads every clan\'s journal (part-d D-5)', sql: `drop policy if exists "clan_ledger readable by members" on public.clan_ledger;
       create policy "clan_ledger readable" on public.clan_ledger for select using (true); grant select on public.clan_ledger to anon` },
 ];

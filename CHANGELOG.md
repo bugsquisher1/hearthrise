@@ -5,6 +5,32 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.36 — 2026-12-22 (Caches and Wanted)
+
+**Hunting grounds drop caches.** A sealed cache comes home with your hunt. Open it in your Inventory and take one of the finds inside. A plan can open them for you.
+
+**Less junk in your bag.** Junk drops are gone from the drop tables. Their worth is now part of the coin each kill pays. Meats can be cooked, and five imbuements arrive earlier.
+
+**Wanted orders at the Weighhouse.** Post a Wanted for an item and it fills the moment someone lists one, even while you're away. The Weighhouse now opens at Level 5.
+
+**Give items to your other heroes.** Move a piece straight to another hero on your account.
+
+**Talent resets are free until Level 40.** Reset as often as you like before Level 40. From Level 40 the old price applies.
+
+**Stamina to keep is gone.** A hunt runs until your stamina runs out. The Hunt summary then points you to Work, which costs no stamina. Any Stamina to keep setting is cleared.
+
+**The ammo you pick is the ammo you shoot.** A new Ammo socket holds it, and cheaper arrows sell in bigger bundles.
+
+**Temper starts at Level 15.** Rank 1 now opens at Level 15 instead of 40.
+
+**Every Tower landing pays on its first clear.**
+
+**Practice items sell for 1 gp.**
+
+**Windows.** Esc and Close bring back the window that was open before. Keep several windows open is a setting on desktop.
+
+**Smaller fixes.** The level-up chime is quieter and plays when a Level rises. The knight swings the sword in every direction. The Book has a page on Level XP in a party. Download my data works for heroes in town again. The Talents tour is rewritten.
+
 ## v0.3.35 — 2026-12-20 (Better Finds)
 
 **Rares drop more often.** Expect about one every 8 hours you hunt, at any Depth.

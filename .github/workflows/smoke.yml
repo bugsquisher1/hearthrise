@@ -3693,6 +3693,12 @@ jobs:
         run: |
           node tests/rule-slots.mjs
           node tools/mutant-gate.mjs node tests/rule-slots.mjs --selftest
+      # tests/tally-daily.mjs
+      - name: Tally daily - Tamsin's board changes each day, pays one cache a day and is taken from on a hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-daily.mjs
+          node tools/mutant-gate.mjs node tests/tally-daily.mjs --selftest
       # tests/tally-hours.mjs
       - name: Tally hours - Tamsin's board says the hours a lone hero and a four really take
         if: ${{ !cancelled() }}

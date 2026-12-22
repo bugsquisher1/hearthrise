@@ -224,7 +224,17 @@ async function pure(base) {
     if (once !== 'She gives each of these once, for the first task you finish: Adept Hat.' || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
     const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · '),
       four = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }, { party: true }).join(' · ');
-    if (rats !== 'Level 1, about 3 m' || poachers !== 'Level 16, about 2 h' || four !== 'Level 16, about 30 m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
+    if (rats !== 'Level 1, about 3 m' || poachers !== 'Level 16, about 2 h' || four !== 'Level 16, about 25 m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
+  }
+
+  { // TW-22 (1555, 2026-12-22): a task counted for a four says a time to a party and none to a hero alone, a paid cache is in her words, and
+    // her board opens on the ground nearest the hero only while the server's daily board is on
+    const row = { task: 'bellstone_deserters', bandMin: 24 }, alone = M.TW.rowLevelParts(row).join(' · '), four = M.TW.rowLevelParts(row, { party: true }).join(' · ');
+    if (alone !== 'Level 24' || four !== 'Level 24, about 30 m') fails.push('TW-22 a four\'s task reads ' + JSON.stringify([alone, four]));
+    const pay = (cache) => M.TW.keeperSay(Object.assign({}, M.TS.tallyOf(characterOf({ tally: clone(TALLY) })), { held: [], paidToday: 1, recent: [{ claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', cache }] }), false, true, null, []);
+    if (pay('cache_mosslight_glade') !== "There you go, 4,900 gold, a Steel Helm and a Poacher's Sack. Want another task?" || pay(null) !== 'There you go, 4,900 gold and a Steel Helm. Want another?') fails.push('TW-22 her pay line reads ' + JSON.stringify([pay('cache_mosslight_glade'), pay(null)]));
+    const rows = [{ task: 'a', bandMin: 5 }, { task: 'b', bandMin: 24 }, { task: 'c', bandMin: 16 }], at = (on) => M.TW.foldBoard(rows, 16, on).near.map((r) => r.task).join('');
+    if (at(true) !== 'cab' || at(false) !== 'abc') fails.push('TW-22 the board\'s order reads ' + JSON.stringify([at(true), at(false)]));
   }
 
   { // TW-21 (critic 1, 2026-12-13): F8, her day's pay used up says "paid after reset" on every board row, on a done entry and in the HUD, as
@@ -285,6 +295,10 @@ const MUTANTS = [
   /* TW-15, TW-17: the once note's reader and the creature's head */
   ['sharedPieces reads pick.pick again (the 11-11 bug)', 'src/shell/windows/tally.js', "if (!r.pick || r.pick.kind !== 'piece') continue;", "if (!r.pick || r.pick.pick !== 'piece') continue;"],
   ['a creature with no head still gets a head path', 'src/shell/windows/tally.js', '  const src = headPathFor(monster);', "  const src = headPathFor(monster) || 'assets/icons-bundle/pixel/heads/' + monster + '.png';"],
+  /* TW-22: the daily board */
+  ['her pay line forgets the cache', 'src/shell/windows/tally.js', "paid.cache ? 'tally.say_paid_cache' : 'tally.say_paid'", "'tally.say_paid'"],
+  ['the board changes its order with the daily board off', 'src/shell/windows/tally.js', '  if (daily) open.sort(', '  open.sort('],
+  ['a hero alone reads a four\'s time', 'src/shell/windows/tally.js', "const time = four ? (o.party ? ", "const time = four ? (true ? "],
   /* TW-7: fail safe */
   ['the reader invents a tally', 'src/session/tally-sections.js', "  if (!isObj(raw)) return null;\n  const had", "  if (!isObj(raw)) raw = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [] };\n  const had"],
 ];

@@ -138,11 +138,13 @@ const SCENE=(()=>{
   [1,2,3].forEach(i=>inside(i,(r,t,W)=>{if(i===1&&!open(1))glow(r.x+12,t+12,44,'#e8b35a',.11);if(i===2)glow(r.e-6,r.f,28,g.mid,.18);if(i===3){glow(r.x+W*.55,r.f,42,g.deep,.20);glow(r.x+W*.6,r.f+2,20,g.deep,.18)}
    g.d(i,r,t,W);if(i===1&&!open(1))lamp(r.x+14,t+13);
    if(i===3){for(let k=0;k<7;k++){A(.10,()=>{P('#000',r.x-3+k,t-2,1,r.f-t+2);P('#000',r.e-k,t-2,1,r.f-t+2)})}}}));
+  /* the picture alone, for tools/make-depth-scenes.mjs: the game draws the coin and the creature over it */
+  const frame=()=>{P('#050607',0,0,w,1);P('#050607',0,h-1,w,1);P('#050607',0,0,1,h);P('#050607',w-1,0,1,h);return c};if(o.bare)return frame();
   /* what a kill pays, as a heap of coin */
   const heap=(X,f,n)=>{const q=['#7a5a22','#c08a2e','#e6b94e','#ffe08a'];let wd=n,y=f-1;for(;wd>0;y--){const X0=X-Math.floor(wd/2);for(let k=0;k<wd;k+=2)P(q[1+Math.floor(rnd()*2.9)],X0+k,y,Math.min(2,wd-k),1);P(q[0],X0+wd-1,y);wd-=wd>9?3:2}},pay=o.pay||[1,2,3];
   [1,2,3].forEach(i=>heap(R[i].e-(i===1?4:i===2?7:11),R[i].f,i===1?4:Math.min(21,Math.round(3+pay[i-1]*4.2))));
   if(o.sprite)[1,2,3].forEach(i=>{const r=R[i],s=rimmed(o.sprite,[null,'#0b0c0e',g.mid,g.deep][i]),mid=(r.x+step+r.e-(i===1?6:12))/2,X=Math.round(Math.max(r.x+3,mid-s.width/2)),Y=r.f-s.height+1;A(.45,()=>P('#000',X+3,r.f-1,s.width-6,2));const lo=Math.max(top(i)+2,Y),cut=lo-Y;x.drawImage(s,0,cut,s.width,s.height-cut,X,lo,s.width,s.height-cut)});
-  P('#050607',0,0,w,1);P('#050607',0,h-1,w,1);P('#050607',0,0,1,h);P('#050607',w-1,0,1,h);return c}
+  return frame()}
  return {scene,S};
 })();
 depthScene=SCENE.scene;

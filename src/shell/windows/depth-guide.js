@@ -24,7 +24,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { stanceName } from './company-pane.js';
 import { linesOf, landing, entryBonus, kitExample } from '../depth-math.js';
 import { ROWS, times, ofDepths, featuredSprite, depthTip, tipCard, tipRow, barHtml, mountBar, modeBest } from './depth-bits.js';
-import { drawScene, drawSpread, drawCurve, drawLines, columnTop, lineX, segAt } from './depth-scene.js';
+import { drawScene, sceneFit, drawSpread, drawCurve, drawLines, columnTop, lineX, segAt } from './depth-scene.js';
 import { showHtml, hideTip } from './item-tip.js';
 
 const LEAVES = Object.freeze([['rewards', 'depth.tab_rewards'], ['moves', 'depth.tab_moves'], ['records', 'depth.tab_records']]);
@@ -75,10 +75,12 @@ export function patchGuide(root, ctx, sc, v) {
 const partyWords = (f) => { const lo = Math.min(...f.levels), hi = Math.max(...f.levels), n = f.levels.length; return t(n === 1 ? 'depth.for_one' : lo === hi ? 'depth.for_same' : 'depth.for_party', { n, lo, hi }); };
 
 function rewardsLeaf(L, R, o) {
-  const { f } = o.v, px = o.big ? 3 : 2, art = Math.max(68, Math.min(o.big ? 230 : 120, Math.floor((o.h - (o.h > 620 ? 345 : 268)) / 2))) * 2, three = [1, 10, f.of];
+  const { f } = o.v, art = Math.max(68, Math.min(o.big ? 230 : 120, Math.floor((o.h - (o.h > 620 ? 345 : 268)) / 2))) * 2, three = [1, 10, f.of];
   L.innerHTML = head(t('depth.head'), o.v.r.name) + para(t('depth.about', { of: f.of })) + '<canvas class="dg-scene" role="img" aria-label="' + esc(t('depth.scene_aria', { ground: o.v.r.name, of: f.of })) + '"></canvas>'
     + table([[[''], ...three.map((d) => [t('depth.at', { n: d })])], ...ROWS.map(([label, k]) => [[t(label)], ...three.map((d, i) => [times(f.factors[k][d - 1]), i < 2 ? '' : k === 'pack' ? 'is-foe' : 'is-good'])])], 'is-three') + para(partyWords(f), 'dg-fine');
-  drawScene(L.querySelector('.dg-scene'), Math.floor(o.w / px), Math.floor(art / px), { hunt: o.hunt, left: Math.round(o.w / px * 0.25), sprite: o.sprite, pay: three.map((d) => f.factors.loot[d - 1]) }, px);
+  const cv = L.querySelector('.dg-scene');
+  drawScene(cv, sceneFit(o.w, art, o.big ? [2, 3] : [2]), { hunt: o.hunt, sprite: o.sprite, pay: three.map((d) => f.factors.loot[d - 1]), then: () => o.ctx.refresh('hunts') });
+  L.querySelector('.is-three').style.width = cv.style.width;
   compare(R, o);
 }
 

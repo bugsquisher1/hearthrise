@@ -146,8 +146,15 @@ export function flagArt(doc, name = 'hmap-flag') { const { cv, P } = sheet(doc, 
 
 /* Depth 20 Reached: a gold seal round a flame */
 const SEAL = Object.freeze(['...ooooo...', '..oGGGGGo..', '.oGkkFkkgo.', 'oGkkFFkkkgo', 'oGkkFYFkkgo', 'oGkFYYFFkgo', 'oGkFYWYFkgo', 'ogkkFWFkkdo', '.ogkkkkkdo.', '..oggdddo..', '...oodoo...', '....odo....', '.....o.....']);
+/* the same seal before it is earned: cold iron, no flame */
+const SEAL_COLD = Object.freeze({ o: 'k-void', G: 'k-mk-iron-4', g: 'k-mk-slab-3', d: 'k-mk-shade-3', k: 'k-mk-front-lo', F: 'k-body', Y: 'k-body', W: 'k-body' });
 const SEAL_INK = Object.freeze({ o: 'k-mk-plate-ink', G: 'k-mk-coin-4', g: 'k-bronze', d: 'm-bronze-1', k: 'k-mk-shade-pan', F: 'k-hp-0', Y: 'k-ember-3', W: 'k-mk-glint' });
 export function sealArt(doc, name = 'hmap-seal') { const { cv, P } = sheet(doc, 11, 13, name); pixels(P, SEAL, SEAL_INK); return cv; }
+/** The seal stamped with another canvas's pen at x, y: lit or cold, with an edge of `frame` (a token) round it. */
+export function stampSeal(P, x, y, lit, frame = null) {
+  if (frame) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) pixels(P, SEAL, Object.fromEntries(Object.keys(SEAL_INK).map((c) => [c, frame])), x + dx, y + dy);
+  pixels(P, SEAL, lit ? SEAL_INK : SEAL_COLD, x, y);
+}
 
 /* ── THE LEGEND ── */
 const TREE = Object.freeze(['', '', '....ooooo...', '...ollllmo..', '..ollllmmmo.', '.olllmmmmmmo', '.ollmmmmmmmo', '..ommmmmmmo.', '...ooomooo..', '.....oo.....', '.....oo.....', '.....oo.....', '....oooo....']);

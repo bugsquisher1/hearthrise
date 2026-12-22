@@ -22,7 +22,7 @@ import { lazySheet } from '../lazy-sheet.js';
 import { takeGuide } from '../depth-door.js';
 import { readingAt } from '../depth-math.js';
 import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, depthTip, previewWords, hover, barHtml, endsHtml, mountBar, modeBest } from './depth-bits.js';
-import { drawScene, drawMark } from './depth-scene.js';
+import { drawScene, drawMark, sceneFit } from './depth-scene.js';
 import { riskTip } from './hunt-facts.js';
 
 export { modeBest };
@@ -67,6 +67,10 @@ export function patchDepth(root, ctx, sc, v) {
   if (GUIDE.body) GUIDE.body.patchGuide(root, ctx, sc, open ? { ...v, f, risk } : null);
 }
 
+/* how tall the ground's picture may stand, by the screen's height, and the page width from which its art px may take three */
+const BIG_PAGE = 640;
+const sceneRoom = (high) => (high < 900 ? 112 : high < 1000 ? 140 : high < 1200 ? 208 : 340);
+
 function patchSection(box, ctx, sc, hunt, f) {
   const first = !HELD.has(box);
   HELD.set(box, { f, sc, ctx });
@@ -76,11 +80,11 @@ function patchSection(box, ctx, sc, hunt, f) {
   if (wide < 80) return;
   /* in a hunt the bar stands at the party's Depth now; before one, at the Depth the next hunt starts at */
   const visited = f.last !== null, sel = sc.seen ? sc.seen.depth : 0, { own: at0, read } = readingAt(f, sel);
-  const short = ctx.doc.defaultView.innerHeight < 900, sprite = featuredSprite(ctx.doc, hunt, () => ctx.refresh('hunts'));
-  const cv = box.querySelector('.hd-scene'), tall = !short ? 70 : f.live && visited ? 64 : 48, sig = [hunt, wide, tall, f.levels.join(), !!sprite].join('|');
+  const sprite = featuredSprite(ctx.doc, hunt, () => ctx.refresh('hunts')), fit = sceneFit(box.clientWidth, sceneRoom(ctx.doc.defaultView.innerHeight), box.clientWidth >= BIG_PAGE ? [2, 3] : [2]);
+  const cv = box.querySelector('.hd-scene'), sig = [hunt, fit.size, fit.px, f.levels.join(), !!sprite].join('|');
   if (cv.getAttribute('data-sig') !== sig) {
     attr(cv, 'data-sig', sig);
-    drawScene(cv, wide, tall, { hunt, left: Math.min(59, Math.round(wide * 0.27)), sprite, pay: [1, 10, f.of].map((d) => f.factors.loot[d - 1]) });
+    drawScene(cv, fit, { hunt, sprite, pay: [1, 10, f.of].map((d) => f.factors.loot[d - 1]), then: () => { attr(cv, 'data-sig', null); ctx.refresh('hunts'); } });
   }
   attr(cv, 'aria-label', t('depth.scene_aria', { ground: ctx.doc.defaultView ? box.closest('.hw-hunt-detail').querySelector('.hw-hd-name').textContent : '', of: f.of }));
   const cell = (k, label, n) => {
@@ -108,7 +112,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   };
   say(0);
   const bar = box.querySelector('.dp-bar'), key = [wide, at0, f.deep, f.last, sel, visited, LANG()].join('|');
-  const o = { w: wide, start: at0, deep: f.deep || 0, last: f.last || 0, sel, at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))),
+  const o = { w: wide, start: at0, deep: f.deep || 0, last: f.last || 0, end: f.deep === f.of, sel, at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))),
     pick: (d) => { sc.seen = sc.seen && sc.seen.depth === d ? null : { hunt, depth: d }; patchSection(box, ctx, sc, hunt, f); } };
   if (bar.dpKey === key && bar.dpBar) { bar.dpBar.o = o; if (bar.dpBar.hover) say(bar.dpBar.hover); return; }
   bar.dpKey = key;

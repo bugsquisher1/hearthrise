@@ -174,7 +174,7 @@ declare
     /* the hall's works an account bought (1099-hall-work-buy.sql): paid with gold the wipe also clears; a wiped account's hall starts bare */
     'account_hall_works',
     /* the workbench tiers bought and the tools worn (1502-work-benches.sql): gold and work the wipe also clears */
-    'account_work_benches', 'account_work_tools',
+    'account_work_benches', 'account_work_tools', 'account_chest_names',
     /* each hero's weapon glows and the one it shows (1101-weapon-glow.sql): paid with gold the wipe also clears; both key on player_state,
        so they go in the same TRUNCATE */
     'hero_weapon_glows', 'hero_weapon_glow_pick',

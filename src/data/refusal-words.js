@@ -407,6 +407,7 @@ export const REFUSAL_WORDS = Object.freeze({
   pieces_dark: 'Not open yet',
   piece_worn: 'A hero is wearing it. Take it off first.',
   piece_escrowed: 'Listed for sale',
+  piece_stored: 'It\'s in Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
   not_sellable: 'The store does not buy this',
   sell_day_cap: 'No more sales to the store today',
   store_budget: 'Town goods limit reached today',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much
@@ -580,6 +581,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bag_empty: 'Bag empty',
   bag_short: 'Not enough left',
   bank_full: 'Storage full',
+  chest_full: 'Chest full',
   storage_full: 'Storage full',
   insufficient_bank: 'Not enough in Storage',
   /* The loot plan and Dispatch loot (2027-01-23-loot-dispatch.sql). */

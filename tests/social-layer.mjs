@@ -19,6 +19,8 @@
 //              table and is refused the clan channel
 //   SL-HIDDEN  THE CASTLE IS HIDDEN, NEVER DROPPED (X-04, T-12): every hidden call still exists, and the request role calling it is refused
 //   SL-STRIP   THE PRESENCE STRIP answers a ground nobody hunts with a total of 0 and no party, and refuses a malformed ground
+//   SL-LAST-ONLINE  WHEN A FRIEND WAS LAST ONLINE (1534-friend-last-online.sql): minutes, then hours, then days; nothing while online, nothing
+//              ever for one that hides, and a stranger is in no list
 //   SL-NUDGE   A FRIEND'S ASK REACHES THE OTHER SCREEN AT ONCE (1091-social-nudge.sql; audit 2026-11-29 P-09: it waited for the 30 s
 //              poll): an ask is one { t:'social' } on the asked account's inbox, never the asker's; the accept reaches the asker, never the
 //              account that answered; a removal reaches the removed friend; an account open in no client gets none
@@ -175,6 +177,26 @@ const ARMS = {
         if (!refused) bad.push('the request role ran ' + s.sig);
       }
     }
+    return bad;
+  },
+
+  /* 1534-friend-last-online.sql: when a friend was last online, never for one that hides, and never a stranger's */
+  'SL-LAST-ONLINE': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Asker', 24 * 30], [B, 'Probe Asked', 24 * 30], [C, 'Probe Stranger', 24 * 30]]);
+    await as(db, A, 'select public.hr_friend_request($1)', [B]);
+    await as(db, B, 'select public.hr_friend_answer($1, true)', [A]);
+    const seen = (uid, ago) => db.query('insert into public.social_presence (user_id, slot, seen_at) values ($1, 0, now() - $2::interval) on conflict (user_id) do update set seen_at = excluded.seen_at', [uid, ago]);
+    await seen(C, '2 hours');
+    const list = async () => (await as(db, A, 'select public.hr_social_state(0)')).friends;
+    for (const [ago, want] of [['10 seconds', undefined], ['5 minutes', 5], ['119 minutes', 60], ['47 hours', 1440]]) {
+      await seen(B, ago);
+      const f = await list();
+      if (f.length !== 1 || f[0].seen_min !== want || f[0].online !== (want === undefined)) bad.push('a friend open ' + ago + ' ago reads ' + JSON.stringify(f));
+    }
+    await db.query('update public.player_state set presence_quiet = true where user_id = $1', [B]);
+    const hid = (await list())[0];
+    if (hid.online !== false || 'seen_min' in hid) bad.push('a friend that hides says when it was last online: ' + JSON.stringify(hid));
     return bad;
   },
 
@@ -421,6 +443,9 @@ const MUTANTS = [
   { arm: 'SL-CLAN', name: 'every signed-in player reads every clan\'s lines', sql: `drop policy if exists "clan channel readable by members" on public.chat_messages;
       create policy "clan channel readable by members" on public.chat_messages for select using (channel like 'clan:%')` },
   { arm: 'SL-HIDDEN', name: 'a castle call is granted to the client', sql: 'grant execute on function public.clan_contribute(uuid, bigint, integer) to authenticated' },
+  { arm: 'SL-LAST-ONLINE', name: 'a friend that hides says when it was online', sql: () => planted('public.hr_social_state(integer)', "case when q.quiet then jsonb_build_object('online', false, 'doing', null)", "case when q.quiet then jsonb_build_object('online', false, 'doing', null, 'seen_min', 1)") },
+  { arm: 'SL-LAST-ONLINE', name: 'the minutes are said past an hour', sql: () => planted('public.hr_social_state(integer)', 'when a.m < 1440 then a.m / 60 * 60', 'when a.m < 1440 then a.m') },
+  { arm: 'SL-LAST-ONLINE', name: 'a friend online now says a time', sql: () => planted('public.hr_social_state(integer)', 'when sp.seen_at <= now() - c_online then', 'when sp.seen_at <= now() then') },
   /* SL-NUDGE (1091-social-nudge.sql): the bug itself, then each rule of the sender, planted into its own body */
   { arm: 'SL-NUDGE', name: 'an ask waits for the poll: no nudge on a request (P-09)', sql: 'drop trigger hr_social_nudge_request on public.friend_requests' },
   { arm: 'SL-NUDGE', name: 'a removal reaches nobody: no nudge on a friendship', sql: 'drop trigger hr_social_nudge_link on public.friend_links' },
@@ -457,6 +482,13 @@ const MUTANTS = [
   { arm: 'SL-LEDGER', name: 'every role reads every clan\'s journal (part-d D-5)', sql: `drop policy if exists "clan_ledger readable by members" on public.clan_ledger;
       create policy "clan_ledger readable" on public.clan_ledger for select using (true); grant select on public.clan_ledger to anon` },
 ];
+
+/* The replayed chain's own body, one line planted (a gone anchor raises: a harness, never a catch). */
+function planted(sig, find, repl) {
+  return `do $plant$ declare v text := pg_get_functiondef('${sig}'::regprocedure); begin
+    if position($a$${find}$a$ in v) = 0 then raise exception 'harness: the anchor in ${sig} is gone'; end if;
+    execute replace(v, $a$${find}$a$, $b$${repl}$b$); end $plant$`;
+}
 
 /* A body as 1129-clan-review-d.sql writes it, one line planted (a gone anchor plants a raise: a harness, never a catch). */
 function reviewBody(fn, find, repl) {

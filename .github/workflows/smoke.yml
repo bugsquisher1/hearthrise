@@ -7358,6 +7358,12 @@ jobs:
         run: |
           node tests/removed-by.mjs
           node tools/mutant-gate.mjs node tests/removed-by.mjs --mutate
+      # tests/storage-chests-apart.mjs
+      - name: Storage chests apart - each chest holds its own kinds inside its size, a move keeps every count, a name is its account's alone (1540)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/storage-chests-apart.mjs
+          node tools/mutant-gate.mjs node tests/storage-chests-apart.mjs --mutate
       # tests/time-offer-card.mjs
       - name: Block offer card - shown when the server offers, buttons off until it answers, back a week on once the purse doubles
         if: ${{ !cancelled() }}

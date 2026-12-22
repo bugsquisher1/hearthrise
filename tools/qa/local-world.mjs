@@ -997,7 +997,7 @@ async function smoke({ shots, viewport, touch, site }) {
     const why = (await import('../../src/data/text/summary.js')).SUMMARY_TEXT.end_outgrown.replace('{level}', '5');
     step('the end card opens by itself: why, Recruit your party leads, the next ground beside it, no Hunt again',
       ended && /Level XP/.test(summary) && summary.includes(why) && !!nextId
-      && JSON.stringify(lead) === '["Recruit your party"]' && againOff,
+      && JSON.stringify(lead) === '["Recruit Party"]' && againOff,
       JSON.stringify({ againOff, lead, summary: summary.slice(0, 400) }));
     /* this walk goes on alone. Go on alone walks through town (back-in-town.js aloneWay, the designer's 2026-12-10 re-read): while the coach
        holds a town card the summary closes into town with that card up, and the player opens Hunts from the top bar as any town visit does;

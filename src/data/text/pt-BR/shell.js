@@ -98,7 +98,7 @@ export const SHELL = {
   and_2: '{x}, e {a}',
   windows: 'Janelas',
   dont_pick_up: 'Não pegar',
-  sell_kit_from_inventory: 'Itens do kit inicial são vendidos pelo Inventário',
+  sell_kit_from_inventory: 'Venda os itens do kit inicial pelo Inventário',
   dispatch_loot_works_in_town: 'Despachar espólios só funciona na cidade',
   loading_bag: 'Carregando a bolsa…',
   stacks: { one: '{n} pilha', other: '{n} pilhas' },

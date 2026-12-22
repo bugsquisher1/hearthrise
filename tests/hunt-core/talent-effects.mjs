@@ -8,7 +8,7 @@
 //   per-target-output   Second Wind near fall-back and not, Stone Wall on self and others, Front Circle by row, Tank's Ward on a tank
 //   bleed-strength      Deep Wounds, Bleed Out, Quick Rend: each Bleed stack ticks at its own strength
 //   crit-moments        Open Wounds on the Danger scale: the crit chance adds up to a moment, counted on the cooldowns
-//   status-strength     Pinning Frost +50% Chill, Slowing Frost's wind-up share, Weakening Sickness's Sapped, Cold Ground's patch
+//   status-strength     Quick Slam -25% Chill, Pinning Frost's Armor Break, Slowing Frost's wind-up share, Weakening Sickness's Sapped, Cold Ground's patch
 //   reactions           Cold Iron chills a melee attacker 2 s; Taunting Guard and Shield Priest on a taunt; Guarding Challenge casts out
 //                       of turn on a back-row hit; Echoing Challenge's reset on a taunt lost; Lifeline's free heal and its clock;
 //                       Draining Sickness heals the lowest; a reaction never sets off another
@@ -229,8 +229,10 @@ const cases = {
     };
     slam('long_frost');
     const base = M.SE.effectPm(m, 'slowPm');
+    slam('long_frost', 'quick_slam');
+    if (M.SE.effectPm(m, 'slowPm') !== Math.trunc((base * 750) / 1000)) return 'Quick Slam\'s Chill: ' + M.SE.effectPm(m, 'slowPm') + ' vs ' + base;
     slam('pinning_frost');
-    if (M.SE.effectPm(m, 'slowPm') !== Math.trunc((base * 1500) / 1000)) return 'Pinning Frost\'s Chill: ' + M.SE.effectPm(m, 'slowPm') + ' vs ' + base;
+    if (M.SE.effectPm(m, 'slowPm') !== base || M.SE.effectPm(m, 'armorPm') !== M.ST.STATUSES.armor_break.armorPm) return 'Pinning Frost: ' + JSON.stringify(m.statuses);
     slam('slowing_frost');
     if (M.SE.effectPm(m, 'slowPm') !== Math.trunc(base / 2) || M.SE.effectPm(m, 'windupSlowPm') !== base * 2) return 'Slowing Frost: attacks ' + M.SE.effectPm(m, 'slowPm') + ', wind-ups ' + M.SE.effectPm(m, 'windupSlowPm');
     slam('long_frost', 'cold_ground');
@@ -249,6 +251,31 @@ const cases = {
       ...road('green_sickness', 'lingering_sickness', 'weakening_sickness') }, 'restoration');
     M.abilities.castAbilities(i2, sc2(M, 10));
     if (M.SE.effectPm(mm, 'dealtPm') !== M.ST.STATUSES.sapped.dealtPm) return 'Weakening Sickness: ' + JSON.stringify(mm.statuses);
+    return null;
+  },
+  /* THE TWO THAT ONLY COST (2026-12-22: a stronger Sickness or Chill lands the same steps on the Danger scale): Single Dose hits one monster
+     twice as hard and comes back in 5 s; Hard Freeze silences each monster it hits, for its own 3 s whatever its Chill's time */
+  'one-dose-hard-freeze': (M) => {
+    const cast = (move, x1, disc, ways) => {
+      const g = healer(M, 1, 12, 3), ms = [E(M, 10, 0, 13, 3, 1, { hp: 90000, maxHp: 90000 }), E(M, 11, 0, 13, 4, 1, { hp: 90000, maxHp: 90000 })];
+      const inst = fight(M, [g, ...ms]);
+      inst.heroes = { 1: entry(M, [move], 5) };
+      g.target = 10;
+      if (x1) grant(M, g, road(move, x1, null, ways), disc);
+      const sc = sc2(M, 10);
+      M.abilities.castAbilities(inst, sc);
+      return { inst, sc, g, ms, dmg: ms.map((m) => sum(sc.events.filter((e) => e.type === 'dmg' && e.t === m.id).map((e) => ({ amount: e.dmg ?? e.amount })))) };
+    };
+    const plain = cast('green_sickness', null, 'restoration'), one = cast('green_sickness', 'single_dose', 'restoration');
+    if (!(plain.dmg[0] > 0 && plain.dmg[1] > 0)) return 'the plain cast did not hit both: ' + plain.dmg;
+    if (one.dmg[1] !== 0 || !(one.dmg[0] >= 1.8 * plain.dmg[0])) return 'Single Dose dealt ' + one.dmg + ' against ' + plain.dmg;
+    if (plain.g.cds.green_sickness - one.g.cds.green_sickness !== 5000) return 'Single Dose waits ' + one.g.cds.green_sickness + ' against ' + plain.g.cds.green_sickness;
+    const hard = cast('hoarfrost', 'hard_freeze', 'destruction', true);
+    M.RX.drainReactions(hard.inst, hard.sc);
+    for (const m of hard.ms) {
+      const st = (m.statuses || []).find((q) => q.s === 'silenced');
+      if (!st || st.left !== M.ST.STATUSES.silenced.durationMs) return 'Hard Freeze left ' + JSON.stringify(m.statuses);
+    }
     return null;
   },
   /* A BLEED'S STRENGTH (statusPm on Rend and Gash): each stack ticks at its own, on and off the Danger scale, and a plain landing never
@@ -563,6 +590,8 @@ const mutants = [
   { name: 'no blow on the scale is ever a crit', case: 'crit-moments', edits: [[DM, 'r.dmg > 0 && (crit || critDue(inst, source))', 'r.dmg > 0 && crit']] },
   { name: 'every hero counts crits', case: 'crit-moments', edits: [[DM, " || !reactsOn(u, 'crit')) return false;", ') return false;']] },
   { name: 'a patch lays nothing', case: 'status-strength', edits: [[STS, '    for (const m of units) if (inPatch(unit, m, st, row.ground.r)) applyStatus(inst, m, laid, { u: unit.id, maxHit: 1, runeTier: 1 }, sc);', '']] },
+  { name: 'a one-target area hits everyone', case: 'one-dose-hard-freeze', edits: [[CT, "  if (!(row.fx && row.fx.pick === 'target')) return () => true;", '  return () => true;']] },
+  { name: 'a status reaction lays nothing', case: 'one-dose-hard-freeze', edits: [['src/data/talents.js', "react('hoarfrost_silence', 'hit',", "react('hoarfrost_silence', 'kill',"]] },
   { name: 'no second status', case: 'status-strength', edits: [[CT, '  if (!fx.also || m.alive !== true) return;', '  return;']] },
   { name: 'the first moment shuts the queue', case: 'reactions', edits: [['src/core/hunt/react-queue.js', '  if (!inst || inst.reacting || !reactsOn(u, on)) return;', '  if (!inst || inst.reacting || !reactsOn(u, on)) return;\n  inst.reacting = true;']] },
   { name: 'a reaction sets off another', case: 'reactions', edits: [['src/core/hunt/react-queue.js', '  if (!inst || inst.reacting || !reactsOn(u, on)) return;', '  if (!inst || !reactsOn(u, on)) return;']] },

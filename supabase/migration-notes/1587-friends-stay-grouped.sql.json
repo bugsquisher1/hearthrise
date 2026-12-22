@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-lpwjry, 2026-12-22; Security S-189): adds hr_party_seat_keep_of (30 days own, 48 hours beside a friend, ten minutes among strangers) and hr_party_lead_pass (the lead of a party in town goes from an account that is away to a seat that is here), both owner-only, and splices them into hr_hunt_party_sweep and hr_hunt_party_view (anchored, refused when a line moved). EDGE-ORDER: either (no edge change)."
+}

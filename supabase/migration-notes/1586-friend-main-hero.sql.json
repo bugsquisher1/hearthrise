@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-lpwjry, 2026-12-22; Security S-188): restates hr_social_slot (the account's first hero, never the one on screen) and hr_social_doing (another hero's hunt or job, named, where the first hero has none), both md5-pinned, and adds the trigger hr_presence_quiet_inherit on player_state (a hero recruited by an account whose heroes all hide starts hidden). PRIVACY: a second hero's name and hunt reach accepted friends and clan mates only, never a hidden hero's. EDGE-ORDER: either (no edge change)."
+}

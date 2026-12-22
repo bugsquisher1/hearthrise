@@ -2140,12 +2140,12 @@
   },
   "hr_live_event_types": {
    "class": "seeded",
-   "replay": 2,
+   "replay": 3,
    "note": "Generated catalogue (2027-03-22-live-events-catalogue.generated.sql from src/data/live-events.js, tools/gen-live-events.mjs --check): the live-event types, each with its switch, its one dial (xpPm or feePm), its range and its stacking rule. Empty, no event is ever live for anyone (the safe direction). Rebuilt from repo, never restored."
   },
   "hr_live_events": {
    "class": "seeded",
-   "replay": 2,
+   "replay": 5,
    "note": "Generated catalogue (2027-03-22-live-events-catalogue.generated.sql from src/data/live-events.js): the live events' schedule (first window, hours, repeat, until) and their System lines. A guard trigger holds each row's dial inside its type's range. Nothing is live unless its type's switch (hr_feature_switches) is on. Rebuilt from repo, never restored."
   },
   "hr_loot_rules": {

@@ -253,6 +253,16 @@ export const GEAR_ECONOMY = [
     tests: [['tests/flame-rules.mjs', 'FR-1 to FR-6: the table, both paths, the curve, the burn, the stoke rule, the top rank']], testReads: ['FLAME', 'FLAME_LEVELS', 'FLAME_FUEL'],
     perturb: NP('not-built', 'no roller reads luck until lane/drop-formula (wave 4); the switch inner_flame is off'),
     ev: 'STATED (21 section 1.2; fuelRef ASSUMED until F1)' }),
+  L('loot.ground-weekend', 'equipment', 'exception-intentional', 'A ground weekend: Rares come likelier on one ground', {
+    at: [at('src/data/live-events.js', "glade_weekend: Object.freeze({ type: 'ground_finds', pm: 1250"), at('src/data/live-events.js', "bellstone_weekend: Object.freeze({ type: 'ground_finds', pm: 1250"),
+      at('src/data/live-events.js', "warrens_weekend: Object.freeze({ type: 'ground_finds', pm: 1250"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250]),  // the Hearthrise\'s own floor')],
+    names: ['LIVE_EVENTS', 'LIVE_EVENT_TYPES'],
+    def: 'for 72 hours in every 28 days one ground\'s Rare, Very Rare, Signature and Rare band rolls x pm / 1000, read by each kill\'s own time (src/core/hunt-rewards.js findsOf); three grounds take turns, each back after 84 days. Pity is not sped up, so over long play a Rare comes about 14 to 15% likelier',
+    range: 'permille 1100..1250 (LIVE_EVENT_TYPES.ground_finds.range), never stacked, one ground at a time',
+    touches: 'how often a four on that ground finds a Rare; no coin, no XP, no other drop', out: [], f: [],
+    tests: [['tests/live-events.mjs', 'LE-FIND, LE-FINDS, LE-FINDSDB: the size, a four in play, the server settle']], testReads: ['ground_finds', 'liveFinds'],
+    perturb: NP('not-in-runs', 'no run schedules an event; the switch event_ground_finds is off'),
+    ev: 'MEASURED (tests/live-events.mjs LE-FIND: x1.14 over 8M kills with pity)' }),
   L('temper.steps', 'equipment', 'global', 'Temper on steps: ranks by Level, price in hours of wage, the re-seat', {
     at: [at('src/data/temper.js', '  rankEvery: 40,'), at('src/data/temper.js', '  firstAt: 15,'), at('src/data/temper.js', '  hoursPm: 3000,'), at('src/data/temper.js', '  kitSharePm: 500,'), at('src/data/temper.js', '  carryPm: 350,')],
     def: 'five ranks a gear slot, rank 1 open at Level firstAt (15, lane/temper-early) and rank r >= 2 at Level rankEvery x r, each +1 item Level on the slot inside the gear part (slot-weighted, a whole kit at 5 = 5 steps); a full slot costs hoursPm x 13 x slotPm / 1000 hours of wage at the worn item Level, rank r r/15 of it, kitSharePm in Temper Kits and the rest a fee; a new tier re-seats for carryPm of the ranks',

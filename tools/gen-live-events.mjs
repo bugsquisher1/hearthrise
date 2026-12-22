@@ -39,16 +39,18 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    The same full rewrite in the next forward file; no date, kind, size or schedule moves. */
 /* THE CALENDAR'S 28 DAY CYCLE (designer D-7, lane/c-social FB-12): the Hearthrise sized by the fire replaces the fortnightly bonus weekend,
    Mossback's world boss row is new (FB-13 reads it), Open Halls is retired, the XP range narrows to [1100, 1250], every row is an offset
-   from CALENDAR_ANCHOR, and the fire's rule joins the catalogue. */
-export const OUT_NAME = '1042-hearthrise-live-events-catalogue.generated.sql';
+   from CALENDAR_ANCHOR, and the fire's rule joins the catalogue (1042-hearthrise-live-events-catalogue, APPLIED). */
+/* THE GROUND WEEKENDS (MM-42, claude/project-thread-xxu6mg 2026-12-22): a third dial, findPm, one ground a row and never stacking; three
+   rows on the calendar's second weekend. The same full rewrite in the next forward file; no other row moves. */
+export const OUT_NAME = '1582-ground-weekends-live-events-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
-const DIALS = Object.freeze({ xpPm: 'grounds', feePm: 'calls' });
+const DIALS = Object.freeze({ xpPm: 'grounds', feePm: 'calls', findPm: 'ground' });
 /* A type with no dial opens something on its window (D-7's world_boss) and names the world. */
 const NO_DIAL_SCOPE = 'world';
-/* No event over +25% (27-5): an XP type's top, and the fire's top (floor + step x marks). */
+/* No event over +25% (27-5): an XP type's or a find type's top, and the fire's top (floor + step x marks). */
 const XP_CEILING_PM = 1250;
-const STACKS = Object.freeze(['add', 'min']);
+const STACKS = Object.freeze(['add', 'min', 'none']);
 /* THE COPY RULES the words are held to (player-text-plain-english): no semicolon, no dash, no colon-joined clause. */
 const COPY = [[/;/, 'a semicolon'], [/[–—]| - /, 'a dash'], [/:\s+[A-Za-z]/, 'a colon joining two clauses']];
 /* The longest a filled System line may run (chat_messages.body: 1 to 240), with the longest UTC time the announcer writes. */
@@ -57,7 +59,7 @@ const CHAT_MAX = 240;
 
 const sq = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 
-/** The two tables' rows from the data (D: { T: LIVE_EVENT_TYPES, E: LIVE_EVENTS, grounds: [ids], calls: [ids] }). */
+/** The two tables' rows from the data (D: { T: LIVE_EVENT_TYPES, E: LIVE_EVENTS, grounds: [ids], calls: [ids], groundNames: { id: name } }). */
 export function catalogueOf(D) {
   const types = [], events = [];
   for (const id of Object.keys(D.T).sort()) {
@@ -76,6 +78,9 @@ export function catalogueOf(D) {
     if (!Number.isInteger(lo) || !Number.isInteger(hi) || lo < 0 || lo > hi || hi > 10000) throw new Error(at + ': a range of ' + JSON.stringify(t.range));
     if (t.dial === 'xpPm' && (lo < 1000 || t.stack !== 'add')) throw new Error(at + ': an XP dial never starts under the row (1000) and adds');
     if (t.dial === 'xpPm' && hi > XP_CEILING_PM) throw new Error(at + ': an XP dial past +25% (27-5: no event over +25%)');
+    if (t.dial === 'findPm' && (lo < 1000 || t.stack !== 'none')) throw new Error(at + ': a find dial never starts under the row (1000) and never stacks');
+    if (t.dial === 'findPm' && hi > XP_CEILING_PM) throw new Error(at + ': a find dial past +25% (27-5: no event over +25%)');
+    if (t.dial !== 'findPm' && t.stack === 'none') throw new Error(at + ': only a find dial never stacks');
     if (t.dial === 'feePm' && (hi !== 1000 || t.stack !== 'min')) throw new Error(at + ': a fee dial never rises past the row\'s fee (1000) and the lowest wins');
     types.push({ id, switchId: t.switch, dial: t.dial, lo, hi, stack: t.stack, scopeKind: t.scope });
   }
@@ -109,9 +114,13 @@ export function catalogueOf(D) {
     const until = e.until === null ? null : Date.parse(e.until);
     if (e.until !== null && (typeof e.until !== 'string' || !/Z$/.test(e.until) || !Number.isFinite(until) || until < first)) throw new Error(at + ': until ' + e.until + ' is not a UTC instant at or after first');
     const scope = e.scope === 'world' ? ['world'] : Array.isArray(e.scope) ? e.scope.slice().sort() : null;
-    const known = t.scope === 'grounds' ? D.grounds : t.scope === 'calls' ? D.calls : [];
+    const known = t.scope === 'grounds' || t.scope === 'ground' ? D.grounds : t.scope === 'calls' ? D.calls : [];
     if (!scope || !scope.length || (scope[0] !== 'world' && !scope.every((s) => known.includes(s)))) throw new Error(at + ': a scope naming no ' + t.scope + ' (' + JSON.stringify(e.scope) + ')');
-    const w = e.words || {};
+    if (t.scope === 'ground' && (scope.length !== 1 || scope[0] === 'world')) throw new Error(at + ': a ground weekend names exactly one ground (' + JSON.stringify(e.scope) + ')');
+    /* {ground} IN THE WORDS is the row's one ground, by the name players read; the server's lines are stored filled. */
+    const place = t.scope === 'ground' ? D.groundNames[scope[0]] : null;
+    const w = Object.fromEntries(Object.entries(e.words || {}).map(([k, v]) => [k, place && typeof v === 'string' ? v.split('{ground}').join(place) : v]));
+    if (Object.values(w).some((v) => String(v).includes('{ground}'))) throw new Error(at + ': {ground} in the words of a row with no one ground');
     for (const k of ['name', 'start', 'end']) if (typeof w[k] !== 'string' || !w[k].trim()) throw new Error(at + ': no ' + k + ' words');
     for (const [k, v] of Object.entries(w)) for (const [re, what] of COPY) if (re.test(v)) throw new Error(at + ': the ' + k + ' words carry ' + what + ': ' + v);
     for (const k of ['start', 'end']) {
@@ -181,21 +190,23 @@ export function buildSql(c) {
 --   tests/live-events.mjs \`catalogue\`.
 --
 -- STATUS: supabase/migration-notes/${OUT_NAME}.json (each forward file of this generator is its own apply; the first was lane/c-live-events,
--- backend-architect, 2026-11-07; this one lane/c-social, FB-12, the designer's ruling D-7). The Coordinator applies (tools/apply-migration.mjs,
--- one file, never inside begin/commit). ON THE EA SECURITY LIST with 2027-03-22-live-events.sql and 1043-hearthrise.sql: a row here moves
--- Level XP (a ranked board).
+-- backend-architect, 2026-11-07; the second lane/c-social, FB-12, the designer's ruling D-7; this one the ground weekends, MM-42). The
+-- Coordinator applies (tools/apply-migration.mjs, one file, never inside begin/commit). ON THE EA SECURITY LIST with
+-- 2027-03-22-live-events.sql, 1043-hearthrise.sql and 1583-ground-weekends.sql: a row here moves Level XP (a ranked board) or how often a
+-- Rare drops.
 -- WHAT: three server-only catalogues, each rewritten whole. hr_live_event_types (${c.types.length} rows: one permille dial a type or none, its
 -- range, how two live rows combine, its scope's kind, the switch that arms it), hr_live_events (${c.events.length} rows: type, pm, sized_by,
 -- boss, scope, a first window, its hours, how often it comes back, until when, and the System lines the announcer writes at a window's start
--- and end) and hr_hearth_fire_rule (one row: what sizes the Hearthrise from the Great Hearth's fire). THE SHAPE MOVES ONCE, here: a type
--- may carry no dial (a world boss opens his room and moves no number), and an event may be sized by the fire (its pm is the floor; the
+-- and end) and hr_hearth_fire_rule (one row: what sizes the Hearthrise from the Great Hearth's fire). THE SHAPE: a find dial (findPm) scoped
+-- by one ground, which 1583-ground-weekends.sql alone reads (its switch, event_ground_finds, is that file's and starts off; until it is
+-- there hr_feature_on answers no); a type may carry no dial (a world boss opens his room and moves no number), and an event may be sized by the fire (its pm is the floor; the
 -- server reads the size at the lighting) or name its boss. A guard trigger holds every pm inside its type's range. No function, grant or
 -- client verb here beyond that trigger.
--- ORDER: after every file of this generator before it. 1043-hearthrise.sql reads the new columns and the fire rule.
+-- ORDER: after every file of this generator before it, and before 1583-ground-weekends.sql, which reads the find rows.
 -- Idempotent: the tables are made if absent, the shape's constraints dropped and re-made, every row rewritten whole, so a second apply is
 -- byte-identical. No begin/commit.
--- REVERSIBLE: re-apply 2027-05-07-open-halls-words-live-events-catalogue.generated.sql after dropping hr_live_events.sized_by and .boss,
--- the shape constraint and hr_hearth_fire_rule (1043-hearthrise.sql first: it reads them).
+-- REVERSIBLE: delete the find rows and their type, then re-apply 1042-hearthrise-live-events-catalogue.generated.sql (its shape has no find
+-- dial, so the rows go first).
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
@@ -231,7 +242,8 @@ create table if not exists public.hr_live_events (
   check (every_days is null or hours <= every_days * 24),
   check (until_at is null or until_at >= first_at)
 );
--- THE SHAPE (D-7): a type with no dial (no stack, the world, lo = hi = 1000), and an event sized by the fire or naming its boss.
+-- THE SHAPE (D-7): a type with no dial (no stack, the world, lo = hi = 1000), and an event sized by the fire or naming its boss. MM-42: a
+-- find dial (findPm) names one ground, never stacks and never passes +25%.
 alter table public.hr_live_event_types alter column dial drop not null;
 alter table public.hr_live_event_types alter column stack drop not null;
 alter table public.hr_live_event_types drop constraint if exists hr_live_event_types_dial_check;
@@ -240,6 +252,7 @@ alter table public.hr_live_event_types drop constraint if exists hr_live_event_t
 alter table public.hr_live_event_types drop constraint if exists hr_live_event_types_shape;
 alter table public.hr_live_event_types add constraint hr_live_event_types_shape check (
   (dial in ('xpPm', 'feePm') and stack in ('add', 'min') and scope_kind in ('grounds', 'calls'))
+  or (dial = 'findPm' and stack = 'none' and scope_kind = 'ground' and lo >= 1000 and hi <= ${XP_CEILING_PM})
   or (dial is null and stack is null and scope_kind = 'world' and lo = 1000 and hi = 1000));
 alter table public.hr_live_events add column if not exists sized_by text;
 alter table public.hr_live_events add column if not exists boss text;
@@ -347,8 +360,10 @@ export async function loadData(root) {
   const L = await import(u('src/data/live-events.js'));
   const H = await import(u('src/data/hearthrise.js'));
   const { OPEN_GROUNDS } = await import(u('src/data/hunt-grounds.js'));
+  const { HUNT_INDEX } = await import(u('src/data/hunts.js'));
   const { BOSS_CALLS } = await import(u('src/data/boss-calls.js'));
-  return { T: L.LIVE_EVENT_TYPES, E: L.LIVE_EVENTS, anchor: L.CALENDAR_ANCHOR, grounds: Object.keys(OPEN_GROUNDS), calls: Object.keys(BOSS_CALLS),
+  return { T: L.LIVE_EVENT_TYPES, E: L.LIVE_EVENTS, anchor: L.CALENDAR_ANCHOR, grounds: Object.keys(OPEN_GROUNDS),
+    groundNames: Object.fromEntries(Object.keys(OPEN_GROUNDS).map((g) => [g, (HUNT_INDEX[g] || {}).name])), calls: Object.keys(BOSS_CALLS),
     fire: { rule: H.HEARTHRISE_FIRE, refDay: H.FIRE_REFERENCE_DAY.fuel, perActiveDay: H.fuelPerActiveDay } };
 }
 
@@ -369,6 +384,12 @@ async function selftest() {
   expectThrow('an XP range past +25%', ty('xp_bonus', { range: [1100, 1300] }));
   expectThrow('a typed size past the range', ev('hearthrise', { pm: 1300 }));
   expectThrow('an XP dial that stacks by the lowest', ty('xp_bonus', { stack: 'min' }));
+  expectThrow('a find range past +25%', ty('ground_finds', { range: [1100, 1300] }));
+  expectThrow('a find dial that adds', ty('ground_finds', { stack: 'add' }));
+  expectThrow('a ground weekend for the world', ev('glade_weekend', { scope: 'world' }));
+  expectThrow('a ground weekend on two grounds', ev('glade_weekend', { scope: ['mosslight_glade', 'bellstone_cut'] }));
+  expectThrow('a ground weekend on a cycle that meets the Hearthrise', ev('glade_weekend', { everyDays: 63 }));
+  expectThrow('a ground named in the words of a row with none', ev('hearthrise', { words: { ...D.E.hearthrise.words, name: '{ground}' } }));
   expectThrow('a dial the server does not know', ty('xp_bonus', { dial: 'coinPm' }));
   expectThrow('a type with no dial that carries a range', ty('world_boss', { range: [1000, 1100] }));
   expectThrow('a world boss row that names no boss', ev('mossback', { boss: undefined }));

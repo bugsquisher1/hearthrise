@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 13735,
+  "replay_ms": 12561,
   "counts": {
-    "tracked_names": 1476,
-    "entries": 1273
+    "tracked_names": 1489,
+    "entries": 1286
   },
   "functions": [
     {
@@ -3610,6 +3610,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -6531,6 +6532,7 @@
       ],
       "touched_by": [
         "1056-danger-scale.sql",
+        "1562-world-boss.sql",
         "1612-boss-xp-bound.sql"
       ],
       "live": {
@@ -6540,12 +6542,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "6ec5f342a105e66d6e1a1fbb69456aa7",
-        "norm_len": 1841,
+        "md5": "08879b01a36ecdacdf23091206079826",
+        "norm_len": 1929,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1056-danger-scale.sql, 1612-boss-xp-bound.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1612-boss-xp-bound.sql."
+      "why": "STAGED for the v0.3.38 release by 1056-danger-scale.sql, 1562-world-boss.sql, 1612-boss-xp-bound.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1612-boss-xp-bound.sql."
     },
     {
       "sig": "hr_danger_end_stamp()",
@@ -6582,7 +6584,8 @@
         "1056-danger-scale.sql",
         "1057-danger-falls.sql",
         "1105-first-hunt-floor.sql",
-        "1117-boss-room-risk.sql"
+        "1117-boss-room-risk.sql",
+        "1562-world-boss.sql"
       ],
       "live": {
         "md5": "abae5bfc8ce86ede636eeed32e9ea186",
@@ -6591,11 +6594,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "abae5bfc8ce86ede636eeed32e9ea186",
-        "norm_len": 3749,
+        "md5": "e92e49112bf0e9adc63a58d797536eb3",
+        "norm_len": 4246,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1056-danger-scale.sql, 1057-danger-falls.sql, 1105-first-hunt-floor.sql, 1117-boss-room-risk.sql, 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1562-world-boss.sql."
     },
     {
       "sig": "hr_danger_hours_for(p_level integer)",
@@ -6618,6 +6622,7 @@
         "1333-bellstone-danger-catalogue.generated.sql",
         "1353-quick-cellar-danger-catalogue.generated.sql",
         "1431-junk-cut-danger-catalogue.generated.sql",
+        "1560-world-boss-danger-catalogue.generated.sql",
         "1602-wickstead-pay-danger-catalogue.generated.sql",
         "1607-ash-gardens-coin-danger-catalogue.generated.sql"
       ],
@@ -6657,6 +6662,7 @@
         "1333-bellstone-danger-catalogue.generated.sql",
         "1353-quick-cellar-danger-catalogue.generated.sql",
         "1431-junk-cut-danger-catalogue.generated.sql",
+        "1560-world-boss-danger-catalogue.generated.sql",
         "1602-wickstead-pay-danger-catalogue.generated.sql",
         "1607-ash-gardens-coin-danger-catalogue.generated.sql"
       ],
@@ -8101,6 +8107,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -8138,6 +8145,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -8175,6 +8183,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -8213,6 +8222,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -8274,6 +8284,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -8313,6 +8324,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -8375,6 +8387,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -8461,6 +8474,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -8571,6 +8585,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -8633,6 +8648,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -8670,6 +8686,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -10940,6 +10957,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -11361,6 +11379,7 @@
         "restate"
       ],
       "touched_by": [
+        "1562-world-boss.sql",
         "2026-10-21-hunt-sessions.sql",
         "2027-03-12-boss-call.sql",
         "2027-04-16-combat-training.sql",
@@ -11375,11 +11394,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5f741088d1c1c0ba67696b405b521316",
-        "norm_len": 3825,
+        "md5": "7de9040226d348c9d73914c30fb7328d",
+        "norm_len": 4239,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1562-world-boss.sql."
     },
     {
       "sig": "hr_hunt_after_freeze()",
@@ -11704,6 +11724,7 @@
         "1074-inner-flame-luck.sql",
         "1176-hunt-restock-storage.sql",
         "1536-best-with-the-end.sql",
+        "1562-world-boss.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-11-16-hunt-density-bounds.sql",
         "2026-12-11-hunt-deploy-no-forfeit.sql",
@@ -11722,12 +11743,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a5ba48d9213bcf925d6bc90d54842ae8",
-        "norm_len": 22489,
+        "md5": "7822d8d9b30e837f527fe939e901d3f2",
+        "norm_len": 22774,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1056-danger-scale.sql, 1071-trait-pieces.sql, 1074-inner-flame-luck.sql, 1176-hunt-restock-storage.sql, 1536-best-with-the-end.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1536-best-with-the-end.sql."
+      "why": "STAGED for the v0.3.38 release by 1056-danger-scale.sql, 1071-trait-pieces.sql, 1074-inner-flame-luck.sql, 1176-hunt-restock-storage.sql, 1536-best-with-the-end.sql, 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1562-world-boss.sql."
     },
     {
       "sig": "hr_hunt_apply_member(p_instance uuid, p_user uuid, p_slot integer, p_session uuid, p_intent uuid, p_delta jsonb, p_hunt jsonb, p_analyzer jsonb)",
@@ -12796,6 +12817,7 @@
         "1157-signature-drops.sql",
         "1369-party-guide.sql",
         "1583-ground-weekends.sql",
+        "1629-round-bonus.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-11-01-party-leader-density.sql",
         "2026-11-16-hunt-density-bounds.sql",
@@ -12818,12 +12840,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bd3d1ce4c9bae4006bcc535adc2ac6da",
-        "norm_len": 11331,
+        "md5": "0daec9d89f3dd75447a9bb1d1996f937",
+        "norm_len": 11602,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1005-lever-horizon.sql, 1025-own-heroes-apart.sql, 1046-settle-plans.sql, 1053-lever-gates.sql, 1056-danger-scale.sql, 1071-trait-pieces.sql, 1074-inner-flame-luck.sql, 1076-personal-loot.sql, 1077-worn-imbues.sql, 1117-boss-room-risk.sql, 1157-signature-drops.sql, 1369-party-guide.sql, 1583-ground-weekends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1583-ground-weekends.sql."
+      "why": "STAGED for the v0.3.38 release by 1005-lever-horizon.sql, 1025-own-heroes-apart.sql, 1046-settle-plans.sql, 1053-lever-gates.sql, 1056-danger-scale.sql, 1071-trait-pieces.sql, 1074-inner-flame-luck.sql, 1076-personal-loot.sql, 1077-worn-imbues.sql, 1117-boss-room-risk.sql, 1157-signature-drops.sql, 1369-party-guide.sql, 1583-ground-weekends.sql, 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1629-round-bonus.sql."
     },
     {
       "sig": "hr_hunt_instance_solo()",
@@ -15348,6 +15370,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -15385,6 +15408,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -15421,6 +15445,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -20171,6 +20196,7 @@
       "touched_by": [
         "1063-flame-temper.sql",
         "1071-tp-im-server.sql",
+        "1562-world-boss.sql",
         "2026-08-15-perk-channel.sql",
         "2026-08-16-artisan-progress-model.sql",
         "2026-08-20-companion-model.sql",
@@ -20186,11 +20212,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "1f77d7ea9f62aa565eda7f95f03df860",
-        "norm_len": 6440,
+        "md5": "7ddf9e7f554093cbddc88f24748dbaf4",
+        "norm_len": 6787,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1063-flame-temper.sql, 1071-tp-im-server.sql, 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1562-world-boss.sql."
     },
     {
       "sig": "hr_piece_auto_open(p_slot integer, p_on boolean)",
@@ -20633,6 +20660,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -20670,6 +20698,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -22252,6 +22281,25 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_round_windows(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone)",
+      "name": "hr_round_windows",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1629-round-bonus.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "5f35f18e6b7c585762fc8b0876ab83e2",
+        "norm_len": 751,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1629-round-bonus.sql."
     },
     {
       "sig": "hr_rpc_gate(p_bucket text)",
@@ -25253,6 +25301,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -25316,6 +25365,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -25353,6 +25403,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -25390,6 +25441,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -25451,6 +25503,7 @@
         "1402-hunt-drops-flame-temper-catalogue.generated.sql",
         "1432-junk-cut-flame-temper-catalogue.generated.sql",
         "1454-temper-early-flame-temper-catalogue.generated.sql",
+        "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql"
       ],
@@ -27587,6 +27640,7 @@
         "restate"
       ],
       "touched_by": [
+        "1629-round-bonus.sql",
         "2027-02-27-town-shows.sql"
       ],
       "live": {
@@ -27596,11 +27650,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "4389bbcd1c0d8913370e09c187142a61",
-        "norm_len": 7993,
+        "md5": "fb84265a07897dddb345245e80f6afb6",
+        "norm_len": 8673,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1629-round-bonus.sql."
     },
     {
       "sig": "hr_town_show_free_at(p_map text, p_sink text)",
@@ -27674,6 +27729,25 @@
       "agree": true
     },
     {
+      "sig": "hr_town_sink_price(p_user uuid, p_sink text, p_bought integer)",
+      "name": "hr_town_sink_price",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1629-round-bonus.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "e844861963d12a15d23e903b5a19178d",
+        "norm_len": 515,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1629-round-bonus.sql."
+    },
+    {
       "sig": "hr_town_sink_quote(p_user uuid, p_map text, p_sink text)",
       "name": "hr_town_sink_quote",
       "tracked_by": [
@@ -27681,6 +27755,7 @@
         "restate"
       ],
       "touched_by": [
+        "1629-round-bonus.sql",
         "2027-02-27-town-shows.sql"
       ],
       "live": {
@@ -27690,11 +27765,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7a2627a2b818389f83b9656de86309fe",
-        "norm_len": 898,
+        "md5": "6feebae9ca01d41e6a769a3a000b1776",
+        "norm_len": 977,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1629-round-bonus.sql."
     },
     {
       "sig": "hr_town_sinks_view(p_slot integer)",
@@ -27706,6 +27782,7 @@
       "touched_by": [
         "1535-hearth-offerings.sql",
         "1626-havora-remembers.sql",
+        "1629-round-bonus.sql",
         "2027-02-27-town-shows.sql"
       ],
       "live": {
@@ -27715,12 +27792,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5adc504b040de53b1ca76b4f9a292397",
-        "norm_len": 5041,
+        "md5": "c9be45fbc1fb90929eb465f47dc39cd9",
+        "norm_len": 5612,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1535-hearth-offerings.sql, 1626-havora-remembers.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1626-havora-remembers.sql."
+      "why": "STAGED for the v0.3.38 release by 1535-hearth-offerings.sql, 1626-havora-remembers.sql, 1629-round-bonus.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1629-round-bonus.sql."
     },
     {
       "sig": "hr_town_station_for(p_map text, p_kind text, p_id text)",
@@ -30739,6 +30816,215 @@
       },
       "agree": false,
       "why": "STAGED for the v0.3.37 release by 1502-work-benches.sql, 1523-work-tools.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1523-work-tools.sql."
+    },
+    {
+      "sig": "hr_world_boss_called(p_level integer)",
+      "name": "hr_world_boss_called",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "f9e445536716aa2b9fe9af745f00d404",
+        "norm_len": 305,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
+    },
+    {
+      "sig": "hr_world_boss_claim(p_slot integer, p_idem uuid)",
+      "name": "hr_world_boss_claim",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "dcf455db6e0208b0dbaad7fd1c93e056",
+        "norm_len": 5637,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
+    },
+    {
+      "sig": "hr_world_boss_claim_window()",
+      "name": "hr_world_boss_claim_window",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "9d98e554103258d69e98ddbf74b2eba8",
+        "norm_len": 313,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
+    },
+    {
+      "sig": "hr_world_boss_cloak_for(p_user uuid)",
+      "name": "hr_world_boss_cloak_for",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "bbf152adb4e8db09488d8f906160975d",
+        "norm_len": 904,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
+    },
+    {
+      "sig": "hr_world_boss_credit(p_world text, p_start_step integer, p_from timestamp with time zone, p_to timestamp with time zone, p_members jsonb)",
+      "name": "hr_world_boss_credit",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "fe4b9e6304b70a92badb563496369932",
+        "norm_len": 2168,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
+    },
+    {
+      "sig": "hr_world_boss_enter(p_slot integer, p_idem uuid)",
+      "name": "hr_world_boss_enter",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "90cceed6e9f0859921ba16562c854d2b",
+        "norm_len": 5231,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
+    },
+    {
+      "sig": "hr_world_boss_open(p_starts timestamp with time zone, p_ends timestamp with time zone, p_rehearsal boolean)",
+      "name": "hr_world_boss_open",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "bf71092452bb74407433302442707c7f",
+        "norm_len": 1931,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
+    },
+    {
+      "sig": "hr_world_boss_points(p_step integer, p_level integer)",
+      "name": "hr_world_boss_points",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "e339ac8bc461023248c501041ae16489",
+        "norm_len": 434,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
+    },
+    {
+      "sig": "hr_world_boss_tick()",
+      "name": "hr_world_boss_tick",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "b94278e2f598e8907510c4d99995964b",
+        "norm_len": 2974,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
+    },
+    {
+      "sig": "hr_world_boss_view(p_user uuid, p_slot integer)",
+      "name": "hr_world_boss_view",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "d18b6064b5e58e99e7cd60ddc1521b39",
+        "norm_len": 2292,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
+    },
+    {
+      "sig": "hr_world_boss_window(p_user uuid, p_at timestamp with time zone)",
+      "name": "hr_world_boss_window",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1562-world-boss.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "dd9fdfe5e89086c1dc75545d40df78a6",
+        "norm_len": 1262,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1562-world-boss.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1562-world-boss.sql."
     },
     {
       "sig": "hr_world_finds_of(p_limit integer)",

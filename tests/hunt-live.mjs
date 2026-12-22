@@ -209,6 +209,7 @@ async function load(base) {
     AC: await u(FN + '/accrual.js'),
     HS: await u(FN + '/hunt-settle.js'),
     LE: await u('src/hunt-view/live-engine.js'),
+    EV: await u('src/core/live-events.js'),
     HSD: await u('src/data/hunt-sessions.js'),
     DG: (await u('src/data/danger.js')).DANGER_GROUNDS,
     TL: await u('src/hunt-view/timeline.js'),
@@ -718,6 +719,30 @@ function rules(M) {
       'the leader earned ' + with_ + ' inside the window against ' + without + ' with none (want each kill x1.25 of its floor: ' + offDial.length + ' of ' + kw.length + ' off), the viewer ' + sum(xps, other, () => true) + ' against ' + sum(xpc, other, () => true));
     console.log('  LV-EVENT Cellar pair, +25% for the leader 20-100 s of 128 s: ' + r.verdicts.length + ' commits, ' + (r.verdicts.length - bad.length) + ' matched; '
       + xps.length + ' xp events, all the browser\'s; the leader ' + with_ + ' Level XP inside the window against ' + without + ' with none');
+  }
+
+  { // LV-ROUND: A TAVERN ROUND, VIEWED (owner 2026-12-22; 1629-round-bonus.sql). The peer's account bought party damage for 20-50 s of 64 s; the
+    // viewer's bought none. Every hero of the party hits 5% harder in those seconds, the server's commits (the hunt with the browser closed) and the
+    // browser's prediction alike, and exactly as before outside them. A second buyer in the party adds nothing.
+    const W = [T0 + 20000, T0 + 50000, 1050], HUNT = 'muster_barrows';
+    const party = (buyers) => [memberOf(M, 'rb0', 0, 'tank', 60), memberOf(M, 'rb1', 1, 'melee_dps', 60)].map((mi, i) => {
+      mi.huntId = HUNT; mi.hp = 1e9; mi.gold = 50000;
+      mi.hero = Object.assign({}, mi.hero, { lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 3 } : {}) }); if (buyers.includes(i)) mi.roundBonus = [W]; return mi;
+    });
+    const play = (buyers) => run(M, party(buyers), 64000, { server: { hunt: HUNT }, viewer: { user: 'rb1', slot: 0 } });
+    const r = play([0]), both = play([0, 1]), none = play([]);
+    const bad = r.verdicts.filter((x) => x.v !== 'match');
+    ok('LV-ROUND', r.verdicts.length >= 3 && bad.length === 0, bad.length + ' of ' + r.verdicts.length + ' commits did not match the prediction');
+    const all = (x) => x.verdicts.flatMap((v) => v.tl.hunt_events).map(ekey).join('\n');
+    ok('LV-ROUND', all(r) === all(both), 'a second buyer in the party changed the hunt');
+    const early = (x) => x.verdicts.flatMap((v) => v.tl.hunt_events).filter((e) => e.atMs < W[0]).map(ekey).join('\n');
+    ok('LV-ROUND', early(r) === early(none) && early(none).length > 0 && all(r) !== all(none), 'the hunt before the round was bought changed, or the round changed nothing');
+    /* THE WINDOW'S EDGES AND WHO STANDS: the hook itself, on the party handed in */
+    const hook = M.EV.partyDmgFor([{ mi: { key: 'a:0', w: [W] } }, { mi: { key: 'b:0', w: null } }], (s) => s.mi.w);
+    const at = (keys, ms) => hook(keys.map((key) => ({ key })), ms);
+    ok('LV-ROUND', at(['a:0', 'b:0'], W[0] - 1) === 1000 && at(['a:0', 'b:0'], W[0]) === 1050 && at(['b:0', 'a:0'], W[1] - 1) === 1050 && at(['a:0', 'b:0'], W[1]) === 1000
+      && at(['b:0'], W[0]) === 1000, 'the hours do not start and stop on their own instants, or cover a party the buyer has left');
+    console.log('  LV-ROUND Muster pair, +5% for the party 20-50 s of 64 s: ' + r.verdicts.length + ' commits, ' + (r.verdicts.length - bad.length) + ' matched; two buyers play as one');
   }
 
   { // LV-K: THE LEADER CHOOSES (Tyler 2026-10-20): the peer leader's pick is the pull, on the server and in the browser.
@@ -2408,6 +2433,9 @@ const MUTANTS = [
   ['the HUD ledger never counts the viewer\'s Level XP (LV-HUD)', 'src/hunt-view/hud-ledger.js', "lx: me && typeof me.levelGained === 'function' ? Math.floor(me.levelGained()) : last.lx", 'lx: last.lx', /^LV-HUD: the prediction between saves/],
   ['the HUD ledger counts no kill (LV-HUD)', 'src/hunt-view/hud-ledger.js', "      const row = ev.type === 'kill' && sim.units ? sim.units[ev.t] : null;", "      const row = null;", /^LV-HUD: the ledger counted no kill/],
   ['a party shell reaches nobody but its caster (LV-TANK)', 'src/core/hunt/abilities.js', "        if (!(a === u || dist2(a, u) <= row.radius * row.radius)) continue;\n", "        if (a !== u) continue;\n", /^LV-TANK: a tank beside a partner: browser closed: \d+ Shelters shelled/],
+  ['the browser drops the bought hours (LV-ROUND)', 'src/hunt-view/live-engine.js', 'dmgPmOf: rb ? partyDmgFor(sides, (sd) => rb[String(sd.mi.key)]) : null,', 'dmgPmOf: null,', /^LV-ROUND: \d+ of \d+ commits/],
+  ['the settle sets no party damage (LV-ROUND)', 'supabase/functions/hr-accrue/accrue-hunt.js', 'const dmgPmOf = partyDmgFor(sides, (sd) => sd.mi.roundBonus);', 'const dmgPmOf = null;', /^LV-ROUND: /],
+  ['a round covers a party its buyer has left (LV-ROUND)', 'src/core/live-events.js', 'live.has(String(m.key)) ? pmAt(live.get(String(m.key)), atMs) : 1000', 'pmAt([...live.values()][0], atMs)', /^LV-ROUND: the hours/],
   ['the browser drops the live event windows (LV-EVENT)', 'src/hunt-view/live-engine.js', 'xpMultOf: lx ? xpMultFor(sides, (sd) => lx[String(sd.mi.key)]) : null,', 'xpMultOf: null,', /^LV-EVENT: \d+ of the server's/],
   ['a kill reads its dial with no time (LV-EVENT)', 'src/core/hunt/xp-share.js', 'const m = f ? f(hero, sc.atMs) : 1;', 'const m = f ? f(hero) : 1;', /^LV-EVENT: (\d+ xp event|the leader earned)/],
   ['the start point drops the windows (LV-EVENT)', 'supabase/functions/hr-accrue/hunt-settle.js', '...(members.some((m) => m.liveXp) ?', '...(false ?', /^LV-EVENT: \d+ of the server's/],

@@ -219,6 +219,14 @@ const cases = {
     if (cut !== Math.min(tc, A.stepsOf(1000 / 950))) return 'a 5% steady cut is ' + cut + ' steps, not its slice\'s ' + Math.min(tc, A.stepsOf(1000 / 950));
     return null;
   },
+  round(M) {
+    /* A TAVERN ROUND (owner 2026-12-22): 5% of the blow, on top of a hero whose conditional steps are already at their cap; a heal and a monster's blow unmoved */
+    const A = M.amount, inst = instOn('steady', M), L0 = refL(M), ref = heroAt(L0, 1000 * gearL(M)), on = { ...ref, roundPm: 50 };
+    const hit = (source, target, c) => A.blowAmount(inst, { source, target, mean: 40000, el: 1000, rng: LOW, critMult: 1.5, ...c });
+    for (const c of [{}, { answerPm: 1200, el: 1500 }]) if (Math.abs(hit(on, rat, c) / hit(ref, rat, c) - 1.05) > 0.002) return 'a round is x' + hit(on, rat, c) / hit(ref, rat, c) + ' of a blow, not x1.05';
+    if (hit(rat, on) !== hit(rat, ref)) return 'a round moved a monster\'s blow at the hero';
+    return null;
+  },
   roll(M) {
     const A = M.amount, D = M.amountData, inst = instOn('steady', M), L0 = refL(M), ref = heroAt(L0, 1000 * gearL(M));
     const asked = [];
@@ -483,6 +491,7 @@ const mutants = [
   { name: 'a heal read on the ground\'s Level', case: 'scale', edits: [[A, ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L);', ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(refLevelOf(inst.ground));']] },
   { name: 'nearest is the lower step', case: 'exact', edits: [[A, '  const n = mult * mult <= ratioOf(lo) * ratioOf(hi) ? lo : hi;', '  const n = lo;']] },
   { name: 'no conditional ceiling', case: 'conditional', edits: [[A, 'const held = (n) => (n > CAP ? CAP : n);', 'const held = (n) => n;']] },
+  { name: 'a round is not read', case: 'round', edits: [[A, 'if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;', '']] },
   { name: 'crit and the answer share one cap', case: 'conditional', edits: [[A, "* (c.critMult - 1)))\n  + Math.max(0, held(", "* (c.critMult - 1))) * (c.answerPm ? 0 : 1)\n  + Math.max(0, held("]] },
   { name: 'bane adds nothing', case: 'conditional', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },
   { name: 'a crit reads its whole size, not its mean', case: 'conditional', edits: [[A, "stepsOf(1 + (int(u.critPm) / 1000) * (c.critMult - 1))", "stepsOf(c.critMult)"]] },

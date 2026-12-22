@@ -4,7 +4,7 @@
 // landscape lock. The button shows only where the browser has both. An iPhone has neither and keeps the plain line. A browser that has
 // them and refuses the lock is taken back out of full screen and loses the button, so it never stands there doing nothing.
 const doc = document, page = doc.documentElement, turn = window.screen.orientation;
-const button = /** @type {HTMLButtonElement | null} */ (doc.querySelector('.turn-phone-go'));
+const button = /** @type {HTMLButtonElement | null} */ (/** @type {unknown} */ (doc.querySelector('.turn-phone-go')));
 /* TypeScript's own list leaves lock() out (it is not in every browser) */
 const lock = turn && /** @type {{ lock?: (to: string) => Promise<void> }} */ (/** @type {unknown} */ (turn)).lock;
 
@@ -17,3 +17,5 @@ if (button && doc.fullscreenEnabled && typeof lock === 'function') {
     });
   });
 }
+
+export {};   // a module: load-shell.js import()s it

@@ -27,6 +27,13 @@ function quoteOf(q) {
   return Object.freeze({ n: int(q.n) || 0, perDay: int(q.per_day), price: int(q.price), seconds: int(q.seconds), bookS: int(q.book_s),
     bookedS: int(q.booked_s) || 0, last: word(q.last) });
 }
+/* A round's party damage (1629-round-bonus.sql): what it adds, the hours each round of the day adds, and how long the account's hours still run by the
+   server's own clock; null while its switch is off. */
+function bonusOf(b, nowMs) {
+  if (!isObj(b) || int(b.pm) === null || !Array.isArray(b.hours)) return null;
+  const until = int(b.until_ms);
+  return Object.freeze({ pm: b.pm, hours: Object.freeze(b.hours.map(int)), leftMs: until !== null && nowMs !== null ? Math.max(0, until - nowMs) : 0 });
+}
 function mineOf(m) {
   if (!isObj(m) || !word(m.show)) return null;
   return Object.freeze({ show: m.show, fromMs: int(m.from_ms), untilMs: int(m.until_ms), behind: word(m.behind) });
@@ -44,7 +51,7 @@ export function parseSinks(b) {
   if (!isObj(b) || b.ok !== true) return null;
   const powder = quoteOf(b.powder), round = quoteOf(b.round);
   if (!powder || !round) return null;
-  return Object.freeze({ hunting: b.hunting === true, level: int(b.level), powder, round, mine: isObj(b.powder) ? mineOf(b.powder.mine) : null, crier: crierOf(b.crier) });
+  return Object.freeze({ hunting: b.hunting === true, level: int(b.level), powder, round, bonus: bonusOf(b.round.bonus, int(b.now_ms)), mine: isObj(b.powder) ? mineOf(b.powder.mine) : null, crier: crierOf(b.crier) });
 }
 
 /** The window's read: { ok: true, sinks } or { ok: false, error }. */

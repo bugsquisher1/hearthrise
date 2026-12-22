@@ -39,3 +39,15 @@ export function xpMultFor(sides, windowsOf) {
 
 /** THE PER-HERO RARE FIND HOOK (hunt-rewards.js `ctx.findMultOf(hero, atMs)`): the same read over each member's ground weekend windows. */
 export const findMultFor = xpMultFor;
+
+/**
+ * A TAVERN ROUND'S PARTY DAMAGE HOOK (combat-sim.js `ctx.dmgPmOf(members, atMs)`; owner 2026-12-22; 1629-round-bonus.sql hr_round_windows): each
+ * member's windows are its own account's bought hours, and the largest one that holds `atMs` among the members handed in (the party standing at
+ * that instant) covers all of them, once: two buyers in one party are worth one. Permille of a hero's damage; 1000 with none. Null when no
+ * member has a window, so a party that bought nothing runs exactly as before.
+ */
+export function partyDmgFor(sides, windowsOf) {
+  const live = new Map((sides || []).map((s) => [String(s.mi.key), windowsOf(s)]).filter(([, w]) => Array.isArray(w) && w.length));
+  if (!live.size) return null;
+  return (members, atMs) => members.reduce((pm, m) => Math.max(pm, live.has(String(m.key)) ? pmAt(live.get(String(m.key)), atMs) : 1000), 1000);
+}

@@ -11,13 +11,15 @@
 //   SI-2  picking a ware sends nothing; Buy sends ONE purchase, of that ware, at the shown price, for the hero the comparison has lit
 //   SI-3  a gear sale asks first: Cancel sends nothing, the yes sends one sale of that piece; a plain stack sells at once, the amount picked and no more
 //   SI-4  a service that costs gold asks first with its price; Cancel sends nothing
+//   SI-6  the town's mounts: no shelf, tab or press without the server's `mounts` section; with it each is drawn at its price, an owned one is Owned and never sold
+//         again, Buy asks first, Cancel sends nothing, the yes sends ONE hr_mount_buy of that mount at the shown price, and the bought one reads Equipped
 //   SI-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
 //   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/services.js src/shell/windows/shop.js src/styles/iron-shop.css
+// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/services.js src/shell/windows/shop.js src/styles/iron-shop.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -51,6 +53,65 @@ const LOOK = (w) => {
   const fits = Array.from(root.querySelectorAll('.sp-fit')).map((f) => ({ said: f.querySelector('.sp-v').textContent, lit: f.getAttribute('aria-pressed') === 'true', seen: f.getBoundingClientRect().top + 16 <= v.bottom, slot: f.getAttribute('data-slot') }));
   return { fits, wares: root.querySelectorAll('.sp-ware').length, buy: !!buy && inWin(buy) && !buy.disabled, says: buy && buy.textContent, over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
 };
+
+const MOUNT_ROWS = [['bellstone_ram', 4000], ['mosslight_elk', 6000], ['hold_charger', 8000], ['war_bull', 10000]].map(([mount, price]) => ({ mount, price }));
+const mounted = (e) => { account(e); e.state.gold = 9000; e.mounts = { owned: ['bellstone_ram'], riding: null, mounts: MOUNT_ROWS }; };
+/* the mounts' shelf as a player sees it: each one's name and tag, and whether its picture has any px */
+const STABLE = (w) => Array.from(document.querySelectorAll(w + '.sp-ware[data-offer^="mount:"]')).map((b) => {
+  const c = b.querySelector('canvas'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  return { id: b.getAttribute('data-offer').slice(6), tag: b.querySelector('.sp-pt').textContent, drawn: px.some((v, i) => i % 4 === 3 && v > 0), edge: px.slice(0, 64 * 4).some((v, i) => i % 4 === 3 && v > 0) };
+});
+
+async function mountRules(open, shot, fails) {
+  {
+    const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account });
+    if (!up || !(await openShop(page))) fails.push('SI-6 CONTROL: the Shop did not open');
+    else if (await page.$(W + ':is([data-offer^="mount:"], [data-cat="mount"], canvas[data-mount])')) fails.push('SI-6 mounts are shown while the server sends none');
+    await ctx.close();
+  }
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    const at = ' at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, s, up } = await open({ viewport, before: iron, mutateEnv: mounted });
+    if (!up || !(await openShop(page))) { fails.push('SI-6 the Shop did not open' + at); await ctx.close(); continue; }
+    s.answer = { hr_mount_buy: (b) => { s.env.state.gold -= b.p_price; s.env.state.gold_v = (s.env.state.gold_v || 0) + 1; s.env.mounts = { owned: ['bellstone_ram', b.p_mount], riding: b.p_mount, mounts: MOUNT_ROWS }; return Object.assign(s.next(), { ok: true, charged: { gold: b.p_price } }); } };
+    const bought = () => sent(s, 'hr_mount_buy'), act = (a) => page.click(W + '.sp-counter [data-hs-act="' + a + '"]');
+    const foot = () => page.$eval(W + '.sp-foot', (e) => { const b = e.getBoundingClientRect(), w = e.closest('.hs-win').getBoundingClientRect(); return { says: e.textContent, seen: b.bottom <= w.bottom + 1, buy: !!e.querySelector('[data-hs-act="buy"]') }; });
+    await page.click(W + '[data-hs-act="cat"][data-cat="mount"]');
+    await page.waitForTimeout(700);
+    const shelf = await page.evaluate(STABLE, W);
+    await shot(page, 'shop-iron-mounts-' + viewport.width);
+    if (shelf.map((m) => m.id + ' ' + m.tag).join() !== 'bellstone_ram Owned,mosslight_elk 6,000 gp,hold_charger 8,000 gp,war_bull 10,000 gp' || shelf.some((m) => !m.drawn || m.edge)) fails.push('SI-6 the shelf' + at + ' reads ' + JSON.stringify(shelf));
+    await page.click(W + '[data-offer="mount:bellstone_ram"]');
+    await page.waitForTimeout(250);
+    const own = await foot();
+    if (own.buy || !/^Equip/.test(own.says)) fails.push('SI-6 an owned mount\'s counter' + at + ' reads ' + JSON.stringify(own));
+    await page.click(W + '[data-offer="mount:war_bull"]');
+    await page.waitForTimeout(250);
+    if (!(await page.$(W + '.sp-foot [data-hs-act="buy"]:disabled'))) fails.push('SI-6 a mount the gold does not cover can be bought' + at);
+    await page.click(W + '[data-offer="mount:mosslight_elk"]');
+    await page.waitForTimeout(500);
+    await shot(page, 'shop-iron-mount-picked-' + viewport.width);
+    await act('buy');
+    await page.waitForTimeout(250);
+    const q = await foot();
+    await shot(page, 'shop-iron-mount-ask-' + viewport.width);
+    if (!/^Buy Mosslight Elk for 6,000 gp\?/.test(q.says) || !q.seen || bought().length) fails.push('SI-6 Buy' + at + ' asked ' + JSON.stringify(q) + ' and sent ' + bought().length);
+    else {
+      await act('confirm-no');
+      await page.waitForTimeout(250);
+      if (bought().length) fails.push('SI-6 Cancel bought it' + at);
+      await act('buy');
+      await page.waitForTimeout(250);
+      await act('confirm-yes');
+      await wait(page, (w) => /Equipped/.test(document.querySelector(w + '.sp-foot').textContent), W, 4000);
+      const b = bought().map((c) => c.body), after = await foot();
+      if (b.length !== 1 || b[0].p_mount !== 'mosslight_elk' || b[0].p_price !== 6000) fails.push('SI-6 the yes sent ' + JSON.stringify(b) + at);
+      if (after.buy || !/^Equipped/.test(after.says) || !/Mosslight Elk bought for 6,000 gp/.test(after.says)) fails.push('SI-6 after the purchase the counter' + at + ' reads ' + JSON.stringify(after));
+      await shot(page, 'shop-iron-mount-bought-' + viewport.width);
+    }
+    if (errors.length) fails.push('SI-6 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+}
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
@@ -130,6 +191,7 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('SI-2 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('SI-6')) await mountRules(open, shot, fails);
     if (runs('SI-5')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 'v', 'shop')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-shop-list li, ' + w + '[data-hs-act="buy"]'), W, 5000))) fails.push('SI-5 the live window did not open');
@@ -144,6 +206,8 @@ const MUTANTS = [
   ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked .sp-stage { height: calc(52 * var(--m-ap)); }', '.sp-counter.is-picked .sp-stage { height: calc(170 * var(--m-ap)); }'],
   ['SI-2 a ware is bought as it is picked', 'src/shell/windows/shop-iron.js', "if (action === 'ware') return pick(el.getAttribute('data-offer'));", "if (action === 'ware') { pick(el.getAttribute('data-offer')); buyPicked(ctx, st, sc, view, repaint); return true; }"],
   ['SI-4 a paid blessing is bought on one press', 'src/shell/windows/shop-iron/services.js', 'else if (total(want) > 0) ask(', 'else if (false) ask('],
+  ['SI-6 a mount is bought on one press', 'src/shell/windows/shop-iron/mounts.js', "if (action === 'buy') { const now", "if (action === 'buy') { buyMount(ctx.account, cs, w.id, w.price); const now"],
+  ['SI-6 an owned mount is sold again', 'src/shell/windows/shop-iron/mounts.js', 'if (w.owned) return { pan', 'if (false) return { pan'],
   ['SI-5 the new Shop is drawn for everyone', 'src/shell/windows/shop.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 

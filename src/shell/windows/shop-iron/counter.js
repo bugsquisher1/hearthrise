@@ -27,6 +27,7 @@ import { heroesOf, heroAt, faceHtml, pairsHtml, saidHtml, span } from './parts.j
 import { fitsOf, fitsHtml, buyerOf, wantsIt } from './compare.js';
 import { typeWords, levelOfItem } from './kinds.js';
 import { ownedOf } from './shelves.js';
+import { mountPicked, mountPickedHtml, paintMounts } from './mounts.js';
 
 const QTYS = Object.freeze({ gear: [1, 2], tool: [1, 5, 10, 25], seed: [1, 5, 10, 25, 50, 100] });
 /** The counts a ware is sold in at the counter. Pure. */
@@ -115,10 +116,11 @@ function pickedHtml(ctx, st, sc, view, o) {
 
 /** Draw the counter for the Buy side. */
 export function patchCounter(host, ctx, st, sc, view) {
-  const o = st.shop && view.pick ? st.shop.offers.find((x) => x.offer === view.pick) : null;
+  const o = st.shop && view.pick ? st.shop.offers.find((x) => x.offer === view.pick) : null, w = o ? null : mountPicked(ctx.character, view);
   markup(host.querySelector('.sp-stage'), stageHtml(ctx, st, view, o ? o.item : null));
-  cls(host, 'is-picked', !!o);
-  const { pan, foot } = o ? pickedHtml(ctx, st, sc, view, o) : restHtml(ctx, st, sc);
+  cls(host, 'is-picked', !!(o || w));
+  const { pan, foot } = o ? pickedHtml(ctx, st, sc, view, o) : w ? mountPickedHtml(ctx, st, sc, w, headHtml) : restHtml(ctx, st, sc);
   markup(host.querySelector('.sp-pan'), pan);
   markup(host.querySelector('.sp-foot'), foot);
+  if (w) paintMounts(host, ctx.doc);
 }

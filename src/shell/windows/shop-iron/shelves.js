@@ -20,11 +20,12 @@ import { rowNeed } from '../../gear-gate.js';
 import { t } from '../../../render/player-text.js';
 import { heroesOf } from './parts.js';
 import { wantsIt } from './compare.js';
+import { mountWares, mountWareHtml, paintMounts } from './mounts.js';
 
 /* the narrowest a ware stands, css px: how many go on a shelf */
 const WARE_W = 138;
 /* the categories, in order; one with nothing in it has no tab */
-const CATS = Object.freeze([['all', 'shell.all'], ['weapon', 'shop.shelf_weapons'], ['armor', 'shop.shelf_armor'], ['jewelry', 'shop.shelf_jewelry'], ['tool', 'town.tools'], ['seed', 'town.seeds']]);
+const CATS = Object.freeze([['all', 'shell.all'], ['weapon', 'shop.shelf_weapons'], ['armor', 'shop.shelf_armor'], ['jewelry', 'shop.shelf_jewelry'], ['tool', 'town.tools'], ['seed', 'town.seeds'], ['mount', 'stall.shelf_mounts']]);
 
 /** The category an offer stands under. Pure. */
 export function catOf(o) {
@@ -75,14 +76,19 @@ function wareHtml(ctx, o, v) {
 
 /** Draw the Buy side: `st` is the Shop's read of the server ({ shop, gold }), `view` the window's own picks ({ cat, pick }). */
 export function patchShelves(host, ctx, st, view) {
-  const offers = st.shop ? st.shop.offers : [], heroes = heroesOf(ctx), n = new Map(CATS.map(([k]) => [k, k === 'all' ? offers.length : offers.filter((o) => catOf(o) === k).length]));
+  const offers = st.shop ? st.shop.offers : [], mounts = mountWares(ctx.character), heroes = heroesOf(ctx);
+  const n = new Map(CATS.map(([k]) => [k, k === 'mount' ? mounts.length : k === 'all' ? offers.length + mounts.length : offers.filter((o) => catOf(o) === k).length]));
   if (!n.get(view.cat)) view.cat = 'all';
   markup(host.querySelector('.sp-cats'), CATS.filter(([k]) => n.get(k)).map(([k, w]) => IK.tab(t(w), { on: k === view.cat, n: n.get(k), act: 'cat', attrs: { 'data-cat': k } })).join(''));
   const box = host.querySelector('.sp-case'), cols = Math.max(3, Math.floor((box.clientWidth || 830) / WARE_W));
   const v = { heroes, owned: ownedOf(ctx), gold: st.gold };
   const blank = (list) => '<span class="sp-ware is-blank" aria-hidden="true"><span class="sp-bd"></span></span>'.repeat((cols - (list.length % cols)) % cols);
-  const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat));
-  markup(box, shown.map((s) => '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><div class="sp-shelf" style="--sp-cols:' + cols + '">'
-    + s.offers.map((o) => wareHtml(ctx, o, v)).join('') + blank(s.offers) + '</div>').join('') || '<p class="sp-note">' + esc(t('town.no_prices_yet')) + '</p>');
+  const shelf = (s, wares) => '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><div class="sp-shelf" style="--sp-cols:' + cols + '">'
+    + wares.join('') + blank(wares) + '</div>';
+  const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat)).map((s) => shelf(s, s.offers.map((o) => wareHtml(ctx, o, v))));
+  /* the town's mounts stand last, on a shelf of their own */
+  if (mounts.length && ['all', 'mount'].includes(view.cat)) shown.push(shelf({ head: t('stall.shelf_mounts'), note: '' }, mounts.map((w) => mountWareHtml(w, st.gold))));
+  markup(box, shown.join('') || '<p class="sp-note">' + esc(t('town.no_prices_yet')) + '</p>');
   for (const b of box.querySelectorAll('[data-offer]')) attr(b, 'aria-pressed', String(b.getAttribute('data-offer') === view.pick));
+  paintMounts(box, ctx.doc);
 }

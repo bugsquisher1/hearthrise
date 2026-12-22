@@ -124,6 +124,19 @@
 :root[data-ui="iron"] .sp-v.is-side { color: var(--k-gold); }
 :root[data-ui="iron"] .sp-v.is-side > i { background-image: url('../../assets/ui/iron/shop/v-side.png'); }
 
+/* a mount: its 64 px stand on the shelf as they are, and walk at twice that at the counter, before the shelves' own boards */
+:root[data-ui="iron"] :is(.sp-ic, .sp-paddock) canvas { display: block; image-rendering: pixelated; }
+:root[data-ui="iron"] .sp-pt > .sp-ok { height: calc(10 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-mount { display: grid; grid-template-columns: 144px minmax(0, 1fr); gap: calc(6 * var(--m-ap)); align-items: center; margin: var(--m-ap) var(--m-ap) calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-mount > dl { margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .sp-mount dd { margin: 0 0 calc(3 * var(--m-ap)); font-weight: 700; color: var(--k-ink); }
+:root[data-ui="iron"] .sp-mount dd:last-child { margin-bottom: 0; }
+:root[data-ui="iron"] .sp-paddock { display: grid; justify-items: center; align-items: end; height: 136px; overflow: hidden; background: url('../../assets/ui/iron/shop/back.png') 0 0 / calc(128 * var(--m-ap)) calc(64 * var(--m-ap)); box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
+:root[data-ui="iron"] .sp-paddock > span { width: 128px; height: 128px; margin-bottom: 8px; overflow: hidden; filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
+:root[data-ui="iron"] .sp-paddock canvas { width: 1024px; height: 128px; animation: sp-walk .8s steps(8) infinite; }
+@keyframes sp-walk { to { transform: translateX(-1024px); } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .sp-paddock canvas { animation: none; } }
+
 /* the party's upgrades, the gold bar, the goals */
 :root[data-ui="iron"] .sp-face { display: grid; place-items: center; box-sizing: border-box; padding: calc(2 * var(--m-ap)); background: url('../../assets/ui/iron/kit/sock-0.png') 0 0 / 100% 100%; }
 :root[data-ui="iron"] .sp-face > canvas { display: block; }

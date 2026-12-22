@@ -287,7 +287,7 @@ export const MORE_WORDS = {
   'Lamp Row': 'Rząd Latarni',
   'Hall Well': 'Studnia',
   'Banner Poles': 'Maszty Sztandarów',
-  'Bellstone Ram': 'Baran z Dzwonnego Kamieniołomu',
+  'Bellstone Ram': 'Baran z Kamieniołomu',
   'Mosslight Elk': 'Łoś z Mchoświatła',
   'Hold Charger': 'Rumak z Twierdzy',
   'War Bull': 'Byk Bojowy',

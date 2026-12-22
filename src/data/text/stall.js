@@ -15,6 +15,7 @@ export const STALL_TEXT = Object.freeze({
   shelf_plate: 'Banded Plate',
   shelf_leather: 'Banded Leather',
   shelf_cloth: 'Banded Cloth',
+  shelf_mounts: 'Mounts',
   level: 'Level {level}',
   farming: 'Farming {level}',
   plots: 'Plot Tier {tier}',
@@ -57,6 +58,15 @@ export const STALL_TEXT = Object.freeze({
   bought_one: '{item} bought for {price}.',
   bought_many: '{item} ×{n} bought for {price}.',
   open_farm: 'Open Farm',
+  /* THE COUNTER, a mount picked: the account buys it once, and it shows only while a hero moves in town */
+  mount_type: 'Cosmetic Mount',
+  mount_owner: 'Available To',
+  mount_owner_all: 'All Heroes',
+  mount_seen: 'Shown',
+  mount_seen_town: 'While Moving in Town',
+  mount_riders: 'Equipped By',
+  mount_auto: 'Auto-Equipped On',
+  mount_ask: 'Buy {mount} for {price}?',
   /* what a piece is to a hero */
   verdict_best: 'Recommended',
   verdict_up: 'Upgrade',

@@ -406,7 +406,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           const win = document.querySelector('[data-hs-win="chat"]'), q = win.getBoundingClientRect(), send = win.querySelector('.hc-send').getBoundingClientRect(), bar = document.querySelector('.hb-bar').getBoundingClientRect();
           const list = win.querySelector('.hc-pane.is-talk.is-on').getBoundingClientRect(), body = win.querySelector('.hs-win-body').getBoundingClientRect();
           const f = win.querySelector('.hc-field'), fs = getComputedStyle(f), pen = document.createElement('canvas').getContext('2d'); pen.font = fs.font;
-          const cut = Math.ceil(pen.measureText(f.placeholder).width - (f.clientWidth - parseFloat(fs.paddingLeft) - parseFloat(fs.paddingRight)));
+          /* the field's text room off its border box: Chrome 158 (Chromium build 1243) reports a text field's clientWidth without its padding (192 px wide, 8 px a side: 176),
+             so clientWidth less the padding took the padding twice and read a cut 16 px early */
+          const cut = Math.ceil(pen.measureText(f.placeholder).width - (f.offsetWidth - ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((n, k) => n + parseFloat(fs[k]), 0)));
           return { cut, list: Math.round(Math.min(list.bottom, body.bottom) - list.top), send: Math.round(body.bottom - send.bottom), win: [q.left, q.top, q.right, q.bottom].map(Math.round), over: q.left < bar.right && q.right > bar.left && q.bottom > bar.top + 1, barTop: Math.round(bar.top) };
         });
         if (shots) await page.screenshot({ path: join(shots, 'chat-' + at.replace(/ /g, '-') + '.png') });

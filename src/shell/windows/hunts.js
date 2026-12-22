@@ -79,7 +79,7 @@ import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
 import { foldRows, foldWords, FOLD } from './hunt-fold.js';
-import { scratchOf, leadCtx, coachedTab } from './hunt-scratch.js';
+import { scratchOf, leadCtx, coachedTab, pickHunt } from './hunt-scratch.js';
 
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
 const stamp = new URL(import.meta.url).search;

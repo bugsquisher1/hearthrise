@@ -20,13 +20,20 @@ gray_wolf:'a gray wolf, lean, brown-gray fur with a paler belly and pale paws, h
 grayjaw:'an old she-wolf pack leader, heavy build, pale ash-gray shaggy fur with a dark saddle along the back, old scars across the muzzle, bared teeth, standing her ground.',
 cistern_spider:'a giant cistern spider, dark violet-black hide with acid green stripe on the abdomen and green bands on the legs, body raised high, all eight legs separate and readable.',
 rat_king:'the Rat King, a stout upright gray-brown rat, a crown made from a bent drain grate, a torn red cloak, a bone staff in hand, several knotted rat tails visible behind him, red eye, long white whiskers.'};
-for(const k in c)add('book',k,[128,128],c[k],[1,2,3],{tail:IL,ref:k,palette:uniq([...HUD,...refCols(k)])});
+for(const k in c)add('book',k,[128,128],c[k],[1],{tail:IL,ref:k,palette:uniq([...HUD,...refCols(k)])});
 const SK=' Three separate studies side by side in one row with wide clear gaps between them. Brown ink line drawing with light hatching, like a page of a naturalist field notebook, only dark brown ink lines and medium brown hatching, no fill color. Transparent background, no labels, no letters, no numbers, no text, no frame, crisp hard pixels, no anti-aliasing.';
 const s={gray_wolf:'left: a wolf skull in profile. middle: a wolf front paw seen from below showing the pads. right: a single curved wolf dewclaw.',
 grayjaw:'left: an old wolf skull in profile with worn blunt teeth. middle: a wolf paw. right: a bushy wolf tail.',
 cistern_spider:'left: a pair of curved spider fangs. middle: a cluster of eight round spider eyes. right: one bent hairy spider leg joint.',
 rat_king:'left: a crown made from a bent drain grate. middle: several rat tails tied in one knot. right: a pair of long rat front teeth.'};
-for(const k in s)add('book',k+'-study',[128,64],s[k],[1,2,3],{tail:SK,palette:['#3a2a1c','#5a4330']});
+for(const k in s)add('book',k+'-study',[128,64],s[k],[1],{tail:SK,palette:['#3a2a1c','#5a4330']});
+// second takes, reworded after seeing the first: bigger, facing left, eight legs; studies as open line work with paper inside the lines (finish.mjs clears the paper)
+const BIG=' Drawn large: it spans the canvas from the left edge to the right edge with only a few pixels of margin. The head is on the LEFT side of the canvas and looks left.';
+const c2={gray_wolf:c.gray_wolf+BIG,cistern_spider:'a giant cistern spider, dark violet-black hide with one acid green stripe on the abdomen and green bands on the legs, body raised high. Exactly eight long legs, four on the near side and four on the far side, spread wide in a fan so that every leg is separate and can be counted.'+BIG,rat_king:c.rat_king+' He is turned to face left, his snout points to the left edge, his tails fan out behind him at the right.'+BIG};
+for(const k in c2)add('book',k,[128,128],c2[k],[2],{tail:IL,ref:k,palette:uniq([...HUD,...refCols(k)])});
+export const PAPER='#d8c6a0';
+const SK2=' Exactly three separate studies side by side in one row, each about a third of the width, with wide clear gaps. A pen and ink line drawing on pale paper: thin dark brown contour lines, the inside of every object is left as blank pale paper, with only a few short parallel hatching strokes on the lower right side for shade. Open line art, not a silhouette, not filled in, mostly pale. No labels, no letters, no numbers, no text, no frame, crisp hard pixels, no anti-aliasing. Transparent background.';
+for(const k in s)add('book',k+'-study',[128,64],s[k],k==='cistern_spider'?[2,3]:[2],{tail:SK2,palette:['#3a2a1c','#5a4330',PAPER]});
 const G=[...HUD,'#c89b3c','#f0d27c','#8a6320'],M=' Seen slightly from above. Pixel art game UI object, dark fantasy, handcrafted, dark outline, transparent background, no ground, no shadow, no glow, no text.'+LOOK;
 const GM=' Warm gold coins with pale gold highlights and dark gold shadows. The pile sits on the bottom edge of the canvas, centered.'+M;
 const g={'gold-a':'exactly three loose gold coins lying flat, close together.','gold-b':'a small scatter of gold coins with two short stacks of coins.','gold-c':'a low heap of gold coins, wide and shallow.','gold-d':'a tall heap of gold coins with one tied brown leather coin sack standing in it.','gold-e':'a large heaped mound of gold coins with two tied brown leather coin sacks, one on each side.'};

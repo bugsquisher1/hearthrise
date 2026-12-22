@@ -488,8 +488,9 @@ async function rules(M) {
       }
     };
     walk(join(M.base, 'src'));
-    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/vitals-hub.js'];
-    ok('HUD-3', users.sort().join() === allowed.join(), 'the prediction is read by ' + users.join(', ') + ' (only the four HUD widgets may)');
+    /* iron-bar and iron-feed are the new HUD's halves of the same (?ui=iron) */
+    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/vitals-hub.js'];
+    ok('HUD-3', users.sort().join() === allowed.join(), 'the prediction is read by ' + users.join(', ') + ' (only the HUD widgets may)');
     /* ...and the readers of what the screen plays between saves (hunt-sections.js) are the readouts' alone, never an intent's or a gate's */
     const readers = [];
     const look = (d) => {

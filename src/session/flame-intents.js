@@ -37,9 +37,9 @@ function rereadOthers(account, cs) {
 }
 
 /* the answer's envelope taken as this hero, then the account's other heroes read again (their `flame` section moved too) */
-async function landed(account, cs, b) {
+async function landed(account, cs, b, more = false) {
   if (cs.status !== 'closed' && typeof cs.load === 'function') await cs.load(isObj(b.envelope) ? b.envelope : null);
-  await rereadOthers(account, cs);
+  if (!more) await rereadOthers(account, cs);
 }
 
 async function refused(cs, ans, verb) {
@@ -48,8 +48,26 @@ async function refused(cs, ans, verb) {
   return { ...r, verb };
 }
 
-/** Burn up to `count` of Remains `item`. Resolves { ok: true, item, burned, kept } (the server's counts) or the refusal. */
-export function burnRemains(account, cs, item, count) {
+/** Burn every Remains `item` in the bags of `heroes` ({ cs, qty } each), one hr_flame_burn a hero, in turn, until the fire is full (playtest loop 12: the
+    one shared fire asked for the same press on each of four heroes). Resolves { ok: true, burned, kept } over them all, or the first refusal when
+    nothing burned. */
+export async function burnRemainsOfAll(account, heroes, item) {
+  let burned = 0, kept = 0, bad = null;
+  for (const [i, h] of heroes.entries()) {
+    /* a stack in Storage (`stored`) comes to the bag first, and what the fire did not take goes back (a hunt-drops playtest: "No Remains in bag" with 165 there) */
+    const out = bad || !h.stored ? null : await h.cs.moveStorage(item, h.qty, 'withdraw');
+    const r = bad || (out && !out.ok) ? out : await burnRemains(account, h.cs, item, h.qty, i < heroes.length - 1);
+    const back = h.stored && out && out.ok ? (r && r.ok ? r.kept || 0 : h.qty) : 0;
+    if (back > 0) await h.cs.moveStorage(item, back, 'deposit');
+    if (r && r.ok) { burned += r.burned || 0; kept += r.kept || 0; } else { bad = bad || r; kept += h.qty; }
+  }
+  if (bad && heroes.length > 1) await rereadOthers(account, heroes[0].cs);
+  return bad && !burned ? bad : { ok: true, verb: BURN_VERB, item, burned, kept };
+}
+
+/** Burn up to `count` of Remains `item`. Resolves { ok: true, item, burned, kept } (the server's counts) or the refusal. `more`: another
+    hero's burn follows, so the others are read again after that one. */
+export function burnRemains(account, cs, item, count, more = false) {
   if (!usable(account, cs) || typeof item !== 'string' || !ITEM.test(item) || !Number.isSafeInteger(count) || count < 1 || count > COUNT_MAX) {
     return Promise.resolve({ ok: false, error: 'bad_intent', verb: BURN_VERB });
   }
@@ -57,7 +75,7 @@ export function burnRemains(account, cs, item, count) {
     const ans = await account.server.rpc('hr_flame_burn', { p_item: item, p_count: count, p_slot: cs.slot, p_idem: newIdem() });
     const b = ans && isObj(ans.body) ? ans.body : {};
     if (!(ans && ans.ok && b.ok === true)) return refused(cs, ans, BURN_VERB);
-    await landed(account, cs, b);
+    await landed(account, cs, b, more);
     const n = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
     return { ok: true, verb: BURN_VERB, item, burned: n(b.burned), kept: n(b.kept) };
   });

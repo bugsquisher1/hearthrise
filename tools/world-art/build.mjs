@@ -19,6 +19,7 @@
 // Sidecar (art/world/<set>/<id>.json):
 //   { id, class, material, source, frame?, anchor_px, footprint, overhang_px?,
 //     hover_px?, shadow?, anims: [{ name, fps, loop, hit?, dirs: { s: n, e: n, … } }],
+//     seats? { s: [[x, y], …], … } a mount's: where its rider sits, art px from the anchor, one a walk frame a facing (core/riding.js),
 //     pixellab: { the generation request }, notes? }
 //   The source sheet holds one row per (anim, dir), anims in sidecar order and dirs
 //   in FACINGS order (s,e,n,w, then se,sw,ne,nw), frames left to right at the frame size.
@@ -252,7 +253,7 @@ export function buildSet(root, set) {
       class: sc.class, layer: cls.layer || 'prop', frame, anchor: sc.anchor_px, footprint: sp.footprint,
       overhang: sp.overhang, hover: sp.hover, height: median(ms.map((m) => m.mass.h)),
       contact: contactOf(sc, ms[0], grid.scale), shadow: cls.contact && !masks ? shadowOf(sc, cls, refs, grid) : null,
-      ...(sc.blend === 'add' ? { blend: 'add' } : {}), ...pageField('s:' + sc.id), anims,
+      ...(sc.blend === 'add' ? { blend: 'add' } : {}), ...(sc.seats ? { seats: sc.seats } : {}), ...pageField('s:' + sc.id), anims,
     };
   }
   for (const { sc, tiles } of terrains.sort((a, b) => (a.sc.id < b.sc.id ? -1 : 1))) {

@@ -139,6 +139,7 @@ import { sessionModeOf } from './session-modes.js';
 import { TOWER_RULES, CATACOMB_RULES, RUN_GROUNDS, runRulesOf } from './tower.js';
 import { CATACOMB_WING_GROUNDS } from './catacomb-wings.js';
 import { BASE_DROPS } from './base-drops.js';
+import { CACHE_DROPS } from './ground-caches.js';
 import { ITEMS } from './items.js';
 import { LOOT_BANDS } from './loot-bands.js';
 export { FULL_BOX };
@@ -277,9 +278,13 @@ const BASE_GROUNDS = Object.freeze({
 
 /* THE BASE ROWS, then every ground pack's (src/data/grounds): its id is the pack's, and so is its hunt. Then the Catacombs' two wings
    (src/data/catacomb-wings.js: grounds on the Danger scale cut from the Unmarked Catacombs' rooms), as one more fold. Last, each step tier's
-   base on its homes (src/data/base-drops.js, lane/gear-phase-b): the rows join the ground's own `drops` after the ones it has. */
-const withBaseDrops = (grounds) => Object.fromEntries(Object.entries(grounds).map(([id, g]) => [id,
-  Object.prototype.hasOwnProperty.call(BASE_DROPS, id) ? Object.freeze({ ...g, drops: Object.freeze([...(g.drops || []), ...BASE_DROPS[id]]) }) : g]));
+   base on its homes (src/data/base-drops.js, lane/gear-phase-b), and after it each open ground's sealed cache (src/data/ground-caches.js): the
+   rows join the ground's own `drops` after the ones it has. */
+const rowsFor = (table, id) => (Object.prototype.hasOwnProperty.call(table, id) ? table[id] : []);
+const withBaseDrops = (grounds) => Object.fromEntries(Object.entries(grounds).map(([id, g]) => {
+  const more = [...rowsFor(BASE_DROPS, id), ...rowsFor(CACHE_DROPS, id)];
+  return [id, more.length ? Object.freeze({ ...g, drops: Object.freeze([...(g.drops || []), ...more]) }) : g];
+}));
 export const HUNT_GROUNDS = Object.freeze(withBaseDrops(foldRows('ground', foldRows('ground', BASE_GROUNDS, GROUND_PACKS, (p) => ({ [p.id]: Object.freeze({ id: p.id, hunt: p.id, ...p.ground }) })),
   [{ id: 'catacomb-wings' }], () => CATACOMB_WING_GROUNDS)));
 

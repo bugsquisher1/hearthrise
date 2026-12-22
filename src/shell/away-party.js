@@ -14,7 +14,7 @@
 //   endedLineOf(list, heroOf)  what ended and why: "Your party ran out of stamina.", a sentence a hero when they differ
 //   freeLineOf(list, heroOf)   the line of the hero the one press is for, never one still busy; null when everyone is
 //   shortOfGold(a, cs)         gold stopped this hero and there is still too little to go on
-//   nextOf(list, heroOf)       what the player can do now: { text, rest } (`rest`: every free hero is out of stamina)
+//   nextOf(list, heroOf)       what the player can do now: { text, rest, work } (`rest`: every free hero is out of stamina, `work`: the idle hero a job is for)
 //   storeBillOf(list)          the gold the store took for supplies, two heroes or more (one hero's row says its own gold), and the hero
 //                              whose bill is a real share of its coins (at least BILL_SHARE of them)
 //   tallyPaidOf(list, heroOf)  Tamsin's pay while the player was away, once for the party: the tasks she paid and the gold summed (each hero's
@@ -35,6 +35,7 @@ import { skillName } from './widgets/bits.js';
 import { spanWords } from './after-hunt.js';
 import { ITEMS } from '../data/items.js';
 import { tallyOf } from '../session/tally-sections.js';
+import { towerWaits } from '../session/tower-sections.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { kindOf } from './bag-model.js';
 
@@ -135,10 +136,11 @@ export function bestOf(list, piecesOf = () => [], useOf = null) {
       for (const id of Array.isArray(a.facts.finds) ? a.facts.finds : a.facts.best ? [a.facts.best] : []) {
         if (typeof id !== 'string' || !id) continue;
         const use = useOf(id) || null;
-        const r = use && Object.hasOwn(USE_RANK, use.verdict) ? USE_RANK[use.verdict] : kindOf(id) === 'rare' ? SELLS_HIGH : null;
+        /* a sealed cache leads the plain finds: it waits for an Open in town (blind player 2026-12-20: the card never named the barrel) */
+        const r = ITEMS[id] && ITEMS[id].type === 'cache' ? -1 : use && Object.hasOwn(USE_RANK, use.verdict) ? USE_RANK[use.verdict] : kindOf(id) === 'rare' ? SELLS_HIGH : null;
         if (r === null || r > rank || (r === rank && worth(id) <= worth(top.id))) continue;
         rank = r;
-        top = { id, piece: null, a, use: r === SELLS_HIGH ? null : use };
+        top = { id, piece: null, a, use: r === SELLS_HIGH || r < 0 ? null : use };
       }
     }
     return top;
@@ -234,9 +236,11 @@ export function owedOf(list, heroOf) {
  * WHAT THE PLAYER CAN DO NOW, in a sentence or two over the one press. From each hero's own stamina section (hunt-sections.js staminaOf: the
  * server's pool, at its rest step for a hero in town): everyone busy, nothing to do; every free hero out (under READY_MS) resting, when the
  * last is full; every free hero able, the stamina the first runs out of; some of each, how many can go; and the gold first where that stopped
- * the hero the press is for (shortOfGold). { text, rest } or null with nothing to say. Pure.
+ * the hero the press is for (shortOfGold). `idle`: the account's heroes standing in town with no job ({ slot, name }): the first is `work`, the hero
+ * the press finds a job for, while the stamina is out or the card would say everyone is busy (playtest loop 8: the press only closed the card over
+ * four idle heroes). `tower`: a hunting hero the Burning Tower waits for. { text, rest, work?, tower? } or null with nothing to say. Pure.
  */
-export function nextOf(list, heroOf) {
+export function nextOf(list, heroOf, idle = []) {
   const lines = (list || []).filter((a) => a && a.facts);
   if (!lines.length) return null;
   const lead = freeLineOf(lines, heroOf);
@@ -246,6 +250,10 @@ export function nextOf(list, heroOf) {
     /* her pay waits in town (playtest loops 4 and 5: "Nothing needs you yet" over 18,800 gp) */
     if (owedOf(lines, heroOf)) return { text: t('away.next_tally'), rest: false };
     const out = hunters.filter((x) => !trains(x.a, x.cs));
+    if (!out.length && idle.length) return { text: t('away.next_job', { name: idle[0].name }), rest: false, work: idle[0].slot };
+    /* ...and the Tower's first climb, its press the Tower (playtest loop 9) */
+    const climber = out.find((x) => towerWaits(x.cs));
+    if (climber) return { text: t('away.next_tower'), rest: false, tower: climber.a.slot };
     return { text: out.length ? t('away.next_hunting', { time: spanWords(Math.min(...out.map((x) => st(x).shownMs))) }) : t('away.next_busy'), rest: false };
   }
   if (lead.work) return { text: t('away.next_job', { name: lead.facts.name || t('away.your_hero') }), rest: false };
@@ -254,7 +262,8 @@ export function nextOf(list, heroOf) {
   const out = heroes.filter((x) => st(x).shownMs < READY_MS), one = heroes.length === 1;
   if (out.length === heroes.length) {
     const full = Math.max(...out.map((x) => (Number.isFinite(st(x).capMs) ? Math.max(0, st(x).capMs - st(x).shownMs) : 0)));
-    return { text: full > 0 ? t('away.next_rest', { time: spanWords(full) }) : t('away.next_rest_now'), rest: true };
+    const text = full > 0 ? t('away.next_rest', { time: spanWords(full) }) : t('away.next_rest_now');
+    return idle.length ? { text: text + ' ' + t('away.next_rest_work'), rest: true, work: idle[0].slot } : { text, rest: true };
   }
   const time = spanWords(Math.min(...heroes.map((x) => st(x).shownMs)));
   const ready = out.length ? t('away.next_some', { n: heroes.length - out.length, count: heroes.length })

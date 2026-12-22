@@ -472,6 +472,25 @@ export const LINKS = [
     target: '1275-hunt-engine-fault.sql',
     patchIds: ['hunt_engine_fault'],
   },
+  /* Link 29 (lane/market-wanted-server, 2026-12-20; Market release 1) — ONE INSERTION, NO REMOVAL. 1457-market-wanted.sql gives the
+     engine the Wanted orders: three writes (place an item order, place a piece order, cancel) and two reads at the HEAD of
+     c_engine_allow. Its declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link 28's TARGET. It is the
+     new last toucher. */
+  {
+    base: '1275-hunt-engine-fault.sql',
+    target: '1457-market-wanted.sql',
+    patchIds: ['market_wanted'],
+  },
+  /* Link 30 (claude/project-thread-48w968, 2026-12-22; S-170) — ONE REPLACEMENT. 1550-market-trait-filter.sql gives hr_market_pieces two more
+     arguments, so its entry in c_engine_allow names the new signature. The old entry is this link's one declared removal in
+     tests/run-sql-tests.mjs PART 1f-ii. Its base is link 29's TARGET.
+     It also INSERTS the engine read of 1565-talent-test.sql (claude/project-thread-8uknw7, S-177): two staged files that each restate the
+     detector cannot both be applied twice (the first refuses the second's grant). */
+  {
+    base: '1457-market-wanted.sql',
+    target: '1550-market-trait-filter.sql',
+    patchIds: ['market_pieces_by_trait', 'talent_test'],
+  },
 ];
 
 const OPEN = 'create or replace function public.hr_assert_grant_hygiene(';
@@ -591,6 +610,67 @@ export const PATCHES = [
     find: '                or jsonb_array_length(v_ungated) > 0) then\n',
     add: '                or jsonb_array_length(v_gm_door) > 0\n',
     where: 'before',
+  },
+  /* ── LINK 30 — TESTING A TALENT BUILD (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'talent_test',
+    name: 'the c_engine_allow array head (link 30, testing a talent build)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-22 — TALENT-TEST (1565-talent-test.sql) ────────────
+    -- At the HEAD, an INSERTION. NO VALUE MOVES: it answers the named account's
+    -- own heroes to the engine; it writes that account's rate counters and a
+    -- rate-limited press's sampled refusal row.
+    'hr_talent_test_read(uuid,integer,jsonb)',
+`,
+    where: 'after',
+  },
+  /* ── LINK 30 — THE RARES BROWSE READS A TRAIT (the one entry's new signature) ── */
+  {
+    id: 'market_pieces_by_trait',
+    name: 'the c_engine_allow hr_market_pieces signature (link 30)',
+    find: `    'hr_market_pieces(uuid,integer,text,text,text,integer)',\n`,
+    add: `    -- RESTATED 2026-12-22 (1550-market-trait-filter.sql): two more filters, a
+    -- Trait id and a lowest rank. The same rows, narrowed: nothing more is told.
+    'hr_market_pieces(uuid,integer,text,text,text,integer,text,integer)',
+`,
+    where: 'replace',
+  },
+  /* ── LINK 29 — WANTED ORDERS ON THE MARKET (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'market_wanted',
+    name: 'the c_engine_allow array head (link 29, Wanted orders on the Market)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-20 — MARKET-WANTED (1457-market-wanted.sql) ────────
+    -- At the HEAD, an INSERTION: it removes nothing, so link 29's declared
+    -- removals are EMPTY. Each claim:
+    --
+    -- SELF-VALIDATING, a cross-account transfer: an item, a quantity and a MAX
+    -- price. The item's band (the shop's bid to its ceiling) and every cap are
+    -- the server's; the gold left resting is debited from the caller's OWN purse
+    -- with a burned fee; what fills on arrival takes the LOCKED listings' asks
+    -- (other accounts only, never a reserved one), both purses locked in account
+    -- order LAST, the day's spend and proceeds caps read under them, conserved
+    -- and journalled both sides. NO NEW TARGET: every seller is read off a
+    -- locked row, never named by the caller.
+    'hr_market_want_place(uuid,integer,uuid,text,bigint,bigint)',
+    -- SELF-VALIDATING, the same for one piece: a slot, Traits and a rank the
+    -- server's piece catalogue knows, a rarity and a MAX between the store's bid
+    -- and the day's caps. A fill takes a LOCKED listing's piece at its ask
+    -- (another account's, held for that listing, inside its own band, never a
+    -- twin of the caller's hero's); else the max rests, held from the purse.
+    'hr_market_want_piece_place(uuid,integer,uuid,text,text[],integer,text,bigint)',
+    -- SELF-VALIDATING, it moves only the caller's own gold home: an order id
+    -- the caller's account owns; the delete is the arbiter; exactly the held
+    -- gold returns to that account's purse (the fee stays burned), journalled.
+    'hr_market_want_cancel(uuid,integer,uuid,uuid)',
+    -- READ-ONLY, anonymous: at most 50 item ids; the best price, units and
+    -- count of OTHER accounts' open orders. No id, account or name.
+    'hr_market_wants(uuid,integer,text[])',
+    -- READ-ONLY: at most 50 piece ids, answered only for the caller's OWN
+    -- pieces (the best order max inside each piece's band, and a count).
+    'hr_market_piece_wants(uuid,integer,uuid[])',
+`,
+    where: 'after',
   },
   /* ── LINK 28 — A HUNT'S ENGINE FAULT IS COUNTED (an insertion at the head of c_engine_allow) ── */
   {

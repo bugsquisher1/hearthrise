@@ -27,6 +27,8 @@ import { keyLabel, glyphSvg } from './launcher.js';
 import { keylessOn } from './key-words.js';
 import { wordsOf } from '../data/glossary.js';
 import { glossListHtml, pressGloss } from '../render/gloss.js';
+import { IK } from '../render/iron-kit.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /** The gold plates (shell.css THE ONE PRIMARY). */
 export const GOLD = '.hw-primary, .hh-tool.is-primary';
@@ -50,7 +52,8 @@ export function keysHtml(row, touch) {
 }
 
 /** A window's band on this screen: no key in its help line on a touch screen or the phone layout (key-words.js; QA pass 14). */
-export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx));
+/* under ?ui=iron every frame also carries the kit's corner fire (src/render/iron-kit.js; iron.css IRON · kit); the switch off draws today's band only */
+export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx)) + (uiIron(ctx.doc) ? IK.fire() : '');
 
 /** A window's game words under its ?: the glossary list of every row that names this window. Pure. */
 export const wordsHtml = (row) => (row ? glossListHtml(wordsOf(row.id).map((w) => w.id)) : '');
@@ -164,4 +167,17 @@ export function oneGold(frame) {
   }));
   const keep = pickGold(list);
   plates.forEach((b, i) => cls(b, 'is-second', list[i].shown && i !== keep));
+}
+
+/** ?ui=iron: a title too long for its centred plate (a small window's "The Great Hearth", "Training Yard", "Leaderboard": the walkthrough
+    2026-12-22 read "The Gr") takes the long plate (iron.css .hs-win-head.is-long): the free rail beside the cells, the name onto its caps,
+    so a title is never cut. Decided once a name and width, by the centred plate's own overflow; read on the display tick with oneGold. */
+export function fitTitle(frame) {
+  const head = frame.querySelector(':scope > .hs-win-head'), title = head && head.querySelector(':scope > .hs-win-title');
+  if (!title) return;
+  const key = title.textContent + '|' + head.clientWidth;
+  if (head.getAttribute('data-fit') === key) return;
+  head.classList.remove('is-long');
+  head.classList.toggle('is-long', title.scrollWidth > title.clientWidth + 1);
+  head.setAttribute('data-fit', key);
 }

@@ -23,6 +23,7 @@
 import { TOWN_PRESENCE } from '../data/town-presence.js';
 import { outfitSprite } from '../data/hunt-outfits.js';
 import { createSteer, standOn, walkClip } from './steer-local.js';
+import { rideOf } from './core/riding.js';
 import { pickFacing } from './core/facing.js';
 import { GRIDS } from '../data/world/art-budget.js';
 import { say } from '../data/lang.js';
@@ -92,6 +93,8 @@ export function createTownCast(map, o) {
           dye: p.w.dye,
           /* its weapon glow, as the server's walker named it (src/world/weapon-glow-door.js draws it) */
           glow: p.w.glow,
+          /* the mount the server's walker named, ridden while it walks (core/riding.js) */
+          mount: p.w.mount, ride: rideOf(p.w.mount, at),
           plate: plateOf(p.w),
           /* who this is, for the player menu: the server's account id and slot */
           ref: { player: { id: p.w.id, name: p.w.name, slot: p.w.slot, gm: p.w.gm === true }, work: p.w.work === true },

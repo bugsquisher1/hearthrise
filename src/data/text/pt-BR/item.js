@@ -64,6 +64,7 @@ export const ITEM = {
   burn_flame: 'Grande Fogueira: surto de sorte, fogo {flame} para Havora',
   cook_it: 'Pode ser cozido (requer {skill} {level})',
   plant_it: 'Plante na Fazenda',
+  cache_open: 'Abra na cidade: fique com 1 de {count}',
   train_open: 'Abra em Treino: {hours} h de 200% de XP de {skill}',
   outfit_unlocks: 'Libera o traje {outfit} para este herói',
   house_asks: 'Usado para construir a Casa',
@@ -111,4 +112,5 @@ export const ITEM = {
   one_plain_emberhead_arrows: 'Flecha Simples de Brasa',
   one_plain_dawnpoint_arrows: 'Flecha Simples de Aço-aurora',
   one_plain_iron_bolts: 'Virote Simples de Ferro',
+  piece_sealed_for: 'Lacre {standing} para {hero}',
 };

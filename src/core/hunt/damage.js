@@ -38,13 +38,14 @@ import { makeEvent } from './events.js';
 import { roleOf, elementOn, inRange, peel, engaged } from './targeting.js';
 import { fallen } from './pull-cycle.js';
 import { shareKillXp } from './xp-share.js';
-import { payBasic, shotLine, ownShotLine } from './abilities.js';
+import { payBasic, shotLine } from './abilities.js';
 import { slotsFor, shotPasses, attackOrder, bestAim, footprintOf, inFootprint, itemRow, DEFAULT_ATTACK_ROW } from './conditions.js';
 import { shootsItem } from '../../data/hunt-roles.js';
 import { mitigate, mitigationOf, NO_MITIGATION } from '../mitigation.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
 import { swingRow, crossLines, guardPmOf, rampTick } from './boss-phases.js';
 import { dummyBlow, dummyStands, trainingBasic } from './training.js';
+import { heldBlow, standsAgain } from './practice.js';
 import { reaches } from './shooters.js';
 import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
@@ -56,7 +57,7 @@ import { stepsOn, blowAmount, manaOn } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { AMOUNT } from '../../data/amount.js';
 import { isEnemy, isAlly, isHero, isMonster } from './sides.js';
-import { queueOn, reactorsOf } from './react-queue.js';
+import { queueOn, reactorsOf, reactsOn } from './react-queue.js';
 import { nearFall } from './talent-rows.js';
 import { leechOn } from './imbue-leech.js';
 import { shotCredit, noteShot } from './signature-costs.js';
@@ -203,11 +204,13 @@ function landOn(inst, target, source, n, exact) {
   const absorbed = Number.isInteger(target.shield) && target.shield > 0 ? Math.min(target.shield, n) : 0;
   if (absorbed) target.shield -= absorbed;
   /* A TRAINING DUMMY (src/core/hunt/training.js): its blow never takes a hero under the floor, and it never falls (whole again before anyone reads a kill). */
-  const dmg = dummyBlow(isMonster(source) ? rowOf(inst, source.kind) : null, target, Math.min(target.hp, n - absorbed));
+  const dmg = heldBlow(inst, target, dummyBlow(isMonster(source) ? rowOf(inst, source.kind) : null, target, Math.min(target.hp, n - absorbed)));
   target.hp -= dmg;
   if (isMonster(target)) dummyStands(rowOf(inst, target.kind), target);
+  /* A PRACTICE FIGHT (src/core/hunt/practice.js): a monster brought down stands again at once; `felled` keeps the moment for what answers a kill */
+  const felled = standsAgain(inst, target);
   /* `over`: what the blow had past the HP it took (an overkill, reactions.js carry) */
-  return { dmg, absorbed, killed: target.hp <= 0, over: Math.max(0, n - absorbed - dmg), ...(share > 0 ? { guard: { u: g, n: share } } : {}) };
+  return { dmg, absorbed, killed: target.hp <= 0, ...(felled ? { felled } : {}), over: Math.max(0, n - absorbed - dmg), ...(share > 0 ? { guard: { u: g, n: share } } : {}) };
 }
 
 /* THE GUARD a monster `source`'s blow at hero `target` shares with: the first living ally hero by id with a guard share whose reach holds
@@ -252,7 +255,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   /* ON THE SCALE a mark and a dealer's status are conditional steps (src/core/hunt/amount.js), never a multiplier */
   const tag = piped ? (markPm || dealtPm ? Object.assign({}, ability, { markPm, dealerPm: dealtPm }) : ability)
     : markPm || dealtPm ? Object.assign({}, ability, { mult }) : ability;
-  /** @type {{ dmg: number, killed: boolean, absorbed?: number, guard?: { u: any, n: number }, traits?: string[] }} */
+  /** @type {{ dmg: number, killed: boolean, felled?: boolean, absorbed?: number, guard?: { u: any, n: number }, traits?: string[] }} */
   const r = hurt(inst, target, amount, source, element, tag, sc.rng);
   roomSave(inst, target, r);
   /* A FALL-BACK SAVE (fall-save.js, lane/signatures-batch-4: Hearth Mason's Cloak): a blow that would kill a hero, with a worn save ready on
@@ -297,12 +300,23 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     fallen(inst, target, sc);
     if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); }
   }
+  if (r.felled) focusBack(source, target);
   /* THE GUARD'S SHARE (landOn `guard`, Bodyguard): what it took off this blow lands on the guard as it is, after it */
   if (r.guard) landHit(inst, sc, source, r.guard.u, r.guard.n, element, { id: 'bodyguard', dot: true, exact: true });
   if (reactorsOf(inst).length) noteMoments(inst, source, target, before, r, ability, crit, shieldBy !== undefined && r.absorbed > 0 && !(target.shield > 0) ? shieldBy : null, shieldBy);
   /* (the save's fall back: the pull breaks off now, on the scale, in a fight: fall-save.js fallBackNow) */
   if (saved) fallBackNow(inst, sc);
   return r;
+}
+
+/* A CRIT ON THE SCALE is averaged into every blow (amount.js), so no blow ever says it was one. A hero whose rows react to a crit counts
+   its chance up instead, on its cooldowns ('~n:crit', permille, persisted with them so a settle cut keeps it): every whole 1,000 is one
+   crit's moment. No dice, and a hero without such a row counts nothing, so every other hunt plays as it played. */
+function critDue(inst, u) {
+  if (!stepsOn(inst) || inst.reacting || !(u.critPm > 0) || !reactsOn(u, 'crit')) return false;
+  const at = u.cds && Number.isInteger(u.cds['~n:crit']) ? u.cds['~n:crit'] : 0, sum = at + Math.min(1000, u.critPm);
+  u.cds = Object.assign({}, u.cds || {}, { '~n:crit': sum % 1000 });
+  return sum >= 1000;
 }
 
 /* THE MOMENTS A HERO'S REACTIONS READ (react-queue.js), from one landed blow: the dealer's hit, crit and kill (a tick or an exact piece
@@ -314,15 +328,15 @@ function noteMoments(inst, source, target, before, r, ability, crit, brokeBy, sh
   const blow = !(ability && ability.dot);
   if (isHero(source)) {
     if (blow && r.dmg > 0) queueOn(inst, source, 'hit', { t: target, dmg: r.dmg, ability: id });
-    if (blow && crit && r.dmg > 0) queueOn(inst, source, 'crit', { t: target, dmg: r.dmg, ability: id });
-    if (r.killed && isMonster(target)) queueOn(inst, source, 'kill', { t: target, over: r.over || 0, ability: id });
+    if (blow && r.dmg > 0 && (crit || critDue(inst, source))) queueOn(inst, source, 'crit', { t: target, dmg: r.dmg, ability: id });
+    if ((r.killed || r.felled) && isMonster(target)) queueOn(inst, source, 'kill', { t: target, over: r.over || 0, ability: id });
   }
   /* (lane/signatures-batch-4) the breaking blow's dealer rides the moment (`src`): a status lands on the monster that broke it, Thrower's Ring */
   if (brokeBy !== null) queueOn(inst, unitById(inst, brokeBy), 'shield_break', { t: target, src: source });
   if (Number.isInteger(shellBy) && r.absorbed > 0 && isHero(target) && isMonster(source)) queueOn(inst, unitById(inst, shellBy), 'absorb', { t: target, src: source, dmg: r.absorbed });
   const rs = reactorsOf(inst);
   /* A MONSTER'S DEATH, whoever's blow (a Signature's `pass`, Lurcher's Collar): its Mark as it fell rides the moment */
-  if (r.killed && isMonster(target)) for (const h of rs) queueOn(inst, h, 'death', { t: target, markPm: Number.isInteger(target.markPm) ? target.markPm : 0, markUntil: Number.isInteger(target.markUntil) ? target.markUntil : 0 });
+  if ((r.killed || r.felled) && isMonster(target)) for (const h of rs) queueOn(inst, h, 'death', { t: target, markPm: Number.isInteger(target.markPm) ? target.markPm : 0, markUntil: Number.isInteger(target.markUntil) ? target.markUntil : 0 });
   if (!isHero(target) || !(r.dmg > 0)) return;
   if (blow) queueOn(inst, target, 'hit_taken', { src: source, melee: isMonster(source) && cheb(source, target) <= 1, ability: id });
   /* THE HERO'S OWN HEALTH after a blow (a row's line, belowPm, read as it lands: Cairn Belt) */
@@ -505,9 +519,9 @@ const shotWait = (l) => (l.why === 'gold_short' || l.why === 'level' ? l.why : '
 /* The attack slot a hero's swing takes now: { pick: { ammo (an item id, or null =
    nothing to pay), price (the item the blow is priced with: blow above), size, aim,
    mana? + magicXpMult? (a caster's basic) }, rule, mask, label } or null. An item slot
-   is a shooter's; one with no stock or no aim falls back to the next. THE ORDER (Andy #63; conditions.js
-   attackOrder): a bar slot with conditions, then the worn ammo, then the bar's other ammo, each first on
-   what the hero carries (`own`), and only then, in the same order, from the store. */
+   is a shooter's; one with no stock or no aim falls back to the next. THE ORDER (conditions.js attackOrder):
+   a bar slot with conditions, then the bar's other ammo, then the worn ammo, each on what the hero carries
+   of it and then its store partner before the next row is tried. */
 function pickShot(inst, u, h, t, sc) {
   const row = roleOf(u);
   if (!row) return null;
@@ -515,7 +529,7 @@ function pickShot(inst, u, h, t, sc) {
   /* OUT OF GOLD FOR THE BASIC ENDS THE HUNT (Tyler 10-14): when nothing carried can shoot and the purse cannot buy
      the worn ammo's store shot, the swing the hero would take cannot be paid (goldOut), unless another row can. */
   let wornShort = false;
-  const got = shotPasses(inst, u, h, rows, (own) => (slot, cx) => {
+  const got = shotPasses(inst, u, h, rows, (slot, cx) => {
     const id = slot.action.id;
     if (id === 'loaded') {
       /* THE YARD'S BASIC (training.js trainingBasic): free, whatever the hero carries; no mana, no shot. */
@@ -532,10 +546,10 @@ function pickShot(inst, u, h, t, sc) {
       const fits = !!h && !!h.ammo && shootsItem(u.role, itemRow(h, h.ammo));
       /* A bow or crossbow with nothing it can loose loaded has no shot: no swing (the lane waits, no_stock). */
       if (shoots && !fits) return { why: 'no_stock' };
-      /* The worn ammo's own shot, or (the second pass) its store partner; neither: the next row. */
-      const w = shoots ? (own ? ownShotLine(h, h.ammo) : shotLine(h, h.ammo)) : null;
+      /* The worn ammo's own shot, else its store partner; neither: the next row. */
+      const w = shoots ? shotLine(h, h.ammo) : null;
       if (w && (!w.id || w.why)) {
-        if (!own && w.why === 'gold_short') wornShort = true;
+        if (w.why === 'gold_short') wornShort = true;
         return { why: shotWait(w) };
       }
       return { ammo: shoots ? h.ammo : null, price: shoots ? h.ammo : undefined, size: 1, aim: t };
@@ -545,7 +559,7 @@ function pickShot(inst, u, h, t, sc) {
     /* AN ITEM THE WORN WEAPON CANNOT SHOOT IS NO SHOT (Andy 2026-10-23): the slot is passed over and the next
        one fires. A bow loosed Copper Whetstones (Melee ammo), one a shot, from a slot ahead of its arrows. */
     if (!shootsItem(u.role, itemRow(h, id))) return null;
-    const l = own ? ownShotLine(h, id) : shotLine(h, id);
+    const l = shotLine(h, id);
     if (!l.id || l.why) return { why: shotWait(l) };
     const size = footprintOf(slot, h);
     /* A ONE-TARGET item shoots the swing's own target, as the loaded ammo does (a pull's first shot at a pack

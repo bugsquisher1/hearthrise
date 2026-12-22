@@ -720,6 +720,13 @@ const ALSO_LINTED = [
   /* THE TICK'S ALARMS SEE HUNTS (lane/hunt-recovery, 2026-12-17; engine audit findings 3 and 4): the tick summary, harvest and watch
      restated owner-only: their revokes are linted here. */
   '1276-tick-alarms-see-hunts.sql',
+  /* WANTED ORDERS (lane/market-wanted-server, 2026-12-20; Market release 1): link 29 of HR_GRANT_HYGIENE_CHAIN, the order table and its
+     ten functions (five engine doors, four owner-only fill helpers, the trigger function) and the restated bodies: their revokes. */
+  '1457-market-wanted.sql',
+  /* THE RARES BY TRAIT (claude/project-thread-48w968, 2026-12-22): link 30 of HR_GRANT_HYGIENE_CHAIN, the browse's new signature and its revokes. */
+  '1550-market-trait-filter.sql',
+  /* TESTING A TALENT BUILD (claude/project-thread-8uknw7, 2026-12-22): the engine's one read: its revokes. */
+  '1565-talent-test.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1127,8 +1134,14 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 26's TARGET.
   '1271-market-pieces.sql',
   // link 28 (lane/hunt-recovery, engine audit finding 1) — the hunt engine fault report: one engine entry INSERTED at the head of
-  // c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 27's TARGET. It is the new last toucher.
+  // c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 27's TARGET.
   '1275-hunt-engine-fault.sql',
+  // link 29 (lane/market-wanted-server, Market release 1) — Wanted orders: five engine entries (three writes, two reads) INSERTED at the
+  // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 28's TARGET.
+  '1457-market-wanted.sql',
+  // link 30 (claude/project-thread-48w968, 2026-12-22) — hr_market_pieces by Trait: its entry REPLACED by the new signature (one declared removal
+  // below), and the engine read of 1565-talent-test.sql INSERTED. Its base is link 29's TARGET. It is the new last toucher.
+  '1550-market-trait-filter.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [
@@ -2400,6 +2413,8 @@ say(`── ${SPEC.fn} derivation chain (each body derived from the last, nothin
       '    -- writes, but only the "return the lapsed seller\'s own goods" path, capped at 200',
       "    'market_expire(integer)',",
     ],
+    /* link 30: hr_market_pieces took a Trait and a lowest rank, so its entry names another signature */
+    '1550-market-trait-filter.sql': ["    'hr_market_pieces(uuid,integer,text,text,text,integer)',"],
   };
 
   /* ── PER-FUNCTION DECLARED REMOVALS ──────────────────────────────────────

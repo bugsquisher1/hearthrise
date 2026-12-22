@@ -127,7 +127,8 @@ async function scenario(db, wipeSql) {
     const slotId = buys[0];
     await hero(A, buys[0], 'Sorrel');
     await hero(A, buys[1], 'Wrenna');
-    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level((select min_level from public.hr_market_config) + 1), stamina_ms = 28800000, stamina_at = now() where user_id in ($1, $2)', [A, B]);
+    /* a Level past every door the play below opens: the market's (1457-market-wanted.sql set it to 5) and the crier's (hr_sink_rules) */
+    await db.query("update public.player_state set level_xp = public.hr_char_xp_for_level(greatest((select min_level from public.hr_market_config), (select min_level from public.hr_sink_rules where sink_id = 'crier')) + 1), stamina_ms = 28800000, stamina_at = now() where user_id in ($1, $2)", [A, B]);
     /* The played hero (Level over the market's floor) hunts the first ground the one door admits it to (hr_hunt_admit, a read): the Mill
        Cellar refuses a hero at its ends_at_level or over (2027-05-28-cellar-outgrown.sql), and the Tower, a call, a hall and a training
        ground each have a door of their own. CW-PLAY asks again for the fresh Level 1 hero after the wipe. */

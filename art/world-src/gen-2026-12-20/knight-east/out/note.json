@@ -1,0 +1,69 @@
+{
+ "calls": {
+  "outfit_knight-attack-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0cfbcf3d-f992-4b57-a021-9193fa75b53a"
+    ]
+   ],
+   "balance_before": 1352,
+   "balance_after_submit": 1352,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 1349
+  },
+  "outfit_knight-attack-east-r4": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "fe35900c-d84f-47d1-9bb9-8f4a77a37f10"
+    ]
+   ],
+   "balance_before": 1352,
+   "balance_after_submit": 1352,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 1349
+  },
+  "outfit_knight-attack-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "de9d7047-d02b-4066-a2c4-16a9d5971ed4"
+    ]
+   ],
+   "balance_before": 1352,
+   "balance_after_submit": 1352,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 1348
+  },
+  "outfit_knight-attack-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a04e12d2-a67f-4121-892f-d636889d1961"
+    ]
+   ],
+   "balance_before": 1352,
+   "balance_after_submit": 1352,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 1349
+  }
+ },
+ "balance_after_all": 1348
+}

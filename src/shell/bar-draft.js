@@ -23,15 +23,17 @@ import { settingsOf, wireSlot } from '../session/hunt-sections.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { refusalWords } from './intent-words.js';
 import { skillName } from './widgets/bits.js';
-import { t } from '../render/player-text.js';
+import { t, hasText } from '../render/player-text.js';
 
 export const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const METRIC = new Map(METRICS.map((m) => [m.id, m]));
 const SCRATCH = new WeakMap();   // CharacterSession -> { open: index|null, draft, error, pending, msg }
 /* THE HOST (the Hunt prep builder, windows/hunt-prep/builder.js): while it has Configure action open on one of ITS draft's
-   slots, the window reads and writes that draft instead of the server's bar, and nothing is sent: the builder's Save sends
-   the whole setup as ONE intent later. { bar(): the draft's slots (wire, a copy), set(): the setup's settings-shaped view,
-   write(i, slot|null), move(i, j), after() }. The HUD's own press (openSlot) clears it. */
+   slots, the window reads and writes that draft instead of the server's bar. Configure's Save and Empty slot then save the
+   whole setup at once through the host's save() (the builder's own Save, ONE intent), so the player never saves twice
+   (Tyler 2026-12-20: "it's still making me save action bar changes twice"). { bar(): the draft's slots (wire, a copy),
+   set(): the setup's settings-shaped view, write(i, slot|null), move(i, j), after(), save() }. The HUD's own press
+   (openSlot) clears it. */
 const HOST = new WeakMap();      // CharacterSession -> the host
 
 /** A move the worn weapon (`discipline`, the server's hunt_settings) can't use: the engine drops it (conditions.js heroSlots), so it never fires and spends nothing. */
@@ -54,9 +56,9 @@ export function serverBar(cs) {
 }
 
 /** Open slot `i` for editing: the draft starts as the server's slot (or a blank one). The HUD's own path: no host. */
-export function openSlot(cs, i) {
+export function openSlot(cs, i, kind) {
   HOST.delete(cs);
-  openSlotFrom(cs, i, serverBar(cs));
+  openSlotFrom(cs, i, serverBar(cs), kind);
 }
 
 /** Open slot `i` of a builder's draft (the host's bar) for editing: Save and Empty slot write back to the host, nothing is sent. */
@@ -65,13 +67,15 @@ export function openSlotIn(cs, i, host) {
   openSlotFrom(cs, i, host.bar());
 }
 
-function openSlotFrom(cs, i, bar) {
+/* `kind` 'ammo': an empty slot opens as an ammo pick (the bar's Ammo socket, action-bar.js), so Configure action opens on its Ammo tab. */
+function openSlotFrom(cs, i, bar, kind) {
   const s = draftOf(cs);
   s.open = Number.isInteger(i) && i >= 0 && i < SLOTS ? i : null;
   const cur = bar && s.open !== null ? bar[s.open] : null;
   /* the slot as it opened, so Cancel can put a host's copy back (keepInHost writes every change there as it is made) */
   s.was = cur ? JSON.parse(JSON.stringify(cur)) : null;
-  s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' }) : { action: { type: 'consume', id: null }, conditions: [], join: 'and' };
+  s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' })
+    : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
   s.error = null;
   s.msg = '';
 }
@@ -215,6 +219,11 @@ export function opWords(op, m) {
   return (o && (m && (m.value === 'pct' || m.value === 'count') ? o[m.value] : o.say)) || op;
 }
 
+/** What a picker's list is known by, so it is rebuilt only when it changes: its values AND their words (fin3, the owner's "Cast Mend when
+    your HP fewer than 50%": a percent and a count take the same six operators in different words, and a list known by its values alone
+    kept a count's "fewer than" when the line turned to a percent). `pairs`: [[value, label]]. */
+export const pickerKey = (pairs) => pairs.map((p) => p[0] + '\u0001' + p[1]).join('|');
+
 /** A number's unit, read right after it: '%' for a percent ("50%"), a count's noun by the number (" monster", " monsters"), else ''. */
 export function unitWords(m, value) {
   if (!m || !m.unit) return '';
@@ -227,20 +236,20 @@ export function valueName(m, id) {
   return (row && (row.n || row.name)) || String(id);
 }
 
-/* Whose effect, as the subject of a sentence (an effect test reads "my target lacks Burn", "I have Shielded"). */
+/* Whose effect, as the subject of a sentence (an effect test reads "your target lacks Burn", "you have Shielded"). */
 const EFFECT_WHO = Object.freeze({ target: 'bar.cond_who_target', ally: 'bar.cond_who_ally' });
 const whoOf = (subject) => (subject === 'self' ? t('bar.cond_who_self') : t(EFFECT_WHO[subject] || EFFECT_WHO.target));
 /* A yes/no test denied: its " is " read " is not " (every true/false `say` and `tip` holds " is "). */
 const denied = (s) => s.replace(new RegExp(' (' + t('bar.cond_is') + ') '), (_, is) => ' ' + t('bar.cond_is_not', { is }) + ' ');
 
 /** One condition as a plain sentence, word for word what Configure action's picker reads (Tyler 2026-11-08, "at or above 2
-    what?"): "my HP is at most 50%", "the HP of the lowest ally is below 60%", "it would hit at least 2 monsters", "the party
+    what?"): "your HP is at most 50%", "the HP of the lowest ally is below 60%", "it would hit at least 2 monsters", "the party
     has at least 2 heroes under half health". A count names its noun after the number; never a form label. */
 export function conditionWords(c) {
   const m = METRIC.get(c.metric);
   if (!m) return c.metric;
   if (m.value === 'bool') return (c.op === 'eq') === (c.value === true) ? m.say : denied(m.say);
-  /* "my last move is Rend" */
+  /* "your last move is Rend" */
   if (m.value === 'move') return m.say + ' ' + opWords(c.op, m) + ' ' + valueName(m, c.value);
   if (m.value === 'effect') {
     const who = whoOf(c.subject);
@@ -248,9 +257,34 @@ export function conditionWords(c) {
     return who + ' ' + verb + ' ' + valueName(m, c.value);
   }
   /* the subject the picker shows: the condition's, else the first (conditionFor's default) */
-  const key = m.subject ? (c.subject && Object.prototype.hasOwnProperty.call(m.subject, c.subject) ? c.subject : Object.keys(m.subject)[0]) : null;
+  const key = subjectKey(m, c.subject);
   const subject = key ? ' ' + m.subject[key] : '';
+  const tail = countTail(m, c.value, key);
+  if (tail !== null) return m.say + ' ' + opWords(c.op, m) + ' ' + tail;
   return m.say + (m.subjectAfter ? '' : subject) + ' ' + opWords(c.op, m) + ' ' + c.value + unitWords(m, c.value) + (m.subjectAfter ? subject : '');
+}
+
+/* The subject a condition reads: its own when the metric has it, else the metric's first (conditionFor's default); null with none. */
+const subjectKey = (m, k) => (m.subject ? (k && Object.prototype.hasOwnProperty.call(m.subject, k) ? k : Object.keys(m.subject)[0]) : null);
+const countRow = (m) => 'bar.cond_n_' + m.id;
+/* A COUNT READ WITH ITS NOUN (fin3, the owner's "Cast Mend when your HP fewer than 50%"): the text row bar.cond_n_<metric id> holds the
+   number, its noun and the subject read after it, picked by the number, so a language with more plural forms than English writes them
+   ("2 potwory", "5 potworów"); {who} is the subject's label, {name} a stacking status's name. Null for a metric with no row (it reads its
+   data unit). */
+function countTail(m, value, key) {
+  if (m.value !== 'count' || !hasText(countRow(m))) return null;
+  const st = key ? /** @type {Record<string, any>} */ (STATUSES)[key] : null;
+  return t('bar.cond_n_' + m.id, { count: Number(value), who: key ? m.subject[key] : '', name: (st && (st.n || st.name)) || '' });
+}
+
+/** The noun Configure action's picker reads after its number box ("monsters", "heroes under"): the count's own row with no subject, the
+    number taken off, so the picker and the sentence say the same words; else the data unit (unitWords). '' when the metric has none. */
+export function countNoun(m, value) {
+  if (!m || m.value !== 'count' || !m.unit) return '';
+  const row = countRow(m);
+  if (!hasText(row)) return unitWords(m, value).trim();
+  const words = t('bar.cond_n_' + m.id, { count: Number(value), who: '', name: '' }).trim();
+  return words.startsWith(String(value)) ? words.slice(String(value).length).trim() : words;
 }
 
 /** One condition as its short label (condition-metrics.js `tip`), the slot's tooltip: "Target health below 30%", "Target is Marked",
@@ -335,16 +369,18 @@ export function cancelOpen(cs) {
   closeSlot(cs);
 }
 
-/* A host takes the slot as written and the window closes: the builder's Save sends it later, with the whole setup. */
+/* A host takes the slot as written, the window closes, and the host saves its whole setup (ONE intent, the builder's Save):
+   Configure's Save is the only Save the player presses. */
 function writeToHost(cs, slot, onOk) {
   const h = HOST.get(cs), s = draftOf(cs);
   h.write(s.open, slot);
   closeSlot(cs);
   if (onOk) onOk();
   h.after();
+  if (h.save) h.save();
 }
 
-/** Save the open slot's draft into the server's bar (one intent); the slot closes on ok. Into a host's draft: no intent. */
+/** Save the open slot's draft into the server's bar (one intent); the slot closes on ok. Into a host's draft: written there, then the host saves the setup. */
 export function saveOpen(cs, repaint, onOk) {
   const s = draftOf(cs);
   if (s.open === null || !s.draft) return;
@@ -355,7 +391,7 @@ export function saveOpen(cs, repaint, onOk) {
   sendBar(cs, bar, repaint, () => { closeSlot(cs); if (onOk) onOk(); });
 }
 
-/** Empty the open slot on the server (one intent); the slot closes on ok. In a host's draft: no intent. */
+/** Empty the open slot on the server (one intent); the slot closes on ok. In a host's draft: emptied there, then the host saves the setup. */
 export function emptyOpen(cs, repaint, onOk) {
   const s = draftOf(cs);
   if (s.open === null) return;

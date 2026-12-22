@@ -17,16 +17,16 @@ export const TRAINING_TEXT = Object.freeze({
   lead_run: '{name} is training {skill}.',
   lead_run_left: '{name} is training {skill} and stops in {time}.',
   lead_run_gold: '{name} is training {skill} until the gold runs out in {time}.',
-  press_start_fee: 'Start training ({gold} gp/h)',
+  press_start_fee: 'Start Training ({gold} gp/h)',
   gear_use_left: 'Use {item} at 200% XP ({time} left)',
   /* under the yard's Level: what it is and when it opens, alone in the window */
   lead_locked: 'The Training Yard opens at Level {level} and trains a skill for gold.',
 
   /* The choices. */
   skill_head: 'Skill',
-  where_head: 'Where',
+  where_head: 'Location',
   where_yard: 'Training Yard',
-  where_house: 'Home dummy',
+  where_house: 'Home',
 
   /* The picked skill's quote, every number the server's. */
   fee: '{gold} gp/h',
@@ -39,7 +39,7 @@ export const TRAINING_TEXT = Object.freeze({
   covers_all: 'Gold covers the full {max} h, paid hourly in advance',
 
   /* The press and its answer. */
-  press_start: 'Start training',
+  press_start: 'Start Training',
   busy_start: 'Starting…',
   busy_stop: 'Stopping…',
   started: 'Training started',
@@ -75,13 +75,13 @@ export const TRAINING_TEXT = Object.freeze({
   /* the Hunts window's lead line while the hero trains: {doing} "Training Melee", {at} "at the Training Yard" (trainingPhrase) */
   busy_hunts: '{doing} {at}. Stop training to pick a hunt.',
   /* it trains alone, so the line is the way out, in the presses' own names (beta audit 2026-12-18: every company of four read only that it was off) */
-  in_party: 'You can\'t train in a party. Open Social, go to Party and press Leave party.',
+  in_party: 'Unavailable while in a party.',
   short_gold: 'Not enough gold (need {fee}, have {purse})',
   low_level: 'Requires Level {need}',
   dummy_busy: 'Dummy in use by {who}',
 
   /* THE TRAINING ITEMS (2027-04-23-training-gear.sql, Tyler 2026-11-14): labels, the server's numbers, and one card line. */
-  gear_head: 'Training item',
+  gear_head: 'Training Item',
   gear_use: 'Use {item}',
   /* {item} is the catalogue's name with its size, "Training Sword (12 h)" (src/data/training.js). */
   gear_bound: '{item}, bound',
@@ -106,14 +106,14 @@ export const TRAINING_TEXT = Object.freeze({
   gear_none_held: 'None in bag or Storage',
 
   /* THE HOUSE DUMMY (the House window). */
-  dummy_head: 'Training dummy',
-  dummy_lead: 'Train at home with no hourly fee. You get one dummy per account.',
+  dummy_head: 'Training Dummy',
+  dummy_lead: 'Hourly Fee: None\nLimit: 1 per Account',
   dummy_owned: 'Unlocked',
   dummy_locked: 'Locked',
-  dummy_next: 'Next unlock: {price} gp',
+  dummy_next: 'Next Unlock: {price} gp',
   dummy_all: 'All skills unlocked',
   dummy_needs_home: 'Requires the {home}',
-  dummy_short: 'The next unlock costs {price} gp and you have {purse}.',
+  dummy_short: 'Next Upgrade: {price} gp (Gold: {purse})',
   /* under the House's own price line */
   dummy_need: 'Need {gold} more',
   dummy_in_use: 'In use: {who}',
@@ -131,7 +131,7 @@ export const TRAINING_TEXT = Object.freeze({
      figure the server's last stop for it, as the result block's labels (its level line is the summary's "Defense 12 → 14"). {skill} the skill's name. */
   card_xp: '{skill} XP',
   card_fee: 'Paid at the yard',
-  card_again: 'Train again',
+  card_again: 'Train Again',
   card_again_title: 'Open Training',
 
   /* THE HUNT BAR AND THE ANALYZER WHILE A HERO TRAINS (src/shell/training-now.js): what it does, where, and the server's figures.
@@ -149,9 +149,9 @@ export const TRAINING_TEXT = Object.freeze({
   an_level: '{skill} level {level}',
   an_xp_h: '{skill} XP per hour',
   an_xp_h_item: '{xp} at 200%',
-  an_fee_h: 'Fee per hour',
+  an_fee_h: 'Fee per Hour',
   an_fee_house: 'None at home',
-  an_paid: 'Paid so far',
+  an_paid: 'Total Paid',
 
   /* THE COACH'S "WHAT NEXT" WHILE A HERO TRAINS (src/data/hunt-tutorial.js nextGoal): the trained skill's next level, the server's hours. */
   coach_next: 'Next: {skill} {level} within {hours}',

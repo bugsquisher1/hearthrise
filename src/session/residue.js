@@ -122,11 +122,14 @@ function sanitizeBagView(v) {
   return stampView(v, out);
 }
 
-/** The Storage window's remembered view: the category row and the sort (the same bag-model.js ids), and `press: 'all'` when a plain press moves a whole stack. */
+/** The Storage window's remembered view: the category row and the sort (the same bag-model.js ids), `press: 'all'` when a plain press moves a whole stack,
+    and the chest that stands open, or every chest in one grid (`combined`). */
 function sanitizeStoreView(v) {
   const out = sanitizeBagView(v);
   delete out.advanced;
   if (isObj(v) && v.press === 'all') out.press = 'all';
+  if (isObj(v) && typeof v.chest === 'string' && ID.test(v.chest)) out.chest = v.chest;
+  if (isObj(v) && v.combined === true) out.combined = true;
   return out;
 }
 
@@ -318,11 +321,16 @@ function sanitizeWhisperRead(v) {
   return Object.fromEntries(rows.slice(0, WHISPER_READ_MAX));
 }
 
+/** Which drops a fallen creature shows (src/hunt-view/ground-loot.js), the default first. */
+export const GROUND_LOOT = Object.freeze(['all', 'value', 'rare', 'none']);
+const sanitizeGroundLoot = (v) => (GROUND_LOOT.includes(v) ? v : undefined);
+
 /** field -> sanitizer. The keys ARE the allowlist. */
 const SANITIZERS = Object.freeze({
   hudLayout: sanitizeHudLayout,     // display preference: the HUD layout (show, fade, place, fold); gates and spends nothing
   hudFolds: sanitizeHudFolds,       // display preference: which secondary HUD rows stand open (src/shell/hud-folds.js); gates and spends nothing
   combatText: sanitizeCombatText,   // display preference: which floating numbers show; gates and spends nothing
+  groundLoot: sanitizeGroundLoot,   // display preference: which drops show as a creature falls; gates and spends nothing
   combatLog: sanitizeCombatLog,     // display preference: the combat log's filters; gates and spends nothing
   bagSeen: sanitizeBagSeen,         // display state: which bag stacks carry the "new" mark; gates and spends nothing
   bagView: sanitizeBagView,         // display preference: the Inventory's category, sort and Advanced view; gates and spends nothing
@@ -344,6 +352,7 @@ const SANITIZERS = Object.freeze({
   language: sanitizeLanguage,       // display preference: the language the screen is read in, one for every hero (src/session/language-pick.js); gates and spends nothing
   idleMotion: sanitizeSwitch,       // display preference: whether standing units breathe, one for every hero (src/world/idle-motion.js); gates and spends nothing
   monsterNames: sanitizeSwitch,     // display preference: whether every living monster in a hunt shows its name, one for every hero (src/data/world/monster-names.js); gates and spends nothing
+  stackWindows: sanitizeSwitch,     // display preference: windows stay open side by side instead of one at a time, one for every hero (src/data/the-path.js STACK_WINDOWS); gates and spends nothing
   showEveryWindow: sanitizeSwitch,  // display preference: the top bar lists every window and the Path hides none, one for every hero (src/data/the-path.js); gates and spends nothing
   fxSelf: valuePick(FX_ALPHA_ROW.self),       // display preference: how strong the viewed hero's effects look, one for every hero (src/hunt-view/fx-prefs.js); gates and spends nothing
   fxPeer: valuePick(FX_ALPHA_ROW.peer),       // display preference: the same for every other hero in the hunt; gates and spends nothing

@@ -42,4 +42,5 @@ html = html.replace('<script src="kit/hearth-kit.js"></script>', '<script>window
 open(out + '/index.html', 'w').write(html)
 open(out + '/kit/hearth-kit.js', 'w').write(kitjs)
 open(out + '/kit/hearth-kit.css', 'w').write(kitcss.replace('../../../../assets/fonts/', '../r/assets/fonts/'))
+for f in re.findall(r'<script src="([\w-]+\.js)"></script>', html): shutil.copy(os.path.join(here, page, f), out)  # a page's own script
 n = sum(len(f) for _, _, f in os.walk(out)); print(page, n, 'files')

@@ -12,6 +12,7 @@
 // next plan is on screen before any more gold moves. A lost answer keeps the plan and its
 // keys: the next press resends them and the server replays what it already did.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/market.js';
 import { rows, text, cls, attr, prop, style, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
@@ -32,11 +33,13 @@ import { showTip, hideTip } from '../item-tip.js';
 import { viewOf, setView, readItem, rereadAll, searchSoon, holdGesture, dropGesture, cancelKey, cancelAsks, cancelWord } from './state.js';
 import { raresHtml, raresFindHtml, patchRares, actRares, RARES_KIND } from './rares.js';
 import { pieceTitle } from '../../market-news.js';
+import { bidsWords } from '../../market-wanted.js';
+import { wantFootHtml, wantOpenHtml, wantShown, patchWant, wantLead, pieceWantHtml, patchPieceWant, actWanted } from './wanted.js';
 import { t } from '../../../render/player-text.js';
+import { mw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 
 const SEARCH_MAX = 50;
-const LOST_WORDS = t('market.no_answer_safe_to_press_again');
 
 /** The Browse pane's skeleton. */
 export function browseHtml(ctx) {
@@ -51,13 +54,15 @@ export function browseHtml(ctx) {
     + '<div class="hw-mk-cols"><ul class="hw-mk-list" role="listbox" aria-label="' + t('market.items') + '"></ul>'
     + '<section class="hw-mk-page" aria-label="' + t('market.the_picked_item') + '"><div class="hw-hd-page">'
     + '<div class="hw-mk-head"><span class="hw-ico hw-mk-ico"></span><div class="hw-mk-title"><h3 class="hw-hd-name hw-mk-name"></h3><p class="hw-hd-band hw-mk-kind"></p></div></div>'
-    + '<p class="hw-mk-price"></p>'
-    + '<h4 class="hw-hd-h">' + t('market.for_sale') + '</h4><ul class="hw-mk-asks"></ul><p class="hh-empty hw-mk-asks-none"></p>'
+    + '<p class="hw-mk-price"></p><p class="hw-mk-bids"></p>'
+    /* AN ITEM NOBODY SELLS (market release 1): its headline and its next step, the Wanted form at the foot */
+    + '<div class="hw-mk-lead"><p class="hw-mk-lead-h"></p><p class="hw-mk-lead-p"></p></div>'
+    + '<h4 class="hw-hd-h hw-mk-forsale-h">' + t('market.for_sale') + '</h4><ul class="hw-mk-asks"></ul><p class="hh-empty hw-mk-asks-none"></p>'
     + '<h4 class="hw-hd-h hw-mk-line-h">' + t('market.the_last_30_days') + '</h4><div class="hw-mk-line" role="img"></div><p class="hs-note hw-mk-line-note"></p>'
     + '<h4 class="hw-hd-h hw-mk-sales-h">' + t('market.last_sales') + '</h4><ul class="hw-mk-sales"></ul>'
     + '<p class="hw-mk-lore"></p>'
     /* Buy stands at the page's foot OUTSIDE its scroller, as the Hunts window's Enter does: never below the fold. */
-    + '</div>' + buyHtml() + '</section></div>' + raresHtml() + '</section>';
+    + '</div>' + buyHtml() + wantFootHtml() + '</section></div>' + raresHtml() + pieceWantHtml() + '</section>';
 }
 
 /* Browse's one kind beyond the bag's: the single pieces for sale (rares.js), under the bag's word for them */
@@ -68,7 +73,7 @@ function buyHtml() {
     + '<div class="hw-mk-chips" role="group" aria-label="' + t('market.how_many') + '">' + BUY_CHIPS.map(([v, l]) => '<button type="button" class="hh-seg" data-hs-act="mk-want" data-want="' + v + '" aria-pressed="false">' + esc(l) + '</button>').join('')
     + '<input type="number" min="1" step="1" class="hh-num hw-mk-count" data-hs-act="mk-count" aria-label="' + t('market.how_many') + '"></div>'
     + '<div class="hw-mk-do"><label class="hw-mk-goes"><span>' + t('market.goes_to') + '</span><select class="hh-select" data-hs-act="mk-deliver" aria-label="' + t('market.goes_to_2') + '"><option value="storage">' + t('market.storage') + '</option><option value="bag"></option></select></label>'
-    + '<button type="button" class="hw-primary is-on" data-hs-act="mk-buy"></button>'
+    + wantOpenHtml() + '<button type="button" class="hw-primary is-on" data-hs-act="mk-buy"></button>'
     + '<button type="button" class="hh-tool hw-mk-forget" data-hs-act="mk-forget" hidden>' + t('controls.cancel') + '</button></div>'
     + '<p class="hs-note hw-mk-after"></p><p class="hs-note hw-mk-warn"></p></div>';
 }
@@ -79,14 +84,14 @@ function rowLi(ctx, id) {
 }
 
 /* The rows the list shows: the search's, or what is for sale now, in one category and one sort. */
-function listOf(sc, view) {
+export function listOf(sc, view) {
   const ids = sc.query ? searchIds(sc.query, SEARCH_MAX) : sc.forSale || [];
   const known = ids.map((id) => sc.known.get(id)).filter(Boolean);
   return browseRows(known, { cat: sc.query ? 'all' : view.cat, sort: view.sort });
 }
 
 /* The count the player asked for, from a chip or the box. */
-function wanted(sc, asks, purse) {
+export function wantedCount(sc, asks, purse) {
   if (sc.want === 'all') return planBuy(asks, Infinity).available;
   if (sc.want === 'afford') return mostAffordable(asks, purse);
   return sc.want;
@@ -143,7 +148,7 @@ function patchBuy(root, v, page) {
   const view = viewOf(cs);
   const g = sc.gesture && sc.gesture.kind === 'buy' && sc.gesture.item === page.id ? sc.gesture : null;
   const buy = root.querySelector('.hw-mk-buy');
-  const n = g ? g.lines.reduce((s, l) => s + l.qty, 0) : wanted(sc, asks, purse);
+  const n = g ? g.lines.reduce((s, l) => s + l.qty, 0) : wantedCount(sc, asks, purse);
   const plan = g ? { lines: g.lines, qty: n, total: g.lines.reduce((s, l) => s + l.qty * l.each, 0), available: n } : planBuy(asks, n);
   cls(buy, 'is-on', plan.available > 0 || !!g);
   for (const b of buy.querySelectorAll('[data-hs-act="mk-want"]')) {
@@ -155,9 +160,11 @@ function patchBuy(root, v, page) {
   if (ctx.doc.activeElement !== box) prop(box, 'value', String(plan.qty || ''));
   prop(box, 'disabled', v.off || !!g);
   const sel = buy.querySelector('[data-hs-act="mk-deliver"]');
-  const heroBag = t('market.s_bag', { nameOf: nameOf(cs) || t('market.this_hero') });
+  const heroBag = t('market.s_bag');
   const opt = sel.querySelector('option[value="bag"]');
   text(opt, heroBag);
+  /* whose Inventory: the hero on screen's, by name (four heroes, one Market) */
+  attr(sel, 'title', t('market.s_bag_of', { nameOf: nameOf(cs) || t('market.hero') }));
   prop(sel, 'value', g ? g.deliver : view.deliver);
   prop(sel, 'disabled', v.off || !!g);
   const left = purse === null ? null : purse - plan.total;
@@ -213,7 +220,8 @@ function patchPage(root, v) {
   /* its name, and a named piece's Trait (a Tower weapon: piece-words.js nameWithTraits); its row's hover card says what the Trait does */
   text(root.querySelector('.hw-mk-name'), nameWithTraits(id));
   text(root.querySelector('.hw-mk-kind'), withNeed(v.cs, id, kindWords(id)));
-  text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).join(' '));
+  /* each its own sentence: the flavor line had no stop of its own and ran into "Dropped by" (critic 2026-12-21 P1-8) */
+  text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).map((x) => (/[.!?]$/.test(x) ? x : x + '.')).join(' '));
   const page = sc.page && sc.page.id === id ? sc.page : null;
   const s = page ? page.item : sc.known.get(id) || null;
   const sample = page ? priceSample(page) : null;
@@ -221,11 +229,24 @@ function patchPage(root, v) {
   text(root.querySelector('.hw-mk-price'), !s ? t('market.reading_the_market') : !s.listable ? notListableWords(s.why)
     : [s.typical !== null ? t('market.usually_each', { typical: whole(s.typical) }) : '', s.lastEach !== null ? t('market.last_sold_for_2', { lastEach: whole(s.lastEach), lastAt: ageWords(s.lastAt, now) }) : '', sample && sample.sales7d ? sample.line : ''].filter(Boolean).join('. '));
   patchAsks(root, ctx, sc, page, v.off);
-  const none = root.querySelector('.hw-mk-asks-none');
+  /* WANTED: the other players' orders for it, and an item nobody else sells leads with that and its next step (a Wanted) */
+  const available = page ? planBuy(page.asks, Infinity).available : null;
+  text(root.querySelector('.hw-mk-bids'), page ? bidsWords(page.bids) : '');
+  const lead = wantLead(page, s, available);
+  cls(root.querySelector('.hw-mk-lead'), 'is-on', !!lead);
+  text(root.querySelector('.hw-mk-lead-h'), lead ? lead.head : '');
+  text(root.querySelector('.hw-mk-lead-p'), lead ? lead.body : '');
   const empty = page && !page.asks.length;
-  text(none, !page ? '' : empty ? (s ? noneWords(s, now) : t('market.no_sellers_2')) : '');
-  cls(none, 'is-on', !!empty);
+  prop(root.querySelector('.hw-mk-forsale-h'), 'hidden', !!lead && !!empty);
+  const none = root.querySelector('.hw-mk-asks-none');
+  text(none, !page || lead ? '' : empty ? (s ? noneWords(s, now) : t('market.no_sellers_2')) : '');
+  cls(none, 'is-on', !!empty && !lead);
+  const wantOn = wantShown(sc, page, available);
   if (page) { patchBuy(root, v, page); patchLine(root, ctx, page); } else cls(root.querySelector('.hw-mk-buy'), 'is-on', false);
+  if (wantOn) cls(root.querySelector('.hw-mk-buy'), 'is-on', false);
+  prop(root.querySelector('.hw-mk-wopen'), 'hidden', !s || !s.listable || !!(sc.gesture && sc.gesture.kind === 'buy'));
+  prop(root.querySelector('.hw-mk-wopen'), 'disabled', v.off);
+  patchWant(root, v, page, s, wantOn);
 }
 
 /**
@@ -270,6 +291,8 @@ export function patchBrowse(v) {
   const cols = pane.querySelector('.hw-mk-cols');
   prop(cols, 'hidden', bare || rares);
   patchRares(v, pane, rares && !bare);
+  /* the piece Wanted's form takes the Rares list's place while it is open */
+  cls(pane, 'is-pwanting', patchPieceWant(v, pane, rares && !bare));
   if (!sc.pick && list.length && !ctx.isPhone()) { sc.pick = list[0].id; readItem(ctx, cs, sc, sc.pick); }
   const now = Date.now();
   rows(pane.querySelector('.hw-mk-list'), list, {
@@ -310,12 +333,13 @@ async function runBuy(o, plan, deliver) {
     g.lines.shift();
   }
   sc.pending = false;
-  if (stop && answerLost(stop)) { sc.msg = LOST_WORDS; repaint(); return; }
+  if (stop && answerLost(stop)) { sc.msg = mw('market.no_answer_safe_to_press_again'); repaint(); return; }
   dropGesture(sc);
+  if (g.bought) sc.iron.kick = 3;
   const done = g.bought ? t('market.bought_for_2', { bought: whole(g.bought), item: itemNameFor(item, g.bought), spent: goldWords(g.spent) }) : '';
   const raced = stop && ['gone', 'not_enough', 'expired'].includes(stop.error);
-  sc.msg = !stop ? done + (g.deliver === 'storage' ? t('market.sent_to_storage') : t('market.sent_to_bag'))
-    : raced && g.bought ? t('market.the_rest_sold_first', { done })
+  sc.msg = !stop ? done + (g.deliver === 'storage' ? mw('market.sent_to_storage') : mw('market.sent_to_bag'))
+    : raced && g.bought ? mw('market.the_rest_sold_first', { done })
     : (done ? done + '. ' : '') + said;
   if (!stop) sc.want = 1;
   repaint();
@@ -325,14 +349,14 @@ async function runBuy(o, plan, deliver) {
 /** Browse's presses. True when one was handled. */
 export function actBrowse(o, action, ev, el) {
   const { ctx, cs, sc, repaint } = o;
-  if (actRares(o, action, ev, el)) return true;
+  if (actRares(o, action, ev, el) || actWanted(o, action, ev, el)) return true;
   if (action === 'mk-pick') {
     const id = el.getAttribute('data-item');
     if (ev.type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs) }); return false; }
     if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
     if (ev.type !== 'click') return false;
     hideTip(ctx.doc);
-    if (sc.pick !== id) { sc.want = 1; sc.buyAsk = null; if (sc.gesture && sc.gesture.kind === 'buy') dropGesture(sc); }
+    if (sc.pick !== id) { sc.want = 1; sc.wform.open = null; sc.buyAsk = null; if (sc.gesture && sc.gesture.kind === 'buy') dropGesture(sc); }
     sc.pick = id;
     sc.paged = true;
     sc.msg = '';
@@ -379,7 +403,7 @@ export function actBrowse(o, action, ev, el) {
   if (action === 'mk-buy') {
     const page = sc.page && sc.page.id === sc.pick ? sc.page : null;
     if (!page || sc.pending || el.disabled) return true;
-    const plan = planBuy(page.asks, wanted(sc, page.asks, goldOf(cs)));
+    const plan = planBuy(page.asks, wantedCount(sc, page.asks, goldOf(cs)));
     if (!plan.qty && !sc.gesture) return true;
     if (buyStep(sc, page.id, plan) === 'ask') { sc.buyAsk = { item: page.id, qty: plan.qty, total: plan.total }; sc.msg = ''; repaint(); return true; }
     runBuy(o, plan, viewOf(cs).deliver);
@@ -394,16 +418,16 @@ export async function cancelListing(o, listing) {
   /* a single piece goes back to the account's Rares, named as its listing named it (1271-market-pieces.sql: cancelled.to 'pieces') */
   const piece = ((sc.mine && sc.mine.pieces.find((x) => x.id === listing)) || (sc.rares.rows || []).find((x) => x.id === listing) || {}).piece || null;
   sc.pending = true;
-  sc.msg = t('market.taking_it_back');
+  sc.msg = mw('market.taking_it_back');
   repaint();
   let r;
   try { r = await marketCancel(ctx.account, cs, listing, cancelKey(sc, listing)); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = t('market.no_answer_safe_to_press_cancel_again'); repaint(); return; }
+  if (answerLost(r)) { sc.msg = mw('market.no_answer_safe_to_press_cancel_again'); repaint(); return; }
   sc.cancels.delete(listing);
   const c = r.ok && r.receipt ? r.receipt : null;
-  sc.msg = !r.ok ? refusalText(r, cs) : c && c.to === 'pieces' ? (piece ? t('shop.piece_cancelled', { name: pieceTitle(piece) }) : t('shop.piece_cancelled_plain'))
-    : c && c.item_id ? t('market.canceled_back_in_storage', { qty: whole(c.qty), item: itemNameFor(c.item_id, c.qty) }) : t('market.canceled_back_in_storage_2');
+  sc.msg = !r.ok ? refusalText(r, cs) : c && c.to === 'pieces' ? (piece ? mw('shop.piece_cancelled', { name: pieceTitle(piece) }) : mw('shop.piece_cancelled_plain'))
+    : c && c.item_id ? mw('market.canceled_back_in_storage', { qty: whole(c.qty), item: itemNameFor(c.item_id, c.qty) }) : mw('market.canceled_back_in_storage_2');
   repaint();
   await rereadAll(ctx, cs, sc);
 }

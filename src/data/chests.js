@@ -47,8 +47,10 @@
 //
 // THE LUCK (`hr_chest_luck`, one row; the design's "Bad luck, handled in the open", Tyler 2026-11-14):
 //   warmthStepPm  every key that finds no weapon warms the Hearth for that hero's next key by this much of the key's OWN base chance
-//                 (40 = 4%); a weapon cools it back to nothing. One count a hero, shared by every kind of key.
-//   warmthCapPm   the warmth tops out here, in permille of the base (3000 = three times, reached after 50 dry keys)
+//                 (1750 = +175%); a weapon cools it back to nothing. One count a hero, shared by every kind of key. A WEAPON BY THE FOURTH
+//                 KEY (lane/tower-pays, 2026-12-21, the middle-game plan Tyler OK'd; four Bronze keys gave the same three stacks in a playtest):
+//                 a Bronze key is 16%, then 44%, 72% and sure on the fourth after three dry ones (was +4% a key)
+//   warmthCapPm   the warmth tops out here, in permille of the base (50000 = fifty times: even a 2% key is sure after 28 dry keys)
 //   stokes        stoking the chest once, twice or three times before a key: { pm: the multiplier on the chance, keys: its cost in
 //                 that key's own Cinders, as a number of keys' worth } (x1.7 for 3, x2.5 for 7, x3.3 for 12). Paid in Hearth Cinders
 //                 from the hero's bag, then the account's Storage. No gold, no second currency.
@@ -163,8 +165,8 @@ export const ARMOR_SLOTS = Object.freeze(['helmet', 'boots']);
 export const ARMOR_WEIGHTS = Object.freeze(['heavy', 'medium', 'light']);
 
 export const CHEST_LUCK = Object.freeze({
-  warmthStepPm: 40,
-  warmthCapPm: 3000,
+  warmthStepPm: 1750,
+  warmthCapPm: 50000,
   stokes: Object.freeze([
     Object.freeze({ pm: 1700, keys: 3 }),
     Object.freeze({ pm: 2500, keys: 7 }),

@@ -84,7 +84,8 @@
 .hsum-ico { width: max(32px, var(--icon-1)); height: max(32px, var(--icon-1)); flex: none; display: grid; place-items: center; }
 .hsum-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; }
 .hsum-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.hsum-name b { font-size: var(--t-small); font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a name wraps on every end card row, never cut with an ellipsis (playtest 2026-12-20: a supply's name lost its end) */
+.hsum-name b { font-size: var(--t-small); font-weight: 700; line-height: 1.2; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
 .hsum-name small { font-size: var(--t-micro); line-height: 1.2; color: var(--ink-2); }
 .hsum-name small:empty { display: none; }
 .hsum-n { flex: none; font-size: var(--t-small); font-weight: 700; color: var(--ink); }
@@ -168,7 +169,7 @@
 .haway-pieces { margin: 0; padding: 0; list-style: none; }
 .haway-best-name { display: flex; flex-direction: column; min-width: 0; }
 .haway-best-name small { font-family: var(--f-label); font-size: var(--t-micro); line-height: 1.2; color: var(--ink-2); }
-.haway-best-name b { font-size: var(--t-small); font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.haway-best-name b { font-size: var(--t-small); font-weight: 700; line-height: 1.2; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
 .haway-why { margin: 0 2px 2px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .haway-when { margin: 0 2px 2px; font-size: var(--t-micro); line-height: 1.4; color: var(--ink-2); }
 .haway [hidden], .haway > :empty, .haway-hero > p:empty:not(.hh-intent-msg), .haway-acts:not(:has(> :not([hidden]))) { display: none; }
@@ -250,9 +251,11 @@
   /* THE AWAY CARD ON A PHONE: the one press a thumb wide, the foot stuck to the sheet's foot */
   .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }
   .haway-foot { position: sticky; z-index: 1; bottom: -10px; margin: 0 -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }
-  /* the press in view with four heroes over it, Carry on or not */
-  .haway > .haway-lead-acts, .haway.is-carry > .haway-lead-acts { position: sticky; bottom: 50px; z-index: 1; margin: 0 -2px; padding: 6px 4px 8px; background: var(--bg-1); }
-  .haway:not(:has(> .haway-foot > :not([hidden]))) > .haway-lead-acts { bottom: 0; }
+  /* the press in view with four heroes over it, Carry on or not, ON THE FOOT'S OWN ROW beside its OK (blind phone player 2026-12-22, 750x342:
+     stacked over it they left two lines to read, and what eight hours earned stood under the fold) */
+  .haway > .haway-lead-acts, .haway.is-carry > .haway-lead-acts { position: sticky; bottom: -10px; z-index: 2; margin: 0 72px 0 -10px; padding: 6px 0 8px 10px; background: var(--bg-1); }
+  .haway:has(> .haway-foot > [data-hs-act="away-summary"]:not([hidden])) > .haway-lead-acts { bottom: 50px; margin-right: -10px; padding-right: 10px; }
+  .haway:not(:has(> .haway-foot > :not([hidden]))) > .haway-lead-acts { margin-right: -10px; padding-right: 10px; }
   .haway-foot > .hh-tool { flex: 1 1 auto; }
   .haway-foot > [data-hs-act="away-ok"] { flex: 0 0 auto; min-width: 64px; }
   .hres-level { margin-bottom: 4px; }

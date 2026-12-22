@@ -1,9 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/gold-estimate-sections.js — WHAT AN HOUR OF EACH GROUND PAYS THIS COMPANY, AS THE SERVER SENDS IT (the `gold_estimate` section;
-//   1119-ground-pay.generated.sql hr_gold_estimate_view, the rule src/core/gold-estimate.js; 12-targets 22.5).
+//   1530-ground-supply-cost.generated.sql hr_gold_estimate_view, the rule src/core/gold-estimate.js; 12-targets 22.5).
 //
 //   estimateOf(cs, hunt)   { open, xp, gold }: the step this company's hunt would open at there, and about the Level XP and the gold (before supplies)
-//                          an hour a head; or null (no section yet, off the scale, a Level nobody measured)
+//                          an hour a head, and `cost`, about the supplies an hour a head, where the server is sure of it; or null (no section yet, off the scale, a Level nobody measured)
 //   paysOf(cs)             { hunt: permille }, every ground's number the recommendation picks by; null before the section comes
 //
 // A read of the envelope only, REPLACED by each envelope (CLAUDE.md §6). Nothing here computes a pay.
@@ -16,7 +16,7 @@ const groundsOf = (cs) => { const raw = cs && typeof cs.read === 'function' ? cs
 /** The server's estimate for `hunt`, or null. */
 export function estimateOf(cs, hunt) {
   const grounds = groundsOf(cs), g = grounds && typeof hunt === 'string' && Object.hasOwn(grounds, hunt) ? grounds[hunt] : null;
-  return isObj(g) && nat(g.open) && nat(g.xp) && nat(g.gold) ? { open: g.open, xp: g.xp, gold: g.gold } : null;
+  return isObj(g) && nat(g.open) && nat(g.xp) && nat(g.gold) ? { open: g.open, xp: g.xp, gold: g.gold, ...(nat(g.cost) ? { cost: g.cost } : {}) } : null;
 }
 
 /** Every ground's pay, permille, as the server sent it; null before the section comes. */

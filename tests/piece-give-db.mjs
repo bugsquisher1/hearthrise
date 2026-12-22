@@ -247,7 +247,9 @@ async function giveCase(boot) {
 }
 
 /* PG-1 A CARRIED PIECE: the reviewer's probe (Security S-114 C-1), kept. Two Level 60 heroes, friends, home from one shared instance; a
-   Rare Steel body (item Level 40) dropped for A with B seated; A carries it over onto a Rune body from A's own bag, then gives it to B. */
+   Rare Steel body (item Level 40) dropped for A with B seated; A carries it over onto a Rune body from A's own bag, then gives it to B.
+   Its Trait dropped at rank III, the Rune body's own, so this carry raises nothing: the seat stands and the give itself must refuse (a carry that
+   raises a rank drops the seat, 1410-changed-trait-no-give.sql, held by carry-over-db CO-9). */
 async function carryCase(boot) {
   const problems = [];
   const { db } = await boot();
@@ -267,7 +269,7 @@ async function carryCase(boot) {
                     values ($1, 0, $2, now() - interval '1 hour', now() - interval '1 hour', now() - interval '10 minutes', now() - interval '10 minutes', $3, now() - interval '10 minutes', 'left')`, [uid, MUSTER, ins]);
   }
   const p = await one(db, `insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms)
-                           values ($1, 0, 'steel_platebody', 'body', 40, 'rare', '[{"id": "first_rank", "rank": 2}]'::jsonb, $2, 600, 3, $3, 1, $4) returning id`,
+                           values ($1, 0, 'steel_platebody', 'body', 40, 'rare', '[{"id": "first_rank", "rank": 3}]'::jsonb, $2, 600, 3, $3, 1, $4) returning id`,
     [a, MUSTER, ins, Date.now() - 30 * 60000]);
   const before = await rowOf(db, a, p);
   if (!before || !before.give || !before.give.to.some((x) => x.user === b && x.slot === 0)) problems.push('PG-1 CONTROL: before the carry the section reads ' + JSON.stringify(before && before.give) + ', want B0');
@@ -295,7 +297,7 @@ const PLANTED_STEP = pityStep({ dr: DR, party: PARTY, flame: FLAME, danger: DANG
   HUNT_GROUNDS[MUSTER], 'rare');
 function fastEdge() {
   return plant([
-    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 15, valueHours: 40, band', 'rare: Object.freeze({ everyHours: ' + PLANTED_RARE + ', valueHours: 40, band'],
+    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 8, valueHours: 20, band', 'rare: Object.freeze({ everyHours: ' + PLANTED_RARE + ', valueHours: 20, band'],
     ['src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45, band', 'signature: Object.freeze({ everyHours: 1e12, band'],
   ], ['supabase/functions/hr-accrue']);
 }

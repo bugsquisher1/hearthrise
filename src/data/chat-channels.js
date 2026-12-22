@@ -34,7 +34,7 @@
 export const CHAT_TABS = Object.freeze([
   Object.freeze({ id: 'global', label: 'Global', send: 'global', placeholder: 'Message everyone…' }),
   Object.freeze({ id: 'party', label: 'Party', send: 'party', placeholder: 'Message the party…', needs: 'party' }),
-  Object.freeze({ id: 'clan', label: 'Clan', send: 'clan', placeholder: 'Message your clan…', needs: 'clan' }),
+  Object.freeze({ id: 'clan', label: 'Clan', send: 'clan', placeholder: 'Message the clan…', needs: 'clan' }),
   Object.freeze({ id: 'system', label: 'System', send: null, placeholder: 'Game notices, alerts and drops' }),
   Object.freeze({ id: 'combat', label: 'Combat', send: null, placeholder: 'Combat log', unread: false }),
 ]);

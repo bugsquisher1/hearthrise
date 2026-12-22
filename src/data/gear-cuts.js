@@ -9,6 +9,8 @@
 //   the standard piece       as before
 //   Reinforced / Fitted      armor: more armor and less of the weight's aim, or the other way (src/data/gear-profiles.js GEAR_CUTS)
 //   True / Heavy             weapons: more accuracy and less damage, or the other way
+//   Fine                     either: the standard shape three item Levels up (lane/hunt-drops, gear-profiles.js FINE). Not a cut: a plain
+//                            upgrade on its base, at the same wear Level, never cut as well. Its row says `fine: true` and no `cut`
 // A cut is a SIDEGRADE: same budget, another shape. Which one a hero wants is the seat it plays and the ground it hunts, so a four comes
 // home to "the Reinforced boots are the tank's, the Fitted ones the ranger's", and Wear upgrades never puts one on by itself (a trade is
 // the player's call: src/core/upgrade-pick.js). A cut sells for its base's price exactly (supabase/functions/hr-accrue/catalogue.js
@@ -22,14 +24,16 @@
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
-import { GEAR_CUTS, cutDelta, gearStatsOf } from './gear-profiles.js';
+import { GEAR_CUTS, FINE, cutDelta, gearStatsOf } from './gear-profiles.js';
 import { GEAR_LADDERS } from './gear-tiers.js';
-import { CUT_STEPS } from './gear-stats.generated.js';
+import { CUT_STEPS, FINE_STEPS } from './gear-stats.generated.js';
 
 /* the word a cut puts before its base's name (genre words, one a cut: 10 player text) */
-export const CUT_WORDS = Object.freeze({ reinforced: 'Reinforced', fitted: 'Fitted', true: 'True', heavy: 'Heavy' });
+export const CUT_WORDS = Object.freeze({ reinforced: 'Reinforced', fitted: 'Fitted', true: 'True', heavy: 'Heavy', fine: 'Fine' });
 /* the cuts each kind of piece comes in, in the order a drop's die lands them after the standard piece */
-export const CUTS_BY_KIND = Object.freeze({ armor: Object.freeze(['reinforced', 'fitted']), weapon: Object.freeze(['true', 'heavy']) });
+export const CUTS_BY_KIND = Object.freeze({ armor: Object.freeze(['reinforced', 'fitted', 'fine']), weapon: Object.freeze(['true', 'heavy', 'fine']) });
+/* the share of a plain drop each shape takes, permille */
+const dropPmOf = (c) => (c === 'fine' ? FINE.dropPm : GEAR_CUTS[c].dropPm);
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -64,17 +68,17 @@ export const baseOfCut = (id) => (own(CUT_OF, id) ? CUT_OF[id].base : id);
 /**
  * WHICH CUT A DROPPED PIECE LANDS AS: `u` in [0, 1) is where the drop's own die fell inside the row's chance (src/core/drops.js: the draw
  * that landed the drop, over the chance, so no new draw moves the seeded stream). The standard piece takes what the cuts leave, then each
- * cut its GEAR_CUTS dropPm in CUTS_BY_KIND's order. A piece no cut fits is itself.
+ * cut its GEAR_CUTS dropPm (Fine its own) in CUTS_BY_KIND's order. A piece no cut fits is itself.
  */
 export function cutOfDrop(id, u) {
   if (!own(CUT_IDS, id)) return id;
   const cuts = CUT_IDS[id];
   const list = Object.keys(cuts);
-  const cutsPm = list.reduce((n, c) => n + GEAR_CUTS[c].dropPm, 0);
+  const cutsPm = list.reduce((n, c) => n + dropPmOf(c), 0);
   const x = Math.max(0, Math.min(0.999999, Number(u) || 0)) * 1000;
   let edge = 1000 - cutsPm;
   if (x < edge) return id;
-  for (const c of list) { edge += GEAR_CUTS[c].dropPm; if (x < edge) return cuts[c]; }
+  for (const c of list) { edge += dropPmOf(c); if (x < edge) return cuts[c]; }
   return cuts[list[list.length - 1]];
 }
 
@@ -97,21 +101,43 @@ export function cutStatsOf(base, cut, statFields, step) {
   return out;
 }
 
+/**
+ * A FINE PIECE'S STATS, OFF ITS BASE (no table of them ships either): its base's generated stats with each number the formula moves at FINE.levels
+ * more item Levels. `step` is the base's word in gear-stats.generated.js FINE_STEPS: a field's place in `statFields` (one base-36 digit) and the
+ * points it moves (signed; a critical chance in thousandths), comma between fields, '-' for none. tools/gen-gear.mjs writes it and reads it back.
+ */
+export function fineStatsOf(base, statFields, step) {
+  const b = gearStatsOf(base);
+  if (!b || typeof step !== 'string') return null;
+  const moved = new Map(step === '-' ? [] : step.split(',').map((w) => [statFields[parseInt(w[0], 36)], Number(w.slice(1))]));
+  const out = { iL: b.iL + FINE.levels };
+  for (const k of statFields) {
+    const d = moved.get(k) || 0, v = k === 'critB' ? Math.round((b[k] || 0) * 1000 + d) / 1000 : (b[k] || 0) + d;
+    if (v !== 0) out[k] = v;
+  }
+  return out;
+}
+
 /** The cut rows of a catalogue: for every base in CUT_IDS that `items` holds, its row (the base's stats left off), `cut`, `cutOf`,
     `statsAs`, its name and its stats (cutStatsOf). */
 export function cutRowsOf(items, statFields) {
   const out = {};
   /* CUT_STEPS: one step a base the catalogue holds, in CUT_IDS order (the order these rows are made in) */
-  const steps = CUT_STEPS ? CUT_STEPS.split(' ').map(Number) : [];
+  const steps = CUT_STEPS ? CUT_STEPS.split(' ').map(Number) : [], fines = FINE_STEPS ? FINE_STEPS.split(' ') : [];
   let at = 0;
   for (const [base, cuts] of Object.entries(CUT_IDS)) {
     const b = own(items, base) ? items[base] : null;
     if (!b) continue;
-    const step = steps[at++];
+    const step = steps[at], fine = fines[at];
+    at += 1;
     for (const [cut, id] of Object.entries(cuts)) {
       const r = {};
       for (const [k, v] of Object.entries(b)) if (!statFields.includes(k)) r[k] = v;
       /* a base the generator has not stepped yet loads its cuts with no stats, as a row it has not written does: gen-gear --check names it */
+      if (cut === 'fine') {
+        out[id] = Object.assign(r, { n: CUT_WORDS.fine + ' ' + b.n, fine: true, cutOf: base, statsAs: base, levelsUp: FINE.levels }, fineStatsOf(base, statFields, fine) || {});
+        continue;
+      }
       out[id] = Object.assign(r, { n: CUT_WORDS[cut] + ' ' + b.n, cut, cutOf: base, statsAs: base }, cutStatsOf(base, cut, statFields, step) || {});
     }
   }
@@ -126,6 +152,6 @@ export const landsAs = (id) => (own(CUT_IDS, id) ? [id, ...Object.values(CUT_IDS
     itself first. A boss call's page lists each (tools/gen-hunt-sessions.mjs hr_boss_calls.drops: what the page says is what the settle lets drop). */
 export function landShares(id) {
   if (!own(CUT_IDS, id)) return [[id, 1000]];
-  const cuts = Object.entries(CUT_IDS[id]).map(([c, cid]) => [cid, GEAR_CUTS[c].dropPm]);
+  const cuts = Object.entries(CUT_IDS[id]).map(([c, cid]) => [cid, dropPmOf(c)]);
   return [[id, 1000 - cuts.reduce((n, [, pm]) => n + pm, 0)], ...cuts];
 }

@@ -17,7 +17,7 @@
 // and the supply setting (hunt_settings). Display only: nothing here gates or spends anything.
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES, ABILITY_RULES, abilitySkill, versionOf, landsBlow, shells } from '../data/abilities.js';
-import { BASIC_EFFECT_SHARE, CHARGE_SHEAF } from '../data/supply-basics.js';
+import { BASIC_EFFECT_SHARE, CHARGE_SHEAF, sheafOfStore } from '../data/supply-basics.js';
 import { RUNE_FAMILIES, runeTierOf, versionLevel } from '../data/runes.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
@@ -106,11 +106,11 @@ export function sharePct(share, pm) {
 }
 
 /* One supply part of the cost line: "1 Scored Fire Rune (8 g)", "(you have 12)", "(none left)"; a shot "1 shot of …". */
-function supplyPart(name, source, have, price, shot) {
+function supplyPart(name, source, have, price, shot, sheaf) {
   const item = name, n = whole(have);
   if (shot) {
     if (source === 'free') return t('bar.cost_shot_free', { item });
-    if (source === 'store') return t('bar.cost_price_shots', { item, price, n: CHARGE_SHEAF });
+    if (source === 'store') return t('bar.cost_price_shots', { item, price, n: sheaf || CHARGE_SHEAF });
     return have > 0 ? t('bar.cost_shot_have', { item, n }) : t('bar.cost_shot_none', { item });
   }
   if (source === 'store') return t('bar.cost_price', { item, price });
@@ -136,7 +136,7 @@ function stockOf(a, c, worn) {
   const have = qtyOf(c.bag, id);
   if (have > 0) return { name: itemName(id), source: ammoPerShot(ITEMS[id]) === 0 ? 'free' : 'own', have, shot: true };
   const r = storeOn(c.set) ? rows.find((x) => x.partner === id) : null;
-  return priced(r) ? { name: itemName(r.id), source: 'store', price: r.price, shot: true } : { name: itemName(id), source: 'none', have: 0, shot: true };
+  return priced(r) ? { name: itemName(r.id), source: 'store', price: r.price, shot: true, sheaf: sheafOfStore(r) } : { name: itemName(id), source: 'none', have: 0, shot: true };
 }
 
 /**
@@ -156,6 +156,6 @@ export function costLine(a, ctx) {
     return parts.length ? t('bar.cost_line', { parts: parts.join(', ') }) : t('bar.cost_no_mana');
   }
   const s = stockOf(a, c, c.worn);
-  return s ? t('bar.cost_line', { parts: supplyPart(s.name, s.source, s.have, s.price, s.shot) }) : '';
+  return s ? t('bar.cost_line', { parts: supplyPart(s.name, s.source, s.have, s.price, s.shot, s.sheaf) }) : '';
 }
 

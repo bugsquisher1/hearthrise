@@ -32,12 +32,17 @@
 //        moves (before the fix the press carried and took 1 of 5 nails for 4 parts and the base).
 //   CO-7 CARRY THEN SELL NEVER BEATS SELLING AS FOUND (Security 2026-12-05 R-1, probe PR-7): every piece Level a Trait ground drops, onto
 //        every base Level of a carry slot at or over its tier, every Rare rank and Very Rare rank pair: the store bid a carry adds stays
-//        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 400 and at 500,
-//        a Level 240 base, a Very Rare's value hours doubled.
+//        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 340, at 450 with
+//        the raise all but free, a Level 600 base, a Very Rare's value hours doubled.
+//   CO-9 A GROWN PIECE IS GIVEN TO NOBODY (1410-changed-trait-no-give.sql, Security S-135 F1): carried onto its own base, its friend's seat goes
+//   CO-8 A CARRIED TRAIT GROWS (1379-carry-ranks.sql, lane/carry-rank): onto every rank's first base Level and the last one under it, each rank is
+//        quoted at the rank that gear holds, never lower than it has, at the core's own parts and gold (src/core/carry-over.js); the press
+//        writes the quoted ranks and the read hands the wearer them; a rank gained costs more than carrying that rank; the journal
+//        holds both lists.
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
-// mutant-anchors: supabase/migrations/1144-carry-over.sql
-// ci-step: in-page-6 | Carry-over - the carry played, every refusal, the key, both paths (1144)
+// mutant-anchors: supabase/migrations/1144-carry-over.sql supabase/migrations/1379-carry-ranks.sql
+// ci-step: in-page-6 | Carry-over - the carry played, every refusal, the key, both paths (1144), the rank it grows to (1379)
 // ci-run: node tools/gen-carry-over.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-carry-over.mjs --selftest
 // ci-run: node tests/carry-over-db.mjs
@@ -45,7 +50,8 @@
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
-import { carryQuote, carryFee } from '../src/core/carry-over.js';
+import { carryQuote, carryFee, raiseFee } from '../src/core/carry-over.js';
+import { CARRY_RANK_FROM } from '../src/data/carry-ranks.js';
 
 const MUSTER = 'muster_barrows';
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
@@ -167,7 +173,7 @@ async function played(boot) {
     const s = t[base];
     const il = Number(await one(db, 'select item_level from public.hr_item_levels where item_id = $1', [base]));
     const c = core(p0, base, il);
-    if (!s || s.ok !== true || !c.ok || s.fee !== c.fee || s.fee !== carryFee(c.steps, il) || s.steps !== c.steps || s.il !== il
+    if (!s || s.ok !== true || !c.ok || s.fee !== c.fee || s.fee !== carryFee(c.steps, il) + raiseFee(c.gained, il) || s.steps !== c.steps || s.il !== il || s.gained !== c.gained || JSON.stringify(s.traits) !== JSON.stringify(c.traits)
         || JSON.stringify((s.parts || []).map((x) => [x.ground, x.need, x.have])) !== JSON.stringify(Object.entries(c.parts).map(([ground, need]) => [ground, need, 7]))) {
       problems.push('CO-2 the read quotes ' + base + ' as ' + JSON.stringify(s) + ', the core as ' + JSON.stringify(c));
     }
@@ -307,7 +313,7 @@ async function key(boot) {
   await flags(db, ON);
   const p = await plant(db, a, {});
   await put(db, a, MITHRIL, 2);
-  await put(db, a, 'orchard_boar_tusk', 9);
+  await put(db, a, 'orchard_boar_tusk', 20);
   const q = await quotes(db, a, 0, p);
   const fee = q && q.ok ? (q.targets.find((x) => x.base === MITHRIL) || { quote: {} }).quote.fee : null;
   const k = idem();
@@ -332,7 +338,7 @@ async function key(boot) {
   await stash(db, a, RUNE, 1);
   const q2 = await quotes(db, a, 1, p2);
   const rune = q2 && q2.ok ? (q2.targets.find((x) => x.base === RUNE) || { quote: {} }).quote : {};
-  await put(db, a, 'orchard_boar_tusk', 4, 1);
+  await put(db, a, 'orchard_boar_tusk', 7, 1);   // rank II onto Rune grows to III: 2 + 3, and 2 for the rank gained (CO-8)
   if (rune.ok !== false || rune.error !== 'short_parts') problems.push('CO-4 CONTROL: hero 1 with no parts reads ' + JSON.stringify(rune));
   const fee2 = rune.fee;
   const g0 = await purseOf(db, a);
@@ -434,11 +440,12 @@ async function partBase(boot) {
 }
 
 /* CO-7 CARRY THEN SELL NEVER BEATS SELLING AS FOUND (Security 2026-12-05 carry-over R-1, its probe PR-7). The store's bid for a piece
-   (hr_piece_store_bid, what hr_piece_sell pays) grows with item Level, and a carry (hr_carry_fee, what hr_carry_target quotes) raises it: if
+   (hr_piece_store_bid, what hr_piece_sell pays) grows with item Level and rank, and a carry (hr_carry_fee_at, what hr_carry_target quotes) raises both: if
    the bid a carry adds ever passes its fee, carrying a Very Rare up and selling it mints gold. The sweep: every piece Level a Trait ground
    drops (hr_piece_bases), onto every base Level of a carry slot at or over its tier, every rank of a Rare and every rank pair of a Very Rare,
    at the chain's own dials: bid(new) - bid(old) - fee must stay under 0 (gold only: the base and the parts it also burns only make it worse).
-   Red the day a dial or a row moves it: a fee dial under the edge the sweep finds (650 since lane loot-choices 2026-12-12, when every ground
+   Red the day a dial or a row moves it: a fee dial under the edge the sweep finds (353 since a rank gained burns its own gold,
+   lane/carry-rank 2026-12-20; the dial is 650 since lane loot-choices 2026-12-12, when every ground
    from the Mill Cellar became a Trait home and a Level 0 piece could ride to Level 160: 500 let a Very Rare 1+1 gain 17,060), a base at a
    higher Level, or the piece-value dials raised. The evidence names the margin and the fee dial's edge (the lowest hours_per_step_pm that
    still holds, found on the chain in a rolled-back transaction). */
@@ -447,21 +454,21 @@ const CARRY_SELL_SWEEP = `
        bil as (select distinct l.item_level il from public.hr_item_levels l join public.hr_item_slots s on s.item_id = l.item_id
                 join public.hr_carry_slots c on c.equip_slot = s.equip_slot),
        rk as (select r1, r2 from generate_series(1, 3) r1 cross join generate_series(0, 3) r2),
-       c as (select pil.il old_il, bil.il new_il, case when rk.r2 = 0 then 'rare' else 'very_rare' end rarity, rk.r1, rk.r2,
-                    (select trait_steps from public.hr_carry_rules where id = 1) st
+       c as (select pil.il old_il, bil.il new_il, case when rk.r2 = 0 then 'rare' else 'very_rare' end rarity, rk.r1, rk.r2
                from pil cross join bil cross join rk
               where bil.il / 20 >= pil.il / 20)
   select rarity, old_il, new_il, r1, r2,
-         (public.hr_piece_store_bid(rarity, new_il, greatest(r1, r2)) - public.hr_piece_store_bid(rarity, old_il, greatest(r1, r2))
-           - public.hr_carry_fee(st[r1] + case when r2 = 0 then 0 else st[r2] end, new_il))::bigint as gain
-    from c order by gain desc, rarity, old_il, new_il, r1, r2`;
+         (public.hr_piece_store_bid(rarity, new_il, (select max((a->>'rank')::int) from jsonb_array_elements(public.hr_carry_raised(tr, new_il)) a))
+           - public.hr_piece_store_bid(rarity, old_il, greatest(r1, r2)) - public.hr_carry_fee_at(tr, new_il))::bigint as gain
+    from (select c.*, jsonb_build_array(jsonb_build_object('id', 'file_breaker', 'rank', r1))
+                   || case when r2 = 0 then '[]'::jsonb else jsonb_build_array(jsonb_build_object('id', 'worrier', 'rank', r2)) end as tr from c) c order by gain desc, rarity, old_il, new_il, r1, r2`;
 async function carryThenSell(boot) {
   const problems = [];
   const { db } = await boot();
   /* CONTROL: the sweep reads the verbs' own arithmetic */
   const uses = async (fn, callee) => String(await one(db, 'select prosrc from pg_proc where oid = $1::regprocedure', [fn])).includes('public.' + callee + '(');
-  if (!(await uses('public.hr_piece_sell(integer,uuid,bigint,uuid)', 'hr_piece_store_bid')) || !(await uses(TARGET, 'hr_carry_fee'))) {
-    return ['CO-7 CONTROL: hr_piece_sell no longer prices with hr_piece_store_bid or hr_carry_target with hr_carry_fee: the sweep reads another sum'];
+  if (!(await uses('public.hr_piece_sell(integer,uuid,bigint,uuid)', 'hr_piece_store_bid')) || !(await uses(TARGET, 'hr_carry_fee_at')) || !(await uses('public.hr_carry_fee_at(jsonb,integer)', 'hr_carry_fee'))) {
+    return ['CO-7 CONTROL: hr_piece_sell no longer prices with hr_piece_store_bid or hr_carry_target with hr_carry_fee_at: the sweep reads another sum'];
   }
   const rows = (await db.query(CARRY_SELL_SWEEP)).rows;
   const levels = [...new Set(rows.map((x) => x.old_il))].sort((a, b) => a - b);
@@ -489,14 +496,64 @@ async function carryThenSell(boot) {
   return problems;
 }
 
+/* CO-8: THE RANK A CARRIED TRAIT GROWS TO */
+async function grows(boot) {
+  const problems = [];
+  const { db } = await boot();
+  const { a, b } = await heroes(db);
+  await flags(db, ON);
+  const stored = (await db.query('select rank, item_level from public.hr_carry_ranks order by rank')).rows.map((r) => r.item_level);
+  if (JSON.stringify(stored) !== JSON.stringify(CARRY_RANK_FROM)) problems.push('CO-8 the server\'s ranks start at ' + JSON.stringify(stored) + ', the data\'s at ' + JSON.stringify(CARRY_RANK_FROM));
+  await put(db, a, 'orchard_boar_tusk', 40);
+  for (const b of [BRONZE, STEEL, MITHRIL, RUNE]) await put(db, a, b, 9);
+  let kill = 100;
+  for (let rank = 1; rank <= 3; rank++) {
+    const p = await plant(db, a, { base: BRONZE, il: 0, kill: ++kill, traits: [{ id: 'first_rank', rank }] });
+    const row = await pieceOf(db, p), q = await quotes(db, a, 0, p);
+    for (const base of [BRONZE, STEEL, MITHRIL, RUNE]) {
+      const il = Number(await one(db, 'select item_level from public.hr_item_levels where item_id = $1', [base])), c = core(row, base, il);
+      const s = ((q && q.targets) || []).find((x) => x.base === base);
+      const want = Math.max(rank, CARRY_RANK_FROM.filter((l) => il >= l).length);
+      if (!c.ok || c.traits[0].rank !== want || !s || s.quote.ok !== true || s.quote.traits[0].rank !== want || s.quote.gained !== want - rank || s.quote.fee !== c.fee
+          || s.quote.parts[0].need !== Object.values(c.parts)[0]) problems.push('CO-8 rank ' + rank + ' onto ' + base + ' (' + il + ') reads ' + JSON.stringify(s && s.quote).slice(0, 200) + ', want rank ' + want + ', the core ' + JSON.stringify(c));
+    }
+  }
+  /* a rank gained costs more than carrying that rank */
+  const one1 = carryQuote({ slot: 'body', tier: 0, traits: [{ id: 'first_rank', rank: 1 }] }, { slot: 'body', tier: 4, itemLevel: 80 });
+  const one3 = carryQuote({ slot: 'body', tier: 0, traits: [{ id: 'first_rank', rank: 3 }] }, { slot: 'body', tier: 4, itemLevel: 80 });
+  if (!(one1.fee > one3.fee && one1.parts.wickstead > one3.parts.wickstead)) problems.push('CO-8 growing to rank III costs no more than carrying a rank III');
+  /* THE PRESS, then the wearer's read */
+  const p = await plant(db, a, { base: BRONZE, il: 0, kill: ++kill, traits: [{ id: 'first_rank', rank: 1 }] });
+  const t = (await quotes(db, a, 0, p)).targets.find((x) => x.base === STEEL);
+  const r = await carry(db, a, 0, p, STEEL, t.quote.fee);
+  const now = await pieceOf(db, p);
+  if (!r || r.ok !== true || JSON.stringify(now.traits) !== JSON.stringify(t.quote.traits) || now.traits[0].rank !== 2) problems.push('CO-8 the press wrote ' + JSON.stringify(now.traits) + ', quoted ' + JSON.stringify(t.quote.traits) + ' (' + JSON.stringify(r && r.error) + ')');
+  const led = (await db.query("select meta from public.player_ledger where user_id = $1 and intent = $2", [a, 'carry_over:' + p + ':' + STEEL])).rows[0];
+  if (!led || led.meta.traits[0].rank !== 1 || led.meta.traits_to[0].rank !== 2 || led.meta.gained !== 1) problems.push('CO-8 the journal holds ' + JSON.stringify(led).slice(0, 240));
+  if (!(await wear(db, a, 0, p) || {}).ok) problems.push('CO-8 the grown piece would not go on');
+  /* CO-9: grown on a copy of its own base (base and item Level as they dropped), a piece is still not the one the hunt found: no friend's seat stays */
+  const g = await plant(db, a, { base: RUNE, il: 80, kill: ++kill, traits: [{ id: 'first_rank', rank: 1 }] });
+  await db.query("insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at, base, item_level) values ($1, $2, $3, 0, now() + interval '1 hour', $4, 80)", [g, a, b, RUNE]);
+  const own = (await quotes(db, a, 0, g)).targets.find((x) => x.base === RUNE);
+  const c9 = await carry(db, a, 0, g, RUNE, own.quote.fee);
+  if (!c9 || c9.ok !== true) problems.push('CO-9 CONTROL: the carry onto its own base refused ' + JSON.stringify(c9).slice(0, 200));
+  else if (Number(await one(db, 'select count(*) from public.trait_piece_seats where piece_id = $1', [g])) !== 0) problems.push('CO-9 a grown piece can still be given to a friend');
+  const worn = await one(db, 'select public.hr_worn_traits_of($1, 0)', [a]).catch((e) => 'THREW ' + e.message);
+  if (!JSON.stringify(worn).replace(/\\"|"|\s/g, '').includes('first_rank') || !/rank\W+2/.test(JSON.stringify(worn))) problems.push('CO-8 the wearer reads ' + JSON.stringify(worn));
+  return problems;
+}
+
 /* --mutate: a SQL defect planted in a replayed function body */
 const OVER = 'public.hr_carry_over(integer,uuid,text,bigint,uuid)';
 const TARGET = 'public.hr_carry_target(uuid,integer,trait_pieces,text)';
+const RAISED = 'public.hr_carry_raised(jsonb,integer)';
+const FEE_AT = 'public.hr_carry_fee_at(jsonb,integer)';
 const PIECE = 'public.hr_carry_piece_refusal(trait_pieces)';
 const QUOTE = 'public.hr_carry_quote_of(uuid,integer,uuid)';
 const MUTANTS = [
+  { name: 'a grown piece keeps its friend\'s seat', fn: 'public.hr_piece_seats_drop()', find: 'piece_id = new.id', repl: 'piece_id = new.id and false', want: /^CO-9 a grown piece/, test: grows },
   { name: 'the fee is never compared', fn: OVER, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^CO-3 want quote_changed/, test: refusals },
-  { name: 'a fee of nothing carries', fn: OVER, find: 'if v_fee is null or v_fee < 1 then', repl: 'if false then', want: /^CO-3 want bad_quote/, test: refusals },
+  { name: 'a fee of nothing carries', fn: OVER, find: 'if v_fee is null or v_fee < 1 or jsonb_typeof', repl: 'if false or jsonb_typeof', want: /^CO-3 want bad_quote/, test: refusals },
   { name: 'a carry part is a plain base', fn: TARGET, find: '\n     or exists (select 1 from public.hr_carry_parts c where c.item_id = p_base) then', repl: ' then', want: /^CO-6/, test: partBase },
   { name: 'a lower tier is let through', fn: TARGET, find: '< r.tier_min then', repl: '< -99 then', want: /^CO-[23] .*lower_tier/, test: refusals },
   { name: 'a worn piece is carried', fn: PIECE, find: 'if p_piece.worn_slot is not null then', repl: 'if false then', want: /^CO-3 want piece_worn/, test: refusals },
@@ -517,15 +574,17 @@ const MUTANTS = [
   { name: 'the read lists every slot', fn: QUOTE, find: 'and k.trait_slot = v_p.slot)', repl: 'or true)', want: /^CO-2 the read lists a base of another slot/, test: played },
   { name: 'a refusal carries no fresh quote', fn: OVER, find: "when v_q->>'error' in ('no_base', 'short_parts')", repl: "when false", want: /^CO-[34] .*(no_base|short_parts)/, test: refusals },
   { name: 'a rule refusal is let through to the take', fn: OVER, find: "  if coalesce(v_q->>'ok', 'false') <> 'true' then\n", repl: "  if false then\n", want: /^CO-3/, test: refusals },
+  { name: 'a carried Trait keeps its rank', fn: OVER, find: ", traits = v_q->'traits' where id = v_p.id", repl: ' where id = v_p.id', want: /^CO-8 the press wrote/, test: grows },
+  { name: 'a carry lowers a rank', fn: RAISED, find: "greatest((t->>'rank')::int, v_top)", repl: 'v_top', want: /^CO-8 rank 3 onto/, test: grows },
+  { name: 'a rank gained is free', fn: FEE_AT, find: 't.raise_hours_pm', repl: '0', want: /^CO-8 rank 1 onto/, test: grows },
   /* CO-7: each trigger Security named, as a catalogue row the replay is given (no body moves) */
-  { name: 'the carry fee falls to 400 permille an hour a step (at or under 475)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 400 where id = 1',
+  /* (lane/carry-rank, 2026-12-20) a rank gained burns its own gold, so the edge the sweep finds fell from 588 to 353: the triggers are the dial
+     under that edge, 450 with the raise all but free, and a base far past the ladder */
+  { name: 'the carry fee falls to 340 permille an hour a step (under the edge, 353)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 340 where id = 1',
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
-  /* (Security 2026-12-12, loot choices) the Level 20 ground is real now (1223 makes every ground a Trait home: piece Levels 0/20/40/60/80),
-     so that trigger moved no row and the base at 180 held (the edge is 639 there): the triggers are the fee dial back at 500, where a
-     Level 0 Very Rare carried to 160 gained 17,060, and a base at Level 240 */
-  { name: 'the carry fee back at 500 permille (under the edge, 588)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 500 where id = 1',
+  { name: 'the carry fee at 450 permille and a rank gained all but free', sql: 'with r as (update public.hr_carry_terms set raise_hours_pm = 1 where id returning 1) update public.hr_carry_rules set hours_per_step_pm = 450 where id = 1 and exists (select 1 from r)',
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
-  { name: 'a base stands at item Level 240', sql: "update public.hr_item_levels set item_level = 240 where item_id = 'cerecloth_body'",
+  { name: 'a base stands at item Level 600', sql: "update public.hr_item_levels set item_level = 600 where item_id = 'cerecloth_body'",
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
   { name: 'the store\'s piece value rises (a Very Rare\'s hours doubled)', sql: "update public.hr_piece_value_hours set hours_pm = hours_pm * 2 where rarity = 'very_rare'",
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
@@ -562,9 +621,9 @@ async function main() {
   }
   const boot = () => bootReplay();
   const problems = [];
-  /* --case=<name>: one case (dark, played, refusals, key, bothPaths, partBase, carryThenSell) */
+  /* --case=<name>: one case (dark, played, refusals, key, bothPaths, partBase, carryThenSell, grows) */
   const only = (process.argv.find((x) => x.startsWith('--case=')) || '').slice(7);
-  for (const c of [dark, played, refusals, key, bothPaths, partBase, carryThenSell]) { if (only && c.name !== only) continue; problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [dark, played, refusals, key, bothPaths, partBase, carryThenSell, grows]) { if (only && c.name !== only) continue; problems.push(...await c(boot)); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'carry-over-db: ' + problems.length + ' FAILED' : 'carry-over-db: green (dark, the carry played, every refusal moves nothing, the key, both paths, a carry part is no base, carry then sell never beats selling as found)');
   process.exitCode = problems.length ? 1 : 0;

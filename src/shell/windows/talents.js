@@ -59,12 +59,22 @@ renderTalents.patch = function patchTalents(el, ctx) {
   /* built once per opening: the skeleton chooses where the map opens */
   if (!host.hasAttribute('data-rd-built')) { host.innerHTML = door.body.renderBody(ctx); host.setAttribute('data-rd-built', ''); }
   door.body.patchBody(host, ctx);
+  tabSays(host, ctx);
 };
+
+/* THE TAB SETS THE SIZE (?ui=iron: the Build tab is M, The Roads map L; src/data/shell-windows.js `tabSize`): the body marks the tab it shows
+   (data-tab, iron only), and the window manager is told after each patch and each press. Display only. */
+function tabSays(host, ctx) {
+  const shown = host.querySelector('.rdw[data-tab]');
+  if (shown && ctx.wm && typeof ctx.wm.showsTab === 'function') ctx.wm.showsTab('talents', shown.getAttribute('data-tab'));
+}
 
 /* the map's keys and Find talent's typing (talents/find.js) */
 renderTalents.events = Object.freeze(['keydown', 'input']);
 
 renderTalents.act = function actTalents(ctx, el, action, ev, target) {
   const host = hostOf(el);
-  return door.body && host && host.hasAttribute('data-rd-built') ? door.body.actBody(ctx, host, action, ev, target) : false;
+  const did = door.body && host && host.hasAttribute('data-rd-built') ? door.body.actBody(ctx, host, action, ev, target) : false;
+  if (did) tabSays(host, ctx);
+  return did;
 };

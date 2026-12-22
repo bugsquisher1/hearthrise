@@ -82,7 +82,7 @@ export default definePack({
       name: 'Blue Cap', icon: '🍄', tier: 6, level: 138, cls: 'plant', family: 'Plant', speed: 4400,
       /* the swarm that runs: a glowing blue toadstool on root legs, spores at its gills */
       role: 'stalker',
-      drops: [{ id: 'pithwood', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.133, ch: 0.289, band: 'common' }, { id: 'spore_sac', everyHours: 0.333, ch: 0.115, band: 'uncommon' }],
+      drops: [{ id: 'magic_essence', everyHours: 0.133, ch: 0.289, band: 'common' }, { id: 'spore_sac', everyHours: 0.333, ch: 0.115, band: 'uncommon' }],
       hp: 198, atk: 130, aim: 129, evasion: 48, def: 6, xp: 2041, gp: [29, 87], formula: true },
     kobold_lamper: {
       name: 'Kobold Lamper', icon: '🏮', tier: 6, level: 140, cls: 'humanoid', family: 'Humanoid', speed: 3400,
@@ -94,14 +94,14 @@ export default definePack({
       name: 'Vein Creeper', icon: '🌿', tier: 6, level: 142, cls: 'plant', family: 'Plant', speed: 2400,
       /* the tank: pale roots and blue fungus grown round a mine prop, dragging it. Slow and thick */
       role: 'brute',
-      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.445, ch: 0.431, band: 'common' }, { id: 'prop_root', everyHours: 1.67, ch: 0.115, band: 'uncommon' }],
+      drops: [{ id: 'iron_ore', everyHours: 0.445, ch: 0.431, band: 'common' }, { id: 'prop_root', everyHours: 1.67, ch: 0.115, band: 'uncommon' }],
       hp: 306, atk: 126, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
     gaffer_nibb: {
       name: 'Gaffer Nibb', icon: '🪓', tier: 6, level: 147, cls: 'humanoid', family: 'Humanoid', speed: 3000,
       /* the warder and the rare carrier: the old kobold foreman, as big as a man, in a cobalt-studded helmet. His crew
          rallies to him. Kill him first */
       role: 'warder',
-      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'gold_ore', everyHours: 0.8, ch: 0.48, band: 'common' }, { id: 'nibbs_ore', everyHours: 3.33, ch: 0.115, band: 'uncommon' },
+      drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'nibbs_ore', everyHours: 3.33, ch: 0.115, band: 'uncommon' },
         { id: 'nibbs_pickblade', everyHours: 96, ch: 0.004, band: 'rare' }],
       hp: 422, atk: 162, aim: 154, evasion: 83, def: 47, xp: 5130, gp: [62, 186], formula: true },
   },

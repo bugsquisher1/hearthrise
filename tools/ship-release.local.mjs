@@ -56,7 +56,29 @@ export const inWorktree = (cwd) => /[\\/]\.claude[\\/]worktrees[\\/]/.test(`${cw
 export const SHIP_RULES = Object.freeze({
   worktreeRefusesGo: true, version: true, branch: true, clean: true, onOrigin: true, mainUnder: true, proof: true,
   stagedOnly: true, unknownRefuses: true, token: true, keepFirst: true, edgeBeforePush: true, mainStill: true, stopAtFirst: true,
+  edgeOrder: true, edgePlanRefuses: true,
 });
+
+/**
+ * Which side of the hr-accrue deploy each file applies on, from tools/release-plan.mjs planOf (its one source of truth, never its
+ * printed text): Map file -> 'before' | 'after'. edgePlan: { edgeAfter, plan: [{ file, edge }], files: [{ file, edge }] }.
+ * A planned file at or above edgeAfter goes before, the rest after (an 'either' file sits where release-plan puts it). With no
+ * edgeAfter (release-plan: "the edge deploys first"), the files ahead of the first non-either file go before. A file release-plan
+ * does not plan goes by its class: 'after' after, anything else before. No edgePlan: every file before (the edge last). Pure.
+ */
+export function edgeSides(files, edgePlan) {
+  const side = new Map(files.map((x) => [x, 'before']));
+  if (!edgePlan) return side;
+  const planned = (edgePlan.plan || []).map((x) => x.file);
+  const cut = edgePlan.edgeAfter ? planned.indexOf(edgePlan.edgeAfter)
+    : (() => { const i = (edgePlan.plan || []).findIndex((x) => x.edge !== 'either'); return (i < 0 ? planned.length : i) - 1; })();
+  const cls = new Map([...(edgePlan.files || []), ...(edgePlan.plan || [])].map((x) => [x.file, x.edge]));
+  for (const x of files) {
+    const i = planned.indexOf(x);
+    side.set(x, i >= 0 ? (i <= cut ? 'before' : 'after') : cls.get(x) === 'after' ? 'after' : 'before');
+  }
+  return side;
+}
 
 /**
  * What is wrong with shipping, from facts read (readFacts): [why]. facts: { ver, go, cwd, build, branch, dirty, head, releaseHead,
@@ -80,6 +102,15 @@ export function problems(f, k = {}) {
   const edge = f.edge?.want && f.edge.want !== f.edge.live;
   if (K.token && (db || edge) && !f.tokenFile) out.push('~/.supabase-token is missing');
   if (edge && !f.edge.live) out.push('the live engine did not answer its hash: it cannot be kept for a rollback');
+  /* the edge's place among the applies is release-plan's: a plan it refuses, or a file it cannot class, has no safe edge point */
+  if (K.edgePlanRefuses && edge && db) {
+    if (!f.edgePlan) out.push('tools/release-plan.mjs gave no plan: the edge has no known place among the applies');
+    else {
+      for (const r of f.edgePlan.refusals || []) out.push(`release-plan refuses: ${r}`);
+      const cls = new Map([...(f.edgePlan.files || []), ...(f.edgePlan.plan || [])].map((x) => [x.file, x.edge]));
+      for (const m of (f.migrations || []).filter((x) => x.state === 'STAGED' && !cls.get(x.file))) out.push(`${m.file} has no edge class in release-plan (EDGE-ORDER: before|after|either in its note)`);
+    }
+  }
   return out;
 }
 
@@ -94,21 +125,27 @@ export function plan(f, k = {}) {
   const keep = { id: 'keep', kind: 'local', label: `keep the live engine ${String(f.edge?.live).slice(0, 12)} for a rollback` };
   if (edge && K.keepFirst) steps.push(keep);
   let skipping = !!f.from;
+  const applies = [];
   for (const m of f.migrations || []) {
     if (skipping && m.file === f.from) skipping = false;
     if (m.state !== 'STAGED' || skipping) continue;
-    steps.push({ id: `apply:${m.file}`, kind: 'db', label: `apply ${m.file}`, file: m.file });
+    applies.push({ id: `apply:${m.file}`, kind: 'db', label: `apply ${m.file}`, file: m.file });
   }
+  /* the engine deploys where release-plan puts it: its 'before' files, the edge and its hash, then its 'after' files */
+  const side = edgeSides(applies.map((s) => s.file), edge && K.edgeOrder ? f.edgePlan : null);
   const tail = [];
   if (edge) tail.push({ id: 'edge', kind: 'edge', label: `deploy the engine ${f.edge.want.slice(0, 12)} (live ${String(f.edge.live).slice(0, 12)})` },
     { id: 'hash', kind: 'edge', label: 'read the live engine hash again' });
   const push = [{ id: 'push', kind: 'main', label: `push ${String(f.head).slice(0, 9)} to main (now ${String(f.mainSha).slice(0, 9)})` },
     { id: 'site', kind: 'site', label: `wait for the site to serve ${f.ver}` }];
-  steps.push(...(K.edgeBeforePush ? [...tail, ...push] : [...push, ...tail]));
+  const server = [...applies.filter((s) => side.get(s.file) === 'before'), ...tail, ...applies.filter((s) => side.get(s.file) === 'after')];
+  steps.push(...(K.edgeBeforePush ? [...server, ...push] : [...push, ...server]));
   if (edge && !K.keepFirst) steps.push(keep);
   return steps;
 }
 export const PLAN_ORDER = ['local', 'db', 'edge', 'main', 'site'];
+/** The kinds in order, with the 'after' applies (db again) between the edge and main. */
+export const planInOrder = (steps) => { let i = 0; return steps.every((s) => { const at = PLAN_ORDER.indexOf(s.kind); const ok = at >= i || (s.kind === 'db' && i === PLAN_ORDER.indexOf('edge')); if (at > i) i = at; return ok; }); };
 
 /**
  * What production holds after `results` ([{ id, ok, attempted?, out }] of the steps run, the last one the failure if any): lines.
@@ -206,6 +243,12 @@ export async function readFacts(ver, { go = false, from = null } = {}) {
     ...order.map((file) => { const n = String(notes[file] || ''); return { file, state: /^\s*STAGED\b/i.test(n) ? 'STAGED' : /^\s*APPLIED\b/i.test(n) ? 'APPLIED' : 'other' }; }),
     ...added.filter((x) => !m.order.includes(x)).map((file) => ({ file, state: m.excluded[file] !== undefined ? 'excluded' : 'unknown' })),
   ];
+  /* the edge's place among them: tools/release-plan.mjs planOf, the plan its own print renders */
+  try {
+    const { planOf, realInput } = await import('./release-plan.mjs');
+    const p = planOf(realInput(ROOT));
+    f.edgePlan = { edgeAfter: p.edgeAfter, refusals: p.refusals, plan: p.plan.map((x) => ({ file: x.file, edge: x.edge })), files: p.files.map((x) => ({ file: x.file, edge: x.edge })) };
+  } catch (e) { f.edgePlan = null; f.edgePlanError = String(e?.message || e); }
   f.tokenFile = existsSync(join(homedir(), '.supabase-token'));
   const want = (execFileSync('node', ['tools/pack-edge.mjs', 'hr-accrue', '--hash'], { cwd: ROOT, encoding: 'utf8' }).match(/[0-9a-f]{64}/) || [])[0] || '';
   f.edge = { want, live: await liveEdge() };
@@ -273,6 +316,7 @@ async function main(argv) {
   console.log(`ship v${ver}: ${String(f.head).slice(0, 9)} on ${f.branch}; main ${String(f.mainSha).slice(0, 9)}; site ${f.site}; engine live ${f.edge.live.slice(0, 12) || '?'}, this ${f.edge.want.slice(0, 12)}`);
   console.log(`  proof: ${f.proof.why}`);
   for (const m of f.migrations) console.log(`  migration ${m.file}: ${m.state}${m.state === 'excluded' ? ' (not applied: excluded from the chain)' : m.state === 'APPLIED' ? ' (its note says applied: skipped)' : ''}`);
+  console.log(`  edge point (release-plan): ${f.edgePlan ? (f.edgePlan.edgeAfter ? `right after ${f.edgePlan.edgeAfter}` : 'first') : `unread (${f.edgePlanError || '?'})`}`);
   if (from && !f.migrations.some((m) => m.file === from)) { console.error(`--from ${from} is not a migration this release adds`); return 2; }
   const bad = problems(f);
   const steps = plan(f);
@@ -312,6 +356,7 @@ const H = (c) => c.repeat(40);
 export function plantedFacts(o = {}) {
   return { ver: '9.9.9', go: true, cwd: 'C:/main', build: '9.9.9', branch: 'release/v9.9.9', dirty: '', head: H('a'), releaseHead: H('a'), mainSha: H('b'), mainUnder: true,
     proof: { ok: true, why: 'run 1 proved it' }, tokenFile: true, edge: { want: 'e'.repeat(64), live: 'd'.repeat(64) },
+    edgePlan: { edgeAfter: null, refusals: [], plan: ['1300-one.sql', '1301-two.sql', '1303-three.sql'].map((file) => ({ file, edge: 'either' })), files: [] },
     migrations: [{ file: '1300-one.sql', state: 'STAGED' }, { file: '1301-two.sql', state: 'STAGED' }, { file: '1302-done.sql', state: 'APPLIED' }, { file: '1303-three.sql', state: 'STAGED' }], ...o };
 }
 function stubIo(failAt, { attempted = true } = {}) {
@@ -336,6 +381,13 @@ export async function shipChecks(k = {}) {
   want(ids.join(',') === 'keep,apply:1300-one.sql,apply:1301-two.sql,apply:1303-three.sql,edge,hash,push,site', `the plan is ${ids.join(',')}`);
   const kinds = steps.map((s) => PLAN_ORDER.indexOf(s.kind));
   want(kinds.every((x, i) => i === 0 || x >= kinds[i - 1]), 'the plan pushes main before the server is live');
+  /* the edge where release-plan puts it (v0.3.36: right after 1458, 1459-1462 after it), never after every apply */
+  const split = plantedFacts({ edgePlan: { edgeAfter: '1301-two.sql', refusals: [], files: [],
+    plan: [{ file: '1300-one.sql', edge: 'either' }, { file: '1301-two.sql', edge: 'before' }, { file: '1303-three.sql', edge: 'after' }] } });
+  const sIds = plan(split, k).map((s) => s.id).join(',');
+  want(sIds === 'keep,apply:1300-one.sql,apply:1301-two.sql,edge,hash,apply:1303-three.sql,push,site', `with release-plan's edge right after 1301 the plan is ${sIds}`);
+  want(planInOrder(plan(split, k)), 'an after-file apply between the edge and main reads as out of order');
+  want(problems(plantedFacts({ edgePlan: { ...split.edgePlan, refusals: ['EDGE COLLISION: planted'] } }), k).length > 0, 'a plan release-plan refuses is shipped');
   want(plan(plantedFacts({ from: '1301-two.sql' }), k).filter((s) => s.kind === 'db').map((s) => s.file).join(',') === '1301-two.sql,1303-three.sql', '--from does not resume at its file');
   want(!plan(plantedFacts({ edge: { want: 'e'.repeat(64), live: 'e'.repeat(64) } }), k).some((s) => s.kind === 'edge' || s.id === 'keep'), 'an unchanged engine is deployed');
   want(mainMoved(f, H('c'), k) && !mainMoved(f, f.mainSha, k), 'a push over a main that moved since the checks goes ahead');

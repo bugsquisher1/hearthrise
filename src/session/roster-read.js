@@ -5,6 +5,8 @@
 // beside it, until a reload). The server has three words for a slot: a hero, a hero to be named (needs_name), none (no_character).
 // Anything else (the network, a server error, a rate limit) leaves the slot `unknown`: what it last said stands, and AskAgain
 // spaces the next ask (CLAUDE.md §6: never evict on uncertainty). Pure but for AskAgain's timers.
+// Two more reads of an answer the account session takes (moved from account-session.js, v0.3.36): accountLimitOf, the server's
+// play-at-once limit, and huntOpenIn, whether a `hunt` section holds a hunt open.
 // ════════════════════════════════════════════════════════════════════════
 import { SESSION_CONFIG } from './config.js';
 import { levelOf, outfitOf } from './character-sections.js';
@@ -86,4 +88,17 @@ export function ownedSlots(heroSlots, cfg = SESSION_CONFIG) {
   const out = new Set([0]);
   if (Array.isArray(heroSlots)) for (const s of heroSlots) if (Number.isInteger(s) && s >= 0 && s <= cfg.maxSlot) out.add(s);
   return Array.from(out).sort((a, b) => a - b);
+}
+
+/** `account.max_concurrent`, the server's concurrent-play limit, from one read key, or null when unstated. Pure. */
+export function accountLimitOf(read) {
+  const a = read('account');
+  return a && typeof a === 'object' && Number.isInteger(a.max_concurrent) && a.max_concurrent >= 1 && a.max_concurrent <= 8 ? a.max_concurrent : null;
+}
+
+/** Does a `hunt` section say the server holds a hunt OPEN? The section names the newest session
+    even after it ended (hr_hunt_section_view: `ended: true`), so its presence alone is not hunting:
+    a hero back from a hunt stands in town again. Pure. */
+export function huntOpenIn(h) {
+  return !!h && typeof h === 'object' && typeof h.session_id === 'string' && h.ended !== true;
 }

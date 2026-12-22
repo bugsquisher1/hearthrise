@@ -47,7 +47,7 @@ export const FIST_LINE = Object.freeze({
    because the fist's strikes add Magic's damage on top. Names: the designer's (itemization-system.md §7). The numbers are now the
    `fists` profile's (src/data/gear-profiles.js, lane/gear-catalogue-steps: 4/5 and 8/9 at item Levels 1 and 15, the shape above). */
 export const FIST_ITEMS = Object.freeze(withGearStats({
-  practice_wraps: Object.freeze({ n: 'Practice Wraps', icon: '✊', v: 0, type: 'weapon', slot: 'weapon', weaponType: FIST_LINE.family,
+  practice_wraps: Object.freeze({ n: 'Practice Wraps', icon: '✊', v: 1, type: 'weapon', slot: 'weapon', weaponType: FIST_LINE.family,
     twoHanded: true, selfHealPm: FIST_LINE.selfHealPm, tier: 1, rarity: 'common', reqSkill: 'level', reqLv: 1 }),
   sluicers_knuckles: Object.freeze({ n: "Sluicer's Knuckles", icon: '✊', v: 130, type: 'weapon', slot: 'weapon', weaponType: FIST_LINE.family,
     twoHanded: true, selfHealPm: FIST_LINE.selfHealPm, tier: 2, rarity: 'uncommon', reqSkill: 'level', reqLv: 15 }),

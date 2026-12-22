@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-21 by the Coordinator (v0.3.35 ship via tools/ship-release.local.mjs --go; apply result [] and landed bodies checked; rollback snapshot kept). Was: STAGED, NOT APPLIED (lane/playtest-loop, 2026-12-20): the Shop's armory sells the eighteen banded armor pieces at its hours of wage. No other row moves. After 1393. EDGE-ORDER: before."
+}

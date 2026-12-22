@@ -1,0 +1,203 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/iron-hud.mjs — THE HUNTING HUD BEHIND ?ui=iron (owner 2026-12-21): the rules its widgets draw by.
+//
+//   node tests/iron-hud.mjs             the guard
+//   node tests/iron-hud.mjs --selftest  each check goes red on a planted defect
+//
+//   IH-1  the medallion: the hearth's five stages begin where the design says; health lies left, mana right, both from the bottom, and
+//         experience runs clockwise from the top
+//   IH-2  Show Loot: four picks in a ring, each showing what its name says; a value this build does not know shows everything
+//   IH-3  the loot feed: a stack found again moves to the foot, and another hunt's items leave
+//   IH-4  the dock: its windows in the drawn order, a window with no drawn icon last and never dropped, the groups kept
+//   IH-5  a length of time is written as the language brief writes it (2h 35m), in every language's shape
+//   IH-6  the sheet: every rule is scoped to the switch, and every picture it draws is in the repository and in the publish set
+//   IH-8  switch off, the Hunt Analyzer is today's: each section under its own tab (2026-12-22: the shared builder took the list's index as the
+//         tab, so every section was hidden for players)
+//   IH-9  the talent card rings the Talents socket in a dock that has one, and Character's icon only in a row without it (play-through
+//         2026-12-22 P1: the shell's ring sat on Character while the row ringed Talents)
+//   IH-10 an open pop-up of the bar stands over the panels beside it (play-through 2026-12-22 P1: Advanced Combat Settings under the Analyzer)
+//   IH-11 a panel the HUD sends to wait under a window (is-under-dock) is hidden whole: the sheet's "pieces stay visible" rule never beats it
+//         (play-through 2026-12-22 P2: the Analyzer under the Inventory or the Hunt Report still drew, half its title over their edge)
+//   IH-12 the hunt's coach card keeps its column beside a bar that clips it, narrowed (final play-through 2026-12-22 s14: at 1366 the controls
+//         sent it across the field)
+//   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
+// Exit: 0 green · 1 a check failed · 2 harness error.
+// ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
+// ci-run: node tests/iron-hud.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/iron-hud.mjs --selftest
+// mutant-anchors: none — every mutant is planted in memory
+// ════════════════════════════════════════════════════════════════════════
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { HEARTH_STAGES, hearthStage, channelAt } from '../src/shell/widgets/iron-medal.js';
+import { groundLootOf, nextGroundLoot, showsOnGround } from '../src/hunt-view/ground-loot.js';
+import { isRareItem } from '../src/core/rare-items.js';
+import { GROUND_LOOT } from '../src/session/residue.js';
+import { ITEMS } from '../src/data/items.js';
+import { lootOrder } from '../src/shell/widgets/iron-feed.js';
+import { DOCK_ICONS, dockPlan } from '../src/shell/iron-dock.js';
+import { renderAnalyzer } from '../src/shell/widgets/analyzer.js';
+import { shortTime } from '../src/render/format.js';
+import { HUD_TEXT as en } from '../src/data/text/hud.js';
+import { HUD as pt } from '../src/data/text/pt-BR/hud.js';
+import { HUD as pl } from '../src/data/text/pl-PL/hud.js';
+import { PUBLISH } from '../tools/build-site.mjs';
+import { ringPlan } from '../src/shell/launcher-coach.js';
+import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
+import { coachBeside } from '../src/shell/hud-room.js';
+
+const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const SHEET = readFileSync(join(ROOT, 'src', 'styles', 'iron-hud.css'), 'utf8');
+const ART = 'assets/ui/iron/hud/';
+
+/** The selectors of `css` that are not scoped to the switch. Pure. */
+export function unscoped(css) {
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...body.matchAll(/([^{};]+)\{[^{}]*\}/g)].map((m) => m[1].trim())
+    .filter((s) => !/^:root\[data-ui="iron"\]/.test(s) && !/^(from|to|[\d.]+%)(\s*,\s*[\d.]+%)*$/.test(s));
+}
+const tokens = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
+
+/** The icon-row control `plan` (ringPlan's selectors) rings first in a row holding the sockets `ids` (the shapes ringPlan writes for the row). Pure. */
+export function rungIn(plan, ids) {
+  for (const q of plan) {
+    const m = /^\.hs-launchers(?::not\(:has\(\[data-hs-open="([a-z-]+)"\]\)\))? \[data-hs-open="([a-z-]+)"\]$/.exec(q);
+    if (m && !(m[1] && ids.includes(m[1])) && ids.includes(m[2])) return m[2];
+  }
+  return null;
+}
+const TALENT_CARD = HUNT_TUTORIAL.find((c) => c.anchor === 'talents');
+
+/** The z-index the sheet gives the bar's widget while a pop-up is open (0 when none). Pure. */
+export function popLift(css) {
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const m = [...body.matchAll(/([^{};]+)\{([^{}]*)\}/g)].find((r) => /\.hs-widget:has\(\.hi-pop\.is-open\)\s*$/.test(r[1].trim()));
+  const z = m && /z-index:\s*(\d+)/.exec(m[2]);
+  return z ? Number(z[1]) : 0;
+}
+
+/** The visibility the sheet's last rule gives a HUD piece inside a widget waiting under the dock ('' when no rule names that case). Pure. */
+export function waitingPiece(css) {
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...body.matchAll(/([^{};]+)\{([^{}]*)\}/g)].filter((r) => /\.hs-widget\.is-under-dock\s+:is\(\.hi-bar,\s*\.hi-piece\)\s*$/.test(r[1].trim()));
+  const v = rules.length ? /visibility:\s*(\w+)/.exec(rules[rules.length - 1][2]) : null;
+  return v ? v[1] : '';
+}
+
+const REAL = { coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+
+export function check(M) {
+  const reds = [];
+  const ok = (id, cond, why) => { if (!cond) reds.push(id + ' ' + why); };
+  /* IH-1 */
+  HEARTH_STAGES.forEach((from, i) => {
+    ok('IH-1', M.hearthStage(from) === i, 'the hearth at ' + from + ' is stage ' + M.hearthStage(from) + ', not ' + i);
+    if (i) ok('IH-1', M.hearthStage(from - 0.001) === i - 1, 'the hearth grows to stage ' + i + ' before ' + from);
+  });
+  const left = M.channelAt(20, 50), right = M.channelAt(79, 50), low = M.channelAt(35, 74), top = M.channelAt(35, 25), xp = M.channelAt(86, 49);
+  ok('IH-1', left.ch === 'hp' && right.ch === 'mana', 'the left channel is ' + left.ch + ' and the right ' + right.ch);
+  ok('IH-1', low.at < left.at && left.at < top.at, 'health does not fill from the bottom: ' + [low.at, left.at, top.at].map((n) => n.toFixed(2)));
+  ok('IH-1', xp.ch === 'xp' && Math.abs(xp.at - 0.25) < 0.02, 'experience at three o\'clock reads ' + xp.ch + ' ' + xp.at.toFixed(2) + ', not a quarter');
+  /* IH-2 */
+  let mode = GROUND_LOOT[0];
+  const seen = GROUND_LOOT.map(() => (mode = M.nextGroundLoot(mode)));
+  ok('IH-2', new Set(seen).size === GROUND_LOOT.length && mode === GROUND_LOOT[0], 'the picks do not go round: ' + seen.join());
+  ok('IH-2', M.groundLootOf({ record: { residue: {} } }) === 'all' && M.groundLootOf(null) === 'all', 'a character who never picked does not see all loot');
+  const ids = Object.keys(ITEMS), rare = ids.find(isRareItem), cheap = ids.find((id) => !isRareItem(id) && ITEMS[id].v === 1), dear = ids.find((id) => !isRareItem(id) && ITEMS[id].v >= 40);
+  const shows = (m, id) => M.showsOnGround(m, id, 40);
+  ok('IH-2', !!rare && !!cheap && !!dear, 'the catalogue has no Rare, no 1 gp item or no dear one to try: ' + [rare, cheap, dear]);
+  ok('IH-2', shows('all', cheap) && shows('all', rare), 'All hides a drop');
+  ok('IH-2', shows('value', rare) && shows('value', dear) && !shows('value', cheap), 'Valuables shows ' + cheap + ' or hides ' + rare + ' or ' + dear);
+  ok('IH-2', shows('rare', rare) && !shows('rare', dear), 'Rare Only shows ' + dear + ' or hides ' + rare);
+  ok('IH-2', !shows('none', rare), 'None shows ' + rare);
+  /* IH-3 */
+  const was = new Map(), L = (o) => Object.entries(o).map(([item, count]) => ({ item, count }));
+  M.lootOrder(was, L({ a: 1, b: 1, c: 1 }));
+  ok('IH-3', M.lootOrder(was, L({ a: 2, b: 1, c: 1 })).join() === 'b,c,a', 'a stack found again is not at the foot: ' + [...was.keys()]);
+  ok('IH-3', M.lootOrder(was, L({ c: 1 })).join() === 'c', 'the last hunt\'s items stayed: ' + [...was.keys()]);
+  /* IH-4 */
+  const row = (id) => ({ row: { id } }), plan = [row('unheard'), row('hunts'), { group: 'town' }, row('inventory'), row('skills-trade'), { group: 'menu' }];
+  const d = M.dockPlan(plan, { id: 'talents' });
+  ok('IH-4', d.sockets.map((r) => r.id).join() === 'inventory,talents,hunts,skills-trade,unheard', 'the dock stands ' + d.sockets.map((r) => r.id));
+  ok('IH-4', d.words.map((g) => g.group).join() === 'town,menu', 'the dock\'s groups are ' + d.words.map((g) => g.group));
+  for (const f of Object.values(DOCK_ICONS)) ok('IH-4', existsSync(join(ROOT, ART, 'nav-' + f + '.png')), 'nav-' + f + '.png is missing');
+  /* IH-5 */
+  const H = 3600000, times = [[2 * H + 35 * 60000, '2h 35m'], [42 * 60000, '42m'], [3 * H, '3h']];
+  for (const [ms, says] of times) ok('IH-5', M.shortTime(ms) === says, ms + ' ms reads "' + M.shortTime(ms) + '", not "' + says + '"');
+  /* IH-6 */
+  ok('IH-6', unscoped(M.sheet).length === 0, 'outside the switch: ' + unscoped(M.sheet).slice(0, 3).join(' | '));
+  const drawn = [...M.sheet.matchAll(/url\(["']?([^"')]+)/g)].map((m) => m[1]).filter((u) => u.includes('/iron/hud/')).map((u) => u.split('/').pop().split('?')[0]);
+  ok('IH-6', drawn.length > 10, 'the sheet draws only ' + drawn.length + ' of the HUD\'s pictures');
+  const have = new Set(readdirSync(join(ROOT, ART)));
+  for (const f of new Set(drawn)) ok('IH-6', have.has(f), f + ' is drawn and not in ' + ART);
+  ok('IH-6', M.publish.includes(ART + '*.png'), ART + '*.png is not published');
+  /* IH-8 */
+  const tabs = [...M.analyzer().matchAll(/class="ha-sec" data-sec="(\w+)" data-tab="(\w*)"/g)].map((m) => m[1] + ':' + m[2]);
+  ok('IH-8', tabs.join() === 'totals:session,rates:session,supplies:session,loot:session,training:training,bySkill:training,byMonster:taken,takenEl:taken,byAbility:dealt,dealtEl:dealt', 'the switch-off Hunt Analyzer\'s sections stand ' + tabs);
+  /* IH-9 */
+  const shut = { open: () => false }, talentsOpen = { open: (id) => id === 'talents' };
+  ok('IH-9', !!TALENT_CARD, 'no coach card points at the talents');
+  if (TALENT_CARD) {
+    const iron = ['inventory', 'character', 'talents', 'hunts'], off = ['inventory', 'character', 'hunts'];
+    ok('IH-9', M.ringPlan(TALENT_CARD, shut).length && rungIn(M.ringPlan(TALENT_CARD, shut), iron) === 'talents', 'in the iron dock the talent card rings ' + rungIn(M.ringPlan(TALENT_CARD, shut), iron));
+    ok('IH-9', rungIn(M.ringPlan(TALENT_CARD, shut), off) === 'character', 'switch off, the talent card rings ' + rungIn(M.ringPlan(TALENT_CARD, shut), off));
+    ok('IH-9', rungIn(M.ringPlan(TALENT_CARD, talentsOpen), iron) === null, 'with Talents open the iron dock still rings ' + rungIn(M.ringPlan(TALENT_CARD, talentsOpen), iron));
+  }
+  /* IH-10 */
+  ok('IH-10', popLift(M.sheet) > 0, 'the bar\'s widget does not rise while a pop-up is open');
+  /* IH-11 */
+  ok('IH-11', waitingPiece(M.sheet) === 'hidden', 'a waiting widget\'s pieces are drawn (' + (waitingPiece(M.sheet) || 'no rule') + ')');
+  /* IH-12 */
+  const bar = (left) => ({ left, top: 555, width: 822, height: 196 });
+  ok('IH-12', M.coachBeside(21, 260, [bar(272)], 12) === 239, 'at 1366 with the controls open the card beside the bar is ' + M.coachBeside(21, 260, [bar(272)], 12) + ' wide, not 239 in its column');
+  ok('IH-12', M.coachBeside(21, 260, [], 12) === null && M.coachBeside(21, 260, [bar(200)], 12) === null, 'the card narrows with no bar in its column, or to a sliver');
+  ok('IH-12', /\.is-coach-docked > \.hs-pointer:not\(\.is-min\) \{ width: var\(--coach-cw/.test(M.sheet), 'the sheet does not draw the docked card at the width it was given');
+  /* IH-7 */
+  const own = Object.keys(M.words.en).filter((k) => /^(ir|ground)_/.test(k));
+  ok('IH-7', own.length > 20, 'only ' + own.length + ' of the HUD\'s own words');
+  for (const [lang, table] of Object.entries(M.words)) for (const k of own) ok('IH-7', !!table[k] && tokens(table[k]) === tokens(M.words.en[k]), lang + ' ' + k + ' is ' + JSON.stringify(table[k]));
+  return reds;
+}
+
+const MUTANTS = [
+  ['IH-1', 'the fire grows a stage late', { hearthStage: (x) => Math.max(0, hearthStage(x) - (x > 0.5 ? 1 : 0)) }],
+  ['IH-1', 'health and mana swapped', { channelAt: (x, y) => channelAt(99 - x, y) }],
+  ['IH-1', 'the channels fill from the top', { channelAt: (x, y) => channelAt(x, 99 - y) }],
+  ['IH-2', 'the picks stop at the last', { nextGroundLoot: (m) => GROUND_LOOT[Math.min(GROUND_LOOT.length - 1, GROUND_LOOT.indexOf(m) + 1)] }],
+  ['IH-2', 'Rare Only shows a dear common item', { showsOnGround: (m, id, lv) => showsOnGround(m === 'rare' ? 'value' : m, id, lv) }],
+  ['IH-2', 'Valuables shows everything', { showsOnGround: (m, id, lv) => showsOnGround(m === 'value' ? 'all' : m, id, lv) }],
+  ['IH-3', 'the feed keeps the first order', { lootOrder: (seen, loot) => { for (const l of loot) seen.set(l.item, l.count); return [...seen.keys()]; } }],
+  ['IH-4', 'an undrawn window is dropped', { dockPlan: (p, t) => { const d = dockPlan(p, t); return { ...d, sockets: d.sockets.filter((r) => DOCK_ICONS[r.id]) }; } }],
+  ['IH-4', 'the rows keep the launcher\'s order', { dockPlan: (p, t) => ({ ...dockPlan(p, t), sockets: p.filter((e) => e.row).map((e) => e.row).concat(t) }) }],
+  ['IH-5', 'the unit stands apart from its number', { shortTime: (ms) => shortTime(ms).replace(/(\d)([hm])/g, '$1 $2') }],
+  ['IH-6', 'a rule outside the switch', { sheet: SHEET + '\n.hs-widget { opacity: 0; }' }],
+  ['IH-6', 'a picture that is not there', { sheet: SHEET + '\n:root[data-ui="iron"] .x { background: url("../../assets/ui/iron/hud/no-such.png"); }' }],
+  ['IH-6', 'the art is not published', { publish: PUBLISH.filter((p) => !p.startsWith(ART)) }],
+  ['IH-8', 'a section\'s tab is its place in the list', { analyzer: () => { let i = 0; return renderAnalyzer({ doc: null }).replace(/(class="ha-sec" data-sec="\w+" data-tab=")\w+/g, (_, a) => a + i++); } }],
+  ['IH-9', 'the talent card rings Character (the coach\'s old way)', { ringPlan: (c, at) => ringPlan(c, at).filter((q) => !q.endsWith('"talents"]')).map((q) => q.replace(/:not\(:has\([^)]*\)\)/, '')) }],
+  ['IH-9', 'the Talents socket rings while its window is open', { ringPlan: (c, at) => ['.hs-launchers [data-hs-open="talents"]'].concat(ringPlan(c, at)) }],
+  ['IH-10', 'the pop-up stays in page order', { sheet: SHEET.replace(/\.hs-widget:has\(\.hi-pop\.is-open\)\s*\{[^}]*\}/, '') }],
+  ['IH-11', 'the pieces stay visible under a window', { sheet: SHEET.replace(/:root\[data-ui="iron"\] \.hs-widget\.is-under-dock :is\(\.hi-bar, \.hi-piece\) \{[^}]*\}/, '') }],
+  ['IH-12', 'the card leaves its column for a strip over the field', { coachBeside: () => null }],
+  ['IH-12', 'the card narrows into the bar', { coachBeside: (l, cw, bars) => (bars.length ? Math.min(...bars.map((q) => q.left)) - l : null) }],
+  ['IH-12', 'the sheet keeps the card 260 wide', { sheet: SHEET.replace(/width: var\(--coach-cw, 260px\)/, 'width: 260px') }],
+  ['IH-7', 'a language lost a word', { words: { en, pt, pl: { ...pl, ir_gold: undefined } } }],
+  ['IH-7', 'a translation lost its {name}', { words: { en, pt: { ...pt, ir_remove_tip: 'Remover do grupo' }, pl } }],
+];
+
+const reds = check(REAL);
+if (process.argv.includes('--selftest')) {
+  let bad = reds.length;
+  for (const r of reds) console.log('✗ clean run is red: ' + r);
+  for (const [id, name, patch] of MUTANTS) {
+    const hit = check({ ...REAL, ...patch }).some((r) => r.startsWith(id + ' '));
+    console.log((hit ? '✓ ' : '✗ ') + id + ' ' + name + (hit ? '' : ' was not caught'));
+    if (!hit) bad++;
+  }
+  process.exit(bad ? 1 : 0);
+}
+for (const r of reds) console.log('✗ ' + r);
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-12 hold');
+process.exit(reds.length ? 1 : 0);

@@ -71,10 +71,20 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/hallmark-pane.js': 'src/shell/windows/work.js', 'src/shell/windows/time-rule-pane.js': 'src/shell/windows/work.js',
   'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunts.js',
   'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
+  /* the Weighhouse under ?ui=iron: its Buy asks on the same scratch */
+  'src/shell/windows/market/iron-browse.js': 'src/shell/windows/market/state.js',
   'src/shell/windows/inventory/actions.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/grid.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/index.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/outfit-bundle.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
+  /* the new interface's Heroes markup: its rename asks on the window's own scratch */
+  'src/shell/windows/characters-iron.js': 'src/shell/windows/characters.js',
+  /* the new interface's Shop: its sales and services ask on the Shop's own scratch */
+  'src/shell/windows/shop-iron/parts.js': 'src/shell/windows/shop.js', 'src/shell/windows/shop-iron/sell.js': 'src/shell/windows/shop.js',
+  /* the new interface's Storage: Expand Storage asks on Storage's own scratch, Upgrade Bag beside it on the Inventory's */
+  'src/shell/windows/storage-iron/over.js': 'src/shell/windows/storage.js', 'src/shell/windows/inventory/store-row.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
+  /* the new interface's Factions tab asks on the same scratch (sc.fxAsk, faction.js actFaction) */
+  'src/shell/windows/character/iron-faction.js': 'src/shell/windows/character/state.js',
   'src/shell/windows/inventory/plan-copy.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/doll.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/key-ring.js': 'src/shell/windows/inventory/state.js',
   /* lane/imbue-live: the slot line's replace question is asked on the Inventory's scratch */
@@ -83,8 +93,12 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/state.js',
   /* the reroll's ask (1368-trait-reroll.sql) and the party guide's (1369-party-guide.sql), each on its window's scratch */
   'src/shell/windows/inventory/reroll.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/party-guide.js': 'src/shell/windows/party.js',
+  /* a ground cache's ask (1438-ground-caches.sql), on the Inventory's scratch */
+  'src/shell/windows/inventory/cache.js': 'src/shell/windows/inventory/state.js',
   /* a Rare's Give asks once (1267-piece-give.sql), armed on the Inventory's own scratch (st.sc.givePiece, held in state.js) */
   'src/shell/windows/inventory/piece-give.js': 'src/shell/windows/inventory/state.js',
+  /* a free piece's Sell and Break ask first (1072-piece-verbs.sql), on the Inventory's scratch (st.sc.sellPiece / breakPiece; moved out of actions.js) */
+  'src/shell/windows/inventory/piece-acts.js': 'src/shell/windows/inventory/state.js',
 });
 const ASKS = /\b(?:paysFirst|asksFirst)\(|\basking = [^;]*Words\(|class="[^"]*\bconfirm\b|class="[^"]*-confirm\b|hw-hallmark-ask|\barmAsk\(|\.(?:blessAsk|buyAsk|fxAsk|armingEquipped|disbandArmed|sellPiece|bundleArm)\b/;
 export function sweep(read, files) {
@@ -202,7 +216,7 @@ async function checks(overrides, shots, opts = {}) {
           /* (the plan's press shows on a ground the hero did not hunt last) */
           await press(page, H + '.hw-hunt[data-hunt="' + PLAN + '"] .hw-hunt-name', 'CP-GO');
           await press(page, H + '[data-hs-act="plan-here"]', 'CP-GO');
-          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anywayStarts when you press Carry on | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
+          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anyway | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
           await apart(page);
           await press(page, H + '.hw-hunt-enter', 'CP-GO', { ms: 500 });
           if (entered() !== before) fails.push('CP-GO Enter answered the plan\'s question');
@@ -422,6 +436,11 @@ async function checks(overrides, shots, opts = {}) {
           const name = r.request().url().split('?')[0].split('/').pop(), ok = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
           const money = { hr_clan_found: 1, hr_title_buy: 1, hr_town_show: 1, hr_town_works_give: 1, hr_crier_send: 1 };
           if (money[name]) { s.calls.push({ name, body: JSON.parse(r.request().postData() || '{}') }); return ok({ ok: false, error: 'rate_limited' }); }
+          if (name === 'hr_clan_claim') { s.calls.push({ name, body: {} }); s.claimed = true; return ok({ ok: true, role: 'leader' }); }
+          if (name === 'hr_clan_roster' && s.absent) return ok({ ok: true, role: s.claimed ? 'leader' : 'officer', me: UID_ME, price: null, invites: [], invited: [], requests: [],
+            leadership: s.claimed ? null : { away_days: 15, can_claim: true, wait: null, officer_days: 14, member_days: 28 },
+            clan: { id: 'eeeeeeee-0000-4000-8000-0000000000e1', name: 'The Wardens', tag: 'WRD', join_policy: 'open', members: 2, member_cap: 30, leader: 'Kell' },
+            members: [{ id: UID_KELL, name: 'Kell', slot: 0, role: s.claimed ? 'officer' : 'leader', level: 9, online: false }, { id: UID_ME, name: 'Me', slot: 0, role: s.claimed ? 'leader' : 'officer', level: 8, online: true }] });
           if (name === 'hr_clan_rank') { s.calls.push({ name, body: JSON.parse(r.request().postData() || '{}') }); return ok({ ok: true }); }
           /* a clan of its own once CP-HAND plays: this account leads it, Kell is a member */
           if (name === 'hr_clan_roster') return ok(s.mine ? { ok: true, role: 'leader', me: UID_ME, price: null, invites: [], invited: [],
@@ -501,13 +520,13 @@ async function checks(overrides, shots, opts = {}) {
           else {
             await press(page, HAND, 'CP-GOLD', { dbl: true, ms: 700 });
             const asked = await says2(HAND, K + '.hcl-msg');
-            if (ranks() !== 0 || asked !== 'Sure? | Make Kell the clan leader? You become an officer.') fails.push('CP-GOLD Make leader sent ' + ranks() + ' on a double-click and reads ' + JSON.stringify(asked) + ' (QA 15 B: one click gave the clan away)');
+            if (ranks() !== 0 || asked !== 'Sure? | Transfer leadership to Kell? The current leader becomes an Officer.') fails.push('CP-GOLD Make leader sent ' + ranks() + ' on a double-click and reads ' + JSON.stringify(asked) + ' (QA 15 B: one click gave the clan away)');
             await apart(page);
             await press(page, HAND, 'CP-GOLD', { ms: 600 });
             const sent = s.calls.filter((c) => c.name === 'hr_clan_rank');
             if (sent.length !== 1 || sent[0].body.p_rank !== 'leader' || sent[0].body.p_target !== UID_KELL) fails.push('CP-GOLD the answer sent ' + JSON.stringify(sent));
             /* QA pass 16: Remove and a rank are actions on another player: each asks once, naming them; the answer sends ONE */
-            for (const [act, rpc, ask] of [['kick', 'clan_kick', 'Remove Kell from the clan?'], ['rank', 'hr_clan_rank', 'Make Kell an officer?']]) {
+            for (const [act, rpc, ask] of [['kick', 'clan_kick', 'Remove Kell from the clan?'], ['rank', 'hr_clan_rank', 'Promote Kell to Officer?']]) {
               const B = K + '[data-hs-act="' + act + '"][data-id="' + UID_KELL + '"]', n0 = s.calls.filter((c) => c.name === rpc).length;
               await apart(page);
               await press(page, B, 'CP-GOLD', { dbl: true, ms: 700 });
@@ -517,6 +536,24 @@ async function checks(overrides, shots, opts = {}) {
               await press(page, B, 'CP-GOLD', { ms: 600 });
               if (s.calls.filter((c) => c.name === rpc).length !== n0 + 1) fails.push('CP-GOLD the answer to the clan\'s ' + act + ' sent ' + (s.calls.filter((c) => c.name === rpc).length - n0));
             }
+          }
+        }
+        /* 1572-clan-basics.sql: claiming a clan asks once, naming who steps down; the answer sends ONE hr_clan_claim and the button goes */
+        if (s.mine) {
+          s.absent = true;
+          await press(page, K + '[data-hs-act="policy"]', 'CP-GOLD', { ms: 900 });
+          const CLAIM = K + '[data-hs-act="claim"]', claims = () => s.calls.filter((c) => c.name === 'hr_clan_claim').length;
+          const shown = (q) => { const b = document.querySelector(q); return !!b && !!b.offsetParent; };
+          if (!(await wait(page, shown, CLAIM))) fails.push('CP-GOLD CONTROL: an officer of an absent leader has no Claim Leadership');
+          else {
+            await apart(page);
+            await press(page, CLAIM, 'CP-GOLD', { dbl: true, ms: 700 });
+            const q = await says2(CLAIM, K + '.hcl-msg');
+            if (claims() !== 0 || q !== 'Sure? | Claim leadership of The Wardens? The current leader, Kell, becomes an Officer.') fails.push('CP-GOLD Claim Leadership sent ' + claims() + ' on a double-click and reads ' + JSON.stringify(q));
+            await shot(page, 'clan-claim');
+            await apart(page);
+            await press(page, CLAIM, 'CP-GOLD', { ms: 900 });
+            if (claims() !== 1 || await page.evaluate(shown, CLAIM)) fails.push('CP-GOLD the answer to Claim Leadership sent ' + claims() + ', and the button ' + (await page.evaluate(shown, CLAIM) ? 'stands' : 'is gone'));
           }
         }
         if (await openWin(page, 'x', 'havora')) {
@@ -713,7 +750,7 @@ async function checks(overrides, shots, opts = {}) {
           if (got.carry[0] !== 'Enter anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\)\\. Press again to go\\.$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
           if (!got.carrySent.includes('hr_carry_on')) fails.push('CP-AWAY the answer to Carry on sent ' + JSON.stringify(got.carrySent));
           if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\)\\. Press again to go\\.$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
-          if (JSON.stringify(got.bless) !== JSON.stringify(["Bless 2 heroes? It's free. One death uses a Blessing up.", 'Bless 2 heroes? The next one is free. Each one has its own price. One death uses a Blessing up.', 'Bless 2 heroes? The next one costs 40 gp. Each one has its own price. One death uses a Blessing up.'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
+          if (JSON.stringify(got.bless) !== JSON.stringify(['Bless 2 heroes? Cost: Free. Each death uses up one Blessing.', 'Bless 2 heroes? Next Blessing: Free. Each death uses up one Blessing.', 'Bless 2 heroes? Cost: 40 gp. Each death uses up one Blessing.'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
           if (got.faceBare !== 0 || !(got.face[0] > 40) || !(got.face[1] > 40) || !got.face[2]) fails.push('CP-FACE a portrait in a hero\'s colors draws ' + JSON.stringify([got.faceBare, got.face]));
         }
         /* CP-CLAN-NO (pre-EA Security review part D, D-3: a clan's invite alert had Accept and no way to say no): the line is made from the
@@ -812,11 +849,11 @@ async function checks(overrides, shots, opts = {}) {
         if (room.threw) fails.push('HARNESS CP-ROOM threw: ' + room.threw);
         else for (const k of ['call', 'hall']) {
           const r = room[k], hunt = room.rooms[k], eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-          const want = ['Can die (no fall back)', 'Death: about −' + half.toLocaleString('en-US') + ' Level XP + skill XP (with Blessings)', 'Blessings: 1 of 1. You lose 50% less XP when you die.']
+          const want = ['Death: Possible', 'Death: about −' + half.toLocaleString('en-US') + ' Level XP + skill XP (with Blessings)', 'Blessings: 1 / 1 (−50% XP loss on death)']
             .concat(room.seated ? ['Death, Fenn: about −' + levelDeathLoss(xp).toLocaleString('en-US') + ' Level XP + skill XP'] : []);
           const says = (w, at, lines, red) => { if (!eq(at.lines, lines) || at.above !== 'above' || at.red !== lines.map(() => red).join()) fails.push('CP-ROOM the ' + k + ' on ' + w + ' says before its press (' + at.above + ', red ' + at.red + ') ' + JSON.stringify(at.lines)); };
           const asks = (w, at, lines, falls) => { if (!eq(at.note, lines) || at.ends !== falls) fails.push('CP-ROOM the ' + k + '\'s confirm on ' + w + ' says ' + JSON.stringify(at.note) + ', ends on a fall back: ' + at.ends); };
-          const careful = ['You fall back under 45% health (31% for the tank), so nobody dies'], steady = ['You fall back under 25% health (17% for the tank), so nobody dies'];
+          const careful = ['Fall Back: Below 45% Health (Tank 31%)'], steady = ['Fall Back: Below 25% Health (Tank 17%)'];
           says('Careful', r.safe, careful, 'false'); asks('Careful', r.safe, careful, true);
           says('its own Bold pick', r.bold, want, 'true'); asks('its own Bold pick', r.bold, want, false);
           says('its own Steady pick over a Bold plan', r.plan, steady, 'false'); asks('its own Steady pick', r.plan, steady, true);
@@ -830,7 +867,7 @@ async function checks(overrides, shots, opts = {}) {
           /* the pick: one intent, moved only by the server's own section; the one it stands on sends nothing */
           if (!eq(r.press.sent, [['hr_hunt_room_risk_set', hunt, 'steady']]) || r.press.after !== 'bold' || r.press.note) fails.push('CP-ROOM the ' + k + '\'s Steady press sent ' + JSON.stringify(r.press.sent) + ', the pick reads ' + r.press.after);
           if (r.same.sent.length) fails.push('CP-ROOM the ' + k + '\'s standing Risk pressed again sent ' + JSON.stringify(r.same.sent));
-          if (!eq(r.member.lines, ['Can die only on Bold']) || !r.member.off || r.member.picked !== '' || r.member.note2 !== 'Risk set by party leader') fails.push('CP-ROOM a member at the ' + k + ' reads ' + JSON.stringify([r.member.lines, r.member.off, r.member.picked, r.member.note2]));
+          if (!eq(r.member.lines, ['Death: Bold Only']) || !r.member.off || r.member.picked !== '' || r.member.note2 !== 'Risk set by party leader') fails.push('CP-ROOM a member at the ' + k + ' reads ' + JSON.stringify([r.member.lines, r.member.off, r.member.picked, r.member.note2]));
         }
         if (!room.threw && !room.seated) fails.push('CP-ROOM CONTROL: the second hero is in no party');
         /* CP-PAID: the analyzer's lines are what was paid */
@@ -914,6 +951,7 @@ const MUTANTS = [
   ['CP-SHORT the Crier offers its price under its Level', 'src/shell/windows/chat-crier.js', "  prop(body.querySelector('.hc-crier-do'), 'hidden', !!need);\n", ''],
   ['CP-GOLD the Key Ring is unlocked on one press', 'src/shell/windows/inventory/key-ring.js', "  if (paysFirst(st.sc, st.cs, 'ring', shown)) { repaint(); return; }\n", ''],
   ['CP-GOLD a clan member is removed on one press', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: actKey(action, id, to),", '    if (false && asksFirst(st, { key: actKey(action, id, to),'],
+  ['CP-GOLD Claim Leadership takes the clan on one click', 'src/shell/windows/clan.js', 'if (asksFirst(st, { key: \'claim\',', 'if (false && asksFirst(st, { key: \'claim\','],
   ['CP-GOLD Make leader hands the clan over on one click', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: handKey(id), words: t('clan.hand_ask', { name: m.name }) })) {", '    if (false) {'],
   ['CP-GOLD a title is claimed on one press', 'src/shell/windows/character/titles.js', '} else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();', '} else if (false) repaint();'],
   ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'false;'],

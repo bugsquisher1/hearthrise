@@ -5,6 +5,68 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.36 — 2026-12-22 (Caches and Wanted)
+
+**Hunting grounds drop caches.** A sealed cache comes home with your hunt. Open it in your Inventory and take one of the finds inside. A plan can open them for you.
+
+**Less junk in your bag.** Junk drops are gone from the drop tables. Their worth is now part of the coin each kill pays. Meats can be cooked, and five imbuements arrive earlier.
+
+**Wanted orders at the Weighhouse.** Post a Wanted for an item and it fills the moment someone lists one, even while you're away. The Weighhouse now opens at Level 5.
+
+**Give items to your other heroes.** Move a piece straight to another hero on your account.
+
+**Talent resets are free until Level 40.** Reset as often as you like before Level 40. From Level 40 the old price applies.
+
+**Stamina to keep is gone.** A hunt runs until your stamina runs out. The Hunt summary then points you to Work, which costs no stamina. Any Stamina to keep setting is cleared.
+
+**The ammo you pick is the ammo you shoot.** A new Ammo socket holds it, and cheaper arrows sell in bigger bundles.
+
+**Temper starts at Level 15.** Rank 1 now opens at Level 15 instead of 40.
+
+**Every Tower landing pays on its first clear.**
+
+**Practice items sell for 1 gp.**
+
+**Windows.** Esc and Close bring back the window that was open before. Keep several windows open is a setting on desktop.
+
+**Smaller fixes.** The level-up chime is quieter and plays when a Level rises. The knight swings the sword in every direction. The Book has a page on Level XP in a party. Download my data works for heroes in town again. The Talents tour is rewritten.
+
+## v0.3.35 — 2026-12-20 (Better Finds)
+
+**Rares drop more often.** Expect about one every 8 hours you hunt, at any Depth.
+
+**Early hunting grounds have Traits of their own.** Eighteen new Traits drop on the six grounds under Level 40.
+
+**Fine gear.** Some pieces now drop as Fine. They are a little stronger and the Shop pays half again as much for them.
+
+**Break down a Rare you don't want.** You get parts from the hunting ground its Trait comes from. Press Break down in your Inventory to see what you would get first.
+
+**Carry over can raise a Trait's rank.** A Trait moved onto better gear grows to the highest rank that gear can hold. It costs more, and you see the price before you pay.
+
+**The Book lists every Trait.** It shows where each one drops and how Carry over and Reroll work.
+
+**Armor of every weight drops.** Your hunts now also find armor for the other kinds of hero in your party. Older armor of another weight goes when you sell spare gear.
+
+**Bigger differences between cuts.** A cut piece gains and gives up twice as much as before, never more than half of one stat.
+
+**New armor at Level 20.** The Shop sells Banded armor for plate, leather and cloth, a step between Iron and Steel.
+
+**Hunts leave you some stamina.** A hunt now ends with 2 hours of stamina left, so you can still play when you come back. You can change it under More settings, in Stamina to keep.
+
+**Tamsin's first task is free.** Her rat task no longer uses one of the day's three paid tasks.
+
+**Heroes at work show as working.** Friends, your clan and the online count see a hero on a job as working, not offline.
+
+**Heroes walk to their job.** A hero at work goes back to its station by itself.
+
+**The Burning Tower is clearer.** It says what stopped your party, and when a hero falls you watch another hero who is still climbing.
+
+**A beaten boss says what he dropped.** His bar names his own drops, or tells you nothing rare dropped.
+
+**You can farm the Rat King early.** When you call him, he's now Level 16 instead of 25, and his Drain Rats are Level 14. His drops are the same.
+
+**A new hunting ground says Depth 1 pays less.** You learn this before your first hunt there.
+
 ## v0.3.34 — 2026-12-20 (Stick Together)
 
 **Put all your heroes in one party with one press.** Invite all does it from the hero bar, a hunt's page or an alert. A party of your own heroes now stays together while you're away.

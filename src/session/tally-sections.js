@@ -5,7 +5,7 @@
 // hr_tally_section) of the record a CharacterSession holds:
 //   { held: [{ place, task, hunt, monster, kills, target, keep, done, done_at, wait }],
 //     paid_today, per_day, held_max, weight, order: [slot…],
-//     recent: [{ claim, at, task, gold, item, qty, pick }], day_ends_at }
+//     recent: [{ claim, at, task, gold, item, qty, pick, cache? }], day_ends_at }   (cache: the sealed cache a pay brought, 1555-tally-daily-board.sql)
 // Every number is the server's: the kills (counted inside the hunt settle, never
 // here), whether a task is done, how many she paid today and why one waits. The
 // section is REPLACED by each envelope (CLAUDE.md §6): one parse per section object,
@@ -15,6 +15,7 @@
 import { tallyTask } from '../data/tally-tasks.js';
 import { t } from '../data/player-text.js';
 import { say } from '../data/lang.js';
+import { namedMany } from '../data/plurals.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -36,7 +37,7 @@ function paidRow(r) {
   const gold = count(r.gold), qty = count(r.qty);
   if (gold === null || qty === null) return null;
   return Object.freeze({ claim: r.claim, at: typeof r.at === 'string' ? r.at : null, task: r.task, gold, item: r.item, qty,
-    pick: r.pick === 'piece' ? 'piece' : 'material' });
+    pick: r.pick === 'piece' ? 'piece' : 'material', cache: typeof r.cache === 'string' && ID.test(r.cache) ? r.cache : null });
 }
 
 /**
@@ -91,7 +92,7 @@ export function countsWords(task, where) {
 export function pickWords(pick, nameOf) {
   if (!pick || !pick.item) return '';
   const n = nameOf(pick.item);
-  if (pick.kind === 'piece' || pick.pick === 'piece') return /s$/i.test(n) ? n : t(/^[aeiou]/i.test(n) ? 'link.an_item' : 'link.a_item', { item: n });
+  if (pick.kind === 'piece' || pick.pick === 'piece') return namedMany(n) ? n : t(/^[aeiou]/i.test(n) ? 'link.an_item' : 'link.a_item', { item: n });
   return pick.qty + ' ' + nameOf(pick.item, pick.qty);
 }
 

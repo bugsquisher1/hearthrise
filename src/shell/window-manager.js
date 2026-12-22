@@ -69,19 +69,16 @@
 
 import { keyBelongsToField } from '../utils/dom.js';
 import { ironWidth, ownWidth, IRON_DOCK_MAX, IRON_LAP } from './iron-sizes.js';
+import { DOCK_EDGE, RESIZE_MIN, HOME_BOTTOM, IRON_HOME_BOTTOM, boxOf, insideWorld, minBox } from './window-box.js';
 import { validateWindowRows } from './window-rows.js';
-/* the catalogue's rules live in ./window-rows.js; its callers keep reading them here */
+/* the catalogue's rules live in ./window-rows.js, a window's size in ./window-box.js; their callers keep reading them here */
+export { DOCK_EDGE, RESIZE_MIN, HOME_BOTTOM } from './window-box.js';
 export { validateWindowRows, leavingFor } from './window-rows.js';
 
 export const MAX_OPEN = 3;
 export const DOCK_MAX = 0.6;
 export const DOCK_GAP = 8;
-export const DOCK_EDGE = 12;
 export const MOTION_MS = 120;
-/* The smallest a resizable window gets (Chat: its tabs, three lines and its field). */
-export const RESIZE_MIN = Object.freeze({ w: 280, h: 240 });   // Chat's head, tabs and input take 165: three lines of messages above them (2026-12-18)
-/* A home-bl window's bottom edge above the World's: clear of the bottom-left widgets (Players online). */
-export const HOME_BOTTOM = 44;
 /* A docked window ends above the bottom bar while that leaves it this tall; on a shorter World (1280x720, 1014x652) a window whose
    content needs more rises over the bar to the World's height (Tyler 2026-11-11: "when I open a menu, part of it shouldn't
    automatically be cut off"; the Hunts window had 338 px of a 652 px screen). src/shell/window-fit.js applies it.
@@ -183,17 +180,12 @@ export function createWindowManager(o) {
   const hostOf = (id) => { for (const [h, p] of pages) if (p === id) return h; return null; };
   const docked = () => open.filter((id) => !floating.has(id) && !isModal(id));
   const isHome = (id) => rows.get(id).home === 'bl';
-  /* A resizable window's size: the live one, else the saved one, else the row's; clamped to RESIZE_MIN and the World. */
+  /* A resizable window's size: the live one, else the saved one, else the row's (window-box.js), `boxed` its own under the switch. */
+  const boxed = () => iron() && !isPhone(), minOf = (id) => minBox(rows.get(id), boxed()), homeBottom = () => (iron() ? IRON_HOME_BOTTOM : HOME_BOTTOM);
   function sizeNow(id) {
     const r = rows.get(id);
     if (!r.resizable) return { w: (iron() && r.ironWidth && ownWidth(r, world().width, (p) => open.includes(p))) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
-    const s = sized.get(id) || sizeOf(id) || {};
-    const wd = world();
-    const w = Number.isFinite(s.w) ? s.w : Math.min(r.width, wd.width * (r.share || 1)), h = Number.isFinite(s.h) ? s.h : r.height;
-    return {
-      w: Math.round(Math.max(RESIZE_MIN.w, Math.min(Math.max(RESIZE_MIN.w, wd.width - 2 * DOCK_EDGE), w))),
-      h: Math.round(Math.max(RESIZE_MIN.h, Math.min(Math.max(RESIZE_MIN.h, wd.height - HOME_BOTTOM - DOCK_EDGE), h))),
-    };
+    return boxOf(r, sized.get(id) || sizeOf(id), world(), boxed(), homeBottom());
   }
   const width = (id) => sizeNow(id).w;
   /* The dock's reach for `id`: DOCK_MAX of the World, or the whole World when every window docked beside it is its partner. */
@@ -512,14 +504,21 @@ export function createWindowManager(o) {
     return now;
   }
 
+  /** A window dragged by ANY edge or corner (?ui=iron: Chat): its whole box at once; it stands where it was put. Returns the box it took, or null. */
+  function setBox(id, box) {
+    const now = setSize(id, box), at = now && insideWorld(box, now, world());
+    if (at) { floating.set(id, at); emit(); }
+    return at && Object.assign({}, at, now);
+  }
+
   /** Where the player put home window `id` (or one that keepsPlace), or null while it stands at its home, or in the dock. */
   function placedAt(id) { const f = isHome(id) || keepsPlace(id) ? floating.get(id) : null; return f && !f.home ? { x: f.x, y: f.y } : null; }
   /** THE WAY INTO A HUNT, CLEARED (playtest loops 3 and 4: Talents, Character and Heroes left open lay over the new fight): every open window closes but
       the home ones (Chat) and any the player dragged to its own place. */
   function clearWay() { clearedAt = Date.now(); for (const id of live()) if (!isHome(id) && !floating.has(id)) close(id); }
-  /** Every home window back to its home, open or not; a kept one back to the dock. */
-  function goHome() {
-    for (const id of rows.keys()) if (isHome(id)) { lastAt.delete(id); if (floating.has(id)) floating.set(id, { home: true }); } else if (keepsPlace(id)) { lastAt.delete(id); if (floating.delete(id)) place(id, null); }
+  /** Every home window (or only `only`) back to its home, open or not; a kept one back to the dock. */
+  function goHome(only) {
+    for (const id of rows.keys()) if (only && id !== only) continue; else if (isHome(id)) { lastAt.delete(id); if (floating.has(id)) floating.set(id, { home: true }); } else if (keepsPlace(id)) { lastAt.delete(id); if (floating.delete(id)) place(id, null); }
     emit();
   }
 
@@ -550,7 +549,7 @@ export function createWindowManager(o) {
       const e = /** @type {Record<string, any>} */ ({ id, z: 10 + i, top: i === open.length - 1, entering: entering.has(id), leaving: leaving.has(id), phone, size: sizeClass(id) });
       if (isModal(id)) Object.assign(e, { docked: false, modal: true, width: (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width }, !phone && floating.has(id) ? modalAt(id, floating.get(id)) : {});
       else if (phone) Object.assign(e, { docked: true, right: 0, width: null });
-      else if (floating.has(id) && floating.get(id).home) Object.assign(e, { docked: false, x: DOCK_EDGE, bottom: HOME_BOTTOM, width: width(id), height: r.resizable ? sizeNow(id).h : null });
+      else if (floating.has(id) && floating.get(id).home) Object.assign(e, { docked: false, x: DOCK_EDGE, bottom: homeBottom(), width: width(id), height: r.resizable ? sizeNow(id).h : null });
       else if (floating.has(id)) Object.assign(e, floatAt(id), { docked: false, width: width(id), height: r.resizable ? sizeNow(id).h : null });
       /* never wider than the World less its edges (live audit 2026-12-07: at 897 px Hunts' 960 ran off the left, "NTS", "ill Cellar") */
       else Object.assign(e, { docked: true, right: slot.has(id) ? slot.get(id) : DOCK_EDGE, width: Math.min(width(id), Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE)), height: r.resizable ? sizeNow(id).h : null });
@@ -574,7 +573,7 @@ export function createWindowManager(o) {
   }
 
   return {
-    open: openWindow, close, dismiss, toggle, focus, float, dock, placedAt, keepsPlace, clearWay, goHome, resize, setSize, handleKey, layout, subscribe, openTab, goTo, openAtStart, showsTab,
+    open: openWindow, close, dismiss, toggle, focus, float, dock, placedAt, keepsPlace, clearWay, goHome, resize, setSize, setBox, minOf, homeBottom, handleKey, layout, subscribe, openTab, goTo, openAtStart, showsTab,
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

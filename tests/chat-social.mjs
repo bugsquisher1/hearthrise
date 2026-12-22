@@ -2179,7 +2179,7 @@ const PURE_MUTANTS = [
   ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
 ];
 const PAGE_MUTANTS = [
-  ['a Chat opened in town slides out over a four-seat hunt (CW-8d, QA pass 15)', 'src/shell/shell.js', 'w.contains(doc.activeElement), at.left !== DOCK_EDGE || (at.max !== null && at.max < RESIZE_MIN.h))) continue;', 'w.contains(doc.activeElement), false)) continue;'],
+  ['a Chat opened in town slides out over a four-seat hunt (CW-8d, QA pass 15)', 'src/shell/shell.js', 'w.contains(doc.activeElement), at.left !== DOCK_EDGE || (at.max !== null && at.max < minH))) continue;', 'w.contains(doc.activeElement), false)) continue;'],
   ['[WH-NAME] a name no friend holds is refused before the server is asked', 'src/social/chat-commands.js', ": { kind: 'whisper', id: null, name, body };", ": { kind: 'refuse', error: 'whisper_unknown' };"],
   ['[WH-NAME] the note outlives her whisper', 'src/shell/windows/chat.js', "  if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }\n", ''],
   ['[WH-NAME] the player the server found gets no tab', 'src/social/whispers.js', '{ ok: true, tab: this.open(l.toId, l.toName) }', '{ ok: true, tab: null }'],

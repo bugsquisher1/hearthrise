@@ -1042,7 +1042,7 @@ const MUTANTS = [
   ['a moved panel lies behind the bar (HR-4)', 'src/shell/hud-room.js', 'if (top !== Math.round(q.top)) e.style.top = top', 'if (false) e.style.top = top'],
   ['a docked window keeps its slot off a smaller window (HR-5)', 'src/shell/window-manager.js', 'return Math.max(DOCK_EDGE, Math.min(r, world().width - width(id) - DOCK_EDGE));', 'return r;'],
   ['a float keeps its place off a smaller window (HR-5)', 'src/shell/window-manager.js', 'return { x: Math.max(0, Math.min(w.width - width(id), f.x)), y: Math.max(0, Math.min(w.height - 48, f.y)) };', 'return { x: f.x, y: f.y };'],
-  ['a Chat with no room is a sliver (HR-5)', 'src/shell/shell.js', "Math.max(at.max, RESIZE_MIN.h) + 'px'", "at.max + 'px'"],
+  ['a Chat with no room is a sliver (HR-5)', 'src/shell/shell.js', "Math.max(at.max, minH) + 'px'", "at.max + 'px'"],
   ['a browser resize does not repaint the windows (HR-5)', 'src/shell/shell.js', 'function onResize() { paintWindows(); paintWidgets(); }', 'function onResize() { paintWidgets(); }'],
   ['the alerts stay in the left column over Chat and the party (HR-6)', 'src/shell/hud-room.js', "if (at) { alerts.style.left = at.left + 'px'; alerts.style.top = at.top + 'px'; }", ''],
   ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', "return panels.concat(opened, Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'))).map(rel);", 'return panels.map(rel);'],
@@ -1072,8 +1072,8 @@ const MUTANTS = [
   ['the desktop\'s room reaches the phone (HR-8)', 'src/shell/hud-room.js', 'if (phone) { if (!room.has(e)) room.set(e, null); continue; }', ''],
   ['the launcher row stays at the top of the page, over the banner (HR-10)', 'src/styles/app.css', '.client-page.has-site-notice .app { position: relative; flex: 1;', '.client-page.has-site-notice .app { flex: 1;'],
   ['the Town Crier takes the field\'s room (HR-21)', 'src/styles/hunt.css', '.hs-win.is-sized .hc-field { flex-basis: 186px; padding: 0 2px; }', '.hs-win.is-sized .hc-field { flex-basis: 120px; } .hs-win.is-sized .hc-crier-open { min-width: 90px; }'],
-  ['Chat in a hunt has no line of messages (HR-21)', 'src/shell/window-manager.js', 'RESIZE_MIN = Object.freeze({ w: 280, h: 240 })', 'RESIZE_MIN = Object.freeze({ w: 280, h: 160 })'],
-  ['Chat opened in a hunt slides out over the fight (HR-19, QA pass 16)', 'src/shell/shell.js', 'RESIZE_MIN.h, !hunting);', 'RESIZE_MIN.h, true);'],
+  ['Chat in a hunt has no line of messages (HR-21)', 'src/shell/window-box.js', 'RESIZE_MIN = Object.freeze({ w: 280, h: 240 })', 'RESIZE_MIN = Object.freeze({ w: 280, h: 160 })'],
+  ['Chat opened in a hunt slides out over the fight (HR-19, QA pass 16)', 'src/shell/shell.js', 'minH, !hunting);', 'minH, true);'],
 ];
 
 async function main() {

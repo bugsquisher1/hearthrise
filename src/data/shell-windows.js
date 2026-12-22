@@ -28,6 +28,7 @@
 //   typing   true: a window opened to type in (Chat). An open by a press hands its field the caret (takeCaret); its key
 //            while it is open hands the caret back instead of closing it; the open at start leaves the caret alone
 //   resizable true: a grip resizes it, the size kept per character (src/shell/window-sizes.js)
+//   ironBox  under ?ui=iron, a resizable row's starting and smallest size: [w, h, min w, min h] (Chat: windows/chat-iron.js)
 //   height   the starting height of a home or resizable row, CSS px
 //   share    the most of the World's width a home row takes until the player sizes it (QA pass 13: at 1280x720 Chat stood on half the hero)
 //   tabKeys  { letter: tab }: more shortcuts, each opening this window on that tab (window-manager.js openTab)
@@ -185,7 +186,7 @@ export const SHELL_WINDOWS = Object.freeze([
      the screen said nothing at the minute the designer would have quit). It sits in the far corner from the card; a phone's sheet takes the
      right half and the card the left. */
   Object.freeze({ id: 'chat', label: 'Chat', key: 'enter', group: 'social', glyph: 'uiChat', width: 400, height: 280, home: 'bl', resizable: true, object: 'plain', besideCoach: true,
-    startsOpen: 'chatOpen', peek: 'chat-peek', typing: true, share: 0.281 }),
+    startsOpen: 'chatOpen', peek: 'chat-peek', typing: true, share: 0.281, ironBox: Object.freeze([380, 196, 320, 130]) }),
   /* The social side (2026-10-18): friends, and a read-only look at another player's worn gear
      (opened from the player menu, so it takes no launcher icon). */
   Object.freeze({ id: 'friends', label: 'Friends', key: 'n', group: 'social', glyph: 'navProfile', width: 380, object: 'ledger' }),

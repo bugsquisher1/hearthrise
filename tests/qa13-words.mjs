@@ -52,6 +52,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js wearBlock); a loot row\'s one press is Deposit',
   'src/shell/windows/shop-iron/counter.js': 'the party\'s picks, each one its hero can put on now (next-buy.js gearPicks fitsLevel), and the picked ware on the cloth, whose shelf row says what it asks',
   'src/shell/windows/shop-iron/sell.js': 'what the hero sells: a sale asks nothing of the hero',
+  'src/shell/widgets/iron-tasks.js': 'the Tasks list: a pay chip and a suggested step\'s picture; Equip counts only what a hero can wear (upgrade-line.js), and its press opens the Inventory',
   'src/shell/windows/shop-iron/services.js': 'a worn piece\'s Temper slot: worn already, it asks nothing',
   'src/shell/windows/storage-iron/over.js': 'Equip Rare: each hero\'s line says why the piece can\'t go on (gear-gate.js wearBlock), its Equip off with it',
   'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',

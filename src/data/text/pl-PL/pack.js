@@ -10,6 +10,8 @@ import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
 import { TALENTS } from './talents.js';
 import { TALLY } from './tally.js';
+import { CHATBOX } from './chatbox.js';
+import { TASKS } from './tasks.js';
 import { WIKI } from './wiki.js';
 import { TOWER } from './tower.js';
 import { ACCOUNT } from './account.js';
@@ -99,6 +101,8 @@ const SURFACES = {
   farm: FARM,
   hearth: HEARTH,
   carry: CARRY,
+  chatbox: CHATBOX,
+  tasks: TASKS,
   roster: ROSTER,
   character: CHARACTER,
   sinks: SINKS,

@@ -756,6 +756,10 @@ body[data-ui="iron"] {
   --k-paper: #cdb88d; --k-paper-e1: #a8906a; --k-paper-e2: #bba57b; --k-paper-e3: #c5b084;
   --k-map-ink: #3a2a1c; --k-map-bone: #d9c69e; --k-map-slip: #f3e9d2; --k-map-wax: #8a2a1e; --k-map-mark: #5a4330; --k-map-water: #2e4a6a;
   --k-fit-above: #b08a5a; --k-warn: #d9a66a;
+  /* THE SEE-THROUGH PANELS (src/styles/iron-chat.css; the approved early game prototype, 2026-12-22): Chat's rooms, each its own ink, the hairline
+     inside a panel, the count's red-brown and a finished task's green */
+  --k-say-global: #e0c58a; --k-say-trade: #e0a77c; --k-say-party: #8fbbe6; --k-say-clan: #a5cb83; --k-say-system: #ecd27a; --k-say-whisper: #d6a8dc;
+  --k-hair: #6e685c; --k-count-bg: #b24e1e; --k-count-ink: #fff3d6; --k-done: #8fa87a; --k-new: #ffd994;
 }
 
 /* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */

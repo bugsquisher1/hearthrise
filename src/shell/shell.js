@@ -42,7 +42,7 @@
 import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron } from '../render/ui-skin.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
-import { createWindowManager, DOCK_EDGE, DOCK_GAP, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
+import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
 import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
 import { pathShows } from '../session/path-sections.js';
@@ -201,6 +201,7 @@ export function mountShell(root, o) {
          to the World's bottom-left by its bottom edge, so a taller one grows up. */
       const home = Number.isFinite(p.bottom);
       el.classList.toggle('is-home', home);
+      if (!home && el.style.maxHeight) el.style.maxHeight = '';   // the cap was its home's (capDock); where the player put it, it is its own size
       /* A modal the player dragged (desktop) sits where it was put: no longer centred by its CSS. */
       const moved = !!p.modal && Number.isFinite(p.x);
       el.classList.toggle('is-moved', moved);
@@ -371,13 +372,15 @@ export function mountShell(root, o) {
     const tops = homes.length ? Array.from(worldHud.querySelectorAll('[data-hs-widget]'))   // + a panel the player moved; never the coach card, which yields to Chat (hud-room.js, D-1 1.3 rule 5)
       .filter((e) => { const id = e.getAttribute('data-hs-widget'); return !id || hud.isMoved(id) || hud.layoutOf(id).anchor[0] !== 'b'; })
       .map((e) => { const q = e.getBoundingClientRect(); return { left: q.left - b.left, top: q.top - b.top, width: q.width, height: q.height }; }) : [];
+    const feed = homes.length ? screenHud.querySelector('.hi-feed:not([hidden])') : null, under = feed ? bars.concat(rel(feed)) : bars;   // ?ui=iron: a hunt's loot feed keeps the corner, Chat stands over it
     for (const w of homes) {
-      const at = homeAt({ left: DOCK_EDGE, width: w.offsetWidth }, bars, tops, DOCK_EDGE, HOME_BOTTOM, { width: b.width, height: b.height }, RESIZE_MIN.h, !hunting); if (hunting && aside.steps(w.getAttribute('data-hs-win'), w.contains(doc.activeElement), at.left !== DOCK_EDGE || (at.max !== null && at.max < RESIZE_MIN.h))) continue;   // never over the fight by itself; nor, cramped (slid past four seats, QA pass 15), one opened before the hunt
+      const minH = wm.minOf(w.getAttribute('data-hs-win')).h;
+      const at = homeAt({ left: DOCK_EDGE, width: w.offsetWidth }, under, tops, DOCK_EDGE, wm.homeBottom(), { width: b.width, height: b.height }, minH, !hunting); if (hunting && aside.steps(w.getAttribute('data-hs-win'), w.contains(doc.activeElement), at.left !== DOCK_EDGE || (at.max !== null && at.max < minH))) continue;   // never over the fight by itself; nor, cramped (slid past four seats, QA pass 15), one opened before the hunt
       if (w.style.left !== at.left + 'px') w.style.left = at.left + 'px';
       if (w.style.bottom !== at.bottom + 'px') w.style.bottom = at.bottom + 'px';
       /* No room anywhere (a wide saved Chat, a four-seat panel): its head stays in reach, over the panel, rather than a sliver no press can land on. */
-      const v = at.max === null ? '' : Math.max(at.max, RESIZE_MIN.h) + 'px';
-      if (w.style.maxHeight !== v) w.style.maxHeight = v; w.classList.toggle('is-over', at.max !== null && at.max < RESIZE_MIN.h);   // it lies on a panel: no panel's words read through it (hunt.css)
+      const v = at.max === null ? '' : Math.max(at.max, minH) + 'px';
+      if (w.style.maxHeight !== v) w.style.maxHeight = v; w.classList.toggle('is-over', at.max !== null && at.max < minH);   // it lies on a panel: no panel's words read through it (hunt.css)
     }
   }
   /* A widget the dock moved -> its home left: the camera inset reads it there (windows never move the World). */
@@ -390,7 +393,7 @@ export function mountShell(root, o) {
     const widgets = [];
     const rel = (r, left = r.left - b.left) => ({ left, top: r.top - b.top, width: r.width, height: r.height });
     for (const el of worldHud.querySelectorAll('[data-hs-widget]')) {
-      if (hud.isMoved(el.getAttribute('data-hs-widget'))) continue;   // the player's own, like a floating window
+      if (hud.isMoved(el.getAttribute('data-hs-widget')) || el.querySelector(':scope > .hk-tasks')) continue;   // the player's own, like a floating window; the Tasks list lies over the World (widgets/iron-tasks.js)
       const r = el.getBoundingClientRect();
       const left = dockHome.has(el) ? dockHome.get(el) : r.left - b.left;
       widgets.push({ anchor: hud.layoutOf(el.getAttribute('data-hs-widget')).anchor, rect: rel(r, left) });

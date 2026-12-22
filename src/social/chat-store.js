@@ -32,7 +32,9 @@ import { lineOf, systemLine, tabOfChannel, bodyOf, linkLabel } from './chat-line
 import { partyMembershipOf } from '../session/party-sections.js';
 import { askVia } from '../session/intent-ledger.js';
 
-const SERVER_TABS = Object.freeze(['global', 'party', 'clan', 'system']);
+const SERVER_TABS = Object.freeze(['global', 'trade', 'party', 'clan', 'system']);
+/** The new interface's first tab (?ui=iron, src/shell/windows/chat-iron.js): every room at once, so what is on it is read in all of them. */
+export const ALL_TAB = 'all';
 const SEND_KIND = Object.freeze(Object.fromEntries(CHAT_TABS.filter((t) => t.send).map((t) => [t.id, t.send])));
 
 export class ChatStore {
@@ -68,6 +70,7 @@ export class ChatStore {
     this._screen = { tab: 'global', open: false, at: 0 };
     this.party = null;
     this.clan = null;
+    this.trade = false;   // the server holds a Trade room (hr_chat_recent `trade`); its live lines ride Global's batch
     this.draft = { text: '', links: [], rev: 0 };
     this.loading = false;
     this._offAccount = null;
@@ -97,15 +100,16 @@ export class ChatStore {
   shows(tab) {
     const row = CHAT_TABS.find((t) => t.id === tab);
     if (!row) return false;
-    return row.needs === 'party' ? !!this.party : row.needs === 'clan' ? !!this.clan : true;
+    return row.needs === 'party' ? !!this.party : row.needs === 'clan' ? !!this.clan : row.needs === 'trade' ? this.trade : true;
   }
 
   /* The window says what it shows on every paint (4 Hz); a report older than a second means it closed. */
   view(tab, open) {
     this._screen = { tab, open: !!open, at: this._now() };
+    if (open && tab === ALL_TAB && this._unread.size) { this._unread.clear(); this._changed(); }
     if (open && this._unread.get(tab)) { this._unread.delete(tab); this._changed(); }
   }
-  _onScreen(tab) { const s = this._screen; return s.open && s.tab === tab && this._now() - s.at < 1000; }
+  _onScreen(tab) { const s = this._screen; return s.open && (s.tab === tab || s.tab === ALL_TAB) && this._now() - s.at < 1000; }
 
   /* The key that says the server's channels may have moved: the viewed character and its party. */
   _keyOf(cs) {
@@ -138,6 +142,7 @@ export class ChatStore {
     if (!ans.ok || !b || b.ok !== true || !Array.isArray(b.lines)) { this._changed(); return false; }
     this.party = typeof b.party === 'string' ? b.party : null;
     this.clan = typeof b.clan === 'string' ? b.clan : null;
+    this.trade = b.trade === 'trade';
     for (const tab of SERVER_TABS) {
       /* the server's window replaces the server's lines; the client's own stay: the System tab's alerts, a townsperson's line (tell) */
       const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);

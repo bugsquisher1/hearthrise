@@ -74,8 +74,9 @@ const odds=p=>p<=0?'–':p>=.01?(p*100>=10?Math.round(p*100):(p*100).toFixed(1).
 const ini=()=>$('stage').classList;
 /* ── the window ── */
 /* the map itself is ../../2026-12-22/map/world-map.js, drawn by the map thread: it keeps its own pins, panning and zoom */
-const mapState=()=>({region:REGIONS[region].map,pick:pick&&pick.id,next:nextHunt&&nextHunt.id,fit:id=>fitOf(gById(id)),name:id=>gById(id).n,show:id=>!!gById(id),seen:id=>!!(rec(gById(id))||NOW()&&NOW().id===id),
- tip:id=>{const g=gById(id);return HK.tipHtml({name:g.n,sub:'Level '+g.b[0]+'–'+g.b[1]+' · '+FITW[fitOf(g)]},'')},onPick:id=>setPick(gById(id))});
+const hunted=id=>{const g=gById(id);return !!g&&!!(rec(g)||NOW()&&NOW().id===id)};
+const mapState=()=>({region:REGIONS[region].map,pick:pick&&pick.id,next:nextHunt&&nextHunt.id,fit:id=>fitOf(gById(id)),name:id=>gById(id).n,show:id=>!!gById(id),seen:hunted,
+ tip:id=>{const g=gById(id);return HK.tipHtml({name:g.n,sub:'Level '+g.b[0]+'–'+g.b[1]+' · '+FITW[fitOf(g)]},hunted(id)?'':HK.tr('Not Yet Hunted','')+wide(`<i>${g.about}</i>`,240))},onPick:id=>setPick(gById(id))});
 const drawChart=()=>WM.update(mapState());
 function build(){$('tip')&&($('tip').style.display='none');const hud=$('hud');hud.innerHTML='';const st=$('stage'),nar=ini().contains('nar'),sh=ini().contains('short'),big=st.clientWidth>=2300;st.classList.toggle('big',big);
  const WW=Math.min(st.clientWidth-60,nar?1300:big?1840:1580),HH=Math.min(st.clientHeight-50,sh?700:big?1020:860);
@@ -86,8 +87,8 @@ function build(){$('tip')&&($('tip').style.display='none');const hud=$('hud');hu
  const ch=el('div');ch.id='chart';
  for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const t=el('span','tack');t.style[a?'right':'left']='6px';t.style[b?'bottom':'top']='6px';ch.appendChild(t)}
  wrap.append(rt,ch);C.appendChild(wrap);
- const lg=el('div',null,'<span><i></i>In Range</span><span class="above"><i></i>Above Your Level</span><span class="out"><i></i>Outgrown</span><span class="next"><i></i>Next Hunt</span>');lg.id='cleg';C.appendChild(lg);
- const ps=el('div');ps.id='party';C.appendChild(ps);hud.appendChild(W.win);WM.mount(ch,mapState());for(const i of lg.querySelectorAll('i'))i.replaceWith(WM.key(i.parentNode.className||'in'));
+ const lg=el('div',null,'<span class="seen"><i></i>Hunted</span><span class="unseen"><i></i>Not Yet Hunted</span><span class="above"><i></i>Above Your Level</span><span class="next"><i></i>Next Hunt</span>');lg.id='cleg';C.appendChild(lg);
+ const ps=el('div');ps.id='party';C.appendChild(ps);hud.appendChild(W.win);WM.mount(ch,mapState());for(const i of lg.querySelectorAll('i'))i.replaceWith(WM.key(i.parentNode.className));
  ledger();partyStrip();page();guideView();compareView()}
 /* the page ends on a whole row: what doesn't fit waits below, and an arrow says so. A grid is cut between its own rows, and a heading never ends the page */
 function trim(b){b.style.maxHeight='';document.querySelectorAll('#foot .more').forEach(m=>m.remove());if(b.scrollHeight<=b.clientHeight+1)return;

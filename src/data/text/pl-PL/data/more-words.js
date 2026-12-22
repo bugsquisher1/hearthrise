@@ -405,7 +405,7 @@ export const MORE_WORDS = {
   'Poison Spells': 'Zaklęcia trucizny',
   'Rupture Spells': 'Zaklęcia rozerwania',
   'Lasting Gear Bonuses': 'Trwałe premie ekwipunku',
-  'Crafting Tools': 'Wyrób narzędzi',
+  'Tool Crafting': 'Wyrób narzędzi',
   'Hearthrise starts {start}': 'Hearthrise zaczyna się {start}',
   '+{pct}% Level XP on every hunt until {end}': '+{pct}% XP Poziomu na każdym polowaniu, koniec: {end}',
   '+{pct}% Level XP': '+{pct}% XP Poziomu',

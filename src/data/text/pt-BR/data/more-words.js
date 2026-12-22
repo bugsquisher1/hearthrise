@@ -406,7 +406,7 @@ export const MORE_WORDS = {
   'Poison Spells': 'Feitiços de veneno',
   'Rupture Spells': 'Feitiços de ruptura',
   'Lasting Gear Bonuses': 'Bônus permanentes de equipamento',
-  'Crafting Tools': 'Fabricação de ferramentas',
+  'Tool Crafting': 'Fabricação de ferramentas',
   'Hearthrise starts {start}': 'O Hearthrise começa {start}',
   '+{pct}% Level XP on every hunt until {end}': '+{pct}% de XP de Nível em toda caçada até {end}',
   '+{pct}% Level XP': '+{pct}% de XP de Nível',

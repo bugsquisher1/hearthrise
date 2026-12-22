@@ -32,7 +32,7 @@ export const JOB_WHYS = Object.freeze({
   rune_ice: 'Ice Spells',
   rune_poison: 'Poison Spells',
   rune_rupture: 'Rupture Spells',
-  haft: 'Crafting Tools',
+  haft: 'Tool Crafting',
   tool_pick: 'Mining',
   tool_axe: 'Woodcutting',
   tool_rod: 'Fishing',

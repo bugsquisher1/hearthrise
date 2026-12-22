@@ -1,0 +1,18 @@
+/* ══ early progression: empty, open and locked, the named controls, the XP bar ══ */
+.ab.spare{cursor:default}.ab.spare>.fr{opacity:.38}.ab.spare:hover{filter:none}
+.ab.open .pl{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);background:linear-gradient(#ffd98a,#d99a3a) 50%/4px 16px no-repeat,linear-gradient(#f0b856,#f0b856) 50%/16px 4px no-repeat;filter:drop-shadow(0 0 0 #050607) drop-shadow(0 0 4px rgba(255,184,70,.55))}
+.ab:has(.lk) .art{filter:grayscale(1) brightness(.5)!important}
+.ab:has(.lk) .lamp,.ab:has(.lk) .mk,.ab:has(.lk) .req{display:none!important}
+.ab .lk{position:absolute;inset:2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:2px;background:linear-gradient(rgba(8,10,14,.1) 20%,rgba(8,10,14,.8) 62%);pointer-events:none;font-family:'Alegreya Sans',sans-serif;color:#e3e8ee;text-shadow:1px 0 0 #050607,-1px 0 0 #050607,0 1px 0 #050607,0 -1px 0 #050607}
+.ab .lk span{display:flex;align-items:center;gap:3px;font-weight:800;font-size:16px;line-height:18px;font-variant-numeric:lining-nums tabular-nums}.ab .lk img{width:18px;height:18px;image-rendering:pixelated}
+.ab .lk small{font-size:12px;line-height:12px;font-weight:700;color:#c3ccd6}
+.rf #medal .kp{padding:3px;gap:3px}
+.rf .kb{width:auto;height:24px;padding:0 5px;gap:4px;font:700 13px/24px 'Alegreya Sans',sans-serif;color:#efe0ba;white-space:nowrap}
+.rf .kb img{height:18px}.rf .kb img.ar{height:10px;margin-left:1px}.rf .kb.on{color:#ffd98a}
+.rf .kb u{right:auto;left:-6px}
+.rf #medal .vn{margin:0 15px}
+.rf #medal .xp{display:none}
+#medal .xpb{position:absolute;left:50%;transform:translateX(-50%);top:-20px;display:flex;align-items:center;gap:6px;font:800 14px/16px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums tabular-nums;color:#f0d596;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 4px #000}
+#medal .xpb i{width:84px;height:8px;background:#0b0c0e;box-shadow:0 0 0 1px #050607,0 0 0 2px #8f7445,0 0 0 3px #050607;overflow:hidden}
+#medal .xpb i b{display:block;height:100%;background:linear-gradient(#ffe9a8 0 2px,#e0a13c 2px 6px,#a8691e 6px)}
+#medal .xpb .p{min-width:28px}

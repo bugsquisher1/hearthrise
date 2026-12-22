@@ -566,7 +566,7 @@ async function planRules(base) {
     if (!/f_xp_loss=Up to 3,000 XP\* \| f_skill_loss=3% of/.test(read(even.death))) bad('Blessings cut only one of the losses', read(even.death));
     if (steady.hunting.length || steady.est) bad('a ground the server has not measured shows an estimate', steady.hunting);
     const paid = (est) => read(HF.groundFacts({ ...base27, risk: 'steady', est }).hunting), pays = { open: 1, xp: 900, gold: 500 };
-    if (!/ir_cost_h=120 gp \| an_hero_profit=380 gp$/.test(paid({ ...pays, cost: 120 })) || !/an_hero_profit=−100 gp$/.test(paid({ ...pays, cost: 600 }))) bad('the supply cost and profit read', [paid({ ...pays, cost: 120 }), paid({ ...pays, cost: 600 })]);
+    if (!/\bcost_h=120 gp \| an_hero_profit=380 gp$/.test(paid({ ...pays, cost: 120 })) || !/an_hero_profit=−100 gp$/.test(paid({ ...pays, cost: 600 }))) bad('the supply cost and profit read', [paid({ ...pays, cost: 120 }), paid({ ...pays, cost: 600 })]);
     const nets = [120, undefined].map((cost) => HF.groundFacts({ ...base27, risk: 'steady', est: { ...pays, cost } }).net);
     if (nets.join() !== 'true,false') bad('the footnote says the costs are left out beside a profit', nets);
     if (/ir_cost_h|an_hero_profit/.test(paid(pays))) bad('a cost the server is not sure of is shown', paid(pays));

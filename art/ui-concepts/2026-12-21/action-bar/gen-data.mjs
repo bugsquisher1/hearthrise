@@ -14,16 +14,16 @@ const C = (metric, op, value, subject) => ({ metric, op, value, ...(subject ? { 
 const HP = (v) => C('self_hp_pct', 'lt', v), MP = (v) => C('self_mana_pct', 'lt', v), AOE = (n) => C('enemies_in_aoe', 'gte', n);
 const ab = (id, conds, o) => ({ action: { type: 'ability', id, ...(o && o.store ? { store: o.store } : {}) }, conditions: conds || A.suggestedTrigger(A.ABILITIES[id]) });
 const eat = (id, c) => ({ action: { type: 'consume', id }, conditions: c }), shoot = (id) => ({ action: { type: 'attack_with_item', id }, conditions: [] });
-// Bars a player could save today: abilities in priority order, then the food, drink and ammo rules that share the same 20 places.
+// `start` is the bar the server gives each role (hr_hunt_role_rules, read 2026-12-22), used at Level 1 and Level 6. `adv` is a bar a player could save today: abilities in priority order, then the food, drink and ammo rules that share the same 20 places.
 const SUP0 = [eat('cooked_shrimp', [HP(60)]), eat('salted_shrimp', [HP(60)]), eat('turnip_juice', [MP(30)]), eat('thin_turnip_juice', [MP(30)])];
 const SUP1 = [eat('cooked_lobster', [HP(60)]), eat('salted_lobster', [HP(60)]), eat('cooked_swordfish', [HP(35)]), eat('carrot_juice', [MP(35)]), eat('thin_carrot_juice', [MP(35)])];
 const HEROES = {
-  aldric: { d: 'sword', role: 'melee_dps', early: [ab('turning_cut'), ab('flame_strike', [C('self_mana_pct', 'gte', 40)]), ab('power_strike', []), ab('parry'), ab('mend'), ...SUP0], adv: [ab('turning_cut', [AOE(3)]), ab('flame_strike', [C('self_mana_pct', 'gte', 40)]), ab('power_strike', []), ab('parry'), ab('mend', [HP(40)]), ...SUP1], bag: { early: {}, adv: { etched_fire_rune: 214 } } },
-  brannoc: { d: 'shield', role: 'tank', early: [ab('challenge'), ab('power_strike', []), ab('flame_strike', [C('self_mana_pct', 'gte', 40)]), ab('frost_slam'), ab('shelter'), ab('mend'), ...SUP0], adv: [ab('challenge'), ab('frost_slam'), ab('flame_strike', [C('self_mana_pct', 'gte', 40)]), ab('power_strike', []), ab('shelter'), ab('mend', [HP(40)]), ...SUP1], bag: { early: { chalked_fire_rune: 38 }, adv: { etched_fire_rune: 96, etched_ice_rune: 322, etched_earth_rune: 41 } } },
-  maela: { d: 'restoration', role: 'healer', early: [ab('greater_mend'), ab('circle_of_renewal'), ab('protective_ward'), ab('green_sickness', [C('ally_hp_pct', 'gte', 70, 'lowest'), C('self_mana_pct', 'gte', 40)]), ab('spring_tide'), ab('mend'), ...SUP0], adv: [ab('greater_mend'), ab('spring_tide'), ab('circle_of_renewal'), ab('protective_ward'), ab('green_sickness', [C('ally_hp_pct', 'gte', 70, 'lowest'), C('self_mana_pct', 'gte', 40)]), ab('mend', [HP(40)]), ...SUP1], bag: { early: { chalked_water_rune: 84 }, adv: { etched_water_rune: 611, etched_poison_rune: 130, etched_earth_rune: 72 } } },
-  tamsin: { d: 'ranged', role: 'ranger', early: [ab('hunters_mark'), ab('raking_shot', [AOE(3)]), ab('precision_shot'), ab('flame_volley', [AOE(3)]), ab('mend'), ...SUP0, shoot('bronze_arrows')], adv: [ab('hunters_mark'), ab('flame_volley', [AOE(3)]), ab('raking_shot', [AOE(3)]), ab('precision_shot'), ab('mend', [HP(40)]), ...SUP1, shoot('iron_arrows'), shoot('bronze_arrows')], bag: { early: {}, adv: { etched_fire_rune: 58 } } },
+  aldric: { d: 'sword', role: 'melee_dps', start: [ab('power_strike', []), ab('turning_cut'), ...SUP0], adv: [ab('turning_cut', [AOE(3)]), ab('flame_strike', [C('self_mana_pct', 'gte', 40)]), ab('power_strike', []), ab('parry'), ab('mend', [HP(40)]), ...SUP1], bag: { new: {}, early: {}, adv: { etched_fire_rune: 214 } } },
+  brannoc: { d: 'shield', role: 'tank', start: [ab('challenge'), ab('power_strike', []), ...SUP0], adv: [ab('challenge'), ab('frost_slam'), ab('flame_strike', [C('self_mana_pct', 'gte', 40)]), ab('power_strike', []), ab('shelter'), ab('mend', [HP(40)]), ...SUP1], bag: { new: {}, early: { chalked_fire_rune: 38 }, adv: { etched_fire_rune: 96, etched_ice_rune: 322, etched_earth_rune: 41 } } },
+  maela: { d: 'restoration', role: 'healer', start: [ab('greater_mend'), ab('circle_of_renewal'), ab('green_sickness', [C('ally_hp_pct', 'gte', 70, 'lowest'), C('self_mana_pct', 'gte', 40)]), ab('spring_tide'), ...SUP0], adv: [ab('greater_mend'), ab('spring_tide'), ab('circle_of_renewal'), ab('protective_ward'), ab('green_sickness', [C('ally_hp_pct', 'gte', 70, 'lowest'), C('self_mana_pct', 'gte', 40)]), ab('mend', [HP(40)]), ...SUP1], bag: { new: {}, early: { chalked_water_rune: 84 }, adv: { etched_water_rune: 611, etched_poison_rune: 130, etched_earth_rune: 72 } } },
+  tamsin: { d: 'ranged', role: 'ranger', start: [ab('hunters_mark'), ab('precision_shot'), ab('raking_shot', [AOE(3)]), ab('flame_volley', [AOE(2)]), ...SUP0, shoot('bronze_arrows')], adv: [ab('hunters_mark'), ab('flame_volley', [AOE(3)]), ab('raking_shot', [AOE(3)]), ab('precision_shot'), ab('mend', [HP(40)]), ...SUP1, shoot('iron_arrows'), shoot('bronze_arrows')], bag: { new: {}, early: {}, adv: { etched_fire_rune: 58 } } },
 };
-const SCENES = { early: { ground: 'meadowbrook_thicket', lv: 6, qty: { cooked_shrimp: 131, turnip_juice: 14, bronze_arrows: -1 } }, adv: { ground: 'hobbs_fell', lv: 64, qty: { cooked_lobster: 212, cooked_swordfish: 24, carrot_juice: 64, iron_arrows: 1840, bronze_arrows: -1 } } };
+const SCENES = { new: { ground: 'mill_cellar', lv: 1, qty: { cooked_shrimp: 150, bronze_arrows: -1 } }, early: { ground: 'meadowbrook_thicket', lv: 6, qty: { cooked_shrimp: 131, turnip_juice: 14, bronze_arrows: -1 } }, adv: { ground: 'hobbs_fell', lv: 64, qty: { cooked_lobster: 212, cooked_swordfish: 24, carrot_juice: 64, iron_arrows: 1840, bronze_arrows: -1 } } };
 const SKILL = { melee: 'Melee', ranged: 'Ranged', magic: 'Magic', defense: 'Defense' }, num = (c) => c.value;
 // Each condition in the interface's words (language guide: labels, "is below"), from the stored metric, operator and value.
 const WHEN = { self_hp_pct: (c) => 'Health is ' + side(c), self_mana_pct: (c) => 'Mana is ' + side(c), ally_hp_pct: (c) => 'Lowest ally Health is ' + side(c), enemies_in_aoe: (c) => num(c) + '+ enemies in range',
@@ -42,8 +42,11 @@ for (const [sk, sc] of Object.entries(SCENES)) {
     const H = HEROES[k], u = units.find((x) => x[2] === H.role), maxHp = u[6], maxHit = u[32], maxMana = u[39], nodes = plans(H.role);
     const stub = {}; TR.syncTalents(stub, { talents: nodes, discipline: H.d }, sc.lv);
     const ctx = { bag: Object.entries(H.bag[sk]).map(([id, qty]) => ({ id, qty })), store: SB.BASIC_SUPPLIES, skills: Object.fromEntries(Object.keys(SKILL).map((s) => [s, { level: sc.lv }])), set: { onEmpty: 'switch' } };
-    const bar = [], sup = [];
-    H[sk].forEach((w, at) => {
+    const bar = [], sup = [], pool = [];
+    // the weapon's other abilities follow the bar: ready to add, or still locked by a skill level
+    const own = H[sk] || H.start, on = new Set(own.map((w) => w.action.id));
+    const more = Object.values(A.ABILITIES).filter((a) => a.active !== false && a.disciplines.includes(H.d) && !on.has(a.id)).map((a) => ab(a.id));
+    [...own, ...more].forEach((w, at) => {
       const id = w.action.id, when = w.conditions.map(wordsOf);
       if (w.action.type !== 'ability') {
         const b = BASIC[id], it = ITEMS[id] || {}, cn = CN.CONSUMABLES[id] || {}, kind = w.action.type === 'consume' ? (cn.kind || (b && b.kind === 'mana' ? 'drink' : 'food')) : 'ammo';
@@ -53,10 +56,10 @@ for (const [sk, sc] of Object.entries(SCENES)) {
       const land = !amt ? null : amt.hit ? { hit: spread(at2((amt.hit[0] + amt.hit[1]) / 2)) } : amt.heal ? { heal: spread(at2(amt.heal)) } : { shield: spread(at2(amt.shield)) };
       const skill = A.abilitySkill(r0), lock = r0.unlock > sc.lv ? SKILL[skill] + ' ' + r0.unlock : null;
       const rank = ['r1', 'r2', 'r3', 'r4', 'r5'].filter((x) => nodes[id + '.' + x]).length + (nodes[id + '.open'] || 0);
-      bar.push({ at, id, n: r0.n, lane: r0.lane, cd: row.cdMs / 1000, mana: v.mana, land, rank, lock, party: r0.party === true, when, whenRaw: w.conditions, target: r0.target, area: row.maxHits || null, element: r0.element || null, status: r0.status || null, statusS: row.statusMs ? row.statusMs / 1000 : null, takenPm: r0.markPm || r0.takenPm || null,
+      (at < own.length ? bar : pool).push({ at, id, n: r0.n, lane: r0.lane, cd: row.cdMs / 1000, mana: v.mana, land, rank, lock, party: r0.party === true, when, whenRaw: w.conditions, target: r0.target, area: row.maxHits || null, element: r0.element || null, status: r0.status || null, statusS: row.statusMs ? row.statusMs / 1000 : null, takenPm: r0.markPm || r0.takenPm || null,
         rune: c.rune ? { n: c.rune.name, src: c.rune.source, have: c.rune.have, price: c.rune.price, icon: c.rune.id ? icon(c.rune.id) : null } : null, ammo: r0.ammo || 0 });
     });
-    S.heroes[k] = { hp: maxHp, mp: maxMana, maxHit, bar, sup };
+    S.heroes[k] = { hp: maxHp, mp: maxMana, maxHit, bar, sup, pool };
   }
 }
 out.mob = Object.fromEntries(['camp_boar', 'ogre_bucker', 'ogre_hurler', 'pitch_pine', 'foreman_hobb', 'gray_wolf', 'gray_whelp'].filter((m) => MONSTERS[m]).map((m) => [m, [MONSTERS[m].n || MONSTERS[m].name, MONSTERS[m].level || MONSTERS[m].lv, MONSTERS[m].hp]]));

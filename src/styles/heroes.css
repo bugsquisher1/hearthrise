@@ -115,6 +115,8 @@
   :root[data-ui="iron"] .hz-pane :is([data-row="hp"], [data-row="mana"], [data-row="stamina"], :has(+ [data-row="hp"])) { display: none; }
   /* in a hunt the hunt bar takes the window's top: a row is two lines and one press, and Rename stays one press away in its tab */
   :root[data-ui="iron"] .hz.is-hunting :is(.hz-ren, .hz-row .hz-party) { display: none; }
+  /* the bars stand as tall as their figures (16 px): in a hunt they close up to the face's 48, so four rows still stand whole */
+  :root[data-ui="iron"] .hz.is-hunting .hz-bars { gap: 0; }
   :root[data-ui="iron"] .hz.is-hunting .hz-who { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 calc(6 * var(--m-ap)); align-items: baseline; }
   :root[data-ui="iron"] .hz.is-hunting .hz-line { grid-column: 1 / -1; }
 }

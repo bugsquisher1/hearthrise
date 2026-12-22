@@ -88,7 +88,7 @@ function heroRow(doc) {
     + face(FACE_ROW) + '<b class="hz-lv"></b>'
     + '<div class="hz-who"><p class="hz-line"><b class="hz-name"></b><span class="hz-role"></span></p>'
     + '<p class="hz-doing"></p><p class="hz-facts"><span class="hz-ready"></span><span class="hz-clock"></span><span class="hz-party"></span></p></div>'
-    + '<div class="hz-bars">' + IK.bar('hp', 0, '-', 'mid') + IK.bar('mp', 0, '-', 'mid') + IK.bar('xp', 0, '-', 'mid') + '</div>'
+    + '<div class="hz-bars">' + IK.bar('hp', 0, '-') + IK.bar('mp', 0, '-') + IK.bar('xp', 0, '-') + '</div>'
     + '<div class="hz-acts"><button type="button" class="hh-tool hw-char-show" data-hs-act="show"></button>'
     + '<button type="button" class="hh-tool hz-ren" data-hs-act="rename">' + esc(t('controls.rename')) + '</button></div>'
     + '<span class="hz-tag"></span></li>');

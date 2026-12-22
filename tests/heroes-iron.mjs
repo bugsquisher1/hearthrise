@@ -13,6 +13,7 @@
 //   HI-3  Rename: a row's press opens the tab for that hero; the price is the server's; one ask, for that hero, at that price, after Yes
 //   HI-4  Alerts: the settings are the picked hero's own
 //   HI-5  the switch off: the live window as it was, and the new stylesheet never asked for
+//   HI-6  a row's bars are as tall as the numbers on them, so no bar strikes through its figures (walkthrough 2026-12-22, 14-heroes-bars)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Heroes under the new interface - rows whole in view, one page a hero, rename asks once
 // ci-run: node tests/heroes-iron.mjs
@@ -54,7 +55,7 @@ const shown = () => { const b = document.querySelector('.char-tab.is-shown'); re
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
-    if (runs('HI-1')) {
+    if (runs('HI-1', 'HI-6')) {
       for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) for (const town of [true, false]) {
         const at = ' at ' + viewport.width + 'x' + viewport.height + (town ? ' in town' : ' in a hunt');
         const { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: account(town) });
@@ -64,6 +65,14 @@ async function checks(overrides, shots, opts) {
           const r = await page.evaluate(LOOK, W);
           if (process.env.HI_SAY) console.log(at, JSON.stringify(r));
           await shot(page, 'heroes-iron-' + viewport.width + (town ? '-town' : '-hunt'));
+          /* HI-6: each bar against the line its figures stand on */
+          const thin = await page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hz-bars .ik-bar')).map((b) => {
+            const t = b.querySelector('span'), g = document.createRange();
+            g.selectNodeContents(t);
+            const line = g.getBoundingClientRect().height, bar = b.getBoundingClientRect().height;
+            return bar + 0.5 < line ? t.textContent + ' ' + bar + '<' + line : null;
+          }).filter(Boolean), W);
+          if (thin.length) fails.push('HI-6 a bar is thinner than its numbers' + at + ': ' + thin.slice(0, 3).join(', '));
           if (!r || r.rows.length !== 4) fails.push('HI-1 not one row a hero' + at + ' ' + JSON.stringify(r));
           else {
             if (r.rows.some((x) => !x.name || !/^\d+$/.test(x.level) || !x.doing)) fails.push('HI-1 a row does not say its name, Level and activity' + at + ' ' + JSON.stringify(r.rows));
@@ -153,6 +162,7 @@ const MUTANTS = [
   ['HI-3 a row\'s Rename stays on the hero in view', 'src/shell/windows/characters.js', "    sc.pick = sc.slot; sc.tab = 'rename';", "    sc.pick = ctx.character.slot; sc.tab = 'rename';"],
   ['HI-4 the alert settings write to the hero on screen', 'src/shell/windows/characters.js', '(iron && ctx.peers().find((cs) => cs.slot === scratchOf(ctx.character).pick)) || ctx.character', 'ctx.character'],
   ['HI-5 the new window is drawn for everyone', 'src/shell/windows/characters.js', 'if (uiIron(ctx.doc)) return heroesIronHtml(', 'if (true) return heroesIronHtml('],
+  ['HI-6 the row draws the mid bars again', 'src/shell/windows/characters-iron.js', "IK.bar('hp', 0, '-') + IK.bar('mp', 0, '-') + IK.bar('xp', 0, '-')", "IK.bar('hp', 0, '-', 'mid') + IK.bar('mp', 0, '-', 'mid') + IK.bar('xp', 0, '-', 'mid')"],
   ['HI-1 the window never asks for its stylesheet', 'src/shell/windows/characters-iron.js', '  dress(root, ctx);\n', ''],
 ];
 

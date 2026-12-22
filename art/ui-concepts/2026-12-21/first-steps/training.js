@@ -4,7 +4,7 @@
 const LV={melee:[24,.38,141212],ranged:[10,.12,32727],magic:[10,.5,32727],defense:[22,.7,122416]},fee=l=>300+100*l,PRICE={12:250000,24:450000};
 /* bank: hours left on opened items; bag: sealed items in the Inventory. Both count, the next sealed item opens by itself; use is the live switch */
 const T={skill:Q.get('skill')||'melee',place:'yard',bank:{},bag:{},use:1,buying:0,run:0,today:0,stop:{dur:0,lvl:0,res:0},size:12};
-const hm=h=>{const m=Math.round(h*60),a=Math.floor(m/60),b=m%60;return a>=24?Math.floor(a/24)+'d'+(a%24?' '+a%24+'h':''):(a?a+'h':'')+(a&&b?' ':'')+(b||!a?b+'m':'')};
+const hm=h=>{const m=Math.round(h*60),a=Math.floor(m/60),b=m%60;return a>24?Math.floor(a/24)+'d'+(a%24?' '+a%24+'h':''):(a?a+'h':'')+(a&&b?' ':'')+(b||!a?b+'m':'')};
 /* XP from a combat skill's level to the next, levels 10 to 60: src/core/xp.js skillXpForLevel */
 const STEP=[32727,38473,44571,51006,57768,64844,72225,79901,87864,96104,104615,113388,122416,131693,141212,150967,160952,171161,181588,192228,203076,214128,225377,236821,248453,260271,272268,284443,296790,309306,321987,334830,347830,360986,374293,387748,401348,415091,428972,442991,457142,471425,485836,500373,515033,529814,544714,559730,574860,590102,605454],WEEK=168;
 const lasts=h=>h>=WEEK?'More than 7d':hm(h),boostOf=sk=>T.use?(T.bank[sk]||0)+(T.bag[sk]||[]).reduce((a,h)=>a+h,0):0;
@@ -27,7 +27,7 @@ function stick(w,cover,done,mark,run){const c=el('canvas');c.width=w;c.height=17
  if(done){for(let X=5;X<dx;X++){const k=dx-X;r(X,9,1,3,!run?(X*7%5<2?'#a8552a':'#7c3a1c'):k<4?'#ffd994':(X*7+Math.floor(now/240))%5<2?'#f0a04a':'#c8662e');if((X*13)%7<3)r(X,8,1,1,'#3a1408')}if(run){const f=Math.floor(now/140)%3;r(dx-1,5-f%2,2,5,'#f0a04a');r(dx,3+f%2,1,4,'#ffd994')}}
  if(mark!=null&&mark<=12){const X=5+Math.round(u*mark);r(X-2,1,5,15,'#050607');r(X-1,1,3,14,'#d8b46c');r(X,2,1,12,'#ffe9b8')}};paint(0);if(run)TOWN.tick.push(paint);return c}
 const SAID={dur:'Duration Reached',lvl:'Target Level Reached',res:'Gold Reserve Reached',gold:'Gold Runs Out'},SAIDS={dur:'Duration',lvl:'Target Level',res:'Gold Reserve',gold:'Gold Runs Out'};
-const why_=e=>e.length>1?(e.includes('gold')?e.map(k=>SAID[k]).join(' and '):e.map(k=>SAIDS[k]).join(' and ')+' Reached'):SAID[e[0]];
+const why_=e=>e.length>1?(e.includes('gold')?(x=>x.length>2?x.slice(0,-1).map(v=>v.replace(' Reached','')).join(' and ')+' Reached, '+x[x.length-1]:x.join(' and '))(e.map(k=>SAID[k])):e.map(k=>SAIDS[k]).join(' and ')+' Reached'):SAID[e[0]];
 /* the whole session in one plate: skill, time, cost, gold left and what ends it */
 function results(sk,E,home,purse,sofar){const L=LV[sk],o=E.last,box=el('div','xr hk-panel'),n=o.l-L[0],xp=Math.round(RATE[sk]*(o.h+o.used)),cell=(k,v,c,t)=>{const e=el('div',c||'',`<span>${k}</span><b>${v}</b>`);if(t)HK.hover(e,()=>TIP(k,t));return e};
  box.appendChild(el('div','xrt',`<div><span>Now</span><b>${NAME[sk]} ${L[0]}</b><u>${Math.floor(L[1]*100)}%</u></div><i></i><div class="to"><span>${E.open?'After 24h':'At the End'}</span><b>${NAME[sk]} ${o.l}</b><u>${Math.floor(o.p*100)}%</u></div>`));

@@ -198,7 +198,7 @@ export function formulaPages(heroLevel = null) {
         result: levelDeathLoss(deathXp), blessed: levelDeathLoss(deathXp, DEATH_XP_LOSS * (1000 - oneCut) / 1000) } },
     /* WHY A LOWER HERO EARNS FEWER XP A KILL IN THE SAME PARTY (Tyler 2026-12-20): each kill pays a slice of the hero's OWN next Level */
     ...(pg ? [{ id: 'party_xp',
-      terms: { kills: refKillsOf(pg), party: partyPayOf(REF_HEROES), step: PAY.payStepXp },
+      terms: { kills: refKillsOf(pg), party: partyPayOf(REF_HEROES), coop: partyPayOf(REF_HEROES, 2), step: PAY.payStepXp },
       example: { inputs: { ground: huntName(pg.id), heroes: REF_HEROES, lo: { level: lo.level, need: lo.need, hours: lo.hours, ratio: lo.ratio },
         hi: { level: hi.level, need: hi.need, hours: hi.hours, ratio: hi.ratio } }, result: lo.xp, other: hi.xp } }] : []),
   ];

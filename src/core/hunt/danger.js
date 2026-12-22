@@ -91,7 +91,7 @@ function basePull(ground) {
  *          step the table plays as written and an HOUR a step deeper drops PAY.payStepLoot more of it, as coin pays payStepCoin more.
  *          coinPm and dropPm both carry rowsKeptOf: a ground whose rows were written at another kill rate keeps their hour
  */
-export function dangerDial(ground, step, heroes = REF_HEROES) {
+export function dangerDial(ground, step, heroes = REF_HEROES, risk = '') {
   const s = stepOn(ground, step);
   const n0 = basePull(ground);
   const pull = pullAt(n0, s);
@@ -106,7 +106,14 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
   dial.dropPm = dropPmAt(ground, s, n0);
   dial.coinPm *= rowsKeptOf(ground);
   dial.coinPm *= pull / pullAt(n0, paidOn(ground, s));
-  return formulaPull(ground, s, heroes, dial);
+  return riskBlows(formulaPull(ground, s, heroes, dial), risk);
+}
+/* WHAT A STANCE'S MONSTERS HIT FOR (RISKS blowPm, permille, absent 1000): every blow and wind-up on it is that share of the step's, its health and
+   its pay the step's own, so a braver stance is paid in finds (findPm) and never in Level XP or coin. */
+function riskBlows(dial, risk) {
+  const pm = own(RISKS, risk) ? RISKS[risk].blowPm : 0;
+  if (pm) dial.dmgPm = (dial.dmgPm * pm) / 1000;
+  return dial;
 }
 /* A FORMULA GROUND'S PULL (DANGER_GROUNDS `monsters: 'formula'`, src/core/hunt/monster-formula.js): sized to the party, heroes x
    MONSTER_FORMULA.encounterPerHero at the ground's reference step, growing by pullStep from there, each monster the step's ratio over it.
@@ -350,7 +357,7 @@ export const heroCount = (world) => (world && Array.isArray(world.units) ? world
 
 /* The step's dial and pull size on the instance from now (the swing's other readers see it at once). */
 function applyStep(inst) {
-  const dial = dangerDial(inst.ground, inst.world.danger, heroCount(inst.world));
+  const dial = dangerDial(inst.ground, inst.world.danger, heroCount(inst.world), inst.world.risk);
   inst.tier = dial;
   inst.world.density = dial.pull[0];
   return dial;

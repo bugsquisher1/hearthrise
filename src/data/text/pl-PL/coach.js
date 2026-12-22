@@ -52,7 +52,7 @@ export const COACH = {
   fell_back: 'Drużyna cofnęła się o jedną Głębię, żeby przeżyć. O tym, kiedy to robi, decyduje twoje Ryzyko.',
   risk_pick_title: 'Wybierz Ryzyko',
   risk_pick: 'Otwórz Polowania, wybierz łowisko {ground} i ustaw Ryzyko.',
-  risk_pick_in: 'Masz ustawione Zwykłe, na nim nie da się zginąć. Na Śmiałym Rzadkie trafiają się o 25% częściej, ale bohaterowie mogą zginąć.',
+  risk_pick_in: 'Masz ustawione Zwykłe, na nim nie da się zginąć. Na Śmiałym Rzadkie trafiają się o 25% częściej, ale potwory biją o 15% mocniej i bohaterowie mogą zginąć.',
   bless_title: 'Pobłogosław przed Śmiałym',
   stamina_low: 'Kliknij + przy wigorze, aby kupić więcej czasu polowania.',
   styles: 'Załóż w mieście inną broń, aby zmienić styl walki.',

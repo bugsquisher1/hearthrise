@@ -7,7 +7,7 @@ export const GLOSSARY = {
   word_depth: 'Głębia',
   tip_depth: 'Jak głęboko poluje twoja drużyna. Rośnie sama, dopóki walki idą dobrze, a głębiej płacą więcej.',
   word_risk: 'Ryzyko',
-  tip_risk: 'Jak mocno drużyna naciska, zanim cofnie się o Głębię. Na początku ustawione jest Zwykłe, a zginąć można tylko na Śmiałym.',
+  tip_risk: 'Jak mocno drużyna naciska, zanim cofnie się o Głębię. Na początku ustawione jest Zwykłe. Na Śmiałym potwory biją o 15% mocniej i bohaterowie mogą zginąć, ale Rzadkie trafiają się o 25% częściej.',
   word_stamina: 'Wigor',
   tip_stamina: 'Twój dzisiejszy czas polowania: {free} h albo {premium} h z Premium. Gdy się skończy, bohaterowie mogą wrócić do ostatniej pracy w mieście.',
   word_hunting_block: 'Blok polowania',

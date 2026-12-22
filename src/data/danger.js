@@ -275,7 +275,7 @@ export const DANGER_GROUNDS = Object.freeze({
   hasks_ford: ground({ refStep: 590, floorStep: 555, topStep: 710, refKillsHead: 141, refHeld: 670, coinPm: 7500, rowsKillsHead: 235, fadeSteps: 3, topLevel: 52, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 40, refLevel: 46, monsters: 'formula' }),
   /* refKillsHead 140 -> 160 (2026-12-22): a cape's cut lands whole, so the Level 175 four in a Cerecloth Cloak holds 514 where it held 489 and read
      1.34 of the hours (6 seeds x 2 h, 1.17 before); 1.17 again at 160 */
-  catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 585, refKillsHead: 160, refHeld: 530, coinPm: 4200, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
+  catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 585, refKillsHead: 160, refHeld: 530, coinPm: 4200, hpPm: 900, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
   /* THE FIRST GROUNDS ON THE FORMULA (lane/scale-early-grounds; 27 stage 6): roles on their rows, bands by new-ground.mjs --hold-level, drops
      in hours, one base a ground. formulaStep 70 is the chosen anchor (a first hunt opens at step 0, its floor); coinPm is measured (the old rows'
      coin sat at 0.08 of the wage); evidence tools/balance-program/redesign/grounds. The Thicket re-cut on 29 7.5's own kit once iron took
@@ -313,10 +313,12 @@ export const DANGER_GROUNDS = Object.freeze({
   /* THE JUNK CUT (lane/hunt-drops-2, 2026-12-20; the hunt-drops design, approved by Tyler): the fourteen Commons no trade, bench or flame took left
      every drop table, and what the shop paid for them went into the kill's coin: coinPm x (1 + their sale a kill / the coin a kill), to the nearest
      10, on the nine open grounds where that is 10 or more (the Cellar 1.0%, the Warrens 1.1%, Wickstead 0.9%, the Sewer 0.5%, the rest under it) */
+  /* THE SEWER'S AND THE BONE WING'S HEALTH, hpPm 900 (the decision audit, 2026-12-22): on the reference company's x1.24 (monster-roles.js REF) these two
+     lost most, 6 and 10% of their hour; at 900 the Sewer reads +11% at 12, the Bone Wing -2% at 175 */
   /* THE EARLY ORDER PAYS (the designer, 2026-12-22): a four at 12 was sent back to the Thicket. The Sewer's entrySteps 4 lift Levels 5 to 11 only (more, and it
      outpays the Glade at 19); Wickstead refStep 80 -> 72, coinPm 15850 -> 16900: tests/danger-band-pins.json says what each was measured at */
   wickstead: ground({ refStep: 72, floorStep: 35, topStep: 190, refKillsHead: 140, refHeld: 125, coinPm: 16900, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13, monsters: 'formula' }),
-  millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 19, entrySteps: 4, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),
+  millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 19, entrySteps: 4, hpPm: 900, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),
   /* hpPm 400, rowsKillsHead 135 (the designer, lane/levers-1208): the Cellar is played alone and its formula rows are a four's, so a fresh
      hero's first rat took 16.8-18.8 s from Enter on local-world; at 0.4 of the health, 8.5-8.8 s at step 0. Its coin and drop rows stay at 135
      kills a head: a kill pays x135/refKillsHead of them. Band, refKillsHead, coinPm: new-ground.mjs --hold-level at hpPm 400 (lane/regen-throw;
@@ -515,7 +517,7 @@ export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, de
 export const RISKS = Object.freeze({
   careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),
   steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),
-  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),
+  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, blowPm: 1150 }),
 });
 /* BOLD FIGHTS EVERY PULL TO THE END (`breakOff: false`; the designer, lane/designer-reads-1123, 2026-11-23, 29-tuning-pass.md section 7.2).
    Careful and Steady break a pull off the moment a hero is under their line (src/core/hunt/danger.js breaksOff), so they fall back before
@@ -530,7 +532,11 @@ export const RISKS = Object.freeze({
    only when a hero's HP, the holder's too, is under this (core/hunt/danger.js breaksOff). Bold still kills: one blow past it. */
 /* Bold's `findPm` 1250 (the decision audit, 2026-12-22: Bold paid within 2% of Steady's XP, so nothing was weighed): a Rare, a Very Rare, a
    Signature or a Rare band row is 25% likelier on every kill made on Bold (hunt-rewards.js riskFinds), the ground weekends' size. A death settles
-   the hunt to Steady, and the bonus with it. Never coin, XP, plain loot, a key, a cache or a Trophy. */
+   the hunt to Steady, and the bonus with it. Never coin, XP, plain loot, a key, a cache or a Trophy.
+   Bold's `blowPm` 1150: its monsters hit 15% harder at the same health and pay (core/hunt/danger.js riskBlows). On the defaults that fight well a
+   four met its ground's top on either stance and never died on Bold, whatever its lines, so its finds were free. MEASURED (4 seeds x 10 h at the
+   Thicket 12, Glade 22, Warrens 41, Muster 60, against Steady): XP -1.6 to -6.2%, gold -4.0 to -7.5%, deaths a party-day 0.25 to 1.0 (C-4); at
+   1200 XP -3 to -10%, at 1250 (3 h) -7 to -14%. The lines above stand. */
 
 /* THE HOLDER'S LINE (docs/design/redesign/23-spell-audit.md section 3; Tyler 2026-11-22: "the tank falls back at 15% on Steady while
    others fall back at 25%"): the hero holding the Challenge (the lap's holding tank, src/core/hunt/targeting.js holderTank) reads every

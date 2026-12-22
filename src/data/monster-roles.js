@@ -150,7 +150,9 @@ export function roleSpellRow(id) {
                        takePm    the share of a landed blow's roll that reaches the reference target after its armor chain (MEASURED)
                        dps       [Level, damage a hunted second a head] of the reference company (MEASURED on the real engine), read
                                  straight between rows, held past the ends; divided by fightShare it is the company's damage a FIGHTING
-                                 second (04 section 8: the reference fight share)
+                                 second (04 section 8: the reference fight share). x1.24 on 2026-12-22 (the decision audit): the default bar and
+                                 styles fight that much harder (rule-subjects.js), and a hero on them is this reference. MEASURED on every
+                                 scale ground, 3 seeds x 2 h: Level XP +0.7%, gold +1.1% of what they paid before, no Steady death
                        fightShare  the share of the reference company's hunted time spent fighting (04 section 8's starting 0.6) */
 export const MONSTER_FORMULA = Object.freeze({
   encounterPerHero: 2,
@@ -162,6 +164,6 @@ export const MONSTER_FORMULA = Object.freeze({
   blowCap: 0.2,
   REF: Object.freeze({
     hit: 0.7, heroHit: 0.85, defPerLevel: 0.08, takePm: 450, fightShare: 0.6,
-    dps: Object.freeze([[52, 14.1], [60, 27], [175, 26]].map((r) => Object.freeze(r))),
+    dps: Object.freeze([[52, 17.5], [60, 33.5], [175, 32.2]].map((r) => Object.freeze(r))),
   }),
 });

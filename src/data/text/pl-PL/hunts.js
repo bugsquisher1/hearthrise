@@ -123,7 +123,7 @@ export const HUNTS = {
   stance_line_steady: 'Nie zginie · Głębiej',
   stance_line_bold: 'Może zginąć · Rzadkie +25%',
   stance_under_careful: 'Nie zginie · Cofa się',
-  stance_under_bold: 'Może zginąć · Najgłębiej',
+  stance_under_bold: 'Może zginąć · Rzadkie +25%',
   stance_top_bold: 'Może zginąć · Rzadkie +25%',
   bold_no_deeper: 'Śmiałe nie zejdzie tu głębiej.',
   stance_saved: 'Ryzyko: {stance}, od następnego polowania.',

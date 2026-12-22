@@ -85,6 +85,8 @@ export function rowsOf({ data, core, model, grounds, tuning, wage, monsters }) {
     /* A LAST LINE (lane/party-pay, 12-targets 31; src/core/hunt/danger.js breakLineOf): only a stance that fights past its fall line has one, and it sits
        under that line, so a break-off there is a fall the server's report check accepts (a fall's margin under the stances' highest fall_pm) */
     if (st.lastPm !== undefined && !(st.breakOff === false && Number.isInteger(st.lastPm) && st.lastPm > 0 && st.lastPm < st.fallPm)) throw new Error('gen-danger: stance ' + id + ' last line ' + st.lastPm + ' is not a whole permille under its fall line ' + st.fallPm + ' on a stance that fights past it');
+    /* what a stance pays and asks past its lines (core/hunt-rewards.js riskFinds, core/hunt/danger.js riskBlows): whole permille, never a discount and never double */
+    for (const k of ['findPm', 'blowPm']) if (st[k] !== undefined && !(Number.isInteger(st[k]) && st[k] >= 1000 && st[k] <= 2000)) throw new Error('gen-danger: stance ' + id + ' ' + k + ' ' + st[k] + ' is not 1000 to 2000');
     /* safest first: each stance holds on longer (a lower trigger) than the one before */
     if (rank > 0 && !(st.fallPm < RISKS[ids[rank - 1]].fallPm)) throw new Error('gen-danger: stance ' + id + ' is not bolder than ' + ids[rank - 1]);
   });
@@ -409,6 +411,7 @@ async function selftest() {
   tryRows('stances out of order', (d) => ({ RISKS: { bold: d.RISKS.bold, steady: d.RISKS.steady, careful: d.RISKS.careful } }));
   tryRows('a trigger over its climb line', (d) => ({ RISKS: { ...d.RISKS, steady: { ...d.RISKS.steady, fallPm: 500, cleanPm: 450 } } }));
   tryRows('a last line over its fall line', (d) => ({ RISKS: { ...d.RISKS, bold: { ...d.RISKS.bold, lastPm: d.RISKS.bold.fallPm } } }));
+  tryRows('a stance that finds under the shipped odds', (d) => ({ RISKS: { ...d.RISKS, bold: { ...d.RISKS.bold, findPm: 900 } } }));
   tryRows('a last line on a stance that breaks off at its fall line', (d) => ({ RISKS: { ...d.RISKS, steady: { ...d.RISKS.steady, lastPm: 100 } } }));
   tryRows('a party paid twice a hero alone', (d) => ({ PAY: { ...d.PAY, partyPay: 2 } }));
   tryRows('a party paid less a head than a hero alone', (d) => ({ PAY: { ...d.PAY, partyPay: 0.9 } }));

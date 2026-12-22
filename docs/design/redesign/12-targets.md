@@ -2072,3 +2072,23 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 **Guards it re-aims (the designer's rulings, each proven red on the old reading).** (1) `tests/lineup-v4.mjs` V4-1: a one-style four is read against the better of the mixed four and the given four (`refOf`; the given four is the tank's mixed lineup V4-3 already counts as fronted). The deeper tops let a four of healers, which never dies and parks at the top, climb with them: it earned 1.00 to 1.02 of the one of each on five grounds (Muster, the Warrens, the Saltings, Carter's Rest, Wyvern Roost) and 0.89 to 0.996 of the given four there (Muster 289,662 against 327,007 Level XP a head an hour; Wyvern Roost 854,534 against 858,398). Two planted cases hold the new reference both ways. (2) `tests/hunt-core/first-week-bands.mjs` glade-harder, outgrown: it asked a lone mage at the Glade's top Level to reach the top in its first hour, which is the finding itself; now a mage ten Levels past the band, back at the reading's middle (105), reaches 160 and stops there (4 seeds of 4, 35 to 51 minutes). At the top Level the same mage reaches it on 3 seeds of 4; from the open step every Level from 31 to 45 stands at 135 after an hour, so the climb's speed, not the hero, is the first hour's limit. (3) `tests/new-ground.mjs` NG-3 reads the floor's margin on the mixed four's band; NG-11 asks every four-hunted pin for its `held` and `deep` cells. (4) `tests/hunt-floor-warning.mjs` G8 pinned QA's four of 15 to Wickstead; the rule it pins (the best paid) is unchanged and names the Thicket now, so the pin and its words follow.
 
 **Found, for others.** (1) The mage seat: in a four with a shield it holds 8 to 40 steps deeper than a hammer (the Ford 669 against 630, the Thicket 159 against 143, the Slake 136 against 118), so four starts in five (tank, bow, hammer, healer) read a depth or more under the middle. A roles question; no dial moves here. (2) The depth four arriving one tier back at the entry reads about Depth 7 on the Ford (634 in LOW kit at Level 40): 3.1a's Depth 4 is the mixed four's, whose floor stands as the safe first-hunt start for any four. (3) Inside a band one gear tier wide, Levels move the hold almost nothing (the Ford's depth four 668.8 at 40, 668.3 at 46): C-2's Level half on those grounds.
+
+## 36. Defaults that fight well, and a Bold worth weighing (the decision audit, 2026-12-22)
+
+**The rule.** The settings a hero starts with fight as well as a good player's own, so a player changes them to suit a ground and never to repair them. Steady is safe. Bold finds more Rares, and its monsters hit harder.
+
+**How it plays.** The Mage casts Frost Lance and Hoarfrost whenever they are ready, the tank starts on Defensive and everyone else on Offensive. A setting a player changed stays. On Bold a Rare is 25% likelier, monsters hit 15% harder and a hero can die; after a death the hunt goes on at Steady.
+
+| Dial | Value | Why |
+|---|---|---|
+| Mage's Frost Lance, Hoarfrost (`rule-subjects.js`) | no mana gate (was 70%) | the gate held back the hero's strongest casts; off, +20% to +34% XP above the Sewer |
+| Starting style | tank Defensive, the rest Offensive | +14% to +20% on four grounds |
+| Reference company's damage (`MONSTER_FORMULA.REF.dps`) | x1.24 | the reference four fights on the defaults, so monsters are sized against it. No ground's pay is cut |
+| The Sewer, the Bone Wing `hpPm` | 900 | the two that lost most on it |
+| `RISKS.bold.findPm`, `blowPm` | 1250, 1150 | the prize and its price |
+
+**Measured (a Steady four at each ground's reference Level, 27 grounds, 3 seeds x 2 h, before and after):** Level XP +0.7% and gold +1.1% on average, no death. By ground XP reads -8% (the Ash Gardens) to +13% (the Charwood), gold -19% (the Pyre Field, Krell's Hold) to +25% (the Charwood, Wyvern Roost), and `econ-levers` stays green. A four kills 13% fewer monsters an hour and holds deeper; Rares on Steady read -1.5% (six grounds).
+
+**C-4, measured again (4 seeds x 10 h, four grounds):** Bold against Steady reads XP -1.6% to -6.2% and gold -4.0% to -7.5%, with 0.25 to 1.0 deaths a party-day.
+
+**Not moved.** The thresholds (at 40/150 and 1/50 Bold still held the ground's top beside Steady), and every ground's XP and coin rows.

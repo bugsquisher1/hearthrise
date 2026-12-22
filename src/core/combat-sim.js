@@ -435,7 +435,7 @@ export function simulateHuntInstance(inst, ctx) {
           /* ...and on the Danger scale at the step its plan starts at (src/core/hunt/danger.js; never on a yard, a room or the Tower), the dial
              every respawn reads below (its health is the packs' from the first); off the scale none: the ground's rows as written. */
           const plan = planOf(ctx.ground, standing.map((x) => x.hero));
-          const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length) : null;
+          const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length, plan.risk) : null;
           if (tw) play.monsters = towerMonsters(ctx.towerFloor, tw);
           world = newHuntWorld(ctx.ground, ctx.grid, [heroOf(m)],
             { density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
@@ -495,7 +495,7 @@ export function simulateHuntInstance(inst, ctx) {
       world.density = densityFor(ctx.ground, world.units.filter((u) => isHero(u)).length,
         pickOf(members.filter((m) => !m.left && m.unitId !== null)));
       /* ON THE DANGER SCALE (src/core/hunt/danger.js dangerDial): the step's own pull, and its dial in place of the tier's */
-      const scale = dangerOn(world) ? dangerDial(ctx.ground, world.danger, heroCount(world)) : null;
+      const scale = dangerOn(world) ? dangerDial(ctx.ground, world.danger, heroCount(world), world.risk) : null;
       if (scale) world.density = scale.pull[0];
       /* THE LEADER'S HOLD PICK, read every swing; it takes force at the next lap boundary (pull-cycle.js), or at once
          in a world just made (every member that enters with it has joined by now). */

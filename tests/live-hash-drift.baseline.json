@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 4244,
+  "replay_ms": 10502,
   "counts": {
-    "tracked_names": 1459,
-    "entries": 1256
+    "tracked_names": 1465,
+    "entries": 1262
   },
   "functions": [
     {
@@ -3739,7 +3739,8 @@
         "1107-start-packs-the-bag.sql",
         "1108-carry-on-keeps-the-leader.sql",
         "1120-carry-on-company-home.sql",
-        "1203-tally-own-take.sql"
+        "1203-tally-own-take.sql",
+        "1588-carry-on-with-friends.sql"
       ],
       "live": {
         "md5": "417885eaa96074a3d05c06b2aa2ec889",
@@ -3748,11 +3749,48 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "417885eaa96074a3d05c06b2aa2ec889",
-        "norm_len": 11471,
+        "md5": "d92e111b7a8dec374fe95f832a934ab5",
+        "norm_len": 12487,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1024-carry-on.sql, 1051-company-start.sql, 1107-start-packs-the-bag.sql, 1108-carry-on-keeps-the-leader.sql, 1120-carry-on-company-home.sql, 1203-tally-own-take.sql, 1588-carry-on-with-friends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1588-carry-on-with-friends.sql."
+    },
+    {
+      "sig": "hr_carry_on_bring(p_uid uuid, p_friends jsonb)",
+      "name": "hr_carry_on_bring",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1588-carry-on-with-friends.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "146465010afd74d35a67954c2828c40a",
+        "norm_len": 2455,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1588-carry-on-with-friends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1588-carry-on-with-friends.sql."
+    },
+    {
+      "sig": "hr_carry_on_friends_of(p_uid uuid, p_heroes jsonb)",
+      "name": "hr_carry_on_friends_of",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1588-carry-on-with-friends.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "6ed452ce68c0605e9631bb394a048d11",
+        "norm_len": 1228,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1588-carry-on-with-friends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1588-carry-on-with-friends.sql."
     },
     {
       "sig": "hr_carry_on_home_with(p_uid uuid, p_slot integer, p_session uuid)",
@@ -3814,7 +3852,8 @@
         "1051-company-start.sql",
         "1120-carry-on-company-home.sql",
         "1127-storage-first.sql",
-        "1132-storage-share.sql"
+        "1132-storage-share.sql",
+        "1588-carry-on-with-friends.sql"
       ],
       "live": {
         "md5": "4ac50d8ad83b46165cb80f7716f9fb6e",
@@ -3823,11 +3862,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "4ac50d8ad83b46165cb80f7716f9fb6e",
-        "norm_len": 15221,
+        "md5": "370e70e0bb7b783bf685cfc5f1887cd6",
+        "norm_len": 15605,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1024-carry-on.sql, 1051-company-start.sql, 1120-carry-on-company-home.sql, 1127-storage-first.sql, 1132-storage-share.sql, 1588-carry-on-with-friends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1588-carry-on-with-friends.sql."
     },
     {
       "sig": "hr_carry_on_scope_ok(p_slots integer[])",
@@ -12597,6 +12637,7 @@
         "1117-boss-room-risk.sql",
         "1157-signature-drops.sql",
         "1369-party-guide.sql",
+        "1583-ground-weekends.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-11-01-party-leader-density.sql",
         "2026-11-16-hunt-density-bounds.sql",
@@ -12619,11 +12660,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "467cf0c52e56651e4ccf08d8efba5d95",
-        "norm_len": 10902,
+        "md5": "bd3d1ce4c9bae4006bcc535adc2ac6da",
+        "norm_len": 11331,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1005-lever-horizon.sql, 1025-own-heroes-apart.sql, 1046-settle-plans.sql, 1053-lever-gates.sql, 1056-danger-scale.sql, 1071-trait-pieces.sql, 1074-inner-flame-luck.sql, 1076-personal-loot.sql, 1077-worn-imbues.sql, 1117-boss-room-risk.sql, 1157-signature-drops.sql, 1369-party-guide.sql, 1583-ground-weekends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1583-ground-weekends.sql."
     },
     {
       "sig": "hr_hunt_instance_solo()",
@@ -13454,6 +13496,7 @@
       ],
       "touched_by": [
         "1388-own-party-stays.sql",
+        "1587-friends-stay-grouped.sql",
         "2026-10-28-party-flow.sql",
         "2027-02-18-party-truth.sql",
         "2027-05-11-party-alone.sql"
@@ -13465,11 +13508,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c4c57d002859eab63af0bf4277b707c1",
-        "norm_len": 3559,
+        "md5": "063f8c6ed06075f702eb8c06478ec136",
+        "norm_len": 4419,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1388-own-party-stays.sql, 1587-friends-stay-grouped.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1587-friends-stay-grouped.sql."
     },
     {
       "sig": "hr_hunt_party_view(p_user uuid, p_slot integer)",
@@ -13485,6 +13529,7 @@
         "1093-party-rule.sql",
         "1130-lever-sweep.sql",
         "1531-own-party-stamina.sql",
+        "1587-friends-stay-grouped.sql",
         "2026-10-23-hunt-party.sql",
         "2026-10-25-settle-hooks.sql",
         "2026-10-27-core-bodies.sql",
@@ -13507,12 +13552,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "41ebaebb6e85d36cda13c06dd07d4794",
-        "norm_len": 11236,
+        "md5": "bbcdf23e6ee984549c798f20f4940875",
+        "norm_len": 11257,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.37 release by 1025-own-heroes-apart.sql, 1059-no-party-finder.sql, 1093-party-rule.sql, 1130-lever-sweep.sql, 1531-own-party-stamina.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1531-own-party-stamina.sql."
+      "why": "STAGED for the v0.3.38 release by 1025-own-heroes-apart.sql, 1059-no-party-finder.sql, 1093-party-rule.sql, 1130-lever-sweep.sql, 1531-own-party-stamina.sql, 1587-friends-stay-grouped.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1587-friends-stay-grouped.sql."
     },
     {
       "sig": "hr_hunt_party_warn(p_slot integer, p_hunt text, p_idem uuid)",
@@ -16660,6 +16705,7 @@
       ],
       "touched_by": [
         "1042-hearthrise-live-events-catalogue.generated.sql",
+        "1582-ground-weekends-live-events-catalogue.generated.sql",
         "2027-03-22-live-events-catalogue.generated.sql",
         "2027-05-01-v0135-live-events-catalogue.generated.sql",
         "2027-05-07-open-halls-words-live-events-catalogue.generated.sql"
@@ -16746,6 +16792,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_live_find_windows(p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)",
+      "name": "hr_live_find_windows",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1583-ground-weekends.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "185f0a1af038830d547ef118430eecdc",
+        "norm_len": 1210,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1583-ground-weekends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1583-ground-weekends.sql."
     },
     {
       "sig": "hr_live_xp_max_pm(p_user uuid, p_ground text, p_from timestamp with time zone, p_to timestamp with time zone)",
@@ -19062,10 +19126,12 @@
       "sig": "hr_party_join_bar(p_user uuid, p_slot integer, p_party uuid)",
       "name": "hr_party_join_bar",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1238-party-join-with.sql"
+        "1238-party-join-with.sql",
+        "1588-carry-on-with-friends.sql"
       ],
       "live": {
         "md5": "c1f886217b4d56b423f8497655952e96",
@@ -19074,11 +19140,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c1f886217b4d56b423f8497655952e96",
-        "norm_len": 710,
+        "md5": "ae871a7c4c8ddd6ca2c3de8822ef1bed",
+        "norm_len": 1002,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1238-party-join-with.sql, 1588-carry-on-with-friends.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1588-carry-on-with-friends.sql."
     },
     {
       "sig": "hr_party_join_for(p_uid uuid, p_slot integer, p_party uuid)",
@@ -19171,6 +19238,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_party_lead_pass(p_party uuid, p_after interval, p_user uuid, p_slot integer)",
+      "name": "hr_party_lead_pass",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1587-friends-stay-grouped.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "55b97ebdb6c5beadd4c48d9cad7cc49e",
+        "norm_len": 1541,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1587-friends-stay-grouped.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1587-friends-stay-grouped.sql."
     },
     {
       "sig": "hr_party_lead_set(p_slot integer, p_lead integer, p_idem uuid)",
@@ -19712,6 +19797,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_party_seat_keep_of(p_party uuid, p_user uuid)",
+      "name": "hr_party_seat_keep_of",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1587-friends-stay-grouped.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "d0e696297c42459c048525c48a8b8bf2",
+        "norm_len": 533,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1587-friends-stay-grouped.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1587-friends-stay-grouped.sql."
     },
     {
       "sig": "hr_party_seat_own(p_user uuid, p_slot integer, p_other integer)",
@@ -20781,6 +20884,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_presence_quiet_inherit()",
+      "name": "hr_presence_quiet_inherit",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1586-friend-main-hero.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "401d7b862dec8f0447b581d4e1c35607",
+        "norm_len": 459,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1586-friend-main-hero.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1586-friend-main-hero.sql."
     },
     {
       "sig": "hr_presence_quiet_set(p_slot integer, p_quiet boolean)",
@@ -22866,6 +22987,7 @@
       ],
       "touched_by": [
         "1425-working-heroes.sql",
+        "1586-friend-main-hero.sql",
         "2026-10-25-social.sql",
         "2027-01-17-social-pass.sql"
       ],
@@ -22876,11 +22998,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "9c96c4a250dee986aab920e7fde5e53e",
-        "norm_len": 920,
+        "md5": "a6b8bcb40ca42f81d3f2af10f6817f8d",
+        "norm_len": 1430,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1425-working-heroes.sql, 1586-friend-main-hero.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1586-friend-main-hero.sql."
     },
     {
       "sig": "hr_social_friends(p_a uuid, p_b uuid)",
@@ -23085,6 +23208,7 @@
         "restate"
       ],
       "touched_by": [
+        "1586-friend-main-hero.sql",
         "2027-01-17-social-pass.sql"
       ],
       "live": {
@@ -23094,11 +23218,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ea3219aad8721829d7061cb07a1eb14e",
-        "norm_len": 642,
+        "md5": "f4241ecd7da1683af1d8fc3c97b23b3c",
+        "norm_len": 368,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.38 release by 1586-friend-main-hero.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1586-friend-main-hero.sql."
     },
     {
       "sig": "hr_social_state(p_slot integer)",

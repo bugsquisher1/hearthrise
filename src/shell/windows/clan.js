@@ -43,8 +43,9 @@ const tagged = (c) => (c.tag ? '[' + c.tag + '] ' : '') + c.name;
 export function memberLine(m) {
   const parts = [m.level ? t('clan.level', { level: m.level }) : '', t(RANK_WORDS[m.role])];
   const d = m.doing;
-  const busy = d && d.kind === 'hunting' && d.hunt && HUNT_INDEX[d.hunt] ? t('clan.hunting', { ground: HUNT_INDEX[d.hunt].name })
+  const at = d && d.kind === 'hunting' && d.hunt && HUNT_INDEX[d.hunt] ? t('clan.hunting', { ground: HUNT_INDEX[d.hunt].name })
     : d && d.kind === 'working' && d.trade ? skillName(d.trade) : '';
+  const busy = at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at;   // another of the account's heroes is at it (1586-friend-main-hero.sql)
   const where = busy || (d ? t('clan.in_town') : '');
   /* WORKING-HEROES (1425-working-heroes.sql): a member whose hero hunts or works with its player away says what it does, never "Offline" */
   parts.push(m.online ? t('clan.online') + (where ? ', ' + where.charAt(0).toLowerCase() + where.slice(1) : '') : busy || t('clan.offline'));

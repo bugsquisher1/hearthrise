@@ -6,7 +6,7 @@
 // server's: names, online, and what a friend is doing (hunting where / in
 // town) — the server tells only accepted friends, and hides a character whose
 // presence is quiet.
-//   friends()   [{ id, name, slot, online, doing: { kind: 'hunting'|'working'|'town', hunt, trade? } | null }]
+//   friends()   [{ id, name, slot, online, doing: { kind: 'hunting'|'working'|'town', hunt, trade?, by? } | null }]
 //   incoming()  [{ id, name, slot }]  asks made to this account
 //   outgoing()  [{ id, name, slot }]  asks this account made
 // A person is an ACCOUNT named by its current character (the hero on screen):
@@ -35,9 +35,11 @@ export function personOf(p) {
 
 function doingOf(d) {
   if (!isObj(d)) return null;
-  if (d.kind === 'hunting' && typeof d.hunt === 'string' && HUNT.test(d.hunt)) return { kind: 'hunting', hunt: d.hunt };
+  /* 1586-friend-main-hero.sql: `name` only where another of the account's heroes is the one at it (the row names the first) */
+  const by = typeof d.name === 'string' && d.name.trim() ? { by: d.name.trim().slice(0, 24) } : {};
+  if (d.kind === 'hunting' && typeof d.hunt === 'string' && HUNT.test(d.hunt)) return Object.assign({ kind: 'hunting', hunt: d.hunt }, by);
   /* WORKING-HEROES (1425-working-heroes.sql): a hero on a trade job, its trade's id ('mining') */
-  if (d.kind === 'working' && typeof d.trade === 'string' && HUNT.test(d.trade)) return { kind: 'working', hunt: null, trade: d.trade };
+  if (d.kind === 'working' && typeof d.trade === 'string' && HUNT.test(d.trade)) return Object.assign({ kind: 'working', hunt: null, trade: d.trade }, by);
   if (d.kind === 'town') return { kind: 'town', hunt: null };
   return null;
 }

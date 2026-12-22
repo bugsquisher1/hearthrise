@@ -64,7 +64,7 @@ export function carryToWords(plan, riskOf = null) {
   for (const h of plan ? plan.heroes : []) {
     if (h.state !== 'go') continue;
     const ground = groundWords(h, riskOf);
-    to.set(ground, (to.get(ground) || []).concat(h.name || t('away.your_hero')));
+    to.set(ground, (to.get(ground) || []).concat(h.name || t('away.your_hero'), (plan.friends || []).filter((f) => f.go && f.with === h.slot).map((f) => f.name)));
   }
   return [...to].map(([ground, names]) => t('away.carry_go', { name: listWords(names, 4), ground })).join('. ');
 }
@@ -109,14 +109,24 @@ export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
     if (h.task) parts.push(t('away.carry_task'));
     out.push({ slot: h.slot, go: h.state === 'go' || h.state === 'went', text: parts[0] + (parts.length > 1 ? '. ' + parts.slice(1).join(' ') : '') });
   }
+  /* the friends in the party (1588-carry-on-with-friends.sql): each goes too, or stays in town and why */
+  for (const f of (plan && Array.isArray(plan.friends) ? plan.friends : [])) {
+    const by = plan.heroes.find((h) => h.slot === f.with), go = f.go || f.went;
+    out.push({ slot: 'seat' + f.seat + ':' + f.with, go, friend: true, text: go && by && by.hunt ? t('away.carry_go', { name: f.name, ground: groundWords(by, riskOf) })
+      : !f.why || f.why === 'busy' || f.why === 'stays' ? t('hunts.stay_town', { names: f.name })
+        : t('away.carry_no', { name: f.name, why: lower(refusalWords(f.why)).replace(/\.$/, '') }) });
+  }
   return out;
 }
+
+/** The heroes an answered press sent out, a friend's in the party with them. Pure. */
+const sentOf = (plan) => plan.went + (plan.friends || []).filter((f) => f.went).length;
 
 /** SAID ONCE (DESIGN_STANDARDS §3): the press names every ground (carryToWords) and the card's rows say who works (`work`, their slots), so while the
     press is on offer a line stands only for what they don't say: who stays and why, and what a trip takes, costs or is short of. Pure. */
 export function newsLinesOf(lines, plan, riskOf = null, work = []) {
   const told = new Map(plan.heroes.filter((h) => h.state === 'go').map((h) => [h.slot, t('away.carry_go', { name: h.name || t('away.your_hero'), ground: groundWords(h, riskOf) })]));
-  return lines.filter((l) => !work.includes(l.slot) && told.get(l.slot) !== l.text);
+  return lines.filter((l) => !work.includes(l.slot) && !(l.friend && l.go) && told.get(l.slot) !== l.text);
 }
 
 /* The press's plan with what the server put on each hero first (carryOn `wore`), for the lines. */
@@ -166,7 +176,7 @@ export function patchCarry(el, ctx) {
   };
   const work = workersOf(ctx);
   const list = plan ? carryLinesOf(plan, leadPlays.bind(null, ctx.account), reserveOf).filter((l) => !work.some((o) => o.slot === l.slot)).concat(work.map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
-    .sort((a, b) => a.slot - b.slot) : [];
+    .sort((a, b) => (a.friend ? 9 : a.slot) - (b.friend ? 9 : b.slot)) : [];
   const live = !!(s.plan && s.plan.go > 0);
   /* a hero that would walk in under its ground's floor is asked about first, as Enter does (go-ask.js, QA pass 10 F3); the ask goes when the plan it was about moves */
   const ask = live ? carryAskOf(ctx.account, s.plan) : null;
@@ -238,7 +248,7 @@ export async function pressCarry(ctx, refresh, dismissSlots) {
   try { r = await carryOn(ctx.account, cs, plan.gold, null, jobs, wear); } catch (e) { r = { ok: false, error: 'network' }; }
   s.pending = false;
   /* a refusal says why (quote_changed / nothing_to_carry_on bring the server's plan as it stands now); an answer says who went */
-  s.msg = !(r && r.ok) ? refusalText(r, cs) : r.plan.went > 0 ? t('away.carry_went', { count: r.plan.went }) : t('away.carry_went_none');
+  s.msg = !(r && r.ok) ? refusalText(r, cs) : r.plan.went > 0 ? t('away.carry_went', { count: sentOf(r.plan) }) : t('away.carry_went_none');
   if (r && r.ok) {
     s.said = Object.assign(withWore(r.plan, r.wore), { wearOn: plan.wearOn });   // the line as it stood for this press
     dismissSlots(r.plan.heroes.filter((h) => h.state === 'went').map((h) => h.slot));
@@ -286,6 +296,6 @@ export async function againAll(ctx, cs, sc, repaint, slots) {
   dropAsk(sc);
   const jobs = plan.heroes.filter((h) => h.state === 'go' && h.job).map((h) => ctx.account.character(h.slot)).filter(Boolean);
   await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, slots, jobs, wearFor(ctx, plan)), t('heroes.sending'),
-    (r) => (r.plan.went > 0 ? t('away.carry_went', { count: r.plan.went }) : t('away.carry_went_none'))
+    (r) => (r.plan.went > 0 ? t('away.carry_went', { count: sentOf(r.plan) }) : t('away.carry_went_none'))
       + carryLinesOf({ heroes: r.plan.heroes.filter((h) => h.state === 'no') }).map((l) => ' ' + l.text).join(''), cs);
 }

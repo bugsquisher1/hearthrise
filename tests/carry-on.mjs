@@ -623,16 +623,18 @@ async function wordsArm() {
     const solos = acct(levelled(who(0, 'Fenn', 'steady', null), 8), levelled(who(1, 'Brannoc', 'bold', null), 8));
     const two = G.carryAskOf(solos, { heroes: [{ slot: 0, name: 'Fenn', ...FAR }, { slot: 1, name: 'Brannoc', ...FAR }] });
     if (!two || !/\(death risk\): Brannoc \(8\)/.test(two.words) || /\(death risk\): Fenn/.test(two.words) || two.key === ask.key) bad.push('CO-WORDS two solo heroes on two Risks are asked ' + JSON.stringify(two));
-    /* A FRIEND IN THE PARTY IS ASKED ABOUT (blind playthrough 2026-12-13: Carry on sent the leader out alone, his friend in town, no question): Brannoc and Hew are
-       this account's, Fenn (seat 1) is another player's and in town, so the press is armed and reads Go without Fenn; a friend already hunting, or a
-       party this account fills, asks nothing */
+    /* THE FRIEND IN THE PARTY (1588-carry-on-with-friends.sql; 2026-12-22: "Go without Robin Vale" every day): the server's plan says each friend's seat. One
+       that is ready goes and is named with the ground; one that is away is told on a line, never asked about; one that is here and cannot go is asked about once */
     const NEAR = { hunt: MG, state: 'go' }, mine = acct(levelled(B, 20), levelled(H, 20));
-    const stay = G.carryAskOf(mine, { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }, { slot: 2, name: 'Hew', ...NEAR }] });
+    const withFenn = (f) => I.planOf({ go: 2, gold: 0, heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }, { slot: 2, name: 'Hew', ...NEAR }], friends: [{ name: 'Fenn', seat: 1, with: 0, ...f }] });
+    const stay = G.carryAskOf(mine, withFenn({ go: false, why: 'no_stamina' }));
+    const told = [{ go: true }, { go: false, why: 'away' }, { go: false, why: 'no_stamina' }, { go: false, why: 'busy' }].map((f) => S.newsLinesOf(S.carryLinesOf(withFenn(f)), withFenn(f)).map((l) => l.text).join('|'));
+    if (S.carryToWords(withFenn({ go: true })) !== 'Brannoc, Fenn and Hew: Mosslight Glade (Steady)' || S.carryToWords(withFenn({ go: false, why: 'away' })) !== 'Brannoc and Hew: Mosslight Glade (Steady)')
+      bad.push('CO-WORDS the press names the friend as ' + JSON.stringify([S.carryToWords(withFenn({ go: true })), S.carryToWords(withFenn({ go: false, why: 'away' }))]));
+    if (told.join('; ') !== '; Fenn stays in town: player away.; Fenn stays in town: no stamina left.; Fenn stays in town') bad.push('CO-WORDS the friend\'s line reads ' + JSON.stringify(told));
     if (!stay || stay.words !== 'Fenn stays in town. Press again to go.' || G.askedPressWords(stay) !== 'Go without Fenn' || !/:without:Fenn$/.test(stay.key)) bad.push('CO-WORDS a Carry on that leaves a friend in town asks ' + JSON.stringify(stay));
-    const out = (c) => Object.assign({}, c, { read: (k) => (k === 'party' ? Object.assign({}, c.read('party'), { members: seatRows.map((r) => Object.assign({}, r, { hunting: r.seat === 1 })) }) : c.read(k)) });
-    const none = [G.carryAskOf(acct(out(levelled(B, 20)), out(levelled(H, 20))), { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }] }),
-      G.carryAskOf(acct(levelled(B, 20), levelled(who(1, 'Fenn', 'steady', 1), 20), levelled(H, 20)), { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }] })];
-    if (none[0] || none[1]) bad.push('CO-WORDS a friend out hunting or an own full party is asked about: ' + JSON.stringify(none));
+    const none = [G.carryAskOf(mine, withFenn({ go: true })), G.carryAskOf(mine, withFenn({ go: false, why: 'away' })), G.carryAskOf(mine, { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }] })];
+    if (none.some(Boolean)) bad.push('CO-WORDS a friend who goes, one who is away or a party with none is asked about: ' + JSON.stringify(none));
     /* a pending seat joins its partner's party: the ask reads that party's Risk */
     const pend = G.carryAskOf(acct(levelled(who(0, 'Ulla', 'steady', null), 8), levelled(who(1, 'Brannoc', 'bold', 0), 8)), { heroes: [{ slot: 0, name: 'Ulla', joins: 'Brannoc', ...FAR }] });
     if (!pend || !/\(death risk\): Ulla \(8\)/.test(pend.words)) bad.push('CO-WORDS a pending seat\'s ask reads ' + JSON.stringify(pend));

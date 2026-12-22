@@ -44,7 +44,8 @@ body.fix{overflow:auto}body.fix #world,body.fix #stage{position:absolute;inset:a
 .tool .tn{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#948d80;margin-top:4px;white-space:nowrap}
 .tool:hover .tn{color:#cbc3b2}
 .tool.on .tn{color:#f4e8c8}
-.tool.on::after{content:'';position:absolute;left:50%;margin-left:-16px;width:32px;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#c8662e 20%,#e08a3e 50%,#c8662e 80%,transparent)}
+.tool.on::after{content:'';position:absolute;left:50%;margin-left:-18px;width:36px;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#c8662e 15%,#f0a04a 50%,#c8662e 85%,transparent);box-shadow:0 0 7px 1px rgba(224,138,62,.5),0 0 2px #f0a04a;animation:coal 4s ease-in-out infinite}
+.tool.on .slot{box-shadow:0 0 9px 0 rgba(224,138,62,.28)}
 .tool:nth-child(3n+2){padding-top:16px}.tool:nth-child(3n+2) .lv{top:46px}
 .tool:nth-child(4n+3){padding-top:13px}.tool:nth-child(4n+3) .lv{top:43px}
 
@@ -81,12 +82,21 @@ body.fix{overflow:auto}body.fix #world,body.fix #stage{position:absolute;inset:a
 .foot .cnt{color:#ada697;font-size:14px;font-variant-numeric:lining-nums}
 .foot .cnt b{color:#efe6cf}
 .note{font:500 12px 'Alegreya Sans',sans-serif;color:#948d80}
+.covers{font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2;margin:-2px 0 8px;cursor:help}
+.covers b{color:#efe6cf;font-variant-numeric:lining-nums}
+.facts .warn{color:#d98a78}
+.bench{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;cursor:help}
+.bench .bt b{display:block;font:700 14px/1.2 'Alegreya Sans',sans-serif;color:#e6dcbc}
+.bench .bt span{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#948d80}
+.bench .bt i{display:block;font:500 12px/1.3 'Alegreya Sans',sans-serif;color:#ada697;margin-top:2px}
+.bench .bt em{font-style:normal;color:#c9ab6e;font-variant-numeric:lining-nums}
 </style></head>
 <body>
 <div id="world"></div>
 <div id="stage" class="hk"></div>
 <div id="rev"><button id="revT">Review</button><div id="bar">
  <span>State</span><div><button data-s="start" class="on">New Job</button><button data-s="short">Material Shortage</button><button data-s="done">Job Complete</button></div>
+ <span>Job Cost</span><div><button data-c="none" class="on">None</button><button data-c="fee">Fee</button></div>
  <span>Size</span><div><button data-z="fit" class="on">Fit</button><button data-z="1366x768">1366 × 768</button><button data-z="1920x1080">1920 × 1080</button></div>
 </div></div>
 <script src="../kit/hearth-kit.js"></script>
@@ -95,25 +105,29 @@ body.fix{overflow:auto}body.fix #world,body.fix #stage{position:absolute;inset:a
 const IT=id=>ROOT+'assets/icons-bundle/pixel/items/'+id+'.png', TI=f=>ROOT+'docs/design/ui-overhaul/img/'+f+'.png';
 const TRADES=[['mining','Mining','work-mining',5],['woodcutting','Woodcutting','r-work-woodcutting',3],['fishing','Fishing','work-fishing',5],['farming','Farming','work-farming',6],['cooking','Cooking','work-cooking',6],['smithing','Smithing','work-smithing',4],['woodcrafting','Woodcrafting','work-woodcrafting',2],['artificing','Artificing','r-work-artificing',1],['runecutting','Runecutting','work-runes',2]];
 const JOBS=[
- {id:'turnip_juice',t:'cooking',name:'Press Turnip Juice',sec:250,fee:113,takes:[['turnip','Turnips',146,2190]],makes:['turnip_juice','Turnip Juice',146,12],xp:248,use:146,what:'Restores Mana'},
- {id:'cooked_shrimp',t:'cooking',name:'Cook Shrimp',sec:180,fee:85,takes:[['shrimp','Raw Shrimp',110,438]],makes:['cooked_shrimp','Cooked Shrimp',104,131],xp:180,use:120,what:'Restores 42 Health'},
+ {id:'turnip_juice',t:'cooking',name:'Press Turnip Juice',sec:250,fee:113,takes:[['turnip','Turnips',146,2190]],makes:['turnip_juice','Turnip Juice',146,12],xp:248,use:146,shop:3,what:'Restores Mana'},
+ {id:'cooked_shrimp',t:'cooking',name:'Cook Shrimp',sec:180,fee:85,takes:[['shrimp','Raw Shrimp',110,438]],makes:['cooked_shrimp','Cooked Shrimp',104,131],xp:180,use:120,shop:2,what:'Restores 42 Health'},
  {id:'turnip',t:'farming',name:'Pull Turnips',sec:300,fee:0,takes:[],makes:['turnip','Turnips',96,2190],xp:300,what:'Cooking Ingredient'},
  {id:'shrimp',t:'fishing',name:'Catch Shrimp',sec:300,fee:0,takes:[],makes:['shrimp','Raw Shrimp',84,438],xp:300,what:'Cooking Ingredient'},
  {id:'copper_ore',t:'mining',name:'Mine Copper Ore',sec:300,fee:0,takes:[],makes:['copper_ore','Copper Ore',40,14],xp:300,what:'Smithing Material'},
  {id:'bronze_bar',t:'smithing',name:'Smelt Bronze Bars',sec:240,fee:0,takes:[['copper_ore','Copper Ore',2,14]],makes:['bronze_bar','Bronze Bars',1,30],xp:240,what:'Smithing Material'}];
+/* PROTOTYPE DATA: shop prices, tool life and bench tiers are stand-ins; the server prices all three. */
+const TOOL={cooking:['Press',7*3600+20*60,1],smithing:['Hammer',2*3600+5*60,0],fishing:['Rod',9*3600,2],farming:['Hoe',4*3600+30*60,1],mining:['Pick',40*60,0],woodcutting:['Axe',11*3600,1],woodcrafting:['Knife',6*3600,0],artificing:['Loupe',12*3600,0],runecutting:['Chisel',3*3600,1]};
+const BENCH={cooking:['Clay Oven',1,'Stone Oven',12000,'Cooking 15'],smithing:['Field Forge',1,'Stone Forge',18000,'Smithing 15'],woodcrafting:['Shaving Horse',1,'Joiner\u2019s Bench',15000,'Woodcrafting 15'],artificing:['Jeweler\u2019s Tray',1,'Gem Bench',24000,'Artificing 15'],runecutting:['Rune Slab',1,'Cutting Table',20000,'Runecutting 15']}; /* making trades only; gatherers carry a tool */
+const NOW=18*3600+3*60;const clock=s=>{const t=((s%86400)+86400)%86400;let h=Math.floor(t/3600),m=Math.floor((t%3600)/60);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
 const NEXT={cooking:['carrot_juice','Press Carrot Juice','Requires Cooking 11'],smithing:['coarse_whetstone','Grind Coarse Whetstones','Requires Smithing 6']};
 const HEROES=[{k:'aldric',n:'Aldric',sheet:'outfit_berserker',job:'bronze_bar',left:72*60,p:.62,today:4*3600+58*60},{k:'brannoc',n:'Brannoc',sheet:'outfit_knight',job:'turnip',left:40*60,p:.85,today:7*3600+20*60},
  {k:'maela',n:'Maela',sheet:'outfit_dawnward',today:6*3600+10*60},{k:'tamsin',n:'Tamsin',sheet:'outfit_sweeps_coat',job:'shrimp',left:125*60,p:.30,today:5*3600+55*60}];
-let gold=5200,pick=2,trade='cooking',jobId='turnip_juice',n=12,train=false,trainSkill='Attack',state='start',sheets={};
+let gold=5200,pick=2,trade='cooking',jobId='turnip_juice',n=12,train=false,trainSkill='Attack',state='start',sheets={},feeOn=false;
 const SKILLS=['Attack','Strength','Defense','Archery','Magic','Healing'];
 const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 function size(z){document.querySelectorAll('#bar [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));const w=document.getElementById('world'),st=document.getElementById('stage');
  if(z==='fit'){document.body.classList.remove('fix');w.style.width=st.style.width=w.style.height=st.style.height=''}else{const [W,H]=z.split('x');document.body.classList.add('fix');w.style.width=st.style.width=W+'px';w.style.height=st.style.height=H+'px'}}
 const dur=s=>{const h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h?h+' h '+String(m).padStart(2,'0')+' m':m+' m'};
 const J=id=>JOBS.find(j=>j.id===id), TN=k=>TRADES.find(t=>t[0]===k)[1];
-function calc(){const j=J(jobId),h=HEROES[pick];const byMat=j.takes.length?Math.min(...j.takes.map(t=>Math.floor(t[3]/t[2]))):Infinity,byTime=Math.floor(h.today/j.sec),byGold=j.fee?Math.floor(gold/j.fee):Infinity;
- const max=Math.max(0,Math.min(byMat,byTime,byGold));const c=Math.max(0,Math.min(n,max));const limit=max===byMat&&byMat<=byTime?'Materials':max===byTime?'Job Time':'Gold';
- return {j,h,max,n:c,limit,out:Math.round(c*j.makes[2]),sec:c*j.sec,fee:c*j.fee,xp:Math.round(c*j.xp),hours:j.use?(c*j.makes[2])/j.use:0}}
+function calc(){const j=J(jobId),h=HEROES[pick];const byMat=j.takes.length?Math.min(...j.takes.map(t=>Math.floor(t[3]/t[2]))):Infinity,byTime=Math.floor(h.today/j.sec),byGold=feeOn&&j.fee?Math.floor(gold/j.fee):Infinity;
+ const max=Math.max(0,Math.min(byMat,byTime,byGold));const c=Math.max(0,Math.min(n,max));const limit=max===byMat&&byMat<=byTime?j.takes[0][1]+' held':max===byTime?'Work Day left':'Gold';
+ return {j,h,max,n:c,limit,out:Math.round(c*j.makes[2]),sec:c*j.sec,fee:feeOn?c*j.fee:0,xp:Math.round(c*j.xp),hours:j.use?(c*j.makes[2])/j.use:0,worth:j.shop?Math.round(c*j.makes[2]*j.shop):0}}
 const ARROW=px(9,7,r=>{r(0,3,6,1,'#b59658');r(5,1,1,5,'#b59658');r(6,2,1,3,'#b59658');r(7,3,1,1,'#e6c986');r(0,4,6,1,'#6b5632')});
 
 function render(){const st=document.getElementById('stage');st.innerHTML='';const A=HK.A,pad=A.FC*S+6;
@@ -132,22 +146,31 @@ function render(){const st=document.getElementById('stage');st.innerHTML='';cons
  list.forEach(j=>{const r=el('div','job'+(j.id===jobId?' on':''));r.append(HK.slot({icon:IT(j.makes[0]),px:true}),el('div',null,`<div class="jn">${j.name}</div><div class="jw">${j.what}</div>`));r.onclick=()=>{jobId=j.id;render()};left.appendChild(r)});
  if(NEXT[trade]){const x=NEXT[trade];const r=el('div','job lock');r.append(HK.slot({icon:IT(x[0]),px:true}),el('div',null,`<div class="jn">${x[1]}</div><div class="jw">${x[2]}</div>`));left.appendChild(r)}
  if(!list.length)left.appendChild(el('div','note','No Jobs Available'));
+ const B=BENCH[trade];if(B){const bs=HK.sec('Workbench');bs.style.marginTop='14px';left.appendChild(bs);const bn=el('div','bench');bn.append(HK.slot({icon:TI(TRADES.find(t=>t[0]===trade)[2]),px:true,eq:true}),el('div','bt',`<b>${B[0]}</b><span>Tier ${B[1]} of 5</span><i>Next: ${B[2]} \u00b7 <em>${fmt(B[3])} gp</em> \u00b7 Requires ${B[4]}</i>`));
+  const ub=HK.btn('Upgrade',{off:true});bn.appendChild(ub);HK.hover(bn,()=>HK.tipHtml({name:B[2],sub:'Workbench Tier '+(B[1]+1)+' of 5'},[HK.tr('Opens',TN(trade)+' jobs to '+B[4].split(' ')[1]+'+'),HK.tr('Batches','20% faster'),HK.tr('Price','<b>'+fmt(B[3])+' gp</b>'),HK.tr('Requires',B[4])]));left.appendChild(bn)}
  const h=HEROES[pick];
  if(h.done){const j=J(h.done);right.appendChild(HK.sec('Job Complete'));right.appendChild(el('h3',null,j.name));right.appendChild(el('div','what',j.what));
   const fl=el('div','flow');const it=el('div','it');it.append(HK.slot({icon:IT(j.makes[0]),px:true,rarity:null}),el('div',null,`<b>${fmt(h.out)} ${j.makes[1]}</b><span>Held ${fmt(j.makes[3])}</span>`));fl.appendChild(it);right.appendChild(fl);
   const fa=el('div','facts');fa.append(HK.row('Experience',fmt(h.xp)+' '+TN(j.t)),HK.row('Destination','Storage'));right.appendChild(fa);
   const go=el('div','go');go.append(el('span'),HK.btn('Collect',{sel:true,on:()=>{j.makes[3]+=h.out;delete h.done;render()}}));right.appendChild(go)}
  else if(h.job){const j=J(h.job);right.appendChild(HK.sec('In Progress'));const run=el('div','run');run.appendChild(el('h3',null,j.name));run.appendChild(el('div','what',j.what));run.appendChild(HK.bar('job',h.p,Math.round(h.p*100)+'%'));
-  const fa=el('div','facts');fa.append(HK.row('Time Remaining',dur(h.left)),HK.row('Batches Completed',Math.round(h.p*(h.bn||18))+' / '+(h.bn||18)),HK.row('Fee Paid',fmt(h.fee||0)+' gp'),HK.row('Refund on Stop',fmt(Math.round((h.fee||0)*(1-h.p)))+' gp'),HK.row('Completed Batches','Kept'),HK.row('Then',h.train?'Train '+h.train:'Rest'));run.appendChild(fa);
-  const go=el('div','go');go.append(el('span'),HK.btn('Stop Job',{on:()=>{gold+=Math.round((h.fee||0)*(1-h.p));delete h.job;render()}}));run.appendChild(go);right.appendChild(run)}
+  const fa=el('div','facts');const made=h.out||Math.round((h.bn||18)*j.makes[2]);fa.append(HK.row('Time Remaining',dur(h.left)),HK.row('Made',fmt(Math.round(h.p*made))+' / '+fmt(made)+' '+j.makes[1]),HK.row('Done at',clock(NOW+h.left)),HK.row('Then',h.train?'Train '+h.train:'Rest'));if(h.fee){fa.append(HK.row('Fee Paid',fmt(h.fee)+' gp'),HK.row('Refund on Stop',fmt(Math.round(h.fee*(1-h.p)))+' gp'))}run.appendChild(fa);
+  const go=el('div','go');go.append(el('span','note','Stop keeps what is made.'),HK.btn('Stop Job',{on:()=>{gold+=Math.round((h.fee||0)*(1-h.p));delete h.job;render()}}));run.appendChild(go);right.appendChild(run)}
  else if(J(jobId)&&J(jobId).t===trade){const c=calc(),j=c.j;right.appendChild(HK.sec('Work Order'));right.appendChild(el('h3',null,j.name));right.appendChild(el('div','what',j.what));
   const fl=el('div','flow');j.takes.forEach(t=>{const need=Math.round(Math.max(c.n,1)*t[2]);const short=t[3]<t[2];const it=el('div','it'+(short?' short':''));it.append(HK.slot({icon:IT(t[0]),px:true}),el('div',null,`<b>${fmt(need)} ${t[1]}</b><span>Held ${fmt(t[3])}${short?'   Short '+fmt(t[2]-t[3]):''}</span>`));fl.appendChild(it)});
   if(j.takes.length){const a=el('i','arrow');a.style.backgroundImage=`url(${ARROW})`;fl.appendChild(a)}
   const it=el('div','it');it.append(HK.slot({icon:IT(j.makes[0]),px:true,eq:true}),el('div',null,`<b>${fmt(c.out)} ${j.makes[1]}</b><span>Held ${fmt(j.makes[3])}</span>`));fl.appendChild(it);right.appendChild(fl);
-  const am=el('div','amt');am.append(el('span','lab','Batches'),HK.btn('\u2212',{off:c.n<=1,on:()=>{n=c.n-1;render()}}),el('span','num',c.n),HK.btn('+',{off:c.n>=c.max,on:()=>{n=c.n+1;render()}}),HK.btn('Max',{sel:c.n===c.max&&c.max>0,on:()=>{n=c.max;render()}}),el('span','lim',`Limit ${c.max} \u00b7 ${c.limit}`));right.appendChild(am);
-  am.lastChild.innerHTML=`Maximum <b style="color:${c.max===0?'#d98a78':'#efe6cf'}">${c.max}</b> (${c.limit})`;
-  const fa=el('div','facts');fa.append(HK.row('Duration',dur(c.sec)),HK.row('Experience',fmt(c.xp)+' '+TN(j.t)),HK.row('Fee',c.fee?'<span class="gold">'+fmt(c.fee)+' gp</span>':'None'),HK.row('Refund on Stop',c.fee?fmt(j.fee)+' gp per unworked batch':'Nothing to refund'));
-  if(j.use){const hs=HK.row('Hunting Supply','<span class="hint">'+(Math.round(c.hours*10)/10)+' h</span>');HK.hover(hs.querySelector('.hint'),()=>HK.tipHtml({name:'Hunting Supply',sub:'How long this batch lasts'},[HK.tr('Party use','<b>'+fmt(j.use)+'</b> a day'),HK.tr('Measured over','Last 7 days of hunting'),HK.tr('This batch','<b>'+(Math.round(c.hours*10)/10)+' h</b> of hunting')]));fa.append(hs)}right.appendChild(fa);
+  const day=j.use?Math.max(1,Math.ceil(10*j.use/j.makes[2])):0;
+  const am=el('div','amt');am.append(el('span','lab','Make'),HK.btn('\u2212',{off:c.n<=1,on:()=>{n=c.n-1;render()}}),el('span','num',fmt(c.out)),HK.btn('+',{off:c.n>=c.max,on:()=>{n=c.n+1;render()}}));
+  if(day)am.appendChild(HK.btn('Hunting Day',{sel:c.n===Math.min(day,c.max)&&c.max>0,on:()=>{n=day;render()}}));am.append(HK.btn('Max',{sel:c.n===c.max&&c.max>0,on:()=>{n=c.max;render()}}),el('span','lim'));right.appendChild(am);
+  am.lastChild.innerHTML=`Up to <b style="color:${c.max===0?'#d98a78':'#efe6cf'}">${fmt(c.max*j.makes[2])}</b> \u00b7 ${c.limit}`;
+  if(j.use){const cv=el('div','covers',`Covers <b>${Math.round(c.hours*10)/10} h</b> of party hunting \u00b7 kept in Storage and drawn on the next hunt`);HK.hover(cv,()=>HK.tipHtml({name:'Party Use',sub:'Measured over the last 7 days of hunting'},[HK.tr('The party uses','<b>'+fmt(j.use)+'</b> an hour'),HK.tr('A hunting day','<b>'+fmt(10*j.use)+'</b>'),HK.tr('This order','<b>'+(Math.round(c.hours*10)/10)+' h</b>')]));right.appendChild(cv)}
+  const T=TOOL[j.t],wears=T&&T[1]<c.sec;
+  const fa=el('div','facts');fa.append(HK.row('Takes',dur(c.sec)+' \u00b7 done '+clock(NOW+c.sec)),HK.row('Experience',fmt(c.xp)+' '+TN(j.t)));
+  if(j.shop){fa.append(HK.row('Shop Price',fmt(c.worth)+' gp'),HK.row('Saves','<span class="gold">'+fmt(Math.max(0,c.worth-c.fee))+' gp</span>'))}
+  if(T){const tr=HK.row('Tool',T[0]+' \u00b7 '+(wears?'<span class="warn">wears out in '+dur(T[1])+'</span>':dur(T[1])+' left'));HK.hover(tr,()=>HK.tipHtml({name:T[0],sub:'Tools wear out with use'},[HK.tr('Life left','<b>'+dur(T[1])+'</b>'),HK.tr('Spares in Storage','<b>'+T[2]+'</b>'),HK.tr('When it breaks',T[2]?'A spare is taken up and the job goes on':'The job pauses until a spare is bought or made')]));fa.append(tr)}
+  if(feeOn){fa.append(HK.row('Fee','<span class="gold">'+fmt(c.fee)+' gp</span>'),HK.row('Refund on Stop',fmt(j.fee)+' gp per unworked batch'))}
+  right.appendChild(fa);
   const go=el('div','go');const tr=el('div','train');const ck=el('span','hk-chk'+(train?' on':''),'<i></i>Train after this job');ck.onclick=()=>{train=!train;render()};tr.appendChild(ck);
   if(train){for(const sk of SKILLS){const b=el('span','sk'+(sk===trainSkill?' sel':''),sk);b.onclick=()=>{trainSkill=sk;render()};tr.appendChild(b)}}
   HK.hover(ck,()=>HK.tipHtml({name:'Train after this job',sub:'Uses the hero\u2019s free time'},[HK.tr('Starts','When the job completes'),HK.tr('Stops','When the hero is sent to work or to hunt'),HK.tr('Time limit','None')]));
@@ -155,7 +178,7 @@ function render(){const st=document.getElementById('stage');st.innerHTML='';cons
   }
  else{right.appendChild(HK.sec('Work Order'));right.appendChild(el('div','note','No Selection'))}
  cols.append(left,right);k.appendChild(cols);
- const foot=el('div','foot',`<span class="coin"><img src="${ROOT}assets/icons/gold.svg" alt=""> ${fmt(gold)}</span><i class="vdiv"></i><span class="cnt">Job Time <b>${dur(h.today)}</b></span><i class="vdiv"></i><span class="cnt">Resets <b>18:00</b></span>`);k.appendChild(foot);
+ const foot=el('div','foot',`<span class="coin"><img src="${ROOT}assets/icons/gold.svg" alt=""> ${fmt(gold)}</span><i class="vdiv"></i><span class="cnt">Work Day <b>${dur(h.today)}</b> left</span><i class="vdiv"></i><span class="cnt">Resets <b>6:00 PM</b></span>`);k.appendChild(foot);
  st.appendChild(w.win)}
 
 function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
@@ -165,7 +188,7 @@ function setState(s){state=s;document.querySelectorAll('#bar [data-s]').forEach(
  render()}
 
 (async()=>{await HK.boot({art:'../'});document.getElementById('world').style.backgroundImage=`url(${TI('bg-hearth')})`;for(const h of HEROES)sheets[h.k]=await sheet('art/world/heroes/'+h.sheet);
- document.querySelectorAll('#bar [data-s]').forEach(b=>b.onclick=()=>setState(b.dataset.s));document.querySelectorAll('#bar [data-z]').forEach(b=>b.onclick=()=>size(b.dataset.z));
+ document.querySelectorAll('#bar [data-s]').forEach(b=>b.onclick=()=>setState(b.dataset.s));document.querySelectorAll('#bar [data-z]').forEach(b=>b.onclick=()=>size(b.dataset.z));document.querySelectorAll('#bar [data-c]').forEach(b=>b.onclick=()=>{feeOn=b.dataset.c==='fee';document.querySelectorAll('#bar [data-c]').forEach(x=>x.classList.toggle('on',x===b));render()});if(Q.cost==='fee'){feeOn=true;document.querySelectorAll('#bar [data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c==='fee'))}
  document.getElementById('revT').onclick=()=>document.getElementById('rev').classList.toggle('shut');if(Q.rev==='0')document.getElementById('rev').classList.add('shut');
  if(Q.state)setState(Q.state);else render();if(Q.train==='1'){train=true;render()}if(Q.size)size(Q.size);
  setInterval(()=>{let ch=false;HEROES.forEach(h=>{if(h.job&&h.total){h.left=Math.max(0,h.left-20);h.p=1-h.left/h.total;ch=true;if(h.left<=0){h.done=h.job;delete h.job}}});if(ch&&!document.querySelector('#tip[style*="block"]'))render()},1000)})();

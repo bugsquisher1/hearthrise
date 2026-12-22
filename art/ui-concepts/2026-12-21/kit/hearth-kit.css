@@ -58,8 +58,8 @@ input.search{outline:none}
 .vC .tab{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#8a857b;padding:6px 8px 7px;position:relative}
 .vC .tab:hover{color:#d8cdb0}
 .vC .tab.on{color:#f0e3c0}
-.vC .tab.on::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 20%,#e08a3e 50%,#c8662e 80%,transparent);animation:coal 4s ease-in-out infinite}
-@keyframes coal{0%,100%{opacity:.75}50%{opacity:1}}
+.vC .tab.on::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#c8662e 20%,#e08a3e 50%,#c8662e 80%,transparent);box-shadow:0 0 7px 1px rgba(224,138,62,.5),0 0 2px #f0a04a;animation:coal 4s ease-in-out infinite}
+@keyframes coal{0%,100%{opacity:.8}50%{opacity:1}}
 .vC .tab .n{font:500 11px 'Alegreya Sans',sans-serif;color:#6d685f;margin-left:4px}
 .vC .slot:hover{filter:brightness(1.4)}
 .vC .slot.well{background:#0e1013;box-shadow:inset 0 2px 0 rgba(0,0,0,.55),inset 0 0 0 1px #24272c}

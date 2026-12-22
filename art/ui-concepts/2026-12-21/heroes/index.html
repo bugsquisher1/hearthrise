@@ -3,7 +3,7 @@
 <title>Heroes: every hero on one screen</title>
 <!--
 PROTOTYPE DATA. Everything below is simulated for the concept and must never reach production code:
-- Heroes, Levels, vitals, what each is doing, bag worth, parties, alerts, rename prices and the recruit seat are stand-ins
+- Heroes, Levels, vitals, what each is doing, bag worth, parties, alerts, rename prices are stand-ins; an account holds four heroes (one first, three recruits in one press at Level 5), so no seat row shows with four
   for what the server holds (src/shell/command-model.js summaryOf, the rename section, hr_hero_rename).
 - Show, Rename, Invite and Recruit send nothing; the page only shows what the server's answer would change.
 -->
@@ -101,7 +101,7 @@ const SCEN={
   {lv:7,hp:[380,380],mp:[60,60],st:'9 h 40 m',do:{kind:'town'},bag:860,party:'In Aldric\u2019s party',ready:true,alerts:[]},
   {lv:6,hp:[240,240],mp:[180,180],st:'8 h 15 m',do:{kind:'town'},bag:410,party:'In Aldric\u2019s party',ready:false,short:'Drink',alerts:[{t:'Drink is low',b:'12 Thin Carrot Juice left. The next hunt buys from the shop.',w:'Now',k:'warn'}]},
   {lv:7,hp:[260,260],mp:[70,70],st:'9 h 40 m',do:{kind:'town'},bag:1580,party:'In Aldric\u2019s party',ready:true,alerts:[]}],
-  seat:true,pick:0},
+  seat:false,pick:0},
  mixed:{gold:18420,heroes:[
   {lv:28,hp:[1460,1820],mp:[210,300],st:'4 h 05 m',do:{kind:'hunt',where:'Mosslight Glade',depth:3,hours:'2 h 40 m'},bag:null,party:'Leads a party of 2',ready:false,alerts:[{t:'Rare Drop',b:'Bear Claw, from a Brook Bear. Equip it from the Hunt Report.',w:'12 m ago',k:'rare'}]},
   {lv:29,hp:[2100,2300],mp:[120,180],st:'4 h 05 m',do:{kind:'hunt',where:'Mosslight Glade',depth:3,hours:'2 h 40 m'},bag:null,party:'In Aldric\u2019s party',ready:false,alerts:[]},
@@ -137,7 +137,7 @@ function roster(){const ro=$('roster');ro.innerHTML='';SC().heroes.forEach((_,i)
   const a=el('div','acts');a.append(HK.btn('Show',{sel:i===pick,on:e=>{e.stopPropagation();pick=i;tab='hero';roster();side();revSync()}}),HK.btn('Rename',{on:e=>{e.stopPropagation();pick=i;tab='rename';typed='';confirm=false;roster();side();revSync()}}));
   if(h.alerts.length)r.appendChild(el('span','al',h.alerts.length+(h.alerts.length>1?' Alerts':' Alert')));
   r.append(f,mid,v,a);r.onclick=()=>{pick=i;roster();side();revSync()};ro.appendChild(r)});
- if(SC().seat){const r=el('div','hr seat');r.append(el('div','pface'),el('div',null,'<div class="nm">Open Seat</div><div class="do">A fifth hero can join the account later.</div><div class="sub">Recruits arrive at the Hearth once the party reaches Level 10.</div>'),HK.btn('Recruit',{off:true}));ro.appendChild(r)}}
+ if(SC().seat){const r=el('div','hr seat');r.append(el('div','pface'),el('div',null,'<div class="nm">Recruits</div><div class="do">3 recruits join in one press at Level 5.</div><div class="sub">Shown only while the account has fewer than four heroes.</div>'),HK.btn('Recruit',{off:true}));ro.appendChild(r)}}
 function side(){const R=$('side');R.innerHTML='';const h=H(pick);
  const hd=el('div','hd');const f=el('div','pface');if(SHEETS[h.k])f.appendChild(bust(SHEETS[h.k],60));hd.append(f,el('div',null,`<div class="t">${h.n}</div><div class="s">Level ${h.lv} · ${h.role}</div>`));R.appendChild(hd);
  const tabs=el('div');tabs.id='stabs';for(const [k,t] of [['hero','Hero'],['rename','Rename'],['alerts','Alerts'+(h.alerts.length?' · '+h.alerts.length:'')]]){const s=el('span','tab'+(k===tab?' sel':''),t);s.onclick=()=>{tab=k;side();revSync()};tabs.appendChild(s)}R.appendChild(tabs);

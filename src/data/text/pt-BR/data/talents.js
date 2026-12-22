@@ -75,7 +75,7 @@ export const TALENTS = {
   'Chill # s (from # s) · Cooldown +# s': 'Gelado # s (em vez de # s) · Recarga +# s',
   'Pinning Frost': 'Gelo que Prende',
   'Target only': 'Só o alvo',
-  'Chill: Enemy Wind-up ×# or More': 'Gelado: preparo inimigo ×# ou mais',
+  'Chill: Enemy Wind-up ×# or More': 'Gelado: preparo de ataque inimigo ×# ou mais',
   'Radius +# tile': '+# casa de raio',
   'Damage −#%': 'Dano −#%',
   'Slowing Frost': 'Gelo que Atrasa',

@@ -6624,6 +6624,12 @@ jobs:
         run: |
           node tests/town-iron.mjs
           node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
+      # tests/work-iron.mjs
+      - name: Work under the new interface - the rack, one order by amount a press, benches ask first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/work-iron.mjs
+          node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-61: the Tower window's rules and its mutants shard 1 of 2, out of in-page-39 (lane/inpage-timeouts4, 2026-12-04; see there). On

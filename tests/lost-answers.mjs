@@ -51,6 +51,7 @@ const KEYLESS = Object.freeze({
      as hr_trade_job_quotes; every helper it reads (hr_trade_quotes_of, hr_trade_job_quote, hr_trade_job_bound, hr_trade_work_stop) is
      `stable`, hr_access_check only reads; nothing is charged and the start prices again */
   hr_trade_job_count_quote: 'a quote for a picked count: no write but its rate counter, the start prices again',
+  hr_trade_order_quote: 'a quote for an amount of the goods: no write but its rate counter, the start prices again',
   /* carry-over's read (1144-carry-over.sql): its only write is its carry_quotes rate counter; every helper it reads (hr_carry_quote_of,
      hr_carry_target, hr_carry_piece_refusal, hr_carry_day_done, hr_work_day_view) is `stable`; nothing is charged and the press prices again */
   hr_carry_quotes: 'a carry-over quote for one piece: no write but its rate counter, the press prices again',
@@ -81,6 +82,7 @@ const KEYLESS = Object.freeze({
   hr_clan_request_answer: 'answers the one request standing: again there is none', hr_clan_claim: 'sets who leads: again it answers already_leader',
   /* 1128-job-amount.sql's quote for a count: a read that moves nothing (it stood red here on the set until lane/sec-fix-d) */
   hr_trade_job_count_quote: READ,
+  hr_trade_order_quote: READ,
   /* 1438-ground-caches.sql: the caches' quote writes only its cache_quote rate counter (hr_cache_quote_of is `stable`); open and pick are keyed */
   hr_cache_quote: 'a cache quote: no write but its rate counter, the press prices again',
   /* 1510-rare-open.sql: open marks the caller's own unopened Rares opened (`where ... and unopened`), so the same again finds none and

@@ -587,4 +587,8 @@ export const REFUSAL_WORDS = {
   'Break Its Seal First': 'Najpierw Złam Pieczęć',
   'The Rare Did Not Move': 'Nie Udało Się Przenieść Rzadkiego Przedmiotu',
   'In Storage. Withdraw it first.': 'W magazynie. Najpierw go wyjmij.',
+  "Workstations aren't open yet": 'Warsztaty nie są jeszcze otwarte',
+  'This workstation is at its top tier': 'Ten warsztat jest już na najwyższym stopniu',
+  'Workstation tiers are bought in order': 'Stopnie warsztatu kupuje się po kolei',
+  'Trade Level too low for this tier': 'Poziom rzemiosła za niski na ten stopień',
 };

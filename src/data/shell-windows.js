@@ -108,7 +108,9 @@ export const SHELL_WINDOWS = Object.freeze([
      name the rest; the icon row keeps the full label. */
   /* WORK IS FOUND (lane/work-discovery, blind audit 2026-12-07: nobody found town work in 85 minutes behind an unlabeled pick): its icon
      carries its name (`named`), and the Town menu lists it too (`menuToo`, a second door launcher.js draws; the row's icon stays the one TB-1 counts). */
-  Object.freeze({ id: 'skills-trade', size: 'm', label: 'Work', title: 'Work', named: true, menuToo: 'town', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
+  /* size l (Work build 2026-12-22): under ?ui=iron the board is the rack, the picked job's order and the Start, a whole board like the
+     Market; an M window stops above the dock, which at 1366x768 left it 431 px with the Start below the fold */
+  Object.freeze({ id: 'skills-trade', size: 'l', ironWidth: 1000, label: 'Work', title: 'Work', named: true, menuToo: 'town', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
   /* Services (stamina, Blessings) is the Shop's third tab (Tyler 2026-10-25: "Lets move services to the 'shop' menu"):
      its old key R opens the Shop on it. */
   Object.freeze({ id: 'shop', size: 'm', place: 'town', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, ironWidth: 1240, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),

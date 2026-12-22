@@ -47,6 +47,24 @@ export function startTradeJob(account, cs, recipe, count, fee) {
     { p_slot: cs.slot, p_recipe: recipe, p_count: count, p_fee: fee, p_idem: newIdem() }), recipe));
 }
 
+/** START AN ORDER BY AMOUNT (the new Work screen; the Work economy lane's hr_trade_order_start): `amount` of the recipe's goods as the server's
+    order quoted it, `gold` all that start takes (order.work.gold, 0 while the benches are dark) echoed so a moved price is refused. */
+export function startTradeOrder(account, cs, recipe, amount, gold) {
+  if (!ready(account, cs) || typeof recipe !== 'string' || !RECIPE.test(recipe) || !Number.isSafeInteger(amount) || amount < 1
+      || !Number.isSafeInteger(gold) || gold < 0) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return askVia(cs, 'trade_job', () => press(cs, 'trade_job', () => account.server.rpc('hr_trade_order_start',
+    { p_slot: cs.slot, p_recipe: recipe, p_amount: amount, p_gold: gold, p_idem: newIdem() }), recipe));
+}
+
+/** BUY THE NEXT TIER OF A WORKSTATION (1502-work-benches.sql §5 hr_bench_buy): `tier` the next one the server named, `price` its price echoed, so a
+    moved one is refused (quote_changed). The answer is the envelope with the benches (rule 11). */
+export function buyBench(account, cs, trade, tier, price) {
+  if (!ready(account, cs) || typeof trade !== 'string' || !RECIPE.test(trade) || !Number.isSafeInteger(tier) || tier < 2
+      || !Number.isSafeInteger(price) || price < 0) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return askVia(cs, 'bench_buy', () => press(cs, 'bench_buy', () => account.server.rpc('hr_bench_buy',
+    { p_slot: cs.slot, p_trade: trade, p_tier: tier, p_price: price, p_idem: newIdem() })));
+}
+
 /** Collect the hero's finished job (early false), or stop it now (early true). */
 export function endTradeJob(account, cs, early) {
   if (!ready(account, cs) || typeof early !== 'boolean') return Promise.resolve({ ok: false, error: 'bad_intent' });

@@ -224,4 +224,8 @@ export const COACH = {
   go_below: 'Abra Caçadas, escolha O Esgoto e pressione Entrar com o grupo. Os monstros de lá são mais difíceis, feitos para um grupo de quatro.',
   go_below_in: 'Pressione Entrar com o grupo. Os monstros daqui são mais difíceis, feitos para um grupo de quatro.',
   loot_rules_iv: 'No Inventário, pressione Mais, depois Regras de Espólios, e marque um item como Vender.',
+  iron_start: 'Abra Caçadas, escolha {ground} e pressione Iniciar Caçada.',
+  iron_start_in: 'Selecione {ground}, depois Iniciar Caçada.',
+  iron_start_party: 'Abra Caçadas, escolha {ground} e pressione Iniciar Caçada. Os monstros de lá são mais difíceis, feitos para um grupo de quatro.',
+  iron_start_party_in: 'Pressione Iniciar Caçada. Os monstros daqui são mais difíceis, feitos para um grupo de quatro.',
 };

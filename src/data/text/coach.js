@@ -287,4 +287,8 @@ export const COACH_TEXT = Object.freeze({
   back_to_party_in: 'Press Enter on {ground}.',
   what_next: 'Next Steps',
   loot_rules_iv: 'In the Inventory, press More, then Loot Rules, and set one item to Sell.',
+  iron_start: 'Open Hunts, pick {ground} and press Start Hunt.',
+  iron_start_in: 'Select {ground}, then Start Hunt.',
+  iron_start_party: 'Open Hunts, pick {ground} and press Start Hunt. Its monsters are harder and made for a party of four.',
+  iron_start_party_in: 'Press Start Hunt. The monsters here are harder and made for a party of four.',
 });

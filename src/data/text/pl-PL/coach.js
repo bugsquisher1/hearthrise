@@ -224,4 +224,8 @@ export const COACH = {
   go_below: 'Otwórz Polowania, wybierz Kanały i kliknij Wejdź z drużyną. Potwory są tam silniejsze, w sam raz dla czteroosobowej drużyny.',
   go_below_in: 'Kliknij Wejdź z drużyną. Potwory są tu silniejsze, w sam raz dla czteroosobowej drużyny.',
   loot_rules_iv: 'W Ekwipunku kliknij Więcej, potem Zasady łupów, i ustaw jeden przedmiot na Sprzedaj.',
+  iron_start: 'Otwórz Polowania, wybierz łowisko {ground} i kliknij Rozpocznij polowanie.',
+  iron_start_in: 'Wybierz łowisko {ground}, potem Rozpocznij polowanie.',
+  iron_start_party: 'Otwórz Polowania, wybierz łowisko {ground} i kliknij Rozpocznij polowanie. Potwory są tam silniejsze, w sam raz dla czteroosobowej drużyny.',
+  iron_start_party_in: 'Kliknij Rozpocznij polowanie. Potwory są tu silniejsze, w sam raz dla czteroosobowej drużyny.',
 };

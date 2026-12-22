@@ -37,7 +37,7 @@ const NOW = new WeakMap();
 /** The tab's skeleton, once: the scene and the two columns, the opening's stage, the loot, and the one foot under whichever shows. */
 export function buildChest(root, ctx) {
   root.innerHTML = '<div class="ic-chest" data-view="keys"><div class="ic-cols"><div class="ic-left"><div class="ic-scene is-half" aria-hidden="true"><i class="ic-fire"></i><i class="ic-box"></i><i class="ic-smoke"></i></div><div class="ic-holds"></div></div>'
-    + '<div class="ic-right"></div></div><div class="ic-loot"></div><div class="ic-stage" data-hs-act="ic-tap"></div><div class="ic-foot"></div></div>';
+    + '<div class="ic-right"></div></div><div class="ic-loot"></div><div class="ic-stage" data-hs-act="ic-tap"></div><div class="ic-sill"></div></div>';
   const el = root.querySelector('.ic-chest');
   /* shown once its sheet has applied, never unstyled; a sheet that failed is asked for again on the next opening, the page still readable */
   prop(el, 'hidden', true);
@@ -63,7 +63,7 @@ function patchPlay(el, root, ctx, sc, m) {
     onReady: () => { if (sc.icPlay && sc.icPlay.i === i) { sc.icPlay.ready = true; again(); const go = el.querySelector('[data-hs-act="ic-next"]'), a = root.ownerDocument.activeElement; if (go && (!a || a === root.ownerDocument.body || root.contains(a))) go.focus({ preventScroll: true }); } },
     onNext: last ? null : () => { if (sc.icPlay && sc.icPlay.i === i) { sc.icPlay = { i: i + 1, ready: false }; again(); } } });
   const beads = n > 1 ? '<span class="ic-beads" aria-hidden="true">' + plays.map((x, at) => '<i class="' + (at < i ? (x.found ? 'is-hit' : 'is-miss') : at === i ? 'is-now' : '') + '"></i>').join('') + '</span>' : '';
-  markup(el.querySelector('.ic-foot'), '<div class="ic-uses">' + beads + '</div>' + IK.btn(T(n > 1 ? 'skip_all' : 'skip'), { act: 'ic-skip' }) + IK.btn(sc.icPlay.ready ? T(last ? 'view' : 'next') : T('continue'), { act: 'ic-next', off: !sc.icPlay.ready }));
+  markup(el.querySelector('.ic-sill'), '<div class="ic-uses">' + beads + '</div>' + IK.btn(T(n > 1 ? 'skip_all' : 'skip'), { act: 'ic-skip' }) + IK.btn(sc.icPlay.ready ? T(last ? 'view' : 'next') : T('continue'), { act: 'ic-next', off: !sc.icPlay.ready }));
 }
 
 /** Paint the tab: the keys, the opening, or the loot. */
@@ -80,11 +80,11 @@ export function patchChest(root, ctx, sc) {
   if (view === 'play') patchPlay(el, root, ctx, sc, m);
   else if (view === 'loot') {
     markup(el.querySelector('.ic-loot'), lootHtml(m, sc.result));
-    markup(el.querySelector('.ic-foot'), lootFootHtml(readOf(ctx.character, Object.assign({}, sc, { icN: 1 })), sc));
+    markup(el.querySelector('.ic-sill'), lootFootHtml(readOf(ctx.character, Object.assign({}, sc, { icN: 1 })), sc));
   } else {
     markup(el.querySelector('.ic-holds'), leftHtml(m));
     markup(el.querySelector('.ic-right'), rightHtml(m, sc, !!sc.pending));
-    markup(el.querySelector('.ic-foot'), footHtml(m, sc));
+    markup(el.querySelector('.ic-sill'), footHtml(m, sc));
   }
   const back = held && root.querySelector(held);
   if (back && root.ownerDocument.activeElement !== back) back.focus({ preventScroll: true });

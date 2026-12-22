@@ -106,9 +106,9 @@
 :root[data-ui="iron"] .ic-odd > b { text-align: right; color: var(--k-value); }
 
 /* ── THE FOOT: what the press takes or why it is off, and the press ── */
-:root[data-ui="iron"] .ic-foot { flex: none; display: flex; align-items: center; gap: calc(6 * var(--m-ap)); box-sizing: border-box; min-height: calc(24 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); padding-top: calc(3 * var(--m-ap)); border-top: 1px solid var(--k-rule-dark); }
-:root[data-ui="iron"] .ic-foot > :first-child { flex: 1; min-width: 0; }
-:root[data-ui="iron"] .ic-foot > :is(.hh-tool, .hw-primary) { flex: none; width: auto; margin: 0; }
+:root[data-ui="iron"] .ic-sill { flex: none; display: flex; align-items: center; gap: calc(6 * var(--m-ap)); box-sizing: border-box; min-height: calc(24 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); padding-top: calc(3 * var(--m-ap)); border-top: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .ic-sill > :first-child { flex: 1; min-width: 0; }
+:root[data-ui="iron"] .ic-sill > :is(.hh-tool, .hw-primary) { flex: none; width: auto; margin: 0; }
 :root[data-ui="iron"] .ic-uses { color: var(--k-label); }
 :root[data-ui="iron"] .ic-why { color: var(--k-loss); }
 :root[data-ui="iron"] .ic-beads { display: flex; gap: calc(3.5 * var(--m-ap)); padding: var(--m-ap); }

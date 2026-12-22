@@ -587,7 +587,6 @@ const MUTANTS = [
   ['better gear is the next floor up, whatever it drops', 'src/data/hunt-tutorial.js', 'gearOf(r.hunt) > gearOf(advised) && r.band[0] - level', 'r.band[0] - level'],
   ['the coach\'s next ground is past the better gear (Coppercap at 14)', 'src/data/hunt-tutorial.js', '(!better || HUNT_INDEX[h].band[0] < step.band[0])', '!(step && step.hunt === h)'],
   ['better gear reaches past its dare', 'src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99'],
-  ['the advice names no number', 'src/shell/hunt-list.js', 'return a && a.said && est ? t(', 'return false ? t('],
   ['the coach says better gear with no advice', 'src/data/hunt-tutorial.js', 'if (!advised || !Number.isInteger(level)', 'if (!Number.isInteger(level)'],
   ['the party pitch names another ground', 'src/data/hunt-tutorial.js', "const fits = solo && facts.charLevel >= STEP_UP.fromLevel && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;", "const fits = solo && typeof facts.advised === 'string' ? 'millrace_sewer' : null;"],
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],

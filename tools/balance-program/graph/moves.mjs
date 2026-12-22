@@ -157,6 +157,7 @@ export const LEVER_MOVES = Object.freeze({
     ['-tier.hp', 'and a smaller cut on the hero\'s own blow']],
   /* THE FOUNDATIONS (lane/foundations-block): the skill part of the power step, the reference skill line and the healer's mana seconds */
   /* the amount pipeline (lane/stage3-pipeline, src/core/hunt/amount.js): on the scale a monster's blow lands its row's x pressurePm, and armor and ward are steps on the hero's two defense ratings */
+  'amount.ammo-steps': [['-tier.hp', 'the ammo a hero carries adds its steps to every blow at a monster (amount.js ammoSteps): the same as less health to take']],
   'amount.pressure': [['+tier.dmg', 'on the scale every monster blow is its row blow x pressurePm / 1000 before the step contest (amount.js blowAmount)']],
   'amount.defense-split': [['-tier.dmg', 'a heavy piece adds armorSteps to the armor rating: a smaller blow at its wearer from a plain blow (amount.js defenseGearPm)']],
   'amount.cut-steps': [['-tier.dmg', 'a Reinforced piece adds its steps to both defense ratings: a smaller blow at its wearer (amount.js defenseGearPm)'],
@@ -172,6 +173,7 @@ export const LEVER_MOVES = Object.freeze({
   'danger.pay-floor': [['+kill.xp', 'under the reference a kill pays at least PAY.floor of the table (danger.js depthRatio, read by levelShareXp)'],
     ['+kill.coin', 'the same floor on the coin depth ratio (dangerDial coinPm)']],
   /* (lane/f1-pay-gap) both ways by the hero's Level against the ground's refLevel: over it a kill pays less, under it more */
+  'danger.boss-pay': [['~kill.xp', 'where a boss walks among the pack its kill pays bossXpPm of the share and every other kill restXpPm (danger.js killWeight, read by xp-share.js)']],
   'danger.pay-level': [['~kill.xp', 'from the entryLevel of a ground up each Level of a hero over refLevel takes levelSteps own steps off the gap its XP is paid by, each under adds them (danger.js levelGap)'],
     ['~kill.coin', 'the same on its share of the coin (dangerDial coinPm)']],
   /* (lane/ladder-10-30) past a ground's band top, the row's fadeSteps replace levelSteps: raised, an outgrown ground pays less, inside the band nothing moves */
@@ -186,6 +188,7 @@ export const LEVER_MOVES = Object.freeze({
   'danger.friend-pay': [['+kill.xp', 'a kill with living heroes of two or more accounts adds friendPay to partyPay (danger.js partyPayOf); own fours never read it']],
   /* (lane/monster-roles-ford-wings) the two bridges a formula ground can name beside its band */
   'danger.rows-kept': [['+kill.coin', 'a scale kill\'s coin x rowsKillsHead / the ground\'s reference kills (danger.js rowsKeptOf, on dangerDial coinPm)'], ['+drop.chance', 'and its drop table the same ratio (dropPmAt); the tier path keeps the rows as written']],
+  'event.world-boss-room': [['+mon.hp', 'hpPm raises Mossback\'s health over the boss role\'s (monster-formula.js)'], ['+mon.atk', 'bossBlowPm the same, his blows']],
   'danger.formula-step': [['-mon.hp', 'raised, every formula monster of the ground stands that many steps weaker at any step (monster-formula.js refMultiple, danger.js formulaBasePull)'], ['-mon.atk', 'the same, its blows']],
   'econ.store-kit': [['+shop.price', 'every store row\'s price is store-kit.js storePrice: its share of the wage at the row\'s step over the reference hour\'s use, floored by the crafted partner']],
   'econ.ammo-floor': [['+shop.price', 'a store shot or cast costs at least this x its crafted partner\'s book (store-kit.js storePrice\'s charge floor)']],
@@ -221,6 +224,8 @@ export const LEVER_MOVES = Object.freeze({
   /* THE POWER LEDGER (src/data/power-ledger.js, src/core/power-ledger.js, lane/ledger-l1-l3) */
   'gear.cuts': [['+gear.armor', 'a Reinforced cut moves pm permille of a plain armor piece\'s aim into its defence (gear-profiles.js GEAR_CUTS, gear-cuts.js cutRowsOf)'], ['+gear.weapon', 'a True or Heavy cut moves pm permille between a weapon\'s aim and its damage, so the hero it suits hits harder for the same tier']],
   'loot.first-rare': [['+gear.special', 'a new hero starts owing owedPm of a Rare (first-rare.js freshPity), so its first Trait piece lands sooner; the long-run rate is unchanged']],
+  'event.world-boss-marks': [['+perk.permanent', 'Mark 1\'s buff adds damagePm to the damage perks of the account\'s heroes while it runs (perks.js permanentBonus, hr_perks_of worldBossBuff); off, nothing moves'],
+    ['+gear.special', 'the Mossback Cloak is its plain twin plus one attribute (src/data/world-boss.js WORLD_BOSS_CLOAK_CUTS)']],
   'loot.ground-weekend': [['+gear.special', 'a featured weekend raises the featured ground\'s Rare and named finds by up to its percent while it runs (live events, hr_live_find_windows); off, nothing moves']],
   'gear.trait-rank-gate': [['+gear.special', 'a later entry Level opens a higher Trait rank on the ground (gear-steps.js maxRankAt), so more steps a found Trait can carry']],
   'ledger.aura': [['+gear.special', 'an aura is a party ledger row on every ally in reach (src/core/hunt/auras.js auraRowsOn), counted by clampLedger as the slices are']],

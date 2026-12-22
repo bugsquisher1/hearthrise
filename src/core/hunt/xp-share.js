@@ -37,13 +37,14 @@
 // ============================================================
 
 import { HUNT_XP } from '../../data/hunt-xp.js';
+import { MONSTERS } from '../../data/monsters.js';
 import { runRulesOf } from '../../data/tower.js';
 import { towerShareXp } from './tower.js';
 import { underFloorSharePm } from '../../data/hunt-grounds.js';
 import { skillLevelFromXp, charLevelFromXp } from '../xp.js';
 import { makeEvent } from './events.js';
 import { isEnemy, isHero } from './sides.js';
-import { dangerOn, levelShareXp, partyPayOf, wholePullPay, heroCount } from './danger.js';
+import { dangerOn, levelShareXp, partyPayOf, wholePullPay, killWeight, heroCount } from './danger.js';
 
 export const PERSISTED = Object.freeze({ unit: Object.freeze([]), world: Object.freeze([['xpGroup', 'json']]), pack: Object.freeze([]) });
 
@@ -54,6 +55,12 @@ function multOf(sc, hero) {
   const m = f ? f(hero, sc.atMs) : 1;
   if (typeof m !== 'number' || !Number.isFinite(m) || m < 0) throw new Error('xp-share: xpMultOf answered ' + m + ' for hero ' + (hero && hero.id));
   return m;
+}
+
+/* the fallen is a boss row (the instance's own rows first, as every rule that asks it: conditions.js) */
+function isBoss(inst, dead) {
+  const rows = (inst && inst.monsters) || MONSTERS;
+  return !!dead && Object.prototype.hasOwnProperty.call(rows, dead.kind) && rows[dead.kind].boss === true;
 }
 
 /** THE ACCOUNT HOOK (`sc.accountOf(unitId)`) over a swing's members ({ key } by unit id): the account in the server's member key, `user:slot`
@@ -81,10 +88,10 @@ const xpOf = (kill) => {
  * Answers { [id]: { xp, raw, ev } }; nobody alive is nobody paid. `ev`: the part of `xp` the hero's multiplier added (a live event's, its
  * only user), so a personal best can leave it out (hunt_session_tally.xp_event); 0 when the multiplier is 1.
  */
-function splitKillXp(xp, heroes, sc, ground, xpPm = 1000, world = null) {
+function splitKillXp(xp, heroes, sc, ground, xpPm = 1000, world = null, boss = false) {
   const out = {};
   if (!heroes.length || xp <= 0) return out;
-  if (world && dangerOn(world)) return depthSplit(heroes, sc, ground, world.danger, heroCount(world));
+  if (world && dangerOn(world)) return depthSplit(heroes, sc, ground, world.danger, heroCount(world), boss);
   /* A RUN GROUND (the Burning Tower, a Catacomb wing) pays by the one pay rule at its floor (tower.js towerShareXp): each hero its own Level's
      share at the floor's gap, the kill shared evenly. No party table and no class mix (04 section 7: the party's edge is the floors it reaches). */
   const run = ground ? runRulesOf(ground.id) : null;
@@ -105,9 +112,10 @@ function splitKillXp(xp, heroes, sc, ground, xpPm = 1000, world = null) {
 
 /* THE DANGER SCALE'S SPLIT: each hero's own Level share at the step the kill fell at, the kill shared evenly (danger.js levelShareXp), a
    party of two or more paid PAY.partyPay of its share (danger.js partyPayOf; 12-targets 31), and a company under four its share of the four's
-   pull (danger.js wholePullPay, by the heroes its pull was sized to, `company`: the fallen too). */
-function depthSplit(heroes, sc, ground, step, company) {
-  const whole = wholePullPay(ground, step, company);
+   pull (danger.js wholePullPay, by the heroes its pull was sized to, `company`: the fallen too). A boss that walks a ground pays by its Health
+   and the rest of that ground a little under (danger.js killWeight). */
+function depthSplit(heroes, sc, ground, step, company, boss) {
+  const whole = wholePullPay(ground, step, company) * killWeight(ground, boss);
   return shareSplit(heroes, sc, (h) => levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));
 }
 /* THE TOWER'S SPLIT: the same, at the floor the kill fell on (tower.js towerShareXp), with no party pay (its edge is the floors it reaches). */
@@ -140,7 +148,7 @@ export function shareKillXp(inst, kill, sc) {
   const dead = units.find((u) => u.id === kill.t) || null;
   const living = units.filter((u) => isHero(u) && u.alive === true && (!dead || isEnemy(dead, u)));
   const paid = splitKillXp(xp, living, sc, inst && inst.ground ? inst.ground : null,
-    inst && Number.isInteger(inst.xpPm) ? inst.xpPm : 1000, inst && inst.world ? inst.world : null);
+    inst && Number.isInteger(inst.xpPm) ? inst.xpPm : 1000, inst && inst.world ? inst.world : null, isBoss(inst, dead));
   const ids = Object.keys(paid);
   const answer = {};
   if (!ids.length) return answer;

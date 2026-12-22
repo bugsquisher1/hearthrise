@@ -339,8 +339,8 @@ export const WORLD = [
     ev: 'MEASURED (the Steady four at Level 60 held 589.5 +- 14, 2 seeds x 6 h)' }),
   /* (lane/monster-roles-ford-wings, 2026-11-23) two bridges a formula ground can need beside its band */
   L('danger.formula-step', 'monster-stats', 'exception-intentional', 'Where a formula ground\'s reference monsters stand', {
-    at: [at(DZ, 'formulaStep: 520', { count: 26 })],
-    rows: rows('the scale grounds whose measured reference company holds off the formula\'s anchor (the Catacomb wings; Muster Barrows, the Thicket, the Mill Cellar, the Glade, the Warrens, the Slake, the Pyre Field, Krell\'s Hold, Wickstead, the Sewer, Carter\'s Rest, the Ox Road and Wyvern Roost, whose anchors are chosen: lane/scale-early-grounds, lane/scale-grounds-2, lane/scale-grounds-sweep; the staged Bellstone Cut, Hobb\'s Fell and the Saltings, and the open Icehouse and Ash Gardens, cut by tools/new-ground.mjs, 2026-12-13/16)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
+    at: [at(DZ, 'formulaStep: 520', { count: 27 })],
+    rows: rows('the event room (EVENT_GROUNDS, the Mill Pond at 200) and the scale grounds whose measured reference company holds off the formula\'s anchor (the Catacomb wings; Muster Barrows, the Thicket, the Mill Cellar, the Glade, the Warrens, the Slake, the Pyre Field, Krell\'s Hold, Wickstead, the Sewer, Carter\'s Rest, the Ox Road and Wyvern Roost, whose anchors are chosen: lane/scale-early-grounds, lane/scale-grounds-2, lane/scale-grounds-sweep; the staged Bellstone Cut, Hobb\'s Fell and the Saltings, and the open Icehouse and Ash Gardens, cut by tools/new-ground.mjs, 2026-12-13/16)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
     def: 'a formula ground\'s monsters are written at a gap of 0 for the formula\'s reference company here, and its pull is sized from here (src/core/hunt/danger.js formulaStepOf, read by monster-formula.js and formulaBasePull); absent, the row\'s refStep. refStep stays the pay\'s reference, cut by the band rule where the MEASURED reference company holds: held at one step, a ground whose company holds far off the anchor paid every stance under the pay floor',
     range: 'a whole step inside the scale (tools/gen-danger.mjs refuses one off it). A bridge like refStep: it goes when bands, monsters and pay are all in absolute steps (27 stage 6)',
     touches: 'where the band rule\'s reference sits against the monsters, so C7 and C-5 on that ground', out: [...PACE, ...SURVIVE], f: ['C-MON-STATS'],
@@ -348,6 +348,16 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'played by the V1 probe only (tools/balance-program/redesign/tuning/roles)'),
     flags: [flag('redundant', 'A second per-ground step beside refStep (LR-1: no per-ground dial); it retires with absolute steps', '27 stage 6; JUDGMENT')],
     ev: 'MEASURED (lane/monster-roles-ford-wings: the Bone Wing\'s Steady mixed four at Level 175 held 440 against the anchor 520, 8 seeds x 10 h, tools/balance-program/redesign/tuning/roles/after)' }),
+  L('event.world-boss-room', 'monster-stats', 'exception-intentional', 'Mossback and his room', {
+    at: [at(DZ, 'maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000')],
+    rows: rows('the event room\'s scale row (its steps, gear Level, refLevel 41, levelSteps and refKillsHead), its map, its hunt row, Mossback, his poachers and his two spells',
+      [home(DZ + '#EVENT_GROUNDS', 'keys'), ...['GROUNDS', 'HUNTS', 'MONSTERS', 'SPELLS'].map((n) => home('src/data/world-boss.js#WORLD_BOSS_' + n, 'keys'))]),
+    def: 'one room for every Level: the pull is one boss at hpPm / 1000 of the boss role\'s health and bossBlowPm / 1000 of its blow, and a Level moves the pay gap levelSteps, so a four at the step its Level calls for earns the hours table at any Level. No coin and no drops',
+    range: 'hpPm and bossBlowPm above 0; refKillsHead under PAY.refKillsHead (tools/gen-danger.mjs). Set so a Steady four never dies and he falls about 36 times an hour',
+    touches: 'Level XP an hour and points an hour in his room while his window is open; no other ground', out: [...PACE, ...SURVIVE], f: ['C-MON-STATS'],
+    tests: [['tests/world-boss-db.mjs', 'WB-DATA, WB-POOL: a fall\'s points, and two fours who empty the pool on the real engine']], testReads: ['WORLD_BOSS'],
+    perturb: NP('not-in-runs', 'played by tools/balance-program/world-boss.mjs only; the switch event_world_boss is off'),
+    ev: 'MEASURED (tools/balance-program/world-boss.mjs, Steady, MID kits, 2 seeds x 4 h, Levels 13 to 120: 36 to 37 falls an hour, no death)' }),
   L('danger.rows-kept', 'monster-rewards', 'exception-intentional', 'The kill rate a ground\'s coin and drop rows were written at', {
     at: [at(DZ, 'rowsKillsHead: 235', { count: 3 })],
     rows: rows('the scale grounds whose rows were written for another kill rate (Hask\'s Ford, on its hand rows, which the tier path still plays; the Mill Cellar, a four\'s rows played alone, lane/levers-1208)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
@@ -525,6 +535,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'level: the fade past the band, never inside it, topLevel the band\'s top, PAY.levelSteps where unset'], ['tests/ground-advice.mjs', 'GA-STEP: the next ground pays 1.10 of an outgrown one at the same Level']], testReads: ['DANGER_GROUNDS'],
     perturb: NP('not-in-runs', 'no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels'),
     ev: 'MEASURED (lane/ladder-10-30 2026-12-13, held-four, the starter four held, 2 seeds x 1 h, then ground-pay.mjs on the three grounds, seeds 0 and 1)' }),
+  L('danger.boss-pay', 'monster-rewards', 'content', 'A walking boss pays by its Health', {
+    rows: rows('the grounds where a boss walks among the pack: what its kill and every other kill pay of the Level share (bossXpPm, restXpPm, permille, both or neither; systems audit item 15)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
+    def: 'a boss kill on the ground pays bossXpPm of the Level share, its Health over the ground\'s average Health a kill, and every other kill restXpPm (src/core/hunt/danger.js killWeight, read by xp-share.js); every other ground pays every kill the same',
+    range: 'bossXpPm over 1000 to 10000, restXpPm 1 to 1000 (tools/gen-danger.mjs), set so an hour pays within 2% of what every kill alike paid: the Sewer 7100 / 890, the Warrens 8400 / 850, Charwood 7400 / 890, the Muster 7600 / 900',
+    touches: 'which kill pays the Level XP, never the hour\'s; the server\'s ceiling a kill on those grounds (hr_danger_bound, 1612); no fight, no coin, no drop', out: [...PACE], f: ['P01', 'P02', 'P21'],
+    tests: [['tests/hunt-core/danger.mjs', 'bosspay: the pair paid by the engine\'s split, an hour the same, every ground with a walking boss has it']], testReads: ['DANGER_GROUNDS'],
+    perturb: NP('not-in-runs', 'no fight reads it: the kill mix re-paid'),
+    ev: 'MEASURED (systems audit 2026-12-22, Steady fours, 2 seeds x 90 min at entry, reference and top Level on the four grounds: an hour pays 0.98 to 1.01 of what it paid)' }),
   L('danger.entry-steps', 'monster-rewards', 'content', 'A ground pays its first Levels at its own rate', {
     rows: rows('a ground\'s first Levels (entrySteps, whole steps a Level under refLevel; PAY.levelSteps where unset; lane/small-company-pay)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
     def: 'from a ground\'s entryLevel up, each Level of a hero under the row\'s refLevel adds the row\'s entrySteps (PAY.levelSteps where unset) own steps to the gap its Level XP and its coin are paid by (src/core/hunt/danger.js entryGap, inside levelGap and gapOf\'s ceilings); at and over refLevel nothing moves; drops read no Level',

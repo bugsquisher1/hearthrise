@@ -3,10 +3,10 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
-  "ruleCodeSameAsBaseline": false
+  "commit": "861ae52e3",
+  "found": false
  },
- "authored": "029c6b121bed157c",
+ "authored": "ee095a81f2aa2c57",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 257,
+  "levers": 258,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -80,7 +80,7 @@
    "monster-rewards": 25,
    "spawn": 10,
    "rare-drops": 9,
-   "equipment": 27,
+   "equipment": 28,
    "imbuements": 2,
    "economy": 55,
    "consumables": 10,
@@ -89,14 +89,14 @@
   "byClass": {
    "global": 145,
    "archetype": 30,
-   "content": 56,
+   "content": 57,
    "exception-intentional": 17,
    "exception-accidental": 9
   },
   "byPerturb": {
    "knob": 25,
    "not-playable:dead": 8,
-   "patch": 81,
+   "patch": 82,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 41,
    "not-playable:harness-fixed": 5,
@@ -107,7 +107,7 @@
   },
   "byTest": {
    "asserted": 150,
-   "mentioned only": 87,
+   "mentioned only": 88,
    "none": 20
   },
   "flags": {
@@ -117,14 +117,19 @@
   }
  },
  "census": {
-  "bindings": 887,
-  "typed": 36713,
-  "files": 361,
-  "lever": 332,
-  "notLever": 555,
-  "unclaimed": 0
+  "bindings": 892,
+  "typed": 36806,
+  "files": 363,
+  "lever": 334,
+  "notLever": 557,
+  "unclaimed": 1
  },
- "problems": [],
+ "problems": [
+  {
+   "kind": "unclaimed",
+   "what": "src/data/mounts.js#MOUNTS:10 holds 4 typed number(s) [4000 6000 8000 10000] and no lever row or NOT_LEVERS reason claims it"
+  }
+ ],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -983,7 +988,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1496,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -6752,13 +6757,13 @@
     },
     {
      "file": "src/data/tower.js",
-     "line": 200,
+     "line": 201,
      "text": "export const CATACOMB_RULES = Object.freeze({",
      "binding": "CATACOMB_RULES"
     },
     {
      "file": "src/data/tower.js",
-     "line": 103,
+     "line": 104,
      "text": "export const TOWER_MIXES = Object.freeze([",
      "binding": "TOWER_MIXES"
     }
@@ -6822,12 +6827,12 @@
    "sites": [
     {
      "file": "src/data/tower.js",
-     "line": 87,
+     "line": 88,
      "text": "export const TOWER_FIRST_GOLD = Object.freeze([",
      "binding": "TOWER_FIRST_GOLD"
     }
    ],
-   "definition": "the gold a hero's FIRST clear of each landing 10 to 100 pays the account, once for good (the server's twin is hr_tower_first_gold, 1375 + 1452-tower-first-gold-all.sql): landing F pays F / 40 hours of wage(F), 236,400 gp a hero in all",
+   "definition": "the gold an ACCOUNT's first clear of each landing 10 to 100 pays, once for good whichever hero lands (the server's twin is hr_tower_first_gold, 1375 + 1452-tower-first-gold-all.sql; once an account by 1591): landing F pays F / 40 hours of wage(F), 236,400 gp an account in all",
    "range": "whole gp, rising by landing (3,400 at 10 to 48,000 at 100); Floor 40 about one hour of a hero's wage (lane/tower-pays, 2026-12-21)",
    "touches": "a party's climbs from Level 10 to about 75, a step of gold at each landing",
    "outcomes": [
@@ -6845,7 +6850,7 @@
     "asserts": [
      {
       "file": "tests/tower-chest.mjs",
-      "what": "TCH-FIRST the server pays the data's gold, once a hero a landing",
+      "what": "TCH-FIRST the server pays the data's gold, once an account a landing",
       "reads": [
        "TOWER_FIRST_GOLD"
       ]
@@ -8148,7 +8153,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8384,7 +8389,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8477,7 +8482,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11832,6 +11837,73 @@
    "evidence": "CONFIRMED (playtest loop 2, 2026-12-20: a Level 17 hero with 315,000 gp found nothing to buy or chase)"
   },
   {
+   "id": "gear.journeyman",
+   "category": "equipment",
+   "name": "The Level 15 rings and earrings (the Shop's gold step before Level 20)",
+   "sites": [
+    {
+     "file": "src/data/journeyman-pieces.js",
+     "line": 13,
+     "text": "export const JOURNEYMAN = Object.freeze({ level: 15, iL: 25, tier: 2 });",
+     "binding": "JOURNEYMAN"
+    },
+    {
+     "file": "src/data/journeyman-pieces.js",
+     "line": 16,
+     "text": "const ROWS = Object.freeze({",
+     "binding": "ROWS"
+    }
+   ],
+   "definition": "three rings and two pairs of earrings, each one plain jewel perk at tier 2, worn from Level 15 at item Level 25; sold in the armory at SHOP_ARMORY hours of wage, one hour each",
+   "range": "item Level over the Level 10 jewelry's and under Steel's 40; the perk's tier 1 to 3",
+   "touches": "a hero from Level 15 until its Level 30 jewelry, and what gold buys from Level 11 to 19",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-JEWEL-PERKS"
+   ],
+   "reach": {
+    "feeds": 4,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "mentions": [
+     "tests/_off-scale.mjs",
+     "tests/account-gold.mjs",
+     "tests/accrual-engine.mjs",
+     "tests/alpha-windows-work.mjs",
+     "tests/area-spells-server.mjs",
+     "tests/arm-switches.mjs",
+     "tests/balance-calibration.mjs",
+     "tests/boss-hall-db.mjs"
+    ],
+    "mentionCount": 65,
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them",
+    "from": [
+     "src/data/journeyman-pieces.js: export const JOURNEYMAN = Object.freeze({ level: 15, iL: 25, tier: 2 });",
+     "src/data/journeyman-pieces.js: const ROWS = Object.freeze({"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (fit-bar-v0.3.36.md C3: gold bought nothing from Level 11 to 19; measured +5.1% XP an hour a head over the Level 10 jewelry, 12-targets 36)"
+  },
+  {
    "id": "gear.special-attributes",
    "category": "equipment",
    "name": "Special attributes on chest gear",
@@ -11949,7 +12021,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11964,7 +12036,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1496,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11972,7 +12044,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1496,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -11996,7 +12068,7 @@
    "sites": [
     {
      "file": "src/data/items.js",
-     "line": 32,
+     "line": 33,
      "text": "export const ITEMS={",
      "binding": "ITEMS"
     }
@@ -12047,7 +12119,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12065,15 +12137,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
-      "carrying": 1124,
+      "rows": 1496,
+      "carrying": 1129,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1496,
       "carrying": 725,
       "distinct": 106,
       "low": -1,
@@ -12827,7 +12899,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12902,7 +12974,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12984,7 +13056,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14125,9 +14197,10 @@
      "tests/ground-caches-db.mjs",
      "tests/pglite-template.mjs",
      "tests/return-load.mjs",
+     "tests/tally-daily.mjs",
      "tests/town-presence.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14314,13 +14387,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 125,
+     "line": 126,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 280,
+     "line": 284,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }
@@ -14436,7 +14509,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 60,
+     "line": 61,
      "text": "export const BASIC_EFFECT_SHARE = 0.75;",
      "binding": "BASIC_EFFECT_SHARE"
     }
@@ -14499,7 +14572,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 118,
+     "line": 119,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
      "binding": "AMMO_SHEAF"
     }
@@ -14810,7 +14883,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14828,7 +14901,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1496,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -14836,7 +14909,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1491,
+      "rows": 1496,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -16133,7 +16206,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 67,
+     "line": 68,
      "text": "export const BASIC_AMMO_PREMIUM = 0.5;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -16196,7 +16269,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 72,
+     "line": 73,
      "text": "export const CHARGE_SHEAF = 2;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -17336,7 +17409,7 @@
      "tests/needs-you.mjs",
      "tests/new-ground.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17862,7 +17935,7 @@
    "sites": [
     {
      "file": "src/data/tally-tasks.js",
-     "line": 97,
+     "line": 109,
      "text": "export const TALLY_TASKS = Object.freeze([",
      "binding": "TALLY_TASKS"
     }
@@ -17883,14 +17956,14 @@
     "mentions": [
      "tests/catalogue-coherence.mjs",
      "tests/qa11-words.mjs",
+     "tests/tally-daily.mjs",
      "tests/tally-first-task-fits.mjs",
      "tests/tally-hours.mjs",
      "tests/tally-ladder.mjs",
      "tests/tally-tasks.mjs",
-     "tests/tally-window-pure.mjs",
-     "tests/wage-prices.mjs"
+     "tests/tally-window-pure.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -18569,6 +18642,10 @@
   },
   {
    "at": "src/data/chests.js#CHEST_ITEM_DESC",
+   "why": "item words"
+  },
+  {
+   "at": "src/data/journeyman-pieces.js#JOURNEYMAN_DESC",
    "why": "item words"
   },
   {
@@ -20056,7 +20133,7 @@
    "keys": [
     "qty"
    ],
-   "typed": 29,
+   "typed": 47,
    "bindings": 1
   },
   "src/data/tally-tasks.js#BOARD_HOURS": {
@@ -21258,6 +21335,27 @@
    "typed": 2,
    "bindings": 1
   },
+  "src/data/journeyman-pieces.js#JOURNEYMAN": {
+   "pin": "count",
+   "keys": [
+    "iL",
+    "level"
+   ],
+   "typed": 2,
+   "bindings": 1
+  },
+  "src/data/journeyman-pieces.js#ROWS": {
+   "pin": "count",
+   "keys": [
+    "anvil_studs",
+    "bellows_ring",
+    "flint_ring",
+    "lantern_drops",
+    "sickle_ring"
+   ],
+   "typed": 5,
+   "bindings": 1
+  },
   "src/data/special-attributes.js#SPECIAL_ATTRIBUTES": {
    "pin": "count",
    "keys": [
@@ -22318,7 +22416,7 @@
     "soloPm",
     "timePm"
    ],
-   "typed": 28,
+   "typed": 39,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

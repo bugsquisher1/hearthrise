@@ -34,22 +34,22 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 25 | 13 | 0 | 5 | 7 | 2 | 15 | 17 |
-| Equipment stats and progression | 27 | 10 | 5 | 11 | 1 | 0 | 18 | 19 |
+| Equipment stats and progression | 28 | 10 | 5 | 12 | 1 | 0 | 18 | 19 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 55 | 42 | 2 | 11 | 0 | 0 | 49 | 42 |
-| **All** | **257** | 145 | 30 | 56 | 26 | 25 | 146 | 150 |
+| **All** | **258** | 145 | 30 | 57 | 26 | 25 | 146 | 150 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 887 (in 361 files, 36713 typed numbers) |
-| Claimed by a lever | 332 |
-| Claimed by a not-a-lever reason | 555 |
-| Unclaimed | 0 |
+| Top-level bindings in the rule code that hold a typed number | 892 (in 363 files, 36806 typed numbers) |
+| Claimed by a lever | 334 |
+| Claimed by a not-a-lever reason | 557 |
+| Unclaimed | 1 |
 | Exceptions, intentional and accidental | 17 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
 <!-- END GENERATED:CENSUS -->

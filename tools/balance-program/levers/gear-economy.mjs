@@ -62,7 +62,7 @@ export const GEAR_ECONOMY = [
     perturb: P('no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them'),
     ev: 'CONFIRMED (playtest loop 2, 2026-12-20: a Level 17 hero with 315,000 gp found nothing to buy or chase)' }),
   L('gear.journeyman', 'equipment', 'content', 'The Level 15 rings and earrings (the Shop\'s gold step before Level 20)', {
-    at: [at('src/data/journeyman-pieces.js', 'export const JOURNEYMAN =')],
+    at: [at('src/data/journeyman-pieces.js', 'export const JOURNEYMAN ='), at('src/data/journeyman-pieces.js', 'const ROWS =')],
     def: 'three rings and two pairs of earrings, each one plain jewel perk at tier 2, worn from Level 15 at item Level 25; sold in the armory at SHOP_ARMORY hours of wage, one hour each',
     range: 'item Level over the Level 10 jewelry\'s and under Steel\'s 40; the perk\'s tier 1 to 3',
     touches: 'a hero from Level 15 until its Level 30 jewelry, and what gold buys from Level 11 to 19', out: [...KILL], f: ['C-JEWEL-PERKS'],

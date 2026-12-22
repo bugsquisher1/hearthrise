@@ -1740,7 +1740,7 @@ export const CATALOGUE_COHERENCE = {
   'Sickle Ring': 'Anel de Foice',
   'Bellows Ring': 'Anel de Fole',
   'Anvil Studs': 'Brincos de Bigorna',
-  'Lantern Drops': 'Brincos de Lanterna',
+  'Lantern Drops': 'Pingentes de Lanterna',
   'Miller\'s Savings Jar': 'Pote de Economias do Moleiro',
   'Tosher\'s Strongbox': 'Cofre do Catador do Esgoto',
   'Lost Traveler\'s Trunk': 'Baú do Viajante Perdido',

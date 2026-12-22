@@ -113,6 +113,7 @@ export const LEVER_MOVES = Object.freeze({
   'gear.material-tiers': ['+gear.weapon', '+gear.armor'],
   'gear.accessories': ['~gear.perk', '~hero.crit', '~hero.skill'],
   'gear.jewel-perks': ['+gear.perk'],
+  'gear.journeyman': ['+gear.perk'],
   'gear.uniques': ['+gear.armor', '+gear.special'],
   'gear.item-stats': ['~gear.armor', '~gear.weapon'],
   // ── supplies ──

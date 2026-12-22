@@ -1294,6 +1294,6 @@ export const ITEM_DESCRIPTIONS = {
   'A steel ring with a chip of flint set in the face. Knock it on stone and it throws a spark': 'Stalowy pierścień z odłamkiem krzemienia w oczku. Uderz nim o kamień, a skrzesze iskrę',
   'A ring cut from an old sickle blade. Harvesters in Havora make one when the blade wears out': 'Pierścień wycięty ze starego ostrza sierpa. Żniwiarze w Havorze robią taki, gdy ostrze się zużyje',
   'A brass ring from a smith\'s bellows. It stays warm for an hour after you take it off': 'Mosiężny pierścień z kowalskiego miecha. Po zdjęciu pozostaje ciepły jeszcze przez godzinę',
-  'Two iron studs shaped like anvils, given to an apprentice who can hit the same spot twice': 'Dwa żelazne kolczyki w kształcie kowadeł, dawane uczniowi kowala, który dwa razy trafi w to samo miejsce',
+  'Two iron studs shaped like anvils, given to an apprentice who can hit the same spot twice': 'Dwa żelazne kolczyki w kształcie kowadeł, dawane uczniowi, który potrafi dwa razy trafić w to samo miejsce',
   'Blue glass drops from a lantern maker\'s bench. They catch any light there is': 'Krople niebieskiego szkła z warsztatu wytwórcy latarni. Łapią nawet najsłabsze światło',
 };

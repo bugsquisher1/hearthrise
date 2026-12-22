@@ -1740,7 +1740,7 @@ export const CATALOGUE_COHERENCE = {
   'Sickle Ring': 'Pierścień z Sierpa',
   'Bellows Ring': 'Pierścień z Miecha',
   'Anvil Studs': 'Kolczyki Kowadełka',
-  'Lantern Drops': 'Kolczyki Latarenki',
+  'Lantern Drops': 'Kolczyki z Latarnianego Szkła',
   'Miller\'s Savings Jar': 'Słój Oszczędności Młynarza',
   'Tosher\'s Strongbox': 'Kasetka Kanalarza',
   'Lost Traveler\'s Trunk': 'Kufer Zagubionego Wędrowca',

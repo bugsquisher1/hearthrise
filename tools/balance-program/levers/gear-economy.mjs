@@ -270,6 +270,16 @@ export const GEAR_ECONOMY = [
     tests: [['tests/live-events.mjs', 'LE-FIND, LE-FINDS, LE-FINDSDB: the size, a four in play, the server settle']], testReads: ['ground_finds', 'liveFinds'],
     perturb: NP('not-in-runs', 'no run schedules an event; the switch event_ground_finds is off'),
     ev: 'MEASURED (tests/live-events.mjs LE-FIND: x1.14 over 8M kills with pity)' }),
+  L('event.world-boss-marks', 'equipment', 'exception-intentional', 'The world boss: his pool, his marks and what they pay', {
+    at: [at('src/data/world-boss.js', '  pointsPartyHour: 1000,'), at('src/data/world-boss.js', '  fallPoints: 27,'), at('src/data/world-boss.js', '  poolFloorHours: 12, poolHoursEach: 3,'),
+      at('src/data/world-boss.js', 'export const WORLD_BOSS_BUFF = freeze({ damagePm: 50 });')],
+    rows: rows('the three marks (party hours, buff days, the cloak) and the four cuts of the Mossback Cloak', [home('src/data/world-boss.js#WORLD_BOSS_MARKS', 'count'), home('src/data/world-boss.js#WORLD_BOSS_CLOAK_CUTS', 'keys')]),
+    def: 'a party hour on Steady is worth pointsPartyHour; the pool is the larger of poolFloorHours and poolHoursEach an account active that week, the second part moved by at most resizeMaxPm a window. An account\'s own points pay 2, 6 and 12 party hours once each: damagePm more damage for its heroes for 7 days, a cloak, 7 more days',
+    range: 'damagePm 20 to 50; marks inside a 72 h window\'s hunting days; a cloak is its plain twin plus one attribute, never a higher tier (tests/world-boss-db.mjs WB-DATA)',
+    touches: 'kill speed on every ground for up to 14 days of every 28, for an account that hunts him 12 hours', out: KILL, f: ['P31'],
+    tests: [['tests/world-boss-db.mjs', 'WB-DATA, WB-PAID, WB-BUFF: the data in SQL, each mark once, the buff\'s size on the account\'s heroes alone']], testReads: ['WORLD_BOSS', 'WORLD_BOSS_MARKS', 'WORLD_BOSS_BUFF', 'WORLD_BOSS_CLOAK_CUTS'],
+    perturb: NP('not-in-runs', 'no run schedules an event; the switch event_world_boss is off'),
+    ev: 'STATED (docs/design/overhaul/review/06-designer-rulings-w1.md section 2; fallPoints MEASURED, tools/balance-program/world-boss.mjs)' }),
   L('temper.steps', 'equipment', 'global', 'Temper on steps: ranks by Level, price in hours of wage, the re-seat', {
     at: [at('src/data/temper.js', '  rankEvery: 40,'), at('src/data/temper.js', '  firstAt: 15,'), at('src/data/temper.js', '  hoursPm: 3000,'), at('src/data/temper.js', '  kitSharePm: 500,'), at('src/data/temper.js', '  carryPm: 350,')],
     def: 'five ranks a gear slot, rank 1 open at Level firstAt (15, lane/temper-early) and rank r >= 2 at Level rankEvery x r, each +1 item Level on the slot inside the gear part (slot-weighted, a whole kit at 5 = 5 steps); a full slot costs hoursPm x 13 x slotPm / 1000 hours of wage at the worn item Level, rank r r/15 of it, kitSharePm in Temper Kits and the rest a fee; a new tier re-seats for carryPm of the ranks',

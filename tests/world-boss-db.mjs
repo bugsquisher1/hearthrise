@@ -15,6 +15,8 @@
 //             January 1 with it off the town's event list and the announcer say nothing of him
 //   WB-DOOR   the ordinary door and a party's Start refuse his room by name; under Level 13, a member under it, a member's own press and a party out hunting
 //             are each refused, nobody in
+//   WB-TEST   the switch on one named account while his calendar window is open: a test event, its points counted, no mark, claim, fire mark or System line,
+//             and nobody else sees him
 //   WB-POOL   two accounts, each its own four on the real engine: one hunts with the browser closed (the tick), one watches (the edge's settle). Each earns its
 //             own points, both come off one pool, their sum is what the pool lost, and he falls once: one fire mark, one System line
 //   WB-PAID   each account claims once: the mark's buff, claw and cloak; the same key replays, a new key is refused, Storage and the journal hold one of each
@@ -205,6 +207,26 @@ async function doorArm(boot) {
   await scope(db, 'off');
   await one(db, 'select public.hr_world_boss_tick()');
   if (await num(db, 'select count(*) from public.hunt_sessions where user_id = $1 and ended_at is null and leave_at is null', [A])) bad.push('WB-OFF a four stayed in his room after the switch closed');
+
+  /* WB-TEST: one named account, with his calendar window open (booted): a test event, no pay, and nobody else sees him */
+  await scope(db, 'accounts', [B]);
+  await four(db, M, B);
+  v = await enter(db, B);
+  if (v.ok !== true || await inRoom(db, B) !== 4) return [...bad, 'WB-TEST the named account did not get in: ' + short(v)];
+  const from = Math.floor(Date.now() / 1000) * 1000 - 50 * 60000;
+  await backdate(db, B, from);
+  await hunt(db, M, B, 'closed', from, 45);
+  await one(db, 'select public.hr_world_boss_tick()');
+  const t = await viewOf(db, B);
+  if (!t || t.live !== true || t.rehearsal !== true || !(t.points > 0)) bad.push('WB-TEST the named account\'s section reads ' + JSON.stringify(t));
+  await db.query('update public.hr_world_boss_shares set milli = $1 where user_id = $2', [WORLD_BOSS_MARKS[2].hours * WORLD_BOSS.pointsPartyHour * 1000, B]);
+  await one(db, 'select public.hr_world_boss_tick()');
+  if (!((await viewOf(db, B)).pool || {}).fell) bad.push('WB-TEST he did not fall to the test pool\'s points');
+  v = await claim(db, B);
+  if (v.error !== 'nothing_to_claim') bad.push('WB-TEST a claim in the test answered ' + short(v));
+  const paid = await num(db, "select (select count(*) from public.account_bank where user_id = $1 and item_id like 'mossback%') + (select count(*) from public.hr_world_boss_accounts where user_id = $1 and buff_until is not null) + (select count(*) from public.hr_hearth_fire_boss) + (select count(*) from public.chat_messages where from_name = 'Havora' and body like 'Havora drove Mossback off%')", [B]);
+  if (paid) bad.push('WB-TEST the test paid or announced ' + paid + ' things');
+  if (await viewOf(db, A) !== null || (await enter(db, A)).error !== 'world_boss_closed') bad.push('WB-TEST an account that is not named sees him');
   return bad;
 }
 
@@ -292,6 +314,7 @@ const ARMS = { door: doorArm, pool: poolArm };
 const F = (n, a) => 'public.' + n + '(' + a + ')';
 const MUTANTS = [
   { name: 'the switch is not asked', arm: 'door', fn: F('hr_world_boss_window', 'uuid,timestamptz'), find: 'or not public.hr_feature_on(r.switch_id, p_user) then', repl: 'then', want: /WB-OFF/ },
+  { name: 'a named account gets the real event', arm: 'door', fn: F('hr_world_boss_window', 'uuid,timestamptz'), find: "and f.scope = 'everyone')", repl: "and f.scope <> 'off')", want: /WB-TEST/ },
   { name: 'every door opens his room', arm: 'door', fn: F('hr_hunt_admit', 'uuid,integer,text'), find: "if current_setting('hr.world_boss', true) is distinct from p_hunt then", repl: 'if false then', want: /WB-DOOR/ },
   { name: 'only the leader\'s Level is read', arm: 'door', fn: F('hr_world_boss_enter', 'integer,uuid'), find: 'where m.party_id = v_party and l.lv < r.min_level', repl: 'where false', want: /WB-DOOR a member under/ },
   { name: 'a fall pays by a flat rate', arm: 'door', fn: F('hr_world_boss_points', 'integer,integer'), find: 'least(d.gap_max, p_step - public.hr_world_boss_called(p_level))', repl: '0', want: /WB-DATA a fall/ },

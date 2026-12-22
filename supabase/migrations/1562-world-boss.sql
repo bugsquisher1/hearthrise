@@ -21,8 +21,8 @@
 -- THE MARKS (hr_world_boss_claim): 2, 6 and 12 party hours of the account's own points, once each in a window, before or after he falls, until
 --   the next window opens: the Mossback's Mark (+5% damage for the account's heroes, 7 days, 7 more at the third mark) and his Claw the first
 --   time; one Mossback Cloak into Storage.
--- A REHEARSAL: while the switch is open to testers or named accounts only, the room is open to them outside his calendar window too, one pool a
---   UTC day of one party hour. It counts points and falls, and pays no mark, no System line and no fire mark. It is how he is played before
+-- A REHEARSAL: while the switch is open to testers or named accounts only, the room is open to them every day, his calendar window's days too,
+--   one pool a UTC day of one party hour. It counts points and falls, and pays no mark, no System line and no fire mark. It is how he is played before
 --   the switch opens to everyone.
 --
 -- ── CONTRACT ─────────────────────────────────────────────────────────────────
@@ -180,12 +180,15 @@ begin
   -- WORLD-BOSS (1562-world-boss.sql)
   select * into r from public.hr_world_boss_rule x where x.id;
   if not found or p_at is null or not public.hr_feature_on(r.switch_id, p_user) then return; end if;
-  select x.starts, x.ends into w from public.hr_live_event_windows(r.event_id, p_at, p_at + interval '1 millisecond') x order by x.starts desc limit 1;
-  if found and w.starts <= p_at then starts := w.starts; ends := w.ends; rehearsal := false; return next; return; end if;
-  if exists (select 1 from public.hr_feature_switches f where f.switch_id = r.switch_id and f.scope = 'everyone') then return; end if;
+  if exists (select 1 from public.hr_feature_switches f where f.switch_id = r.switch_id and f.scope = 'everyone') then
+    select x.starts, x.ends into w from public.hr_live_event_windows(r.event_id, p_at, p_at + interval '1 millisecond') x order by x.starts desc limit 1;
+    if found and w.starts <= p_at then starts := w.starts; ends := w.ends; rehearsal := false; return next; end if;
+    return;
+  end if;
+  -- any narrower scope is a rehearsal whatever the calendar says, so no named account is paid by an event the others cannot join
   v_day := date_trunc('day', p_at at time zone 'UTC') at time zone 'UTC';
   starts := v_day; rehearsal := true;
-  ends := least(v_day + interval '1 day', (select min(x.starts) from public.hr_live_event_windows(r.event_id, p_at, v_day + interval '1 day') x where x.starts > p_at));
+  ends := v_day + interval '1 day';
   return next;
 end $fn$;
 
@@ -275,10 +278,10 @@ begin
     v_home := v_home + 1;
   end loop;
   -- (2) THE OPEN WINDOW HAS ITS ROW, sized when he stands
-  if v_scope <> 'off' then
+  if v_scope = 'everyone' then
     for w in select x.starts, x.ends from public.hr_live_event_windows(r.event_id, now(), now() + interval '1 millisecond') x where x.starts <= now() loop
       perform public.hr_world_boss_open(w.starts, w.ends, false);
-      update public.hr_world_boss_windows x set everyone = true where x.window_start = w.starts and not x.everyone and v_scope = 'everyone';
+      update public.hr_world_boss_windows x set everyone = true where x.window_start = w.starts and not x.everyone;
     end loop;
   end if;
   -- (3) THE POOLS: every window open now or ended within the day (a closed hunt's last settle lands after the end)
@@ -673,8 +676,9 @@ begin
     select count(*) into v_n from public.player_ledger where user_id = c_a and intent = 'world_boss_claim';
     if v_n <> 3 then raise exception 'world-boss §6(f): % journal rows, want 3', v_n; end if;
     if public.hr_perks_of(c_a, 0)->'worldBossBuff' is distinct from 'true'::jsonb or public.hr_perks_of(c_b, 0) ? 'worldBossBuff' then raise exception 'world-boss §6(f): the damage mark is not on the account that earned it alone'; end if;
-    -- (g)
+    -- (g) a named account rehearses inside his calendar window as outside it
     update public.hr_feature_switches set scope = 'accounts', accounts = array[c_b] where switch_id = r.switch_id;
+    if (select x.rehearsal from public.hr_world_boss_window(c_b, now()) x) is distinct from true then raise exception 'world-boss §6(g): a named account is in the event the others cannot join'; end if;
     update public.hr_live_events set first_at = now() + interval '20 days' where event_id = r.event_id;
     delete from public.hr_world_boss_windows where window_start > v_start - interval '60 days';
     v := jsonb_build_array(jsonb_build_object('user', c_b, 'slot', 0, 'delta', jsonb_build_object('journal', jsonb_build_object('meta', jsonb_build_object('kills', 150)))));

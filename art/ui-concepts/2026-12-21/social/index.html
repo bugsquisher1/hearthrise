@@ -11,6 +11,8 @@ Rules are the live game's (v0.3.35), read from:
   Friends   src/shell/windows/friends.js, block-list.js, inspect.js · src/social/friends.js, friend-link.js · src/data/social-menu.js
 NOT ON THE SERVER TODAY (the design needs them):
   - a player's name on a party seat. The live party names the hero only; the banner takes the name from the friends list when that player is a friend.
+  - friends: last online (social_presence.seen_at is stored but not sent), favorites, personal notes, the friend's clan on the row, the friend's four
+    heroes, and a friend's hero's stamina while it is not low. Online, hunting ground and the profile (hr_inspect, by hero) exist today.
   - which heroes join from an invite. The server picks at Join (bringOrder); the letter shows the likely answer.
   - a clan's colors (they follow the tag here), the outfits of the three best on a leaderboard, and the reset timer on Gold Given.
 -->
@@ -41,40 +43,43 @@ body.fix{overflow:auto}
 #camp{position:relative;width:800px;height:214px;margin-top:8px;flex:none;box-shadow:0 0 0 2px #050607,inset 0 0 0 1px #3d434b;overflow:hidden}
 #camp>canvas{position:absolute;image-rendering:pixelated;pointer-events:none}
 #camp .hot{position:absolute;top:0;bottom:0;width:200px;cursor:pointer;z-index:4}
-#camp .hero{z-index:3}
+#camp .hero{z-index:3}#camp .ghot{position:absolute;left:146px;top:52px;width:76px;height:128px;z-index:5}
 #camp .hero.dim{filter:brightness(.42) saturate(.5)}
 #camp .hero.ghost{filter:brightness(0);opacity:.55}
 #camp .hot.on::after,#camp .hot:hover::after{content:'';position:absolute;left:50%;bottom:6px;width:12px;height:6px;margin-left:-6px;background:#e08a3e;clip-path:polygon(50% 0,100% 100%,0 100%)}
 #camp .hot:not(.on):hover::after{background:#b59658}
 .ban{position:absolute;top:0;height:50px;z-index:2;image-rendering:pixelated}
 .ban canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.ban span img{width:26px;height:18px;margin:-3px 9px 0 0;vertical-align:middle;image-rendering:pixelated}
 .ban span{position:absolute;left:0;right:0;top:13px;text-align:center;font:700 14px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#f4e8c8;text-shadow:0 1px 0 #000,1px 0 0 rgba(0,0,0,.6),-1px 0 0 rgba(0,0,0,.6)}
 /* ── a seat's nameplate, under its hero ── */
-#seats{display:grid;grid-template-columns:repeat(4,200px);height:126px;flex:none}
+#seats{display:grid;grid-template-columns:repeat(4,200px);height:142px;flex:none}
 .seat{position:relative;padding:8px 10px 0;border-left:1px solid #24272c;min-width:0}
 .seat:first-child{border-left:0}
 .seat.on{background:linear-gradient(#201d19,transparent 80%)}
 .seat .nm{display:flex;align-items:center;gap:6px;height:20px;font:700 15px/20px Cinzel,serif;letter-spacing:.02em;color:#efe6cf;white-space:nowrap}
 .seat .nm img{width:18px;height:14px;image-rendering:pixelated;margin-top:-2px}
 .seat .nm .lv{margin-left:auto;font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf}.seat .nm .lv i{font-style:normal;font-weight:500;color:#b4ad9d;margin-right:4px}
+.askq{color:#efe6cf!important;font-weight:700!important}
+#tip .txt{font:500 14px/18px 'Alegreya Sans',sans-serif;color:#cbc3b2;padding:1px 0 3px;max-width:252px}
 .seat .rl{display:flex;justify-content:space-between;font:500 13px/18px 'Alegreya Sans',sans-serif;color:#b4ad9d;margin-bottom:4px;white-space:nowrap}
 .seat .rl b{font-weight:500;color:#cbc3b2}.seat .rl b.warn{font-weight:700}.seat .rl b.live{color:#e08a3e;font-weight:700}
 .seat .hk-bar{height:14px;margin-bottom:3px}.seat .hk-bar *{font-size:12px}.seat .hk-bar.mp{height:14px}
-.seat .ac{display:flex;gap:6px;align-items:center;height:28px;margin-top:3px}
+.seat .rl.st{margin:3px 0 0}.seat .ac{display:flex;gap:6px;align-items:center;height:28px;margin-top:1px}
 .seat .ac .pbtn{font-size:12px;line-height:12px;padding:0 5px 1px;border-width:6px}
 .seat .ask{font:700 13px 'Alegreya Sans',sans-serif;color:#d98a78;white-space:nowrap}
 .seat .tag{font:700 12px/16px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#e3c77e;white-space:nowrap}
 .seat.empty .nm{color:#8f8676}
 .seat .ac.q{visibility:hidden}.seat:hover .ac.q,.seat.on .ac.q{visibility:visible}
 /* ── settings and guide ── */
-#low{display:grid;grid-template-columns:376px 1fr;gap:0 24px;padding-top:10px;flex:1;min-height:0}
+#low{display:grid;grid-template-columns:336px 1fr;gap:0 24px;padding-top:10px;flex:1;min-height:0}
 .set{display:flex;align-items:center;justify-content:space-between;height:34px;font:500 14px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}
 .set b{color:#efe6cf}.set .seg{display:flex;gap:4px;align-items:center}
 .set .pbtn{font-size:12px;line-height:14px;padding:0 5px 1px}
 .ro .pbtn{pointer-events:none}.ro .pbtn:not(.sel){border-image-source:var(--b-off);color:#6f6a61}
 .gd{display:grid;grid-template-columns:44px 1fr auto;gap:0 10px;align-items:center;height:50px}
 .gd .t{font:700 14px/18px 'Alegreya Sans',sans-serif;color:#efe6cf}.gd .s{font:500 13px/17px 'Alegreya Sans',sans-serif;color:#b4ad9d}
-.gd .s .gold{font-weight:700}
+.gd .s{white-space:nowrap}.gd .s .gold{font-weight:700}
 .pips{display:inline-flex;gap:3px;margin-left:8px;vertical-align:1px}.pips i{width:8px;height:8px;background:#050607;box-shadow:inset 0 0 0 2px #3d434b}.pips i.on{box-shadow:inset 0 0 0 2px #b59658;background:#e08a3e}
 .gd .pbtn{font-size:12px;line-height:14px;padding:0 6px 1px}
 /* ── invites ── */
@@ -96,7 +101,7 @@ body.fix{overflow:auto}
 .row2 b{color:#efe6cf}
 .quiet{color:#948d80;font:500 14px 'Alegreya Sans',sans-serif;padding:8px 0}
 /* ── friends ── */
-#fr{display:grid;grid-template-columns:372px 244px;gap:0 24px;flex:1;min-height:0;padding-top:10px}
+#fr{display:grid;grid-template-columns:310px 1fr;gap:0 18px;flex:1;min-height:0;padding-top:10px}
 #fl{position:relative;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#3a3d44 transparent;padding-right:4px}
 .fh{display:flex;align-items:center;height:26px;padding-left:56px;background:var(--post) 6px 0/8px 8px repeat-y}
 .fh .sec{flex:1}
@@ -106,16 +111,23 @@ body.fix{overflow:auto}
 .fr:hover .bx{background:#1b1e22}
 .fr.on .bx{background:linear-gradient(90deg,#2a221a,#1b1c1e 70%);box-shadow:inset 2px 0 0 #e08a3e}
 .fr .n{font:700 15px/18px 'Alegreya Sans',sans-serif;color:#efe6cf}.fr.dk .n{color:#a39b8a}
+.fr .n i{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#c9ab6e;margin-left:8px}
 .fr .d{font:500 13px/16px 'Alegreya Sans',sans-serif;color:#b4ad9d}
-.fr .tg{margin-left:auto;font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#c9ab6e;white-space:nowrap}
+.fr .tg{position:absolute;right:10px;top:4px;font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#c9ab6e;white-space:nowrap}
 .fr .acts{margin-left:auto;display:flex;gap:6px}
 .fr .pbtn{font-size:12px;line-height:14px;padding:0 6px 1px}
-#who{position:relative;display:flex;flex-direction:column}
-#who .nic{position:relative;height:266px;margin:0 auto;width:200px;flex:none}
-#who .nic canvas,#who .nic img{position:absolute;image-rendering:pixelated}
-#who .nic .hn{position:absolute;left:0;right:0;top:34px;text-align:center;font:700 19px Cinzel,serif;color:#efe6cf;text-shadow:0 2px 0 #000;z-index:4}
-#who .nic .ht{position:absolute;left:0;right:0;top:57px;text-align:center;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#c9ab6e;text-shadow:0 1px 0 #000;z-index:4}
-#who .dim{filter:brightness(.5) saturate(.45)}
+#who{position:relative;display:grid;grid-template-columns:200px 236px;gap:0 16px;align-content:start}
+.pl{display:flex;flex-direction:column;height:438px}.pl .act{margin-top:auto!important}
+.pn{display:flex;align-items:center;gap:10px;height:30px;font:700 21px/30px Cinzel,serif;color:#efe6cf}.pn img,.star{width:18px;height:18px;image-rendering:pixelated;cursor:pointer;flex:none}.star{margin:0 8px 0 2px}.star:hover,.pn img:hover{filter:brightness(1.4)}
+.four{display:grid;grid-template-columns:repeat(4,44px);gap:0 8px;height:50px}.four .slot{position:relative;cursor:pointer}.four .slot .icon{display:none}.four .cur{box-shadow:0 0 0 2px #e08a3e}.four .inp{position:absolute;right:3px;top:3px;width:8px;height:8px;background:#e08a3e;box-shadow:0 0 0 2px #050607}
+.memo{position:relative;width:236px;height:88px;margin-top:4px}.memo canvas{position:absolute;inset:0;width:236px;height:116px;clip-path:inset(0 0 28px 0);image-rendering:pixelated}.memo textarea{position:absolute;inset:12px 14px 8px;width:auto;width:208px;height:66px;resize:none;border:0;outline:0;background:none;color:#3a2a1c;font:500 14px/18px 'Alegreya Sans',sans-serif}.memo textarea::placeholder{color:#7a6545}
+#pf{display:grid;grid-template-columns:200px 176px 1fr;gap:0 22px;padding-top:6px}#pf .face,#who .face{position:absolute;image-rendering:pixelated}
+.eqr{display:flex;gap:10px;align-items:center;height:48px}.eqr .d{font:500 12px/15px 'Alegreya Sans',sans-serif;color:#a39b8a}.eqr .n{font:700 14px/18px 'Alegreya Sans',sans-serif;color:#efe6cf}
+#wins .nic{position:relative;height:266px;margin:0 auto;width:200px;flex:none}
+#wins .nic canvas,#wins .nic img{position:absolute;image-rendering:pixelated}
+#wins .nic .hn{position:absolute;left:0;right:0;top:34px;text-align:center;font:700 19px Cinzel,serif;color:#efe6cf;text-shadow:0 2px 0 #000;z-index:4}
+#wins .nic .ht{position:absolute;left:0;right:0;top:57px;text-align:center;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:#c9ab6e;text-shadow:0 1px 0 #000;z-index:4}
+#who .dim,#pf .dim{filter:brightness(.5) saturate(.45)}
 #who .stat{padding:0}
 #who .act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 #who .act .pbtn{text-align:center;padding:0 2px 2px}
@@ -211,31 +223,41 @@ const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 /* ══ people ══ */
 const P=(o)=>o;
 const HERO={
- Aldric:{role:'Melee',sh:'berserker',col:{head:15,body:5,feet:3},lv:28,hp:[1820,1820],mp:[300,300],own:1},
- Brannoc:{role:'Tank',sh:'knight',col:{head:6,body:5},lv:29,hp:[2300,2300],mp:[180,180],own:1},
- Maela:{role:'Healer',sh:'dawnward',col:{body:8},lv:27,hp:[900,900],mp:[520,520],own:1},
- Tamsin:{role:'Ranger',sh:'sweeps_coat',col:{head:0,body:0,feet:3},lv:28,hp:[1120,1120],mp:[150,150],own:1},
- Hale:{role:'Tank',sh:'knight',col:{head:8,body:12,legs:1},lv:30,hp:[2410,2410],mp:[190,190],by:'Wren'},
- Osric:{role:'Healer',sh:'druid',lv:29,hp:[980,980],mp:[610,610],by:'Wren'},
- Yeva:{role:'Ranger',sh:'ranger',lv:31,hp:[1240,1240],mp:[160,160],by:'Rook'},
- Wren:{role:'Melee',sh:'berserker',col:{head:1,body:10,feet:0},lv:30,by:'Wren',title:'Wolfslayer'},
- Rook:{role:'Mage',sh:'sorcerer',lv:31,by:'Rook'},
- Ysolde:{role:'Healer',sh:'witch',lv:44,by:'Ysolde'},Corin:{role:'Tank',sh:'knight',col:{head:13,body:13},lv:19,by:'Corin'},
- Bramwell:{role:'Melee',sh:'brute',lv:52,by:'Bramwell',title:'Ratcatcher'},Tilda:{role:'Ranger',sh:'ranger',lv:12,by:'Tilda'},Marrec:{role:'Mage',sh:'sorcerer',lv:23,by:'Marrec'}};
+ Aldric:{role:'Melee',sh:'berserker',col:{head:15,body:5,feet:3},lv:28,hp:[1820,1820],mp:[300,300],own:1,st:412},
+ Brannoc:{role:'Tank',sh:'knight',col:{head:6,body:5},lv:29,hp:[2300,2300],mp:[180,180],own:1,st:388},
+ Maela:{role:'Healer',sh:'dawnward',col:{body:8},lv:27,hp:[900,900],mp:[520,520],own:1,st:455},
+ Tamsin:{role:'Ranger',sh:'sweeps_coat',col:{head:0,body:0,feet:3},lv:28,hp:[1120,1120],mp:[150,150],own:1,st:600}};
+/* ACCOUNTS. One player, four heroes. The first is the hero that player is on: the friends list, chat and the party's cloth all carry its name,
+   as hr_social_person does. `by` ties every hero to its player, so both windows read the same person. */
+const KNIGHT=(a,b,l)=>['Tank','knight',{head:a,body:b,...(l!=null?{legs:l}:{})}],BERS=(a,b,f)=>['Melee','berserker',{head:a,body:b,feet:f}],DAWN=b=>['Healer','dawnward',{body:b}],SWEEP=(a,b)=>['Ranger','sweeps_coat',{head:a,body:b,feet:3}],MAGE=['Mage','sorcerer'],WITCH=['Mage','witch'],DRUID=['Healer','druid'],RANGER=['Ranger','ranger'],BRUTE=['Melee','brute'];
+const ACC={
+ Wren:{clan:'EMB',h:[['Wren',30,KNIGHT(8,12,1),'Wolfslayer'],['Osric',29,DRUID],['Hale',28,BERS(1,10,0)],['Bryn',26,RANGER]]},
+ Rook:{clan:'EMB',h:[['Rook',31,MAGE],['Yeva',31,RANGER],['Dain',30,KNIGHT(5,9)],['Isla',29,DAWN(4)]]},
+ Ysolde:{clan:'EMB',h:[['Ysolde',44,DRUID],['Kestrel',45,SWEEP(11,10)],['Torvald',44,KNIGHT(2,13)],['Marta',43,BRUTE]]},
+ Bramwell:{clan:'EMB',h:[['Bramwell',52,BRUTE,'Ratcatcher'],['Hobart',51,KNIGHT(13,3)],['Lettice',50,DAWN(6)],['Fitch',52,RANGER]]},
+ Corin:{clan:null,h:[['Corin',19,KNIGHT(13,13)],['Mabel',18,DAWN(12)],['Joss',19,BRUTE],['Pim',17,SWEEP(3,9)]]},
+ Tilda:{clan:'LRW',h:[['Tilda',12,RANGER],['Bert',11,BRUTE],['Nan',12,DRUID],['Oslo',10,KNIGHT(15,6)]]},
+ Marrec:{clan:null,h:[['Marrec',23,MAGE],['Selby',22,BERS(3,11,2)],['Greta',23,DAWN(5)],['Rowan',21,RANGER]]},
+ Edda:{clan:null,h:[['Edda',21,WITCH],['Lorn',20,KNIGHT(4,2)],['Tess',21,DRUID],['Wat',19,BRUTE]]},
+ Garrick:{clan:'SALT',h:[['Garrick',24,KNIGHT(4,9)],['Ada',23,WITCH],['Finn',24,SWEEP(6,5)],['Una',22,DAWN(11)]]}};
+for(const by in ACC)for(const [n,lv,[role,sh,col],title] of ACC[by].h)HERO[n]={role,sh,col,lv,by,title,st:240+(n.length*lv*7)%360,hp:[(role==='Tank'?80:role==='Healer'||role==='Mage'?31:52)*lv,0],mp:[(role==='Mage'?26:role==='Healer'?20:6)*lv,0]};
+for(const n in HERO)if(!HERO[n].own){HERO[n].hp[1]=HERO[n].hp[0];HERO[n].mp[1]=HERO[n].mp[0]}
+const CLANOF={EMB:'Emberwatch',LRW:'The Lantern Row',SALT:'Saltmarsh Company'},accOf=n=>ACC[HERO[n]&&HERO[n].by]||null;
 const OWN=['Aldric','Brannoc','Maela','Tamsin'];
-const FR0=[['Wren',1,'Hunting','Wickstead'],['Rook',1,'In Town'],['Ysolde',1,'Hunting','Bellstone Cut'],['Bramwell',0],['Corin',0],['Tilda',0],['Marrec',0]];
+const TOWN='Havora',FR0=[['Wren',1,'Wickstead'],['Rook',1,null],['Ysolde',1,'Bellstone Cut'],['Bramwell',0,'2h ago'],['Corin',0,'1d ago'],['Tilda',0,'6d ago'],['Marrec',0,'3w ago']];
+let favs=new Set(['Ysolde','Bramwell']),memo={Wren:'Tanks for groups most evenings. Prefers Wickstead.',Bramwell:'Owes 40 Pitch Knots.'};
 const isOwn=n=>OWN.includes(n),ownerOf=n=>isOwn(n)?'me':HERO[n].by;
 let PT={},wins=[],tabP='party',tabF='friends',friend='Wren',ask=null,sheets={},masks={},MENU=null;
-const GPRICE=6480; // stand-in; the server's quote
+const GFEE=[6480,9720,14580,21870]; // first is a stand-in for the server's quote; each further share costs half as much again (GUIDE_TERMS)
 const base=o=>Object.assign({seats:[...OWN],me:'Aldric',sel:null,lead:'Aldric',pinned:false,together:false,hold:null,out:[],hunt:null,last:'Mosslight Glade',st:{},guide:{id:null,n:0,paid:{}},say:null},o);
 const SCEN={own:()=>base({}),
- friends:()=>base({seats:['Aldric','Hale','Yeva','Maela'],last:'Mosslight Glade'}),
- member:()=>base({seats:['Hale','Osric','Aldric','Maela'],lead:'Hale',st:{Osric:'offline'},guide:{id:'tracker',n:2,paid:{Hale:2}}}),
- hunt:()=>base({seats:['Aldric','Brannoc','Hale','Osric'],hunt:'Mosslight Glade',st:{Hale:'eat',Osric:'low',Brannoc:'fell'},guide:{id:'tracker',n:3,paid:{Aldric:2,Hale:1},out:1}}),
+ friends:()=>base({seats:['Aldric','Wren','Rook','Maela'],last:'Mosslight Glade'}),
+ member:()=>base({seats:['Wren','Osric','Aldric','Maela'],lead:'Wren',guide:{id:'drillmaster',n:2,paid:{Wren:2}}}),
+ hunt:()=>base({seats:['Aldric','Brannoc','Wren','Osric'],hunt:'Mosslight Glade',st:{Wren:'eat',Osric:'low',Brannoc:'fell'},guide:{id:'tracker',n:3,paid:{Aldric:2,Wren:1},out:1}}),
  new:()=>base({seats:['Aldric'],fresh:true,last:null})};
 let friends=[],inbox=[],sent=[],blocked=[],mail=[],hidden=false,copied=false,sayF=null;
-function people(k){friends=k==='none'?[]:FR0.map(f=>({n:f[0],on:!!f[1],do:f[2],at:f[3]}));inbox=k==='none'?[]:['Edda','Garrick'];sent=k==='none'?[]:['Lowen'];blocked=k==='none'?[]:['Grubb'];friend=friends[0]&&friends[0].n}
-const MAIL=[{by:'Wren',from:'Hale',last:'Wickstead',lv:'8–18'},{by:'Rook',from:'Yeva',last:'Mosslight Glade',lv:'16–31'}];
+function people(k){friends=k==='none'?[]:FR0.map(f=>({n:f[0],on:!!f[1],at:f[1]?f[2]:null,seen:f[1]?null:f[2]}));inbox=k==='none'?[]:['Edda','Garrick'];sent=k==='none'?[]:['Lowen'];blocked=k==='none'?[]:['Grubb'];friend=friends[0]&&friends[0].n}
+const MAIL=[{by:'Wren',last:'Wickstead',lv:'8–18'},{by:'Rook',last:'Mosslight Glade',lv:'16–31'}];
 /* ══ script-drawn pieces: concept placeholders for drawn art ══ */
 const map=(rows,pal)=>px(rows[0].length,rows.length,r=>rows.forEach((q,y)=>[...q].forEach((c,x)=>{if(pal[c])r(x,y,1,1,pal[c])})));
 const PAL={k:'#050607',b:'#b59658',B:'#e6c986',d:'#6b5632',D:'#4a3b24',s:'#7d8692',t:'#3d434b',g:'#20252b',O:'#c8662e',o:'#e08a3e',y:'#f6b45a',W:'#ffe9b8',u:'#15181c',v:'#1d2228'};
@@ -243,6 +265,7 @@ const ART2={};
 function pieces(){
  ART2.crown=map(['k..kk..k.','BkkBBkkBk','BBkBbkBBk','kBBbbBBk.','kbbbbbbk.','.kddddk..','..kkkk...'].map(r=>r.padEnd(9,'.')),PAL);
  const cell=g=>px(11,11,r=>{r(0,0,11,11,'#050607');r(1,1,9,9,'#5e4a2c');r(1,1,9,1,'#8f7445');r(2,2,7,7,'#15181c');r(2,2,7,1,'#0b0c0e');g(r,'#d8b46c')});
+ ART2.stitch=crownStitch();ART2.star=on=>on?ART2.star1:ART2.star0;for(const on of [0,1])ART2['star'+on]=map(['....k....','...kBk...','kkkkBkkkk','kBBBBBbbk','.kbBBbdk.','..kBbbk..','.kBbkbdk.','.kbkkkdk.','.kk...kk.'],on?PAL:{k:'#4a505a',B:'#15181c',b:'#15181c',d:'#15181c'});
  ART2.more=cell((r,c)=>{r(3,5,1,1,c);r(5,5,1,1,c);r(7,5,1,1,c)});
  // the lantern post in the friends list: iron upright, one bracket and one lantern a friend
  ART2.post=px(4,4,r=>{r(0,0,4,4,'#050607');r(1,0,1,4,'#4a505a');r(2,0,1,4,'#2a2f36')});
@@ -319,7 +342,7 @@ function frame(n,dir,f){const h=HERO[n],key=n+dir+f;if(FC2[key])return FC2[key];
   for(let i=0;i<M.length;i+=4){if(M[i+3]<128)continue;for(const k in KEYS){if(h.col[k]==null)continue;const q=KEYS[k];if(Math.abs(M[i]-q[0])+Math.abs(M[i+1]-q[1])+Math.abs(M[i+2]-q[2])<60){const o=dyeRow(DYES[h.col[k]],Math.max(D.data[i],D.data[i+1],D.data[i+2]));D.data[i]=o[0];D.data[i+1]=o[1];D.data[i+2]=o[2]}}}x.putImageData(D,0,0)}
  return FC2[key]=c}
 const LIT={};
-function figure(n,dir,scale,still,glow){const c=el('canvas','hero'),sh=sheets[HERO[n].sh];c.width=c.height=sh.fw;c.style.width=c.style.height=sh.fw*scale+'px';const x=c.getContext('2d'),go=f=>{x.clearRect(0,0,sh.fw,sh.fh);let im=frame(n,dir,f);if(glow){f=f%4;const k=n+dir+f+glow;im=LIT[k]||(LIT[k]=firelit(im,glow>0?1:-1,Math.abs(glow)))}x.drawImage(im,0,0)};go(0);if(!still){const off=Math.floor(Math.random()*4);TICK.push(t=>{if(t%3===0)go((t/3+off)|0)})}return c}
+function figure(n,dir,scale,still,glow){const FL=[1,.8,1.15,.9,1.1,.75];const c=el('canvas','hero'),sh=sheets[HERO[n].sh];c.width=c.height=sh.fw;c.style.width=c.style.height=sh.fw*scale+'px';const x=c.getContext('2d'),go=f=>{x.clearRect(0,0,sh.fw,sh.fh);let im=frame(n,dir,f);if(glow){const g=glow*FL[f%6];f=f%4;const k=n+dir+f+g.toFixed(2);im=LIT[k]||(LIT[k]=firelit(frame(n,dir,f),g>0?1:-1,Math.abs(g)))}x.drawImage(im,0,0)};go(0);if(!still){const off=Math.floor(Math.random()*4);TICK.push(t=>{if(t%3===0)go((t/3+off)|0)})}return c}
 function face(n,px2){const c=el('canvas','face');c.width=c.height=16;const f=frame(n,'s',0),d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let top=0;s:for(let y=0;y<f.height;y++)for(let x=20;x<44;x++)if(d[(y*f.width+x)*4+3]>40){top=y;break s}c.getContext('2d').drawImage(f,24,Math.max(0,top-1),16,16,0,0,16,16);c.style.cssText=`left:6px;top:6px;width:${px2}px;height:${px2}px`;return c}
 let TICK=[],T=0;setInterval(()=>{T++;TICK.forEach(f=>f(T))},95);
 /* parchment and wax, the Hunts chart's recipe */
@@ -328,7 +351,7 @@ function parchment(w,h,wax){const c=el('canvas');c.width=w;c.height=h;const x=c.
  for(let y=1;y<h-1;y++){const X=L[y],W=w-L[y]-R[y];r(X,y,W,1,'#4a3520');r(X+1,y,W-2,1,'#a98f60');r(X+2,y,W-4,1,'#c1aa7c');r(X+4,y,W-8,1,'#cdb88d')}
  r(3,0,w-6,1,'#4a3520');r(3,1,w-6,1,'#a98f60');r(3,h-2,w-6,1,'#a98f60');r(3,h-1,w-6,1,'#4a3520');
  for(let i=0;i<w*h*.035;i++)r(5+Math.floor(rd()*(w-10)),3+Math.floor(rd()*(h-6)),rd()<.3?2:1,1,rd()<.5?'#c4ae81':'#d5c299');
- const cx=w-22,cy=22;for(const [q,k] of [[11,'#3a0f0c'],[10,'#7a1f1c'],[8,'#5a1613'],[7,'#8c2a24']])for(let y=-q;y<=q;y++){const W=Math.round(Math.sqrt(q*q-y*y));r(cx-W+(k==='#3a0f0c'&&y%5===0?-1:0),cy+y,W*2,1,k)}
+ if(!wax)return c;const cx=w-22,cy=22;for(const [q,k] of [[11,'#3a0f0c'],[10,'#7a1f1c'],[8,'#5a1613'],[7,'#8c2a24']])for(let y=-q;y<=q;y++){const W=Math.round(Math.sqrt(q*q-y*y));r(cx-W+(k==='#3a0f0c'&&y%5===0?-1:0),cy+y,W*2,1,k)}
  ['...x...','...x...','..xxx..','.xx.xx.','.x.x.x.','.xx.xx.','..xxx..'].forEach((q,j)=>[...q].forEach((k,i)=>{if(k==='x')r(cx-4+i,cy-4+j,1,1,'#3f100d')}));return c}
 /* the arch of the Character screen */
 function niche(w,h,warm){const arch=34,rim=6,c=el('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),rd=rng(411);const in_=(X,Y)=>{const iw=w/2-rim,dx=Math.abs(X+.5-w/2);if(dx>iw)return false;if(Y>=arch)return true;const q=dx/iw;return (arch-Y)<=(arch-rim)*Math.sqrt(1-q*q)},out=(X,Y)=>{const dx=Math.abs(X+.5-w/2)/(w/2);return Y>=arch||(arch-Y)<=arch*Math.sqrt(Math.max(0,1-dx*dx))};
@@ -348,53 +371,77 @@ const say=(t,c)=>{PT.say=[t,c];clearTimeout(say.t);say.t=setTimeout(()=>{PT.say=
 const sayFr=(t,c)=>{sayF=[t,c];clearTimeout(sayFr.t);sayFr.t=setTimeout(()=>{sayF=null;const n=$('sayF');if(n)n.textContent=''},6000)};
 function invite(n){n=cap((n||'').trim());const both=(t,c)=>{say(t,c);sayFr(t,c)};if(n.length<2)return both('Enter a player name.','bad');
  if(PT.seats.includes(n)||PT.seats.some(s=>ownerOf(s)===n))return both(n+' is already in the party.','bad');if(PT.out.some(o=>o.n===n))return both(n+' is already invited.','bad');
- if(isOwn(n)){if(PT.seats.length>=4)return both('Party full.','bad');PT.seats.push(n);return both(n+' joined the party.','good')}
- const r=room();if(r.full&&!r.can)return both('Party full.','bad');if(r.full&&PT.hunt)return both('Party full while hunting. Return to town first.','bad');
- PT.out.push({n,room:r.names});both('Invite sent to '+n+'.','good')}
-function accept(){const o=PT.out.shift();if(!o){say('No invite is out.','bad');return}const f={Wren:['Hale','Osric'],Rook:['Yeva']}[o.n]||[o.n];if(!HERO[f[0]])HERO[f[0]]={role:'Melee',sh:'brute',lv:26,hp:[1500,1500],mp:[120,120],by:o.n};f.forEach(n=>{if(!HERO[n].hp){HERO[n].hp=[1500,1500];HERO[n].mp=[200,200]}});
- PT.seats=PT.seats.filter(n=>!o.room.includes(n));const free=4-PT.seats.length;PT.seats.push(...f.slice(0,free));say(o.n+' joined'+(o.room.length?'. '+o.room.join(' and ')+' left to make room.':'.'),'good')}
-const COME={Wren:{seats:['Hale','Osric','Aldric','Maela'],lead:'Hale'},Rook:{seats:['Yeva','Rook','Aldric','Maela'],lead:'Yeva'}};
-function join(m){mail=mail.filter(x=>x!==m);PT=base({...COME[m.by],last:m.last});HERO.Rook.hp=[860,860];HERO.Rook.mp=[640,640];tabP='party';say('Joined with Aldric and Maela.','good')}
+ if(isOwn(n)){if(PT.seats.length>=4)return both('The party is full.','bad');PT.seats.push(n);return both(n+' has joined the party.','good')}
+ const r=room();if(r.full&&!r.can)return both('The party is full.','bad');if(r.full&&PT.hunt)return both('No open slot during the hunt.','bad');
+ PT.out.push({n,room:r.names});both('Invitation sent to '+n+'.','good')}
+function accept(){const o=PT.out.shift();if(!o){say('No invitation has been sent.','bad');return}const f=(ACC[o.n]?ACC[o.n].h.map(x=>x[0]):[o.n]);if(!HERO[f[0]])HERO[f[0]]={role:'Melee',sh:'brute',lv:26,hp:[1500,1500],mp:[120,120],by:o.n};f.forEach(n=>{if(!HERO[n].hp){HERO[n].hp=[1500,1500];HERO[n].mp=[200,200]}});
+ PT.seats=PT.seats.filter(n=>!o.room.includes(n));const free=Math.min(4-PT.seats.length,Math.floor(4/(users().length+1)));PT.seats.push(...f.slice(0,Math.max(1,free)));say(o.n+' has joined the party.'+(o.room.length?' '+o.room.join(' and ')+' left to make room.':''),'good')}
+const COME={Wren:{seats:['Wren','Osric','Aldric','Maela'],lead:'Wren'},Rook:{seats:['Rook','Yeva','Aldric','Maela'],lead:'Rook'}};
+function join(m){mail=mail.filter(x=>x!==m);PT=base({...COME[m.by],last:m.last});tabP='party';say('Aldric and Maela joined '+m.by+"'s party.",'good')}
 /* asks once, then acts */
-const armed=k=>ask===k;function twice(k,fn){if(armed(k)){ask=null;fn();render();return}ask=k;clearTimeout(twice.t);twice.t=setTimeout(()=>{if(ask===k){ask=null;render()}},8000);render()}
+let ASK=null;const armed=k=>ask===k;
+/* every costly or final press asks once: the question names what happens, the button names the act */
+function twice(k,w,q,verb,fn){ask=k;ASK={k,w,q,verb,fn};render()}
+function askBar(w){if(!ask||!ASK||ASK.k!==ask||ASK.w!==w)return null;const a=ASK;return [el('span','say askq',a.q),el('span','sp'),HK.btn('Cancel',{on:()=>{ask=null;render()}}),HK.btn(a.verb,{sel:true,on:()=>{ask=null;a.fn();render()}})]}
+const TX=t=>`<div class="txt">${t}</div>`;
+const time=m=>m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+'m';
+const doing=f=>f.on?(f.at?'Hunting in '+f.at:'In '+TOWN):'Last online '+f.seen;
 /* ══ the player menu (src/data/social-menu.js), one menu everywhere ══ */
-function menu(e,n){e.preventDefault();e.stopPropagation();closeMenu();const p=el('div','popl hk hk-panel'),own=isOwn(n),f=friends.find(x=>x.n===n||x.n===(HERO[n]&&HERO[n].by)),inP=PT.seats.includes(n)||PT.seats.some(s=>ownerOf(s)===n),bl=blocked.includes(n),k='menu:'+n;
+function menu(e,n){e.preventDefault();e.stopPropagation();closeMenu();const p=el('div','popl hk hk-panel'),own=isOwn(n),f=friends.find(x=>x.n===n||x.n===(HERO[n]&&HERO[n].by)),inP=PT.seats.includes(n)||PT.seats.some(s=>ownerOf(s)===n),bl=blocked.includes(n);
  const o=(t,fn,c,why)=>{const r=el('div','o'+(c?' '+c:''),t+(why?`<i>${why}</i>`:''));r.onclick=ev=>{ev.stopPropagation();fn()};p.appendChild(r)};const done=fn=>()=>{closeMenu();fn();render()};
+ const sure=(q,verb,fn)=>{p.innerHTML='';p.appendChild(el('div','ph',q));o(verb,done(fn),'red');o('Cancel',closeMenu)};
  p.appendChild(el('div','ph',n));
- if(!own){o('Inspect',done(()=>sayFr('Opens Inspect.')));o('Message',()=>{closeMenu();whisper(n)});if(!f&&!bl)o('Add Friend',done(()=>{sent.push(n);sayFr('Request sent to '+n+'.','good')}))}
+ if(!own&&HERO[n]&&HERO[n].role)o('View Profile',done(()=>profile(n)));
+ if(!own){o('Message',()=>{closeMenu();whisper(n)});if(!f&&!bl)o('Add Friend',done(()=>{sent.push(n);sayFr('Friend request sent to '+n+'.','good')}));if(f)o(favs.has(f.n)?'Remove Favorite':'Add Favorite',done(()=>fav(f.n)))}
  if(!inP&&!bl){const r=room();o('Invite to Party',done(()=>invite(n)),r.full&&!r.can?'no':'',r.full&&!r.can?'Party Full':'')}
- if(PT.seats.includes(n)&&isLead()&&n!==PT.me)o('Remove from Party',done(()=>{ask='kick:'+n;if(!wins.includes('party'))open('party')}),'red');
+ if(PT.seats.includes(n)&&isLead()&&n!==PT.me)o('Remove from Party',done(()=>{if(!wins.includes('party'))open('party');kick(n)}),'red');
  if(own&&PT.seats.includes(n)&&!PT.hunt&&n!==PT.me)o('Leave Party',done(()=>{PT.seats=PT.seats.filter(x=>x!==n);say(n+' left the party.')}),'red');
- if(!own){const two=(id,t,fn)=>{const r=el('div','o red',t);r.onclick=ev=>{ev.stopPropagation();if(r.dataset.a){closeMenu();fn();render()}else{r.dataset.a=1;r.textContent=t+' '+n+'?'}};p.appendChild(r)};
-  if(f)two('rm','Remove Friend',()=>{friends=friends.filter(x=>x!==f);friend=friends[0]&&friends[0].n;sayFr(f.n+' removed.')});
-  if(bl)o('Unblock',done(()=>{blocked=blocked.filter(x=>x!==n)}));else two('bl','Block',()=>{blocked.push(n);friends=friends.filter(x=>x.n!==n);friend=friends[0]&&friends[0].n;sayFr(n+' blocked.')});
-  o('Report',done(()=>sayFr('Opens Report.')))}
+ if(!own){if(f)o('Remove Friend',()=>sure(`Remove ${f.n} from friends?`,'Remove Friend',()=>{friends=friends.filter(x=>x!==f);friend=friends[0]&&friends[0].n;sayFr(f.n+' removed from friends.')}),'red');
+  if(bl)o('Unblock',done(()=>{blocked=blocked.filter(x=>x!==n);sayFr(n+' unblocked.')}));else o('Block',()=>sure(`Block ${n}?`,'Block',()=>{blocked.push(n);friends=friends.filter(x=>x.n!==n);friend=friends[0]&&friends[0].n;sayFr(n+' blocked.')}),'red');
+  o('Report Player',done(()=>sayFr('Opens Report Player.')))}
  place(p,e)}
+const fav=n=>{favs.has(n)?favs.delete(n):favs.add(n)};
+const kick=n=>twice('kick:'+n,'party',`Remove ${n} from the party?`,'Remove',()=>{PT.seats=PT.seats.filter(x=>x!==n);say(n+' was removed from the party.')});
 function place(p,e){const s=$('stage'),b=s.getBoundingClientRect();s.appendChild(p);MENU=p;const x=e.clientX-b.left,y=e.clientY-b.top;p.style.left=Math.min(x,s.clientWidth-p.offsetWidth-8)+'px';p.style.top=Math.min(y,s.clientHeight-p.offsetHeight-8)+'px'}
 function closeMenu(){if(MENU){MENU.remove();MENU=null}}
 addEventListener('click',closeMenu);addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
 function whoToAsk(e){e.stopPropagation();closeMenu();const p=el('div','popl hk hk-panel');const own=OWN.filter(n=>!PT.seats.includes(n)),on=friends.filter(f=>f.on&&!PT.seats.some(s=>ownerOf(s)===f.n));
  const o=(n,i)=>{const r=el('div','o',n+`<i>${i}</i>`);r.onclick=()=>{closeMenu();invite(n);render()};p.appendChild(r)};
- if(!PT.fresh&&own.length){p.appendChild(el('div','ph','Your Heroes'));own.forEach(n=>o(n,HERO[n].role))}if(on.length){p.appendChild(el('div','ph','Friends Online'));on.forEach(f=>o(f.n,f.do))}if(!p.children.length)p.appendChild(el('div','ph','No Friends Online'));place(p,e)}
+ if(!PT.fresh&&own.length){p.appendChild(el('div','ph','Your Heroes'));own.forEach(n=>o(n,HERO[n].role))}if(on.length){p.appendChild(el('div','ph','Friends Online'));on.forEach(f=>o(f.n,f.at||TOWN))}if(!p.children.length)p.appendChild(el('div','ph','No Friends Online'));place(p,e)}
 /* ══ Party ══ */
 function nameField(ph,btn,fn){const w=el('label','swell','<input class="search" maxlength="24">'),i=w.querySelector('input');i.placeholder=ph;const go=()=>{fn(i.value);render()};i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};return [w,HK.btn(btn,{on:go})]}
 function tabs(list,cur,set){const t=el('div','tabs');for(const [k,l,n] of list){const b=el('span','tab'+(k===cur?' on':''),l+(n?`<span class="badge">${n}</span>`:''));b.onclick=()=>{set(k);ask=null;render()};t.appendChild(b)}return t}
-const STATE={offline:['Offline',''],eat:['Eating',''],low:['Stamina 12 m','warn'],fell:['Died','warn'],stam:['Out of Stamina','warn'],away:['Away, Seat Held 7 m','']};
+const STATE={offline:['Offline',''],eat:['Eating','live'],low:['Hunting','live'],fell:['Died','warn'],stam:['Out of Stamina','warn'],away:['Away','']};
 function party(){const nar=1,W=HK.window({title:'Party',w:904,h:664}),k=el('div','col');W.win.dataset.w='party';W.ctl.close.onclick=()=>open('party');W.body.appendChild(k);
- const t=el('div','top');add(t,tabs([['party','Party'],['invites','Invites',mail.length]],tabP,v=>tabP=v),el('span','sp'),...nameField('Player Name','Invite',invite));k.appendChild(t);
+ const t=el('div','top');add(t,tabs([['party','Party'],['invites','Invitations',mail.length]],tabP,v=>tabP=v),el('span','sp'),...nameField('Player Name','Invite',invite));k.appendChild(t);
  if(tabP==='invites')invites(k);else roster(k);
- const f=el('div','foot'),s=el('span','say'+(PT.say&&PT.say[1]?' '+PT.say[1]:''),PT.say?PT.say[0]:'');s.id='sayP';const bon=!PT.say&&tabP==='party'&&PT.seats.length>1&&!PT.fresh?tip(el('span','set','<span>Party Bonus <b>Higher XP and Gold</b></span>'),'Party Bonus',PT.hunt||PT.last,HK.tr('Hunting Depth','Deeper')+HK.tr('XP and Gold','Higher')+HK.rule+HK.tr('Supplies and Fees','Paid by Each Player','sub')):null;if(bon)s.style.display='none';add(f,s,bon,el('span','sp'));
- if(tabP==='party'){const back=PT.hunt&&PT.st[PT.me];
+ const f=el('div','foot'),q=askBar('party');if(q){f.append(...q);k.appendChild(f);return W.win}
+ const s=el('span','say'+(PT.say&&PT.say[1]?' '+PT.say[1]:''),PT.say?PT.say[0]:'');s.id='sayP';
+ const bon=!PT.say&&tabP==='party'&&PT.seats.length>1&&!PT.fresh?tip(el('span','set',`<span>Party Bonus <b class="good">+${PARTY_XP}% Level XP</b></span>`),'Party Bonus','Two or more heroes',HK.tr('Level XP',`+${PARTY_XP}%`,'pos')+HK.tr('Gold','No fixed bonus','sub')+HK.rule+TX('Applies to every kill while 2 or more heroes are alive. Larger parties also reach greater Depth, where kills give more XP and gold.')+HK.tr('Skill XP','Not included','sub')+HK.tr('Burning Tower','Not included','sub')):null;if(bon)s.style.display='none';add(f,s,bon,el('span','sp'));
+ if(tabP==='party'){
   if(PT.seats.length>1||mixed()){
-   if(PT.hunt){const own=PT.seats.filter(n=>isOwn(n)&&hunting(n));if(own.length)f.append(tip(HK.btn(armed('home')?'Confirm Leave Hunt':own.length>1?`Leave Hunt with ${own.length}`:'Leave Hunt',{sel:armed('home'),on:()=>twice('home',()=>{PT.hunt=null;PT.st={};say('Returned to town.')})}),'Leave Hunt','Returning to Town',own.map(n=>HK.tr(n,HERO[n].role,'sub')).join('')))}
-   const lv=HK.btn(armed('leave')?'Confirm Leave':'Leave Party',{sel:armed('leave'),on:()=>twice('leave',()=>{const had=PT.seats.filter(isOwn);PT=base({seats:mixed()?had:[PT.me],lead:PT.me});say('Left the party.')})});const di=isLead()?HK.btn(armed('disband')?'Confirm Disband':'Disband',{sel:armed('disband'),on:()=>twice('disband',()=>{PT=base({seats:[PT.me]});say('Party disbanded.')})}):null;
+   if(PT.hunt){const own=PT.seats.filter(n=>isOwn(n)&&hunting(n)),who=own.join(' and ');if(own.length)f.append(tip(HK.btn('Leave Hunt',{on:()=>twice('home','party',`Return ${who} to ${TOWN}?`,'Return to Town',()=>{PT.hunt=null;PT.st={};say(who+' returned to '+TOWN+'.')})}),'Leave Hunt','Returns to '+TOWN,own.map(n=>HK.tr(n,HERO[n].role,'sub')).join('')))}
+   const lv=HK.btn('Leave Party',{on:()=>twice('leave','party','Leave the party?','Leave Party',()=>{const had=PT.seats.filter(isOwn);PT=base({seats:mixed()?had:[PT.me],lead:PT.me});say('Left the party.')})}),di=isLead()?HK.btn('Disband Party',{on:()=>twice('disband','party',PT.guide.id?`Disband the party? The ${G[PT.guide.id][0]} is not refunded.`:'Disband the party?','Disband',()=>{PT=base({seats:[PT.me]});say('The party was disbanded.')})}):null;
    if(PT.hunt)[lv,di].forEach(b=>{if(b)b.classList.add('off')});add(f,lv,di)}
-  if(isLead()&&!PT.hunt)f.append(HK.btn('Pick a Hunt',{sel:true,on:()=>{say('Opens Hunts.');render()}}))}
+  if(isLead()&&!PT.hunt)f.append(HK.btn('Choose Hunting Ground',{sel:true,on:()=>{say('Opens Hunting Grounds.');render()}}))}
  k.appendChild(f);return W.win}
+const PARTY_XP=15; // PAY.partyPay 1.15, src/data/danger.js: two or more living heroes at the kill. Level XP only; gold has no such factor
+/* the crown sewn on the leading player's cloth: gold thread, stitched in diagonals */
+const crownStitch=()=>px(13,9,r=>['o.....o.....o','oo...ooo...oo','ooo.ooooo.ooo','ooooooooooooo','ooooooooooooo','.ooooooooooo.','.............','.ooooooooooo.','.ooooooooooo.'].forEach((q,y)=>[...q].forEach((c,x)=>{if(c==='o')r(x,y,1,1,y===4&&x%4===2?'#c23a2a':(x+y)%3===0?'#8f6a2c':(x+y)%3===1?'#e6c986':'#c79f52')})));
+/* a hired guide at the camp, a step behind the heroes */
+function guideFig(id){const c=el('canvas','hero gfig'),x=c.getContext('2d');c.style.zIndex=1;const L={};let go;
+ if(id==='tracker'){const sh=sheets.tracker,R=sh.rows['idle:s'];c.width=c.height=64;go=f=>{f%=R.n;if(!L[f]){const t=el('canvas');t.width=t.height=64;const y=t.getContext('2d');y.drawImage(sh.img,f*64,R.row*sh.fh,64,64,0,0,64,64);const D=y.getImageData(0,0,64,64),d=D.data;for(let i=0;i<d.length;i+=4)if(d[i+3]>40&&d[i+1]>=d[i]*.96&&d[i+1]>d[i+2]*1.12){const v=d[i+1];d[i]=v*1.04;d[i+1]=v*.46;d[i+2]=v*.3}y.putImageData(D,0,0);L[f]=firelit(t,1,.6)}x.clearRect(0,0,64,64);x.drawImage(L[f],0,0)}}
+ else{c.width=c.height=48;go=f=>{f%=DRILL.length;if(!L[f]){const t=el('canvas');t.width=t.height=48;t.getContext('2d').drawImage(DRILL[f],0,0);L[f]=firelit(t,1,.7)}x.clearRect(0,0,48,48);x.drawImage(L[f],0,0)}}
+ go(0);TICK.push(t=>{if(t%3===0)go(t/3)});const w=c.width,foot=id==='tracker'?58:44;c.style.width=c.style.height=w*4+'px';c.style.left=184-w*2+'px';c.style.top=188-foot*4+'px';return c}
+let DRILL=[];
+let SEATC={};
 function roster(k){const c=el('div');c.id='camp';c.appendChild(hall());
  // banners: one cloth for each player, over that player's seats
- const by=[];PT.seats.forEach((n,i)=>{const u=ownerOf(n),l=by[by.length-1];if(l&&l.u===u)l.n++;else by.push({u,i,n:1})});if(PT.fresh)by[0].n=4;let q=0;const cl={};
- for(const b of by){if(!(b.u in cl))cl[b.u]=b.u==='me'?'me':q++;const w=b.n*200-16,d=el('div','ban');d.style.left=b.i*200+8+'px';d.style.width=w+'px';d.append(banner(w,CLOTH[cl[b.u]]),el('span',null,b.u==='me'?'Your Heroes':b.u));if(b.u!=='me')d.oncontextmenu=e=>menu(e,b.u);c.appendChild(d)}
+ const by=[];PT.seats.forEach((n,i)=>{const u=ownerOf(n),l=by[by.length-1];if(l&&l.u===u)l.n++;else by.push({u,i,n:1})});if(PT.fresh)by[0].n=4;let q=0;const cl={};SEATC={};
+ for(const b of by){if(!(b.u in cl))cl[b.u]=b.u==='me'?'me':q++;const w=b.n*200-16,d=el('div','ban');d.style.left=b.i*200+8+'px';d.style.width=w+'px';for(let s=b.i;s<b.i+b.n;s++)SEATC[s]=CLOTH[cl[b.u]][2];const li=PT.seats.indexOf(PT.lead),lead=li>=b.i&&li<b.i+b.n&&PT.seats.length>1;d.append(banner(w,CLOTH[cl[b.u]]),el('span',null,(lead?`<img src="${ART2.stitch}" alt="">`:'')+(b.u==='me'?'You':b.u)));
+  tip(d,b.u==='me'?'You':b.u,lead?'Player, Party Leader':'Player',HK.tr('Heroes in Party',PT.seats.filter(n=>ownerOf(n)===b.u).join(', '))+(b.u!=='me'&&accOf(b.u)&&accOf(b.u).clan?HK.tr('Clan',CLANOF[accOf(b.u).clan],'sub'):''));if(b.u!=='me')d.oncontextmenu=e=>menu(e,b.u);c.appendChild(d)}
+ // the hired guide
+ if(PT.guide.id&&!PT.fresh){{const s=el('canvas'),x=s.getContext('2d');s.width=30;s.height=7;for(let y=-3;y<=3;y++){const w=Math.round(12*Math.sqrt(1-y*y/12));x.fillStyle='rgba(0,0,0,.5)';x.fillRect(15-w,3+y,w*2,1)}s.style.cssText='left:112px;top:174px;width:120px;height:28px;z-index:1';c.append(s,guideFig(PT.guide.id))}const gh=el('div','ghot');tip(gh,G[PT.guide.id][0],'Hired Guide',guideTip(PT.guide.id));c.appendChild(gh)}
  // the fire
  const gl=campLight(),fl=el('canvas'),fx=fl.getContext('2d');fl.width=40;fl.height=44;fl.id='fire';fl.style.cssText='left:320px;top:34px;width:160px;height:176px;z-index:2';campPaint(fx,0);TICK.push(t=>{campPaint(fx,t);gl.style.opacity=[1,.94,.88,.97,.9,1,.85,.93][(t>>1)%8]});c.append(gl,fl);
  for(let i=0;i<4;i++){const n=PT.seats[i],x=i*200+100+[-14,-22,22,14][i],dir=i<2?'se':'sw',g=n||(PT.fresh?OWN[i]:null);
@@ -406,80 +453,104 @@ function roster(k){const c=el('div');c.id='camp';c.appendChild(hall());
  const lo=el('div');lo.id='low';lo.append(settings(),guide());k.appendChild(lo)}
 const seatOn=()=>PT.seats.includes(PT.sel)?PT.sel:PT.seats.find(n=>n!==PT.me);
 function seat(i){const n=PT.seats[i];
- if(!n){const s=el('div','seat empty');if(PT.fresh)s.append(el('div','nm','Recruit'),el('div','rl','<span>Joins at Level 5</span>'));else{const w=PT.out[i-PT.seats.length];if(w)s.append(el('div','nm',w.n),el('div','rl','<span>Invited</span><b>Waiting</b>'));else{const a=el('div','ac');a.append(HK.btn('Invite',{on:whoToAsk}));s.append(el('div','nm','Open Seat'),a)}}return s}
+ if(!n){const s=el('div','seat empty');if(PT.fresh)s.append(el('div','nm','Recruit'),el('div','rl','<span>Unlocks at Level 5</span>'));else{const w=PT.out[i-PT.seats.length];if(w)s.append(el('div','nm',w.n),el('div','rl','<span>Invitation Sent</span>'));else{const a=el('div','ac');a.append(HK.btn('Invite',{on:whoToAsk}));s.append(el('div','nm','Open Slot'),a)}}return s}
  const sel=seatOn();const h=HERO[n],s=el('div','seat'+(n===sel?' on':'')),stt=PT.st[n]&&STATE[PT.st[n]],leaves=PT.out.find(o=>o.room.includes(n));s.oncontextmenu=e=>menu(e,n);s.onclick=()=>{if(PT.sel!==n){PT.sel=n;render()}};
- const nm=el('div','nm',n);if(n===PT.lead){const c=el('img');c.src=ART2.crown;c.alt='';nm.appendChild(tip(c,'Party Leader','Picks the hunt and the Risk'))}nm.appendChild(el('span','lv',`<i>Level</i>${PT.fresh?3:h.lv}`));
+ const nm=el('div','nm',n);if(n===PT.lead){const c=el('img');c.src=ART2.crown;c.alt='';nm.appendChild(tip(c,'Party Leader','',TX('Chooses the hunting ground and Risk for the party.')))}nm.appendChild(el('span','lv',`<i>Level</i>${PT.fresh?3:h.lv}`));
  const hp=PT.fresh?[168,168]:PT.st[n]==='fell'?[0,h.hp[1]]:PT.hunt?[Math.round(h.hp[1]*(.62+i*.1)),h.hp[1]]:h.hp,mp=PT.fresh?[60,60]:PT.hunt?[Math.round(h.mp[1]*(.4+i*.12)),h.mp[1]]:h.mp;
- const w=stt?stt[0]:hunting(n)?'Hunting':'In Town';s.append(nm,el('div','rl',`<span>${h.role}</span><b class="${stt?stt[1]:hunting(n)?'live':''}">${w}</b>`),HK.bar('hp',hp[0]/hp[1],fmt(hp[0])+' / '+fmt(hp[1])),HK.bar('mp',mp[0]/mp[1],fmt(mp[0])+' / '+fmt(mp[1])));
- const a=el('div','ac'),kk='kick:'+n;
- if(armed(kk)){a.append(HK.btn('Remove '+n,{on:()=>{PT.seats=PT.seats.filter(x=>x!==n);ask=null;say(n+' removed from the party.');render()}}),HK.btn('Cancel',{on:()=>{ask=null;render()}}))}
- else if(leaves)a.append(el('span','tag','Leaves When '+leaves.n+' Joins'));
- else if(PT.st[n]==='fell'&&isOwn(n))a.append(tip(HK.btn('Rejoin Party',{on:()=>{delete PT.st[n];say(n+' is on the way back.','good');render()}}),'Killed by a Brook Bear','Mosslight Glade',HK.tr('Now','In Town','sub')));
- else if(isLead()&&n!==PT.me&&!PT.hunt){a.classList.add('q');a.append(HK.btn('Make Leader',{on:()=>{PT.lead=n;if(!mixed())PT.pinned=true;say(n+' leads the party.','good');render()}}),HK.btn('Remove',{on:()=>{ask=kk;render()}}))}
- else if(!mixed()&&n===PT.lead&&PT.pinned&&!PT.hunt)a.append(tip(HK.btn('Front Hero Leads',{on:()=>{PT.pinned=false;PT.lead=PT.seats.find(n=>HERO[n].role==='Tank')||PT.seats[0];render()}}),'Front Hero Leads','The hero in front leads again'));
- else if(!mixed()&&n!==PT.lead&&!PT.hunt)a.append(HK.btn('Make Leader',{on:()=>{PT.lead=n;PT.pinned=true;say(n+' leads the party.','good');render()}}));
- else if(isLead()&&n!==PT.me)a.classList.add('q'),a.append(HK.btn('Remove',{on:()=>{ask=kk;render()}}));
+ const w=stt?stt[0]:hunting(n)?'Hunting':'In '+TOWN,low=PT.st[n]==='low';if(SEATC[i])s.style.boxShadow='inset 0 3px 0 '+SEATC[i];s.append(nm,el('div','rl',`<span>${h.role}</span><b class="${stt?stt[1]:hunting(n)?'live':''}">${w}</b>`),HK.bar('hp',hp[0]/hp[1],fmt(hp[0])+' / '+fmt(hp[1])),HK.bar('mp',mp[0]/mp[1],fmt(mp[0])+' / '+fmt(mp[1])),el('div','rl st',`<span>Stamina</span><b class="num${low||PT.st[n]==='stam'?' warn':''}">${PT.st[n]==='stam'?'0m':time(low?12:PT.fresh?590:PT.hunt?Math.round(h.st*.6):h.st)}</b>`));
+ const a=el('div','ac');
+ if(leaves)a.append(el('span','tag','Leaves When '+leaves.n+' Joins'));
+ else if(PT.st[n]==='fell'&&isOwn(n))a.append(tip(HK.btn('Rejoin Hunt',{on:()=>{delete PT.st[n];say(n+' is returning to '+PT.hunt+'.','good');render()}}),'Slain by a Brook Bear','Mosslight Glade',HK.tr('Location',TOWN,'sub')));
+ else{const lead=()=>{PT.lead=n;if(!mixed())PT.pinned=true;say(n+' is now the party leader.','good');render()},can=!PT.hunt&&n!==PT.lead&&((isLead()&&n!==PT.me)||!mixed()),rem=isLead()&&n!==PT.me;
+  if(can){a.append(HK.btn('Promote to Leader',{on:lead}));if(rem){const m=el('img','cell');m.src=ART2.more;m.alt='';m.onclick=e=>menu(e,n);a.append(tip(m,'Actions'))}if(isLead())a.classList.add('q')}
+  else if(!mixed()&&n===PT.lead&&PT.pinned&&!PT.hunt)a.append(tip(HK.btn('Reset Party Leader',{on:()=>{PT.pinned=false;PT.lead=PT.seats.find(n=>HERO[n].role==='Tank')||PT.seats[0];say(PT.lead+' is now the party leader.','good');render()}}),'Reset Party Leader','',TX('The hero at the front of the party becomes the leader.')));
+  else if(rem)a.classList.add('q'),a.append(HK.btn('Remove from Party',{on:()=>kick(n)}))}
  s.appendChild(a);return s}
 function settings(){const b=el('div'),led=isLead()||!mixed();b.appendChild(HK.sec(PT.fresh?'Friends Online':'Party Settings'));
  const row=(l,v,ro)=>{const r=el('div','set'+(ro?' ro':''),`<span>${l}</span>`);r.appendChild(v);b.appendChild(r);return r};const seg=(...x)=>add(el('div','seg'),...x);
- if(PT.fresh){const on=friends.filter(f=>f.on);for(const f of on.slice(0,3)){const w=PT.out.some(o=>o.n===f.n);row(f.n,w?el('span','mut','Invited'):HK.btn('Invite',{on:()=>{invite(f.n);render()}}))}if(!on.length)b.appendChild(el('div','quiet','No Friends Online'));return b}
- const r=row('When a Hero Runs Out of Stamina',el('i'));const r2=row('',seg(HK.btn('Continue Hunting',{sel:!PT.together,on:()=>{PT.together=false;render()}}),HK.btn('Return Together',{sel:PT.together,on:()=>{PT.together=true;render()}})),!led);
- r.style.height='24px';if(!led)r2.classList.add('ro');tip(r.firstChild,'When a Hero Runs Out of Stamina',led?'Set by the party leader':'Set by '+PT.lead,HK.tr('Also Applies To','Supplies','sub')+HK.tr('','Gold Reserve','sub')+HK.tr('','Outgrown Ground','sub')+HK.rule+HK.tr('Always Returns Alone','Death','sub')+HK.tr('','Full Bag','sub')+HK.tr('','Leave Hunt','sub'));
- if(tanks().length>1)row('Tanking',seg(HK.btn('Take Turns',{sel:!PT.hold,on:()=>{PT.hold=null;render()}}),...tanks().map(n=>{const best=Math.max(...tanks().map(q=>HERO[q].hp[1])),weak=HERO[n].hp[1]<best;return tip(HK.btn(n+(weak&&PT.hold===n?' <span class="warn">!</span>':''),{sel:PT.hold===n,on:()=>{PT.hold=n;if(weak)say(n+' has less HP than '+tanks().find(q=>HERO[q].hp[1]===best)+'.','bad');render()}}),n,'Tank',HK.tr('HP',fmt(HERO[n].hp[1]),weak?'neg':''))})),!led);
+ if(PT.fresh){const on=friends.filter(f=>f.on);for(const f of on.slice(0,3)){const w=PT.out.some(o=>o.n===f.n);row(f.n,w?el('span','mut','Invitation Sent'):HK.btn('Invite',{on:()=>{invite(f.n);render()}}))}if(!on.length)b.appendChild(el('div','quiet','No Friends Online'));return b}
+ const r=row('When Stamina Runs Out',el('i'));const r2=row('',seg(HK.btn('Continue Hunting',{sel:!PT.together,on:()=>{PT.together=false;render()}}),HK.btn('Return Together',{sel:PT.together,on:()=>{PT.together=true;render()}})),!led);
+ r.style.height='24px';if(!led)r2.classList.add('ro');tip(r.firstChild,'When Stamina Runs Out',led?'Set by the party leader':'Set by '+PT.lead,TX('Continue Hunting: that hero returns to town and the others keep hunting.')+TX('Return Together: the whole party returns to town.')+HK.rule+TX('Also applies when supplies run out, the Gold Reserve is reached or a hero outlevels the hunting ground.')+TX('A hero who dies, leaves or has a full bag always returns alone.'));
+ if(tanks().length>1)row('Tanking',seg(HK.btn('Take Turns',{sel:!PT.hold,on:()=>{PT.hold=null;render()}}),...tanks().map(n=>{const best=Math.max(...tanks().map(q=>HERO[q].hp[1])),weak=HERO[n].hp[1]<best;return tip(HK.btn(n+(weak&&PT.hold===n?' <span class="warn">!</span>':''),{sel:PT.hold===n,on:()=>{PT.hold=n;if(weak)say(n+' has less maximum HP than '+tanks().find(q=>HERO[q].hp[1]===best)+'.','bad');render()}}),n,'Tank',HK.tr('HP',fmt(HERO[n].hp[1]),weak?'neg':''))})),!led);
  else if(PT.last)row(PT.hunt?'Hunting Ground':'Last Hunt',el('b',null,PT.hunt||PT.last));
  return b}
-const G={tracker:['Tracker','Rare Chance',6],drillmaster:['Drillmaster','Level XP',4]};
-function guide(){const b=el('div'),g=PT.guide;if(PT.fresh||PT.seats.length<2)return b;const h=HK.sec('Party Guide');b.appendChild(h);
- tip(h,'Party Guide','One guide for the next hunt that drops Rares',HK.tr('Shares','Up to 4','sub')+HK.tr('Paid By','Anyone in the Party','sub'));
- for(const id of ['tracker','drillmaster']){if(g.id&&g.id!==id)continue;const [n,w,p]=G[id],r=el('div','gd'),on=g.id===id,sk=HK.slot({icon:ART2[id],px:true});
-  r.append(sk,el('div',null,`<div class="t">${n}${on?`<span class="pips">${[0,1,2,3].map(i=>`<i class="${i<g.n?'on':''}"></i>`).join('')}</span>`:''}</div><div class="s"><span class="gold">+${p*(on?g.n:1)}%</span> ${w}${on?'':' for each share'}</div>`));
-  const k='guide:'+id;if(!g.out&&g.n<4)r.appendChild(HK.btn(armed(k)?'Confirm '+fmt(GPRICE)+' gp':(on?'Add Share for ':'Hire for ')+fmt(GPRICE)+' gp',{sel:armed(k),on:()=>twice(k,()=>{g.id=id;g.n++;g.paid[PT.me]=(g.paid[PT.me]||0)+1;say((on?'Share added.':n+' hired.')+' '+fmt(GPRICE)+' gp paid.','good')})}));else r.appendChild(el('b','gold',g.out?'On This Hunt':'All Shares Bought'));b.appendChild(r);
-  if(on){for(const w of Object.keys(g.paid))b.appendChild(HK.row(w,g.paid[w]+(g.paid[w]>1?' shares':' share')))}}
- if(ask&&ask.startsWith('guide:'))b.appendChild(HK.row('If the Party Disbands','<span class="warn">No Refund</span>'));return b}
+const G={tracker:['Tracker','Rare Drop Chance',6],drillmaster:['Drillmaster','Level XP',4]};
+/* 1369-party-guide.sql: anyone in the party buys a share from their own gold, up to 4, all of one guide; every share helps every hero for one hunt.
+   Tracker joins the hearth's luck, the two capped at +60% (FLAME.luckMaxPm); Drillmaster adds to live events, Level XP only. Nothing is refunded. */
+function guideTip(id){const g=PT.guide,p=G[id][2],n=g.id===id?g.n:0,o=n<4;return (n?HK.tr(G[id][1],`+${p*n}%`,'pos')+HK.tr('Shares',n+'/4'):HK.tr(G[id][1]+' per Share',`+${p}%`,'pos')+HK.tr('Maximum',`4 Shares, +${p*4}%`))+HK.tr('Applies To','Every hero in the party')+HK.tr('Duration',n&&g.out?'This hunt':'Next hunt with Rare drops')+HK.tr('Paid By','The player who buys the share')+HK.rule
+ +(id==='tracker'?TX('Stacks with Luck from the Hearth, up to +60% combined.'):TX('Stacks with event XP bonuses. Skill XP is not included.'))+(o&&!g.out?TX('Each share costs 50% more than the last.'):'')+TX('Heroes who join later also benefit. No refund if a player leaves or the party disbands.')}
+function guide(){const b=el('div'),g=PT.guide;if(PT.fresh||PT.seats.length<2)return b;b.appendChild(HK.sec('Party Guides'));
+ for(const id of ['tracker','drillmaster']){if(g.id&&g.id!==id)continue;const [n,w,p]=G[id],r=el('div','gd'),on=g.id===id,fee=GFEE[on?g.n:0],sk=HK.slot({icon:ART2[id],px:true});
+  const l=el('div',null,`<div class="t">${n}${on?`<span class="pips">${[0,1,2,3].map(i=>`<i class="${i<g.n?'on':''}"></i>`).join('')}</span>`:''}</div><div class="s"><span class="good">+${p*(on?g.n:1)}%</span> ${w}${on?'':' per Share'}</div>`);
+  tip(sk,n,'Party Guide',guideTip(id));tip(l,n,'Party Guide',guideTip(id));r.append(sk,l);
+  if(!g.out&&g.n<4)r.appendChild(HK.btn(`${on?'Add Share':'Hire '+n} — ${fmt(fee)} gp`,{on:()=>twice('guide:'+id,'party',on?`Add a share for ${fmt(fee)} gp?`:`Hire the ${n} for ${fmt(fee)} gp?`,on?'Add Share':'Hire',()=>{g.id=id;g.n++;g.paid[PT.me]=(g.paid[PT.me]||0)+1;say(on?`${w} raised to +${p*g.n}% for ${fmt(fee)} gp.`:`${n} hired for ${fmt(fee)} gp.`,'good')})}));
+  else r.appendChild(el('b','gold',g.out?'On This Hunt':'Maximum Shares'));b.appendChild(r);
+  if(on)b.append(HK.row('Shares Bought By',Object.keys(g.paid).map(w=>w+' ×'+g.paid[w]).join(', ')));if(on&&!g.out)b.append(HK.row('Duration','Next Hunt with Rare Drops'))}
+ return b}
 /* ══ invites ══ */
 function invites(k){const m=el('div');m.id='mail';const L=el('div','letters');
- for(const v of mail.slice(0,2)){const l=el('div','letter');l.appendChild(parchment(130,164,v.by));const n=el('div','in');n.append(el('div','k','Party Invite'),el('div','w',v.by));const r=(a,b,c)=>n.appendChild(el('div','r'+(c?' '+c:''),`<span>${a}</span><b>${b}</b>`));r('Hero',v.from);r('Last Hunt',v.last);r('Level Range',v.lv);n.appendChild(el('div','ln'));
-  n.appendChild(el('div','k','Joining'));const fs=el('div','fs');for(const h of ['Aldric','Maela']){const d=el('div'),p=el('div','pf');p.appendChild(face(h,32));d.append(p,h);fs.appendChild(d)}n.appendChild(fs);if(PT.hunt)r('Current Hunt','Ends on Join','red');else if(mixed())r('Current Party','Left on Join','red');
-  const a=el('div','act');a.append(HK.btn('Join',{sel:true,on:()=>{join(v);render()}}),HK.btn('Decline',{on:()=>{mail=mail.filter(x=>x!==v);say('Invite declined.');render()}}));n.appendChild(a);l.appendChild(n);L.appendChild(l)}
- if(!mail.length)L.appendChild(el('div','quiet','No Invites'));
- const R=el('div');R.appendChild(HK.sec('Invites Sent'));if(!PT.out.length)R.appendChild(el('div','quiet','—'));for(const o of PT.out)R.appendChild(el('div','row2',`<b>${o.n}</b><span class="mut">Waiting</span>`));
+ for(const v of mail.slice(0,2)){const l=el('div','letter');l.appendChild(parchment(130,164,v.by));const n=el('div','in');n.append(el('div','k','Party Invitation'),el('div','w',v.by));const r=(a,b,c)=>n.appendChild(el('div','r'+(c?' '+c:''),`<span>${a}</span><b>${b}</b>`));r('Last Hunt',v.last);r('Level Range',v.lv);n.appendChild(el('div','ln'));
+  n.appendChild(el('div','k','Heroes Joining'));const fs=el('div','fs');for(const h of ['Aldric','Maela']){const d=el('div'),p=el('div','pf');p.appendChild(face(h,32));d.append(p,h);fs.appendChild(d)}n.appendChild(fs);if(PT.hunt)r('On Joining','Leaves Current Hunt','red');else if(mixed())r('On Joining','Leaves Current Party','red');
+  const a=el('div','act');a.append(HK.btn('Join Party',{sel:true,on:()=>{join(v);render()}}),HK.btn('Decline',{on:()=>{mail=mail.filter(x=>x!==v);say('Invitation declined.');render()}}));n.appendChild(a);l.appendChild(n);L.appendChild(l)}
+ if(!mail.length)L.appendChild(el('div','quiet','No Invitations'));
+ const R=el('div');R.appendChild(HK.sec('Sent Invitations'));if(!PT.out.length)R.appendChild(el('div','quiet','None Sent'));for(const o of PT.out)R.appendChild(el('div','row2',`<b>${o.n}</b><span class="mut">Awaiting Reply</span>`));
  m.append(L,R);k.appendChild(m)}
 /* ══ Friends ══ */
-function friendsWin(){const W=HK.window({title:'Friends',w:744,h:664}),k=el('div','col');W.win.dataset.w='friends';W.ctl.close.onclick=()=>open('friends');W.body.appendChild(k);
- const t=el('div','top');add(t,tabs([['friends','Friends'],['requests','Requests',inbox.length],['blocked','Blocked']],tabF,v=>tabF=v),el('span','sp'),...nameField('Player Name','Add Friend',v=>{v=cap(v.trim());if(v.length<2)return sayFr('Enter a player name.','bad');if(friends.some(f=>f.n===v))return sayFr(v+' is already a friend.','bad');if(inbox.includes(v)){inbox=inbox.filter(x=>x!==v);friends.push({n:v,on:true,do:'In Town'});HERO[v]=HERO[v]||{role:'Melee',sh:'brute',lv:17,by:v};return sayFr(v+' is now a friend.','good')}sent.push(v);sayFr('Request sent to '+v+'.','good')}));k.appendChild(t);
+function friendsWin(){const W=HK.window({title:'Friends',w:884,h:664}),k=el('div','col');W.win.dataset.w='friends';W.ctl.close.onclick=()=>open('friends');W.body.appendChild(k);
+ const t=el('div','top');add(t,tabs([['friends','Friends'],['requests','Requests',inbox.length],['blocked','Blocked']],tabF,v=>tabF=v),el('span','sp'),...nameField('Player Name','Add Friend',v=>{v=cap(v.trim());if(v.length<2)return sayFr('Enter a player name.','bad');if(friends.some(f=>f.n===v))return sayFr(v+' is already on the friends list.','bad');if(inbox.includes(v)){inbox=inbox.filter(x=>x!==v);friends.push({n:v,on:true});HERO[v]=HERO[v]||{role:'Melee',sh:'brute',lv:17,by:v};return sayFr(v+' is now a friend.','good')}sent.push(v);sayFr('Friend request sent to '+v+'.','good')}));k.appendChild(t);
  const g=el('div');g.id='fr';const L=el('div');L.id='fl';g.appendChild(L);const sec=(n,c)=>{const h=el('div','fh');h.appendChild(HK.sec(n+(c!=null?` <span style="color:#a39b8a;letter-spacing:0">${c}</span>`:'')));L.appendChild(h)};
- const row=(n,lit,mid,right,on)=>{const r=el('div','fr'+(lit?'':' dk')+(on?' on':'')),i=el('img','lan');i.src=lit?ART2.lit:ART2.dark;i.alt='';const b=el('div','bx',`<div><div class="n">${n}</div>${mid?`<div class="d">${mid}</div>`:''}</div>`);if(right)b.appendChild(right);r.append(i,b);r.oncontextmenu=e=>menu(e,n);L.appendChild(r);return r};
- if(tabF==='friends'){for(const [lab,on] of [['Online',true],['Offline',false]]){const l=friends.filter(f=>f.on===on);if(!l.length)continue;sec(lab,l.length);for(const f of l){const inP=PT.seats.some(s=>ownerOf(s)===f.n),inv=PT.out.some(o=>o.n===f.n);if(inP){f.do=PT.hunt?'Hunting':'In Town';f.at=PT.hunt}const r=row(f.n,on,on?f.do+(f.at?' in '+f.at:''):'',inP||inv?el('span','tg',inP?'In Party':'Invited'):null,f.n===friend);r.onclick=()=>{friend=f.n;render()}}}
-  if(!friends.length){sec('Friends',0);row('No Friends Yet',false,'')}}
- if(tabF==='requests'){const bt=(...b)=>add(el('span','acts'),...b);sec('Received',inbox.length);for(const n of inbox)row(n,true,`Level ${HERO[n].lv} ${HERO[n].role}`,bt(HK.btn('Accept',{sel:true,on:()=>{inbox=inbox.filter(x=>x!==n);HERO[n]=HERO[n]||{role:n==='Edda'?'Mage':'Tank',sh:n==='Edda'?'witch':'knight',lv:21,by:n};friends.push({n,on:true,do:'In Town'});friends.sort((a,b)=>b.on-a.on);sayFr(n+' is now a friend.','good');render()}}),HK.btn('Decline',{on:()=>{inbox=inbox.filter(x=>x!==n);sayFr('Request declined.');render()}})),n===(inbox.includes(asker)?asker:inbox[0])).onclick=()=>{asker=n;render()};
-  sec('Sent',sent.length);for(const n of sent)row(n,false,'Waiting',bt(HK.btn('Cancel',{on:()=>{sent=sent.filter(x=>x!==n);render()}})))}
+ const row=(n,lit,mid,right,on,mark)=>{const r=el('div','fr'+(lit?'':' dk')+(on?' on':'')),i=el('img','lan');i.src=lit?ART2.lit:ART2.dark;i.alt='';const b=el('div','bx',`<div><div class="n">${n}${mark||''}</div>${mid?`<div class="d">${mid}</div>`:''}</div>`);if(right)b.appendChild(right);r.append(i,b);r.oncontextmenu=e=>menu(e,n);L.appendChild(r);return r};
+ if(tabF==='friends'){for(const [lab,on] of [['Online',true],['Offline',false]]){const l=friends.filter(f=>f.on===on).sort((a,b)=>favs.has(b.n)-favs.has(a.n));if(!l.length)continue;sec(lab,l.length);for(const f of l){const inP=PT.seats.some(s=>ownerOf(s)===f.n),inv=PT.out.some(o=>o.n===f.n);if(inP)f.at=PT.hunt;
+   const cl=accOf(f.n)&&accOf(f.n).clan,r=row(f.n,on,doing(f),inP||inv?el('span','tg',inP?'In Your Party':'Invitation Sent'):null,f.n===friend,cl?`<i>${cl}</i>`:'');r.onclick=()=>{friend=f.n;heroSel=null;render()};
+   const st=el('img','star');st.src=ART2.star(favs.has(f.n));st.alt='';st.onclick=e=>{e.stopPropagation();fav(f.n);render()};tip(st,favs.has(f.n)?'Remove Favorite':'Add Favorite','',TX('Favorites are listed first.'));r.querySelector('.bx').prepend(st)}}
+  if(!friends.length){sec('Friends',0);row('No Friends Added',false,'')}}
+ if(tabF==='requests'){const bt=(...b)=>add(el('span','acts'),...b);sec('Received',inbox.length);for(const n of inbox)row(n,true,`Level ${HERO[n].lv} ${HERO[n].role}`,bt(HK.btn('Accept',{sel:true,on:()=>{inbox=inbox.filter(x=>x!==n);friends.push({n,on:true});friends.sort((a,b)=>b.on-a.on);sayFr(n+' is now a friend.','good');render()}}),HK.btn('Decline',{on:()=>{inbox=inbox.filter(x=>x!==n);sayFr('Friend request declined.');render()}})),n===(inbox.includes(asker)?asker:inbox[0])).onclick=()=>{asker=n;render()};
+  sec('Sent',sent.length);for(const n of sent)row(n,false,'Awaiting Reply',bt(HK.btn('Cancel Request',{on:()=>{sent=sent.filter(x=>x!==n);render()}})))}
  if(tabF==='blocked'){sec('Blocked Players',blocked.length);for(const n of blocked)row(n,false,'',add(el('span','acts'),HK.btn('Unblock',{on:()=>{blocked=blocked.filter(x=>x!==n);sayFr(n+' unblocked.');render()}})))}
  g.appendChild(tabF==='blocked'?blockSide():portrait());k.appendChild(g);
- const l=el('div');l.id='link';const w=el('label','swell','<input class="search" readonly value="hearthrise.gg/join/7KQ4-MOSS">');const lb=el('span','lb','Friend Link');tip(lb,'Friend Link','New players who sign up with it join the friends list');const q=el('span','hk-chk'+(hidden?' on':''),'<i></i>Hide from Player Lists');q.onclick=()=>{hidden=!hidden;render()};
+ const l=el('div');l.id='link';const w=el('label','swell','<input class="search" readonly value="hearthrise.gg/join/7KQ4-MOSS">');const lb=el('span','lb','Friend Invite Link');tip(lb,'Friend Invite Link','',TX('New players who register through this link are added to your friends list.'));const q=el('span','hk-chk'+(hidden?' on':''),'<i></i>Hide from Player Lists');tip(q,'Hide from Player Lists','',TX('Your heroes no longer appear in the player lists of towns and hunting grounds. Friends see you as offline.'));q.onclick=()=>{hidden=!hidden;render()};
  l.append(lb,w,HK.btn(copied?'Copied':'Copy Link',{on:()=>{copied=true;setTimeout(()=>{copied=false;render()},2500);render()}}),q);k.appendChild(l);
  const f=el('div','foot'),s=el('span','say'+(sayF&&sayF[1]?' '+sayF[1]:''),sayF?sayF[0]:'');s.id='sayF';f.style.height='24px';f.appendChild(s);k.appendChild(f);return W.win}
-function blockSide(){const d=el('div');d.append(HK.sec('While Blocked'),HK.row('Chat','Hidden'),HK.row('Messages','Blocked'),HK.row('Friend Requests','Blocked'),HK.row('Inspect','Blocked'));return d}
-Object.assign(HERO,{Nessa:{role:'Ranger',sh:'ranger',lv:12,by:'Nessa'},Alric:{role:'Tank',sh:'knight',lv:19,by:'Alric'}});let asker=null;for(const [n,h] of [['Edda',{role:'Mage',sh:'witch',lv:21,by:'Edda'}],['Garrick',{role:'Tank',sh:'knight',col:{head:4,body:9},lv:24,by:'Garrick'}]])HERO[n]=h;
-function portrait(){const d=el('div'),rq=tabF==='requests',f=rq?(inbox[0]?{n:inbox.includes(asker)?asker:inbox[0],on:true}:null):friends.find(x=>x.n===friend);d.id='who';const nw=80,nh=128,b=el('div','nic'),c=niche(nw,nh,f&&f.on);c.style.cssText=`left:20px;top:0;width:160px;height:256px`;b.appendChild(c);
- const pd=el('img');pd.src=PX.ped2;pd.style.cssText='left:34px;top:206px;width:132px;height:45px;z-index:2';b.appendChild(pd);d.appendChild(b);if(!f){pd.classList.add('dim');return d}
- const h=HERO[f.n],fg=figure(f.n,'s',4,!f.on);fg.style.cssText+=';left:-28px;top:-6px;z-index:3';if(!f.on){fg.classList.add('dim');pd.classList.add('dim')}b.append(fg,el('div','hn',f.n));if(h.title)b.appendChild(el('div','ht',h.title));
- d.append(HK.row('Level',h.lv),HK.row('Role',h.role),HK.row('Status',f.on?'<span class="good">Online</span>':'Offline'));if(rq){const a=el('div','act');a.append(HK.btn('Inspect',{on:()=>{sayFr('Opens Inspect.');render()}}),HK.btn('More',{on:e=>menu(e,f.n)}));d.appendChild(a);return d}
- if(f.on)d.appendChild(HK.row(f.at?'Hunting':'Location',f.at||'Havora'));
- const inP=PT.seats.some(s=>ownerOf(s)===f.n),inv=PT.out.some(o=>o.n===f.n),r=room(),full=r.full&&!r.can,a=el('div','act');const ib=HK.btn(inP?'In Party':inv?'Invited':full?'Party Full':'Invite to Party',{off:inP||inv||full,sel:f.on&&!inP&&!inv&&!full,on:()=>{invite(f.n);render()}});ib.classList.add('wide');
- a.append(ib,HK.btn('Message',{on:()=>whisper(f.n)}),HK.btn('More',{on:e=>menu(e,f.n)}));d.appendChild(a);return d}
+function blockSide(){const d=el('div');d.append(HK.sec('Blocking a Player'),HK.row('Chat Messages','Hidden'),HK.row('Whispers','Blocked'),HK.row('Friend Requests','Blocked'),HK.row('Profile','Hidden'));return d}
+for(const [n,h] of Object.entries({Nessa:{role:'Ranger',sh:'ranger',lv:12,by:'Nessa'},Alric:{role:'Tank',sh:'knight',lv:19,by:'Alric'}}))HERO[n]=h;let asker=null;
+let heroSel=null;
+/* one hero of an account on the pedestal, the account's four under it */
+function stand(n,on){const b=el('div','nic'),c=niche(80,128,on);c.style.cssText='left:20px;top:0;width:160px;height:256px';const pd=el('img');pd.src=PX.ped2;pd.style.cssText='left:34px;top:206px;width:132px;height:45px;z-index:2';b.append(c,pd);if(!on)pd.classList.add('dim');if(!n)return b;
+ const h=HERO[n],fg=figure(n,'s',4,!on);fg.style.cssText+=';left:-28px;top:-6px;z-index:3';if(!on)fg.classList.add('dim');b.append(fg,el('div','hn',n),el('div','ht',h.title||''));return b}
+function four(by,cur,set){const d=el('div','four');for(const [n,lv,[role]] of (ACC[by]||{h:[]}).h){const s=HK.slot({icon:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',px:true});s.appendChild(face(n,32));if(n===cur)s.classList.add('cur');const inP=PT.seats.includes(n);if(inP)s.appendChild(el('i','inp'));tip(s,n,`Level ${lv} ${role}`,HK.tr('Player',by)+(inP?HK.tr('Party','In Your Party','pos'):''));s.onclick=()=>{set(n);render()};d.appendChild(s)}return d}
+function portrait(){const d=el('div'),rq=tabF==='requests',f=rq?(inbox[0]?{n:inbox.includes(asker)?asker:inbox[0],on:true}:null):friends.find(x=>x.n===friend);d.id='who';if(!f){d.append(add(el('div'),stand(null,false)));return d}
+ const A=accOf(f.n),n=heroSel&&HERO[heroSel]&&HERO[heroSel].by===f.n?heroSel:f.n,h=HERO[n],L=el('div'),R=el('div','pl');L.append(stand(n,f.on),HK.sec('Heroes'),four(f.n,n,v=>heroSel=v),HK.row('Level',h.lv),HK.row('Role',h.role));
+ R.append(el('div','pn',f.n+(rq?'':`<img src="${ART2.star(favs.has(f.n))}" alt="">`)),HK.sec('Player'));if(!rq)R.querySelector('.pn img').onclick=()=>{fav(f.n);render()};
+ if(rq)R.append(HK.row('Clan',A&&A.clan?CLANOF[A.clan]:'No Clan'));
+ else{const at=PT.seats.filter(s=>ownerOf(s)===f.n);R.append(HK.row('Status',f.on?'<span class="good">Online</span>':'Offline'),f.on?HK.row('Activity',f.at?'Hunting':'In Town'):HK.row('Last Online',f.seen));if(f.on)R.append(HK.row('Location',f.at||TOWN));R.append(HK.row('Clan',A&&A.clan?CLANOF[A.clan]:'No Clan'));if(at.length)R.append(HK.row('In Your Party',at.join(', ')));
+  const nt=el('div','memo'),pc=parchment(118,58,'');nt.append(pc);const ta=el('textarea');ta.maxLength=90;ta.placeholder='Add Note';ta.value=memo[f.n]||'';ta.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();ta.blur()}};ta.onchange=()=>{memo[f.n]=ta.value.trim();sayFr(memo[f.n]?'Note saved.':'Note removed.','good')};nt.append(ta);const s=HK.sec('Note');tip(s,'Note','',TX('Only visible to you.'));R.append(s,nt)}
+ const a=el('div','act'),wide=(t,o)=>{const b=HK.btn(t,o);b.classList.add('wide');return b},pf=HK.btn('View Profile',{on:()=>profile(n)}),ac=HK.btn('Actions',{on:e=>menu(e,f.n)});
+ if(rq)a.append(pf,ac);
+ else{const inP=PT.seats.some(s=>ownerOf(s)===f.n),inv=PT.out.some(o=>o.n===f.n),r=room(),full=r.full&&!r.can;a.append(wide(inP?'In Your Party':inv?'Invitation Sent':full?'Party Full':'Invite to Party',{off:inP||inv||full,sel:f.on&&!inP&&!inv&&!full,on:()=>{invite(f.n);render()}}),wide('View Profile',{on:()=>profile(n)}),HK.btn('Message',{on:()=>whisper(f.n)}),ac)}
+ R.appendChild(a);d.append(L,R);return d}
+/* ══ Character Profile ══ what hr_inspect answers today (src/shell/windows/inspect.js): look, title, Level, role, maximum HP and MP, combat skills, worn gear */
+let PF=null,pfFrom=null;const GEAR=[['Head','Steel Helm','hearthfire/armour/steel_helm','rare'],['Body','Steel Platebody','hearthfire/armour/steel_platebody'],['Legs','Steel Platelegs','hearthfire/armour/steel_platelegs'],['Feet','Steel Boots','hearthfire/armour/steel_boots'],['Hands','Steel Gauntlets','hearthfire/armour/steel_gauntlets'],['Belt','Steel Belt','hearthfire/armour/steel_belt'],['Cape','Houndskin Cloak','hearthfire/items/houndskin_cloak'],['Weapon','Steel Sword','hearthfire/weapons/steel_sword']];
+function profile(n){PF=n;const nar=$('stage').classList.contains('nar');if(!wins.includes('profile')){pfFrom=nar?wins[0]:null;wins=nar?['profile']:[...wins.filter(w=>w!=='chat').slice(-1),'profile']}render()}
+function profileWin(){const n=PF,h=HERO[n],W=HK.window({title:'Character Profile',w:704,h:548}),k=el('div','col');W.win.dataset.w='profile';W.ctl.close.onclick=()=>{wins=pfFrom?[pfFrom]:wins.filter(w=>w!=='profile');pfFrom=null;render()};W.body.appendChild(k);
+ const g=el('div');g.id='pf';const L=el('div'),M=el('div'),by=h.by||PT.me,s=k=>Math.max(1,Math.round(h.lv*({Tank:{Melee:.8,Defense:1.05,Ranged:.2,Magic:.1},Melee:{Melee:1.1,Defense:.8,Ranged:.2,Magic:.1},Ranger:{Melee:.3,Defense:.6,Ranged:1.1,Magic:.2},Mage:{Melee:.1,Defense:.5,Ranged:.1,Magic:1.1},Healer:{Melee:.2,Defense:.6,Ranged:.1,Magic:1.05}}[h.role]||{})[k]||1));
+ L.append(stand(n,true));if(ACC[by])L.append(HK.sec('Heroes'),four(by,n,v=>PF=v));
+ M.append(HK.sec('Character'),HK.row('Player',isOwn(n)?'You':by),HK.row('Clan',ACC[by]&&ACC[by].clan?CLANOF[ACC[by].clan]:isOwn(n)&&CL.mine?CL.mine.n:'No Clan'),HK.row('Level',h.lv),HK.row('Role',h.role),HK.sec('Combat'),HK.row('HP',fmt(h.hp?h.hp[1]:h.lv*50)),HK.row('MP',fmt(h.mp?h.mp[1]:h.lv*8)),...['Melee','Ranged','Magic','Defense'].map(q=>HK.row(q,s(q))));
+ const E=el('div');E.append(HK.sec('Equipment'));for(const [slot,nm,ic,rar] of (['Tank','Melee'].includes(h.role)?GEAR:GEAR.slice(5,7))){const r=el('div','eqr');r.append(HK.slot({icon:HK.icon?HK.icon(ic):ROOT+'assets/icons-bundle/'+ic+'.png',rarity:rar}),el('div',null,`<div class="d">${slot}</div><div class="n"${rar?' style="color:var(--rar-rare)"':''}>${nm}</div>`));E.append(r)}
+ g.append(L,M,E);k.appendChild(g);return W.win}
 /* ══ Chat ══ rules: src/shell/windows/chat.js, chat-crier.js, chat-combat.js · src/data/chat-channels.js */
-const NOW='21:4';let chatTab='global',cryOpen=false,cried=1,filt=new Set(),scope='party',lastSend=0,chatSay=null,sayN=3,lastCry='Forming for Bellstone Cut, Level 24 and up';
+const NOW='21:4';const CRY=[1000,2000,4000,8000,16000]; // src/data/gold-sinks.js crier: 5 a day an account
+let chatTab='global',cryOpen=false,cried=1,filt=new Set(),scope='party',lastSend=0,chatSay=null,sayN=3,lastCry='Forming for Bellstone Cut, Level 24 and up';
 const CHN=[['global','Global'],['party','Party'],['clan','Clan'],['system','System'],['combat','Combat']];
 const LK={helm:['Steel Helm','--rar-rare','Rare Helmet'],cloak:['Houndskin Cloak','','Cape']};
 const LOG={
  global:[['21:31','Ysolde','Anyone selling Pitch Knots?'],['21:32','Linnet','60 gp each, whisper me.'],['21:34','Edda','What Level is Bellstone Cut?'],['21:34','Ysolde','24 to 35. Bring iron.'],['21:36','cry','Garrick','Selling {helm}, 4,200 gp'],['21:38','Nessa','Looking for a tank for Wickstead.'],['21:39','npc','Town Crier','The Market is open.'],['21:40','Alric','Coming, Nessa.']],
- party:[['21:33','Hale','Two more pulls, then town.'],['21:35','Aldric','Brannoc is low on stamina.'],['21:37','Yeva','Got {cloak} for whoever needs it.'],['21:39','Hale','Mosslight Glade next?']],
+ party:[['21:33','Wren','Two more pulls, then town.'],['21:35','Aldric','Brannoc is low on stamina.'],['21:37','Rook','Got {cloak} for whoever needs it.'],['21:39','Wren','Mosslight Glade next?']],
  clan:[['21:20','Ysolde','Bellstone at ten, four seats.'],['21:22','Linnet','In.'],['21:29','Orla','Spare {helm} in case anyone needs one.']],
- system:[['20:58','sys','Aldric reached Level 28.'],['21:12','sys','Wren joined the party.'],['21:26','sys','Ysolde found {helm} in Bellstone Cut.'],['21:30','sys','Tracker hired for the next hunt.']],
- 'w:Wren':[['21:41','Wren','Got room for two?'],['21:41','Aldric','Yes. Bring Hale and Osric.'],['21:42','Wren','On the way.']],
+ system:[['20:58','sys','Aldric reached Level 28.'],['21:12','sys','Wren has joined the party.'],['21:26','sys','Ysolde found {helm} in Bellstone Cut.'],['21:30','sys','Aldric hired the Tracker for 6,480 gp.']],
+ 'w:Wren':[['21:41','Wren','Got room for two?'],['21:41','Aldric','Yes. Bring Osric.'],['21:42','Wren','On the way.']],
  'w:Ysolde':[['21:18','Ysolde','Ten tonight?']]};
-const COMBAT=[['dealt','Aldric hits Brook Bear for 184.','Aldric'],['taken','Brook Bear hits Hale for 96.','Hale'],['heal','Osric heals Hale for 140.','Osric'],['dealt','Yeva hits Brook Bear for 212.','Yeva'],['supply','Aldric eats Smoked Trout.','Aldric'],['status','Hale taunts Brook Bear.','Hale'],['dealt','Aldric misses Brook Bear.','Aldric'],['death','Brook Bear dies.','Aldric'],['xp','Aldric gains 412 XP.','Aldric'],['loot','Brook Bear drops 38 gp and Bear Hide.','Aldric'],['tally','Bears 200 / 200.','Aldric'],['taken','Glade Poacher hits Aldric for 61.','Aldric'],['dealt','Hale hits Glade Poacher for 77.','Hale']];
-const LT=[['dealt','Dealt'],['taken','Taken'],['heal','Heals'],['xp','Experience'],['loot','Loot'],['supply','Supplies'],['death','Deaths'],['status','Effects'],['tally','Tally']];
+const COMBAT=[['dealt','Aldric hits Brook Bear for 184.','Aldric'],['taken','Brook Bear hits Wren for 96.','Wren'],['heal','Osric heals Wren for 140.','Osric'],['dealt','Rook hits Brook Bear for 212.','Rook'],['supply','Aldric eats Smoked Trout.','Aldric'],['status','Wren taunts Brook Bear.','Wren'],['dealt','Aldric misses Brook Bear.','Aldric'],['death','Brook Bear dies.','Aldric'],['xp','Aldric gains 412 XP.','Aldric'],['loot','Brook Bear drops 38 gp and Bear Hide.','Aldric'],['tally','Tally finished: 200 / 200 Brook Bears.','Aldric'],['taken','Glade Poacher hits Aldric for 61.','Aldric'],['dealt','Wren hits Glade Poacher for 77.','Wren']];
+const LT=[['dealt','Damage Dealt'],['taken','Damage Taken'],['heal','Healing'],['xp','XP'],['loot','Loot'],['supply','Supplies'],['death','Deaths'],['status','Effects'],['tally','Tally']];
 let unread=new Set(['clan','w:Wren']),notes=['w:Wren','w:Ysolde'];
 const inParty=()=>PT.seats.length>1,hasClan=()=>!!CL.mine,chans=()=>CHN.filter(c=>(c[0]!=='party'||inParty())&&(c[0]!=='clan'||hasClan()));
 function whisper(n){const k='w:'+n;if(!LOG[k])LOG[k]=[];if(!notes.includes(k))notes.unshift(k);notes=notes.slice(0,6);chatTab=k;unread.delete(k);if(!wins.includes('chat'))open('chat');else render()}
@@ -487,11 +558,11 @@ const roleOf=n=>(HERO[n]&&HERO[n].role||'Melee').toLowerCase();
 function line(m){const d=el('div','l');const put=t=>{for(const p of t.split(/(\{\w+\})/)){const k=/^\{(\w+)\}$/.exec(p);if(!k){d.appendChild(document.createTextNode(p));continue}const L=LK[k[1]],s=el('span','lk','['+L[0]+']');s.style.color=m[1]==='cry'?'#1c3f66':L[1]?`var(${L[1]},#4fa8e8)`:'#efe6cf';HK.hover(s,()=>HK.tipHtml({name:L[0],sub:L[2],col:L[1]?`var(${L[1]})`:undefined},HK.tr('Item Level','28')+HK.tr('Requires','Level 24','sub')));d.appendChild(s)}};
  const T=el('time',null,m[0]);if(m[1]==='sys'){d.className='l sys';d.appendChild(T);put(m[2]);return d}
  if(m[1]==='npc'){d.className='l npc';d.append(T,el('b',null,m[2]),': ');put(m[3]);return d}
- const cr=m[1]==='cry',n=cr?m[2]:m[1],h=HERO[n]||{role:'Melee',lv:20};if(cr){d.className='l cry';d.appendChild(el('span','mk','Crier'))}
+ const cr=m[1]==='cry',n=cr?m[2]:m[1],h=HERO[n]||{role:'Melee',lv:20};if(cr){d.className='l cry';d.appendChild(el('span','mk','Town Crier'))}
  const b=el('b',cr?null:'r-'+roleOf(n));b.textContent=n;b.onclick=e=>menu(e,n);b.oncontextmenu=b.onclick;d.append(T,b);d.appendChild(el('span','tt',` ${h.title?h.title+' ':''}[${h.lv} ${h.role}]`));d.append(': ');put(cr?m[3]:m[2]);return d}
 function send(v){v=v.trim();if(!v)return;const w=/^\/w\s+(\S+)\s+(.+)/.exec(v);if(w){const n=cap(w[1]);if(!HERO[n]){chatSay='Player not found.';return render()}LOG['w:'+n]=LOG['w:'+n]||[];LOG['w:'+n].push([NOW+sayN%10,PT.me,w[2]]);return whisper(n)}
- if(v[0]==='/'){chatSay='Unknown command. Whisper with /w Name message';return render()}
- if(chatTab==='global'){if(Date.now()-lastSend<10000){chatSay='Global is busy. Next message in '+Math.ceil((10000-Date.now()+lastSend)/1000)+' s.';return render()}lastSend=Date.now()}
+ if(v[0]==='/'){chatSay='Unknown command. To whisper, type /w Name Message.';return render()}
+ if(chatTab==='global'){if(Date.now()-lastSend<10000){chatSay='Slow mode. Next message in '+Math.ceil((10000-Date.now()+lastSend)/1000)+'s.';return render()}lastSend=Date.now()}
  LOG[chatTab].push([NOW+sayN%10,PT.me,v]);chatSay=null;draft='';render()}
 let draft='';
 function chat(){const W=HK.window({title:'Chat',w:660,h:$('stage').classList.contains('nar')?430:470}),k=el('div','col');W.win.dataset.w='chat';W.ctl.close.onclick=()=>open('chat');W.body.appendChild(k);
@@ -500,14 +571,14 @@ function chat(){const W=HK.window({title:'Chat',w:660,h:$('stage').classList.con
  const g=el('div',notes.length?'wh':'');g.id='ch';k.appendChild(g);
  if(notes.length){const c=el('div');c.id='notes';for(const id of notes){const n=el('div','note'+(id===chatTab?' on':'')),cv=slip(id);n.append(cv,el('span',null,id.slice(2)+(unread.has(id)?'<i class="dot"></i>':'')));const x=el('b',null,'×');tip(x,'Close Whisper');x.onclick=e=>{e.stopPropagation();notes=notes.filter(q=>q!==id);render()};n.append(x);n.onclick=()=>{chatTab=id;chatSay=null;render()};n.oncontextmenu=e=>menu(e,id.slice(2));c.appendChild(n)}g.appendChild(c)}
  const w=el('div');w.id='logw';g.appendChild(w);const L=el('div');L.id='log';
- if(chatTab==='combat'){const f=el('div','fbar');f.append(HK.btn('This Hero',{sel:scope==='hero',on:()=>{scope='hero';render()}}),HK.btn('Party',{sel:scope==='party',on:()=>{scope='party';render()}}),el('span','sp'),HK.btn(filt.size?`Filters, ${filt.size} Off`:'Filters',{on:filters}));w.appendChild(f);
-  const s=COMBAT.filter(c=>!filt.has(c[0])&&(scope==='party'||c[2]===PT.me));s.forEach(c=>L.appendChild(el('div','l c-'+c[0],c[1])));if(!s.length)L.appendChild(el('div','quiet','No Combat Yet'))}
- else{(LOG[chatTab]||[]).forEach(m=>L.appendChild(line(m)));if(!(LOG[chatTab]||[]).length)L.appendChild(el('div','quiet','No Messages Yet'))}
+ if(chatTab==='combat'){const f=el('div','fbar');f.append(HK.btn(PT.me,{sel:scope==='hero',on:()=>{scope='hero';render()}}),HK.btn('Party',{sel:scope==='party',on:()=>{scope='party';render()}}),el('span','sp'),HK.btn(filt.size?`Filters (${filt.size} Hidden)`:'Filters',{on:filters}));w.appendChild(f);
+  const s=COMBAT.filter(c=>!filt.has(c[0])&&(scope==='party'||c[2]===PT.me));s.forEach(c=>L.appendChild(el('div','l c-'+c[0],c[1])));if(!s.length)L.appendChild(el('div','quiet','No Combat Messages'))}
+ else{(LOG[chatTab]||[]).forEach(m=>L.appendChild(line(m)));if(!(LOG[chatTab]||[]).length)L.appendChild(el('div','quiet','No Messages'))}
  w.appendChild(L);const pin=HK.btn('New Messages',{on:()=>{L.scrollTop=L.scrollHeight}});pin.id='more';pin.style.display='none';w.appendChild(pin);L.onscroll=()=>{pin.style.display=L.scrollHeight-L.scrollTop-L.clientHeight>40?'':'none'};requestAnimationFrame(()=>{L.scrollTop=L.scrollHeight});
- if(chatTab==='global'&&cryOpen){const c=el('div','crier'),n=3-cried;c.append(el('em',null,'Town Crier'),el('span',null,`Today <b class="num">${cried} / 3</b>`),el('span','sp'));
-  if(n>0){c.append(tip(HK.btn(armed('cry2')?'Confirm 1,000 gp':'Repeat Last',{sel:armed('cry2'),on:()=>twice('cry2',()=>cry(lastCry))}),'Repeat Last',lastCry,HK.tr('Cost','1,000 gp')),HK.btn(armed('cry')?'Confirm 1,000 gp':'Cry It for 1,000 gp',{sel:armed('cry'),on:()=>{if(!draft.trim()){chatSay='Write the message first.';return render()}twice('cry',()=>{cry(draft);draft=''})}}))}else c.append(el('b',null,'No More Today'));w.appendChild(c)}
- if(chatTab!=='combat'&&chatTab!=='system'){const b=el('div','say2'),f=el('label','swell','<input class="search" maxlength="240">'),i=f.querySelector('input');i.id='chatIn';i.value=draft;i.placeholder='Message '+(chatTab==='global'?'Everyone':chatTab[1]===':'?chatTab.slice(2):CHN.find(c=>c[0]===chatTab)[1]);i.oninput=()=>draft=i.value;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')send(i.value);if(e.key==='Escape')i.blur()};
-  if(chatTab==='global'){const c=el('img','cell');c.src=ART2.bell;c.alt='';c.style.cssText='width:33px;height:33px';tip(c,'Town Crier','Reaches everyone online',HK.tr('Cost','1,000 gp')+HK.tr('Requires','Level 10','sub')+HK.tr('Today',cried+' / 3','sub'));c.onclick=()=>{cryOpen=!cryOpen;render()};b.append(c)}
+ if(chatTab==='global'&&cryOpen){const c=el('div','crier'),n=CRY.length-cried,cp=fmt(CRY[cried]||0)+' gp';c.append(el('span',null,`Announcements <b class="num">${cried}/${CRY.length}</b>`),el('span','sp'));
+  const q=askBar('chat');if(q){c.innerHTML='';c.append(...q)}else if(n>0)c.append(tip(HK.btn('Repeat Last',{on:()=>twice('cry2','chat',`Repeat the last announcement for ${cp}?`,'Announce',()=>cry(lastCry))}),'Repeat Last Announcement','',TX(lastCry)+HK.tr('Price',cp)),HK.btn('Announce — '+cp,{on:()=>{if(!draft.trim()){chatSay='Enter a message to announce.';return render()}twice('cry','chat',`Announce this message for ${cp}?`,'Announce',()=>{cry(draft);draft=''})}}));else c.append(el('b',null,'Daily Limit Reached'));w.appendChild(c)}
+ if(chatTab!=='combat'&&chatTab!=='system'){const b=el('div','say2'),f=el('label','swell','<input class="search" maxlength="240">'),i=f.querySelector('input');i.id='chatIn';i.value=draft;i.placeholder='Message '+(chatTab[1]===':'?chatTab.slice(2):CHN.find(c=>c[0]===chatTab)[1]);i.oninput=()=>draft=i.value;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')send(i.value);if(e.key==='Escape')i.blur()};
+  if(chatTab==='global'){const c=el('img','cell');c.src=ART2.bell;c.alt='';c.style.cssText='width:33px;height:33px';tip(c,'Town Crier','',TX('Announces a message to every player online. The price doubles with each announcement and returns to 1,000 gp daily.')+(cried<CRY.length?HK.tr('Price',fmt(CRY[cried])+' gp'):'')+HK.tr('Requires','Level 10','sub')+HK.tr('Announcements Today',cried+'/'+CRY.length,'sub')+HK.tr('Resets In','2h 19m','sub'));c.onclick=()=>{cryOpen=!cryOpen;render()};b.append(c)}
   b.append(f,HK.btn('Send',{on:()=>send(i.value)}));w.appendChild(b)}
  const s=el('div','say'+(chatSay?' bad':''),chatSay||'');s.id='sayC';s.style.cssText='height:18px;line-height:18px;flex:none';k.appendChild(s);return W.win}
 function cry(t){cried++;lastCry=t;LOG.global.push([NOW+sayN%10,'cry',PT.me,t.replace(/[{}]/g,'')]);chatSay=null}
@@ -544,29 +615,29 @@ function clothSide(tag,name){const d=el('div');d.id='clb';const w=el('div','w');
 const JOIN=o=>o?'Open':'Invite Only';
 function clan(){const W=HK.window({title:'Clan',w:864,h:664}),k=el('div','col');W.win.dataset.w='clan';W.ctl.close.onclick=()=>open('clan');W.body.appendChild(k);if(CL.mem)for(const q of CL.mem)if(q.n==='Aldric'||PT.seats.some(n=>ownerOf(n)===q.n))q.at=PT.hunt||'In Town';const m=CL.mine,adm=m&&CL.role!=='member',t=el('div','top');
  const search=()=>{const [w,b]=nameField('Clan Name or Tag','Search',v=>{clQ=v.trim();tabL='find'});w.querySelector('input').value=clQ;return [w,b]};
- add(t,tabs(m?[['members','Members'],...(adm?[['sent','Invites Sent',0]]:[])]:[['find','Clans'],['inv','Invites',CL.inv.length],['found','Found a Clan']],tabL,v=>{tabL=v;clSel=null}),el('span','sp'),...(m?(adm?nameField('Player Name','Invite',v=>{v=cap(v.trim());if(v.length<2)return clanSays('Enter a player name.','bad');if(CL.mem.some(q=>q.n===v))return clanSays(v+' is already in the clan.','bad');if(CL.out.includes(v))return clanSays(v+' is already invited.','bad');CL.out.push(v);clanSays('Invite sent to '+v+'.','good')}):[]):search()));k.appendChild(t);
+ add(t,tabs(m?[['members','Members'],...(adm?[['sent','Sent Invitations',0]]:[])]:[['find','Browse Clans'],['inv','Invitations',CL.inv.length],['found','Found a Clan']],tabL,v=>{tabL=v;clSel=null}),el('span','sp'),...(m?(adm?nameField('Player Name','Invite',v=>{v=cap(v.trim());if(v.length<2)return clanSays('Enter a player name.','bad');if(CL.mem.some(q=>q.n===v))return clanSays(v+' is already in the clan.','bad');if(CL.out.includes(v))return clanSays(v+' is already invited.','bad');CL.out.push(v);clanSays('Invitation sent to '+v+'.','good')}):[]):search()));k.appendChild(t);
  const g=el('div');g.id='cl';k.appendChild(g);const R=el('div');R.id='clr';const L=el('div');L.id='cll';R.appendChild(L);const F=el('div','foot'),s=el('span','say'+(clSay&&clSay[1]?' '+clSay[1]:''),clSay?clSay[0]:'');s.id='sayL';F.append(s,el('span','sp'));
- if(m){const side=clothSide(m.t,m.n);side.append(HK.row('Members',`${CL.mem.length} / ${CCAP}`),HK.row('Online',CL.mem.filter(q=>q.on).length));if(adm){const j=el('div','set','<span>Joining</span>'),q=el('div','seg');q.append(HK.btn('Open',{sel:!!m.o,on:()=>{m.o=1;render()}}),HK.btn('Invite Only',{sel:!m.o,on:()=>{m.o=0;render()}}));j.appendChild(q);side.appendChild(j)}else side.append(HK.row('Joining',JOIN(m.o)));g.append(side,R);
-  if(tabL==='sent'){L.appendChild(HK.sec('Invites Sent'));if(!CL.out.length)L.appendChild(el('div','quiet','No Invites Sent'));for(const n of CL.out){const r=el('div','row2',`<b>${n}</b>`);r.style.height='38px';r.appendChild(HK.btn('Withdraw',{on:()=>{CL.out=CL.out.filter(q=>q!==n);clanSays('Invite withdrawn.');render()}}));L.appendChild(r)}}
+ if(m){const side=clothSide(m.t,m.n);side.append(HK.row('Members',`${CL.mem.length} / ${CCAP}`),HK.row('Online',CL.mem.filter(q=>q.on).length));if(adm){const j=el('div','set','<span>Membership</span>'),q=el('div','seg');q.append(HK.btn('Open',{sel:!!m.o,on:()=>{m.o=1;render()}}),HK.btn('Invite Only',{sel:!m.o,on:()=>{m.o=0;render()}}));j.appendChild(q);side.appendChild(j)}else side.append(HK.row('Membership',JOIN(m.o)));g.append(side,R);
+  if(tabL==='sent'){L.appendChild(HK.sec('Sent Invitations'));if(!CL.out.length)L.appendChild(el('div','quiet','None Sent'));for(const n of CL.out){const r=el('div','row2',`<b>${n}</b>`);r.style.height='38px';r.appendChild(HK.btn('Cancel Invitation',{on:()=>{CL.out=CL.out.filter(q=>q!==n);clanSays('Invitation canceled.');render()}}));L.appendChild(r)}}
   else for(const [r,l] of [['leader','Leader'],['officer','Officers'],['member','Members']]){const q=CL.mem.filter(p=>p.r===r).sort((a,b)=>b.on-a.on);if(!q.length)continue;L.appendChild(HK.sec(l));for(const p of q)L.appendChild(member(p))}
-  F.append(HK.btn(armed('cleave')?'Confirm Leave':'Leave Clan',{sel:armed('cleave'),on:()=>twice('cleave',()=>{const n=m.n;clanSet('none');CL.inv=[];clanSays('Left '+n+'.')})}),HK.btn('Clan Chat',{sel:true,on:()=>{chatTab='clan';if(!wins.includes('chat'))open('chat');else render()}}))}
+  F.append(HK.btn('Leave Clan',{on:()=>twice('cleave','clan',`Leave ${m.n}?`,'Leave Clan',()=>{const n=m.n;clanSet('none');CL.inv=[];clanSays('Left '+n+'.')})}),HK.btn('Clan Chat',{sel:true,on:()=>{chatTab='clan';if(!wins.includes('chat'))open('chat');else render()}}))}
  else if(tabL==='found'){const side=clothSide(form.t.toUpperCase(),form.n);g.append(side,R);const f=el('div','frm'),fld=(l,ph,max,key)=>{const r=el('div','set',`<span>${l}</span>`),w=el('label','swell',`<input class="search" maxlength="${max}">`),i=w.querySelector('input');i.value=form[key];i.placeholder=ph;i.onkeydown=e=>e.stopPropagation();i.oninput=()=>{form[key]=key==='t'?i.value.replace(/[^a-z0-9]/gi,''):i.value;const n=cloth(form.t.toUpperCase()),o=$('cloth');n.id='cloth';n.style.cssText=o.style.cssText;o.replaceWith(n);$('clname').textContent=form.n||'\u00a0'};r.appendChild(w);f.appendChild(r)};
-  f.appendChild(HK.sec('Found a Clan'));fld('Clan Name','3–24 Characters',24,'n');fld('Tag','2–4 Letters or Digits',4,'t');const j=el('div','set','<span>Joining</span>'),q=el('div','seg');q.append(HK.btn('Open',{sel:form.open,on:()=>{form.open=true;render()}}),HK.btn('Invite Only',{sel:!form.open,on:()=>{form.open=false;render()}}));j.appendChild(q);f.append(j,HK.row('Cost','<span class="gold">100,000 gp</span>'),HK.row('Gold','214,300 gp'));L.appendChild(f);
-  L.append(HK.sec('Included'),HK.row('Clan Chat','✓'),HK.row('Tag on All Four Heroes','✓'),HK.row('Member Limit',CCAP));
-  F.append(HK.btn(armed('found')?'Confirm 100,000 gp':'Found Clan for 100,000 gp',{sel:true,on:()=>{const n=form.n.trim(),tg=form.t.toUpperCase();if(n.length<3){clanSays('Clan Name needs 3–24 characters.','bad');return render()}if(tg.length<2){clanSays('Tag needs 2–4 letters or digits.','bad');return render()}if(CLANS.some(c=>c.n.toLowerCase()===n.toLowerCase()||c.t===tg)){clanSays('Name or tag already taken.','bad');return render()}twice('found',()=>{clanSet('leader');CL.mine={n,t:tg,m:1,o:form.open?1:0,l:'Aldric'};CL.mem=CL.mem.filter(q=>q.n==='Aldric');CL.out=[];clanSays(n+' founded.','good')})}}))}
+  f.appendChild(HK.sec('Found a Clan'));fld('Clan Name','3–24 Characters',24,'n');fld('Tag','2–4 Letters or Digits',4,'t');const j=el('div','set','<span>Membership</span>'),q=el('div','seg');q.append(HK.btn('Open',{sel:form.open,on:()=>{form.open=true;render()}}),HK.btn('Invite Only',{sel:!form.open,on:()=>{form.open=false;render()}}));j.appendChild(q);f.append(j,HK.row('Price','<span class="gold">100,000 gp</span>'),HK.row('Remaining Gold','114,300 gp'));L.appendChild(f);
+  L.append(HK.sec('Clan Benefits'),HK.row('Clan Chat','✓'),HK.row('Clan Tag on All Four Heroes','✓'),HK.row('Member Limit',CCAP));
+  F.append(HK.btn('Found Clan — 100,000 gp',{sel:true,on:()=>{const n=form.n.trim(),tg=form.t.toUpperCase();if(n.length<3){clanSays('The clan name must be 3–24 characters.','bad');return render()}if(tg.length<2){clanSays('The tag must be 2–4 letters or digits.','bad');return render()}if(CLANS.some(c=>c.n.toLowerCase()===n.toLowerCase()||c.t===tg)){clanSays('That name or tag is already in use.','bad');return render()}twice('found','clan',`Found ${n} for 100,000 gp?`,'Found Clan',()=>{clanSet('leader');CL.mine={n,t:tg,m:1,o:form.open?1:0,l:'Aldric'};CL.mem=CL.mem.filter(q=>q.n==='Aldric');CL.out=[];clanSays(n+' has been founded.','good')})}}))}
  else{const list=tabL==='inv'?CL.inv:CLANS.filter(c=>!clQ||(c.n+' '+c.t).toLowerCase().includes(clQ.toLowerCase())),c=list.find(q=>q.t===clSel)||list[0];const side=clothSide(c?c.t:'',c?c.n:'');g.append(side,R);
-  L.appendChild(HK.sec(tabL==='inv'?'Invites':'Clans'));if(!list.length)L.appendChild(el('div','quiet',tabL==='inv'?'No Invites':'Nothing Found'));
-  for(const q of list){const r=el('div','mem up'+(q===c?' on':''),`<span></span><span class="n">${q.n}<i>${q.t}</i></span><span class="num">${q.m} / ${CCAP}</span><span>${tabL==='inv'?'From '+q.by:JOIN(q.o)}</span>`);r.style.cssText='height:38px;grid-template-columns:2px 1fr 70px 110px';r.lastChild.style.textAlign='right';r.onclick=()=>{clSel=q.t;render()};L.appendChild(r)}
-  if(c){side.append(HK.row('Leader',c.l),HK.row('Members',`${c.m} / ${CCAP}`),HK.row('Joining',JOIN(c.o)));const inv=CL.inv.some(q=>q.t===c.t),full=c.m>=CCAP,can=(c.o||inv)&&!full;if(tabL==='inv')F.append(HK.btn('Decline',{on:()=>{CL.inv=CL.inv.filter(q=>q.t!==c.t);clanSays('Invite declined.');render()}}));F.append(HK.btn(full?'Clan Full':can?'Join '+c.n:'Invite Only',{sel:can,off:!can,on:()=>{clanSet('member');CL.mine={...c};if(c.t!=='EMB'){CL.mem=CL.mem.slice(0,c.m);CL.mem[0].n=c.l;if(!CL.mem.some(q=>q.n==='Aldric'))CL.mem.push({n:'Aldric',r:'member',lv:28,on:true})}clanSays('Joined '+c.n+'.','good');render()}}))}}
- k.appendChild(F);return W.win}
+  L.appendChild(HK.sec(tabL==='inv'?'Invitations':'Clans'));if(!list.length)L.appendChild(el('div','quiet',tabL==='inv'?'No Invitations':'No Matching Clans'));
+  for(const q of list){const r=el('div','mem up'+(q===c?' on':''),`<span></span><span class="n">${q.n}<i>${q.t}</i></span><span class="num">${q.m} / ${CCAP}</span><span>${tabL==='inv'?'Invited by '+q.by:JOIN(q.o)}</span>`);r.style.cssText='height:38px;grid-template-columns:2px 1fr 70px 110px';r.lastChild.style.textAlign='right';r.onclick=()=>{clSel=q.t;render()};L.appendChild(r)}
+  if(c){side.append(HK.row('Leader',c.l),HK.row('Members',`${c.m} / ${CCAP}`),HK.row('Membership',JOIN(c.o)));const inv=CL.inv.some(q=>q.t===c.t),full=c.m>=CCAP,can=(c.o||inv)&&!full;if(tabL==='inv')F.append(HK.btn('Decline',{on:()=>{CL.inv=CL.inv.filter(q=>q.t!==c.t);clanSays('Invitation declined.');render()}}));F.append(HK.btn(full?'Clan Full':can?'Join '+c.n:'Invite Only',{sel:can,off:!can,on:()=>{clanSet('member');CL.mine={...c};if(c.t!=='EMB'){CL.mem=CL.mem.slice(0,c.m);CL.mem[0].n=c.l;if(!CL.mem.some(q=>q.n==='Aldric'))CL.mem.push({n:'Aldric',r:'member',lv:28,on:true})}clanSays('Joined '+c.n+'.','good');render()}}))}}
+ const qa=askBar('clan');if(qa){F.innerHTML='';F.append(...qa)}k.appendChild(F);return W.win}
 function member(p){const me=p.n==='Aldric',on=clSel===p.n,r=el('div','mem'+(p.on?' up':'')+(on?' on':''),`<span class="lt"></span><span class="n">${p.n}${me?'<i>You</i>':''}</span><span class="num">Level <b>${p.lv}</b></span>`);r.onclick=()=>{clSel=on?null:p.n;ask=null;render()};r.oncontextmenu=e=>menu(e,p.n);
  const lead=CL.role==='leader',off=CL.role==='officer',a=el('div','a'),key=x=>x+':'+p.n;
- if(on&&!me&&(lead||(off&&p.r==='member'))){const go=(id,l,fn,note)=>{if(ask&&ask.endsWith(':'+p.n)&&!armed(key(id)))return;if(armed(key(id))&&note)a.appendChild(el('span','warn',note));a.appendChild(HK.btn(armed(key(id))?'Confirm '+l:l,{sel:armed(key(id)),on:e=>{e&&e.stopPropagation&&e.stopPropagation();twice(key(id),fn)}}))};
-  if(lead){const to=p.r==='officer'?'member':'officer';go('rank',to==='officer'?'Make Officer':'Make Member',()=>{p.r=to;clanSays(p.n+' is now '+(to==='officer'?'an officer.':'a member.'),'good')});go('hand','Make Leader',()=>{CL.mem.find(q=>q.n==='Aldric').r='officer';p.r='leader';CL.role='officer';clanSays(p.n+' leads the clan.','good')},'Your Rank: Officer')}
-  go('kickc','Remove',()=>{CL.mem=CL.mem.filter(q=>q!==p);clSel=null;clanSays(p.n+' removed from the clan.')})}
- else a.append(p.on?(p.at&&p.at!=='In Town'?'Hunting in '+p.at:'In Town'):'Offline');if(a.querySelector('.pbtn'))r.classList.add('act');r.appendChild(a);a.addEventListener('click',e=>{if(e.target.closest('.pbtn'))e.stopPropagation()});return r}
+ if(on&&!me&&(lead||(off&&p.r==='member'))){const go=(id,l,q,verb,fn)=>a.appendChild(HK.btn(l,{on:e=>{e&&e.stopPropagation&&e.stopPropagation();twice(key(id),'clan',q,verb,fn)}}));
+  if(lead){const up=p.r!=='officer';go('rank',up?'Promote':'Demote',up?`Promote ${p.n} to Officer?`:`Demote ${p.n} to Member?`,up?'Promote':'Demote',()=>{p.r=up?'officer':'member';clanSays(p.n+(up?' was promoted to Officer.':' was demoted to Member.'),'good')});go('hand','Transfer Leadership',`Transfer leadership to ${p.n}? Your rank becomes Officer.`,'Transfer',()=>{CL.mem.find(q=>q.n==='Aldric').r='officer';p.r='leader';CL.role='officer';clanSays(p.n+' is now the clan leader.','good')})}
+  go('kickc','Remove from Clan',`Remove ${p.n} from the clan?`,'Remove',()=>{CL.mem=CL.mem.filter(q=>q!==p);clSel=null;clanSays(p.n+' was removed from the clan.')})}
+ else a.append(p.on?(p.at&&p.at!=='In Town'?'Hunting in '+p.at:'In '+TOWN):'Offline');if(a.querySelector('.pbtn'))r.classList.add('act');r.appendChild(a);a.addEventListener('click',e=>{if(e.target.closest('.pbtn'))e.stopPropagation()});return r}
 /* ══ Leaderboards ══ rules: src/shell/windows/honor.js · src/data/honor-roll.js */
-const BOARDS=[['Hunting',[['level','Level','lv','XP from Hunts'],['total','Total Level','tot','All Skill Levels']]],['Fighting',[['melee','Melee','lv','Melee Damage'],['ranged','Ranged','lv','Bow and Crossbow Damage'],['magic','Magic','lv','Mana Spent'],['defense','Defense','lv','Damage Taken in Armor']]],['Gathering',[['mining','Mining','lv','Mining Jobs',1],['wood','Woodcutting','lv','Woodcutting Jobs',1],['fish','Fishing','lv','Fishing Jobs',1],['farm','Farming','lv','Farming Jobs and Plots',1]]],['Crafting',[['cook','Cooking','lv','Cooking Jobs',1],['smith','Smithing','lv','Smithing Jobs',1],['wcraft','Woodcrafting','lv','Woodcrafting Jobs',1],['rune','Runecutting','lv','Runecutting Jobs',1],['art','Artificing','lv','Artificing Jobs',1]]],['Town',[['trade','Total Trade Level','tot','All Gathering and Crafting Levels',1],['gold','Gold Given','gp','Gold Given to Havora This Month',1]]]];
+const BOARDS=[['Hunting',[['level','Level','lv','Level XP'],['total','Total Level','tot','All Skill Levels Combined']]],['Combat',[['melee','Melee','lv','Melee XP'],['ranged','Ranged','lv','Ranged XP'],['magic','Magic','lv','Magic XP'],['defense','Defense','lv','Defense XP']]],['Gathering',[['mining','Mining','lv','Mining XP',1],['wood','Woodcutting','lv','Woodcutting XP',1],['fish','Fishing','lv','Fishing XP',1],['farm','Farming','lv','Farming XP',1]]],['Crafting',[['cook','Cooking','lv','Cooking XP',1],['smith','Smithing','lv','Smithing XP',1],['wcraft','Woodcrafting','lv','Woodcrafting XP',1],['rune','Runecutting','lv','Runecutting XP',1],['art','Artificing','lv','Artificing XP',1]]],['Town',[['trade','Total Trade Level','tot','Gathering and Crafting Levels Combined',1],['gold','Gold Given','gp','Gold Given to Havora This Month',1]]]];
 const WHO=['Varric','Hesper','Sunniva','Pell','Linden','Odo','Isolde','Dunstan','Thessaly','Petra','Anselm','Roderic','Mirelle','Cassian','Brenna','Gareth','Lisbet','Osgood','Wilmot','Elspeth','Jorund','Tamas','Ravenna','Halvard','Quill'];
 const LOOK=['brute','witch','knight','ranger','sorcerer','druid','berserker','dawnward'];let board='level';
 function boardRows(id){const b=BOARDS.flatMap(g=>g[1]).find(q=>q[0]===id),i=BOARDS.flatMap(g=>g[1]).indexOf(b),rd=rng(911+i*577);if(id==='art')return {b,rows:[],total:0,me:null};const w=[...WHO];for(let j=w.length-1;j>0;j--){const q=Math.floor(rd()*(j+1));[w[j],w[q]]=[w[q],w[j]]}let v=b[2]==='lv'?9.6e6*(.6+rd()*.5):b[2]==='tot'?320+rd()*90:2.4e6;const rows=[];w.forEach((n,j)=>{rows.push({p:j+1,n,s:Math.round(v),lv:b[2]==='lv'?Math.round(12+Math.pow(v,1/3)*.24):Math.round(v)});v*=b[2]==='tot'?.975-rd()*.012:.93-rd()*.05});const un=id==='rune',total=[2310,2310,1204,861,745,1102,640,702,911,388,512,455,301,97,0,1022,214][i];
@@ -580,13 +651,13 @@ function leaders(){const W=HK.window({title:'Leaderboards',w:884,h:664}),k=el('d
  for(const [X,Y,w] of [[34,86,78],[190,90,78],[108,78,86]]){r(X-1,Y-1,w+2,108-Y,'#050607');r(X,Y,w,3,'#8a857a');r(X,Y,w,1,'#a8a296');r(X,Y+3,w,105-Y-1,'#5b5851');r(X,Y+3,w,1,'#36342f');r(X,Y+4,1,102-Y,'#6f6b62');r(X+w-1,Y+4,1,102-Y,'#36342f');const q=rng(X);for(let i=0;i<26;i++)r(X+2+Math.floor(q()*(w-5)),Y+5+Math.floor(q()*(98-Y)),2,1,q()<.5?'#514e48':'#67635b')}p.appendChild(st);
  [[301,156,0,'I'],[146,172,1,'II'],[458,180,2,'III']].forEach(([cx,y,i,num])=>{const q=rows[i],n=el('div','num',num);n.style.cssText=`left:${cx-40}px;width:80px;top:${y+[14,14,10][i]}px;font-size:${i?16:22}px;line-height:${i?18:26}px`;p.appendChild(n);const h=HERO[q?q.n:'']||{sh:LOOK[(i+board.length)%LOOK.length],role:'Melee'},nm=q?q.n:'?'+i;if(!HERO[nm])HERO[nm]={...h,lv:q?q.lv:0,by:nm};const f=figure(nm,'s',4,!q);if(!q)f.classList.add('ghost');f.style.cssText+=`;left:${cx-128}px;top:${y+4-58*4}px;z-index:3;${q?'':'filter:brightness(0);opacity:.5'}`;p.appendChild(f)});R.appendChild(p);
  if(rows.length){const T=el('div');T.id='top3';for(const i of [1,0,2]){const q=rows[i],d=el('div',null,`<div class="n">${q.n}</div><div class="v"><b>${valTxt(b,q)}</b>${b[2]==='lv'?' '+fmt(q.s)+' XP':''}</div>`);d.onclick=e=>menu(e,q.n);T.appendChild(d)}R.appendChild(T)}
- const L=el('div');L.id='roll';const own=q=>q.me?' me':'';for(const q of rows.slice(3)){const e=el('div','rk'+own(q),`<span class="p">${ordn(q.p)}</span><span class="n">${q.n}${q.me?'<i>You</i>':''}</span><span class="l">${valTxt(b,q)}</span><span class="x">${b[2]==='lv'?fmt(q.s)+' XP':''}</span>`);e.querySelector('.n').onclick=v=>menu(v,q.n);L.appendChild(e)}if(!rows.length)L.appendChild(el('div','quiet','No Entries Yet'));R.appendChild(L);
- const M=el('div');M.id='mine';M.appendChild(HK.sec(b[4]?'Account Standing':'Hero Standing'));const mi=rows.find(q=>q.me)||me;
- if(mi){M.appendChild(el('div','rk me',`<span class="p">${ordn(mi.p)}</span><span class="n">Aldric<i>You</i></span><span class="l">${valTxt(b,mi)}</span><span class="x">${b[2]==='lv'?fmt(mi.s)+' XP':''}</span>`));const up=mi.me?rows[mi.p-2]:{n:'Merrick',s:Math.round(mi.s*1.013)+1,lv:mi.lv+2},gap=b[2]==='tot'?(up.lv-mi.lv||1)+' Levels':fmt(up.s-mi.s)+(b[2]==='gp'?' gp':' XP');M.appendChild(HK.row('Next Rank',`<span class="mut" style="font-weight:500">${up.n}</span> +${gap}`))}
- else M.append(HK.row('Rank','Not Ranked'));M.appendChild(HK.row('Ranked By',b[3]));R.appendChild(M);
- const f=el('div','foot',`<span class="say mut">${total?fmt(total)+(b[4]?' Accounts':' Heroes'):''}</span><span class="sp"></span><span class="say mut">${b[2]==='gp'?'New Month in 9 d':''}</span><span class="say mut">Updated 3 m Ago</span>`);f.style.height='26px';k.appendChild(f);return W.win}
+ const L=el('div');L.id='roll';const own=q=>q.me?' me':'';for(const q of rows.slice(3)){const e=el('div','rk'+own(q),`<span class="p">${ordn(q.p)}</span><span class="n">${q.n}${q.me?'<i>You</i>':''}</span><span class="l">${valTxt(b,q)}</span><span class="x">${b[2]==='lv'?fmt(q.s)+' XP':''}</span>`);e.querySelector('.n').onclick=v=>menu(v,q.n);L.appendChild(e)}if(!rows.length)L.appendChild(el('div','quiet','No Heroes Ranked'));R.appendChild(L);
+ const M=el('div');M.id='mine';M.appendChild(HK.sec(b[4]?'Your Account':'Your Best Hero'));const mi=rows.find(q=>q.me)||me;
+ if(mi){M.appendChild(el('div','rk me',`<span class="p">${ordn(mi.p)}</span><span class="n">Aldric<i>You</i></span><span class="l">${valTxt(b,mi)}</span><span class="x">${b[2]==='lv'?fmt(mi.s)+' XP':''}</span>`));const up=mi.me?rows[mi.p-2]:{n:'Merrick',s:Math.round(mi.s*1.013)+1,lv:mi.lv+2},gap=b[2]==='tot'?(up.lv-mi.lv||1)+' Levels':fmt(up.s-mi.s)+(b[2]==='gp'?' gp':' XP');M.appendChild(HK.row(`To Reach ${ordn(mi.p-1)} Place`,gap))}
+ else M.append(HK.row('Rank','Unranked'));M.appendChild(HK.row('Ranked By',b[3]));R.appendChild(M);
+ const f=el('div','foot',`<span class="say mut">${total?fmt(total)+(b[4]?' Accounts Ranked':' Heroes Ranked'):''}</span><span class="sp"></span><span class="say mut">${b[2]==='gp'?'Resets in 9d':''}</span><span class="say mut">Updated 3m ago</span>`);f.style.height='26px';k.appendChild(f);return W.win}
 /* ══ shell ══ */
-const WIN={party,friends:friendsWin,chat,clan,leaders},DOCK=[['chat','Chat','Enter'],['party','Party','Y'],['friends','Friends','N'],['clan','Clan',''],['leaders','Leaderboards','Z']];
+const WIN={profile:profileWin,party,friends:friendsWin,chat,clan,leaders},DOCK=[['chat','Chat','Enter'],['party','Party','Y'],['friends','Friends','N'],['clan','Clan',''],['leaders','Leaderboards','Z']];
 function open(w){const nar=$('stage').classList.contains('nar');if(wins.includes(w))wins=wins.filter(x=>x!==w);else wins=nar?[w]:[...wins,w].slice(-2);wins.sort((a,b)=>DOCK.findIndex(d=>d[0]===a)-DOCK.findIndex(d=>d[0]===b));ask=null;render()}
 function render(){TICK=[];$('tip').style.display='none';const sc=$('fl')&&$('fl').scrollTop;const w=$('wins');w.innerHTML='';w.className=wins.length===1&&wins[0]==='chat'?'low':'';for(const k of wins)w.appendChild(WIN[k]());if($('fl')&&sc)$('fl').scrollTop=sc;
  const d=$('dock');d.innerHTML='';for(const [k,l,key] of DOCK){const n={party:mail.length,friends:inbox.length,chat:unread.size,clan:(CL.inv||[]).length}[k]||0,b=el('span','k'+(wins.includes(k)?' on':''),l+(n?`<span class="badge">${n}</span>`:'')+(key?`<u>${key}</u>`:''));b.onclick=()=>open(k);d.appendChild(b)}}
@@ -598,6 +669,8 @@ function fit(){const s=$('stage'),n=s.clientWidth<1860;s.classList.toggle('nar',
  const bg=await load(ROOT+'docs/design/ui-overhaul/img/bg-hearth.png');$('stage').style.backgroundImage=`url(${bg.src})`;
  [sheets.berserker,sheets.knight,sheets.dawnward,sheets.sweeps_coat,sheets.brute,sheets.druid,sheets.ranger,sheets.sorcerer,sheets.witch]=await Promise.all([sheet('art/world/heroes/outfit_berserker'),sheet('art/world/heroes/outfit_knight'),sheet('art/world/heroes/outfit_dawnward'),sheet('art/world/heroes/outfit_sweeps_coat'),sheet('art/world/heroes/outfit_brute'),sheet('art/world/farheroes/outfit_druid'),sheet('art/world/farheroes/outfit_ranger'),sheet('art/world/farheroes/outfit_sorcerer'),sheet('art/world/farheroes/outfit_witch')]);
  [masks.berserker,masks.knight,masks.dawnward,masks.sweeps_coat]=await Promise.all([load(ROOT+'art/world/hunt-masks/outfit_berserker_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_knight_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_dawnward_mask.png'),load(ROOT+'art/world/hunt-masks/outfit_sweeps_coat_mask.png')]);
+ sheets.tracker=await sheet('art/world/glade/glade_poacher');
+ DRILL=await Promise.all([load(ROOT+'art/world-src/gen-2026-11-09b/y3-npc_arms_master/r2/idle/south/frame_000.png'),load(ROOT+'art/world-src/gen-2026-11-09b/y3-npc_arms_master/r2/idle/south/frame_001.png'),load(ROOT+'art/world-src/gen-2026-11-09b/y3-npc_arms_master/r2/idle/south/frame_002.png'),load(ROOT+'art/world-src/gen-2026-11-09b/y3-npc_arms_master/r2/idle/south/frame_003.png'),load(ROOT+'art/world-src/gen-2026-11-09b/y3-npc_arms_master/r2/idle/south/frame_004.png'),load(ROOT+'art/world-src/gen-2026-11-09b/y3-npc_arms_master/r2/idle/south/frame_005.png'),load(ROOT+'art/world-src/gen-2026-11-09b/y3-npc_arms_master/r2/idle/south/frame_006.png'),load(ROOT+'art/world-src/gen-2026-11-09b/y3-npc_arms_master/r2/idle/south/frame_007.png'),load(ROOT+'art/world-src/gen-2026-11-09b/y3-npc_arms_master/r2/idle/south/frame_008.png')]);
  if(document.fonts)await document.fonts.ready;
  for(const m of MEM)if(!HERO[m[0]])HERO[m[0]]={role:['Melee','Tank','Healer','Ranger','Mage'][m[2]%5],sh:LOOK[m[2]%LOOK.length],lv:m[2],by:m[0]};clanSet(Q.clan||'leader');if(Q.ltab)tabL=Q.ltab;if(Q.csel)clSel=Q.csel;if(Q.board)board=Q.board;if(Q.chat)chatTab=Q.chat;if(Q.cry)cryOpen=true;people(Q.friends==='none'?'none':'many');wins=(Q.win||'party,friends').split(',');if(Q.tab)tabP=Q.tab;if(Q.ftab)tabF=Q.ftab;if(Q.friend)friend=Q.friend;scene(Q.scene||'friends');if(Q.invite){invite(Q.invite);render()}size(Q.size||'fit');peopleSet(Q.friends==='none'?'none':'many');if(Q.friend){friend=Q.friend;render()}
  if(Q.rev==='0')$('rev').style.display='none';if(innerHeight<900||innerWidth<1500)$('rev').classList.add('shut');

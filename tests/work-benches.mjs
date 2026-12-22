@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/work-benches.mjs — WORK WITH NO JOB FEE: A BENCH IS SOLD AND A TOOL REPLACED BY THE SERVER ONLY, AND NOTHING MOVES WHILE DARK
-//   (1500-work-pace-*, 1501-work-benches-catalogue.generated.sql, 1502-work-benches.sql; docs/design/redesign/09-crafting.md section 4.19).
+//   (1500-work-pace-*, 1501-work-benches-catalogue.generated.sql, 1502-work-benches.sql, 1521 to 1523-work-tools*; docs/design/redesign/09-crafting.md section 4.19).
 //
 //   node tests/work-benches.mjs            the guard (every arm)
+//   node tests/work-benches.mjs --only WB-MADE,WB-TOOL [--mutate]   those arms alone
 //   node tests/work-benches.mjs --mutate   the proof: each SQL mutant planted in a live body must turn its own arm red
 //
 // mutant-anchors: none — every mutant is planted in a live function body read from the booted replay (pg_get_functiondef); no tracked
 //   file is patched
-// ci-step: db-replay-16 | Workbenches and tools - sold by the server only, a tier opens its recipes and works faster, a tool wears by work done (1501, 1502)
+// ci-step: db-replay-16 | Workbenches and tools - sold by the server only, a tier opens its recipes and works faster, a tool wears by work done, a made one is used first (1501, 1502, 1523)
 // ci-run: node tools/gen-work-benches.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-work-benches.mjs --selftest
 // ci-run: node tests/work-benches.mjs
@@ -32,7 +33,13 @@
 //   WB-TOOL     a worn tool is in the quote; two heroes who both read it pay for one: the second start is quote_changed with a fresh quote, also when it
 //               was replaced while that start waited for the depot key; two worn out cost two; an empty purse starts nothing and takes nothing, and its key starts the job once it can pay
 //   WB-OPEN     a job open when the switch is lit keeps its fee's refund and its pace
-//   WB-ITEM     a tool is never an item: a replacement puts nothing in the bag or in Storage
+//   WB-ITEM     a Shop tool is never an item: a replacement puts nothing in the bag or in Storage
+//   WB-MADE     a tool's recipe is refused and unlisted while dark; lit, a finished one lands in Storage, page open or browser closed. A worn tool
+//               takes it from there for no gold, once, also with two heroes on one quote, and says so in the start's answer; it lasts WORK_TOOL.madeHours;
+//               two due and one in stock take it and buy one; one in a bag is not taken; one gone from Storage before the start, or while it
+//               waited, is quote_changed and moves nothing
+//   WB-CLOSED   a bench tier or a trade's tool the catalogue lost shuts its recipes past Level 20, never opens them
+//   WB-ORDER    a Wanted order for a tool is not_tradeable while dark and takes no gold; lit it is placed
 // Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -361,6 +368,12 @@ const ARMS = {
     const g2 = await purse(db, u), late = await start(db, u, R1.id, 1, tool);
     await db.exec(def);
     if (!late || late.error !== 'quote_changed' || Number(late.fee) !== 0 || await purse(db, u) !== g2) p.push('a start whose tool was replaced while it waited answered ' + err(late) + ' and paid ' + (g2 - await purse(db, u)));
+    /* and one that wore out while it waited: the start does not run on at the free quote */
+    await setWorn(db, u, 'cooking', 0);
+    await db.exec(def.replace(wait, () => "  update public.account_work_tools set worn_ms = " + LIFE + " where user_id = v_uid and trade = 'cooking';\n" + wait));
+    const g3 = await purse(db, u), free = await start(db, u, R1.id, 1, 0);
+    await db.exec(def);
+    if (!free || free.error !== 'quote_changed' || Number(free.fee) !== tool || await purse(db, u) !== g3) p.push('a start whose tool wore out while it waited answered ' + err(free));
     /* two worn out, and a purse one gold short of both */
     await setWorn(db, u, 'cooking', 2 * LIFE);
     await setPurse(db, u, 2 * tool - 1);
@@ -404,6 +417,100 @@ const ARMS = {
     if (!okd(s) || more.length) p.push('a replaced tool (' + err(s) + ') left ' + js(more) + ' in the bag or in Storage');
     return p;
   },
+
+  'WB-MADE': async (db) => {
+    const p = [], KNIFE = 'tool_knife_b1', ITEM = 'kitchen_knife', MADE = WORK_TOOL.madeHours * HOUR;
+    const u = await company(db, { heroes: 2 });
+    await setTrade(db, u, 'smithing', 21);
+    const setKnives = (n) => (n ? db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3) on conflict (user_id, item_id) do update set qty = excluded.qty', [u, ITEM, n])
+      : db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [u, ITEM]));
+    const inUse = (ms, life) => db.query(`insert into public.account_work_tools (user_id, trade, worn_ms, life_ms) values ($1, 'cooking', $2, $3)
+      on conflict (user_id, trade) do update set worn_ms = excluded.worn_ms, life_ms = excluded.life_ms`, [u, ms, life]);
+    const use = async () => { const r = (await q(db, "select worn_ms::text as w, life_ms::text as l from public.account_work_tools where user_id = $1 and trade = 'cooking'", [u]))[0]; return r.w + '/' + r.l; };
+    const stopAll = async () => { await pin(db, Date.parse(at('10:00')) + (++mins) * MIN); await end(db, u, true); await end(db, u, true, 1); };
+    let mins = 0;
+    const dark = await quote(db, u, KNIFE, 1), listed = async () => (await read(db, u)).recipes.some((x) => x.id === KNIFE);
+    if (dark.why !== 'ships_later' || await listed()) p.push('dark, its recipe answers ' + js(dark));
+    const no = await start(db, u, KNIFE, 1, 0);
+    if (!no || no.error !== 'bad_recipe') p.push('dark, its start answered ' + err(no));
+    await lit(db);
+    if (!(await listed())) p.push('lit, its recipe is not in the list');
+    /* made: one job collected with the page open, one landed by the sweep */
+    for (const closed of [false, true]) {
+      await setKnives(0);
+      const s = await start(db, u, KNIFE, 3, 0), job = await lastJob(db, u);
+      if (!okd(s)) { p.push('its job answered ' + err(s)); continue; }
+      const last = new Date(job.ends_at).getTime();
+      await pin(db, last + (closed ? 5 * MIN : 0));
+      if (closed) await sweep(db); else await end(db, u, false);
+      const n = await bank(db, u, ITEM), r = await lastJob(db, u);
+      if (!(n >= 1) || n !== Number(r.result.plain) || r.end_reason !== 'done') p.push((closed ? 'browser closed' : 'viewed') + ': three tries put ' + n + ' in Storage, the result says ' + js(r.result));
+    }
+    await pin(db, at('10:00')); await freshDay(db, u);
+    const tool = await toolGold(db, u), g = await purse(db, u);
+    /* one worn, one in Storage, two heroes on one quote */
+    await setKnives(1); await inUse(LIFE + 5 * MIN, null);
+    const a = await quote(db, u, R1.id, 1), b = await quote(db, u, R1.id, 1, 1);
+    if (a.work.tools !== 1 || a.work.made !== 1 || a.work.gold !== 0) p.push('a worn tool with a made one in Storage quotes ' + js(a.work));
+    const s0 = await start(db, u, R1.id, 1, a.work.gold), after0 = await use();
+    const s1 = await start(db, u, R1.id, 1, b.work.gold, idem(), 1);
+    if (!okd(s0) || !s0.work || s0.work.made !== 1) p.push('the first start answered ' + err(s0) + ' with ' + js(s0 && s0.work));
+    if (after0 !== 5 * MIN + '/' + MADE) p.push('the made tool is in use at ' + after0 + ', want ' + 5 * MIN + '/' + MADE);
+    if (!okd(s1) || !s1.work || s1.work.made !== 0 || await bank(db, u, ITEM) !== 0 || await purse(db, u) !== g) p.push('the second hero answered ' + err(s1) + ' ' + js(s1 && s1.work) + ', Storage holds ' + await bank(db, u, ITEM) + ', gold moved ' + (g - await purse(db, u)));
+    const led = await q(db, "select qty::text as n, gold::text as g, item_id from public.player_ledger where user_id = $1 and meta->>'reason' = 'work_tool_made'", [u]);
+    if (led.length !== 1 || led[0].n !== '-1' || led[0].item_id !== ITEM || Number(led[0].g) !== 0) p.push('the made tool is journalled as ' + js(led));
+    await stopAll();
+    /* it lasts its own life, not the Shop's */
+    await inUse(MADE - 1, MADE);
+    if ((await quote(db, u, R1.id, 1)).work.tools !== 0) p.push('a made tool a millisecond short of its life is already due');
+    /* two due, one in Storage and five in a bag */
+    await inUse(2 * MADE + 9, MADE); await setKnives(1);
+    await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 5) on conflict (user_id, slot, item_id) do update set qty = 5', [u, ITEM]);
+    const s2 = await start(db, u, R1.id, 1, tool), bag = Number(await one(db, 'select qty::text from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [u, ITEM]));
+    if (!okd(s2) || await use() !== '9/' + LIFE || await bank(db, u, ITEM) !== 0 || bag !== 5 || await purse(db, u) !== g - tool) p.push(`two due and one made answered ${err(s2)}, in use ${await use()}, bag ${bag}, paid ${g - await purse(db, u)}`);
+    await stopAll();
+    /* gone from Storage after the quote; and between the due read under the key and the take */
+    await inUse(LIFE, null); await setKnives(1);
+    const seen = await quote(db, u, R1.id, 1);
+    await setKnives(0);
+    const m0 = await moved(db, u), s3 = await start(db, u, R1.id, 1, seen.work.gold);
+    if (!s3 || s3.error !== 'quote_changed' || Number(s3.fee) !== tool || await moved(db, u) !== m0) p.push('a start whose made tool was sold answered ' + js(s3));
+    await setKnives(1);
+    const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [START])).replace(/\r/g, ''), take = '    if v_tools > 0 then\n';
+    if (def.split(take).length !== 2) throw new Error('HARNESS: the start takes its tools in no single place');
+    await db.exec(def.replace(take, () => "    delete from public.account_bank where user_id = v_uid and item_id = 'kitchen_knife';\n" + take));
+    const m1 = await moved(db, u), s4 = await start(db, u, R1.id, 1, 0);
+    await db.exec(def);
+    if (!s4 || s4.error !== 'quote_changed' || await moved(db, u) !== m1) p.push('a start whose made tool left while it waited answered ' + err(s4) + ' or moved something');
+    return p;
+  },
+
+  'WB-CLOSED': async (db) => {
+    const p = [];
+    const u = await company(db);
+    await lit(db);
+    for (const [what, sql] of [['a tier the catalogue lost', "insert into public.account_work_benches (user_id, trade, tier) values ('" + u + "', 'cooking', 9)"],
+      ['a trade with no tool row', "delete from public.hr_trade_tools where trade = 'cooking'"]]) {
+      await db.exec('savepoint wb_c'); await db.exec(sql);
+      const v = await quote(db, u, R2.id, 1);
+      if (v.error !== 'bench_locked') p.push(what + ' reads ' + js(v));
+      await db.exec('rollback to savepoint wb_c');
+    }
+    return p;
+  },
+
+  'WB-ORDER': async (db) => {
+    const p = [];
+    const u = await company(db, { level: 99 });
+    await db.query('update public.hr_market_config set enabled = true, min_level = 1, min_skill_level = 1');
+    const want = () => as(db, u, "select public.hr_market_want_place($1::uuid, 0, $2::uuid, 'graver', 2, 100)", [u, idem()], 'hr_engine');
+    const g = await purse(db, u), v = await want();
+    if (!v || v.error !== 'not_tradeable' || await purse(db, u) !== g) p.push('dark, an order for a Graver answered ' + js(v) + ' and moved ' + (g - await purse(db, u)));
+    await lit(db);
+    const w = await want();
+    if (!okd(w)) p.push('lit, an order for a Graver answered ' + js(w));
+    return p;
+  },
 };
 
 async function run(db, only) {
@@ -420,12 +527,13 @@ async function run(db, only) {
 
 const BUY = 'public.hr_bench_buy(integer,text,integer,bigint,uuid)', START = 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)';
 const OPEN = 'public.hr_trade_open_of(uuid,integer,text)', QUOTE = 'public.hr_trade_job_quote(uuid,integer,text,integer)', TOWN = 'public.hr_work_town_of(uuid)';
+const DUE = 'public.hr_work_tools_due(bigint,bigint,bigint,bigint,bigint)', ORDER = 'public.hr_market_wanted_open_good()';
 const CLOSE = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', ROWS = 'public.hr_trade_quotes_of(uuid,integer,text)';
 const MUTANTS = [
   { arm: 'WB-DARK', name: 'the switch is not read', fn: TOWN, find: "  if not public.hr_flag_on('work_benches') then return null; end if;\n", repl: '' },
   { arm: 'WB-DARK', name: 'wear is written while dark', fn: CLOSE, find: "  if v_ms > 0 and public.hr_flag_on('work_benches') then", repl: '  if v_ms > 0 then' },
   { arm: 'WB-TWIN', name: 'the bound holds a pace at 1000', fn: 'public.hr_trade_job_bound(text,integer,integer,boolean,integer,integer,integer,bigint)', find: 'least(1200, greatest(1', repl: 'least(1000, greatest(1' },
-  { arm: 'WB-GATE', name: 'no bench gate', fn: OPEN, find: "(v_w->r.trade->>'tier')::int < bn.tier then", repl: 'false then' },
+  { arm: 'WB-GATE', name: 'no bench gate', fn: OPEN, find: "coalesce((v_w->r.trade->>'tier')::int, 0) < bn.tier then", repl: 'false then' },
   { arm: 'WB-GATE', name: 'the gate asks for the first tier that fits, not the highest', fn: OPEN, find: 'order by t.tier desc limit 1', repl: 'order by t.tier limit 1' },
   { arm: 'WB-BUY', name: 'the purse is never debited', fn: BUY, find: 'public.hr_purse_move(v_uid, -n.price, 0)', repl: 'public.hr_purse_move(v_uid, 0, 0)' },
   { arm: 'WB-BUY', name: 'no journal row', fn: BUY, find: '  insert into public.player_ledger (user_id, slot, kind, intent, gold, gold_in, xp_in, qty_in, purse, gold_kind, meta)\n  values (', repl: '  perform (' },
@@ -441,8 +549,16 @@ const MUTANTS = [
   { arm: 'WB-TOOL', name: 'the tools due are not read again under the depot key', fn: START, find: "  if v_q ? 'work' and (", repl: "  if false and v_q ? 'work' and (" },
   { arm: 'WB-TOOL', name: 'a replaced tool stays worn', fn: START, find: '    if v_tools > 0 then\n', repl: '    if false then\n' },
   { arm: 'WB-TOOL', name: 'the tool is quoted and not charged', fn: START, find: "             'gold', -v_gold,\n", repl: "             'gold', -v_fee,\n" },
-  { arm: 'WB-TOOL', name: 'a worn tool is free', fn: TOWN, find: ' * v_price))', repl: ' * 0))' },
+  { arm: 'WB-TOOL', name: 'a worn tool is free', fn: TOWN, find: 'd.bought * v_price', repl: 'd.bought * 0' },
   { arm: 'WB-TOOL', name: "the list hides a tool the purse can't pay", fn: ROWS, find: "when (v_w->r.trade->>'tool_gold')::bigint > v_purse then", repl: 'when false then' },
+  { arm: 'WB-MADE', name: "a tool's recipe opens while dark", fn: OPEN, find: "(k.ships = 'tools' and v_w is not null)", repl: "(k.ships = 'tools')" },
+  { arm: 'WB-MADE', name: 'the made tool stays in Storage', fn: START, find: 'and item_id = v_tool and qty = v_made;', repl: "and item_id = v_tool and qty = v_made and false;" },
+  { arm: 'WB-MADE', name: "a made tool lasts the Shop's hours", fn: START, find: 's.life_ms, i.life_ms, v_made)', repl: 's.life_ms, s.life_ms, v_made)' },
+  { arm: 'WB-MADE', name: "the start's answer hides the tool it took", fn: START, find: "case when v_q ? 'work' then jsonb_build_object('work', v_q->'work') else", repl: 'case when false then null else' },
+  { arm: 'WB-MADE', name: 'made tools are quoted and never used', fn: DUE, find: 'greatest(0, p_stock) >= v_all', repl: 'false' },
+  { arm: 'WB-MADE', name: 'a made tool gone from Storage is used all the same', fn: START, find: "if not found then raise exception using errcode = 'HRJ14', message = 'trade job: the made tools left Storage'; end if;", repl: 'null;' },
+  { arm: 'WB-CLOSED', name: 'a lost tier opens the recipe', fn: OPEN, find: "coalesce((v_w->r.trade->>'tier')::int, 0) < bn.tier", repl: "(v_w->r.trade->>'tier')::int < bn.tier" },
+  { arm: 'WB-ORDER', name: 'orders for a tool are taken while dark', fn: ORDER, find: "  if not public.hr_flag_on('work_benches')\n", repl: '  if false\n' },
   { arm: 'WB-OPEN', name: 'a lit switch keeps an old fee', fn: CLOSE, find: '  if v_unused > 0 and j.fee > 0 then', repl: "  if v_unused > 0 and j.fee > 0 and not public.hr_flag_on('work_benches') then" },
 ];
 
@@ -453,10 +569,11 @@ async function main() {
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
   const oi = process.argv.indexOf('--only'), only = oi > 0 ? process.argv[oi + 1].split(',') : null;
   if (process.argv.includes('--mutate')) {
-    const clean = await run(db);
+    const clean = await run(db, only);
     if (clean.length) { console.log('  HARNESS the clean chain is red: ' + clean[0]); process.exitCode = 2; return; }
     let escaped = 0;
-    for (const m of MUTANTS) {
+    const mutants = MUTANTS.filter((m) => !only || only.includes(m.arm));
+    for (const m of mutants) {
       const def = String((await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])) || '').replace(/\r/g, '');
       if (def.split(m.find).length !== 2) { console.log('  HARNESS ' + m.name + ': ' + m.fn + ' has no single ' + JSON.stringify(m.find.slice(0, 80))); process.exitCode = 2; return; }
       await db.exec(def.replace(m.find, () => m.repl));
@@ -465,7 +582,7 @@ async function main() {
       if (!hit) escaped++;
       console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + (hit || 'every check held').slice(0, 170));
     }
-    console.log(escaped ? 'work-benches --mutate: ' + escaped + ' ESCAPED' : 'work-benches --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' caught');
+    console.log(escaped ? 'work-benches --mutate: ' + escaped + ' ESCAPED' : 'work-benches --mutate: ' + mutants.length + '/' + mutants.length + ' caught');
     process.exitCode = escaped ? 1 : 0;
     return;
   }

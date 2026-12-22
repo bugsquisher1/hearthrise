@@ -38,12 +38,12 @@ import { wageLadder } from './wage.js';
 const ACCOUNT_STEP = 1;
 
 /* THE POWDERS, as the World and the window show them. Three colors of their own, drawn by tools/world-art/hearth-flames.mjs (its RAMPS): the five named
-   colors are never for sale. A bought flame is 30 s against a named fuel's 60-90, with no burst and no item link. */
+   colors are never for sale. Shown as Emberdust, Frostsalt and Verdant Ash since 2026-12-22 (Tyler); the ids keep the first names. A bought flame is 30 s against a named fuel's 60-90, with no burst and no item link. */
 const flame = (id, label, words) => Object.freeze({ fire: 'hearth_fire_' + id, flare: 'hearth_flare_' + id, sparks: 'hearth_burn_sparks_' + id, label, words });
 export const SHOW_FLAMES = Object.freeze({
-  cinnabar: flame('cinnabar', 'Cinnabar', 'burns red'),
-  quicklime: flame('quicklime', 'Quicklime', 'burns white'),
-  borax: flame('borax', 'Borax', 'burns green'),
+  cinnabar: flame('cinnabar', 'Emberdust', 'burns red'),
+  quicklime: flame('quicklime', 'Frostsalt', 'burns white'),
+  borax: flame('borax', 'Verdant Ash', 'burns green'),
 });
 /** The pinch a hero throws on the fire (tools/world-art/round-fireworks.mjs). */
 export const POWDER_CHUNK = 'fuel_powder';

@@ -1434,6 +1434,18 @@ A SECOND company, SEEDED at 45 on a throwaway database (Level, skills and steel 
 
 **Explained (backend, lane/qa13-server2, 2026-12-03): the play script, not the game.** The run moved time with `world.skip` alone, which moves the hunt rows back and leaves the clock on one real day, so every store buy of the 92 hours landed on one day key. The store's day cap is one food or drink every 2 s lane step for 24 hours (43,201 a hero), and the healer, who drinks every step, reached it first: each settle was then refused `too_many_buys` (`why: day`), and the sixth forfeited the hunt `server`. Replayed: four heroes over 190 skipped hours on the same chain, three seats ended `server` with exactly that code, the healer at 1,927 food and 41,274 drinks bought on one day key. In real time a hero hunts at most 12 h plus two bought blocks a day, so the cap cannot be reached. The reason is kept: the `window_forfeit` ledger row carries `code` and `detail`. Long plays cross days with `world.days(n)` (tools/qa/local-world.mjs, audit H-1).
 
+### 22.10 Her board changes every day (BUILT and STAGED 2026-12-22, claude/project-thread-dxyp4c; `1554`, `1555`; switch `tally_daily`, off)
+
+**How it plays:** a four opens her board in the morning. The grounds near its Level post two or three tasks, not yesterday's, and about half the grounds put their sealed cache on the pay. The first cache task finished that day pays it, so the cache is a reason to hunt this ground today and another tomorrow. A task may be taken in the middle of a hunt, counts from the next stretch of it, and is paid back in town.
+
+**Rules.** Nine tasks join from Wickstead to the Warrens, Bellstone Cut's first among them. A ground's turning tasks sit out one a day in turn (never the same board two days running over 400 days). The Cellar's rats, the Thicket's three and the Rat King are always posted: the opening and the coach name them. Every other ground in Level order pays its cache, shifted daily; never the Cellar. Gold stays 35% of an hour's wage, three pays a day stay: what gold can't easily buy is the pick of three in the cache.
+
+**MEASURED on the starter four** (`tests/tally-hours.mjs` TH-2 and TH-5, entry Level, floor kit, Steady; hours of one task): 12 Turncoats 0.50, 24 Glade Poachers 0.36, 35 Turncoat Bowmen 0.56, 8 Hobgoblin Foremen 0.57; 8 Orchard Boars and 8 Brook Bears about 0.5 (cut from 10, which took 0.59 and 0.63). By kills an hour (2 h x 2 seeds): 35 Barn Spiders 0.49, 50 Walking Vines 0.51, 70 Banded Deserters 0.48, 26 Pit Drowned 0.49, 50 Goblin Skulkers 0.47. Three tasks are about an hour and a half of a four's day.
+
+**PLAYED on a local world, the switch on** (heroes jumped to the Level, gear set by SQL; the hunting is played): at Levels 10, 16 and 24 the board differs on two days running. A Level 16 four finished 24 Glade Poachers in 25 minutes and was paid 4,900 gold, a Steel Helm and a Poacher's Sack a hero. A Level 24 four took 70 Banded Deserters five minutes into Bellstone Cut and had them 40 minutes later.
+
+**Left out:** the eight untasked grounds from Level 45 up, which no live hero reaches yet.
+
 ## 23. QA pass 14: where gold sits, the lone road's words, the start food and a gathering hour (2026-12-04, designer, lane/qa14-econ)
 
 ### 23.1 Where gold sits in the first weeks

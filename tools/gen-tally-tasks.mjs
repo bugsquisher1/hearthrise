@@ -82,7 +82,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE FIRST TASK FITS THE QUICK CELLAR (lane/cellar-pace, 2026-12-19): Tamsin's Giant Rats 18 -> 9. 1277 is applied history. No gold, piece or material moves. */
 /* 1397-banded-armor-tally-catalogue (lane/playtest-loop, 2026-12-20; src/data/banded-armor.js): 1354 is staged before it and this forward file carries it
    whole. The eighteen banded armor pieces are added; no row moves. */
-export const OUT_FILE = '1405-hunt-drops-tally-catalogue.generated.sql';
+/* THE DAILY BOARD (2026-12-22, backlog brief 2): 1405 is applied history. Nine tasks from Wickstead to the Warrens, Bellstone Cut's first, and five
+   new columns: what each task does on the daily board (src/data/tally-tasks.js boardFacts). 1555-tally-daily-board.sql reads them, behind its switch. */
+export const OUT_FILE = '1554-tally-daily-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**
@@ -151,7 +153,7 @@ export function groundPieces(ground, refs) {
 /** The generated SQL for the data. Throws on anything the server would have to guess about. */
 export function buildSql(D) {
   const { tally, monsters, items, hunts, grounds, armourWeight, ladder } = D;
-  const { TALLY_TASKS, TALLY_RULES, validateTallyTasks } = tally;
+  const { TALLY_TASKS, TALLY_RULES, validateTallyTasks, boardFacts } = tally;
   const problems = validateTallyTasks({ monsters, items, hunts }, TALLY_TASKS, TALLY_RULES);
   if (problems.length) throw new Error('gen-tally-tasks: ' + problems.join('; '));
   for (const w of TALLY_RULES.weights) if (!Object.values(armourWeight).includes(w)) throw new Error('gen-tally-tasks: weight ' + w + ' is no armour weight');
@@ -172,7 +174,16 @@ export function buildSql(D) {
     for (const p of ps) pieces.push({ hunt: t.hunt, ...p });
   }
   const tiers = wornTiers({ items, slotOrder: TALLY_RULES.slotOrder, ladder });
-  const tasks = TALLY_TASKS.map((t, i) => `  (${lit(t.id)}, ${i + 1}, ${lit(t.hunt)}, ${lit(t.monster)}, ${t.count}, ${t.gold}, ${t.party})`);
+  /* THE DAILY BOARD'S COLUMNS (boardFacts): the turns, and the ground's own sealed cache */
+  const facts = boardFacts(TALLY_TASKS);
+  const num = (n) => (n === null ? 'null' : String(n));
+  const cacheOf = (t) => {
+    if (!facts[t.id].cache) return 'null';
+    const g = groundOf(t.hunt), item = 'cache_' + g.id;
+    if (!items[item] || items[item].cacheOf !== g.id) throw new Error(`gen-tally-tasks: ${t.hunt} has no sealed cache for her to pay (${item})`);
+    return lit(item);
+  };
+  const tasks = TALLY_TASKS.map((t, i) => `  (${lit(t.id)}, ${i + 1}, ${lit(t.hunt)}, ${lit(t.monster)}, ${t.count}, ${t.gold}, ${t.party}, ${num(facts[t.id].turns)}, ${num(facts[t.id].sits)}, ${facts[t.id].groundOrd}, ${cacheOf(t)}, ${t.daily === true})`);
   const mats = [];
   for (const t of TALLY_TASKS) t.materials.forEach((m, i) => mats.push(`  (${lit(t.id)}, ${i + 1}, ${lit(m.item)}, ${m.qty})`));
   const prow = pieces.map((p) => `  (${lit(p.hunt)}, ${lit(p.item)}, ${lit(p.weight)}, ${lit(p.slot)}, ${p.tier})`);
@@ -196,7 +207,7 @@ export function buildSql(D) {
 -- "Keep this task" when it pays, reads the row. Executed below. Touches no function
 -- body, grant or policy. MONEY SURFACE (gold and an item per claim; a lower count pays
 -- sooner, three pays a day cap it), on the pre-EA Security list. No begin/commit.
--- COST: no new row or column; these tables are ${TALLY_TASKS.length + pieces.length + mats.length + tiers.length + 1} catalogue rows (a task 87 B, a piece
+-- COST: these tables are ${TALLY_TASKS.length + pieces.length + mats.length + tiers.length + 1} catalogue rows (a task 87 B, a piece
 -- 70, a material 62, a tier 50, measured) at any player count, read by key on a take or a pay and
 -- never by a settle that kills nothing. No held row moves, so nothing a hero holds is
 -- written by the apply.
@@ -219,6 +230,17 @@ create table if not exists public.hr_tally_tasks (
   party      boolean not null,
   unique (hunt_id, monster_id)
 );
+-- THE DAILY BOARD (src/data/tally-tasks.js boardFacts; read by hr_tally_today, 1555-tally-daily-board.sql): turns = how many tasks of the
+-- ground take turns (null: posted every day), sits = its place among them, ground_ord = the ground's place in Level order, cache_item = the
+-- ground's sealed cache, daily = a row never posted while the switch tally_daily is off.
+alter table public.hr_tally_tasks add column if not exists turns      int;
+alter table public.hr_tally_tasks add column if not exists sits       int;
+alter table public.hr_tally_tasks add column if not exists ground_ord int     not null default 0;
+alter table public.hr_tally_tasks add column if not exists cache_item text;
+alter table public.hr_tally_tasks add column if not exists daily      boolean not null default false;
+alter table public.hr_tally_tasks drop constraint if exists hr_tally_tasks_turns_check;
+alter table public.hr_tally_tasks add constraint hr_tally_tasks_turns_check
+  check ((turns is null and sits is null) or (turns >= 2 and sits >= 0 and sits < turns));
 create table if not exists public.hr_tally_pieces (
   hunt_id    text not null check (hunt_id ~ '^[a-z0-9_]{1,40}$'),
   item_id    text not null check (item_id ~ '^[a-z0-9_]{1,64}$'),
@@ -255,10 +277,11 @@ insert into public.hr_tally_config (only_row, held_max, paid_per_day, weights, s
 
 -- ord is unique: park the old order out of the way before the upsert re-numbers it.
 update public.hr_tally_tasks set ord = ord + 1000000;
-insert into public.hr_tally_tasks (task_id, ord, hunt_id, monster_id, target, gold, party) values
+insert into public.hr_tally_tasks (task_id, ord, hunt_id, monster_id, target, gold, party, turns, sits, ground_ord, cache_item, daily) values
 ${tasks.join(',\n')}
   on conflict (task_id) do update set ord = excluded.ord, hunt_id = excluded.hunt_id, monster_id = excluded.monster_id,
-    target = excluded.target, gold = excluded.gold, party = excluded.party;
+    target = excluded.target, gold = excluded.gold, party = excluded.party, turns = excluded.turns, sits = excluded.sits,
+    ground_ord = excluded.ground_ord, cache_item = excluded.cache_item, daily = excluded.daily;
 delete from public.hr_tally_tasks where task_id <> all (${arr(TALLY_TASKS.map((t) => t.id))});
 
 delete from public.hr_tally_pieces;
@@ -318,6 +341,10 @@ begin
   select h.task_id into v_bad from public.hero_tally_tasks h
    where h.kills > h.target or ((h.done_at is null) <> (h.kills < h.target)) limit 1;
   if v_bad is not null then raise exception 'tally-catalogue: a held % counts past the count it was taken at', v_bad; end if;
+  select t.task_id into v_bad from public.hr_tally_tasks t
+   where (t.cache_item is not null and not exists (select 1 from public.hr_items i where i.item_id = t.cache_item))
+      or (t.turns is not null and (select count(distinct x.sits) from public.hr_tally_tasks x where x.hunt_id = t.hunt_id and x.turns is not null) <> t.turns) limit 1;
+  if v_bad is not null then raise exception 'tally-catalogue: task % pays a cache that is no item, or its ground''s turns are not 0 to n-1', v_bad; end if;
   foreach v_role in array array['anon', 'authenticated'] loop
     if has_table_privilege(v_role, 'public.hr_tally_tasks', 'select,insert,update,delete')
        or has_table_privilege(v_role, 'public.hr_tally_pieces', 'select,insert,update,delete')
@@ -327,7 +354,7 @@ begin
       raise exception 'tally-catalogue: % reaches the catalogue', v_role; end if;
   end loop;
   begin
-    select * into v_t from public.hr_tally_tasks order by target desc, ord limit 1;
+    select * into v_t from public.hr_tally_tasks where turns is null order by target desc, ord limit 1;   -- one posted every day
     update public.hr_hunt_config set enabled = true where id;
     insert into auth.users (id) values (c_u) on conflict (id) do nothing;
     insert into public.hr_access_allowlist (user_id, note) values (c_u, 'tally-catalogue probe') on conflict (user_id) do nothing;

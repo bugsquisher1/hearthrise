@@ -34,18 +34,15 @@ const VITALS = Object.freeze([['hp', t('sheet.max_health')], ['mana', t('sheet.m
 /* ...and the ones a player looks up, not at, behind Details (Tyler 2026-12-19) */
 const VITALS_MORE = Object.freeze([['regen', t('sheet.regeneration')], ['speed', t('sheet.speed')], ['cap', t('sheet.bag_space')]]);
 const VITAL_TIPS = Object.freeze({ regen: t('sheet.health_and_mana_recovery_every_hero'), speed: t('sheet.walking_speed_in_tiles_a_second'), cap: t('sheet.spaces_in_the_bag') });
-const COMBAT = Object.freeze([['damage', t('sheet.damage')], ['accuracy', t('sheet.hit_chance')], ['defence', t('sheet.defense')], ['absorb', t('sheet.absorb')]]);
-const COMBAT_MORE = Object.freeze([['crit', t('sheet.critical_chance')], ['dodge', t('sheet.dodge')], ['ward', t('sheet.ward')], ['steady', t('sheet.damage_cut')]]);
-/* What each line means and what it is measured against, for its tooltip (ruling K7: Heavy = Absorb, Medium = Dodge, Light = Ward;
-   a blow meets them in that order: dodge, absorb, resistances, ward, then health). The engine prices the armor lines against a
-   monster of the hero's own Level: a stronger one gets through more. */
+const COMBAT = Object.freeze([['damage', t('sheet.damage')], ['accuracy', t('sheet.hit_chance')], ['defence', t('sheet.defense')], ['physical', t('sheet.physical_protection')], ['elemental', t('sheet.elemental_protection')]]);
+const COMBAT_MORE = Object.freeze([['crit', t('sheet.critical_chance')]]);
+/* What each line means and what it is measured against, for its tooltip. The two protections are what the hero's armor, cape and food really
+   keep off it on a hunting ground (src/core/hunt/amount.js protectionPct). */
 const COMBAT_TIPS = Object.freeze({
   accuracy: t('sheet.chance_to_hit_a_target_with_no_armor'),
   defence: t('sheet.monsters_miss_more_source_defense'),
-  dodge: t('sheet.chance_a_blow_misses_vs_a_monster_of'),
-  absorb: t('sheet.share_of_each_blow_blocked_vs_a'),
-  ward: t('sheet.flat_damage_off_each_blow_source_light'),
-  steady: t('sheet.share_off_each_blow_applied_last'),
+  physical: t('sheet.physical_protection_tip'),
+  elemental: t('sheet.elemental_protection_tip'),
 });
 const XP_SOURCES = Object.freeze([['perks', t('sheet.home_and_renown')], ['buffs', t('sheet.food_and_drink')], ['combat', t('sheet.combat_skills_only')]]);
 /* What Level is, for its tooltip (CORE_MODEL.md §1-2). */
@@ -124,11 +121,8 @@ export function patchSheet(body, ctx, drawPortrait, failed) {
   line(root, '[data-combat="accuracy"]', c && c.accuracyPct !== null ? dec(c.accuracyPct) + '%' : null);
   line(root, '[data-combat="crit"]', c && c.critPct !== null ? dec(c.critPct) + '%' : null);
   line(root, '[data-combat="defence"]', c && c.defence !== null ? whole(c.defence) : null);
-  /* The armour's mitigation (ruling K7), the engine's numbers against a monster of this Level (the line's tooltip says so). */
-  line(root, '[data-combat="dodge"]', c && c.dodgePct !== null ? dec(c.dodgePct) + '%' : null);
-  line(root, '[data-combat="absorb"]', c && c.absorbPct !== null ? dec(c.absorbPct) + '%' : null);
-  line(root, '[data-combat="ward"]', c && c.ward !== null ? whole(c.ward) : null);
-  line(root, '[data-combat="steady"]', c && c.steadyPct ? dec(c.steadyPct) + '%' : null);
+  line(root, '[data-combat="physical"]', c && c.physicalPct !== null ? dec(c.physicalPct) + '%' : null);
+  line(root, '[data-combat="elemental"]', c && c.elementalPct !== null ? dec(c.elementalPct) + '%' : null);
   const wait = root.querySelector('.hw-cs-wait');
   /* an ask that never settled says so, with Retry (QA pass 8: it sat on Loading for good) */
   text(wait.querySelector('.hw-cs-wait-t'), !sh ? '' : c ? '' : failed ? t('heroes.sheet_failed') : t('heroes.sheet_loading'));

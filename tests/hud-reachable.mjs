@@ -92,7 +92,9 @@ import { pressBar, barWindows } from './_bar.mjs';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
 import { bootAnswer } from './_boot-answer.mjs';
 
-const HEARTH = STATION_BY_ID.hearth_square.stands[0];
+/* HR-19's stand: the Hearth's west flank, where the camera leans hardest and draws the hero nearest to Chat (a new hero's own stand, in front of the
+   fire since 2026-12-22, is drawn mid-screen, clear of it) */
+const HEARTH = STATION_BY_ID.hearth_square.stands.find((p) => p[1] < STATION_BY_ID.hearth_square.stands[0][1]);
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const LOAD_MS = 20000;
@@ -139,7 +141,7 @@ async function stub(page, s) {
     if (name === 'hr_load') return json(s.next());
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next()));
     /* The server keeps what hr_put_client_states sends and hands it back in every envelope (as hr_state_of does). */
-    /* HR-19: the server stands the hero where a new one first stands, on the Great Hearth's square */
+    /* HR-19: the server stands the hero on the Great Hearth's square, on its west flank */
     const atHearthStand = { map: 'town_common', inst: 1, station: 'hearth_square', stand: 1, x: HEARTH[0], y: HEARTH[1], gx: HEARTH[0], gy: HEARTH[1], dir: 's', at: HEARTH, work: false, since_ms: 1 };
     /* hr_town_here: the account's one keepalive names its stands by slot (1183-presence-batch.sql) */
     if (s.env.atHearth && name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((sl) => [sl, atHearthStand])), refused: {} });
@@ -404,7 +406,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           const win = document.querySelector('[data-hs-win="chat"]'), q = win.getBoundingClientRect(), send = win.querySelector('.hc-send').getBoundingClientRect(), bar = document.querySelector('.hb-bar').getBoundingClientRect();
           const list = win.querySelector('.hc-pane.is-talk.is-on').getBoundingClientRect(), body = win.querySelector('.hs-win-body').getBoundingClientRect();
           const f = win.querySelector('.hc-field'), fs = getComputedStyle(f), pen = document.createElement('canvas').getContext('2d'); pen.font = fs.font;
-          const cut = Math.ceil(pen.measureText(f.placeholder).width - (f.clientWidth - parseFloat(fs.paddingLeft) - parseFloat(fs.paddingRight)));
+          /* the field's text room off its border box: Chrome 158 (Chromium build 1243) reports a text field's clientWidth without its padding (192 px wide, 8 px a side: 176),
+             so clientWidth less the padding took the padding twice and read a cut 16 px early */
+          const cut = Math.ceil(pen.measureText(f.placeholder).width - (f.offsetWidth - ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((n, k) => n + parseFloat(fs[k]), 0)));
           return { cut, list: Math.round(Math.min(list.bottom, body.bottom) - list.top), send: Math.round(body.bottom - send.bottom), win: [q.left, q.top, q.right, q.bottom].map(Math.round), over: q.left < bar.right && q.right > bar.left && q.bottom > bar.top + 1, barTop: Math.round(bar.top) };
         });
         if (shots) await page.screenshot({ path: join(shots, 'chat-' + at.replace(/ /g, '-') + '.png') });

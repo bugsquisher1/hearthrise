@@ -38,7 +38,7 @@ import { AMOUNT } from '../../data/amount.js';
 import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
 import { powSquare } from '../../data/wage.js';
 import { ratingPm, bandAbs } from '../bands.js';
-import { ledgerSteps } from '../power-ledger.js';
+import { ledgerSteps, clampLedger } from '../power-ledger.js';
 import { temperLevelsOn } from '../temper-steps.js';
 import { auraRowsOn } from './auras.js';
 import { withTraits } from './trait-rules.js';
@@ -126,6 +126,30 @@ const held = (n) => (n > CAP ? CAP : n);
 export const heldMorePct = (pm) => Math.round((ratioOf(held(stepsOf(1 + pm / 1000))) - 1) * 100);
 export const heldLessPct = (slowPm) => Math.round((1 - 1 / ratioOf(held(stepsOf(1 + slowPm / 1000)))) * 100);
 
+/* An armor piece's cut in item Levels on both defense ratings (data/amount.js cutSteps): Reinforced adds them, Fitted takes them. */
+const armorCutSteps = (it) => {
+  const n = AMOUNT.cutSteps.armor[ARMOUR_WEIGHT[it.armourClass]] || 0;
+  return it.cut === 'reinforced' ? n : it.cut === 'fitted' ? -n : 0;
+};
+/** WHAT A HERO'S GEAR REALLY KEEPS OFF IT in a hunt, for the hero sheet (hr-accrue character-sheet.js): the percent less a plain hit does, or an
+    elemental one (`ward`), than the same hero with nothing on takes. `snap` is its combat snapshot (member.js): armor or ward rating, and the
+    cape's and a meal's cut, each as blowAmount counts it. Resistances to one element are their own lines on the piece. */
+export function protectionPct(snap, ward) {
+  const u = { ...snap, heroLv: snap.level };
+  const gap = (defensePm(u, ward) - defensePm({ ...u, armorGearPm: 0, wardPm: 0 }, ward)) / 1000;
+  const steps = gap + cutStepsOf(int(u.wornCutPm)) + clampLedger([{ slice: 'temper', raises: 'defense', steps: cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), key: 'steady' }], u.heroLv).defense;
+  return Math.max(0, (1 - 1 / ratioOf(steps)) * 100);
+}
+/** The percent a meal's buff of `magnitude` percent really moves in a hunt (its slice's cap counted): `defense` off every hit, `damage` on every
+    hit. Null for any other buff, which pays its own number. */
+export function mealPct(type, magnitude) {
+  if (type !== 'defense' && type !== 'damage') return null;
+  const defense = type === 'defense', pm = Math.round(magnitude * 10);
+  const row = defense ? { slice: 'temper', raises: 'defense', steps: cutStepsOf(pm), key: 'steady' } : { slice: 'consumable', raises: 'offense', steps: stepsOf(1 + pm / 1000), key: 'food' };
+  const steps = clampLedger([row], 1)[row.raises];
+  return defense ? (1 - 1 / ratioOf(steps)) * 100 : (ratioOf(steps) - 1) * 100;
+}
+
 /** THE GEAR PART BY ARMOR WEIGHT (data/amount.js defenseSplit): { armorPm, wardPm }, each piece's item Level plus its weight's split in
     steps (heavy more armor and less ward, light the reverse, medium and a piece with no weight neither), x its slot's weight, thousandths.
     ADDITIVE, so a heavy piece is the same steps of armor at item Level 30 and 3,000 (a share of the item Level would grow with it). */
@@ -142,8 +166,9 @@ export function defenseGearPm(equipment, items, temperSteps) {
     const split = it.slot && ARMOUR_WEIGHT[it.armourClass] ? AMOUNT.defenseSplit[ARMOUR_WEIGHT[it.armourClass]] : null;
     /* (Temper on steps, src/core/temper-steps.js: a slot's seated ranks are item Levels on what it wears, as in the gear part) */
     const il = itemLevelOf(it) + temperLevelsOn(temperSteps, slot);
-    armorPm += w * (il + (split ? split.armorSteps : 0));
-    wardPm += w * (il + (split ? split.wardSteps : 0));
+    const cut = armorCutSteps(it);
+    armorPm += w * (il + (split ? split.armorSteps : 0) + cut);
+    wardPm += w * (il + (split ? split.wardSteps : 0) + cut);
   }
   return { armorPm, wardPm };
 }
@@ -153,9 +178,10 @@ export const topBpOf = (u) => (u && Number.isInteger(u.blowBp) && u.blowBp > 0 ?
 
 /* the D-8 multipliers a hero carries, as ledger rows of the gear slice (crit, the answer to this monster), the consumable slice (a damage
    food, and its worn imbuements: src/core/imbue.js, each firing on its own condition or waiting and taking its room, 21 D-11) and the
-   temper slice (the steady cut a cape and a steady meal carry: until its own slice is ruled it keeps the cap of 5 it has always had,
-   CONFLICTS 2026-11-26 tp-im-steps; Temper itself is item Levels in the gear part, defenseGearPm above). `other` is the monster on the
+   temper slice (a steady meal's cut, at its cap of 5; a cape's and boots' own cut is gear, blowAmount below; Temper itself is item Levels in the gear part, defenseGearPm above). `other` is the monster on the
    blow's other side */
+/* A cut of `pm` permille off every hit, as whole steps. */
+const cutStepsOf = (pm) => stepsOf(1000 / (1000 - Math.min(999, Math.max(0, pm))));
 function heroRows(u, channel, c, inst, other) {
   /* a conversion (Fire Edge, 21 D-18) is priced on a hero's blow at a monster: its share of the blow at the target's percent for its
      element over the blow's own (c.el), in whole steps (imbue.js convertMult, stepsOf) */
@@ -170,7 +196,7 @@ function heroRows(u, channel, c, inst, other) {
     const answer = stepsOf(int(c.answerPm || 1000) / 1000);
     if (answer > 0) add('gear', answer, 'answer');
   }
-  if (channel === 'defense') add('temper', stepsOf(1000 / (1000 - Math.min(999, Math.max(0, int(u.armorPm))))), 'steady');
+  if (channel === 'defense') add('temper', cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), 'steady');
   return rows;
 }
 
@@ -202,6 +228,9 @@ export function blowAmount(inst, c) {
     base = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(L) / refHealth(L0));
     gap = (R - defensePm(target, c.ward)) / 1000 + underEntryTaken(inst, target);
     cond -= ledgerSteps(target, 'defense', withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'defense', c));
+    /* WHAT A CAPE AND BOOTS TAKE OFF EVERY HIT (`wornCutPm`) is the gear's own, whole: it used to share the meal's cap of 5 steps, so every
+       cape from 3% to 31% took off the same 1.7% (owner 2026-12-22) */
+    cond -= cutStepsOf(int(target.wornCutPm));
     /* the hero's resistance to this blow's element: a held gain for the hero, a weakness a whole cost */
     const e = stepsOf(1000 / Math.max(1, c.el));
     cond -= e > 0 ? held(e) : e;
@@ -239,11 +268,13 @@ export function healAmount(inst, u, mean, c) {
 }
 
 /** A TYPED MANA COST as a share of the reference (D-6): the row's cost is its share of the mana of the ground's Level, read at the hero's
-    Level. Off the pipeline, or at the ground's Level, it is the row's own. */
-export function manaOn(inst, u, n) {
+    Level. Off the pipeline, or at the ground's Level, it is the row's own. `full`: the cost before a talent's saving, so the saving is still at
+    least 1 mana once both are rounded at the hero's Level (a cost never falls under 1). */
+export function manaOn(inst, u, n, full) {
   if (!(n > 0) || !stepsOn(inst)) return n;
   const L0 = refLevelOf(inst.ground);
-  return Math.max(1, Math.round((n * refMana(lvOf(u))) / refMana(L0)));
+  const at = (m) => Math.max(1, Math.round((m * refMana(lvOf(u))) / refMana(L0)));
+  return full > n ? Math.max(1, Math.min(at(n), at(full) - 1)) : at(n);
 }
 /** A FOOD'S OR A DRINK'S RESTORE as a share of the reference (D-5): HP of the ground's Level's health, mana of its mana, read at the hero's. */
 export function supplyOn(inst, u, stat, n) {

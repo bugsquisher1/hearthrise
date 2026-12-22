@@ -4,7 +4,7 @@
 // A mount is a look: it gives no speed, no stat and no reward. One purchase serves every hero of the account; each hero rides one or none.
 // The server's catalogue is generated from this file (tools/gen-mounts.mjs → supabase/migrations/1568-mounts-catalogue.generated.sql), and
 // the client shows only what the server's `mounts` section names. Prices are gold, all under an hour's wage of a Level 12 four.
-// A mount's art: art/world/mounts/mount_<id> (src/data/world/atlas-sets.js MOUNT_SETS), its seat src/data/world/mount-seats.js.
+// A mount's art: art/world/mounts/mount_<id> (src/data/world/atlas-sets.js MOUNT_SETS), its seat in that atlas's manifest (`seats`).
 // ════════════════════════════════════════════════════════════════════════
 const row = (id, name, price) => Object.freeze({ id, name, price });
 export const MOUNTS = Object.freeze([

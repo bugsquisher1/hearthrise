@@ -38,6 +38,7 @@ import { evasionFor } from '../../../src/data/to-hit.js';
 import { STAT_FORMULA } from '../../../src/data/balance-sheet.js';
 import { vitalsOf } from '../../../src/core/vitals.js';
 import { mitigationOf, steadyPmOf } from '../../../src/core/mitigation.js';
+import { protectionPct } from '../../../src/core/hunt/amount.js';
 import { buffQueueFromServer } from '../../../src/core/buffs.js';
 import { xpMultiplierParts } from '../../../src/core/progression.js';
 import { heroSnapshot, loadoutOf, bonusFor, liveBuffHost, combatWorn } from '../../../src/core/member.js';
@@ -122,6 +123,10 @@ export function characterSheetOf(env, perks, nowMs) {
     absorb_pct: round(mit.absorbPm / 10, 1),
     ward: mit.ward,
     steady_pct: round(steadyPmOf(eq, bonus) / 10, 1),
+    /* WHAT THE GEAR REALLY KEEPS OFF THE HERO in a hunt (amount.js protectionPct): a plain hit, and an elemental one. The four lines above are
+       the boss halls' and the Tower's chain, which no hunting ground reads (owner 2026-12-22), so the sheet shows these two. */
+    physical_pct: round(protectionPct(snap, false), 1),
+    elemental_pct: round(protectionPct(snap, true), 1),
     set: setBonus ? { tier: setBonus.tier, pieces: setBonus.pieces } : null,
     xp: { perks: round(lasting.all, 4), buffs: round(now.all - lasting.all, 4), combat: round(now.combat, 4) },
   };

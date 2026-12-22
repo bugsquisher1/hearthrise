@@ -251,9 +251,11 @@
   /* THE AWAY CARD ON A PHONE: the one press a thumb wide, the foot stuck to the sheet's foot */
   .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }
   .haway-foot { position: sticky; z-index: 1; bottom: -10px; margin: 0 -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }
-  /* the press in view with four heroes over it, Carry on or not */
-  .haway > .haway-lead-acts, .haway.is-carry > .haway-lead-acts { position: sticky; bottom: 50px; z-index: 1; margin: 0 -2px; padding: 6px 4px 8px; background: var(--bg-1); }
-  .haway:not(:has(> .haway-foot > :not([hidden]))) > .haway-lead-acts { bottom: 0; }
+  /* the press in view with four heroes over it, Carry on or not, ON THE FOOT'S OWN ROW beside its OK (blind phone player 2026-12-22, 750x342:
+     stacked over it they left two lines to read, and what eight hours earned stood under the fold) */
+  .haway > .haway-lead-acts, .haway.is-carry > .haway-lead-acts { position: sticky; bottom: -10px; z-index: 2; margin: 0 72px 0 -10px; padding: 6px 0 8px 10px; background: var(--bg-1); }
+  .haway:has(> .haway-foot > [data-hs-act="away-summary"]:not([hidden])) > .haway-lead-acts { bottom: 50px; margin-right: -10px; padding-right: 10px; }
+  .haway:not(:has(> .haway-foot > :not([hidden]))) > .haway-lead-acts { margin-right: -10px; padding-right: 10px; }
   .haway-foot > .hh-tool { flex: 1 1 auto; }
   .haway-foot > [data-hs-act="away-ok"] { flex: 0 0 auto; min-width: 64px; }
   .hres-level { margin-bottom: 4px; }

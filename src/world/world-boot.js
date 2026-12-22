@@ -62,7 +62,7 @@ import { createIdleMotion } from './idle-motion.js';
 import { connection } from '../net/connection.js';
 import { homeMapFor, homeEnv } from './home-scene.js';
 import { runAction } from './steer-local.js';
-import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
+import { heroSprite, heroDye, heroGlow, heroMount } from '../session/hero-look.js';
 import { heroDyeOf } from './hero-dye.js';
 import { keyBelongsToField } from '../utils/dom.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
@@ -347,7 +347,7 @@ export async function bootWorld(panel, opts) {
       if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;
       if (me && at && me.work && (at[0] !== me.at[0] || at[1] !== me.at[1])) walkStand = null;   // at work, off its stand: back to it
       const mapSprites = (artOf(map.id) || { tables }).tables.sprites;
-      walk = createWalkScene(map, Object.assign({ at, sprites: mapSprites, openClasses: OPEN_CLASSES, maps: ROW_OF, heroSprite: () => worn.hero(heroSprite(character)), heroDye: () => heroDye(character), heroGlow: () => heroGlow(character) || devGlow },
+      walk = createWalkScene(map, Object.assign({ at, sprites: mapSprites, openClasses: OPEN_CLASSES, maps: ROW_OF, heroSprite: () => worn.hero(heroSprite(character)), heroDye: () => heroDye(character), heroGlow: () => heroGlow(character) || devGlow, heroMount: () => heroMount(character) },
         /* the townsfolk at their work (town-folk.js, display only), then the sandbox's signs */
         folkExtras(map, mapSprites), sandboxExtras(map, mapSprites)));
       if (keys.size) walk.drive(keyVector(), now);   // keys still held across a scene change keep walking
@@ -363,6 +363,8 @@ export async function bootWorld(panel, opts) {
       look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; } });
     /* a walker in a faction look joins the frame once its worn set lands (worn-sets.js), never as a stub box */
     f.units = worn.keep(f.units);
+    worn.ride(f.hero);
+    f.units.forEach(worn.ride);
     if (held && map.kind === 'town') {
       Object.assign(f, hearthState(map, f, now));
       /* THE HEARTH CHEST stands on the ledge only while the server sends the Burning Tower's section (src/data/world/town/sites.js AMBIENT) */

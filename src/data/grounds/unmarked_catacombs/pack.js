@@ -146,11 +146,11 @@ export default definePack({
        on the Bone Wing, Keeper Dunn on the Flooded Wing (tests/hunt-core/drop-tables.mjs rare-pace, a body several grounds share). The
        icons are placeholders (tools/world-art/named-piece-icons.mjs) until the Art Director's pass; tests/gear-stats.mjs GSF-11 */
     limewashed_plate: { n: 'Limewashed Plate', icon: '🛡️', type: 'armor', slot: 'body', armourClass: 'plate',
-      resistPm: { poison: 100 }, rarity: 'rare', reqSkill: 'level', statsAs: 'wolfram_platebody' },
+      resistPm: { poison: 65 }, rarity: 'rare', reqSkill: 'level', statsAs: 'wolfram_platebody' },
     keepers_leg_plates: { n: 'Keeper\'s Leg Plates', icon: '🛡️', type: 'armor', slot: 'pants', armourClass: 'plate',
-      resistPm: { frost: 100 }, rarity: 'rare', reqSkill: 'level', statsAs: 'wolfram_platelegs' },
+      resistPm: { frost: 65 }, rarity: 'rare', reqSkill: 'level', statsAs: 'wolfram_platelegs' },
     paupers_shroud: { n: 'Pauper\'s Shroud', icon: '🧥', type: 'armor', slot: 'body', armourClass: 'cloth',
-      resistPm: { frost: 100 }, rarity: 'rare', reqSkill: 'level', statsAs: 'cerecloth_body' },
+      resistPm: { frost: 65 }, rarity: 'rare', reqSkill: 'level', statsAs: 'cerecloth_body' },
     watchmans_sword: { n: 'Watchman\'s Sword', icon: '⚔️', type: 'weapon', slot: 'weapon', weaponType: 'sword',
       bane: { class: 'human', mult: 1.1 }, effects: ['bane'], rarity: 'rare', reqSkill: 'level', statsAs: 'wolfram_sword' },
     dunns_mallet: { n: 'Dunn\'s Mallet', icon: '🔨', type: 'weapon', slot: 'weapon', weaponType: 'hammer', twoHanded: true,

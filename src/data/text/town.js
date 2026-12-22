@@ -27,6 +27,11 @@ export const TOWN_TEXT = Object.freeze({
     /* the alerts (src/shell/social-watch.js, 1127-clan-nudge.sql) */
     invite_alert: '{by} invited you to {name}',
     removed_alert: '{by} removed you from {name}',
+    /* 1572-clan-basics.sql: a request to join, its yes, and a leader who stopped playing */
+    request_alert: '{by} asked to join {name}',
+    requests_alert: Object.freeze({ one: '1 request to join {name}', other: '{count} requests to join {name}' }),
+    accepted_alert: '{by} accepted your request to join {name}',
+    claim_alert: 'The leader of {name} is absent. You can claim leadership.',
     /* ── THE PRESENCE STRIP (MM-20), on a ground's page ── */
     strip_count: Object.freeze({ one: '1 other party is hunting {ground}', other: '{count} other parties are hunting {ground}' }),
     /* the viewer's own party is set on this ground (QA pass 4: a joiner read "No other party" beside its own party), counted with the rest */

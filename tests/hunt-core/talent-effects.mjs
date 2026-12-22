@@ -8,7 +8,7 @@
 //   per-target-output   Second Wind near fall-back and not, Stone Wall on self and others, Front Circle by row, Tank's Ward on a tank
 //   bleed-strength      Deep Wounds, Bleed Out, Quick Rend: each Bleed stack ticks at its own strength
 //   crit-moments        Open Wounds on the Danger scale: the crit chance adds up to a moment, counted on the cooldowns
-//   status-strength     Pinning Frost +50% Chill, Slowing Frost's wind-up share, Weakening Sickness's Sapped, Cold Ground's patch
+//   status-strength     Quick Slam -25% Chill, Pinning Frost's Armor Break, Slowing Frost's wind-up share, Weakening Sickness's Sapped, Cold Ground's patch
 //   reactions           Cold Iron chills a melee attacker 2 s; Taunting Guard and Shield Priest on a taunt; Guarding Challenge casts out
 //                       of turn on a back-row hit; Echoing Challenge's reset on a taunt lost; Lifeline's free heal and its clock;
 //                       Draining Sickness heals the lowest; a reaction never sets off another
@@ -229,8 +229,10 @@ const cases = {
     };
     slam('long_frost');
     const base = M.SE.effectPm(m, 'slowPm');
+    slam('long_frost', 'quick_slam');
+    if (M.SE.effectPm(m, 'slowPm') !== Math.trunc((base * 750) / 1000)) return 'Quick Slam\'s Chill: ' + M.SE.effectPm(m, 'slowPm') + ' vs ' + base;
     slam('pinning_frost');
-    if (M.SE.effectPm(m, 'slowPm') !== Math.trunc((base * 1500) / 1000)) return 'Pinning Frost\'s Chill: ' + M.SE.effectPm(m, 'slowPm') + ' vs ' + base;
+    if (M.SE.effectPm(m, 'slowPm') !== base || M.SE.effectPm(m, 'armorPm') !== M.ST.STATUSES.armor_break.armorPm) return 'Pinning Frost: ' + JSON.stringify(m.statuses);
     slam('slowing_frost');
     if (M.SE.effectPm(m, 'slowPm') !== Math.trunc(base / 2) || M.SE.effectPm(m, 'windupSlowPm') !== base * 2) return 'Slowing Frost: attacks ' + M.SE.effectPm(m, 'slowPm') + ', wind-ups ' + M.SE.effectPm(m, 'windupSlowPm');
     slam('long_frost', 'cold_ground');
@@ -249,6 +251,31 @@ const cases = {
       ...road('green_sickness', 'lingering_sickness', 'weakening_sickness') }, 'restoration');
     M.abilities.castAbilities(i2, sc2(M, 10));
     if (M.SE.effectPm(mm, 'dealtPm') !== M.ST.STATUSES.sapped.dealtPm) return 'Weakening Sickness: ' + JSON.stringify(mm.statuses);
+    return null;
+  },
+  /* THE TWO THAT ONLY COST (2026-12-22: a stronger Sickness or Chill lands the same steps on the Danger scale): Single Dose hits one monster
+     twice as hard and comes back in 5 s; Hard Freeze silences each monster it hits, for its own 3 s whatever its Chill's time */
+  'one-dose-hard-freeze': (M) => {
+    const cast = (move, x1, disc, ways) => {
+      const g = healer(M, 1, 12, 3), ms = [E(M, 10, 0, 13, 3, 1, { hp: 90000, maxHp: 90000 }), E(M, 11, 0, 13, 4, 1, { hp: 90000, maxHp: 90000 })];
+      const inst = fight(M, [g, ...ms]);
+      inst.heroes = { 1: entry(M, [move], 5) };
+      g.target = 10;
+      if (x1) grant(M, g, road(move, x1, null, ways), disc);
+      const sc = sc2(M, 10);
+      M.abilities.castAbilities(inst, sc);
+      return { inst, sc, g, ms, dmg: ms.map((m) => sum(sc.events.filter((e) => e.type === 'dmg' && e.t === m.id).map((e) => ({ amount: e.dmg ?? e.amount })))) };
+    };
+    const plain = cast('green_sickness', null, 'restoration'), one = cast('green_sickness', 'single_dose', 'restoration');
+    if (!(plain.dmg[0] > 0 && plain.dmg[1] > 0)) return 'the plain cast did not hit both: ' + plain.dmg;
+    if (one.dmg[1] !== 0 || !(one.dmg[0] >= 1.8 * plain.dmg[0])) return 'Single Dose dealt ' + one.dmg + ' against ' + plain.dmg;
+    if (plain.g.cds.green_sickness - one.g.cds.green_sickness !== 5000) return 'Single Dose waits ' + one.g.cds.green_sickness + ' against ' + plain.g.cds.green_sickness;
+    const hard = cast('hoarfrost', 'hard_freeze', 'destruction', true);
+    M.RX.drainReactions(hard.inst, hard.sc);
+    for (const m of hard.ms) {
+      const st = (m.statuses || []).find((q) => q.s === 'silenced');
+      if (!st || st.left !== M.ST.STATUSES.silenced.durationMs) return 'Hard Freeze left ' + JSON.stringify(m.statuses);
+    }
     return null;
   },
   /* A BLEED'S STRENGTH (statusPm on Rend and Gash): each stack ticks at its own, on and off the Danger scale, and a plain landing never
@@ -386,6 +413,42 @@ const cases = {
     u.cds = Object.assign({}, u.cds, { challenge: 20000 });
     if (!M.RX.cutCooldown(u, 'challenge', 5000, 4000, 7000) || u.cds.challenge !== 16000) return 'a new cycle kept the old cap: ' + u.cds.challenge;
     return null;
+  },
+  /* A MANA SAVING NEVER ROUNDS AWAY (owner 2026-12-22): every talent that only lowers a move's mana takes at least 1 off every version of it, at
+     every Level it can be learned, on every ground of the scale, two of them at least 2, and no cost falls under 1 */
+  'mana-saved': (M) => {
+    const savers = [];
+    const walk = (n, v, fx) => { for (const e of fx || []) if (e.kind === 'mod' && (e.mana < 0 || e.manaPm < 0)) savers.push({ id: n.id, v, move: e.move, pm: e.manaPm || 0 }); };
+    for (const n of M.TD.TALENT_NODES) { if (n.options) for (const o of n.options) walk(n, o.id, o.effects); else walk(n, true, n.effects); }
+    if (savers.length < 24) return 'CONTROL: ' + savers.length + ' talents save mana';
+    const grounds = Object.keys(M.DG.DANGER_GROUNDS), all = {};
+    for (const s of savers) (all[s.move] ||= []).push(s);
+    /* a crossroads the test walks through takes an option that leaves mana alone */
+    const through = (id) => { const n = M.TD.NODE_INDEX[id]; return n && n.options ? (n.options.find((o) => !(o.effects || []).some((e) => e.mana || e.manaPm)) || n.options[0]).id : true; };
+    let read = 0;
+    for (const [move, list] of Object.entries(all)) {
+      const row = M.AD.ABILITIES[move];
+      if (!row) continue;
+      for (const set of [...list.map((x) => [x]), ...(list.length > 1 ? [list.slice(0, 2)] : [])]) {
+        const build = Object.assign({}, ...set.map((x) => ({ ...road(move, through(move + '.x1'), through(move + '.x2'), true) })), ...set.map((x) => ({ [x.id]: x.v })));
+        for (const L of [1, 5, 8, 12, 20, 35, 50, 64, 100, 200]) for (const d of row.disciplines) {
+          const g = M.T.grantsOf(build, d, L).mods[move];
+          if (!g || !(g.mana < 0 || g.manaSavers)) continue;
+          read++;
+          const mod = { mana: g.mana, manaPm: g.manaPm, manaSavers: g.manaSavers }, r = M.TR.moddedRow(row, mod);
+          for (const ver of [1, 2, 3, 4, 5]) {
+            const was = M.AD.versionOf(row, ver), is = M.AD.versionOf(r, ver);
+            for (const id of grounds) {
+              const inst = { world: { risk: 'steady', units: [] }, ground: { id } }, u = { side: 'hero', heroLv: L };
+              const a = M.AM.manaOn(inst, u, was.mana), b = M.AM.manaOn(inst, u, is.mana, is.full);
+              if (b < 1 || (b >= a && a > 1)) return set.map((x) => x.id).join('+') + ' at Level ' + L + ' on ' + id + ': ' + move + ' costs ' + b + ', ' + a + ' without it';
+            }
+            if (set.length > 1 && is.mana > Math.max(1, was.mana - 2)) return 'two savings on ' + move + ' take ' + (was.mana - is.mana) + ' off at Level ' + L;
+          }
+        }
+      }
+    }
+    return read > 200 ? null : 'CONTROL: only ' + read + ' builds saved mana';
   },
   'mana-returns': (M) => {
     const rest = (x2, y) => ({ ...road('greater_mend', 'split_mending', x2), ...(y || {}) });
@@ -563,16 +626,21 @@ const mutants = [
   { name: 'no blow on the scale is ever a crit', case: 'crit-moments', edits: [[DM, 'r.dmg > 0 && (crit || critDue(inst, source))', 'r.dmg > 0 && crit']] },
   { name: 'every hero counts crits', case: 'crit-moments', edits: [[DM, " || !reactsOn(u, 'crit')) return false;", ') return false;']] },
   { name: 'a patch lays nothing', case: 'status-strength', edits: [[STS, '    for (const m of units) if (inPatch(unit, m, st, row.ground.r)) applyStatus(inst, m, laid, { u: unit.id, maxHit: 1, runeTier: 1 }, sc);', '']] },
+  { name: 'a one-target area hits everyone', case: 'one-dose-hard-freeze', edits: [[CT, "  if (!(row.fx && row.fx.pick === 'target')) return () => true;", '  return () => true;']] },
+  { name: 'a status reaction lays nothing', case: 'one-dose-hard-freeze', edits: [['src/data/talents.js', "react('hoarfrost_silence', 'hit',", "react('hoarfrost_silence', 'kill',"]] },
   { name: 'no second status', case: 'status-strength', edits: [[CT, '  if (!fx.also || m.alive !== true) return;', '  return;']] },
   { name: 'the first moment shuts the queue', case: 'reactions', edits: [['src/core/hunt/react-queue.js', '  if (!inst || inst.reacting || !reactsOn(u, on)) return;', '  if (!inst || inst.reacting || !reactsOn(u, on)) return;\n  inst.reacting = true;']] },
   { name: 'a reaction sets off another', case: 'reactions', edits: [['src/core/hunt/react-queue.js', '  if (!inst || inst.reacting || !reactsOn(u, on)) return;', '  if (!inst || !reactsOn(u, on)) return;']] },
   { name: 'a melee filter reads any hit', case: 'reactions', edits: [[DM, 'melee: isMonster(source) && cheb(source, target) <= 1,', 'melee: false,']] },
   { name: 'a reaction ignores its clock', case: 'reactions', edits: [[RX, '  if (row.clockMs && readyAt(u.cds, key) > sc.atMs) return;\n', '']] },
-  { name: 'a free cast costs its mana', case: 'reactions', edits: [[AB, '    const mana = react && react.free ? 0 : manaOn(inst, hero, v.mana);', '    const mana = manaOn(inst, hero, v.mana);']] },
+  { name: 'a free cast costs its mana', case: 'reactions', edits: [[AB, '    const mana = react && react.free ? 0 : manaOn(inst, hero, v.mana, v.full);', '    const mana = manaOn(inst, hero, v.mana, v.full);']] },
   { name: 'a reaction reads every move', case: 'reactions', edits: [[RX, '  if (row.of && ctx.ability !== row.of) return;\n', '']] },
   { name: 'a taunt lost queues nothing', case: 'reactions', edits: [[TG, "  if (was && m.holdMs > 0 && isHero(was) && was.alive === true) queueOn(inst, was, 'taunt_lost', { m });\n", '']] },
   { name: 'a cut has no cap', case: 'cooldown-reset-cap', edits: [[RX, '  const next = Math.max(atMs, orig - capMs, ready - ms);', '  const next = Math.max(atMs, ready - ms);']] },
   { name: 'a new cast keeps the old cycle', case: 'cooldown-reset-cap', edits: [[RX, '  const orig = readyAt(u.cds, key) >= ready ? readyAt(u.cds, key) : ready;', '  const orig = Number.isInteger(u.cds[key]) ? u.cds[key] : ready;']] },
+  { name: 'a flat saving rounds away again', case: 'mana-saved', edits: [['src/core/talents.js', 'Math.min(-1, Math.round(e.mana * k))', 'Math.round(e.mana * k)']] },
+  { name: 'a share saving rounds away again', case: 'mana-saved', edits: [['src/core/hunt/talent-rows.js', 'mod.manaPm < 0 && mod.manaSavers > 0', 'false']] },
+  { name: 'the saving lost at the hero\'s Level', case: 'mana-saved', edits: [['src/core/hunt/amount.js', 'return full > n ?', 'return false ?']] },
   { name: 'no mana back near the line', case: 'mana-returns', edits: [[HR, '  if (fx.manaBackNearPm > 0 && cast.near && cast.spent > 0)', '  if (false)']] },
   { name: 'a ward never recasts over its own', case: 'mana-returns', edits: [[AB, "  if (!(row.fx && row.fx.refund === true) || !shells(row) || !a || a.alive !== true || !isAlly(hero, a) || a.shieldBy !== hero.id) return false;", '  return false;']] },
   { name: 'stillness never counts', case: 'mana-returns', edits: [[AB, "  if (u.stillMs > 0 && u.stillRegenPm > 0 && atMs - readyAt(u.cds, '~cast') >= u.stillMs)", '  if (false)']] },

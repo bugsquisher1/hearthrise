@@ -484,6 +484,10 @@ async function run(base) {
     ok('W6', !!card && /Wren's bag is at 97 of 100\./.test(card.words), 'the end card\'s Hunt again for the party is not asked about its bags: ' + JSON.stringify(card));
     const group = HW.groupAskOf([{ slot: 2, name: 'Wren', level: 40, hunt: 'mosslight_glade', risk: 'steady', bag: room }]);
     ok('W6', !!group && /^Wren's bag is at 97 of 100\. Press again to go\.$/.test(group.words), 'Carry on and Hunt again, all four do not ask about a bag at the line: ' + JSON.stringify(group));
+    /* a bag already full: its hero stays home (1205-full-bag-stays-home.sql), so no way in asks to press again over it (blind player 2026-12-22) */
+    const brim = hero(3, 'Tamsyn', 100, names), brimRoom = IS.bagRoomOf(brim);
+    ok('W6', brimRoom.near === true && HW.fullBagsOf([four[1], brim]).map((b) => b.name).join() === 'Hollis'
+      && HW.groupAskOf([{ slot: 3, name: 'Tamsyn', level: 40, hunt: 'mosslight_glade', risk: 'steady', bag: brimRoom }]) === null, 'a full bag is asked about, and the second press cannot go');
     const r = RD.readinessOf(four[2], null);
     ok('W6', r.checks.some((c) => c.id === 'bag' && !c.ok && c.text === 'Bag: 97 of 100 spaces') && r.short.includes('bag nearly full') && !r.ready
       && RD.readinessOf(four[0], null).checks.some((c) => c.id === 'bag' && c.ok), 'the checklist reads the bag ' + JSON.stringify(r.checks));
@@ -506,6 +510,8 @@ const CONTROLS = [
   ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 50;', 'export const TIE_PM = 51;'],
 ];
 const MUTANTS = [
+  ['Enter asks to press again over a full bag', 'src/shell/go-ask.js', 'x.room.near && x.room.used < x.room.cap)', 'x.room.near)'],
+  ['Carry on asks to press again over a full bag', 'src/shell/go-ask.js', 'h.bag.near && h.bag.used < h.bag.cap)', 'h.bag.near)'],
   /* W6 (lane/bag-full-party, QA pass 18 P1-1): the bags at the near-full line asked about before every way in */
   ["Enter forgets the going heroes' bags", 'src/shell/go-ask.js', 'const ask = withBags(floorAskOf(o, lead), o.full, r.hunt);', 'const ask = floorAskOf(o, lead);'],
   ['a bag reads near full only when full', 'src/session/item-sections.js', 'near: bag.length * 1000 >= cap * BAG_NEAR_FULL_PM }', 'near: bag.length >= cap }'],

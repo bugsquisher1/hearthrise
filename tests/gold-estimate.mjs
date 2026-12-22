@@ -49,7 +49,7 @@ async function load(root) {
 
 const M = 'muster_barrows';
 /* THE FIXTURE ENVELOPE: the sections as hr_state_of sends them (1056 `danger`, 1119 `gold_estimate`) for a Level 63 hero */
-const GOLD = Object.freeze({ level: 63, grounds: { [M]: { open: 520, pay: 413, xp: 140000, gold: 7200 } } });
+const GOLD = Object.freeze({ level: 63, grounds: { [M]: { open: 520, pay: 413, xp: 140000, gold: 7200, cost: 900 } } });
 const UNDER = Object.freeze({ level: 30, grounds: { mosslight_glade: { open: 0, pay: 600, xp: 60000, gold: 8400 } } });
 const csOf = (sections, cards) => ({ slot: 0, status: 'ready', read: (k) => sections[k], record: { residue: { huntSummaries: cards || [] } } });
 const START = Date.UTC(2026, 10, 22, 8, 0, 0);
@@ -104,6 +104,21 @@ const ARMS = {
     const p = rows.find((r) => r[1] + 20 < r[4]), c = { level: p[0], me: p[0] + 4, size: 4, role: null, own: 0, open: floor }, e = X.GE.estimate(M, c), me = c.me;
     const wantXp = X.GE.roundAbout(Math.floor(((X.XP.charXpForLevel(me + 1) - X.XP.charXpForLevel(me)) * p[1]) / (X.DG.hoursForLevel(me) * 1000))), wantGold = X.GE.roundAbout(Math.floor((X.W.wage(c.level) * p[2]) / 1000));
     if (!e || e.open !== floor || e.pay !== Math.trunc((p[1] + p[3] + p[4] + p[6]) / 4) || e.xp !== wantXp || e.gold !== wantGold) out.push('the window is sent ' + JSON.stringify(e) + ', want ' + JSON.stringify({ open: floor, pay: Math.trunc((p[1] + p[3] + p[4] + p[6]) / 4), xp: wantXp, gold: wantGold }));
+    /* THE STORE'S BILL (1530): gold less net, two figures; a bar of its own is told it only where the bill and what is left both stand within a quarter of
+       the given bar's and the played one's, and the XP and gold beside it are shown all the same */
+    const bill = X.GE.roundAbout(Math.floor((X.W.wage(c.level) * (p[2] - p[3])) / 1000));
+    if (!e || e.cost !== bill || !(bill > 0)) out.push('the bill reads ' + (e && e.cost) + ', want ' + bill);
+    const grid = Object.keys(X.GP.GROUND_PAY).flatMap((g) => X.GP.GROUND_PAY[g].four.flatMap((r) => { const o = X.GP.GROUND_PAY_OWN[g].four.find((w) => w[0] === r[0]); return o ? [{ g, r, o }] : []; }));
+    let kept = 0, hid = 0;
+    for (const { g, r, o } of grid) {
+      const est = X.GE.estimate(g, { level: r[0], size: 4, role: null, own: 4, open: 0 });
+      if (!est || est.xp === null) { if (est && 'cost' in est) out.push(g + ' ' + r[0] + ': a bill where no number is sure'); continue; }
+      const ends = [[r[3], r[3] + o[3]], [r[2] - r[3], r[2] + o[2] - r[3] - o[3]]];
+      const near = ends.every(([x, y]) => Math.abs(y - x) / 2 <= Math.abs(x) / 4 && Math.abs(y - x) / 2 <= Math.abs(y) / 4);
+      if (near !== ('cost' in est)) out.push(g + ' ' + r[0] + ': a bill between ' + JSON.stringify(ends) + ' reads ' + est.cost);
+      if (near) kept++; else hid++;
+    }
+    if (!kept || !hid) out.push('CONTROL: the played bars keep ' + kept + ' bills and hide ' + hid);
     if (X.GE.estimate(M, { ...c, level: 1 }) !== null) out.push('an estimate under the floor');
     if (X.GE.roundAbout(4886) !== 4900 || X.GE.roundAbout(640) !== 640 || X.GE.roundAbout(12345) !== 12000 || X.GE.roundAbout(99) !== 99 || X.GE.roundAbout(4850) !== 4900) {
       out.push('two figures reads ' + [4886, 640, 12345, 99, 4850].map(X.GE.roundAbout));
@@ -113,8 +128,9 @@ const ARMS = {
   'GE-READ': async (X) => {
     const out = [];
     const cs = csOf({ gold_estimate: GOLD });
-    if (JSON.stringify(X.GES.estimateOf(cs, M)) !== JSON.stringify({ open: 520, xp: 140000, gold: 7200 }) || JSON.stringify(X.GES.paysOf(cs)) !== JSON.stringify({ [M]: 413 }) || X.GES.goldEstimateLevelOf(cs) !== 63) out.push('the section reads ' + JSON.stringify([X.GES.estimateOf(cs, M), X.GES.paysOf(cs)]));
+    if (JSON.stringify(X.GES.estimateOf(cs, M)) !== JSON.stringify({ open: 520, xp: 140000, gold: 7200, cost: 900 }) || JSON.stringify(X.GES.paysOf(cs)) !== JSON.stringify({ [M]: 413 }) || X.GES.goldEstimateLevelOf(cs) !== 63) out.push('the section reads ' + JSON.stringify([X.GES.estimateOf(cs, M), X.GES.paysOf(cs)]));
     for (const bad of [{ xp: -5 }, { xp: 140000.5 }, { xp: '140000' }, { gold: -1 }, { open: null }, { gold: undefined }]) if (X.GES.estimateOf(csOf({ gold_estimate: { level: 63, grounds: { [M]: { ...GOLD.grounds[M], ...bad } } } }), M) !== null) out.push('a bad value reads as pay: ' + JSON.stringify(bad));
+    for (const bad of [-1, 1.5, '900', null]) { const e = X.GES.estimateOf(csOf({ gold_estimate: { level: 63, grounds: { [M]: { ...GOLD.grounds[M], cost: bad } } } }), M); if (!e || 'cost' in e) out.push('a bad bill reads ' + JSON.stringify(e)); }
     if (X.GES.estimateOf(csOf({}), M) !== null || X.GES.paysOf(csOf({})) !== null || X.GES.estimateOf(cs, 'the_burning_tower') !== null || X.GES.estimateOf(cs, 'toString') !== null) out.push('no section, another ground or a prototype key reads as pay');
     if (JSON.stringify(X.GES.paysOf(csOf({ gold_estimate: { level: 63, grounds: { a: { pay: -12 }, b: { pay: 1.5 }, c: {} } } }))) !== '{"a":-12}') out.push('the pays read ' + JSON.stringify(X.GES.paysOf(csOf({ gold_estimate: { level: 63, grounds: { a: { pay: -12 }, b: { pay: 1.5 }, c: {} } } }))));
     return out;
@@ -180,6 +196,10 @@ const MUTANTS = [
   ['every bar is the played one (QA pass 12)', 'GE-RULE', 'src/core/gold-estimate.js', 'return v + Math.trunc(more / 2);', 'return v + more;'],
   ['a bar of its own reads the given one', 'GE-RULE', 'src/core/gold-estimate.js', 'return v + Math.trunc(more / 2);', 'return v;'],
   ['an hour nobody is sure of is shown', 'GE-RULE', 'src/core/gold-estimate.js', 'if (k < 2 && !(5 * more <= 2 * v && -4 * more <= v)) sure = false;', ''],
+  ['a bill nobody is sure of is shown', 'GE-RULE', 'src/core/gold-estimate.js', '...(p.costSure ?', '...(p.sure ?'],
+  ['the bill is asked of what is left alone', 'GE-RULE', 'src/core/gold-estimate.js', ' && nearBoth(base[1] - base[2], adds[1] - adds[2])', ''],
+  ['the bill is the gold', 'GE-RULE', 'src/core/gold-estimate.js', '(p.gold - p.net)', 'p.gold'],
+  ['a bad bill is read', 'GE-READ', 'src/session/gold-estimate-sections.js', '...(nat(g.cost) ? { cost: g.cost } : {})', 'cost: g.cost'],
   ['the pick reads the first hour alone', 'GE-RULE', 'src/core/gold-estimate.js', 'Math.trunc((p.xp + p.net + h.xp + h.net) / 4)', 'Math.trunc((p.xp + p.net) / 2)'],
   ['the XP is the lowest hero\'s', 'GE-RULE', 'src/core/gold-estimate.js', 'Number.isInteger(c.me) ? c.me : c.level', 'c.level'],
   ['a negative value reads as pay', 'GE-READ', 'src/session/gold-estimate-sections.js', 'const nat = (n) => Number.isSafeInteger(n) && n >= 0;', "const nat = (n) => typeof n === 'number';"],

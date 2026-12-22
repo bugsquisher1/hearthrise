@@ -2539,7 +2539,9 @@ async function workOffPress(page, tag, fails) {
 }
 
 /* ── PH-43 ── Every placeholder a page shows fits its box whole (QA pass 14: "3 to 20 letters or num" at 844x390, "Message everyo" at 1024x768),
-   measured in the box's own font; a placeholder the page hides (the phone bag's, beside its kinds) is none. */
+   measured in the box's own font; a placeholder the page hides (the phone bag's, beside its kinds) is none.
+   The room is the border box less its borders and padding: Chrome 158 (Chromium build 1243) reports a text field's clientWidth without its padding, so
+   clientWidth less the padding took the padding twice (the Clan tag and Chat read cut on a phone with room to spare). */
 const PLACEHOLDERS_CUT = () => {
   const c = document.createElement('canvas').getContext('2d');
   return Array.from(document.querySelectorAll('input[placeholder]')).filter((e) => e.getClientRects().length && e.offsetWidth && e.placeholder
@@ -2547,7 +2549,7 @@ const PLACEHOLDERS_CUT = () => {
     const s = getComputedStyle(e), p = getComputedStyle(e, '::placeholder');
     c.font = p.fontStyle + ' ' + p.fontWeight + ' ' + p.fontSize + ' ' + p.fontFamily;
     const words = p.textTransform === 'uppercase' ? e.placeholder.toUpperCase() : e.placeholder;
-    return { box: e.className, words: e.placeholder, room: Math.floor(e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), need: Math.ceil(c.measureText(words).width) };
+    return { box: e.className, words: e.placeholder, room: Math.floor(e.offsetWidth - ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((n, k) => n + parseFloat(s[k]), 0)), need: Math.ceil(c.measureText(words).width) };
   }).filter((x) => x.need > x.room);
 };
 async function placeholdersFit(page, tag, where, fails) {
@@ -3423,7 +3425,7 @@ const MUTANTS = [
   ['PH-14 the key chips stay on touch', 'src/styles/shell.css', ':root.is-touch .hs-win-head .hs-key, :root.is-touch :is(.hs-launch, .hs-keytip)::before { display: none; }', ':root.is-touch :is(.hs-launch, .hs-keytip)::before { display: none; }'],
   ['PH-14 a grey button says nothing', 'src/shell/off-why.js', "if (words) show(b, words); else hide();", "hide();"],
   ['PH-14 a slot\'s sheet does not say why', 'src/shell/windows/configure-action.js', "text(root.querySelector('.ca-why'), fireWhy ? fireWhy.text : '');", ''],
-  ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : hunting ? t('tally.board_hunting') : takeWhyOf(tally, hunting, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, hunting, suggest);"],
+  ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, st.away, suggest);"],
   ['PH-15 a sliver of card stays under a tall alert', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar.is-short-room > .hs-pointer { display: none; }\n', ''],
   ['PH-6 a press on a folded card\'s tab opens nothing on a return', 'src/shell/coach-rest.js', '  if (r && r.seen === card.id && r.min !== true) return false;\n', ''],
   ['PH-15 every alert stacks on a phone', 'src/styles/windows.css', '  .hw-alert-list > .hw-alert:not(:first-child) { display: none; }\n', ''],

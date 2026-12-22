@@ -64,6 +64,7 @@ export const ITEM = {
   burn_flame: 'Wielkie Palenisko: wybuch szczęścia, ogień {flame} dla Havory',
   cook_it: 'Można ugotować (wymaga: {skill} {level})',
   plant_it: 'Posadź na Farmie',
+  cache_open: 'Otwórz w mieście: wybierz 1 z {count}',
   train_open: 'Otwórz w Treningu: {hours} h z 200% XP, {skill}',
   outfit_unlocks: 'Odblokowuje strój dla tego bohatera: {outfit}',
   house_asks: 'Do budowy Domu',

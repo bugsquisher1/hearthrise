@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 5178,
+  "replay_ms": 5167,
   "counts": {
     "tracked_names": 1489,
     "entries": 1286
@@ -20287,8 +20287,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7ddf9e7f554093cbddc88f24748dbaf4",
-        "norm_len": 6787,
+        "md5": "b633dfc26f9b1cb7f08995af53723d62",
+        "norm_len": 7087,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -27770,8 +27770,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "fb84265a07897dddb345245e80f6afb6",
-        "norm_len": 8673,
+        "md5": "e92704508a61b340c6dbaa0f333c08f0",
+        "norm_len": 8945,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -27896,6 +27896,7 @@
       "sig": "hr_town_sinks_view(p_slot integer)",
       "name": "hr_town_sinks_view",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
@@ -30973,8 +30974,8 @@
       ],
       "live": null,
       "replay": {
-        "md5": "dcf455db6e0208b0dbaad7fd1c93e056",
-        "norm_len": 5637,
+        "md5": "2b6d199185ee3d1dda10fc11b86962b8",
+        "norm_len": 5764,
         "source": "computed-from-replay"
       },
       "agree": false,

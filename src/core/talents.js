@@ -420,7 +420,7 @@ export function grantsOf(nodesIn, discipline, level) {
   for (const m of new Set([...Object.keys(raw), ...Object.keys(penalty)])) {
     const r = raw[m] || {}, o = {};
     for (const f of MOD_NUMBERS) {
-      if (f === 'mana' && r.manaOff) { const m = r.manaOff + Math.round((r.mana - r.manaFlatOff) * k); if (m) o.mana = m; continue; }
+      if (f === 'mana' && r.manaOff) { const m = r.manaOff + Math.round((r.mana - r.manaFlatOff) * k); if (m) o[f] = m; continue; }
       if (!Number.isInteger(r[f]) || r[f] === 0) continue;
       const v = MOD_WHOLE.includes(f) ? r[f] : r[f] * k;
       const g = f === 'cdMs' || f === 'statusMs' || f === 'holdMs' ? Math.round(v / STEP) * STEP : Math.round(v);

@@ -568,4 +568,5 @@ export const REFUSAL_WORDS = {
   'You\'ve opened all the caches you can today.': 'Você já abriu todos os baús que pode hoje.',
   'Pick how to open this cache first.': 'Primeiro escolha como abrir este baú.',
   'Only sealed caches can be set to Open.': 'O plano “Abrir” só vale para baús.',
+  'Come back to town to use Storage.': 'Volte à cidade para usar o Depósito.',
 };

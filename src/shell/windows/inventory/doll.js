@@ -419,6 +419,7 @@ function patchPieceFits(line, st, ctx, o) {
       attr(wearB, 'data-off-why', short ? need.text : off ? offWhy : null);
       /* Deposit is in town, as a stack's is (1627-rare-storage-town.sql) */
       const storeB = li.querySelector('[data-hs-act="store-piece"]'), storeWhy = storeOffWhy(st.cs);
+      text(storeB, t('controls.deposit') + (storeWhy ? ' · ' + storeWhy : ''));   // in a hunt the button says why, as Break down does
       prop(storeB, 'disabled', sc.pending || !!storeWhy);
       attr(storeB, 'data-off-why', storeWhy || null);
       const sellB = li.querySelector('[data-hs-act="sell-piece"]');

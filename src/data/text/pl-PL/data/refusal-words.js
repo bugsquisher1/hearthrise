@@ -568,4 +568,5 @@ export const REFUSAL_WORDS = {
   'You\'ve opened all the caches you can today.': 'Na dziś to już wszystkie skrzynki, jakie można otworzyć.',
   'Pick how to open this cache first.': 'Najpierw wybierz, jak otworzyć tę skrzynkę.',
   'Only sealed caches can be set to Open.': 'Plan „Otwórz” można ustawić tylko dla skrzynek.',
+  'Come back to town to use Storage.': 'Wróć do miasta, aby użyć Magazynu.',
 };

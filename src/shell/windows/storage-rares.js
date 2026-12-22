@@ -5,7 +5,7 @@
 // (1627-rare-storage-town.sql). Free ones stand after the bag's stacks and stored ones after Storage's; a press sends ONE hr_piece_store
 // and the piece crosses only with its answer's envelope.
 //   raresShown(cs, side, o)                  the pieces of one side ('bag' | 'bank') under the window's kind and search
-//   rareHtml(ctx, p, side) · patchRare(li, p, side, off) · rareTip(ctx, el, side)
+//   rareHtml(ctx, p, side) · patchRare(li, cs, p, side, off) · rareTip(ctx, el, side)
 //   moveRare(ctx, sc, repaint, id, side)     the press
 // ════════════════════════════════════════════════════════════════════════
 import { attr } from '../../render/paint.js';
@@ -18,6 +18,7 @@ import { heroGroundOf } from '../widgets/first-target.js';
 import { pieceName, standingWord, nameWithTraits } from '../piece-words.js';
 import { runIntent } from '../intent-words.js';
 import { kindOf } from '../bag-model.js';
+import { patchNeed } from './inventory/pockets.js';
 import { showTip } from './item-tip.js';
 
 const on = (cs, side) => (side === 'bank' ? storedPiecesOf(cs) : freePiecesOf(cs));
@@ -29,10 +30,10 @@ export function raresShown(cs, side, o) {
 }
 
 export const rareHtml = (ctx, p, side) => '<li class="hw-pocket is-gear" role="option" tabindex="-1" draggable="false" data-hs-act="' + (side === 'bank' ? 'rare-withdraw' : 'rare-deposit')
-  + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, p) + '</span></li>';
+  + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><small class="hw-barkey hw-need"></small></li>';
 
-export function patchRare(li, p, side, off) {
-  attr(li, 'aria-label', t(side === 'bank' ? 'bag.store_aria_take' : 'bag.store_aria_put', { item: standingWord(p) + ' ' + nameWithTraits(p) }));
+export function patchRare(li, cs, p, side, off) {
+  attr(li, 'aria-label', t(side === 'bank' ? 'bag.store_aria_take' : 'bag.store_aria_put', { item: standingWord(p) + ' ' + nameWithTraits(p) + patchNeed(li, cs, p.base) }));
   attr(li, 'aria-disabled', String(off));
 }
 

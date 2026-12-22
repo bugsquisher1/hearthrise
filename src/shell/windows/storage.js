@@ -155,7 +155,7 @@ function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces, rares
     build: (r) => element(ctx.doc, r.rare ? rareHtml(ctx, r.rare, side) : r.space === undefined ? pocketHtml(r.id, ctx.glyphs, side === 'bank' ? 'withdraw' : 'deposit') : '<li class="hw-pocket is-space" aria-hidden="true"></li>'),
     patch: (li, r) => {
       if (r.space !== undefined) return;
-      if (r.rare) { patchRare(li, r.rare, side, off || scratchOf(ctx.character).pending); return; }
+      if (r.rare) { patchRare(li, ctx.character, r.rare, side, off || scratchOf(ctx.character).pending); return; }
       patchCount(li, r.qty);
       attr(li, 'aria-label', t(side === 'bank' ? 'bag.store_aria_take' : 'bag.store_aria_put', { item: nameWithTraits(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '') + patchNeed(li, ctx.character, r.id) }));
       attr(li, 'aria-disabled', String(off));

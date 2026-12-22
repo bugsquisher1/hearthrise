@@ -30,7 +30,7 @@ export const TOWN_TEXT = Object.freeze({
     /* 1572-clan-basics.sql: a request to join, its yes, and a leader who stopped playing */
     request_alert: '{by} asked to join {name}',
     requests_alert: Object.freeze({ one: '1 request to join {name}', other: '{count} requests to join {name}' }),
-    accepted_alert: '{by} accepted your request to join {name}',
+    accepted_alert: '{by} accepted the request to join {name}',
     claim_alert: 'The leader of {name} is absent. You can claim leadership.',
     /* ── THE PRESENCE STRIP (MM-20), on a ground's page ── */
     strip_count: Object.freeze({ one: '1 other party is hunting {ground}', other: '{count} other parties are hunting {ground}' }),

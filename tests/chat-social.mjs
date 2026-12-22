@@ -975,7 +975,7 @@ async function pureRules(M) {
     const c1 = chats();
     rt.clanWord(M.rt.clanWordOf({ payload: { t: 'clan', kind: 'accepted', clan: 'Probe Wardens', tag: 'PWD', clan_id: E, by: 'Kell' } }));
     for (let i = 0; i < 5; i++) await tick();
-    if (JSON.stringify(said.map((a) => a.text)) !== '["Cole asked to join [PWD] Probe Wardens","Kell accepted your request to join [PWD] Probe Wardens"]') fail('CN-5 the pushes said ' + JSON.stringify(said.map((a) => a.text)));
+    if (JSON.stringify(said.map((a) => a.text)) !== '["Cole asked to join [PWD] Probe Wardens","Kell accepted the request to join [PWD] Probe Wardens"]') fail('CN-5 the pushes said ' + JSON.stringify(said.map((a) => a.text)));
     if (c1 !== c0 || chats() !== c0 + 1) fail('CN-5 the yes re-read the channels ' + (chats() - c1) + ' time(s), want once (the Clan tab), and a request ' + (c1 - c0) + ', want none');
     watch.destroy(); soc.destroy();
     const row = { id: 'dddddddd-0000-4000-8000-0000000000d1', channel: CLAN, from_id: null, from_name: 'Bram', body: 'claimed leadership of the clan. Kell was away for 15 days.', created_at: '2026-12-22T10:00:00Z' };

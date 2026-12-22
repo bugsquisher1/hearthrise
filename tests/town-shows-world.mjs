@@ -88,14 +88,14 @@ try {
   const next = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Emberdust for 4,000 gp/);
   step('SW-3 the window re-reads and quotes the next price', next, await textOf('[data-hs-win="havora"] [data-hs-act="powder"]'));
   await page.click('[data-hs-win="havora"] [data-show="borax"]');
-  const pick = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Verdant Ash: 4,000 gp/, 5000);
+  const pick = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Verdant Ash for 4,000 gp/, 5000);
   step('SW-3 a pick moves the button', pick, await textOf('[data-hs-win="havora"] [data-hs-act="powder"]'));
   await buy('powder');
   await waitText('[data-hs-win="havora"] .hh-intent-msg', /Paid 4,000 gp/);
   await p.reload();
   await page.waitForSelector('.hs-launchers [data-hs-group="' + groupOf('havora') + '"]', { timeout: 30000 });
   await pressBar(page, 'havora');
-  const remembered = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Verdant Ash: 6,000 gp/);
+  const remembered = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Verdant Ash for 6,000 gp/);
   step('SW-3 after a reload it opens on the color thrown last, at the next price', remembered, await textOf('[data-hs-win="havora"] [data-hs-act="powder"]'));
 
   // ── SW-6 ── (the price moves under an open window: another hero of the account bought)
@@ -104,7 +104,7 @@ try {
   await buy('powder');
   const moved = await waitText('[data-hs-win="havora"] .hh-intent-msg', exactly(sinkRefusal({ verb: 'town_powder', error: 'quote_changed', price: 8000 }, null)));
   step('SW-6 a stale price says so and charges nothing', moved && (await purse()) === purse6, JSON.stringify({ msg: await textOf('[data-hs-win="havora"] .hh-intent-msg'), purse: await purse(), was: purse6 }));
-  const reread = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Verdant Ash: 8,000 gp/);
+  const reread = await waitText('[data-hs-win="havora"] [data-hs-act="powder"]', /Throw Verdant Ash for 8,000 gp/);
   step('SW-6 the window shows the new price', reread, await textOf('[data-hs-win="havora"] [data-hs-act="powder"]'));
   await page.waitForTimeout(300);
   await p.shot('havora-hearth-stale');

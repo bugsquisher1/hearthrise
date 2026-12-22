@@ -29,7 +29,7 @@ export const CLAN_TEXT = Object.freeze({
   decline: 'Decline',
   declined: 'Declined {name}',
   /* a request to an invite-only clan (1572-clan-basics.sql) */
-  asked_head: 'Your Requests',
+  asked_head: 'Sent Requests',
   ask: 'Request to Join',
   ask_sent: 'Request sent to {name}',
   ask_waits: 'Requested',
@@ -78,7 +78,7 @@ export const CLAN_TEXT = Object.freeze({
   claim: 'Claim Leadership',
   claim_ask: 'Claim leadership of {clan}? The current leader, {name}, becomes an Officer.',
   claim_ask_none: 'Claim leadership of {clan}?',
-  claim_done: 'You are now the leader of {clan}',
+  claim_done: 'Leadership of {clan} claimed.',
   invite_head: 'Invite',
   invite_hint: 'Hero Name',
   invite_go: 'Invite',

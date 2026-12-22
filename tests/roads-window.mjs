@@ -796,7 +796,7 @@ async function checks(overrides, opts = {}) {
         await page.evaluate((C) => document.querySelector(C + '[data-hs-act="tl-reset"]').click(), C);
         await page.waitForTimeout(700);
         const reset = s.calls.slice(before).filter((c) => /^hr_talent/.test(c.name)).map((c) => c.name + ':' + (c.name === 'hr_talent_reset' ? c.body.p_price : c.body.p_plan)).join();
-        if (asked !== 'Take all points back? 1,200 gp,false' || reset !== 'hr_talent_auto_set:null,hr_talent_reset:1200') fails.push('RW-19 Start over in a hunt asked ' + JSON.stringify(asked) + ' and sent ' + JSON.stringify(reset));
+        if (asked !== TT('start_over_ask', { price: '1,200 gp' }) + ',false' || reset !== 'hr_talent_auto_set:null,hr_talent_reset:1200') fails.push('RW-19 Start over in a hunt asked ' + JSON.stringify(asked) + ' and sent ' + JSON.stringify(reset));
       }
       if (errors.length) fails.push('RW-19 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

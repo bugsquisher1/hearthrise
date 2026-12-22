@@ -103,16 +103,10 @@ export function pickedHuntOf(cs) {
 }
 
 /* The character's Level XP as the server states it, or null (the death line's XP). */
-function levelXpOf(cs) {
-  const lv = levelRowOf(cs);
-  return lv && Number.isInteger(lv.xp) ? lv.xp : null;
-}
+function levelXpOf(cs) { const lv = levelRowOf(cs); return lv && Number.isInteger(lv.xp) ? lv.xp : null; }
 
 /* The character's Level as the server states it (the envelope's `level` block), or null. */
-function levelOf(cs) {
-  const lv = levelRowOf(cs);
-  return lv ? lv.level : null;
-}
+function levelOf(cs) { const lv = levelRowOf(cs); return lv ? lv.level : null; }
 
 /**
  * WHY THIS HERO'S ENTER IS OFF, or '' when it is live: a party member's belongs to its leader (the server refuses it: not_party_leader). No Level ever turns it off. Pure.

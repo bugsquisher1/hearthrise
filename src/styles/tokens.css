@@ -806,4 +806,11 @@ body[data-ui="iron"] {
   --k-mk-rare: #2d4f86; --k-mk-very: #5b3a86; --k-mk-sig: #8a4308;
 }
 
+/* THE BURNING TOWER (src/styles/iron-tower.css, tower-iron/shaft.js): the metals of its keys, the light of a floor climbed, the Flooded Wing's water */
+:root[data-ui="iron"], body[data-ui="iron"] {
+  --k-bt-bronze: #ffc48a; --k-bt-silver: #e6f2fb; --k-bt-gold: #ffe08a; --k-bt-platinum: #c4fff5; --k-bt-next: #a9c4d8; --k-bt-rival: #e8a090;
+  --k-bt-lit-hi: #ffe0a0; --k-bt-lit: #f0a04a; --k-bt-lit-lo: #a8441c; --k-bt-wet-hi: #c8fff0; --k-bt-wet: #6fd0b4; --k-bt-wet-lo: #2f7a68; --k-bt-dust: #d8c8a4;
+  --k-bt-out: #3d434b; --k-bt-out-lo: #22262b; --k-bt-dark: #08060a; --k-bt-deep: #040708;
+}
+
 /* ══ IRON · rest — lane 7: every window not redrawn (frame and wording only). Only this lane writes between this line and the next IRON mark. ══ */

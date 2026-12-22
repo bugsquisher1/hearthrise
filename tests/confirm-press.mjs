@@ -84,6 +84,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/storage-iron/over.js': 'src/shell/windows/storage.js', 'src/shell/windows/inventory/store-row.js': 'src/shell/windows/inventory/state.js',
   /* the new interface's Farm, House and Havora: one drawing of the question, held on each window's own scratch */
   'src/shell/windows/town-iron/frame.js': ['src/shell/windows/farm-body.js', 'src/shell/windows/house.js', 'src/shell/windows/havora/index.js', 'src/shell/windows/havora/works.js'],
+  /* the new interface's Burning Tower: Leave Climb asks on the window's own scratch */
+  'src/shell/windows/tower-iron/parts.js': 'src/shell/windows/tower.js',
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
   /* the new interface's Factions tab asks on the same scratch (sc.fxAsk, faction.js actFaction) */
   'src/shell/windows/character/iron-faction.js': 'src/shell/windows/character/state.js',

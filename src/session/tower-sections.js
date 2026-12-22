@@ -208,7 +208,7 @@ export function towerOf(cs) {
   if (!rules) return null;
   return Object.freeze({
     hunt: s.hunt, rules, pays: paysOf(s.pays),
-    bestFloor: nat(s.best_floor) ?? 0, record: nat(s.record),
+    bestFloor: nat(s.best_floor) ?? 0, firstPaid: nat(s.first_paid), record: nat(s.record),
     /* the landings a climb may start after (0: floor 1), the server's whole list or none */
     checkpoints: rising(s.checkpoints) || Object.freeze([]),
     run: runOf(s.run), last: lastOf(s.last), chest: chestOf(s.chest),

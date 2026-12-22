@@ -63,6 +63,8 @@ export const CONTROLS = Object.freeze({
   'stg-chest': 'choice', 'stg-quill': 'head',
   // the new Farm, House and Havora (town-iron/*, iron-town.css): a plot, a room and a room's door are the scene's own marks; a powder is the picked choice; the pennants are Havora's tabs
   'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab',
+  // the new Burning Tower (tower-iron/*, iron-tower.css): a landing's name on its ledge is a row pressed whole; a wing is the picked choice; a key's metal shows its landing
+  'bt-lb': 'row', 'bt-wing': 'choice', 'bt-tier': 'row',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',

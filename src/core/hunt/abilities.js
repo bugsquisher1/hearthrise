@@ -528,7 +528,6 @@ function effect(inst, u, row, t, sc, v) {
   /* (the cast's tally, fire's: kept only for a hero that reacts to its own cast, the HP its hits took and the monsters its status landed on) */
   const tally = v && v.tally ? v.tally : null;
   const strike = (m) => {
-    /* (the row's own situations, on this monster now: situationPm) */
     const here = situationPm(inst, u, row, m);
     const tag = here === 1000 ? hitTag : Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * here) / 1000) });
     /* A MONSTER OPENED UP (`opens`, Lunge): the row's own target, from this hit on, until the row lands on another (damage.js openPmOn) */

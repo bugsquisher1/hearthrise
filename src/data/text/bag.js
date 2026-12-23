@@ -68,6 +68,11 @@ export const BAG_TEXT = Object.freeze({
   /* Deposit: ONE storage move of every selected stack, whole (all or nothing); the count is the server's. */
   putting_away: 'Depositing…',
   put_away: { one: 'Deposited {count} stack', other: 'Deposited {count} stacks' },
+  /* ...and with Rares in the selection (?ui=iron, rare-picks.js): both named, as its sale is asked. A Rare is no stack. */
+  put_away_all: 'Deposited {what}',
+  rares_n: { one: '{count} Rare', other: '{count} Rares' },
+  stacks_one: '{n} stack',
+  rares_unpriced: { one: '{count} selected Rare can\'t be sold to the Shop.', other: '{count} selected Rares can\'t be sold to the Shop.' },
   storage_away: 'Storage can only be used in town.',
   /* Lock and Unlock: ONE lock of every selected stack (all or nothing). */
   locking: 'Locking…',

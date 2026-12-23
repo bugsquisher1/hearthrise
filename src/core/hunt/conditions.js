@@ -379,8 +379,7 @@ export function heroSlots(stored, role, allowed, level = 1) {
 
 /** heroSlots' rows and `fresh`: it placed the start bar, whose store food its Level decides (hunt-spawn.js heroAtLevel). */
 export function placeBar(stored, role, allowed, level = 1) {
-  /* A SAVED BAR IS READ, NEVER REWRITTEN: a slot naming a move this weapon no longer holds plays the weapon's own move that took over from it
-     (`allowed` answers its id; abilities.js moveOf), the slot's place, id, conditions and runes kept */
+  /* A SAVED BAR IS READ, NEVER REWRITTEN: a slot naming a move this weapon no longer holds plays the move that took over from it (abilities.js moveOf), all else kept */
   const named = (s) => {
     const to = s && s.action.type === 'ability' && allowed ? allowed(s.action.id) : null;
     return typeof to === 'string' && to !== s.action.id ? Object.assign({}, s, { action: Object.assign({}, s.action, { id: to }) }) : s;
@@ -683,7 +682,6 @@ export function holds(cx, c) {
   if (m.value === 'count') return compare(c.op, int(v), c.value);
   if (m.value === 'bool') return compare(c.op, v === true, c.value === true);
   if (m.value === 'effect') return c.op === 'has_effect' ? v.includes(c.value) : !v.includes(c.value);
-  /* (a move the hero's own row took over from is that row: abilities.js isMove) */
   if (m.value === 'move') return isMove(v, c.value) === (c.op === 'eq');
   return false;
 }

@@ -295,7 +295,7 @@ function tipFor(el, action, hit) {
   if (action === 'slot') return hit.classList.contains('is-empty') ? () => tipOfEmpty(el, hit) : () => tipOfSlot(el, i);
   if (action === 'hi-supply') {
     const k = hit.getAttribute('data-kind');
-    return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(p.of); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
+    return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(p.of, p.dry); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
   }
   if (action === 'hi-item' || (action === 'hi-rule' && ['edit', 'pick'].includes(hit.getAttribute('data-x')))) return tipOfItem(el, hit.closest('[data-kind]'));
   if (action === 'hi-medal') return () => tipOfMedal(el);

@@ -196,7 +196,8 @@ export function townSteps(o) {
   /* spare: SELL SPARE GEAR (loot-for.js spareOf, the Shop's own button): outgrown pieces no use is read for, never a stack the Sell row
      already names; one sale's worth, the press sells on like Sell */
   const spare = (o && o.spare && Array.isArray(o.spare.lines) ? o.spare.lines : []).filter((l) => !marked.has(l.item) && bids && bids.has(l.item));
-  const sold = (l) => Math.max(l.qty, Math.min(held.get(l.item) || 0, SALES_PER_PRESS * sellQty(Infinity)));
+  /* the line's own count: the sale leaves the copies a hero has a use for (loot-for.js keepsOf). A stack over one sale's limit sells on */
+  const sold = (l) => (l.qty < sellQty(Infinity) ? l.qty : Math.min(held.get(l.item) || 0, SALES_PER_PRESS * sellQty(Infinity)));
   const spareWorth = spare.reduce((n, l) => n + bids.get(l.item) * sold(l), 0), spareCount = spare.reduce((n, l) => n + sold(l), 0);   // two helms are two pieces (2026-12-23)
   add({ id: 'spare', count: spareCount, title: t('summary.spare_n', { count: spareCount, total: gold(spareWorth) }),
     words: spare.length ? t('summary.spare_words', { names: names(spare.map((l) => l.item)) }) : '', verb: t('controls.sell'), icon: spare.length ? spare[0].item : null,

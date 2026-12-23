@@ -39,13 +39,14 @@
 import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, saleMoved } from '../../bag-model.js';
 import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-assign.js';
-import { runIntent } from '../../intent-words.js';
+import { runIntent, refusalText } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
 import { huntOf, barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
+import { orderOf, pickCount, pickedRares, pickWords, planStands, putAway, rarePlan, sellPicked } from './rare-picks.js';
 import { gold } from '../../../render/format.js';
-import { moveStorageMany, lockItems, giveItem } from '../../../session/storage-intents.js';
+import { lockItems, giveItem } from '../../../session/storage-intents.js';
 import { storeAwayWords } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
@@ -258,20 +259,21 @@ function doStopBury(st, repaint) {
   stopBury(st.cs, st.sc, (fn, busy, done) => send(st, repaint, fn, busy, done));
 }
 
-function askSell(st, ids, label, repaint) {
+/* `rares`: the selection's sale, which takes the Rares picked with the stacks */
+function askSell(st, ids, label, repaint, rares = null) {
   st.sc.menu = null;
-  st.sc.confirm = confirmFor(st, ids, label);
+  st.sc.confirm = confirmFor(st, ids, label, rares);
   repaint();
 }
 
 function doSell(st, repaint) {
   const c = st.sc.confirm;
   if (!c || c.empty) return;
-  if (saleMoved(c.plan, st.items, st.shop ? st.shop.bids : null, st.shop ? st.shop.store : null)) { st.sc.confirm = null; repaint(); return; }
-  const cs = st.cs;
-  const lines = c.plan.lines;
+  if (saleMoved(c.plan, st.items, st.shop ? st.shop.bids : null, st.shop ? st.shop.store : null) || !planStands(st, c.rares)) { st.sc.confirm = null; repaint(); return; }
+  const lines = c.plan.lines, rares = c.rares ? c.rares.list : [];
   st.sc.confirm = null;
-  send(st, repaint, () => cs.edgeIntent('vendor_sell_many', { lines }), t('bag.selling'), (r) => {
+  send(st, repaint, () => sellPicked(st, lines, rares), t('bag.selling'), (r) => {
+    if (r.stopped) return t('bag.piece_sold', { gold: gold(r.paid) }) + ' ' + refusalText(r.stopped, st.cs);   // what is left stays picked
     clearSelection(st.sc);   // the action is done with it
     return r && Number.isSafeInteger(r.paid) ? (ironOn() ? t('bag.piece_sold', { gold: gold(r.paid) }) : t('satchel.the_shop_paid', { paid: gold(r.paid) })) : t('satchel.sold');
   });
@@ -286,18 +288,19 @@ function doLock(st, id, repaint) {
 /* ONE bulk ask over the selection (storage-intents.js): all of it went, or none did. On ok the selection is done with
    (settleSelection) and the line says the server's count; a refusal keeps the selection, since nothing moved, and its
    words are the server's (refusalText names the stack it stopped on). Everything repaints from the re-read envelope. */
-function bulk(st, repaint, ask, busy, saidKey) {
-  send(st, repaint, async () => { const r = await ask(); settleSelection(st.sc, r); return r; }, busy, (r) => t(saidKey, { count: r.count }));
+function bulk(st, repaint, ask, busy, said) {
+  send(st, repaint, async () => { const r = await ask(); settleSelection(st.sc, r); return r; }, busy, (r) => (typeof said === 'function' ? said(r) : t(said, { count: r.count })));
 }
 
 /* Deposit the selection: ONE hr_bank_move_many, every stack whole at the server's count. Refused here only for what the
    screen already knows (the chest is at home and the hero is out: the Storage window's own rule). */
 function doDeposit(st, repaint, only) {
-  const ids = only ? [only] : selectedIds(st.sc, st.items);
-  if (!ids.length) return;
+  const ids = only ? [only] : selectedIds(st.sc, st.items), { pieces } = only ? { pieces: [] } : pickedRares(st);
+  if (!ids.length && !pieces.length) return;
   const h = huntOf(st.cs);
   if (h && !h.ended) { say(st, repaint, storeAwayWords(st.cs)); return; }
-  bulk(st, repaint, () => moveStorageMany(st.account, st.cs, ids, 'deposit', depositChest()), t('bag.putting_away'), 'bag.put_away');
+  bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),
+    pieces.length ? (r) => t('bag.put_away_all', { what: pickWords(r.count, pieces) }) : 'bag.put_away');
 }
 
 /* Give the whole stack to another of the account's heroes: ONE hr_item_give; both heroes re-read on ok. */
@@ -384,7 +387,7 @@ function onKey(ctx, body, st, ev, el, repaint) {
   const mods = { ctrl: ev.ctrlKey || ev.metaKey, shift: ev.shiftKey };
   /* Ctrl+A anywhere in the window but the search box is the selection's, never the page's text: the browser's own
      select-all is stopped here (visual gate v0.2.123: the item column and the Dispatch lines went blue). */
-  if (mods.ctrl && k.toLowerCase() === 'a') { ev.preventDefault(); selectKey(sc, k, mods, st.shown); repaint(); return true; }
+  if (mods.ctrl && k.toLowerCase() === 'a') { ev.preventDefault(); selectKey(sc, k, mods, orderOf(st)); if (sc.sel.size) sc.piece = null; repaint(); return true; }
   /* A button or a select keeps its own keys (Enter, Space); only Escape is the Inventory's: the confirmation, then the selection. */
   if (!el.classList.contains('hw-pocket') && !el.classList.contains('hw-inv')) {
     if (sc.confirm && k === 'Escape') { sc.confirm = null; repaint(); return true; }
@@ -393,16 +396,21 @@ function onKey(ctx, body, st, ev, el, repaint) {
   }
   if (sc.confirm && k === 'Escape') { sc.confirm = null; repaint(); return true; }
   if (k === '/' || (mods.ctrl && k.toLowerCase() === 'f')) { body.querySelector('.hw-q').focus(); return true; }
-  if (el.getAttribute('data-hs-act') === 'piece-open' && /^(Enter| )$/.test(k)) { ev.preventDefault(); el.click(); return true; }   // a free Rare's cell (?ui=iron)
+  if (el.getAttribute('data-hs-act') === 'piece-open' && /^(Enter| )$/.test(k)) {
+    ev.preventDefault();
+    if (k === ' ' && st.group) { toggleSelect(sc, 'rare:' + el.getAttribute('data-piece')); sc.piece = null; repaint(); el.focus(); } else el.click();
+    return true;
+  }   // a free Rare's cell (?ui=iron)
   if (selectKey(sc, k, mods, st.shown)) { repaint(); return true; }   // Escape: none; Ctrl+A: all shown, or none
   if (ev.ctrlKey || ev.metaKey || ev.altKey || sc.menu) return false;
   /* an arrow moves the cursor; with Shift it also takes the range from the anchor (or the cursor it left) to there */
   if (/^Arrow/.test(k)) { ev.preventDefault(); const from = sc.cursor; moveCursor(body, st, k); if (mods.shift && sc.cursor) rangeTo(sc, sc.cursor, st.shown, { from }); repaint(); focusCursor(body, st, ctx); return true; }
+  if (k === 'Delete' && pickCount(st)) { askSell(st, selectedIds(sc, st.items), tw('controls.sell_selected'), repaint, rarePlan(st)); return true; }
   const id = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   if (!id) return false;
   if (k === 'Enter') { if (sc.confirm) doSell(st, repaint); else doPrimary(st, id, repaint); return true; }
   if (k === ' ') { toggleSelect(sc, id); repaint(); return true; }
-  if (k === 'Delete') { const sel = selectedIds(sc, st.items); askSell(st, sel.length ? sel : [id], sel.length ? tw('controls.sell_selected') : t('controls.sell'), repaint); return true; }
+  if (k === 'Delete') { askSell(st, [id], t('controls.sell'), repaint); return true; }
   if (k === 'l' || k === 'L') { doLock(st, id, repaint); return true; }
   if (k === 'ContextMenu') { const r = el.getBoundingClientRect(); openMenu(ctx, body, st, id, { x: r.right, y: r.top }, repaint); return true; }
   return false;
@@ -499,7 +507,7 @@ function onPocket(ctx, body, st, action, ev, el, repaint) {
   if (ev.shiftKey && chatOpen(ctx) && linkInChat(ctx, id, body, st.sc)) return true;   // Shift+click links it into an open chat
   /* plain: this one (or none, with none selected); Ctrl: toggled; Shift: the range from the anchor (selection.js). A finger has no
      Ctrl: once a selection stands (the long-press menu's Select starts one) a tap toggles, as a phone's file list does. */
-  pressSelect(sc, id, st.shown, { ctrl: ev.ctrlKey || ev.metaKey || (!!sc.touch && sc.sel.size > 0), shift: ev.shiftKey });
+  pressSelect(sc, id, orderOf(st), { ctrl: ev.ctrlKey || ev.metaKey || (!!sc.touch && sc.sel.size > 0), shift: ev.shiftKey });
   sc.menu = null;
   /* ...and so is a question asked about the one before (QA pass 10 F4) */
   dropAsk(sc);
@@ -544,7 +552,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'sell-junk': askSell(st, junkIds(st.items, st.rules), t('bag.iv_sell_junk'), repaint); return true;
     case 'primary': if (cur) doPrimary(st, cur, repaint); return true;
     case 'more': if (cur) { const r = el.getBoundingClientRect(); openMenu(ctx, body, st, cur, { x: r.left, y: r.bottom + 4 }, repaint); } return true;
-    case 'sell-sel': askSell(st, selectedIds(sc, st.items), tw('controls.sell_selected'), repaint); return true;
+    case 'sell-sel': askSell(st, selectedIds(sc, st.items), tw('controls.sell_selected'), repaint, rarePlan(st)); return true;
     case 'deposit-sel': doDeposit(st, repaint); return true;
     case 'deposit-one': if (cur) doDeposit(st, repaint, cur); return true;   // the new interface's picked-stack Deposit (?ui=iron, index.js)
     case 'lock-sel': doLockMany(st, repaint); return true;

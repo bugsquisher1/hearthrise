@@ -122,6 +122,7 @@ export const BENCH_TEXT = Object.freeze({
   start_trade: 'Start {trade}',
   left_n: '{time} left',
   stop_job: 'Stop Job',
+  stop_current: 'Stop Current Job',
   stop_note: 'Finished items are kept. Unused ingredients return to Storage.',
   stop_ask: 'Stop making {item}?',
   /* THE FOOT */

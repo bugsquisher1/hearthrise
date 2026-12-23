@@ -1413,6 +1413,11 @@
         "bytes": 4227450,
         "on": "2026-12-23",
         "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets): combat.js, member.js, combat-sim.js, amount.js, and the armor's rule in catacomb-armor.js"
+      },
+      {
+        "bytes": 4228576,
+        "on": "2026-12-23",
+        "why": "the Character window's Damage is worked out as a hunting ground's blow, and the halls' beside it (amount.js damageRange, character-sheet.js): the old line read a formula no hunting ground uses"
       }
     ]
   }

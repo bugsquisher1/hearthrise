@@ -1365,19 +1365,39 @@
         "why": "hunt look-ahead (1618) on set/v0.3.38: hunt-look.js and its store statements"
       },
       {
-        "bytes": 4213962,
-        "on": "2026-12-23",
-        "why": "Very Rares roll on every ground (12-targets 8.14): 14 banned pairs in gear-steps.js, trait-roll.js fits a piece to a hero who can use both Traits, drop-hours.js notes"
+        "bytes": 4215899,
+        "on": "2026-12-22",
+        "why": "Bold's finds and harder blows, the pity lift, the new default settings, on the set with the hunt look-ahead"
       },
       {
-        "bytes": 4215710,
+        "bytes": 4216080,
+        "on": "2026-12-22",
+        "why": "the Slake's fade past Level 65"
+      },
+      {
+        "bytes": 4216241,
+        "on": "2026-12-22",
+        "why": "the Mill Cellar's health note and its advice rows"
+      },
+      {
+        "bytes": 4219916,
+        "on": "2026-12-23",
+        "why": "the whole worker's CPU meter, saves sharing a worker are cut or deferred before its 2 s (hunt-settle.js), on the fight defaults"
+      },
+      {
+        "bytes": 4220299,
+        "on": "2026-12-23",
+        "why": "a released worker's CPU meter starts at 1,000 ms, not fresh, and only a new call releases it (hunt-settle.js)"
+      },
+      {
+        "bytes": 4222407,
+        "on": "2026-12-23",
+        "why": "Very Rares roll on every ground (S-225): trait-roll's pair rule and banned pairs, the open-ground check on the second Trait, the rate row in drop-hours, +2.1 KB"
+      },
+      {
+        "bytes": 4224093,
         "on": "2026-12-23",
         "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets): combat.js, member.js, combat-sim.js, amount.js, and the armor's rule in catacomb-armor.js"
-      },
-      {
-        "bytes": 4215648,
-        "on": "2026-12-23",
-        "why": "cut locked in (62 bytes)"
       }
     ]
   }

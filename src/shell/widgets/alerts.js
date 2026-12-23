@@ -56,6 +56,7 @@ import { lateImport } from '../../utils/late-import.js';
 import { itemIconHtml } from './bits.js';
 import { standingOf } from '../item-standing.js';
 import { isBigFind } from '../piece-words.js';
+import { rowNeed } from '../gear-gate.js';
 import { t } from '../../render/player-text.js';
 import { gold } from '../../render/format.js';
 
@@ -193,7 +194,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
       const line = li.querySelector('.hw-alert-text');
-      if (a.find) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || ''); }
+      if (a.find) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(ctx.peers().find((p) => p.slot === a.slot), a.piece.base)); }
       else text(line, withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do'), { words, off, hidden } = alertDoor(ctx, a, armed);
       text(go, words);

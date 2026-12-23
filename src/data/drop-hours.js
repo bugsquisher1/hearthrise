@@ -60,10 +60,9 @@ export const DROP_HOURS = Object.freeze({
        (src/core/piece-value.js), halved as the finds came twice as often and more, so what a hunt's Rares sell for an hour stays within the 5% the
        redesign holds coin to; one sells for about half an hour of pay at its item Level. The Signature's price reads its drop hours */
     rare: Object.freeze({ everyHours: 8, valueHours: 20, band: Object.freeze([6, 12]) }),
-    /* one in 80 hunted hours a hero at DEPTH 1 (claude/project-thread-it94d5, 2026-12-23, 12-targets 8.14; owner: "Give the open beta people
-       something to be excited about"; it was a planned 400 and rolled nowhere): a four finds one about every 20 hunted hours, every 10 at Depth
-       20, on any ground from Level 1, one for every ten Rares. valueHours 40: at the store it brings twice what a Rare of its rank does, which
-       keeps the gold ledger in its band (gate 7). What it is worth past that, players set on the Market */
+    /* one in 80 hunted hours a hero at DEPTH 1 (12-targets 8.14): a four finds one about every 20 hunted hours, every 10
+       at Depth 20, on any ground from Level 1. valueHours 40: the store pays twice what a Rare of its rank brings, which keeps the gold
+       ledger in its band (gate 7). What it is worth past that, players set on the Market */
     very_rare: Object.freeze({ everyHours: 80, valueHours: 40, band: Object.freeze([60, 120]) }),
     signature: Object.freeze({ everyHours: 45, band: Object.freeze([30, 60]) }),
   }),

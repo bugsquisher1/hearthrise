@@ -12,8 +12,8 @@
 //   DF-3  THE LADDER: Rare, Very Rare and Signature each inside its band, rarer up the ladder from Rare; Plain is the Scarce band; depth
 //         multiplies the Rare odds x1 at depth 1 to x3 at depth 20, 1 at the reference's own depth; the edge's depthOf is the browser's
 //   DF-4  THE ROLLER (seeded, many kills): every piece's slot is a rollable cell of its ground (dropped and homed) and its first Trait from
-//         that cell; a Very Rare's second Trait shares its slot, never its key, never a banned pair, and no first Trait is left without a
-//         partner (the hit would be lost); its base is the kind of a seat that can use both (fitTraitOf); no rank over the ground's maxRank,
+//         that cell; a Very Rare's second Trait shares its slot, never its key, never a banned pair, its home a ground a player can enter, and no first
+//         Trait is left without a partner (the hit would be lost); its base is the kind of a seat that can use both (fitTraitOf); no rank over the ground's maxRank,
 //         only rank 1 under depth 8, and at depth 20 of a rank-3 ground the top rank about topRankPm, more with luck, never past
 //         topRankMaxPm; personal loot: a hero of four finds as often an hour as a hero alone; the flame's luck multiplies the odds; pity
 //         keeps the long-run rate (the mean kills to a hit 1 / p) and the tail short (p90 under 2x the mean, against ~2.3 without);
@@ -162,6 +162,7 @@ const CASES = {
       for (const [s, ids] of Object.entries(M.TR.rollableCells(M.grounds.HUNT_GROUNDS[gid]))) {
         const pairs = M.TR.veryRarePairs(T, G.veryRareBanned, gid, s);
         for (const id of ids) if (!pairs.some((p) => p.includes(id))) return gid + ' ' + s + ': ' + id + ' has no partner, so a Very Rare that draws it is lost';
+        if (M.grounds.OPEN_GROUNDS[gid]) for (const id of pairs.flat()) if (!M.grounds.OPEN_GROUNDS[T[id].source]) return gid + ' ' + s + ': ' + id + ' can come with a Very Rare, and its ground ' + T[id].source + ' is closed, so nothing can break it down (S-225 C-1)';
         for (const p of pairs) for (const order of [p, [p[1], p[0]]]) {
           const seat = T[M.TR.fitTraitOf(order)].best.seat;
           if (!order.every((id) => users(T[id]).includes(seat))) return gid + ' ' + s + ': ' + order.join('+') + ' lands on a ' + seat + '\'s piece, who cannot use both';
@@ -515,8 +516,8 @@ const MUTANTS = [
   /* the plain shield ladder taking every shield of a tier (the Kingsgrate is tier 1's second shield) */
   { name: 'a named shield on the plain ladder', case: 'DF-7', edits: [['src/data/base-drops.js',
     '...GEAR_LADDERS.flatMap((l) => l.ids), ...SHIELD_LADDER].filter(Boolean)', "...GEAR_LADDERS.flatMap((l) => l.ids), ...SHIELD_LADDER, 'kingsgrate'].filter(Boolean)"]] },
-  { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.08, ch: 0.016,", "{ id: 'mithril_sword', everyHours: 1.08, ch: 0.018,"]] },
-  { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.08, ch: 0.016,", "{ id: 'mithril_sword', ch: 0.016,"]] },
+  { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },
+  { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', ch: 0.0149,"]] },
   /* lane/scale-early-grounds: a base ground's rows (src/data/monsters.js) are owned the same way */
   { name: 'a typed chance on a base scale ground', case: 'DF-1', edits: [['src/data/monsters.js', "{ id: 'bones', everyHours: 0.07685, ch: 0.347,", "{ id: 'rat_tail', ch: 0.42,"]] },
   { name: 'kills shares off the reference pull', case: 'DF-1', edits: [['src/core/drop-rate.js', 'const size = dangerDial(ground, row.refStep).pull[0];', 'const size = 3;']] },
@@ -527,9 +528,9 @@ const MUTANTS = [
   /* (lane/hunt-drops) the authored hours are depth 1's */
   { name: 'depth adds nothing to the Rare odds', case: 'DF-3', edits: [['src/core/drop-rate.js', 'depthPmAt(depthOf(groundId, step)) : 1000;', '1000 : 1000;']] },
   { name: 'no divisor for the heroes at the kill', case: 'DF-4', edits: [['src/core/trait-roll.js', '((chanceOf(hours, tr.kills) || 0) / n)', '((chanceOf(hours, tr.kills) || 0) / 1)']] },
-  { name: 'pity off', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p)) * event;', 'const hit = rng.next() < Math.min(1, p);']] },
+  { name: 'pity off', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) * pityLift(event) : Math.min(1, p) * event);', 'const hit = rng.next() < Math.min(1, p);']] },
   /* (designer, lane/designer-pity) the second model the ruling retired: a pity of whole missed rolls, read at the current chance */
-  { name: 'pity counts the kills missed, not the finds owed', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p)) * event;\n    pity[rarity] = on ? pityAfter(owed, p, hit) : 0;', 'const hit = rng.next() < (on ? Math.min(1, (Math.PI / 2) * p * p * (owed + 1)) : Math.min(1, p));\n    pity[rarity] = on ? (hit ? 0 : owed + 1) : 0;']] },
+  { name: 'pity counts the kills missed, not the finds owed', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) * pityLift(event) : Math.min(1, p) * event);\n    pity[rarity] = on ? pityAfter(owed, p, hit) : 0;', 'const hit = rng.next() < (on ? Math.min(1, (Math.PI / 2) * p * p * (owed + 1)) : Math.min(1, p));\n    pity[rarity] = on ? (hit ? 0 : owed + 1) : 0;']] },
   { name: 'a bare armor slot finds any weight', case: 'DF-4', edits: [['src/core/trait-roll.js', "if (!kinds.size && fit === 'seat' && ARMOR_TRAIT_SLOTS.includes(slot))", 'if (false)']] },
   { name: 'the base fits the finder, never the seat that wants it', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (fit !== \'seat\') return worn;', 'return worn;']] },
   { name: 'with no mage a spell\'s Trait lands on the finder\'s plate', case: 'DF-4', edits: [['src/core/trait-roll.js', ' || [worn, ...four].find((w) => usesAll(ids, seatOfWorn(w)))', '']] },
@@ -558,6 +559,7 @@ const MUTANTS = [
   { name: 'Very Rares stop dropping', case: 'DF-6', edits: [['src/data/drop-hours.js', "  rolls: Object.freeze(['very_rare', 'rare']),", "  rolls: Object.freeze(['rare']),"]] },
   { name: 'Very Rares wait for a later ground', case: 'DF-6', edits: [['src/core/trait-roll.js', '    if (!(tr.slots[rarity] && tr.slots[rarity].length)) continue;', "    if (!(tr.slots[rarity] && tr.slots[rarity].length) || (rarity === 'very_rare' && DANGER_GROUNDS[tr.ground.id].entryLevel < 40)) continue;"]] },
   { name: 'a Very Rare is worth its full hours at the store', case: 'DF-3', edits: [['src/data/drop-hours.js', 'everyHours: 80, valueHours: 40,', 'everyHours: 80, valueHours: 80,']] },
+  { name: 'a second Trait from a ground nobody can enter', case: 'DF-4', edits: [['src/core/trait-roll.js', '(traits[id].source === source || open(traits[id].source))', 'true']] },
   { name: 'a first Trait with every partner banned', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (a !== b && traits[a].key !== traits[b].key && !banned.includes(tag)) seen.add(tag);', "if (a !== b && traits[a].key !== traits[b].key && !banned.includes(tag) && !tag.includes('file_breaker')) seen.add(tag);"]] },
   { name: 'a Very Rare fitted to its first Trait alone', case: 'DF-4', edits: [['src/core/trait-roll.js', '  return ids.find((id) => usesAll(ids, traits[id].best.seat, traits)) || ids[0];', '  return ids[0];']] },
   { name: 'a pair no seat can use', case: 'DF-4', edits: [['src/data/gear-steps.js', "'damped_down+long_draw', ", '']] },

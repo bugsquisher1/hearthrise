@@ -79,7 +79,7 @@ export const GEAR_STEPS = Object.freeze({
      slot, never two of one key, never a pair listed here (ids sorted, joined by '+'; the server refuses them too, hr_piece_rules). Two reasons
      (12-targets 8.14, the pairs read on all 20 open grounds, 160 hero cells, 2026-12-23):
        too good   the best pair of its slot on more than dominanceMaxPm of the cells: File Breaker + Ram's Head (42%, 8.12), Hue and Cry + Last
-                  Light (48%), File Breaker + Pruning Cut (43%). With these gone no pair passes 36%
+                  Light (48%), File Breaker + Pruning Cut (43%). With these gone none passes 32%
        no wearer  the two Traits belong to two different heroes, so no one hero gets even 15% of both: a healer's body with a melee hero's
                   Trait, a healing weapon with a bow's. A Very Rare that works like a Rare is a let-down, so it never rolls */
   veryRareBanned: Object.freeze([

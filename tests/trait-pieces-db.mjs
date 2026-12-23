@@ -92,6 +92,9 @@ const fixture = ({ flags = [], wear = null, mark = null }) => async ({ db, uids,
   await asUser(uids[0]);
   const r = await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['steady', id()]);
   if (!r || r.ok !== true) throw new Error('the stance was refused: ' + JSON.stringify(r).slice(0, 200));
+  /* the wearer fights Balanced: on a tank's default (Defensive since 1621) this low step never hurts it, and First Rank has no damage to cut */
+  const st = await q(db, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify({ stance: 'balanced' }), id()]);
+  if (!st || st.ok !== true) throw new Error('the fighting style was refused: ' + JSON.stringify(st).slice(0, 200));
   if (flags !== CHAIN) await db.query('update public.hr_flags set enabled = (key = any ($1::text[])) where key = any ($2::text[])', [flags, FLAGS]);
   if (flags === CHAIN || flags.includes('trait_drops')) {
     await db.query('update public.hr_piece_grounds set pity_step_rare = $2, pity_step_very_rare = $3 where hunt_id = $1', [MUSTER, PLANTED_STEP.rare, PLANTED_STEP.very_rare]);

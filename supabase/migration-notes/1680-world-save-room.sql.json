@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-b3aj5x, 2026-12-23; Security S-230). A hunt's saved world may be 32,768 bytes, not 16,384: fours with every ability on the bar passed the old bound (18,437 at Muster Barrows, Level 60) and their saves stalled. The table's check hunt_instances_world_ck is replaced from hr_hunt_limits.world_max_bytes, which 1595 carries. After 1595. No function body moves. EDGE-ORDER: before."
+}

@@ -103,9 +103,12 @@ const EVERYTHING = async ([sections, hold]) => {
   const wrong = (parts, what) => {
     const all = parts.flatMap(words), head = parts.find((p) => p.p === 'head'), holes = all.filter((s) => /undefined|NaN|null|\{|\}|Infinity|roads\.|\[object/.test(s));
     if (!all.length || holes.length || parts.some((p) => ['row', 'fx', 'head', 'sec'].includes(p.p) && !words(p).some((s) => s.trim()))) bad.push(what + ' says ' + JSON.stringify(holes.length ? holes : all).slice(0, 160));
+    if (head && !(head.name && head.kind)) bad.push(what + ' has a head with no name or no kind');
     if (!head && what.indexOf('Active Bonuses') < 0) bad.push(what + ' has no head');
     for (const p of parts) if (p.icon && !/^(data:|blob:|.*\.png)/.test(String(A.iconOf(document, p.icon)))) bad.push(what + ' has no picture for ' + JSON.stringify(p.icon));
   };
+  /* a row the text files do not hold: t() answers '' and says so on the console, once */
+  const say = console.error; console.error = (...x) => { if (String(x[0]).startsWith('player-text:')) bad.push(String(x[0])); say(...x); };
   let n = 0;
   for (const [level, section] of sections) {
     const cs = { slot: 0, status: 'ready', read: (k) => (k === 'talents' ? section : undefined) };

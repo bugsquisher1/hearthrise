@@ -204,6 +204,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB, tradeJobsFixture, quotesAnswer, waitWin } from './_client-harness.mjs';
 import { RING_WORDS, RING_WORDS_WIDEST } from './_bar-probes.mjs';
+import { talentsAt } from './_talents.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { harnessFail, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
@@ -3080,7 +3081,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     /* PH-46..48 in town: a long bag, the Shop's gear and tools, and the server offering the Faction and Talents tabs */
     const townFull = (env) => { longBag(env); env.hunt = null; env.state = Object.assign({}, env.state, { active_kind: null, active_id: null });
-      env.factions = { standing: {}, pieces: [], can_join: true }; env.talents = { live: true, nodes: {} }; };
+      env.factions = { standing: {}, pieces: [], can_join: true }; env.talents = talentsAt(env.level && env.level.level || 20, 'sword'); };
     for (const vp of run('phonefix') ? [{ width: 750, height: 342 }, { width: 667, height: 375 }, { width: 844, height: 390 }] : []) {
       const tag = tagOf(vp);
       for (const [step, name] of [[townPick, 'town-pick'], [shopAnswer, 'shop-answer'], [characterTabs, 'character-tabs']]) {

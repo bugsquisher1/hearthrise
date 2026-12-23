@@ -1503,6 +1503,11 @@
         "bytes": 4208426,
         "on": "2026-12-23",
         "why": "cut locked in (67615 bytes)"
+      },
+      {
+        "bytes": 4209012,
+        "on": "2026-12-23",
+        "why": "Greenfire Smelter's own two spell rows, from the set (1ce0f88f2b)"
       }
     ]
   }

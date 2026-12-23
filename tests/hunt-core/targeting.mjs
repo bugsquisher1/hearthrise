@@ -365,7 +365,7 @@ const mutants = [
   { name: 'a fallen target is kept', case: 'monster-retargets-on-death', edits: [[T, 'if (!t || !t.alive) { retarget(', 'if (!t) { retarget(']] },
   { name: 'peel ignores the roll', case: 'peel-seeded', edits: [[T, ' || sc.rng.int(1, 1000) > row.peel) return null;', ') return null;']] },
   { name: 'every role peels', case: 'peel-seeded', edits: [[T, "if (!row || !row.peel || !k || k === hero) return null;", 'if (!row || !k || k === hero) return null;']] },
-  { name: 'the Challenge has no radius', case: 'challenge-when-monster-off-tank', edits: [[T, ' && cheb(m, k) <= tauntReach(k)', '']] },
+  { name: 'the Challenge has no radius', case: 'challenge-when-monster-off-tank', edits: [[T, ' && cheb(m, k) <= CHALLENGE.radius', '']] },
   { name: 'the Challenge has no cooldown', case: 'challenge-when-monster-off-tank',
     edits: [['src/core/hunt/abilities.js', '{ [row.id]: sc.atMs + row.cdMs }', '{ [row.id]: sc.atMs }']] },
   { name: 'the Challenge rides the offense lane (audit c16)', case: 'challenge-obeys-its-slot',

@@ -74,6 +74,8 @@ export function traitNames(ev) {
 
 /** Trait `id`'s name (the header's traitName), or null for an id no Trait has. */
 export const traitName = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? TRAITS[id].name : null);
+/** The gear slot a Trait sits in (the Talents window lists three beside each Road), else null. */
+export const traitSlot = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? TRAITS[id].slot : null);
 
 /** The seat Trait `id` is sized on (its `best.seat`: the role a Rare carrying it suits, src/shell/piece-suits.js), or null for an id no
     Trait has. */

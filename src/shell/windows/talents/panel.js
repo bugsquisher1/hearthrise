@@ -13,7 +13,7 @@ import { COMBAT_BALANCE } from '../../../core/combat.js';
 import { bothAt, bonusWorth, hearthWorth, spentHearth } from '../../../core/roads.js';
 import { FIRST_ROAD, ROAD_RULES, STEPS } from '../../../data/roads.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
-import { TRAITS } from '../../../data/traits.js';
+import { traitName, traitSlot } from '../../../render/source-names.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/book.js';
 import { traitSentence } from '../../../render/trait-lines.js';
@@ -124,7 +124,7 @@ function pickPanel(v, sc, p, r, k) {
   return out;
 }
 
-const traitRow = (id) => { const tr = TRAITS[id], slot = t('roads.trait_of', { slot: slotName(tr.slot) }); return row(tr.name, slotName(tr.slot), { card: { name: tr.name, sub: slot, lines: [traitSentence(id, 1)] } }); };
+const traitRow = (id) => { const name = traitName(id), slot = slotName(traitSlot(id)); return row(name, slot, { card: { name, sub: t('roads.trait_of', { slot }), lines: [traitSentence(id, 1)] } }); };
 const slotName = (slot) => t('book.slot_' + slot);
 
 function roadPanel(v, sc, p, r) {

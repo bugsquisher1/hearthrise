@@ -2705,7 +2705,7 @@ const mutants = [
   { name: 'the Talent card stands over the first fight', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'talents_left' }, { kind: 'not_in', hunt: CELLAR }],", "{ kind: 'talents_left' }],"]] },
   { name: 'the Talent card opens the Character window on its sheet, not its Talents tab', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', "then its two ways', 'character', true, 'talents'),", "then its two ways', 'character', true),"]] },
+    edits: [['src/data/hunt-tutorial.js', "then the tab', 'character', true, 'talents'),", "then the tab', 'character', true),"]] },
   { name: 'a hero on Steady is asked to bless (only Bold dies)', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "    : !!f.death || (!!f.danger && (f.danger.risk === 'bold' ||", "    : true || (!!f.danger && (f.danger.risk === 'bold' ||"]] },
   { name: 'a company home from the Sewer is sent to the wolves under the Thicket', case: 'first-hour-roads',

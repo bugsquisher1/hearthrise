@@ -32,7 +32,8 @@
 //         src/render/source-names.js (an event's `tr`, on a hero that wears a Trait piece), the Book (src/shell/wiki-model.js), the cache
 //         catalogue (src/core/ground-caches.js) and the Character screen's Trait sentence (src/render/trait-lines.js), the only one that
 //         imports traits.js is gear-steps.js (the generated lists src/app/game-modules.js, what to preload, and src/app/word-tables.js, whose words a language replaces, may name both), and no other src
-//         file names a Trait's id or name (no drop table, item, text or screen)
+//         file names a Trait's id or name (no drop table, item, text or screen). src/data/road-says.js lists three Traits beside each
+//         Road of the Talents window (owner approved 2026-12-23): by id only, never by name
 //
 //   node tests/gear-steps.mjs            the guard
 //   node tests/gear-steps.mjs --mutate   each rule driven red by a defect planted on a copy of the data
@@ -96,6 +97,8 @@ const IMPORTERS = Object.freeze({
 });
 /* (and the Portuguese of danger.js's own rows, the Traits' names its keys: src/data/text/pt-BR/data/danger.js, tests/lang-pack.mjs) */
 const HOMES = new Set(['src/data/text/pt-BR/data/danger.js', 'src/data/text/pl-PL/data/danger.js', 'src/data/gear-steps.js', 'src/data/traits.js']);
+/* (the Talents window's Traits beside each Road, by id: the name comes from its one row; tests/talents-iron.mjs TI-0 draws every one) */
+const BY_ID = new Set(['src/data/road-says.js']);
 /* the doc's words for a ground and a slot heading */
 const DOC_GROUNDS = Object.freeze({
   'Muster Barrows': 'muster_barrows', 'Bellstone Cut': 'bellstone_cut', 'Hobb\'s Fell': 'hobbs_fell', 'The Saltings': 'the_saltings', 'Pyre Field': 'pyre_field', 'Krell\'s Hold': 'krells_hold', 'Carter\'s Rest': 'carters_rest',
@@ -332,7 +335,7 @@ export function problems(d) {
     }
     if (HOMES.has(rel)) continue;
     for (const [id, t] of Object.entries(d.TRAITS)) {
-      if (new RegExp('[\'"`]' + id + '[\'"`]').test(text) || text.includes(t.name)) out.push('GS-6 ' + rel + ' names the hidden Trait ' + id);
+      if ((!BY_ID.has(rel) && new RegExp('[\'"`]' + id + '[\'"`]').test(text)) || text.includes(t.name)) out.push('GS-6 ' + rel + ' names the hidden Trait ' + id);
     }
   }
   return out;
@@ -428,6 +431,7 @@ const MUTANTS = [
   ['GS-6 a screen imports the gear table', (d) => { d.files.set('src/shell/x.js', "import { GEAR_STEPS } from '../data/gear-steps.js';"); }],
   ['GS-6 a screen imports the Traits', (d) => { d.files.set('src/shell/y.js', "import { TRAITS } from '../data/traits.js';"); }],
   ['GS-6 a drop names a Trait', (d) => { d.files.set('src/data/grounds/x/pack.js', "drops: [{ id: 'floodmark' }]"); }],
+  ['GS-6 the Roads write a Trait by name', (d) => { d.files.set('src/data/road-says.js', "traits: ['" + d.TRAITS.floodmark.name + "']"); }],
 ];
 
 if (isMain(import.meta.url)) {

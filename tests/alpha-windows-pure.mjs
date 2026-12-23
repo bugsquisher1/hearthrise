@@ -1906,12 +1906,12 @@ async function playtestRules(base) {
   if (!leather.includes('|Item Level|4|') || !leather.includes('|Temper|2 of 5|')) fails.push('AW-84 a tempered Level-0 body\'s card reads ' + leather.slice(0, 300));
   if (plain(tipHtml('mithril_arrows', {})).includes('Item Level')) fails.push('AW-84 an arrow\'s card names an item Level');
   /* AW-85 */
-  const { talentsSectionOf } = await imp('src/session/talent-sections.js');
-  const sec = (o) => ({ live: true, level: 20, nodes: {}, auto: null, ...o });
+  const { talentsOf } = await imp('src/session/talent-sections.js');
+  const sec = (o) => ({ live: true, level: 20, hand: 'destruction', weapons: {}, hearth: {}, auto: false, ...o });
   /* 'level': every reset under the free Level (1473-talent-reset-free.sql); a label the server never sends reads as none */
   const rq = [sec({ reset: { available: true, price: 1200, free: null } }), sec({ reset: { available: true, price: 0, free: 'first' } }), sec({ reset: { available: false, why: 'reset_limit', price: null } }),
     sec({ reset: { available: true, price: 0, free: 'level' } }), sec({ reset: { available: true, price: 0, free: 'gift' } })]
-    .map((s) => JSON.stringify(talentsSectionOf(s).reset));
+    .map((s) => JSON.stringify(talentsOf({ read: () => s }).reset));
   if (rq.join('|') !== '{"price":1200,"free":null}|{"price":0,"free":"first"}|null|{"price":0,"free":"level"}|{"price":0,"free":null}') fails.push('AW-85 the reset quote reads ' + rq.join(' | '));
   const { resetTalents } = await imp('src/session/talent-intents.js');
   let call = null;
@@ -1921,10 +1921,10 @@ async function playtestRules(base) {
   const { talentWatch } = await imp('src/shell/talent-news.js');
   const watch = talentWatch();
   const at = (slot, s) => watch.news({ slot, read: (k) => (k === 'talents' ? s : null) }, () => false, 'Mira');
-  const L9 = { 'fireball.r1': true }, L11 = { 'fireball.r1': true, 'fireball.r2': true, 'fireball.r3': true };
-  const told = [at(0, sec({ level: 9, nodes: L9, auto: 'party' })), at(0, sec({ level: 11, nodes: L11, auto: 'party' })),
-    at(1, sec({ level: 9, nodes: L9 })), at(1, sec({ level: 11, nodes: L11 }))].map((x) => (x ? x.kind + ':' + x.text : null));
-  if (told[0] !== null || told[1] !== 'talent:Mira: 2 Talent points spent (Fireball)' || told[2] !== null || told[3] !== null)
+  const on = (n) => ({ destruction: { steps: { wildfire: n }, picks: {}, both: [], bonus: {} } });
+  const told = [at(0, sec({ level: 4, weapons: on(1), auto: true })), at(0, sec({ level: 6, weapons: on(3), auto: true })),
+    at(1, sec({ level: 4, weapons: on(1) })), at(1, sec({ level: 6, weapons: on(3) }))].map((x) => (x ? x.kind + ':' + x.text : null));
+  if (told[0] !== null || told[1] !== 'talent:Mira: 2 Talent points spent (Wildfire)' || told[2] !== null || told[3] !== null)
     fails.push('AW-85 the talent line reads ' + JSON.stringify(told) + ' (want nothing on a load or with the rule off, one line naming the road at a level-up)');
   /* AW-105 (live audit 2026-12-07): a Buy or Recruit press that cannot go looks off, by the server's values */
   const { gearBuyOff } = await imp('src/shell/windows/training.js');
@@ -1956,8 +1956,8 @@ const MUTANTS = [
   ['ff6: the HUD counts food no slot names', 'src/shell/widgets/vitals-hub.js', '    if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }\n', ''],
   ['ff6: the card hides the slot\'s Temper', 'src/shell/windows/item-tip.js', "  if (tp && tp.rank) h += tl(", "  if (false) h += tl("],
   ['ff6: the card leaves Temper out of the item Level', 'src/shell/windows/item-tip.js', ' + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);', ' + 0;'],
-  ['ff6: the section drops the reset quote', 'src/session/talent-sections.js', '    reset: resetOf(sec.reset),', '    reset: null,'],
-  ['ff6: a press of the player\'s own is told as the rule\'s', 'src/shell/talent-news.js', ' || !now.auto || ', ' || '],
+  ['ff6: the section drops the reset quote', 'src/session/talent-sections.js', '    reset: quoteFrom(sec.reset), on', '    reset: null, on'],
+  ['ff6: a press of the player\'s own is told as the rule\'s', 'src/shell/talent-news.js', ' || !tl.auto || ', ' || '],
   /* QA pass 14 (AW-63b): a hero new to the party reads Rejoin */
   ['qa14: a seat that never went reads Rejoin', 'src/hunt-view/summary-model.js', "return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';", "return 'hunts.rejoin';"],
   /* QA pass 9 (AW-63q): All characters' party labels and the Combat tab's empty line */

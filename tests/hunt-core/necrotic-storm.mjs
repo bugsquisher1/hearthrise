@@ -417,7 +417,7 @@ const mutants = [
   { name: 'a spell heals a Withered target whole', case: 'withered-cuts',
     edits: [['src/core/hunt/heal-rules.js', '    const cut = healIn(inst, t, n);\n', '    const cut = n;\n']] },
   { name: 'the leech is never cut', case: 'withered-cuts',
-    edits: [['src/core/hunt/abilities.js', 'Math.min(healTaken(u, Math.floor((took * row.leechPm) / 1000)), int(u.maxHp)', 'Math.min(Math.floor((took * row.leechPm) / 1000), int(u.maxHp)']] },
+    edits: [['src/core/hunt/abilities.js', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * ', 'Math.min(((_u, n) => n)(u, Math.floor((took * row.leechPm * ']] },
   { name: 'a worn Life Leech is never cut', case: 'withered-cuts',
     edits: [['src/core/hunt/imbue-leech.js', 'Math.min(healTaken(u, pay.back), int(u.maxHp)', 'Math.min(pay.back, int(u.maxHp)']] },
   { name: 'the own heal is never cut', case: 'withered-cuts',
@@ -447,7 +447,7 @@ const mutants = [
   { name: 'mana back fills past the pool', case: 'returns',
     edits: [['src/core/hunt/abilities.js', '  const got = Math.max(0, Math.min(want, int(u.maxMana) - int(u.mana)));', '  const got = Math.max(0, want);']] },
   { name: 'the leech rolls on the wall clock\'s dice, so two cuts disagree', case: 'both-paths',
-    edits: [['src/core/hunt/abilities.js', 'Math.min(healTaken(u, Math.floor((took * row.leechPm) / 1000)), int(u.maxHp)', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * (1 + Math.random())) / 1000)), int(u.maxHp)']] },
+    edits: [['src/core/hunt/abilities.js', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * ', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * (1 + Math.random()) * ']] },
 ];
 
 const R = makeReport('hunt-core/necrotic-storm');

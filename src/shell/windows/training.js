@@ -21,7 +21,7 @@ import { trainingOf, quoteFor, runForMs, yardHoursCovered, purseShare, gearFor, 
 import { startTraining, stopTraining, buyGear, openGear, useGear } from '../../session/training-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
-import { huntOf, partyOf } from '../../session/hunt-sections.js';
+import { huntOf } from '../../session/hunt-sections.js';
 import { text, cls, attr, prop, rows } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
@@ -67,7 +67,7 @@ export function opensAt(tr) {
 
 /**
  * Why Start is off now, said above it, or '' when the server is to judge. Only what the screen already knows from the
- * server's own record: out hunting, in a party, no quote, a purse under the first hour, a dummy in use.
+ * server's own record: out hunting, no quote, a purse under the first hour, a dummy in use.
  */
 export function startBlock(cs, tr, skill, where) {
   const h = huntOf(cs);
@@ -77,7 +77,6 @@ export function startBlock(cs, tr, skill, where) {
   /* THE LEVEL GATE (the server's rate row: the Level it opens at and this hero's) */
   const need = opensAt(tr);
   if (need) return t('training.low_level', { need });
-  if (partyOf(cs)) return t('training.in_party');
   const q = quoteFor(tr, skill);
   if (!skill || !q) return t('training.closed');
   if (where === 'house') {

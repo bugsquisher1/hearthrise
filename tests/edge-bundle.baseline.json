@@ -1460,7 +1460,12 @@
         "why": "set/v0.3.39 a2390d7c37 joined: party-order fix c8f9367c1b (roles.js seat order, kill rates) + training stops engine read of stop_level + Gold Reserve end words (training-words 0a229c185c), 5,164 bytes"
       },
       {
-        "bytes": 4209690,
+        "bytes": 4206537,
+        "on": "2026-12-23",
+        "why": "set/v0.3.39 merge 84614257e1: training-words-2 7bbc9042f3, the end words of a training stopped at its Gold Reserve say it was kept (+9 B, as raised on set39)"
+      },
+      {
+        "bytes": 4209699,
         "on": "2026-12-23",
         "why": "S-253: the hunt read keeps the store's price list once (storeOnce, withStore), a tick's save answers only who and whether it ended (HUNT_APPLY_TICK_SQL), and a look-ahead runs in the room a part-used worker has left; 3 KB of SQL and code in hunt-look.js and hunt-settle.js"
       }

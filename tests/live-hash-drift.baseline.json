@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 53130,
+  "replay_ms": 42841,
   "counts": {
-    "tracked_names": 1531,
-    "entries": 1329
+    "tracked_names": 1533,
+    "entries": 1331
   },
   "functions": [
     {
@@ -22468,7 +22468,8 @@
       ],
       "touched_by": [
         "1326-player-reports.sql",
-        "1639-trade-chat.sql"
+        "1639-trade-chat.sql",
+        "1797-private-messages-kept.sql"
       ],
       "live": {
         "md5": "ad879d397320e5d268b38ddbaaaa65b7",
@@ -22477,11 +22478,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ad879d397320e5d268b38ddbaaaa65b7",
-        "norm_len": 6756,
+        "md5": "aae6ca19a3a549ae067e4cb0ef017a58",
+        "norm_len": 6851,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1326-player-reports.sql, 1639-trade-chat.sql, 1797-private-messages-kept.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1797-private-messages-kept.sql."
     },
     {
       "sig": "hr_request_ip()",
@@ -31475,6 +31477,25 @@
       "agree": true
     },
     {
+      "sig": "hr_whisper_history_floor()",
+      "name": "hr_whisper_history_floor",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1797-private-messages-kept.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "ba70b9d2561ce14903fad1b8a8c5e498",
+        "norm_len": 329,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1797-private-messages-kept.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1797-private-messages-kept.sql."
+    },
+    {
       "sig": "hr_whisper_immutable()",
       "name": "hr_whisper_immutable",
       "tracked_by": [
@@ -31577,10 +31598,12 @@
       "sig": "hr_whispers_recent()",
       "name": "hr_whispers_recent",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
+        "1797-private-messages-kept.sql",
         "2026-10-25-social.sql",
         "2026-11-19-chat-stream-safe.sql"
       ],
@@ -31591,11 +31614,31 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ee501e88913a1ed1185be58dbadeda81",
-        "norm_len": 1124,
+        "md5": "80fe59f3605a4d1aab04ebc5beb7ca48",
+        "norm_len": 3021,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1797-private-messages-kept.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1797-private-messages-kept.sql."
+    },
+    {
+      "sig": "hr_whispers_with(p_other uuid, p_before uuid)",
+      "name": "hr_whispers_with",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1797-private-messages-kept.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "9534df94fd7a1781a9b22d86682bfac2",
+        "norm_len": 2337,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1797-private-messages-kept.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1797-private-messages-kept.sql."
     },
     {
       "sig": "hr_work_base_ms(p_user uuid, p_slot integer)",
@@ -32118,8 +32161,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b08b05ee2dd7e05664cd4b01aa1d0056",
-        "norm_len": 2901,
+        "md5": "8afca6d97d17d04e4d449e5a768cd4e3",
+        "norm_len": 3502,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -32212,8 +32255,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "fd0766d8f46186240dd25d0c5e5695ba",
-        "norm_len": 3551,
+        "md5": "65e8e61e5560766c4b673276459d52a9",
+        "norm_len": 3336,
         "source": "computed-from-replay"
       },
       "agree": false,

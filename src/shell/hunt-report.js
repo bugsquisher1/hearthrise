@@ -44,6 +44,7 @@ import { STANCE_IDS } from '../session/danger-sections.js';
 const pct = (pm) => (pm > 0 ? Math.max(1, Math.floor(pm / 10)) : 0);
 /* what a slot uses or a heal came from: a move, a status (a heal over time), a Roads reaction (src/render/source-names.js), else an item */
 const what = (uses) => (nameOf(uses) ? sourceName(uses) : itemName(uses));
+export { pct as healthPct, what as usedName };   // the new interface's Details say them too (./windows/report-details.js)
 /** The lowest-health words in the house's voice: "from a Rat" for a swing (`swing`, a text key), "from Barn Spider's Venom Spray" for a
     spell (`spell`); `low` { pm, by, blow }, `o` the line's other values. */
 export function blowLine(swing, spell, low, o) {
@@ -153,7 +154,7 @@ const consumeKind = (id) => (Object.prototype.hasOwnProperty.call(CONSUMABLES, i
     named only its last food for both. The card's supplies used (`supplies` [[item, source, n]], the server's tally) say each food's own
     count, so a consume slot says its own food's, and the foods of its kind no slot names now follow it with theirs. Every food is said
     once: two slots naming one food, or no supplies to read, keep the rule's count. Answers [[uses, n, kind, pm]] a fired slot. */
-function firedByFood(fired, supplies) {
+export function firedByFood(fired, supplies) {
   const used = new Map();
   for (const s of Array.isArray(supplies) ? supplies : []) {
     if (Array.isArray(s) && consumeKind(s[0]) && Number.isSafeInteger(s[2]) && s[2] > 0) used.set(s[0], (used.get(s[0]) || 0) + s[2]);

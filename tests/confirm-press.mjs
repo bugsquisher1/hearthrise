@@ -917,7 +917,7 @@ const MUTANTS = [
   ['CP-AGE a spoken question never ages', 'src/shell/armed-ask.js', 'else if (old(SPOKEN.get(sc.asked), now)) { dropAsk(sc); ended = true; }', ''],
   ['CP-AGE a drawn question never ages', 'src/shell/armed-ask.js', 'else if (old(up.at, now)) { sc[k] = rest[k]; seen.delete(k); ended = true; }', ''],
   ['CP-AGE a purchase in flight ages', 'src/shell/armed-ask.js', '    if (sc.pending) continue;\n', ''],
-  ['CP-BLESS the end card\'s Bless goes unasked', 'src/shell/windows/hunt-summary.js', 'if (key && !askStands(sc, key)) { armAsk(', 'if (false) { armAsk('],
+  ['CP-BLESS the end card\'s Bless goes unasked', 'src/shell/windows/hunt-summary.js', 'if (ask && !askStands(sc, ask.key)) { armAsk(', 'if (false) { armAsk('],
   ['CP-BLESS its question reads as Hunt again\'s', 'src/shell/windows/hunt-summary.js', 'askUp(sc) && !blessAsked(sc) ?', 'askUp(sc) ?'],
   ['CP-ROOM the call says no death before its press', 'src/shell/windows/boss-call-pane.js', "  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: v.now, off: v.pending });", "  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: true, off: v.pending });"],
   ['CP-ROOM the call\'s confirm says no death', 'src/shell/windows/boss-call-pane.js', "r.lines.join('\\n')", "''"],

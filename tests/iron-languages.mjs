@@ -18,6 +18,8 @@
 //   IL-8  English at 1366 (fin3): a long title on a narrow window (The Great Hearth, Tamsin's Tally, Friends) stands whole on
 //         its plate, a long hero name on a Hunts seat or a Shop service row wraps whole, never cut to an ellipsis, and the Hunt Report's
 //         left column ends on a whole task
+//   IL-9  Supplies and its Add Supply page: what a food or drink restores, its rule and its price each keep to their own column
+//         (2026-12-23: in Portuguese the price stood under the switch)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface in Portuguese and Polish - no word cut off, none over its neighbor
 // ci-run: node tests/iron-languages.mjs
@@ -38,6 +40,7 @@ const inTown = (e) => {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 50000 });
   e.bank = { slime_gel: 4, wolf_pelt: 30 };
+  for (const sl of e.hunt_settings.slots) if (sl && sl.action.type === 'consume') sl.conditions[0].op = 'lt';   // "is below", with its two presses
   /* the engine's sheet, so the Character draws its Combat rows (Critical Chance among them) */
   e.character_sheet = { fresh: true, bestiary: { slain: 0, total: 102 }, combat: { role: 'melee_dps', damage: { min: 1, max: 16 }, accuracy_pct: 87.4, crit_pct: 12.5, defence: 27, physical_pct: 2.8 } };
   /* the wares whose names ran longest in play (fin2 3): Bronze-Rimmed Shield, Banded Leather Bracers, Banded Warhammer, Moonbloom Seed */
@@ -122,6 +125,17 @@ async function checks(overrides, shots, opts) {
       if (!A.up || (await page.evaluate(() => document.documentElement.lang)) !== lang) { fails.push('IL-1 the game did not open' + at); await A.ctx.close(); continue; }
       await page.evaluate(() => document.fonts.ready);
       if (runs('IL-2')) say('IL-2', await page.evaluate(FIT, { sel: '.hi-dock-g .hs-launch-word', apart: '.hi-dock-g .hs-launch-word' }));
+      if (runs('IL-9')) {
+        await page.evaluate(() => document.querySelector('.hi-sup').click());
+        const cols = '.hi-supwin.is-open .hi-rules :is(.hi-gives, .hi-when, .hi-stock)', offer = '.hi-supwin.is-open .hi-offers :is(.hh-seg > b, .hi-gives > *, .hi-stock > *)';
+        for (const [part, act, look] of [['the rules', '', { sel: cols }], ['Add Supply', '[data-hs-act="hi-rule"][data-x="add"]', { apart: offer }]]) {
+          if (act) await page.click('.hi-supwin ' + act);
+          await page.waitForTimeout(400);
+          say('IL-9 ' + part, await page.evaluate(FIT, look));
+          await shot(page, 'supplies' + (act ? '-add' : '') + '-' + lang + '-' + viewport.width);
+        }
+        for (let i = 0; i < 3 && await page.evaluate(() => !!document.querySelector('.hi-supwin.is-open')); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
+      }
       if (runs('IL-1')) for (const [key, id] of [['q', 'tally'], ['f', 'report']]) {
         if (!(await openWin(page, key, id))) { fails.push('IL-1 ' + id + ' did not open' + at); continue; }
         await page.waitForTimeout(400);
@@ -238,6 +252,8 @@ const MUTANTS = [
   ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? word : '')", "''"],
   ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill > span { font-size: var(--t-small); line-height: 1; }', ''],
   ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(96 * var(--m-ap)) minmax(0, 1fr); }', ''],
+  ['IL-9 the restore column keeps the English width', 'src/styles/iron-hud.css', 'minmax(0, 1fr) 148px 186px 76px', 'minmax(0, 1fr) 96px 186px 76px'],
+  ['IL-9 the price column is a number wide', 'src/styles/iron-hud.css', '148px 186px 76px 42px', '148px 186px 40px 42px'],
   ['IL-5 a hero\'s presses keep the English width', 'src/styles/heroes.css', L + '.hz-acts { width: 142px; }', ''],
   ['IL-6 a shelf keeps its columns when a name runs past its board', 'src/shell/windows/shop-iron/shelves.js', 'while (cols > 3 && ', 'while (false && '],
   ['IL-7 the foot\'s presses give way to each other', 'src/styles/report.css', '.hsum-actions > .hh-tool { flex-shrink: 0; }', '.hsum-actions > .hh-tool { flex: 0 1 0; min-width: 0; overflow: hidden; white-space: nowrap; }'],

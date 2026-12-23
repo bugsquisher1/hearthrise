@@ -195,7 +195,8 @@ async function huntRule({ fails, open, shot, runs }) {
 
 /* a tip in town waits while a window stands in its place, and a slot that comes under a pointer nobody moved opens no tooltip */
 async function tipRule({ fails, open }) {
-  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: inTown });
+  /* 1280 wide: Supplies stands in the middle of the screen, and from 1366 up it is clear of the tip */
+  const o = await open({ ...VIEW, viewport: { width: 1280, height: 768 }, before: iron, oneHero: true, mutateEnv: inTown });
   const tip = () => o.page.$eval('.hs-launchers > .hs-pointer', (e) => getComputedStyle(e).visibility + ', arrow ' + getComputedStyle(e, '::before').display).catch(() => 'none');
   const slot = () => o.page.$eval('.hb-tip', (e) => e.classList.contains('is-on'));
   if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hs-launchers > .hs-pointer') && !!document.querySelector('.hi-bar .is-empty'), null, 8000))) { fails.push('IT-8 no tip in town'); await o.ctx.close(); return; }

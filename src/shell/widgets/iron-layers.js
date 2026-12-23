@@ -49,29 +49,46 @@ export function openLayer(el, kind, node, { doc, go = null, keeps = null, onClos
   });
 }
 
-/** Stand `node` over `at`, centred on it and inside the bar's own width, `gap` px above it. */
-export function standOver(el, node, at, gap = 8) {
-  const bar = el.querySelector('.hi-bar').getBoundingClientRect(), r = at.getBoundingClientRect(), w = node.offsetWidth;
+/* What a panel of the bar is placed against: the box inside the bar's frame (its `left` and `bottom` are counted from there, 20 px in). */
+function insideBar(el) {
+  const bar = el.querySelector('.hi-bar'), r = bar.getBoundingClientRect();
+  return { left: r.left + bar.clientLeft, width: bar.clientWidth, bottom: r.top + bar.clientTop + bar.clientHeight };
+}
+
+/** Stand `node` over `at`, centred on it and inside the bar's own width, `gap` px above it (a socket's clears the bar's frame). */
+export function standOver(el, node, at, gap = 28) {
+  const bar = insideBar(el), r = at.getBoundingClientRect(), w = node.offsetWidth;
   style(node, 'left', Math.round(Math.max(0, Math.min(bar.width - w, r.left - bar.left + r.width / 2 - w / 2))) + 'px');
   style(node, 'bottom', Math.round(bar.bottom - r.top + gap) + 'px');
 }
 
 /**
- * Stand a window over the bar and off the medallion: its foot above the hero's name when the two would meet, its rows no taller than the room
- * left over it. Under `go` (a socket) when it is narrower than the bar, else in the middle.
+ * Stand a window over the bar, in the middle of the screen as every window opens (hunting review 2026-12-23 H63; the medallion itself stands
+ * a little right of it), and off the medallion: its foot above the hero's name when the two would meet, its rows no taller than the room over it.
  */
-export function standClear(el, node, go) {
-  const bar = el.querySelector('.hi-bar').getBoundingClientRect(), m = el.querySelector('.hi-medal'), medal = m.getBoundingClientRect(), name = m.querySelector('.hi-name').getBoundingClientRect();
-  const w = node.offsetWidth, at = go.getBoundingClientRect(), wide = w > bar.width * 0.7;
-  const left = wide ? medal.left + medal.width / 2 - w / 2 : Math.min(at.left + at.width / 2 - w / 2, bar.right - w);
+export function standClear(el, node) {
+  const bar = insideBar(el), m = el.querySelector('.hi-medal'), medal = m.getBoundingClientRect(), name = m.querySelector('.hi-name').getBoundingClientRect();
+  const w = node.offsetWidth, left = (el.ownerDocument.documentElement.clientWidth - w) / 2;
   const top = Math.min(medal.top, name.height ? name.top : medal.top), meets = left < medal.right && left + w > medal.left;
   style(node, 'left', Math.round(left - bar.left) + 'px');
-  const foot = meets ? top - 10 : bar.top - 24;
+  const foot = meets ? top - 10 : el.querySelector('.hi-bar').getBoundingClientRect().top - 24;
   style(node, 'bottom', Math.round(bar.bottom - foot) + 'px');
-  style(node, '--hi-room', Math.max(120, Math.round(foot - ROOM_OVER - (node.offsetHeight - node.querySelector('.hi-rules').offsetHeight))) + 'px');
-  style(node, '--hi-list', Math.max(120, Math.round(foot - TOP_BAR - 146)) + 'px');   // the Add Supply list, from its press up to the top bar
+  /* never over the hunt's bar: Leave Hunt stays in reach (H24) */
+  const hunt = el.ownerDocument.querySelector('.ht-bar.is-iron'), head = (hunt && hunt.offsetHeight ? Math.max(CORNER, hunt.getBoundingClientRect().bottom) + 6 : TOP_BAR) + PLATE;
+  style(node, '--hi-room', Math.max(120, Math.round(foot - head - (node.offsetHeight - node.querySelector('.hi-rules').offsetHeight))) + 'px');
 }
-const TOP_BAR = 66, ROOM_OVER = TOP_BAR + 18;   // the top bar's foot, and the window's title plate under it
+
+/**
+ * The windows `node` would stand under or over are out of sight while it is open: the newest thing opened is the one read, and two windows never lie
+ * through each other (2026-12-23: Supplies opened behind Hunts). Returns what puts them back. Chat is not one of them: it stays, under `node`.
+ */
+export function standAlone(node) {
+  const r = node.getBoundingClientRect(), under = [...node.ownerDocument.querySelectorAll('.hs-layer > .hs-win:not(.is-leaving, [data-hs-win="chat"])')]
+    .filter((w) => { const q = w.getBoundingClientRect(); return q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom; });
+  for (const w of under) cls(w, 'is-behind', true);
+  return () => { for (const w of under) cls(w, 'is-behind', false); };
+}
+const TOP_BAR = 66, CORNER = 50, PLATE = 12;   // the top bar's foot in town, the corner's (Tasks, Heroes, the gold), and how far a title plate rises over its frame
 
 function draw(el, tip, st) {
   const html = st.build();
@@ -102,13 +119,13 @@ export function showIronTip(el, at, build) {
   attr(at, 'aria-describedby', tip.id);
   cls(tip, 'is-iron', true);
   cls(tip, 'is-on', true);
-  standOver(el, tip, at);
-  /* over a list it stands beside it, so the rows it is compared with stay in sight; with no room above a row it stands under it */
-  const list = at.closest('.hi-pop-list'), bar = el.querySelector('.hi-bar').getBoundingClientRect(), row = at.getBoundingClientRect();
+  standOver(el, tip, at, at.closest('.hi-supwin') ? 8 : undefined);
+  /* an offer's stands beside its own column, so the rows it is compared with stay in sight; with no room above a row it stands under it */
+  const list = at.closest('.hi-offers'), bar = insideBar(el), row = at.getBoundingClientRect();
   if (!list && tip.getBoundingClientRect().top < TOP_BAR) style(tip, 'bottom', Math.round(bar.bottom - row.bottom - tip.offsetHeight - 8) + 'px');
   if (list) {
-    const r = list.getBoundingClientRect();
-    style(tip, 'left', Math.round(r.left - bar.left - tip.offsetWidth - 10) + 'px');
+    const r = list.getBoundingClientRect(), first = !list.previousElementSibling || !list.previousElementSibling.classList.contains('hi-offers');
+    style(tip, 'left', Math.round((first ? r.right + 10 : r.left - tip.offsetWidth - 10) - bar.left) + 'px');
     style(tip, 'bottom', Math.round(bar.bottom - Math.max(r.bottom, 0) + Math.max(0, r.bottom - row.top - tip.offsetHeight)) + 'px');
   }
 }

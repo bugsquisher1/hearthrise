@@ -39,7 +39,6 @@ export const TALLY = {
   done_bag: 'Ukończone. Torba pełna.',
   counting_here: 'Liczy się {ground:w}',
   not_here: 'Tu się nie liczy',
-  call_not_counted: 'Osobne walki (Wyzwij): Nie liczą się',
   keep: 'Powtarzaj',
   keep_why: 'Zlecenie jest przyjmowane ponownie zaraz po wypłacie od Tamsin.',
   keep_on: 'Powtarzanie włączone',

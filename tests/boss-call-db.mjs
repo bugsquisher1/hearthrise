@@ -33,8 +33,6 @@
 //   BD-BOTH    one fight: the kill, a death (by his blows, and with his spells on), the limit, each with the browser closed (the tick) and the hunt viewed
 //              (index.ts's settle): the same end on the same instant, no hunt left open; a hero ALONE, the kill and a death, on both doors the same
 //   BD-PAID    after each: no XP, no coin; loot only on the kill and only off his table; every seat's purse down its own fee and store bill; no Bestiary row
-//   BD-TALLY   Tamsin's Rat King task counts his own ground's kills: a called win leaves it where it stood, through both doors, and one kill of him in the
-//              Sewer moves it (her window says "Call Out Fights: Not Counted", src/shell/windows/tally.js callWords)
 //   BD-SERIES  N fights in a row through both doors: each win rolls his table once, each fight is charged once to each hero (stamina and fee), the room's time
 //              drains and rests nothing, it ends at its count; a pair the same; the session shows the server's count
 //   BD-RISK    (BR-1, 1117-boss-room-risk.sql) the room's Risk, the leader's own pick or the default: Steady turns a doomed pair and a lone hero back, through both
@@ -417,8 +415,6 @@ async function fightToEnd(db, M, door, uids, room, anchorMs, { fights = 1, stop 
                          from public.hunt_sessions h join public.hunt_session_tally t on t.session_id = h.id where h.instance_id = $1 and h.hunt_id = $2 order by h.seat`, [room, KING.hunt]));
 }
 
-/* the two jobs that fell him, where her task is held (BD-TALLY) */
-const KINGS = ['the kill', 'a lone kill'];
 const JOBS = [
   { name: 'the kill', want: ['boss_felled'], level: 60, uids: [0, 1], row: null },
   /* A DEATH BY HIS BLOWS: one hero falls and the other's hunt ends with it. His spells are off this row for the arm, because a cast
@@ -474,7 +470,6 @@ async function bothDoors(door, boot) {
     const inv0 = await bagOf(db, uids);
     const sheet0 = await q(db, 'select public.hr_character_sheet_view(u, 0)->$2 as b from unnest($1::uuid[]) u', [uids, 'bestiary']);
     await pickRisk(db, uids[0], job.risk);
-    if (KINGS.includes(job.name)) await db.query("insert into public.hero_tally_tasks (user_id, slot, place, task_id, target) values ($1, 0, 1, 'sewer_rat_king', 5)", [uids[0]]);
     const made = await call(db, uids[0], 1, FEE);
     if (made.ok !== true) { bad.push(`BD-BOTH ${door} ${job.name}: the call answered ${JSON.stringify(made)}`); continue; }
     /* the room's instance: the party's, or a lone hero's own session (a solo session is its own instance) */
@@ -510,16 +505,6 @@ async function bothDoors(door, boot) {
     const got1 = gained(inv0, inv1);
     ends[job.name] = got.map((g) => g.end_reason + '@' + new Date(g.ended_at).toISOString()).concat(recs.map((r) => JSON.stringify(r.fight)), [JSON.stringify(got1)]);
     if (job.want[0] === 'boss_time' && !got.every((g) => new Date(g.ended_at).getTime() === anchorMs + BOSS_CALL_RULES.limitMs)) bad.push(`BD-BOTH ${door} the limit ended at ${got.map((g) => g.ended_at)}`);
-    if (KINGS.includes(job.name)) {
-      const counted = async () => Number(await one(db, "select kills from public.hero_tally_tasks where user_id = $1 and slot = 0 and task_id = 'sewer_rat_king'", [uids[0]]));
-      const called = await counted(), ground = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 limit 1', [uids[0], KING.from]);
-      if (called !== 0) bad.push(`BD-TALLY ${door} ${job.name}: a called win counted ${called} for her task`);
-      /* CONTROL: the same row counts his own kill on his ground (a lone hero of this test never hunted there) */
-      if (ground) {
-        await db.query('select public.hr_tally_count($1::uuid, 0, $2::uuid, $3::jsonb)', [uids[0], ground, JSON.stringify({ kills: 1, km: { [KING.of]: 1 } })]);
-        if (await counted() !== 1) bad.push(`BD-TALLY ${door} ${job.name}: a kill of his in the Sewer counted ${await counted()}, want 1`);
-      } else if (!lone) bad.push(`BD-TALLY ${door} ${job.name}: CONTROL: no hunt on ${KING.from}`);
-    }
     /* BD-PAID: never XP, coin or a kill in the tally; loot only on the kill, only off his table, at most one of a row; the bag gains exactly it */
     for (const g of got) {
       if (Number(g.coins) !== 0 || Number(g.kills) !== 0 || Object.entries(g.xp || {}).some(([, n]) => Number(n) > 0)) bad.push(`BD-PAID ${door} ${job.name}: the tally reads ${JSON.stringify({ c: g.coins, k: g.kills, x: g.xp })}`);

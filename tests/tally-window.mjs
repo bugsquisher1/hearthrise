@@ -609,34 +609,6 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       }
       await far.ctx.close();
     }
-    { // TW-28 HER RAT KING TASK SAYS A CALL OUT FIGHT IS NOT COUNTED (a player's message 2026-12-23), held and on her board, at a desk and on a phone:
-      // the words stand clear of the reward and the buttons, and no line starts or ends on a dot
-      const king = { task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', target: 5, gold: 900, party: true, band_min: 5, held: false, pick: { pick: 'piece', item: 'adept_helmet', qty: 1 } };
-      for (const held of [false, true]) {
-        const tally = Object.assign(clone(TALLY), { held: held ? [{ place: 1, task: king.task, hunt: king.hunt, monster: king.monster, kills: 2, target: 5, keep: false, done: false, done_at: null, wait: null }] : [] });
-        const { ctx, page, up } = await open(Object.assign(clone(TOWN), { tally, level: { xp: 9000, level: 9, into: 1, need: 100 } }), null,
-          Object.assign(clone(BOARD), { tally, board: [Object.assign({}, king, { held }), Object.assign({}, BOARD.board[1], { held: false })] }));
-        for (const [w, h] of [[1440, 900], [922, 423]]) {
-          await page.setViewportSize({ width: w, height: h });
-          const at = 'TW-28 ' + (held ? 'held' : 'on her board') + ' at ' + w + 'x' + h + ': ';
-          if (!(up && (w !== 1440 || await show(page)))) { fails.push(at + 'her window did not open'); break; }
-          await page.waitForTimeout(300);
-          const seen = await page.evaluate((mine) => {
-            const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
-            const li = document.querySelector('[data-hs-win="tally"] ' + (mine ? '.ht-entry' : '.ht-list .ht-row') + '[data-task="sewer_rat_king"]');
-            const line = li && li.querySelector(mine ? '.ht-where' : '.ht-row-call'), by = li && li.querySelector(mine ? '.ht-acts' : '.ht-pocket');
-            if (!line) return null;
-            const a = box(line), b = by.getBoundingClientRect(), says = [...document.querySelectorAll('[data-hs-win="tally"] :is(.ht-entry, .ht-row)')].filter((e) => /Call Out Fights/.test(e.textContent)).length;
-            return { line: line.textContent.replace(/\u00a0/g, ' '), says, over: a.r > b.left + 0.5 && a.b > b.top + 0.5 && a.t < b.bottom - 0.5, cut: line.scrollWidth > line.clientWidth + 1 && getComputedStyle(line).overflow !== 'visible' };
-          }, held);
-          if (!seen || !(held ? / · Call Out Fights: Not Counted$/ : /^Call Out Fights: Not Counted$/).test(seen.line) || seen.says !== 1 || seen.over || seen.cut) fails.push(at + JSON.stringify(seen));
-          const dangling = await page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"]', px: 0 });
-          if (dangling.length) fails.push(at + 'a line ends or starts on a dot: ' + JSON.stringify(dangling.slice(0, 3)));
-          if (shots) await page.screenshot({ path: join(shots, 'tw-28-' + (held ? 'held' : 'board') + '-' + w + '.png') });
-        }
-        await ctx.close();
-      }
-    }
     { // TW-8: with nothing to show (no section) the tally takes NO room: its empty box sat on the analyzer and moved the camera
       const { ctx, page, up } = await open({});
       if (!up || !(await wait(page, () => !!document.querySelector('[data-hs-hud="world"] [data-hs-widget="analyzer"]')))) fails.push('TW-8 the hunt HUD did not mount without a tally');
@@ -1143,7 +1115,6 @@ const MUTANTS = [
   ['the shell never asks about a day that ended (TW-25)', 'src/shell/shell.js', ' settleNewDay(p);', ''],
   ['a new day keeps yesterday\'s board (TW-25)', 'src/shell/windows/tally.js', 'if (sc.day !== null) { sc.stale = true; sc.paidNow = false; }', ''],
   ['her day\'s line never wraps (TW-26)', 'src/styles/windows.css', '.ht-day > .hh-sep { white-space: normal; }', ''],
-  ['her Rat King task never says a Call Out fight is not counted (TW-28)', 'src/shell/windows/tally.js', '...(called ? [SEP_PART, called] : [])', ''],
   ['Abandon on a finished task asks nothing (TW-27)', 'src/shell/windows/tally.js', 'asksFirst(sc, own && own.done ? {', 'asksFirst(sc, false ? {'],
   ['every Abandon asks first (TW-27)', 'src/shell/windows/tally.js', 'asksFirst(sc, own && own.done ? {', 'asksFirst(sc, own ? {'],
   ['TW-10 the empty Tally says nothing to press', 'src/shell/widgets/tally-hud.js', "'hidden', !tl || held.length > 0);", "'hidden', true);"],
@@ -1188,7 +1159,7 @@ const MUTANTS = [
   ['an entry\'s count runs together in text', 'src/shell/windows/tally.js', '<span class="ht-count"><b></b> <small></small></span>', '<span class="ht-count"><b></b><small></small></span>'],
   /* TW-21 the Level line drawn unbroken whole again (QA phone 2026-12-11: under the reward box at 922x423) */
   ['a row\'s Level line never wraps (TW-21)', 'src/styles/windows.css', '.ht-row-lvl { text-wrap: balance; }', '.ht-row-lvl { white-space: nowrap; }'],
-  ['a row\'s ground and its Level run together in text', 'src/styles/windows.css', '.ht-row-go, .ht-row-lvl, .ht-row-call { display: block; }\n', ''],
+  ['a row\'s ground and its Level run together in text', 'src/styles/windows.css', '.ht-row-go, .ht-row-lvl { display: block; }\n', ''],
   ['held tasks stay on her board', 'src/shell/windows/tally.js', 'const open = board.filter((r) => !r.held);', 'const open = board;'],
   ['a done entry is not lifted', 'src/shell/windows/tally.js', "  cls(li, 'is-done', h.done);", "  cls(li, 'is-done', false);"],
   ['an entry says its ground counts here while hunting elsewhere', 'src/shell/windows/tally.js', "const here = st.hunting && st.huntId === h.hunt;", "const here = st.hunting;"],

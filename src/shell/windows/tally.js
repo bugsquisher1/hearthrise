@@ -29,7 +29,6 @@ import { equipmentOf } from '../../session/item-sections.js';
 import { WEIGHT_FOR_ROLE, ROLE_WORDS } from '../../data/hunt-tutorial.js';
 import { wornWeightOf } from '../hunt-ground-facts.js';
 import { TALLY_KEEPER, TALLY_RULES, TALLY_TASKS, tallyTask } from '../../data/tally-tasks.js';
-import { BOSS_CALLS } from '../../data/boss-calls.js';
 import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element, keyedChild } from '../../render/paint.js';
 import { uiIron } from '../../render/ui-skin.js';
@@ -106,10 +105,6 @@ export function rowLevelParts(r, /** @type {{level?: number, party?: boolean}} *
   const span = both ? t('tally.board_about', { time: aboutWords(o.party ? [row.fourPm] : row.soloPm) }) : time;
   return [[lvl, span].filter(Boolean).join(', '), farAbove(r, o.level) ? t('tally.board_far') : ''].filter(Boolean);
 }
-
-/** A boss task whose boss can also be called out: her count is the ground's own (hr_tally_count reads the session's hunt), so a fight in his hall
-    is not in it, and the task says so (a player's message 2026-12-23: five called wins, none counted). '' for every other task. Pure. */
-export const callWords = (task) => { const row = tallyTask(task); return row && Object.values(BOSS_CALLS).some((c) => c.of === row.monster && c.from === row.hunt) ? t('tally.call_not_counted') : ''; };
 
 /** A task FAR above the hero's Level, by the server's Level and the row's floor (the Hunts list's own rule, hunt-list.js FAR_UNDER_LEVELS).
     The server takes it (hr_tally_blocker has no Level rule) and any hero may walk into any ground (Tyler 2026-11-04), so the row says so
@@ -234,7 +229,7 @@ function entryHtml(h) {
 
 function rowHtml(r) {
   const task = esc(r.task);
-  return '<li class="ht-row" data-task="' + task + '" data-hs-find="' + task + '"><span class="ht-row-name"><b></b><small><span class="ht-row-go"></span>' + sepHtml('ht-row-sep', true) + '<span class="ht-row-lvl"></span>' + sepHtml('ht-row-sep ht-call-sep', true) + '<span class="ht-row-call"></span></small></span>'
+  return '<li class="ht-row" data-task="' + task + '" data-hs-find="' + task + '"><span class="ht-row-name"><b></b><small><span class="ht-row-go"></span>' + sepHtml('ht-row-sep', true) + '<span class="ht-row-lvl"></span></small></span>'
     + '<span class="ht-pocket"></span><span class="ht-pay"><b></b><small class="ht-pay-name"></small><small class="ht-pay-cache"></small></span>'
     + '<button type="button" class="hh-tool ht-take" data-hs-act="take" data-task="' + task + '"></button></li>';
 }
@@ -274,8 +269,7 @@ function patchEntry(li, h, st) {
   const next = !h.done ? '' : cappedOf(tally) ? t('tally.done_tomorrow') : h.wait === 'bag_full' ? t('tally.done_bag') : st.hunting ? t('tally.done_hunting') : t('tally.done_town');
   text(li.querySelector('.ht-get'), [next, getWords(offer)].filter(Boolean).join(' '));
   const here = st.hunting && st.huntId === h.hunt;
-  const called = h.done ? '' : callWords(h.task);
-  patchParts(li.querySelector('.ht-where'), [...(here ? [t('tally.counting_here', { ground: huntName(h.hunt) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]), ...(called ? [SEP_PART, called] : [])]);
+  patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(h.hunt) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
   const keep = li.querySelector('[data-hs-act="keep"]');
   text(keep.nextElementSibling, t('tally.keep'));
   attr(keep.parentElement, 'title', t('tally.keep_why'));
@@ -290,11 +284,9 @@ function patchRow(li, r, st, folded = false) {
   text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target));
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
   /* behind the fold its one line already says far above: the row doesn't say it again */
-  const lvl = rowLevelParts(r, { level: folded ? null : st.level, party: st.party }), called = callWords(r.task);
+  const lvl = rowLevelParts(r, { level: folded ? null : st.level, party: st.party });
   patchParts(li.querySelector('.ht-row-lvl'), withSeps(lvl));
   prop(li.querySelector('.ht-row-sep'), 'hidden', !lvl.length);
-  text(li.querySelector('.ht-row-call'), called);
-  prop(li.querySelector('.ht-call-sep'), 'hidden', !called);
   /* With no weight asked yet her answer names a material she never pays a first task in (the weight comes first): no pick until it is asked. */
   const pick = st.tally && st.tally.weight ? r.pick : null;
   patchPocket(li.querySelector('.ht-pocket'), pick, st);

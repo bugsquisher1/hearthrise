@@ -86,3 +86,10 @@ export function wornWeights(equipment) {
     return { w, n: n[w], text: n[w] + ' ' + r.name.toLowerCase() + ', ' + (POOL[w] ? pct(sharePm(w, n[w])) + ' ' + POOL_WORDS[POOL[w]] : r.guard) };
   });
 }
+
+/** The same as facts, for a label and value row: [{ w, n, of, pool: 'hp' | 'mana' | null, pct: '+28%' | '' }], a weight with nothing worn left out. */
+export function wornShares(equipment) {
+  const n = { heavy: 0, medium: 0, light: 0 };
+  for (const id of Object.values(equipment || {})) { const w = id ? weightOf(id) : null; if (w) n[w] += 1; }
+  return WEIGHT_ORDER.filter((w) => n[w]).map((w) => ({ w, n: n[w], of: ARMOUR_SLOTS.length, pool: POOL[w], pct: POOL[w] ? pct(sharePm(w, n[w])) : '' }));
+}

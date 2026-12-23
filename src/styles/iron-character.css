@@ -68,10 +68,10 @@
 :root[data-ui="iron"] .ic-doll > .ik-pedestal { left: calc(15 * var(--m-ap)); top: calc(94 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-hero { left: calc(21 * var(--m-ap)); top: calc(22 * var(--m-ap)); width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); pointer-events: none; }
 :root[data-ui="iron"] .ic-doll > :is(.ic-name, .ic-title) { left: calc(24 * var(--m-ap)); width: calc(70 * var(--m-ap)); text-align: center; pointer-events: none; }
-:root[data-ui="iron"] .ic-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .ic-title { text-wrap: balance; }   /* "the Resurrection Woman Slayer" stands whole, on two lines (town review T84) */
 :root[data-ui="iron"] .ic-name { top: calc(10 * var(--m-ap)); font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: var(--k-title); text-shadow: 0 1px 0 var(--k-void), 0 0 6px var(--k-void); }
 :root[data-ui="iron"] .ic-name.is-long { top: auto; bottom: calc(121 * var(--m-ap)); font-size: var(--t-small); letter-spacing: 0; text-wrap: balance; overflow-wrap: anywhere; }
-:root[data-ui="iron"] .ic-title { top: calc(21 * var(--m-ap)); font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .03em; color: var(--k-gold); text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
+:root[data-ui="iron"] .ic-title { top: calc(21 * var(--m-ap)); font: 700 var(--t-micro)/1.1 var(--f-ui); color: var(--k-gold); text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
 :root[data-ui="iron"] .ic-doll > .ik-sock { left: calc(var(--ic-c) * var(--ic-step)); top: calc(var(--ic-r) * var(--ic-step)); cursor: pointer; }
 :root[data-ui="iron"] .ic [data-slot="helmet"] { --ic-c: 0; --ic-r: 0; }
 :root[data-ui="iron"] .ic [data-slot="cape"] { --ic-c: 0; --ic-r: 1; }

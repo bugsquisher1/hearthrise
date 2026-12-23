@@ -1240,7 +1240,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           || r.leave !== 'Stop training' || r.tab !== 'Training Melee at the Training Yard') {
           fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", the two paid hours less 20 minutes, 170 gp/h, Stop training): ' + JSON.stringify(r));
         }
-        if (!r.train || !/Melee level 20/.test(r.train) || !/Melee XP per hour 30,000/.test(r.train) || !/Fee per Hour 170 gp/.test(r.train)
+        if (!r.train || !/Melee Level 20/.test(r.train) || !/Melee XP per Hour 30,000/.test(r.train) || !/Fee per Hour 170 gp/.test(r.train)
           || !/Total Paid 340 gp/.test(r.train) || !r.huntRows || r.huntRows.length) {
           fails.push('HS-31 a training session\'s analyzer shows hunting rows, or not the server\'s training figures: ' + JSON.stringify(r));
         }

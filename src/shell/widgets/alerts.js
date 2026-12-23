@@ -50,7 +50,7 @@ import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
 import { homeThenJoin } from '../../session/party-home.js';
-import { splitOf, inviteAll, groupedWords, closeSplit, inviting } from '../own-party.js';
+import { splitOf, inviteAll, groupedLine, closeSplit, inviting } from '../own-party.js';
 import { joinedWords } from '../../data/party-words.js';
 import { setFollow, tallyPartyOf, answerAsk } from '../../session/tally-party.js';
 import { tallyAskText } from '../tally-asks.js';
@@ -61,6 +61,7 @@ import { isBigFind } from '../piece-words.js';
 import { rowNeed } from '../gear-gate.js';
 import { rareSquareWish } from '../rare-square.js';
 import { t } from '../../render/player-text.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { gold } from '../../render/format.js';
 
 /* THE CLAN'S INTENTS load with the Clan window (on need: the town's boot path, SITE-10). An invite's Accept asks for them by URL when it is
@@ -74,6 +75,9 @@ const SHARE_WORDS = Object.freeze({
   copied: t('widgets.card_copied'), shared: t('widgets.card_shared'), saved: t('widgets.card_saved_to_downloads'),
   cancelled: '', card_failed: t('widgets.card_failed'),
 });
+
+/** A line whose Trait ranks stay with their names: "Sluice Rush" and a lone "I" under it read as two things (hunting review 2026-12-23, H124). Pure. */
+export const rankKept = (s) => String(s).replace(/ (?=(?:I{1,3}|IV|VI{0,3}|IX)(?:$|[ .,)]))/g, '\u00a0');
 
 /* START AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, go-ask.js): the ask stands on its own line of this widget, so another line, a closed one or a new
    shell (another hero on screen) holds none. The server restarts the hero alone, on the ground of the hunt that ended. */
@@ -198,7 +202,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
       const line = li.querySelector('.hw-alert-text');
       if (a.find) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(ctx.peers().find((p) => p.slot === a.slot), a.piece.base)); }
-      else text(line, withNote(a.text, msg));
+      else text(line, uiIron(ctx.doc) ? rankKept(withNote(a.text, msg)) : withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do'), { words, off, hidden } = alertDoor(ctx, a, armed);
       text(go, words);
       prop(go, 'hidden', hidden);
@@ -252,8 +256,8 @@ async function group(ctx, el, a) {
   renderAlerts.patch(el, ctx);
   const r = await inviteAll(ctx.account);
   ctx.alerts.dismiss(key);
-  const said = [r.ok ? '' : refusalText(r, s.lead), groupedWords(r.c, r)].filter(Boolean).join(' ');
-  if (said) ctx.alerts.say(s.lead, { id: 'grouped:' + Date.now(), kind: 'party', session: null, transient: true, text: said });
+  const line = groupedLine(r.c, r, r.ok ? '' : refusalText(r, s.lead), uiIron(ctx.doc));
+  if (line) ctx.alerts.say(s.lead, line);
   renderAlerts.patch(el, ctx);
 }
 

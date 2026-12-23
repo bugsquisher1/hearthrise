@@ -254,16 +254,16 @@
 /* More: the lesser presses fold up over the window */
 :root[data-ui="iron"] .iv-more { position: static; margin: 0; }
 :root[data-ui="iron"] .iv-more > summary { list-style: none; }
-:root[data-ui="iron"] .iv-more > .hs-more-in { position: absolute; z-index: 6; left: 0; bottom: calc(100% + 3 * var(--m-ap)); margin: 0; width: calc(150 * var(--m-ap)); display: flex; flex-direction: column; gap: calc(3 * var(--m-ap));
+:root[data-ui="iron"] .iv-more > .hs-more-in { position: absolute; z-index: 6; left: 0; bottom: calc(100% + 3 * var(--m-ap)); margin: 0; width: max-content; min-width: calc(150 * var(--m-ap)); max-width: calc(210 * var(--m-ap)); display: flex; flex-direction: column; gap: calc(3 * var(--m-ap));
   padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); white-space: normal; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .iv-line { display: flex; align-items: center; justify-content: space-between; gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .iv-sorts { display: flex; align-items: baseline; justify-content: space-between; }
+:root[data-ui="iron"] .iv-facts > .ik-row, :root[data-ui="iron"] .iv-weights > .ik-row { line-height: 1.5; }
 :root[data-ui="iron"] .iv .hh-select { font: 600 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); background-color: var(--k-void); border: 0; box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
-:root[data-ui="iron"] .iv-more :is([data-hs-act="sell-junk"], .iv-rules) { align-self: flex-start; }
-:root[data-ui="iron"] .iv-more :is([data-hs-act="sell-junk"], .iv-rules)[hidden] { display: none; }
-:root[data-ui="iron"] .iv-more .hw-tools { display: flex; flex-wrap: wrap; gap: calc(2 * var(--m-ap)); margin: 0; }
+:root[data-ui="iron"] .hs-more-in > .hh-tool[hidden] { display: none; }
+:root[data-ui="iron"] .iv-more :is(.hw-tools, .iv-dispatch, .hw-plancopy-list) { display: flex; flex-direction: column; align-items: stretch; gap: calc(3 * var(--m-ap)); margin: 0; }   /* the presses, one width */
 :root[data-ui="iron"] .iv-more .hw-tools:not(:has(> [data-hs-act="select-outgrown"]:not([hidden]), > [data-hs-act="sell-cat"].is-on)) { display: none; }
 :root[data-ui="iron"] .iv-more .iv-dispatch > [hidden] { display: none; }
-:root[data-ui="iron"] .iv-more :is(.hw-why, .hw-weights) { margin: var(--m-ap) 0 0; }
+:root[data-ui="iron"] .iv-more .hw-why { margin: 0; }
 /* the first square: unopened Rares (../shell/rare-square.js) */
 :root[data-ui="iron"] .iv .rr-square { position: relative; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; border: 0; border-image: none; cursor: pointer;
   background: url('../../assets/ui/iron/kit/sock-eq-0.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }

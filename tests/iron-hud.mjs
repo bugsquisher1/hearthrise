@@ -38,6 +38,9 @@
 //   IH-24 the item tip under the switch: a piece's numbers with no story, slot line or old word under them (H08), today's with the switch off
 //   IH-25 the Party keeps no empty row over Leave Party while the hunt bar's Leave Hunt takes every own hero (hunting review H67)
 //   IH-26 a hunt's tip stands whole down the first column with the room, clear of what is in it, or nowhere (hunting review H68)
+//   IH-27 on a climb a target reads the floor's or the room's Level, as the engine fights it, whatever its own row says (town review 2026-12-23 T97: a
+//         Shrouded Pauper with 11 Health read Level 166 in Room 6); with the floor not known yet it says none
+//   IH-28 a hero hunting alone wears no crown and no Targeted; a party's leader and its targeted hero do (town review 2026-12-23)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -56,6 +59,10 @@ import { ITEMS } from '../src/data/items.js';
 import { lootOrder, withGold, feedLines, groundTip } from '../src/shell/widgets/iron-feed.js';
 import { LOOT_FALL } from '../src/data/hunt-vfx.js';
 import { targetOf, heldView, shownTarget } from '../src/shell/widgets/iron-target.js';
+import { levelWords } from '../src/shell/widgets/iron-boss.js';
+import { seatSeen } from '../src/shell/widgets/party-panel.js';
+import { MONSTERS, monsterLevelOf } from '../src/data/monsters.js';
+import { TOWER_RULES } from '../src/data/tower.js';
 import { taskKills } from '../src/shell/hud-predict.js';
 import { tipHtml } from '../src/shell/windows/item-tip.js';
 import { t } from '../src/render/player-text.js';
@@ -140,7 +147,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -314,6 +321,15 @@ export function check(M) {
   const names = (unit, alive) => (M.shownTarget(csN, { unit, alive }, 5000) || {}).hp;
   ok('IH-21', names(7) === 30 && names(9) === 30 && names(null) === 30, 'between two creatures the frame shows ' + names(7) + ' health, want the next one\'s 30');
   hps[9] = 0; ok('IH-21', names(7) === undefined && names(7, { unit: 7, ms: 4000 }) === 0, 'with nobody left the frame does not empty after the fall');
+  /* IH-27 */
+  const pauper = MONSTERS.shrouded_pauper, king = Object.values(MONSTERS).find((m) => m.boss), rules = { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 400 };
+  const on27 = (hunt, floor, run) => ({ live: { tower: () => (floor ? { floor, endsAtMs: null } : null) }, read: (s) => (s === 'hunt' ? { ...HUNT21, hunt_id: hunt } : s === 'tower' ? { hunt: TOWER_RULES.hunt, rules, run: run ? { session: '11111111-0000-4000-8000-00000000000a', start: 1, floor: run } : null } : null) });
+  const lv27 = (cs, row = pauper) => M.levelWords(row, cs), word = (n) => t('hud.level') + ' ' + n;
+  ok('IH-27', lv27(on27(TOWER_RULES.hunt, 6)) === word(6) && lv27(on27(TOWER_RULES.hunt, 0, 12)) === word(12) && lv27(on27(TOWER_RULES.hunt, 40), king) === t('widgets.boss_level', { n: 40 }), 'on Floors 6, 12 and 40 the frame reads ' + [lv27(on27(TOWER_RULES.hunt, 6)), lv27(on27(TOWER_RULES.hunt, 0, 12)), lv27(on27(TOWER_RULES.hunt, 40), king)]);
+  ok('IH-27', lv27(on27(TOWER_RULES.hunt, 0)) === '' && lv27(on27('mill_cellar', 6)) === word(monsterLevelOf(pauper)), 'with no floor known it reads ' + lv27(on27(TOWER_RULES.hunt, 0)) + ', on a hunting ground ' + lv27(on27('mill_cellar', 6)));
+  /* IH-28 */
+  const seat = { seat: 0, aggro: true }, seen28 = (n, card) => M.seatSeen(seat, { leaderSeat: 0, roster: { members: Array(n).fill(seat) } }, card), flat = (x) => +x.leads + '' + +x.seen.aggro;
+  ok('IH-28', [seen28(1, true), seen28(2, true), seen28(1, false)].map(flat).join() === '00,11,11' && seat.aggro, 'crown and Targeted alone, in a party of two and with the switch off: ' + [seen28(1, true), seen28(2, true), seen28(1, false)].map(flat));
   /* IH-22 */
   const said = [['a', 'old'], ['b', 'now'], ['c', 'now']].map(([key, hunt]) => ({ key, hunt }));
   ok('IH-22', M.feedLines(said, 'now').map((l) => l.key).join() === 'c,b', 'the feed reads ' + M.feedLines(said, 'now').map((l) => l.key));
@@ -393,6 +409,9 @@ const MUTANTS = [
   ['IH-21', 'a skill marks its target', { targetOf: (cs) => { const at = { unit: null }; cs.timeline.subscribe((ev) => { if (ev.u === 1) at.unit = ev.t; }); return at; } }],
   ['IH-21', 'the frame goes out at each kill', { heldView: (_at, v) => (v && v.hp > 0 ? v : null) }],
   ['IH-21', 'the frame waits for the next blow', { shownTarget: (cs, at, now) => shownTarget({ ...cs, live: null }, at, now) }],
+  ['IH-27', 'the frame reads the creature\'s own row', { levelWords: (row) => levelWords(row, null) }],
+  ['IH-27', 'an unknown floor reads the row', { levelWords: (row, cs) => levelWords(row, cs) || levelWords(row, null) }],
+  ['IH-28', 'a lone hero leads itself', { seatSeen: (m, party) => seatSeen(m, party, false) }],
   ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],
   ['IH-22', 'the list counts as short as it is', { fullFeed: (q) => q }],
   ['IH-22', 'the last hunt\'s blows stay', { feedLines: (l) => [...l].reverse() }],
@@ -416,5 +435,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-26 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-28 hold');
 process.exit(reds.length ? 1 : 0);

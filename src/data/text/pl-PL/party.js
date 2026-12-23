@@ -56,6 +56,8 @@ export const PARTY = {
   split_going: 'Wracają do miasta, żeby się spotkać. Potem wyruszą razem.',
   split_done: '{names} polują teraz razem jako drużyna. Miejsce: {ground}.',
   split_home: 'Są w mieście, w jednej drużynie. Otwórz Polowania i kliknij Wejdź z drużyną.',
+  split_formed: 'Drużyna utworzona.',
+  open_hunts: 'Otwórz Polowania',
   seat_stamina: 'Koniec wigoru',
   seat_supplies: 'Koniec zapasów',
   seat_gold: 'Zostało tylko odłożone złoto',

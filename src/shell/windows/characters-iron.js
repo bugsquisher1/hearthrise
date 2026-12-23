@@ -33,7 +33,7 @@ import { paintHead } from '../hero-face.js';
 export const HERO_TABS = Object.freeze(['hero', 'rename', 'alerts']);
 
 /* a face's crop of the idle frame, art px a side: the row's socket and the page's */
-const FACE_ROW = 20, FACE_PAGE = 28;
+const FACE_ROW = 20, FACE_PAGE = 28, LONG_NAME = 12;   // LONG_NAME: letters before a name takes the narrower type, whole beside its role (hunting review H104)
 
 const row = (k, label, o) => IK.row(label, '', Object.assign({ attrs: { 'data-row': k } }, o));
 const face = (px) => '<span class="hz-face' + (px === FACE_PAGE ? ' is-page' : '') + '"><canvas width="' + px * 2 + '" height="' + px * 2 + '" aria-hidden="true"></canvas></span>';
@@ -62,7 +62,7 @@ export function heroesIronHtml(parts) {
     + '<div class="hz-pane" data-pane="hero">'
     + IK.sec(t('roster.sec_status')) + row('doing', t('roster.row_activity')) + row('depth', t('hud.depth')) + row('hunted', t('roster.row_hunted')) + row('left', t('roster.row_left'))
     + row('ready', t('roster.row_ready')) + row('party', t('roster.row_party')) + row('size', t('roster.row_party_size'))
-    + IK.sec(t('roster.sec_vitals')) + row('hp', t('hud.hp_k')) + row('mana', t('hud.mana_k')) + row('stamina', t('heroes.gauge_stamina'))
+    + IK.sec(t('roster.sec_vitals')) + row('hp', t('heroes.gauge_health')) + row('mana', t('heroes.gauge_mana')) + row('stamina', t('heroes.gauge_stamina'))
     + row('bag', t('roster.row_stash'), { tone: 'gold' })
     + '<div class="hz-do">' + IK.btn('', { act: 'invite', cls: 'hz-invite' }) + IK.btn(t('roster.view_sheet'), { act: 'hero-sheet' }) + '</div>'
     + '<p class="hh-intent-msg hz-invite-msg" role="status" aria-live="polite"></p></div>'
@@ -143,6 +143,7 @@ function patchHero(li, x, ctx, sc) {
   text(li.querySelector('.hz-lv'), lv ? whole(lv.level) : '');
   attr(li.querySelector('.hz-lv'), 'aria-label', lv ? t('heroes.strip_level', { level: lv.level }) : null);
   text(li.querySelector('.hz-name'), sum.name);
+  cls(li.querySelector('.hz-name'), 'is-long', sum.name.length > LONG_NAME);
   text(li.querySelector('.hz-role'), roleName(sum.role));
   const pick = li.querySelector('.hz-pick');
   attr(pick, 'data-slot', slot);
@@ -155,7 +156,7 @@ function patchHero(li, x, ctx, sc) {
   cls(ready, 'is-ready', sum.ready);
   cls(ready, 'is-short', sum.loaded && !sum.ready);
   text(li.querySelector('.hz-clock'), at.hunted ? t('roster.time_hunted', { time: at.hunted }) : at.left ? t('roster.job_left', { left: at.left }) : '');
-  text(li.querySelector('.hz-party'), partyWords(sum.party));
+  text(li.querySelector('.hz-party'), sum.party && !sum.party.isLeader ? t('roster.party_in') : partyWords(sum.party));   // whose party it is, whole, is the page's row beside: a leader's name was cut here
   const [hp, mp, st] = li.querySelectorAll('.ik-bar');
   patchBar(hp, t('heroes.gauge_health'), v.hp, v.hpMax, v.hp === null ? t('heroes.hp_unknown') : vital(v.hp, v.hpMax));
   patchBar(mp, t('heroes.gauge_mana'), v.mana, v.manaMax, v.mana === null ? t('heroes.mana_unknown') : vital(v.mana, v.manaMax));
@@ -258,6 +259,7 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   const { sum, cs } = x, lv = levelOf(cs), v = sum.vitals;
   paintHead(ctx.doc, root.querySelector('.hz-head canvas'), cs, FACE_PAGE);
   text(root.querySelector('.hz-head-name'), sum.name);
+  cls(root.querySelector('.hz-head-name'), 'is-long', sum.name.split(' ').some((w) => w.length > LONG_NAME));
   text(root.querySelector('.hz-head-sub'), [lv ? t('heroes.strip_level', { level: lv.level }) : '', roleName(sum.role)].filter(Boolean).join(' '));
   for (const b of root.querySelectorAll('[data-hs-act="hero-tab"]')) {
     const on = b.getAttribute('data-tab') === sc.tab;

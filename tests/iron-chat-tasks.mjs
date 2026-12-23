@@ -8,7 +8,7 @@
 //   IC-1  an edge or a corner moves only its own sides, never under the smallest box nor past the World; the size is kept for every open hero; a
 //         box held up off a menu goes back where it was put (hunting review 2026-12-22, H28)
 //   IC-2  the Trade tab is there only once the server says it holds the room, in the new interface's chat and never in today's
-//   IC-3  All reads every room by the server's time; a found Rare is said once (H81); while it is on screen nothing is unread, and closed Chat counts every room and conversation
+//   IC-3  All reads every room by the server's time; a found Rare is said once (H81), in one form (H121), its Trait's numeral beside its name in a notice (H124); while it is on screen nothing is unread, and closed Chat counts every room and conversation
 //   IC-4  the field speaks to the tab read; All, System and Combat keep the room it spoke to, and a room that went away falls back to Global
 //   IC-5  the icon counts the payments the list has not shown; Completed is the server's day, newest first; the first task, paid on top of the
 //         day's limit, is the bonus one (H23)
@@ -23,10 +23,11 @@
 // mutant-anchors: none — every mutant is planted in memory
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
-import { edgeBox, sizeStore } from '../src/shell/window-sizes.js';
+import { edgeBox, offBar, sizeStore } from '../src/shell/window-sizes.js';
 import { heldTop } from '../src/shell/window-fit.js';
 import { ChatStore, ALL_TAB } from '../src/social/chat-store.js';
-import { lineOf } from '../src/social/chat-lines.js';
+import { findParts, lineOf } from '../src/social/chat-lines.js';
+import { rankKept } from '../src/shell/widgets/alerts.js';
 import { CHAT_TABS } from '../src/data/chat-channels.js';
 import { ironChatLines, ironChatTab, ironChatTabs } from '../src/shell/windows/chat-iron.js';
 import { unreadOf } from '../src/shell/widgets/iron-feed.js';
@@ -62,7 +63,7 @@ const tallyWith = (o) => parseTally(Object.assign({ held: [], paid_today: 1, per
 const HELD = (o) => Object.assign({ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 9, target: 9, done: true }, o);
 const tokens = (s) => [...JSON.stringify(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().filter((x, i, a) => a.indexOf(x) === i).join();
 
-const REAL = { heldTop, sizeStore, blessRow, bonusOf, edgeBox, ironChatTabs, ironChatTab, ironChatLines, unreadOf, feed: FEED, unseenOf, paidTodayOf, waitLabel, suggestionOf, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, list: LIST, words: { en, pt, pl } };
+const REAL = { heldTop, sizeStore, blessRow, bonusOf, edgeBox, offBar, findParts, rankKept, ironChatTabs, ironChatTab, ironChatLines, unreadOf, feed: FEED, unseenOf, paidTodayOf, waitLabel, suggestionOf, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, list: LIST, words: { en, pt, pl } };
 
 /** Every red of the interface `M`. */
 async function check(M) {
@@ -73,6 +74,12 @@ async function check(M) {
   ok('IC-1', box('nw', -10, -40) === '10,360,390,240', 'the top left corner gives ' + box('nw', -10, -40));
   ok('IC-1', box('w', 300, 0) === '80,400,320,200', 'the left edge at the smallest gives ' + box('w', 300, 0));
   ok('IC-1', box('se', 5000, 5000) === '20,400,1328,300', 'the corner past the World gives ' + box('se', 5000, 5000));
+  /* the action bar keeps its presses: beside it Chat stops at its side, over it at its top; a Chat already over it grows as the player likes (H111) */
+  const bar = { x: 500, y: 560, w: 400, h: 140 }, held = (from, to) => { const q = M.offBar(from, to, bar, min); return [q.x, q.y, q.w, q.h].join(); };
+  ok('IC-1', held(b, { ...b, w: 700 }) === '20,400,474,200', 'a Chat widened toward the action bar gives ' + held(b, { ...b, w: 700 }));
+  ok('IC-1', held({ x: 450, y: 300, w: 380, h: 200 }, { x: 450, y: 300, w: 380, h: 400 }) === '450,300,380,254', 'a Chat grown down to the action bar gives ' + held({ x: 450, y: 300, w: 380, h: 200 }, { x: 450, y: 300, w: 380, h: 400 }));
+  ok('IC-1', held({ x: 950, y: 400, w: 340, h: 200 }, { x: 700, y: 400, w: 590, h: 200 }) === '906,400,384,200', 'a Chat at the right widened to the action bar gives ' + held({ x: 950, y: 400, w: 340, h: 200 }, { x: 700, y: 400, w: 590, h: 200 }));
+  ok('IC-1', held({ ...b, w: 700 }, { ...b, w: 800 }) === '20,400,800,200', 'a Chat put over the action bar is held to ' + held({ ...b, w: 700 }, { ...b, w: 800 }));
   const hero = () => ({ record: { residue: {} }, setResidue(k, v) { this.record.residue[k] = v; } }), two = [hero(), hero()];
   M.sizeStore(two[0], () => two).write('chat', { w: 560.4, h: 300 });
   ok('IC-1', two.every((c) => M.sizeStore(c).read('chat')?.w === 560 && M.sizeStore(c).read('chat').h === 300), 'the next hero has another size of Chat');
@@ -91,6 +98,20 @@ async function check(M) {
   found.chat.followAlerts({ list: () => ['Orla', 'Orla', 'Una'].map((hero, i) => ({ id: 'piece:' + i, kind: 'rare', hero, text: 'Rare Seal for ' + hero })), subscribe: () => () => {} });
   const says = (tab) => M.ironChatLines(found, tab).filter((l) => l.system).map((l) => l.parts.map((x) => x.text).join('')).sort().join(' | ');
   for (const tab of ['system', ALL_TAB]) ok('IC-3', says(tab) === 'Orla found a Rare Seal. | Rare Seal for Orla | Rare Seal for Una', tab + ' says the finds ' + says(tab));
+  /* ...and in one form, whoever says it: the server's words, the standing in its ink, the piece a link (hunting review H121) */
+  const told = 'found a Rare: [[rare:bronze_helm]] ([[trait:follow_through:1]]).', byServer = lineOf({ id: '00000000-0000-4000-8000-0000000000aa', channel: 'system', from_id: '00000000-0000-4000-8000-0000000000ab', from_name: 'Dov', body: told, created_at: at(1) });
+  const own = M.findParts('Dov', { rarity: 'rare', base: 'bronze_helm', traits: [{ id: 'follow_through', rank: 1 }] });
+  ok('IC-3', own.some((p) => p.item === 'bronze_helm' && p.piece) && own.some((p) => p.std === 'rare') && JSON.stringify(own) === JSON.stringify(byServer.parts), 'an own find reads ' + JSON.stringify(own) + ', the server\'s ' + JSON.stringify(byServer.parts));
+  /* the store asks the switch as the alert comes: under it the line is the server's form, without it the notice's own words */
+  const piece = { rarity: 'rare', base: 'bronze_helm', traits: [{ id: 'follow_through', rank: 1 }] }, was = globalThis.document, lineUnder = async (skin) => {
+    /** @type {any} */ (globalThis).document = { documentElement: { getAttribute: () => skin } };
+    try { const s = await socialOf(false); s.chat.followAlerts({ list: () => [{ id: 'piece:9', kind: 'rare', hero: 'Dov', piece, text: 'Rare for Dov: Bronze Helm' }], subscribe: () => () => {} }); return s.chat.lines('system').pop().parts; }
+    finally { if (was === undefined) delete /** @type {any} */ (globalThis).document; else globalThis.document = was; }
+  };
+  const [under, off] = [await lineUnder('iron'), await lineUnder('')];
+  ok('IC-3', JSON.stringify(under) === JSON.stringify(own) && off.length === 1 && off[0].text === 'Rare for Dov: Bronze Helm', 'Chat writes an own find ' + JSON.stringify([under, off]));
+  ok('IC-3', M.findParts('Una', { rarity: 'very_rare', base: null, unopened: true }).map((p) => p.text).join('') === 'Una found a Very Rare Seal.', 'an own Seal reads ' + JSON.stringify(M.findParts('Una', { rarity: 'very_rare', base: null, unopened: true })));
+  ok('IC-3', M.rankKept('Rare for Dov: Bronze Platelegs · Sluice Rush I') === 'Rare for Dov: Bronze Platelegs · Sluice Rush\u00a0I' && M.rankKept('Keen IV · Ward IX.') === 'Keen\u00a0IV · Ward\u00a0IX.' && M.rankKept('Iron Vest X') === 'Iron Vest X', 'a notice\'s numerals stand ' + JSON.stringify(M.rankKept('Keen IV · Ward IX.')));
   withTrade.chat._unread.set('trade', 3);
   ok('IC-3', M.unreadOf(withTrade) === 5, 'closed Chat counts ' + M.unreadOf(withTrade) + ' of 5 unread');
   withTrade.chat.view(ALL_TAB, true);
@@ -138,11 +159,14 @@ async function check(M) {
 const MUTANTS = [
   ['IC-1', 'the left edge drags the right one along', { edgeBox: (b, e, dx, dy, m, w) => Object.assign(edgeBox(b, e, dx, dy, m, w), { w: b.w }) }],
   ['IC-1', 'a box smaller than its smallest', { edgeBox: (b, e, dx, dy, m, w) => edgeBox(b, e, dx, dy, { w: 0, h: 0 }, w) }],
+  ['IC-1', 'a wide Chat lies over the action bar', { offBar: (from, to) => to }],
   ['IC-1', 'an edge past the World', { edgeBox: (b, e, dx, dy, m) => edgeBox(b, e, dx, dy, m, { width: 9e9, height: 9e9 }) }],
   ['IC-1', 'each hero keeps its own size of Chat', { sizeStore: (c) => sizeStore(c) }],
   ['IC-1', 'the box forgets where it was put', { heldTop: (p, h, r) => { const x = heldTop(p, h, r); return { put: x.top, top: x.top }; } }],
   ['IC-2', 'Trade shows before the server holds it', { ironChatTabs: (s, st) => { const x = ironChatTabs(s, st); return x.some((q) => q.id === 'trade') ? x : [x[0], x[1], { id: 'trade', label: '', unread: 0 }, ...x.slice(2)]; } }],
   ['IC-2', 'today\'s chat draws Trade', { chat: CHAT.replace(/!(\w+)\.iron/g, '$1') }],
+  ['IC-3', 'an own find keeps the notice\'s words', { findParts: (who) => [{ text: 'Rare for ' + who }] }],
+  ['IC-3', 'a Trait\'s numeral stands alone on the next line', { rankKept: (s) => s }],
   ['IC-3', 'a find is said twice', { ironChatLines: (s, tab) => (tab === ALL_TAB ? ironChatLines(s, tab) : s.chat.lines(tab)) }],
   ['IC-3', 'All is one room after another', { ironChatLines: (s, tab) => (tab === ALL_TAB ? ['trade', 'global'].flatMap((r) => s.chat.lines(r)).concat(s.whispers.lines()) : ironChatLines(s, tab)) }],
   ['IC-3', 'the key beside Chat is the verb', { feed: FEED.replace('controls.key_enter', 'controls.enter') }],

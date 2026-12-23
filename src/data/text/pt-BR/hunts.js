@@ -66,6 +66,7 @@ export const HUNTS = {
   head_rares: 'Itens Raros',
   head_best: 'Recorde Pessoal',
   head_go_as: 'Predefinição',
+  edit_loadouts: 'Editar Predefinições',
   plan_saved: 'Próxima caçada: {ground}. Inicie-a com "Continuar" no Relatório da Caçada.',
   plan_undone: 'Próxima caçada: igual à última',
   setup_saved: 'Montagem definida para {ground}',

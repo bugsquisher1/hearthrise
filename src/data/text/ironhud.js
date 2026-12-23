@@ -45,6 +45,8 @@ export const IRONHUD_TEXT = Object.freeze({
   used_with: 'Used With',
   abilities: 'Abilities',
   combat_rules: 'Combat Rules',
+  loadout: 'Loadout',
+  loadout_name: 'Loadout Name',
   hide_controls: 'Hide Combat Rules',
   met: 'All conditions are met.',
   in_use: 'In use now.',

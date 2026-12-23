@@ -34,6 +34,7 @@ import { goAskOf, leadPlays } from './go-ask.js';
 import { pressJobBlock } from './job-words.js';
 import { monsterName, itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 
 const heroes = (account) => (account && typeof account.characters === 'function' ? account.characters().filter((o) => o && o.status !== 'closed') : []);
 
@@ -42,8 +43,10 @@ const lastDeath = (cs) => { const log = deathLogOf(cs); return (log && log[0] &&
 /** The death row of hunt `session`, or null: the server may send the hunt's end a read before its row. */
 const deathRowOf = (cs, session) => (deathLogOf(cs) || []).find((r) => r.session === session) || null;
 
+/* the new UI's death card says "was slain by", so Chat's line does too (hunting review 2026-12-23, H100) */
+const byWord = () => (typeof document !== 'undefined' && uiIron(document) ? 'death.slain_by' : 'death.title_by');
 /** THE ONE HEADLINE OF A DEATH, the popup's and the alert's: who was killed, by what, where. */
-export const diedWords = (name, hunt, monster) => (!hunt ? t('death.title', { name }) : monster ? t('death.title_by', { name, ground: huntName(hunt), monster: monsterName(monster) })
+export const diedWords = (name, hunt, monster) => (!hunt ? t('death.title', { name }) : monster ? t(byWord(), { name, ground: huntName(hunt), monster: monsterName(monster) })
   : t('death.title_in', { name, ground: huntName(hunt) }));
 
 const killedWords = (row) => (row.monster ? t('death.killed', { monster: monsterName(row.monster) }) : '');

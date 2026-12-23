@@ -838,7 +838,7 @@ const MUTANTS = [
   ['WD-FLAVOUR its door fetches a file that is not there', 'src/shell/item-flavour-door.js', "new URL('../data/item-descriptions.js'", "new URL('../data/item-description.js'"],
 ];
 /* a close forgets the tab twice (as it starts to slide out, and as it is dropped): the planted defect is in both */
-const COMPANION = { 'WD-SHUT a tab asked for outlives its window': ['src/shell/window-manager.js', '    tabWanted.delete(id);\n    if (rows.get(id).startsOpen)', '    if (rows.get(id).startsOpen)'] };
+const COMPANION = { 'WD-SHUT a tab asked for outlives its window': ['src/shell/window-manager.js', 'caretWanted, tabWanted, cameAlong]) m.delete(id);', 'caretWanted, cameAlong]) m.delete(id);'] };
 
 const G = { guard: 'tests/window-doors.mjs', green: 'the Market, the Tower, a climb\'s end card, Training, Havora, the Clan, the House, Settings, Report a problem, Friends, Inspect, the Outfit and Faction tabs, the Crier\'s bar and Configure action load on their first open, where their press said, and a lost file is asked for again; the items\' flavour lines come once the town is up',
   pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };

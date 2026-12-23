@@ -30,7 +30,7 @@ import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
 import { say } from '../data/lang.js';
-import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, noticeLine } from '../data/server-words.js';
+import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, findBody, noticeLine } from '../data/server-words.js';
 import { timeLeft } from '../render/format.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -153,6 +153,14 @@ export function findsOnce(lines) {
     if (i >= 0) told.splice(i, 1);
     return i < 0;
   });
+}
+
+/** An own find no server line tells, in that line's own words (hunting review 2026-12-23, H121): the finder, its standing in its ink, piece `p`
+ *  (src/session/piece-sections.js) a link. Pure. */
+export function findParts(name, p) {
+  const std = serverName(p.rarity), traits = (p.traits || []).map((x) => '[[trait:' + x.id + ':' + x.rank + ']]').join(' · ');
+  const what = p.rarity === 'signature' && p.signature ? '[[signature:' + p.signature + ']]' : '[[' + p.rarity + ':' + p.base + ']]' + (traits ? ' (' + traits + ')' : '');
+  return [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, findBody(std, p.unopened ? null : what)), true)];
 }
 
 /**

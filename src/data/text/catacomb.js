@@ -84,5 +84,5 @@ export const CATACOMB_TEXT = Object.freeze({
 
   again_off: 'Open the Burning Tower and press Enter on the Catacombs tab.',
   /* a descent's end card: its own door, the Tower window's Catacombs tab (src/shell/windows/hunt-summary.js) */
-  descend_again: 'Descend again',
+  descend_again: 'Descend Again',
 });

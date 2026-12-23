@@ -241,7 +241,8 @@ async function checks(overrides, shots, opts) {
         if (!(await page.$(press))) fails.push('IL-12 CONTROL: the Rare has no Equip: ' + await page.evaluate((b) => (document.querySelector(b + '.iv-item') || {}).innerText, B));
         else {
           await shot(page, 'item-hunt-equip-before');
-          s.env.pieces.pieces = s.env.pieces.pieces.filter((p) => p.id !== RARE);
+          /* the server takes the piece when the press reaches it: gone any sooner, a poll in between closes Item Details under the press */
+          await page.route(/\/(functions|rest)\/v1\//, (q) => { if ((q.request().postData() || '').includes(RARE)) s.env.pieces.pieces = s.env.pieces.pieces.filter((p) => p.id !== RARE); return q.fallback(); });
           await go(page, press); await page.waitForTimeout(900);
           await shot(page, 'item-hunt-equip-after');
           const r = await page.evaluate((b) => { const on = document.querySelector(b + '.iv-item.is-on'), line = [...document.querySelectorAll(b + '.hh-intent-msg')].find((x) => x.textContent && x.getBoundingClientRect().height); return { on: on ? on.innerText.slice(0, 60) : null, line: line ? line.textContent : null }; }, B);

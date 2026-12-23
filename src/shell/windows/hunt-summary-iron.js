@@ -21,6 +21,9 @@ import { serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { unopenedOf } from '../../session/piece-sections.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
+import { kindOf } from './report-kind.js';
+export { kindOf };
+import '../../data/text/late/early.js';
 
 export const ironOn = (ctx) => !!ctx && uiIron(ctx.doc);
 /** THE REPORT KEEPS NO TOWN TASKS (owner 2026-12-22): they stand in the Tasks list (../widgets/iron-tasks.js), and here only the way on leads the
@@ -83,11 +86,11 @@ function columns(root, ctx) {
 
 /** The two columns, the result's head and the stage, painted under the switch; nothing runs with it off.
  * @param {Element} root @param {any} ctx
- * @param {{ cur: any, name?: string, first?: boolean, rares?: any, mates?: any, loot?: any, newest?: boolean, town?: any, sc?: any, risk?: string|null }} v  `cur` null: no card, or a climb's, which keeps its own table: the
- *   stage then stands only while a Rare waits or was just opened. @returns {boolean} whether the stage stands */
-export function patchIronReport(root, ctx, { cur, name, rares, mates, loot, newest, town, sc, risk, first }) {
+ * @param {{ cur: any, climb?: any, name?: string, first?: boolean, rares?: any, mates?: any, loot?: any, newest?: boolean, town?: any, sc?: any, risk?: string|null }} v  `cur` null: no card, and the stage
+ *   then stands only while a Rare waits or was just opened. `climb`: what a climb came to (../tower-words.js climbEnd). @returns {boolean} whether the stage stands */
+export function patchIronReport(root, ctx, { cur, climb, name, rares, mates, loot, newest, town, sc, risk, first }) {
   if (!ironOn(ctx)) return false;
-  const cols = columns(root, ctx), stage = cols.querySelector('.rr'), told = !!cur && !cur.train, on = told || unopenedOf(ctx.character).length > 0 || (!!STAGE.body && STAGE.body.openedHere(ctx)), head = cols.querySelector('.ir-res-head');
+  const cols = columns(root, ctx), stage = cols.querySelector('.rr'), told = !!cur, on = told || unopenedOf(ctx.character).length > 0 || (!!STAGE.body && STAGE.body.openedHere(ctx)), head = cols.querySelector('.ir-res-head');
   prop(stage, 'hidden', !on);
   cls(root, 'is-loading', on && !STAGE.body);   // today's card and its presses never show for the moment the stage takes to come (report.css)
   cls(cols, 'is-staged', on);
@@ -98,30 +101,43 @@ export function patchIronReport(root, ctx, { cur, name, rares, mates, loot, newe
   if (on && !STAGE.body) { text(stage.firstElementChild, STAGE.words()); STAGE.load(() => ctx.refresh('hunt-summary')); }
   else if (on) {
     if (!stage.hasAttribute('data-stage')) { stage.innerHTML = STAGE.body.stageHtml(); attr(stage, 'data-stage', ''); }
-    STAGE.body.patchStage(root, stage, ctx, { cur: told ? cur : null, rares: rares || [], mates, loot, newest, town, sc, risk, first });
+    STAGE.body.patchStage(root, stage, ctx, { cur, climb, rares: rares || [], mates, loot, newest, town, sc, risk, first });
     growLeft(cols);
   }
   return on;
 }
 
 /** THE LEFT COLUMN SHOWS WHAT IT HOLDS WHILE THE WORLD HAS ROOM (final play-through 2026-12-22 f06: the Town Tasks sat under the fold of a
- *  column as tall as the stage): the row's height `row` grows by what its column `view` tall hides of `scroll`, up to the World's `spare`
- *  px under the window, and shrinks back as the column needs less (the stage holds its own floor). Pure. */
-export const leftRoom = (row, view, scroll, spare) => Math.round(row + Math.min(Math.max(0, spare), scroll - view));
+ *  column as tall as the stage): the row's height `row` grows to what its column's `rows` take, by no more than the World's `spare` px under the
+ *  window, and shrinks back as the column needs less (the stage holds its own floor). Pure. */
+export const leftRoom = (row, rows, spare) => Math.round(row + Math.min(Math.max(0, spare), rows - row));
 
 /* What the column's rows take, whatever its box: a box's scrollHeight is never under its own height, so a column grown once read as full and
-   never gave the room back (final walkthrough 2026-12-22 #9: the report body scrolled, its header cut, an empty band under the foot). */
-const rowsTall = (left) => Math.max(0, ...[...left.children].map((c) => c.offsetTop + c.offsetHeight));
+   never gave the room back (final walkthrough 2026-12-22 #9: the report body scrolled, its header cut, an empty band under the foot). The last
+   row's margin counts: left out, the column scrolled by 6 px at the very height it had asked for. */
+const rowsTall = (left, view) => Math.max(0, ...[...left.children].map((c) => c.offsetTop + c.offsetHeight + (parseFloat(view.getComputedStyle(c).marginBottom) || 0)));
 
 /** The same on screen: the two columns' least height, written only when it changes. The window stands centred in the World, which leaves it
    16 px (shell.css .hs-win.is-modal max-height), or under a hunt's bar, which leaves it less (`--hs-most`, ../window-fit.js liftModal); what a window
-   body already scrolls (`over`) is given back first, or its header scrolled away over an empty band (2026-12-23, Details open in a hunt). */
+   body already scrolls (`over`) is given back first, or its header scrolled away over an empty band (2026-12-23, Details open in a hunt).
+   The row is measured, never the column in it: window-fit.js trimEnds cuts the column to a whole line, and asking for that cut again grew the row
+   past what it holds, which the next pass gave back: the report shook 100 px, six times a second (review 2026-12-23 H93). */
 export function growLeft(cols) {
   const left = cols.querySelector(':scope > .rr-left'), frame = cols.closest('.hs-win'), world = frame && frame.parentElement, body = cols.closest('.hs-win-body');
   if (!left || !world || !cols.classList.contains('is-staged') || !left.clientHeight) return;
   const over = body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0, most = parseFloat(frame.style.getPropertyValue('--hs-most')) || world.clientHeight - 16;
-  const v = Math.max(0, leftRoom(cols.clientHeight - over, left.clientHeight - over, rowsTall(left), most - frame.offsetHeight)) + 'px';
+  const v = Math.max(0, leftRoom(cols.clientHeight - over, rowsTall(left, cols.ownerDocument.defaultView), most - frame.offsetHeight)) + 'px';
   if (cols.style.minHeight !== v) cols.style.minHeight = v;
+}
+
+/** OPENED AFRESH THE REPORT STARTS ON THE NEWEST HUNT (review 2026-12-23 H92: an older hunt read once was the report of every hunt that ended after it).
+ *  The older one read (`sc.pick`) stands while the window does, and as it comes back from the window that took its place. @returns {Element} `root` */
+export function openedAfresh(ctx, sc, root) {
+  if (sc.drawn !== root) {
+    if (ironOn(ctx) && !ctx.wm.cameBack('hunt-summary')) sc.pick = null;
+    sc.drawn = root;
+  }
+  return root;
 }
 
 /** A press on the stage; true when it was the stage's. */
@@ -134,5 +150,6 @@ export function whoRow(el, who) {
   text(el.querySelector('b'), who || '');
 }
 
-/** The window's name under the switch ("Hunt Report"); null keeps the row's. */
-export const ironReportTitle = (ctx) => (ironOn(ctx) ? t('summary.ir_title') : null);
+const TITLES = Object.freeze({ train: 'early.re_title_train', climb: 'early.re_title_climb', descent: 'early.re_title_descent' });
+/** The window's name under the switch, by what the card on screen tells (`card()`): Hunt Report, Training Report, Climb Report; null keeps the row's. */
+export const ironReportTitle = (ctx, card) => (ironOn(ctx) ? t(TITLES[kindOf(card())] || 'summary.ir_title') : null);

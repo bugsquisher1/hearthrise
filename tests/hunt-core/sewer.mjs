@@ -1304,22 +1304,24 @@ const cases = {
     const brewed = say(R({ ...inThicket, supplies: [{ item: 'turnip_juice', source: 'own', count: 1, gold: 0 }] }));
     if (ownDrink < 0 || !brewed || brewed.id !== 'first_drink' || brewed.text !== 'Brew more Turnip Juice before it runs out.' || brewed.barSlot !== ownDrink) {
       return 'with its own juice drunk the drink card reads ' + JSON.stringify(brewed && brewed.text) + ' on slot ' + (brewed && brewed.barSlot) + ' (own juice on slot ' + ownDrink + ')'; }
-    const beat = say(R({ ...inThicket, supplies: own(3), stance: 'balanced' }, 'first_eat'));
+    /* a damage hero on its own default, Offensive (a tank's own is Defensive since 1621-party-styles-role-defaults, so the lesson is a ranger's) */
+    const dps = { ...inThicket, supplies: own(3), role: 'ranger', stance: 'offensive' };
+    const beat = say(R(dps, 'first_eat'));
     /* the fight setting is "Fighting style", never "stance" (Steam EA fit bar B5: Risk is the other choice) */
     if (!beat || beat.id !== 'fight_settings' || beat.text !== 'Set your bar\'s Fighting style to Defensive.') return 'the stance card reads ' + JSON.stringify(beat && beat.text);
-    if ((say(R({ ...inThicket, supplies: own(3), stance: 'defensive' }, 'first_eat')) || {}).id === 'fight_settings') return 'the stance changed, yet the stance card is up';
-    /* a tank starts on Defensive (its role's default, 2026-12-22): it is never told to switch to what it plays */
-    if ((say(R({ ...inThicket, supplies: own(3), role: 'tank', stance: null }, 'first_eat')) || {}).id === 'fight_settings') return 'a tank on its default, Defensive, is told to switch to Defensive';
+    if ((say(R({ ...dps, stance: 'defensive' }, 'first_eat')) || {}).id === 'fight_settings') return 'the stance changed, yet the stance card is up';
+    /* a tank already on Defensive, its own default, is never told to set Defensive (v0.3.38's defaults: it was) */
+    if ((say(R({ ...inThicket, supplies: own(3), stance: 'defensive' }, 'first_eat')) || {}).id === 'fight_settings') return 'a tank already on Defensive is told to set its Fighting style to Defensive';
     /* A BEATING IS A RATE (panel 2026-11-01: "Your hero has eaten 35 times this hunt" over a full-health hero, 8.5 h in, about 4 an hour) */
     const H = 3600000;
-    if ((say(R({ ...inThicket, supplies: own(35), stance: 'balanced', huntMs: 8.5 * H }, 'first_eat', 'food_when')) || {}).id === 'fight_settings') return '35 meals in 8.5 h read as a beating';
-    if ((say(R({ ...inThicket, supplies: own(3), stance: 'balanced', huntMs: 4 * 60000 }, 'first_eat')) || {}).id !== 'fight_settings') return '3 meals in 4 minutes are not a beating';
+    if ((say(R({ ...dps, supplies: own(35), huntMs: 8.5 * H }, 'first_eat', 'food_when')) || {}).id === 'fight_settings') return '35 meals in 8.5 h read as a beating';
+    if ((say(R({ ...dps, supplies: own(3), huntMs: 4 * 60000 }, 'first_eat')) || {}).id !== 'fight_settings') return '3 meals in 4 minutes are not a beating';
     /* BACK FROM AN ABSENCE, the "just now" cards stand aside for that hunt (they speak of what the player did not see) and come back on the next */
     const sid = { sessionId: 's-back' };
     const backNow = (more) => say(R({ ...inThicket, ...sid, back: 's-back', ...more }));
     if ((backNow({ supplies: own(6), carried: { cooked_shrimp: 4 }, huntMs: 30 * 60000 }) || {}).id === 'first_eat') return 'on a return "Your hero just ate" is up';
     if ((backNow({ supplies: [{ item: 'thin_turnip_juice', source: 'store', count: 1 }] }) || {}).id === 'first_drink') return 'on a return "Your hero just drank" is up';
-    if ((say(R({ ...inThicket, ...sid, back: 's-back', supplies: own(3) }, 'first_eat')) || {}).id === 'fight_settings') return 'on a return "Taking a beating?" is up';
+    if ((say(R({ ...dps, ...sid, back: 's-back', supplies: own(3) }, 'first_eat')) || {}).id === 'fight_settings') return 'on a return "Taking a beating?" is up';
     if ((say(R({ ...inThicket, sessionId: 's-next', back: 's-back', supplies: own(6), carried: { cooked_shrimp: 4 }, huntMs: 30 * 60000 })) || {}).id !== 'first_eat') return 'the next hunt never says "Your hero just ate"';
     /* THE RECRUITS (Tyler RD-Q6 a, 1053-recruits.sql): one hero whose server section says the recruit press is ready */
     const one = { roster: [{ slot: 0, level: 6, name: 'Corliss', open: true, hunting: true }], slotsOwned: 4, playLimit: 4, name: 'Corliss',

@@ -20,7 +20,7 @@
 // ci-step: in-page-22 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css
+// mutant-anchors: src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/shell/windows/inventory/item-place.js src/styles/iron-inventory.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
@@ -174,6 +174,9 @@ async function checks(overrides, shots, opts) {
           if (!/Working/.test(await page.evaluate(() => document.body.textContent))) fails.push('IY-4 CONTROL: no job is at work on screen');
           clear(a, 'the job at work');
           await go(page, B + '.hw-pocket[data-item="bones"]', { modifiers: ['Control'] });
+          /* Chat is open in town: Item Details stands beside the bag over it, never over the bag (the next stack could not be pressed) */
+          const at = await page.evaluate((b) => { const i = document.querySelector(b + '.iv-item.is-on'), g = document.querySelector(b + '.iv-well'), c = document.querySelector('[data-hs-win="chat"]'); if (!i || !c) return !i ? 'no Item Details' : 'no Chat'; const p = i.getBoundingClientRect(), q = g.getBoundingClientRect(); return p.right > q.left && p.left < q.right ? 'over the bag' : ''; }, B);
+          if (at) { fails.push('IY-4 one stack picked with Chat open in town: ' + at); return; }
           await go(page, B + '.hw-pocket[data-item="rat_tail"]', { modifiers: ['Control'] });
           const two = await page.evaluate(LOOK, B);
           if (!two.says.some((c) => /hw-bulk/.test(c))) fails.push('IY-4 CONTROL: no selection strip with two stacks picked: ' + JSON.stringify(two.says));
@@ -218,6 +221,7 @@ const MUTANTS = [
   ['IY-3 Hunt Loot stands in town', IRON, "'hidden', !out);", "'hidden', false);"],
   ['IY-3 a page with no name and no way back', IRON, "prop(head, 'hidden', sc.tab === 'bag');", "prop(head, 'hidden', true);"],
   ['IY-3 the page outlives its hunt', IRON, "sc.pageOut !== out) sc.tab = 'bag';", 'sc.pageOut !== out) void out;'],
+  ['IY-4 Chat open in town, Item Details hides the bag', 'src/shell/windows/inventory/item-place.js', "blocks.some((b) => b.soft)", 'false'],
   ['IY-4 what the bag says lies over its grid', SHEET, ':root[data-ui="iron"] .iv-says { grid-row: 3; ', ':root[data-ui="iron"] .iv-says { grid-row: 2; align-self: end; z-index: 3; '],
 ];
 

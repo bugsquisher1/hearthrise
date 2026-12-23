@@ -74,6 +74,7 @@ export const ASCENT = {
   show_floor: 'Mostrar Andar {floor}',
   show_room: 'Mostrar Sala {room}',
   death: 'Penalidade por Morte',
+  death_none: 'Nenhuma',
   death_tip_floor: 'Um herói derrotado volta à base da torre. Nenhum XP se perde e as Bênçãos não são usadas.',
   death_tip_room: 'Um herói derrotado volta à entrada. Nenhum XP se perde e as Bênçãos não são usadas.',
   kill_xp: 'XP de Habilidade',

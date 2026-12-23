@@ -97,7 +97,7 @@ const tiersHtml = (p) => (!p.tiers.length ? '' : IK.sec(t('ascent.key_tiers')) +
 /** The rules every run shares, as rows: what a fall costs, what a kill pays, what it uses, its clocks. */
 export function ruleRows(p, floorMs) {
   const min = (ms) => t('ascent.minutes', { min: whole(ms / 60000) }), s = p.pays;
-  return (s && s.deathLossPm === 0 ? IK.row(t('ascent.death'), t('tower.none'), { attrs: tip('death') }) : '')
+  return (s && s.deathLossPm === 0 ? IK.row(t('ascent.death'), t('ascent.death_none'), { attrs: tip('death') }) : '')
     + (s ? IK.row(t('ascent.kill_xp'), t('ascent.kill_xp_value', { pct: s.xpPm / 10 }), { attrs: tip('xp') }) : '')
     + (s && s.stamina ? IK.row(t('ascent.uses'), t('ascent.uses_value')) : '')
     + IK.row(p.w.time(), min(floorMs)) + IK.row(p.w.timeKeeper(), min(p.limitMin * 60000));

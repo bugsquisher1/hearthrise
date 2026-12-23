@@ -317,12 +317,12 @@
    ]
   },
   "ox_road": {
-   "refStep": 80,
+   "refStep": 65,
    "floorStep": 0,
-   "topStep": 200,
-   "refKillsHead": 121,
+   "topStep": 185,
+   "refKillsHead": 120,
    "refHeld": 120,
-   "coinPm": 2990,
+   "coinPm": 2850,
    "print": "53b7c6cceb02ceea",
    "verdict": "OPEN",
    "levels": {
@@ -331,7 +331,7 @@
     "mid": 120
    },
    "measured": "2026-12-15",
-   "hand": "the designer 2026-12-23 (the unopened grounds' check, 2 seeds x 1 h, fours): refStep 100 -> 80, refKillsHead 125 -> 121, coinPm 2400 -> 2990 (topStep 205 -> 200 keeps CC-1's 120 over refStep): a four earned well under the hours table and under Sallow Moss beside it; now 0.81 to 0.97 of the table at 112 to 120, no deaths. The rest of the band stands as measured.",
+   "hand": "the designer 2026-12-23 (party-order engine, 2 seeds x 2 h, fours, with and without a Mage): refStep 80 -> 65, refKillsHead 121 -> 120, coinPm 2990 -> 2850 (topStep 200 -> 185 keeps CC-1's 120 over refStep): a four earned 0.84 to 1.04x the wage in XP at 112 and 121, about a tenth under the Lime Kilns and Sallow Moss beside it; now 0.91 to 1.16x, level with them, and its net gold about a tenth over theirs. Before it: the designer 2026-12-23 (the unopened grounds' check, 2 seeds x 1 h, fours): refStep 100 -> 80, refKillsHead 125 -> 121, coinPm 2400 -> 2990 (topStep 205 -> 200 keeps CC-1's 120 over refStep): a four earned well under the hours table and under Sallow Moss beside it; now 0.81 to 0.97 of the table at 112 to 120, no deaths. The rest of the band stands as measured.",
    "evidence": [
     "tools/balance-program/redesign/grounds/ox_road-ref.json",
     "tools/balance-program/redesign/grounds/ox_road-top.json",
@@ -370,7 +370,7 @@
    "topStep": 185,
    "refKillsHead": 134,
    "refHeld": 100,
-   "coinPm": 3100,
+   "coinPm": 2550,
    "print": "9f748da1481b6d3e",
    "verdict": "OPEN",
    "levels": {
@@ -386,7 +386,7 @@
     "tools/balance-program/redesign/grounds/wyvern_roost-held.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-deep.json"
    ],
-   "hand": "the designer 2026-12-23, on its own map (2 seeds x 1 h, fours, with and without a Mage): refKillsHead 140 -> 134, so a four earns 0.8 to 1.1 times the hours table's XP across its Levels. coinPm and the rest of the band stand as measured."
+   "hand": "the designer 2026-12-23 (party-order engine, 2 seeds x 2 h, fours, with and without a Mage): coinPm 3100 -> 2550: at 140 a four earned 1.11 to 1.31x the wage in gold, a fifth over Cobalt Delvings and a third over the Charwood; now 0.96 to 1.13x, its XP as it was. Before it: the designer 2026-12-23, on its own map (2 seeds x 1 h, fours, with and without a Mage): refKillsHead 140 -> 134, so a four earns 0.8 to 1.1 times the hours table's XP across its Levels. coinPm and the rest of the band stand as measured."
   },
   "bellstone_cut": {
    "refStep": 85,

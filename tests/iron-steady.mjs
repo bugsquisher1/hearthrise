@@ -271,9 +271,9 @@ async function checks(overrides, shots, opts) {
         const asks = await menu(), of = (x) => (x.rows.find((r) => r.act === 'block') || {}).says;
         if (shots) await shot(page, 'steady-ask-' + ui);
         if (ui === 'iron') {
-          if (!/tip\.png/.test(m.frame) || m.heads.join() !== 'Loot Rule' || m.rules.join() !== "Keep,Deposit,Sell,Don't Pick Up" || m.lines !== 1) fails.push('IY-6 a stack\'s menu: ' + JSON.stringify(m));
+          if (!/tip\.png/.test(m.frame) || m.heads.join() !== 'Loot Rule' || m.rules.join() !== 'Keep,Deposit,Sell,Ignore' || m.lines !== 1) fails.push('IY-6 a stack\'s menu: ' + JSON.stringify(m));
           if (of(was) !== 'Block' || of(asks) !== 'Block?' || asks.say !== 'Block Tobin?' || asks.w !== was.w) fails.push('IY-6 Block pressed once: ' + JSON.stringify([was, asks]));
-        } else if (/tip\.png/.test(m.frame) || m.heads.join() !== 'Loot plan,On pickup' || of(asks) !== 'Sure?') fails.push('IY-6 with the switch off: ' + JSON.stringify([m, asks]));
+        } else if (/tip\.png/.test(m.frame) || m.heads.join() !== 'Loot Rule,On pickup' || of(asks) !== 'Confirm') fails.push('IY-6 with the switch off: ' + JSON.stringify([m, asks]));
       }
       if (errors.length) fails.push('IY-6 console errors (' + ui + '): ' + errors.slice(0, 2).join(' | '));
       await ctx.close();

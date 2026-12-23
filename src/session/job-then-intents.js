@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/job-then-intents.js — "TRAIN X WHEN THE JOB COMPLETES": THE ONE ASK (supabase/migrations/1650-job-then-train.sql).
+// src/session/job-then-intents.js — "TRAIN X WHEN THE JOB COMPLETES": THE ONE ASK (supabase/migrations/1654-job-then-train.sql).
 //
 //   setJobThen(account, cs, skill)   ONE hr_job_then_set(p_slot, p_skill, p_idem): the combat skill this hero trains when a town job finishes
 //                                    by itself, or null for off. The server checks the skill against its own training grounds and stores it;

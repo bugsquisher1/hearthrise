@@ -259,7 +259,7 @@ function contract(R, cs, body, tl) {
   need('hunt_after', !!ha && ha.choice === 'job' && ha.skill === null && Number.isInteger(ha.graceS) && ha.graceS > 0
     && !!ha.now && typeof ha.now.session === 'string' && ha.now.choice === 'job' && ha.now.done === null,
     'huntAfterOf yields ' + JSON.stringify(ha) + ' from ' + JSON.stringify(body.hunt_after).slice(0, 240));
-  // train after a job (1650-job-then-train.sql): a hero that never set it reads off, with no last job
+  // train after a job (1654-job-then-train.sql): a hero that never set it reads off, with no last job
   const jt = R.JT.jobThenOf(cs);
   need('job_then', !!jt && jt.train === null && jt.last === null, 'jobThenOf yields ' + JSON.stringify(jt) + ' from ' + JSON.stringify(body.job_then));
   // each ground's Setup (2026-12-05-hunt-setup-per-ground.sql `hunt_setup`, read by company-sections.js groundSetupOf for Go as and the plan)

@@ -259,8 +259,10 @@ async function pure(base) {
     const hunt = (n, over) => ({ session_id: sid(n), hunt_id: TOWER, ended: over, session: { end_reason: over ? 'death' : null, ended_at: over ? NOW : null } });
     const make = (n, over, at = T0) => Object.assign(partyHero(n, all, [], { tower: tower(over ? null : { session: sid(n), start: 1, top: 33, floor: 34 }), hunt: hunt(n, over) }),
       { serverNow: () => T0 + 2000, record: { residue: { huntSummaries: over ? [{ id: sid(n), hunt: TOWER, at, ms: 600000, lvFrom: 13, lvTo: 13, xp: 1, gold: 0, loot: [], supplies: [], deaths: [] }] : [] } } });
-    const world = (heroes, at, account, open = ['chat']) => {
+    const world = (heroes, at, account, open = ['chat'], fought = true) => {
       const did = [], ctx = { character: heroes[at], account, peers: () => heroes, goTo: (s, w) => did.push('to ' + s + ':' + w) };
+      if (fought) M.LS.standOver(Object.assign(ctx, { character: make(at, false) }));   // its fight was on screen
+      ctx.character = heroes[at];
       return { ctx, did, end: (iron = false) => { M.LS.openEnd(ctx, { isOpen: (id) => open.includes(id), openIds: () => open, open: (id) => did.push('open ' + id) }, iron); return did.join(); } };
     };
     const acct = {}, up = [make(0, true), make(1, true), make(2, true), make(3, false)], down = [...up.slice(0, 3), make(3, true)];
@@ -276,6 +278,9 @@ async function pure(base) {
        comes up for every other end, for every other window and on the page of today (awkward moments 2026-12-23) */
     const picks = [world(gone, 0, {}, ['chat', 'hunts']).end(true), world(gone, 0, {}, ['chat', 'hunts']).end(), world(gone, 0, {}, ['chat', 'shop']).end(true), world(down, 0, {}, ['hunts']).end(true)].join(' / ');
     if (picks !== ' / open hunt-summary / open hunt-summary / open hunt-summary') fails.push('PU-6 a hero that left with Hunts open did ' + picks);
+    /* it fell while another hero was on screen, and the player presses it: it stays, with its report (played 2026-12-23: back in the climb after a second) */
+    const pressed = world(up, 0, {}, ['chat'], false).end();
+    if (pressed !== 'open hunt-summary') fails.push('PU-6 a press on a hero already down did ' + pressed);
     const left = {}; world(up, 0, left).end();
     const other = world(down, 1, left);
     if (M.LS.standOver(other.ctx) || other.end() !== 'open hunt-summary') fails.push('PU-6 a hero the player went to is taken away');
@@ -292,6 +297,7 @@ const MUTANTS = [
   ['a climb that goes on reads as ended', 'src/shell/alerts.js', 'log: log || runsOn(cs, home)', 'log'],
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
   ['a short word keeps its colon', 'src/shell/widgets/iron-top.js', '/^[^\\s:]+/', '/^\\S+/'],
+  ['a press on a hero already down jumps back to the climb', 'src/shell/last-stand.js', '(watch || FOUGHT.has(ctx)) && ', ''],
   ['a Leave jumps to another hero', 'src/shell/last-stand.js', 'if (leftOf(cs, cur.id)) return null;', ''],
   ['the report closes the Hunts window the next ground is picked in', 'src/shell/last-stand.js', "if (iron && wm.isOpen('hunts') && leftOf(cs)) return;", ''],
   ['a lost fight says nothing while Hunts is open', 'src/shell/last-stand.js', "wm.isOpen('hunts') && leftOf(cs)", "wm.isOpen('hunts')"],

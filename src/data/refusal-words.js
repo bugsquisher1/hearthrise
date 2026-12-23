@@ -434,7 +434,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     too_new: 'Not enough time in the clan',
   }),
   /* Inspect (1305-inspect-hero.sql): the hero asked for was deleted or moved. The plain words talk about your own hero. */
-  inspect: Object.freeze({ no_character: 'That hero is gone' }),
+  /* a hero that hides answers as an empty slot does (1652-board-profile-looks.sql), so neither may read as deleted */
+  inspect: Object.freeze({ no_character: 'Player unavailable' }),
   chat: Object.freeze({ rate_limited: 'Too many messages at once. Try again in a moment.', http_429: 'Too many messages at once. Try again in a moment.' }),
   /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
   report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports at once. Try again in a minute.' }),

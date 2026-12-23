@@ -9,10 +9,16 @@
 -- ── WHAT ANOTHER PLAYER MAY SEE (added to 1305's list; a field not there or here is never sent) ──
 --   hr_leaderboard top[]  ranks 1 to 3: look { outfit, role, colors }, what the town already draws. No account id and no slot, as before.
 --   hr_inspect            player: the name the account goes by, for the player itself, an accepted friend or someone in the same party; null for anyone
---                         else, so a stranger is still never told of the account's other heroes. clan { name, tag }, or null for none and for a
---                         player that hides (hr_social_quiet).
+--                         else. clan { name, tag }, or null for none and for a player that hides (hr_social_quiet).
+--   NOT HIDDEN, as since 1305: the answer carries the account id, so a stranger can still ask for the account's other heroes by slot. The town and
+--                         the chat send the same id and slot. Each hero that does not hide opens that way: names, Levels and worn gear.
+-- ── A HERO THAT HIDES (presence_quiet; Security review 2026-12-23, finding 1) ──
+--   It used to open for anyone with the account id and its slot. Now it opens for its own account, for whoever shares an open party with that hero or
+--   holds its party invitation, and, where it is the first hero (the name the lists already show), for a friend, a clan mate and someone it asked
+--   to be a friend. Anyone else is refused: by id with `no_character`, what an empty slot answers, so a sweep of the slots cannot count the hidden
+--   ones; by name with `unavailable`, what a block answers. A hidden hero stays on the Leaderboards, and its name there no longer opens.
 -- SECURITY: read only; no verb, argument, grant or table; no value moves.
--- COST: three looks a board read, each a few primary key reads, on a press; four small reads a profile, on a press.
+-- COST: three looks a board read, each a few primary key reads, on a press; four small reads a profile, on a press, and up to five more for a hero that hides.
 -- EDGE: none. CLIENT: none has to land first or after.
 -- REVERSIBLE: re-run 1342's hr_leaderboard__ungated and 1305's hr_inspect.
 -- ════════════════════════════════════════════════════════════════════════
@@ -107,6 +113,7 @@ CREATE OR REPLACE FUNCTION public.hr_inspect(p_target text, p_slot integer)
  SET search_path TO 'public', 'pg_catalog'
 AS $function$
 declare v_uid uuid := auth.uid(); v_t uuid; v_slot int; v_look jsonb; v_vit jsonb; v_temper jsonb; v_pieces boolean;
+  v_by_id constant boolean := coalesce(p_target ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', false);
 begin
   -- SOCIAL-PASS: the 2026-10-27 body; a typed name opens THAT character, an id the slot asked else the current one.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
@@ -117,11 +124,23 @@ begin
   if v_t is null then return jsonb_build_object('ok', false, 'error', 'no_player'); end if;
   if v_t <> v_uid and (public.hr_social_blocked(v_uid, v_t) or not public.hr_admitted(v_t)) then
     return jsonb_build_object('ok', false, 'error', 'unavailable'); end if;
-  if p_target ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' and p_slot is not null then
+  if v_by_id and p_slot is not null then
     v_slot := p_slot;
   end if;
   if v_slot is null or not exists (select 1 from public.player_state ps where ps.user_id = v_t and ps.slot = v_slot) then
     return jsonb_build_object('ok', false, 'error', 'no_character'); end if;
+  -- HIDDEN-HERO (1652-board-profile-looks.sql): a hero that hides opens for its own account and for those it already shows itself to.
+  if v_t <> v_uid and (select coalesce(ps.presence_quiet, false) from public.player_state ps where ps.user_id = v_t and ps.slot = v_slot)
+     and not (v_slot = public.hr_social_slot(v_t)
+              and (public.hr_social_friends(v_uid, v_t)
+                   or exists (select 1 from public.clan_members a join public.clan_members b on b.clan_id = a.clan_id where a.user_id = v_uid and b.user_id = v_t)
+                   or exists (select 1 from public.friend_requests q where q.from_id = v_t and q.to_id = v_uid)))
+     and not exists (select 1 from public.hunt_party_members a join public.hunt_party_members b on b.party_id = a.party_id
+                       join public.hunt_parties p on p.id = a.party_id and p.closed_at is null
+                      where a.user_id = v_uid and b.user_id = v_t and b.slot = v_slot)
+     and not exists (select 1 from public.hunt_party_invites i join public.hunt_parties p on p.id = i.party_id and p.closed_at is null
+                      where i.to_user = v_uid and i.from_user = v_t and i.from_slot = v_slot and i.created_at > now() - public.hr_party_invite_ttl()) then
+    return jsonb_build_object('ok', false, 'error', case when v_by_id then 'no_character' else 'unavailable' end); end if;
   -- INSPECT-HERO (1305-inspect-hero.sql): the hero as it stands. Each helper's answer is read FIELD BY FIELD below, so a field one of
   -- them gains later is not shown to strangers until a file says so.
   v_look := public.hr_town_look(v_t, v_slot);
@@ -158,7 +177,7 @@ begin
 end $function$;
 
 -- ── §3 SELF-CHECK (CLAUDE.md §4), executed and rolled back ──
--- (a) a stranger's profile names no player, a friend's does; (b) a player that hides shows no clan; (c) the board answers, and only its first three rows carry a look.
+-- (a) a stranger's profile names no player, a friend's does; (b) a player that hides shows no clan, and a stranger opens no hero of it; (c) the board answers, and only its first three rows carry a look.
 do $chk$
 declare
   v_a constant uuid := '000000c0-0000-4000-a000-000000165201'; v_b constant uuid := '000000c0-0000-4000-a000-000000165202'; v jsonb; v_u uuid; v_clan uuid;
@@ -186,7 +205,11 @@ begin
     if v->>'player' is distinct from public.hr_social_name(v_b) then raise exception 'board-looks §3(a): a friend reads %', v; end if;
     -- (b)
     update public.player_state set presence_quiet = true where user_id = v_b;
-    if public.hr_inspect(v_b::text, 1)->'clan' <> 'null'::jsonb then raise exception 'board-looks §3(b): a player that hides shows a clan'; end if;
+    v := public.hr_inspect(v_b::text, 0);
+    if v->>'ok' is distinct from 'true' or v->'clan' <> 'null'::jsonb then raise exception 'board-looks §3(b): a friend reads of a player that hides %', v; end if;
+    if public.hr_inspect(v_b::text, 1)->>'error' is distinct from 'no_character' then raise exception 'board-looks §3(b): a friend opens a second hero that hides'; end if;
+    delete from public.friend_links where user_lo = v_a and user_hi = v_b;
+    if public.hr_inspect(v_b::text, 0)->>'error' is distinct from 'no_character' then raise exception 'board-looks §3(b): a stranger opens a hero that hides'; end if;
     -- (c)
     v := public.hr_leaderboard__ungated('total_level', 10, 1);
     if v->>'ok' is distinct from 'true' or exists (select 1 from jsonb_array_elements(v->'top') t where (t ? 'look') <> ((t->>'rank')::int <= 3)) then
@@ -197,5 +220,5 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
   if exists (select 1 from auth.users where id in (v_a, v_b)) then raise exception 'board-looks: a probe account leaked'; end if;
   perform public.hr_assert_grant_hygiene(true);
-  raise notice '1652-board-profile-looks: the first three as they look, and a stranger is told of no other hero; all green';
+  raise notice '1652-board-profile-looks: the first three as they look, whose hero a profile shows, and a hero that hides stays closed to strangers; all green';
 end $chk$;

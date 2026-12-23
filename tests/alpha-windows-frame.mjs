@@ -100,6 +100,27 @@ const FREED_ROOM = async (id) => {
   F.trimEnds(frame);
   return { was, card: small, after: r.offsetHeight };
 };
+/* AW-93: the room a region gave up to end on a whole row comes back once it is scrolled, where no row moves for it (played at 844x390, 2026-12-23: the
+   Hunt summary was read over 80 px of nothing). Each trimmed region of the window (id): scrolled to its end at once it stays as it was fitted,
+   and scrolled 40 px from its rest it stands as tall as its box, its first row where the scroll put it: [{ fitted, end, slid, open, box, frame }]. */
+const SCROLLED_ROOM = async (id) => {
+  const frame = document.querySelector('.hs-win[data-hs-win="' + id + '"]'), out = [];
+  const tick = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  for (const r of Array.from(frame.querySelectorAll('[data-hs-trim]')).filter((e) => e.style.maxHeight && !e.scrollTop)) {
+    const fitted = r.clientHeight, max = r.style.maxHeight, tall = frame.offsetHeight, end = r.scrollHeight - fitted;
+    r.style.maxHeight = '';
+    const box = r.clientHeight, room = r.scrollHeight - fitted - 40 > box - fitted + 2 && frame.offsetHeight === tall;
+    r.style.maxHeight = max;
+    if (box - fitted < 8) continue;
+    r.scrollTop = end; await tick();
+    const atEnd = { h: r.clientHeight, top: Math.round(r.scrollTop) };
+    r.scrollTop = 0; await tick();
+    if (!r.style.maxHeight) { out.push({ fitted, end: false }); continue; }
+    r.scrollTop = 40; await tick();
+    out.push({ fitted, box, room, end: atEnd.h === fitted && atEnd.top === end, slid: Math.round(r.scrollTop) !== 40, open: r.clientHeight, frame: frame.offsetHeight === tall });
+  }
+  return out;
+};
 /* AW-93: what a window loses at rest, measured in the page (window id): the frame past the World, a shown word or press past a box that
    hides its overflow or past the frame, and a row (a list's line, a slot, a creature card) cut by its scroll region's foot line
    (the region's bottom, or the top of a sticky foot stuck there). [] when it opens whole. */
@@ -211,13 +232,13 @@ async function checks(overrides, shots, opts) {
              says so (blind playthrough 2026-11-19, P1; tests/hunt-floor-warning.mjs G9 holds the rule); the hero goes on to the Thicket */
           const cellarOff = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return { off: w.querySelector('.hw-hunt-enter').disabled, why: w.querySelector('.hw-enter-why').textContent }; });
           if (!cellarOff.off || cellarOff.why !== 'You outgrew this ground at Level 5. Pick a harder one.') fails.push('AW-14 a Level 7 hero\'s Cellar Enter reads ' + JSON.stringify(cellarOff));
-          await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="meadowbrook_thicket"]');
+          await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="millrace_sewer"]');
           await page.waitForTimeout(300);
           await page.click('[data-hs-win="hunts"] .hw-hunt-detail .hw-hunt-enter');
           await page.waitForTimeout(700);
           const enter = sent(s, 'hr_hunt_enter');
           const b = enter[0] && enter[0].body;
-          if (enter.length !== 1 || b.p_hunt !== 'meadowbrook_thicket' || b.p_slot !== 0 || !Array.isArray(b.p_bag) || Object.keys(b).some((k) => /price|gold|total|cost/.test(k)))
+          if (enter.length !== 1 || b.p_hunt !== 'millrace_sewer' || b.p_slot !== 0 || !Array.isArray(b.p_bag) || Object.keys(b).some((k) => /price|gold|total|cost/.test(k)))
             fails.push('AW-14 Enter sent ' + JSON.stringify(enter.map((c) => c.body)));
           const bread = b && b.p_bag.find((l) => l.item === 'cooked_trout');
           if (!bread || bread.qty !== 14) fails.push('AW-14 the hunt did not carry the whole bread stack: ' + JSON.stringify(b && b.p_bag));
@@ -551,7 +572,7 @@ async function checks(overrides, shots, opts) {
     { // AW-93 a window opens whole: the short Worlds Tyler plays on (1014x652), a 1024x768 laptop and a phone held sideways
       const lv36 = (e) => { for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: LEVEL_36_XP }); };
-      let trimmedSeen = 0, freed = 0;
+      let trimmedSeen = 0, freed = 0, roomy = 0;
       for (const viewport of [{ width: 1014, height: 652 }, { width: 1024, height: 768 }, { width: 922, height: 423 }]) {
         const { ctx, page, up } = await open({ viewport, mutateEnv: lv36 });
         const at = viewport.width + 'x' + viewport.height;
@@ -566,6 +587,10 @@ async function checks(overrides, shots, opts) {
           if (still.writes < 0) fails.push('AW-93 CONTROL: the page\'s window-fit module or ' + id + ' was not found at ' + at);
           else if (still.writes) fails.push('AW-93 at ' + at + ' ' + id + ' re-trims on a pass that moved nothing: ' + still.writes + ' DOM changes');
           if (still.trims) trimmedSeen++;
+          if (viewport.height < 540) for (const q of await page.evaluate(SCROLLED_ROOM, id)) {
+            if (q.room) roomy++;
+            if (!q.end || q.slid || !q.frame || (q.room && q.open !== q.box)) fails.push('AW-93 at ' + at + ' ' + id + ' scrolled keeps a blank foot, or its rows slide: ' + JSON.stringify(q));
+          }
           if (viewport.height === 652) {
             const room = await page.evaluate(FREED_ROOM, id);
             if (room && room.card <= room.was - 48) freed++;
@@ -585,6 +610,7 @@ async function checks(overrides, shots, opts) {
         }
         await ctx.close();
       }
+      if (!roomy) fails.push('AW-93 CONTROL: no sheet opened with room given up and more to scroll, so the room that comes back proved nothing');
       if (!freed) fails.push('AW-93 CONTROL: no list lost room to the card, so the freed room proved nothing');
       if (!trimmedSeen) fails.push('AW-93 CONTROL: no window opened with a trimmed region, so the still pass proved nothing');
       /* THE SHOP GIVES UP ONE ROW AT MOST, ON EVERY OPENING (2026-12-18: 621 px of it at first, 397 on every later open, each of its lists cut as one
@@ -818,6 +844,8 @@ const MUTANTS = [
     '  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n',
     '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n'],
   ['AW-93 a pressed list keeps the height a closed card left it', 'src/shell/window-fit.js', 'e.offsetHeight - h >= FREED_PX', 'false'],
+  ['AW-93 a scrolled sheet is read over the blank its first row left', 'src/shell/window-fit.js', '    if (!fit || ', '    if (true || '],
+  ['AW-93 a list scrolled to its end slides as its room comes back', 'src/shell/window-fit.js', ' || s.scrollHeight - s.clientHeight - s.scrollTop < fit.cut) return;', ') return;'],
   ['AW-93 a scroll region ends on a cut row again', 'src/shell/window-fit.js', "  if (!frame || frame.classList.contains('is-sized')) return;", '  return;'],
   ['AW-93 a whole list of the Shop is cut as one row', 'src/shell/window-fit.js', '/^(SECTION|ARTICLE|UL|OL|DL)$/', '/^(SECTION|ARTICLE)$/'],
   ['AW-93 a still pass re-makes the same trims again', 'src/shell/window-fit.js', '  if (lastPass.get(frame) === passInputs(frame, view)) return;', '  if (false) return;'],

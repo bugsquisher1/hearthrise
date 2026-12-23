@@ -158,13 +158,14 @@ function logOf(body, tab) {
 }
 
 /** THE TAB CHAT SHOWS (friends playthrough 2026-12-13 F13: inside a party it opened on "Message everyone..."): the Party tab once each party the server
-    names for the viewed hero (`social.chat.party`; a hero joined or switched to), else the tab on screen, the last one picked, then Global. Pure but
-    for the party it marks seen on `social`. */
+    names for the viewed hero (`social.chat.party`; a hero joined or switched to), else the tab on screen, the last one picked, then Global. A party of
+    this account's own heroes alone opens on Global (`alone`; played 2026-12-23: a first line asked for company where nobody else could read it).
+    Pure but for the party it marks seen on `social`. */
 export function openTabOf(tabs, social, current) {
-  const has = (id) => tabs.some((tt) => tt.id === id), party = social.chat.party || null;
+  const has = (id) => tabs.some((tt) => tt.id === id), party = (!social.chat.alone && social.chat.party) || null;
   if (party !== (social.chatParty || null)) { social.chatParty = party; if (party && has('party')) return 'party'; }
   if (has(current)) return current;
-  return social.chatTab && has(social.chatTab) ? social.chatTab : has('party') ? 'party' : 'global';
+  return social.chatTab && has(social.chatTab) ? social.chatTab : party && has('party') ? 'party' : 'global';
 }
 
 renderChat.patch = function patchChat(body, ctx) {
@@ -206,10 +207,10 @@ function patchTalk(body, ctx, social, st, iron) {
   if (iron) iron.turnClean(body, ctx, st);
   const list = logOf(body, tab);
   cls(list, 'is-on', true);
-  const atBottom = isPinned(list);
-  const before = list.childElementCount, now = serverNowOf(ctx.character);
+  const atBottom = isPinned(list), hold = atBottom ? null : heldPlace(list), newest = list.lastElementChild, now = serverNowOf(ctx.character);
   rows(list, lines, { key: (l) => l.id, build: (l) => (iron ? iron.ironLine(lineEl(ctx, l), l, tab, st.clean) : lineEl(ctx, l)), patch: (el, l) => patchLine(el, l, now) });
-  const added = list.childElementCount > before;
+  const added = list.lastElementChild !== newest;   // a page of older lines above is no news
+  if (hold) hold();
   const pill = body.querySelector('.hc-pill');
   if (atBottom || st.jump) { list.scrollTop = list.scrollHeight; st.jump = false; prop(pill, 'hidden', true); }
   else if (added) prop(pill, 'hidden', false);
@@ -218,6 +219,22 @@ function patchTalk(body, ctx, social, st, iron) {
   cls(none, 'is-on', !lines.length);
   social.chat.view(whisper ? null : tab, true);
   social.whispers.view(whisper ? tab : null, true);
+  if (whisper) olderAtTop(list, () => social.whispers.older(tab));
+}
+
+/* The line at the top of a log the player scrolled up stays where it is when older ones come in above it. */
+function heldPlace(list) {
+  const el = Array.from(list.children).find((x) => x.offsetTop + x.offsetHeight > list.scrollTop + list.offsetTop);
+  const from = el ? el.offsetTop - list.scrollTop : 0;
+  return () => { if (el && el.isConnected) list.scrollTop = el.offsetTop - from; };
+}
+
+/* A private conversation's older lines come as its log reaches the top (whispers.js `older`: one page at a time), or at once where the log has no scroll. */
+const TOPS = new WeakMap();
+function olderAtTop(list, older) {
+  if (!TOPS.has(list)) list.addEventListener('scroll', () => { if (list.scrollTop < 40) TOPS.get(list)(); }, { passive: true });
+  TOPS.set(list, older);
+  if (list.clientHeight && list.scrollHeight <= list.clientHeight) older();
 }
 
 function patchInput(body, ctx, social, st) {
@@ -242,6 +259,12 @@ function patchInput(body, ctx, social, st) {
   if (ctx.wm.takeCaret('chat') && can && !ctx.isPhone() && field.ownerDocument.activeElement !== field) field.focus({ preventScroll: true });
 }
 
+/* A whisper to a name the server is to find: read as two words first, then as one, and only "nobody by that name" asks again. */
+async function sendNamed(whispers, wh) {
+  const r = wh.two ? await whispers.sendName(wh.two.name, wh.two.body) : null;
+  return r && (r.ok || r.error !== 'no_player') ? r : whispers.sendName(wh.name, wh.body);
+}
+
 async function doSend(ctx, body, st) {
   const social = socialOf(ctx);
   const field = body.querySelector('.hc-field');
@@ -263,7 +286,7 @@ async function doSend(ctx, body, st) {
   /* the box's channel button says where a line goes (./chat-iron.js); on today's window it is the tab */
   const room = ironOf(body) && !wh ? st.say : tab;
   const store = isWhisperTab(room) ? social.whispers : social.chat;
-  const r = wh && !wh.id ? await social.whispers.sendName(wh.name, wh.body) : await store.send(room, wh ? wh.body : textNow, wh ? [] : social.chat.draft.links);
+  const r = wh && !wh.id ? await sendNamed(social.whispers, wh) : await store.send(room, wh ? wh.body : textNow, wh ? [] : social.chat.draft.links);
   st.sending = false;
   /* a "no player" note goes once the conversation proves that player exists (patchInput) */
   st.missing = !r.ok && wh ? wh.name : null;

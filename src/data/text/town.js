@@ -98,6 +98,9 @@ export const TOWN_TEXT = Object.freeze({
     own_full: '{who} took {task}. It goes to {heroes} when there is room.',
     /* the toast of her pay to two or more heroes at once, one line for the party (src/data/alerts.js merge): {count} heroes, {gold} the sum */
     paid_heroes: 'Tamsin paid {gold} to {count} heroes.',
+    /* the same with the day's sealed caches among it: {caches} is caches_n, how many of the heroes got one */
+    paid_heroes_cache: 'Tamsin paid {gold} and {caches} to {count} heroes.',
+    caches_n: { one: '{count} Daily Cache', other: '{count} Daily Caches' },
   }),
   wiki: Object.freeze({
     loading: 'Loading the Book…',

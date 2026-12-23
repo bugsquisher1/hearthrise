@@ -33,9 +33,9 @@ import { HUNT_ROLES, wornRoleKey, roleForWeapon, shootsItem } from '../data/hunt
 import { runeSupplyOf } from '../core/hunt/conditions.js';
 import { shotPlan, mainShot } from './ammo-plan.js';
 import { ammoPerShot } from '../core/ammo.js';
-import { CONSUMABLES } from '../data/consumables.js';
+import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
 import { ABILITIES } from '../data/abilities.js';
-import { storeOf, storeName, moveOffWeapon } from './bar-draft.js';
+import { storeOf, storeName, moveOffWeapon, barForAnother } from './bar-draft.js';
 import { itemName, itemNameFor, runeWords } from './widgets/bits.js';
 import { ownCount } from './rune-supply.js';
 import { shortOf } from './item-lore.js';
@@ -122,8 +122,8 @@ function slotSupply(sl, s, carried) {
   if (a.type === 'consume') {
     const c = CONSUMABLES[a.id];
     if (!c || !KIND_WORDS[c.kind]) return null;
-    /* A store row IS the slot's item: it is bought per use; anything else is own stock (the server's count). */
-    return c.source === 'store' ? { kind: c.kind, own: null, store: off ? null : store, off }
+    /* A store row spends the hero's own version of it first (`twin`, the server's count), then is bought per use; anything else is own stock. */
+    return c.source === 'store' ? { kind: c.kind, own: sl.twin && sl.twin.n > 0 ? { ...sl.twin } : null, store: off ? null : store, off }
       : { kind: c.kind, own: { id: a.id, n: Number.isInteger(sl.count) ? sl.count : have(a.id) }, store: null, off };
   }
   if (a.type === 'ability' && ABILITIES[a.id] && ABILITIES[a.id].rune) {
@@ -181,8 +181,8 @@ function bareWords(kind, parts, carried, carriedOnly = false) {
   return t('hunting.will_not_fire', { x: joinWords(spells), fixes: fixes.length ? t('hunting.pick_on_the_slot', { x: joinWords(fixes.map((x) => t('hunting.gp', { name: x.name, x: useAt(x) })), 'or') }) : '' });
 }
 
-/* Every item the bar's slots name. */
-const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').map((sl) => sl.action.id));
+/* Every food and drink the bar's slots spend: the item each names, and its own version. */
+const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').flatMap((sl) => [sl.action.id, ownVersionOf(sl.action.id, s.slots)]));
 
 /* One part of a supply line: "20 Cooked Shrimp", "40 Cooked Shrimp in Storage", "no Cooked Shrimp left", "Salted Shrimp (14 gp)", a rune's "(14 gp per 2 casts)". */
 function partWords(p) {
@@ -394,7 +394,9 @@ export function reserveWords(cs) {
     and 3 gp a party of four was home 14 seconds after Start Hunt, and Hunt Again did the same). What the press asks with (go-ask.js withDry), or ''. Pure. */
 export function emptyWords(heroes, hunt) {
   const dry = heroes.find((h) => reserveWords(h) && Object.values(supplyCells(h, hunt) || {}).some((c) => c && !c.own && c.store));
-  return dry ? reserveWords(dry) : '';
+  if (!dry) return '';
+  const gp = goldOf(dry) || 0;   // today's Hunts names both amounts, as its Before You Go line does
+  return gp > 0 && !(typeof document !== 'undefined' && uiIron(document)) ? t('prep.go_gold_under', { gold: gold(gp), keep: gold(goldFloorOf(dry) || 0) }) : reserveWords(dry);
 }
 
 /** ...or of Stamina: each of `heroes` whose Stamina reads 0m, "Maela ran out of stamina.", or '' (review 2026-12-23: one such hero had the party home
@@ -420,6 +422,8 @@ export function beforeLines(cs, o) {
   else {
     const worn = equipmentOf(cs);
     if (worn && !worn.weapon) out.push({ id: 'weapon', text: t('prep.go_no_weapon'), short: true });
+    const bar = barLine(cs, s);
+    if (bar) out.push(bar);
     const said = supplyWords(onGround(s, cs, o && o.hunt), cs, carriedOf(cs) || [], !!(o && o.carriedOnly));
     out.push(...said.lines);
     paysStore = said.paysStore;
@@ -456,6 +460,12 @@ export function beforeLines(cs, o) {
   const bless = blessingWords(blessingsOf(cs));
   if (bless) out.push({ id: 'blessings', text: bless, short: false });
   return out;
+}
+
+/** THE BAR IS ANOTHER WEAPON TYPE'S: the hunt would lock every ability on it, so the hero only strikes. { id, text, short, moves } or null; `moves`: the line's press
+    adds the worn weapon's own abilities (bar-assign.js addWeaponMoves). Nothing with no weapon on: that is the line. Hunt prep's checklist says the same (readiness.js). */
+export function barLine(cs, s) {
+  return (equipmentOf(cs) || {}).weapon && barForAnother(s) ? { id: 'bar', text: t('prep.ready_bar_weapon'), short: true, moves: true } : null;
 }
 
 /* STORE FOOD TOO WEAK (weak-food.js, the one rule: the slot, the server's heal and HP, the food to use instead): a slot names one item until the

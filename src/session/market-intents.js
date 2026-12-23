@@ -158,7 +158,7 @@ export function marketWantCancel(account, cs, wanted, key) {
   return written(account, cs, () => cs.edgeIntent('market_want_cancel', { market: { wanted } }, false, k));
 }
 
-/** Other accounts' Wanted for the named items (at most 50): { wants: { item: { best_each, qty, orders } } }. */
+/** Other accounts' Wanted for the named items (at most 50): { wants: { item: { best_each, best_qty, qty, orders } } }. */
 export function marketWants(cs, items) {
   if (!usable(cs) || !Array.isArray(items) || !items.length) return refuse();
   return cs.edgeIntent('market_wants', { market: { items: items.slice(0, 50) } }, true);

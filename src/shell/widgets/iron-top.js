@@ -26,6 +26,8 @@ const HERO_PX = 142, HERO_MAX = 272, FACE_PX = 61, LONG_NAME = 12;   // FACE_PX:
 const BARE_PX = 18, ALLY_MIN = 76;
 /* the row's own frame, and what the place and the two gaps keep beside it (iron-top.css .char-strip's first column) */
 const FRAME_PX = 12, PLACE_PX = 380;
+/* the place as pictures alone (iron-top.css .is-icons), and what Heroes' press gives up beside its word there */
+const PLACE_ICONS_PX = 150, GO_AIR_PX = 10;
 
 const FACE_HTML = '<span class="it-face"><canvas width="' + 2 * HEAD_ART_PX + '" height="' + 2 * HEAD_ART_PX + '" aria-hidden="true"></canvas><b></b></span>';
 const STAM_HTML = '<span class="it-stam"><i aria-hidden="true"></i><b></b></span>';
@@ -58,18 +60,19 @@ function wide(doc, el) {
 /** Each hero's width in a row of `room` px. rows: [{ ally, pad, name, line }], `pad` what stands round its text, `name` and `line` its two texts' widths.
     With room, one width for all, wider for a name that needs it. Short of it (hunting review 12-23 H127: six heroes at 1366 cut "Dinah" and ran each
     Stamina into the next hero), the player's own heroes stand as narrow as their two lines let them, whole, and a friend's share what is left, the
-    shorter name first: `close`, their second line is the Level alone. Pure. */
+    shorter name first: `close`, their second line is the Level alone. `over`: not even that fits. Pure. */
 export function rowWidths(rows, room) {
   const sum = (l) => l.reduce((n, x) => n + x, 0);
   const full = rows.map((r) => Math.min(HERO_MAX, Math.max(HERO_PX, r.pad + r.name)));
-  if (sum(full) <= room) return { px: full, close: false };
+  if (sum(full) <= room) return { px: full, close: false, over: false };
   const px = rows.map((r) => (r.ally ? ALLY_MIN : Math.min(HERO_MAX, r.pad + Math.max(r.name, r.line)))), every = rows.map((_, i) => i);
   let left = room - sum(px);
+  const over = left < 0;
   const short = (l, want) => l.map((i) => [i, want(i) - px[i]]).filter((x) => x[1] > 0).sort((a, b) => a[1] - b[1]);
   const share = (l) => l.forEach(([i, n], k) => { const more = Math.max(0, Math.min(n, Math.floor(left / (l.length - k)))); px[i] += more; left -= more; });
   share(short(every.filter((i) => rows[i].ally), (i) => rows[i].pad + rows[i].name));
   share(short(every, (i) => full[i]));
-  return { px, close: true };
+  return { px, close: true, over };
 }
 
 /* THE WIDTH THE ROW ASKS FOR: the place stands in the middle of the screen until the heroes reach it (iron-top.css). A hunt hides the strip, and a
@@ -81,16 +84,23 @@ function fitStrip(host, box) {
   const doc = host.ownerDocument, rb = box.querySelector('.char-tool.is-recruit'), invite = box.querySelector('.char-invite');
   const put = (name, px) => { if (host.style.getPropertyValue(name) !== px + 'px') host.style.setProperty(name, px + 'px'); };
   const right = doc.querySelector('.hs-launchers');
-  if (right && right.offsetWidth) put('--it-r', right.offsetWidth);
   const air = getComputedStyle(host), rest = FRAME_PX + (rb.hidden ? 0 : rb.querySelectorAll('.it-seat').length * 50 + 4) + (invite.hidden ? 0 : invite.offsetWidth + 12);
-  const room = host.clientWidth - parseFloat(air.paddingLeft) - parseFloat(air.paddingRight) - (parseFloat(host.style.getPropertyValue('--it-r')) || 290) - PLACE_PX - rest;
+  /* the right piece with its word, whether or not it shows it now */
+  const word = wide(doc, right && right.querySelector('.it-go > span')) + GO_AIR_PX, wordless = host.classList.contains('is-icons');
+  const tools = right && right.offsetWidth ? right.offsetWidth + (wordless ? word : 0) : 290;
+  const room = host.clientWidth - parseFloat(air.paddingLeft) - parseFloat(air.paddingRight) - tools - PLACE_PX - rest;
   const lis = [...box.querySelectorAll('.char-tab-row')];
-  const { px, close } = rowWidths(lis.map((li) => {
+  const rows = lis.map((li) => {
     const stam = wide(doc, li.querySelector('.it-stam > b'));
     return { ally: li.classList.contains('is-ally'), pad: li.querySelector('.it-face') ? FACE_PX : BARE_PX,
       name: wide(doc, li.querySelector('.char-tab-name')) + (li.querySelector('.char-lead:not([hidden])') ? 15 : 0),
       line: Math.max(stam && stam + 18, wide(doc, li.querySelector('.char-unopened-line') || li.querySelector('.char-tab-doing'))) };
-  }), room);
+  });
+  /* A BROWSER ON HALF THE SCREEN (review T134: at 955 each Stamina ran into the next hero): the place and Heroes keep their pictures and give the heroes their words' room */
+  const said = rowWidths(rows, room), { px, close } = said.over ? rowWidths(rows, room + PLACE_PX - PLACE_ICONS_PX + word) : said;
+  cls(host, 'is-icons', said.over);
+  for (const b of host.querySelectorAll('.world-scene')) attr(b, 'title', said.over ? b.textContent : null);
+  put('--it-r', said.over ? tools - word : tools);
   lis.forEach((li, i) => { if (li.style.width !== px[i] + 'px') li.style.width = px[i] + 'px'; });
   cls(host, 'is-close', close);
   put('--it-w', px.reduce((n, x) => n + x, 0) + rest);
@@ -127,6 +137,13 @@ export function dressStrip(host, heroes, recruits) {
     /* on the two halves, not the press: the strip writes the press's own title at every patch */
     for (const half of tab.querySelectorAll('.it-face, .char-tab-main')) attr(half, 'title', heroTip(x, lv));
   }
+  /* an own hero this page has not open: Play and its Level, whole at every width, and what it is doing on its hover ("Level 12, hunti…" at 1366) */
+  for (const li of box.querySelectorAll('.is-unopened')) {
+    const line = li.querySelector('.char-unopened-line'), doing = line.querySelector('.char-tab-doing').textContent, level = li.dataset.level;
+    if (!line.querySelector('.it-level')) line.append(element(doc, '<small class="char-tab-doing it-level"></small>'));
+    text(line.querySelector('.it-level'), level ? t('heroes.strip_level', { level }) : doing);
+    attr(li.querySelector('.char-tab-main'), 'title', li.querySelector('.char-unopened').title + '\n' + doing);
+  }
   /* another player's hero: its Level alone where the row is short of room, what it is doing on its hover (rowWidths) */
   for (const li of box.querySelectorAll('.is-ally')) {
     const main = li.querySelector('.char-tab-main'), name = main.querySelector('.char-tab-name'), level = li.dataset.level, doing = main.querySelector('.char-tab-doing').textContent;
@@ -153,6 +170,7 @@ export function undressStrip(host) {
   FITS.delete(host);
   for (const e of box.querySelectorAll('.it-face, .it-stam, .it-seat, .it-level')) e.remove();
   cls(host, 'is-close', false);
+  cls(host, 'is-icons', false);
   for (const e of box.querySelectorAll('.char-tab, .char-ally')) { cls(e, 'is-resting', false); cls(e.querySelector('.char-tab-name'), 'is-long', false); e.querySelector('.char-tab-main').removeAttribute('title'); }
   const rb = box.querySelector('.char-tool.is-recruit');
   rb.removeAttribute('title'); rb.removeAttribute('aria-label');

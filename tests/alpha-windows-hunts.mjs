@@ -742,10 +742,11 @@ async function checks(overrides, shots, opts) {
           li.querySelector('.hw-hunt-fits').textContent, li.querySelector('.hw-hunt-bestline').textContent, li.querySelector('.hw-hunt-glyph').title].join(':')), W);
         /* the Cellar reads Levels 1-4: its hunt ends at Level 5 (hunt-grounds.js endsAtLevel), and the list reads the band's top as the Level under it */
         const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Recommended::Heroes: 1–4',
-          'meadowbrook_thicket::Levels 5–15:above:Above Your Level:::Heroes: 1–4',
-          'millrace_sewer::Levels 5–19:above:Above Your Level:::Heroes: 1–4',
-          /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
-          'wickstead::Levels 10–18:above:Above Your Level:::Heroes: 1–4',
+          /* the Sewer first, the Thicket after it (Tyler 2026-12-22): two steps in a row */
+          'millrace_sewer::Levels 5–9:above:Above Your Level:::Heroes: 1–4',
+          'meadowbrook_thicket::Levels 8–14:above:Above Your Level:::Heroes: 1–4',
+          /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 12 since 2026-12-22: 11 Levels over a Level 1 hero, so it folds */
+          'wickstead::Levels 12–18:far:Above Your Level:::Heroes: 1–4',
           'mosslight_glade::Levels 16–31:far:Above Your Level:::Heroes: 1–4',
           'bellstone_cut::Levels 24–35:far:Above Your Level:::Heroes: 1–4',
           'coppercap_warrens::Levels 32–50:far:Above Your Level:::Heroes: 1–4',
@@ -768,7 +769,7 @@ async function checks(overrides, shots, opts) {
         /* AW-25F THE FAR GROUNDS WAIT BEHIND ONE LINE (2026-12-18: a Level 1 hero read 14 lines of "Far above level"): what is in view, one press opens
            them all, the next answer keeps them open, a fresh opening folds them again */
         const seen = () => page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="far"]'); return [Array.from(document.querySelectorAll(w + '.hw-hunt')).filter((li) => li.getClientRects().length).length, b ? b.textContent : null, b ? b.getAttribute('aria-expanded') : null].join('|'); }, W);
-        const behind = list.length - 4, folded = '4|' + behind + ' more grounds from Level 16|false', unfolded = list.length + '|Hide ' + behind + ' grounds from Level 16|true';
+        const behind = list.length - 3, folded = '3|' + behind + ' more grounds from Level 12|false', unfolded = list.length + '|Hide ' + behind + ' grounds from Level 12|true';
         if (await seen() !== folded) fails.push('AW-25F a Level 1 hero\'s list shows ' + await seen() + ', want ' + folded);
         await page.click(W + '[data-hs-act="far"]'); await page.waitForTimeout(150);
         if (await seen() !== unfolded) fails.push('AW-25F the press on the line shows ' + await seen());
@@ -863,12 +864,12 @@ async function checks(overrides, shots, opts) {
         const both = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-sub').innerText.replace(/\u00a0/g, ' '), W);
         if (both !== 'Recommended · Best 7,141 Level XP/h') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
         /* AW-25b THE PICK FOLLOWS THE ADVICE until the player picks by hand (lane/b-first-hour: the Cellar, picked for a
-           Level 1 hero, stayed picked at Level 5 while the coach sent the hero to the Thicket). */
+           Level 1 hero, stayed picked at Level 5 while the coach sent the hero on). */
         const pickedNow = () => page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);
         s.env.state = Object.assign({}, s.env.state, { level_xp: LEVEL_5_XP });
         await pushEnvelope(page, s);
-        const at5 = await wait(page, (w) => !!document.querySelector(w + '.hw-hunt.is-picked[data-hunt="meadowbrook_thicket"]'), W, 3000);
-        if (!at5) fails.push('AW-25b at Level 5 the pick stayed on ' + (await pickedNow()) + ', not the Thicket the advice marks');
+        const at5 = await wait(page, (w) => !!document.querySelector(w + '.hw-hunt.is-picked[data-hunt="millrace_sewer"]'), W, 3000);
+        if (!at5) fails.push('AW-25b at Level 5 the pick stayed on ' + (await pickedNow()) + ', not the Sewer the advice marks');
         await page.click(W + '.hw-hunt[data-hunt="mill_cellar"]');
         s.env.state = Object.assign({}, s.env.state, { level_xp: 0 });
         await pushEnvelope(page, s);
@@ -1063,7 +1064,7 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => document.querySelectorAll(w + '.hw-hd-mon.is-drawn').length === 6, W, 4000);
         const sewer = await page1();
         if (sewer.name !== 'The Sewer' || !sewer.rares.includes('Grate-Iron Sliver / Rat King') || sewer.rares[sewer.rares.length - 1] !== 'Rat King\'s Crown / Rat King (trophy)'
-          || sewer.sets.length !== 1 || !sewer.mons.some((m) => m.id === 'rat_king' && m.carrier && m.how === 'Level 25 · boss')) fails.push('AW-25 the Sewer page reads ' + JSON.stringify({ name: sewer.name, sets: sewer.sets, rares: sewer.rares, mons: sewer.mons.map((m) => m.id + ':' + m.how) }));
+          || sewer.sets.length !== 1 || !sewer.mons.some((m) => m.id === 'rat_king' && m.carrier && m.how === 'Level 10 · boss')) fails.push('AW-25 the Sewer page reads ' + JSON.stringify({ name: sewer.name, sets: sewer.sets, rares: sewer.rares, mons: sewer.mons.map((m) => m.id + ':' + m.how) }));
         /* the area casters, one note under the line (lane/d-area-playtest), never a taller card */
         const castNote = await page.evaluate((w) => { const n = document.querySelector(w + '.hw-hd-casts'); return n && !n.hidden ? n.textContent : null; }, W);
         if (castNote !== 'Abilities: Heavy Blow (Sump Slime, Cistern Spider), Tail Lash (Rat King)') fails.push('AW-25 the Sewer\'s casters note reads ' + JSON.stringify(castNote));
@@ -1243,7 +1244,7 @@ const MUTANTS = [
   /* QA pass 7: food only Storage holds (a Cook job's meals) */
   ['AW-27m a party member may not withdraw (QA9 F3)', 'src/shell/windows/hunt-detail.js', "prop(b, 'disabled', pending);", "prop(b, 'disabled', !!v.off);"],
   ['AW-27s the Withdraw press is never drawn', 'src/shell/windows/hunt-detail.js', "const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : [])", "const does = ([])"],
-  ['AW-27 the food line\'s Put on the bar press is never drawn (FF round 3 pass G)', 'src/shell/windows/hunt-detail.js', ".concat(l.bar ? [{ item: l.bar, act: 'before-bar' }] : []);", ".concat([]);"],
+  ['AW-27 the food line\'s Put on the bar press is never drawn (FF round 3 pass G)', 'src/shell/windows/hunt-detail.js', ".concat(l.bar || l.moves ? [{ item: l.bar || '', act: 'before-bar' }] : []);", ".concat([]);"],
   ['AW-27s Withdraw moves nothing', 'src/shell/windows/hunts.js', "    runIntent(sc, repaint, () => to.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),", "    runIntent(sc, repaint, async () => ({ ok: true }), t('bag.store_taking'),"],
   /* QA audit 2026-11-18 N9, N11 and the UI audit's bag items */
   ['AW-25L the card lists materials only again', 'src/shell/windows/hunt-detail.js', '  const loot = lootOf(r.hunt, o.equipment || null, at), all =', '  const loot = lootOf(r.hunt, o.equipment || null, at).filter((x) => /gel|bones|wheat|fang|jelly|thread/.test(x.id)), all ='],
@@ -1260,7 +1261,7 @@ const MUTANTS = [
   /* 'hunts:' (the pure AW-25 arm): the page's hero is Level 1 and alone on the Cellar, Thicket and Sewer, where no Signature lives and a hero's
      part is the party's; the pure rules read every open ground's Signatures (homesOn) and a party of four on the Muster Barrows */
   ['hunts: AW-25 the page leaves the Signatures out', 'src/shell/ground-fight.js', '  if (!p) return [];', '  return [];'],
-  ['hunts: AW-25 a hero is shown the party\'s chance', 'src/shell/ground-fight.js', 'share: a.share, ...(row', 'share: 1, ...(row'],
+  ['hunts: AW-25 a hero is shown the party\'s chance', 'src/shell/ground-fight.js', 'share: a.share, featuredMult', 'share: 1, featuredMult'],
   ['AW-25 the casters note is never shown', 'src/shell/windows/hunt-detail.js', "prop(det.querySelector('.hw-hd-casts'), 'hidden', !casts);", "prop(det.querySelector('.hw-hd-casts'), 'hidden', true);"],
   ['AW-101 Hunt prep stays under the dock in town, its bar under Close and Save', 'src/data/shell-windows.js', "over: true, rise: true, help: 'windows.help_prep'", "over: true, help: 'windows.help_prep'"],
   ['AW-94 the header never shows Back', 'src/shell/window-head.js', "  attr(back, 'hidden', !(inner || to));", "  attr(back, 'hidden', true);"],
@@ -1289,7 +1290,7 @@ const MUTANTS = [
   ['prep builder: the hint shows for the role already worn', 'src/shell/windows/hunt-prep/builder.js', "  if (roleHint && roleHint !== role && HUNT_ROLES[roleHint]) return t('prep.fights_' + roleHint);", "  if (roleHint && HUNT_ROLES[roleHint]) return t('prep.fights_' + roleHint);"],
   ['prep builder: Sort changes nothing', 'src/shell/windows/hunt-prep/builder.js', "  if (action === 'sort' && click) { d.slots = sortBar(d.slots); sc.sorted = true;", "  if (action === 'sort' && click) { sc.sorted = true;"],
   ['prep builder: Clear leaves the bar', 'src/shell/windows/hunt-prep/builder.js', "  if (action === 'clear' && click) { d.slots = clearedBar(); sc.cleared = true;", "  if (action === 'clear' && click) { sc.cleared = true;"],
-  ['prep builder: the setup in use is read from the server', 'src/session/preset-read.js', '  if (live && live.preset === preset) return { ok: true, set: live, live: true, name: null };\n', ''],
+  ['prep builder: the setup in use is read from the server', 'src/session/preset-read.js', '  if (live && live.preset === preset && !own) return { ok: true, set: live, live: true, name: null };\n', ''],
   ['prep builder: the read asks for another number', 'src/session/preset-read.js', "{ p_slot: cs.slot, p_preset: preset }", "{ p_slot: cs.slot, p_preset: preset + 1 }"],
   ['AW-63 the first press of Enter under the floor walks straight in', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (false) {'],
   ['the Shop lists supplies again', 'src/data/supply-basics.js', "export const SHOP_SOLD_KINDS = Object.freeze(['tool', 'gear', 'seed']);", "export const SHOP_SOLD_KINDS = Object.freeze(['food', 'drink', 'ammo', 'tool', 'gear', 'seed']);"],

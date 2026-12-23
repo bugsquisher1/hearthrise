@@ -22,6 +22,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = (root) => sourceQuery(root);
 async function load(root) {
@@ -139,6 +140,7 @@ for (const [cn, fn] of Object.entries(cases)) {
   try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 for (const mu of process.argv.includes('--no-mutate') ? [] : mutants) {
   if (only && !only.has(mu.case)) continue;
   if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }

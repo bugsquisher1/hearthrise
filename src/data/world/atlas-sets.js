@@ -12,7 +12,7 @@
 // failed load never blanks a scene. A new set is one row here; nothing else changes.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'roostfolk', 'tanfolk', 'kilnfolk', 'mossfolk', 'delvefolk', 'gallowfolk', 'charfolk', 'icefolk', 'ashfolk', 'roost', 'tanyards', 'kilns', 'moss', 'delving', 'gallows', 'char', 'icehouse', 'gardens', 'mounts']);
+export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'roostfolk', 'tanfolk', 'kilnfolk', 'mossfolk', 'delvefolk', 'gallowfolk', 'charfolk', 'icefolk', 'ashfolk', 'roost', 'tanyards', 'kilns', 'moss', 'delving', 'gallows', 'char', 'icehouse', 'gardens', 'mazefolk', 'maze', 'smeltfolk', 'smelter', 'mounts']);
 /* `factionwear` (lane/b-farm-house-faction-art 2026-11-18): the faction outfits worn (outfit_flamebearer, outfit_emberkeeper), a hero set of
    their own because `heroes` is full (nine outfits fill 2048x1756 of ATLAS_MAX 2048x2048). A worn set (WORN_SETS): fetched only when a
    hero in view wears one of its looks. */
@@ -83,7 +83,7 @@ export const mountSetOf = (id) => Object.keys(MOUNT_SETS).find((s) => MOUNT_SETS
    entered: its manifest joins the book and its sheet loads with that scene (src/world/world-boot.js placeSets). `homes`: the painted
    grounds and yard pieces of every home past the cottage. Its own set because the town draws from `cottage`, which every sign-in fetches. */
 export const PLACE_SETS = Object.freeze({
-  homes: Object.freeze(['home_homestead', 'home_farmstead', 'home_manor', 'home_keep']),
+  homes: Object.freeze(['home_homestead', 'home_farmstead', 'home_manor', 'home_keep', 'quickthorn_maze']),
 });
 /** The place sets map `id` draws from (none for most maps). */
 export const placeSetsOf = (id) => Object.keys(PLACE_SETS).filter((s) => PLACE_SETS[s].includes(id));

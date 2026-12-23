@@ -35,9 +35,11 @@ import { returnOf, awayLinesOf } from '../return-report.js';
 import { awayNowOf } from '../away-recap.js';
 import { heroesOf } from '../away-party.js';
 import { leadPlays } from '../go-ask.js';
+import { runsOn } from '../party-end-lines.js';
 import { trainFigures } from './report-ends.js';
 import { kindOf } from './report-kind.js';
 import '../../data/text/late/early.js';
+import '../../data/text/late/boss.js';
 
 const LOOT_SOCKETS = 12, SHELF = 6;
 const ON = Object.freeze({ train: 'hud.an_tab_training', climb: 'summary.party_climbing', descent: 'summary.party_descending' });   // one still on, where "Hunting Now" is not its name
@@ -165,9 +167,12 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), told = toldOf(ctx, cur, cards), sums = cur ? figures(list, lost, told.list) : null;
   /* a return this report tells (../return-report.js): Welcome Back and how long the player was away over the ground */
   const ret = newest ? returnOf(ctx) : null;
+  /* a run another hero of the party still fights on (awkward moments B11: "Descent Complete" and Descend Again over a hero in the Catacombs) */
+  const goesOn = newest && !!end && end.kind !== 'train' && !cur.live && runsOn(cs);
+  cls(root, 'is-run-on', goesOn);
   prop(q('.rp-head'), 'hidden', !cur && root.classList.contains('is-bare'));
   prop(q('.rp-kick'), 'hidden', !cur);
-  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? ON[kindOf(cur)] || 'summary.live_row' : end ? DONE[end.kind] : first ? 'early.nx_first' : 'summary.rp_done'));
+  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? ON[kindOf(cur)] || 'summary.live_row' : goesOn ? 'early.re_out' : end ? DONE[end.kind] : first ? 'early.nx_first' : 'summary.rp_done'));
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const deep = depthSaid(depthOf(cur, cards), !!cur && !!cur.live);
   /* a reason longer than the line takes its own, so nothing divides it from the Depth */
@@ -177,8 +182,10 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
   cls(root, 'is-told', !!cur);
-  /* ── a boss's fight: what it came to, what it cost and what answers it, each a row (today's card says them as loose lines) ── */
-  const fight = cur && !cur.live ? [...(cur.series || '').split('. '), ...(cur.loss || '').split('\n')].map((x) => x.replace(/\.$/, '')).filter(Boolean).map((x) => { const at = x.indexOf(': '); return at > 0 ? [x.slice(0, at), x.slice(at + 2)] : [x, '']; }) : [], boss = left.querySelector('.rp-boss');
+  /* ── the world boss's Event Points this hunt earned the account, so far or in all; else a boss's fight: what it came to, what it cost and what answers it, each a row (today's card says them as loose lines) ── */
+  const fight = cur && !cur.live ? [...(cur.series || '').split('. '), ...(cur.loss || '').split('\n')].map((x) => x.replace(/\.$/, '')).filter(Boolean).map((x) => { const at = x.indexOf(': '); return at > 0 ? [x.slice(0, at), x.slice(at + 2)] : [x, '']; }) : [], boss = left.querySelector('.rp-boss'), event = !!cur && cur.points !== null && cur.points !== undefined;
+  if (event) fight.unshift([t('boss.points'), (cur.points > 0 ? '+' : '') + whole(cur.points), 'gold']);
+  text(boss.querySelector('.ik-sec span'), t(event ? 'boss.heading' : 'widgets.the_boss'));
   prop(boss, 'hidden', !fight.length);
   factRow(boss.querySelector('.rp-rows'), doc, fight);
   /* ── Seals ── */

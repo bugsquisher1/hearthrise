@@ -39,7 +39,7 @@ export const TALLY_TEXT = Object.freeze({
   /* A held task's entry: what she pays for it (her board's own line), and a done one's next step. */
   get: 'Reward: {gold} and {pick}',
   /* THE DAILY CACHE (1555-tally-daily-board.sql): a task whose ground pays its sealed cache today; one a hero a day */
-  get_cache: 'Reward: {gold}, {pick} and {cache}',
+  get_cache: 'Reward: {gold} and {pick}. Daily Cache: {cache}',
   cache_open: 'Daily Cache: Available',
   cache_claimed: 'Daily Cache: Claimed',
   cache_why: 'Only the first cache task you finish each day pays its cache.',

@@ -9,12 +9,13 @@
 //   sidegrade  a cut that trades with the worn piece: the player's call, never swept by a sale
 //   later      a higher tier the hero does not meet yet
 // A piece no hero has one for is either FOR ANOTHER WEIGHT (plain armor of a weight its finder does not wear, core/prize-fit.js offWeightFor:
-// every hero finds some, lane/hunt-drops 2026-12-20), which Sell spare gear leaves while it is of the finder's tier or over, so it waits for a
+// every hero finds some, lane/hunt-drops 2026-12-20), which Sell spare gear leaves while it is of the finder's item Level or over, so it waits for a
 // player who wears it, or it is SPARE:
 // the Back in town Sell spare gear row (bag-model.js spareSale, with the sidegrades, the later and the other-weight pieces kept out). Display only: every piece, count and number is the server's (the envelope's sections); the server judges the sale.
 // ════════════════════════════════════════════════════════════════════════
-import { judgePiece } from '../core/upgrade-pick.js';
+import { judgePiece, loadoutNeeds } from '../core/upgrade-pick.js';
 import { offWeightFor } from '../core/prize-fit.js';
+import { itemLevelOf } from '../core/hunt/danger.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
 import { ITEMS } from '../data/items.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
@@ -117,17 +118,20 @@ export function topLoot(heroes, loot, mates = [], self = '', at = null) {
   return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use, by, what, to }) => Object.assign({ it, n, use }, named ? { by, what } : to ? { what } : null, to ? { to } : null));
 }
 
-/* Another weight's armor worth its place in the bag: of the best armor tier `equipment` wears, or over. An older tier is nobody's find at that
-   hero's hunts, and every kind holds a bag space (the review, 2026-12-20: the bag filled with pieces no sale ever took). */
-const tierOf = (id) => Number((ITEMS[id] || {}).tier) || 0;
+/* Another weight's armor worth its place in the bag: of the best armor `equipment` wears, or over. An older piece is nobody's find at that
+   hero's hunts, and every kind holds a bag space (the review, 2026-12-20: the bag filled with pieces no sale ever took). BY ITEM LEVEL, never by
+   tier: the Shop's Banded pieces (30) share Iron's tier (20), so from Level 20 to 30 every Iron, Studded and Adept find stayed for good (played
+   2026-12-23: 57 of the four bags' 400 spaces, after every Sell press). Each piece by its BASE: a True cut reads 3 Levels over it, and one True
+   Mithril piece sold every plain Level 60 leather and cloth find (the safety review, 2026-12-23). */
+const levelOf = (id) => itemLevelOf(ITEMS[baseOfCut(id)]);
 export function offWeightKept(equipment, id) {
-  const worn = Object.values(equipment).filter((x) => (ITEMS[x] || {}).type === 'armor').map(tierOf);
-  return offWeightFor(equipment, id) && tierOf(id) >= Math.max(0, ...worn);
+  const worn = Object.values(equipment).filter((x) => (ITEMS[x] || {}).type === 'armor').map(levelOf);
+  return offWeightFor(equipment, id) && levelOf(id) >= Math.max(0, ...worn);
 }
 
 /**
  * SELL SPARE GEAR, the one rule the Shop's button and the end card's row both read: the outgrown gear (bag-model.js spareSale), never what
- * Equip upgrades would put on, a sidegrade or a piece the hero grows into, armor of another weight of the hero's tier or over, a Rare or a locked stack. One sale's plan.
+ * Equip upgrades would put on, a sidegrade or a piece the hero grows into, armor of another weight of the hero's item Level or over, a Rare or a locked stack. One sale's plan.
  * `heroes`: the account's open heroes, `cs` among them (a hood the mage would wear is no spare of the tank's: 2026-12-18): a piece any of them has a use for
  * stays. A hero the page does not have open is not read.
  */
@@ -135,12 +139,9 @@ export function spareOf(cs, bag, rules, shop, heroes) {
   return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted: wantedOf(cs, bag, heroes), isRare: isRareOnly });
 }
 
-/* What this hero's OTHER saved loadouts wear and the hero does not wear now (played 2026-12-23: the sale took Loadout 3's helm, and Equip Loadout
-   then refused the whole set). The loadout in use is the worn set, so a second copy of a worn piece is still spare. */
-function loadoutPieces(cs) {
-  const use = settingsOf(cs), worn = Object.values(equipmentOf(cs) || {});
-  return (presetsOf(cs) || []).filter((p) => !use || p.preset !== use.preset).flatMap((p) => Object.values(p.gear)).filter((id) => !worn.includes(id));
-}
+/* What this hero's saved loadouts wear and the hero does not wear now (played 2026-12-23: the sale took Loadout 3's helm, and Equip Loadout then refused
+   the whole set), by the rule the company's Start leaves them by (core/upgrade-pick.js loadoutNeeds). */
+const loadoutPieces = (cs) => Object.keys(loadoutNeeds(presetsOf(cs), (settingsOf(cs) || { discipline: null }).discipline, equipmentOf(cs)));
 
 /** The pieces of `bag` a hero of the company has a use for, a saved loadout's among them: what neither Sell spare gear nor the bag's Select outgrown takes. */
 export function wantedOf(cs, bag, heroes) {

@@ -39,7 +39,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1081-bench-cut-store-terms-catalogue is APPLIED history; 1255-new-grounds-store-terms-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford re-cut 40-52 and the staged
    items of Bellstone Cut, Hobb's Fell and the Saltings (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1248 and 1252, one file). */
 /* 1281-two-grounds-store-terms-catalogue is APPLIED history; 1297-six-grounds-store-terms-catalogue (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
-export const OUT_NAME = '1297-six-grounds-store-terms-catalogue.generated.sql';
+/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1297-six-grounds-store-terms-catalogue.generated.sql is history; 1605-early-levels-store-terms-catalogue (v0.3.39): the Sewer's price Level 12 to 7. */
+/* THE SECOND CHOICES (2026-12-23): 1605 ships before it; the Quickthorn Maze's and the Greenfire Smelter's price Levels, both grounds closed. A ground opened with no row here has no store depth. */
+export const OUT_NAME = '1720-closed-grounds-store-terms-catalogue.generated.sql';
 export const CARRIES = '1061-store-step-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* The steps every row's twin is pinned at: the bottom, the Levels the econ lane measured (46, 60, 63, 70), Muster's held band in the
@@ -50,7 +52,7 @@ async function load(root) {
   const q = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
   const [sb, kit, danger] = await Promise.all([imp('src/data/supply-basics.js'), imp('src/data/store-kit.js'), imp('src/data/danger.js')]);
-  return { BASIC_SUPPLIES: sb.BASIC_SUPPLIES, STORE_TERMS: sb.STORE_TERMS, storeUsePrice: sb.storeUsePrice, storePriceOf: kit.storePriceOf, DANGER_GROUNDS: danger.DANGER_GROUNDS, stepMax: danger.DANGER.stepMax };
+  return { BASIC_SUPPLIES: sb.BASIC_SUPPLIES, STORE_TERMS: sb.STORE_TERMS, storeUsePrice: sb.storeUsePrice, storePriceOf: kit.storePriceOf, DANGER_GROUNDS: danger.DANGER_GROUNDS, EVENT_GROUNDS: danger.EVENT_GROUNDS, stepMax: danger.DANGER.stepMax };
 }
 
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -87,7 +89,7 @@ export function rowsOf(data) {
   const pins = [];
   /* the pins are what supply-basics.js storeUsePrice answers, the one JS reader of a use's price (tests/store-step.mjs SS-PRICE holds every step) */
   for (const r of rows) for (const s of PIN_STEPS) pins.push({ id: r.id, s, price: data.storeUsePrice(r.id, s) });
-  return { rows, grounds, pins };
+  return { rows, grounds, pins, events: Object.keys(data.EVENT_GROUNDS || {}).sort() };
 }
 
 const sq = (s) => `'${String(s).replace(/'/g, "''")}'`;
@@ -196,7 +198,8 @@ begin
   if exists (select 1 from public.hr_hunt_basic_supplies q where not exists (select 1 from public.hr_store_terms t where t.basic_id = q.basic_id))
      or exists (select 1 from public.hr_store_terms t where not exists (select 1 from public.hr_hunt_basic_supplies q where q.basic_id = t.basic_id)) then
     raise exception 'VERIFY(a): hr_store_terms and hr_hunt_basic_supplies name different rows: regenerate both from src/data/supply-basics.js'; end if;
-  if exists (select 1 from public.hr_danger_grounds g where not exists (select 1 from public.hr_store_grounds s where s.hunt_id = g.hunt_id)) then
+  -- an event room (danger.js EVENT_GROUNDS) is priced at the hero's Level, as wage.js depthStep answers null there: it has no row here
+  if exists (select 1 from public.hr_danger_grounds g where g.hunt_id <> all (array[${r.events.map(sq).join(', ')}]::text[]) and not exists (select 1 from public.hr_store_grounds s where s.hunt_id = g.hunt_id)) then
     raise exception 'VERIFY(b): a Danger scale ground has no reference wage step (hr_store_grounds)'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated']) g(r)
               where has_table_privilege(g.r, 'public.hr_store_terms', 'select') or has_table_privilege(g.r, 'public.hr_store_grounds', 'select')
@@ -238,6 +241,7 @@ async function selftest() {
   plant('a price past a safe integer at the last step', ({ terms }) => { terms.salted_shark.terms.coef = 1e9; });
   plant('a store row that is no id', ({ rows }) => { rows[0].id = 'Salted Shrimp'; });
   const sql = buildSql(rowsOf(base));
+  if (!/g\.hunt_id <> all \(array\['mill_pond'\]/.test(sql)) bites.push('an event room is asked for a wage step');
   if (!/VERIFY\(d\)/.test(sql) || !/hr_store_price/.test(sql) || !/VERIFY\(b\)/.test(sql)) bites.push('the twin or the grounds are not checked');
   if (bites.length) { console.error('gen-store-prices --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
   console.log('gen-store-prices --selftest: 11 refusals bite, the twin and the grounds are checked');

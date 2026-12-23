@@ -67,7 +67,7 @@ import { trainingStopMs } from '../../../src/core/hunt/training.js';
 import { sessionModeOf } from '../../../src/data/session-modes.js';
 import { towerOf, towerMonsters, towerRoom } from '../../../src/core/hunt/tower.js';
 import { SERVER_ONLY_EVENTS } from '../../../src/core/hunt/events.js';
-import { looks, askLook, lookNotes, lightOf, checkFrom, HUNT_LOOK_PUT_SQL } from './hunt-look.js';
+import { looks, askLook, lookNotes, lightOf, checkFrom, storeOnce, withStore, HUNT_LOOK_PUT_SQL } from './hunt-look.js';
 import { dbCodeOf, dbRetryCode, dbSkewCode, dbDataCode, scrubText } from './edge-faults.js';
 
 /* A DEPLOY IN FLIGHT (2026-12-11-hunt-deploy-no-forfeit.sql). The read carries the server catalogue's
@@ -207,7 +207,7 @@ export const HUNT_SETTLE_MIN_MS = 15000;
 /* WHAT AN ASK AT `nowMs` GETS from an instance settled to `fromMs` (pure):
      'settle'  the window is owed past the floor, or something in it has come due: pay it
      'floor'   settled inside the floor: a viewed ask gets the start point, anyone else nothing
-     'look'    the same, asked `end`: the browser played a hunt's end, so the engine runs and saves only if one is there
+     'look'    the same, asked `end`: the browser played a hunt's end or a boss's death, so the engine runs and saves only if one is there
      'early'   settled to its own now already (a commit lands on the swing boundary PAST its instant, up to a swing ahead)
    A PENDING LEAVE OR CHANGE SETTLES EARLY ONLY ONCE ITS INSTANT HAS COME (QA pass 11, the stall). leave_at is fixed at the press, 4 to
    6 s ahead (1191-leave-one-hero.sql hr_hunt_close_at), and nothing of it can land before. Held back by no floor for that whole wait, every ask of every
@@ -222,13 +222,20 @@ export function askOf({ nowMs, fromMs, minMs, members, enabled, end }) {
 
 /* THE FLUSH (30-plan L12; 1052-settle-flush.sql). A viewed poll that says `confirm` (src/session/hunt-ask.js) runs the engine,
    answers the check and saves only when flushDue names a reason: the tick's 90 s flush, a cut window, a pending leave, an end, a
-   death, a Level, a rare drop or roll, a find, a prize, a Tower floor. The engine is deterministic from the last save, so the next
+   death, a Level, a rare drop or roll, a find, a prize, a Tower floor, a boss killed. The engine is deterministic from the last save, so the next
    save writes exactly the frames shown. The answer holds no number, loot or event (CLAUDE.md §6); purchases save first, and every
    lever counts from 1049's seed horizon. */
 export const HUNT_FLUSH_MS = 90000;
-/** Does a member's hunt end in this window? What a 'look' saves on, and nothing else. Pure. */
+/** Does a member's hunt end in this window? Pure. */
 export const endsIn = (out) => (out.members || []).some((p) => !!(p.hunt && p.hunt.ended));
 const SAVE_NOW_EVENTS = Object.freeze(['death', 'ended', 'level', 'rare_drop', 'rare_roll', 'floor']);
+/* A BOSS KILLED IS SAVED AT ONCE (Tyler 2026-12-23: Chief Coppercap's loot came at the flush, a minute on): loot is shown only once granted. */
+const bossKill = (ev, kindOf) => { const m = ev.type === 'kill' ? MONSTERS[kindOf(ev.t)] : null; return !!m && m.boss === true; };
+/** Must this world event be saved at once? `kindOf`: the monster a unit is. Pure. */
+export const savesNow = (ev, kindOf) => !!ev && (SAVE_NOW_EVENTS.includes(ev.type) || bossKill(ev, kindOf));
+const kindIn = (out) => (u) => ((out.units && out.units[u]) || [])[0];
+/** What a 'look' saves on, and nothing else: a hunt's end or a boss killed. Pure. */
+export const lookDue = (out) => endsIn(out) || (out.events || []).some((e) => !!e && bossKill(e, kindIn(out)));
 /** Why an unsaved confirm must save now (a reason), or null: it may answer the check alone. Pure. */
 export function flushDue(plan, out) {
   if (plan.pending) return 'pending';
@@ -248,8 +255,8 @@ function dueIn(out) {
     if (d.journal && d.journal.meta && d.journal.meta.prize) return 'prize';
     if (h.tower && Array.isArray(h.tower.floors) && h.tower.floors.length) return 'floor';
   }
-  const ev = (out.events || []).find((e) => e && SAVE_NOW_EVENTS.includes(e.type));
-  return ev ? ev.type : null;
+  const ev = (out.events || []).find((e) => savesNow(e, kindIn(out)));
+  return ev ? (ev.type === 'kill' ? 'boss' : ev.type) : null;
 }
 /* The unsaved confirm's answer: the check and the clock, and the caller's SAVED character (none when it holds that version whole). */
 async function confirmed(o, plan, out, peers) {
@@ -276,14 +283,13 @@ export const HUNT_MAX_DEGRADE = 3;
    (2027-02-04-tick-span.sql re-offers a session whose settle landed at the very next fire). Splitting a window
    moves no outcome: the engine is cut-invariant (tests/hunt-sessions-settle.mjs TICK-1 / BOTH-PATH / PARITY,
    tests/hunt-tick-shards.mjs OUTAGE).
-   WHY 2 MIN. Engine CPU grows with the simulated span and varies ~10x with the ground and the moment (measured
-   2026-10-28, Node, the real grounds: 0.3-1.4 ms per simulated second lightly loaded, 2.5-3.5 under load; the
-   optimization review's 4-hero p95 6.2). At 15 min one 4-hero instance cost 1-2.3 s, so after any tick outage past
-   ~4 min every 4-instance body ran over the edge's 2 s CPU limit and died on every retry: the backlog never
-   drained. 2 min clears a closed hunt's 90 s save (hr_tick_config.flush_seconds x fold_windows; 3 min when that
-   dial goes to 2, 1619-hunt-save-every-3-min.sql) and its worst slice (~0.75 s at 6.2 ms/s) fits beside HUNT_ENGINE_BUDGET_MS under the
-   limit; an edge slower than that bench is held by HUNT_RUN_CUT_MS. */
-export const HUNT_SETTLE_SPAN_MS = 2 * 60000;
+   WHY 3 MIN. Engine CPU grows with the simulated span and varies ~10x with the ground and the moment (measured
+   2026-10-28, Node, the real grounds: 0.3-1.4 ms per simulated second, 2.5-3.5 under load; a 4-hero p95 of 6.2). At 15 min one 4-hero instance cost 1-2.3 s, so after a tick outage every
+   4-instance body died on the edge's 2 s CPU limit, on every retry. 3 min clears a closed hunt's save at either
+   setting of hr_tick_config.fold_windows (90 s, or 3 min: 1619-hunt-save-every-3-min.sql); its worst slice (~1.1 s) is
+   held by HUNT_RUN_CUT_MS and THE WHOLE WORKER'S CPU, below. In the edge's own runtime (tools/beta-load.mjs --edge, 10
+   fours, cold workers): 708 ms of engine a 3 min save, the longest 1,027, against 561 a 90 s one. */
+export const HUNT_SETTLE_SPAN_MS = 3 * 60000;
 
 /* ONE ENGINE RUN ENDS HERE (2026-12-22). A run that has measured this much engine time stops at the swing it is on and what it played
    is saved; the rest stays owed like any slice's. The cut moves no outcome (the engine is cut-invariant, above), so a slow ground on a slow
@@ -294,7 +300,7 @@ export const HUNT_RUN_CUT_MS = 1000;
    is its CPU), shared by every settle of one tick body and fresh for each player door call. NO ENGINE RUN STARTS
    AT OR PAST IT — a body's next instance is deferred (left owed and leased; the roster puts the most-behind
    instance first in its next body), and a settle's retry or degrade step answers its last refusal instead — so a
-   request's engine CPU is at most this plus one slice: 0.8 s + ~0.75 s, under the edge's 2 s (EDGE_CPU_MS). A full
+   request's engine CPU is at most this plus one run (HUNT_RUN_CUT_MS), under the edge's 2 s (EDGE_CPU_MS). A full
    body at the steady window (4 x ~0.19 s at the 4-hero mean) runs whole. The first run of a request always starts.
    Pacing only: where a body stops never moves an outcome. */
 export const HUNT_ENGINE_BUDGET_MS = 800;
@@ -309,7 +315,7 @@ const perfNow = () => (globalThis.performance && typeof globalThis.performance.n
    one meter a worker, kept by index.ts (countWorkerCpu; none in a test or a bench that does not ask): WORKER_BOOT_MS, then every engine run
    and WORKER_RUN_MS of the reads and writes around it. A run is cut at the room left, and a tick's settle that finds less than
    HUNT_RUN_MIN_MS is deferred (cpu_worker): owed, its lease freed, taken by the next fire in another worker. A page's poll there
-   answers the hunt as it stands (eight pages far behind in one worker stopped it at 2,247 ms, the same review); a verb's own settle always runs.
+   saves nothing and answers its hero's version (eight pages far behind in one worker stopped it at 2,247 ms, the same review); a verb's own settle always runs.
    A worker handed a NEW call WORKER_RELEASE_MS after it first refused some was not retired, so it stands under WORKER_RETIRES_MS, not at
    zero: the meter goes there (at WORKER_BOOT_MS one at 950 was let run 1,550 more and stopped with 11 saves; the v0.3.38 safety review,
    on the edge's own runtime). A call already running says nothing of that and releases nothing. Pacing only, like the budget: where a run stops never moves an outcome. */
@@ -370,13 +376,14 @@ export function retryableSettle(v) {
    whole envelope, and the caller's envelope is no longer a term here: see HUNT_STATE_SQL.
    ONE READ A SETTLE (the 11-19 server audit row 10 = arch audit item 10): every member's perk stack is a term of
    this statement too (`perks`: hr_perks_of by `user:slot`, the same function tick-reads.js calls), not a statement
-   a member. `r` is materialized: inlined, each r.inst ran the party read (per-player-cost party_reads_a_settle). */
+   a member. `r` is materialized: inlined, each r.inst ran the party read (per-player-cost party_reads_a_settle).
+   `inst` leaves the database through STORE_ONCE (hunt-look.js): the store's price list once, not once a member. */
 export const HUNT_READ_SQL = `
   with g as (select case when $3::text is null then true
                          else public.hr_rate_gate($1::uuid, $2::int, $3::text) end as allowed),
        r as materialized (select g.allowed, case when g.allowed then public.hr_hunt_instance_read($1::uuid, $2::int) end as inst from g)
   select r.allowed                                                                  as allowed,
-         r.inst                                                                     as inst,
+         ${storeOnce('r.inst')} as inst,
          now()                                                                      as now,
          (select jsonb_object_agg((m->>'user') || ':' || (m->>'slot'), public.hr_perks_of((m->>'user')::uuid, (m->>'slot')::int))
             from jsonb_array_elements(case when jsonb_typeof(r.inst->'members') = 'array'
@@ -431,11 +438,22 @@ function envReader(o) {
 export const HUNT_APPLY_SQL = `
   select public.hr_hunt_apply_instance($1::uuid, $2::bigint, $3::text::jsonb, $4::text::jsonb,
                                        $5::uuid, $6::int) as res`;
+/* ...the world tick's commit, whose answer nobody shows: of each member only who it was and whether its hunt ended (paidAnswer), not its
+   session, report and row (9 KB of the 58 a closed save took off the database, 2026-12-23). A refusal answers whole. */
+export const HUNT_APPLY_TICK_SQL = `
+  with a as materialized (select public.hr_hunt_apply_instance($1::uuid, $2::bigint, $3::text::jsonb, $4::text::jsonb,
+                                                               $5::uuid, $6::int) as res)
+  select case when a.res->>'ok' = 'true' and jsonb_typeof(a.res->'members') = 'array'
+              then a.res || jsonb_build_object('members', (select jsonb_agg(jsonb_build_object('user', m.v->'user', 'slot', m.v->'slot',
+                     'hunt_settle', jsonb_build_object('ended', m.v->'hunt_settle'->'ended')) order by m.n) from jsonb_array_elements(a.res->'members') with ordinality m(v, n)))
+              else a.res end as res from a`;
 /* ...a viewed ask's commit: the apply first (materialized), then the mark of the viewer ($7, $8) once it landed */
 export const HUNT_APPLY_WATCHED_SQL = `
   with a as materialized (select public.hr_hunt_apply_instance($1::uuid, $2::bigint, $3::text::jsonb, $4::text::jsonb,
                                                                $5::uuid, $6::int) as res)
   select a.res as res, case when a.res->>'ok' = 'true' then public.hr_hunt_watch_note($7::uuid, $8::int) end as watched from a`;
+/** Every statement a save commits with (the tests tell a commit by them). */
+export const HUNT_APPLIES = Object.freeze([HUNT_APPLY_SQL, HUNT_APPLY_TICK_SQL, HUNT_APPLY_WATCHED_SQL]);
 
 /* "Is a hunt open?" — the cheap read the accrue and collect paths make so the
    old pricing never runs for a hunter. 42883 (no such function) reads "no". */
@@ -526,7 +544,7 @@ export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._
  * @param o.live      a viewed ask: its read marks what the player watched (HUNT_READ_WATCHED_SQL; `o.watch: false`: not again)
  * @param o.poll      a page's own 16 s poll, not a verb: in a worker with no CPU left it answers the hunt as it stands
  * @param o.confirm   a viewed hunt's poll whose browser runs a prediction: save only when flushDue says so (HUNT_FLUSH_MS)
- * @param o.end       its browser played a hunt's end: inside the floor, look for it (askOf 'look')
+ * @param o.end       its browser played a hunt's end or a boss's death: inside the floor, look for it (askOf 'look', lookDue)
  * @param o.minWindowMs  the floor below which nothing is settled
  * @param o.grounds   test seam: { [huntId]: { ground, grid } } instead of huntGroundOf
  * @param o.atMs     test seam: end the window here instead of at the server's now
@@ -714,9 +732,12 @@ async function settlePlan(o, mode, budget, plan) {
     if (degraded > 0 && budgetSpent(budget)) return pending;
     /* the worker filled while this settle read its hunt (another call's run): the tick's is deferred, tick.js frees its lease */
     if (mode === 'tick' && !degraded && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };
-    /* and a page's poll reads its hunt as it stands: its next poll, or the tick, saves it. A verb's own settle still runs (THE WHOLE WORKER'S CPU). */
+    /* and a page's poll is told its hero's version and no more: its next poll, or the tick, saves the hunt. The page reads the character itself
+       when that version is newer than its own (character-session.js _helloOnce) and drops one sent here, which was the largest share of the
+       database's time with 140 hunts open (2026-12-23). A verb's own settle still runs (THE WHOLE WORKER'S CPU). */
     if (o.poll === true && !degraded && workerFull(budget)) {
-      return { outcome: 'nothing', reason: 'cpu_worker', status: 200, body: { ok: true, settled: false, reason: 'cpu_worker', ...(await envOf()) } };
+      return { outcome: 'nothing', reason: 'cpu_worker', status: 200,
+        body: { ok: true, settled: false, reason: 'cpu_worker', version: plan.version, now: new Date(plan.nowMs).toISOString() } };
     }
     let p = ahead && ahead.p;
     let thrown = null;
@@ -753,8 +774,8 @@ async function settlePlan(o, mode, budget, plan) {
       return { outcome: 'nothing', reason: String(p.out.reason || 'nothing'), status: 200,
         body: { ok: true, settled: false, reason: String(p.out.reason || 'nothing'), ...(await envOf()) } };
     }
-    /* A LOOK inside the floor that found no end writes nothing: the check, as a confirm's. */
-    if (plan.look && !endsIn(p.out)) return confirmed(o, plan, p.out, peers);
+    /* A LOOK inside the floor that found no end and no boss killed writes nothing: the check, as a confirm's. */
+    if (plan.look && !lookDue(p.out)) return confirmed(o, plan, p.out, peers);
     /* THE FLUSH: a viewed hunt's confirm that nothing makes due answers the check and saves nothing (flushDue). */
     if (o.confirm === true && mode === 'settle' && !degraded && flushDue(plan, p.out) === null) {
       return confirmed(o, plan, p.out, peers);
@@ -765,7 +786,7 @@ async function settlePlan(o, mode, budget, plan) {
     let res;
     try {
       res = await commitHuntSettle(o.exec, { ...p.commit, project: projected ? { user, slot } : null,
-        watch: mode === 'settle' && o.live === true ? { user, slot } : null });
+        watch: mode === 'settle' && o.live === true ? { user, slot } : null, tick: mode === 'tick' });
     } catch (e) {
       /* THE COMMIT FAILED (its statement rolled back whole). A transient error or deploy skew stops here (faultOf: a clean
          retry, never counted). A value the database refused (class 22, 23: an overflow, a constraint) is the answer at once: a
@@ -847,11 +868,11 @@ async function lookAnswer(o, k) {
 async function lookAhead(o, plan, budget, peers) {
   const saveAt = Math.min(plan.fromMs + HUNT_FLUSH_MS, plan.stopMs);
   if (plan.pending || plan.look || typeof plan.inst.world !== 'string' || !(plan.toMs === plan.endMs && plan.endMs < saveAt)) return null;
-  if (runCutMs(budget) < HUNT_RUN_CUT_MS) return null;   // its run is never cut, so it wants a worker with a whole run's room
-  const notes = lookNotes(SAVE_NOW_EVENTS, plan.endMs);
+  if (workerFull(budget)) return null;
+  const notes = lookNotes(savesNow, plan.endMs);
   let p = null;
   try {
-    p = await proposeHuntSettle(plan, saveAt, 0, budget.clock, notes.onSwing, budget.swingClock, undefined, budget.worker);
+    p = await proposeHuntSettle(plan, saveAt, 0, budget.clock, notes.onSwing, budget.swingClock, runCutMs(budget), budget.worker);
   } catch (e) {
     charge(budget, engineMsOf(e));
     return null;   // the ordinary settle meets the throw at its own, shorter window
@@ -861,10 +882,14 @@ async function lookAhead(o, plan, budget, peers) {
   if (!p.out.accrued || p.out.faults || (dueIn(p.out) !== null && !notes.due())) return null;
   const last = notes.steps[notes.steps.length - 1];
   if (!last || last[0] < plan.endMs) return notes.due() ? { p } : null;
+  /* A RUN CUT AT THE ROOM ITS WORKER HAD LEFT (2026-12-23) is kept like any other, for the shorter time it reaches: its save lands then. With
+     16 pages on one engine two of three checks met a worker past its first run, and each replayed the fight from its last save on a read of its
+     own. One that ends before the next check is not worth a save of its own: it answers this ask and the next looks ahead again. */
+  const keep = notes.due() || p.out.settledTo >= saveAt || last[0] - plan.endMs >= LOOK_SLACK_MS;
   const light = lightOf(plan.inst, notes.steps, huntCheckOf(plan.inst, p.out, peers), peers);
   if (!light) return null;
   const answer = JSON.stringify({ ...shownOf(o, p.out), fromMs: plan.fromMs, toMs: p.out.settledTo });
-  try {
+  if (keep) try {
     await o.exec(HUNT_LOOK_PUT_SQL, [plan.inst.id, p.commit.worldSwingFrom, plan.sig, plan.digest, last[0], JSON.stringify(light),
       JSON.stringify({ settle: p.commit.settle, members: p.commit.members }), answer]);
   } catch (e) {
@@ -909,6 +934,7 @@ export async function readHuntSettle(o, mode, got = null) {
   if (!mine.state || mine.state.ok !== true) {
     return { answer: { outcome: 'none', reason: 'no_character', ...refusal(409, (mine.state && mine.state.error) || 'no_character') } };
   }
+  withStore(r.members);
   const inst = r.instance;
   if (worldShapePending(inst.world_shape)) {
     return { answer: { outcome: 'nothing', reason: 'world_shape_pending', status: 200,
@@ -1009,7 +1035,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
     /* PERSONAL LOOT (1076-personal-loot.sql): the instance's own rule, frozen by the server when its hunt began (hunt_instances.personal_loot
        through the read); each hero that took part in a kill rolls its own drops (src/core/hunt-rewards.js payPersonal). Never a client value */
     ...(inst.personal_loot === true ? { personalLoot: true } : {}),
-    ...(onSwing ? { onSwing } : { stopRun: () => swingClock() - s0 >= cutMs }),
+    ...(onSwing ? { onSwing: (at) => onSwing(at) || swingClock() - s0 >= cutMs } : { stopRun: () => swingClock() - s0 >= cutMs }),
   }));
   if (!out.accrued) return { out, commit: null, engineMs };
   const payload = [];
@@ -1181,7 +1207,7 @@ export async function commitHuntSettle(exec, c) {
       JSON.stringify(c.members), c.project ? c.project.user : null, c.project ? c.project.slot : null];
     /* `c.watch` ({ user, slot }): a viewed ask's commit, which marks what it answers with (HUNT_APPLY_WATCHED_SQL) */
     const [r] = await (c.watch ? orPlain(exec, HUNT_APPLY_WATCHED_SQL, HUNT_APPLY_SQL, [...args, c.watch.user, c.watch.slot], args)
-      : exec(HUNT_APPLY_SQL, args));
+      : exec(c.tick && !c.project ? HUNT_APPLY_TICK_SQL : HUNT_APPLY_SQL, args));
     return r && r.res;
   } catch (e) {
     if (String((e && e.code) ?? '') !== 'HR000') throw e;

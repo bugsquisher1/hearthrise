@@ -339,7 +339,7 @@ export const WORLD = [
     ev: 'MEASURED (the Steady four at Level 60 held 589.5 +- 14, 2 seeds x 6 h)' }),
   /* (lane/monster-roles-ford-wings, 2026-11-23) two bridges a formula ground can need beside its band */
   L('danger.formula-step', 'monster-stats', 'exception-intentional', 'Where a formula ground\'s reference monsters stand', {
-    at: [at(DZ, 'formulaStep: 520', { count: 27 })],
+    at: [at(DZ, 'formulaStep: 520', { count: 29 })],
     rows: rows('the event room (EVENT_GROUNDS, the Mill Pond at 200) and the scale grounds whose measured reference company holds off the formula\'s anchor (the Catacomb wings; Muster Barrows, the Thicket, the Mill Cellar, the Glade, the Warrens, the Slake, the Pyre Field, Krell\'s Hold, Wickstead, the Sewer, Carter\'s Rest, the Ox Road and Wyvern Roost, whose anchors are chosen: lane/scale-early-grounds, lane/scale-grounds-2, lane/scale-grounds-sweep; the staged Bellstone Cut, Hobb\'s Fell and the Saltings, and the open Icehouse and Ash Gardens, cut by tools/new-ground.mjs, 2026-12-13/16)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
     def: 'a formula ground\'s monsters are written at a gap of 0 for the formula\'s reference company here, and its pull is sized from here (src/core/hunt/danger.js formulaStepOf, read by monster-formula.js and formulaBasePull); absent, the row\'s refStep. refStep stays the pay\'s reference, cut by the band rule where the MEASURED reference company holds: held at one step, a ground whose company holds far off the anchor paid every stance under the pay floor',
     range: 'a whole step inside the scale (tools/gen-danger.mjs refuses one off it). A bridge like refStep: it goes when bands, monsters and pay are all in absolute steps (27 stage 6)',
@@ -407,8 +407,8 @@ export const WORLD = [
     def: 'a hero of a role in CLOSE.slipsAlone with no other living hero on its side is never held by a role that pins (src/core/hunt/monster-roles.js closeHolds, read by roles.js rangedPos): it walks clear of a brute as of a stalker; in a party it is held as before',
     range: 'a list of hero roles that fight from range (HUNT_ROLES melee false; tests/hunt-core/monster-roles.mjs data). Content the designer owns: [] is the close for every lone hero, adding mage freed the lone mage past the four it should trail (C-6, C-7)',
     touches: 'a lone ranged hero\'s food and its hold on a pinning ground; a frontless party and every fronted four play the same', out: [...SURVIVE, ...GOLD], f: ['C-TIER'],
-    tests: [['tests/lone-ranged.mjs', 'LR-1, LR-2'], ['tests/hunt-core/monster-roles.mjs', 'close, play']], testReads: ['CLOSE'],
-    perturb: NP('not-in-runs', 'played by tests/lone-ranged.mjs and supply-bands.mjs on a scratch copy of the row; no matrix run plans a stance'),
+    tests: [['tests/hunt-core/monster-roles.mjs', 'close, play']], testReads: ['CLOSE'],
+    perturb: NP('not-in-runs', 'played by supply-bands.mjs on a scratch copy of the row; no matrix run plans a stance'),
     ev: 'MEASURED (lane/lone-ranged, supply-bands.mjs and tests/party-pay.mjs, 2 seeds x 1 h: a lone bow\'s food 0.12 to 0.46 of its pay held, 0.04 to 0.17 slipping; party-pay alone/four inside 0.46 to 0.81 either way)' }),
   /* MONSTERS FROM THE FORMULA (lane/monster-formula; 04 section 6): on a ground whose switch is on, a monster is its role and the step */
   L('mf.role-dials', 'monster-stats', 'archetype', 'Role power dials (armor, seconds to kill, pressure, wind-up share and size)', {

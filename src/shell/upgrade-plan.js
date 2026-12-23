@@ -124,7 +124,7 @@ function defGains(before, after, cost) {
    weight may: weightFits; it never loses a resistance, and a bane or a perk is no armor piece's), so the line never calls a trade a plain gain. */
 export function gainsOf(before, after, cost = false) {
   const style = t('shop.style_' + (STYLES.includes(after.style) ? after.style : 'melee'));
-  const label = { acc: t('shell.accuracy', { style }), dmg: t('shell.damage', { style }), def: t('shell.defense'), steady: t('shell.damage_taken_2'), crit: t('shell.critical_chance_2'), hp: t('shell.health_word'), mana: t('shell.mana_word') };
+  const label = { acc: t('shell.accuracy', { style }), dmg: t('shell.damage', { style }), def: t('shell.defense'), steady: t('shell.damage_taken_2'), might: t('shell.damage_healing_2'), crit: t('shell.critical_chance_2'), hp: t('shell.health_word'), mana: t('shell.mana_word') };
   /* the new interface reads a trade under Item Details' own names, armor of every weight as one Defense (review 2026-12-23 H173: "+9 Melee Accuracy,
      −9 Heavy Armor" in the Hunt Report, "Attack +9, Defense −9" on the same piece's own page) */
   const [acc, dmg] = STYLE_KEYS[after.style] || STYLE_KEYS.melee, own = ironStat('defB');
@@ -138,7 +138,7 @@ export function gainsOf(before, after, cost = false) {
     if (d < EPS) continue;
     /* less damage taken reads with a minus, so a cost there reads with a plus */
     const sign = (k === 'steady') === cost ? '+' : MINUS;
-    out.push({ label: label[k], text: sign + (k === 'steady' ? dec(d / 10) + '%' : k === 'crit' ? dec(Math.round(d * 1000) / 10) + '%' : Math.round(d)) + ' ' + label[k] });
+    out.push({ label: label[k], text: sign + (k === 'steady' || k === 'might' ? dec(d / 10) + '%' : k === 'crit' ? dec(Math.round(d * 1000) / 10) + '%' : Math.round(d)) + ' ' + label[k] });
   }
   if (cost) return out;
   /* a perk gained or raised, by the name the piece and the tooltip give it (upgradeWords drops it when the piece's name says it) */

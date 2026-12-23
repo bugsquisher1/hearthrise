@@ -51,7 +51,7 @@ import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED }
 import { bootAnswer } from './_boot-answer.mjs';
 
 const src = (p) => import(pathToFileURL(join(ROOT, p)).href);
-const { MONSTERS } = await src('src/data/monsters.js');
+const { MONSTERS, shownLevelOf } = await src('src/data/monsters.js');
 const { ITEMS } = await src('src/data/items.js');
 const { OPEN_GROUNDS } = await src('src/data/hunt-grounds.js');
 const { HUNT_INDEX } = await src('src/data/hunts.js');
@@ -98,7 +98,7 @@ function expected(id, hunt) {
     { pct: row.elements[e] > 0 ? row.elements[e] : heldMorePct(-row.elements[e] * 10), element: t('monster.el_' + e) }));
   return {
     name: row.name,
-    kind: t(row.boss ? 'monster.kind_boss' : 'monster.kind', { family: row.className, level: row.level }),
+    kind: t(row.boss ? 'monster.kind_boss' : 'monster.kind', { family: row.className, level: shownLevelOf(row) }),
     depth: '1 of ' + DEPTHS,
     casts: (fights.spells || []).map((s) => nameOf(s)).join(', ') || null,
     hp: whole(fights.hp),
@@ -369,12 +369,12 @@ const MUTANTS = [
   ['the depth\'s Health is left out', 'src/shell/ground-fight.js', 'dial = row ? dangerDial(g, a.step, a.size) : null;', 'dial = row ? { ...dangerDial(g, a.step, a.size), hpPm: 1100 } : null;'],
   ['a weakness says the old formula\'s 20%', 'src/shell/monster-facts.js', 'const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);', 'const more = (pct) => pct;'],
   ['the ground\'s own drops are left off the page', 'src/shell/monster-facts.js', '((rowsOn(g)[id] || row).drops || [])', '(row.drops || [])'],
-  ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size })', '({ step: depthAt(cs, hunt), size })'],
+  ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size, findMult: finds[hunt] })', '({ step: depthAt(cs, hunt), size, findMult: finds[hunt] })'],
   ['a drop\'s chance is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '      chance: effectiveDropChance(d, mods),', '      chance: effectiveDropChance(d, mods) * 0.55,'],
   ['a drop\'s chance forgets the monster\'s own drop bonus', 'src/shell/ground-fight.js', 'dropMult: weaknessInfo(MONSTERS[monster], null).dropMult, share', 'share'],
   ['a boss says who should hunt him again', 'src/shell/windows/monster.js', '<small class="mf-home-how"></small></li>', '<small class="mf-home-how"></small><small class="mf-home-party">Recommended: 2+ players</small></li>'],
   ['the page writes Health where the Level XP goes', 'src/shell/windows/monster.js', "  set('xp', whole(f.xp));", "  set('xp', whole(f.hp));"],
-  ['a use is plain words, never a link', 'src/shell/windows/monster.js', "      patchParts(li.querySelector('.mf-drop-use'), placesParts(d.uses));", "      text(li.querySelector('.mf-drop-use'), d.uses.map((u) => u.words).join('. ') + '.');"],
+  ['a use is plain words, never a link', 'src/shell/windows/monster.js', "      patchPlaces(li.querySelector('.mf-drop-use'), d.uses);", "      text(li.querySelector('.mf-drop-use'), d.uses.map((u) => u.words).join('. ') + '.');"],
   ['a creature on a hunt\'s page opens nothing', 'src/shell/windows/hunt-detail.js', "esc(m.id) + '\"' + gotoAttr(factsTarget(m.id, hunt)) + '><span", "esc(m.id) + '\"><span"],
   ['a creature\'s link forgets the ground it stands on', 'src/shell/windows/hunt-detail.js', 'gotoAttr(factsTarget(m.id, hunt))', 'gotoAttr(factsTarget(m.id))'],
   ['the page grows its Tier row back', 'src/shell/windows/monster.js', " + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')", " + fact('tier', 'monster.hp') + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')"],

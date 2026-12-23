@@ -46,6 +46,8 @@ export const kits = (o = {}) => (e) => {
     e.hunt_presets[2].pieces = { ...RARES };
     e.pieces = { sell_left: 5, give_left: 0, pieces: [rare('boots', 'leather_boots', { worn: o.away ? { slot: 2, equip_slot: 'boots' } : null }), rare('ring1', 'copper_ring', { stored: true }), rare('cape', 'traveler_cape', { escrow: o.away ? 'market' : null })] };
   }
+  /* a Rare ring found after every loadout was saved with the plain one */
+  if (o.rare) e.pieces = { sell_left: 20, give_left: 3, pieces: [{ id: 'aaaaaaaa-0000-4000-8000-0000000001c1', base: JEWELS.ring1, slot: 'ring', rarity: 'rare', traits: [{ id: 'file_breaker', rank: 1 }], il: 10, worn: { slot: 0, equip_slot: 'ring1' }, escrow: null, sell: 100 }] };
   if (o.healer) e.hunt_presets.push(row(3, 'Vespers', clone(KITS.staff), 'restoration', false));
   if (o.long) { e.name = 'Wolframbartholomewed'; if (o.long === 'bare') { e.equipment = { weapon: 'practice_bow' }; Object.assign(e.inventory, spare(e.equipment)); delete e.inventory.bronze_arrows; } }   // a name of twenty letters, and a bow with nothing to shoot
   e.hunt_settings = Object.assign(setOf(e, 0, o.long === 'bare' ? 'ranged' : 'dual_axe', o.long === 'bare' ? 'ranger' : 'melee_dps'), { presets: o.none ? [{ preset: 0, name: 'Setup 1' }] : e.hunt_presets.map((p) => ({ preset: p.preset, name: p.name })) });
@@ -83,8 +85,10 @@ export function serve(s) {
       return list();
     },
     hr_action_set_options: (b) => {
-      const e = s.env, now = b.p_preset === e.hunt_settings.preset ? e.hunt_settings : setFor(b.p_preset), { slots, ...rules } = b.p_opts;
-      Object.assign(now, rules, { slots: Array.from({ length: 20 }, (_, i) => (slots[i] ? { usable: true, count: BAG[slots[i].action.id], ...slots[i] } : { empty: true })) });
+      const e = s.env, { slots, ...rules } = b.p_opts;   // one row: the settings project it for the one in use, the read answers it for any
+      for (const now of [b.p_preset === e.hunt_settings.preset ? e.hunt_settings : null, at(b.p_preset) ? setFor(b.p_preset) : null]) {
+        if (now) Object.assign(now, rules, { slots: Array.from({ length: 20 }, (_, i) => (slots[i] ? { usable: true, count: BAG[slots[i].action.id], ...slots[i] } : { empty: true })) });
+      }
       return { ok: true };
     },
     hr_hunt_restock: () => ({ ok: true }),

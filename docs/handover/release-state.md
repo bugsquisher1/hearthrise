@@ -51,6 +51,10 @@ After the ship:
 5. Check `query_logs` for 5xx and Postgres errors.
 6. Start a main sweep (see memory release-gate-sweep).
 
+### Standing release steps (2026-12-23, from v0.3.39)
+- **Freeze on the release branch itself.** The frozen commit is `release/vX.Y.Z` with the version bump, the build-info date and the CHANGELOG entry already in it, so ONE push run judges the exact commit that ships. v0.3.38 froze on the set, ran a full dispatch there, then needed a second full run on the release commit of the same tree.
+- **Start a main sweep right after every ship** (`gh api -X POST repos/bugsquisher1/hearthrise/actions/workflows/smoke.yml/dispatches -f ref=main`). The next release's Nightly gate then already covers its base, instead of a sweep and a release run sharing the runners on ship night.
+
 ## v0.3.36 intake (none of it is merged yet)
 Build it on release/v0.3.35 once that ships, or on its head if it doesn't.
 

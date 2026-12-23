@@ -7,6 +7,7 @@
 // The loop stops with its canvas: a closed window, a skip or the next chest leaves nothing running.
 // ════════════════════════════════════════════════════════════════════════
 import { TOWER_ART } from '../../../data/tower-art.js';
+import { wholePx } from '../../../render/device-px.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { icon } from './chest-view.js';
 
@@ -121,7 +122,7 @@ export function playChest(host, o) {
   const doc = host.ownerDocument, view = doc.defaultView;
   host.innerHTML = '<canvas aria-hidden="true"></canvas><div class="ic-say' + (o.says.cold ? ' is-cold' : '') + '" role="status" aria-live="polite"></div>' + (o.seat ? '<div class="ic-seat">' + esc(o.seat) + '</div>' : '')
     + INKS.map((n) => '<i class="ic-ink" data-ink="' + n + '" data-metal="' + esc(o.metal) + '"></i>').join('');
-  const canvas = host.querySelector('canvas'), zoom = zoomOf(host.clientHeight), w = Math.ceil(host.clientWidth / zoom), h = Math.ceil(host.clientHeight / zoom), floor = h - (h >= TALL ? 26 : 8);
+  const canvas = host.querySelector('canvas'), zoom = wholePx(view, zoomOf(host.clientHeight)), w = Math.ceil(host.clientWidth / zoom), h = Math.ceil(host.clientHeight / zoom), floor = h - (h >= TALL ? 26 : 8);
   canvas.width = w; canvas.height = h; canvas.style.width = w * zoom + 'px'; canvas.style.height = h * zoom + 'px';
   const x = canvas.getContext('2d'), /** @type {Record<string, string>} */ ink = {};
   for (const n of INKS) ink[n] = view.getComputedStyle(host.querySelector('.ic-ink[data-ink="' + n + '"]')).color;

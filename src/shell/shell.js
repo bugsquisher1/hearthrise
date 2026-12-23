@@ -406,7 +406,7 @@ export function mountShell(root, o) {
     const side = (r) => (r.left + r.width / 2 - b.left < b.width / 2 ? 'tl' : 'tr');
     const shown = (el) => { const r = el && el.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
     const bar = worldHud.querySelector('[data-hs-widget="hunt-topbar"]');
-    const card = bar && (phoneMq.matches || bar.matches('.is-coach-docked:not(.is-coach-tight)')) ? shown(bar.querySelector(':scope > .hs-pointer:not(.is-min)')) : null;   // a tip's 260 px past the Party panel's 250 moves nothing: windows fold it, and the World hopped (HS-26)
+    const card = bar && (phoneMq.matches || bar.matches('.is-coach-docked:not(.is-coach-tight, .is-coach-waiting)')) ? shown(bar.querySelector(':scope > .hs-pointer:not(.is-min)')) : null;   // a tip's 260 px past the Party panel's 250 moves nothing: windows fold it, and the World hopped (HS-26); one waiting unseen for room (iron-tip.js) covers nothing
     if (card && (phoneMq.matches || card.right - b.left > hudInsetOf(widgets, box).left + 12)) widgets.push({ anchor: side(card), rect: rel(card) });
     const alert = alertToo && fightOn(opts) && (phoneMq.matches || onSpot()) ? shown(screenHud.querySelector('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) .hw-alert-list')) : null;
     if (alert) {
@@ -482,8 +482,7 @@ export function mountShell(root, o) {
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();
     /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; then the party's away seat (town-poll.js). */
-    for (const p of ctx.peers()) { settleDoneJob(p); landDoneTries(ctx.account, p); }
-    if (ctx.character) settleAwaySeat(ctx.character);
+    for (const p of ctx.peers()) { settleDoneJob(p); landDoneTries(ctx.account, p); if (p === ctx.character || ironNow) settleAwaySeat(p, p !== ctx.character); }
     if (ctx.character && (uiIron(doc) || !ironSeen(doc))) (uiIron(doc) ? chooseByHand : openWaiting)(ctx.account, ctx.character);   // Rares open by hand where a seal is drawn (1510)
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];

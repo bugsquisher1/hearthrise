@@ -91,6 +91,8 @@
 //   LV-33 EVERY BROWSER COMPUTES THE SERVER'S WORLD: no engine file reads a Math function the spec leaves to each JS engine.
 //   LV-44 A HUNT'S END ON SCREEN IS ASKED THEN (QA pass 12): with its last blow (a death, the party home) or at its boundary (stamina), one
 //         ask that says `end`; short of it again, settled past it the end was a mate's or it is none and the prediction starts again.
+//         LV-44b: A BOSS'S DEATH ON SCREEN IS SAVED THEN (Tyler 2026-12-23: Coppercap's loot came a minute late): the poll comes within a second of
+//         the kill the canvas plays, a confirm past the floor and `end` inside it, once a kill, and nothing is asked after the save.
 //   LV-43 THE HUD PLAYS WITH THE CANVAS FROM THE FIRST BLOW (QA pass 11 B, 7 of 7): a hunt entered from town names no unit, mana or pose until
 //         its first save, up to 90 s away: HP, mana, food, its slot, the cooldown's unit, the party rows, the analyzer's supplies and a room's
 //         boss bar (LV-43b) read what the screen plays from the first blow; with the browser closed the server holds the same mana and bag.
@@ -222,7 +224,12 @@ function envFor(nowMs, enteredMs, heroes, fromMs) {
      clock       the main-thread clock a live catch-up slice is measured on (LV-29; default performance.now)
      leaving     { at, leaveAt } (server ms): the second member presses Leave at `at` and goes at `leaveAt` (hr_hunt_leave)
      fresh       a party-mate's save lands just before this session is handed a start point, so it names the world of that instant
-     gate        another rule for what an ask gets than the edge's askOf (LV-39's control) */
+     gate        another rule for what an ask gets than the edge's askOf (LV-39's control)
+     confirms    a `confirm` or `end` ask is answered by the edge's own rules (hunt-settle.js flushDue, lookDue): checked unless something in it must
+                 be saved (LV-44b); off, every ask past the floor saves
+     asks        (body, serverMs) => void: every hr-accrue ask as it is sent (LV-44b)
+     mate        (serverMs) => true: another member's client saves the instance now (LV-44b)
+     lost        (serverMs) => true: an ask sent now is lost, nothing saved (LV-44b) */
 /* The hunt section's pose of the instance's stored world (hr_state_of hunt.pose: its units at the last commit). */
 function poseOf(LM, inst) {
   const w = LM.WS.decodeStored(JSON.parse(inst.world));
@@ -254,22 +261,28 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
   const server = {
     /* `rpc` (name, args) => answer or undefined: an intent the test answers itself (LV-14), else a read */
     rpc: async (name, args) => (o.rpc && o.rpc(name, args)) || { ok: true, body: env() },
-    accrue: async () => { const n = asked++; const a = o.seedless && o.seedless(n) ? { ok: true, body: Object.assign(env(), { accrued: false, settled: false, reason: 'replayed' }) } : answer();
+    accrue: async (ask) => { const n = asked++; if (o.asks) o.asks(ask, clock.t + OFF);
+      if (o.lost && o.lost(clock.t + OFF)) return wait({ ok: false, status: 0, body: null });
+      const a = o.seedless && o.seedless(n) ? { ok: true, body: Object.assign(env(), { accrued: false, settled: false, reason: 'replayed' }) } : answer(ask);
       if (o.tamper) o.tamper(a.body);
       return wait(a); },
     stale: () => { if (o.onStale) o.onStale(); },
   };
   let asked = 0;
-  const answer = () => {
+  const answer = (ask) => {
     {
       const s = clock.t + OFF;
       const start = (reason) => ({ ok: true, body: Object.assign(env(), { accrued: false, settled: false, reason, hunt_live: clone(srv.live(viewer)) }) });
       /* what the edge does with an ask now is the edge's own rule (hunt-settle.js askOf); `gate` plays another (LV-39's control) */
       const leave = o.leaving && s >= o.leaving.at ? o.leaving.leaveAt : null;
-      const gate = (o.gate || LM.HS.askOf)({ nowMs: s, fromMs: s <= srv.inst.settled_to_ms ? srv.inst.settled_to_ms : lastCommit, minMs: LM.HS.HUNT_SETTLE_MIN_MS, enabled: true, members: [{ session: { leave_at_ms: leave, change_at_ms: null } }] });
+      const gate = (o.gate || LM.HS.askOf)({ nowMs: s, fromMs: s <= srv.inst.settled_to_ms ? srv.inst.settled_to_ms : lastCommit, minMs: LM.HS.HUNT_SETTLE_MIN_MS, enabled: true, members: [{ session: { leave_at_ms: leave, change_at_ms: null } }], ...(o.confirms ? { end: !!ask && ask.confirm === 'end' } : null) });
       if (o.fresh && gate !== 'settle' && s > T0 && s - lastCommit > 1500) { srv.commit(s); lastCommit = s; }
       if (gate === 'early') return srv.inst.world && !o.gate ? start('not_due') : { ok: true, body: Object.assign(env(), { accrued: false, settled: false, reason: 'not_due' }) };
-      if (gate === 'settle') {
+      const p = o.confirms && ask && (gate === 'look' || (gate === 'settle' && ask.confirm === true)) ? srv.peek(s) : null;
+      if (p && (gate === 'look' ? !LM.HS.lookDue(p.out) : LM.HS.flushDue({ pending: false, fromMs: srv.inst.settled_to_ms, toMs: s, endMs: s }, p.out) === null)) {
+        return { ok: true, body: Object.assign(env(), { accrued: false, settled: false, reason: 'confirmed', hunt_server_now_ms: s, hunt_check: p.check }) };
+      }
+      if (gate === 'settle' || p) {
         const c = srv.commit(s);
         lastCommit = s;
         if (c) { windows.add(c.tl.hunt_track); return { ok: true, body: Object.assign(env(), { accrued: true, settled: true, hunt_check: c.check }, c.tl) }; }
@@ -315,6 +328,7 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
       srv.commit(s); lastCommit = s;
       if (o.frames || unviewed) { const e = env(); cs.onFrame({ t: 'state', frame: e.version, env: e }); await new Promise((r) => setImmediate(r)); }
     }
+    if (o.mate && s > T0 && o.mate(s)) { srv.commit(s); lastCommit = s; }
     /* `hold` [from, to] (server ms): the network is gone; no poll answers until it returns */
     const held = o.hold && s >= o.hold[0] && s < o.hold[1];
     for (let i = 0; i < late.length; i++) if (late[i] && late[i].at <= clock.t) { const l = late[i]; late[i] = null; l.r(l.body); for (let k = 0; k < 4; k++) await new Promise((r) => setImmediate(r)); }
@@ -1375,7 +1389,7 @@ async function nodeRules(M) {
       const r = play(mis, 'meadowbrook_thicket');
       const ask = r.till(30000), end = r.link.engine.end();
       ok('LV-44', !!ask && ask.kind === 'end' && r.link.running(), `a mate's end: ${JSON.stringify(ask)}, the viewer ${r.link.running() ? 'fights on' : 'stopped'}`);
-      if (ask) {
+      if (ask && end) {
         r.frames(end.at + 1000);
         r.link.from({ hunt_server_now_ms: r.now() });
         ok('LV-44', r.link.confirming() === 'end', 'a plain read took the mate\'s end off the ask');
@@ -1388,7 +1402,7 @@ async function nodeRules(M) {
       /* All come home too: a mate's death sends only that hero home (lane/bag-full-party, hunt-sessions.js ENDS_ALONE; 12-targets 2.4), so the
          viewer fights on after the same one ask */
       const h = play(pair(), 'meadowbrook_thicket'), a2 = h.till(30000);
-      if (a2) h.frames(h.link.engine.end().at + 400);
+      if (a2 && h.link.engine.end()) h.frames(h.link.engine.end().at + 400);
       ok('LV-44', !!a2 && a2.kind === 'end' && h.link.running() && !h.link.ended(), `a mate's death under All come home was asked ${JSON.stringify(a2)}; the prediction ${h.link.ended() ? 'ended' : 'runs on'}`);
     }
   }
@@ -1540,6 +1554,47 @@ async function nodeRules(M) {
     ok('LV-43c', killAt !== null && savedAt !== null && savedAt < killAt && frames > 100, 'CONTROL: killed ' + killAt + ', saved mid-fight ' + savedAt + ', ' + frames + ' frames after');
     ok('LV-43c', after === 0, 'a dead boss stood on his bar at "' + said + '" in ' + after + ' of ' + frames + ' frames until the next save');
     ok('LV-43c', fell > 20, 'the bar said he fell in ' + fell + ' frames');
+  }
+
+  { // LV-44b A BOSS'S DEATH ON SCREEN IS SAVED THEN (Tyler 2026-12-23: Chief Coppercap fell and his loot showed a minute later). A viewed four fells
+    // him, its polls answered by the edge's own rules. The last save lies past the floor, then a mate's lands inside it. The server's half, viewed
+    // and closed: tests/hunt-sessions-settle.mjs BOSS-SAVE and tests/hunt-look.mjs BOSS.
+    const hunt = 'coppercap_warrens', kind = 'chief_coppercap', LOST_MS = 9000;
+    for (const [tag, near, lost] of [['the last save past the floor', false, 0], ['a mate saved inside the floor', true, 0], ['no answer for 9 s after his death', false, LOST_MS]]) {
+      const KEEP_MS = 14000 + lost * 2;
+      const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => Object.assign(LIVE_H.memberOf(LM, 'lv43c' + i, i, role, 90), { huntId: hunt }));
+      const asks = [];
+      let boss, now = 0, killAt = null, hurt = false, mateAt = null, savedAt = null, told = null, last = null;
+      await playLive(M, LM, book, mis, 420000, ({ s, cs, T0 }) => {
+        if (s < T0 || !cs.live.running() || (killAt !== null && s > killAt + KEEP_MS)) return;
+        if (boss === undefined) { boss = cs.timeline.units().find((u) => cs.timeline.kindOf(u) === kind); if (boss !== undefined) cs.timeline.subscribe((ev) => { if (ev.type === 'kill' && ev.t === boss) killAt = now; }); }
+        now = s;
+        const hp = boss === undefined ? null : cs.timeline.hpAt(boss, cs.now());
+        if (hp && hp.hp > 0 && hp.hp < hp.maxHp * 0.25) hurt = true;
+        if (killAt === null) last = cs.liveLink.settledToMs;
+        else if (told === null && savedAt !== null && cs.liveLink.settledToMs > killAt) told = s;
+      }, { hunt, fps: 10, travelMs: 1500, latencyMs: 850, clears: true, confirms: true,
+        mate: (s) => { if (!near || !hurt || mateAt !== null) return false; mateAt = s; return true; },
+        lost: (s) => lost > 0 && killAt !== null && s < killAt + lost,
+        asks: (b, s) => asks.push({ at: s, confirm: b.confirm }),
+        tamper: (b) => { if (killAt !== null && savedAt === null && b.accrued === true && b.hunt_check.settled_to_ms > killAt) savedAt = asks[asks.length - 1].at; } });
+      const after = asks.filter((a) => killAt !== null && a.at >= killAt - 100 && a.at <= killAt + KEEP_MS), saves = after.filter((a) => savedAt !== null && a.at <= savedAt);
+      console.log(`  LV-44b ${tag}: killed ${killAt - LIVE_H.T0} ms in, last settled ${killAt - (mateAt ?? last)} ms before; asked ${after.map((a) => (a.at - killAt) + ' ms ' + a.confirm).join(', ')}; saved ${savedAt - killAt} ms after, the page told ${told - killAt} ms after`);
+      ok('LV-44b', killAt !== null && (!near || (mateAt !== null && killAt > mateAt && killAt - mateAt < LM.HS.HUNT_SETTLE_MIN_MS)), `CONTROL (${tag}): killed ${killAt}, a mate's save ${mateAt}`);
+      if (killAt === null) continue;
+      ok('LV-44b', !asks.some((a) => a.at < killAt - 100 && a.confirm === 'end'), `(${tag}) a lesser kill was asked about`);
+      ok('LV-44b', after.length > 0 && after[0].at - killAt <= 1000 && after[0].confirm === true, `(${tag}) his death was asked ${after[0] && after[0].at - killAt} ms after it, as ${after[0] && after[0].confirm}`);
+      if (lost) {   // the save failed: tried again at 1, 2, 4 s ..., never a flood, and saved once the server answers
+        const failed = after.filter((a) => a.at < killAt + lost);
+        ok('LV-44b', failed.length >= 2 && failed.length <= 5, `(${tag}) ${failed.length} asks were sent while none was answered`);
+        ok('LV-44b', told !== null && told - killAt <= lost * 2 + 2000, `(${tag}) the page was told of the save ${told === null ? 'never' : told - killAt + ' ms after his death'}`);
+        ok('LV-44b', after.length - saves.length <= 1, `(${tag}) ${after.length - saves.length} asks came after the save`);
+        continue;
+      }
+      ok('LV-44b', told !== null && told - killAt <= 3000, `(${tag}) the page was told of the save ${told === null ? 'never' : told - killAt + ' ms after his death'}`);
+      ok('LV-44b', saves.length === (near ? 2 : 1) && (!near || saves[1].confirm === 'end'), `(${tag}) one death took the asks ${saves.map((a) => a.confirm).join(', ')}`);
+      ok('LV-44b', after.length - saves.length <= 1, `(${tag}) ${after.length - saves.length} asks came in the ${KEEP_MS} ms after the save`);
+    }
   }
 
   { // LV-33 EVERY BROWSER COMPUTES THE SERVER'S WORLD: the engine reads no Math function whose last bit the spec leaves
@@ -1911,12 +1966,14 @@ async function nodeRules(M) {
     }
   }
 
-  { // LV-62 NO GHOST PACK: the Sewer four on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
+  { // LV-62 NO GHOST PACK: the Glade's four, two Levels under it, on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
     for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 100000], clears: true }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 80000] }]]) {
+    /* (the Sewer's own four until its Level went to 5: it now holds step 50. A pull shrinks only under step 34, and the Thicket's four at 8 falls there too but
+       leaves the restart mutant uncaught) */
     /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */
     const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => {
-      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 12, { stance: 'balanced' }), { huntId: 'millrace_sewer' });
+      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 14, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
       return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
     });
     const steps = new Set(), since = new Map();
@@ -1931,10 +1988,10 @@ async function nodeRules(M) {
       most = Math.max(most, ghosts.length);
       for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
       for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
-    }, { hunt: 'millrace_sewer', fps: 10, ...opt });
+    }, { hunt: 'mosslight_glade', fps: 10, ...opt });
     ok('LV-62', frames > 500 && steps.has(32), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
     ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
-    console.log(`  LV-62 Sewer four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);
+    console.log(`  LV-62 Glade four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);
     }
   }
 
@@ -2349,7 +2406,7 @@ const MUTANTS = [
   ['a member who just joined is asked about (LV-38)', 'src/session/live-link.js', 'this._posed.has(x.unit) && !units.includes(x.unit)', '!units.includes(x.unit)', /^LV-38: a hero no pose/],
   /* QA pass 12: a hunt's end on screen (LV-44) */
   ['an end on screen waits for the ordinary poll (LV-44)', 'src/session/live-link.js', '    this._noteEnd(now);\n', '', /^LV-44: CONTROL: the frail/],
-  ['an end is asked as a plain save (LV-44)', 'src/session/live-link.js', "confirming() { return this._end !== null ? 'end' : ", 'confirming() { return ', /^LV-44: a death on screen/],
+  ['an end is asked as a plain save (LV-44)', 'src/session/live-link.js', "    if (this._end !== null) return 'end';\n", '', /^LV-44: a death on screen/],
   ['an end is asked before its last blow (LV-44)', 'src/hunt-view/hud-ledger.js', 'shown: end > at ? Math.max(', 'shown: end < at ? Math.max(', /^LV-44: a death was asked/],
   ['an end is asked at its boundary only (LV-44)', 'src/hunt-view/hud-ledger.js', "Math.max(at, ...sim.events.filter((e) => e.type === 'dmg' || e.type === 'kill').map((e) => e.atMs)) : at };", 'end : at };', /^LV-44: a death was asked/],
   ['an end answered short is forgotten (LV-44)', 'src/session/live-link.js', '    if (!(this.settledToMs >= this._end)) { this.want = true; if (asked) this._tries = ++this._endN; return; }\n', '    if (!(this.settledToMs >= this._end)) return;\n', /^LV-44: a floor's start point short/],
@@ -2360,6 +2417,13 @@ const MUTANTS = [
   ['a denied end wants no start point (LV-44)', 'src/session/live-link.js', '    if (this.engine.ended()) this._denied = this.want = true;\n', '    if (this.engine.ended()) this._denied = true;\n', /^LV-44: denied/],
   ['a mate\'s end asks for a start point besides (LV-44)', 'src/session/live-link.js', '    if (asked === true && this._end !== null) this.want = false;', '    if (false) this.want = false;', /^LV-44: a mate's end the server/],
   ['the next hunt asks the last one\'s end (LV-44)', 'src/session/live-link.js', '    this._end = this._endAsked = null; this._denied = false;\n', '', /^LV-44: the end outlived/],
+  /* Tyler 2026-12-23: a boss's death on screen is saved then (LV-44b) */
+  ['a boss killed waits for the ordinary poll (LV-44b)', 'src/session/live-link.js', '    this._noteBoss(now);\n', '', /^LV-44b: \(.*his death was asked/],
+  ['a boss killed inside the floor waits it out (LV-44b)', 'src/session/live-link.js', "this._bossLook ? 'end' : on;", 'this._bossLook ? on : on;', /^LV-44b: \(a mate saved.*(told of the save|took the asks)/],
+  ['a boss\'s save is asked for again and again (LV-44b)', 'src/session/live-link.js', '    if (this.settledToMs > this._boss) { this._boss = null; return; }\n', '', /^LV-44b: \(.*came in the/],
+  ['a boss killed is asked about at every frame (LV-44b)', 'src/session/live-link.js', 'if (at === null || at === this._bossNoted || now < at) return;', 'if (at === null || now < at) return;', /^LV-44b: /],
+  ['a boss\'s save that fails is asked for with no wait (LV-44b)', 'src/session/live-link.js', '    if (this._boss !== null) this._bossN++;\n', '', /^LV-44b: \(no answer.*while none was answered/],
+  ['every kill is asked about (LV-44b)', 'src/hunt-view/hud-ledger.js', 'if (row && monsters[row[0]] && monsters[row[0]].boss === true) s.boss = ev.atMs;', 'if (row) s.boss = ev.atMs;', /^LV-44b: .*a lesser kill/],
   ['only the first hero\'s end is foreseen (LV-44)', 'src/hunt-view/hud-ledger.js', 'Object.values(sim.members).map(', 'Object.values(sim.members).slice(0, 1).map(', /^LV-44: a mate's end: /],
   /* QA pass 11, the stall: a prediction out of seeds, and a joining view (LV-39) */
   ['a prediction that ran dry waits for the ordinary poll (LV-39)', 'src/session/live-link.js', ' if (this._dry()) { this.want = true; this._asked?.(); }', '', /^LV-39: a prediction that ran dry/],

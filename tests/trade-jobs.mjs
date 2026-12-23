@@ -1928,11 +1928,11 @@ const MUTANTS = [
   { arm: 'TJ-STALE', name: 'short_inputs keeps the old row on screen', fn: 'public.hr_trade_job_begin(integer,text,integer,bigint,bigint,uuid)',
     find: "'error', 'short_inputs'))\n        || public.hr_trade_fresh_quote(v_uid, p_slot, p_recipe, p_amount is not null);", repl: "'error', 'short_inputs'));" },
   { arm: 'TJ-LEAN', name: 'THE SECTION QUOTES EVERY RECIPE AGAIN', fn: 'public.hr_trade_jobs_view(uuid,integer)',
-    find: "    'job', v_job);", repl: "    'job', v_job, 'recipes', public.hr_trade_quotes_of(p_user, p_slot, null));" },
+    find: "    'job', v_job)", repl: "    'job', v_job, 'recipes', public.hr_trade_quotes_of(p_user, p_slot, null))" },
   { arm: 'TJ-LEAN', name: 'the section prices every recipe under another name, its keys unchanged', fn: 'public.hr_trade_jobs_view(uuid,integer)',
-    find: "    'job', v_job);", repl: "    'job', (select case when max(public.hr_trade_job_fee(r.kind, r.band, 1)) >= 0 then v_job end from public.hr_trade_recipes r));" },
+    find: "    'job', v_job)", repl: "    'job', (select case when max(public.hr_trade_job_fee(r.kind, r.band, 1)) >= 0 then v_job end from public.hr_trade_recipes r))" },
   { arm: 'TJ-LEAN', name: 'the section lists the recipes, unpriced', fn: 'public.hr_trade_jobs_view(uuid,integer)',
-    find: "    'job', v_job);", repl: "    'job', v_job, 'names', (select jsonb_agg(r.name) from public.hr_trade_recipes r));" },
+    find: "    'job', v_job)", repl: "    'job', v_job, 'names', (select jsonb_agg(r.name) from public.hr_trade_recipes r))" },
   { arm: 'TJ-LEAN', name: 'the town settle\'s read quotes a recipe', fn: 'public.hr_tick_town_state(uuid,integer)',
     find: "  return v_m || jsonb_build_object(\n", repl: "  perform public.hr_trade_job_quote(p_user, v_st.slot, 'meal_b0', null);\n  return v_m || jsonb_build_object(\n" },
   { arm: 'TJ-LEAN', name: 'an envelope read reaches a quote only for a hero at a bench', fn: 'public.hr_bench_run_view(uuid,integer)',
@@ -2036,10 +2036,10 @@ async function main() {
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
   if (MUTATE) {
     let bad = 0;
-    const clean = await runArms(db);
+    const clean = await runArms(db, only), mine = MUTANTS.filter((m) => !only || only.includes(m.arm));
     for (const [name, pr] of Object.entries(clean)) if (pr.length) { console.error('✗ harness: ' + name + ' is red on the clean chain: ' + pr[0]); bad++; }
     if (bad) process.exit(1);
-    for (const m of MUTANTS) {
+    for (const m of mine) {
       const text = SQL_1073;
       const def = m.fn ? String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '') : m.text ? text : null;
       const [find, repl] = m.text || [m.find, m.repl];
@@ -2052,7 +2052,7 @@ async function main() {
         else console.log('✓ ' + m.arm + ' goes red on: ' + m.name + '  (' + first.slice(0, 110) + ')');
       } finally { SQL_1073 = text; if (m.fn) await db.exec(def); else if (m.sql) await db.exec(m.undo); }
     }
-    console.log(bad ? 'trade-jobs --mutate: ' + bad + ' failure(s)' : 'trade-jobs --mutate: all ' + (MUTANTS.length + 1) + ' mutants killed');
+    console.log(bad ? 'trade-jobs --mutate: ' + bad + ' failure(s)' : 'trade-jobs --mutate: all ' + (mine.length + (only ? 0 : 1)) + ' mutants killed');
     process.exit(bad ? 1 : 0);
   }
   const res = { ...(!only || only.includes('TJ-DARK') ? { 'TJ-DARK': dark } : {}), ...(await runArms(db, only)) };

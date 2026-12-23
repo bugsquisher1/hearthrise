@@ -325,7 +325,7 @@ async function luckRolls(boot) {
   const step = Object.fromEntries(['rare', 'very_rare'].map((r) => [r, pityStep({ dr: DR, dh, party: PARTY, flame: FL, danger: DG }, HUNT_GROUNDS[MUSTER], r)]));
   const edge = plant([
     ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 8, valueHours: 20, band', 'rare: Object.freeze({ everyHours: 0.005, valueHours: 20, band'],
-    ['src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400, band', 'very_rare: Object.freeze({ everyHours: 0.05, band']], ['supabase/functions/hr-accrue']);
+    ['src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 80, valueHours', 'very_rare: Object.freeze({ everyHours: 0.05, valueHours']], ['supabase/functions/hr-accrue']);
   const run = async (which, fire) => {
     const { db } = await boot();
     await db.query('update public.hr_piece_grounds set pity_step_rare = $2, pity_step_very_rare = $3 where hunt_id = $1', [MUSTER, step.rare, step.very_rare]);

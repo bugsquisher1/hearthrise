@@ -37,6 +37,8 @@ const held = new WeakSet(), seen = new WeakSet();
 const kept = (e) => held.has(e) || (e.scrollTop > 0 && seen.has(e));
 /** A region drawn anew as another page (the Book's leaf) is fitted afresh at its top, though the press that turned it was inside it. */
 export const redrawn = (e) => { held.delete(e); };
+/* Where each trimmed region stood when it was fitted (its top, or the window's pick), and the px it gave up. */
+const fitAt = new WeakMap();
 /* A HELD LIST AT ITS TOP TAKES ROOM THAT CAME FREE, when it is this much or more (playtest loop 11: the Farm's coach card closed on Tend's
    press, and its plots stayed cut at the height the card had left them). At its top a taller list moves no row. */
 const FREED_PX = 48;
@@ -49,6 +51,17 @@ function watch(frame, view) {
     for (let a = ev.target; a && a !== frame; a = a.parentElement) { if (tab) held.delete(a); else if (scrolls(a, view)) held.add(a); }
   };
   for (const type of HOLD) frame.addEventListener(type, take, { passive: true, capture: true });
+  /* THE ROOM A ROW GAVE UP COMES BACK ONCE THE PLAYER SCROLLS (played at 844x390, 2026-12-23: a 2,374 px Hunt summary was read through 215 of its
+     295 px, over 80 px of nothing). Where at least that much is left under it a taller region moves no row, and only where the frame keeps its own height
+     (a sheet's); at its end it stays as it stands. */
+  frame.addEventListener('scroll', (ev) => {
+    const s = ev.target, fit = fitAt.get(s);
+    if (!fit || !s.style.maxHeight || Math.abs(s.scrollTop - fit.top) <= CUT_MIN_PX || s.scrollHeight - s.clientHeight - s.scrollTop < fit.cut) return;
+    const was = s.style.maxHeight, tall = frame.offsetHeight;
+    fitAt.delete(s);
+    s.style.maxHeight = '';
+    if (frame.offsetHeight !== tall) s.style.maxHeight = was;
+  }, { passive: true, capture: true });
 }
 /* A row hidden by this little is whole to the eye (its border, its pad). */
 const CUT_MIN_PX = 4;
@@ -240,8 +253,11 @@ export const heldTop = (put, height, room, edge = 0) => ({ put, top: Math.max(ed
  *  crosses them, for they are drawn over it and lay on its Help and X (hunting review 2026-12-23 H155). Pure. */
 export const underCorner = (left, width, corner, gap) => Math.max(topEdge(true), ...(corner || []).filter((q) => q.width > 0 && q.height > 0 && q.left < left + width && left < q.left + q.width).map((q) => Math.round(q.top + q.height + gap)));
 
-/** The px of its page that a window's body cuts or lets hang out: 0 where they fit, or where the body scrolls. */
+/** The px of its page that a window's body cuts or lets hang out: 0 where they fit, or where the body scrolls. A part that scrolls inside the body and asks to
+ *  stand whole (`data-hs-whole`) counts what it hides: Training's results lay under the scroll with half the World free below (awkward moments B19). */
 function spillOf(w) {
+  const part = w.querySelector(':scope > .hs-win-body [data-hs-whole]'), hid = part ? part.scrollHeight - part.clientHeight : 0;
+  if (hid > CUT_MIN_PX) return hid;
   const b = w.querySelector(':scope > .hs-win-body'), px = b ? b.scrollHeight - b.clientHeight : 0;
   return px > CUT_MIN_PX && w.ownerDocument.defaultView.getComputedStyle(b).overflowY !== 'auto' ? px : 0;
 }
@@ -346,6 +362,7 @@ function shrink(el, cut, view, own) {
   }
   el.style.maxHeight = Math.floor(el.offsetHeight - cut) + 'px';
   el.setAttribute(TRIM, '');
+  fitAt.set(el, { top: el.scrollTop, cut: Math.ceil(cut) + 1 });
 }
 
 /* What region `s` must give up so that, at rest, no row is cut at its foot line: { el, cut }, or null when none is.

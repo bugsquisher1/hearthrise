@@ -29,7 +29,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { CHAT_TABS, CHAT_LIMITS } from '../data/chat-channels.js';
 import { lineOf, systemLine, findParts, tabOfChannel, bodyOf, linkLabel } from './chat-lines.js';
-import { partyMembershipOf } from '../session/party-sections.js';
+import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
 import { askVia } from '../session/intent-ledger.js';
 import { uiIron } from '../render/ui-skin.js';
 
@@ -100,6 +100,11 @@ export class ChatStore {
 
   lines(tab) { return this._lines.get(tab) || []; }
   unread(tab) { return this._unread.get(tab) || 0; }
+  /** The viewed hero's party seats this account's heroes alone, so nobody else reads its lines (the server's `party_people`; false when it sends none). */
+  get alone() {
+    const cs = this.character(), seats = cs ? Array.from(partyPeopleOf(cs).values()) : [];
+    return seats.length > 0 && seats.every((p) => p.id === this._account.userId);
+  }
   /** Is a tab shown right now (the Party tab only while in a party, the Clan tab only while the account is in a clan)? */
   shows(tab) {
     const row = CHAT_TABS.find((t) => t.id === tab);

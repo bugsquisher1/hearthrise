@@ -15,7 +15,7 @@ export const WINDOWS = {
   help_shop: 'Compre ferramentas e equipamento e venda seus espólios. As Bênçãos ficam em Serviços.',
   help_skills: 'Comece um serviço ou veja os ofícios.',
   help_prep: 'Escolha uma montagem e pressione Usar antes da caçada.',
-  help_loadouts: 'Selecione uma predefinição para editá-la. O botão Equipar aplica o equipamento, a Barra de Ação e as regras de combate salvos nela. A predefinição em uso acompanha cada troca de equipamento. Para mantê-la como está, salve uma nova predefinição antes de trocar de equipamento.',
+  help_loadouts: 'Selecione uma predefinição para editá-la. O botão Equipar aplica o equipamento, a Barra de Ação e as regras de combate salvos nela. A predefinição em uso salva as trocas de equipamento no início e no fim de cada caçada. O equipamento de outro tipo de arma só é salvo com o botão Substituir.',
   loadouts: 'Predefinições',
   loadouts_line: 'Salve, edite e troque predefinições',
   key_to: 'para',

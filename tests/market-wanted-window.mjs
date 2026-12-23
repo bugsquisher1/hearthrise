@@ -42,6 +42,7 @@ import { join } from 'node:path';
 import { pageRun, plain, mutate, shardPlan, wait, openWin, sent, clone, reloadAndPlay } from './_alpha-windows.mjs';
 import { ROOT } from './_client-harness.mjs';
 import { planted } from './_pure-guard.mjs';
+import { DROP_HOURS } from '../src/data/drop-hours.js';
 
 const RULES = { enabled: true, fee_bp: 100, fee_min: 1, cut_bp: 400, ttl_h: 168, max_listings: 50, max_lists_per_day: 200, max_spend_per_day: 2000000,
   max_proceeds_per_day: 2000000, ceiling_mult: 100, ceiling_min: 1000, min_level: 5, min_skill_level: 30 };
@@ -68,7 +69,7 @@ function marketStub(book, s, rules = RULES) {
       const pelt = m.item === 'wolf_pelt';
       return { ok: true, rules: RULES, item: summary(m.item), history: [], recent: [],
         asks: pelt ? [{ each: 50, qty: 2, listings: [{ id: OTHER, qty: 2, mine: false }] }] : [],
-        bids: pelt ? { orders: 2, qty: 5, best_each: 90 } : { orders: 0, qty: 0, best_each: null } };
+        bids: pelt ? { orders: 2, qty: 5, best_each: 90, best_qty: 1 } : { orders: 0, qty: 0, best_each: null } };
     }
     if (body.verb === 'market_mine') return { ok: true, rules, locked: false, listings: [], pieces: [], history: [], today: {}, wanted: book.wanted.slice(), max_wanted: 20 };
     if (!rules.enabled && /^market_(piece_)?wants$/.test(body.verb)) return { ok: false, verb: body.verb, error: 'market_closed' };
@@ -201,9 +202,9 @@ async function checks(overrides, shots, opts) {
       await wait(a, (w) => !!document.querySelector(w + '.hw-mk-pwant:not([hidden]) .hw-mk-pwopen'), W, 6000);
       await a.click(W + '[data-hs-act="mw-popen"]');
       await a.selectOption('#hw-mk-pwslot', 'shield');
-      /* no ground drops a Very Rare yet (systems audit item 22), so a Wanted for one would hold gold for a piece nobody can bring: not offered */
+      /* the rarities the grounds drop, no others (systems audit item 22: a Wanted for one no ground dropped held gold for a piece nobody could bring) */
       const rar = await a.evaluate(() => { const el = document.querySelector('#hw-mk-pwrar'); return { shown: el.getClientRects().length > 0, picks: Array.from(el.options).map((o) => o.value) }; });
-      if (rar.shown || rar.picks.join() !== 'rare') fails.push('MW-PIECE the form offers a rarity no ground drops: ' + JSON.stringify(rar));
+      if (!rar.shown || rar.picks.slice().sort().join() !== DROP_HOURS.rolls.slice().sort().join()) fails.push('MW-PIECE the form offers other rarities than the grounds drop: ' + JSON.stringify(rar));
       await wait(a, () => !!document.querySelector('[data-hs-act="mw-ptrait"][data-trait="last_file"]'), null, 3000);
       await a.click('[data-hs-act="mw-ptrait"][data-trait="last_file"]');
       await a.click('[data-hs-act="mw-prank"][data-rank="2"]');
@@ -290,6 +291,30 @@ async function checks(overrides, shots, opts) {
       }
       await C.ctx.close();
     }
+    /* MW-PHONE: where what is bought goes is read beside Buy, "Post a Wanted" one line under (played at 844x390, 2026-12-23: the pick stood 15 px wide) */
+    if (runs('MW-PHONE')) {
+      const D = await open({ mutateEnv: inTown, viewport: { width: 844, height: 390 } });
+      D.s.answer = { 'hr-accrue': marketStub({ wanted: [], verbs: [] }, D.s) };
+      if (!D.up) fails.push('MW-PHONE the world did not mount');
+      else {
+        await openWin(D.page, 'm', 'market');
+        await wait(D.page, (w) => !!document.querySelector(w + '[data-hs-act="mk-pick"]'), W, 8000);
+        await pickItem(D.page, 'wolf_pelt', 'wolf');
+        await wait(D.page, (w) => { const b = document.querySelector(w + '.hw-mk-do .hw-primary'); return !!b && !b.disabled && b.getClientRects().length > 0; }, W, 6000);
+        const at = () => D.page.evaluate((w) => { const r = (q) => { const e = document.querySelector(w + '.hw-mk-do ' + q); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), w: Math.round(b.width), b: Math.round(b.bottom) }; };
+          return { goes: r('.hw-mk-goes select'), buy: r('.hw-primary'), want: r('.hw-mk-wopen'), forget: r('.hw-mk-forget') }; }, W);
+        const p = await at();
+        if (!p.goes || !p.buy || !p.want || p.goes.w < 90 || Math.abs(p.goes.t - p.buy.t) > 4 || p.want.t < p.buy.b) fails.push('MW-PHONE the page\'s foot stands ' + JSON.stringify(p));
+        /* what it is and where it drops are two sentences ("... early smithing Dropped by Sergeant Brill") */
+        const lore = await D.page.evaluate((w) => (document.querySelector(w + '.hw-mk-lore') || {}).textContent || '', W);
+        if (!/[.!?] Dropped by /.test(lore)) fails.push('MW-PHONE the item\'s words read ' + JSON.stringify(lore));
+        await D.page.click(W + '.hw-mk-do .hw-primary');
+        await wait(D.page, (w) => { const b = document.querySelector(w + '.hw-mk-do .hw-mk-forget'); return !!b && b.getClientRects().length > 0; }, W, 4000);
+        const c = await at();
+        if (!c.forget || c.want || Math.abs(c.forget.t - c.buy.t) > 4) fails.push('MW-PHONE the question\'s foot stands ' + JSON.stringify(c));
+      }
+      await D.ctx.close();
+    }
     /* THE PHONE (922x423): the nobody page and its form, read whole on the sheet */
     if (shots && !opts) {
       const P = await open({ mutateEnv: inTown, viewport: { width: 922, height: 423 } });
@@ -320,11 +345,14 @@ const MUTANTS = [
   ['MW-MINE the browser drops what came back', 'src/session/edge-intents.js', "['cancelled', 'canceled']", "['canceled', 'canceled']"],
   ['MW-MINE My listings drops the Wanted', 'src/shell/windows/market/ledger.js', '    patchWantedMine(root, v);\n', '\n'],
   ['MW-PIECE the piece form drops its Traits', 'src/shell/windows/market/wanted.js', 'traits: p.traits.slice(), rank', 'traits: [], rank'],
-  ['MW-PIECE a Wanted may ask for a Very Rare no ground drops', 'src/shell/market-wanted.js', "WANT_PICKS = Object.freeze(['rare'])", "WANT_PICKS = Object.freeze(['rare', 'very_rare'])"],
+  ['MW-PIECE nobody can ask for a Very Rare the grounds drop', 'src/shell/market-wanted.js', "WANT_PICKS = Object.freeze(['rare', 'very_rare'])", "WANT_PICKS = Object.freeze(['rare'])"],
   ['MW-SELL the price ignores the bid', 'src/shell/windows/market/sell.js', 'if (bidEach !== null && f.bidFor !== id && f.typed !== id)', 'if (false)'],
   ['MW-TAGS the bag reads what players want on every paint', 'src/shell/market-demand.js', '  s.delete(kind);\n', '\n'],
   ['MW-SHUT the bag asks a closed market', 'src/shell/market-demand.js', ' || tradingShut(cs)) return Promise.resolve();', ') return Promise.resolve();'],
   ['MW-TAGS the tip never says the Wanted', 'src/shell/windows/item-tip.js', 'const want = opt.want && Number.isSafeInteger(opt.want.each) ? opt.want : null;', 'const want = null;'],
+  ['MW-PHONE where it goes is squeezed to its arrow', 'src/styles/market.css', '  .hw-mk-do > .hw-mk-wopen { order: 1; flex: 1 1 100%; }\n', ''],
+  ['MW-PHONE what it is runs into where it drops', 'src/shell/windows/market/browse.js', "(/[.!?]$/.test(x) ? x : x + '.')", 'x'],
+  ['MW-PHONE the question keeps the pick beside Cancel', 'src/styles/market.css', '> :is(.hw-mk-goes, .hw-mk-wopen) { display: none; }', '> .hw-mk-none { display: none; }'],
   ['MW-PURE Dispatch guesses the shop', 'src/shell/market-demand.js', "if (Number.isSafeInteger(bid) && bid >= 0) out.push(", "out.push("],
 ];
 

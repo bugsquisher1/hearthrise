@@ -17,8 +17,8 @@
 // the skill's open item, the "Use" switch, the sealed ones held (Open) and the Arms Master's rows (Buy at the price SEEN). Every
 // number is the section's; the window never works one out.
 // ════════════════════════════════════════════════════════════════════════
+import { trainingOf, quoteFor, runForMs, yardHoursCovered, purseShare, gearFor, offersFor, YARD_LOOK_HOURS } from '../../session/training-sections.js';
 import '../../data/text/late/sinks.js';
-import { trainingOf, quoteFor, runForMs, yardHoursCovered, gearFor, offersFor, YARD_LOOK_HOURS } from '../../session/training-sections.js';
 import { startTraining, stopTraining, buyGear, openGear, useGear } from '../../session/training-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { equipmentOf, goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
@@ -84,7 +84,7 @@ export function opensAt(tr) {
 /**
  * Why Start is off now, said above it, or '' when the server is to judge. Only what the screen already knows from the
  * server's own record: out hunting, no quote, a purse under the first hour, a dummy in use. A hero in a party trains too, by itself
- * (1654-job-then-train.sql, the rule a job has).
+ * (1687-job-then-train.sql, the rule a job has).
  */
 export function startBlock(cs, tr, skill, where) {
   const b = blockOf(cs, tr, skill, where);
@@ -133,6 +133,8 @@ function headline(cs, tr, skill, where) {
     const o = { name, skill: skillWord(last.skill) };
     if (last.reason === 'gold_out') return t('training.lead_gold_out', o);
     if (last.reason === 'hours' && !last.hours && tr.maxHours) return t('training.lead_hours', { ...o, hours: t('training.time_hours', { count: tr.maxHours }) });
+    if (last.reason === 'gold_reserve') return t('training.lead_gold_reserve', o);
+    if (last.reason === 'hours' && tr.maxHours) return t('training.lead_hours', { ...o, hours: t('training.time_hours', { count: tr.maxHours }) });
   }
   return t('training.lead');
 }
@@ -142,14 +144,14 @@ export function renderTraining(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.skill = null; sc.where = 'yard'; sc.msg = ''; sc.ask = null; sc.view = null; }
   if (ctx && uiIron(ctx.doc)) return '<div class="tw-train is-iron tr"></div>';
   return '<div class="tw-train">'
-    + '<p class="tw-lead"></p>'
+    + '<p class="tw-lead"></p><p class="tw-line tw-run-keeps"></p>'
     + '<div class="tw-form">'
     + '<div class="tw-skills" role="radiogroup" aria-label="' + esc(t('training.skill_head')) + '"></div>'
     + '<div class="tw-where" role="radiogroup" aria-label="' + esc(t('training.where_head')) + '" hidden>'
     + '<button type="button" class="tw-place" role="radio" data-hs-act="where" data-where="yard">' + esc(t('training.where_yard')) + '</button>'
     + '<button type="button" class="tw-place" role="radio" data-hs-act="where" data-where="house">' + esc(t('training.where_house')) + '</button>'
     + '</div>'
-    + '<p class="tw-line tw-to-level"></p><p class="tw-line tw-covers"></p>'
+    + '<p class="tw-line tw-to-level"></p><p class="tw-line tw-covers"></p><p class="tw-line tw-reserve"></p><p class="tw-line tw-cost"></p>'
     + '</div>'
     + '<section class="tw-gear" hidden>'
     + '<label class="tw-gear-use" hidden><input type="checkbox" class="tw-gear-on" data-hs-act="gear-use"><span class="tw-gear-use-text"></span></label>'
@@ -300,6 +302,8 @@ renderTraining.patch = function patchTraining(body, ctx) {
   cls(root, 'is-locked', !!locked);
   cls(root, 'is-running', !!run);
   text(root.querySelector('.tw-lead'), locked ? t('training.lead_locked', { level: locked }) : headline(cs, tr, skill, where));
+  /* what "until the gold runs out" leaves in the purse (played on v0.3.40: Start said it, and the run did not) */
+  text(root.querySelector('.tw-run-keeps'), run && run.where === 'yard' && run.reserve ? t('training.reserve', { gold: whole(run.reserve) }) : '');
   patchSkills(root.querySelector('.tw-skills'), cs, tr, skill);
   const q = quoteFor(tr, run ? run.skill : skill);
   text(root.querySelector('.tw-to-level'), q && q.hoursToNext !== null && q.level !== null
@@ -310,7 +314,14 @@ renderTraining.patch = function patchTraining(body, ctx) {
   const sk = (skillsOf(cs) || {})[skill];
   /* no longest session (tr.maxHours null, Tyler 2026-12-21): the count looks a week ahead, and past that the gold is no limit worth naming */
   const look = tr.maxHours || YARD_LOOK_HOURS;
-  const covers = where === 'yard' && q && q.xpH !== null && sk && purse !== null ? yardHoursCovered(skill, sk.xp, q.xpH, purse, look) : 0;
+  /* ...counted above the Gold Reserve the start keeps (1790: half the purse, or 12 hours of the fee if more) and over the purse's share
+     this hero spends while the account's other heroes train from it too (one purse: three heroes "covered" three days each and spent it in one) */
+  const reserve = where === 'yard' && q ? q.reserve : null, others = tr.others;
+  const spend = purse !== null ? purseShare(Math.max(0, purse - (reserve || 0)), q ? q.feeH : 0, others) : null;
+  const covers = where === 'yard' && q && q.xpH !== null && sk && spend !== null ? yardHoursCovered(skill, sk.xp, q.xpH, spend, look) : 0;
+  text(root.querySelector('.tw-reserve'), reserve ? t('training.reserve', { gold: whole(reserve) }) : '');
+  const hourly = where === 'yard' && q ? q.feeH + (others ? others.feeH : 0) : 0, many = others && others.n > 0;
+  text(root.querySelector('.tw-cost'), hourly ? t(many ? 'training.cost_all' : 'training.cost', { hour: whole(hourly), day: whole(hourly * 24), count: many ? others.n + 1 : 1 }) : '');
   text(root.querySelector('.tw-covers'), !covers ? '' : !tr.maxHours ? t(covers < look ? 'training.covers_open' : 'training.covers_week', { hours: covers })
     : covers < tr.maxHours ? t('training.covers', { hours: covers, max: tr.maxHours }) : t('training.covers_all', { max: tr.maxHours }));
   for (const b of root.querySelectorAll('.tw-skill, .tw-place')) prop(b, 'disabled', sc.pending);

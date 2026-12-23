@@ -8,7 +8,7 @@
 //   node tests/artisan-tick.mjs            the guard (the whole replayed chain, the shipped runTick)
 //   node tests/artisan-tick.mjs --mutate   every planted defect (edge copy or SQL) must turn its arm red
 //
-// mutant-anchors: supabase/migrations/2027-02-10-artisan-tick.sql, supabase/migrations/2027-02-11-bag-over-cap.sql, supabase/migrations/2027-02-20-tick-fuse-load.sql, supabase/functions/hr-accrue/tick-artisan.js, supabase/functions/hr-accrue/tick.js, supabase/functions/hr-accrue/tick-shadow.js, supabase/functions/hr-accrue/accrue-artisan.js
+// mutant-anchors: supabase/migrations/2027-02-10-artisan-tick.sql, supabase/migrations/2027-02-11-bag-over-cap.sql, supabase/migrations/2027-02-20-tick-fuse-load.sql, supabase/functions/hr-accrue/tick-artisan.js, supabase/functions/hr-accrue/tick.js, supabase/functions/hr-accrue/tick-shadow.js, supabase/functions/hr-accrue/accrue-artisan.js, supabase/functions/hr-accrue/set-activity.js
 //
 // Every hero here is created through hr_create_hero and then put on a bench the
 // way the settle writes it (the pointer, the bag); NONE has a heartbeat, a
@@ -29,6 +29,10 @@
 //   A-COUNT    "Burn" (a count of one, kept as active_left: bench_run stays, 09-crafting.md 4.17) started through the
 //              verb burns ONE of fifty bones and goes idle, on the tick's door and on the owner's own stop.
 //   A-ONCE     a second fire over the spent hero pays nothing and journals nothing.
+//   A-ONE-FAILS  a hero whose read throws, first in the roster, costs only itself: the hearth hero behind it is settled in the same
+//              fire, with the catch-up dial up too (from tests/bench-cut-window.mjs W-TICK, retired 2026-12-23)
+//   A-DROP     a pointer the engine prices no longer moves no goods when its owner stops it: the window is dropped, bones, gold and
+//              XP are identical (from tests/bench-cut-window.mjs W-SAFE, retired 2026-12-23)
 //   A-OVERCAP  a bag one stack over its cap (a hunt came home) still burns bones, on the tick's door and the
 //              owner's own stop (2027-02-11-bag-over-cap.sql; live bf18bd7f:0 wedged 9.7 h on 10-30).
 //   A-FUSE     600 heroes who worked a bench and left, and who gathered and left, each still holding an owned row:
@@ -80,8 +84,9 @@ async function as(db, uid, sql, params) {
     await db.query("select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false)");
   }
 }
-/* The seam index.ts hands the engine: one statement, its own transaction, as hr_engine. */
-const engineExec = (db) => async (text, params) => {
+/* The seam index.ts hands the engine: one statement, its own transaction, as hr_engine. `bad` throws on any statement that names it. */
+const engineExec = (db, bad = null) => async (text, params) => {
+  if (bad && (params || []).some((p) => String(p).includes(bad))) throw new Error('planted: this hero cannot be read');
   await db.exec('begin'); await db.exec('set local role hr_engine');
   try { return (await db.query(text, params)).rows; } finally { await db.exec('commit'); }
 };
@@ -120,13 +125,13 @@ const craftRows = async (db, uid) => (await db.query(
   "select meta from public.player_ledger where user_id = $1 and slot = 0 and kind = 'craft' order by id", [uid])).rows.map((r) => r.meta);
 
 /* One world-tick fire for these heroes, the way the cron drives it: enrol, roster under the edge's holder, runTick. */
-async function fire(db, tick, uids) {
+async function fire(db, tick, uids, { bad = null, body = {} } = {}) {
   await db.query('select public.hr_tick_enrol(200)');
   const holder = await one(db, "select left('cron:' || coalesce(current_database(), 'db'), 64)");
   await db.query("select count(*) from public.hr_tick_roster((select channels from public.hr_tick_config where id), 0, 200, $1, 30000, null, null, null)", [holder]);
   try {
-    return (await tick.runTick({ exec: engineExec(db),
-      body: { op: 'tick', roster: uids.map((u) => ({ user_id: u, slot: 0 })), cadence_ms: 10000, flush_ms: 90000 } })).body;
+    return (await tick.runTick({ exec: engineExec(db, bad),
+      body: { op: 'tick', roster: uids.map((u) => ({ user_id: u, slot: 0 })), cadence_ms: 10000, flush_ms: 90000, ...body } })).body;
   } catch (e) { return { RAISED: String(e.message).slice(0, 200) }; }
 }
 
@@ -229,6 +234,31 @@ async function arms(db, tick, setActivity) {
     '"Burn" burns one of fifty bones and goes idle, with the browser closed and by the owner\'s own stop',
     `a count of one did not hold: ${js(burnt)}`);
 
+  /* ── A-ONE-FAILS ── */
+  const past = [];
+  for (const body of [{}, { catchup_windows: 4 }]) {
+    const badHero = await hearthHero(db, 5);
+    const behind = await hearthHero(db, 20);
+    const said = await fire(db, tick, [badHero, behind], { bad: badHero, body });
+    const s = await stateOf(db, behind);
+    past.push({ raised: said.RAISED || null, bones: s.bones, kind: s.active_kind, reasons: said.reasons });
+  }
+  arm('A-ONE-FAILS', past.every((x) => !x.raised && x.bones === 0 && x.kind === 'idle' && Object.keys(x.reasons || {}).some((k) => k.startsWith('error:'))),
+    'a hero whose read throws did not stop the fire: the hero behind it was settled, one window a hero and with catch-up',
+    `ONE HERO STOPPED THE TICK: ${js(past)}`);
+
+  /* ── A-DROP ── */
+  const d = await hearthHero(db, 50);
+  await db.query("update public.player_state set active_id = 'a_bench_no_longer_priced' where user_id = $1 and slot = 0", [d]);
+  const db0 = await stateOf(db, d);
+  const dStop = await setActivity({ exec: engineExec(db), user: d, slot: 0, intentId: idem(), activity: { kind: 'idle', id: null } });
+  const db1 = await stateOf(db, d);
+  const valued = await one(db, `select count(*)::int from public.player_ledger where user_id = $1 and kind <> 'admin'
+     and (coalesce(gold, 0) <> 0 or coalesce(gold_in, 0) <> 0 or coalesce(xp_in, 0) <> 0 or coalesce(qty_in, 0) <> 0)`, [d]);
+  arm('A-DROP', dStop && dStop.status === 200 && db1.active_kind === 'idle' && db1.bones === db0.bones && Number(db1.xp) === Number(db0.xp) && valued === 0,
+    'a run the engine no longer prices is stopped and its window dropped: no goods, no XP, no valued ledger row',
+    `A DROPPED WINDOW MOVED GOODS (or did not stop): ${js({ before: db0, after: db1, valued, stop: dStop && (dStop.body || dStop) }).slice(0, 500)}`);
+
   /* ── A-OVERCAP (2027-02-11-bag-over-cap.sql, live bf18bd7f:0 10-30): a hunt's bag came home over the cap, then the
         hero resumed the Hearth. A bench that only burns bones is paid on BOTH doors; a new stack is still refused. ── */
   const overBag = async () => {
@@ -320,6 +350,11 @@ const JS_MUTANTS = [
     from: '    maxActions: runCap(inp.actionBudget, left0),', to: '    maxActions: inp.actionBudget,' },
   { id: 'count_not_forwarded', arm: 'A-COUNT', file: `${FN}/tick-shadow.js`, why: 'the tick forwards no count: "Burn" with the browser closed burns a whole window',
     from: '    ...(Number.isInteger(char.activeLeft) ? { activeLeft: char.activeLeft } : {}),', to: '' },
+  { id: 'one_stops_all', arm: 'A-ONE-FAILS', file: `${FN}/tick.js`, why: 'one hero\'s failure ends the fire',
+    from: "      v = { outcome: 'refused', reason: 'error:' + String((e && e.message) || e).slice(0, 64) };\n    }\n    counts[v.outcome]",
+    to: "      throw e;\n    }\n    counts[v.outcome]" },
+  { id: 'drop_pays', arm: 'A-DROP', file: `${FN}/set-activity.js`, why: 'the window a Stop drops pays something for it',
+    from: "    accrued_to: 'now',\n    journal: {", to: "    accrued_to: 'now',\n    items: { bones: 5 },\n    journal: {" },
   { id: 'no_marker', arm: 'A-SPENT', file: `${FN}/tick-artisan.js`, why: 'the journal row is indistinguishable from an accrue (no src tick)',
     from: "  d.journal = { ...j, meta: { ...(j.meta || {}), src: 'tick' } };", to: '  d.journal = { ...j };' },
 ];

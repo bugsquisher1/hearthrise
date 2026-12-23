@@ -3,7 +3,7 @@
 // tests/one-town-work-cut.mjs — THE BENCH CUT'S SERVER HALF, EXECUTED AT THE CHAIN END
 //   (lane/bench-cut-server; supabase/migrations/1079-one-town-work-cut.sql; docs/design/redesign/09-crafting.md 4.12 and 4.17).
 //
-//   node tests/one-town-work-cut.mjs            the guard (the whole replayed chain)
+//   node tests/one-town-work-cut.mjs            the guard (the whole replayed chain; OTW-IN-ORDER-SKILLS waits for the proof)
 //   node tests/one-town-work-cut.mjs --mutate   the proof: each planted defect turns its arm red
 //
 // mutant-anchors: none — a mutant is planted in a live body (pg_get_functiondef) or in 1079's own block text, in memory
@@ -34,7 +34,8 @@
 //   OTW-SKILLS    §6: the old trades' rows leave with one ledger row an account holding every XP; combat rows stay; a second run writes
 //                 nothing; an hr_skills missing a combat skill refuses instead of reading as "every skill left"
 //   OTW-IN-ORDER-SKILLS  the chain IN ORDER, a hero holding Mining and Smithing seeded before 1079 (hr_skills still holds both there): at
-//                 the chain end both rows are gone, Melee is kept, and one one_town_work_cut row journals the XP removed
+//                 the chain end both rows are gone, Melee is kept, and one one_town_work_cut row journals the XP removed. A second whole
+//                 replay for a removal production made on 2026-12-05: played by --mutate alone, where it is its mutant's control
 //   OTW-POINTERS  a gather or bench pointer, errand and last activity are cleared; a hearth run's are kept
 //   OTW-LIT       the chain end has trade_jobs lit, and lighting it is the file's last statement
 // Exit: 0 green · 1 red · 2 harness.
@@ -618,7 +619,7 @@ async function main() {
   try {
     if (!process.argv.includes('--mutate')) {
       let red = 0;
-      for (const name of Object.keys(ARMS)) { const p = await play(db, name, TEXT); red += p.length ? 1 : 0; console.log((p.length ? '✗ ' : '✓ ') + name + (p.length ? ': ' + p.join(' | ') : '')); }
+      for (const name of Object.keys(ARMS).filter((n) => n !== 'OTW-IN-ORDER-SKILLS')) { const p = await play(db, name, TEXT); red += p.length ? 1 : 0; console.log((p.length ? '✗ ' : '✓ ') + name + (p.length ? ': ' + p.join(' | ') : '')); }
       if (process.argv.includes('--verbose')) for (const x of NOTES) console.log('    retry ' + x);
       console.log('one-town-work-cut: ' + (red ? red + ' arm(s) RED' : 'green'));
       process.exit(red ? 1 : 0);

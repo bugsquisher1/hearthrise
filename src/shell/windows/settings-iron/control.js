@@ -7,6 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/setwin.js';
 import { read } from '../../settings-model.js';
+import { IK } from '../../../render/iron-kit.js';
 import { attr, prop, style, text } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
@@ -16,6 +17,9 @@ export const helpOf = (r, say) => (r.k ? t('setwin.row_' + r.k + '_h', say) : la
 
 /** The switch alone (the combat text table puts two on a line). */
 export const switchHtml = (r) => '<button type="button" role="switch" aria-checked="false" class="si-tog" data-hs-act="tog" data-sid="' + esc(r.id) + '" aria-label="' + esc(labelOf(r)) + '"><i></i></button>';
+
+/** An action's own press: it opens another window (../settings-iron.js `open`). */
+export const pressOf = (r) => (r.type === 'action' ? IK.btn(t('setwin.row_' + r.k + '_go'), { act: 'open', attrs: { 'data-sid': r.id } }) : '');
 
 function controlHtml(r) {
   const at = 'data-hs-act="set" data-sid="' + esc(r.id) + '" aria-label="' + esc(labelOf(r)) + '"';
@@ -35,7 +39,7 @@ export function patchRows(box, ctx, rows, off) {
   for (const c of box.querySelectorAll('[data-sid]')) {
     const r = rows[c.getAttribute('data-sid')];
     if (!r || !r.bind || r.type === 'action') continue;
-    const v = read(ctx, r);
+    const v = r.shown ? r.shown(ctx) : read(ctx, r);
     if (r.type === 'toggle') attr(c, 'aria-checked', String(v === true));
     else if (r.type === 'choice') { if (c.ownerDocument.activeElement !== c || c.value !== String(v)) prop(c, 'value', String(v)); }
     else {

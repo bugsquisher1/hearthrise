@@ -37,12 +37,13 @@ and Saltings builds and their 2026-12-14 playtest.
 
 | Id | Rule | Check |
 |---|---|---|
-| NG-2.1 | **A new ground every 5 to 10 Levels.** Its entry Level is 5 to 10 over the entry before it and 5 to 10 under the entry after it. The only allowed pair closer than 5 is a faction pair (one ground a side) | The ladder table in the design note, entries in order |
+| NG-2.1 | **A new ground every 5 to 10 Levels.** Its entry Level is 5 to 10 over the entry before it and 5 to 10 under the entry after it. The only allowed pair closer than 5 is a faction pair (one ground a side) or a second choice (NG-2.7) | The ladder table in the design note, entries in order |
 | NG-2.2 | **A band is 9 to 13 Levels long.** Shorter is a hallway, longer swallows its neighbors | `hunt.band` |
 | NG-2.3 | **No dead Levels and no way back.** The ground's top Level is at or over the next ground's entry Level, with 0 to 4 Levels of overlap. A company at the top never has to go back to an older ground to keep earning **(new, from the ladder note's bands)** | Top against the next entry |
 | NG-2.4 | **Fix the neighbors in the same lane.** An older ground whose band covers the new one gets its top cut to the handover and a fade row (`topLevel`, `fadeSteps`), and is measured again. A new ground dropped inside an old 25-Level band with no re-cut is not designed yet | The Glade 16-31 became 16-27 when the Cut opened at 24 |
 | NG-2.5 | **Base tier by the rule of record:** `floor(refLevel / 20) x 20`, never above the reference Level, and wearable at the entry Level (item Level less 10). If the tier you want fails this, the Levels move, not the tier (`12-targets.md` 8.3 b) | `tests/content-coherence.mjs` CC-1, the pack's `gearLevel` and `refLevel` |
 | NG-2.6 | **Two grounds on one tier split it.** One is the weapon ground (every weapon family's rung and the shield about hourly), the other the armor ground. Helmets and boots, bodies and legs are divided so a company wants both. Say which half this ground is | The Slake and the Ford (steel), the Glade and the Cut (iron), the Muster and the Fell (mithril) |
+| NG-2.7 | **A second choice may share a neighbor's Levels** when a company at those Levels has one ground to hunt. It starts 2 to 5 Levels from its partner, wears the same item tier, and pays within 20% of its partner in XP and in gold at the bottom, middle and top of the shared Levels. The reason to pick it is who lives there and what drops: another creature family and weakness, and Traits in slots the partner doesn't roll. A second choice that only pays more or less is not one **(new, 2026-12-23)** | A pay run of both grounds, fours, same kits. Quickthorn Maze (18 to 27) beside the Glade and Greenfire Smelter (36 to 46) beside the Warrens |
 
 ## 3. Creatures: families, roles, seats
 

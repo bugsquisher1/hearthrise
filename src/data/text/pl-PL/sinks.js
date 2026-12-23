@@ -22,7 +22,7 @@ export const SINKS = {
   guide_drillmaster: 'Instruktor',
   guide_luck: '+{pct}% szansy na Rzadki',
   guide_xp: '+{pct}% XP Poziomu',
-  guide_each: '{gain} za udział',
+  guide_each: '{gain} za każdy udział',
   guide_now: '{gain}, udziały {n} z {max}',
   guide_hire: 'Najmij za {gold}',
   guide_share: 'Dodaj udział za {gold}',

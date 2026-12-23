@@ -102,9 +102,9 @@ const keepOf = async (db, uid) => Number(await one(db, `select greatest(0, coale
    writes), so these arms measure the call itself. The gate's own refusals and passes are tests/entry-gates.mjs's. The data's numbers, so a chain
    cut before the gate (BD-AGAIN) takes the rows as the harmless counters they are there. */
 const earned = (db, uid) => db.query(`insert into public.player_progress (user_id, slot, kind, key, period_key, value, updated_at)
-    select $1::uuid, 0, 'stat', 'ev:kill_monster:' || b, '', $3::bigint, now() from unnest($2::text[]) b
+    select $1::uuid, 0, 'stat', 'ev:kill_monster:' || b, '', n, now() from unnest($2::text[], $3::bigint[]) as x(b, n)
     on conflict (user_id, slot, kind, key, period_key) do update set value = greatest(public.player_progress.value, excluded.value)`,
-  [uid, Object.values(BOSS_CALLS).map((c) => c.of), BOSS_CALL_RULES.winsToCall]);
+  [uid, Object.values(BOSS_CALLS).map((c) => c.of), Object.values(BOSS_CALLS).map((c) => c.wins)]);
 
 async function as(db, uid, sql, params) {
   await db.query('begin');

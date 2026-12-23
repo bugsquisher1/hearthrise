@@ -40,6 +40,8 @@
 //   FOLLOW (QA pass 10 F17) the one who walks in front follows nobody: the leader's bar reads Nearest and offers no Follow, in town and in a
 //         hunt (the server's pull leader there); every other seat's reads Follow with the name of the one it follows
 //   UI-LEAD (fit bar C7) the leader reads Lead on every other seat in town, a friend's too; the press hands the lead to that seat
+//   UI-ASK-CANCEL (1706-party-invite-cancel.sql, town review 2026-12-23) an invitation this account may take back stands in the Party window with its
+//         own press: ONE rpc naming the slot, the invitation and a key, then the re-read; one it may not take back, or an older server, shows none
 //   UI-FRIEND-HOME a Join on a hero out hunting brings it and ONE party mate home (the rest hunt on), then joins: ONE intent, the server
 //         finishes it (1268-leave-then.sql), the page reads the plan; an Invite from a hunt the same; the stepped-out pair's notices stand
 //         as one line that opens the pair leader's Hunts
@@ -541,7 +543,7 @@ async function pureRules(M, base) {
     const party = () => [at(0, X), at(1, X)], alone = () => [at(0, null), at(1, null)];
     const got = [door(party(), run), door(alone(), run), door(alone(), own), door(party(), Object.assign({}, run, { pending: true })),
       await press(party(), run), await press(alone(), run)];
-    const want = ['Hunt Report', 'Hunt Report', 'Start again', 'Sending… (off)', '1:hunt-summary | 00', '1:hunt-summary | 00'];
+    const want = ['Hunt summary', 'Hunt summary', 'Start again', 'Sending… (off)', '1:hunt-summary | 00', '1:hunt-summary | 00'];
     return JSON.stringify(got) === JSON.stringify(want) || 'a run\'s end line reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
   });
 
@@ -951,6 +953,16 @@ async function pureRules(M, base) {
     /* no server clock yet: the answer's own figure, never a guess */
     const bare = Object.assign({}, cs, { serverNow: () => null });
     if (M.PS.partyMembershipOf(bare).seats[1].seatMs !== 150000) return 'with no server clock the keep reads ' + M.PS.partyMembershipOf(bare).seats[1].seatMs;
+    /* THE READER'S OWN HEROES ARE NEVER AWAY (played 2026-12-23: the first read of a morning is older than the page's first presence stamp, and
+       Enter asked to go without the player's own three): by the seats' account; a friend's seat in the same party still is */
+    const ids = ['22222222-0000-4000-8000-00000000000a', '22222222-0000-4000-8000-00000000000a', '22222222-0000-4000-8000-00000000000b'];
+    const four = party(true);
+    four.members[0].away = true;
+    four.members.push(Object.assign({}, four.members[1], { seat: 2, name: 'Mira' }));
+    const mixed = (people) => ({ read: (k) => (k === 'party' ? four : k === 'party_people' ? people : undefined) });
+    const awayIn = (people) => M.PS.partyMembershipOf(mixed(people)).seats.filter((x) => x.away || x.seatMs !== null).map((x) => x.name).join();
+    if (awayIn(ids.map((user, seat) => ({ seat, slot: 0, user, name: 'x' }))) !== 'Mira') return 'the reader\'s own heroes read away: ' + awayIn(ids.map((user, seat) => ({ seat, slot: 0, user, name: 'x' })));
+    if (awayIn(undefined) !== 'Tavish,Mira') return 'with no accounts named, the away seats are ' + awayIn(undefined);
     /* the re-read: due at once (no answer since 0 for townPollMs), then not again until townPollMs after the ask */
     const POLL = M.CFG.SESSION_CONFIG.townPollMs;
     const settled = () => new Promise((r) => setTimeout(r, 0));
@@ -981,6 +993,16 @@ async function pureRules(M, base) {
     sec = hunts(true);
     mono += 10 * POLL;
     if (M.TP.settleAwaySeat(cs) || loads !== 3) return 'a hero hunting with its party was read again (' + loads + ')';
+    /* a hero open but not on screen, its friend out hunting: once a minute, for the top bar (town review T129) */
+    sec = hunts(false);
+    mono += 100 * POLL; const aside = M.TP.settleAwaySeat(cs, true);
+    await settled();
+    mono += 59000; const soon = M.TP.settleAwaySeat(cs, true);
+    await settled();
+    mono += 1000; const later = M.TP.settleAwaySeat(cs, true);
+    await settled();
+    if (!aside || soon || !later || loads !== 5) return 'a hero not on screen was read ' + JSON.stringify([aside, soon, later, loads]) + ', not once a minute';
+    if (!/for \(const p of ctx\.peers\(\)\) \{[^\n]*if \(p === ctx\.character \|\| ironNow\) settleAwaySeat\(p, p !== ctx\.character\); \}/.test(readFileSync(join(base, 'src/shell/shell.js'), 'utf8'))) return 'the display does not read an open hero that is not on screen';
     return true;
   });
 
@@ -1126,6 +1148,30 @@ async function pureRules(M, base) {
     const [rpc, args] = calls[0] || [];
     if (rpc !== 'hr_party_lead_give' || args.p_slot !== 0 || args.p_seat !== 2 || typeof args.p_idem !== 'string' || Object.keys(args).length !== 3) return 'the press sent ' + JSON.stringify(calls);
     return (calls.length === 2 && calls[1][0] === 'load') || 'the answer was not re-read: ' + JSON.stringify(calls);
+  });
+
+  await t('UI-ASK-CANCEL', async () => {
+    const [mine, theirs] = ['33333333-0000-4000-8000-00000000000a', '33333333-0000-4000-8000-00000000000b'];
+    const shown = (invites) => {
+      const party = Object.assign(andyParty({ hunting: false }), invites ? { invites } : {});
+      const cs = { slot: 0, read: (k) => (k === 'party' ? party : undefined) }, win = fakeDom();
+      M.PRO.patchRoster(win.el, { character: cs, account: null, doc: win.doc, glyphs: {} }, { pending: false }, M.PS.partyMembershipOf(cs));
+      const ul = win.el.querySelector('.hw-asked');
+      return ul.hidden + ' ' + ul.kids.map((li) => li.querySelector('b').textContent + ':' + li.querySelector('button').getAttribute('data-invite')).join('|');
+    };
+    const rowsNow = shown([{ id: mine, name: 'Mira', can: true }, { id: theirs, name: 'Joss', can: false }, { id: 'junk', name: 'Bad', can: true }]);
+    if (rowsNow !== 'false Mira:' + mine) return 'the invitations read ' + rowsNow;
+    if (shown(null) !== 'true ' || shown([]) !== 'true ') return 'a party with none out reads ' + shown(null) + ' / ' + shown([]);
+    const calls = [], sc = { pending: false };
+    const cs = { slot: 0, status: 'open', read: () => undefined, load: async () => { calls.push(['load']); return true; } };
+    const account = { server: { rpc: async (n, a) => { calls.push([n, a]); return { ok: true, body: { ok: true, canceled: 'Mira' } }; } }, characters: () => [cs] };
+    if (M.PRO.actRoster({ account, character: cs, wm: null }, 'ask-cancel', () => {}, sc, { getAttribute: (k) => (k === 'data-invite' ? mine : null) }) !== true) return 'the press is not the roster\'s';
+    for (let i = 0; i < 20 && calls.length < 2; i++) await new Promise((r) => setTimeout(r, 5));
+    const [rpc, args] = calls[0] || [];
+    if (rpc !== 'hr_hunt_party_invite_cancel' || args.p_slot !== 0 || args.p_invite !== mine || typeof args.p_idem !== 'string' || Object.keys(args).length !== 3) return 'the press sent ' + JSON.stringify(calls);
+    if (calls.length !== 2 || calls[1][0] !== 'load') return 'the answer was not re-read: ' + JSON.stringify(calls);
+    const bad = await M.PI.cancelInvite(account, cs, 'junk');
+    return (bad.error === 'bad_intent' && calls.length === 2) || 'a malformed one was sent';
   });
 
   /* UI-FRIEND (1238-party-join-with.sql; the owner's "group up with my friends"; played on set/v0.3.10: from Level 5 a company is a full
@@ -3243,6 +3289,9 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  ['an invitation another account sent has a Cancel (UI-ASK-CANCEL)', 'src/shell/windows/party-roster.js', 'p.asked.filter((i) => i.can)', 'p.asked'],
+  ['the press names no invitation (UI-ASK-CANCEL)', 'src/shell/windows/party-roster.js', "attr(li.querySelector('button'), 'data-invite', i.id); ", ''],
+  ['a canceled invitation stands until a reload (UI-ASK-CANCEL)', 'src/session/party-intents.js', "p_invite: String(invite), p_idem: newIdem() }), peers)", "p_invite: String(invite), p_idem: newIdem() }), [])"],
   ['a climb\'s end stands over the next hunt', 'src/shell/alerts.js', ' || (open && a.run && a.run !== open)) {', ') {'],
   ['the badge names no more past four lines (UI-BADGE)', 'src/app/character-strip.js', "more > 0 ? [t('heroes.strip_alert_more', { count: more })] : []", "[]"],
   ['Start again from the badge opens nothing (UI-BADGE)', 'src/shell/alert-goes.js', "if (a.action === 'restart') return { win: 'hunt-summary', done: false };", ""],
@@ -3250,8 +3299,12 @@ const PURE_MUTANTS = [
   /* UI-RECRUIT (critic 2026-12-13 C1-F27) */
   ['the strip offers recruits before their Level (UI-RECRUIT)', 'src/app/character-strip.js', '    if (o && o.ready) return o.slots.length;', '    if (o) return o.slots.length;'],
   /* PR-AWAY (QA pass 16 A) */
+  ['the reader\'s own heroes read away (PR-AWAY)', 'src/session/party-sections.js', '  ownHere(cs, seats, me);\n', ''],
+  ['a friend\'s away seat reads as here (PR-AWAY)', 'src/session/party-sections.js', 'who.id === mine.id', 'who.id'],
   ['an away seat\'s keep stands frozen (PR-AWAY)', 'src/session/party-sections.js', 'const seatMs = keepLeft(s.away === true', 'const seatMs = ((ms) => ms)(s.away === true'],
   ['a friend\'s two days read in minutes (PR-AWAY)', 'src/shell/widgets/party-panel.js', 'm.seatMs > 3600000 ?', 'false ?'],
+  ['a hero not on screen is read as often as the one on it (PR-AWAY)', 'src/session/town-poll.js', '  if (aside && now - Math.max(a.at || 0, cs.receivedAt || 0) < JOB_WAIT_MAX_MS) return false;\n', ''],
+  ['a friend home reads hunting in the top bar until somebody looks (PR-AWAY)', 'src/shell/shell.js', 'if (p === ctx.character || ironNow) settleAwaySeat(', 'if (p === ctx.character) settleAwaySeat('],
   ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],
   ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],
   ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
@@ -3361,7 +3414,7 @@ const PURE_MUTANTS = [
   ['a death off screen raises no line', 'src/shell/alerts.js', '    if (!deathSeen(cs, h.sessionId)) out.push(', '    if (false) out.push('],
   ['the store paying per use still warns out of stock', 'src/shell/low-supply.js', "const storePays = !s || s.supplySource === 'store' || s.onEmpty !== 'end';", 'const storePays = false;'],
   ['a hero with no mana pool is warned about drinks', 'src/shell/low-supply.js', "const uses = (id) => kindOf(id) !== 'drink' || hero.manaMax > 0;", 'const uses = () => true;'],
-  ['a slot item in the bag reads as out of stock', 'src/shell/low-supply.js', 'const stock = (id) => have.get(id) || 0;', 'const stock = () => 0;'],
+  ['a slot item in the bag reads as out of stock', 'src/shell/low-supply.js', 'const stock = (id) => have.get(ownVersionOf(id, s.slots)) || 0;', 'const stock = () => 0;'],
   ['the run-out line names no takeover', 'src/shell/hunt-event-alerts.js', "  const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)", '  const then = false'],
   ['the new action bar\'s run-out line names a slot number (H123)', 'src/shell/hunt-event-alerts.js', "? 'shell.next_used' : 'shell.slot_takes_over'", "? 'shell.slot_takes_over' : 'shell.slot_takes_over'"],
   ['another hero raises the run-out line', 'src/shell/hunt-event-alerts.js', ' || ev.u !== h.hero.unit) return null;', ') return null;'],

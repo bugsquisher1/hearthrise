@@ -85,6 +85,12 @@ const dressed = (h) => ({ ...equipmentOf(h), ...upgradeOf(h).ops });
 export const upFor = (heroes, id, worn = heroes.map(dressed)) => heroes.some((h, i) => wantsIt(h, id, worn[i]) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level)
   && !(bagOf(h) || []).some((r) => r.id === id && r.qty > 0));
 
+/** The offers the shelves mark with an arrow, for the counter's line on them. Pure. */
+export function markedOf(ctx, offers) {
+  const heroes = heroesOf(ctx), worn = heroes.map(dressed);
+  return offers.filter((o) => o.kind === 'gear' && !lockOf(o, heroes) && upFor(heroes, o.item, worn));
+}
+
 function wareHtml(ctx, o, v) {
   const lock = lockOf(o, v.heroes), up = !lock && o.kind === 'gear' && upFor(v.heroes, o.item, v.worn), held = v.owned.get(o.item) || 0, name = itemName(o.item);
   const label = [t('stall.ware', { name, price: gold(o.price) }), lock, up ? t('stall.ware_up') : '', held ? t('stall.owned') + ' ' + whole(held) : ''].filter(Boolean).join(', ');
@@ -102,13 +108,13 @@ export function shelfHtml(cols, s, wares, kind = '') {
 }
 
 /** Draw the case at as many wares a shelf as its width takes. A NAME IS NEVER CUT (HEARTHRISE-LANGUAGE-GUIDE.md section 2 rule 13; play-through
-    fin2 3: "Escudo de Borda de Bron…" in Portuguese): a shelf whose board cannot hold a name stands one column fewer, down to three. The count
+    fin2 3: "Escudo de Borda de Bron…" in Portuguese): a shelf whose board cannot hold a name stands one column fewer, down to two. The count
     found is kept while the width and `what` stands on the shelves stay the same, so a repaint draws once. */
 export function fitShelves(box, what, draw) {
   const width = box.clientWidth || 830, key = width + '|' + what, kept = box.spCols;
   let cols = kept && kept.key === key ? kept.cols : Math.max(3, Math.floor(width / WARE_W));
   draw(cols);
-  while (cols > 3 && [...box.querySelectorAll('.sp-bd')].some((b) => b.scrollWidth > b.clientWidth + 1)) draw(--cols);
+  while (cols > 2 && [...box.querySelectorAll('.sp-bd')].some((b) => b.scrollWidth > b.clientWidth + 1)) draw(--cols);
   box.spCols = { key, cols };
 }
 

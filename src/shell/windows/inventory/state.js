@@ -29,7 +29,7 @@ import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { ITEMS } from '../../../data/items.js';
 import { honeOf } from '../../../core/ammo.js';
-import { CONSUMABLES } from '../../../data/consumables.js';
+import { CONSUMABLES, ownVersionOf } from '../../../data/consumables.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
 import { t } from '../../../render/player-text.js';
@@ -143,10 +143,10 @@ export const equipWord = (sc, slot, id) => t(sc && askStands(sc, handsKey(slot, 
 /** The ask a two-handed swap makes: this stack, into this slot. */
 export const handsKey = (slot, id) => 'hands:' + slot + ':' + id;
 
-/** Is `id` a hero's own food the server's bar does not name while one of its slots buys the store's food of that kind? */
+/** Is `id` a hero's own food no slot of the server's bar spends (a Shop food spends the hero's own version of it) while one of them buys the store's food of that kind? */
 export function foodToBar(st, id) {
   const c = CONSUMABLES[id];
-  return !!(c && c.source === 'own' && st.bar && barIndexOf(st.cs, id) < 0 && st.bar.slots.some((s) => !s.empty && s.enabled
+  return !!(c && c.source === 'own' && st.bar && barIndexOf(st.cs, id) < 0 && !st.bar.slots.some((s) => !s.empty && s.enabled && ownVersionOf(s.action.id) === id) && st.bar.slots.some((s) => !s.empty && s.enabled
     && s.action.type === 'consume' && CONSUMABLES[s.action.id] && CONSUMABLES[s.action.id].source === 'store' && CONSUMABLES[s.action.id].kind === c.kind));
 }
 

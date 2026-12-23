@@ -43,6 +43,9 @@ export const JOB_WHYS = Object.freeze({
   tool_chisel: 'Runecutting',
   tool_graver: 'Artificing',
   imbue: 'Timed Gear Bonuses',
+  fit_quick: 'Tool Fitting',
+  fit_precise: 'Tool Fitting',
+  fit_keen: 'Tool Fitting',
 });
 
 /** The row for a job (a recipe row from src/core/trades.js jobRecipes or the server's list): its kind's, the imbuements' for an imbuement. */

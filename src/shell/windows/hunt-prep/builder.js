@@ -14,9 +14,9 @@
 // waits until the draft is loaded again.
 // A clean draft always follows the server. Nothing here spends or gates anything (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
-import { settingsOf, huntOf } from '../../../session/hunt-sections.js';
+import { settingsOf, huntOf, huntBagOf } from '../../../session/hunt-sections.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
-import { presetsOf, equipmentOf, skillsOf, carriedOf, setupSlotsOf } from '../../../session/item-sections.js';
+import { presetsOf, equipmentOf, skillsOf, carriedOf, bankOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { text, cls, prop, attr } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalWords } from '../../intent-words.js';
@@ -92,18 +92,20 @@ export function builderHtml() {
 }
 
 /* THE PICKED SETUP'S VIEW: the envelope's projection for the setup in use (always fresh), else the read's answer; a read is
-   asked once per pick and the column says it is reading. null while there is nothing to show. */
+   asked once per pick and the column says it is reading. null while there is nothing to show. `sc.apart` (./loadouts.js): the one in use was
+   saved with another weapon type than its hero wears, so its own bar is read too, and again once the bar in use changes (`at`). */
 function viewOf(ctx, sc, repaint) {
   const cs = ctx.character;
   const live = settingsOf(cs);
   if (!live) return null;
-  if (sc.picked === live.preset) return live;
-  if (sc.read && sc.read.preset === sc.picked) return sc.read.state === 'ok' ? sc.read.set : null;
-  const preset = sc.picked;
-  sc.read = { preset, state: 'reading', set: null, error: null };
-  readPreset(ctx.account, cs, preset).then((r) => {
-    if (!sc.read || sc.read.preset !== preset) return;
-    sc.read = r.ok ? { preset, state: 'ok', set: r.set, error: null } : { preset, state: 'refused', set: null, error: r.error || 'refused' };
+  const inUse = sc.picked === live.preset;
+  if (inUse && !sc.apart) return live;
+  const preset = sc.picked, at = inUse ? draftKey(draftFrom(live)) : '';
+  if (sc.read && sc.read.preset === preset && sc.read.at === at) return sc.read.state === 'ok' ? sc.read.set : null;
+  sc.read = { preset, at, state: 'reading', set: null, error: null };
+  readPreset(ctx.account, cs, preset, inUse).then((r) => {
+    if (!sc.read || sc.read.preset !== preset || sc.read.at !== at) return;
+    sc.read = r.ok ? { preset, at, state: 'ok', set: r.set, error: null } : { preset, at, state: 'refused', set: null, error: r.error || 'refused' };
     repaint();
   });
   return null;
@@ -287,11 +289,11 @@ export function keepAsSetup(cs, preset) {
 }
 
 /** BASIC SETUP: the copy's bar becomes the basic setup of the weapon type the picked setup fights as (its discipline, the server's),
-    with the moves the server's skill levels allow and the food and drink the hero carries (basic-setup.js), and its style the role's own (the decision audit, 2026-12-22).
-    Target, distance and the gold reserve stay. */
+    with the moves the server's skill levels allow and the hero's own food and drink, carried or in Storage (basic-setup.js), and its style the
+    role's own (the decision audit, 2026-12-22). Target, distance and the gold reserve stay. */
 function loadBasic(ctx, sc) {
   const cs = ctx.character;
-  const bar = sc.draft && sc.view ? basicBar({ discipline: sc.view.discipline, skills: skillsOf(cs), carried: carriedOf(cs), level: heroVitalsOf(cs).level }) : null;
+  const bar = sc.draft && sc.view ? basicBar({ discipline: sc.view.discipline, skills: skillsOf(cs), carried: carriedOf(cs), stored: bankOf(cs), hunting: !!huntBagOf(cs), level: heroVitalsOf(cs).level }) : null;
   if (!bar) return false;
   sc.draft.slots = bar;
   sc.draft.stance = basicStance(sc.view.discipline) || sc.draft.stance;

@@ -122,6 +122,24 @@ const cases = {
     if (!aim(far)) return 'a follower ' + (R + 1) + ' tiles from the leader waited there, and the regroup waits for it forever';
     return aim(near) ? 'a follower inside the regroup\'s reach walked back to its slot' : null;
   },
+  /* 2026-12-23: the tank left a running hunt and came back in at the entrance. The trail then held the old leader's tiles and his one, the
+     party stood on its slots there, and the regroup waited for it until the hunt ended no_fight. It walks to him until it is in reach. */
+  'a-leader-back-at-the-entrance-is-walked-to': (M) => {
+    const old = [[2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3]];
+    const slot = (i) => old[old.length - i * 2];
+    const party = (at) => {
+      const lead = hero(M, 9, 17, 3), f = [1, 2, 3].map((i) => hero(M, i, ...at(i)));
+      const w = world(M, [...f, lead], { leader: 9 });
+      w.trail = [...old, [lead.x, lead.y]];
+      const inst = instOf(M, w);
+      M.movement.occupancy(inst); M.movement.followTrail(inst);
+      return f;
+    };
+    const stuck = party(slot).findIndex((u) => !u.goal || u.goal[0] !== 17);
+    if (stuck >= 0) return 'follower ' + (stuck + 1) + ' stood on the old leader\'s trail, and the regroup waits for it forever';
+    const back = party((i) => [10 + i, 3]).findIndex((u) => u.goal || u.path.length);
+    return back >= 0 ? 'follower ' + (back + 1) + ' was in the regroup\'s reach and walked on, onto the leader\'s tile' : null;
+  },
   /* RO-07: no two heroes claim one tile. */
   'spot-claimed-once': (M) => {
     const a = hero(M, 1, 12, 2); const b = hero(M, 2, 12, 5);
@@ -181,6 +199,8 @@ const mutants = [
     edits: [[MV, '    if (cheb(u, k) <= HUNT_TUNING.regroupRadius && dist2(u, k) < dist2({ x: tx, y: ty }, k) && !heroHolds(inst, u, u.x, u.y))', '    if (false)']] },
   { name: 'a follower waits past the regroup\'s reach (the Slake, 2026-12-22)', case: 'follower-past-the-regroup-walks',
     edits: [[MV, 'cheb(u, k) <= HUNT_TUNING.regroupRadius && ', '']] },
+  { name: 'the party keeps to a trail that does not lead to its leader (2026-12-23)', case: 'a-leader-back-at-the-entrance-is-walked-to',
+    edits: [[MV, 'const cut = cheb({ x: tx, y: ty }, k) > HUNT_TUNING.regroupRadius;', 'const cut = false;']] },
   { name: 'a claimed spot is not reserved', case: 'spot-claimed-once',
     edits: [[MV, "  return inst.world.units.some((v) => v !== hero && v.alive && isHero(v) && v.spot && v.spot[0] === x && v.spot[1] === y);", '  return false;']] },
   { name: 'no hysteresis', case: 'hysteresis-holds-spot',

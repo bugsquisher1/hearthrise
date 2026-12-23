@@ -82,6 +82,13 @@ export const REGION_KITS = Object.freeze({
         tilesets: ids('14fdfd41-8eb7-41f4-8207-d060125ab87c 3308b7e3-f2d9-42f2-9d6a-926c790fc58d 59f854b6-8b54-45ea-9de6-298bbb5d0a82'),
         maps: ids(''),
       }),
+      /* THE SMELTER FAMILY (the Greenfire Smelter, 2026-12-23): the Tanyards' wet cobble and yard earth, the Charwood's char for the green slag and
+         the Fell's bare rock for the clinker, all already drawn; painted cell by cell (zone-grounds-2026-12-14.mjs) */
+      smelter: Object.freeze({
+        terrains: Object.freeze({}),
+        tilesets: ids('7d0bb45c-751f-47de-992c-a04ea89e39cb 8c4a7375-f427-45f9-88dc-6e2bef3b1cf0 9fc58670-9a4a-47ac-9a5e-f89783ee38b9'),
+        maps: ids(''),
+      }),
     }),
     props: ids(`
       wk_milk_churns wk_beehives wk_cabbage_cart wk_wash_tub wk_firewood_block wk_pumpkin_pile wk_feed_trough wk_grain_sledge wk_hoe_rake wk_duck_puddle
@@ -117,19 +124,27 @@ export const REGION_KITS = Object.freeze({
       mb_boar_wallow mb_snapped_bow mb_wolf_kill mb_spilled_quiver mb_fallen_nest wk_spilled_pail wk_dead_wasps wk_dropped_scythe wk_web_patch wk_turnip_spill
       bc_block_stack bc_split_block bc_stone_sledge bc_quarry_tools bc_windlass bc_water_butt bc_spear_stack bc_arms_crate bc_lean_to bc_cookpot
       bc_chip_heap bc_wedges bc_rope_hook bc_dropped_shield bc_bedroll bc_jackdaw_nest bc_drill_line bc_pit_puddle bc_arrow_spill bc_dice_game
-      gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier`),
+      gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier
+      hm_topiary hm_rose_arch hm_stone_bench hm_garden_urn hm_sundial hm_herb_beds hm_garden_lantern hm_picket_fence hm_guard_post
+      gs_fire_grate lk_quench_barrel lk_burners_hut lk_coal_heap lk_broken_kiln_door tower_soot_sacks tower_ash_heap tower_cinders_pile tower_scorch_mark`),
     units: ids(`rat slime hive_wasp drain_rat sump_slime cistern_spider culvert_bat kobold_tosher gray_whelp gray_wolf briarcoat_wolf
       dire_gray goblin_scavenger goblin_skulker goblin_digger hobgoblin_foreman carrion_crow glade_poacher walking_vine goblin_sluicer
       granary_rat barn_wasp barn_spider turncoat rook_poacher orchard_boar brook_bear
       shrouded_pauper keeper_dunn night_carter vault_leech bone_wall
       banded_deserter cut_jackdaw turncoat_bowman pit_drowned sergeant_brill
-      body_taker gibbet_crow resurrection_woman gravedigger_ox hangman_crale`),
+      body_taker gibbet_crow resurrection_woman gravedigger_ox hangman_crale
+      lost_visitor quickthorn rosehip topiary_bull sir_yew
+      slagling goblin_coaler turncoat_smelter crucible the_old_furnace`),
     /* vaultdead and vaultliving: the Unmarked Catacombs' bodies, its own dead and what came in from outside; vault: its painted floor and its two
        signature pieces (lane/a-catacomb-art, tools/world-art/import-catacombs-2026-11-16.mjs) */
     /* bellstone: Bellstone Cut's five bodies; quarry: its painted floor and its two signature pieces (tools/world-art/import-bellstone-2026-12-14.mjs) */
+    /* mazefolk, maze: Quickthorn Maze's five, re-poured from bodies already drawn (tools/world-art/quickthorn-maze-2026-12-23.mjs), and its painted
+       hedges; it stands the bigger homes' garden pieces (homes, atlas-sets.js PLACE_SETS). STAGED with the ground */
+    /* smeltfolk, smelter: the Greenfire Smelter's five and its two standing pieces, re-poured from art already drawn (greenfire-smelter-2026-12-23.mjs), and
+       its painted floor; it stands the Lime Kilns' and the Burning Tower's coal pieces (kilns, tower). STAGED with the ground */
     /* gallowfolk, gallows: Gallowgate's five (the Gibbet Crow re-poured by gallowgate-gibbet-crow-2026-12-15.mjs) and its floor, props (gg_*) and
        pieces, staged with the ground */
-    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault bellstone quarry gallowfolk gallows'),
+    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault bellstone quarry gallowfolk gallows mazefolk maze homes smeltfolk smelter kilns tower'),
     grounds: Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge rat_nest') }),
@@ -145,6 +160,10 @@ export const REGION_KITS = Object.freeze({
       bellstone_cut: Object.freeze({ family: 'cut', signature: ids('bc_treadwheel bc_weapon_wagon') }),
       /* the gibbet row on its mound and the body cart */
       gallowgate: Object.freeze({ family: 'gallows', signature: ids('gg_gibbet_row gg_body_cart') }),
+      /* STAGED (src/data/grounds/quickthorn_maze): the fountain on its lawn and Sir Yew's empty plinth */
+      quickthorn_maze: Object.freeze({ family: 'meadow', signature: ids('hm_stone_fountain statue') }),
+      /* STAGED (src/data/grounds/greenfire_smelter): the furnace over its run of slag and the crane with its copper bars */
+      greenfire_smelter: Object.freeze({ family: 'smelter', signature: ids('gs_furnace gs_copper_crane') }),
     }),
     /* the vault kit's four props any later ground under Havora may place (the candle niche and the iron sconce on a wall face, the stone bier,
        the Carters' hoist): art/briefs/ground-unmarked_catacombs.txt. The two signature pieces landed in set vault (lane/a-catacomb-art). */
@@ -370,16 +389,17 @@ export const REGION_KITS = Object.freeze({
           straw: '4d9faa74-4e52-4538-bb41-d45f61204d9a', boards: '34f6f747-0eda-446f-bb7d-b83798f12a1c',
           cellar: 'd4df0805-172d-4917-b698-597fc3966f2c', slate: 'f322fdd4-c07b-4fdc-a321-7f1ec3c956e7',
         }),
-        /* moor/road, cobble/flagstone, straw/boards, cellar/slate */
+        /* moor/road, cobble/flagstone, straw/boards, cellar/slate, the Ox Road's bedded crag (morrow-ox.mjs CRAG) */
         tilesets: ids(`5adbc664-7ece-4d86-8ecf-b04be989b72a a8f9871d-1c2a-4e9d-883b-9128f0a7aefe 8b3fd314-40e7-4e7c-9b70-03d4272a1e15
-          aed84cba-58a9-4ccd-963f-2dc400b9dcec`),
+          aed84cba-58a9-4ccd-963f-2dc400b9dcec 95b2cb35-4d04-45c1-8844-8eba1aa3404a`),
         maps: ids(''),
       }),
       /* THE ROOST FAMILY (the Wyvern Roost, lane/art-gen-2026-12-05 d6-c roost-grass2): the crag's cracked grey slabs and its wind-flattened
-         grass, painted cell by cell and seamed like the Fell's (tools/world-art/zone-grounds-2026-12-14.mjs) */
+         grass, painted cell by cell and seamed like the Fell's (tools/world-art/zone-grounds-2026-12-14.mjs); its pass road is the Tanyards' yard
+         earth and its burnt crag the Charwood's char, already drawn */
       roost: Object.freeze({
         terrains: Object.freeze({ rock: '033b6df1-6b69-46fb-9a6f-450de0c1469a', grass: 'ca9ebfee-b6ae-4cd5-9932-e67c5c5ed184' }),
-        tilesets: ids('788f9e39-6b89-481e-9c54-985b0f837de0'),
+        tilesets: ids('788f9e39-6b89-481e-9c54-985b0f837de0 7d0bb45c-751f-47de-992c-a04ea89e39cb 69ad0e95-1948-4d44-892f-53ccb58f5127'),
         maps: ids(''),
       }),
       /* THE DELVING FAMILY (Cobalt Delvings, lane/art-gen-2026-12-14 3df0f4b): blue-grey mine grit, the cobalt ore spill, the dark plank

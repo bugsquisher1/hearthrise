@@ -14,7 +14,7 @@
 //         every other open ground is empty, no lock prices them); every monster home is killed on its ground (a share of its kills) or
 //         is its hall's boss; SIGNATURE_RULES.live is true
 //   SD-2  THE BASE (the designer's rule, SIGNATURE_DROPS's header): a slot the ground drops is its plain piece at the ground's base item
-//         Level of the kind the Signature's seat wears there; a made slot (cape, jewelry) is the slot ladder's piece at that Level or the
+//         Level of the kind the Signature's seat wears there; a slot with no plain drop (cape, jewelry) is the slot ladder's piece at that Level or the
 //         rung under it; each base fills the Signature's slot
 //   SD-3  THE RATE: a home's per-kill chance is one in DROP_HOURS.rarity.signature.everyHours at the ground's reference kills times the
 //         monster's share; split over the heroes at the kill; a hero alone at the reference finds one given Signature once in about those
@@ -31,7 +31,7 @@
 //   SD-7  ONE PIECE A KILL: with the Trait roll handed too, no hero finds a Trait and a Signature on one kill, and the Trait finds are the
 //         same with the Signature roll as without it (the Traits' rate and pity are untouched)
 //   SD-8  THE CHEST (src/core/chest-signatures.js, the designer's rules): each Chest row's base is the item of its key's own weapon tier
-//         in the Signature's slot, of the kind its seat wears there (a made slot: the slot ladder's piece of that tier), the only one; a
+//         in the Signature's slot, of the kind its seat wears there (a cape or a jewel: the slot ladder's piece of that tier), the only one; a
 //         key is worth a week of the free hunting day over the family's opens (7 x 10 h / 6), each Signature on its lock at those hours
 //         over DROP_HOURS' (one given Signature in 45 h for a hero who opens that lock every week), the ppm the server's; a lock's rows
 //         stack inside a sure thing; the Platinum and Silver locks price none
@@ -64,7 +64,8 @@ async function load(root) {
   M.G = await imp('src/data/hunt-grounds.js');
   M.GS = await imp('src/data/gear-steps.js');
   M.ITEMS = (await imp('src/data/items.js')).ITEMS;
-  M.SLOT = (await imp('src/data/slot-ladders.js')).SLOT_ITEMS;
+  M.LADDERS = await imp('src/data/slot-ladders.js');
+  M.SLOT = M.LADDERS.SLOT_ITEMS;
   M.ROLES = await imp('src/data/hunt-roles.js');
   M.rng = await imp('src/core/rng.js');
   M.HS = existsSync(join(root, 'supabase/functions/hr-accrue/hunt-settle.js')) ? await imp('supabase/functions/hr-accrue/hunt-settle.js') : null;
@@ -172,7 +173,7 @@ const cases = {
   },
   'SD-2': (M) => {
     const TS = M.GS.GEAR_STEPS.traitSlots;
-    const made = new Set(M.DH.DROP_HOURS.made.slots);
+    const noPlain = new Set(Object.keys(M.LADDERS.TRAIT_LADDER));
     const weight = { plate: 'plate', heavy: 'plate', medium: 'leather', light: 'cloth' };
     let read = 0;
     for (const [id, d] of Object.entries(M.SG.SIGNATURE_DROPS)) {
@@ -183,9 +184,9 @@ const cases = {
       if (M.DR.traitSlotOf(it.slot, TS) !== M.DR.traitSlotOf(s.slot, TS)) return id + ': base ' + d.base + ' fills ' + it.slot + ', not ' + s.slot;
       const gid = M.G.OPEN_HALL_GROUNDS[d.ground] ? M.G.OPEN_HALL_GROUNDS[d.ground].hall : d.ground;
       const gl = M.D.DANGER_GROUNDS[gid].gearLevel;
-      if (made.has(s.slot)) {
+      if (noPlain.has(s.slot)) {
         const rungs = Object.keys(M.SLOT).filter((x) => M.ITEMS[x] && M.ITEMS[x].slot === it.slot && M.ITEMS[x].iL <= gl).sort((a, b) => M.ITEMS[b].iL - M.ITEMS[a].iL);
-        if (rungs[0] !== d.base) return id + ': a made slot\'s base is the ladder\'s ' + rungs[0] + ' at ' + gl + ', not ' + d.base;
+        if (rungs[0] !== d.base) return id + ': a cape or jewel slot\'s base is the ladder\'s ' + rungs[0] + ' at ' + gl + ', not ' + d.base;
         continue;
       }
       const list = (M.DR.traitBasesOf(M.G.OPEN_GROUNDS[gid], TS, gl)[M.DR.traitSlotOf(s.slot, TS)] || []);
@@ -264,6 +265,9 @@ const cases = {
     /* the roll moves nothing else in the hunt */
     const rest = (x) => JSON.stringify({ items: x.r.items, xp: x.r.heroXp, members: x.r.members, kills: x.r.killsBy });
     if (rest(closed) !== rest(none)) return 'the Signature roll moved the hunt itself (a draw off its own streams, or a write it should not make)';
+    /* and on a shallow hunt too: a roll on the kill's own stream shows only when two monsters fall in one swing, which 15 minutes that deep may hold once or not at all */
+    const shallow = async (o) => rest(await hunt(M, 'muster_barrows', 60, 60, o));
+    if (await shallow({}) !== await shallow({ roll: false })) return 'the Signature roll moved a shallow hunt (a draw off its own streams, or a write it should not make)';
     /* the Ford finds only the Ford's */
     const ford = await hunt(M, 'hasks_ford', 52, 560, { hours: 0.03 });
     const fordHomes = new Set(THE_DROPS.hasks_ford.map((n) => sigOfN(M, n).id));
@@ -338,7 +342,7 @@ const cases = {
   },
   'SD-8': (M) => {
     const TS = M.GS.GEAR_STEPS.traitSlots;
-    const made = new Set(M.DH.DROP_HOURS.made.slots);
+    const noPlain = new Set(Object.keys(M.LADDERS.TRAIT_LADDER));
     const weight = { plate: 'plate', heavy: 'plate', medium: 'leather', light: 'cloth' };
     const H = M.DH.DROP_HOURS.rarity.signature.everyHours;
     const keyOf = (lock) => M.CH.HEARTH_CHEST_KEYS.find((k) => k.id === lock) || null;
@@ -351,7 +355,7 @@ const cases = {
       if (!it) return id + ': base ' + d.base + ' is no item';
       if (M.DR.traitSlotOf(it.slot, TS) !== M.DR.traitSlotOf(s.slot, TS)) return id + ': base ' + d.base + ' fills ' + it.slot + ', not ' + s.slot;
       if (it.tier !== k.weaponTier) return id + ': base ' + d.base + ' is tier ' + it.tier + ', the ' + d.chest + ' key\'s weapons are tier ' + k.weaponTier;
-      const fit = made.has(s.slot)
+      const fit = noPlain.has(s.slot)
         ? Object.keys(M.SLOT).filter((x) => M.ITEMS[x] && M.ITEMS[x].slot === it.slot && M.ITEMS[x].tier === k.weaponTier)
         /* (a cut, src/data/gear-cuts.js, is its base piece in another shape: the base is the tier's piece) */
         : Object.keys(M.ITEMS).filter((x) => M.ITEMS[x].slot === it.slot && M.ITEMS[x].tier === k.weaponTier && !M.ITEMS[x].cutOf && !/^banded_/.test(x)   // a banded piece is the Shop's step, never a Chest base

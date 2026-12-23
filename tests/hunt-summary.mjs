@@ -313,6 +313,16 @@ async function runTests(M) {
       [null, null, null], 'another session\'s loot, a card with loot already, or none: nothing');
   });
 
+  /* S10b (play 2026-12-23: a Mage's first night found a Wasp Sting and no card said so): the card keeps six finds, and a piece that is Rare
+     wherever it drops is one of them, however little the shop pays for it */
+  await t('S10b a night\'s named find is on the card, over everyday gear the shop pays more for', () => {
+    const everyday = ['leather_body_fine', 'bronze_platelegs_fitted', 'apprentice_body_reinforced', 'bronze_platebody_reinforced', 'bronze_helm_fine', 'leather_body_fitted', 'bronze_platelegs'];
+    const rows = [...everyday.map((item, i) => ({ item, count: 1, value: 90 - i })), { item: 'cache_wickstead', count: 5, value: 2700 }, { item: 'wasp_sting', count: 1, value: 22 }, { item: 'bones', count: 273, value: 273 }];
+    const card = { id: 'sess-ws', hunt: 'wickstead', at: 1, reason: 'stamina', ms: 60000, loot: [], supplies: [], bag: [], deaths: [], kills: 1, xp: 10, gold: 0, lootValue: 0 };
+    const late = MD.withLateLoot(card, { session: { id: 'sess-ws' }, hero: { loot: rows, lootValue: 4, supplies: [] } });
+    eq(late && late.loot.slice(0, 3), [['cache_wickstead', 5], ['wasp_sting', 1], ['leather_body_fine', 1]], 'the sealed cache, the named find, then the dearest everyday piece');
+  });
+
   /* S8 (the designer's coherence pass 2026-11-15, walk rows 5 and 7): an hour of Defense at the yard read "You left the hunt. Monsters 0,
      Level XP 0, Gold 0 gp" and left out the Defense 18 to 20 and the 176 g; its 12-hour end read "The hunt reached its time limit." */
   await t('S8 a training session\'s card is the skill it gave and the fee it cost, from the server, in the yard\'s own words', () => {
@@ -333,7 +343,7 @@ async function runTests(M) {
     eq([MD.withTrainingStop(early, { ...stop, session: 'sess-other' }), MD.withTrainingStop(c, stop)], [null, null], 'another session\'s stop, or a card already full: nothing');
     /* why it ended: the Training window's words, never a hunt's */
     eq(MD.endWords('left', false, null, 'Wren', null, 'training_yard_defense'), 'Training stopped', 'stopped');
-    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended', 'an older session at the 12-hour end there was: training has no last hour since Tyler 2026-12-21 (1649)');
+    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended (Duration reached)', 'the Duration the player picked: training has no last hour of its own since Tyler 2026-12-21 (1649)');
     eq(MD.endWords('gold_out', false, null, 'Wren', null, 'training_yard_defense'), 'Training ended (no gold for the next hour)', 'out of gold');
     /* Tyler 2026-11-16: a yard session's end read "You went 10 minutes without landing a blow, so you headed home." Every end a
        training session can carry reads as training, never a hunt's words. */
@@ -729,6 +739,10 @@ async function runTests(M) {
   await t('T-FIN3 Sell Spare Gear asks with its list first', () => {
     const spare = TN.townAsk({ id: 'spare', count: 3, gold: 120, title: 'Sell 3 spare pieces for 120 gp', words: 'Outgrown: Bronze Helm, Iron Boots and Leather Body' });
     eq(spare, { key: 'spare:3:120', words: 'Sell 3 spare pieces for 120 gp?\nOutgrown: Bronze Helm, Iron Boots and Leather Body' }, 'the spare sale\'s question');
+    /* T147: the dearest piece is named, never the "1 more"; the tip names every one */
+    const sale = { id: 'spare', count: 4, gold: 97, title: 'Sell 4 spare pieces for 97 gp', words: 'x', pieces: [{ id: 'bronze_belt', bid: 4 }, { id: 'bronze_helm', bid: 6 }, { id: 'iron_boots', bid: 30 }, { id: 'iron_platebody', bid: 57 }] };
+    eq(TN.townAsk(sale).words, 'Sell 4 spare pieces for 97 gp?\nOutgrown: Iron Platebody, Iron Boots, Bronze Helm and 1 more', 'the sale\'s question names its dearest pieces');
+    eq(TN.spareWords(sale), 'Outgrown: Iron Platebody, Iron Boots, Bronze Helm and Bronze Belt', 'the sale\'s tip names them all');
     eq([TN.townAsk({ id: 'spare', count: 0 }), TN.townAsk({ id: 'bless', cost: 0 }), TN.townAsk({ id: 'sell', count: 2 })], [null, null, null], 'a step with nothing to ask asks');
     eq(TN.townAsk({ id: 'bless', cost: 500 }).key, 'bless:500', 'a paid Blessing asks by its price');
   });
@@ -878,7 +892,7 @@ async function runTests(M) {
   });
   await t('T12d a party\'s climb says its figures once (playtest loop 9): the table holds the Level, the XP and the gold', async () => {
     const { climbResult } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/hunt-summary.js')).href);
-    const r = { level: { name: 'Level', from: 17, to: 17 }, ups: ['Melee 1 to 2'], figs: [{ key: 'xp' }, { key: 'gold' }, { key: 'kills' }] };
+    const r = { level: { name: 'Level', from: 17, to: 17 }, ups: ['Melee 1 to 2'], figs: [{ key: 'xp' }, null, { key: 'kills' }] };   // null: a record that never counted its gold (the whole report failed to open on it, 2026-12-23)
     eq([climbResult(r, 4).level, climbResult(r, 4).figs.map((f) => f.key), climbResult(r, 4).ups.length, climbResult(r, 1)], [null, ['kills'], 1, r], 'a party of four, and a lone climber');
   });
 
@@ -1279,8 +1293,8 @@ async function runTests(M) {
     ok(ids.slice(0, gi).every((x) => ['equip', 'sell', 'deposit', 'bless'].includes(x)) && ids.slice(gi + 1).every((x) => x === 'buy'), 'after the chores, before the next buy: ' + ids.join());
     /* the server's Level, never one worked out here: a block saying Level 3 over the fixture's level_xp (a Level 7's) keeps the Cellar the advice */
     eq(ground(await home('mill_cellar', 3)), null, 'at Level 3 the Cellar is still the advice: no line');
-    /* (Wickstead opens at Level 10 since 2026-12-12, level-curve C6) */
-    eq(ground(await home('mill_cellar', 10)).slice(0, 2), ['Next Hunting Ground', 'Wickstead · ' + bandOf('wickstead')], 'at Level 10 the list recommends Wickstead, and so does the card');
+    /* (Wickstead opens at Level 12 since 2026-12-22: Sewer 5, Thicket 8, Wickstead 12) */
+    eq(ground(await home('mill_cellar', 12)).slice(0, 2), ['Next Hunting Ground', 'Wickstead · ' + bandOf('wickstead')], 'at Level 12 the list recommends Wickstead, and so does the card');
     /* never a step down, and never a ground the list does not hold */
     eq(ground(await home('wickstead', 7)), null, 'a ground above the advice names nothing');
     eq(ground(await home('millrace_sewer', 7)), null, 'on the recommended ground already, nothing');
@@ -1289,10 +1303,10 @@ async function runTests(M) {
        within TIE_PM on one floor, so the higher pay decides, as hunt-list.js bestPaid and its SQL twin do) */
     const party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
       members: [{ seat: 0, name: 'Tyler', level: 7, weapon: 'shield' }, { seat: 1, name: 'Mira', level: 6, weapon: 'bow' }, { seat: 2, name: 'Oren', level: 6, weapon: 'staff' }, { seat: 3, name: 'Sef', level: 7, weapon: 'sword' }] };
-    /* ...but a NEW four, never below, goes to the Sewer first (hunt-list.js firstFour, v0.3.26): the place the coach sends it */
+    /* a NEW four, never below, goes to the Sewer: the first ground after the Cellar, by its Levels alone */
     eq(ground(await home('mill_cellar', 7, party)), ['Next Hunting Ground', 'The Sewer · ' + bandOf('millrace_sewer'), 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
       'a new party of four at 6 and 7: the Sewer first');
-    /* been there before, the pay decides: the Sewer at 6 and 7, the Thicket at 8 and 9 (the early order pays, danger.js 2026-12-22) */
+    /* been there before, the same order: the Sewer at 6 and 7, the Thicket from 8 */
     const later = { ...party, members: party.members.map((m) => ({ ...m, level: m.level + 2 })) };
     eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer'))[1], 'The Sewer · ' + bandOf('millrace_sewer'), 'a party of four at 6 and 7 that knows the Sewer: still the Sewer');
     eq(ground(await home('mill_cellar', 9, later, 'millrace_sewer')), ['Next Hunting Ground', 'Meadowbrook Thicket · ' + bandOf('meadowbrook_thicket'), 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
@@ -1303,12 +1317,12 @@ async function runTests(M) {
     eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt again');
     ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt again');
     const bare = (outgrown) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown,
-      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] } }).primary;
+      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] } }).primary;
     eq([bare(true), bare(false)], ['ground', 'again'], 'with no chore left, an outgrown card presses the next ground and any other Hunt again');
     /* audit 2026-11-19 L2 (played, 1440x900): the Cellar's Level 5 end opened on a greyed Hunt again while the chores' gold row and the Next
        ground row lay under the sticky foot. Hunt again can't go, so the next ground is the press ahead of every chore, which keeps its own */
     const chores = (outgrown) => TN.townSteps({ plan, bag, rules, bids, blessings, purse: 100, did: new Map(), buy: null, free: false, outgrown,
-      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] } });
+      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] } });
     const out5 = chores(true);
     eq([out5.primary, out5.steps.map((s) => s.id), out5.steps.find((s) => s.id === 'ground').name], ['ground', ['equip', 'sell', 'deposit', 'bless', 'ground'], 'Meadowbrook Thicket'],
       'outgrown with chores open: the next ground is the press, named for the foot, and every chore is still listed');
@@ -1317,7 +1331,7 @@ async function runTests(M) {
        press ready says the recruits' Level as a fact (critic iron-play P1-4), its press opens All characters (the press is there), and the next
        ground stays as the second press, "Go on alone" */
     const partyCard = (o) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
-      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] }, party: o });
+      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] }, party: o });
     const p3 = partyCard({ name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true });
     eq([p3.primary, p3.steps[0].title, p3.steps[0].words, p3.steps[0].verb, p3.steps[0].glyph, p3.steps[0].place, p3.steps.find((s) => s.id === 'ground').title],
       ['party', '3 recruits ready', 'Recruit Starting Level: 5', 'Recruit Party', 'navProfile',
@@ -1338,12 +1352,12 @@ async function runTests(M) {
     /* audit 2026-11-29 R-12: a one-hero account hunting in a full party of four still has the server's recruit offer, and its card said
        "Recruit your party" and "Go on alone to The Sewer". A hero in a party of two or more is offered neither */
     const inCrew = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
-      ground: { row: { hunt: 'millrace_sewer', name: 'The Sewer', band: [5, 19] }, levels: [5] }, party: { name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true }, crew: 4 });
+      ground: { row: { hunt: 'millrace_sewer', name: 'The Sewer', band: [5, 9] }, levels: [5] }, party: { name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true }, crew: 4 });
     eq([inCrew.primary, inCrew.steps.map((s) => s.id), inCrew.steps.find((s) => s.id === 'ground').title], ['ground', ['ground'], 'Next Hunting Ground'],
       'a hero in a full party gets no Recruit your party and no Go on alone');
     /* friends playthrough 2026-12-13 F6: a member home from the outgrown Cellar read a gold "Go to Meadowbrook Thicket" its leader's pick kept it from */
     const led = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
-      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [4, 5] }, crew: 2, led: true });
+      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [4, 5] }, crew: 2, led: true });
     eq([led.primary, led.steps.map((s) => s.id)], ['again', ['ground']], 'a seat its leader moves keeps the next ground as a row, never the gold press');
   });
 
@@ -1490,6 +1504,11 @@ async function runTests(M) {
     /* never the shelf order: an earlier shelf's dearer rung loses to a later shelf's cheaper one (the Tempering shelf, the old earlier-and-dearer
        row here, left with lane/tp-im-steps; the chest's shelf stands before the bag's) */
     eq(shelf({ chests, bag: [{ id: 'normal_log', qty: 40 }], bagGrow: grow }).kind, 'bag', 'the bag at 1,000 over the chest at 1,500, a shelf before it');
+    /* A FULL BAG SENT THE HERO HOME (played 2026-12-23: 627,000 gp, and a 150,000 gp dummy was named over 20 bag spaces for 3,000): room first */
+    const rich = { ...all, home: deedHome(true), purse: 627000 };
+    eq([shelf(rich).kind, shelf({ ...rich, full: true }).kind], ['dummy', 'bag'], 'small change waits, but not after a hunt a full bag ended');
+    eq(shelf({ ...rich, full: true, purse: 900 }).kind, 'bag', 'CONTROL: short of the rung, it is still the nearest');
+    eq(shelf({ ...rich, full: true, bagGrow: { ...grow, next: null } }).kind, 'dummy', 'no rung left: the shelf as before');
     /* NONE COVERED: the nearest, and what it still needs (the purse's shortfall at the server's price) */
     eq(shelf({ slot: { slotId: 1, cost: 400000 } }), null, 'no hero slot is ever a next buy: all four are the account\'s from the start');
     eq(shelf({ ...all, purse: 300 }).words, 'Opens Kitchen and Garden. Need 100 gp more.', 'short of all of them: the nearest');
@@ -1655,7 +1674,7 @@ async function runTests(M) {
      this hero's Rares from its session, and on the newest card the crew's from theirs on the same ground, with what each Trait does; the away card too. */
   await t('R1 RARES: the summary names every Rare the hunt found and what its Traits do', async () => {
     const CC = M.CC;
-    const PW = await import(pathToFileURL(join(M.ROOT, 'src/shell/piece-words.js')).href);
+    const PW = await import(pathToFileURL(join(M.ROOT, 'src/shell/piece-words.js')).href), SG = await import(pathToFileURL(join(M.ROOT, 'src/data/signatures.js')).href);
     const PID = '00000000-0000-4000-8000-00000000b004';
     const piece = (n, slot, session) => ({ id: '00000000-0000-4000-8000-0000000000' + String(n).padStart(2, '0'), base: 'scholar_slippers', slot: 'boots', rarity: 'rare',
       traits: [{ id: 'carters_flight', rank: 1 }], session, found_by: slot, at_ms: 1000 + n, ground: 'hasks_ford', depth: 9 });
@@ -1669,12 +1688,18 @@ async function runTests(M) {
     eq(told.map((x) => [x.p.id.slice(-2), x.by]), [['01', ''], ['02', 'Wren']], 'this hero\'s Rare and Wren\'s on the same ground (never an older one, never another ground\'s)');
     eq(CC.raresOf([b, w, tm], b, card, false).map((x) => x.p.id.slice(-2)), ['01'], 'an older card names only this hero\'s');
     ok(PW.traitRules(told[0].p).map((r) => r.text).join('').length > 10, 'Carter\'s Flight I has no rule text: ' + JSON.stringify(PW.traitRules(told[0].p)));
+    ok(PW.ruleWords(told[0].p) === PW.traitRules(told[0].p)[0].text, 'the line of a Rare is not its Trait\'s rule: ' + PW.ruleWords(told[0].p));
+    ok(PW.ruleWords({ signature: 'cairn_belt' }) === SG.SIGNATURES.cairn_belt.tip, 'a Signature\'s line is not its own effect: ' + PW.ruleWords({ signature: 'cairn_belt' }));
     /* (the rows themselves live in hunt-summary-lines.js since Top loot says who a find is for, 2026-12-13) */
     const win = ['src/shell/windows/hunt-summary.js', 'src/shell/windows/hunt-summary-lines.js'].map((f) => readFileSync(join(M.ROOT, f), 'utf8')).join('\n'), away = readFileSync(join(M.ROOT, 'src/shell/windows/away.js'), 'utf8');
     ok(win.includes('<ul class="hsum-list hsum-rares"></ul>') && win.includes('rareLines(root.querySelector(\'.hsum-rares\'), ctx, rares);')
-      && win.includes("traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')") && win.includes('loot.length + finds.length + rares.length > 0'),
+      && win.includes("text(el.querySelector('.hsum-rule'), ruleWords(x.p));") && win.includes('loot.length + finds.length + rares.length > 0'),
     'the summary does not draw the Rares with their rules');
-    ok(away.includes("text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));"), 'the away card does not say what a Rare\'s Traits do');
+    /* a big find (a Very Rare, a Signature) leads the card, over the result; a Rare stays under Top loot, and no find is drawn twice */
+    ok(win.indexOf('hsum-finds hsum-list') > win.indexOf('hsum-when"></p></header>') && win.indexOf('hsum-finds hsum-list') < win.indexOf('+ partyResultHtml()')
+      && win.includes("rareLines(root.querySelector('.hsum-finds'), ctx, all.filter((x) => isBigFind(x.p)));") && win.includes('rares = all.filter((x) => !isBigFind(x.p));'),
+    'a Very Rare does not lead the summary');
+    ok(away.includes("text(el.querySelector('.hsum-rule'), ruleWords(p));"), 'the away card does not say what a Rare\'s Traits do');
   });
 
   /* EC-20 THE END CARD'S READS (playtest 2026-12-20): a party's Top loot names every own hero's finds and whose each is; Sell spare gear says what it
@@ -1698,6 +1723,38 @@ async function runTests(M) {
     const plural = Object.entries(ID).filter(([id]) => /_(reinforced|fitted|true|heavy)$/.test(id)).map(([, d]) => d).filter((d) => /^An? \S+ \S*s (reinforced|fitted|balanced|weighted) /.test(d));
     eq(plural, [], 'a cut of a piece named in the plural reads "A ... boots"');
     ok(IT.iron_boots && /^Iron boots reinforced .+\. They sit /.test(ID.iron_boots_reinforced || '') && /^An iron helm .+\. It /.test(ID.iron_helm_reinforced || ''), 'the reinforced Iron boots read ' + ID.iron_boots_reinforced);
+  });
+
+  /* WB-1 THE WORLD BOSS'S HUNT (played 2026-12-23: his Hunt Report named no Event Points, and a hunt his leaving ended read "Left the hunt"): the
+     points are the server's (1796, the section's `last`), live and stored; an end the event made says so on every surface; a Leave stays a Leave */
+  await t('WB-1 a world boss hunt keeps its Event Points and says the event ended it', async () => {
+    const u = (f) => pathToFileURL(join(M.ROOT, f)).href;
+    const W = await import(u('src/shell/windows/hunt-summary.js')), PE = await import(u('src/shell/party-end-lines.js')), AH = await import(u('src/shell/after-hunt.js'));
+    const SID = '00000000-0000-4000-a000-00000000b055', HOME = '2026-10-18T10:00:30Z';
+    let v = 6, last = null;
+    const env = (ended, l) => { const e = endedEnv(++v); last = l === undefined ? last : l; if (last) e.world_boss = { live: true, marks: [], points: 0, last };
+      Object.assign(e.hunt.session, { id: SID, hunt: 'mill_pond', end_reason: ended ? 'left' : null }); if (!ended) { delete e.hunt.session.ended_at; e.hunt.session.phase = 'hunting'; }
+      return Object.assign(e, { hunt: Object.assign(e.hunt, { session_id: SID, hunt_id: 'mill_pond', ended }) }); };
+    const play = async (l) => { let next = null; const cs = sessionOn([], () => next); await cs._take(env(false, { session: SID, points: 300, home: null }), 'load');
+      const live = M.REC.liveSummaryOf(cs); next = env(true, l); await cs.load(); return { cs, live, card: () => M.REC.summariesOf(cs)[0], again: async (l2) => { next = env(true, l2); await cs.load(); } }; };
+    const gone = await play({ session: SID, points: 420, home: HOME });
+    eq([gone.live.points, gone.card().points, gone.card().reason], [300, 420, 'event_over'], 'the live report, the stored one, and what ended it');
+    const h = M.HS.huntOf(gone.cs);
+    eq([M.MD.endWords(gone.card().reason), PE.whyEnded(h), AH.endedAlone(h.endReason)], ['Event ended', 'Event ended', true], 'the summary, the alert, and an end nobody pressed');
+    eq(AH.afterHuntOf({ active_kind: 'idle' }, { ended: true, endedAtMs: 1000, endReason: h.endReason, huntId: 'mill_pond' }, 61000 * 60, null).next, null, 'no tip to pick a When the hunt ends choice, which the event\'s end does not start');
+    eq(W.resultOf(gone.card()).figs.map((f) => [f.key, f.value]).slice(-1), [['points', '+420']], 'its figure on the summary');
+    /* his room has one door, his panel's, so the card offers no Hunt again that only refuses */
+    eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt again');
+    /* a Leave pressed while he stands is a Leave */
+    const own = await play({ session: SID, points: 420, home: null });
+    eq([own.card().reason, own.card().points], ['left', 420], 'a pressed Leave');
+    /* the end read before his section caught up (an answer that carried the older one) is put right by the next */
+    const late = await play({ session: SID, points: 300, home: null });
+    await late.again({ session: SID, points: 420, home: HOME });
+    eq([late.card().points, late.card().reason], [420, 'event_over'], 'a late section');
+    /* another hunt has none, whatever his section still says of the last one */
+    const other = await play({ session: '00000000-0000-4000-a000-00000000ffff', points: 420, home: HOME });
+    eq([other.card().points, other.card().reason, W.resultOf(other.card()).figs.length], [null, 'left', 3], 'a hunt elsewhere');
   });
 
   /* PT-1 (playtest 2026-12-01): the hunt's gain reads Profit (Balance read as the purse), from the text home, and the base XP row is short */
@@ -1726,6 +1783,21 @@ async function load(base) {
 }
 
 const MUTANTS = [
+  /* WB-1: the event's end read as a Leave, a Leave read as the event's, the points off the live card, the stored one or the figures, a late section ignored */
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: 'b && b.sentHome ? EVENT_OVER : why', to: 'why' },
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: 'b && b.sentHome ?', to: 'b ?' },
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: ' || l.session !== session', to: '' },
+  { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: 'report: report || null, points: s.points,', to: 'report: report || null,' },
+  { test: 'WB-1', file: 'src/session/hunt-summaries.js', from: 'points: int(v.points) !== null && v.points >= 0 ? v.points : null,', to: 'points: null,' },
+  { test: 'WB-1', file: 'src/shell/windows/hunt-summary.js', from: "[{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]", to: '[]' },
+  { test: 'WB-1', file: 'src/hunt-view/summary-recorder.js', from: ' fillEvent(cs, s);', to: '' },
+  { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: '  if (summary.hunt === WORLD_BOSS.hunt) return null;\n', to: '' },
+  { test: 'WB-1', file: 'src/shell/after-hunt.js', from: ' || reason === EVENT_OVER', to: '' },
+  { test: 'WB-1', file: 'src/shell/after-hunt.js', from: "if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };", to: '' },
+  /* a Very Rare back under Top loot, below the fold (played 2026-12-23) */
+  { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "    + '<ul class=\"hsum-finds hsum-list\"></ul>'\n", to: '' },
+  { test: 'T-FIN3', file: 'src/shell/back-in-town.js', from: '.sort((a, b) => b.bid - a.bid)', to: '' },
+  { test: 'T-FIN3', file: 'src/shell/back-in-town.js', from: "(s.pieces ? spareWords(s, Array.isArray(s.per) && s.per.length > 1 ? 2 : 3) : s.words)", to: 's.words' },
   { test: 'A5', file: 'src/hunt-view/summary-recorder.js', from: 'if (a.sid !== s.id && !trainedBy(s.hunt)) a.fresh = null;', to: '' },
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
@@ -1749,8 +1821,9 @@ const MUTANTS = [
   /* R1 the Rares told (lane/bag-full-party): the crew's finds dropped, another ground's counted, the rule text gone from the card or the away card */
   { test: 'R1', file: CHORES, from: '  if (!newest) return own;', to: '  return own;' },
   { test: 'R1', file: CHORES, from: 'h.huntId === cur.hunt && ', to: '' },
-  { test: 'R1', file: 'src/shell/windows/hunt-summary-lines.js', from: "traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')", to: "''" },
-  { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));", to: '' },
+  { test: 'R1', file: 'src/shell/windows/hunt-summary-lines.js', from: "text(el.querySelector('.hsum-rule'), ruleWords(x.p));", to: "text(el.querySelector('.hsum-rule'), '');" },
+  { test: 'R1', file: 'src/shell/piece-words.js', from: "SIGNATURES[p.signature].tip || ''", to: "''" },
+  { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), ruleWords(p));", to: '' },
   /* QA pass 15: the press back into the party's running hunt says the seat's word */
   { test: 'A9', file: MODEL, from: "  return party && route && route.how === 'enter' ? rejoinWord(party) : 'controls.hunt_again';", to: "  return 'controls.hunt_again';" },
   { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route))));', to: ": t('controls.hunt_again')));" },
@@ -1795,7 +1868,7 @@ const MUTANTS = [
   { test: 'S4', file: SUMMARIES, from: 'balanceH: num(v.balanceH), rawXpH: num(v.rawXpH),', to: 'balanceH: num(v.balanceH),' },
   { test: 'S4', file: MODEL, from: 'isObj(tl.xp) ? num(tl.xp.level) : num(tl.xp)', to: 'num(tl.xp)' },
   { test: 'S5', file: MODEL, from: "hunt: summary.hunt, preset: summary.preset, hours: summary.hoursLimit,", to: "hunt: summary.hunt, preset: 0, hours: summary.hoursLimit," },
-  { test: 'S6', file: MODEL, from: "return (forfeit === true && FORFEIT_WORDS[reason]) || END_WORDS[reason]", to: "return END_WORDS[reason]" },
+  { test: 'S6', file: MODEL, from: "return (forfeit === true && FORFEIT_WORDS[reason]) || endLabel(reason)", to: "return endLabel(reason)" },
   { test: 'S6', file: MODEL, from: "    forfeit: s.forfeit === true,\n", to: '' },
   { test: 'S6', file: SUMMARIES, from: "reason, forfeit: v.forfeit === true,", to: "reason," },
   { test: 'S8', file: MODEL, from: "  if (train && reason && !forfeit) return trainingEndWords({ reason, skill: train.skill });\n", to: '' },
@@ -1808,6 +1881,7 @@ const MUTANTS = [
   { test: 'A1', file: SESSION, from: "if (!a || !ITEM.test(String(a.hunt)) ||", to: "if (!a ||" },
   { test: 'A5', file: RECORDER, from: 'a.started = a.sid !== null || a.done.size > 0;', to: 'a.started = false;' },
   { test: 'A2', file: RECORDER, from: "    if (a.done.has(s.id)) return fillTraining(cs, stop);\n    a.done.add(s.id);", to: "    a.done.add(s.id);" },
+  { test: 'S10b', file: MODEL, from: ' || (Number(isRareOnly(b.item)) - Number(isRareOnly(a.item)))', to: '' },
   { test: 'S10', file: MODEL, from: '  if (!summary || summary.train || (summary.loot && summary.loot.length) || !hero || !an.session || an.session.id !== summary.id) return null;', to: '  return null;' },
   { test: 'A2', file: RECORDER, from: "const ex = a.sid === s.id ? explainDeaths(a.rec.events(), { whoOf, words: fallWordsOf(s.hunt) }) : { deaths: [] };", to: "const ex = { deaths: [] };" },
   /* the level line (L1, L2) */
@@ -1920,6 +1994,7 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: 'const TIERS_BEHIND = 1;', to: 'const TIERS_BEHIND = 0;' },
   { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));", to: '' },
   { test: 'T3', file: TOWN, from: "done: true, title: did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
+  { test: 'T5', file: NEXT, from: '  if (bag && bag.gold <= o.purse) return bag;\n', to: '' },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
   /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */

@@ -10,6 +10,7 @@ import { formFor } from '../../lang.js';
 
 /* noun: 'plural after 2 to 4 | plural after 5'. A name already in the plural has itself first. */
 const NOUNS = Object.fromEntries(`
+Popielnik Popielniki Popielników;Torba Torby Toreb;Bilet Bilety Biletów;Gałązka Gałązki Gałązek;Owoc Owoce Owoców;Pióropusz Pióropusze Pióropuszy;Róg Rogi Rogów;Szalik Szaliki Szalików;Wianek Wianki Wianków
 Amulet Amulety Amuletów;Baryłka Baryłki Baryłek;Beczka Beczki Beczek;Bełty Bełty Bełtów;Bicz Bicze Biczów;Błona Błony Błon;Bożek Bożki Bożków;Butla Butle Butli;Buty Buty Butów;Całun Całuny Całunów
 Cegła Cegły Cegieł;Chityna Chityny Chityny;Chochla Chochle Chochli;Cydr Cydry Cydrów;Czapka Czapki Czapek;Demonozew Demonozewy Demonozewów;Deska Deski Desek
 Dół Doły Dołów;Drąg Drągi Drągów;Drewno Drewna Drewna;Drut Druty Drutów;Drzazga Drzazgi Drzazg;Drzwi Drzwi Drzwi;Dusza Dusze Dusz;Dynia Dynie Dyń
@@ -42,11 +43,11 @@ Szczęka Szczęki Szczęk;Szczypce Szczypce Szczypiec;Szkło Szkła Szkieł;Sznu
 Wąs Wąsy Wąsów;Welon Welony Welonów;Wełnianka Wełnianki Wełnianek;Wędzidło Wędzidła Wędzideł;Węgiel Węgle Węgli;Węgle Węgle Węgli;Węzeł Węzły Węzłów;Wiązka Wiązki Wiązek
 Wieniec Wieńce Wieńców;Wodery Wodery Woderów;Worek Worki Worków;Zapadnia Zapadnie Zapadni;Zaprawa Zaprawy Zapraw;Zatyczka Zatyczki Zatyczek;Zawias Zawiasy Zawiasów;Ząb Zęby Zębów
 Ziarno Ziarna Ziaren;Ziele Zioła Ziół;Ziemniak Ziemniaki Ziemniaków;Złocenie Złocenia Złoceń;Złotokorzeń Złotokorzenie Złotokorzeni;Złotoskrzelik Złotoskrzeliki Złotoskrzelików
-Znacznik Znaczniki Znaczników;Znak Znaki Znaków;Zwornik Zworniki Zworników;Żar Żar Żaru;Żarowoc Żarowoce Żarowoców;Żądło Żądła Żądeł;Żel Żele Żeli;Żeton Żetony Żetonów`
+Znacznik Znaczniki Znaczników;Znak Znaki Znaków;Zwornik Zworniki Zworników;Żar Żar Żaru;Żarowoc Żarowoce Żarowoców;Żądło Żądła Żądeł;Żel Żele Żeli;Żeton Żetony Żetonów;Chwyt Chwyty Chwytów;Wzornik Wzorniki Wzorników;Pędzel Pędzle Pędzli`
   .trim().split(/[;\n]/).map((row) => { const [w, few, many] = row.split(' '); return [w, [few, many]]; }));
 
 /* Adjectives that stand after their noun and follow it. */
-const TRAIL = new Set(['Bojowy', 'Dębowa', 'Hartownicze', 'Jadowy', 'Karkowa', 'Księżycowa', 'Kuty', 'Okuta', 'Podporowy', 'Przewozowy', 'Runiczna', 'Utkany', 'Wapienna', 'Ćwiczebna', 'Ćwiczebne', 'Ćwiczebny', 'Śluzowy',
+const TRAIL = new Set(['Bojowy', 'Dębowa', 'Hartownicze', 'Jadowy', 'Karkowa', 'Księżycowa', 'Kuty', 'Okuta', 'Piknikowy', 'Podporowy', 'Przewozowy', 'Runiczna', 'Utkany', 'Wapienna', 'Ćwiczebna', 'Ćwiczebne', 'Ćwiczebny', 'Śluzowy',
   'Żołądkowy']);
 /* Counted as living things: the accusative is the genitive ("Homara"). */
 const LIVING = { Homar: 'Homara', Pstrąg: 'Pstrąga', Rekin: 'Rekina', Miecznik: 'Miecznika', Sandacz: 'Sandacza', Mroźnopłetw: 'Mroźnopłetwa', Złotoskrzelik: 'Złotoskrzelika' };

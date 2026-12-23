@@ -28,6 +28,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, makeReport, plant, ROOT, hero, mon, world, instOf, subStep } from './fixtures/h1.js';
 import { supplySession } from './fixtures/h4.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 
@@ -316,7 +317,7 @@ const MUTANTS = [
   { name: 'mana is named ahead of a marked wait', case: 'order',
     edits: [['src/shell/slot-waits.js', '  if (w && !w.rest) return w;\n', '']] },
   { name: 'Configure action says nothing about a lone monster', case: 'configure-note',
-    edits: [['src/shell/slot-waits.js', "    if (need === 2) return t('shell.waits_on_a_lone_monster');\n", '']] },
+    edits: [['src/shell/slot-waits.js', "if (need >= 2) return { k: 'waits'", "if (need > 2) return { k: 'waits'"]] },
   { name: 'a suggestion names a metric the engine can\'t read', case: 'suggestions-readable',
     edits: [['src/data/abilities.js', "return [{ metric: 'enemies_in_aoe', op: 'gte', value: ABILITY_RULES.areaMin }];", "return [{ metric: 'enemies_near', op: 'gte', value: ABILITY_RULES.areaMin }];"]] },
   { name: 'a metric has no words', case: 'suggestions-readable',
@@ -336,7 +337,7 @@ const MUTANTS = [
   { name: '[party] a lone tank\'s party spell says nothing', case: 'alone-rule',
     edits: [['src/shell/slot-waits.js', '  if (a) return a;\n', '']] },
   { name: '[party] Configure action says nothing to a lone tank', case: 'alone-rule',
-    edits: [['src/shell/slot-waits.js', '  if (alone) return alone;\n', '']] },
+    edits: [['src/shell/slot-waits.js', "  if (alone) return { k: 'alone', text: alone };\n", '']] },
   { name: 'an ability whose target rule stops finding a target, and no words say so', case: 'every-suggestion',
     edits: [['src/core/hunt/abilities.js', "    case 'mark': {\n", "    case 'mark': return null;\n    case 'mark_old': {\n"]] },
 ];
@@ -348,6 +349,7 @@ for (const [name, fn] of Object.entries(cases)) {
   try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, name + ': ' + why);
 }
+casesDone(R);
 if (!process.argv.includes('--no-mutate')) {
   for (const mu of MUTANTS) {
     if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }

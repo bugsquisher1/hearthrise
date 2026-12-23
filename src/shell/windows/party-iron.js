@@ -26,7 +26,7 @@ import { recruitsOf } from '../../session/recruit-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { bringOrder, invitesOf, partyMembershipOf, partyPeopleOf, friendRoomOf, bringable, huntName, vitalsOf, roleIdOf } from '../../session/party-sections.js';
 import { setPartyLead } from '../../session/company-intents.js';
-import { afterLeave, disbandParty, giveLead, leaveParty } from '../../session/party-intents.js';
+import { afterLeave, cancelInvite, disbandParty, giveLead, leaveParty } from '../../session/party-intents.js';
 import { bringPartyHome, joinHomeOf, partyOutOf } from '../../session/party-home.js';
 import { askGuide, guideOf, hireGuide } from '../../session/party-guide.js';
 import { refusalWords, runIntent } from '../intent-words.js';
@@ -93,12 +93,12 @@ export function joinsOf(inv, cs, others) {
   return [cs, ...bringOrder(cs, others).slice(0, 3)].filter((o) => inv.can.includes(o.slot)).slice(0, inv.share);
 }
 
-const END_WORDS = Object.freeze({ left: 'crew.st_left', died: 'crew.st_died', stamina: 'crew.st_stamina', gold_out: 'crew.st_gold', bag_full: 'crew.st_bag', heals_out: 'crew.st_supplies', ammo_out: 'crew.st_supplies', runes_out: 'crew.st_supplies' });
-/* a seat's state: its words, and 'live' in a hunt, 'warn' for one that ended badly */
+const END_WORDS = Object.freeze({ died: 'crew.st_died', stamina: 'crew.st_stamina', gold_out: 'crew.st_gold', bag_full: 'crew.st_bag', heals_out: 'crew.st_supplies', ammo_out: 'crew.st_supplies', runes_out: 'crew.st_supplies' });
+/* a seat's state (one that left by its own press is simply in town, whether it left the hunt or joined the party since): its words, and 'live' in a hunt, 'warn' for one that ended badly */
 function stateOf(m, offline) {
   if (m.ended) {
     const climb = m.ended.why === 'died' ? runFallWords(m.ended.hunt) : null;
-    return { words: climb ? climb.seat : t(END_WORDS[m.ended.why] || 'crew.st_home'), tone: ['left', 'gold_out'].includes(m.ended.why) ? '' : 'warn' };
+    return { words: climb ? climb.seat : m.ended.why === 'left' ? t('crew.st_town', { town: TOWN_NAME }) : t(END_WORDS[m.ended.why] || 'crew.st_home'), tone: ['left', 'gold_out'].includes(m.ended.why) ? '' : 'warn' };
   }
   if (offline) return { words: t(m.away ? 'crew.st_away' : 'crew.st_offline'), tone: '' };
   if (!m.hunting) return { words: t('crew.st_town', { town: TOWN_NAME }), tone: '' };
@@ -146,6 +146,9 @@ function guideOfParty(ctx, cs, c) {
 }
 const gainRow = (g, n) => (g.luckPm ? [t('crew.guide_luck'), '+' + whole(g.luckPm * n / 10) + '%'] : [t('crew.guide_xp'), '+' + whole(g.xpPm * n / 10) + '%']);
 
+/** The same bonus read as one phrase after its number (Portuguese and Polish decline it there). */
+const gainWords = (g) => t(g.luckPm ? 'crew.guide_luck_of' : 'crew.guide_xp_of');
+
 function guideCard(q, g) {
   const n = g.guide === q.guide && q.state !== 'none' ? q.shares : 0, [what, now] = gainRow(g, Math.max(1, n));
   return { name: guideName(g.guide), sub: t('crew.guide'), rows: [[n ? what : t('crew.per_share', { what }), now, 'gain'],
@@ -157,7 +160,7 @@ function guideCard(q, g) {
 function guidesHtml(g, sc, card) {
   const { q, rows } = g, held = q.state !== 'none';
   return IK.sec(t('crew.guides')) + rows.map((x) => {
-    const d = q.guides.find((y) => y.guide === x.id), n = x.mine ? q.shares : 0, [what, now] = gainRow(d, Math.max(1, n)), at = card('guide-' + x.id, guideCard(q, d));
+    const d = q.guides.find((y) => y.guide === x.id), n = x.mine ? q.shares : 0, what = gainWords(d), now = gainRow(d, Math.max(1, n))[1], at = card('guide-' + x.id, guideCard(q, d));
     const press = q.state === 'out' ? '<b class="so-gd-done">' + esc(t('crew.on_this_hunt')) + '</b>' : q.why === 'guide_full' ? '<b class="so-gd-done">' + esc(t('crew.shares_full')) + '</b>'
       : q.fee === null ? '' : IK.btn(x.mine ? t('crew.guide_add', { price: gold(q.fee) }) : t('crew.guide_hire', { guide: guideName(x.id), price: gold(q.fee) }), { act: 'so-guide', off: sc.pending || !!x.off, attrs: { 'data-guide': x.id, 'data-off-why': x.off || null, title: x.off || null } });
     return '<div class="so-gd">' + IK.sock({ icon: artUrl('guide-' + x.id), attrs: at }) + tipped(at, '<b>' + esc(guideName(x.id)) + (n ? '<i class="so-pips">' + Array.from({ length: q.shareMax }, (_, i) => '<i' + (i < n ? ' class="is-on"' : '') + '></i>').join('') + '</i>' : '') + '</b><small><em>' + esc(now) + '</em> ' + esc(n ? what : t('crew.per_share', { what })) + '</small>', 'so-gd-t') + press + '</div>'
@@ -192,9 +195,10 @@ function patchSeat(el, ctx, cs, c, i, sc, card, open) {
   markPlayer(el, s ? s.target : null);
   if (!s) {
     const w = open.at(i - c.seats.length);
-    draw(head, '<b class="so-seat-n">' + esc(w.name) + '</b>' + (w.sub ? '<span class="so-seat-r"><span>' + esc(w.sub) + '</span></span>' : ''));
+    draw(head, '<b class="so-seat-n' + longName(w.name, 12) + '"><span>' + esc(w.name) + '</span></b>' + (w.sub ? '<span class="so-seat-r"><span>' + esc(w.sub) + '</span></span>' : ''));
     draw(bars, '');
     draw(acts, w.press || '');
+    cls(acts, 'is-quiet', false);   // the hero who left this seat may have had a press shown only under the pointer
     return;
   }
   const lead = c.p && s.seat === c.r.leaderSeat && c.seats.length > 1;
@@ -209,6 +213,12 @@ function patchSeat(el, ctx, cs, c, i, sc, card, open) {
   cls(acts, 'is-quiet', !!press && press.quiet);
 }
 
+/* Cancel Invitation, where the server says this account may take that invitation back (1706-party-invite-cancel.sql); else null */
+function cancelPress(c, name, sc, label) {
+  const i = c.p && c.p.asked.find((x) => x.name === name && x.can);
+  return i ? IK.btn(label || t('party.ask_cancel'), { act: 'so-unask', off: sc.pending, attrs: { 'data-invite': i.id, 'aria-label': t('party.ask_cancel') } }) : null;
+}
+
 /* the seats nobody holds: an invited player, a hero to recruit, or an open slot with its Invite */
 function openSeats(ctx, cs, c, sc) {
   const asked = (c.p && c.p.invited) || [], lone = !c.p && (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs]).length < 2;
@@ -216,7 +226,7 @@ function openSeats(ctx, cs, c, sc) {
   if (room && room.full) for (const n of room.names) leaves.set(n, t('crew.leaves_when', { name: asked[0] }));
   const cloth = new Map();
   for (const b of banners(c.seats)) for (let i = b.i; i < b.i + b.n; i++) cloth.set(i, b.cloth);
-  return { rec, leaves, cloth, at: (k) => (asked[k] ? { name: asked[k], sub: t('crew.invited') }
+  return { rec, leaves, cloth, at: (k) => (asked[k] ? { name: asked[k], sub: t('crew.invited'), press: cancelPress(c, asked[k], sc) }
     : rec && k < rec.slots.length ? { name: t('crew.recruit'), sub: rec.ready ? '' : t('crew.unlocks', { n: rec.at }), press: rec.ready ? IK.btn(t('crew.recruit_go'), { attrs: { 'data-hs-goto': gotoKey(targetOf({ kind: 'recruits' })) } }) : '' }
       : { name: t('crew.open_slot'), press: IK.btn(t('social.invite'), { act: 'so-who', off: sc.pending }) }) };
 }
@@ -309,7 +319,7 @@ export function patchIron(root, ctx, sc, tab) {
   const foot = (own, idle) => draw($('.so-foot'), footHtml(sc, own, idle));
   if (at === 'invites') {
     draw($('.so-letters'), inv.length ? inv.slice(0, 2).map((i) => letterHtml(ctx, cs, c, i, sc)).join('') : '<p class="so-none">' + esc(t('crew.no_invitations')) + '</p>');
-    draw($('.so-sent'), IK.sec(t('crew.sent_invitations')) + (asked.length ? asked.map((n) => IK.row(n, t('crew.awaiting'), { sub: true })).join('') : '<p class="so-none">' + esc(t('crew.none_sent')) + '</p>'));
+    draw($('.so-sent'), IK.sec(t('crew.sent_invitations')) + (asked.length ? asked.map((n) => { const press = cancelPress(c, n, sc, t('controls.cancel')); return press ? setRow('<b class="' + longName(n, 12).trim() + '">' + esc(n) + '</b>', press) : IK.row(n, t('crew.awaiting'), { sub: true }); }).join('') : '<p class="so-none">' + esc(t('crew.none_sent')) + '</p>'));
     foot('');
     settle(root, ctx, at);
     return;
@@ -378,6 +388,7 @@ export function actIron(ctx, root, sc, action, ev, el, repaint, invite) {
     if (f) runEntry(ctx, sc, repaint, { kind: 'player', id: f.id, name: f.name, slot: Number.isInteger(f.slot) ? f.slot : null }, 'party-invite');
     return true;
   }
+  if (action === 'so-unask') { runIntent(sc, repaint, () => cancelInvite(ctx.account, cs, el.getAttribute('data-invite')), t('heroes.sending'), () => t('party.ask_canceled'), cs); return true; }
   if (action === 'so-menu') { const at = el.getBoundingClientRect(), who = playerTargetOf(el); if (who) ctx.menu.open(who, { x: at.left, y: at.bottom + 4 }); return true; }
   if (action === 'so-kick') {
     const s = seatAt(Number(el.getAttribute('data-seat')));
@@ -397,11 +408,11 @@ export function actIron(ctx, root, sc, action, ev, el, repaint, invite) {
   }
   if (action === 'so-home') {
     const who = andWords(OUT(ctx, cs).map((o) => nameOf(o) || ''));
-    ask(sc, 'home', t('crew.home_ask', { who, town: TOWN_NAME }), t('crew.home_go'), () => runIntent(sc, repaint, () => bringPartyHome(ctx.account, cs), t('hunts.moving'), () => t('crew.home_done', { who, town: TOWN_NAME }), cs));
+    ask(sc, 'home', t('crew.home_ask', { who, town: TOWN_NAME }), t('crew.leave_hunt'), () => runIntent(sc, repaint, () => bringPartyHome(ctx.account, cs), t('widgets.leaving'), () => t('crew.home_done', { who, town: TOWN_NAME }), cs));
     repaint();
     return true;
   }
-  if (action === 'so-leave') { ask(sc, 'leave', t('crew.leave_ask'), t('controls.leave_party'), () => runIntent(sc, repaint, () => leaveParty(ctx.account, cs), t('widgets.leaving'), () => t('widgets.left_the_party'))); repaint(); return true; }
+  if (action === 'so-leave') { ask(sc, 'leave', t('crew.leave_ask'), t('crew.leave'), () => runIntent(sc, repaint, () => leaveParty(ctx.account, cs), t('widgets.leaving'), () => t('widgets.left_the_party'))); repaint(); return true; }
   if (action === 'so-disband') {
     const q = guideOf(cs).q, held = q && q.state !== 'none' ? q.guide : null;
     ask(sc, 'disband', held ? t('crew.disband_ask_guide', { guide: guideName(held) }) : t('crew.disband_ask'), t('controls.disband'), () => runIntent(sc, repaint, () => disbandParty(ctx.account, cs), t('widgets.disbanding'), () => t('widgets.party_disbanded')));

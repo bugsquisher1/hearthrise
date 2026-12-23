@@ -38,8 +38,8 @@ export function marketScratch(cs) {
       buyAsk: null, mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), wait: new Map(), timer: 0,
       /* Browse's Rares (rares.js): the two filters, the rows read so far cheapest first and the next page's cursor; `rareAsk` the Buy asked */
       rares: { slot: '', rarity: '', trait: '', rank: 1, rows: null, next: null, byTrait: false }, rareAsk: null,
-      /* the new interface's own (iron.js): the list open under a press, the chart or the sales, the offer and the Rare picked, the item an offer's page is on */
-      iron: { drop: null, sub: 'price', offer: null, rare: null, look: null, list: null, moved: false, kick: 0 },
+      /* the new interface's own (iron.js); `bought`: the item last pressed to buy, whose sheet stays on Buy when none is left: the list open under a press, the chart or the sales, the offer and the Rare picked, the item an offer's page is on */
+      iron: { drop: null, sub: 'price', offer: null, rare: null, look: null, list: null, moved: false, kick: 0, bought: null },
       /* `rest`: something was just listed, so nothing is picked until the player picks (the new interface: iron-sell.js).
          Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it */
       sell: { source: null, pick: null, rest: false, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null },
@@ -130,7 +130,9 @@ export function readNamed(ctx, cs, sc, ids) {
       if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
       takeRules(sc, r.body.rules, cs);
       const when = Date.now();
-      for (const raw of Array.isArray(r.body.items) ? r.body.items : []) { const s = summaryOf(raw); if (s) { sc.known.set(s.id, s); sc.knownAt.set(s.id, when); } }
+      /* an item the server says nothing of was answered too: unmarked, every repaint asked for it again, four times a second (played 2026-12-23) */
+      for (const id of part) sc.knownAt.set(id, when);
+      for (const raw of Array.isArray(r.body.items) ? r.body.items : []) { const s = summaryOf(raw); if (s) sc.known.set(s.id, s); }
     }
     ctx.refresh('market');
   });

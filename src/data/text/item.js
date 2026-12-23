@@ -32,6 +32,19 @@ export const ITEM_TEXT = Object.freeze({
   /* ...and the line under it: one Signature plays a hero, the first equipped (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
   sig_limit: 'Limit',
   sig_one: 'One active per hero (first equipped)',
+  /* the ability a Signature's rule starts from and the weapon that plays it (item-lore.js signatureNeedOf): red when this hero can't play it */
+  sig_needs: 'Requires',
+  sig_needs_on: '{ability} ({weapon})',
+  sig_needs_no_shield: '{ability}, no shield equipped',
+  sig_any_shield: 'Any ability that casts a shield',
+  sig_off_bar: '{needs}. Missing from the action bar',
+  sig_on_shield: 'Sword and Shield',
+  sig_on_sword: 'Sword',
+  sig_on_dual_axe: 'Hatchets',
+  sig_on_club: 'Hammer',
+  sig_on_ranged: 'Bow or Crossbow',
+  sig_on_destruction: 'Wand',
+  sig_on_restoration: 'Staff',
   type_weapon: 'Weapon',
   type_armor: 'Armor',
   type_jewelry: 'Jewelry',
@@ -102,6 +115,9 @@ export const ITEM_TEXT = Object.freeze({
   temper_asks: 'Used to temper gear',
   carry_asks: 'Used to carry Traits over',
   bench_asks: 'Used to upgrade workstations',
+  /* a crafted hand tool, and a tool fitting (1523-work-tools.sql, 1693-tool-fittings.sql) */
+  tool_use: 'Lasts {hours} of work in {skill} jobs',
+  fit_use: 'Tool Fitting: {effect} for {hours} of work',
   imbue_use: 'Imbues the {slot} slot in town. Lasts {hours} hours of hunting.',
   /* The bag's picked line: what spends it and where to get more, each a link to its window (src/shell/goto.js). */
   way_used_in: 'Used in {place}',

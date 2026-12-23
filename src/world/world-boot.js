@@ -261,7 +261,7 @@ export async function bootWorld(panel, opts) {
 
   const mq = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
   /* THE TOWN ZOOM (town-zoom.js): the viewer's pick over the town, the screen class's anywhere else */
-  const zoom = createTownZoom({ win, doc, stage, character, peers: opts.peers, mq, onChange: () => { if (!running) sync(); } });
+  const zoom = createTownZoom({ win, doc, stage, character, peers: opts.peers, mq, wide: () => backend.wideStep(), onChange: () => { if (!running) sync(); } });
   const idleMotion = createIdleMotion({ win, character, peers: opts.peers });   // the player's Idle animations switch, read each frame
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
@@ -469,7 +469,7 @@ export async function bootWorld(panel, opts) {
     const G = view();
     const sc = route();
     if (!sc) return;   // the next scene's sheets are loading: the last frame stays on screen
-    backend.setZoom(zoom.zoomOf(sc.kind));
+    backend.setZoom(zoom.zoomOf(sc.kind), zoom.own());
     zoom.show(sc.kind);
     const map = mapOf(sc.map);
     const name = G.playerName || null;

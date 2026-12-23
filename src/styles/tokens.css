@@ -465,7 +465,7 @@ body[data-theme="hearthlight"] {
   --rar-common:          #aaa49a;   /* stone 5 */
   --rar-uncommon:        #73944c;   /* leaf 6 */
   --rar-rare:            #4fa8e8;   /* frost 1 */
-  --rar-epic:            #9b72d0;   /* arcane 1 (proposed) */
+  --rar-epic:            #9b72d0;   /* arcane 1: a Very Rare */
   --rar-legendary:       #f2a03a;   /* torch 1 */
   --rar-mythic:          #c23a2a;   /* blood 2 */
   --rar-unique:          #e8c547;   /* gold */
@@ -641,6 +641,8 @@ body[data-theme-palette="iron"] {
      at about 32 and 64 px: the least whole scale at 3/4 of that or more (x1 at 125 %, x2 at 150 %). */
   --dpr: 1;
   --art-px: calc(max(1, round(down, 2 * var(--dpr))) / var(--dpr) * 1px);
+  /* what a picture laid out at 2 CSS px an art px is zoomed by, so it comes out at --art-px (1 at 100 %) */
+  --art-z: calc(max(1, round(down, 2 * var(--dpr))) / (2 * var(--dpr)));
   --art-2: calc(2 * var(--art-px));
   --art-3: calc(3 * var(--art-px));
   --art-4: calc(4 * var(--art-px));
@@ -727,6 +729,8 @@ body[data-theme="hearthlight"] {
 body[data-ui="iron"] {
   /* one art px of the materials (2 CSS px at 100 %, whole device px at 125 and 150 %) */
   --m-ap: var(--art-px);
+  /* the same for a box that holds words: never under its size at 100 %, for between whole steps the art is drawn smaller and the words are not */
+  --m-tp: max(var(--m-ap), 2px);
   --m-void: #0b0a0c; --m-body: #17141a; --m-raised: #231d1f; --m-hover: #2f2723;
   --m-iron-0: #2c2e33; --m-iron-1: #4a4d54; --m-iron-2: #6e727a;
   --m-bronze-0: #4a2e18; --m-bronze-1: #7a4f26; --m-bronze-2: #a8743a; --m-bronze-3: #cfa25c; --m-gold: #e8c547;

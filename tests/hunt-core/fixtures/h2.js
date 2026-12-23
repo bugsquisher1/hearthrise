@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { hero, mon, world, groundRow, gridOf, loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch } from './h1.js';
+import { hero, mon, world, groundRow, gridOf, loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch, casesDone } from './h1.js';
 import { sourceQuery } from '../../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../../_mutant-verdict.mjs';
 
@@ -43,6 +43,7 @@ export async function suite(name, cases, mutants) {
       R.ok(!why, cn + ': ' + why);
     }
   }
+  casesDone(R);
   const picked = (mutants || []).filter((mu) => !only || only.has(mu.case));
   for (const mu of picked) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
   const named = picked.filter((mu) => cases[mu.case]);

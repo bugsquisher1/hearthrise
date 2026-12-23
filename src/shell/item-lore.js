@@ -25,12 +25,13 @@ import { onScale } from '../session/danger-sections.js';
 import { ITEMS } from '../data/items.js';
 import { CACHE, cacheGroundOf } from '../data/ground-caches.js';
 import { toolSpeed, toolXpB, toolDouble } from '../core/tools.js';
-import { listWords, whole } from '../render/format.js';
+import { listWords, whole, hoursWords } from '../render/format.js';
 import { LEVEL_REQ } from '../data/gear-tiers.js';
 import { DRINK_ITEMS, DRINK_DESC } from '../data/drinks.js';
 import { MONSTERS } from '../data/monsters.js';
 import { CROPS, EQUIP_SLOT_META } from '../data/gathering.js';
-import { TRADES } from '../data/trades.js';
+import { TRADES, KINDS, WORK_FITS, WORK_TOOL, toolItemOf, fitItemOf } from '../data/trades.js';
+import { workSwitchOn } from '../session/work-switch.js';
 import { jobRecipes } from '../core/trades.js';
 import { SHOP_OFFERS } from '../data/shops.js';
 import { SKILLS_DEF } from '../data/skills.js';
@@ -46,6 +47,8 @@ import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
 import { weightWords } from './iron-stats.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
+import { ABILITIES } from '../data/abilities.js';
+import { wornRoleKey, disciplineOf } from '../data/hunt-roles.js';
 import { CHESTS } from '../data/chests.js';
 import { baneIndex, baneMultFor, classOfMonster } from '../core/bane.js';
 import { resistProfile } from '../core/elements.js';
@@ -66,14 +69,16 @@ const typeWord = (type, or) => (TYPES.has(type) ? t('item.type_' + type) : t(or)
 /* a Signature's type word by its slot (src/data/signatures.js): any other slot is armor */
 const SIG_TYPE = Object.freeze({ weapon: 'weapon', necklace: 'jewelry', ring: 'jewelry' });
 
-let INDEX = null;
+const INDEXES = [null, null];
 /* item -> { drops:[monster], made:[trade], from:[gather trade], at:{trade: lowest Level}, row:{trade: the job recipe at that Level}, shop,
    inputOf:[[trade, output, job, recipe, Level]] }, built once. Since the bench cut (09-crafting 4.17) every made and gathered good is a JOB's
    (src/core/trades.js jobRecipes, the rows hr_trade_job_start sells): its trade and the Level that opens it, its row the link's target
-   (the Work window's Jobs list). The third field, job: the words for a job that names itself rather than its product; null for every job today. */
+   (the Work window's Jobs list). The third field, job: the words for a job that names itself rather than its product; null for every job today.
+   A tool's or a fitting's recipe (`ships` tools, 1521 and 1691) is in it only while the server's Work switch is on: no job makes one before. */
 function index() {
-  if (INDEX) return INDEX;
-  INDEX = new Map();
+  const lit = workSwitchOn() ? 1 : 0;
+  if (INDEXES[lit]) return INDEXES[lit];
+  const INDEX = INDEXES[lit] = new Map();
   const at = (id) => { let r = INDEX.get(id); if (!r) { r = { drops: [], made: [], from: [], at: {}, row: {}, shop: false, inputOf: [] }; INDEX.set(id, r); } return r; };
   for (const [mid, m] of Object.entries(MONSTERS)) for (const d of (m && m.drops) || []) if (d && d.id) at(d.id).drops.push(mid);
   /* the lowest Level a trade gets it at, and the job that does it there (the row a link opens) */
@@ -82,6 +87,7 @@ function index() {
     if (!(lv >= row.at[trade])) { row.at[trade] = lv; row.row[trade] = rowId || null; }
   };
   for (const j of jobRecipes()) {
+    if (!lit && KINDS[j.kind].ships === 'tools') continue;
     const r = at(j.face);
     (j.stage === 'gather' ? r.from : r.made).push(j.trade);
     lowest(r, j.trade, j.R, j.id);
@@ -117,6 +123,7 @@ export function kindWords(id, piece) {
   /* a made imbuement: the slot it goes on (shell/imbue-words.js), never a plain Material */
   const imb = imbueOfItem(id);
   if (imb) return t('item.kind_imbue', { slot: slotLabel(imbueSlotOf(imb)) });
+  if (it.tag === 'tool') return t(fitOf(id) ? 'work.fit_label' : 'item.type_tool');   // a trade's tool, or what it is fitted with
   if (k === 'material') return t('item.kind_material');
   /* a Rare drop kept for itself (bag-model.js kindOf: never Junk), named as the bag's chip names it (Valuables: "Rare" is a Trait piece's) */
   if (k === 'rare' && !it.type) return t('item.kind_rare');
@@ -130,6 +137,38 @@ export function kindWords(id, piece) {
 export function signatureRuleOf(id, piece) {
   const sid = Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
   return sid ? SIGNATURES[sid].tip || '' : '';
+}
+
+/* the weapons that play an ability, as the Requires row names them: none for a self-heal every weapon has, and a sword with a shield is a Sword */
+function weaponsFor(a) {
+  const d = a.universal ? [] : a.disciplines.filter((x) => x !== 'shield' || !a.disciplines.includes('sword'));
+  return d.length === 1 ? t('item.sig_on_' + d[0]) : '';
+}
+
+/**
+ * WHAT A SIGNATURE'S RULE NEEDS (2026-12-23, counted over 2,600 test hunts: 23 of 52 rules start from an ability, and a hero without it on the
+ * bar wore the piece for nothing): the ability, the weapon that plays it, and "no shield" for a blade whose ability a shield takes away
+ * (Barrow Knight's Blade). { text, short }, or null for a rule that needs none.
+ * `hero`: { equipment, bar } as the server holds them (`bar`: the ability ids on the action bar, null when it has not said): `short` is true when
+ * this hero can't play it, and never claimed without them. A weapon Signature is read as if it were in the hand; the bar is another
+ * weapon's then, so it is not judged.
+ */
+export function signatureNeedOf(id, piece, hero) {
+  const sid = Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
+  const s = sid ? SIGNATURES[sid] : null;
+  if (!s || !s.move || !Object.hasOwn(ABILITIES, s.move)) return null;
+  const a = ABILITIES[s.move], any = s.needs === 'any_shield';
+  const can = (x, d) => !!x && (x.disciplines.includes(d) && (any ? x.shieldPm > 0 : x.id === s.move));
+  const noShield = s.slot === 'weapon' && s.weapon === 'sword' && !a.disciplines.includes('shield');
+  const on = s.slot === 'weapon' || s.slot === 'shield' || any ? '' : weaponsFor(a);
+  const needs = any ? t('item.sig_any_shield') : on ? t('item.sig_needs_on', { ability: dec(a.n), weapon: on }) : noShield ? t('item.sig_needs_no_shield', { ability: dec(a.n) }) : dec(a.n);
+  const eq = hero && hero.equipment && hero.equipment.weapon ? hero.equipment : null;
+  if (!eq) return { text: needs, short: false };
+  const base = piece && ITEMS[piece.base] ? piece.base : null, now = disciplineOf(wornRoleKey(eq, ITEMS));
+  const then = s.slot === 'weapon' && base ? disciplineOf(wornRoleKey({ ...eq, weapon: base }, ITEMS)) : now;
+  if (!Object.values(ABILITIES).some((x) => can(x, then))) return { text: needs, short: true };
+  if (then !== now || !Array.isArray(hero.bar) || hero.bar.some((x) => can(ABILITIES[x], now))) return { text: needs, short: false };
+  return { text: t('item.sig_off_bar', { needs }), short: true };
 }
 
 /** WHERE A SIGNATURE PIECE COMES FROM: its own home, never its base's drops (lane/sig-flame visual gate: the Barrow Knight's Blade said
@@ -326,12 +365,25 @@ export function usesOf(id) {
   if (temperSpends(id)) out.push(t('item.temper_asks'));
   if (carrySpends(id)) out.push(t('item.carry_asks'));
   if (benchSpends(id)) out.push(t('item.bench_asks'));
+  const trade = it.tag === 'tool' && Object.keys(TRADES).find((k) => toolItemOf(k) === id), fit = it.tag === 'tool' && fitOf(id), hours = hoursWords(WORK_TOOL.madeHours * 3600000);
+  if (trade) out.push(t('item.tool_use', { skill: TRADES[trade].name, hours }));
+  if (fit) out.push(t('item.fit_use', { effect: fitEffect(WORK_FITS[fit]), hours }));
   /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
   const imb = imbueOfItem(id);
   if (imb) out.push(t('item.imbue_use', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() }));
   /* The last word only where it is true: the shop bids on what has a book value (catalogue.js vendorPriceOf). */
   if (!out.length) out.push(Number(it.v) > 0 ? t('item.sell_it') : t('item.keep_only'));
   return out;
+}
+
+/* the fitting item `id` is (src/data/trades.js WORK_FITS), or undefined */
+const fitOf = (id) => Object.keys(WORK_FITS).find((k) => fitItemOf(k) === id);
+
+/** What a fitting does, from its row (the server's, or src/data/trades.js WORK_FITS): "+10% speed". Pure. */
+export function fitEffect(f) {
+  const pct = (pm) => whole(Math.round(pm / 10));
+  return listWords([f.pacePm > 1000 && t('work.bench_speed', { pct: pct(f.pacePm - 1000) }), f.yieldPm > 0 && t('work.fit_success', { pct: pct(f.yieldPm) }),
+    f.xpPm > 1000 && t('work.fit_xp', { pct: pct(f.xpPm - 1000) })].filter(Boolean));
 }
 
 /* What fills the ammo slot does three different jobs, told apart by the skill its row asks for (a loop in the test holds every row). */

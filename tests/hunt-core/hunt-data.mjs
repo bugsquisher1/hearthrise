@@ -142,7 +142,7 @@ const mutants = [
      plants is the one that swings, and the formula's own skip is planted away on the Flooded Wing below */
   { name: 'the Rat King hits for 108 again (Andy\'s death), on the Sewer with its formula switch off', case: 'blow-share',
     edits: [['src/data/monsters.js', 'hp: 612, atk: 6, aim:', 'hp: 612, atk: 20, aim:'],
-      ['src/data/danger.js', "entryLevel: 5, refLevel: 12, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' })", 'entryLevel: 5, refLevel: 12, bossXpPm: 7100, restXpPm: 890 })']] },
+      ['src/data/danger.js', "entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' })", 'entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890 })']] },
   { name: 'the Flooded Wing leaves the formula: the Bone Wall\'s hand row (594, 36% of a Level 150 hero) swings there and is read', case: 'blow-share',
     edits: [['src/data/danger.js', "entryLevel: 150, refLevel: 160, monsters: 'formula' })", 'entryLevel: 150, refLevel: 160 })']] },
   { name: 'a formula ground with a monster that names no role is read as the formula\'s (the Bone Wall plays its hand row there)', case: 'blow-share',

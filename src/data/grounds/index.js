@@ -15,6 +15,7 @@ import pack_carters_rest from './carters_rest/pack.js';
 import pack_charwood from './charwood/pack.js';
 import pack_cobalt_delvings from './cobalt_delvings/pack.js';
 import pack_gallowgate from './gallowgate/pack.js';
+import pack_greenfire_smelter from './greenfire_smelter/pack.js';
 import pack_hasks_ford from './hasks_ford/pack.js';
 import pack_hobbs_fell from './hobbs_fell/pack.js';
 import pack_krells_hold from './krells_hold/pack.js';
@@ -22,6 +23,7 @@ import pack_lime_kilns from './lime_kilns/pack.js';
 import pack_muster_barrows from './muster_barrows/pack.js';
 import pack_ox_road from './ox_road/pack.js';
 import pack_pyre_field from './pyre_field/pack.js';
+import pack_quickthorn_maze from './quickthorn_maze/pack.js';
 import pack_sallow_moss from './sallow_moss/pack.js';
 import pack_the_icehouse from './the_icehouse/pack.js';
 import pack_the_saltings from './the_saltings/pack.js';
@@ -38,6 +40,7 @@ export const GROUND_PACKS = Object.freeze([
   pack_charwood,
   pack_cobalt_delvings,
   pack_gallowgate,
+  pack_greenfire_smelter,
   pack_hasks_ford,
   pack_hobbs_fell,
   pack_krells_hold,
@@ -45,6 +48,7 @@ export const GROUND_PACKS = Object.freeze([
   pack_muster_barrows,
   pack_ox_road,
   pack_pyre_field,
+  pack_quickthorn_maze,
   pack_sallow_moss,
   pack_the_icehouse,
   pack_the_saltings,

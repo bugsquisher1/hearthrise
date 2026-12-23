@@ -98,10 +98,10 @@ begin
   -- lays its own image back and a retry of 1176 splices it again), or 1183-play-cap-account.sql's (5283b840: it restates this body after
   -- 1176 with the play cap per account only; this file's image still resolves there, 1183 keeping hr_play_refusal's signature), or
   -- 1203-tally-own-take.sql's (0394fb89: 1183's body, the hero's standing tally takes landing at its start; tests/carry-on.mjs CO-APPLY
-  -- lays this file again over it, and 1203 after it), or 1654-job-then-train.sql's (894f226c: 1203's body, a party hero's training opening
+  -- lays this file again over it, and 1203 after it), or 1687-job-then-train.sql's (d798f158: 1203's body, a party hero's training opening
   -- on its own instance; the same second lay).
   if v_md5 is null or v_md5 not in ('dc7e7616c6c4edc5a50da6c518625c08', '284e35fd449021f2c2a5122250fa039f', 'b084e28923eea98d647504720e1b4341',
-                                    '5283b840d4a9ffc9a125febbdd8b3735', '0394fb8972f87d1e32d461ad1d20d7c1', '894f226c019ad226a8f5db1562b2e155') then
+                                    '5283b840d4a9ffc9a125febbdd8b3735', '0394fb8972f87d1e32d461ad1d20d7c1', 'd798f158a54533ec6d3089f4f159db9a') then
     raise exception 'PIN: hr_hunt_enter_for prosrc md5 is %, expected 2027-02-10-party-instance-reset.sql''s dc7e7616 or this file''s. Re-cut this file.', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_carry_on_plan_of(uuid,integer[])');
   if v_md5 is null or v_md5 not in ('283df2b4b99057f348e5b6664e2626ec', '5dc6fb3ad7c41b8494245496cef32707') then

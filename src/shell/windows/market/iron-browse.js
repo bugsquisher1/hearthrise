@@ -80,6 +80,8 @@ export function goodsMode(v) {
   const { sc } = v, page = pageOf(sc);
   if (!sc.pick) return '';
   const s = page ? page.item : null;
+  /* the last one was just bought (or gone at the press): the sheet stays on Buy, so a second press where Buy was never posts a Wanted */
+  if (sc.iron.bought === sc.pick) return 'buy';
   return page && s && s.listable && wantShown(sc, page, planBuy(page.asks, Infinity).available) ? 'want' : 'buy';
 }
 const pageOf = (sc) => (sc.page && sc.page.id === sc.pick ? sc.page : null);

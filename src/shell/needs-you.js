@@ -58,9 +58,10 @@ export function pressHeld(row, held) {
   return !!row && !!row.go && Number.isInteger(row.slot) && Array.isArray(held) && held.includes(row.go + ':' + row.slot);
 }
 
-/** The block as the providers read now. Returns how many rows show. `st.armed`: what the Equip upgrades press reads while its ask stands (away.js). */
+/** The block as the providers read now. Returns how many rows show. `st.armed`: what the Equip upgrades press reads while its ask stands (away.js);
+    `st.ranked`: the rows already read this pass (rankNeeds), so no provider is asked twice. */
 export function patchNeeds(el, ctx, st) {
-  const { shown, more } = rankNeeds(needsRowsOf(ctx));
+  const { shown, more } = (st && st.ranked) || rankNeeds(needsRowsOf(ctx));
   const pending = !!(st && st.pending);
   const held = st && Array.isArray(st.held) ? st.held : [];
   prop(el, 'hidden', !shown.length && !pending && !(st && st.msg));

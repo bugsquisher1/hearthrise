@@ -25,8 +25,6 @@
 // every control stays off until the server has answered, and a refusal
 // keeps the draft and outlines its condition. On a phone (922×423) it is a full sheet.
 // ════════════════════════════════════════════════════════════════════════
-import '../../data/text/late/ironhud.js';
-import { drawnHud } from '../widgets/iron-door.js';
 import { METRICS, MAX_CONDITIONS, VALUE_IDS } from '../../data/condition-metrics.js';
 import { huntOf, partyOf } from '../../session/hunt-sections.js';
 import { vitalsOf } from '../../session/party-sections.js';
@@ -35,6 +33,7 @@ import { carriedOf, skillsOf, equipmentOf } from '../../session/item-sections.js
 import { rows, text, attr, prop, cls, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml, itemNameFor } from '../widgets/bits.js';
+import { spendable } from '../widgets/vitals-hub.js';
 import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, blankCondition, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
 import { startSupply } from '../rune-supply.js';
 import { runesHtml, patchRunes, runesEdit } from './configure-runes.js';
@@ -45,7 +44,12 @@ import { tableOf, rowIn, cellsOf, sentenceOf, compareLines, wasteLine, effectLin
 import { carryFor, carryWords, askCarry } from '../carry-in.js';
 import { whole, sepHtml } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import { ironDoor } from './social-iron/door.js';
+import { lazySheet } from '../lazy-sheet.js';
 
+/* ?ui=iron (the owner's leftover screens, 2026-12-22): the window's own body; the draft, the picks and the intents stay here */
+const IRON = ironDoor(new URL('./action-iron/page.js', import.meta.url).href + new URL(import.meta.url).search,
+  lazySheet(new URL('../../styles/iron-action.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-action'));
 const METRIC = new Map(METRICS.map((m) => [m.id, m]));
 const options = (pairs) => pairs.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('');
 const VIEW = new WeakMap();   // CharacterSession -> { tab, hover, all: every row shown } (display scratch)
@@ -56,6 +60,7 @@ const SAID = new WeakMap();
 const markup = (el, html) => { if (el && SAID.get(el) !== html) { SAID.set(el, html); el.innerHTML = html; } };
 /* The tab of the slot type the player last picked (an empty slot opens on it, else Spells: art spec §9). */
 const LAST_TAB = new WeakMap();
+const tabShown = (cs, s, v) => v.tab || (s.draft.action.id || s.draft.action.type === 'attack_with_item' ? tabOf(s.draft.action) : s.tab || LAST_TAB.get(cs) || 'spells');
 
 function tool(x, label, extra) {
   return '<button type="button" class="hh-tool' + (extra || '') + '" data-hs-act="cfg" data-x="' + x + '">' + label + '</button>';
@@ -81,6 +86,7 @@ function condHtml(i) {
 /** The skeleton (built once per opening). The sentence and the list share `.ca-mid`: one box on a desktop
  *  (display: contents), the phone sheet's one scroller between its fixed top row and foot (hunt.css). */
 export function renderConfigureAction(ctx) {
+  if (ctx && IRON.on(ctx.doc)) return '<div class="cfa-host"></div>';
   let conds = '';
   for (let i = 0; i < MAX_CONDITIONS; i++) conds += condHtml(i);
   const move = '<span class="ca-move">' + tool('up', t('bar.move_up')) + tool('down', t('bar.move_down')) + '</span>';
@@ -216,6 +222,8 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const s = draftOf(cs);
   /* Opened by its key with no slot picked: the first empty slot (else slot 1). */
   if (set && (s.open === null || !s.draft)) { const e = set.slots.findIndex((x) => !x || x.empty); openSlot(cs, e >= 0 && e < SLOTS ? e : 0); }
+  const host = body.querySelector('.cfa-host');
+  if (host) { const v = viewOf(cs); IRON.patch(host, () => ctx.refresh('configure-action'), (m) => m.patchAction(host, ctx, v, () => tabShown(cs, s, v))); return; }
   const root = body.querySelector('.ca');
   const on = !!set && s.open !== null && !!s.draft;
   cls(root, 'is-empty', !on);
@@ -224,17 +232,16 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const off = s.pending;
   /* an empty slot asks for one thing, the pick: no condition, no move and no facts pane until it has an action (Tyler 2026-12-19) */
   cls(root, 'is-unpicked', !d.action.id);
-  /* What the hero carries NOW (carriedOf): in a hunt, the hunt bag. */
-  const bag = carriedOf(cs);
+  /* What the hero carries NOW (carriedOf): in a hunt, the hunt bag; in town, the Storage a start draws too. */
+  const bag = spendable(cs, carriedOf(cs), set);
   const v = viewOf(cs);
-  const tab = v.tab || (d.action.id || d.action.type === 'attack_with_item' ? tabOf(d.action) : s.tab || LAST_TAB.get(cs) || 'spells');
+  const tab = tabShown(cs, s, v);
   /* What a use costs and lands is this hero's (cast-facts.js): its bag, the server's store rows, its skills, its supply setting, its worn ammo. */
   const facts = { bag, store: set.store, skills: skillsOf(cs), set, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo };
   const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, set, worn: facts.worn, picked: d.action });
   const picked = rowIn(table, d.action);
   /* THE TOP LINE */
-  /* ?ui=iron: the bar has no slot numbers to match (src/shell/bar-groups.js) */
-  text(root.querySelector('.ca-rank'), drawnHud() ? '' : t('hunting.slot', { open: s.open + 1, open2: s.open === 0 ? t('hunting.tried_first') : t('hunting.tried_after_slot', { open: s.open }) }));
+  text(root.querySelector('.ca-rank'), t('hunting.slot', { open: s.open + 1, open2: s.open === 0 ? t('hunting.tried_first') : t('hunting.tried_after_slot', { open: s.open }) }));
   /* Why this slot's action will not fire, as the bar's tooltip says it: a phone has no hover and a press on a slot opens
      this window, so the words are here, first (shown on a phone only, hunt.css). */
   const saved = hosted(cs) ? null : set.slots[s.open];
@@ -333,9 +340,8 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   patchRunes(root, showsPick ? d : { action: {} }, { doc: ctx.doc, bag, store: set.store, skills: facts.skills, off });
   /* THE FOOT */
   const msg = root.querySelector('.ca-msg');
-  text(msg, s.ask ? t('ironhud.unsaved') : s.msg);   // ?ui=iron: the X or Escape with a change not saved (bar-draft.js mayShutSlot)
-  cls(msg, 'is-error', !!s.error); cls(msg, 'is-ask', s.ask);
-  text(root.querySelector('.ca-foot [data-x="cancel"]'), s.ask ? t('ironhud.discard') : t('controls.cancel'));
+  text(msg, s.msg);
+  cls(msg, 'is-error', !!s.error);
   for (const el of root.querySelectorAll('.ca-form select, .ca-form input, .ca-form .hh-tool, .ca-form .ca-step, .ca-close, .ca-item, .ca-tab')) prop(el, 'disabled', off);
   prop(root.querySelector('.ca-add'), 'disabled', off || d.conditions.length >= MAX_CONDITIONS || !d.action.id);
   for (const b of root.querySelectorAll('[data-x="up"]')) prop(b, 'disabled', off || s.open === 0);
@@ -351,13 +357,19 @@ function nudge(c, by) {
   c.value = Math.max(m.range[0], Math.min(m.range[1], (Number(c.value) || 0) + by * step));
 }
 
-renderConfigureAction.events = ['mouseover', 'focusin'];
+const EVENTS = Object.freeze(['mouseover', 'focusin']), IRON_EVENTS = Object.freeze([...EVENTS, 'mouseout', 'focusout', 'pointerdown']);
+Object.defineProperty(renderConfigureAction, 'events', { get: () => (IRON.body ? IRON_EVENTS : EVENTS) });
 
 renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, hit) {
   const cs = ctx.character;
   const s = draftOf(cs);
   const v = viewOf(cs);
   const repaint = () => ctx.refresh('configure-action');
+  const host = IRON.body ? body.querySelector('.cfa-host') : null;
+  if (host) {
+    const own = IRON.body.actAction(host, ctx, v, () => tabShown(cs, s, v), action, ev, hit, repaint);
+    if (own !== undefined) return own;
+  }
   /* Hover or focus compares a row against the pick (display only). */
   if ((ev.type === 'mouseover' || ev.type === 'focusin') && action === 'cfg') {
     if (hit.getAttribute('data-x') !== 'pick') return false;
@@ -370,7 +382,7 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, h
     return false;
   }
   if (s.pending || !s.draft) return;
-  if (ev.type === 'click' || ev.type === 'change') s.ask = false;   // going on with it answers the question
+  if (ev.type === 'click' || ev.type === 'change') s.ask = false;   // ?ui=iron: going on with it answers the question (bar-draft.js mayShutSlot)
   const done = () => { VIEW.delete(cs); ctx.wm.close('configure-action'); };
   const d = s.draft;
   const c = d.conditions[Number(hit.getAttribute('data-i'))];

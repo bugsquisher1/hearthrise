@@ -26,7 +26,7 @@
 --   the client could not tell which. Nothing a client sends is new. The refusal says only what the player's own bag and Storage hold.
 -- COST. No new statement: the boost is worked out once a press, not once a key.
 -- EDGE-ORDER: none, no edge code. CLIENT: a client from before this file shows the new code's own line (src/data/refusal-words.js).
--- ROLLBACK: restore both bodies from the replay to 1667. No row changes shape.
+-- ROLLBACK: restore both bodies from the replay to 1662. No row changes shape.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PINS ──────────────────────────────────────────────────────────────────

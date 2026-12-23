@@ -102,7 +102,7 @@ async function phoneChecks(browser, port, fails) {
   if (!(await wait(pg, (w) => document.querySelector(w + ' .rp-text'), WIN))) { fails.push('RP-6 Settings, Help did not open the report sheet'); await ctx.close(); return; }
   await pg.fill(WIN + ' .rp-text', 'A second report.');
   await pg.click(WIN + ' [data-hs-act="send"]');
-  if (!(await wait(pg, (w) => /Try Again in/.test(document.querySelector(w + ' .rp-said').textContent), WIN))) fails.push('RP-6 the phone sheet shows no refusal line');
+  if (!(await wait(pg, (w) => /Try again in/.test(document.querySelector(w + ' .rp-said').textContent), WIN))) fails.push('RP-6 the phone sheet shows no refusal line');
   else {
     /* Where the line is, against the sheet body's visible box and the screen. */
     const place = () => pg.evaluate((w) => {

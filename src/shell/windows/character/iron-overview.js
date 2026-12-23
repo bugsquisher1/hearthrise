@@ -98,12 +98,15 @@ export function heroRows(cs, book, only) {
   return only.map((k) => all[k]()).join('');
 }
 
+const dealt = (r) => r.min + '–' + r.max;
+
 /** The engine's numbers; while its sheet is on the way, what the wait says (with Retry once an ask was lost). */
 export function combatRows(cs, book, sc, only) {
   const sh = characterSheetOf(cs), c = combatFacts(cs), note = { lines: [t('character.same_level')] };
   if (!c) return !sh ? '' : '<p class="ic-wait" role="status">' + esc(t(sc.sheetFailed ? 'heroes.sheet_failed' : 'heroes.sheet_loading')) + '</p>' + (sc.sheetFailed ? IK.btn(t('controls.retry'), { act: 'cs-sheet-retry' }) : '');
   const all = {
-    damage: () => (c.damage ? fact(t('sheet.damage'), c.damage.min + '–' + c.damage.max, CARDS.damage, book) : ''),
+    /* a server that prices the hunting grounds' blow sends the halls' beside it, and the card says which is which */
+    damage: () => (c.damage ? fact(t('sheet.damage'), dealt(c.damage), c.damageHalls ? { lines: [t('sheet.damage_tip'), t('character.tip_damage_2')], rows: [[t('character.damage_halls'), dealt(c.damageHalls)]] } : CARDS.damage, book) : ''),
     hit: (mark) => (c.accuracyPct === null ? '' : fact(t('sheet.hit_chance'), percent(c.accuracyPct), mark ? { lines: CARDS.hit.lines.concat(note.lines) } : CARDS.hit, book, { mark })),
     crit: () => (c.critPct === null ? '' : fact(t('sheet.critical_chance'), percent(c.critPct), CARDS.crit, book)),
     defense: () => (c.defence === null ? '' : fact(t('sheet.defense'), whole(c.defence), CARDS.defense, book)),

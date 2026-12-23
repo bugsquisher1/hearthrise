@@ -65,7 +65,7 @@ const hero = (town, o = {}) => (e) => {
   const piece = (n, base, slot, rarity, traits) => ({ id: '00000000-0000-4000-8000-00000000000' + n, base, slot, rarity, traits, il: 60, worn: { slot: 0, equip_slot: slot }, sell: 100 });
   e.pieces = { pieces: [piece(1, 'mithril_sword', 'weapon', 'very_rare', [{ id: 'worrier', rank: 2 }]), piece(2, 'mithril_platebody', 'body', 'rare', [{ id: 'clear_head', rank: 1 }]),
     piece(3, 'copper_ring', 'ring1', 'rare', [{ id: 'keepers_carry', rank: 3 }])], sell_left: 10 };
-  e.character_sheet = { level: 64, max_hp: 4310, bestiary: { slain: 41, total: 107 }, fresh: true, combat: { role: 'melee_dps', weapon_type: 'sword', move_speed: 3200, damage: { min: 1, max: 214 }, accuracy_pct: 86.4,
+  e.character_sheet = { level: 64, max_hp: 4310, bestiary: { slain: 41, total: 107 }, fresh: true, combat: { role: 'melee_dps', weapon_type: 'sword', move_speed: 3200, damage: { min: 18, max: 28 }, damage_halls: { min: 1, max: 214 }, accuracy_pct: 86.4,
     crit_pct: 7.5, defence: 402, regen_pct: 100, dodge_pct: 12, absorb_pct: 31, ward: 9, steady_pct: 4, physical_pct: 7.1, elemental_pct: 4.4, xp: { perks: 0.06, buffs: 0.05, combat: 0.1 } } };
   e.buffs = [{ type: 'all_xp', magnitude: 5, remaining_ms: 42 * 60000 }];
   e.live_events = [{ id: 'hearthrise', type: 'xp_bonus', dial: 'xpPm', pm: 1250, scope: ['world'], starts: '2020-01-01T00:00:00Z', ends: iso(Date.now() + 38 * HOUR), live: true, sized: 'fire', lit: true }];
@@ -161,7 +161,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await start({ mutateEnv: hero(true) });
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '44', Role: 'Melee', Damage: '1–214', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '44', Role: 'Melee', Damage: '18–28', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
         await wait(page, (q) => [...document.querySelectorAll(q + '.ic-over .ik-row')].some((r) => /Bestiary\s*\d/.test(r.textContent)), W);   // blank until the log's answer is in, or the lack of one
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
         /* no log of kills on this server: the sheet's own pair. With one, the Book's count (town review T71: 4/104 here, 3/99 there) */
@@ -201,7 +201,8 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, errors, up } = await start({ mutateEnv: hero(true) });
       if (!up || !(await opened(page))) fails.push('CI-3 CONTROL: the window did not open');
       else {
-        for (const [what, at, says] of [['a worn piece', '.ic-doll > [data-slot="weapon"]', /Mithril/i], ['an empty slot', '.ic-doll > [data-slot="cape"]', /^Cape$/], ['a Trait', '.ic-trait', /Worrier/i], ['a fact', '.ic-hero-facts [data-ic-tip="Health"], .ic-hero-facts .ik-row', /Rises with Level/]]) {
+        for (const [what, at, says] of [['a worn piece', '.ic-doll > [data-slot="weapon"]', /Mithril/i], ['an empty slot', '.ic-doll > [data-slot="cape"]', /^Cape$/], ['a Trait', '.ic-trait', /Worrier/i], ['a fact', '.ic-hero-facts [data-ic-tip="Health"], .ic-hero-facts .ik-row', /Rises with Level/],
+          ['Damage', '.ik-row:has-text("Damage")', /on hunting grounds, before armor[^]*Halls, Tower, Catacombs\s*1–214/]]) {
           await page.hover(W + at);
           await page.waitForTimeout(350);
           const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '));
@@ -418,6 +419,7 @@ const MUTANTS = [
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: row.words.name", "kind: 'skill', name: row.words.name"],
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
   ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
+  ['CI-3 the Damage card leaves the halls out', DIR + 'iron-overview.js', "rows: [[t('character.damage_halls'), dealt(c.damageHalls)]] ", ""],
   ['CI-3 the cards never open', DIR + 'iron.js', "if (ev.type === 'mouseover' || ev.type === 'mouseout') { onPointer(ctx, root, ev); return false; }", "if (ev.type === 'mouseover' || ev.type === 'mouseout') return false;"],
   ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],
   ['CI-4 the titles held stand where the server sent them', DIR + 'iron-titles.js', '.slice().sort((a, b) => Number(b.held) - Number(a.held))', ''],

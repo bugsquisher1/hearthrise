@@ -26,7 +26,7 @@ function placeLevelOf(cs) {
 }
 
 /* A called boss and its adds fight on rows of their own (monsters.js `called`): on a page they are the creature they are called as. */
-const pageRow = (row) => (row && row.called && Object.values(MONSTERS).find((m) => !m.called && m.name === row.name)) || row;
+const pageRow = (row) => (row && row.called && Object.values(/** @type {Record<string, {called?: boolean, name: string}>} */ (MONSTERS)).find((m) => !m.called && m.name === row.name)) || row;
 
 /** The Level a target's frame shows for the monster row `row` fought by `cs`, the one its page shows (monsters.js shownLevelOf): "Level 10", a boss's "Boss · Level 25"; '' for one without. Pure. */
 export function levelWords(row, cs) {

@@ -400,10 +400,15 @@ const cases = {
   },
   /* NINE TRAITS THAT NEVER HELD (systems audit item 17, 2026-12-22: Kiln Watch 0.0% of its healer's heals at home, Behind the Bar 0.1%, ...):
      each worn by a four on its home ground at the ground's own Level, Steady, holds on at least HOME_MIN percent of its own seat's blows,
-     hits taken or heals. MEASURED on two seeds of an hour: 9% (Damped Down) to 25%. */
+     hits taken or heals. MEASURED on two seeds of an hour: 9% (Damped Down) to 25%.
+     ACCEPTED FOR v0.3.38 ONLY, Drowned Oath at 3% (the owner, 2026-12-23 03:44Z: "yes" to shipping v0.3.38 with this one miss, the Trait made
+     properly stronger in v0.3.39 with a balance check): the new default fight settings keep a four healthier, so its 60% line holds less. MEASURED
+     (8 seeds + this one, 20 min each, Sallow Moss at 123, Steady, rank 3): v0.3.38 5.0% pooled (3.4-7.3%, 4.7% here), v0.3.37 as live 3.4% at its
+     50% line, the set before the new settings 9.8%, a 70% line 29%. Its own bar still catches the 50% line on these settings (1.3% here). Every
+     other Trait keeps HOME_MIN; v0.3.39 deletes HOME_OWN. */
   home: async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
-    const P = await loadPlay(M.root), D = (await import(pathToFileURL(join(M.root, 'src/data/danger.js')).href + V)).DANGER_GROUNDS, HOME_MIN = 5, low = [];
+    const P = await loadPlay(M.root), D = (await import(pathToFileURL(join(M.root, 'src/data/danger.js')).href + V)).DANGER_GROUNDS, HOME_MIN = 5, HOME_OWN = { drowned_oath: 3 }, low = [];
     for (const id of ['pyre_tender', 'kiln_watch', 'behind_the_bar', 'empty_wagon', 'candle_stub', 'drowned_oath', 'hangmans_knot', 'short_drop', 'damped_down']) {
       const t = M.GS.TRAITS[id], g = D[t.source], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
@@ -417,7 +422,8 @@ const cases = {
             if (String(e.tr || '').split(',').includes(id)) held++;
           }
         } });
-      if (!(n > 50 && held * 100 >= HOME_MIN * n)) low.push(t.name + ' ' + held + ' of ' + n);
+      const min = HOME_OWN[id] || HOME_MIN;
+      if (!(n > 50 && held * 100 >= min * n)) low.push(t.name + ' ' + held + ' of ' + n + (min === HOME_MIN ? '' : ' (its own bar ' + min + '%)'));
     }
     return low.length ? 'under ' + HOME_MIN + '% of their seat\'s events at home: ' + low.join(', ') : null;
   },
@@ -457,6 +463,7 @@ const mutants = [
   { name: 'Carter\'s Flight read past its line', case: 'wider-whens', edits: [[TD, "when: W('party_hp_pct', 'lt', 75)", "when: W('party_hp_pct', 'lt', 85)"]] },
   { name: 'a tooltip left on the old number', case: 'wider-whens', edits: [[TD, "tip: '+{pct}% healing while the party is below 80% health'", "tip: '+{pct}% healing while the party is below 50% health'"]] },
   { name: 'the settle on the old lines', case: 'wider-settle', edits: [[TD, "when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health'", "when: W('self_hp_pct', 'lt', 40), tip: '−{pct}% damage taken below 70% health'"]] },
+  { name: 'Drowned Oath waits for half health again: under its own v0.3.38 bar', case: 'home', edits: [[TD, "when: W('allies_below', 'gte', 1, 'under_60'), tip: '+{pct}% damage while any party member is below 60% health'", "when: W('allies_below', 'gte', 1, 'under_50'), tip: '+{pct}% damage while any party member is below 50% health'"]] },
   { name: 'Kiln Watch waits for half health again', case: 'home', edits: [[TD, "when: W('party_hp_pct', 'lt', 85), tip: '+{pct}% healing while the party is below 85% health'", "when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party is below 50% health'"]] },
   { name: 'Traits switched back off', case: 'live', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
   { name: 'the settle hands a hero its worn Traits', case: 'live', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },

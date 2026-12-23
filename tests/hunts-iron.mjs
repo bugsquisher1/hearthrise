@@ -667,6 +667,7 @@ async function checks(overrides, shots, opts) {
       for (const events of [false, true]) {
         const it = await show(SIZES[0], { events }), { page } = it, tab = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + k + '"]'); await page.waitForTimeout(300); };
         if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-23 CONTROL: the window did not open'); await it.ctx.close(); continue; }
+        if (events) await page.waitForSelector(W + '.hw-boss', { timeout: 20000 }).catch(() => {});   // his panel's words load after the window: a busy machine read the first tab before them
         for (const k of TABS) {
           await tab(k);
           const r = await page.evaluate((w) => {
@@ -677,6 +678,10 @@ async function checks(overrides, shots, opts) {
           }, W);
           if (r.up !== events || (events && (!r.left || r.presses.join() !== 'Claim Rewards,Enter' || r.grounds < 2))) fails.push('HU-23 on ' + k + ' ' + (events ? 'with' : 'without') + ' the event the window reads ' + JSON.stringify(r));
         }
+        /* the ground's own event is the first line of its page: it stood under the depths and the records, below the page's edge at 1440x900 (seen 2026-12-23) */
+        await tab('overview');
+        const said = await page.evaluate((w) => { const e = document.querySelector(w + '.hw-hd-event'), v = document.querySelector(w + '.hw-hd-page').getBoundingClientRect(), b = e && e.getBoundingClientRect(); return e ? { text: e.textContent, first: b.height > 0 && b.top >= v.top - 1 && b.top < v.top + 40 } : null; }, W);
+        if (events ? !said || !said.first || !/^\+25% Rare Drop Chance this weekend Ends in /.test(said.text) : said) fails.push('HU-23 the ground\'s page says of its weekend ' + JSON.stringify(said));
         await shot(page, 'hunts-iron-events-' + events);
         await tab('loot');
         await page.click(W + '.hl-tab[data-tab="rares"]');
@@ -773,6 +778,7 @@ const MUTANTS = [
   ['HU-10 a Fine piece is not its base obtained', 'src/session/hunt-records.js', '.map(baseOfCut)', ''],
   ['HU-23 the world boss stands on one tab alone', 'src/shell/windows/hunts-iron.js', "</p>' + v.event", "</p>'"],
   ['HU-23 his two presses take a row each and one ground is left in view', 'src/styles/hunts-iron.css', '.hw-boss-go { order: 1; grid-column: 1 / -1; display: flex;', '.hw-boss-go { order: 1; grid-column: 1 / -1; display: grid;'],
+  ['HU-23 the weekend stands under the depths and the records', 'src/shell/windows/hunt-iron-page.js', "'<div class=\"hw-hd-events\"></div>' + nowBarHtml() + threatHtml() + '<p class=\"hw-hunt-warn\"></p>' + depthSectionHtml() + perfHtml()", "nowBarHtml() + threatHtml() + '<p class=\"hw-hunt-warn\"></p>' + depthSectionHtml() + perfHtml() + '<div class=\"hw-hd-events\"></div>'"],
   ['HU-23 the Loot tab prints any day\'s chances', 'src/shell/windows/hunt-loot.js', 'findsOn(ctx.character)[hunt] || 1', '1'],
   ['HU-10 no answer reads as nothing obtained', 'src/shell/windows/hunt-loot.js', ': v.log ? t(', ": true ? ((v.log = v.log || { items: new Set() }), 0) || t("],
   ['HU-10 the supply cost is the profit', 'src/session/hunt-sections.js', 'supplyH: int(b.supply_h)', 'supplyH: int(b.balance_h)'],

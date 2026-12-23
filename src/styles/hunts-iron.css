@@ -180,7 +180,7 @@
 /* Overview: the theme, what is on, then label and value rows */
 :root[data-ui="iron"] .is-iron .hw-hd-theme { margin: 0; font: italic 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-tab-n); }
 :root[data-ui="iron"] .is-iron .hw-hd-side:not([hidden]) { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 0; color: var(--k-label); }
-:root[data-ui="iron"] .is-iron .hw-hd-event { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hw-hd-event { margin: 0 0 calc(2 * var(--m-ap)); font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hw-hd-event b { color: var(--k-xp-0); }
 :root[data-ui="iron"] .is-iron :is(.hw-hunt-warn, .hw-hunt-party) { margin: calc(2 * var(--m-ap)) 0 0; font: 600 var(--t-small)/1.35 var(--f-ui); color: var(--k-warn); white-space: pre-line; }
 :root[data-ui="iron"] .is-iron .hf-rows { margin: 0; }

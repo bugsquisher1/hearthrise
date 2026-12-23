@@ -14,9 +14,9 @@
 // waits until the draft is loaded again.
 // A clean draft always follows the server. Nothing here spends or gates anything (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
-import { settingsOf, huntOf } from '../../../session/hunt-sections.js';
+import { settingsOf, huntOf, huntBagOf } from '../../../session/hunt-sections.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
-import { presetsOf, equipmentOf, skillsOf, carriedOf, setupSlotsOf } from '../../../session/item-sections.js';
+import { presetsOf, equipmentOf, skillsOf, carriedOf, bankOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { text, cls, prop, attr } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalWords } from '../../intent-words.js';
@@ -279,10 +279,10 @@ export function keepAsSetup(cs, preset) {
 }
 
 /** BASIC SETUP: the copy's bar becomes the basic setup of the weapon type the picked setup fights as (its discipline, the server's),
-    with the moves the server's skill levels allow and the food and drink the hero carries (basic-setup.js). The fight options stay. */
+    with the moves the server's skill levels allow and the hero's own food and drink, carried or in Storage (basic-setup.js). The fight options stay. */
 function loadBasic(ctx, sc) {
   const cs = ctx.character;
-  const bar = sc.draft && sc.view ? basicBar({ discipline: sc.view.discipline, skills: skillsOf(cs), carried: carriedOf(cs), level: heroVitalsOf(cs).level }) : null;
+  const bar = sc.draft && sc.view ? basicBar({ discipline: sc.view.discipline, skills: skillsOf(cs), carried: carriedOf(cs), stored: bankOf(cs), hunting: !!huntBagOf(cs), level: heroVitalsOf(cs).level }) : null;
   if (!bar) return false;
   sc.draft.slots = bar;
   sc.basic = true; sc.sorted = false; sc.cleared = false;

@@ -557,7 +557,7 @@ async function footRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
-/* EI-9 A RARE OPEN ON THE REPORT DURING A HUNT (review 2026-12-23 H76, H78): a tank in a bronze helm finds a hat, then the same hat is on its way to a bare head */
+/* EI-9 A RARE OPEN ON THE REPORT DURING A HUNT (review 2026-12-23 H76, H78): a tank in an iron helm (a bronze one is under the hat's Rare item Levels) finds a hat, then the same hat is on its way to a bare head */
 const HAT = '66666666-6666-4666-8666-666666666666';
 const hatFound = (helmet) => (e) => {
   e.equipment = Object.assign({ weapon: 'bronze_sword', shield: 'bronze_shield' }, helmet ? { helmet } : null);
@@ -565,7 +565,7 @@ const hatFound = (helmet) => (e) => {
     session: e.hunt.session_id, at_ms: Date.now(), worn: null, escrow: null, sell: 10, give: null, given: null }] };
 };
 async function findRule({ fails, open, shot }) {
-  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: hatFound('bronze_helm') }), say = (q) => text(o.page, HS + q);
+  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: hatFound('iron_helm') }), say = (q) => text(o.page, HS + q);
   const box = (q, words) => o.page.$eval(HS + q, (e, inner) => { let b = e.getBoundingClientRect(); if (inner) { const r = document.createRange(); r.selectNodeContents(e); b = r.getBoundingClientRect(); } return { l: b.left, r: b.right, t: b.top, b: b.bottom }; }, !!words);
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const s = document.querySelector(w + '.rp-shelf [data-hs-act="rare-show"]'); if (s) s.click(); const b = document.querySelector(w + '.rr-wear'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) fails.push('EI-9 a Rare found in a hunt offers no Equip on its report');
   else {

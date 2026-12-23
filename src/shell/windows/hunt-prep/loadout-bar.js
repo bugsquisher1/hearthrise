@@ -90,7 +90,7 @@ export function gearTip(ctx, el, gear, slot, changed = [], away = {}) {
   if (!g) return () => IK.tip({ name: slotLabel(slot), sub: t('ironhud.slot_empty') }, off ? IK.row(t('annex.ld_takes_off'), nameOfGear(off)) : '');
   if (g.gone) return () => IK.tip({ name: itemName(g.id), sub: slotLabel(slot) }, IK.row(t('annex.ld_sold'), t('annex.ld_sold_v'), { tone: 'loss' }));
   const lv = levelOf(cs), eq = equipmentOf(cs) || {};
-  const o = { worn: eq[slot] || null, equipment: eq, skills: skillLevelsOf(cs), level: lv ? lv.level : null, ...(g.piece ? { piece: g.piece } : {}) }, at = away[slot];
+  const o = { worn: eq[slot] || null, wornPiece: wornPieceOf(cs, slot), equipment: eq, skills: skillLevelsOf(cs), level: lv ? lv.level : null, ...(g.piece ? { piece: g.piece } : {}) }, at = away[slot];
   if (at) showHtml(ctx.doc, el, 'away|' + slot + '|' + g.id + '|' + at.where, () => tipHtml(g.id, o) + '<p class="hw-tip-line is-row"><small>' + esc(t('annex.ld_at')) + '</small>' + esc(at.where) + '</p>');
   else showTip(ctx.doc, el, g.id, o);
   return null;

@@ -41,18 +41,18 @@ import { equipOps, roleOfSet } from './bag-model.js';
 import { huntGear, huntBase } from './gear-gate.js';
 
 /** The catalogue numbers a comparison reads, in reading order. */
-export const STAT_KEYS = Object.freeze(['defB', 'atkB', 'strB', 'rangeAtkB', 'rangeStrB', 'magicAtkB', 'magicStrB', 'critB', 'steadyPm', 'meleePlus', 'rangedPlus', 'magicPlus', 'defensePlus']);
+export const STAT_KEYS = Object.freeze(['defB', 'atkB', 'strB', 'rangeAtkB', 'rangeStrB', 'magicAtkB', 'magicStrB', 'critB', 'mightPm', 'steadyPm', 'meleePlus', 'rangedPlus', 'magicPlus', 'defensePlus']);
 /* the numbers each role fights with, the ones that decide first */
-const CASTER = Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'critB', 'defB', 'steadyPm', 'mana', 'hp']);
+const CASTER = Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 'critB', 'defB', 'steadyPm', 'mana', 'hp']);
 export const ROLE_KEYS = Object.freeze({
-  tank: Object.freeze(['defB', 'hp', 'steadyPm', 'defensePlus', 'strB', 'atkB', 'meleePlus', 'critB']),
-  melee_dps: Object.freeze(['atkB', 'strB', 'meleePlus', 'defB', 'critB', 'steadyPm', 'hp']),
-  ranger: Object.freeze(['rangeAtkB', 'rangeStrB', 'rangedPlus', 'defB', 'critB', 'steadyPm', 'hp']),
+  tank: Object.freeze(['defB', 'hp', 'steadyPm', 'mightPm', 'defensePlus', 'strB', 'atkB', 'meleePlus', 'critB']),
+  melee_dps: Object.freeze(['atkB', 'strB', 'meleePlus', 'mightPm', 'defB', 'critB', 'steadyPm', 'hp']),
+  ranger: Object.freeze(['rangeAtkB', 'rangeStrB', 'rangedPlus', 'mightPm', 'defB', 'critB', 'steadyPm', 'hp']),
   mage: CASTER,
-  healer: Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'defB', 'steadyPm', 'mana', 'hp']),
+  healer: Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 'defB', 'steadyPm', 'mana', 'hp']),
 });
 /* one point of each on one scale, to tell the best of several upgrades; a Trait of the hero's own seat outweighs a Tier of numbers */
-const WEIGH = Object.freeze({ hp: 1 / 40, mana: 1 / 40, critB: 200, steadyPm: 1 / 10, resist: 1 / 20, bane: 50 });
+const WEIGH = Object.freeze({ hp: 1 / 40, mana: 1 / 40, critB: 200, mightPm: 1, steadyPm: 1 / 10, resist: 1 / 20, bane: 50 });
 const SEAT_TRAIT = 24, USED_TRAIT = 4;
 
 const num = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);

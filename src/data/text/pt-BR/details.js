@@ -95,6 +95,7 @@ export const DETAILS = {
   hp: 'Vida Máxima',
   mana: 'Mana Máxima',
   crit_chance: 'Chance de Crítico',
+  damage_healing: 'Dano e Cura',
   damage_reduction: 'Redução de Dano',
   strength_tip: 'Aumenta o dano apenas nos Salões, na Torre Ardente e nas Catacumbas.',
   equip_on: 'Equipar em {hero}',

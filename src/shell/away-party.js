@@ -25,12 +25,13 @@
 import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { talentsSectionOf } from '../session/talent-sections.js';
-import { huntOf, staminaOf } from '../session/hunt-sections.js';
+import { huntOf, serverNowOf, staminaOf } from '../session/hunt-sections.js';
 import { runFallWords } from '../hunt-view/summary-model.js';
 import { sessionFloorOf } from '../hunt-view/summary-recorder.js';
 import { goldOf } from '../session/item-sections.js';
 import { trainingOf, quoteFor } from '../session/training-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
+import { openJobOf } from '../session/trade-sections.js';
 import { skillName, itemName } from './widgets/bits.js';
 import { spanWords } from './after-hunt.js';
 import { ITEMS } from '../data/items.js';
@@ -95,7 +96,7 @@ export function heroesOf(list, nowOf = () => null, heroOf = () => null) {
   const told = new Map(resultsOf(list).rows.map((r) => [r.key, r]));
   const nums = (a) => { const c = a.work ? null : climbOf(a, heroOf(a)); return a.work ? '' : c ? climbNums(c, told.get(a.key)) : numsOf(a.facts, told.get(a.key)); };
   return (list || []).filter((a) => a && a.facts).map((a) => ({ slot: a.slot, key: a.key, name: a.facts.name || t('away.your_hero'),
-    said: a.work ? workSaid(a.facts) : huntSaid(a.facts, nowOf(a)), nums: nums(a) })).sort((x, y) => x.slot - y.slot);
+    said: a.work ? workSaid(a.facts) : huntSaid(a.facts, nowOf(a), heroOf(a)), nums: nums(a) })).sort((x, y) => x.slot - y.slot);
 }
 
 /* A job: its time left while it runs, else what it made and the trade XP (the server's result, ./away-work.js). */
@@ -106,11 +107,13 @@ function workSaid(f) {
   /* a trade Level the job reached is the news of the return (away-work.js tradeLevelUpOf) */
   return Number.isSafeInteger(f.tradeLevel) && f.trade ? done + ' ' + t('away.job_trade_level', { trade: f.trade, level: f.tradeLevel }) : done;
 }
-/* A hunt or a training session: still out, or home (since when is its row's under Details). */
-function huntSaid(f, now) {
+/* A hunt or a training session: still out, at the job the server sent the hero to when the stamina ended it (played 2026-12-23: "In town." over four
+   heroes at work), or home (since when is its row's under Details). */
+function huntSaid(f, now, cs) {
   if (!now) return '';
   if (!now.ended) return now.training ? t('away.now_training', { doing: f.place || '' }) : t('away.now_hunting', { ground: f.place || '' });
-  return t('away.now_town');
+  const job = openJobOf(cs), left = job && !job.due ? job.endsAt - serverNowOf(cs) : 0;
+  return job ? workSaid({ job: job.name, left: left > 0 && left }) : t('away.now_town');
 }
 /* WHAT THE ABSENCE CHANGED, A SENTENCE OF TWO NUMBERS AT MOST (DESIGN_STANDARDS §3 "One headline, one next step"): the Level reached and the gold the
    purse kept, or the skill the yard trained (its XP while no level came). A Level that held is no news. */
@@ -251,9 +254,9 @@ export function shortOfGold(a, cs) {
 }
 
 /** THE HERO THE ONE PRESS IS FOR: the first whose hunt, training or job has ended, never one still busy (the press read "Stop or change it" on a job
-    that was going well); null when everyone is busy. Pure. */
+    that was going well) nor one at the job its hunt's end sent it to; null when everyone is busy. Pure. */
 export function freeLineOf(list, heroOf) {
-  const free = (list || []).filter((a) => a && a.facts && (a.work ? !a.still : stateOf(a, heroOf(a)) !== 'hunting' && !(trains(a, heroOf(a)) && !huntOf(heroOf(a)).ended)));
+  const free = (list || []).filter((a) => a && a.facts && !openJobOf(heroOf(a)) && (a.work ? !a.still : stateOf(a, heroOf(a)) !== 'hunting' && !(trains(a, heroOf(a)) && !huntOf(heroOf(a)).ended)));
   return free.find((a) => !a.work) || free[0] || null;
 }
 
@@ -275,11 +278,12 @@ export function nextOf(list, heroOf, idle = [], need = '') {
   const lines = (list || []).filter((a) => a && a.facts);
   if (!lines.length) return null;
   const lead = freeLineOf(lines, heroOf);
-  const hunters = huntLines(lines).map((a) => ({ a, cs: heroOf(a) })).filter((x) => x.cs && staminaOf(x.cs));
+  /* a hero its hunt's end sent to work is no hunter here */
+  const hunters = huntLines(lines).map((a) => ({ a, cs: heroOf(a) })).filter((x) => x.cs && staminaOf(x.cs) && !openJobOf(x.cs));
   const st = (x) => staminaOf(x.cs), named = (x) => x.a.facts.name || t('away.your_hero');
   if (!lead) {
     /* her pay waits in town (playtest loops 4 and 5: "Nothing needs you yet" over 18,800 gp) */
-    if (owedOf(lines, heroOf)) return { text: t('away.next_tally'), rest: false };
+    if (owedOf(hunters.map((x) => x.a), heroOf)) return { text: t('away.next_tally'), rest: false };
     const out = hunters.filter((x) => !trains(x.a, x.cs));
     if (!out.length && idle.length) return { text: t('away.next_job', { name: idle[0].name }), rest: false, work: idle[0].slot };
     /* ...and the Tower's first climb, its press the Tower (playtest loop 9) */

@@ -160,7 +160,7 @@ async function presses({ fails, open, shot, runs }) {
       await wait(page, (c) => !!document.querySelector(c + '.ic-say > b'), C, 12000);
       const one = await page.$eval(C, (e) => ({ says: e.querySelector('.ic-say').textContent, seat: e.querySelector('.ic-seat').textContent }));
       await shot(page, 'chest-opening-none-1366');
-      if (one.says !== 'No Weapon FoundHearth\'s Warmth Rises to ×2.75Next Chest: 74.8%' || one.seat !== 'Chest 1 of 3') fails.push('HC-5 the first chest reads ' + JSON.stringify(one));
+      if (one.says !== 'No Weapon FoundHearth\'s Warmth Rises to ×2.75Next Chest: 44%' || one.seat !== 'Chest 1 of 3') fails.push('HC-5 the first chest reads ' + JSON.stringify(one));
       await press(page, '[data-hs-act="ic-next"]', 200);
       await wait(page, (c) => /Key Warden/.test(document.querySelector(c + '.ic-say').textContent), C, 12000);
       await page.waitForTimeout(600);
@@ -231,6 +231,7 @@ const MUTANTS = [
   ['HC-3 a boost the Cinders do not cover can be sent', D + 'chest-model.js', 'if (short > 0) return', 'if (false) return'],
   ['HC-4 a boost that adds nothing is not said', D + 'chest-view.js', 'b.cost > m.sure.cost', 'false'],
   ['HC-5 a Super Rare is left out of the loot', D + 'chest-loot.js', 'if (o.bundle) out.push(', 'if (false) out.push('],
+  ['HC-5 the next chest\'s chance counts the Cinders just spent (T94)', D + 'chest-loot.js', 'const b = { n: 0, pm: 1000, cost: 0 };', 'const b = (k && boostRow(k, p.stokes)) || { n: 0, pm: 1000, cost: 0 };'],
   ['HC-5 the opening plays with reduced motion on', D + 'chest.js', 'sc.icPlay = still(ctx) ? null :', 'sc.icPlay = false ? null :'],
   ['HC-6 a refusal says nothing', D + 'chest-view.js', "sc.pending ? '' : sc.msg || (w && w.words)", "sc.pending ? '' : (w && w.words)"],
   ['HC-7 the week\'s limit does not hold Open off', D + 'chest-model.js', 'if (m.left === 0) return', 'if (false) return'],

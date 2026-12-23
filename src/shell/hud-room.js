@@ -79,6 +79,9 @@ const FEED_FULL_PX = 216;
 const FEED_MIN_PX = 150;
 /** The feed's box as tall as it gets, its foot where it is: what is placed over three lines still stands clear once six have come (hunting review H64). Pure. */
 export const fullFeed = (q) => { const height = Math.max(q.height, FEED_FULL_PX); return { ...q, top: q.top + q.height - height, height }; };
+/** The feed `e` as Chat's floor, its box `q`: whole while a tip has it short. Judged short, Chat came home into the tip's place, so the feed grew back, so Chat
+    left, and the page stopped between the two: a tip over the list, or its foot under the screen (hunting review 2026-12-23 H148). */
+export const feedFloor = (e, q) => (e.closest('.is-short') ? fullFeed(q) : q);
 
 /**
  * THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (game designer 2026-12-03, CONFLICTS.md): what stays docked frames the hero, what you

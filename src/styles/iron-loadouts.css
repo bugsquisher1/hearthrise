@@ -41,7 +41,7 @@
 :root[data-ui="iron"] .ld-ready { position: absolute; left: 452px; right: 0; top: 0; bottom: 0; padding: 5px 10px 0 13px; background: color-mix(in srgb, var(--k-body) 94%, transparent); box-shadow: inset 2px 0 0 var(--k-void), inset 3px 0 0 var(--k-bronze-dd); }
 :root[data-ui="iron"] .ld-ready > .ik-sec { margin: 0 0 3px; font-size: var(--t-micro); line-height: 18px; white-space: nowrap; }
 :root[data-ui="iron"] .ld-ready > .ik-row { gap: 6px; padding: 0; font-size: var(--t-micro); line-height: 21px; cursor: help; }
-:root[data-ui="iron"] .ld-ready > .ik-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .ld-ready > .ik-row > span { flex: 1; min-width: 0; overflow: hidden; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .ld-ready > .ik-row > b { font-size: var(--t-micro); white-space: nowrap; }
 :root[data-ui="iron"] .ld-ready > .ik-row > b > .hh-tool { min-height: 0; padding: 0; font-size: inherit; line-height: 1.2; }
 :root[data-ui="iron"] .ld:is([data-low="1"], [data-low="2"], [data-low="3"]) .ld-ready { padding-top: 1px; }

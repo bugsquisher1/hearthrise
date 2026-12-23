@@ -12,7 +12,7 @@ import { marketKey } from '../../../session/market-gesture.js';
 import { rulesOf, summaryOf, asksOf, listingOf, goldWords, MARKET_TABS } from '../../market-model.js';
 import { piecesPageOf, minePieceOf } from '../../market-pieces.js';
 import { historyRowOf, offersOf } from '../../market-news.js';
-import { bidsOf, wantedOf } from '../../market-wanted.js';
+import { bidsOf, wantedOf, critOf } from '../../market-wanted.js';
 import { takeStack, noteTrading } from '../market-door.js';
 import { readOffers } from '../../../session/offer-intents.js';
 import { offersNow } from '../../../session/offer-view.js';
@@ -160,6 +160,9 @@ export function readItem(ctx, cs, sc, id) {
 /* the 30-day sums, the server's own over every row (its history stops at 200): both, or null */
 const totalsOf = (raw) => (raw && Number.isSafeInteger(raw.spent) && Number.isSafeInteger(raw.received) && raw.spent >= 0 && raw.received >= 0 ? { spent: raw.spent, received: raw.received } : null);
 
+/* One History row; a Wanted for any Rare of a kind holds no item, so its terms name it (iron-books.js; the old window leaves it out). */
+const historyOf = (raw) => { const h = historyRowOf(raw), crit = h && !h.item ? critOf(raw.crit) : null; return h && (h.item || crit) ? { ...h, crit } : null; };
+
 /* the window's copy of one market_mine answer */
 function takeMine(cs, sc, body) {
   takeRules(sc, body.rules, cs);
@@ -167,7 +170,7 @@ function takeMine(cs, sc, body) {
   sc.mine = { listings: (Array.isArray(body.listings) ? body.listings : []).map(listingOf).filter(Boolean),
     /* the account's own piece listings (1271-market-pieces.sql), beside the stacks */
     pieces: (Array.isArray(body.pieces) ? body.pieces : []).map(minePieceOf).filter(Boolean),
-    history: (Array.isArray(body.history) ? body.history : []).map(historyRowOf).filter(Boolean),
+    history: (Array.isArray(body.history) ? body.history : []).map(historyOf).filter(Boolean),
     /* the account's own Wanted (market release 1), and how many it may hold */
     wanted: (Array.isArray(body.wanted) ? body.wanted : []).map(wantedOf).filter(Boolean),
     maxWanted: Number.isSafeInteger(body.max_wanted) && body.max_wanted > 0 ? body.max_wanted : null,

@@ -50,7 +50,8 @@ const LONG = Object.assign({}, HELM, { base: 'studded_gloves', slot: 'gloves', i
 const OWN = { pieces: [{ id: id(20), base: 'iron_platebody', slot: 'body', rarity: 'rare', traits: TRAITS, signature: null, il: 22, ground: 'muster_barrows', depth: 3, found_by: 0, session: 's1', at_ms: Date.now() - 60000, worn: null, escrow: null, sell: 7031, give: null, given: null }], sell_left: 20, give_left: 0 };
 /* the account's own books: a listing's fee, a Wanted posted (5 gp of its 505 is the fee, 500 is held), a sale into another player's Wanted, a Wanted taken back */
 const HISTORY = [{ at: at(-0.5), hero: 0, what: 'listed', item_id: 'wolf_pelt', qty: 5, gold: -4, each: 70 }, { at: at(-1), hero: 0, what: 'wanted', item_id: 'wolf_pelt', qty: 10, gold: -505, fee: 5, held: 500, max_each: 50, wanted: id(7) },
-  { at: at(-2), hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 3, gold: 144, each: 50, cut: 6, wanted: true }, { at: at(-3), hero: 0, what: 'cancelled', item_id: 'slime_gel', qty: 4, gold: 40, wanted: id(8) }];
+  { at: at(-2), hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 3, gold: 144, each: 50, cut: 6, wanted: true }, { at: at(-3), hero: 0, what: 'cancelled', item_id: 'slime_gel', qty: 4, gold: 40, wanted: id(8) },
+  { at: at(-4), hero: 0, what: 'returned', item_id: null, qty: 1, gold: 900, reason: 'expired', wanted: id(9), crit: { slot: 'helmet', traits: [], min_rank: 1, rarity: 'rare' } }];
 
 const inTown = (e) => {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
@@ -216,6 +217,7 @@ async function checks(overrides, shots, opts) {
       if (!/5 Wolf Pelts Listing Fee, listed at 70 gp each .* 4 gp ;/.test(spent)) fails.push('IM-4 a listing\'s fee reads as a price for each: ' + spent);
       if (!/Posting Fee.* 5 gp$/.test(spent) || /505/.test(spent)) fails.push('IM-4 a Wanted\'s posting reads: ' + spent);
       if (!/Sold.*144 gp/.test(got) || !/Wanted Listing Canceled.*40 gp/.test(back)) fails.push('IM-4 a sale into a Wanted and a Wanted taken back read: ' + got + ' / ' + back);
+      if (!/Rare Helmet Wanted Listing Expired.* 900 gp/.test(back)) fails.push('IM-4 a Wanted for any Rare helmet that ran out reads: ' + back);
       await tab(page, 'mine');
       const mine = await says(page, '.mk-sums');
       if (old ? /Gold Earned/.test(mine) : !/Gold Earned \(30 Days\)\s*4,321 gp/.test(mine)) fails.push('IM-4 My Listings\' Gold Earned is not the server\'s 30 days: ' + mine);
@@ -375,6 +377,7 @@ const MUTANTS = [
   ['IM-3 a page that dropped the Trait passes for filtered', 'src/shell/windows/market/state.js', "if (!f.byTrait && f.trait) { f.trait = ''; f.rank = 1; setTimeout(() => readRares(ctx, cs, sc), 0); return null; }", ''],
   ['IM-3 the rank picked is not asked for', 'src/session/market-intents.js', '  if (o && o.minRank) m.min_rank = o.minRank;\n', ''],
   ['IM-4 a Wanted\'s held gold reads as spent', BOOKS, "(h.what === 'wanted' ? h.fee || 0 : Math.abs(h.gold))", 'Math.abs(h.gold)'],
+  ['IM-4 a Rare Wanted that ran out is left out of History', 'src/shell/windows/market/state.js', 'h && !h.item ? critOf(raw.crit) : null', 'null'],
   ['IM-4 a sale into a Wanted reads as the Wanted\'s end', BOOKS, "(h.isWanted && WANTED_BACK[h.what])", "(h.isWanted && WANTED_BACK.cancelled)"],
   ['IM-4 Gold Earned counts the listings still up', BOOKS, "gp(sum.received), 'gold']]", "gp(goods.reduce((n, l) => n + l.received, 0)), 'gold']]"],
   ['IM-7 the next stack takes the listed one\'s place', 'src/shell/windows/market/sell.js', 'f.pick = null; f.rest = true;', 'f.pick = null;'],
@@ -390,7 +393,7 @@ const MUTANTS = [
   ['IM-9 a listing made after sign-in is never watched', WATCH, '    hearNewest();\n    const every', '    const every'],
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
   ['IM-9 a reload is called an absence', WATCH, '!told && !iron()', '!told'],
-  ['IM-9 a sale leaves the gold as it was', WATCH, '    if (times.length) cs.load();\n', ''],
+  ['IM-9 a sale leaves the gold as it was', WATCH, '    if (rows.length) cs.load();\n', ''],
   ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
 ];
 

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-tlf1nx, 2026-12-23), for the release after v0.3.40, with 1803: a filled Wanted is sent to its buyer, and goods or held gold an expiry brings back to their owner, at the moment it happens. One owner-only trigger function hr_market_word_tell and one AFTER INSERT trigger on player_ledger whose WHEN takes four of the Market's own rows; it pushes 1803's event on the account's private inbox. hr_market_mine (1550's body, md5 pinned) gains one History field, via. No table, column, grant, price or player value. 13-security-list.md S-260. ORDER: after 1803 and 1550. EDGE: none. CLIENT: after this file."
+}

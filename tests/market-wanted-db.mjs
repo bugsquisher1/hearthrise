@@ -33,11 +33,15 @@
 //   MW-12 EVERY SALE TELLS ITS SELLER ONCE (1803-market-sale-push.sql): over the whole run, and a plain purchase of a stack and of a Rare, one
 //         private message a sale on the seller's own inbox, its row held in the seller's History, its gold the purse that sale's ledger row
 //         names, its version rising; no message names the buyer or the seller's account; a send that fails leaves the sale standing.
+//   MW-13 WHAT HAPPENED WITHOUT A PRESS IS TOLD TOO (1804-market-word-push.sql): over the whole run, and a listing and a Rare whose time ran out:
+//         one private message for each resting order met (as many as orders released their escrow) and each thing an expiry brought back, none for
+//         what an arriving order took itself; its row held in the owner's History, its gold the purse that ledger row names; no account in it.
 //
-// mutant-anchors: supabase/migrations/1457-market-wanted.sql supabase/migrations/1803-market-sale-push.sql
+// mutant-anchors: supabase/migrations/1457-market-wanted.sql supabase/migrations/1803-market-sale-push.sql supabase/migrations/1804-market-word-push.sql
 // ci-step: db-replay-14 | Market Wanted orders - an order rests, fills both ways, Dispatch sells into it, cancel and expiry refund (1457)
 // ci-run: node tests/market-wanted-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-wanted-db.mjs --mutate
+import { readFileSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 
@@ -460,8 +464,16 @@ async function legs(db, problems) {
   const p12 = await pieceList(db, B, free, Number(band));
   const pb12 = ok(p12) && p12.listed.listing_id ? await engine(db, 'select public.hr_market_piece_buy($1::uuid, 0, $2::uuid, $3::uuid, $4::bigint)', [D, idem(), p12.listed.listing_id, String(band)]) : p12;
   if (!ok(pb12)) bad('MW-12 a plain purchase of a Rare answered ' + short(pb12));
+  /* ...and a listing and a Rare whose time runs out (MW-13) */
   await fresh(db);
-  const told = (await db.query("select n, topic, payload, private from realtime.messages where event = 'market' order by n")).rows;
+  const x13 = await list(db, S, X.id, 2, X.f + 9);
+  const y13 = await pieceList(db, D, await one(db, "select id from public.trait_pieces where user_id = $1 and escrow is null and session_id is null and rarity = 'rare' limit 1", [D]), Number(band));
+  await db.exec('update public.market_listings set expires_at = posted_at; update public.market_piece_listings set expires_at = posted_at;');
+  const back13 = Number(await one(db, 'select public.hr_market_expire(200)'));
+  if (!ok(x13) || !ok(y13) || back13 < 2) bad('MW-13 the sweep brought back ' + back13 + ' after ' + short(x13) + ' and ' + short(y13));
+  await fresh(db);
+  const all = (await db.query("select n, topic, payload, private from realtime.messages where event = 'market' order by n")).rows;
+  const told = all.filter((m) => m.payload.row.what === 'sold'), words = all.filter((m) => m.payload.row.what !== 'sold');
   const sales = (await db.query(`select seller_user_id::text s, 'item' k, count(*)::int n from public.market_sales group by 1
     union all select seller_user_id::text, 'piece', count(*)::int from public.market_piece_sales group by 1`)).rows;
   if (!sales.some((x) => x.k === 'piece') || sales.reduce((n, x) => n + x.n, 0) < 10) bad('MW-12 the run sold too little to prove it: ' + JSON.stringify(sales));
@@ -470,21 +482,45 @@ async function legs(db, problems) {
     const mineTold = told.filter((m) => m.topic === 'chat:inbox:' + u), sold = sales.filter((x) => x.s === u).reduce((n, x) => n + x.n, 0);
     if (mineTold.length !== sold) { bad(`MW-12 ${who} made ${sold} sales and was told of ${mineTold.length}`); continue; }
     if (!sold) continue;
-    const lost = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.topic = $1 and not exists (
+    const lost = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.payload->'row'->>'what' = 'sold' and m.topic = $1 and not exists (
         select 1 from jsonb_array_elements($2::jsonb) h where h || jsonb_build_object('qty', abs((h->>'qty')::bigint)) @> (m.payload->'row'))`, ['chat:inbox:' + u, JSON.stringify((await mine(db, u)).history)]));
     if (lost) bad(`MW-12 ${lost} of ${who}'s ${sold} messages say a row its History does not hold`);
-    const gold = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.topic = $1 and not exists (
+    const gold = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.payload->'row'->>'what' = 'sold' and m.topic = $1 and not exists (
         select 1 from public.player_ledger l where l.user_id = $2::uuid and l.kind = 'trade' and l.intent like 'market\\_sold:%' and l.purse = (m.payload->>'gold')::bigint
           and l.gold = (m.payload->'row'->>'gold')::bigint and l.at = (m.payload->'row'->>'at')::timestamptz)`, ['chat:inbox:' + u, u]));
     if (gold) bad(`MW-12 ${gold} of ${who}'s messages say a purse no sale of it left`);
     if (mineTold.some((m, i) => i && !(m.payload.gold_v > mineTold[i - 1].payload.gold_v))) bad(`MW-12 ${who}'s purse version does not rise from one message to the next`);
   }
   if (told.some((m) => m.private !== true || ACCOUNTS.some((u) => JSON.stringify(m.payload).includes(u)))) bad('MW-12 a message is public, or names an account');
+  /* MW-13 WHAT HAPPENED WITHOUT A PRESS IS TOLD TOO: the escrow a resting order releases counts the fills nobody pressed */
+  const quiet = (await db.query(`select user_id::text u, split_part(intent, ':', 1) k, count(*)::int n from public.player_ledger
+    where kind = 'trade' and split_part(intent, ':', 1) in ('market_want_fill', 'market_expire', 'market_want_expire') group by 1, 2`)).rows;
+  const how = (u, ...k) => quiet.filter((x) => (!u || x.u === u) && k.includes(x.k)).reduce((n, x) => n + x.n, 0);
+  if (how(null, 'market_want_fill') < 5 || how(null, 'market_expire') < 2 || !how(null, 'market_want_expire') || !words.some((m) => m.payload.row.piece && m.payload.row.what === 'bought')
+    || !words.some((m) => m.payload.row.via === 'dispatch') || !words.some((m) => m.payload.row.piece && m.payload.row.what === 'returned')) bad('MW-13 the run held too little to prove it: ' + JSON.stringify(quiet));
+  for (const [who, u] of Object.entries(UID)) {
+    const heard = words.filter((m) => m.topic === 'chat:inbox:' + u), want = [how(u, 'market_want_fill'), how(u, 'market_expire', 'market_want_expire')];
+    const got = ['bought', 'returned'].map((w) => heard.filter((m) => m.payload.row.what === w).length);
+    if (got.join() !== want.join()) { bad(`MW-13 ${who} had ${want[0]} resting fills and ${want[1]} things brought back, and was told of ${got.join(' and ')}`); continue; }
+    if (!heard.length) continue;
+    const lost = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.payload->'row'->>'what' <> 'sold' and m.topic = $1 and not exists (
+        select 1 from jsonb_array_elements($2::jsonb) h where h @> (m.payload->'row'))`, ['chat:inbox:' + u, JSON.stringify((await mine(db, u)).history)]));
+    if (lost) bad(`MW-13 ${lost} of ${who}'s ${heard.length} messages say a row its History does not hold`);
+    const gold = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.payload->'row'->>'what' <> 'sold' and m.topic = $1 and not exists (
+        select 1 from public.player_ledger l where l.user_id = $2::uuid and l.kind = 'trade' and l.at = (m.payload->'row'->>'at')::timestamptz
+          and l.gold = (m.payload->'row'->>'gold')::bigint and (l.purse is null or l.purse = (m.payload->>'gold')::bigint))`, ['chat:inbox:' + u, u]));
+    if (gold) bad(`MW-13 ${gold} of ${who}'s messages say a purse their ledger row does not`);
+  }
+  if (words.some((m) => m.private !== true || ACCOUNTS.some((u) => JSON.stringify(m.payload).includes(u)) || (m.payload.row.piece && m.payload.row.piece.id))) bad('MW-13 a message is public, or names an account or a piece');
   await db.exec(`create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language plpgsql as
     'begin raise exception ''the transport is down''; end'`);
   const ld = await list(db, S, X.id, 1, X.f + 9), g12 = await purse(db, S);
   const bd = ok(ld) && ld.listed.listing_id ? await buy(B, ld.listed.listing_id, 1, X.f + 9).catch((e) => ({ ok: false, error: String(e && e.message) })) : ld;
   if (!ok(bd) || await purse(db, S) !== g12 + net(X.f + 9)) bad('MW-12 with the transport down a purchase answered ' + short(bd));
+  await list(db, S, X.id, 1, X.f + 9);
+  await db.exec('update public.market_listings set expires_at = posted_at');
+  await one(db, 'select public.hr_market_expire(200)');
+  if (Number(await one(db, 'select count(*) from public.market_listings'))) bad('MW-13 with the transport down the sweep left goods on the market');
   return problems;
 }
 
@@ -501,7 +537,7 @@ const PAGE = 'public.hr_market_item(uuid,integer,text)';
 const WANTS = 'public.hr_market_wants(uuid,integer,text[])';
 const DISPATCH = 'public.hr_loot_dispatch(integer,uuid)';
 const MINE = 'public.hr_market_mine(uuid,integer)';
-const TELL = 'public.hr_market_sale_tell()';
+const TELL = 'public.hr_market_sale_tell()', WORD = 'public.hr_market_word_tell()';
 const MUTANTS = [
   { name: 'a Rare sold tells nobody (1803)', want: /^MW-12 \w+ made/,
     plant: [[TELL, "    if tg_table_name = 'market_piece_sales' then\n", "    if tg_table_name = 'market_piece_sales' then return null;\n"]] },
@@ -513,6 +549,13 @@ const MUTANTS = [
     plant: [[TELL, "'cut', new.tax);", "'cut', new.tax, 'buyer', new.buyer_user_id);"]] },
   { name: 'a send that fails fails the sale (1803)', want: /^MW-12 with the transport down/,
     plant: [[TELL, "    raise warning 'hr_market_sale_tell: a sale was not told to its seller (%)', sqlerrm;\n", '    raise;\n']] },
+  { name: 'a Wanted met by Dispatch tells nobody (1804)', want: /^MW-13 (\w+ had|the run held)/, trigger: ["in ('list', 'dispatch')", "in ('list')"] },
+  { name: 'a player is told of what an arriving order took itself (1804)', want: /^MW-13 \w+ had/, trigger: [" and new.meta->>'via' in ('list', 'dispatch')", ''] },
+  { name: 'a Wanted that expires tells nobody (1804)', want: /^MW-13 \w+ had/, trigger: [" or new.intent like 'market\\_want\\_expire:%'", ''] },
+  { name: 'History does not say how a purchase came about (1804)', want: /^MW-13 .*History does not hold/, plant: [[MINE, ", 'via', h.meta->'via')", ')']] },
+  { name: 'a filled Wanted\'s message names its piece (1804)', want: /^MW-13 a message is public/, plant: [[WORD, "(new.meta->'piece') - 'id'", "new.meta->'piece'"]] },
+  { name: 'a send that fails keeps the goods on the market (1804)', want: /^MW-13 with the transport down/,
+    plant: [[WORD, "    raise warning 'hr_market_word_tell: a Market row was not told to its account (%)', sqlerrm;\n", '    raise;\n']] },
   { name: 'the 30-day sums are wrong by the same gold on both sides', want: /^MW-11 .*sale receipts/,
     plant: [[MINE, "greatest(0, coalesce((meta->>'fee')::bigint, 0)) else 0 end", "greatest(0, coalesce((meta->>'fee')::bigint, 0)) when intent like 'market\\_sold:%' then 1 else 0 end"],
       [MINE, 'then greatest(0, gold) else 0 end', 'then 1 + gold else 0 end']] },
@@ -588,12 +631,17 @@ async function main() {
       const boot = async () => {
         const b = await bootReplay();
         const defs = new Map();
-        for (const [fn, find, repl] of m.plant) {
+        for (const [fn, find, repl] of m.plant || []) {
           const def = defs.get(fn) ?? (await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [fn])).replace(/\r/g, '');
           if (def.split(find).length !== 2) throw new Error('HARNESS: ' + fn + ' does not hold exactly one ' + JSON.stringify(find.slice(0, 70)));
           defs.set(fn, def.replace(find, () => repl));
         }
         for (const def of defs.values()) await b.db.exec(def);
+        if (m.trigger) {
+          const made = (readFileSync(new URL('../supabase/migrations/1804-market-word-push.sql', import.meta.url), 'utf8').match(/create trigger trg_market_word_tell[\s\S]*?;/) || [''])[0];
+          if (made.split(m.trigger[0]).length !== 2) throw new Error('HARNESS: the trigger does not hold exactly one ' + m.trigger[0]);
+          await b.db.exec('drop trigger trg_market_word_tell on public.player_ledger; ' + made.replace(m.trigger[0], () => m.trigger[1]));
+        }
         return b;
       };
       let got = [];
@@ -614,7 +662,7 @@ async function main() {
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'market-wanted-db: ' + problems.length + ' FAILED'
     : 'market-wanted-db: green (an order rests with its gold held, a listing sells into it at its max, an order takes the book at the asks, '
-      + 'Dispatch sells above the bid first, cancel and expiry refund once, the day\'s caps pass over a fill, pieces both ways, anonymous bids, the books balance, every sale tells its seller once)');
+      + 'Dispatch sells above the bid first, cancel and expiry refund once, the day\'s caps pass over a fill, pieces both ways, anonymous bids, the books balance, every sale tells its seller once, a Wanted met and goods brought back tell their owner)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

@@ -7,8 +7,9 @@
 // "While you were away the Weighhouse sold 4 lots for 1,727 gold. You received 1,657 gold." After that THE SERVER
 // TELLS OF EACH SALE AS IT HAPPENS (1803-market-sale-push.sql, SocialSession.onSale), whichever device listed the
 // goods: "The Weighhouse sold 1 Iron Platelegs for 240 gold. You received 230.", with the gold already in the purse
-// (AccountSession.tellPurse) and nothing read. What is not pushed is asked for, only while the account has a listing
-// up and the page is showing: goods back from an expiry, a sale the socket missed. Once every ten minutes, a minute
+// (AccountSession.tellPurse) and nothing read. The same for what else happens without a press: a Wanted met by a seller, goods or gold
+// back from an expiry (1804-market-word-push.sql). One the socket missed is asked for, only while the account has a listing
+// or a Wanted up and the page is showing. Once every ten minutes, a minute
 // after the socket comes back, and once a minute on a page the server cannot tell. An account with nothing
 // listed makes no reads at all. The lines go through the alert centre, so they are also the
 // chat's System lines. Every number is the server's; nothing here gates or spends anything.
@@ -25,13 +26,13 @@ const GATHER_MS = 700;                  // the sales of one moment are one notic
 const HEAR_MS = 5 * 1000;   // how soon an answer the open window was given is heard here (no read of its own)
 
 const lengthOf = (list) => (Array.isArray(list) ? list.length : 0);
-/* what the account has up for sale: its stacks and its single Rares */
-const upIn = (body) => lengthOf(body.listings) + lengthOf(body.pieces);
+/* what the account has up: its stacks and its single Rares, and its Wanted */
+const upIn = (body) => lengthOf(body.listings) + lengthOf(body.pieces) + lengthOf(body.wanted);
 
 /** Tell the player what they have not heard; mounted once per signed-in page. @returns {{destroy(): void}} */
 export function mountMarketWatch(win, account, alerts) {
   let timer = 0, gone = false, told = false, busy = false, open = 0, readAt = 0, heard = null, missed = false, gather = 0;
-  const waiting = [];   // sales told of, not said yet
+  const waiting = [];   // rows told of, not said yet
   const social = account.social || null;
   const iron = () => uiIron(win.document);
   const viewed = () => (account.viewed !== null && account.viewed !== undefined ? account.character(account.viewed) : null);
@@ -39,7 +40,7 @@ export function mountMarketWatch(win, account, alerts) {
     const r = c.record && c.record.residue && c.record.residue.marketSeen;
     return Number.isSafeInteger(r) ? Math.max(m, r) : m;
   }, 0);
-  /* the sales said as they happened, newer than the last read of the History */
+  /* the rows said as they happened, newer than the last read of the History */
   const toldOf = (c) => (c.record && c.record.residue && c.record.residue.marketTold) || [];
   const toldAt = () => account.characters().flatMap(toldOf);
 
@@ -64,8 +65,8 @@ export function mountMarketWatch(win, account, alerts) {
     for (const c of account.characters()) noteTradingRules(c, body.rules);
     open = upIn(body);
     /* news this page was not told as it happened: the purse is read again too */
-    const { times, newest } = tell(cs, Array.isArray(body.history) ? body.history : []);
-    if (times.length) cs.load();
+    const { rows, newest } = tell(cs, Array.isArray(body.history) ? body.history : []);
+    if (rows.length) cs.load();
     if (newest > seenOf()) cs.setResidue('marketSeen', newest);
     for (const c of account.characters()) {
       const later = toldOf(c).filter((at) => at > newest);
@@ -74,17 +75,17 @@ export function mountMarketWatch(win, account, alerts) {
     told = true;
   }
 
-  /* say what this player has not heard of these rows: their times, and the newest row's */
+  /* say what this player has not heard of these rows: which they were, and the newest row's time */
   function tell(cs, history) {
     const { rows: since, newest } = noticesSince(history, seenOf()), before = toldAt();
-    const rows = since.filter((r) => r.what !== 'sold' || !before.includes(r.at));
+    const rows = since.filter((r) => !before.includes(r.at));
     /* the first read after a load is not a return: a player who only reloaded was told "while you were away" of a sale they were playing through
        (town review). The new interface says the sale itself, true either way. */
     for (const n of noticeLines(rows, !told && !iron())) alerts.say(cs, { id: 'market:' + n.key + '.' + n.at, kind: 'market', session: null, item: n.item, text: n.text });
-    return { times: rows.map((r) => r.at), newest };
+    return { rows, newest };
   }
 
-  /* A SALE THE SERVER JUST TOLD OF, or null: the inbox was joined again, and one may have been missed. */
+  /* A SALE, A WANTED MET OR A RETURN THE SERVER JUST TOLD OF, or null: the inbox was joined again, and one may have been missed. */
   function onSale(sale) {
     if (gone) return;
     if (!sale) { missed = true; return; }
@@ -98,10 +99,11 @@ export function mountMarketWatch(win, account, alerts) {
     const cs = viewed();
     /* before the sign-in read answered, that answer says it: what it told is old by the time these are looked at again */
     if (!told || !cs || cs.status === 'closed' || !cs.record) { gather = win.setTimeout(sayGathered, HEAR_MS); return; }
-    /* only a read moves `marketSeen`: goods that came back, or a sale the socket missed, before this one are still to be said */
-    const { times } = tell(cs, waiting.splice(0));
-    if (!times.length) return;
-    const kept = [...toldAt(), ...times];
+    /* only a read moves `marketSeen`: a row the socket missed before this one is still to be said */
+    const { rows } = tell(cs, waiting.splice(0));
+    if (!rows.length) return;
+    if (rows.some((r) => r.what !== 'sold')) cs.load();   // the message brings the gold; Storage and the Rares are the hero's own read
+    const kept = [...toldAt(), ...rows.map((r) => r.at)];
     cs.setResidue('marketTold', kept);
     if (new Set(kept).size > MARKET_TOLD_MAX / 2) check();   // a busy seller's list never fills: a read clears it
   }

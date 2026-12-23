@@ -253,6 +253,9 @@ function pieceHistory(h) {
 export function historyWords(h, now) {
   const when = ageWords(h.at, now);
   if (h.piece) return { line: pieceHistory(h), when };
+  /* a Wanted taken down or run out gives back the gold it held; no goods moved */
+  if (h.isWanted && h.what === 'returned') return { line: t('shop.news_want_back', { qty: whole(h.qty), item: itemNameFor(h.item, h.qty), gold: whole(h.gold) }), when };
+  if (h.isWanted && h.what === 'cancelled') return { line: t('market.want_canceled', { gold: goldWords(h.gold) }), when };
   const n = whole(h.qty) + ' ' + itemNameFor(h.item, h.qty);
   const lines = {
     sold: t('market.sold_for_received', { n, each: goldWords((h.each || 0) * h.qty), gold: goldWords(h.gold) }),

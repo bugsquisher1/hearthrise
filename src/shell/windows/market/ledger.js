@@ -80,13 +80,13 @@ export function patchLedger(v) {
     text(root.querySelector('.hw-mk-caps'), !mine || !sc.rules ? '' : t('market.of_listings_up_of_listed_today', { list: whole(list.length), maxListings: whole(sc.rules.maxListings), number: whole(Number(today.listed) || 0), maxListsPerDay: whole(sc.rules.maxListsPerDay) }) + (list.length ? ' ' + t('shop.cancel_note') : ''));
     return;
   }
-  const hist = mine ? mine.history : [];
+  const hist = mine ? mine.history.filter((h) => h.item) : [];
   /* a piece back in the account's Rares lists again from its own sheet; a piece bought is one of a kind, so it has no Buy again */
   const free = new Set(freePiecesOf(v.cs).map((p) => p.id));
   rows(root.querySelector('.hw-mk-hist'), hist, {
     key: (h) => [h.at, h.what, h.item, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'),
     build: (h) => {
-      const back = h.what === 'returned' || h.what === 'cancelled';
+      const back = !h.isWanted && (h.what === 'returned' || h.what === 'cancelled');   // a Wanted sends gold home, not goods to list
       const again = h.piece ? (back && h.piece.id && free.has(h.piece.id) ? ['mk-list-again', t('controls.list_again')] : null)
         : h.what === 'bought' ? ['mk-buy-again', t('controls.buy_again')] : back ? ['mk-list-again', t('controls.list_again')] : null;
       return element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, h.piece || h.item) + '</span><span class="hw-line-name"><b></b><small></small></span>'

@@ -38,13 +38,16 @@ export function pieceFactsOf(r) {
 /** "Rare Iron Helm", "Signature Ashen Crown": a piece's name with its rarity. */
 export const pieceTitle = (p) => (standingWord(p) + ' ' + pieceName(p)).trim();
 
-/** One row of the account's 30-day market history (hr_market_mine); `piece` the single piece it moved, else null. */
+/** One row of the account's 30-day market history (hr_market_mine); `piece` the single piece it moved, else null. `item` is null only on a
+    Wanted for any Rare of a kind; `via` says how a purchase came about (1804-market-word-push.sql). */
 export function historyRowOf(raw) {
-  if (!isObj(raw) || typeof raw.what !== 'string' || typeof raw.item_id !== 'string') return null;
-  return { what: raw.what, item: raw.item_id, qty: Math.abs(int(raw.qty) || 0), gold: int(raw.gold) || 0, each: int(raw.each),
+  if (!isObj(raw) || typeof raw.what !== 'string') return null;
+  const isWanted = raw.wanted !== undefined && raw.wanted !== null, item = typeof raw.item_id === 'string' ? raw.item_id : null;
+  if (item === null && !isWanted) return null;
+  return { what: raw.what, item, qty: Math.abs(int(raw.qty) || 0), gold: int(raw.gold) || 0, each: int(raw.each),
     fee: int(raw.fee), cut: int(raw.cut), deliver: typeof raw.deliver === 'string' ? raw.deliver : null,
     reason: typeof raw.reason === 'string' ? raw.reason : null, at: whenMs(raw.at), hero: int(raw.hero), piece: pieceFactsOf(raw.piece),
-    isWanted: raw.wanted !== undefined && raw.wanted !== null };
+    isWanted, via: typeof raw.via === 'string' ? raw.via : null };
 }
 
 /* One offer row of hr_offer_view (1092-market-reserved.sql): `who` names the server's field for the other player. */
@@ -63,17 +66,23 @@ export function offersOf(raw) {
 }
 
 /**
- * What a player has not been told: sold and returned rows newer than `seenAt` (ms), oldest first, with the newest time
- * to remember. Pure; the rows are the server's own history.
+ * What a player has not been told: rows newer than `seenAt` (ms) that nobody pressed for, oldest first, with the newest time
+ * to remember. A sale, what an expiry brought back, and a Wanted met by a listing or by Dispatch; a purchase the player pressed is
+ * none. Pure; the rows are the server's own history.
  */
+const MET = Object.freeze(['list', 'dispatch']);
+const isNews = (h) => h.what === 'sold' || h.what === 'returned' || (h.what === 'bought' && MET.includes(h.via));
 export function noticesSince(history, seenAt) {
-  const fresh = history.map(historyRowOf).filter((h) => h && h.at !== null && h.at > seenAt && (h.what === 'sold' || h.what === 'returned'));
+  const fresh = history.map(historyRowOf).filter((h) => h && h.at !== null && h.at > seenAt && isNews(h));
   fresh.sort((a, b) => a.at - b.at);
   return { rows: fresh, newest: fresh.length ? fresh[fresh.length - 1].at : seenAt };
 }
 
-/** The notice for a batch of rows: one line per returned stack, and the sales as one line: the price and what the seller
-    received, the Weighhouse's cut out of it (history's `gold`, the server's). */
+/* the item a batch is all of, or null: one stack or piece, or several stacks of one item */
+const oneItem = (list) => (list.length === 1 || list.every((r) => !r.piece && r.item === list[0].item) ? list[0].item : null);
+
+/** The notices for a batch of rows, one line a kind: the sales (the price and what the seller received, the Weighhouse's cut out of it:
+    history's `gold`, the server's), what the account's Wanted bought, the goods an expiry sent home, and the gold an expired Wanted held. */
 export function noticeLines(rows, away) {
   const out = [];
   const sold = rows.filter((r) => r.what === 'sold');
@@ -86,9 +95,16 @@ export function noticeLines(rows, away) {
     const got = sold.reduce((n, s) => n + s.gold, 0);
     out.push({ key: 'sold', at: sold[sold.length - 1].at, item: null, text: t(away ? 'shop.news_sold_away' : 'shop.news_sold_lots', { count: sold.length, price: whole(gross), got: whole(got) }) });
   }
-  for (const r of rows.filter((x) => x.what === 'returned')) {
-    out.push({ key: 'back', at: r.at, item: r.item, text: r.piece ? t('shop.news_back_piece', { name: pieceTitle(r.piece) })
-      : t('shop.news_back', { qty: whole(r.qty), item: itemNameFor(r.item, r.qty) }) });
-  }
+  const add = (key, list, text) => { if (list.length) out.push({ key, at: list[list.length - 1].at, item: oneItem(list), text: text(list[0], list.length) }); };
+  const sum = (list, of) => list.reduce((n, r) => n + of(r), 0), named = (r, qty) => ({ qty: whole(qty), item: itemNameFor(r.item, qty) });
+  const bought = rows.filter((r) => r.what === 'bought'), back = rows.filter((r) => r.what === 'returned');
+  const goods = back.filter((r) => !r.isWanted), held = back.filter((r) => r.isWanted);
+  /* one order met twice in a moment is one purchase of both */
+  const price = whole(sum(bought, (r) => Math.abs(r.gold)));
+  add('bought', bought, (r, n) => (r.piece && n === 1 ? t('shop.news_bought_piece', { name: pieceTitle(r.piece), price })
+    : oneItem(bought) ? t('shop.news_bought', { ...named(r, sum(bought, (x) => x.qty)), price }) : t('shop.news_bought_lots', { count: n, price })));
+  add('back', goods, (r, n) => (n > 1 ? t('shop.news_back_lots', { count: n }) : r.piece ? t('shop.news_back_piece', { name: pieceTitle(r.piece) }) : t('shop.news_back', named(r, r.qty))));
+  const gold = whole(sum(held, (r) => r.gold));
+  add('want-back', held, (r, n) => (n === 1 && r.item ? t('shop.news_want_back', { ...named(r, r.qty), gold }) : t('shop.news_want_back_lots', { count: n, gold })));
   return out;
 }

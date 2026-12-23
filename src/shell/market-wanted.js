@@ -39,7 +39,7 @@ export function bidsOf(raw) {
 }
 
 /** A piece Wanted's terms (`crit`): { slot, traits: [id], minRank, rarity }, or null. */
-function critOf(raw) {
+export function critOf(raw) {
   if (!isObj(raw) || typeof raw.slot !== 'string' || !WANT_RARITIES.includes(raw.rarity)) return null;
   const traits = Array.isArray(raw.traits) ? raw.traits.filter((x) => typeof x === 'string' && ID.test(x)).slice(0, 3) : [];
   return { slot: raw.slot, traits, minRank: pos(raw.min_rank) || 1, rarity: raw.rarity };

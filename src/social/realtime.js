@@ -53,7 +53,8 @@ export function clanWordOf(m) {
   if (!p || p.t !== 'clan' || !CLAN_WORDS.includes(p.kind) || !s(p.clan, 24)) return null;
   return { kind: p.kind, clan: p.clan, tag: s(p.tag, 8), clanId: typeof p.clan_id === 'string' && UUID.test(p.clan_id) ? p.clan_id : null, by: s(p.by, 24) };
 }
-/** A Market sale of this account's goods as the server wrote it (1803-market-sale-push.sql): { row: the sale as History says it
+/** A Market sale of this account's goods, or its Wanted met, or goods or gold back from an expiry, as the server wrote it
+    (1803-market-sale-push.sql, 1804-market-word-push.sql): { row: as History says it
     (market-news.js historyRowOf), purse: the account's gold after it and its version, { gold, v }, or null when unsaid }, or null. Pure. */
 export function saleOf(m) {
   const p = m && m.payload, whole = (v) => Number.isSafeInteger(v) && v >= 0;

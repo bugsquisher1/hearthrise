@@ -40,7 +40,7 @@ import { pieceDemandOf } from '../../market-demand.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf, pieceById } from '../../../session/piece-sections.js';
-import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
+import { pieceName, traitWords, traitRules, ruleWords, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { pieceGoesOn } from '../../piece-suits.js';
 import { breakParts } from '../../../core/break-down.js';
@@ -392,9 +392,9 @@ function patchPieceFits(line, st, ctx, o) {
     build: (p) => element(ctx.doc, pieceFitHtml(ctx.glyphs, p)),
     patch: (li, p) => {
       text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p) + timesOf(n, p));
-      /* its base's change against the worn piece, as a plain row says it, then its Traits (fitDeltaHtml) */
+      /* its base's change against the worn piece, as a plain row says it, then its Traits, or what its Signature does (fitDeltaHtml) */
       const worn = o.eq[sc.slot] || null;
-      const dl = li.querySelector('.hw-fit-delta'), html = fitDeltaHtml(compare(p.base, worn, Number.isInteger(o.level) ? { level: o.level, equipment: o.eq } : null), p.base === worn, traitWords(p));
+      const dl = li.querySelector('.hw-fit-delta'), html = fitDeltaHtml(compare(p.base, worn, Number.isInteger(o.level) ? { level: o.level, equipment: o.eq } : null), p.base === worn, traitWords(p) || ruleWords(p));
       if (dl.getAttribute('data-sig') !== html) { attr(dl, 'data-sig', html); dl.innerHTML = html; }
       const need = needOf(p.base, o.skills, o.level);
       const short = !!need && need.short;

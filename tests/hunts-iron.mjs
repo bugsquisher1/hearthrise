@@ -654,7 +654,7 @@ async function checks(overrides, shots, opts) {
           return { read: at.length, room: Math.round(v.height), wide, sides: sides.slice(0, 4) };
         }, W);
         await shot(page, 'hunts-iron-laptop-' + tab + '-' + lang);
-        if ((tab === 'loot' && r.read < 5) || r.wide.some(Boolean) || r.sides.length) fails.push('HU-26 ' + tab + ' at 1366x641 in a hunt ' + lang + ' reads ' + JSON.stringify(r));
+        if ((tab === 'loot' && r.read < 7) || r.wide.some(Boolean) || r.sides.length) fails.push('HU-26 ' + tab + ' at 1366x641 in a hunt ' + lang + ' reads ' + JSON.stringify(r));
       }
       await done('HU-26', it);
     }

@@ -171,7 +171,9 @@ async function unsaved(open, fails) {
   const lit = (v) => page.evaluate(([w, x]) => { const b = document.querySelector(w + '[data-hs-act="d-stance"][data-val="' + x + '"]'); return !!b && b.getAttribute('aria-pressed') === 'true'; }, [W, v]);
   const isOpen = () => page.evaluate((w) => !!document.querySelector(w.trim() + ':not(.is-leaving)'), W);
   /* the one in use, changed, then a new loadout: Discard drops the change, so it is not there when the form is let go */
-  await dirty(); await act(page, 'new'); await act(page, 'ld-discard'); await act(page, 'ld-noform'); await page.waitForTimeout(150);
+  await dirty(); await act(page, 'new');
+  if (!await asks()) { fails.push('LD-4 New Loadout took the page with changes not saved'); await r.ctx.close(); return; }
+  await act(page, 'ld-discard'); await act(page, 'ld-noform'); await page.waitForTimeout(150);
   if (/Unsaved/.test(await says(page) || '') || await lit('balanced')) fails.push('LD-4 Discard kept the change of the loadout in use');
   await stand(page, 2); await page.waitForTimeout(500);
   s.calls.length = 0;
@@ -346,11 +348,13 @@ async function configure(open, shot, fails) {
   };
   /* one size: an empty slot, a food picked, a spell with three tests; Save stays in it */
   const size = () => page.evaluate((w) => { const e = document.querySelector(w.trim()), b = e.getBoundingClientRect(), v = e.querySelector('.is-page .cfa-foot [data-x="save"]'), g = v && v.getBoundingClientRect(); return [Math.round(b.width) + 'x' + Math.round(b.height), !g || (g.top > b.top && g.bottom < b.bottom)]; }, W);
-  const sizes = [await size()], P = W.trim() + ' > .is-page ';
+  const sizes = [await size()], P = W.trim() + ' > .is-page ', one = () => new Set(sizes.map(([z]) => z)).size === 1 && sizes.every(([, ok]) => ok);
   await page.click(W + '.ld-cell.is-plus[data-grp="supplies"]'); await wait(page, (p) => !!document.querySelector(p + '[data-x="pick"]'), P); await page.waitForTimeout(250); sizes.push(await size());
-  await page.click(P + '[data-x="pick"] >> nth=1'); await page.waitForTimeout(250); sizes.push(await size());
+  /* a page that has grown lies under its own title, where no press lands: it is said, not pressed */
+  if (one()) { await page.click(P + '[data-x="pick"] >> nth=1'); await page.waitForTimeout(250); sizes.push(await size()); }
+  if (!one()) { fails.push('LD-10 the window changes size as a slot is filled: ' + JSON.stringify(sizes)); await r.ctx.close(); return; }
   await page.click(P + '[data-x="tab"][data-tab="spells"]'); await page.click(P + '[data-x="pick"] >> nth=2'); await page.click(P + '[data-x="add"]'); await page.click(P + '[data-x="add"]'); await page.waitForTimeout(250); sizes.push(await size());
-  if (new Set(sizes.map(([z]) => z)).size !== 1 || sizes.some(([, ok]) => !ok)) fails.push('LD-10 the window changes size as a slot is filled: ' + JSON.stringify(sizes));
+  if (!one()) fails.push('LD-10 the window changes size as a slot is filled: ' + JSON.stringify(sizes));
   await page.click(P + '[data-x="cancel"]'); await page.waitForTimeout(250);
   const tabs = [await tab('supplies'), await tab(await page.evaluate((w) => document.querySelector(w + '.ld-cell.is-plus:not([data-grp="supplies"])').getAttribute('data-grp'), W)), await tab('supplies')].join();
   if (tabs !== 'food,spells,food') fails.push('LD-10 an empty tile under Supplies, then one under an ability group, then Supplies again, open on ' + tabs);

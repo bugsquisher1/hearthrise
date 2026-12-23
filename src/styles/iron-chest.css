@@ -5,7 +5,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 
 /* ── THE FRAME: a page, and one foot under whichever page shows ── */
-:root[data-ui="iron"] .ic-chest { position: relative; display: flex; flex-direction: column; box-sizing: border-box; flex: 1; min-height: 0; color: var(--k-ink); font: 500 var(--t-micro)/1.25 var(--f-ui); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .ic-chest { position: relative; display: flex; flex-direction: column; box-sizing: border-box; flex: 1; min-height: 0; container: ic-tab / size; color: var(--k-ink); font: 500 var(--t-micro)/1.25 var(--f-ui); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .ic-chest[hidden] { display: none; }
 :root[data-ui="iron"] .ic-chest :is(p, i, em) { margin: 0; font-style: normal; }
 :root[data-ui="iron"] .ic-chest[data-view="keys"] > :is(.ic-loot, .ic-stage), :root[data-ui="iron"] .ic-chest[data-view="loot"] > :is(.ic-cols, .ic-stage), :root[data-ui="iron"] .ic-chest[data-view="play"] > :is(.ic-cols, .ic-loot) { display: none; }
@@ -156,9 +156,9 @@
 :root[data-ui="iron"] .ic-got span { display: block; line-height: 1.15; }
 :root[data-ui="iron"] .ic-after { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 calc(13 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
 
-/* ── A SHORT SCREEN (1366 x 768, the window over the bar): the scene and the standing words step back so the choices, the cost and the press all stand in view ── */
+/* ── A SHORT PAGE (1366 x 768 and 1440 x 900, the window over the bar): the scene and the standing words step back so the choices, the cost and the press all stand in view ── */
 :root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: none; }
-@media (max-height: 899px) {
+@container ic-tab (max-height: 610px) {
   :root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: inline-flex; }
 :root[data-ui="iron"] .ic-left > .ic-scene, :root[data-ui="iron"] .ic-loot > .ic-scene { display: none; }
 :root[data-ui="iron"] .ic-chest .ic-note.is-offer, :root[data-ui="iron"] .ic-chest .ic-holds > .ic-note { display: none; }

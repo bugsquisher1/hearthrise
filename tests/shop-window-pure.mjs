@@ -346,7 +346,7 @@ async function pure(base) {
       home: { tier: 0, tiers: [{ offer: 'property.house', tier: 1, name: 'House', need: 0, gold: 26000, items: {}, owned: false }], rooms: [] }, hall_works: { owned: 0, count: 5, open: false, next: null } })[k] }));
     const at = (gold) => { const p = four(gold); return buyOf(p[0], { ops: {}, wear: [] }, p) || {}; };
     const rich = at(400000), vast = at(40000000);
-    if (rich.kind !== 'outfit' || rich.title !== 'Next buy: Upgrades for your party (72,000 gp)' || !rich.place || rich.place.kind !== 'shop') fails.push('SH-13 the card names ' + JSON.stringify(rich));
+    if (rich.kind !== 'outfit' || rich.title !== 'Next buy: Party Upgrades (72,000 gp)' || !rich.place || rich.place.kind !== 'shop') fails.push('SH-13 the card names ' + JSON.stringify(rich));
     if (vast.kind === 'outfit') fails.push('SH-13 small change holds the line at 40,000,000 gp: ' + JSON.stringify(vast));
   }
 

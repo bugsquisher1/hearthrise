@@ -86,6 +86,7 @@ export const GEAR_STEPS = Object.freeze({
   veryRareBanned: Object.freeze([
     'damped_down+long_draw', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'behind_the_bar+scorched_grip',
     'scorched_grip+slaked_lime', 'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'liquor_soak+packed_ice',
+    'crag_shelter+slag_skin', 'long_burn+scorched_grip',
   ]),
   /* THE ROLL (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G8; the wave-4 roller follows it). A Rare is the piece
      that dropped, so its SLOT comes first (slotFirst: the drop table's own roll), then ONE Trait, uniformly, from the (ground, slot)

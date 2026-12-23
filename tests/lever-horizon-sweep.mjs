@@ -77,6 +77,8 @@ export const ACCEPTED = Object.freeze([
     why: 'the lifetime counters (1533-lifetime-hunting.sql, S-158): triggers add to life:hunts and life:hunt_ms as a session ends and to life:rares as a Chest\'s Signature lands. A settle reads only the deaths stat rows (kind stat, key deaths) and nothing in it reads a life: row, so no fight, end or pay moves' },
   { col: 'hero_plans.*', verbs: ['hr_hunt_risk_set', 'hr_hunt_room_risk_set', 'hr_hunt_party_invite_own'],
     why: 'the plan, not the hunt: hr_danger_freeze freezes the stance and start step on the instance at its first session, and a room\'s Risk in the insert that opens it (Security part C cleared S-17, S-50, H-4)' },
+  { col: 'hero_plans.*', verbs: ['hr_hunt_depth_limit_set'],
+    why: 'the plan, not the hunt (1821-depth-limit.sql, S-266): hr_danger_freeze copies the limit onto the instance with its Risk, and the settle bounds a step by the instance\'s own copy, so a limit moved in a hunt plays from the next one' },
   { col: 'hunt_parties.*', verbs: ['hr_hunt_party_invite_own', 'hr_hunt_party_kick'],
     why: 'a seat added or a party opened changes no open session (a hero joins a hunt only by entering: hr_hunt_enter_check refuses an open one); a kick closes the kicked session at the horizon (hr_hunt_close_at) and its read flag only stops the kicked end sending anyone home, which can bring no end forward' },
   { col: 'hunt_party_members.*', verbs: ['hr_hunt_party_invite_own', 'hr_hunt_party_kick'], why: 'the seats, as hunt_parties above' },

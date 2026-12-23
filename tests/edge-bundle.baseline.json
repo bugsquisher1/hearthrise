@@ -1503,6 +1503,11 @@
         "bytes": 4264764,
         "on": "2026-12-23",
         "why": "the join of S-266 with set/v0.3.40 504f298671 (the Smelter's two spell rows, the Thicket's raise)"
+      },
+      {
+        "bytes": 4264821,
+        "on": "2026-12-23",
+        "why": "two Very Rare pairs no hero can use both halves of join the banned list (gear-steps.js), measured with rarity stats and weapon weaknesses"
       }
     ]
   }

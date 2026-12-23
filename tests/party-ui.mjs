@@ -1411,6 +1411,18 @@ async function pureRules(M, base) {
     await M.PH.homeThenInvite({ userId: UID, characters: () => [home0], server: ia.server }, home0, { id: F, slot: 2 }, { pause: async () => {}, tries: 1 });
     await M.PH.homeThenInvite({ userId: UID, characters: () => [home0], server: ia.server }, home0, { name: 'Bryn' }, { pause: async () => {}, tries: 1 });
     if (log.filter((x) => !x.startsWith('load:')).map((x) => x.slice(0, x.indexOf(':'))).join() !== 'hr_hunt_party_invite_player,byname') return 'an invite in town sent ' + JSON.stringify(log);
+    /* a hero that hides is no player by id (1653-hidden-hero-doors.sql): the name the menu holds is asked next, once, in town and from a hunt */
+    const hides = { userId: UID, characters: () => [home0], server: server((n, a) => (a.p_target ? { ok: false, error: 'no_player' } : { ok: true, now: true, invited: 'Bryn' })) };
+    const sentBy = () => log.filter((x) => !x.startsWith('load:')).map((x) => x.slice(0, x.indexOf(':'))).join();
+    log.length = 0;
+    await M.PH.homeThenInvite(hides, home0, { id: F, slot: 2, name: 'Bryn' }, { pause: async () => {}, tries: 1 });
+    if (sentBy() !== 'hr_hunt_party_invite_player,byname') return 'a hidden hero with a name, in town, sent ' + JSON.stringify(log);
+    log.length = 0;
+    const hr = await M.PH.homeThenInvite({ ...hides, characters: () => [lone] }, lone, { id: F, slot: 2, name: 'Bryn' }, { pause: async () => {}, tries: 1 });
+    if (sentBy() !== 'hr_hunt_leave_invite,hr_hunt_leave_invite' || hr.invited !== 'Bryn') return 'a hidden hero with a name, from a hunt, sent ' + JSON.stringify(log);
+    log.length = 0;
+    const none = await M.PH.homeThenInvite(hides, home0, { id: F, slot: 2 }, { pause: async () => {}, tries: 1 });
+    if (sentBy() !== 'hr_hunt_party_invite_player' || none.error !== 'no_player') return 'a hidden hero with no name sent ' + JSON.stringify(log);
     /* the stepped-out pair: one line in both names, opening the leader's Hunts */
     const PAIR = '77777777-0000-4000-8000-000000000011';
     const note = { id: '88888888-0000-4000-8000-000000000012', kind: 'room', who: 'Bryn', hunt: null, risk: null };
@@ -2917,7 +2929,7 @@ async function pageRules(overrides, shots) {
         const said = await page.evaluate((q) => document.querySelector(q).textContent, W + '.hh-intent-msg');
         if (said !== 'Nobody went in. Mira is away.') fails.push('UI-3 [' + tag + '] a refused start says ' + JSON.stringify(said));
         /* UI-TRUTH (panel 2026-11-01): a seat under the floor hears first: the first press is ONE hr_hunt_party_warn and no start,
-           the words name the seat, the button reads Enter anyway, and only the second press starts. */
+           the words name the seat, the button reads Enter Anyway, and only the second press starts. */
         const mira = s.env[0].party.members.find((m) => m.name === 'Mira');
         const hadLevel = mira.level;
         mira.level = 3;
@@ -2943,7 +2955,7 @@ async function pageRules(overrides, shots) {
         const w1 = sent(s, 'hr_hunt_party_warn').slice(warned0);
         if (w1.length !== 1 || w1[0].body.p_hunt !== 'millrace_sewer' || sent(s, 'hr_hunt_party_start').length !== started0) fails.push('UI-TRUTH [' + tag + '] the first press sent warn ' + JSON.stringify(w1.map((c) => c.body)) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0));
         const warnSaid = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-warn').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
-        if (!/^Under Level \d+ \(death risk\): Mira \(3\)\. Party notified\. Press again to enter\.$/.test(warnSaid[0]) || !/^Under Level \d+ \(death risk\): Mira \(3\)$/.test(warnSaid[1]) || warnSaid[2] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] the warning reads ' + JSON.stringify(warnSaid));
+        if (!/^Under Level \d+ \(death risk\): Mira \(3\)\. Party notified\. Press again to enter\.$/.test(warnSaid[0]) || !/^Under Level \d+ \(death risk\): Mira \(3\)$/.test(warnSaid[1]) || warnSaid[2] !== 'Enter Anyway') fails.push('UI-TRUTH [' + tag + '] the warning reads ' + JSON.stringify(warnSaid));
         /* Someone sits down under the floor after that warning: this press tells them too, and still starts nothing. */
         const late = Object.assign(clone(mira), { seat: 2, unit: null, name: 'Oren', level: 3 });
         s.env[0].party.members.push(late);
@@ -2960,7 +2972,7 @@ async function pageRules(overrides, shots) {
         await page.waitForTimeout(500);
         const toldAgain = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
         if (unasked !== 'Enter with party' || sent(s, 'hr_hunt_party_warn').length !== warned0 + 3 || sent(s, 'hr_hunt_party_start').length !== started0
-          || !/\(death risk\): Mira \(3\), Oren \(3\)\. Party notified\./.test(toldAgain[0]) || toldAgain[1] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] a Risk changed after asking: the button read ' + JSON.stringify(unasked)
+          || !/\(death risk\): Mira \(3\), Oren \(3\)\. Party notified\./.test(toldAgain[0]) || toldAgain[1] !== 'Enter Anyway') fails.push('UI-TRUTH [' + tag + '] a Risk changed after asking: the button read ' + JSON.stringify(unasked)
           + ', warns ' + (sent(s, 'hr_hunt_party_warn').length - warned0) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0) + ', then ' + JSON.stringify(toldAgain));
         s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'away' }] });
         await page.click(go);
@@ -2996,7 +3008,7 @@ async function pageRules(overrides, shots) {
           if (how !== 'the first time' && (await ask()) !== 'Enter with party|') fails.push('UI-ASK [' + tag + '] after ' + how + ' the page reads ' + JSON.stringify(await ask()));
           await page.click(go);
           await page.waitForTimeout(250);
-          if ((await ask()) !== 'Enter anyway|Press again to go.') fails.push('UI-ASK [' + tag + '] ' + how + ', armed, the page reads ' + JSON.stringify(await ask()));
+          if ((await ask()) !== 'Enter Anyway|Press again to go.') fails.push('UI-ASK [' + tag + '] ' + how + ', armed, the page reads ' + JSON.stringify(await ask()));
           if (sent(s, 'hr_hunt_party_start').length !== starts) { fails.push('UI-ASK [' + tag + '] ' + how + ' one press walked the leader in, the warning gone'); break; }
         }
         s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 0, name: 'Tyler', error: 'away' }] });
@@ -3243,7 +3255,7 @@ const PURE_MUTANTS = [
   ['a plan still waiting reads as joined (UI-FRIEND-HOME)', 'src/session/party-home.js', "    if (p && p.state === 'done') {", '    if (p) {'],
   ['a plan the server dropped reads as still coming home (UI-FRIEND-HOME)', 'src/session/party-home.js', "    if (p && p.state === 'dropped') return", '    if (false) return'],
   ['the company left hunting is not read when the plan finishes (UI-FRIEND-HOME)', 'src/session/party-home.js', '.filter((h) => h && h.status !== \'closed\' && typeof h.load === \'function\' && !heroes.includes(h)).map((h) => h.load())', '.filter(() => false)'],
-  ['an Invite from a hunt sends the plain invite (UI-FRIEND-HOME)', 'src/session/party-home.js', '  if (!out(cs)) return UUID.test(', '  if (true) return UUID.test('],
+  ['an Invite from a hunt sends the plain invite (UI-FRIEND-HOME)', 'src/session/party-home.js', '  if (!out(cs)) {\n    if (!byId)', '  if (true) {\n    if (!byId)'],
   ['an Invite from a hunt by account id sends a name (UI-FRIEND-HOME)', 'src/session/party-intents.js', 'p_target: byId ? String(target.id) : null,', 'p_target: null,'],
   ['the stepped-out line opens the hero\'s own Hunts, not its leader\'s (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', 'Number.isInteger(lead.slot) ? lead.slot : cs.slot;', 'Number.isInteger(lead.slot) ? cs.slot : cs.slot;'],
   ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
@@ -3370,11 +3382,11 @@ const PURE_MUTANTS = [
   ['the own-heroes Leave shows for one own hero', 'src/shell/widgets/party-leave.js', "const OWN_WORDS = Object.freeze({ 2: 'party.leave_own_both',", "const OWN_WORDS = Object.freeze({ 1: 'party.leave_own_both', 2: 'party.leave_own_both',"],
   ['the own-heroes Leave sends only the pressing hero home', 'src/shell/widgets/party-leave.js', '() => bringPartyHome(ctx.account, cs)', '() => cs.leaveHunt()'],
   /* iron play-test P2-17: the board never prints the hunt bar's Leave Hunt (All 4) a second time */
-  ['the party board prints the hunt bar\'s Leave again', 'src/shell/widgets/party-panel.js', 'ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own', 'own'],
+  ['the party board prints the hunt bar\'s Leave again', 'src/shell/widgets/party-panel.js', 'covered ? { show: false, n: own.n } : own', 'own'],
   ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', 'leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length)', 'leaveOwnWord(1)'],
   ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
   ['the hunt bar takes own heroes out of a friend\'s party', 'src/session/party-home.js', '  return p.seats.every((s) => mine.has(s.seat)) ?', '  return true ?'],
-  ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own, sc);\n', ''],
+  ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, covered ? { show: false, n: own.n } : own, sc);\n', ''],
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql) */
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
   ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],
@@ -3462,13 +3474,13 @@ const PAGE_MUTANTS = [
   ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', t('social.party')], ['invites', t('social.invites')]]);", "const TABS = Object.freeze([['party', t('social.party')], ['invites', t('social.invites')], ['find', 'Find a party']]);"],
   ['the leader\'s Start walks a seat under the floor in with no word (UI-TRUTH)', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (ask && !ask.tell && !askStands(sc, ask.key)) {'],
   ['a seat that sits down after the warning is never told (UI-TRUTH)', 'src/shell/go-ask.js', "const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).join() + ':' + (risk || 'none');", "const warnKey = (hunt, seats, risk) => hunt + ':' + (risk || 'none');"],
-  ['a warning that did not land arms Enter anyway (UI-TRUTH)', 'src/shell/armed-ask.js', 'if (r && r.ok) armAsk(sc, ask.key, sc.msg);', 'armAsk(sc, ask.key, sc.msg);'],
+  ['a warning that did not land arms Enter Anyway (UI-TRUTH)', 'src/shell/armed-ask.js', 'if (r && r.ok) armAsk(sc, ask.key, sc.msg);', 'armAsk(sc, ask.key, sc.msg);'],
   ['a Risk changed after the warning is never told (UI-TRUTH, 12-targets 12)', 'src/shell/go-ask.js', "s.seat).join() + ':' + (risk || 'none');", 's.seat).join();'],
   ['the warning is said and the seat is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', '() => warnPartyGround(ctx.account, cs, hunt)', '() => Promise.resolve({ ok: true })'],
-  ['the button never says Enter anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "text(enter, armed ? askedPressWords(ask) : ", 'text(enter, '],
+  ['the button never says Enter Anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "text(enter, armed ? askedPressWords(ask) : ", 'text(enter, '],
   /* QA pass 15 B: a seat away is asked about first, Go without her / Wait, and the answer says who stayed */
   ['a seat that is away is never asked about: Enter with party goes unasked (UI-AWAY)', 'src/shell/go-ask.js', '  if (!away.length) return ask;\n', '  return ask;\n'],
-  ['the button reads Enter anyway over a seat it leaves in town (UI-AWAY)', 'src/shell/go-ask.js', 'ask && Array.isArray(ask.without) && ask.without.length ?', 'false ?'],
+  ['the button reads Enter Anyway over a seat it leaves in town (UI-AWAY)', 'src/shell/go-ask.js', 'ask && Array.isArray(ask.without) && ask.without.length ?', 'false ?'],
   ['Wait is never offered (UI-AWAY)', 'src/shell/windows/hunts.js', "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', !(armed && ask.without));", "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', true);"],
   ['Wait leaves the ask standing, one press from going (UI-AWAY)', 'src/shell/windows/hunts.js', "if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }", "if (action === 'ask-wait') { repaint(); return true; }"],
   ['the answer never says who stayed in town (UI-AWAY)', 'src/shell/go-ask.js', "left.length ? t('hunts.party_left'", "false ? t('hunts.party_left'"],
@@ -3477,7 +3489,7 @@ const PAGE_MUTANTS = [
   ['a press brings the heroes and never starts (UI-BRING)', 'src/shell/windows/hunts.js', "go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go);", 'false) return;'],
   ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
-  ['the button of a leader alone under the floor never reads Enter anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
+  ['the button of a leader alone under the floor never reads Enter Anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
   ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', sc.pending || (!!now && ", "for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', (!!now && "],
   ['a member may press Start', 'src/shell/windows/hunts.js', '  if (off) prop(enter, \'disabled\', true);\n', ''],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],

@@ -96,6 +96,7 @@ export const EARLY = {
   dc_risk: 'Ryzyko',
   dc_depth: 'Głębia',
   dc_lowers: 'Śmierć obniża Ryzyko do końca polowania.',
+  dc_steady: 'Przy Ryzyku Zwykłym drużyna wycofuje się, zanim bohater zginie.',
   dc_rejoin: 'Wróć do drużyny',
   dc_anyway: 'Wróć mimo to',
   dc_ground: 'Zmień łowisko',

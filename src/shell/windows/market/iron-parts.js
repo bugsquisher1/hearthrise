@@ -192,7 +192,7 @@ export function patchMarket(root, v, id, page, plan) {
     patch: (li, x) => {
       const [price, qty, own] = li.children;
       if (x.bids) { text(price, gp(x.bids.bestEach)); text(qty, whole(x.bids.qty)); text(own, t('market.want_head')); return; }
-      if (!x.a) { text(price, !page ? t('market.mi_loading') : t('market.no_sellers_2')); return; }
+      if (!x.a) { text(price, !page ? t('market.mi_loading') : t('market.mi_no_sellers')); return; }
       text(price, gp(x.a.each)); text(qty, whole(x.a.qty));
       const mine = x.a.listings.filter((l) => l.mine), take = plan ? plan.lines.filter((l) => l.each === x.a.each).reduce((n, l) => n + l.qty, 0) : 0, key = mine.map((l) => l.id).join(',');
       cls(li, 'is-take', take > 0);

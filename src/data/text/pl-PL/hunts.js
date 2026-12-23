@@ -116,7 +116,8 @@ export const HUNTS = {
   party_bring_all: 'Weź wszystkich',
   bringing_all: 'Dodawanie bohaterów…',
   joined_all: 'Dołączają do drużyny: {names}',
-  go_on_now: 'teraz aktywne',
+  go_on_now: 'Aktywny',
+  risk_next: 'Dotyczy następnego polowania.',
   go_puts_on: 'Wejdź najpierw założy: {setup}',
   stance_careful: 'Ostrożne',
   stance_steady: 'Zwykłe',
@@ -232,7 +233,6 @@ export const HUNTS = {
   fit_under: 'Powyżej twojego Poziomu',
   move_party: 'Zmień łowisko',
   return_town: 'Wróć do miasta',
-  open_prep: 'Przygotowanie do polowania',
   hm: '{h}h {m}m',
   unlimited: 'Bez limitu',
 };

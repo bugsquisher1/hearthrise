@@ -22,6 +22,7 @@ import { switchOn, switchValue } from '../session/player-switch.js';
 import { mountSoundPlayer, playSound } from '../render/sound.js';
 import { cueSoundOf } from '../hunt-view/hunt-sounds.js';
 import { cueLine, askLine } from './sound-lines.js';
+import { uiIron } from '../render/ui-skin.js';
 
 const CONTROL = 'button, [role="button"], [role="tab"], summary, a[href]';
 
@@ -63,7 +64,7 @@ export function mountSoundWatch(win, account) {
       if (kind === 'begin') { if (armed) pressedAsks.add(entry.id); return; }
       const pressed = pressedAsks.delete(entry.id);
       const id = askSoundOf(entry, pressed);
-      if (id && playSound(id)) say(askLine(id, entry), false);   // the window already answers a press: no unread dot
+      if (id && playSound(id)) say(askLine(id, entry, uiIron(doc)), false);   // the window already answers a press: no unread dot
     })
     : () => {};
   return {

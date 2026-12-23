@@ -20,8 +20,8 @@ import { hudSheet } from './iron-hud-sheet.js';
 
 /* A portrait's side in art px: 40 screen px inside the 44 px socket. */
 const HEAD_ART_PX = 20;
-/* a hero's width while there is room (iron-top.css .char-tab-row) */
-const HERO_PX = 142;
+/* a hero's width while there is room (iron-top.css .char-tab-row): one for all, wider for a name that needs it, up to twenty letters */
+const HERO_PX = 142, HERO_MAX = 272, FACE_PX = 61;   // FACE_PX: what stands round the name, the portrait and the gaps
 
 const FACE_HTML = '<span class="it-face"><canvas width="' + 2 * HEAD_ART_PX + '" height="' + 2 * HEAD_ART_PX + '" aria-hidden="true"></canvas><b></b></span>';
 const STAM_HTML = '<span class="it-stam"><i aria-hidden="true"></i><b></b></span>';
@@ -42,6 +42,15 @@ export function heroTip(x, level) {
 }
 
 const FITTED = ['is-tight', 'is-names', 'is-headless', 'is-glyphs'];
+
+/* A hero's name as wide as it is written, the leader's crown with it, cut or not: a Range reads the text's own box. */
+function titleWidth(doc, li) {
+  const name = li.querySelector('.char-tab-name'), lead = li.querySelector('.char-lead:not([hidden])');
+  if (!name || !name.firstChild) return 0;
+  const r = doc.createRange();
+  r.selectNodeContents(name);
+  return Math.ceil(r.getBoundingClientRect().width) + (lead ? 15 : 0);
+}
 
 /** The strip's box dressed: `heroes` [{ cs, x: summaryOf }] the open heroes, `recruits` how many wait to be recruited. */
 export function dressStrip(host, heroes, recruits) {
@@ -79,8 +88,14 @@ export function dressStrip(host, heroes, recruits) {
   while (rb.querySelectorAll('.it-seat').length < recruits) rb.append(element(doc, '<i class="it-seat" aria-hidden="true"></i>'));
   /* the width the row asks for: the place stands in the middle of the screen until the heroes reach it (iron-top.css) */
   const invite = box.querySelector('.char-invite');
+  let heroPx = 0;
+  for (const li of box.querySelectorAll('.char-tab-row')) {
+    const need = Math.min(HERO_MAX, Math.max(HERO_PX, FACE_PX + titleWidth(doc, li)));
+    heroPx += need;
+    if (li.style.width !== need + 'px') li.style.width = need + 'px';
+  }
   const put = (name, px) => { if (host.style.getPropertyValue(name) !== px + 'px') host.style.setProperty(name, px + 'px'); };
-  put('--it-w', box.querySelectorAll('.char-tab-row').length * HERO_PX + 12 + (rb.hidden ? 0 : recruits * 50 + 4) + (invite.hidden ? 0 : invite.offsetWidth + 12));
+  put('--it-w', heroPx + 12 + (rb.hidden ? 0 : recruits * 50 + 4) + (invite.hidden ? 0 : invite.offsetWidth + 12));
   const right = doc.querySelector('.hs-launchers');
   if (right && right.offsetWidth) put('--it-r', right.offsetWidth);
   attr(rb, 'title', t('tasks.recruit'));
@@ -97,6 +112,7 @@ export function undressStrip(host) {
   rb.removeAttribute('title'); rb.removeAttribute('aria-label');
   tools.prepend(box.querySelector('.char-invite'), rb);
   box.replaceWith(box.querySelector('.char-tabs'));
+  for (const li of host.querySelectorAll('.char-tab-row')) li.style.width = '';
   for (const v of ['--it-w', '--it-r']) host.style.removeProperty(v);
 }
 

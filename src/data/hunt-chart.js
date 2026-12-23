@@ -36,8 +36,8 @@ export const HUNT_CHART = Object.freeze([
   ].map((p) => Object.freeze(p))), names: Object.freeze([
     { key: 'bellstone_ridge', kind: 'land', path: [[150, 74], [230, 70], [320, 74]] },
     { key: 'copper_hill', kind: 'land', path: [[380, -2], [526, -2]], side: 'end' },
-    { key: 'meadowbrook', kind: 'water', path: [[320, 250], [360, 228], [376, 202], [402, 182], [420, 152]] },
-    { key: 'to_barrow_march', kind: 'way', path: [[330, 251], [524, 251]], side: 'end' },
+    { key: 'meadowbrook', kind: 'water', path: [[296, 268], [330, 252], [352, 236], [368, 210], [398, 190], [420, 152]] },
+    { key: 'to_barrow_march', kind: 'way', path: [[330, 251], [528, 251]], side: 'end' },
     { key: 'south_road', kind: 'way', path: [[200, 428], [360, 428]], side: 'start' },
     { key: 'havora', kind: 'town', path: [[-20, 244], [146, 244]], side: 'end' },
   ].map((n) => Object.freeze(n))) }),

@@ -55,7 +55,7 @@ import { markPlayer } from '../context-menu.js';
 import { hudSheet } from './iron-hud-sheet.js';
 import { gaugeHtml, patchGauge, panelHtml, monsterName } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
-import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
+import { ruleHtml, ruleView, patchRule, ruleAct, keepsRow, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
 import { ownPartyOut } from '../../session/party-home.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { targetOf, patchParts } from '../goto.js';
@@ -304,8 +304,12 @@ export function heroIsAlone(cs, account = null) {
   return rosterOf(cs).members.length < 2 && !fallenOf(account, cs).length;
 }
 
-function patchFallen(el, list, sc, doc) {
-  const ul = el.querySelector('.hp-fallen');
+function patchFallen(el, list, sc, ctx) {
+  const ul = el.querySelector('.hp-fallen'), doc = ctx.doc;
+  if (ul.classList.contains('is-cards')) {
+    drawnHud().patchFallenCards(ul, list, { ctx, pending: sc.pending, asked: (x) => askStands(sc, BACK_ASK + x.slot), said: (x) => (sc.fellAt === x.slot ? sc.msg : '') });
+    return;
+  }
   prop(ul, 'hidden', !list.length);
   rows(ul, list, {
     key: (x) => x.slot,
@@ -333,7 +337,7 @@ function backAct(ctx, sc, repaint, btn) {
   const x = fallenOf(ctx.account, ctx.character).find((f) => String(f.slot) === btn.getAttribute('data-slot'));
   if (!x || sc.pending) return;
   sc.fellAt = x.slot;   // its words stand under the press: the foot scrolls out of sight
-  const ask = rejoinAsk(ctx.account, x.cs, wayBackOf(ctx.account, x.cs));
+  const ask = (btn.closest('.is-cards') ? drawnHud().rejoinIronAsk : rejoinAsk)(ctx.account, x.cs, wayBackOf(ctx.account, x.cs));
   if (asksFirst(sc, ask && { key: BACK_ASK + x.slot, words: ask.words })) { repaint(); return; }
   runIntent(sc, repaint, () => rejoinPress(ctx, x.cs), t('death.going_back', { name: x.name }), (r) => rejoinedWords(x.cs, r), x.cs);
 }
@@ -352,7 +356,7 @@ export function renderPartyPanel(ctx) {
   return panelHtml(iron ? 'hp-party hi-piece' : 'hp-party', t('widgets.party'),
     (iron ? '<button type="button" class="hi-cell" data-hs-act="expand" aria-pressed="false" aria-label="' + t('party.details') + '" title="' + t('party.details') + '" hidden></button>'
       : '<button type="button" class="hh-tool" data-hs-act="expand" aria-pressed="false" hidden>' + t('widgets.dps_and_hps') + '</button>') + foldButtonHtml(t('widgets.party')),
-    '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol><ul class="hp-fallen" hidden></ul><ol class="hp-recruits" hidden></ol>'
+    '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol>' + (iron ? iron.fallenHtml() : '<ul class="hp-fallen" hidden></ul>') + '<ol class="hp-recruits" hidden></ol>'
     + (iron ? '<div class="hp-manage ik-panel">' + rest + '</div>' : rest));
 }
 
@@ -367,8 +371,8 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   prop(el.querySelector('.hp-foot'), 'hidden', r.members.length < 2);
   for (const m of r.members) m.killer = m.ended ? seatKiller(ctx.account, ctx.character, m) : null;
   const fallen = fallenOf(ctx.account, ctx.character);
-  patchFallen(el, fallen, sc, ctx.doc);
-  rows(el.querySelector('.hp-members'), r.members, {
+  patchFallen(el, fallen, sc, ctx);
+  rows(el.querySelector('.hp-members'), ironHud(ctx.doc) ? ironHud(ctx.doc).notFallen(r.members, fallen, ctx, r.selfSeat) : r.members, {
     key: (m) => m.seat,
     build: () => element(ctx.doc, memberHtml(ctx.glyphs, ironHud(ctx.doc))),
     patch: (row, m) => patchMember(row, m, view, ctx.glyphs),
@@ -393,13 +397,13 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   text(el.querySelector('.hp-msg'), fallen.some((x) => x.slot === sc.fellAt) ? '' : sc.msg);
   patchHold(el, r.hold, sc.pending, ctx.doc);
   const rule = ruleView(r);
-  patchRule(el, rule, sc.pending, iron ? rule.isLeader || !rule.leader ? t('hud.ir_runs_out') : t('hud.ir_runs_out_by', { name: rule.leader }) : null);
+  patchRule(el, rule, sc.pending, iron ? t('hud.ir_runs_out') : null, iron && !rule.isLeader && rule.leader ? t('hud.ir_set_by', { name: rule.leader }) : '');
   /* SAID ONCE (iron play-test P2-17): where the hunt bar's Leave Hunt already takes every own hero (hunt-topbar.js, ownPartyOut), the board
      does not print the same press again; beside a friend's seats, or on "The rest hunt on", the board's press is the only one */
   const own = leaveOwnView(ctx.account, ctx.character);
-  patchLeaveOwn(el, ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own, sc);
-  /* its row stays while the account holds two seats here, so the second-last hero home does not pull the panel up */
-  cls(el.querySelector('.hp-leave-own'), 'is-kept', r.anyHunting && ownSeats(ctx.account, ctx.character) > 1);
+  const covered = ownPartyOut(ctx.account, ctx.character).length > 1;
+  patchLeaveOwn(el, covered ? { show: false, n: own.n } : own, sc);
+  cls(el.querySelector('.hp-leave-own'), 'is-kept', keepsRow(!!iron, covered, r.anyHunting, ownSeats(ctx.account, ctx.character)));
 };
 
 /* How many of this account's heroes sit in the party of `cs`. */

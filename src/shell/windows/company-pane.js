@@ -21,6 +21,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, attr, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { runIntent } from '../intent-words.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
@@ -105,6 +106,12 @@ export function stanceSavedWords(d, risk, out = null) {
   return t((d && d.playing) || out ? 'hunts.stance_saved' : 'hunts.stance_saved_now', { stance: stanceName(risk) });
 }
 
+/** The page's answer line: a Risk's own answer is marked, for the new page draws it beside the Hunting Risk head (hunts-iron.css). */
+export function sayFoot(line, sc) {
+  text(line, sc.msg);
+  attr(line, 'data-of', sc.msg && sc.risked === sc.msg ? 'risk' : null);
+}
+
 /** The ground's own Setup for Go as (the server's pointer), or null. */
 export const goAsOf = (cs, hunt) => groundSetupOf(cs, hunt);
 
@@ -153,7 +160,11 @@ export function actPlan(ctx, sc, repaint, action, el) {
   if (action === 'stance') {
     const risk = el.getAttribute('data-risk'), d = dangerOf(cs);
     if (sc.pending || !d || !STANCE_IDS.includes(risk) || d.risk === risk) return true;
-    runIntent(sc, repaint, () => setRisk(ctx.account, cs, risk), t('heroes.sending'), () => stanceSavedWords(dangerOf(cs), risk, partyOutOf(ctx.account, cs)), cs);
+    const iron = uiIron(ctx.doc), busy = t('heroes.sending'), out = () => partyOutOf(ctx.account, cs);
+    /* the new page's plates say which Risk is on, so its answer is only when it starts, on the head's own line (sayFoot): no plate moves under the pointer */
+    const said = () => (!iron ? stanceSavedWords(dangerOf(cs), risk, out()) : (dangerOf(cs) || {}).playing || out() ? t('hunts.risk_next') : '');
+    if (iron) sc.risked = busy;
+    runIntent(sc, repaint, () => setRisk(ctx.account, cs, risk), busy, () => { const words = said(); if (iron) sc.risked = words; return words; }, cs);
     return true;
   }
   if (action === 'go-as') {

@@ -111,7 +111,8 @@ export const HUNTS = {
   party_bring_all: 'Levar todos',
   bringing_all: 'Adicionando Heróis…',
   joined_all: 'Entrou no grupo: {names}',
-  go_on_now: 'em uso agora',
+  go_on_now: 'Ativa',
+  risk_next: 'Vale para a próxima caçada.',
   go_puts_on: 'Entrar equipa {setup} primeiro',
   stance_careful: 'Cauteloso',
   stance_steady: 'Firme',
@@ -232,7 +233,6 @@ export const HUNTS = {
   fit_under: 'Acima do Seu Nível',
   move_party: 'Trocar de Área de Caça',
   return_town: 'Voltar à Cidade',
-  open_prep: 'Preparação da Caçada',
   hm: '{h}h {m}m',
   unlimited: 'Ilimitado',
 };

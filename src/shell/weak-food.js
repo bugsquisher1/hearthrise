@@ -88,6 +88,9 @@ export function weakFoodOf(set, floor, only) {
   return { food, heal, want: floor, slots };
 }
 
+/** The names and numbers of that food, for its words: `hp` '' while the server has not sent the hero's full HP. */
+export const weakVars = (weak, hpMax) => ({ food: storeName(weak.food), want: storeName(weak.want), heal: whole(weak.heal), hp: hpMax > 0 ? whole(hpMax) : '' });
+
 /**
  * THE SENTENCE, in its table's words: 'prep' a page (names the slot, "Slot 4: Salted Shrimp heals 72 of 1,208 HP. Pick Salted Trout"),
  * 'bar' the slot's own hover (it IS the slot). `hpMax` the server's full HP (0 or null: the sentence without it); `who` another own hero's
@@ -95,7 +98,7 @@ export function weakFoodOf(set, floor, only) {
  */
 export function weakFoodWords(home, weak, hpMax, who) {
   if (!weak) return '';
-  const vars = { food: storeName(weak.food), want: storeName(weak.want), heal: whole(weak.heal), hp: hpMax > 0 ? whole(hpMax) : '' };
+  const vars = weakVars(weak, hpMax);
   const hp = hpMax > 0 ? '_hp' : '';
   if (home === 'bar') return t('bar.food_weak' + hp, vars);
   const n = listWords(weak.slots.map(String), 4);

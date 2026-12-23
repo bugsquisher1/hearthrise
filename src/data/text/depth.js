@@ -89,6 +89,7 @@ export const DEPTH_TEXT = Object.freeze({
   supplies: 'Supplies',
   ammo_runes: 'Ammo · Runes',
   auto_buys: 'Auto-Buy',
+  weak_food: '{food} restores {heal} of {hp} HP. Use {want}.',
   when_out: 'Replacement',
   nothing: 'Nothing bought',
   price: 'Price',
@@ -170,6 +171,7 @@ export const DEPTH_TEXT = Object.freeze({
 
   /* THE FIXED HUNTING RISK */
   risk: 'Hunting Risk',
+  scroll_down: 'Scroll Down',
   short_careful: 'Retreat early',
   short_steady: 'Balanced progression',
   short_bold: 'Push deeper',

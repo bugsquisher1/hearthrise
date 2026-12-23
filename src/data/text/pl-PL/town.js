@@ -124,6 +124,7 @@ export const TOWN = {
   loading_prices: 'Wczytywanie cen…',
   paid: 'Zapłacono {math}.',
   bought: 'Kupiono.',
+  blessed: 'Otrzymano błogosławieństwo.',
   the_shop_paid: 'Sprzedano za {paid}.',
   sold: 'Sprzedano.',
   of_stacks: 'Stosy: {used} z {cap}',

@@ -255,8 +255,8 @@ async function runList(o) {
     sc.iron.kick = 3;
     const fee = r.receipt && Number.isSafeInteger(r.receipt.fee) ? mw('market.fee', { fee: goldWords(r.receipt.fee) }) : '';
     /* a listing that met Wanted orders sold to them at once, at their price; the rest stands listed */
-    sc.msg = soldNowWords(r.soldNow, g.qty, g.ask) || mw('market.listed_for_each', { qty: whole(g.qty), item: itemNameFor(g.item, g.qty), ask: whole(g.ask), fee });
-    f.pick = null; f.qty = ''; f.ask = ''; f.filled = null;
+    sc.msg = soldNowWords(r.soldNow, g.qty, g.ask, g.item) || mw('market.listed_for_each', { qty: whole(g.qty), item: itemNameFor(g.item, g.qty), ask: whole(g.ask), fee });
+    f.pick = null; f.rest = true; f.qty = ''; f.ask = ''; f.filled = null;
     sc.paged = false;
   } else sc.msg = said;
   repaint();
@@ -286,7 +286,7 @@ export function actSell(o, action, ev, el) {
   if (ev.type !== 'click') return false;
   if (action === 'ms-from') {
     const s = el.getAttribute('data-from');
-    f.source = s; f.pick = null; f.qty = ''; f.ask = ''; f.filled = null; f.piece = null; f.pask = ''; sc.paged = false;
+    f.source = s; f.pick = null; f.rest = false; f.qty = ''; f.ask = ''; f.filled = null; f.piece = null; f.pask = ''; sc.paged = false;
     /* the bag or Storage is remembered; Rares is picked each time (the residue's marketView holds the two stack sources) */
     if (s !== 'pieces') setView(cs, 'source', s);
     repaint();

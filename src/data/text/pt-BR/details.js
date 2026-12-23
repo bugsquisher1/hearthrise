@@ -100,8 +100,6 @@ export const DETAILS = {
   short_reduction: 'Red. dano',
   short_health: 'Vida',
   short_mana: 'Mana',
-  ranged_strength: 'Força à Distância',
-  magic_strength: 'Força Mágica',
   damage_reduction: 'Redução de Dano',
   equip_on: 'Equipar em {hero}',
   change: 'Trocar Equipamento',

@@ -92,6 +92,8 @@ renderRecruit.patch = function patchRecruit(body, ctx) {
   const go = root.querySelector('[data-hs-act="recruit-send"]');
   /* the heroes are made and still taking their seats: the offer is gone, and the window stands as it was until the answer closes it */
   if (!o && sc.pending) { text(go, t('heroes.recruiting')); prop(go, 'disabled', true); return; }
+  /* no one left to recruit and nothing asked: an empty box over the town says nothing (hunting review 2026-12-23, H59) */
+  if (!o) queueMicrotask(() => ctx.wm.close('recruit'));
   text(root.querySelector('.rc-lead'), o ? t(o.ready ? 'early.rc_lead' : 'early.rc_wait', { count, name, level: o.ready ? o.level : o.at }) : '');
   rows(root.querySelector('.rc-list'), o ? o.slots.map((slot, i) => ({ slot, i })) : [], {
     key: (r) => String(r.slot),

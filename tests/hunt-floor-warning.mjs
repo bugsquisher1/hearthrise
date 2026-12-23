@@ -8,7 +8,7 @@
 // ARMS
 //   W1  rangeWords: under band[0] says how many Levels under, what it pays, what it risks and what dying costs (first-week-bands.mjs
 //       proves the claims on the real engine); FAR under says only a built hero lasts; at or over the floor, or with no level, says nothing
-//   W2  the Hunts window draws rangeWords on every line and never disables Enter on it; the first press arms "Enter anyway" and sends
+//   W2  the Hunts window draws rangeWords on every line and never disables Enter on it; the first press arms "Enter Anyway" and sends
 //       nothing, the second goes (one confirm, never more), and only while the ask still stands on screen (QA pass 9 F1); a successful enter that the server answered below_range repeats the warning
 //   W3  CharacterSession hands the server's below_range back to the window
 //   W6  A BAG NEARLY FULL IS ASKED ABOUT (lane/bag-full-party, QA pass 18 P1-1): every way in names the going heroes whose bag stands at
@@ -350,6 +350,14 @@ async function run(base) {
   ok('W2', !!asks({ party: lead([]) }) && asks({ party: lead([]) }).tell === false, 'a leader alone under the floor walks in unasked: ' + JSON.stringify(asks({ party: lead([]) })));
   const two1 = asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }]) }), two2 = asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }, { seat: 2, name: 'Oren', level: 6 }]) });
   ok('W2', !!two1 && two1.tell === true && two2.key !== two1.key && /^Under Level 16 \(death risk\): Wenna \(10\), Tobin \(5\)\. Party notified\./.test(two1.words), 'a leader\'s other seat under the floor is asked ' + JSON.stringify([two1, two2]));
+  /* where the ground's own warning stands over the press (?ui=iron, `own`: this account's heroes going) the ask never says it a second time, and a party
+     that is all this account's is told of nothing (review 2026-12-23 H21). Another player's hero in it is, and the line says so */
+  {
+    const p = lead([{ seat: 1, name: 'Tobin', level: 5 }]), mine = asks({ party: p, own: 2 }), shared = asks({ party: p, own: 1 });
+    ok('W2', !!mine && mine.tell === false && mine.key === two1.key && !/Tobin|notified/.test(mine.words) && /again/i.test(mine.words), 'a party of this account\'s own heroes, under a page that already warns, is asked ' + JSON.stringify(mine));
+    ok('W2', !!shared && shared.tell === true && shared.key === two1.key && !/Tobin/.test(shared.words) && /Party notified\./.test(shared.words), 'a party with another player\'s hero in it is asked ' + JSON.stringify(shared));
+    ok('W2', win.includes('own: page ? going.length : 0') && win.includes('own: uiIron(ctx.doc) ? goingOwn('), 'the page and its press do not both say how many of this account\'s heroes go');
+  }
   /* a leader who changes the Risk after asking has told nobody of the new one: every Risk is its own ask, the same one the same (12-targets 12), and the end
      card's Hunt again (goAskOf) reads the server's the same way */
   {
@@ -545,6 +553,8 @@ const MUTANTS = [
   ['a gap row comes back in the data (S2)', 'src/data/hunt-tuning.js', '  partyShareRangePm: 667,', '  partyShareRangePm: 667,\n  underFloorAtkPm: 50,'],
   ['the warning claims a penalty again', 'src/data/text/hunts.js', "above_level: 'Higher risk, better loot'", "above_level: 'More XP and better loot, but its monsters hit harder'"],
   ['a margin comes back in the data', 'src/data/hunt-sessions.js', '  bagLines: 10,\n', '  bagLines: 10,\n  belowRangeRefuse: 15,\n'],
+  ['the ask says the page\'s own warning a second time (H21, review 2026-12-23)', 'src/shell/go-ask.js', 'return o.own ? { key,', 'return false ? { key,'],
+  ['a party of one account\'s heroes is told of itself (H21, review 2026-12-23)', 'src/shell/go-ask.js', 'told = !o.own || lead.seats.length > o.own', 'told = true'],
   ['a lone hero walks in with no confirm press', 'src/shell/go-ask.js', "return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", 'return null;'],
   ['an ask whose words left the screen still counts as given (QA9 F1)', 'src/shell/armed-ask.js', '!!a.words && sc.msg === a.words && ', ''],
   ['a telling that did not land still arms the ask', 'src/shell/armed-ask.js', 'if (r && r.ok) armAsk(sc, ask.key, sc.msg);', 'armAsk(sc, ask.key, sc.msg);'],

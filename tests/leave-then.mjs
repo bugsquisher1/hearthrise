@@ -16,7 +16,7 @@
 // ci-step: db-replay | Leave then Join or Invite - one intent, the server finishes it, both paths
 // ci-run: node tests/leave-then.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/leave-then.mjs --mutate
-// mutant-anchors: supabase/migrations/1268-leave-then.sql src/session/party-home.js src/session/leave-then-sections.js
+// mutant-anchors: supabase/migrations/1268-leave-then.sql supabase/migrations/1653-hidden-hero-doors.sql src/session/party-home.js src/session/leave-then-sections.js
 //
 //   LT-CLOSED  BOTH PATHS, THE BROWSER CLOSED: A's four wait in town in one party (A0 leads); B's four hunt the Mill Cellar as one party.
 //              A0 invites B0. B0's Join from the hunt (as SQL, no page) sends B0 and B1 home (leave_at, landing at the settle) and records
@@ -395,8 +395,8 @@ const MUTANTS = [
     find: "  perform public.hr_leave_then_key(v_uid, true);\n  if not public.hr_rpc_gate('party') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n",
     replace: "  if not public.hr_rpc_gate('party') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n  perform public.hr_leave_then_key(v_uid, true);\n" },
   { name: 'the finish invites nobody', arm: 'invite', want: /LT-INVITE the sweep finished/, fn: 'public.hr_leave_then_run(uuid)',
-    find: "      v_r := public.hr_hunt_party_invite_player(v_p.slot, (v_p.args->>'user')::uuid, (v_p.args->>'slot')::int, v_key);",
-    replace: "      v_r := jsonb_build_object('ok', true, 'invited', 'Wren');" },
+    find: "public.hr_party_invite_known(v_p.slot, (v_p.args->>'user')::uuid, (v_p.args->>'slot')::int, v_key)",
+    replace: "jsonb_build_object('ok', true, 'invited', 'Wren')" },
   /* the client: a mutant planted in the file, the arm run in a child (the module cache would keep the unplanted copy) */
   { name: 'the page leaves the hunt and joins itself (the old browser sequence)', arm: 'viewed', want: /LT-VIEWED the Join from a hunt sent/,
     src: ['src/session/party-home.js', '  if (!home.length) return joinWith(account, cs, invite);', '  for (const h of home) await h.leaveHunt();\n  if (o.pause) await o.pause();\n  return joinWith(account, cs, invite);'] },

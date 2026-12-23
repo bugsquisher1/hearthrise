@@ -1409,6 +1409,18 @@ async function pureRules(M, base) {
     await M.PH.homeThenInvite({ userId: UID, characters: () => [home0], server: ia.server }, home0, { id: F, slot: 2 }, { pause: async () => {}, tries: 1 });
     await M.PH.homeThenInvite({ userId: UID, characters: () => [home0], server: ia.server }, home0, { name: 'Bryn' }, { pause: async () => {}, tries: 1 });
     if (log.filter((x) => !x.startsWith('load:')).map((x) => x.slice(0, x.indexOf(':'))).join() !== 'hr_hunt_party_invite_player,byname') return 'an invite in town sent ' + JSON.stringify(log);
+    /* a hero that hides is no player by id (1653-hidden-hero-doors.sql): the name the menu holds is asked next, once, in town and from a hunt */
+    const hides = { userId: UID, characters: () => [home0], server: server((n, a) => (a.p_target ? { ok: false, error: 'no_player' } : { ok: true, now: true, invited: 'Bryn' })) };
+    const sentBy = () => log.filter((x) => !x.startsWith('load:')).map((x) => x.slice(0, x.indexOf(':'))).join();
+    log.length = 0;
+    await M.PH.homeThenInvite(hides, home0, { id: F, slot: 2, name: 'Bryn' }, { pause: async () => {}, tries: 1 });
+    if (sentBy() !== 'hr_hunt_party_invite_player,byname') return 'a hidden hero with a name, in town, sent ' + JSON.stringify(log);
+    log.length = 0;
+    const hr = await M.PH.homeThenInvite({ ...hides, characters: () => [lone] }, lone, { id: F, slot: 2, name: 'Bryn' }, { pause: async () => {}, tries: 1 });
+    if (sentBy() !== 'hr_hunt_leave_invite,hr_hunt_leave_invite' || hr.invited !== 'Bryn') return 'a hidden hero with a name, from a hunt, sent ' + JSON.stringify(log);
+    log.length = 0;
+    const none = await M.PH.homeThenInvite(hides, home0, { id: F, slot: 2 }, { pause: async () => {}, tries: 1 });
+    if (sentBy() !== 'hr_hunt_party_invite_player' || none.error !== 'no_player') return 'a hidden hero with no name sent ' + JSON.stringify(log);
     /* the stepped-out pair: one line in both names, opening the leader's Hunts */
     const PAIR = '77777777-0000-4000-8000-000000000011';
     const note = { id: '88888888-0000-4000-8000-000000000012', kind: 'room', who: 'Bryn', hunt: null, risk: null };
@@ -3232,7 +3244,7 @@ const PURE_MUTANTS = [
   ['a plan still waiting reads as joined (UI-FRIEND-HOME)', 'src/session/party-home.js', "    if (p && p.state === 'done') {", '    if (p) {'],
   ['a plan the server dropped reads as still coming home (UI-FRIEND-HOME)', 'src/session/party-home.js', "    if (p && p.state === 'dropped') return", '    if (false) return'],
   ['the company left hunting is not read when the plan finishes (UI-FRIEND-HOME)', 'src/session/party-home.js', '.filter((h) => h && h.status !== \'closed\' && typeof h.load === \'function\' && !heroes.includes(h)).map((h) => h.load())', '.filter(() => false)'],
-  ['an Invite from a hunt sends the plain invite (UI-FRIEND-HOME)', 'src/session/party-home.js', '  if (!out(cs)) return UUID.test(', '  if (true) return UUID.test('],
+  ['an Invite from a hunt sends the plain invite (UI-FRIEND-HOME)', 'src/session/party-home.js', '  if (!out(cs)) {\n    if (!byId)', '  if (true) {\n    if (!byId)'],
   ['an Invite from a hunt by account id sends a name (UI-FRIEND-HOME)', 'src/session/party-intents.js', 'p_target: byId ? String(target.id) : null,', 'p_target: null,'],
   ['the stepped-out line opens the hero\'s own Hunts, not its leader\'s (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', 'Number.isInteger(lead.slot) ? lead.slot : cs.slot;', 'Number.isInteger(lead.slot) ? cs.slot : cs.slot;'],
   ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
@@ -3299,7 +3311,7 @@ const PURE_MUTANTS = [
   ['a death off screen raises no line', 'src/shell/alerts.js', '    if (!deathSeen(cs, h.sessionId)) out.push(', '    if (false) out.push('],
   ['the store paying per use still warns out of stock', 'src/shell/low-supply.js', "const storePays = !s || s.supplySource === 'store' || s.onEmpty !== 'end';", 'const storePays = false;'],
   ['a hero with no mana pool is warned about drinks', 'src/shell/low-supply.js', "const uses = (id) => kindOf(id) !== 'drink' || hero.manaMax > 0;", 'const uses = () => true;'],
-  ['a slot item in the bag reads as out of stock', 'src/shell/low-supply.js', 'const stock = (id) => have.get(id) || 0;', 'const stock = () => 0;'],
+  ['a slot item in the bag reads as out of stock', 'src/shell/low-supply.js', 'const stock = (id) => have.get(ownVersionOf(id, s.slots)) || 0;', 'const stock = () => 0;'],
   ['the run-out line names no takeover', 'src/shell/hunt-event-alerts.js', "  const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)", '  const then = false'],
   ['another hero raises the run-out line', 'src/shell/hunt-event-alerts.js', ' || ev.u !== h.hero.unit) return null;', ') return null;'],
   ["a party member's rare drop alerts this hero", 'src/shell/hunt-event-alerts.js', '  if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;\n', '  if (!h) return null;\n'],

@@ -157,6 +157,16 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
   }),
+  /* A workstation's next tier (1502-work-benches.sql hr_bench_buy, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
+     (src/shell/windows/work-bench.js, work-iron/benches.js). */
+  bench_buy: Object.freeze({
+    not_open: 'Workstations aren\'t open yet',
+    bench_complete: 'This workstation is at its top tier',
+    bench_out_of_order: 'Workstation tiers are bought in order',
+    rung_locked: 'Trade Level too low for this tier',
+    quote_changed: 'The price changed. Check it again.',
+    insufficient_gold: 'Not enough gold',
+  }),
   /* The hall's works (1099-hall-work-buy.sql hr_hall_work_buy, src/session/hall-works-intents.js). */
   hall_work_buy: Object.freeze({
     hall_incomplete: 'Buy the House first',
@@ -407,7 +417,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     too_new: 'You joined this clan too recently',
   }),
   /* Inspect (1305-inspect-hero.sql): the hero asked for was deleted or moved. The plain words talk about your own hero. */
-  inspect: Object.freeze({ no_character: 'That hero is gone' }),
+  /* a hero that hides answers as an empty slot does (1652-board-profile-looks.sql), so neither may read as deleted */
+  inspect: Object.freeze({ no_character: 'Player unavailable' }),
   chat: Object.freeze({ rate_limited: 'Too many messages at once. Try again in a moment.', http_429: 'Too many messages at once. Try again in a moment.' }),
   /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
   report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports at once. Try again in a minute.' }),
@@ -640,6 +651,8 @@ export const REFUSAL_WORDS = Object.freeze({
   glow_owned: 'Glow already owned',
   glow_out_of_order: 'Glows are bought in order',
   glow_not_owned: 'Glow not owned',
+  bench_complete: 'This workstation is at its top tier', /* a workstation's next tier (1502-work-benches.sql): the same words anywhere */
+  bench_out_of_order: 'Workstation tiers are bought in order',
   /* The town mounts (1569): the same words anywhere. */
   mount_owned: 'Mount already owned',
   mount_not_owned: 'Mount not owned',

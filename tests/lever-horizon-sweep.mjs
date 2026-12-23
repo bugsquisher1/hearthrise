@@ -129,7 +129,7 @@ export const ACCEPTED = Object.freeze([
   ...['work_day', 'work_ms'].map((c) => ({ col: 'player_state.' + c, side: 'apply', verbs: ['hr_trade_job_end'],
     why: 'the town work day, folded by hr_apply for a town accrual; its writer is a job\'s close, and a hunting hero holds no job (hr_trade_job_busy keeps a hero with a job out of a hunt, hr_trade_job_start answers busy while it hunts)' })),
   { col: 'player_state.updated_at', side: 'apply', why: 'the row\'s stamp: the commit\'s bodies set it (updated_at = now()) and the word matches other tables\'; no decision reads it' },
-  { col: 'trade_jobs.*', side: 'apply', verbs: ['hr_trade_job_start', 'hr_trade_job_end'],
+  { col: 'trade_jobs.*', side: 'apply', verbs: ['hr_trade_job_start', 'hr_trade_order_start', 'hr_trade_job_end'],
     why: 'read only by the guard hr_trade_job_busy when the commit moves a hero off idle (the after-hunt plan): a hero holding a job is kept out of a new activity, after the fight' },
   { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_gm_unban', 'hr_gm_ban'], why: 'a ranking\'s hidden flag, read when a Tower run ends (its board line), written only by a GM verb (the ban read HOLDS through its hunt stop\'s close until 1191-leave-one-hero.sql made that close an exit window, not a horizon)' },
   { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_account_keep'],

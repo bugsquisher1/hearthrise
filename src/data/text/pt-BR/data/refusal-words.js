@@ -530,7 +530,6 @@ export const REFUSAL_WORDS = {
   'Boost at max length': 'Reforço na duração máxima',
   'The boost wasn\'t paid for. Nothing changed.': 'O bônus não foi pago. Nada mudou.',
   'Nothing to save': 'Nada para salvar',
-  'That hero is gone': 'Esse herói não existe mais',
   'Can\'t report that': 'Não dá para denunciar isso',
   'Report limit reached for today': 'Limite de denúncias de hoje atingido',
   'Too many reports at once. Try again in a minute.': 'Denúncias demais de uma vez. Tente de novo em um minuto.',
@@ -574,4 +573,8 @@ export const REFUSAL_WORDS = {
   'Pick how to open this cache first.': 'Primeiro escolha como abrir este baú.',
   'Only sealed caches can be set to Open.': 'O plano “Abrir” só vale para baús.',
   'Come back to town to use Storage.': 'Volte à cidade para usar o Depósito.',
+  "Workstations aren't open yet": 'As bancadas ainda não estão abertas',
+  'This workstation is at its top tier': 'Esta bancada já está no nível máximo',
+  'Workstation tiers are bought in order': 'Os níveis de bancada são comprados em ordem',
+  'Trade Level too low for this tier': 'Nível de ofício baixo demais para este nível de bancada',
 };

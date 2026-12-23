@@ -12,9 +12,11 @@
 //                       (the server takes 30 a minute an account: two open tabs stay under it). A record BEHIND the quotes is the
 //                       record's to read (cs.load), once an answer, never a reason to ask again. An ask with no answer in LOST_MS is over
 //   askLastJob(account, cs, job, done)       the result of a job the page saw end elsewhere, read once (the alert centre, the away card)
-//   jobListOf(cs)       { loading, off, why, rows, last, stock }   loading: nothing answered yet and nothing refused. off: the last ask was
+//   jobListOf(cs)       { loading, off, why, rows, last, stock, use, work }   loading: nothing answered yet and nothing refused. off: the last ask was
 //                       refused or lost (`why`: the server's code, or lost), so every Start is off until the next answer; the list stays
 //     a row             { id, name, trade, kind, band, face, rLevel, inputs, quote }
+//     use               { <item>: n } the company's real use of each good an hour of its hunting, from its last 7 days of hunts
+//                       (1646-kit-real-hours.sql hr_trade_hour_use); {} for a company that has not hunted. Display only (a kit's hours)
 //     quote             { ok: true, count, countCap, fee, made, ruleMs, lenMs, level }, or the refusal { ok: false, error, fee?, need?, needMs?, ... },
 //                       or null. count is the SETS the time left fits (1109), made the goods they should make (the server's "about"), ruleMs
 //                       the time the standing work rule's blocks carry; a last job's sets are what it made, its plain/fine/master the goods,
@@ -54,11 +56,24 @@ function quoteOf(q, at) {
     /* the time the job takes: to its end at the hero's stop, plus what the standing work rule's blocks carry past it (1109 rule_ms) */
     const rule = count(q.rule_ms) ?? 0;
     return { ok: true, count: q.count, countCap: count(q.count_cap), fee: q.fee, made: count(q.made), ruleMs: rule,
-      lenMs: ends !== null && at !== null ? Math.max(0, ends - at) + rule : count(q.spent_ms), level: count(q.level) };
+      lenMs: ends !== null && at !== null ? Math.max(0, ends - at) + rule : count(q.spent_ms), level: count(q.level), work: workOf(q.work) };
   }
   return { ok: false, error: typeof q.error === 'string' ? q.error : 'refused', level: count(q.level), need: count(q.need), band: count(q.band),
-    itemId: id(q.item_id), countCap: count(q.count_cap), count: count(q.count), fee: count(q.fee), leftMs: count(q.left_ms), needMs: count(q.need_ms) };
+    itemId: id(q.item_id), countCap: count(q.count_cap), count: count(q.count), fee: count(q.fee), leftMs: count(q.left_ms), needMs: count(q.need_ms),
+    tier: count(q.tier), price: count(q.price), work: workOf(q.work) };
 }
+
+/* WHAT A START TAKES BESIDE ITS FEE (1502-work-benches.sql §3, while the benches are lit): the trade's worn tools it replaces, their gold, and
+   `gold` all the start takes. Null while dark. */
+function workOf(w) {
+  if (!isObj(w)) return null;
+  /* `made`: how many of the `tools` the start takes from Storage (a crafted tool); the rest are bought, for tool_gold */
+  return { tools: count(w.tools) ?? 0, made: count(w.made) ?? 0, toolGold: count(w.tool_gold) ?? 0, gold: count(w.gold) ?? 0 };
+}
+
+/** ALL THE GOLD A QUOTE'S START TAKES: the fee, or while the benches are lit the server's `work.gold` (the fee is 0 there and a worn tool is not).
+    What the row says, what the purse is held to, and what hr_trade_job_start compares. Pure. */
+export const startGold = (q) => (q.work ? q.work.gold : q.fee);
 
 function rowsOf(list, at) {
   const rows = [];
@@ -76,8 +91,35 @@ function lastOf(l, rows) {
   if (!r || !id(l.recipe)) return null;
   return { id: typeof l.id === 'string' ? l.id : null, recipe: l.recipe, trade: (rows.find((x) => x.id === l.recipe) || { trade: null }).trade, name: typeof l.name === 'string' ? say(l.name) : l.recipe, face: id(l.face), settledAt: ms(l.settled_at),
     end: typeof r.end === 'string' ? r.end : null, attempts: count(r.attempts) ?? 0, plain: count(r.plain) ?? 0, fine: count(r.fine) ?? 0,
-    master: count(r.master) ?? 0, returned: count(r.returned) ?? 0, refunded: count(r.refunded) ?? 0, xp: count(r.xp) ?? 0,
+    master: count(r.master) ?? 0, returned: count(r.returned) ?? 0, refunded: count(r.refunded) ?? 0, feeBack: count(r.fee_refund) ?? 0, xp: count(r.xp) ?? 0,
     sets: count(r.sets), out: count(r.out) ?? 1, took: placesOf(r.took), back: placesOf(r.back) };
+}
+
+/* THE COMPANY'S REAL USE AN HOUR (1646-kit-real-hours.sql): only goods named well, each a positive finite rate */
+function useOf(o) {
+  const out = {};
+  const per = isObj(o) && isObj(o.per_hour) ? o.per_hour : null;
+  if (per) for (const [k, v] of Object.entries(per)) { const n = typeof v === 'string' ? Number(v) : v; if (id(k) && Number.isFinite(n) && n > 0 && n < 1e9) out[k] = n; }
+  return out;
+}
+
+/* THE WORKSTATIONS AND THE TOOL (1502-work-benches.sql §4 hr_work_view, the answer's `work`): null while the benches are dark. Every price is
+   the server's and is priced again by hr_bench_buy. */
+function benchesOf(w) {
+  if (!isObj(w)) return null;
+  const tool = isObj(w.tool) ? { lifeMs: count(w.tool.life_ms), price: count(w.tool.price) } : null;
+  /* each trade's own: its bench tier and pace, the work worn into its tool since the last one, the tools the next start replaces and their gold */
+  const trades = {};
+  if (isObj(w.trades)) for (const [k, v] of Object.entries(w.trades)) if (id(k) && isObj(v)) trades[k] = { tier: count(v.tier), pacePm: count(v.pace) ?? 1000, wornMs: count(v.worn_ms) ?? 0, lifeMs: count(v.life_ms), tools: count(v.tools) ?? 0, made: count(v.made) ?? 0, toolGold: count(v.tool_gold) ?? 0, stock: count(v.stock) ?? 0 };
+  const benches = [];
+  for (const b of Array.isArray(w.benches) ? w.benches : []) {
+    if (!isObj(b) || !id(b.trade)) continue;
+    const tierOf = (x) => ({ tier: count(x.tier), opens: count(x.opens), price: count(x.price), pacePm: count(x.pace_pm), open: x.open === true, goods: inputsOf(x.goods) });
+    const n = isObj(b.next) ? tierOf(b.next) : null;
+    benches.push({ trade: b.trade, tier: count(b.tier) ?? 1, top: count(b.top) ?? 1, pacePm: count(b.pace_pm) ?? 1000, level: count(b.level) ?? 1, next: n && n.tier !== null ? n : null,
+      later: (Array.isArray(b.later) ? b.later : []).filter(isObj).map(tierOf).filter((x) => x.tier !== null && x.price !== null) });
+  }
+  return { tool, trades, benches };
 }
 
 function stockOf(o) {
@@ -123,7 +165,7 @@ function send(account, cs, h, done) {
     if (h.out === seq) h.out = 0;
     if (b && seq > h.took && !(h.version !== null && version !== null && version < h.version)) {
       const rows = rowsOf(b.recipes, ms(b.at)), items = new Set(rows.flatMap((r) => Object.keys(r.inputs)));
-      Object.assign(h, { list: { rows, last: lastOf(b.last, rows), stock: stockOf(b.stock) }, items, until: ms(b.until), version, moved: movedOf(cs, items),
+      Object.assign(h, { list: { rows, last: lastOf(b.last, rows), stock: stockOf(b.stock), use: useOf(b.use), work: benchesOf(b.work) }, items, until: ms(b.until), version, moved: movedOf(cs, items),
         hadJob: !!openJobOf(cs), off: false, why: null, took: seq });
     } else if (!b && seq === h.seq) {
       h.off = true;
@@ -183,7 +225,7 @@ export function askLastJob(account, cs, job, done) {
 export function jobListOf(cs) {
   const h = cs ? HELD.get(cs) : null;
   return h && h.list ? { loading: false, off: h.off, why: h.why, ...h.list }
-    : { loading: !(h && h.off), off: true, why: h ? h.why : null, rows: [], last: null, stock: {} };
+    : { loading: !(h && h.off), off: true, why: h ? h.why : null, rows: [], last: null, stock: {}, use: {}, work: null };
 }
 
 /** A refused start's own fresh quote: the row's, whole, in place of the one the press was made on. A picked amount goes with it: the

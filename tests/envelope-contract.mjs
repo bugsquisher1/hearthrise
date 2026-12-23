@@ -139,7 +139,7 @@ function contract(R, cs, body, tl) {
     'towerGateOf yields ' + JSON.stringify(tg) + ' from ' + JSON.stringify(body.entry_gates));
   for (const id of Object.keys(R.BC.BOSS_CALLS)) {
     const cg = R.GT.callGateOf(cs, id);
-    need('entry_gates', !!cg && cg.boss === R.BC.BOSS_CALLS[id].of && cg.need === R.BC.BOSS_CALL_RULES.winsToCall && cg.ok === (cg.have >= cg.need && cg.short.length === 0)
+    need('entry_gates', !!cg && cg.boss === R.BC.BOSS_CALLS[id].of && cg.need === R.BC.BOSS_CALLS[id].wins && cg.ok === (cg.have >= cg.need && cg.short.length === 0)
       && cg.short.every((x) => !!x.name && x.have < cg.need), 'callGateOf(' + id + ') yields ' + JSON.stringify(cg) + ' from ' + JSON.stringify(body.entry_gates));
   }
   // party (the hunt panel's and the party window's readers, one shape)
@@ -381,7 +381,7 @@ function contract(R, cs, body, tl) {
     'the features section is ' + JSON.stringify(sw));
   /* the Characters window's Rename (2026-12-04-hero-rename.sql): what a new name costs this hero now */
   const rn = R.IS.renameOf(cs);
-  need('rename', !!rn && isNum(rn.price) && rn.price > 0 && isNum(rn.level) && typeof rn.available === 'boolean',
+  need('rename', !!rn && rn.free === true && rn.price === 0 && isNum(rn.fullPrice) && rn.fullPrice > 0 && isNum(rn.level) && typeof rn.available === 'boolean',
     'renameOf yields ' + JSON.stringify(rn) + ' from ' + JSON.stringify(body.rename));
   const bl = R.IS.blessingsOf(cs);
   /* ONE Blessing (1063-level-costs.sql: hr_blessings_view's one-row `tiers`, tier 1; the three tiers and their tables are gone) */
@@ -819,7 +819,7 @@ const DB_MUTANTS = [
   ['hunt_bests', 'public.hr_hunt_bests_view(uuid,integer)', "'min_ms', (extract(", "'minms', (extract("],  ['depot', 'public.hr_depot_view(uuid,integer)', "'cap', public.hr_depot_cap(p_user),", "'capacity', public.hr_depot_cap(p_user),"],
   ['home', 'public.hr_home_view(uuid,integer)', "'rooms', coalesce((select jsonb_agg(", "'room_list', coalesce((select jsonb_agg("],
   ['now', 'public.hr_state_of(uuid,integer)', "'now', now(),", "'stamp', now(),"],
-  ['rename', 'public.hr_hero_rename_quote(uuid,integer)', "'price', r.base + r.per_level * v_lv,", "'cost', r.base + r.per_level * v_lv,"],
+  ['rename', 'public.hr_hero_rename_quote(uuid,integer)', "'full_price', v_full,", "'whole_price', v_full,"],
   ['tally', 'public.hr_tally_section(uuid,integer)', "'per_day', cfg.paid_per_day,", "'perday', cfg.paid_per_day,"],
   ['tally', 'public.hr_tally_count(uuid,integer,uuid,jsonb)', "coalesce((p_meta->'km'->>v_r.monster_id)::bigint, 0)", '0::bigint'],
   /* (lane/cloud-company-flame) the lit `flame` section (1160): a renamed luck reads as none */

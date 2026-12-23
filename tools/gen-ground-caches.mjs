@@ -27,7 +27,8 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1437-ground-caches-catalogue.generated.sql';
+/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1437-ground-caches-catalogue.generated.sql is history; the ground caches whole: fees and offers at the new Levels; the Sewer's bench goods lose four imbues above its Level. */
+export const OUT_NAME = '1636-early-levels-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 

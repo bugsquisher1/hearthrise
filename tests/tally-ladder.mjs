@@ -4,15 +4,15 @@
 // 12-07 P3: after the 10-minute rat task every task on her board was 1.5 to 2.5 h for a lone hero).
 //
 // The new hero is played as tools/balance-sim/life.mjs --policy new plays one (the start kit and the start bar, the Mill Cellar until it
-// ends, then the Thicket with Hunt again, Steady), the quickest way and the slowest. From the hunt it enters the Thicket on, it takes her
+// ends, then the Sewer and the Thicket with its three recruits, Steady), led by the quickest way and by the slowest. From the hunt it enters the Thicket on, it takes her
 // Thicket tasks one after another (src/data/tally-tasks.js LADDER below), each the moment the last one finishes, and its kills of each
 // task's monster are the engine's, chunk by chunk.
-//   TL-1  each step finishes inside its band of hours, whichever way the hero fights
-//   TL-2  no step is shorter than the one before it (a ladder), and the whole ladder fits a first evening (LADDER_H)
+//   TL-1  each step finishes inside its band of hours, whichever way its leader fights
+//   TL-2  no step is shorter than the one before it (a ladder), and the whole ladder fits one sitting (LADDER_H)
 //
 //   node tests/tally-ladder.mjs            the guard (two lives, about a minute)
 //   node tests/tally-ladder.mjs --mutate   planted rows must each turn their own arm red
-// ci-step: economy-selftests | Tally ladder - after the rats her Thicket tasks step up a quarter hour, an hour, an hour and more
+// ci-step: economy-selftests | Tally ladder - after the rats her Thicket tasks step up in length for a party of four
 // ci-run: node tests/tally-ladder.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tally-ladder.mjs --mutate
 // mutant-anchors: none — every mutant is a planted row on the measured lives, never a file
@@ -21,11 +21,14 @@
 import { isMain } from './_is-main.mjs';
 import { TALLY_TASKS } from '../src/data/tally-tasks.js';
 import { playLife } from '../tools/balance-sim/life.mjs';
+import { companyOf } from '../tools/balance-sim/plans.mjs';
+import { RECRUITS } from '../src/data/recruits.js';
 
-/* [task, hours band [lo, hi]]: the pups a quarter hour, the wolves about an hour, the Briarcoats an hour and more */
-export const LADDER = Object.freeze([['thicket_gray_whelps', [0.05, 0.5]], ['thicket_gray_wolves', [0.4, 1.3]], ['thicket_briarcoats', [0.6, 2]]]);
+/* [task, hours band [lo, hi]], a starting company of four (owner 2026-12-12: nothing is tuned on a lone hero; re-read 2026-12-23 at 0.06, 0.13 and
+   0.21 h): the pups in minutes, the wolves twice that, the Briarcoats longer again */
+export const LADDER = Object.freeze([['thicket_gray_whelps', [0.03, 0.15]], ['thicket_gray_wolves', [0.08, 0.35]], ['thicket_briarcoats', [0.12, 0.5]]]);
 export const WAYS = Object.freeze(['hammer', 'tank']);
-export const LADDER_H = 4;
+export const LADDER_H = 1;
 const GROUND = 'meadowbrook_thicket';
 
 /** The played chunks of each way on the Thicket: { [way]: [{ h, killsByPerH }] }. */
@@ -33,7 +36,7 @@ export async function measure() {
   const out = {};
   for (const way of WAYS) {
     const chunks = [];
-    await playLife({ party: [way], policy: 'new', risk: 'steady', to: 13, maxHours: 6, onChunk: ({ m, ground }) => { if (ground === GROUND) chunks.push({ h: m.party.hours, killsByPerH: m.party.killsByPerH }); } });
+    await playLife({ party: companyOf(way), recruits: RECRUITS, policy: 'new', risk: 'steady', to: 13, maxHours: 6, onChunk: ({ m, ground }) => { if (ground === GROUND) chunks.push({ h: m.party.hours, killsByPerH: m.party.killsByPerH }); } });
     out[way] = chunks;
   }
   return out;

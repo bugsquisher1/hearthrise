@@ -238,6 +238,8 @@ The basic system stays exactly as the player knows it: a hero uses carried stock
 | Price | `storeCeiling` times the reference price of the crafted good of that strength (start 1.5) | Whatever players ask. In practice between the floor and the ceiling |
 | Trade | Never an item. It cannot be resold | Trades freely |
 
+**"Used first" holds whatever the slot names (2026-12-23, `1670-own-version-first.sql`).** A slot set to a store food or drink spends the hero's own crafted version of that same good while the hunt carries any, then buys the store's. Runes and arrows already did. Off means off: a crafted good on a slot switched Off is kept, to sell or to save, and the store's slot only buys. Before, a bar that named only the store's drink never touched the drink its own company made, so crafting for your own hunts saved nothing.
+
 So the store is a price ceiling and a safety net. It is not a supplier of anything good. A crafted kit wins twice, on price and on strength, and the two wins are separate levers.
 
 **How large the strength gap is.** A Master kit against a store kit is `storeLag` plus two quality rungs: 30 item steps at the starting values. The kit is one part of a hero's rating at weight `kitWeight` (start 0.15), so that is 4.5 hero steps. COMPUTED on `04`'s example ratios: about 3.2% more XP and 1.6% more coin an hour. I think that is too small to be felt, and the Lab should search `kitWeight` and `storeLag` until the gap is 6 to 10 hero steps, 4 to 7% of pace. It must stay small enough that a company on store basics still holds its ground one stance lower.
@@ -1315,6 +1317,33 @@ The full day with its hall sits 0.3 of a point over its range: it has something 
 | 5 | Security | S-row: the bench buy and the tool charge are new gold debits, fee 0 changes a price, and a price is never the client's. Read inside the one pre-EA review (CLAUDE.md section 2) | GO with its changes landed |
 
 A company past a gate at the apply buys the tier before it works those recipes again. MEASURED on 21 December: no live company has a making trade at Level 21 (the highest is Cooking, just under it), so nobody loses a recipe today. The release note says it plainly. The Crowns tool of 3.7 waits for the Crowns store.
+
+**A company past a gate already (2026-12-23, the owner: "Yes").** The first time the switch is lit, every account at Level 21 or more in Cooking, Smithing, Woodcrafting or Runecutting is given that trade's Sturdy tier free, so nobody loses jobs it had. Once an account and trade, by the Level held at that moment; higher tiers are bought as by everyone. Built in `1662-bench-gift.sql` (S-223), proven by `tests/work-benches.mjs` WB-GIFT.
+
+**A tier costs goods too (2026-12-23, the owner: "Build all of it, in order", before the switch is lit).** The gold stays. From tier 2 up a tier also takes bars, planks and one part found on a hunt, from the bag first and then Storage (`1675`, generated from `WORK_BENCH_GOODS` in `src/data/bench-goods.js`; `1676`, S-227). The free Sturdy tier takes none.
+
+| Tier | Kitchen | Forge | Workshop | Library |
+|---|---|---|---|---|
+| Sturdy | 45 Iron Bars, 45 Oak Planks, 120 Silk Thread | 60 Iron Bars, 30 Oak Planks, 150 Wolf Pelts | 30 Iron Bars, 60 Oak Planks, 60 Snare Wire | 30 Iron Bars, 60 Oak Planks, 120 Crow Quills |
+| Artisan | 80 Steel Bars, 80 Willow Planks, 60 Dented Copper Pots | 110 Steel Bars, 50 Willow Planks, 40 Bear Pelts | 50 Steel Bars, 110 Willow Planks, 80 Bowman's Fletching | 50 Steel Bars, 110 Willow Planks, 200 Magic Essence |
+| Masterwork | 130 Rune Bars, 130 Yew Planks, 200 Ice Shards | 175 Rune Bars, 85 Yew Planks, 150 Cutter's Tongs | 85 Rune Bars, 175 Yew Planks, 90 Barge Nails | |
+| Hearthforged | 180 Dawn Bars, 180 Duskwood Planks, 180 Pike Ferrules | 240 Dawn Bars, 120 Duskwood Planks, 60 Rake Tines | | |
+
+Why these. The House rooms held off sale took most of the demand for bars and planks with them. The bars and planks are the tier behind the one bought, so no tier waits on itself: 8.8, 15.7, 25.5 and 35.3 work-hours, about 245 over all the benches (a bar or a plank is 0.098 from its ore or log). MEASURED on the drop tables: each part is 4 to 10 hours of hunting for a party of four, on a ground reached before the gold is saved. One exception: a company playing 2 hours a day has the gold for the Artisan Kitchen near day 16 to 20 and reaches the Coppercap Warrens near day 29. Only Carry over spent nine of the parts before. An item's details name workstations only while the switch is on: the envelope says so (`1681`, S-232, `trade_jobs.benches`). Proven by `tests/work-benches.mjs` WB-GOODS and WB-SAYS, and `tests/alpha-windows-pure.mjs` AW-WS.
+
+**Today's Work window** shows the same tool price and sells the same tiers (`src/shell/windows/work-bench.js`), because phones keep it. Proven by `tests/alpha-windows-work.mjs` AW-WB.
+
+### 4.20 Work ordered by an exact amount (2026-12-22, game designer; the owner: "600 turnip juice", "instead of 2 hours of turnip juice")
+
+**How it plays.** The player orders goods, not hours: 600 Turnip Juice takes 600 turnips and makes 600. The time is shown beside it.
+
+- **The last batch may be short.** 600 is four batches of 146 and one of 16. The short batch takes that share of a batch's inputs, time and XP. Pay, XP, material and time a good do not move, so no balance number does.
+- **The lot** is the fewest goods whose every input is whole, worked out from the recipe, never set by hand: 1 for meals, drinks, crops, fish, Rune Essence and Blank Runes; 15 Whetstones, 100 Arrowheads, 1,500 Arrows, Bolts or Runes. One plank or bone can't be split, and rounding it up would make a small order dearer a good.
+- **An amount is what is worked, not what is promised.** A recipe the trade can still fail lands fewer; the order says its expected yield. Working until 600 are finished would need inputs nobody can quote at the start.
+- **Max** is the most the materials (bag and Storage), the work day and the time left allow, to the good.
+- **After a hunt** the hero goes back to the same amount, or to the most the materials left allow.
+
+Built in `1645-work-amounts.sql` (S-212), under 4.19's switch; `1646-kit-real-hours.sql` adds the company's real use an hour for the line beside the amount. The proof is `tests/work-benches.mjs` WA-*.
 
 ## 5. The supply and demand lifecycle
 

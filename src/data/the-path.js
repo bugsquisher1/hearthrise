@@ -60,8 +60,7 @@ export const THE_PATH = Object.freeze([
   row('first_level_5', event('first_level_5', 5), ['characters', 'hero_strip', 'party_plan', 'storage'],
     ref('src/data/recruits.js', 'RECRUITS', undefined, ['live']), 'account',
     '{Name} is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.'),
-  row('thicket', level(HUNTS('meadowbrook_thicket')), ['hunts'], null, 'hero', 'At Level 5 you can hunt Meadowbrook Thicket.'),
-  row('sewer', level(HUNTS('millrace_sewer')), ['hunts'], null, 'hero', 'At Level 5 you can hunt the Sewer with a party.'),
+  row('sewer', level(HUNTS('millrace_sewer')), ['hunts'], null, 'hero', 'At Level 5 you can hunt in the Sewer with a party.'),
   /* the Risk pick at the first party ground on the scale (20 sections 1.2 and 3.1), its coach card hunt-tutorial.js risk_pick */
   row('risk', level(HUNTS('millrace_sewer')), ['hunts'], ON_SCALE('millrace_sewer'), 'account',
     'At Level 5, pick a Risk for the Sewer. You start on Steady, and you can only die on Bold.', 'risk_pick'),
@@ -70,7 +69,8 @@ export const THE_PATH = Object.freeze([
     'When stamina runs out, your heroes go to work. Here\'s their plan.'),
   row('safe_to_close', event('party_hunt_15min', 6), ['safe_to_close'], null, 'account',
     'It\'s safe to close the game. Your party hunts for about {hours} more hours, then goes to work. Come back in about {back} hours.'),
-  row('wickstead', level(HUNTS('wickstead')), ['hunts'], null, 'hero', 'At Level 8 you can hunt Wickstead.'),
+  row('thicket', level(HUNTS('meadowbrook_thicket')), ['hunts'], null, 'hero', 'At Level 8 you can hunt in Meadowbrook Thicket.'),
+  row('wickstead', level(HUNTS('wickstead')), ['hunts'], null, 'hero', 'At Level 12 you can hunt in Wickstead.'),
   /* gear drops since the bench cut (09-crafting 4.13): the Graypelt Cloak is a Gray Wolf's Rare row, the Houndskin Cloak a drop too */
   row('graypelt_cloak', level(ref('src/data/slot-ladders.js', 'SLOT_ITEMS', 'graypelt_cloak', ['reqLv'])), ['hunts'], null, 'hero',
     'At Level 8 you can wear the Graypelt Cloak. Gray wolves drop it in the Thicket.'),
@@ -83,7 +83,7 @@ export const THE_PATH = Object.freeze([
     'At Level 12 you can wear Grayjaw\'s Ruff. Old Grayjaw drops it in the Thicket.'),
   row('world_boss', level(ref('src/data/world-boss.js', 'WORLD_BOSS', undefined, ['minLevel'])), ['world_boss'], FB13_BOSS, 'hero', 'At Level 13 you can fight {Boss name}.'),
   row('iron_gear', level(ref('src/data/gear-tiers.js', 'MATERIAL_TIERS', 'iron', ['level'])), ['iron_gear'], null, 'hero', 'At Level 10 you can wear iron gear.'),
-  row('mosslight', level(HUNTS('mosslight_glade')), ['hunts'], null, 'hero', 'At Level 16 you can hunt Mosslight Glade.'),
+  row('mosslight', level(HUNTS('mosslight_glade')), ['hunts'], null, 'hero', 'At Level 16 you can hunt in Mosslight Glade.'),
   row('talent_points', level(ref('src/data/talents.js', 'TALENT_RULES', undefined, ['pointLevels'])), ['talent_point'], FB11_TALENTS, 'hero',
     'At Level {N} you get a Talent point.'),
   row('houndskin_cloak', level(ref('src/data/slot-ladders.js', 'SLOT_ITEMS', 'houndskin_cloak', ['reqLv'])), ['hunts'], null, 'hero',

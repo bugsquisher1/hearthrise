@@ -5465,7 +5465,7 @@ const DB_ARMS = {
     if (!(Number(c1.inst) > h.from) || c1.seats.some((s) => Number(s) !== Number(c1.inst))) problems.push(`the members' clocks ${JSON.stringify(c1)} are not the instance's`);
     /* THE BACKLOG: 20 minutes owed, past the span cap: ONE slice a fire (the other selectors `instance_settled`, so
        the body's engine work is one slice, not one per member), the rest the next fires', slice by slice
-       (lane/c-tick-span: HUNT_SETTLE_SPAN_MS is 2 min, so 20 min is ten fires, never one more). */
+       (lane/c-tick-span: at the 3 min span 20 min is seven fires, never one more). */
     const span = M.HS.HUNT_SETTLE_SPAN_MS;
     const end = Number(c1.inst) + 20 * 60000;
     const want = Math.ceil((end - Number(c1.inst)) / span);
@@ -7041,7 +7041,7 @@ const MUTANTS = [
     from: '  return confirmedAs(o, plan, huntCheckOf(plan.inst, out, peers));',
     to: '  const v = await confirmedAs(o, plan, huntCheckOf(plan.inst, out, peers)); Object.assign(v.body, { hunt_track: out.track, hunt_events: out.events }); return v;' },
   { arm: 'SPAN', name: '[tick-span] the settle span is the pre-fix 15 min (a backlog body runs past the edge CPU)', file: join(FN, 'hunt-settle.js'),
-    from: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
+    from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
   { arm: 'SPAN', name: '[tick-span] the engine budget leaves no room for one slice under the edge CPU', file: join(FN, 'hunt-settle.js'),
     from: 'export const HUNT_ENGINE_BUDGET_MS = 800;', to: 'export const HUNT_ENGINE_BUDGET_MS = 1600;' },
   { arm: 'TICK-2', name: '[C2 away ctx] the instance span runs with ctx.away again', file: join(FN, 'accrue-hunt.js'),
@@ -7343,7 +7343,7 @@ const MUTANTS = [
   { arm: 'REPORT', name: 'the bar as played is never sent', file: join(FN, 'accrue-hunt.js'),
     from: 'barPlayedOf(hero ? hero.slots : null)', to: 'barPlayedOf(null)' },
   { arm: 'ANALYZER', name: 'the analyzer tally is never proposed', file: join(FN, 'accrue-hunt.js'),
-    from: "      analyzer: displayOnly(faults, s.mi.key, 'analyzer', () => analyzerOf(sim, unitIds, unit, s, ledger)) };", to: '      analyzer: null };' },
+    from: "      analyzer: displayOnly(faults, s.mi.key, 'analyzer', () => analyzerOf(tally, unit, s)) };", to: '      analyzer: null };' },
   { arm: 'SLOT', name: '[edge-tick-gate M17] the settle reads slot 0\'s perks for every slot', file: join(FN, 'hunt-settle.js'),
     from: '  for (const m of r.members) members.push(memberInput(m, inst, perksOf(read.perks, m.user, m.slot)));', to: '  for (const m of r.members) members.push(memberInput(m, inst, perksOf(read.perks, m.user, 0)));' },
   { arm: 'TICK-0', name: 'the world tick drops its hunt cohort', file: join(FN, 'tick.js'),

@@ -283,14 +283,13 @@ export const HUNT_MAX_DEGRADE = 3;
    (2027-02-04-tick-span.sql re-offers a session whose settle landed at the very next fire). Splitting a window
    moves no outcome: the engine is cut-invariant (tests/hunt-sessions-settle.mjs TICK-1 / BOTH-PATH / PARITY,
    tests/hunt-tick-shards.mjs OUTAGE).
-   WHY 2 MIN. Engine CPU grows with the simulated span and varies ~10x with the ground and the moment (measured
-   2026-10-28, Node, the real grounds: 0.3-1.4 ms per simulated second lightly loaded, 2.5-3.5 under load; the
-   optimization review's 4-hero p95 6.2). At 15 min one 4-hero instance cost 1-2.3 s, so after any tick outage past
-   ~4 min every 4-instance body ran over the edge's 2 s CPU limit and died on every retry: the backlog never
-   drained. 2 min clears a closed hunt's 90 s save (hr_tick_config.flush_seconds x fold_windows; 3 min when that
-   dial goes to 2, 1619-hunt-save-every-3-min.sql) and its worst slice (~0.75 s at 6.2 ms/s) fits beside HUNT_ENGINE_BUDGET_MS under the
-   limit; an edge slower than that bench is held by HUNT_RUN_CUT_MS. */
-export const HUNT_SETTLE_SPAN_MS = 2 * 60000;
+   WHY 3 MIN. Engine CPU grows with the simulated span and varies ~10x with the ground and the moment (measured
+   2026-10-28, Node, the real grounds: 0.3-1.4 ms per simulated second, 2.5-3.5 under load; a 4-hero p95 of 6.2). At 15 min one 4-hero instance cost 1-2.3 s, so after a tick outage every
+   4-instance body died on the edge's 2 s CPU limit, on every retry. 3 min clears a closed hunt's save at either
+   setting of hr_tick_config.fold_windows (90 s, or 3 min: 1619-hunt-save-every-3-min.sql); its worst slice (~1.1 s) is
+   held by HUNT_RUN_CUT_MS and THE WHOLE WORKER'S CPU, below. In the edge's own runtime (tools/beta-load.mjs --edge, 10
+   fours, cold workers): 708 ms of engine a 3 min save, the longest 1,027, against 561 a 90 s one. */
+export const HUNT_SETTLE_SPAN_MS = 3 * 60000;
 
 /* ONE ENGINE RUN ENDS HERE (2026-12-22). A run that has measured this much engine time stops at the swing it is on and what it played
    is saved; the rest stays owed like any slice's. The cut moves no outcome (the engine is cut-invariant, above), so a slow ground on a slow
@@ -301,7 +300,7 @@ export const HUNT_RUN_CUT_MS = 1000;
    is its CPU), shared by every settle of one tick body and fresh for each player door call. NO ENGINE RUN STARTS
    AT OR PAST IT — a body's next instance is deferred (left owed and leased; the roster puts the most-behind
    instance first in its next body), and a settle's retry or degrade step answers its last refusal instead — so a
-   request's engine CPU is at most this plus one slice: 0.8 s + ~0.75 s, under the edge's 2 s (EDGE_CPU_MS). A full
+   request's engine CPU is at most this plus one run (HUNT_RUN_CUT_MS), under the edge's 2 s (EDGE_CPU_MS). A full
    body at the steady window (4 x ~0.19 s at the 4-hero mean) runs whole. The first run of a request always starts.
    Pacing only: where a body stops never moves an outcome. */
 export const HUNT_ENGINE_BUDGET_MS = 800;
@@ -315,7 +314,8 @@ const perfNow = () => (globalThis.performance && typeof globalThis.performance.n
    stopped so on live between 19:52 and 20:46 UTC, two or three that landed in one worker at once, each inside its own request's budget. So
    one meter a worker, kept by index.ts (countWorkerCpu; none in a test or a bench that does not ask): WORKER_BOOT_MS, then every engine run
    and WORKER_RUN_MS of the reads and writes around it. A run is cut at the room left, and a tick's settle that finds less than
-   HUNT_RUN_MIN_MS is deferred (cpu_worker): owed, its lease freed, taken by the next fire in another worker. A player's own ask always runs.
+   HUNT_RUN_MIN_MS is deferred (cpu_worker): owed, its lease freed, taken by the next fire in another worker. A page's poll there
+   saves nothing and answers its hero's version (eight pages far behind in one worker stopped it at 2,247 ms, the same review); a verb's own settle always runs.
    A worker handed a NEW call WORKER_RELEASE_MS after it first refused some was not retired, so it stands under WORKER_RETIRES_MS, not at
    zero: the meter goes there (at WORKER_BOOT_MS one at 950 was let run 1,550 more and stopped with 11 saves; the v0.3.38 safety review,
    on the edge's own runtime). A call already running says nothing of that and releases nothing. Pacing only, like the budget: where a run stops never moves an outcome. */
@@ -528,6 +528,7 @@ export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._
  * @param o.session   the session the caller expects (tick roster), or null
  * @param o.project   answer with the caller's post-settle envelope (player doors)
  * @param o.live      a viewed ask: its read marks what the player watched (HUNT_READ_WATCHED_SQL; `o.watch: false`: not again)
+ * @param o.poll      a page's own 16 s poll, not a verb: in a worker with no CPU left it answers the hunt as it stands
  * @param o.confirm   a viewed hunt's poll whose browser runs a prediction: save only when flushDue says so (HUNT_FLUSH_MS)
  * @param o.end       its browser played a hunt's end or a boss's death: inside the floor, look for it (askOf 'look', lookDue)
  * @param o.minWindowMs  the floor below which nothing is settled
@@ -717,6 +718,13 @@ async function settlePlan(o, mode, budget, plan) {
     if (degraded > 0 && budgetSpent(budget)) return pending;
     /* the worker filled while this settle read its hunt (another call's run): the tick's is deferred, tick.js frees its lease */
     if (mode === 'tick' && !degraded && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };
+    /* and a page's poll is told its hero's version and no more: its next poll, or the tick, saves the hunt. The page reads the character itself
+       when that version is newer than its own (character-session.js _helloOnce) and drops one sent here, which was the largest share of the
+       database's time with 140 hunts open (2026-12-23). A verb's own settle still runs (THE WHOLE WORKER'S CPU). */
+    if (o.poll === true && !degraded && workerFull(budget)) {
+      return { outcome: 'nothing', reason: 'cpu_worker', status: 200,
+        body: { ok: true, settled: false, reason: 'cpu_worker', version: plan.version, now: new Date(plan.nowMs).toISOString() } };
+    }
     let p = ahead && ahead.p;
     let thrown = null;
     try {

@@ -163,6 +163,9 @@ export const BAG_TEXT = Object.freeze({
      horizon, 32 s on, saved at the next settle (46 s on live 2026-12-19); the hunt's rules, said where the press is (src/shell/gear-gate.js huntSwapWords) */
   hunt_goes_on: 'Your hero puts it on within a minute.',
   hunt_going_on: 'Going on: {item}',
+  /* the hunt ended before it went on: an alert line (src/shell/town-news.js notWornWatch) */
+  not_worn: 'Not equipped on {who}: {items}. The hunt ended first.',
+  not_worn_heroes: 'Items not equipped on {count} heroes. The hunt ended first.',
   hunt_weapon_only: 'Only another {type} while hunting',
   hunt_weapon_town: 'Unarmed heroes can equip a weapon only in town.',
   hunt_type_axe: 'pair of axes',

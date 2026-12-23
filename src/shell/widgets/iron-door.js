@@ -10,6 +10,7 @@ import { lateImport } from '../../utils/late-import.js';
 
 /* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one. At this module's own stamp. */
 const BODY_URL = new URL('./iron-hud.js', import.meta.url).href + new URL(import.meta.url).search;
+const LOOK_MS = 3000;
 /** @type {typeof import('./iron-hud.js') | null} */
 let body = null;
 
@@ -18,6 +19,12 @@ export const loadIronHud = (doc) => (body || !uiIron(doc) ? Promise.resolve() : 
 
 /** The new HUD's pieces while `doc` draws the new interface, else null. */
 export const ironHud = (doc) => (uiIron(doc) ? body : null);
+
+/** A look every few seconds, while the new interface draws and the page is seen, at what no envelope says: a Slayer title ready to claim (./iron-slayer.js). */
+export function mountIronWatch(win, account, alerts) {
+  const every = win.setInterval(() => { const hud = win.document.hidden ? null : ironHud(win.document); if (hud) hud.watchTitles(account, alerts); }, LOOK_MS);
+  return { destroy() { win.clearInterval(every); } };
+}
 
 /** The pieces for a widget already drawn in the new form, whatever the page's skin has become since: it is patched as it stands until it is mounted again. */
 export const drawnHud = () => body;

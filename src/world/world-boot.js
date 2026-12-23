@@ -35,6 +35,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { compileMap } from './core/map-compile.js';
 import { createBook } from './core/book.js';
 import { fpsFor } from './core/camera.js';
+import { DRAWN, frameGap } from '../render/device-prefs.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { uiIron } from '../render/ui-skin.js';
 import { heroBuilding, roofTargets, stepAlpha } from './core/roofs.js';
@@ -577,9 +578,9 @@ export async function bootWorld(panel, opts) {
     raf = 0;
     if (!live()) { running = false; return; }
     raf = win.requestAnimationFrame(frame);
-    if (last && t - last < 1000 / fpsFor(!!(mq && mq.matches)) - 2) return;
+    if (last && t - last < frameGap(fpsFor(!!(mq && mq.matches)))) return;   // Settings, Frame Rate Limit
     const dt = last ? t - last : 0;
-    last = t;
+    last = t; DRAWN.frames++;
     try { step(dt); } catch (e) { failedFrame(e); }
   }
   function sync() {

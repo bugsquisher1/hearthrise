@@ -22,14 +22,21 @@
 //         the other way; Show Loot and its longest setting stand on one line (hunting review H68, H69)
 //   IT-9  Chat held up off the menu while the page still loads goes back to where the player put it (hunting review H28)
 //   IT-10 the Tasks list in town: a hunting task is in view under the suggested actions on a short screen, and a tall one shows four of them
+//   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
+//         name whole; killed, the same frame says Defeated, the win and the drop. Switch off, today's bar (hunting review H77)
 //   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js
+// mutant-anchors: src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js
 // ════════════════════════════════════════════════════════════════════════
-import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { clone, wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
+import { ITEMS } from '../src/data/items.js';
+import { MONSTERS, monsterLevelOf } from '../src/data/monsters.js';
+import { WIDGETS_TEXT as EN } from '../src/data/text/widgets.js';
+import { WIDGETS as PT } from '../src/data/text/pt-BR/widgets.js';
+import { WIDGETS as PL } from '../src/data/text/pl-PL/widgets.js';
 
 const VIEW = { viewport: { width: 1366, height: 768 } };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -37,6 +44,7 @@ const inTown = (e) => { e.stamina = { ms: 20880000, max_ms: 43200000, at: new Da
 const TALLY = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [], day_ends_at: '2030-01-01T00:00:00Z' };
 const RECRUITS = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
 const GO = '.hs-launchers > .it-go';
+const LONGEST = Object.values(ITEMS).map((i) => String(i.name || i.n || '')).sort((a, b) => b.length - a.length).slice(0, 12);
 
 /** The boxes on screen of `map` {name: selector}; null for one not drawn. */
 const boxes = (page, map) => page.evaluate((m) => Object.fromEntries(Object.entries(m).map(([k, s]) => {
@@ -104,8 +112,8 @@ async function huntRule({ fails, open, shot, runs }) {
     if (slat.some((s) => over(s, b.right))) fails.push('IT-3 the small bar covers the plate\'s words');
     if (await o.page.$('.ht-task')) fails.push('IT-3 the plate names a hunting task');
     /* the feed at its full height, the Party whole: as it stands, then with its details open, on both screens */
-    await o.page.evaluate(() => { const l = document.querySelector('.hi-feed-l.is-loot'); for (let i = 0; i < 5; i++) l.insertAdjacentHTML('beforeend', '<li data-try><i></i><span>Bronze Platelegs</span><small>×5</small><b>65 gp</b></li>'); });
-    for (const size of [{ width: 1366, height: 768 }, { width: 1911, height: 936 }]) for (const open2 of [false, true]) {
+    await o.page.evaluate(() => { const l = document.querySelector('.hi-feed-l.is-loot'); for (let i = 0; i < 5; i++) l.insertAdjacentHTML('beforeend', '<li data-try><i></i><span><i class="hi-feed-n">Reinforced Bronze Platelegs</i> <small>×5</small></span><b>65 gp</b></li>'); });
+    for (const size of [{ width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1911, height: 936 }]) for (const open2 of [false, true]) {
       await o.page.setViewportSize(size);
       const more = await o.page.$('[data-hs-widget="party"] [data-hs-act="expand"][aria-pressed="false"]');
       if (more && open2) await more.click().catch(() => {});
@@ -113,6 +121,10 @@ async function huntRule({ fails, open, shot, runs }) {
       const q = await boxes(o.page, { feed: '.hi-feed', bar: '.hi-bar', party: '[data-hs-widget="party"]' });
       if (q.feed && (over(q.feed, q.bar) || over(q.feed, q.party) || q.feed.r - q.feed.l < 150)) fails.push('IT-3 the feed at ' + size.width + (open2 ? ' with the Party\'s details open' : '') + ': ' + JSON.stringify(q));
       if (!q.feed && !open2) fails.push('IT-3 no feed at ' + size.width);
+      /* the longest names there are, beside a count and a price: whole, on a second row where the action bar leaves the feed little */
+      const long = await o.page.$eval('.hi-feed-l.is-loot > li[data-try]', (li, l) => { const n = li.querySelector('.hi-feed-n'), was = li.innerHTML; li.querySelector('small').textContent = '×12'; li.querySelector('b').textContent = '1,250 gp';
+        const out = l.filter((x) => { n.textContent = x; const s = n.parentElement; return [n, s].some((e) => e.clientWidth && e.scrollWidth > e.clientWidth) || n.getBoundingClientRect().right > s.getBoundingClientRect().right + 1; }); li.innerHTML = was; return out; }, LONGEST);
+      if (q.feed && long.length) fails.push('IT-3 the loot at ' + size.width + ' cuts ' + long.slice(0, 3).join());
       const cut = await o.page.$$eval('.hp-name', (l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
       if (cut.length) fails.push('IT-3 the Party cuts ' + cut.join() + ' at ' + size.width);
     }
@@ -142,7 +154,7 @@ async function huntRule({ fails, open, shot, runs }) {
       return { says: [label, ...e.querySelectorAll('.hp-rule-by, .hh-seg')].filter((x) => x.offsetWidth).map((x) => x.textContent), lines: Math.round(r(label).height / parseFloat(getComputedStyle(label).lineHeight)), gap: Math.round(r(leave).top - r(e).bottom) }; });
     if (rule.says.length !== 3 || !/^Set by /.test(rule.says[1]) || rule.says[2] !== 'Return Together' || rule.lines !== 1 || rule.gap > 16) fails.push('IT-3 the leader\'s rule reads ' + JSON.stringify(rule));
     /* a window over the feed's corner (narrow, so there is room between it and the bar): the feed waits, it never prints beside it */
-    await o.page.setViewportSize({ width: 1911, height: 1000 });
+    await o.page.setViewportSize({ width: 2300, height: 1000 });
     await o.page.keyboard.press('b');
     await o.page.waitForSelector('[data-hs-win="inventory"]', { timeout: 4000 }).catch(() => {});
     const over1 = await o.page.addStyleTag({ content: '[data-hs-win="inventory"] { left: 0 !important; right: auto !important; top: auto !important; bottom: 20px !important; width: 80px !important; min-width: 0 !important; } .hs-widget { padding-top: 1px !important; }' });
@@ -280,6 +292,42 @@ async function plateRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
+/* THE BOSS'S FRAME. `hp` of his 1,400 in the pose of a hunt on `hunt`; `won`: the server's count of his kills rose and his own drop is in the loot */
+const KING = (e, hunt, kind, hp, won = 0) => { e.hunt = Object.assign({}, e.hunt, { hunt_id: hunt }); e.hunt.pose = Object.assign({}, e.hunt.pose, { units: e.hunt.pose.units.filter((u) => u.side === 'hero').concat({ u: 190, side: 'monster', kind, boss: true, x: 12, y: 8, hp, hp_max: 1400, alive: hp > 0 }) });
+  e.entry_gates = { calls: { rat_king: { boss: 'rat_king', need: 10, have: 3 + won, ok: false, short: 7 - won } } };
+  for (const v of ['hero', 'party']) e.hunt_analyzer[v].loot = won ? { rat_tail: 3, kingsgrate: 1 } : { rat_tail: 3 }; };
+async function bossRule({ fails, open, shot }) {
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; KING(e, 'millrace_sewer', 'rat_king', 1120); } });
+  const read = () => o.page.evaluate(() => { const w = document.querySelector('[data-hs-widget="boss-bar"]'), q = document.querySelector('.hi-target:not(.hs-boss)'), b = w && w.querySelector('.hs-boss'); if (!b || !b.offsetHeight) return 'no boss';
+    const words = [...b.querySelectorAll('*')].filter((e) => !e.childElementCount && e.textContent && e.offsetWidth).map((e) => e.textContent), marks = [...b.querySelectorAll('.hs-boss-mark')].filter((e) => e.offsetWidth).length, face = b.querySelector('.hi-target-face > img'), bar = b.querySelector('.hs-boss-track');
+    return (b.matches('.hi-target') ? 'framed ' : 'bare ') + (face ? face.getAttribute('src').split('/').pop() + ' ' : '') + words.join(' | ') + (bar.offsetHeight && !bar.textContent ? ' | an empty bar' : '') + (marks ? ' | ' + marks + ' lines' : '') + (q && q.offsetHeight ? ', and a target' : ''); });
+  if (!o.up || !(await wait(o.page, () => !!document.querySelector('[data-hs-widget="boss-bar"] .hs-boss')?.offsetHeight, null, 8000))) { fails.push('IT-13 no boss on screen'); await o.ctx.close(); return; }
+  await o.page.evaluate(() => document.fonts.ready);
+  await o.page.waitForTimeout(500);
+  await shot(o.page, 'boss');
+  const says = await read(), at = await boxes(o.page, { boss: '.hs-boss', slat: '.hi-slat' });
+  if (says !== 'framed rat_king.png Rat King | Boss · Level ' + monsterLevelOf(MONSTERS.rat_king) + ' | 1,120 / 1,400') fails.push('IT-13 the Rat King reads ' + says);
+  if (!at.boss || !at.slat || at.boss.t - at.slat.b !== 8) fails.push('IT-13 he is not where the target stood, 8 px under the plate: ' + JSON.stringify(at));
+  /* every boss there is, in the three languages */
+  const all = Object.values(MONSTERS).filter((m) => m.boss).flatMap((m) => [EN, PT, PL].map((w) => [m.name, w.boss_level.replace('{n}', monsterLevelOf(m))]));
+  const cut = await o.page.$eval('.hs-boss', (b, l) => { const n = b.querySelector('.hi-target-name'), v = b.querySelector('.hi-target-lv'), was = [n.textContent, v.textContent];
+    const out = l.filter(([name, level]) => { n.textContent = name; v.textContent = level; return n.scrollWidth > n.clientWidth; }).map((x) => x.join(', ')); [n.textContent, v.textContent] = was; return out; }, all);
+  if (all.length < 30 || cut.length) fails.push('IT-13 of ' + all.length + ' the frame cuts ' + cut.slice(0, 3).join(' | '));
+  const next = async (...a) => { const was = o.s.env; o.s.env = clone(was); KING(o.s.env, ...a); await pushEnvelope(o.page, o.s); await o.page.waitForTimeout(700); const said = await read(); o.s.env = was; return said; };
+  const dead = await next('millrace_sewer', 'rat_king', 0, 1);
+  await shot(o.page, 'boss-fell');
+  if (dead !== 'framed rat_king.png Rat King | Defeated | Wins: 4 | Dropped: Kingsgrate') fails.push('IT-13 killed he reads ' + dead);
+  const called = [await next('millrace_sewer_called', 'rat_king_called', 560), await next('millrace_sewer_called', 'rat_king_called', 280)].join(' // '), lv = 'framed rat_king.png The Rat King | Boss · Level ' + monsterLevelOf(MONSTERS.rat_king_called) + ' | ';
+  if (called !== lv + '560 / 1,400 | Adds incoming | 2 lines // ' + lv + '280 / 1,400 | Enraged | 2 lines') fails.push('IT-13 past his lines he reads ' + called);
+  if (o.errors.length) fails.push('IT-13 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+  const off = await open({ ...VIEW, mutateEnv: (e) => KING(e, 'millrace_sewer', 'rat_king', 1120) });
+  await wait(off.page, () => !!document.querySelector('[data-hs-widget="boss-bar"] .hs-boss')?.offsetHeight, null, 8000);
+  const live = await off.page.$eval('[data-hs-widget="boss-bar"]', (e) => e.innerText.replace(/\s+/g, ' ').trim() + (e.querySelector('.hi-target, .hs-boss-hp') ? ' in the frame' : '')).catch(() => 'nothing');
+  if (live !== 'Rat King 80%') fails.push('IT-13 the switch off, the bar reads ' + live);
+  await off.ctx.close();
+}
+
 /* a phone draws no skin (ui-skin.js), and the strip is mounted once: its parts go back where the live strip made them */
 async function phoneRule({ fails, open }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
@@ -315,6 +363,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-8')) await tipRule(k);
     if (k.runs('IT-10')) await listRule(k);
     if (k.runs('IT-12')) await plateRule(k);
+    if (k.runs('IT-13')) await bossRule(k);
   });
 }
 
@@ -352,6 +401,13 @@ const MUTANTS = [
   ['IT-11 a tip knows one column', 'src/shell/hud-room.js', 'was.far ? [far, near] : [near, far]', '[near]'],
   ['IT-11 the loot list never gives a tip room', 'src/shell/hud-room.js', "plate.classList.toggle('is-short', on)", "plate.classList.toggle('is-short', false)"],
   ['IT-11 Show Loot breaks in two', 'src/styles/iron-hud.css', 'color: var(--k-title); white-space: nowrap; }', 'color: var(--k-title); } :root[data-ui="iron"] .hi-feed-ground > .hh-tool { min-width: 124px; }'],
+  ['IT-3 the loot list cuts every name at 1440', 'src/styles/iron-hud.css', '@container hi-feed (max-width: 289px)', '@media (max-height: 899px)'],
+  ['IT-3 the loot list cuts a long name beside open ground', 'src/styles/iron-hud.css', 'width: min(356px, var(--feed-w, 290px))', 'width: min(290px, var(--feed-w, 290px))'],
+  ['IT-13 the boss keeps the bare bar', 'src/shell/widgets/boss-bar.js', 'if (hud) { hudSheet(ctx.doc); return hud.bossHtml(UNDER); }', ''],
+  ['IT-13 a boss reads like any rat', 'src/shell/widgets/iron-boss.js', "row.boss ? t('widgets.boss_level', { n }) : ", ''],
+  ['IT-13 the empty bar stays over the win', 'src/shell/widgets/iron-boss.js', "prop(bar, 'hidden', v.fell && v.wins !== null);", "prop(bar, 'hidden', false);"],
+  ['IT-13 the frame drops as he is struck', 'src/styles/iron-hud.css', '.hs-boss.hi-target { margin-top: -4px;', '.hs-boss.hi-target {'],
+  ['IT-13 a long name is cut', 'src/styles/iron-hud.css', '.hi-target.is-boss:not([hidden]) { width: 320px; }', ''],
   ['IT-12 the plate says Last Hunt while the party hunts', 'src/shell/widgets/hunt-topbar.js', 'iron.patchWayBack(el, ctx); ', ''],
   ['IT-12 the way back goes as the Report is closed', 'src/shell/shell-hud.js', 'back || !summaryDone(', '!summaryDone('],
   ['IT-12 Rejoin Party goes nowhere', 'src/shell/widgets/hunt-topbar.js', "if (action === 'way-back')", "if (action === 'no-way')"],

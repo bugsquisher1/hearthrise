@@ -57,6 +57,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { importsOf } from './layering.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -72,7 +73,7 @@ async function load(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href + V);
   const [sim, rng, obs, scene, camera, mapc, maps, terrain, hunts, monsters, items, sets, bookm] = await Promise.all(ENTRIES.map(imp));
   const manifests = {};
-  for (const set of sets.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of sets.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
   const sprites = new Proxy(book.sprites, { get: (t, k) => t[k] || bookm.STUB_SPRITE });
   const tables = { materials: terrain.MATERIALS, sprites, openClasses: terrain.OPEN_CLASSES, lights: terrain.LIGHTS };

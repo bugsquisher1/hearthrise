@@ -6,7 +6,7 @@
 // to, summed, the Level from the first to the last, and every death, each still under its own session (`parts`). Pure over the stored cards.
 //
 //   cardsOf(ctx, cur, mates)  slot -> card, the hero on screen's first   ·   joinCards(main, list)  a hero's cards as one
-//   partsOf(card)  the cards behind it   ·   idsOf(card)  their sessions   ·   depthOf(cur, cards)  the hunt's Depth facts   ·   deathsOf(cs, card)  its deaths, each with its killer
+//   partsOf(card)  the cards behind it   ·   idsOf(card)  their sessions   ·   depthOf(cur, cards)  the hunt's Depth facts   ·   depthSaid(d, live)  the one its header names   ·   deathsOf(cs, card)  its deaths, each with its killer
 //   findsOf(ctx, cards, { loot, rares, newest })  the finds and Rares of a hunt with a joined card, the earlier session's too
 // ════════════════════════════════════════════════════════════════════════
 import { deathLogOf } from '../../session/character-sections.js';
@@ -46,6 +46,10 @@ export function depthOf(cur, cards) {
   return read(long) || read(cur) || null;
 }
 
+/** The Depth the header names: the deepest a finished hunt reached, and where a hunt still on stands, as the hunt's bar says (review 2026-12-23 H83:
+    "Depth 5" over a bar that read 2). 0 for none. Pure. */
+export const depthSaid = (d, live) => (!d ? 0 : live && d.held ? d.held : Math.max(d.deep || 0, d.held || 0));
+
 /** A hero's cards of one hunt as one: `main` the card it is told by (its session, its end, its report), `list` all of them, `main` too. */
 export function joinCards(main, list) {
   if (list.length < 2) return main;
@@ -84,16 +88,17 @@ export function cardsOf(ctx, cur, mates) {
   return out;
 }
 
-/** The report's loot rows and Rares ({ loot, rares }, hunt-summary.js's own) as they are, or read again where a hero has more than one card: the finds
-    of the session it fell in are the hunt's too. */
+/** The report's loot rows and Rares ({ loot, rares }, hunt-summary.js's own) as they are, or read again where a hero has more than one card (the finds
+    of the session it fell in are the hunt's too) or the hunt is still on. */
 export function findsOf(ctx, cards, { loot, rares, newest }) {
-  const cs = ctx.character;
-  if (![...cards.values()].some((c) => c.parts)) return { loot, rares };
+  const cs = ctx.character, all = [...cards.values()], joined = all.some((c) => c.parts);
+  /* a hunt still on tells every own hero's Rares too: opened mid-hunt they fell out of "Found This Hunt", 4 to 1 (review 2026-12-23 H41) */
+  if (!joined && !all.some((c) => c.live)) return { loot, rares };
   const peers = ctx.peers(), hero = (slot) => (slot === cs.slot ? cs : peers.find((o) => o.slot === slot) || null);
   const own = [...cards].map(([slot, c]) => ({ hero: hero(slot), c })).filter((x) => x.hero).map(({ hero: o, c }) => ({ hero: o, name: nameOf(o) || '', loot: c.loot || [], c }));
   const seen = new Set(rares.map((x) => x.p.id)), more = own.flatMap((x) => idsOf(x.c).flatMap((id) => piecesFoundIn(x.hero, id)).map((p) => ({ p, by: x.hero === cs ? '' : x.name }))).filter((x) => !seen.has(x.p.id));
   const mine = own.find((x) => x.hero === cs);
-  return { loot: topLoot(newest ? [cs, ...crewOf(peers, cs)] : [], mine ? mine.loot : [], own.filter((x) => x !== mine), nameOf(cs) || ''), rares: rares.concat(more) };
+  return { loot: !joined ? loot : topLoot(newest ? [cs, ...crewOf(peers, cs)] : [], mine ? mine.loot : [], own.filter((x) => x !== mine), nameOf(cs) || ''), rares: rares.concat(more) };
 }
 
 /** The deaths a hero's card keeps, each with who struck it down from the account's death log. */

@@ -20,6 +20,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 const row = (r) => Object.freeze(Object.assign({ more: [], gapMs: 60, gain: 1 }, r));
+/** Whose share of the volume a sound takes (Settings: Combat Sounds, Loot and Level-Up Sounds, Interface Sounds); any id not here is the interface's. */
+export const SOUND_KIND = Object.freeze({ hit: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', loot: 'loot', rare: 'loot', levelup: 'loot' });
 
 export const SOUNDS = Object.freeze({
   click: row({ file: 'click.mp3', gapMs: 50 }),

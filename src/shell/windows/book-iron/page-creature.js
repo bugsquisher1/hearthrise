@@ -39,7 +39,7 @@ export function creaturePage(k, L, R, o) {
   let scene = draw(height);
   L.append(scene);
   if (rec.log && known && hasText('fieldnotes.note_' + c.id)) L.append(k.note(t('fieldnotes.note_' + c.id), 'is-field'));
-  const titles = [...slayerRows(k, c, o), ...titleRows(k, c, rec)];
+  const titles = [...trophyRows(k, c, rec), ...slayerRows(k, c, o), ...titleRows(k, c, rec)];
   if (rec.log) L.append(mastery(k, c, o));
   if (!short) L.append(...titles);
   /* a page a little too long gives up some of the drawing before it scrolls */
@@ -72,6 +72,12 @@ function kindRow(k, c) {
   return k.el('div', 'bk-sub', kind, k.el('span', '', t('book.level_n', { level: whole(c.level) })));
 }
 
+/* the House's trophy of it, earned by another hero: its press opens this page, whose own count is the hero's on screen */
+function trophyRows(k, c, rec) {
+  const o = rec.trophies[c.id];
+  return o ? [k.head(t('book.house_trophy')), k.row(o.name, t('book.kills_n', { count: o.kills, n: whole(o.kills) }))] : [];
+}
+
 /* the hero titles won by killing this creature that the server lists for this hero: its own count and price */
 function titleRows(k, c, rec) {
   return rec.titles.filter((x) => TITLES[x.id] && TITLES[x.id].monsters.includes(c.id)).flatMap((x) => {
@@ -82,15 +88,15 @@ function titleRows(k, c, rec) {
 }
 
 /* the title its Slayer rank earns, once this hero has the rank and the server has the titles: claimed here at no price (hr_title_buy counts the
-   kills itself), worn from the Character window */
+   kills itself), and put on here once it is theirs; the Character window takes it off again */
 function slayerRows(k, c, { rec, busy, said }) {
   if (!rec.slayer || rec.rank(c.id) <= SLAYER) return [];
-  const id = slayerTitleId(c.id), held = rec.titles.some((x) => x.id === id && x.held);
-  const claim = held ? null : k.act(k.el('button', 'hh-tool bk-claim', t('book.claim_title')), 'bk-claim', { pick: c.id });
-  if (claim) claim.disabled = !!busy;
-  const line = said && !held ? k.note(said) : null;
+  const id = slayerTitleId(c.id), held = rec.titles.some((x) => x.id === id && x.held), worn = rec.titles.some((x) => x.id === id && x.worn), does = held ? 'bk-wear' : 'bk-claim';
+  const press = worn ? null : k.act(k.el('button', 'hh-tool ' + does, t(held ? 'controls.equip' : 'book.claim_title')), does, { pick: c.id });
+  if (press) press.disabled = !!busy;
+  const line = said ? k.note(said) : null;
   if (line) attr(line, 'role', 'status');
-  return [k.head(t('book.hero_title')), k.el('div', 'bk-row is-title', k.el('b', '', titleName(SLAYER_TITLES[id].words)), k.el('i'), claim || k.el('b', '', t('book.owned'))), line].filter(Boolean);
+  return [k.head(t('book.slayer_title')), k.el('div', 'bk-row is-title', k.el('b', '', titleName(SLAYER_TITLES[id].words)), k.el('i'), press || k.el('b', '', t('book.equipped'))), line].filter(Boolean);
 }
 
 /* ── MASTERY ── */

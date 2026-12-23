@@ -42,6 +42,7 @@ export const WIDGETS_TEXT = Object.freeze({
   basic_attack: 'Basic Attack',
   drag_to_move: 'Drag to move',
   the_boss: 'Boss',
+  boss_level: 'Boss · Level {n}',
   boss_fell: 'Defeated',
   boss_win: 'Wins: {n}',
   boss_dropped: 'Dropped: {items}',

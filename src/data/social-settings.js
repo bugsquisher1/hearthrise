@@ -19,5 +19,6 @@ export const SOCIAL_SETTINGS = Object.freeze([
     help: 'You don\'t see their chat, and they can\'t message, add or inspect you.',
     type: 'action',
     open: 'friends',
+    tab: 'blocked',
   }),
 ]);

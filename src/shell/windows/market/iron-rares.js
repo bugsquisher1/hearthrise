@@ -18,7 +18,7 @@ import { signatureRuleOf } from '../../item-lore.js';
 import { pieceName, traitRules, traitWords, whereWords, pieceLevel, standingWord } from '../../piece-words.js';
 import { slotPicks, rarityPicks, slotWords, pieceAskStep } from '../../market-pieces.js';
 import { WANT_RARITIES, wantHold } from '../../market-wanted.js';
-import { pieceSuits } from '../../piece-suits.js';
+import { bestHero } from '../../item-verdicts.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { slotTraits, traitSlots, traitName } from '../../../render/source-names.js';
 import { WANT_TRAITS } from '../../../session/edge-intents.js';
@@ -98,7 +98,7 @@ export function patchPieceCols(sheet, p, secs) {
   markup(r, pieceDoesHtml(p) + facts.join(''));
 }
 export const originSec = (p) => [t('market.mi_origin'), [whereWords(p) ? [t('market.mi_found'), whereWords(p)] : null]];
-export function partySec(v, p) { const suit = pieceSuits(heroesOf(v.ctx, v.cs), p, v.cs); return suit ? [t('market.mi_party'), [[t('market.mi_upgrade_for'), suit.name]]] : null; }
+export function partySec(v, p) { const best = bestHero(p, heroesOf(v.ctx, v.cs), v.cs); return best ? [t('market.mi_party'), [[t('market.mi_upgrade_for'), best.name]]] : null; }
 /** "Rare Helmet": each language puts the two words in its own order. */
 export const kindWords = (rarity, slot) => (rarity && slot ? t('market.mi_piece_kind', { rarity, slot }) : rarity || slot);
 export const pieceKind = (p) => kindWords(standingWord(p), slotWords(p.slot));

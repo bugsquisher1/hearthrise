@@ -80,11 +80,10 @@ const act = (id, more = '') => '[data-hs-act="' + id + '"]' + more;
 const SENTENCES = async () => {
   await import('/src/data/text/late/roads.js');
   const L = await import('/src/render/talent-lines.js'), F = await import('/src/shell/windows/talents/iron-facts.js'), A = await import('/src/shell/windows/talents/iron-art.js'), D = await import('/src/data/talents.js'), bad = [];
-  for (const level of [1, 30, 64, 100, 200]) for (const n of D.TALENT_NODES) for (const o of ['rank', 'open', 'hearth', 'start', 'crossing'].includes(n.kind) || n.id === 'havora' ? [] : n.options || [null]) {
+  for (const level of [1, 30, 64, 100, 200]) for (const n of D.TALENT_NODES) for (const o of ['rank', 'open', 'hearth', 'start'].includes(n.kind) ? [] : n.options || [null]) {
     const x = L.talentLines(n, o, level), all = x.gain.concat(x.cost), name = n.id + (o ? ' ' + o.id : '');
     if (!all.length || all.some((s) => !s || /undefined|NaN|null|\{|\}|Infinity|roads\./.test(s))) bad.push(name + ' at Level ' + level + ' says ' + JSON.stringify(all));
-    /* a talent of Havora Crossing shows the ability it lends */
-    if (level === 1 && n.kind !== 'border' && !A.hasMark(o ? o.id : n.id)) bad.push(name + ' has no mark');
+    if (level === 1 && !A.hasMark(o ? o.id : n.id)) bad.push(name + ' has no mark');
   }
   for (const n of D.TALENT_NODES) if (F.isBranch(n) && !F.branchOf(n.id)) bad.push(n.id + ' is a choice without a name');
   return bad;

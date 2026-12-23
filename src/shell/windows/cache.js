@@ -49,8 +49,14 @@ function scratchOf(cs) {
   if (!s) { s = holdAsks('cache', { item: null, pick: null, done: null, paid: null, worn: false, pending: false, msg: '' }); SCRATCH.set(cs, s); }
   return s;
 }
+/* WHOSE BAG IT READS: the hero on screen's, or the one the Hunt Report opened it for (`item@slot`): that report tells every own hero's caches, so the window
+   then counts them all, names the hero whose cache it is and goes on to the next one who holds one (hunting review 2026-12-23 H84). By window manager. */
+const FOR = new WeakMap();
+const slotFor = (ctx) => FOR.get(ctx.wm) ?? null;
+const forHero = (ctx) => { const slot = slotFor(ctx), o = slot === null ? null : (ctx.peers ? ctx.peers() : []).find((h) => h && h.slot === slot); return o && o !== ctx.character ? { ...ctx, character: o } : ctx; };
 const heroesOf = (ctx) => [ctx.character, ...(ctx.peers ? ctx.peers() : []).filter((h) => h && h !== ctx.character)];
 const cachesIn = (cs) => (bagOf(cs) || []).filter((r) => cacheGroundOf(r.id) && r.qty > 0);
+const inBags = (heroes, item = null) => heroes.reduce((n, h) => n + cachesIn(h).reduce((m, r) => m + (item === null || r.id === item ? r.qty : 0), 0), 0);
 const bidOf = (cs, id) => { const s = shopOf(cs); return s && s.bids.has(id) ? s.bids.get(id) : null; };
 
 /* what a ground's cache may hold, once a ground: the rows never change under a page */
@@ -140,9 +146,11 @@ const wearable = (cs, o) => {
 };
 
 /* a chosen cache keeps the words it was chosen by: equipping the reward must not reword it */
-renderCache.patch = function patchCache(body, ctx) {
-  const root = body.querySelector('.cb'), cs = ctx.character, sc = scratchOf(cs), again = () => ctx.refresh('cache');
-  const asked = ctx.wm.takeTab('cache'), opened = !!asked || root.getAttribute('data-hero') !== String(cs.slot);
+renderCache.patch = function patchCache(body, shell) {
+  const wish = shell.wm.takeTab('cache'), [asked, slot] = wish ? wish.split('@') : [null];
+  if (wish) FOR.set(shell.wm, slot === undefined ? null : Number(slot));
+  const ctx = forHero(shell), root = body.querySelector('.cb'), cs = ctx.character, sc = scratchOf(cs), again = () => ctx.refresh('cache');
+  const opened = !!asked || root.getAttribute('data-hero') !== String(cs.slot);
   attr(root, 'data-hero', String(cs.slot));
   if (asked) { if (!sc.pending) { sc.done = null; sc.worn = false; sc.msg = ''; } if (cacheGroundOf(asked)) sc.item = asked; }
   askCaches(ctx.account, cs, opened, again);
@@ -150,14 +158,15 @@ renderCache.patch = function patchCache(body, ctx) {
   if (sealed) { sc.item = v.item; sc.paid = null; }
   if (v.step !== 'done' && !v.offers[sc.pick]) sc.pick = null;
   attr(root, 'data-step', v.step);
-  text(root.querySelector('.cb-kick'), ground ? huntName(ground) : '');
+  const heroes = heroesOf(ctx), all = slotFor(shell) === null ? [cs] : heroes, whose = heroes.length > 1 && (all.length > 1 || cs !== shell.character) ? nameOf(cs) : '';
+  text(root.querySelector('.cb-kick'), [ground ? huntName(ground) : '', whose].filter(Boolean).join(' · '));
   text(root.querySelector('h3'), v.item ? itemName(v.item) : t('early.cb_none'));
-  const kept = v.step === 'done' ? v.offers[sc.done.n] : null, held = cachesIn(cs), left = held.reduce((n, r) => n + r.qty, 0), mine = held.find((r) => r.id === v.item), bid = v.item ? bidOf(cs, v.item) : null;
+  const kept = v.step === 'done' ? v.offers[sc.done.n] : null, left = inBags(all), here = v.item ? inBags(all, v.item) : 0, bid = v.item ? bidOf(cs, v.item) : null;
   const names = kept ? sc.done.views[sc.done.n].name : '';
   text(root.querySelector('.cb-lead'), sealed ? t('early.cb_lead', { count: CACHE.offers }) : v.step === 'open' ? t('early.cb_choose', { count: v.offers.length, rest: v.offers.length - 1 })
     : kept ? t(kept.kind === 'coin' ? 'early.cb_got_gold' : 'early.cb_got', { thing: names }) : '');
   const figs = { a: sealed ? ['early.cb_cost', v.fee] : ['early.cb_paid', v.step === 'none' ? null : v.fee], b: ['early.cb_shop', sealed ? bid : null],
-    c: sealed ? ['early.cb_quantity', mine ? mine.qty : null] : ['early.cb_left', left || null] };
+    c: sealed ? ['early.cb_quantity', here || null] : ['early.cb_left', left || null] };
   for (const [k, [label, n]] of Object.entries(figs)) {
     const el = root.querySelector('[data-fig="' + k + '"]');
     prop(el, 'hidden', n === null); text(el.firstElementChild, t(label)); text(el.lastElementChild, n === null ? '' : k === 'c' ? whole(n) : gold(n));
@@ -198,13 +207,19 @@ renderCache.patch = function patchCache(body, ctx) {
   press('cb-close', !sealed && v.step !== 'open');
 };
 
-renderCache.act = function actCache(ctx, body, action, ev, el) {
+renderCache.act = function actCache(shell, body, action, ev, el) {
   if (ev.type !== 'click' || !action.startsWith('cb-')) return false;
-  const cs = ctx.character, sc = scratchOf(cs), q = cachesOf(cs).q, v = viewOf(cs, sc, q), again = () => ctx.refresh('cache');
+  const ctx = forHero(shell), cs = ctx.character, sc = scratchOf(cs), q = cachesOf(cs).q, v = viewOf(cs, sc, q), again = () => ctx.refresh('cache');
   if (action === 'cb-close') { sc.done = null; ctx.wm.close('cache'); return true; }
   if (sc.pending || el.disabled) return true;
   if (action === 'cb-pick') { if (v.step === 'open') { sc.pick = Number(el.getAttribute('data-n')); sc.msg = ''; again(); } return true; }
-  if (action === 'cb-next') { Object.assign(sc, { done: null, worn: false, msg: '', pick: null }); again(); return true; }
+  if (action === 'cb-next') {
+    const item = v.item, own = heroesOf(ctx), next = slotFor(shell) === null ? cs : own.find((h) => inBags([h], item)) || own.find((h) => inBags([h])) || cs;
+    Object.assign(sc, { done: null, worn: false, msg: '', pick: null });
+    if (next !== cs) { FOR.set(shell.wm, next.slot); Object.assign(scratchOf(next), { item, done: null, worn: false, msg: '', pick: null }); }
+    again();
+    return true;
+  }
   if (action === 'cb-keep') {
     const n = sc.pick, offers = v.offers;
     if (v.step !== 'open' || !offers[n]) return true;

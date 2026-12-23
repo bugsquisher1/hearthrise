@@ -30,7 +30,7 @@ export function titlesHtml() {
 const lineOf = (r) => {
   const d = TITLES[r.id];
   return {
-    name: d ? d.name : r.words,
+    name: d ? d.name : r.words.replace(/^the /, ''),
     label: d ? d.label : t('sheet.kills'),
   };
 };
@@ -81,7 +81,7 @@ export function actTitles(ctx, sc, action, ev, el, repaint) {
   const list = titlesOf(cs);
   const r = list && list.rows.find((x) => x.id === el.getAttribute('data-title'));
   if (!r || sc.pending) return true;
-  const name = lineOf(r).name.replace(/^the /, '');   // a Slayer title is only its words, "the Gray Wolf Slayer"
+  const { name } = lineOf(r);
   if (r.held) {
     runIntent(sc, repaint, () => wearTitle(ctx.account, cs, r.worn ? null : r.id), r.worn ? t('sheet.unequipping') : t('sheet.equipping'),
       () => (r.worn ? t('sheet.unequipped', { name }) : t('sheet.equipped_2', { name })), cs);

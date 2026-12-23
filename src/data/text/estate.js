@@ -111,6 +111,7 @@ export const ESTATE_TEXT = Object.freeze({
   about_garden: 'Adds Farm plots',
   about_works: 'Cosmetic only',
   about_trophies: 'Creatures at Nemesis Rank',
+  hero: 'Hero',
   kills: 'Kills',
   property_now: 'Current Property',
   property_n: 'Property {n} of {total}',

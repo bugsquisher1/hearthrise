@@ -88,10 +88,11 @@ function holdStart(ctx, st, view, r, num, repaint) {
 }
 
 /** WHAT AN ORDER ADDS TO ITS TRADE: { xp, from, to } over the server's order time, by the trades' one table; null without an open order. */
-export function orderXp(st, r) {
-  const f = factsOf(st.cs, r), tr = st.jobs && st.jobs.trades[r.trade], pm = tr ? xpPm(tr.level, r.rLevel) : null;
-  if (!f.ok || !Number.isFinite(f.lenMs) || !pm) return null;
-  const xp = Math.round((f.lenMs / 1000) * (pm / 1000));
+export function orderXp(st, r, ms = null) {
+  /* below the job's Level the server prices it at the job's Level (1686 each): the same rate here, so the preview's XP is the server's */
+  const f = factsOf(st.cs, r), tr = st.jobs && st.jobs.trades[r.trade], pm = tr ? xpPm(Math.max(tr.level, r.rLevel), r.rLevel) : null, len = ms ?? (f.ok ? f.lenMs : null);
+  if (!Number.isFinite(len) || !pm) return null;
+  const xp = Math.round((len / 1000) * (pm / 1000));
   return { xp, from: tr.level, to: tradeLevel(tr.xp + xp) };
 }
 
@@ -252,9 +253,15 @@ export function patchBoard(board, ctx, st, view, r, v) {
   const conv = board.querySelector('.wk-conv');
   style(conv, 'background-image', 'url(' + art('surface-' + (SURFACE[r.trade] || 'wood')) + ')');
   const count = running ? v.job.count : f.order ? f.order.count : f.quote ? f.quote.count : Math.ceil(f.amount / Math.max(1, perTryOf(r.id)));
+  /* A JOB THAT CANNOT START YET (1686 `each`; the owner: keep its output, time and XP in view): what an amount of it would take and give, the
+     amount pressed or 100 in whole lots, its time the server's lot time scaled to it, its materials the lot's, against what is held */
+  const ea = !running && !f.ok && !f.asking && r.each ? r.each : null;
+  const pv = ea ? (() => { const asked = view.asked && view.asked.id === r.id && view.asked.n > 0 ? view.asked.n : 100, n = lotAmount({ lot: ea.lot, max: Infinity }, asked) || ea.lot;
+    return { amount: n, ms: Math.round((ea.ms * n) / ea.lot), times: n / ea.lot }; })() : null;
   const need = {};
-  for (const [id, n] of Object.entries(r.inputs || {})) need[id] = f.order && f.order.needs && f.order.needs[id] !== undefined && !running ? f.order.needs[id] : n * Math.max(1, count);
-  const shortNow = !running && !f.ok && !f.asking && ((r.order && !r.order.ok && r.order.error === 'short_inputs') || (r.quote && !r.quote.ok && r.quote.error === 'short_inputs'));
+  for (const [id, n] of Object.entries(r.inputs || {})) need[id] = pv && ea.needs && ea.needs[id] !== undefined ? Math.ceil(ea.needs[id] * pv.times) : f.order && f.order.needs && f.order.needs[id] !== undefined && !running ? f.order.needs[id] : n * Math.max(1, count);
+  const shortNow = !running && !f.ok && !f.asking && (((r.order && !r.order.ok && r.order.error === 'short_inputs') || (r.quote && !r.quote.ok && r.quote.error === 'short_inputs'))
+    || (!!pv && Object.entries(need).some(([id, n]) => (st.held[id] || 0) < n)));
   const hasIns = Object.keys(r.inputs || {}).length > 0;
   markup(board.querySelector('.wk-ins'), hasIns ? insHtml(ctx.glyphs, r, need, st.held, running ? 'taken' : shortNow ? 'short' : 'held') : toolInHtml(ctx.glyphs, st, r.trade, running ? null : f.lenMs));
   const stn = stationOf(st, r.trade), station = board.querySelector('.wk-station');
@@ -265,7 +272,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   attr(board.querySelector('.wk-who canvas'), 'data-face', String(cs.slot));   // the hero picked now, not the one the board was first drawn for (town review T45)
   text(board.querySelector('.wk-who-n'), running ? nameWord(cs) : '');
   markup(board.querySelector('.wk-out > .wk-sock'), itemIconHtml(ctx.glyphs, r.face));
-  const amount = running ? (v.job.amount ?? v.job.count * perTryOf(r.id)) : f.made, made = running && v.job.landed ? v.job.landed.made : 0;
+  const amount = running ? (v.job.amount ?? v.job.count * perTryOf(r.id)) : pv ? pv.amount : f.made, made = running && v.job.landed ? v.job.landed.made : 0;
   text(board.querySelector('.wk-out-n'), (running && !done ? whole(made) + ' / ' : !running && f.about ? '~' : '') + whole(amount) + ' ' + itemNameFor(r.face, amount));   // finished: the whole amount, as Made says (town review T68)
   text(board.querySelector('.wk-out-name'), withNeed(cs, r.face, v.what));   // ...and what it asks of this hero, before the order is paid for
   cls(conv, 'is-done', done);
@@ -294,8 +301,8 @@ export function patchBoard(board, ctx, st, view, r, v) {
   for (const b of order.querySelectorAll('[data-hs-act="wamt-step"]')) prop(b, 'disabled', !f.max || (b.getAttribute('data-d') === '1' ? f.amount >= f.max : f.amount <= f.lot));
   /* the facts, every one the server's order; XP and the Level after it are the trades' one table over the order's time */
   const set = (k, words, tip, html) => { const row = order.querySelector('[data-f="' + k + '"]'); if (html) markup(row.lastElementChild, words); else text(row.lastElementChild, words); attr(row.lastElementChild, 'title', tip || null); prop(row, 'hidden', words === ''); };
-  set('takes', f.ok && Number.isFinite(f.lenMs) ? span(f.lenMs) : f.asking ? t('controls.loading') : '');
-  const gain = orderXp(st, r);
+  set('takes', f.ok && Number.isFinite(f.lenMs) ? span(f.lenMs) : pv ? span(pv.ms) : f.asking ? t('controls.loading') : '');
+  const gain = orderXp(st, r, pv ? pv.ms : null);
   set('xp', gain ? esc(whole(gain.xp) + ' ' + TRADES[r.trade].name) + (gain.to > gain.from ? ' <b class="is-up">' + esc(t('bench.then_rise', { from: whole(gain.from), to: whole(gain.to) })) + '</b>' : '') : '', null, true);
   const sup = f.ok ? supplyOf(st, r, f.made) : null, bid = st.shop && st.shop.bids ? st.shop.bids.get(r.face) : null;
   set('supply', sup ? sup.hours : '', sup ? sup.tip : null);
@@ -334,7 +341,7 @@ const nameWord = (cs) => nameOf(cs) || '';
 
 /* the XP a finished job earned: its length at the trade's rate for its recipe's Level (src/core xpPm), null when either is unknown */
 function jobXp(st, job, r) {
-  const tr = st.jobs && job.trade ? st.jobs.trades[job.trade] : null, pm = tr && r ? xpPm(tr.level, r.rLevel) : null;
+  const tr = st.jobs && job.trade ? st.jobs.trades[job.trade] : null, pm = tr && r ? xpPm(Math.max(tr.level, r.rLevel), r.rLevel) : null;
   return pm ? Math.round(((job.endsAt - job.startedAt) / 1000) * (pm / 1000)) : null;
 }
 

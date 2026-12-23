@@ -35,6 +35,8 @@ const MORE = '--hs-row-more';
    39). Back at its top it is fitted again: a pass there moves no row. */
 const held = new WeakSet(), seen = new WeakSet();
 const kept = (e) => held.has(e) || (e.scrollTop > 0 && seen.has(e));
+/** A region drawn anew as another page (the Book's leaf) is fitted afresh at its top, though the press that turned it was inside it. */
+export const redrawn = (e) => { held.delete(e); };
 /* A HELD LIST AT ITS TOP TAKES ROOM THAT CAME FREE, when it is this much or more (playtest loop 11: the Farm's coach card closed on Tend's
    press, and its plots stayed cut at the height the card had left them). At its top a taller list moves no row. */
 const FREED_PX = 48;
@@ -122,8 +124,8 @@ function midway(w, cap, room, crest) {
 
 /* A MODAL POPUP under ?ui=iron stands midway between the top bar and the action bar where it fits there, not midway in the World with its foot on the
    bar (1911 x 936, the owner's screen). In a hunt it stands midway under the hunt's bar and the top corner (`tops`) where it fits (hunting review
-   2026-12-23 H58, H66: the report lay over Leave Hunt, its own X under the gold). It gives up a few px to stand there; a taller one lies over the action
-   bar and still starts under them, and the Hunt Report says so, so the bar waits (iron-hud.css). One the player dragged stays put, but never grows past the World's foot (H57).
+   2026-12-23 H58, H66: the report lay over Leave Hunt, its own X under the gold). One too tall for it scrolls inside, so the slot Configure Action changes stays in
+   view. The Hunt Report, a whole stage, gives up a few px to stand there; a taller one goes on over the action bar and says so, so the bar waits (iron-hud.css). One the player dragged stays put, but never grows past the World's foot (H57).
    A popup hangs by its middle (shell.css translate -50%), so offsetTop is that middle, whatever row of CSS set it; the death card has a place of its own. */
 const GIVES_PX = 48;
 function liftModal(w, layer, bars, gap, tops = []) {
@@ -138,7 +140,7 @@ function liftModal(w, layer, bars, gap, tops = []) {
     const most = head ? whole - head - 2 * gap + 'px' : '';   // what it may grow to under the hunt's bar (windows/hunt-summary-iron.js growLeft)
     if (w.style.getPropertyValue('--hs-most') !== most) w.style.setProperty('--hs-most', most);
     if (head && h > foot - head - 2 * gap) {
-      const room = h <= foot - head - 2 * gap + GIVES_PX ? foot - head - 2 * gap : whole - head - 2 * gap;
+      const room = (r && h > foot - head - 2 * gap + GIVES_PX ? whole : foot) - head - 2 * gap;
       if (h > room) { w.style.maxHeight = room + 'px'; h = room; }
       over = h > foot - head - 2 * gap;
       up = Math.round(w.offsetTop - (head + (over ? whole : foot)) / 2);
@@ -220,10 +222,12 @@ function holdInside(w, layer, gap, floor = [], bars = [], hunt = false) {
 /** Where a window put at `put` stands while its foot may reach `room`: there, or higher, its head first and never over `edge`. Pure. */
 export const heldTop = (put, height, room, edge = 0) => ({ put, top: put + height > room ? Math.max(edge, room - height) : put });
 
-/* A window over the action bar that also lies across the dock says so: the dock and what stands on it wait (iron-hud.css). `floor` in the layer's px. */
+/* A window over the action bar that also lies across the dock says so: the dock and what stands on it wait (iron-hud.css). So does a popup wherever
+   it stands: nothing holds one above the dock, and the report dragged to the right had Hunt Again under Town, Social and Menu (review 2026-12-23
+   H86). `floor` in the layer's px. */
 function overDock(w, floor) {
   const base = w.parentElement.getBoundingClientRect(), b = w.getBoundingClientRect(), left = b.left - base.left, top = b.top - base.top;
-  const lap = w.hasAttribute('data-hs-over') && floor.some((q) => q.width > 0 && q.height > 0 && q.left < left + b.width && left < q.left + q.width && q.top < top + b.height && top < q.top + q.height);
+  const lap = (w.hasAttribute('data-hs-over') || w.classList.contains('is-modal')) && floor.some((q) => q.width > 0 && q.height > 0 && q.left < left + b.width && left < q.left + q.width && q.top < top + b.height && top < q.top + q.height);
   if (lap) w.setAttribute('data-hs-over-dock', ''); else w.removeAttribute('data-hs-over-dock');
 }
 

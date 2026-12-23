@@ -13,7 +13,7 @@
 import '../../../data/text/late/roads.js';
 import '../../../data/text/late/talents.js';
 import { ABILITIES, castAmount } from '../../../data/abilities.js';
-import { COUNTRY_ROADS, NODE_INDEX, PICK_KINDS, TALENT_NODES, TALENT_RULES } from '../../../data/talents.js';
+import { NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../../../data/talents.js';
 import { DANGER } from '../../../data/danger.js';
 import { ITEMS } from '../../../data/items.js';
 import { wornRoleKey, disciplineOf } from '../../../data/hunt-roles.js';
@@ -147,23 +147,18 @@ export function branchOf(id) {
     default: return null;
   }
 }
-const lentBy = (n, o) => { const e = o && o.effects.find((x) => x.kind === 'borrow'); return e ? moveName(e.move) : o ? o.n : ''; };
 /** A talent as the window names it; a choice by the talent picked in it. */
 export function nameOf(n, pick = null) {
   const o = pick ? optionOf(n, pick) : null;
-  if (o) return n.kind === 'border' || n.kind === 'crossing' ? lentBy(n, o) : o.n;
+  if (o) return o.n;
   if (n.kind === 'rank') return t('roads.move_rank', { move: moveName(n.move), n: Number(n.id.slice(-1)) });
   if (n.kind === 'open') return t('roads.move_bonus_rank', { move: moveName(n.move) });
   if (n.kind === 'crossroads') return branchOf(n.id) || t('roads.move_talent', { move: moveName(n.move) });
-  if (n.kind === 'crossing') return t('roads.any_ability');
-  if (n.kind === 'border') return t('roads.border_ability');
-  if (n.kind === 'hybrid') return t('roads.border_choice');
   return n.n;
 }
 /** What must be learned before `id`. */
 export function needName(id) {
   const n = NODE_INDEX[id];
-  if (n.countries) return t(n.kind === 'hybrid' ? 'roads.one_in_both' : 'roads.one_in', { a: countryName(n.countries[0]), b: countryName(n.countries[1]) });
   const a = node(n.after[0]);
   if (!a) return '';
   return isBranch(a) ? (/x1$/.test(a.id) ? t('roads.move_talent', { move: moveName(a.move) }) : t('roads.both_talents', { move: moveName(a.move) })) : nameOf(a);
@@ -211,7 +206,7 @@ export function abilityRows(v, move, nodes = v.nodes) {
   return out;
 }
 /** Can the weapon in hand cast it? */
-export const canUse = (v, move) => ABILITIES[move].disciplines.includes(v.disc) || v.tl.borrowed.some((b) => b.move === move && b.open);
+export const canUse = (v, move) => ABILITIES[move].disciplines.includes(v.disc);
 /** The weapons that can. */
 export const weaponsOf = (move) => joinWords(ABILITIES[move].disciplines.map(countryName), 'or');
 
@@ -242,9 +237,3 @@ export function idleOf(v) {
 }
 /** What one idle point costs, in percent. */
 export const idleEach = () => (Math.pow(1 + DANGER.powerStep, TALENT_RULES.pointSharePm / 1000) - 1) * 100;
-
-// ── ABILITIES FROM OTHER WEAPONS ────────────────────────────────────────
-/** Every talent that lends or joins two weapons' abilities, for this weapon: the crossing, then each shared border's three. */
-export const crossingNodes = (disc) => TALENT_NODES.filter((n) => n.kind === 'crossing' || (n.countries && n.countries.includes(disc)));
-/** How many abilities the build borrows. */
-export const borrowedCount = (nodes) => Object.keys(nodes).filter((id) => node(id) && ['border', 'crossing'].includes(NODE_INDEX[id].kind)).length;

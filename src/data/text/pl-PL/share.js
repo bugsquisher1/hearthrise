@@ -13,7 +13,7 @@ export const SHARE = {
   none: 'Nie ma jeszcze czego udostępnić',
   copied: 'Skopiowano',
   copy_failed: 'Zaznacz kod, aby go skopiować',
-  read: 'Odczytaj kod',
+  read: 'Odczytaj',
   use: 'Zastosuj plan',
   used: 'Zapisano {count} [zmianę|zmiany|zmian]',
   nothing: 'Brak zmian',

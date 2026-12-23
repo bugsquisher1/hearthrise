@@ -147,7 +147,7 @@ export class AccountSession {
     this._bootSocial = null;         // the start read's social snapshot, until the social side starts on it (takeBootSocial)
     /* WHAT THE COACH HAS TAUGHT is the account's (1039-account-coach.sql): one store, every open hero reads it and repaints on it. */
     this.coach = new AccountCoach(o.server || null);
-    this.coach.subscribe(() => { for (const cs of this._chars.values()) cs._emit('coach'); });
+    this.coach.subscribe(() => this.redraw('coach'));
     /* THIS LOGIN'S OTHER TABS (tab-bus.js, audit 2026-11-29 R-22): versions told and heard, a newer one re-read from the server, never applied */
     this._bus = o.tabBus || null;
     this._told = new Map();   // slot -> the envelope version last told the other tabs
@@ -315,6 +315,8 @@ export class AccountSession {
 
   _nowMs() { return this._timers.now ? this._timers.now() : Date.now(); }
   subscribe(fn) { this._listeners.add(fn); return () => this._listeners.delete(fn); }
+  /** Every open hero is drawn again for news its own envelope doesn't carry: `why` is 'coach', or 'titles' (shell/widgets/iron-slayer.js). */
+  redraw(why) { for (const cs of this._chars.values()) cs._emit(why); }
   _emit(why, detail) { for (const fn of Array.from(this._listeners)) { try { fn(why, detail); } catch (e) { console.error('[account] a listener failed', e); } } }
 
   _noteClosed(ans) {

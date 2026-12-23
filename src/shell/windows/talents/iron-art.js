@@ -19,45 +19,43 @@ const BY_MARK = Object.freeze({
     'calm_mark', 'thrifty_rake', 'mana_lance', 'small_fireball', 'mana_barrier', 'mend.w1', 'greater_mend.w2', 'circle_of_renewal.w1',
     'spring_tide.w1', 'green_sickness.w2', 'power_strike.w2', 'flame_strike.w2', 'parry.w1', 'turning_cut.w2', 'stagger.w1', 'rend.w2', 'gash.w1',
     'precision_shot.w2', 'hunters_mark.w1', 'raking_shot.w2', 'flame_volley.w1', 'frost_lance.w2', 'fireball.w1', 'hoarfrost.w1', 'arcane_barrier.w1',
-    'skinners_draw', 'mana_strike', 'iron_rhythm', 'vow.still_mind'],
+    'vow.still_mind'],
   time: ['steady_mend', 'long_hold', 'long_frost', 'steady_shelter', 'lingering_mending', 'lasting_circle', 'rising_tide', 'lingering_sickness',
     'quick_ward', 'long_parry', 'deep_cuts', 'deep_gash', 'quick_mark', 'slow_burn', 'deep_hoarfrost', 'quick_barrier', 'shelter.w1', 'spring_tide.w2',
     'green_sickness.w1', 'parry.w2', 'rend.w1', 'hunters_mark.w2', 'hoarfrost.w2'],
   power: ['heavy_strike', 'bright_flame', 'riposte', 'heavy_turn', 'heavy_stagger', 'hunters_focus', 'heavy_volley', 'deep_lance', 'heavy_fireball',
     'charged_barrier', 'power_strike.w1', 'flame_strike.w1', 'gash.w2', 'precision_shot.w1', 'raking_shot.w1', 'flame_volley.w2', 'frost_lance.w1',
-    'fireball.w2', 'mana_arrows', 'second_strike', 'tempered_strikes', 'cutting_weight', 'pressing_guard', 'shield_wall', 'border.sword_club.vow',
+    'fireball.w2',
     'vow.battle_healer', 'vow.heavy_hand', 'vow.marked_prey', 'vow.heavy_casting'],
   echo: ['echoing_challenge', 'driving_strike', 'smoldering_strike', 'double_shot', 'twice_raked', 'echoing_volley', 'splintering_lance',
     'reforming_barrier', 'vow.pressing_attack', 'vow.barrier_mage'],
   guard: ['hard_challenge', 'stone_wall', 'front_circle', 'tank_ward', 'guard_strike', 'answering', 'guarded_turn', 'stalking_mark', 'warding_barrier',
-    'challenge.w2', 'frozen_guard', 'covering_strike', 'border.sword_shield.vow', 'vow.duelists_guard', 'vow.braced'],
-  crack: ['breaking_strike', 'brittle_frost', 'stagger.w2', 'border.club_dual_axe.vow', 'vow.crushing_blows'],
-  sick: ['searing_strike', 'laid_open', 'jagged_rend', 'searing_volley', 'sick_fire'],
+    'challenge.w2', 'vow.duelists_guard', 'vow.braced'],
+  crack: ['breaking_strike', 'brittle_frost', 'stagger.w2', 'vow.crushing_blows'],
+  sick: ['searing_strike', 'laid_open', 'jagged_rend', 'searing_volley'],
   weak: ['ebb_tide', 'weakening_sickness', 'cowing_flame', 'disarming_parry', 'shaken', 'crippling_cuts', 'crippling_gash', 'wounding_rake',
-    'sapping_lance', 'numbing_frost', 'hexed_arrows', 'cold_shoulder', 'border.destruction_shield.vow', 'vow.parrying_stance'],
-  chill: ['long_stagger', 'pinning_shot', 'crippling_rake', 'chilling_lance', 'hard_freeze', 'frost_slam.w1', 'hamstring', 'frost_arrows',
-    'rime_plate', 'border.ranged_destruction.vow', 'vow.cold_iron', 'vow.quake', 'vow.cold_focus'],
+    'sapping_lance', 'numbing_frost', 'vow.parrying_stance'],
+  chill: ['long_stagger', 'pinning_shot', 'crippling_rake', 'chilling_lance', 'hard_freeze', 'frost_slam.w1',
+    'vow.cold_iron', 'vow.quake', 'vow.cold_focus'],
   mute: ['slowing_frost', 'hushing_blow'],
   area: ['wide_slam', 'wide_sickness', 'wide_volley', 'wide_fireball', 'wide_hoarfrost', 'vow.fire_focus'],
   single: ['pinning_frost', 'tight_circle', 'single_dose', 'close_turn', 'aimed_shot', 'pinning_rake', 'focused_volley', 'focused_fireball',
     'vow.single_combat', 'vow.point_blank'],
-  heal: ['deep_mend', 'mended', 'bright_shelter', 'deep_tide', 'draining_sickness', 'mending_ward', 'mending_turn', 'mend.w2', 'circle_of_renewal.w2',
-    'healing_shelter', 'guarded_mend', 'mending_strike', 'cold_mercy', 'still_water', 'border.restoration_sword.vow'],
+  heal: ['deep_mend', 'mended', 'bright_shelter', 'deep_tide', 'draining_sickness', 'mending_ward', 'mending_turn', 'mend.w2', 'circle_of_renewal.w2'],
   heart: ['second_wind', 'ready_shelter', 'deep_mending', 'rallying_circle', 'turning_tide', 'bloodletting', 'feeding_gash', 'rend.w4',
-    'border.shield_restoration.vow', 'vow.last_stand', 'vow.lifeline'],
+    'vow.last_stand', 'vow.lifeline'],
   skull: ['reaping_turn', 'carrying_gash', 'piercing_shot', 'ready_mark', 'through_lance', 'vow.frenzy', 'vow.clean_cuts'],
-  blood: ['deep_wounds', 'red_gash', 'barbed_shot', 'bleeding_rake', 'wide_wounds', 'crushing_cuts', 'heavy_bleed', 'barbed_arrows',
-    'border.dual_axe_ranged.vow', 'rend.w3', 'vow.open_wounds', 'vow.bleed_out'],
+  blood: ['deep_wounds', 'red_gash', 'barbed_shot', 'bleeding_rake',
+    'rend.w3', 'vow.open_wounds', 'vow.bleed_out'],
   fireland: ['burning_volley', 'scorching_fireball'],
   iceland: ['cold_ground', 'frozen_field'],
   range: ['reaching_mending', 'wide_turn', 'wide_gash', 'challenge.w1', 'frost_slam.w2', 'greater_mend.w1', 'vow.long_range'],
   two: ['deep_shelter', 'split_mending', 'twin_ward', 'vow.hail_of_arrows'],
   more: ['turning_cut.w1'],
-  bubble: ['long_shelter', 'high_tide', 'deep_ward', 'thick_barrier', 'shelter.w2', 'protective_ward.w1', 'protective_ward.w2', 'arcane_barrier.w2',
-    'taunting_guard'],
+  bubble: ['long_shelter', 'high_tide', 'deep_ward', 'thick_barrier', 'shelter.w2', 'protective_ward.w1', 'protective_ward.w2', 'arcane_barrier.w2'],
   rally: ['quick_slam', 'fast_sickness', 'rallying_strike', 'quick_parry', 'quick_rend', 'sharp_mark'],
   calm: ['thrifty_mending', 'mana_circle', 'mana_flame', 'vow.watchful_healing'],
-  people: ['shared_mend', 'guarding_challenge', 'border.destruction_restoration.vow', 'vow.bodyguard'],
+  people: ['shared_mend', 'guarding_challenge', 'vow.bodyguard'],
   ring: ['bright_mend'],
   clean: ['clearing_tide'],
   hand: ['drawing_challenge', 'vow.hold_fast'],
@@ -74,7 +72,7 @@ export const hasMark = (id) => Object.prototype.hasOwnProperty.call(MARK_OF, id)
 
 /* where each piece lies on the sheet: [x, y, w, h] */
 const PIECES = Object.freeze({
-  basin0: [0, 71, 9, 9], basin1: [16, 71, 9, 9], basin2: [32, 71, 9, 9], basin3: [48, 71, 9, 9], lock: [64, 71, 9, 10], ember: [80, 71, 9, 11], sign: [96, 71, 16, 16],
+  basin0: [0, 71, 9, 9], basin1: [16, 71, 9, 9], basin2: [32, 71, 9, 9], basin3: [48, 71, 9, 9], lock: [64, 71, 9, 10], ember: [80, 71, 9, 11],
   hearth: [160, 71, 72, 60], coals: [240, 71, 54, 9], glow: [240, 87, 54, 42], seat0: [320, 70, 80, 80], seat1: [400, 70, 80, 80], seat2: [480, 70, 80, 80],
 });
 const RAMPS = Object.freeze({ lava: [128, 71, 8], fire: [128, 73, 10] });
@@ -140,13 +138,11 @@ function abilityOf(n, o) {
   if (n.move) return n.move;
   if (n.kind === 'vow' && Object.prototype.hasOwnProperty.call(VOW_ABILITY, n.id.slice(4))) return VOW_ABILITY[n.id.slice(4)];
   for (const e of ((o || n).effects || [])) for (const m of [e.move, e.of, String(e.when || '').split(':')[1]]) if (m && ABILITY_ART.includes(m)) return m;
-  return n.countries ? FIRST_OF[n.countries[1]] || null : null;
+  return null;
 }
-const FIRST_OF = Object.freeze({ shield: 'challenge', restoration: 'greater_mend', sword: 'power_strike', club: 'turning_cut', dual_axe: 'rend', ranged: 'precision_shot', destruction: 'frost_lance' });
 
 /** The icon of talent `n` (with option row `o` of a choice), 32 art px or 24 when `small`; '' until the pictures land. */
 export function talentIcon(doc, n, o = null, small = false) {
-  if (n.kind === 'border' || n.kind === 'crossing') return o ? abilityIcon(abilityOf(n, o)) : pieceUrl(doc, 'sign');
   if (!SHEET) return '';
   const id = o ? o.id : n.id, key = id + (small ? '|s' : '');
   if (ICONS.has(key)) return ICONS.get(key);

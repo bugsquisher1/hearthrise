@@ -77,6 +77,9 @@ renderFriends.patch = function patchFriends(body, ctx) {
   const st = stateOf(body);
   const social = ctx.account && ctx.account.social, host = hostIn(body);
   if (social && !st.asked) { st.asked = true; social.reread(); }
+  /* Blocked players in Settings opens this window on its block list (window-manager.js openTab) */
+  const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('friends') : null;
+  if (want) { st.tab = want; st.pick = null; }
   if (host) {
     if (social) { askLink(body, ctx, st); IRON.patch(host, () => renderFriends.patch(body, ctx), (m) => m.patchIron(host, ctx, st)); }
     else text(host, t('social.friends_unavailable'));
@@ -116,6 +119,7 @@ renderFriends.patch = function patchFriends(body, ctx) {
       + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="withdraw" data-id="' + esc(p.id) + '">' + t('controls.cancel') + '</button></span></li>'),
     patch: (el, p) => { patchPerson(el, p); for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending); },
   });
+  if (want === 'blocked') body.querySelector('.hs-blocks').previousElementSibling.previousElementSibling.scrollIntoView({ block: 'start' });
   cls(body.querySelector('.hf-head.is-in'), 'is-on', f.incoming().length > 0);
   cls(body.querySelector('.hf-head.is-out'), 'is-on', f.outgoing().length > 0);
   cls(body.querySelector('.hf-none'), 'is-on', f.read && !f.friends().length);

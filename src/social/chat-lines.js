@@ -31,6 +31,7 @@ import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
 import { say } from '../data/lang.js';
 import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, noticeLine } from '../data/server-words.js';
+import { timeLeft } from '../render/format.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
@@ -132,6 +133,28 @@ export function bodyOf(text, links) {
   return out;
 }
 
+/* a town notice that names a time (server-words.js TOWN_LINES): what it says changes as that time comes nearer */
+const TIMED = / UTC$/;
+/** A line's parts at `now`, the server's clock: a notice with a time still to come says how long is left, so it is read again at each draw. */
+export const partsAt = (l, now) => (l.reads && Number.isFinite(now) ? l.reads(now) : l.parts || []);
+
+/* The server's line of a found Rare, Very Rare or Signature (1511-rare-sealed.sql v_body): `finds` on its line names the finder. */
+const FOUND = /^found a (?:Rare|Very Rare|Signature)\b/;
+/* How far the finder's own alert and the server's line of one find may stand apart (piece-words.js PIECE_NEWS_MS: an alert is told that long). */
+const FIND_MS = 10 * 60 * 1000;
+
+/** `lines` with each find said once: an own alert of a find (`foundBy`, chat-store.js) goes where the server's line says the same find ("Orla found a
+ *  Rare Seal."), one for one; with the server's line missing (it tells only so many a day, and none of a hero who asked for quiet) it stays. Pure. */
+export function findsOnce(lines) {
+  const told = lines.filter((l) => l.finds);
+  if (!told.length) return lines;
+  return lines.filter((l) => {
+    const i = l.foundBy ? told.findIndex((s) => s.finds === l.foundBy && Math.abs(s.at - l.at) <= FIND_MS) : -1;
+    if (i >= 0) told.splice(i, 1);
+    return i < 0;
+  });
+}
+
 /**
  * One server row as a display line, or null.
  * @param {any} row
@@ -156,9 +179,10 @@ export function lineOf(row, o = {}) {
   /* A System row is the server's notice: one sentence, the hero's name first, no level or role tag. A town notice (a powder on the Hearth)
      is one too: with no Local channel it is written to System (1041-social-clans.sql hr_chat_zone_of), and no player can write System. */
   if (!whisper && row.channel === 'system') {
-    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null,
-      slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)]
-        : partsOf(noticeLine(TOWN_LINES, name + ' ' + body), true), toId: null, toName: null, system: true };
+    const reads = (now) => partsOf(noticeLine(TOWN_LINES, name + ' ' + body, { at, now, left: timeLeft }), true);
+    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null),
+      slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)] : reads(at),
+      toId: null, toName: null, system: true, ...(!fromId && TIMED.test(body) ? { reads } : null) };
   }
   /* The server's line in a clan's chat (1572-clan-basics.sql hr_clan_notice): a player's line there always names its sender, so none is the mark. */
   if (!whisper && !fromId && typeof row.channel === 'string' && row.channel.startsWith('clan:')) {

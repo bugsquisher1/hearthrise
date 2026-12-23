@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/character/iron-titles.js — THE NEW CHARACTER SCREEN'S TITLES (?ui=iron): one row a title: its badge, what earns it with
-// how far this hero is, its price, its press; the ones this hero holds first (town review T74). The kills, the price and what is held are the server's (`titles`); a claim over the pay-first
-// line asks once more on the same button (titles.js actTitles, which sends every press here).
+// how far this hero is, its price, its press. The kills, the price and what is held are the server's (`titles`); a claim over the pay-first
+// line asks once more on the same button (titles.js actTitles, which sends every press here). What the hero holds stands first.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';

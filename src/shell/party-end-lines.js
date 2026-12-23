@@ -10,6 +10,7 @@ import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { seatEndWords } from './widgets/party-leave.js';
 import { monsterName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 import { lowerFirst } from '../render/format.js';
 import { runRulesOf } from '../data/tower.js';
 import { roomOfHunt } from '../data/boss-halls.js';
@@ -147,17 +148,22 @@ export function partyEndFold(cs, h) {
   return { fold: 'partyend:' + p.id + ':' + h.huntId, foldText: t('summary.party_ended', { why: lowerFirst(why) }), main: !sent };
 }
 
+/* One press of Leave: how far apart its heroes' own ends may stand (a leave lands at the server's settle). */
+const LEFT_MS = 60000;
+
 /** ONE END, ONE LINE, AND THE CARD (QA pass 13: a party's way home was its card, a toast and a System line): does the Hunt summary of the hero on screen
     say `cs`'s end? Its own does, and its party's: 'same' where both ended at one instant, 'soon' where the seats come home together (the server's
     `leave_together`; a boss room ends for all) and that hero's record has not come yet; '' else. The line is then the System tab's alone (alerts.js
-    `log`); a hero's own end at the same instant is said by the card and by no line. Pure. */
-export function onCard(cs, account) {
+    `log`); a hero's own end at the same instant is said by the card and by no line. `iron` (?ui=iron): so is the party's own Leave, whose heroes each leave
+    at their own swing (hunting review 2026-12-23: "Party ended: left the hunt" beside the open report, and a Chat line a hero). Pure. */
+export function onCard(cs, account, iron = uiIron(globalThis.document)) {
   const v = account.viewed === null ? cs : account.character(account.viewed);
   if (!v || v === cs) return v ? 'own' : '';
   const h = huntOf(cs), k = huntOf(v), p = partyMembershipOf(cs), q = partyMembershipOf(v);
   if (!h || !k || !p || !q || p.id !== q.id || h.huntId !== k.huntId) return '';
   /* ...never for an end that sends only its own hero home (a full bag, a death: hunt-sessions.js ENDS_ALONE), outside a boss room */
-  return k.ended ? (k.endedAtMs === h.endedAtMs ? 'same' : '') : (p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason)) || roomOfHunt(h.huntId) ? 'soon' : '';
+  const left = iron && k.endReason === 'left' && (h.endReason === 'left' || h.endBy === nameOf(v)) && Math.abs(k.endedAtMs - h.endedAtMs) <= LEFT_MS;
+  return k.ended ? (k.endedAtMs === h.endedAtMs || left ? 'same' : '') : (p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason)) || roomOfHunt(h.huntId) ? 'soon' : '';
 }
 
 /** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */

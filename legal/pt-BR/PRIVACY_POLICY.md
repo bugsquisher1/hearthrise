@@ -1,6 +1,6 @@
 # Política de Privacidade — Hearthrise
 
-**Última atualização:** 17 de dezembro de 2026
+**Última atualização:** 22 de dezembro de 2026
 
 **Em vigor:** desde 4 de novembro de 2026, para o teste aberto de Hearthrise na web. Uma nova data entra aqui quando o lançamento na Steam abrir.
 
@@ -14,7 +14,7 @@
 
 * Hearthrise só funciona online. Seus personagens, itens e ouro ficam nos nossos servidores, não no seu aparelho.
 * Você entra com um endereço de e-mail e uma senha.
-* Enquanto você joga, coletamos dados de uso do jogo e uma gravação da tela do jogo. **A gravação vem ligada por padrão.** O texto digitado e o chat ficam ocultos nela. Um botão em Ajustes desliga a gravação.
+* Enquanto você joga, coletamos dados de uso do jogo. Se você ligar em Ajustes, também coletamos uma gravação da tela do jogo. **A gravação vem desligada por padrão.** O texto digitado e o chat ficam ocultos nela.
 * Seus personagens e seu progresso serão apagados antes do Acesso Antecipado na Steam e podem ser apagados entre as fases de teste. Não jogue esperando que o progresso dure.
 * Não vendemos suas informações. O jogo não mostra anúncios e não carrega nenhum código de publicidade.
 
@@ -48,7 +48,7 @@ Se você está no Espaço Econômico Europeu, nós somos o controlador dos dados
 
 Esta é a única coisa que coletamos que muita gente não esperaria, então aqui vai com todas as letras.
 
-**O que é.** Enquanto a tela do jogo aparece, o gravador do PostHog faz uma gravação que pode ser reproduzida como um vídeo: o que é desenhado na sua tela, por onde seu mouse passa e o que você clica e rola. Assistimos às gravações para descobrir por que algo quebrou ou onde os jogadores ficam presos.
+**O que é.** Enquanto a opção está ligada e a tela do jogo aparece, o gravador do PostHog faz uma gravação que pode ser reproduzida como um vídeo: o que é desenhado na sua tela, por onde seu mouse passa e o que você clica e rola. Assistimos às gravações para descobrir por que algo quebrou ou onde os jogadores ficam presos.
 
 **Quando grava.** Só na tela do jogo. Nunca nas telas de entrar, criar conta, redefinir senha, aviso de fechado ou personagens (a tela de personagens mostra seu endereço de e-mail). A gravação começa quando seus personagens carregam e para quando você deixa a tela do jogo ou sai da conta.
 
@@ -60,7 +60,7 @@ Esta é a única coisa que coletamos que muita gente não esperaria, então aqui
 
 **Para onde vai e por quanto tempo.** Para o PostHog, nos Estados Unidos, ligada ao ID da sua conta. Configuramos o PostHog para apagar as gravações depois de 30 dias.
 
-**Vem ligada por padrão.** Todos os que participam do teste são gravados, a menos que desliguem. Para desligar, abra Ajustes (pressione Escape), vá em Ajuda e desmarque **Compartilhar gravações da sessão para ajudar a corrigir erros**. A gravação para na hora, e nada mais é gravado depois disso. A escolha é salva com seus personagens, então vale também nos seus outros aparelhos. As gravações já feitas são apagadas no prazo acima, ou antes, se você pedir.
+**Vem desligada por padrão.** Você não é gravado, a menos que ligue. Para ligar, abra Ajustes (pressione Escape), busque **Compartilhar gravações da sessão** e ative a opção. Desligue no mesmo lugar. A gravação para na hora, e nada mais é gravado depois disso. A escolha é salva com seus personagens, então vale também nos seus outros aparelhos. As gravações já feitas são apagadas no prazo acima, ou antes, se você pedir.
 
 **Como desligar todos os dados de uso e relatos de erro em uma visita.** Adicione ?noanalytics=1 ao final do endereço do jogo na web, por exemplo https://hearthrise.net/play.html?noanalytics=1. Nessa visita, nada é enviado ao PostHog nem ao Sentry. Você precisa fazer isso cada vez que abrir o jogo.
 

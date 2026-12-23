@@ -3,7 +3,7 @@
 //
 //   subjectOf(st)            { key, id, piece, slot, qty } | null: a free Rare (sc.piece), a worn piece (sc.worn, its slot) or the picked stack
 //   rareShown(st)            the free Rares the open tab shows, as the bag draws them (iron.js): { all, n, list }
-//   settleNext(st)           the item left the bag: the one after it is picked (afterIt says which)
+//   settleNext(st)           the item left the bag: its slot, the one after it, or none is picked (afterIt says which)
 //   typeWords(id, piece)     what it is: "Heavy Body Armor", "Two-Handed Staff", "Food"
 //   statsOf(id)              Map stat key -> number, every number a piece gives
 //   statName(key, short)     its name; `short`: for a hero's one line            statText(key, v, signed)   its number
@@ -27,8 +27,9 @@ import { pieceName, standingWord } from '../../piece-words.js';
 import { itemName, skillName } from '../../widgets/bits.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 import { gearLocked, huntGear, huntBase, huntOps, huntPendingSlots, huntSwapRefusal } from '../../gear-gate.js';
-import { itemOf, heroFacts, verdictsFor } from '../../item-verdicts.js';
+import { rowsFor } from '../../item-verdicts.js';
 import { statName, statText } from '../../stat-names.js';
+import { roleName } from '../../role-name.js';
 import { bundleOutfitOf } from './outfit-bundle.js';
 import { selectedIds } from './selection.js';
 import { stackPieces } from './doll.js';
@@ -58,10 +59,12 @@ export function subjectOf(st) {
   return id && !sc.picking && st.qty.has(id) && selectedIds(sc, st.items).length < 2 ? { key: id, id, piece: null, slot: null, qty: st.qty.get(id) } : null;
 }
 
-/** Before an action that takes `sub` out of the bag: what is picked once it is gone. `worn`: the slot it goes on, when the viewed hero puts it on. */
+/** Before an action that takes `sub` out of the bag: what is picked once it is gone. A piece put on is followed, never swapped for its neighbor (H79:
+    the window read as if the neighbor had been put on): `worn` { slot } is where it goes, the slot null on a hero not in view. */
 export function afterIt(st, sub, worn = null) {
+  if (worn) { st.sc.itNext = { was: sub.key, worn: worn.slot, id: sub.id, piece: sub.piece ? sub.piece.id : null, to: null }; return; }
   const all = rareShown(st).list.map((p) => 'rare:' + p.id).concat(st.shown.map((r) => r.id)), i = all.indexOf(sub.key);
-  st.sc.itNext = { was: sub.key, worn, to: all[i + 1] || all[i - 1] || null };
+  st.sc.itNext = { was: sub.key, worn: null, to: all[i + 1] || all[i - 1] || null };
 }
 
 export function settleNext(st) {
@@ -72,9 +75,13 @@ export function settleNext(st) {
   if (was !== n.was) return;
   sc.piece = null; sc.worn = null; sc.cursor = null;
   if (st.door) return;
-  if (n.worn && st.eq[n.worn]) sc.worn = n.worn;
+  /* on: its slot's piece. On its way in a hunt, or on another hero: the window shuts, and the answer stands on the Inventory's line */
+  const on = n.worn ? wornPieceOf(st.cs, n.worn) : null;
+  if (n.worn && st.eq[n.worn] === n.id && (on ? on.id : null) === n.piece) sc.worn = n.worn;
   else if (n.to && n.to.startsWith('rare:')) sc.piece = n.to.slice(5);
   else sc.cursor = n.to;
+  /* shut: the answer is the Inventory's from here, or the next item opened would carry it */
+  if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;
 }
 
 /* ── what it is ── */
@@ -116,9 +123,10 @@ export function effectsOf(id, level) {
 /* ── the heroes ── */
 export function heroRows(st, sub) {
   const all = st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs];
-  const item = itemOf(sub.piece || sub.id, sub.slot ? { hero: st.cs.slot, slot: sub.slot } : null);
-  return verdictsFor(item, all.filter((c) => c && c.status !== 'closed').sort((a, b) => a.slot - b.slot).map(heroFacts));
+  return rowsFor(sub.piece || sub.id, all, sub.slot ? { hero: st.cs.slot, slot: sub.slot } : null);
 }
+/** What a Different Build comes to: the role it makes of the hero, or the weapon it takes off. */
+export const roleWords = (r) => (r.role ? t('details.role_to', { role: roleName(r.role) }) : t('details.removes', { item: r.off ? itemName(r.off.id) : '' }));
 
 const HOLDS = Object.freeze({ hunt_role: 'details.why_role', two_handed: 'details.why_role', hunt_weapon_type: 'details.why_weapon', hunt_ammo: 'details.why_ammo', hunt_take_off: null });
 export function huntHold(row, id, piece) {

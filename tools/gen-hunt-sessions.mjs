@@ -469,11 +469,16 @@ export const WORLD_FIELDS_READ = Object.freeze({
    vendor values move: ten rows added, the tools and their haft. No bound, sheaf, bid or end reason moves. ORDER: after 1520. EDGE-ORDER: either. */
 /* 1595-journeyman-hunt-sessions-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1524 is STAGED before it and this forward file
    carries it whole. The vendor's bids gain the five new pieces; no row moves but world_max_bytes, 16384 -> 32768 (1680-world-save-room.sql). EDGE: before the engine. */
-/* 1689-weapon-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"):
-   1641-early-levels-hunt-sessions-catalogue.generated.sql is STAGED before it and this forward file carries it whole. hr_hunt_abilities loses Mend and gains
+/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1595-journeyman-hunt-sessions-catalogue.generated.sql is history; the hunt sessions catalogue whole: ten Thicket and Wickstead monsters' coin and XP bounds rise with their Levels. */
+/* 1686-train-no-limit-hunt-sessions-catalogue (claude/project-thread-13w51h; Tyler: "I don't want there to be a limit on how long a person can
+   train"): 1641 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null: no longest
+   training session. No ground, spawn, bid or end reason moves, and world_max_bytes stays 32768 (1680). Then 1687-job-then-train.sql (hunt_sessions.hours_limit
+   past 24 for the yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
+/* 1710-weapon-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"):
+   1686-train-no-limit-hunt-sessions-catalogue.generated.sql is STAGED before it and this forward file carries it whole. hr_hunt_abilities loses Mend and gains
    the fifteen moves that took over from a shared one, each naming it in the new column `takes`; the crossbow holds its own list
    (hr_hunt_weapon_roles.discipline); the world shape moves with them. EDGE: before the engine. */
-export const OUT_NAME = '1689-weapon-abilities-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '1710-weapon-abilities-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1172,7 +1177,8 @@ function trainingRows(S, groundRowsOut) {
   const skillRate = (k) => { const pm = PM[k]; if (!(whole(pm) && pm >= 1 && pm <= 1000) || !whole(R.xpPerHour * pm / 1000)) throw new Error(`training: ${k}'s rate ${pm} permille is not 1..1000 of a whole XP an hour`); return R.xpPerHour * pm / 1000; };
   if (!(whole(R.hpFloorPm) && R.hpFloorPm >= 1 && R.hpFloorPm < 1000)) throw new Error(`training: hpFloorPm ${R.hpFloorPm} is not 1..999`);
   if (!(whole(R.feeBase) && R.feeBase >= 0 && whole(R.feePerLevel) && R.feePerLevel >= 0 && R.feeBase + R.feePerLevel > 0)) throw new Error('training: the fee is not whole gold, or is nothing');
-  if (!(whole(R.maxHours) && R.maxHours >= 1 && R.maxHours <= S.sessionLimits.hours.max)) throw new Error(`training: maxHours ${R.maxHours} is not 1..${S.sessionLimits.hours.max} (a session's hours limit)`);
+  /* NO LONGEST SESSION (Tyler 2026-12-21): null, or a whole number of hours inside a session's hours limit */
+  if (!(R.maxHours === null || (whole(R.maxHours) && R.maxHours >= 1 && R.maxHours <= S.sessionLimits.hours.max))) throw new Error(`training: maxHours ${R.maxHours} is neither null nor 1..${S.sessionLimits.hours.max} (a session's hours limit)`);
   if (R.hourMs !== 3600000) throw new Error('training: an hour is 3600000 ms');
   const home = T.homes.findIndex((h) => h.id === R.houseTier);
   if (home < 1) throw new Error(`training: houseTier ${R.houseTier} is no property tier past the first`);
@@ -1295,9 +1301,9 @@ export function render(src) {
 -- NEW IN THIS FILE (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"). It carries
 --   1595-journeyman-hunt-sessions-catalogue (STAGED) whole but for the bar's vocabulary and the shape. hr_hunt_abilities loses Mend, gains
 --   the fifteen moves that took over from one several weapon types shared, and gains \`takes\`, the shared move each took over from (read by
---   hr_hunt_move_of, 1691-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
+--   hr_hunt_move_of, 1712-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
 --   shape moves with the engine's. No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name, before
---   1690-weapon-abilities-rune-spells (its self-check compares the two) and 1691. EDGE: before the engine that carries the same src.
+--   1711-weapon-abilities-rune-spells (its self-check compares the two) and 1712. EDGE: before the engine that carries the same src.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills ${r.training.rules.xpPerHour}, Defense 15%,
@@ -1973,6 +1979,10 @@ alter table public.hr_training_rules
   add column if not exists min_level   int check (min_level between 1 and 200),
   add column if not exists boost_pm    int check (boost_pm between 1001 and 10000),
   add column if not exists buy_per_day int check (buy_per_day between 1 and 100);
+-- NO LONGEST SESSION (Tyler 2026-12-21: "I don't want there to be a limit on how long a person can train"): max_hours null is no limit. The
+-- yard's hr_training_hour buys the next hour while the purse pays (its "hours_limit >= max_hours" is null, so it never stops buying), and
+-- hr_training_start opens the house dummy with hours_limit null, so the engine's hours end never fires there.
+alter table public.hr_training_rules alter column max_hours drop not null;
 create table if not exists public.hr_training_grounds (
   hunt_id     text    primary key check (hunt_id ~ '^[a-z0-9_]{1,64}$'),
   place       text    not null check (place in ('yard', 'house')),
@@ -2000,7 +2010,7 @@ create table if not exists public.hr_training_gear (
 comment on table public.hr_training_gear is
   'tools/gen-hunt-sessions.mjs from src/data/training.js TRAINING_GEAR: the training items, their skill, hours, bound flag and gold price (lane/c-training-gear). Names no player; character wipe c_no_player.';
 comment on table public.hr_training_rules is
-  'tools/gen-hunt-sessions.mjs from src/data/training.js: the training rate and the Level it starts at, an item''s rate, the yard''s fee, the dummy''s floor, the longest session, the house dummy''s property tier, the Arms Master''s day clamp (lane/c-combat-training, lane/c-training-gear). Names no player; character wipe c_no_player.';
+  'tools/gen-hunt-sessions.mjs from src/data/training.js: the training rate and the Level it starts at, an item''s rate, the yard''s fee, the dummy''s floor, the longest session (null: none, Tyler 2026-12-21), the house dummy''s property tier, the Arms Master''s day clamp (lane/c-combat-training, lane/c-training-gear). Names no player; character wipe c_no_player.';
 comment on table public.hr_training_grounds is
   'tools/gen-hunt-sessions.mjs from src/data/training.js and hunt-grounds.js TRAINING_GROUNDS: each training ground''s place, trained skill, hourly fee and skill XP an hour (lane/c-combat-training, lane/d-skill-dials). Names no player; character wipe c_no_player.';
 -- KEYED HALLS (boss-halls.js): which room a Hall Key opens, the boss whose kill ends it, the key it spends and its limit. Read by hr_hunt_admit,
@@ -2131,7 +2141,7 @@ alter table public.hr_boss_calls add constraint hr_boss_calls_wins_ck
 delete from public.hr_training_grounds;
 delete from public.hr_training_rules;
 insert into public.hr_training_rules (id, fee_base, fee_per_level, hp_floor_pm, max_hours, house_tier, house_tier_id, xp_per_hour, min_level, boost_pm, buy_per_day) values
-  (true, ${trainRule.feeBase}, ${trainRule.feePerLevel}, ${trainRule.hpFloorPm}, ${trainRule.maxHours}, ${trainRule.houseTier}, ${sq(trainRule.houseTierId)}, ${trainRule.xpPerHour}, ${trainRule.minLevel}, ${trainRule.boostPm}, ${trainRule.buyPerDay});
+  (true, ${trainRule.feeBase}, ${trainRule.feePerLevel}, ${trainRule.hpFloorPm}, ${trainRule.maxHours === null ? 'null' : trainRule.maxHours}, ${trainRule.houseTier}, ${sq(trainRule.houseTierId)}, ${trainRule.xpPerHour}, ${trainRule.minLevel}, ${trainRule.boostPm}, ${trainRule.buyPerDay});
 alter table public.hr_training_rules
   alter column xp_per_hour set not null, alter column min_level set not null, alter column boost_pm set not null, alter column buy_per_day set not null;
 insert into public.hr_training_grounds (hunt_id, place, skill, ord, fee, xp_per_hour) values

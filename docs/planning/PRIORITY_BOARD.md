@@ -43,7 +43,7 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 |---|---|---|---|---|
 | Rat King | Drain Ambush | hides, then bites from behind | Hunter's Mark (Bow) | a win on Careful |
 | Rat King | Sewer Fever | poisons the whole party | Clear Spring (Staff) | a win on Steady |
-| Rat King | Tail Lash | heavy damage to one hero | Stand Fast (Sword and Shield) | a win on Bold |
+| Rat King | Tail Lash | heavy damage in front | Stand Fast (Sword and Shield) | a win on Bold |
 | Culvert Bat | Roost | hides, then bites from behind | Hunter's Mark | 1,000 kills |
 | Drain Rat | Feed | restores Health | Rend (Axes) | 1,000 kills |
 | Sump Slime | Thick Skin | reduces damage taken | Crack Plate (Hammer) | 1,000 kills |
@@ -52,7 +52,7 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 One regular monster in a fight uses its trick at a time, 12 s apart (eight at once halved XP even with every Counter). Learning is the account's, from the hero with the most; it adds no damage. Careful and Steady keep their no-death rule. No monster Health moved.
 
-**Measured** (about 300 hunts on stand-in abilities, before the fifteen were built; repeated on the real ones before release): with no Counter the Rat King's hunt earns 5 to 11% less XP and the Sewer 7% less; with every Counter 2% less at most; no death on Careful or Steady; server work a settle up 3% at most.
+**Measured on the real abilities** (Sewer, Level 8, Steady, 3 to 5 seeds, XP an hour against no attacks): untouched starting bars 7 to 8% less, 1 to 6% less with the Counters each party holds; Careful 20% less untouched, 5% with Counters (Mage and bow). No death on Careful or Steady. Roost was 4 s, 2.5 blows, every 16 s and cost half of it alone (15 to 18% on Steady, up to 46% on Careful); it is 3 s, 1.5 blows, every 20 s.
 
 **Next.** The owner plays it; then Rook the Poacher, Chief Coppercap, Captain Hask and Smolder. Final numbers after the Talent rework.
 

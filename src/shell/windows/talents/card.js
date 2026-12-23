@@ -10,7 +10,7 @@
 // What changes after a Take is only what the answer's envelope says.
 // ════════════════════════════════════════════════════════════════════════
 import { NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../../../data/talents.js';
-import { ABILITIES } from '../../../data/abilities.js';
+import { ABILITIES, moveName } from '../../../data/abilities.js';
 import { TALENT_SAYS } from '../../../data/talent-says.js';
 import { optionsOf, spendProblem } from '../../../core/talents.js';
 import { spentByRoad } from '../../../session/talent-sections.js';
@@ -121,7 +121,7 @@ export function patchCard(root, ctx, v) {
       key: (r) => r.move || r.node,
       build: () => element(ctx.doc, '<li class="rdw-row"><span></span><b></b></li>'),
       patch: (li, r) => {
-        text(li.querySelector('span'), r.move ? (ABILITIES[r.move] ? ABILITIES[r.move].n : r.move) : r.name || '');
+        text(li.querySelector('span'), r.move ? moveName(r.move) || r.move : r.name || '');
         /* "3 points (Heavy Strike, Breaking Strike)", and a skill the bar never casts says so */
         text(li.querySelector('b'), t('talents.n_points', { count: r.points }) + (r.picks.length ? ' (' + r.picks.join(', ') + ')' : '')
           + (r.move && bar && !bar.has(r.move) ? '. ' + t('talents.not_on_bar') : ''));

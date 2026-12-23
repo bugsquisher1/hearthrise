@@ -109,7 +109,7 @@ const cases = {
       told = said() - before;
     });
     const start = of(sc, 'spell', (e) => e.spell === 'roost')[0], end = of(sc, 'spell_end', (e) => e.spell === 'roost')[0];
-    if (!start || start.hide !== true || !end || end.why !== 'landed' || end.atMs - start.atMs !== 4000) return 'the Roost did not run its 4 s: ' + JSON.stringify([start, end]);
+    if (!start || start.hide !== true || !end || end.why !== 'landed' || end.atMs - start.atMs !== 3000) return 'the Roost did not run its 3 s: ' + JSON.stringify([start, end]);
     if (seen !== '11') return 'heroes still turn to a hiding bat: ' + seen;
     if (hit.dmg !== 0 || tick.dmg !== 0 || of(sc, 'dmg', (e) => e.t === 10 && e.atMs > start.atMs && e.atMs < end.atMs).length) return 'a hiding bat was hit';
     if (told !== 1) return 'the blow at a hiding bat did not say so once';

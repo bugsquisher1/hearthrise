@@ -16,7 +16,7 @@
 //   talentWatch()   { news(cs, seen, hero, card, standing), forget(slot) } per alert centre
 // ════════════════════════════════════════════════════════════════════════
 import { talentsSectionOf, spentByRoad } from '../session/talent-sections.js';
-import { ABILITIES } from '../data/abilities.js';
+import { moveName } from '../data/abilities.js';
 import { t } from '../render/player-text.js';
 
 const byRoad = (nodes) => new Map(spentByRoad(nodes).map((r) => [r.move || r.node, r]));
@@ -39,7 +39,7 @@ export function talentWatch() {
       const from = standing && standing.from && standing.from.spent <= was.spent ? standing.from : was;
       const before = byRoad(from.nodes);
       const roads = spentByRoad(now.nodes).filter((r) => r.points > ((before.get(r.move || r.node) || { points: 0 }).points))
-        .map((r) => (r.move ? (ABILITIES[r.move] ? ABILITIES[r.move].n : r.move) : r.name || ''));
+        .map((r) => (r.move ? moveName(r.move) || r.move : r.name || ''));
       return { id, kind: 'talent', session: null, from,
         text: t('talents.auto_spent', { count: now.spent - from.spent, hero, roads: roads.filter(Boolean).join(', ') }) };
     },

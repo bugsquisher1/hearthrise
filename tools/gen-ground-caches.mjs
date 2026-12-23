@@ -27,9 +27,9 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* 1693-weapon-abilities-ground-caches-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1636-early-levels-ground-caches-catalogue.generated.sql is
-   STAGED before it and this forward file carries it whole. A crossbow row's key is the crossbow's own (1689), so it is an upgrade for a hero who fights with one. */
-export const OUT_NAME = '1693-weapon-abilities-ground-caches-catalogue.generated.sql';
+/* 1714-weapon-abilities-ground-caches-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1636-early-levels-ground-caches-catalogue.generated.sql is
+   STAGED before it and this forward file carries it whole. A crossbow row's key is the crossbow's own (1710), so it is an upgrade for a hero who fights with one. */
+export const OUT_NAME = '1714-weapon-abilities-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 
@@ -93,8 +93,8 @@ export function buildSql(r) {
 -- (${r.grounds.length}), hr_cache_rows (${r.rows.length}), hr_cache_traits (${r.traits.length}), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
 -- ground's entry step (checked against hr_wage in §3).
 -- NEW IN THIS FILE (2026-12-23, over 1437-ground-caches-catalogue, APPLIED): a crossbow's gear row names the crossbow's own key, a weapon type since
---   1689-weapon-abilities-hunt-sessions-catalogue. No fee, coin, row, Trait or plan moves.
--- ORDER: the sequence in its name: after the items catalogue that names the caches (1435) and after 1689. Idempotent: the tables are made if
+--   1710-weapon-abilities-hunt-sessions-catalogue. No fee, coin, row, Trait or plan moves.
+-- ORDER: the sequence in its name: after the items catalogue that names the caches (1435) and after 1710. Idempotent: the tables are made if
 --   missing, their rows rewritten whole. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role. No value moves here. ON THE PRE-EA SECURITY
 --   LIST as what an opened cache may hold (13-security-list.md S-140).

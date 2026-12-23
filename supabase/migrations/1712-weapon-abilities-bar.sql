@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1691-weapon-abilities-bar.sql — EACH WEAPON'S OWN ABILITIES ON ITS BAR: THE DEFAULT BARS, THE LAST-ABILITY CONDITION,
+-- supabase/migrations/1712-weapon-abilities-bar.sql — EACH WEAPON'S OWN ABILITIES ON ITS BAR: THE DEFAULT BARS, THE LAST-ABILITY CONDITION,
 --   AND A BAR SAVED BEFORE THE CHANGE READ WITH THE WORN WEAPON'S OWN (claude/project-thread-b3aj5x, 2026-12-23).
 --
--- STATUS: supabase/migration-notes/1691-weapon-abilities-bar.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1689-weapon-abilities-hunt-sessions-catalogue.generated.sql (the
---   vocabulary and its `takes`) and 1690-weapon-abilities-rune-spells.generated.sql (the runes a slot may name).
+-- STATUS: supabase/migration-notes/1712-weapon-abilities-bar.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1710-weapon-abilities-hunt-sessions-catalogue.generated.sql (the
+--   vocabulary and its `takes`) and 1711-weapon-abilities-rune-spells.generated.sql (the runes a slot may name).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- ── WHY ──────────────────────────────────────────────────────────────────────
@@ -33,7 +33,7 @@
 -- (src/core/hunt/hunt-spawn.js). The helper is SECURITY INVOKER and revoked from PUBLIC and every client and engine role.
 --
 -- EDGE: the hr-accrue carrying the same src/data and src/core right after this file. REVERSIBLE: re-apply 1595, 1149, §1 of 1620, §1 of
---   1150 and §1 of 1181, restate hr_hunt_slot_check from the replay of 1688, then drop hr_hunt_move_of. No cron.* write.
+--   1150 and §1 of 1181, restate hr_hunt_slot_check from the replay of 1702, then drop hr_hunt_move_of. No cron.* write.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
@@ -47,21 +47,21 @@ begin
     raise exception 'PRECONDITION: the role rules, the condition metrics, the bar''s two views and its save must exist'; end if;
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_hunt_abilities' and column_name = 'takes')
      or not exists (select 1 from public.hr_hunt_abilities where takes = 'mend') then
-    raise exception 'PRECONDITION: apply 1689-weapon-abilities-hunt-sessions-catalogue.generated.sql first'; end if;
+    raise exception 'PRECONDITION: apply 1710-weapon-abilities-hunt-sessions-catalogue.generated.sql first'; end if;
   if not public.hr_hunt_rune_spells() ? 'kindled_edge' then
-    raise exception 'PRECONDITION: apply 1690-weapon-abilities-rune-spells.generated.sql first'; end if;
+    raise exception 'PRECONDITION: apply 1711-weapon-abilities-rune-spells.generated.sql first'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)');
-  if v_md5 is null or v_md5 not in ('c5bbd717019bb5ebba0c38321b61758d', '2acc81a31685fe706310012f6a45f68c') then
+  if v_md5 is null or v_md5 not in ('c5bbd717019bb5ebba0c38321b61758d', 'fb05d21d2f1e6355b42b38231a36541f') then
     raise exception 'PIN: hr_hunt_place_bar is neither 1181-prep-bar-one-rule.sql''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_slot_check(jsonb)');
-  if v_md5 is null or v_md5 not in ('50d1ca916c66898d9fc21c0d0b97be69', '841e476474ad4fe50b1c2896a715585c') then
+  if v_md5 is null or v_md5 not in ('50d1ca916c66898d9fc21c0d0b97be69', '94ad7cb1f6cfdd4c37a10e2b9b2eb33c') then
     raise exception 'PIN: hr_hunt_slot_check is neither the chain''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_md5; end if;
 end $mig$;
 
 -- ── §1 THE MOVE A WEAPON CASTS FOR A SLOT'S ID ───────────────────────────────
 create or replace function public.hr_hunt_move_of(p_disc text, p_id text)
 returns text language sql stable set search_path = public, pg_catalog as $fn$
-  -- WEAPON-ABILITIES (1691-weapon-abilities-bar.sql): src/data/abilities.js moveOf, the one rule. `was`: the shared move the id is or took over
+  -- WEAPON-ABILITIES (1712-weapon-abilities-bar.sql): src/data/abilities.js moveOf, the one rule. `was`: the shared move the id is or took over
   -- from; the discipline's own row is the id itself, else the old move while the weapon still holds it, else the row that took over from it.
   select a.ability_id
     from public.hr_hunt_abilities a
@@ -77,7 +77,7 @@ returns jsonb language plpgsql stable set search_path = public, pg_catalog as $f
 declare
   -- STORE-BY-SLOT (2026-11-04): a slot names ONE item; a rune spell may name a store rune of its family (action.store).
   -- SLOT-TRUTH (2027-01-13): a slot may be switched Off (enabled) and may ignore monsters (ignore).
-  -- WEAPON-ABILITIES (1691-weapon-abilities-bar.sql): the id of a move several weapon types once shared is still a slot's word (`takes`), so a
+  -- WEAPON-ABILITIES (1712-weapon-abilities-bar.sql): the id of a move several weapon types once shared is still a slot's word (`takes`), so a
   -- bar saved with one keeps its place, id and conditions; hr_hunt_place_bar reads it as the worn weapon's own move.
   v_type text; v_id text; v_r jsonb; v_store text; v_ign jsonb; v_max int;
   v_rs jsonb;   -- RUNE-SUPPLY (2027-03-24-rune-supply.sql): a rune spell's supply (hr_hunt_rune_supply)
@@ -184,7 +184,7 @@ begin
   for v_e in select value from jsonb_array_elements(case when jsonb_typeof(p_slots) = 'array' then p_slots else '[]'::jsonb end) loop
     v_d := public.hr_hunt_slot_check(v_e);
     v_d := case when (v_d->>'ok')::boolean then v_d->'slot' else 'null'::jsonb end;
-    -- WEAPON-ABILITIES (1691-weapon-abilities-bar.sql): a slot naming a move the worn weapon does not hold is READ as the weapon's own that
+    -- WEAPON-ABILITIES (1712-weapon-abilities-bar.sql): a slot naming a move the worn weapon does not hold is READ as the weapon's own that
     -- took over from it (conditions.js placeBar `named`), its place, id, conditions and rune kept; the stored slot is never rewritten.
     if v_d->'action'->>'type' = 'ability' then
       v_d := jsonb_set(v_d, '{action,id}', to_jsonb(coalesce(public.hr_hunt_move_of(p_disc, v_d->'action'->>'id'), v_d->'action'->>'id')));
@@ -305,10 +305,10 @@ insert into public.hr_hunt_role_rules (role, ord, slot) values
 do $chk$
 declare v_fn text;
 begin
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'::regprocedure) is distinct from '2acc81a31685fe706310012f6a45f68c' then
-    raise exception 'VERIFY: hr_hunt_place_bar did not land on this file''s image (want 2acc81a31685fe706310012f6a45f68c)'; end if;
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_slot_check(jsonb)'::regprocedure) is distinct from '841e476474ad4fe50b1c2896a715585c' then
-    raise exception 'VERIFY: hr_hunt_slot_check did not land on this file''s image (want 841e476474ad4fe50b1c2896a715585c)'; end if;
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'::regprocedure) is distinct from 'fb05d21d2f1e6355b42b38231a36541f' then
+    raise exception 'VERIFY: hr_hunt_place_bar did not land on this file''s image (want fb05d21d2f1e6355b42b38231a36541f)'; end if;
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_slot_check(jsonb)'::regprocedure) is distinct from '94ad7cb1f6cfdd4c37a10e2b9b2eb33c' then
+    raise exception 'VERIFY: hr_hunt_slot_check did not land on this file''s image (want 94ad7cb1f6cfdd4c37a10e2b9b2eb33c)'; end if;
   foreach v_fn in array array['public.hr_hunt_move_of(text,text)', 'public.hr_hunt_slot_check(jsonb)', 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'] loop
     if exists (select 1 from pg_roles r where r.rolname in ('anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick')
                 and has_function_privilege(r.oid, v_fn::regprocedure, 'execute'))

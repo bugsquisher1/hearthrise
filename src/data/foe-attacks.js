@@ -42,7 +42,7 @@ export const FOE_ATTACK_SPELLS = Object.freeze({
   /* (it stands in for his role's own wind-up, monster-formula.js derivedRow: the Rat King's Hall keeps `tail_lash`) */
   crushing_lash: row({ n: 'Tail Lash', shape: 'cone', len: 2, range: 1, windupMs: 2000, cdMs: 14000, hitPm: 10000, bracePm: 250, counter: 'stand_fast' }),
   /* ── The Sewer's pulls ── */
-  roost: row({ n: 'Roost', shape: 'strike', aim: 'back', range: 6, windupMs: 4000, cdMs: 16000, hitPm: 2500, hides: true, turns: true, counter: 'hunters_mark' }),
+  roost: row({ n: 'Roost', shape: 'strike', aim: 'back', range: 6, windupMs: 3000, cdMs: 20000, hitPm: 1500, hides: true, turns: true, counter: 'hunters_mark' }),
   feed: row({ n: 'Feed', shape: 'self', range: 6, windupMs: 1200, cdMs: 20000, belowPm: 600, lays: 'feed', healPm: 20, turns: true, counter: 'rend' }),
   thick_skin: row({ n: 'Thick Skin', shape: 'self', range: 6, windupMs: 1200, cdMs: 16000, lays: 'thick_skin', turns: true, counter: 'crack_plate' }),
   hook_swing: row({ n: 'Hook Swing', shape: 'strike', aim: 'front', range: 6, windupMs: 2000, cdMs: 14000, hitPm: 5000, bracePm: 250, turns: true, counter: 'stand_fast' }),

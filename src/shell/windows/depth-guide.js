@@ -100,11 +100,15 @@ function rewardsLeaf(L, R, o) {
   L.innerHTML = head(t('depth.head'), o.v.r.name) + para(t('depth.about', { of: f.of })) + '<canvas class="dg-scene" role="img" aria-label="' + esc(t('depth.scene_aria', { ground: o.v.r.name, of: f.of })) + '"></canvas>'
     + table([[[''], ...three.map((d) => [t('depth.at', { n: d })])], ...ROWS.map(([label, k]) => [[t(label)], ...three.map((d, i) => [times(f.factors[k][d - 1]), i < 2 ? '' : k === 'pack' ? 'is-foe' : 'is-good'])])], 'is-three') + para(partyWords(f), 'dg-fine');
   const cv = L.querySelector('.dg-scene');
-  drawScene(cv, sceneFit(o.w, art, o.big ? [2, 3] : [2]), { hunt: o.hunt, sprite: o.sprite, pay: three.map((d) => f.factors.loot[d - 1]), after: () => o.ctx.refresh('hunts') });
-  /* the smallest picture is a sliver wider than a short World's page: the way in gives up what does not fit, never the third floor */
-  const cut = parseFloat(cv.style.width) > o.w;
-  cls(cv, 'is-cut', cut);
-  if (cut) cv.style.width = o.w + 'px';
+  /* a picture of another size comes after its page is drawn (a browser window made larger): it is painted as it comes, the page itself has nothing new */
+  const paint = () => {
+    drawScene(cv, sceneFit(o.w, art, o.big ? [2, 3] : [2]), { hunt: o.hunt, sprite: o.sprite, pay: three.map((d) => f.factors.loot[d - 1]), after: () => { if (cv.isConnected) paint(); } });
+    /* the smallest picture is a sliver wider than a short World's page: the way in gives up what does not fit, never the third floor */
+    const cut = parseFloat(cv.style.width) > o.w;
+    cls(cv, 'is-cut', cut);
+    if (cut) cv.style.width = o.w + 'px';
+  };
+  paint();
   L.querySelector('.is-three').style.width = cv.style.width;
   compare(R, o);
 }
@@ -144,7 +148,8 @@ function curve(box, o, c) {
   if (tight > 0) { at[0] = Math.max(TAG / 2, Math.min(at[0] - tight / 2, cv.width * 2 - 1.5 * TAG)); at[1] = at[0] + TAG; }
   pair.forEach((d, i) => {
     const tag = element(box.ownerDocument, '<span class="dg-tag">' + esc(times(c.v[d - 1])) + '</span>');
-    tag.style.left = at[i] + 'px'; tag.style.top = ((columnTop(h, Math.max(...c.v.slice(Math.max(0, d - 2), d + 1)) / most) - 1) * 2 - 17) + 'px'; tag.style.transform = 'translateX(-50%)';
+    const under = c.v.slice(Math.max(0, Math.floor((at[i] - TAG / 2) / wide)), Math.ceil((at[i] + TAG / 2) / wide));   // every column the tag stands over, not only its own
+    tag.style.left = at[i] + 'px'; tag.style.top = ((columnTop(h, Math.max(...under) / most) - 1) * 2 - 17) + 'px'; tag.style.transform = 'translateX(-50%)';
     box.append(tag);
   });
   box.querySelector('.dg-axis').innerHTML = [...new Set([1, 5, 10, 15, DEPTHS, c.a, c.b])].filter((d) => d === c.a || d === c.b || ![c.a, c.b].some((q) => Math.abs(q - d) < 2))

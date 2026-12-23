@@ -35,7 +35,7 @@ export const fallenHtml = () => '<p class="hp-your" hidden>' + t('ironhud.your_h
 const cardHtml = () => '<li class="hp-m hp-fell is-card ik ik-panel" data-hs-act="hero">'
   + '<button type="button" class="hp-portrait"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><span class="hp-lv"></span></button>'
   + '<div class="hp-main"><div class="hp-line"><b class="hp-name"></b><span class="hp-state"></span></div>'
-  + '<p class="hp-fell-now"></p><p class="hp-fell-full"></p>' + IK.btn('', { act: 'fallen-back' }) + '<p class="hh-intent-msg hp-fell-msg" role="status"></p></div></li>';
+  + '<p class="hp-fell-now"></p><p class="hp-fell-full"></p>' + IK.btn('', { act: 'fallen-back', cls: 'is-primary' }) + '<p class="hh-intent-msg hp-fell-msg" role="status"></p></div></li>';
 
 /** Where a hero is, and what it does there, by the server's sections. */
 export function whereNow(cs) {

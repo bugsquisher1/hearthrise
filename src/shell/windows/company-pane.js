@@ -92,6 +92,7 @@ export function patchStance(det, ctx, o) {
     lines.forEach((e, i) => text(e, parts[i] || ''));
   }
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
+    : uiIron(ctx.doc) ? [live && live.from && live.from !== live.risk ? t('hunts.risk_this', { from: stanceName(live.from), to: stanceName(live.risk) }) : '', later ? t('hunts.risk_plan', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' · ')
     : [live && live.from !== live.risk ? t('hunts.stance_after') : '', later ? t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' '));
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
@@ -106,10 +107,11 @@ export function stanceSavedWords(d, risk, out = null) {
   return t((d && d.playing) || out ? 'hunts.stance_saved' : 'hunts.stance_saved_now', { stance: stanceName(risk) });
 }
 
-/** The page's answer line: a Risk's own answer is marked, for the new page draws it beside the Hunting Risk head (hunts-iron.css). */
+/** The page's answer line: a Risk's own answer is marked, for the new page draws it beside the Hunting Risk head, and so is "Press again to go."
+    alone, which its press says by its new words: the new page keeps it for a screen reader (hunts-iron.css). */
 export function sayFoot(line, sc) {
   text(line, sc.msg);
-  attr(line, 'data-of', sc.msg && sc.risked === sc.msg ? 'risk' : null);
+  attr(line, 'data-of', !sc.msg ? null : sc.risked === sc.msg ? 'risk' : sc.msg === t('hunts.enter_anyway_hint') ? 'ask' : null);
 }
 
 /** The ground's own Setup for Go as (the server's pointer), or null. */
@@ -145,7 +147,7 @@ export function patchPlan(det, ctx, o) {
 export const PLAN_ACTS = Object.freeze(['go-as', 'plan-here', 'stance']);
 
 /** The page's presses for the plan's two lines and the Risk. */
-export function actPlan(ctx, sc, repaint, action, el) {
+export function actPlan(ctx, sc, repaint, action, el, enter) {
   const cs = ctx.character;
   if (action === 'plan-here') {
     const hunt = el.getAttribute('data-hunt');
@@ -158,13 +160,22 @@ export function actPlan(ctx, sc, repaint, action, el) {
     return true;
   }
   if (action === 'stance') {
-    const risk = el.getAttribute('data-risk'), d = dangerOf(cs);
-    if (sc.pending || !d || !STANCE_IDS.includes(risk) || d.risk === risk) return true;
-    const iron = uiIron(ctx.doc), busy = t('heroes.sending'), out = () => partyOutOf(ctx.account, cs);
+    const risk = el.getAttribute('data-risk'), d = dangerOf(cs), iron = uiIron(ctx.doc);
+    if (!d || !STANCE_IDS.includes(risk)) return true;
+    /* A PRESS WHILE A RISK IS BEING SAVED IS KEPT (review 2026-12-23 H71: Bold, then Start Hunt within a third of a second, and the Start was lost without a
+       word): the last Risk pressed is saved after it, and the page's Enter, `sc.saving.enter` its ground, goes once they are. A save refused sends neither. */
+    if (iron && sc.saving) { sc.saving.risk = risk; return true; }
+    if (sc.pending || d.risk === risk) return true;
+    const busy = t('heroes.sending'), out = () => partyOutOf(ctx.account, cs), held = { risk, enter: null };
     /* the new page's plates say which Risk is on, so its answer is only when it starts, on the head's own line (sayFoot): no plate moves under the pointer */
-    const said = () => (!iron ? stanceSavedWords(dangerOf(cs), risk, out()) : (dangerOf(cs) || {}).playing || out() ? t('hunts.risk_next') : '');
-    if (iron) sc.risked = busy;
-    runIntent(sc, repaint, () => setRisk(ctx.account, cs, risk), busy, () => { const words = said(); if (iron) sc.risked = words; return words; }, cs);
+    const said = (to) => (!iron ? stanceSavedWords(dangerOf(cs), to, out()) : (dangerOf(cs) || {}).playing || out() ? t('hunts.risk_next') : '');
+    const save = (to) => {
+      if (iron) sc.risked = busy;
+      return runIntent(sc, repaint, () => setRisk(ctx.account, cs, to), busy, () => { const words = said(to); if (iron) sc.risked = words; return words; }, cs)
+        .then((r) => (r.ok && held.risk !== to ? save(held.risk) : r));
+    };
+    if (iron) sc.saving = held;
+    save(risk).then((r) => { if (!iron) return; sc.saving = null; repaint(); if (r.ok && held.enter) enter(held.enter); });
     return true;
   }
   if (action === 'go-as') {

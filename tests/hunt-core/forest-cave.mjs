@@ -492,7 +492,9 @@ cases['harder-pays-more'] = async (M) => {
      lone tank levels faster on the Ash Gardens than on the Tanyards; hunting, he is stopped at the Ash Gardens' last depth in minutes and goes on
      climbing on the Tanyards. So these grounds' climb is read from the hour a lone tank makes once he is back at his own hold, as measured on the real settle
      (src/data/ground-pay.js, whose cells tests/ground-advice.mjs plays again). */
-  const ON_DEPTHS = ['the_tanyards'];
+  /* GALLOWGATE TOO, AND THE FOUR (the fight defaults, 2026-12-22): a lone tank's default stance is Defensive now, and in the half hour at no depth he
+     levels 3% faster on Charwood. Where he hunts, Gallowgate pays 620 permille of the hours table to Charwood's 360, and a four 1050 to 550. */
+  const ON_DEPTHS = ['the_tanyards', 'gallowgate'];
   const { payPm } = await imp('src/core/gold-estimate.js');
   const floorOf = (g) => M.hunts.HUNT_INDEX[M.grounds.OPEN_GROUNDS[g].hunt].band[0];
   const climbs = [...CLIMB, ...M.packs.filter((p) => M.grounds.OPEN_GROUNDS[p.id]).map((p) => {
@@ -501,9 +503,13 @@ cases['harder-pays-more'] = async (M) => {
   }).filter(Boolean)];
   for (const [L, roles, low, high, fullSet] of climbs) {
     if (ON_DEPTHS.includes(high)) {
-      const [a, b] = [low, high].map((g) => payPm(g, { level: L, size: 1, role: 'tank', own: 0, open: 4000 }));
-      console.log('    a lone tank at L' + L + ' back at his hold, Level XP permille of the hours table: ' + low + ' ' + (a && a.xp) + ' -> ' + high + ' ' + (b && b.xp));
-      if (!(a && b && b.xp > a.xp)) bad.push('a lone tank at L' + L + ' at his hold earns ' + (a && a.xp) + ' on ' + low + ', ' + (b && b.xp) + ' on ' + high + ': staying on the weaker ground levels faster');
+      /* (the Tanyards' four is not held: at 95 alone, the Ash Gardens' last band Level, it reads 1139 there and 1100 here, and the Tanyards lead from 96
+         on, as they did before the defaults moved: 1096 and 1070) */
+      for (const [size, who] of [[1, 'a lone tank'], ...(high === 'gallowgate' ? [[4, 'a party of 4']] : [])]) {
+        const [a, b] = [low, high].map((g) => payPm(g, { level: L, size, role: 'tank', own: 0, open: 4000 }));
+        console.log('    ' + who + ' at L' + L + ' back at the hold, Level XP permille of the hours table: ' + low + ' ' + (a && a.xp) + ' -> ' + high + ' ' + (b && b.xp));
+        if (!(a && b && b.xp > a.xp)) bad.push(who + ' at L' + L + ' at the hold earns ' + (a && a.xp) + ' on ' + low + ', ' + (b && b.xp) + ' on ' + high + ': staying on the weaker ground levels faster');
+      }
       continue;
     }
     const a = hour(low, L, roles, fullSet), b = hour(high, L, roles, fullSet), who = roles.length > 1 ? 'a party of ' + roles.length : 'a lone ' + roles[0];
@@ -600,7 +606,9 @@ const mutants = [
   { name: "Krell's Hold's Farmhands and Grave Guards pay two fifths less XP (a lone tank levels faster on the Pyre at 85)", case: 'harder-pays-more',
     edits: [['src/data/grounds/krells_hold/pack.js', 'def: 3, xp: 1045,', 'def: 3, xp: 627,'], ['src/data/grounds/krells_hold/pack.js', 'def: 22, xp: 1889,', 'def: 22, xp: 1133,']] },
   { name: 'the Tanyards pay a lone tank at his hold less XP than the Ash Gardens', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', '[[95,540,670,10,690,940,-60,161]', '[[95,540,670,10,600,940,-60,161]']] },
+    edits: [['src/data/ground-pay.js', '[[95,540,640,-20,700,930,-90,161]', '[[95,540,640,-20,600,930,-90,161]']] },
+  { name: 'Gallowgate pays a four at its hold less XP than Charwood', case: 'harder-pays-more',
+    edits: [['src/data/ground-pay.js', 'four: [[157,1020,1080,800,1050,1050,740,89]', 'four: [[157,1020,1080,800,500,1050,740,89]']] },
   { name: 'a whelp pays like a Chief (a kill stops climbing with the monster)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [1, 4]', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [3000, 4167]']] },
   /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */

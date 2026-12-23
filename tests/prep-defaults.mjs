@@ -17,7 +17,7 @@
 //         Mend unless it is the Healer; then the food the hero carries most of, the store food, the drink it carries
 //         most of, the store drink; nothing it does not carry
 //   PD-3  THE BUILDER'S PRESS: Basic setup fills the copy's bar with that bar and sends nothing; Save sends ONE
-//         hr_action_set_options with it, and the server's bar read back is it; the fight options stay; with no
+//         hr_action_set_options with it, and the server's bar read back is it, with the style its role starts with (Offensive, the tank Defensive); target, distance and the reserve stay; with no
 //         weapon type from the server the press changes nothing
 //   PD-4  ONE PROMPT ON A LEVEL-UP: a load raises nothing (the baseline is the first read); a skill crossing a move's
 //         unlock raises ONE line "<hero>: New spell <Name>" (a label) with Add to bar, once; a move of another weapon, or one the bar
@@ -178,11 +178,12 @@ export async function rules(base) {
     if (JSON.stringify(sc.draft.slots) !== JSON.stringify(want) || !sc.basic) return 'the press left the copy at ' + ids(sc.draft.slots) + ', want ' + ids(want);
     if (!ids(want).startsWith('power_strike turning_cut mend cooked_shrimp salted_shrimp turnip_juice thin_turnip_juice')) return 'a Melee 20 sword\'s basic bar reads ' + ids(want);
     if (h.calls.length) return 'the press sent ' + JSON.stringify(h.calls);
+    if (!B.basicPressHtml().includes('Replaces action bar and style')) return 'the press does not say what it replaces';
     B.saveDraft(ctx, sc, () => {}, false);
     await tick();
     const sent = h.calls.filter((c) => c[0] === 'hr_action_set_options');
     if (sent.length !== 1 || JSON.stringify(sent[0][2].slots) !== JSON.stringify(want)) return 'Save sent ' + JSON.stringify(sent.map((c) => ids(c[2].slots || [])));
-    if (sent[0][2].stance !== 'balanced' || sent[0][2].distance !== 1 || sent[0][2].chase !== true || sent[0][2].gold_floor !== 250) return 'the fight options moved: ' + JSON.stringify(sent[0][2]);
+    if (sent[0][2].stance !== 'offensive' || BS.basicStance('shield') !== 'defensive' || BS.basicStance('restoration') !== 'offensive' || sent[0][2].distance !== 1 || sent[0][2].chase !== true || sent[0][2].gold_floor !== 250) return 'the style is not the role\'s own, or another fight option moved: ' + JSON.stringify(sent[0][2]);
     if (JSON.stringify(serverBar(h)) !== JSON.stringify(want)) return 'the server\'s bar read back is ' + ids(serverBar(h));
     /* no weapon type from the server: the press changes nothing */
     const h2 = hero({ discipline: null });
@@ -324,6 +325,7 @@ export async function rules(base) {
 
 const M = (name, file, from, to) => [name, file, from, to];
 const MUTANTS = [
+  M('Basic setup leaves the old fight style on', 'src/shell/windows/hunt-prep/builder.js', '  sc.draft.stance = basicStance(sc.view.discipline) || sc.draft.stance;\n', ''),
   M('a move waits for no level', 'src/shell/basic-setup.js', '  return !r.unlock || levelIn(skills, abilitySkill(r)) >= r.unlock;', '  return true;'),
   M('another weapon\'s move goes on the bar', 'src/shell/basic-setup.js', '  if (!r || r.active === false || !(r.universal || r.disciplines.includes(d))) return false;', '  if (!r || r.active === false) return false;'),
   M('the hero\'s own food is left off', 'src/shell/basic-setup.js', "[ownSupply(o, 'food'), Number.isInteger", '[Number.isInteger'),

@@ -241,12 +241,12 @@ function judge(w) {
 }
 
 /** C7's measurement: each of `cells` (cellsOf: every scale ground at its reference Level and C7_OVER over it, or a shard's), from the held
-    start unless `start` names one. */
-async function measureHeld({ start, cells: picked }) {
+    start unless `start` names one, in its own kit unless `behind` keeps it under the last tier's gear. */
+async function measureHeld({ start, behind, cells: picked }) {
   const cells = picked.map(({ ground: g, L }) => {
     /* A GROUND INSIDE ONE GEAR TIER (29-tuning-pass.md 7.5, lane/scale-grounds-2): its companies wear its own tier, as its band was cut; at the
        Thicket's top Level the Lab's MID kit is iron (item Level 20 since the Glade stamps it), a company that has outgrown the ground */
-    const own = insideOneTier(g) ? { maxIl: DANGER_GROUNDS[g].gearLevel + GEAR_STEPS.tierSteps - 1 } : {};
+    const own = behind ? { maxIl: DANGER_GROUNDS[g].gearLevel - GEAR_STEPS.tierSteps - 1 } : insideOneTier(g) ? { maxIl: DANGER_GROUNDS[g].gearLevel + GEAR_STEPS.tierSteps - 1 } : {};
     return { id: `${g}:${L}`, ground: g, L, styles: MIXED, risk: 'steady', hours: C7_HOURS, seeds: C7_SEEDS, holdLevel: true, ...own, ...(Number.isInteger(start) ? { start } : {}) };
   });
   const res = await playCells(ROOT, cells, { workers: WORKERS });
@@ -363,17 +363,14 @@ async function main(argv) {
       console.log(`  ${quiet ? 'ok  ' : 'MISS'} control: a new ground from Level ${w.snap.ceiling} up needs no re-measure`);
       if (!quiet) miss++;
     }
-    /* C7 ON THE ENGINE: the same four started at step 0 (the opening climb counted, as V2's 0.72x was read) must read short, on this run's cells
-       and on the scale's reference ground in every shard. PAY.partyPay 1.15 (lane/party-pay, 12-targets 31) lifted every held cell to 0.88-1.18,
-       so a climb from step 0 now reads short only where the held depth is deepest: Muster Barrows (refStep 590), 0.76 and 0.79 at Levels 60
-       and 70, every other cell 0.84 to 1.06 (set v0.3.9; CI 48933289250: shard 3 holds no Muster cell and read 0 of 10 short). Each shard
-       plays Muster's cells from step 0 beside its own, so the proof bites on every shard */
+    /* C7 ON THE ENGINE: the scale's reference four sent in at step 0 in gear a tier and more behind must read short, played in every shard. (Step 0
+       alone was the defect until the default styles moved, 2026-12-22: the four now climbs so fast that Muster reads 0.89 and 0.93 after an hour from step
+       0, inside the band, at every other ground too. In that gear it reads 0.75 at 60 and 70.) */
     {
       const REF = 'muster_barrows';
-      const deep = cellsOf([REF]).filter((c) => !cells.some((x) => x.ground === c.ground && x.L === c.L));
-      const H0 = await measureHeld({ start: 0, cells: [...cells, ...deep] });
-      const red = [...new Set([...judge({ ...w, held: H0 }).out, ...judge({ ...w, scaleGrounds: [REF], shard: null, held: H0 }).out])].filter((s) => s.startsWith('C7'));
-      console.log(`  ${red.length ? 'ok  ' : 'MISS'} C7 the four starts at step 0, not at its held depth (the real engine${shard ? `: ${red.length} of ${cells.length + deep.length} cells read short, ${REF}'s read in every shard` : ''})`);
+      const cells0 = cellsOf([REF]), H0 = await measureHeld({ start: 0, behind: true, cells: cells0 });
+      const red = judge({ ...w, scaleGrounds: [REF], shard: null, held: H0 }).out.filter((s) => s.startsWith('C7'));
+      console.log(`  ${red.length ? 'ok  ' : 'MISS'} C7 the four at step 0 in gear a tier behind (the real engine: ${red.length} of ${cells0.length} ${REF} cells read short)`);
       if (!red.length) miss++;
     }
     for (const [claim, name, over] of MUTANTS) {

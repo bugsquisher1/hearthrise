@@ -4,6 +4,7 @@
 // PURE. The Hunt prep builder's Basic setup (windows/hunt-prep/builder.js) and the new spell prompt's Add to bar
 // (bar-assign.js addMovesOrOpen) write moves the same way, from the one row of src/data/basic-setups.js:
 //   basicBar(o)            twenty slots in the wire shape for the setup's discipline (the server's), or null
+//   basicStance(d)        the fight style its role starts with (rule-subjects.js ROLE_DEFAULTS), or null
 //   moveSlot(id, d)        one move's slot: its role rule set's own trigger and rune supply (rule-subjects.js
 //                          ROLE_RULES), else its suggested trigger (conditions.js suggestedConditions)
 //   moveReady(id, d, sk)   can a hero of discipline `d` at skills `sk` cast it now (its list, its unlock level)
@@ -12,7 +13,7 @@
 // A skill the server has not stated reads as level 1, so a move waiting for a level stays off (fail safe, CLAUDE.md §6). Nothing here sends: the builder's Save is the one intent.
 // ════════════════════════════════════════════════════════════════════════
 import { BASIC_SETUPS } from '../data/basic-setups.js';
-import { ROLE_RULES } from '../data/rule-subjects.js';
+import { ROLE_DEFAULTS, ROLE_RULES } from '../data/rule-subjects.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { BAR_SLOTS } from '../data/hunt-hud.js';
@@ -24,6 +25,12 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 
 /** The basic setup row of discipline `d`, or null. */
 export const basicSetupOf = (d) => (typeof d === 'string' && Object.prototype.hasOwnProperty.call(BASIC_SETUPS, d) ? BASIC_SETUPS[d] : null);
+
+/** The fight style discipline `d`'s role starts with: one press brings back the whole default, the bar and the style. */
+export function basicStance(d) {
+  const row = basicSetupOf(d);
+  return row && ROLE_DEFAULTS[row.role] ? ROLE_DEFAULTS[row.role].stance : null;
+}
 
 const levelIn = (skills, skill) => {
   const r = skills && skills[skill];

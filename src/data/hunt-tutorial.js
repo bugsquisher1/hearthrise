@@ -457,7 +457,8 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* Tyler 2026-10-25: the stance, chase and distance sit ON the bar's right side, never behind the sliders popup. */
   step('fight_settings', 'Taking a beating?',
     'Set your bar\'s Fighting style to Defensive.',
-    'hud_vitals', { kind: 'any', of: [READ, { kind: 'stance_changed' }] },
+    /* done once the style moved, or it reads Defensive already (a tank's own default since 1621-party-styles-role-defaults: one on it was told to set it) */
+    'hud_vitals', { kind: 'any', of: [READ, { kind: 'stance_changed' }, { kind: 'stance_defensive' }] },
     /* off the scale only: on it the party falls back by itself and the Risk is the answer (fell_back, risk_pick) */
     { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, FRESH, { kind: 'off_scale' }, { kind: 'eating_fast', n: BEATING_EATS, perHour: BEATING_PER_HOUR }], hooks: ['[data-coach-hook="stance"]'] }),
   /* Gated on THIS hero's Level (the server's level_xp), not only on the account having a second hero in town: a
@@ -908,8 +909,7 @@ const FACTS = Object.freeze({
   food_order_bad: (p, f) => (Array.isArray(f.slots) ? storeFirst(f) !== null : null),
   food_order: (p, f) => (Array.isArray(f.slots) ? storeFirst(f) === null : null),
   bar_saved: (p, f) => (Array.isArray(f.stored) ? f.stored.some(Boolean) : null),
-  /* the bar the hero RUNS drinks its own `item` before it buys one (the start bar does: QA pass 14, 1125-drink-own-first.sql; so does a slot of the
-     store's version of it) */
+  /* the bar the hero RUNS drinks its own `item` before it buys one: the start bar does (1125-drink-own-first.sql), and a slot of the store's version */
   drink_slot: (p, f) => {
     if (!Array.isArray(f.slots)) return null;
     const own = slotOf(f, (s) => isDrink(s) && s.id === p.item), st = slotOf(f, (s) => isDrink(s) && isStore(s));
@@ -922,6 +922,7 @@ const FACTS = Object.freeze({
   target_changed: (p, f) => (f.targetMode && ROLE_DEFAULTS[f.role] ? f.targetMode !== ROLE_DEFAULTS[f.role].tmode : null),
   distance_changed: (p, f) => (Number.isInteger(f.distance) && ROLE_DEFAULTS[f.role] ? f.distance !== ROLE_DEFAULTS[f.role].dist : null),
   stance_changed: (p, f) => (f.stance && ROLE_DEFAULTS[f.role] ? f.stance !== ROLE_DEFAULTS[f.role].stance : null),
+  stance_defensive: (p, f) => (f.stance ? f.stance === 'defensive' : null),
   /* this hunt, as the analyzer counts it */
   drank: (p, f) => known(used(f, 'drink'), (r) => r.length > 0),
   bought_drinks: (p, f) => known(used(f, 'drink', 'store'), (r) => sum(r) >= p.n),

@@ -1398,6 +1398,11 @@
         "bytes": 4222267,
         "on": "2026-12-23",
         "why": "every answer names the copies of the engine a page may ask (HR_PAGE_DOORS, cors.js THE PAGE DOORS), so pages stop sharing one worker's queue; no new module"
+      },
+      {
+        "bytes": 4183816,
+        "on": "2026-12-23",
+        "why": "cut locked in (38451 bytes)"
       }
     ]
   }

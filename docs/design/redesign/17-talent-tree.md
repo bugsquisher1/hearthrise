@@ -2,6 +2,8 @@
 
 The approved direction for Talents (Tyler, 2026-11-22: "I like it a lot"). v3 applies the review's ten changes (`18-roads-review.md`, all approved 2026-11-22) and the early ramp (Tyler, 2026-11-22: "It seems like the buffs are way too strong too early"). The whole-game budget it sits in is `19-power-ledger.md`. Only mechanics are taken from the genre's big talent trees. Every number is a starting value for the Balance Lab, not a measured one.
 
+**Borrowing is cut (owner, 2026-12-23): "No weapons should share skills."** The Havora crossing and the nine borders (28 nodes: towns, hybrid crossroads, hybrid vows) are out of `src/data/talents.js`, with their engine and server rules. Section 3, section 6 and every line on a town, a border, a hybrid or a borrowed move below record what was cut. The map is 8 countries and 271 nodes. What the talent tree becomes next is a design of its own.
+
 **The goal is build variety:** many real paths for each weapon, hybrids that are real builds, no single best build.
 
 Sketch: `17-talent-tree-sketch.html` (v2 geometry). UX: `18-roads-ux-mock.html` (zoom tiers, route preview, node states).

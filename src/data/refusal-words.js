@@ -219,7 +219,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     hunting: 'Dispatch loot works in town',
     storage_full: 'Storage is full, so nothing was stored.',
   }),
-  /* The Roads (1064-roads-sample.sql hr_talent_spend_problem): a town or Havora pick whose move has no band there is not_offered, which
+  /* The Roads (1064-roads-sample.sql hr_talent_spend_problem): a pick the map does not offer is not_offered, which
      reads as the shop's line everywhere else (src/session/talent-intents.js names its verb; the Talents card reads the same table) */
   talent_spend: TALENT_WORDS,
   talent_suggested: TALENT_WORDS,

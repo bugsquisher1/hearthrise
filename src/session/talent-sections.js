@@ -7,8 +7,8 @@
 //   talentsOf(cs, roleKey, plan)   the section through talentsSectionOf, plus the next fork on the suggested road (display only), or null
 //                                  while the switch is off (the server projects null) or for no hero
 //   spentByRoad(nodes)             what a build has spent, a row a road (its points and picks), for the Talents tab's Spent list
-// The section's shape (hr_talents_view): { live, level, points, spent, nodes, auto, asks, plan_hunt, ground, borrowed: [{ move, opens_at, open }],
-// vow_slots, builds: { hunt_id: nodes }, reset }. `ground` (1360) is read by company-sections.js planGroundOf,
+// The section's shape (hr_talents_view): { live, level, points, spent, nodes, auto, asks, plan_hunt, ground, vow_slots,
+// builds: { hunt_id: nodes }, reset }. `ground` (1360) is read by company-sections.js planGroundOf,
 // the one reading of the ground the hero's next Start goes to. A client-only reader: the engine reads only `nodes` (hunt-settle.js memberInput), so this lives
 // here and not in src/core (lane/r-ui-roads-2: it left the edge payload).
 // ════════════════════════════════════════════════════════════════════════
@@ -29,13 +29,12 @@ const read = (cs, key) => (cs && typeof cs.read === 'function' ? cs.read(key) : 
 
 /**
  * THE ENVELOPE SECTION `talents` as the client reads it, normalized; null for none. Display only: every spend is a server intent.
- *   borrowed  the moves the build lends, as the server says them: [{ move, opensAt (a Level, or null: not offered), open }]
  *   auto      how new points are spent: the recommended route ('party' | 'solo'), the hero's own plan ('route'), or null (not chosen)
  *   asks      the hero has never chosen: the client asks at its first point (src/shell/talent-ask.js)
  *   builds    the saved plan, { hero: nodes } (one a hero, PLAN_KEY; past the hero's Level allowed; `order` the node ids in pay order)
  *   reset     the next reset's server price, { price, free }, or null (none offered: resetOf below)
  * @returns {null | { live: true, level: number, nodes: object, points: number, spent: number, vowSlots: number, auto: null | string, asks: boolean,
- *   borrowed: { move: string, opensAt: number|null, open: boolean }[], builds: Record<string, object>,
+ *   builds: Record<string, object>,
  *   reset: null | { price: number, free: null | string } }}
  */
 export function talentsSectionOf(sec) {
@@ -49,10 +48,6 @@ export function talentsSectionOf(sec) {
     live: true, level, nodes,
     points: Number.isInteger(sec.points) ? sec.points : pointsAt(level),
     spent: Number.isInteger(sec.spent) ? sec.spent : pointsSpent(nodes),
-    borrowed: Array.isArray(sec.borrowed)
-      ? sec.borrowed.filter((b) => isObj(b) && typeof b.move === 'string')
-        .map((b) => ({ move: b.move, opensAt: Number.isInteger(b.opens_at) ? b.opens_at : null, open: b.open === true }))
-      : [],
     vowSlots: Number.isInteger(sec.vow_slots) ? sec.vow_slots : vowSlotsAt(level),
     auto: AUTOS.has(sec.auto) ? sec.auto : null,
     asks: sec.asks === true,
@@ -73,7 +68,7 @@ function resetOf(q) {
 /**
  * WHAT A BUILD HAS SPENT, road by road (lane/talents-ux, QA pass 18 P2-1: "Points: 0" and a fork already picked, with nothing saying where
  * the points went). `nodes` is the server's build; one row a move's road in map order, { move, points, picks: [option names] }, and one
- * row each for a node of no road (a vow, a town, a hybrid, the crossing: { node, name, points: 1, picks }). Display only.
+ * row each for a node of no road (a vow: { node, name, points: 1, picks }). Display only.
  * @returns {{ move: string|null, node: string|null, name: string|null, points: number, picks: string[] }[]}
  */
 export function spentByRoad(nodes) {
@@ -100,7 +95,7 @@ export function spentByRoad(nodes) {
    tenths rounded: { level, offense, defense, when: [{ when, offense, defense }], moves: [{ move, ...numbers }], extras: [{ n, node, pick }] (shell/talent-tips.js says each), idle }. */
 const STEP_PCT = DANGER.powerStep * 100;
 export const tenth = (v) => Math.round(v * 10) / 10;
-const EXTRA_KINDS = new Set(['react', 'heal_in', 'unit', 'borrow']);
+const EXTRA_KINDS = new Set(['react', 'heal_in', 'unit']);
 /* the mod numbers the sum states in words (the rest of a pick reads by its own tip, `extras`) */
 const MOVE_FIELDS = Object.freeze(['outPm', 'cdMs', 'cdPm', 'mana', 'manaPm', 'r', 'radius', 'maxHits', 'statusMs', 'holdMs']);
 export function totalsOf(nodesIn, discipline, level) {
@@ -118,10 +113,9 @@ export function totalsOf(nodesIn, discipline, level) {
     /** @type {{ move: string, [field: string]: string | number }} the move and each number its picks change */
     const o = { move };
     for (const f of MOVE_FIELDS) if (Number.isInteger(m[f]) && m[f] !== 0) o[f] = m[f];
-    if (m.penaltyPm) o.penaltyPm = m.penaltyPm;
     return o;
   }).filter((o) => Object.keys(o).length > 1);
-  /* the picks whose effect is a rule of its own (a reaction, healing received, a unit rule, a borrowed move): named by their own tip */
+  /* the picks whose effect is a rule of its own (a reaction, healing received, a unit rule): named by their own tip */
   const extras = [];
   for (const n of TALENT_NODES) {
     if (!Object.prototype.hasOwnProperty.call(nodes, n.id)) continue;

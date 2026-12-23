@@ -7793,6 +7793,12 @@ jobs:
         run: |
           node tests/market-race.mjs
           node tools/mutant-gate.mjs node tests/market-race.mjs --mutate
+      # tests/party-close-race.mjs
+      - name: Party closing race - an invite, a Leave and an accept that wait behind a party closing (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/party-close-race.mjs
+          node tools/mutant-gate.mjs node tests/party-close-race.mjs --mutate
       # tests/tally-party-race.mjs
       - name: Tally party races - a removal, an answer and a second taker at the leader's take (PostgreSQL 17)
         if: ${{ !cancelled() }}

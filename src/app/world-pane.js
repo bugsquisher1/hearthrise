@@ -17,6 +17,7 @@ import { partyMovers } from './party-move.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { sceneOfResidue } from '../session/residue.js';
 import { mountShell } from '../shell/shell.js';
+import { warmWindows } from '../shell/renderers.js';
 import { leavingFor } from '../shell/window-manager.js';
 import { standing, standAgain } from '../shell/start-open.js';
 import { logFor } from '../hunt-view/combat-log.js';
@@ -202,6 +203,7 @@ export async function mountWorldPane(host, character, o) {
   }
   doc.removeEventListener('keydown', holdKey, true);
   for (const k of held) doc.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, k)));
+  const offWarm = warmWindows(doc.defaultView, shell.refresh);
   /* ?ui=iron: the World fills the screen behind the top bar and the shell stands inside it (iron-top.css), so the shell's inset is counted from
      the canvas's edges, and again when the shell changes size (into a hunt, back to town). Without the switch the two boxes are one. */
   let inset = null, watchBox = null;
@@ -225,7 +227,7 @@ export async function mountWorldPane(host, character, o) {
       offChar();
       offInset();
       if (watchBox) watchBox.disconnect();
-      shell.destroy();
+      offWarm(); shell.destroy();
       if (runtime) runtime.destroy();
       chrome.remove();
       pane.remove();

@@ -45,7 +45,7 @@ import { whyFacts, slotWhy } from '../slot-waits.js';
 import { suppliesSince, carriedNow, stockNow } from '../hud-predict.js';
 import { resetConfigureView } from '../windows/configure-action-door.js';
 import { assignToBar, barKind } from '../bar-assign.js';
-import { DRAG_TYPE } from '../windows/inventory/actions.js';
+import { DRAG_TYPE } from '../drag-types.js';
 import { refusalWords } from '../intent-words.js';
 import { targetOptionsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, patchControls, sendOption } from './settings-intent.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';

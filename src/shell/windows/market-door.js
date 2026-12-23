@@ -7,8 +7,9 @@
 // never taken (the window was shut while it loaded) goes with that tab, so the next plain opening is a plain opening.
 // ════════════════════════════════════════════════════════════════════════
 import { windowDoor } from '../window-door.js';
+import { marketSheet } from '../lazy-sheet.js';
 
-export const renderMarket = windowDoor('market', new URL('./market/index.js', import.meta.url).href + new URL(import.meta.url).search, (m) => m.renderMarket);
+export const renderMarket = windowDoor('market', new URL('./market/index.js', import.meta.url).href + new URL(import.meta.url).search, (m) => m.renderMarket, marketSheet);
 
 const STACK = new WeakMap();   // CharacterSession -> { id, source }: asked for, not shown yet
 

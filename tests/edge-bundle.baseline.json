@@ -1468,6 +1468,11 @@
         "bytes": 4209699,
         "on": "2026-12-23",
         "why": "S-253: the hunt read keeps the store's price list once (storeOnce, withStore), a tick's save answers only who and whether it ended (HUNT_APPLY_TICK_SQL), and a look-ahead runs in the room a part-used worker has left; 3 KB of SQL and code in hunt-look.js and hunt-settle.js"
+      },
+      {
+        "bytes": 4212901,
+        "on": "2026-12-23",
+        "why": "S-262: a page's last save as a check, the seeds of the swings since, and a cut run saved (hunt-settle.js)"
       }
     ]
   }

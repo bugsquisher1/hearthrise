@@ -3038,6 +3038,11 @@
    "wiped_at_cutover": false,
    "note": "M8 S2 (2026-09-23). THE WORLD TICK'S LEASE AT PARTY GRAIN, plus the shadow watermark and the per-member continuation carrier — hr_tick_ownership's classification and for hr_tick_ownership's reasons. `operational` and not `operator_tunable` because the repo authors NO row for it: hr_party_roster seeds one per live hunt on every fire, so a rebuild brings it back EMPTY and empty is the fail-safe (NOT OWNED, and the next roster call re-seeds it). It holds no player value: `party_hunt.accrued_to` is the single source of truth for what the party has been paid to, `shadow_accrued_to` and `shadow_state` exist only while the tick is in SHADOW and pays nothing, and both are CLEARED by the first armed settle. A lease is at most 300 s old by construction. Losing every row costs one flush window of shadow chaining — a measurement that restarts and under-reports, which is the honest direction — and costs no player anything. RLS enabled AND FORCED, zero policies, zero grants, so no client can read it, write it or learn from it."
   },
+  "piece_depth_move": {
+   "class": "operational",
+   "wiped_at_cutover": false,
+   "note": "1631-piece-depth-hold.sql: ONE row, moved_at: when a Depth's first step (hr_piece_depths) last really moved, stamped only by the Trait-piece catalogue file (tools/gen-trait-pieces.mjs) and null until a move. Read only by hr_hunt_settle_refused to hold (not count) a piece_depth refusal for 30 min after a move. A rebuild seeds it null or stamps its own replay's move, which only changes a deploy-gap exemption: no player value, nothing owned, ranked or traded derives from it."
+  },
   "player_action_sets": {
    "class": "restore_only",
    "wiped_at_cutover": false,

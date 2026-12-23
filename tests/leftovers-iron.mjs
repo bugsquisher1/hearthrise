@@ -533,7 +533,7 @@ const MUTANTS = [
   ['LO-10 the sheet comes back over the HUD\'s own', 'src/render/ui-skin.js', 'next && next.parentNode === doc.head ? next : null', 'null'],
   ['LO-10 a small window opens what waits', 'src/shell/shell.js', '(uiIron(doc) || !ironSeen(doc))', 'true'],
   ['LO-9 Abandon wears the hunting bar\'s press', 'src/shell/windows/tally.js', '<span class="ht-acts"><label class="ht-keep">', '<span class="ht-tools"><label class="ht-keep">'],
-  ['LO-9 the Tally is as narrow as it was', 'src/data/shell-windows.js', 'width: 460, ironWidth: 560,', 'width: 460, ironWidth: 460,'],
+  ['LO-9 the Tally is as narrow as it was', 'src/data/shell-windows.js', 'width: 460, ironWidth: 940,', 'width: 460, ironWidth: 460,'],
   ['LO-9 a task of five has ten marks', 'src/shell/windows/tally.js', '(iron && target < MARKS ? target : MARKS)', 'MARKS'],
 ];
 

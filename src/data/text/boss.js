@@ -39,5 +39,5 @@ export const WORLD_BOSS_TEXT = Object.freeze({
   off_member: 'Party leader only',
   off_training: Object.freeze({ one: '{list} is training. Stop the training first.', other: '{list} are training. Stop their training first.' }),
   over: 'Event ended',
-  off_level: 'Level too low',
+  off_level: '{who} is below Level {level}',
 });

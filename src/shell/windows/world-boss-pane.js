@@ -86,7 +86,9 @@ export function offWhy(cs, b, peers) {
   const yard = [cs, ...seated].filter((p) => trainingOf(openHunt(p)));
   if (yard.length) return t('boss.off_training', { count: yard.length, list: listWords(yard.map((p) => nameOf(p) || t('away.your_hero')), yard.length) });
   if (party && party.anyHunting) return refusalWords('party_hunting');
-  return Number.isInteger(lv) && lv < b.minLevel ? t('boss.off_level') : '';
+  /* the server wants every seat at his Level, and `levelOf` is the Level's bar, not a number: read as one, this reason never showed at all */
+  const under = lv && lv.level < b.minLevel ? { name: nameOf(cs) } : party ? party.seats.find((s) => s.level !== null && s.level < b.minLevel) : null;
+  return under ? t('boss.off_level', { who: under.name || t('away.your_hero'), level: b.minLevel }) : '';
 }
 
 /* "When the hunt ends", the ground page's own select (hunt-after-pane.js) and its press: while he can be entered, since a hunt's plan is fixed at Enter. */

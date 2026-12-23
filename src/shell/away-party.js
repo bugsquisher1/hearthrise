@@ -37,7 +37,7 @@ import { spanWords } from './after-hunt.js';
 import { ITEMS } from '../data/items.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { towerWaits } from '../session/tower-sections.js';
-import { bossHuntOf, endReasonOf, EVENT_OVER } from '../session/world-boss-sections.js';
+import { bossHuntOf, EVENT_OVER } from '../session/world-boss-sections.js';
 import { worldBossOf } from '../session/world-boss.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { kindOf } from './bag-model.js';
@@ -165,7 +165,7 @@ function stateOf(a, cs) {
   const h = cs ? huntOf(cs) : null;
   if (!h || h.sessionId !== a.session) return null;
   if (a.facts.tookOver && a.facts.deathSession) return 'died';
-  return h.ended ? endReasonOf(cs, h.sessionId, typeof h.endReason === 'string' && h.endReason ? h.endReason : 'ended') : 'hunting';
+  return h.ended ? (typeof h.endReason === 'string' && h.endReason ? h.endReason : 'ended') : 'hunting';
 }
 /* The reasons a headline names in its own words; any other end reads as the hunt that ended. */
 const SAID = Object.freeze(['hunting', 'stamina', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown', EVENT_OVER]);

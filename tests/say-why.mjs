@@ -25,6 +25,7 @@
 //   SW-5 TRADING OFF IS SAID IN THE BAG (pure; blind playthrough 2026-12-13, C2-F3): while the server's last market answer says trading
 //        is off (windows/market-door.js tradingShut; the window's reads or the page's market watch, noteTradingRules), the item menu's List
 //        on market is ONE off line, "Trading opens with the Market"
+//   SW-6 MOSSBACK'S ENTER NAMES WHO HOLDS IT UP (pure): the hero at a job, the hero in training, the party still out, the leader, the Level
 //   SW-4 ON SCREEN (play.html, stubbed server): the item menu offers no Burn all (no
 //        fuel run is left); the loot plan's Sell on a starting-kit item is off WITH its
 //        visible line; a Shop buy short of gold says how much more.
@@ -658,6 +659,19 @@ async function pure(base = ROOT) {
   const rawOff = entry2();
   rawNote(hero2, {});
   if (!/ disabled>Trading opens with the Market</.test(rawOff) || rawOff !== entry2()) fails.push('SW-5 the market watch\'s rules leave the bag reading ' + JSON.stringify([rawOff, entry2()]));
+  /* SW-6 MOSSBACK'S ENTER NAMES WHO HOLDS IT UP (played 2026-12-23: with Bryn at a job the server said "Bryn is not ready", with Hew at the yard
+     "Party still hunting"): the hero at a job, the hero in training, then a party still out; a member is told whose press it is; ready is '' */
+  const { offWhy } = await imp('src/shell/windows/world-boss-pane.js');
+  const PID = '00000000-0000-4000-a000-0000000000b6', NAMES = ['Bryn', 'Hew'];
+  const seat = (i, o = {}) => ({ slot: i, serverNow: () => 0, read: (k) => ({ name: NAMES[i], level: { xp: 9000, level: o.lv || 20, into: 1, need: 99 },
+    party: { id: PID, max: 4, leader_seat: o.leads === 1 ? 1 : 0, self_seat: i, members: [0, 1].map((n) => ({ seat: n, name: NAMES[n], hunting: o.out === n, level: o.mate && n === 1 ? o.mate : 20 })) },
+    trade_jobs: { trades: {}, job: o.job ? { id: PID, recipe: 'ore_b0', name: 'Mine Copper Ore', count: 5, started_at: '2026-12-23T00:00:00Z', ends_at: '2026-12-23T05:00:00Z' } : null },
+    hunt: o.hunt ? { session_id: PID, hunt_id: o.hunt, ended: false, session: {} } : null })[k] });
+  const why = (a, b) => { const me = seat(0, a); return offWhy(me, { minLevel: 13 }, [me, seat(1, b || a)]); };
+  const held = { ready: why({}, {}), job: why({}, { job: true }), yard: why({ out: 1 }, { hunt: 'training_yard_melee', out: 1 }), mine: why({ hunt: 'training_yard_melee', out: 0 }, { out: 0 }),
+    out: why({ out: 1 }, { hunt: 'millrace_sewer', out: 1 }), member: why({ leads: 1 }, { leads: 1 }), low: why({ lv: 12 }, {}), mate: why({ mate: 12 }, { lv: 12, mate: 12 }) };
+  const said = { ready: '', job: 'Hew is at a job (Mine Copper Ore). Stop the job first.', yard: 'Hew is training. Stop the training first.', mine: 'Bryn is training. Stop the training first.', out: 'Party still hunting', member: 'Party leader only', low: 'Bryn is below Level 13', mate: 'Hew is below Level 13' };
+  for (const k of Object.keys(said)) if (held[k] !== said[k]) fails.push('SW-6 Enter with ' + k + ' reads ' + JSON.stringify(held[k]));
   return fails;
 }
 
@@ -810,6 +824,9 @@ const MUTANTS = [
   ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) :', " : poorOf(q, v.purse) ? '' :"],
   ['the bag lists on a paused market', 'src/shell/windows/inventory/menu.js', '  if (tradingShut(st.cs)) h +=', '  if (false) h +='],
   ['the market window never tells the bag', 'src/shell/windows/market-door.js', 'SHUT.set(cs, open === false);', 'SHUT.set(cs, false);'],
+  ['a hero in training reads as a party out hunting (Mossback)', 'src/shell/windows/world-boss-pane.js', "  if (yard.length) return", "  if (false) return"],
+  ['a hero under his Level is offered Enter (the reason read a Level bar as a number)', 'src/shell/windows/world-boss-pane.js', 'lv && lv.level < b.minLevel', 'Number.isInteger(lv) && lv < b.minLevel'],
+  ['a hero at a job is not named at Mossback\'s Enter', 'src/shell/windows/world-boss-pane.js', '  if (job) return job;\n', ''],
   ['the market watch never tells the bag', 'src/shell/windows/market-door.js', "typeof raw.enabled === 'boolean') noteTrading(cs, raw.enabled);", "typeof raw.enabled === 'boolean') noteTrading(cs, true);"],
 ];
 

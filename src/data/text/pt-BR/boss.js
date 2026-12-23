@@ -36,5 +36,5 @@ export const WORLD_BOSS = {
   off_member: 'Só o líder do grupo',
   off_training: { one: '{list} está treinando. Pare o treino primeiro.', other: '{list} estão treinando. Pare os treinos primeiro.' },
   over: 'Evento encerrado',
-  off_level: 'Nível baixo demais',
+  off_level: '{who} está abaixo do Nível {level}',
 };

@@ -1712,6 +1712,16 @@ async function runTests(M) {
     eq(W.resultOf(gone.card()).figs.map((f) => [f.key, f.value]).slice(-1), [['points', '+420']], 'its figure on the summary');
     /* his room has one door, his panel's, so the card offers no Hunt again that only refuses */
     eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt again');
+    /* ...and why it is off: while he is here, where the way in is; after his event, that it ended */
+    eq([true, false].map((live) => W.againOffWords(gone.card(), { read: (k) => (k === 'world_boss' ? { live, min_level: 13, marks: [], points: 420 } : null) })), ['Enter from World Boss, in the Hunts window', 'Event ended'], 'why Hunt again is off');
+    /* THE RETURN CARD (played 2026-12-23: 11 h 37 min against him said only what the supplies cost): what ended the hunts, said once for a four of
+       whom one has gone on to train, and the account's points with whether a reward waits */
+    const AP = await import(u('src/shell/away-party.js'));
+    const homeCs = (slot, o = {}) => ({ slot, read: (k) => ({ hunt: { session_id: SID + slot, hunt_id: 'mill_pond', ended: true, session: { end_reason: 'left' } },
+      world_boss: { live: false, min_level: 13, marks: [], points: 9178, due: o.due || 0, last: o.other ? null : { session: SID + slot, points: 9178, home: HOME } } })[k] });
+    const four = [0, 1, 2, 3].map((slot) => ({ slot, session: SID + slot, facts: { name: 'H' + slot, kills: 5 } })), eachCs = (o) => (a) => homeCs(a.slot, o);
+    eq([AP.endedLineOf(four.slice(0, 1), eachCs()), AP.endedLineOf(four, eachCs()), AP.endedLineOf(four, (a) => (a.slot === 2 ? homeCs(9) : homeCs(a.slot)))], ['The event ended.', 'The event ended.', 'The event ended.'], 'what ended them, once');
+    eq([AP.bossLineOf(four, eachCs()), AP.bossLineOf(four, eachCs({ due: 2 })), AP.bossLineOf(four, eachCs({ other: true }))], ['Event Points: 9,178.', 'Event Points: 9,178. Claim rewards in Hunts.', ''], 'its points line');
     /* a Leave pressed while he stands is a Leave */
     const own = await play({ session: SID, points: 420, home: null });
     eq([own.card().reason, own.card().points], ['left', 420], 'a pressed Leave');
@@ -1759,6 +1769,12 @@ const MUTANTS = [
   { test: 'WB-1', file: 'src/shell/windows/hunt-summary.js', from: "[{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]", to: '[]' },
   { test: 'WB-1', file: 'src/hunt-view/summary-recorder.js', from: ' fillEvent(cs, s);', to: '' },
   { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: '  if (summary.hunt === WORLD_BOSS.hunt) return null;\n', to: '' },
+  /* the return card repeats one event's end for every hero, has no words for it, or leaves the points out; Hunt again sends the player to a door that has gone */
+  { test: 'WB-1', file: 'src/shell/away-party.js', from: "return Array.from(new Set(out)).join(' ');", to: "return out.join(' ');" },
+  { test: 'WB-1', file: 'src/shell/away-party.js', from: "'bag_full', 'outgrown', EVENT_OVER]", to: "'bag_full', 'outgrown']" },
+  { test: 'WB-1', file: 'src/shell/away-party.js', from: "b.due > 0 ? 'away.boss_ready' : 'away.boss_points'", to: "'away.boss_points'" },
+  { test: 'WB-1', file: 'src/shell/away-party.js', from: '.filter((x) => bossHuntOf(x.cs, x.a.session))', to: '' },
+  { test: 'WB-1', file: 'src/shell/windows/hunt-summary.js', from: '(worldBossOf(cs) || {}).live ?', to: 'true ?' },
   { test: 'WB-1', file: 'src/shell/after-hunt.js', from: ' || reason === EVENT_OVER', to: '' },
   { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: " || why === 'party_member_left'", to: '' },
   { test: 'WB-1', file: 'src/shell/hunt-after.js', from: "event ? 'away.then_work_event' : 'away.then_work'", to: "'away.then_work'" },

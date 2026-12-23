@@ -1006,7 +1006,7 @@ const MUTANTS = [
   ['CP-INVIEW the sale asks under the tools', 'src/shell/windows/inventory/grid.js', "    + '<div class=\"hw-confirm\" role=\"alertdialog\"", "    + '<div class=\"hw-tools\"><button type=\"button\" class=\"hh-tool\" data-hs-act=\"select-outgrown\"></button><button type=\"button\" class=\"hh-tool\" data-hs-act=\"sell-cat\"></button></div>' + '<div class=\"hw-confirm\" role=\"alertdialog\""],
 ];
 /* the structural rule is judged on the planted text, never the page */
-const JUDGES = { 'CP-SWEEP': (over) => pureRules(over), 'CP-AGE a purchase in flight ages': (over) => pureRules(over) };
+const JUDGES = { 'CP-SWEEP': (over) => pureRules(over), 'CP-AGE a purchase in flight ages': (over) => pureRules(over), 'CP-AGE what a window is open on': (over) => pureRules(over) };
 
 const G = { guard: 'tests/confirm-press.mjs', green: 'every way into a hunt asks once, a confirm ends with its window, its price and its target, and a double-click answers nothing',
   pure: () => pureRules(), checks, mutants: MUTANTS, companion: {}, judges: JUDGES };

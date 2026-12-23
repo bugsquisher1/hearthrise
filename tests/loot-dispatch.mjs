@@ -410,9 +410,9 @@ const ARMS = {
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
       await db.exec(work);
       /* 1645-work-amounts.sql patched the trade's after-hunt body after 1575, and 1681-work-switch-marker.sql the jobs view after 1645;
-         1689-work-row-each.sql restated its quotes and 1693-tool-fittings.sql patched the job bodies after them all;
-         1795-party-stamina-to-work.sql restated hr_hunt_resume after 1575 */
-      for (const f of ['1645-work-amounts.sql', '1681-work-switch-marker.sql', '1689-work-row-each.sql', '1693-tool-fittings.sql', '1795-party-stamina-to-work.sql']) await db.exec(mig(f));
+         1689-work-row-each.sql restated its quotes and 1693-tool-fittings.sql patched the job bodies after them all, and 1800-tools-wear-from.sql the job's close after it;
+         1795-party-stamina-to-work.sql restated hr_hunt_resume after 1575, and 1801-world-boss-after.sql after it */
+      for (const f of ['1645-work-amounts.sql', '1681-work-switch-marker.sql', '1689-work-row-each.sql', '1693-tool-fittings.sql', '1800-tools-wear-from.sql', '1795-party-stamina-to-work.sql', '1801-world-boss-after.sql']) await db.exec(mig(f));
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1219-one-hunt-road-pick.sql'), 'utf8').replace(/\r\n/g, '\n'));
       /* 1239-road-pick-never-down.sql restated hr_road_pick after 1219 (lane/ladder-10-30): laying 1219 again puts 1219's pick back, so
          1239 is laid after it, as a retry of the staged tail does (without it the arm reads 1219's older pick as "a body moved"). */

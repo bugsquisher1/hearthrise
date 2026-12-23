@@ -473,7 +473,7 @@ const MUTANTS = [
   ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', false);"],
   ['IY-2 the loot squares are wider than their row', 'src/styles/report.css', 'justify-content: space-between; row-gap: calc(2 * var(--m-ap)); max-height', 'gap: calc(2 * var(--m-ap)); max-height'],
   ['IY-2 the report moves as a cache is picked', 'src/styles/report.css', '.rp-loot.is-cached > .rp-act {', '.rp-loot.is-cached > .rp-none {'],
-  ['IY-2 the presses cut the cache\'s name short', 'src/styles/report.css', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr);', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto;'],
+  ['IY-2 the presses cut the cache\'s name short', 'src/styles/report.css', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr);', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: 48px auto;'],
   ['IY-3 Hunt Loot stands in town', IRON, "'hidden', !out);", "'hidden', false);"],
   ['IY-3 More sorts by nothing', 'src/shell/windows/inventory/actions.js', "case 'sort-by':", "case 'sort-off':"],
   ['IY-3 More\'s buttons have their own widths', 'src/styles/iron-inventory.css', 'flex-direction: column; align-items: stretch; gap', 'flex-direction: column; align-items: center; gap'],

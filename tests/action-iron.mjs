@@ -25,7 +25,7 @@
 //   AC-12 what has no words on it says what it is: a slot, the two moves, the tick, a rune, Leave Hunt, the max hit's warning and the wait's
 //   AC-13 an empty slot has no conditions and nothing to save or empty; Empty Slot sends the bar without it
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-72 | Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
+// ci-step: in-page-75 | Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/action-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/action-iron/page.js src/shell/windows/action-iron/strip.js src/shell/windows/action-iron/list.js src/shell/windows/action-iron/facts.js

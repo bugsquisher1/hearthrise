@@ -322,17 +322,18 @@ async function fireLooks(open, shot, fails) {
 }
 
 async function hearthLooks(open, shot, fails) {
-  for (const [viewport, out] of [[SIZES[0], ''], [SIZES[1], ''], [SIZES[0], ' in a hunt']]) {
-    const at = ' at ' + viewport.width + 'x' + viewport.height + out, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: out ? hunting(hearth()) : hearth(), shippedFonts: true });
+  /* Polish needs a row more than English: the lowest screen in a hunt fits it only by the panel's own steps */
+  for (const [viewport, out, lang] of [[SIZES[0], ''], [SIZES[1], ''], [SIZES[0], ' in a hunt'], [SIZES[0], ' in a hunt', 'pl-PL']]) {
+    const at = ' at ' + viewport.width + 'x' + viewport.height + out + (lang ? ' in Polish' : ''), { ctx, page, errors, up } = await open({ viewport, before: lang ? async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } : iron, mutateEnv: out ? hunting(hearth()) : hearth(), shippedFonts: true });
     if (!up || !(await show(page, 'hearth'))) fails.push('LO-1 the Hearth did not open' + at);
     else {
       await page.mouse.move(5, 300);
       await page.waitForTimeout(900);
       const r = await page.evaluate(LOOK, [w('hearth'), '.ti-rem, .ti-mark']);
-      await shot(page, 'leftovers-hearth-' + viewport.width + (out ? '-hunt' : ''));
+      await shot(page, 'leftovers-hearth-' + viewport.width + (out ? '-hunt' : '') + (lang ? '-pl' : ''));
       /* every row is in view, the last of them the Hearthrise's date (town review T51) */
       const said = await words(page, w('hearth') + '.ti-pan');
-      if (r.scrolls > 1 || !/Hearthrise Next XP Bonus \+22% Fuel Required 1,240 Next Hearthrise \S+/i.test(said)) fails.push('LO-1 the panel' + at + ' is cut short: ' + JSON.stringify([r.scrolls, said]));
+      if (r.scrolls > 1 || !(lang || /Hearthrise Next XP Bonus \+22% Fuel Required 1,240 Next Hearthrise \S+/i.test(said))) fails.push('LO-1 the panel' + at + ' is cut short: ' + JSON.stringify([r.scrolls, said]));
       if (r.colors < 40 || r.signs !== 7 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar) fails.push('LO-1 the Hearth' + at + ' reads ' + JSON.stringify(r));
     }
     if (errors.length) fails.push('LO-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));

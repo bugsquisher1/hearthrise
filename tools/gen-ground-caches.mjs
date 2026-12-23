@@ -29,7 +29,9 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1437-ground-caches-catalogue is APPLIED history; 1697-capes-and-jewelry-ground-caches-catalogue (claude/project-thread-m51mlm, 2026-12-23): capes and
    jewelry drop from monsters (owner), so the caches of the six grounds that have one of their Traits may offer it too. No fee, coin or other offer moves. */
-export const OUT_NAME = '1697-capes-and-jewelry-ground-caches-catalogue.generated.sql';
+/* 1813-own-conditions-ground-caches-catalogue (claude/project-thread-it94d5, 2026-12-23): 1697 is staged before it and this forward file carries it whole.
+   Floodmark is the tank's and Tarred Through the ranger's, so the Millrace Sewer's cache offers each on the gear that hero wears. */
+export const OUT_NAME = '1813-own-conditions-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 

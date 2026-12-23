@@ -84,8 +84,8 @@ export const GEAR_STEPS = Object.freeze({
                   the next pair on average where it wins. None is: the widest lead is 3 steps */
   veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),
   veryRareBanned: Object.freeze([
-    'damped_down+long_draw', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'behind_the_bar+scorched_grip', 'scorched_grip+slaked_lime',
-    'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'den_watch+short_drop', 'candle_stub+den_watch',
+    'damped_down+long_draw', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'behind_the_bar+scorched_grip',
+    'scorched_grip+slaked_lime', 'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'liquor_soak+packed_ice',
   ]),
   /* THE ROLL (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G8; the wave-4 roller follows it). A Rare is the piece
      that dropped, so its SLOT comes first (slotFirst: the drop table's own roll), then ONE Trait, uniformly, from the (ground, slot)

@@ -285,7 +285,7 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 6 | Last File | Shield | −N% damage taken below 70% health | Muster Barrows | Tank | Yes |
 | 7 | Bailey Stand | Shield | −N% damage taken vs bosses | Krell's Hold | Tank | Yes |
 | 8 | Barred Door | Shield | −N% damage taken while 2+ party members are below 80% health | Carter's Rest | Tank | Later |
-| 9 | Tarred Through | Body | −N% damage taken while an enemy is casting | Krell's Hold | Tank | Yes |
+| 9 | Tarred Through | Body | −N% damage taken while an enemy is casting | Krell's Hold | Ranger | Yes |
 | 10 | First Rank | Body | −N% damage taken above 90% health | Muster Barrows | Tank | Yes |
 | 11 | Pyre Tender | Body | +N% healing while 2+ party members are below 50% health | Pyre Field | Healer | Yes |
 | 12 | Empty Wagon | Legs | +N% healing below 30% mana | The Ox Road | Healer | Later |
@@ -294,7 +294,7 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 15 | Keeper's Carry | Helmet | +N% healing on targets below 65% health | Catacombs, Bone Wing | Healer | Later |
 | 16 | Full Wick | Helmet | +N% spell damage above 80% mana | Catacombs, Bone Wing | Mage | Later |
 | 17 | Pauper's Share | Helmet | −N% damage taken while your healer is below 30% mana | Catacombs, Bone Wing | Tank | Later |
-| 18 | Floodmark | Boots | −N% damage taken while an enemy is casting on you | Catacombs, Flooded Wing | Ranger | Later |
+| 18 | Floodmark | Boots | −N% damage taken while an enemy is casting on you | Catacombs, Flooded Wing | Tank | Later |
 | 19 | Ledge Footing | Boots | +N% damage while no party member is below 70% health | Wyvern Roost | Ranger | Later |
 | 20 | Carter's Flight | Boots | −N% damage taken while the party is below 75% health | Carter's Rest | Healer | Later |
 | 21 | Scorched Grip | Gloves | +N% damage below 70% health | Pyre Field | Melee | Yes |

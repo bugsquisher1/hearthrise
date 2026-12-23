@@ -1468,6 +1468,11 @@
         "bytes": 4207692,
         "on": "2026-12-23",
         "why": "eleven Trait lines carry their new numbers and wording, Keepers count as bosses (isBossRow), two Signatures name the ability they need"
+      },
+      {
+        "bytes": 4207821,
+        "on": "2026-12-23",
+        "why": "Four Traits have a condition of their own (Liquor Soak, Den Watch, Covering Shot, Ash Walker) and usersOf reads last_move as the tank's: 129 bytes of data and words"
       }
     ]
   }

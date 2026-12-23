@@ -63,7 +63,7 @@ Best for: Tank
 
 **9. Tarred Through** · Millrace Sewer
 −1.5 / 2.5 / 3.5% damage taken while an enemy is casting at anyone in the party
-Best for: Any
+Best for: Ranger (was Tank until 2026-12-23)
 Note: Was "2+ enemies casting", which almost never happens. Works on Krell's Hold (Hot Pitch, Shield Slam, Mend the Dead). Does nothing on Muster Barrows or Hask's Ford until a Caster body exists there. Similar to #18.
 
 **10. First Rank** · Wickstead
@@ -113,7 +113,7 @@ Note: Does nothing without a healer.
 
 **18. Floodmark ✓** · Millrace Sewer
 −1.5 / 2.5 / 3.5% damage taken while an enemy is casting on you
-Best for: Ranger, Mage
+Best for: Tank (was Ranger until 2026-12-23: monsters cast at the hero they are fighting)
 Note: Works on its home (Keeper Dunn's Snuff the Candles, the Bone Wall's Bone Slide). Does nothing where enemies don't cast, so it's dead on Muster Barrows and Hask's Ford until a Caster body exists there.
 
 **19. Ledge Footing** · Meadowbrook Thicket
@@ -277,8 +277,9 @@ Best for: Ranger
 ## Boots
 
 **46. Liquor Soak** · The Tanyards
-−1.5 / 2.5 / 3.5% damage taken while an enemy is casting
+−1.5 / 2.5 / 3.5% damage taken between Challenge and your next ability
 Best for: Tank
+Note: Works on every ground, because Challenge is on every tank's starting bar. A short action bar holds it longer.
 
 ## Gloves
 
@@ -340,8 +341,9 @@ Best for: Healer
 ## Boots
 
 **56. Ash Walker** · Charwood
-−1.5 / 2.5 / 3.5% damage taken while your target is winding up
+−1.5 / 2.5 / 3.5% damage taken while your target is below 20% health
 Best for: Tank
+Note: The same share of every fight on every ground.
 
 Added 2026-12-15 (the designer, the Charwood, next-grounds-2026-12-15.md): its two new Traits. Damped Down is the first weapon Trait that raises healing; Smolder's Poker carries it fixed. Staged with the
 Charwood.
@@ -370,9 +372,9 @@ Note: Needs a tank. Similar to #34.
 ## Body
 
 **60. Den Watch** · Meadowbrook Thicket
-−1.5 / 2.5 / 3.5% damage taken while your healer is below 85% health
+−1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 80% health
 Best for: Tank
-Note: The pack goes round the tank. Needs a healer.
+Note: The pack goes round the tank. Similar to #8.
 
 ## Helmet
 
@@ -454,9 +456,9 @@ Note: Needs Green Sickness, a healer move from skill 1. Similar to #30.
 ## Body
 
 **72. Covering Shot** · Bellstone Cut
-+1.5 / 2.5 / 3.5% damage while your healer is below 85% health
++1.5 / 2.5 / 3.5% damage while your tank is below 75% health
 Best for: Ranger
-Note: Needs a healer. Similar to #34.
+Note: Needs a tank. Similar to #34.
 
 ## Helmet
 
@@ -506,6 +508,8 @@ Re-homed as Bellstone Cut opened in v0.3.21 (the designer, 2026-12-13; one-hunt-
 To be re-homed when Hobb's Fell opens (the designer, 2026-12-14): the new mithril ground at 62-70 takes 32 Early Start from the Slake (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Slake keeps 13 Slack Water and 25 Numbed, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
 
 Eleven lines moved 2026-12-23 (counted over 2,600 test hunts of four, `/mnt/project-files/fires-check/`): healers hold a party above 60% health on every Risk, so a line at 50% held on under 3% of blows. 15 Keeper's Carry 65% (was 50%), 34 Lookout's Promise, 49 Bog Footing and 69 Stand Between 70% (were 50%), 39 Bolting Team 85% (was 50%), 60 Den Watch and 72 Covering Shot 85% (were 70%), 46 Liquor Soak one caster (was two), 33 Banded Oath any hero below 70% (was two below 50%: at the Cut, its home, no line reaches two). With Stand Between at 70%, 53 Hangman's Knot (any hero below 60%) and 8 Barred Door (two below 70%) lost to it on every tank measured, so they moved with it, to 70% and to two below 80%: each of the three is now the best shield for about a third of tanks. No rank's size moved and the 20-step stop stays. Den Watch, Covering Shot and Liquor Soak still hold on under 5% of blows at home, where nothing strikes the healer or casts often; they pay on Hask's Ford, the Slake, Pyre Field and the Ash Gardens. A Keeper of the Tower or the Catacombs is a boss to every item power (`src/data/bosses.js` isBossRow).
+
+Second pass 2026-12-23 (404 more test hunts, twenty grounds): four lines that their own ground still never called for have a condition of their own, and two Traits swapped the hero they are made for. Share of blows the line now holds for, at home: 46 Liquor Soak after Challenge until the next ability 25% (was an enemy casting, 4%; it shared Floodmark's rule and did all of it and more), 60 Den Watch two below 80% 24%, 72 Covering Shot the tank below 75% 38% (both were the healer below 85%, who is never struck there), 56 Ash Walker the target below 20% 22% (was the target winding up, 4%), 18 Floodmark on the tank 15% (0.4% on a ranger, whom nothing on the Sewer casts at), 9 Tarred Through on the ranger 9%. Liquor Soak, Ash Walker and Den Watch no longer share a rule with another Trait, so each can stand beside any other. The tank's boots are three choices: Floodmark on the caster grounds, Liquor Soak on a short action bar, Ash Walker on a full one. No size, rank, name or home moved. Still under 5% at home and left alone: 74 Field Dressing, 26 Long Rite, 51 Candle Stub, 50 Drowned Oath, 63 Sluice Rush, 19 Ledge Footing, 5 Snuffed, 53 Hangman's Knot, 3 Ram's Head and 62 Briar Salve; they pay on other grounds.
 
 Re-homed 2026-12-23, as capes and jewelry began to drop from monsters (the owner; 09-crafting.md 4.21): no open ground was home to a necklace or earrings, so 32 Early Start rolls at the Slake until Hobb's Fell opens and 39 Bolting Team at the Icehouse until the Ox Road opens, where it goes back beside 24 Banked Coals. Each brings its ground a third seat.
 

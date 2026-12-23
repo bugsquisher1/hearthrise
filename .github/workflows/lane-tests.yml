@@ -1,0 +1,45 @@
+# lane-tests: a few named tests and readings off the PC, one job each. A rehearsal, never a gate; lives on its lab branch only.
+name: lane-tests
+on:
+  push:
+    branches: ['lane-tests/**']
+permissions:
+  contents: read
+concurrency:
+  group: lane-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { id: drops, cmd: 'node tests/hunt-core/drop-tables.mjs --no-mutate' }
+          - { id: cave, cmd: 'node tests/hunt-core/forest-cave.mjs' }
+          - { id: pay-ash, cmd: 'node tools/balance-program/redesign/ground-pay.mjs --measure out/pay-ash_gardens.json --grounds ash_gardens --seed 1 --workers 4' }
+          - { id: pay-tan, cmd: 'node tools/balance-program/redesign/ground-pay.mjs --measure out/pay-the_tanyards.json --grounds the_tanyards --seed 1 --workers 4' }
+          - { id: pay-cob, cmd: 'node tools/balance-program/redesign/ground-pay.mjs --measure out/pay-cobalt_delvings.json --grounds cobalt_delvings --seed 1 --workers 4' }
+          - { id: pay-cha, cmd: 'node tools/balance-program/redesign/ground-pay.mjs --measure out/pay-charwood.json --grounds charwood --seed 1 --workers 4' }
+          - { id: curve1, cmd: 'node tests/level-curve.mjs --shard=1/3' }
+          - { id: curve2, cmd: 'node tests/level-curve.mjs --shard=2/3' }
+          - { id: curve3, cmd: 'node tests/level-curve.mjs --shard=3/3' }
+          - { id: advice, cmd: 'node tests/ground-advice.mjs' }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --no-audit --no-fund
+      - run: mkdir -p out
+      - run: set -o pipefail; ${{ matrix.cmd }} 2>&1 | tee out/${{ matrix.id }}.log
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.id }}
+          path: out
+          retention-days: 7

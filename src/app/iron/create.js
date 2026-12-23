@@ -99,7 +99,7 @@ export function createScreen(win, stage, o) {
     for (const b of root.querySelectorAll('[data-id-item]')) { const id = b.getAttribute('data-id-item'); stage.tip(b, () => itemTip(id, HERO_KIT[id] || ACCOUNT_KIT[id])); }
     for (const b of root.querySelectorAll('[data-id-ability]')) stage.tip(b, () => abilityTip(ABILITIES[b.getAttribute('data-id-ability')]));
   }
-  /* the colors this weapon's outfit wears, each part by its name; an outfit with none says why */
+  /* the colors this weapon's outfit wears, each part by its name; an outfit with none says so */
   function paintColors() {
     const row = OUTFIT_ROWS[outfitFor(set)];
     q('.id-colors').innerHTML = row.regions.length ? row.regions.map((g) => {
@@ -107,7 +107,7 @@ export function createScreen(win, stage, o) {
       let h = '<span>' + esc(part) + '</span><div role="radiogroup" aria-label="' + esc(t('entry.color_of', { part })) + '">';
       for (let i = 0; i < DYE_COUNT; i++) h += '<button type="button" class="id-dye" role="radio" data-id-region="' + g + '" data-id-dye="' + i + '" style="--d: var(--dye-' + i + ')" aria-label="' + esc(t('entry.color_n', { part, n: i + 1 })) + '" aria-checked="' + (colors[g] === i) + '" tabindex="' + (colors[g] === i ? 0 : -1) + '"></button>';
       return h + '</div>';
-    }).join('') : '<p class="id-says">' + esc(row.plain || '') + '</p>';
+    }).join('') : '<p class="id-says">' + esc(t('entry.fixed_colors')) + '</p>';
   }
 
   const dyes = () => BASE_REGIONS.map((g) => colorOf(doc, colors[g]));

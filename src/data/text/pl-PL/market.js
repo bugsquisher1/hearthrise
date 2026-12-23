@@ -227,7 +227,6 @@ export const MARKET = {
   mi_no_goods: 'Brak przedmiotów',
   mi_no_goods_pick: 'Brak przedmiotów na wymianę',
   mi_pick_item: 'Wybierz przedmiot',
-  mi_latest: 'Aktualne ceny',
   mi_ammo: 'Amunicja i runy',
   mi_sort_most: 'Najwięcej na sprzedaż',
   mi_sort_recent: 'Ostatnio sprzedane',

@@ -22,13 +22,14 @@
 //         the other way; Show Loot and its longest setting stand on one line (hunting review H68, H69)
 //   IT-9  Chat held up off the menu while the page still loads goes back to where the player put it (hunting review H28)
 //   IT-10 the Tasks list in town: a hunting task is in view under the suggested actions on a short screen, and a tall one shows four of them
+//   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/widgets/iron-top.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js
+// mutant-anchors: src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js
 // ════════════════════════════════════════════════════════════════════════
-import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
 const VIEW = { viewport: { width: 1366, height: 768 } };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -56,6 +57,10 @@ async function townRule({ fails, open, shot, runs }) {
     if (!/^\d+$/.test(hero.level) || !/\d+[hm]/.test(hero.stam) || !hero.name || !hero.face) fails.push('IT-1 the hero reads ' + JSON.stringify(hero));
     const cut = await o.page.$eval('.it-heroes .char-tab.is-shown .char-tab-name', (e) => e.textContent.trim() + ' ' + e.clientWidth + ' of ' + e.scrollWidth + (e.scrollWidth > e.clientWidth ? ' cut' : ''));
     if (!/^Bartholomew Ashgrove /.test(cut) || / cut$/.test(cut)) fails.push('IT-1 the hero\'s name is cut: ' + cut);
+    /* a hunt hides the strip while it is painted; on the first frame back in town the name is whole */
+    const back = await o.page.evaluate(async () => { const e = document.querySelector('.char-strip'), n = e.querySelector('.char-tab.is-shown .char-tab-name'); e.style.display = 'none'; e.querySelector('.char-tab-row').style.width = '';
+      await new Promise((r) => setTimeout(r, 2500)); e.style.display = ''; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return n.clientWidth + ' of ' + n.scrollWidth + (n.scrollWidth > n.clientWidth ? ' cut' : ''); });
+    if (/ cut$/.test(back)) fails.push('IT-1 back from a hunt the name is cut: ' + back);
     const b = await boxes(o.page, { heroes: '.it-heroes', place: '.char-place', right: '.hs-launchers' });
     for (const k of Object.keys(b)) if (!inside(b[k], 1366)) fails.push('IT-1 ' + k + ' is off the screen: ' + JSON.stringify(b[k]));
     if (over(b.heroes, b.place) || over(b.place, b.right)) fails.push('IT-1 two pieces overlap: ' + JSON.stringify(b));
@@ -240,6 +245,29 @@ async function listRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
+/* the leader fell or left: its hunt is over, its seat kept, the other seat still in the Mill Cellar */
+async function plateRule({ fails, open, shot }) {
+  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { const p = e.party, h = e.hunt; inTown(e); e.tally = TALLY;
+    e.hunt = Object.assign({}, h, { hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+    e.party = Object.assign(p, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: p.self_seat, members: p.members.map((m) => Object.assign(m, { hunting: m.seat !== p.self_seat })) }); } });
+  const read = () => o.page.evaluate(() => { const b = document.querySelector('.ht-bar'); return b ? [b.querySelector('.ht-name').textContent, ...[...b.querySelectorAll('.ht-tools > button')].filter((e) => e.offsetWidth).map((e) => e.innerText.trim().toLowerCase())].join(' | ') : 'no plate'; });
+  /* its Report opens by itself; closed, the plate stays for the way back alone */
+  if (await wait(o.page, () => !!document.querySelector('[data-hs-win="hunt-summary"] [data-hs-close]'), null, 8000)) await o.page.click('[data-hs-win="hunt-summary"] [data-hs-close]');
+  if (!o.up || !(await wait(o.page, () => !!document.querySelector('.ht-bar .ht-name')?.textContent, null, 8000))) { fails.push('IT-12 no plate in town'); await o.ctx.close(); return; }
+  await o.page.waitForTimeout(500);
+  await shot(o.page, 'plate-town');
+  const says = await read();
+  if (says !== 'Party Hunting: Mill Cellar | report | rejoin party') fails.push('IT-12 the plate of a party still out reads ' + says);
+  else {
+    await o.page.click('.ht-tools > [data-hs-act="way-back"]');
+    for (let i = 0; i < 40 && !sent(o.s, 'hr_hunt_enter').length; i++) await o.page.waitForTimeout(100);
+    const went = sent(o.s, 'hr_hunt_enter').map((c) => JSON.stringify(c.body));
+    if (went.length !== 1 || !went[0].includes('mill_cellar')) fails.push('IT-12 Rejoin Party sent ' + went.join() + '; the plate says ' + (await read()) + ' ' + (await o.page.$eval('.ht-bar > .hh-intent-msg', (e) => e.textContent)));
+  }
+  if (o.errors.length) fails.push('IT-12 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 /* a phone draws no skin (ui-skin.js), and the strip is mounted once: its parts go back where the live strip made them */
 async function phoneRule({ fails, open }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
@@ -274,6 +302,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-9')) await chatRule(k);
     if (k.runs('IT-8')) await tipRule(k);
     if (k.runs('IT-10')) await listRule(k);
+    if (k.runs('IT-12')) await plateRule(k);
   });
 }
 
@@ -294,6 +323,7 @@ const MUTANTS = [
   ['IT-10 a tall screen holds suggestions back', 'src/shell/widgets/iron-tasks.js', 'let n = most;', 'let n = Math.min(most, 2);'],
   ['IT-5 every player gets the new strip', 'src/app/character-strip.js', 'const iron = ironHud(doc);', "const iron = { dressStrip: (h) => h.prepend(doc.createElement('i')) };"],
   ['IT-1 the gold\'s room is kept twice and four names are cut', 'src/app/character-strip.js', 'row && !ironHud(doc) ?', 'row ?'],
+  ['IT-1 back from a hunt the name waits for the next look', 'src/shell/widgets/iron-top.js', 'seen.observe(host); ', ''],
   ['IT-1 a long name is cut', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 272', 'HERO_MAX = 100'],
   ['IT-3 the feed runs into the action bar', 'src/shell/hud-room.js', '      holdFeed(plate, bars);\n', ''],
   ['IT-3 the Party\'s details run down onto the feed', 'src/shell/hud-room.js', 'if (!feed || !feed.offsetHeight) return out;', 'return out;'],
@@ -302,10 +332,13 @@ const MUTANTS = [
   ['IT-8 the tip\'s arrow points at the gold', 'src/shell/hud-room.js', 'const tip = iron ? null : hangFromRing(', 'const tip = hangFromRing('],
   ['IT-8 a slot under a still pointer opens its tooltip', 'src/shell/widgets/iron-layers.js', "if (ev.type === 'mouseover' && still)", 'if (false)'],
   ['IT-11 a tip with no room is drawn all the same', 'src/styles/iron-hud.css', ':is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: hidden; }', '.is-coach-waiting > .hs-launchers > .hs-pointer { visibility: hidden; }'],
-  ['IT-11 a waiting tip\'s ring stays', 'src/styles/iron-hud.css', ':has(.is-coach-waiting) [data-coach-ring] { outline: none; }', ':has(.is-coach-waiting) [data-coach-ring] { outline-offset: 3px; }'],
+  ['IT-11 a waiting tip\'s ring stays', 'src/shell/launcher-coach.js', " && !r.querySelector('.is-coach-waiting')", ''],
   ['IT-11 a tip knows one column', 'src/shell/hud-room.js', 'was.far ? [far, near] : [near, far]', '[near]'],
   ['IT-11 the loot list never gives a tip room', 'src/shell/hud-room.js', "plate.classList.toggle('is-short', on)", "plate.classList.toggle('is-short', false)"],
   ['IT-11 Show Loot breaks in two', 'src/styles/iron-hud.css', 'color: var(--k-title); white-space: nowrap; }', 'color: var(--k-title); } :root[data-ui="iron"] .hi-feed-ground > .hh-tool { min-width: 124px; }'],
+  ['IT-12 the plate says Last Hunt while the party hunts', 'src/shell/widgets/hunt-topbar.js', 'iron.patchWayBack(el, ctx); ', ''],
+  ['IT-12 the way back goes as the Report is closed', 'src/shell/shell-hud.js', 'back || !summaryDone(', '!summaryDone('],
+  ['IT-12 Rejoin Party goes nowhere', 'src/shell/widgets/hunt-topbar.js', "if (action === 'way-back')", "if (action === 'no-way')"],
   ['IT-9 Chat stays where the menu pushed it', 'src/shell/window-fit.js', 'same ? was.put : w.offsetTop', 'false ? was.put : w.offsetTop'],
   ['IT-6 the phone keeps the new bar\'s parts', 'src/app/character-strip.js', 'drawnHud().undressStrip(host); ', ''],
 ];

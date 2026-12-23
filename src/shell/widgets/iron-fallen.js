@@ -8,6 +8,8 @@
 //   notFallen(members, list, ctx, selfSeat)   the seats still in the fight
 //   whereNow(cs)                     "Havora · Idle"
 //   rejoinIronAsk(account, cs, way)  what Rejoin Party asks first, one fact a sentence; the button beside it turns to Rejoin Anyway
+//   patchWayBack(el, ctx)            back in town while its party hunts on, the place plate names that hunt, never a "Last Hunt", with Rejoin Party
+//   actWayBack(ctx, el, repaint)     beside Report (hunt-topbar.js; hunting review H70); the ask stands under the plate
 // Every fact is the server's.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
@@ -24,10 +26,11 @@ import { openJobOf } from '../../session/trade-sections.js';
 import { trainingOf } from '../../data/training.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
-import { rejoinAsk } from '../fallen.js';
+import { rejoinAsk, rejoinAndSay, outOf } from '../fallen.js';
+import { asksFirst, askStands, holdAsks } from '../armed-ask.js';
 import { fullBagsOf, leadPlays } from '../go-ask.js';
 import { dieWords } from '../hunt-list.js';
-import { refusalWords } from '../intent-words.js';
+import { refusalWords, runIntent } from '../intent-words.js';
 import { FACE, ownHeroOf, paintBust } from './iron-party.js';
 
 export const fallenHtml = () => '<p class="hp-your" hidden>' + t('ironhud.your_heroes') + '</p><ul class="hp-fallen is-cards" hidden></ul>';
@@ -84,4 +87,31 @@ export function rejoinIronAsk(account, cs, way) {
     gap > 0 && risk === 'bold' ? dieWords(lv.level, b ? b.permille : 0, lv.xp) : '',
     ...fullBagsOf([cs]).map((x) => t('hunts.bag_near', { name: x.name, used: whole(x.used), cap: whole(x.cap) }))].filter(Boolean);
   return words.length ? Object.assign({}, ask, { words: words.join(' ') }) : ask;
+}
+
+const PLATE = new WeakMap();   // the plate -> what its press asked and heard
+const PLATE_ASK = 'plate-back';
+const SAID = new WeakMap();   // the plate -> the line it wrote, so a leave's own line is never wiped
+export const wayBackHtml = () => '<button type="button" class="hh-tool is-link" data-hs-act="way-back" hidden></button>';
+
+export function patchWayBack(el, ctx) {
+  const cs = ctx.character, way = outOf(ctx.account, cs), b = el.querySelector('[data-hs-act="way-back"]'), sc = PLATE.get(el);
+  prop(b, 'hidden', !way);
+  /* what the press asked or heard, else why it is off: a full party has no seat to come back to */
+  const line = !way ? '' : (sc && sc.msg) || (way.full ? refusalWords('party_full') : '');
+  if (line !== (SAID.get(el) || '')) { text(el.querySelector('.hh-intent-msg'), line); SAID.set(el, line); }
+  if (!way) return;
+  text(el.querySelector('.ht-name'), t('ironhud.party_out', { ground: huntName(way.hunt) }));
+  text(b, t(sc && askStands(sc, PLATE_ASK) ? 'ironhud.rejoin_anyway' : 'ironhud.rejoin'));
+  prop(b, 'disabled', way.full || !!(sc && sc.pending));
+}
+
+export function actWayBack(ctx, el, repaint) {
+  const cs = ctx.character, way = outOf(ctx.account, cs);
+  let sc = PLATE.get(el);
+  if (!sc) PLATE.set(el, sc = holdAsks('hunt-topbar', { pending: false, msg: '' }));
+  if (!way || sc.pending) return;
+  const ask = rejoinIronAsk(ctx.account, cs, way);
+  if (asksFirst(sc, ask && { key: PLATE_ASK, words: ask.words })) { repaint(); return; }
+  runIntent(sc, repaint, () => rejoinAndSay(ctx, cs, way), t('death.going_back', { name: nameOf(cs) || t('away.your_hero') }), null, cs);
 }

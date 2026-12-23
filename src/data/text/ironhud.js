@@ -205,6 +205,7 @@ export const IRONHUD_TEXT = Object.freeze({
   now_working: 'Working',
   now_training: 'Training',
   now_hunting: 'Hunting',
+  party_out: 'Party Hunting: {ground}',
   rejoin: 'Rejoin Party',
   rejoin_anyway: 'Rejoin Anyway',
   rejoin_gap: { one: '{name} is {count} Level below the recommended minimum.', other: '{name} is {count} Levels below the recommended minimum.' },

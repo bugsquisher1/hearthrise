@@ -7,7 +7,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 
 :root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-:root[data-ui="iron"] .wk { position: relative; flex: 0 1 auto; display: grid; grid-template-rows: auto calc(40 * var(--m-ap)) minmax(0, 1fr) auto auto auto; box-sizing: border-box; height: 760px; min-height: 0;
+:root[data-ui="iron"] .wk { position: relative; flex: 0 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto calc(40 * var(--m-ap)) minmax(0, 1fr) auto auto auto; box-sizing: border-box; height: 760px; min-height: 0;
   color: var(--k-ink); font: 500 var(--t-body)/1.35 var(--f-ui); image-rendering: pixelated; }
 :root[data-ui="iron"] .wk.wk.wk [hidden][hidden] { display: none; }
 :root[data-ui="iron"] .wk :is(p, h3, h4) { margin: 0; }
@@ -66,7 +66,7 @@
 :root[data-ui="iron"] .wk-job-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-job-line:empty { display: none; }
 :root[data-ui="iron"] .wk-job.is-shut { opacity: .62; }
-:root[data-ui="iron"]:not(:lang(en)) .wk-job-name { white-space: normal; line-height: 1.1; }
+:root[data-ui="iron"]:not(:lang(en)) :is(.wk-job-name, .wk-job-line) { white-space: normal; line-height: 1.1; }
 :root[data-ui="iron"] .wk-job.is-shut .wk-job-name { color: var(--k-label); }
 :root[data-ui="iron"] .wk-job.is-working .wk-job-line { color: var(--k-ember-3); }
 :root[data-ui="iron"] .wk-job:hover { background: color-mix(in srgb, var(--k-groove) 35%, transparent); }
@@ -146,7 +146,7 @@
 :root[data-ui="iron"] .wk .wk-presets > button.is-part::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: calc(1.5 * var(--m-ap)); height: var(--m-ap); background: var(--k-warn); }
 :root[data-ui="iron"] .wk-typed { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); margin-left: auto; }
 :root[data-ui="iron"] .wk .wk-typed > button { min-width: calc(14 * var(--m-ap)); margin: 0; padding: 0; }
-:root[data-ui="iron"] .wk .wk-num { width: 64px; margin: 0; text-align: center; font: 700 var(--t-lead)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
+:root[data-ui="iron"] .wk .wk-num { width: 72px; margin: 0; text-align: center; font: 700 var(--t-lead)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
 :root[data-ui="iron"] .wk-cover { display: flex; gap: 3px; height: 10px; }
 :root[data-ui="iron"] .wk-cover > i { position: relative; flex: 1; overflow: hidden; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .wk-cover > i::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--f, 0) * 100%); background: linear-gradient(var(--k-ember-3) 0 2px, var(--k-ember-2) 2px 6px, var(--k-ember-1) 6px); }
@@ -254,7 +254,7 @@
   :root[data-ui="iron"] .wk-conv .wk-sock .hh-icon { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-station { width: calc(56 * var(--m-ap)); height: calc(35 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-order > * + * { margin-top: calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"] .wk .wk-num { width: 52px; }
+  :root[data-ui="iron"] .wk .wk-num { width: 66px; }
   :root[data-ui="iron"] .wk-tiers { gap: calc(1.5 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-tiers-note { display: none; }
   :root[data-ui="iron"] .wk-bench, :root[data-ui="iron"] .wk-house { grid-template-columns: 90px minmax(0, 1fr); column-gap: 4px; }

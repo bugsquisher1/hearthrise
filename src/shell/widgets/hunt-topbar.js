@@ -85,7 +85,7 @@ function ironTopbar(hud) {
     + '<span class="ht-wide ht-fee" hidden></span></div>'   // no held task here: under ?ui=iron tasks stand in the Tasks list only (owner 2026-12-22)
     + '<div class="ht-tools">'
     + '<button type="button" class="hh-tool is-link" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-det-word">' + t('hud.top_details_aria') + '</span><span class="ht-hunt-word" hidden></span></button>'
-    + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.top_summary') + '</button>'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.top_summary') + '</button>' + hud.wayBackHtml()
     + '<span class="ht-leaving" role="timer" hidden></span>'
     + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
@@ -176,7 +176,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   /* ...in the body face beside the name, never in the name's Cinzel capitals (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)"
      read as one shouted title; ART_DIRECTION section 10, Cinzel is for names, never numbers) */
   const iron = ironHud(ctx.doc);
-  if (iron) { patchIron(el, ctx.character, h, train); iron.patchTarget(el, ctx, !!train || !!bossOf(ctx.character, h)); }
+  if (iron) { patchIron(el, ctx.character, h, train); iron.patchWayBack(el, ctx); iron.patchTarget(el, ctx, !!train || !!bossOf(ctx.character, h)); }
   else text(el.querySelector('.ht-mark'), !train && h && !h.ended && marks.length ? ' ' + marks.join(', ') : '');
   text(el.querySelector('.ht-at'), train ? ' ' + train.at : '');
   const ms = sessionClockMs(a, now);
@@ -317,6 +317,7 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (ev.type !== 'click') return;
   if (action === 'summary') { ctx.show('hunt-summary'); return; }
   if (action === 'depth') { drawnHud().openDepthGuide(ctx); return; }
+  if (action === 'way-back') { drawnHud().actWayBack(ctx, el, () => renderHuntTopbar.patch(el, ctx)); return; }
   /* A TOGGLE (QA phone playtest 10-24: one press showed the analyzer over the bar for good): shows it, or hides it.
      A folded analyzer (it starts so below --hud-fold-below) opens on the press: hiding its title would read as nothing happening. */
   if (action === 'details') {

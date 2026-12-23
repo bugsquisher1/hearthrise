@@ -129,8 +129,8 @@ export function tipHtml(id, o) {
   if (bid !== undefined && bid !== null) {
     h += '<p class="hw-tip-line is-row"><small>' + t('panes.value') + '</small>' + esc(t('panes.the_shop_pays', { bid: gold(bid), gold: piece ? '' : ' ' + t('panes.each', { gold: opt.qty > 1 ? t('panes.for', { bid: gold(bid * opt.qty), qty: whole(opt.qty) }) : '' }) })) + '</p>';
   }
-  /* where it can be sold, under the Market's name (with no bid, "Shop Price" over "Sells to the Shop only" named the wrong fact) */
-  if (sale) h += '<p class="hw-tip-line"><small>' + t('panes.market') + '</small>' + esc(sale) + '</p>';
+  /* where it can be sold, under the Market's name (with no bid, "Shop Price" over "Shop Only" named the wrong fact) */
+  if (sale) h += '<p class="hw-tip-line is-row"><small>' + t('panes.market') + '</small>' + esc(sale) + '</p>';
   for (const [k, v] of opt.rows || []) h += '<p class="hw-tip-line is-row"><small>' + esc(k) + '</small>' + esc(v) + '</p>';
   if (opt.locked) h += '<p class="hw-tip-line is-row"><small>' + t('panes.locked') + '</small>' + t('panes.bulk_sales_never_take_it') + '</p>';
   if (opt.rule) h += '<p class="hw-tip-line is-row"><small>' + (opt.rule === 'ignore' && !iron ? t('panes.on_pickup') : tw('panes.loot_plan')) + '</small>' + esc(planWords(opt.rule)) + '</p>';

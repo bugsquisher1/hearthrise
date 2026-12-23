@@ -14,6 +14,8 @@
 //   FH-WORDS  the line is one headline (who, to what, where) and where the hero is now; the panel adds the food the bar is out of
 //   FH-LIST   seat kept or let go, in town or hunting alone, the hero is listed on its own screen and its party mates'; back in the party, or
 //             with a death older than the party's hunt, it is not
+//   FH-OUT    the plate in town names the hunt its party is on without it: it fell or it left, its seat kept or let go; never its own running hunt, a party
+//             in town, nor one whose heroes are on their way home (hunting review H70)
 //   FH-PRESS  the press is the server's own verbs in order: plan in, leave, seat, enter the party's hunt; its seat kept, only the enter;
 //             the party home, only the seat; a refusal stops it
 //   FH-ALERT  off screen the death is one line with Rejoin party; on screen it is System chat's alone
@@ -99,6 +101,17 @@ const RULES = {
     if (names(back, back.tyler)) bad.push('back in the hunt he is still listed');
     return !bad.length || bad.join(' | ');
   },
+  'FH-OUT': async (M) => {
+    const bad = [], left = (w) => { w.tyler.sections.death_log = []; w.tyler.sections.hunt = hunt(1, { ended: 3, why: 'left' }); }, home = (w) => { w.alma.leaveAt = () => 1; }, back = (w) => { w.alma.sections.hunt = hunt(9, { ended: 8, why: 'left' }); };
+    for (const [n, o, want, then] of [['fell, seat let go', {}, SEWER], ['fell, seat kept', { seat: true }, SEWER], ['hunting alone', { solo: true }, null], ['the party home', { home: true }, null], ['seated in town', { seat: true, home: true }, null],
+      ['left, seat kept', { seat: true }, SEWER, left], ['left, seat gone', {}, null, left], ['Alma on her way home', { seat: true }, null, home],
+      ['...his seat let go', {}, null, home], ['Alma home, his own read older', { seat: true }, null, back]]) {
+      const w = world(o); if (then) then(w);
+      const way = M.F.outOf(w.account, w.tyler);
+      if ((way && way.hunt) !== want) bad.push(n + ': ' + JSON.stringify(way && way.hunt));
+    }
+    return !bad.length || bad.join(' | ');
+  },
   'FH-PRESS': async (M) => {
     const bad = [];
     for (const [n, o, want] of [['hunting alone', { solo: true }, 'hr_hunt_party_invite_own,leave,hr_hunt_party_invite_own,enter ' + SEWER], ['in town', {}, 'hr_hunt_party_invite_own,enter ' + SEWER],
@@ -159,6 +172,9 @@ const MUTANTS = [
   ['FH-LIST', 'src/shell/fallen.js', '!(k.huntFromMs <= row.atMs)', 'false'],
   ['FH-LIST', 'src/shell/fallen.js', "h.ended && h.sessionId === row.session && ", ''],
   ['FH-LIST', 'src/shell/widgets/party-panel.js', ' && !fallenOf(account, cs).length', ''],
+  ['FH-OUT', 'src/shell/fallen.js', ' && o.leaveAt() === null', ''],
+  ['FH-OUT', 'src/shell/fallen.js', 'return o ? out(o) : s.hunting;', 'return s.hunting;'],
+  ['FH-OUT', 'src/shell/fallen.js', ': way && !out(way.mate)', ': false'],
   ['FH-PRESS', 'src/session/party-home.js', '    if (out(cs)) {\n      const home', '    if (false) {\n      const home'],
   ['FH-PRESS', 'src/session/party-home.js', "    if (!r || !r.ok) return r || { ok: false, error: 'refused' };\n    if (out(cs))", '    if (out(cs))'],
   ['FH-RISK', 'src/shell/go-ask.js', 'risk = how.risk || riskOn(cs, hunt)', 'risk = riskOn(cs, hunt)'],

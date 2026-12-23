@@ -390,13 +390,21 @@ async function reportArm(boot) {
   /* a hero whose latest hunt was elsewhere carries none */
   await db.query('update public.hunt_sessions set hunt_id = $2 where id = $1', [await session(0), FROM]);
   if (await lastOf() !== null) bad.push('WB-REPORT a hunt elsewhere reads ' + JSON.stringify(await lastOf()));
-  /* the next event: the last one's hunts go, also where a hero's Enter opened its window before the minute's tick (safety review 2026-12-23) */
+  /* the next event: the account's first settle in it takes its last event's hunts away, and nobody else's */
+  await hero0(db, M, B, { level: 40, inv: {}, gold: 0 });
+  await db.query('insert into public.hr_world_boss_hunts (user_id, session_id, milli) values ($1, $2::uuid, 5000)', [B, idem()]);
   await db.query("update public.hr_world_boss_hunts set last_at = now() - interval '1 day'");
   await db.query("update public.hr_live_events set first_at = date_trunc('minute', now()) - interval '10 minutes' where event_id = $1", [WORLD_BOSS.event]);
-  const next = await enter(db, A);
-  await one(db, 'select public.hr_world_boss_tick()');
-  const old = await one(db, "select count(*)::int from public.hr_world_boss_hunts where last_at < now() - interval '1 hour'");
-  if (next.ok !== true || old !== 0) bad.push('WB-REPORT ' + old + ' of the last event\'s hunts stayed once the next one opened (Enter ' + short(next) + ')');
+  const next = await enter(db, A), third = now - 8 * 60000;
+  if (next.ok !== true) return [...bad, 'WB-REPORT the four did not get in to the next event: ' + short(next)];
+  await backdate(db, A, third);
+  /* a hunt still running keeps what it has: a test event's window is a day, and a hunt may cross midnight */
+  await db.query("insert into public.hr_world_boss_hunts (user_id, session_id, milli, last_at) values ($1, $2, 7000, now() - interval '1 day')", [A, await session(0)]);
+  await hunt(db, M, A, 'closed', third, 6);
+  const old = (await q(db, "select user_id, count(*)::int as n, sum(milli)::int as milli from public.hr_world_boss_hunts where last_at < now() - interval '1 hour' group by 1")).map((r) => [r.user_id, r.n, r.milli]);
+  if (!same(old, [[B, 1, 5000]])) bad.push('WB-REPORT once the next event is hunted, the last one\'s hunts are ' + JSON.stringify(old) + ', want the other account\'s one alone');
+  const t5 = await total(), l5 = (await lastOf()).points;
+  if (!(t5 > 0) || Math.abs(l5 - t5 - 7) > 1) bad.push('WB-REPORT a running hunt that had 7 points reads ' + l5 + ' in the next event, the account earned ' + t5);
   return bad;
 }
 
@@ -492,7 +500,9 @@ const MUTANTS = [
   { name: 'a hunt keeps its last settle alone', arm: 'report', fn: F('hr_world_boss_credit', 'text,integer,timestamptz,timestamptz,jsonb'), find: 'milli = x.milli + excluded.milli', repl: 'milli = excluded.milli', want: /WB-REPORT hero/ },
   { name: 'every hunt reads the whole event\'s points', arm: 'report', fn: F('hr_world_boss_view', 'uuid,integer'), find: 'coalesce(x.milli, 0) / 1000', repl: 'coalesce(h.milli, 0) / 1000', want: /WB-REPORT (a hunt just begun|the second hunt)/ },
   { name: 'the event sends a hunt home and does not say so', arm: 'report', fn: F('hr_world_boss_tick', ''), find: 'values (s.user_id, s.id, now())', repl: 'values (s.user_id, s.id, null)', want: /WB-REPORT the hunt his leaving ended/ },
-  { name: 'the last event\'s hunts go only with a window the tick opened', arm: 'report', fn: F('hr_world_boss_tick', ''), find: 'delete from public.hr_world_boss_hunts x where x.last_at < w.starts;', repl: 'if not exists (select 1 from public.hr_world_boss_windows x where x.window_start = w.starts) then delete from public.hr_world_boss_hunts x where x.last_at < w.starts; end if;', want: /WB-REPORT \d+ of the last event/ },
+  { name: 'the last event\'s hunts stay for good', arm: 'report', fn: F('hr_world_boss_credit', 'text,integer,timestamptz,timestamptz,jsonb'), find: 'if not exists (select 1 from public.hr_world_boss_shares s where s.window_start = w.starts and s.user_id = v_m.u) then', repl: 'if false then', want: /WB-REPORT once the next event is hunted/ },
+  { name: 'one account\'s first settle takes every account\'s hunts', arm: 'report', fn: F('hr_world_boss_credit', 'text,integer,timestamptz,timestamptz,jsonb'), find: 'where x.user_id = v_m.u and x.last_at < w.starts', repl: 'where x.last_at < w.starts', want: /WB-REPORT once the next event is hunted/ },
+  { name: 'a hunt that crosses into the next window loses its points', arm: 'report', fn: F('hr_world_boss_credit', 'text,integer,timestamptz,timestamptz,jsonb'), find: 'and not exists (select 1 from public.hunt_sessions h where h.id = x.session_id and h.ended_at is null)', repl: '', want: /WB-REPORT a running hunt that had 7/ },
   { name: 'a hunt elsewhere carries his points', arm: 'report', fn: F('hr_world_boss_view', 'uuid,integer'), find: ' where l.hunt_id = r.hunt_id', repl: '', want: /WB-REPORT a hunt elsewhere/ },
   { name: 'the event\'s end starts nothing (as before)', arm: 'after', fn: F('hr_hunt_resume', 'uuid,integer,uuid,text,bigint'), find: 'if p_end is null or not (v_event or ', repl: 'if p_end is null or not (false or ', want: /WB-AFTER closed: (before|a hero set to job)/ },
   { name: 'the town job starts after stamina alone', arm: 'after', fn: F('hr_hunt_resume', 'uuid,integer,uuid,text,bigint'), find: 'v_spent := v_event or ', repl: 'v_spent := ', want: /WB-AFTER closed: (before|a hero set to job)/ },

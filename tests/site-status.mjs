@@ -14,6 +14,8 @@
 //         longer than STATUS_MAX_MS or with an unknown kind is refused; status.json is published by the site build
 //   SS-6  the new interface's switch for everyone (`ui`): read as said, null where the file could not be read; a notice set or cleared leaves it
 //         and it leaves a notice; the page is handed every answer (src/app/site-notice.js startWith)
+//   SS-7  a test's site and a guard's world answer their own status.json (testStatus), so the switch turned on for players reddens no test of today's
+//         interface; HR_SITE_UI=iron plays the suite as a computer meets it
 // --mutate: each rule is shown to bite on a broken copy of its source.
 // ci-step: client-guards | The deploy and outage notice says what is true (status.json)
 // ci-run: node tests/site-status.mjs
@@ -181,6 +183,11 @@ async function check(root) {
         ok('SS-6', heard.length === 2 && heard[0] === '{"ui":"iron"}' && heard[1] === null, 'every answer must be handed on, a failed one as null: ' + JSON.stringify(heard));
       } finally { rmSync(at, { recursive: true, force: true }); }
     });
+    await fam('SS-7', async () => {
+      const { testStatus } = await import(pathToFileURL(join(root, 'tools/site-status.mjs')).href + '?t=' + Math.random());
+      ok('SS-7', testStatus({}) === '{}' && testStatus({ HR_SITE_UI: '' }) === '{}' && testStatus({ HR_SITE_UI: 'new' }) === '{}' && testStatus({ HR_SITE_UI: 'iron' }) === '{"ui":"iron"}', 'a test\'s site must say nothing unless told: ' + testStatus({}));
+      for (const [f, line] of [['tests/_client-harness.mjs', "rel === 'status.json' ? testStatus()"], ['tools/qa/local-world.mjs', "held && rel === 'status.json' ? testStatus()"]]) ok('SS-7', readFileSync(join(root, f), 'utf8').includes(line), f + ' serves the live switch to its tests');
+    });
     ok('SS-5', /\n  'status\.json',/.test(readFileSync(join(root, 'tools/build-site.mjs'), 'utf8')), 'the site build does not publish status.json');
     ok('SS-5', S.readStatus(readFileSync(join(root, 'status.json'), 'utf8'), Date.now()) === null || process.env.HR_SITE_STATUS_SET === '1', 'status.json in the repo carries a notice in force (clear it, or the release says so)');
   });
@@ -198,11 +205,13 @@ const MUTANTS = [
   ['clear leaves the notice up (SS-5)', 'tools/site-status.mjs', "  const file = uiKept(root);\n", "  const file = JSON.parse(readFileSync(join(root, STATUS_FILE), 'utf8'));\n"],
   ['a notice turns the new interface off (SS-6)', 'tools/site-status.mjs', '  Object.assign(file, uiKept(root));\n', ''],
   ['a page of errors reads as the switch let go (SS-6)', 'src/net/site-status.js', "try { s = JSON.parse(text); } catch (e) { return null; }\n  return s &&", "try { s = JSON.parse(text); } catch (e) { return ''; }\n  return s &&"],
+  ['a test\'s site serves the live switch (SS-7)', 'tools/site-status.mjs', 'STATUS_UI.includes(env.HR_SITE_UI) ? { ui: env.HR_SITE_UI } : {}', "{ ui: 'iron' }"],
+  ['a guard\'s world serves the live switch (SS-7)', 'tools/qa/local-world.mjs', "held && rel === 'status.json' ? testStatus() : ", ''],
   ['the page never hears the switch (SS-6)', 'src/app/site-notice.js', '        if (o.heard) o.heard(text);\n', ''],
 ];
 
 if (process.argv.includes('--mutate')) {
-  const files = ['src/net/site-status.js', 'src/net/connection.js', 'src/app/site-notice.js', 'src/app/boot.js', 'src/session', 'src/net', 'tools/site-status.mjs', 'tools/build-site.mjs', 'sw.js', 'status.json', 'src/build-info.js', 'src/data', 'src/utils', 'src/core', 'package.json'];
+  const files = ['src/net/site-status.js', 'src/net/connection.js', 'src/app/site-notice.js', 'src/app/boot.js', 'src/session', 'src/net', 'tools/site-status.mjs', 'tests/_client-harness.mjs', 'tools/qa/local-world.mjs', 'tools/build-site.mjs', 'sw.js', 'status.json', 'src/build-info.js', 'src/data', 'src/utils', 'src/core', 'package.json'];
   let caught = 0;
   for (const [what, file, from, to] of MUTANTS) {
     const dir = mkdtempSync(join(tmpdir(), 'site-status-mut-'));
@@ -224,4 +233,4 @@ const i = process.argv.indexOf('--root');
 const root = i >= 0 ? process.argv[i + 1] : ROOT;
 const fails = await check(root);
 if (fails.length) { console.error('site-status: RED\n  ' + fails.join('\n  ')); process.exit(1); }
-console.log('site-status: green (SS-1..SS-6)');
+console.log('site-status: green (SS-1..SS-7)');

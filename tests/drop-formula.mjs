@@ -156,7 +156,10 @@ const CASES = {
     }
     /* NO VERY RARE IS LOST (12-targets 8.14): the roller draws the first Trait from the cell and then its partner, so a first Trait whose every
        partner is banned would spend the hit on nothing. And every allowed pair has a seat that uses both: the base is that seat's kind */
-    const users = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+    const users = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
+      : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+    /* (counted over 960 test hunts, 2026-12-23) Ram's Head was sized for the melee hero, whose blows nothing resists: it never once held there */
+    for (const [id, t] of Object.entries(T)) if (!users(t).includes(t.best.seat)) return id + ' is made for the ' + t.best.seat + ', who can never use it';
     for (const gid of Object.keys(M.D.DANGER_GROUNDS)) {
       if (!M.grounds.HUNT_GROUNDS[gid]) continue;
       for (const [s, ids] of Object.entries(M.TR.rollableCells(M.grounds.HUNT_GROUNDS[gid]))) {
@@ -316,6 +319,13 @@ const CASES = {
         if (M.DR.kindOf(M.ITEMS[pc.base]) !== 'armor:cloth') return 'with no mage at the kill, ' + pc.traits.map((t) => t.id).join('+') + ' came on ' + pc.base;
       }
       if (spells.rare < 20 || spells.very_rare < 20) return 'CONTROL: only ' + JSON.stringify(spells) + ' casters\' pieces found with no mage';
+      /* and Ram's Head at home, the same three heroes: never on the finder's hammer */
+      const warrens = sampler(M, 'coppercap_warrens', M.D.DANGER_GROUNDS.coppercap_warrens.floorStep, { hours: { rare: 0.01, very_rare: 0.02 }, worn: plate, company: [plate, hide, cloth] });
+      for (let i = 0; i < 6000; i++) warrens.kill(1);
+      const rams = warrens.tr.found.filter((pc) => pc.traits.some((t) => t.id === 'rams_head'));
+      if (rams.length < 20) return 'CONTROL: only ' + rams.length + ' Ram\'s Heads found in the Warrens';
+      const melee = rams.find((pc) => !['ranged', 'magic'].includes(M.ITEMS[pc.base].weaponType));
+      if (melee) return 'with no mage at the kill, Ram\'s Head came on ' + melee.base + ', whose blows nothing resists';
     }
     return null;
   },
@@ -534,6 +544,8 @@ const MUTANTS = [
   { name: 'a bare armor slot finds any weight', case: 'DF-4', edits: [['src/core/trait-roll.js', "if (!kinds.size && fit === 'seat' && ARMOR_TRAIT_SLOTS.includes(slot))", 'if (false)']] },
   { name: 'the base fits the finder, never the seat that wants it', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (fit !== \'seat\') return worn;', 'return worn;']] },
   { name: 'with no mage a spell\'s Trait lands on the finder\'s plate', case: 'DF-4', edits: [['src/core/trait-roll.js', ' || [worn, ...four].find((w) => usesAll(ids, seatOfWorn(w)))', '']] },
+  { name: 'Ram\'s Head back on a melee weapon', case: 'DF-4', edits: [['src/data/traits.js', "source: 'coppercap_warrens', seat: 'mage',", "source: 'coppercap_warrens', seat: 'melee_dps',"]] },
+  { name: 'a melee hero counts as one who can use a resisted element', case: 'DF-4', edits: [['src/core/trait-roll.js', "  : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : null);", '  : null);']] },
   { name: 'the base ignores what the finder wears', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(fitTraitOf(ids), worn, company, fit, ids), fit), rng), traits,', 'base: pick(list, rng), traits,']] },
   { name: 'a caster\'s discipline left out of its kind', case: 'DF-4', edits: [['src/core/drop-rate.js', "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '') + ':' + (it.discipline || '');", "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '');"]] },
   { name: 'the flame left out', case: 'DF-4', edits: [['src/core/trait-roll.js', '(tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole;', '(tr.rarePm / 1000) * whole;']] },

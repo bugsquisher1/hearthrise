@@ -1428,6 +1428,11 @@
         "bytes": 4191273,
         "on": "2026-12-23",
         "why": "Very Rares (it94d5 bcc75b0556, S-225): purple pieces can drop at any time, so the engine carries their trait-piece and value rows and the Very Rare told line"
+      },
+      {
+        "bytes": 4191800,
+        "on": "2026-12-23",
+        "why": "Soft Scale reads a weapon weakness and only an element is resisted (trait-rules.js, trait-roll.js, traits.js: two rules and their reasons)"
       }
     ]
   }

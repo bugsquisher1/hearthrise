@@ -118,6 +118,7 @@ import { SHOP_OFFERS as data_shops_SHOP_OFFERS, SUPPLY_PRICE_LIST as data_shops_
 import { SIGNATURES as data_signatures_SIGNATURES } from '../data/signatures.js';
 import { SKILL_GUIDE as data_skill_guide_SKILL_GUIDE, TRADE_ABOUT as data_skill_guide_TRADE_ABOUT } from '../data/skill-guide.js';
 import { SKILLS_DEF as data_skills_SKILLS_DEF } from '../data/skills.js';
+import { SLAYER_TITLES as data_slayer_titles_SLAYER_TITLES } from '../data/slayer-titles.js';
 import { SLOT_DESC as data_slot_ladders_SLOT_DESC, SLOT_ITEMS as data_slot_ladders_SLOT_ITEMS } from '../data/slot-ladders.js';
 import { MENU_ENTRIES as data_social_menu_MENU_ENTRIES } from '../data/social-menu.js';
 import { SOCIAL_SETTINGS as data_social_settings_SOCIAL_SETTINGS } from '../data/social-settings.js';
@@ -281,6 +282,7 @@ export const WORD_TABLES = [
   data_signatures_SIGNATURES,
   data_skill_guide_SKILL_GUIDE, data_skill_guide_TRADE_ABOUT,
   data_skills_SKILLS_DEF,
+  data_slayer_titles_SLAYER_TITLES,
   data_slot_ladders_SLOT_DESC, data_slot_ladders_SLOT_ITEMS,
   data_social_menu_MENU_ENTRIES,
   data_social_settings_SOCIAL_SETTINGS,

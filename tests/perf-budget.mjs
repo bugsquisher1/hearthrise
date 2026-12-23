@@ -9,7 +9,7 @@
 //   node tests/perf-budget.mjs --mutate        every planted defect must turn the budget RED
 //   node tests/perf-budget.mjs --mutate --shard=K/N   the Kth of N shards, balanced by each mutant's scenario length
 //
-// mutant-anchors: src/social/social-session.js src/shell/away-recap.js src/shell/alerts.js src/world/render/frame-sig.js src/world/render/ground-chunks.js src/shell/widgets/action-bar.js src/app/boot.js src/session/page-away.js src/world/world-boot.js src/world/core/compose.js src/world/render/canvas-backend.js src/app/world-pane.js src/shell/widgets/analyzer.js src/shell/shell.js src/session/character-session.js src/hunt-view/combat-log.js src/render/images.js src/app/world-view.js
+// mutant-anchors: src/social/social-session.js src/shell/away-recap.js src/shell/alerts.js src/world/render/frame-sig.js src/world/render/ground-chunks.js src/shell/widgets/action-bar.js src/app/boot.js src/session/page-away.js src/world/world-boot.js src/world/core/compose.js src/world/render/canvas-backend.js src/app/world-pane.js src/shell/widgets/analyzer.js src/shell/shell.js src/session/character-session.js src/hunt-view/combat-log.js src/render/images.js src/app/world-view.js src/shell/body-loader.js
 // mutant-writes-tree: no — probes and mutants are served from memory (tests/_client-harness.mjs serve overrides)
 //
 // THE SCENARIO (Andy, Firefox, live v0.2.23: "the page is slowing down", "the analyser seems to have slowed
@@ -237,6 +237,8 @@ const MUTANTS = [
   ['each bar watches the timeline with its ctx (old-laptop player 10-31: ~1,080 nodes and 35 listeners a hop, never freed)', 'src/shell/widgets/action-bar.js',
     '  const w = cs ? CASTS.get(cs) : null;\n  if (w) return w;\n  const at = new Map();\n  const tl = cs && cs.timeline;\n  const clock = ctx.now;   // the clock alone, never the ctx\n',
     '  if (ctx.__casts) return ctx.__casts;\n  const at = new Map();\n  ctx.__casts = { at };\n  const tl = cs && cs.timeline;\n  const clock = () => ctx.now();\n', /^leak/, 'leak'],
+  ['a window\'s loader keeps the last screen that asked for it, its file long here (12-23: ~1,050 nodes and 42 listeners held after a hero switch)', 'src/shell/body-loader.js',
+    '      if (door.body || (failed', '      if (then) told = then;\n      if (door.body || (failed', /^leak/, 'leak'],
 ];
 
 /** The served copy of the client: every probe planted once (an anchor that moved is a harness error), then `extra`. */

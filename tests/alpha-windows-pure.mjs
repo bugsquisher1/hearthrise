@@ -1253,8 +1253,8 @@ async function itemTruthRules(base) {
     if (kindWords(id) === 'Junk' && /^Used in /.test(said)) fails.push('AW-60 ' + id + ' is headed Junk and reads ' + said);
     /* who buys it: the row's book value, and for the starting kit, which the market won't list, the Shop's own bid (its food has none) */
     const sale = saleWords(id), kept = isStartKit(id) && !(vendorPriceOf(ITEMS, id) > 0);
-    if ((kept || !(Number(it.v) > 0)) !== /^Own use only/.test(sale) && !it.bop) fails.push('AW-60 ' + id + ' (book ' + it.v + ') says of its buyers: ' + JSON.stringify(sale));
-    if (Number(it.v) > 0 && !it.bop && (isStartKit(id) && !kept) !== /not at the Weighhouse/.test(sale)) fails.push('AW-60 ' + id + ' (kit ' + isStartKit(id) + ') says of its buyers: ' + JSON.stringify(sale));
+    if ((kept || !(Number(it.v) > 0)) !== /^Cannot Be Sold/.test(sale) && !it.bop) fails.push('AW-60 ' + id + ' (book ' + it.v + ') says of its buyers: ' + JSON.stringify(sale));
+    if (Number(it.v) > 0 && !it.bop && (isStartKit(id) && !kept) !== /^Shop Only/.test(sale)) fails.push('AW-60 ' + id + ' (kit ' + isStartKit(id) + ') says of its buyers: ' + JSON.stringify(sale));
   }
   /* Bug 7 and worse: what a hero makes or gathers is a material, whoever else drops it. */
   const { jobRecipes } = await imp('src/core/trades.js');

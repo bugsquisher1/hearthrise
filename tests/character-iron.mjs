@@ -70,7 +70,8 @@ const hero = (town, o = {}) => (e) => {
   e.hunt_bests = { min_ms: 600000, grounds: { pyre_field: { solo: null, party: { xp_h: 184200, balance_h: 21400 } }, muster_barrows: { solo: { xp_h: 90100, balance_h: 9100 }, party: { xp_h: 151800, balance_h: 24900 } } } };
   e.outfit = { worn: 'knight', base: { head: 3, body: 6, legs: 13, feet: 0 }, owned: ['knight', 'berserker', 'ranger', 'sorcerer', 'druid'] };
   e.weapon_glow = { owned: [], shown: null, count: 2, level: 64, available: true, why: null, next: { tier: 'ember', hours_pm: 150000, price: 1970850 } };
-  e.titles = { worn: 'ratcatcher', rows: [['ratcatcher', 'the Ratcatcher', 0, 2500, 2500, true], ['wolfer', 'the Wolfslayer', 3000, 5000, 5000], ['gamekeeper', 'the Warden', 10000, 2500, 912], ['potbreaker', 'the Potbreaker', 40000, 10000, 7312]]
+  e.titles = { worn: 'ratcatcher', rows: [['ratcatcher', 'the Ratcatcher', 0, 2500, 2500, true], ['wolfer', 'the Wolfslayer', 3000, 5000, 5000], ['gamekeeper', 'the Warden', 10000, 2500, 912], ['potbreaker', 'the Potbreaker', 40000, 10000, 7312],
+    ['slayer_gray_wolf', 'the Gray Wolf Slayer', 0, 10000, 10000, true]]
     .map(([id, words, price, kills, have, held]) => ({ id, words, price, kills, have, held: !!held, worn: id === 'ratcatcher' })) };
   e.talents = { live: true, level: 64, nodes: {}, points: 63, spent: 60, vow_slots: 2, auto: null, asks: false, builds: {} };
   e.factions = FACTIONS(50 * DAY);
@@ -211,6 +212,9 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('CI-4 CONTROL: the window did not open');
       else {
         await tab(page, 'titles');
+        /* a Slayer title claimed in the Bestiary (the server sends one only once it is held) is worn here like any other, by its own name */
+        const slayer = await page.evaluate((w) => { const b = document.querySelector(w + '[data-title="slayer_gray_wolf"]'), p = b && b.closest('.ic-title-row'); return p ? p.innerText.replace(/\s+/g, ' ') : ''; }, W);
+        if (!/^Gray Wolf Slayer .*Owned Equip$/i.test(slayer.trim())) fails.push('CI-4 a held Slayer title reads ' + JSON.stringify(slayer));
         await page.click(W + '[data-title="wolfer"]');
         await page.waitForTimeout(250);
         if (sent(s, 'hr_title_buy').length) fails.push('CI-4 the first press on a title spends the gold');

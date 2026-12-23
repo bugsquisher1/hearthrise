@@ -17,7 +17,7 @@ export const TASKS = {
   cache_claimed: 'Dzienna skrzynka: odebrana',
   none: 'Brak zadań łowieckich',
   limit: 'Osiągnięto dzienny limit',
-  resets: 'Odnowienie za {left}',
+  resets: 'Odnowi się za {left}',
   full: 'Pełny ekwipunek',
   after_hunt: 'Zapłata po polowaniu',
   complete: 'Ukończone',

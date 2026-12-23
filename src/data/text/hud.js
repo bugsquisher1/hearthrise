@@ -256,7 +256,7 @@ export const HUD_TEXT = Object.freeze({
   ground_tip_all: 'All: Gold and Every Item',
   ground_tip_value: 'Valuables: Gold, Rares, and Items Worth {gp} gp or More',
   ground_tip_rare: 'Rare Only: Rares',
-  ground_tip_none: 'Hidden: Nothing',
+  ground_tip_none: 'Hidden: No Loot Shown',
   feed_none: 'No Loot Yet',
   an_next_level: 'Next Level',
   an_stock: 'Stamina & Supplies',

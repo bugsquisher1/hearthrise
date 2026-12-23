@@ -751,6 +751,7 @@
   "hr_return_anchor",
   "hr_tower_first_paid",
   "hr_world_boss_accounts",
+  "hr_world_boss_hunts",
   "hr_world_boss_shares",
   "hunt_bag",
   "hunt_bag_pending",
@@ -1338,7 +1339,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 319,
+   "replay": 321,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -2804,6 +2805,12 @@
    "class": "seeded",
    "note": "1562-world-boss.sql §1: which Mossback Cloak a role is paid from each Level, held to src/data/world-boss.js WORLD_BOSS_CLOAKS by tests/world-boss-db.mjs. Empty, Mark 2 refuses catalogue_missing. Rebuilt from repo, never restored.",
    "replay": 15
+  },
+  "hr_world_boss_hunts": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "1796-world-boss-hunt-points.sql: what one hunt against the world boss earned the account, and when the event sent it home. Lost, that hunt's report names no points and reads as a Leave; no reward reads it.",
+   "replay": 0
   },
   "hr_world_boss_marks": {
    "class": "seeded",

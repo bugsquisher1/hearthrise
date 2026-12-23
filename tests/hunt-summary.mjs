@@ -1685,6 +1685,38 @@ async function runTests(M) {
     ok(IT.iron_boots && /^Iron boots reinforced .+\. They sit /.test(ID.iron_boots_reinforced || '') && /^An iron helm .+\. It /.test(ID.iron_helm_reinforced || ''), 'the reinforced Iron boots read ' + ID.iron_boots_reinforced);
   });
 
+  /* WB-1 THE WORLD BOSS'S HUNT (played 2026-12-23: his Hunt Report named no Event Points, and a hunt his leaving ended read "Left the hunt"): the
+     points are the server's (1796, the section's `last`), live and stored; an end the event made says so on every surface; a Leave stays a Leave */
+  await t('WB-1 a world boss hunt keeps its Event Points and says the event ended it', async () => {
+    const u = (f) => pathToFileURL(join(M.ROOT, f)).href;
+    const W = await import(u('src/shell/windows/hunt-summary.js')), PE = await import(u('src/shell/party-end-lines.js')), AH = await import(u('src/shell/after-hunt.js'));
+    const SID = '00000000-0000-4000-a000-00000000b055', HOME = '2026-10-18T10:00:30Z';
+    let v = 6, last = null;
+    const env = (ended, l) => { const e = endedEnv(++v); last = l === undefined ? last : l; if (last) e.world_boss = { live: true, marks: [], points: 0, last };
+      Object.assign(e.hunt.session, { id: SID, hunt: 'mill_pond', end_reason: ended ? 'left' : null }); if (!ended) { delete e.hunt.session.ended_at; e.hunt.session.phase = 'hunting'; }
+      return Object.assign(e, { hunt: Object.assign(e.hunt, { session_id: SID, hunt_id: 'mill_pond', ended }) }); };
+    const play = async (l) => { let next = null; const cs = sessionOn([], () => next); await cs._take(env(false, { session: SID, points: 300, home: null }), 'load');
+      const live = M.REC.liveSummaryOf(cs); next = env(true, l); await cs.load(); return { cs, live, card: () => M.REC.summariesOf(cs)[0], again: async (l2) => { next = env(true, l2); await cs.load(); } }; };
+    const gone = await play({ session: SID, points: 420, home: HOME });
+    eq([gone.live.points, gone.card().points, gone.card().reason], [300, 420, 'event_over'], 'the live report, the stored one, and what ended it');
+    const h = M.HS.huntOf(gone.cs);
+    eq([M.MD.endWords(gone.card().reason), PE.whyEnded(h), AH.endedAlone(h.endReason)], ['Event ended', 'Event ended', true], 'the summary, the alert, and an end nobody pressed');
+    eq(AH.afterHuntOf({ active_kind: 'idle' }, { ended: true, endedAtMs: 1000, endReason: h.endReason, huntId: 'mill_pond' }, 61000 * 60, null).next, null, 'no tip to pick a When the hunt ends choice, which the event\'s end does not start');
+    eq(W.resultOf(gone.card()).figs.map((f) => [f.key, f.value]).slice(-1), [['points', '+420']], 'its figure on the summary');
+    /* his room has one door, his panel's, so the card offers no Hunt again that only refuses */
+    eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt again');
+    /* a Leave pressed while he stands is a Leave */
+    const own = await play({ session: SID, points: 420, home: null });
+    eq([own.card().reason, own.card().points], ['left', 420], 'a pressed Leave');
+    /* the end read before his section caught up (an answer that carried the older one) is put right by the next */
+    const late = await play({ session: SID, points: 300, home: null });
+    await late.again({ session: SID, points: 420, home: HOME });
+    eq([late.card().points, late.card().reason], [420, 'event_over'], 'a late section');
+    /* another hunt has none, whatever his section still says of the last one */
+    const other = await play({ session: '00000000-0000-4000-a000-00000000ffff', points: 420, home: HOME });
+    eq([other.card().points, other.card().reason, W.resultOf(other.card()).figs.length], [null, 'left', 3], 'a hunt elsewhere');
+  });
+
   /* PT-1 (playtest 2026-12-01): the hunt's gain reads Profit (Balance read as the purse), from the text home, and the base XP row is short */
   await t('PT-1 the summary names the hunt gain Profit and keeps its labels in the text home', async () => {
     const W = await import(pathToFileURL(join(M.ROOT, 'src/render/player-text.js')).href);
@@ -1711,6 +1743,17 @@ async function load(base) {
 }
 
 const MUTANTS = [
+  /* WB-1: the event's end read as a Leave, a Leave read as the event's, the points off the live card, the stored one or the figures, a late section ignored */
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: 'b && b.sentHome ? EVENT_OVER : why', to: 'why' },
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: 'b && b.sentHome ?', to: 'b ?' },
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: ' || l.session !== session', to: '' },
+  { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: 'report: report || null, points: s.points,', to: 'report: report || null,' },
+  { test: 'WB-1', file: 'src/session/hunt-summaries.js', from: 'points: int(v.points) !== null && v.points >= 0 ? v.points : null,', to: 'points: null,' },
+  { test: 'WB-1', file: 'src/shell/windows/hunt-summary.js', from: "[{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]", to: '[]' },
+  { test: 'WB-1', file: 'src/hunt-view/summary-recorder.js', from: ' fillEvent(cs, s);', to: '' },
+  { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: '  if (summary.hunt === WORLD_BOSS.hunt) return null;\n', to: '' },
+  { test: 'WB-1', file: 'src/shell/after-hunt.js', from: ' || reason === EVENT_OVER', to: '' },
+  { test: 'WB-1', file: 'src/shell/after-hunt.js', from: "if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };", to: '' },
   /* a Very Rare back under Top loot, below the fold (played 2026-12-23) */
   { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "    + '<ul class=\"hsum-finds hsum-list\"></ul>'\n", to: '' },
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
@@ -1781,7 +1824,7 @@ const MUTANTS = [
   { test: 'S4', file: SUMMARIES, from: 'balanceH: num(v.balanceH), rawXpH: num(v.rawXpH),', to: 'balanceH: num(v.balanceH),' },
   { test: 'S4', file: MODEL, from: 'isObj(tl.xp) ? num(tl.xp.level) : num(tl.xp)', to: 'num(tl.xp)' },
   { test: 'S5', file: MODEL, from: "hunt: summary.hunt, preset: summary.preset, hours: summary.hoursLimit,", to: "hunt: summary.hunt, preset: 0, hours: summary.hoursLimit," },
-  { test: 'S6', file: MODEL, from: "return (forfeit === true && FORFEIT_WORDS[reason]) || END_WORDS[reason]", to: "return END_WORDS[reason]" },
+  { test: 'S6', file: MODEL, from: "return (forfeit === true && FORFEIT_WORDS[reason]) || endLabel(reason)", to: "return endLabel(reason)" },
   { test: 'S6', file: MODEL, from: "    forfeit: s.forfeit === true,\n", to: '' },
   { test: 'S6', file: SUMMARIES, from: "reason, forfeit: v.forfeit === true,", to: "reason," },
   { test: 'S8', file: MODEL, from: "  if (train && reason && !forfeit) return trainingEndWords({ reason, skill: train.skill });\n", to: '' },

@@ -1438,6 +1438,11 @@
         "bytes": 4236441,
         "on": "2026-12-23",
         "why": "training-words 0a229c185c: END_REASON_COPY gold_reserve end words, 3 bytes (joined with the party-order fix's raise)"
+      },
+      {
+        "bytes": 4236450,
+        "on": "2026-12-23",
+        "why": "the end words of a training session stopped at its Gold Reserve say it was kept"
       }
     ]
   }

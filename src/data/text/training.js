@@ -85,6 +85,9 @@ export const TRAINING_TEXT = Object.freeze({
   /* it trains alone, so the line is the way out, in the presses' own names (beta audit 2026-12-18: every company of four read only that it was off) */
   in_party: 'You can\'t train in a party. Open Social, go to Party and press Leave party.',
   short_gold: 'Not enough gold (need {fee}, have {purse})',
+  bad_hours: 'Duration must be {min} to {max} hours.',
+  bad_level: 'Target Level must be {min} to {max}.',
+  bad_reserve: 'Gold Reserve must be {min} to {max} gp.',
   low_level: 'Requires Level {need}',
   dummy_busy: 'Dummy in use by {who}',
 

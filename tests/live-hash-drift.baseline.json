@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 48330,
+  "replay_ms": 12937,
   "counts": {
     "tracked_names": 1539,
     "entries": 1336
@@ -14625,6 +14625,7 @@
         "1186-keep-going.sql",
         "1575-stamina-to-work.sql",
         "1795-party-stamina-to-work.sql",
+        "1801-world-boss-after.sql",
         "2027-04-24-bench-resume.sql",
         "2027-04-25-hunt-itinerary.sql"
       ],
@@ -14635,12 +14636,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b9c41bc6406e0d4723738c3f71ecdacb",
-        "norm_len": 8278,
+        "md5": "b60cad0cca0b20b410b30c27dfc5b0ee",
+        "norm_len": 9051,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1186-keep-going.sql, 1575-stamina-to-work.sql, 1795-party-stamina-to-work.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1795-party-stamina-to-work.sql."
+      "why": "STAGED for the v0.3.40 release by 1186-keep-going.sql, 1575-stamina-to-work.sql, 1795-party-stamina-to-work.sql, 1801-world-boss-after.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1801-world-boss-after.sql."
     },
     {
       "sig": "hr_hunt_risk_set(p_slot integer, p_risk text, p_idem uuid)",

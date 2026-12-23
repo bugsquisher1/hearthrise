@@ -42,7 +42,7 @@ export const TALLY_TEXT = Object.freeze({
   get_cache: 'Reward: {gold} and {pick}. Daily Cache: {cache}',
   cache_open: 'Daily Cache: Available',
   cache_claimed: 'Daily Cache: Claimed',
-  cache_why: 'Only the first cache task you finish each day pays its cache.',
+  cache_why: 'You can earn one cache a day, from the first cache task you finish. Opening it costs gold, and you choose one of the three items inside.',
   /* {items} the pieces two of her tasks pay (tally.js onceWords) */
   once: 'First Task Bonus: {items}',
   done_hunting: 'Complete. Collect in town.',
@@ -58,6 +58,9 @@ export const TALLY_TEXT = Object.freeze({
   keep_on: 'Repeat: On',
   keep_off: 'Repeat: Off',
   given_up: 'Abandoned {label}. Progress lost.',
+  /* the first press of Abandon on a finished task (played 2026-12-23: one press threw 5,100 gp away) */
+  drop_ask: 'This task is done. Abandon it and lose its reward of {gold} and {pick}?',
+  drop_ask_plain: 'This task is done. Abandon it and lose its reward?',
   taken: 'Taken: {counts}',
   taken_weight: 'Taken: {counts}. Reward: {weight} armor.',
 

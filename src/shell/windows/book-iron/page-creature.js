@@ -26,7 +26,7 @@ import { copyOf } from './inks.js';
 export const freq = (how) => t('book.how_' + how);
 const WEAPON_SIGN = Object.freeze({ sword: 'sword', hammer: 'hammer', ranged: 'ranged', magic: 'magic' });
 /* the drawing's height by the room the window has, and how little of the foot is worth filling with tracks */
-const DRAWING = Object.freeze({ short: 218, tall: 310 }), TRACKS_FROM = 74;
+const DRAWING = Object.freeze({ short: 218, tall: 310 }), TRACKS_FROM = 74, STUDY_FROM = 90;
 
 export function creaturePage(k, L, R, o) {
   const { rec, short } = o, c = k.lib.creatures.get(o.id), known = rec.known(c.id), rank = rec.rank(c.id), gilt = rank >= MASTERY.length;
@@ -47,7 +47,10 @@ export function creaturePage(k, L, R, o) {
   for (const cls of ['is-tight', 'is-tighter']) if (L.scrollHeight - L.clientHeight > 1) L.classList.add(cls);
   facts(k, R, c, short ? titles : []);
   drops(k, R, c, o);
-  R.append(studies(k, c, o, known, rank));
+  const drawn = studies(k, c, o, known, rank);
+  R.append(drawn);
+  /* the page ends on part of a study only when enough of it shows to be read as one; else above both, as two like boxes (window-fit.js rule 3) */
+  if (R.clientHeight - drawn.offsetTop < STUDY_FROM) for (const d of drawn.children) d.className = '';
   const last = /** @type {HTMLElement} */ (R.lastElementChild), end = last.offsetTop + last.offsetHeight, free = R.clientHeight - end;
   if (free > TRACKS_FROM) { const tr = tracks(k.doc, c.id, c.family, R.clientWidth - 60, 60, gilt); tr.style.top = end + Math.min(34, (free - 60) >> 1) + 'px'; R.append(tr); }
 }

@@ -3,7 +3,7 @@
 //
 // The account's own, kept by the server and read from its `presence` section (src/data/settings-iron.js `shown`), never from a pick held here. A
 // control stands where the server last put it: the press asks, and it moves with the answer's envelope. A refusal stands under the section.
-// Show Online Status is the other face of the Friends window's Appear Offline (../friends-iron.js), the same ask. Restore Defaults never touches
+// Show Online Status stands in the Friends window too (../friends-iron.js), under the same name with the same ask. Restore Defaults never touches
 // the three (KEEP).
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/setwin.js';

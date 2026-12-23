@@ -133,7 +133,7 @@ export const YARD = {
   last_hours: '{skill}, Duração Atingida',
   last_max: '{skill}, Limite de {hours} h Atingido',
   last_target_level: '{skill}, Nível Desejado Atingido',
-  last_gold_reserve: '{skill}, Reserva de Ouro Atingida',
+  last_gold_reserve: '{skill}, parou na Reserva de Ouro',
   start: 'Começar o Treino',
   start_fee: 'Começar o Treino ({gold} gp)',
   stop: 'Parar o Treino',

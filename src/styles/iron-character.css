@@ -4,7 +4,7 @@
    only what the kit has none of. Every rule is under :root[data-ui="iron"]; presses stay in shell.css (tests/button-system.mjs).
    One unit: 1 art px = var(--m-ap). A socket is 22 of them, its gap 2; the hero stands at x4 (2 units an art px of its own).
    ════════════════════════════════════════════════════════════════════════ */
-:root[data-ui="iron"] .ic { --ic-step: calc(24 * var(--m-ap)); --ic-doll: calc(118 * var(--m-ap)); --ic-gap: calc(12 * var(--m-ap));
+:root[data-ui="iron"] .ic { --ic-step: calc(24 * var(--m-ap)); --ic-doll: calc(118 * var(--m-tp)); --ic-gap: calc(12 * var(--m-ap));
   display: flex; flex-direction: column; box-sizing: border-box; min-height: 0; gap: calc(4 * var(--m-ap)); font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .ic [hidden] { display: none; }
 :root[data-ui="iron"] .ic :is(.ic-a, .ic-b, .ic-c, .ic-d, .ic-faction > section) { min-width: 0; }
@@ -89,15 +89,15 @@
 :root[data-ui="iron"] .ic [data-slot="shield"] { --ic-c: 2.5; --ic-r: 5; }
 
 /* ── OVERVIEW and STATISTICS: columns of facts ── */
-:root[data-ui="iron"] .ic-over { display: grid; grid-template-columns: var(--ic-doll) calc(124 * var(--m-ap)) minmax(0, 1fr); column-gap: var(--ic-gap); }
+:root[data-ui="iron"] .ic-over { display: grid; grid-template-columns: var(--ic-doll) calc(124 * var(--m-tp)) minmax(0, 1fr); column-gap: var(--ic-gap); }
 :root[data-ui="iron"] .ic-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.25fr); column-gap: calc(14 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-lv { display: flex; justify-content: space-between; align-items: baseline; margin: calc(3 * var(--m-ap)) 0 var(--m-ap); font-size: var(--t-micro); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .ic-lv b { margin-left: var(--m-ap); font: 700 var(--t-h2)/1 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .ic-under { margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-mile > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .ic-skill { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(29 * var(--m-ap)) calc(13 * var(--m-ap)) minmax(0, 1fr); align-items: center; gap: calc(4 * var(--m-ap)); height: calc(14.5 * var(--m-ap));
+:root[data-ui="iron"] .ic-skill { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(29 * var(--m-tp)) calc(13 * var(--m-tp)) minmax(0, 1fr); align-items: center; gap: calc(4 * var(--m-ap)); height: calc(14.5 * var(--m-ap));
   color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"]:not(:lang(en)) .ic-skill { grid-template-columns: calc(16 * var(--m-ap)) calc(38 * var(--m-ap)) calc(12 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .ic-skill { grid-template-columns: calc(16 * var(--m-ap)) calc(38 * var(--m-tp)) calc(12 * var(--m-tp)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"]:not(:lang(en)) .ic-skill > span { font-size: var(--t-small); line-height: 1; }
 :root[data-ui="iron"] .ic-skill > b { text-align: right; color: var(--k-value); }
 :root[data-ui="iron"] .ic-skill > i { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
@@ -123,10 +123,10 @@
 :root[data-ui="iron"] .ic-d:empty { display: none; }
 :root[data-ui="iron"] .ic-skills { margin-top: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-skills > .ik-sec { margin-top: 0; }
-:root[data-ui="iron"] .ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(82 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-tp)) calc(82 * var(--m-tp)) minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-doll { height: calc(107 * var(--m-ap)); }
 /* a longer language's combat skills keep their head on one line: the column takes from the fourth, which has room (play-through fin2 3) */
-:root[data-ui="iron"]:not(:lang(en)) .ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(96 * var(--m-ap)) minmax(0, 1fr); }
+:root[data-ui="iron"]:not(:lang(en)) .ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-tp)) calc(96 * var(--m-tp)) minmax(0, 1fr); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over :is(.ic-niche, .ic-title, .ic-next) { display: none; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-hero { left: calc(38 * var(--m-ap)); top: calc(1 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ik-pedestal { left: calc(37 * var(--m-ap)); top: calc(35 * var(--m-ap)); width: calc(44 * var(--m-ap)); height: calc(15 * var(--m-ap)); background-size: 100% 100%; }
@@ -155,7 +155,7 @@
 :root[data-ui="iron"] .ic[data-form="short"] .ic-turn > span { display: none; }
 
 /* ── OUTFIT: the look tried on, the wardrobe, its facts and dyes ── */
-:root[data-ui="iron"] .ic-outfit { display: grid; grid-template-columns: var(--ic-doll) minmax(0, 1fr) calc(118 * var(--m-ap)); column-gap: var(--ic-gap); height: 100%; }
+:root[data-ui="iron"] .ic-outfit { display: grid; grid-template-columns: var(--ic-doll) minmax(0, 1fr) calc(118 * var(--m-tp)); column-gap: var(--ic-gap); height: 100%; }
 :root[data-ui="iron"] .ic-outfit > * { min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
 :root[data-ui="iron"] .ic-outfit > .ic-b { display: flex; flex-direction: column; overflow: hidden; }
 :root[data-ui="iron"] .ic-outfit .ic-doll { height: calc(126 * var(--m-ap)); }
@@ -209,7 +209,7 @@
 :root[data-ui="iron"] .ic-two { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 :root[data-ui="iron"] .ic-two > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-ink); }
 :root[data-ui="iron"] .ic-two > small { font: 500 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; }
-:root[data-ui="iron"] .ic-title-row { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(94 * var(--m-ap)) minmax(0, 1fr) calc(48 * var(--m-ap)) calc(70 * var(--m-ap)); align-items: center; gap: calc(6 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-title-row { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(94 * var(--m-tp)) minmax(0, 1fr) calc(48 * var(--m-tp)) calc(70 * var(--m-tp)); align-items: center; gap: calc(6 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.ic-titles, .ic-deaths) > .ik-panel + .ik-panel { margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-title-row > b { text-align: right; white-space: nowrap; color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .ic-title-row > b.ik-gold { color: var(--k-gold); }
@@ -236,7 +236,7 @@
 :root[data-ui="iron"] .ic-side > b { color: var(--k-value); }
 :root[data-ui="iron"] .ic-reward { display: grid; grid-template-columns: calc(16 * var(--m-ap)) minmax(0, 1fr) auto; align-items: center; column-gap: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-reward.is-sub > .hw-ico { filter: grayscale(.5) brightness(.7); }
-:root[data-ui="iron"] :is(.ic-death-head, .ic-death) { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr calc(55 * var(--m-ap)) calc(12 * var(--m-ap)); align-items: baseline; column-gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.ic-death-head, .ic-death) { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr calc(55 * var(--m-tp)) calc(12 * var(--m-ap)); align-items: baseline; column-gap: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-death-head { padding: 0 calc(7 * var(--m-ap)) var(--m-ap); }
 :root[data-ui="iron"] :is(.ic-death-head, .ic-death) > :nth-child(4) { text-align: right; }
 :root[data-ui="iron"] .ic-death { width: 100%; padding: 0 calc(3 * var(--m-ap)); background: none; border: 0; cursor: pointer; text-align: left; font: 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }

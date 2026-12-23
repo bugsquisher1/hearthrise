@@ -9,7 +9,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/yard.js';
 import { IK } from '../../render/iron-kit.js';
-import { attr, cls, markup, prop, text } from '../../render/paint.js';
+import { attr, cls, markup, prop, style, text } from '../../render/paint.js';
+import { wholePx } from '../../render/device-px.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml } from '../widgets/bits.js';
@@ -23,12 +24,12 @@ import { stoppingWords, skillPicked, wherePicked } from './training.js';
 import { trainingView, stopOf, trainedMs, viewOf } from './training-iron/plan.js';
 import { at, pctWords, span, tipHtml, tipOn } from './training-iron/parts.js';
 import { still } from './town-iron/strip.js';
-import { along, paintStick } from './training-iron/stick.js';
+import { along, paintStick, HIGH } from './training-iron/stick.js';
 import { itemsHtml, useTip } from './training-iron/items.js';
 import { aheadHtml, hoursPart, stopsHtml } from './training-iron/results.js';
 
 /* the stick, in art px: the left column's width at two screen px each */
-const STICK_W = 194;
+const STICK = 388;   // CSS px wide, of whole art px
 const FLAME_MS = 140;
 const TIPS = new WeakMap();   // a window's root -> what each thing in it says under the pointer
 const SKILL_TIPS = Object.freeze({ melee: 'yard.tip_melee', ranged: 'yard.tip_ranged', magic: 'yard.tip_magic', defense: 'yard.tip_defense' });
@@ -95,8 +96,10 @@ function patchStick(root, p, tips) {
   prop(box, 'hidden', !f);
   if (!f) return;
   const a = f.now, reach = !f.reach || f.reach.level > a.level ? 1 : f.reach.pct, pays = reach > a.pct || reach === 1, stops = reach < 1 && pays;
-  paintStick(box.querySelector('canvas'), STICK_W, { reach, done: a.pct, pin: stops, frame: !p.run ? null : calm ? 0 : Math.floor(p.now / FLAME_MS) });
-  const left = (v) => 'left:' + along(STICK_W, v) * 2 + 'px', close = stops && reach - a.pct < 0.42, broke = f.reachEnd.includes('gold');
+  const ap = wholePx(root.ownerDocument.defaultView, 2), w = Math.floor(STICK / ap), stick = box.querySelector('canvas');
+  style(stick, 'width', w * ap + 'px'); style(stick, 'height', HIGH * ap + 'px');
+  paintStick(stick, w, { reach, done: a.pct, pin: stops, frame: !p.run ? null : calm ? 0 : Math.floor(p.now / FLAME_MS) });
+  const left = (v) => 'left:' + along(w, v) * ap + 'px', close = stops && reach - a.pct < 0.42, broke = f.reachEnd.includes('gold');
   const next = f.nextMs === null ? '' : t('yard.skill_level_in', { skill: skillWord(p.skill), level: a.level + 1, time: span(f.nextMs) });
   markup(root.querySelector('[data-part="stick"]'), '<span class="is-up' + (a.pct > 0.9 ? ' is-r' : a.pct < 0.06 ? ' is-l' : '') + '" style="' + left(a.pct) + '"><b>' + esc(pctWords(a)) + '</b></span>'
     + (stops ? '<span class="is-up' + (broke ? ' is-out' : ' is-end') + (close ? ' is-l' : reach > 0.8 ? ' is-r' : '') + '" style="' + (close ? left(Math.min(reach, 0.6)) : left(reach)) + '">' + esc(t(broke ? 'yard.gold_out' : 'yard.ends')) + '</span>' : '')

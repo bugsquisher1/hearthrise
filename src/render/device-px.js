@@ -30,6 +30,9 @@ export function sizeNow(win) { const f = frameOf(win); return (f && Number(f.sty
    change never comes. */
 let watching = null;
 
+/** The most whole device px no more than `px` CSS px, in CSS px: one art px of a canvas meant to be shown at `px` (--art-px is the same sum for 2). */
+export const wholePx = (win, px) => { const r = win.devicePixelRatio > 0 ? win.devicePixelRatio : 1; return Math.max(1, Math.floor(px * r + 1e-6)) / r; };
+
 /** Write --dpr on `win`'s <html> now and again whenever the screen's scale changes, for the page's life. */
 export function mountDevicePx(win) {
   const root = win.document.documentElement;

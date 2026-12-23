@@ -147,7 +147,7 @@ export const YARD_TEXT = Object.freeze({
   last_hours: '{skill}, Duration Reached',
   last_max: '{skill}, {hours}h Limit Reached',
   last_target_level: '{skill}, Target Level Reached',
-  last_gold_reserve: '{skill}, Gold Reserve Reached',
+  last_gold_reserve: '{skill}, Stopped at Gold Reserve',
   start: 'Start Training',
   start_fee: 'Start Training ({gold} gp)',
   stop: 'Stop Training',

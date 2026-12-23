@@ -666,7 +666,7 @@ export const REASONS = Object.freeze({
     { cond: "st.pending || r.own || r.status === 'closed'", words: "t('moderation.own')", where: 'Open hero and Close on a report: the line above them says the GM is part of it, or the report\'s note line reads Closed: with its note' },
   ],
   'src/shell/windows/friends-iron.js': [
-    { cond: 'st.pending || !p', words: "t(p ? 'clan.quiet_hint' : 'clan.quiet_wait')", where: 'Hide from Player Lists: its title reads "Waiting for the server." until the server\'s presence section has come' },
+    { cond: 'st.pending || !p', words: "t(p ? 'crew.show_online_h' : 'clan.quiet_wait')", where: 'Show Online Status: its title reads "Waiting for the server." until the server\'s presence section has come' },
   ],
   'src/shell/windows/friends.js': [
     { cond: '!e || !!e.off', words: 'e.label', where: 'an off entry reads its reason as its label' },

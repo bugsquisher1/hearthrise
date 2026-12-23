@@ -23,7 +23,7 @@ import { openBoard } from './notices.js';
 import { soundButton } from './sound.js';
 import { heroesScreen } from './select.js';
 import { createScreen } from './create.js';
-import { node, link, messageHtml, headHtml, WAIT } from './parts.js';
+import { node, link, messageHtml, headHtml, standAt, WAIT } from './parts.js';
 
 /* four heroes warm themselves at the fire of the sign-in screens: a priest, a knight, a berserker, a traveler; two in their own colors */
 const WATCH = Object.freeze([['outfit_dawnward', 742, 707, null], ['outfit_knight', 777, 701, [6, 13, 13, 0]], ['outfit_berserker', 824, 701, [13, 5, 3, 0]], ['outfit_sweeps_coat', 860, 707, null]]);
@@ -42,14 +42,14 @@ export function createEntry(win) {
   function placeBoard(s) {
     const [x, y] = s.scene.at(BOARD.x, BOARD.y), z = s.zoom();
     if (!board || !board.isConnected) {
-      board = node(doc, '<div class="id-boardspot"><button type="button" aria-label="' + t('entry.board') + '"></button><span hidden></span></div>');
+      board = node(doc, '<div class="id-boardspot"><button type="button" class="id-mark" aria-label="' + t('entry.board') + '"></button><span hidden></span></div>');
       const press = /** @type {HTMLElement} */ (board.firstChild), over = (v) => () => s.scene.set({ board: v });
       for (const [ev, v] of /** @type {[string, boolean][]} */ ([['mouseenter', true], ['focus', true], ['mouseleave', false], ['blur', false]])) press.addEventListener(ev, over(v));
       press.addEventListener('click', () => openBoard(stage, servers ? servers.now() : { kind: '', left: '' }));
       s.tip(press, () => IK.tip({ name: t('entry.board'), sub: t('entry.board_tip') }));
       s.hits.appendChild(board);
     }
-    board.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + BOARD.w * z + 'px;height:' + BOARD.h * z + 'px';
+    standAt(board, { left: x, top: y, width: BOARD.w * z, height: BOARD.h * z });
     sayServers();
   }
   function sayServers() {
@@ -59,7 +59,7 @@ export function createEntry(win) {
     if (board) { const s = /** @type {HTMLElement} */ (board.lastChild); s.hidden = w.kind !== 'soon' && w.kind !== 'off'; s.textContent = w.kind === 'soon' ? t('entry.maintenance') : w.words; }
   }
   const door = (screen) => Object.assign({ door: true, width: 430,
-    figures: () => stage.scene.stand(WATCH.map(([id, x, y, dyes]) => ({ id, x, y, dir: 'n', dyes: dyes ? dyes.map((d) => colorOf(doc, d)) : null }))),
+    figures: () => stage.scene.stand(/** @type {any[][]} */ (WATCH).map(([id, x, y, dyes]) => ({ id, x, y, dir: 'n', dyes: dyes ? dyes.map((d) => colorOf(doc, d)) : null }))),
     place: placeBoard }, screen);
 
   return {

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "d89590cbc17d3991",
+ "authored": "80807b70ea890d96",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 924,
-  "typed": 39216,
+  "typed": 39217,
   "files": 369,
   "lever": 343,
   "notLever": 581,
@@ -368,13 +368,13 @@
      "tests/accrual-engine.mjs",
      "tests/balance-sheet.mjs",
      "tests/basic-attack-interval.mjs",
+     "tests/combat-training.mjs",
      "tests/core-purity.mjs",
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs",
-     "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-core/monster-spells.mjs"
+     "tests/hunt-core/monster-formula.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -2239,13 +2239,13 @@
      "tests/accrual-engine.mjs",
      "tests/balance-sheet.mjs",
      "tests/basic-attack-interval.mjs",
+     "tests/combat-training.mjs",
      "tests/core-purity.mjs",
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs",
-     "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-core/monster-spells.mjs"
+     "tests/hunt-core/monster-formula.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -4675,13 +4675,13 @@
      "tests/accrual-engine.mjs",
      "tests/balance-sheet.mjs",
      "tests/basic-attack-interval.mjs",
+     "tests/combat-training.mjs",
      "tests/core-purity.mjs",
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs",
-     "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-core/monster-spells.mjs"
+     "tests/hunt-core/monster-formula.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5960,11 +5960,11 @@
      "tests/balance-sheet.mjs",
      "tests/basic-attack-interval.mjs",
      "tests/character-sheet-core.mjs",
+     "tests/combat-training.mjs",
      "tests/core-purity.mjs",
-     "tests/ground-boss.mjs",
-     "tests/hearthfind-boss-rate.mjs"
+     "tests/ground-boss.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6294,13 +6294,13 @@
      "tests/accrual-engine.mjs",
      "tests/balance-sheet.mjs",
      "tests/basic-attack-interval.mjs",
+     "tests/combat-training.mjs",
      "tests/core-purity.mjs",
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs",
-     "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-core/monster-spells.mjs"
+     "tests/hunt-core/monster-formula.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11598,7 +11598,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 91,
+    "mentionCount": 92,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12147,7 +12147,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 74,
+    "mentionCount": 75,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12216,7 +12216,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 64,
+    "mentionCount": 65,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14877,13 +14877,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 126,
+     "line": 127,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 283,
+     "line": 284,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }
@@ -14999,7 +14999,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 61,
+     "line": 62,
      "text": "export const BASIC_EFFECT_SHARE = 0.75;",
      "binding": "BASIC_EFFECT_SHARE"
     }
@@ -15062,7 +15062,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 119,
+     "line": 120,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
      "binding": "AMMO_SHEAF"
     }
@@ -15790,7 +15790,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 91,
+    "mentionCount": 92,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16744,7 +16744,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 68,
+     "line": 69,
      "text": "export const BASIC_AMMO_PREMIUM = 0.5;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -16807,7 +16807,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 73,
+     "line": 74,
      "text": "export const CHARGE_SHEAF = 2;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -18233,24 +18233,30 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 55,
+     "line": 62,
      "text": "xpPerHour: 36000,",
      "binding": "TRAINING_RULES"
     },
     {
      "file": "src/data/training.js",
-     "line": 47,
+     "line": 54,
      "text": "const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });",
      "binding": "FEE_HOURS_PM"
     },
     {
      "file": "src/data/training.js",
-     "line": 171,
+     "line": 183,
      "text": "export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });",
      "binding": "TRAINING_RATE_PM"
+    },
+    {
+     "file": "src/data/training.js",
+     "line": 83,
+     "text": "stopHoursMax: 168,",
+     "binding": "TRAINING_RULES"
     }
    ],
-   "definition": "36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
+   "definition": "36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, no longest session (a time limit a player sets is at most 168 h, stopHoursMax); the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
    "range": "whole. SQL twins hr_training_rules, hr_training_grounds.xp_per_hour (1200), hr_training_fee",
    "touches": "skills of idle heroes; a gold sink",
    "outcomes": [],
@@ -18276,9 +18282,10 @@
     ],
     "mentions": [
      "tests/balance-guard.mjs",
-     "tests/combat-training.mjs"
+     "tests/combat-training.mjs",
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "asserted"
    },
    "perturb": {
@@ -18319,7 +18326,7 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 112,
+     "line": 124,
      "text": "boostPermille: 2000,",
      "binding": "TRAINING_GEAR"
     }
@@ -23113,8 +23120,8 @@
    "keys": [
     "hourMs",
     "hpFloorPm",
-    "maxHours",
     "minLevel",
+    "stopHoursMax",
     "xpPerHour"
    ],
    "typed": 5,

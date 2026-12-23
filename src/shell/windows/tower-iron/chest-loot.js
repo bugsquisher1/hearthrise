@@ -55,7 +55,7 @@ const boostWord = (r, k) => { const used = [...new Set(r.opens.map((o) => o.stok
 export function lootHtml(m, r) {
   const { k } = m, plays = playsOf(r, k), n = plays.length, finds = plays.flatMap((p) => p.finds), best = finds.find((f) => f.rare) || finds[0], found = plays.some((p) => p.found);
   const scene = '<div class="ic-scene is-open" data-metal="' + esc(r.metal) + '" aria-hidden="true"><i class="ic-fire"></i><i class="ic-lid"></i>' + (best ? '<i class="ic-column"></i><img src="' + esc(icon(best.id)) + '" alt="" width="64" height="64">' : '') + '</div>';
-  const none = '<p class="ic-note">' + esc(t('hearthchest.warm_now', { x: mult(m.warmPm), pct: pct(chancePpm(k, m.dry, { n: 0, pm: 1000, cost: 0 })) })) + '</p>';
+  const none = '<p class="ic-note">' + esc(t('hearthchest.warm_now', { x: mult(m.warmPm), pct: pct(chancePpm(k, m.dry, boostRow(k, 0))) })) + '</p>';
   const list = finds.length ? '<div class="ic-finds">' + finds.map((f) => '<div class="ik-panel ic-got">' + sock(f.id, f.tip, f.rare ? 'legendary' : gemOf(f.id), f.name) + '<div><b>' + esc(f.name) + '</b><span>' + esc([f.kind, f.does].filter(Boolean).join(', ')) + '</span>'
     + (f.need > 1 ? '<span>' + esc(t('hearthchest.required', { n: f.need })) + '</span>' : '') + '</div></div>').join('') + '</div>' : '';
   const log = plays.map((p, i) => IK.row(n > 1 ? t('hearthchest.log', { i: i + 1, pct: pct(p.ppm) }) : t('hearthchest.log_one', { pct: pct(p.ppm) }), p.found ? itemName(p.found) : t('hearthchest.not_found'), { tone: p.found ? 'gold' : null, attrs: { tabindex: '0', 'data-ic-tip': 'log:' + warmthWords(!!p.found, p.to) } })).join('');
@@ -80,7 +80,7 @@ export function saysOf(p, k, kind) {
   const f = p.finds[0];
   if (!f) {
     /* the next chest with no Cinders added, the page's own number: the boost just used may not be affordable again (review T94) */
-    const b = { n: 0, pm: 1000, cost: 0 };
+    const b = k && boostRow(k, 0);
     return { cold: true, small: t('hearthchest.none_' + kind), big: t('hearthchest.warm_to', { x: mult(warmthPm(p.to)) }), under: k ? t('hearthchest.next_chance', { pct: pct(chancePpm(k, p.to, b)) }) : '' };
   }
   const more = p.finds.length > 1 ? t('hearthchest.also', { name: p.finds[1].name }) : '';

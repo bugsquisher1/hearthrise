@@ -452,3 +452,4 @@
 {"id":"00550d97","on":"2026-12-23","move":{"town":{"gzipBytes":119}},"why":"A Got It on Next Steps is remembered for the account and a hall work comes last: the repeating house tip (tens of bytes, the set stood 1 byte under)"}
 {"id":"0990493e","on":"2026-12-23","move":{"town":{"gzipBytes":223}},"why":"Quickthorn Maze and Greenfire Smelter open (S-241b): their ten Slayer titles, two caches and Hunts rows, with their Portuguese and Polish"}
 {"id":"20669e4b","on":"2026-12-23","move":{"town":{"gzipBytes":103}},"why":"Chat, whispers and a hero's live frames join again after a tab slept (supabase-bootstrap.js, on the sign-in path: it must be on the client before any topic joins)"}
+{"id":"12844a44","on":"2026-12-23","move":{"town":{"gzipBytes":354}},"why":"Sell Spare Gear now counts how many copies of each piece the heroes have a use for (loot-for.js keepsOf), read on the Hunt Report at boot"}

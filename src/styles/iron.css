@@ -162,19 +162,29 @@
 :root[data-ui="iron"] .hp-rule-picks { display: flex; }
 :root[data-ui="iron"] .hp-rule-picks > .hh-seg { flex: 1 1 auto; padding: 0 calc(2 * var(--m-ap)); white-space: nowrap; }
 
-/* ── THE COACH'S CARD (launcher-coach.js) wears the same plate: its title in small caps, its words in the reading face, its press an iron button ── */
-:root[data-ui="iron"] .hs-pointer { background: url('../../assets/ui/iron/charcoal.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) repeat, var(--m-body);
-  border: calc(5 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/steel-plate.png') 5 / calc(5 * var(--m-ap)) repeat;
-  box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-torch-0); color: var(--m-bone-0); font: 500 var(--t-small)/1.35 var(--f-ui); }
-:root[data-ui="iron"] .hs-pointer > b { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
-:root[data-ui="iron"] .hs-pointer .hs-coach-text { color: var(--m-bone-0); }
+/* ── THE COACH'S CARD (launcher-coach.js) is the kit's plaque with an ember at its left edge: its title in small caps, its words in the reading face,
+   its press the kit's button ── */
+:root[data-ui="iron"] .hs-pointer { background: none; border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+  box-shadow: none; color: var(--k-ink); font: 500 var(--t-small)/1.35 var(--f-ui); }
+:root[data-ui="iron"] .hs-pointer::after { content: ''; position: absolute; left: calc(-1 * var(--m-ap)); top: 0; bottom: 0; width: var(--m-ap); background: var(--k-ember-3); pointer-events: none; }
+:root[data-ui="iron"] .hs-pointer::before { border-bottom-color: var(--k-bronze); }
+:root[data-ui="iron"] .hs-pointer > b { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; color: var(--k-head); }
+:root[data-ui="iron"] .hs-pointer .hs-coach-text { color: var(--k-ink); }
 /* one way to close an open card (play-test P2-7): Got It, and the dash folds it; the cross is the folded tab's alone (the switch off keeps it open too) */
 :root[data-ui="iron"] .hs-pointer.has-close:not(.is-min) { padding-right: 34px; }
 :root[data-ui="iron"] .hs-pointer.has-close:not(.is-min) > .hs-coach-min { right: 2px; }
 :root[data-ui="iron"] .hs-pointer:not(.is-min) > .hs-coach-close { display: none; }
-:root[data-ui="iron"] .hs-pointer :is(.hs-coach-off, .hs-coach-more) { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hs-pointer .hs-coach-got { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; border-radius: 0;
-  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; box-shadow: 0 var(--m-ap) 0 var(--m-void); }
+:root[data-ui="iron"] .hs-pointer :is(.hs-coach-off, .hs-coach-more) { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .hs-pointer :is(.hs-coach-off, .hs-coach-more):hover { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .hs-pointer .hs-coach-got { font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .06em; color: var(--k-btn); background: none; border-radius: 0;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/btn.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
+:root[data-ui="iron"] .hs-pointer .hs-coach-got:hover { color: var(--k-btn-hover); border-image-source: url('../../assets/ui/iron/kit/btn-hover.png'); }
+:root[data-ui="iron"] .hs-pointer .hs-coach-got:active { color: var(--k-btn-down); border-image-source: url('../../assets/ui/iron/kit/btn-down.png'); }
+:root[data-ui="iron"] .hs-pointer .hs-coach-tab { font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+/* inside a window it is one low line, so the window keeps its own room */
+:root[data-ui="iron"] .hs-win-coach > .hs-pointer { margin: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)) 0; box-shadow: none; }
+:root[data-ui="iron"] .hs-win-coach > .hs-pointer.is-line { border-width: calc(3 * var(--m-ap)); border-image-width: calc(4 * var(--m-ap)); padding-left: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-win-coach > .hs-pointer.is-line > .hs-coach-min { top: -2px; }
 
 
 /* ── THE ANALYZER'S LISTS (critic 2026-12-21 P2-10: "Cooked Shrimp (o…", and the top row sliced under the tabs once sections were open): a row is
@@ -239,6 +249,7 @@
 :root[data-ui="iron"] .m-socket>img {width:calc(32*var(--m-ap));height:calc(32*var(--m-ap));image-rendering:pixelated}
 :root[data-ui="iron"] .m-socket.r-uncommon {border-image-source:url('../../assets/ui/iron/socket-uncommon.png')}
 :root[data-ui="iron"] .m-socket.r-rare {border-image-source:url('../../assets/ui/iron/socket-rare.png')}
+:root[data-ui="iron"] .m-socket.r-epic {border-image-source:url('../../assets/ui/iron/socket-epic.png')}
 :root[data-ui="iron"] .m-socket.r-legendary {border-image-source:url('../../assets/ui/iron/socket-legendary.png')}
 :root[data-ui="iron"] .m-socket.r-mythic {border-image-source:url('../../assets/ui/iron/socket-mythic.png')}
 :root[data-ui="iron"] .m-socket.r-unique {border-image-source:url('../../assets/ui/iron/socket-unique.png')}
@@ -332,6 +343,13 @@
   color: var(--k-ink); image-rendering: pixelated;
 }
 :root[data-ui="iron"] .hs-win { padding: calc(11 * var(--m-ap)) calc(4 * var(--m-ap)) calc(10 * var(--m-ap)); }
+/* A WINDOW WHOSE CODE IS ON ITS WAY (window-door.js) stands at the size it will have, its line in the middle, and only after a third of a second: it
+   is fetched behind the town (renderers.js warmWindows), so the line is for a slow connection alone */
+:root[data-ui="iron"] .hs-win:has(> .hs-win-body > :is([data-hs-door], [data-farm-door]:not([data-farm-built]), [data-rd-door]:not([data-rd-built]), [data-wk-door]:not([data-wk-built]))) { animation: ik-wait .3s step-end; }
+:root[data-ui="iron"] .hs-win:is([data-hs-win="character"], [data-hs-win="storage"], [data-hs-win="hunt-party"], [data-hs-win="friends"], [data-hs-win="clan"], [data-hs-win="honor"], [data-hs-win="characters"]):has(> .hs-win-body > [data-hs-door]) { height: 690px; }
+:root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="shop"], [data-hs-win="market"], [data-hs-win="havora"], [data-hs-win="house"], [data-hs-win="farm"], [data-hs-win="talents"], [data-hs-win="wiki"]):has(> .hs-win-body > :is([data-hs-door], [data-farm-door]:not([data-farm-built]), [data-rd-door]:not([data-rd-built]), [data-wk-door]:not([data-wk-built]))) { height: 840px; }
+:root[data-ui="iron"] .hs-win-body > [data-hs-door] { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: var(--t-small); pointer-events: none; }
+@keyframes ik-wait { from { visibility: hidden; } }
 :root[data-ui="iron"] .ik-win { position: relative; isolation: isolate; padding: calc(16 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.hs-win, .ik-win)::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--k-body); }
 :root[data-ui="iron"] .hs-win::before { opacity: var(--panel-alpha); }
@@ -696,7 +714,8 @@
 :root[data-ui="iron"] .hw-tip.is-label { width: max-content; columns: auto; padding: calc(1 * var(--m-ap)) calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-tip.is-label > .hw-tip-name { margin: 0; }
 :root[data-ui="iron"] .hw-tip-name { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-ink); }
-:root[data-ui="iron"] .hw-tip-name.is-rare, :root[data-ui="iron"] .hw-tip-name.is-very_rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .hw-tip-name.is-rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .hw-tip-name.is-very_rare { color: var(--rar-epic); }
 :root[data-ui="iron"] .hw-tip-name.is-signature { color: var(--rar-unique); }
 :root[data-ui="iron"] .hw-tip-kind { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .hw-tip-flavour { font: 400 var(--t-body)/1.4 var(--f-ui); font-style: italic; color: var(--m-stone-4); margin-top: calc(2 * var(--m-ap)); }
@@ -936,14 +955,12 @@
 /* ...the hunt's figures, then Town Tasks, in the first view at 1366x768; Hunt History closes the column (hunt-summary-iron.js moves it in) */
 :root[data-ui="iron"] .rr-left > .hsum-head { order: 0; }
 :root[data-ui="iron"] .rr-left > .hsum-reason { order: 1; }
-:root[data-ui="iron"] .rr-left > .hsum-town { order: 7; }
 :root[data-ui="iron"] .rr-left > .ir-res-head { order: 4; }
 :root[data-ui="iron"] .rr-left > .hres { order: 5; }
 :root[data-ui="iron"] .rr-left > .hsum-party { order: 6; }
 :root[data-ui="iron"] .rr-left > :is(.hsum-h-past, .hsum-past) { order: 98; }
 :root[data-ui="iron"] .hsum-card > .hsum-foot { order: 99; }
 :root[data-ui="iron"] .hsum > :is(.hsum-h-past, .hsum-past) { order: 100; }
-:root[data-ui="iron"] .rr-left > .hsum-town .hw-ledger-head.is-on { margin-top: 4px; }
 /* four Levels gained stand two by two beside the find, so the moment stays short enough for Town Tasks to show under it */
 :root[data-ui="iron"] .ir-moment.is-both:has(.ir-lv:nth-child(3)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 :root[data-ui="iron"] .ir-moment.is-both .ir-lvs-l { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }

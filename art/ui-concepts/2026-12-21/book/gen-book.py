@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Rebuild the Book prototype's data line and its two picture sheets from the game's data and world art.
-Usage: python3 gen-book.py   (writes creatures.png, items.png and the BOOK / ATLAS lines of index.html)
+Usage: [HR_SRC=<checkout of the release being built>] python3 gen-book.py   (writes creatures.png, items.png and the BOOK / ATLAS lines of index.html)
 creatures.png holds, per creature, its idle frames facing front and four studies (side, back, attack, fallen), cropped to the body."""
 import os, json, re, subprocess
 from PIL import Image
-here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(os.path.join(here, '../../../..'))
+here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(os.environ.get('HR_SRC') or os.path.join(here, '../../../..'))
 data = json.loads(subprocess.check_output(['node', os.path.join(here, 'gen-book.mjs')]))
 DIRS = ['s', 'e', 'n', 'w', 'se', 'sw', 'ne', 'nw']; world = os.path.join(repo, 'art/world')
 def find(a):

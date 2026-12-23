@@ -12,7 +12,8 @@ import { heroSprite } from '../../../session/hero-look.js';
 import { lookColors } from '../../../data/outfits.js';
 import { outfitOf } from '../../../session/character-sections.js';
 import { nameOf } from '../../../session/item-sections.js';
-import { text, attr } from '../../../render/paint.js';
+import { attr } from '../../../render/paint.js';
+import { paintName } from '../../../render/name-fit.js';
 
 /* the art and masks this page has asked for (one ask per set of sprites; a failure is asked again on the next opening) */
 let ART = null, MASKS = null, gen = 0, artKey = null;
@@ -34,7 +35,7 @@ export function standHtml() {
 export function patchStand(root, cs, doc) {
   const stand = root.querySelector('.hw-stand');
   if (!stand || !cs) return;
-  text(stand.querySelector('.hw-stand-name'), nameOf(cs) || '');
+  paintName(stand.querySelector('.hw-stand-name'), nameOf(cs) || '', 10);
   const sprite = heroSprite(cs);
   wantArt(doc, sprite);
   const canvas = stand.querySelector('.hw-stand-fig');

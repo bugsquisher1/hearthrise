@@ -116,7 +116,7 @@ renderParty.patch = function patchParty(body, ctx) {
   if (sc.msgSeats !== seatsKey) { if (sc.msgSeats !== undefined && !sc.pending) sc.msg = ''; sc.msgSeats = seatsKey; }
   /* The tab the player picked (Your party only while in one); until then Your party while in one, else Invites. */
   const picked = sc.tab === 'party' && !mine && !host ? null : sc.tab;
-  if (host) { IRON.patch(host, () => renderParty.patch(body, ctx), (m) => m.patchIron(host, ctx, sc, picked || 'party')); return; }
+  if (host) { IRON.patch(host, () => renderParty.patch(body, ctx), (m) => m.patchIron(host, ctx, sc, picked || (inv.length && !mine ? 'invites' : 'party'))); return; }
   const tab = picked || (mine ? 'party' : 'invites');
   for (const b of root.querySelectorAll('.hw-tab')) {
     attr(b, 'aria-selected', String(b.getAttribute('data-tab') === tab));

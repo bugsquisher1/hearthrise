@@ -118,8 +118,6 @@ const SEC = '2026-10-29-party-security.sql';
 /* 1388-own-party-stays.sql restates hr_hunt_party_sweep last (an own party stays while its player is away): its mutants plant there. */
 const OWNSTAYS = '1388-own-party-stays.sql';
 const INV = '2026-10-30-party-invite-player.sql';
-const JOINW = '1238-party-join-with.sql'; /* restates hr_party_seat_own last */
-const CONTACT = '1684-invites-closed.sql'; /* restates hr_party_invite_core last (who the invited account lets invite it) */
 const TOWN = '2026-10-30-town-activity-yields.sql';
 /* 2026-10-28-hunt-enter-after-stamina.sql restates hr_hunt_enter_for between SEC and INV; TOWN pins its image. */
 const STAM = '2026-10-28-hunt-enter-after-stamina.sql';
@@ -1457,7 +1455,6 @@ const ARMS = {
 /* Each mutant: [find, replace] in the migration that defines the body the chain END runs, and the arm that
    must go red. Only the statement carrying the anchor runs (see plantedStatements). */
 const MUTANTS = [
-  /* The invite body that runs is 1684-invites-closed.sql's hr_party_invite_core: its mutants plant there. */
   { arm: 'PF-NUDGE', file: OWN, why: 'an invite reaches nobody\'s open screen',
     find: '    perform public.hr_party_nudge(new.to_user, new.to_slot);\n', repl: '    perform 1;\n' },
   /* 1116: the rule it took back, and a loop */
@@ -1500,11 +1497,11 @@ const MUTANTS = [
     find: "                      and cp.seen_at >  now() - interval '75 seconds'\n", repl: '' },
   { arm: 'PF-OWN-NUDGE', file: OWN, why: 'a nudge goes out with frames off',
     find: '    select c.frame_push into v_on from public.hr_tick_config c where c.id;\n    if not coalesce(v_on, false) then return; end if;\n', repl: '' },
-  { arm: 'PF-INVITE', file: CONTACT, why: 'the first invite needs a party made first',
+  { arm: 'PF-INVITE', fn: 'hr_party_invite_core', why: 'the first invite needs a party made first',
     find: '      v_pid := public.hr_party_open(p_uid, p_slot);\n    end if;\n    select * into v_p',
     repl: "      return jsonb_build_object('ok', false, 'error', 'no_party');\n    end if;\n    select * into v_p" },
-  /* hr_party_seat_own is restated last by 1238-party-join-with.sql (an own-only party gives its hero up in town), so its mutant plants there */
-  { arm: 'PF-OWN', file: JOINW, why: 'an own character is not seated',
+  /* 1707-party-closed-while-waiting.sql splices hr_party_seat_own, hr_party_invite_core and hr_hunt_party_leave last: their mutants plant in the live body */
+  { arm: 'PF-OWN', fn: 'hr_party_seat_own', why: 'an own character is not seated',
     find: '  perform public.hr_party_seat_into(v_pid, p_user, p_other);', repl: '  perform 1;' },
   /* Every refusal of hr_hunt_enter_for is hr_hunt_enter_check's since 2026-12-05-hunt-setup-per-ground.sql;
      hr_hunt_party_start judges each seat by hr_party_seat_ready since 2026-12-07-party-finder.sql; hr_party_seat_ready is restated
@@ -1526,7 +1523,7 @@ const MUTANTS = [
     repl: '  if false then' },
   { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'the start never writes the leader\'s ground',
     find: '    update public.hunt_parties set hunt_id = p_hunt where id = v_pid and hunt_id is distinct from p_hunt;', repl: '    perform 1;' },
-  /* QA pass 15 B: "Nobody went in. Corwenna is away." while Carry on had gone without her */
+  /* QA pass 15 B: "Hunt not started. Corwenna is away." while Carry on had gone without her */
   { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'an away seat holds the start back again (QA pass 15 B)',
     find: "      if v_why->>'error' = 'away' then", repl: '      if false then' },
   { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'the seat left in town is not named to the leader',
@@ -1581,7 +1578,7 @@ MUTANTS.push(
   { arm: 'PF-BLOCK', file: NOFINDER, why: 'an accept ignores a member’s block',
     find: "  if exists (select 1 from public.hunt_party_members m where m.party_id = p_party and m.user_id <> p_uid\n               and public.hr_social_blocked(p_uid, m.user_id)) then",
     repl: '  if false then' },
-  { arm: 'PF-BLOCK', file: CONTACT, why: 'an invite ignores a member’s block',
+  { arm: 'PF-BLOCK', fn: 'hr_party_invite_core', why: 'an invite ignores a member’s block',
     find: 'and m.user_id <> p_t_user and public.hr_social_blocked(p_t_user, m.user_id))) then', repl: 'and false)) then' },
   { arm: 'PF-RESTART', fn: 'hr_hunt_enter_for', why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
     find: '                                       density = null, refusals = 0, version = version + 1\n',
@@ -1621,7 +1618,7 @@ MUTANTS.push(
     find: "  perform public.hr_party_notice(v_t.user_id, v_t.slot, 'removed', v_uid, p_slot);\n", repl: '' },
   { arm: 'PF-NOTICE', file: TRUTH, why: 'a closed party tells no seat',
     find: "    perform public.hr_party_notice(v_m.user_id, v_m.slot, 'disbanded', v_uid, p_slot);\n", repl: '    perform 1;\n' },
-  { arm: 'PF-NOTICE', file: ALONE, why: 'a leaver tells no seat',
+  { arm: 'PF-NOTICE', fn: 'hr_hunt_party_leave', why: 'a leaver tells no seat',
     find: "    perform public.hr_party_notice(v_m.user_id, v_m.slot, 'left', v_uid, p_slot);\n", repl: '    perform 1;\n' },
   { arm: 'PF-NOTICE', fn: 'hr_hunt_party_sweep', why: 'a lost seat tells nobody',
     find: "        perform public.hr_party_notice(v_o.user_id, v_o.slot, 'dropped', v_m.user_id, v_slot);\n", repl: '        perform 1;\n' },
@@ -1697,9 +1694,9 @@ MUTANTS.push(
 
 /* A PARTY OF ONE WITH NOTHING TO WAIT FOR IS NO PARTY (2027-05-11-party-alone.sql, the full-game sweep's A9): each rule, dropped. */
 MUTANTS.push(
-  { arm: 'PF-ALONE', file: ALONE, why: '[A9] a leave leaves a party of one (the finding)',
+  { arm: 'PF-ALONE', fn: 'hr_hunt_party_leave', why: '[A9] a leave leaves a party of one (the finding)',
     find: '  if not public.hr_party_close_if_alone(v_pid, true, v_uid, p_slot) then\n', repl: '  if true then\n' },
-  { arm: 'PF-ALONE', file: ALONE, why: 'a leave pushes the seat it leaves alone twice (the seat that went, then its own)',
+  { arm: 'PF-ALONE', fn: 'hr_hunt_party_leave', why: 'a leave pushes the seat it leaves alone twice (the seat that went, then its own)',
     find: '  if not public.hr_party_close_if_alone(v_pid, true, v_uid, p_slot) then\n    delete from public.hunt_party_members where party_id = v_pid and user_id = v_uid and slot = p_slot;\n',
     repl: '  delete from public.hunt_party_members where party_id = v_pid and user_id = v_uid and slot = p_slot;\n  if not public.hr_party_close_if_alone(v_pid) then\n' },
   { arm: 'PF-ALONE', fn: 'hr_hunt_party_sweep', why: 'a lost seat pushes the seat it leaves alone twice (the drop, then the pass)',

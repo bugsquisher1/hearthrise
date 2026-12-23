@@ -310,7 +310,8 @@ async function pure(base) {
   const counted = [659, 690].map((purse) => {
     const h = at(10), cs = { ...h, read: (k) => (k === 'shop' ? { offers: ring } : k === 'state' ? { gold: purse } : k === 'name' ? 'Hollis' : h.read(k)) };
     const said = restHtml({ character: cs, peers: () => [cs], account: { characters: () => [cs] }, glyphs: {} }, { gold: purse, shop: { offers: ring } }, {}).pan.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    return /Upgrades for Sale (None affordable|None|\d+) /.exec(said)[1] + ', ' + /Copper Ring for Hollis (180 gp|Affordable)/.exec(said)[1];
+    const word = (rx) => (rx.exec(said) || [])[1] || 'nothing';
+    return word(/Upgrades for Sale (None affordable|None|\d+) /) + ', ' + word(/Copper Ring for Hollis (180 gp|Affordable)/);
   }).join(' | ');
   if (counted !== 'None affordable, 180 gp | 1, Affordable') fails.push('SH-10 a ring of 180 gp with 159 and 190 to spend reads ' + counted);
   /* pieces that trade one stat for another are the player's to choose, so no press names them: the line counts the arrows on the shelves, never

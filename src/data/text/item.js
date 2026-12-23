@@ -64,6 +64,14 @@ export const ITEM_TEXT = Object.freeze({
   tier: 'Tier {tier}',
   /* A plain crafted jewel's card (src/shell/windows/item-tip.js): the perks a gem set in it at its bench can add (post-140 audit C11). */
   perks_possible: 'Possible perks',
+  /* a perk's rows, under its name (src/shell/perk-rows.js) */
+  perk_per_ability: 'Chance per Ability',
+  perk_power: 'Damage, Healing and Shields',
+  perk_per_attack: 'Chance per Basic Attack',
+  perk_targets: 'Extra Targets',
+  perk_misses: 'Basic Attack Miss Chance',
+  perk_mana_kill: 'Mana per Kill',
+  perk_of_mana: '{pct} of Max Mana',
   kind_drink: 'Drink that restores {mana} mana',
   kind_rune: 'Rune',
   kind_whetstone: 'Whetstone',

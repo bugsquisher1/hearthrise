@@ -18,15 +18,15 @@ export const WIKI_TEXT = Object.freeze({
   none: 'No results for "{query}"',
 
   /* A skill's page. */
-  trained_by: 'Trained by',
-  good_for: 'Good for',
+  trained_by: 'Trained By',
+  good_for: 'Improves',
   top_level: 'Highest Level',
   no_cap: 'No cap',
   xp_head: 'XP to reach',
   xp_level: 'Level {level}',
   level_name: 'Level',
-  level_trains: 'Killing monsters, and nothing else',
-  level_feeds: 'More health each Level, and you can handle harder hunting grounds',
+  level_trains: 'Killing monsters',
+  level_feeds: 'Health, talent points and access to better equipment',
 
   /* A ground's page. */
   band: 'Levels {lo}–{hi}',

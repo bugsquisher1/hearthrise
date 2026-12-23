@@ -56,7 +56,7 @@ const PATCH_DIR = 'tools/balance-program/patches';
 /* the files a matrix patch can edit: the fixture's plant (src/core, src/data, src/build-info.js) and matrix-scratch.mjs SCRATCH_TREES */
 export const PATCHABLE = Object.freeze(['src/core', 'src/data', 'src/build-info.js', ...SCRATCH_TREES]);
 /* binding names too common to mean a test reads this lever */
-const GENERIC_NAMES = new Set(['default', 'validate', 'row', 'rows', '<statements>', 'round', 'round5', 'lines', 'said', 'priced', 'hours', 'pct', 'fmtPct', 'shape', 'json', 'sql', 'MIN', 'KEEP', 'KINDS', 'EVAL', 'NAMED', 'TIERS', 'METRICS', 'FACTS', 'CHEST']);
+const GENERIC_NAMES = new Set(['default', 'validate', 'row', 'rows', '<statements>', 'round', 'round5', 'lines', 'said', 'priced', 'hours', 'pct', 'shape', 'json', 'sql', 'MIN', 'KEEP', 'KINDS', 'EVAL', 'NAMED', 'TIERS', 'METRICS', 'FACTS', 'CHEST']);
 
 const lf = (s) => s.replace(/\r\n/g, '\n');
 const slash = (p) => p.split('\\').join('/');

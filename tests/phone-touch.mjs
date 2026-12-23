@@ -112,7 +112,7 @@
 //         shows beside an open sheet (844x390), clear of the town card (What next served long) and its Join with it; the red count says what it wants; no mouse
 //         words and no press under 40 px in seven windows (667x375)
 //   The small-phone panel on v0.2.83 (2026-11-03, 844x390 and 667x375):
-//   PH-25 A GROUND'S PAGE GETS THE SHEET: with its card up, at least 190 px to read (it was 104), the sheet's head in reach in
+//   PH-25 A GROUND'S PAGE GETS THE SHEET: with its card up, at least 190 px to read (it was 104; its last row is whole), the sheet's head in reach in
 //         town, the card beside the sheet, Enter and the way back on screen at the page's end; mid-hunt the way back still works
 //   PH-26 HUNT DETAILS: all four tabs whole and clear of the fold and the close, no sideways pan; alone, no hero / party switch and
 //         at least 72 px of numbers (the list and the hero line, XP and profit an hour, 2026-12-06) with Next level in showing (it was 61, its first 30 a head that said Session again); in a party the switch stays, and
@@ -1219,8 +1219,10 @@ async function groundPage(page, tag, fails, floor) {
   if (head.gap > 8) fails.push('PH-25 [' + tag + '] the sheet starts ' + Math.round(head.gap) + ' px below the icon row');
   await page.click('.hw-hunt', { timeout: 2500 }).catch(() => null);
   await page.waitForTimeout(300);
+  /* The page ends on a whole row (src/shell/window-fit.js trimEnds): the part of a row it gives up at its foot is room it had. More than one row of the page (24 px) is not. */
   const facts = () => page.evaluate(() => { const s = document.querySelector('.hw-hd-page'), e = document.querySelector('.hw-hunt-enter'), b = document.querySelector('[data-hs-win="hunts"] .hs-win-head .hs-back');
-    return { read: s.clientHeight, end: s.scrollHeight - s.clientHeight, enter: window.__onScreen(window.__r(e)) && window.__hits(e), back: window.__onScreen(window.__r(b)) && window.__hits(b), over: window.__cross(window.__r('[data-hs-win="hunts"] .hs-win-coach .hs-pointer'), window.__r('[data-hs-win="hunts"]')) }; });
+    const ended = Math.min(24, Math.max(0, window.__r('.hw-hd-foot').top - window.__r('.hw-hd-page').bottom));
+    return { read: Math.round(s.clientHeight + ended), end: s.scrollHeight - s.clientHeight, enter: window.__onScreen(window.__r(e)) && window.__hits(e), back: window.__onScreen(window.__r(b)) && window.__hits(b), over: window.__cross(window.__r('[data-hs-win="hunts"] .hs-win-coach .hs-pointer'), window.__r('[data-hs-win="hunts"]')) }; });
   const f = await facts();
   if (f.read < floor) fails.push('PH-25 [' + tag + '] a ground\'s page has ' + f.read + ' px to read, under ' + floor);
   if (f.over) fails.push('PH-25 [' + tag + '] the card takes room in the ground\'s sheet');
@@ -1673,18 +1675,16 @@ async function sheetWords(page, tag, fails) {
     return { wait: w ? w.textContent : '', seen: !!r }; });
   if (!c.seen || !/invite/i.test(c.wait)) fails.push('PH-24 [' + tag + '] the red count does not say what it wants: ' + JSON.stringify(c));
 }
-/* PH-24 Expand in reach: at 922x423 the Storage sheet's Details, which holds Expand, sits inside the sheet's visible body on opening, no
-   scroll (Tyler 2026-12-19: one headline, one next step); pressed, it shows Expand with the server's offer. */
+/* PH-24 Expand in reach: at 922x423 the Storage sheet's Expand bag sits inside the sheet's visible body on opening, with the server's offer, no
+   scroll and no press (2026-12-23: under Details none of 37 live heroes had bought one). */
 async function bagReach(page, tag, fails) {
   await pressBar(page, 'storage').catch(() => null);
   if (!(await wait(page, () => document.querySelector('[data-hs-win="storage"] [data-hs-act="expand"]'), null, 4000))) { fails.push('PH-24 [' + tag + '] Storage did not open'); return; }
   await page.waitForTimeout(1500);
-  const f = await page.evaluate(() => { const b = window.__r('[data-hs-win="storage"] .hs-win-body'), e = window.__r('[data-hs-win="storage"] .hw-store-more > summary');
+  const f = await page.evaluate(() => { const b = window.__r('[data-hs-win="storage"] .hs-win-body'), e = window.__r('[data-hs-win="storage"] [data-hs-act="expand"]');
     return { b, e, text: document.querySelector('[data-hs-win="storage"] [data-hs-act="expand"]').textContent }; });
-  if (!f.e || !f.b || f.e.top < f.b.top || f.e.bottom > f.b.bottom || !window_onScreen(f.e, page.viewportSize())) fails.push('PH-24 [' + tag + '] Details, which holds Expand, is below the Storage sheet\'s fold: ' + JSON.stringify(f));
-  if (!/^Expand \(\+20\)/.test(f.text)) fails.push('PH-24 [' + tag + '] CONTROL: Expand does not read the server\'s offer: ' + f.text);
-  await page.click('[data-hs-win="storage"] .hw-store-more > summary');
-  if (!(await page.isVisible('[data-hs-win="storage"] [data-hs-act="expand"]'))) fails.push('PH-24 [' + tag + '] Storage\'s Details does not show Expand');
+  if (!f.e || !f.b || f.e.top < f.b.top || f.e.bottom > f.b.bottom || !window_onScreen(f.e, page.viewportSize())) fails.push('PH-24 [' + tag + '] Expand bag is below the Storage sheet\'s fold: ' + JSON.stringify(f));
+  if (!/^Expand bag \(\+20\)/.test(f.text)) fails.push('PH-24 [' + tag + '] CONTROL: Expand does not read the server\'s offer: ' + f.text);
 }
 async function mouseWordsAndTargets(page, tag, fails) {
   for (const win of ['storage', 'friends', 'shop', 'tally', 'hunts', 'hunt-party', 'inventory']) {
@@ -3545,7 +3545,7 @@ const MUTANTS = [
   ['PH-24 the inviter is told nothing', 'src/shell/windows/party.js', "(r) => { done(); return invitedWords(ctx.account, cs, inviteeName(r, own || name), !!own || uiIron(ctx.doc)); }", "(r) => { done(); return ''; }"],
   ['PH-24 no toast beside a sheet', 'src/styles/hunt.css', '  :root:has(.hs-win:not(.is-modal):not(.is-leaving)) .hs-widget.is-alerts { transform: translateX(calc(-1 * min(400px, 48vw) - 8px)); }\n', ''],
   ['PH-24 the red count says nothing', 'src/shell/windows/characters.js', "text(li.querySelector('.hw-char-waits'), wait ? wait.text : '');", ''],
-  ['PH-24 Expand below the Storage fold on a phone', 'src/styles/windows.css', '  .hw-store > :is(.hw-store-note, .hw-store-do, .hw-store-more) { order: 2; }\n', '  .hw-store > :is(.hw-store-note, .hw-store-do) { order: 2; }\n  .hw-store > .hw-store-more { order: 5; }\n'],
+  ['PH-24 Expand below the Storage fold on a phone', 'src/styles/windows.css', '  .hw-store > :is(.hw-store-note, .hw-store-do, .hw-store-more) { order: 2; }\n', '  .hw-store > :is(.hw-store-note, .hw-store-more) { order: 2; }\n  .hw-store > .hw-store-do { order: 5; }\n'],
   ['PH-24 Storage tells a thumb to shift-press', 'src/shell/windows/storage.js', "(keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : ", '(false ? "" : '],
   ['PH-24 the sheet\'s presses stay 30 px', 'src/styles/windows.css', '  .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .hcl-field, .hs-win .hcl-check, .hs-win .hr-who, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }\n', ''],
   ['PH-24 the town card lies over the invite beside a sheet', 'src/shell/shell.js', "(w.matches('.is-hunt-topbar') || beside) ? at.top - 8", "w.matches('.is-hunt-topbar') ? at.top - 8"],

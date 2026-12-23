@@ -175,9 +175,9 @@ export const HUNTS_TEXT = Object.freeze({
   move_here: 'Move party here',
   move_risk: 'Restart on {stance}',
   move_off: '{names} still hunting {ground}',
-  moving: 'Party coming home…',
+  moving: 'Party returning to town…',
   party_home: 'Bring party home',
-  party_home_done: 'Party is home',
+  party_home_done: 'Party returned to town',
   /* A ground whose hunt ends at a Level (hunt-grounds.js endsAtLevel), reached by this hero or a seat (hunt-list.js seatsOutgrown): Enter is off,
      the door would refuse it. {level} the exit Level, {who} "Wren, Level 5" per seat. */
   off_outgrown: 'You outgrew this ground at Level {level}. Pick a harder one.',
@@ -221,7 +221,7 @@ export const HUNTS_TEXT = Object.freeze({
   stance_saved_now: 'Risk set to {stance}.',
   stance_next_is: 'Your next hunt is on {stance}.',
   /* the open hunt after a death (12-targets 2.4): it plays one Risk safer to its end, the plan keeps the pick */
-  stance_after: 'A death made this hunt safer.',
+  stance_after: 'Risk was lowered after a death.',
   stance_next: 'Applies from next hunt',
   stance_leader: 'Risk set by party leader',
   /* the pick is off until the server's `danger` section has come (say-why SW-2) */

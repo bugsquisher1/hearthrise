@@ -80,7 +80,8 @@ const { RECRUITS } = await import(pathToFileURL(join(ROOT, 'src/data/recruits.js
 const floorOf = (g) => HUNT_INDEX[G.OPEN_GROUNDS[g].hunt].band[0];
 
 /** The bars, per hero of a played cell: null when every hero holds them, else the first one broken, in words. `bar` (optional): a cell's
-    own dips and typical-low bar in place of the party size's (glade-harder's scale bar, SCALE_BAR below); dips null judges none (FIRST_BAR). */
+    own dips and typical-low bar in place of the party size's (glade-harder's scale bar, SCALE_BAR below); dips null judges none (FIRST_BAR), pace false
+    judges no pace (glade-harder reads the pace on the company). */
 export function judge(r, level, tag, own = null) {
   const bar = own || (r.heroes.length > 1 ? BAR.party : BAR.solo);
   for (const h of r.heroes) {
@@ -89,7 +90,7 @@ export function judge(r, level, tag, own = null) {
     if (bar.dips !== null && h.closeCallsPer12h.k > bar.dips) return who + ': ' + h.closeCallsPer12h.k + ' dip(s) under 25% HP in ' + h.hours + ' h (the bar is ' + bar.dips + ')';
     if (h.encMinHpPct.p50 !== null && h.encMinHpPct.p50 < bar.minHpP50) return who + ': the typical encounter bottoms out at ' + h.encMinHpPct.p50 + '% HP (the bar is ' + bar.minHpP50 + '%)';
     const pace = PACE.rate[Math.min(level, PACE.ceiling - 1)];
-    if (h.levelXpPerH < BAR.paceShare * pace) return who + ': ' + h.levelXpPerH + ' Level XP/h, under half the pace of record (' + pace + ')';
+    if (bar.pace !== false && h.levelXpPerH < BAR.paceShare * pace) return who + ': ' + h.levelXpPerH + ' Level XP/h, under half the pace of record (' + pace + ')';
   }
   return null;
 }
@@ -325,10 +326,19 @@ cases['glade-harder'] = (R) => {
     const h = play(s, FLOOR, { seeds: 4 });
     if (!(h.encMinHpPct.p50 < 92)) return s + ' at the floor: typical ' + h.encMinHpPct.p50 + '%: the hero should feel it';
   }
+  /* THE PACE IS THE COMPANY'S (v0.3.39's pace record, 2026-12-23): the Glade's floor is over RECRUITS.atLevel, so a hero there hunts in a four (this
+     file's rule above; Tyler 2026-12-12, every account hunts as a four). A lone way read against a company's pace judged the party size: on b4cd672a36
+     a lone tank at the floor earns 20,944 Level XP an hour, as before, while the record's four earns 46,960 there and 48,550 at Wickstead, where the
+     record now hunts at 16. So the lone hero is judged on death, dips and its typical low, and the way's four (the record's, PACE.careers) on the pace,
+     read on its first hero as the record is */
+  const pace = PACE.rate[Math.min(FLOOR, PACE.ceiling - 1)];
   for (const s of ['tank', 'hammer', 'bow', 'mage', 'healer']) {
     const h = play(s, FLOOR, s === 'tank' || s === 'hammer' ? { seeds: 4 } : undefined);
-    const why = judge({ heroes: [h] }, FLOOR, 'glade floor on ' + DZ.DEFAULT_RISK + ',', SCALE_BAR);
+    const why = judge({ heroes: [h] }, FLOOR, 'glade floor on ' + DZ.DEFAULT_RISK + ',', { ...SCALE_BAR, pace: false });
     if (why) return why;
+    const four = R.runCell({ id: 'gh:four:' + s + ':' + FLOOR, ground: GL, party: PACE.careers[s].party, level: FLOOR, hours: 1, seeds: 1, ...SCALE_START(DZ.DEFAULT_RISK) }).heroes[0];
+    if (four.deaths) return 'glade floor on ' + DZ.DEFAULT_RISK + ', the ' + s + ' four: ' + four.deaths + ' death(s) in ' + four.hours + ' h';
+    if (four.levelXpPerH < BAR.paceShare * pace) return 'glade floor on ' + DZ.DEFAULT_RISK + ', the ' + s + ' four at L' + FLOOR + ': ' + four.levelXpPerH + ' Level XP/h on its first hero, under half the pace of record (' + pace + ')';
   }
   const viewed = play('tank', FLOOR), closed = play('tank', FLOOR, { windowMs: 600000 });
   for (const k of ['levelXpPerH', 'takenPerH', 'storePerH', 'coinPerH']) if (viewed[k] !== closed[k]) return k + ': viewed ' + viewed[k] + ', browser closed ' + closed[k];

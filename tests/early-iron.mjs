@@ -41,7 +41,7 @@
 //         the line waits for an answer and goes once the hero can shoot
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
+// ci-step: in-page-70 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
 // mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js
@@ -51,6 +51,7 @@ import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from
 import { bootAnswer } from './_boot-answer.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { UID } from './_client-harness.mjs';
+import { ITEMS } from '../src/data/items.js';
 
 const TWO = JSON.parse(await readFile(new URL('./fixtures/party-envelope.json', import.meta.url), 'utf8')).characters;
 
@@ -544,6 +545,13 @@ async function footRule({ fails, open, shot }) {
     const out = await o.page.evaluate((w) => { const q = (x) => document.querySelector(w + x); return { red: q('.rp-stam').classList.contains('is-out'), off: q('[data-hs-act="again"]').disabled, main: [...document.querySelectorAll(w + '.hsum-actions .is-primary')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join() }; }, HS);
     if (!out.red || !out.off || out.main !== 'Return to Town' || !/Stamina Remaining 0m .*No Stamina Remaining/.test(await text(o.page, HS + '.hsum-foot'))) fails.push('EI-8 out of Stamina the foot reads ' + JSON.stringify(out) + ' ' + (await text(o.page, HS + '.hsum-foot')));
     await shot(o.page, 'early-foot-out');
+    /* BAG SPACE once a bag is nearly full (the server's 80 of 100): the figure alone, never a chore's press (the Tasks list has those) */
+    if (await drawn(o.page, HS + '.rp-bag')) fails.push('EI-8 Bag Space stands with room in the bag');
+    const inv = o.s.env.inventory, more = Object.fromEntries(Object.keys(ITEMS).filter((id) => !(inv || {})[id]).slice(0, 92 - Object.keys(inv || {}).length).map((id) => [id, 1]));
+    o.s.env.inventory = Object.assign({}, inv, more); o.s.env.state = Object.assign({}, o.s.env.state, { bank_cap: 100 });
+    await pushEnvelope(o.page, o.s); await o.page.waitForTimeout(400);
+    if (!/Bag Space 92 \/ 100/.test(await text(o.page, HS + '.hsum-foot')) || /Upgrade Bag|Deposit/.test(await text(o.page, HS + '.hsum-foot'))) fails.push('EI-8 a nearly full bag: the foot reads ' + (await text(o.page, HS + '.hsum-foot')));
+    await shot(o.page, 'early-foot-bag');
   }
   if (o.errors.length) fails.push('EI-8 console errors with no Stamina: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
@@ -896,25 +904,29 @@ async function upgradeRule({ fails, open, shot }) {
   if (o.errors.length) fails.push('EI-15 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
   /* ...and one for another hero, in this one's bag: Deposit is the press, so the line under it says who holds it (hunting review H135); names of twenty letters whole */
-  const [holder, taker] = ['Wolframbartholomewed', 'Maximilian Thornfiel'], two = clone([TWO[0], TWO[1]]);
-  base.mutateEnv(two[0]);
-  two.forEach((e, i) => { Object.assign(e, { name: [holder, taker][i], hero_slots: [0, 1], equipment: { weapon: 'bronze_sword', helmet: i ? null : 'bronze_helm' }, inventory: i ? {} : { bronze_helm: 1, rat_tail: 38 } }); inTown(e); e.party = Object.assign(homeParty(false), { self_seat: i }); e.party.members = e.party.members.slice(0, 2).map((m, k) => Object.assign(m, { name: [holder, taker][k] })); });
-  two[0].client_state = clone(base.residue);
-  const p = await open({ ...VIEW, shippedFonts: true, before: twoHeroes(two) });
-  if (!p.up || !(await openReport(p)) || !(await wait(p.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, at('bronze_helm'), 8000))) fails.push('EI-15 the report of one hero of two keeps no helmet');
-  else {
-    const read = () => p.page.$eval(act, (e) => ({ says: [...e.querySelectorAll('small')].map((x) => x.textContent).filter(Boolean).join(' | '), cut: [...e.querySelectorAll('b, small')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent).join(), tall: Math.round(e.getBoundingClientRect().height), press: [...e.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join() }));
-    await wait(p.page, (q) => /Held/.test(document.querySelector(q).textContent), act, 4000);
-    await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
-    const got = await read();
-    await shot(p.page, 'early-held');
-    if (got.says !== 'Upgrade for ' + taker + ' | Held by ' + holder || got.press !== 'Deposit' || got.cut) fails.push('EI-15 a piece another hero wants reads ' + JSON.stringify(got));
-    await p.page.click(at('rat_tail')); await p.page.waitForTimeout(300);
-    const tail = await read();
-    if (/Held/.test(tail.says) || tail.tall !== got.tall) fails.push('EI-15 beside it a rat tail reads ' + JSON.stringify(tail) + ', ' + got.tall + ' px tall before');
+  /* ...and beside a short one, whose own line takes no second row, the line that names the holder is the only one that needs the room */
+  for (const taker of ['Maximilian Thornfiel', 'Jory']) {
+    const holder = 'Wolframbartholomewed', two = clone([TWO[0], TWO[1]]);
+    base.mutateEnv(two[0]);
+    two.forEach((e, i) => { Object.assign(e, { name: [holder, taker][i], hero_slots: [0, 1], equipment: { weapon: 'bronze_sword', helmet: i ? null : 'bronze_helm' }, inventory: i ? {} : { bronze_helm: 1, rat_tail: 38 } }); inTown(e); e.party = Object.assign(homeParty(false), { self_seat: i }); e.party.members = e.party.members.slice(0, 2).map((m, k) => Object.assign(m, { name: [holder, taker][k] })); });
+    two[0].client_state = clone(base.residue);
+    if (taker === 'Jory') two[0].client_state.huntSummaries[0].loot.pop();   // the Reinforced Platebody's own name takes two rows, which gives every pick the room
+    const p = await open({ ...VIEW, shippedFonts: true, before: twoHeroes(two) });
+    if (!p.up || !(await openReport(p)) || !(await wait(p.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, at('bronze_helm'), 8000))) fails.push('EI-15 the report of one hero of two keeps no helmet');
+    else {
+      const read = () => p.page.$eval(act, (e) => ({ says: [...e.querySelectorAll('small')].map((x) => x.textContent).filter(Boolean).join(' | '), cut: [...e.querySelectorAll('b, small')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent).join(), tall: Math.round(e.getBoundingClientRect().height), press: [...e.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join() }));
+      await wait(p.page, (q) => /Held/.test(document.querySelector(q).textContent), act, 4000);
+      await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
+      const got = await read();
+      await shot(p.page, 'early-held-' + taker.length);
+      if (got.says !== 'Upgrade for ' + taker + ' | Held by ' + holder || got.press !== 'Deposit' || got.cut) fails.push('EI-15 a piece another hero wants reads ' + JSON.stringify(got));
+      await p.page.click(at('rat_tail')); await p.page.waitForTimeout(300);
+      const tail = await read();
+      if (/Held/.test(tail.says) || tail.tall !== got.tall) fails.push('EI-15 beside it a rat tail reads ' + JSON.stringify(tail) + ', ' + got.tall + ' px tall before');
+    }
+    if (p.errors.length) fails.push('EI-15 console errors: ' + p.errors.slice(0, 2).join(' | '));
+    await p.ctx.close();
   }
-  if (p.errors.length) fails.push('EI-15 console errors: ' + p.errors.slice(0, 2).join(' | '));
-  await p.ctx.close();
 }
 
 /* EI-18 HUNT AGAIN WITH NOTHING TO EAT (hunting review 2026-12-23 H150): the own party's press is the server's Carry on plan, and it sent four heroes who were home
@@ -1038,6 +1050,7 @@ const MUTANTS = [
   ['EI-18 Hunt Again sends four heroes with nothing to eat', 'src/shell/go-ask.js', ".filter((h) => h.cs);", ".filter((h) => !ironPage() && h.cs);"],
   ['EI-8 Hunt Again forgets the party on its way', 'src/shell/windows/hunt-summary-iron.js', "if (!own && partyComing(ctx, cs, cur, route)) return t('summary.rp_coming');", ''],
   ['EI-8 Hunt Again is on with no Stamina', 'src/shell/windows/hunt-summary-iron.js', "? t('summary.rp_tired') : '';", "? '' : '';"],
+  ['EI-8 a nearly full bag goes unsaid', 'src/shell/windows/report-foot.js', "prop(q('.rp-bag'), 'hidden', !most);", "prop(q('.rp-bag'), 'hidden', true);"],
   ['EI-9 why Equip is off lies over a hero\'s name', 'src/styles/report.css', '.is-inked ~ .rr-msg { left: auto; right: 0;', '.is-inked ~ .rr-msg { left: 0; right: auto; margin-top: 14px;'],
   ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(78 *', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(81 *'],
   ['EI-9 a Downgrade is the lit press', 'src/shell/windows/report-stage.js', "cls(wear, 'is-primary', can && (", "cls(wear, 'is-primary', can || ("],

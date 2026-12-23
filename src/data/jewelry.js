@@ -33,18 +33,17 @@
 
 import { SLOT_ITEMS } from './slot-ladders.js';
 import { storeAsk } from './store-kit.js';
-import { dec } from './lang.js';
 
 /* ── THE PERKS. T3 numbers are the designer's measured sizes; T2 about two thirds (the spec). Permille. ──
-   `what` is the player's sentence, with {pct} for the size. Each perk counts ONCE per hero, whatever it wears
+   What each does in words is src/shell/perk-rows.js, a label and a value a fact. Each perk counts ONCE per hero, whatever it wears
    (src/core/combat.js jewelPerksOf: the largest worn, never a sum). */
 export const JEWEL_PERKS = Object.freeze({
-  keen: Object.freeze({ name: 'Keen', pm: Object.freeze({ 2: 40, 3: 60 }), what: '{pct} more chance that a basic blow lands critical' }),
-  surge: Object.freeze({ name: 'Surge', pm: Object.freeze({ 2: 67, 3: 100 }), what: '{pct} of your spells, abilities and heals land half again as hard' }),
-  follow: Object.freeze({ name: 'Follow-through', pm: Object.freeze({ 2: 40, 3: 60 }), what: '{pct} of your basic blows also land on one more monster beside the target' }),
-  thrift: Object.freeze({ name: 'Thrift', pm: Object.freeze({ 2: 53, 3: 80 }), what: '{pct} of your casts and shots cost nothing' }),
-  deflect: Object.freeze({ name: 'Deflect', pm: Object.freeze({ 2: 27, 3: 40 }), what: '{pct} of the blows at you are turned aside' }),
-  second_wind: Object.freeze({ name: 'Second Wind', pm: Object.freeze({ 2: 7, 3: 10 }), what: '{pct} of your max HP back on each kill' }),
+  keen: Object.freeze({ name: 'Keen', pm: Object.freeze({ 2: 40, 3: 60 }) }),
+  surge: Object.freeze({ name: 'Surge', pm: Object.freeze({ 2: 67, 3: 100 }) }),
+  follow: Object.freeze({ name: 'Follow-through', pm: Object.freeze({ 2: 40, 3: 60 }) }),
+  thrift: Object.freeze({ name: 'Thrift', pm: Object.freeze({ 2: 53, 3: 80 }) }),
+  deflect: Object.freeze({ name: 'Deflect', pm: Object.freeze({ 2: 27, 3: 40 }) }),
+  second_wind: Object.freeze({ name: 'Second Wind', pm: Object.freeze({ 2: 7, 3: 10 }) }),
   /* THE EARRINGS' PAIR (itemization plan §4, phase 2), sized on the real engine to the plan's budget (one perk in an ordinary hunt
      about 1% XP or 2% less damage, about three times that in the case it is built for). Measured 2026-11-18 at the Glade, Level 24, lone,
      3 seeds x 3 h, over plain Fang Studs (tools/balance-sim/itemization-table.mjs sample / built-for): Steady 15% gave +0.3 to +1.7% XP
@@ -57,8 +56,8 @@ export const JEWEL_PERKS = Object.freeze({
      at 15-20%), and 20% puts that case at about 3% while the all-ways hunt stays near the peers' 1% (Keen 1.0, Follow-through 1.1, Surge
      0.9, Focus 0.3 all ways / a Glade mage 3.1, same harness). No size reaches the plan's 3x over the ordinary hunt: the gain under the
      Level is 1.4 to 1.7 times the gain at it at every size measured (15 to 70%), because a miss only rises a point a skill level. */
-  steady: Object.freeze({ name: 'Steady', pm: Object.freeze({ 2: 200, 3: 300 }), what: '{pct} of your basic blows that would miss land anyway' }),
-  focus: Object.freeze({ name: 'Focus', pm: Object.freeze({ 2: 20, 3: 30 }), what: '{pct} of your max mana back on each kill' }),
+  steady: Object.freeze({ name: 'Steady', pm: Object.freeze({ 2: 200, 3: 300 }) }),
+  focus: Object.freeze({ name: 'Focus', pm: Object.freeze({ 2: 20, 3: 30 }) }),
 });
 
 /** How hard a Surge lands its cast, permille of the cast's own numbers (the spec's "1.5x"). */
@@ -118,7 +117,6 @@ export function jewelSkillOf(id) {
 }
 
 const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
-const fmtPct = (pm) => dec(Math.round(pm) / 10) + '%';
 const plainOf = (id) => (own(SLOT_ITEMS, id) ? SLOT_ITEMS[id] : null);
 
 /** A grade's row id: the plain id, then its perks in the slot's own order (keen, then follow). */
@@ -136,9 +134,6 @@ export function perksFor(plain) {
 
 /** A perk's size on a piece of `tier`, permille (0 for a tier the table has no number for). */
 export const perkPm = (perk, tier) => (JEWEL_PERKS[perk] && JEWEL_PERKS[perk].pm[tier]) || 0;
-
-/** The player's sentence for a perk at a size: "4% more chance that a basic blow lands critical". */
-export const perkWords = (perk, pm) => (JEWEL_PERKS[perk] ? JEWEL_PERKS[perk].what.replace('{pct}', fmtPct(pm)) : '');
 
 const pairsOf = (list) => list.flatMap((a, i) => list.slice(i + 1).map((b) => [a, b]));
 

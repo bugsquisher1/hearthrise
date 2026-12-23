@@ -92,7 +92,7 @@ export const TALENTS = {
   'Deep Mending': 'Głęboka Kuracja',
   'Healing +#% on low-Health allies': 'Leczenie +#% sojuszników z niskim zdrowiem',
   'Split Mending': 'Podzielona Kuracja',
-  '#% of the heal also lands on the next lowest-health ally': '#% leczenia trafia też do kolejnego sojusznika z najniższym zdrowiem',
+  'Also heals the ally with the next lowest health for #% of the original heal': 'Leczy też kolejnego sojusznika z najniższym zdrowiem za #% pierwotnego leczenia',
   'Long Reach': 'Długi Zasięg',
   'Greater Mend range +# tile': 'Większe Uleczenie: zasięg +# [pole|pola|pól]',
   'Thrifty Mending': 'Oszczędna Kuracja',

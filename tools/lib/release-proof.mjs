@@ -18,10 +18,12 @@
 // the yield fail toward running everything.
 // ════════════════════════════════════════════════════════════════════════
 import { PREVIOUS_RULES, PROOF_RULES, WORKFLOW, provedBy } from './ci-history.mjs';
+import { idleIf } from './workflow-delta.mjs';
 
 export const GATE_JOB = 'gate';
 export const PROOF_JOB = 'release-proven';
-/* The job-level if: of every smoke.yml job, word for word, and what the gate expects of a job that carries it. */
+/* The job-level if: of every smoke.yml job, word for word, and what the gate expects of a job that carries it. A fifth one, idleIf
+   (workflow-delta.mjs), holds the job's own name: a job with nothing to run on this commit is skipped (idle-jobs.mjs). */
 export const JOB_IFS = Object.freeze({
   push: "${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}",
   sweep: "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}",
@@ -139,9 +141,9 @@ export function jobIfs(text) {
   return out;
 }
 
-/** The class of a job's if: ('push' | 'sweep' | 'proof' | 'gate'), or null for an if: the gate cannot judge. Pure. */
+/** The class of a job's if: ('push' | 'idle' | 'sweep' | 'proof' | 'gate'), or null for an if: the gate cannot judge. Pure. */
 export function jobClass(ifText, name) {
-  const cls = Object.keys(JOB_IFS).find((k) => JOB_IFS[k] === ifText) || null;
+  const cls = ifText === idleIf(name) ? 'idle' : Object.keys(JOB_IFS).find((k) => JOB_IFS[k] === ifText) || null;
   if (cls === 'proof' && name !== PROOF_JOB) return null;
   if (cls === 'gate' && name !== GATE_JOB) return null;
   if (name === PROOF_JOB && cls !== 'proof') return null;
@@ -149,21 +151,33 @@ export function jobClass(ifText, name) {
   return cls;
 }
 
-/** The results a job of this class may end with on this event. Pure. */
-export function expected(cls, event, proven) {
+/** The results a job of this class may end with on this event; `idle`: release-proven named it as having nothing to run. Pure. */
+export function expected(cls, event, proven, idle = false) {
   if (cls === 'proof') return event === 'pull_request' ? ['skipped'] : ['success'];
   if (cls === 'push') return proven ? ['skipped'] : ['success'];
+  if (cls === 'idle') return proven || idle ? ['skipped'] : ['success'];
   if (cls === 'sweep') return event === 'schedule' || event === 'workflow_dispatch' ? ['success'] : ['skipped'];
   return [];
+}
+
+/** release-proven's idle output, `|a|b|`, as names; null when it is no such list. Pure. */
+export function idleList(output) {
+  if (!output) return [];
+  const m = /^\|((?:[a-z0-9-]+\|)+)$/.exec(String(output));
+  const names = m ? m[1].slice(0, -1).split('|') : [];
+  return m && new Set(names).size === names.length ? names : null;
 }
 
 /**
  * The gate. needs: GitHub's `needs` context (toJSON), every job but the gate; text: smoke.yml as checked out; event: the run's.
  * Green only when the jobs named are exactly smoke.yml's, none failed or was cancelled, and each ended as its class must:
- * a skip is green only where the file skips it (a proven commit, a sweep-only job off the sweep). { ok, problems }. Pure.
+ * a skip is green only where the file skips it: a proven commit, a sweep-only job off the sweep, or a job with nothing to run.
+ * THAT LAST ONE IS NEVER TAKEN ON release-proven's WORD. `confirm(pin)` is this gate's own answer to the same question, worked out
+ * again on its own machine (tools/lib/idle-jobs.mjs): { idle: Map(job -> why), busy: Map(job -> why) }. A job release-proven named and
+ * the gate cannot confirm is red; so is every one of them when the gate has no answer. { ok, problems }. Pure but for `confirm`.
  */
-export const GATE_RULES = Object.freeze({ jobClass, expected, exact: true, provenAnyEvent: false });
-export function gateVerdict({ needs, text, event }, k = {}) {
+export const GATE_RULES = Object.freeze({ jobClass, expected, exact: true, provenAnyEvent: false, confirmIdle: true });
+export function gateVerdict({ needs, text, event, confirm = null }, k = {}) {
   const K = { ...GATE_RULES, ...k };
   const problems = [];
   if (!needs || typeof needs !== 'object' || Array.isArray(needs)) return { ok: false, problems: ['no needs context to judge (NEEDS is not a JSON object)'] };
@@ -177,12 +191,22 @@ export function gateVerdict({ needs, text, event }, k = {}) {
   const proven = needs[PROOF_JOB]?.outputs?.proven === 'true';
   if (proven && event !== 'push' && !K.provenAnyEvent) problems.push(`release-proven said proven on a ${event} event, where it never may`);
   if (proven && needs[PROOF_JOB]?.result !== 'success') problems.push('release-proven said proven and did not succeed');
+  const named = idleList(needs[PROOF_JOB]?.outputs?.idle);
+  if (!named) problems.push('release-proven\'s list of jobs with nothing to run cannot be read');
+  const idle = new Set(named || []);
+  if (idle.size && needs[PROOF_JOB]?.result !== 'success') problems.push('release-proven named jobs with nothing to run and did not succeed');
+  for (const j of idle) if (K.jobClass(ifs.get(j), j) !== 'idle') problems.push(`release-proven said job ${j} has nothing to run, and smoke.yml has no such job that may be skipped`);
+  if (idle.size && !proven && K.confirmIdle) {
+    let now = null;
+    try { now = confirm && confirm(needs[PROOF_JOB].outputs.idle_pin); } catch (e) { problems.push(`the gate could not work out for itself which jobs have nothing to run (${String(e.message || e).split('\n')[0].slice(0, 200)}): re-run this job`); }
+    for (const j of idle) if (!now?.idle?.has(j)) problems.push(`job ${j} was skipped as having nothing to run, and the gate does not confirm it: ${now?.busy?.get(j) || 'it has no answer of its own'}`);
+  }
   for (const j of jobs) {
     if (!(j in needs)) continue;
     const result = needs[j]?.result;
     const cls = K.jobClass(ifs.get(j), j);
     if (!cls) { problems.push(`job ${j} carries an if: the gate cannot judge (${ifs.get(j) ?? 'none'}): add its class to JOB_IFS`); continue; }
-    const want = K.expected(cls, event, proven);
+    const want = K.expected(cls, event, proven, idle.has(j));
     if (!want.includes(result)) problems.push(`job ${j} (${cls}) ended ${result || 'with no result'}, want ${want.join(' or ')}`);
   }
   return { ok: problems.length === 0, problems };

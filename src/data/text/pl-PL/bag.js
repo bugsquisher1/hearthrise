@@ -95,7 +95,7 @@ export const BAG = {
   store_grow_top: 'Torba ma maksymalny rozmiar',
   store_gold_reading: 'Wczytywanie złota…',
   store_grow_short: 'Do powiększenia brakuje {gold}',
-  store_expand_at: 'Powiększ (+{n}) za {gold}',
+  store_expand_at: 'Powiększ torbę (+{n}) za {gold}',
   store_expand_tip: 'Miejsce na {n} [stos|stosy|stosów] więcej',
   store_expanding: 'Powiększanie torby…',
   store_expanded: 'Torba mieści teraz {n} [stos|stosy|stosów]',

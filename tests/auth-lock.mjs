@@ -311,7 +311,9 @@ const MUTANTS = [
   ['the forced refresh is not marked (AL-4)', 'src/net/auth.js', 'await forcedRefresh(() => auth.refreshSession())', 'await auth.refreshSession()'],
   ['a stolen step loses its answer (AL-6)', 'src/net/auth-lock.js', 'if (work) return work;', ''],
   ['a busy lock throws what the tick does not skip (AL-6)', 'src/net/auth-lock.js', 'e.isAcquireTimeout = true;', ''],
-  ['a new login is timed by the server\'s clock (AL-7)', 'src/net/supabase-bootstrap.js', 'delete body.expires_at;', ''],
+  /* the delete alone goes: an empty replacement made the if return the body only when it held a token, so a refused refresh answered nothing
+     and AL-5 went red in place of AL-7 (release/v0.3.39, run 51326427607) */
+  ['a new login is timed by the server\'s clock (AL-7)', 'src/net/supabase-bootstrap.js', 'delete body.expires_at;', ';'],
   ['a step that never ends holds the page (AL-6)', 'src/net/auth-lock.js', 'if (!(timeout > 0)) return prev;', 'return prev;'],
   ['the page\'s steps overlap (AL-6)', 'src/net/auth-lock.js', 'await turnOf(prev, timeout);', ''],
 ];

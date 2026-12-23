@@ -23,12 +23,12 @@
 //   TI-8  the Hearth Chest tab loads its own body; the Story opens over any tab and closes
 //   TI-9  the switch off: the live window as it was, and the new sheet, code and drawings never asked for
 //   TI-10 WHAT ENDS IS TOLD ON THE APPROVED REPORT (town review 2026-12-23 T92, T93: both ended in today's card, and a climb's filled the screen): a climb's and a
-//         training session's, each under its own name, with its figures, rows, keys and presses, none of today's boxes, and the whole window in a 1366x768 screen
+//         training session's, each under its own name (a world boss's hunt with its Event Points, and the event named where it ended the hunt), with its figures, rows, keys and presses, none of today's boxes, and the whole window in a 1366x768 screen
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
 // ci-run: node tests/tower-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
-// mutant-anchors: src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css src/shell/windows/report-ends.js src/shell/windows/report-kind.js src/shell/windows/hunt-summary.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-foot.js src/hunt-view/summary-recorder.js
+// mutant-anchors: src/session/world-boss-sections.js src/shell/windows/report-side.js src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css src/shell/windows/report-ends.js src/shell/windows/report-kind.js src/shell/windows/hunt-summary.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-foot.js src/hunt-view/summary-recorder.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -109,6 +109,10 @@ const training = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e);
 /* ...and a called boss fight lost at 91% (awkward moments A4: its cost and what it came to stood as loose lines) */
 const lost = (e) => { world({ others: [] })(e); ended(e, 'millrace_sewer_called', 'died', 120000); const s = e.hunt.session;
   s.tally = { fight: { boss_pm: 905, fired: { eat: 3 } } }; s.call = e.hunt.call = { fights: 1, fight: 1, won: 0, paid_gold: 0, paid_stamina_ms: 120000 }; };
+/* ...and a hunt against the world boss the event's end sent home (played 2026-12-23: no Event Points, and "Left the hunt"), then one still on (1796) */
+const pond = (e, home) => { e.world_boss = { hunt: 'mill_pond', min_level: 13, live: !home, rehearsal: false, starts: null, ends: null, next: null, pool: null, points: 5478, marks: [], due: 0, buff_until: null, last: { session: SID, points: 420, home } }; };
+const bossOver = (e) => { world({ others: [] })(e); ended(e, 'mill_pond', 'left', 1500000); pond(e, new Date(Date.now() - 60000).toISOString()); };
+const bossOn = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e); e.hunt = { session_id: SID, hunt_id: 'mill_pond', ended: false, session: { id: SID, hunt: 'mill_pond', phase: 'hunting', preset: 0, entered_at: new Date(Date.now() - 1500000).toISOString(), tally: {} } }; e.hunt_analyzer = was; pond(e, null); };
 const ENDS = [
   ['climb', climbed, { title: 'Climb Report', kick: 'Climb Complete', head: 'New Best / Floor 32', rows: ['Floors Cleared: 21 to 32', 'Knocked Out: Floor 33', 'Monster Level: 33', 'XP Lost: None', 'First-Clear Reward: 5,000 gp'], keys: ['Bronze Key, Floor 30'],
     presses: ['Return to Town', 'Climb Again', 'View Hearth Chest*'] }],
@@ -118,12 +122,15 @@ const ENDS = [
     presses: ['Train Again*', 'Close'] }],
   ['training still on', training, { title: 'Training Report', kick: 'Training', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'], presses: ['Close'] }, '.re-top', SIZES[1]],   // under today's hunt strip, which this fixture's town keeps, 1366 has 6 px too few
   ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with the boss at 91% HP: ', 'Food eaten: 3'] }, '.rp-kick'],
+  ['world boss', bossOver, { title: 'Hunt Report', why: 'Event ended', bossHead: 'World Boss', boss: ['Event Points: +420'], off: ['Hunt Again', 'Enter from the World Boss panel'] }, '.rp-kick'],
+  ['world boss still on', bossOn, { title: 'Hunt Report', bossHead: 'World Boss', boss: ['Event Points: +420'] }, '.rp-kick'],
   ['climb still on', climbing, { title: 'Climb Report', kick: 'Climbing', keys: [], presses: ['Close'] }, '.rp-kick'],
 ];
 const REPORT = (w) => {
   const win = document.querySelector(w), seen = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', all = (q) => Array.from(win.querySelectorAll(q)).filter(seen), said = (q) => all(q).map((e) => e.textContent.trim()).join(' '), body = win.querySelector('.hs-win-body');
   return { title: win.querySelector('.hs-win-name').textContent, kick: said('.rp-kick'), head: said('.re-top .rn-kick') + ' / ' + said('.re-top h3'), figs: all('.rp-figs > div').map((d) => d.children[0].textContent + ' ' + d.children[1].textContent),
-    rows: all('.re-rows .ik-row').map((r) => r.firstElementChild.textContent + ': ' + r.lastElementChild.textContent), boss: all('.rp-boss .ik-row').map((r) => r.firstElementChild.textContent + ': ' + r.lastElementChild.textContent), keys: all('.re-keys li').map((l) => l.querySelector('b').textContent + ', ' + l.querySelector('small').textContent),
+    why: said('.hsum-reason'), bossHead: said('.rp-boss .ik-sec span'), rows: all('.re-rows .ik-row').map((r) => r.firstElementChild.textContent + ': ' + r.lastElementChild.textContent), boss: all('.rp-boss .ik-row').map((r) => r.firstElementChild.textContent + ': ' + r.lastElementChild.textContent), keys: all('.re-keys li').map((l) => l.querySelector('b').textContent + ', ' + l.querySelector('small').textContent),
+    off: [all('.hsum-actions > button').filter((b) => b.disabled).map((b) => b.textContent.trim()).join(), said('.hh-intent-msg')],
     presses: all('.hsum-actions > button').map((b) => b.textContent.trim() + (b.classList.contains('is-primary') ? '*' : '')), old: all('.hres, .hsum-climb, .hsum-party, .hsum-series, .hsum-loss').map((e) => e.className), bottom: Math.round(win.getBoundingClientRect().bottom), over: body.scrollHeight - body.clientHeight };
 };
 
@@ -307,6 +314,8 @@ const MUTANTS = [
   ['TI-10 a session still at the yard says no cost', 'src/hunt-view/summary-recorder.js', 'trainedSoFar(cs, s), line', 'null, line'],
   ['TI-10 waiting Seals cover the skill trained', 'src/shell/windows/report-stage.js', "end && end.kind === 'train' && st.wished !== cur.id ? [] :", 'false ? [] :'],
   ['TI-10 every report is a hunt\'s by name', 'src/shell/windows/report-kind.js', "if (card.train) return 'train';", ''],
+  ['TI-10 a world boss hunt names no points', 'src/shell/windows/report-side.js', 'if (event) fight.unshift(', 'if (false) fight.unshift('],
+  ['TI-10 the event\'s end reads as a Leave', 'src/session/world-boss-sections.js', 'b && b.sentHome ? EVENT_OVER : why', 'why'],
   ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) return \'<div class="bt"></div>\';', 'if (true) return \'<div class="bt"></div>\';'],
 ];
 

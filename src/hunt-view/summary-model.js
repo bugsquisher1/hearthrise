@@ -26,9 +26,11 @@ import { lossLine, seriesLine } from './boss-loss.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
 import { runRulesOf } from '../data/tower.js';
 import { callOf, goldFloorOf } from '../session/hunt-sections.js';
+import { EVENT_OVER, bossHuntOf, endReasonOf } from '../session/world-boss-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { endedWords as trainingEndWords } from '../shell/training-words.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { WORLD_BOSS } from '../data/world-boss.js';
 import { groundOfHunt } from '../data/hunt-grounds.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
@@ -65,6 +67,9 @@ export const END_WORDS = Object.freeze({
   no_kills: t('summary.end_no_kills', { min: NO_KILL_END_MIN }),
   server: t('summary.end_server'),
 });
+
+/** One end's own label: the server's END_ORDER name's, or the event's own (world-boss-sections.js); '' for any other. Pure. */
+export const endLabel = (reason) => END_WORDS[reason] || (reason === EVENT_OVER ? t('summary.end_event') : '');
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -136,7 +141,7 @@ export function endWords(reason, forfeit, by, hero, why, hunt) {
   /* A GROUND OUTGROWN names the Level its hunt ends at (src/data/hunt-grounds.js endsAtLevel, the row the server's catalogue is generated from) */
   const ends = reason === 'outgrown' && hunt ? (groundOfHunt(hunt) || {}).endsAtLevel : null;
   if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown');
-  return (forfeit === true && FORFEIT_WORDS[reason]) || END_WORDS[reason] || t('summary.end_plain');
+  return (forfeit === true && FORFEIT_WORDS[reason]) || endLabel(reason) || t('summary.end_plain');
 }
 
 /**
@@ -234,13 +239,17 @@ export function endedSessionOf(cs) {
   const sid = typeof s.id === 'string' ? s.id : typeof s.session_id === 'string' ? s.session_id : typeof h.session_id === 'string' ? h.session_id : null;
   if (!sid) return null;
   const ended = h.ended === true || s.ended === true || s.phase === 'ended' || s.ended_at != null;
+  const boss = bossHuntOf(cs, sid);
   const bag = [];
   if (Array.isArray(s.bag)) {
     for (const b of s.bag.slice(0, 64)) if (isObj(b) && id(b.item) && int(b.loaded) !== null && b.loaded > 0) bag.push([b.item, b.loaded, b.essential === true ? 1 : 0]);
   }
   return {
     id: sid.slice(0, 64), ended,
-    hunt: id(s.hunt) || id(s.hunt_id) || id(h.hunt_id), reason: typeof s.end_reason === 'string' ? s.end_reason : typeof h.end_reason === 'string' ? h.end_reason : null,
+    hunt: id(s.hunt) || id(s.hunt_id) || id(h.hunt_id),
+    reason: endReasonOf(cs, sid, typeof s.end_reason === 'string' ? s.end_reason : typeof h.end_reason === 'string' ? h.end_reason : null),
+    /* THE WORLD BOSS'S EVENT POINTS this hunt earned the account, the server's; null for any other hunt */
+    points: boss ? boss.points : null,
     /* The server says the hunt's last window was forfeited (hr_hunt_view `forfeit`). */
     forfeit: s.forfeit === true,
     /* LEAVE TOGETHER: the member whose end sent this hero home (hr_hunt_view `end_by`), or null. */
@@ -419,7 +428,7 @@ export function buildSummary(s, an, deaths, role, stop, line, report, roles) {
     preset: s.preset, hoursLimit: s.hoursLimit, bag: s.bag, deaths,
     loss: lossLine({ hunt: s.hunt, reason: s.reason, fight: s.fight || null, role: role || null, roles: roles || null }),
     series: seriesLine(s.call || null),
-    report: report || null,
+    report: report || null, points: s.points,
     floor: Number.isSafeInteger(s.floor) ? s.floor : null,
   });
 }
@@ -454,6 +463,8 @@ export function huntAgainOf(summary) {
   if (!summary || !summary.hunt || summary.preset === null || roomOfHunt(summary.hunt)) return null;
   /* ...and training has its own, the Training window's Start (hr_training_start): never an hr_hunt_enter */
   if (trainedBy(summary.hunt)) return null;
+  /* ...and the world boss's room has its own, his panel's Enter (world_boss_only from every other) */
+  if (summary.hunt === WORLD_BOSS.hunt) return null;
   /* ...and a ground this hero outgrew has none: the server refuses it (2027-05-28-cellar-outgrown.sql), and the card's Next ground row is the way on */
   if (summary.reason === 'outgrown') return null;
   return {

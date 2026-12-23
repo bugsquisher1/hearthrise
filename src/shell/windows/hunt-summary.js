@@ -22,9 +22,10 @@ import { whole, gold, listWords } from '../../render/format.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines } from './hunt-summary-lines.js';
-import { runIntent } from '../intent-words.js';
+import { runIntent, refusalWords } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
+import { WORLD_BOSS } from '../../data/world-boss.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
@@ -47,6 +48,7 @@ import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
+import '../../data/text/late/boss.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
 import { skillWord } from '../training-words.js';
@@ -66,17 +68,15 @@ import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js
 import { dryWords } from '../hunt-go.js';
 import { locale } from '../../data/lang.js';
 import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
-/* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
-export { sellOut };
+/* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
 const blessAsked = (sc) => !!sc.asked && /^(bless|spare):|^leave$/.test(sc.asked.key);   // or Leave Hunt's own, in the report's foot
 
-/* Why Hunt again has nothing to send: a called room has one door, its paid press (src/data/boss-calls.js), a keyed hall its key on the ground's
-   page (src/data/boss-halls.js), and an old hunt that kept no settings. */
+/* Why Hunt again has nothing to send: a room's one door (a call's fee, a hall's key, the World Boss panel), or an old hunt that kept no settings. */
 const againOffWords = (cur) => {
-  /* a run starts only at its own door, the Tower window: the Tower's Climb tab, a Catacombs wing's Catacombs tab */
-  const run = runRulesOf(cur.hunt);
+  if (cur.hunt === WORLD_BOSS.hunt) return refusalWords('world_boss_only');
+  const run = runRulesOf(cur.hunt);   // a run starts only at its own door, the Tower window's tabs
   if (run) return run.family === 'catacomb' ? t('catacomb.again_off') : t('tower.again_off');
   const room = roomOfHunt(cur.hunt);
   if (room && room.kind === 'hall') return BOSS_HALL_WORDS.again.replace('{key}', itemName(room.key));
@@ -142,7 +142,7 @@ export function resultOf(cur) {
       goldFig(goldKeptOf(cur), cur.gold),
       /* A called boss counts no kill (src/data/boss-calls.js): the reason line says he's down, and "Kills 0" would say he isn't. */
       called ? { key: 'ms', label: t('summary.fig_time'), value: took(cur.ms) || whole(null) }
-        : { key: 'kills', label: t('summary.fig_kills'), value: whole(cur.kills), sub: took(cur.ms) ? t('summary.fig_in', { time: took(cur.ms) }) : '' },
+        : { key: 'kills', label: t('summary.fig_kills'), value: whole(cur.kills), sub: took(cur.ms) ? t('summary.fig_in', { time: took(cur.ms) }) : '' }, ...(cur.points === null || cur.points === undefined ? [] : [{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]),   // the world boss's (1796)
     ],
   };
 }

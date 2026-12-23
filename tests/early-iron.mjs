@@ -54,6 +54,7 @@ import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from
 import { bootAnswer } from './_boot-answer.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { UID } from './_client-harness.mjs';
+import { ITEMS } from '../src/data/items.js';
 
 const TWO = JSON.parse(await readFile(new URL('./fixtures/party-envelope.json', import.meta.url), 'utf8')).characters;
 
@@ -547,6 +548,13 @@ async function footRule({ fails, open, shot }) {
     const out = await o.page.evaluate((w) => { const q = (x) => document.querySelector(w + x); return { red: q('.rp-stam').classList.contains('is-out'), off: q('[data-hs-act="again"]').disabled, main: [...document.querySelectorAll(w + '.hsum-actions .is-primary')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join() }; }, HS);
     if (!out.red || !out.off || out.main !== 'Return to Town' || !/Stamina Remaining 0m .*No Stamina Remaining/.test(await text(o.page, HS + '.hsum-foot'))) fails.push('EI-8 out of Stamina the foot reads ' + JSON.stringify(out) + ' ' + (await text(o.page, HS + '.hsum-foot')));
     await shot(o.page, 'early-foot-out');
+    /* BAG SPACE once a bag is nearly full (the server's 80 of 100): the figure alone, never a chore's press (the Tasks list has those) */
+    if (await drawn(o.page, HS + '.rp-bag')) fails.push('EI-8 Bag Space stands with room in the bag');
+    const inv = o.s.env.inventory, more = Object.fromEntries(Object.keys(ITEMS).filter((id) => !(inv || {})[id]).slice(0, 92 - Object.keys(inv || {}).length).map((id) => [id, 1]));
+    o.s.env.inventory = Object.assign({}, inv, more); o.s.env.state = Object.assign({}, o.s.env.state, { bank_cap: 100 });
+    await pushEnvelope(o.page, o.s); await o.page.waitForTimeout(400);
+    if (!/Bag Space 92 \/ 100/.test(await text(o.page, HS + '.hsum-foot')) || /Upgrade Bag|Deposit/.test(await text(o.page, HS + '.hsum-foot'))) fails.push('EI-8 a nearly full bag: the foot reads ' + (await text(o.page, HS + '.hsum-foot')));
+    await shot(o.page, 'early-foot-bag');
   }
   if (o.errors.length) fails.push('EI-8 console errors with no Stamina: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
@@ -1131,6 +1139,7 @@ const MUTANTS = [
   ['EI-18 Hunt Again sends four heroes with nothing to eat', 'src/shell/go-ask.js', ".filter((h) => h.cs);", ".filter((h) => !ironPage() && h.cs);"],
   ['EI-8 Hunt Again forgets the party on its way', 'src/shell/windows/hunt-summary-iron.js', "if (!own && partyComing(ctx, cs, cur, route)) return t('summary.rp_coming');", ''],
   ['EI-8 Hunt Again is on with no Stamina', 'src/shell/windows/hunt-summary-iron.js', "? t('summary.rp_tired') : '';", "? '' : '';"],
+  ['EI-8 a nearly full bag goes unsaid', 'src/shell/windows/report-foot.js', "prop(q('.rp-bag'), 'hidden', !most);", "prop(q('.rp-bag'), 'hidden', true);"],
   ['EI-9 why Equip is off lies over a hero\'s name', 'src/styles/report.css', '.is-inked ~ .rr-msg { left: auto; right: 0;', '.is-inked ~ .rr-msg { left: 0; right: auto; margin-top: 14px;'],
   ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(78 *', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(81 *'],
   ['EI-9 a Downgrade is the lit press', 'src/shell/windows/report-stage.js', "cls(wear, 'is-primary', can && (", "cls(wear, 'is-primary', can || ("],

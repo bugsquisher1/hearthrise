@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 189376,
+  "replay_ms": 7828,
   "counts": {
     "tracked_names": 1539,
     "entries": 1336
@@ -10285,8 +10285,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "33f99b412da5e12b64711d9c6f916729",
-        "norm_len": 69698,
+        "md5": "c9f2a7b486a694653afbaf43e372df23",
+        "norm_len": 69774,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -14705,11 +14705,13 @@
       "sig": "hr_hunt_role_defaults()",
       "name": "hr_hunt_role_defaults",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1621-party-styles-role-defaults.generated.sql",
+        "1826-closer-role-defaults.generated.sql",
         "2027-01-25-hunt-role-defaults.generated.sql"
       ],
       "live": {
@@ -14719,11 +14721,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c54359637fa267658d54bb38df10008a",
+        "md5": "c1984cc7228e49364b99727fc97c6642",
         "norm_len": 1387,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1621-party-styles-role-defaults.generated.sql, 1826-closer-role-defaults.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1826-closer-role-defaults.generated.sql."
     },
     {
       "sig": "hr_hunt_role_of(p_user uuid, p_slot integer)",

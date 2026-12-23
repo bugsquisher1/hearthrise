@@ -351,12 +351,13 @@ async function checks(overrides, shots, opts) {
         await page.evaluate(() => { for (const b of document.querySelectorAll('.hb-bar button')) if (['Abilities', 'Combat Rules'].includes(b.textContent.trim())) b.click(); });
         await page.waitForTimeout(700);
         await shot(page, 'hunts-iron-low');
+        /* the map stands 277 px tall here; with the pictures back it is squeezed to its least, 200 */
         const low = await page.evaluate((w) => {
           const q = (s) => document.querySelector(w + s), m = q('.hmap-sheet').getBoundingClientRect(), d = q('.dp-bar').getBoundingClientRect(), p = q('.hw-hd-page').getBoundingClientRect();
           return { cap: parseFloat(q('.hw-hunts').closest('.hs-win').style.maxHeight), map: Math.round(m.height), depth: d.height > 0 && d.top >= p.top - 1 && d.bottom <= p.bottom + 1, guide: !!q('[data-hs-act="depth-guide"]').getClientRects().length };
         }, W);
         if (!(low.cap < 450)) fails.push('HU-14 CONTROL: the action bar\'s rows did not open: ' + JSON.stringify(low));
-        else if (low.map < 200 || !low.depth || !low.guide) fails.push('HU-14 over a fight with both rows of the action bar open ' + JSON.stringify(low));
+        else if (low.map < 240 || !low.depth || !low.guide) fails.push('HU-14 over a fight with both rows of the action bar open ' + JSON.stringify(low));
       }
       await done('HU-14', it);
     }
@@ -788,7 +789,7 @@ const MUTANTS = [
   ['HU-25 the member\'s own Steady is lit', 'src/shell/windows/company-pane.js', 'live.risk : o.back ? null : plan', 'live.risk : plan'],
   ['HU-25 the warning says no death can come', 'src/shell/windows/hunt-facts.js', "prop(death, 'hidden', !!v.unsaid);", ''],
   ['HU-14 a picture that comes late is never painted', 'src/shell/windows/depth-guide.js', 'if (cv.isConnected) paint();', ''],
-  ['HU-14 a low window keeps its pictures and loses the Depth bar', 'src/styles/hunts-iron.css', '.is-iron.is-low :is(.hd-intro, .hd-scene, .hmap-legend, .hf-threat > p, .hi-face, .hi-seat-st, .hi-fit) { display: none; }', '.is-iron.is-low :is(.hd-intro, .hd-scene) { min-height: 140px; }'],
+  ['HU-14 a low window keeps its pictures and the map loses its room', 'src/shell/windows/hunt-iron-page.js', "cls(root, 'is-low', ", "cls(root, 'is-lo', "],
   ['HU-14 the short window keeps no room for the page', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { padding: calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); margin-top: calc(-4 * var(--m-ap)); }', '.is-iron .hw-hd-page { padding: calc(20 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); }'],
   ['HU-14 two names may stand end to end', 'src/shell/windows/hunt-map.js', 'const APART = 12;', 'const APART = 0;'],
   ['HU-14 the guide\'s picture is wider than its page', 'src/shell/windows/depth-guide.js', "if (cut) cv.style.width = o.w + 'px';", ''],

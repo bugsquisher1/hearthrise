@@ -14,7 +14,7 @@
 // Buttons are off while a press is in flight and wherever the server's numbers say no; the server re-checks all of it.
 // ════════════════════════════════════════════════════════════════════════
 import { text, cls, prop, attr } from '../../render/paint.js';
-import { hoursWords, localWhen } from '../../render/format.js';
+import { hoursWords, dayLeft } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { workDayOf, workDayLeftAt } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
@@ -39,7 +39,6 @@ const IRON = bodyLoader(new URL('./work-iron/body.js', import.meta.url).href + n
   lazySheet(new URL('../../styles/iron-work.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-work'));
 
 const HALLMARK = paneDoor(new URL('./hallmark-pane.js', import.meta.url).href + new URL(import.meta.url).search);
-const DAY_MS = 86400000;
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('skills-trade', { pending: false, msg: '', tab: 'jobs', cat: null, pick: null }, { hallmark: null, wblockConfirm: null }); SCRATCH.set(cs, s); } return s; };
 
@@ -83,10 +82,9 @@ renderWork.patch = function patchWork(body, ctx) {
   const srv = serverNowOf(cs);
   const leftMs = day ? workDayLeftAt(cs, Number.isFinite(srv) ? srv : Date.now()) : 0;
   const dayEl = root.querySelector('.hw-work-day');
-  /* the day ends at the server's next UTC midnight (src/core/work-day.js), said in the player's own clock */
-  const nowAt = Number.isFinite(srv) ? srv : Date.now(), at = localWhen((Math.floor(nowAt / DAY_MS) + 1) * DAY_MS, nowAt);
+  /* the day ends at the server's next UTC midnight (src/core/work-day.js), said as the time left */
   text(dayEl.firstElementChild, !day ? '' : leftMs > 0 ? t('work.day_left', { left: hoursWords(leftMs) }) : t('work.day_done'));
-  text(dayEl.lastElementChild, day ? t('work.day_resets', { at }) : '');   // a phone has no room for it (work.css)
+  text(dayEl.lastElementChild, day ? t('work.day_resets', { left: dayLeft(srv) }) : '');   // a phone has no room for it (work.css)
   cls(dayEl, 'is-off', !day);
   /* the bought work stands under the picked job's card, beside the Start it feeds (lane/work-tab) */
   cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);

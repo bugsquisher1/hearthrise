@@ -6606,6 +6606,12 @@ jobs:
         run: |
           node tests/iron-centre.mjs
           node tools/mutant-gate.mjs node tests/iron-centre.mjs --mutate
+      # tests/iron-item-look.mjs
+      - name: An item under the new interface - its comparison, its menu and its hover card read whole and alike
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-item-look.mjs
+          node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate
       # tests/iron-languages.mjs
       - name: The new interface in Portuguese and Polish - no word cut off, none over its neighbor
         if: ${{ !cancelled() }}
@@ -6630,6 +6636,12 @@ jobs:
         run: |
           node tests/iron-top.mjs
           node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
+      # tests/leftovers-iron.mjs
+      - name: The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/leftovers-iron.mjs
+          node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
       # tests/shop-iron.mjs
       - name: Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
         if: ${{ !cancelled() }}

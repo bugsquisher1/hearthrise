@@ -110,6 +110,6 @@ export const FACTIONS_TEXT = Object.freeze({
   short_swap: 'The swap takes {need} of hunting on their grounds (you have {have}).',
   cooldown: 'You swapped too recently. Next swap in {time}.',
   /* a span under a minute, as the labels read it ("Standing: 0 h") */
-  no_time: '0 h',
+  no_time: '0h',
   days: { one: '{count} day', other: '{count} days' },
 });

@@ -17,6 +17,7 @@ export const IRON_WORDS = Object.freeze({
   'shop.dispatch_none_set': 'bag.iv_rules_none',
   'satchel.loot_plan': 'bag.iv_rule',
   'bag.loot_plan': 'bag.iv_rule',
+  'panes.loot_plan': 'bag.iv_rule',
   'satchel.saving_the_loot_plan': 'bag.iv_rule_saving',
   'satchel.loading_loot_plans': 'bag.iv_rules_loading',
   'bag.plans_loading': 'bag.iv_rules_loading',
@@ -27,9 +28,6 @@ export const IRON_WORDS = Object.freeze({
   'controls.sell_selected': 'bag.iv_sell_selected',
   'controls.list_on_market': 'bag.iv_market',
   'bag.break_down': 'bag.iv_break',
-  'bag.put_on_bar': 'bag.iv_to_bar',
-  'bag.on_bar': 'bag.iv_on_bar',
-  'bag.link': 'bag.iv_link',
   'satchel.advanced_view': 'bag.iv_advanced',
   'satchel.active_effects': 'bag.iv_effects',
   'satchel.worn_set': 'bag.iv_worn_set',
@@ -40,5 +38,3 @@ export const IRON_WORDS = Object.freeze({
 /** Is the new interface drawn? */
 export const ironOn = () => typeof document !== 'undefined' && uiIron(document);
 export const tw = (key, vars) => t((ironOn() && IRON_WORDS[key]) || key, vars);
-/** A loot rule's words (loot-dispatch.js LOOT_CHOICES' [rule, words]). */
-export const ruleWords = ([rule, words]) => (ironOn() && rule === 'ignore' ? t('bag.iv_no_pickup') : words);

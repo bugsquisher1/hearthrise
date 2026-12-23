@@ -449,7 +449,7 @@ async function checks(overrides, shots, opts) {
         const now = [await side(page, 'bank'), await side(page, 'bag')].join(' / '), said = await page.$eval(STO + '.hh-intent-msg', (m) => m.textContent);
         const boots = 'Rare Leather Boots · Ram\'s Head I', helm = 'Rare Iron Helm · Ram\'s Head I, Requires Level 10';
         const want = scene === 'town' ? [helm + ': withdraw; ' + boots + ': withdraw / ', helm + ': withdraw / ' + boots + ': deposit', 'Withdrew Leather Boots', 'in helm, out boots']
-          : [boots + ': withdraw (off) / ' + helm + ': deposit (off)', boots + ': withdraw (off) / ' + helm + ': deposit (off)', 'Come back to town to use Storage.', ''];
+          : [boots + ': withdraw (off) / ' + helm + ': deposit (off)', boots + ': withdraw (off) / ' + helm + ': deposit (off)', 'Storage can only be used in town.', ''];
         const got = [was, now, said, asks()];
         if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('AW-18r in the ' + scene + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
         if (errors.length) fails.push('AW-18r console errors: ' + errors.slice(0, 3).join(' | '));

@@ -61,6 +61,8 @@ const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).joi
  * its words on the page and is asked once. `o`: { r, party, level, risk, free, rejoining }. Pure.
  * `bring`: this account's heroes in no party, when Enter would leave them and each is free to go: the press takes them, Enter alone does not.
  * `without`: the names of the seats a leader's Start would leave in town (away), when there are any.
+ * `own`: how many heroes of this account go, from a page whose own warning stands over the press and says who is how far under (?ui=iron,
+ * windows/hunt-facts.js patchThreat). The ask then adds only what that box does not say, and nobody is told of a party that is all this account's.
  * @returns {{ key: string, words: string, tell: boolean, without?: string[], bring?: {slot:number,name:string}[] }|null}
  */
 export function enterAskOf(o) {
@@ -85,7 +87,10 @@ function floorAskOf(o, lead) {
   const { r, party, level } = o;
   /* every seat under the floor is named, the leader too (QA pass 7: the ask read the three members and not Brennick); the party hears it only for its others */
   const under = lead ? seatsUnder(r, lead, level).under : [];
-  if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under, o.risk), words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
+  if (under.some((s) => s.seat !== lead.me)) {
+    const key = warnKey(r.hunt, under, o.risk), told = !o.own || lead.seats.length > o.own;
+    return o.own ? { key, words: t(told ? 'hunts.party_warned' : 'hunts.enter_anyway_hint'), tell: told } : { key, words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
+  }
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
   if (alone) return o.free.some((f) => f.job) ? { key: r.hunt + ':alone', words: alone + ' ' + t('hunts.enter_anyway_hint'), tell: false } : { key: r.hunt + ':alone', words: alone, tell: false, bring: o.free };
   return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;

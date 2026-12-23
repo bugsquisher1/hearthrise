@@ -56,7 +56,7 @@ const ENGLISH = /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|
 const LANGS = {
   'pt-BR': { name: 'Portuguese', english: ENGLISH, glossary: 'glossary.json', page: 'src/app/in-language.js', legal: /vale a versão em inglês/,
     reads: { ground: 'no Porão do Moinho', sewer: 'no Esgoto', dec: '2,5', whole: '22.800', short: '34,5k', many: 'Barras de Bronze', five: 'Barras de Bronze', list: 'A, B e C', zero: '0 Níveis', pool: '1 pesada, +4,6% PV máx.', fed: '[[item:bones]]', town: 'domingo, 3 de janeiro, às 22:00 UTC' } },
-  'pl-PL': { name: 'Polish', forms: ['w', 'do', 'z', 'acc', 'many'], glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
+  'pl-PL': { name: 'Polish', forms: ['w', 'do', 'z', 'acc', 'many', 'f'], glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
     english: /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|will|when|every|each|of|for|is|are|at|an|hero|heroes|hunt|hunts|level|gold)(?![\p{L}’'])/iu,   // "to", "by", "on" and "was" are Polish words
     reads: { ground: 'w Piwnicy Młyna', sewer: 'w Kanałach', dec: '2,5', whole: '22\u00a0800', short: '34,5k', many: 'Brązowe Sztabki', five: 'Brązowych Sztabek', list: 'A, B i C', zero: '0 Poziomów', pool: '1 ciężki, +4,6% maks. HP', fed: '[[item:bones]]', town: 'niedziela, 3 stycznia, godz. 22:00 UTC' } },
 };

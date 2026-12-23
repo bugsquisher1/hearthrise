@@ -233,6 +233,8 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   const find = d({ type: 'rare_drop', u: 1, item: 'bronze_sword' });
   ok(cueLine('rare', find, [mira([])]) === null && /^Rare drop for Mira: /.test(cueLine('rare', find, [mira(['rare'])])), 'SND-8 an own hero\'s rare is its alert\'s line; with that alert off, this one');
   ok(['hit', 'crit', 'kill', 'death'].every((id) => cueLine(id, d({ type: 'kill', u: 1, t: 9 })) === null), 'SND-8 a blow or a fall is no chime: no line');
+  ok(askLine('sell', { result: { paid: 1200 } }) === 'Sold for 1,200 gp.' && askLine('buy', { result: {} }) === 'Bought.' && askLine('work', { result: {} }) === null, 'SND-8 a sale, a buy with no price, a knock');
+  ok(askLine('buy', { verb: 'blessing_buy', result: {} }, true) === 'Blessing received.' && askLine('buy', { verb: 'blessing_buy', result: {} }) === 'Bought.' && askLine('buy', { verb: 'shop_buy', result: { paid: 5 } }, true) === 'Paid 5 gp.', 'SND-8 under the new interface a Blessing is named, any other purchase as before');
   ok(askLine('sell', { result: { paid: 1200 } }) === 'Sold for 1,200 gp.' && askLine('buy', { result: {} }) === 'Bought.' && askLine('work', { result: {} }) === null && askLine('buy', { result: {} }, true) === null && askLine('sell', { result: { paid: 5 } }, true) === 'Sold for 5 gp.', 'SND-8 a sale, a buy with no price, a knock');
   const chat = new ChatStore({ account: { viewed: null, characters: () => [] }, now: () => 1000 });
   chat.note('Paid 5 gp.', false); chat.note('Mira reaches Level 6.', true);

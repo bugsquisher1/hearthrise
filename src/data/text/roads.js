@@ -330,7 +330,7 @@ export const ROADS_TEXT = Object.freeze({
   price_back: 'Price Resets In',
   premium: 'Premium',
   premium_free: 'First Reset Each Day Free',
-  price_tip: 'Resets are free until Level {level}, and the first one after that is also free. Later resets cost more at higher Levels, and the price doubles with each paid reset that day. The price resets in {time}.',
+  price_tip: 'Resets are free until Level {level}, and the first one after that is also free. Later resets cost more at higher Levels, and each paid reset doubles the price until the daily reset, in {time}.',
   confirm_reset: 'Confirm Reset',
   saved: 'Saved Builds',
   saved_none: 'No Saved Builds',

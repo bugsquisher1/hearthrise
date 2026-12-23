@@ -40,8 +40,7 @@
 // Mounted by src/app/world-pane.js over one character's World.
 // ════════════════════════════════════════════════════════════════════════
 import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron } from '../render/ui-skin.js';
-import { SHELL_WINDOWS } from '../data/shell-windows.js';
-import { markup } from '../render/paint.js';
+import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
 import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
@@ -121,7 +120,7 @@ export function mountShell(root, o) {
   const screenHud = screen.querySelector('[data-hs-hud="screen"]');
   const layer = shell.querySelector('[data-hs-layer]');
 
-  const sizes = sizeStore(opts.character), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn), () => fightOn(opts));
+  const sizes = sizeStore(opts.character, () => (uiIron(doc) ? ctx.peers() : [])), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn), () => fightOn(opts));
   const places = placeStore(() => ctx.peers()), keepPlace = (id) => { const at = wm.placedAt(id); if (at || wm.keepsPlace(id)) places.write(id, at); };   // Chat, and under ?ui=iron the Inventory, where the player put it
   const wm = createWindowManager({
     windows: SHELL_WINDOWS,
@@ -259,7 +258,7 @@ export function mountShell(root, o) {
     for (const row of hud.rows()) {
       const box = row.layer === 'screen' ? screenHud : worldHud;
       const el = box.querySelector('[data-hs-widget="' + row.id + '"]');
-      if (!el) continue;
+      if (!el || el.querySelector('.it-go')) { if (el) el.style.left = el.style.top = ''; continue; }   // the new top bar's right piece stands where its sheet puts it (iron-top.css)
       const at = placeWidget(hud.layoutOf(row.id), { width: box.clientWidth, height: box.clientHeight }, { width: el.offsetWidth, height: el.offsetHeight }, hud.isMoved(row.id));
       el.style.left = at.left + 'px';
       el.style.top = at.top + 'px';
@@ -455,7 +454,7 @@ export function mountShell(root, o) {
   /* The ring's boxes: the World shell, the screen layer, then the whole screen around them (the character strip's
      Characters button and hero tabs, src/app/character-strip.js). */
   const ringRoots = [shell, screen, opts.screen || doc.body];
-  const offWm = wm.subscribe(onWm), offAsks = followAsks(wm);
+  const offWm = wm.subscribe(onWm), offAsks = followAsks(wm, () => uiIron(doc));
   wm.openAtStart((row) => startShut(ctx, row) || aside.waits(row)); noteCoachWindows(ctx);   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js); the coach's first window change is the player's
   /* A reset or a size-class reload moves every line of the HUD layout window too. */
   const offHud = hud.subscribe((id) => { paintWidgets(); if (id === null) for (const w of wm.openIds()) refresh(w); });

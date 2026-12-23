@@ -104,11 +104,13 @@ function open(sc, what) {
   if (!sc.pending) { sc.msg = ''; sc.msgAt = null; }
 }
 
-/* Escape: the question, then the window. An arrow walks the stacks, so a Rare or a worn piece lets go. Enter is the lit press. */
+/* Escape: the slot's list, the question, then the window. An arrow walks the stacks, so a Rare or a worn piece lets go. Enter is the lit press. */
 function keyItem(ctx, st, ev, el, repaint) {
   const { sc } = st, sub = subjectOf(st), typing = el && el.classList && el.classList.contains('hw-q');
+  /* a slot's list shuts before the window, with an item open or none (H13) */
+  if (ev.key === 'Escape' && sc.slot && !(sc.menu || sc.confirm || sc.cache || sc.carry || (typing && sc.query))) { Object.assign(sc, { slot: null, reroll: null }); repaint(); return true; }
   if (typing || !sub || sc.menu || sc.confirm) return false;
-  if (ev.key === 'Escape') { if (sc.cache) sc.cache = null; else if (sc.slot && !sc.carry) Object.assign(sc, { slot: null, reroll: null }); else if (sc.slot) return false; else if (sc.ask) sc.ask = null; else open(sc, {}); repaint(); return true; }
+  if (ev.key === 'Escape') { if (sc.cache) sc.cache = null; else if (sc.slot) return false; else if (sc.ask) sc.ask = null; else open(sc, {}); repaint(); return true; }
   if (/^Arrow/.test(ev.key)) { if (sc.piece || sc.worn) shut(sc); return false; }
   const cell = el && el.classList && (el.classList.contains('hw-pocket') || el.classList.contains('hw-inv'));
   return ev.key === 'Enter' && cell && !sub.slot && !sub.piece && !sc.pending ? primary(st, sub, repaint) : false;

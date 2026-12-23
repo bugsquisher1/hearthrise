@@ -10,7 +10,6 @@ export const HUNTING = {
   save: 'Zapisz',
   empty_slot: 'Puste miejsce',
   hunt_again_off: '{why}',
-  min: '{math} min',
   character: 'Bohater {slot}',
   kills: '{kills} [zabójstwo|zabójstwa|zabójstw]',
   value: 'Wartość',

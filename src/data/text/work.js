@@ -19,18 +19,18 @@ export const WORK_TEXT = Object.freeze({
   /* THE COMPANY'S TRADES AND THE HERO'S WORK DAY (1059-company-trades.sql; Tyler 2026-11-22): the ledger's Levels are the company's,
      and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
   company_trades: 'Trade Levels are account-wide.',
-  /* {at} the server's next UTC midnight in the player's own clock (src/render/format.js localWhen) */
+  /* {left} on the day's reset: how long until the server's next UTC midnight (src/render/format.js dayLeft) */
   day_left: 'Job Time Left: {left}',
   day_done: 'No job time left today',
-  day_resets: ' Resets: {at}',
+  day_resets: ' Resets in {left}',
   /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
   block_quote: 'You\'ve bought {n} of {max} today. Each one costs more than the last.',
   block_quote_short: 'You need {short} more to buy {hours}.',
-  block_used: 'Daily Limit Reached ({max}), Resets 00:00 UTC',
+  block_used: 'Daily Limit Reached ({max}), Resets in {left}',
   /* the server's day_ending: the work left today plus a block would run past midnight, and a block is today's (audit 2026-11-29 R-10: beside
      "10 h of 10 h" the old words read as a contradiction) */
-  block_day_ending: 'It\'s too late today to use {hours} more. You can buy again after midnight UTC.',
+  block_day_ending: 'The day ends before {hours} more could be used. Resets in {left}.',
   block_buy: 'Buy +{hours} for {price}',
   block_buy_off: 'Buy job time',
   block_confirm_label: 'Confirm the job time purchase',
@@ -191,7 +191,7 @@ export const WORK_TEXT = Object.freeze({
   why_cost: 'Cost per 100',
   why_cost_free: 'Job Time Only',
   why_shop: 'Shop Price per 100',
-  why_bid: 'Sell Price per 100',
+  why_bid: 'Shop Pays per 100',
   why_feeds: 'Used In',
   why_hunt: 'Hunt Time per 100 Units',
   of_output: 'Output',

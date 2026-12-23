@@ -28,6 +28,8 @@ import { uiIron } from '../render/ui-skin.js';
 
 /* the entries whose words the new interface writes in title case (src/data/social-menu.js holds today's) */
 const IRON_LABELS = Object.freeze({ 'friend-add': 'social.add_friend', 'friend-remove': 'social.remove_friend', 'party-invite': 'social.invite_to_party', 'party-leave': 'hud.ir_leave_party', 'party-remove': 'social.remove_from_party' });
+/* a hero of yours in the party you lead: Leave Party and Remove from Party are one act, said once */
+export const actOnce = (list) => (list.some((e) => e.id === 'party-leave') ? list.filter((e) => e.id !== 'party-remove') : list);
 
 const LONG_PRESS_MS = 500;
 /* How long a finished action's line stays up, its menu gone. */
@@ -107,7 +109,7 @@ export function mountContextMenu(ctx, roots, providers) {
   }
 
   function open(target, at) {
-    const list = entriesFor(target, providers()), iron = uiIron(doc);
+    const all = entriesFor(target, providers()), iron = uiIron(doc), list = iron ? actOnce(all) : all;
     if (!list.length) return false;
     if (iron) for (const e of list) if (!e.off && IRON_LABELS[e.id]) e.label = t(IRON_LABELS[e.id]);
     const title = target.kind === 'player' ? target.name : (target.title || target.id);
@@ -133,11 +135,11 @@ export function mountContextMenu(ctx, roots, providers) {
         const e = list.find((x) => x.id === action);
         if (!e) return;
         ev.stopPropagation();
-        /* AN ACTION AGAINST ANOTHER PLAYER ASKS ONCE (QA pass 16): its question on the menu's line, Sure? on its button; a double-click answers nothing */
+        /* AN ACTION AGAINST ANOTHER PLAYER ASKS ONCE (QA pass 16): its question on the menu's line, Confirm on its button; a double-click answers nothing */
         if (e.ask && asked !== e.id) {
           unask();
           if (ev.detail > 1) return;
-          asked = e.id; btn.textContent = iron ? e.label + '?' : t('controls.sure'); say(e.ask);
+          asked = e.id; btn.textContent = t('controls.sure'); say(e.ask);
           age = view.setTimeout(() => { unask(); const line = doc.querySelector('.hw-menu .hw-menu-say'); if (line) line.hidden = true; }, ASK_STANDS_MS);
           return;
         }

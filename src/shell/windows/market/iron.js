@@ -55,9 +55,7 @@ export function buildIron(root, ctx) {
      focus is: the press that opened the list may have been redrawn since. */
   const win = ctx.doc.defaultView, onKey = (e) => {
     if (!root.isConnected) { win.removeEventListener('keydown', onKey, true); return; }
-    if (e.key !== 'Escape' || root.querySelector('.mk-pop').hidden || !root.getClientRects().length) return;
-    e.preventDefault(); e.stopPropagation();
-    VIEWS.get(root).shut();
+    if (e.key === 'Escape' && !root.querySelector('.mk-pop').hidden && root.getClientRects().length) { e.preventDefault(); e.stopPropagation(); VIEWS.get(root).shut(); }
   };
   win.addEventListener('keydown', onKey, true);
   /* a press anywhere else shuts the open list */

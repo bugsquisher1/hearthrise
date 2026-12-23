@@ -34,6 +34,7 @@ import { pieceSeats, pieceSuits } from '../piece-suits.js';
 import { pieceName, pieceLevel, standingWord, traitRules } from '../piece-words.js';
 import { putOn } from './inventory/piece-acts.js';
 import { huntGear, wearBlock } from '../gear-gate.js';
+import { ironStat } from '../iron-stats.js';
 import { needOf, signatureRuleOf } from '../item-lore.js';
 import { runIntent } from '../intent-words.js';
 import { asksFirst, dropAsk, holdAsks } from '../armed-ask.js';
@@ -147,13 +148,13 @@ function drawRole(canvas, set) {
 }
 
 /* a bonus every fighting style shares is one row ("All accuracy +1"), so a necklace's six say themselves in two */
-/** @type {[string, string[]][]} */
-const STYLES = [['summary.rr_all_accuracy', ['shell.melee_accuracy', 'shell.ranged_accuracy', 'shell.magic_accuracy']],
-  ['summary.rr_all_damage', ['shell.melee_damage', 'shell.ranged_damage', 'shell.magic_damage']]];
+/** @type {[string, [string, string][]][]} */
+const STYLES = [['summary.rr_all_accuracy', [['atkB', 'shell.melee_accuracy'], ['rangeAtkB', 'shell.ranged_accuracy'], ['magicAtkB', 'shell.magic_accuracy']]],
+  ['summary.rr_all_damage', [['strB', 'shell.melee_damage'], ['rangeStrB', 'shell.ranged_damage'], ['magicStrB', 'shell.magic_damage']]]];
 export function foldStyles(list) {
   let out = list;
   for (const [all, each] of STYLES) {
-    const names = each.map((k) => t(k)), same = names.map((n) => out.find((x) => x.label === n));
+    const names = each.map(([k, today]) => ironStat(k) || t(today)), same = names.map((n) => out.find((x) => x.label === n));
     if (same.every((x) => x && x.text === same[0].text)) out = out.flatMap((x) => (x === same[0] ? [Object.assign({}, x, { label: t(all) })] : same.includes(x) ? [] : [x]));
   }
   return out;

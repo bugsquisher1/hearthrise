@@ -6,7 +6,7 @@
 //   node tests/town-stands.mjs --load     + the synthetic load: 60 viewers reading every 2 s over 240 bodies
 //   node tests/town-stands.mjs --mutate   every planted defect in the migration must turn a rule RED
 //
-// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1513-hearth-arrivals-town-stations.generated.sql, supabase/migrations/1358-job-walk.sql, supabase/migrations/1514-death-hearth.sql
+// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1513-hearth-arrivals-town-stations.generated.sql, supabase/migrations/1358-job-walk.sql, supabase/migrations/1514-death-hearth.sql, supabase/migrations/1653-hidden-hero-doors.sql
 //
 // supabase/migrations/2027-01-28-town-stands.sql proves its contract inside ONE
 // transaction (its §6, on every replay). This guard plays it the way the game
@@ -28,6 +28,7 @@
 //   TS-4  THE NEXT CATALOGUE (tools/gen-town-stations.mjs OUT_FILE, today Havora) over a town at
 //         work: no body is left on a stand it lacks, the released workers are noted and the
 //         next read sets each down on its activity's new station; a second apply moves nobody
+//   TS-7  A HERO THAT HIDES leaves the screens it was on once and is listed by no read after that (1653-hidden-hero-doors.sql)
 //   TS-3  OUT AND BACK: a parked hero that starts a hunt is refused a keepalive and is
 //         `gone` from a delta read made with the real cursor; when the hunt ends it is
 //         set down on the arrival stand; once a cursor is more than the 5 s commit
@@ -425,6 +426,45 @@ async function load(db) {
   return { bodies, insts, placeMs, full, delta, fullB, deltaB };
 }
 
+/* TS-7: A HERO THAT HIDES (1653-hidden-hero-doors.sql; Security review 2026-12-23): it leaves a watcher's screen once, and no later read of the town
+   says its id: not when it moves, not when its page closes. One beside it that does not hide is still told gone. */
+async function hiders(db) {
+  const fails = [], fail = (m) => fails.push('TS-7 ' + m);
+  await people(db, 3);
+  const [V, H, O] = [U(1), U(2), U(3)];
+  const here = (u) => as(db, u, "select public.hr_town_here(array[0], 'town_common')");
+  for (const u of [H, O]) await here(u);
+  const at = (await view(db, V, 0, null, null)).me;
+  const look = (cursor) => view(db, V, 0, at.x, at.y, cursor, cursor ? at.x : null, cursor ? at.y : null);
+  const has = (ans, k, u) => (ans[k] || []).some((w) => w.id === u);
+  /* it has stood a while: hiding is the only change a read can find */
+  await db.query("update public.town_bodies set changed_at = now() - interval '1 minute', since = now() - interval '1 minute' where user_id = $1", [H]);
+  const c1 = await look(null);
+  if (!has(c1, 'walkers', H) || !has(c1, 'walkers', O)) return ['TS-7 HARNESS: the watcher does not see both: ' + JSON.stringify(c1).slice(0, 300)];
+  const q = await as(db, H, 'select public.hr_presence_quiet_set(0, true)');
+  if (!q || q.ok !== true) return ['TS-7 HARNESS: hiding answered ' + JSON.stringify(q).slice(0, 200)];
+  const c2 = await look(c1.cursor);
+  if (c2.full !== false || !has(c2, 'gone', H) || has(c2, 'walkers', H)) fail('a hero that hides stays on the screens it was on: ' + JSON.stringify(c2.gone));
+  /* past the read's 5 s slack, then it walks */
+  await db.query("update public.town_bodies set hid_at = hid_at - interval '1 minute' where user_id = $1", [H]);
+  const c3 = await look(c2.cursor);
+  const step = await as(db, H, "select public.hr_town_move(0, 'town_common', $1::int, $2::int, $1::int, $2::int, 's')", [at.x, at.y]);
+  const stepped = await as(db, O, "select public.hr_town_move(0, 'town_common', $1::int, $2::int, $1::int, $2::int, 's')", [at.x, at.y]);
+  if (!step || step.ok !== true || !stepped || stepped.ok !== true) return fails.concat('TS-7 HARNESS: the step answered ' + JSON.stringify(step).slice(0, 200));
+  const c4 = await look(c3.cursor);
+  if (c4.full !== false || !has(c4, 'walkers', O)) fail('the hero beside it that walked is not told: ' + JSON.stringify(c4).slice(0, 200));
+  if (JSON.stringify(c4).includes(H)) fail('a hidden hero that walks is listed: ' + JSON.stringify(c4.gone));
+  /* both pages close: their presence runs out between two reads */
+  for (const u of [H, O]) {
+    await db.query("update public.town_seen set seen_at = now() - interval '31 seconds', away_until = null where user_id = $1", [u]);
+    await db.query("update public.town_positions set at = now() - interval '31 seconds', moved_at = now() - interval '1 minute' where user_id = $1", [u]);
+  }
+  const c5 = await look(c4.cursor);
+  if (!has(c5, 'gone', O)) fail('a hero whose page closed is not told gone: ' + JSON.stringify(c5).slice(0, 200));
+  if (JSON.stringify(c5).includes(H)) fail('a hidden hero whose page closed is listed: ' + JSON.stringify(c5.gone));
+  return fails;
+}
+
 /* ── THE MUTANTS: each plants one defect in the migration (the chain replays to it); a rule or its §6 must go red. ── */
 const MUTANTS = [
   ['a hunter keeps its stand', "      perform public.hr_town_release(r.user_id, r.slot);\n      delete from public.town_seen where user_id = r.user_id and slot = r.slot;", '      null;'],
@@ -462,7 +502,14 @@ const DEATH_MUTANTS = [
   ['every end is a death', 'public.hr_town_back_at(text,uuid,integer,text)', "= 'died'", 'is not null'],
   ['the oldest end is read', 'public.hr_town_back_at(text,uuid,integer,text)', 'order by h.entered_at desc', 'order by h.entered_at asc'],
 ];
-const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]));
+/* ...and in 1653-hidden-hero-doors.sql's (TS-7) */
+const VIEW = 'public.hr_town_view(integer,text,integer,integer,bigint,integer,integer)';
+const HIDE_MUTANTS = [
+  ['a hidden hero that moves is listed (the bug)', VIEW, 'case when s.quiet then exists', 'case when s.quiet and not s.changed > v_since then exists'],
+  ['a hero that hides stays on the screens it was on', VIEW, 'or (t.quiet and exists', 'or (false and exists'],
+  ['hiding leaves no mark', 'public.hr_town_body_hid()', 'set hid_at = now()', 'set hid_at = null'],
+];
+const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]), HIDE_MUTANTS.map((m) => [...m, hiders]));
 /* every mutant as [name, migration file, from, to] */
 const ALL_MUTANTS = MUTANTS.map(([n, f, t]) => [n, FILE, f, t]).concat(NEXT_MUTANTS.map(([n, p, f, t]) => [n, p.split('/').pop(), f, t]));
 
@@ -502,7 +549,7 @@ async function main() {
     process.exit(fails.length ? 0 : 10);
   }
   if (process.argv.includes('--mutate')) {
-    const clean = [...await rules((await bootReplay()).db), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db)];
+    const clean = [...await rules((await bootReplay()).db), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db)];
     if (clean.length) { console.log('  ✗ clean control RED: ' + clean.join('; ')); process.exit(1); }
     console.log('  ✓ clean control green');
     /* the chain up to the migration under test, on disk once, so every mutant's process restores it instead of replaying it */
@@ -522,7 +569,7 @@ async function main() {
     process.exit(bad ? 1 : 0);
   }
   const { db } = await bootReplay();
-  const fails = [...await rules(db), ...await liveTown(null), ...await nextCatalogue(), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db)];
+  const fails = [...await rules(db), ...await liveTown(null), ...await nextCatalogue(), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db)];
   for (const f of fails) console.log('  ✗ ' + f);
   if (process.argv.includes('--load')) {
     const { db: ldb } = await bootReplay();

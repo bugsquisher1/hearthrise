@@ -25,16 +25,16 @@ import { itemName } from '../../widgets/bits.js';
 import { DOLL } from './doll.js';
 import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
+import { hoursWords } from '../../../render/format.js';
 import { dec } from '../../../data/lang.js';
 
 const TOTALS = Object.freeze([['atkB', t('satchel.melee_accuracy')], ['strB', t('satchel.melee_damage')], ['defB', t('satchel.defense')], ['rangeAtkB', t('satchel.ranged')], ['magicAtkB', t('satchel.magic')]]);
 const SLOT_LABEL = new Map(DOLL.map(([s, l]) => [s, l]));
 
-/** "1 h 20 min" / "12 min" / "under a minute". */
+/** "1h 20m" / "12m" / "under a minute". */
 function timeLeft(ms) {
-  const m = Math.floor(ms / 60000);
-  if (m < 1) return t('satchel.under_a_minute');
-  return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + t('satchel.min', { m: m % 60 }) : '') : t('satchel.min', { m });
+  if (ms < 60000) return t('satchel.under_a_minute');
+  return hoursWords(ms);
 }
 
 /** The section's skeleton. */

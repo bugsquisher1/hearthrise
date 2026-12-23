@@ -3,9 +3,9 @@
 // stand on shelves with their price on a tag, and Bess Tolliver keeps the counter beside them.
 //
 // ./shop.js fetches this body, its words and its sheet (src/styles/iron-shop.css) the first time the Shop is drawn under the new interface, and hands
-// it every patch and press. The parts: ./shop-iron/shelves.js (Buy), counter.js (the ware picked, the party's upgrades), sell.js, services.js; the
-// Wardrobe tab is today's own (./wardrobe.js) in the new frame. `sc` is the Shop's scratch (./shop.js scratchOf), `sc.view` what only this drawing
-// keeps: the category, the thing picked, how many, for whom. Every number is the server's projection; nothing here prices, counts or gates.
+// it every patch and press. The parts: ./shop-iron/shelves.js (Buy), counter.js (the ware picked, the party's upgrades), sell.js, services.js; and
+// wardrobe.js (the looks and the fitting room), fetched the first time its tab is shown. `sc` is the Shop's scratch (./shop.js scratchOf), `sc.view`
+// what only this drawing keeps: the category, the thing picked, how many, for whom. Every number is the server's; nothing here prices or gates.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/stall.js';
 import { goldOf, bagOf, shopOf, rulesOf } from '../../session/item-sections.js';
@@ -19,9 +19,10 @@ import { outfitHeroes, outfitPlan, outfitPress } from '../party-outfit.js';
 import { upgradeOf, equipUpgrades } from '../widgets/upgrade-line.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { showTip, hideTip } from './item-tip.js';
-import { pieceSales, TABS, WARDROBE } from './shop.js';
+import { bodyLoader } from '../body-loader.js';
+import { pieceSales, TABS } from './shop.js';
 import { t } from '../../render/player-text.js';
-import { heroesOf, paintFaces, saidHtml } from './shop-iron/parts.js';
+import { heroesOf, paintFaces } from './shop-iron/parts.js';
 import { patchShelves } from './shop-iron/shelves.js';
 import { buyingOf, patchCounter } from './shop-iron/counter.js';
 import { fitsOf } from './shop-iron/compare.js';
@@ -30,19 +31,21 @@ import { patchServices, actServices } from './shop-iron/services.js';
 import { actMount, mountPicked } from './shop-iron/mounts.js';
 import { speak, worthOf } from './shop-iron/say.js';
 
-const viewOf = (sc) => sc.view || (sc.view = { cat: 'all', pick: null, qty: 1, to: null, good: null, amt: null, svc: 'bless', who: null, tslot: null, say: '' });
+/* the Wardrobe's shelves and fitting room, fetched the first time the tab is shown */
+const FITTING = bodyLoader(new URL('./shop-iron/wardrobe.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+
+const viewOf = (sc) => sc.view || (sc.view = { cat: 'all', pick: null, qty: 1, to: null, good: null, amt: null, svc: 'bless', who: null, tslot: null, shelf: 'all', say: '' });
 const readOf = (cs) => ({ cs, shop: shopOf(cs), rules: rulesOf(cs), items: bagOf(cs) || [], gold: goldOf(cs) });
 
 function build(root) {
   root.innerHTML = '<div class="sp-awning"><div class="sp-signs" role="tablist">' + TABS.map(([id, l]) => '<button type="button" role="tab" class="hw-tab sp-sign" data-hs-act="tab" data-tab="' + id + '">' + esc(l) + '</button>').join('') + '</div>'
     + '<span class="sp-purse"><i class="sp-coin"></i><b></b></span></div>'
     + '<div class="sp-left"><div class="sp-cats ik-tabs" role="tablist"></div><div class="sp-case"></div></div>'
-    + '<aside class="sp-counter"><div class="sp-stage"></div><div class="sp-pan"></div><div class="sp-foot"></div></aside>'
-    + '<div class="sp-wardrobe"><section class="hw-pane is-on" data-pane="wardrobe">' + WARDROBE.html() + '</section><div class="sp-wsaid"></div></div>';
+    + '<aside class="sp-counter"><div class="sp-stage"></div><div class="sp-pan"></div><div class="sp-foot"></div></aside>';
 }
 
 /* THE KEYBOARD STAYS WHERE IT WAS: a redrawn counter gives focus back to the first press of that kind (paint.js markup), so the very one is asked for */
-const MARKS = Object.freeze(['data-hs-act', 'data-n', 'data-slot', 'data-offer', 'data-good', 'data-item']);
+const MARKS = Object.freeze(['data-hs-act', 'data-n', 'data-slot', 'data-offer', 'data-good', 'data-item', 'data-look', 'data-shelf']);
 function heldKey(root) {
   const el = root.ownerDocument.activeElement;
   return el && root.contains(el) && el.getAttribute('data-hs-act') ? MARKS.filter((a) => el.hasAttribute(a)).map((a) => '[' + a + '="' + el.getAttribute(a) + '"]').join('') : null;
@@ -62,9 +65,12 @@ export function patchIron(root, ctx, st, sought) {
   else if (sc.tab === 'sell') patchSell(box, counter, ctx, st, sc, view);
   else if (sc.tab === 'services') patchServices(box, counter, ctx, st, sc, view);
   else {
-    const pane = root.querySelector('.hw-pane[data-pane="wardrobe"]'), w = WARDROBE.show(pane, (m) => m.wardrobeHtml(), () => ctx.refresh('shop'));
-    if (w) w.patchWardrobe(pane, ctx, sc, () => ctx.refresh('shop'));
-    markup(root.querySelector('.sp-wsaid'), saidHtml(sc.msg));
+    const again = () => ctx.refresh('shop');
+    if (FITTING.body) FITTING.body.patchFitting(root.querySelector('.sp-left'), counter, ctx, sc, view, again);
+    else {
+      for (const [at, words] of [['.sp-cats', ''], ['.sp-case', '<p class="sp-note" role="status">' + esc(FITTING.words()) + '</p>'], ['.sp-stage', ''], ['.sp-pan', ''], ['.sp-foot', '']]) markup(root.querySelector(at), words);
+      FITTING.load(again);
+    }
   }
   if (sc.tab !== 'wardrobe') paintFaces(counter, ctx);
   const back = held ? root.querySelector(held) : null;
@@ -109,8 +115,9 @@ function actBuy(ctx, st, sc, view, action, el, repaint) {
 
 /** Every event ./shop.js is asked about, while the Shop is drawn this way. */
 export function actIron(ctx, body, sc, action, ev, el, repaint) {
-  const cs = ctx.character, view = viewOf(sc);
+  const cs = ctx.character, view = viewOf(sc), fitting = sc.tab === 'wardrobe' && action !== 'tab' ? FITTING.body : null;
   if (ev.type === 'mouseover') {
+    if (fitting) return fitting.actFitting(ctx, sc, view, action, ev, el, repaint);
     const id = el.getAttribute('data-item'), key = el.getAttribute('data-good') || '';
     if (!id || !['ware', 'good'].includes(action)) return false;
     const st = readOf(cs), piece = key.startsWith('piece:') ? pieceSales(cs).pieces.find((s) => 'piece:' + s.piece.id === key) : null, have = st.items.find((r) => r.id === id);
@@ -119,8 +126,7 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
     return false;
   }
   if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
-  const wardrobe = sc.tab === 'wardrobe' ? WARDROBE.shown(body.querySelector('.hw-pane[data-pane="wardrobe"]')) : null;
-  if (wardrobe && action !== 'tab' && wardrobe.actWardrobe(ctx, sc, action, ev, el, repaint)) return true;
+  if (fitting && fitting.actFitting(ctx, sc, view, action, ev, el, repaint)) return true;
   if (ev.type === 'pointerdown') {
     /* a press on what is off says why (say-why), in place of the last answer */
     const why = el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;

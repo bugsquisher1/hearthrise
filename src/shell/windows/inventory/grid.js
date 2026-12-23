@@ -29,7 +29,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { primaryOf, confirmWords, sellCatIds, huntLoot, eatBlock, sameAsWorn } from './state.js';
-import { LOOT_CHOICES, choicesFor, planBlock, dispatchBlock } from '../../loot-dispatch.js';
+import { lootChoices, choicesFor, planBlock, dispatchBlock } from '../../loot-dispatch.js';
 import { pocketHtml, patchCount, patchNeed } from './pockets.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
@@ -51,8 +51,8 @@ import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
 import { cacheLineHtml } from './slot-doors.js';
 
 /* The This hunt row's choices: the three plans, then the pickup filter (loot-dispatch.js). */
-const RULE_OPTIONS = (ironOn() ? '<optgroup label="' + tw('satchel.loot_plan') + '">' : '<optgroup label="Loot plan">') + LOOT_CHOICES.filter((c) => c[2] === 'plan').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('')
-  + '</optgroup><optgroup label="On pickup">' + LOOT_CHOICES.filter((c) => c[2] === 'pickup').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('') + '</optgroup>';
+const optionsOf = (group) => lootChoices().filter((c) => !group || c[2] === group).map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('');
+const RULE_OPTIONS = ironOn() ? optionsOf('') : '<optgroup label="Loot plan">' + optionsOf('plan') + '</optgroup><optgroup label="On pickup">' + optionsOf('pickup') + '</optgroup>';
 /* The keys actions.js and selection.js read are listed behind the window's ? (src/data/shell-windows.js helpKeys, the bag.key_* rows). */
 
 /** The toolbar across the window (tabs, search, sort, categories). */

@@ -1,8 +1,8 @@
 // src/data/text/pl-PL/jewel.js — src/data/text/jewel.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const JEWEL = {
   requires: 'Wymaga: {skill} {need}, masz {have}',
-  limit_hallmark: 'Dzisiejszy limit jest wykorzystany: {limit} [Znak|Znaki|Znaków] Mistrza. Kolejne będą o północy UTC.',
-  limit_reforge: 'Dzisiejszy limit jest wykorzystany: {limit} [przekucie|przekucia|przekuć]. Kolejne będą o północy UTC.',
+  limit_hallmark: 'Dzisiejszy limit jest wykorzystany: {limit} [Znak|Znaki|Znaków] Mistrza. Odnowienie za {left}.',
+  limit_reforge: 'Dzisiejszy limit jest wykorzystany: {limit} [przekucie|przekucia|przekuć]. Odnowienie za {left}.',
   bars_short: '{bar}: potrzeba {need} (posiadane: {have})',
   gem_short: 'Potrzebujesz: {gem}. {where}Bywa też w Domu Wagi.',
   gold_short: 'Brakuje jeszcze {gold}',

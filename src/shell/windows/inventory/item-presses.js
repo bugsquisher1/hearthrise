@@ -15,7 +15,6 @@ import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 import { gold, whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
-import { ruleWords } from './iron-words.js';
 import { piecesOf } from '../../../session/piece-sections.js';
 import { imbueSectionOf } from '../../../session/item-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
@@ -103,12 +102,12 @@ function sellPress(st, sub, o, k, locked) {
     : !sub.piece && storeSpent(st.shop, sub.id) ? k.off(t('controls.sell'), t('details.why_day')) : '';
   k.btn(k.rest, label, 'it-sell', no, {}, k.lead);
 }
-/* the Market: shut by the server's last answer, or the item locked */
-const market = (st, k, attrs, locked) => k.btn(k.rest, t('bag.iv_market'), 'it-market', tradingShut(st.cs) ? k.off(t('bag.iv_market'), t('details.why_market')) : locked ? t('details.why_locked') : '', attrs);
+/* the Market: shut by the server's last answer (the press itself says so, no second row repeats it), or the item locked */
+const market = (st, k, attrs, locked) => { const shut = tradingShut(st.cs); k.btn(k.rest, t(shut ? 'details.why_market' : 'bag.iv_market'), 'it-market', shut ? t('details.why_market') : locked ? t('details.why_locked') : '', attrs); };
 
 function stackPresses(st, sub, o, k) {
   const { id } = sub, locked = !!(st.rules && st.rules.locked.has(id)), to = giveTargets(st), verb = (primaryOf(st, id) || [])[0];
-  if (locked) k.off(t('controls.sell') + ', ' + t('bag.iv_market'), t('details.why_locked'));
+  if (locked) k.off(t('controls.sell') + (tradingShut(st.cs) ? '' : ', ' + t('bag.iv_market')), t('details.why_locked'));
   if (st.away) k.off(t('controls.deposit') + (to.length ? ', ' + t('details.give') : ''), k.town);
   sellPress(st, sub, o, k, locked);
   market(st, k, {}, locked);
@@ -141,7 +140,7 @@ function askHtml(st, sub, o) {
   if (ask.kind === 'sell') {
     q = t('details.ask_sell', { item }); foot = yes(t('controls.sell'));
     if (sub.qty > 1) row(t('details.quantity'), whole(ask.qty));
-    row(t('details.shop_value'), gold(ask.total), prize); suits();
+    row(t(sub.qty > 1 ? 'details.stack_value' : 'details.shop_value'), gold(ask.total), prize); suits();
   } else if (ask.kind === 'break') {
     const bids = st.shop ? st.shop.bids : null, parts = breakParts(sub.piece) || [];
     q = t('details.ask_break', { item }); foot = yes(t('bag.iv_break'));
@@ -164,7 +163,7 @@ function askHtml(st, sub, o) {
   } else if (ask.kind === 'rule') {
     const now = (st.rules && st.rules.loot[sub.id]) || 'keep', bids = st.shop ? st.shop.bids : null;
     q = t('bag.iv_rule');
-    foot = choicesFor(sub.id).map((c) => { const v = c[0], no2 = planBlock(sub.id, v, bids); return IK.btn(ruleWords(c), { act: 'it-rule', sel: v === now, off: pending || !!no2, attrs: { 'data-rule': v, 'data-off-why': no2 || null, title: no2 || null } }); }).join('') + no;
+    foot = choicesFor(sub.id).map(([v, w]) => { const no2 = planBlock(sub.id, v, bids); return IK.btn(w, { act: 'it-rule', sel: v === now, off: pending || !!no2, attrs: { 'data-rule': v, 'data-off-why': no2 || null, title: no2 || null } }); }).join('') + no;
   }
   const many = ask.kind === 'give' || ask.kind === 'rule';
   return '<div class="it-ask" role="alertdialog" aria-label="' + esc(q) + '"><b class="it-q">' + esc(q) + '</b>' + rows.join('') + '<div class="' + (many ? 'it-rest is-2' : 'it-first') + '">' + foot + '</div></div>';

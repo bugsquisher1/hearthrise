@@ -129,7 +129,7 @@ export const ESTATE_TEXT = Object.freeze({
   storage_chest: 'Storage Chest',
   status: 'Status',
   upgraded: 'Upgraded',
-  bought: '{name} purchased.',
+  bought_item: '{name} purchased.',
   bought_unlocks: 'Unlocked: {list}.',
   fully: 'Fully Upgraded',
   none: 'None',

@@ -7,7 +7,7 @@
 //   historyRowOf(raw) · offersOf(raw) · noticesSince(history, seenAt) · noticeLines(rows, away)
 //   pieceFactsOf(raw) · pieceTitle(p)   a single piece a market row names (1271-market-pieces.sql), and its name with its rarity
 // ════════════════════════════════════════════════════════════════════════
-import { whole, gold } from '../render/format.js';
+import { whole } from '../render/format.js';
 import { itemNameFor } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { pieceName, standingWord } from './piece-words.js';
@@ -73,18 +73,18 @@ export function noticesSince(history, seenAt) {
 }
 
 /** The notice for a batch of rows: one line per returned stack, and the sales as one line: the price and what the seller
-    received, the Weighhouse's cut out of it (history's `gold`, the server's). `iron`: the new interface, whose Market says gp. */
-export function noticeLines(rows, away, iron = false) {
-  const out = [], sum = (n) => (iron ? gold(n) : t('shop.news_gold', { n: whole(n) }));
+    received, the Weighhouse's cut out of it (history's `gold`, the server's). */
+export function noticeLines(rows, away) {
+  const out = [];
   const sold = rows.filter((r) => r.what === 'sold');
   if (sold.length === 1 && !away) {
     const s = sold[0];
-    out.push({ key: 'sold', at: s.at, item: s.item, text: s.piece ? t('shop.news_sold_piece', { name: pieceTitle(s.piece), price: sum(s.each || 0), got: sum(s.gold) })
-      : t('shop.news_sold', { qty: whole(s.qty), item: itemNameFor(s.item, s.qty), price: sum((s.each || 0) * s.qty), got: sum(s.gold) }) });
+    out.push({ key: 'sold', at: s.at, item: s.item, text: s.piece ? t('shop.news_sold_piece', { name: pieceTitle(s.piece), price: whole(s.each || 0), got: whole(s.gold) })
+      : t('shop.news_sold', { qty: whole(s.qty), item: itemNameFor(s.item, s.qty), price: whole((s.each || 0) * s.qty), got: whole(s.gold) }) });
   } else if (sold.length) {
     const gross = sold.reduce((n, s) => n + (s.each || 0) * s.qty, 0);
     const got = sold.reduce((n, s) => n + s.gold, 0);
-    out.push({ key: 'sold', at: sold[sold.length - 1].at, item: null, text: t(away ? 'shop.news_sold_away' : 'shop.news_sold_lots', { count: sold.length, price: sum(gross), got: sum(got) }) });
+    out.push({ key: 'sold', at: sold[sold.length - 1].at, item: null, text: t(away ? 'shop.news_sold_away' : 'shop.news_sold_lots', { count: sold.length, price: whole(gross), got: whole(got) }) });
   }
   for (const r of rows.filter((x) => x.what === 'returned')) {
     out.push({ key: 'back', at: r.at, item: r.item, text: r.piece ? t('shop.news_back_piece', { name: pieceTitle(r.piece) })

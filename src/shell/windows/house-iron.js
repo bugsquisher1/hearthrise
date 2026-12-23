@@ -11,16 +11,16 @@ import '../../data/text/late/house.js';
 import '../../data/text/late/estate.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { bagOf, bankOf, goldOf, nameOf } from '../../session/item-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { trainingOf } from '../../session/training-sections.js';
 import { hallWorksOf } from '../../session/hall-works-sections.js';
-import { serverNowOf } from '../../session/hunt-sections.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS } from '../../data/homestead-tiers.js';
 import { ROOM_PERKS } from '../../data/perks.js';
 import { HALL_WORKS } from '../../data/hall-works.js';
 import { say } from '../../data/lang.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, cls, markup, text, style, prop } from '../../render/paint.js';
-import { gold, shortTime, whole } from '../../render/format.js';
+import { dayLeft, gold, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
@@ -72,7 +72,7 @@ function unlocksOf(st, n) {
 /** The line a purchase answers with: what a property opened, by the server's re-read `home`, or the name of what was built. */
 export function boughtWords(cs, offer, label) {
   const st = readHouse(cs), tier = st.home && st.home.tiers.find((x) => x.offer === offer), un = tier ? unlocksOf(st, tier.tier) : '';
-  return un ? t('estate.bought_unlocks', { list: un }) : t('estate.bought', { name: rungOf(label) });
+  return un ? t('estate.bought_unlocks', { list: un }) : t('estate.bought_item', { name: rungOf(label) });
 }
 
 /* ── THE HOME ── */
@@ -177,8 +177,7 @@ function dummyPanel(st, ds) {
 }
 
 /* the day's builds are counted by the server's day (UTC): the time left of it, once its clock is read */
-const DAY_MS = 86400000;
-const againRow = (cs) => { const now = serverNowOf(cs); return Number.isFinite(now) ? IK.row(t('estate.works_again'), shortTime(DAY_MS - now % DAY_MS), { tone: 'loss' }) : ''; };
+const againRow = (cs) => { const now = serverNowOf(cs); return Number.isFinite(now) ? IK.row(t('estate.works_again'), dayLeft(now), { tone: 'loss' }) : ''; };
 
 function worksPanel(st, ws) {
   const w = st.w;

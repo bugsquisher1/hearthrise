@@ -10,7 +10,7 @@
 //   provider  which system's provider owns the entry
 //   targets   the target kinds it can apply to (player | monster)
 //   ask       an action against another player asks once before it runs (QA pass 16): the question, {name} the target's;
-//             the entry's button reads Sure? until the next press runs it, and a closed menu forgets it
+//             the entry's button reads Confirm until the next press runs it, and a closed menu forgets it
 // ════════════════════════════════════════════════════════════════════════
 
 /** @typedef {Readonly<{ id: string, label: string | ((target: object) => string), provider: string, targets: readonly string[], ask?: string, hidden?: boolean, order: number }>} MenuEntry */

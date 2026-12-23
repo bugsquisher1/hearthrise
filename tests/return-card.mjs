@@ -179,20 +179,20 @@ const hero = (slot, o = {}) => {
   const two = [line(0, 'Hale', {}), line(1, 'Yeva', {})];
   const of = (m) => (a) => m[a.slot];
   const out = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 10 * 60000 }) }));
-  check('RC-8', !!out && out.rest && out.text === 'Out of stamina. Full again in 12 h 0 min.', 'every hero out: rest, until the last is full (' + JSON.stringify(out) + ')');
+  check('RC-8', !!out && out.rest && out.text === 'Out of stamina. Full again in 12h 0m.', 'every hero out: rest, until the last is full (' + JSON.stringify(out) + ')');
   /* playtest loop 8: "Rest" only closed the card while four heroes stood idle, and "Everyone is busy" was said over them */
   const spent = of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 0 }) }), idle = [{ slot: 1, name: 'Yeva' }];
   const put = nextOf(two, spent, idle), press = leadOf(two[0], true, put);
-  check('RC-8', put.rest && put.work === 1 && put.text === 'Out of stamina. Full again in 12 h 0 min. Jobs use no stamina.', 'every hero out, one idle: a job (' + JSON.stringify(put) + ')');
+  check('RC-8', put.rest && put.work === 1 && put.text === 'Out of stamina. Full again in 12h 0m. Jobs use no stamina.', 'every hero out, one idle: a job (' + JSON.stringify(put) + ')');
   check('RC-9', press.act === 'away-work' && press.slot === 1 && press.label === 'Pick a new job', 'the press finds the idle hero a job (' + JSON.stringify(press) + ')');
   const jobs = [{ slot: 0, key: 'w0', still: true, work: 'town:job:j0', facts: { name: 'Hale', job: 'x' } }], stood = nextOf(jobs, () => null, idle);
   check('RC-8', stood.work === 1 && stood.text === 'Yeva is free for a new job.', 'one at work, one idle: never Everyone is busy (' + JSON.stringify(stood) + ')');
   const ready = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 6 * H }), 1: hero(1, { reason: 'stamina', ms: 4 * H }) }));
-  check('RC-8', !!ready && !ready.rest && ready.text === 'Your heroes have stamina to hunt for 4 h 0 min.', 'every hero able: for as long as the first lasts (' + JSON.stringify(ready) + ')');
+  check('RC-8', !!ready && !ready.rest && ready.text === 'Your heroes have stamina to hunt for 4h 0m.', 'every hero able: for as long as the first lasts (' + JSON.stringify(ready) + ')');
   const some = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 6 * H }) }));
   check('RC-8', !!some && !some.rest && some.text === '1 of 2 heroes have stamina to hunt.', 'some of each (' + JSON.stringify(some) + ')');
   const hunting = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }));
-  check('RC-8', !!hunting && hunting.text === 'Nothing needs you yet. There\'s stamina for another 3 h 0 min of hunting.', 'still hunting (' + JSON.stringify(hunting) + ')');
+  check('RC-8', !!hunting && hunting.text === 'Nothing needs you yet. There\'s stamina for another 3h 0m of hunting.', 'still hunting (' + JSON.stringify(hunting) + ')');
   /* playtest loop 9: the best hour of the game was never pointed at */
   const climb = (best, level) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H });
     const sec = { tower: { hunt: TOWER_RULES.hunt, rules: { room_size: 5, landing_every: 10, floor_limit_ms: 1, landing_limit_ms: 1, floor_top: 100 }, best_floor: best }, level: { xp: 1, level, into: 1, need: 2 } };
@@ -246,7 +246,7 @@ const hero = (slot, o = {}) => {
   const day = [job(2, 'Mirela', { job: 'Catch Shrimp', made: 2044, item: 'Raw Shrimp', xp: 35964, trade: 'Fishing' }), job(0, 'Corwen', { made: 292, item: 'Cooked Shrimp', xp: 502, trade: 'Cooking' }),
     job(1, 'Hale', { job: 'Smelt Bronze', left: 7800000 }), job(3, 'Yeva', { job: 'Chop Logs' }), line(4, 'Brask', {})];
   const rows = heroesOf(day.slice(0, 4)).map((r) => [r.name, r.said, r.nums].join(' | '));
-  const WANT = ['Corwen | Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP. | ', 'Hale | Smelt Bronze. Done in 2 h 10 min. | ', 'Mirela | Catch Shrimp. Finished with 2,044 Raw Shrimp and 35,964 Fishing XP. | ', 'Yeva | Chop Logs. Finished. | '];
+  const WANT = ['Corwen | Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP. | ', 'Hale | Smelt Bronze. Done in 2h 10m. | ', 'Mirela | Catch Shrimp. Finished with 2,044 Raw Shrimp and 35,964 Fishing XP. | ', 'Yeva | Chop Logs. Finished. | '];
   check('RC-12', JSON.stringify(rows) === JSON.stringify(WANT), 'a hero at a job a row in slot order: made with its trade XP, or its time left (' + JSON.stringify(rows) + ')');
   /* RC-12t THE FAST START (Tyler 2026-12-20): a trade Level the job reached is said on its row */
   const up = heroesOf([job(0, 'Mirela', { job: 'Catch Shrimp', made: 2044, item: 'Raw Shrimp', xp: 35964, trade: 'Fishing', tradeLevel: 12 })])[0].said;
@@ -353,7 +353,7 @@ const hero = (slot, o = {}) => {
   const hunted = hero(0, { reason: 'gold_out', ms: 12 * H });
   check('RC-16', endedLineOf([pellow], own(hunted)) === 'Pellow stopped hunting. There wasn\'t enough gold for more supplies.', 'CONTROL: a hunt that ran dry is still a hunt');
   const rows = heroesOf(list, (a) => (a.slot === 0 ? { training: true, ended: true } : null)).map((r) => r.name + ' | ' + r.said + ' | ' + r.nums);
-  check('RC-16', JSON.stringify(rows) === JSON.stringify(['Pellow | In town. | Reached Melee 10.', 'Shoota | Mine Copper Ore. Done in 6 h 27 min. | ', 'McGavin | Chop Normal Logs. Done in 6 h 27 min. | ']), 'what each hero is doing now (' + JSON.stringify(rows) + ')');
+  check('RC-16', JSON.stringify(rows) === JSON.stringify(['Pellow | In town. | Reached Melee 10.', 'Shoota | Mine Copper Ore. Done in 6h 27m. | ', 'McGavin | Chop Normal Logs. Done in 6h 27m. | ']), 'what each hero is doing now (' + JSON.stringify(rows) + ')');
   const nums = (f) => heroesOf([line(0, 'Hale', f)])[0].nums;
   const says = [nums({ lvTo: 5, gold: 200 }), nums({ lvTo: 4, gold: -300 }), nums({ lvTo: 5, gold: null }), nums({ lvTo: 5, gold: null, train: { skill: 'melee', from: 8, to: 8, xp: 900 } })];
   check('RC-16', JSON.stringify(says) === JSON.stringify(['Earned 200 gp.', 'Dropped to Level 4. Supplies cost 300 gp more than the loot paid.', '', 'Earned 900 Melee XP.']), 'what the absence changed, a sentence of two numbers at most (' + JSON.stringify(says) + ')');

@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "9e7c510ff16c940a22f3a21c1c8fca2857a89c97e2ec48f2279fa206de30c686",
+ "digest": "16a41b1ed685b3135857183611fb2a76677e5916961a16f11e4fe0b63e94f83d",
  "counts": {
   "relations": 470,
-  "functions": 1318,
+  "functions": 1320,
   "policies": 127,
   "indexes": 692,
   "triggers": 173,
@@ -1058,6 +1058,7 @@
    "hr_hunt_party_decline(p_slot integer, p_invite uuid, p_idem uuid)",
    "hr_hunt_party_disband(p_slot integer, p_idem uuid)",
    "hr_hunt_party_invite(p_slot integer, p_name text, p_idem uuid)",
+   "hr_hunt_party_invite_cancel(p_slot integer, p_invite uuid, p_idem uuid)",
    "hr_hunt_party_invite_own(p_slot integer, p_other_slot integer, p_idem uuid)",
    "hr_hunt_party_invite_player(p_slot integer, p_target uuid, p_target_slot integer, p_idem uuid)",
    "hr_hunt_party_join_with(p_slot integer, p_invite uuid, p_bring integer[], p_idem uuid)",
@@ -1714,6 +1715,7 @@
    "hr_trade_order_start(p_slot integer, p_recipe text, p_amount bigint, p_gold bigint, p_idem uuid)",
    "hr_trade_quotes_of(p_user uuid, p_slot integer, p_recipe text)",
    "hr_trade_roll(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint, p_seed bigint)",
+   "hr_trade_row_each(p_user uuid, p_slot integer, p_kind text, p_rung integer, p_r_level integer, p_out integer, p_inputs jsonb, p_level integer, p_pace integer, p_whole boolean)",
    "hr_trade_speed_pm(p_level integer)",
    "hr_trade_store_ask(p_kind text, p_hero_step integer)",
    "hr_trade_store_bid(p_kind text, p_band integer, p_q integer)",

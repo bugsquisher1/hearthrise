@@ -69,7 +69,7 @@ function marketStub(book, s, rules = RULES) {
       const pelt = m.item === 'wolf_pelt';
       return { ok: true, rules: RULES, item: summary(m.item), history: [], recent: [],
         asks: pelt ? [{ each: 50, qty: 2, listings: [{ id: OTHER, qty: 2, mine: false }] }] : [],
-        bids: pelt ? { orders: 2, qty: 5, best_each: 90 } : { orders: 0, qty: 0, best_each: null } };
+        bids: pelt ? { orders: 2, qty: 5, best_each: 90, best_qty: 1 } : { orders: 0, qty: 0, best_each: null } };
     }
     if (body.verb === 'market_mine') return { ok: true, rules, locked: false, listings: [], pieces: [], history: [], today: {}, wanted: book.wanted.slice(), max_wanted: 20 };
     if (!rules.enabled && /^market_(piece_)?wants$/.test(body.verb)) return { ok: false, verb: body.verb, error: 'market_closed' };

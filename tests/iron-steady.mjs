@@ -84,7 +84,7 @@ function pure() {
 /* The bag as drawn: the frame, the grid's box, every notice on screen, and what lies over the grid that the grid does not hold. */
 const LOOK = (b) => {
   const win = document.querySelector(b.trim()), r = win.getBoundingClientRect(), g = win.querySelector('.iv-well').getBoundingClientRect();
-  const says = [...win.querySelectorAll('.iv-says > *')].filter((e) => e.getClientRects().length && e.textContent.trim()).map((e) => ({ c: e.className, q: e.getBoundingClientRect() }));
+  const says = [...win.querySelectorAll('.iv-says > *, .iv-foot > .hw-bulk')].filter((e) => e.getClientRects().length && e.textContent.trim()).map((e) => ({ c: e.className, q: e.getBoundingClientRect() }));
   const over = [];
   for (let x = g.left + 8; x < g.right - 8; x += 20) for (let y = g.top + 8; y < g.bottom - 4; y += 12) { const at = document.elementFromPoint(x, y); if (at && !win.querySelector('.iv-well').contains(at) && !at.contains(win.querySelector('.iv-well'))) over.push(String(at.className).slice(0, 40)); }
   const shown = (q) => { const e = win.querySelector(q); return !!e && e.getClientRects().length > 0; };
@@ -255,6 +255,8 @@ async function checks(overrides, shots, opts) {
           const two = await page.evaluate(LOOK, B);
           if (!two.says.some((c) => /hw-bulk/.test(c))) fails.push('IY-4 CONTROL: no selection strip with two stacks picked: ' + JSON.stringify(two.says));
           clear(two, 'the selection');
+          /* the selection's line stands in the foot: over the grid's end it took two rows of the bag and cut a third (owner 2026-12-23) */
+          if (two.grid !== a.grid) fails.push('IY-4 the selection takes room from the bag: its grid is ' + two.grid + ' px, was ' + a.grid);
           /* said and measured in one step: the window's own repaint takes the words away */
           const said = await page.evaluate('(() => { document.querySelector(' + JSON.stringify(B + '.hh-intent-msg') + ").textContent = 'Equipped 2 pieces.'; return (" + LOOK + ')(' + JSON.stringify(B) + '); })()');
           if (!said.says.some((c) => /intent-msg/.test(c)) || said.grid >= a.grid) fails.push('IY-4 CONTROL: the answer takes no room: ' + JSON.stringify(said));
@@ -533,6 +535,7 @@ const MUTANTS = [
   ['IY-3 a page with no name and no way back', IRON, "prop(head, 'hidden', sc.tab === 'bag');", "prop(head, 'hidden', true);"],
   ['IY-3 the page outlives its hunt', IRON, "sc.pageOut !== out) sc.tab = 'bag';", 'sc.pageOut !== out) void out;'],
   ['IY-4 Chat open in town, Item Details hides the bag', 'src/shell/windows/inventory/item-place.js', "blocks.some((b) => b.soft)", 'false'],
+  ['IY-4 the selection stands under the grid again', 'src/shell/windows/inventory/grid.js', "(msg ? '' : selBarHtml())", 'selBarHtml()'],
   ['IY-4 what the bag says lies over its grid', SHEET, ':root[data-ui="iron"] .iv-says { grid-row: 3; ', ':root[data-ui="iron"] .iv-says { grid-row: 2; align-self: end; z-index: 3; '],
   ['IY-4 a Ctrl+click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '!sc.picking && ', ''],
   ['IY-5 a change not saved is dropped by Escape', 'src/shell/bar-draft.js', '  return !s.ask;\n', '  return true;\n'],

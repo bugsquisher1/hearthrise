@@ -113,15 +113,17 @@ export function toolsHtml(g) {
 /* the window's own line: the last press's answer */
 const msgHtml = () => '<p class="hh-intent-msg" role="status" aria-live="polite"></p>';
 
-/** The job at work, the selection's line and the sale's question; `msg`: the window's own line with them (the new interface, iron.js). */
+/** The selection line ("3 selected · value 120 gp", selection.js) with its bulk tools (the glossary's words, controls.js); it shows while a selection stands. */
+export const selBarHtml = () => '<div class="hw-bulk"><span class="hw-selcount"></span>'
+  + '<button type="button" class="hh-tool" data-hs-act="sell-sel">' + tw('controls.sell_selected') + '</button>'
+  + '<button type="button" class="hh-tool" data-hs-act="deposit-sel">' + t('controls.deposit') + '</button>'
+  + '<button type="button" class="hh-tool" data-hs-act="lock-sel">' + t('controls.lock') + '</button>'
+  + '<button type="button" class="hh-tool" data-hs-act="clear-sel">' + t('controls.clear') + '</button></div>';
+
+/** The job at work, the selection's line and the sale's question; `msg`: the window's own line with them, the selection's line in the foot (the new interface, iron.js). */
 export function bulkHtml(msg = false) {
   return '<div class="hw-burying" role="status"><span class="hw-burying-q"></span><button type="button" class="hh-tool" data-hs-act="bury-stop">' + t('controls.stop') + '</button></div>'
-    /* the selection line ("3 selected · value 120 gp", selection.js) with its bulk tools (the glossary's words, controls.js); it shows while a selection stands */
-    + '<div class="hw-bulk"><span class="hw-selcount"></span>'
-    + '<button type="button" class="hh-tool" data-hs-act="sell-sel">' + tw('controls.sell_selected') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="deposit-sel">' + t('controls.deposit') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="lock-sel">' + t('controls.lock') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="clear-sel">' + t('controls.clear') + '</button></div>'
+    + (msg ? '' : selBarHtml())
     /* THE SALE'S CONFIRM STANDS UNDER THE PRESS THAT ASKED IT (QA pass 16: under the plan's copy buttons it opened below the fold at 1280x720): Sell selected
        just above it, Sell all just below */
     + '<div class="hw-confirm" role="alertdialog" aria-label="' + t('satchel.confirm_the_sale') + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'

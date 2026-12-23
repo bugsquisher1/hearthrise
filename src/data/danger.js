@@ -59,8 +59,8 @@ import { tierLevel, traitPool, maxRankAt } from './gear-steps.js';
 //   depth = (1 + PAY.payStepXp) ^ gap, gap = the step - the ground's reference step (DANGER_GROUNDS refStep), held to PAY.gapMax above
 // A company holding its ground's reference step earns the hours table; one step deeper earns payStepXp more (04 section 7: power is paid
 // out as depth). No party table and no under-floor share on the scale (04 section 7: the gap does catch-up; a carried hero is paid its
-// OWN Level's table rate, never more). Coin a kill is the row's roll x the pull's share (so a pull pays the as-built pull's coin at any
-// size) x PAY.coinPm / 1000 x (1 + payStepCoin) ^ gap, payStepCoin the WAGE's (src/data/wage.js): one coin ratio a step across grounds and
+// OWN Level's table rate, never more). Coin a kill is the row's roll x the pull's share (so a pull pays one pull's coin at any
+// size: danger.js coinShareAt) x PAY.coinPm / 1000 x (1 + payStepCoin) ^ gap, payStepCoin the WAGE's (src/data/wage.js): one coin ratio a step across grounds and
 // inside one, smaller than the XP ratio (04 section 11; lane/econ-levers 2026-11-22 retired the engine's own 0.7% coin ratio).
 //   refKillsHead 120   MEASURED 2026-11-22 (v1-climb.mjs, base:steady, 2 seeds x 6 h): the Steady mixed four at Level 60 on Muster
 //                      Barrows kills 481 an hour at its held step (589.5 +- 14), 120 a head. Kills an hour hold there with Level (477 at 70)

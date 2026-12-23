@@ -70,7 +70,7 @@ const world = ({ me = 37, others = [37, 31, 24], run = null, leader = 0, short =
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const openTower = async (page) => { await pressBar(page, 'tower'); return wait(page, (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).position === 'relative' && e.clientHeight > 60; }, W + '.bt-pane:not([hidden]) .bt-shaft', 9000); };
 const tab = async (page, id) => { await page.click(W + '.ik-tab[data-tab="' + id + '"]'); await page.waitForTimeout(350); };
-const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
+const SIZES = [{ width: 1366, height: 768 }, { width: 1911, height: 936 }, { width: 1920, height: 1080 }];
 
 /* the page as a player sees it */
 const LOOK = (w) => {
@@ -80,7 +80,9 @@ const LOOK = (w) => {
   const top = (q) => { const e = pane.querySelector(q); return !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().bottom <= side.bottom + 1; };
   const lines = Array.from(pane.querySelectorAll('.bt-side *, .bt-foot *')).filter((e) => e.children.length === 0 && e.textContent.trim() && e.getClientRects().length);
   const go = pane.querySelector('.bt-go');
-  return { plates: Array.from(pane.querySelectorAll('.bt-pl')).map((p) => Array.from(p.children).map((c) => c.textContent).join(' / ')), keeper: said('.bt-keeper'), nx: said('.bt-nx'), head: said('.bt-unlock .ik-sec'), need: said('.bt-need'),
+  /* a head in view with the first line under it out of view (the owner's window, 2026-12-23: Key Tiers over nothing) */
+  const bare = Array.from(pane.querySelectorAll('.bt-side .ik-sec')).filter((h) => { let n = h.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling; return !!n && h.getClientRects().length > 0 && h.getBoundingClientRect().top < side.bottom - 4 && n.getBoundingClientRect().top >= side.bottom - 4; }).map((h) => h.textContent);
+  return { bare, plates: Array.from(pane.querySelectorAll('.bt-pl')).map((p) => Array.from(p.children).map((c) => c.textContent).join(' / ')), keeper: said('.bt-keeper'), nx: said('.bt-nx'), head: said('.bt-unlock .ik-sec'), need: said('.bt-need'),
     low: Array.from(pane.querySelectorAll('.bt-lim.is-low b')).map((b) => b.textContent), why: said('.bt-why'), facts: said('.bt-facts'), run: said('.bt-run'), go: go && go.getClientRects().length ? (go.disabled ? 'off' : go.textContent) : '',
     seen: ['.bt-go', '.bt-start select', '.bt-door .hw-after-pick'].filter((q) => !whole(q)), under: ['.bt-plates', '.bt-keeper', '.bt-need'].filter((q) => !top(q)),
     over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1, small: lines.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.slice(0, 30)),
@@ -179,7 +181,7 @@ async function checks(overrides, shots, opts) {
         const r = await look(), at = ' on ' + id + ' at ' + v.width + ': ';
         await shot(page, 'tower-iron-' + id + '-' + v.width);
         if (r.go !== (id === 'climb' ? 'Enter Tower' : 'Enter Catacombs') || r.seen.length || r.over || r.under.length) fails.push('TI-2 out of view' + at + JSON.stringify([r.go, r.seen, r.under, r.over]));
-        if (r.small.length || r.cut.length) fails.push('TI-2 small or cut' + at + JSON.stringify([r.small, r.cut]));
+        if (r.small.length || r.cut.length || r.bare.length) fails.push('TI-2 small, cut or a head over nothing' + at + JSON.stringify([r.small, r.cut, r.bare]));
         const want = id === 'climb' ? ['Personal Best / Floor 37 / Tyler, Rank #214', 'Party Checkpoint / Floor 20 / Party Starts at 21', 'Next Milestone / Floor 40 / 3 Floors to Go'] : ['Personal Best / Room 26 / Tyler, Rank #88', 'Party Checkpoint / Room 10 / Party Starts at 11', 'Next Milestone / Room 30 / 4 Rooms to Go'];
         if (r.plates.join() !== want.join()) fails.push('TI-2 the plates' + at + r.plates.join());
         const line = id === 'climb' ? 'Tamsin must clear Floor 30. The party can then start at Floor 31.' : 'Tamsin must clear Room 20. The party can then start at Room 21.';
@@ -198,7 +200,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'tower-iron-first-room');
         if (!/^Personal Best \/ None Yet \/ Tyler$/.test(c.plates[0]) || c.need !== 'All heroes must clear Room 10 to start at Room 11.') fails.push('TI-3 a first descent reads ' + JSON.stringify([c.plates[0], c.need]));
       });
-      await play('TI-3', world({ me: 24, others: [] }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-alone'); if (r.need !== 'Tyler must clear Floor 30 to start at Floor 31.' || !/^Checkpoint \/ Floor 20/.test(r.plates[1])) fails.push('TI-3 a hero alone reads ' + JSON.stringify([r.need, r.plates[1]])); });
+      await play('TI-3', world({ me: 24, others: [] }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-alone'); if (r.bare.length) fails.push('TI-3 a head over nothing: ' + r.bare); if (r.need !== 'Tyler must clear Floor 30 to start at Floor 31.' || !/^Checkpoint \/ Floor 20/.test(r.plates[1])) fails.push('TI-3 a hero alone reads ' + JSON.stringify([r.need, r.plates[1]])); });
       for (const [w, line] of [[{ me: 24, others: [], cat: [0] }, 'Tyler must clear Room 10 to start at Room 11.'], [{ cat: [26, 26, 14, 12] }, 'Maela and Tamsin must each clear Room 20. The party can then start at Room 21.']]) await play('TI-3', world(w), null, async (page, s, look) => {
         await tab(page, 'catacomb');
         await page.waitForTimeout(500);

@@ -36,8 +36,9 @@
    the leader's name were cut in every language (town review) */
 :root[data-ui="iron"] .hz-who > .hz-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-lead)/1.25 var(--f-display); letter-spacing: .02em; color: var(--k-value); }
-:root[data-ui="iron"] .hz-name.is-long { font: 700 var(--t-small)/1.25 var(--f-ui); letter-spacing: 0; }
+:root[data-ui="iron"] .hz-name.is-long { font: 700 var(--t-small)/1.25 var(--f-ui); letter-spacing: -.01em; }
 :root[data-ui="iron"] .hz-role { font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .hz-name.is-long + .hz-role { margin-left: calc(-2 * var(--m-ap)); letter-spacing: 0; }
 :root[data-ui="iron"] .hz-who > .hz-doing { white-space: normal; font: 600 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .hz-who > .hz-facts { display: flex; flex-wrap: wrap; gap: 0 calc(6 * var(--m-ap)); font: 500 var(--t-micro)/1.15 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-count); }
 :root[data-ui="iron"]:not(:lang(en)) .hz-who > .hz-facts { column-gap: calc(3 * var(--m-ap)); }

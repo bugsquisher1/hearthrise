@@ -5,7 +5,8 @@
 //   openEnd(ctx, wm)   the hero on screen has a freshly ended hunt: show an own hero of its party still on the same run; once the last one is
 //                             down, go back to the hero that fell first, its summary open; else open this hero's own summary
 //   standOver(ctx)   the hero on screen was shown for another's sake and its own run is over too (also when it ended before it was on screen)
-//   standOf(cs, peers, cardsOf, nowMs)   the slot of that hero, or null (pure)
+//   standOf(cs, peers, cardsOf, nowMs)   the slot of that hero, or null (pure). A hero that LEFT is watched home by nobody: the player pressed it, and with the
+//                             whole party leaving the screen went to another hero for two seconds, then black, then back (town review 2026-12-23 T110)
 //
 // Display only: it changes which open hero is on screen and nothing else. It moves nobody who opened a window (Chat stands open by itself), who
 // went to a hero of their own choice, or who comes back to a climb that ended a while ago.
@@ -13,6 +14,8 @@
 import { partyResultRows } from './party-result.js';
 import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { summariesOf } from '../hunt-view/summary-recorder.js';
+import { endedSessionOf } from '../hunt-view/summary-model.js';
+import { LEAVES_ALONE } from '../data/hunt-sessions.js';
 
 /* an end older than this was not on screen */
 const JUST_NOW_MS = 60000;
@@ -23,6 +26,8 @@ const WATCH = new WeakMap();
 export function standOf(cs, peers, cardsOf, nowMs) {
   const cur = cardsOf(cs)[0];
   if (!cur || !Number.isFinite(cur.at) || Math.abs(nowMs - cur.at) > JUST_NOW_MS) return null;
+  const end = endedSessionOf(cs);
+  if (end && end.id === cur.id && LEAVES_ALONE.includes(end.reason)) return null;
   const on = partyResultRows(cs, cur, peers, cardsOf).find((r) => r.own && !r.self && r.spot === 'on');
   return on ? on.slot : null;
 }

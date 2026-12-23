@@ -77,17 +77,17 @@ function pickPart(p, tips, glyphs) {
 const wingsHtml = (p) => IK.tabs(['items', 'hours'].map((w) => IK.tab(t(w === 'items' ? 'yard.sec_items' : 'yard.sec_hours'), { on: p.view.wing === w, act: 'wing', attrs: { 'data-wing-to': w } })).join(''))
   + (p.view.wing === 'items' ? '<span class="tr-scope is-tab">' + esc(t('yard.optional')) + '</span>' : '');
 
-/* the words over and under the stick: where the skill stands, where the gold gives out, and how long the next level takes */
+/* the words over and under the stick: where the skill stands, where this session ends, and how long the next level takes */
 function patchStick(root, p, tips) {
   const box = root.querySelector('.tr-stick'), f = p.forecast, calm = still(root.ownerDocument);
   prop(box, 'hidden', !f);
   if (!f) return;
   const a = f.now, reach = !f.reach || f.reach.level > a.level ? 1 : f.reach.pct, pays = reach > a.pct || reach === 1, stops = reach < 1 && pays;
   paintStick(box.querySelector('canvas'), STICK_W, { reach, done: a.pct, pin: stops, frame: !p.run ? null : calm ? 0 : Math.floor(p.now / FLAME_MS) });
-  const left = (v) => 'left:' + along(STICK_W, v) * 2 + 'px', close = stops && reach - a.pct < 0.42;
+  const left = (v) => 'left:' + along(STICK_W, v) * 2 + 'px', close = stops && reach - a.pct < 0.42, broke = f.reachEnd.includes('gold');
   const next = f.nextMs === null ? '' : t('yard.skill_level_in', { skill: skillWord(p.skill), level: a.level + 1, time: span(f.nextMs) });
   markup(root.querySelector('[data-part="stick"]'), '<span class="is-up' + (a.pct > 0.9 ? ' is-r' : a.pct < 0.06 ? ' is-l' : '') + '" style="' + left(a.pct) + '"><b>' + esc(pctWords(a)) + '</b></span>'
-    + (stops ? '<span class="is-up is-out' + (close ? ' is-l' : reach > 0.8 ? ' is-r' : '') + '" style="' + (close ? left(Math.min(reach, 0.6)) : left(reach)) + '">' + esc(t(f.reachEnd.includes('gold') ? 'yard.gold_out' : 'yard.ends')) + '</span>' : '')
+    + (stops ? '<span class="is-up' + (broke ? ' is-out' : ' is-end') + (close ? ' is-l' : reach > 0.8 ? ' is-r' : '') + '" style="' + (close ? left(Math.min(reach, 0.6)) : left(reach)) + '">' + esc(t(broke ? 'yard.gold_out' : 'yard.ends')) + '</span>' : '')
     + '<span class="is-dn is-l" style="' + left(0) + '">' + esc(at(p.skill, a.level)) + '</span><span class="is-dn is-r" style="' + left(1) + '">' + esc(next) + '</span>');
   const xpH = f.boostMs > 0 ? f.xpH * p.pm / 1000 : f.xpH;
   attr(box, 'data-hs-act', 'tip'); attr(box, 'data-tip', 'stick');

@@ -10,7 +10,7 @@ import { IK } from '../../../render/iron-kit.js';
 import { whole, DASH, MINUS } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t, hasText } from '../../../render/player-text.js';
-import { boostsOf, chancePpm, findSpread, untilFind } from '../../../core/chest-odds.js';
+import { boostRow, boostsOf, chancePpm, findSpread, untilFind } from '../../../core/chest-odds.js';
 import { itemName, itemIconHtml } from '../../widgets/bits.js';
 import { standingOf } from '../../item-standing.js';
 import { metalWord } from '../../tower-stage.js';
@@ -63,10 +63,11 @@ function keysHtml(m, pending) {
 
 /* the chance: the number, and beside it what makes it; under it what the next chest has */
 function chanceHtml(m) {
-  const next = pct(chancePpm(m.k, m.dry + 1, m.boost)), x = (pm) => '<i>×</i>' + esc(mult(pm));
+  /* several chests are all opened with this boost; after a single one the next is told with no Cinders added, the number the page then shows */
+  const then = m.n > 1 ? m.boost : boostRow(m.k, 0), next = pct(chancePpm(m.k, m.dry + 1, then)), x = (pm) => '<i>×</i>' + esc(mult(pm));
   /* one chest's rule in full, and in one line for a short screen, where several chests say it once, in their own odds (iron-chest.css) */
   const brief = m.ppm < 1000000 && m.n === 1 ? '<p class="ic-note is-brief">' + esc(t('hearthchest.many', { next })) + '</p>' : '';
-  const words = m.ppm >= 1000000 ? t('hearthchest.sure', { next: pct(chancePpm(m.k, 0, m.boost)) }) : m.n > 1 ? t('hearthchest.many', { next }) : t('hearthchest.one_' + m.kind, { step: mult(m.stepPm), next });
+  const words = m.ppm >= 1000000 ? t('hearthchest.sure', { next: pct(chancePpm(m.k, 0, then)) }) : m.n > 1 ? t('hearthchest.many', { next }) : t('hearthchest.one_' + m.kind, { step: mult(m.stepPm), next });
   return IK.sec(t('hearthchest.sec_' + m.kind)) + '<div class="ic-chance' + (m.ppm >= 1000000 ? ' is-sure' : '') + '"><div class="ic-num" tabindex="0" data-ic-tip="final"><b>' + esc(pct(m.ppm)) + '</b><span>' + esc(t(m.n > 1 ? 'hearthchest.first_chest' : 'hearthchest.this_chest'))
     + '</span></div><div class="ic-sum">' + IK.row(t('hearthchest.base'), pct(m.k.basePm * 1000), { attrs: tip('base') })
     + IK.row(t('hearthchest.warmth'), x(m.warmPm), { html: true, cls: m.warmPm > 1000 ? 'is-hot' : '', attrs: tip('warmth') })

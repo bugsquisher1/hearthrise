@@ -22,13 +22,14 @@ import { isRareOnly } from '../../hunt-ground-facts.js';
 import { isSuperRare, handsDropped, equipOps } from '../../bag-model.js';
 import { huntGear } from '../../gear-gate.js';
 import { isWorn } from './item-facts.js';
-import { itemOf, heroFacts, verdictFor } from '../../item-verdicts.js';
+import { itemOf, heroFacts, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
 import { clearSelection } from './selection.js';
 import { stateOf, confirmFor, primaryOf } from './state.js';
 import { itemDoors } from './actions.js';
 import { putOn } from './piece-acts.js';
 import { actCarry, actReroll } from './slot-doors.js';
+import { MENU } from './menu.js';
 import { pieceSlotOf } from './doll.js';
 import { hideTip } from '../item-tip.js';
 import { offerForSale } from '../market-door.js';
@@ -128,6 +129,22 @@ function primary(st, sub, repaint) {
   const verb = (primaryOf(st, sub.id) || [])[0], kind = { hearth: 'burn', use: 'outfit' }[verb];
   if (kind) { sc.ask = { kind, key: sub.key, hero: nameOf(st.cs) || '' }; repaint(); return true; }
   return false;
+}
+
+/* the menu's Equip of a weapon that takes the other hand's piece off asks in the window at once, as the window's own Equip does (town review T105) */
+MENU.act = (ctx, action, repaint) => {
+  const st = stateOf(ctx), { sc } = st, id = sc.menu && sc.menu.id;
+  if (action !== 'm-equip' || !id || sc.pending || !emptiesHand(st, id)) return false;
+  open(sc, { cursor: id, look: id });
+  const sub = subjectOf(st);
+  if (sub) putOnHero(st, sub, st.cs, repaint); else repaint();
+  return true;
+};
+
+/* does wearing the stack `id` on the viewed hero take the other hand's piece off? */
+function emptiesHand(st, id) {
+  const slot = isWorn(id) && !huntGear(st.cs) ? slotFor(itemOf(id), heroFacts(st.cs)) : null;
+  return !!slot && !!handsDropped(slot, equipOps(slot, id, st.eq), st.eq);
 }
 
 /** Put it on hero `cs`: ONE intent, into the slot the comparison read (item-verdicts.js slotFor: the weaker of two rings), after a yes when the other hand empties. */

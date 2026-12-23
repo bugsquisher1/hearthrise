@@ -855,6 +855,29 @@ async function pureRules(M) {
     if (names.join('|') !== 'Wenna Holt|Wenna Holt|Wenna Holt|Torr Holt|Torr Marsh|Corra') fail('WH-3 the tab read ' + names.join(' | '));
     if (wh.lines(tab).length !== 3) fail('WH-3 the lines of every hero of the player are one conversation: ' + wh.lines(tab).length);
   }
+  // WH-4 (connection sweep 2026-12-23): THE SAME ACCOUNT ON TWO SCREENS. A sent whisper is pushed to the other player only, so the sender's own second
+  //      screen kept one side of the talk until a reload. Another tab is told and reads once; a conversation brought on screen re-reads, once a minute at most
+  {
+    const line = (n, mine) => row(Object.assign({ id: '00000000-0000-4000-8000-0000000d000' + n, channel: undefined, body: 'n' + n, created_at: '2026-12-02T10:00:0' + n + 'Z' }, mine ? { from_id: UID, from_name: 'Me', to_id: OTHER, to_name: 'Wenna' } : { to_id: UID, to_name: 'Me' }));
+    let held = [line(1)], at = 1e6; const screens = [];
+    const screen = () => {
+      const { acct, calls } = fakeAccount({ hr_whispers_recent: () => ({ ok: true, lines: held }), hr_whisper_send: () => { held = held.concat(line(2, true)); return { ok: true, line: held[held.length - 1] }; } });
+      const rt = fakeRealtime(), wh = new M.wh.WhisperStore({ account: acct, realtime: rt, now: () => at }), me = { wh, rt, tab: M.wh.whisperTab(OTHER), reads: () => calls.filter((c) => c.name === 'hr_whispers_recent').length, said: () => wh.lines(me.tab).map((l) => l.id.slice(-1)).join('') };
+      screens.push(me); return Object.assign(me, { acct });
+    };
+    const settle = async () => { for (let i = 0; i < 5; i++) await tick(); };
+    const pc = screen(), tab = screen(), phone = screen();   // `tab`: the same browser; `phone`: another one, which hears no other tab
+    pc.acct.tellTabs = (m) => tab.wh.heard(m.read);
+    for (const s of screens) await s.wh.load();
+    await pc.wh.send(pc.tab, 'n2', []); await settle();
+    if (tab.said() !== '12' || tab.reads() !== 2) fail('WH-4 another tab holds ' + tab.said() + ' after ' + tab.reads() + ' reads, want 12 after 2');
+    pc.acct.tellTabs({ read: { said: line(2).id } }); await settle();
+    if (tab.reads() !== 2) fail('WH-4 a line this tab holds was read again');
+    const look = async () => { phone.wh.view('global', true); phone.wh.view(phone.tab, true); phone.wh.view(phone.tab, true); await settle(); return phone.reads(); };
+    const soon = await look(); at += 61000; const later = await look(), again = await look();
+    if (phone.said() !== '12' || soon !== 1 || later !== 2 || again !== 2) fail('WH-4 a conversation brought on screen on another device holds ' + phone.said() + ', reads ' + [soon, later, again].join() + ', want 12 and 1,2,2');
+    for (const s of screens) s.wh.destroy();
+  }
   // ON-1 (tracker r16): the online count is the server's answer, in the one request of every social poll, which names
   // exactly the account's open character slots (the server stamps its own of those present), REPLACED by each answer; a
   // failed or malformed answer shows a dash, never the last number.
@@ -2236,6 +2259,10 @@ const PURE_MUTANTS = [
   ['[SNAP-1] the topics are not joined before the start read', 'src/social/social-session.js', '    this._gate.hold();\n    this._subscribe();\n  }', '    this._gate.hold();\n  }'],
   ['[SNAP-1] the start read\'s chat is read again', 'src/social/chat-store.js', 'const ans = snap ? { ok: true, body: snap } : await', 'const ans = await'],
   /* WR-1 (QA pass 10 F1: a read whisper was unread again on every reload) */
+  ['[WH-4] a sent whisper tells the other tabs nothing', 'src/social/whispers.js', '    if (line && a.tellTabs) a.tellTabs({ read: { said: line.id } });\n', ''],
+  ['[WH-4] a line held is read again', 'src/social/whispers.js', 'if (!this._ids.has(m.said)) this._catchUp();', 'this._catchUp();'],
+  ['[WH-4] a conversation brought on screen is never read again', 'src/social/whispers.js', 'this._now() - this._readFrom > REREAD_MS', 'false'],
+  ['[WH-4] every look at a conversation reads', 'src/social/whispers.js', ' && this._now() - this._readFrom > REREAD_MS', ''],
   ['[WR-1] a read whisper marks nothing', 'src/social/whispers.js', '    if (c) this._markRead(c);\n', ''],
   ['[WR-1] a closed tab marks nothing', 'src/social/whispers.js', '    c.unread = 0;\n    this._markRead(c);\n', '    c.unread = 0;\n'],
   ['[WR-1] the sign-in read ignores the marks', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = 0;'],

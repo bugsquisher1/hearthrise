@@ -120,6 +120,7 @@ export function kindWords(id, piece) {
   /* a made imbuement: the slot it goes on (shell/imbue-words.js), never a plain Material */
   const imb = imbueOfItem(id);
   if (imb) return t('item.kind_imbue', { slot: slotLabel(imbueSlotOf(imb)) });
+  if (it.tag === 'tool') return t(fitOf(id) ? 'work.fit_label' : 'item.type_tool');   // a trade's tool, or what it is fitted with
   if (k === 'material') return t('item.kind_material');
   /* a Rare drop kept for itself (bag-model.js kindOf: never Junk), named as the bag's chip names it (Valuables: "Rare" is a Trait piece's) */
   if (k === 'rare' && !it.type) return t('item.kind_rare');
@@ -328,7 +329,7 @@ export function usesOf(id) {
   if (temperSpends(id)) out.push(t('item.temper_asks'));
   if (carrySpends(id)) out.push(t('item.carry_asks'));
   if (benchSpends(id)) out.push(t('item.bench_asks'));
-  const trade = it.tag === 'tool' && Object.keys(TRADES).find((k) => toolItemOf(k) === id), fit = it.tag === 'tool' && Object.keys(WORK_FITS).find((k) => fitItemOf(k) === id), hours = hoursWords(WORK_TOOL.madeHours * 3600000);
+  const trade = it.tag === 'tool' && Object.keys(TRADES).find((k) => toolItemOf(k) === id), fit = it.tag === 'tool' && fitOf(id), hours = hoursWords(WORK_TOOL.madeHours * 3600000);
   if (trade) out.push(t('item.tool_use', { skill: TRADES[trade].name, hours }));
   if (fit) out.push(t('item.fit_use', { effect: fitEffect(WORK_FITS[fit]), hours }));
   /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
@@ -338,6 +339,9 @@ export function usesOf(id) {
   if (!out.length) out.push(Number(it.v) > 0 ? t('item.sell_it') : t('item.keep_only'));
   return out;
 }
+
+/* the fitting item `id` is (src/data/trades.js WORK_FITS), or undefined */
+const fitOf = (id) => Object.keys(WORK_FITS).find((k) => fitItemOf(k) === id);
 
 /** What a fitting does, from its row (the server's, or src/data/trades.js WORK_FITS): "+10% speed". Pure. */
 export function fitEffect(f) {

@@ -222,6 +222,7 @@ export const WORK_TEXT = Object.freeze({
   fit_none: 'None',
   fit_option: '{name}: {effect}',
   fit_success: 'up to +{pct}% success',
+  fit_rate: 'success rate {from}% to {to}%',
   fit_xp: '+{pct}% trade XP',
   fit_left: '{time} of work left',
   fit_left_n: '{time} of work left, {n} in Storage',

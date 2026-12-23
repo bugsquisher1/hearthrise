@@ -12,7 +12,9 @@
 // The new interface draws its own (work-iron/); this is today's window, which phones keep.
 // ════════════════════════════════════════════════════════════════════════
 import { TRADES, WORK_BENCHES, toolItemOf } from '../../data/trades.js';
+import { yieldPm } from '../../core/trades.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
+import { tradeJobsOf } from '../../session/trade-sections.js';
 import { jobListOf, askAgain, keepPick } from '../../session/job-quotes.js';
 import { buyBench, setFit } from '../../session/trade-intents.js';
 import { text, cls, prop, attr, markup } from '../../render/paint.js';
@@ -51,9 +53,19 @@ export function toolWords(work, r) {
     : t('work.tool_replaced' + many, { n: whole(w.tools), name, gold: gold(w.toolGold) });
 }
 
+/** How many of 1,000 batches of row `r` succeed at its trade's Level with no fitting, by the trades' one curve; null for a job that never fails. */
+export function rateOf(cs, r) {
+  const jobs = tradeJobsOf(cs), tr = jobs && jobs.trades[r.trade], pm = tr ? yieldPm(tr.level, r.rLevel) : null;
+  return pm !== null && pm < 1000 ? pm : null;
+}
+
+/** A fitting and what it does, "Marking Brush: +20% trade XP". On a job that can fail (`rate`, rateOf's) the one for success says that job's own. Pure. */
+export const fitSays = (f, rate) => t('work.fit_option', { name: itemName(f.item), effect: f.yieldPm < 1 || rate === null ? fitEffect(f)
+  : t('work.fit_rate', { from: whole(Math.round(rate / 10)), to: whole(Math.round(Math.min(1000, rate + f.yieldPm) / 10)) }) });
+
 /** The fitting's picker, an option each; `on`, the one picked, may always stand. A kind the company has none of is off. Pure. */
-export const fitOptions = (fits, on) => '<option value="">' + esc(t('work.fit_none')) + '</option>' + fits.map((f) => '<option value="' + esc(f.id) + '"'
-  + (f.id !== on && f.leftMs < 1 && f.stock < 1 ? ' disabled' : '') + '>' + esc(t('work.fit_option', { name: itemName(f.item), effect: fitEffect(f) })) + '</option>').join('');
+export const fitOptions = (fits, on, rate) => '<option value="">' + esc(t('work.fit_none')) + '</option>' + fits.map((f) => '<option value="' + esc(f.id) + '"'
+  + (f.id !== on && f.leftMs < 1 && f.stock < 1 ? ' disabled' : '') + '>' + esc(fitSays(f, rate)) + '</option>').join('');
 
 /** The line under it: the time left, what the start takes, or why it does nothing. `own`: the job's own (its quote's), else the trade's; `time` writes
     a length. Pure. */
@@ -83,7 +95,7 @@ export function patchBench(li, cs, r, sc, job, glyphs) {
   const tool = li.querySelector('.hw-job-tool'), box = li.querySelector('.hw-bench');
   text(tool, job ? '' : toolWords(work, r));
   cls(tool, 'is-due', !!r.quote && !!r.quote.work && r.quote.work.tools > 0);
-  patchFit(li.querySelector('.hw-job-fit'), work, r, sc, job, glyphs);
+  patchFit(li.querySelector('.hw-job-fit'), work, r, sc, job, glyphs, rateOf(cs, r));
   attr(box, 'hidden', b ? null : '');
   attr(box, 'data-trade', b ? r.trade : null);
   if (!b) return;
@@ -125,7 +137,7 @@ export function fitState(work, r, job) {
   return { fits, on, own: q && q.id === on ? q : own.fit };
 }
 
-function patchFit(row, work, r, sc, job, glyphs) {
+function patchFit(row, work, r, sc, job, glyphs, rate) {
   const st = fitState(work, r, job), pick = row.querySelector('select');
   attr(row, 'hidden', st ? null : '');
   if (!st) return;
@@ -134,12 +146,14 @@ function patchFit(row, work, r, sc, job, glyphs) {
   attr(pick, 'data-trade', r.trade);
   prop(pick, 'disabled', !!sc.pending);
   if (sc.pending) return;   // the pick just made stands until the server's answer replaces it
-  markup(pick, fitOptions(fits, on));
+  markup(pick, fitOptions(fits, on, rate));
   prop(pick, 'value', on);
   const set = fits.find((f) => f.id === on);
   markup(row.querySelector('.hw-fit-ico'), set ? itemIconHtml(glyphs, set.item) : '');
-  text(row.querySelector('.hw-fit-on'), t('work.fit_option', set ? { name: itemName(set.item), effect: fitEffect(set) } : { name: t('work.fit_label'), effect: t('work.fit_none') }));   // (a sheet's: its picker is the slot alone)
-  text(row.querySelector('small'), fitWords(fits, st.own));
+  text(row.querySelector('.hw-fit-on'), set ? fitSays(set, rate) : t('work.fit_option', { name: t('work.fit_label'), effect: t('work.fit_none') }));   // (a sheet's: its picker is the slot alone)
+  const note = row.querySelector('small');
+  text(note, fitWords(fits, st.own));
+  cls(note, 'is-due', !(st.own && st.own.on && st.own.take < 1 && st.own.stock > 0));   // a sheet says it only so
 }
 
 /** A fitting picked (work.js routes the `tjob-fit` change here): ONE hr_work_fit_set, and the server's answer is what stands. */

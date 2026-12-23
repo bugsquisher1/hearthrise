@@ -171,6 +171,7 @@ export const WORK = {
   fit_none: 'Brak',
   fit_option: '{name}: {effect}',
   fit_success: 'do +{pct}% szansy powodzenia',
+  fit_rate: 'szansa powodzenia z {from}% na {to}%',
   fit_xp: '+{pct}% XP profesji',
   fit_left: 'Pozostało: {time} pracy',
   fit_left_n: 'Pozostało: {time} pracy, {n} w Magazynie',

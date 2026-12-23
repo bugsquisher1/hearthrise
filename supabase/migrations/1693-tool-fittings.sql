@@ -226,10 +226,11 @@ $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): `fit` is the fitting its st
 $n$),
       ('hr_trade_quotes_of', 2, $o$'made', v_w->r.trade->'made',$o$, $n$'made', v_w->r.trade->'made', 'fit', public.hr_work_fit_for(v_w->r.trade, g.lv, r.r_level),$n$),
       ('hr_trade_quotes_of', 1, $o$g.lv, false, 0, pc.n, m.n::int,$o$, $n$g.lv, false, public.hr_work_fit_yield(v_w->r.trade, g.lv, r.r_level), pc.n, m.n::int,$n$),
-      -- ...and what one lot of a shut row would take and give (1686): the fitting's pace is in the workstation's, its XP goes on here
+      -- ...and what one lot of a shut row would take and give (1686): the fitting's pace is in the workstation's, its XP goes on here.
+      -- `offset 0`: a row's each is worked out once (merged into the select above it, it ran twice a row)
       ('hr_trade_quotes_of', 1, $o$             public.hr_trade_row_each(p_user, p_slot, z.kind, z.rung, z.r_level, z.out, z.inputs, z.lv, z.pace, v_w is null)) end$o$,
        $n$             (select e.j || jsonb_build_object('xp', (e.j->>'xp')::bigint * coalesce((v_w->z.trade->>'xp')::int, 1000) / 1000)
-                from (select public.hr_trade_row_each(p_user, p_slot, z.kind, z.rung, z.r_level, z.out, z.inputs, z.lv, z.pace, v_w is null) as j) e)) end$n$),
+                from (select public.hr_trade_row_each(p_user, p_slot, z.kind, z.rung, z.r_level, z.out, z.inputs, z.lv, z.pace, v_w is null) as j offset 0) e)) end$n$),
       ('hr_trade_order_row', 1, $o$  if p_shut is not null then return p_shut; end if;
 $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): `made` counts the success its trade's fitting adds
   if p_shut is not null then return p_shut; end if;

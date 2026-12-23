@@ -586,14 +586,14 @@ const mutants = [
     edits: [['src/data/monsters.js', 'xp: 101, gp: [5, 14]', 'xp: 38, gp: [2, 5]'], ['src/data/monsters.js', 'xp: 114, gp: [4, 13]', 'xp: 43, gp: [1, 4]'],
       ['src/data/monsters.js', 'xp: 199, gp: [8, 23]', 'xp: 75, gp: [3, 8]'], ['src/data/monsters.js', 'xp: 346, gp: [12, 36]', 'xp: 131, gp: [4, 12]'],
       ['src/data/monsters.js', 'xp: 401, gp: [13, 40]', 'xp: 152, gp: [4, 13]'], ['src/data/monsters.js', 'xp: 225, gp: [8, 26]', 'xp: 86, gp: [3, 9]']] },
-  { name: 'Wickstead\'s Turncoats and spiders hit six times as hard (atk 10 -> 60, 6 -> 36)', case: 'wickstead-solo-floor',
-    edits: [['src/data/monsters.js', 'hp: 25, atk: 10, aim: 28, evasion: 11, def: 1, xp: 100,', 'hp: 25, atk: 60, aim: 28, evasion: 11, def: 1, xp: 100,'], ['src/data/monsters.js', 'hp: 29, atk: 6, aim: 19, evasion: 16, def: 3, xp: 98,', 'hp: 29, atk: 36, aim: 19, evasion: 16, def: 3, xp: 98,']] },
+  { name: 'Wickstead\'s Turncoats and spiders hit six times as hard (atk 11 -> 66, 7 -> 42)', case: 'wickstead-solo-floor',
+    edits: [['src/data/monsters.js', 'hp: 25, atk: 11, aim: 33, evasion: 11, def: 1, xp: 104,', 'hp: 25, atk: 66, aim: 33, evasion: 11, def: 1, xp: 104,'], ['src/data/monsters.js', 'hp: 31, atk: 7, aim: 23, evasion: 16, def: 3, xp: 109,', 'hp: 31, atk: 42, aim: 23, evasion: 16, def: 3, xp: 109,']] },
   { name: 'the Warrens\' coin halved and its XP a fifth (the Glade out-earns the harder ground in both)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'xp: 580, gp: [13, 37]', 'xp: 132, gp: [7, 19]'], ['src/data/monsters.js', 'xp: 606, gp: [11, 31]', 'xp: 138, gp: [6, 16]'],
       ['src/data/monsters.js', 'xp: 949, gp: [18, 52]', 'xp: 216, gp: [9, 26]'], ['src/data/monsters.js', 'xp: 1597, gp: [27, 80]', 'xp: 363, gp: [14, 41]'],
       ['src/data/monsters.js', 'xp: 6137, gp: [94, 282]', 'xp: 1395, gp: [48, 142]']] },
   { name: 'the Thicket\'s Gray Wolf pays three times the coin and five times the XP (staying in the wood pays more of both)', case: 'harder-pays-more',
-    edits: [['src/data/monsters.js', 'hp: 19, atk: 4, aim: 18, evasion: 10, def: 1, xp: 38, gp: [2, 6]', 'hp: 19, atk: 4, aim: 18, evasion: 10, def: 1, xp: 200, gp: [6, 18]']] },
+    edits: [['src/data/monsters.js', 'hp: 19, atk: 5, aim: 18, evasion: 10, def: 1, xp: 38, gp: [3, 7]', 'hp: 19, atk: 5, aim: 18, evasion: 10, def: 1, xp: 200, gp: [9, 21]']] },
   /* the party-built pack's climb is the four's (lane/d-open-march-balance). RE-AIMED (lane/d-flat-party-xp, one party table, Tyler 2026-11-16): the Slake's
      own four cell is gone, so its four at 55 earns about half the Muster's (368k against 689k Level XP an hour on set v0.2.135, cloth's smaller damage and Turning Blow in; it read 380k against 767k) and the old 0.76-fit slip (x0.94) no longer
      crosses it. The Muster's XP rows at x0.4 (about 275k) put the Slake back over it. */
@@ -610,7 +610,7 @@ const mutants = [
   { name: 'Gallowgate pays a four at its hold less XP than Charwood', case: 'harder-pays-more',
     edits: [['src/data/ground-pay.js', 'four: [[157,1020,1080,800,1050,1050,740,89]', 'four: [[157,1020,1080,800,500,1050,740,89]']] },
   { name: 'a whelp pays like a Chief (a kill stops climbing with the monster)', case: 'harder-pays-more',
-    edits: [['src/data/monsters.js', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [1, 4]', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [3000, 4167]']] },
+    edits: [['src/data/monsters.js', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [2, 4]', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [3000, 4167]']] },
   /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */
   { name: 'the armory sells an iron weapon for a tenth of an hour of wage', case: 'shop-outfits-defense',
     edits: [['src/data/supply-basics.js', '  hoursPm: 1500,', '  hoursPm: 100,']] },
@@ -630,7 +630,7 @@ const mutants = [
     edits: [['src/data/core-model.js', "export const ARMOUR_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt']);",
       "export const ARMOUR_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots']);"]] },
   { name: 'the Thicket wolves hit like a Sewer spider (atk 4 -> 13)', case: 'thicket-solo-starter-kit',
-    edits: [['src/data/monsters.js', 'hp: 19, atk: 4, aim: 18, evasion: 10, def: 1, xp: 38, gp: [2, 6], formula: true, speed: 4200,', 'hp: 19, atk: 16, aim: 18, evasion: 10, def: 1, xp: 38, gp: [2, 6], formula: true, speed: 4200,']] },
+    edits: [['src/data/monsters.js', 'hp: 19, atk: 5, aim: 18, evasion: 10, def: 1, xp: 38, gp: [3, 7], formula: true, speed: 4200,', 'hp: 19, atk: 16, aim: 18, evasion: 10, def: 1, xp: 38, gp: [2, 6], formula: true, speed: 4200,']] },
   { name: 'a pack tile moved into the thicket', case: 'packs-on-the-map',
     edits: [['src/data/hunt-grounds.js', "box([5, 13, 21, 24], [15, 19],", "box([5, 13, 21, 24], [21, 15],"]] },
   { name: 'a prop dropped into a full box', case: 'packs-on-the-map',

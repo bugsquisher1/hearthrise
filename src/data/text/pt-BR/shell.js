@@ -13,7 +13,7 @@ export const SHELL = {
   new_name: 'Novo nome',
   sending: 'Enviando…',
   xp_of_level: 'XP de Nível',
-  joined_the_party: '{name} entrou no grupo',
+  joined_the_party: '{name} entrou no grupo.',
   gear: 'Equipamento',
   junk: 'Tralha',
   out_of_stamina: 'Sem Vigor',

@@ -1405,24 +1405,24 @@
         "why": "a full worker's poll answers its hero's version, the fight tally is walked once a settle, gear rows are derived on first read (S-229's follow-up, 2026-12-23): 1.1 KB, mostly their reasons"
       },
       {
-        "bytes": 4222407,
+        "bytes": 4223626,
         "on": "2026-12-23",
-        "why": "Very Rares roll on every ground (S-225): trait-roll's pair rule and banned pairs, the open-ground check on the second Trait, the rate row in drop-hours, +2.1 KB"
+        "why": "the early ground Levels on set/v0.3.39 fbd18137d8: ground-pay.js rows for the Sewer, Thicket and Wickstead measured again at their new Levels, more knots than the old rows (+202 bytes over the set)"
       },
       {
-        "bytes": 4224093,
+        "bytes": 4225922,
         "on": "2026-12-23",
-        "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets): combat.js, member.js, combat-sim.js, amount.js, and the armor's rule in catacomb-armor.js"
+        "why": "a Shop food or drink slot uses the hero's own crafted version first, unless the bar keeps it on a slot switched Off (1670, S-226): resolveLine, placeBar's buys, slotStock and the consumable rows' twin column; merged on the early ground Levels"
       },
       {
-        "bytes": 4227275,
+        "bytes": 4187511,
         "on": "2026-12-23",
-        "why": "the v0.3.39 set (S-229, S-234) joined with the Very Rares (S-225) and the Catacombs' armor (S-224): both branches' reasons above, summed"
+        "why": "cut locked in (38411 bytes)"
       },
       {
-        "bytes": 4227636,
+        "bytes": 4189665,
         "on": "2026-12-23",
-        "why": "capes, rings, necklaces and earrings drop their Traits from monsters (owner, 2026-12-23; claude/project-thread-m51mlm): the cape and jewel ladder a found piece lands on in slot-ladders.js, its rung read in core/drop-rate.js, two Traits' home grounds in traits.js, less the removed made-piece hours in drop-hours.js; and claude/project-thread-it94d5 ff868fe3ac joined (its banned pairs in gear-steps.js)"
+        "why": "Very Rares roll on every ground (S-225): trait-roll's pair rule and the ten banned pairs, the open-ground check on the second Trait, the rate row in drop-hours; merged on set/v0.3.40"
       }
     ]
   }

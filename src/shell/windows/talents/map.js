@@ -52,7 +52,7 @@ function signposts(L) {
   const out = {};
   const near = TALENT_NODES.map((n) => [n.id, L.pos[n.id]]);
   for (const n of TALENT_NODES) {
-    if (!PICK_KINDS.includes(n.kind) || n.kind === 'crossing') continue;
+    if (!PICK_KINDS.includes(n.kind)) continue;
     const p = L.pos[n.id];
     let best = 0, bestRoom = -1;
     for (let k = 0; k < 16; k++) {
@@ -72,11 +72,11 @@ export function mapHtml() {
   const nodes = TALENT_NODES.map((n) => '<g class="rdm-n is-' + n.kind + ' is-locked" data-rd-node="' + esc(n.id) + '">' + markOf(n) + '</g>').join('');
   const edges = L.edges.map((e, i) => '<line class="rdm-e is-' + e.kind + '" data-rd-edge="' + i + '"/>').join('');
   const regions = L.countries.map((c) => '<polygon class="rdm-rg" data-rd-country="' + esc(c.id) + '"/>').join('');
-  const opts = TALENT_NODES.filter((n) => PICK_KINDS.includes(n.kind) && n.kind !== 'crossing').map((n) => '<g class="rdm-post" data-rd-post="' + esc(n.id) + '">'
+  const opts = TALENT_NODES.filter((n) => PICK_KINDS.includes(n.kind)).map((n) => '<g class="rdm-post" data-rd-post="' + esc(n.id) + '">'
     + optionsOf(n).map((o) => '<line class="rdm-spoke"/><circle class="rdm-opt" r="6" data-rd-opt="' + esc(o.id) + '"/>').join('') + '</g>').join('');
   const labels = labelRows(L).map((r) => '<text class="rdl ' + r.cls + '" data-rd-label="' + esc(r.id) + '">' + esc(r.text)
     + (r.country ? '<tspan class="rdl-count" dy="1.25em"></tspan>' : '') + '</text>').join('')
-    + TALENT_NODES.filter((n) => PICK_KINDS.includes(n.kind) && n.kind !== 'crossing').flatMap((n) => optionsOf(n).map((o) => '<text class="rdl rdl-opt" data-rd-label="' + esc('o:' + n.id + ':' + o.id) + '">' + esc(o.n) + '</text>')).join('');
+    + TALENT_NODES.filter((n) => PICK_KINDS.includes(n.kind)).flatMap((n) => optionsOf(n).map((o) => '<text class="rdl rdl-opt" data-rd-label="' + esc('o:' + n.id + ':' + o.id) + '">' + esc(o.n) + '</text>')).join('');
   /* the stage takes the keys (find.js): an arrow picks the nearest stone that way, Enter takes it, Escape lets go, + and - zoom */
   return '<div class="rdw-stage" data-rd-stage tabindex="0" data-hs-act="rd-keys">'
     + '<svg class="rdm" data-tier="road" role="img" aria-label="' + esc(t('talents.map')) + '"><g class="rdm-world">'

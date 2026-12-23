@@ -3743,7 +3743,7 @@ jobs:
           node tests/tally-hours.mjs --keep-world
           node tools/mutant-gate.mjs node tests/tally-hours.mjs --mutate --reuse-world
       # tests/tally-ladder.mjs
-      - name: Tally ladder - after the rats her Thicket tasks step up a quarter hour, an hour, an hour and more
+      - name: Tally ladder - after the rats her Thicket tasks step up in length for a party of four
         if: ${{ !cancelled() }}
         run: |
           node tests/tally-ladder.mjs

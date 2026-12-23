@@ -32,8 +32,8 @@
 //   CC-6  every Signature has one home that exists: { kind: 'ground' | 'monster' | 'chest', id } in HUNT_GROUNDS, MONSTERS or the
 //         Hearth Chest keys (src/data/chests.js HEARTH_CHEST_KEYS); its move or family is a live one. Red whether live or not: a row
 //         is data the day it is written
-//   CC-7  every Roads node names what exists: a move node a live move, a vow or a border a country (DISCIPLINES, or 'hearth'), a
-//         border two different countries. Red whether live or not
+//   CC-7  every Roads node names what exists: a move node a live move, a vow a country (DISCIPLINES, or 'hearth').
+//         Red whether live or not
 //   CC-8  every Trait can roll at its home: a Rare rolls its slot first (the piece that dropped), then a Trait of its (ground, slot)
 //         cell (GEAR_STEPS.traitRoll, G8), so a Trait whose home never drops its slot (no monster or ground drop row of an item in that
 //         slot) is one nobody can find. A warning while Traits are hidden, red once GEAR_STEPS.traitsLive is true. No ground drops a plain
@@ -225,11 +225,7 @@ export function problems(d) {
   if (d.talents) for (const n of d.talents.nodes) {
     const at = 'CC-7 node ' + n.id + ': ';
     if (n.move !== undefined && !has(d.moves, n.move)) reds.push(at + 'move ' + n.move + ' is not a live move');
-    if ((n.kind === 'vow' || n.kind === 'border') && n.country !== undefined && !has(d.countries, n.country)) reds.push(at + 'country ' + n.country + ' does not exist');
-    if (n.kind === 'border') {
-      const c = n.countries || [];
-      if (c.length !== 2 || c[0] === c[1] || !c.every((x) => has(d.countries, x))) reds.push(at + 'a border joins two different countries (' + c.join(', ') + ')');
-    }
+    if (n.kind === 'vow' && n.country !== undefined && !has(d.countries, n.country)) reds.push(at + 'country ' + n.country + ' does not exist');
   }
   return { reds, warns };
 }
@@ -291,7 +287,6 @@ export const MUTANTS = [
   ['CC-9 an opening move onto a staged ground', (d) => { const sg = Object.keys(d.opening)[0]; d.opening[sg] = { [d.staged.find((g) => d.danger[g] && g !== sg)]: { refKillsHead: 999 } }; }],
   ['CC-9 an opening move off the band numbers', (d) => { const sg = Object.keys(d.opening)[0], og = Object.keys(d.opening[sg])[0]; d.opening[sg][og] = { gearLevel: 1 }; }],
   ['CC-9 an opening move that moves nothing', (d) => { const sg = Object.keys(d.opening)[0], og = Object.keys(d.opening[sg])[0], k = Object.keys(d.opening[sg][og])[0]; d.opening[sg][og][k] = d.danger[og][k]; }],
-  ['CC-7 a border inside one country', (d) => { sample(d, false); d.talents.nodes.push({ id: 'b', kind: 'border', countries: ['club', 'club'] }); }],
 ];
 
 if (isMain(import.meta.url)) {

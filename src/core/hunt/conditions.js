@@ -54,7 +54,7 @@
 
 import { METRICS, OPERATORS, MAX_CONDITIONS, MAX_STOP_RULES, MAX_IGNORED, STOP_HOLD_MS, ACTION_TYPES, ATTACK_KINDS, VALUE_IDS } from '../../data/condition-metrics.js';
 import { ABILITIES, suggestedTrigger, areaSpec } from '../../data/abilities.js';
-import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
+import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { SUPPLIES } from '../../data/supplies.js';
 import { ITEMS } from '../../data/items.js';
 import { MONSTERS } from '../../data/monsters.js';
@@ -70,7 +70,6 @@ import { elementPermille } from '../elements.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isMonster } from './sides.js';
-import { rowFor } from './talent-rows.js';
 
 /* ruleHold: ms each stop rule has held, by its stable rule id (null = none held).
    ruleWait: the last `rule_wait` reported, per lane ('ruleId:why'), so it is reported once; '#' + a rule id: its last `rule_passed`.
@@ -387,9 +386,10 @@ export function placeBar(stored, role, allowed, level = 1) {
   if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(keep));
   if (fresh) list = placeDefaults(list, startBarAt(level).map(normalizeSlot));
   const out = [];
-  /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still
-     holds its lane (the player set that lane up: no defaults stand in for it) but never fires. */
-  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: s, at }); });
+  /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still holds its lane (no
+     defaults stand in for it) but never fires; a store food whose own version it names only `buys` (consumables.js ownVersionOf). */
+  const buys = (s) => s.action.type === 'consume' && ownVersionOf(s.action.id) !== ownVersionOf(s.action.id, list);
+  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });
   out.push(DEFAULT_ATTACK_ROW);
   return { rows: out, fresh };
 }
@@ -515,14 +515,6 @@ const share = (v, max) => (int(max) > 0 ? { n: int(v), d: int(max) } : { n: 1, d
 /* The living units on `u`'s side by id (sides.js): the party a condition about allies reads. In a hunt, the living heroes. */
 const alliesOf = (inst, u) => alliesByIdOf(inst, sideOf(u));
 
-/* THE TILES A SLOT'S ALLIES ARE READ WITHIN: its move's reach as the hero casts it (a borrowed ally heal's native reach, talent-rows.js
-   lend: Greater Mend lent to a sword reads the healer's 7 tiles, as its target rule does), else the hero's range */
-const slotReach = (cx) => {
-  const a = cx.slot && cx.slot.action;
-  const r = a && a.type === 'ability' && cx.u ? rowFor(cx.u, a.id) : null;
-  return r && Number.isInteger(r.reach) ? r.reach : cx.h && cx.h.range;
-};
-
 /* "Whose": `lowest` = the lowest share among living heroes the hero can reach (it
    included); `self` = the hero itself (a heal aimed at yourself, roadmap p23); a role
    id = the first living hero of that role. Null = nobody. */
@@ -536,7 +528,7 @@ function allyOf(cx, subject, stat) {
   for (const a of all) {
     if (stat !== 'hp' && !(int(a.maxMana) > 0)) continue;
     if (best && int(a[stat]) * int(best[max]) >= int(best[stat]) * int(a[max])) continue;
-    if (a === cx.u || reaches(cx.inst, cx.u, slotReach(cx), a)) best = a;
+    if (a === cx.u || reaches(cx.inst, cx.u, cx.h && cx.h.range, a)) best = a;
   }
   return best;
 }
@@ -551,12 +543,12 @@ function kindLeft(hs, kind) {
   }
   return n;
 }
-/* The stock a slot's own action draws on. */
+/* The stock a slot's own action draws on: a store food's or drink's is the hero's own version of it, spent first (action-rules.js resolveLine). */
 function slotStock(cx) {
   const a = cx.slot && cx.slot.action;
   const hs = cx.h && cx.h.hs;
   if (!a) return 0;
-  if (a.type === 'consume') return leftOf(hs, a.id);
+  if (a.type === 'consume') return leftOf(hs, cx.slot.buys ? a.id : ownVersionOf(a.id));
   if (a.type === 'attack_with_item') return leftOf(hs, a.id);
   const row = ABILITIES[a.id];
   return row && row.rune ? leftOf(hs, row.rune) : 0;

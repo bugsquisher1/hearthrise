@@ -78,7 +78,7 @@ export function huntSources(D) {
       if (!d || !d.id || !(d.ch > 0)) continue;
       out.push({ sid: 'call:' + c.id + ':' + d.id, kind: 'boss', system: 'boss-calls', item: d.id, qty: 1, state: open ? 'OPEN' : 'STAGED',
         opens: Math.max(1, h.band[0]), where: c.hunt, chance: d.ch < 1, label: 'READ FROM DATA; a win is ASSUMED (no fight is played)',
-        fight: { ground: c.from, of: c.of, hours: (c.fight.staminaMs || 0) / 3600000, perFight: Math.min(1, d.ch), wins: D.BOSS_CALL_RULES.winsToCall || 0,
+        fight: { ground: c.from, of: c.of, hours: (c.fight.staminaMs || 0) / 3600000, perFight: Math.min(1, d.ch), wins: c.wins || 0,
           luck: D.REVEAL_BANDS.includes(d.band) } });
     }
   }

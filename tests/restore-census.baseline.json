@@ -1400,7 +1400,7 @@
   "hr_cache_rows": {
    "class": "seeded",
    "note": "Generated catalogue (1437-ground-caches-catalogue.generated.sql, tools/gen-ground-caches.mjs from src/data/ground-caches.js): every find a cache may offer (gear, parts, bench bundles) by ground, kind and seat. Empty, an opened cache draws nothing and hr_cache_open refuses; rebuilt from repo, never restored.",
-   "replay": 616
+   "replay": 612
   },
   "hr_cache_terms": {
    "class": "seeded",
@@ -2483,7 +2483,7 @@
   },
   "hr_talent_nodes": {
    "class": "seeded",
-   "replay": 299,
+   "replay": 271,
    "note": "Generated catalogue (1064-roads-sample-catalogue.generated.sql, tools/gen-talents.mjs from src/data/talents.js and src/core/talents.js): every Roads node, its kind, country, move, links and needs. Empty, every Talents verb answers catalogue_missing or unknown_node and hr_talents_view projects nothing; no build is granted, no gold moves. Rebuilt from repo, never restored."
   },
   "hr_talent_open": {
@@ -2493,7 +2493,7 @@
   },
   "hr_talent_options": {
    "class": "seeded",
-   "replay": 201,
+   "replay": 144,
    "note": "Generated catalogue (1064-roads-sample-catalogue.generated.sql, tools/gen-talents.mjs from src/data/talents.js and src/core/talents.js): every pickable option and the move a border or the crossing lends, with its opening Level. Empty, every Talents verb answers catalogue_missing or unknown_node and hr_talents_view projects nothing; no build is granted, no gold moves. Rebuilt from repo, never restored."
   },
   "hr_talent_rules": {

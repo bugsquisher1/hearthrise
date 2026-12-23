@@ -2152,8 +2152,8 @@ async function runTests(mods) {
       const block = (lv) => { const cs = heroOf(env(lv), { s: S9, at: T0, xp: XP.charXpForLevel(4), lv: 4, gold: 0, sp: 0, kills: 0 }, T0 + 4 * H);
         const line = AR.awayRecapOf(cs); ok(line, 'no card at Level ' + lv); return line ? AW.awayBlockOf(cs, line) : {}; };
       const b5 = block(5);
-      eq([b5.go, b5.label, b5.ground, b5.summary], ['ground', 'Go to Meadowbrook Thicket', 'meadowbrook_thicket', true],
-        'Level 5 out of the Cellar: Go to Meadowbrook Thicket, the Hunt summary beside it');
+      eq([b5.go, b5.label, b5.ground, b5.summary], ['ground', 'Go to The Sewer', 'millrace_sewer', true],
+        'Level 5 out of the Cellar: Go to The Sewer, the Hunt summary beside it');
     });
 
     /* THE NIGHT AFTER A HUNT THAT ENDED ITSELF (audit 2026-11-29 R-01, lane L2; src/shell/away-recap.js idle line): the Mill Cellar ends itself at
@@ -2183,7 +2183,7 @@ async function runTests(mods) {
           && !/Level \d+ to|Level XP|gold|kills/.test(line.text), 'the hunt viewed: the night after it is told, with no figure: ' + JSON.stringify(line && line.text));
         const b = line ? AW.awayBlockOf(back, line) : {};
         eq([b.place, b.result && b.result.level, b.result && b.result.figs.length, b.best, b.cause, b.flame, b.why, b.go, b.label],
-          ['In town', null, 0, null, '', '', 'Ground outgrown', 'ground', 'Go to Meadowbrook Thicket'], 'the hunt viewed: its card is the wait, why it ended and the next ground');
+          ['In town', null, 0, null, '', '', 'Ground outgrown', 'ground', 'Go to The Sewer'], 'the hunt viewed: its card is the wait, why it ended and the next ground');
         /* ONE MOMENT FOR THE WAIT (QA pass 12: "Away 12 h 1 min" over "Waited in town: 12 h 16 min"): the line says how long ago the hunt ended, its tip kept */
         const seen = heroOf(env(), bye.record.residue.awaySeen, END + 30 * MIN + 10 * H);
         seen.env.state = { active_kind: 'idle', active_since: iso(END + MIN) };
@@ -2208,7 +2208,7 @@ async function runTests(mods) {
       ok(hunted && !hunted.facts.idle && /^Away 8 h 1 min · Wrenna hunted Mill Cellar · Level 4 to 5, /.test(hunted.text) && /Ground outgrown/.test(hunted.text),
         'the browser closed: the hunt line, its Levels and why it ended: ' + JSON.stringify(hunted && hunted.text));
       const cb = hunted ? AW.awayBlockOf(closed, hunted) : {};
-      eq([cb.result && cb.result.level && cb.result.level.to, cb.flame, cb.go, cb.label], [5, 'The Great Hearth burned 12 Remains for +5% Luck.', 'ground', 'Go to Meadowbrook Thicket'],
+      eq([cb.result && cb.result.level && cb.result.level.to, cb.flame, cb.go, cb.label], [5, 'The Great Hearth burned 12 Remains for +5% Luck.', 'ground', 'Go to The Sewer'],
         'the browser closed: its card keeps the hunt\'s own lines and presses the next ground too');
     });
 

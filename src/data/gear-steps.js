@@ -76,15 +76,14 @@ export const GEAR_STEPS = Object.freeze({
     cape: Object.freeze(['cape']), necklace: Object.freeze(['necklace']), ring: Object.freeze(['ring1', 'ring2']), earrings: Object.freeze(['earrings']),
   }),
   /* THE VERY RARE PAIR RULE (12-targets 8.1): the first Trait from the ground's pool for the slot, the second any other Trait of the
-     slot, never two of one key, never a pair listed here (ids sorted, joined by '+'; the server refuses them too, hr_piece_rules). Two reasons
-     (12-targets 8.14, the pairs read on all 20 open grounds, 160 hero cells, on the fight settings before v0.3.38 and on v0.3.38's, 2026-12-23):
-       too good   the best pair of its slot on more than dominanceMaxPm of the cells on either: File Breaker + Ram's Head (42%, 8.12), Hue and
-                  Cry + Last Light (48%), File Breaker + Pruning Cut (43%), Pruning Cut + Snuffed (48%: v0.3.38's mage chills
-                  twice as often). With these gone none passes 33% on v0.3.38's
-       no wearer  the two Traits belong to two different heroes, so no one hero gets even a fifth of both, on either: a healer's body with
-                  a melee hero's Trait, a healing weapon with a bow's. A Very Rare that works like a Rare is a let-down, so it never rolls */
+     slot, never two of one key, never a pair listed here (ids sorted, joined by '+'; the server refuses them too, hr_piece_rules).
+       no wearer  (12-targets 8.14) the two Traits belong to two different heroes, so no one hero gets even a fifth of both: a healer's body
+                  with a melee hero's Trait, a healing weapon with a bow's. A Very Rare that works like a Rare is a let-down
+       runaway    a pair is NOT banned for being the best: the best pairs are the ones to hunt for (owner 2026-12-23). Only one past
+                  veryRareRunaway would be: the best of its slot for cellsPm of the heroes measured, or leadSteps (a whole rank 3 Trait) ahead of
+                  the next pair on average where it wins. None is: the widest lead is 3 steps */
+  veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),
   veryRareBanned: Object.freeze([
-    'file_breaker+rams_head', 'hue_and_cry+last_light', 'file_breaker+pruning_cut', 'pruning_cut+snuffed',
     'damped_down+long_draw', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'behind_the_bar+scorched_grip', 'scorched_grip+slaked_lime',
     'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'den_watch+short_drop', 'candle_stub+den_watch',
   ]),

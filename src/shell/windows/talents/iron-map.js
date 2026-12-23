@@ -28,8 +28,8 @@ import { abilityRows, borrowedCount, branchOf, canLearn, countryName, countryOf,
 const HEARTH = Object.freeze({ w: 72, h: 60 });
 const TICK_MS = 95;
 
-export const mapHtml = () => '<div class="it-map" role="group" aria-label="' + esc(t('roads.map_label')) + '"><canvas class="it-stone" width="' + PLACE.w / 2 + '" height="' + PLACE.h / 2 + '" aria-hidden="true"></canvas>'
-  + '<canvas class="it-hearth" width="' + HEARTH.w + '" height="' + HEARTH.h + '" aria-hidden="true"></canvas><div class="it-points"><b></b><span></span></div><div class="it-over"></div></div>';
+export const mapHtml = () => '<div class="itl-map" role="group" aria-label="' + esc(t('roads.map_label')) + '"><canvas class="itl-stone" width="' + PLACE.w / 2 + '" height="' + PLACE.h / 2 + '" aria-hidden="true"></canvas>'
+  + '<canvas class="itl-hearth" width="' + HEARTH.w + '" height="' + HEARTH.h + '" aria-hidden="true"></canvas><div class="itl-points"><b></b><span></span></div><div class="itl-over"></div></div>';
 
 /** The abilities of other weapons the path takes, at most three: the low channel's. */
 export function sharedOf(v, country) {
@@ -69,22 +69,22 @@ const img = (src, c = '') => (src ? '<img class="' + c + '" src="' + src + '" al
 
 /* one talent's press. `o`: { icon, size class, name, card, lock } */
 function press(ctx, sc, v, id, o) {
-  const tone = toneOf(v, id), gem = o.next && !v.plan ? img(pieceUrl(ctx.doc, 'ember'), 'it-ember') : '', lock = o.lock ? img(pieceUrl(ctx.doc, 'lock'), 'it-lock') : '';
+  const tone = toneOf(v, id), gem = o.next && !v.plan ? img(pieceUrl(ctx.doc, 'ember'), 'itl-ember') : '', lock = o.lock ? img(pieceUrl(ctx.doc, 'lock'), 'itl-lock') : '';
   const landing = sc.pulse && sc.pulse.id === id;
-  return '<button type="button" class="ik-sock v0 it-n is-' + o.kind + ' is-' + (tone === 'planned' ? 'locked is-planned' : tone) + (tone === 'learned' || o.eq ? ' is-eq' : '') + (o.on ? ' is-cur' : '') + (landing ? ' is-landing' : '') + '"' + at(...o.at)
-    + ' data-hs-act="it-pick" data-node="' + esc(o.goes || id) + '" data-ic-tip="' + esc(o.tip) + '" aria-pressed="' + !!o.on + '" aria-label="' + esc(o.name + ', ' + whenOf(v, id)) + '">' + img(o.icon, 'it-art') + lock + gem + '</button>';
+  return '<button type="button" class="ik-sock v0 itl-n is-' + o.kind + ' is-' + (tone === 'planned' ? 'locked is-planned' : tone) + (tone === 'learned' || o.eq ? ' is-eq' : '') + (o.on ? ' is-cur' : '') + (landing ? ' is-landing' : '') + '"' + at(...o.at)
+    + ' data-hs-act="itl-pick" data-node="' + esc(o.goes || id) + '" data-ic-tip="' + esc(o.tip) + '" aria-pressed="' + !!o.on + '" aria-label="' + esc(o.name + ', ' + whenOf(v, id)) + '">' + img(o.icon, 'itl-art') + lock + gem + '</button>';
 }
-const label = (c, x, y, w, name, small) => '<span class="it-label ' + c + '"' + put({ left: x, top: y, width: w }) + '>' + esc(name) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span>';
+const label = (c, x, y, w, name, small) => '<span class="itl-label ' + c + '"' + put({ left: x, top: y, width: w }) + '>' + esc(name) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span>';
 
 function roadHtml(ctx, sc, v, book, p, i, n, next) {
   const m = p.move, nm = ABILITIES[m].n, rank = rankOf(v.nodes, m), first = m + '.r1', stop = RANKS.concat('open').find((k) => k === 'open' || !own(v.nodes, m + '.' + k)), last = i === n - 1;
   const sel = sc.sel || '', onRank = sel.startsWith(m + '.') && ['rank', 'open'].includes(NODE_INDEX[sel].kind);
   let html = press(ctx, sc, v, first, { kind: 'ability', at: [p.x, PLACE.road, PLACE.ability], icon: abilityIcon(m), goes: m + '.' + stop, eq: true, on: onRank, lock: !rank && !inReach(v, first), next: next.has(first), name: nm, tip: book.add('m|' + m, abilityCard(v, m))['data-ic-tip'] });
-  html += i === 0 ? label('is-road is-left', 4, PLACE.road - 20, PLACE.hearth - 54, nm, rankWords(v, m)) : label('is-road is-under', p.x - 66, PLACE.road + 42, 132, nm, rankWords(v, m));
+  html += i === 0 ? label('is-road is-left', 2, PLACE.road - 20, PLACE.hearth - 50, nm, rankWords(v, m)) : label('is-road is-under', p.x - 66, PLACE.road + 42, 132, nm, rankWords(v, m));
   for (const k of [...RANKS, 'open']) {
     const id = m + '.' + k, held = v.nodes[id];
     const rows = (k === 'open' ? [[t('roads.points_invested'), whole(held || 0)]] : []).concat([[t('roads.leads_to'), leadsTo(v, m, k)]], needRows(v, id));
-    html += '<button type="button" class="it-stop"' + put({ left: p.x - 10, top: PLACE.road + UP[k] - 9 }) + ' data-hs-act="it-pick" data-node="' + id + '" data-ic-tip="'
+    html += '<button type="button" class="itl-stop"' + put({ left: p.x - 10, top: PLACE.road + UP[k] - 9 }) + ' data-hs-act="itl-pick" data-node="' + id + '" data-ic-tip="'
       + book.add('n|' + id, { name: nameOf(NODE_INDEX[id]), sub: whenOf(v, id), rows })['data-ic-tip'] + '" aria-label="' + esc(nameOf(NODE_INDEX[id]) + ', ' + whenOf(v, id)) + '"></button>';
     if (k === 'open' && held) html += label('is-more', p.x + 13, PLACE.road + UP.open - 9, 40, '+' + whole(held));
   }
@@ -107,17 +107,19 @@ function vowsHtml(ctx, sc, v, book) {
   const list = vowsIn(sc.view);
   if (!list.length) return '';
   const slot = nextSlotAt(v), tip = book.add('vows', { name: t('roads.vows'), sub: t('roads.slots_used', { held: v.vows.held, open: v.vows.open }), lines: [t('roads.vow_tip', { list: joinWords(TALENT_RULES.vowSlots.map(whole)) })], rows: slot ? [[t('roads.next_slot'), t('roads.level', { level: slot })]] : [] })['data-ic-tip'];
-  return '<span class="it-label is-road is-vows" data-ic-tip="' + tip + '">' + esc(t('roads.vows')) + '<small>' + esc(v.vows.open ? t('roads.vows_active', { held: v.vows.held, open: v.vows.open }) : t('roads.level', { level: VOW_LEVEL })) + '</small></span>'
+  return '<span class="itl-label is-road is-vows" data-ic-tip="' + tip + '">' + esc(t('roads.vows')) + '<small>' + esc(v.vows.open ? t('roads.vows_active', { held: v.vows.held, open: v.vows.open }) : t('roads.level', { level: VOW_LEVEL })) + '</small></span>'
     + list.map((n) => press(ctx, sc, v, n.id, { kind: 'vow', at: placeOf(sc.view, n.id), icon: talentIcon(ctx.doc, n), on: sc.sel === n.id, lock: !own(v.nodes, n.id) && (!inReach(v, n.id) || !v.vows.open), name: n.n, tip: book.add('n|' + n.id, saysCard(v, n, null, n.n, whenOf(v, n.id), needRows(v, n.id)))['data-ic-tip'] })).join('');
 }
 
 function lowHtml(ctx, sc, v, book) {
   const list = sharedOf(v, sc.view), xs = STOPS_AT[list.length], room = xs.length > 1 ? xs[1] - xs[0] : 150, held = borrowedCount(v.nodes), of = TALENT_RULES.maxBorrowed, x = xs[xs.length - 1];
-  return list.map((m, i) => '<button type="button" class="ik-sock v0 it-n is-shared is-' + toneOf(v, m + '.r1') + (rankOf(v.nodes, m) ? ' is-eq' : '') + '"' + at(xs[i], PLACE.low, PLACE.choice) + ' data-hs-act="it-view" data-country="' + countryOf(m) + '" data-ic-tip="'
-      + book.add('m|' + m, { ...abilityCard(v, m), sub: t('roads.country_talents', { country: countryName(countryOf(m)) }) })['data-ic-tip'] + '" aria-label="' + esc(ABILITIES[m].n) + '">' + img(abilityIcon(m), 'it-art') + '</button>'
-      + label('is-road is-low', xs[i] + 27, PLACE.low - 40, room - 50, ABILITIES[m].n, rankWords(v, m))).join('')
-    + '<button type="button" class="ik-sock v0 it-n is-shared is-' + (held ? 'learned is-eq' : 'locked') + (sc.sel === 'havora' ? ' is-cur' : '') + '"' + at(x, PLACE.low, PLACE.choice) + ' data-hs-act="it-pick" data-node="havora" data-ic-tip="'
-    + book.add('n|havora', { name: t('roads.crossing'), sub: t('roads.crossing_sub'), rows: [[t('roads.borrowed_label'), whole(held) + '/' + whole(of)]] })['data-ic-tip'] + '" aria-label="' + esc(t('roads.crossing')) + '">' + img(pieceUrl(ctx.doc, 'sign'), 'it-sign') + '</button>'
+  /* three abilities leave a locked one no room for what it needs beside its name: the lock says it and its card names the points */
+  const locked = (m) => !rankOf(v.nodes, m) && !inReach(v, m + '.r1'), short = (m) => list.length > 2 && locked(m);
+  return list.map((m, i) => '<button type="button" class="ik-sock v0 itl-n is-shared is-' + toneOf(v, m + '.r1') + (rankOf(v.nodes, m) ? ' is-eq' : '') + '"' + at(xs[i], PLACE.low, PLACE.choice) + ' data-hs-act="itl-view" data-country="' + countryOf(m) + '" data-ic-tip="'
+      + book.add('m|' + m, { ...abilityCard(v, m), sub: t('roads.country_talents', { country: countryName(countryOf(m)) }) })['data-ic-tip'] + '" aria-label="' + esc(ABILITIES[m].n) + '">' + img(abilityIcon(m), 'itl-art') + (locked(m) ? img(pieceUrl(ctx.doc, 'lock'), 'itl-lock') : '') + '</button>'
+      + label('is-road is-low', xs[i] + 27, PLACE.low - 40, room - 50, ABILITIES[m].n, short(m) ? '' : rankWords(v, m))).join('')
+    + '<button type="button" class="ik-sock v0 itl-n is-shared is-' + (held ? 'learned is-eq' : 'locked') + (sc.sel === 'havora' ? ' is-cur' : '') + '"' + at(x, PLACE.low, PLACE.choice) + ' data-hs-act="itl-pick" data-node="havora" data-ic-tip="'
+    + book.add('n|havora', { name: t('roads.crossing'), sub: t('roads.crossing_sub'), rows: [[t('roads.borrowed_label'), whole(held) + '/' + whole(of)]] })['data-ic-tip'] + '" aria-label="' + esc(t('roads.crossing')) + '">' + img(pieceUrl(ctx.doc, 'sign'), 'itl-sign') + '</button>'
     + label('is-road', x + 27, PLACE.low - 42, PLACE.w - x - 34, t('roads.crossing'), t('roads.borrowed_n', { n: held, of }));
 }
 
@@ -178,18 +180,18 @@ function follow(run) {
 
 /** Paint the map from one reading. */
 export function patchMap(root, ctx, sc, v, book) {
-  const map = root.querySelector('.it-map'), lay = layOf(sc.view), next = new Set(v.left > 0 && v.disc ? upcoming(v, 1).map((u) => u.id) : []);
+  const map = root.querySelector('.itl-map'), lay = layOf(sc.view), next = new Set(v.left > 0 && v.disc ? upcoming(v, 1).map((u) => u.id) : []);
   let run = RUNS.get(map);
-  if (!run) { run = { win: ctx.doc.defaultView, stone: map.querySelector('.it-stone'), hearth: map.querySelector('.it-hearth'), fire: hearthFire(), T: 0, timer: 0, frame: 0 }; RUNS.set(map, run); }
+  if (!run) { run = { win: ctx.doc.defaultView, stone: map.querySelector('.itl-stone'), hearth: map.querySelector('.itl-hearth'), fire: hearthFire(), T: 0, timer: 0, frame: 0 }; RUNS.set(map, run); }
   Object.assign(run, { sc, v });
   attr(map, 'data-country', sc.view);
   const plan = v.plan ? levelNeeded(v.plan) : v.level + 1;
-  text(map.querySelector('.it-points b'), whole(v.left));
-  text(map.querySelector('.it-points span'), t('roads.points', { count: v.left }));
-  attr(map.querySelector('.it-points'), 'data-ic-tip', book.add('hearth', { name: t('roads.hearth'), sub: t('roads.talent_points'), rows: [[t('roads.points_available'), whole(v.left)], [t('roads.points_invested'), whole(v.spent)],
+  text(map.querySelector('.itl-points b'), whole(v.left));
+  text(map.querySelector('.itl-points span'), t('roads.points', { count: v.left }));
+  attr(map.querySelector('.itl-points'), 'data-ic-tip', book.add('hearth', { name: t('roads.hearth'), sub: t('roads.talent_points'), rows: [[t('roads.points_available'), whole(v.left)], [t('roads.points_invested'), whole(v.spent)],
     [t(v.plan ? 'roads.required_level' : 'roads.next_point'), v.plan ? whole(plan) : t('roads.level', { level: plan })]] })['data-ic-tip']);
-  cls(map.querySelector('.it-points'), 'is-spent', !!sc.pulse);
-  draw(map.querySelector('.it-over'), lay.map((p, i) => roadHtml(ctx, sc, v, book, p, i, lay.length, next)).join('') + vowsHtml(ctx, sc, v, book) + lowHtml(ctx, sc, v, book));
+  cls(map.querySelector('.itl-points'), 'is-spent', !!sc.pulse);
+  draw(map.querySelector('.itl-over'), lay.map((p, i) => roadHtml(ctx, sc, v, book, p, i, lay.length, next)).join('') + vowsHtml(ctx, sc, v, book) + lowHtml(ctx, sc, v, book));
   if (!artReady()) return;
   stonePaint(run);
   hearthPaint(run);

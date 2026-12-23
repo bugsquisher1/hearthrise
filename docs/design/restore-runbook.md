@@ -1188,7 +1188,7 @@ Measured 2026-08-15, **all figures below re-measured 20:55 UTC** ✅.
 
   **That is the capacity headline: the first thing to outgrow this project is
   `player_ledger` against a 2 GB disk, and it happens somewhere between 10× and 100×
-  players.** The lever is `hr_ledger_config.retain_days` (90 today) — halving it halves the
+  players.** The lever is `hr_ledger_config.retain_days` (30 from 1611; 90 before) — halving it halves the
   table, and the rollup already preserves the aggregate history that matters. Revisit that
   number before 100×, not during it.
 
@@ -1209,7 +1209,7 @@ Measured 2026-08-15, **all figures below re-measured 20:55 UTC** ✅.
   | Table | rows | Policy | Enforced by | Verdict |
   |---|---|---|---|---|
   | `game_events` | 5,174 | 7 days | `trim-game-events` cron → `hr_trim_game_events(7)` | ✅ covered, ran 03:00 today |
-  | `player_ledger` | 29 | 90 days + rollup | `hr-ledger-prune` hourly, `hr_ledger_prune(20000)` | ✅ covered |
+  | `player_ledger` | 29 | 30 days + rollup (1611) | `hr-ledger-prune` hourly, `hr_ledger_prune(20000)` | ✅ covered |
   | `player_intents` | 22 | 24 h (floor 1 h) | `hr-intents-prune` hourly | ✅ covered |
   | `player_progress` | 3 | 31 d, **periodic rows only** (`period_key <> ''`) | `hr-progress-prune` daily | ✅ correct — permanent progress is deliberately never pruned |
   | `hr_rejections` | 2 | 180 d (floor 30 d) | `hr-rejections-prune` daily | ✅ covered |

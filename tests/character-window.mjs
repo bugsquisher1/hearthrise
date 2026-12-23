@@ -253,7 +253,7 @@ async function checks(overrides, shots) {
         /* CW-2: exactly the section's numbers. */
         const L = await lines(page);
         const want = { Damage: '1–17', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', Defense: '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
-          Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'Home and Renown': '+2%', Total: '+2%' };
+          Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'House and Renown': '+2%', Total: '+2%' };
         for (const [k, v] of Object.entries(want)) if (L[k] !== v) fails.push('CW-2 ' + k + ' reads ' + JSON.stringify(L[k]) + ', the server sent ' + v);
         for (const k of ['Dodge', 'Absorb', 'Ward', 'Damage cut']) if (k in L) fails.push('CW-2 the sheet draws ' + k + ', which no hunting ground reads');
         if ('Prayer ward' in L || 'Gear' in L || 'Food and drink' in L) fails.push('CW-3 a zero line is drawn: ' + JSON.stringify(L));
@@ -505,7 +505,7 @@ async function checks(overrides, shots) {
         await press(earned);
         await page.waitForTimeout(650);
         t = await read();
-        if (buys().length || t[earned].press !== 'Sure?') fails.push('CW-9 the first Claim sent ' + buys().length + ' and reads ' + JSON.stringify(t[earned]));
+        if (buys().length || t[earned].press !== 'Confirm') fails.push('CW-9 the first Claim sent ' + buys().length + ' and reads ' + JSON.stringify(t[earned]));
         await press(earned);
         await page.waitForTimeout(100);
         t = await read();
@@ -706,7 +706,7 @@ async function checks(overrides, shots) {
           await push(page, s);
           await wait(page, () => !!document.querySelector('[data-hs-act="of-pick"][data-outfit="emberkeeper"]'), null, 4000);
           list = await cards();
-          const want = [{ id: 'flamebearer', locked: true, mark: 'Requires 37 h of First Flame Standing' }, { id: 'emberkeeper', locked: true, mark: 'Requires 38 h of Last Ember Standing' }];
+          const want = [{ id: 'flamebearer', locked: true, mark: 'Requires 37h of First Flame Standing' }, { id: 'emberkeeper', locked: true, mark: 'Requires 38h of Last Ember Standing' }];
           if (JSON.stringify(faction(list)) !== JSON.stringify(want)) fails.push('CW-11 with the factions on the faction cards are ' + JSON.stringify(faction(list)));
           /* the cards draw from the second hero set: each face is painted from its own sheet (the canvas keeps the sprite it drew) */
           const faces = await wait(page, () => ['flamebearer', 'emberkeeper'].every((id) => { const c = document.querySelector('[data-hs-act="of-pick"][data-outfit="' + id + '"] canvas');
@@ -767,7 +767,7 @@ async function checks(overrides, shots) {
                 need: b.querySelector('small').textContent, off: b.disabled, on: b.getAttribute('aria-checked') === 'true' })) }; });
           let pk = await picker();
           const wantPk = { on: true, head: 'Add-on', opts: [{ look: 'flamebearer', label: 'None', need: '', off: false, on: true }, { look: 'flamebearer_shield', label: 'Shield', need: '', off: false, on: false },
-            { look: 'flamebearer_light', label: 'Light', need: 'Requires 301 h of First Flame Standing', off: true, on: false }] };
+            { look: 'flamebearer_light', label: 'Light', need: 'Requires 301h of First Flame Standing', off: true, on: false }] };
           if (JSON.stringify(pk) !== JSON.stringify(wantPk)) fails.push('CW-11 the Flamebearer\'s picker reads ' + JSON.stringify(pk));
           if (faction(await cards()).length !== 2) fails.push('CW-11 an add-on\'s look has a card of its own: ' + JSON.stringify(faction(await cards())));
           /* the pick is the look Equip names: ONE hr_outfit_set */
@@ -871,7 +871,7 @@ const MUTANTS = [
   ['a wide look is dropped from FIGURE_WIDE (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);", "export const FIGURE_WIDE = Object.freeze(['outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);"],
   ['a look that fits is listed as wide (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);", "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand', 'outfit_hold_captain']);"],
   ['the FIGURE is cut to the body (CW-10)', 'src/render/outfit-sprite.js', 'export const FIGURE = Object.freeze([13, 15, 42, 45]);', 'export const FIGURE = Object.freeze([16, 19, 32, 40]);'],
-  ['the picker presses the stored dye while a faction look wears its side colors (CW-11)', 'src/shell/windows/character/outfit.js', 'const worn = lookColors(d.outfit, shown);', 'const worn = shown;'],
+  ['the picker presses the stored dye while a faction look wears its side colors (CW-11)', 'src/shell/windows/character/outfit.js', 'const worn = swatchColors(d.outfit, shown);', 'const worn = shown;'],
 ];
 
 async function main() {

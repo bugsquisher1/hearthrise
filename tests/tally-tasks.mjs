@@ -151,7 +151,7 @@ export const MUTANTS = {
     db: ['public.hr_tally_task_terms()', "if tg_op = 'INSERT' or (old.done_at is not null and new.done_at is null) or new.task_id is distinct from old.task_id then",
       "if tg_op = 'INSERT' then"] },
   terms_rewritable: { arm: 'TT-14', why: 'E-3: a held task\'s gold may be rewritten after its take',
-    db: ['public.hr_tally_task_terms()', '  elsif new.gold is distinct from old.gold or new.reward_item is distinct from old.reward_item or new.reward_qty is distinct from old.reward_qty then',
+    db: ['public.hr_tally_task_terms()', '  elsif new.gold is distinct from old.gold or new.reward_item is distinct from old.reward_item or new.reward_qty is distinct from old.reward_qty\n        or new.cache_item is distinct from old.cache_item then',
       '  elsif false then'] },
   board_shows_catalogue: { arm: 'TT-14', why: 'E-3: her board line shows the catalogue\'s gold for a held task, so it says one price and she pays another',
     db: ['public.hr_tally_view(integer)', "'gold', coalesce((select x.gold from public.hero_tally_tasks x where x.user_id = v_uid and x.slot = p_slot and x.task_id = t.task_id), t.gold)", "'gold', t.gold"] },
@@ -817,7 +817,7 @@ const ARMS = {
       globalThis.setTimeout = realTimeout;
       const notes = ac.list().filter((a) => a.kind === 'tally');
       if (notes.length !== 1 || !/Tamsin paid .* for Giant Rats\./.test(notes[0].text)) problems.push(`${path}: the payment notices read ${JSON.stringify(notes)}`);
-      const fade = due.find((d) => d.ms >= 10000 && d.ms <= 60000);
+      const fade = due.find((d) => d.ms >= 10000 && d.ms <= 30000);   // as long as every other news line (copy-tonight QA #7)
       if (!fade) problems.push(`${path}: Tamsin's payment line has no end: it would sit over the hunt until pressed`);
       else { fade.fn(); if (ac.list().some((a) => a.kind === 'tally')) problems.push(`${path}: Tamsin's payment line outlived its time`); }
       ac.destroy();

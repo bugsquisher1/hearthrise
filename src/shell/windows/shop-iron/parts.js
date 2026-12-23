@@ -1,19 +1,17 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/shop-iron/parts.js — WHAT EVERY PART OF THE NEW SHOP DRAWS WITH (?ui=iron): the open heroes, their faces, a two-column
-// block of numbers, the one confirmation box, the server's day end in the player's clock, a time closed up ("2h 35m").
+// block of numbers, the one confirmation box, how long the server's day has left, a time closed up ("2h 35m").
 //
 // Pure markup from what the caller read; a hero's face is a canvas painted after the markup stands (paintFaces). Nothing is sent from here.
 // ════════════════════════════════════════════════════════════════════════
 import { IK } from '../../../render/iron-kit.js';
-import { hoursWords, localWhen } from '../../../render/format.js';
+import { shortTime, dayLeft } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { serverNowOf } from '../../../session/hunt-sections.js';
 import { t } from '../../../render/player-text.js';
 import { paintHead } from '../../hero-face.js';
 
-const DAY_MS = 86400000;
-const clockAt = (ms) => localWhen(ms, ms);
 
 /** The account's open heroes in slot order, the viewed one among them. */
 export function heroesOf(ctx) {
@@ -49,10 +47,10 @@ export const askHtml = (ask) => '<div class="hw-confirm is-on sp-ask" role="aler
 export const saidHtml = (words) => '<p class="sp-said" role="status" aria-live="polite">' + esc(words || '') + '</p>';
 
 /** "2h 35m": a time as the new interface writes it. */
-export const span = (ms) => hoursWords(ms).replace(/(\d) (?=[hm])/g, '$1');
+export const span = shortTime;
 
-/** When the server's day turns over (00:00 UTC), in the player's own clock, or '' before its clock is read. */
-export function dayEndWords(cs) {
+/** How long until the server's day turns over (00:00 UTC), or '' before its clock is read: a length, never a clock time (owner, 2026-12-22 19:36Z). */
+export function dayLeftWords(cs) {
   const now = serverNowOf(cs);
-  return Number.isFinite(now) ? clockAt((Math.floor(now / DAY_MS) + 1) * DAY_MS) : '';
+  return Number.isFinite(now) ? dayLeft(now) : '';
 }

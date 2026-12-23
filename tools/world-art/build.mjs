@@ -296,18 +296,10 @@ export function terrainFromAtlas(manifest, pagesOrAtlas, id) {
   return { id, kind: t.kind, cycle: t.cycle, tiles };
 }
 
-/** JSON with every array of scalars (or of scalar arrays) on one line. */
-export function stringifyManifest(v, ind = '') {
-  const flat = (x) => Array.isArray(x) && x.every((e) => e === null || typeof e !== 'object' || (Array.isArray(e) && e.every((q) => q === null || typeof q !== 'object')));
-  if (flat(v)) return JSON.stringify(v);
-  if (v && typeof v === 'object' && !Array.isArray(v)) {
-    const ks = Object.keys(v);
-    if (!ks.length) return '{}';
-    const inner = ind + '  ';
-    return '{\n' + ks.map((k) => inner + JSON.stringify(k) + ': ' + stringifyManifest(v[k], inner)).join(',\n') + '\n' + ind + '}';
-  }
-  if (Array.isArray(v)) return '[' + v.map((e) => stringifyManifest(e, ind)).join(', ') + ']';
-  return JSON.stringify(v);
+/** A manifest as the site ships it: no indentation (it was a quarter of these files), one line a sprite and a terrain so a diff still names what moved. */
+export function stringifyManifest(m) {
+  const rows = (o) => { const ks = Object.keys(o); return ks.length ? '{\n' + ks.map((k) => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',\n') + '\n}' : '{}'; };
+  return '{\n' + Object.keys(m).map((k) => JSON.stringify(k) + ':' + (k === 'sprites' || k === 'terrain' ? rows(m[k]) : JSON.stringify(m[k]))).join(',\n') + '\n}';
 }
 
 /** Rebuild every set in memory and compare with the tree. */

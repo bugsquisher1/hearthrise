@@ -5,9 +5,6 @@
    ════════════════════════════════════════════════════════════════════════ */
 :root[data-ui="iron"] :is(.rc, .cb, .dc) [hidden] { display: none; }
 
-/* centered over the World above the action bar, not over the bar itself */
-:root[data-ui="iron"] .hs-win.is-modal:is([data-hs-win="recruit"], [data-hs-win="cache"]):not(.is-moved) { top: calc(50% - 44px); }
-
 /* ── RECRUIT HEROES: three heroes on their stones, the weapon that sets each one's role, a name ── */
 :root[data-ui="iron"] .rc { display: flex; flex-direction: column; margin: calc(-5 * var(--m-ap)) 0 calc(-6 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .rc-head { padding-bottom: calc(4 * var(--m-ap)); margin-bottom: calc(4 * var(--m-ap)); text-align: center;
@@ -99,17 +96,16 @@
 :root[data-ui="iron"] .cb-foot > .cb-msg.is-short { font-weight: 700; color: var(--k-loss); }
 
 /* ── THE DEATH CARD: a light card beside the party panel, never a framed window over the fight ── */
-:root[data-ui="iron"] .hs-win[data-hs-win="death"] { box-sizing: border-box; width: 266px !important; padding: 0; border: 0; image-rendering: auto; font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void);
+:root[data-ui="iron"] .hs-win[data-hs-win="death"] { box-sizing: border-box; min-width: 266px; max-width: 266px; padding: 0; border: 0; image-rendering: auto; font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void);
   box-shadow: inset 0 0 0 1px var(--k-void), inset 0 0 0 2px color-mix(in srgb, var(--k-groove) 70%, transparent), 0 0 0 1px color-mix(in srgb, var(--k-void) 55%, transparent); }
 :root[data-ui="iron"] .hs-win[data-hs-win="death"]:not(.is-moved) { left: 24px; top: 72px; transform: none; }
 :root[data-ui="iron"] #panel-world[data-scene="hunt"] .hs-win[data-hs-win="death"]:not(.is-moved) { left: 279px; top: 96px; }
-:root[data-ui="iron"] .hs-win[data-hs-win="death"]::before { opacity: .74; background: var(--k-void); }
-:root[data-ui="iron"] .hs-win[data-hs-win="death"]:is(:hover, :focus-within)::before { opacity: .88; }
+:root[data-ui="iron"] .hs-win[data-hs-win="death"]::before, :root[data-ui="iron"] .hs-win[data-hs-win="death"]:is(:hover, :focus-within)::before { opacity: .96; background: var(--k-void); }   /* the fight's names and numbers never read through its rows */
 :root[data-ui="iron"] .hs-win[data-hs-win="death"] :is(.ik-fire, .hs-back) { display: none; }
 :root[data-ui="iron"] .hs-win[data-hs-win="death"]::after { display: none; }
 :root[data-ui="iron"] .hs-win[data-hs-win="death"] > .hs-win-head { position: relative; inset: auto; height: auto; min-height: 30px; padding: 5px 6px 5px 10px; align-items: flex-start; gap: 6px; border-bottom: 1px solid color-mix(in srgb, var(--k-groove) 70%, transparent); }
-:root[data-ui="iron"] .hs-win[data-hs-win="death"] > .hs-win-head > .hs-glyph { display: block; flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--k-loss); }
-:root[data-ui="iron"] .hs-win[data-hs-win="death"] > .hs-win-head > .hs-win-title { position: static; flex: 1; transform: none; height: auto; max-width: none; padding: 0; border: 0; border-image: none; white-space: normal; overflow: visible; font: 700 var(--t-body)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-value); }
+:root[data-ui="iron"] .hs-win[data-hs-win="death"] > .hs-win-head > .hs-glyph { display: block; flex: none; width: 18px; height: 18px; margin-top: 1px; color: transparent; background: url('../../assets/ui/iron/report/skull.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .hs-win[data-hs-win="death"] > .hs-win-head > .hs-win-title { position: static; flex: 1; transform: none; height: auto; max-width: none; padding: 0; border: 0; border-image: none; white-space: normal; overflow: visible; font: 700 var(--t-body)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-value); text-wrap: balance; }
 :root[data-ui="iron"] .hs-win[data-hs-win="death"] > .hs-win-body { padding: 6px 10px 9px; }
 :root[data-ui="iron"] .dc :is(p, section) { margin: 0; }
 :root[data-ui="iron"] .dc .ik-row { font-size: var(--t-small); line-height: 1.4; }
@@ -117,12 +113,19 @@
 :root[data-ui="iron"] .dc-bar u { position: absolute; top: 0; bottom: 0; background: var(--k-hp-1); }
 :root[data-ui="iron"] .dc-party { padding-top: 5px; }
 :root[data-ui="iron"] .dc :is(.dc-note, .dc-what, .dc-why, .dc-say):empty { display: none; }
-:root[data-ui="iron"] .dc-note, :root[data-ui="iron"] .dc :is(.dc-what, .dc-why) { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .dc-note, :root[data-ui="iron"] .dc :is(.dc-what, .dc-why) { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); text-wrap: pretty; }
 :root[data-ui="iron"] .dc-say { margin-top: 5px; font: 700 var(--t-micro)/1.3 var(--f-ui); color: var(--k-warn); }
 :root[data-ui="iron"] .dc-foot { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
-:root[data-ui="iron"] .dc-foot > button { width: 100%; height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .dc-foot > button { width: 100%; height: auto; min-height: calc(16 * var(--m-ap)); white-space: normal; text-wrap: balance; }   /* a long name or a long language takes a second line */
 :root[data-ui="iron"] .dc-more { margin-top: 6px; }
-:root[data-ui="iron"] .dc-details { padding-top: 4px; }
+:root[data-ui="iron"] .dc-swap { display: grid; }
+:root[data-ui="iron"] .dc-swap > * { grid-area: 1 / 1; min-width: 0; }
+:root[data-ui="iron"] .dc-swap > .is-off { visibility: hidden; }
+/* what a press asks stands where the Risk's line stood: the presses under it stay where they are */
+:root[data-ui="iron"] .dc-in:has(> .dc-say:not(:empty)) .dc-note { display: none; }
 :root[data-ui="iron"] .dc-details > * + * { margin-top: 4px; }
-/* the card tells the death: its alert line and the party panel's own block wait until it is closed */
-:root[data-ui="iron"]:has(.hs-win[data-hs-win="death"]:not(.is-leaving)) :is(.hw-alert[data-kind="death"], .hp-fallen) { display: none; }
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .dc .ik-row { line-height: 1.25; }
+}
+/* the card tells the death and carries the way back: its alert line and the slain hero's own Rejoin Party wait until it is closed */
+:root[data-ui="iron"]:has(.hs-win[data-hs-win="death"]:not(.is-leaving)) :is(.hw-alert[data-kind="death"], .hp-fell > .hp-main > :is(.hh-tool, .hp-fell-msg)) { display: none; }

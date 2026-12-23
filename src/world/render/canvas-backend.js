@@ -29,6 +29,7 @@ import { paintStub } from '../stub-atlas.js';
 import { HIT_WEIGHT } from '../../data/hunt-vfx.js';
 import { createWorldType } from '../../render/world-type.js';
 import { say } from '../../data/lang.js';
+import { createDropPaint } from './drop-paint.js';
 
 const LIGHT_BANDS = 4;   // stepped pools: pixel-art light, no airbrush
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
@@ -430,12 +431,14 @@ export function createCanvasBackend(o) {
   const plateRank = (p) => (p.kind === 'self' ? 0 : p.yields ? 2 : 1);
   const plateWidths = new Map();   // font|text -> px wide (overlay's measure of a plate the type does not cover), cleared past 512
   const wt = createWorldType({ doc, dpr: () => dpr });   // the World's words, kept as painted lines (render/world-type.js)
+  const drawDrops = createDropPaint({ doc, tone, dpr: () => dpr, landed: () => repaint() });   // items falling from a body (drop-paint.js)
   const platesOf = (list) => list.plates.slice().sort((a, b) => plateRank(a) - plateRank(b));
 
   /* Screen-resolution marks: the target square, HP bars, damage floats, then
      nameplates on top. Sizes scale with the zoom so they track the art. */
   function overlay(list, view, plan) {
     const at = (x, y) => [Math.round((x - view.ox) * z + plan.dx), Math.round((y - view.oy) * z + plan.dy)];
+    drawDrops(ctx, list.drops || [], at);
     for (const b of list.bars || []) {
       const [x, y] = at(b.x - b.w / 2, b.y);
       const w = b.w * zs, h = Math.max(3, Math.round(1.5 * zs));
@@ -586,11 +589,11 @@ export function createCanvasBackend(o) {
     const k = dpr / z;
     const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
     const hunt = map.kind === 'hunt' && !state.qaFrame;
-    const ins = Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {});
+    const ins = Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {}, inset.medal ? { medal: art(inset.medal) } : {});
     /* a phone keeps its hunt's monsters in view (camera.js fightFit): under four tiles tall, a hero standing back and its fight do not both fit */
     const fv = frameView(hunt ? fightLook(state.hero, state.fight) : state.camera || state.hero, W / z, H / z, map, z, T,
       { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
-        foes: hunt && phoneMq() ? state.foes : null, from: camFrom, sinceMs: t0 - insetSince });
+        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: t0 - insetSince });
     if (hunt) autoZoom(state, t0);
     /* THE EASED FOLLOW (camera.js followCam): a hunt camera glides onto its frame; reduced motion cuts */
     const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike

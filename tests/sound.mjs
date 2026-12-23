@@ -19,6 +19,8 @@
 //          the watch, the rules and the player are never a static import of the boot path (SITE-10): the door asks for
 //          the watch by URL, the site build bundles it as a runtime entry, the cue reaches it as an event
 //
+//   SND-9  a big find: the alert centre raises SOUND_CUE with the line's `cue` as the line comes up (a Very Rare or a Signature,
+//          src/shell/piece-words.js), once, and never for a line the player switched off
 //   SND-8  a chime (boss, Level, rare, buy, sell) that played leaves one line in the chat's System tab, and nothing else does
 //
 // ci-step: client-guards | Sound - effects for the big moments, only when switched on, heard and asked for
@@ -27,6 +29,7 @@
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createAlertCenter } from '../src/shell/alerts.js';
 import { SOUNDS, SOUND_DIR, SOUND_ON, ASK_LATE_MS } from '../src/data/sounds.js';
 import { SOUND_VOLUME } from '../src/data/sound-switches.js';
 import { huntSoundOf, cueDue, cueSoundOf, ON_SCREEN_MS, LATE_MS } from '../src/hunt-view/hunt-sounds.js';
@@ -34,7 +37,7 @@ import { huntCue } from '../src/hunt-view/sound-cues.js';
 import { weightOf } from '../src/hunt-view/combat-juice.js';
 import { SOUND_CUE } from '../src/data/sound-switches.js';
 import { RUNTIME_MODULES } from '../tools/lib/site-delivery.mjs';
-import { cueLine, askLine } from '../src/shell/sound-lines.js';
+import { cueLine, askLine, createBlessedNote } from '../src/shell/sound-lines.js';
 import { ChatStore } from '../src/social/chat-store.js';
 import { askSoundOf, soundLevelOf, mountSoundWatch } from '../src/shell/sound-watch.js';
 import { mountSoundPlayer, playSound, mayPlay, MAX_VOICES } from '../src/render/sound.js';
@@ -214,12 +217,14 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   page2.fire(SOUND_CUE, { detail: { ev: { type: 'level', u: 1, skill: 'level', level: 7 }, at: cueAt, heavy: false } });
   ok(started() === n + 2, 'SND-4b a hunt cue the scene raised plays through the watch (levelup)');
   ok(notes.length === 2 && /reaches Level 7\./.test(notes[1][0]) && notes[1][1] === true, 'SND-8 a Level that chimed is said in the System chat: ' + JSON.stringify(notes[1]));
+  page2.fire(SOUND_CUE, { detail: { find: 'find' } });
+  ok(started() === n + 3 && notes.length === 2, 'SND-4b a Very Rare or Signature the alerts told chimes, and adds no second line: ' + (started() - n) + ', ' + notes.length);
   page2.fire(SOUND_CUE, { detail: { ev: { type: 'level', u: 1, skill: 'level', level: 8 }, at: cueAt, heavy: false } });
   ok(notes.length === 2, 'SND-8 a chime held back by its gap leaves no line');
   w.destroy();
   await new Promise((r) => setTimeout(r, 450));
   page2.fire(SOUND_CUE, { detail: { ev: { type: 'rare_drop' }, at: cueAt, heavy: false } });
-  ok(started() === n + 2, 'SND-4b after destroy the watch hears no cue');
+  ok(started() === n + 3, 'SND-4b after destroy the watch hears no cue');
 }
 
 /* SND-8: what a chime says */
@@ -234,9 +239,33 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   ok(cueLine('rare', find, [mira([])]) === null && /^Rare drop for Mira: /.test(cueLine('rare', find, [mira(['rare'])])), 'SND-8 an own hero\'s rare is its alert\'s line; with that alert off, this one');
   ok(['hit', 'crit', 'kill', 'death'].every((id) => cueLine(id, d({ type: 'kill', u: 1, t: 9 })) === null), 'SND-8 a blow or a fall is no chime: no line');
   ok(askLine('sell', { result: { paid: 1200 } }) === 'Sold for 1,200 gp.' && askLine('buy', { result: {} }) === 'Bought.' && askLine('work', { result: {} }) === null, 'SND-8 a sale, a buy with no price, a knock');
+  ok(askLine('buy', { verb: 'blessing_buy', result: {} }, true) === null && askLine('buy', { verb: 'blessing_buy', result: {} }) === 'Bought.' && askLine('buy', { verb: 'shop_buy', result: { paid: 5 } }, true) === 'Paid 5 gp.', 'SND-8 under the new interface a Blessing has a line of its own, any other purchase as before');
+  /* one press, four heroes in turn (one of two tiers, one refused): one line, each hero once, only when the last purchase is in */
+  const lines = [], due = [], note = createBlessedNote({ later: (fn) => due.push(fn), drop: (n) => { due[n - 1] = null; }, say: (l) => lines.push(l) });
+  for (const [who, ok2] of [['Mira', true], ['Mira', true], ['Tankard', true], ['Bo', false], ['Wyn', true]]) { note('begin', { verb: 'blessing_buy' }); note('end', { verb: 'blessing_buy', result: { ok: ok2 } }, who); }
+  note('begin', { verb: 'shop_buy' }); note('end', { verb: 'shop_buy', result: { ok: true } }, 'Mira');
+  const early = lines.length; for (const fn of due) if (fn) fn();
+  ok(early === 0 && lines.join('|') === 'Blessing received: Mira, Tankard and Wyn', 'SND-8 one press blesses three heroes: ' + early + ' ' + lines.join('|'));
   const chat = new ChatStore({ account: { viewed: null, characters: () => [] }, now: () => 1000 });
   chat.note('Paid 5 gp.', false); chat.note('Mira reaches Level 6.', true);
   ok(chat.lines('system').length === 2 && chat.lines('system').every((l) => l.system === true) && chat.unread('system') === 1, 'SND-8 the chat keeps both lines; only the news is unread');
+}
+
+/* SND-9: the alert centre's own fire, told of a find by hand */
+{
+  const heard = [], hadE = globalThis.dispatchEvent, hadC = globalThis.CustomEvent;
+  globalThis.CustomEvent = /** @type {any} */ (class { constructor(type, o) { this.type = type; this.detail = o.detail; } });
+  globalThis.dispatchEvent = (e) => { heard.push(e); return true; };
+  try {
+    const hero = (off) => ({ slot: 0, status: 'ready', read: () => undefined, record: { residue: { alerts: { off, seen: [] } } }, subscribe: () => () => {}, setResidue() {} });
+    const centre = (cs) => createAlertCenter({ viewed: 0, character: () => cs, characters: () => [cs], subscribe: () => () => {} });
+    const line = (id, cue) => ({ id, kind: 'rare', session: null, item: 'steel_platebody', text: 'x ' + id, cue });
+    const on = hero([]), c = centre(on);
+    c.say(on, line('piece:a', 'find')); c.say(on, line('piece:a', 'find')); c.say(on, line('piece:b', null));
+    ok(heard.length === 1 && heard[0].type === SOUND_CUE && heard[0].detail.find === 'find', 'SND-9 a big find chimes once and a Rare not at all: ' + JSON.stringify(heard));
+    const off = hero(['rare']); centre(off).say(off, line('piece:c', 'find'));
+    ok(heard.length === 1, 'SND-9 a find whose alert is switched off is silent');
+  } finally { globalThis.dispatchEvent = hadE; globalThis.CustomEvent = hadC; }
 }
 
 /* SND-7 */

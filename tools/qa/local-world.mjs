@@ -99,7 +99,7 @@ export const LOCAL_PASSWORD = PASSWORD;    // tools/load-bench.mjs signs its tim
 const OPEN_FILE = '2027-02-10-playtest-open.sql';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
-const SERVED = /^\/(play\.html$|status\.json$|src\/|assets\/|legal\/)/;   // status.json: the site notice the page reads beside play.html (tools/build-site.mjs PUBLISH)
+const SERVED = /^\/(play\.html$|status\.json$|CHANGELOG\.md$|src\/|assets\/|legal\/)/;   // status.json: the site notice the page reads beside play.html (tools/build-site.mjs PUBLISH)
 
 // ── THE REFUSAL ──────────────────────────────────────────────────────────
 /** Every environment entry that names the production project, as `NAME` only (a value may be a secret). */
@@ -382,11 +382,14 @@ function createAuthShim({ db, issuer }) {
   let nextIp = 10;
   const userJson = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: u.at, confirmed_at: u.at,
     created_at: u.at, updated_at: u.at, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: u.meta || {}, identities: [{ id: u.id, provider: 'email' }] });
-  async function session(u) {
+  /* `signedIn`: when the password was typed. The token carries it as the real one does (amr), and a refresh keeps it: deleting an account
+     needs a fresh sign-in (1322-account-privacy.sql) */
+  async function session(u, signedIn = Math.floor(Date.now() / 1000)) {
     const now = Math.floor(Date.now() / 1000), exp = now + 3600;
-    const access = await issuer.sign({ iss: issuer.issuer, sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, iat: now, exp, session_id: randomUUID() });
+    const access = await issuer.sign({ iss: issuer.issuer, sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, iat: now, exp, session_id: randomUUID(),
+      amr: [{ method: 'password', timestamp: signedIn }] });
     const rt = randomUUID();
-    refresh.set(rt, u);
+    refresh.set(rt, { u, signedIn });
     return { access_token: access, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: rt, user: userJson(u) };
   }
   const refuse = (status, code, msg) => ({ status, body: { code: status, error_code: code, msg } });
@@ -415,10 +418,10 @@ function createAuthShim({ db, issuer }) {
         return { status: 200, body: await session(u) };
       }
       if (grant === 'refresh_token') {
-        const u = refresh.get(body.refresh_token);
-        if (!u) return refuse(400, 'refresh_token_not_found', 'Invalid Refresh Token: Refresh Token Not Found');
+        const kept = refresh.get(body.refresh_token);
+        if (!kept) return refuse(400, 'refresh_token_not_found', 'Invalid Refresh Token: Refresh Token Not Found');
         refresh.delete(body.refresh_token);
-        return { status: 200, body: await session(u) };
+        return { status: 200, body: await session(kept.u, kept.signedIn) };
       }
       return refuse(400, 'unsupported_grant_type', 'unsupported grant');
     },
@@ -459,9 +462,9 @@ function createRest({ db, ipOf, verify }) {
     return { row, args: args.join(', '), params };
   }
   return async function rpc(name, body, bearer) {
-    let uid = null;
+    let uid = null, amr;
     if (bearer) {
-      try { uid = await verify(bearer); }
+      try { uid = await verify(bearer); amr = JSON.parse(Buffer.from(bearer.split('.')[1], 'base64url').toString()).amr; }
       catch { return { status: 401, body: { code: 'PGRST301', message: 'JWT expired', details: null, hint: null } }; }
     }
     const role = uid ? 'authenticated' : 'anon';
@@ -475,7 +478,7 @@ function createRest({ db, ipOf, verify }) {
       return await db.transaction(async (tx) => {
         await tx.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true),
                                set_config('request.headers', $3, true), set_config('request.method', 'POST', true), set_config('role', $4, true), set_config('request.path', $5, true)`,
-        [uid || '', JSON.stringify(uid ? { sub: uid, role } : { role }), JSON.stringify({ 'cf-connecting-ip': uid ? ipOf(uid) : '198.51.100.1' }), role, '/rpc/' + name]);
+        [uid || '', JSON.stringify(uid ? { sub: uid, role, amr } : { role }), JSON.stringify({ 'cf-connecting-ip': uid ? ipOf(uid) : '198.51.100.1' }), role, '/rpc/' + name]);
         await tx.query('set local role ' + role);
         await tx.query('select public.hr_access_check()');   // the pre-request hook (pgrst.db_pre_request)
         const out = (await tx.query(sql, call.params)).rows[0];
@@ -666,6 +669,7 @@ export async function openWorld(o = {}) {
   async function authRoute(req, res, url) {
     const p = url.pathname.slice('/auth/v1/'.length);
     if (p === '.well-known/jwks.json') return send(res, 200, auth.issuer.jwks);
+    if (p === 'health') return send(res, 200, { name: 'GoTrue', version: 'local' });   // the sign-in screen's Servers line (src/app/iron/servers.js)
     const raw = req.method === 'GET' ? null : await readBody(req);
     const body = raw && raw.length ? JSON.parse(raw) : {};
     if (p === 'signup') { const r = await auth.shim.signUp(body); return send(res, r.status, r.body); }
@@ -711,10 +715,14 @@ export async function openWorld(o = {}) {
       await db.query('select public.hr_hearthrise_tick()');
     }
     /* THE TRADE JOBS' MINUTE (1073 hr-trade-jobs, pg_cron each minute in production): unswept here, a finished job never landed and held its
-       hero out of every hunt for days (audit 2026-11-29 R-02, a harness gap production never had). Once a real minute, its own cron command. */
-    if (Date.now() - jobsAt >= 60000 && (await db.query(`select count(*)::int as n from cron.job where jobname = 'hr-trade-jobs'`)).rows[0].n) {
+       hero out of every hunt for days (audit 2026-11-29 R-02, a harness gap production never had). Once a real minute, its own cron command,
+       then hr-job-then's (1654): the training kept for after a job never started here (town review of the new UI, 2026-12-23). */
+    if (Date.now() - jobsAt >= 60000) {
       jobsAt = Date.now();
-      await db.query((await db.query(`select command from cron.job where jobname = 'hr-trade-jobs'`)).rows[0].command);
+      for (const name of ['hr-trade-jobs', 'hr-job-then']) {
+        const job = (await db.query('select command from cron.job where jobname = $1', [name])).rows[0];
+        if (job) await db.query(job.command);
+      }
     }
     /* GLOBAL CHAT'S BATCH (1041 hr-chat-global, pg_cron every 5 s in production): unsent here, a Global line reached another page only on its
        next load (QA pass 11; the same harness gap). Its own cron command, with each fire's drain. */

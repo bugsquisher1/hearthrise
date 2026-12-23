@@ -33,7 +33,9 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 export const UID = '11111111-2222-3333-4444-555555555555';
 
 /** hr_trade_job_quotes' answer over a fixture's trade_jobs: the rows, the last job and the stock, which the section itself does not carry. */
-export const quotesAnswer = (tj, at, version) => ({ ok: true, at, until: new Date(Math.floor(Date.parse(at) / 864e5) * 864e5 + 864e5).toISOString(), version, recipes: tj.recipes, last: tj.last, stock: tj.stock });
+export const quotesAnswer = (tj, at, version) => Object.assign({ ok: true, at, until: new Date(Math.floor(Date.parse(at) / 864e5) * 864e5 + 864e5).toISOString(), version, recipes: tj.recipes, last: tj.last, stock: tj.stock },
+  /* the company's real use an hour (1458) and the workstations (1502 hr_work_view), when a case's fixture carries them */
+  tj.use ? { use: tj.use } : {}, tj.work ? { work: tj.work } : {});
 
 /* THE JOBS LIST (09-crafting 4.17: the Work window is the town work), as the server holds it, the section's half and the read's: the company's trade
    Levels (`levels`, a trade -> Level; every other trade at 1) and one job the server quotes open, Cook Shrimp (meal_b0) for 10. */
@@ -138,6 +140,18 @@ export const SDK_STUB = `(function () {
   } };
 })();`;
 
+
+/** Sign in on the first screen the page draws: today's form, or the new interface's own (?ui=iron: src/app/iron/account-forms.js), which takes the
+ *  place of today's once its code is in, so it is waited for. A phone draws today's whatever the switch says. */
+export async function signIn(page, email = 'qa@example.test', password = 'not-a-real-password', timeout = 60000) {
+  const form = await (await page.waitForFunction(() => {
+    const at = document.documentElement.getAttribute('data-ui') === 'iron' ? '[data-id-screen="sign-in"] form' : 'form[data-auth="sign-in"]';
+    return document.querySelector(at) ? at : null;
+  }, null, { timeout })).jsonValue();
+  await page.fill(form + ' input[name=email]', email);
+  await page.fill(form + ' input[name=password]', password);
+  await page.click(form + ' button[type=submit]');
+}
 
 /** Open the Hunts list's far grounds (hunts.js foldRows: the ones more than 10 Levels above the hero wait behind one line), as a player's press does.
     Nothing to do when none is folded. */

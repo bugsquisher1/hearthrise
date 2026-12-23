@@ -1,0 +1,170 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/inventory/item-presses.js — THE ITEM DETAILS WINDOW'S PRESSES, AS MARKUP (iron-item.js draws them; item-acts.js answers them).
+//
+//   actsHtml(st, ctx, sub, o)   the presses, or the question that stands in their place (sc.ask)
+//     st   the bag's state with `level` and `away` (the hero is out hunting)      sub   item-facts.js subjectOf
+//     o    { rows, mine: the viewed hero's row, price: one's shop price or null, slim: two columns, brief: only Equip (the whole table is open) }
+// One press is lit: Equip on the hero it does most for, else what the stack is for, else Sell. The rest stand in columns under it. A press that is off
+// keeps its words, and why it is off is a label and value row under them all: the server's own rule, never a guess.
+// ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/details.js';
+import { IK } from '../../../render/iron-kit.js';
+import { ITEMS } from '../../../data/items.js';
+import { OUTFIT_ROWS } from '../../../data/outfits.js';
+import { EQUIP_SLOT_META } from '../../../data/gathering.js';
+import { gold, whole } from '../../../render/format.js';
+import { escapeHtml as esc } from '../../../utils/dom.js';
+import { t } from '../../../render/player-text.js';
+import { piecesOf } from '../../../session/piece-sections.js';
+import { imbueSectionOf } from '../../../session/item-sections.js';
+import { huntOf } from '../../../session/hunt-sections.js';
+import { breakParts } from '../../../core/break-down.js';
+import { itemName } from '../../widgets/bits.js';
+import { storeSpent } from '../../bag-model.js';
+import { imbueOfItem, imbueSlotOf } from '../../imbue-words.js';
+import { barKind, barIndexOf } from '../../bar-assign.js';
+import { choicesFor, planBlock, planWords } from '../../loot-dispatch.js';
+import { gotoKey } from '../../goto.js';
+import { pieceName } from '../../piece-words.js';
+import { tradingShut } from '../market-door.js';
+import { primaryOf, eatBlock } from './state.js';
+import { giveTargets } from './menu.js';
+import { cookTarget } from './bury.js';
+import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
+import { carriesOver, rerolls } from './doll.js';
+import { friendsOf } from './piece-give.js';
+import { huntHold, skillWord } from './item-facts.js';
+
+/** The heroes of friends the server says a Rare may be given to. */
+export const friendSeats = (st, p) => { const is = friendsOf(st.account); return p && p.give ? p.give.to.filter((x) => is(x.user)) : []; };
+const out = (cs) => { const h = huntOf(cs); return !!(h && !h.ended); };
+const nameIn = (sub) => (sub.piece ? pieceName(sub.piece) : itemName(sub.id));
+/** The hero of several this item does most for: the Recommended one, or for ammunition the first whose weapon uses it. */
+export const bestOf = (rows) => rows.find((r) => r.verdict === 'best') || (rows[0] && rows[0].slot === 'ammo' && rows.find((r) => r.verdict === 'upgrade')) || null;
+
+export function actsHtml(st, ctx, sub, o) {
+  if (st.sc.ask) return askHtml(st, sub, o);
+  const { sc } = st, busy = sc.pending, why = new Map(), first = [], rest = [];
+  const off = (label, reason) => { why.set(label + reason, [label, reason]); return reason; };
+  /* `no`: why it is off, or '' */
+  const btn = (list, label, act, no, attrs = {}, lit = false) => list.push(IK.btn(label, { act, primary: lit && !no, off: busy || !!no, attrs: Object.assign({ 'data-off-why': no || null }, attrs) }));
+  const town = t('details.why_town');
+
+  /* ── what the item is for ── */
+  const equipPress = (r, act, lit) => {
+    const h = huntHold(r, sub.id, sub.piece), label = h ? t('details.why_equip', { why: h.why }) : '';
+    btn(first, t('details.equip_on', { hero: r.hero.name }), act, h ? (h.town ? off(label, town) : off(t('controls.equip'), h.why)) : '', { 'data-hero': r.hero.slot }, lit);
+  };
+  const { mine, rows } = o, best = bestOf(rows), other = best && best !== mine ? best : null;
+  if (sub.slot) {
+    const h = huntHold({ hero: { cs: st.cs }, slot: sub.slot }, null, null);
+    btn(first, t('controls.unequip'), 'it-unequip', h ? off(t('controls.unequip'), h.why || town) : '');
+    btn(first, t('details.change'), 'it-slot', '', { 'data-slot': sub.slot });
+  } else if (rows.length) {
+    /* a Rare is the account's, so any hero may put it on; a stack is in one hero's bag, so it is given first */
+    if (other && sub.piece) equipPress(other, 'it-equip', true);
+    else if (other) btn(first, t('details.give_to', { hero: other.hero.name }), 'm-give', st.away ? off(t('details.give'), town) : out(other.hero.cs) ? off(t('details.give'), t('details.why_hunting', { hero: other.hero.name })) : '', { 'data-to': other.hero.slot }, true);
+    if (mine && mine.verdict !== 'cannot' && mine.verdict !== 'worn' && !mine.copy) equipPress(mine, 'primary', mine === best || (!best && mine.verdict !== 'downgrade' && mine.verdict !== 'same'));
+    else if (mine && mine.need && !best) btn(first, t('details.equip_on', { hero: mine.hero.name }), 'primary', off(mine.need.req === 'level' ? t('details.need_level') + ' ' + whole(mine.need.level) : t('details.need_skill', { skill: skillWord(mine.need.req) }) + ' ' + whole(mine.need.level),
+      mine.need.req === 'level' ? t('details.why_level', { have: whole(mine.need.have) }) : t('details.why_skill', { skill: skillWord(mine.need.req), have: whole(mine.need.have) })));
+  } else useOf(st, sub, (label, no, attrs, act = 'primary') => btn(first, label, act, no ? off(label, no) : '', attrs, true), town);
+
+  if (!o.brief) {
+    if (!sub.slot && !sub.piece) stackPresses(st, sub, o, { btn, rest, off, town, lead: !first.length, gave: !!other });
+    else if (!sub.slot) rarePresses(st, sub, o, { btn, rest, off, town, lead: !first.length });
+    else if (rerolls(sub.piece)) btn(rest, t('bag.reroll'), 'it-reroll', st.away ? off(t('bag.reroll'), town) : '');
+  }
+  /* the last press takes the row's free cells; a long sale takes them instead, or, with none free, the rows go two wide: no label is cut */
+  /* a hunt on a short screen: what waits for town is named in its reason, not drawn */
+  if (o.short && st.away) for (let i = rest.length; i--;) if (rest[i].includes('data-off-why="' + town + '"')) rest.splice(i, 1);
+  const n = rest.length, long = o.price !== null && t('details.sell_for', { gold: gold(o.price * sub.qty) }).length > 18, three = !o.slim && rows.length && n !== 4 && n !== 2;
+  const cols = three && !(long && n % 3 === 0) ? 3 : 2, span = n % cols ? 1 + cols - (n % cols) : 0, wide = long && cols === 3 ? 0 : n - 1;
+  if (span) rest[wide] = rest[wide].replace('class="', 'style="grid-column:span ' + span + '" class="');
+  return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (n ? '<div class="it-rest is-' + cols + '">' + rest.join('') + '</div>' : '')
+    + (why.size ? '<div class="it-why">' + [...why.values()].map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
+}
+
+/* a stack that is no gear: its one use (state.js primaryOf), an imbuement's slot */
+function useOf(st, sub, lit, town) {
+  const { id } = sub, p = primaryOf(st, id), verb = p ? p[0] : null, imb = imbueOfItem(id);
+  if (imb && imbueSectionOf(st.cs)) { const slot = imbueSlotOf(imb); lit(t('details.imbue_on', { slot: EQUIP_SLOT_META[slot].label }), st.away ? town : '', { 'data-slot': slot }, 'it-slot'); return; }
+  if (verb === 'eat') lit(p[1], eatBlock(st.cs, id) ? t('details.why_full') : '');
+  else if (verb === 'bar') lit(t('details.to_bar'), '');
+  else if (verb === 'hearth') lit(t('details.burn'), st.away ? town : '');
+  else if (verb === 'cache') lit(t('details.open_cache'), st.away ? town : '');
+  else if (verb === 'use' || bundleOutfitOf(id)) lit(t('details.unlock_outfit'), bundleUseBlock(st.cs, id) ? t('details.why_owned') : '');
+  else if (verb === 'cook') lit(p[1], '', { 'data-hs-goto': gotoKey(cookTarget(id)) });
+}
+
+function sellPress(st, sub, o, k, locked) {
+  const label = o.price === null ? t('controls.sell') : t('details.sell_for', { gold: gold(o.price * sub.qty) });
+  const no = locked ? t('details.why_locked') : o.price === null ? (sub.piece || st.shop ? k.off(t('controls.sell'), t('details.why_no_sale')) : t('bag.shop_loading'))
+    : !sub.piece && storeSpent(st.shop, sub.id) ? k.off(t('controls.sell'), t('details.why_day')) : '';
+  k.btn(k.rest, label, 'it-sell', no, {}, k.lead);
+}
+/* the Market: shut by the server's last answer (the press itself says so, no second row repeats it), or the item locked */
+const market = (st, k, attrs, locked) => { const shut = tradingShut(st.cs); k.btn(k.rest, t(shut ? 'details.why_market' : 'bag.iv_market'), 'it-market', shut ? t('details.why_market') : locked ? t('details.why_locked') : '', attrs); };
+
+function stackPresses(st, sub, o, k) {
+  const { id } = sub, locked = !!(st.rules && st.rules.locked.has(id)), to = giveTargets(st), verb = (primaryOf(st, id) || [])[0];
+  if (locked) k.off(t('controls.sell') + (tradingShut(st.cs) ? '' : ', ' + t('bag.iv_market')), t('details.why_locked'));
+  if (st.away) k.off(t('controls.deposit') + (to.length ? ', ' + t('details.give') : ''), k.town);
+  sellPress(st, sub, o, k, locked);
+  market(st, k, {}, locked);
+  k.btn(k.rest, t('controls.deposit'), 'deposit-one', st.away ? k.town : '');
+  if (to.length) k.btn(k.rest, t('details.give'), 'it-ask', st.away ? k.town : '', { 'data-ask': 'give' });
+  if (barKind(id) && verb !== 'bar' && !(ITEMS[id] || {}).slot && st.bar && barIndexOf(st.cs, id) < 0) k.btn(k.rest, t('details.to_bar'), 'm-bar', '');
+  if (st.rules) k.btn(k.rest, t('details.rule', { rule: planWords(st.rules.loot[id]) }), 'it-ask', '', { 'data-ask': 'rule' });
+}
+
+function rarePresses(st, sub, o, k) {
+  const p = sub.piece, sec = piecesOf(st.cs), left = sec ? sec.giveLeft : 0;
+  if (st.away) k.off([t('controls.deposit'), breaks(p) && t('bag.iv_break'), rerolls(p) && t('bag.reroll'), carriesOver(p) && t('details.carry')].filter(Boolean).join(', '), k.town);
+  const away = st.away ? k.town : '';
+  sellPress(st, sub, o, k, false);
+  market(st, k, { 'data-piece': p.id }, false);
+  if (breaks(p)) k.btn(k.rest, t('bag.iv_break'), 'it-ask', away, { 'data-ask': 'break' });
+  k.btn(k.rest, t('controls.deposit'), 'it-store', away);
+  for (const x of friendSeats(st, p)) k.btn(k.rest, t('details.give_to', { hero: x.name }), 'it-ask', left > 0 ? '' : k.off(t('details.give_to', { hero: x.name }), t('details.why_gives')), { 'data-ask': 'friend', 'data-to': x.user + ':' + x.slot });
+  if (rerolls(p)) k.btn(k.rest, t('bag.reroll'), 'it-reroll', away);
+  if (carriesOver(p)) k.btn(k.rest, t('details.carry'), 'it-carry', away);
+}
+const breaks = (p) => carriesOver(p) && !!breakParts(p);
+
+/* ── the question, where the presses were: what will happen as label and value, then Cancel and the act ── */
+function askHtml(st, sub, o) {
+  const { ask, pending } = st.sc, item = nameIn(sub), rows = [], best = bestOf(o.rows), prize = { tone: 'gold' };
+  const row = (k, v, more) => rows.push(IK.row(k, v, more)), suits = () => { if (best) row(t('details.suits'), best.hero.name); };
+  const no = IK.btn(t('controls.cancel'), { act: 'it-no', off: pending }), yes = (label) => no + IK.btn(label, { act: 'it-yes', primary: true, off: pending });
+  let q = '', foot = '';
+  if (ask.kind === 'sell') {
+    q = t('details.ask_sell', { item }); foot = yes(t('controls.sell'));
+    if (sub.qty > 1) row(t('details.quantity'), whole(ask.qty));
+    row(t(sub.qty > 1 ? 'details.stack_value' : 'details.shop_value'), gold(ask.total), prize); suits();
+  } else if (ask.kind === 'break') {
+    const bids = st.shop ? st.shop.bids : null, parts = breakParts(sub.piece) || [];
+    q = t('details.ask_break', { item }); foot = yes(t('bag.iv_break'));
+    for (const p of parts) row(itemName(p.id), '×' + whole(p.qty));
+    if (bids && parts.every((p) => bids.has(p.id))) row(t('details.parts_value'), gold(parts.reduce((n, p) => n + bids.get(p.id) * p.qty, 0)), prize);
+    if (o.price !== null) row(t('details.shop_value'), gold(o.price), prize);
+    suits();
+  } else if (ask.kind === 'hands') {
+    q = t('details.ask_hands', { item }); foot = yes(t('controls.equip'));
+    row(t('details.hero'), ask.hero); row(t('details.removes_k'), ask.off);
+  } else if (ask.kind === 'friend') { q = t('details.ask_give', { item, hero: ask.name }); foot = yes(t('details.give_yes')); suits(); }
+  else if (ask.kind === 'burn') { q = t('details.ask_burn', { item }); foot = yes(t('hearth.burn')); }
+  else if (ask.kind === 'outfit') {
+    q = t('details.ask_outfit', { item: OUTFIT_ROWS[bundleOutfitOf(sub.id)].label }); foot = yes(t('details.unlock_outfit'));
+    row(t('details.hero'), ask.hero); row(t('details.used_one'), '1');
+  } else if (ask.kind === 'give') {
+    q = t('details.give');
+    foot = giveTargets(st).map((g) => IK.btn(g.name, { act: 'm-give', off: pending || out(g.cs), attrs: { 'data-to': g.cs.slot, 'data-off-why': out(g.cs) ? t('details.why_hunting', { hero: g.name }) : null } })).join('') + no;
+    for (const g of giveTargets(st)) if (out(g.cs)) row(g.name, t('details.why_hunting', { hero: g.name }));
+  } else if (ask.kind === 'rule') {
+    const now = (st.rules && st.rules.loot[sub.id]) || 'keep', bids = st.shop ? st.shop.bids : null;
+    q = t('bag.iv_rule');
+    foot = choicesFor(sub.id).map(([v, w]) => { const no2 = planBlock(sub.id, v, bids); return IK.btn(w, { act: 'it-rule', sel: v === now, off: pending || !!no2, attrs: { 'data-rule': v, 'data-off-why': no2 || null, title: no2 || null } }); }).join('') + no;
+  }
+  const many = ask.kind === 'give' || ask.kind === 'rule';
+  return '<div class="it-ask" role="alertdialog" aria-label="' + esc(q) + '"><b class="it-q">' + esc(q) + '</b>' + rows.join('') + '<div class="' + (many ? 'it-rest is-2' : 'it-first') + '">' + foot + '</div></div>';
+}

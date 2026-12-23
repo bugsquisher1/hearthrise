@@ -54,7 +54,8 @@ const cases = {
     const MAX_PCT = 35, HALL_MAX_PCT = 60;
     const MF = M.hunt['monster-formula'];
     const formulaHunt = (h) => {
-      const grounds = Object.values(M.grounds.HUNT_GROUNDS).filter((g) => g.hunt === h.id);
+      /* (the world boss's room is a ground too, kept off the list a player picks from) */
+      const grounds = [...Object.values(M.grounds.HUNT_GROUNDS), ...Object.values(M.grounds.WORLD_BOSS_GROUNDS)].filter((g) => g.hunt === h.id);
       if (!grounds.length) return false;
       const ids = new Set(h.spawns.map((s) => s.monster));
       for (const g of grounds) for (const id of M.grounds.monstersOn(g)) ids.add(id);
@@ -141,17 +142,19 @@ const mutants = [
      plants is the one that swings, and the formula's own skip is planted away on the Flooded Wing below */
   { name: 'the Rat King hits for 108 again (Andy\'s death), on the Sewer with its formula switch off', case: 'blow-share',
     edits: [['src/data/monsters.js', 'hp: 612, atk: 6, aim:', 'hp: 612, atk: 20, aim:'],
-      ['src/data/danger.js', "entryLevel: 5, refLevel: 12, monsters: 'formula' })", 'entryLevel: 5, refLevel: 12 })']] },
+      ['src/data/danger.js', "entryLevel: 5, refLevel: 12, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' })", 'entryLevel: 5, refLevel: 12, bossXpPm: 7100, restXpPm: 890 })']] },
   { name: 'the Flooded Wing leaves the formula: the Bone Wall\'s hand row (594, 36% of a Level 150 hero) swings there and is read', case: 'blow-share',
     edits: [['src/data/danger.js', "entryLevel: 150, refLevel: 160, monsters: 'formula' })", 'entryLevel: 150, refLevel: 160 })']] },
   { name: 'a formula ground with a monster that names no role is read as the formula\'s (the Bone Wall plays its hand row there)', case: 'blow-share',
     edits: [['src/core/hunt/monster-formula.js', "  if (!g || !row || typeof row.role !== 'string' || !own(MONSTER_ROLES, row.role)) return null;",
       "  if (!g || !row || typeof row.role !== 'string' || !own(MONSTER_ROLES, row.role)) return null;\n  if (row.name === 'Bone Wall' && groundId === 'catacomb_flooded_wing') return null;"]] },
+  { name: 'the world boss\'s room leaves the formula: his hand row (480, 178% of a Level 13 hero) swings there and is read', case: 'blow-share',
+    edits: [['src/data/danger.js', "bossBlowPm: 3000, monsters: 'formula' })", 'bossBlowPm: 3000 })']] },
   { name: 'a walked ground\'s pockets are not read (the boss who holds a room is missed)', case: 'blow-share',
     edits: [['src/data/hunt-grounds.js', '(pk.pack || pk.spawns).concat(pk.spawns)', '[]']] },
   { name: 'Chief Coppercap swings 54 again (63% of the Warrens floor)', case: 'blow-share',
     edits: [['src/data/monsters.js', 'hp: 1206, atk: 30, aim:', 'hp: 1206, atk: 69, aim:'],
-      ['src/data/danger.js', "entryLevel: 32, refLevel: 41, monsters: 'formula' })", 'entryLevel: 32, refLevel: 41 })']] },
+      ['src/data/danger.js', "entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' })", 'entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850 })']] },
   { name: 'the King\'s hall is left off the monsters a hunt meets', case: 'blow-share',
     edits: [['src/data/hunt-grounds.js', '  for (const i of ground.route) {\n    const pk', '  for (const i of ground.route.filter((j) => !ground.pockets[j].spawns.some((s) => s.monster === \'rat_king\'))) {\n    const pk']] },
   /* the hall's written cap (designer 2026-11-14): held to it, never skipped, never past 60 */

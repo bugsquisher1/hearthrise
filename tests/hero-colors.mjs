@@ -20,7 +20,7 @@
 //   HC-HUNT    a hunting hero may save, as the pattern says: one charge, the running hunt doesn't move, and the next envelope carries the colors
 //   HC-TOWN    another player sees the save in town from the server's own read, without the hero moving; a reload keeps it; a hero with none draws undyed
 //   HC-PARTY   every seat carries its hero's colors, null when none; the party's reader turns them into a look key
-//   HC-ART     hr_outfits.regions equal the data's, and each is exactly what that outfit's mask keys in the shipped atlas; the druid has no mask and says why
+//   HC-ART     hr_outfits.regions equal the data's, and each is exactly what that outfit's mask keys in the shipped atlas; an outfit with no mask says why
 //   HC-SETTLE  no section a settle builds prices anything: the envelope carries no price, and no section, seat or look reads hr_sink_price (tests/settle-budget.mjs counts the calls)
 //   HC-GRANT   the verb and its read are the client's and baselined; no helper is
 //   HC-AGAIN   a second apply is byte-identical
@@ -28,7 +28,7 @@
 //   HC-DYE     the look cache: at most one bake a frame; the cap holds; a look on screen is never evicted, past the cap a hero draws undyed; the hero you play takes a place anyway;
 //              the masks load only on the first dyed hero; two sets an outfit can't tell apart share a sheet; the recolour keeps each pixel's value and touches only masked pixels
 //   HC-DRAW    a walker, a seat and the hero you play all reach compose with a key; compose keeps it on the unit it draws; a frame's list carries it for the backend;
-//              a faction look at the creation defaults draws as drawn in its side's colors, a dye the player chose wins (blind faction QA 2026-11-19 #5)
+//              a look with colors of its own (a faction look, the Grove Robe, the Hooded Leathers' boots) wears them at the creation defaults, a dye the player chose wins
 //   HC-PAINT   the canvas backend draws a baked look from its sheet, undyed until then, and repaints a held frame when the look lands
 // TRUE CONCURRENCY is unverified here (PGlite is one backend); two presses on one hero are ordered by hr_hunt_lock (the migration's header).
 // ════════════════════════════════════════════════════════════════════════
@@ -37,6 +37,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { leftAs } from './_left.mjs';
 import { ownHeroSlots, asOldLadder } from './_slots.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
@@ -88,12 +89,12 @@ export const MUTANTS = {
   seats_drop_colors: { arm: 'HC-PARTY', why: 'a party can\'t draw each other',
     db: [SEATS, "'colors', (select nullif(po.base_colors, '{}'::jsonb) from public.player_outfits po\n                                                                   where po.user_id = m.user_id and po.slot = m.slot)", "'colors', null::jsonb"] },
   region_hat: { arm: 'HC-ART', why: 'the server names a region the masks don\'t key', ddl: "update public.hr_outfits set regions = '{hat,robe,trim}' where outfit_id = 'witch'" },
-  druid_regions: { arm: 'HC-ART', why: 'the druid offers colors its art can\'t show', ddl: "update public.hr_outfits set regions = '{head}' where outfit_id = 'druid'" },
+  druid_regions: { arm: 'HC-ART', why: 'the server lists a color the Grove Robe\'s art can\'t show', ddl: "update public.hr_outfits set regions = '{head,body,legs,feet}' where outfit_id = 'druid'" },
   verb_open_to_anon: { arm: 'HC-GRANT', why: 'anon can save', ddl: `grant execute on function ${SET} to anon` },
   helper_open: { arm: 'HC-GRANT', why: 'a helper is the client\'s', ddl: `grant execute on function ${TOUCH} to authenticated` },
   no_baseline: { arm: 'HC-GRANT', why: 'the verb is not on the client baseline', ddl: "delete from public.hr_client_rpc_baseline where proname = 'hr_hero_colors_set'" },
   repin_lost: { arm: 'HC-AGAIN', why: 'a second apply refuses because the pin forgot this file\'s own image', sql: [FILE, /('public\.hr_outfit_set\(integer,text,jsonb,uuid\)', '3b261fe4efc49f28df681742affc584f', ')[0-9a-f]{32}'/, '$100000000000000000000000000000000\''] },
-  words_same_lost: { arm: 'HC-CLIENT', why: 'colors_same has no words', js: ['src/data/refusal-words.js', [["  colors_same: 'Those are the colors you already have. You weren\\'t charged.',\n", '']]] },
+  words_same_lost: { arm: 'HC-CLIENT', why: 'colors_same has no words', js: ['src/data/refusal-words.js', [["  colors_same: 'These colors are already applied. You weren\\'t charged.',\n", '']]] },
   words_limit_hardcoded: { arm: 'HC-CLIENT', why: 'the limit\'s words ignore the server\'s number', js: ['src/shell/intent-words.js', [["perday: r.figures.per_day", "perday: 10"]]] },
   figures_dropped: { arm: 'HC-CLIENT', why: 'the session drops the limit\'s number', js: ['src/session/refusal.js', [["'slots', 'price', 'per_day']", "'slots', 'price']"]]] },
   press_own_price: { arm: 'HC-CLIENT', why: 'the press sends a price of its own', js: ['src/session/hero-color-intents.js', [['p_colors, p_price: price,', 'p_colors, p_price: 1,']]] },
@@ -104,7 +105,7 @@ export const MUTANTS = {
   read_open_to_anon: { arm: 'HC-GRANT', why: 'anon can read a hero\'s price', ddl: `grant execute on function ${READ} to anon` },
   key_half_set: { arm: 'HC-CLIENT', why: 'half a set of colors becomes a look', js: ['src/data/outfits.js', [['if (!Number.isInteger(v) || v < 0 || v >= DYE_COUNT) return null;', 'if (!Number.isInteger(v)) return head + \'.0.0.0\';']]] },
   knight_says_nothing: { arm: 'HC-CLIENT', why: 'the try-on doesn\'t say which parts change', js: ['src/shell/windows/character/outfit.js', [["return t('sheet.dyeable_here', { parts, x: hiddenChange", "return t('sheet.dyeable_here', { parts: 'Pick colors', x: hiddenChange"]]] },
-  druid_silent: { arm: 'HC-CLIENT', why: 'the druid\'s picker does nothing and says nothing', js: ['src/shell/windows/character/outfit.js', [['if (!row.regions.length) return row.plain;', "if (!row.regions.length) return '';"]]] },
+  no_colors_silent: { arm: 'HC-CLIENT', why: 'an outfit with no colors to pick says nothing', js: ['src/shell/windows/character/outfit.js', [['if (!row.regions.length) return row.plain;', "if (!row.regions.length) return '';"]]] },
   no_cap_in_cache: { arm: 'HC-DYE', why: 'the sheets grow past the cap', js: ['src/world/hero-dye.js', [['if (looks.size < cap) return true;', 'return true;']]] },
   evicts_on_screen: { arm: 'HC-DYE', why: 'a look on screen is evicted for a new one, and re-baked forever', js: ['src/world/hero-dye.js', [['const gone = oldest || (own ? forced : null);', 'const gone = oldest || forced;']]] },
   own_waits: { arm: 'HC-DYE', why: 'the hero you play stays undyed in a full town', js: ['src/world/hero-dye.js', [['const gone = oldest || (own ? forced : null);', 'const gone = oldest;']]] },
@@ -117,7 +118,10 @@ export const MUTANTS = {
   hero_no_dye: { arm: 'HC-DRAW', why: 'the hero you play draws undyed in town', js: ['src/world/walk-scene.js', [['dye: o.heroDye ? o.heroDye() : null, ', '']]] },
   compose_drops: { arm: 'HC-DRAW', why: 'compose loses the key', js: ['src/world/core/compose.js', [['if (dye) Object.assign(d, { dye, dyeOwn: isHero });', '']]] },
   faction_dyed: { arm: 'HC-DRAW', why: 'a faction look at the creation defaults takes the default crimson (blind faction QA 2026-11-19 #5)',
-    js: ['src/data/outfits.js', [['  return r.regions.every((g) => colors[g] === BASE_DEFAULT_COLORS[g]) ? null : colors;\n', '  return colors;\n']]] },
+    js: ['src/data/outfits.js', [["if (!r || !(r.pieces || r.own) ||", "if (!r || !r.own ||"]]] },
+  own_dyed: { arm: 'HC-DRAW', why: 'a Grove Robe hero nobody recolored turns crimson', js: ['src/data/outfits.js', [["if (!r || !(r.pieces || r.own) ||", "if (!r || !r.pieces ||"]]] },
+  press_snaps: { arm: 'HC-CLIENT', why: 'one press on the Grove Robe turns its other parts to the creation default', js: ['src/data/outfits.js', [["...(r && r.own && r.regions.some((g) => g in picks) ? r.own : null), ", '']]] },
+  press_unmarked: { arm: 'HC-CLIENT', why: 'the picker marks no color on a Grove Robe in its own green', js: ['src/data/outfits.js', [["|| (colors && r && r.own ? { ...colors, ...r.own } : null)", '|| null']]] },
   scene_drops: { arm: 'HC-DRAW', why: 'a hunt draws the party undyed', js: ['src/hunt-view/scene.js', [['grey, under, dye: dyeOf(u) };', 'grey, under };']]] },
   scene_own_only: { arm: 'HC-DRAW', why: 'a hunt draws only the hero you play in colors', js: ['src/hunt-view/scene.js', [['    return who ? who.dye : null;\n', '    return null;\n']]] },
   seat_no_key: { arm: 'HC-PARTY', why: 'the party reader drops the colors', js: ['src/session/party-sections.js', [[', dye: dyeKeyOf(p.colors) });', ', dye: null });']]] },
@@ -551,24 +555,34 @@ const ARMS = {
     if (X.OF.dyeKeyOf(C1) !== '1.2.3.4') out.push('dyeKeyOf reads ' + X.OF.dyeKeyOf(C1));
     /* THE WORDS, the design's, with the server's number */
     const said = (body) => X.IW.refusalText(X.REF.refusalOf({ ok: true, body: Object.assign({ ok: false }, body) }));
-    if (said({ error: 'colors_same' }) !== 'Those are the colors you already have. You weren\'t charged.') out.push('colors_same says ' + said({ error: 'colors_same' }));
-    if (said({ error: 'colors_limit', per_day: R.perDay }) !== `You've used today's color changes (${R.perDay}). More come at midnight UTC.`) out.push('colors_limit says ' + said({ error: 'colors_limit', per_day: R.perDay }));
-    if (said({ error: 'colors_limit', per_day: 3 }) !== 'You\'ve used today\'s color changes (3). More come at midnight UTC.') out.push('a moved row still says ' + said({ error: 'colors_limit', per_day: 3 }));
+    if (said({ error: 'colors_same' }) !== 'These colors are already applied. You weren\'t charged.') out.push('colors_same says ' + said({ error: 'colors_same' }));
+    if (leftAs(said({ error: 'colors_limit', per_day: R.perDay })) !== `You've used today's color changes (${R.perDay}). Resets in {left}.`) out.push('colors_limit says ' + said({ error: 'colors_limit', per_day: R.perDay }));
+    if (leftAs(said({ error: 'colors_limit', per_day: 3 })) !== 'You\'ve used today\'s color changes (3). Resets in {left}.') out.push('a moved row still says ' + said({ error: 'colors_limit', per_day: 3 }));
     if (!X.IW.refusalWords('colors_limit') || X.IW.refusalWords('colors_limit') === X.RW.REFUSAL_FALLBACK) out.push('colors_limit has no plain line');
-    /* THE TRY-ON TELLS THE TRUTH: every part by its name; the druid says why it has none, and that the colors stay */
+    /* THE TRY-ON TELLS THE TRUTH: every part by its name; an outfit with none says why */
     const knight = X.OW.showsWords(X.OF.OUTFIT_ROWS.knight, false);
     if (!/^Dyeable here: Plume, Waist cloth$/.test(knight)) out.push('the knight\'s try-on says ' + knight);
     const hidden = X.OW.showsWords(X.OF.OUTFIT_ROWS.knight, true);
     if (!/show only on other outfits/.test(hidden)) out.push('a save the knight can\'t show says ' + hidden);
     const druid = X.OW.showsWords(X.OF.OUTFIT_ROWS.druid, false);
-    if (!/green/.test(druid) || !/other outfits/.test(druid)) out.push('the druid says ' + JSON.stringify(druid));
+    if (!/^Dyeable here: Hood, Robe, Boots$/.test(druid)) out.push('the Grove Robe\'s try-on says ' + druid);
+    const fixed = X.OW.showsWords(X.OF.OUTFIT_ROWS.copper_delver, false);
+    if (fixed !== 'Drawn colors') out.push('an outfit with no colors says ' + JSON.stringify(fixed));
+    /* AN OUTFIT'S OWN COLORS (outfits.js `own`): the picker marks them while nobody has recolored the hero; one press moves its part and leaves the rest */
+    const DEF = X.OF.BASE_DEFAULT_COLORS, own = X.OF.OUTFIT_ROWS.druid.own, set = (o) => X.OF.dyeKeyOf(o);
+    if (!own || set(X.OF.swatchColors('druid', DEF)) !== set({ ...DEF, ...own })) out.push('the Grove Robe at the defaults marks ' + set(X.OF.swatchColors('druid', DEF)));
+    if (set(X.OF.startColors('druid', {})) !== set(DEF)) out.push('a new Staff hero with no color picked is made with ' + set(X.OF.startColors('druid', {})));
+    const red = X.OF.startColors('druid', { body: DEF.body });
+    if (set(red) !== set({ ...DEF, ...own, body: DEF.body }) || X.OF.lookColors('druid', red) !== red) out.push('a crimson robe picked at creation reads ' + set(red));
+    if (set(X.OF.startColors('knight', { head: 6 })) !== set({ ...DEF, head: 6 })) out.push('a plume picked at creation reads ' + set(X.OF.startColors('knight', { head: 6 })));
+    if (X.OF.swatchColors('flamebearer', DEF) !== null || X.OF.swatchColors('druid', null) !== null) out.push('a look with nothing to stand in marks a color');
     /* the creation step's words and what a new hero wears: the real kit, the real look */
     /* before a pick no outfit is named (audit 2026-11-29 R-20); the tank's pick names the plate the preview wears */
     if (X.HC.START_OUTFIT !== 'knight' || /Plate Harness/.test(X.HC.startWords()) || !/^Plate Harness/.test(X.HC.startWords('tank'))) out.push('the step says ' + X.HC.startWords() + ' / ' + X.HC.startWords('tank'));
     const start = X.SK.START_EQUIPMENT;
     if (!start.shield || start.weapon !== 'practice_sword') out.push('the start kit moved: the step previews the tank\'s outfit');
-    /* the picks shown on the small outfits together show every region */
-    const shownRegions = new Set([X.HC.START_OUTFIT, ...X.HC.OTHER_OUTFITS].flatMap((id) => X.OF.OUTFIT_ROWS[id].regions));
+    /* the outfits on the ways' cards together show every region */
+    const shownRegions = new Set(Object.keys(X.SK.STARTER_SETS).map(X.HC.outfitFor).flatMap((id) => X.OF.OUTFIT_ROWS[id].regions));
     for (const g of X.OF.BASE_REGIONS) if (!shownRegions.has(g)) out.push(`no outfit in the creation step shows ${g}`);
     /* THE WINDOW'S READ: the server's number, or nothing; never a default */
     const reads = [{ ok: true, body: { ok: true, price: 2400 } }, { ok: true, body: { ok: true } }, { ok: true, body: { ok: false, error: 'rate_limited' } }];
@@ -620,7 +634,7 @@ const ARMS = {
     d.want('a', '1.2.3.4', false, art.row, art.image);
     await new Promise((r) => setTimeout(r, 0));
     if (asked !== 1) out.push(`the masks were asked ${asked} times`);
-    /* A SPRITE WITH NO MASK (the druid): undyed, and no sheet */
+    /* A SPRITE WITH NO MASK: undyed, and no sheet */
     d.want('b', '1.2.3.4', false, fakeRow(18), art.image);
     if (d.pump() || d.has('b', '1.2.3.4') || d.source('b', '1.2.3.4', 18, 0)) out.push('a sprite with no mask took a sheet');
     if (d.stats().looks !== 0) out.push('a look baked with nobody wanting it');
@@ -740,6 +754,11 @@ const ARMS = {
       const want = ['outfit_emberkeeper:-', 'outfit_flamebearer:-', 'outfit_flamebearer:' + CHOSEN, 'outfit_knight:' + DEF].sort();
       if (JSON.stringify(got) !== JSON.stringify(want)) out.push('faction looks: compose carries ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
     } catch (e) { out.push('compose (faction looks) threw: ' + String(e.message).slice(0, 200)); }
+    /* A HERO NOBODY RECOLORED KEEPS ITS OUTFIT'S OWN COLORS (2026-12-23, when the Grove Robe and the Hooded Leathers' boots took dyes): at the creation
+       defaults the Grove Robe draws as drawn and the boots stay brown; any color the player chose is worn whole */
+    const key = (id, k) => X.OF.lookDyeKey(id, k), brown = X.OF.OUTFIT_ROWS.ranger.own.feet;
+    if (key('outfit_druid', DEF) !== null || key('outfit_druid', CHOSEN) !== CHOSEN) out.push('the Grove Robe draws ' + JSON.stringify([key('outfit_druid', DEF), key('outfit_druid', CHOSEN)]));
+    if (key('outfit_ranger', DEF) !== '13.5.3.' + brown || key('outfit_ranger', '6.5.3.0') !== '6.5.3.0') out.push('the Hooded Leathers draw ' + JSON.stringify([key('outfit_ranger', DEF), key('outfit_ranger', '6.5.3.0')]));
     return out;
   },
 

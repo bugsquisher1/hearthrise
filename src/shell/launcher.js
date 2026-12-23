@@ -79,7 +79,7 @@ const tabItemHtml = (ctx, r, m) => '<button type="button" role="menuitem" class=
   + glyphSvg(ctx.glyphs, m.glyph) + '<span class="hs-launch-label">' + esc(m.label) + '</span></button>';
 /* A group's account press (src/data/shell-windows.js MENU_ACCOUNT: Character list, Sign out): the app's own (data-app, src/app/boot.js), after its windows. */
 const appItemHtml = (ctx, p) => '<button type="button" role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="' + esc(p.app) + '">'
-  + glyphSvg(ctx.glyphs, p.glyph) + '<span class="hs-launch-label">' + esc(t(p.text)) + '</span></button>';
+  + glyphSvg(ctx.glyphs, p.glyph) + '<span class="hs-launch-label">' + esc(t(uiIron(ctx.doc) ? p.iron : p.text)) + '</span></button>';
 /* `too`: rows of the icon row that the group's menu lists as well (src/data/shell-windows.js `menuToo`: Work in the Town menu) */
 function groupHtml(ctx, e, open, ring, menu, too = []) {
   const g = e.group, shown = menu === g.id;
@@ -118,7 +118,7 @@ export function renderLaunchers(ctx) {
   const plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id), group = (e) => groupHtml(ctx, e, open, ring, menu, too);
   /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
   const talents = ctx.wm.row && ctx.wm.row('talents');
-  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
+  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + hud.heroesHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
   return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + row + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 

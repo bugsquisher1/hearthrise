@@ -69,6 +69,29 @@ export const GLANCE_FX = row({ hero: 'fx_glance_spark', monster: 'fx_glance_scuf
 /* The twinkle a kill that dropped loot leaves on the body (FX-06). */
 export const LOOT_FX = row({ fx: 'fx_loot_sparkle', at: 't', lift: 0.15 });
 
+/* ...and under ?ui=iron the items themselves, falling out of it (src/hunt-view/loot-fall.js; the approved Hunting HUD). */
+export const LOOT_FALL = Object.freeze({
+  hopMs: 550, hopPx: 52,          // out of the body and down again
+  liesMs: 2600,                   // on the ground until this age: as long as the corpse beside it (scene-timing.js corpseMs)
+  goneMs: 400, risePx: 24,        // then up and away over this long
+  gapMs: 150, gapTiles: 0.65,     // the next item: this much later, this far beside it
+  frontTiles: 0.6,                // they land this far in front of the body, never on it
+  coins: 'coins', coinsArt: 'assets/ui/iron/hud/drop-coins.png',   // the gold every kill pays, one heap a body; its amount is the Analyzer's
+  most: 3,                        // items one body shows, Rares first: a save's loot falls over the next bodies, never as one heap
+  each: 6,                        // one item's pieces a save lets fall: more than that is a pile no body would show
+  strayMs: 10000,                 // an item no body on screen could have held falls from any after this long
+  keepMs: 120000,                 // and one nothing fell for in this long is only in the loot list
+  sparkPx: 20, turnMs: 3100,      // a Rare's sparks: how far out, one turn's length
+});
+/* ...and a Trait piece's wax seal among them: the best first, longer on the ground than the rest, and over a Very Rare or a Signature a column of light. */
+export const SEAL_FALL = Object.freeze({
+  order: Object.freeze(['signature', 'very_rare', 'rare']),
+  tone: Object.freeze({ rare: 'rare', very_rare: 'epic', signature: 'unique' }),   // tokens.css --world-drop-<tone>, and its picture's name
+  art: 'assets/ui/iron/report/bag-',   // + tone + .png, the Inventory's own seal
+  longerMs: 2400,
+  beam: Object.freeze(['very_rare', 'signature']), beamPx: 84, beamMs: 420,   // how tall the column stands, how long it takes to rise
+});
+
 export const HIT_FX = Object.freeze({
   ability: Object.freeze({
     power_strike: 'fx_power_strike', stagger: 'fx_power_strike', flame_strike: 'fx_flame_volley_puff', rend: 'fx_x_slash', gash: 'fx_x_slash',

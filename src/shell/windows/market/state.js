@@ -7,7 +7,7 @@
 // loses its answer keeps its gesture (sc.gesture) and its keys, so the next press sends
 // the same ones and the server replays its decision (market-intents.js).
 // ════════════════════════════════════════════════════════════════════════
-import { marketBrowse, marketItem, marketMine, marketPieces } from '../../../session/market-intents.js';
+import { marketBrowse, marketItem, marketMine, marketPieces, mineNow } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
 import { rulesOf, summaryOf, asksOf, listingOf, goldWords, MARKET_TABS } from '../../market-model.js';
 import { piecesPageOf, minePieceOf } from '../../market-pieces.js';
@@ -40,8 +40,9 @@ export function marketScratch(cs) {
       rares: { slot: '', rarity: '', trait: '', rank: 1, rows: null, next: null, byTrait: false }, rareAsk: null,
       /* the new interface's own (iron.js): the list open under a press, the chart or the sales, the offer and the Rare picked, the item an offer's page is on */
       iron: { drop: null, sub: 'price', offer: null, rare: null, look: null, list: null, moved: false, kick: 0 },
-      /* Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it */
-      sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null },
+      /* `rest`: something was just listed, so nothing is picked until the player picks (the new interface: iron-sell.js).
+         Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it */
+      sell: { source: null, pick: null, rest: false, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null },
       /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
       offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() },
       /* WANTED (wanted.js): the item page's form (`open` the item it stands on instead of Buy), the piece form under Rares, a key per Cancel */
@@ -159,21 +160,32 @@ export function readItem(ctx, cs, sc, id) {
 /* the 30-day sums, the server's own over every row (its history stops at 200): both, or null */
 const totalsOf = (raw) => (raw && Number.isSafeInteger(raw.spent) && Number.isSafeInteger(raw.received) && raw.spent >= 0 && raw.received >= 0 ? { spent: raw.spent, received: raw.received } : null);
 
+/* the window's copy of one market_mine answer */
+function takeMine(cs, sc, body) {
+  takeRules(sc, body.rules, cs);
+  sc.locked = body.locked === true;
+  sc.mine = { listings: (Array.isArray(body.listings) ? body.listings : []).map(listingOf).filter(Boolean),
+    /* the account's own piece listings (1271-market-pieces.sql), beside the stacks */
+    pieces: (Array.isArray(body.pieces) ? body.pieces : []).map(minePieceOf).filter(Boolean),
+    history: (Array.isArray(body.history) ? body.history : []).map(historyRowOf).filter(Boolean),
+    /* the account's own Wanted (market release 1), and how many it may hold */
+    wanted: (Array.isArray(body.wanted) ? body.wanted : []).map(wantedOf).filter(Boolean),
+    maxWanted: Number.isSafeInteger(body.max_wanted) && body.max_wanted > 0 ? body.max_wanted : null,
+    today: body.today && typeof body.today === 'object' ? body.today : {}, totals: totalsOf(body.totals) };
+  sc.mineFrom = body;
+}
+/** An answer another reader was given (the sale watch: ../../market-watch.js) is the window's too: a listing it says sold is off My Listings. */
+export function hearMine(cs, sc) {
+  const last = mineNow(cs);
+  if (last && sc.mine && last.body !== sc.mineFrom) takeMine(cs, sc, last.body);
+}
+
 /** The account's own listings, its history and today's counts. Works with the switch off. */
 export function readMine(ctx, cs, sc) {
   return once(sc, 'mine', async () => {
     const r = await marketMine(cs);
     if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
-    takeRules(sc, r.body.rules, cs);
-    sc.locked = r.body.locked === true;
-    sc.mine = { listings: (Array.isArray(r.body.listings) ? r.body.listings : []).map(listingOf).filter(Boolean),
-      /* the account's own piece listings (1271-market-pieces.sql), beside the stacks */
-      pieces: (Array.isArray(r.body.pieces) ? r.body.pieces : []).map(minePieceOf).filter(Boolean),
-      history: (Array.isArray(r.body.history) ? r.body.history : []).map(historyRowOf).filter(Boolean),
-      /* the account's own Wanted (market release 1), and how many it may hold */
-      wanted: (Array.isArray(r.body.wanted) ? r.body.wanted : []).map(wantedOf).filter(Boolean),
-      maxWanted: Number.isSafeInteger(r.body.max_wanted) && r.body.max_wanted > 0 ? r.body.max_wanted : null,
-      today: r.body.today && typeof r.body.today === 'object' ? r.body.today : {}, totals: totalsOf(r.body.totals) };
+    takeMine(cs, sc, r.body);
     ctx.refresh('market');
   });
 }

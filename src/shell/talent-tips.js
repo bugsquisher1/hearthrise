@@ -5,12 +5,13 @@
 //   tipAt(n, pick, level)      the tip with each growing number at its size there: { tip, from, ramps }
 //   tipWords(n, pick, level)   the same as one line
 //   effectRows(n, pick, level) an option's effects as label/value rows, one a line ('' when no number)
+//   rankWords(move)            what one rank gives that move
 //   rankCounts(...)            does a rank stone's point count for this hero's weapon
 // ════════════════════════════════════════════════════════════════════════
-import { grantsOf, suggestedPick } from '../core/talents.js';
+import { grantsOf, rankGives, suggestedPick } from '../core/talents.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
-import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, TALENT_NODES, UNIT_FIELDS } from '../data/talents.js';
-import { ABILITIES, DISCIPLINE_IDS } from '../data/abilities.js';
+import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, RANK_BONUS, TALENT_NODES, UNIT_FIELDS } from '../data/talents.js';
+import { ABILITIES, DISCIPLINE_IDS, heals, shells } from '../data/abilities.js';
 import { tenth } from '../session/talent-sections.js';
 import { DANGER } from '../data/danger.js';
 import { t } from '../render/player-text.js';
@@ -49,8 +50,8 @@ function grownAt(n, pick, level) {
   }
   return out;
 }
-/* every number of a tip: its value, its unit, and the number it starts from ("Chill 6 s (from 4 s)") */
-const TIP_NUMBER = /([+−]?)(\d+(?:[.,]\d+)?)(%| s(?![\p{L}]))?(?: \(\p{L}+ (\d+(?:[.,]\d+)?)(?:%| s)\))?/gu;
+/* every number of a tip: its value, its unit, and the number it starts from ("Chill 6s (from 4s)") */
+const TIP_NUMBER = /([+−]?)(\d+(?:[.,]\d+)?)(%|\s?s(?![\p{L}]))?(?: \(\p{L}+ (\d+(?:[.,]\d+)?)(?:%|\s?s)\))?/gu;
 const num = (s) => Number(String(s || 0).replace(',', '.'));
 /* the tip's numbers matched to the engine's fields: each spot of the tip with its size at `level` (`now`, null when unmatched);
    `any` false when none of them is anything yet */
@@ -65,8 +66,8 @@ function matchSpots(tip, n, pick, level) {
       && (key.startsWith('step.') ? Math.abs(s.v - size) <= 0.3 : s.base ? Math.abs(s.v - s.base - size) < 1e-9 || Math.abs(s.v / s.base - 1 - size / 100) < 1e-9 : Math.abs(s.v - size) < 1e-9);
     const free = spots.filter((s) => s.now === null);
     /* a number the tip says another way (a share of the move's own time, a rounded gain) is the one left of its sort, else the first percent */
-    /* ...a status's or a hold's own length first where it is written "(from 4 s)", a change of anything else where it is not: "Chill 6 s (from 4 s) ·
-       Cooldown +2 s" grows both by 2 s, and the chill's number is never the cooldown's */
+    /* ...a status's or a hold's own length first where it is written "(from 4s)", a change of anything else where it is not: "Chill 6s (from 4s) ·
+       Cooldown +2s" grows both by 2 s, and the chill's number is never the cooldown's */
     const own = (s) => !!s.base === /(statusMs|holdMs)$/.test(key);
     const spot = free.find((s) => fits(s) && own(s)) || free.find(fits) || spots.find(fits) || free.find((s) => s.unit === f.unit) || free.find((s) => s.unit === '%');
     if (!spot) continue;
@@ -113,7 +114,7 @@ export function tipWords(n, pick, level) {
   return x.from ? t(/[.!?]$/.test(x.tip) ? 'talents.tip_from_says' : 'talents.tip_from', { tip: x.tip, level: x.from }) : x.tip;
 }
 
-/** A choice option's effects as label/value rows at the hero's Level ("Damage +30%", "Cooldown +2 s"), one a line (CLAUDE.md §11), or ''
+/** A choice option's effects as label/value rows at the hero's Level ("Damage +30%", "Cooldown +2s"), one a line (CLAUDE.md §11), or ''
     when its tip names no number; the caller then says it in words (talent-says.js). */
 export function effectRows(n, pick, level) {
   const words = tipWords(n, pick, level);
@@ -125,4 +126,17 @@ export function effectRows(n, pick, level) {
 export function rankCounts(nodes, move, discipline, level) {
   if (!discipline || !ABILITIES[move]) return true;
   return ABILITIES[move].disciplines.includes(discipline) || grantsOf(nodes, discipline, level).borrowed.includes(move);
+}
+
+/** What one rank gives `move` (core/talents.js rankGives, the engine's own rule), for the rank tips' {bonus}, and how many points of its open
+    road give that much again ({per}). A move not on the bar's catalogue: nothing. */
+export function rankWords(move) {
+  const a = ABILITIES[move];
+  if (!a) return {};
+  const row = RANK_BONUS.byMove[move] || {}, whole = rankGives(move, RANK_BONUS.full), of = (v) => dec(Math.round((Math.abs(v) / RANK_BONUS.full) * 100) / 100);
+  const bonus = row.cdMs ? t('talents.rank_cd', { value: of(whole.cdMs / 1000) }) : row.statusMs ? t('talents.rank_status', { value: of(whole.statusMs / 1000) })
+    : row.steps ? t('talents.rank_taunt', { value: dec(tenth(row.steps * DANGER.powerStep * 100)) })
+      : t(heals(a) ? 'talents.rank_heal' : shells(a) ? 'talents.rank_shield' : 'talents.rank_damage', { value: of(whole.outPm / 10) });
+  /* (an open road's points start after its move's rank stones, which are the `full` ranks: data/talents.js rankBonusProblems) */
+  return { bonus, per: 1000 / RANK_BONUS.pastPm };
 }

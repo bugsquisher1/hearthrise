@@ -177,7 +177,9 @@ function selftest() {
   say(has(checks({ ironWidth: (s, w) => (s === 'm' ? 880 : ironWidth(s, w)) }), 'US-3'), 'US-3: an M that ignores the small screen is red');
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'inventory' ? { ...r, size: 'l', over: undefined } : r)), ironWidth: (s, w) => (s === 'l' ? w + 300 : ironWidth(s, w)) }), 'US-4'), 'US-4: a window wider than the 1366 World is red');
   say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'storage' ? { ...r, size: 'm', beside: undefined } : r)), ironWidth: (s, w) => (s === 'm' ? 1200 : ironWidth(s, w)) }), 'US-4'), 'US-4: Storage pushed off by the bag at 1920 is red');
-  say(has(checks({ rows: SHELL_WINDOWS.map((r) => (r.id === 'inventory' ? { ...r, size: 's' } : r)), ironWidth: (s, w) => (s === 's' ? 300 : ironWidth(s, w)) }), 'US-5') || has(checks({ ironWidth: (s, w) => (s === 's' ? 300 : ironWidth(s, w)) }), 'US-4'), 'US-4/5: a width the manager does not draw is red');
+  /* a class some docked row still takes its width from (one with a width of its own never reads it, and no plain S row is left) */
+  const sized = SHELL_WINDOWS.find((r) => r.size && r.size !== 'l' && !r.ironWidth && !r.modal && !r.home && !r.resizable);
+  say(!!sized && has(checks({ ironWidth: (s, w) => (s === sized.size ? 300 : ironWidth(s, w)) }), 'US-4'), 'US-4: a width the manager does not draw is red');
   say(has(checks({ wmAt: (w, h, on, rows) => wmAt(w, h, on, rows.map(({ ironWidth: own, besideWidth: bw, ...r }) => r)) }), 'US-4'), 'US-4: a window manager that forgets a row\'s own width is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: undefined }) }), 'US-7'), 'US-7: a switch that never asks the phone query is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: (q) => { const m = w.matchMedia(q); return { matches: m.matches, addEventListener() {} }; } }) }), 'US-7'), 'US-7: a switch that reads the phone once and never follows it is red');

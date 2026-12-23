@@ -10,7 +10,6 @@ import '../../../data/text/late/chests.js';
 import { t } from '../../../render/player-text.js';
 import { whole } from '../../../render/format.js';
 import { bagOf, bankOf, nameOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { freePiecesOf, storedPiecesOf } from '../../../session/piece-sections.js';
 import { storePieces } from '../../../session/piece-intents.js';
 import { moveStorageMany } from '../../../session/storage-intents.js';
@@ -18,14 +17,16 @@ import { STARTER, chestStoreOf, nameChest, putInChest } from '../../../session/s
 import { buildChest } from '../../../session/home-intents.js';
 import { runIntent } from '../../intent-words.js';
 import { pieceName } from '../../piece-words.js';
+import { storeOffWhy } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
-import { DRAG_TYPE, DRAG_PIECE } from '../inventory/actions.js';
+import { DRAG_TYPE, DRAG_PIECE } from '../../drag-types.js';
 import { pieceSlotOf } from '../inventory/doll.js';
 import { putOn } from '../inventory/piece-acts.js';
 import { press } from '../storage.js';
 import { fillOf, shortName } from './model.js';
 
-const hunting = (cs) => { const h = huntOf(cs); return !!(h && !h.ended); };
+/* a stack and a Rare move in town only (1627-rare-storage-town.sql): during a hunt the press answers with the reason */
+const refused = (cs, sc, repaint) => { const why = storeOffWhy(cs); if (why) say(sc, repaint, why); return !!why; };
 const say = (sc, repaint, words) => { sc.msg = words; repaint(); };
 const nameIt = (cs, x) => { const p = x.piece ? storedPiecesOf(cs).concat(freePiecesOf(cs)).find((q) => q.id === x.piece) : null; return p ? pieceName(p) : itemName(x.item); };
 
@@ -39,7 +40,7 @@ function room(cs, id) {
 export function moveTo(ctx, sc, repaint, id, thing) {
   const cs = ctx.character, r = room(cs, id);
   if (sc.pending || !r) return;
-  if (thing.item && hunting(cs)) { say(sc, repaint, t('bag.store_rares_now')); return; }
+  if (refused(cs, sc, repaint)) return;
   const p = thing.piece ? storedPiecesOf(cs).find((x) => x.id === thing.piece) : null, here = p ? p.chest || STARTER : r.store.chestOf(thing.item);
   if (here === id) return;
   if (thing.item && r.full) { say(sc, repaint, t('chests.chest_full', { chest: shortName(r.chest) })); return; }
@@ -50,7 +51,7 @@ export function moveTo(ctx, sc, repaint, id, thing) {
 /** A stack or a Rare from the Inventory into chest `id` (null: the server's pick). */
 export function bringIn(ctx, sc, repaint, id, thing) {
   const cs = ctx.character;
-  if (sc.pending) return;
+  if (sc.pending || refused(cs, sc, repaint)) return;
   if (thing.piece) {
     const p = freePiecesOf(cs).find((x) => x.id === thing.piece);
     if (p) runIntent(sc, repaint, () => (id ? putInChest(ctx.account, cs, id, { pieces: [p.id] }) : storePieces(ctx.account, cs, [p], true)), t('bag.store_putting'), () => t('chests.deposited', { item: pieceName(p) }), cs);
@@ -58,7 +59,6 @@ export function bringIn(ctx, sc, repaint, id, thing) {
   }
   const row = (bagOf(cs) || []).find((x) => x.id === thing.item), r = id ? room(cs, id) : null;
   if (!row) return;
-  if (hunting(cs)) { say(sc, repaint, t('bag.store_rares_now')); return; }
   const held = (bankOf(cs) || []).some((x) => x.id === row.id), move = !!r && held && r.store.chestOf(row.id) !== id;
   if (r && r.full && (move || !held)) { say(sc, repaint, t('chests.chest_full', { chest: shortName(r.chest) })); return; }
   runIntent(sc, repaint, async () => {
@@ -69,7 +69,7 @@ export function bringIn(ctx, sc, repaint, id, thing) {
 
 /** A stored Rare back to the account's hands. */
 export function moveRareOut(ctx, sc, repaint, p) {
-  if (sc.pending) return;
+  if (sc.pending || refused(ctx.character, sc, repaint)) return;
   runIntent(sc, repaint, () => storePieces(ctx.account, ctx.character, [p], false), t('bag.store_taking'), () => t('chests.withdrawn', { item: pieceName(p) }), ctx.character);
 }
 
@@ -100,7 +100,7 @@ const typesOf = (ev) => Array.from((ev.dataTransfer && ev.dataTransfer.types) ||
 /** Something of Storage's is picked up: the chests take it, and so does the Inventory window until it is let go. */
 export function startDrag(ctx, sc, ev, thing, repaint) {
   const cs = ctx.character, doc = ctx.doc;
-  if (sc.pending || (thing.item && hunting(cs))) { ev.preventDefault(); return; }
+  if (sc.pending || (storeOffWhy(cs))) { ev.preventDefault(); return; }
   ev.dataTransfer.setData(STORED, JSON.stringify(thing));
   ev.dataTransfer.setData('text/plain', nameIt(cs, thing));
   ev.dataTransfer.effectAllowed = 'move';

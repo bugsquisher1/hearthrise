@@ -50,7 +50,7 @@
 //   AW-72 A RING STANDS CLEAR OF THE ANSWER LINE (door panel 2026-11-04, a phone's Services): the next Bless lay behind "Blessing I is yours."
 //   AW-106 A CARD THAT REPORTS OPENS AT ITS TOP (QA pass 11 B: "Next: Equip upgrades" opened the end card 258 px down, its ground, Level, XP, gold and
 //         why off the top): the coach's ring lands on a row under the fold and the card stays where it opened
-//   AW-107 A PRESS AND THE QUESTION IT ASKS, BOTH IN VIEW (QA pass 11 B: in a short away card the armed box lay on Enter anyway): Carry on and a hero's
+//   AW-107 A PRESS AND THE QUESTION IT ASKS, BOTH IN VIEW (QA pass 11 B: in a short away card the armed box lay on Enter Anyway): Carry on and a hero's
 //         Hunt again, each pressed as it peeks over the foot: the words stand whole under the press, over the foot, and the press takes a press;
 //         scrolled back up, the words go with the card and never lie over the press
 //   AW-109 THE AWAY CARD'S SPANS (QA pass 11, qa-mid-1211): one span in its head for the whole party, the one every hero has (stamps one
@@ -74,7 +74,7 @@ import { LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate, 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     /* mutant-rules-start */
-    if (runs('AW-78', 'AW-31', 'AW-98', 'AW-105', 'AW-105b')) { // AW-78 ONE GOLD PRESS ON THE WAY HOME (UX flow audit 2026-11-11, flow C; Tyler: after 4 h the summary's gold button was still the first tutorial card)
+    if (runs('AW-78', 'AW-31', 'AW-98', 'AW-105', 'AW-105b', 'AW-105c')) { // AW-78 ONE GOLD PRESS ON THE WAY HOME (UX flow audit 2026-11-11, flow C; Tyler: after 4 h the summary's gold button was still the first tutorial card)
       /* The AW-31 hero (Level 5, no gear in the bag, the bar's lessons read) comes home from the Cellar with the fixture's loot plan: Rat Tail and
          Slime Gel marked Sell, Sticky Core marked Sell but locked. The card waiting is "Sell what only pays coin". */
       const home5 = (e) => {
@@ -208,6 +208,31 @@ async function checks(overrides, shots, opts) {
           if (!on) fails.push('AW-105 Go to did not open Hunts on Meadowbrook Thicket');
         }
         if (o.errors.length) fails.push('AW-105 console errors at ' + tag + ': ' + o.errors.join(' | ').slice(0, 300));
+        await o.ctx.close();
+      }
+      /* AW-105c TWO FRIENDS OFF THE CELLAR SEE THE NEXT GROUND TOGETHER (friends playthrough 2026-12-22 F3: the leader's card said Go to Meadowbrook Thicket,
+         the friend's a Hunt again for the ground both had outgrown). The leader's one gold press is that ground; the friend's card keeps the Next
+         ground row, has no Hunt again, and names the leader who picks it; neither is told to recruit a party. */
+      for (const [self, want] of [[0, { gold: ['next-ground'], msg: '' }], [1, { gold: null, msg: 'Bramwell leads the party and picks the hunt.' }]]) {
+        const o = await open({ viewport: { width: 1280, height: 720 }, mutateEnv: home5, residue: { coach: { read: ['bar_intro'] } } });
+        if (!o.up) { fails.push('AW-105c the page did not mount'); await o.ctx.close(); continue; }
+        const seat = (n, name) => ({ seat: n, unit: null, hunting: false, name, level: 5, weapon: 'club', hp: 100, hp_max: 100, away: false, seat_ms: null });
+        o.s.env.party = { id: '00000000-0000-4000-a000-0000000000aa', hunt: null, max: 4, leader_seat: 0, self_seat: self, members: [seat(0, 'Bramwell'), seat(1, 'Brannoc')] };
+        o.s.env.hunt = Object.assign({}, o.s.env.hunt, { hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'outgrown', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+        o.s.env.state = Object.assign({}, o.s.env.state, { active_kind: 'idle', active_id: null });
+        await pushEnvelope(o.page, o.s);
+        await wait(o.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-step="ground"]'), null, 4000);
+        await o.page.waitForTimeout(300);
+        const got = await o.page.evaluate(() => {
+          const w = document.querySelector('[data-hs-win="hunt-summary"]');
+          if (!w) return null;
+          const shown = (b) => !b.hidden && b.getClientRects().length > 0;
+          const row = w.querySelector('[data-step="ground"]');
+          return { gold: Array.from(w.querySelectorAll('.hsum-actions button.is-primary')).filter(shown).map((b) => b.getAttribute('data-hs-act')), again: shown(w.querySelector('[data-hs-act="again"]')),
+            row: row ? row.textContent : '', msg: w.querySelector('.hh-intent-msg').textContent, recruit: /Recruit your party/.test(w.textContent) };
+        });
+        if (!got || got.again || got.recruit || !/^Next Hunting Ground\s*Meadowbrook Thicket · /.test(got.row) || got.msg !== want.msg || (want.gold ? got.gold.join() !== want.gold.join() : got.gold.length))
+          fails.push('AW-105c the ' + (self ? 'friend\'s' : 'leader\'s') + ' card after a shared Cellar reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
         await o.ctx.close();
       }
       /* AW-105b RECRUIT YOUR PARTY LEADS THE SAME WAY (art review 2026-11-21 #2, FB-5; Tyler RD-Q6 a): the Cellar outgrown on an account of ONE hero
@@ -383,7 +408,7 @@ async function checks(overrides, shots, opts) {
         });
         const blk = said.rows.find((r) => r.kind === 'block');
         if (said.head !== 'Next Purchase' || !said.headFirst) fails.push('AW-111 the Buy tab opens with ' + JSON.stringify(said.head) + (said.headFirst ? '' : ', not first'));
-        if (!blk || blk.title !== 'Hunting block (53,616 gp)' || blk.words !== '+2 h of stamina' || blk.verb !== 'Show' || blk.go !== 'shop|services|' || blk.off)
+        if (!blk || blk.title !== 'Hunting block (53,616 gp)' || blk.words !== '+2h of stamina' || blk.verb !== 'Show' || blk.go !== 'shop|services|' || blk.off)
           fails.push('AW-111 the block row reads ' + JSON.stringify(blk));
         /* ...or, for two pieces and more, the party's one buy in the gear row's place (playtest loop 4), its button the total */
         const buyAll = (r) => r.kind === 'outfit' && /^Buy \d+ for [\d,]+ gp$/.test(r.verb) && !r.go;
@@ -939,12 +964,12 @@ async function checks(overrides, shots, opts) {
           host.remove();
           return { out, spans, work };
         });
-        const SPANS = ['Away 10 h 23 min | x | x', 'Away 12 h 16 min | x | x', 'Away 30 min | x · Away 10 h 23 min | x'];
+        const SPANS = ['Away 10h 23m | x | x', 'Away 12h 16m | x | x', 'Away 30m | x · Away 10h 23m | x'];
         if (JSON.stringify(asked.spans) !== JSON.stringify(SPANS)) fails.push('AW-109 the spans read ' + JSON.stringify(asked.spans));
-        const WORK = ['Away 24 h 1 min', 'UI', '(none)', 'Bevis / Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP.', 'Corra / Cook Shrimp. Done in 10 min.', '(no job words in Details)'];
+        const WORK = ['Away 24h 1m', 'UI', '(none)', 'Bevis / Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP.', 'Corra / Cook Shrimp. Done in 10m.', '(no job words in Details)'];
         if (JSON.stringify(asked.work) !== JSON.stringify(WORK)) fails.push('AW-109 a day of town work reads ' + JSON.stringify(asked.work));
         for (const a of asked.out) {
-          if (a.reads !== 'Enter anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
+          if (a.reads !== 'Enter Anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
           else if (!a.clear || !a.hit || !a.whole) fails.push('AW-107 ' + a.what + '\'s question covers its press or is cut: ' + JSON.stringify(a));
           else if (a.over) fails.push('AW-107 ' + a.what + '\'s question lies over its press as the card scrolls back up: ' + JSON.stringify(a.over));
         }
@@ -1005,8 +1030,10 @@ const MUTANTS = [
   ['AW-78 a step pressed never reads Done', 'src/shell/windows/hunt-summary.js', 'const mark = (r) => { if (r && (r.ok || r.moved > 0)) {', 'const mark = (r) => { if (false) {'],
   /* audit 2026-11-19 L2 (AW-105): the outgrown card leads with Go to the next ground, in view on a phone too */
   ['AW-105 the outgrown card leads with a greyed Hunt again again', 'src/shell/windows/hunt-summary.js', "    const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", '    const way = null;'],
+  ['AW-105c a friend\'s card offers Hunt again on the ground both outgrew', 'src/shell/windows/hunt-summary.js', "else prop(go, 'hidden', !!cur.live || !!way || follows);", "else prop(go, 'hidden', !!cur.live || !!way);"],
+  ['AW-105c a hero in a party is told to recruit one', 'src/shell/after-hunt.js', "if (next === 'away.next_outgrown' && h.partied)", 'if (false)'],
   ['AW-105 a phone stacks the Go to press under the steps', 'src/styles/summary.css', '  .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky;', '  .hsum-card.is-onward > .hsum-foot { order: 1; position: static;'],
-  ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "const town = cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' };", "const town = { steps: [], primary: 'again' };"],
+  ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' }", "{ steps: [], primary: 'again' }"],
   ['AW-78 the return card rings the Shop, never the summary\'s row', 'src/data/hunt-tutorial.js', "      hooks: ['[data-hs-win=\"hunt-summary\"] [data-hs-act=\"town\"][data-step=\"sell\"]',\n        '[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',", "      hooks: ['[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',"],
   /* ('Bury debits the bag before the server answers' and 'the Burying line ignores the server pointer' retired with the fuel runs: the
      bag's Burn all and its Burying line left bury.js with them, lane/cloud-retire-flame-skill; re-read by lane/sig-flame, GitHub 47617974531) */

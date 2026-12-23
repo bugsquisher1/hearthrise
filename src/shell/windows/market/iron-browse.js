@@ -21,18 +21,20 @@ import { viewOf, readItem } from './state.js';
 import { listOf, wantedCount, buyStep, emptyOf } from './browse.js';
 import { wantShown, wantFill } from './wanted.js';
 import { RARES_KIND } from './rares.js';
-import { gp, whole0, agoShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, patchChoice, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, lostRows, purseRows } from './iron-parts.js';
+import { gp, whole0, agoShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, patchChoice, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, needRow, lostRows, purseRows } from './iron-parts.js';
 
 /** The fore-edge's index: the bag's kinds, then the single pieces.
  * @returns {{ act: string, attr: string, id: string, l: string, gap?: boolean }[]} */
-export const browseIndex = () => [...BAG_CATS.filter(([id]) => id !== 'junk').map(([id, l]) => ({ act: 'mk-cat', attr: 'data-cat', id, l })), { act: 'mk-cat', attr: 'data-cat', id: RARES_KIND, l: t('bag.piece_strip'), gap: true }];
+export const browseIndex = () => [...BAG_CATS.filter(([id]) => id !== 'junk').map(([id, l]) => ({ act: 'mk-cat', attr: 'data-cat', id, l: id === 'ammo' ? t('market.mi_ammo') : l })), { act: 'mk-cat', attr: 'data-cat', id: RARES_KIND, l: t('bag.piece_strip'), gap: true }];
 
 export const goodsLeaf = () => leafHtml('browse', [[t('market.mi_item')], [t('market.for_sale'), 'r'], [t('market.mi_last_sold'), 'r'], [t('market.mi_lowest'), 'r is-acct']], 'goods',
   { pick: true, label: t('market.items'), more: '<button type="button" class="hh-tool mk-empty" data-hs-act="mk-to-sell" hidden>' + esc(t('market.mi_list_item')) + '</button>' });
 
 /** The order the list stands in.
  * @returns {{ id: string, label: string, short?: string, opts: readonly (readonly string[])[], on: string }} */
-export const sortDrop = (cs) => ({ id: 'sort', label: (MARKET_SORTS.find(([id]) => id === viewOf(cs).sort) || MARKET_SORTS[0])[1], opts: MARKET_SORTS, on: viewOf(cs).sort });
+export const sortDrop = (cs) => { const opts = MARKET_SORTS.map(([id, l]) => [id, SORT_WORD[id] ? t(SORT_WORD[id]) : l]), on = viewOf(cs).sort;
+  return { id: 'sort', label: (opts.find(([id]) => id === on) || opts[0])[1], opts, on }; };
+const SORT_WORD = Object.freeze({ price: 'market.mi_lowest', most: 'market.mi_sort_most', recent: 'market.mi_sort_recent' });
 
 /* the pick follows a new kind or search: an item it no longer shows gives way to the list's first. An item opened from elsewhere (Buy Again) stays. */
 function follow(v, list, view) {
@@ -106,6 +108,7 @@ function patchBuy(v, page, s) {
   if (asking) terms.push([t('market.mi_buy_q', { what: whole(plan.qty) + ' ' + itemNameFor(id, plan.qty), gold: gp(plan.total) })]);
   if (lost) terms.push(...lostRows(t('market.mi_purchase')), g.bought ? [t('market.mi_bought_so_far'), whole(g.bought)] : null);
   else {
+    terms.push(needRow(cs, id));
     if (s && !s.listable) terms.push([t('market.mi_untradeable'), null, 'warn']);
     if (plan.qty) terms.push(one === last ? [t('market.price_each'), gp(one), 'gold'] : [t('market.mi_price_range'), t('market.mi_range', { lo: whole(one), hi: whole(last) }), 'gold'], one !== last && [t('market.mi_avg_each'), gp(Math.round(plan.total / plan.qty)), 'gold']);
     terms.push(...(gateRow(sc) ? [gateRow(sc)] : plan.qty ? purseRows(ctx, cs, plan.total) : []));
@@ -126,7 +129,7 @@ function patchWant(v, page, s) {
   patchWell(sheet, ctx.doc, 'mw-each', g ? g.each : f.each, off);
   const qty = g ? g.qty : whole0(f.qty), each = g ? g.each : whole0(f.each), hold = wantHold(sc.rules, qty, each);
   const bad = g ? null : wantStop(sc, s, qty, each), cost = hold ? hold.held + hold.fee : 0, purse = goldOf(cs), short = !bad && purse !== null && purse < cost;
-  const terms = lost ? lostRows(t('market.want_head')) : [[t('market.mi_gold_held'), gp(hold ? hold.held : 0), 'gold'], [t('market.mi_post_fee'), gp(hold ? hold.fee : 0) + '*', 'gold'], ...(gateRow(sc) ? [gateRow(sc)] : bad ? [bad] : purseRows(ctx, cs, cost))];
+  const terms = lost ? lostRows(t('market.want_head')) : [[t('market.mi_gold_held'), gp(hold ? hold.held : 0), 'gold'], [t('market.mi_post_fee'), gp(hold ? hold.fee : 0) + '*', 'gold'], needRow(cs, id), ...(gateRow(sc) ? [gateRow(sc)] : bad ? [bad] : purseRows(ctx, cs, cost))];
   patchDeal(sheet, { terms, note: t('market.mi_want_note'), label: t('market.mi_total_cost'), amount: gp(cost),
     back: lost ? { act: 'mk-forget', label: t('controls.cancel') } : null,
     go: { act: 'mw-post', label: lost ? t('controls.try_again') : t('market.mi_post_wanted'), off: v.off || !!bad || short || !hold, why: v.offWhy || (bad ? bad[0] : null) } });

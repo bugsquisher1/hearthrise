@@ -21,7 +21,7 @@ function leavingDate(iso) {
 }
 
 /** The words for a refused Keep's code. Pure. */
-function keepRefusal(code) {
+export function keepRefusal(code) {
   return code === 'network' ? t('account.keep_network') : code === 'account_gone' ? t('account.keep_account_gone')
     : code === 'purge_started' ? t('account.keep_purge_started')
     : code === 'rate_limited' ? t('account.keep_rate_limited') : t('account.keep_other');

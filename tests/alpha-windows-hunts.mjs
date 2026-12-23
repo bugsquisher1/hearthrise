@@ -71,7 +71,11 @@ const AW8_LINE = 'Tyler: ready';
 /* The hunt rows (each ground's theme) the Hunts page draws. */
 const HUNTS = (await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href)).HUNT_INDEX;
 const CELLAR_ODDS = (await import(pathToFileURL(join(ROOT, 'src/render/format.js')).href)).chance(
-  (await import(pathToFileURL(join(ROOT, 'src/shell/hunt-ground-facts.js')).href)).scarceSetOf('mill_cellar', 'medium', FIXTURE.equipment)[0].chance);
+  (await import(pathToFileURL(join(ROOT, 'src/shell/hunt-ground-facts.js')).href)).scarceSetOf('mill_cellar', 'medium', FIXTURE.equipment, { size: 1 })[0].chance);
+/* The rows a hunt on `hunt` pays from (its cache and gear joined): the engine's own read (audit 2026-12-22 item 10: the page read the catalogue's alone). */
+const { huntPlayOf } = await import(pathToFileURL(join(ROOT, 'src/core/hunt/play-rows.js')).href);
+const PAYS = (hunt) => huntPlayOf(hunt).monsters || MONSTERS_ALL;
+const MONSTERS_ALL = (await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href)).MONSTERS;
 /* A Level 1 hero in town (no hunt, no party, no bests yet), 30 min of stamina, two setups the server can put
    on and a third set it cannot (no setup row): the Hunts window's fresh hero (AW-25 .. AW-29). */
 function levelOne(e) {
@@ -115,13 +119,19 @@ async function huntsPure(imp) {
   for (const r of huntRows()) if (!residentsOf(r.hunt).some((m) => m.band === 'common')) fails.push('AW-25 ' + r.hunt + ' has no common creature');
   /* What drops (the loot bands, 2026-10-23): every Rare and Trophy row of the ground's creatures, item and carrier, the
      Trophies last, never a Scarce piece; the hourly gear a line a tier, the worn weight's line word first. */
+  const { homesOn } = await imp('src/core/signature-roll.js'), { OPEN_GROUNDS: OPEN_G } = await imp('src/data/hunt-grounds.js');
+  let signed = 0;
   for (const r of huntRows()) {
     const want = new Set(), got = raresOf(r.hunt);
-    for (const m of [...residentsOf(r.hunt), ...bigPullOf(r.hunt)]) for (const d of MONSTERS[m.id].drops || []) if (d.band === 'rare' || d.band === 'trophy') want.add(d.id + '@' + m.id);
+    for (const m of [...residentsOf(r.hunt), ...bigPullOf(r.hunt)]) for (const d of PAYS(r.hunt)[m.id].drops || []) if (d.band === 'rare' || d.band === 'trophy') want.add(d.id + '@' + m.id);
+    /* ...and each Signature whose home is a creature here (signature-roll.js homesOn), the only named piece some grounds have */
+    const g = Object.values(OPEN_G).find((x) => x.hunt === r.hunt);
+    for (const [m, l] of Object.entries(homesOn(g.id))) for (const x of l) { want.add(x.id + '@' + m); signed += 1; }
     const ids = got.map((x) => x.id + '@' + x.carrier.id);
     if (ids.length !== want.size || ids.some((k) => !want.has(k))) fails.push('AW-25 ' + r.hunt + ' rares read ' + ids.join('+') + ', the rows say ' + [...want].join('+'));
     if (got.some((x, i) => x.trophy && got.slice(i + 1).some((y) => !y.trophy))) fails.push('AW-25 ' + r.hunt + ' lists a Trophy before a Rare');
   }
+  if (!signed) fails.push('AW-25 CONTROL: no open ground has a Signature, so the page\'s are never checked');
   const sets = (h, w) => scarceSetOf(h, w).map((e) => e.lines.join(',') + ':' + e.slots.join(',') + ':' + e.weapons.join(',')).join('|');
   /* (lane/scale-grounds-sweep, 12-targets 8.3: the Sewer is bronze, one base, and bronze's weapons are the practice kit) */
   if (sets('millrace_sewer', 'medium') !== 'Leather,Bronze,Apprentice:helmets,bodies,legs,boots:') fails.push('AW-25 the Sewer\'s gear reads ' + sets('millrace_sewer', 'medium'));
@@ -203,7 +213,8 @@ async function huntsPure(imp) {
     const { weaknessInfo } = await imp('src/core/combat.js');
     const { monsterFactsOf } = await imp('src/shell/monster-facts.js');
     const { groundPages } = await imp('src/shell/wiki-model.js');
-    const said = (id, keep) => { const seen = []; rollDropTable(MONSTERS[id].drops, { dropMult: weaknessInfo(MONSTERS[id], null).dropMult }, { chance: (x) => { seen.push(x); return false; } }); return MONSTERS[id].drops.map((d, i) => ({ d, c: seen[i] })).filter(keep); };
+    const { SIGNATURE_DROPS } = await imp('src/data/signatures.js');
+    const said = (hunt, id, keep) => { const seen = [], rows = PAYS(hunt)[id].drops; rollDropTable(rows, { dropMult: weaknessInfo(MONSTERS[id], null).dropMult }, { chance: (x) => { seen.push(x); return false; } }); return rows.map((d, i) => ({ d, c: seen[i] })).filter(keep); };
     const near = (a, b) => Math.abs(a - b) < 1e-12;
     let narrowed = 0;
     for (const eq of [{ weapon: 'oak_staff' }, { weapon: 'longbow' }, { weapon: 'iron_sword', boots: 'leather_boots' }]) {
@@ -214,20 +225,27 @@ async function huntsPure(imp) {
         const pts = {};
         for (const i of g.route) for (const s of g.pockets[i].spawns) pts[s.monster] = (pts[s.monster] || 0) + 1;
         const all = Object.values(pts).reduce((t, k) => t + k, 0);
-        const tierOdds = (tier) => Object.entries(pts).reduce((t, [id, k]) => t + (k / all) * (1 - said(id, (x) => x.d.band === 'scarce' && fit(x.d) && (Number(ITEMS[x.d.id].tier) || 1) === tier).reduce((p, x) => p * (1 - x.c), 1)), 0);
-        const want = [...new Set(Object.keys(pts).flatMap((id) => MONSTERS[id].drops.filter((d) => d.band === 'scarce' && fit(d) && ITEMS[d.id]).map((d) => Number(ITEMS[d.id].tier) || 1)))].sort((a, b) => a - b);
+        const tierOdds = (tier) => Object.entries(pts).reduce((t, [id, k]) => t + (k / all) * (1 - said(r.hunt, id, (x) => x.d.band === 'scarce' && fit(x.d) && (Number(ITEMS[x.d.id].tier) || 1) === tier).reduce((p, x) => p * (1 - x.c), 1)), 0);
+        const want = [...new Set(Object.keys(pts).flatMap((id) => PAYS(r.hunt)[id].drops.filter((d) => d.band === 'scarce' && fit(d) && ITEMS[d.id]).map((d) => Number(ITEMS[d.id].tier) || 1)))].sort((a, b) => a - b);
         const gear = scarceSetOf(r.hunt, wornWeightOf(eq), eq);
         if (gear.map((e) => e.tier).join() !== want.join() || gear.some((e) => !near(e.chance, tierOdds(e.tier)))) fails.push('AW-25 ' + who + ' on ' + r.hunt + ' is shown gear ' + gear.map((e) => e.tier + ':' + e.chance).join('|') + ', the server can pay ' + want.map((t) => t + ':' + tierOdds(t)).join('|'));
         if (gear.some((e) => e.lines.length > 1 || e.weapons.some((n) => !Object.values(ITEMS).some((it) => it.n === n && fit({ id: it.id }))))) fails.push('AW-25 ' + who + ' on ' + r.hunt + ' is shown another way\'s gear: ' + gear.map((e) => e.lines.join(',') + ':' + e.weapons.join(',')).join('|'));
         if (scarceSetOf(r.hunt, wornWeightOf(eq)).map((e) => e.chance).join() !== gear.map((e) => e.chance).join()) narrowed += 1;
         const named = [...raresOf(r.hunt, eq), ...lootFor(r.hunt, eq), ...materialsOf(r.hunt, eq), ...((pages.get(r.hunt) || {}).drops || [])].map((x) => x.id);
-        const odd = named.filter((id) => !fit({ id }));
+        const odd = named.filter((id) => !fit({ id: SIGNATURE_DROPS[id] ? SIGNATURE_DROPS[id].base : id }));
         if (odd.length) fails.push('AW-25 ' + who + ' on ' + r.hunt + ' is shown drops the server never pays it: ' + [...new Set(odd)].join(','));
         for (const id of Object.keys(pts)) {
-          const f = monsterFactsOf(id, r.hunt, eq), bad = f ? f.drops.filter((d) => !fit(d)).map((d) => d.id) : [];
+          const f = monsterFactsOf(id, r.hunt, eq), bad = f ? f.drops.filter((d) => !fit({ id: SIGNATURE_DROPS[d.id] ? SIGNATURE_DROPS[d.id].base : d.id })).map((d) => d.id) : [];
           if (bad.length) fails.push('AW-25 the ' + id + ' page shows ' + who + ' drops the server never pays it: ' + bad.join(','));
         }
       }
+    }
+    /* AW-25 THIS HERO'S OWN CHANCE (audit 2026-12-22 item 6): in a party of four each hero rolls a row at a quarter, times the depth's share */
+    {
+      const { dangerDial } = await imp('src/core/hunt/danger.js');
+      const g = OPEN_G.muster_barrows, k = 0.25 * dangerDial(g, 200, 4).dropPm / 1000, at = { step: 200, size: 4 };
+      const plain = raresOf(g.hunt), mine = raresOf(g.hunt, null, at), off = mine.filter((x, i) => !x.signature && !near(x.chance, plain[i].chance * k));
+      if (!mine.length || off.length || mine.some((x, i) => x.signature && !near(x.chance, plain[i].chance / 4))) fails.push('AW-25 a hero in a party of four is shown the whole party\'s chance: ' + JSON.stringify(off.slice(0, 2)));
     }
     if (!narrowed) fails.push('AW-25 CONTROL: no way narrows any ground\'s gear, so the way check reads nothing');
   }
@@ -259,18 +277,14 @@ async function huntsPure(imp) {
   const rows = Object.fromEntries(huntRows().map((r) => [r.hunt, r]));
   /* A ground past the hero's Level reads Outgrown, the map legend's word (critic audit 2026-12-21 P2-3: one term, three states); only a ground whose
      hunt ends at a Level the hero has reached is `closed` too (hunt-grounds.js endsAtLevel: the Mill Cellar from 5, whose band then reads 1-4;
-     lane/d-first-day-path). Far above reads Above Level in its own tone */
+     lane/d-first-day-path). Far above reads Above Your Level in its own tone */
   const fits = [[rows.mill_cellar, 1], [rows.meadowbrook_thicket, 1], [rows.mosslight_glade, 1], [rows.meadowbrook_thicket, 20], [rows.mill_cellar, 4], [rows.mill_cellar, 5],
     [rows.mill_cellar, 20], [rows.mill_cellar, null]].map(([r, lv]) => { const f = fitWords(r, lv); return f ? f.tone + ':' + f.words + (f.closed ? ':closed' : '') : '-'; }).join('|');
-  if (fits !== 'in:In Range|above:Above Level|far:Above Level|below:Outgrown|in:In Range|below:Outgrown:closed|below:Outgrown:closed|-') fails.push('AW-25 the band words read ' + fits);
+  if (fits !== 'in:In Range|above:Above Your Level|far:Above Your Level|below:Outgrown|in:In Range|below:Outgrown:closed|below:Outgrown:closed|-') fails.push('AW-25 the band words read ' + fits);
   const bests = { minMs: 600000, grounds: { mill_cellar: { solo: { xpH: 7141, balanceH: 1859 }, party: { xpH: 9000, balanceH: 10 } } } };
-  /* ...a ground the hero is past says no record line at all (blind newcomer audit v0.3.10: the Cellar, outgrown in one ~7 min hunt, read "No record yet") */
-  const lines = [bestLine(null, 'mill_cellar'), bestLine(bests, 'mill_cellar'), bestLine(bests, 'millrace_sewer'), bestLine(bests, 'millrace_sewer', true), bestLine(bests, 'mill_cellar', true),
-    /* today's estimate takes the record's place (an hour's XP falls as the hero levels), never on a ground the hero is past */
-    bestLine(bests, 'mill_cellar', false, { xp: 37000 }), bestLine(bests, 'mill_cellar', true, { xp: 37000 })].join('|');
-  if (lines !== '|Best 9,000 Level XP/h|||Best 9,000 Level XP/h|Est. 37,000 XP/h|Best 9,000 Level XP/h') fails.push('AW-25 the list bests read ' + lines);
-  const none = bestWords({ minMs: 600000, grounds: {} }, 'mill_cellar');
-  if (none.best || none.none !== 'No record yet. Hunt 10 minutes to set one.') fails.push('AW-25 a ground with no best reads ' + JSON.stringify(none));
+  /* ...the best recorded hour and nothing else: no line before there is one, on the list or the page, and never an estimate (owner 2026-12-22) */
+  const lines = [bestLine(null, 'mill_cellar'), bestLine(bests, 'mill_cellar'), bestLine(bests, 'millrace_sewer'), bestWords(null, 'mill_cellar'), bestWords(bests, 'millrace_sewer'), bestWords(bests, 'mill_cellar')].join('|');
+  if (lines !== '|Best 9,000 Level XP/h||||Best: 9,000 Level XP/h, balance 10 gp/h') fails.push('AW-25 the list bests read ' + lines);
   /* A session over plain sections, the way the envelope projects them. */
   const slot = (type, id, count) => ({ action: { type, id }, conditions: [], join: 'and', usable: true, count });
   const START = [slot('ability', 'power_strike'), slot('consume', 'cooked_shrimp', 20), slot('consume', 'salted_shrimp', null), slot('consume', 'thin_turnip_juice', null)];
@@ -281,7 +295,7 @@ async function huntsPure(imp) {
   const bare = say(sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', 0)], store: STORE }, state: { gold: 0 }, stamina: { ms: 0, max_ms: 28800000 } }));
   if (bare !== 'Food: no Cooked Shrimp left. HP regenerates only between fights | !Stamina: none') fails.push('AW-27 an empty bar and no stamina read ' + JSON.stringify(bare));
   const poor = say(sess({ state: { gold: 0 }, stamina: { ms: 30 * 60000, max_ms: 28800000 } }));
-  if (!/\| Stamina: 30 min left \| !Gold: none\. The hunt ends when your supplies run out\.$/.test(poor)) fails.push('AW-27 low stamina and no gold read ' + JSON.stringify(poor));
+  if (!/\| Stamina: 30m left \| !Gold: none\. The hunt ends when your supplies run out\.$/.test(poor)) fails.push('AW-27 low stamina and no gold read ' + JSON.stringify(poor));
   const other = say(sess({}), { other: 'Bow' });
   if (!/^Supplies: set by Bow’s bar/.test(other)) fails.push('AW-27 another setup\'s supplies read ' + JSON.stringify(other));
   /* Go as: the setups the server can put on, plus the one in use (its bar's first four); a set with no setup row is not offered. */
@@ -591,7 +605,7 @@ async function checks(overrides, shots, opts) {
          the fixture's hunt has ended (Use is town-only since presets C4; tests/preset-names.mjs holds that rule).
          The Shop lists the outfitter's gear above the tools (designer 2026-10-22, 2026-11-24-shop-outfitter.sql). */
       const tools = (e) => { e.shop = Object.assign({}, e.shop, { offers: e.shop.offers.concat([{ offer: 'supply.bronze_axe', item: 'bronze_axe', kind: 'tool', price: 120 },
-        { offer: 'supply.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 160 }]) });
+        { offer: 'supply.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 160 }, { offer: 'supply.flint_ring', item: 'flint_ring', kind: 'gear', price: 14000 }]) });
         e.state = Object.assign({}, e.state, { active_kind: 'training', active_id: 'yard' });
         e.hunt = Object.assign({}, e.hunt, { ended: true }); };
       const { ctx, page, s, errors, up } = await open({ mutateEnv: tools });
@@ -604,10 +618,13 @@ async function checks(overrides, shots, opts) {
         /* Buy, Sell, and Services (stamina and Blessings, Tyler 2026-10-25): no supply refill anywhere */
         if (shop.tabs.join() !== 'buy,sell,wardrobe,services' || shop.refill) fails.push('AW-7 the Shop\'s tabs are ' + JSON.stringify(shop) + ', want Buy, Sell, Wardrobe and Services and no refill'
           + ' [' + (await page.evaluate(() => { const w = document.querySelector('[data-hs-win="shop"]'); return w ? w.outerHTML.slice(0, 400) : 'no shop'; })) + '] ' + errors.slice(0, 2).join(' | '));
-        if (shop.lines.join() !== 'leather_gloves,bronze_axe') fails.push('AW-7 the Shop offers ' + JSON.stringify(shop.lines) + ', not the gear then the tools alone');
+        if (shop.lines.join() !== 'leather_gloves,flint_ring,bronze_axe') fails.push('AW-7 the Shop offers ' + JSON.stringify(shop.lines) + ', not the gear then the tools alone');
         /* AW-96 (first-30 play 2026-11-12): a row never says "0 in the bag"; it wrapped a new hero's every row to three lines */
         const zero = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-shop [data-pane="buy"] .hw-line small')).map((x) => x.textContent).filter((x) => /(^|, )0 in the bag/.test(x) || !/ each/.test(x)));
         if (zero.length) fails.push('AW-96 a Buy row says ' + JSON.stringify(zero));
+        /* what a piece does is its effect, never a thing held (2026-12-22: a ring's row read "Keen in bag") */
+        const ring = await page.evaluate(() => document.querySelector('.hw-shop [data-pane="buy"] .hw-line[data-item="flint_ring"] small').textContent);
+        if (!/^14,000 gp each, Keen(,|$)/.test(ring)) fails.push('AW-96 the Flint Ring\'s Buy row reads ' + JSON.stringify(ring));
         /* The session reader is the first filter (the Buy lists only draw their own kinds, so they mask it): it drops
            the fixture's food, drink and ammo itself. */
         const kept = await page.evaluate(async (offers) => (await import('/src/session/item-sections.js?v=0.1.0'))
@@ -724,29 +741,29 @@ async function checks(overrides, shots, opts) {
           li.querySelector('.hw-hunt-lv').textContent, li.querySelector('.hw-hunt-fit').getAttribute('data-tone'), li.querySelector('.hw-hunt-fit').textContent,
           li.querySelector('.hw-hunt-fits').textContent, li.querySelector('.hw-hunt-bestline').textContent, li.querySelector('.hw-hunt-glyph').title].join(':')), W);
         /* the Cellar reads Levels 1-4: its hunt ends at Level 5 (hunt-grounds.js endsAtLevel), and the list reads the band's top as the Level under it */
-        const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Recommended:Est. 7,000 XP/h:Heroes: 1–4',
-          'meadowbrook_thicket::Levels 5–15:above:Above Level:::Heroes: 1–4',
-          'millrace_sewer::Levels 5–19:above:Above Level:::Heroes: 1–4',
+        const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Recommended::Heroes: 1–4',
+          'meadowbrook_thicket::Levels 5–15:above:Above Your Level:::Heroes: 1–4',
+          'millrace_sewer::Levels 5–19:above:Above Your Level:::Heroes: 1–4',
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
-          'wickstead::Levels 10–18:above:Above Level:::Heroes: 1–4',
-          'mosslight_glade::Levels 16–31:far:Above Level:::Heroes: 1–4',
-          'bellstone_cut::Levels 24–35:far:Above Level:::Heroes: 1–4',
-          'coppercap_warrens::Levels 32–50:far:Above Level:::Heroes: 1–4',
+          'wickstead::Levels 10–18:above:Above Your Level:::Heroes: 1–4',
+          'mosslight_glade::Levels 16–31:far:Above Your Level:::Heroes: 1–4',
+          'bellstone_cut::Levels 24–35:far:Above Your Level:::Heroes: 1–4',
+          'coppercap_warrens::Levels 32–50:far:Above Your Level:::Heroes: 1–4',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
           /* the Ford reads 40-52 since its re-cut (lane/v0312-grounds, src/data/hunts.js band 40-52, was 45-60) */
-          'hasks_ford::Levels 40–52:far:Above Level:::Heroes: 1–4',
-          'the_icehouse::Levels 45–54:far:Above Level:::Heroes: 1–4',
-          'the_slake::Levels 50–65:far:Above Level:::Heroes: 1–4',
-          'muster_barrows::Levels 55–75:far:Above Level:::Heroes: 1–4',
-          'pyre_field::Levels 70–90:far:Above Level:::Heroes: 1–4',
-          'krells_hold::Levels 85–110:far:Above Level:::Heroes: 1–4',
-          'ash_gardens::Levels 90–99:far:Above Level:::Heroes: 1–4',
-          'the_tanyards::Levels 95–104:far:Above Level:::Heroes: 1–4',
-          'lime_kilns::Levels 104–112:far:Above Level:::Heroes: 1–4',
-          'sallow_moss::Levels 118–127:far:Above Level:::Heroes: 1–4',
-          'charwood::Levels 136–150:far:Above Level:::Heroes: 1–4',
-          'cobalt_delvings::Levels 136–150:far:Above Level:::Heroes: 1–4',
-          'gallowgate::Levels 157–168:far:Above Level:::Heroes: 1–4'];
+          'hasks_ford::Levels 40–52:far:Above Your Level:::Heroes: 1–4',
+          'the_icehouse::Levels 45–54:far:Above Your Level:::Heroes: 1–4',
+          'the_slake::Levels 50–65:far:Above Your Level:::Heroes: 1–4',
+          'muster_barrows::Levels 55–75:far:Above Your Level:::Heroes: 1–4',
+          'pyre_field::Levels 70–90:far:Above Your Level:::Heroes: 1–4',
+          'krells_hold::Levels 85–110:far:Above Your Level:::Heroes: 1–4',
+          'ash_gardens::Levels 90–99:far:Above Your Level:::Heroes: 1–4',
+          'the_tanyards::Levels 95–104:far:Above Your Level:::Heroes: 1–4',
+          'lime_kilns::Levels 104–112:far:Above Your Level:::Heroes: 1–4',
+          'sallow_moss::Levels 118–127:far:Above Your Level:::Heroes: 1–4',
+          'charwood::Levels 136–150:far:Above Your Level:::Heroes: 1–4',
+          'cobalt_delvings::Levels 136–150:far:Above Your Level:::Heroes: 1–4',
+          'gallowgate::Levels 157–168:far:Above Your Level:::Heroes: 1–4'];
         if (list.join('|') !== want.join('|')) fails.push('AW-25 the list lines read ' + JSON.stringify(list));
         /* AW-25F THE FAR GROUNDS WAIT BEHIND ONE LINE (2026-12-18: a Level 1 hero read 14 lines of "Far above level"): what is in view, one press opens
            them all, the next answer keeps them open, a fresh opening folds them again */
@@ -765,7 +782,7 @@ async function checks(overrides, shots, opts) {
         const readLine = await page.evaluate((w) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"]');
           const seen = (n) => (n ? n.innerText.replace(/\u00a0/g, ' ') : null);
           return [seen(li.querySelector('.hw-hunt-band')), seen(li.querySelector('.hw-hunt-sub')), seen(document.querySelector(w + '.hw-hd-band'))]; }, W);
-        if (readLine[0] !== 'Levels 1–4 · In Range' || readLine[1] !== 'Recommended · Est. 7,000 XP/h' || !/ · In Range$/.test(readLine[2] || ''))
+        if (readLine[0] !== 'Levels 1–4 · In Range' || readLine[1] !== 'Recommended' || !/ · In Range$/.test(readLine[2] || ''))
           fails.push('AW-25 a reader gets ' + JSON.stringify(readLine));
         /* The picked ground's page: who lives here as the world draws them, at a whole-number scale on one ground line. */
         const page1 = () => page.evaluate((w) => {
@@ -823,17 +840,17 @@ async function checks(overrides, shots, opts) {
         if (p.sets.join('|') !== 'Helmets: Leather · ' + CELLAR_ODDS || p.per !== 'chance per kill, solo'
           || p.rares.join('|') !== "Queen's Comb / Hive Wasp" || !p.raresShown)
           fails.push('AW-25 the Cellar\'s drops read ' + JSON.stringify([p.sets, p.per, p.rares, p.raresShown]));
-        if (p.bests.join('|') !== 'No record yet. Hunt 10 minutes to set one.') fails.push('AW-25 with no best the page reads ' + JSON.stringify(p.bests));
+        if (p.bests.length) fails.push('AW-25 with no best the page reads ' + JSON.stringify(p.bests));
         /* AW-25L EVERY DROP IS ON THE CARD (QA audit 2026-11-18 N9: ten minutes in the Cellar dropped 21 Rat Tail, Venom Sac, Stinger, Hide and Sticky Core, and
            the card named none): the loot list holds every row the engine can roll here past gear and Rares, the likeliest first, "+N more" opening the rest */
         const lootRows = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hw-hd-mats .hw-hd-rare')).map((n) => ({ id: n.dataset.item, shown: n.getClientRects().length > 0 })), W);
         const lootMore = () => page.evaluate((w) => { const b = document.querySelector(w + '.hw-hd-mats-more'); return b && b.getClientRects().length ? b.textContent : null; }, W);
         const lootBefore = await lootRows(), moreSaid = await lootMore();
-        const LOOT_WANT = ['hive_wasp_stinger', 'giant_rat_hide', 'sticky_core', 'silk_thread', 'wheat', 'bones'];
+        const LOOT_WANT = ['hive_wasp_stinger', 'giant_rat_hide', 'sticky_core', 'silk_thread', 'wheat', 'bones', 'cache_mill_cellar'];
         const lootMissing = LOOT_WANT.filter((id) => !lootBefore.some((x) => x.id === id));
         const lootHidden = lootBefore.filter((x) => !x.shown).length;
-        /* six rows fit, so the Cellar hides none and offers no "more" since the junk cut (lane/hunt-drops-2); AW-25M opens the Thicket for that */
-        if (lootMissing.length || lootBefore.length !== 6 || lootHidden || moreSaid !== null)
+        /* seven rows fit, so the Cellar hides none and offers no "more" since the junk cut (lane/hunt-drops-2); AW-25M opens the Thicket for that */
+        if (lootMissing.length || lootBefore.length !== LOOT_WANT.length || lootHidden || moreSaid !== null)
           fails.push('AW-25L the Cellar\'s loot reads ' + JSON.stringify({ lootBefore, moreSaid, lootMissing }));
         if (shots) await shot(page, 'hunts-1440x900-cellar-level1');
         /* The server's best arrives: the line and the page take it (replaced, never kept from before). */
@@ -841,10 +858,10 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         const best = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-bestline').textContent, W);
         const p2 = await page1();
-        if (best !== 'Est. 7,000 XP/h' || p2.bests.join('|') !== 'Best: 7,141 Level XP/h, balance 1,859 gp/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
+        if (best !== 'Best 7,141 Level XP/h' || p2.bests.join('|') !== 'Best: 7,141 Level XP/h, balance 1,859 gp/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
         /* the list line has both its parts only now (no best, no second part): a reader gets them apart */
         const both = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-sub').innerText.replace(/\u00a0/g, ' '), W);
-        if (both !== 'Recommended · Est. 7,000 XP/h') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
+        if (both !== 'Recommended · Best 7,141 Level XP/h') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
         /* AW-25b THE PICK FOLLOWS THE ADVICE until the player picks by hand (lane/b-first-hour: the Cellar, picked for a
            Level 1 hero, stayed picked at Level 5 while the coach sent the hero to the Thicket). */
         const pickedNow = () => page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);
@@ -877,7 +894,7 @@ async function checks(overrides, shots, opts) {
         const goAs = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hw-go')).map((b) => [b.dataset.preset, b.getAttribute('aria-checked'), b.querySelector('.hw-go-name').textContent,
           b.querySelector('.hw-go-what').textContent.split(String.fromCharCode(160)).join(' '), b.querySelectorAll('.hw-go-bar .hh-icon').length, (b.querySelector('.hw-go-weapon img') || {}).src ? b.querySelector('.hw-go-weapon img').getAttribute('src').split('/').pop() : ''].join(':')), W);
         const g0 = (await goAs()).join('|');
-        if (g0 !== '0:true:Hunt:Melee DPS · on now:4:iron_sword.png|1:false:Bow:Ranged DPS:0:shortbow.png') fails.push('AW-26 Go as reads ' + JSON.stringify(g0));
+        if (g0 !== '0:true:Hunt:Melee DPS · Active:4:iron_sword.png|1:false:Bow:Ranged DPS:0:shortbow.png') fails.push('AW-26 Go as reads ' + JSON.stringify(g0));
         /* AW-27 BEFORE YOU GO: what the bar spends, in slot order, from the server's bar, bag and gold. */
         /* The Before you go list itself: the boss hall's door (boss-hall-pane.js, v0.2.132) wears the same line class for its food line and
            tips, hidden on a ground with no hall, so a window-wide read took its hidden empty red line as "| !" (v0.2.132 release red). */
@@ -888,7 +905,7 @@ async function checks(overrides, shots, opts) {
         const b0 = await before();
         if (await emptyShown()) fails.push('AW-27 the Hunts window draws an empty Before you go row');
         /* (the food line ends in its Put on the bar press, fast-forward round 3 pass G: the line's text, then the press's label) */
-        if (b0 !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | Gold: 5,200 gp')
+        if (b0 !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30m left | Gold: 5,200 gp')
           fails.push('AW-27 Before you go reads ' + JSON.stringify(b0));
         if (await page.evaluate(() => !!document.querySelector('[data-hs-win="hunts"] .hw-ready, [data-hs-win="hunts"] .hw-checks'))) fails.push('AW-27 the Hunts window still carries the readiness checklist');
         /* The next envelope REPLACES every number (CLAUDE.md §6): fewer runes, less bread, no gold (that line now stops the hunt). */
@@ -898,7 +915,7 @@ async function checks(overrides, shots, opts) {
         s.env.state = Object.assign({}, s.env.state, { gold: 0 });
         await pushEnvelope(page, s);
         const b1 = await before();
-        if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 2 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | !Gold: none. The hunt ends when your supplies run out.')
+        if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 2 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30m left | !Gold: none. The hunt ends when your supplies run out.')
           fails.push('AW-27 Before you go kept a number the server replaced: ' + JSON.stringify(b1));
         /* AW-27s FOOD ONLY STORAGE HOLDS (QA pass 7: a Cook job's meals land in Storage, a hunt packs the bag, and the line said none left):
            the line says where it is and its Withdraw is ONE hr_bank_move of that stack into this hero's bag, the server's count */
@@ -1049,7 +1066,7 @@ async function checks(overrides, shots, opts) {
           || sewer.sets.length !== 1 || !sewer.mons.some((m) => m.id === 'rat_king' && m.carrier && m.how === 'Level 25 · boss')) fails.push('AW-25 the Sewer page reads ' + JSON.stringify({ name: sewer.name, sets: sewer.sets, rares: sewer.rares, mons: sewer.mons.map((m) => m.id + ':' + m.how) }));
         /* the area casters, one note under the line (lane/d-area-playtest), never a taller card */
         const castNote = await page.evaluate((w) => { const n = document.querySelector(w + '.hw-hd-casts'); return n && !n.hidden ? n.textContent : null; }, W);
-        if (castNote !== 'Sewer Kobold casts Muck Fling. Rat King casts Tail Lash and Squeal.') fails.push('AW-25 the Sewer\'s casters note reads ' + JSON.stringify(castNote));
+        if (castNote !== 'Abilities: Heavy Blow (Sump Slime, Cistern Spider), Tail Lash (Rat King)') fails.push('AW-25 the Sewer\'s casters note reads ' + JSON.stringify(castNote));
         const pp = await party();
         if (!pp || pp[0] !== 'Heroes: 1–4' || pp[1] !== 'Invite a player' || !/^To bring your other heroes, open Heroes\./.test(pp[2])) fails.push('AW-28 the Sewer page\'s party path reads ' + JSON.stringify(pp));
         /* Invite a player is a link: its words start on the section's edge with the lines around it, as Hunt prep's do (visual pass 2: a
@@ -1116,7 +1133,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('AW-29 the Hunts window did not open');
       else {
         await page.click(W + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
-        /* a Level 1 under the Thicket's floor: the first press arms "Enter anyway", the second goes */
+        /* a Level 1 under the Thicket's floor: the first press arms "Enter Anyway", the second goes */
         await page.click(W + '.hw-hunt-detail .hw-hunt-enter');
         await page.click(W + '.hw-hunt-detail .hw-hunt-enter');
         for (let i = 0; i < 30 && !sent(s, 'hr_hunt_enter').length; i++) await page.waitForTimeout(100);
@@ -1138,7 +1155,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         /* (The hunt's end may bring its summary forward; the Hunts window is opened again as a player would.) */
         await openWin(page, 'h', 'hunts');
-        const back = await wait(page, (w) => /^Pick a hunt|^Recommended: /.test(document.querySelector(w + '.hw-hunts-now').textContent), W, 4000);
+        const back = await wait(page, (w) => /^Pick a hunt/.test(document.querySelector(w + '.hw-hunts-now').textContent), W, 4000);
         const after = await page.evaluate((w) => [(document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, document.querySelector(w + '.hw-hd-name').textContent,
           document.querySelector(w + '.hw-hunt-detail .hw-hunt-enter').disabled].join(':'), W);
         if (go.join() !== 'meadowbrook_thicket' || !hunting || !back || after !== 'meadowbrook_thicket:Meadowbrook Thicket:false') fails.push('AW-29 the round trip reads ' + JSON.stringify({ go, hunting, back, after }));
@@ -1222,13 +1239,14 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['AW-96 a perk reads as held in the bag', 'src/shell/windows/shop.js', "does: does ? ', ' + does : ''", "does: does ? ', ' + does + ' in bag' : ''"],
   /* QA pass 7: food only Storage holds (a Cook job's meals) */
   ['AW-27m a party member may not withdraw (QA9 F3)', 'src/shell/windows/hunt-detail.js', "prop(b, 'disabled', pending);", "prop(b, 'disabled', !!v.off);"],
   ['AW-27s the Withdraw press is never drawn', 'src/shell/windows/hunt-detail.js', "const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : [])", "const does = ([])"],
   ['AW-27 the food line\'s Put on the bar press is never drawn (FF round 3 pass G)', 'src/shell/windows/hunt-detail.js', ".concat(l.bar ? [{ item: l.bar, act: 'before-bar' }] : []);", ".concat([]);"],
-  ['AW-27s Withdraw moves nothing', 'src/shell/windows/hunts.js', "    runIntent(sc, repaint, () => cs.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),", "    runIntent(sc, repaint, async () => ({ ok: true }), t('bag.store_taking'),"],
+  ['AW-27s Withdraw moves nothing', 'src/shell/windows/hunts.js', "    runIntent(sc, repaint, () => to.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),", "    runIntent(sc, repaint, async () => ({ ok: true }), t('bag.store_taking'),"],
   /* QA audit 2026-11-18 N9, N11 and the UI audit's bag items */
-  ['AW-25L the card lists materials only again', 'src/shell/windows/hunt-detail.js', '  const loot = lootOf(r.hunt, o.equipment || null), all =', '  const loot = lootOf(r.hunt, o.equipment || null).filter((x) => /gel|bones|wheat|fang|jelly|thread/.test(x.id)), all ='],
+  ['AW-25L the card lists materials only again', 'src/shell/windows/hunt-detail.js', '  const loot = lootOf(r.hunt, o.equipment || null, at), all =', '  const loot = lootOf(r.hunt, o.equipment || null, at).filter((x) => /gel|bones|wheat|fang|jelly|thread/.test(x.id)), all ='],
   /* v0.2.141 gate P3: the prep checklist under its foot */
   ['AW-8 the readiness checklist\'s head slides under the foot', 'src/styles/windows.css', '.hpb-foot:has(~ .hpb-ready-head.is-on) { margin-bottom: 0; }\n', ''],
   ['AW-28b nobody to bring tells heroes already playing to play one (audit F23)', 'src/shell/windows/hunt-detail.js', '  if (away.length) {\n', '  if (false) {\n'],
@@ -1238,6 +1256,11 @@ const MUTANTS = [
   ['AW-25 a list line\'s tag and best run together in text', 'src/shell/windows/hunts.js', "prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag || !best);", "prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', true);"],
   ['AW-25 the page\'s band and its fit run together in text', 'src/shell/windows/hunt-detail.js', "prop(band.querySelector('.hw-hunt-sep'), 'hidden', !fitWordsShown);", "prop(band.querySelector('.hw-hunt-sep'), 'hidden', true);"],
   ['AW-25 the area casters back on each card (it grows a line)', 'src/shell/windows/hunt-detail.js', "'.hw-hd-mon-band'), t('monster.how_' + (m.boss ? 'boss' : m.band)));", "'.hw-hd-mon-band'), t('monster.how_' + (m.boss ? 'boss' : m.band)) + (m.casts && m.casts.length ? ' · casts ' + m.casts.join(' and ') : ''));"],
+  ['AW-25 the ground page reads the catalogue\'s drops, not the ground\'s', 'src/shell/ground-fight.js', 'export const rowsOn = (g) => (g && huntPlayOf(g.id).monsters) || MONSTERS;', 'export const rowsOn = (g) => (g && MONSTERS) || huntPlayOf;'],
+  /* 'hunts:' (the pure AW-25 arm): the page's hero is Level 1 and alone on the Cellar, Thicket and Sewer, where no Signature lives and a hero's
+     part is the party's; the pure rules read every open ground's Signatures (homesOn) and a party of four on the Muster Barrows */
+  ['hunts: AW-25 the page leaves the Signatures out', 'src/shell/ground-fight.js', '  if (!p) return [];', '  return [];'],
+  ['hunts: AW-25 a hero is shown the party\'s chance', 'src/shell/ground-fight.js', 'share: a.share, ...(row', 'share: 1, ...(row'],
   ['AW-25 the casters note is never shown', 'src/shell/windows/hunt-detail.js', "prop(det.querySelector('.hw-hd-casts'), 'hidden', !casts);", "prop(det.querySelector('.hw-hd-casts'), 'hidden', true);"],
   ['AW-101 Hunt prep stays under the dock in town, its bar under Close and Save', 'src/data/shell-windows.js', "over: true, rise: true, help: 'windows.help_prep'", "over: true, help: 'windows.help_prep'"],
   ['AW-94 the header never shows Back', 'src/shell/window-head.js', "  attr(back, 'hidden', !(inner || to));", "  attr(back, 'hidden', true);"],
@@ -1285,13 +1308,13 @@ const MUTANTS = [
   ['AW-25 every creature reads common', 'src/shell/hunt-ground-facts.js', "  if (share >= SHARE_BANDS.common) return 'common';", "  return 'common';"],
   ['AW-25 a Scarce piece reads as the ground\'s Rare (odds, not the band)', 'src/core/rare-items.js', 'd.ch < 1 && REVEAL_BANDS.includes(bandOf(d));', 'd.ch < 1 && d.ch <= 0.05;'],
   ['AW-25 every line says Right for your level', 'src/shell/hunt-list.js', "if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');", "return t('hunts.tag_right_level');"],
-  ['AW-25 the band ignores the floor', 'src/shell/hunt-list.js', "  if (rangeWords(r, level)) return { words: t('hunts.fit_above'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?", "  if (false) return { words: t('hunts.fit_above'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?"],
-  ['AW-25 a ground with no best says nothing', 'src/shell/hunt-list.js', 'none: best ? null :', 'none: true ? null :'],
+  ['AW-25 the band ignores the floor', 'src/shell/hunt-list.js', "  if (rangeWords(r, level)) return { words: t('hunts.fit_under'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?", "  if (false) return { words: t('hunts.fit_under'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?"],
+  ['AW-25 a ground with no best says nothing', 'src/shell/hunt-list.js', 'gold: gold(b.balanceH) }) }) : \'\';', 'gold: gold(b.balanceH) }) }) : \'No best yet\';'],
   ['AW-25 the creatures are never drawn', 'src/shell/windows/hunt-detail.js', '  const ok = drawCreature(c, ART, id, how);', '  const ok = false;'],
   ['AW-25 each creature stands at its own height', 'src/shell/windows/hunt-detail.js', "  style(lineup, '--stand-h', tallest ? tallest + 'px' : null);\n", ''],
   /* 'hunts:' is judged by the pure Hunts rules (huntsPure) on a planted copy of src: the page runs at a 1x screen, so only the pure 125/150 % arm sees it */
   ['hunts: AW-25 a creature is drawn x2 in CSS px and stretched 2.5x on a 125 % screen', 'src/render/creature-sprite.js', '  const k = Math.max(1, Math.floor(scale * dpr + 1e-9));', '  const k = scale;'],
-  ['AW-25 the phone shows the list and the page at once', 'src/styles/windows.css', '  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now { display: none; }\n', '  .hw-hunts.is-paged .hw-hunts-now { display: none; }\n'],
+  ['AW-25 the phone shows the list and the page at once', 'src/styles/windows.css', '  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }\n', '  .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }\n'],
   ['AW-26 the chosen setup is never put on', 'src/shell/windows/hunts.js', '  if (s && Number.isInteger(want) && want !== s.preset) {', '  if (false) {'],
   ['AW-26 the setup on now is put on again', 'src/shell/windows/hunts.js', '  if (s && Number.isInteger(want) && want !== s.preset) {', '  if (s && Number.isInteger(want)) {'],
   ['AW-26 a refused apply still enters', 'src/shell/windows/hunts.js', "    if (!a || !a.ok) return a || { ok: false, error: 'network' };\n", ''],
@@ -1300,7 +1323,7 @@ const MUTANTS = [
   ['AW-26 Go as stays on while in flight', 'src/shell/windows/hunt-detail.js', "      prop(b, 'disabled', v.off);", "      prop(b, 'disabled', false);"],
   ['AW-26 a missing piece reads as a bare refusal', 'src/data/refusal-words.js', "  missing_item: 'Some of this setup\\'s gear is missing, so nothing was equipped.',\n", ''],
   ['AW-26 Go as offers a set the server cannot put on', 'src/shell/hunt-go.js', '  const ids = new Set(saved.map((p) => p.preset).concat([s.preset]));', '  const ids = new Set(s.presets.map((p) => p.preset).concat([s.preset]));'],
-  ['AW-27 the store behind a slot is not said', 'src/shell/hunt-go.js', "  const store = st && st.price !== null ? { name: st.name, price: st.price, each: a.type === 'ability' ? A_CAST : 'each' } : null;", '  const store = null;'],
+  ['AW-27 the store behind a slot is not said', 'src/shell/hunt-go.js', "  const store = st && st.price !== null ? { id: st.id, name: st.name, price: st.price, each: a.type === 'ability' ? A_CAST : 'each' } : null;", '  const store = null;'],
   ['AW-27 the gold line never shows', 'src/shell/hunt-go.js', '  if (paysStore && gp !== null) {', '  if (false) {'],
   ['AW-27 low stamina is not said', 'src/shell/hunt-go.js', '  else if (st) {', '  else if (false) {'],
   ['AW-27 a line that stops the hunt is not marked', 'src/shell/windows/hunt-detail.js', "cls(li, 'is-short', l.short);", "cls(li, 'is-short', false);"],

@@ -13,6 +13,7 @@
 //        minute is rate_limited, a slot with no hero opens none, and a hero's name (a Leaderboards row) opens THAT hero, not the account's current one.
 //   IH-4 THE READER: an older server's answer (no look, stats or skills) still draws; junk in any new field is dropped, never shown; an
 //        answer to an older press never replaces the newer hero's.
+//   IH-5 THE WORDS: a hidden hero reads "Player unavailable" by id and by name, never as a hero that is gone (1652-board-profile-looks.sql)
 // The press in town, the card and its Actions are tests/town-walk.mjs TW-35. The Leaderboards' names are tests/honor-window.mjs.
 //
 // mutant-anchors: supabase/migrations/1305-inspect-hero.sql src/social/inspect.js src/social/social-session.js
@@ -45,7 +46,7 @@ function paths(v, at = '') {
   if (v && typeof v === 'object') return Object.entries(v).flatMap(([k, x]) => paths(x, at ? at + '.' + k : k));
   return [at];
 }
-const LISTED = ['ok', 'id', 'name', 'slot', 'title', 'level', 'weapon', 'role', 'look.outfit', 'look.role', 'look.colors', 'look.colors.head', 'look.colors.body', 'look.colors.legs', 'look.colors.feet',
+const LISTED = ['ok', 'id', 'name', 'slot', 'player', 'clan', 'clan.name', 'clan.tag', 'title', 'level', 'weapon', 'role', 'look.outfit', 'look.role', 'look.colors', 'look.colors.head', 'look.colors.body', 'look.colors.legs', 'look.colors.feet',
   'look.glow', 'stats.max_hp', 'stats.max_mana', 'skills.melee', 'skills.ranged', 'skills.magic', 'skills.defense', 'gear[].slot', 'gear[].item', 'gear[].temper',
   'gear[].piece.rarity', 'gear[].piece.traits[].id', 'gear[].piece.traits[].rank', 'gear[].piece.signature', 'gear[].piece.il'];
 
@@ -136,6 +137,10 @@ async function clientRules(src) {
   const p1 = social.inspect({ id: B, name: 'Late', slot: 0 }), p2 = social.inspect({ id: A, name: 'Newer', slot: 0 });
   held[1](); await p2; held[0](); await p1;
   if (!social.inspected || social.inspected.name !== 'Newer') fail('IH-4 an older answer replaced the newer hero: ' + JSON.stringify(social.inspected).slice(0, 120));
+  /* a hidden hero answers `no_character` by id and `unavailable` by name (1652): the window says one line for both, never that the hero is gone */
+  const { refusalWords } = await import(pathToFileURL(join(src, 'shell/intent-words.js')).href);
+  const [byId, byName] = ['no_character', 'unavailable'].map((code) => refusalWords(code, 'inspect'));
+  if (byId !== 'Player unavailable' || byName !== byId) fail('IH-5 a hidden hero reads "' + byId + '" by id and "' + byName + '" by name');
   return out;
 }
 
@@ -152,6 +157,7 @@ const MUTANTS = [
   ['an empty slot opens the hero last on screen', 'IH-3', 'db', 'v_slot := p_slot;', 'v_slot := coalesce((select ps.slot from public.player_state ps where ps.user_id = v_t and ps.slot = p_slot), v_slot);'],
   ['a name opens the current hero', 'IH-3', 'db', 'if v_slot is null or not exists', 'v_slot := 0; if v_slot is null or not exists'],
   ['junk Traits reach the card', 'IH-4', 'social/inspect.js', 'isObj(x) && idOf(x.id) &&', 'isObj(x) &&'],
+  ['a hidden hero reads as deleted', 'IH-5', 'data/refusal-words.js', "inspect: Object.freeze({ no_character: 'Player unavailable' })", "inspect: Object.freeze({ no_character: 'That hero is gone' })"],
   ['an older answer wins', 'IH-4', 'social/social-session.js', 'if (this.inspected !== asked) return r;', ''],
 ];
 

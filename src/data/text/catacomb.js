@@ -26,9 +26,9 @@ export const CATACOMB_TEXT = Object.freeze({
   rank_solo: 'Rank',
   rank_party: 'Party Rank',
   descent_head: 'Descent',
-  time_value: '{room} min per room',
+  time_value: '{room}m per room',
   door_time: 'Vault door time limit',
-  door_time_value: '{room} min',
+  door_time_value: '{room}m',
 
   /* THE VAULT DOORS, top to bottom (a Keeper Dunn every door_every rooms): the room, the key it gives in this wing, the start picked,
      the next key past the deepest room. A door past the record is dim and no press. */

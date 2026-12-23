@@ -17,6 +17,8 @@ const EDGE = 12, MIN_W = 280;
 export const IRON_SIZES = Object.freeze({ s: Object.freeze([560, 456]), m: Object.freeze([880, 800]), r: Object.freeze([1060, 1060]), w: Object.freeze([1120, 1040]), c: Object.freeze([696, 696]) });
 export const IRON_COMPACT_BELOW = 1600;
 export const IRON_L_MAX = 1560;
+/* From this World on (a 2560 screen) a row with a `bigWidth` takes it: its page is drawn larger there, not only wider (Hunts). */
+export const IRON_BIG_FROM = 2300;
 export const IRON_DOCK_MAX = 0.8;
 /* How far two docked windows' frames may lap before the older one closes: kept for a World narrower than the 1366 drawn for. */
 export const IRON_LAP = 112;
@@ -26,6 +28,8 @@ export function ironWidth(size, worldWidth) {
   const w = IRON_SIZES[size];
   return w ? w[worldWidth < IRON_COMPACT_BELOW ? 1 : 0] : null;
 }
+/** The width a row takes on a big World (`bigWidth`), or null. Pure. */
+export const bigWidth = (row, worldWidth) => (row.bigWidth && worldWidth >= IRON_BIG_FROM ? Math.min(row.bigWidth, worldWidth - 2 * EDGE) : null);
 /** The width of a row that has its own (`ironWidth`): folded to its `besideWidth` while that partner is open and the World is a small one. Pure. */
 export function ownWidth(row, worldWidth, isOpen) {
   const b = row.besideWidth, w = b && worldWidth < IRON_COMPACT_BELOW && isOpen(b.id) ? b.w : row.ironWidth;
@@ -44,3 +48,27 @@ export function asideOf(placed, worldWidth) {
   });
   return placed;
 }
+
+/** ?ui=iron: A WINDOW OPENS IN THE MIDDLE OF THE SCREEN (owner 2026-12-22: "hunts screen doesn't start in the center of the screen which is odd").
+    The docked windows of layout(), taken together, stand centred in the World: one alone in the middle, a pair side by side about it. The dock's own
+    slots stay as they are, so a dragged or remembered place is unchanged. `anchored(id)`: a window that keeps its own side (the Inventory), and any
+    beside it, stand where the dock puts them. `was`: where each last stood, for one sliding out. The entries, marked in place. Pure. */
+export function centreDocked(placed, worldWidth, anchored, was) {
+  const row = placed.filter((d) => d.docked && !d.leaving);
+  const boards = row.filter((d) => d.size === 'l'), rest = row.filter((d) => d.size !== 'l');
+  const middle = (group) => {
+    if (!group.length || group.some((d) => anchored(d.id))) return;
+    const right = Math.min(...group.map((d) => d.right)), left = Math.max(...group.map((d) => d.right + d.width));
+    const by = Math.round((worldWidth - (left - right)) / 2) - right;
+    for (const d of group) { d.right = Math.max(EDGE, d.right + by); d.centred = true; }
+  };
+  for (const b of boards) middle([b]);
+  /* over a centred report they keep the dock: the report steps aside for them (asideOf) */
+  if (!placed.some((m) => m.modal && m.size === 'r' && !m.leaving)) middle(rest);
+  for (const d of placed) if (d.docked) { if (d.leaving) Object.assign(d, was.get(d.id)); else was.set(d.id, { right: d.right, centred: !!d.centred }); }
+  return placed;
+}
+
+/** The highest a window's frame may stand: under ?ui=iron its title plate rises above the frame, so one dragged to the top keeps the plate, its
+    handle, out from under the top bar (owner 2026-12-22: "it got stuck under the top banner"). Pure. */
+export const topEdge = (iron) => (iron ? EDGE : 0);

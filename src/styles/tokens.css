@@ -398,6 +398,9 @@ body[data-theme="hearthlight"] {
   --world-float-xp:      #e8c547;
   --world-float-supply:  #a8e4ff;
   --world-float-loot:    #ffd36a;
+  --world-drop-rare:     var(--rar-rare);   /* the sparks round a Rare as it falls (src/world/render/drop-paint.js) */
+  --world-drop-epic:     var(--rar-epic);   /* ...a Very Rare's, and the light it stands in */
+  --world-drop-unique:   var(--rar-unique); /* ...and a Signature's */
   --world-float-ability: #e6dcbc;
   --world-bar-high:      #7ccf4a;
   --world-bar-mid:       #e8c547;
@@ -772,6 +775,11 @@ body[data-ui="iron"] {
 :root[data-ui="iron"], body[data-ui="iron"] {
   /* HUNTING DEPTH (src/shell/windows/depth-scene.js): the light far down (slime, ice), its moss, the day at the way in, and a gain in the guide's ink */
   --k-dp-slime: #9cc04a; --k-dp-ice: #8fc0d8; --k-dp-ice-lo: #5a7688; --k-dp-moss: #33472a; --k-dp-day: #b9c2c4; --k-dp-good: #2f4f1d;
+}
+:root[data-ui="iron"] {
+  /* the Hunts window on a big screen (2560 x 1440): the type scale three tenths larger, taken up by that window alone (hunts-iron.css, iron-sizes.js bigWidth) */
+  --big-micro: calc(18.5px * var(--ui-scale, 1)); --big-small: calc(20.5px * var(--ui-scale, 1)); --big-body: calc(22px * var(--ui-scale, 1)); --big-lead: calc(24px * var(--ui-scale, 1));
+  --big-h2: calc(29px * var(--ui-scale, 1)); --big-num: calc(35px * var(--ui-scale, 1));
 }
 
 /* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */

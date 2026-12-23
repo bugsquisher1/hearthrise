@@ -1,6 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/widgets/iron-analyzer.js — THE HUNT ANALYZER'S FRAME UNDER ?ui=iron (the approved Hunting HUD, owner 2026-12-21). The numbers,
-// the scopes, the tabs and every write are analyzer.js's; this is where they stand:
+// src/shell/widgets/iron-analyzer.js — THE HUNT ANALYZER UNDER ?ui=iron: a see-through panel like Chat and the Tasks list, no frame and no fire
+// (owner 2026-12-22 on what stays on screen in a hunt: "it feels like too much"). The numbers, the scopes, the tabs and every write are
+// analyzer.js's; this is where they stand:
 //
 //   whose numbers      the scope presses first (the hero by name, the party), the way to the next Level beside them
 //   the headline       XP/h and Profit/h
@@ -10,14 +11,12 @@
 // Its rail cell makes it small: scope, headline and Stamina stay (the HUD layout's own fold, ../widget-move.js, kept per character).
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
-import { IK } from '../../render/iron-kit.js';
 import { text, attr, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { huntOf, analyzerOf } from '../../session/hunt-sections.js';
+import { huntOf } from '../../session/hunt-sections.js';
 import { foldOpen, setFold } from '../hud-folds.js';
 import { foldButtonHtml } from '../widget-move.js';
-import { shortTime } from '../../render/format.js';
 import { staminaRowHtml, patchStaminaRow } from './iron-stamina.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
@@ -34,10 +33,10 @@ const foldHtml = (key, label, cls2) => '<button type="button" class="hi-an-fold 
 export function ironAnalyzerHtml(ctx, p) {
   hudSheet(ctx.doc);
   const sec = (s) => p.sectionHtml(s, TAB_OF[s.id] || s.tab, WORDS);
-  const scope = (id, label) => '<button type="button" class="hh-tool" data-hs-act="scope" data-scope="' + id + '" aria-pressed="' + (id === 'hero') + '">' + label + '</button>';
+  const scope = (id, label) => '<button type="button" class="hi-an-scope" data-hs-act="scope" data-scope="' + id + '" aria-pressed="' + (id === 'hero') + '">' + label + '</button>';
   const tab = ([id, label], i) => '<button type="button" role="tab" class="ha-tab ik-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (TAB_TIP[id] ? ' title="' + TAB_TIP[id] + '" aria-label="' + TAB_TIP[id] + '"' : '') + (id === 'session' || id === 'loot' ? '' : ' data-premium') + '>' + label + '</button>';
-  return '<section class="hh-panel ha-analyzer hi-analyzer hi-piece ik-win ik" aria-label="' + t('hud.an_title') + '">' + IK.fire()
-    + '<header class="hh-panel-head ik-plate" data-hs-wdrag title="' + t('widgets.drag_to_move') + '"><h2 class="hh-panel-title">' + t('hud.an_title') + '</h2></header>'
+  return '<section class="hh-panel ha-analyzer hi-analyzer hi-piece ik" aria-label="' + t('hud.an_title') + '">'
+    + '<header class="hh-panel-head" data-hs-wdrag title="' + t('widgets.drag_to_move') + '"><h2 class="hh-panel-title">' + t('hud.an_title') + '</h2></header>'
     + foldButtonHtml(t('hud.an_title'))
     + '<div class="hh-panel-body"><p class="ha-wait">' + t('ironhud.wait') + '</p><div class="ha-main"><p class="ha-ended" role="status">' + t('hud.an_ended') + '</p>'
     + '<div class="hi-an-top"><span class="ha-scope" role="group" aria-label="' + t('hud.an_scope') + '">' + scope('hero', '') + scope('party', t('hud.an_party')) + '</span>'
@@ -57,8 +56,6 @@ export function patchIronAnalyzer(el, ctx) {
   /* whose rates these are, said on the figures themselves */
   const party = panel.getAttribute('data-scope') === 'party' && panel.classList.contains('has-party');
   if (party) { text(panel.querySelector('[data-hero="xp"] + small'), t('ironhud.party_xp')); text(panel.querySelector('[data-hero-label]'), t('ironhud.party_profit')); } else text(panel.querySelector('[data-hero="xp"] + small'), t('hud.an_hero_xp'));
-  const a = analyzerOf(cs), next = panel.querySelector('[data-clock="next"]');
-  if (next.textContent && a && a.nextLevelMs !== null) text(next, shortTime(Math.max(0, a.nextLevelMs - (a.ended ? 0 : Math.max(0, ctx.now() - cs.receivedAt)))));
   for (const key of FOLDS) {
     const open = foldOpen(cs, key);
     attr(panel.querySelector('.hi-an-fold[data-x="' + key + '"]'), 'aria-expanded', String(open));

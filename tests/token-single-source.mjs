@@ -80,17 +80,24 @@ const SOURCE_SHEET = 'tokens.css';
 
 /* B — the whole allowlist. Each entry says WHY it is local; an entry without a
    reason is an entry nobody defended. */
+const BIG_HUNTS = 'the Hunts window on a 2560 x 1440 screen takes the larger type scale (tokens.css --big-*); that window alone';
 const COMPONENT_SCOPED = {
+  /* 'name @ selector' lets that one rule set a design token again; anywhere else it is still red */
+  ...Object.fromEntries(['micro', 'small', 'body', 'lead', 'h2', 'num'].map((k) => ['--t-' + k + ' @ :root[data-ui="iron"] .hw-hunts.is-iron', BIG_HUNTS])),
+  '--z': 'the first screens (src/app/iron): how many CSS px one art px of the forged name takes, set by stage.js; local to .id-name',
+  '--heat': 'the first screens: which of the forged name\'s three heats is up, set by the fire\'s own light; local to .id-name',
+  '--lamp': 'the first screens: the little light beside the servers\' line and a hero\'s activity; local to .id-servers and .id-doing',
+  '--hmap-s': 'the Hunts parchment map: its zoom, a whole number, which every picture on it is drawn at; local to .hmap, written by hunt-map.js',
   '--hi-slot': 'the Hunting HUD\'s action bar: one slot\'s side, which its groups and second row are cut from; local to .hi-bar',
   '--hi-sup': 'the Hunting HUD\'s action bar: one supply socket\'s side; local to .hi-bar',
   '--hi-core': 'the Hunting HUD\'s action bar: the medallion\'s room between the groups; local to .hi-bar',
   '--hi-in': 'the Hunting HUD\'s action bar: the drawn frame\'s own edge, which the rows stand inside; local to .hi-bar',
   '--hi-up': 'the Hunting HUD\'s action bar: how far its content rises into the frame\'s top edge; local to .hi-bar',
   '--ht-glow': 'the hunt plate\'s Depth while it lights: gold for an advance, ember for a retreat, read by its one keyframe; local to .ht-fact.is-depth[data-glow]',
-  '--hmap-pad': 'the Hunts parchment map: the chart\'s margin in map units (hunt-chart.js PAD), which the art, pins and marks are inset by; local to .hmap-chart',
   '--hi-gap': 'the Hunting HUD\'s action bar: the gap between its sockets, narrower on a short screen; local to .hi-bar',
   '--td-cell': 'paper-doll cell size; .td-doll re-declares it per breakpoint',
   '--coach-foot': 'the phone coach card foot row (Got it and the tips switch): --tap on a card with a foot, 0px without; local to .hs-pointer',
+  '--std-ink': 'the find alert: its piece\'s standing color (Rare, Very Rare, Signature), one value per [data-std]; local to .hw-alert',
   '--job-ico': 'the Work window\'s job card: its icon\'s width, which the lines under it start from; local to .hw-jobs-detail > .hw-work-row',
   '--cs-bleed': 'clan-seat scene bleed; local to .hr-cs',
   '--cs-inset': 'clan-seat scene inset; local to .hr-cs',
@@ -108,14 +115,18 @@ const COMPONENT_SCOPED = {
   '--iv-sock': 'the new interface (?ui=iron): the Inventory and Storage socket size; local to .hw-inv / .hw-store, re-declared per screen class',
   '--iv-gap': 'the new interface (?ui=iron): the Inventory and Storage socket gap; local to .hw-inv / .hw-store',
   '--sp-cols': 'the new interface (?ui=iron): how many wares stand side by side on a Shop shelf; set per shelf by src/shell/windows/shop-iron/shelves.js',
-  '--it-size': 'the new interface (?ui=iron): one talent socket\'s side on the stone map; varies per kind of talent; local to .it (iron-talents.css)',
-  '--it-k': 'the new interface (?ui=iron): the arm of the picked talent\'s corner bracket; local to .it',
+  '--an-line': 'the new interface (?ui=iron): the see-through Hunt Analyzer\'s hairline; local to .hi-analyzer.ha-analyzer (iron-hud.css)',
+  '--itl-size': 'the new interface (?ui=iron): one talent socket\'s side on the stone map; varies per kind of talent; local to .itl (iron-talents.css)',
+  '--itl-k': 'the new interface (?ui=iron): the arm of the picked talent\'s corner bracket; local to .itl',
   '--fl': 'the new interface (?ui=iron): the flame color of a powder, its queue row and its card on the Great Hearth counter; set per row by data-flame, local to .ti-havora (iron-town.css)',
+  '--so-cloth': 'the new interface (?ui=iron): the color of the banner over a Party seat, one per player; set per seat by data-cloth, local to .so-seat (iron-social.css)',
   '--ic-step': 'the new interface (?ui=iron): one Character doll socket and its gap; local to .ic (iron-character.css)',
   '--ic-doll': 'the new interface (?ui=iron): the Character doll\'s width, its columns times --ic-step; local to .ic',
   '--ic-gap': 'the new interface (?ui=iron): the Character doll\'s socket gap; local to .ic',
   '--ic-c': 'the new interface (?ui=iron): a doll socket\'s column; varies per socket and per form',
   '--ic-r': 'the new interface (?ui=iron): a doll socket\'s row; varies per socket and per form',
+  '--iv-tight': 'the new interface (?ui=iron): the Inventory\'s width while Item Details stands beside it in a hunt at 1366; set by src/shell/windows/inventory/item-place.js',
+  '--it-rar': 'the new interface (?ui=iron): the rarity colour of the item Item Details is open on, a --rar-* token by its class; local to .it-head',
   '--iv-step': 'the new interface (?ui=iron): one Inventory socket and its gap, the grid unit of the bag and the worn set; local to .iv (iron-inventory.css)',
   '--iv-rows': 'the new interface (?ui=iron): the rows the Inventory shows, 6 or the short form\'s 4; local to .iv',
   '--mk-lw': 'the new interface (?ui=iron): the Weighhouse ledger\'s width; local to .hw-mk.is-iron, smaller on a short screen',
@@ -214,7 +225,7 @@ export function measure(root) {
         defined.add(d.prop);
       } else {
         componentUses.push({ file: f, line: d.line, sel: d.sel, prop: d.prop });
-        if (!COMPONENT_SCOPED[d.prop]) badComponent.push(`${f}:${d.line}  ${d.sel} { ${d.prop} } — not in the component-scoped allowlist`);
+        if (!COMPONENT_SCOPED[d.prop] && !COMPONENT_SCOPED[d.prop + ' @ ' + d.sel]) badComponent.push(`${f}:${d.line}  ${d.sel} { ${d.prop} } — not in the component-scoped allowlist`);
         else defined.add(d.prop);
       }
     }
@@ -342,6 +353,10 @@ function selftest() {
     writeFileSync(victim, orig + '\n.some-card { --undeclared-local: 4px; }\n');
     if (!probe().B) fails.push('SELFTEST: a non-allowlisted component variable was NOT caught (B)');
 
+    // 2a · B — a type step the big Hunts window may set, set by another rule
+    writeFileSync(victim, orig + '\n:root[data-ui="iron"] .is-iron { --t-micro: 18px; }\n');
+    if (!probe().B) fails.push('SELFTEST: a type step re-declared outside its one named rule was NOT caught (B)');
+
     // 2b · B — an allowlisted one is fine
     writeFileSync(victim, orig + '\n.td-doll-variant { --td-cell: 52px; }\n');
     if (probe().B) fails.push('SELFTEST: an ALLOWLISTED component variable was reported — the allowlist does not work (B)');
@@ -383,8 +398,8 @@ function selftest() {
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 
   if (fails.length) { for (const f of fails) console.error('  ✗ ' + f); return 1; }
-  console.log('✓ token-single-source --selftest: 11 planted mutations judged correctly '
-    + '(root ladder in another sheet, themed root ladder, undefended component var, allowlisted var, '
+  console.log('✓ token-single-source --selftest: 12 planted mutations judged correctly '
+    + '(root ladder in another sheet, themed root ladder, undefended component var, a type step outside its one rule, allowlisted var, '
     + 'bare undefined var, that same var WITH a fallback, a JS-declared token, a ratcheted var, '
     + 'a correct use, a commented-out block, and a clean starting tree)');
   return 0;

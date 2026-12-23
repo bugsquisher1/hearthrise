@@ -203,7 +203,7 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    (tools/gen-hunt-sessions.mjs). */
 /* `floor_time` (the Burning Tower, src/core/hunt/tower.js; the board's §2 "Three minutes a floor, ten on a landing"): the room of the floor
    standing was not cleared in its time, and the climb ends for everyone in it. Beside `boss_time`, the other room's limit. */
-/* `outgrown`: the hero's Level stands at its ground's endsAtLevel (hunt-grounds.js) or over. Ahead of the supply and clock ends, so
+/* `outgrown`: the hero's Level stands at its ground's endsAtLevel (hunt-grounds.js) or over, and so does every hero's still hunting beside it. Ahead of the supply and clock ends, so
    the end card names the next ground rather than "Out of stamina" on the same swing. Proven by 2027-05-28-cellar-outgrown.sql. */
 /* `bag_full` (lane/b-bag-cap, 2026-11-29; audit pass 2 B-05; the redesign's rule, docs/design/redesign/10-premium.md section 4: "a full
    bag can end a hunt"): a hunt's loot never takes a hero's bag past its cap (player_state.bank_cap, counted in kinds). A drop of a kind
@@ -222,7 +222,8 @@ export const END_ORDER = Object.freeze(['died', 'fell_back', 'boss_felled', 'par
      bag_full  a chore, never the party's end
      died      the redesign's rule (12-targets 2.4): one hero dies on Bold, so the rest finish the hunt one Risk safer (danger.js RISKS
                afterDeath); a death decides nothing for the living, and only Bold can die (CLAUDE.md §6)
-   All come home answers what the company runs out of: stamina, supplies, gold, a stop rule and a ground outgrown. A boss room stays one
+   All come home answers what the company runs out of: stamina, supplies, gold and a stop rule. A ground outgrown ends for the whole party at
+   once, when its last hero reaches the exit (src/core/combat-sim.js readLevels). A boss room stays one
    fight: there these ends are everyone's. */
 export const ENDS_ALONE = Object.freeze(['bag_full', 'died']);
 
@@ -287,7 +288,7 @@ export const END_REASON_COPY = Object.freeze({
   /* `{name}` the character, `{ground}` the hunt's name, both from the server. */
   died: Object.freeze({ one: '{name} died in {ground} and is back in town.' }),
   /* a boss room on Careful or Steady (src/core/hunt/room-fall.js): a label, like boss_time */
-  fell_back: Object.freeze({ one: 'You fell back before the boss was defeated.' }),
+  fell_back: Object.freeze({ one: 'You retreated before the boss was defeated.' }),
   /* CALL OUT (src/data/boss-calls.js): the kill and the limit. A death is `died` / `party_member_died`, as anywhere. */
   boss_felled: Object.freeze({ one: 'Boss defeated in {ground}. Your new title is in Character, under Titles.' }),
   boss_time: Object.freeze({ one: 'Time ran out before the boss was defeated.' }),
@@ -295,8 +296,8 @@ export const END_REASON_COPY = Object.freeze({
   floor_time: Object.freeze({ one: 'Time ran out before the floor was cleared.' }),
   /* LEAVE TOGETHER (Tyler 2026-10-22): `{member}` the party member whose hunt ended first (the server's
      hunt.session.end_by; "A party member" when it cannot say), `{name}` this hero. */
-  party_member_died: Object.freeze({ one: 'Your party came home. {member} died.' }),
-  party_member_left: Object.freeze({ one: 'Your party came home. {member} left the hunt.' }),
+  party_member_died: Object.freeze({ one: 'Your party returned to town. {member} died.' }),
+  party_member_left: Object.freeze({ one: 'Your party returned to town. {member} left the hunt.' }),
   /* the ground's endsAtLevel reached (src/data/hunt-grounds.js): a label, like the others */
   outgrown: Object.freeze({ one: 'Ground outgrown' }),
   heals_out: Object.freeze({ one: 'Out of healing food' }),
@@ -308,11 +309,11 @@ export const END_REASON_COPY = Object.freeze({
   bag_full: Object.freeze({ one: 'Bag full' }),
   rule: Object.freeze({ one: 'Stop rule met' }),
   stamina: Object.freeze({ one: 'Out of stamina' }),
-  hours: Object.freeze({ one: 'Time limit reached: 1 h', other: 'Time limit reached: {n} h' }),
+  hours: Object.freeze({ one: 'Time limit reached: 1h', other: 'Time limit reached: {n}h' }),
   left: Object.freeze({ one: 'Left the hunt' }),
   changed: Object.freeze({ one: 'Moved on to {hunt}' }),
-  no_fight: Object.freeze({ one: `No hits in ${NO_FIGHT_END_MIN} min. Check your weapon, ammo and action bar.` }),
-  no_kills: Object.freeze({ one: `No kills in ${NO_KILL_END_MIN} min. Try an easier ground.` }),
+  no_fight: Object.freeze({ one: `No hits in ${NO_FIGHT_END_MIN}m. Check your weapon, ammo and Action Bar.` }),
+  no_kills: Object.freeze({ one: `No kills in ${NO_KILL_END_MIN}m. Try an easier ground.` }),
   server: Object.freeze({ one: 'The game had to stop this hunt. You keep everything you earned.' }),
 });
 

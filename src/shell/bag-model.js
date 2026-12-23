@@ -49,10 +49,11 @@ import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
 import { t } from '../render/player-text.js'; import { ironStat } from './iron-stats.js';
-import { weightOf } from '../core/upgrade-pick.js';
+import { weightOf, banePctOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { isRareRow, isRareItem } from '../core/rare-items.js';
 import { dec, fold } from '../data/lang.js';
+import { perkSwaps } from '../render/source-names.js';
 
 /* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
    kindOf) reads VALUABLES: "Rare" is a piece that carries a Trait (item-standing.js), never a sell-only drop (blind playthrough 2026-12-13,
@@ -400,7 +401,8 @@ export function bagValue(items, bids) {
   return { total, unpriced };
 }
 
-/* Stat keys in reading order, with their words; `pct` values are fractions. */
+/* Stat keys in reading order, with their words; `pct` values are fractions. The three damage numbers say where they count: on the open
+   grounds a weapon's blow comes from its item Level alone (src/core/hunt/amount.js; systems audit 2026-12-22, tests/item-truth.mjs). */
 const STATS = Object.freeze([
   ['atkB', t('shell.melee_accuracy')], ['strB', t('shell.melee_damage')], ['defB', t('shell.defense')],
   ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('shell.ranged_damage')],
@@ -417,7 +419,7 @@ const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the
    monster page's own element names (src/data/text/monster.js), so fire is called the same thing on both. */
 const resistValue = (it, k) => (it && it.resistPm && Number.isFinite(it.resistPm[k]) ? it.resistPm[k] : 0);
-const resistLabel = (k) => t('item.resist_taken', { element: t('monster.el_' + k) });
+const resistLabel = (k) => { const v = { element: t('monster.el_' + k) }; return ironStat('resist', v) || t('item.resist_taken', v); };
 const pctWords = (v) => dec(Math.round(v * 1000) / 10) + '%';
 const cutWords = (v) => dec(Math.abs(v) / 10) + '%';
 
@@ -427,10 +429,10 @@ export function baneKindName(cls) {
   return row ? row.name : String(cls);
 }
 /* A PIECE'S BANE (`bane`: { class, mult } or a list; any worn slot, src/core/bane.js baneIndex), one line a kind in bane.js's order, its value
-   the ENGINE's clamped multiplier less one (baneMultFor): "Damage to Vermin monsters +10%". A side-grade's worth is its attribute: left off the
+   what the engine's clamped multiplier (baneMultFor) lands on an open ground (upgrade-pick.js banePctOf): "Damage to Vermin monsters +7%". A side-grade's worth is its attribute: left off the
    compare, Kingstooth read as "−1 Melee damage" against the Iron Sword and nothing else (lane/a-compare-lines 2026-11-16, re-landed by
    lane/a-honesty-rescue). The key is the field and its class (`bane.vermin`), as a resistance's is (`resistPm.ember`). */
-const baneValue = (it, cls) => (it ? baneMultFor(cls, baneIndex({ piece: 'it' }, { it })) - 1 : 0);
+const baneValue = (it, cls) => (it ? banePctOf(baneMultFor(cls, baneIndex({ piece: 'it' }, { it }))) / 100 : 0);
 const baneLabel = (cls) => t('item.stat_bane', { kind: baneKindName(cls) });
 
 /** An item's stats as [{ key, label, value, text }] (non-zero only): the ladder's numbers, then its own attribute (a resistance, a bane). */
@@ -454,7 +456,7 @@ export function statLines(id) {
 }
 
 /** The change wearing `id` instead of `worn` makes, stat by stat: [{ label, delta, text }]. An attribute only one of the two carries is
-    a whole gain or a whole loss (Kingstooth against the Iron Sword: "+10% Damage to Vermin monsters"). */
+    a whole gain or a whole loss (Kingstooth against the Iron Sword: "+7% Damage to Vermin monsters"). */
 export function compare(id, worn, hero) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
   const out = [];
@@ -479,12 +481,10 @@ export function compare(id, worn, hero) {
     const d = baneValue(a, c) - baneValue(b, c);
     if (Math.abs(d) > 1e-9) out.push({ label: baneLabel(c), delta: d, text: (d > 0 ? '+' : '−') + pctWords(Math.abs(d)) });
   }
-  return out.concat(vitalsSwap(id, worn, hero));
+  return out.concat(perkSwaps(a, b), vitalsSwap(id, worn, hero));
 }
 
-/* WHAT A SWAP DOES TO MAX HEALTH AND MANA (QA pass 7: Studded vs a worn Platebody said nothing of the health the heavy piece gave): heavy
-   pieces raise max health, light ones max mana (src/core/vitals.js, the engine's formula), so with the hero's Level and worn set known the
-   compare says each change. Nothing without them. Pure. */
+/* WHAT A SWAP DOES TO MAX HEALTH AND MANA (QA pass 7), by the engine's formula (src/core/vitals.js), when the hero's Level and worn set are known. Pure. */
 function vitalsSwap(id, worn, hero) {
   const it = ITEMS[id];
   if (!hero || !Number.isInteger(hero.level) || !it || !it.slot) return [];
@@ -495,8 +495,8 @@ function vitalsSwap(id, worn, hero) {
   const hp = maxHpFor(hero.level, then.heavy) - maxHpFor(hero.level, now.heavy);
   const mp = maxManaFor(hero.level, then.light) - maxManaFor(hero.level, now.light);
   const out = [];
-  if (hp) out.push({ label: t('bag.stat_max_hp'), delta: hp, text: (hp > 0 ? '+' : '−') + Math.abs(hp) });
-  if (mp) out.push({ label: t('bag.stat_max_mana'), delta: mp, text: (mp > 0 ? '+' : '−') + Math.abs(mp) });
+  if (hp) out.push({ label: ironStat('hp') || t('bag.stat_max_hp'), delta: hp, text: (hp > 0 ? '+' : '−') + Math.abs(hp) });
+  if (mp) out.push({ label: ironStat('mana') || t('bag.stat_max_mana'), delta: mp, text: (mp > 0 ? '+' : '−') + Math.abs(mp) });
   return out;
 }
 

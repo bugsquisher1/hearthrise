@@ -16,6 +16,7 @@ export const HEROES_TEXT = Object.freeze({
   title_ready_more: { one: '{name} earned {title} and 1 more title.', other: '{name} earned {title} and {count} more titles.' },
   /* the lines of several heroes at once, one line (widgets/alerts.js shownAlerts; QA pass 16: four over the fight) */
   title_ready_heroes: '{count} heroes earned new titles.',
+  crops_ready: { one: '{count} plot ready to harvest', other: '{count} plots ready to harvest' },
   /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
   slot_name: 'Hero {n}',
   /* INSPECT (src/shell/windows/inspect.js): another player's hero. */
@@ -31,6 +32,7 @@ export const HEROES_TEXT = Object.freeze({
   /* The phone's routes. */
   icons_head: 'Windows',
   character_list: 'Hero list',
+  hero_list: 'Hero List',
 
   /* A hero's card. */
   alerts_waiting_aria: 'Alerts waiting',
@@ -55,13 +57,17 @@ export const HEROES_TEXT = Object.freeze({
   rename_head: 'Rename {name}',
   rename_unpriced: 'Loading the rename price…',
   rename_quote: 'Rename at Level {level}: {price}',
+  rename_quote_free: 'The first rename is free. Later renames cost {price} at Level {level}.',
   rename_hunting: '{name} is hunting. Rename after the hunt.',
   rename_today: '{name} was already renamed today. You get 1 rename a day.',
   rename_cant: '{name} can\'t be renamed right now.',
   rename_short: 'You have {gold}.',
   rename_price: 'Rename for {price}',
+  rename_price_free: 'Rename for free',
+  confirm_q_free: 'Rename {name} to {typed}?',
   confirm_q: 'Change {name} to {typed} for {price}?',
   confirm_note: 'No refunds. Other players can take the name {name} after this.',
+  confirm_note_free: 'This uses the free rename. Other players can take the name {name} after this.',
   pay: 'Pay {price}',
   name_length: 'Names are 3 to 20 characters.',
   name_same: 'Same name',
@@ -116,7 +122,6 @@ export const HEROES_TEXT = Object.freeze({
   /* HERO CREATION (src/app/hero-create.js): the step's labels, the name rules, the answers. */
   create_title: 'Create Hero',
   create_preview: 'Hero',
-  create_preview_in: 'Hero in the {outfit}',
   /* a region's colors, one radio group (the arrows pick): {region} Head, Body, Legs or Feet */
   create_dyes: '{region} color',
   create_name: 'Name',

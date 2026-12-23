@@ -84,6 +84,8 @@ begin
     ('public.hr_clan_member_cap_guard()', 'daf7dffa21507e5636e3bc9ffb61e4f1')) p(sig, pre) loop
     v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure(r.sig));
     if v_src is null then raise exception 'PIN: % is missing', r.sig; end if;
+    -- Live has held the cap guard as c28aa416… since before v0.3.36: 2026-08-11's body, line for line, with its comments and blank lines gone (read 2026-12-22).
+    if r.sig = 'public.hr_clan_member_cap_guard()' and md5(v_src) = 'c28aa4163552ab147369abd4a90f0420' then continue; end if;
     if md5(v_src) is distinct from r.pre and position('CLAN-BASICS (1572-clan-basics.sql)' in v_src) = 0 then
       raise exception 'PIN: % is neither the image this file was written over (%) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pre, md5(v_src); end if;
   end loop;

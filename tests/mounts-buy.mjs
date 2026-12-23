@@ -38,7 +38,7 @@ const UID = '000000c0-0000-4000-a000-00000000a1f1', OTHER = '000000c0-0000-4000-
 const VERB = 'public.hr_mount_buy(integer,text,bigint,uuid)', PICK = 'public.hr_mount_pick(integer,text)';
 const VIEW = 'public.hr_mounts_view(uuid,integer)', LOOK = 'public.hr_town_look(uuid,integer)';
 const [A, B] = MOUNTS;
-const BIG = 1000000;
+const BIG = 100000000;
 const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : undefined; };
 

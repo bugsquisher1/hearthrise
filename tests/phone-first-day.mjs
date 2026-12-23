@@ -5,7 +5,7 @@
 //   node tests/phone-first-day.mjs            the rules
 //   node tests/phone-first-day.mjs --mutate   every planted defect must turn a rule RED
 //
-// ci-step: in-page-46 | A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
+// ci-step: in-page-60 | A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
 // ci-run: node tests/phone-first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate
 //
@@ -39,7 +39,10 @@ import { STARTER_PICKS } from '../src/data/how-to-play.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GUARD = 'tests/phone-first-day.mjs';
 const VIEWS = [[750, 342], [844, 390], [922, 423]];
-const SHEETS = [...readFileSync(join(ROOT, 'play.html'), 'utf8').matchAll(/<link rel="stylesheet" href="(src\/styles\/[a-z]+\.css)/g)].map((m) => m[1]);
+const LINKED = [...readFileSync(join(ROOT, 'play.html'), 'utf8').matchAll(/<link rel="stylesheet" href="(src\/styles\/[a-z]+\.css)/g)].map((m) => m[1]);
+/* ...and the sheets a window brings (src/shell/lazy-sheet.js PLACED), at their place before app.css */
+const PLACED = /PLACED = Object\.freeze\(\[([^\]]+)\]/.exec(readFileSync(join(ROOT, 'src/shell/lazy-sheet.js'), 'utf8'))[1].match(/[a-z]+/g).map((n) => 'src/styles/' + n + '.css');
+const SHEETS = LINKED.flatMap((s) => (s === 'src/styles/app.css' ? [...PLACED, s] : [s]));
 const FOUR = ['Bramble', 'Tamsyn', 'Marigold', 'Osric'].map((name, slot) => ({ slot, exists: true, name, level: 10 }));
 
 const inGame = (win, id, style) => '<div class="app is-game" id="app"><main class="game"><section class="panel active" id="panel-world" data-scene="town"><div class="world-stage">'
@@ -65,7 +68,7 @@ function measure({ kind, picks }) {
   const bad = [];
   if (!document.fonts.check('700 16px "Alegreya Sans"')) bad.push('fixture: the game\'s own face did not load');
   if (kind === 'away') {
-    $('.haway-gone').textContent = 'Away 8 h 2 min';
+    $('.haway-gone').textContent = 'Away 8h 2m';
     $('.haway-lead').textContent = 'Your party is still hunting.';
     $('.haway-rows').innerHTML = ['Bramble', 'Tamsyn', 'Marigold', 'Osric'].map((n) => '<li class="haway-row"><b>' + n + '</b><span class="haway-said">Still hunting Wickstead.</span><small class="haway-nums">Reached Level 17 and earned 72,287 gp.</small></li>').join('');
     $('.haway-next').textContent = 'The Burning Tower is open to you. If you lose a fight there, you keep all your XP.';

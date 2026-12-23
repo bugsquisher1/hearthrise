@@ -36,7 +36,7 @@ import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/forma
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { runIntent, refusalWords, sayOff } from '../intent-words.js';
-import { t } from '../../render/player-text.js';
+import { t } from '../../render/player-text.js'; import { say } from '../../data/lang.js';
 import { tradeUnlockLine, tradeLevelLine } from './skills.js';
 import { WORK_CATEGORIES, workCategoryOf } from '../../data/work-categories.js';
 import { whyHtml, whyOpen, patchWhy, countDone } from './work-why.js'; import { orderHtml, patchIronRow } from './work-iron.js';
@@ -274,7 +274,7 @@ export function quoteWords(q, hours, per = 1, face = null) {
 }
 
 /* the time left on a countdown: seconds under a minute, never "0 m" while time is left (audit 2026-12-07: "Collect in 0 m" for a minute) */
-export const leftWords = (ms) => (ms < 60000 ? Math.max(1, Math.ceil(ms / 1000)) + ' s' : hoursWords(ms));
+export const leftWords = (ms) => (ms < 60000 ? say('{s}s', { s: Math.max(1, Math.ceil(ms / 1000)) }) : hoursWords(ms));
 
 /** THE RUNNING JOB'S LINE (audit 2026-12-07 part 2: "Collect in 0 m" stood, then Collect did nothing): Collect is on only when the SERVER
     says the job is done (the section's `due`, read again past the end by town-poll.js settleDoneJob). This screen's clock only words the
@@ -322,8 +322,8 @@ export function startedSaid(sc, ans) {
 /** The window's answer line: "Job started · Used 146 Raw Shrimp from Storage" while Job started stands, else the answer. Pure. */
 export const answerLine = (sc) => (sc.msg === t('work.job_started') && sc.took ? sentences([sc.msg, sc.took]) : sc.msg);
 
-/* Why the list has no say now: the server's refusal in the trades' words (a Game Master's account, not open yet), or that it is asked again. */
-const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
+/** Why the list has no say now: the server's refusal in the trades' words, or that it is asked again (work-iron/order.js reads it too). */
+export const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
 /* the list's own why while its last read was refused or lost (every Start off), else '' */
 const listWhyOf = (list) => (list.off && !list.loading ? offWords(list.why) : '');
 const poorOf = (q, purse) => !!q && q.ok && q.fee > 0 && purse !== null && q.fee > purse;

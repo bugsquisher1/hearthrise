@@ -342,7 +342,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', { kind: 'enter', hunt: CELLAR },
     /* "Select Mill Cellar, then Enter": on a phone the sheet opens on the list, so the first press is the row
        (playtest 2026-10-29: the card said Enter while the ring sat on the row) */
-    { inWindow: 'Select Mill Cellar, then Enter.' }),
+    { inWindow: 'Select Mill Cellar, then the Enter button.' }),
   /* ── A BOW WITH NOTHING LOADED (first-hour play 2026-10-31: the kit's bow shot nothing for 7 minutes and no card said
      why, since the first kill's card waits for a kill that never comes). Equip loads a shot now (bag-model.js equipOps);
      these catch a hero who took it off or came by another door. First, so they stand before that wait. ── */
@@ -419,11 +419,11 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('back_to_party', t('coach.back_to_party_title'), t('coach.back_to_party', { ground: HUNT_INDEX[SEWER].name }),
     'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting', hunt: SEWER },
       { kind: 'job_idle' }, { kind: 'trade_xp', trade: 'cooking' }], inWindow: t('coach.back_to_party_in', { ground: HUNT_INDEX[SEWER].name }) }),
-  /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards, so a hero meets it
-     in the first hunt at Level 2. The popup asks first (src/shell/talent-ask.js); this stands after its Later. Passed by while the switch is off (no `talents`
+  /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards. The popup asks first, in town
+     (src/shell/talent-ask.js); this stands after its Later, and speaks in a hunt only past the Cellar: the first fight is watched, not left for a window. Passed by while the switch is off (no `talents`
      section). Got it hides it: the Talents tab keeps the count, and either way spends every later one. */
   step('talent_point', t('coach.talent_point_title'), t('coach.talent_point'),
-    'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }],
+    'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }, { kind: 'not_in', hunt: CELLAR }],
       inWindow: t('coach.talent_point_in'),
       hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]', '[data-hs-win="character"] [data-hs-act="tl-way"]:not([disabled])'] }),
   /* THE RECRUITS (Tyler RD-Q6 a, 2026-11-22; 1053-recruits.sql): one hero first; when the server says its recruit press is ready (Level 5, the
@@ -636,7 +636,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('tamsin_pays', 'Payment in Town', wolvesWait(),
     'world', { kind: 'any', of: [{ kind: 'ladder_done' }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }, { when: [{ kind: 'not_elsewhere', hunt: WOLVES.hunt }] }),
   step('save_setup', 'Save Setup',
-    'Press Setup on the action bar, then New Setup, then Save.',
+    'Press Setup on the Action Bar, then New Setup, then Save.',
     'hunt_prep', { kind: 'setup_saved' }, { when: [IN_TOWN, { kind: 'bar_saved' }, { kind: 'been', hunt: THICKET }],
       inWindow: 'Press New setup, name it, then Save.',
       hooks: ['[data-hs-act="setups"]', '[data-hs-win="hunt-prep"] [data-coach-hook="setup-save"]'] }),
@@ -839,6 +839,7 @@ const FACTS = Object.freeze({
   enter: (p, f) => reached(f, p.hunt) || (p.hunt === CELLAR && f.levelXp > 0),
   /* `past: true`: only a ground past `hunt` counts */
   been: (p, f) => reached(f, p.hunt, p.past === true),
+  not_in: (p, f) => f.huntId !== p.hunt,
   not_elsewhere: (p, f) => !f.huntId || f.huntId === p.hunt,
   /* out of that hunt now, or already hunting past it (back in it later is not a step back) */
   ended: (p, f, c) => f.huntId !== c.openedIn || (!!c.openedIn && reached(f, c.openedIn, true)),
@@ -1015,7 +1016,7 @@ const FACTS = Object.freeze({
   /* a press the shell recorded (Got it), or a reactive card on screen long enough to read */
   read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : null),
 });
-const PARAMS = Object.freeze({ unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
+const PARAMS = Object.freeze({ unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], not_in: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
   carries: ['item'], stored_item: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
@@ -1345,9 +1346,8 @@ const SAY = Object.freeze({
     const seats = sewerSeats(f);
     if (!seats.length) return null;
     const me = seats.find((s) => s.name === f.name);
-    const others = seats.filter((s) => s !== me).map((s) => t('coach.sewer_role_' + s.role, { name: s.name }));
-    const lead = me ? [t('coach.sewer_you_' + me.role)] : [];
-    return { text: t('coach.sewer_party', { roles: listed([...lead, ...others]) }) };
+    /* the viewed hero first, by its own name like the rest (copy-tonight QA #5: "(this hero)" is narration, guide §2 rule 9) */
+    return { text: t('coach.sewer_party', { roles: listed([me, ...seats.filter((s) => s !== me)].filter(Boolean).map((s) => t('coach.sewer_role_' + s.role, { name: s.name }))) }) };
   },
   /* only for a hero that follows (the engine: a follower hits the monster the fight's leader is on) and only while a tank sits in the party */
   sewer_target: (f) => {

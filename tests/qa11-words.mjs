@@ -70,7 +70,7 @@ async function pure(base) {
     if (!/^Blessings: None\. Next Blessing: 900 gp \(Shop › Services\)$/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
     /* BR-1: a boss room on a safe Risk says where its party falls back, the stance's own line and the holding tank's, and no death; under another account's leader it says the one Risk that kills */
     const safe = ['careful', 'steady'].map((r) => RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, r).join('|'));
-    if (safe.join(' / ') !== 'Fall Back: Below 45% Health (Tank 31%) / Fall Back: Below 25% Health (Tank 17%)') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
+    if (safe.join(' / ') !== 'Retreat: Below 45% Health (Tank 31%) / Retreat: Below 25% Health (Tank 17%)') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
     if (RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null).join('|') !== 'Death: Bold Only') fails.push('QW-DIE a room another account leads reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null)));
   }
 
@@ -122,20 +122,20 @@ async function pure(base) {
     for (const t of TALLY_TASKS) {
       const words = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }).join(' · ');
       /* the Mill Cellar ends at Level 5, before the party comes: one time is its whole story */
-      if (t.hunt === 'mill_cellar') { if (!/, about 3 m$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
+      if (t.hunt === 'mill_cellar') { if (!/, about 3m$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
       /* the daily board's tasks are counted for a four alone (owner 2026-12-12: nothing is tuned on a lone hero): a party reads its time, a hero alone its Level */
       if (t.daily) {
         const party = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }, { party: true }).join(' · ');
-        if (t.soloPm !== null || !(t.fourPm > 0 && t.fourPm <= 1000) || !/^Level \d+$/.test(words) || !/^Level \d+, about [\d.]+ [hm]$/.test(party)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([t.soloPm, t.fourPm, words, party]));
+        if (t.soloPm !== null || !(t.fourPm > 0 && t.fourPm <= 1000) || !/^Level \d+$/.test(words) || !/^Level \d+, about [\d.]+[hm]$/.test(party)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([t.soloPm, t.fourPm, words, party]));
         continue;
       }
       if (!(Array.isArray(t.soloPm) && t.soloPm.length === 2 && t.soloPm[0] < t.soloPm[1] && t.fourPm > 0 && t.fourPm <= t.soloPm[0])) fails.push('QW-TALLY ' + t.id + ' holds no two times: ' + JSON.stringify([t.soloPm, t.fourPm]));
       /* one time a row, the one for how the hero plays now (Tyler 2026-12-19) */
       const four = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }, { party: true }).join(' · ');
-      if (!/^Level \d+, about [\d.]+ [hm]$/.test(words) || !/^Level \d+, about [\d.]+ [hm]$/.test(four)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([words, four]));
+      if (!/^Level \d+, about [\d.]+[hm]$/.test(words) || !/^Level \d+, about [\d.]+[hm]$/.test(four)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([words, four]));
     }
     const wolves = TW.rowLevelParts({ task: 'thicket_gray_wolves', bandMin: 5 }).join(' · ');
-    if (wolves !== 'Level 5, about 45 m') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
+    if (wolves !== 'Level 5, about 45m') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
     /* TL-2 (12-targets 22): a task past the rats is an evening's goal for a four and at most 2.5 h alone, whichever way it fights; her gold is the task's hours of wage, so a
        count never moves it. tests/tally-hours.mjs plays the hours */
     const tl1 = Object.fromEntries(TALLY_TASKS.map((t) => [t.id, t])), counts = [tl1.thicket_gray_wolves.count, tl1.wickstead_turncoats.count, tl1.glade_poachers.count];
@@ -203,6 +203,8 @@ async function pure(base) {
     const clubWhy = (await imp('src/shell/windows/character/outfit-looks.js')).versionWhy('grave_warden', { id: 'melee_dps', weapon: 'hammer' });
     if (clubWhy !== "No Club version") fails.push('QW-UNIT a Club hero reads ' + JSON.stringify(clubWhy));
     const ON = await imp('src/social/players-online.js');
+    /* the new UI's short count says nothing before the server's first answer (copy-tonight QA #11: "— online") */
+    if (ON.onlineShort(null) !== '' || ON.onlineShort(214) !== '214 Players Online') fails.push('QW-UNIT the short counter reads ' + JSON.stringify([ON.onlineShort(null), ON.onlineShort(214)]));
     if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— players online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
     /* the press's Level is the server's (the roster row's `recruits` offer, 1136-recruit-any-count.sql), never a copy in the client */
     const SO = await imp('src/app/slot-offer.js');
@@ -247,7 +249,7 @@ const MUTANTS = [
   ['QW-DIE the page quotes the leader\'s blessed death for the party', 'src/shell/hunt-list.js', "  return worst ? seatDieWords(", "  return false ? seatDieWords("],
   ['QW-CHAT a chat line sent too fast is a change', 'src/shell/windows/chat.js', "refusalWords(r.error, 'chat')", 'refusalWords(r.error)'],
   ['QW-CHAT the party tab says "No messages yet"', 'src/shell/windows/chat.js', "t(NONE_YET[tab] || 'social.no_messages_yet')", "t('social.no_messages_yet')"],
-  ['QW-DIE the hunt page forgets the party', 'src/shell/windows/hunts.js', "levelXpOf(cs), stakes, !!page)", "levelXpOf(cs), [], !!page)"],
+  ['QW-DIE the hunt page forgets the party', 'src/shell/windows/hunts.js', "levelXpOf(cs), stakes });", "levelXpOf(cs), stakes: [] });"],
   ['QW-DIE Hunt again forgets the party', 'src/shell/go-ask.js', "lv.xp : null, stakesOf(how.heroes, cs));", "lv.xp : null);"],
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
   ["QW-DIE the tank's own line is the party's", 'src/shell/room-death.js', 'RISKS[risk].fallPm * HOLDER.linePm / 10000', 'RISKS[risk].fallPm / 10'],

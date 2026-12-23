@@ -193,8 +193,8 @@ renderHouse.patch = function patchHouse(body, ctx) {
       text(li.querySelector('.hw-estate-n'), ROMAN[tier.tier] || String(tier.tier));
       text(li.querySelector('b'), tier.name);
       const opens = home.rooms.filter((r) => r.opens === tier.tier && !r.held).map((r) => t('house.deed_opens_room', { room: r.name }));
-      const at = PROPERTY_TIERS[tier.tier], under = PROPERTY_TIERS[tier.tier - 1], beds = at && under ? at.plots - under.plots : 0;
-      const gives = [beds > 0 ? t('house.deed_beds', { count: beds }) : '', opens.length ? t('house.deed_opens', { rooms: opens.join(', ') }) : ''].filter(Boolean).join('\n');
+      const at = PROPERTY_TIERS[tier.tier], under = PROPERTY_TIERS[tier.tier - 1], beds = at && under ? at.plots - under.plots : 0, off = at ? at.blockOffPm / 10 : 0;
+      const gives = [beds > 0 ? t('house.deed_beds', { count: beds }) : '', opens.length ? t('house.deed_opens', { rooms: opens.join(', ') }) : '', off > 0 ? t('house.deed_block_off', { pct: off }) : ''].filter(Boolean).join('\n');
       text(li.querySelector('small'), tier.owned ? (tier.tier === home.tier ? t('house.deed_yours_home') : t('house.deed_yours'))
         : isNext ? gives || t('house.deed_next_home') : t('house.deed_after', { tier: tierName(tier.tier - 1) }));
       const afford = patchCost(ctx, li.querySelector('.hw-mats'), isNext ? tier : null, purse, bag, bank);
@@ -317,7 +317,7 @@ renderHouse.act = function actHouse(ctx, body, action, ev, el) {
     sc.ask = null;
     if (!step || step.gold !== ask.gold) { repaint(); return true; }
     if (ask.kind === 'chest') runIntent(sc, repaint, () => buildChest(ctx.account, cs, ask.id, step.gold), t('house.building'), () => t('house.built', { name: step.label }));
-    else runIntent(sc, repaint, () => buyHome(ctx.account, cs, ask.id, step.gold), t('house.buying'), () => boughtWords(homeOf(cs), ask.id, step.label));
+    else runIntent(sc, repaint, () => buyHome(ctx.account, cs, ask.id, step.gold), t('house.buying'), () => (IRON.body && body.querySelector('.hw-house.is-iron') ? IRON.body.boughtWords(cs, ask.id, step.label) : boughtWords(homeOf(cs), ask.id, step.label)));
     return true;
   }
   return false;

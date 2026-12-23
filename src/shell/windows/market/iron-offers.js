@@ -15,7 +15,7 @@ import { OFFER_NAME_MAX } from '../../../session/offer-intents.js';
 import { feeOf, netLotOf } from '../../market-model.js';
 import { offersView, readNamed, readItem, cancelAsked } from './state.js';
 import { listTerms } from './iron-sell.js';
-import { gp, whole0, leftShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, closedRow, lostRows, purseRows } from './iron-parts.js';
+import { gp, whole0, leftShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, needRow, closedRow, lostRows, purseRows } from './iron-parts.js';
 
 const heads = (first) => [[first], [t('market.how_many'), 'r'], [t('market.price_each'), 'r'], [t('market.mi_expires'), 'r'], [t('market.mi_total'), 'r is-acct']];
 export const offersLeaf = () => leafHtml('offers', heads(t('market.mi_received')), 'in', { pick: true, cls: 'is-two is-in' }) + '<p class="mk-shown" hidden></p>' + leafHtml('offers', heads(t('market.mi_sent')), 'out', { pick: true, cls: 'is-two' });
@@ -63,7 +63,7 @@ export function patchOfferSheet(v) {
   patchMarket(sheet, v, o.item, page, null);
   const facts = [[t('market.how_many'), whole(o.qty)], [t('market.price_each'), gp(o.each), 'gold'], [t('market.mi_expires'), leftShort(o.expiresAt, now)]], data = { listing: o.id };
   const held = ['take', 'decline', 'cancel'].some((k) => sc.offers.keys.has(k + ':' + o.id)) && !sc.pending;
-  if (inn) patchDeal(sheet, { terms: held ? lostRows(t('market.mi_offer')) : [...facts, ...(closedRow(sc) ? [closedRow(sc)] : gateRow(sc) ? [gateRow(sc)] : purseRows(v.ctx, cs, tot))], label: t('market.mi_total_cost'), amount: gp(tot),
+  if (inn) patchDeal(sheet, { terms: held ? lostRows(t('market.mi_offer')) : [...facts, needRow(cs, o.item), ...(closedRow(sc) ? [closedRow(sc)] : gateRow(sc) ? [gateRow(sc)] : purseRows(v.ctx, cs, tot))], label: t('market.mi_total_cost'), amount: gp(tot),
     back: { act: 'of-decline', data, label: t('controls.decline'), off: sc.pending }, go: { act: 'of-take', data, label: t('market.mi_accept'), off: v.off || short0, why: v.offWhy || (short0 ? t('market.need_more', { left: gp(tot - purse) }) : null) } });
   else {
     const asked = cancelAsked(sc, o.id), r = sc.rules, net = r ? netLotOf(r, o.qty, o.each) - feeOf(r, o.qty, o.each) : 0;
@@ -97,7 +97,7 @@ export function patchNewOffer(v) {
   for (const sel of ['.mk-glance', '.mk-cols']) prop(sheet.querySelector(sel), 'hidden', !id);
   if (id) patchMarket(sheet, v, id, page, null);
   const qty = g ? g.qty : whole0(f.qty), ask = g ? g.ask : whole0(f.ask), tot = qty * ask, cut = r ? tot - netLotOf(r, qty, ask) : 0, fee = r && qty && ask ? feeOf(r, qty, ask) : 0;
-  const why = !id ? [t(stored.length ? 'market.mi_no_goods_pick' : 'market.storage_empty'), null, 'warn'] : s && !s.listable ? [t('market.mi_untradeable'), null, 'warn'] : !qty ? [t('market.mi_enter_qty'), null, 'warn'] : have && qty > have.qty ? [t('market.mi_not_enough_items'), t('market.mi_owned', { n: whole(have.qty) }), 'warn']
+  const why = !id ? [t(stored.length ? 'market.mi_no_goods_pick' : 'market.mi_storage_empty'), null] : s && !s.listable ? [t('market.mi_untradeable'), null, 'warn'] : !qty ? [t('market.mi_enter_qty'), null, 'warn'] : have && qty > have.qty ? [t('market.mi_not_enough_items'), t('market.mi_owned', { n: whole(have.qty) }), 'warn']
     : !ask ? [t('market.mi_enter_price'), null, 'warn'] : s && s.floor !== null && ask < s.floor ? [t('market.mi_min_price'), gp(s.floor), 'warn'] : s && s.ceiling !== null && ask > s.ceiling ? [t('market.mi_max_price'), gp(s.ceiling), 'warn']
     : !f.to.trim() ? [t('market.mi_enter_player'), null] : purse !== null && purse < fee ? [t('market.mi_not_enough'), t('market.mi_short', { gold: gp(fee - purse) }), 'warn'] : null;
   patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_offer')) : listTerms(sc, tot, cut, fee, closedRow(sc) || gateRow(sc) || why), note: lost ? '' : t('market.mi_offer_note'), label: t('market.mi_net'), amount: gp(Math.max(0, tot - cut - fee)),

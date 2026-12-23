@@ -214,7 +214,7 @@ const SIGHT = new WeakMap();
 /** Whether `card` is on screen in any of `roots`, open OR folded to its tab: a folded read-on-sight card is read on
  *  its tab too, or it would sit there forever (Tyler 2026-10-28, "Your hero just drank" stuck folded). */
 export function coachOnScreen(roots, card) {
-  return !!card && roots.some((r) => !!r && !!r.querySelector('.hs-pointer[data-tutorial="' + card.id + '"]'));
+  return !!card && roots.some((r) => !!r && !!r.querySelector('.hs-pointer[data-tutorial="' + card.id + '"]') && !r.querySelector('.is-coach-waiting'));   // ?ui=iron: one that waits for room (iron-tip.js) is not read
 }
 /**
  * The display tick's read-on-sight clock: `onScreen` = the card is on screen now, open or folded (coachOnScreen). A

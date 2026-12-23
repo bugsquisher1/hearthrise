@@ -8,7 +8,10 @@ export const LINK_TEXT = Object.freeze({
   hunting_in: 'Hunting in {hunt}',
   not_read_yet: 'Not read yet',
   in_town_idle: 'Idle in {town}',
+  idle: 'Idle',
   in_town: 'In town, {what}',
+  /* the town activity by itself, as {what} above and as {doing} in "Back to {doing}" */
+  training: 'training',
   tally: 'Tally',
   in: '{label} in {where}',
   done_tamsin_pays_for_tasks_a_day_so: 'Done. Tamsin pays for {perDay} tasks a day, so this one\'s paid {left}.',

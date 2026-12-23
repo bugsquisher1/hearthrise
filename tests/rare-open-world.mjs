@@ -16,7 +16,8 @@
 //   RW-6  with the switch off the page opens what waits, so the same account sees every Rare as it always did
 //   RW-8  a Rare opens with a hunt on, and the hunt goes on
 //   RW-9  the return card shows the seal and its count, never the Rare's name, and its press opens the report on the seal
-//   RW-10 a Rare goes into Storage from the Hunt Report during a hunt, stands there after a reload, and comes out from the Storage window
+//   RW-10 a Rare moves in town only (1627): Deposit is off during a hunt; in town it goes into Storage from the Hunt Report, stands there after a reload,
+//         and comes out from the Storage window
 //   RW-7  no console error, nothing left the machine
 // mutant-anchors: none — a manual walk of the real game; the rules are mutation-proven in tests/rare-open-db.mjs
 // ════════════════════════════════════════════════════════════════════════
@@ -120,13 +121,22 @@ try {
   await p.shot('rare-in-hunt');
   await press('.rr-break');
   await p.page.waitForTimeout(2500);
-  const going = (await sql(last, [uid]))[0];
+  let going = (await sql(last, [uid]))[0];
   step('RW-8 opened with the hunt on, and the hunt goes on', (await section()).pieces.every((x) => !x.unopened) && !going.ended_at, JSON.stringify([await section(), going]));
   await p.shot('rare-in-hunt-open');
   const kept = async () => (await section()).pieces.filter((x) => x.stored === true).map((x) => x.base).join();
+  const offWhy = await p.page.evaluate((w) => { const e = document.querySelector(w + ' .rr-store'); return e && !e.hidden && e.disabled ? e.title : null; }, WIN);
+  step('RW-10 Deposit is off during a hunt and says why', /town/i.test(offWhy || ''), offWhy);
+  /* Leave Hunt, asked once */
+  await p.page.click('[data-hs-act="leave"]:not([hidden])'); await p.page.waitForTimeout(600);
+  await p.page.click('[data-hs-act="leave"]:not([hidden])').catch(() => {});
+  await p.page.waitForTimeout(4000);
+  await enter('?ui=iron');
+  await open();
+  if (await p.page.$(WIN + ' .rr-square')) await press('.rr-square').catch(() => {});
   await press('.rr-store');
   await p.page.waitForTimeout(1500);
-  step('RW-10 Deposit in the hunt', (await kept()) === FINDS[1][0], JSON.stringify(await section()));
+  step('RW-10 ...and Deposit in town puts it in Storage', (await kept()) === FINDS[1][0], JSON.stringify(await section()));
   await p.shot('rare-stored');
   await enter('?ui=iron');
   await p.page.keyboard.press('t');
@@ -134,13 +144,14 @@ try {
   await p.page.waitForSelector(BANK, { timeout: 20000 });
   await p.page.waitForTimeout(800);
   await p.shot('rare-in-storage');
-  step('RW-10 ...where the hunt\'s note says a Rare still moves', /Only Rares can be moved during a hunt/.test(await p.page.evaluate(() => document.querySelector('[data-hs-win="storage"]').innerText)));
   await p.page.click(BANK);
   await p.page.waitForTimeout(1500);
   step('RW-10 ...and Withdraw from the Storage window', (await kept()) === '' && !(await p.page.$(BANK)), JSON.stringify(await section()));
   if (process.env.HR_BOXES) console.log(await p.page.evaluate((w) => [...document.querySelectorAll(w + ' .rr-left > *')].filter((e) => e.offsetHeight).map((e) => e.className + ' ' + e.offsetHeight + ' ' + e.innerHTML.slice(0, 90)).join('\n'), WIN));
 
-  /* the page closed while the hunt runs on, and the return card: the seal and its count, never the name */
+  /* the page closed while a hunt runs on, and the return card: the seal and its count, never the name */
+  await p.enterHunt('millrace_sewer');
+  going = (await sql(last, [uid]))[0];
   await sql('update public.trait_pieces set unopened = true, session_id = $2, at_ms = $3 where user_id = $1 and base = $4', [uid, going.id, Date.now(), FINDS[2][0]]);
   await p.page.goto('about:blank');
   await world.skip(60, { away: true });

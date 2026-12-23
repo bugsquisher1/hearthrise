@@ -22,7 +22,7 @@
 /* four lists at once (a Trait and its rank picked) keep to the ledger's width: a long word gives way, never the row */
 :root[data-ui="iron"] .mk-drops:has(> :nth-child(4)) { min-width: 0; }
 :root[data-ui="iron"] .mk-drops > .hh-tool:nth-child(3):nth-last-child(2) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"]:not(:lang(en)) .mk-drops:has(> :nth-child(4)) > .hh-tool { padding-inline: calc(3 * var(--m-ap)); letter-spacing: .02em; }
+:root[data-ui="iron"]:not(:lang(en)) .mk-drops:has(> :nth-child(4)) > .hh-tool, :root[data-ui="iron"]:not(:lang(en)) .mk-tools:has(> .mk-drops > :nth-child(4)) > .hh-tool { padding-inline: calc(3 * var(--m-ap)); letter-spacing: 0; }
 :root[data-ui="iron"] .mk-drops { display: flex; gap: calc(2 * var(--m-ap)); min-width: 0; }
 :root[data-ui="iron"] .mk-drop::after { content: ''; display: inline-block; margin-left: calc(3 * var(--m-ap)); vertical-align: 2px; border: calc(2 * var(--m-ap)) solid transparent; border-top-color: var(--k-head); border-bottom: 0; }
 :root[data-ui="iron"] .mk-note { color: var(--k-count); padding-left: calc(60 * var(--m-ap)); }
@@ -50,7 +50,7 @@
 :root[data-ui="iron"] .mk-g-sell { grid-template-columns: 44px minmax(0, 1fr) 84px 92px 108px; }
 :root[data-ui="iron"] .mk-g-sellp { grid-template-columns: 44px minmax(0, 1fr) 80px 118px; }
 :root[data-ui="iron"] .mk-g-offers { grid-template-columns: 44px minmax(0, 1fr) 86px 102px 76px 118px; }
-:root[data-ui="iron"] .mk-g-mine { grid-template-columns: 44px minmax(0, 1fr) 92px 74px 92px 104px; }
+:root[data-ui="iron"] .mk-g-mine { grid-template-columns: 44px minmax(0, 1fr) 106px 74px 88px 100px; }
 :root[data-ui="iron"] .mk-g-minep { grid-template-columns: 44px minmax(0, 1fr) 74px 92px 116px; }
 :root[data-ui="iron"] .mk-g-hist { grid-template-columns: 44px minmax(0, 1fr) 84px 112px 112px; }
 :root[data-ui="iron"] .mk-rows { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--m-paper-4) transparent; background-attachment: local;
@@ -86,7 +86,7 @@
 :root[data-ui="iron"] .mk-none { position: absolute; left: 0; right: 0; top: 38%; text-align: center; pointer-events: none; }
 :root[data-ui="iron"] .is-two + .mk-none, :root[data-ui="iron"] :is(.is-in, .is-back) > .mk-none { top: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-none > b { font: 700 var(--t-lead)/1.3 var(--f-display); color: var(--k-map-mark); }
-:root[data-ui="iron"] .mk-empty { position: absolute; left: 50%; top: calc(38% + 20 * var(--m-ap)); transform: translateX(-50%); }
+:root[data-ui="iron"] .mk-empty { position: absolute; left: 0; right: 0; top: calc(38% + 20 * var(--m-ap)); width: max-content; margin-inline: auto; }
 :root[data-ui="iron"] .mk-more { display: block; margin: calc(5 * var(--m-ap)) auto; }
 :root[data-ui="iron"] .mk-shown { flex: none; margin: 0; padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)) 0; text-align: right; color: var(--k-map-mark); }
 :root[data-ui="iron"] .is-in ~ .mk-lh { margin-top: calc(6 * var(--m-ap)); }
@@ -142,7 +142,8 @@
 :root[data-ui="iron"] .mk-hd { flex: none; display: flex; align-items: baseline; gap: calc(6 * var(--m-ap)); padding-bottom: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-t { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .01em; color: var(--k-value); }
 :root[data-ui="iron"] .mk-s { margin-left: auto; flex: none; color: var(--k-label); white-space: nowrap; }
-:root[data-ui="iron"] .mk-t[data-rarity]:is([data-rarity="rare"], [data-rarity="very_rare"]) { color: var(--rar-rare); }
+:root[data-ui="iron"] .mk-t[data-rarity="rare"] { color: var(--rar-rare); }
+:root[data-ui="iron"] .mk-t[data-rarity="very_rare"] { color: var(--rar-epic); }
 :root[data-ui="iron"] .mk-t[data-rarity="signature"] { color: var(--rar-unique); }
 
 :root[data-ui="iron"] .mk-idle { margin: calc(20 * var(--m-ap)) auto 0; font: 700 var(--t-lead)/1.3 var(--f-display); color: var(--k-count); }

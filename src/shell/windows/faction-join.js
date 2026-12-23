@@ -23,6 +23,14 @@ import { keylessOn, withoutKeys } from '../key-words.js';
 import { factionIconHtml } from '../widgets/bits.js';
 import { sideName, sideMotto, faceOf, said, waitWords, spanWords } from '../faction-words.js';
 import { holdAsks } from '../armed-ask.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
+
+/* THE NEW INTERFACE (?ui=iron): the road to Morrow with a camp on each side (./faction-join-iron.js), fetched the first time it is drawn. The
+   presses below stay the only ones that send anything. */
+const IRON = bodyLoader(new URL('./faction-join-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/iron-town.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-town'));
 
 /** The dismissal id in the residue's alerts.seen. */
 const JOIN_SEEN = 'faction:join';
@@ -58,6 +66,7 @@ const TERMS = Object.freeze(['cost', 'rewards', 'lock']);
 
 /** The skeleton (built once per opening). */
 export function renderFactionJoin(ctx) {
+  if (uiIron(ctx.doc)) return '<div class="hfx-join is-iron ti ti-join"></div>';
   const later = t('factions.later');
   return '<div class="hfx-join"><p class="hfx-lead">' + esc(t('factions.join_lead')) + '</p>'
     + '<p class="hfx-terms">' + TERMS.map((k) => '<span data-term="' + k + '"></span>').join('<br>') + '</p>'
@@ -75,6 +84,11 @@ renderFactionJoin.patch = function patchFactionJoin(body, ctx) {
   const f = factionOf(cs);
   const sc = scratchOf(cs);
   const root = body.querySelector('.hfx-join');
+  if (root.classList.contains('is-iron')) {
+    const again = () => { if (body.isConnected !== false) renderFactionJoin.patch(body, ctx); };
+    if (IRON.body) IRON.body.patchIron(root, ctx, sc, again); else { text(root, IRON.words()); IRON.load(again); }
+    return;
+  }
   rows(root.querySelector('.hfx-sides'), f ? f.sides : [], {
     key: (s) => s,
     build: (s) => element(ctx.doc, '<li class="hfx-side is-' + esc(s) + '">'
@@ -113,7 +127,11 @@ renderFactionJoin.patch = function patchFactionJoin(body, ctx) {
   text(root.querySelector('[data-hs-act="fx-not-now"]'), f && f.side ? t('factions.close') : t('factions.not_now'));
 };
 
+/* the new drawing alone answers the pointer (its tooltips) */
+Object.defineProperty(renderFactionJoin, 'events', { get: () => (IRON.body ? ['mouseover', 'mouseout'] : []) });
+
 renderFactionJoin.act = function actFactionJoin(ctx, body, action, ev, el) {
+  if (IRON.body && IRON.body.actIron(ctx, ev, el)) return true;
   if (ev.type !== 'click') return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);

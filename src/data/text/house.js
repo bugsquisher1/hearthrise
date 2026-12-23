@@ -50,6 +50,8 @@ export const HOUSE_TEXT = Object.freeze({
   deed_opens_room: '{room}',
   /* the beds the deed itself adds (src/data/homestead-tiers.js `plots`), in front of the rooms it opens */
   deed_beds: { one: 'Farm Plots: +{count}', other: 'Farm Plots: +{count}' },
+  /* what the deed takes off every bought hunting block (src/data/homestead-tiers.js `blockOffPm`), after the beds and rooms */
+  deed_block_off: 'Hunting Block Price: −{pct}%',
   deed_next_home: 'Next Size',
   deed_after: 'Requires {tier}',
   upgrade_house: 'Upgrade House',
@@ -107,7 +109,7 @@ export const HOUSE_TEXT = Object.freeze({
   works_count: '{owned} of {count}',
   works_next: 'Next: {name} for {price}',
   works_all: 'Every work built',
-  works_day_cap: 'You can build {n} works a day. More at midnight UTC.',
+  works_day_cap: 'Daily build limit reached ({n}). Resets in {left}.',
   works_short: 'It costs {price} and you have {purse}.',
   /* the works rule's switch (1103-works-rule-switch.sql): the server's rule, shown once the works card was answered */
   works_rule: 'Save for the next work',

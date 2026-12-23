@@ -52,9 +52,10 @@ import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, statusRow, spendFlag, spendOnce } from './status.js';
 import { effectPm } from './status-effects.js';
-import { noteHurt, breaksOff } from './danger.js';
-import { stepsOn, blowAmount, manaOn } from './amount.js';
+import { noteHurt, breaksOff, stanceSave } from './danger.js';
+import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf } from './amount.js';
 import { traitsField } from './trait-rules.js';
+import { baneMultFor, classOfMonster } from '../bane.js';
 import { AMOUNT } from '../../data/amount.js';
 import { isEnemy, isAlly, isHero, isMonster } from './sides.js';
 import { queueOn, reactorsOf, reactsOn } from './react-queue.js';
@@ -171,12 +172,24 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
   if (isMonster(target)) n = Math.floor((n * guardPmOf(inst, target)) / 1000);
   n = Math.floor((n * stanceOf(source).dealt) / 1000);
   n = Math.floor((n * stanceOf(target).taken) / 1000);
+  /* THE WORN TRAITS, IMBUEMENTS, TALENT ROWS AND TEMPER of the hero on either side (amount.js chainSteps), 0 for a hero with none */
+  const cc = { source, target, el, ward: !!element && element !== 'physical', element: element || null, tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined) };
+  const by = isHero(source) && isMonster(target) ? chainSteps(inst, source, 'offense', cc, target) : isHero(target) ? -chainSteps(inst, target, 'defense', cc, isMonster(source) ? source : null) : 0;
+  /* (a fraction of a point lands that often: on a blow of 40 two steps are a quarter of a point, and any rounding makes it nothing. Only a
+     hero with steps draws, so every other fight draws what it drew) */
+  if (by) { const at = n * ratioAt(by); n = Math.floor(at) + (rng && rng.chance(at - Math.floor(at)) ? 1 : 0); }
   /* THE HERO'S ARMOUR, in the fixed order (dodge was rolled by landHit): absorb, resistances,
      ward, never past the total cap (src/core/mitigation.js), then the shield below and HP.
      Every landed blow deals at least 1. */
   n = isHero(target) ? mitigate(n, el, armourVs(inst, target, source), target.armorPm, rng) : Math.max(1, n);
-  return landOn(inst, target, source, n);
+  const r = landOn(inst, target, source, n);
+  return cc.traits ? Object.assign(r, { traits: cc.traits }) : r;
 }
+
+/* A MOVE'S BANE, permille: a worn bane is damage to that kind of monster, so an ability or a tick reads it as a swing does (a swing's comes in
+   its own `banePm`, on the basic blow's tag). Undefined for a hero with none. */
+const moveBanePm = (inst, source, target) => (source && source.bane && isMonster(target)
+  ? Math.round(baneMultFor(classOfMonster(rowOf(inst, target.kind)), source.bane) * 1000) : undefined);
 
 /* THE PIPELINE'S BLOW (src/core/hunt/amount.js blowAmount), its context from what hurt was handed: the move's multipliers (its version or
    store share, the dealer's stance, the target's stance, a called boss's guard) as one base-share permille, the element answer as steps,
@@ -191,7 +204,7 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   if (arm > 0) mult = (mult * (1000 - arm)) / 1000;
   mult = (mult * stanceOf(source).dealt * stanceOf(target).taken) / 1000000;
   return { source, target, mean: Math.max(0, mean), mult, el: isMonster(target) ? weakShare(el, ability) : el, ward: !!element && element !== 'physical', element: element || null,
-    answerPm: ability && ability.answerPm, markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0,
+    answerPm: ability && ability.answerPm, banePm: (ability && ability.banePm) || moveBanePm(inst, source, target), ammoSt: ability && ability.ammoSt, markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0,
     critMult: COMBAT_BALANCE.critMult, rng, tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined) };
 }
 /* WHAT A BLOW DOES ONCE ITS AMOUNT IS KNOWN (both chains): the target's shield first, then HP. */
@@ -258,6 +271,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   /** @type {{ dmg: number, killed: boolean, felled?: boolean, absorbed?: number, guard?: { u: any, n: number }, traits?: string[] }} */
   const r = hurt(inst, target, amount, source, element, tag, sc.rng);
   roomSave(inst, target, r);
+  /* (Careful and Steady: a hero never dies, it falls back at 1 HP. Before a worn save, whose clock it leaves alone) */
+  stanceSave(inst, target, r);
   /* A FALL-BACK SAVE (fall-save.js, lane/signatures-batch-4: Hearth Mason's Cloak): a blow that would kill a hero, with a worn save ready on
      its side, leaves it at 1 HP and breaks the pull off below; a hunt with no such Signature reads one empty list */
   const saved = r.killed && isHero(target) && saversOf(inst).length ? saveFall(inst, sc, target, r) : null;
@@ -319,6 +334,9 @@ function critDue(inst, u) {
   return sum >= 1000;
 }
 
+/* How many living monsters are on hero `t` as a hit lands on it (a `hit_taken` row's `min`: Quarry Chain's three). */
+const attackersOf = (inst, t) => inst.world.units.reduce((n, m) => n + (m.alive === true && isMonster(m) && m.target === t.id ? 1 : 0), 0);
+
 /* THE MOMENTS A HERO'S REACTIONS READ (react-queue.js), from one landed blow: the dealer's hit, crit and kill (a tick or an exact piece
    is no hit; a kill says what the blow had past the HP it took), the target's hit taken (from beside it: melee), an ally hit by a
    monster, a hero falling across its near-fall line (talent-rows.js nearFall), a shell broken (its caster's), and a monster's blow a
@@ -338,7 +356,7 @@ function noteMoments(inst, source, target, before, r, ability, crit, brokeBy, sh
   /* A MONSTER'S DEATH, whoever's blow (a Signature's `pass`, Lurcher's Collar): its Mark as it fell rides the moment */
   if ((r.killed || r.felled) && isMonster(target)) for (const h of rs) queueOn(inst, h, 'death', { t: target, markPm: Number.isInteger(target.markPm) ? target.markPm : 0, markUntil: Number.isInteger(target.markUntil) ? target.markUntil : 0 });
   if (!isHero(target) || !(r.dmg > 0)) return;
-  if (blow) queueOn(inst, target, 'hit_taken', { src: source, melee: isMonster(source) && cheb(source, target) <= 1, ability: id });
+  if (blow && reactsOn(target, 'hit_taken')) queueOn(inst, target, 'hit_taken', { src: source, melee: isMonster(source) && cheb(source, target) <= 1, ability: id, n: attackersOf(inst, target) });
   /* THE HERO'S OWN HEALTH after a blow (a row's line, belowPm, read as it lands: Cairn Belt) */
   if (target.alive) queueOn(inst, target, 'hp_below', { t: target });
   if (blow && isMonster(source)) for (const h of rs) if (h !== target && isAlly(h, target)) queueOn(inst, h, 'ally_hit', { t: target, src: source });
@@ -366,15 +384,21 @@ function swing(inst, sc, u, t, accuracy, maxHit, critChance) {
   restart(u, inst);
   return roll(inst, sc, u, t, accuracy, roleMaxHit(inst, u, maxHit), critChance);
 }
+/* THE TAG OF A HERO'S BASIC BLOW on the scale: { id, answerPm (weakness x enchant), banePm, ammoSt }, null with nothing to say */
+function blowTag(weak, ammoSt) {
+  const all = Math.round(((weak && weak.damageMult) || 1) * 1000), bane = Math.round(((weak && weak.baneMult) || 1) * 1000);
+  if (all === 1000 && bane === 1000 && ammoSt === undefined) return null;
+  return { id: 'basic', answerPm: Math.round((all * 1000) / bane), banePm: bane, ...(ammoSt === undefined ? {} : { ammoSt }) };
+}
 /* The dice of one blow (a swing, or each target of an area shot), clock untouched. */
-function roll(inst, sc, u, t, accuracy, maxHit, critChance, answer) {
+function roll(inst, sc, u, t, accuracy, maxHit, critChance, weak, ammoSt) {
   /* ON THE SCALE (src/core/hunt/amount.js): the roll to hit only while AMOUNT.hitRoll holds (27 K-2), then the blow's MEAN to the pipeline,
-     which draws its one roll; a crit is steps there (the chance's mean), never a second draw; the weapon's answer to this monster rides
-     the tag (`answerPm`). The follow-through lands the same mean. */
+     which draws its one roll; a crit is steps there (the chance's mean), never a second draw; the weapon's answer to this monster (`weak`:
+     its weakness and enchant, and its bane apart) and the steps of a shot's own ammo ride the tag. The follow-through lands the same mean. */
   if (stepsOn(inst)) {
     if (AMOUNT.hitRoll && !sc.rng.chance(accuracy)) { sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: t.id })); return null; }
     const mean = (maxHit + 1) / 2;
-    const tag = answer > 0 && answer !== 1 ? { id: 'basic', answerPm: Math.round(answer * 1000) } : null;
+    const tag = blowTag(weak, ammoSt);
     const r = landHit(inst, sc, u, t, mean, isHero(u) ? u.element : null, tag, false);
     followThrough(inst, sc, u, t, mean, false);
     return r;
@@ -501,13 +525,13 @@ function blow(inst, sc, u, h, t, price, sharePm) {
   const basic = Number.isInteger(sharePm) && sharePm < 1000;
   if (h && isMonster(t) && price !== undefined && (price !== h.ammo || basic) && typeof h.shotRolls === 'function') {
     const base = h.shotRolls(null, price, sharePm), spent = h.shotRolls(rowOf(inst, t.kind), price, sharePm, t.kind);
-    /* on the scale a shot's power is the rating (ammo is a supply, no slot weight): the hero's top, its to-hit and its answer */
-    if (stepsOn(inst)) return roll(inst, sc, u, t, spent.accuracy, PIPE_TOP, 0, (spent.weak && spent.weak.damageMult) || 1);
+    /* on the scale the hero's top, its to-hit, its answer and the steps of the ammo it spent (amount.js ammoStepsOf) */
+    if (stepsOn(inst)) return roll(inst, sc, u, t, spent.accuracy, PIPE_TOP, 0, spent.weak, ammoStepsOf(price, sharePm));
     return roll(inst, sc, u, t, spent.accuracy, Math.max(1, Math.floor(Math.max(1, base.maxHit) * ((spent.weak && spent.weak.damageMult) || 1))),
       Number(spent.critChance) || 0);
   }
   const vs = h && isMonster(t) && typeof h.rollsVs === 'function' ? h.rollsVs(rowOf(inst, t.kind), t.kind) : null;
-  if (stepsOn(inst)) return roll(inst, sc, u, t, vs ? vs.accuracy : u.acc / 1000, PIPE_TOP, 0, (vs && vs.weak && vs.weak.damageMult) || 1);
+  if (stepsOn(inst)) return roll(inst, sc, u, t, vs ? vs.accuracy : u.acc / 1000, PIPE_TOP, 0, vs && vs.weak);
   return roll(inst, sc, u, t, vs ? vs.accuracy : u.acc / 1000,
     vs ? Math.max(1, Math.floor(Math.max(1, u.maxHit) * ((vs.weak && vs.weak.damageMult) || 1))) : Math.max(1, u.maxHit),
     vs ? Number(vs.critChance) || 0 : 0);

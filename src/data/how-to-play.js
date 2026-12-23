@@ -93,7 +93,7 @@ const note = (id, label, text) => Object.freeze({ id, label, text });
 export const HELP_NOTES = Object.freeze([
   /* Each line is one short sentence a person would say (Tyler 2026-12-19: no "Label: fragment" telegrams, no arrow trails). */
   note('idle', 'Auto-fight',
-    'Pick a hunt and your hero walks, fights and loots on its own.\nThe action bar decides what your hero uses and when.'),
+    'Pick a hunt and your hero walks, fights and loots on its own.\nThe Action Bar decides what your hero uses and when.'),
   note('away', 'Offline hunting',
     'Hunts keep running with the game closed.\nA hunt ends when you run out of stamina, die, can\'t pay for supplies, or press Leave hunt.'),
   note('stamina', 'Stamina',
@@ -104,13 +104,13 @@ export const HELP_NOTES = Object.freeze([
     'Every ground has ' + DEPTHS + ' Depths. Your party goes deeper by itself while fights go well.\nIt backs off when a fight gets too close.\nEach Depth has tougher monsters and gives more XP, gold and loot.\n'
     + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, and it\'s the only Risk where you can die.'),
   note('talents', 'Talents',
-    'You get a Talent point at every Level, starting at Level ' + TALENT_RULES.opensAt + '.\nChoose "Auto-pick recommended route" and each point is spent for you.\n'
-    + 'Choose "Plan a route" to line up your own picks, and each point goes to the next one.\nBoth keep spending while you\'re away. You can change it in Character, under Talents.'),
+    'You get a Talent point at every Level, starting at Level ' + TALENT_RULES.opensAt + '.\nAuto-Allocate spends each point on the recommended talents.\n'
+    + 'Plan Route spends each point on the talents you pick, in order.\nBoth also work while the game is closed. Change them in Character, under Talents.'),
   note('weapon', 'Weapons and styles',
     'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA bow or crossbow shoots from range.\nA wand and spellbook cast spells.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
   note('supplies', 'Food and drink',
     'Food heals and drink restores mana.\nSupplies you carry are used first and cost nothing.\nStore supplies cost gold each time you use one, and the hunt ends when your gold runs out.\nFor raw fish and meat, press Cook in your bag to open its Cooking job.'),
-  note('bar', 'Action bar',
+  note('bar', 'Action Bar',
     'Each slot holds one spell, food or drink, with up to 3 conditions.\nThe first slot that can fire, fires.\nPut your most important slot first.'),
   note('loot', 'Selling and keeping loot',
     'Loot goes into your bag as it drops.\nMaterials are used by recipes, the House or Tempering.\nIn the Shop, Sell all junk sells your junk in one press.\nSell spare gear sells armor and weapons too weak for you now, never what you wear or anything Rare.\nSet an item to Sell or Deposit once in its menu, and that\'s its plan.\nDispatch loot carries out every plan in one press, in town.'),
@@ -128,7 +128,7 @@ export const HELP_NOTES = Object.freeze([
   note('heroes', 'Several heroes',
     'You start with one hero.\nAt Level ' + RECRUITS.atLevel + ', you recruit ' + RECRUITS.count + ' more heroes in one press.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
   note('death', 'Death',
-    'You can only die on Bold. On Careful and Steady, your heroes fall back first.\nWhen you die, the hunt ends and your hero returns to town.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
+    'You can only die on Bold. On Careful and Steady, your party retreats first.\nWhen a hero dies, that hero returns to town. In a party, the others keep hunting on Steady.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
 ]);
 
 /** Every problem with the tables, as strings. Empty = valid. */

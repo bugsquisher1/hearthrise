@@ -1,7 +1,7 @@
 // src/data/text/pt-BR/data/alerts.js — sentences the game's data holds (src/data/alerts.js), English: Portuguese (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.json.
 export const ALERTS = {
   'Hunt ended': 'A caçada terminou',
-  'View Talents': 'Ver talentos',
+  'View Talents': 'Ver Talentos',
   'Join': 'Entrar',
   'Decline': 'Recusar',
   'Take': 'Aceitar',
@@ -40,6 +40,8 @@ export const ALERTS = {
   'Add to bar': 'Pôr na barra',
   'Talent points': 'Pontos de talento',
   'Job done': 'Serviço concluído',
+  'Crops ready': 'Colheita pronta',
+  'Open Farm': 'Abrir Fazenda',
   'Titles earned': 'Títulos ganhos',
   'Open Titles': 'Abrir Títulos',
   'Name resets': 'Nomes redefinidos',

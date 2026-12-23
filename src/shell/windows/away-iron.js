@@ -28,12 +28,12 @@ import { lootForWords } from '../loot-for.js';
 import { carryPlanFor } from '../carry-on.js';
 import { withNeed } from '../gear-gate.js';
 import { ironOn, whoRow } from './hunt-summary-iron.js';
-import { rareSquareHtml, patchRareSquare } from '../rare-square.js';
+import { rareSquareHtml, patchRareSquare, bestSeal, sealWords } from '../rare-square.js';
 import { unopenedOf } from '../../session/piece-sections.js';
 import { awayNowOf } from '../away-recap.js';
 import { goldWords } from '../away-party.js';
 
-const RING = Object.freeze({ rare: 'r-rare', very_rare: 'r-legendary', signature: 'r-unique' });
+const RING = Object.freeze({ rare: 'r-rare', very_rare: 'r-epic', signature: 'r-unique' });
 
 /**
  * THE NEXT HUNT'S ROSTER (pure but for the words): `heroes` [{ name, ms (stamina now, ms, or null), busy ('hunt' | 'work' | ''), short (bool),
@@ -121,12 +121,13 @@ export function patchIronAway(root, ctx, { list, best }) {
   /* the sentence rows stay only for a hero at a job (what it made, its trade XP) */
   prop(root.querySelector('.haway-rows'), 'hidden', res.length > 0 && !list.some((a) => a.work));
   /* THE MOMENT */
-  const find = m.querySelector('.ir-find:not(.ir-seal)'), seal = m.querySelector('.ir-seal'), wait = unopenedOf(ctx.character).length, told = !wait && !!best;
+  const find = m.querySelector('.ir-find:not(.ir-seal)'), seal = m.querySelector('.ir-seal'), waits = unopenedOf(ctx.character), wait = waits.length, told = !wait && !!best;
   /* what waits under its seal leads: the square, how many, and the press to it in the Hunt Report */
   prop(seal, 'hidden', !wait);
   patchRareSquare(seal.querySelector('.rr-square'), ctx);
   text(seal.querySelector('.ir-kick'), t('hunting.rare_drop'));
-  text(seal.querySelector('.ir-find-name'), wait ? t('summary.rr_square', { count: wait, n: String(wait) }) : '');
+  text(seal.querySelector('.ir-find-name'), sealWords(waits).join(', '));
+  attr(seal, 'data-r', wait ? bestSeal(waits) : null);
   prop(find, 'hidden', !told);
   if (told) {
     const item = best.piece || best.id, key = best.piece ? best.piece.id : best.id, sock = find.querySelector('.ir-sock');

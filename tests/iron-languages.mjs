@@ -13,7 +13,7 @@
 //         section's head keep to one line (play-through fin2 3: Polish "Szansa na trafienie krytyczne" ran onto a second line the pane cut)
 //   IL-5  the Heroes: each row's presses hold their words
 //   IL-6  the Shop (play-through fin2 3): every ware's name stands whole on its board, the longest Portuguese and Polish ones too
-//   IL-7  the Hunt Report (fin2 1, 2): the foot's purse, its Next press and its presses keep apart, and a hero's number keeps apart from
+//   IL-7  the Hunt Report (fin2 1, 2): the foot's presses keep apart, and a hero's number keeps apart from
 //         its share of the party's, measured as a player sees the report with both drawn
 //   IL-8  English at 1366 (fin3): a long title on a narrow window (The Great Hearth, Tamsin's Tally, Friends) stands whole on
 //         its plate, a long hero name on a Hunts seat or a Shop service row wraps whole, never cut to an ellipsis, and the Hunt Report's
@@ -27,8 +27,6 @@
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SUMMARY as PT_SUMMARY } from '../src/data/text/pt-BR/summary.js';
 import { SUMMARY as PL_SUMMARY } from '../src/data/text/pl-PL/summary.js';
-import { COACH as PT_COACH } from '../src/data/text/pt-BR/coach.js';
-import { COACH as PL_COACH } from '../src/data/text/pl-PL/coach.js';
 import { AWAY as PT_AWAY } from '../src/data/text/pt-BR/away.js';
 import { AWAY as PL_AWAY } from '../src/data/text/pl-PL/away.js';
 import { HUNTS as PT_HUNTS } from '../src/data/text/pt-BR/hunts.js';
@@ -49,22 +47,19 @@ const inTown = (e) => {
 /* a hunt's kept card, so the Hunt Report has a foot and a hero column to draw (tests/alpha-windows-return.mjs AW-95's) */
 const CARD = { id: '11111111-0000-4000-8000-000000000095', hunt: 'mill_cellar', at: Date.parse('2026-10-17T12:30:00Z'), reason: 'left', ms: 910000, kills: 111, xp: 2327,
   gold: 111, lootValue: 325, balance: 426, balanceH: 1685, rawXpH: 8153, died: 0, loot: [['rat_tail', 29]], supplies: [], preset: 0, hoursLimit: null, bag: [], deaths: [], taken: 26775 };
-/* a party's foot in each language: Next, Sell Spare Gear, Hunt again for all four with its Risk, and the Stamina left */
-const wordsOf = (S, C, A, H) => ({ share: S.rp_share, next: S.coach_next.replace('{action}', C.next_talent_point), spare: S.rp_spare, again: A.again_all_four + ' (' + H.stance_steady + ')' });
-const WORDS = { 'pt-BR': wordsOf(PT_SUMMARY, PT_COACH, PT_AWAY, PT_HUNTS), 'pl-PL': wordsOf(PL_SUMMARY, PL_COACH, PL_AWAY, PL_HUNTS) };
-/* In the page: the report as a party's is drawn, its Next press and a tank's share of the party's damage taken shown (each in that language's own
+/* a party's foot in each language: Hunt again for all four with its Risk, Open Inventory and Close */
+const wordsOf = (S, A, H) => ({ share: S.rp_share, again: A.again_all_four + ' (' + H.stance_steady + ')' });
+const WORDS = { 'pt-BR': wordsOf(PT_SUMMARY, PT_AWAY, PT_HUNTS), 'pl-PL': wordsOf(PL_SUMMARY, PL_AWAY, PL_HUNTS) };
+/* In the page: the report as a party's is drawn, its Hunt again press and a tank's share of the party's damage taken shown (each in that language's own
    words), then measured at once, before a repaint puts the one hero's report back */
-const REPORT = ({ next, share, spare, again }) => {
-  const w = document.querySelector('[data-hs-win="hunt-summary"]'), press = w && w.querySelector('[data-hs-act="coach-next"]'), lead = w && w.querySelector('.rr-lead');
-  if (!press || !lead || !w.querySelector('.is-told .rp-purse')) return ['the report drew no foot or no hero column'];
-  press.hidden = false; press.textContent = next;
-  const sp = w.querySelector('.rp-spare'), go = w.querySelector('.hsum-actions [data-hs-act="again"]'), st = w.querySelector('.rp-stam');
-  if (!sp || !go || !st) return ['the report\'s foot has no Sell Spare Gear, Hunt again or Stamina'];
-  sp.hidden = false; sp.textContent = spare; go.hidden = false; go.textContent = again; st.hidden = false; st.querySelector('b').textContent = '7h 37m';
+const REPORT = ({ share, again }) => {
+  const w = document.querySelector('[data-hs-win="hunt-summary"]'), go = w && w.querySelector('.is-told .hsum-actions [data-hs-act="again"]'), lead = w && w.querySelector('.rr-lead');
+  if (!go || !lead || !w.querySelector('.rp-close')) return ['the report drew no foot or no hero column'];
+  go.hidden = false; go.textContent = again;
   lead.hidden = false; lead.querySelector('b').textContent = '26.775'; const em = lead.querySelector('em'); em.hidden = false; em.textContent = share.replace('{pct}', '76');
   const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
   const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
-  const foot = [...w.querySelectorAll('.rp-purse > span, .hsum-actions > button')].filter((e) => e.getClientRects().length && e.textContent.trim());
+  const foot = [...w.querySelectorAll('.hsum-actions > button')].filter((e) => e.getClientRects().length && e.textContent.trim());
   const out = [];
   for (let i = 0; i < foot.length; i++) for (let j = i + 1; j < foot.length; j++) if (meet(words(foot[i]), words(foot[j]))) out.push('over each other: ' + foot[i].textContent.trim().slice(0, 30) + ' / ' + foot[j].textContent.trim().slice(0, 30));
   for (const b of foot) if (b.scrollWidth > b.clientWidth + 1 || words(b).width > b.getBoundingClientRect().width + 1) out.push('past its press: ' + b.textContent.trim().slice(0, 30));
@@ -148,7 +143,7 @@ async function checks(overrides, shots, opts) {
         else { await page.waitForTimeout(400); say('IL-6', await page.evaluate(FIT, { sel: '[data-hs-win="shop"] .sp-ware:not(.is-blank) .sp-bd' })); await shot(page, 'shop-' + lang + '-' + viewport.width); }
       }
       if (runs('IL-7')) {
-        if (!(await openWin(page, 'l', 'hunt-summary')) || !(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .is-told .rp-purse'), null, 8000))) fails.push('IL-7 the Hunt Report did not open' + at);
+        if (!(await openWin(page, 'l', 'hunt-summary')) || !(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .is-told .rp-close'), null, 8000))) fails.push('IL-7 the Hunt Report did not open' + at);
         else { await page.waitForTimeout(400); say('IL-7', await page.evaluate(REPORT, WORDS[lang])); await shot(page, 'report-' + lang + '-' + viewport.width); }
       }
       if (runs('IL-3')) {
@@ -196,7 +191,7 @@ async function checks(overrides, shots, opts) {
           if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== 'visible') return q + ' clips the name';
           return r.right > box.right + 1 ? q + ' runs past its row' : '';
         }, [sel, LONG]);
-        await byId('hunts'); await page.waitForTimeout(600);
+        await byId('hunts'); await wait(page, () => !!document.querySelector('[data-hs-win="hunts"] .hi-seat-name'), null, 8000); await page.waitForTimeout(200);
         const seat = await whole('[data-hs-win="hunts"] .hi-seat-name');
         if (seat) fails.push('IL-8' + at + ' Hunts: ' + seat);
         await shut(); await page.waitForTimeout(300);
@@ -235,21 +230,22 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"]:not(:lang(en)) ';
 const MUTANTS = [
-  ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', L + '.hs-win-head { container-type: inline-size; }', ''],
+  /* one long plate for every language since fitTitle (IL-8); the older rule for Portuguese and Polish alone said the same twice, so it is gone */
+  ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap));', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title {'],
   ['IL-2 the dock\'s words share its width evenly', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pl) .hi-dock-g { grid-template-columns: 42px 80px 34px; }', ''],
   ['IL-3 a long column head stays on one line', 'src/styles/iron-market.css', L + '.mk-lh { align-items: end; white-space: normal;', L + '.mk-lh { align-items: end;'],
+  ['IL-3 Latest Prices stays wide beside four lists', 'src/styles/iron-market.css', ', :root[data-ui="iron"]:not(:lang(en)) .mk-tools:has(> .mk-drops > :nth-child(4)) > .hh-tool {', ' {'],
   ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? word : '')", "''"],
   ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill > span { font-size: var(--t-small); line-height: 1; }', ''],
   ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(96 * var(--m-ap)) minmax(0, 1fr); }', ''],
   ['IL-5 a hero\'s presses keep the English width', 'src/styles/heroes.css', L + '.hz-acts { width: 142px; }', ''],
   ['IL-6 a shelf keeps its columns when a name runs past its board', 'src/shell/windows/shop-iron/shelves.js', 'while (cols > 3 && ', 'while (false && '],
-  ['IL-7 the purse gives way to the Next press', 'src/styles/report.css', ':root[data-ui="iron"] .is-told .rp-purse { display: flex; flex: 1 0 auto;', ':root[data-ui="iron"] .is-told .rp-purse { display: flex; flex: 1; min-width: 0;'],
-  ['IL-7 a longer language spells Stamina out in the foot', 'src/styles/report.css', ':root[data-ui="iron"]:not(:lang(en)) .rp-stam-w { display: none; }', ''],
+  ['IL-7 the foot\'s presses give way to each other', 'src/styles/report.css', '.hsum-actions > .hh-tool { flex-shrink: 0; }', '.hsum-actions > .hh-tool { flex: 0 1 0; min-width: 0; overflow: hidden; white-space: nowrap; }'],
   ['IL-7 the number and its share hold one line', 'src/styles/report.css',
     ':root[data-ui="iron"] .rr-lead:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(3 * var(--m-ap)); }\n:root[data-ui="iron"] .rr-lead small { flex: 1 0 100%; }',
     ':root[data-ui="iron"] .rr-lead:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }\n:root[data-ui="iron"] .rr-lead small { grid-column: 1 / -1; }'],
   ['IL-8 a long title is cut on its narrow plate again', 'src/shell/shell.js', 'if (ironNow) fitTitle(w);', ''],
-  ['IL-8 a Hunts seat cuts a long name again', 'src/styles/hunts-iron.css', '.hi-seat-name {', '.hi-seat-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
+  ['IL-8 a Hunts seat cuts a long name again', 'src/styles/hunts-iron.css', '.hi-seat-name { grid-area: name;', '.hi-seat-name { grid-area: name; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
   ['IL-8 a Shop service row cuts a long name again', 'src/styles/iron-shop.css', '.sp-hero b {', '.sp-hero b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
   ['IL-8 the Hunt Report\'s left column ignores its trim again', 'src/styles/report.css', '.is-staged > .rr-left { position: relative; contain: size;', '.is-staged > .rr-left { position: relative; height: 0; min-height: 100%;'],
 ];

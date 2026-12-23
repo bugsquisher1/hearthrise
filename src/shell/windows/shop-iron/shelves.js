@@ -23,6 +23,8 @@ import { wantsIt } from './compare.js';
 import { mountWares, mountWareHtml } from './mounts.js';
 import { paintMounts } from '../../mount-picture.js';
 
+/* a shelf is a section: window-fit.js looks inside one, so the list ends on a row of wares, never on a whole shelf */
+const SHELF = 'section';
 /* the narrowest a ware stands, css px: how many go on a shelf */
 const WARE_W = 138;
 /* the categories, in order; one with nothing in it has no tab */
@@ -75,6 +77,24 @@ function wareHtml(ctx, o, v) {
     + (lock ? '<i class="sp-pad"></i>' : up ? '<i class="sp-up"></i>' : '') + (held ? '<span class="sp-held"><small>' + esc(t('stall.owned')) + '</small>' + whole(held) + '</span>' : '') + '</button>';
 }
 
+/** One shelf: its board's heading and note, the wares, blank boards to its end. `kind`: a class for wares of another height. */
+export function shelfHtml(cols, s, wares, kind = '') {
+  const blank = '<span class="sp-ware is-blank" aria-hidden="true"><span class="sp-bd"></span></span>'.repeat((cols - (wares.length % cols)) % cols);
+  return '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><' + SHELF + ' class="sp-shelf' + (kind ? ' ' + kind : '') + '" style="--sp-cols:' + cols + '">'
+    + wares.join('') + blank + '</' + SHELF + '>';
+}
+
+/** Draw the case at as many wares a shelf as its width takes. A NAME IS NEVER CUT (HEARTHRISE-LANGUAGE-GUIDE.md section 2 rule 13; play-through
+    fin2 3: "Escudo de Borda de Bron…" in Portuguese): a shelf whose board cannot hold a name stands one column fewer, down to three. The count
+    found is kept while the width and `what` stands on the shelves stay the same, so a repaint draws once. */
+export function fitShelves(box, what, draw) {
+  const width = box.clientWidth || 830, key = width + '|' + what, kept = box.spCols;
+  let cols = kept && kept.key === key ? kept.cols : Math.max(3, Math.floor(width / WARE_W));
+  draw(cols);
+  while (cols > 3 && [...box.querySelectorAll('.sp-bd')].some((b) => b.scrollWidth > b.clientWidth + 1)) draw(--cols);
+  box.spCols = { key, cols };
+}
+
 /** Draw the Buy side: `st` is the Shop's read of the server ({ shop, gold }), `view` the window's own picks ({ cat, pick }). */
 export function patchShelves(host, ctx, st, view) {
   const offers = st.shop ? st.shop.offers : [], mounts = mountWares(ctx.character), heroes = heroesOf(ctx);
@@ -82,23 +102,12 @@ export function patchShelves(host, ctx, st, view) {
   if (!n.get(view.cat)) view.cat = 'all';
   markup(host.querySelector('.sp-cats'), CATS.filter(([k]) => n.get(k)).map(([k, w]) => IK.tab(t(w), { on: k === view.cat, n: n.get(k), act: 'cat', attrs: { 'data-cat': k } })).join(''));
   const box = host.querySelector('.sp-case'), v = { heroes, owned: ownedOf(ctx), gold: st.gold };
-  const draw = (cols) => {
-    const blank = (list) => '<span class="sp-ware is-blank" aria-hidden="true"><span class="sp-bd"></span></span>'.repeat((cols - (list.length % cols)) % cols);
-    const shelf = (s, wares) => '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><div class="sp-shelf" style="--sp-cols:' + cols + '">'
-      + wares.join('') + blank(wares) + '</div>';
-    const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat)).map((s) => shelf(s, s.offers.map((o) => wareHtml(ctx, o, v))));
+  fitShelves(box, view.cat + '|' + offers.length + '|' + mounts.length, (cols) => {
+    const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat)).map((s) => shelfHtml(cols, s, s.offers.map((o) => wareHtml(ctx, o, v))));
     /* the town's mounts stand last, on a shelf of their own */
-    if (mounts.length && ['all', 'mount'].includes(view.cat)) shown.push(shelf({ head: t('stall.shelf_mounts'), note: '' }, mounts.map((w) => mountWareHtml(w, st.gold))));
+    if (mounts.length && ['all', 'mount'].includes(view.cat)) shown.push(shelfHtml(cols, { head: t('stall.shelf_mounts'), note: '' }, mounts.map((w) => mountWareHtml(w, st.gold))));
     markup(box, shown.join('') || '<p class="sp-note">' + esc(t('town.no_prices_yet')) + '</p>');
-  };
-  /* A NAME IS NEVER CUT (HEARTHRISE-LANGUAGE-GUIDE.md section 2 rule 13; play-through fin2 3: "Escudo de Borda de Bron…" in Portuguese): a
-     shelf whose board cannot hold a name stands one column fewer, down to three. The count found is kept while the width and the shelf stay
-     the same, so a repaint draws once */
-  const width = box.clientWidth || 830, key = width + '|' + view.cat + '|' + offers.length + '|' + mounts.length, kept = box.spCols;
-  let cols = kept && kept.key === key ? kept.cols : Math.max(3, Math.floor(width / WARE_W));
-  draw(cols);
-  while (cols > 3 && [...box.querySelectorAll('.sp-bd')].some((b) => b.scrollWidth > b.clientWidth + 1)) draw(--cols);
-  box.spCols = { key, cols };
+  });
   for (const b of box.querySelectorAll('[data-offer]')) attr(b, 'aria-pressed', String(b.getAttribute('data-offer') === view.pick));
   paintMounts(box, ctx.doc);
 }

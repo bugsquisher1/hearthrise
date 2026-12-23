@@ -20,7 +20,8 @@
 //                   the kinds and the spells on that ground, or null when it does nothing special there (a bane's own number is on the
 //                   card's stat lines: bag-model.js statLines)
 // ════════════════════════════════════════════════════════════════════════
-import { reqHave } from '../core/upgrade-pick.js';
+import { reqHave, banePctOf, weightOf } from '../core/upgrade-pick.js';
+import { onScale } from '../session/danger-sections.js';
 import { ITEMS } from '../data/items.js';
 import { CACHE, cacheGroundOf } from '../data/ground-caches.js';
 import { toolSpeed, toolXpB, toolDouble } from '../core/tools.js';
@@ -43,6 +44,7 @@ import { dropWhereWords, dropPlaceOf, isRareItem, droppedByWords } from './hunt-
 import { JEWEL_PIECES, JEWEL_PERKS, perksFor } from '../data/jewelry.js';
 import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
+import { weightWords } from './iron-stats.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { CHESTS } from '../data/chests.js';
 import { baneIndex, baneMultFor, classOfMonster } from '../core/bane.js';
@@ -85,7 +87,7 @@ function index() {
     lowest(r, j.trade, j.R, j.id);
     for (const id of Object.keys(j.inputs)) at(id).inputOf.push([j.trade, j.face, null, j.id, j.R]);
   }
-  for (const c of Object.values(CROPS)) if (c && c.prod) { at(c.prod).from.push('farming'); lowest(at(c.prod), 'farming', c.req || c.lv); }
+  for (const c of Object.values(CROPS)) if (c && c.prod && !('retired' in c)) { at(c.prod).from.push('farming'); lowest(at(c.prod), 'farming', c.req || c.lv); }
   /* Only a row a Shop tab lists is "sold at the shop": the rest are the vendor's price list (lane/b-orphan-sources). */
   for (const o of SHOP_OFFERS) if (SHOP_LISTED_OFFER_IDS.has(o.id)) for (const g of o.grant || []) if (g.kind === 'item') at(g.id).shop = true;
   return INDEX;
@@ -101,7 +103,7 @@ export function kindWords(id, piece) {
   if (!it) return '';
   const k = kindOf(id);
   if (k === 'gear') {
-    const parts = [typeWord(it.type, 'item.type_gear')];
+    const parts = [weightWords(weightOf(it)) || typeWord(it.type, 'item.type_gear')];
     if (it.tier) parts.push(t('item.tier', { tier: it.tier }));
     const std = standingOf(piece || id);
     if (std) parts.push(t('item.rarity_' + std));
@@ -212,6 +214,9 @@ export function usePlaces(id) {
   return out;
 }
 
+/** The perks a piece carries, by name ("Keen"), '' for none: the Shop's row and Next buy. */
+export const perkNames = (id) => Object.keys((ITEMS[id] || {}).jewelPerks || {}).map((k) => JEWEL_PERKS[k].name).join(', ');
+
 /** A tool's one job, in numbers from its row (the engine's own: core/tools.js): "Woodcutting 10% faster, 4% more XP, 4% extra yield". */
 export function toolEffect(id) {
   const it = ITEMS[id];
@@ -230,7 +235,8 @@ export function saleWords(id) {
   const it = ITEMS[id] || DRINK_ITEMS[id];
   if (!it) return '';
   if (!(Number(it.v) > 0) || it.bop) return t('item.own_use');
-  return isStartKit(id) ? t('item.kit_unlisted') : '';
+  /* the kit's own food has no bid at the Shop either (vendorPriceOf), so it never says the Shop takes it */
+  return isStartKit(id) ? t(it.heals > 0 ? 'item.own_use' : 'item.kit_unlisted') : '';
 }
 
 /* THE PIECE ON THIS GROUND (lane/a-honest-lines 2026-11-16, re-landed by lane/a-honesty-rescue): a unique can read worse than the ladder's
@@ -255,7 +261,7 @@ export function groundEdgeWords(id, hunt, items = ITEMS) {
   /* the bane: one line per strength (a row may name two kinds), the monsters it bites */
   const ix = baneIndex({ piece: id }, items), byMult = new Map();
   for (const m of ms) { const k = baneMultFor(classOfMonster(MONSTERS[m]), ix); if (k > 1) byMult.set(k, [...(byMult.get(k) || []), m]); }
-  for (const [k, hit] of byMult) lines.push(t('item.ground_bane', { names: monsterNames(hit, ms), pct: Math.round((k - 1) * 100) }));
+  for (const [k, hit] of byMult) lines.push(t('item.ground_bane', { names: monsterNames(hit, ms), pct: onScale(g.hunt) ? banePctOf(k) : Math.round((k - 1) * 100) }));
   /* the resistance: each element it takes off, against the monsters whose spells land with it */
   for (const [e, pm] of Object.entries(resistProfile(it.resistPm) || {})) {
     const hit = ms.filter((m) => castsOf(MONSTERS[m]).some((s) => { const r = spellRow(s); return !!r && !mends(r) && r.element === e; }));

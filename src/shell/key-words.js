@@ -8,6 +8,7 @@
 //   withoutKeys(text)  the line with every window key taken off it, by the keys the windows really have (shell-windows.js), and a hold for a right-click
 // ════════════════════════════════════════════════════════════════════════
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
+import { HUNT_INDEX } from '../data/hunts.js';
 import { t } from '../render/player-text.js';
 
 const LETTERS = SHELL_WINDOWS.map((w) => w.key).filter((k) => typeof k === 'string' && /^[a-z]$/.test(k)).map((k) => k.toUpperCase()).join('');
@@ -17,9 +18,18 @@ const KEY = new RegExp(' \\([' + LETTERS + '](?:, [' + LETTERS + '])*\\)', 'g');
 export const withoutKeys = (text) => String(text).replace(KEY, '').replace(t('coach.press_mouse'), t('coach.press_touch'));
 
 /** A tip card with the words it says where it stands: `inWin` inside the window it points into, `keyless` on a screen with no keys, `iron` under
- *  the new UI (?ui=iron), whose Inventory keeps the loot rules behind More in town. Pure. */
+ *  the new UI (?ui=iron), whose Inventory keeps the loot rules behind More in town and whose Hunts press reads Start Hunt. Pure. */
+/* The cards that send a hero into a hunt from the Hunts window: under the new UI its button reads Start Hunt, never Enter (copy-tonight QA #1). */
+const START = ['coach.iron_start', 'coach.iron_start_in'];   // out of the window, inside it
+const IRON_START = Object.freeze({ to_the_cellar: START, into_the_thicket: START, back_down: START, go_below: ['coach.iron_start_party', 'coach.iron_start_party_in'] });
+const ironText = (card, inWin) => {
+  if (card.id === 'loot_rules') return t('coach.loot_rules_iv');
+  const key = IRON_START[card.id], hunt = card.done && card.done.hunt;
+  return key && HUNT_INDEX[hunt] ? t(key[inWin ? 1 : 0], { ground: HUNT_INDEX[hunt].name }) : null;
+};
+
 export function coachWords(card, inWin, keyless, iron) {
-  const text = iron && card.id === 'loot_rules' ? t('coach.loot_rules_iv') : (inWin && card.textIn) || card.text;
+  const text = (iron && ironText(card, inWin)) || (inWin && card.textIn) || card.text;
   if (!keyless) return text === card.text ? card : { ...card, text };
   return { ...card, text: withoutKeys(text), also: Array.isArray(card.also) ? card.also.map(withoutKeys) : card.also };
 }

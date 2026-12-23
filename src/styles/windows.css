@@ -295,7 +295,8 @@
 .hw-tip.is-on { display: block; }
 .hw-tip-name { display: block; font-size: var(--t-small); color: var(--ink); }
 /* a piece that stands out names itself in its frame's colour (src/shell/item-standing.js); plain gear reads in ink */
-.hw-tip-name.is-rare, .hw-tip-name.is-very_rare { color: var(--rar-rare); }
+.hw-tip-name.is-rare { color: var(--rar-rare); }
+.hw-tip-name.is-very_rare { color: var(--rar-epic); }
 .hw-tip-name.is-signature { color: var(--rar-unique); }
 .hw-tip-want { color: var(--gold-2); }   /* another player's Wanted beside the shop's price (item-tip.js, market release 1) */
 .hw-tip-kind { display: block; color: var(--ink-3); }
@@ -510,6 +511,26 @@
 .hs-win[data-hs-win="hunts"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .hw-hunts { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .hw-hunts-now { margin: 0 2px 4px; }
+/* The world boss over the list (world-boss-pane.js), there only while his event is open to the account. */
+.hw-boss { margin: 0 2px 8px; padding: 6px 0 8px; border-bottom: 2px solid var(--steel-sep); }
+.hw-boss-head { display: flex; align-items: baseline; gap: 8px; }
+.hw-boss-name { margin: 0; color: var(--ink); font-size: var(--t-body); }
+.hw-boss-kind { color: var(--ink-2); font-size: var(--t-micro); }
+.hw-boss-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2px 20px; margin: 4px 0; }
+.hw-boss-rows > div { display: flex; justify-content: space-between; gap: 8px; font-size: var(--t-small); }
+.hw-boss-rows dt { color: var(--ink-2); }
+.hw-boss-rows dd { margin: 0; color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.hw-boss-bar.hw-skill-bar { height: 8px; margin: 2px 0 6px; }
+.hw-boss-bar[hidden] { display: none; }
+.hw-boss-marks { margin: 0; padding: 0; list-style: none; font-size: var(--t-small); }
+.hw-boss-marks li { display: flex; flex-wrap: wrap; gap: 0 8px; padding: 2px 0; color: var(--ink-2); }
+.hw-boss-marks b { min-width: 96px; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
+.hw-boss-marks span { flex: 1; }
+.hw-boss-marks small { font-size: var(--t-micro); }
+.hw-boss-marks .is-ready, .hw-boss-marks .is-ready b { color: var(--ink); }
+.hw-boss-do { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.hw-boss-do:not(:has(button:not([hidden]))) { display: none; }
+.hw-boss-why { color: var(--ink-2); font-size: var(--t-micro); }
 .hw-hunts-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 298px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 10px; }
 /* The list: a steel panel of lines, one a ground; the picked one is lifted, outlined in gold, a gold bar at its left. */
 .hw-hunt-list { min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; background: var(--fill-1); border: 2px solid var(--steel-edge); }
@@ -622,7 +643,7 @@
 .hw-stance[hidden] { display: none; }
 .hw-stance > * { flex: 1 0 100%; order: 2; margin: 0; }
 .hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; order: 0; margin: 0; }
-.hw-stance-note, .hw-stance-depth, .hw-stance-gold { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-stance-note, .hw-stance-depth { font-size: var(--t-micro); color: var(--ink-2); }
 .hw-stance > :is(.hw-stance-note, .hw-stance-depth) { flex: 0 1 auto; }
 /* each Risk says what it does under its name, the picked one bright (company-pane.js) */
 /* ...with room to read (Tyler 2026-12-19: "three cramped stacked cells"): a line's air between the name and its two facts, and a wider press */
@@ -635,8 +656,10 @@
 .hw-plan-here:not([hidden]) { display: inline-flex; }
 .hw-plan-here small { font-size: var(--t-micro); font-weight: 400; color: var(--ink-2); }
 .hw-stance-note { margin-right: 16px; }
-.hw-hd-foot .hw-stance-gold { display: none; }
-.hw-stance-note:empty, .hw-stance-depth:empty, .hw-stance-gold:empty { display: none; }
+/* Enter alone (hunts.js), beside a press that brings the party: it takes the next hunt's place while that question stands, so Enter doesn't move */
+.hw-hd-foot .hw-hunt-alone { order: 3; margin-left: auto; }
+.hw-hd-foot:has(.hw-hunt-alone:not([hidden])) .hw-plan-here { display: none; }
+.hw-stance-note:empty, .hw-stance-depth:empty { display: none; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
 /* Go as: the setups as lines, chosen the way a ground is (lifted, outlined in gold, the gold bar): the weapon's own
@@ -1056,7 +1079,7 @@
   .hw-hunt-name, .hw-hunt-tally, .hw-hunt-traits, .hw-hunt-events { flex: 1 0 100%; }
   .hw-hunt-detail { display: none; }
   /* A ground's page has the sheet to itself: the list's notes wait on the list. */
-  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now { display: none; }
+  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }
   .hw-hunts.is-paged .hw-hunt-detail:not([hidden]) { display: flex; flex: 1 1 auto; }
   .hw-hd-page { padding: 8px 12px 10px; }
   /* THE PAGE GETS THE SHEET (phone panel v0.2.83: 104 px of a 1501 px page, about 14 swipes to the drops): no second frame
@@ -1150,6 +1173,8 @@
 .hw-party-class b { color: var(--ink); }
 /* the hero on screen, marked by its name's ink, never "(you)" (iron play-test P1-4) */
 .hw-seat.is-self .hw-seat-name { color: var(--gold-2); }
+.hw-party-class { margin: 4px 0 0; }
+.hw-party-coop[hidden] { display: none; }
 .hw-party-acts .hw-primary { margin-right: auto; }
 .hw-party-acts [hidden] { display: none; }
 /* Who to invite, under the Party window's tabs (party.js), on every tab. */
@@ -1237,6 +1262,22 @@
 .hw-alert:is([data-kind="fall"], [data-kind="death"]) { box-shadow: inset 4px 0 0 var(--red); }
 .hw-alert-glyph { display: grid; place-items: center; flex: none; color: var(--ink-2); }
 .hw-alert[data-kind="rare"] .hw-alert-glyph { color: var(--gold-2); }
+/* A Trait piece's line in its standing's color; a Very Rare's or a Signature's is a big moment: the piece in its frame, the whole plate in
+   that frame, its words in that ink. */
+.hw-alert[data-std] { --std-ink: var(--rar-rare); box-shadow: inset 4px 0 0 var(--std-ink); }
+.hw-alert[data-std="very_rare"] { --std-ink: var(--rar-epic); }
+.hw-alert[data-std="signature"] { --std-ink: var(--rar-unique); }
+.hw-alert[data-std] .hw-alert-glyph { color: var(--std-ink); }
+.hw-alert.is-big { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px 12px; padding: 8px 8px 8px 14px; border-width: var(--art-4); border-image: url('../../assets/ui/std-frame-very-rare.png') 4 / var(--art-4) stretch; }
+.hw-alert.is-big[data-std="signature"] { border-image-source: url('../../assets/ui/std-frame-signature.png'); }
+.hw-alert.is-big .hw-alert-glyph { grid-row: 1 / span 2; align-self: center; }
+.hw-alert.is-big .hh-icon { width: calc(2 * var(--icon-1)); height: calc(2 * var(--icon-1)); }
+.hw-alert.is-big .hw-alert-text { grid-column: 2 / -1; color: var(--std-ink); font-weight: 500; }
+.hw-alert.is-big :is(.hw-find-lead, .hw-find-name, .hw-find-traits, .hw-find-note:not(:empty)) { display: block; }
+.hw-find-name { font-family: var(--f-display); font-size: var(--t-lead); line-height: 1.2; color: var(--ink); }
+.hw-find-traits { color: var(--std-ink); }
+.hw-find-lead, .hw-find-note { font-size: var(--t-micro); }
+.hw-find-note { color: var(--ink-2); }
 .hw-alert-glyph .hs-glyph { width: 18px; height: 18px; }
 /* The words take the first row beside the glyph; the buttons sit under them, right-aligned. */
 .hw-alert-text { flex: 1 1 calc(100% - 34px); min-width: 0; margin: 0; }
@@ -1260,6 +1301,8 @@
   /* ONE CARD, SOLID (phone playtest 2026-10-31: two see-through alerts over a tip, none of them readable): the newest
      alert alone, on the coach card's own fill, and a count of what waits behind it; closing it shows the next. */
   .hw-alert { font-size: var(--t-micro); padding: 0 0 0 10px; background: var(--bg-2); }
+  .hw-alert.is-big { gap: 0 10px; padding: 4px 4px 4px 12px; }
+  .hw-alert.is-big .hh-icon { width: var(--icon-1); height: var(--icon-1); }
   .hw-alert-list > .hw-alert:not(:first-child) { display: none; }
   .hw-alerts-more:not(:empty) { display: block; }
   .hw-alert-do, .hw-alert-no, .hw-alert-share, .hw-alert-follow { min-height: 40px; }
@@ -1786,3 +1829,7 @@
 .hw-pips i.is-new { background: var(--gold-2); box-shadow: 0 0 0 2px var(--gold-bg), 0 0 8px var(--gold); }
 /* no room until carry.css comes */
 .hw-co { display: none; }
+/* A side's mark or a piece's icon (bits.js factionIconHtml: Hunts, Character, the join prompt): the 32 px pixel icon at the screen's one density, never smoothed. */
+.hw-fx-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: max(32px, var(--icon-1)); height: max(32px, var(--icon-1)); color: var(--ink-3); }
+.hw-fx-mark:empty { display: none; }
+.hw-fx-mark .hh-icon { width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; }

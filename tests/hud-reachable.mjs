@@ -639,11 +639,11 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const result = () => page.evaluate((w) => document.querySelector(w + ' .haway-rows')?.innerText || null, AWAY);
         if (!(await wait(page, (w) => !!document.querySelector(w + ' .haway-lead'), AWAY))) fails.push('HR-7 CONTROL: no away card came up');
         const first = await line(), was = await result();
-        if (!/stamina for another 7 h 43 min of hunting/.test(first || '')) fails.push('HR-7 CONTROL: the first line is ' + JSON.stringify(first));
+        if (!/stamina for another 7h 43m of hunting/.test(first || '')) fails.push('HR-7 CONTROL: the first line is ' + JSON.stringify(first));
         /* the next envelope's stamina replaces the number */
         s.env.stamina = Object.assign({}, s.env.stamina, { ms: 5 * HOURS });
         await pushEnvelope(page, s);
-        if (!(await wait(page, (w) => /stamina for another 5 h 0 min of hunting/.test(document.querySelector(w + ' .haway-next')?.innerText || ''), AWAY, 5000))) fails.push('HR-7 the card keeps the stamina it came up with: ' + JSON.stringify(await line()));
+        if (!(await wait(page, (w) => /stamina for another 5h 0m of hunting/.test(document.querySelector(w + ' .haway-next')?.innerText || ''), AWAY, 5000))) fails.push('HR-7 the card keeps the stamina it came up with: ' + JSON.stringify(await line()));
         if (await result() !== was) fails.push('HR-7 what happened while away changed: ' + JSON.stringify([was, await result()]));
         /* the hunt ends ten minutes into the visit (past the return's own settle, away-recap.js endedOnReturn): no line says it is still hunting; the summary is the notice now */
         s.env.hunt_server_now_ms += 10 * 60000;
@@ -666,10 +666,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       });
       const card = () => ended.page.evaluate(() => document.querySelector('[data-hs-win="away"] .haway')?.innerText || null);
       if (await wait(ended.page, () => /ran out of stamina/.test(document.querySelector('[data-hs-win="away"] .haway-lead')?.innerText || ''))) {
-        if (!/has stamina to hunt for 2 h 0 min/.test(await ended.page.evaluate(() => document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''))) fails.push('HR-7 the card does not say plainly that the hero can hunt now and for how long: ' + JSON.stringify(await card()));
+        if (!/has stamina to hunt for 2h 0m/.test(await ended.page.evaluate(() => document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''))) fails.push('HR-7 the card does not say plainly that the hero can hunt now and for how long: ' + JSON.stringify(await card()));
         ended.s.env.stamina = Object.assign({}, ended.s.env.stamina, { ms: 3 * HOURS });
         await pushEnvelope(ended.page, ended.s);
-        if (!(await wait(ended.page, () => /has stamina to hunt for 3 h 0 min/.test(document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''), null, 5000))) fails.push('HR-7 the card about an ended hunt keeps an old stamina: ' + JSON.stringify(await card()));
+        if (!(await wait(ended.page, () => /has stamina to hunt for 3h 0m/.test(document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''), null, 5000))) fails.push('HR-7 the card about an ended hunt keeps an old stamina: ' + JSON.stringify(await card()));
         /* HOWEVER TALL IT IS (a company's card, planted, its Details open), the centred card stays inside the screen, its one press and its OK in reach */
         await ended.page.evaluate(() => { const d = document.querySelector('[data-hs-win="away"] .haway-each'); d.open = true; document.querySelector('[data-hs-win="away"] .haway-hero').style.minHeight = '900px'; });
         await ended.page.setViewportSize({ width: 1440, height: 901 });
@@ -798,7 +798,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             goldPress: gold.map((x) => x.getAttribute('data-hs-act') + ':' + x.textContent), lines: document.querySelectorAll('.hw-alert').length,
             summary: !!document.querySelector('[data-hs-win="hunt-summary"]') };
         }, AWAY);
-        if (seen.gone !== 'Away 2 h 0 min' || seen.heroes !== 1) fails.push('HR-12 ' + at + ': the card reads ' + JSON.stringify(seen));
+        if (seen.gone !== 'Away 2h 0m' || seen.heroes !== 1) fails.push('HR-12 ' + at + ': the card reads ' + JSON.stringify(seen));
         if (!/^Reached Level \d+/.test(seen.level) || !/ran out of stamina\.$/.test(seen.lead)) fails.push('HR-12 ' + at + ': the row is not the two stamps\' difference, or what ended does not lead: ' + JSON.stringify([seen.lead, seen.level]));
         if (!seen.whole) fails.push('HR-12 ' + at + ': the rows are cut as the card opens');
         if (!seen.centred) fails.push('HR-12 ' + at + ': the card is not the centred one');
@@ -1025,7 +1025,7 @@ const MUTANTS = [
   ["the coach's strip lies on the Party panel (HR-17)", 'src/shell/hud-room.js', 'Math.max(hb.left, ...under, ...inRow', 'Math.max(hb.left, ...inRow'],
   ['a waiting coach card stands as a sliver beside a sized Chat (HR-17)', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-tight.is-coach-out > .hs-pointer { display: none; }', '.hs-widget.is-hunt-topbar.is-coach-out > .hs-pointer { display: none; }'],
   ['Chat keeps its width on a narrow World (HR-19)', 'src/data/shell-windows.js', 'typing: true, share: 0.281, ironBox', 'typing: true, ironBox'],
-  ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', ': homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts));', ': hudInsetOf(widgets, box);'],
+  ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', ': homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud);', ': hudInsetOf(widgets, box);'],
   ['the camera hears no keep from a phone\'s sheet (HR-20)', 'src/shell/shell.js', '? sheetKeep(hudInsetOf(widgets, box), layer, b.width) :', '? hudInsetOf(widgets, box) :'],
   ['a sheet on the right keeps the hero clear of the left (HR-20)', 'src/shell/hud-room.js', 'if (w.offsetLeft + w.offsetWidth / 2 < width / 2)', 'if (w.offsetLeft + w.offsetWidth / 2 > width / 2)'],
   ['a sheet beside the Party panel drops its keep (HR-20)', 'src/world/core/camera.js', 'if (u - ea - eb <= 0) ea = eb = 0;', 'if (u - ea - eb < 2 * m) ea = eb = 0;'],
@@ -1037,11 +1037,11 @@ const MUTANTS = [
   ['a panel gets no room above the bar (HR-1)', 'src/shell/hud-room.js', 'take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, bars, height, gap));', ''],
   ['the Party panel ignores its room (HR-1)', 'src/styles/hunt.css', '.hp-party { width: 250px; max-height: var(--hs-room, none); }', '.hp-party { width: 250px; }'],
   ['the Party panel does not scroll (HR-2)', 'src/styles/hunt.css', '.hp-party .hh-panel-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }', '.hp-party .hh-panel-body { min-height: 0; overflow: hidden; }'],
-  ['the room is measured from where a slid bar is (HR-3)', 'src/shell/hud-room.js', 'const bars = phone ? els.filter(isBar).map(rel) : barsAtHome().concat(holdFolds(rel));', 'const bars = [];'],
+  ['the room is measured from where a slid bar is (HR-3)', 'src/shell/hud-room.js', 'const bars = phone ? els.filter(isBar).map(rel) : barsAtHome().concat(holdFolds(rel), dockFloor(rel));', 'const bars = [];'],
   ['Chat at home lies over a panel the player moved (HR-4)', 'src/shell/shell.js', '|| hud.isMoved(id) ||', '||'],
   ['a moved panel lies behind the bar (HR-4)', 'src/shell/hud-room.js', 'if (top !== Math.round(q.top)) e.style.top = top', 'if (false) e.style.top = top'],
   ['a docked window keeps its slot off a smaller window (HR-5)', 'src/shell/window-manager.js', 'return Math.max(DOCK_EDGE, Math.min(r, world().width - width(id) - DOCK_EDGE));', 'return r;'],
-  ['a float keeps its place off a smaller window (HR-5)', 'src/shell/window-manager.js', 'return { x: Math.max(0, Math.min(w.width - width(id), f.x)), y: Math.max(0, Math.min(w.height - 48, f.y)) };', 'return { x: f.x, y: f.y };'],
+  ['a float keeps its place off a smaller window (HR-5)', 'src/shell/window-manager.js', 'return { x: Math.max(0, Math.min(w.width - width(id), f.x)), y: topOf(f.y) };', 'return { x: f.x, y: f.y };'],
   ['a Chat with no room is a sliver (HR-5)', 'src/shell/shell.js', "Math.max(at.max, minH) + 'px'", "at.max + 'px'"],
   ['a browser resize does not repaint the windows (HR-5)', 'src/shell/shell.js', 'function onResize() { paintWindows(); paintWidgets(); }', 'function onResize() { paintWidgets(); }'],
   ['the alerts stay in the left column over Chat and the party (HR-6)', 'src/shell/hud-room.js', "if (at) { alerts.style.left = at.left + 'px'; alerts.style.top = at.top + 'px'; }", ''],

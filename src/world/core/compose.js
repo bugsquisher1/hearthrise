@@ -425,7 +425,7 @@ function standingOf(map, book, tables, T) {
 /**
  * @param {object} map       compileMap() output
  * @param {object} book      createBook()
- * @param {{hero: {x:number,y:number}|null, name?: string, title?: string|null, roofAlpha?: object, t?: number,
+ * @param {{hero: {x:number,y:number}|null, name?: string, title?: string|null, roofAlpha?: object, seeThrough?: Record<string, number>|null, t?: number,
  *          units?: object[], props?: object[], bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
  *          stillIdle?: boolean, ambientHide?: Object<string, boolean>|null, bumpSeed?: number, marks?: {kind: string, tiles?: number[][], x?: number, y?: number, fill: number, alpha: number}[],
  *          lifeTint?: object|null, ambientPlay?: Object<string, {anim: string, age: number}>|null}} state
@@ -531,14 +531,16 @@ export function composeFrame(map, book, state, view, tables, T) {
     /* state.objectSwap draws another sprite in a placed object's place ({ havora_weighhouse_staked: 'havora_weighhouse_framed' }: a Town Works stage, src/world/town-works.js).
        The tiles it blocks are the object's own, and a sprite swapped in shares its frame and anchor (tests/town-works.mjs), so the box above still holds. */
     const swap = state.objectSwap && state.objectSwap[o.id];
+    /* state.seeThrough: what stands in front of the viewed hero, by its place in map.objects (core/see-through.js) */
+    const alpha = state.seeThrough ? state.seeThrough[i] : undefined;
     /* townsfolk breathe and fires flicker through place() as an idle unit does, on the state's clock, so the Idle animations switch holds them too */
     /* ...and a keeper looks about her (core/ambient.js glanceOf: Tamsin to her board and back, the smith to his forge) */
-    if (!swap && standing.folk[i]) place(o.id, o.x, o.y, { fp: [o.fw, o.fh], anim: 'idle', dir: glanceOf(o.id, o.x, o.y, state.t || 0), i: clipFrame(book, o.id, 'idle', 's', state.t || 0) });
+    if (!swap && standing.folk[i]) place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: glanceOf(o.id, o.x, o.y, state.t || 0), i: clipFrame(book, o.id, 'idle', 's', state.t || 0) });
     else {
       /* ...and cloth moves on the breeze: a banner or an awning drawn as its twin (core/ambient.js swayOf), an idle the switch holds */
       const sway = !swap && swayOf(book, o.id, o.x, o.y, state.t || 0);
-      if (sway) place(sway.id, o.x, o.y, { fp: [o.fw, o.fh], anim: 'idle', dir: 's', i: sway.i });
-      else place(swap || o.id, o.x, o.y, { fp: [o.fw, o.fh] });
+      if (sway) place(sway.id, o.x, o.y, { alpha, fp: [o.fw, o.fh], anim: 'idle', dir: 's', i: sway.i });
+      else place(swap || o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh] });
     }
   }
 
@@ -583,7 +585,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     }
     if (u.grey) d.grey = Math.max(0, Math.min(1, u.grey));
     /* its colors, dye indices the server sent ("head.body.legs.feet"; the backend draws them, hero-dye.js). The hero you play is first in line for a sheet.
-       A faction look at the creation defaults draws as drawn, in its side's colors (data/outfits.js lookDyeKey). */
+       A look still on the creation defaults may wear its own colors (data/outfits.js lookDyeKey). */
     const dye = u.dye ? lookDyeKey(u.id, u.dye) : null;
     if (dye) Object.assign(d, { dye, dyeOwn: isHero });
     /* its pour (src/world/pour.js: the Burning Tower's fire), baked once a kind by the backend (monster-pour.js) */
@@ -690,7 +692,7 @@ export function composeFrame(map, book, state, view, tables, T) {
      `lift` x the art height of sprite `on` (a flier's hover added) above the tile's foot row;
      a one-shot past its last frame is not drawn. A still (a sprite with only an `idle` frame: a fuel
      chunk thrown into the Great Hearth) is drawn as itself, wherever its x and y put it. */
-  const chips = [];
+  const chips = [], drops = [];
   for (const e of state.fx || []) {
     /* A BLOW'S CHIPS (hunt-vfx.js IMPACT_CHIPS): single palette pixels thrown out from the chest, falling, each on its own hashed line */
     if (e.chip) {
@@ -702,6 +704,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       }
       continue;
     }
+    if (e.drop) { drops.push({ item: e.drop, rare: e.rare, x: (e.x + 0.5) * T, y: (e.y + 1) * T - 2, up: e.up, alpha: e.alpha, turn: e.rare ? e.turn : 0, beam: e.beam || 0 }); continue; }   // an item on the ground (hunt-view/loot-fall.js)
     const s = book.sprite(e.id);
     const anim = s.anims && s.anims.play ? 'play' : s.anims && s.anims.idle && !s.anims.idle.fps ? 'idle' : null;
     const clip = anim && s.anims[anim];
@@ -724,7 +727,7 @@ export function composeFrame(map, book, state, view, tables, T) {
   }
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
   return { heroBuilding: heroId, decals, shadows, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, vignette: map.outdoor, points },
-    plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
+    plates, bars, floats, target, aims, chips, drops, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true }) : null };
 }
 

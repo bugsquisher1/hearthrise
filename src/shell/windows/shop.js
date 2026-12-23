@@ -51,7 +51,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { kindOf, sellPlan, saleTerms, lootSale, lootKept, sellQty, upgradeNeeds, saleMoved } from '../bag-model.js';
 import { spareOf as spareGear } from '../loot-for.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
-import { toolEffect, rareSaleWords } from '../item-lore.js';
+import { toolEffect, perkNames, rareSaleWords } from '../item-lore.js';
 import { runIntent, offerNeedWords, storeWords, sayOff } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
@@ -206,13 +206,13 @@ function patchBuy(root, st, ctx) {
         const n = st.sc.qty[o.offer] || 1;
         /* Held shut by the server (its `needs`) or short of the server's gold: Buy is off and the row says why (say-why, buyFacts). */
         const { need, short, why } = buyFacts(o, n, st.gold);
-        /* A tool says what it buys (panel 2026-11-01: the Shop listed them with no benefit). */
-        const does = toolEffect(o.item);
+        /* A tool says what it buys (panel 2026-11-01: the Shop listed them with no benefit), a ring or earrings with a perk names it. */
+        const does = toolEffect(o.item) || perkNames(o.item);
         /* "0 in the bag" is said only when it is not 0 (first-30 play 2026-11-12: it wrapped every new hero's row to three lines) */
         const held = st.qty.get(o.item) || 0;
         /* what this hero cannot wear yet, on the row: buying it is still allowed */
         const mine = rowNeed(st.cs, o.item);
-        text(li.querySelector('small'), t('town.each', { price: gold(o.price), whole: held ? t('town.in_the_bag', { held: whole(held) }) : '', does: does ? t('town.in_bag', { does }) : '', need: need ? ', ' + need : '', mine: !need && mine ? ', ' + mine : '', gold: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
+        text(li.querySelector('small'), t('town.each', { price: gold(o.price), whole: held ? t('town.in_the_bag', { held: whole(held) }) : '', does: does ? ', ' + does : '', need: need ? ', ' + need : '', mine: !need && mine ? ', ' + mine : '', gold: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
         prop(li.querySelector('select'), 'value', String(n));
         const b = li.querySelector('[data-hs-act="buy"]');
         text(b, t('town.buy_for_2', { n, price: gold(o.price * n) }));
@@ -356,12 +356,15 @@ renderShop.patch = function patchShop(body, ctx) {
   const items = bagOf(cs) || [];
   const st = { cs, sc: scratchOf(cs), shop: shopOf(cs), rules: rulesOf(cs), items, gold: goldOf(cs), qty: new Map(items.map((r) => [r.id, r.qty])) };
   /* a press that asked for a tab (R: Services; the coach's next step) shows it */
-  const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('shop') : null;
+  const wish = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('shop') : null, [want, kind] = wish ? wish.split(':') : [null];   // 'buy:seed': that shelf alone (?ui=iron)
   if (want && TABS.some(([id]) => id === want) && want !== st.sc.tab) { st.sc.tab = want; leaveAsks('shop'); st.sc.msg = ''; st.sc.msgAt = null; st.sc.wear = false; }
   const root = body.querySelector('.hw-shop');
   if (root.classList.contains('is-iron')) {
+    /* Services has a key of its own (R): the Shop's key opens the Shop's own shelves after it */
+    if (!want && !root.hasAttribute('data-opened') && st.sc.tab === 'services') st.sc.tab = 'buy';
+    attr(root, 'data-opened', '');
     if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('shop')); return; }
-    IRON.body.patchIron(root, ctx, st, !!want);
+    IRON.body.patchIron(root, ctx, st, want ? kind || 'all' : null);
     return;
   }
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === st.sc.tab));

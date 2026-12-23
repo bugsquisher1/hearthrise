@@ -143,6 +143,9 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   for (const r of STARTER_PICKS) if (!how.includes('data-hero-set="' + r.set + '"') || !how.includes(r.name)) out.push(`H-C4 the creation step leaves out ${r.name}`);
   /* QA pass 6: each way's button carries its own accessible name (its weapon) */
   for (const r of STARTER_PICKS) if (!new RegExp('data-hero-set="' + r.set + '"[^>]*aria-label="' + r.name + '[^"]*"').test(how)) out.push(`H-C4 the ${r.name} button has no accessible name`);
+  /* 2026-12-22: three of seven new players pressed the class pictures, which stood apart from the cards and did nothing. Each picture is inside its way's button. */
+  for (const r of STARTER_PICKS) if (!new RegExp('<button[^>]*data-hero-set="' + r.set + '"[^>]*>(?:(?!</button>).)*data-hero-outfit="' + outfitFor(r.set) + '"').test(how)) out.push(`H-C4 pressing the ${r.name} picture picks nothing: it is not in its card`);
+  if (/data-hero-outfit/.test(how.replace(/<button[^>]*data-hero-set.*?<\/button>/g, ''))) out.push('H-C4 a class picture stands outside the cards, where a press does nothing');
   if (/aria-pressed="true"/.test(how)) out.push('H-C4 a way to fight is picked for the player before they pick');
   if (!/data-hero-set="club"[^>]*>.*?Recommended/.test(how)) out.push('H-C4 the Club does not carry the Recommended mark');
   /* QA pass 8: the Staff card said a bare "Uses runes" beside "Uses mana and drinks"; it names what the rune is for, like the wand's */
@@ -170,8 +173,8 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   if (usesSaid.some((u) => /food/i.test(u))) out.push('H-C8 a card says it uses food, which every hero does: ' + JSON.stringify(usesSaid));
   /* H-C7 (audit 2026-11-29 R-20): before a pick no outfit is named (it read "Starting outfit: Plate Harness" over every weapon); a pick names
      its own; every color region's legend says what it dyes on the outfit shown. ONE RULE FOR EVERY PICKER (QA pass 16 A: "Legs: Pants (hidden)"
-     offered a color the hero did not show): a region is offered only where the outfit shown dyes it, as on the Outfit tab, and an outfit that
-     dyes nothing (the Staff's Grove Robe) says so in its own words */
+     offered a color the hero did not show): a region is offered only where the outfit shown dyes it, as on the Outfit tab, and every
+     way to fight starts in an outfit that takes colors */
   /* H-C11 (designer re-read 2026-12-11): before a pick the preview is a blank figure with its weapon cut away, never the knight's sword and shield */
   const blank = previewLook(null), picked = previewLook('tank');
   if (!blank.blank || blank.sprite === OUTFITS[START_OUTFIT] || blank.sprite !== OUTFITS[BLANK_OUTFIT] || BLANK_CUT !== 'hunt-weapons')
@@ -182,6 +185,7 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   for (const set of [null, 'tank', 'healer', 'club', 'ranger', 'mage', 'dual_axes']) {
     const row = set ? OUTFIT_ROWS[outfitFor(set)] : { regions: [] };   // H-C11: the blank figure before a pick dyes nothing, so offers nothing
     const offered = BASE_REGIONS.filter((g) => shown(g, set));
+    if (set && !offered.length) out.push('H-C7 ' + set + ' offers no color at all');
     if (offered.join() !== BASE_REGIONS.filter((g) => row.regions.includes(g)).join()) out.push('H-C7 ' + (set || 'no pick') + ' offers colors for ' + offered.join(', ') + ', its outfit dyes ' + row.regions.join(', '));
     const html = howHtmlOf(set);
     for (const g of BASE_REGIONS) {
@@ -190,7 +194,7 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
     }
     if (/\(hidden\)/.test(html)) out.push('H-C7 a legend still says (hidden): ' + (set || 'no pick'));
   }
-  if (!noColors('healer') || noColors('tank') || !/weapon/i.test(noColors(null))) out.push('H-C7 the no-colors line reads ' + JSON.stringify([noColors('healer'), noColors('tank'), noColors(null)]));
+  if (noColors('healer') || noColors('tank') || !/weapon/i.test(noColors(null))) out.push('H-C7 the no-colors line reads ' + JSON.stringify([noColors('healer'), noColors('tank'), noColors(null)]));
   if (region('head', 'tank') !== 'Head: Plume' || region('body', 'tank') !== 'Body: Waist cloth') out.push('H-C7 the plate legends read ' + region('head', 'tank') + ' / ' + region('body', 'tank'));
   /* H-C8 (playtest 2026-12-01): every legend names its piece, before a pick too (it read "Legs: other outfits") */
   for (const set of [null, 'tank', 'healer', 'club']) for (const g of BASE_REGIONS) {
@@ -317,6 +321,7 @@ const DATA_MUTANTS = {
   styles_read_as_a_menu: { why: 'the rule rows say there is nothing to pick again (M-02)', run: () => checkClient({ howHtml: () => howYouFightHtml().replace('<dd>None</dd>', '<dd>None, nothing to pick</dd>') }) },
   pick_line_kept: { why: 'a pick leaves the pick-first line up', run: () => checkClient({ afterPick: (l) => l }) },
   style_row_dropped: { why: 'the Staff (Healer) card leaves the pick', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/<button[^>]*data-hero-set="healer"[^>]*>.*?<\/button>/, '') }) },
+  picture_out_of_its_card: { why: 'the class pictures stand apart from the cards again (three of seven new players pressed them)', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/(<button[^>]*data-hero-set="ranger"[^>]*>)(<span class="hero-way-look".*?<\/canvas><\/span>)/, '$2$1') }) },
   way_picked_for_the_player: { why: 'a way is picked before the player picks (GR-24)', run: () => checkClient({ howHtml: () => howYouFightHtml('club') }) },
   /* N8 (QA audit 2026-11-18) */
   slots_run_on: { why: 'the step types a slot count of its own at the end of the lead', run: () => checkClient({ howHtml: () => howYouFightHtml().replace('in town</dd>', 'in town. Hero slots: 4, all 4 play at once</dd>') }) },

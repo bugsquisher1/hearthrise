@@ -18,7 +18,7 @@ import { PLAN_KEY } from '../../../session/talent-sections.js';
 import { resetTalents, saveBuild, setTalentAuto, spendPlan } from '../../../session/talent-intents.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { IK } from '../../../render/iron-kit.js';
-import { gold, localWhen, whole } from '../../../render/format.js';
+import { dayLeft, gold, whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import '../../../data/text/late/roads.js';
 import '../../../data/text/late/talents.js';
@@ -33,8 +33,6 @@ export const autoOn = (v) => !!v.tl.auto && v.tl.auto !== 'route';
 /** Does it spend them on the saved build? */
 const follows = (v) => v.tl.auto === 'route';
 
-/* resets are counted by the server's day (UTC) */
-const dayEnds = (now) => { const d = new Date(now); d.setUTCHours(24, 0, 0, 0); return localWhen(d.getTime(), d.getTime()); };
 const quoteOf = (v) => (v.tl.spent > 0 ? v.tl.reset : null);
 /* the next one's price: the first paid one after a free one, else double (core/wage.js) */
 const nextPrice = (v, q) => (q.price ? Math.ceil((q.price * TALENT_RESET.growthNum) / TALENT_RESET.growthDen) : resetPrice(v.level, 0));
@@ -49,26 +47,26 @@ function priceWords(v) {
 const draftFrom = (v, saved) => { const d = draftOf(v.nodes, saved || {}); return saved && saved.order ? { ...d, order: saved.order } : d; };
 
 export function footHtml(v, sc, now, book) {
-  const says = '<p class="it-says" role="status" aria-live="polite">' + esc(sc.msg) + '</p>';
+  const says = '<p class="itl-says" role="status" aria-live="polite">' + esc(sc.msg) + '</p>';
   if (v.plan) {
     const n = planLeft(v.nodes, v.plan);
-    return '<b class="it-planning">' + esc(t('roads.planner')) + '</b>' + IK.vdiv() + '<span class="it-key"><i class="is-learned"></i>' + esc(t('roads.learned_n')) + ' <b>' + whole(v.spent) + '</b></span><span class="it-key"><i class="is-planned"></i>' + esc(t('roads.plan_n')) + ' <b>' + whole(n) + '</b></span>'
-      + IK.vdiv() + '<span class="it-key">' + esc(t('roads.required_level')) + ' <b>' + whole(levelNeeded(v.plan)) + '</b></span>' + says
-      + IK.btn(t('roads.clear'), { act: 'it-clear', off: !n || sc.pending }) + IK.btn(t('roads.cancel'), { act: 'it-unplan' }) + IK.btn(t('roads.save_build'), { act: 'it-save', sel: n > 0, off: !n || sc.pending });
+    return '<b class="itl-planning">' + esc(t('roads.planner')) + '</b>' + IK.vdiv() + '<span class="itl-key"><i class="is-learned"></i>' + esc(t('roads.learned_n')) + ' <b>' + whole(v.spent) + '</b></span><span class="itl-key"><i class="is-planned"></i>' + esc(t('roads.plan_n')) + ' <b>' + whole(n) + '</b></span>'
+      + IK.vdiv() + '<span class="itl-key">' + esc(t('roads.required_level')) + ' <b>' + whole(levelNeeded(v.plan)) + '</b></span>' + says
+      + IK.btn(t('roads.clear'), { act: 'itl-clear', off: !n || sc.pending }) + IK.btn(t('roads.cancel'), { act: 'itl-unplan' }) + IK.btn(t('roads.save_build'), { act: 'itl-save', sel: n > 0, off: !n || sc.pending });
   }
   const on = autoOn(v), price = priceWords(v), q = quoteOf(v), paid = v.level >= TALENT_RESET.freeUntilLevel;
   const rows = paid && q ? [[t('roads.next_reset'), gold(nextPrice(v, q))], [t('roads.premium'), t('roads.premium_free')]] : [];
-  const tip = book.add('price', { name: t('roads.reset_cost'), sub: q && q.price ? gold(q.price) : t('roads.free'), lines: [t('roads.price_tip', { level: TALENT_RESET.freeUntilLevel, time: dayEnds(now) })], rows })['data-ic-tip'];
+  const tip = book.add('price', { name: t('roads.reset_cost'), sub: q && q.price ? gold(q.price) : t('roads.free'), lines: [t('roads.price_tip', { level: TALENT_RESET.freeUntilLevel, time: dayLeft(now) })], rows })['data-ic-tip'];
   const autoTip = book.add('auto', { name: t('roads.auto'), sub: t(on ? 'roads.on' : 'roads.off'), lines: [t('roads.auto_tip')], rows: v.left > 0 && !on ? [[t('roads.points_available'), whole(v.left)]] : [] })['data-ic-tip'];
-  const pop = (id, label, off = false) => IK.btn(label, { act: 'it-pop', sel: sc.pop === id, off, attrs: { 'data-pop': id, 'aria-expanded': String(sc.pop === id) } });
-  return '<button type="button" class="it-auto" role="switch" data-hs-act="it-auto" aria-checked="' + on + '" data-ic-tip="' + autoTip + '"' + (sc.pending ? ' disabled' : '') + '><i aria-hidden="true"></i>' + esc(t('roads.auto')) + ' <b>' + esc(t(on ? 'roads.on' : 'roads.off')) + '</b></button>' + IK.vdiv()
-    + pop('reset', t('roads.reset'), !q || sc.pending) + (price ? '<span class="it-price' + (q && q.price ? ' is-gold' : '') + '" data-ic-tip="' + tip + '">' + esc(price) + '</span>' : '') + says
-    + pop('saved', t('roads.saved')) + pop('share', t('roads.share')) + IK.btn(t('roads.planner'), { act: 'it-planner' });
+  const pop = (id, label, off = false) => IK.btn(label, { act: 'itl-pop', sel: sc.pop === id, off, attrs: { 'data-pop': id, 'aria-expanded': String(sc.pop === id) } });
+  return '<button type="button" class="itl-auto" role="switch" data-hs-act="itl-auto" aria-checked="' + on + '" data-ic-tip="' + autoTip + '"' + (sc.pending ? ' disabled' : '') + '><i aria-hidden="true"></i>' + esc(t('roads.auto')) + ' <b>' + esc(t(on ? 'roads.on' : 'roads.off')) + '</b></button>' + IK.vdiv()
+    + pop('reset', t('roads.reset'), !q || sc.pending) + (price ? '<span class="itl-price' + (q && q.price ? ' is-gold' : '') + '" data-ic-tip="' + tip + '">' + esc(price) + '</span>' : '') + says
+    + pop('saved', t('roads.saved')) + pop('share', t('roads.share')) + IK.btn(t('roads.planner'), { act: 'itl-planner' });
 }
 
 /* ── THE PANELS ──────────────────────────────────────────────────────── */
-const box = (title, inner, acts) => '<div class="ik-panel it-pop" role="dialog" aria-label="' + esc(title) + '"><h3>' + esc(title) + '</h3>' + inner + (acts ? '<div class="it-act">' + acts + '</div>' : '') + '</div>';
-const counted = (words, n) => '<p class="it-fx">' + esc(words).replace(whole(n), '<b>$&</b>') + '</p>';
+const box = (title, inner, acts) => '<div class="ik-panel itl-pop" role="dialog" aria-label="' + esc(title) + '"><h3>' + esc(title) + '</h3>' + inner + (acts ? '<div class="itl-act">' + acts + '</div>' : '') + '</div>';
+const counted = (words, n) => '<p class="itl-fx">' + esc(words).replace(whole(n), '<b>$&</b>') + '</p>';
 
 function resetPanel(v, now) {
   const q = quoteOf(v);
@@ -76,28 +74,28 @@ function resetPanel(v, now) {
   const purse = goldOf(v.cs), left = purse === null ? null : purse - q.price, free = v.level < TALENT_RESET.freeUntilLevel;
   const rows = IK.row(t('roads.reset_cost'), q.price ? gold(q.price) : t('roads.free'), { tone: q.price ? 'gold' : '' })
     + (left === null || !q.price ? '' : left < 0 ? IK.row(t('roads.gold_needed'), gold(-left), { tone: 'loss' }) : IK.row(t('roads.gold_left'), gold(left)))
-    + (free ? IK.row(t('roads.free_resets'), t('roads.until_level', { level: TALENT_RESET.freeUntilLevel })) : IK.row(t('roads.next_reset'), gold(nextPrice(v, q))) + IK.row(t('roads.price_back'), dayEnds(now)));
+    + (free ? IK.row(t('roads.free_resets'), t('roads.until_level', { level: TALENT_RESET.freeUntilLevel })) : IK.row(t('roads.next_reset'), gold(nextPrice(v, q))) + IK.row(t('roads.price_back'), dayLeft(now)));
   const short = left !== null && left < 0;
-  return box(t('roads.reset'), counted(t('roads.refunded', { count: v.tl.spent }), v.tl.spent) + rows, IK.btn(t('roads.cancel'), { act: 'it-pop', attrs: { 'data-pop': '' } }) + IK.btn(t('roads.confirm_reset'), { act: 'it-reset', primary: !short, off: short }));
+  return box(t('roads.reset'), counted(t('roads.refunded', { count: v.tl.spent }), v.tl.spent) + rows, IK.btn(t('roads.cancel'), { act: 'itl-pop', attrs: { 'data-pop': '' } }) + IK.btn(t('roads.confirm_reset'), { act: 'itl-reset', primary: !short, off: short }));
 }
 function autoPanel(v) {
   const next = upcoming(v, 1)[0];
   return box(t('roads.auto_ask'), counted(t('roads.auto_says', { count: v.left }), v.left) + (next ? IK.row(t('roads.next_talent'), nameOf(NODE_INDEX[next.id], next.pick)) : '') + IK.row(t('roads.vows'), t('roads.by_hand')),
-    IK.btn(t('roads.cancel'), { act: 'it-pop', attrs: { 'data-pop': '' } }) + IK.btn(t('roads.turn_on'), { act: 'it-auto-on', primary: true }));
+    IK.btn(t('roads.cancel'), { act: 'itl-pop', attrs: { 'data-pop': '' } }) + IK.btn(t('roads.turn_on'), { act: 'itl-auto-on', primary: true }));
 }
 function savedPanel(v, sc) {
-  if (!v.saved) return box(t('roads.saved'), '<p class="it-none">' + esc(t('roads.saved_none')) + '</p>', '');
+  if (!v.saved) return box(t('roads.saved'), '<p class="itl-none">' + esc(t('roads.saved_none')) + '</p>', '');
   const n = Object.keys(normalize(v.saved)).length, need = planLeft(v.nodes, v.saved), on = follows(v);
   return box(t('roads.saved'), IK.row(t('roads.saved_build'), t('roads.talents_n', { count: n })) + IK.row(t('roads.points_needed'), whole(need)) + IK.row(t('roads.required_level'), whole(levelNeeded(draftOf(v.nodes, v.saved))))
-    + '<button type="button" class="it-auto" role="switch" data-hs-act="it-follow" aria-checked="' + on + '" title="' + esc(t('roads.auto_build_tip')) + '"' + (sc.pending ? ' disabled' : '') + '><i aria-hidden="true"></i>' + esc(t('roads.auto_build')) + ' <b>' + esc(t(on ? 'roads.on' : 'roads.off')) + '</b></button>',
-  IK.btn(t('roads.delete_build'), { act: 'it-delete', off: sc.pending }) + IK.btn(t('roads.edit_build'), { act: 'it-planner' }) + IK.btn(t('roads.use_build'), { act: 'it-use', primary: need > 0 && v.left > 0 && !sc.pending, off: !(need > 0 && v.left > 0) || sc.pending }));
+    + '<button type="button" class="itl-auto" role="switch" data-hs-act="itl-follow" aria-checked="' + on + '" title="' + esc(t('roads.auto_build_tip')) + '"' + (sc.pending ? ' disabled' : '') + '><i aria-hidden="true"></i>' + esc(t('roads.auto_build')) + ' <b>' + esc(t(on ? 'roads.on' : 'roads.off')) + '</b></button>',
+  IK.btn(t('roads.delete_build'), { act: 'itl-delete', off: sc.pending }) + IK.btn(t('roads.edit_build'), { act: 'itl-planner' }) + IK.btn(t('roads.use_build'), { act: 'itl-use', primary: need > 0 && v.left > 0 && !sc.pending, off: !(need > 0 && v.left > 0) || sc.pending }));
 }
 /** The build the code names: what is learned, else the saved one. */
 export const codeOf = (v) => encodePlanCode({ nodes: Object.keys(v.nodes).length ? v.nodes : v.saved || {} });
 function sharePanel(v, sc) {
   const code = codeOf(v);
-  return box(t('roads.share'), IK.sec(t('roads.code')) + (code ? '<div class="it-code"><input type="text" readonly value="' + esc(code) + '" aria-label="' + esc(t('roads.code')) + '">' + IK.btn(t('roads.copy'), { act: 'it-copy' }) + '</div>' : '<p class="it-none">' + esc(t('roads.no_learned')) + '</p>')
-    + '<div class="it-code">' + IK.search({ placeholder: t('roads.paste'), label: t('roads.paste'), cls: 'it-paste' }) + IK.btn(t('roads.load'), { act: 'it-load' }) + '</div>' + (sc.codeSays ? '<p class="it-fx' + (sc.codeBad ? ' is-late' : '') + '" role="status">' + esc(sc.codeSays) + '</p>' : ''), '');
+  return box(t('roads.share'), IK.sec(t('roads.code')) + (code ? '<div class="itl-code"><input type="text" readonly value="' + esc(code) + '" aria-label="' + esc(t('roads.code')) + '">' + IK.btn(t('roads.copy'), { act: 'itl-copy' }) + '</div>' : '<p class="itl-none">' + esc(t('roads.no_learned')) + '</p>')
+    + '<div class="itl-code">' + IK.search({ placeholder: t('roads.paste'), label: t('roads.paste'), cls: 'itl-paste' }) + IK.btn(t('roads.load'), { act: 'itl-load' }) + '</div>' + (sc.codeSays ? '<p class="itl-fx' + (sc.codeBad ? ' is-late' : '') + '" role="status">' + esc(sc.codeSays) + '</p>' : ''), '');
 }
 export function panelHtml(v, sc, now) {
   if (v.plan) return '';
@@ -137,16 +135,16 @@ export function actPanels(ctx, sc, action, el, root, repaint, v) {
   const cs = ctx.character, who = ctx.account;
   const run = (send, busy, done) => runIntent(sc, repaint, send, busy, done, cs), shut = () => { sc.pop = null; sc.codeSays = ''; };
   switch (action) {
-    case 'it-pop': { const id = el.getAttribute('data-pop'); const was = sc.pop; shut(); sc.pop = id && id !== was ? id : null; repaint(); return true; }
-    case 'it-auto':
+    case 'itl-pop': { const id = el.getAttribute('data-pop'); const was = sc.pop; shut(); sc.pop = id && id !== was ? id : null; repaint(); return true; }
+    case 'itl-auto':
       if (!autoOn(v) && v.left > 0) { shut(); sc.pop = 'auto'; repaint(); return true; }
       shut();
       /* off is "chosen by hand": the saved build alone may still be followed, as the server names it */
       run(() => setTalentAuto(who, cs, autoOn(v) ? null : PATH), t('talents.spending'), spent);
       return true;
-    case 'it-auto-on': shut(); run(() => setTalentAuto(who, cs, PATH), t('talents.spending'), spent); return true;
-    case 'it-follow': run(() => setTalentAuto(who, cs, follows(v) ? null : 'route'), t('talents.spending'), spent); return true;
-    case 'it-reset': {
+    case 'itl-auto-on': shut(); run(() => setTalentAuto(who, cs, PATH), t('talents.spending'), spent); return true;
+    case 'itl-follow': run(() => setTalentAuto(who, cs, follows(v) ? null : 'route'), t('talents.spending'), spent); return true;
+    case 'itl-reset': {
       const q = quoteOf(v);
       if (!q) return true;
       shut();
@@ -157,19 +155,19 @@ export function actPanels(ctx, sc, action, el, root, repaint, v) {
       }, t('talents.resetting'), () => { sc.sel = null; sc.pick = null; return ''; });
       return true;
     }
-    case 'it-planner': shut(); sc.plan = draftFrom(v, v.saved); sc.planWhy = ''; sc.far = false; sc.msg = ''; repaint(); return true;
-    case 'it-unplan': sc.plan = null; sc.planWhy = ''; repaint(); return true;
-    case 'it-clear': sc.plan = draftFrom(v, null); sc.planWhy = ''; repaint(); return true;
-    case 'it-save': { const plan = sc.plan; run(() => saveBuild(who, cs, PLAN_KEY, plan), t('talents.planning'), () => { sc.plan = null; sc.pop = 'saved'; return t('roads.build_saved'); }); return true; }
-    case 'it-use': run(() => spendPlan(who, cs, PLAN_KEY), t('talents.spending'), (r) => { shut(); return spent(r); }); return true;
-    case 'it-delete': run(() => saveBuild(who, cs, PLAN_KEY, null), t('talents.planning'), () => t('roads.build_deleted')); return true;
-    case 'it-copy': {
-      const field = root.querySelector('.it-code input[readonly]'), nav = ctx.doc.defaultView.navigator, said = () => { sc.codeSays = t('roads.copied'); sc.codeBad = false; repaint(); };
+    case 'itl-planner': shut(); sc.plan = draftFrom(v, v.saved); sc.planWhy = ''; sc.far = false; sc.msg = ''; repaint(); return true;
+    case 'itl-unplan': sc.plan = null; sc.planWhy = ''; repaint(); return true;
+    case 'itl-clear': sc.plan = draftFrom(v, null); sc.planWhy = ''; repaint(); return true;
+    case 'itl-save': { const plan = sc.plan; run(() => saveBuild(who, cs, PLAN_KEY, plan), t('talents.planning'), () => { sc.plan = null; sc.pop = 'saved'; return t('roads.build_saved'); }); return true; }
+    case 'itl-use': run(() => spendPlan(who, cs, PLAN_KEY), t('talents.spending'), (r) => { shut(); return spent(r); }); return true;
+    case 'itl-delete': run(() => saveBuild(who, cs, PLAN_KEY, null), t('talents.planning'), () => t('roads.build_deleted')); return true;
+    case 'itl-copy': {
+      const field = root.querySelector('.itl-code input[readonly]'), nav = ctx.doc.defaultView.navigator, said = () => { sc.codeSays = t('roads.copied'); sc.codeBad = false; repaint(); };
       if (nav.clipboard && typeof nav.clipboard.writeText === 'function') nav.clipboard.writeText(field.value).then(said, () => field.select()); else field.select();
       return true;
     }
-    case 'it-load': {
-      const r = decodePlanCode(root.querySelector('.it-paste input').value), nodes = r.ok ? r.plan.nodes : null;
+    case 'itl-load': {
+      const r = decodePlanCode(root.querySelector('.itl-paste input').value), nodes = r.ok ? r.plan.nodes : null;
       sc.codeBad = !nodes;
       sc.codeSays = nodes ? '' : t('roads.bad_code');
       if (nodes) { shut(); sc.plan = draftFrom(v, nodes); sc.planWhy = ''; sc.msg = ''; }

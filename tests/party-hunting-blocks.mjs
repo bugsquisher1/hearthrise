@@ -232,7 +232,10 @@ const ARMS = {
     /* her own quote, less the pool AT ITS INSTANT (`at`, `ms`): the section leaves that reading to `stamina` (1184-frame-slim.sql), so it
        does not move at every save */
     const own = await one(db, "select public.hr_time_quote($1::uuid, 2, 'hunt') - 'at' - 'ms'", [A]);
-    if (JSON.stringify(tess) !== JSON.stringify(own)) p.push('Tess alone reads ' + JSON.stringify(tess) + ', not her own quote ' + JSON.stringify(own));
+    /* and what the standing rule keeps in the purse after a block (1577-block-reserve-shown.sql), by the rule's own hours at her level's wage */
+    own.reserve = Number(await one(db, 'select ceil(s.reserve_hours_pm::numeric * public.hr_wage($1::int) / 1000)::bigint from public.hr_time_standing s where s.id', [own.level]));
+    const flat = (o) => JSON.stringify(Object.entries(o || {}).sort(([a], [b]) => (a < b ? -1 : 1)));
+    if (flat(tess) !== flat(own)) p.push('Tess alone reads ' + JSON.stringify(tess) + ', not her own quote ' + JSON.stringify(own));
     for (const s of [0, 1]) {
       const sec = await one(db, "select public.hr_state_of($1::uuid, $2)->'time_blocks'->'hunt'", [A, s]);
       const hs = (sec && sec.heroes || []).map((h) => [h.slot, h.name, h.price, h.n]);
@@ -277,7 +280,7 @@ const ARMS = {
     if (await purse(db) !== g0 - p1 - p2) p.push(`the purse moved ${g0} -> ${await purse(db)}, want exactly -${p1 + p2}`);
     /* Wren rested to the 10 h day takes 2 h at her instant; Bryn's 12 h (her block alone) takes 2 h more; Tess is untouched */
     if (after[0] !== 12 * HOUR || after[1] !== pools[1] + BLOCK || pools[1] !== 12 * HOUR || after[2] !== pools[2]) {
-      p.push('the pools went ' + JSON.stringify(pools) + ' -> ' + JSON.stringify(after) + ', want Wren 12 h, Bryn 14 h and Tess untouched');
+      p.push('the pools went ' + JSON.stringify(pools) + ' -> ' + JSON.stringify(after) + ', want Wren 12h, Bryn 14h and Tess untouched');
     }
     const rows = (await blockRows(db)).map((x) => [x.slot, x.intent, Number(x.gold), x.meta.press || null, x.meta.by_slot ?? null, x.meta.n]);
     if (JSON.stringify(rows) !== JSON.stringify([[1, 'time_buy:hunt:' + p1, -p1, null, null, 1], [0, 'time_buy:hunt:' + p1, -p1, k, 1, 1], [1, 'time_buy:hunt:' + p2, -p2, k, 1, 2]])) {
@@ -399,7 +402,7 @@ const ARMS = {
         const b = await block(db, 1);
         const at = (b.heroes || []).map((h) => [h.slot, h.ms]);
         if (!b || b.available !== true || JSON.stringify(at) !== JSON.stringify([[0, 50 * 60000], [1, 50 * 60000]])) {
-          p.push(door + ': ten minutes in, the party\'s block reads ' + JSON.stringify(b).slice(0, 300) + ', want both heroes at 50 min');
+          p.push(door + ': ten minutes in, the party\'s block reads ' + JSON.stringify(b).slice(0, 300) + ', want both heroes at 50m');
           continue;
         }
         const r = await press(db, 1, Number(b.price));
@@ -410,7 +413,7 @@ const ARMS = {
         const paid = (await blockRows(db)).map((x) => [x.slot, Number(x.gold)]);
         ends[door] = JSON.stringify({ s, paid });
         if (s.length !== 2 || s.some((x) => x.end_reason !== 'stamina' || Number(x.after) !== 3 * HOUR)) {
-          p.push(door + ': the hunts ended ' + JSON.stringify(s) + ', want both on `stamina` at exactly 3 h, together');
+          p.push(door + ': the hunts ended ' + JSON.stringify(s) + ', want both on `stamina` at exactly 3h, together');
         }
         if (JSON.stringify(paid) !== JSON.stringify([[0, -Number(b.heroes[0].price)], [1, -Number(b.heroes[1].price)]])) p.push(door + ': the journal reads ' + JSON.stringify(paid));
       } finally { await db.query('rollback to savepoint pb_door'); }
@@ -426,7 +429,7 @@ const ARMS = {
     const costOf = (acc, slot, each, none) => { const cs = acc.character(slot), hunt = advisedHunt(cs), gold = hunt && cs.read('gold_estimate').grounds[hunt].gold;
       if (none) return hunt ? 'CONTROL: a company with a Level 1 reads ' + hunt : '';   // (this replay plays the Cellar off the scale: nothing measured, nothing said)
       if (!(gold > 0)) p.push('CONTROL: the server sent ' + NAMES[slot] + ' no pay: ' + JSON.stringify(cs.read('gold_estimate')));
-      return 'That\'s about ' + Math.max(1, Math.round(each / gold)) + ' h of hunting pay in ' + (hunt && HUNT_INDEX[hunt].name) + '.'; };
+      return 'That\'s about ' + Math.max(1, Math.round(each / gold)) + 'h of hunting pay in ' + (hunt && HUNT_INDEX[hunt].name) + '.'; };
     const p1 = await price(db, 1), p2 = await price(db, 2);
     const { gold: g } = await imp('src/render/format.js');
     await company(db, M, { third: true });
@@ -439,8 +442,8 @@ const ARMS = {
       const wren0 = staminaOf(acc.character(0)).msLeft;
       const panel = await panelOf(acc, 1);
       let l = panel.read();
-      const want = { quote: 'Party block: +2 h each for ' + g(2 * p1), for: 'For Wren and Bryn, ' + g(p1) + ' each',
-        skip: '', go: 'Buy +2 h each for ' + g(2 * p1) };
+      const want = { quote: 'Party block: +2h each for ' + g(2 * p1), for: 'For Wren and Bryn, ' + g(p1) + ' each',
+        skip: '', go: 'Buy +2h each for ' + g(2 * p1) };
       if (l.cost !== costOf(acc, 1, p1)) p.push(`Bryn's panel cost reads "${l.cost}", want "${costOf(acc, 1, p1)}"`);
       for (const [k, v] of Object.entries(want)) if (l[k] !== v) p.push(`Bryn's panel ${k} reads "${l[k]}", want "${v}"`);
       /* Buy asks first, naming both; the second press sends ONE hr_time_buy at the total */
@@ -448,7 +451,7 @@ const ARMS = {
       await until(() => /\?$/.test(panel.read().quote));
       panel.repaint();
       l = panel.read();
-      if (l.quote !== 'Buy 2 h of stamina each for Wren and Bryn for ' + g(2 * p1) + '?') p.push('Buy asks "' + l.quote + '"');
+      if (l.quote !== 'Buy 2h of stamina each for Wren and Bryn for ' + g(2 * p1) + '?') p.push('Buy asks "' + l.quote + '"');
       const before = calls.length;
       await panel.act('stam-go');
       await until(() => panel.read().msg === 'Stamina added');
@@ -456,7 +459,7 @@ const ARMS = {
       if (sent.filter((x) => x.startsWith('hr_time_buy:')).join() !== 'hr_time_buy:1') p.push('the second press sent ' + JSON.stringify(sent));
       if (sent.includes('hr_load:0')) p.push('Wren was read again after the press: the answer\'s envelope for her was not taken');
       const wren1 = staminaOf(acc.character(0)).msLeft;
-      if (wren1 !== wren0 + BLOCK) p.push(`Wren's open session shows ${wren1} ms after Bryn's press (was ${wren0}), want +2 h from the answer's envelope`);
+      if (wren1 !== wren0 + BLOCK) p.push(`Wren's open session shows ${wren1} ms after Bryn's press (was ${wren0}), want +2h from the answer's envelope`);
       if (panel.read().msg !== 'Stamina added') p.push('the panel says "' + panel.read().msg + '" after the press');
       /* the day's second, both at n 2: one price each again, and the price says more hours */
       panel.repaint();
@@ -465,14 +468,14 @@ const ARMS = {
       /* Tess, seated with another account's hero: her own block, and Marlow named */
       const tess = await panelOf(acc, 2);
       const t = tess.read();
-      const wantT = { quote: 'Party block: +2 h for ' + g(p1), for: 'For Tess', cost: costOf(acc, 2, p1, true), skip: 'Not covered: Marlow (another player)', go: 'Buy +2 h for ' + g(p1) };
+      const wantT = { quote: 'Party block: +2h for ' + g(p1), for: 'For Tess', cost: costOf(acc, 2, p1, true), skip: 'Not covered: Marlow (another player)', go: 'Buy +2h for ' + g(p1) };
       for (const [k, v] of Object.entries(wantT)) if (t[k] !== v) p.push(`Tess's panel ${k} reads "${t[k]}", want "${v}"`);
       /* a hero alone: one block at her Level, no party lines */
       await db.query('delete from public.hunt_party_members where user_id = $1 and slot = 2', [A]);
       await acc.character(2).load();
       tess.repaint();
       const alone = tess.read();
-      if (alone.quote !== 'One block: +2 h for ' + g(p1) || alone.for !== '' || alone.skip !== '' || alone.cost !== costOf(acc, 2, p1)) {
+      if (alone.quote !== 'One block: +2h for ' + g(p1) || alone.for !== '' || alone.skip !== '' || alone.cost !== costOf(acc, 2, p1)) {
         p.push('Tess alone reads ' + JSON.stringify(alone));
       }
     } finally { await acc.signOut().catch(() => {}); }

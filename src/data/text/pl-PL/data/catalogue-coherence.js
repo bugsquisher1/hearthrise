@@ -1,6 +1,6 @@
 // src/data/text/pl-PL/data/catalogue-coherence.js — sentences the game's data holds (src/data/catalogue-coherence.js), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const CATALOGUE_COHERENCE = {
-  Keep: 'Zachowaj',
+  Keep: 'Warownia',
   Coal: 'Węgiel',
   Plant: 'Zasadź',
   Defense: 'Obrona',
@@ -513,6 +513,8 @@ export const CATALOGUE_COHERENCE = {
   'Practice Spellbook': 'Ćwiczebna Księga Zaklęć',
   'Practice Staff': 'Kostur Ćwiczebny',
   'Klappa\'s Klub': 'Maczuga Klappy',
+  'Wasp Sting': 'Żądło Osy',
+  'Farmhouse Crook': 'Laska z Zagrody',
   'Cooked Shrimp': 'Gotowana Krewetka',
   'Cooked Trout': 'Gotowany Pstrąg',
   'Cooked Lobster': 'Gotowany Homar',
@@ -1746,6 +1748,11 @@ export const CATALOGUE_COHERENCE = {
   'Banded Slippers': 'Okute Pantofle',
   'Banded Gloves': 'Okute Rękawiczki',
   'Banded Sash': 'Okuta Szarfa',
+  'Flint Ring': 'Krzemienny Pierścień',
+  'Sickle Ring': 'Pierścień z Sierpa',
+  'Bellows Ring': 'Pierścień z Miecha',
+  'Anvil Studs': 'Kolczyki Kowadełka',
+  'Lantern Drops': 'Kolczyki z Latarnianego Szkła',
   'Miller\'s Savings Jar': 'Słój Oszczędności Młynarza',
   'Tosher\'s Strongbox': 'Kasetka Kanalarza',
   'Lost Traveler\'s Trunk': 'Kufer Zagubionego Wędrowca',

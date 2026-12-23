@@ -7,18 +7,22 @@
 //   node tests/town-iron.mjs --mutate        every planted defect must turn its rule RED
 //   ... --shots DIR                          the windows at each size, for the visual gate
 //
-//   TI-1  at 1366×768 and 1920×1080: each place is drawn, its signs lie inside it and over no other, and the counter's foot stands in view over no action bar
-//   TI-2  the Farm: picking a plot sends nothing; Tend sends ONE tend, of the crop picked, at the quoted gold; better soil asks first, Cancel sends nothing
-//   TI-3  the House: a deed asks first with its price and materials; Cancel sends nothing, the yes sends ONE purchase of it; short of materials it can't be pressed
-//   TI-4  Havora: a flame and a round ask before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
+//   TI-1  at 1366×768 and 1920×1080: each place is drawn, its signs lie inside it and over no other, the counter's foot stands in view, and the window is a whole one at
+//         either size (over the action bar on a 768 px screen)
+//   TI-2  the Farm: Buy Seeds opens the Shop on its seeds alone; picking a plot sends nothing; Tend sends ONE tend, of the crop picked, at the quoted gold; better soil asks first, Cancel sends nothing
+//   TI-3  the House: a deed asks first with its price and materials; Cancel sends nothing, the yes sends ONE purchase of it; short of materials it can't be pressed;
+//         four materials stand in view by name at 1366×768, short or ready, with an answer's line under them too
+//   TI-4  Havora: a flame and a round ask with Cancel and the press by name before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
 //         and an amount over the purse or the day's limit can't be sent
 //   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
+//   TI-7  the House's trophies: one framed for each creature a single hero has brought to Nemesis, on the wall and in its own room, never two heroes' kills added together; a trophy
+//         opens that creature's page in the Bestiary; with none, or with no answer from the server, there is no room for them
 //   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
+// mutant-anchors: src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -43,10 +47,11 @@ const account = (e) => {
   const all = chests(), next = all.find((c) => !c.built);
   e.depot = { used: 62, cap: 150, tier: 1, chests: all, next: next ? Object.assign({}, next, { can_build: next.tier <= 1 }) : null };
   e.inventory = Object.assign({}, e.inventory, { oak_plank: 45, turnip_seed: 5 });
-  e.shop = { offers: ['turnip', 'carrot'].map((c, i) => ({ offer: 'seed.' + c, item: c + '_seed', kind: 'seed', price: [20, 60][i] })), bids: {} };
+  e.shop = { offers: ['turnip', 'carrot'].map((c, i) => ({ offer: 'seed.' + c, item: c + '_seed', kind: 'seed', price: [20, 60][i] })).concat({ offer: 'gear.bronze_sword', item: 'bronze_sword', kind: 'gear', price: 90 }), bids: {} };
   e.hearth_fire = { marks: 3, of: 5, fuel: 40000, goal: 70000, need: 1240, pm: 1190, full: false, next: { id: 'hr1', starts: new Date(Date.now() + 76 * 36e5).toISOString(), ends: new Date(Date.now() + 148 * 36e5).toISOString() }, lit: null };
 };
 const poor = (e) => { account(e); e.inventory.oak_plank = 39; };
+const four = (e) => { account(e); e.home.tiers.find((x) => !x.owned).items = { wolf_pelt: 4, copper_ore: 25, normal_plank: 40, cooked_shrimp: 10 }; e.inventory.cooked_shrimp = 150; };
 
 /* THE TOWN'S OWN READS. `told`: the server that also says who offered and who bought (hr_town_sinks_view, 1535 and 1626). */
 const GIVEN = { total: 118600, goal: 250000, left: 131400, perDay: 78000 };
@@ -73,14 +78,16 @@ const foot = (page, id) => page.$eval(w(id) + '.ti-foot', (e) => e.innerText.rep
 
 /* the place and its counter as a player sees them: is there a picture, are its signs inside it and clear of each other, is the foot in view */
 const LOOK = (q) => {
-  const root = document.querySelector(q + '.ti'), scene = root.querySelector('.ti-scene'), s = scene.getBoundingClientRect(), win = root.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar');
+  const root = document.querySelector(q + '.ti'), scene = root.querySelector('.ti-scene'), s = scene.getBoundingClientRect(), win = root.closest('.hs-win').getBoundingClientRect();
   const c = scene.querySelector('canvas'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set();
   for (let i = 0; i < px.length; i += 4 * 97) if (px[i + 3]) seen.add(px[i] << 16 | px[i + 1] << 8 | px[i + 2]);
   const signs = Array.from(scene.querySelectorAll('.ti-board, .ti-sign, .ti-firesign, .ti-roundsign')).filter((e) => e.getClientRects().length).map((e) => ({ is: e.innerText.replace(/\s+/g, ' ').slice(0, 24), b: e.getBoundingClientRect() }));
   const out = signs.filter(({ b }) => b.left < s.left - 1 || b.right > s.right + 1 || b.top < s.top - 1 || b.bottom > s.bottom + 1).map((x) => x.is);
   const over = signs.flatMap((x, i) => signs.slice(i + 1).filter((y) => Math.min(x.b.right, y.b.right) - Math.max(x.b.left, y.b.left) > 3 && Math.min(x.b.bottom, y.b.bottom) - Math.max(x.b.top, y.b.top) > 3).map((y) => x.is + ' / ' + y.is));
   const f = root.querySelector('.ti-foot').getBoundingClientRect(), counter = root.querySelector('.ti-counter').getBoundingClientRect(), pan = root.querySelector('.ti-pan').getBoundingClientRect();
-  return { colors: seen.size, signs: signs.length, out, over, foot: f.height > 20 && f.bottom <= win.bottom + 1, wide: root.querySelector('.ti-pan').scrollWidth <= root.querySelector('.ti-pan').clientWidth + 1 && counter.right <= win.right + 1, pan: Math.round(pan.height), bar: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
+  /* a sign's words are never cut to its box (copy-tonight QA #8: "Cottage" and "Storage" on the House's boards) */
+  const cut = Array.from(scene.querySelectorAll('.ti-board > b')).filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  return { colors: seen.size, signs: signs.length, out, over, cut, foot: f.height > 20 && f.bottom <= win.bottom + 1, wide: root.querySelector('.ti-pan').scrollWidth <= root.querySelector('.ti-pan').clientWidth + 1 && counter.right <= win.right + 1, pan: Math.round(pan.height), tall: Math.round(win.height) };
 };
 
 async function looks(open, shot, fails) {
@@ -95,7 +102,7 @@ async function looks(open, shot, fails) {
         await page.waitForTimeout(900);
         const r = await page.evaluate(LOOK, w(id)), name = id + (tab ? '-' + tab : '');
         await shot(page, 'town-iron-' + name + '-' + viewport.width);
-        if (r.colors < 40 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar || (id !== 'havora' && r.signs < 5)) fails.push('TI-1 ' + name + at + ' reads ' + JSON.stringify(r));
+        if (r.colors < 40 || r.out.length || r.over.length || r.cut.length || !r.foot || !r.wide || r.pan < 120 || r.tall < 640 || (id !== 'havora' && r.signs < 5)) fails.push('TI-1 ' + name + at + ' reads ' + JSON.stringify(r));
       }
       await page.keyboard.press(KEY[id]);
       await page.waitForTimeout(200);
@@ -136,6 +143,10 @@ async function farmRules(open, fails) {
     const b = farm().slice(n);
     if (b.length !== 1 || b[0].name !== 'hr_farm_tend' || b[0].body.p_crop !== 'carrot' || b[0].body.p_gold !== 120) fails.push('TI-2 Tend sent ' + JSON.stringify(b));
   }
+  /* the Shop's seeds and nothing else */
+  await act(page, 'farm', 'shop');
+  const seeds = await wait(page, (e) => !!document.querySelector(e + '.sp-ware[data-offer]'), w('shop'), 5000) && await page.$$eval(w('shop') + '.sp-ware[data-offer]', (l) => l.map((e) => e.getAttribute('data-offer')));
+  if (!seeds || seeds.join() !== 'seed.turnip,seed.carrot') fails.push('TI-2 Buy Seeds opened the Shop on ' + JSON.stringify(seeds));
   if (errors.length) fails.push('TI-2 console errors: ' + errors.slice(0, 2).join(' | '));
   await ctx.close();
 }
@@ -172,6 +183,30 @@ async function houseRules(open, fails) {
     if (!(await page.$(w('house') + '.ti-foot [data-hs-act="house-ask"]:disabled'))) fails.push('TI-3 one plank short, the deed can still be pressed');
   }
   await ctx.close();
+  const m = await open({ viewport: SIZES[0], before: iron, shippedFonts: true, mutateEnv: four });
+  if (!m.up || !(await show(m.page, 'house'))) fails.push('TI-3 CONTROL: the House with four materials did not open');
+  else {
+    const seen = () => m.page.evaluate((e) => { const pan = document.querySelector(e + '.ti-pan').getBoundingClientRect(); return [...document.querySelectorAll(e + '.ti-mat')].filter((x) => x.getBoundingClientRect().bottom <= pan.bottom + 1).map((x) => x.querySelector('b').textContent).sort().join(); }, w('house'));
+    const all = 'Cooked Shrimp,Copper Ore,Normal Plank,Wolf Pelt', bare = await seen();
+    await m.page.evaluate((e) => { document.querySelector(e + '.ti-said').textContent = 'Unlocked: Garden, Hall Works, Training Dummy.'; }, w('house'));
+    await m.page.waitForTimeout(100);
+    const said = await seen();
+    /* where a creature's material drops reads whole on its line: the place, never cut off behind the names of who drops it */
+    const from = await m.page.evaluate((e) => [...document.querySelectorAll(e + '.ti-mat small > *')].map((x) => [x.textContent, x.scrollWidth <= x.clientWidth + 1]), w('house'));
+    if (!from.some(([x]) => /^Dropped at [A-Z]/.test(x)) || from.some(([, fits]) => !fits)) fails.push('TI-3 a material\'s source reads ' + JSON.stringify(from));
+    /* ...and who drops it reads whole in the tip, inside the tip's one plate (town review T41) */
+    await m.page.hover(w('house') + '.ti-mat[data-mat="wolf_pelt"] b');
+    await m.page.waitForTimeout(150);
+    const tip = await m.page.evaluate(() => { const h = document.querySelector('.hw-tip.is-on'), r = h && h.getBoundingClientRect(), rows = h ? [...h.querySelectorAll('.ik-row')] : [];
+      return h && { says: h.textContent, plates: [h, h.firstElementChild].filter((x) => getComputedStyle(x).borderImageSource !== 'none').length, out: rows.filter((x) => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect().right > r.right; }).length }; });
+    if (!tip || !/Briarcoat Wolf/.test(tip.says) || tip.out || tip.plates !== 1) fails.push('TI-3 the Wolf Pelt\'s tip: ' + JSON.stringify(tip));
+    await m.page.mouse.move(5, 5);
+    /* the longest source there is ("Only a harder hunt at … summons the …") keeps to one line too */
+    const tall = await m.page.evaluate((e) => { const x = document.querySelector(e + '.ti-mat small > *'), was = x.textContent, h0 = x.parentElement.clientHeight; x.textContent = was + ' ' + was + ' ' + was; const h = x.parentElement.clientHeight; x.textContent = was; return [h0, h]; }, w('house'));
+    if (tall[0] !== tall[1]) fails.push('TI-3 a long source makes its line ' + tall[1] + ' px tall, not ' + tall[0]);
+    if (bare !== all || said !== all) fails.push('TI-3 the four materials in view read ' + JSON.stringify([bare, said]));
+  }
+  await m.ctx.close();
 }
 
 async function havoraRules(open, fails, runs) {
@@ -186,6 +221,12 @@ async function havoraRules(open, fails, runs) {
       await act(page, 'havora', a);
       const q = await foot(page, 'havora');
       if (got.length !== n || !q.includes(price.toLocaleString('en-US') + ' gp?')) { fails.push('TI-4 the first press on ' + a + ' asked ' + JSON.stringify(q) + ' and sent ' + (got.length - n)); continue; }
+      const yes = await page.$$eval(w('havora') + '.ti-ask button', (l) => l.map((e) => e.textContent.trim()).join());
+      if (yes !== (a === 'round' ? 'Cancel,Buy a Round' : 'Cancel,Kindle')) fails.push('TI-4 the question on ' + a + ' offers ' + yes);
+      await page.waitForTimeout(500);
+      await act(page, 'havora', 'pay-no');
+      if (got.length !== n || await page.$(w('havora') + '.ti-ask')) fails.push('TI-4 Cancel on ' + a + ' sent ' + JSON.stringify(got.slice(n)) + ' or kept the question');
+      await act(page, 'havora', a);
       await page.waitForTimeout(500);
       await act(page, 'havora', a);
       await page.waitForTimeout(500);
@@ -254,16 +295,60 @@ async function checks(overrides, shots, opts) {
     if (runs('TI-3')) await houseRules(open, fails);
     if (runs('TI-4', 'TI-5')) await havoraRules(open, fails, runs);
     if (runs('TI-6')) await switchOff(open, fails);
+    if (runs('TI-7')) await trophyRules(open, shot, fails);
   });
 }
 
+/* two heroes who fought the same Gray Wolves have 24,000 between them and neither has the 20,000; the Rat King, a boss, takes a tenth */
+const KILLED = { ok: true, kills: { 0: { gray_wolf: 12000, rat: 20000, slime: 19999 }, 1: { gray_wolf: 12000, rat_king: 2000 } }, found: {} };
+const WALL = (q) => { const c = document.querySelector(q + '.ti-canvas canvas'); return Array.from(c.getContext('2d').getImageData(139, 0, 30, c.height).data).join(); };
+async function trophyRules(open, shot, fails) {
+  const walls = await Promise.all([['held', KILLED], ['new', { ok: true, kills: { 0: { rat: 14 } }, found: {} }], ['unsaid', null]].map(async ([kind, log]) => {
+    const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: account }), door = w('house') + '.ti-door[data-id="trophies"]';
+    let wall = '';
+    if (log) s.answer = Object.assign({}, s.answer, { hr_hunt_log: () => log });
+    if (!up || !(await show(page, 'house'))) fails.push('TI-7 CONTROL: the House did not open (' + kind + ')');
+    else if (kind !== 'held') {
+      await page.waitForTimeout(900);
+      if (await page.isVisible(door)) fails.push('TI-7 a room for trophies with none held (' + kind + ')');
+      wall = await page.evaluate(WALL, w('house'));
+    } else if (!(await wait(page, (q) => { const d = document.querySelector(q); return !!d && !d.hidden && !!d.querySelector('canvas'); }, door, 9000))) fails.push('TI-7 two trophies held, and no room for them');
+    else {
+      await page.click(door);
+      await wait(page, (q) => document.querySelectorAll(q + '.ti-trophy canvas').length > 1, w('house'), 6000);
+      await page.waitForTimeout(400);
+      wall = await page.evaluate(WALL, w('house'));
+      const names = await page.$$eval(w('house') + '.ti-trophies > span', (all) => all.map((e) => e.getAttribute('data-id') + (e.querySelector('canvas') ? '' : ' undrawn') + (e.innerText.trim() ? '' : ' unnamed')));
+      await shot(page, 'town-iron-trophies');
+      if (names.join() !== 'rat_king,rat') fails.push('TI-7 the trophies read ' + names.join());
+      await page.click(w('house') + '.ti-trophies [data-id="rat_king"] .ti-trophy');
+      if (!(await wait(page, () => { const n = document.querySelector('[data-hs-win="wiki"] .bk-leaf'); return !!n && /Rat King/.test(n.textContent); }, null, 9000))) fails.push('TI-7 a trophy did not open its page in the Bestiary');
+    }
+    if (errors.length) fails.push('TI-7 console errors (' + kind + '): ' + errors.slice(0, 2).join(' | '));
+    await ctx.close();
+    return wall;
+  }));
+  if (walls[0] === walls[1]) fails.push('TI-7 the House wall is bare with two trophies held');
+  if (walls[1] !== walls[2]) fails.push('TI-7 CONTROL: two bare walls differ');
+}
 const MUTANTS = [
+  ['TI-1 the Farm stops above the action bar', 'src/data/shell-windows.js', "id: 'farm', size: 'l', ironWidth: 1240,", "id: 'farm', size: 'm', ironWidth: 1100,"],
   ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
   ['TI-2 Tend forgets the crop picked', 'src/shell/windows/farm-iron.js', "sc.tendCrop = el.getAttribute('data-crop') || null;", 'sc.tendCrop = null;'],
   ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
+  ['TI-3 a long source runs out of its tip', 'src/styles/iron.css', '> :last-child { min-width: 0; white-space: normal; text-align: right; }', '> :last-child { text-align: right; }'],
+  ['TI-3 a tip stands in two frames', 'src/styles/iron.css', '.hw-tip:has(> .ik-tip) { width: max-content; padding: 0; border: 0;', '.hw-tip:has(> .ik-tip) { width: max-content;'],
+  ['TI-3 the place a pelt drops at is cut off', 'src/shell/windows/house-iron.js', "ground ? t('estate.mat_drops', { place: ground }) : place", 'place'],
+  ['TI-2 Buy Seeds opens every shelf', 'src/shell/windows/farm-iron.js', "{ tab: 'buy:seed' }", "{ tab: 'buy' }"],
+  ['TI-3 an answer pushes the last material out', 'src/styles/iron-town.css', '.ti-said:not(:empty) + .ik-row { display: none; }', '.ti-said:not(:empty) + .ik-row { display: grid; }'],
+  ['TI-3 where a material comes from takes three lines', 'src/styles/iron-town.css', 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n:root[data-ui="iron"] .ti-line.ti-skill', 'white-space: normal; }\n:root[data-ui="iron"] .ti-line.ti-skill'],
   ['TI-4 a round is bought on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price))", 'if (false)'],
+  ['TI-4 the question turns the same button into the yes', 'src/shell/windows/havora-iron.js', 'if (!off && askStands(sc, what + price))', 'if (false)'],
   ['TI-4 a donation over the day\'s limit can be pressed', 'src/shell/windows/havora-iron.js', "prop(go, 'disabled', ws.pending || !n || poor || over || small);", "prop(go, 'disabled', ws.pending || !n || poor || small);"],
   ['TI-5 a list of rounds nobody sent', 'src/shell/windows/havora-iron.js', "+ (s && s.rounds ? IK.sec(t('estate.recent_rounds'))", "+ (s && !s.rounds ? IK.sec(t('estate.recent_rounds')) : s && s.rounds ? IK.sec(t('estate.recent_rounds'))"],
+  ['TI-7 two heroes\' kills are added together', 'src/shell/windows/town-iron/trophies.js', 'if (n > (best.get(id) || 0)) best.set(id, n);', 'best.set(id, n + (best.get(id) || 0));'],
+  ['TI-7 every creature killed is a trophy', 'src/shell/windows/town-iron/trophies.js', 'masteryRank(id, n) >= MASTERY.length', 'masteryRank(id, n) >= 0'],
+  ['TI-7 nothing hangs on the wall', 'src/shell/windows/town-iron/house-scene.js', 'if (o.trophy) hangTrophy(r, x, g, o.trophy);', ''],
   ['TI-6 the new Havora is drawn for everyone', 'src/shell/windows/havora/index.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
 ];
 

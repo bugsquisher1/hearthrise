@@ -164,6 +164,7 @@ import { isShield } from '../src/data/shields.js';
 import { HUNT_XP } from '../src/data/hunt-xp.js';
 import { OPEN_GROUNDS, DENSITY_PICK, MAX_HEROES, densityFor, reachableOf } from '../src/data/hunt-grounds.js';
 import { CALLED_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, TRAINING_GROUNDS, TOWER_GROUNDS } from '../src/data/hunt-grounds.js';
+import { WORLD_BOSS_HUNTS, WORLD_BOSS_GROUNDS } from '../src/data/world-boss.js';
 import { HUNT_TUNING } from '../src/data/hunt-tuning.js';
 import { HUNT_REPORT } from '../src/data/hunt-report.js';
 import { PARTY } from '../src/data/party.js';
@@ -466,7 +467,13 @@ export const WORLD_FIELDS_READ = Object.freeze({
    set's options. ORDER: right after 1480-stamina-keep-out.sql (its section 0 refuses until no hunt body reads the keep and no hunt ended by it). */
 /* 1524-work-tools-hunt-sessions-catalogue (09-crafting 4.19, 2026-12-22): 1481 is APPLIED history and this forward file carries it whole. Only the
    vendor values move: ten rows added, the tools and their haft. No bound, sheaf, bid or end reason moves. ORDER: after 1520. EDGE-ORDER: either. */
-export const OUT_NAME = '1524-work-tools-hunt-sessions-catalogue.generated.sql';
+/* 1595-journeyman-hunt-sessions-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1524 is STAGED before it and this forward file
+   carries it whole. The vendor's bids gain the five new pieces; no row moves. EDGE: before the engine. */
+/* 1653-train-no-limit-hunt-sessions-catalogue (claude/project-thread-13w51h, 2026-12-21, brought onto v0.3.39 2026-12-22; Tyler: "I don't want there to be a limit on how long a
+   person can train"): 1595 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null:
+   no longest training session. No ground, spawn, bid or end reason moves. Then 1654-job-then-train.sql (hunt_sessions.hours_limit past 24 for the
+   yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
+export const OUT_NAME = '1653-train-no-limit-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -578,7 +585,7 @@ export function catalogueRows(src = {}) {
     consumableLaneMs: CONSUMABLE_RULES.laneMs, abilityLanes: ABILITY_LANES, abilities: ABILITIES,
     grounds: OPEN_GROUNDS, worldMaxBytes: HUNT_TUNING.worldMaxBytes, calledHunts: CALLED_HUNTS, calledGrounds: CALLED_GROUNDS, calls: BOSS_CALLS, callRules: BOSS_CALL_RULES, partyMax: PARTY.maxSize,
     trainingHunts: TRAINING_HUNTS, trainingGrounds: TRAINING_GROUNDS, training: { rules: TRAINING_RULES, places: TRAINING_PLACES, skills: TRAINING_SKILLS, homes: PROPERTY_TIERS, gear: TRAINING_GEAR, gearItems: TRAINING_GEAR_ITEMS, ratePm: TRAINING_RATE_PM },
-    towerHunts: TOWER_HUNTS, towerGrounds: TOWER_GROUNDS,
+    towerHunts: TOWER_HUNTS, towerGrounds: TOWER_GROUNDS, worldBossHunts: WORLD_BOSS_HUNTS, worldBossGrounds: WORLD_BOSS_GROUNDS,
     /* the OPEN halls only (a staged pack's hall is served nowhere); everyHall, staged too, is where a named add may stand (hallRows) */
     hallHunts: OPEN_HALL_HUNTS, hallGrounds: OPEN_HALL_GROUNDS, halls: OPEN_BOSS_HALLS, hallRules: BOSS_HALL_RULES, everyHall: HALL_GROUNDS,
     maxConcurrent: SESSION_CONFIG.maxConcurrentCharacters, maxSlot: SESSION_CONFIG.maxSlot,
@@ -597,6 +604,9 @@ export function catalogueRows(src = {}) {
   /* THE BURNING TOWER (tower.js) stands beside them too, served to one verb, hr_tower_start; the roster below leaves it out as well. */
   S.hunts = [...S.hunts, ...S.towerHunts];
   S.grounds = { ...S.grounds, ...S.towerGrounds };
+  /* THE WORLD BOSS'S ROOM (world-boss.js) stands beside them too, served to one verb, hr_world_boss_enter; it pays no coin and no drop, and the roster leaves it out. */
+  S.hunts = [...S.hunts, ...S.worldBossHunts];
+  S.grounds = { ...S.grounds, ...S.worldBossGrounds };
   /* THE KEYED HALLS (boss-halls.js) stand beside them as well, served to one verb, hr_boss_hall_enter; they PAY, so the roster and the drop bounds read them like any ground. */
   S.hunts = [...S.hunts, ...S.hallHunts];
   S.grounds = { ...S.grounds, ...S.hallGrounds };
@@ -938,7 +948,9 @@ export function catalogueRows(src = {}) {
     login: { item: lr.item ?? null, qty: lr.qty }, weapons, weaponRoles, shields,
     defaultTarget: S.defaultTarget, slotsMax: S.setLimits.slots,
     /* THE BURNING TOWER'S HUNTS (tower.js): served here; in hr_hunts only once its one door stands (2027-05-02-tower-hunts-catalogue) */
-    towerHunts: S.towerHunts.map((h) => h.id).sort() };
+    towerHunts: S.towerHunts.map((h) => h.id).sort(),
+    /* THE HUNTS hr_hunts NEVER NAMES: a Tower floor's until its door stood, and the world boss's room, which has a door of its own */
+    doorHunts: [...S.towerHunts, ...S.worldBossHunts].map((h) => h.id).sort() };
 }
 
 /* A boss row's two lines (src/core/hunt/boss-phases.js): adds at addsPm, a raised blow under enragePm, whole permille in order. */
@@ -1161,7 +1173,8 @@ function trainingRows(S, groundRowsOut) {
   const skillRate = (k) => { const pm = PM[k]; if (!(whole(pm) && pm >= 1 && pm <= 1000) || !whole(R.xpPerHour * pm / 1000)) throw new Error(`training: ${k}'s rate ${pm} permille is not 1..1000 of a whole XP an hour`); return R.xpPerHour * pm / 1000; };
   if (!(whole(R.hpFloorPm) && R.hpFloorPm >= 1 && R.hpFloorPm < 1000)) throw new Error(`training: hpFloorPm ${R.hpFloorPm} is not 1..999`);
   if (!(whole(R.feeBase) && R.feeBase >= 0 && whole(R.feePerLevel) && R.feePerLevel >= 0 && R.feeBase + R.feePerLevel > 0)) throw new Error('training: the fee is not whole gold, or is nothing');
-  if (!(whole(R.maxHours) && R.maxHours >= 1 && R.maxHours <= S.sessionLimits.hours.max)) throw new Error(`training: maxHours ${R.maxHours} is not 1..${S.sessionLimits.hours.max} (a session's hours limit)`);
+  /* NO LONGEST SESSION (Tyler 2026-12-21): null, or a whole number of hours inside a session's hours limit */
+  if (!(R.maxHours === null || (whole(R.maxHours) && R.maxHours >= 1 && R.maxHours <= S.sessionLimits.hours.max))) throw new Error(`training: maxHours ${R.maxHours} is neither null nor 1..${S.sessionLimits.hours.max} (a session's hours limit)`);
   if (R.hourMs !== 3600000) throw new Error('training: an hour is 3600000 ms');
   const home = T.homes.findIndex((h) => h.id === R.houseTier);
   if (home < 1) throw new Error(`training: houseTier ${R.houseTier} is no property tier past the first`);
@@ -1953,6 +1966,10 @@ alter table public.hr_training_rules
   add column if not exists min_level   int check (min_level between 1 and 200),
   add column if not exists boost_pm    int check (boost_pm between 1001 and 10000),
   add column if not exists buy_per_day int check (buy_per_day between 1 and 100);
+-- NO LONGEST SESSION (Tyler 2026-12-21: "I don't want there to be a limit on how long a person can train"): max_hours null is no limit. The
+-- yard's hr_training_hour buys the next hour while the purse pays (its "hours_limit >= max_hours" is null, so it never stops buying), and
+-- hr_training_start opens the house dummy with hours_limit null, so the engine's hours end never fires there.
+alter table public.hr_training_rules alter column max_hours drop not null;
 create table if not exists public.hr_training_grounds (
   hunt_id     text    primary key check (hunt_id ~ '^[a-z0-9_]{1,64}$'),
   place       text    not null check (place in ('yard', 'house')),
@@ -1980,7 +1997,7 @@ create table if not exists public.hr_training_gear (
 comment on table public.hr_training_gear is
   'tools/gen-hunt-sessions.mjs from src/data/training.js TRAINING_GEAR: the training items, their skill, hours, bound flag and gold price (lane/c-training-gear). Names no player; character wipe c_no_player.';
 comment on table public.hr_training_rules is
-  'tools/gen-hunt-sessions.mjs from src/data/training.js: the training rate and the Level it starts at, an item''s rate, the yard''s fee, the dummy''s floor, the longest session, the house dummy''s property tier, the Arms Master''s day clamp (lane/c-combat-training, lane/c-training-gear). Names no player; character wipe c_no_player.';
+  'tools/gen-hunt-sessions.mjs from src/data/training.js: the training rate and the Level it starts at, an item''s rate, the yard''s fee, the dummy''s floor, the longest session (null: none, Tyler 2026-12-21), the house dummy''s property tier, the Arms Master''s day clamp (lane/c-combat-training, lane/c-training-gear). Names no player; character wipe c_no_player.';
 comment on table public.hr_training_grounds is
   'tools/gen-hunt-sessions.mjs from src/data/training.js and hunt-grounds.js TRAINING_GROUNDS: each training ground''s place, trained skill, hourly fee and skill XP an hour (lane/c-combat-training, lane/d-skill-dials). Names no player; character wipe c_no_player.';
 -- KEYED HALLS (boss-halls.js): which room a Hall Key opens, the boss whose kill ends it, the key it spends and its limit. Read by hr_hunt_admit,
@@ -2111,7 +2128,7 @@ alter table public.hr_boss_calls add constraint hr_boss_calls_wins_ck
 delete from public.hr_training_grounds;
 delete from public.hr_training_rules;
 insert into public.hr_training_rules (id, fee_base, fee_per_level, hp_floor_pm, max_hours, house_tier, house_tier_id, xp_per_hour, min_level, boost_pm, buy_per_day) values
-  (true, ${trainRule.feeBase}, ${trainRule.feePerLevel}, ${trainRule.hpFloorPm}, ${trainRule.maxHours}, ${trainRule.houseTier}, ${sq(trainRule.houseTierId)}, ${trainRule.xpPerHour}, ${trainRule.minLevel}, ${trainRule.boostPm}, ${trainRule.buyPerDay});
+  (true, ${trainRule.feeBase}, ${trainRule.feePerLevel}, ${trainRule.hpFloorPm}, ${trainRule.maxHours === null ? 'null' : trainRule.maxHours}, ${trainRule.houseTier}, ${sq(trainRule.houseTierId)}, ${trainRule.xpPerHour}, ${trainRule.minLevel}, ${trainRule.boostPm}, ${trainRule.buyPerDay});
 alter table public.hr_training_rules
   alter column xp_per_hour set not null, alter column min_level set not null, alter column boost_pm set not null, alter column buy_per_day set not null;
 insert into public.hr_training_grounds (hunt_id, place, skill, ord, fee, xp_per_hour) values
@@ -2293,10 +2310,10 @@ ${r.abilities.filter((a) => a.area).map((a) => `    (${sq(a.id)}, ${sq(a.lane)},
                   and not exists (select 1 from public.hr_items i where i.item_id = l.item_id)) then
     raise exception 'a supply, vendor-value, ability-rune or login-reward row names an item hr_items does not have'; end if;
   -- (the Burning Tower's hunt joins hr_hunts only once its one door stands, 2027-05-02-tower-hunts-catalogue.generated.sql, after
-  --  2027-04-24-tower-climb.sql: until then the ordinary door's gate refuses what hr_hunts does not name)
-  if exists (select 1 from public.hr_hunt_travel t where not t.training and t.hunt_id <> all (array[${r.towerHunts.map(sq).join(', ')}]::text[])
+  --  2027-04-24-tower-climb.sql: until then the ordinary door's gate refuses what hr_hunts does not name. The world boss's room is never in it.)
+  if exists (select 1 from public.hr_hunt_travel t where not t.training and t.hunt_id <> all (array[${r.doorHunts.map(sq).join(', ')}]::text[])
                and not exists (select 1 from public.hr_hunts h where h.hunt_id = t.hunt_id))
-     or exists (select 1 from public.hr_hunt_grounds g where g.hunt_id <> all (array[${r.towerHunts.map(sq).join(', ')}]::text[])
+     or exists (select 1 from public.hr_hunt_grounds g where g.hunt_id <> all (array[${r.doorHunts.map(sq).join(', ')}]::text[])
                   and not exists (select 1 from public.hr_hunts h where h.hunt_id = g.hunt_id)) then
     raise exception 'a named hunt or a ground hunt is not in hr_hunts'; end if;
   if exists (select 1 from public.hr_hunt_travel t where t.training

@@ -42,7 +42,7 @@ export function memberOf(m) {
   if (!o || typeof o.id !== 'string' || !UUID.test(o.id) || !str(o.name, 24) || !CLAN_RANKS.includes(o.role)) return null;
   const doing = obj(o.doing);
   return { id: o.id, name: o.name, slot: int(o.slot), role: o.role, level: int(o.level), online: o.online === true,
-    doing: doing && typeof doing.kind === 'string' ? { kind: doing.kind, hunt: str(doing.hunt), trade: str(doing.trade) } : null, joinedMs: int(o.joined_ms) };
+    doing: doing && typeof doing.kind === 'string' ? { kind: doing.kind, hunt: str(doing.hunt), trade: str(doing.trade), by: str(doing.name) } : null, joinedMs: int(o.joined_ms) };
 }
 
 /* One ask: `call(server)` names the RPC (so tests/client-intent-surface.mjs reads every name this file sends). */
@@ -120,7 +120,7 @@ export async function browse(account, query) {
 }
 
 /**
- * THE NAME AND TAG ARE CHECKED BEFORE THE PRICE IS ASKED (QA pass 15 B: "Name must be 3 to 24..." came only after the 100,000 gp "Sure?"). The
+ * THE NAME AND TAG ARE CHECKED BEFORE THE PRICE IS ASKED (QA pass 15 B: "Name must be 3 to 24..." came only after the 100,000 gp "Confirm"). The
  * server's own shape rules (hr_clan_name_fault, in its order: bad_name, name_charset, bad_tag), mirrored so a typo is said at once with no read;
  * foundCheck then asks the server for the rest (its blocked and staff words, a taken name or tag), and the founding checks all of it again before
  * any charge. The refusal code, or null when the shape is the server's. Pure.

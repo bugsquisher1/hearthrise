@@ -26,7 +26,7 @@ import { equipmentOf } from '../../../session/item-sections.js';
 import { settingsOf } from '../../../session/hunt-sections.js';
 import { movesOnBar } from '../../spell-news.js';
 import { firstLevel, moveNow } from '../../../render/talent-lines.js';
-import { whole, MINUS } from '../../../render/format.js';
+import { whole, MINUS, secondsWords } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { dec, joinWords } from '../../../data/lang.js';
 
@@ -93,7 +93,7 @@ export { optionOf, optionsOf, vowSlotsAt };
 // ── NAMES ───────────────────────────────────────────────────────────────
 const moveName = (m) => ABILITIES[m].n;
 export const isBranch = (n) => n.kind === 'crossroads';
-/** What the three talents of a choice change, or null when they share nothing. */
+/** What the talents of a choice change, by name: the map writes it over the choice until one is picked. */
 export function branchOf(id) {
   switch (id) {
     case 'mend.x1': return t('roads.branch_mend_x1');
@@ -103,10 +103,15 @@ export function branchOf(id) {
     case 'frost_slam.x1': return t('roads.branch_frost_slam_x1');
     case 'frost_slam.x2': return t('roads.branch_frost_slam_x2');
     case 'shelter.x1': return t('roads.branch_shelter_x1');
+    case 'shelter.x2': return t('roads.branch_shelter_x2');
     case 'greater_mend.x1': return t('roads.branch_greater_mend_x1');
+    case 'greater_mend.x2': return t('roads.branch_greater_mend_x2');
     case 'circle_of_renewal.x1': return t('roads.branch_circle_of_renewal_x1');
     case 'circle_of_renewal.x2': return t('roads.branch_circle_of_renewal_x2');
+    case 'spring_tide.x1': return t('roads.branch_spring_tide_x1');
+    case 'spring_tide.x2': return t('roads.branch_spring_tide_x2');
     case 'green_sickness.x1': return t('roads.branch_green_sickness_x1');
+    case 'green_sickness.x2': return t('roads.branch_green_sickness_x2');
     case 'protective_ward.x1': return t('roads.branch_protective_ward_x1');
     case 'protective_ward.x2': return t('roads.branch_protective_ward_x2');
     case 'power_strike.x1': return t('roads.branch_power_strike_x1');
@@ -116,16 +121,19 @@ export function branchOf(id) {
     case 'parry.x1': return t('roads.branch_parry_x1');
     case 'parry.x2': return t('roads.branch_parry_x2');
     case 'turning_cut.x1': return t('roads.branch_turning_cut_x1');
+    case 'turning_cut.x2': return t('roads.branch_turning_cut_x2');
     case 'stagger.x1': return t('roads.branch_stagger_x1');
     case 'stagger.x2': return t('roads.branch_stagger_x2');
     case 'rend.x1': return t('roads.branch_rend_x1');
     case 'rend.x2': return t('roads.branch_rend_x2');
     case 'gash.x1': return t('roads.branch_gash_x1');
+    case 'gash.x2': return t('roads.branch_gash_x2');
     case 'precision_shot.x1': return t('roads.branch_precision_shot_x1');
     case 'precision_shot.x2': return t('roads.branch_precision_shot_x2');
     case 'hunters_mark.x1': return t('roads.branch_hunters_mark_x1');
     case 'hunters_mark.x2': return t('roads.branch_hunters_mark_x2');
     case 'raking_shot.x1': return t('roads.branch_raking_shot_x1');
+    case 'raking_shot.x2': return t('roads.branch_raking_shot_x2');
     case 'flame_volley.x1': return t('roads.branch_flame_volley_x1');
     case 'flame_volley.x2': return t('roads.branch_flame_volley_x2');
     case 'frost_lance.x1': return t('roads.branch_frost_lance_x1');
@@ -188,7 +196,7 @@ export const pays = (v, n, o) => firstLevel(n, o) <= v.level;
 // ── AN ABILITY'S NUMBERS ────────────────────────────────────────────────
 /* what a cast lands is within a fifth of its average (src/core/hunt/amount.js) */
 const spread = (n) => whole(Math.round(n * 0.8)) + '–' + whole(Math.round(n * 1.2));
-const secondsShort = (ms) => dec(Math.round(ms / 100) / 10) + 's';
+const secondsShort = (ms) => secondsWords(Math.round(ms / 100) / 10);
 
 /** Rows [key, label, value] of `move` on build `nodes`: what it lands (while the server's sheet is fresh), its times and its costs. */
 export function abilityRows(v, move, nodes = v.nodes) {
@@ -212,8 +220,8 @@ export function rankBonus(move, n) {
   const one = ranksGive(move, 1), g = ranksGive(move, n);
   if (!Object.keys(one).length) return null;
   const signed = (x, s) => (x ? (x < 0 ? MINUS : '+') : '') + s;
-  if (own(one, 'cdMs')) return { label: t('roads.cooldown'), value: signed(g.cdMs || 0, dec(Math.round(Math.abs(g.cdMs || 0) / 10) / 100) + 's') };
-  if (own(one, 'statusMs')) return { label: t('roads.chill_time'), value: signed(g.statusMs || 0, dec(Math.round((g.statusMs || 0) / 10) / 100) + 's') };
+  if (own(one, 'cdMs')) return { label: t('roads.cooldown'), value: signed(g.cdMs || 0, secondsWords(Math.round(Math.abs(g.cdMs || 0) / 10) / 100)) };
+  if (own(one, 'statusMs')) return { label: t('roads.chill_time'), value: signed(g.statusMs || 0, secondsWords(Math.round((g.statusMs || 0) / 10) / 100)) };
   if (own(one, 'steps')) { const p = Math.round((g.steps || 0) * DANGER.powerStep * 10000) / 100; return { label: t('roads.taunt_guard'), value: (p ? MINUS : '') + dec(p) + '%' }; }
   const a = ABILITIES[move], p = Math.round((g.outPm || 0) * 10) / 100;
   return { label: t(Number.isInteger(a.shieldPm) ? 'roads.shield' : Number.isInteger(a.hitPm) ? 'roads.damage' : 'roads.healing'), value: signed(p, dec(p) + '%') };

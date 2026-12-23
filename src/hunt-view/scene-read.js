@@ -2,8 +2,8 @@
 // lane/anchor-hygiene-1206, to keep scene.js under its module-size cap). Pure: reads the sections, writes nothing.
 
 import { groundLootOf } from './ground-loot.js';
-import { huntOf, partyOf, playedSince, livesOf, selfMemberOf } from '../session/hunt-sections.js';
-import { partyPeopleOf } from '../session/party-sections.js';
+import { huntOf, partyOf, playedSince, livesOf, selfMemberOf, lootCountsOf, coinsCountOf } from '../session/hunt-sections.js';
+import { partyPeopleOf, partyMembershipOf } from '../session/party-sections.js';
 import { floatShown } from './float-prefs.js';
 import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
 import { entranceOf } from './scene-pose.js';
@@ -14,6 +14,7 @@ import { switchOn } from '../session/player-switch.js';
 import { MONSTER_NAMES } from '../data/world/monster-names.js';
 import { towerLookOf, liveFloorOf } from './tower-look.js';
 import { heroesOf } from './hero-roster.js';
+import { findsIn } from '../session/piece-sections.js';
 import { equipmentOf } from '../session/item-sections.js';
 import { ITEMS } from '../data/items.js';
 
@@ -29,6 +30,13 @@ const openHeroes = (cs, peers) => {
   const all = typeof peers === 'function' ? peers() || [] : [];
   return !cs || all.includes(cs) ? all : all.concat(cs);
 };
+
+/* the open hunt sessions of this party's own heroes: a Trait piece is the account's, found by one of them in its own session */
+function sessionsOf(cs, peers) {
+  const own = huntOf(cs), party = partyMembershipOf(cs);
+  const mates = party ? openHeroes(cs, peers).filter((o) => o !== cs && (partyMembershipOf(o) || {}).id === party.id).map(huntOf) : [];
+  return [own, ...mates].filter((h) => h && !h.ended && typeof h.sessionId === 'string').map((h) => h.sessionId);
+}
 
 /**
  * What the scene reads from ONE character, every frame (the snapshot, never cached).
@@ -56,6 +64,8 @@ export function readHunt(cs, peers) {
     huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers),   // fx: the Effects sliders as opacities, read each frame (fx-prefs.js)
     huntFromMs: h ? h.huntFromMs : null,
     self: selfMemberOf(p),
+    loot: lootCountsOf(cs), coins: coinsCountOf(cs),   // what the party has found, as the last save counts it (loot-fall.js)
+    seals: findsIn(cs, sessionsOf(cs, peers)),   // ...and its Trait pieces by rarity, each a seal that falls
     groundLoot: groundLootOf(cs),   // which drops show (ground-loot.js), beside the hero's `level` below
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
     look: heroSprite(cs),

@@ -56,7 +56,7 @@ import { stateOf, scratchOf, seenOf, confirmFor, sellCatIds, setPref, eatBlock, 
 import { dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
-import { menuHtml, giveTargets } from './menu.js';
+import { menuHtml, MENU, giveTargets } from './menu.js';
 import { bagShows, pageShows, junkIds } from './iron-kinds.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
@@ -73,6 +73,7 @@ import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor } from './slot-doors.js';
 import { depositChest } from '../../open-chest.js';
+import { DRAG_TYPE, DRAG_PIECE } from '../../drag-types.js';
 import { PIECE_ACTS, actPiece, freePiece } from './piece-acts.js';
 import { pressRareSquare } from '../../rare-square.js';
 
@@ -80,14 +81,17 @@ const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null;
 
 export const INVENTORY_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu', 'pointerdown', 'pointerup', 'pointercancel',
   'dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout']);
-/** A bag stack in a drag (the action bar and the doll read it). */
-export const DRAG_TYPE = 'application/x-hearthrise-item';
-/** ...and one of the account's free Rares, by its piece id (?ui=iron: onto a Storage chest). */
-export const DRAG_PIECE = 'application/x-hearthrise-piece';
 const LONG_PRESS_MS = 500;
 /* "Link in chat": the item's id goes into the account's chat draft (ctx.account.social, src/social/chat-store.js
    addLink — the name and rarity render from the catalogue) and the chat shows. False when chat is not connected. */
-const linkInChat = (ctx, id) => { const s = ctx.account && ctx.account.social; if (!s || !s.chat.addLink(id)) return false; ctx.show('chat'); return true; };
+const linkInChat = (ctx, id, body, sc) => {
+  const s = ctx.account && ctx.account.social;
+  if (!s || !s.chat.addLink(id)) return false;
+  /* Item Details standing over Chat (item-place.js) makes room for the line just linked */
+  if (body.querySelector('.iv-item.is-lapping')) Object.assign(sc, { piece: null, worn: null, cursor: null, ask: null });
+  ctx.show('chat');
+  return true;
+};
 const chatOpen = (ctx) => ctx.wm.openIds().includes('chat');
 
 /** Commit the "new" marks the player has now seen (the residue write is deferred out of the paint). */
@@ -233,6 +237,13 @@ function doBundle(st, id, repaint, btn) {
   useBundle(st.account, st.cs, id, (fn, busy, done) => send(st, repaint, fn, busy, done, 'pick:' + id));
 }
 
+/* ...and with the question already answered (?ui=iron: the Item Details window asked it, item-acts.js) */
+function doBundleNow(st, id, repaint) {
+  const why = bundleUseBlock(st.cs, id);
+  if (why) { say(st, repaint, why, 'pick:' + id); return; }
+  useBundle(st.account, st.cs, id, (fn, busy, done) => send(st, repaint, fn, busy, done, 'pick:' + id));
+}
+
 /* Burn ONE named fuel in the Great Hearth (bury.js burnNamed): refused here only for what the screen already knows. */
 function doNamed(st, id, repaint) {
   const why = namedBlock(st.cs, id);
@@ -318,6 +329,9 @@ function doDispatch(ctx, st, repaint) {
   send(st, repaint, () => dispatchLoot(ctx.account, st.cs), tw('satchel.dispatching_loot'), (r) => dispatchWords(r.dispatch));
 }
 
+/** The doors the Item Details window sends through (?ui=iron: item-acts.js), so its presses are the bag's own. */
+export const itemDoors = Object.freeze({ wear, doSell, doNamed, doRule, unlock: doBundleNow });
+
 /* ── The context menu: built when it opens, beside the stack ── */
 function openMenu(ctx, body, st, id, at, repaint) {
   hideTip(ctx.doc);
@@ -330,7 +344,7 @@ function openMenu(ctx, body, st, id, at, repaint) {
     onClose: () => { if (sc.menu) { sc.menu = null; repaint(); } },
     alive: () => body.isConnected,
   };
-  openFloatMenu(ctx.doc, menuHtml(ctx, st, id), at, sc.menuOwner);
+  openFloatMenu(ctx.doc, (MENU.draw || menuHtml)(ctx, st, id), at, sc.menuOwner);
   repaint();
 }
 
@@ -339,7 +353,7 @@ function closeMenu(ctx, st) { if (!st.sc.menu) return false; closeFloatMenu(ctx.
 /* ── Selection (selection.js) and the cursor ── */
 function focusCursor(body, st, ctx) {
   const li = st.sc.cursor && body.querySelector('.hw-pocket[data-item="' + st.sc.cursor + '"]');
-  if (li) { li.focus({ preventScroll: false }); tipFor(ctx, st, li); }
+  if (li) { li.focus({ preventScroll: false }); if (!li.closest('.iv')) tipFor(ctx, st, li); }
 }
 
 /* Arrow keys move the cursor through the grid by its real column count. */
@@ -351,6 +365,7 @@ function moveCursor(body, st, key) {
   const cols = first ? Math.max(1, Math.round((grid.clientWidth || grid.parentElement.clientWidth) / (first.offsetWidth + 2))) : 1;   // ?ui=iron: the list lends its cells to the grid round it
   const at = Math.max(0, ids.indexOf(st.sc.cursor));
   const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[key];
+  st.sc.picking = false;
   st.sc.cursor = ids[Math.max(0, Math.min(ids.length - 1, (st.sc.cursor ? at + step : 0)))];
 }
 
@@ -423,6 +438,7 @@ function onGridDrag(st, ev, repaint) {
 function onDoll(ctx, st, action, ev, el, repaint) {
   const sc = st.sc;
   const type = ev.type;
+  if (type === 'mouseover' && action === 'hunt-supply') { tipFor(ctx, st, el); return false; }
   if (type === 'mouseover' && (action === 'slot' || action === 'fit-row' || action === 'piece-open')) { dollTip(ctx, st, el, action); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   if (action === 'slot' && (type === 'dragover' || type === 'drop' || type === 'dragleave')) return onSlotDrag(st, ev, el, repaint);
@@ -456,7 +472,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   return false;
 }
 
-const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'wear-piece-on', 'store-piece', 'sell-piece', 'break-piece', 'give-piece', 'market-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
+const DOLL_ACTS = new Set(['hunt-supply', 'slot', 'fit-row', 'wear', 'unequip', ...PIECE_ACTS, 'give-piece', 'market-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;
@@ -477,7 +493,7 @@ function onPocket(ctx, body, st, action, ev, el, repaint) {
   if (type === 'pointerup' || type === 'pointercancel' || type === 'dragend') { clearTimeout(sc.press); return false; }
   if (type !== 'click') return false;
   if (sc.pressed) { sc.pressed = false; return true; }
-  if (ev.shiftKey && chatOpen(ctx) && linkInChat(ctx, id)) return true;   // Shift+click links it into an open chat
+  if (ev.shiftKey && chatOpen(ctx) && linkInChat(ctx, id, body, st.sc)) return true;   // Shift+click links it into an open chat
   /* plain: this one (or none, with none selected); Ctrl: toggled; Shift: the range from the anchor (selection.js). A finger has no
      Ctrl: once a selection stands (the long-press menu's Select starts one) a tap toggles, as a phone's file list does. */
   pressSelect(sc, id, st.shown, { ctrl: ev.ctrlKey || ev.metaKey || (!!sc.touch && sc.sel.size > 0), shift: ev.shiftKey });
@@ -556,7 +572,11 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'm-lock': doLock(st, id, repaint); return true;
     case 'm-give': doGive(st, id, Number(el.getAttribute('data-to')), repaint); return true;
     case 'm-select': toggleSelect(sc, id); sc.menu = null; repaint(); return true;
-    case 'm-link': linkInChat(ctx, id); closeMenu(ctx, st); return true;
+    /* beside an open Storage (?ui=iron, store-side.js) */
+    case 'm-put': closeMenu(ctx, st); if (st.door) st.door.put({ item: id }, { all: true }); return true;
+    case 'm-some': { const r = el.getBoundingClientRect(); closeMenu(ctx, st); if (st.door) st.door.some(id, { x: r.left, y: r.top }); return true; }
+    case 'm-look': Object.assign(sc, { menu: null, cursor: id, look: id, piece: null, worn: null, slot: null, ask: null }); repaint(); body.querySelector('.hw-inv').focus({ preventScroll: true }); return true;
+    case 'm-link': linkInChat(ctx, id, body, sc); closeMenu(ctx, st); repaint(); return true;
     case 'm-rule': doRule(st, id, el.getAttribute('data-rule'), repaint); return true;
     default: return false;
   }

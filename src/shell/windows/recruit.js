@@ -13,6 +13,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { whole } from '../../render/format.js';
 import { IK } from '../../render/iron-kit.js';
+import { nameProblem } from '../../render/hero-name.js';
 import { outfitArt, drawOutfit, FIGURE } from '../../render/outfit-sprite.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
 import { STARTER_SETS } from '../../data/start-kit.js';
@@ -29,7 +30,9 @@ const WAYS = Object.freeze({
   mage: Object.freeze({ role: 'mage', word: 'mage' }), club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }),
 });
 const SETS = Object.freeze(Object.keys(WAYS));
-const spriteOf = (set) => outfitSprite(null, (WAYS[set] || WAYS.club).role);
+/** The role's word a starting weapon sets, and the figure it is drawn with (the Hunt Report's outlines too: report-next.js). */
+export const wayWord = (set) => t('early.rc_' + (WAYS[set] || WAYS.club).word);
+export const spriteOf = (set) => outfitSprite(null, (WAYS[set] || WAYS.club).role);
 
 /* what is picked and typed, per hero holding the offer: { key, ways, names, faults }. Display only: a reload forgets it */
 const PICKS = new WeakMap();
@@ -40,16 +43,7 @@ function picksOf(x) {
   return p;
 }
 
-/** What is wrong with a typed name, in words ('' for none, and for an empty one: the server names that hero). `taken`: names in use, lower
-    case. The server's own rule (hr_validate_display_name), said before the press; the server still judges it. Pure. */
-export function nameProblem(name, taken = []) {
-  const v = String(name || '').trim();
-  if (!v) return '';
-  if (v.length < 3 || v.length > 20) return t('early.n_length');
-  if (!/^[A-Za-z0-9 \-'._]+$/.test(v)) return t('early.n_chars');
-  if (!/^[A-Za-z0-9].*[A-Za-z0-9]$/.test(v)) return t('early.n_ends');
-  return taken.includes(v.toLowerCase()) ? t('early.n_used') : '';
-}
+export { nameProblem };
 
 const heroesOf = (ctx) => [ctx.character, ...(ctx.peers ? ctx.peers() : [])];
 function judge(ctx, p) {
@@ -98,6 +92,8 @@ renderRecruit.patch = function patchRecruit(body, ctx) {
   const go = root.querySelector('[data-hs-act="recruit-send"]');
   /* the heroes are made and still taking their seats: the offer is gone, and the window stands as it was until the answer closes it */
   if (!o && sc.pending) { text(go, t('heroes.recruiting')); prop(go, 'disabled', true); return; }
+  /* no one left to recruit and nothing asked: an empty box over the town says nothing (hunting review 2026-12-23, H59) */
+  if (!o) queueMicrotask(() => ctx.wm.close('recruit'));
   text(root.querySelector('.rc-lead'), o ? t(o.ready ? 'early.rc_lead' : 'early.rc_wait', { count, name, level: o.ready ? o.level : o.at }) : '');
   rows(root.querySelector('.rc-list'), o ? o.slots.map((slot, i) => ({ slot, i })) : [], {
     key: (r) => String(r.slot),

@@ -12,6 +12,7 @@
 //                        Cooked Shrimp, 12 left."
 //   afterDoneWords(...)  what came of the ended hunt's choice, for the summary and the away card, or '' when the older
 //                        after-hunt words (src/shell/after-hunt.js) already say it.
+// A TOWN JOB (kind trade_job, 1575-stamina-to-work.sql) is named by its recipe in all three, and says when it starts: when stamina runs out.
 // Every number is the envelope's (the count a bench has left, the yard's fee, the purse the server found): nothing here is
 // computed, spent or sent. The words are src/data/text/away.js.
 // ════════════════════════════════════════════════════════════════════════
@@ -21,10 +22,20 @@ import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { townActivityWords, partyMembershipOf, huntName } from '../session/party-sections.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
+import { jobRecipes } from '../core/trades.js';
 import { skillName } from './widgets/bits.js';
 
 /* The server's job in words ("working on Cooked Shrimp", "mining the Copper Rock"), or null. */
 const doingOf = (job) => (job ? townActivityWords({ active_kind: job.kind, active_id: job.id }) : null);
+
+/* THE LAST TOWN JOB (1575-stamina-to-work.sql): the server names it by its recipe, { kind: 'trade_job', id }, and starts it again only when the
+   stamina or the hunting hours ended the hunt. Its name ("Mine Copper Ore", src/core/trades.js jobRecipes), or null for any other job. */
+let WORK_NAMES = null;
+const workOf = (job) => {
+  if (!job || job.kind !== 'trade_job') return null;
+  if (!WORK_NAMES) WORK_NAMES = new Map(jobRecipes().map((j) => [j.id, j.name]));
+  return WORK_NAMES.get(job.id) || null;
+};
 
 /** A control value: the choice, and for training its skill ("train:melee"). */
 export const afterValue = (choice, skill) => (skill ? choice + ':' + skill : choice);
@@ -44,7 +55,9 @@ const underYard = (tr) => !!tr.rate && tr.rate.minLevel !== null && tr.rate.leve
 function trainNote(tr, skill, party) {
   const q = tr.quotes.find((x) => x.skill === skill);
   if (party) return t('away.train_party');
-  if (!q || tr.maxHours === null) return '';
+  if (!q) return '';
+  /* no longest session (Tyler 2026-12-21): it runs until the player stops it or the gold runs out */
+  if (!tr.maxHours) return t('away.train_cost_open', { fee: whole(q.feeH) });
   return t('away.train_cost', { fee: whole(q.feeH), hours: tr.maxHours });
 }
 
@@ -57,12 +70,13 @@ export function afterChoices(cs) {
   if (!a) return null;
   const tr = trainingOf(cs);
   const party = !!partyMembershipOf(cs);
-  const doing = doingOf(a.job);
+  const doing = doingOf(a.job), work = workOf(a.job);
   const options = [];
   const notes = {};
   for (const row of Object.values(AFTER_INDEX)) {
     if (row.runs === 'nothing') { options.push({ value: row.id, label: t('away.opt_wait') }); notes[row.id] = ''; }   // the select says it (no echo under it)
     else if (row.runs === 'job') {
+      if (work) { options.push({ value: row.id, label: t('away.opt_work', { job: work }) }); notes[row.id] = t('away.note_work'); continue; }
       if (!doing) continue;
       options.push({ value: row.id, label: t('away.opt_job', { doing }) });
       notes[row.id] = a.job.left !== null ? t('away.note_job_left', { n: whole(a.job.left) }) : t('away.note_job');
@@ -90,7 +104,8 @@ export function afterChoices(cs) {
    the same: the label names no session, so a yard session never says "hunt" (lane/a-training-leftovers). */
 function planWords(choice, skill, job) {
   const row = AFTER_INDEX[choice];
-  const doing = doingOf(job);
+  const doing = doingOf(job), work = workOf(job);
+  if (row && row.runs === 'job' && work) return t('away.then_work', { job: work });
   if (row && row.runs === 'training' && skill) return t('away.then_train', { skill: skillName(skill) });
   if (row && row.runs === 'job' && doing) return job.left !== null ? t('away.then_job_left', { doing, n: whole(job.left) }) : t('away.then_job', { doing });
   return t('away.then_wait');
@@ -114,6 +129,18 @@ export function thenWords(cs) {
   return planWords(a.now.choice, a.now.skill, a.job);
 }
 
+/* Why a town job did not start again, by the server's word; any other refusal reads as `done_work_no`. */
+const WORK_WHYS = Object.freeze({ short_inputs: 'away.done_work_goods', insufficient_gold: 'away.done_work_gold', dearer: 'away.done_work_dearer' });
+
+/* What came of the last town job after a hunt, or '' when the player moved the hero first or the job left the game. */
+function workDoneWords(d, name) {
+  const job = workOf(d);
+  if (!job || d.why === 'moved_on') return '';
+  if (d.state === 'pending') return t('away.done_work_pending', { name, job });
+  if (d.state === 'started') return t('away.done_work_started', { name, job });
+  return t(WORK_WHYS[d.why] || 'away.done_work_no', { name, job });
+}
+
 /**
  * What came of the ended hunt `id`'s choice, in a sentence, or '' (not this hunt, nothing came of it yet, or the hero went
  * back to its job: after-hunt.js says that from the pointer). Pure.
@@ -127,6 +154,8 @@ export function afterDoneWords(cs, id, name) {
   if (d.state === 'keep') return t('away.done_keep', { name });
   if (d.state === 'kept') return d.hunt ? t('away.done_kept', { name, ground: huntName(d.hunt) }) : '';
   /* ...a hero in a party waits in town whatever the yard was asked (the server's quote refuses it): never "heading to the yard" while it idles */
+  /* the last town job (1575-stamina-to-work.sql): on the way, begun, or why it did not begin */
+  if (d.kind === 'trade_job') return workDoneWords(d, name);
   if (d.state === 'pending') return t(partyMembershipOf(cs) ? 'away.done_party' : 'away.done_pending', { name, skill });
   if (d.state === 'started') return t('away.done_started', { name, skill });
   if (d.why === 'chose_wait') return t('away.card_idle', { name });

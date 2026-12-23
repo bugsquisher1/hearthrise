@@ -7,7 +7,7 @@
 //   groups     Supplies (food and drink) and Offense on its left, Support and Equipment (ammunition) on its right (../bar-groups.js). The
 //              second row opens upward and never moves the first; the press that opens it counts the abilities it hides
 //   a slot     iron-slots.js. A press opens its short menu, a right press turns its automation on or off
-//   supplies   one socket a kind; a press opens the Supplies window with every rule of it (iron-supplies.js)
+//   supplies   one socket a kind; a press on food or drink opens the Supplies window (iron-supplies.js), on Equipment its own (iron-equip.js)
 //   an empty   available for an ability the hero can add, or the next ones still locked, else spare (bar-groups.js groupOffers)
 //   controls   Combat Rules: target, fighting style, preset and movement as one rail of pop-ups, closed until the press under the medallion opens it
 //
@@ -22,7 +22,6 @@ import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
-import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { ABILITY_LANES } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
@@ -35,6 +34,7 @@ import { riskOn } from '../../session/danger-sections.js';
 import { switchOn } from '../../session/player-switch.js';
 import { vitalsNow, stockNow } from '../hud-predict.js';
 import { foldOpen, setFold } from '../hud-folds.js';
+import { roleName } from '../role-name.js';
 import { slotWhy } from '../slot-waits.js';
 import { castOf } from '../cast-facts.js';
 import { serverBar, sendBar, answerWithin } from '../bar-draft.js';
@@ -49,8 +49,10 @@ import { staminaRowHtml } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
 import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
-import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, addSupply, actRule, flush, setOn } from './iron-supplies.js';
-import { openLayer, closeLayer, layerOpen, standOver, showIronTip, hideIronTip, patchIronTip } from './iron-layers.js';
+import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, WINDOW_KINDS, foodTipHtml } from './iron-supplies.js';
+import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
+import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
+import { openLayer, closeLayer, layerOpen, standOver, standClear, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
@@ -95,7 +97,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
     + '<div class="hi-core">' + medalHtml() + vital('hp', t('hud.hp')) + vital('mana', t('hud.mana'))
     + '<span class="hi-keeper" data-coach-hook="fight-settings">' + keyHtml('hb.second', t('ironhud.abilities')) + keyHtml('hb.controls', t('ironhud.combat_rules')) + '</span></div>'
     + rows('r') + DIVIDER + equipped + '</div>'
-    + suppliesHtml()
+    + suppliesHtml() + equipHtml()
     + '<div class="ik-panel hi-menu" role="menu"><b class="hi-pop-h"></b>' + ['edit', 'toggle', 'clear'].map((x) => '<button type="button" class="hh-seg" role="menuitem" data-hs-act="hi-menu" data-x="' + x + '"></button>').join('') + '</div>'
     + '<div class="hb-tip" role="tooltip"></div><div class="ik-panel hi-town">' + staminaRowHtml() + '</div>'
     + '<div class="hb-drop" role="menu" aria-label="' + t('widgets.drop_the_action') + '"><b class="hb-drop-t"></b>'
@@ -157,7 +159,7 @@ export function patchIronBar(el, ctx, b) {
   const h = huntOf(cs), hero = h && !h.ended ? h.hero : null, pct = foldOpen(cs, 'hb.pct');
   const two = foldOpen(cs, 'hb.second'), ctl = foldOpen(cs, 'hb.controls');
   const plan = barGroups(b.slots, role), skills = skillsOf(cs), worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null;
-  const count = set ? counterOf(cs, set, b.facts) : null, supplies = {};
+  const count = set ? counterOf(cs, set, b.facts) : null, supplies = /** @type {Record<string, ReturnType<typeof supplyPlan>>} */ ({});
   if (set) for (const k of BAR_SUPPLIES) supplies[k] = supplyPlan(k, plan.supplies[k], set, { count, worn, bag: b.facts.bag, skills });
   const castCtx = { bag: b.facts.bag, store: set ? set.store : [], skills, set };
   /* one slot as it stands: read again by the tooltip while it shows */
@@ -172,8 +174,8 @@ export function patchIronBar(el, ctx, b) {
 
   const xp = v.xpPct === null || v.xpPct === undefined ? null : Math.max(0, Math.min(1, v.xpPct));
   const hp = share(v.hp, v.hpMax), mana = share(v.mana, v.manaMax);
-  const lines = set && switchOn(ctx.peers(), USE_LINES) ? useLines(supplies, hero ? riskOn(cs, h.huntId) : null, role) : null;
-  n.lines = lines;
+  n.lines = set ? useLines(supplies, hero ? riskOn(cs, h.huntId) : null, role) : null;   // its tooltip says them always, the rings draw them when asked
+  const lines = switchOn(ctx.peers(), USE_LINES) ? n.lines : null;
   patchMedal(el.querySelector('.hi-medal'), bar, cs, { hp, mana, xp, level: v.level, name: nameOf(cs), lines }, b.now);
   attr(bar, 'style', '--hi-heat:' + Math.round((xp || 0) * 50) / 50);
   cls(bar, 'is-idle', !hero);   // home from a hunt: Stamina stands here, not in the Analyzer
@@ -209,11 +211,22 @@ export function patchIronBar(el, ctx, b) {
     prop(s, 'disabled', !set);
     if (supplies[k]) patchSupply(s, ctx, supplies[k], k === 'ammo' ? 0 : left, unmetSupply(n, k).length > 0);
   }
-  if (layerOpen(el, 'supplies')) { if (set) patchSupplies(el.querySelector('.hi-supwin'), ctx, supplies, SAYS.get(el)); else closeLayer(el, 'supplies'); }
+  if (layerOpen(el, 'supplies')) {
+    const win = el.querySelector('.hi-supwin.is-open');
+    if (!set) closeLayer(el, 'supplies');
+    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, bag: b.facts.bag }, SAYS.get(el));
+    else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
+  }
   patchControlsRail(el, cs, set);
   /* the rail's presses stand once the hero's settings section has come (hidden before it, never an off press with no reason: tests/say-why.mjs SW-2) */
   for (const p of el.querySelectorAll('.hi-rail > .hi-pop')) prop(p, 'hidden', !set);
   patchIronTip(el);
+}
+
+/* The food and drink plans of the open Supplies window: its unsaved copy of the bar (iron-draft.js), with the same counts. */
+function draftPlans(n) {
+  const cs = n.ctx.character, set = draftSet(cs, n.set), at = barGroups(set.slots, n.role).supplies, count = counterOf(cs, set, n.facts);
+  return { food: supplyPlan('food', at.food, set, { count }), drink: supplyPlan('drink', at.drink, set, { count }) };
 }
 
 /* ── tooltips: each is written from what the bar last read ── */
@@ -249,7 +262,22 @@ function tipOfMedal(el) {
     + at('ironhud.food_used', 'hud.hp', l.food) + at('ironhud.drink_used', 'hud.mana', l.drink) + at('ironhud.falls_back', 'hud.hp', l.fall);
   const foot = (v.xpPct === null || v.xpPct === undefined ? '' : IK.row(t('ironhud.xp_label'), Math.floor(v.xpPct * 100) + '%'))
     + (a && a.nextLevelMs !== null ? IK.row(t('ironhud.next_level'), shortTime(a.nextLevelMs)) : '');
-  return IK.tip({ name: nameOf(cs) || t('hud.level'), sub: (v.level === null ? '' : t('hud.level') + ' ' + v.level) + (HUNT_ROLES[n.role] ? ' ' + HUNT_ROLES[n.role].label : '') }, body, foot);
+  return IK.tip({ name: nameOf(cs) || t('hud.level'), sub: (v.level === null ? '' : t('hud.level') + ' ' + v.level) + (roleName(n.role) ? ' ' + roleName(n.role) : '') }, body, foot);
+}
+
+/* A food, drink or ammunition in the open window: a rule's row, one on offer, or one that fits the Equipment slot. */
+function tipOfItem(el, row) {
+  const n = NOW.get(el), k = row.getAttribute('data-kind'), of = row.getAttribute('data-rule'), id = row.getAttribute('data-id');
+  const carried = (x) => ((n.facts.bag || []).find((r) => r.id === x) || { qty: 0 }).qty;
+  if (of !== null) {
+    const rule = () => (k === 'ammo' ? NOW.get(el).supplies : draftPlans(NOW.get(el)))[k].rules.find((r) => r.slot === Number(of));
+    const r = rule();
+    if (!r || !r.id) return null;
+    return k === 'ammo' ? () => equipTipHtml(n.ctx, r.id, carried(r.id)) : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
+  }
+  if (k === 'ammo') return () => equipTipHtml(n.ctx, id, carried(id));
+  const c = CONSUMABLES[id], sold = c && c.source === 'store' ? n.set.store.find((x) => x.id === id) : null;
+  return () => foodTipHtml(n.ctx, { kind: k, id, n: carried(id), price: sold ? sold.price : null }, restores(NOW.get(el)));
 }
 
 /* The hover of `hit`, or null for a thing with none. */
@@ -258,8 +286,9 @@ function tipFor(el, action, hit) {
   if (action === 'slot') return hit.classList.contains('is-empty') ? () => tipOfEmpty(el, hit) : () => tipOfSlot(el, i);
   if (action === 'hi-supply') {
     const k = hit.getAttribute('data-kind');
-    return () => { const n = NOW.get(el); return supplyTipHtml(n.ctx, n.supplies[k], restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
+    return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
   }
+  if (action === 'hi-item' || (action === 'hi-rule' && ['edit', 'pick'].includes(hit.getAttribute('data-x')))) return tipOfItem(el, hit.closest('[data-kind]'));
   if (action === 'hi-medal') return () => tipOfMedal(el);
   if (action === 'hi-head' && hit.getAttribute('data-x') !== 'equipped') return () => tipOfHead(el, hit.getAttribute('data-x'));
   return null;
@@ -320,36 +349,60 @@ function watchRight(el) {
 const AGAIN = new WeakMap();   // the bar widget -> the widget's own patch (action-bar.js), for a press that arrives outside its events
 const patchAgain = (el) => { const f = AGAIN.get(el); if (f) f(); };
 
-function openSupplies(ctx, el, repaint) {
-  if (layerOpen(el, 'supplies')) { closeLayer(el, 'supplies'); return; }
-  const win = el.querySelector('.hi-supwin');
+/* Close the open Supplies or Equipment window, unless its unsaved changes keep it (it asks). True when it closed. */
+function leave(ctx, el, repaint) {
+  const ok = mayClose(ctx.character);
+  if (ok) closeLayer(el, 'supplies'); else { closePop(el); repaint(); }
+  return ok;
+}
+
+/* A press on a socket opens the window of its own kind: food and drink the Supplies window, Equipment what fits that slot. A second press closes it. */
+function openSupplies(ctx, el, hit, repaint) {
+  const equip = hit.getAttribute('data-kind') === 'ammo', win = el.querySelector(equip ? '.hi-supwin.is-equip' : '.hi-supwin:not(.is-equip)'), cs = ctx.character;
+  if (layerOpen(el, 'supplies')) {
+    const same = win.classList.contains('is-open');
+    if (same && !equip && hit.getAttribute('data-kind') !== win.getAttribute('data-of')) { attr(win, 'data-of', hit.getAttribute('data-kind')); return; }   // Food, then Drink: the one window holds both
+    if (!leave(ctx, el, repaint) || same) return;
+  }
+  attr(win, 'data-of', hit.getAttribute('data-kind'));
+  if (!equip) startDraft(cs);
   closePop(el);
   SAYS.set(el, '');
+  const place = () => { if (typeof ctx.place === 'function') ctx.place(); };   // a tip that stands where the window opens waits for it (hud-room.js dockTownCoach)
   /* the bar's own sockets keep it open: a press on another kind is still a press in Supplies */
-  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { closePop(el); flush(ctx.character, repaint); } });
+  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { closePop(el); dropDraft(cs); place(); }, mayClose: () => { const ok = mayClose(cs); if (!ok) repaint(); return ok; } });
   repaint();
+  standClear(el, win, hit);
+  place();
   win.querySelector('.ik-cell').focus({ preventScroll: true });
 }
 
 function actSupplies(ctx, el, hit, { repaint, openOn }) {
-  const cs = ctx.character, x = hit.getAttribute('data-x'), slot = Number(hit.getAttribute('data-n')), win = el.querySelector('.hi-supwin');
-  const say = (r) => { SAYS.set(el, !r || r.ok || r.error === 'busy' ? '' : refusalWords(r.error)); repaint(); };
+  const cs = ctx.character, x = hit.getAttribute('data-x'), slot = Number(hit.getAttribute('data-n')), win = hit.closest('.hi-supwin');
+  const say = (r) => { SAYS.set(el, !r || r.ok || r.error === 'busy' ? '' : r.words || refusalWords(r.error)); repaint(); };
   if (x === 'add') {
     const pop = win.querySelector('.hi-pop.is-add'), was = pop.classList.contains('is-open');
     closePop(el);
     if (was) return;
-    fillOffers(win, ctx, NOW.get(el).castCtx.bag);
+    fillOffers(win, ctx, draftSet(cs, NOW.get(el).set), NOW.get(el).castCtx.bag, restores(NOW.get(el)));
     openLayer(el, 'pop', pop, { doc: ctx.doc, go: hit });
   } else if (x === 'pick') {
     closePop(el);
-    SAYS.set(el, t('widgets.putting_it_on_the_bar'));
+    const id = hit.getAttribute('data-id');
+    SAYS.set(el, editDraft(cs, (bar) => withSupply(bar, id, barGroups(bar, null).supplies[CONSUMABLES[id].kind])) ? '' : refusalWords('bar_full'));
     repaint();
-    const id = hit.getAttribute('data-id'), c = CONSUMABLES[id];
-    answerWithin(() => addSupply(cs, id, c ? NOW.get(el).plan.supplies[c.kind] : [], repaint)).then(say);
-  } else if (x === 'edit') { closeLayer(el, 'supplies'); openOn(ctx, slot); }
-  else {
-    const kind = BAR_SUPPLIES.find((k) => NOW.get(el).plan.supplies[k].includes(slot));
-    if (kind) actRule(cs, x, slot, NOW.get(el).plan.supplies[kind], repaint, say);
+  } else if (x === 'wear') {
+    SAYS.set(el, t('bag.equipping'));
+    repaint();
+    answerWithin(() => wearAmmo(cs, hit.getAttribute('data-id'))).then(say);
+  } else if (x === 'edit') { if (leave(ctx, el, repaint)) openOn(ctx, slot); }
+  else if (win.classList.contains('is-equip')) {   // an ammunition rule changes at once, as Equip does
+    const bar = serverBar(cs), next = bar && withPress(bar, x, slot, NOW.get(el).plan.supplies.ammo);
+    if (next) sendBar(cs, next, repaint).then(say);
+  } else {
+    SAYS.set(el, '');
+    editDraft(cs, (bar) => { const g = barGroups(bar, null).supplies; return withPress(bar, x, slot, g[WINDOW_KINDS.find((k) => g[k].includes(slot))] || []); });
+    repaint();
   }
 }
 
@@ -365,7 +418,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   switch (ev.type) {
     case 'mouseover': case 'focusin': {
       const build = NOW.has(el) && !(ev.type === 'focusin' && !ev.target.matches(':focus-visible')) ? tipFor(el, action, hit) : null;
-      if (build && !closedOver(el)) showIronTip(el, hit, build);
+      if (build && (!closedOver(el) || hit.closest('.hi-pop.is-add'))) onHover(ev, hit, () => showIronTip(el, hit, build));
       return true;
     }
     case 'mouseout': case 'focusout': if (!hit.contains(ev.relatedTarget)) hideIronTip(el); return true;
@@ -390,8 +443,15 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
     repaint();
     if (typeof ctx.place === 'function') ctx.place();   // the panels over the bar stand clear of its new height
   }
-  if (action === 'hi-supply') openSupplies(ctx, el, repaint);
-  if (action === 'hi-sup-close') closeLayer(el, 'supplies');
+  if (action === 'hi-supply') openSupplies(ctx, el, hit, repaint);
+  if (action === 'hi-sup-close') leave(ctx, el, repaint);
+  if (action === 'hi-sup-discard') { dropDraft(cs); closeLayer(el, 'supplies'); }
+  if (action === 'hi-sup-save') {
+    closePop(el);
+    SAYS.set(el, t('shell.saving'));
+    saveDraft(cs, repaint).then((r) => { SAYS.set(el, r.ok ? '' : refusalWords(r.error)); if (r.ok) { dropDraft(cs); closeLayer(el, 'supplies'); } repaint(); });
+    repaint();
+  }
   if (action === 'hi-rule') actSupplies(ctx, el, hit, { repaint, openOn });
   if (action === 'hi-menu') {
     const menu = el.querySelector('.hi-menu'), i = Number(menu.getAttribute('data-slot')), id = menu.getAttribute('data-id'), x = hit.getAttribute('data-x');

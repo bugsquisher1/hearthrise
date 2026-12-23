@@ -22,6 +22,14 @@ import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
 import '../../data/text/late/hearth.js';
 import { glossHtml } from '../../render/gloss.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
+
+/* THE NEW INTERFACE (?ui=iron): the Hearth as a look into its fire (./hearth-iron.js), its words and its sheet fetched with it the first time it is
+   drawn. The presses below stay the only ones that send anything. */
+const IRON = bodyLoader(new URL('./hearth-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/iron-town.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-town'));
 
 const SCRATCH = new WeakMap();
 /* Display scratch per CharacterSession: a press in flight and the last answer's words (never a number the server owns). */
@@ -37,18 +45,19 @@ const rowHtml = () => '<li class="hw-line hfl-row"><span class="hw-line-name hfl
   + '<button type="button" class="hh-tool" data-hs-act="flame-burn">' + esc(t('hearth.burn_all')) + '</button></li>';
 
 /* THE ONE FIRE TAKES EVERY HERO'S REMAINS (playtest loop 12): the account's open heroes, the one on screen first, their bags and Storage as one list */
-const heroesOf = (ctx, cs) => [cs, ...(ctx.peers ? ctx.peers() : []).filter((p) => p && p !== cs)];
-function allRemains(heroes) {
+export const heroesOf = (ctx, cs) => [cs, ...(ctx.peers ? ctx.peers() : []).filter((p) => p && p !== cs)];
+export function allRemains(heroes) {
   const sum = new Map();
   for (const r of [...heroes.flatMap((h) => bagOf(h) || []), ...(bankOf(heroes[0]) || [])]) sum.set(r.id, (sum.get(r.id) || 0) + r.qty);
   return [...sum].map(([id, qty]) => ({ id, qty }));
 }
 /* ...and the account's Storage, through the hero on screen, last */
-const holdersOf = (heroes, item) => [...heroes.map((h) => ({ cs: h, qty: ((bagOf(h) || []).find((r) => r.id === item) || { qty: 0 }).qty })),
+export const holdersOf = (heroes, item) => [...heroes.map((h) => ({ cs: h, qty: ((bagOf(h) || []).find((r) => r.id === item) || { qty: 0 }).qty })),
   { cs: heroes[0], qty: ((bankOf(heroes[0]) || []).find((r) => r.id === item) || { qty: 0 }).qty, stored: true }].filter((h) => h.qty > 0);
 
 /** The skeleton (built once per opening). */
-export function renderHearth() {
+export function renderHearth(ctx) {
+  if (ctx && uiIron(ctx.doc)) return '<div class="hw-hearth is-iron ti ti-hearth"></div>';
   const segs = STOKE_KEEPS.map((k) => '<button type="button" class="hh-seg" data-hs-act="flame-keep" data-keep="' + esc(k) + '">'
     + esc(t('hearth.keep_' + k)) + '</button>').join('');
   /* the lead line first (lane/hearth-clarity): what the window is for, then the luck it gives, the fire as a bar, what hunting uses */
@@ -72,6 +81,11 @@ renderHearth.patch = function patchHearth(body, ctx) {
   const root = body.querySelector('.hw-hearth');
   if (!cs || !root) return;
   const sc = scratchOf(cs);
+  if (root.classList.contains('is-iron')) {
+    const again = () => { if (body.isConnected !== false) renderHearth.patch(body, ctx); };
+    if (IRON.body) IRON.body.patchIron(root, ctx, sc, again); else { text(root, IRON.words()); IRON.load(again); }
+    return;
+  }
   const m = hearthModel(flameOf(cs), allRemains(heroesOf(ctx, cs)), sc.pending);
   attr(root, 'hidden', m ? null : '');
   if (!m) return;
@@ -113,8 +127,12 @@ renderHearth.patch = function patchHearth(body, ctx) {
   text(root.querySelector('.hh-intent-msg'), sc.msg);
 };
 
+/* the new drawing alone answers the pointer (its tooltips) */
+Object.defineProperty(renderHearth, 'events', { get: () => (IRON.body ? ['mouseover', 'mouseout'] : []) });
+
 renderHearth.act = function actHearth(ctx, body, action, ev, el) {
   const cs = ctx.character;
+  if (cs && body.querySelector('.hw-hearth.is-iron') && (!IRON.body || IRON.body.actIron(ctx, body, scratchOf(cs), action, ev, el, () => ctx.refresh('hearth')))) return true;
   if (!cs || (action !== 'flame-burn' && action !== 'flame-keep' && action !== 'flame-sell-rest')) return false;
   const sc = scratchOf(cs);
   const repaint = () => ctx.refresh('hearth');
@@ -127,14 +145,15 @@ renderHearth.act = function actHearth(ctx, body, action, ev, el) {
       (a) => (a.kept > 0 ? t('hearth.burned_kept', { n: whole(a.burned || 0), kept: whole(a.kept) }) : t('hearth.burned', { n: whole(a.burned || 0) })), cs);
     return true;
   }
+  const quiet = uiIron(ctx.doc);   // the new window's lit row and its mark are the answer (hearth-iron.js)
   if (action === 'flame-sell-rest') {
     if (!m.sellRest.can) return true;
     const on = !m.sellRest.on;
-    runIntent(sc, repaint, () => setSellRest(ctx.account, cs, on), t('hearth.stoke_setting'), () => t(on ? 'hearth.sell_rest_on' : 'hearth.sell_rest_off'), cs);
+    runIntent(sc, repaint, () => setSellRest(ctx.account, cs, on), t('hearth.stoke_setting'), () => (quiet ? '' : t(on ? 'hearth.sell_rest_on' : 'hearth.sell_rest_off')), cs);
     return true;
   }
   const k = m.keeps.find((x) => x.keep === el.getAttribute('data-keep'));
   if (!k || !k.can) return true;
-  runIntent(sc, repaint, () => setStoke(ctx.account, cs, k.keep), t('hearth.stoke_setting'), () => t('hearth.stoke_set', { rule: k.label }), cs);
+  runIntent(sc, repaint, () => setStoke(ctx.account, cs, k.keep), t('hearth.stoke_setting'), () => (quiet ? '' : t('hearth.stoke_set', { rule: k.label })), cs);
   return true;
 };

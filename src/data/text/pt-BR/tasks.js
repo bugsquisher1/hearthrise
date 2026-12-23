@@ -1,7 +1,7 @@
 // src/data/text/pt-BR/tasks.js — src/data/text/tasks.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const TASKS = {
   tasks: 'Tarefas',
-  count_new: 'Tarefas ({count} novas)',
+  count_new: 'Tarefas (Novas: {count})',
   close: 'Minimizar Tarefas',
   completed: 'Concluídas',
   suggested: 'Ações Sugeridas',
@@ -12,9 +12,12 @@ export const TASKS = {
   board: 'Quadro de Tarefas',
   defeated: '{name}: Derrotados',
   claimed: 'Recebida',
+  bonus: 'Bônus Recebido',
+  bonus_tip: 'Não conta para o limite diário',
   cache_claimed: 'Baú Diário: Recebido',
   none: 'Nenhuma Tarefa de Caça',
   limit: 'Limite Diário Atingido',
+  resets: 'Renova em {left}',
   full: 'Bolsa Cheia',
   after_hunt: 'Paga no Fim da Caçada',
   complete: 'Concluída',
@@ -34,4 +37,8 @@ export const TASKS = {
   bless: 'Receber uma Bênção',
   bless_free: 'Grátis até o Nível {level}',
   bless_go: 'Abençoar',
+  bless_one: 'Grátis para {name}',
+  bless_crew: { one: 'Grátis para 1 Herói', other: 'Grátis para {count} Heróis' },
+  blessed: { one: '1 Herói Abençoado', other: '{count} Heróis Abençoados' },
+  tower: 'Sem perda de XP na derrota',
 };

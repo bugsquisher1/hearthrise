@@ -54,10 +54,13 @@ export function validateWindowRows(rows) {
     if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id))) throw new Error('shell windows: ' + r.id + ' beside is a list of other windows');
     if (r.size !== undefined && !['s', 'c', 'm', 'r', 'w', 'l'].includes(r.size)) throw new Error('shell windows: ' + r.id + " size is 's', 'c', 'm', 'r', 'w', 'l' or absent");
     if ((r.ironWidth !== undefined && !(r.size && Number.isInteger(r.ironWidth) && r.ironWidth >= 280)) || (r.keepsPlace !== undefined && (r.keepsPlace !== true || !r.size || r.home || r.modal))) throw new Error('shell windows: ' + r.id + ' ironWidth and keepsPlace are for a docked row with a size');
+    if (r.bigWidth !== undefined && !(r.size === 'l' && Number.isInteger(r.bigWidth) && r.bigWidth > 1560)) throw new Error('shell windows: ' + r.id + ' bigWidth is a width over the L cap, on an L row');
     /* its width while window `id` is open too, on a World under IRON_COMPACT_BELOW (?ui=iron: the bag beside Storage) */
     if (r.besideWidth !== undefined && !(r.ironWidth && r.besideWidth && Number.isInteger(r.besideWidth.w) && r.besideWidth.w >= 280 && r.besideWidth.w < r.ironWidth && (r.beside || []).includes(r.besideWidth.id))) throw new Error('shell windows: ' + r.id + ' besideWidth names a partner and a width under its ironWidth');
     if (r.over !== undefined && !(r.over === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' over is true on a docked row, or absent');
     if (r.rise !== undefined && !(r.rise === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' rise is true on a docked row, or absent');
+    /* a town window as tall as its approved drawing: it rises over the bar under ?ui=iron alone (review T03); the live one keeps to its place above it */
+    if (r.ironRise !== undefined && !(r.ironRise === true && r.size && !r.rise && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' ironRise is true on a docked row with a size, or absent');
     if (r.pageOf !== undefined && !(Array.isArray(r.pageOf) && r.pageOf.length && r.pageOf.every((x) => typeof x === 'string' && x !== r.id) && r.launcher === false)) throw new Error('shell windows: ' + r.id + ' pageOf lists its hosts, on a row with no launcher icon');
     if (r.place !== undefined && r.place !== 'town') throw new Error('shell windows: ' + r.id + " place is 'town' or absent");
     if (r.help !== undefined && !/^[a-z]+\.[a-z0-9_]+$/.test(r.help)) throw new Error('shell windows: ' + r.id + ' help names a text row');

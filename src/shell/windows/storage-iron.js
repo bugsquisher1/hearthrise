@@ -14,7 +14,7 @@ import { attr, cls, element, markup, prop, rows, text } from '../../render/paint
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { bagOf, bankOf, shopOf } from '../../session/item-sections.js';
+import { bagOf, bankOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { storedPiecesOf } from '../../session/piece-sections.js';
 import { STORE_SEEN_MAX } from '../../session/residue.js';
@@ -24,8 +24,8 @@ import { itemName } from '../widgets/bits.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { askDemand, demandOf } from '../market-demand.js';
 import { nameWithTraits, standingWord } from '../piece-words.js';
-import { noteOpenChest } from '../open-chest.js';
-import { markStored } from '../storage-model.js';
+import { depositChest, noteOpenChest } from '../open-chest.js';
+import { markStored, storeAwayWords } from '../storage-model.js';
 import { hideTip, showTip } from './item-tip.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { patchCount, patchNeed, pocketHtml } from './inventory/pockets.js';
@@ -34,10 +34,18 @@ import { askAmount, press, residueOf } from './storage.js';
 import { rareHtml } from './storage-rares.js';
 import { KINDS, SORTS, fillOf, fullName, nameWhy, prefsOf, shortName, shownIn, spacesIn, standsOn, tidyName } from './storage-iron/model.js';
 import { askHtml, equipHtml, growLabel, nextHtml, nextNeeds, renameHtml } from './storage-iron/over.js';
-import { buyChest, dropOn, equipOn, moveRareOut, moveTo, saveName, startDrag } from './storage-iron/carry.js';
+import { bringIn, buyChest, dropOn, equipOn, moveRareOut, moveTo, saveName, startDrag } from './storage-iron/carry.js';
 
 /** The line a finished move answers with, for ./storage.js's queue. */
-export const movedWords = (dir, id, n) => t(dir === 'withdraw' ? 'chests.withdrawn' : 'chests.deposited', { item: n > 1 ? t('chests.times', { item: itemName(id), n: whole(n) }) : itemName(id) });
+export function movedWords(dir, id, n, cs) {
+  const item = n > 1 ? t('chests.times', { item: itemName(id), n: whole(n) }) : itemName(id), other = dir === 'deposit' ? otherChest(cs, id) : null;
+  return other ? t('chests.deposited_in', { item, chest: shortName(other) }) : t(dir === 'withdraw' ? 'chests.withdrawn' : 'chests.deposited', { item });
+}
+/* a deposit joined its stack in another chest than the open one, or the open one was full: that chest is named */
+function otherChest(cs, id) {
+  const store = chestStoreOf(cs), at = depositChest();
+  return store && at && store.chestOf(id) !== at ? store.chests.find((c) => c.id === store.chestOf(id)) || null : null;
+}
 export const movedStacks = (dir, n) => t(dir === 'withdraw' ? 'chests.withdrawn_n' : 'chests.deposited_n', { count: n });
 
 const away = (cs) => { const h = huntOf(cs); return !!(h && !h.ended); };
@@ -53,7 +61,7 @@ function build(root, sc) {
     + '<div class="stg-well"><ul class="hw-pockets" role="listbox" aria-label="' + esc(t('bag.store_in_storage')) + '"></ul><p class="stg-none"></p></div>'
     + '<div class="stg-next"></div><i class="stg-floor" aria-hidden="true"></i></div>'
     + '<div class="stg-over"></div>'
-    + '<div class="stg-foot"><div class="stg-qty" role="group" aria-label="' + esc(t('chests.quantity')) + '"><span>' + esc(t('chests.quantity')) + '</span>'
+    + '<div class="stg-foot"><div class="stg-qty" role="group" aria-label="' + esc(t('chests.quantity')) + '"><span title="' + esc([t('chests.key_stack'), t('chests.key_some'), t('chests.key_options')].join('\n')) + '">' + esc(t('chests.quantity')) + '</span>'
     + [['one', t('chests.one')], ['all', t('chests.stack')]].map(([id, l]) => IK.btn(l, { act: 'qty', attrs: { 'data-qty': id, 'aria-pressed': 'false' } })).join('') + '</div>'
     + IK.btn('', { act: 'next', cls: 'stg-grow' }) + '</div>'
     + '<p class="stg-say" role="status" aria-live="polite"></p>';
@@ -68,7 +76,7 @@ function chestsHtml(store, at, fill) {
   }).join('');
 }
 
-/* the grid: Rares, then stacks, then the empty sockets. A stack stands still during a hunt; a Rare never does */
+/* the grid: Rares, then stacks, then the empty sockets. A stack stands still during a hunt; so does a Rare (1627-rare-storage-town.sql) */
 function patchCells(root, ctx, sc, shown, spaces, still) {
   const list = shown.rares.map((p) => ({ key: ' rare:' + p.id, p })).concat(shown.stacks.map((r) => ({ key: r.id, r })), Array.from({ length: spaces }, (_, i) => ({ key: ' space:' + i })));
   rows(root.querySelector('.hw-pockets'), list, {
@@ -120,7 +128,7 @@ function patchOver(root, ctx, sc, store) {
 const heroesOf = (ctx) => [ctx.character].concat((ctx.peers && ctx.peers()) || []).filter((h, i, all) => h && all.indexOf(h) === i).sort((a, b) => a.slot - b.slot);
 
 /** Draw Storage into its root. */
-export function patchIron(root, ctx, sc) {
+export function patchIron(root, ctx, sc, repaint) {
   const cs = ctx.character, bank = bankOf(cs), bag = bagOf(cs), store = chestStoreOf(cs);
   if (!bank || !bag || !store) { if (!root.querySelector('.stg-body')) text(root, t('bag.store_reading')); return; }
   if (!root.querySelector('.stg-body')) build(root, sc);
@@ -130,9 +138,10 @@ export function patchIron(root, ctx, sc) {
   if (marks) queueMicrotask(() => cs.setResidue('storeSeen', marks));
   const prefs = viewOf(cs), hunt = away(cs), at = standsOn(store, prefs, { query: sc.query.trim(), next: sc.next }), fill = fillOf(store, bank);
   if (at.mode !== 'next') sc.next = false;
-  const o = { cat: prefs.cat, sort: prefs.sort, query: sc.query, bids: (shopOf(cs) || {}).bids, seen: marks || residueOf(cs).storeSeen || {} };
+  const o = { cat: prefs.cat, sort: prefs.sort, query: sc.query, seen: marks || residueOf(cs).storeSeen || {} };
   const shown = shownIn(store, at.mode === 'next' ? [] : bank, at.mode === 'next' ? [] : storedPiecesOf(cs), at, o);
-  noteOpenChest(root, at.mode === 'chest' && store.apart ? at.chest.id : null);
+  const own = at.mode === 'chest' && store.apart ? at.chest : null;
+  if (noteOpenChest(root, own ? own.id : null, !!own && (fill.get(own.id) || 0) >= own.cap, hunt ? null : storeIn(root, ctx, sc, repaint)) && typeof ctx.refresh === 'function') queueMicrotask(() => ctx.refresh('inventory'));
   attr(root, 'data-mode', at.mode);
   attr(root, 'data-art', String(at.art));
   cls(root, 'is-pending', sc.pending);
@@ -156,6 +165,23 @@ export function patchIron(root, ctx, sc) {
   patchOver(root, ctx, sc, store);
 }
 
+/* THE INVENTORY'S SIDE (../open-chest.js storeDoor): while Storage stands open in town a press on the bag puts the item in, by the rule of a press here:
+   Transfer Quantity, Shift for the whole stack, Ctrl for a count. What is said about it stands on Storage's own line. */
+function storeIn(root, ctx, sc, repaint) {
+  const cs = ctx.character, rowOf = (id) => (bagOf(cs) || []).find((r) => r.id === id);
+  const some = (id, at) => { const row = rowOf(id); if (row) askAmount(ctx, root, cs, sc, repaint, row, 'deposit', at, t('chests.some_in')); };
+  return {
+    root,
+    put(thing, o) {
+      if (thing.piece) { bringIn(ctx, sc, repaint, depositChest(), thing); return; }
+      const row = rowOf(thing.item);
+      if (!row) return;
+      if (o.count && row.qty > 1) some(row.id, o.at); else press(ctx.account, cs, sc, repaint, { id: row.id, dir: 'deposit', qty: o.all || viewOf(cs).press === 'all' ? 'all' : 1 });
+    },
+    some,
+  };
+}
+
 /* Transfer Quantity, and the one press that grows Storage: it opens the next chest's page, and there it buys (lit once everything asked is held) */
 function patchFoot(root, cs, sc, store, prefs, at, hunt, bank) {
   for (const b of root.querySelectorAll('.stg-qty > button')) attr(b, 'aria-pressed', String(b.getAttribute('data-qty') === prefs.press));
@@ -169,7 +195,7 @@ function patchFoot(root, cs, sc, store, prefs, at, hunt, bank) {
   cls(g, 'is-on', ok);
   const say = root.querySelector('.stg-say'), many = store.apart && store.chests.filter((c) => c.built).length > 1;
   const keys = [t('chests.key_stack'), t('chests.key_some'), t('chests.key_options')].concat(at.mode === 'chest' && many ? [t('chests.key_drag')] : []);
-  const said = sc.msg || (hunt ? t('bag.store_rares_now') : store.reserved ? t('chests.reserved', { n: whole(store.reserved) }) : '');
+  const said = sc.msg || (hunt ? storeAwayWords(cs) : store.reserved ? t('chests.reserved', { n: whole(store.reserved) }) : '');
   markup(say, said ? esc(said) : keys.map((k) => '<span>' + esc(k) + '</span>').join(''));
   cls(say, 'is-answer', !!sc.msg);
   cls(say, 'is-said', !sc.msg && (hunt || !!store.reserved));
@@ -194,9 +220,9 @@ function optionsMenu(ctx, body, sc, at, thing, repaint) {
   if (!store || (!row && !p)) return;
   const here = p ? p.chest || STARTER : store.chestOf(row.id), list = [];
   if (p) list.push(['m-equip', t('controls.equip')]);
-  list.push(['m-out', t('controls.withdraw')]);
+  if (!away(cs)) list.push(['m-out', t('controls.withdraw')]);
   if (row && row.qty > 1) list.push(['m-some', t('chests.some')]);
-  if (store.apart) for (const c of store.chests) if (c.built && c.id !== here) list.push(['m-to', t('chests.move_to', { chest: shortName(c) }), ' data-chest="' + esc(c.id) + '"']);
+  if (store.apart && !away(cs)) for (const c of store.chests) if (c.built && c.id !== here) list.push(['m-to', t('chests.move_to', { chest: shortName(c) }), ' data-chest="' + esc(c.id) + '"']);
   hideTip(ctx.doc);
   openFloatMenu(ctx.doc, '<b class="hw-menu-title">' + esc(p ? standingWord(p) + ' ' + nameWithTraits(p) : itemName(row.id)) + '</b>' + MENU(list), at, {
     label: t('chests.options'), alive: () => body.isConnected, onClose: () => {},
@@ -222,7 +248,7 @@ function actThing(ctx, body, root, sc, ev, el, repaint) {
   const cs = ctx.character, piece = el.getAttribute('data-piece'), thing = piece ? { piece } : { item: el.getAttribute('data-item') }, type = ev.type;
   if (type === 'mouseover') { tipAt(ctx, sc, root, el, thing); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
-  if (type === 'contextmenu') { ev.preventDefault(); if (piece || !away(cs)) optionsMenu(ctx, body, sc, { x: ev.clientX, y: ev.clientY }, thing, repaint); else sayHeld(sc, repaint); return true; }
+  if (type === 'contextmenu') { ev.preventDefault(); if (piece || !away(cs)) optionsMenu(ctx, body, sc, { x: ev.clientX, y: ev.clientY }, thing, repaint); else sayHeld(cs, sc, repaint); return true; }
   if (type === 'dragstart') { hideTip(ctx.doc); startDrag(ctx, sc, ev, thing, repaint); return false; }
   if (type === 'keydown') {
     if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); return true; }
@@ -231,15 +257,15 @@ function actThing(ctx, body, root, sc, ev, el, repaint) {
   }
   if (type !== 'click') return false;
   hideTip(ctx.doc);
+  if (away(cs)) { sayHeld(cs, sc, repaint); return true; }
   if (piece) { const p = storedPiecesOf(cs).find((x) => x.id === piece); if (p) moveRareOut(ctx, sc, repaint, p); return true; }
   const row = (bankOf(cs) || []).find((r) => r.id === thing.item);
-  if (away(cs)) { sayHeld(sc, repaint); return true; }
   if (!row) return true;
   if ((ev.ctrlKey || ev.metaKey) && row.qty > 1) { const r = el.getBoundingClientRect(); askAmount(ctx, body, cs, sc, repaint, row, 'withdraw', { x: r.left, y: r.bottom }, t('chests.some')); return true; }
   press(ctx.account, cs, sc, repaint, { id: row.id, dir: 'withdraw', qty: ev.shiftKey || viewOf(cs).press === 'all' ? 'all' : 1 });
   return true;
 }
-const sayHeld = (sc, repaint) => { if (!sc.pending) { sc.msg = t('bag.store_rares_now'); repaint(); } };
+const sayHeld = (cs, sc, repaint) => { if (!sc.pending) { sc.msg = storeAwayWords(cs); repaint(); } };
 
 function actOver(ctx, root, sc, action, el, repaint) {
   const cs = ctx.character, f = root.querySelector('.stg-name > input');

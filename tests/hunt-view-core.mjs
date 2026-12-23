@@ -409,9 +409,10 @@ async function rules(M) {
     ok('LOG-7', cut && new RegExp('^Tyler reaches Melee level ' + tcAt + '\\. Unlocked: (.+, )?Turning Blow(, .+)?$').test(cut.text), 'an unlock level reads ' + JSON.stringify(cut));
     // LOG-8 (lane/d-area-playtest): the Hunts page names a caster's area spells before the hunt, so the tier wall is seen from town.
     const { residentsOf } = await import('../src/shell/hunt-ground-facts.js');
-    const slime = residentsOf('millrace_sewer').find((m) => m.id === 'kobold_tosher');
+    /* (the ground's own rows: on the Sewer the slime winds up a Heavy Blow and the Sewer Kobold casts nothing, played 2026-12-22) */
+    const slime = residentsOf('millrace_sewer').find((m) => m.id === 'sump_slime');
     const rat = residentsOf('millrace_sewer').find((m) => m.id === 'drain_rat');
-    ok('LOG-8', slime && slime.casts.join() === 'Muck Fling' && rat && rat.casts.length === 0, 'the Sewer\'s casters read ' + JSON.stringify([slime, rat]));
+    ok('LOG-8', slime && slime.casts.join() === 'Heavy Blow' && rat && rat.casts.length === 0, 'the Sewer\'s casters read ' + JSON.stringify([slime, rat]));
     ok('LOG-7', plain &&plain.text === 'Tyler reaches Melee level 11.', 'a plain level reads ' + JSON.stringify(plain));
   }
 
@@ -470,6 +471,13 @@ async function rules(M) {
     const a = shown();
     ok('HUD-2', a.levelXp === 5470 && a.kills === 166 && a.gold === M.H.analyzerOf(cs).hero.gold + 2, 'between saves the HUD reads ' + JSON.stringify([a.levelXp, a.kills, a.gold]) + ', want the save plus 70 Level XP, 2 kills, 2 coin');
     const held = M.H.analyzerOf(cs).hero;
+    /* the party's rise with it (H32: "0 kills" for 80 s under the Party press): its own XP and whole coin, the monsters once */
+    const crewLed = led.map((r, i) => ({ ...r, crew: { lx: r.lx * 4, coin: { rat: i * 4 }, used: i ? { cooked_shrimp: 3 * i } : {}, bought: {} } }));
+    cs.liveLink.engine.gainsSince = (at) => M.HL.hudGainsSince(crewLed, at);
+    const pw = M.H.analyzerOf(cs).party, pn = M.HP.partyNow(cs, pw), ate = (v) => v.supplies.filter((r) => r.item === 'cooked_shrimp' && r.source === 'own').reduce((n, r) => n + r.count, 0);
+    ok('HUD-2', pw && pn.levelXp === pw.levelXp + 280 && pn.kills === pw.kills + 2 && pn.gold === pw.gold + 8 && ate(pn) === ate(pw) + 6, 'between saves the party reads ' + JSON.stringify([pn.levelXp, pn.kills, pn.gold, ate(pn)]) + ' over a save of ' + JSON.stringify([pw && pw.levelXp, pw && pw.kills, pw && pw.gold, pw && ate(pw)]) + ', want 280 Level XP, 2 kills, 8 coin and 6 shrimp more');
+    cs.liveLink.engine.gainsSince = (at) => M.HL.hudGainsSince(led, at);
+    ok('HUD-2', M.HP.partyNow(cs, pw) === pw, 'a ledger with no party record moved the party\'s figures');
     ok('HUD-2', a.lootValue === held.lootValue && a.balance === held.balance + 2, 'between saves the loot reads ' + JSON.stringify([a.lootValue, a.balance]) + ' over a list of ' + held.lootValue + ', want the save\'s ' + JSON.stringify([held.lootValue, held.balance + 2]));
     /* THE PREDICTION RAN AHEAD: the save at the last swing credits 20 where it showed 70: the HUD falls to the save, nothing kept */
     saved(T + 4000, 5420, 165);
@@ -488,8 +496,8 @@ async function rules(M) {
       }
     };
     walk(join(M.base, 'src'));
-    /* iron-bar and iron-feed are the new HUD's halves of the same (?ui=iron) */
-    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/vitals-hub.js'];
+    /* iron-bar, iron-feed and iron-tasks (the held task's count, the hunt bar's under ?ui=iron) are the new HUD's halves of the same */
+    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/iron-tasks.js', 'src/shell/widgets/vitals-hub.js'];
     ok('HUD-3', users.sort().join() === allowed.join(), 'the prediction is read by ' + users.join(', ') + ' (only the HUD widgets may)');
     /* ...and the readers of what the screen plays between saves (hunt-sections.js) are the readouts' alone, never an intent's or a gate's */
     const readers = [];
@@ -501,7 +509,7 @@ async function rules(M) {
       }
     };
     look(join(M.base, 'src'));
-    const readouts = ['src/hunt-view/scene-read.js', 'src/hunt-view/summary-recorder.js', 'src/session/character-sections.js', 'src/shell/hud-predict.js', 'src/shell/widgets/party-panel.js'];
+    const readouts = ['src/hunt-view/scene-read.js', 'src/hunt-view/summary-recorder.js', 'src/session/character-sections.js', 'src/shell/hud-predict.js', 'src/shell/widgets/iron-target.js', 'src/shell/widgets/party-panel.js'];   // iron-target: whom the hero has turned to, the target frame under ?ui=iron
     ok('HUD-3', readers.sort().join() === readouts.join(), 'what plays between saves is read by ' + readers.join(', ') + ' (only the readouts may)');
     const own = readFileSync(join(M.base, 'src/shell/hud-predict.js'), 'utf8');
     ok('HUD-3', !/\b(rpc|accrue|edgeIntent)\(|intents\.js/.test(own), 'the prediction module asks the server something');
@@ -515,6 +523,12 @@ async function rules(M) {
     };
     const off = st(undefined), on = st(6400);
     /* slime rolls 1 coin; two heroes there: off the scale half a coin each, at coinPm 6400 3.2 (floored 0 and 3) */
+    /* the party's record: every hero's XP and supplies, and the kill's whole coin (hud-ledger.js crewOf) */
+    const four = { sides: [40, 10].map((xp, i) => ({ mi: { self: i === 0 }, member: { unitId: i + 1, hs: { tally: { supplies: { cooked_shrimp: i + 1 } } } }, levelGained: () => xp + 0.5 })), gains: [{ at: 0, lx: 0, kills: {}, share: {} }], next: 2000,
+      world: { units: [{ side: 'hero', alive: true }, { side: 'hero', alive: true }] } };
+    M.HL.noteGains(four, { events: [{ type: 'kill', t: 0 }], units: [['slime']] }, { slime: {} }, 6400);
+    const fc = four.gains[1].crew;
+    ok('HUD-4', fc.lx === 50 && fc.coin.slime === 6.4 && fc.used.cooked_shrimp === 3, 'the party\'s record reads ' + JSON.stringify(fc) + ', want 50 Level XP, a kill\'s whole 6.4 coin and 3 shrimp');
     ok('HUD-4', off.gold === 0 && on.gold === 3 && on.kills === 1, 'a slime kill between two heroes reads gold ' + off.gold + ' off the scale and ' + on.gold + ' at coinPm 6400 (want 0 and 3)');
     /* ...and the multiple is the viewer's own, by its Level (27 F-1b, hunt-rewards.js payKill): a Level 75 beside a Level 60 on the Barrows */
     const at = (lv, risk = 'steady') => M.HL.viewerCoinPm({ sides: [{ mi: {}, member: { unitId: 1 } }, { mi: { self: true }, member: { unitId: 2 } }], where: { ground: M.G.HUNT_GROUNDS.muster_barrows },
@@ -596,6 +610,8 @@ const MUTANTS = [
   ['the XP ring fills a Level the save has not', 'src/hunt-view/hud-ledger.js', 'Math.min(0.999, (v.into + f.levelXp) / v.need)', '(v.into + f.levelXp) / v.need'],
   ['an intent reads the prediction', 'src/session/carry-intents.js', '// Refused settle_first', "import { huntGains } from '../shell/hud-predict.js';\n// Refused settle_first"],
   ['an intent reads the mana the screen plays (HUD-3)', 'src/session/carry-intents.js', '// Refused settle_first', "import { liveHeroOf } from './hunt-sections.js';\n// Refused settle_first"],
+  ['the Party press stands on the last save (HUD-2)', 'src/shell/hud-predict.js', 'return party && g?.crew ?', 'return party && g?.nobody ?'],
+  ['the party\'s record is the viewer\'s alone (HUD-4)', 'src/hunt-view/hud-ledger.js', 'for (const x of s.sides) {', 'for (const x of s.sides.filter((y) => y.mi && y.mi.self)) {'],
   ['the gold line reads no Level (HUD-4)', 'src/hunt-view/hud-ledger.js', 'dangerDial(ground, step, heroCount(s.world)).coinPm * coinLevelRatio(ground, step, u ? u.heroLv : null)', 'dangerDial(ground, step, heroCount(s.world)).coinPm'],
   ['the gold line reads a mate\'s Level (HUD-4)', 'src/hunt-view/hud-ledger.js', 's.sides.find((x) => x.mi && x.mi.self === true), id = me', 's.sides.find((x) => x.mi), id = me'],
   ['a dearer cast drains mana before it plays (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const cast = rest < 0 ?', 'const cast = false ?'],

@@ -20,7 +20,8 @@
 // (its price, its target) drops it.
 //   holdAsks(win, sc, rest)     `sc` is a scratch window `win` asks from; `rest` its drawn confirms, each at nothing asked
 //   leaveAsks(win)              the window was left: every ask it holds ends
-//   followAsks(wm)              the shell's mount: every window left from now on; answers the unmount, which leaves them all
+//   forgetSaid(win)             ...and what it answered: a window opened again says nothing old (the new interface; town review: Storage still said the last deposit)
+//   followAsks(wm, forgets)     the shell's mount: every window left from now on; answers the unmount, which leaves them all
 // ONE AGE FOR ALL (QA pass 11 F4, designer, 12-targets 18: Enter anyway stood 14 s in Hunts and 49 s on the end card, the 53,616 gp block 35 s, Disband 10 s): a question
 // nobody answers in ASK_STANDS_MS is asked no more, and its button is its first words again, wherever it stands. An answer line stands as long (intent-words.js).
 //   ageAsks(now)                the shell's display tick and every press: ends what has stood too long (a purchase in flight is no question); true when one ended
@@ -111,6 +112,11 @@ export function leaveAsks(win) {
   }
 }
 
+/** The answers window `win` holds leave with it; one still on its way is said when the window opens again. */
+export function forgetSaid(win) {
+  for (const sc of (HELD.get(win) || new Map()).keys()) if (!sc.pending && sc.msg) sc.msg = '';
+}
+
 /* When each question was first seen up: a spoken ask by its own object, a drawn one by its scratch, key and value (a new value is a new question). */
 const SPOKEN = new WeakMap();
 const DRAWN = new WeakMap();
@@ -139,10 +145,10 @@ export function ageAsks(now) {
 }
 
 /** Follow the windows of one shell (window-manager.js): one that closes, or that shows a page in its place, was left; the unmount (a hero switch, a sign-out) leaves
-    every one. Answers the unmount. */
-export function followAsks(wm) {
+    every one. `forgets()`: its answers go too (forgetSaid). Answers the unmount. */
+export function followAsks(wm, forgets = () => false) {
   let was = new Set();
-  const left = (now) => { for (const id of was) if (!now.has(id)) leaveAsks(id); was = now; };
+  const left = (now) => { for (const id of was) if (!now.has(id)) { leaveAsks(id); if (forgets()) forgetSaid(id); } was = now; };
   const off = wm.subscribe(() => left(new Set(wm.openIds().filter((id) => !wm.pageIn(id)))));
   return () => { off(); left(new Set()); };
 }

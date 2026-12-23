@@ -11,7 +11,7 @@
 // Node, no browser: a fake server link records every RPC.
 //   RC-1  renameHero sends ONE hr_hero_rename naming the slot, the cleaned name,
 //         the QUOTED price and a fresh key, nothing else, then re-reads the hero
-//   RC-2  it sends nothing for a name outside 3-20 or a price that is not a
+//   RC-2  it sends nothing for a name outside 3-20 or a price that is not 0 or a
 //         positive whole number (the server would refuse; no free call)
 //   RC-3  renameOf reads the `rename` section {price, level, available, why} and
 //         answers null for a missing or malformed one (Rename stays off)
@@ -25,6 +25,8 @@
 //         reads {moderated, price 0, available} only in that exact shape, and
 //         nameHero sends ONE hr_character_name_set (slot, cleaned name, fresh key),
 //         nothing for a bad name, then re-reads the hero
+//   RC-7  the free first rename (1648-first-rename-free.sql): renameOf reads {free, price 0, fullPrice} only when the server says so in
+//         that exact shape, a 0 it does not call free is no quote, renameHero sends the quoted 0, and the window says free and the next price
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -40,14 +42,18 @@ const MUTANTS = [
     "this._server.rpc('hr_hero_rename', { p_slot: this.slot, p_name: n, p_price: quotedPrice, p_idem: newIdem() })",
     "this._server.rpc('hr_hero_rename', { p_slot: this.slot, p_name: n, p_idem: newIdem() })"],
   ['price-unchecked', 'src/session/character-session.js',
-    "    if (!Number.isSafeInteger(quotedPrice) || quotedPrice < 1) return { ok: false, error: 'bad_intent' };\n    return this._ask('hero_rename'",
+    "    if (!Number.isSafeInteger(quotedPrice) || quotedPrice < 0) return { ok: false, error: 'bad_intent' };\n    return this._ask('hero_rename'",
     "    return this._ask('hero_rename'"],
   ['why-trusted', 'src/session/item-sections.js',
     "    why: q.available ? null : (RENAME_WHY.includes(q.why) ? q.why : 'unavailable') };",
     "    why: q.available ? null : q.why };"],
   ['section-unchecked', 'src/session/item-sections.js',
-    "  if (!isObj(q) || !count(q.price) || !count(q.level) || typeof q.available !== 'boolean') return null;\n  return { price: q.price, level",
-    "  if (!isObj(q)) return null;\n  return { price: q.price, level"],
+    "  if (!isObj(q) || !(free || count(q.price)) || !count(q.level) || typeof q.available !== 'boolean') return null;\n",
+    "  if (!isObj(q)) return null;\n"],
+  ['free-loose', 'src/session/item-sections.js',
+    "  const free = isObj(q) && q.free === true && q.price === 0 && !!count(q.full_price);", "  const free = isObj(q) && q.price === 0;"],
+  ['free-unsaid', 'src/shell/windows/characters.js',
+    "t(q.free ? 'heroes.rename_quote_free' : 'heroes.rename_quote',", "t('heroes.rename_quote',"],
   ['moderated-loose', 'src/session/item-sections.js',
     "  if (isObj(q) && q.moderated === true && q.price === 0 && count(q.level) && q.available === true) {",
     "  if (isObj(q) && q.moderated) {"],
@@ -119,7 +125,7 @@ async function rules(base) {
   });
   await t('RC-2', async () => {
     const { cs, srv } = await mk({ ok: true });
-    for (const [n, p] of [['Wb', 27500], ['W'.repeat(21), 27500], ['Wren Tallow', 0], ['Wren Tallow', 27500.5], ['Wren Tallow', '27500'], ['Wren Tallow', null]]) {
+    for (const [n, p] of [['Wb', 27500], ['W'.repeat(21), 27500], ['Wren Tallow', -1], ['Wren Tallow', 27500.5], ['Wren Tallow', '27500'], ['Wren Tallow', null]]) {
       const r = await cs.renameHero(n, p);
       if (!r || r.ok !== false) return JSON.stringify([n, p]) + ' answered ' + JSON.stringify(r);
     }
@@ -162,6 +168,22 @@ async function rules(base) {
     const calls = (win.match(/\bnameHero\(/g) || []).length;
     return (calls === 1 && /    if \(q\.moderated\) \{\n      runIntent\(sc, repaint, \(\) => nameHero\(ctx\.account, target, n\)/.test(win))
       || 'the Characters window sends the free name outside its moderated branch';
+  });
+  await t('RC-7', async () => {
+    const read = (sec) => IS.renameOf({ read: (k) => (k === 'rename' ? sec : undefined), record: { data: { rename: sec } } });
+    const FREE = { price: 0, full_price: 27500, free: true, level: 15, per_day: 1, today: 0, available: true, why: null };
+    const f = read(FREE);
+    if (!f || f.free !== true || f.price !== 0 || f.fullPrice !== 27500 || f.available !== true || f.moderated) return 'a free quote read as ' + JSON.stringify(f);
+    for (const bad of [{ ...FREE, free: undefined }, { ...FREE, full_price: undefined }, { ...FREE, free: 'true' }]) if (read(bad) !== null) return 'a 0 the server does not call free read as ' + JSON.stringify(read(bad));
+    const odd = read({ ...FREE, price: 27500 });
+    if (!odd || odd.free || odd.fullPrice !== 27500) return 'a priced quote read as free: ' + JSON.stringify(odd);
+    if (read(RENAME).free !== false || read(RENAME).fullPrice !== 27500) return 'a paid quote read as ' + JSON.stringify(read(RENAME));
+    const { cs, srv } = await mk({ ok: true, version: 4, name: 'Wren Tallow' });
+    const r = await cs.renameHero('Wren Tallow', 0), sent = srv.calls.filter((c) => c[0] === 'hr_hero_rename');
+    if (!r || r.ok !== true || sent.length !== 1 || sent[0][1].p_price !== 0) return 'the free rename sent ' + JSON.stringify(sent) + ' and answered ' + JSON.stringify(r);
+    const win = readFileSync(join(base, 'src/shell/windows/characters.js'), 'utf8');
+    return ['rename_quote_free', 'rename_price_free', 'confirm_q_free', 'confirm_note_free'].every((k) => win.includes("'heroes." + k + "'")) && /q\.free \? 'heroes\.rename_quote_free'/.test(win)
+      || 'the Heroes window does not say the rename is free';
   });
   await t('RC-6', async () => {
     const read = (sec) => IS.renameOf({ read: (k) => (k === 'rename' ? sec : undefined), record: { data: { rename: sec } } });

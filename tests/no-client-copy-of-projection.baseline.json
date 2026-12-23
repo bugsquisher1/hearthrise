@@ -46,11 +46,13 @@
       "imbues",
       "inventory",
       "inventory_complete",
+      "job_then",
       "key_ring",
       "leave_then",
       "level",
       "live_events",
       "login",
+      "mounts",
       "must_rename",
       "name",
       "now",
@@ -92,7 +94,8 @@
       "vitals",
       "watched",
       "weapon_glow",
-      "work_day"
+      "work_day",
+      "world_boss"
     ],
     "state": [
       "accrued_to",
@@ -122,5 +125,5 @@
       "tool_carry"
     ]
   },
-  "generatedAt": "2026-12-15"
+  "generatedAt": "2026-12-23"
 }

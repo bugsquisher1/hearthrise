@@ -201,6 +201,9 @@ async function checks(overrides, shots, opts) {
       await wait(a, (w) => !!document.querySelector(w + '.hw-mk-pwant:not([hidden]) .hw-mk-pwopen'), W, 6000);
       await a.click(W + '[data-hs-act="mw-popen"]');
       await a.selectOption('#hw-mk-pwslot', 'shield');
+      /* no ground drops a Very Rare yet (systems audit item 22), so a Wanted for one would hold gold for a piece nobody can bring: not offered */
+      const rar = await a.evaluate(() => { const el = document.querySelector('#hw-mk-pwrar'); return { shown: el.getClientRects().length > 0, picks: Array.from(el.options).map((o) => o.value) }; });
+      if (rar.shown || rar.picks.join() !== 'rare') fails.push('MW-PIECE the form offers a rarity no ground drops: ' + JSON.stringify(rar));
       await wait(a, () => !!document.querySelector('[data-hs-act="mw-ptrait"][data-trait="last_file"]'), null, 3000);
       await a.click('[data-hs-act="mw-ptrait"][data-trait="last_file"]');
       await a.click('[data-hs-act="mw-prank"][data-rank="2"]');
@@ -249,7 +252,7 @@ async function checks(overrides, shots, opts) {
       if (!read || after.length !== 1 || !(after[0].market.items || []).includes('wolf_pelt')) fails.push('MW-TAGS the bag\'s opening did not read ONE market_wants naming its stacks: ' + JSON.stringify(after.map((b) => b.market)));
       await a.hover('.hw-pocket[data-item="wolf_pelt"]');
       /* the tip's rows (CLAUDE.md §11): the Wanted's price beside the shop's own */
-      const tip = await wait(a, () => { const x = (document.querySelector('.hw-tip.is-on') || {}).innerText || ''; return /\bWanted\n90 gp each\b/.test(x) && /\bSell Price\n7 gp each\b/.test(x); }, null, 3000);
+      const tip = await wait(a, () => { const x = (document.querySelector('.hw-tip.is-on') || {}).innerText || ''; return /\bWanted\n90 gp each\b/.test(x) && /\bShop Pays\n7 gp each\b/.test(x); }, null, 3000);
       if (!tip) fails.push('MW-TAGS the bag\'s tip does not say the Wanted beside the shop: ' + JSON.stringify(await textOf(a, '.hw-tip')));
       await shot(a, 'wanted-bag-tip-1440x900');
       await a.hover('.hw-pocket[data-item="rat_tail"]');
@@ -317,6 +320,7 @@ const MUTANTS = [
   ['MW-MINE the browser drops what came back', 'src/session/edge-intents.js', "['cancelled', 'canceled']", "['canceled', 'canceled']"],
   ['MW-MINE My listings drops the Wanted', 'src/shell/windows/market/ledger.js', '    patchWantedMine(root, v);\n', '\n'],
   ['MW-PIECE the piece form drops its Traits', 'src/shell/windows/market/wanted.js', 'traits: p.traits.slice(), rank', 'traits: [], rank'],
+  ['MW-PIECE a Wanted may ask for a Very Rare no ground drops', 'src/shell/market-wanted.js', "WANT_PICKS = Object.freeze(['rare'])", "WANT_PICKS = Object.freeze(['rare', 'very_rare'])"],
   ['MW-SELL the price ignores the bid', 'src/shell/windows/market/sell.js', 'if (bidEach !== null && f.bidFor !== id && f.typed !== id)', 'if (false)'],
   ['MW-TAGS the bag reads what players want on every paint', 'src/shell/market-demand.js', '  s.delete(kind);\n', '\n'],
   ['MW-SHUT the bag asks a closed market', 'src/shell/market-demand.js', ' || tradingShut(cs)) return Promise.resolve();', ') return Promise.resolve();'],

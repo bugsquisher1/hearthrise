@@ -15,17 +15,20 @@
 //   ST-3  the next chest and the bag's next size ask first with their price; Cancel sends nothing, the yes sends one purchase at that price
 //   ST-4  a chest's name: a short one can't be sent, a good one is sent once, Restore Name sends none (null)
 //   ST-5  the deposit buttons send one deposit into the open chest
+//   ST-7  a press on the bag beside it deposits by the hint: one, the stack with Shift, a count with Ctrl, each into the open chest; the item's menu holds
+//         Deposit, the count and Item Details, which opens on nothing else and is gone when Storage opens again; with Storage shut a press opens it
 //   ST-6  the switch off: the live window as it was, and the new sheet and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Storage under the new interface - chests hold their own items, one move a press, purchases ask first
 // ci-run: node tests/storage-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/storage-iron.js src/shell/windows/storage-iron/carry.js src/shell/windows/storage.js src/shell/iron-sizes.js src/shell/windows/inventory/store-row.js src/styles/iron-storage.css
+// mutant-anchors: src/shell/shell.js src/shell/windows/storage-iron.js src/shell/windows/storage-iron/carry.js src/shell/windows/storage.js src/shell/iron-sizes.js src/shell/windows/inventory/store-row.js src/shell/windows/inventory/store-side.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/item-facts.js src/styles/iron-storage.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { chestStoreOf } from '../src/session/storage-chests.js';
 import { matchingIds } from '../src/shell/storage-model.js';
+import { shownIn } from '../src/shell/windows/storage-iron/model.js';
 
 const W = '[data-hs-win="storage"] ', B = '[data-hs-win="inventory"] ';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -60,6 +63,9 @@ function pure() {
   }
   const rows = (o) => Object.entries(o).map(([id, qty]) => ({ id, qty })), m = matchingIds(rows({ iron_sword: 1, iron_bar: 40, oak_log: 7, bones: 3 }), rows(BANK), new Set(['bones']));
   if (m.join() !== 'iron_bar') bad.push('ST-0 Deposit Matching Items names ' + JSON.stringify(m));
+  /* town review T21: no stored stack has a price of the Shop's, so Value and Rarity read as Name */
+  const sorted = (sort) => shownIn(st, rows({ bones: 9, copper_ore: 3, iron_bar: 2, iron_helm: 1 }), [], { mode: 'all' }, { cat: 'all', sort, query: '' }).stacks.map((r) => r.id).join();
+  if (sorted('name') !== 'bones,copper_ore,iron_bar,iron_helm' || !/^iron_helm,/.test(sorted('value')) || !/,bones$/.test(sorted('value')) || !/^iron_helm,/.test(sorted('rarity'))) bad.push('ST-0 sorted by Name, Value, Rarity: ' + JSON.stringify(['name', 'value', 'rarity'].map(sorted)));
   return bad;
 }
 
@@ -68,7 +74,7 @@ const LOOK = ([w, b]) => {
   const ys = [...new Set([...root.querySelectorAll('.hw-pocket')].map((e) => e.getBoundingClientRect()).filter((q) => q.top >= well.top - .5 && q.bottom <= well.bottom + .5).map((q) => Math.round(q.top)))];
   const grow = root.querySelector('.stg-grow').getBoundingClientRect(), bar = document.querySelector('.hb-bar');
   return { chests: [...root.querySelectorAll('.stg-chest')].map((e) => e.querySelector('b').textContent + ' ' + e.querySelector('small').textContent), cut: [...root.querySelectorAll('.stg-chest > b')].filter((e) => e.scrollWidth > e.clientWidth + 1).length, rows: ys.length, items: root.querySelectorAll('.hw-pocket[data-item]').length,
-    grow: grow.height > 8 && grow.bottom <= win.bottom, lap: Math.round(bag.right - win.left), out: bag.left < 0 || win.right > innerWidth, over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
+    grow: grow.height > 8 && grow.bottom <= win.bottom, lap: Math.round(Math.min(bag.right, win.right) - Math.max(bag.left, win.left)), out: bag.left < 0 || win.right > innerWidth, over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
 };
 
 async function checks(overrides, shots, opts) {
@@ -110,6 +116,11 @@ async function checks(overrides, shots, opts) {
           const b = sent(s, 'hr_bank_move').slice(n).map((c) => c.body);
           if (b.length !== 1 || b[0].p_qty !== 1 || b[0].p_item !== 'normal_log') fails.push('ST-2 one press withdrew ' + JSON.stringify(b));
           await settled(page);
+          /* closed and opened again, it says nothing of the last opening (armed-ask.js forgetSaid) */
+          const answer = () => page.evaluate((w) => { const e = document.querySelector(w + '.stg-say.is-answer'); return e ? e.textContent : ''; }, W), told = await answer();
+          await page.keyboard.press('t'); await page.waitForTimeout(400);
+          if (!(await openStore(page))) fails.push('ST-2 CONTROL: Storage did not open again');
+          else if (!told || (await answer())) fails.push('ST-2 opened again, Storage says ' + JSON.stringify(await answer()) + ' after ' + JSON.stringify(told));
         }
         if (runs('ST-3')) {
           await go(page, W + '.stg-grow');
@@ -165,6 +176,40 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('ST-2 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('ST-7')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account });
+      if (!up || !(await openStore(page))) fails.push('ST-7 CONTROL: Storage did not open');
+      else {
+        const cell = (id) => B + '.hw-pocket[data-item="' + id + '"]', details = () => page.$eval(B + '.iv-item', (e) => e.getClientRects().length > 0), moves = () => sent(s, 'hr_bank_move').map((c) => [c.body.p_item, c.body.p_dir, c.body.p_qty, c.body.p_chest].join(' '));
+        const after = async (what, want) => { await wait(page, () => true); await page.waitForTimeout(450); await settled(page); const m = moves(), d = await details(); if (m.join('|') !== want.join('|')) fails.push('ST-7 ' + what + ' sent ' + JSON.stringify(m)); if (d) fails.push('ST-7 ' + what + ' opened Item Details'); };
+        await go(page, W + '[data-chest="thicketwood_chest"]');
+        const one = ['oak_log deposit 1 thicketwood_chest'], all = one.concat('iron_bar deposit 40 thicketwood_chest');
+        await go(page, cell('oak_log'));
+        await after('a press on the bag', one);
+        await go(page, cell('iron_bar'), { modifiers: ['Shift'] });
+        await after('Shift and a press', all);
+        await go(page, cell('oak_log'), { modifiers: ['Control'] });
+        const ask = await page.evaluate(() => { const m = document.querySelector('.hw-menu'); return m ? m.textContent : ''; });
+        if (!/Deposit Custom Quantity/.test(ask) || moves().length !== 2) fails.push('ST-7 Ctrl and a press asked ' + JSON.stringify(ask) + ', sent ' + JSON.stringify(moves().slice(2)));
+        await page.keyboard.press('Escape');
+        await go(page, cell('oak_log'), { button: 'right' });
+        const menu = await page.$$eval('.hw-menu .hw-mi', (l) => l.map((e) => e.textContent));
+        if (menu.slice(0, 3).join() !== 'Deposit,Deposit Custom Quantity,Item Details' || menu.includes('Select')) fails.push('ST-7 the item\'s menu starts ' + JSON.stringify(menu.slice(0, 4)));
+        if (await details()) fails.push('ST-7 a right-click opened Item Details over the bag');
+        await go(page, '.hw-menu [data-hs-act="m-look"]');
+        if (!(await details())) fails.push('ST-7 the menu\'s Item Details did not open it');
+        await openWin(page, 't', 'storage');
+        await page.waitForTimeout(400);
+        await openStore(page);
+        if (await details()) fails.push('ST-7 Item Details came back by itself with Storage');
+        await openWin(page, 'b', 'inventory');
+        await page.waitForTimeout(400);
+        await go(page, cell('oak_log'));
+        if (!(await details()) || moves().length !== 2) fails.push('ST-7 with Storage shut a press did not open Item Details');
+      }
+      if (errors.length) fails.push('ST-7 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('ST-6')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 't', 'storage')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-store .hw-pocket'), W, 5000))) fails.push('ST-6 the live window did not open');
@@ -179,9 +224,14 @@ const MUTANTS = [
   ['ST-1 the Inventory keeps its full width beside Storage on a small screen', 'src/shell/iron-sizes.js', 'isOpen(b.id) ? b.w : row.ironWidth', 'false ? b.w : row.ironWidth'],
   ['ST-1 a short screen keeps the tall chests', 'src/styles/iron-storage.css', '.stg-chest { height: calc(40 * var(--m-ap)); }', '.stg-chest { height: calc(70 * var(--m-ap)); }'],
   ['ST-2 a full chest is sent the item', 'src/shell/windows/storage-iron/carry.js', 'if (thing.item && r.full) {', 'if (false) {'],
+  ['ST-2 Storage opens with the last opening\'s answer', 'src/shell/shell.js', 'followAsks(wm, () => uiIron(doc))', 'followAsks(wm)'],
   ['ST-3 the next chest is built on one press', 'src/shell/windows/storage-iron.js', '{ sc.ask = { id: store.next.chest, gold: store.next.gold }; repaint(); return true; }', "{ buyChest(ctx, sc, repaint, { id: store.next.chest, gold: store.next.gold }, () => {}); return true; }"],
   ['ST-4 a short name can be sent', 'src/shell/windows/storage-iron.js', "'disabled', !!why);", "'disabled', false);"],
   ['ST-5 the deposit buttons forget the open chest', 'src/shell/windows/inventory/store-row.js', "'deposit', depositChest())", "'deposit')"],
+  ['ST-7 a press on the bag opens Item Details beside Storage', 'src/shell/windows/inventory/item-acts.js', 'if (st.door && actAtStore(', 'if (false && actAtStore('],
+  ['ST-7 a deposit forgets the open chest', 'src/shell/windows/storage.js', "dir === 'deposit' ? countedChest() : null)", 'null)'],
+  ['ST-7 a right-click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', 'if (st.door && sc.look !== id) return null;', ''],
+  ['ST-7 Item Details comes back with Storage', 'src/shell/windows/inventory/store-side.js', 'if (st.door) { look(sc, null); return; }', 'if (st.door) return;'],
   ['ST-6 the new Storage is drawn for everyone', 'src/shell/windows/storage.js', "if (uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 

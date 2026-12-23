@@ -265,10 +265,12 @@ const timers = { setTimer: () => 0, clearTimer: () => {} };
 
 /* REFUSE-ASKVIA's table: EVERY askVia call site in src/session and src/social, by file. `rule`: the sites that hold the one rule of
    a refused ask (quoted-ask.js afterRefusal), each driven by ASKVIA_RULE_CALLS; `read`: a read (its refusal is no news); `account`:
-   an account's ask (no hero to re-read); `own`: a site that still keeps its module's own refusal handling (the next lane moves it). */
+   an account's ask (no hero to re-read); `rpcs`: the RPCs that share the `rule` sites, when more than the sites; `own`: a site that still keeps its module's own refusal handling (the next lane moves it). */
 const ASKVIA_SITES = Object.freeze({
   'src/session/boss-intents.js': { rule: 2 },
   'src/session/carry-intents.js': { rule: 1 },
+  /* 1562-world-boss.sql: Enter and Claim share one askVia on the one rule; both RPCs are driven */
+  'src/session/world-boss.js': { rule: 1, rpcs: 2 },
   'src/session/carry-on-intents.js': { rule: 2, read: 1, own: 1 },
   'src/session/recruit-intents.js': { rule: 1 },
   'src/session/company-intents.js': { rule: 1 },
@@ -325,8 +327,10 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/time-intents.js': { rule: 2 },
   /* lane/sw3-works-client (1099-hall-work-buy.sql): the hall's next work at the quote the player saw, one askVia on the rule (registered by lane/sw4-works-plan) */
   'src/session/hall-works-intents.js': { rule: 1 },
-  /* lane/k1-job-slice (1073-k1-job-slice.sql): a kit-trade job's start and its end, one askVia each on the one rule */
-  'src/session/trade-intents.js': { rule: 2 },
+  /* a town job's start, its end (1073-k1-job-slice.sql), an order by amount (1645-work-amounts.sql) and a bench tier (1502-work-benches.sql), one askVia each on the one rule */
+  'src/session/trade-intents.js': { rule: 4 },
+  /* 1654-job-then-train.sql: the skill trained after a job, one askVia on the one rule */
+  'src/session/job-then-intents.js': { rule: 1 },
   /* lane/a29-trade (1092-market-reserved.sql): an offer to a player and its decline, one askVia each on the one rule */
   'src/session/offer-intents.js': { rule: 2 },
   /* `own` for now: another lane is editing each of these files (Coordinator 2026-11-18); each moves onto the rule after it lands */
@@ -346,6 +350,8 @@ const ASKVIA_SITES = Object.freeze({
      the one hero intent among them, founding a clan, re-reads the founding hero after every answer (clan-intents.js found). */
   'src/session/clan-intents.js': { account: 1 },
   'src/social/friend-link.js': { account: 1 },
+  /* 1650-friend-marks.sql: a friend's heroes (a read) and the star or note on a friend, both the account's */
+  'src/social/friend-more.js': { account: 1, read: 1 },
   /* 1326-player-reports.sql: a report is the account's ask (no hero changes) */
   'src/social/player-report.js': { account: 1 },
 });
@@ -356,6 +362,8 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/name-intents.js', 'nameHero', 'hr_character_name_set', ['Wren Tallow']],
   ['src/session/boss-intents.js', 'callOut', 'hr_boss_call', ['rat_king', 1, 0]],
   ['src/session/boss-intents.js', 'openHall', 'hr_boss_hall_enter', ['krells_hall']],
+  ['src/session/world-boss.js', 'enterWorldBoss', 'hr_world_boss_enter', []],
+  ['src/session/world-boss.js', 'claimWorldBoss', 'hr_world_boss_claim', []],
   ['src/session/carry-intents.js', 'carryIntoHunt', 'hr_hunt_restock', ['cooked_shrimp', 5]],
   ['src/session/carry-on-intents.js', 'carryOn', 'hr_carry_on', [0, null, []]],
   ['src/session/carry-over.js', 'carryOver', 'hr_carry_over', ['11111111-1111-4111-8111-111111111111', { base: 'steel_boots', quote: { ok: true, fee: 30218 } }]],
@@ -443,6 +451,9 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   /* lane/k1-job-slice (1073-k1-job-slice.sql): the job's start on the server's quote and its collect */
   ['src/session/trade-intents.js', 'startTradeJob', 'hr_trade_job_start', ['meal_b0', 3, 113]],
   ['src/session/trade-intents.js', 'endTradeJob', 'hr_trade_job_end', [false]],
+  ['src/session/trade-intents.js', 'startTradeOrder', 'hr_trade_order_start', ['meal_b0', 100, 0]],
+  ['src/session/trade-intents.js', 'buyBench', 'hr_bench_buy', ['cooking', 2, 150000]],
+  ['src/session/job-then-intents.js', 'setJobThen', 'hr_job_then_set', ['melee']],
   /* lane/a29-trade (1092-market-reserved.sql): an offer from Storage to a player, and the recipient's decline */
   ['src/session/offer-intents.js', 'sendOffer', 'hr_offer_send', [{ item: 'cooked_shrimp', qty: 1, askEach: 10, to: 'Marlow' }]],
   ['src/session/offer-intents.js', 'declineOffer', 'hr_offer_decline', ['11111111-1111-4111-8111-111111111111']],
@@ -2314,7 +2325,8 @@ async function rules(M) {
     const read = await acc.roster();
     /* each hero's look is the World's own sprite (hero-look.js), for its portrait on the list; a slot with no hero has none */
     if (read.map((x) => (x.look ? typeof x.look.sprite : 'none')).join() !== 'string,string,none') return 'the roster looks were ' + JSON.stringify(read.map((x) => x.look));
-    const r = read.map(({ look, ...x }) => x);
+    if (!read[0].said || read[0].said.name !== 'Tester' || read[2].said) return 'the roster row carries ' + JSON.stringify(read.map((x) => x.said));   // the answer hero select reads (roster-visit.js)
+    const r = read.map(({ look, said, ...x }) => x);
     if (JSON.stringify(r) !== JSON.stringify([{ slot: 0, exists: true, unnamed: false, name: 'Tester', level: 9, gold: 1, goldV: 4, doing: 'Hunting in Mill Cellar' },
       { slot: 2, exists: true, unnamed: false, name: null, level: null, gold: 1, goldV: null, doing: null },
       { slot: 3, exists: false, unnamed: true, name: null, level: null, gold: null, goldV: null, doing: null }])) return 'roster was ' + JSON.stringify(r);
@@ -2549,7 +2561,7 @@ async function rules(M) {
         if (n) sites[dir + '/' + f] = n;
       }
     }
-    const want = Object.fromEntries(Object.entries(ASKVIA_SITES).map(([f, c]) => [f, Object.values(c).reduce((a, b) => a + (Number.isInteger(b) ? b : 0), 0)]));
+    const want = Object.fromEntries(Object.entries(ASKVIA_SITES).map(([f, c]) => [f, Object.entries(c).reduce((a, [k, b]) => a + (k !== 'rpcs' && Number.isInteger(b) ? b : 0), 0)]));
     const odd = [...new Set([...Object.keys(sites), ...Object.keys(want)])].filter((f) => sites[f] !== want[f]).map((f) => f + ': ' + (sites[f] || 0) + ' site(s), the table ' + (want[f] || 0));
     if (odd.length) return 'askVia call sites the table does not classify: ' + odd.join('; ');
     const driven = {};
@@ -2582,7 +2594,7 @@ async function rules(M) {
         if (sent() !== s0 + 1 || loads() !== l0) return file + ' ' + fn + ': a ' + (ans.error || ans.body.error) + ' answer was read as a refusal (' + (loads() - l0) + ' hr_load)';
       }
     }
-    const short = Object.entries(ASKVIA_SITES).filter(([f, c]) => c.rule && (driven[f] ? driven[f].size : 0) !== c.rule);
+    const short = Object.entries(ASKVIA_SITES).filter(([f, c]) => c.rule && (driven[f] ? driven[f].size : 0) !== (c.rpcs || c.rule));
     return !short.length || 'rule sites the rule calls do not drive: ' + short.map(([f, c]) => f + ' ' + (driven[f] ? driven[f].size : 0) + ' of ' + c.rule).join('; ');
   });
   /* QUIET-CARRIES (rule 11, 1045-ground-presence.sql): the account's quiet switch names the hero on screen and TAKES the envelope its

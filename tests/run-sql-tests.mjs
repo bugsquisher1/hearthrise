@@ -727,6 +727,9 @@ const ALSO_LINTED = [
   '1550-market-trait-filter.sql',
   /* TESTING A TALENT BUILD (claude/project-thread-8uknw7, 2026-12-22): the engine's one read: its revokes. */
   '1565-talent-test.sql',
+  /* A WATCHED HUNT'S LOOK-AHEAD (claude/project-thread-m4q94d, 2026-12-22): link 31 of HR_GRANT_HYGIENE_CHAIN, the server-only row and the
+     engine's two doors: their revokes. */
+  '1618-hunt-look-ahead.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1140,8 +1143,11 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 28's TARGET.
   '1457-market-wanted.sql',
   // link 30 (claude/project-thread-48w968, 2026-12-22) — hr_market_pieces by Trait: its entry REPLACED by the new signature (one declared removal
-  // below), and the engine read of 1565-talent-test.sql INSERTED. Its base is link 29's TARGET. It is the new last toucher.
+  // below), and the engine read of 1565-talent-test.sql INSERTED. Its base is link 29's TARGET.
   '1550-market-trait-filter.sql',
+  // link 31 (claude/project-thread-m4q94d, 2026-12-22) — a watched hunt's look-ahead: two engine entries INSERTED at the head of c_engine_allow, so its
+  // declared-removals list stays EMPTY. Its base is link 30's TARGET. It is the new last toucher.
+  '1618-hunt-look-ahead.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [

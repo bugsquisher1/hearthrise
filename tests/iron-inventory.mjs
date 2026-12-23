@@ -13,7 +13,7 @@
 //   II-5  the words: with the switch off every shared line is today's; with it on it is the brief's, and each is a real line in three languages
 //   II-6  at 1366 the bag and Storage it is opened from both stay open, inside the World, their frames apart (IRON_LAP only narrower); a placed
 //         window takes its short form to clear the action bar, and lies over it only where even that cannot
-//   II-7  a Rare's row has Deposit with the switch on (Withdraw, and no Sell or Break Down, on a stored one) and nothing new with it off; the
+//   II-7  a Rare's row has Deposit, with the switch on or off (Withdraw, and no Sell or Break Down, on a stored one); the
 //         press sends one intent for that piece alone, a stored one too
 //   II-10 This Hunt and Key Ring pressed with a slot's list open show their page, the list shut (final walkthrough 2026-12-22 #10)
 //   II-9  a window's title plate under a centred window over it (the Hunt Report over the bag at 1920) is hidden, and only then
@@ -29,7 +29,6 @@
 // mutant-anchors: none — every mutant is planted in memory
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
 import { ITEMS } from '../src/data/items.js';
 import { BAG_TEXT } from '../src/data/text/bag.js';
 import { kindOf } from '../src/shell/bag-model.js';
@@ -45,27 +44,14 @@ import * as Acts from '../src/shell/windows/inventory/piece-acts.js';
 import { t } from '../src/render/player-text.js';
 import { styleWords } from '../src/shell/bag-model.js';
 import * as OpenChest from '../src/shell/open-chest.js';
+import { decodePNG } from '../tools/world-art/png.mjs';
 
 const ids = Object.keys(ITEMS), junk = ids.filter((id) => kindOf(id) === 'junk');
 const V = { hero: 'Ada', from: 'Ada', gold: '5 gp' };   // every blank these lines hold
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/* a kit PNG (8-bit RGBA, no interlace) as { w, h, px } */
-function png(buf) {
-  const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20), idat = [], line = w * 4;
-  if (buf[24] !== 8 || buf[25] !== 6 || buf[28] !== 0) throw new Error('not an 8-bit RGBA png');
-  for (let i = 8; i < buf.length;) { const n = buf.readUInt32BE(i); if (buf.toString('latin1', i + 4, i + 8) === 'IDAT') idat.push(buf.subarray(i + 8, i + 8 + n)); i += n + 12; }
-  const raw = inflateSync(Buffer.concat(idat)), px = Buffer.alloc(line * h);
-  for (let y = 0, r = 0; y < h; y++) {
-    const f = raw[r++];
-    for (let x = 0; x < line; x++) {
-      const at = y * line + x, a = x < 4 ? 0 : px[at - 4], b = y ? px[at - line] : 0, c = x < 4 || !y ? 0 : px[at - line - 4], p = a + b - c;
-      const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
-      px[at] = raw[r++] + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f];
-    }
-  }
-  return { w, h, px };
-}
+/* a kit PNG as { w, h, px }, 8-bit RGBA whatever its color type (the kit is packed losslessly) */
+const png = (buf) => { const d = decodePNG(buf); return { w: d.width, h: d.height, px: d.data }; };
 const KIT = new URL('../assets/ui/iron/kit/', import.meta.url), CSS = readFileSync(new URL('../src/styles/iron.css', import.meta.url), 'utf8');
 const silOf = (slot) => { const m = CSS.match(new RegExp('\\[data-sil="' + slot + '"\\][^{]*\\{[^}]*/(sil-[a-z]+\\.png)')); return m && m[1]; };
 const lum = (r, g, b) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
@@ -123,6 +109,11 @@ export function checks(o = {}) {
   const plain = S.wornItemLevel({ helmet: 'iron_helm' });
   must('II-3', S.wornItemLevel({ helmet: 'iron_helm', body: 'iron_platebody' }, { helmet: { il: plain + 10 } }) === Math.round((plain + 10 + S.wornItemLevel({ body: 'iron_platebody' })) / 2), 'a worn Rare\'s own item level is not read');
   must('II-3', S.wornItemLevel({ helmet: 'iron_helm' }, {}, { helmet: { rank: 2, seated: true } }) > plain, 'Temper does not raise Item Level');
+  /* the first upgrade never reads as a step down (hunting review 2026-12-23 H33: 1 became 0) */
+  must('II-3', S.wornItemLevel({ weapon: 'practice_sword' }) === 1 && S.wornItemLevel({ weapon: 'practice_sword', helmet: 'bronze_helm' }) === 1, 'a Bronze Helm put on takes Item Level to ' + S.wornItemLevel({ weapon: 'practice_sword', helmet: 'bronze_helm' }));
+  /* the server's Temper row names the same 0 (hr_temper_steps_view): it is lifted too, before the ranks are added */
+  const starter = { weapon: 'practice_bow', helmet: 'leather_hood', body: 'leather_body' }, row = (itemLevel) => ({ rank: 0, seated: false, itemLevel });
+  must('II-3', S.wornItemLevel(starter, {}, { weapon: row(1), helmet: row(0), body: row(0) }) === 1, 'a Temper row at 0 takes starter gear to ' + S.wornItemLevel(starter, {}, { weapon: row(1), helmet: row(0), body: row(0) }));
   must('II-3', S.wornItemLevel({}) === null && S.wornItemLevel({ ammo: 'iron_arrow' }) === null, 'nothing worn must have no Item Level');
   /* II-4 */
   must('II-4', P.snapOf(10, 880, 1348) === 'left' && P.snapOf(456, 880, 1348) === 'right' && P.snapOf(200, 880, 1348) === null, 'a drop docks at ' + JSON.stringify([P.snapOf(10, 880, 1348), P.snapOf(456, 880, 1348), P.snapOf(200, 880, 1348)]));
@@ -156,7 +147,7 @@ export function checks(o = {}) {
     /* II-7 */
     const html = o.pieceFitHtml || Doll.pieceFitHtml, rare = { id: 'p1', base: 'iron_belt', slot: 'belt', rarity: 'rare', traits: [{ id: 'banked_coals', rank: 1 }] };
     const acts = (p) => [...html(null, p).matchAll(/data-hs-act="([a-z-]+)"/g)].map((m) => m[1]);
-    page(false); must('II-7', !acts(rare).includes('store-piece'), 'the Deposit press shows with the switch off');
+    page(false); must('II-7', acts(rare).includes('store-piece'), 'a free Rare has no Deposit with the switch off');   // both interfaces since 1627 (owner 2026-12-22)
     page(true); must('II-7', acts(rare).includes('store-piece') && acts(rare).includes('sell-piece') && html(null, rare).includes(t('controls.deposit')), 'a free Rare has no Deposit: ' + acts(rare));
     const kept = { ...rare, stored: true };
     must('II-7', acts(kept).includes('store-piece') && acts(kept).includes('wear-piece') && !acts(kept).some((a) => /^(sell|break|carry|reroll|market)-piece$/.test(a)) && html(null, kept).includes(t('controls.withdraw')), 'a stored Rare offers ' + acts(kept));
@@ -218,6 +209,8 @@ async function selftest() {
   say(red({ wornSum: (eq, k) => Sums.wornSum({ helmet: eq.helmet }, k) }, 'II-3'), 'II-3: one piece read for the set is red');
   say(red({ wornItemLevel: (eq, p, tp) => Sums.wornItemLevel(eq, {}, tp) }, 'II-3'), 'II-3: a Rare read as its base is red');
   say(red({ wornItemLevel: (eq, p) => Sums.wornItemLevel(eq, p) }, 'II-3'), 'II-3: Temper left out is red');
+  say(red({ wornItemLevel: (eq, p, tp) => (eq.helmet === 'bronze_helm' ? 0 : Sums.wornItemLevel(eq, p, tp)) }, 'II-3'), 'II-3: a starter piece counted as 0 is red');
+  say(red({ wornItemLevel: (eq, p, tp) => (Object.values(tp || {}).some((r) => r.itemLevel === 0) ? 0 : Sums.wornItemLevel(eq, p, tp)) }, 'II-3'), 'II-3: a Temper row at 0 left at 0 is red');
   say(red({ pageShows: (st, set, tab) => (st.sc.tab === tab ? 'bag' : tab) }, 'II-10'), 'II-10: a foot page left under the slot\'s list is red');
   say(red({ snapOf: () => null }, 'II-4'), 'II-4: a window that never docks is red');
   say(red({ leftDock: (e, g, panels) => Place.leftDock(e, g, panels) }, 'II-4'), 'II-4: a left dock over Leave Hunt is red');

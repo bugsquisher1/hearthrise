@@ -6,24 +6,38 @@
 //   body     the module, or null until it has come
 //   words    what the door says meanwhile: its own loading line, or that it did not load and is being asked again
 //   load(then)  asks when an ask is owed; `then` runs when it came or failed (the door paints again)
+//   owed()   is it still to come, and not lost? (renderers.js warmWindows fetches it behind the town)
+// ONE WAIT A FIRST OPEN (town review 2026-12-23): a window's own module makes a second loader for its body under the new interface (a file or
+// a folder named iron), so its first open stood on a loading line twice. The window waits for the bodies its module made: they come together.
 // A FAILED FETCH IS ASKED AGAIN, by the window's paints, one ask every RETRY_MS, whichever file of the body was lost (the rule and the
 // why: src/utils/late-import.js).
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 import { lateImport, RETRY_MS } from '../utils/late-import.js';
+
+const IRON_BODY = /[-/]iron\b[^?]*\.js/;
+/** The new interface's loaders, in the order their windows made them. @type {{ load: (then?: () => void) => Promise<void> }[]} */
+const bodies = [];
 
 /** `url` at its door's own stamp; `loading` the door's loading line's text row; `also` what else the window needs before it is built (its stylesheet). */
 export function bodyLoader(url, loading, also = () => null) {
-  let asking = false, failed = false, failedAt = 0;
+  let asking = false, failed = false, failedAt = 0, told = () => {}, coming = Promise.resolve();
   const door = {
     body: null,
     words: () => t(failed ? 'controls.load_failed' : loading),
+    owed: () => !door.body && !failed,
+    /** `then`: the one told, the last who asked. @param {() => void} [then] @returns {Promise<void>} settled when it came or failed */
     load(then) {
-      if (asking || (failed && Date.now() - failedAt < RETRY_MS)) return;
+      if (then) told = then;
+      if (asking || door.body || (failed && Date.now() - failedAt < RETRY_MS)) return coming;
       asking = true;
-      Promise.all([lateImport(url), also()])
-        .then(([m]) => { door.body = m; then(); }, () => { asking = false; failed = true; failedAt = Date.now(); then(); });
+      const before = bodies.length;
+      coming = Promise.all([lateImport(url), also()])
+        .then(async ([m]) => { if (uiIron(globalThis.document)) await Promise.all(bodies.slice(before).map((b) => b.load())); door.body = m; told(); }, () => { asking = false; failed = true; failedAt = Date.now(); told(); });
+      return coming;
     },
   };
+  if (IRON_BODY.test(url)) bodies.push(door);
   return door;
 }

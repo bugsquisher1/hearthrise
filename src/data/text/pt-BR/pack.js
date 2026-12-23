@@ -7,6 +7,7 @@ import { HEARTH } from './hearth.js';
 import { CARRY } from './carry.js';
 import { ROSTER } from './roster.js';
 import { EARLY } from './early.js';
+import { ENTRY } from './entry.js';
 import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
 import { TALENTS } from './talents.js';
@@ -53,7 +54,10 @@ import { SOCIAL } from './social.js';
 import { SHELL } from './shell.js';
 import { HUNTING } from './hunting.js';
 import { DEPTH } from './depth.js';
+import { BOOK } from './book.js';
+import { FIELDNOTES } from './fieldnotes.js';
 import { MARKET } from './market.js';
+import { WORLD_BOSS } from './boss.js';
 import { WIDGETS } from './widgets.js';
 import { PANES } from './panes.js';
 import { TOWN } from './town.js';
@@ -62,13 +66,17 @@ import { SATCHEL } from './satchel.js';
 import { WORLD } from './world.js';
 import { CHRONICLE } from './chronicle.js';
 import { GLOW } from './glow.js';
+import { DETAILS } from './details.js';
 import { STALL } from './stall.js';
 import { ESTATE } from './estate.js';
+import { ANNEX } from './annex.js';
+import { BENCH } from './bench.js';
 import { CHESTS } from './chests.js';
 import { MOUNTS } from './mounts.js';
 import { ROADS } from './roads.js';
 import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
+import { CREW } from './crew.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
 import { BARE_WORDS as D_BARE_WORDS } from './data/bare-words.js';
 import { BOSS_CALLS as D_BOSS_CALLS } from './data/boss-calls.js';
@@ -110,6 +118,7 @@ const SURFACES = {
   tasks: TASKS,
   roster: ROSTER,
   early: EARLY,
+  entry: ENTRY,
   character: CHARACTER,
   sinks: SINKS,
   talents: TALENTS,
@@ -154,7 +163,10 @@ const SURFACES = {
   shell: SHELL,
   hunting: HUNTING,
   depth: DEPTH,
+  book: BOOK,
+  fieldnotes: FIELDNOTES,
   market: MARKET,
+  boss: WORLD_BOSS,
   widgets: WIDGETS,
   panes: PANES,
   town: TOWN,
@@ -163,13 +175,17 @@ const SURFACES = {
   world: WORLD,
   chronicle: CHRONICLE,
   glow: GLOW,
+  details: DETAILS,
   stall: STALL,
   estate: ESTATE,
+  annex: ANNEX,
+  bench: BENCH,
   chests: CHESTS,
   mounts: MOUNTS,
   roads: ROADS,
   house: HOUSE,
   jewel: JEWEL,
+  crew: CREW,
 };
 /** @type {Record<string, string | { one: string, other: string }>} */
 const rows = {};

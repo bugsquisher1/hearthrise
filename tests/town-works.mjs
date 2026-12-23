@@ -38,6 +38,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { leftAs } from './_left.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { plantFuelRuns } from './_fuel-runs.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
@@ -54,6 +55,7 @@ const MIG = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8')
 /* The newest catalogue (gen-town-works.mjs OUT_FILE) and the bodies on the sized goal (Tyler 2026-11-20, call 24-7); 2027-03-04 is their history. */
 const CATALOGUE = '1013-approved-rows-town-works-catalogue.generated.sql';
 const SIZED = '1014-works-goal-sized.sql';
+const REMEMBERS = '1626-havora-remembers.sql';   // splices SIZED's view: the finish day
 /* THE GOAL A REPLAY READS: no dozen accounts hunted this week, so the sized goal is the Weighhouse's least and each stage stands where the
    data file writes it. The arms read both from the data file, so a re-sized row moves them all. */
 const ST = TOWN_WORKS_DATA.weighhouse.stages.map((s) => s.at);
@@ -153,6 +155,7 @@ export const MUTANTS = {
   /* THE GOAL SIZED TO THE SERVER */
   sized_ignores_count: { arm: 'TW-SIZED', why: 'the goal never grows past the least, whatever the server', db: [SIZE_TO, 'least(1000000000::bigint, r.per_active * v_n)', 'least(1000000000::bigint, 0)'] },
   done_reopens: { arm: 'TW-SIZED', why: 'a done project reopens when the server grows', db: [SIZE_TO, "    v_goal := case when v_old is not null and v_total >= v_old then v_old\n                   when", '    v_goal := case when'] },
+  finish_day_lost: { arm: 'TW-VIEW', why: 'a finished project does not say when', db: [VIEW, "'finished_ms', case when v_left = 0 then", "'finished_ms', case when false then"] },
   stages_unscaled: { arm: 'TW-SIZED', why: 'the window reads the least\'s stages under a sized goal', db: [VIEW, '  v_p.stage_at := public.hr_town_works_stages(v_p.stage_at, v_goal);\n', ''] },
   map_unscaled: { arm: 'TW-SIZED', why: 'the map draws the least\'s stages under a sized goal', db: [EXTRAS, 'public.hr_town_works_stages(x.stage_at, public.hr_town_works_goal(x.project_id)) as stage_at', 'x.stage_at'] },
   count_takes_old: { arm: 'TW-SIZED', why: 'a hunt ten weeks old still counts', db: [COUNT, "where h.entered_at > now() - interval '7 days'", "where h.entered_at > now() - interval '70 days'"] },
@@ -169,7 +172,7 @@ export const MUTANTS = {
   oak_back: { arm: 'TW-MAP', why: 'the oak still stands on the lot',
     js: ['src/data/world/town/greenery.js', [["export const GREENERY = Object.freeze([\n", "export const GREENERY = Object.freeze([\n  ['oak', 98, 58],\n"]]] },
   compose_ignores_swap: { arm: 'TW-MAP', why: 'the stage\'s art is never drawn',
-    js: ['src/world/core/compose.js', [["place(swap || o.id, o.x, o.y, { fp: [o.fw, o.fh] });", 'place(o.id, o.x, o.y, { fp: [o.fw, o.fh] });']]] },
+    js: ['src/world/core/compose.js', [["place(swap || o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh] });", 'place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh] });']]] },
   lot_is_an_effect: { arm: 'TW-MAP', why: 'the lot draws over everyone, as the fire does',
     js: ['src/data/world/town/sites.js', [["export const AMBIENT = Object.freeze([Object.freeze({ id: 'hearth_fire', x: 117, y: 48, lift: 99, dx: 2 }),", "export const AMBIENT = Object.freeze([Object.freeze({ id: 'hearth_fire', x: 117, y: 48, lift: 99, dx: 2 }), Object.freeze({ id: 'havora_weighhouse_staked', x: 98, y: 60, lift: 0 }),"]]] },
   /* THE TAPS */
@@ -203,7 +206,7 @@ export const MUTANTS = {
     js: ['src/data/honor-roll.js', [["join: 'Give gold to Havora through the Works, powders, rounds or the Crier.'", "join: 'Give gold to Havora through powders, rounds or the Crier.'"]]] },
   tab_hidden: { arm: 'TW-WINDOW', why: 'the Works tab stays hidden', js: ['src/shell/windows/havora/works.js', [["label: t('town.works'), shown: true", "label: t('town.works'), shown: false"]]] },
   answer_in_the_flow: { arm: 'TW-WINDOW', why: 'a refusal is drawn under the fold, where a short window never shows it', js: ['src/shell/windows/havora/works.js', [["  text(root.querySelector('.hh-intent-msg'), sc.msg);\n", "  text(pane.querySelector('.hv-works-msg'), sc.msg);\n"]]] },
-  day_in_the_flow: { arm: 'TW-WINDOW', why: 'what the day leaves is cut off at the window\'s foot', js: ['src/shell/windows/havora/works.js', [["  text(root.querySelector('.hv-count[data-of=\"works\"]'), w ? todayWords(w) : '');\n", "  text(pane.querySelector('.hv-works-today'), w ? todayWords(w) : '');\n"]]] },
+  day_in_the_flow: { arm: 'TW-WINDOW', why: 'what the day leaves is cut off at the window\'s foot', js: ['src/shell/windows/havora/works.js', [["  text(root.querySelector('.hv-count[data-of=\"works\"]'), w ? todayWords(w, serverNowOf(cs)) : '');\n", "  text(pane.querySelector('.hv-works-today'), w ? todayWords(w, serverNowOf(cs)) : '');\n"]]] },
   gift_over_purse_on: { arm: 'TW-WINDOW', why: 'a gift the purse can\'t pay stays live and is refused after the press', js: ['src/shell/windows/havora/works.js', [["prop(b, 'disabled', off || short > 0 || over);", "prop(b, 'disabled', off || over);"]]] },
   max_ignores_purse: { arm: 'TW-WINDOW', why: 'the last button offers today\'s room over a short purse', js: ['src/shell/windows/havora/works.js', [['return Number.isSafeInteger(purse) ? Math.max(0, Math.min(w.maxGift, purse)) : w.maxGift;', 'return w.maxGift;']]] },
   purse_unsaid: { arm: 'TW-WINDOW', why: 'nothing under the buttons says why they are off', js: ['src/shell/windows/havora/works.js', [["  text(pane.querySelector('.hv-works-why'), purseWords(w, purse, row.gifts) || offLine);\n", '']]] },
@@ -649,9 +652,12 @@ const ARMS = {
     await setTotal(db, GOAL - 50);
     const lastCoins = await read(A);
     if (Number(lastCoins.min_gift) !== 50 || Number(lastCoins.max_gift) !== 50) out.push('the last coins read ' + JSON.stringify({ min: lastCoins.min_gift, max: lastCoins.max_gift }));
-    /* THE FINISH */
+    if (lastCoins.finished_ms !== null) out.push('a project being built has a finish day: ' + lastCoins.finished_ms);
+    /* THE FINISH, and the day it was finished (1626-havora-remembers.sql) */
     await setTotal(db, GOAL);
+    await db.query("update public.town_works_totals set finished_at = '2026-12-20 18:00:00+00' where project_id = $1", [P]);
     const done = await read(A);
+    if (Number(done.finished_ms) !== Date.UTC(2026, 11, 20, 18)) out.push('finished, the read does not say the day: ' + done.finished_ms);
     if (done.finished !== true || done.stage !== 4 || Number(done.max_gift) !== 0 || Number(done.left) !== 0) out.push('finished, the read answers ' + JSON.stringify(done));
     if (done.plaque.length !== 10) out.push('the plaque did not stay');
     /* NO HERO */
@@ -874,7 +880,10 @@ const ARMS = {
        Flame skill left (1164): the fixture rows stand in for the re-apply (tests/_fuel-runs.mjs; this arm's fixture is rolled back) */
     await plantFuelRuns(db);
     const before = await inventory();
-    for (const f of [CATALOGUE, SIZED]) await db.exec(plantIn(f));   // the newest catalogue and the bodies on it (2027-03-04 is their history)
+    /* SIZED pins its own view, and REMEMBERS splices it: the view goes back to SIZED's text first and is spliced again after, as a replay does */
+    const own = MIG(SIZED), at = own.indexOf('create or replace function public.hr_town_works_view(');
+    await db.exec(own.slice(at, own.indexOf('$fn$;', at) + 5));
+    for (const f of [CATALOGUE, SIZED, REMEMBERS]) await db.exec(plantIn(f));   // the newest catalogue and the bodies on it (2027-03-04 is their history)
     if ((await inventory()) !== before) out.push('a second apply moved a body');
     if ((await total(db)) !== 1000) out.push('a second apply lost the total: ' + (await total(db)));
     if (Number(await one(db, 'select gold from public.town_works_gifts where user_id = $1', [A])) !== 1000) out.push('a second apply lost the gifts');
@@ -885,13 +894,13 @@ const ARMS = {
     const out = [];
     const R = (o) => X.IW.refusalText({ ok: false, verb: 'town_works', project: P, ...o }, null);
     const want = [
-      [{ error: 'works_limit', perDay: 25000 }, 'You\'ve given all 25,000 gp you can today. Give more after midnight UTC.'],
+      [{ error: 'works_limit', perDay: 25000 }, 'You\'ve given all 25,000 gp you can today. Resets in {left}.'],
       [{ error: 'works_over', left: 4200 }, 'You can give 4,200 gp more today.'],
       [{ error: 'works_short', left: 800 }, 'The Weighhouse Hall needs only 800 gp more'],
       [{ error: 'works_small', min: 100 }, 'Minimum gift: 100 gp'],
       [{ error: 'works_done' }, 'The Weighhouse Hall is finished, and there\'s nothing else to build.'],
     ];
-    for (const [r, words] of want) if (R(r) !== words) out.push(`${r.error} reads "${R(r)}"`);
+    for (const [r, words] of want) if (leftAs(R(r)) !== words) out.push(`${r.error} reads "${R(r)}"`);
     /* the plain table says something for every code the verb can answer, in case a number is lost */
     const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [GIVE])) + String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [FAULT]));
     for (const m of def.matchAll(/'error', '((?:works_|not_a_|bad_a)[a-z_]+)'/g)) if (!X.RW.REFUSAL_WORDS[m[1]]) out.push('no words for ' + m[1]);
@@ -955,7 +964,7 @@ const ARMS = {
       if (X.WK.meWords(w) !== 'Rank: 1st, 2,000 gp given') out.push('own line reads ' + X.WK.meWords(w));
       const near = { ...w, left: 800, maxGift: 800 };
       if (X.WK.maxWords(near) !== 'Give the 800 gp it still needs') out.push('near the finish the last button reads ' + X.WK.maxWords(near));
-      if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }) !== 'Daily gift limit reached (25,000 gp). Resets at midnight UTC.') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
+      if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }, Date.UTC(2027, 2, 4, 19, 48)) !== 'Daily gift limit reached (25,000 gp). Resets in 4h 12m.') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
       if (X.WK.nextWords({ ...w, stage: 4 }, row) !== '') out.push('the finish still asks for more');
       if (X.WK.meWords({ ...w, gold: 0 }) !== 'Given: None') out.push('no gift reads ' + X.WK.meWords({ ...w, gold: 0 }));
       if (X.WK.meWords({ ...w, place: null }) !== 'Given: 2,000 gp') out.push('a hidden account reads ' + X.WK.meWords({ ...w, place: null }));

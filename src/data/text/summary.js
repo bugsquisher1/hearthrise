@@ -95,6 +95,9 @@ export const SUMMARY_TEXT = Object.freeze({
   weight_heavy: 'heavy',
   weight_medium: 'medium',
   weight_light: 'light',
+  /* the Shop's rings and earrings with a perk (next-buy.js perkRows); the words list each with its perk */
+  name_perk_ring: 'Ring with a perk',
+  name_perk_earrings: 'Earrings with a perk',
   name_dummy: 'House dummy skill',
   buy_dummy_words: 'Train at home, no hourly fee',
   name_room: '{room} upgrade',
@@ -182,8 +185,8 @@ export const SUMMARY_TEXT = Object.freeze({
   party_climbing: 'Climbing',
   party_descending: 'Descending',
   /* a boss room on Careful or Steady turned the party back (BR-1), with the server's report: {name} the hero, {pct} its health, {monster} what struck */
-  end_fell_back: 'Fell back',
-  end_fell_at: 'Fell back when {monster} took {name} to {pct}% health',
+  end_fell_back: 'Party Retreated',
+  end_fell_at: 'Retreated when {monster} took {name} to {pct}% health',
   end_boss_felled: 'Boss defeated, new title earned',
   end_party_member_died: 'A party member died',
   end_party_member_left: 'A party member left',
@@ -196,7 +199,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_runes_out: 'Ran out of runes',
   end_no_fight: 'No hits landed',
   /* the game designer's words (B-08, 2026-11-29): {min} the no-kill span, src/data/hunt-sessions.js NO_KILL_END_MIN */
-  end_no_kills: 'No kills in {min} min, so try an easier ground',
+  end_no_kills: 'No kills in {min}m, so try an easier ground',
   end_gold_out: 'Down to the gold you wanted to keep',
   /* ...said with the numbers that ended it (post-patch audit 2026-11-18 B3: "Gold reserve reached" beside Gold +2,679 gp, nothing said why).
      {spent} the store's supplies, {coins} the coins, both the hunt's own tally; {floor} the Gold reserve, the server's setting. Loot is not
@@ -228,7 +231,7 @@ export const SUMMARY_TEXT = Object.freeze({
   forfeit_server: 'The game had to stop this hunt. The last few minutes didn\'t count.',
   forfeit_left: 'You left the hunt. The last few minutes didn\'t count.',
   forfeit_removed: '{name} removed you from the hunt. The last few minutes didn\'t count.',
-  stamina_now: '{why}. You have {left} back now, and you get 1 h of stamina back every hour.',
+  stamina_now: '{why}. Stamina now: {left}. It recovers 1h every hour.',
   /* Hunt again, off for a party member */
   again_elsewhere: 'Your party is hunting somewhere else.',
   again_leader: 'Your party leader picks the hunt.',
@@ -253,7 +256,6 @@ export const SUMMARY_TEXT = Object.freeze({
   ir_level: 'Level {from} → {to}',
   /* the report's stage (src/shell/windows/report-stage.js, src/shell/rare-square.js): unopened Rares, the opened one, the heroes under it */
   rr_break: 'Break Seal',
-  rr_square: { one: 'Rare Seal', other: 'Rare Seal ×{n}' },
   rr_rule: 'Cannot be equipped, sold or listed until opened. Takes no inventory space.',
   rr_auto: 'Auto-Open Seals',
   rr_auto_tip: 'Opens each Rare Seal as it drops, and any still sealed.',
@@ -285,7 +287,6 @@ export const SUMMARY_TEXT = Object.freeze({
   /* one hero's part of the party's damage, healing or damage taken */
   rp_share: '{pct}% of Party Total',
   rp_standing: '{side} Standing',
-  rp_spare: 'Sell Spare Gear',
   rp_next: 'Next Seal',
   rp_all_kind: 'Open All {rarity} ({count})',
   rp_all: 'Open All ({count})',

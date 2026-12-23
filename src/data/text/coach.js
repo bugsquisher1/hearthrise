@@ -54,10 +54,10 @@ export const COACH_TEXT = Object.freeze({
   cellar_hp_any: 'Food on the Action Bar heals during a hunt.',
   cellar_mana_title: 'Mana and Drinks',
   cellar_mana_skill: '{skill} spends {mana} mana each use.',
-  cellar_mana_skills: 'Skills spend mana.',
+  cellar_mana_skills: 'Abilities spend mana.',
   cellar_mana_drink: '{item} in {slot} is used when mana drops under {pct}%.',
-  cellar_mana_none: 'A drink on the action bar gives mana back.',
-  cellar_mana_any: 'Skills spend mana. A drink on the action bar gives it back.',
+  cellar_mana_none: 'A drink on the Action Bar gives mana back.',
+  cellar_mana_any: 'Abilities spend mana. A drink on the Action Bar gives it back.',
   cellar_bar_title: 'Slot Order',
   cellar_bar: 'Action Bar slots are checked left to right. The first slot whose rule is met is used.',
   cellar_rule_title: 'Slot Rules',
@@ -73,7 +73,7 @@ export const COACH_TEXT = Object.freeze({
   cellar_end_title: 'End of Hunt',
   cellar_end: 'At Level {end}, return to town, gear up and recruit a party.',
   /* HOME FROM THE CELLAR (hunt-tutorial.js add_skill, recruit_town, go_below) */
-  add_skill_title: 'Add a Skill',
+  add_skill_title: 'Add an Ability',
   add_skill_any: 'Press an empty slot and pick a skill for it.',
   add_skill: 'Click {slot} on the Action Bar and add {skill}.',
   add_skill_in: 'Select {skill}, set the rule to HP under {pct}%, then press Save.',
@@ -94,7 +94,7 @@ export const COACH_TEXT = Object.freeze({
   plant_land_in: 'Press Plant on each empty plot.',
   back_down_title: 'Requires Level {level}',
   back_down: 'Open Hunts, pick the {ground} and press Enter.',
-  back_down_in: 'Select {ground}, then Enter.',
+  back_down_in: 'Select {ground}, then the Enter button.',
   /* THE FIRST DANGEROUS RUN (board 2026-11-15 F5: Normal costs no food to Level 15, Dangerous does and gives more XP); {ground} a ground in the
      hero's range with a Dangerous tier */
   /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */
@@ -120,10 +120,10 @@ export const COACH_TEXT = Object.freeze({
   talent_point_in: 'View Talents and spend Talent Points.',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
-  depth: 'A hunt goes deeper over time. Deeper monsters are tougher and give more XP and loot.',
+  depth: 'The party goes deeper when fights go well. Deeper monsters are tougher and give more XP and loot.',
   /* the newest hunt's report holds a fall back (1057-danger-falls.sql falls, a hero left standing) */
-  fell_back_title: 'Fell Back',
-  fell_back: 'The party fell back one Depth to avoid a death. The Risk setting decides when this happens.',
+  fell_back_title: 'Party Retreated',
+  fell_back: 'The party retreated to a lower Depth to avoid a death. The Risk setting decides when this happens.',
   /* the Risk pick, met at the first party ground on the scale ({ground}): Steady is the default, Bold the only stance that can die */
   risk_pick_title: 'Choose a Risk',
   risk_pick: 'Open Hunts, pick {ground} and choose a Risk.',
@@ -175,7 +175,7 @@ export const COACH_TEXT = Object.freeze({
   goal_armor: 'Buy gloves or a belt in the Shop to train Defense',
   goal_recruits: { one: 'Open Heroes and recruit 1 hero', other: 'Open Heroes and recruit {count} heroes' },
   goal_slot: 'Buy a {nth} hero slot for {gold}',
-  goal_top_up: 'Press + beside stamina to buy {hours} h for {gold}',
+  goal_top_up: 'Press + beside stamina to buy {hours}h for {gold}',
   goal_step_up: 'Better gear: {ground}, Level {level}',
   goal_harvest: 'Harvest {crops} on the Farm (J)',
   goal_tally: 'Take a task on Tamsin\'s Tally (Q)',
@@ -242,17 +242,12 @@ export const COACH_TEXT = Object.freeze({
   next_harvest_juice: 'Harvest Turnips',
   next_bless_paid: 'Buy a Blessing',
   /* THE FIRST SEWER HUNT (Tyler 2026-12-06: it must teach how the game works; lane/teach-first-hunt). These are lessons, so each line
-     says the press AND why, in two short sentences at most. {roles} is the party's jobs, built from the sewer_you_ and sewer_role_ rows. */
+     says the press AND why, in two short sentences at most. {roles} is the party's jobs, built from the sewer_role_ rows. */
   next_sewer: 'Continue Hunting',
   sewer_party_title: 'Party Roles',
   /* the card's title already says Party Roles (iron play-test P2-7: printed twice) */
   sewer_party: '{roles}',
-  sewer_party_any: 'Each hero in a party has a job.',
-  sewer_you_tank: 'Tank (this hero)',
-  sewer_you_melee_dps: 'Melee DPS (this hero)',
-  sewer_you_ranger: 'Ranged DPS (this hero)',
-  sewer_you_mage: 'Magic DPS (this hero)',
-  sewer_you_healer: 'Healer (this hero)',
+  sewer_party_any: 'Each hero in a party has a role.',
   sewer_role_tank: 'Tank ({name})',
   sewer_role_melee_dps: 'Melee DPS ({name})',
   sewer_role_ranger: 'Ranged DPS ({name})',
@@ -287,4 +282,8 @@ export const COACH_TEXT = Object.freeze({
   back_to_party_in: 'Press Enter on {ground}.',
   what_next: 'Next Steps',
   loot_rules_iv: 'In the Inventory, press More, then Loot Rules, and set one item to Sell.',
+  iron_start: 'Open Hunts, pick {ground} and press Start Hunt.',
+  iron_start_in: 'Select {ground}, then Start Hunt.',
+  iron_start_party: 'Open Hunts, pick {ground} and press Start Hunt. Its monsters are harder and made for a party of four.',
+  iron_start_party_in: 'Press Start Hunt. The monsters here are harder and made for a party of four.',
 });

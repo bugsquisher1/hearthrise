@@ -15,7 +15,7 @@
 import { readRoster, browse, found, foundFault, foundCheck, join, decline, leave, invite, kick, revoke, rank, setPolicy, askJoin, withdrawAsk, answerAsk, claim } from '../../session/clan-intents.js';
 import { refusalWords, paysFirst, payWord, purseShort } from '../intent-words.js';
 import { markPlayer } from '../context-menu.js';
-import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
+import { rows, text, cls, prop, attr, style, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
@@ -25,6 +25,10 @@ import { skillName } from '../widgets/bits.js';
 import { CLAN_RULES } from '../../data/clans.js';
 import { CHAT_LIMITS } from '../../data/chat-channels.js';
 import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
+import { socialDoor, HOST, hostIn } from './social-iron/door.js';
+
+/* THE NEW INTERFACE'S CLAN (?ui=iron, ./clan-iron.js) */
+const IRON = socialDoor(new URL('./clan-iron.js', import.meta.url).href + new URL(import.meta.url).search);
 
 const STATE = new WeakMap();
 const stateOf = (body) => {
@@ -41,19 +45,29 @@ const actKey = (action, id, to) => action + ':' + id + (action === 'rank' ? ':' 
 const foundKey = (name, tag) => 'found:' + String(name).replace(/\s+/g, ' ').trim().toLowerCase() + '|' + String(tag).trim().toUpperCase();
 const tagged = (c) => (c.tag ? '[' + c.tag + '] ' : '') + c.name;
 
+/** A press that asks first: Confirm while its ask stands, at the width its own word had. Narrower, the row's presses slid under the pointer and the
+    second click of Make Officer landed on Make Leader. */
+function sureWord(b, armed, word) {
+  if (armed && !b.style.minWidth && b.offsetWidth) style(b, 'min-width', b.offsetWidth + 'px');
+  else if (!armed) style(b, 'min-width', null);
+  text(b, armed ? t('controls.sure') : word);
+}
+
 /** What a member is doing, in words, from the server's answer. Pure. */
 export function memberLine(m) {
   const parts = [m.level ? t('clan.level', { level: m.level }) : '', t(RANK_WORDS[m.role])];
   const d = m.doing;
-  const busy = d && d.kind === 'hunting' && d.hunt && HUNT_INDEX[d.hunt] ? t('clan.hunting', { ground: HUNT_INDEX[d.hunt].name })
+  const at = d && d.kind === 'hunting' && d.hunt && HUNT_INDEX[d.hunt] ? t('clan.hunting', { ground: HUNT_INDEX[d.hunt].name })
     : d && d.kind === 'working' && d.trade ? skillName(d.trade) : '';
+  const busy = at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at;   // another of the account's heroes is at it (1586-friend-main-hero.sql)
   const where = busy || (d ? t('clan.in_town') : '');
   /* WORKING-HEROES (1425-working-heroes.sql): a member whose hero hunts or works with its player away says what it does, never "Offline" */
   parts.push(m.online ? t('clan.online') + (where ? ', ' + where.charAt(0).toLowerCase() + where.slice(1) : '') : busy || t('clan.offline'));
   return parts.filter(Boolean).join(' · ');
 }
 
-export function renderClan() {
+export function renderClan(ctx) {
+  if (IRON.on(ctx && ctx.doc)) return HOST;
   return '<div class="hcl">'
     + '<section class="hcl-none">'
     + '<h3 class="hs-sub">' + esc(t('clan.none_title')) + '</h3><p class="hcl-explain">' + esc(t('clan.none_explain')) + '</p>'
@@ -117,6 +131,8 @@ renderClan.patch = function patchClan(body, ctx) {
   if (!ctx.account) return;
   const words = wordsOf(ctx.account), now = nowOf(ctx);
   if (rosterDue(st, words, now)) { const timed = st.read && words === st.words; st.read = true; load(ctx, body, st, timed, true); }
+  const host = hostIn(body);
+  if (host) { IRON.patch(host, () => renderClan.patch(body, ctx), (iron) => iron.patchIron(host, ctx, st)); return; }
   const r = st.roster;
   const mine = !!(r && r.clan);
   cls(body.querySelector('.hcl-none'), 'is-on', !!r && !mine);
@@ -217,12 +233,12 @@ function patchMine(body, ctx, st, r) {
       const rk = el.querySelector('[data-hs-act="rank"]');
       prop(rk, 'hidden', !lead || self);
       const to = m.role === 'officer' ? 'member' : 'officer';
-      text(rk, askStands(st, actKey('rank', m.id, to)) ? t('controls.sure') : t(to === 'member' ? 'clan.make_member' : 'clan.make_officer'));
+      sureWord(rk, askStands(st, actKey('rank', m.id, to)), t(to === 'member' ? 'clan.make_member' : 'clan.make_officer'));
       attr(rk, 'data-rank', to);
       const hand = el.querySelector('[data-hs-act="hand"]');
       prop(hand, 'hidden', !lead || self);
-      text(hand, askStands(st, handKey(m.id)) ? t('controls.sure') : t('clan.hand_over'));
-      text(el.querySelector('[data-hs-act="kick"]'), askStands(st, actKey('kick', m.id)) ? t('controls.sure') : t('clan.remove'));
+      sureWord(hand, askStands(st, handKey(m.id)), t('clan.hand_over'));
+      sureWord(el.querySelector('[data-hs-act="kick"]'), askStands(st, actKey('kick', m.id)), t('clan.remove'));
       prop(el.querySelector('[data-hs-act="kick"]'), 'hidden', self || !admin || m.role === 'leader' || (r.role === 'officer' && m.role !== 'member'));
       for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending);
     },
@@ -264,7 +280,7 @@ function patchAbsent(body, st, r) {
   prop(b, 'disabled', st.pending);
 }
 
-renderClan.events = Object.freeze(['keydown']);
+renderClan.events = Object.freeze(['keydown', 'input', 'mouseover', 'mouseout']);
 
 /* One ask: the window waits, then reads the roster again (every number on screen is the server's), then says the answer. */
 async function settle(ctx, body, st, p, done) {
@@ -279,7 +295,8 @@ async function settle(ctx, body, st, p, done) {
 }
 
 renderClan.act = function actClan(ctx, body, action, ev, el) {
-  const st = stateOf(body);
+  const st = stateOf(body), host = hostIn(body);
+  if (host) return !!ctx.account && !!IRON.body && IRON.body.actIron(ctx, host, st, action, ev, el, () => renderClan.patch(body, ctx), (p, done) => settle(ctx, body, st, p, done));
   if (!ctx.account || st.pending) return false;
   const field = (sel) => body.querySelector(sel);
   const search = () => { st.query = field('.hcl-q').value.trim(); settle(ctx, body, st, Promise.resolve({ ok: true }), ''); };

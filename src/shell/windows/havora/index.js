@@ -12,14 +12,14 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readSinks, throwPowder, standRound } from '../../../session/town-intents.js';
 import { goldOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
+import { huntOf, serverNowOf } from '../../../session/hunt-sections.js';
 import { SHOW_FLAMES, SINK_RULES } from '../../../data/gold-sinks.js';
 import { TOWN_NAME } from '../../../data/world/town/plan.js';
 import { ITEMS } from '../../../data/items.js';
 import { towerOf } from '../../../session/tower-sections.js';
 import { towerDoorHtml } from '../../tower-words.js';
 import { text, cls, attr, prop } from '../../../render/paint.js';
-import { whole, gold } from '../../../render/format.js';
+import { whole, gold, dayLeft, hoursMinutes } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalText, refusalWords, paysFirst, payWord } from '../../intent-words.js';
 import { holdAsks } from '../../armed-ask.js';
@@ -77,7 +77,16 @@ export function roundWords(price) {
 /* A show's facts as label and value rows (CLAUDE.md §11): one "Label: value" a line of its text row. */
 const factRows = (lines) => '<div class="hv-lead">' + String(lines).split('\n').map((l) => { const i = l.indexOf(': ');
   return '<p class="hw-row"><span>' + esc(i > 0 ? l.slice(0, i) : '') + '</span> <b>' + esc(i > 0 ? l.slice(i + 2) : l) + '</b></p>'; }).join('') + '</div>';
-const countLine = (q) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay) }));
+const countLine = (q, nowMs) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay), left: dayLeft(nowMs) }));
+/** A round's party damage, as the server's read says it: [label, value] rows, none while it sends no bonus. Pure. */
+export function bonusRows(s) {
+  const b = s && s.bonus;
+  if (!b) return [];
+  const adds = s.round.price === null ? null : b.hours[s.round.n];
+  return [[t('town.party_damage'), '+' + whole(Math.round((b.pm - 1000) / 10)) + '%'],
+    [t('town.bonus_time_left'), b.leftMs > 0 ? hoursMinutes(b.leftMs) : t('town.bonus_not_active')]]
+    .concat(adds ? [[t('town.next_round_adds'), t('town.bonus_hours', { n: whole(adds) })]] : []);
+}
 
 /* "Queued after: Rat King's Knot" while a named flame holds the fire; what's booked otherwise. */
 function queueLine(sinks) {
@@ -110,6 +119,8 @@ export function renderHavora(ctx) {
     + '</section>'
     + '<section class="hw-pane hv-pane" data-pane="round">'
     + factRows(t('town.fireworks_over_hearth_square_for_s', { seconds: whole(SINK_RULES.round.seconds) }))
+    + '<p class="hv-lead">' + t('town.fireworks_over_hearth_square_for_s', { seconds: whole(SINK_RULES.round.seconds) }) + '</p>'
+    + '<dl class="hcl-facts hv-bonus" title="' + esc(t('town.bonus_tip', { pct: whole((SINK_RULES.round.bonusPm - 1000) / 10) })) + '" hidden>' + '<dt></dt><dd></dd>'.repeat(3) + '</dl>'
     + '<p class="hw-why hv-why" data-of="round"></p>'
     + '<button type="button" class="hh-tool is-primary hv-buy" data-hs-act="round"></button>'
     + '</section>'
@@ -158,6 +169,10 @@ renderHavora.patch = function patchHavora(body, ctx) {
   const pPrice = s ? s.powder.price : null, rPrice = s ? s.round.price : null;
   text(buyPowder, s && pPrice === null ? t('town.no_more_powders_today') : payWord(sc, 'powder', pPrice, throwWords(picked, pPrice)));
   text(buyRound, s && rPrice === null ? t('town.no_more_rounds_today') : payWord(sc, 'round', rPrice, roundWords(rPrice)));
+  const rows = bonusRows(s);
+  prop(root.querySelector('.hv-bonus'), 'hidden', !rows.length);
+  root.querySelectorAll('.hv-bonus dt').forEach((d, i) => { prop(d, 'hidden', !rows[i]); text(d, rows[i] ? rows[i][0] : ''); });
+  root.querySelectorAll('.hv-bonus dd').forEach((d, i) => { prop(d, 'hidden', !rows[i]); text(d, rows[i] ? rows[i][1] : ''); });
   const pWhy = showBlock(cs, 'town_powder', pPrice), rWhy = showBlock(cs, 'town_round', rPrice);
   prop(buyPowder, 'disabled', sc.pending || pPrice === null || !!pWhy);
   prop(buyRound, 'disabled', sc.pending || rPrice === null || !!rWhy);
@@ -166,8 +181,8 @@ renderHavora.patch = function patchHavora(body, ctx) {
   text(root.querySelector('.hv-why[data-of="hearth"]'), pWhy);
   text(root.querySelector('.hv-why[data-of="round"]'), rWhy);
   for (const b of root.querySelectorAll('.hv-powder')) prop(b, 'disabled', sc.pending);
-  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder) : '');
-  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round) : '');
+  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder, serverNowOf(cs)) : '');
+  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round, serverNowOf(cs)) : '');
   for (const l of root.querySelectorAll('.hv-count')) cls(l, 'is-on', l.getAttribute('data-of') === sc.tab);
   text(root.querySelector('.hv-queue'), s && sc.tab === 'hearth' ? queueLine(s) : '');
   /* the answer to a press: the Works tab writes its own (./works.js) */
@@ -195,19 +210,20 @@ renderHavora.act = function actHavora(ctx, body, action, ev, tt) {
   }
   if (sc.pending || !ctx.account || !sc.sinks) return false;
   const after = (r) => { sc.stale = true; return r; };
+  const PAID = body.querySelector('.hw-havora.is-iron') && IRON.body ? IRON.body.PAID : null;   // the new interface says it in its own words
   if (action === 'powder' && sc.sinks.powder.price !== null) {
     const show = pickedOf(sc);
     const price = sc.sinks.powder.price;
     if (paysFirst(sc, cs, 'powder', price)) { repaint(); return true; }
-    runIntent(sc, repaint, () => throwPowder(ctx.account, cs, show, price).then(after), t('town.throwing_it'),
-      (r) => (r.behind ? t('town.paid_queued_after', { price: gold(r.price), items: (ITEMS[r.behind] && ITEMS[r.behind].n) || t('town.named_fuel') }) : t('town.paid_heading_to_the_fire', { price: gold(r.price) })), cs);
+    runIntent(sc, repaint, () => throwPowder(ctx.account, cs, show, price).then(after), PAID ? PAID.powder.busy() : t('town.throwing_it'),
+      (r) => (PAID ? PAID.powder.done(r, show) : r.behind ? t('town.paid_queued_after', { price: gold(r.price), items: (ITEMS[r.behind] && ITEMS[r.behind].n) || t('town.named_fuel') }) : t('town.paid_heading_to_the_fire', { price: gold(r.price) })), cs);
     return true;
   }
   if (action === 'round' && sc.sinks.round.price !== null) {
     const price = sc.sinks.round.price;
     if (paysFirst(sc, cs, 'round', price)) { repaint(); return true; }
-    runIntent(sc, repaint, () => standRound(ctx.account, cs, price).then(after), t('town.calling_for_drinks'),
-      (r) => t('town.paid_look_up_over_hearth_square', { price: gold(r.price) }), cs);
+    runIntent(sc, repaint, () => standRound(ctx.account, cs, price).then(after), PAID ? PAID.round.busy() : t('town.calling_for_drinks'),
+      (r) => (PAID ? PAID.round.done(r) : t('town.paid_look_up_over_hearth_square', { price: gold(r.price) })), cs);
     return true;
   }
   return false;

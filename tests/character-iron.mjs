@@ -10,7 +10,8 @@
 //   CI_RULES=CI-2,CI-4 ...                    those rules alone
 //
 //   CI-1  at 1366×768 and 1920×1080, in town and in a hunt, each tab shows its own content; the tabs and the foot stand whole in the window,
-//         (the game's own faces) the window clears the action bar, nothing runs off sideways, and at 1920 no tab scrolls
+//         (the game's own faces) in a hunt the window clears the action bar, nothing runs off sideways, at 1920 no tab scrolls, and
+//         every tab leaves the window the same height
 //   CI-2  every number is the server's: each fact row reads the envelope's figure, Level XP and Skill XP bonuses are never added together,
 //         and a figure the server did not send has no row
 //   CI-3  a pointer on a socket, a Trait and a fact opens that thing's card; a face shows that hero on the same tab
@@ -19,11 +20,14 @@
 //   CI-6  a new hero alone: no faces, no Faction tab, no invented row
 //   CI-7  the town's mounts: nothing of them while the server sends no section or the account owns none; else each owned one is drawn, a press
 //         sends ONE hr_mount_pick for this hero, Unequip sends one of none, and the row changes only from the answer; at 1920 the tab still fits
+//   CI-8  Rename Hero: the quill opens the panel with the server's price (the first is Free, with what the next costs) and nothing is sent by
+//         opening it; a bad or unchanged name sends nothing; one press sends ONE hr_hero_rename at the price shown; the new name is the
+//         envelope's; in a hunt the panel says when and has no field; the panel stands whole in the window at every size
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Character under the new interface - every tab fits, the server's numbers, one ask a press
 // ci-run: node tests/character-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/index.js src/styles/iron-character.css
+// mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/index.js src/styles/iron-character.css
 // ════════════════════════════════════════════════════════════════════════
 import { charXpForLevel, skillXpForLevel } from '../src/core/xp.js';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -105,7 +109,7 @@ const LOOK = (w) => {
   const f = win.getBoundingClientRect(), pane = [...root.querySelectorAll('.ic-pane')].filter((p) => p.getClientRects().length), p = pane[0];
   const inside = (e) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.top >= f.top && b.bottom <= f.bottom && b.left >= f.left && b.right <= f.right; };
   return { panes: pane.map((x) => x.dataset.pane).join(), says: p.innerText, form: root.dataset.form, tall: p.clientHeight, scrolls: p.scrollHeight - p.clientHeight, wide: Math.max(p.scrollWidth - p.clientWidth, root.scrollWidth - root.clientWidth),
-    kept: inside(root.querySelector('.ic-top')) && inside(root.querySelector('.ic-foot')), over: p.getBoundingClientRect().bottom > root.querySelector('.ic-foot').getBoundingClientRect().top + 1, overBar: !!bar && f.bottom > bar.getBoundingClientRect().top + 1,
+    kept: inside(root.querySelector('.ic-top')) && inside(root.querySelector('.ic-foot')), high: Math.round(f.height), over: p.getBoundingClientRect().bottom > root.querySelector('.ic-foot').getBoundingClientRect().top + 1, overBar: !!bar && f.bottom > bar.getBoundingClientRect().top + 1,
     cut: [...p.querySelectorAll('.ik-row > *, .ic-name')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) };
 };
 /* the fact rows of the tab that shows: { label: value } */
@@ -120,6 +124,7 @@ async function checks(overrides, shots, opts) {
     /* two pages at a time: four starve a four-core runner, and a starved press reads as a broken one */
     if (runs('CI-1')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2)]) await Promise.all(half.map(async ([at, width, height, town]) => {
       const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(town), shippedFonts: true });
+      const tall = new Set();
       s.answer = { hr_hero_colors_view: () => ({ ok: true, price: PRICE }) };
       if (!up || !(await opened(page))) fails.push('CI-1 the window did not open at ' + at + ' ' + errors.slice(0, 2).join(' | '));
       else for (const [id, own] of Object.entries(TABS)) {
@@ -132,9 +137,10 @@ async function checks(overrides, shots, opts) {
         if (!r) { fails.push('CI-1 the window or its stylesheet is missing: ' + where); continue; }
         if (r.panes !== id || !own.test(r.says)) fails.push('CI-1 the tab shows ' + r.panes + ' without its own content: ' + where);
         if (!r.kept || r.over || r.tall < 150) fails.push('CI-1 the tabs or the foot are cut, or the tab has no room (' + r.tall + ' px): ' + where);
-        if (r.overBar) fails.push('CI-1 the window lies over the action bar: ' + where);
+        if (r.overBar && !town) fails.push('CI-1 the window lies over the action bar: ' + where);
         if (r.wide > 1 || r.cut.length) fails.push('CI-1 runs off sideways by ' + r.wide + ' px, cut ' + JSON.stringify(r.cut) + ': ' + where);
-        if (width === 1366 && id === 'sheet' && r.form !== 'short') fails.push('CI-1 a small screen shows the full form: ' + where);
+        if (at === '1366-hunt' && id === 'sheet' && r.form !== 'short') fails.push('CI-1 a small screen shows the full form in a hunt: ' + where);
+        tall.add(r.high);
         if (width === 1920 && (r.scrolls > 1 || r.form !== 'full')) fails.push('CI-1 a whole screen and the tab still scrolls ' + r.scrolls + ' px (' + r.form + '): ' + where);
         if (id !== 'outfit') continue;
         /* the outfit tried on is worn by a press the player sees, however long the dyes and the glow run */
@@ -143,6 +149,7 @@ async function checks(overrides, shots, opts) {
         const seen = await page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="of-save"]'), p = b && b.closest('.ic-pane').getBoundingClientRect(), q = b && b.getBoundingClientRect(); return !!b && q.height > 8 && q.top >= p.top && q.bottom <= p.bottom + 1; }, W);
         if (!seen) fails.push('CI-1 Equip Outfit is out of sight at ' + at);
       }
+      if (tall.size !== 1) fails.push('CI-1 a tab changes the window\'s height at ' + at + ': ' + [...tall].join(', '));
       if (errors.length) fails.push('CI-1 console errors at ' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }));
@@ -150,7 +157,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await start({ mutateEnv: hero(true) });
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '60', Role: 'Melee DPS', Damage: '1–214', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '60', Role: 'Melee', Damage: '1–214', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
         if (bad.length) fails.push('CI-2 the Overview reads ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, got[k]]))) + ', the server says ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, want[k]]))));
         const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim() + ' ' + Math.round(parseFloat(e.querySelector('.ik-bar > i').style.width))).join());
@@ -272,6 +279,18 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('CI-6 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    /* CI-1 a Level 200 hero: XP has eight digits a side, and its label is cut at 1366 unless the numbers take a line of their own (GitHub 51186251943 read "XP" cut at Level 64 already) */
+    if (runs('CI-1')) await Promise.all([true, false].map(async (town) => {
+      const { ctx, page, up } = await start({ shippedFonts: true, mutateEnv: (e) => { hero(town)(e); const lo = charXpForLevel(200); e.state.level_xp = lo + Math.floor((charXpForLevel(201) - lo) * 0.9); } });
+      if (!up || !(await opened(page))) fails.push('CI-1 CONTROL: a Level 200 hero\'s window did not open');
+      else {
+        const l = await page.evaluate(LOOK, W), xp = (await page.evaluate(FACTS, W)).XP || '';
+        if (!/^\d\d,\d{3},\d{3} \/ \d\d,\d{3},\d{3}$/.test(xp)) fails.push('CI-1 CONTROL: a Level 200 hero\'s XP reads ' + JSON.stringify(xp));
+        if (l.cut.length || l.wide > 1) fails.push('CI-1 a Level 200 hero ' + (town ? 'in town' : 'in a hunt') + ' reads cut ' + JSON.stringify(l.cut));
+        await shot(page, 'character-iron-200-' + (town ? 'town' : 'hunt'));
+      }
+      await ctx.close();
+    }));
     if (runs('CI-7')) {
       for (const [what, o] of [['the server sends none', {}], ['the account owns none', mounted([], null)]]) {
         const { ctx, page, up } = await start({ mutateEnv: hero(true, o) });
@@ -313,13 +332,65 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
     }
+    if (runs('CI-8')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2)]) await Promise.all(half.map(async ([at, width, height, town]) => {
+      let next = 42000;
+      const FULL = 42000, FREE = { price: 0, full_price: FULL, free: true, level: 64, per_day: 1, today: 0, available: town, why: town ? null : 'hunt_open' };
+      const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(town, { rename: FREE }), shippedFonts: true });
+      const say = (m) => fails.push('CI-8 ' + m + ' at ' + at);
+      const panel = () => page.evaluate((w) => {
+        const p = document.querySelector(w + '.ic-ask'), f = p.closest('.hs-win').getBoundingClientRect();
+        if (!p.getClientRects().length) return null;
+        const b = p.getBoundingClientRect(), go = p.querySelector('[data-hs-act="ic-rename-go"]'), shown = (e) => !!e.getClientRects().length;
+        return { rows: [...p.querySelectorAll('.ik-row')].filter(shown).map((r) => r.firstElementChild.textContent + '=' + r.lastElementChild.textContent).join('|'), field: shown(p.querySelector('input')), go: shown(go) ? go.textContent : '', off: go.disabled,
+          why: p.querySelector('.ic-ask-why').textContent, whole: b.top >= f.top && b.bottom <= f.bottom + 1 && b.left >= f.left && b.right <= f.right && p.scrollHeight <= p.clientHeight + 1 && [...p.querySelectorAll('button')].every((e) => e.scrollWidth <= e.clientWidth + 1) };
+      }, W);
+      const names = () => sent(s, 'hr_hero_rename').map((c) => c.body), go = async (n) => { await page.fill(W + '.ic-ask-in', n); await page.click(W + '[data-hs-act="ic-rename-go"]'); await page.waitForTimeout(350); };
+      s.answer = { hr_hero_rename: (b) => { s.env.name = b.p_name; s.env.rename = Object.assign({}, FREE, { free: false, price: next }); return Object.assign(s.next(), { ok: true, name: b.p_name }); } };
+      if (!up || !(await opened(page))) { say('CONTROL: the window did not open'); await ctx.close(); return; }
+      await page.click(W + '.ic-quill');
+      await page.waitForTimeout(250);
+      let r = await panel();
+      await shot(page, 'character-iron-' + at + '-rename');
+      if (!r || !r.whole) say('the panel is missing or cut: ' + JSON.stringify(r));
+      else if (!town) {
+        if (r.rows !== 'Available=After the Hunt|Price=Free|Later Renames=42,000 gp|Rename Limit=1 per day' || r.field || r.go) say('in a hunt the panel reads ' + JSON.stringify(r));
+      } else {
+        if (r.rows !== 'Price=Free|Later Renames=42,000 gp|Rename Limit=1 per day|Name Length=3 to 20 characters' || !r.field || r.go !== 'Rename' || r.off) say('the free rename reads ' + JSON.stringify(r));
+        for (const n of ['Wb', 'Maela']) { await go(n); if (names().length || !(await panel()).why) say('the name ' + n + ' was sent or refused without a word'); }
+        await go('  Wrenna   Vale ');
+        const b = names();
+        if (b.length !== 1 || b[0].p_slot !== 0 || b[0].p_name !== 'Wrenna Vale' || b[0].p_price !== 0) say('the free rename asked ' + JSON.stringify(b));
+        if (await panel() || (await page.$eval(W + '.ic-name', (e) => e.textContent)) !== 'Wrenna Vale' || !/Wrenna Vale/.test(await page.$eval(W + '.ic-says', (e) => e.textContent))) say('after the answer the panel stands or the name is the old one');
+        await page.click(W + '.ic-quill');
+        await page.waitForTimeout(250);
+        r = await panel();
+        await shot(page, 'character-iron-' + at + '-rename-paid');
+        if (!r || !r.whole || r.rows !== 'Price=42,000 gp|Rename Limit=1 per day|Name Length=3 to 20 characters' || r.go !== 'Rename for 42,000 gp') say('the paid rename reads ' + JSON.stringify(r));
+        next = 50000;
+        const spent = names().length;
+        await go('Wrenna');   // the server's price moved after the panel was drawn: whatever is sent is the price that was on the press
+        if (names().length !== spent + 1 || names()[spent].p_price !== FULL) say('the paid rename asked ' + JSON.stringify(names()));
+        await page.click(W + '.ic-quill');
+        await page.waitForTimeout(150);
+        r = await panel();
+        await shot(page, 'character-iron-' + at + '-rename-short');
+        if (!r || !r.whole || !/^Price=50,000 gp\|Gold Needed=1,790 gp\|/.test(r.rows) || !r.off) say('a purse short of the price reads ' + JSON.stringify(r));
+        await page.click(W + '[data-hs-act="ic-rename-no"]');
+        await page.waitForTimeout(150);
+        if (await panel() || names().length !== spent + 1) say('Cancel leaves the panel or sent something');
+      }
+      if (errors.length) say('console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }));
   });
 }
 
 const DIR = 'src/shell/windows/character/';
 const MUTANTS = [
-  ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > room + 1;", 'const short = false;'],
-  ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 0 1 auto; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
+  ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > root.offsetHeight + 1;", 'const short = false;'],
+  ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 1; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
+  ['CI-1 the window follows each tab\'s own height', 'src/styles/iron-character.css', 'flex: 0 1 auto; height: calc(262 * var(--m-ap)); }', 'flex: 0 1 auto; }'],
+  ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: row.words.name", "kind: 'skill', name: row.words.name"],
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
@@ -327,6 +398,9 @@ const MUTANTS = [
   ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],
   ['CI-4 Change Faction sends at once', DIR + 'iron-faction.js', "act: 'fx-swap', off", "act: 'fx-confirm', off"],
   ['CI-4 the Dye Cost is made up here', DIR + 'iron-outfit.js', "t('sheet.asking_the_price') : gold(sc.price)", "t('sheet.asking_the_price') : gold(100)"],
+  ['CI-8 the free rename is shown at the full price', DIR + 'iron-rename.js', "price: q.free ? t('roster.price_free') : gold(q.price)", 'price: gold(q.fullPrice)'],
+  ['CI-8 opening the panel renames', DIR + 'iron-rename.js', "    sc.ren = q ? { pending: false, msg: '' } : null;", "    sc.ren = q ? { pending: false, msg: '' } : null; cs.renameHero('Wrenna Vale', q.price);"],
+  ['CI-8 a hunt leaves the field to fill', DIR + 'iron-rename.js', "prop(el, 'hidden', hunting);", "prop(el, 'hidden', false);"],
   ['CI-4 the root swallows View Talents', DIR + 'iron.js', "if (opens) {", 'if (false) {'],
   ['CI-5 the new window is drawn for everyone', DIR + 'index.js', "if (uiIron(ctx.doc)) return '<div class=\"ic\"", "if (true) return '<div class=\"ic\""],
   ['CI-1 Equip Outfit scrolls away', 'src/styles/iron-character.css', 'position: sticky; bottom: 0; padding-bottom', 'padding-bottom'],

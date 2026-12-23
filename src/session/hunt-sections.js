@@ -435,8 +435,9 @@ function suppliesOf(sup, price) {
   };
 }
 
-/* One mode's personal best ({ xp_h, balance_h }, whole numbers an hour, and `deep`, the deepest Danger step: 1643), or null. */
-const bestOf = (b) => (isObj(b) && int(b.xp_h) !== null && int(b.balance_h) !== null ? { xpH: b.xp_h, balanceH: b.balance_h, deep: int(b.deep) } : null);
+/* One mode's personal best ({ xp_h, balance_h }, whole numbers an hour, `supply_h`, what the best XP hunt's supplies cost an hour, and `deep`, the deepest
+   Danger step: 1643), or null. */
+const bestOf = (b) => (isObj(b) && int(b.xp_h) !== null && int(b.balance_h) !== null ? { xpH: b.xp_h, balanceH: b.balance_h, supplyH: int(b.supply_h), deep: int(b.deep) } : null);
 
 /**
  * `hunt_bests` (hr_hunt_bests_view): THIS hero's best XP per hour and best balance per hour on each
@@ -506,6 +507,12 @@ export function analyzerOf(cs) {
   const a = section(cs, 'hunt_analyzer');
   return analyzerFrom(cs, a);
 }
+/** What the party's kills dropped this hunt, every hero's share of it, as the server counts it ({ item: n }, the section's own record: the
+    same one until the next save), or null. */
+export const lootCountsOf = (cs) => (partyFind(cs) || {}).loot || null;
+/** ...and the gold those kills paid, or null. */
+export const coinsCountOf = (cs) => num((partyFind(cs) || {}).coins);
+const partyFind = (cs) => { const a = section(cs, 'hunt_analyzer'); return (a && [a.party, a.hero].find((v) => isObj(v) && isObj(v.loot))) || null; };
 
 /** The same reading of one analyzer answer `a` (the section's shape: hr_hunt_analyzer_of), here an earlier session's that the server
     sent on request (src/session/past-hunt.js, the hunt a yard took over). Null when it is not one. */

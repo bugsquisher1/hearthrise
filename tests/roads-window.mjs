@@ -86,7 +86,7 @@ import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, signIn } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { judgePlanted, report, exitOf, cleanControl, harnessFail } from './_mutant-verdict.mjs';
 import { roadsLayout, D } from '../src/render/roads-layout.js';
@@ -235,10 +235,10 @@ function pure() {
   if (toward('power_strike.r3', 'power_strike.x1') !== 'power_strike.x1' || toward('power_strike.r3', 'power_strike.r2') !== 'power_strike.r2') {
     fails.push('RW-15 the ways from Power Strike stone 3 go to ' + toward('power_strike.r3', 'power_strike.x1') + ' / ' + toward('power_strike.r3', 'power_strike.r2'));
   }
-  /* RW-20 (pure): the total gained is the engine's own grant at the hero's Level (half size at Level 100), the picks with a rule of their own named */
+  /* RW-20 (pure): the total gained is the engine's own grant at the hero's Level (half size at Level 100, its five ranks whole), the picks with a rule of their own named */
   const road = { 'turning_cut.r1': true, 'turning_cut.r2': true, 'turning_cut.r3': true, 'turning_cut.x1': 'wide_turn', 'turning_cut.r4': true, 'turning_cut.r5': true };
   const t100 = totalsOf({ ...road, 'turning_cut.x2': 'reaping_turn' }, 'club', 100);
-  if (JSON.stringify(t100.moves) !== JSON.stringify([{ move: 'turning_cut', outPm: -125, r: 1 }]) || JSON.stringify(t100.extras.map((x) => x.n)) !== '["Rolling Turn"]')
+  if (JSON.stringify(t100.moves) !== JSON.stringify([{ move: 'turning_cut', outPm: -75, r: 1 }]) || JSON.stringify(t100.extras.map((x) => x.n)) !== '["Rolling Turn"]')
     fails.push('RW-20 a Wide Turn and Rolling Turn build at Level 100 totals ' + JSON.stringify(t100));
   const guarded = totalsOf({ ...road, 'turning_cut.x2': 'guarded_turn' }, 'club', 200);
   if (JSON.stringify(guarded.when) !== JSON.stringify([{ when: 'cast:turning_cut:4000', offense: 0, defense: 2.8 }])) fails.push('RW-20 Guarded Turn at Level 200 totals ' + JSON.stringify(guarded.when));
@@ -259,15 +259,15 @@ function pure() {
 function tipFails() {
   const out = [], half = (v) => String(Math.round(v * 10) / 10), STEP = 0.35;
   const at = (id, pick, L) => { const n = NODE_INDEX[id]; return tipAt(n, pick ? (n.options || []).find((o) => o.id === pick) : null, L); };
-  for (const [id, pick, L, want] of [['turning_cut.x2', 'reaping_turn', 5, 'Kills carry 1.3% of the overkill to the nearest enemy'], ['challenge.x1', 'long_hold', 100, 'Taunt holds 12 s (from 10 s)'],
-    ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike, you take 3.2% less damage for 4 s. In return, you always take 1.4% more.'],
+  for (const [id, pick, L, want] of [['turning_cut.x2', 'reaping_turn', 5, 'Kills carry 1.3% of the overkill to the nearest enemy'], ['challenge.x1', 'long_hold', 100, 'Taunt holds 12s (from 10s)'],
+    ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike, you take 3.2% less damage for 4s. In return, you always take 1.4% more.'],
     ['turning_cut.x1', 'close_turn', 5, 'Damage +1% · 3 targets max'], ['border.shield_restoration.x', 'healing_shelter', 100, 'Shelter heals 25% of the shield']]) {
     if (at(id, pick, L).tip !== want) out.push('RW-30 ' + id + ' ' + pick + ' at Level ' + L + ' says ' + JSON.stringify(at(id, pick, L)) + ', want ' + want);
   }
   /* a mana saving takes at least 1 off at once (2026-12-22); a time that rounds to nothing still says where it starts */
   const mana = at('turning_cut.w2', null, 5), later = at('parry.x1', 'long_parry', 5);
   if (mana.tip !== 'Turning Blow −1 mana' || mana.from !== null) out.push('RW-30 a mana stone at Level 5 says ' + JSON.stringify(mana));
-  if (later.tip !== 'Parried +0.1 s' || later.from !== 10) out.push('RW-30 a stone that gives nothing yet says ' + JSON.stringify(later));
+  if (later.tip !== 'Parried +0.1s' || later.from !== 10) out.push('RW-30 a stone that gives nothing yet says ' + JSON.stringify(later));
   for (const n of TALENT_NODES) for (const o of n.options || [null]) {
     const tip = (o ? o.tip : n.tip) || '', fx = (o ? o.effects : n.effects) || [];
     if (!tip) continue;
@@ -342,10 +342,7 @@ async function stub(page, s) {
 
 async function signInAndPlay(page, base) {
   await page.goto(base + '/play.html', { waitUntil: 'load', timeout: 60000 });
-  await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-  await page.fill('input[name=email]', 'qa@example.test');
-  await page.fill('input[name=password]', 'not-a-real-password');
-  await page.click('.auth-submit');
+  await signIn(page);
   await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
   await page.click('[data-app="play"][data-slot="0"]');
   return wait(page, () => document.querySelector('.hs-launchers'));
@@ -523,7 +520,7 @@ async function checks(overrides, opts = {}) {
       }, { W });
       const wantKey = ['rank', 'crossroads', 'waystone', 'vow', 'open', 'owned'].map((k) => k + ':' + TT('key_' + k) + ':true');
       if (!none.shown || !none.text.startsWith(TT('guide')) || !new RegExp('\\b' + TT('points_label') + ' 4\\b').test(none.text) || !none.text.includes(TT('next_point') + ' ' + TT('level', { level: LEVEL + 1 }))
-        || !none.text.includes(TT('next_label') + ' ' + TT('rank_name', { move: 'Power Strike' }) + ' ' + TT('rank_tip')) || /Plan\b/.test(none.text)) {
+        || !none.text.includes(TT('next_label') + ' ' + TT('rank_name', { move: 'Power Strike' }) + ' ' + TT('rank_tip', { bonus: '1% more damage' })) || /Plan\b/.test(none.text)) {
         fails.push('RW-16 with nothing picked the card reads ' + JSON.stringify(none.text.slice(0, 240)));
       }
       if (JSON.stringify(none.key) !== JSON.stringify(wantKey) || new Set(none.paints).size !== 3 || none.paints.includes(null)) fails.push('RW-16 the key reads ' + JSON.stringify(none));
@@ -534,7 +531,7 @@ async function checks(overrides, opts = {}) {
       await page.waitForTimeout(400);
       const openCard = await page.evaluate(({ W }) => ({ kind: document.querySelector(W + ' .rdw-kind').textContent, name: document.querySelector(W + ' .rdw-name').textContent,
         tip: document.querySelector(W + ' .rdw-sel .rdw-tip').innerText, times: (document.querySelector(W + ' .rdw-card').innerText.match(/spare points/gi) || []).length }), { W });
-      if (openCard.kind !== TT('kind_open') || openCard.name !== 'Power Strike' || openCard.times !== 1 || !openCard.tip.startsWith(TT('open_tip'))) fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
+      if (openCard.kind !== TT('kind_open') || openCard.name !== 'Power Strike' || openCard.times !== 1 || !openCard.tip.startsWith(TT('open_tip', { per: 20, bonus: '1% more damage' }))) fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
       /* RW-30: a rank stone says what its point does for this weapon, and a choice its numbers at the hero's Level */
       const cardOf = async (id) => { await page.evaluate(({ W, id }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', id); b.click(); }, { W, id }); await page.waitForTimeout(300);
         return page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-sel .rdw-tip').textContent, ...[...document.querySelectorAll(W + ' .rdw-opt-name > small:first-of-type')].map((x) => x.textContent), ...[...document.querySelectorAll(W + ' .rdw-opt-says')].map((x) => x.textContent)], { W }); };
@@ -543,7 +540,7 @@ async function checks(overrides, opts = {}) {
       const optSaid = (id) => NODE_INDEX[id].options.map((o) => { const tip = tipAt(NODE_INDEX[id], o, LEVEL).tip, nums = /\d/.test(tip);
         return { small: nums ? '' : tip, says: nums ? tip.split(' · ').join('\n') : TALENT_SAYS[o.id] ? TALENTS_TEXT['say_' + TALENT_SAYS[o.id]] : '', rule: nums ? 'RW-30' : 'RW-32' }; });
       const said = [await cardOf('power_strike.r3'), await cardOf('precision_shot.r1'), await cardOf('power_strike.x1'), await cardOf('challenge.x1')];
-      const wantSaid = [[TALENTS_TEXT.rank_tip], [TALENTS_TEXT.rank_tip_idle]];
+      const wantSaid = [[TT('rank_tip', { bonus: '1% more damage' })], [TALENTS_TEXT.rank_tip_idle]];
       if (JSON.stringify(said.slice(0, 2)) !== JSON.stringify(wantSaid)) fails.push('RW-30 the rank stones say ' + JSON.stringify(said.slice(0, 2)));
       for (const [k, id] of [[2, 'power_strike.x1'], [3, 'challenge.x1']]) {
         const rows = optSaid(id), n = rows.length, got = said[k];
@@ -634,7 +631,7 @@ async function checks(overrides, opts = {}) {
       await page.click(W + ' .rdw-none-show');
       await page.waitForTimeout(300);
       const t = await page.evaluate(({ W }) => { const b = document.querySelector(W + ' .rdw-take'); return { off: !b || b.hidden || b.disabled, why: document.querySelector(W + ' .rdw-why').textContent }; }, { W });
-      if (!t.off || t.why !== 'No points') fails.push('RW-9 with no point left Take reads ' + JSON.stringify(t));
+      if (!t.off || t.why !== 'No Talent Points available') fails.push('RW-9 with no point left Take reads ' + JSON.stringify(t));
       await page.evaluate(({ W }) => document.querySelector(W + ' .rdw-take').click(), { W });
       await page.waitForTimeout(300);
       if (sent(s).length) fails.push('RW-9 a press with no point sent a spend');
@@ -682,10 +679,10 @@ async function checks(overrides, opts = {}) {
       await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-tab[data-tab="talents"]').click());
       await page.waitForTimeout(250);
       let one = await both();
-      /* RW-20 in the page: the tab's Total gained, the server's build at the server's Level (two rank stones of 6 points: 4 unspent) */
+      /* RW-20 in the page: the tab's Total gained, the server's build at the server's Level (two rank stones of 6 points: +2% on their move, 4 unspent) */
       const total = await page.evaluate(() => { document.querySelector('[data-hs-win="character"] .hw-tl-gives').open = true; return [document.querySelector('[data-hs-win="character"] .hw-tl-total-h')?.textContent,
         ...[...document.querySelectorAll('[data-hs-win="character"] .hw-tl-total li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim())]; });
-      if (JSON.stringify(total) !== JSON.stringify([TT('total_head', { level: LEVEL }), TT('total_idle') + ' ' + (pointsAt(LEVEL) - 2)])) fails.push('RW-20 the tab Total gained reads ' + JSON.stringify(total));
+      if (JSON.stringify(total) !== JSON.stringify([TT('total_head', { level: LEVEL }), 'Power Strike Damage +2%', TT('total_idle') + ' ' + (pointsAt(LEVEL) - 2)])) fails.push('RW-20 the tab Total gained reads ' + JSON.stringify(total));
       if (one.oneShot || one.ways !== 'route:true,party:false' || one.band !== TT('auto_off')) fails.push('RW-19 with the server\'s own route on the tab and the band read ' + JSON.stringify(one));
       if (JSON.stringify(one.card) !== JSON.stringify(['Spent', 'Power Strike 2 points'])) fails.push('RW-19 the map card\'s Spent reads ' + JSON.stringify(one.card));
       await page.evaluate(() => document.querySelector('[data-hs-win="character"] [data-way="party"]').click());
@@ -863,12 +860,16 @@ async function checks(overrides, opts = {}) {
       if (errors.length) fails.push('RW-33 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
-    /* RW-34, RW-35: the hero's own route, answered in its first hunt, on a desktop and a phone */
+    /* RW-34, RW-35: the hero's own route, set in its first hunt from the Talents tab (the popup waits for town), on a desktop and a phone */
     for (const phone of [false, true]) {
       const on = phone ? ' on a phone' : '';
       const { ctx, page, errors, s } = await open(SECTION({}, 2, 1, { asks: true }), phone ? { width: 922, height: 423 } : undefined, phone, { hunt: clone(BASE_ENV.hunt) });
-      await asked(page);
-      await page.click('[data-hs-act="ta-route"]');
+      await page.waitForTimeout(700);
+      if (await page.evaluate(() => !!document.querySelector('[data-hs-win="talent-ask"]'))) fails.push('RW-33' + on + ' the popup opens over a hunt');
+      await openCharacter(page);
+      await page.evaluate((C) => document.querySelector(C + '.hw-tab[data-tab="talents"]').click(), C);
+      await wait(page, (C) => document.querySelector(C + '[data-way="route"]'), C, 5000);
+      await page.click(C + '[data-way="route"]');
       await wait(page, (C) => document.querySelector(C + '[data-way="route"]')?.getAttribute('aria-pressed') === 'true', C, 5000);
       await page.waitForTimeout(300);
       await walk(page, ['hw-tl-skills', 'hw-tl-skills', 'hw-tl-acts'], 'route' + on);
@@ -958,7 +959,7 @@ async function checks(overrides, opts = {}) {
           const after = await page.evaluate(({ W }) => ({ marks: [...document.querySelectorAll(W + ' [data-rd-node].is-plan')].map((g) => g.getAttribute('data-rd-node')),
             pay: document.querySelector(W + ' [data-hs-act="rd-plan-pay"]').disabled, why: document.querySelector(W + ' .rdw-plan-why').textContent,
             card: document.querySelector(W + ' .rdw-plan').innerText.replace(/\s+/g, ' ') }), { W });
-          if (after.marks.join() !== FAR || !after.pay || after.why !== 'No points' || !new RegExp(TT('plan_to_go') + ' 1 point\\b').test(after.card)) fails.push('RW-13 after the points ran out: ' + JSON.stringify(after));
+          if (after.marks.join() !== FAR || !after.pay || after.why !== 'No Talent Points available' || !new RegExp(TT('plan_to_go') + ' 1 point\\b').test(after.card)) fails.push('RW-13 after the points ran out: ' + JSON.stringify(after));
         }
       }
       if (errors.length) fails.push('RW-13 console errors: ' + errors.slice(0, 3).join(' | '));

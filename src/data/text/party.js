@@ -13,6 +13,11 @@ export const PARTY_TEXT = Object.freeze({
   /* a label and its value, the why in its tooltip (iron play-test P1-4: "...so each of you gets more XP and gold.") */
   depth_label: 'Party Bonus',
   depth_pay: 'Higher Depth in {place}',
+  /* THE CO-OP BONUS (src/data/danger.js PAY.friendPay, owner 2026-12-22): one fact row of the Your party tab, what it pays or what it needs */
+  coop_label: 'Co-op Bonus',
+  coop_on: '+{pct}% Level XP',
+  coop_needs: 'Requires another player',
+  coop_tip: 'Extra Level XP per kill while heroes from two or more players are alive in the same hunt. Not paid in the Burning Tower or the Catacombs.',
   depth_tip: 'A party holds a higher Depth than one hero alone, and each hero earns more XP and gold there.',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */
@@ -50,11 +55,11 @@ export const PARTY_TEXT = Object.freeze({
   invite_room: 'Invite sent to {name}. {room} step out to make room when they join.',
   invite_room_one: 'Invite sent to {name}. {room} steps out to make room when they join.',
   /* the Party window of a full party whose own heroes can make room, before an invite goes out */
-  invite_full: 'Party full. A joining friend replaces the newest hero.',
+  invite_full: 'Party full. When a friend joins, your newest heroes leave the party to make room.',
   invite_hunting: 'Party out hunting',
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
-  rule_read: 'Out of Stamina or Supplies (Set by {name})',
+  rule_read: 'When Stamina or Supplies Run Out (Set by {name})',
   /* the rule's other ends, in the seat and summary words (gold_out, rule, outgrown: hunt-sessions.js "All come home answers"), then the
      ends that send only that hero home under either line (LEAVES_ALONE, ENDS_ALONE) */
   rule_tip: 'The same choice applies when a hero is down to the gold they wanted to keep, hits a stop rule or gets too strong for the ground. A hero who leaves, dies or fills their bag goes home alone.',

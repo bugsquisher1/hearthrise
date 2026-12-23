@@ -3,7 +3,7 @@ export const WINDOWS = {
   back_to: 'Wróć do: {window}',
   help: 'Pomoc',
   key_line: 'Skrót: {key}',
-  chat_peek_open: 'Otwórz Czat',
+  chat_peek_open: 'Otwórz czat',
   chat_peek_none: 'Czat',
   help_hunts: 'Wybierz polowanie, potem kliknij Wejdź.',
   help_talents: 'Przeciągnij, aby przesunąć, a kółkiem lub dwoma palcami przybliż. Kliknij kwadrat lub romb, aby przeczytać opis.',
@@ -14,5 +14,6 @@ export const WINDOWS = {
   help_skills: 'Zacznij pracę albo przejrzyj profesje.',
   help_prep: 'Wybierz zestaw i kliknij Użyj przed polowaniem.',
   key_to: 'do',
+  profile: 'Profil postaci',
   help_configure: 'Wybierz, co robi to miejsce, a potem kiedy ma zadziałać.',
 };

@@ -146,7 +146,8 @@ renderSettings.act = function actSettings(ctx, body, action, ev, el) {
     write(ctx, r, r.type === 'toggle' ? el.checked : r.type === 'slider' ? Number(el.value) : el.value);
   } else if (action === 'run' && ev.type === 'click') {
     const r = SETTINGS.find((x) => x.id === el.getAttribute('data-sid'));
-    if (r && r.open) ctx.show(r.open);
+    if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);
+    else if (r && r.open) ctx.show(r.open);
     else if (r && ctx.character && typeof ctx.character[r.run] === 'function') ctx.character[r.run]();
   } else return;
   renderSettings.patch(body, ctx);

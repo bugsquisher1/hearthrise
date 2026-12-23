@@ -17,16 +17,20 @@
 //   SM-5  Report Player: who, the Level and the quoted line are the server's; Report waits for a reason; one report is sent, Block only when marked
 //   SM-6  Share Plan: Copy copies the hero's own code; a broken code says so; a read code lists what changes, and Use sends those settings alone
 //   SM-7  Credits: every author of the shipped art, sounds and fonts, each license link its own file
+//   SM-9  in Portuguese and Polish at 1366×768, alone and as a page of Settings: nothing cut or scrolled sideways, and the title says the window it came from beside its own name
 //   SM-8  the switch off: the live windows as they were, the new bodies, their sheet and their words never asked for
+//   SM-10 Blocked players in Settings opens Friends on its block list, in both interfaces
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
 // ci-run: node tests/small-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/small-iron/account.js src/shell/windows/small-iron/layout.js src/shell/windows/small-iron/report.js src/shell/windows/small-iron/share.js
 // mutant-anchors: src/shell/windows/small-iron/credits.js src/styles/iron-small.css src/app/iron/leaving.js src/shell/windows/account.js src/shell/windows/report-player.js
+// mutant-anchors: src/session/plan-share.js src/shell/windows/plan-share.js src/shell/windows/settings.js src/shell/windows/friends.js src/styles/iron.css
 // ════════════════════════════════════════════════════════════════════════
-import { wait, pageRun, plain, mutate, openWin } from './_alpha-windows.mjs';
+import { wait, pageRun, plain, mutate, openWin, pushEnvelope } from './_alpha-windows.mjs';
 import { encodePlanCode } from '../src/core/plan-code.js';
+import { pointsSpent, spendSuggested } from '../src/core/talents.js';
 import { FONTS, LIBRARIES } from '../src/data/credits.js';
 import { iconCredits } from '../src/render/credits.js';
 import * as S from './_social-scenes.mjs';
@@ -36,6 +40,9 @@ const DIR = 'src/shell/windows/small-iron/';
 const w = (id) => '[data-hs-win="' + id + '"] ';
 const LINE = { id: S.id(60), channel: 'global', from_id: S.ROOK, from_name: 'Rook', from_slot: 0, name: 'Rook', body: 'sell me gold cheap or ill find you', level: 15, created_at: '2026-12-22T18:00:00Z' };
 const CODE = encodePlanCode({ ground: 'meadowbrook_thicket', risk: 'bold', lines: { if_one_falls: 'all_home', wear_upgrades: 'on' } });
+/* a code that carries talents alone, more than a Level 7 hero has to spend */
+const NODES = spendSuggested({}, 'shield', 'party', 25), POINTS = pointsSpent(NODES), TREE = encodePlanCode({ nodes: NODES });
+const roads = (nodes, builds = {}) => ({ live: true, level: 7, nodes, points: 6, spent: pointsSpent(nodes), vow_slots: 0, auto: null, asks: false, builds });
 const PURGE = new Date(Date.now() + 7 * 86400000 - 60000).toISOString();   // asked for a minute ago
 /* a hero in town whose plan the server holds: other than the code's in its ground, Risk and what follows a fall */
 const town = (e) => {
@@ -45,9 +52,9 @@ const town = (e) => {
 };
 
 /* the answers these windows read, and every intent as it came */
-function server(rpc = {}, iron = true, lang = '') {
-  const got = [], answers = { hr_inspect: S.profile, hr_friend_heroes: S.heroes, hr_chat_recent: { ok: true, party: null, clan: null, lines: [LINE] },
-    hr_report_player: { ok: true }, hr_block_set: { ok: true }, hr_account_export: { ok: true, heroes: [] }, hr_account_delete_request: { ok: false, error: 'stale_signin' }, ...rpc };
+function server(rpc = {}, iron = true, lang = null) {
+  const got = [], answers = { hr_inspect: S.profile, hr_friend_heroes: S.heroes, hr_chat_recent: (b, srv) => ({ ok: true, party: null, clan: null, lines: srv.sent(/^hr_block_set/).length ? [] : [LINE] }),
+    hr_report_player: { ok: true }, hr_block_set: { ok: true, person: { id: S.ROOK, name: 'Rook', slot: 0 } }, hr_account_export: { ok: true, heroes: [] }, hr_account_delete_request: { ok: false, error: 'stale_signin' }, ...rpc };
   const before = async (page) => {
     if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
     if (lang) await page.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
@@ -69,6 +76,14 @@ function server(rpc = {}, iron = true, lang = '') {
 
 /* open by its door's own name, as its row in Settings, the Talents' menu and the credits line do */
 const openById = (page, id) => page.evaluate((i) => { const b = document.createElement('button'); b.setAttribute('data-hs-open', i); document.querySelector('.hs-launchers').appendChild(b); b.click(); b.remove(); }, id);
+/* Settings, then one of its rows' own presses (each category's rows are in the page, shown or not) */
+async function openRow(page, sid) {
+  const q = '[data-hs-win="settings"] [data-hs-act="run"][data-sid="' + sid + '"]';
+  await openById(page, 'settings');
+  await wait(page, (s) => document.querySelector(s), q, 12000);
+  await page.waitForTimeout(300);
+  await page.evaluate((s) => { const b = document.querySelector(s); if (b) b.click(); }, q);
+}
 /* Report Player as a player opens it: the menu on a name in Chat, Report */
 async function openReport(page, word = 'Report') {
   if (!(await page.$('.hc-name'))) { await openById(page, 'chat'); await wait(page, () => document.querySelector('.hc-name'), null, 6000); }
@@ -91,7 +106,7 @@ async function up(open, fails, rule, id, o = {}) {
 
 /* the window as a player sees it */
 const LOOK = (id) => {
-  const q = '[data-hs-win="' + id + '"] ', root = document.querySelector(q + '.sm'), body = document.querySelector(q + '.hs-win-body'), b = body.getBoundingClientRect(), vis = (e) => e.getClientRects().length > 0;
+  const q = '[data-hs-win="' + id + '"] ', root = document.querySelector(q + '.sm'), body = document.querySelector('.hs-win-body[data-hs-win="' + id + '"]') || document.querySelector(q + '.hs-win-body'), b = body.getBoundingClientRect(), vis = (e) => e.getClientRects().length > 0;
   const seen = (e) => { const r = e.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1 && r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.bottom <= innerHeight; };
   const parts = [...root.querySelectorAll('button, input, textarea, .sm-foot, .sm-foot a')].filter((e) => vis(e));
   return { out: parts.filter((e) => !seen(e)).map((e) => (e.innerText || e.className || e.name).slice(0, 24)), cut: [...root.querySelectorAll('button, b, span, small, h3')].filter((e) => vis(e) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.innerText.slice(0, 30)),
@@ -123,6 +138,41 @@ async function looks(open, shot, fails) {
   await Promise.all([0, 1].map(async () => { while (jobs.length) await one(jobs.shift()); }));
 }
 
+/* the title's two names and whether they lie over each other, and what stands past the edge of the thing that holds it */
+const HEAD = (id) => { const h = document.querySelector('[data-hs-win="' + id + '"] > .hs-win-head'), box = (e) => e.getBoundingClientRect(), crumb = h.querySelector('.hs-win-crumb:not([hidden])'), name = h.querySelector('.hs-win-name'), plate = box(h.querySelector('.hs-win-title'));
+  return { says: h.querySelector('.hs-win-title').innerText.replace(/\s+/g, ' ').trim(), over: !!crumb && box(crumb).right > box(name).left + 1, tight: !!crumb && box(name).left - box(crumb).right < 3 && !/\s$/.test(crumb.textContent), past: box(name).right > plate.right || box(crumb || name).left < plate.left }; };
+async function tongues(open, shot, fails) {
+  const jobs = ['pt-BR', 'pl-PL'].flatMap((lang) => VIEWS.map((view) => ({ lang, view }))).concat([null, 'pt-BR', 'pl-PL'].map((lang) => ({ lang, page: true })));
+  const one = async ({ lang, view, page: asPage }) => {
+    const [id, o, pages] = view || ['settings', {}, []], at = (n) => n + '-' + (lang || 'en');
+    if (asPage) {
+      const srv = server({}, true, lang), r = await open({ viewport: SIZES[0], before: srv.before, mutateEnv: town, shippedFonts: true }), { page } = r;
+      await openRow(page, 'account.data');
+      if (!(await wait(page, (q) => document.querySelector(q), w('account') + '.sm', 12000))) fails.push('SM-9 CONTROL: Settings did not open ' + at('account'));
+      else for (const form of [false, true]) {
+        if (form) await page.click(w('account') + '[data-hs-act="del-open"]').catch(() => {});
+        await page.waitForTimeout(600);
+        const h = await page.evaluate(HEAD, 'settings'), l = await page.evaluate(LOOK, 'account');
+        await shot(page, 'small-page-' + at('account' + (form ? '-form' : '')));
+        if (h.over || h.tight || h.past || !/›/.test(h.says)) fails.push('SM-9 the title of ' + at('account') + ' in Settings reads ' + JSON.stringify(h));
+        if (l.out.length || l.cut.length || l.wide > 1 || l.scrolls > 1) fails.push('SM-9 ' + at('account' + (form ? '-form' : '')) + ' in Settings reads ' + JSON.stringify(l));
+      }
+      await r.ctx.close();
+      return;
+    }
+    const r = await up(open, fails, 'SM-9', id, { ...o, viewport: SIZES[0], env: S.inHunt(town), fonts: true, lang });
+    for (const [name, go] of r.ok ? [['', null], ...pages] : []) {
+      if (go) await go(r);
+      await r.page.waitForTimeout(450);
+      const l = await r.page.evaluate(LOOK, id);
+      await shot(r.page, 'small-' + at(id + (name ? '-' + name : '')));
+      if (l.out.length || l.cut.length || l.wide > 1 || l.scrolls > 1) fails.push('SM-9 ' + at(id + (name ? '-' + name : '')) + ' reads ' + JSON.stringify(l));
+    }
+    await r.done();
+  };
+  await Promise.all([0, 1].map(async () => { while (jobs.length) await one(jobs.shift()); }));
+}
+
 const ACC = w('account');
 async function accountRules(open, shot, fails) {
   const r = await up(open, fails, 'SM-2', 'account', { fonts: true, rpc: { hr_account_export: (b, srv) => (srv.sent(/export/).length > 1 ? { ok: false, error: 'export_limit' } : { ok: true, made_at: '2026-12-17T10:00:00Z' }),
@@ -130,9 +180,6 @@ async function accountRules(open, shot, fails) {
     hr_account_keep: (b, srv) => { srv.leaving = false; return { ok: true }; } } }), { page, srv } = r;
   if (r.ok) {
     const off = () => page.$eval(ACC + '[data-hs-act="delete"]', (b) => b.disabled), said = (k) => page.$eval(ACC + '[data-said="' + k + '"]', (e) => e.textContent);
-    /* opened from Settings the band also holds that window's name: the plate shows one title (hunting review 2026-12-23, H80: two lay on each other) */
-    const plate = await page.$eval(ACC.trim() + ' .hs-win-title', (e) => { const c = e.querySelector('.hs-win-crumb'), was = [c.textContent, c.hidden]; c.textContent = 'Settings › '; c.hidden = false; const s = e.innerText.replace(/\s+/g, ' ').trim(); [c.textContent, c.hidden] = was; return s; });
-    if (!/^account$/i.test(plate)) fails.push('SM-2 the title plate reads ' + JSON.stringify(plate));
     if (!/Account Data Download Data .*Daily Limit ?3 .*Delete Account This Account and All Heroes Deleted after 7 days/i.test(await r.words())) fails.push('SM-2 Account reads ' + JSON.stringify(await r.words()));
     const file = page.waitForEvent('download', { timeout: 8000 }).catch(() => null);
     await r.act('export');
@@ -255,7 +302,7 @@ async function reportRules(open, shot, fails) {
     const b = reports()[0] && reports()[0][1];
     if (reports().length !== 1 || b.p_target !== S.ROOK || b.p_line !== LINE.id || !b.p_reason || b.p_note !== 'keeps at it' || JSON.stringify(b).includes('sell me')) fails.push('SM-5 one Send Report sent ' + JSON.stringify(reports()));
     if (blocks().length !== 1) fails.push('SM-5 a marked Block sent ' + blocks().length + ' blocks');
-    if (!/Report Sent Rook Blocked Close/i.test(await r.words())) fails.push('SM-5 after the report the window reads ' + JSON.stringify(await r.words()));
+    if (!/^Rook Level 15 Global Chat .sell me gold cheap or ill find you. Report Sent Rook Blocked Close/i.test(await r.words())) fails.push('SM-5 after the report the window reads ' + JSON.stringify(await r.words()));
     await shot(page, 'small-report-sent');
   }
   await r.done();
@@ -293,6 +340,43 @@ async function shareRules(open, shot, fails) {
     await shot(page, 'small-share-used');
   }
   await r.done();
+  /* talents: Current is what is learned, a code's go to the Build Planner and the row says so before and after */
+  const q = await up(open, fails, 'SM-6', 'plan-share', { env: (e) => { town(e); e.talents = roads({}); } });
+  if (q.ok) {
+    const row = () => q.page.$eval(PS + '.sm-ps-table', (e) => { const all = [...e.children]; return all.slice(all.findIndex((x) => /^Talents/.test(x.innerText))).map((x) => x.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | '); }).catch(() => 'no row');
+    await q.page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('refused')); });
+    await q.act('ps-copy');
+    const held = await q.page.evaluate((s) => { const e = document.querySelector(s); return [document.activeElement === e, e.selectionEnd - e.selectionStart, e.value.length]; }, PS + '.sm-ps-code');
+    if (!held[0] || held[1] !== held[2] || !/Copy failed\. Code selected\./.test(await q.words())) fails.push('SM-6 a refused Copy leaves ' + JSON.stringify(held) + ' and says ' + JSON.stringify(await q.words('.sm-ps-say')));
+    await fill(q.page, 'plan-share', '.sm-ps-paste', TREE);
+    await q.act('ps-read');
+    if (await row() !== 'Talents Saves to Build Planner | None | ' + POINTS + ' points Above Hero Level') fails.push('SM-6 a code\'s talents read ' + JSON.stringify(await row()));
+    await shot(q.page, 'small-share-talents');
+    q.s.env.talents = roads({}, { hero: NODES });
+    await pushEnvelope(q.page, q.s);
+    await q.page.waitForTimeout(500);
+    if (await row() !== 'Talents Saved to Build Planner | None | ' + POINTS + ' points Above Hero Level') fails.push('SM-6 talents saved as a plan read ' + JSON.stringify(await row()));
+    await shot(q.page, 'small-share-talents-saved');
+  }
+  await q.done();
+}
+
+/* Blocked players in Settings: Friends on its block list, whether Friends was ever open or not; the live window at its list too */
+async function blockedDoor(open, shot, fails) {
+  for (const iron of [true, false]) {
+    const srv = server({}, iron), r = await open({ viewport: SIZES[0], before: srv.before, mutateEnv: town }), { page } = r, F = w('friends');
+    const press = () => openRow(page, 'social.blocked');
+    const there = () => wait(page, ([q, i]) => { const e = document.querySelector(q + (i ? '.so-tabs [data-tab="blocked"]' : '.hs-blocks')); if (!e) return false; const b = e.getBoundingClientRect(), v = e.closest('.hs-win-body').getBoundingClientRect(); return i ? e.matches('.is-on, [aria-selected="true"], [aria-pressed="true"], [aria-current]') : b.top >= v.top && b.top < v.bottom; }, [F, iron], 12000);
+    await press();
+    if (!(await there())) fails.push('SM-10 Blocked players does not open the block list' + (iron ? '' : ' with the switch off'));
+    await shot(page, 'small-blocked' + (iron ? '' : '-live'));
+    if (iron) {
+      await page.click(F + '[data-tab="friends"]').catch(() => {});
+      await press();
+      if (!(await there())) fails.push('SM-10 Blocked players leaves an open Friends window on another tab');
+    }
+    await r.ctx.close();
+  }
 }
 
 async function creditsRules(open, fails) {
@@ -329,14 +413,15 @@ async function checks(overrides, shots, opts) {
     if (runs('SM-6')) await shareRules(open, shot, fails);
     if (runs('SM-7')) await creditsRules(open, fails);
     if (runs('SM-8')) await switchOff(open, fails);
+    if (runs('SM-9')) await tongues(open, shot, fails);
+    if (runs('SM-10')) await blockedDoor(open, shot, fails);
   });
 }
 const MUTANTS = [
-  ['SM-1 a plan\'s long setting names take the room of its values', 'src/styles/iron-small.css', 'grid-template-columns: fit-content(42%) minmax', 'grid-template-columns: auto minmax'],
+  ['SM-1 a plan\'s long setting names take the room of its values', 'src/styles/iron-small.css', 'grid-template-columns: fit-content(236px) minmax', 'grid-template-columns: auto minmax'],
   ['SM-1 a small screen keeps the large rows', 'src/styles/iron-small.css', '.sm .ik-row { line-height: 1.34; }', '.sm .ik-row { line-height: 1.8; }'],
   ['SM-2 Delete lights with no password', DIR + 'account.js', 'wordTyped(word.value) && !!pass.value', 'wordTyped(word.value)'],
   ['SM-2 Cancel keeps what was typed', DIR + 'account.js', "for (const f of root.querySelectorAll('input')) f.value = '';", ''],
-  ['SM-2 Account stands under Settings\' name', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-crumb { display: none; }', ''],
   ['SM-4 Reset Layout is lit with nothing to reset', DIR + 'layout.js', 'off: !changed && !windowMoved(ctx)', 'off: false'],
   ['SM-3 Keep Account sends without waiting', 'src/app/iron/leaving.js', "if (r.code === 'purge_started') {", "if (r.code === 'never') {"],
   ['SM-3 a week just asked for reads as six days', 'src/app/iron/leaving.js', 'Math.round(ms / DAY)', 'Math.floor(ms / DAY)'],
@@ -348,6 +433,15 @@ const MUTANTS = [
   ['SM-5 every report blocks', 'src/shell/windows/report-player.js', 'const block = blockIn(body).checked && ', 'const block = '],
   ['SM-6 a broken code says nothing', DIR + 'share.js', "text(said, wrong ? t('share.err_' + sc.error) : '');", ''],
   ['SM-7 the libraries lose their authors', DIR + 'credits.js', 'esc(l.license), l.copyright)', "esc(l.license), '')"],
+  ['SM-5 a Block takes the reported line off the page', DIR + 'report.js', 'lineIn(social, r) || f.line || null', 'lineIn(social, r)'],
+  ['SM-6 Current counts the plan, not what is learned', 'src/session/plan-share.js', 'learned: roads ? pointsSpent(roads.nodes) : null', 'learned: roads ? pointsSpent(roads.builds[PLAN_KEY] || roads.nodes) : null'],
+  ['SM-6 saved talents do not say where they went', DIR + 'share.js', "kept = r.state === 'same' && !r.held", 'kept = false'],
+  ['SM-6 a refused Copy leaves the code unselected', 'src/shell/windows/plan-share.js', 'if (!ok) { out.focus(); out.select(); }', ''],
+  ['SM-9 the page\'s name lies over the window\'s', 'src/styles/iron.css', '.hs-win-crumb:not([hidden]) + .hs-win-name { margin-left: 0; }', '.hs-win-crumb:not([hidden]) + .hs-win-name { }'],
+  ['SM-9 the account\'s two lists are as wide as their words', 'src/styles/iron-small.css', 'gap: 10px; white-space: normal; }', 'gap: 10px; }'],
+  ['SM-9 the button is as narrow as its English word', 'src/styles/iron-small.css', 'minmax(0, 1fr) 132px', 'minmax(0, 1fr) 112px'],
+  ['SM-10 Settings opens Friends where it was', 'src/shell/windows/settings.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);', 'if (r && r.open && r.tab) ctx.show(r.open);'],
+  ['SM-10 Friends does not take the tab it was asked for', 'src/shell/windows/friends.js', 'if (want) { st.tab = want; st.pick = null; }', ''],
   ['SM-8 the new Account is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'uiIron(', '!uiIron('],
 ];
 async function main() {

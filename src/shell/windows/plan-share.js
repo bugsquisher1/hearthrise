@@ -121,10 +121,11 @@ function actPlanShare(ctx, root, action, ev, repaint) {
   if (action === 'ps-copy') {
     const out = codeIn(root);
     const nav = ctx.doc.defaultView && ctx.doc.defaultView.navigator;
-    const said = (ok) => { sc.copied = ok ? t('share.copied') : t('share.copy_failed'); repaint(); };
+    /* a browser that keeps its clipboard to itself: the code stands selected, and a selection shows only in the field with the keyboard */
+    const said = (ok) => { sc.copied = ok ? t('share.copied') : t('share.copy_failed'); repaint(); if (!ok) { out.focus(); out.select(); } };
     if (!shareCodeOf(cs)) return true;
-    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') nav.clipboard.writeText(out.value).then(() => said(true), () => { out.select(); said(false); });
-    else { out.select(); said(false); }
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') nav.clipboard.writeText(out.value).then(() => said(true), () => said(false));
+    else said(false);
     return true;
   }
   if (action === 'ps-use') {

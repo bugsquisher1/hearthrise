@@ -233,7 +233,7 @@ async function checks(overrides) {
       await page.fill(form + ' input[name=password]', 'a-long-password');
       await page.press(form + ' input[name=password]', 'Enter');
       /* a sign-in by hand lands on the characters list; one press plays the hero */
-      const played = page.waitForSelector('.char-list [data-app]', { timeout: 120000 }).then((b) => b.click()).then(() => roster(page)).then((ok) => (ok ? 'in play' : 'nowhere'), () => 'nowhere');
+      const played = page.waitForSelector('[data-app="play"][data-slot="0"]', { timeout: 120000 }).then((b) => b.click()).then(() => roster(page)).then((ok) => (ok ? 'in play' : 'nowhere'), () => 'nowhere');
       const refused = page.waitForFunction((f) => /signed out/i.test((document.querySelector(f) || { innerText: '' }).innerText), form, { timeout: 120000 }).then(() => 'signed out', () => 'nowhere');
       const end = await Promise.race([played, refused]);
       if (end !== 'in play') fails.push(at + 'signed in and ended ' + end);

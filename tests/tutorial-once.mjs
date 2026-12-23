@@ -759,7 +759,7 @@ const MUTANTS = [
   ['the food card reads no rate, only what is left (TO-7)', 'src/data/hunt-tutorial.js', 'r.some((x) => x.count >= p.n && ', 'r.some((x) => ', 'TO-7'],
   /* QA pass 16 B: Got it on What next never held, or held only until its goal moved */
   ['Got it on What next is never read (TO-8)', 'src/session/tutorial-sections.js', '  if (f.hid && f.hid.has(GOAL_HIDE)) return null;\n', '', 'TO-8'],
-  ['Got it on What next is forgotten at the next visit (TO-21)', 'src/shell/launcher-coach.js', '    if (card.readKey) markCoachRead(cs, { id: card.readKey });\n', '', 'TO-21'],
+  ['Got it on What next is forgotten at the next visit (TO-21)', 'src/shell/launcher-coach.js', 'if (card.readKey) markCoachRead(cs, { id: card.readKey });', '', 'TO-21'],
   ['a read goal is named again (TO-21)', 'src/data/hunt-tutorial.js', 'if (OWN_GOAL.has(id) || !facts.read?.has(key)) goals.push(', 'goals.push(', 'TO-21'],
   ['the hall work leads (TO-21)', 'src/data/hunt-tutorial.js', '  const topUp = topUpLine(facts);\n', "  if (work) add('work', 'house', work);\n  const topUp = topUpLine(facts);\n", 'TO-21'],
   ['Got it on What next hides only the goal it named (TO-8)', 'src/session/tutorial-sections.js', "/^goal(_|$)/.test(String(card.id)) ? GOAL_HIDE : card.id", 'false ? GOAL_HIDE : card.id', 'TO-8'],

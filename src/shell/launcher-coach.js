@@ -440,10 +440,8 @@ export function actCoach(ctx, el, action, ev) {
     const live = pointerCardOf(cs, coachFactsOf(cs, ctx.account || null));
     /* a card that teaches is read; one a server fact finishes is hidden until that fact (Tyler 2026-11-11: never mandatory) */
     if (card.gotIt || readable(card)) markCoachRead(cs, card); else markCoachHid(cs, card);
-    /* ...and a What next goal is said once for the account: hidden for this visit above, and never named again (nextGoal `read`) */
-    if (card.readKey) markCoachRead(cs, { id: card.readKey });
-    /* the first hour talks (coach-rest.js firstHourOf, Tyler 2026-12-18): a Got it there quiets nothing */
-    if (!firstHourOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);
+    if (card.readKey) markCoachRead(cs, { id: card.readKey });   // ...and a What next goal is never named again on this account (nextGoal `read`)
+    if (!firstHourOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);   // the first hour talks (coach-rest.js firstHourOf): a Got it there quiets nothing
     return true;
   }
   /* DON'T SHOW TIPS: the player's switch off, into every open hero (src/data/tips.js); Settings > Interface turns it back on */

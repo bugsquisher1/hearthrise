@@ -154,11 +154,10 @@
 :root[data-ui="iron"] .ic-got span { display: block; line-height: 1.15; }
 :root[data-ui="iron"] .ic-after { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 calc(13 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
 
-/* ── A SHORT PAGE (1366 x 768 and 1440 x 900, the window over the bar): the scene and the standing words step back so the choices, the cost and the press all stand in view ── */
+/* ── A SHORT PAGE (1366 x 768 and 1440 x 900, the window over the bar): the standing words step back, and on the shortest page the scene, so the choices, the cost and the press all stand in view ── */
 :root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: none; }
 @container ic-tab (max-height: 610px) {
   :root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: inline-flex; }
-:root[data-ui="iron"] .ic-left > .ic-scene, :root[data-ui="iron"] .ic-loot > .ic-scene { display: none; }
 :root[data-ui="iron"] .ic-chest .ic-note.is-offer, :root[data-ui="iron"] .ic-chest .ic-holds > .ic-note { display: none; }
 :root[data-ui="iron"] .ic-chest .ik-sec, :root[data-ui="iron"] .ic-chest .ic-head { margin: calc(1.5 * var(--m-ap)) 0 calc(.5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-chest .ic-head > .ik-sec { margin: 0; }
@@ -180,5 +179,9 @@
 :root[data-ui="iron"] .ic-chest > .ic-sill { min-height: 0; margin-top: calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-stage > .ic-say { left: 64%; right: calc(4 * var(--m-ap)); top: calc(16 * var(--m-ap)); text-align: left; }
 :root[data-ui="iron"] .ic-stage > .ic-say > b { font-size: var(--t-h2); }
+}
+/* the shortest pages have no room for the picture: from 500 px of page (1911 x 936) up, it stays over the compact rows */
+@container ic-tab (max-height: 500px) {
+:root[data-ui="iron"] .ic-left > .ic-scene, :root[data-ui="iron"] .ic-loot > .ic-scene { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .ic-scene > i { animation: none; } }

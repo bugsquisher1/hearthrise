@@ -28,7 +28,7 @@ export const SETWIN_TEXT = Object.freeze({
 
   /* Restore Defaults */
   changed: '{n} changed',
-  at_defaults: 'All settings are at their defaults.',
+  at_defaults: 'This page is at its defaults.',
   restore_all: 'Restore Defaults',
   restore: 'Restore',
   restore_ask: 'Restore the defaults in {page}? Settings to change: {n}.',
@@ -246,6 +246,7 @@ export const SETWIN_TEXT = Object.freeze({
   keys_set: '{name} is now {key}.',
   keys_swap: '{name} is now {key}. {other} is now {own}.',
   keys_no: '{key} cannot be used.',
+  keys_no_walk: '{key} moves the hero and cannot be used.',
   keys_edit: '{name}: {key}. Change key.',
   key_prep: 'Loadouts',
   key_action: 'Configure Action',

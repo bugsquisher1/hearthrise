@@ -589,6 +589,10 @@ export const ITEMS={
   handsaw: {n:'Handsaw', icon:'🪚', v:110, tag:'tool'},
   stone_chisel: {n:'Stone Chisel', icon:'🪨', v:110, tag:'tool'},
   graver: {n:'Graver', icon:'✒️', v:110, tag:'tool'},
+  /* THE FITTINGS (09 4.20): one goes on a trade's tool. Booked as a tool is, far under the hunted parts each takes */
+  buckled_grip: {n:'Buckled Grip', icon:'🔩', v:110, tag:'tool'},
+  copper_gauge: {n:'Copper Gauge', icon:'📏', v:110, tag:'tool'},
+  marking_brush: {n:'Marking Brush', icon:'🖌️', v:110, tag:'tool'},
   wolfram_temper_salts: {n:'Wolfram Tempering Salts', icon:'🧂', v:270, tag:'temper'},
 
   /* ══════════════════════════════════════════════════════════════════
@@ -923,6 +927,7 @@ const BULK_GOODS = [
   'dawn_temper_salts', 'iron_arrowheads', 'steel_arrowheads', 'mithril_arrowheads', 'rune_ore', 'rune_arrowheads', 'ember_arrowheads',
   'dawn_arrowheads', 'cobalt_ore', 'cobalt_bar', 'cobalt_temper_salts', 'wolfram_ore', 'wolfram_bar', 'wolfram_temper_salts',
   'tool_haft', 'pickaxe', 'woodcutters_axe', 'fishing_rod', 'hoe', 'kitchen_knife', 'smithing_hammer', 'handsaw', 'stone_chisel', 'graver',
+  'buckled_grip', 'copper_gauge', 'marking_brush',
 ];
 
 export const RAW_MATERIAL_IDS = [...new Set([...RAW_GATHERED, ...RAW_DROPS, ...BULK_GOODS])];

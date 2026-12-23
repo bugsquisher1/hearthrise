@@ -109,6 +109,14 @@ export const WORK_BENCHES = Object.freeze({
    store's ask over a tool's own work, 09 4.6). The first of each trade is owned, and is the Shop's. No number here is typed. */
 export const WORK_TOOL = Object.freeze({ hours: TRADE_LEVERS.tool.hours, madeHours: TRADE_LEVERS.tool.hours * (1 + TRADE_LEVERS.tool.lifeRung),
   shopHours: TRADE_LEVERS.tool.work * STORE_KIT.townWageShare * STORE_KIT.storeCeiling });
+/* THE FITTINGS (09-crafting 4.20; the owner 2026-12-23: "Build all of it, in order"): a trade's tool takes one at a time, the player's pick, and each
+   is the best at another job: Quick for a recipe long mastered, Precise for a new one, Keen for the trade's Level. Permille on a job that starts with
+   it: `pacePm` its pace, `yieldPm` added to its success until none fails, `xpPm` its trade XP. One lasts a made tool's hours. */
+export const WORK_FITS = Object.freeze({
+  quick: Object.freeze({ kind: 'fit_quick', pacePm: 1100, yieldPm: 0, xpPm: 1000 }),
+  precise: Object.freeze({ kind: 'fit_precise', pacePm: 1000, yieldPm: 100, xpPm: 1000 }),
+  keen: Object.freeze({ kind: 'fit_keen', pacePm: 1000, yieldPm: 0, xpPm: 1200 }),
+});
 
 /* THE TEN TRADES (09 section 1; 20 section 1.4 for what v0.3.0 opens). `tool` is the working name of its tool (09 3.7). `was` names the
    live skill a renamed trade replaces (09 2.2, 2.9): the cut that lights the job slice deletes that skill, and nothing carries over (09 4.11:
@@ -137,6 +145,7 @@ const refined = (trade, of) => Object.freeze({ trade, stage: 'refine', opens: 1,
 const share = (kind, s) => Object.freeze({ kind, share: s });
 const hunted = (stream, s) => Object.freeze({ stream, share: s });
 const freeze = (o) => Object.freeze(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? Object.freeze(v) : v])));
+const fitting = (trade, of, finds) => freeze({ trade, stage: 'make', budget: Object.freeze({ of: 'tool', share: 0.5 }), opens: 2, from: [share(of, 1)], finds: Object.freeze(finds), ships: 'tools' });
 
 const BASE_KINDS = {
   /* GATHER (09 3.1: town hours make these and nothing else does) */
@@ -176,6 +185,11 @@ const BASE_KINDS = {
   /* TOOLS (09 3.7, 4.19): a smithed head on a haft from Woodcrafting, "the arrow turned around". SHIPS 'tools': their jobs open with the
      server's switch hr_flags 'work_benches' (1522-work-tools.sql) and are in no list while it is off */
   haft: freeze({ trade: 'woodcrafting', stage: 'make', budget: Object.freeze({ of: 'tool', share: 0.5 }), opens: 2, from: [share('shaft', 1)], ships: 'tools' }),
+  /* THE FITTINGS (09 4.20), half a tool's work each, in three trades. `finds`: whole hunted goods a set takes, the common part of one ground that nothing
+     else asks for, about what a party of four brings home in an hour there. The gauge is of band 2, whose first ground drops its part */
+  fit_quick: fitting('smithing', 'bar', { deserters_buckle: 15 }),
+  fit_precise: fitting('artificing', 'bar', { glowing_copper_fleck: 15 }),
+  fit_keen: fitting('woodcrafting', 'shaft', { granary_whisker: 30 }),
 };
 
 /* The rune families a Runecutter cuts: one kind each, so a stack of fire runes is not a stack of ice runes. The family list is the live
@@ -366,6 +380,9 @@ export const KIT_FACES = Object.freeze({
   tool_saw: Object.freeze([null, 'handsaw']),
   tool_chisel: Object.freeze([null, 'stone_chisel']),
   tool_graver: Object.freeze([null, 'graver']),
+  fit_quick: Object.freeze([null, 'buckled_grip']),
+  fit_precise: Object.freeze([null, null, 'copper_gauge']),
+  fit_keen: Object.freeze([null, 'marking_brush']),
 });
 /* THE HUNTED STREAMS' FACES (STREAM_FACES: Remains a band, lane/k1-job-slice's call) and THE IMBUEMENT JOBS (IMBUE_JOBS, one Artificing
    job an imbuement) live in ./job-faces.js, so the item table reads them without loading this catalogue; re-exported here. */
@@ -377,10 +394,13 @@ export const NEW_FACES = Object.freeze({ iron_arrowheads: 'Iron Arrowheads', ste
   ember_whetstone: 'Emberforged Whetstone', dawn_arrowheads: 'Dawnsteel Arrowheads', cobalt_ore: 'Cobalt Ore',
   cobalt_bar: 'Cobalt Bar', wolfram_ore: 'Wolfram Ore', wolfram_bar: 'Wolfram Bar', ...TEMPER_KIT_NEW,
   tool_haft: 'Tool Haft', pickaxe: 'Pickaxe', woodcutters_axe: "Woodcutter's Axe", fishing_rod: 'Fishing Rod', hoe: 'Hoe', kitchen_knife: 'Kitchen Knife',
-  smithing_hammer: 'Smithing Hammer', handsaw: 'Handsaw', stone_chisel: 'Stone Chisel', graver: 'Graver' });
+  smithing_hammer: 'Smithing Hammer', handsaw: 'Handsaw', stone_chisel: 'Stone Chisel', graver: 'Graver',
+  buckled_grip: 'Buckled Grip', copper_gauge: 'Copper Gauge', marking_brush: 'Marking Brush' });
 
 /** The item a trade's tool is (09 4.19), or null: no tool of it is made (Alchemy, until it ships). */
 export const toolItemOf = (trade) => { const id = Object.keys(TOOL_KINDS).find((k) => TOOL_KINDS[k].forTrade === trade); return (KIT_FACES[id] || []).find(Boolean) || null; };
+/** The item a fitting is (09 4.20), or null for no fitting of that name. */
+export const fitItemOf = (fit) => (Object.hasOwn(WORK_FITS, fit) ? KIT_FACES[WORK_FITS[fit].kind].find(Boolean) : null);
 
 /** THE JOB'S DOORS for catalogue-coherence (data only, no counts): one row a job recipe, { id, trade, band, output, inputs: [item ids] }, the
     band whose ground's depth record opens it, the output its face and the inputs the faces of its parts, materials and hunted streams at its band (src/core/trades.js jobRecipes is the
@@ -390,7 +410,7 @@ export function jobFaces({ tools = false } = {}) {
     const k = KINDS[r.kind];
     const ins = [...(k.parts || []), ...(k.from || []).map((m) => m.kind)].map((kind) => faceOf(kind, r.band));
     const hunt = (k.hunted || []).map((h) => streamFaceOf(h.stream, r.band));
-    return Object.freeze({ id: r.id, trade: k.trade, band: r.band, output: faceOf(r.kind, r.band), inputs: Object.freeze([...ins, ...hunt]) });
+    return Object.freeze({ id: r.id, trade: k.trade, band: r.band, output: faceOf(r.kind, r.band), inputs: Object.freeze([...ins, ...hunt, ...Object.keys(k.finds || {})]) });
   });
   for (const j of IMBUE_JOBS) out.push(Object.freeze({ id: j.id, trade: KINDS.imbuement.trade, band: j.band, output: j.face, inputs: Object.freeze([j.part, streamFaceOf('remains', j.band)]) }));
   return Object.freeze(out);
@@ -577,6 +597,12 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('tool_saw', 1, 'Forge Handsaws'),
     kitRow('tool_chisel', 1, 'Forge Stone Chisels'),
     kitRow('tool_graver', 1, 'Forge Gravers'),
+  ]),
+  /* THE FITTINGS (2026-12-23, 09 4.20): three, one a trade and one a ground, each for another job, so no two are one good under two names */
+  batch('work-fittings', [
+    kitRow('fit_quick', 1, 'Forge Buckled Grips'),
+    kitRow('fit_precise', 2, 'Engrave Copper Gauges'),
+    kitRow('fit_keen', 1, 'Bind Marking Brushes'),
   ]),
 ]);
 export const KIT_RECIPES = Object.freeze(KIT_BATCHES.flatMap((b) => b.rows));

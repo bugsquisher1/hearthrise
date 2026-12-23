@@ -238,7 +238,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    added, the nine trade tools and their haft; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1521. */
 /* 1592-journeyman-items-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1520 is STAGED before it and this forward file carries it
    whole. Five rows are added, the Level 15 rings and earrings; no row moves. ORDER: first of the four journeyman files. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1592-journeyman-items-catalogue.generated.sql');
+/* 1690-tool-fittings-items-catalogue (09-crafting 4.20, 2026-12-23): 1592 is STAGED before it and this forward file carries it whole. Three rows are
+   added, the fittings of a trade's tool; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1691 and 1692. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1690-tool-fittings-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

@@ -359,7 +359,7 @@
     "tools/balance-program/redesign/grounds/millrace_sewer-held.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-deep.json"
    ],
-   "hand": "the designer 2026-12-22 (owner: the Sewer first, for the Rat King): Levels 5 to 9, refLevel 12 -> 7. refStep 51 keeps the four's Level XP and gold an hour near where they were at 7 to 9; no entrySteps of its own since 2026-12-23: at 10 the eight pace careers took 2.30x as long on Level 6 as on Level 5, without them 2.17x (level-curve C6 allows 2.2x), and reach Level 10 at 2.04 h against 2.02 h; the Rat King's fight 98 to 102 s, was 95 to 100. The top stays the mixed four's 135 (the depth four tops out at 90), so no four is capped under its own hold",
+   "hand": "the designer 2026-12-22 (owner: the Sewer first, for the Rat King): Levels 5 to 9, refLevel 12 -> 7. refStep 51 keeps the four's Level XP and gold an hour near where they were at 7 to 9; no entrySteps of its own since 2026-12-23: at 10 the eight pace careers took 2.30x as long on Level 6 as on Level 5, without them 2.17x (level-curve C6 allows 2.2x), and reach Level 10 at 2.04 h against 2.02 h; the Rat King's fight 98 to 102 s, was 95 to 100. The top stays the mixed four's 135 (the depth four tops out at 90), so no four is capped under its own hold. fadeSteps 55 -> 10 (2026-12-23): 55 was cut for a band that topped at 19; from a top of 9 a twelve-hour night started at Level 7 paid 0.61 of v0.3.38's Level XP and 0.44 of its gold, at 10 0.92 and 0.91, and the Thicket still pays 1.08 of the Sewer's night (tests/ground-advice.mjs GA-NIGHT)",
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 7500 -> 7540, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "wyvern_roost": {

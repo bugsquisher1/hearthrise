@@ -119,11 +119,11 @@ renderMonster.patch = function patchMonster(body, ctx) {
     sc.id = want; sc.from = from; sc.facts = null;
   }
   /* the numbers are this hero's own (its worn set, Level, depth and party, the server's): a change of any reads them again */
+  const worn = equipmentOf(cs) || null, party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null, finds = findsOn(cs);
+  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size, findMult: finds[hunt] });
   /* the field guide is never a blank page: with nothing picked it opens on the first creature of its index */
   const book = body.querySelector('.mf-book');
   if (book && !sc.id) { const g = bestiaryIndex()[0]; if (g) sc.id = g.monsters[0].id; }
-  const worn = equipmentOf(cs) || null, party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null, finds = findsOn(cs);
-  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size, findMult: finds[hunt] });
   const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs), finds]);
   if (sc.key !== key) { sc.key = key; sc.facts = null; }
   if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn, atOf);

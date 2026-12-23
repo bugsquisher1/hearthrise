@@ -23,10 +23,8 @@ import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines } from './hunt-summary-lines.js';
 import { isBigFind } from '../piece-words.js';
-import { runIntent } from '../intent-words.js';
-import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared, reserveEnd } from '../../hunt-view/summary-model.js';
 import { runIntent, refusalWords } from '../intent-words.js';
-import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
+import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared, reserveEnd } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
 import { WORLD_BOSS } from '../../data/world-boss.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
@@ -71,8 +69,7 @@ import { goAskOf, askedPressWords, partyWentWords, goingOwn, yardWords } from '.
 import { dryWords } from '../hunt-go.js';
 import { locale } from '../../data/lang.js';
 import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
-/* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
-export { sellOut };
+/* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
 const blessAsked = (sc) => !!sc.asked && /^(bless|spare):|^leave$/.test(sc.asked.key);   // or Leave Hunt's own, in the report's foot
@@ -145,8 +142,6 @@ export function resultOf(cur) {
       goldFig(goldKeptOf(cur), cur.gold),
       /* A called boss counts no kill (src/data/boss-calls.js): the reason line says he's down, and "Kills 0" would say he isn't. */
       called ? { key: 'ms', label: t('summary.fig_time'), value: took(cur.ms) || whole(null) }
-        : { key: 'kills', label: t('summary.fig_kills'), value: whole(cur.kills), sub: took(cur.ms) ? t('summary.fig_in', { time: took(cur.ms) }) : '' },
-      ...(cur.points === null || cur.points === undefined ? [] : [{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]),   // the world boss's (1796)
     ],
   };
 }

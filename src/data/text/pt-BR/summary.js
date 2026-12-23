@@ -29,6 +29,7 @@ export const SUMMARY = {
   done: 'Pronto',
   again_leader: 'O líder do grupo escolhe a caçada.',
   end_left: 'Saiu da caçada',
+  end_event: 'Evento encerrado',
   end_removed: 'Saiu da caçada por decisão de {name}',
   end_event: 'Evento encerrado',
   end_removed: 'Remoção feita por {name}',

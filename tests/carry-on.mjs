@@ -696,6 +696,17 @@ async function wordsArm() {
     await press();
     if (paid() !== 1) bad.push('CO-WORDS the press under the standing bill sent ' + JSON.stringify(asked));
   }
+  /* NO HERO GOES, AND WHY (played 2026-12-23: a party home from the world boss's room pressed Hunt again in town and read "Every hero is busy, so
+     there's nothing to carry on."): one reason for all is said as it is, more than one names each hero */
+  for (const [whys, want] of [[['world_boss_only', 'world_boss_only'], /^Enter from the World Boss panel$/], [['no_stamina', 'world_boss_only'], /^Wren stays in town: [^.]+\. Fenn stays in town: enter from the World Boss panel\.$/]]) {
+    const asked = [];
+    const none = { go: 0, gold: 0, heroes: whys.map((why, slot) => ({ slot, state: 'no', why, name: ['Wren', 'Fenn'][slot], hunt: 'mill_pond' })) };
+    const acct = { characters: () => [], character: () => null, server: { rpc: async (name) => { asked.push(name); return { ok: true, body: name === 'hr_carry_on_plan'
+      ? { ok: true, ...none } : { ok: false, error: 'nothing_to_carry_on', plan: none } }; } } };
+    const hero = { slot: 0, status: 'open', read: () => undefined, async load() {}, async resync() {} }, sc = { pending: false, msg: '' };
+    await S.againAll({ account: acct, character: hero, peers: () => [hero] }, hero, sc, () => {}, [0, 1]);
+    if (!want.test(sc.msg)) bad.push('CO-WORDS Hunt again with no hero to send reads ' + JSON.stringify(sc.msg) + ' after ' + JSON.stringify(asked));
+  }
   /* A HUNT THAT WOULD END AT ONCE IS ASKED ABOUT (played 2026-12-23: with no food and 250 gp the four's own Hunt Again went unasked and was home 10 s later): under
      the new interface the press says it first, once; a hero with food in the bag, or gold over its reserve, is never asked */
   {

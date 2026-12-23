@@ -237,7 +237,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const root = body.querySelector('.hw-hunts'), iron = uiIron(ctx.doc);
   if (iron && !root.querySelector('.hw-hunts-cols')) {
     if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('hunts')); return; }
-    IRON.body.buildIron(root, { foot: footHtml(IRON.body.riskHtml()), doors: worldBossHtml() + callHtml() + hallHtml() });
+    IRON.body.buildIron(root, { foot: footHtml(IRON.body.riskHtml()), event: worldBossHtml(), doors: callHtml() + hallHtml() });
   }
   /* a link that named a ground (src/shell/goto.js: "Dropped by Rat at Mill Cellar") picks it */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('hunts') : null;

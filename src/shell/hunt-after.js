@@ -9,7 +9,7 @@
 //                        is the server's choice; a hero with no job to go back to reads Wait in town, because that is
 //                        what will happen. `note` is the line under the control for the picked one.
 //   thenWords(cs)        the running hunt's own plan (frozen at Enter), for the analyzer: "After this: back to working on
-//                        Cooked Shrimp, 12 left."
+//                        Cooked Shrimp, 12 left." In the world boss's room the last town job also starts when his event closes (1801-world-boss-after.sql).
 //   afterDoneWords(...)  what came of the ended hunt's choice, for the summary and the away card, or '' when the older
 //                        after-hunt words (src/shell/after-hunt.js) already say it.
 // A TOWN JOB (kind trade_job, 1575-stamina-to-work.sql) is named by its recipe in all three, and says when it starts: when stamina runs out.
@@ -21,7 +21,9 @@ import { whole, gold } from '../render/format.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { townActivityWords, partyMembershipOf, huntName } from '../session/party-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
+import { WORLD_BOSS } from '../data/world-boss.js';
 import { jobRecipes } from '../core/trades.js';
 import { skillName } from './widgets/bits.js';
 
@@ -102,10 +104,10 @@ export function afterChoices(cs) {
 
 /* A plan as a label ("After this: wait in town"), from a choice, its skill and the job it would go back to. A hunt and a training session read
    the same: the label names no session, so a yard session never says "hunt" (lane/a-training-leftovers). */
-function planWords(choice, skill, job) {
+function planWords(choice, skill, job, event) {
   const row = AFTER_INDEX[choice];
   const doing = doingOf(job), work = workOf(job);
-  if (row && row.runs === 'job' && work) return t('away.then_work', { job: work });
+  if (row && row.runs === 'job' && work) return t(event ? 'away.then_work_event' : 'away.then_work', { job: work });
   if (row && row.runs === 'training' && skill) return t('away.then_train', { skill: skillName(skill) });
   if (row && row.runs === 'job' && doing) return job.left !== null ? t('away.then_job_left', { doing, n: whole(job.left) }) : t('away.then_job', { doing });
   return t('away.then_wait');
@@ -115,7 +117,7 @@ function planWords(choice, skill, job) {
 export function thenWords(cs) {
   const a = huntAfterOf(cs);
   if (!a || !a.now) return '';
-  return planWords(a.now.choice, a.now.skill, a.job);
+  return planWords(a.now.choice, a.now.skill, a.job, (huntOf(cs) || {}).huntId === WORLD_BOSS.hunt);
 }
 
 /* Why a town job did not start again, by the server's word; any other refusal reads as `done_work_no`. */

@@ -1701,7 +1701,14 @@ async function runTests(M) {
     eq([gone.live.points, gone.card().points, gone.card().reason], [300, 420, 'event_over'], 'the live report, the stored one, and what ended it');
     const h = M.HS.huntOf(gone.cs);
     eq([M.MD.endWords(gone.card().reason), PE.whyEnded(h), AH.endedAlone(h.endReason)], ['Event ended', 'Event ended', true], 'the summary, the alert, and an end nobody pressed');
-    eq(AH.afterHuntOf({ active_kind: 'idle' }, { ended: true, endedAtMs: 1000, endReason: h.endReason, huntId: 'mill_pond' }, 61000 * 60, null).next, null, 'no tip to pick a When the hunt ends choice, which the event\'s end does not start');
+    eq(AH.afterHuntOf({ active_kind: 'idle' }, { ended: true, endedAtMs: 1000, endReason: h.endReason, huntId: 'mill_pond' }, 61000 * 60, null).next, 'away.next_gather', 'the tip that names When the hunt ends, which the event\'s end starts (1801)');
+    /* the running hunt's own plan: in his room the last job starts when the event ends too, elsewhere when stamina runs out */
+    const HF = await import(u('src/shell/hunt-after.js'));
+    const plan = (hunt) => HF.thenWords({ read: (k) => ({ hunt: { hunt_id: hunt, session_id: SID, session: { id: SID, phase: 'hunting' } }, hunt_after: { choice: 'job', grace_s: 60, job: { kind: 'trade_job', id: 'ore_b0', left: 1 }, now: { session: SID, choice: 'job' } } })[k] });
+    eq([plan('mill_pond'), plan('mill_cellar')], ['When the event ends or stamina runs out, your hero repeats the last job: Mine Copper Ore.', 'When stamina runs out, your hero repeats the last job: Mine Copper Ore.'], 'the running hunt\'s plan');
+    /* a companion\'s end in the seconds the event was sending them home is the event\'s; one while he still stands is the companion\'s */
+    const WS = await import(u('src/session/world-boss-sections.js')), wb = (home) => ({ read: () => ({ last: { session: SID, points: 1, home } }) });
+    eq(['left', 'party_member_left', 'died'].map((x) => WS.endReasonOf(wb(HOME), SID, x)).concat(WS.endReasonOf(wb(null), SID, 'party_member_left')), ['event_over', 'event_over', 'died', 'party_member_left'], 'whose end it was');
     eq(W.resultOf(gone.card()).figs.map((f) => [f.key, f.value]).slice(-1), [['points', '+420']], 'its figure on the summary');
     /* his room has one door, his panel's, so the card offers no Hunt again that only refuses */
     eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt again');
@@ -1753,7 +1760,8 @@ const MUTANTS = [
   { test: 'WB-1', file: 'src/hunt-view/summary-recorder.js', from: ' fillEvent(cs, s);', to: '' },
   { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: '  if (summary.hunt === WORLD_BOSS.hunt) return null;\n', to: '' },
   { test: 'WB-1', file: 'src/shell/after-hunt.js', from: ' || reason === EVENT_OVER', to: '' },
-  { test: 'WB-1', file: 'src/shell/after-hunt.js', from: "if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };", to: '' },
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: " || why === 'party_member_left'", to: '' },
+  { test: 'WB-1', file: 'src/shell/hunt-after.js', from: "event ? 'away.then_work_event' : 'away.then_work'", to: "'away.then_work'" },
   /* a Very Rare back under Top loot, below the fold (played 2026-12-23) */
   { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "    + '<ul class=\"hsum-finds hsum-list\"></ul>'\n", to: '' },
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */

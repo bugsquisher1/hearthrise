@@ -17,6 +17,7 @@ import { itemName, monsterName } from '../widgets/bits.js';
 import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
+import { afterChoices } from '../hunt-after.js';
 import { worldBossOf, enterWorldBoss, claimWorldBoss, settleBossEdge } from '../../session/world-boss.js';
 
 const BUFF_PCT = dec(WORLD_BOSS_BUFF.damagePm / 10);
@@ -46,9 +47,11 @@ export function markWords(m, i) {
 const awayLong = (b, now) => !b.live && b.due < 1 && !(b.nextMs !== null && b.nextMs - now <= LIVE_EVENT_SHOWN.nextDays * 86400000);
 
 /* The label and value rows, in reading order. */
-function factsOf(b, ref) {
+function factsOf(cs, b, ref) {
   const away = awayLong(b, ref);
   const left = b.pool ? b.pool.left / b.pool.size : null;
+  /* what the hero goes on to when his event closes the hunt (1801-world-boss-after.sql): the choice each ground's page sets */
+  const after = b.live ? afterChoices(cs) : null, plan = after && after.options.find((o) => o.value === after.picked);
   return [
     { id: 'location', l: t('boss.location'), v: (HUNT_INDEX[WORLD_BOSS.hunt] || {}).name },
     { id: 'level', l: t('boss.level'), v: String(b.minLevel) },
@@ -56,6 +59,7 @@ function factsOf(b, ref) {
     left !== null && !away ? { id: 'health', l: t('boss.health'), v: b.pool.fell ? t('boss.defeated') : left > 0 && left < 0.01 ? '1%' : pct(left) } : null,
     !away ? { id: 'points', l: t('boss.points'), v: whole(b.points) } : null,
     !away ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,
+    plan ? { id: 'after', l: t('away.when_ends'), v: plan.label } : null,
     b.buffMs !== null && b.buffMs > ref ? { id: 'buff', l: t('boss.active_buff'), v: t('boss.active_until', { pct: BUFF_PCT, at: localWhen(b.buffMs, ref) }) } : null,
   ].filter(Boolean);
 }
@@ -77,7 +81,7 @@ export function patchWorldBoss(host, ctx, v) {
   const box = host.querySelector('.hw-boss');
   text(box.querySelector('.hw-boss-name'), monsterName(WORLD_BOSS.monster));
   text(box.querySelector('.hw-boss-kind'), t(b.rehearsal ? 'boss.rehearsal' : 'boss.heading'));
-  rows(box.querySelector('.hw-boss-rows'), factsOf(b, now), { key: (r) => r.id, build: () => element(box.ownerDocument, '<div><dt></dt><dd></dd></div>'),
+  rows(box.querySelector('.hw-boss-rows'), factsOf(cs, b, now), { key: (r) => r.id, build: () => element(box.ownerDocument, '<div><dt></dt><dd></dd></div>'),
     patch: (el, r) => { text(el.querySelector('dt'), r.l); text(el.querySelector('dd'), r.v); } });
   const bar = box.querySelector('.hw-boss-bar'), left = b.pool ? Math.ceil((100 * b.pool.left) / b.pool.size) : 0;
   prop(bar, 'hidden', away || !b.pool || b.pool.fell);

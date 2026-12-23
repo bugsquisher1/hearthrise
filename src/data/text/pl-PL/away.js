@@ -155,6 +155,7 @@ export const AWAY = {
   then_job: 'Potem bohater wraca do pracy ({doing}).',
   then_job_left: 'Potem bohater wraca do pracy ({doing}, zostało {n}).',
   then_work: 'Gdy skończy się wigor, bohater powtórzy ostatnią pracę: {job}.',
+  then_work_event: 'Gdy wydarzenie się zakończy albo skończy się wigor, bohater powtórzy ostatnią pracę: {job}.',
   then_train: 'Potem bohater trenuje na placu ({skill}).',
   done_pending: '{name} idzie na plac trenować ({skill}).',
   done_started: '{name} trenuje na placu ({skill}).',

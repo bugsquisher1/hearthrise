@@ -142,7 +142,7 @@ async function checks(overrides, shots, opts) {
         const run = await page.$eval(W + '.wk-board', (b) => ({ left: b.querySelector('[data-f="left"] > b').textContent, sofar: b.querySelector('[data-f="sofar"] > b').textContent, end: b.querySelector('.wk-end').textContent, start: !b.querySelector('.wk-order').hidden,
           short: b.querySelectorAll('.wk-in.is-short').length, taken: b.querySelector('.wk-in > small').textContent }));
         await shot(page, 'work-iron-running-' + viewport.width);
-        if (!/^2h [45]m$/.test(run.left) || run.sofar !== '0 of 250 Cooked Shrimp' || run.end !== 'Stop Job' || run.start || run.short || run.taken !== 'Taken from Storage') fails.push('WK-2 the running job' + at + ' reads ' + JSON.stringify(run));
+        if (!/^2h [45]m$/.test(run.left) || run.sofar !== '0 of 250 Cooked Shrimp' || run.end !== 'Stop Job' || run.start || run.short || run.taken !== 'Consumed') fails.push('WK-2 the running job' + at + ' reads ' + JSON.stringify(run));
         /* Stop asks first: the press sends no Work call (the town's own reads may land meanwhile), Cancel takes the ask away */
         const workCalls = () => s.calls.filter((c) => /trade|job|bench/.test(c.name)), before = workCalls().length;
         await click(page, '.wk-end', 300);

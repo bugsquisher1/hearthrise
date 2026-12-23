@@ -28,6 +28,7 @@
 //   WK-12 at 1366x641, in town and in a hunt: three jobs (two in a hunt) and Start in view, the workstation reached by a scroll that shows its bar.
 //         A hunt opens on the jobs the server quotes open, each in view with today's Buy Job Time, whose press opens its pane; a job pressed opens its order, After the
 //         Hunt comes back, All Jobs opens the trades; at 1366x768 in a hunt the order stands as ever
+//   WK-13 the job a trade opens on is in sight, however far down its list (Fable review 2026-12-23: 3 of 9 jobs at 1366x768)
 //   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another, the last line one line (review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
@@ -244,11 +245,6 @@ async function checks(overrides, shots, opts) {
           return { whole, jobs: jobs.length, end: getComputedStyle(left).overflowY === 'auto' && last.bottom <= left.getBoundingClientRect().bottom + 1, start: s.height > 20 && s.top >= b.top - 1 && s.bottom <= b.bottom + 1 };
         }, W);
         await shot(page, 'work-iron-laptop' + (hunt ? '-hunt' : ''));
-        /* the job a trade opens on is in sight, however far down its list (Fable review 2026-12-23) */
-        const seen = async () => { await page.waitForTimeout(250); return page.evaluate((w) => { const e = document.querySelector(w + '.wk-job[aria-selected="true"]'), x = e && e.getBoundingClientRect(); return !!x && e.contains(document.elementFromPoint(x.left + 20, x.top + 6)) && e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); }, W); };
-        const far = await page.evaluate((w) => { document.querySelector(w + '.wk-left').scrollTop = 9999; const e = document.querySelector(w + '.wk-jobs .wk-job:not([aria-selected="true"])'), x = e.getBoundingClientRect(), hid = !e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); e.click(); return hid; }, W);
-        if (!(await seen())) fails.push('WK-12 the picked job is out of sight' + at);
-        if (!far) fails.push('WK-12 no job was out of sight to begin with' + at + ', so nothing is proven');
         if (r.whole < Math.min(hunt ? 2 : 3, r.jobs) || !r.end || !r.start) fails.push('WK-12 Work' + at + ' reads ' + JSON.stringify(r));
         if (hunt) {
           await page.click(W + '[data-hs-act="wafter"]');
@@ -256,6 +252,24 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(1500);
           if (!(await page.$eval(W + '.wk', (e) => !e.classList.contains('is-after') && e.querySelector('.wk-board').getClientRects().length > 0 && !e.querySelector('.wk-after-go').getClientRects().length))) fails.push('WK-12 at 1366x768 in a hunt the order is gone');
         }
+      }
+      await ctx.close();
+    }
+    if (runs('WK-13')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
+        account(e);
+        const r = e.trade_jobs.recipes, shut = r.find((x) => x.id === 'meal_b1');
+        e.trade_jobs.recipes = Array.from({ length: 8 }, (_, i) => ({ ...shut, id: 'meal_s' + i, r_level: 1 })).concat(r);
+      } });
+      if (!up || !(await openWork(page))) fails.push('WK-13 the Work window did not open');
+      else {
+        const seen = async () => { await page.waitForTimeout(400); return page.evaluate((w) => { const l = document.querySelector(w + '.wk-jobs'), e = l.querySelector('.wk-job[aria-selected="true"]'), x = e && e.getBoundingClientRect(), hit = (y) => e.contains(document.elementFromPoint(x.left + 20, y)); return { id: e && e.getAttribute('data-id'), long: l.scrollHeight > l.clientHeight + 40, seen: !!e && hit(x.top + 6) && hit(x.bottom - 6) }; }, W); };
+        const first = await seen();
+        if (first.id !== 'meal_b0' || !first.long || !first.seen) fails.push('WK-13 the job a trade opens on, ninth of its list, reads ' + JSON.stringify(first));
+        await page.evaluate((w) => { const l = document.querySelector(w + '.wk-jobs'); l.scrollTop = 0; }, W);
+        await click(page, '.wk-job[data-id="meal_s0"]', 100);
+        const top = await seen();
+        if (top.id !== 'meal_s0' || !top.seen) fails.push('WK-13 a job pressed at the top reads ' + JSON.stringify(top));
       }
       await ctx.close();
     }
@@ -469,7 +483,7 @@ const MUTANTS = [
     ['WK-12 every laptop\'s hunt loses the order', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'true'],
     ['WK-12 jobs the hero cannot start are listed', 'src/shell/windows/work-iron/after.js', 'r.quote && r.quote.ok)', 'r.quote)'],
     ['WK-12 the workstation is cut with no way down to it', 'src/styles/iron-work.css', 'min-height: 0; min-width: 0; overflow: hidden auto; }', 'min-height: 0; min-width: 0; overflow: hidden; }'],
-    ['WK-12 a picked job stays under the list\'s foot', 'src/shell/windows/work-iron/body.js', "b.scrollIntoView({ block: 'nearest' });", ''],
+    ['WK-13 a picked job stays under the list\'s foot', 'src/shell/windows/work-iron/body.js', "b.scrollIntoView({ block: 'nearest' });", ''],
     ['WK-12 the jobs keep one row of a small laptop', 'src/styles/iron-work.css', '.wk-jobs { flex: none; overflow: visible; }', '.wk-jobs { flex: none; height: 52px; overflow: hidden; }'],
   ['WK-9 a laptop\'s board is squeezed as on half a screen', 'src/styles/iron-work.css', '((max-width: 640px) and', '((max-width: 660px) and'],
   ['WK-8 a laptop gets the half screen\'s board', 'src/styles/iron-work.css', '@container work (max-width: 910px)', '@container work (max-width: 960px)'],

@@ -29,9 +29,6 @@ import { along, paintStick } from './training-iron/stick.js';
 import { itemsHtml, useTip } from './training-iron/items.js';
 import { aheadHtml, hoursPart, stopsHtml } from './training-iron/results.js';
 
-/** The window's name on its plate. */
-export const titleWords = () => t('yard.title');
-
 /* the stick, in art px: the left column's width at two screen px each */
 const STICK_W = 194;
 const FLAME_MS = 140;

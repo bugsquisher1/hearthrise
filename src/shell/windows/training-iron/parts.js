@@ -6,15 +6,16 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/yard.js';
 import { IK } from '../../../render/iron-kit.js';
-import { shortTime } from '../../../render/format.js';
+import { lengthWords, shortTime } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { skillWord } from '../../training-words.js';
 
 const MINUTE = 60000, DAY_H = 24;
 
-/** "4h 20m", "6d 9h" past a day: a length of time, to the nearest minute. */
+/** "4h 20m", "6d 9h" past a day: a length of time, to the nearest minute, and in seconds under one ("Melee 2 in 3s", never "in 0m"). */
 export function span(ms) {
+  if (ms > 0 && ms < MINUTE) return lengthWords(ms);
   const m = Math.round(Math.max(0, ms) / MINUTE), h = Math.floor(m / 60);
   if (h <= DAY_H) return shortTime(m * MINUTE);
   const d = Math.floor(h / DAY_H);

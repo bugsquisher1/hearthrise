@@ -1,6 +1,5 @@
 // src/data/text/pt-BR/yard.js — src/data/text/yard.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const YARD = {
-  title: 'Treino',
   sec_place: 'Local',
   sec_session: 'Sessão de Treino',
   sec_running: 'Sessão de Treino Atual',
@@ -40,7 +39,7 @@ export const YARD = {
   items_note: 'Não é preciso para treinar. Um item dobra o XP enquanto suas horas durarem.',
   items_closed: 'Os itens de treino ainda não estão à venda.',
   items_limit: 'Limite diário atingido. Renova em {time}.',
-  items_short: 'Faltam {gold} gp para comprar um.',
+  items_short: 'Faltam {gold} gp',
   no_item: 'Sem Item',
   with_item: 'Com Item',
   hours_left: 'Horas Restantes',

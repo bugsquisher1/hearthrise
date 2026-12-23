@@ -7,7 +7,6 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const YARD_TEXT = Object.freeze({
-  title: 'Training',
   sec_place: 'Location',
   sec_session: 'Training Session',
   sec_running: 'Current Training Session',
@@ -50,7 +49,7 @@ export const YARD_TEXT = Object.freeze({
   items_note: 'Not needed to train. An item doubles XP while its hours last.',
   items_closed: 'Training items are not for sale yet.',
   items_limit: 'Daily limit reached. Resets in {time}.',
-  items_short: 'Need {gold} More gp to buy one.',
+  items_short: 'Need {gold} More gp',
   no_item: 'No Item',
   with_item: 'With Item',
   hours_left: 'Hours Left',

@@ -398,4 +398,4 @@ renderTraining.act = function actTraining(ctx, body, action, ev, el) {
 
 /* the pointer over a plaque, a figure or an hour (./training-iron.js, under the new interface; today's window answers clicks alone) */
 renderTraining.events = Object.freeze(['mouseover', 'mouseout']);
-renderTraining.title = (ctx) => (ctx && uiIron(ctx.doc) && IRON.body ? IRON.body.titleWords() : null);
+renderTraining.title = (ctx) => (ctx && uiIron(ctx.doc) ? t('training.an_title') : null);

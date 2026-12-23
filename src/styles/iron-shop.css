@@ -176,13 +176,14 @@
 :root[data-ui="iron"] .sp-lk { position: absolute; left: calc(2 * var(--m-ap)); bottom: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .sp-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(4 * var(--m-ap)); align-items: center; padding: 1px 0; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
 
-/* ── SERVICES: four rooms, each its own drawing over a board that says one fact ── */
+/* ── SERVICES: four rooms, each its own drawing over a board that says one fact. A whole Shop leaves 257 px of picture over the board and a
+   short one 191, so each room is drawn for both: neither a crown nor a black strip at the top ── */
 :root[data-ui="iron"] .sp[data-tab="services"] .sp-case { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: calc(4 * var(--m-ap)); overflow: hidden; background: none; box-shadow: none; }
-:root[data-ui="iron"] .sp-niche { position: relative; min-width: 0; margin: var(--m-ap); padding: 0; border: 0; overflow: hidden; cursor: pointer; background: var(--k-void) 50% 100% / calc(196 * var(--m-ap)) calc(104 * var(--m-ap)) no-repeat; background-position: 50% calc(100% - 46px); box-shadow: 0 0 0 var(--m-ap) var(--k-void); font: inherit; }
-:root[data-ui="iron"] .sp-niche.is-bless { background-image: url('../../assets/ui/iron/shop/svc-bless.png'); }
-:root[data-ui="iron"] .sp-niche.is-stam { background-image: url('../../assets/ui/iron/shop/svc-stam.png'); }
-:root[data-ui="iron"] .sp-niche.is-temper { background-image: url('../../assets/ui/iron/shop/svc-temper.png'); }
-:root[data-ui="iron"] .sp-niche.is-prem { background-image: url('../../assets/ui/iron/shop/svc-prem.png'); }
+:root[data-ui="iron"] .sp-niche { position: relative; min-width: 0; margin: var(--m-ap); padding: 0; border: 0; overflow: hidden; cursor: pointer; background: var(--k-void) 50% 100% / calc(204 * var(--m-ap)) calc(129 * var(--m-ap)) no-repeat; background-position: 50% calc(100% - 46px); box-shadow: 0 0 0 var(--m-ap) var(--k-void); font: inherit; }
+:root[data-ui="iron"] .sp-niche.is-bless { background-image: url('../../assets/ui/iron/shop/svc-bless-t.png'); }
+:root[data-ui="iron"] .sp-niche.is-stam { background-image: url('../../assets/ui/iron/shop/svc-stam-t.png'); }
+:root[data-ui="iron"] .sp-niche.is-temper { background-image: url('../../assets/ui/iron/shop/svc-temper-t.png'); }
+:root[data-ui="iron"] .sp-niche.is-prem { background-image: url('../../assets/ui/iron/shop/svc-prem-t.png'); }
 :root[data-ui="iron"] .sp-niche-b { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; height: 46px; background: url('../../assets/ui/iron/shop/board.png') 0 0 / calc(64 * var(--m-ap)) calc(11 * var(--m-ap)); box-shadow: 0 calc(-1 * var(--m-ap)) 0 var(--k-void); text-align: center; text-shadow: 0 1px 0 var(--k-void); }
 :root[data-ui="iron"] .sp-niche-b > b { font: 700 var(--t-body)/1.2 var(--f-display); letter-spacing: .05em; color: var(--k-title); }
 :root[data-ui="iron"] .sp-niche-b > span { font: 500 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-map-bone); }
@@ -217,6 +218,11 @@
 
 /* ── SHORT SCREENS (1366×768): the lower stall; TALL ONES: the taller rooms ── */
 @media (max-height: 899px) {
+  :root[data-ui="iron"] .sp-niche { background-size: calc(196 * var(--m-ap)) calc(104 * var(--m-ap)); }
+  :root[data-ui="iron"] .sp-niche.is-bless { background-image: url('../../assets/ui/iron/shop/svc-bless.png'); }
+  :root[data-ui="iron"] .sp-niche.is-stam { background-image: url('../../assets/ui/iron/shop/svc-stam.png'); }
+  :root[data-ui="iron"] .sp-niche.is-temper { background-image: url('../../assets/ui/iron/shop/svc-temper.png'); }
+  :root[data-ui="iron"] .sp-niche.is-prem { background-image: url('../../assets/ui/iron/shop/svc-prem.png'); }
   :root[data-ui="iron"] .sp-stage { height: calc(80 * var(--m-ap)); background: url('../../assets/ui/iron/shop/stall.png') 0 0 / calc(186 * var(--m-ap)) calc(80 * var(--m-ap)); }
   :root[data-ui="iron"] .sp-pan { padding-top: calc(3 * var(--m-ap)); }
   :root[data-ui="iron"] .sp-said:empty { min-height: 0; }
@@ -241,11 +247,4 @@
   :root[data-ui="iron"] .sp-covers > .sp-hero { padding: 0; }
   :root[data-ui="iron"] .sp-covers > .sp-hero > span:not(.sp-face) { display: flex; align-items: baseline; gap: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .sp-covers .sp-face { width: 26px; height: 26px; padding: 0; overflow: hidden; background: none; }
-}
-@media (min-width: 1600px) and (min-height: 960px) {
-  :root[data-ui="iron"] .sp-niche { background-size: calc(204 * var(--m-ap)) calc(150 * var(--m-ap)); }
-  :root[data-ui="iron"] .sp-niche.is-bless { background-image: url('../../assets/ui/iron/shop/svc-bless-t.png'); }
-  :root[data-ui="iron"] .sp-niche.is-stam { background-image: url('../../assets/ui/iron/shop/svc-stam-t.png'); }
-  :root[data-ui="iron"] .sp-niche.is-temper { background-image: url('../../assets/ui/iron/shop/svc-temper-t.png'); }
-  :root[data-ui="iron"] .sp-niche.is-prem { background-image: url('../../assets/ui/iron/shop/svc-prem-t.png'); }
 }

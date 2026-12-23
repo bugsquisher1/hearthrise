@@ -32,6 +32,7 @@ import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { rowOffered } from '../shell/launcher.js';
 import { keyBelongsToField } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /* The most keys held while a hero's screen comes up (a burst of presses, never a held key's stream). */
 const HELD_KEYS_MAX = 4;
@@ -50,10 +51,13 @@ const shownOr = (id, character) => (rowOffered(ROW_OF.get(id), character) ? id :
  * A hunt's entrance is the pane's own (it picks the hunt first). Pure.
  * THE HOME'S TAPS WERE NAMED AND NEVER OPENED (audit 2026-11-18 A4: the Garden signpost showed a hand and did nothing): the World
  * emitted 'room' and 'house' and nothing here answered them.
+ * THE FIRE IS THE GREAT HEARTH (?ui=iron, `iron`; town review 2026-12-23: the fire opened The Burning Tower): there a press on it opens its own
+ * window, where Remains burn. The Tower stays on Havora's Hearth page and in the Town menu, and the chest on the ledge still opens the chest.
  */
-export function tapWindowOf(kind, d, character) {
+export function tapWindowOf(kind, d, character, iron = false) {
   const detail = d || {};
   if (kind === 'station') return 'skills-trade';
+  if (iron && kind === 'keeper' && detail.window === 'tower' && !detail.tab && rowOffered(ROW_OF.get('hearth'), character)) return 'hearth';
   if (kind === 'keeper') return KEEPER_WINDOWS.has(detail.window) ? shownOr(detail.window, character) : null;
   if (kind === 'room' || kind === 'house') return typeof detail.room === 'string' && detail.room ? shownOr(roomWindowOf(detail.room), character) : null;
   return null;
@@ -132,7 +136,7 @@ export async function mountWorldPane(host, character, o) {
     if (!shell) return false;
     if (kind === 'person') return shell.menu.run('inspect', detail);
     /* a hunt's entrance picks its hunt, then opens Hunts; every other tap is tapWindowOf's (a keeper's window: only one a station names) */
-    const to = kind === 'entrance' ? (pickHunt(character, (detail || {}).hunt), 'hunts') : tapWindowOf(kind, detail, character);
+    const to = kind === 'entrance' ? (pickHunt(character, (detail || {}).hunt), 'hunts') : tapWindowOf(kind, detail, character, uiIron(doc));
     if (!to) return false;
     /* a station that opens its window on one tab (the Tavern on Round) */
     if (detail && typeof detail.tab === 'string') { shell.wm.openTab(to, detail.tab); shell.refresh(to); return true; }

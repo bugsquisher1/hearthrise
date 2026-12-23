@@ -34,25 +34,25 @@ begin
     raise exception 'PRECONDITION: apply 1687-talents-no-borrowing-catalogue.generated.sql first: the map still lends a move'; end if;
 end $mig$;
 
--- ── §1 THE WORKER (this session's own) ───────────────────────────────────────
-create or replace function pg_temp.hr_lent_nodes_off(out n_heroes int, out n_points int, out n_routes int)
+-- ── §1 THE WORKER (this session's own), ONE ACCOUNT A CALL: §4 can only reach its own probe ──
+create or replace function pg_temp.hr_lent_nodes_off(p_user uuid, out n_heroes int, out n_points int, out n_routes int)
 language plpgsql set search_path = public, pg_catalog as $fn$
 declare r record; v_nodes jsonb; v_gone jsonb; v_kept jsonb; v_back int;
 begin
   n_heroes := 0; n_points := 0; n_routes := 0;
-  for r in select t.user_id, t.slot from public.hero_talents t
-            where exists (select 1 from jsonb_object_keys(t.nodes) k where k = 'havora' or k like 'border.%') order by t.user_id, t.slot loop
-    perform public.hr_hunt_lock(r.user_id, r.slot);
-    select t.nodes into v_nodes from public.hero_talents t where t.user_id = r.user_id and t.slot = r.slot for update;
+  for r in select t.slot from public.hero_talents t
+            where t.user_id = p_user and exists (select 1 from jsonb_object_keys(t.nodes) k where k = 'havora' or k like 'border.%') order by t.slot loop
+    perform public.hr_hunt_lock(p_user, r.slot);
+    select t.nodes into v_nodes from public.hero_talents t where t.user_id = p_user and t.slot = r.slot for update;
     select coalesce(jsonb_object_agg(e.key, e.value) filter (where e.key = 'havora' or e.key like 'border.%'), '{}'::jsonb),
            coalesce(jsonb_object_agg(e.key, e.value) filter (where not (e.key = 'havora' or e.key like 'border.%')), '{}'::jsonb)
       into v_gone, v_kept from jsonb_each(coalesce(v_nodes, '{}'::jsonb)) e;
     if v_gone = '{}'::jsonb then continue; end if;
     v_back := public.hr_talent_spent(v_nodes) - public.hr_talent_spent(v_kept);
-    perform public.hr_hunt_talents_hold(r.user_id, r.slot);
-    update public.hero_talents set nodes = v_kept, spent = public.hr_talent_spent(v_kept), updated_at = now() where user_id = r.user_id and slot = r.slot;
+    perform public.hr_hunt_talents_hold(p_user, r.slot);
+    update public.hero_talents set nodes = v_kept, spent = public.hr_talent_spent(v_kept), updated_at = now() where user_id = p_user and slot = r.slot;
     insert into public.hero_talent_log (user_id, slot, verb, n, level, meta)
-      values (r.user_id, r.slot, 'reset', v_back, public.hr_level_of(r.user_id, r.slot), jsonb_build_object('reason', 'borrowed_moves_removed', 'nodes', v_gone));
+      values (p_user, r.slot, 'reset', v_back, public.hr_level_of(p_user, r.slot), jsonb_build_object('reason', 'borrowed_moves_removed', 'nodes', v_gone));
     n_heroes := n_heroes + 1; n_points := n_points + v_back;
   end loop;
   -- a saved route: the same nodes off it and off the order they were picked in
@@ -62,16 +62,21 @@ begin
                                   where not (o.v #>> '{}' = 'havora' or o.v #>> '{}' like 'border.%'))
                            else e.value end), '{}'::jsonb)
                     from jsonb_each(b.nodes) e where not (e.key = 'havora' or e.key like 'border.%'))
-   where exists (select 1 from jsonb_object_keys(b.nodes) k where k = 'havora' or k like 'border.%');
+   where b.user_id = p_user and exists (select 1 from jsonb_object_keys(b.nodes) k where k = 'havora' or k like 'border.%');
   get diagnostics n_routes = row_count;
 end $fn$;
 
 -- ── §2 EVERY HERO AND ROUTE THAT HOLDS ONE ───────────────────────────────────
 do $mig$
-declare w record;
+declare r record; w record; v_heroes int := 0; v_points int := 0; v_routes int := 0;
 begin
-  select * into w from pg_temp.hr_lent_nodes_off();
-  raise notice '1688: % points back to % heroes, % saved routes trimmed', w.n_points, w.n_heroes, w.n_routes;
+  for r in select t.user_id from public.hero_talents t where exists (select 1 from jsonb_object_keys(t.nodes) k where k = 'havora' or k like 'border.%')
+           union select b.user_id from public.hero_talent_builds b where exists (select 1 from jsonb_object_keys(b.nodes) k where k = 'havora' or k like 'border.%')
+           order by 1 loop
+    select * into w from pg_temp.hr_lent_nodes_off(r.user_id);
+    v_heroes := v_heroes + w.n_heroes; v_points := v_points + w.n_points; v_routes := v_routes + w.n_routes;
+  end loop;
+  raise notice '1688: % points back to % heroes, % saved routes trimmed', v_points, v_heroes, v_routes;
 end $mig$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, THE PROBE ROLLED BACK ─────────────
@@ -126,7 +131,7 @@ begin
   v_was := public.hr_talents_engine_of(c_a, 0);
 
   -- (b)
-  select * into w from pg_temp.hr_lent_nodes_off();
+  select * into w from pg_temp.hr_lent_nodes_off(c_a);
   if w.n_heroes <> 1 or w.n_points <> 3 or w.n_routes <> 1 then raise exception 'VERIFY(b): the worker answered % (want 1 hero, 3 points, 1 route)', w; end if;
   v := public.hr_talents_view(c_a, 0);
   if v->'nodes' is distinct from c_kept or (v->>'spent')::int <> 7 or (v->>'points')::int <> v_pts
@@ -146,7 +151,7 @@ begin
     raise exception 'VERIFY(c): past the hold the engine reads %', public.hr_talents_engine_of(c_a, 0); end if;
 
   -- (d)
-  select * into w from pg_temp.hr_lent_nodes_off();
+  select * into w from pg_temp.hr_lent_nodes_off(c_a);
   if w.n_heroes <> 0 or w.n_points <> 0 or w.n_routes <> 0 or (select count(*) from public.hero_talent_log where user_id = c_a) <> 1 then
     raise exception 'VERIFY(d): a second run wrote again: %', w; end if;
 
@@ -167,4 +172,4 @@ exception when raise_exception then
   if sqlerrm <> 'NO-BORROWING-PROBE-ROLLBACK' then raise; end if;
 end $chk$;
 
-drop function if exists pg_temp.hr_lent_nodes_off();
+drop function if exists pg_temp.hr_lent_nodes_off(uuid);

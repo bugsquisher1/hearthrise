@@ -12,6 +12,7 @@
 import { escapeHtml as esc } from '../utils/dom.js';
 import { t } from './player-text.js';
 import { glossRow } from '../data/glossary.js';
+import { uiIron } from './ui-skin.js';
 
 /** The word of row `id` as the screen shows it. */
 export const wordOf = (id) => t('glossary.word_' + id);
@@ -19,6 +20,8 @@ export const wordOf = (id) => t('glossary.word_' + id);
 /** The tip of row `id`, its numbers filled in. */
 export function tipOf(id) {
   const row = glossRow(id);
+  /* the new interface has no "Hunt prep" to send anyone to: the order is set in the window that shows this tip (Loadouts) */
+  if (id === 'target' && uiIron(globalThis.document)) return t('glossary.tip_target_iron');
   return row ? t('glossary.tip_' + id, row.vars ? row.vars() : undefined) : '';
 }
 

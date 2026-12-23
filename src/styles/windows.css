@@ -1586,15 +1586,16 @@
 .ht-get:empty { display: none; }
 .ht-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--t-micro); color: var(--ink-3); }
 .ht-where { min-width: 0; }
-.ht-tools { display: flex; align-items: center; gap: 2px; flex: none; }
+.ht-acts { display: flex; align-items: center; gap: 2px; flex: none; }
 .ht-keep { display: flex; align-items: center; gap: 4px; padding: 0 6px; font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
-.ht-tools .hh-tool { min-height: 28px; padding: 0 8px; }
+.ht-acts .hh-tool { min-height: 28px; padding: 0 8px; }
 /* Her tally marks: ten strokes in two fives, each a tenth of the count; the fifth is the bar across the four. Cut = gold. */
 .ht-marks { display: flex; gap: 14px; height: 18px; align-items: center; }
 .ht-five { position: relative; display: flex; gap: 5px; height: 18px; padding: 0 1px; }
 .ht-five i { display: block; width: 3px; height: 18px; background: var(--bg-3); }
 .ht-five i:nth-child(5) { position: absolute; left: -4px; right: -4px; top: 7px; width: auto; height: 3px; transform: rotate(-22deg); }
 .ht-five i.is-cut { background: var(--gold); }
+.ht-five i[hidden] { display: none; }
 /* A done entry: the Hunts list's picked row (lifted, a gold bar at its left); the count turns gold. */
 .ht-entry.is-done { background: var(--fill-3); box-shadow: inset 4px 0 0 var(--gold); padding-left: 10px; }
 .ht-entry.is-done .ht-count b { color: var(--gold-2); }
@@ -1654,7 +1655,7 @@
   .ht-voice { font-size: var(--t-micro); }
   .ht-row { grid-template-columns: minmax(0, 1fr) 44px 88px auto; column-gap: 6px; }
   .ht-take { padding: 0 10px; }
-  .ht-tools .hh-tool, .ht-keep { min-height: 36px; }
+  .ht-acts .hh-tool, .ht-keep { min-height: 36px; }
   .ht-pick { padding-bottom: 4px; }
 }
 /* ── A monster's page (src/shell/windows/monster.js): a page of the encyclopedia, not a card grid. The creature on its ground

@@ -32,7 +32,7 @@
 //   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before;
 //         an empty tile opens it on what its group holds, whatever was used last; and the window keeps Loadouts' size, empty, picked or full of tests
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
+// ci-step: in-page-71 | Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/loadouts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hunt-prep/loadouts.js src/shell/windows/hunt-prep/loadout-bar.js src/shell/windows/hunt-prep/grid.js src/shell/windows/hunt-prep/setups.js

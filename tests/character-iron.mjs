@@ -24,7 +24,7 @@
 //         opening it; a bad or unchanged name sends nothing; one press sends ONE hr_hero_rename at the price shown; the new name is the
 //         envelope's; in a hunt the panel says when and has no field; the panel stands whole in the window at every size
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Character under the new interface - every tab fits, the server's numbers, one ask a press
+// ci-step: in-page-72 | Character under the new interface - every tab fits, the server's numbers, one ask a press
 // ci-run: node tests/character-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/iron-titles.js src/shell/windows/character/titles.js src/shell/windows/character/index.js src/styles/iron-character.css

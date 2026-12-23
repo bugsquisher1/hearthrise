@@ -16,8 +16,9 @@ do $pre$
 declare v_md5 text;
 begin
   -- the body restated is 1645's, or this file's own: another file's change is never overwritten blind
+  -- ...or 1693-tool-fittings.sql's (this file's plus its fittings): a retry restates this file's, and 1693's retry splices again
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = 'public.hr_trade_jobs_view(uuid,integer)'::regprocedure;
-  if v_md5 is null or v_md5 not in ('4c8e13b9013dce390dd70c410a8c066f', '87bb6788ae11d32b586400e93a0b839c') then
+  if v_md5 is null or v_md5 not in ('4c8e13b9013dce390dd70c410a8c066f', '87bb6788ae11d32b586400e93a0b839c', 'b0f4f0b96d277803ad1f90c541a04acb') then
     raise exception 'WORK-SWITCH: hr_trade_jobs_view is not the body this file restates (md5 %)', v_md5; end if;
 end $pre$;
 

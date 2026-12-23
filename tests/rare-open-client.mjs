@@ -75,6 +75,7 @@ async function pure(base) {
   const gold = W.pieceNewsOf(hero({ pieces: [shut(4, 'signature')] }), () => false, 'Sella', NOW)[0];
   is('RC-2 a sealed Signature is one too', gold && [gold.cue, gold.find && gold.find.name], ['find', 'Signature Seal']);
   is('RC-2 an opened find\'s alert has', !!helm && /Bronze Helm/.test(helm.text) && helm.item === 'bronze_helm', true);
+  is('RC-2 ...and an opened Rare is a plain line too', helm && [helm.cue || null, helm.find || null], [null, null]);
   const late = W.pieceNewsOf(hero({}, { hunt: { session_id: SID, hunt_id: 'mill_cellar', ended: true }, hunt_settle: { found: [{ id: ID(3), rarity: 'rare', at_ms: NOW, unopened: true }] } }), () => false, 'Sella', NOW);
   is('RC-2 the settle\'s own find is told', late.map((a) => a.text), ['Rare Seal for Sella']);
 

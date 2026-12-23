@@ -26,7 +26,7 @@
 //   LO-11 another player's hero keeps its look in the Party list after it leaves the hunt (T128)
 //   LO-9  Tamsin's Tally: her presses are the new interface's, each task and its ground take one line, a task of five has five marks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
+// ci-step: in-page-73 | The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
 // ci-run: node tests/leftovers-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hearth-iron.js src/shell/windows/hearth.js src/shell/windows/town-iron/firebox.js src/shell/hero-face.js src/shell/windows/shop-iron.js src/styles/iron-town.css src/shell/windows/faction-join.js src/shell/windows/faction-join-iron.js
@@ -322,17 +322,18 @@ async function fireLooks(open, shot, fails) {
 }
 
 async function hearthLooks(open, shot, fails) {
-  for (const [viewport, out] of [[LAPTOP, ''], [SIZES[0], ''], [SIZES[1], ''], [SIZES[0], ' in a hunt']]) {
-    const at = ' at ' + viewport.width + 'x' + viewport.height + out, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: out ? hunting(hearth()) : hearth(), shippedFonts: true });
+  /* Polish needs a row more than English: the lowest screen in a hunt fits it only by the panel's own steps */
+  for (const [viewport, out, lang] of [[LAPTOP, ''], [SIZES[0], ''], [SIZES[1], ''], [SIZES[0], ' in a hunt'], [SIZES[0], ' in a hunt', 'pl-PL']]) {
+    const at = ' at ' + viewport.width + 'x' + viewport.height + out + (lang ? ' in Polish' : ''), { ctx, page, errors, up } = await open({ viewport, before: lang ? async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } : iron, mutateEnv: out ? hunting(hearth()) : hearth(), shippedFonts: true });
     if (!up || !(await show(page, 'hearth'))) fails.push('LO-1 the Hearth did not open' + at);
     else {
       await page.mouse.move(5, 300);
       await page.waitForTimeout(900);
       const r = await page.evaluate(LOOK, [w('hearth'), '.ti-rem, .ti-mark']);
-      await shot(page, 'leftovers-hearth-' + viewport.width + 'x' + viewport.height + (out ? '-hunt' : ''));
+      await shot(page, 'leftovers-hearth-' + viewport.width + 'x' + viewport.height + (out ? '-hunt' : '') + (lang ? '-pl' : ''));
       /* every row is in view, the last of them the Hearthrise's date (town review T51) */
       const said = await words(page, w('hearth') + '.ti-pan');
-      if (r.scrolls > 1 || !/Hearthrise Next XP Bonus \+22% Fuel Required 1,240 Next Hearthrise \S+/i.test(said)) fails.push('LO-1 the panel' + at + ' is cut short: ' + JSON.stringify([r.scrolls, said]));
+      if (r.scrolls > 1 || !(lang || /Hearthrise Next XP Bonus \+22% Fuel Required 1,240 Next Hearthrise \S+/i.test(said))) fails.push('LO-1 the panel' + at + ' is cut short: ' + JSON.stringify([r.scrolls, said]));
       if (r.colors < 40 || r.signs !== 7 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar !== (viewport === LAPTOP)) fails.push('LO-1 the Hearth' + at + ' reads ' + JSON.stringify(r));
     }
     if (errors.length) fails.push('LO-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));

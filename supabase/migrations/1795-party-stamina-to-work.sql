@@ -29,7 +29,8 @@ declare v_md5 text;
 begin
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_hunt_resume(uuid,integer,uuid,text,bigint)');
   if to_regprocedure('public.hr_hunt_after_trade_start(uuid)') is null then raise exception 'PRECONDITION: apply 1575-stamina-to-work.sql first'; end if;
-  if v_md5 is null or v_md5 not in ('098ed47e9ac02704b5047d3ed73218d7', '6c848aa7f5ab67c8f8c3119ffe2bc096') then
+  -- ...or 1801-world-boss-after.sql's (this file's plus its event end): a retry restates this file's, and 1801's retry splices again
+  if v_md5 is null or v_md5 not in ('098ed47e9ac02704b5047d3ed73218d7', '6c848aa7f5ab67c8f8c3119ffe2bc096', '316a8516d600ed102251b9b1969f5312') then
     raise exception 'PIN: hr_hunt_resume is neither 1575''s image nor this file''s (md5 %): another file moved it; re-derive §1', v_md5; end if;
 end $mig$;
 

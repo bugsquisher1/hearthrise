@@ -28,7 +28,7 @@
 //   TI-10 at 1366×641, a laptop's page under its browser's bars, the window takes the room down to the World's foot before a result scrolls away
 //   The figures themselves are tests/training-forecast.mjs (against the engine).
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Training under the new interface - the press in view, the limits sent as shown, items ask first
+// ci-step: in-page-70 | Training under the new interface - the press in view, the limits sent as shown, items ask first
 // ci-run: node tests/training-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/training-iron.mjs --mutate
 // mutant-anchors: src/shell/widgets/hunt-topbar.js src/shell/widgets/iron-feed.js src/shell/windows/training-iron.js src/shell/windows/training-iron/plan.js src/shell/windows/training-iron/results.js src/shell/windows/training-iron/items.js src/shell/windows/training.js src/styles/iron-training.css src/styles/iron-hud.css

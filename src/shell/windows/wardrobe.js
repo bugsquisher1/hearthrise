@@ -188,8 +188,12 @@ export function patchWardrobe(root, ctx, sc, repaint) {
   text(root.querySelector('.hw-wd-crowns'), open ? t('shop.wd_balance', { balance: whole(c.balance) }) + (f.keep.why ? ' · ' + f.keep.why : '') : '');
 }
 
+/* what a look put on or taken off answers; the new drawing (shop-iron/wardrobe.js) names the look */
+/** @type {{on: (f: {label: string}) => string, off: (f: {label: string}) => string}} */
+const SAVED = { on: () => t('shop.wd_saved'), off: () => t('shop.wd_saved') };
+
 /** One gesture on the tab; true when it was the tab's. */
-export function actWardrobe(ctx, sc, action, ev, el, repaint) {
+export function actWardrobe(ctx, sc, action, ev, el, repaint, said = SAVED) {
   const cs = ctx.character;
   /* a press on Equip or Keep while it is off says its why on the Shop's line (say-why); nothing is sent */
   if (ev.type === 'pointerdown') {
@@ -202,11 +206,11 @@ export function actWardrobe(ctx, sc, action, ev, el, repaint) {
   const list = wardrobeOf(cs);
   const f = list.find((x) => x.id === pickOf(sc, list, outfitOf(cs)));
   if (action === 'wd-equip') {
-    if (f && f.canEquip) runIntent(sc, repaint, () => cs.saveOutfit(f.id), t('shop.wd_saving'), () => t('shop.wd_saved'), cs);
+    if (f && f.canEquip) runIntent(sc, repaint, () => cs.saveOutfit(f.id), t('shop.wd_saving'), () => said.on(f), cs);
     return true;
   }
   if (action === 'wd-off') {
-    if (f && f.canTakeOff) runIntent(sc, repaint, () => cs.saveOutfit(null), t('shop.wd_saving'), () => t('shop.wd_saved'), cs);
+    if (f && f.canTakeOff) runIntent(sc, repaint, () => cs.saveOutfit(null), t('shop.wd_saving'), () => said.off(f), cs);
     return true;
   }
   if (action === 'wd-keep') {

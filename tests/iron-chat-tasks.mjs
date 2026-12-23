@@ -111,10 +111,12 @@ async function check(M) {
   ok('IC-6', !/claim/i.test((M.listHtml().match(/<button[\s\S]*?<\/button>/g) || []).join('')), 'the list has a Claim press');
   /* IC-7 */
   const step = (id, o) => M.suggestionOf(Object.assign({ id, title: 'T', words: 'W', verb: 'V', icon: null, done: false, count: 1, gold: 12, cost: 0 }, o), 30);
-  ok('IC-7', ['choose', 'always', 'party'].every((id) => step(id) === null) && step('sell', { done: true }) === null, 'a left-out or finished step is drawn');
+  ok('IC-7', ['always', 'party'].every((id) => step(id) === null) && step('sell', { done: true }) === null, 'a left-out or finished step is drawn');
   ok('IC-7', step('sell').title === en.sell && step('ground', { name: 'The Sewer' }).words === 'The Sewer' && /30/.test(step('bless').words) && !/30/.test(step('bless', { cost: 500 }).words), 'a step does not read as the list says it');
   const per = [2, 1].map((n, i) => ({ slot: i, name: ['Brannoc', 'Tamsin'][i], step: { count: n } })), crew = step('equip', { per, count: 3, icon: 'bronze_helm' });
   ok('IC-7', crew.words.replace(/\u00a0/g, ' ') === 'Brannoc 2, Tamsin 1' && !/ · /.test(M.list.replace(/^\s*(\/\/|\/?\*).*$/gm, '')), 'the crew\'s upgrades read "' + crew.words + '", or a line of the list is strung with dots');
+  const tie = (slot, per) => step('choose', { place: { kind: 'bag', slot }, ...(per ? { per } : {}) }), both = tie('weapon', per);
+  ok('IC-7', tie('weapon').title === en.choose && tie('weapon').words === 'Weapon' && both.words.replace(/\u00a0/g, ' ') === 'Brannoc 2, Tamsin 1', 'a choice of gear reads ' + JSON.stringify([tie('weapon').title, tie('weapon').words, both.words]));
   const blessed = (name, price, held = false) => ({ read: (k) => (k === 'name' ? name : k === 'blessings' ? { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price, held }] } : null) });
   const ada = blessed('Ada', 0), joss = blessed('Joss', 0), nell = blessed('Nell', 900), done = blessed('Yeva', 0, true), row = (...crew) => M.blessRow(crew, ada, 30);
   ok('IC-7', !!row(ada, joss, nell, done) && row(ada, joss, nell, done).step.crew.length === 2 && /2/.test(row(ada, joss, nell, done).words) && row(ada, nell) === null, 'one press blesses ' + JSON.stringify(row(ada, joss, nell, done)));
@@ -145,6 +147,7 @@ const MUTANTS = [
   ['IC-6', 'a finished task only says Complete', { waitLabel: (t, h) => (h.done ? en.complete : '') }],
   ['IC-6', 'a Claim press', { listHtml: () => ironTasksHtml() + '<button type="button">Claim</button>' }],
   ['IC-7', 'the report\'s Recruit row doubles the list\'s', { suggestionOf: (s, f) => suggestionOf(Object.assign({}, s, { id: s.id === 'party' ? 'tower' : s.id }), f) }],
+  ['IC-7', 'a choice of gear is left out', { suggestionOf: (s, f) => (s.id === 'choose' ? { title: '', words: '' } : suggestionOf(s, f)) }],
   ['IC-7', 'a priced Blessing reads Free', { suggestionOf: (s, f) => suggestionOf(Object.assign({}, s, { cost: 0 }), f) }],
   ['IC-7', 'a reward\'s line is strung with dots', { list: LIST.replace("join(', ')", "join(' · ')") }],
   ['IC-7', 'the press blesses one hero', { blessRow: (c, v, f) => { const r = blessRow(c, v, f); return r && { ...r, step: { ...r.step, crew: r.step.crew.slice(0, 1) } }; } }],

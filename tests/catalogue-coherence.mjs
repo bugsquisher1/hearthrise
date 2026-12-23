@@ -843,8 +843,9 @@ async function mutate() {
   });
   /* (re-aimed by the bench cut: Fluxsalt's one use was a bench recipe, and both left; the Potato is eaten and nothing else spends it) */
   run('an item loses its only use', 'C2', () => {
-    const was = ITEMS.potato; ITEMS.potato = { ...was, heals: 0 };
-    return { restore: () => { ITEMS.potato = was; } };
+    /* (the Roast Wolf, eaten and nothing else: the Potato retired in 1609, a retired item is exempt from C2 and the plant bit nothing) */
+    const was = ITEMS.roast_wolf; ITEMS.roast_wolf = { ...was, heals: 0 };
+    return { restore: () => { ITEMS.roast_wolf = was; } };
   });
   run('a stale AWAITING_ROSTER row (the id left ITEMS)', 'C1', () => {
     const id = AWAITING_ROSTER[0]; const was = ITEMS[id];

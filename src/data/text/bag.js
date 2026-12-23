@@ -95,6 +95,8 @@ export const BAG_TEXT = Object.freeze({
   store_reading: 'Opening Storage…',
   /* a worn slot with a trade-off Equip upgrades leaves to the player (the doll's mark) */
   slot_choice: 'Gear choice waiting',
+  /* the press that opens those pieces (?ui=iron) */
+  choose_upgrade: 'Choose Upgrade',
   /* what a plain press moves, remembered (storePrefsOf `press`) */
   store_press: 'Press',
   store_press_one: 'Move one',

@@ -48,6 +48,7 @@ import { TEMPER_KITS } from './temper.js';
 import { imbuePartUses } from './imbue-rules.js';
 /* THE TRADE DOOR (lane/k1-job-slice, 2026-11-26): a job recipe's face is made by its trade (hr_trade_job_start), its inputs spent by it */
 import { jobFaces, IMBUE_JOBS, TRADES, toolItemOf } from './trades.js';
+import { BENCH_GOODS } from './bench-goods.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, CALLED_GROUNDS } from './hunt-grounds.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
 import { BOSS_CALLS } from './boss-calls.js';
@@ -124,23 +125,23 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   'cistern_venom_gland', 'knotted_tails',
   /* Mosslight Glade's five (lane c-ground-16-31), the same promise; and Rook's Whistle, the glade's rare, a
      collector's piece like the Alpha Fang and the Crown Shard until the roster gives the rares a job. */
-  'crow_quill', 'snare_wire', 'sluice_crust', 'rooks_moss_charm', 'rooks_whistle',
+  'sluice_crust', 'rooks_moss_charm', 'rooks_whistle',
   /* The Cellar's and the Warrens' imbuement items (loot bands phase C, the same promise), and the two boss Trophies: collector's
      pieces until the Trophy Room wall hangs boss trophies (it hangs Bestiary mounts only today). */
-  'giant_rat_hide', 'hive_wasp_stinger', 'glowing_copper_fleck', 'skulkers_shiv', 'dented_copper_pot', 'foremans_lash', 'coppercaps_tallow',
+  'giant_rat_hide', 'hive_wasp_stinger', 'glowing_copper_fleck', 'skulkers_shiv', 'foremans_lash', 'coppercaps_tallow',
   'rat_kings_crown', 'coppercaps_cauldron', 'mossbacks_claw',
   /* Wickstead's four (lane b-greenhaven-6), the same promise. */
   'granary_whisker', 'loft_web', 'torn_company_badge',
   /* the boar and the bear (lane b-unsourced-items): their imbuement items */
   'orchard_boar_tusk', 'brook_bear_tooth',
   /* the Slake's four and Hask's Ford's four (lane/b-slake-and-ford), the same promise: a Material that only sells until linings are built */
-  'green_rivet', 'barge_nail', 'mudlark_hook', 'color_cord', 'pike_band', 'ford_weed', 'ledger_leaf', 'toll_token',
+  'green_rivet', 'mudlark_hook', 'color_cord', 'pike_band', 'ford_weed', 'ledger_leaf', 'toll_token',
   /* the Muster Barrows' four (lane/b-muster-barrows), the Pyre Field's five (lane/b-pyre-field) and Krell's Hold's five (lane/b-krells-hold-pack), the same promise */
   'coffin_nail', 'urn_shard', 'sergeant_spur', 'hasks_coin',
-  'pike_ferrule', 'rake_tine', 'kennel_tag', 'shroud_pin', 'warrant_seal',
+  'kennel_tag', 'shroud_pin', 'warrant_seal',
   'farmhands_tag', 'lookouts_whistle', 'barrow_nail', 'priests_cord', 'gatekeepers_chain',
   /* Bellstone Cut's five (the designer, 2026-12-13), the same promise */
-  'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally',
+  'deserters_buckle', 'jackdaw_hoard', 'pit_silt', 'brills_tally',
   /* Hobb's Fell's five (the designer, 2026-12-14), the same promise */
   'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
   /* the Saltings' five (the designer, 2026-12-14), the same promise */
@@ -155,7 +156,7 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   /* the Charwood's five (the designer, 2026-12-15), the same promise */
   'soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal',
   /* the Icehouse's five (the designer, 2026-12-15), the same promise */
-  'ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key',
+  'sleet_ball', 'pikemans_tabard', 'coldwell_key',
   /* the Ash Gardens' five (the designer, 2026-12-15), the same promise */
   'briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
@@ -498,6 +499,8 @@ export function itemUses() {
   for (const j of jobFaces({ tools: true })) for (const id of j.inputs) push(m, id, j.trade + ' job input');
   /* a trade's tool (09-crafting 4.19): a start of that trade takes a made one when the last is worn out (1522-work-tools.sql) */
   for (const t of Object.keys(TRADES)) push(m, toolItemOf(t), 'worn out by ' + t);
+  /* a workstation's tier takes goods besides gold (src/data/bench-goods.js; hr_bench_buy, 1676-bench-goods.sql) */
+  for (const id of BENCH_GOODS) push(m, id, 'pays for a workstation tier');
   for (const j of IMBUE_JOBS) push(m, j.face, 'imbued onto a worn piece');
   addSet(m, seedIds(), 'planted');
   addSet(m, HEARTHFIND_ITEMS, 'a Hearthfind set piece');

@@ -65,7 +65,7 @@ export const HUNTING_TEXT = Object.freeze({
   same_ground_bar_and_limits: 'Same ground, bar and limits',
   hunt_again_off_a_hunt_is_already: 'A hunt is already running.',
   hunt_again_off: '{why}',
-  kills: '{kills} kills',
+  kills: { one: '{kills} kill', other: '{kills} kills' },
   setting_out: 'Setting out…',
   gathering_the_party_for: 'Gathering the party for {hunt}…',
   no_carried: 'no {item} carried',

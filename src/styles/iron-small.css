@@ -32,6 +32,8 @@
 :root[data-ui="iron"] .sm-mark > :checked ~ span { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .sm-mark > :focus-visible + i { outline: 2px solid var(--k-btn-sel); outline-offset: 3px; }
 :root[data-ui="iron"] .sm-mark:has(> :disabled) { cursor: default; color: var(--k-count); }
+:root[data-ui="iron"] .sm-mark > :disabled ~ span { color: var(--k-count); }
+:root[data-ui="iron"] .sm-mark > :disabled + i { filter: grayscale(1) brightness(.7); }
 
 /* the foot: what the window says on the left, its presses on the right; the line has its room whether it speaks or not */
 :root[data-ui="iron"] .sm-foot { flex: none; display: flex; align-items: center; gap: 8px; min-height: 36px; margin-top: 8px; }

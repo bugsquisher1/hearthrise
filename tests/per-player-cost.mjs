@@ -110,9 +110,9 @@ import { playedBar, PLAYED_OPTIONS } from '../tools/balance-sim/played.mjs';
 const { ROOT, loadEdge, pinDice, character, one, q, makeExec, groundsOf } = HARNESS;
 const BASELINE = join(ROOT, 'tests', 'per-player-cost.baseline.json');
 const argv = process.argv.slice(2);
-const WINDOWS = 12;          // closed door: steady world-tick windows (36 minutes of hunt; the town's, 20 at 100 s)
+const WINDOWS = 12;          // closed door: steady world-tick windows (20 minutes of hunt at 100 s)
 const WINDOW_MS = 100000;
-const CLOSED_MS = 180000;       // a closed hunt's: hr_tick_config.flush_seconds x fold_windows (1619-hunt-save-every-3-min.sql)
+const CLOSED_MS = 100000;       // a closed hunt's: hr_tick_config.flush_seconds x fold_windows, and the fire that finds it
 const POLLS = 24;            // watched door: landed settles 16 s apart (6.4 minutes of hunt)
 const POLL_MS = 16000;       // src/session/config.js's viewed-hunt poll (tools/beta-load.mjs C.huntPollMs)
 const EARLY = [3, 5];        // 0.6 early asks a poll (tools/beta-load.mjs C.earlyAsksPerPoll), spread evenly
@@ -154,7 +154,7 @@ export function tripsPin(src) {
 async function armCron(db) {
   await db.exec(SHIM_CRYPTO + SHIM_VAULT + SHIM_NET);
   await db.query(`update public.hr_tick_config set enabled = true, flush_seconds = 90, cadence_seconds = 10, batch_limit = 200,
-                    lease_ms = 30000, shards = 1, fold_windows = 2, catchup_windows = 2, hunt_body_max = 4, hunt_bodies_max = 32,
+                    lease_ms = 30000, shards = 1, fold_windows = 1, catchup_windows = 1, hunt_body_max = 4, hunt_bodies_max = 32,
                     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
   await db.query('delete from net.http_request_queue');   // SHIM_NET: a queue table, no network
 }

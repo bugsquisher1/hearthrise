@@ -367,6 +367,11 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-22 (systems audit items 1, 4, 5, 8), RULES MEANT TO MOVE IT: muster-steps-4 only (kills 188 as pinned at settle 4), the
    four off the scale held whole. On the scale a critical hit, a weakness and a bane weapon each count under their own cap instead of sharing the
    gear's one, and the ranger's arrows add their tier's steps (src/core/hunt/amount.js strikeSteps, AMOUNT.ammoSteps). */
+/* RE-PINNED 2026-12-23 (the decision audit, the owner's "Yes, both"), DEFAULTS MEANT TO MOVE THEM: all five from settle 1 (kills warrens-4
+   254 -> 281, glade-4 537 -> 594, glade-1-kite 148 -> 151, sewer-2 111 -> 114, muster-steps-4 187 -> 195). Cause: a hero nobody set stands
+   Defensive as the tank and Offensive as anyone else (1621), and the Mage's two 70% mana gates are out (1620; src/data/rule-subjects.js).
+   Proved on this tree with those two put back: every world, timeline and tally held at all 60 settles. Warrens-4's and glade-4's run totals
+   alone still moved there: the fixture's bill now lists its buys by name (play-ground.mjs byName). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

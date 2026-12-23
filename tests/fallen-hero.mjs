@@ -8,7 +8,7 @@
 // ci-step: client-guards | A fallen hero - who killed it, what it does now, one press back to its party
 // ci-run: node tests/fallen-hero.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/fallen-hero.mjs --mutate
-// mutant-anchors: src/shell/fallen.js src/session/party-home.js src/shell/alerts.js src/shell/widgets/party-panel.js
+// mutant-anchors: src/shell/fallen.js src/session/party-home.js src/shell/alerts.js src/shell/widgets/party-panel.js src/shell/death-popup.js
 // mutant-writes-tree: no — mutants plant into a temp copy of src/
 //
 //   FH-WORDS  the line is one headline (who, to what, where) and where the hero is now; the panel adds the food the bar is out of
@@ -20,6 +20,8 @@
 //             the party home, only the seat; a refusal stops it
 //   FH-ALERT  off screen the death is one line with Rejoin party; on screen it is System chat's alone
 //   FH-SEAT   a dead friend's seat names its killer off the hunt report; a run's fall never does
+//   FH-CARD   under ?ui=iron the card of a fallen party hero stands while the party hunts on, and closes once their hunt is over: its report
+//             tells the death, and that hero's own screen still does (review 2026-12-23: "Defeated, No death to show." stood in town and the report never opened)
 // The server's half, the browser closed: tests/party-flow.mjs PF-FALLEN.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -34,7 +36,7 @@ const T = (m) => new Date(Date.UTC(2026, 11, 19, 20, m)).toISOString();
 
 async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href);
-  return { F: await u('src/shell/fallen.js'), PH: await u('src/session/party-home.js'), AL: await u('src/shell/alerts.js'), PP: await u('src/shell/widgets/party-panel.js') };
+  return { F: await u('src/shell/fallen.js'), PH: await u('src/session/party-home.js'), AL: await u('src/shell/alerts.js'), PP: await u('src/shell/widgets/party-panel.js'), DP: await u('src/shell/death-popup.js') };
 }
 
 /* One hero's sections as the server sends them. */
@@ -140,6 +142,19 @@ const RULES = {
     }
     return true;
   },
+  'FH-CARD': async (M) => {
+    const w = world({ seat: true }), open = new Set(), subs = [], told = [];
+    w.alma.subscribe = (fn) => { subs.push(fn); return () => {}; };
+    const wm = { isOpen: (id) => open.has(id), comesBack: () => false, open: (id) => { open.add(id); told.forEach((f) => f()); }, close: (id) => { open.delete(id); told.forEach((f) => f()); }, subscribe: (f) => { told.push(f); return () => {}; } };
+    const doc = { documentElement: { getAttribute: (k) => (k === 'data-ui' ? 'iron' : null) } };
+    const off = M.DP.followDeaths({ character: w.alma, account: w.account, wm, doc, alerts: { list: () => [] }, peers: () => [w.alma, w.tyler] });
+    const say = () => subs.forEach((f) => f());
+    const at = [open.has('death')]; say(); at.push(open.has('death'));
+    w.alma.sections.hunt = hunt(9, { ended: 8, why: 'left' }); w.alma.sections.party = party(0, [seat(0, 'Alma', false), seat(1, 'Tyler', false, 'died')]); w.tyler.sections.party = party(1, w.alma.sections.party.members);
+    say(); at.push(open.has('death'), M.DP.deathSeen(w.tyler, sid(1))); say(); at.push(open.has('death'));
+    off();
+    return at.join() === 'true,true,false,false,false' || 'the card stands ' + at.join();
+  },
   'FH-SEAT': async (M) => {
     const w = world(), falls = [{ at: 60, from: 5, to: 0, pm: 0, monster: 'sump_slime', name: 'Piet' }];
     w.alma.sections.hunt = hunt(9, { tally: { report: { v: 1, falls } } });
@@ -152,6 +167,7 @@ const RULES = {
 };
 
 const MUTANTS = [
+  ['FH-CARD', 'src/shell/death-popup.js', "if (showing && !d && showing.cs !== cs", 'if (false'],
   ['FH-WORDS', 'src/shell/fallen.js', "monster ? t('death.title_by'", "false ? t('death.title_by'"],
   ['FH-LIST', 'src/shell/fallen.js', '!(k.huntFromMs <= row.atMs)', 'false'],
   ['FH-LIST', 'src/shell/fallen.js', "h.ended && h.sessionId === row.session && ", ''],

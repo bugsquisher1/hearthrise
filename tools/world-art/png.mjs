@@ -4,11 +4,13 @@
 // decodePNG accepts what PixelLab and every paint tool emit: 8-bit grey, grey+alpha,
 // RGB, RGBA and indexed colour (1/2/4/8-bit, with tRNS), plus 16-bit channels
 // (truncated to 8). Interlaced files are refused by name rather than misread.
-// encodePNG writes 8-bit RGBA with a per-row filter choice. encodeSheetPNG, for the shipped world sheets, writes indexed
-// colour when the image has 256 colours or fewer (every sheet does: the world palette holds 33-57 per sheet, alpha only
-// 0 or 255). Same pixels, 55% fewer bytes (beta cost 2026-11-01: the town's six went 2,576 -> 1,172 KB). Compressed bytes
-// depend on the zlib build, so the sheets' drift checks compare PIXELS (pixelHash), never file bytes; the tools that pin
-// their own small files by bytes (make-ui-steel-art, make-hud-bar-art, rune-icons) stay on encodePNG.
+// encodeSheetPNG, for the shipped world sheets, writes indexed colour when the image has 256 colours or fewer (every sheet
+// does: the world palette holds 33-57 per sheet, alpha only 0 or 255). Same pixels, 55% fewer bytes (beta cost 2026-11-01:
+// the town's six went 2,576 -> 1,172 KB). encodePNG, for every other picture, writes whichever is smaller, indexed colour or
+// 8-bit RGBA with a per-row filter choice (SITE-7 2026-12-23: 1,790 icons went 1,497 -> 707 KB). Compressed bytes depend on
+// the zlib build, so the sheets' drift checks compare PIXELS (pixelHash), never file bytes; the tools that pin their own
+// small files by bytes (make-ui-steel-art, make-hud-bar-art, rune-icons and more) use encodePNG, so a change to its bytes
+// re-saves every file it wrote.
 import { inflateSync, deflateSync, constants as zlib } from 'node:zlib';
 import { createHash } from 'node:crypto';
 
@@ -139,10 +141,18 @@ function encodeIndexed(w, h, { colours, indices }) {
 /** A world sheet's bytes: indexed colour, or RGBA past 256 colours (no sheet can lose a colour to a palette). */
 export function encodeSheetPNG(img) {
   const palette = paletteOf(img);
-  return palette ? encodeIndexed(img.width, img.height, palette) : encodePNG(img);
+  return palette ? encodeIndexed(img.width, img.height, palette) : encodeRGBA(img);
 }
 
+/** Any other picture's bytes: the smaller of indexed colour and RGBA. */
 export function encodePNG(img) {
+  const rgba = encodeRGBA(img), palette = paletteOf(img);
+  if (!palette) return rgba;
+  const indexed = encodeIndexed(img.width, img.height, palette);
+  return indexed.length < rgba.length ? indexed : rgba;
+}
+
+function encodeRGBA(img) {
   const { width: w, height: h, data } = img;
   const stride = w * 4;
   const raw = Buffer.alloc((stride + 1) * h);

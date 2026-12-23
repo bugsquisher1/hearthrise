@@ -150,7 +150,8 @@ export function roleSpellRow(id) {
                        takePm    the share of a landed blow's roll that reaches the reference target after its armor chain (MEASURED)
                        dps       [Level, damage a hunted second a head] of the reference company (MEASURED on the real engine), read
                                  straight between rows, held past the ends; divided by fightShare it is the company's damage a FIGHTING
-                                 second (04 section 8: the reference fight share)
+                                 second (04 section 8: the reference fight share). The default bar and styles fight harder since 2026-12-22
+                                 (rule-subjects.js); the owner kept this health, so a hero on them levels faster (12-targets section 40)
                        fightShare  the share of the reference company's hunted time spent fighting (04 section 8's starting 0.6) */
 export const MONSTER_FORMULA = Object.freeze({
   encounterPerHero: 2,

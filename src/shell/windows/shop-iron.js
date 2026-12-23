@@ -54,7 +54,8 @@ function heldKey(root) {
 /** Draw the Shop into its root. `st` is ./shop.js's read; `sought`: the shelf a press elsewhere asked this tab for ('all': every one). */
 export function patchIron(root, ctx, st, sought) {
   const sc = st.sc, view = viewOf(sc), held = heldKey(root);
-  if (!root.querySelector('.sp-awning')) build(root);
+  /* opened afresh: the counter serves the hero on screen, not the one picked the last time (town review, 2026-12-23) */
+  if (!root.querySelector('.sp-awning')) { build(root); view.who = null; if (sc.wd) sc.wd.pick = null; }
   if (sought) view.cat = sought;
   attr(root, 'data-tab', sc.tab);
   for (const b of root.querySelectorAll('.sp-sign')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));

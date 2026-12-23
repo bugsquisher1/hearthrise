@@ -98,12 +98,16 @@ const masksFor = (doc, sprite, again) => {
   outfitMasks(doc, new URL(import.meta.url).searchParams.get('v') || '', [sprite]).then((m) => { MASKS = m; again(); }, () => { /* the look stays as it was drawn */ });
 };
 
+/* the room behind them, drawn again only when it stands at another height */
+function hangRoom(stage, ctx) {
+  const wall = stage.querySelector('.sp-room'), h = Math.round(stage.clientHeight / 2) || 158;
+  if (wall.getAttribute('data-h') !== String(h)) { drawFor(ctx.doc); wall.replaceChildren(fittingRoom(h)); attr(wall, 'data-h', String(h)); }
+}
 function patchRoom(stage, ctx, r, f, dir, priced, again) {
   cls(stage, 'is-priced', priced);
   const fresh = markup(stage, '<span class="sp-room"></span><canvas class="sp-me" width="64" height="64" role="img" aria-label="' + esc(t('shop.wd_preview')) + '"></canvas>'
     + '<span class="sp-glass" aria-hidden="true"><canvas class="sp-back" width="64" height="64"></canvas></span>' + IK.btn(t('shop.wd_turn'), { act: 'wd-turn', cls: 'sp-turn' }));
-  const wall = stage.querySelector('.sp-room'), h = Math.round(stage.clientHeight / 2) || 158;
-  if (wall.getAttribute('data-h') !== String(h)) { drawFor(ctx.doc); wall.replaceChildren(fittingRoom(h)); attr(wall, 'data-h', String(h)); }
+  hangRoom(stage, ctx);
   const parts = OUTFIT_ROWS[f.id].regions, dyes = r.o && fits(f) && parts.length ? dyesOf(lookColors(f.sprite, r.o.base), ctx.doc) : [];
   if (dyes.some(Boolean)) masksFor(ctx.doc, f.sprite, again);
   const now = STANDS.get(stage) || { frame: 0 }, at = TURN.indexOf(dir);
@@ -120,7 +124,7 @@ function patchRoom(stage, ctx, r, f, dir, priced, again) {
 function panHtml(ctx, r, f) {
   const own = r.cs && roleOf(r.cs), worn = r.o && r.o.worn && r.o.worn !== f.id ? outfitOfLook(r.o.worn) : own ? ROLE_OUTFIT[own.id] : null, had = worn ? OUTFIT_ROWS[worn] : null;
   const owned = !!r.o && r.o.owned.has(f.id), heroes = heroesOf(ctx);
-  return (heroes.length > 1 ? whoHtml(heroes, r.cs.slot) : '') + '<header class="sp-look-h"><h3 class="sp-nm">' + esc(f.label) + '</h3><p class="sp-ty">' + esc(t('shop.wd_cosmetic')) + '</p></header>'
+  return (heroes.length > 1 ? whoHtml(heroes, r.cs.slot, 'is-under') : '') + '<header class="sp-look-h"><h3 class="sp-nm">' + esc(f.label) + '</h3><p class="sp-ty">' + esc(t('shop.wd_cosmetic')) + '</p></header>'
     + (fits(f) ? IK.row(t('character.weapon'), everyWeapon(f.id) ? t('annex.every_weapon') : swing(f.id)) : IK.row(t('character.weapon'), f.why, { tone: 'loss' }))
     + (OUTFIT_ROWS[f.id].regions.length ? IK.row(t('annex.dyeable'), dyed(f.id), { cls: 'is-hint', attrs: { 'data-hs-act': 'wd-dyes', 'data-look': f.id } }) : IK.row(t('annex.dyeable'), dyed(f.id)))
     + (!r.o ? '' : f.kept ? IK.row(t('character.available'), t('shop.wd_kept_line'), { tone: 'gain' }) : IK.row(t('character.available'), t(owned ? 'annex.premium_on' : 'shop.wd_needs_premium'), { tone: owned ? '' : 'loss' }))
@@ -152,6 +156,14 @@ export function patchFitting(left, counter, ctx, sc, view, again) {
   markup(counter.querySelector('.sp-pan'), panHtml(ctx, r, f));
   markup(counter.querySelector('.sp-foot'), footHtml(r, sc, f));
   paintFaces(counter, ctx);
+  fit(counter);
+  hangRoom(counter.querySelector('.sp-stage'), ctx);
+}
+/* EVERY FACT IS IN VIEW: a hunt's window is lower than the town's, so the fitting room is drawn at two times (src/styles/iron-shop.css [data-low]), then not at
+   all: the look still stands on its shelf */
+function fit(counter) {
+  const pan = counter.querySelector('.sp-pan');
+  for (const low of ['0', '1', '2']) { attr(counter, 'data-low', low); if (pan.scrollHeight <= pan.clientHeight + 1) return; }
 }
 
 function dyeTip(id) {
@@ -163,6 +175,9 @@ function lookTip(f, r) {
     + (f.keep.shown ? IK.row(t('annex.price_keep'), t('annex.crowns_n', { n: whole(f.offer.crowns) })) : ''),
   IK.row(t('character.available'), f.kept ? t('shop.wd_kept_line') : t(has ? 'annex.premium_on' : 'shop.wd_needs_premium'), { tone: f.kept || has ? '' : 'loss' }));
 }
+
+/* what a press did, said of the look it did it to */
+const SAID = Object.freeze({ on: (f) => t('annex.look_on', { look: f.label }), off: (f) => t('annex.look_off', { look: f.label }) });
 
 /** One gesture on the tab; true when it was the tab's. */
 export function actFitting(ctx, sc, view, action, ev, el, repaint) {
@@ -192,5 +207,5 @@ export function actFitting(ctx, sc, view, action, ev, el, repaint) {
       return actWardrobe({ ...ctx, character: r.cs }, sc, 'wd-keep', ev, el, repaint);
     }
   }
-  return actWardrobe({ ...ctx, character: heroOf(ctx, view) }, sc, action, ev, el, repaint);
+  return actWardrobe({ ...ctx, character: heroOf(ctx, view) }, sc, action, ev, el, repaint, SAID);
 }

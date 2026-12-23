@@ -126,7 +126,7 @@ export const TALENTS = {
   'Thrifty Mending': 'Remédio Econômico',
   'Mana Refund #% when healing low-Health allies': 'Reembolso de mana #% ao curar aliados com pouca vida',
   'Lingering Mending': 'Remédio Duradouro',
-  '#% of the heal again over #s': '#% da cura de novo ao longo de # s',
+  'Heals another #% of the amount over #s': 'Cura mais #% do valor ao longo de # s',
   'Reaching Mending': 'Remédio Distante',
   'Range +# tiles': '+# casas de alcance',
   'Spare Water': 'Água de Sobra',

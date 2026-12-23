@@ -126,7 +126,7 @@ export const TALENTS = {
   'Thrifty Mending': 'Oszczędna Kuracja',
   'Mana Refund #% when healing low-Health allies': 'Zwrot many #% przy leczeniu sojuszników z niskim zdrowiem',
   'Lingering Mending': 'Trwała Kuracja',
-  '#% of the heal again over #s': 'Jeszcze raz #% leczenia w ciągu # s',
+  'Heals another #% of the amount over #s': 'Dodatkowo leczy #% tej wartości w ciągu # s',
   'Reaching Mending': 'Daleka Kuracja',
   'Range +# tiles': 'Zasięg +# [pole|pola|pól]',
   'Spare Water': 'Zapas Wody',

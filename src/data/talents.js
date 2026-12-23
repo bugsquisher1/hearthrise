@@ -298,7 +298,7 @@ const RESTORATION_NODES = [
       opt('split_mending', 'Split Mending', '30% of the heal also lands on the next lowest-health ally', [mod('greater_mend', { alsoPm: 300, alsoPick: 'lowest' })], true)],
     way('Long Reach', 'Greater Mend range +1 tile', [mod('greater_mend', { range: 1 })]),
     [opt('thrifty_mending', 'Thrifty Mending', 'Mana Refund 50% when healing low-Health allies', [mod('greater_mend', { manaBackNearPm: 500 })], true),
-      opt('lingering_mending', 'Lingering Mending', '25% of the heal again over 4s', [mod('greater_mend', { hotMs: 4000, hotPm: 250 })]),
+      opt('lingering_mending', 'Lingering Mending', 'Heals another 25% of the amount over 4s', [mod('greater_mend', { hotMs: 4000, hotPm: 250 })]),
       opt('reaching_mending', 'Reaching Mending', 'Range +3 tiles', [mod('greater_mend', { range: 3 })])],
     way('Spare Water', 'Greater Mend −2 mana', [mod('greater_mend', { mana: -2 })])),
   ...road(R, 'circle_of_renewal', 'greater_mend.x1',

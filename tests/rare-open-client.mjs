@@ -116,7 +116,7 @@ async function pure(base) {
   is('RC-4 a second ring goes on the empty finger', G.verdictsOf([hero({}, { equipment: { weapon: 'bronze_sword', ring1: 'copper_ring' } })], piece(raw(1, 'copper_ring', 'ring1'))).get(0).row.slot, 'ring2');
   is('RC-4 the sheet keeps what it gives', G.sheetStats([['a', -1], ['b', 1], ['c', -1], ['d', 2]].map(([label, value]) => ({ label, value })), 3).map((s) => s.label), ['a', 'b', 'd']);
   const row = (label, text) => ({ label, text });
-  is('RC-4 a shared bonus is one row', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+1'), row('Magic accuracy', '+1'), row('Defense', '+2')]).map((x) => x.label), ['All Accuracy', 'Defense']);
+  is('RC-4 a shared bonus is one row', G.foldStyles([row('Melee Accuracy', '+1'), row('Ranged Accuracy', '+1'), row('Magic Accuracy', '+1'), row('Defense', '+2')]).map((x) => x.label), ['All Accuracy', 'Defense']);
   is('RC-4 different ones stay', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+2'), row('Magic accuracy', '+1')]).length, 3);
 
   const kept = hero({ pieces: [raw(1, 'bronze_helm', 'helmet', { stored: true }), raw(2, 'bronze_sword', 'weapon'), raw(3, 'bronze_helm', 'helmet')] });

@@ -373,6 +373,10 @@ const SEED = '-4611686018427387904';
    Defensive as the tank and Offensive as anyone else (1621), and the Mage's two 70% mana gates are out (1620; src/data/rule-subjects.js).
    Proved on this tree with those two put back: every world, timeline and tally held at all 60 settles. Warrens-4's and glade-4's run totals
    alone still moved there: the fixture's bill now lists its buys by name (play-ground.mjs byName). */
+/* RE-PINNED 2026-12-23 (where a ranged hero stands), A RULE MEANT TO MOVE THEM: warrens-4 from settle 1 (kills 281 as pinned), glade-4 from 1
+   (594 -> 592), sewer-2 from 5 (114 -> 116), muster-steps-4 from 1 (195 as pinned); glade-1-kite held at every settle. Cause: a healer picks a
+   spot it can heal the leader from, and no ranged hero walks through the ring to its spot (src/core/hunt/roles.js leaderInReach, rangedPos).
+   Proved: the set without the two (998bdc649e) holds every pin. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

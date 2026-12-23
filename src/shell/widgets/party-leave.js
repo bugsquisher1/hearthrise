@@ -31,6 +31,7 @@ import { runIntent } from '../intent-words.js';
 import { text, attr, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { runFallWords } from '../../hunt-view/summary-model.js';
+import { EVENT_OVER } from '../../session/world-boss-sections.js';
 
 const SUPPLIES = new Set(['heals_out', 'ammo_out', 'runes_out']);
 /** A seat's own end in words, by the server's end reason ("Left the hunt", "Died", "Out of stamina" ...), on its party's ground `hunt`: a
@@ -43,6 +44,7 @@ export function seatEndWords(why, hunt, by = null) {
   if (why === 'gold_out') return t('party.seat_gold');
   /* a full bag sends only that hero home (src/data/hunt-sessions.js ENDS_ALONE): the rest read why, under either rule */
   if (why === 'bag_full') return t('party.seat_bag');
+  if (why === EVENT_OVER) return t('summary.end_event');
   return SUPPLIES.has(why) ? t('party.seat_supplies') : t('party.seat_home');
 }
 

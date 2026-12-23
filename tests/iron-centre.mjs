@@ -193,6 +193,7 @@ async function popups({ fails, page, shot, shots, size, viewport, still }) {
 async function inHunt({ fails, open, shot, shots, runs, viewport }) {
   const { ctx, page, errors, up } = await open({ viewport, before: iron }), size = ' at ' + viewport.width, low = viewport.height <= 800, look = (id) => page.evaluate(HUD, id);
   const still = async (id) => { let a = null, was = ''; for (let i = 0; i < 20; i++) { await page.waitForTimeout(200); a = await look(id); const now = JSON.stringify(a); if (i && now === was) break; was = now; } return a; };
+  for (let i = 0; up && i < 40 && !(await look('hunts')).leave; i++) await page.waitForTimeout(200);   // the hunt's bar loads after the World stands
   if (!up || !(await look('hunts')).leave) { fails.push('IC-6 CONTROL: no hunt on screen' + size); await ctx.close(); return; }
   const before = await look('hunts');
   if (runs('IC-10')) await popups({ fails, page, shot, shots, size, viewport, still });

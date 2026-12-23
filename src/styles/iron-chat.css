@@ -13,6 +13,8 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="chat"] { padding: 0; border: 0; border-image: none; filter: none; overflow: visible; color: var(--k-value);
   background: color-mix(in srgb, var(--k-void) var(--chat-shade, 65%), transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--k-hair) 45%, transparent); }
 :root[data-ui="iron"] .hs-win[data-hs-win="chat"]:is(:hover, :focus-within) { background: color-mix(in srgb, var(--k-void) min(96%, calc(var(--chat-shade, 65%) + 14%)), transparent); }
+/* a hunt with no room beside the panels: it lies on the Analyzer's foot, whose words never read through it (hud.js homeAt) */
+:root[data-ui="iron"] .hs-win[data-hs-win="chat"].is-over { background: var(--k-void); }
 :root[data-ui="iron"] .hs-win[data-hs-win="chat"]::before, :root[data-ui="iron"] .hs-win[data-hs-win="chat"]::after,
 :root[data-ui="iron"] .hs-win[data-hs-win="chat"] > :not(.hs-win-body) { display: none; }
 :root[data-ui="iron"] .hs-win[data-hs-win="chat"] > .hs-win-body { position: static; display: flex; flex: 1; flex-direction: column; min-height: 0; margin: 0; padding: 0; overflow: visible; background: none; }

@@ -115,7 +115,7 @@ async function run(base) {
   /* Q7-8 */
   const BM = await imp('src/shell/bag-model.js');
   const d = BM.compare('studded_body', 'iron_platebody', { level: 20, equipment: { body: 'iron_platebody' } });
-  const weights = d.filter((x) => / armor$/.test(x.label)).length;
+  const weights = d.filter((x) => / Armor$/.test(x.label)).length;
   const hp = d.find((x) => x.label === 'Max health');
   ok('Q7-8', weights === 2 && !!hp && hp.delta < 0, 'Studded vs a worn Iron Platebody reads ' + JSON.stringify(d));
   ok('Q7-8', read('src/shell/windows/item-tip.js').includes('{ level: opt.level, equipment: opt.equipment }'), 'the tooltip does not hand the compare the hero');

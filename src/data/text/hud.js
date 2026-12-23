@@ -75,7 +75,7 @@ export const HUD_TEXT = Object.freeze({
 
   /* A BOUGHT HUNTING BLOCK (the "+" after the timer, and the Shop's Services tab asks the same). {hours} "2 h", {price} "1,750 gp". */
   stam_ask: 'Buy {hours} of stamina for {price}?',
-  stam_buy: 'Buy stamina',
+  stam_buy: 'Buy Stamina',
   stam_head: 'Stamina',
   /* {cap} the day: the cap plus today's bought blocks (stamina-buy.js staminaNowWords); past it, the cap it rests over (QA pass 15) */
   stam_now: '{left} of {cap}',

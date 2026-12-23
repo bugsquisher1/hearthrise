@@ -2,8 +2,8 @@
 export const DEPTH = Object.freeze({
   head: 'Głębia polowania',
   guide: 'Przewodnik po Głębi',
-  best_xp: 'Najlepsze XP na godzinę',
-  best_profit: 'Najlepszy zysk na godzinę',
+  best_xp: 'Najlepsze XP/h',
+  best_profit: 'Najlepszy zysk/h',
   last: 'Ostatnia Głębia',
   now: 'Obecna Głębia',
   deep: 'Największa Głębia',

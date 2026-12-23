@@ -33,7 +33,7 @@
 // 2026-10-20): a member reads its leader's Risk with the picks off, and the server refuses a member's press (not_leader).
 // ════════════════════════════════════════════════════════════════════════
 import { huntOf, huntBagOf, settingsOf, huntBestsOf } from '../../session/hunt-sections.js';
-import { bagOf, equipmentOf, blessingsOf } from '../../session/item-sections.js';
+import { bagOf, equipmentOf, blessingsOf, nameOf } from '../../session/item-sections.js';
 import { wornWeightOf } from '../hunt-ground-facts.js';
 import { levelOf as levelRowOf } from '../../session/character-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
@@ -46,15 +46,16 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy } from '../intent-words.js';
+import { heldBy } from '../setup-words.js';
 import { armAsk, armTold, askStands, asksFirst, dropAsk, holdAsks } from '../armed-ask.js';
-import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, wentHere, goingOwn, fullBagsOf, stakesOf } from '../go-ask.js';
+import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, wentHere, goingOwn, fullBagsOf, stakesOf, yardWords } from '../go-ask.js';
 export { boldFloorWords };
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
 import { detailHtml, footHtml, patchGround, goHtml, patchGo, heroOf } from './hunt-detail.js';
-import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
+import { setupsOf, beforeLines, dryWords, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
 import { splitHere, splitWhy, pressSplit } from '../own-party.js';
 import { assignToBar } from '../bar-assign.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
@@ -118,10 +119,10 @@ export function enterOffWords(party, rejoin = null, hunt = null) {
 /**
  * THE JOB THAT HOLDS THIS PAGE'S ENTER, or '': none while this hero hunts; a Rejoin (`back`: the ground its party hunts on without it) walks this
  * hero in alone (hr_hunt_enter judges the caller's hero only), so only its own job holds it, never its leader's (QA pass 9: Rejoin sat dim under
- * "Party leader Bramwell is working" while the server would take it); any other Enter is a party's start (job-words.js pressJobBlock). Pure.
+ * "Party leader Bramwell is working" while the server would take it); any other Enter is a party's start (job-words.js pressJobBlock). `shown`: the hero on screen. Pure.
  */
-export function enterJobOf(cs, peers, now, back) {
-  return now ? '' : pressJobBlock(cs, peers, !back);
+export function enterJobOf(cs, peers, now, back, shown = cs) {
+  return now ? '' : pressJobBlock(cs, peers, !back, shown);
 }
 
 /**
@@ -146,10 +147,10 @@ export const rejoinOff = (rejoin) => (rejoin && !huntRows().some((r) => r.hunt =
 
 /**
  * THE LEAD LINE over the list, from the server's state (R-09: a hero whose leave pends read "Hunting: … Leave to switch").
- * `o`: { trains, now, leaving, rejoin, follower, party }. Pure.
+ * `o`: { trains, who, now, leaving, rejoin, follower, party }; `who` names the hero that trains when another is on screen. Pure.
  */
 export function leadWords(o) {
-  if (o.trains) return t('training.busy_hunts', o.trains);
+  if (o.trains) return o.who ? t('summary.crew_one', { name: o.who, words: t('training.busy_hunts', o.trains) }) : t('training.busy_hunts', o.trains);
   if (o.now && o.leaving) return t('hunts.lead_leaving', { ground: huntName(o.now.huntId) });
   /* a leader with seats beside it moves the party from this window (party-move.js), never by a Leave each */
   if (o.now && o.party && o.party.isLeader && o.party.seats.length > 1) return t('hunts.lead_party_out', { ground: huntName(o.now.huntId) });
@@ -172,14 +173,14 @@ function chosenOf(sc, setups, pointer) {
  * and switches the bar) and a refusal stops there, in words; then `go()` (hr_hunt_enter, or the leader's start). `party` false: the press walks
  * this hero in alone (a member's Rejoin), so only its own job holds it (job-words.js pressJobBlock).
  */
-async function asChosen(cs, sc, peers, go, party = true) {
-  if (pressJobBlock(cs, peers, party)) return { ok: false, error: 'trade_job_open' };
+async function asChosen(cs, sc, ctx, go, party = true) {
+  if (pressJobBlock(cs, ctx.peers(), party)) return { ok: false, error: 'trade_job_open' };
   await settleTownActivity(cs);
   const s = settingsOf(cs);
   const want = chosenOf(sc, setupsOf(cs), goAsOf(cs, sc.pick));
   if (s && Number.isInteger(want) && want !== s.preset) {
     const a = await cs.applyPreset(want);
-    if (!a || !a.ok) return a || { ok: false, error: 'network' };
+    if (!a || !a.ok) return heldBy(a, ctx) || { ok: false, error: 'network' };
   }
   sc.goAs = null;
   return go(Number.isInteger(want) ? want : (s ? s.preset : 0));
@@ -284,7 +285,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   /* a hero at the yard is training, not hunting there (post-140 audit C7: "Hunting in Training Yard. Leave to switch hunts"): its press is Stop */
   const trains = now ? trainingPhrase(now.huntId) : null;
   const leaving = !!now && typeof cs.leaveAt === 'function' && cs.leaveAt() !== null;
-  const lead = leadWords({ trains, now, leaving, rejoin, follower, party });
+  const lead = leadWords({ trains, who: cs === shown.character ? '' : nameOf(cs), now, leaving, rejoin, follower, party });
   if (!iron) text(nowEl, lead);
   patchWorldBoss(root, ctx, { pending: sc.pending });
   /* The how-to (not a running hunt) gives its room to the ground's page on the phone sheet. */
@@ -386,8 +387,8 @@ function patchPage(det, ctx, sc, v) {
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
   patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
-  const back = !!rejoin && rejoin === r.hunt && !move;
-  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, compared: !!move && sc.versus === r.hunt + ':' + risk, rejoining: back, full: fullBagsOf(goingOwn(ctx.peers(), cs, party, back)) }), plan = planAskOf(cs, r.hunt);
+  const back = !!rejoin && rejoin === r.hunt && !move, sends = goingOwn(ctx.peers(), cs, party, back);
+  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, compared: !!move && sc.versus === r.hunt + ':' + risk, rejoining: back, full: fullBagsOf(sends), dry: dryWords(sends, r.hunt), yard: yardWords(sends) }), plan = planAskOf(cs, r.hunt);
   if (sc.asked && !sc.pending && ![LEAVE_ASK, HOME_ASK].includes(sc.asked.key) && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
@@ -410,7 +411,7 @@ function patchPage(det, ctx, sc, v) {
      Cellar and the refusal blamed the friend), by the server's Levels */
   const grown = follower ? [] : seatsOutgrown(r, party, level);
   /* ...and a hero at a job goes nowhere until it ends (1073 hr_trade_job_busy): this hero, or an own hero beside it in the party */
-  const job = enterJobOf(cs, ctx.peers(), now, back);
+  const job = enterJobOf(cs, ctx.peers(), now, back, v.shown ? v.shown.character : cs);
   const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? (page && !follower && now.huntId !== r.hunt ? busyWords(cs, t('work.block_hunt')) : '') : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);
   if (off) prop(enter, 'disabled', true);
   text(det.querySelector('.hw-enter-why'), off);
@@ -517,7 +518,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
      Enter foot): the press brings it in view, its buttons at least (press-ack.js askToView, one rule for every window's question). */
   /* Call out: its section's presses, run as the setup Go as chose; its refusals read the designer's words. */
   const called = callFromGround(sc.pick);
-  if (actCall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), send), busy, done, cs).then((r) => {
+  if (actCall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, ctx, send), busy, done, cs).then((r) => {
     const said = r && !r.ok && called ? callRefusal(r, called) : null;
     if (said) { sc.msg = roomRefused(said, r); repaint(); }
     thenClose(r);
@@ -525,7 +526,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
   }), el)) return true;
   /* A keyed hall: its section's presses, the same way; its refusals read its own words, with the key's name. */
   const hall = hallFromGround(sc.pick);
-  if (actHall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), send), busy, done, cs).then((r) => {
+  if (actHall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, ctx, send), busy, done, cs).then((r) => {
     const said = r && !r.ok && hall ? hallRefusal(r, hall) : null;
     if (said) { sc.msg = roomRefused(said, r); repaint(); }
     thenClose(r);
@@ -555,8 +556,8 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     if (lead && !lead.isLeader && !rejoining) return true;
     /* THE ONE CONFIRM (a ground above the hero or a seat, or own heroes staying behind): the first press asks and arms "Enter anyway", the second goes
        (panel 2026-11-01, designer's list), and only while the ask still stands on screen (armed-ask.js, QA pass 9 F1). */
-    const row = huntRows().find((x) => x.hunt === hunt) || null;
-    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: uiIron(ctx.doc) ? goingOwn(ctx.peers(), cs, lead, rejoining).length : 0, compared: moving && !!sc.versus, rejoining, full: fullBagsOf(goingOwn(ctx.peers(), cs, lead, rejoining)) });
+    const row = huntRows().find((x) => x.hunt === hunt) || null, sends = goingOwn(ctx.peers(), cs, lead, rejoining);
+    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: uiIron(ctx.doc) ? sends.length : 0, compared: moving && !!sc.versus, rejoining, full: fullBagsOf(sends), dry: dryWords(sends, hunt), yard: yardWords(sends) });
     if (ask && !askStands(sc, ask.key)) {
       if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
       else { armAsk(sc, ask.key, ask.words); repaint(); }
@@ -573,12 +574,12 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     if (lead && !rejoining) {
       /* a party out elsewhere, or on another Risk, comes home first (party-move.js): the same Start then goes as a party in town does */
       const home = () => (moving ? bringPartyHome(ctx.account, cs) : Promise.resolve({ ok: true }));
-      runIntent(sc, repaint, () => home().then((h) => (h && h.ok ? asChosen(cs, sc, ctx.peers(), () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, lead, false)).then(() => startPartyHunt(ctx.account, cs, hunt))) : h)),
+      runIntent(sc, repaint, () => home().then((h) => (h && h.ok ? asChosen(cs, sc, ctx, () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, lead, false)).then(() => startPartyHunt(ctx.account, cs, hunt))) : h)),
         moving ? t('hunts.on_way', { ground: huntName(hunt) }) : t('hunts.gathering', { ground: huntName(hunt) }), (res) => wentHere(sc, hunt, res), cs).then(thenClose);
       return true;
     }
     /* What the hunt carries is the bag's own supplies, read after any setup change has landed. */
-    runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), (preset) => wearForStart(ctx.account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), preset)), !rejoining), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange && row ? '. ' + aboveWords(row, levelOf(cs), riskOn(cs, hunt)) : ''); return sc.enterMsg; }, cs)
+    runIntent(sc, repaint, () => asChosen(cs, sc, ctx, (preset) => wearForStart(ctx.account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), preset)), !rejoining), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange && row ? '. ' + aboveWords(row, levelOf(cs), riskOn(cs, hunt)) : ''); return sc.enterMsg; }, cs)
       .then(thenClose);
     return true;
   }

@@ -75,7 +75,7 @@ export const TRAINING = {
   bar_at_yard: 'no Pátio de Treino',
   bar_at_house: 'no boneco da Casa',
   bar_left_title: 'Tempo até esta sessão de treino parar',
-  bar_stop_wide: 'o treino',
+  bar_stop_wide: 'Treino',
   an_level: '{skill}, Nível {level}',
   an_xp_h: 'XP/h de {skill}',
   an_xp_h_item: '{xp} a 200%',

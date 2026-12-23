@@ -19,7 +19,7 @@ import { rows, text, cls, prop, attr, element } from '../../../render/paint.js';
 import { runIntent } from '../../intent-words.js';
 import { ACTION_SET_LIMITS } from '../../../data/rule-subjects.js';
 import { renameSetup, deleteSetup } from '../../../session/preset-intents.js';
-import { setupFullWords } from '../../setup-words.js';
+import { heldBy, setupFullWords } from '../../setup-words.js';
 import { nameEditorHtml, openNameEditor, nameKey } from '../../inline-name.js';
 import { settleTownActivity } from '../../../session/party-intents.js';
 import { t, hasText } from '../../../render/player-text.js';
@@ -210,7 +210,7 @@ export function actSetups(ctx, body, sc, repaint, action, ev, el) {
     words (the new interface names the loadout, ./loadouts.js). */
 export function useSetup(ctx, sc, repaint, preset, busy = '', done = '') {
   const cs = ctx.character, h = huntOf(cs), hunting = !!h && !h.ended;
-  return runIntent(sc, repaint, () => settleTownActivity(cs).then(() => cs.applyPreset(preset)), hunting ? t('prep.swapping') : busy || t('prep.putting_on'),
+  return runIntent(sc, repaint, () => settleTownActivity(cs).then(() => cs.applyPreset(preset)).then((r) => heldBy(r, ctx)), hunting ? t('prep.swapping') : busy || t('prep.putting_on'),
     () => { dropDraft(sc); return hunting ? t('prep.bar_swapped') : done || t('prep.put_on'); }, cs);
 }
 

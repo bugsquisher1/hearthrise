@@ -181,7 +181,11 @@ export const CREW_TEXT = Object.freeze({
   block_whispers: 'Whispers',
   block_requests: 'Friend Requests',
   block_profile: 'Profile',
-  hidden: 'Hidden',
+  /* each row's own word: Portuguese and Polish agree with the row's noun */
+  block_chat_v: 'Hidden',
+  block_whispers_v: 'Blocked',
+  block_requests_v: 'Blocked',
+  block_profile_v: 'Hidden',
   unblock: 'Unblock',
   unblocked: '{name} unblocked.',
   link: 'Friend Invite Link',

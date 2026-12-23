@@ -1240,7 +1240,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           || r.leave !== 'Stop training' || r.tab !== 'Training Melee at the Training Yard') {
           fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", the two paid hours less 20 minutes, 170 gp/h, Stop training): ' + JSON.stringify(r));
         }
-        if (!r.train || !/Melee Level 20/.test(r.train) || !/Melee XP per Hour 30,000/.test(r.train) || !/Fee per Hour 170 gp/.test(r.train)
+        if (!r.train || !/Melee Level 20/.test(r.train) || !/Melee XP\/h 30,000/.test(r.train) || !/Fee 170 gp\/h/.test(r.train)
           || !/Total Paid 340 gp/.test(r.train) || !r.huntRows || r.huntRows.length) {
           fails.push('HS-31 a training session\'s analyzer shows hunting rows, or not the server\'s training figures: ' + JSON.stringify(r));
         }
@@ -1413,13 +1413,13 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           });
           if (!picks.ok) fails.push('HS-7 the metric picker is not the registry: ' + picks.shown.join(','));
           if (!/^Slot 3, used after slot 2$/.test(picks.title)) fails.push('HS-7 the window opened on "' + picks.title + '", not slot 3');
-          if (picks.picked !== 'Cooked Trout' || picks.tab !== 'Food & drink') fails.push('HS-7 the server’s action is not the picked choice on its tab: ' + picks.picked + ' / ' + picks.tab);
+          if (picks.picked !== 'Cooked Trout' || picks.tab !== 'Food & Drink') fails.push('HS-7 the server’s action is not the picked choice on its tab: ' + picks.picked + ' / ' + picks.tab);
           /* AMMO HAS ITS OWN TAB (Tyler 2026-10-25): Spells | Food & drink | Ammo (Tyler 2026-11-08: the Runes tab merged into Spells,
              "why bother having a 'spells' and 'runes' section"); Food & drink lists food and drink only, and every shot is under Ammo. */
           const tabsOf = async () => page.evaluate(() => ({ tabs: Array.from(document.querySelectorAll('.ca-tab')).map((b) => b.textContent),
             runs: Array.from(document.querySelectorAll('.ca-runs .ca-run')).map((r) => r.getAttribute('data-run')) }));
           const onFood = await tabsOf();
-          if (onFood.tabs.join('|') !== 'Spells|Food & drink|Ammo') fails.push('HS-7 the tabs read ' + onFood.tabs.join(' | '));
+          if (onFood.tabs.join('|') !== 'Spells|Food & Drink|Ammo') fails.push('HS-7 the tabs read ' + onFood.tabs.join(' | '));
           if (onFood.runs.join() !== 'food,drink') fails.push('HS-7 the Food & drink tab lists the runs ' + JSON.stringify(onFood.runs) + ' (ammo mixed in?)');
           await page.click('.ca-tab[data-tab="ammo"]');
           await wait(page, () => document.querySelector('.ca-tab[data-tab="ammo"][aria-selected="true"]'), null);

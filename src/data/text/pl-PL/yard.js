@@ -16,7 +16,7 @@ export const YARD = {
   days_hours: '{d} d {h} h',
   span_over: 'Ponad {d} d',
   yard: 'Plac Treningowy',
-  home: 'Manekin w Domu',
+  home: 'Manekin Domowy',
   fee_h: '{gold} gp/h',
   free: 'Bez opłat',
   shut: 'Zamknięte',
@@ -142,7 +142,7 @@ export const YARD = {
   why_job: '{name} pracuje. Zatrzymaj pracę, aby teraz trenować.',
   why_level: 'Wymaga Poziomu {level}.',
   why_closed: 'Plac Treningowy jest zamknięty.',
-  why_busy: '{who} korzysta z Manekina w Domu.',
+  why_busy: '{who} korzysta z Manekina Domowego.',
   why_short: 'Brakuje {need} gp. Pierwsza godzina kosztuje {fee} gp.',
   why_reserve: 'Pierwsza godzina zostawiłaby mniej złota niż rezerwa złota.',
 };

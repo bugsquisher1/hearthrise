@@ -18,6 +18,7 @@
 //   TI-7  the House's trophies: one framed for each creature a single hero has brought to Nemesis, on the wall and in its own room, never two heroes' kills added together; a trophy
 //         opens that creature's page in the Bestiary; with none, or with no answer from the server, there is no room for them
 //   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
+//   TI-8  the switch off, the shared wording: each fact is said once, a label and its value stand apart, and two facts never run together on one line
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
@@ -288,6 +289,32 @@ async function switchOff(open, fails) {
   await ctx.close();
 }
 
+/* what a window's facts look like: rows whose label touches the value, values off the right edge, a line break in the text that the sheet swallows, a fact said twice */
+const FACTS = (q) => {
+  const root = document.querySelector(q), seen = (e) => e.getClientRects().length > 0, out = [];
+  const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  const rows = Array.from(root.querySelectorAll('.hw-row')).filter(seen).map((e) => ({ e, k: box(e.firstElementChild), v: box(e.lastElementChild), r: e.getBoundingClientRect() }));
+  for (const { e, k, v, r } of rows) if (v.left - k.right < 8 || Math.abs(r.right - v.right) > 4) out.push('"' + e.textContent + '" is not a label and a value at the right');
+  for (const e of Array.from(root.querySelectorAll('small, p')).filter((x) => seen(x) && x.textContent.trim().includes('\n') && !/^pre/.test(getComputedStyle(x).whiteSpace))) out.push('two facts on one line: "' + e.textContent.trim().replace(/\n/g, ' ') + '"');
+  const says = root.innerText.split('Fireworks over Hearth Square').length - 1;
+  if (says > 1) out.push('the round says what it does ' + says + ' times');
+  return { out, rows: rows.length };
+};
+async function liveFacts(open, fails) {
+  const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account });
+  await town(page, true);
+  for (const [id, tab] of [['farm', null], ['house', null], ['havora', 'hearth'], ['havora', 'round']]) {
+    const there = up && (tab === 'round' || await openWin(page, KEY[id], id)) && await wait(page, (q) => { const e = document.querySelector(q); return !!e && e.innerText.length > 40; }, w(id) + '.hw-' + id, 8000);
+    if (!there) { fails.push('TI-8 the live ' + id + ' did not open'); continue; }
+    if (tab) await page.click(w(id) + '[data-tab="' + tab + '"]');
+    await page.waitForTimeout(400);
+    const got = await page.evaluate(FACTS, w(id) + '.hw-' + id);
+    if (got.out.length || (id !== 'house' && !got.rows)) fails.push('TI-8 the live ' + id + (tab ? ', ' + tab : '') + ': ' + (got.out.join(' · ') || 'no facts in it'));
+    if (tab !== 'hearth') await page.keyboard.press(KEY[id]);
+  }
+  await ctx.close();
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('TI-1')) await looks(open, shot, fails);
@@ -295,6 +322,7 @@ async function checks(overrides, shots, opts) {
     if (runs('TI-3')) await houseRules(open, fails);
     if (runs('TI-4', 'TI-5')) await havoraRules(open, fails, runs);
     if (runs('TI-6')) await switchOff(open, fails);
+    if (runs('TI-8')) await liveFacts(open, fails);
     if (runs('TI-7')) await trophyRules(open, shot, fails);
   });
 }
@@ -353,6 +381,9 @@ const MUTANTS = [
   ['TI-7 a trophy says kills and no hero', 'src/shell/windows/house-iron.js', "[t('estate.hero'), o.by], ", ''],
   ['TI-7 every creature killed is a trophy', 'src/shell/windows/town-iron/trophies.js', 'masteryRank(id, o.kills) >= MASTERY.length', 'masteryRank(id, o.kills) >= 0'],
   ['TI-7 nothing hangs on the wall', 'src/shell/windows/town-iron/house-scene.js', 'if (o.trophy) hangTrophy(r, x, g, o.trophy);', ''],
+  ['TI-8 a label stands against its value', 'src/styles/windows.css', '.hw-row { display: flex; justify-content: space-between;', '.hw-row {'],
+  ['TI-8 a line\'s two facts run together', 'src/styles/windows.css', '.hw-estate .hw-line-name small, .hw-house .hs-note { white-space: pre-line; }', '.hw-estate .hw-line-name small { white-space: normal; }'],
+  ['TI-8 the round says it twice', 'src/shell/windows/havora/index.js', "+ '<dl class=\"hcl-facts hv-bonus\"", "+ '<p>' + t('town.fireworks_over_hearth_square_for_s', { seconds: 45 }) + '</p><dl class=\"hcl-facts hv-bonus\""],
   ['TI-6 the new Havora is drawn for everyone', 'src/shell/windows/havora/index.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
 ];
 

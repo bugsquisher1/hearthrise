@@ -54,7 +54,7 @@ import { spriteOf as roleSprite, wayWord } from './recruit.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { dressReport, patchSide, netOf, gemOf } from './report-side.js';
-import { cardsOf, deathsOf, findsOf, idsOf } from './report-cards.js';
+import { cardsOf, deathsOf, findsOf, sessionsOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
 import { endOf, endCards, patchEnd } from './report-ends.js';
 import '../../data/text/late/details.js';
@@ -64,13 +64,14 @@ const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
 const SHELF_MAX = 24, LINES = Object.freeze([4, 8]), TALL_PX = 900;
 /* one account's stage: `pick` SEAL, a piece's id or null (the hunt's figures); `kind` the picked stack's rarity; `opened` the ids opened here,
    newest first; `led` the pick made for the player, not by them; `hold` the ids a press has asked for, off the shelf until the sheet is open;
-   `lay` the stacks as drawn and `from` the pressed one; `broke` when the wax gave (ms), null when nothing moves; `hero` the chosen hero's slot; `tab` gear or res; `loot` the picked find.
+   `lay` the stacks as drawn and `from` the pressed one; `broke` when the wax gave (ms), null when nothing moves; `hero` the chosen hero's slot; `tab` gear or res; `loot` the picked find,
+   `lootLed` when it was picked for the player.
    Display only: a reload forgets it, the Rares are the server's */
 const STAGES = new WeakMap(), DRAWN = new WeakSet();   // DRAWN: the open windows' stages, so a window opened again is known
 const stageOf = (ctx) => {
   const key = ctx.account || ctx.character;
   let s = STAGES.get(key);
-  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
+  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, lootLed: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
   return s;
 };
 const heroesOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [ctx.character]).filter((o) => !!nameOf(o)).slice(0, 4);
@@ -90,18 +91,21 @@ export function stageHtml() {
 }
 
 /* A NEW REPORT STARTS OVER: what was opened on another hunt's is in the Inventory (review 2026-12-23 H41: two minutes into a hunt that had found
-   nothing, its report showed the last one's Rare as if it had just dropped). */
-const newReport = (st, card) => { if (card && st.card !== card) { st.card = card; st.pick = undefined; st.opened = []; } };
+   nothing, its report showed the last one's Rare as if it had just dropped; 2026-12-23: Loot Kept opened on the last hunt's Bones, two rows out of
+   sight, and not on the Strongbox). */
+const newReport = (st, card) => { if (card && st.card !== card) { st.card = card; st.pick = undefined; st.opened = []; st.loot = null; } };
 
 /**
  * THE SHEET'S PICK on a first look, a new report, or a pick that is gone (sold, given, opened elsewhere): what waits, else this hunt's first Rare
  * (`here`, its ids), else any opened here, else the hunt's figures. A new report starts over (final walkthrough 2026-12-22 #4: a Rare opened on an
  * earlier hunt led, ahead of this hunt's unopened Seal). The figures are nobody's pick, so the first find takes their place, and a window opened again
- * (`again`) keeps only what the player pressed (review 2026-12-23 H89: a report first opened on an empty hunt never showed a Seal's Break Seal).
+ * (`again`) keeps only what the player pressed (review 2026-12-23 H89: a report first opened on an empty hunt never showed a Seal's Break Seal), in
+ * Loot Kept too (./report-side.js lootPick).
  * `card`: the report's id, null for none. Writes and returns st.pick. Pure but for `st`.
  */
 export function stagePick(st, card, wait, finds, here, again = false) {
   newReport(st, card);
+  if (again && st.loot === st.lootLed) st.loot = null;
   const gone = (st.pick === SEAL && !wait.length) || (!!st.pick && st.pick !== SEAL && !finds.some((p) => p.id === st.pick));
   if (st.pick === undefined || st.pick === null || gone || (again && st.pick === st.led)) {
     st.pick = wait.length ? SEAL : (finds.find((p) => here.includes(p.id)) || finds[0] || { id: null }).id;
@@ -129,12 +133,16 @@ export function verdictsOf(heroes, p, placed = !!p.worn) {
   return out;
 }
 
+/* a piece that changes a hero's role (item-verdicts.js `build`) is a Trade-off nobody is led to (review 2026-12-23 H139: a shield no hero gains from
+   offered "Equip on Liss", the healer, "Removes Practice Staff") */
+const leads = (v, k) => !!v && v.key === k && (v.row || {}).verdict !== 'build';
+
 /**
  * THE HERO A NEWLY OPENED RARE STANDS ON, whose Equip the sheet offers: the one it is Recommended for, else one it is a Trade-off for (the hero on
  * screen first), else the hero on screen (final walkthrough 2026-12-22 #5: "Equip on Brannoch" under Una's Upgrade). A slot. Pure.
  */
 export function heroFor(heroes, verdicts, viewed) {
-  const by = (k) => [viewed].concat(heroes.filter((o) => o !== viewed)).find((o) => o && heroes.includes(o) && (verdicts.get(o.slot) || {}).key === k);
+  const by = (k) => [viewed].concat(heroes.filter((o) => o !== viewed)).find((o) => o && heroes.includes(o) && leads(verdicts.get(o.slot), k));
   return (by('best') || by('side') || viewed).slot;
 }
 
@@ -264,15 +272,11 @@ function patchInk(ink, ctx, p, fresh) {
   factRows(ink.querySelector('.rr-stats'), ctx.doc, sheetStats(foldStyles(statLines(p.base)), SHEET_ROWS - about.length).map((s) => fact(s.label, s.text)).concat(about));
 }
 
-/* the stacks waiting: a rarity, how many, how many of them this hunt found */
-const stacksOf = (wait, cards) => {
-  const now = new Set([...cards.values()].flatMap(idsOf).map((id) => String(id).toLowerCase()));
-  return KINDS.map((r) => { const of = wait.filter((p) => p.rarity === r); return { r, n: of.length, now: of.filter((p) => p.session && now.has(p.session.toLowerCase())).length }; }).filter((s) => s.n);
-};
+/* the stacks waiting: a rarity, how many, how many of them this hunt found (`now`: its sessions, ./report-cards.js sessionsOf) */
+const stacksOf = (wait, now) => KINDS.map((r) => { const of = wait.filter((p) => p.rarity === r); return { r, n: of.length, now: of.filter((p) => p.session && now.has(p.session.toLowerCase())).length }; }).filter((s) => s.n);
 /** How many Rares this hunt found: the ones it tells (`rares`, opened) and the ones of it still under a seal, each once (review 2026-12-23 H41: the
- *  count fell from 5 to 3 as they were opened). Pure. */
-export function foundIn(wait, cards, rares) {
-  const now = new Set([...cards.values()].flatMap(idsOf).map((id) => String(id).toLowerCase()));
+ *  count fell from 5 to 3 as they were opened). `now`: the hunt's sessions. Pure. */
+export function foundIn(wait, now, rares) {
   return new Set(rares.map((x) => x.p.id).concat(wait.filter((p) => p.session && now.has(p.session.toLowerCase())).map((p) => p.id))).size;
 }
 const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', no: 'no', same: 'none', worn: '' });
@@ -287,10 +291,13 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), account = heroesOf(ctx), end = endOf(cur, climb), cards = endCards(end, cardsOf(ctx, cur, mates), account);
   const { loot, rares } = findsOf(ctx, cards, { loot: kept, rares: told, newest });
   readMates(ctx, cur, cards);
-  const wait = unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
+  /* a training finds no Rare: the ones that wait hold its stage only when their square in the Inventory was pressed (T112: they stood where its skill is told) */
+  const wish = takeSquareWish(ctx.account);
+  if (wish !== null) st.wished = cur ? cur.id : null;
+  const wait = end && end.kind === 'train' && st.wished !== cur.id ? [] : unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (!busy) newReport(st, cur ? cur.id : null);
   const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
-  const stacks = stacksOf(wait, cards), wish = takeSquareWish(ctx.account);
+  const now = sessionsOf(ctx, cur, cards), stacks = stacksOf(wait, now);
   if (wish !== null && wait.length && !busy) { st.pick = SEAL; st.kind = wish || null; }
   if (!busy) { stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id), !DRAWN.has(el)); DRAWN.add(el); }
   if (!busy) { if (!stacks.some((s) => s.r === st.kind)) st.kind = stacks.length ? stacks[stacks.length - 1].r : null;   // the best that waits leads
@@ -345,7 +352,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   /* the hunt's rule that holds Equip off, in Item Details' two words, and where it can be done (review 2026-12-23 H78: a sentence lay over the hero's
      name); it is lit only for the hero it is Recommended for, or a Trade-off while it is Recommended for nobody */
   const hold = can ? huntHold(v.row, p.base, p) : null, why = hold ? [hold.why, hold.town ? t('details.why_town') : ''].filter(Boolean).join(' · ') : '', wear = show('.rr-wear', can, can ? t('bag.piece_wear_on', { name: nameOf(who) }) : '');
-  cls(wear, 'is-primary', can && (v.key === 'best' || (v.key === 'side' && ![...verdicts.values()].some((x) => x.key === 'best'))));
+  cls(wear, 'is-primary', can && (leads(v, 'best') || (leads(v, 'side') && ![...verdicts.values()].some((x) => x.key === 'best'))));
   if (hold) prop(wear, 'disabled', true);
   attr(wear, 'title', why || null); attr(wear, 'data-off-why', why || null);
   /* Storage is in town, for a Rare too (1627): the press is off during a hunt and says so, as the Inventory's is */
@@ -353,7 +360,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (away) prop(store, 'disabled', true);
   attr(store, 'title', away || null); attr(store, 'data-off-why', away || null);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
-  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, end, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, cards, rares), finds, sealed: sealed || busy, sec });
+  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, end, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip', { why: hold.town ? t('details.why_town') : hold.why }) : ''));
 }
@@ -406,7 +413,7 @@ function patchResult(li, ctx, o, cards, newest) {
 /** A press on the report; true when it was the stage's. `pressed`: where across the page it landed, for the stack under it; `sc` the card's scratch, whose line stands in the foot. */
 export function actStage(ctx, el, action, target, repaint, pressed = null, sc = null) {
   if (!action.startsWith('rare-')) return false;
-  const st = stageOf(ctx), cs = ctx.character, slot = Number(target.getAttribute('data-slot'));
+  const st = stageOf(ctx), cs = ctx.character, slot = Number(target.getAttribute('data-slot')), foot = sc || st;   // Loot Kept's presses answer in the foot: "Deposited Wheat" lay over the skill gains (review 2026-12-23 T114)
   const moving = st.broke !== null, pick = (id) => { if (!moving && !st.pending) { st.pick = id; st.msg = ''; repaint(); } };
   if (action === 'rare-square') { const r = target.getAttribute('data-r'); if (!moving && !st.pending) { if (r) st.kind = r; st.pick = SEAL; st.msg = ''; repaint(); } return true; }
   if (actReportCache(ctx, st, action, target)) return true;
@@ -414,8 +421,8 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
   if (action === 'rare-show') { pick(target.getAttribute('data-piece')); return true; }
   if (action === 'rare-hero') { st.hero = slot; repaint(); return true; }
   if (action === 'rare-tab') { st.tab = target.getAttribute('data-id') === 'res' ? 'res' : 'gear'; repaint(); return true; }
-  if (action === 'rare-loot') { st.loot = target.getAttribute('data-it'); repaint(); return true; }
-  if (actSide(ctx, sc || st, action, repaint)) return true;
+  if (action === 'rare-loot') { st.loot = target.getAttribute('data-it'); st.lootLed = null; repaint(); return true; }
+  if (actSide(ctx, foot, action, repaint)) return true;
   if (action === 'rare-on') { ctx.wm.close('hunt-summary'); return true; }
   if (action === 'rare-auto') {
     const sec = piecesOf(cs), waits = unopenedOf(cs).map((p) => p.id);
@@ -461,13 +468,13 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
     /* the picked find, out of each bag that holds it; the server refuses it during a hunt, and the press is off then */
     const it = st.loot, from = st.stow.slice();
     if (!it || !from.length || st.pending) return true;
-    runIntent(st, repaint, async () => { let r = { ok: false, error: 'bad_intent' }; for (const o of from) { r = /** @type {any} */ (await moveStorageMany(ctx.account, o, [it], 'deposit')); if (!r.ok) return r; } return r; },
+    runIntent(foot, repaint, async () => { let r = { ok: false, error: 'bad_intent' }; for (const o of from) { r = /** @type {any} */ (await moveStorageMany(ctx.account, o, [it], 'deposit')); if (!r.ok) return r; } return r; },
       t('summary.depositing'), () => t('bag.store_put_rare', { item: itemName(it) }), cs);
     return true;
   }
   if (action === 'rare-don') {
     const w = st.wear;
-    if (w && !st.pending) runIntent(st, repaint, () => wearFind(w.hero, w.ops), t('bag.equipping'), () => '', w.hero);
+    if (w && !st.pending) runIntent(foot, repaint, () => wearFind(w.hero, w.ops), t('bag.equipping'), () => '', w.hero);
     return true;
   }
   if (action === 'rare-wear') {

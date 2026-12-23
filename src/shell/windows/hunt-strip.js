@@ -3,12 +3,14 @@
 //
 // stripSeats is who they are, for the strip and for whatever else on the page speaks of the party (hunt-facts.js, hunts-iron.js). Display only.
 // ════════════════════════════════════════════════════════════════════════
-import { rows, text, cls, attr, element } from '../../render/paint.js';
+import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { shortTime } from '../../render/format.js';
 import { fitWords } from '../hunt-list.js';
+import { trainsNow } from '../training-words.js';
 import { partyOf, staminaOf } from '../../session/hunt-sections.js';
+import { openJobOf } from '../../session/trade-sections.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf } from '../../session/item-sections.js';
@@ -16,13 +18,13 @@ import { PARTY } from '../../data/party.js';
 import { faceHtml, patchFace, fitSay } from './hunt-iron-face.js';
 
 /**
- * THE PARTY STRIP'S FOUR PLACES: [{ key, name, level, staminaMs, cs, look }], a place with nobody in it { key } alone. The seats are the server's party (a hero
+ * THE PARTY STRIP'S FOUR PLACES: [{ key, name, level, staminaMs, busy, cs, look }], a place with nobody in it { key } alone. The seats are the server's party (a hero
  * in no party is the first of four); an own hero's Level, look and Stamina are its own session's, another player's the party's. Pure over the sections.
  */
 export function stripSeats(cs, peers) {
   const party = partyMembershipOf(cs), crew = partyOf(cs), people = partyPeopleOf(cs), mates = [cs, ...(Array.isArray(peers) ? peers : []).filter((o) => o && o !== cs)];
   const stamina = (o) => { const s = staminaOf(o); return s ? s.shownMs : null; };
-  const own = (o) => { const lv = levelOf(o); return { name: nameOf(o) || t('away.your_hero'), level: lv ? lv.level : null, staminaMs: stamina(o), cs: o, look: null }; };
+  const own = (o) => { const lv = levelOf(o); return { name: nameOf(o) || t('away.your_hero'), level: lv ? lv.level : null, staminaMs: stamina(o), busy: busyHere(o), cs: o, look: null }; };
   const seats = party ? party.seats.map((s) => {
     const o = s.seat === party.me ? cs : mates.find((x) => { const p = partyMembershipOf(x); return !!p && p.id === party.id && p.me === s.seat; });
     if (o) return { key: 's' + s.seat, ...own(o), name: s.name };
@@ -36,6 +38,12 @@ export function stripSeats(cs, peers) {
 /** "12h", "2h 35m", "45m" (the owner's format, 2026-12-22). Pure. */
 export function staminaWords(ms) {
   return shortTime(Math.max(0, ms));
+}
+
+/* "Working", "Training", or '' for a hero that is free. */
+function busyHere(cs) {
+  if (openJobOf(cs)) return t('work.jobs_working');
+  return trainsNow(cs) ? t('training.an_title') : '';
 }
 
 /** The strip over the picked ground `r`. The list says how a ground suits the party: a card says its hero's own fit only when the heroes differ. */
@@ -54,7 +62,11 @@ export function patchParty(ul, ctx, r) {
       text(word, fitSay(fit));
       attr(word, 'data-tone', fit ? fit.tone : null);
       text(li.querySelector('.hi-seat-lv'), Number.isInteger(s.level) ? t('hunting.level', { level: s.level }) : '');
-      text(li.querySelector('.hi-seat-st > b'), Number.isFinite(s.staminaMs) ? staminaWords(s.staminaMs) : '');
+      /* an own hero at a job or at the Training Yard says that in its Stamina's place, as its tab does (played 2026-12-23) */
+      const st = li.querySelector('.hi-seat-st'), busy = s.busy || '', known = Number.isFinite(s.staminaMs);   // another player's Stamina is not told to this one: no label without its value
+      prop(st, 'hidden', !known && !busy);
+      text(st.firstElementChild, busy || t('hunts.strip_stamina'));
+      text(st.lastElementChild, known && !busy ? staminaWords(s.staminaMs) : '');
     },
   });
 }

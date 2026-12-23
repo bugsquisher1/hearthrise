@@ -26,10 +26,9 @@ export const TOOL_ITEMS = Object.freeze({ pick: 'pickaxe', axe: 'woodcutters_axe
 /* the benches in the prototype's order, and how many tiers each is drawn with (assets/ui/iron/work/<bench>-<tier>.png) while the server is dark */
 const BENCHES = Object.freeze(['cooking', 'smithing', 'woodcrafting', 'runecutting']);
 const DRAWN = Object.freeze({ cooking: 5, smithing: 5, woodcrafting: 4, runecutting: 3 });
-/* a file's name is never the bench's word: that one is in the player's language */
-const FILE = Object.freeze({ cooking: 'kitchen', smithing: 'forge', woodcrafting: 'workshop', runecutting: 'library' });
-/** A making trade's workstation as it is drawn at `tier`. */
-export const benchArt = (trade, tier) => new URL('../../../../assets/ui/iron/work/' + FILE[trade] + '-' + tier + '.png', import.meta.url).href;
+/* a workstation's picture goes by its trade, never by its name on screen (in Portuguese and Polish the file "kuchnia-1.png" was asked for) */
+const PICTURE = Object.freeze({ cooking: 'kitchen', smithing: 'forge', woodcrafting: 'workshop', runecutting: 'library' });
+export const benchArt = (trade, tier) => new URL('../../../../assets/ui/iron/work/' + PICTURE[trade] + '-' + tier + '.png', import.meta.url).href;
 const opensAt = (tier) => 1 + (tier - 1) * WORK_BENCHES.levelSpan;
 const pct = (pacePm) => Math.round((pacePm - 1000) / 10);
 

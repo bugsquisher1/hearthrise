@@ -173,6 +173,8 @@ export function attach(cs) {
     const s = endedSessionOf(cs);
     if (!s) return;
     if (!s.ended) {
+      /* the last hunt's end is old news once the next one runs (hunting review 2026-12-23 H157: a press on each other hero's card opened its report over the fight) */
+      if (a.sid !== s.id && !trainedBy(s.hunt)) a.fresh = null;
       if (a.sid !== s.id) { a.started = a.sid !== null || a.done.size > 0; a.rec.reset(); a.sid = s.id; a.hunt = s.hunt; a.live = null; a.liveSig = ''; }
       const was = startOf(cs);
       if (was && was.s !== s.id) a.prevStart = was.s;

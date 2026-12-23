@@ -85,17 +85,20 @@ function traitsHtml(id, piece) {
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, perkWords(p, pm), 'is-perk')).join('') : '');
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');
+const HALF_ROW = 24, HOLE = '\u0001';
 function factsHtml(st, sub, mine) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
   if (!isWorn(id)) {
     const rows = effectsOf(id, st.level), words = flavourOf(id);
-    return (rows.length ? sec(t('details.effect')) + '<div class="it-two">' + rows.map((r) => IK.row(r[0], r[1])).join('') + '</div>' : '') + (words ? '<p class="it-lore">' + esc(words) + '</p>' : '');
+    return (rows.length ? sec(t('details.effect')) + '<div class="it-two">' + rows.map((r) => IK.row(r[0], r[1])).join('') + '</div>' : '') + (words ? '<p class="it-lore">' + esc(/[.!?]$/.test(words) ? words : words + '.') + '</p>' : '');
   }
   const own = statsOf(id), worn = !slot && mine ? mine.worn : null, was = worn ? statsOf(worn.id) : new Map(), ammo = it.slot === 'ammo';
   const keys = [...new Set([...own.keys(), ...(ammo ? [] : was.keys())])];
-  const rows = keys.map((k) => {
+  /* a name too long for half the window has a line of its own, after the rest ("Dano contra monstros do tipo Extradimensional" stood on three) */
+  const long = (k) => statName(k).length > HALF_ROW;
+  const rows = keys.sort((a, b) => Number(long(a)) - Number(long(b))).map((k) => {
     const v = own.get(k) || 0, d = Math.round((v - (was.get(k) || 0)) * 1e4) / 1e4;
-    return IK.row(statName(k), esc(v ? statText(k, v) : '0') + (slot || ammo ? '' : '<i class="it-dx ' + tone(d) + '">(' + (d ? statText(k, d) : '0') + ')</i>'), { html: true });
+    return IK.row(statName(k), esc(v ? statText(k, v) : '0') + (slot || ammo ? '' : '<i class="it-dx ' + tone(d) + '">(' + (d ? statText(k, d) : '0') + ')</i>'), { html: true, cls: long(k) ? 'is-wide' : '' });
   });
   if (ammo) rows.push(IK.row(statName('damage'), ammoDamage(id) ? statText('damage', ammoDamage(id)) : '0%'));
   /* what an armor's weight gives its hero, as the hover card says it: a share of the hero's own Health or Mana */
@@ -109,9 +112,11 @@ function factsHtml(st, sub, mine) {
     if (tp && tp.rank) rows.push(IK.row(t('item.temper'), t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: tp.cap })));
     if (im) rows.push(IK.row(t('item.imbued'), t('item.imbue_left', { name: im.name, left: shortTime(im.msLeft) })));
   }
-  const side = ammo ? '' : slot ? t('details.worn_by', { hero: nameOf(st.cs) || '' })
-    : worn ? t('details.versus', { item: worn.piece ? pieceName({ base: worn.id, signature: worn.signature }) : itemName(worn.id) }) : mine && mine.slot ? t('details.versus_empty') : '';
-  return (rows.length ? sec(t('details.attributes'), esc(side)) + '<div class="it-two">' + rows.join('') + '</div>' : '') + traitsHtml(id, piece);
+  /* the worn piece's name in the colour its slot is ringed in */
+  const side = ammo ? '' : slot ? esc(t('details.worn_by', { hero: nameOf(st.cs) || '' }))
+    : worn ? esc(t('details.versus', { item: HOLE })).replace(HOLE, () => '<b>' + esc(worn.piece ? pieceName({ base: worn.id, signature: worn.signature }) : itemName(worn.id)) + '</b>')
+      : mine && mine.slot ? esc(t('details.versus_empty')) : '';
+  return (rows.length ? sec(t('details.attributes'), side) + '<div class="it-two">' + rows.join('') + '</div>' : '') + traitsHtml(id, piece);
 }
 
 /* ── the heroes: one row each, or the whole table ── */
@@ -119,17 +124,26 @@ const VERDICT = Object.freeze({ best: 'up', upgrade: 'up', tradeoff: 'side', bui
 const chip = (v) => '<span class="it-v is-' + VERDICT[v] + (v === 'best' ? ' is-best' : '') + '"><i aria-hidden="true"></i>' + esc(t('details.verdict_' + v)) + '</span>';
 const reqWords = (n) => (n.req === 'level' ? t('item.need_level', { level: n.level }) : t('item.need_skill', { skill: skillWord(n.req), level: n.level }));
 
+/* how many lines the chips `words` take in a row's middle column (about ROW_CHARS letters at 1366), each chip whole on its line where it fits */
+const ROW_CHARS = 26;
+const linesOf = (words) => words.reduce(([n, used], w) => (used && used + 2 + w.length <= ROW_CHARS ? [n, used + 2 + w.length] : [n + Math.max(1, Math.ceil(w.length / ROW_CHARS)), w.length]), [0, 0])[0];
+
 /** What one hero's row says beside the name, as chips: the numbers of the role that move most, then the Traits gained and lost. */
-export function rowHtml(r, most) {
+export function rowHtml(r, most, lines = 2) {
   const plain = r.need ? reqWords(r.need) : r.ammo ? t('details.no_weapon') : r.verdict === 'worn' ? t('details.worn_now') : r.verdict === 'build' ? roleWords(r) : r.verdict === 'same' ? t('details.no_change') : '';
   if (plain) return '<span>' + esc(plain) + '</span>';
-  const g = r.gain.filter((x) => x.used), l = r.lost.filter((x) => x.used), bits = [];
+  const g = r.gain.filter((x) => x.used), l = r.lost.filter((x) => x.used), bits = [], words = [];
+  const bit = (c, w) => { bits.push('<b class="' + c + '">' + esc(w) + '</b>'); words.push(w); };
   const sig = g.some((x) => x.signature), n = g.filter((x) => !x.signature).length;
-  if (sig) bits.push('<b class="is-gain">' + esc(t('details.gain_signature')) + '</b>');
-  if (n) bits.push('<b class="is-gain">' + esc(t('details.gain_trait', { count: n })) + '</b>');
-  if (l.length) bits.push('<b class="is-loss">' + esc(t('details.lose_trait', { count: l.length })) + '</b>');
-  const shown = bothWays(r.changes.filter((c) => c.main), Math.max(1, most - bits.length), (c) => c.delta > 0);
-  const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(statName(c.key) + ' ' + statText(c.key, c.delta)) + '</b>');
+  if (sig) bit('is-gain', t('details.gain_signature'));
+  if (n) bit('is-gain', t('details.gain_trait', { count: n }));
+  if (l.length) bit('is-loss', t('details.lose_trait', { count: l.length }));
+  const main = r.changes.filter((c) => c.main), said = (c) => statName(c.key) + ' ' + statText(c.key, c.delta);
+  /* a row is two lines at most, one on a short screen, or the third and fourth hero leave the window at 1366 (item sweep 2026-12-23); the rest is in Compare All Stats */
+  const least = r.verdict === 'tradeoff' && !bits.length ? 2 : 1;   // a Trade-off names a gain and a loss
+  let room = Math.max(1, most - bits.length), shown = bothWays(main, room, (c) => c.delta > 0);
+  while (room > least && linesOf(shown.map(said).concat(words)) > lines) shown = bothWays(main, --room, (c) => c.delta > 0);
+  const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(said(c)) + '</b>');
   return nums.concat(bits).join('') || '<span>' + esc(t('details.no_change')) + '</span>';
 }
 
@@ -150,11 +164,11 @@ function tableHtml(rows, me) {
 }
 const same = (a, b) => (a.signature || null) === (b.signature || null) && a.id === b.id && a.rank === b.rank;
 
-function heroesHtml(st, rows, wide, slim) {
+function heroesHtml(st, rows, wide, slim, short) {
   const can = rows.some((r) => r.verdict !== 'cannot') && rows[0].slot !== 'ammo';
   const more = can ? '<button type="button" class="hh-tool is-link it-more" data-hs-act="it-wide" aria-pressed="' + wide + '">' + esc(t(wide ? 'details.compare_less' : 'details.compare_all')) + '</button>' : '';
   return sec(t('details.compare'), more) + (wide && can ? tableHtml(rows, st.cs.slot)
-    : '<ul class="it-rows">' + rows.map((r) => '<li' + (r.hero.slot === st.cs.slot ? ' class="is-me"' : '') + '><b class="it-hero">' + esc(r.hero.name) + '</b><span class="it-chg">' + rowHtml(r, slim ? 2 : 3) + '</span>' + chip(r.verdict) + '</li>').join('') + '</ul>');
+    : '<ul class="it-rows">' + rows.map((r) => '<li' + (r.hero.slot === st.cs.slot ? ' class="is-me"' : '') + '><b class="it-hero">' + esc(r.hero.name) + '</b><span class="it-chg">' + rowHtml(r, slim ? 2 : 3, short ? 1 : 2) + '</span>' + chip(r.verdict) + '</li>').join('') + '</ul>');
 }
 
 /* ── the window ── */
@@ -177,7 +191,7 @@ export function patchItem(root, st, ctx) {
   /* the whole table takes the place of the attributes and Traits it repeats */
   markup(pane.querySelector('.it-facts'), wide && !sc.ask ? '' : factsHtml(s, sub, mine));
   /* a question takes the comparison's place, so the window neither grows nor scrolls for it */
-  markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim) : '');
+  markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim, at.short) : '');
   markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short }));
   const said = sc.msg && (sc.msgAt === 'item' || sc.msgAt === 'pick:' + sub.id);
   text(pane.querySelector('.hw-pick-why'), said ? sc.msg : '');

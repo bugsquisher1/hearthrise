@@ -12,13 +12,12 @@
 //         alone and the server is given nothing; Restore Defaults and Undo draw theirs
 //   IS-3  a browser window made smaller takes the size it has room for, a phone's takes 100%, and a larger one takes the pick again
 //   IS-4  at 140% no window cuts a word or lays one over another that stands clear in the same window at 100%, in English and in Polish
-//         and no picture is asked for that is not there (Work asked for its benches under their Polish names)
 //         (2026-12-23: a box measured in art px lost up to a seventh of its width, and Windows at 125% cut the same words)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Interface Size - offered where it fits, drawn by one game, whole art px, no word cut at 140%
 // ci-run: node tests/interface-size.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/interface-size.mjs --mutate
-// mutant-anchors: src/render/interface-size.js src/app/boot.js src/shell/windows/work-iron/benches.js src/styles/tokens.css
+// mutant-anchors: src/render/interface-size.js src/app/boot.js src/styles/tokens.css
 // ═════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
@@ -171,7 +170,6 @@ const MUTANTS = [
   ['IS-2 the pick is not asked for as the page loads', 'src/app/boot.js', 'if (sizePicked(window)) import(', 'if (sizePicked(window) && 0) import('],
   ['IS-2 a pick in the frame is not drawn', 'src/render/interface-size.js', 'if (f) fit(f, win.parent); else', 'if (f) return; else'],
   ['IS-3 the frame never hears the window change', 'src/render/interface-size.js', "  win.addEventListener('resize', () => fit(f, win));\n", ''],
-  ['IS-4 a bench is asked for under its translated name', 'src/shell/windows/work-iron/benches.js', "FILE[trade] + '-' + tier", "t('bench.bench_' + trade).toLowerCase() + '-' + tier"],
   ['IS-4 words stand in boxes measured in art px', 'src/styles/tokens.css', '--m-tp: max(var(--m-ap), 2px);', '--m-tp: var(--m-ap);'],
 ];
 

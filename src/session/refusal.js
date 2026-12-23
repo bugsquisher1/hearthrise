@@ -8,7 +8,7 @@
 // shortfall states (a house build's bag and Storage). Nothing is decided here.
 // ════════════════════════════════════════════════════════════════════════
 
-const ITEM = /^[a-z0-9_]{1,64}$/;
+const ITEM = /^[a-z0-9_]{1,64}$/, PIECE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const n = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 
 /* The counts a shortfall states ({ have, need, bag, storage }; a house build's materials, 2027-01-10-house-from-storage.sql),
@@ -32,17 +32,19 @@ function figuresOf(b, d) {
    { need, have }); null when the answer sent none. The words are src/shell/intent-words.js offerNeedWords'. */
 const needsOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
 
-/** { ok:false, error, verb, slot, condition, field, item, counts, reason, figures, needs } from a refused answer { ok, body, error };
+/** { ok:false, error, verb, slot, condition, field, item, piece, wornBy (the hero slot that wears it), counts, reason, figures, needs } from a refused answer { ok, body, error };
  *  `verb` is the engine's echo of the intent refused (its words may differ by verb: refusal-words.js REFUSAL_VERB_WORDS). */
 export function refusalOf(ans) {
   const b = ans.body && typeof ans.body === 'object' ? ans.body : {};
   const d = b.detail && typeof b.detail === 'object' ? b.detail : {};
   const named = [d, d.detail, b].find((o) => o && typeof o === 'object' && typeof o.item_id === 'string' && ITEM.test(o.item_id)) || null;
-  const item = named ? named.item_id : null;
+  /* a saved setup's plain piece the bag lacks is named `item` (1074-setup-pieces.sql hr_hunt_preset_apply) */
+  const item = named ? named.item_id : b.error === 'missing_item' && typeof b.item === 'string' && ITEM.test(b.item) ? b.item : null;
   return { ok: false, error: (typeof b.error === 'string' && b.error) || ans.error || 'refused',
     verb: typeof b.verb === 'string' && /^[a-z_]{1,32}$/.test(b.verb) ? b.verb : null,
     slot: Number.isInteger(b.slot) ? b.slot : null, condition: Number.isInteger(b.condition) ? b.condition : null,
     field: typeof b.field === 'string' ? b.field.slice(0, 32) : null, item,
+    piece: typeof b.piece === 'string' && PIECE.test(b.piece) ? b.piece : null, wornBy: b.worn && Number.isInteger(b.worn.slot) ? b.worn.slot : null,
     counts: countsOf(named),
     figures: figuresOf(b, d),
     needs: needsOf(b.needs),

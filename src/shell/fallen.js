@@ -32,7 +32,7 @@ import { packFor } from './hunt-list.js';
 import { lowItems } from './low-supply.js';
 import { goAskOf, leadPlays } from './go-ask.js';
 import { pressJobBlock } from './job-words.js';
-import { monsterName, itemName } from './widgets/bits.js';
+import { monsterName, itemName, slainBy } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 
@@ -49,7 +49,7 @@ const byWord = () => (typeof document !== 'undefined' && uiIron(document) ? 'dea
 export const diedWords = (name, hunt, monster) => (!hunt ? t('death.title', { name }) : monster ? t(byWord(), { name, ground: huntName(hunt), monster: monsterName(monster) })
   : t('death.title_in', { name, ground: huntName(hunt) }));
 
-const killedWords = (row) => (row.monster ? t('death.killed', { monster: monsterName(row.monster) }) : '');
+const killedWords = (row) => (row.monster ? slainBy(row.monster, 'death.killed') : '');
 /** The bar's own food the hero is out of, or ''. */
 const outWords = (cs) => { const out = lowItems(cs, { manaMax: 0 })[0]; return out ? t('death.out_of', { item: itemName(out.item) }) : ''; };
 
@@ -89,11 +89,11 @@ export function wayBackOf(account, cs) {
 }
 
 /** THE HUNT THIS HERO'S PARTY IS ON WITHOUT IT, or null: the one it fell out of (wayBackOf), or the one it left with its seat still held. Leave Hunt (All)
-    lands one hero after another, so an own hero on its way home counts as home, and an own seat is judged by that hero's own hunt, never by this one's older read. */
+    lands one hero after another, so an own hero on its way home counts as home, one at the Training Yard is not hunting, and an own seat is judged by that hero's own hunt, never by this one's older read. */
 export function outOf(account, cs) {
   const h = huntOf(cs), p = partyMembershipOf(cs), own = heroes(account).filter((o) => o !== cs);
   if (h && !h.ended) return null;
-  const out = (o) => { const k = huntOf(o); return !!k && !k.ended && o.leaveAt() === null; };
+  const out = (o) => { const k = huntOf(o); return !!k && !k.ended && !trainingOf(k.huntId) && o.leaveAt() === null; };
   const seatOut = (s) => { const o = own.find((x) => { const q = partyMembershipOf(x); return !!q && q.id === p.id && q.me === s.seat; }); return o ? out(o) : s.hunting; };
   const way = wayBackOf(account, cs);
   if (p ? !p.seats.some((s) => s.seat !== p.me && seatOut(s)) : way && !out(way.mate)) return null;
@@ -143,9 +143,11 @@ export async function walkIn(account, cs, hunt) {
 }
 /** ...and what came of it. */
 export const rejoinedWords = (cs, r) => t(r && r.seated ? 'death.back_seated' : 'death.back_going', { name: nameOf(cs) || t('away.your_hero') });
+/* In the new interface the line goes once it is old news: "on the way back to the party" stood beside the finished Hunt Report. */
+const BACK_FADE_MS = 10000;
 /** The press from a line or the popup: what came of it stands as its own line; a refusal is the caller's to show. */
 export async function rejoinAndSay(ctx, cs, way) {
   const r = await rejoinPress(ctx, cs, way);
-  if (r && r.ok && ctx.alerts) ctx.alerts.say(cs, { id: 'rejoined:' + Date.now(), kind: 'party', session: null, transient: true, text: rejoinedWords(cs, r) });
+  if (r && r.ok && ctx.alerts) ctx.alerts.say(cs, { id: 'rejoined:' + Date.now(), kind: 'party', session: null, transient: true, text: rejoinedWords(cs, r), ...(uiIron(globalThis.document) ? { fadeMs: BACK_FADE_MS } : null) });
   return r;
 }

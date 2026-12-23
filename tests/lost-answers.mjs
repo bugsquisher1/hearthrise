@@ -11,7 +11,7 @@
 // ci-run: node tests/lost-answers.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/lost-answers.mjs --mutate
 //
-// mutant-anchors: src/session/press-keys.js src/session/server.js src/session/refusal.js src/session/market-gesture.js src/data/refusal-words.js src/shell/intent-words.js src/app/boot.js src/session/town-intents.js src/shell/windows/havora/works.js
+// mutant-anchors: src/session/press-keys.js src/session/server.js src/session/refusal.js src/session/market-gesture.js src/data/refusal-words.js src/shell/intent-words.js src/app/boot.js src/session/town-intents.js src/session/rare-open.js src/shell/windows/havora/works.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // QA PASS 13 P1 (exports/qa13-b): the reply dropped after the server acted read "No connection, nothing changed", the gold shown stayed
@@ -32,6 +32,8 @@
 //   LA-9  EVERY VERB IS KEYED: an RPC the client calls takes a key on the server or stands on KEYLESS below with why
 //   LA-10 THE PAGE USES IT: boot hands the press layer to its one server link; the server reached again wakes a waiting press at once
 //   LA-11 WHAT IS ON SCREEN: an unanswered press re-reads its hero; a replayed gift's words hold no blanks
+//   LA-12 A RARE'S SEAL (2026-12-23): opening one repeats safely, so it has no key, and its lost answer is asked for again all the same,
+//         until it comes: the seal was open on the server and the player was told "Couldn't connect", never what it held
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -335,6 +337,19 @@ async function rules(base) {
     const p = await M.T.throwPowder({ server, townOf: () => null }, cs, Object.keys((await imp('src/data/gold-sinks.js')).SHOW_FLAMES)[0], 250);
     if (!p.ok || p.price !== 250) fails.push('LA-11 a replayed powder reads ' + JSON.stringify(p));
   }
+  { // LA-12
+    const sent = [], held = [], piece = '11111111-1111-4111-8111-111111111111';
+    const waits = [];
+    const link = M.S.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 'jwt', offline: () => false,
+      fetch: async (url, init) => { sent.push([url.split('/').pop(), JSON.parse(init.body)]); if (sent.length < 3) throw new TypeError('connection reset'); return { ok: true, status: 200, json: async () => ({ ok: true, version: 2 }) }; },
+      watch: { asked: () => 1, answered() {}, failed() {}, hold: (on) => { held.push(on); } },
+      press: (po) => M.P.createPressKeys({ ...po, setTimer: (fn) => { waits.push(fn); } }) });
+    const took = [], cs = { slot: 0, status: 'ready', intents: null, load: async (b) => { took.push(b.version); } };
+    const p = (await imp('src/session/rare-open.js')).openRare({ server: link }, cs, { id: piece });
+    for (let n = 0; n < 6; n++) { for (let i = 0; i < 12; i++) await tick(); for (const go of waits.splice(0)) go(); }
+    const r = await soon(p), same = sent.every(([verb, b]) => verb === 'hr_piece_open' && b.p_piece === piece && b.p_slot === 0 && !('p_idem' in b));
+    if (!r.ok || sent.length !== 3 || !same || took.join() !== '2' || held.join() !== 'true,false') fails.push('LA-12 a seal whose answer was lost twice ended ' + JSON.stringify({ r, sent, took, held }));
+  }
   return fails;
 }
 
@@ -342,7 +357,9 @@ const PK = 'src/session/press-keys.js';
 const MUTANTS = [
   ['a fresh key on the retry (LA-1)', PK, '        ans = await send(body);\n      }', "        ans = await send({ ...body, [Object.keys(body).find((k) => k === 'p_idem' || k === 'intentId')]: globalThis.crypto.randomUUID() });\n      }"],
   ['a lost answer is an answer (LA-1)', PK, '    if (!p.kept && !lostAnswer(ans)) {', '    if (!p.kept) {'],
-  ['the link keys nothing (LA-1)', 'src/session/server.js', "if (args && typeof args.p_idem === 'string' && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));", ''],
+  ['the link keys nothing (LA-1)', 'src/session/server.js', "if (args && (typeof args.p_idem === 'string' || (opt && opt.again)) && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));", ''],
+  ['a seal\'s lost answer is not asked for again (LA-12)', 'src/session/rare-open.js', ', { again: true }', ''],
+  ['the link asks for no lost answer without a key (LA-12)', 'src/session/server.js', " || (opt && opt.again)", ''],
   ['the engine\'s intents are not keyed (LA-1)', 'src/session/server.js', "asked && typeof asked.intentId === 'string' ? keys.press('hr-accrue', asked, 'intentId', ask) : ask(asked);", 'ask(asked);'],
   ['a gateway error is the server\'s word (LA-1)', 'src/session/server.js', "  return ans.status === 0 ? ans.error === 'network' : ans.status >= 500", "  return ans.status === 0 ? ans.error === 'network' : ans.status >= 600"],
   ['a yes cut off on its way is a refusal (LA-1)', 'src/session/server.js', 'cut = res.ok && res.status !== 204;', 'body = null;'],
@@ -374,5 +391,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/lost-answers.mjs', pure, mutants: MUTANTS,
-  green: 'one press is one key until its answer is known (LA-1 to LA-11)' })
+  green: 'one press is one key until its answer is known (LA-1 to LA-12)' })
   .then((code) => process.exit(code));

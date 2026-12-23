@@ -22,11 +22,14 @@
 //   WK-7  TRAIN AFTER THIS JOB (1654-job-then-train.sql): the switch reads the server's job_then; a press sends ONE hr_job_then_set of the skill the hero's role fights with,
 //         a skill press that skill, a press while on null (off); on again it asks the skill last picked; the running job's Then row names it; below
 //         the training Level the switch is off and says the Level; a server without the section draws no switch
+//   WK-8  WHILE THE HERO ON SCREEN TRAINS, at 1366×768: the order stands whole over the action bar as in town, under the training's own bar, inside the World
+//         (town review T109: the window ended above the bar and the order was cut in half)
+//   WK-9  IN PORTUGUESE AND POLISH the workstations' pictures are drawn and no value of the board is cut
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
+// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
@@ -63,9 +66,9 @@ function account(e, { orders = true, lit = true } = {}) {
   tj.recipes = [
     { id: 'meal_b0', name: 'Cook Shrimp', trade: 'cooking', kind: 'meal', band: 0, face: 'cooked_shrimp', r_level: 1, inputs: { shrimp: 1 },
       quote: { ok: true, count: 3, fee: 0, made: 438, ends_at: new Date(Date.parse(at) + 4 * HOUR).toISOString() }, order: order(438, 438, 1, 438, { shrimp: 438 }, at, 30) },
-    { id: 'meal_b1', name: 'Press Turnip Juice', trade: 'cooking', kind: 'meal', band: 1, face: 'turnip_juice', r_level: 11, inputs: { turnip: 1 },
+    { id: 'meal_b1', name: 'Press Turnip Juice', trade: 'cooking', kind: 'meal', band: 1, face: 'turnip_juice', r_level: 11, inputs: { shrimp: 1, turnip: 1 },   // shrimp held, turnips not: the short line names the turnip (T115)
       quote: { ok: false, error: 'short_inputs', item_id: 'turnip' }, order: Object.assign({}, short, { item_id: 'turnip' }),
-      each: { lot: 1, ms: 60000, xp: 60, level: 12, needs: { turnip: 1 }, short: { turnip: 1 } } },
+      each: { lot: 1, ms: 60000, xp: 60, level: 12, needs: { shrimp: 1, turnip: 1 }, short: { turnip: 1 } } },
     { id: 'meal_b2', name: 'Bake Bread', trade: 'cooking', kind: 'meal', band: 2, face: 'bread', r_level: 21, inputs: { wheat: 1 },
       quote: { ok: false, error: 'rung_locked', level: 12, need: 21 }, order: { ok: false, error: 'rung_locked', level: 12, need: 21, lot: 1, max: 0 } },
     { id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', kind: 'bar', band: 0, face: 'bronze_bar', r_level: 1, inputs: { copper_ore: 2 },
@@ -116,7 +119,7 @@ async function checks(overrides, shots, opts) {
       await shot(page, 'work-iron-' + viewport.width);
       if (!r || r.tools.join() !== '1,1,5,1,12,24,1,1,1' || r.picked !== 'cooking' || r.job !== 'meal_b0') fails.push('WK-1 the rack or the pick' + at + ' reads ' + JSON.stringify(r));
       else if (!r.start || !r.convSeen || r.over || r.amount !== '438' || r.out !== '438 Cooked Shrimp' || r.name !== 'Cooked Shrimp' || r.takes !== '3h 39m' || !new RegExp('^13,1\\d\\d Cooking ' + THEN + '$').test(r.xp) || r.cost !== null
-        || r.lit !== 'Max' || r.supply !== 'Enough for 4h 8m of party hunting, based on recent hunts.' || !/Kitchen Knife, 9h of work left/.test(r.tool) || r.day !== '8h' || !/^Resets in /.test(r.resets)) fails.push('WK-1 the board' + at + ' reads ' + JSON.stringify(r));
+        || r.lit !== 'Max' || r.supply !== 'Enough for 4h 8m of party hunting, based on recent hunts.' || !/Kitchen Knife, 9h of work left/.test(r.tool) || r.day !== '8h' || !/^Resets In /.test(r.resets)) fails.push('WK-1 the board' + at + ' reads ' + JSON.stringify(r));
       if (r && r.small.length) fails.push('WK-1 text under 12 px' + at + ': ' + r.small.slice(0, 3).join(' | '));
       if (errors.length) fails.push('WK-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       if (runs('WK-2') && r && r.job === 'meal_b0') {
@@ -131,15 +134,16 @@ async function checks(overrides, shots, opts) {
         if (asked(s, 'hr_trade_order_quote').length !== 1 || (await page.$eval(W + '.wk-num', (e) => e.value)) !== '438') fails.push('WK-2 Max asked the server or did not show the max' + at);
         /* typed: 600 is more than the max, the server brings it down; the ask goes once the typing rests */
         await page.fill(W + '.wk-num', '250');
-        await page.waitForTimeout(700);
+        const quoted = async (n) => { for (let i = 0; i < 60 && asked(s, 'hr_trade_order_quote').length < n; i++) await page.waitForTimeout(100); await page.waitForTimeout(400); };   // the typing's rest runs long on a busy machine
+        await quoted(2);
         const q2 = asked(s, 'hr_trade_order_quote');
         if (q2.length !== 2 || q2[1].p_amount !== 250) fails.push('WK-2 the typed amount' + at + ' asked ' + JSON.stringify(q2.slice(1)));
         await shot(page, 'work-iron-typed-' + viewport.width);
         /* a small order's XP is the server's, rounded DOWN (src/core/trades.js jobBound; town review: 10 shrimp promised 4 and gave 3): 7 at 3.7 s is 25.9 s */
-        await page.fill(W + '.wk-num', '7'); await page.waitForTimeout(700);
+        await page.fill(W + '.wk-num', '7'); await quoted(3);
         const smallXp = await page.$eval(W + '[data-f="xp"] > b', (b) => b.textContent), wantXp = Math.floor((25900 * xpPm(12, 1)) / 1000000);
         if (!smallXp.startsWith(wantXp + ' Cooking')) fails.push('WK-2 a 25.9 s order' + at + ' promises ' + JSON.stringify(smallXp) + ', the server pays ' + wantXp);
-        await page.fill(W + '.wk-num', '250'); await page.waitForTimeout(700);
+        await page.fill(W + '.wk-num', '250'); await quoted(4);
         /* Start: ONE order start of the server's order, amount and gold, no count of tries */
         await click(page, '.wk-start', 500);
         const st = asked(s, 'hr_trade_order_start'), old = asked(s, 'hr_trade_job_start');
@@ -179,6 +183,9 @@ async function checks(overrides, shots, opts) {
         const sh = await page.$eval(W + '.wk-board', (b) => ({ short: Array.from(b.querySelectorAll('.wk-in.is-short')).map((e) => e.textContent).join(), start: b.querySelector('.wk-start').disabled, why: b.querySelector('.wk-start').getAttribute('data-off-why'), name: b.querySelector('.wk-name').textContent }));
         await shot(page, 'work-iron-short-' + viewport.width);
         if (!/Owned 0/.test(sh.short) || !/Missing/.test(sh.short) || !sh.start || !sh.why || sh.name !== 'Turnip Juice') fails.push('WK-3 the short job' + at + ' reads ' + JSON.stringify(sh));
+        /* T115: the red line names the material the hero lacks, not the recipe's first one (the shrimp is held) */
+        const line = await page.$eval(W + '.wk-supply', (e) => e.firstElementChild.textContent);
+        if (!/Turnip/.test(line) || /Shrimp/.test(line)) fails.push('WK-3 the short line' + at + ' reads ' + JSON.stringify(line));
         /* ...and still says what 100 of it would take and give (1686 each: a minute a lot), so the player sees why to go and get turnips */
         const pv = await page.evaluate(LOOK, W);
         if (pv.takes !== '1h 40m' || !/^[\d,]+ Cooking/.test(pv.xp || '') || pv.out !== '100 Turnip Juice' || !/Missing 100/.test(sh.short)) fails.push('WK-3 the short job\'s preview' + at + ' reads ' + JSON.stringify({ takes: pv.takes, xp: pv.xp, out: pv.out, short: sh.short }));
@@ -307,6 +314,39 @@ async function checks(overrides, shots, opts) {
       }
       await old.ctx.close();
     }
+    if (runs('WK-8')) {
+      const { ctx, page, up, errors } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
+        account(e); const from = new Date(Date.now() - 2700000).toISOString();
+        e.hunt = { session_id: '5b3f9a52-0c1d-4a7e-9d0a-1f2e3d4c5b6a', hunt_id: 'training_yard_melee', ended: false, session: { id: '5b3f9a52-0c1d-4a7e-9d0a-1f2e3d4c5b6a', hunt: 'training_yard_melee', phase: 'hunting', preset: 0, entered_at: from, tally: { xp: { melee: 900 } } } };
+        e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: { skill: 'melee', where: 'yard', since: from, fee_h: 1700, paid: 1700 }, last_stop: null });
+      } });
+      if (!up || !(await openWork(page))) fails.push('WK-8 the Work window did not open'); else {
+        await page.waitForTimeout(500);
+        const r = await page.evaluate((w) => { const box = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, win = box(w.trim()), strip = box('.ht-bar.is-iron'), board = document.querySelector(w + '.wk-board');
+          return { foot: Math.round(win.bottom), top: Math.round(win.top), strip: strip && strip.height ? Math.round(strip.bottom) : null, board: board.clientHeight, more: board.scrollHeight - board.clientHeight }; }, W);
+        await shot(page, 'work-iron-while-training');
+        if (r.strip === null || r.top < r.strip || r.foot > 768 || r.board < 260 || r.more > 2) fails.push('WK-8 while the hero trains the window stands ' + JSON.stringify(r));
+      }
+      if (errors.length) fails.push('WK-8 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('WK-9')) for (const code of ['pt-BR', 'pl-PL']) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: account });
+      const say = (what) => fails.push('WK-9 in ' + code + ' ' + what);
+      if (!up || !(await openWork(page))) say('the Work window did not open'); else {
+        await page.waitForTimeout(300);
+        const at = await page.evaluate((w) => { const root = document.querySelector(w + '.wk'), pic = (e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1];
+          return { trade: root.querySelector('.wk-tool[aria-selected="true"] ').innerText, station: pic(root.querySelector('.wk-station')), cut: Array.from(root.querySelectorAll('.wk-order .wk-facts .ik-row, .wk-facts .ik-row')).filter((e) => e.offsetParent).map((e) => e.lastElementChild).filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; }, W);
+        if (/Cooking/.test(at.trade)) say('the window is still in English');
+        if (at.station !== 'kitchen-1.png') say('the workstation\'s picture is ' + at.station);
+        if (at.cut.length) say('a value is cut: ' + at.cut.join(' | '));
+        await shot(page, 'work-iron-' + code);
+        await click(page, '[data-hs-act="wtiers"]', 500);
+        const tiers = await page.$$eval(W + '.wk-tc-art', (l) => l.map((e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1]));
+        if (!tiers.includes('forge-1.png') || !tiers.includes('library-1.png') || !tiers.includes('workshop-1.png')) say('the workstations\' pictures are ' + tiers.join());
+      }
+      await ctx.close();
+    }
     if (runs('WK-6')) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => account(e, { orders: false }) });
       if (!up || !(await openWork(page))) fails.push('WK-6 the Work window did not open'); else {
@@ -324,6 +364,9 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+    ['WK-9 a workstation\'s picture goes by its name on screen', 'src/shell/windows/work-iron/benches.js', "PICTURE[trade] + '-'", "WORK_BENCHES.trades[trade].toLowerCase() + '-'"],
+    ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm)', '!hunt'],
+    ['WK-8 a window that starts lower runs off the screen', 'src/shell/window-fit.js', 'over && hunt ? layer.clientHeight - gap - at.top : null', 'null'],
     ['WK-1 the rack loses a trade\'s Level', 'src/shell/windows/work-iron/body.js', "text(b.querySelector('.wk-lv'), tr ? whole(tr.level) : '');", "text(b.querySelector('.wk-lv'), '');"],
     ['WK-1 every preset lights when the amounts clamp alike', 'src/shell/windows/work-iron/order.js', "at === f.amount && full && !(isMax && same)", "at === f.amount"],
     ['WK-2 a finished job reads what it has made so far', 'src/shell/windows/work-iron/order.js', "t(job.due ? 'bench.made' : 'bench.made_so_far')", "t('bench.made_so_far')"],
@@ -331,6 +374,7 @@ const MUTANTS = [
     ['WK-2 a running job is drawn short from the bag', 'src/shell/windows/work-iron/order.js', "running ? 'taken' : shortNow ? 'short' : 'held'", "running ? 'short' : shortNow ? 'short' : 'held'"],
     ['WK-2 a preset sends tries, not the amount', 'src/shell/windows/work-iron/order.js', "return pickAmount(ctx.account, cs, r.id, n, repaint);", "return pickAmount(ctx.account, cs, r.id, Math.ceil(n / Math.max(1, f.lot)) * 7, repaint);"],
     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
+    ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lackOf(st, r, need) || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
     ['WK-3 a short job hides its time', 'src/shell/windows/work-iron/order.js', ": pv ? leftSpan(pv.ms) : f.asking", ": f.asking"],
     ['WK-3 a short job previews one lot, not the amount', 'src/shell/windows/work-iron/order.js', "Math.ceil(ea.needs[id] * pv.times)", "ea.needs[id]"],
     ['WK-3 a short job loses the press to its maker', 'src/shell/windows/work-iron/order.js', "maker = shortNow ? makerOf(st, r, need) : null", "maker = null"],

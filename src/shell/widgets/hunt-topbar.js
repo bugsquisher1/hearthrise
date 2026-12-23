@@ -336,9 +336,9 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (action !== 'leave' || btn.hasAttribute('data-pending') || btn.hasAttribute('data-leaving')) return;
   clearTimeout(SURE.get(btn));
   const asked = btn.hasAttribute('data-sure');
+  const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));   // a trainee is on no hunt: its Stop asks once, and is told so
   attr(btn, 'data-sure', null);
   /* Training stops at the first press; ?ui=iron asks there too when an hour is paid for, since it is not refunded (review T113's note, 2026-12-23) */
-  const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));
   if (!asked && (!train || (ironHud(ctx.doc) && train.feeH > 0))) {
     attr(btn, 'data-sure', true);
     SURE.set(btn, setTimeout(() => { attr(btn, 'data-sure', null); renderHuntTopbar.patch(el, ctx); }, SURE_MS));
@@ -351,6 +351,6 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   const r = await leaveNow(ctx);
   attr(btn, 'data-pending', null);
   attr(el.querySelector('.hh-intent-msg'), 'data-lost', !r.ok && connection.state() === 'lost' ? true : null);
-  text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));
+  text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) || train ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));
   renderHuntTopbar.patch(el, ctx);
 };

@@ -220,6 +220,15 @@ import { HUD as HUD_PL } from '../src/data/text/pl-PL/hud.js';
 import { COACH_TEXT } from '../src/data/text/coach.js';
 import { COACH as COACH_PT } from '../src/data/text/pt-BR/coach.js';
 import { COACH as COACH_PL } from '../src/data/text/pl-PL/coach.js';
+import { MARKET_TEXT as MARKET_EN } from '../src/data/text/market.js';
+import { MARKET as MARKET_PT } from '../src/data/text/pt-BR/market.js';
+import { MARKET as MARKET_PL } from '../src/data/text/pl-PL/market.js';
+import { CONTROLS_TEXT as CONTROLS_EN } from '../src/data/text/controls.js';
+import { CONTROLS as CONTROLS_PT } from '../src/data/text/pt-BR/controls.js';
+import { CONTROLS as CONTROLS_PL } from '../src/data/text/pl-PL/controls.js';
+import { SHOP_TEXT as SHOP_EN } from '../src/data/text/shop.js';
+import { SHOP as SHOP_PT } from '../src/data/text/pt-BR/shop.js';
+import { SHOP as SHOP_PL } from '../src/data/text/pl-PL/shop.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
@@ -1569,6 +1578,22 @@ async function weighhouse(page, tag, fails) {
     return { on: Array.from(document.querySelectorAll('[data-hs-win="market"] .hw-tab')).filter((t) => window.__cross(b, window.__r(t))).map((t) => t.textContent),
       row: window.__cross(b, window.__r('[data-hs-win="market"] .hw-mk-greet')), hits: window.__hits(document.querySelector('[data-hs-win="market"] .hw-mk-refresh')) }; });
   if (lie.on.length || !lie.row || !lie.hits) fails.push('PH-23 [' + tag + '] Refresh lies on a tab or out of the purse\'s row: ' + JSON.stringify(lie));
+  /* every tab whole in Portuguese and Polish (frozen copy 2026-12-23: History cut by 23 and 45 px at 922x423), on one row or two */
+  const small = page.viewportSize();
+  for (const size of [small, { width: 922, height: 423 }]) {
+    await page.setViewportSize(size); await page.waitForTimeout(150);
+    for (const [lang, m, c, sh] of [['en', MARKET_EN, CONTROLS_EN, SHOP_EN], ['pt-BR', MARKET_PT, CONTROLS_PT, SHOP_PT], ['pl-PL', MARKET_PL, CONTROLS_PL, SHOP_PL]]) {
+      const cut = await page.evaluate(([to, words]) => {
+        const root = document.documentElement, was = root.lang, row = document.querySelector('[data-hs-win="market"] .hw-tabs'), tabs = [...row.querySelectorAll('.hw-tab')], old = tabs.map((e) => e.textContent);
+        root.lang = to; tabs.forEach((e) => { e.textContent = words[e.getAttribute('data-tab')] || e.textContent; });
+        const edge = row.getBoundingClientRect().right, out = tabs.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > edge + 1).map((e) => e.textContent + ' +' + Math.round(e.getBoundingClientRect().right - edge));
+        root.lang = was; tabs.forEach((e, i) => { e.textContent = old[i]; });
+        return out;
+      }, [lang, { browse: m.browse, sell: c.sell, offers: sh.offer_tab, mine: m.my_listings, history: m.history }]);
+      if (cut.length) fails.push('PH-23 [' + size.width + 'x' + size.height + '] a tab is cut in ' + lang + ': ' + cut.join(', '));
+    }
+  }
+  await page.setViewportSize(small); await page.waitForTimeout(150);
   await page.click('[data-hs-win="market"] .hw-tab[data-tab="sell"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelector('.hw-mk-sell .hw-mk-row'), null, 4000))) { fails.push('PH-23 [' + tag + '] CONTROL: nothing to sell'); return; }
   await page.click('.hw-mk-sell .hw-mk-row', { timeout: 2500 }).catch(() => null);
@@ -3408,7 +3433,7 @@ const MUTANTS = [
   /* UI audit 2026-11-18: the list's height, a head four lines tall, the rune column, a lock with no requirement */
   ['PH-1 the phone sentence stands its condition on a line of its own', 'src/styles/hunt.css', '  .ca-conds { display: contents; }\n', ''],
   ['PH-1 the run\'s name takes a line over its heads again', 'src/shell/windows/configure-action.js', "(run.label ? ' aria-label=\"' + esc(run.label) + '\"' : '') + '>'", "'>' + (run.label ? '<h3 class=\"ca-run-label\">' + esc(run.label) + '</h3>' : '')"],
-  ['PH-1 a column head says cheapest first on four lines', 'src/data/text/bar.js', "  col_per_mana: 'g per mana',", "  col_per_mana: 'g per mana, cheapest first',"],
+  ['PH-1 a column head says cheapest first on four lines', 'src/data/text/bar.js', "  col_per_mana: 'gp per Mana',", "  col_per_mana: 'gp per Mana, cheapest first',"],
   ['PH-1 the rune column wraps beside an empty third of the window', 'src/styles/hunt.css', 'minmax(0, 1fr) 44px 76px 140px;', 'minmax(0, 1fr) 44px 76px 60px;'],
   ['PH-1 a locked row says nothing of what it needs', 'src/shell/windows/configure-action.js', "  text(el.querySelector('.ca-need-t'), r.locked ? r.need || '' : '');", "  text(el.querySelector('.ca-need-t'), '');"],
   ['PH-1 a spell under its level reads open', 'src/shell/action-facts.js', '    return have !== null && have < r.unlock ? level(abilitySkill(r), r.unlock) : null;', '    return null;'],
@@ -3511,6 +3536,7 @@ const MUTANTS = [
   ['PH-22 How you fight loses its height', 'src/styles/app.css', 'overflow-y: auto; overscroll-behavior: contain; }\n  .auth-card.is-create .auth-message:empty', 'overflow-y: auto; overscroll-behavior: contain; max-height: 120px; }\n  .auth-card.is-create .auth-message:empty'],
   ['PH-23 Refresh is cut in half', 'src/styles/market.css', '  .hw-mk-refresh { position: absolute; top: calc(100% + 6px); left: 0; margin: 0; }\n', ''],
   ['PH-23 Refresh lies on Browse', 'src/styles/market.css', '  .hw-mk-refresh { position: absolute; top: calc(100% + 6px); left: 0; margin: 0; }\n', '  .hw-mk-refresh { position: absolute; top: 0; left: 0; margin: 0; }\n'],
+  ['PH-23 the tabs stand on one row whatever their words', 'src/styles/market.css', '  .hw-mk > .hw-tabs { flex-wrap: wrap; }\n', ''],
   ['PH-23 the sell sheet keeps its purse and tabs', 'src/styles/market.css', '  .hw-mk:has(.hw-mk-sell.is-on.is-paged) > :is(.hw-mk-greet, .hw-tabs) { display: none; }\n', ''],
   ['PH-23 what it would fetch comes first', 'src/styles/market.css', '  .hw-mk-sell .hw-mk-facts { order: 1; }\n', '  .hw-mk-sell .hw-mk-facts { order: -1; min-height: 80px; }\n'],
   ['PH-23 Sort is cut at the sheet\'s edge', 'src/styles/windows.css', '  .hw-find .hw-search { flex: 1 1 0; min-width: 0; }\n', '  .hw-find .hw-search { flex: none; width: 260px; }\n'],

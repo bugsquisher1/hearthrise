@@ -49,6 +49,11 @@
 :root[data-ui="iron"] .rp-grp > .ik-sec > :is(.rp-tot, .rr-auto) { order: 3; }
 :root[data-ui="iron"] .rp-tot { font: 700 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-value); }
 :root[data-ui="iron"] .rp-rows > .ik-row { font-size: var(--t-small); line-height: 1.25; }
+/* a boss's Tip is a sentence: it takes further lines inside the column, never a way out of it (seen by playing, 2026-12-23) */
+:root[data-ui="iron"] .rp-boss .ik-row { white-space: normal; }
+:root[data-ui="iron"] .rp-boss .ik-row > :first-child { flex: none; max-width: 100%; }
+:root[data-ui="iron"] .rp-boss .ik-row > :last-child { min-width: 0; text-align: right; }
+:root[data-ui="iron"] .rp-boss .ik-row > :last-child:empty { display: none; }
 /* Details: the party's rows (report-details.js) in the place of the old card's lines, which a climb's and a training card keep */
 :root[data-ui="iron"] .is-told .hsum-more > :not(summary, .rp-more) { display: none; }
 :root[data-ui="iron"] .rp-more { padding-top: calc(2 * var(--m-ap)); }
@@ -76,13 +81,14 @@
 :root[data-ui="iron"] .rr-auto[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/report/check-on.png'); }
 :root[data-ui="iron"] .rp-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(17 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-act > span { min-width: 0; }
-:root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow-wrap: anywhere; }   /* whole, on a second line where it needs one */
 :root[data-ui="iron"] .rp-act b { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .rp-act small { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .rp-act small:empty { display: none; }
 :root[data-ui="iron"] .rp-does { display: flex; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr); gap: 4px; }   /* two presses: the name keeps its own line */
 :root[data-ui="iron"] .rp-act:has(.rp-open:not([hidden])) > .rp-does { justify-content: flex-end; }
+:root[data-ui="iron"] .rp-loot.is-long > .rp-act { min-height: calc(27 * var(--m-ap)); }   /* one find's line takes two: every pick keeps their room */
 :root[data-ui="iron"] .rp-loot.is-cached > .rp-act { min-height: calc(39 * var(--m-ap)); }   /* a report with a cache keeps the room of its two presses for every pick, so nothing under it moves */
 :root[data-ui="iron"] .rp-falls { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .rp-falls > li + li { margin-top: 4px; padding-top: 4px; box-shadow: 0 -1px 0 var(--k-groove); }
@@ -192,7 +198,7 @@
 /* the skill beside the hero who raised it, one plate as tall as its figure */
 :root[data-ui="iron"] .rr.is-train { display: grid; grid-template-columns: minmax(0, 1fr) calc(104 * var(--m-ap)); align-items: center; align-content: center; column-gap: calc(8 * var(--m-ap)); }
 :root[data-ui="iron"] .rr.is-train > .rr-row { width: 100%; }
-:root[data-ui="iron"] .rr.is-train .rr-facts { min-height: 0; }
+:root[data-ui="iron"] .rr.is-train > .rr-row { min-height: 0; }
 :root[data-ui="iron"] .re-top[data-kind="train"] { height: auto; margin: 0 0 0 calc(3 * var(--m-ap)); padding: calc(9 * var(--m-ap)) calc(9 * var(--m-ap)); gap: calc(8 * var(--m-ap)); }
 :root[data-ui="iron"] .re-top[data-kind="train"] .re-words { flex: 1; width: auto; margin: 0; }
 :root[data-ui="iron"] .re-top[data-kind="train"] .re-view { flex: none; width: 64px; height: 64px; background: url('../../assets/ui/iron/character/skill-melee.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
@@ -217,7 +223,12 @@
 :root[data-ui="iron"] .rr-msg:empty { display: none; }
 /* with a Rare open it stands beside the tabs, under the presses it answers and over nothing */
 :root[data-ui="iron"] .is-inked ~ .rr-msg { left: auto; right: 0; bottom: auto; top: calc(98 * var(--m-ap)); max-width: calc(116 * var(--m-ap)); transform: none; padding: 2px 0; background: none; box-shadow: none; text-align: right; white-space: normal; }
-:root[data-ui="iron"] .rr-row { width: calc(82.5 * var(--rr-n, 4) * var(--m-ap)); margin: 0 auto; }
+/* a seal picked, or a Rare with eight lines of changes: the window keeps its height. The floor (`--rr-floor`, what the facts have under `--rr-figs`, a line of names, the figures
+   and their ledge) is the whole row's, so a name on two lines takes its second from the room under the facts, never from the window (hunting review 2026-12-23 H146) */
+:root[data-ui="iron"] .rr-row { --rr-line: calc(1.25 * var(--t-small)); --rr-figs: calc(81.5 * var(--m-ap)); --rr-floor: calc(117 * var(--m-ap)); display: flex; flex-direction: column; width: calc(82.5 * var(--rr-n, 4) * var(--m-ap)); min-height: calc(var(--rr-line) + var(--rr-figs) + var(--rr-floor)); margin: 0 auto; }
+:root[data-ui="iron"] .rr-row[hidden] { display: none; }
+:root[data-ui="iron"] .rr.is-alone > .rr-row { --rr-figs: calc(102 * var(--m-ap)); --rr-floor: calc(86 * var(--m-ap)); }
+:root[data-ui="iron"] .rr .is-inked ~ .rr-row { --rr-floor: calc(104 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.rr-heroes, .rr-facts) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--rr-n, 4), minmax(0, 1fr)); }
 :root[data-ui="iron"] .rr-heroes > li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 :root[data-ui="iron"] .rr-heroes b { font: 700 var(--t-small)/1.25 var(--f-display); letter-spacing: .05em; color: var(--k-count); }
@@ -227,11 +238,8 @@
 :root[data-ui="iron"] .rr-heroes > li:not(.is-sel, :hover) canvas { filter: brightness(.75); }
 :root[data-ui="iron"] .rr-heroes > li.is-fallen canvas { filter: saturate(.4) brightness(.8); }
 :root[data-ui="iron"] .rr-heroes > li.is-fallen:not(.is-sel, :hover) canvas { filter: saturate(.35) brightness(.6); }
-:root[data-ui="iron"] .rr-ledge { position: relative; z-index: -1; width: 100%; height: calc(21 * var(--m-ap)); }
-/* a seal picked, or a Rare with eight lines of changes: the window keeps its height */
-:root[data-ui="iron"] .rr-facts { min-height: calc(86 * var(--m-ap)); }
-:root[data-ui="iron"] .rr:not(.is-alone) .rr-facts { min-height: calc(117 * var(--m-ap)); }
-:root[data-ui="iron"] .rr .is-inked ~ .rr-row > .rr-facts { min-height: calc(104 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-ledge { flex: none; position: relative; z-index: -1; width: 100%; height: calc(21 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-facts { flex: 1 0 auto; }
 :root[data-ui="iron"] .rr-facts > section { min-width: 0; padding: 0 calc(5 * var(--m-ap)); cursor: pointer; font: 500 var(--t-micro)/1.25 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .rr-facts > section + section { box-shadow: -1px 0 0 var(--k-groove), -2px 0 0 var(--k-void); }
 :root[data-ui="iron"] .rr-facts :is(p, dl) { margin: 0; }
@@ -273,7 +281,7 @@
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { grid-area: 1 / 2 / span 2; flex-wrap: nowrap; margin: 4px 2px; }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg { padding: 1px calc(3 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg:empty { display: none; }
-:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot:has(> .hh-intent-msg:empty) > .hsum-actions { grid-row: 1; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot:has(> :is(.hh-intent-msg:empty, .rp-purse[hidden])) > .hsum-actions { grid-row: 1; }   /* one line of words: level with them, never on the rail */
 /* why Hunt Again is off is one more fact; a press's answer or its question takes the facts' place */
 :root[data-ui="iron"] .is-told .hsum-foot:not(.is-said) > .hh-intent-msg { padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .is-told .hsum-foot.is-said > .rp-purse { display: none; }
@@ -312,11 +320,11 @@
   :root[data-ui="iron"] .rr-heroes b { line-height: 1.1; }
   :root[data-ui="iron"] .rr-heroes canvas, :root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(63 * var(--m-ap)); height: calc(67.5 * var(--m-ap)); margin: calc(-3 * var(--m-ap)) 0 calc(-7 * var(--m-ap)); }
   :root[data-ui="iron"] .rr-ledge { margin-bottom: calc(-5 * var(--m-ap)); }
-  :root[data-ui="iron"] .rr .rr-row > .rr-facts, :root[data-ui="iron"] .rr .is-inked ~ .rr-row > .rr-facts { min-height: calc(65 * var(--m-ap)); }
+  :root[data-ui="iron"] :is(.rr, .rr.is-alone) > .rr-row, :root[data-ui="iron"] .rr .is-inked ~ .rr-row { --rr-line: calc(1.1 * var(--t-small)); --rr-figs: calc(73.5 * var(--m-ap)); --rr-floor: calc(60 * var(--m-ap)); }   /* 5 less than the page took: in town at 1366 it was 8 px over the World (H146) */
   :root[data-ui="iron"] .rr-facts > section { line-height: 1.15; }
   :root[data-ui="iron"] .rr-verdict { min-height: 18px; }
   :root[data-ui="iron"] .rr-sheet:not(.is-inked) ~ .rr-row { margin-top: calc(4 * var(--m-ap)); }
-  :root[data-ui="iron"] .rr .rr-sheet:not(.is-inked) ~ .rr-row > .rr-facts { min-height: calc(74 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr .rr-sheet:not(.is-inked) ~ .rr-row { --rr-floor: calc(69 * var(--m-ap)); }
 }
 
 /* ── Welcome Back (../shell/return-report.js): the heroes this hunt does not name, then the full card ── */
@@ -324,4 +332,5 @@
 :root[data-ui="iron"] .rp-rest > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .rp-rest > li > b { color: var(--k-value); }
 :root[data-ui="iron"] .rp-rest > li > span { text-align: right; }
-:root[data-ui="iron"] .is-told:not(.is-first) .hsum-actions > [data-hs-act="bag"] { display: none; }   /* the launchers open the Inventory */
+:root[data-ui="iron"] .is-told:not(.is-first, .is-full) .hsum-actions > [data-hs-act="bag"] { display: none; }   /* the launchers open the Inventory */
+:root[data-ui="iron"] .is-full .hsum-actions > .rp-spare:not([hidden]) ~ [data-hs-act="expand"] { display: none; }   /* no room for five; Storage has it */

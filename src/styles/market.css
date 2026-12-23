@@ -142,6 +142,9 @@
   .hw-mk-greet > span { display: none; }
   .hw-mk-greet { justify-content: flex-end; margin-bottom: 2px; }
   .hw-mk .hw-tab { padding: 4px 6px; white-space: nowrap; }
+  /* Portuguese and Polish words are longer: closer together, and on a second row before one is cut */
+  .hw-mk > .hw-tabs { flex-wrap: wrap; }
+  :root:not(:lang(en)) .hw-mk .hw-tab { padding: 4px 3px; letter-spacing: 0; }
   /* The toolbar on a wider font: the search gives way, the sort keeps its select and drops its word. */
   .hw-mk .hw-search { flex: 1 1 0; min-width: 0; }
   /* Refresh stands in the purse's row: four tabs and it never fit a 320 px sheet (panel 2026-11-01: cut in half).

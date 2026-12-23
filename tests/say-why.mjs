@@ -609,7 +609,7 @@ export const REASONS = Object.freeze({
     { cond: '!sizeOffered(win, Number(o.value))', words: "[data-sid=\"screen.size\"]", where: "Interface Size's list: the row's help reads \"Sizes too large for the game window cannot be selected.\" (setwin.row_isize_h)" },
   ],
   'src/shell/windows/training-iron.js': [
-    { cond: 'off || shut', words: "t('yard.not_unlocked'", where: 'the Home Dummy without this skill says so on itself; a running session\'s skill and place are the ones training, under Current Training Session' },
+    { cond: 'off || shut', words: "t('yard.not_unlocked'", where: 'the House Dummy without this skill says so on itself; a running session\'s skill and place are the ones training, under Current Training Session' },
   ],
   'src/shell/windows/training-iron/items.js': [
     { cond: 'p.sc.pending', words: "t('yard.use_items')", where: 'the item switch only while its own press is being answered' },

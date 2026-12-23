@@ -36,7 +36,7 @@ import { faceHtml, askHtml, span } from '../shop-iron/parts.js';
 import { nameOf, roleOf } from '../../../session/item-sections.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords } from '../work-jobs.js';
-import { benchArt, TOOL_ITEMS } from './benches.js';
+import { TOOL_ITEMS, benchArt } from './benches.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
 import { setJobThen } from '../../../session/job-then-intents.js';
@@ -234,10 +234,16 @@ function coverHtml(hours, wantH, segs) {
 }
 
 /* the job that makes what an order lacks: the first short ingredient's maker, in another trade where one exists */
-function makerOf(st, r, need) {
+/* The first material the hero lacks for row `r` (its id), or null: the short line and its Go button name the same one (town review T115:
+   "Not enough Bones" with 240 Bones owned and the Stings missing). */
+function lackOf(st, r, need) {
   const lack = Object.entries(r.inputs || {}).find(([id, n]) => (st.held[id] || 0) < (need[id] ?? n));
-  if (!lack) return null;
-  return st.list.rows.find((x) => x.face === lack[0] && x.trade !== r.trade) || st.list.rows.find((x) => x.face === lack[0]) || null;
+  return lack ? lack[0] : null;
+}
+function makerOf(st, r, need) {
+  const id = lackOf(st, r, need);
+  if (!id) return null;
+  return st.list.rows.find((x) => x.face === id && x.trade !== r.trade) || st.list.rows.find((x) => x.face === id) || null;
 }
 
 /** Draw the board for row `r` (null: no job to show). `v`: { job, trade, block, goods, what } from the body. */
@@ -323,7 +329,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   const cut = !shortNow && f.ok && pressed && f.made > 0 && pressed > f.made && f.amount === f.made;
   /* goods: the bar alone shows the work day, the Duration row its length ("Uses 9h 59m of the 10h Work Day" said Duration again: town review) */
   const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut;
-  text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(Object.keys(r.inputs || {})[0] || r.face, 2) })
+  text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(lackOf(st, r, need) || Object.keys(r.inputs || {})[0] || r.face, 2) })
     : cut ? t('bench.preset_short', { n: whole(f.made), item: itemNameFor(r.face, f.made) }) : sup ? sup.words : '');
   attr(supEl.firstElementChild, 'title', sup && !shortNow && !cut ? sup.tip : null);
   cls(supEl, 'is-short', shortNow || cut);

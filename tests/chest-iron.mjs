@@ -152,8 +152,8 @@ async function presses({ fails, open, shot, runs }) {
     const o = { dry: {} }, rows = [{ chance_ppm: 272000 }, { chance_ppm: 748000, outfit: 'sweeps_coat', bundle: 'sweeps_coat_bundle' }, { chance_ppm: 1000000, weapon: 'fowling_bow', family: 'bow' }];
     const haul = { tower_cinders: 150, temper_salts: 45, cooked_shrimp: 60, fowling_bow: 1, sweeps_coat_bundle: 1 };
     const answer = (s) => () => { town(Object.assign({}, o, { held: { silver: 1 }, opened: { tower: 5 }, cinders: { bag: 940 } }))(s.env); return opened(rows, haul, 450); };
-    const loot = (page) => page.$eval(C + '.ic-loot', (e) => ({ got: Array.from(e.querySelectorAll('.ic-got b')).map((x) => x.textContent).join(), log: Array.from(e.querySelectorAll('.ic-log .ik-row')).map((x) => x.textContent).join(), always: Array.from(e.querySelectorAll('.ic-fact b')).map((x) => x.textContent).join(), cost: e.querySelector('.ic-after > :last-child').textContent }));
-    const WANT = { got: 'Key Warden,Fowling Bow', log: 'Chest 1, 27.2% ChanceNot Found,Chest 2, 74.8% ChanceNot Found,Chest 3, 100% ChanceFowling Bow', always: '×150,×45,×60', cost: 'CostKeys3 BronzeCinders Spent−450Net Cinders−300Cinder Boost×1.7' };
+    const loot = (page) => page.$eval(C + '.ic-loot', (e) => ({ got: Array.from(e.querySelectorAll('.ic-got b')).map((x) => x.textContent).join(), log: Array.from(e.querySelectorAll('.ic-log .ik-row')).map((x) => x.textContent).join(), by: e.querySelector('.ic-after .ik-sec').textContent, always: Array.from(e.querySelectorAll('.ic-fact b')).map((x) => x.textContent).join(), cost: e.querySelector('.ic-after > :last-child').textContent }));
+    const WANT = { got: 'Key Warden,Fowling Bow', log: 'Chest 1, 27.2% ChanceNot Found,Chest 2, 74.8% ChanceNot Found,Chest 3, 100% ChanceFowling Bow', by: 'Chance to Find a Weapon', always: '×150,×45,×60', cost: 'CostKeys3 BronzeCinders Spent−450Net Cinders−300Cinder Boost×1.7' };
     await at(o, async (page, s) => {
       server(s, o, answer(s));
       await more(page, 2);
@@ -225,6 +225,7 @@ async function checks(overrides, shots, opts) {
 
 const D = 'src/shell/windows/tower-iron/';
 const MUTANTS = [
+  ['HC-5 the rows do not say which chance came up empty', D + 'chest-loot.js', "IK.sec(t('hearthchest.sec_' + m.kind)) + '<div class=\"ic-log\">'", "IK.sec(t('hearthchest.sec_cost')) + '<div class=\"ic-log\">'"],
   ['HC-1 a short screen keeps the scene and pushes the cost out of view', 'src/styles/iron-chest.css', '.ic-left > .ic-scene, ', ''],
   ['HC-1 the contents come in the order the server\'s row happens to have', D + 'chest-model.js', 'Number(b === CINDERS) - Number(a === CINDERS)', '0'],
   ['HC-2 Open sends the saved default, not the boost on screen', D + 'chest.js', 'CHEST_ID, m.k.key, n, m.boost.n)', 'CHEST_ID, m.k.key, n)'],
@@ -232,6 +233,7 @@ const MUTANTS = [
   ['HC-3 a boost the Cinders do not cover can be sent', D + 'chest-model.js', 'if (short > 0) return', 'if (false) return'],
   ['HC-4 a boost that adds nothing is not said', D + 'chest-view.js', 'b.cost > m.sure.cost', 'false'],
   ['HC-5 a Super Rare is left out of the loot', D + 'chest-loot.js', 'if (o.bundle) out.push(', 'if (false) out.push('],
+  ['HC-5 a chest of several names the chance of one with no Cinders, not the next one\'s own', D + 'chest-loot.js', 'const next = then ? then.ppm : k', 'const next = k'],
   ['HC-5 the opening plays with reduced motion on', D + 'chest.js', 'sc.icPlay = still(ctx) ? null :', 'sc.icPlay = false ? null :'],
   ['HC-6 a refusal says nothing', D + 'chest-view.js', "sc.pending ? '' : sc.msg || (w && w.words)", "sc.pending ? '' : (w && w.words)"],
   ['HC-7 the week\'s limit does not hold Open off', D + 'chest-model.js', 'if (m.left === 0) return', 'if (false) return'],

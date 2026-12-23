@@ -6,7 +6,7 @@
 //                   src/shell/alerts.js) raises, and the sound watch plays (src/shell/sound-watch.js)
 //
 // Apart from src/data/sounds.js because the residue (src/session/residue.js) and the hunt scene read these on the boot
-// path, and the sound rows load only with the sound watch, behind an import() (src/shell/sound-door.js, SITE-10).
+// path, and the sound rows load only with the sound watch, behind an import() (src/shell/watch-doors.js, SITE-10).
 // Display only: nothing reads these to gate or spend (CLAUDE.md §6). PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 

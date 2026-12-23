@@ -8,6 +8,7 @@
 import { ALERT_INDEX } from '../data/alerts.js';
 import { ALERT_PICKS } from '../data/play-switches.js';
 import { switchOn } from '../session/player-switch.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /** This character's `alerts` residue, or {} when it has none. */
 export const alertsResidueOf = (cs) => {
@@ -22,6 +23,13 @@ export const alertPicked = (heroes, kind) => { const p = ALERT_PICKS.find((x) =>
 export function alertShown(cs, kind, heroes = [cs]) {
   const off = alertsResidueOf(cs).off;
   return !(Array.isArray(off) && off.includes(kind)) && alertPicked(heroes, kind);
+}
+
+/** The lines that leave with `a`: in the new interface all those shown as one line with it (data/alerts.js `merge`), else itself. "Tamsin paid
+    18,800 gp to 4 heroes" read "9,400 gp to 2 heroes" half a minute later, as its lines ran out one by one (town review 2026-12-23, T125). */
+export function partsOf(list, a) {
+  const k = ALERT_INDEX[a.kind];
+  return k && k.merge && uiIron(globalThis.document) ? list.filter((o) => o.kind === a.kind && o.take === a.take) : [a];
 }
 
 /** The record's residue with one kind switched on or off (display state only). */

@@ -15,7 +15,7 @@
 //            bag, 'restart' sends the restart intent, 'show'
 //            switches to the character, 'join' accepts a party invite,
 //            'party' opens the Party window, 'chat' the conversation, 'friends' the Friends window, 'training' the Training window,
-//            'addspell' puts the new spells on the bar (src/shell/bar-assign.js addMovesOrOpen), 'titles' the Character window's Titles tab,
+//            'addspell' puts the new spells on the bar (src/shell/bar-assign.js addMovesOrOpen), 'titles' the Character window's Titles tab, 'book' the Bestiary on the line's creature (src/shell/widgets/iron-slayer.js),
 //            'group' puts the own heroes of the line in one party (src/shell/own-party.js), 'offers' the Market window's Trade tab, 'bless' the Shop on Services (a friend's Bold pick, party-end-lines.js boldPickLine)
 //   decline  a second button's words (the invite's Decline), or none
 //   share    a Share button's words: the rare find's card (src/shell/share-card.js)
@@ -79,6 +79,8 @@ export const ALERT_KINDS = Object.freeze([
   Object.freeze({ id: 'talent', label: 'Talent points', glyph: 'uiSpark', action: 'talents', button: 'View Talents', fadeMs: 30000, merge: 'talents.auto_spent_heroes', replaces: true }),
   /* A bench run watched in town finished on its own (src/shell/town-news.js; QA audit 2026-11-18 A17: "Fuel all" ended with no word). */
   Object.freeze({ id: 'work', label: 'Job done', glyph: 'uiHourglass', action: 'bag', button: 'Open Inventory', fadeMs: 30000 }),
+  /* An Equip pressed in a hunt that the hunt's end came before (town-news.js notWornWatch, review 2026-12-23 H88): the item is back in the bag. */
+  Object.freeze({ id: 'notworn', label: 'Items not equipped', glyph: 'uiShield', action: 'bag', button: 'Open Inventory', fadeMs: 120000, merge: 'bag.not_worn_heroes' }),
   /* Crops stand ready on the account's field (src/shell/farm-news.js; new-player test 2026-12-22: only the Farm window said so). */
   Object.freeze({ id: 'crops', label: 'Crops ready', glyph: 'uiSprout', action: 'farm', button: 'Open Farm', fadeMs: 30000 }),
   /* A title earned and not claimed (town-news.js; A24: titles unlocked with nobody told): Character on its Titles tab. */

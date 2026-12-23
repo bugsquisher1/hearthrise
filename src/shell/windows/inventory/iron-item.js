@@ -28,12 +28,12 @@ import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
 import { pieceName, pieceLevel, traitRules, standingWord } from '../../piece-words.js';
 import { signatureRuleOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
-import { roleName } from '../../role-name.js';
 import { itemOf } from '../../item-verdicts.js';
 import { shownLevel } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
-import { placeItem, seatItem } from './item-place.js';
-import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, heroRows } from './item-facts.js';
+import { placeItem, seatItem, tellHud } from './item-place.js';
+import { bothWays } from '../../stat-names.js';
+import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, heroRows, roleWords } from './item-facts.js';
 import { actsHtml } from './item-presses.js';
 
 /** The rarity gem's class for a socket of item `id`: its own Traits' (item-standing.js), '' for plain gear, so purple means two Traits and never a tier. */
@@ -109,7 +109,6 @@ function factsHtml(st, sub, mine) {
 const VERDICT = Object.freeze({ best: 'up', upgrade: 'up', tradeoff: 'side', build: 'side', downgrade: 'down', cannot: 'no', worn: 'no', same: 'no' });
 const chip = (v) => '<span class="it-v is-' + VERDICT[v] + (v === 'best' ? ' is-best' : '') + '"><i aria-hidden="true"></i>' + esc(t('details.verdict_' + v)) + '</span>';
 const reqWords = (n) => (n.req === 'level' ? t('item.need_level', { level: n.level }) : t('item.need_skill', { skill: skillWord(n.req), level: n.level }));
-const roleWords = (r) => (r.role ? t('details.role_to', { role: roleName(r.role) }) : t('details.removes', { item: r.off ? itemName(r.off.id) : '' }));
 
 /** What one hero's row says beside the name, as chips: the numbers of the role that move most, then the Traits gained and lost. */
 export function rowHtml(r, most) {
@@ -120,7 +119,7 @@ export function rowHtml(r, most) {
   if (sig) bits.push('<b class="is-gain">' + esc(t('details.gain_signature')) + '</b>');
   if (n) bits.push('<b class="is-gain">' + esc(t('details.gain_trait', { count: n })) + '</b>');
   if (l.length) bits.push('<b class="is-loss">' + esc(t('details.lose_trait', { count: l.length })) + '</b>');
-  const shown = r.changes.filter((c) => c.main).slice(0, Math.max(1, most - bits.length)), tight = shown.length > 1;   // one number has room for its full name
+  const shown = bothWays(r.changes.filter((c) => c.main), Math.max(1, most - bits.length), (c) => c.delta > 0), tight = shown.length > 1;   // one number has room for its full name
   const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(statName(c.key, tight) + ' ' + statText(c.key, c.delta)) + '</b>');
   return nums.concat(bits).join('') || '<span>' + esc(t('details.no_change')) + '</span>';
 }
@@ -157,7 +156,7 @@ export function patchItem(root, st, ctx) {
   attr(pane, 'data-item', sub ? sub.id : '');
   for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) cls(s, 'is-picked', !!sub && sub.slot === s.getAttribute('data-slot'));
   if (!sub || (sc.ask && sc.ask.key !== sub.key)) sc.ask = null;
-  if (!sub) { placeItem(root, pane, ctx, false); versus(root, null); return; }
+  if (!sub) { placeItem(root, pane, ctx, false); versus(root, null); tellHud(pane, ctx); return; }
   const gear = !!(ITEMS[sub.id] || {}).slot, rows = gear ? heroRows(st, sub) : [], mine = rows.find((r) => r.hero.slot === st.cs.slot) || null;
   const lv = levelOf(st.cs), h = huntOf(st.cs), at = placeItem(root, pane, ctx, true);
   const s = Object.assign({}, st, { level: lv ? lv.level : null, away: !!(h && !h.ended) });
@@ -176,6 +175,7 @@ export function patchItem(root, st, ctx) {
   patchParts(pane.querySelector('.hw-pick-ways'), gear ? [] : usePlaces(sub.id).concat(wherePlaces(sub.id)).flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));
   versus(root, !sub.slot && mine && mine.worn ? mine.slot : null);
   seatItem(root, pane, sub.key);
+  tellHud(pane, ctx);
 }
 
 const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return shownLevel(tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : itemOf(sub.piece || sub.id).il); };

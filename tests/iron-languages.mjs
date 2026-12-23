@@ -24,7 +24,7 @@
 // ci-step: in-page-22 | The new interface in Portuguese and Polish - no word cut off, none over its neighbor
 // ci-run: node tests/iron-languages.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/heroes.css src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css
+// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/heroes.css src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css src/data/text/pl-PL/data/shell-windows.js
 // ═════════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SUMMARY as PT_SUMMARY } from '../src/data/text/pt-BR/summary.js';
@@ -246,6 +246,7 @@ const L = ':root[data-ui="iron"]:not(:lang(en)) ';
 const MUTANTS = [
   /* one long plate for every language since fitTitle (IL-8); the older rule for Portuguese and Polish alone said the same twice, so it is gone */
   ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap));', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title {'],
+  ['IL-2 a menu word is wider than its press', 'src/data/text/pl-PL/data/shell-windows.js', "Social: 'Gracze'", "Social: 'Społeczność'"],
   ['IL-2 the dock\'s three presses stand too close for their words', 'src/styles/iron-hud.css', ':root[data-ui="iron"] .hi-dock-g { display: grid; grid-template-columns: repeat(3, 52px);', ':root[data-ui="iron"] .hi-dock-g { display: grid; grid-template-columns: repeat(3, 30px);'],
   ['IL-3 a long column head stays on one line', 'src/styles/iron-market.css', L + '.mk-lh { align-items: end; white-space: normal;', L + '.mk-lh { align-items: end;'],
   ['IL-3 Latest Prices stays wide beside four lists', 'src/styles/iron-market.css', ', :root[data-ui="iron"]:not(:lang(en)) .mk-tools:has(> .mk-drops > :nth-child(4)) > .hh-tool {', ' {'],

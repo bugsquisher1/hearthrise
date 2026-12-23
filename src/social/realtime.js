@@ -130,6 +130,11 @@ export function createSocialRealtime(client, token) {
       if (typeof uid !== 'string' || !UUID.test(uid)) return () => {};
       return onInbox(uid, 'clan', onWord, null);
     },
+    /** The line's round trip now: onMs(ms) once the socket answers one empty message of its own; false when the line is down. No join, no topic. */
+    ping(onMs) {
+      const socket = client.realtime && client.realtime.socketAdapter && client.realtime.socketAdapter.socket;
+      try { return !!socket && typeof socket.ping === 'function' && socket.ping(onMs) !== false; } catch (e) { return false; }
+    },
     /** How many topic joins this client holds now (a test probe and a cost readout). */
     bindings: held,
   };

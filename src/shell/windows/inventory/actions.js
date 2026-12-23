@@ -41,7 +41,7 @@ import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-assign.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
-import { tw } from './iron-words.js';
+import { tw, ironOn } from './iron-words.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
 import { gold } from '../../../render/format.js';
@@ -270,7 +270,7 @@ function doSell(st, repaint) {
   st.sc.confirm = null;
   send(st, repaint, () => cs.edgeIntent('vendor_sell_many', { lines }), t('bag.selling'), (r) => {
     clearSelection(st.sc);   // the action is done with it
-    return r && Number.isSafeInteger(r.paid) ? t('satchel.the_shop_paid', { paid: gold(r.paid) }) : t('satchel.sold');
+    return r && Number.isSafeInteger(r.paid) ? (ironOn() ? t('bag.piece_sold', { gold: gold(r.paid) }) : t('satchel.the_shop_paid', { paid: gold(r.paid) })) : t('satchel.sold');
   });
 }
 
@@ -302,7 +302,7 @@ function doGive(st, id, slot, repaint) {
   const g = giveTargets(st).find((x) => x.cs.slot === slot);
   const n = st.qty.get(id);
   if (!g || !Number.isSafeInteger(n) || n < 1) return;
-  send(st, repaint, () => giveItem(st.account, st.cs, id, n, g.cs), t('bag.giving'), () => t('bag.piece_given_to', { name: g.name }));
+  send(st, repaint, () => giveItem(st.account, st.cs, id, n, g.cs), t('bag.giving'), () => tw('bag.piece_given_to', { name: g.name }));
 }
 
 /* Lock the selection (Unlock when every stack in it is locked): ONE hr_item_lock_many over the stacks not there yet. */
@@ -321,7 +321,7 @@ function doRule(st, id, rule, repaint) {
   const now = st.rules.loot[id] || 'keep';
   const next = rule === 'ignore' && now === 'ignore' ? 'keep' : rule;
   if (next === now) { st.sc.menu = null; repaint(); return; }
-  send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? t('satchel.saving_dont_pick_it_up') : tw('satchel.saving_the_loot_plan'));
+  send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? tw('satchel.saving_dont_pick_it_up') : tw('satchel.saving_the_loot_plan'));
 }
 
 /* Dispatch loot: the server runs every plan on the bag; its one answer is the line. */

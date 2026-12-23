@@ -55,10 +55,10 @@ const ENGLISH = /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|
 /** @type {Record<string, any>} */
 const LANGS = {
   'pt-BR': { name: 'Portuguese', english: ENGLISH, glossary: 'glossary.json', page: 'src/app/in-language.js', legal: /vale a versão em inglês/,
-    reads: { ground: 'no Porão do Moinho', sewer: 'no Esgoto', dec: '2,5', whole: '22.800', short: '34,5k', many: 'Barras de Bronze', five: 'Barras de Bronze', list: 'A, B e C', zero: '0 Níveis', pool: '1 pesada, +4,6% PV máx.', fed: '[[item:bones]]', town: 'domingo, 3 de janeiro, às 22:00 UTC' } },
+    reads: { ground: 'no Porão do Moinho', sewer: 'no Esgoto', dec: '2,5', whole: '22.800', short: '34,5k', many: 'Barras de Bronze', five: 'Barras de Bronze', list: 'A, B e C', zero: '0 Níveis', pool: '1 pesada, +4,6% PV máx.', fed: '[[item:bones]]', town: 'Recomeça em 4\u00a0d 4\u00a0h' } },
   'pl-PL': { name: 'Polish', forms: ['w', 'do', 'z', 'acc', 'many', 'f'], glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
     english: /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|will|when|every|each|of|for|is|are|at|an|hero|heroes|hunt|hunts|level|gold)(?![\p{L}’'])/iu,   // "to", "by", "on" and "was" are Polish words
-    reads: { ground: 'w Piwnicy Młyna', sewer: 'w Kanałach', dec: '2,5', whole: '22\u00a0800', short: '34,5k', many: 'Brązowe Sztabki', five: 'Brązowych Sztabek', list: 'A, B i C', zero: '0 Poziomów', pool: '1 ciężki, +4,6% maks. HP', fed: '[[item:bones]]', town: 'niedziela, 3 stycznia, godz. 22:00 UTC' } },
+    reads: { ground: 'w Piwnicy Młyna', sewer: 'w Kanałach', dec: '2,5', whole: '22\u00a0800', short: '34,5k', many: 'Brązowe Sztabki', five: 'Brązowych Sztabek', list: 'A, B i C', zero: '0 Poziomów', pool: '1 ciężki, +4,6% maks. HP', fed: '[[item:bones]]', town: 'Powrót za 4\u00a0d 4\u00a0h' } },
 };
 
 /* ── THE PAGE IN ANOTHER LANGUAGE, in a process of its own (the language is picked once a process) ── */
@@ -109,7 +109,7 @@ async function shapeOf(code) {
     dec: L.say('{n}', { n: 2.5 }), whole: F.whole(22800), short: F.short(34500), many: manyName(ITEMS.bronze_bar.n), five: manyName(ITEMS.bronze_bar.n, 5), list: L.joinWords(['A', 'B', 'C']),
     pool: (await import(at('src/data/armour-weights.js'))).wornWeights({ body: 'bronze_platebody' })[0].text,
     zero: t('hunts.range_under', { count: 0 }), jobs: jobRecipes().length,
-    fed: noticeLine(HERO_LINES, 'fed the Great Hearth a [[item:bones]].'), town: noticeLine(TOWN_LINES, 'Havora Hearthrise over. Next: Sunday 3 January at 22:00 UTC'),
+    fed: noticeLine(HERO_LINES, 'fed the Great Hearth a [[item:bones]].'), town: noticeLine(TOWN_LINES, 'Havora Hearthrise over. Next: Sunday 03 January at 22:00 UTC', { at: Date.UTC(2026, 11, 13, 22), now: Date.UTC(2026, 11, 30, 17, 30), left: F.timeLeft }),
   };
   process.stdout.write(JSON.stringify({ strings, frozen, says }));
 }

@@ -20,6 +20,7 @@ export const DEPTH = Object.freeze({
   of: '{n}/{of}',
   times: '{n}×',
   enemy: 'Força dos Inimigos',
+  enemy_damage: 'Dano dos Inimigos',
   rare: 'Chance de Itens Raros',
   xp_kill: 'XP por Abate',
   gold_kill: 'Ouro por Abate',

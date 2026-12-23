@@ -3,7 +3,7 @@
 //
 // docs/design/redesign/18-roads-review-ux.md section 3. A camera is { cx, cy, s }: the map point at the stage's centre and the scale
 // (map units to screen px). Stones and labels keep their screen size at every scale, so zooming adds room, never size.
-//   Country  the whole map fitted to the stage (about 0.25 here)   regions, trunks, crossroads, towns, owned vows, country names
+//   Country  the whole map fitted to the stage (about 0.25 here)   regions, trunks, crossroads, owned vows, country names
 //   Road     about 1 (0.92 on a phone): the default, every stone, move names, vow names
 //   Node     2.5: a crossroads opens into its signpost, the options named
 // The wheel and a pinch zoom freely inside a tier and snap to the next tier's own scale when they cross TIER_AT (0.7 and 1.8).

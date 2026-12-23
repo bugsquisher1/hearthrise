@@ -14,7 +14,7 @@ import { bagOf, equipmentOf, goldOf, nameOf } from '../../../session/item-sectio
 import { homeOf } from '../../../session/home-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { wearBlock } from '../../gear-gate.js';
-import { pieceGoesOn } from '../../piece-suits.js';
+import { rowsFor } from '../../item-verdicts.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceSlotOf } from '../inventory/doll.js';
@@ -65,14 +65,14 @@ export function renameHtml(chest) {
     + IK.btn(t('chests.rename_do'), { primary: true, act: 'name-go' }) + '</div>', 'is-name');
 }
 
-/** EQUIP RARE: every open hero, what the piece replaces or why it can't go on, the one it suits marked. */
+/** EQUIP RARE: every open hero, what the piece replaces or why it can't go on, the one it is Recommended for marked (../../item-verdicts.js). */
 export function equipHtml(ctx, heroes, p, busy) {
-  const suit = pieceGoesOn(heroes, p, ctx.character), slot = pieceSlotOf(p);
+  const rows = new Map(rowsFor(p, heroes).map((r) => [r.hero.slot, r]));
   return box(t('chests.equip'), '<div class="stg-eq-item"><span class="ik-sock v0">' + itemIconHtml(ctx.glyphs, p) + '</span><span><b class="is-' + esc(p.rarity) + '">' + esc(standingWord(p) + ' ' + pieceName(p)) + '</b><small>' + esc(t('chests.equip_from')) + '</small></span></div>'
     + heroes.map((h) => {
-      const why = wearBlock(h, p.base, slot, p.id), eq = equipmentOf(h) || {}, on = eq[slot] ? wornPieceOf(h, slot) : null;
+      const row = rows.get(h.slot), slot = (row && row.slot) || pieceSlotOf(p), why = wearBlock(h, p.base, slot, p.id), eq = equipmentOf(h) || {}, on = eq[slot] ? wornPieceOf(h, slot) : null;
       const line = why || (eq[slot] ? t('chests.equip_over', { item: on ? pieceName(on) : itemName(eq[slot]) }) : t('chests.equip_empty'));
-      return '<div class="stg-eq"><span><b>' + esc(nameOf(h) || '') + '</b>' + (suit && suit.cs === h && !why ? '<em>' + esc(t('chests.equip_best')) + '</em>' : '') + '<small' + (why ? ' class="is-loss"' : '') + '>' + esc(line) + '</small></span>'
+      return '<div class="stg-eq"><span><b>' + esc(nameOf(h) || '') + '</b>' + (row && row.verdict === 'best' && !why ? '<em>' + esc(t('chests.equip_best')) + '</em>' : '') + '<small' + (why ? ' class="is-loss"' : '') + '>' + esc(line) + '</small></span>'
         + IK.btn(t('controls.equip'), { act: 'equip-on', off: !!why || busy, attrs: Object.assign({ 'data-slot': h.slot }, why ? { title: why } : null) }) + '</div>';
     }).join('') + '<div class="stg-acts">' + IK.btn(t('controls.close'), { act: 'over-no' }) + '</div>', 'is-equip');
 }

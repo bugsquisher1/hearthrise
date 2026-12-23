@@ -33,6 +33,7 @@ export const CREW = {
   unlocks: 'Desbloqueia no Nível {n}',
   leaves_when: 'Sai Quando {name} Entrar',
   promote: 'Promover a Líder',
+  promote_ask: 'Promover {name} a Líder do Grupo?',
   lead_reset: 'Redefinir Líder do Grupo',
   lead_reset_tip: 'O herói à frente do grupo se torna o líder.',
   remove: 'Remover do Grupo',

@@ -2033,6 +2033,30 @@ async function runTests(mods) {
       } finally { globalThis.setTimeout = real; }
     });
 
+    t('R32 an Equip in a hunt that the hunt\'s end came before is said once, and one that landed never (review 2026-12-23 H88)', () => {
+      const ID = '11111111-1111-4111-8111-111111111111', going = (slot, item, piece = null) => ({ equip_slot: slot, item, piece, lands_at_ms: T0 + 30000 });
+      const env = (hunt, pending, equipment, worn = null) => ({ name: 'Dinah', hunt: hunt && { session_id: hunt, hunt_id: 'meadowbrook_thicket', ended: false, session: {}, hero: {}, pose: { units: [] } },
+        hunt_equip: pending ? { pending } : null, equipment, pieces: { pieces: [{ id: ID, base: 'bronze_platelegs', rarity: 'rare', il: 5, traits: [], worn: worn && { slot: 0, equip_slot: worn } }], sell_left: 1, give_left: 1 } });
+      const run = (...envs) => {
+        const cs = heroOf(envs[0], null, T0), centre = centreOf(cs, 1);
+        for (const e of envs.slice(1)) { cs.env = e; for (const fn of cs.subs) fn(cs, 'changed'); }
+        const lines = centre.list().filter((a) => a.kind === 'notworn').map((a) => a.text);
+        centre.destroy();
+        return lines.join(' | ');
+      };
+      const LEGS = [going('legs', 'bronze_platelegs', ID)], BOOTS = going('boots', 'bronze_boots');
+      const cases = [
+        ['left before it went on', run(env('s-1', LEGS, {}), env(null, null, {}), env(null, null, {})), 'Not equipped on Dinah: Bronze Platelegs. The hunt ended first.'],
+        ['two of them, into another hunt', run(env('s-1', LEGS.concat(BOOTS), {}), env('s-2', null, {})), 'Not equipped on Dinah: Bronze Platelegs, Bronze Boots. The hunt ended first.'],
+        ['over a plain one of the same base', run(env('s-1', LEGS, { legs: 'bronze_platelegs' }), env(null, null, { legs: 'bronze_platelegs' })), 'Not equipped on Dinah: Bronze Platelegs. The hunt ended first.'],
+        ['still in the hunt', run(env('s-1', LEGS, {}), env('s-1', LEGS, {})), ''],
+        ['landed, then left', run(env('s-1', LEGS, {}), env('s-1', null, { legs: 'bronze_platelegs' }, 'legs'), env(null, null, {})), ''],
+        ['landed in the end\'s own read', run(env('s-1', LEGS, {}), env(null, null, { legs: 'bronze_platelegs' }, 'legs')), ''],
+        ['nothing on its way', run(env('s-1', null, {}), env(null, null, {})), ''],
+      ];
+      for (const [what, got, want] of cases) ok(got === want, what + ': ' + JSON.stringify(got));
+    });
+
     /* ── R3k-R3m: the post-patch audit's return findings (2026-11-18, v0.2.139: B3 B4 B5) ── */
     const tick = () => new Promise((r) => setTimeout(r, 0));
     const centreWith = (cs, server, viewed = 0) => AL.createAlertCenter({ viewed, character: () => cs, characters: () => [cs], subscribe: () => () => {}, server },
@@ -2586,6 +2610,10 @@ const MUTANTS = [
   { test: 'R31', file: 'src/shell/alerts.js', from: " || (a.kind === 'crops' && !crops.standing())", to: '' },
   { test: 'R31', file: 'src/shell/alerts.js', from: '    if (crop) now.push(crop);\n', to: '' },
   { test: 'R31', file: 'src/shell/alerts.js', from: '    awaitCrops(cs);\n', to: '' },
+  { test: 'R32', file: 'src/shell/alerts.js', from: ', notWorn(cs)]) if', to: ']) if' },
+  { test: 'R32', file: 'src/shell/town-news.js', from: 'eq[p.slot] !== p.item || (', to: 'true || (' },
+  { test: 'R32', file: 'src/shell/town-news.js', from: ' || (!!p.piece && (!on || on.id !== p.piece))', to: '' },
+  { test: 'R32', file: 'src/shell/town-news.js', from: '(!was || was.session === open)', to: '(true)' },
   { test: 'R9', file: 'src/shell/windows/hunt-summary.js', from: '      goldFig(goldKeptOf(cur), cur.gold),', to: '      goldFig(null, cur.gold),' },
   { test: 'R9', file: 'src/shell/result-block.js', from: "  return Number.isFinite(coins) ? { key: 'gold', label: t('summary.fig_coins'),", to: "  return Number.isFinite(coins) ? { key: 'gold', label: t('summary.fig_gold')," },
   { test: 'R10', file: 'src/data/text/hud.js', from: "  an_gold: 'Coins',", to: "  an_gold: 'Gold'," },
@@ -2645,7 +2673,7 @@ const MUTANTS = [
   { test: 'R3y', file: 'src/shell/away-recap.js', from: "    if (!f.ended) return SEP + t('training.away_still');\n", to: '' },
   { test: 'R3y', file: 'src/shell/alerts.js', from: '  if (trainedBy(h.huntId)) {\n    if (h.ended) out.push', to: '  if (false) {\n    if (h.ended) out.push' },
   { test: 'R3y', file: 'src/shell/alerts.js', from: "    return out;\n  }\n  const where = huntName(h.huntId);", to: "  }\n  const where = huntName(h.huntId);" },
-  { test: 'R3y', file: 'src/shell/training-words.js', from: "  if (last.reason === 'gold_out') return t('training.ended_gold_out');\n", to: '' },
+  { test: 'R3y', file: 'src/shell/training-words.js', from: "const ENDS = ['gold_out', 'hours'", to: "const ENDS = ['hours'" },
   { test: 'R3c', file: 'src/shell/away-recap.js', from: "(f.why ? SEP + f.why : '') + then + (f.stamina", to: "(f.why ? SEP + f.why : '') + (f.stamina" },
   { test: 'R3c', file: 'src/shell/away-recap.js', from: 'const ago = h.ended && !waited ? ', to: 'const ago = h.ended ? ' },
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: 'Math.abs(since - home) <= SAME_MS', to: 'true' },

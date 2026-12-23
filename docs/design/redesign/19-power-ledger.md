@@ -2,6 +2,8 @@
 
 2026-11-22, `lane/roads-v3`, game designer. Tyler: "make sure we adjust the rest of the game to make this fit well otherwise this is all for nothing", and "It seems like the buffs are way too strong too early". This file is the one table every source of hero power has to fit in, the early ramp, the changes other systems need, and the Lab runs that prove it. It builds on `04-math-strategy.md` sections 1, 10 and 12, `12-targets.md` (C-2, C-4 to C-7), `17-talent-tree.md` v3 and the built data (`src/data/danger.js`, `gear-steps.js`, `traits.js`, `wage.js`, `store-kit.js`, `monster-roles.js`, `abilities.js`).
 
+**Borrowed moves are cut (owner, 2026-12-23).** Every borrow line below is a record of what was priced; no hero has one.
+
 **Tags.** MEASURED (real engine, with its run), COMPUTED (arithmetic on named inputs), CODE (read from `src/`), JUDGMENT (a design call, still to be tested).
 
 **Units.** One step is one Level of rating: 0.35% power (`DANGER.powerStep`), about 0.7% pace held (`PAY.payStepXp`). One gear tier is 20 steps (`GEAR_STEPS.tierSteps`). One depth on Muster Barrows is about 11.5 steps (band 480 to 710 over 20 depths, `DANGER_GROUNDS`). 14 steps is 10% pace, 7 steps 5%. (MEASURED, lane/pace-step-per-ground 2026-11-28: a HELD step buys 0.40% Level XP an hour on Muster Barrows, not 0.7%, since the deeper monster is also 0.35% tougher and dies a little slower, and 0.35% to 1.06% across the scale grounds, Carter's Rest the most. The pace columns below are a kill's pay. Signatures are sized on each ground's measured pace step, `15` "Decision: the pace step, ground by ground".)

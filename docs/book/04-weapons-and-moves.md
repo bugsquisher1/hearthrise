@@ -279,8 +279,7 @@ The wraps are hidden today. They become the party's **support**, the seat whose 
 - The Hearth is the tenders' quarter of Havora, right beside the Great Hearth.
 - Five roads: Coal (Coal Hands and Coal Palm), Fire (both fires), Cold, Warm Stone and Lye. 48 points in all.
 - Five vows: Stand Close, Hush, Deep Cracks, Lye Spill and Rear Guard (chapter 15).
-- It borders Shield and Restoration.
 
 The fire-tenders who keep the Great Hearth are already in the game's story, from the Fire-Tender's Cap and the Soapboiler's Boots in the Catacombs.
 
-Not final: three of the five Hearth roads, the Hearth's borders, and every number. The support is judged by what the party gains, never by its own damage.
+Not final: three of the five Hearth roads, and every number. The support is judged by what the party gains, never by its own damage.

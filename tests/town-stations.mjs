@@ -48,6 +48,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -70,7 +71,7 @@ try {
     'src/data/gathering.js', 'src/data/shell-windows.js', 'src/data/hunts.js', 'src/data/trades.js'].map(imp));
   const budget = await imp('src/data/world/art-budget.js'), camera = await imp('src/world/core/camera.js');
   const manifests = {};
-  for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of sets.LOADED_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
   const tables = { materials: terrain.MATERIALS, sprites: book.sprites, openClasses: terrain.OPEN_CLASSES, treeClasses: terrain.TREE_CLASSES, lights: terrain.LIGHTS, terrains: book.terrains };
   M = { stations, plan, maps, mapc, path, skills, gathering, windows, hunts, trades, tables, terrain, camera, grids: budget.GRIDS };

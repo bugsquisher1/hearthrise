@@ -33,12 +33,12 @@ const DARK = Object.freeze([[3, 1], [8, 2], [14, 3], [Infinity, 4]]);
 const PLAIN = CHEST_KEYS.length;        /* landings.png's plain band (the foot, a key with no metal) */
 const HEADS = Object.freeze(Object.values(OUTFITS));
 /* the same head in a hero frame (heads.png's own crop of it: tools/world-art/tower-window-art.mjs drawHeads, the 64 px frame) */
-const HEAD_CROP = Object.freeze([Math.floor(64 / 2) - Math.floor(TOWER_ART.HEAD_W / 2), TOWER_ART.HEAD_TOP, TOWER_ART.HEAD_W, TOWER_ART.HEAD_H]);
+export const HEAD_CROP = Object.freeze([Math.floor(64 / 2) - Math.floor(TOWER_ART.HEAD_W / 2), TOWER_ART.HEAD_TOP, TOWER_ART.HEAD_W, TOWER_ART.HEAD_H]);
 
 /** The landing row a key's art is drawn on, by its id (CHEST_KEYS order), else the plain band. Pure. */
 export const landingRow = (key) => { const i = key ? CHEST_KEYS.findIndex((k) => k.id === key.key) : -1; return i < 0 ? PLAIN : i; };
 /** A hero's head in heads.png, by sprite id (OUTFITS order; the knight's for an unknown one). Pure. */
-const headIndex = (sprite) => Math.max(0, HEADS.indexOf(sprite));
+export const headIndex = (sprite) => Math.max(0, HEADS.indexOf(sprite));
 /** A landing's metal as a label: "Silver", from the key row the server sends (its name when no word is written for its id). Pure. */
 export const metalWord = (key) => (!key ? '' : hasText('tower.metal_' + key.key) ? t('tower.metal_' + key.key) : key.name || '');
 

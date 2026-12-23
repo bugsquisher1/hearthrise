@@ -3,27 +3,25 @@
 //
 // docs/design/redesign/17-talent-tree.md section 1 (Havora in the middle, a country per weapon, roads out of the Great Hearth),
 // 18-roads-review-ux.md sections 3, 4 and 9 (countries sized by node count, density held level: Restoration gets about 2.5x the
-// sketch's room; trunks, move roads, side paths, vow roads and border roads). The art lane redraws the map over this geometry (20
+// sketch's room; trunks, move roads, side paths and vow roads). The art lane redraws the map over this geometry (20
 // section 4, A2); until then this is the map, DERIVED from src/data/talents.js alone, so a new country, road or node is a data row and
 // never a coordinate typed here (CLAUDE.md §1: grow content by adding rows).
 //
 // THE SHAPE (map units, D a road step):
 //   Havora   the start at (0, 0) on a yard of radius HEART_R. The Great Hearth's own road (Mend) is the town's ring road round the
-//            hearth, its stones set between the trunks; the Havora crossing just outside the ring
+//            hearth, its stones set between the trunks
 //   country  a wedge round Havora, as wide as its nodes need at one density for every country, in COUNTRY_ROADS' order (the ring:
 //            each next country borders the one before, the last the first). Its roads run out along the wedge's middle: road 0's 3 rank
 //            stones and crossroads I, then road 1's from that crossroads, and so on (each road leaves the one before at its crossroads
 //            I, 17 section 2); each road's tail (2 rank stones, crossroads II, the open road) bends off to one side, the sides
 //            alternating, its waystones beside it. The country's vows stand round its first crossroads on the side its first tail leaves
-//            free, clear of the border roads
-//   border   a border town between its two countries' first crossroads, pushed out past them; its hybrid crossroads and hybrid vow
-//            beyond it
+//            free
 //   then     a relaxation pass pushes apart any two stones nearer than MIN_GAP (deterministic, a fixed count of passes)
 //
 // roadsLayout() is computed once (memoized) and frozen: { D, pos, countries, edges, bounds, heart }.
 //   pos[id]      { x, y }
 //   countries[]  { id, a0, a1, mid, total, far, poly: [[x, y]...], label: { x, y } }   the wedge as a polygon; `label` its name's place, mid-wedge
-//   edges[]      { from, to, kind: 'trunk' | 'road' | 'side' | 'vow' | 'border' }
+//   edges[]      { from, to, kind: 'trunk' | 'road' | 'side' | 'vow' }
 //   bounds       { x0, y0, x1, y1 } every stone, padded
 // PURE: no DOM. Imported by the Talents window (src/shell/windows/talents/) and tests/roads-window.mjs.
 // ════════════════════════════════════════════════════════════════════════
@@ -37,8 +35,7 @@ const ROAD_R0 = HEART_R + 0.75 * D;   // a country's first rank stone
 const MIN_GAP = 0.68 * D;
 const PASSES = 80;
 const TAIL_LAT = 1.5;                 // a tail's sideways reach, in D
-/* the vows round the first crossroads, on the side its tail leaves free: degrees from the road's outward line, and their distance (D).
-   The border road to that side leaves the crossroads at about -70 degrees; the vows stand either side of it */
+/* the vows round the first crossroads, on the side its tail leaves free: degrees from the road's outward line, and their distance (D) */
 const VOW_AT = Object.freeze([-40, -100, -126, -152]);
 const VOW_R = 1.6;
 
@@ -51,7 +48,7 @@ const RING = Object.keys(COUNTRY_ROADS).filter((c) => c !== HEARTH);
 
 /* A country's wedge is as wide as its nodes need at the density every country shares (18 P3: "a density of 4 to 6 nodes per 10k units
    for every country"): its area runs from the yard's rim out to its last road's end, which its roads' count sets (each road leaves the
-   one before), so the angle is its nodes over that ring's area. No wedge is narrower than MIN_WEDGE, the room its two borders need. */
+   one before), so the angle is its nodes over that ring's area. No wedge is narrower than MIN_WEDGE, the room its vows need. */
 const MIN_WEDGE = (34 / 360) * TAU;
 const farOf = (c) => ROAD_R0 + 4 * D * Math.max(0, COUNTRY_ROADS[c].length - 1) + 7 * D;
 function wedges() {
@@ -100,6 +97,7 @@ function placeRing(pos, moves, countries) {
     const worst = Math.min(...ids.map((_, i) => off(turn + (i / ids.length) * TAU)));
     if (worst > bestOff + 1e-9) { bestOff = worst; best = turn; }
   }
+  /** @type {Record<string, number>} */
   const angle = {};
   ids.forEach((id, i) => { angle[id] = best + (i / ids.length) * TAU; pos[id] = rot(angle[id], RING_R, 0); });
   /* a waystone stands outside the ring by its crossroads */
@@ -107,7 +105,6 @@ function placeRing(pos, moves, countries) {
     const id = m + '.' + w, at = angle[m + '.' + x];
     if (own(NODE_INDEX, id) && at !== undefined) pos[id] = rot(at, RING_R + 0.75 * D, 0);
   }
-  return angle;
 }
 
 function relax(pos, fixed) {
@@ -134,8 +131,7 @@ function relax(pos, fixed) {
 }
 
 function edgeKind(n, parent) {
-  if (n.kind === 'vow') return n.countries ? 'border' : 'vow';
-  if (n.kind === 'border' || n.kind === 'hybrid') return 'border';
+  if (n.kind === 'vow') return 'vow';
   if (n.kind === 'waystone' || n.kind === 'open') return 'side';
   if (parent === 'hearth' && n.country !== HEARTH) return 'trunk';
   return 'road';
@@ -145,18 +141,7 @@ function build() {
   /** @type {Record<string, { x: number, y: number }>} */
   const pos = { hearth: { x: 0, y: 0 } };
   const countries = wedges();
-  const ring = placeRing(pos, COUNTRY_ROADS[HEARTH] || [], countries);
-  /* the crossing: outside the ring in the widest gap between two trunks that the ring's waystones leave */
-  if (own(NODE_INDEX, 'havora')) {
-    const taken = [...countries.map((c) => c.mid), ...Object.values(ring)];
-    let at = 0, room = -1;
-    for (let k = 0; k < 180; k++) {
-      const a = (k / 180) * TAU;
-      const r = Math.min(...taken.map((t) => { const d = Math.abs(((a - t) % TAU + TAU) % TAU); return Math.min(d, TAU - d); }));
-      if (r > room) { room = r; at = a; }
-    }
-    pos.havora = rot(at, RING_R + 0.8 * D, 0);
-  }
+  placeRing(pos, COUNTRY_ROADS[HEARTH] || [], countries);
   for (const c of countries) {
     let along = ROAD_R0;
     COUNTRY_ROADS[c.id].forEach((m, i) => { along = placeRoad(pos, m, c.mid, along, i % 2 ? -1 : 1) + D; });
@@ -167,17 +152,6 @@ function build() {
       const deg = VOW_AT[k % VOW_AT.length] - 18 * Math.floor(k / VOW_AT.length), a = c.mid + (deg * Math.PI) / 180;
       pos[v.id] = { x: x1.x + Math.cos(a) * VOW_R * D, y: x1.y + Math.sin(a) * VOW_R * D };
     });
-  }
-  /* borders: the town between the two first crossroads, pushed out past them; the hybrid and the vow beyond */
-  for (const n of TALENT_NODES) {
-    if (n.kind !== 'border') continue;
-    const [a, b] = n.after.map((k) => pos[k]);
-    if (!a || !b) continue;
-    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, r = Math.hypot(mx, my) || 1;
-    const out = Math.max(Math.hypot(a.x, a.y), Math.hypot(b.x, b.y)) + 1.1 * D;
-    const ux = mx / r, uy = my / r;
-    const chain = [n.id, ...TALENT_NODES.filter((k) => k.countries && k.after.length === 1 && (k.after[0] === n.id || NODE_INDEX[k.after[0]].after[0] === n.id)).map((k) => k.id)];
-    chain.forEach((id, k) => { pos[id] = { x: ux * (out + k * 0.95 * D), y: uy * (out + k * 0.95 * D) }; });
   }
   /* anything a new kind of row adds without a place here still stands: beside the node it leaves */
   for (const n of TALENT_NODES) if (!pos[n.id]) { const p = pos[n.after[0]] || { x: 0, y: 0 }; pos[n.id] = { x: p.x + 0.7 * D, y: p.y + 0.7 * D }; }

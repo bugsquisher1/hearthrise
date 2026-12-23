@@ -33,6 +33,7 @@ import { hideTip } from '../item-tip.js';
 import { offerForSale } from '../market-door.js';
 import { subjectOf, afterIt, huntHold } from './item-facts.js';
 import { friendSeats } from './item-presses.js';
+import { tw } from './iron-words.js';
 import { actAtStore } from './store-side.js';
 
 /** A plain stack whose sale comes to this or more is asked about first. */
@@ -135,7 +136,7 @@ function putOnHero(st, sub, cs, repaint, sure = false) {
   const mine = cs === st.cs, off = handsDropped(row.slot, equipOps(row.slot, sub.id, me.eq), me.eq), hero = nameOf(cs) || '';
   if (off && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: itemName(off) }; repaint(); return; }
   sc.ask = null;
-  afterIt(st, sub, mine ? row.slot : null);
+  afterIt(st, sub, { slot: mine ? row.slot : null });
   if (!sub.piece) {
     if (!mine) return;
     /* the bag's own door asks the same of the other hand: this is its yes */
@@ -197,5 +198,5 @@ function sayYes(st, sub, repaint, send) {
   const seat = a.kind === 'friend' ? friendSeats(st, p).find((x) => x.user + ':' + x.slot === a.to) : null;
   if (!seat) { repaint(); return; }
   afterIt(st, sub);
-  send(() => givePiece(st.account, st.cs, p, seat), t('bag.giving'), () => t('bag.piece_given_to', { name: seat.name }), null);
+  send(() => givePiece(st.account, st.cs, p, seat), t('bag.giving'), () => tw('bag.piece_given_to', { name: seat.name }), null);
 }

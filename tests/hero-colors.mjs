@@ -40,6 +40,7 @@ import { isMain } from './_is-main.mjs';
 import { leftAs } from './_left.mjs';
 import { ownHeroSlots, asOldLadder } from './_slots.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const A = '000000c0-0000-4000-a000-0000901dc101';
@@ -463,7 +464,7 @@ const ARMS = {
     const { decodePNG } = await import(pathToFileURL(join(ROOT, 'tools/world-art/png.mjs')).href);
     /* every mask set (src/data/world/atlas-sets.js MASK_SETS: hunt-masks for `heroes`, factionwear-masks for `factionwear`) */
     const { MASK_SETS } = await import(pathToFileURL(join(ROOT, 'src/data/world/atlas-sets.js')).href);
-    const maskAtlases = Object.keys(MASK_SETS).map((set) => ({ manifest: JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')),
+    const maskAtlases = Object.keys(MASK_SETS).map((set) => ({ manifest: openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'))),
       img: decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.png'))) }));
     const { OUTFITS } = X.HO;
     for (const [id, r] of Object.entries(OUTFIT_ROWS)) {

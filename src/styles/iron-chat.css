@@ -55,6 +55,8 @@
 :root[data-ui="iron"] .hk-chat .hc-log .hc-line { flex: none; padding: 0; border: 0; font: 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-value); text-shadow: 0 1px 0 var(--k-void); overflow-wrap: anywhere; }
 :root[data-ui="iron"] .hk-chat .hc-time { margin-right: 4px; color: var(--k-count); }
 :root[data-ui="iron"] .hk-chat.is-untimed .hc-time { display: none; }
+/* Settings, Chat Text Size: Large */
+:root[data-ui="iron"] .hk-chat.is-big-text .hc-log .hc-line { font-size: var(--t-lead); }
 :root[data-ui="iron"] .hk-chat .hc-line.is-system { color: var(--k-say-system); }
 /* a speaker is their room's colour, on every tab */
 :root[data-ui="iron"] .hk-chat :is(.hk-room[data-room], .hc-line[data-room] :is(.hc-name, .hk-tag, .hc-npc)) { color: var(--k-say-global); }

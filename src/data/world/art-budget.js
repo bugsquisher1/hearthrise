@@ -224,6 +224,9 @@ export const READABLE = Object.freeze({ ring: 3, kits: Object.freeze(['barrow_ma
 //   version  MANIFEST_VERSION
 //   set      the set name; image is atlasPaths(set).image, loaded with ?v=BUILD.cache
 //   palette  PALETTE_ID the atlas was locked to
+//   A list of rects is WRITTEN IN RUNS (half these files was one tile or one step said again): [x, y, n] is that rect n times over, [x, y, n, d]
+//   n rects each d px right of the last. openManifest() below reads them out; everything after it sees plain [x, y] rects. Every reader of
+//   a manifest file goes through it (tests/manifest-runs.mjs).
 //   T, size [w, h], pixels (sha256 of the decoded RGBA, the drift identity)
 //   sprites  { id: { class, layer, frame:[w,h], anchor:[x,y], footprint:[w,h],
 //                    overhang:[t,r,b,l], hover, height, contact:[x0,x1],
@@ -248,7 +251,18 @@ export const READABLE = Object.freeze({ ring: 3, kits: Object.freeze(['barrow_ma
 //   draws it from the SHEET sheetOf(set, page): the set's own name for page 1, `<set>.<n>` after it, and
 //   atlasPaths(sheet).image is that sheet's file (assets/world/atlas-glade.2.png). The manifest stays one
 //   file per set, read on the first open as before; a page's image loads only when a scene draws from it.
-export const MANIFEST_VERSION = 1;
+export const MANIFEST_VERSION = 2;
+const plainRects = (list) => (list.some((r) => r.length > 2)
+  ? list.flatMap(([x, y, n = 1, d = 0]) => Array.from({ length: n }, (_, i) => [x + d * i, y])) : list);
+const OPENED = new WeakSet();
+/** A manifest file's object with every run read out into its rects, in place, once: what every reader works on. */
+export function openManifest(m) {
+  if (!m || typeof m !== 'object' || OPENED.has(m)) return m;
+  for (const s of Object.values(m.sprites || {})) for (const a of Object.values(s.anims || {})) for (const d of Object.keys(a.dirs || {})) a.dirs[d] = plainRects(a.dirs[d]);
+  for (const t of Object.values(m.terrain || {})) for (const k of Object.keys(t.tiles || {})) t.tiles[k] = plainRects(t.tiles[k]);
+  OPENED.add(m);
+  return m;
+}
 export const atlasPaths = (set) => Object.freeze({
   image: `assets/world/atlas-${set}.png`,
   manifest: `assets/world/atlas-${set}.json`,

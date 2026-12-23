@@ -111,7 +111,7 @@ export function shownAlerts(ctx) {
     }
     const kind = /** @type {{ merge?: string } | undefined} */ (ALERT_INDEX[a.kind]);
     /* a party tally card merges with the cards of the SAME take only (its task and taker, tally-asks.js `take`): two takes are two asks */
-    const at = a.kind + (a.take ? '|' + a.take : '');
+    const at = a.kind + (a.take ? '|' + a.take : '') + (a.page ? '|page' : '');
     const merge = kind && kind.merge, row = merge && one.get(at);
     if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot], parts: [a], sum: Number.isSafeInteger(a.gold) ? a.gold : 0 } : a; if (merge) one.set(at, r); out.push(r); continue; }
     row.keys.push(a.key);
@@ -334,6 +334,9 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (a.action === 'seal') rareSquareWish(ctx.account, a.piece.rarity);
     /* a title earned: the Character window on its Titles tab for the hero on screen, else that hero and its Character window */
     if (a.action === 'titles' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('character', 'titles'); return; }
+    /* a Slayer title to claim (./iron-slayer.js): its creature's page, for the hero on screen; another hero's Book opens on it by itself */
+    const part = a.action === 'book' && ctx.character ? (a.parts || [a]).find((x) => x.slot === ctx.character.slot) : null;
+    if (part && part.page && ctx.wm) { ctx.wm.goTo('wiki', { tab: 'bestiary', find: part.page }); return; }
     /* a trade offer: the Market on its Trade tab, on the hero on screen (an offer is the account's: every hero's tab lists it) */
     if (a.action === 'offers' && ctx.wm) { ctx.wm.openTab('market', 'offers'); return; }
     /* a friend's Bold pick on an unblessed hero: Shop on Services, for the hero on screen when it is one the line names */

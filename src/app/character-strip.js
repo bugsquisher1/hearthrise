@@ -49,6 +49,7 @@ import { refusalText } from '../shell/intent-words.js';
 import { ASK_STANDS_MS } from '../shell/armed-ask.js';
 import { alertWindow } from '../shell/alert-goes.js';
 import { ironHud, drawnHud } from '../shell/widgets/iron-door.js';
+import { withKeys } from '../shell/key-map.js';
 
 /** THE RECRUITS' OWN PRESS (critic 2026-12-13 C1-F27: past the end card the only way to Recruit was "All characters", which did not
     sound like it): while the server's `recruits` section says an open hero's recruits are ready, the strip names them, "Recruit 3 heroes",
@@ -270,6 +271,7 @@ export function mountCharacterStrip(host, o) {
     });
     const shown = all.find((x) => x.slot === viewed);
     text(host.querySelector('.char-tool-now'), shown ? shown.name : '');
+    attr(host.querySelector('.char-tool.is-all'), 'title', withKeys(t('heroes.strip_all_title')));
     /* not while a reload still opens heroes (soon): their party is not read yet */
     const ib = host.querySelector('.char-invite'), pending = inviting(o.account);
     prop(ib, 'hidden', !(pending || (!(soon && soon.size) && companyOf(o.account))));

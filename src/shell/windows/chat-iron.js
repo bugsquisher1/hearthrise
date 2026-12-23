@@ -14,8 +14,11 @@
 import { CHAT_TABS } from '../../data/chat-channels.js';
 import { CHAT_ALPHA, CHAT_TIMES } from '../../data/panel-alpha.js';
 import { ALL_TAB } from '../../social/chat-store.js';
+import { findsOnce } from '../../social/chat-lines.js';
 import { isWhisperTab } from '../../social/whispers.js';
-import { switchOn, setSwitch, switchValue, setSwitchValue } from '../../session/player-switch.js';
+import { CHAT_FILTER, CHAT_SIZE } from '../../data/play-switches.js';
+import { cleaned } from '../../render/clean-words.js';
+import { switchOn, setSwitch, switchValue, setSwitchValue, switchWord } from '../../session/player-switch.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { peersOf } from '../settings-model.js';
 import { sizeStore, placeStore } from '../window-sizes.js';
@@ -83,15 +86,27 @@ const ROOM = new WeakMap();
 /** The lines of `tab`, oldest first; All's are every room's by the server's time, the newest ALL_LINES of them. */
 export function ironChatLines(social, tab) {
   if (isWhisperTab(tab)) return social.whispers.lines(tab);
-  if (tab !== ALL_TAB) return social.chat.lines(tab);
+  if (tab !== ALL_TAB) return findsOnce(social.chat.lines(tab));
   const all = [], add = (room, lines) => { for (const l of lines) { ROOM.set(l, room); all.push(l); } };
   for (const r of ROWS) if (social.chat.shows(r.id)) add(r.id, social.chat.lines(r.id));
   for (const c of social.whispers.conversations()) add('whisper', social.whispers.lines(c.tab));
-  return all.sort((a, b) => a.at - b.at).slice(-ALL_LINES);
+  return findsOnce(all.sort((a, b) => a.at - b.at)).slice(-ALL_LINES);
+}
+
+/** Offensive words are hidden or shown (Settings, Profanity Filter): turned, every line is drawn again. */
+export function turnClean(body, ctx, st) {
+  const on = switchOn(peersOf(ctx), CHAT_FILTER);
+  if (st.clean !== undefined && st.clean !== on) for (const log of body.querySelectorAll('.hc-log.is-talk')) log.replaceChildren();
+  st.clean = on;
+}
+/* A line's own words with the offensive ones hidden; an item's name and a notice of the server's stand as they are. */
+function cleanLine(el) {
+  for (const n of el.querySelector('.hc-body').childNodes) if (n.nodeType === 3) { const s = cleaned(n.data); if (s !== n.data) n.data = s; }
 }
 
 /** A drawn line as the box shows it: coloured by its room, and on All under the room's name (System's notices say what they are). */
-export function ironLine(el, l, tab) {
+export function ironLine(el, l, tab, clean) {
+  if (clean && !l.system && !l.npc && !l.crier) cleanLine(el);
   const room = tab === ALL_TAB ? ROOM.get(l) || 'global' : isWhisperTab(tab) ? 'whisper' : tab;
   el.setAttribute('data-room', room);
   /* the speaker's name alone: the Level, role and title are a press on it (the Town Crier's line keeps them) */
@@ -123,6 +138,8 @@ export function patchIronChat(body, ctx, social, st) {
   const alpha = switchValue(heroes, CHAT_ALPHA), times = switchOn(heroes, CHAT_TIMES), frame = box.closest('.hs-win');
   if (frame && frame.style.getPropertyValue('--chat-shade') !== alpha + '%') frame.style.setProperty('--chat-shade', alpha + '%');
   cls(box, 'is-untimed', !times);
+  const textSize = switchWord(heroes, CHAT_SIZE);
+  cls(box, 'is-big-text', !!textSize && textSize.v === 'large');
   const room = box.querySelector('.hk-room');
   text(room, roomName(social, st.say));
   attr(room, 'data-room', isWhisperTab(st.say) ? 'whisper' : st.say);

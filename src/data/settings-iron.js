@@ -1,0 +1,113 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/data/settings-iron.js — THE NEW SETTINGS WINDOW, AS DATA (?ui=iron; owner-approved, 2026-12-22): its pages, their sections, and whose
+// each setting is.
+//
+// A live setting is named by its id in src/data/settings.js, which keeps its type, range, default and where it is kept: nothing of it is
+// written twice. A setting only this window has is a row of its own here, in the same shape. Every live row has a home in this file
+// (tests/settings-iron.mjs ST-1), so nothing is lost by the new window.
+//
+//   PAGES     [{ id, sections: [{ id, scope, rows: [setting id], part? }] }], in the order the list shows them. `part` is a piece the window
+//             draws in place of plain rows (settings-iron/*.js): plan, presets, floats, keys, guide, sign, data, desk
+//   SCOPES    whose a setting is: hero (the viewed hero's), all (every hero's), account, device
+//   ROWS      a setting by id: the registry's row with `k`, the key of its words (src/data/text/setwin.js: k the label, k_h the help)
+//   FLOATS, PRESETS    the combat text table and its presets
+//   PLAN      where each HUD panel stands on the little screen: [x, y, w, h] on a 330 by 186 screen
+//   KEEP      the rows Restore Defaults never touches: a player's language is not a default
+// PURE ESM DATA.
+// ════════════════════════════════════════════════════════════════════════
+import { SETTINGS } from './settings.js';
+import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
+import { CHAT_TIMES } from './panel-alpha.js';
+import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
+
+export const SCOPES = Object.freeze(['hero', 'all', 'account', 'device']);
+
+const LIVE = new Map(SETTINGS.map((r) => [r.id, r]));
+/* the words of a live row, where its id does not say them */
+const WORDS = Object.freeze({
+  'ui.language': 'lang', 'ui.tips': 'tips', 'ui.windowOpacity': 'alpha', 'ui.idleMotion': 'idle', 'ui.monsterNames': 'names', 'ui.showEveryWindow': 'every',
+  'ui.stackWindows': 'stack', 'ui.useLines': 'uses', 'sound.on': 'sfx', 'sound.volume': 'vol', 'fx.self': 'fx_self', 'fx.peer': 'fx_peer',
+  'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.data': 'data', 'account.delete': 'del',
+  'panel.alerts': 'hud_alerts', 'panel.online': 'hud_online', 'panel.chat-peek': 'hud_chat', 'panel.events': 'hud_events', 'panel.hunt-topbar': 'hud_bar',
+  'panel.party': 'hud_party', 'panel.analyzer': 'hud_an', 'panel.tally': 'hud_tally', 'panel.boss-bar': 'hud_boss', 'panel.action-bar': 'hud_act',
+  'ui.hudWindow': 'hud_open', 'help.report': 'report', 'help.wiki': 'book', 'help.credits': 'credits',
+});
+const live = (id) => Object.freeze(Object.assign({}, LIVE.get(id), { k: WORDS[id] }));
+
+const own = (id, k, type, more) => Object.freeze(Object.assign({ id, k, type, scope: 'residue' }, more));
+/* a word switch as a choice: its words are the key with each value on the end */
+const pick = (id, k, sw) => own(id, k, 'choice', { default: sw.initial, options: sw.values.map((value) => Object.freeze({ value, k: k + '_' + value })), bind: Object.freeze({ store: 'switch', field: sw.field, sw }) });
+const flip = (id, k, sw) => own(id, k, 'toggle', { default: sw.defaultOn, bind: Object.freeze({ store: 'switch', field: sw.field, sw }) });
+
+const slide = (id, k, sw) => own(id, k, 'slider', { default: sw.initial, options: Object.freeze({ min: sw.min, max: sw.max, step: sw.step, unit: '%' }), bind: Object.freeze({ store: 'switch', field: sw.field, sw }) });
+/* this device's own (src/render/device-prefs.js); shown only where the browser can do it */
+const here = (id, k, type, more) => own(id, k, type, Object.assign({ scope: 'device', bind: Object.freeze({ store: 'device', id: k }) }, more));
+
+const NEW_ROWS = [
+  own('text.from', 'who', 'choice', { default: TEXT_FROM.initial, options: TEXT_FROM.values.map((value) => Object.freeze({ value, k: 'who_' + value })), bind: Object.freeze({ store: 'residue', field: TEXT_FROM.field }) }),
+  /* the drops a fallen creature shows: the loot feed's button writes the same pick (src/hunt-view/ground-loot.js, values GROUND_LOOT in src/session/residue.js) */
+  own('loot.ground', 'gloot', 'choice', { default: 'all', options: ['all', 'value', 'rare', 'none'].map((value) => Object.freeze({ value, k: 'gloot_' + value })), bind: Object.freeze({ store: 'residue', field: 'groundLoot' }) }),
+  pick('text.size', 'size', TEXT_SIZE),
+  flip('fx.flash', 'flash', FLASH),
+  pick('fx.markColor', 'mark', MARK_COLOR),
+  pick('motion.reduced', 'motion', MOTION),
+  slide('sound.fight', 'vfight', SFX_FIGHT), slide('sound.loot', 'vloot', SFX_LOOT), slide('sound.ui', 'vui', SFX_UI), flip('sound.back', 'bg', SOUND_BACK),
+  flip('chat.times', 'stamp', CHAT_TIMES), pick('chat.size', 'csize', CHAT_SIZE), flip('chat.filter', 'filter', CHAT_FILTER),
+  pick('buy.confirm', 'conf', CONFIRM_OVER),
+  ...ALERT_PICKS.map((p) => flip('alert.' + p.id, 'a' + p.id, p)),
+  here('screen.full', 'full', 'toggle', { default: false, bind: Object.freeze({ store: 'screen' }), visibleWhen: (ctx) => ctx.doc.fullscreenEnabled === true }),
+  here('screen.fps', 'fps', 'choice', { default: '60', options: ['30', '60', 'none'].map((value) => Object.freeze({ value, k: 'fps_' + value })) }),
+  here('screen.stats', 'stats', 'toggle', { default: false }),
+  here('alert.desk', 'desk', 'toggle', { default: false, visibleWhen: (ctx) => !!ctx.doc.defaultView.Notification }),
+];
+
+export const ROWS = Object.freeze(Object.fromEntries([...Object.keys(WORDS).map(live), ...SETTINGS.filter((r) => r.bind.store === 'float'), ...NEW_ROWS].map((r) => [r.id, r])));
+
+/* ── The HUD panels on the little screen ── */
+export const PLAN = Object.freeze({
+  'panel.alerts': [250, 26, 74, 30], 'panel.online': [284, 6, 40, 12], 'panel.chat-peek': [6, 150, 78, 26], 'panel.events': [250, 62, 74, 22], 'panel.hunt-topbar': [104, 6, 122, 16],
+  'panel.party': [6, 22, 62, 74], 'panel.analyzer': [250, 90, 74, 60], 'panel.tally': [6, 104, 62, 24], 'panel.boss-bar': [118, 28, 94, 12], 'panel.action-bar': [96, 154, 138, 26],
+});
+
+/* ── Combat text: the table's rows, and what each preset shows over monsters (m) and over bosses (b) ── */
+export const FLOATS = Object.freeze(FLOAT_TYPES.map((f) => f.id));
+const DEFAULTS = Object.fromEntries(FLOAT_TYPES.map((f) => [f.id, { regular: f.on.regular, boss: f.on.boss }]));
+const preset = (id, from, shows) => Object.freeze({ id, from, shows: Object.freeze(Object.fromEntries(FLOATS.map((f) => [f, Object.freeze(shows(f))]))) });
+export const PRESETS = Object.freeze([
+  preset('std', 'all', (f) => DEFAULTS[f]),
+  preset('mine', 'me', (f) => DEFAULTS[f]),
+  preset('all', 'all', () => ({ regular: true, boss: true })),
+  preset('ess', 'all', (f) => ({ regular: ['taken', 'heal', 'level'].includes(f), boss: ['dealt', 'taken', 'heal', 'level', 'ability'].includes(f) })),
+  preset('boss', 'all', (f) => ({ regular: f === 'level', boss: true })),
+  preset('off', 'all', () => ({ regular: false, boss: false })),
+]);
+
+const sec = (id, scope, rows, part) => Object.freeze({ id, scope, rows: Object.freeze(rows), part: part || null });
+const page = (id, ...sections) => Object.freeze({ id, sections: Object.freeze(sections) });
+export const PAGES = Object.freeze([
+  page('interface',
+    sec('general', 'all', ['ui.language', 'ui.tips', 'ui.idleMotion', 'ui.monsterNames', 'ui.showEveryWindow', 'ui.stackWindows', 'ui.useLines']),
+    sec('windows', 'hero', ['ui.windowOpacity']),
+    sec('hud', 'hero', Object.keys(PLAN), 'plan')),
+  page('display', sec('screen', 'device', ['screen.full', 'screen.fps', 'screen.stats'])),
+  page('combat',
+    sec('presets', 'hero', ['text.from', 'loot.ground', ...FLOATS.flatMap((f) => FLOAT_TARGETS.map((t) => 'float.' + f + '.' + t))], 'presets')),
+  page('effects', sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
+  page('sound', sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.fight', 'sound.loot', 'sound.ui', 'sound.back'])),
+  page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id)), sec('confirm', 'all', ['buy.confirm'])),
+  page('access', sec('motion', 'all', ['motion.reduced', 'text.size', 'fx.flash', 'fx.markColor']), sec('related', null, [], 'related')),
+  page('social', sec('chat', 'all', ['chat.times', 'chat.size', 'chat.filter']), sec('privacy', 'account', ['social.blocked'])),
+  page('controls', sec('keys', 'all', [], 'keys')),
+  page('account',
+    sec('sign_in', 'account', [], 'sign'),
+    sec('recording', 'account', ['help.replay']),
+    sec('data', 'account', ['account.data', 'account.delete'], 'data')),
+  page('help', sec('guide', null, ['help.wiki', 'help.report', 'help.credits'], 'guide')),
+]);
+export const PAGE_INDEX = Object.freeze(Object.fromEntries(PAGES.map((p) => [p.id, p])));
+
+export const KEEP = Object.freeze(['ui.language', 'help.replay']);
+/* The settings a page's Restore Defaults puts back: what it holds that has a default, less KEEP. */
+export const restorable = (id) => PAGE_INDEX[id].sections.flatMap((s) => s.rows).filter((r) => !KEEP.includes(r) && ROWS[r].type !== 'action').map((r) => ROWS[r]);
+/* The page a press elsewhere asks for by the live window's category (window-manager.js openTab). */
+export const PAGE_OF = Object.freeze({ gameplay: 'interface', combat_text: 'combat', chat_social: 'social' });

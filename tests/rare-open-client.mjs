@@ -11,7 +11,7 @@
 // ci-run: node tests/rare-open-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/session/hunt-summaries.js
+// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/shell/windows/report-cache.js src/session/hunt-summaries.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   RC-1 THE SECTION (piece-sections.js): an unopened Rare is what 1511-rare-sealed.sql says of it, its id, rarity, finder and time. It is never
@@ -21,8 +21,10 @@
 //        a Signature is a big find: its chime, its hero and ground over its name
 //   RC-3 THE ASKS (rare-open.js): one press names one piece, the default is written once and only for an account that never chose, a refusal
 //        reads in game words, and nothing is sent for a piece with no id; a page with no seal opens what waits, once a find
-//   RC-4 THE HEROES (report-stage.js verdictFor, foldStyles): an empty slot reads Upgrade, a worn piece Equipped, another weapon type is no
-//        fit; a bonus all three styles share is one row, and three different ones stay three
+//   RC-4 THE HEROES (report-stage.js verdictsOf, heroFor, swapFacts, foldStyles): each hero's verdict is Item Details' own (item-verdicts.js), one hero of
+//        four is Recommended and Equip stands on that one, a hero is told only the numbers and Traits its role uses, a piece worn or on its way is
+//        Recommended to nobody else, and a second ring goes on the empty finger; a bonus all three styles share is one row; the sheet's few rows
+//        keep what an item gives before what it costs
 //   RC-5 IN STORAGE (1512-rare-storage.sql): a stored Rare is out of the free ones, so nothing sells, gives or breaks it, and still the hero's to
 //        put on; one press sends that one piece and its direction, during a hunt too; the kind and the search narrow both sides; a refusal in game words
 //   RC-6 THE REPORT'S LEFT SIDE (report-side.js): Loot Kept adds the party's cards up an item; a mate counts only with a card; a death is the report's
@@ -30,7 +32,10 @@
 //        the role picks what leads; a Personal Best is told only by the hunt that set it, and a creature once a party
 //   RC-8 THE SQUARE (rare-square.js): it names each rarity that waits, the best first, and wears the best; a press asks the report for a Seal, once
 //   RC-9 THE SHEET'S WORDS (report-stage.js fitWords): a name and two Traits end above the buttons, whatever their length and language
-//   RC-10 THE FOUND COUNT (report-stage.js foundIn): the Rares this hunt found stay counted as their Seals open; another hunt's Seal never is
+//   RC-10 THE FOUND COUNT (report-stage.js foundIn): the Rares this hunt found stay counted as their Seals open; another hunt's Seal never is;
+//         a hunt still on counts every own hero's
+//   RC-11 a cache in Loot Kept (review 2026-12-23 H84): its count is what is left to open, and Open is for the hero who holds one, whoever is on screen
+//   RC-12 a Seal found after the report's first look leads it (review 2026-12-23 H89), and never over what the player pressed
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -44,12 +49,12 @@ const shut = (n, rarity = 'rare') => ({ id: ID(n), rarity, found_by: 0, session:
 
 async function pure(base) {
   const load = (p) => import(pathToFileURL(join(base, p)).href);
-  const [S, R, W, G, I, P, T, Q] = await Promise.all(['src/session/piece-sections.js', 'src/session/rare-open.js', 'src/shell/piece-words.js', 'src/shell/windows/report-stage.js', 'src/shell/intent-words.js', 'src/session/piece-intents.js', 'src/shell/windows/storage-rares.js', 'src/shell/rare-square.js'].map(load));
+  const [S, R, W, G, I, P, T, Q, V, L] = await Promise.all(['src/session/piece-sections.js', 'src/session/rare-open.js', 'src/shell/piece-words.js', 'src/shell/windows/report-stage.js', 'src/shell/intent-words.js', 'src/session/piece-intents.js', 'src/shell/windows/storage-rares.js', 'src/shell/rare-square.js', 'src/shell/item-verdicts.js', 'src/data/text/details.js'].map(load));
   const out = [], is = (rule, got, want) => { const a = JSON.stringify(got), b = JSON.stringify(want); if (a !== b) out.push(rule + ': got ' + a + ', want ' + b); };
   /* newest first, as the server sends them: a sword and a necklace wait, a helm was opened */
   const hero = (over = {}, more = {}) => {
     const sections = { pieces: { sell_left: 5, give_left: 1, auto_open: false, pieces: [shut(1, 'very_rare'), raw(2, 'bronze_helm', 'helmet'),
-      shut(3)], ...over }, equipment: {}, level: { level: 5, xp: 0 }, skills: {},
+      shut(3)], ...over }, equipment: {}, level: { level: 5, xp: 0, into: 0, need: 9 }, skills: {},
       hunt: { session_id: SID, hunt_id: 'mill_cellar', ended: false }, ...more };
     const cs = { slot: 0, status: 'open', loads: 0, read: (k) => sections[k], serverNow: () => NOW, load: async () => { cs.loads++; } };
     return cs;
@@ -93,18 +98,30 @@ async function pure(base) {
   is('RC-3 ...and again for a new find', sent.splice(0).length, 1);
   is('RC-3 ...and nothing when none waits', [R.openWaiting(a, hero({ pieces: [] })), sent.splice(0)], [null, []]);
 
-  const piece = (r) => S.piecesOf(hero({ pieces: [r] })).pieces[0], v = (r, eq = {}) => G.verdictFor(hero({}, { equipment: eq }), piece(r), false).key;
-  is('RC-4 an empty slot', v(raw(1, 'hunter_necklace', 'necklace')), 'up');
+  const piece = (r) => S.piecesOf(hero({ pieces: [r] })).pieces[0], v = (r, eq = {}) => G.verdictsOf([hero({}, { equipment: eq })], piece(r)).get(0).key;
+  is('RC-4 an empty slot', v(raw(1, 'hunter_necklace', 'necklace'), { weapon: 'bronze_sword' }), 'best');
   is('RC-4 the piece worn', v(raw(1, 'hunter_necklace', 'necklace', { worn: { slot: 0, equip_slot: 'necklace' } })), 'worn');
-  is('RC-4 another weapon type', v(raw(1, 'bronze_sword', 'weapon'), { weapon: 'oak_staff' }), 'no');
-  is('RC-4 the same stats and a Trait more', v(raw(1, 'bronze_helm', 'helmet'), { helmet: 'bronze_helm' }), 'up');
+  is('RC-4 another weapon is another build', v(raw(1, 'bronze_sword', 'weapon'), { weapon: 'oak_staff' }), 'side');
+  is('RC-4 the same stats and a Trait more', v(raw(1, 'bronze_helm', 'helmet'), { weapon: 'bronze_sword', helmet: 'bronze_helm' }), 'best');
+  is('RC-4 a Level short', [v(raw(1, 'iron_helm', 'helmet'), { weapon: 'bronze_sword' }), G.verdictsOf([hero({}, { equipment: {} })], piece(raw(1, 'iron_helm', 'helmet'))).get(0).words], ['no', 'Requires Level 10']);
+  /* H76: a hat with spell damage for a party of four, whose tank wears a helm: Item Details and the report give one answer, and Equip stands on the healer */
+  const seat = (slot, equipment) => Object.assign(hero({}, { equipment }), { slot }), hat = (o) => piece(raw(1, 'apprentice_helmet', 'helmet', { traits: [{ id: 'down_the_drain', rank: 1 }], ...o }));
+  const party = [seat(0, { weapon: 'bronze_sword', shield: 'bronze_shield', helmet: 'bronze_helm' }), seat(1, { weapon: 'bronze_sword' }), seat(2, { weapon: 'shortbow' }), seat(3, { weapon: 'apprentice_staff' })];
+  const said = (p, ...more) => G.verdictsOf(party, p, ...more), keys = (m) => [...m.values()].map((x) => x.key), told = said(hat());
+  is('RC-4 one Rare, four heroes', keys(told), ['down', 'side', 'side', 'best']);
+  is('RC-4 the report says Item Details\' words', [...told.values()].map((x) => x.words), V.rowsFor(hat(), party).map((r) => L.DETAILS_TEXT['verdict_' + r.verdict]));
+  is('RC-4 Equip stands on the hero it is Recommended for', G.heroFor(party, told, party[0]), 3);
+  is('RC-4 a hero is told what its role uses', G.swapFacts(party[3], hat(), told.get(3).row).map((f) => f.label + ' ' + f.value), ['Magic Attack +2', 'Defense +1', 'Max Mana +8']);
+  is('RC-4 worn or on its way, it is Recommended to nobody else', [keys(said(hat({ worn: { slot: 1, equip_slot: 'helmet' } }))), keys(said(hat(), true))], [['down', 'worn', 'side', 'up'], ['down', 'side', 'side', 'up']]);
+  is('RC-4 a second ring goes on the empty finger', G.verdictsOf([hero({}, { equipment: { weapon: 'bronze_sword', ring1: 'copper_ring' } })], piece(raw(1, 'copper_ring', 'ring1'))).get(0).row.slot, 'ring2');
+  is('RC-4 the sheet keeps what it gives', G.sheetStats([['a', -1], ['b', 1], ['c', -1], ['d', 2]].map(([label, value]) => ({ label, value })), 3).map((s) => s.label), ['a', 'b', 'd']);
   const row = (label, text) => ({ label, text });
   is('RC-4 a shared bonus is one row', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+1'), row('Magic accuracy', '+1'), row('Defense', '+2')]).map((x) => x.label), ['All Accuracy', 'Defense']);
   is('RC-4 different ones stay', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+2'), row('Magic accuracy', '+1')]).length, 3);
 
   const kept = hero({ pieces: [raw(1, 'bronze_helm', 'helmet', { stored: true }), raw(2, 'bronze_sword', 'weapon'), raw(3, 'bronze_helm', 'helmet')] });
   is('RC-5 stored is not free', [S.storedPiecesOf(kept).map((p) => p.id), S.freePiecesOf(kept).map((p) => p.id)], [[ID(1)], [ID(2), ID(3)]]);
-  is('RC-5 a stored one still suits a hero', v(raw(1, 'hunter_necklace', 'necklace', { stored: true })), 'up');
+  is('RC-5 a stored one still suits a hero', v(raw(1, 'hunter_necklace', 'necklace', { stored: true }), { weapon: 'bronze_sword' }), 'best');
   const ctx = { account: a, character: kept }, sc = { pending: false, msg: '' };
   sent.length = 0;
   T.moveRare(ctx, sc, () => {}, ID(3), 'bag'); await new Promise((ok) => setTimeout(ok, 5));
@@ -124,6 +141,7 @@ async function pure(base) {
   const three = { ms: 5880000, xp: 37248, kills: 222, lvFrom: 5, lvTo: 7, balance: 1002 }, back = { ms: 5400000, xp: 30000, kills: 200, lvFrom: 5, lvTo: 7, balance: 900 }, heads = (l) => D.figures(l, 0).figs.map((f) => [f[0], f[2]]);
   is('RC-6 the header is every hero\'s', [heads([three, back]), D.figures([three, back], 0).figs[0][3]], [[['ms', '1h 38m'], ['xp', '67,248'], ['net', '1,902 gp'], ['kills', '222']], '4 Party Levels Gained']);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
+  is('RC-6 a running hunt says the Depth it stands at, a finished one its deepest', [C.depthSaid({ deep: 5, held: 2 }, true), C.depthSaid({ deep: 5, held: 2 }, false), C.depthSaid({ deep: null, held: 2 }, false), C.depthSaid(null, true)], [2, 5, 2, 0]);
   is('RC-6 no death is told without the report\'s', [C.deathsOf(cs, { id: SID }), C.deathsOf(cs, { id: SID, report: { deaths: [[310, 0, null]] } })], [[], [{ xp: 310, saved: 0, blessings: null, monster: null }]]);
   /* RC-7: the report's own numbers, from the hunt's tally through the kept card to the hero's column */
   const { sanitizeSummary: keep } = await load('src/session/hunt-summaries.js'), { buildSummary } = await load('src/hunt-view/summary-model.js');
@@ -152,16 +170,35 @@ async function pure(base) {
   const old = { id: ID(9) }, here = { id: ID(8) }, st = { pick: ID(9), card: 'earlier' };
   is('RC-FIN3-4 a new report leads with its Seal', [G.stagePick(st, SID, [shut(3)], [old, here], [ID(8)]), G.stagePick(st, SID, [shut(3)], [old, here], [ID(8)])], ['seal', 'seal']);
   is('RC-FIN3-4 ...else its own Rare, and a pick stands on its own report', [G.stagePick({ pick: ID(9), card: 'earlier' }, SID, [], [old, here], [ID(8)]), G.stagePick({ pick: ID(9), card: SID }, SID, [], [old, here], [ID(8)])], [ID(8), ID(9)]);
+  /* RC-12 (H89) a Seal that comes after the first look leads: at once where the report stood on the hunt's figures, and on the next opening where it stood
+     on a Rare nobody pressed. What the player pressed stands */
+  const looked = { card: SID }, look = (wait, finds, again) => G.stagePick(looked, SID, wait, finds, [ID(8)], again);
+  is('RC-12 a Seal found after the first look leads', [look([], []), look([shut(3)], [])], [null, 'seal']);
+  is('RC-12 ...on the next opening where a Rare stood', [look([], [here]), look([shut(3)], [here]), look([shut(3)], [here], true)], [ID(8), ID(8), 'seal']);
+  looked.pick = ID(8);
+  is('RC-12 ...but never over the player\'s own press', look([shut(3)], [here], true), ID(8));
   /* RC-10 (review 2026-12-23 H41) what this hunt found keeps its count as its Seals open, an older hunt's Seal is never in it, and a new hunt's report
      lets go of the Rares opened on the last one's */
   const mineNow = new Map([[0, { id: SID }]]), rareOf = (n) => ({ p: { id: ID(n) }, by: '' });
   is('RC-10 the count stands as they open', [G.foundIn([shut(3), shut(4)], mineNow, []), G.foundIn([shut(4)], mineNow, [rareOf(3)]), G.foundIn([], mineNow, [rareOf(3), rareOf(4)])], [2, 2, 2]);
   is('RC-10 an older hunt\'s Seal is not this one\'s', G.foundIn([{ ...shut(3), session: 'eeeeeeee-0000-4000-8000-000000000001' }], mineNow, []), 0);
+  /* ...a hunt still on counts the Rares every own hero found, opened or not: Open All turned 4 into 1 */
+  const mateSid = 'eeeeeeee-0000-4000-8000-000000000002', mate = hero({}, { name: 'Maela', pieces: { pieces: [{ ...raw(5, 'iron_helm', 'helmet'), found_by: 1, session: mateSid }], sell_left: 60, give_left: 5 } });
+  mate.slot = 1;
+  const running = (live) => C.findsOf({ character: cs, peers: () => [cs, mate] }, new Map([[0, { id: SID, live }], [1, { id: mateSid, live }]]), { loot: ['kept'], rares: [], newest: true });
+  is('RC-10 a running hunt tells every own hero\'s Rares', [running(true).rares.filter((x) => x.by === 'Maela').map((x) => x.p.id), running(true).loot, running(false).rares], [[ID(5)], ['kept'], []]);
+  /* RC-11 (H84) a found cache: its count is what is left to open, never more than the hunt found, and Open is for the hero who holds one */
+  const O = await load('src/shell/windows/report-cache.js'), SACK = 'cache_mosslight_glade', bagged = (slot, qty) => Object.assign(hero({}, { name: ['Oren', 'Maela'][slot], inventory: qty ? { [SACK]: qty } : {} }), { slot });
+  is('RC-11 the count falls as they open', [[2, 1], [0, 1], [0, 0], [9, 0]].map(([m, n]) => O.cachesLeft({ it: SACK, n: 3 }, [bagged(0, m), bagged(1, n)])).concat(O.cachesLeft({ it: 'rat_tail', n: 3 }, [])), [3, 1, 0, 3, 3]);
+  const opens = (m, n, live = false) => { const box = {}, btn = {}, hs = [bagged(0, m), bagged(1, n)], went = []; const line = O.patchReportCache({ querySelector: () => btn }, { character: hs[0] }, { st: box, pick: { it: SACK, n: 3 }, own: hs.filter((o) => o.read('inventory')[SACK]), heroes: hs, live, newest: true });
+    O.actReportCache({ wm: { openTab: (id, tab) => went.push(id + ' ' + tab) } }, Object.assign(box, { loot: SACK }), 'rare-cache', btn); return [line, !!btn.hidden, went.join()]; };
+  is('RC-11 the hero on screen first, then the one who holds it', [opens(1, 2), opens(0, 1), opens(0, 0)], [['Choose 1 of 3 Rewards · Oren', false, 'cache ' + SACK + '@0'], ['Choose 1 of 3 Rewards · Maela', false, 'cache ' + SACK + '@1'], ['', true, '']]);
+  is('RC-11 none opens in a hunt', opens(1, 1, true).slice(1), [false, '']);
   const last = { pick: ID(9), card: 'earlier', opened: [ID(9)] };
   is('RC-10 a new report starts over', [G.stagePick(last, SID, [], [], []), last.opened], [null, []]);
   const four = [0, 1, 2, 3].map((slot) => ({ slot })), says = (m) => new Map(Object.entries(m).map(([k, key]) => [Number(k), { key }]));
-  is('RC-FIN3-5 Equip stands on the hero it is an Upgrade for', [G.heroFor(four, says({ 0: 'side', 3: 'up' }), null, four[0]), G.heroFor(four, says({ 0: 'up', 3: 'up' }), null, four[0]),
-    G.heroFor(four, says({ 1: 'best', 3: 'up' }), { cs: four[1] }, four[0]), G.heroFor(four, says({ 0: 'side' }), null, four[0])], [3, 0, 1, 0]);
+  is('RC-FIN3-5 Equip stands on the hero it is an Upgrade for', [G.heroFor(four, says({ 0: 'side', 3: 'best' }), four[0]), G.heroFor(four, says({ 0: 'side', 3: 'side' }), four[0]),
+    G.heroFor(four, says({ 0: 'down', 1: 'side', 3: 'side' }), four[0]), G.heroFor(four, says({ 0: 'down' }), four[0])], [3, 0, 1, 0]);
   const listed = (o = {}) => S.piecesOf(hero(o));
   is('RC-FIN3-17 a Rare\'s line goes once it is opened or worn', [W.pieceNewsOver(listed(), { id: ID(3), unopened: true }), W.pieceNewsOver(listed({ pieces: [raw(3, 'bronze_helm', 'helmet')] }), { id: ID(3), unopened: true }),
     W.pieceNewsOver(listed(), { id: ID(2) }), W.pieceNewsOver(listed({ pieces: [raw(2, 'bronze_helm', 'helmet', { worn: { slot: 1, equip_slot: 'helmet' } })] }), { id: ID(2) }), W.pieceNewsOver(null, { id: ID(2) })],
@@ -178,7 +215,7 @@ async function pure(base) {
   is('RC-8 a find\'s press asks for its own Seal, once', [Q.takeSquareWish(wisher), Q.takeSquareWish(wisher), Q.takeSquareWish(null)], ['very_rare', null, null]);
   Q.rareSquareWish(wisher);
   is('RC-8 the square\'s press asks for the best', Q.takeSquareWish(wisher), '');
-  /* RC-9: the sheet's words against the buttons at 160 of its 196: `tall` is how high they stand at each step, the later steps smaller */
+  /* RC-9: the sheet's words against the buttons at 156 of its 196: `tall` is how high they stand at each step, the later steps smaller */
   const fitted = (tall, p, width = 660) => {
     const on = new Set(), at = {}, name = { offsetTop: 20, get offsetHeight() { return tall[on.has('is-wide') ? 3 : on.has('is-tight') ? 2 : on.has('is-long') ? 1 : 0]; },
       classList: { add: (c) => on.add(c), remove: (c) => on.delete(c), contains: (c) => on.has(c), toggle: (c, v) => (v ? on.add(c) : on.delete(c)) } };
@@ -187,11 +224,11 @@ async function pure(base) {
     return { on: [...on], again: (q) => { G.fitWords(ink, q); return [...on]; } };
   };
   const one = raw(1, 'bronze_helm', 'helmet'), two = raw(2, 'bronze_helm', 'helmet'), heights = [190, 170, 150, 130];
-  is('RC-9 what fits stays as it is', fitted([140, 120, 100, 90], one).on, []);
-  is('RC-9 a tall name gets smaller, then its Traits run on, then they take the sheet', [fitted([150, 140, 100, 90], one).on, fitted([190, 160, 140, 90], one).on, fitted(heights, one).on],
+  is('RC-9 what fits stays as it is', fitted([136, 120, 100, 90], one).on, []);
+  is('RC-9 a tall name gets smaller, then its Traits run on, then they take the sheet', [fitted([150, 136, 100, 90], one).on, fitted([190, 160, 136, 90], one).on, fitted(heights, one).on],
     [['is-long'], ['is-long', 'is-tight'], ['is-long', 'is-tight', 'is-wide']]);
   const sheet = fitted(heights, one);
-  heights[0] = 140;
+  heights[0] = 136;
   is('RC-9 a piece is measured once, and the next one afresh', [sheet.again(one).length, sheet.again(two).length], [3, 0]);
   return out;
 }
@@ -199,6 +236,13 @@ async function pure(base) {
 const RD = 'src/shell/windows/report-side.js', PI = 'src/session/piece-intents.js', SR = 'src/shell/windows/storage-rares.js', SQ = 'src/shell/rare-square.js';
 const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW = 'src/shell/piece-words.js', RS = 'src/shell/windows/report-stage.js';
 const MUTANTS = [
+  ['RC-10 Rares opened in a running hunt leave the count', 'src/shell/windows/report-cards.js', 'if (!joined && !all.some((c) => c.live)) return', 'if (!joined) return'],
+  ['RC-6 a running hunt says its deepest Depth', 'src/shell/windows/report-cards.js', 'live && d.held ? d.held : ', ''],
+  ['RC-12 the figures stand over a new Seal', 'src/shell/windows/report-stage.js', 'st.pick === undefined || st.pick === null || gone', 'st.pick === undefined || gone'],
+  ['RC-12 a window opened again keeps what nobody pressed', 'src/shell/windows/report-stage.js', '(again && st.pick === st.led)', 'false'],
+  ['RC-12 a window opened again drops the player\'s press', 'src/shell/windows/report-stage.js', '(again && st.pick === st.led)', 'again'],
+  ['RC-11 the count stays as found', 'src/shell/windows/report-cache.js', '? Math.min(row.n, ', '? Math.max(row.n, '],
+  ['RC-11 Open is only for the hero on screen', 'src/shell/windows/report-cache.js', " || own[0] || null;", ' || null;'],
   ['RC-1 a sealed Rare is a piece', PS, 'raw.pieces.filter((r) => !isShut(r)).map(pieceOf)', 'raw.pieces.map(pieceOf)'],
   ['RC-1 the newest opens first', PS, 'sec.sealed.slice().reverse()', 'sec.sealed.slice()'],
   ['RC-2 the alert forgets the sealed ones', PW, 'sec.pieces.concat(sec.sealed)', 'sec.pieces'],
@@ -216,13 +260,16 @@ const MUTANTS = [
   ['RC-3 the default is written over a choice', RO, 'if (!sec || sec.autoOpen !== null) return null;', 'if (!sec) return null;'],
   ['RC-3 the default is asked again and again', RO, '  ASKED.add(account);\n', ''],
   ['RC-3 a refusal reads as any other', RO, 'Object.assign(refusalOf(ans), { verb })', 'refusalOf(ans)'],
-  ['RC-4 an empty slot is a sidegrade', RS, "if (gains && !worn && d.every((x) => x.delta > 0)) return { key: 'up', words: t('summary.rr_up') };", ''],
-  ['RC-4 the same stats are a loss', RS, 'gains = d.some((x) => x.delta > 0) || !d.length', 'gains = d.some((x) => x.delta > 0)'],
+  ['RC-4 the report\'s own words for a verdict', RS, "t('details.verdict_' + v)", "t('summary.rr_worn')"],
+  ['RC-4 Equip stands on the hero on screen', RS, "(by('best') || by('side') || viewed).slot", 'viewed.slot'],
+  ['RC-4 every number is told to every hero', RS, 'row.changes.filter((c) => c.main).map((c) => fact(', 'row.changes.map((c) => fact('],
+  ['RC-4 a Trait nobody can use is a gain', RS, 'list.filter((tr) => tr.used).map(', 'list.map('],
+  ['RC-4 a worn Rare is Recommended to another', RS, "placed && row.verdict === 'best' ? 'upgrade' : row.verdict", 'row.verdict'],
+  ['RC-4 the sheet drops what it gives', RS, 'list.filter((s) => s.value > 0).concat(list.filter((s) => !(s.value > 0))).slice(0, room)', 'list.slice(0, room)'],
   ['RC-10 an opened Seal leaves the count', RS, 'new Set(rares.map((x) => x.p.id).concat(', 'new Set([].concat('],
   ['RC-10 every Seal in the bag is this hunt\'s', RS, 'wait.filter((p) => p.session && now.has(p.session.toLowerCase()))', 'wait'],
   ['RC-6 the header tells one hero\'s hunt', RD, 'const sum = (read) => sumOf(list, read)', 'const sum = (read) => sumOf(list.slice(0, 1), read)'],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
-  ['RC-4 any weapon fits', RS, 'cur && cur.weaponType !== it.weaponType', 'false'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
   ['RC-7 the card drops the damage', 'src/session/hunt-summaries.js', "['dealt', 'healed', 'taken'].filter((k) => nat(v[k]) !== null)", '[]'],
   ['RC-7 a Tank leads with its damage dealt', RS, "r === 'tank' ? 'taken'", "r === 'tank' ? 'dealt'"],

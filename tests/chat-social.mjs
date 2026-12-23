@@ -2282,7 +2282,7 @@ const PURE_MUTANTS = [
   ['a channel named twice joins twice', 'src/social/realtime.js', "        if (named.has(c)) continue;   // a channel named twice joins once: Global and System are the only public joins\n", ''],
   ['a chat topic is joined as a public channel', 'src/social/realtime.js', "client.channel(topic, { config: { private: true } })", 'client.channel(topic)'],
   ['the inbox is a shared party topic', 'src/social/realtime.js', "if (typeof uid === 'string' && UUID.test(uid)) leaves.push(onInbox(uid, 'line', onRow, joined));\n          continue;",
-    "const ch = join('chat:' + c, { line: (m) => onRow(lineOf(m)) }, joined); leaves.push(() => leave(ch));\n          continue;"],
+    "leaves.push(join('chat:' + c, { line: (m) => onRow(lineOf(m)) }, joined));\n          continue;"],
   ['a rejoin tells nobody', 'src/social/realtime.js', 'upAt = now(); onJoin(); }', 'upAt = now(); }'],
   ['[RJ-3] every try offline queues a join of its own', 'src/app/channel-for.js', "!client.realtime.isConnected() ? 'OFFLINE' : status", 'false ? 0 : status'],
   ['[RJ-3] offline the hero\'s topic is left for good', 'src/session/character-session.js', "if (st !== 'OFFLINE') this._dropChannel();", 'this._dropChannel();'],

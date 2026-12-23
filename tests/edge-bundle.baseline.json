@@ -1388,6 +1388,11 @@
         "bytes": 4220299,
         "on": "2026-12-23",
         "why": "a released worker's CPU meter starts at 1,000 ms, not fresh, and only a new call releases it (hunt-settle.js)"
+      },
+      {
+        "bytes": 4221152,
+        "on": "2026-12-23",
+        "why": "a boss killed in a watched hunt is saved at once (hunt-settle.js savesNow, lookDue; hunt-look.js lookNotes), on v0.3.38"
       }
     ]
   }

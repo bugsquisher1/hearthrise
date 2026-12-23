@@ -12,6 +12,10 @@
 //   SS-4  the banner: shown while a notice is in force, gone when it is cleared
 //   SS-5  the command (tools/site-status.mjs): set deploy / set outage write a file the game reads, clear writes {}, and a notice
 //         longer than STATUS_MAX_MS or with an unknown kind is refused; status.json is published by the site build
+//   SS-6  the new interface's switch for everyone (`ui`): read as said, null where the file could not be read; a notice set or cleared leaves it
+//         and it leaves a notice; the page is handed every answer (src/app/site-notice.js startWith)
+//   SS-7  a test's site and a guard's world answer their own status.json (testStatus), so the switch turned on for players reddens no test of today's
+//         interface; HR_SITE_UI=iron plays the suite as a computer meets it, but for a test that says it reads today's windows (`// site-ui: today`)
 // --mutate: each rule is shown to bite on a broken copy of its source.
 // ci-step: client-guards | The deploy and outage notice says what is true (status.json)
 // ci-run: node tests/site-status.mjs
@@ -154,6 +158,54 @@ async function check(root) {
       for (const bad of [{ kind: 'outage', forMinutes: 7 * 60 }, { kind: 'party' }, { kind: 'deploy', inMinutes: -1 }]) { try { T.setSiteStatus({ ...bad, now: T0, root: tmp }); } catch (e) { refused++; } }
       ok('SS-5', refused === 3, 'the command must refuse a notice that is too long, an unknown kind or a negative wait (' + refused + ' of 3)');
     } finally { rmSync(tmp, { recursive: true, force: true }); }
+    await fam('SS-6', async () => {
+      const at = mkdtempSync(join(tmpdir(), 'site-ui-')), T = await import(pathToFileURL(join(root, 'tools/site-status.mjs')).href + '?t=' + Math.random());
+      const file = () => readFileSync(join(at, S.STATUS_FILE), 'utf8');
+      try {
+        const said = [['{}', ''], ['{"ui":"iron"}', 'iron'], ['{"ui":"off"}', 'off'], ['{"ui":"new"}', ''], ['', null], ['<html>', null], ['null', null], ['[]', null]].filter(([t, want]) => S.uiOf(t) !== want);
+        ok('SS-6', !said.length && S.uiOf(null) === null, 'the interface\'s switch is misread: ' + JSON.stringify(said));
+        T.setSiteUi('iron', { root: at });
+        ok('SS-6', S.uiOf(file()) === 'iron' && S.readStatus(file(), T0) === null, 'ui iron must turn it on and show no notice: ' + file());
+        T.setSiteStatus({ kind: 'outage', now: T0, root: at });
+        ok('SS-6', S.uiOf(file()) === 'iron' && !!S.readStatus(file(), T0 + M), 'a notice must not turn the new interface off: ' + file());
+        T.setSiteUi('off', { root: at });
+        ok('SS-6', S.uiOf(file()) === 'off' && !!S.readStatus(file(), T0 + M), 'the switch must not take a notice down: ' + file());
+        T.clearSiteStatus({ root: at });
+        ok('SS-6', S.uiOf(file()) === 'off' && !S.readStatus(file(), T0 + M), 'clear must leave the switch as it is: ' + file());
+        T.setSiteUi('none', { root: at });
+        ok('SS-6', file().trim() === '{}', 'ui none must leave no switch: ' + file());
+        let refused = false;
+        try { T.setSiteUi('new', { root: at }); } catch (e) { refused = true; }
+        ok('SS-6', refused, 'an unknown word must be refused');
+        const { createSiteStatus } = await import(pathToFileURL(join(root, 'src/app/site-notice.js')).href + '?t=' + Math.random()), heard = [];
+        const site = createSiteStatus(fakeDoc().win, { heard: (t) => heard.push(t), fetch: () => (heard.length ? Promise.reject(new Error('down')) : Promise.resolve({ ok: true, text: () => Promise.resolve('{"ui":"iron"}') })) });
+        await site.get(true); await site.get(true);
+        ok('SS-6', heard.length === 2 && heard[0] === '{"ui":"iron"}' && heard[1] === null, 'every answer must be handed on, a failed one as null: ' + JSON.stringify(heard));
+        /* a slow answer (2 s): a browser that never heard the team waits for it and starts in the new interface; one that did starts at once in what it was told */
+        const { startWith } = await import(pathToFileURL(join(root, 'src/app/site-notice.js')).href + '?t=' + Math.random()), { skinPicked, COMPUTER_QUERY } = await import(pathToFileURL(join(root, 'src/render/ui-skin.js')).href);
+        for (const [told, want] of [['', '2000 iron'], ['iron', '700 iron']]) {
+          const keep = new Map(told ? [['hr-ui-team', told]] : []), w = fakeDoc().win, due = [], real = globalThis.fetch;
+          let began = null, answer = null;
+          Object.assign(w, { location: { search: '' }, matchMedia: (q) => ({ matches: q === COMPUTER_QUERY }), setTimeout: (f, ms) => { due.push([ms, f]); }, HearthriseStorage: { get: (k) => keep.get(k) || null, set: (k, v) => keep.set(k, v), remove: (k) => keep.delete(k) } });
+          globalThis.fetch = () => new Promise((done) => { answer = () => done({ ok: true, text: () => Promise.resolve('{"ui":"iron"}') }); });
+          const tick = () => new Promise((done) => setTimeout(done, 5));
+          try {
+            let at = 0;
+            startWith(w, () => {}, () => { began = began || at + ' ' + skinPicked(w); });
+            for (at = 100; at <= 3000; at += 100) { for (const [ms, f] of due) if (ms === at) f(); if (at === 2000) answer(); await tick(); }
+          } finally { globalThis.fetch = real; }
+          ok('SS-6', began === want, 'a page that ' + (told ? 'heard the team before' : 'never heard the team') + ' started at ' + began + ' on an answer that took 2 s, want ' + want);
+        }
+      } finally { rmSync(at, { recursive: true, force: true }); }
+    });
+    await fam('SS-7', async () => {
+      const { testStatus } = await import(pathToFileURL(join(root, 'tools/site-status.mjs')).href + '?t=' + Math.random());
+      ok('SS-7', testStatus({}) === '{}' && testStatus({ HR_SITE_UI: '' }) === '{}' && testStatus({ HR_SITE_UI: 'new' }) === '{}' && testStatus({ HR_SITE_UI: 'iron' }) === '{"ui":"iron"}', 'a test\'s site must say nothing unless told: ' + testStatus({}));
+      const at = mkdtempSync(join(tmpdir(), 'hr-status-')), ofToday = join(at, 'a.mjs'), ofBoth = join(at, 'b.mjs');
+      writeFileSync(ofToday, '// a.mjs\n// site-ui: today\n'); writeFileSync(ofBoth, '// b.mjs\nconst s = "// site-ui: today";\n');
+      ok('SS-7', testStatus({ HR_SITE_UI: 'iron' }, ofToday) === '{}' && testStatus({ HR_SITE_UI: 'iron' }, ofBoth) === '{"ui":"iron"}', 'a test that reads today\'s windows must be played in them, and only that one');
+      for (const [f, line] of [['tests/_client-harness.mjs', "rel === 'status.json' ? testStatus()"], ['tools/qa/local-world.mjs', "held && rel === 'status.json' ? testStatus()"]]) ok('SS-7', readFileSync(join(root, f), 'utf8').includes(line), f + ' serves the live switch to its tests');
+    });
     ok('SS-5', /\n  'status\.json',/.test(readFileSync(join(root, 'tools/build-site.mjs'), 'utf8')), 'the site build does not publish status.json');
     ok('SS-5', S.readStatus(readFileSync(join(root, 'status.json'), 'utf8'), Date.now()) === null || process.env.HR_SITE_STATUS_SET === '1', 'status.json in the repo carries a notice in force (clear it, or the release says so)');
   });
@@ -168,11 +220,18 @@ const MUTANTS = [
   ['the reader is cached (SS-3)', 'src/app/site-notice.js', "readServed(url + '?n=' + now(), o.fetch)", 'readServed(url, o.fetch)'],
   ['the reader asks on every call (SS-3)', 'src/app/site-notice.js', 'if (!force && now() - askedAt < SITE_NOTICE_TIMING.askGapMs)', 'if (false)'],
   ['a cleared notice stays up (SS-4)', 'src/app/site-notice.js', '    if (!status) {\n      if (el && el.parentNode) el.parentNode.removeChild(el);', '    if (!status) {\n      return;'],
-  ['clear leaves the notice up (SS-5)', 'tools/site-status.mjs', "  writeFileSync(join(root, STATUS_FILE), '{}\\n');", "  void root;"],
+  ['clear leaves the notice up (SS-5)', 'tools/site-status.mjs', "  const file = uiKept(root);\n", "  const file = JSON.parse(readFileSync(join(root, STATUS_FILE), 'utf8'));\n"],
+  ['a notice turns the new interface off (SS-6)', 'tools/site-status.mjs', '  Object.assign(file, uiKept(root));\n', ''],
+  ['a page of errors reads as the switch let go (SS-6)', 'src/net/site-status.js', "try { s = JSON.parse(text); } catch (e) { return null; }\n  return s &&", "try { s = JSON.parse(text); } catch (e) { return ''; }\n  return s &&"],
+  ['a test\'s site serves the live switch (SS-7)', 'tools/site-status.mjs', 'STATUS_UI.includes(env.HR_SITE_UI) && !ofToday(test) ? { ui: env.HR_SITE_UI } : {}', "{ ui: 'iron' }"],
+  ['a test of today\'s windows is played in the new interface (SS-7)', 'tools/site-status.mjs', ' && !ofToday(test)', ''],
+  ['a guard\'s world serves the live switch (SS-7)', 'tools/qa/local-world.mjs', "held && rel === 'status.json' ? testStatus() : ", ''],
+  ['a slow first visit draws today\'s interface (SS-6)', 'src/app/site-notice.js', 'heardBefore(win) ? TEAM_WAIT_MS : FIRST_WAIT_MS', 'TEAM_WAIT_MS'],
+  ['the page never hears the switch (SS-6)', 'src/app/site-notice.js', '        if (o.heard) o.heard(text);\n', ''],
 ];
 
 if (process.argv.includes('--mutate')) {
-  const files = ['src/net/site-status.js', 'src/net/connection.js', 'src/app/site-notice.js', 'src/app/boot.js', 'src/session', 'src/net', 'tools/site-status.mjs', 'tools/build-site.mjs', 'sw.js', 'status.json', 'src/build-info.js', 'src/data', 'src/utils', 'src/core', 'package.json'];
+  const files = ['src/net/site-status.js', 'src/net/connection.js', 'src/app/site-notice.js', 'src/app/boot.js', 'src/session', 'src/net', 'tools/site-status.mjs', 'tests/_client-harness.mjs', 'tools/qa/local-world.mjs', 'tools/build-site.mjs', 'sw.js', 'status.json', 'src/build-info.js', 'src/data', 'src/utils', 'src/core', 'package.json'];
   let caught = 0;
   for (const [what, file, from, to] of MUTANTS) {
     const dir = mkdtempSync(join(tmpdir(), 'site-status-mut-'));
@@ -194,4 +253,4 @@ const i = process.argv.indexOf('--root');
 const root = i >= 0 ? process.argv[i + 1] : ROOT;
 const fails = await check(root);
 if (fails.length) { console.error('site-status: RED\n  ' + fails.join('\n  ')); process.exit(1); }
-console.log('site-status: green (SS-1..SS-5)');
+console.log('site-status: green (SS-1..SS-7)');

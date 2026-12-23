@@ -12,6 +12,7 @@ import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { gaugeHtml, patchGauge } from './bits.js';
 import { levelWords } from './iron-boss.js';
+import { bleedMarkHtml, bleedOn, patchBleed } from './iron-bleed.js';
 
 const FALL_MS = 1500;
 const TARGETS = new WeakMap();   // CharacterSession -> { unit } of the hero's latest target; one watcher a session, never holding a ctx
@@ -37,17 +38,17 @@ export function targetOf(cs) {
 /** The frame's skeleton (built once). */
 export function targetHtml() {
   return '<div class="hi-target ik-panel" role="group" aria-label="' + t('widgets.target') + '" hidden><span class="hi-target-face"><img alt="" draggable="false"></span>'
-    + '<div><p class="hi-target-line"><b class="hi-target-name"></b><span class="hi-target-lv"></span></p>' + gaugeHtml('hp', t('widgets.health')) + '</div></div>';
+    + '<div><p class="hi-target-line"><b class="hi-target-name"></b><span class="hi-target-lv"></span></p>' + gaugeHtml('hp', t('widgets.health')) + '</div>' + bleedMarkHtml() + '</div>';
 }
 
-/** The target as the frame shows it: { kind, name, level (its words), boss, hp, maxHp } (hp 0: it just fell) or null. Pure over the session. */
+/** The target as the frame shows it: { unit, kind, name, level (its words), boss, hp, maxHp } (hp 0: it just fell) or null. Pure over the session. */
 export function targetView(cs, unit) {
   const h = huntOf(cs);
   if (!h || h.ended || !Number.isInteger(unit)) return null;
   const x = h.units.get(unit), kind = (x && x.kind) || cs.timeline?.kindOf?.(unit), row = MONSTERS[kind];
   const hp = row ? liveHpOf(cs, unit, x ? x.hpMax : NaN) : null;
   if (!hp) return null;
-  return { kind, name: row.name, level: levelWords(row, cs), boss: !!row.boss, hp: Math.max(0, hp.hp), maxHp: hp.maxHp };
+  return { unit, kind, name: row.name, level: levelWords(row, cs), boss: !!row.boss, hp: Math.max(0, hp.hp), maxHp: hp.maxHp };
 }
 
 /** What the frame shows at `now`: the living target; one that fell while it stood there stays, its health empty, for FALL_MS (the next creature
@@ -78,5 +79,6 @@ export function patchTarget(el, ctx, quiet) {
   text(box.querySelector('.hi-target-name'), v.name);
   text(box.querySelector('.hi-target-lv'), v.level);
   cls(box, 'is-boss', v.boss);
+  patchBleed(box.querySelector('.hi-bleed'), ctx.doc, v.hp > 0 ? bleedOn(ctx.character, v.unit) : 0);
   patchGauge(box.querySelector('.hh-gauge'), v.hp, v.maxHp, whole(v.hp) + ' / ' + whole(v.maxHp));
 }

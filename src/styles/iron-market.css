@@ -54,7 +54,7 @@
 :root[data-ui="iron"] .mk-g-minep { grid-template-columns: 44px minmax(0, 1fr) 74px 92px 116px; }
 :root[data-ui="iron"] .mk-g-hist { grid-template-columns: 44px minmax(0, 1fr) 84px 112px 112px; }
 :root[data-ui="iron"] .mk-rows { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--m-paper-4) transparent; background-attachment: local;
-  background-image: repeating-linear-gradient(transparent 0 calc(var(--mk-rh) - 1px), color-mix(in srgb, var(--k-map-mark) 30%, transparent) calc(var(--mk-rh) - 1px) var(--mk-rh)); }
+  background-image: linear-gradient(transparent 0 calc(var(--mk-rh) - 1px), color-mix(in srgb, var(--k-map-mark) 30%, transparent) calc(var(--mk-rh) - 1px)); background-size: 100% var(--mk-rh); }   /* one tile a row: Firefox drew a repeating gradient dark, with light lines */
 :root[data-ui="iron"] .mk-rows.is-in { flex-grow: 1.2; }
 :root[data-ui="iron"] .mk-rows.is-back { flex-grow: .62; }
 :root[data-ui="iron"] .is-iron ul { list-style: none; margin: 0; padding: 0; }
@@ -189,7 +189,7 @@
 :root[data-ui="iron"] .mk-ask.is-bids > :last-child { font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .05em; color: var(--k-head); }
 :root[data-ui="iron"] .mk-ask em { font-style: normal; color: var(--k-count); }
 :root[data-ui="iron"] .mk-scr { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; background-attachment: local; }
-:root[data-ui="iron"] :is(.mk-asks, .mk-sales) > .mk-scr { background-image: repeating-linear-gradient(transparent 0 calc(var(--mk-ah) - 1px), var(--k-mk-rule) calc(var(--mk-ah) - 1px) var(--mk-ah)); }
+:root[data-ui="iron"] :is(.mk-asks, .mk-sales) > .mk-scr { background-image: linear-gradient(transparent 0 calc(var(--mk-ah) - 1px), var(--k-mk-rule) calc(var(--mk-ah) - 1px)); background-size: 100% var(--mk-ah); }
 :root[data-ui="iron"] .mk-chart { position: relative; min-height: 0; font: 700 var(--t-micro)/1 var(--f-ui); }
 :root[data-ui="iron"] .mk-chart > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 :root[data-ui="iron"] .mk-nosales { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-count); }
@@ -245,6 +245,18 @@
 :root[data-ui="iron"] .mk-traits { flex: 1; display: flex; flex-wrap: wrap; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-traits > .hh-tool { min-width: 0; }
 :root[data-ui="iron"] .is-wrap > .mk-fl { line-height: calc(16 * var(--m-ap)); }
+
+/* a low screen, and a hunt (iron.js LOW_PX): the scales go (a closed Market has no sheet, so they stay) and the sheet starts at the window's top; New Offer's goods keep one row, which scrolls */
+:root[data-ui="iron"] .is-short .mk-socks { max-height: calc(24 * var(--m-ap)); scrollbar-gutter: stable; }
+:root[data-ui="iron"] .is-low:not([data-leaf="closed"]) .mk-scene { display: none; }
+:root[data-ui="iron"] .is-low:not([data-leaf="closed"]) .mk-ctr { margin-top: calc(-8 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .mk-idx { top: calc(4 * var(--m-ap)); gap: 1px; }
+:root[data-ui="iron"] .is-low .mk-tabx { padding-block: 1px 2px; }
+:root[data-ui="iron"] .is-low .mk-tabx.is-gap { margin-top: var(--m-ap); }
+:root[data-ui="iron"] :is(.is-short:not(.is-low), .is-least) .mk-sheet[data-mode="offnew"] > .mk-cols { visibility: hidden; }   /* half a heading and no listing under it */
+/* 1366x641 in a hunt: the index runs past the book, so the purse stands beside it; the sheet takes the window's own air for a row of listings */
+:root[data-ui="iron"] .is-least .mk-ctr { margin-block: calc(-11 * var(--m-ap)) calc(-6 * var(--m-ap)); }
+:root[data-ui="iron"] .is-least:is([data-leaf="goods"], [data-leaf="rares"]) .mk-foot { padding-left: calc(60 * var(--m-ap)); }
 
 @media (max-height: 899px) {
   :root[data-ui="iron"] .hw-mk.is-iron { --mk-lw: 652px; --mk-rh: 40px; --mk-ah: 23px; }

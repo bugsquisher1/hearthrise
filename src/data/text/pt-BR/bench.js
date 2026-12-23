@@ -71,6 +71,8 @@ export const BENCH = {
   what_mana: 'Restaura {n} de Mana',
   station: 'Bancada',
   all_stations: 'Todas as Bancadas',
+  after_hunt: 'Após a Caçada',
+  all_jobs: 'Todos os Serviços',
   tier_of: 'Estágio {tier} de {top} · {name}',
   tier_next: 'Estágio {tier} · {name}',
   tier_needs: '{trade} {level}',

@@ -2079,17 +2079,17 @@ for (const set of Object.keys(STARTER_SETS).sort()) {
 {
   /* THE KIT CARRIES ONLY WHAT ITS WEAPON SPENDS (QA pass 13, lane/qa13-orphans: a Club hero's kit held 50 Bronze Arrows). A hero kit
      line that is ammo goes only to the sets whose worn weapon spends it: its reqSkill is the combat skill of the role that weapon plays
-     (hunt-roles.js roleForWeapon, hunt-tutorial.js ROLE_SKILL: arrows to the bow, whetstones to the sword, axes and club, a rune to a
+     (hunt-roles.js roleForWeapon, ROLE_SKILL below: arrows to the bow, whetstones to the sword, axes and club, a rune to a
      caster). Written as `sets` on the hero line (null: every set, as food is); hr_create_character__as (1097-start-body.sql) pays a hero
      kit line only to a set it names. An ammo line no set spends is a kit item nobody uses, and fails here. The account kit (a seed, a
      raw fish) is no weapon's and goes to the first hero whatever it fights with. */
   const { wornRoleKey, roleForWeapon } = await imp('src/data/hunt-roles.js');
-  const { ROLE_SKILL } = await imp('src/data/hunt-tutorial.js');
+  const ROLE_SKILL = { tank: 'melee', melee_dps: 'melee', ranger: 'ranged', mage: 'magic', healer: 'magic' };   // as tests/_role-wear.mjs, which start-kits.mjs holds the kit to
   const skillOf = {};
   for (const set of Object.keys(STARTER_SETS)) {
     const gear = Object.fromEntries(kitLines.filter((l) => l.set_id === set && l.worn).map((l) => [l.equip_slot, l.item_id]));
     const role = roleForWeapon(wornRoleKey(gear, ITEMS));
-    if (!ROLE_SKILL[role]) die(`STARTER_SETS.${set} plays the role "${role}", which hunt-tutorial.js ROLE_SKILL gives no combat skill`);
+    if (!ROLE_SKILL[role]) die(`STARTER_SETS.${set} plays the role "${role}", which ROLE_SKILL gives no combat skill`);
     skillOf[set] = ROLE_SKILL[role];
   }
   for (const l of kitLines.filter((x) => x.kit === 'hero' && (legalSlots.get(x.item_id) || new Set()).has('ammo'))) {

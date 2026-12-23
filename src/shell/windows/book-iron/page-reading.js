@@ -18,7 +18,7 @@ import { slotWord, span } from './bits.js';
 import { mapOf } from './page-ground.js';
 import { itemPicture, pose } from './pictures.js';
 import { illustration, shelf } from './journal.js';
-import { LISTS, HOW_TO, wordOf, tipOf } from './model.js';
+import { LISTS, HOW_TO, isDepthPage, wordOf, tipOf } from './model.js';
 
 /* a run of entries fills the left page, then the right */
 function flow(L, R, entries) {
@@ -65,7 +65,7 @@ export function xpTable(k, rows, first) {
 
 /* ── GLOSSARY ── */
 export function wordsPage(k, L, R, o) {
-  flow(L, R, LISTS.glossary().map((id) => k.el('div', 'bk-entry' + (id === o.id ? ' is-on' : ''), k.el('b', '', wordOf(id)), k.el('p', '', tipOf(id)))));
+  flow(L, R, LISTS.glossary().map((id) => k.el('div', 'bk-entry' + (id === o.id ? ' is-on' : ''), k.el('b', '', isDepthPage(id) ? k.link(wordOf(id), 'grounds', id) : wordOf(id)), k.el('p', '', tipOf(id)))));
   const on = L.querySelector('.is-on') || R.querySelector('.is-on');
   if (on) on.parentElement.scrollTop = Math.max(0, on.offsetTop + on.offsetHeight - on.parentElement.clientHeight);
 }

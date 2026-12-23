@@ -86,7 +86,6 @@ export const TRAINING = {
   an_fee_h: 'Taxa',
   an_fee_house: 'Nenhuma em casa',
   an_paid: 'Pago até Agora',
-  coach_next: 'A seguir: {skill} {level} em até {hours}',
   world_line: 'Treinando {skill} no Pátio de Treino',
   world_line_house: 'Treinando {skill} no boneco da Casa',
   fee: '{gold} gp/h',

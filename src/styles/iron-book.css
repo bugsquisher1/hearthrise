@@ -210,3 +210,35 @@
 :root[data-ui="iron"] .bk-result { display: flex; justify-content: space-between; align-items: baseline; }
 :root[data-ui="iron"] .bk-result > span { color: var(--k-map-mark); }
 :root[data-ui="iron"] .bk-result > b { font: 700 var(--t-h2)/1.2 var(--f-ui); }
+
+/* ── HUNTING DEPTH AND HUNTING RISK (page-depth.js) ── */
+:root[data-ui="iron"] .bk canvas.bk-depth { max-width: 100%; margin: 0 0 calc(3 * var(--m-ap)); object-fit: cover; object-position: right top; }
+:root[data-ui="iron"] .bk-table.is-depths { margin-bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .bk-table.is-depths tr:nth-child(5n) > td { border-bottom: 0; }
+:root[data-ui="iron"] .bk-table.is-depths td:not(:first-child) { font-weight: 700; }
+:root[data-ui="iron"] .bk-table.is-depths td:first-child { font-weight: 500; color: var(--k-map-mark); }
+:root[data-ui="iron"] .bk-table td.is-good { color: var(--k-dp-good); }
+:root[data-ui="iron"] .bk-table td.is-foe { color: var(--k-map-wax); }
+:root[data-ui="iron"] .bk-table.is-depths :is(th, td).is-me { background: var(--k-mk-tab-hi); }
+:root[data-ui="iron"] .bk-risk { margin-bottom: calc(1 * var(--m-ap)); }
+:root[data-ui="iron"] .bk-risk > b { display: block; line-height: 1.3; }
+:root[data-ui="iron"] .bk-risk.is-me > b { color: var(--k-map-wax); }
+:root[data-ui="iron"] .bk-risk > p { position: relative; height: 1.35em; margin: 0; font-weight: 700; line-height: 1.25; }
+:root[data-ui="iron"] .bk-risk > p > span { position: absolute; transform: translateX(-50%); }
+:root[data-ui="iron"] .bk-risk-key { display: flex; flex-wrap: wrap; gap: 0 calc(8 * var(--m-ap)); margin: calc(1 * var(--m-ap)) 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .bk-risk-key > span::before { content: ''; display: inline-block; width: calc(5 * var(--m-ap)); height: calc(5 * var(--m-ap)); margin-right: calc(3 * var(--m-ap)); background: var(--k-mk-coin-1); }
+:root[data-ui="iron"] .bk-risk-key > .is-retreat::before { background: var(--k-hp-2); }
+:root[data-ui="iron"] .bk-risk-key > .is-advance::before { background: var(--m-leaf-3); }
+
+/* ── A HALF-SCREEN PAGE (book.js HALF): one column of facts, the next milestone over its count ── */
+:root[data-ui="iron"] .is-half :is(.bk-two, .bk-three, .bk-shelves, .bk-studies) { grid-template-columns: minmax(0, 1fr); }
+:root[data-ui="iron"] .is-half .bk-two { row-gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .bk.is-half .bk-tabs > .bk-tab { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }
+:root[data-ui="iron"] .is-half .bk-next { grid-template-columns: calc(26 * var(--m-ap)) minmax(0, 1fr); }
+:root[data-ui="iron"] .is-half .bk-next > canvas { grid-row: 1 / 4; }
+:root[data-ui="iron"] .is-half .bk-next > .is-left { grid-column: 2; display: flex; align-items: baseline; gap: calc(3 * var(--m-ap)); text-align: left; }
+:root[data-ui="iron"] .is-half .bk-next > .is-reward { grid-column: 2; }
+:root[data-ui="iron"] .is-half .bk-top > .ik-search { flex-basis: calc(76 * var(--m-ap)); }
+:root[data-ui="iron"] .is-half .bk-top > .hh-tool { padding-inline: calc(4 * var(--m-ap)); min-width: 0; }
+:root[data-ui="iron"] .is-half .bk-sub { flex-wrap: wrap; row-gap: 0; }
+:root[data-ui="iron"] .is-half .bk-table.is-depths :is(th, td) { padding-inline: calc(1 * var(--m-ap)); }

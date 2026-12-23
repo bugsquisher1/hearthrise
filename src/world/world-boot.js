@@ -152,6 +152,7 @@ function createEnvReader(homeNow, town) {
  * @param {(pick: object) => object|null} [opts.personOf]  the other player's hero a plain press on this pick opens ('person' is then emitted with it), or null: it walks
  * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
  * @param {() => void} [opts.onScene]  the page turns with the World's picture (scene-turn.js): called as a new scene's first frame is about to be drawn
+ * @param {(mark: {unit: number, n: number, left: number, top: number, width: number, height: number}|null) => void} [opts.onMark]  the Bleed mark under the pointer, null as it goes
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
  */
 export async function bootWorld(panel, opts) {
@@ -495,6 +496,7 @@ export async function bootWorld(panel, opts) {
     turn.drawing(scene);
     /* the hero's own label in town reads as a stranger's does: "Marlow", "the Wolfer" under it */
     backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still() }, cast));
+    if (pointer || marked) readMark();
     frames++;
   }
 
@@ -538,7 +540,15 @@ export async function bootWorld(panel, opts) {
     if (who && emit('person', who)) return;
     runAction(walk.tap(pick, Date.now()), nav);
   }
+  /* THE BLEED MARK UNDER THE POINTER in a hunt (backend.markAt): `opts.onMark(mark or null)` as it comes under it, changes or goes; asked again each
+     frame, for the creature walks and dies under a still pointer. */
+  let pointer = null, marked = null;
+  function readMark() {
+    const m = pointer && scene && scene.kind === 'hunt' ? backend.markAt(pointer.x, pointer.y) : null, key = m ? m.unit + ':' + m.n : null;
+    if (key !== marked) { marked = key; opts.onMark(m); }
+  }
   function onHover(e) {
+    if (opts.onMark && e.pointerType !== 'touch') { pointer = onWorld(e) ? { x: e.clientX, y: e.clientY } : null; readMark(); }
     if (!walk || !scene || scene.kind === 'hunt' || e.pointerType === 'touch') return;
     if (!onWorld(e)) { stage.classList.remove('is-hot'); return; }
     const pick = backend.pick(e.clientX, e.clientY);

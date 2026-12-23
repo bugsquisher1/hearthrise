@@ -91,7 +91,6 @@ export const TRAINING = {
   an_fee_h: 'Opłata',
   an_fee_house: 'W domu brak',
   an_paid: 'Zapłacono do tej pory',
-  coach_next: 'Następne: {skill} {level}, najwyżej {hours}',
   world_line: 'Trening na Placu Treningowym: {skill}',
   world_line_house: 'Trening na manekinie w domu: {skill}',
   lead_locked: 'Plac Treningowy otwiera się na Poziomie {level} i trenuje umiejętność za złoto.',

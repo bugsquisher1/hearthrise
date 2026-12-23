@@ -9,6 +9,7 @@
 //   node tests/market-wanted-window.mjs --mutate        every planted defect must turn a NAMED rule red
 //   node tests/market-wanted-window.mjs --shots <dir>   also write the visual-gate screenshots (1440x900 and 922x423)
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-63 | Wanted on the Weighhouse - post, fill at once, rest, cancel, sell into a bid, the demand tags and Dispatch's line
 // ci-run: node tests/market-wanted-window.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-wanted-window.mjs --mutate

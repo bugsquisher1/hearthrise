@@ -34,7 +34,7 @@ const ironText = (card, inWin) => {
 
 export function coachWords(card, inWin, keyless, iron) {
   if (iron && card.id === 'save_setup' && card.title !== t('coach.iron_loadout_head')) return coachWords({ ...card, title: t('coach.iron_loadout_head') }, inWin, keyless, iron);
-  const text = (iron && ironText(card, inWin)) || (inWin && card.textIn) || card.text;
+  const text = (!card.said && ((iron && ironText(card, inWin)) || (inWin && card.textIn))) || card.text;
   if (!keyless) { const said = withKeys(text); return said === card.text && !(Array.isArray(card.also) && card.also.some((l) => withKeys(l) !== l)) ? card : { ...card, text: said, also: Array.isArray(card.also) ? card.also.map(withKeys) : card.also }; }
   return { ...card, text: withoutKeys(text), also: Array.isArray(card.also) ? card.also.map(withoutKeys) : card.also };
 }

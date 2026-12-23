@@ -21,8 +21,6 @@ export const TALLY_TEXT = Object.freeze({
   say_paid_cache: 'There you go, {gold} gp, {pick} and {cache}. Want another task?',
   say_capped: 'That\'s {n} today, and {n}\'s all I pay for. Bring the {label} back tomorrow.',
   say_capped_none: 'That\'s {n} today, and {n}\'s all I pay for. Come back tomorrow.',
-  /* a held task on a ground the hero has outgrown, let go at the town visit (1133-tally-outgrown.sql; QA pass 16: the crier kept waiting) */
-  say_released: 'You\'ve outgrown {ground}, so I took {task} off your tally. Pick a harder one.',
   count_1: 'one',
   count_2: 'two',
   count_3: 'three',

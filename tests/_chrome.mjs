@@ -4,6 +4,7 @@
 //   HR_CHROME unset       → Playwright's own download (CI)
 //   HR_CHROME=<existing>  → that executable (a sandbox with a preinstalled build)
 //   HR_CHROME=<missing>   → exit 1, one line naming the path; no Playwright stack
+//   HR_SCROLLBARS=1       → scroll bars take their room, as in a player's browser (Playwright hides them)
 //   HR_CHROME unset, off CI, a headless launch, and Playwright's own headless shell NOT installed
 //                         → the newest installed chromium_headless_shell-* in Playwright's browser folder
 //                           (%LOCALAPPDATA%/ms-playwright on Windows, or PLAYWRIGHT_BROWSERS_PATH), one stderr line naming it
@@ -83,6 +84,8 @@ export function launchOptions(extra = {}, env = process.env, exists = existsSync
   let p;
   try { p = chromePath(env, exists); }
   catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
+  /* Playwright hides every scroll bar, a player's browser never does: a list then takes 8 to 15 px from its rows (2026-12-23) */
+  if (env.HR_SCROLLBARS) extra = { ...extra, ignoreDefaultArgs: ['--hide-scrollbars'] };
   if (p) return { ...extra, executablePath: p };
   const fb = extra.headless === false ? null : fallbackShell(env, io);
   if (!fb) return { ...extra };
@@ -114,6 +117,9 @@ export async function leaseBrowser(chromium, extra = { headless: true }) {
 function selftest() {
   const fails = [];
   const check = (name, ok, got) => { console.log(`${ok ? '✓' : '✗'} ${name}${ok ? '' : ` — got ${got}`}`); if (!ok) fails.push(name); };
+
+  check('HR_SCROLLBARS shows the scroll bars Playwright hides, and nothing else asks for it',
+    JSON.stringify([launchOptions({}, { HR_SCROLLBARS: '1', CI: '1' }).ignoreDefaultArgs, launchOptions({}, { CI: '1' }).ignoreDefaultArgs]) === '[["--hide-scrollbars"],null]', 'the wrong arguments');
 
   /* A fake browser folder: `files` are paths under PW that exist; Playwright wants chromium_headless_shell-1255. */
   const PW = join('fake', 'ms-playwright');

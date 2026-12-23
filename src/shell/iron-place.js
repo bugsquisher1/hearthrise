@@ -112,7 +112,15 @@ export function plateUnder(box, modals, rise = 0) {
   return modals.some((m) => m.z > box.z && m.left <= mid && mid <= m.left + m.width && m.top - rise < box.top + box.height && box.top < m.top + m.height);
 }
 
-/** The same, read off the HUD on screen. */
+/** The hero's name and XP over the medallion wait while a window (`wins`: boxes) lies on them: half of each stood out of the frame's foot
+ *  (Fable review 2026-12-23 B3). */
+export function nameUnder(medal, wins) {
+  if (!medal) return;
+  const said = [...medal.querySelectorAll('.hi-name, .hi-xp')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+  medal.classList.toggle('is-name-under', said.some((r) => wins.some((w) => w.left < r.right && r.left < w.left + w.width && w.top < r.bottom && r.top < w.top + w.height)));
+}
+
+/** leftDock, read off the HUD on screen. */
 export function leftDockOf(shell, hud, edge, gap) {
   const b = shell.getBoundingClientRect();
   const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left - b.left, top: r.top - b.top, width: r.width, height: r.height }; };

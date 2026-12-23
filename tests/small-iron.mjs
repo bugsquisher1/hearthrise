@@ -103,7 +103,7 @@ async function openReport(page, word = 'Report') {
 const REPORT = { 'pt-BR': 'Denunciar', 'pl-PL': 'Zgłoś' };   // the menu's own row, in the player's language
 async function up(open, fails, rule, id, o = {}) {
   const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts, oneHero: id === 'account' }), page = r.page;
-  if (r.up) { if (id === 'report-player') await openReport(page, REPORT[o.lang]).catch(() => {}); else if (id === 'hud') await openWin(page, 'u', 'hud'); else await openById(page, id); }
+  if (r.up) { if (id === 'report-player' && !o.bare) await openReport(page, REPORT[o.lang]).catch(() => {}); else if (id === 'hud') await openWin(page, 'u', 'hud'); else await openById(page, id); }
   const drawn = r.up && await wait(page, ([q, flex]) => { const e = document.querySelector(q); return !!e && (!flex || getComputedStyle(e).display !== 'block') && e.innerText.length > 30; }, o.iron === false ? [w(id) + '.hs-win-body', false] : [w(id) + '.sm', true], 12000);
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open: ' + JSON.stringify(await page.$eval(w(id), (e) => e.innerText.slice(0, 80)).catch(() => 'no window')) + ' ' + r.errors.slice(0, 2).join(' | '));
   const words = (q = '.sm') => page.$eval(w(id) + q, (e) => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');
@@ -128,6 +128,7 @@ const VIEWS = [
   ['report-player', {}, [['reason', (r) => r.page.click(w('report-player') + '.sm-rp-reasons label')]]],
   ['plan-share', {}, [['wrong', async (r) => { await fill(r.page, 'plan-share', '.sm-ps-paste', CODE.slice(0, -4) + '0000'); await r.act('ps-read'); }], ['plan', async (r) => { await fill(r.page, 'plan-share', '.sm-ps-paste', CODE); await r.act('ps-read'); }]]],
   ['credits', {}, []],
+  ['report-player', { bare: true }, []],   // opened with no player picked: how to, in one row
 ];
 async function looks(open, shot, fails) {
   const jobs = SIZES.flatMap((viewport) => [false, true].flatMap((hunt) => VIEWS.map((view) => ({ viewport, hunt, view }))))
@@ -138,7 +139,7 @@ async function looks(open, shot, fails) {
       if (go) await go(r);
       await r.page.mouse.move(5, 300);
       await r.page.waitForTimeout(450);
-      const l = await r.page.evaluate(LOOK, id), at = id + (name ? '-' + name : '') + (hunt ? '-hunt' : '') + (lang ? '-' + lang : '') + '-' + viewport.width;
+      const l = await r.page.evaluate(LOOK, id), at = id + (name ? '-' + name : '') + (o.bare ? '-bare' : '') + (hunt ? '-hunt' : '') + (lang ? '-' + lang : '') + '-' + viewport.width;
       await shot(r.page, 'small-' + at);
       if (l.out.length || l.cut.length || l.wide > 1 || l.scrolls > 1 || !l.foot) fails.push('SM-1 ' + at + ' reads ' + JSON.stringify(l));
     }
@@ -425,6 +426,7 @@ async function checks(overrides, shots, opts) {
   });
 }
 const MUTANTS = [
+  ['SM-1 how to report runs past the side in Portuguese', 'src/styles/iron-small.css', '.ik-row > b { min-width: 0; white-space: normal; text-align: right; }', '.ik-row > b { white-space: nowrap; }'],
   ['SM-1 a plan\'s long setting names take the room of its values', 'src/styles/iron-small.css', 'grid-template-columns: fit-content(236px) minmax', 'grid-template-columns: auto minmax'],
   ['SM-1 a small screen keeps the large rows', 'src/styles/iron-small.css', '.sm .ik-row { line-height: 1.34; }', '.sm .ik-row { line-height: 1.8; }'],
   ['SM-2 Delete lights with no password', DIR + 'account.js', 'wordTyped(word.value) && !!pass.value', 'wordTyped(word.value)'],

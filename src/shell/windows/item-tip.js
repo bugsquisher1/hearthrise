@@ -179,23 +179,30 @@ export function showTip(doc, anchor, id, o) {
 }
 
 /** The same card for what is no item (the Character screen's facts): `html()` is built only when `key` is not the card shown.
-    `label`: a name alone (an empty slot's), small and right over what it names, not beside the window. */
-export function showHtml(doc, anchor, key, html, label = false) {
+    `label`: a name alone (an empty slot's), small and right over what it names, not beside the window. `right`: right of it where it fits (a mark in
+    the World: the fight stands left of it). */
+export function showHtml(doc, anchor, key, html, label = false, right = false) {
   const touch = touching(doc);
   if (touch && !(pressed && anchor.contains(pressed))) return;
   tipFor = anchor;
   const el = tipEl(doc);
   if (el.getAttribute('data-for') !== key) { el.innerHTML = html(); el.setAttribute('data-for', key); }
   el.classList.toggle('is-label', label);
+  el.classList.remove('is-tall');
   el.classList.add('is-on');
   const view = doc.defaultView;
   const r = ((touch && anchor.closest('.hs-win')) || anchor).getBoundingClientRect();
+  /* a card taller than the page is drawn wider, so its last rows stay on it (a Rare in Portuguese at 1366x641: the Shop's price was off the foot) */
+  if (el.offsetHeight > view.innerHeight - 8) el.classList.add('is-tall');
   const w = el.offsetWidth, h = el.offsetHeight;
   /* BESIDE ITS WINDOW, NEVER OVER IT (Tyler 2026-12-19: "I still can't click into my inventory"): the card of a hovered item lay over the
      worn gear and half the bag. Left of the window where it fits, else right of it, else beside the item as before. */
   const win = anchor.closest('.hs-win'), b = win && !touch ? win.getBoundingClientRect() : null;
-  let x = b && b.left - w - GAP >= 4 ? b.left - w - GAP : b && b.right + GAP + w <= view.innerWidth - 4 ? b.right + GAP : r.left - w - GAP;
-  if (x < 4) x = touch ? 4 : r.right + GAP;
+  const fitsLeft = b && b.left - w - GAP >= 4, fitsRight = b && b.right + GAP + w <= view.innerWidth - 4;
+  /* ?ui=iron: on the side the pointer is nearer (Fable review 2026-12-23 B2: a row at the right of Talents had its card at the far left of the screen) */
+  const nearRight = fitsRight && ironOn() && b.right - r.right < r.left - b.left;
+  let x = fitsLeft && !nearRight ? b.left - w - GAP : fitsRight ? b.right + GAP : r.left - w - GAP;
+  if (x < 4 || (right && r.right + GAP + w <= view.innerWidth - 4)) x = touch ? 4 : r.right + GAP;
   if (x + w > view.innerWidth - 4) x = Math.max(4, view.innerWidth - w - 4);
   let y = Math.max(4, Math.min(view.innerHeight - h - 4, r.top));
   if (label && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }

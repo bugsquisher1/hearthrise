@@ -16,8 +16,8 @@
 //         both say which page they are, Back to Inventory leads back, and the page is left when its hunt ends
 //   IY-4  with a job at work no notice lies on the bag: an answer, a selection and a sale's question take their room from the grid, and the window
 //         keeps its size; a Ctrl+click only selects, and a plain click opens Item Details beside the bag (over Chat in its corner, never over the bag)
-//   IY-5  Configure Action with a change not saved: Escape and the X ask, Unsaved Changes with Save and Discard, and the window stays (owner: "clicking
-//         the x isn't intuitive"); going on answers the question, Discard sends nothing, Save sends the bar once; with no change, and in the live UI, Escape closes
+//   IY-5  Configure Action with a change not saved reads Unsaved Changes, with Save and Discard: Escape and the X leave it standing, Save under the keyboard
+//         (owner: "clicking the x isn't intuitive"); Discard sends nothing, Save sends the bar once, and both close it; with no change, and in the live UI, Escape closes
 //   IY-6  a menu is the tooltip's plate: a stack's own holds each press once, its loot rule one row of choices under its name; a question about another
 //         player keeps the menu's width under the pointer; with the switch off both read as today
 //   IY-9  Supplies in a hunt stands in the middle of the screen, off the party's cards, under the hunt's bar with Leave Hunt in reach; each "is below"
@@ -25,13 +25,15 @@
 //         beside Save, and the X and every Escape answer (Save takes the focus) and keep it; Save sends the bar once (hunting review 2026-12-23 H24, H43, H63)
 //   IY-7  a choice Equip Upgrades leaves to the player opens on its pieces: the Tasks list names it, its press opens the Inventory with that slot's list up, and
 //         in the Inventory the button is Choose Upgrade, lit, and opens the same list, each slot's from its top (it was off, its reason in a tooltip; hunting review 2026-12-23 H39)
+//   IY-10 a hero's name over the medallion is whole or not there: hidden while a window lies on it, back when that closes; each kind of Supplies names its switches,
+//         Automation; Tamsin's Tally shows nine tasks whole at 1366x768 with Reward over them, and on a lower page ends on a whole row with an arrow for the rest; a picture dropped on the World is not opened (Fable reviews 2026-12-23 A2, B3, B5)
 //   IY-8  Supplies comes out on top of what is open: over Chat in town, and in the place of a window it would lie through, which is back when it closes
 //         (2026-12-23: its Add Supply stood under Chat, and it opened behind Hunts)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js
+// mutant-anchors: src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js src/shell/windows/inventory/iron-menu.js src/shell/windows/action-iron/page.js src/shell/windows/tally.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture, UID } from './_client-harness.mjs';
@@ -103,6 +105,12 @@ const MENU = () => {
 const ITEM = (b) => { const e = document.querySelector(b + '.iv-item'), r = e && e.getBoundingClientRect(); return r && r.width ? { over: e.classList.contains('is-over'), box: [r.left, r.top, r.right, r.bottom].map(Math.round).join() } : null; };
 
 const TALLY = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [], day_ends_at: '2030-01-01T00:00:00Z' };
+const job = (task, hunt, monster, target, gold, band_min, item) => ({ task, hunt, monster, target, gold, party: false, band_min, held: false, pick: { pick: 'piece', item, qty: 1 } });
+const BOARD = [job('cellar_giant_rats', 'mill_cellar', 'rat', 120, 100, 1, 'apprentice_body'), job('thicket_gray_wolves', 'meadowbrook_thicket', 'gray_wolf', 200, 480, 5, 'apprentice_body'), job('cellar_slimes', 'mill_cellar', 'slime', 30, 90, 1, 'apprentice_body'),
+  job('ford_fordsunk', 'hasks_ford', 'fordsunk', 30, 5400, 40, 'apprentice_body'), job('warrens_diggers', 'coppercap_warrens', 'goblin_digger', 30, 5300, 32, 'apprentice_body'), job('glade_poachers', 'mosslight_glade', 'glade_poacher', 60, 920, 16, 'apprentice_body')];
+/* a full board: nine tasks near the hero */
+const NINE = [['cellar_giant_rats', 'mill_cellar', 'rat'], ['thicket_gray_whelps', 'meadowbrook_thicket', 'gray_whelp'], ['thicket_gray_wolves', 'meadowbrook_thicket', 'gray_wolf'], ['thicket_briarcoats', 'meadowbrook_thicket', 'briarcoat_wolf'], ['wickstead_turncoats', 'wickstead', 'turncoat'],
+  ['glade_poachers', 'mosslight_glade', 'glade_poacher'], ['warrens_goblin_diggers', 'coppercap_warrens', 'goblin_digger'], ['ford_fordsunk', 'hasks_ford', 'fordsunk'], ['slake_mudlarks', 'the_slake', 'mudlark']].map(([task, hunt, foe], i) => job(task, hunt, foe, 10 + i, 1400 + i * 500, 1, 'apprentice_body'));
 /* a Practice Bow worn and four better bows in the bag, one with a Trait of its own: no clear best, so the pick is the player's */
 const BOWS = ['ferrymans_bow', 'maple_bow_fine', 'maple_bow_heavy', 'maple_bow_true'];
 const bows = (e) => {
@@ -281,7 +289,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IY-5')) for (const ui of ['iron', 'off']) {
       const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: skin(ui) }), W = '[data-hs-win="configure-action"]', X = W + ' [data-x=', bars = () => sent(s, 'hr_action_set_options').length;
-      const stands = async () => { await page.waitForTimeout(350); return page.evaluate((w) => { const e = document.querySelector(w + ':not(.is-leaving)'); return e ? { msg: e.querySelector('.ca-msg, .cfa-say').textContent, no: e.querySelector(':is(.ca-foot, .cfa-foot) [data-x="cancel"]').textContent } : null; }, W); };
+      const stands = async () => { await page.waitForTimeout(350); return page.evaluate((w) => { const e = document.querySelector(w + ':not(.is-leaving)'); return e ? { msg: e.querySelector('.ca-msg, .cfa-say').textContent, no: e.querySelector(':is(.ca-foot, .cfa-foot) [data-x="cancel"]:not([hidden])')?.textContent, lit: document.activeElement.getAttribute('data-x') } : null; }, W); };
       const pick = async () => { await go(page, X + '"tab"] >> nth=1'); await go(page, X + '"pick"]:not([aria-selected="true"])'); };
       if (!up || !(await openWin(page, 'k', 'configure-action'))) fails.push('IY-5 CONTROL: Configure Action did not open (' + ui + ')');
       else {
@@ -291,15 +299,15 @@ async function checks(overrides, shots, opts) {
         await page.keyboard.press('Escape');
         const a = await stands();
         if (ui === 'off') { if (a) fails.push('IY-5 the live UI asks too: ' + JSON.stringify(a)); }
-        else if (!a || a.msg !== 'Unsaved Changes' || a.no !== 'Discard') fails.push('IY-5 Escape with a change not saved: ' + JSON.stringify(a));
+        else if (!a || a.msg !== 'Unsaved Changes' || a.no !== 'Discard' || a.lit !== 'save') fails.push('IY-5 Escape with a change not saved: ' + JSON.stringify(a));
         else {
           if (shots) await shot(page, 'steady-unsaved');
           await go(page, X + '"tab"] >> nth=0');
           const on = await stands();
-          if (!on || on.msg || on.no !== 'Cancel') fails.push('IY-5 going on leaves the question up: ' + JSON.stringify(on));
+          if (!on || on.msg !== 'Unsaved Changes' || on.no !== 'Discard') fails.push('IY-5 going on hides that the change is not saved: ' + JSON.stringify(on));
           await go(page, '[data-hs-close="configure-action"]');
           const x = await stands();
-          if (!x || x.msg !== 'Unsaved Changes') fails.push('IY-5 the X drops the change: ' + JSON.stringify(x));
+          if (!x || x.msg !== 'Unsaved Changes' || x.lit !== 'save') fails.push('IY-5 the X drops the change: ' + JSON.stringify(x));
           else await go(page, X + '"cancel"]:visible');
           if ((await stands()) || bars()) fails.push('IY-5 Discard leaves it open or sends ' + bars() + ' bars');
           await openWin(page, 'k', 'configure-action'); await pick();
@@ -427,6 +435,53 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('IY-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('IY-10')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); delete e.trade_jobs; below(e); e.tally = Object.assign({}, TALLY, { order: BOARD.map((r) => r.item) }); } });
+      s.answer = { hr_tally_view: () => ({ ok: true, hunting: false, tally: TALLY, board: BOARD }) };
+      const names = () => page.evaluate(() => [...document.querySelectorAll('.hi-medal > :is(.hi-name, .hi-xp)')].map((e) => {
+        const r = e.getBoundingClientRect(), wins = [...document.querySelectorAll('.hs-win:not(.is-leaving)')].map((w) => w.getBoundingClientRect()).filter((w) => w.width);
+        return { on: getComputedStyle(e).visibility === 'visible', met: wins.some((w) => w.left < r.right && r.left < w.right && w.top < r.bottom && r.top < w.bottom) };
+      }));
+      let met = 0;
+      if (!up) fails.push('IY-10 CONTROL: the town did not open ' + errors.slice(0, 2).join(' | '));
+      else {
+        for (const [key, id] of [['c', 'character'], ['b', 'inventory'], ['h', 'hunts']]) {
+          await openWin(page, key, id); await page.waitForTimeout(500);
+          const seen = await names();
+          met += seen.filter((x) => x.met).length;
+          if (seen.length !== 2 || seen.some((x) => x.on === x.met)) fails.push('IY-10 with ' + id + ' open the name and XP over the medallion are ' + JSON.stringify(seen));
+          await page.keyboard.press(key); await page.waitForTimeout(500);
+          if ((await names()).some((x) => !x.on)) fails.push('IY-10 with ' + id + ' closed the name does not come back');
+        }
+        if (!met) fails.push('IY-10 CONTROL: no window reached the hero\'s name');
+        await go(page, '.hi-sup[data-kind="food"]'); await page.waitForTimeout(300);
+        const heads = await page.evaluate(() => [...document.querySelectorAll('.hi-supwin.is-open .hi-rules .ik-sec')].map((h) => [h.nextElementSibling && h.nextElementSibling.tagName, h.querySelector('small') ? h.querySelector('small').textContent : '']));
+        if (!heads.some((h) => h[0] === 'OL') || heads.some(([list, says]) => (list === 'OL') !== (says === 'Automation'))) fails.push('IY-10 the kinds of Supplies head their switches ' + JSON.stringify(heads));
+        await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+        s.answer = { hr_tally_view: () => ({ ok: true, hunting: false, tally: TALLY, board: NINE }) };
+        /* a picture let go over the World, from another window, leaves the game where it is; the chat line still takes text */
+        const drops = await page.evaluate(() => ['#panel-world', '.hs-win.is-home input, .hk-line input, input'].map((q) => { const e = document.querySelector(q); return ['dragover', 'drop'].map((type) => { const ev = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }); e.dispatchEvent(ev); return ev.defaultPrevented; }).join(); }));
+        if (drops.join(' ') !== 'true,true false,false') fails.push('IY-10 a drop on the World and on a field is held back: ' + drops.join(' ') + ', want true,true false,false');
+        await openWin(page, 'q', 'tally'); await page.waitForTimeout(600);
+        /* TAMSIN'S BOARD, nine tasks: at 1366x768 every row stands whole with its Take, under Reward; on a lower page it ends on a whole row and an arrow says there are more */
+        const board = () => page.evaluate(() => {
+          const w = document.querySelector('[data-hs-win="tally"]'), b = w && w.querySelector('.hs-win-body'), p = w && w.querySelector('.ht-pick'); if (!p) return null;
+          const v = b.getBoundingClientRect(), foot = v.top + b.clientHeight, rows = [...w.querySelectorAll('.ht-list > .ht-row')].map((r) => { const q = r.getBoundingClientRect(), k = r.querySelector('.ht-take'), t = k.getBoundingClientRect(); return { cut: q.top < foot - 1 && q.bottom > foot + 1, in: q.bottom <= foot + 1, hit: k.contains(document.elementFromPoint(t.left + t.width / 2, t.top + t.height / 2)) }; });
+          return { rows: rows.length, whole: rows.filter((r) => r.in).length, cut: rows.filter((r) => r.cut).length, covered: rows.filter((r) => r.in && !r.hit).length, over: p.getBoundingClientRect().bottom <= w.querySelector('.ht-board-head').getBoundingClientRect().top + 1,
+            more: b.scrollHeight > b.clientHeight + 2, says: getComputedStyle(w.querySelector('.hw-tally'), '::after').position === 'sticky' };
+        });
+        for (const height of [768, 560]) {
+          await page.setViewportSize({ width: 1366, height }); await page.waitForTimeout(1300);
+          const f = await board(), at = ' at 1366x' + height;
+          if (!f || f.rows !== 9 || (height === 560 && !f.more)) fails.push('IY-10 CONTROL: the Tally' + at + ' ' + JSON.stringify(f));
+          else if (f.cut || f.covered || !f.over || f.more !== f.says || (height === 768 && f.whole !== 9)) fails.push('IY-10 the Tally\'s tasks' + at + ': ' + JSON.stringify(f));
+          await shot(page, 'steady-tally-' + height);
+        }
+        await page.setViewportSize(VIEW);
+      }
+      if (errors.length) fails.push('IY-10 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('IY-8')) for (const id of ['chat', 'character']) {   // Chat in town; a window in a hunt (in town it has the bar's place)
       const { ctx, page, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { if (id === 'chat') town(e); below(e); } });
       const see = () => page.evaluate((other) => {
@@ -482,9 +537,9 @@ const MUTANTS = [
   ['IY-4 Chat open in town, Item Details hides the bag', 'src/shell/windows/inventory/item-place.js', "blocks.some((b) => b.soft)", 'false'],
   ['IY-4 what the bag says lies over its grid', SHEET, ':root[data-ui="iron"] .iv-says { grid-row: 3; ', ':root[data-ui="iron"] .iv-says { grid-row: 2; align-self: end; z-index: 3; '],
   ['IY-4 a Ctrl+click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '!sc.picking && ', ''],
-  ['IY-5 a change not saved is dropped by Escape', 'src/shell/bar-draft.js', "s.ask = true; s.go = null;\n  return false;", 'return true;'],
+  ['IY-5 a change not saved is dropped by Escape', 'src/shell/bar-draft.js', '  return !s.ask;\n', '  return true;\n'],
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
-  ['IY-5 the question never goes', 'src/shell/windows/configure-action.js', "if (ev.type === 'click' || ev.type === 'change') s.ask = false;", ''],
+  ['IY-5 a second try is not answered', 'src/shell/windows/action-iron/page.js', "if (s.ask) { s.ask = false; answerShut(say, foot('save')); }", ''],
   ['IY-7 Choose opens the bag and nothing more', 'src/shell/windows/inventory/iron.js', "if (asked) Object.assign(sc,", 'if (asked && !sc) Object.assign(sc,'],
   ['IY-7 a slot\'s list outlives its window (H175)', 'src/shell/windows/inventory/state.js', 'ironOn() ? { piece: null, worn: null, slot: null }', 'ironOn() ? { piece: null, worn: null }'],
   ['IY-7 the next list opens where the last was left (H164)', 'src/shell/windows/inventory/iron.js', 'if (sc.slot && sc.slot !== was) line.scrollTop = 0;', ''],
@@ -494,11 +549,19 @@ const MUTANTS = [
   ['IY-9 Add Supply stands under the rules, not in their place', 'src/styles/iron-hud.css', ', :root[data-ui="iron"] .hi-supwin:has(.hi-add.is-open) .hi-rules { display: none; }', ' { display: none; }'],
   ['IY-9 a change not saved is not said', 'src/shell/widgets/iron-supplies.js', 'const changed = isChanged(ctx.character);', 'const changed = false;'],
   ['IY-9 the X drops the change', 'src/shell/widgets/iron-draft.js', 'mayClose = (cs) => !isChanged(cs);', 'mayClose = () => true;'],
+  ['IY-10 half a name stands out under a window', 'src/shell/shell.js', 'if (iron) nameUnder(', 'if (false) nameUnder('],
+  ['IY-10 a row of switches with no name', 'src/shell/widgets/iron-supplies.js', "rules ? '<div class=\"ik-sec has-switch\">'", "false ? '<div class=\"ik-sec has-switch\">'"],
+  ['IY-10 a picture dropped on the page takes the game\'s place', 'src/shell/shell.js', ' holdDrops(doc);', ''],
+  ['IY-10 the board stands one abreast', 'src/styles/iron.css', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: minmax(0, 1fr);'],
+  ['IY-10 nothing says the board goes on', 'src/shell/windows/tally.js', 'if (uiIron(ctx.doc)) cueMore(body, root);', ''],
   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
   ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'onClose: () => { back(); closePop(el);', 'onClose: () => { closePop(el);'],
   ['IY-9 the X and Escape answer nothing', 'src/shell/widgets/iron-bar.js', `  win.querySelector('[data-hs-act="hi-sup-save"]').focus({ preventScroll: true });\n`, ''],
 ];
 
-const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, no notice covers it, Configure Action asks about a change not saved, and Supplies shows every offer, in the middle, and keeps a change until it is saved or discarded; a choice of gear opens on its pieces; Supplies opens on top', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+/* today's Configure Action keeps no copy, so its own answer lets it close too: with that answer planted as "ask" for a window with no copy (the new one always
+   has one), only the switch lets today's window close */
+const COMPANION = { 'IY-5 the live UI asks': ['src/shell/bar-draft.js', 's.ask = !!h && !!h.send &&', 's.ask = !h || !!h.send &&'] };
+const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, no notice covers it, Configure Action asks about a change not saved, and Supplies shows every offer, in the middle, and keeps a change until it is saved or discarded; a choice of gear opens on its pieces; Supplies opens on top', pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
 process.exit(process.argv.includes('--mutate') ? await mutate(g) : await plain(g));

@@ -1,11 +1,11 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/widgets/iron-party.js — THE PARTY'S CARDS UNDER ?ui=iron (the approved sixth-pass Hunting HUD, owner 2026-12-21): one plaque a
 // seat, with the hero's own face and Level in a socket, health over mana, and what the hero is doing. The details press adds each seat's DPS,
-// HPS and stamina and the party's own controls under the cards. party-panel.js still reads the roster and owns every press; this file is
+// HPS and stamina (open by default in a hunt); Party Settings stands the party's own controls under the cards. party-panel.js still reads the roster and owns every press; this file is
 // only the seat's markup, its face and the press that shows another of the player's own heroes.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
-import { attr, cls, text, prop } from '../../render/paint.js';
+import { attr, cls, text, prop, style } from '../../render/paint.js';
 import { short, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { outfitArt, outfitMasks, outfitHead, drawOutfit, dyesOf } from '../../render/outfit-sprite.js';
@@ -16,6 +16,7 @@ import { staminaOf } from '../../session/hunt-sections.js';
 import { partyPeopleOf } from '../../session/party-sections.js';
 import { glyphSvg } from '../launcher.js';
 import { gaugeHtml } from './bits.js';
+import { openLayer, closeLayer, layerOpen } from './iron-layers.js';
 
 export const FACE = 20;   // art px a side: the head and shoulders, shown at two
 
@@ -89,8 +90,40 @@ export function patchIronMember(el, m, ctx, selfSeat) {
   attr(el.querySelector('.hp-hps').parentNode, 'title', t('ironhud.healed') + ': ' + short(m.healed));
 }
 
-/** A press on a card: another of the player's own heroes is shown, an open Inventory going with the player to it. True when it was a card's. */
-export function actHero(ctx, action, btn, ev) {
+/* ── PARTY SETTINGS (owner 2026-12-23: "lets move this to it's own control somewhere not tied to the Party expanded version"): a press in the head of
+   the cards, whole or short, and a small panel beside them ── */
+const SETTINGS = 'manage', EDGE = 8;   // px kept from the page's edges and the hunt's plate
+
+export const settingsKeyHtml = () => '<button type="button" class="hp-set-go" data-hs-act="' + SETTINGS + '" aria-expanded="false" aria-haspopup="dialog" hidden>' + t('hud.ir_party_settings') + '</button>';
+
+/** The panel: `choices` (who tanks, when the party returns), then `facts`, and under a line of their own the ways out (`acts`), then what a press answered. */
+export const settingsHtml = ({ choices, facts, acts, said }) => '<div class="hp-manage ik-panel" role="dialog" aria-label="' + t('hud.ir_party_settings') + '"><h3 class="hp-set-title">' + t('hud.ir_party_settings') + '</h3>'
+  + choices + facts + '<div class="hp-out">' + acts + '</div>' + said + '</div>';
+
+/** The press stands for a party alone; the panel goes with the party (its Leave Party or Disband Party was just answered). */
+export function patchSettings(el, inParty) {
+  prop(el.querySelector('.hp-set-go'), 'hidden', !inParty);
+  if (!inParty) closeLayer(el, SETTINGS);
+}
+
+/* Beside the cards on the side with room, under the hunt's plate where it would lie on it, and never past the page's foot. */
+function toggleSettings(ctx, el, go) {
+  if (layerOpen(el, SETTINGS)) { closeLayer(el, SETTINGS); return; }
+  const node = el.querySelector('.hp-manage'), win = ctx.doc.defaultView, box = () => node.getBoundingClientRect();
+  cls(node, 'is-left', false);
+  style(node, 'top', '');
+  /* the cards stay in reach with it open: Remove stands on them only then */
+  openLayer(el, SETTINGS, node, { doc: ctx.doc, go, keeps: (at) => !!at.closest && el.contains(at) });
+  if (box().right > win.innerWidth - EDGE) cls(node, 'is-left', true);
+  const at = box(), scale = at.width / node.offsetWidth || 1, plate = ctx.doc.querySelector('.ht-bar'), p = plate && plate.getBoundingClientRect();
+  const under = p && p.width && at.right > p.left && at.left < p.right && at.top < p.bottom ? p.bottom + EDGE - at.top : 0;
+  const down = Math.min(under, win.innerHeight - EDGE - at.bottom);
+  if (down) style(node, 'top', Math.round(down / scale) + 'px');
+}
+
+/** A press on a card: another of the player's own heroes is shown, an open Inventory going with the player to it. Or Party Settings. True when it was one of them. */
+export function actHero(ctx, action, btn, ev, el) {
+  if (action === SETTINGS) { toggleSettings(ctx, el, btn); return true; }
   if (action !== 'hero') return false;
   const face = btn.querySelector('.hp-portrait');
   if (!face.hasAttribute('data-app')) return true;

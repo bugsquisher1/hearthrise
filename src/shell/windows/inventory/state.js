@@ -20,7 +20,7 @@
 import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { bagOf, bagCapOf, goldOf, rulesOf, shopOf, equipmentOf, huntLootOf } from '../../../session/item-sections.js';
 import { settingsOf, analyzerOf } from '../../../session/hunt-sections.js';
-import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, saleTerms, namedFuelOf, outgrownIds, isSuperRare, cookOf } from '../../bag-model.js';
+import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, saleTerms, namedFuelOf, outgrownIds, isSuperRare, soldByHand, cookOf } from '../../bag-model.js';
 import { isRareOnly } from '../../hunt-ground-facts.js';
 import { wantedOf } from '../../loot-for.js';
 import { barKind, barIndexOf } from '../../bar-assign.js';
@@ -186,9 +186,10 @@ export function primaryOf(st, id) {
   return null;
 }
 
-/** What the category's Sell all names: the stacks shown, never one a hero of the company has a use for (stateOf `wanted`, as Select outgrown). */
+/** What the category's Sell all names: the stacks shown, never one a hero of the company has a use for (stateOf `wanted`, as Select outgrown)
+    nor a Hearth Chest's find (bag-model.js soldByHand). */
 export function sellCatIds(st) {
-  return st.shown.map((r) => r.id).filter((id) => !st.wanted.has(id));
+  return st.shown.map((r) => r.id).filter((id) => !st.wanted.has(id) && !soldByHand(id));
 }
 
 /**

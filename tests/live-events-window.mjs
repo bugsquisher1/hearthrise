@@ -300,7 +300,7 @@ async function checks(overrides) {
       await wait(page, () => document.querySelector('.hw-boss-rows > div'));
       await page.waitForTimeout(300);
       const r = await pond(page);
-      const facts = { Location: 'The Mill Pond', 'Required Level': '13', Ends: 'Sat 6:00 AM', 'Boss Health': '54%', 'Event Points': '5,478', 'Gold and Loot': 'None' };
+      const facts = { Location: 'The Mill Pond', 'Required Level': '13', 'Ends In': '2d 12h', 'Boss Health': '54%', 'Event Points': '5,478', 'Gold and Loot': 'None' };
       if (!r || JSON.stringify(r.facts) !== JSON.stringify(facts)) fails.push('LW-POND his facts read ' + JSON.stringify(r && r.facts));
       if (r && (r.enter !== 'Enter' || r.claim !== 'Claim Rewards' || r.marks[0] !== "2,000 Points|+5% Damage, 7 days, Mossback's Claw (first time)|Ready")) fails.push('LW-POND his presses and rewards read ' + JSON.stringify(r));
       if (r && (r.grounds < 2 || !r.title)) fails.push('LW-POND at 1366x768 his panel leaves ' + r.grounds + ' whole ground(s) on the list, the picked ground\'s name ' + (r.title ? 'whole' : 'cut'));
@@ -322,7 +322,7 @@ async function checks(overrides) {
       /* his three weeks away: where and when, and no more, unless a reward still waits */
       const { ctx, page } = await open([], QUOTE({}), 20, POND({ live: false, starts: null, ends: null, due }), { width: 1366, height: 768 });
       await hunts(page);
-      const r = await pond(page), few = r && Object.keys(r.facts).join() === 'Location,Required Level,Next Event' && !r.marksShown && r.claim === null;
+      const r = await pond(page), few = r && Object.keys(r.facts).join() === 'Location,Required Level,Starts In' && !r.marksShown && r.claim === null;
       if (!r || r.enter !== null || (due ? few || r.claim !== 'Claim Rewards' || !r.marksShown : !few)) fails.push('LW-POND away with ' + due + ' reward(s) waiting his panel reads ' + JSON.stringify(r));
       await ctx.close();
     }
@@ -331,7 +331,7 @@ async function checks(overrides) {
       const soon = iso(NOW + 12000), { ctx, page, s } = await open([BOSS({ starts: soon })], QUOTE({}), 20, POND({ live: false, starts: null, ends: null, next: soon, pool: null, points: 0, due: 0 }));
       await hunts(page);
       const before = await pond(page), loads = sent(s, 'hr_load').length;
-      if (!before || before.enter !== null || !before.facts['Next Event']) fails.push('LW-POND before he comes his panel reads ' + JSON.stringify(before));
+      if (!before || before.enter !== null || !before.facts['Starts In']) fails.push('LW-POND before he comes his panel reads ' + JSON.stringify(before));
       if (!late) s.env.world_boss = POND({ starts: soon, pool: null, points: 0, due: 0 });
       const came = late ? await page.waitForTimeout(Math.max(0, s.t0 + 16000 - Date.now())).then(() => false)
         : await wait(page, () => { const b = document.querySelector('.hw-boss [data-hs-act="boss-enter"]'); return !!b && b.offsetParent !== null; }, null, 24000);

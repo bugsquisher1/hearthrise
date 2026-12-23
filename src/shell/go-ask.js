@@ -156,6 +156,11 @@ export function yardWords(heroes) {
   return heroes.filter(trainsNow).map((h) => t('summary.crew_one', { name: nameOf(h) || t('away.your_hero'), words: t('away.carry_job_training') })).join(' ');
 }
 
+/** ...AND A PARTY'S HUNT AGAIN LEAVES IT THERE (hr_carry_on sends whoever is free), so its ask says who trains first (played 2026-12-23: three went back
+    to Wickstead without their healer, unsaid). `ask`: carryAskOf's, over the same `plan`. Pure over the plan. */
+export const withTrainees = (ask, plan) => withYard(ask, (ironPage() ? plan.heroes : []).filter((h) => h.state === 'busy' && h.why === 'training')
+  .map((h) => t('away.carry_training', { name: h.name || t('away.your_hero') })).join(' '), 'go');
+
 /** THE SEATS A LEADER'S START WOULD LEAVE IN TOWN: another seat the server says is away (its page closed past the server's minute) and not
     hunting. The leader's own heroes are never away. [] with no party to lead. Pure. */
 export function awaySeatsOf(lead) {

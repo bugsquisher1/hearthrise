@@ -149,16 +149,19 @@ create trigger hr_party_fall_nudge after update of party_fall_together on public
 -- ── §2 THE SPLICES: each function pinned before and after, so another file's change is never overwritten blind ──
 -- hr_hunt_instance_read has no pin: 1821-depth-limit.sql splices one row of its own into it for the same release, and either may land first. Its one
 -- line is added to whatever stands, where the line it follows stands exactly once.
+-- hr_hunt_party_view is taken from either of two bodies: 1706's, or 1911-party-hunt-risk.sql's, which adds `hunt_risk` to it for the same release.
 do $mig$
 declare f record; r record; v_def text; v_md5 text;
 begin
   for f in select * from (values
-    ('public.hr_hunt_instance_read(uuid,integer)', null, null),
-    ('public.hr_hunt_party_view(uuid,integer)', '537aa7dcd0eaab533afa596c763f7b82', '8f96cffae02dc7fc62c679aa92409720'),
-    ('public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', 'dbac1258daa51d71dd0d18010bf335f4', 'eaeb256308cc4b95860eb290d5939726'),
-    ('public.hr_hunt_view(uuid)', '13fd5bbdb34842f70a3a7f3eb6c916bb', '4d7762f126efc9e616319f54b5d96dfa')) q(sig, pre, post) loop
+    ('public.hr_hunt_instance_read(uuid,integer)', null, null, null, null),
+    ('public.hr_hunt_party_view(uuid,integer)', '537aa7dcd0eaab533afa596c763f7b82', '8f96cffae02dc7fc62c679aa92409720',
+      '766830ca01ff0519c848374a46c928d0', '6d6251cfb3acdc7ab4efaca0e10770cf'),
+    ('public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', 'dbac1258daa51d71dd0d18010bf335f4', 'eaeb256308cc4b95860eb290d5939726', null, null),
+    ('public.hr_hunt_view(uuid)', '13fd5bbdb34842f70a3a7f3eb6c916bb', '4d7762f126efc9e616319f54b5d96dfa', null, null)) q(sig, pre, post, pre2, post2) loop
     select replace(pg_get_functiondef(p.oid), chr(13), ''), md5(replace(p.prosrc, chr(13), '')) into v_def, v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
-    continue when v_md5 = f.post or (f.post is null and position('hr_party_fall_together_of' in v_def) > 0);   -- a second apply changes nothing
+    continue when v_md5 in (f.post, f.post2) or (f.post is null and position('hr_party_fall_together_of' in v_def) > 0);   -- a second apply changes nothing
+    if v_md5 = f.pre2 then f.pre := f.pre2; f.post := f.post2; end if;
     if f.pre is not null and v_md5 is distinct from f.pre then raise exception 'FALL-TOGETHER: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
     for r in select * from (values
       ('public.hr_hunt_instance_read(uuid,integer)',

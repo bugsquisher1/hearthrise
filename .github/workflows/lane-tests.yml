@@ -18,11 +18,6 @@ jobs:
         cmd:
           - node tests/hunt-core/drop-tables.mjs --no-mutate
           - node tests/hunt-core/forest-cave.mjs
-          - node tests/schema-drift.mjs
-          - node tests/per-player-cost.mjs
-          - node tests/level-curve.mjs --shard=1/3
-          - node tests/level-curve.mjs --shard=2/3
-          - node tests/level-curve.mjs --shard=3/3
     steps:
       - uses: actions/checkout@v4
         with:

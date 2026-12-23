@@ -25,6 +25,7 @@
 //   BK-11 a House trophy another hero earned: its page, which counts this hero's own kills, names that hero and their kills
 //         until it is claimed, and the icon opens the Book on it once. The kills are asked for as the page opens, after a hunt ends, and in a hunt
 //         only when they could have finished a creature there; a server without the titles is asked nothing
+//   BK-12 in a hunt on a laptop's page (1366x641) the open book ends inside its window, clear of the action bar (hunting review 2026-12-23 H170)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The Book under the new interface - every page draws, real kills only, drops by item, bookmarks, View in Hunts
 // ci-run: node tests/book-iron.mjs
@@ -154,13 +155,23 @@ async function titleWatch(imp) {
 async function checks(overrides, shots, opts) {
   const { library, LISTS, isRareBand } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
-    const show = async (viewport, log = LOG, env = {}) => {
-      const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => Object.assign(e, account(e), env), answer: log ? { hr_hunt_log: () => log } : null });
+    const show = async (viewport, log = LOG, env = {}, town = true) => {
+      const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => Object.assign(e, town ? account(e) : {}, env), answer: log ? { hr_hunt_log: () => log } : null });
       const ok = at.up && await openWin(at.page, '/', 'wiki') && await wait(at.page, (w) => !!document.querySelector(w + '.bk-leaf > .bk-title, ' + w + '.bk-leaf .bk-name'), W, 9000);
       if (!ok) fails.push('BK-1 the Book did not open at ' + viewport.width);
       return Object.assign(at, { ok });
     };
     const done = async (id, { ctx, errors }) => { if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | ')); await ctx.close(); };
+    if (runs('BK-12')) {
+      const it = await show({ width: 1366, height: 641 }, LOG, {}, false), { page } = it;
+      if (it.ok) {
+        await page.waitForTimeout(600);
+        const at = await page.evaluate((w) => { const box = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }; return { frame: box(w.trim()), book: box(w + '.bk-pages > canvas'), leaf: box(w + '.bk-leaf'), bar: box('[data-hs-widget="action-bar"]') }; }, W);
+        await shot(page, 'book-low');
+        if (at.book[1] > at.frame[1] || at.leaf[1] > at.frame[1] || at.book[1] > at.bar[0] || at.leaf[1] - at.leaf[0] < 120 || !(await page.$('.ht-bar.is-iron'))) fails.push('BK-12 in a hunt at 1366x641 the book runs out of its window ' + JSON.stringify(at));
+      }
+      await done('BK-12', it);
+    }
     if (runs('BK-1')) await Promise.all(SIZES.map(async (viewport) => {
       const it = await show(viewport), { page } = it;
       if (it.ok) for (const [sec, list] of Object.entries(LISTS)) for (const id of list()) {
@@ -386,6 +397,7 @@ async function planted(over) {
 
 const MUTANTS = [
   ['BK-1 a page a little too long is left to scroll', 'src/shell/windows/book-iron/page-creature.js', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (false && '],
+  ['BK-12 a low window keeps the book\'s first size (H170)', 'src/shell/windows/book-iron/book.js', 'LEAST_H = 180', 'LEAST_H = 300'],
   ['BK-2 another hero\'s kills are counted', 'src/shell/windows/book-iron/model.js', 'mine = log && log.kills[cs.slot] ? log.kills[cs.slot] : {}', 'mine = log ? Object.assign({}, ...Object.values(log.kills)) : {}'],
   ['BK-2 with no answer every creature reads as never killed', 'src/shell/windows/book-iron/model.js', 'known: (id) => !log || kills(id) > 0', 'known: (id) => kills(id) > 0'],
   ['BK-2 with no answer nothing has been found', 'src/shell/windows/book-iron/model.js', '(log ? log.items.has(item) : null)', '!!(log && log.items.has(item))'],

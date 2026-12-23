@@ -39,6 +39,7 @@ import { formulaPage } from './page-formula.js';
 const PAGES = Object.freeze({ bestiary: creaturePage, grounds: groundPage, items: itemPage, chronicle: storyPage, skills: skillPage, glossary: wordsPage, traits: traitsPage, formulas: formulaPage });
 export const MARKS_MAX = 5;
 const NARROW = 1300, SHORT = 690;   // a book under this wide or this tall is set smaller (a 1366 x 768 World)
+const LEAST_W = 700, LEAST_H = 180;   // under this it is not laid out: its window is still opening. A hunt at 1366 x 641 leaves it 280 (H170: it kept its first size, over the bar)
 const FIRST = Object.freeze({ bestiary: 'gray_wolf', formulas: 'blow' });
 /* how long the pages wait for the server's first word on this hero before they are shown without it */
 const PATIENCE_MS = 6000;
@@ -119,7 +120,7 @@ export function patchBook(host, ctx) {
   wishes(ctx, sc);
   const again = () => { if (host.isConnected) patchBook(host, ctx); };
   const rec = recordOf(ctx, again), box = el.querySelector('.bk-pages'), w = box.clientWidth & ~1, h = box.clientHeight & ~1;
-  if (w < 700 || h < 300) return;
+  if (w < LEAST_W || h < LEAST_H) return;
   const waiting = rec.waiting && Date.now() - sc.since < PATIENCE_MS;
   el.classList.toggle('is-waiting', waiting);
   el.querySelector('.bk-wait').textContent = waiting ? t('controls.loading') : '';

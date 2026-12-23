@@ -1,14 +1,14 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/action-iron/page.js — CONFIGURE ACTION'S BODY UNDER ?ui=iron: ONE SLOT OF THE ACTION BAR (the owner's leftover screens, 2026-12-22).
 //
-//   the strip    where the slot stands among the ones it takes turns with (./strip.js); another cell opens in place, and a change not saved is asked about first
+//   the strip    where the slot stands among the ones it takes turns with (./strip.js); another cell opens in place, and the changes made so far are kept
 //   the list     what the hero can use, two columns of abilities or a table of supplies (./list.js)
 //   Use When     up to three conditions, a line each (./when.js)
 //   the facts    the row under the pointer, else the pick, in its niche (./facts.js, ./alcove.js); a spell's runes; what the hunt can still carry in
-//   the foot     the answer, Clear Slot, Close (Cancel while a change waits), Save
-// The draft and its one intent are today's window's (../../bar-draft.js, ../configure-action.js act): nothing applies until Save, every press is off while
-// the server answers, a refusal keeps the draft and marks its condition. Save and Clear Slot stay on the slot and say Saved, so the next one is a press
-// away. Hosted by Loadouts, a change lands in the loadout's copy as it is made, and Save goes back there.
+//   the foot     the answer, Clear Slot, Discard (once something changed), Save
+// The slot's draft is today's window's (../../bar-draft.js, ../configure-action.js act); every change lands in a copy of the bar as it is made (./copy.js, or
+// the loadout's while Loadouts hosts the window), so several slots are set before the one Save, which closes the window or goes back to Loadouts. Every press
+// is off while the server answers, and a refusal keeps the changes and marks its condition.
 // The window keeps one size, and the list its top row, whatever is picked or pointed at.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/annex.js';
@@ -26,7 +26,7 @@ import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { healRisk, sharedCooldownWith, tabOf } from '../../action-facts.js';
 import { rowIn, tableOf } from '../../action-table.js';
-import { draftOf, editSet, hosted, keepInHost, moveSlot, openOther, openSlotFrom, saveOpen, sendBar, serverBar, slotChanged, slotForSave } from '../../bar-draft.js';
+import { draftOf, editSet, hosted, keepInHost, moveSlot, openOther } from '../../bar-draft.js';
 import { carryFor } from '../../carry-in.js';
 import { startSupply, withSupply } from '../../rune-supply.js';
 import { setupState } from '../../slot-waits.js';
@@ -36,6 +36,7 @@ import { readBar, slotTip } from '../hunt-prep/loadout-bar.js';
 import { hideTip, showHtml } from '../item-tip.js';
 import { drawFor } from '../town-iron/brush.js';
 import { alcove } from './alcove.js';
+import { holdCopy } from './copy.js';
 import { factsHtml, runeTip, runesHtml } from './facts.js';
 import { keyOf, patchList, seePick, shownRows, tabsHtml } from './list.js';
 import { groupsHtml, priorityHtml, readStrip } from './strip.js';
@@ -98,8 +99,12 @@ export function patchAction(host, ctx, v, lastTab) {
     host.innerHTML = FRAME;
     attr(host.querySelector('.cfa-groups'), 'aria-label', t('configure.slots'));
     attr(host.querySelector('.cfa-list'), 'aria-label', t('configure.list'));
-    host.querySelector('.cfa-foot').insertAdjacentHTML('beforeend', press('clear', 'ironhud.clear') + press('cancel', 'controls.cancel') + press('save', 'ironhud.save', true));
+    host.querySelector('.cfa-foot').insertAdjacentHTML('beforeend', press('clear', 'ironhud.clear') + press('cancel', 'ironhud.discard') + press('save', 'ironhud.save', true));
   }
+  const copy = holdCopy(cs, !!host.closest('.is-page')), changed = !!copy && copy.changed();
+  /* a refusal is read on its own slot, under its own list */
+  if (s.error && v.error !== s.error) { v.tab = null; v.hover = null; }
+  v.error = s.error;
   const q = read(ctx, v, s, lastTab), d = s.draft, off = s.pending, list = host.querySelector('.cfa-list'), lit = ctx.doc.activeElement;
   if (off && lit && host.contains(lit)) v.focus = lit.getAttribute('data-focus') || v.focus;
   markup(host.querySelector('.cfa-groups'), groupsHtml(ctx, q.strip, s.open));
@@ -117,17 +122,26 @@ export function patchAction(host, ctx, v, lastTab) {
   if (list.getAttribute('data-room') !== room) { attr(list, 'data-room', room); list.style.maxHeight = ''; redrawn(list); }
   if (v.seen !== now) { seePick(list, !v.seen || !v.seen.startsWith(at + '|')); v.seen = now; }
   patchSide(host, ctx, q, s);
-  const say = host.querySelector('.cfa-say'), held = hosted(cs), changed = held || slotChanged(cs);
-  /* what the server kept is said until the next press; a loadout's copy is kept by Loadouts */
-  text(say, s.ask ? t('ironhud.unsaved') : s.msg || (v.saved === s.draft && !changed ? t('configure.saved') : ''));
-  cls(say, 'is-bad', !!s.error && !s.ask);
-  cls(say, 'is-ask', s.ask);
+  const say = host.querySelector('.cfa-say'), foot = (x) => host.querySelector('.cfa-foot [data-x="' + x + '"]');
+  text(say, s.msg || (changed ? t('ironhud.unsaved') : ''));
+  cls(say, 'is-bad', !!s.error);
+  cls(say, 'is-ask', !s.msg && changed);
   for (const b of host.querySelectorAll('button, select, input')) prop(b, 'disabled', off || b.hasAttribute('data-off'));
-  const foot = (x) => host.querySelector('.cfa-foot [data-x="' + x + '"]');
-  text(foot('cancel'), t(s.ask ? 'ironhud.discard' : changed ? 'controls.cancel' : 'controls.close'));
+  /* a page of Loadouts leaves without its change by Cancel; the window by its X, or by Discard once something changed */
+  text(foot('cancel'), t(copy ? 'ironhud.discard' : 'controls.cancel'));
+  prop(foot('cancel'), 'hidden', !!copy && !changed);
   prop(foot('clear'), 'hidden', !q.strip.wires[s.open]);
-  prop(foot('save'), 'disabled', off || !d.action.id || !changed);
+  prop(foot('save'), 'disabled', off || (!copy && !d.action.id));
+  attr(foot('save'), 'data-idle', copy && !changed ? '' : null);   // a lesson points at Save only once there is something to save (launcher-coach.js)
+  if (s.ask) { s.ask = false; answerShut(say, foot('save')); }
   if (!off && v.focus) { focusBack(host, ctx.doc, v.focus, s.open); v.focus = null; }
+}
+
+/* The X, Escape or the window's key with changes not saved: every try is answered as Supplies answers it (widgets/iron-bar.js asked), the words light up
+   again and Save has the focus. */
+function answerShut(say, save) {
+  if (say.animate) say.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 220, iterations: 2, easing: 'steps(4)' });
+  save.focus({ preventScroll: true });
 }
 
 /* a press that is off loses the keyboard's place: once the server has answered it goes back there, or to the open slot */
@@ -176,7 +190,7 @@ function dragGauge(ctx, cs, s, i, ev, el, repaint) {
   if (!c || !(box.width > 0)) return;
   const to = (e) => {
     const n = within(c, Math.round(((e.clientX - box.left) / box.width) * (100 / DRAG_STEP)) * DRAG_STEP);
-    if (s.draft && !s.pending && n !== c.value) { c.value = n; s.ask = false; s.go = null; repaint(); }
+    if (s.draft && !s.pending && n !== c.value) { c.value = n; repaint(); }
   };
   const end = () => {
     for (const [type, fn] of [['pointermove', to], ['pointerup', end], ['pointercancel', end]]) doc.removeEventListener(type, fn);
@@ -184,15 +198,6 @@ function dragGauge(ctx, cs, s, i, ev, el, repaint) {
   };
   for (const [type, fn] of [['pointermove', to], ['pointerup', end], ['pointercancel', end]]) doc.addEventListener(type, fn);
   to(ev);
-}
-
-/* Save the open slot, or empty it, and stay on it (one intent): what was sent is what the slot holds now, so the next change is asked about against it.
-   `kind`: the list an emptied slot stands under. */
-function sendOpen(cs, empty, kind, repaint, onOk) {
-  const s = draftOf(cs), i = s.open, bar = serverBar(cs);
-  if (i === null || !s.draft || !bar) return;
-  bar[i] = empty ? null : slotForSave(s.draft);
-  sendBar(cs, bar, repaint, () => { openSlotFrom(cs, i, bar, kind); onOk(); });
 }
 
 /** A press, a key or a pointer: true or false when it is answered here, undefined for what today's window answers (a pick, a tab, a condition, Save). */
@@ -226,35 +231,32 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
   if (action !== 'cfg' || ev.type !== 'click') return undefined;
   const x = hit.getAttribute('data-x'), d = s.draft, store = (editSet(cs) || {}).store;
   hideTip(ctx.doc);
-  v.saved = null;
-  const kept = () => { v.saved = s.draft; };
-  const go = s.go, turn = (to) => { openOther(cs, to.i, to.kind); v.tab = null; v.hover = null; v.grp = to.grp; repaint(); };
   if (x === 'slot') {
-    const i = Number(hit.getAttribute('data-slot')), grp = hit.getAttribute('data-grp'), to = { i, grp, kind: ['food', 'drink'].includes(grp) ? 'food' : grp === 'ammo' ? 'ammo' : 'spells' };
-    if (i === s.open) { s.ask = false; s.go = null; v.grp = grp; repaint(); }
-    else if (!hosted(cs) && slotChanged(cs)) { s.ask = true; s.go = to; repaint(); }
-    else turn(to);
+    const i = Number(hit.getAttribute('data-slot')), grp = hit.getAttribute('data-grp');
+    v.grp = grp;
+    if (i !== s.open) { openOther(cs, i, ['food', 'drink'].includes(grp) ? 'food' : grp === 'ammo' ? 'ammo' : 'spells'); v.tab = null; v.hover = null; }
+    repaint();
     return true;
   }
-  /* a change not saved, and another slot pressed: Save or Discard, then that slot */
-  if (go && x === 'save') { s.ask = false; s.go = null; saveOpen(cs, repaint, () => { turn(go); kept(); }); return true; }
-  if (go && x === 'cancel') { turn(go); return true; }
-  /* Save and Clear Slot stay on the slot, so the next one is a press away. Asked by the X, Save shuts the window; from Loadouts it goes back there. */
-  if (!hosted(cs) && (x === 'clear' || (x === 'save' && !s.ask))) {
+  const bar = hosted(cs);
+  if (x === 'cancel' && bar && bar.drop) bar.drop();
+  /* emptied in the copy, under the list it stood in, and still the slot that is open */
+  if (x === 'clear' && bar && bar.send) {
     const p = readStrip(cs, s, (editSet(cs) || {}).role, lastTab(), v.grp), own = p.groups.find((g) => g.at.includes(s.open));
     if (own) v.grp = own.id;
     v.hover = null;
-    sendOpen(cs, x === 'clear', p.kind, repaint, kept);
+    v.focus = x;
+    bar.write(s.open, null);
+    openOther(cs, s.open, p.kind);
+    repaint();
     return true;
   }
-  s.go = null;
-  if (x === 'move') { if (!hosted(cs)) kept(); moveSlot(cs, s.open, Number(hit.getAttribute('data-to')) - s.open, repaint); return true; }
+  if (x === 'move') { moveSlot(cs, s.open, Number(hit.getAttribute('data-to')) - s.open, repaint); return true; }
   if (x === 'every') { v.all = !v.all; v.seen = null; repaint(); return true; }
   if (x !== 'rune' && x !== 'store' && x !== 'leave') return undefined;
   if (hit.getAttribute('aria-disabled') !== 'true') {
     const id = hit.getAttribute('data-' + x);
     d.action = withSupply(d.action, x === 'rune' ? { tick: id, on: !runeSupplyOf(d.action).own.includes(id) } : x === 'store' ? { store: id } : { onEmpty: runeSupplyOf(d.action).onEmpty === 'leave' ? 'store' : 'leave' }, store);
-    s.ask = false;
     keepInHost(cs);
     repaint();
   }

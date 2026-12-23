@@ -120,5 +120,4 @@ export const CONFIGURE = {
   no: 'Nie',
   leave_tip: 'Kończy polowanie po użyciu ostatniej niesionej runy.',
   leave_off: 'Wymaga, by co najmniej jedna niesiona runa była w użyciu.',
-  saved: 'Zapisano',
 };

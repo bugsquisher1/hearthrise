@@ -168,7 +168,7 @@ function begin(inst, sc, u, id, sp) {
   const ms = slowedWindup(u, sp.windupMs, inst);
   /* (a mend, and an attack's strike or self, is no shape on the ground: its record is its target's tile) */
   const s = SHAPE_KINDS[sp.shape] ? place(specOf(sp), u, t) : { kind: sp.shape, ox: t.x, oy: t.y, dx: 0, dy: 0, r: 0, len: 0 };
-  u.cast = { s: id, ms, left: ms, kind: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ...(mends(sp) ? { t: t.id } : {}), ...(hasCounter(sp) ? placed(sp, t) : {}) };
+  u.cast = { s: id, ms, left: ms, kind: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ...(mends(sp) ? { t: t.id } : {}), ...(hasCounter(sp) ? placed(inst, u, sp, t) : {}) };
   if (sp.hides) staleIndex(inst);
   /* a boss's hasted spell under his enrage line waits less (boss-phases.js spellCdOf); every other spell its row's cdMs */
   u.spellCds = Object.assign({}, u.spellCds || {}, { [id]: spellCdOf(u, id, sp.cdMs) });
@@ -232,12 +232,12 @@ function land(inst, sc, u, sp) {
   const braced = { id, mult: 1000 - SHIELD_BRACE.markedPm };
   /* on the scale the pipeline draws the one roll from the hit's mean (src/core/hunt/amount.js) */
   const piped = stepsOn(inst);
-  let said = false;   // one `counter` an attack, however many brace under it
+  /* A CRUSHING BLOW is the Counter's to take, never a worn shield's (src/data/foe-attacks.js bracePm): one hero holding it under the blow
+     holds it for everyone the blow reaches, and is the one `counter` it says */
+  const holder = sp.bracePm > 0 ? struck.find((h) => h.alive && bracedAgainst(h, sp)) || null : null, held = holder !== null;
+  if (held) saidBraced(sc, holder, u, id, sp.counter);
   for (const h of struck) {
     if (!h.alive) continue;
-    /* A CRUSHING BLOW is the Counter's to take, never a worn shield's (src/data/foe-attacks.js bracePm) */
-    const held = sp.bracePm > 0 && bracedAgainst(h, sp);
-    if (held && !said) { said = true; saidBraced(sc, h, u, id, sp.counter); }
     const tag = sp.bracePm > 0 ? (held ? { id, mult: sp.bracePm } : plain) : marked(sp) && h.shieldWorn === true ? braced : plain;
     landHit(inst, sc, u, h, piped ? (lo + top) / 2 : sc.rng.int(lo, top), sp.element || null, tag, false);
   }

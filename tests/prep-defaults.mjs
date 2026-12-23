@@ -144,7 +144,8 @@ export async function rules(base) {
         }
         const want = ruled.filter((s) => !ABILITIES[s.action.id].unlock || lv >= ABILITIES[s.action.id].unlock).map((s) => s.action.id).concat(row.heal ? [row.heal] : []);
         if (moves.join() !== want.join()) return at + ': moves ' + moves.join() + ', want ' + want.join();
-        if (d === 'restoration' ? moves.includes('mend') : !moves.includes('mend')) return at + ': Mend ' + (d === 'restoration' ? 'on the Healer\'s bar' : 'missing');
+        /* the weapon's own recovery, where it has one (a wand and a staff have none: a barrier, and heals of its own) */
+        if (moves.filter((id) => ABILITIES[id].type === 'recovery').length !== (['destruction', 'restoration'].includes(d) ? 0 : 1)) return at + ': its recoveries are ' + moves.filter((id) => ABILITIES[id].type === 'recovery').join();
         /* each move as its rule set writes it: the measured trigger and the Plain store rune */
         for (const s of ruled) {
           const got = filled.find((x) => x.action.id === s.action.id);
@@ -172,7 +173,7 @@ export async function rules(base) {
     B.actBuilder(ctx, {}, sc, () => {}, 'basic', { type: 'click' }, el);
     const want = BS.basicBar({ discipline: 'sword', skills: { melee: { level: 20 } }, carried: [{ id: 'cooked_shrimp', qty: 12 }, { id: 'turnip_juice', qty: 4 }] });
     if (JSON.stringify(sc.draft.slots) !== JSON.stringify(want) || !sc.basic) return 'the press left the copy at ' + ids(sc.draft.slots) + ', want ' + ids(want);
-    if (!ids(want).startsWith('power_strike turning_cut mend cooked_shrimp salted_shrimp turnip_juice thin_turnip_juice')) return 'a Melee 20 sword\'s basic bar reads ' + ids(want);
+    if (!ids(want).startsWith('lunge cross_cut reprisal cooked_shrimp salted_shrimp turnip_juice thin_turnip_juice')) return 'a Melee 20 sword\'s basic bar reads ' + ids(want);
     if (h.calls.length) return 'the press sent ' + JSON.stringify(h.calls);
     if (!B.basicPressHtml().includes('Replaces action bar and style')) return 'the press does not say what it replaces';
     B.saveDraft(ctx, sc, () => {}, false);
@@ -192,7 +193,7 @@ export async function rules(base) {
 
   /* PD-7 THE PRESS IS FOUND (Tyler 2026-11-17: "i thought we were adding some defaults to this page?"; it was a small word beside Sort) */
   await t('PD-7', () => {
-    const WORDS = { shield: 'Sword and shield', sword: 'Sword', dual_axe: 'Axes', club: 'Club or hammer', ranged: 'Bow or crossbow', destruction: 'Wand', restoration: 'Staff' };
+    const WORDS = { shield: 'Sword and shield', sword: 'Sword', dual_axe: 'Axes', club: 'Club or hammer', ranged: 'Bow', crossbow: 'Crossbow', destruction: 'Wand', restoration: 'Staff' };
     const filled = { slots: [{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }].concat(Array(19).fill(null)) };
     const empty = { slots: Array(20).fill(null) };
     for (const d of DISCIPLINE_IDS) {
@@ -219,8 +220,8 @@ export async function rules(base) {
     h.env.skills = Object.assign({}, h.env.skills, { melee: { xp: 0, level: 10 } });
     h.tell();
     const one = spellLines(centre);
-    /* (lane/roads-wave3) a sword's Melee 10 opens Parry beside Turning Blow: ONE prompt names both */
-    if (one.length !== 1 || one[0].text !== 'Basil: New spells Parry, Turning Blow' || one[0].button !== 'Add to bar' || JSON.stringify(one[0].spells) !== '["parry","turning_cut"]') return 'Melee 10 raised ' + JSON.stringify(one.map((a) => [a.text, a.button, a.spells]));
+    /* (lane/roads-wave3) a sword's Melee 10 opens Parry beside Cross Cut: ONE prompt names both */
+    if (one.length !== 1 || one[0].text !== 'Basil: New spells Cross Cut, Parry' || one[0].button !== 'Add to bar' || JSON.stringify(one[0].spells) !== '["cross_cut","parry"]') return 'Melee 10 raised ' + JSON.stringify(one.map((a) => [a.text, a.button, a.spells]));
     h.tell(); h.env.skills = Object.assign({}, h.env.skills, { melee: { xp: 0, level: 11 } }); h.tell();
     if (spellLines(centre).length !== 1) return 'the prompt repeated: ' + spellLines(centre).length + ' lines';
     /* another weapon's move: a wand crossing Melee 10 is told nothing */
@@ -229,11 +230,11 @@ export async function rules(base) {
     w.env.skills = Object.assign({}, w.env.skills, { melee: { xp: 0, level: 10 } }); w.tell();
     if (spellLines(cw).length) return 'a wand was told of a sword\'s move';
     /* the bar holds it already (set up early, it waits): nothing */
-    const held = hero({ skills: UNDER_BOTH(), slots: [{ action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and' }, { action: { type: 'ability', id: 'parry' }, conditions: [], join: 'and' }] });
+    const held = hero({ skills: UNDER_BOTH(), slots: [{ action: { type: 'ability', id: 'cross_cut' }, conditions: [], join: 'and' }, { action: { type: 'ability', id: 'parry' }, conditions: [], join: 'and' }] });
     const ch = AL.createAlertCenter(accountOf(held), { track: () => {}, clock: () => 0 });
     held.env.skills = Object.assign({}, held.env.skills, { melee: { xp: 0, level: 10 } }); held.tell();
     /* never raised at all: not on screen, and not kept as shown (a line raised and retired in the same read still went out) */
-    if (spellLines(ch).length || ((held.record.residue.alerts || {}).seen || []).includes('spell:turning_cut')) return 'a move already on the bar was announced';
+    if (spellLines(ch).length || ((held.record.residue.alerts || {}).seen || []).includes('spell:cross_cut')) return 'a move already on the bar was announced';
     /* a first read with no skills is no baseline: the first read that has them is */
     const late = hero({ skills: null });
     const cl = AL.createAlertCenter(accountOf(late), { track: () => {}, clock: () => 0 });
@@ -253,8 +254,8 @@ export async function rules(base) {
     const sent = h.calls.filter((c) => c[0] === 'hr_action_set_options');
     if (!r.ok || sent.length !== 1 || opened) return 'Add answered ' + JSON.stringify(r) + ' after ' + sent.length + ' intent(s), Hunt prep opened ' + opened + 'x';
     const want = before.slice();
-    want[1] = BS.moveSlot('parry', 'sword');
-    want[3] = BS.moveSlot('turning_cut', 'sword');
+    want[1] = BS.moveSlot('cross_cut', 'sword');
+    want[3] = BS.moveSlot('parry', 'sword');
     if (JSON.stringify(sent[0][2].slots) !== JSON.stringify(want)) return 'Add sent ' + ids(sent[0][2].slots) + ', want ' + ids(want);
     if (JSON.stringify(serverBar(h)) !== JSON.stringify(want)) return 'the server\'s bar reads ' + ids(serverBar(h));
     h.tell();
@@ -263,7 +264,7 @@ export async function rules(base) {
     const full = hero({ slots: Array.from({ length: 20 }, () => ({ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' })) });
     full.env.skills = Object.assign({}, full.env.skills, { melee: { xp: 0, level: 10 } });
     let opened2 = 0;
-    const r2 = await BA.addMovesOrOpen(full, ['turning_cut'], () => { opened2++; });
+    const r2 = await BA.addMovesOrOpen(full, ['cross_cut'], () => { opened2++; });
     if (!r2.ok || full.calls.length || opened2 !== 1) return 'a full bar answered ' + JSON.stringify(r2) + ', sent ' + full.calls.length + ', opened Hunt prep ' + opened2 + 'x';
     return true;
   });
@@ -307,8 +308,8 @@ const MUTANTS = [
   M('another weapon\'s move goes on the bar', 'src/shell/basic-setup.js', '  if (!r || r.active === false || !(r.universal || r.disciplines.includes(d))) return false;', '  if (!r || r.active === false) return false;'),
   M('the hero\'s own food is left off', 'src/shell/basic-setup.js', "[ownMost(o.carried, 'food'), Number.isInteger", '[Number.isInteger'),
   M('a move loses its rule set\'s trigger', 'src/shell/basic-setup.js', 'conditions: ruled ? copy(ruled.conditions) : suggestedConditions(action)', 'conditions: suggestedConditions(action)'),
-  M('the Healer gets Mend too', 'src/data/basic-setups.js', "  restoration: setup('healer', null),", "  restoration: setup('healer', 'mend'),"),
-  M('a weapon type has no row', 'src/data/basic-setups.js', "  club: setup('melee_dps', 'mend'),\n", ''),
+  M('the Healer gets Mend too', 'src/data/basic-setups.js', "  restoration: setup('healer', null),", "  restoration: setup('healer', 'dig_in'),"),
+  M('a weapon type has no row', 'src/data/basic-setups.js', "  club: setup('melee_dps', 'dig_in'),\n", ''),
   M('the press leaves the bar', 'src/shell/windows/hunt-prep/builder.js', '  sc.draft.slots = bar;\n', ''),
   M('the press names no weapon type', 'src/shell/windows/hunt-prep/builder.js', ": t('prep.basic_weapon_' + (d === 'club' && !(gear && gear.weapon) ? 'bare' : d));", ": '';"),
   M('an empty bar does not lead to the press', 'src/shell/windows/hunt-prep/builder.js', 'lead: known && empty, off: !draft || !known };', 'lead: false, off: !draft || !known };'),

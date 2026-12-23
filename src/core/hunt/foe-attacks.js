@@ -6,9 +6,9 @@
 //   placed        what its cast carries: the Counter (`counter`), the hero a strike is aimed at (`t`), and `hide` while it can't be hit
 //   ready         may it start now: its health line (`belowPm`)
 //   takeTurn      one `turns` attack at a time in a fight: a start puts ATTACKS.gateMs on every other one's wait, whoever holds it
-//   struckBy      whom a strike lands on: the hero it was aimed at, or (`aim: 'back'`) one who is not a tank, drawn as it lands
+//   struckBy      whom a strike lands on: the hero it was aimed at (`aim: 'front'`: the tank), or (`aim: 'back'`) one who is not a tank, drawn as it lands
 //   layAttack     the status its landing leaves, on every hero it reached or on its caster
-//   bracedAgainst does hero h take the braced share: it holds its Counter's own status (Stand Fast's)
+//   bracedAgainst does hero h brace it: it holds its Counter's own status (Stand Fast's), so every hero the blow reaches takes the share
 //   counterLands  a hero's cast reached a monster: the Counter ends the attack it is winding up, or takes its status off
 //   counterLifts  a hero's cast reached the party: the Counter takes the party's status off, every hero's at once
 //   noEffect      the wrong ability met an attack (Stagger at its wind-up, a Parry under its blow): it changes nothing, and says so
@@ -48,8 +48,11 @@ const laid = (list, s) => { const a = list.find(([, sp]) => sp.lays === s); retu
 
 const say = (sc, u, m, spell, ability, ok) => sc.emit(makeEvent('counter', sc.atMs, { u: u ? u.id : null, t: m, spell, ability, ok }));
 
-/** What attack `sp`'s cast at hero `t` carries besides a spell's (persisted with it). */
-export const placed = (sp, t) => ({ counter: sp.counter, ...(sp.hides ? { hide: true } : {}), ...(sp.shape === 'strike' && sp.aim !== 'back' ? { t: t.id } : {}) });
+const isTank = (h) => !!HUNT_ROLES[h.role] && HUNT_ROLES[h.role].tank === true;
+/* Whom a strike started at hero `t` is aimed at: `t`, or (`aim: 'front'`) the party's tank while one stands, the lowest id */
+const aimedAt = (inst, u, sp, t) => (sp.aim === 'front' ? inst.world.units.find((h) => h.alive && isEnemy(u, h) && isTank(h)) || t : t);
+/** What attack `sp`'s cast by `u` at hero `t` carries besides a spell's (persisted with it). */
+export const placed = (inst, u, sp, t) => ({ counter: sp.counter, ...(sp.hides ? { hide: true } : {}), ...(sp.shape === 'strike' && sp.aim !== 'back' ? { t: aimedAt(inst, u, sp, t).id } : {}) });
 
 /** May caster `u` start attack `sp` now? (its wait is monster-spells.js's) */
 export const ready = (u, sp) => !(sp.belowPm > 0) || u.hp * 1000 < u.maxHp * sp.belowPm;
@@ -68,7 +71,7 @@ export function struckBy(inst, sc, u, sp) {
   const t = unitById(inst, sp.aim === 'back' ? u.target : u.cast.t);
   const aimed = t && t.alive && isEnemy(u, t) ? t : null;
   if (sp.aim !== 'back') return aimed;
-  const back = inst.world.units.filter((h) => h.alive && isEnemy(u, h) && !(HUNT_ROLES[h.role] && HUNT_ROLES[h.role].tank)).sort((a, b) => a.id - b.id);
+  const back = inst.world.units.filter((h) => h.alive && isEnemy(u, h) && !isTank(h)).sort((a, b) => a.id - b.id);
   return back.length ? back[sc.rng.int(0, back.length - 1)] : aimed;
 }
 
@@ -84,7 +87,7 @@ export function layAttack(inst, sc, u, sp, struck, maxHit) {
   for (const h of struck) if (h.alive) applyStatus(inst, h, row, { u: u.id, maxHit: Math.max(1, Math.floor((maxHit * sp.tickPm) / 1000)), runeTier: 1 }, sc);
 }
 
-/** Does hero `h` take the braced share of attack `sp`: it holds the status its Counter lays on its caster (abilities.js `selfStatus`)? */
+/** Does hero `h` brace attack `sp`: it holds the status its Counter lays on its caster (abilities.js `selfStatus`)? */
 export function bracedAgainst(h, sp) {
   const a = sp.bracePm > 0 && Object.prototype.hasOwnProperty.call(ABILITIES, sp.counter) ? ABILITIES[sp.counter] : null;
   return !!a && !!a.selfStatus && Array.isArray(h.statuses) && h.statuses.some((s) => s.s === a.selfStatus && s.left > 0);

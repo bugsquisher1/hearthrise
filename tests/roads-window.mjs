@@ -636,7 +636,7 @@ async function checks(overrides, opts = {}) {
       /* RW-20 in the page: the tab's Total gained, the server's build at the server's Level (two rank stones of 6 points: +2% on their move, 4 unspent) */
       const total = await page.evaluate(() => { document.querySelector('[data-hs-win="character"] .hw-tl-gives').open = true; return [document.querySelector('[data-hs-win="character"] .hw-tl-total-h')?.textContent,
         ...[...document.querySelectorAll('[data-hs-win="character"] .hw-tl-total li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim())]; });
-      if (JSON.stringify(total) !== JSON.stringify(['Total gained at Level ' + LEVEL, 'Power Strike Damage +2%', 'Unspent points ' + (pointsAt(LEVEL) - 2)])) fails.push('RW-20 the tab Total gained reads ' + JSON.stringify(total));
+      if (JSON.stringify(total) !== JSON.stringify(['Total gained at Level ' + LEVEL, 'Lunge Damage +2%', 'Unspent points ' + (pointsAt(LEVEL) - 2)])) fails.push('RW-20 the tab Total gained reads ' + JSON.stringify(total));
       if (one.oneShot || one.ways !== 'route:true,party:false' || one.band !== 'Auto-pick: Off') fails.push('RW-19 with the server\'s own route on the tab and the band read ' + JSON.stringify(one));
       if (JSON.stringify(one.card) !== JSON.stringify(['Spent', 'Power Strike 2 points'])) fails.push('RW-19 the map card\'s Spent reads ' + JSON.stringify(one.card));
       await page.evaluate(() => document.querySelector('[data-hs-win="character"] [data-way="party"]').click());

@@ -66,7 +66,7 @@ const CASES = {
       if (!REACHES.includes(r.reach)) bad.push('role ' + id + ' reach ' + r.reach + ' is none the engine plays (' + REACHES.join(', ') + ')');
       if (!(Number.isInteger(r.range) && (r.range === 0 || (r.range >= B.min && r.range <= B.max)))) bad.push('role ' + id + ' range ' + r.range + ' is not 0 or ' + B.min + '..' + B.max);
       if (r.splash !== undefined && !(Number.isInteger(r.splash.r) && r.splash.r >= 1 && Number.isInteger(r.splash.pm) && r.splash.pm > 0 && r.splash.pm <= 1000)) bad.push('role ' + id + ' splash is not { r >= 1, pm 1..1000 }');
-      if (!/^Targets: \S/.test(r.targets || '') || !/^Countered by: \S/.test(r.answer || '')) bad.push('role ' + id + ' labels are not "Targets: ..." and "Countered by: ..."');
+      if (!/^Targets: \S/.test(r.targets || '') || !/^Recommended: \S/.test(r.answer || '')) bad.push('role ' + id + ' labels are not "Targets: ..." and "Countered by: ..."');
       /* the close (12-targets 8.9.1): `pins` is true or absent, and only on a role that fights beside its target (a shooter cannot hold) */
       if (r.pins !== undefined && !(r.pins === true && r.range === 0)) bad.push('role ' + id + ' pins is not true on a role with range 0');
     }

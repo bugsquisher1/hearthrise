@@ -151,6 +151,25 @@ const cases = {
       if (of(open.sc, 'counter').length || of(held.sc, 'counter', (e) => e.ok && e.u === 1 && e.t === 10 && e.spell === id).length !== 1) return 'only the braced ' + id + ' is countered';
       if (bare.hit.amount !== open.hit.amount) return 'a worn shield braced ' + id + ': ' + open.hit.amount + ' of ' + bare.hit.amount;
     }
+    /* the tank who holds the Rat King's lash holds it for the hero beside: a quarter of it, against the whole blow with nobody braced */
+    const beside = (held) => {
+      const row = M.FA.FOE_ATTACK_SPELLS.crushing_lash, t = H(M, 1, 13, 3, 'tank', { target: 10 }), d = H(M, 2, 13, 4, 'melee_dps', { target: 10 });
+      const inst = fight(M, [t, d, foe(M, 10, 'rat_king', 14, 3)]);
+      inst.monsters = { ...inst.monsters, rat_king: { ...inst.monsters.rat_king, spells: ['crushing_lash'], spellRows: { crushing_lash: row } } };
+      if (held) bar(M, t, inst, [['stand_fast', { metric: 'enemy_casting', op: 'gte', value: 1, subject: 'self' }]]);
+      const sc = recorder(M, 5); run(M, inst, sc, 25, held ? () => M.abilities.castAbilities(inst, sc) : null);
+      return { hit: of(sc, 'dmg', (e) => e.ability === 'crushing_lash' && e.t === 2).map((e) => e.amount)[0] || 0, met: of(sc, 'counter', (e) => e.ok).length };
+    };
+    const alone = beside(false), kept = beside(true);
+    if (alone.hit < 20 || alone.met !== 0 || kept.met !== 1 || kept.hit > alone.hit * 0.3 + 1 || kept.hit < alone.hit * 0.2 - 1) return 'the hero beside a braced tank took ' + JSON.stringify(kept) + ' of ' + JSON.stringify(alone);
+    /* THE FRONT: a Kobold that has turned on the bowman still swings at the tank, whose Counter it is, and at the bowman once no tank stands */
+    const swung = (tankUp) => {
+      const k = foe(M, 10, 'kobold_tosher', 14, 3, { target: 1 });
+      const inst = fight(M, [H(M, 1, 11, 3, 'ranger', { target: 10 }), H(M, 2, 13, 3, 'tank', { target: 10, ...(tankUp ? {} : { alive: false, hp: 0 }) }), k]);
+      const sc = recorder(M, 5); run(M, inst, sc, 25);
+      return of(sc, 'dmg', (e) => e.ability === 'hook_swing').map((e) => e.t).join();
+    };
+    if (swung(true) !== '2' || swung(false) !== '1') return 'a Hook Swing lands on ' + swung(true) + ' beside a tank, and on ' + swung(false) + ' with none standing';
     return null;
   },
   'only-counter': (M) => {
@@ -322,10 +341,12 @@ const F = 'src/core/hunt/foe-attacks.js', S = 'src/core/hunt/monster-spells.js',
 const mutants = [
   { name: 'a hiding monster is hit', case: 'hide', edits: [[D, '  if (hiding(target)) {', '  if (false && hiding(target)) {']] },
   { name: 'heroes stay on a hiding monster', case: 'hide', edits: [['src/core/hunt/unit-index.js', 'const seen = (list) => (list.some(hiding)', 'const seen = (list) => (false && list.some(hiding)']] },
-  { name: 'the bite takes the tank', case: 'hide', edits: [[F, 'isEnemy(u, h) && !(HUNT_ROLES[h.role] && HUNT_ROLES[h.role].tank))', 'isEnemy(u, h) && (HUNT_ROLES[h.role] && HUNT_ROLES[h.role].tank))']] },
+  { name: 'the bite takes the tank', case: 'hide', edits: [[F, 'isEnemy(u, h) && !isTank(h))', 'isEnemy(u, h) && isTank(h))']] },
+  { name: 'a crushing swing lands on whoever the monster chases', case: 'crush', edits: [[F, "sp.aim === 'front' ?", "sp.aim === 'side' ?"]] },
   { name: "the Mark goes to the hero's own target", case: 'hide', edits: [['src/core/hunt/abilities.js', '      if (cx && cx.foe && cx.foe.alive) return cx.foe;\n', '']] },
   { name: 'a worn shield braces a crushing blow', case: 'crush', edits: [[S, 'const tag = sp.bracePm > 0 ? (held ? { id, mult: sp.bracePm } : plain) : marked(sp)', 'const tag = held ? { id, mult: sp.bracePm } : marked(sp)']] },
-  { name: 'the Counter braces nothing', case: 'crush', edits: [[S, 'const held = sp.bracePm > 0 && bracedAgainst(h, sp);', 'const held = false;']] },
+  { name: 'the Counter braces nothing', case: 'crush', edits: [[S, 'held = holder !== null;', 'held = false;']] },
+  { name: 'the tank braces for himself alone', case: 'crush', edits: [[S, 'const tag = sp.bracePm > 0 ? (held ?', 'const tag = sp.bracePm > 0 ? (held && h === holder ?']] },
   { name: 'Stagger ends an attack', case: 'only-counter', edits: [[S, '  if (u.cast.counter) {', '  if (false) {']] },
   { name: 'a Parry turns an attack', case: 'only-counter', edits: [[S, "const turned = !hasCounter(sp) || sp.counter === 'parry';", 'const turned = true;']] },
   { name: 'a shell keeps nothing', case: 'shell', edits: [[D, '  if (kept < 1000) mult = (mult * kept) / 1000;\n', ''], [D, '  if (kept < 1000) n = Math.floor((n * kept) / 1000);\n', '']] },
@@ -333,7 +354,7 @@ const mutants = [
   { name: 'it feeds at full health', case: 'feed', edits: [[S, ' || (hasCounter(sp) && !ready(u, sp))', '']] },
   { name: "a monster's own healing reads as a hero's", case: 'feed', edits: [['src/core/hunt/status.js', '...(isHero(unit) ? { ability: st.s } : { spell: st.s })', 'ability: st.s']] },
   { name: 'the Counter lifts the poison from its caster alone', case: 'poison', edits: [[F, '(h !== u && !isAlly(u, h))', 'h !== u']] },
-  { name: 'a cleanse takes the poison off', case: 'poison', edits: [['src/data/statuses.js', '!row.ground && !row.counter && (', '!row.ground && (']] },
+  { name: 'a cleanse takes the poison off', case: 'poison', edits: [['src/data/statuses.js', 'hurts(row) && !row.counter;', 'hurts(row);']] },
   { name: 'every monster of a pull does its own at once', case: 'turns', edits: [[S, '      if (sp.turns) takeTurn(inst, u);\n', '']] },
   { name: 'a boss on another list teaches', case: 'lore', edits: [['src/core/attack-lore.js', '  return list.every((a) => casts.includes(a.id));', '  return true;']] },
   { name: 'the report counts no Counter', case: 'report', edits: [['src/core/hunt/report.js', "|| (ev.type === 'counter' && ev.ok === true))", ')']] },

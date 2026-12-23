@@ -9,13 +9,14 @@
 // and a closed one play it alike. Its row says more than a spell's:
 //
 //   counter   the ability id (src/data/abilities.js) that stops it
-//   shape     a spell's shape, or 'strike' (one hero, no ground marked: the caster's target, or with `aim: 'back'` a hero who is not a tank,
-//             drawn as it lands), or 'self' (nobody is struck: it lays its status on the caster)
+//   shape     a spell's shape, or 'strike' (one hero, no ground marked: the caster's target, with `aim: 'front'` the party's tank while one
+//             stands, so the hero who can brace is the one it swings at, or with `aim: 'back'` a hero who is not a tank, drawn as it lands), or 'self' (nobody is struck: it lays its status on the caster)
 //   lays      the statuses.js row its landing puts on every hero it reaches ('self': on the caster). The Counter takes it off
 //   tickPm    how much one tick of `lays` deals: permille of the caster's biggest normal blow
 //   healPm    how much one tick of `lays` heals the caster: permille of its max health
 //   hides     true: the caster can't be hit while it winds up, and heroes turn to the rest of the pull while any of it stands
-//   bracePm   the permille of the hit a hero under the Counter's own status takes (a crushing blow and Stand Fast)
+//   bracePm   the permille of the hit each hero it reaches takes while one of them holds the Counter's own status (a crushing blow and
+//             Stand Fast: the tank takes it for the heroes beside)
 //   belowPm   it starts only while the caster is under this permille of its max health
 //   turns     true: ATTACKS.gateMs pass before another monster of the fight starts one of these, so a pull of eight never does all eight
 //
@@ -44,7 +45,7 @@ export const FOE_ATTACK_SPELLS = Object.freeze({
   roost: row({ n: 'Roost', shape: 'strike', aim: 'back', range: 6, windupMs: 4000, cdMs: 16000, hitPm: 2500, hides: true, turns: true, counter: 'hunters_mark' }),
   feed: row({ n: 'Feed', shape: 'self', range: 6, windupMs: 1200, cdMs: 20000, belowPm: 600, lays: 'feed', healPm: 20, turns: true, counter: 'rend' }),
   thick_skin: row({ n: 'Thick Skin', shape: 'self', range: 6, windupMs: 1200, cdMs: 16000, lays: 'thick_skin', turns: true, counter: 'crack_plate' }),
-  hook_swing: row({ n: 'Hook Swing', shape: 'strike', range: 6, windupMs: 2000, cdMs: 14000, hitPm: 5000, bracePm: 250, turns: true, counter: 'stand_fast' }),
+  hook_swing: row({ n: 'Hook Swing', shape: 'strike', aim: 'front', range: 6, windupMs: 2000, cdMs: 14000, hitPm: 5000, bracePm: 250, turns: true, counter: 'stand_fast' }),
   venom: row({ n: 'Venom', shape: 'group', range: 6, windupMs: 1200, cdMs: 20000, lays: 'venom', tickPm: 150, turns: true, element: 'poison', counter: 'clear_spring' }),
 });
 
@@ -54,7 +55,7 @@ export const FOE_ATTACKS = Object.freeze({
   rat_king: Object.freeze([
     attack('drain_ambush', 'Cannot be hit, then bites from behind', { risk: 'careful' }),
     attack('sewer_fever', 'Poisons the whole party', { risk: 'steady' }),
-    attack('crushing_lash', 'Heavy damage to one hero', { risk: 'bold' }),
+    attack('crushing_lash', 'Heavy damage in front', { risk: 'bold' }),
   ]),
   culvert_bat: Object.freeze([attack('roost', 'Cannot be hit, then bites from behind', { kills: 1000 })]),
   drain_rat: Object.freeze([attack('feed', 'Restores Health', { kills: 1000 })]),

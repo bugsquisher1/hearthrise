@@ -70,6 +70,7 @@ import { createWardrobe } from './wardrobe.js';
 import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf } from './scene-fx.js';
+import { shellSeen, shellsAt } from './shells.js';
 import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js';
@@ -94,12 +95,12 @@ export function createHuntScene(o) {
   const tl = o.timeline, wardrobe = createWardrobe(o), { book, wearing } = wardrobe;   // S15
   const keys = new Set();
   let fx = [], floats = [], kicks = [];   // kicks: heavy blows on or by the viewed hero (combat-juice.js kickOf)
-  const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map(), ringed = new Map();   // ringed: the monsters the viewed hero's target ring has shown on (TARGET_FX)
+  const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map(), ringed = new Map(), shells = new Map();   // ringed: the monsters the viewed hero's target ring has shown on (TARGET_FX); shells: shells.js
   const lie = new Map();   // S6: unit -> { dir, diag }, the facing a unit fell with
   const aside = createStandAside();   // S12: the sideways shift each monster is drawn with (stand-aside.js)
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
   const aimed = new Map();   // S13: unit -> the side ('e'|'w') an aim-only shooter last shot to (a foe straight above or below keeps it)
-  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed, ringed, wardrobe.worn];
+  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed, ringed, shells, wardrobe.worn];
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
   const hook = createClipHook({ book, timeline: tl, foes: (u, tt) => isHero(u) !== isHero(tt), motion: (u) => SKILL_MOTION[roleOf(u)] || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
@@ -290,8 +291,8 @@ export function createHuntScene(o) {
       case 'boss_phase': { const p = fixed(ev.u, start); if (p) floats.push({ text: BOSS_CALL_WORDS.shout[ev.phase], kind: 'hurt', unit: ev.u, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life: SCENE_TIMING.levelMs, big: true }); break; }
       case 'eat': case 'drink': addFloat(ev.u, 'supply', itemName(ev.item), 'supply', start); break;
       case 'rare_drop': { const who = Number.isInteger(ev.u) ? ev.u : read.viewed; if (who !== null) addFloat(who, 'loot', itemName(ev.item), 'loot', start, true); break; }
-      case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); break;
-      case 'status_off': if (ev.status === 'bleed') bleed.delete(ev.t); break;
+      case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); shellSeen(shells, ev, start); break;
+      case 'status_off': if (ev.status === 'bleed') bleed.delete(ev.t); shellSeen(shells, ev, start); break;
       case 'target': if (Number.isInteger(ev.u)) target.set(ev.u, ev.t); break;
       /* (an attack with a Counter, src/data/foe-attacks.js, is named over its monster as it starts) */
       case 'spell': marks.open(ev, start, read.huntId); if (isAttack(ev.spell)) addFloat(ev.u, 'counter', abilityName(ev.spell), 'ability', start); break;
@@ -544,7 +545,7 @@ export function createHuntScene(o) {
     kicks = kicks.filter((k) => now - k.at < SCREEN_KICK.lifeMs);
     /* the shield, then each blow's effect or chip spray, one that follows a unit where it is DRAWN this frame (scene-fx.js) */
     const drawn = new Map((hero ? [hero] : []).concat(units).map((d) => [d.unit, d]));
-    const effects = effectsAt(fx, now, { first: shields, drawn, tl, alphaOf });
+    const effects = effectsAt(fx, now, { first: shields.concat(shellsAt(shells, units, now, alphaOf)), drawn, tl, alphaOf });
     const shown = floats.filter((e) => now >= e.start).map((e) => ({ text: e.text, kind: e.kind, unit: e.unit, x: e.x, y: e.y, dx: e.dx, dy: e.dy, age: now - e.start, life: e.life, big: e.big, heavy: e.heavy }));
     const heroes = (hero ? [hero] : []).concat(units.filter((d) => !d.under && isHero(d.unit))).map((d) => ({ x: d.x, y: d.y }));   // a group spell marks each (spell-marks.js)
     /* fall-hold.js F2: how long the viewed hero's fall has left to play (its death clip's length from its drawn death), else null */

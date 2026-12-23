@@ -46,7 +46,7 @@ export const CONDITION_METRICS = {
   'Target winding up': 'Alvo preparando um golpe',
   'an enemy is hiding': 'um inimigo está escondido',
   'Enemy hiding': 'Inimigo escondido',
-  'an enemy has hardened its shell': 'um inimigo endureceu a carapaça',
+  'an enemy has hardened its shell': 'um inimigo endurece a carapaça',
   'Enemy shell hardened': 'Inimigo com carapaça endurecida',
   'an enemy is healing itself': 'um inimigo está se curando',
   'Enemy healing itself': 'Inimigo se curando',

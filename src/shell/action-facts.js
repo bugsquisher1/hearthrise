@@ -58,7 +58,7 @@ export function actionName(a) {
   return own(ATTACK_KINDS, a.id) ? t('bar.loaded_ammo') : itemName(a.id);
 }
 
-/* The worn sets that cast row `r`, in words: each worn set's word once ("Shield", "Club, hammer or bare hands"), every role key playing
+/* The worn sets that cast row `r`, in words: each worn set's word once ("Sword and shield", "Club, hammer or bare hands"), every role key playing
    its discipline (ROLE_KEYS). No two weapon types share a move (owner 2026-12-23). */
 function weaponsFor(r) {
   const ds = r.disciplines;
@@ -72,7 +72,8 @@ function weaponsOf(roles) {
 
 /* In a list the hatchets are the pair they are: the only axe weapon (the Practice Hatchets, weaponType 'axe') plays as dual axes,
    so its word is the pair's and the list names it once (Tyler 2026-11-18: "are there even single axes in the game?"). */
-/* (a shooter whose make is not known, `ranged`, plays the bow's list) */
+/* (a shooter whose make is not known, `ranged`, plays the bow's list; the shield's list needs the sword too, since a crossbow or a wand
+   beside a shield keeps its own) */
 const LIST_WORDS = Object.freeze({ axe: WEAPON_WORDS.dual_axe, ranged: WEAPON_WORDS.bow });
 
 /* One sentence: "Dual axes, club, hammer or bare hands", "Bow or crossbow" (the first word capitalized, each weapon once). */
@@ -80,7 +81,7 @@ function wordsOfKeys(keys) {
   const seen = new Set();
   const w = [];
   for (const k of keys) {
-    for (const word of String(LIST_WORDS[k] || WEAPON_WORDS[k] || k).split(/ (?:or|ou|albo|lub) /)) {
+    for (const word of String((k === 'shield' && t('prep.basic_weapon_shield')) || LIST_WORDS[k] || WEAPON_WORDS[k] || k).split(/ (?:or|ou|albo|lub) /)) {
       const low = word.toLowerCase();
       if (!seen.has(low)) { seen.add(low); w.push(low); }
     }

@@ -498,10 +498,11 @@ export const isMove = (id, name) => id === name || (typeof name === 'string' && 
 export const movesNamed = (name) => NAMED[name] || (NAMED[name] = Object.freeze([name, ...Object.keys(ABILITIES).filter((id) => ABILITIES[id].takes === name)]));
 const NAMED = Object.create(null);
 /** THE MOVE A HERO OF DISCIPLINE `d` CASTS FOR THE NAME `id` (a saved bar's, a rule's): `id` itself when its weapon holds it, else the
-    weapon's own row that took over from it, else null. A stored bar is never rewritten: it is read through this. */
+    weapon's own row out of the same old move (Power Strike and all that took over from it), else null. Both ways round, so a bar put
+    down with a hammer in hand (Crack Plate) reads right again with the sword and shield back on (Power Strike). */
 export function moveOf(d, id) {
   const own = (x) => !!ABILITIES[x] && ABILITIES[x].disciplines.includes(d);
-  return own(id) ? id : movesNamed(id).find((x) => x !== id && own(x)) || null;
+  return own(id) ? id : movesNamed((ABILITIES[id] && ABILITIES[id].takes) || id).find(own) || null;
 }
 /** MOVES THAT ARE GONE, id -> the name a player knew one by: an old hunt's report and a saved slot this weapon has nothing for still name it. */
 export const RETIRED_MOVES = Object.freeze({ mend: Object.freeze({ n: 'Mend' }) });

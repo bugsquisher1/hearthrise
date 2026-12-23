@@ -24,7 +24,7 @@
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
 // ci-run: node tests/iron-market.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
-// mutant-anchors: src/shell/windows/market/iron.js src/shell/windows/market/iron-rares.js src/shell/windows/market/iron-books.js src/shell/windows/market/index.js src/session/market-intents.js src/shell/windows/market/iron-parts.js src/shell/windows/market/iron-sell.js src/shell/windows/market/sell.js src/shell/windows/market/state.js src/shell/market-watch.js src/styles/iron-hud.css
+// mutant-anchors: src/data/text/shop.js src/shell/windows/market/iron.js src/shell/windows/market/iron-rares.js src/shell/windows/market/iron-books.js src/shell/windows/market/index.js src/session/market-intents.js src/shell/windows/market/iron-parts.js src/shell/windows/market/iron-sell.js src/shell/windows/market/sell.js src/shell/windows/market/state.js src/shell/market-watch.js src/styles/iron-hud.css
 // ════════════════════════════════════════════════════════════════════════
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -297,6 +297,7 @@ const MUTANTS = [
   ['IM-7 a sale to a Wanted is charged the listing fee', SELL, 'bids && bids.orders === 1 ? bids.bestEach : 0', '0'],
   ['IM-8 Escape closes the Market over its open list', IRON, "  win.addEventListener('keydown', onKey, true);\n", ''],
   ['IM-9 a listing made after sign-in is never watched', WATCH, 'if (iron()) hearNewest();', ''],
+  ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
   ['IM-9 a sale leaves the gold as it was', WATCH, '      cs.load();\n', ''],
   ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
 ];

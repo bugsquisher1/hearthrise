@@ -19,15 +19,15 @@
 //   IY-5  Configure Action with a change not saved: Escape and the X ask, Unsaved Changes with Save and Discard, and the window stays (owner: "clicking
 //         the x isn't intuitive"); going on answers the question, Discard sends nothing, Save sends the bar once; with no change, and in the live UI, Escape closes
 //   IY-6  a menu is the tooltip's plate: a stack's own holds each press once, its loot rule one row of choices under its name; a question about another
-//         player keeps the entry's words with a "?" and the menu's width under the pointer; with the switch off both read as today
+//         player keeps the menu's width under the pointer; with the switch off both read as today
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/windows/inventory/menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js
+// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
-import { tradeJobsFixture } from './_client-harness.mjs';
+import { tradeJobsFixture, UID } from './_client-harness.mjs';
 import { readFileSync } from 'node:fs';
 import { coachWords } from '../src/shell/key-words.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
@@ -42,6 +42,13 @@ const town = (e) => {
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 100 });
   e.trade_jobs = tradeJobsFixture(e.now);
   e.trade_jobs.job = { id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
+};
+/* two of your own heroes in a party the first leads */
+const pair = (e) => {
+  town(e);
+  Object.assign(e, { hero_slots: [0, 1], account: { ...e.account, max_concurrent: 4 } });
+  e.party = { id: '22222222-2222-4222-8222-222222222222', hunt: null, max: 4, self_seat: 0, leader_seat: 0, hold_seat: null, leave_together: false, invited: [], members: [0, 1].map((seat) => ({ seat, name: 'Hero ' + seat, weapon: 'sword', unit: null, hunting: false })) };
+  e.party_people = [0, 1].map((n) => ({ seat: n, user: UID, slot: n, name: 'Hero ' + n }));
 };
 const QUOTE = { ok: true, caches: { [C]: { fee: 2060, coin: 6864 } }, offer: null, day: { done: 0, max: 60 }, press: 15 };
 const CARD = { id: '11111111-0000-4000-8000-000000000001', hunt: 'mosslight_glade', at: Date.parse('2026-10-17T12:30:00Z'), reason: 'left', ms: 3600000, kills: 240, xp: 5200, gold: 3100, lootValue: 900, balance: 2800,
@@ -252,7 +259,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('IY-6')) for (const ui of ['iron', 'off']) {
-      const { ctx, page, errors, up } = await open({ viewport: VIEW, before: skin(ui), shippedFonts: true, mutateEnv: town });
+      const { ctx, page, errors, up } = await open({ viewport: VIEW, before: skin(ui), shippedFonts: true, mutateEnv: pair });
       const menu = () => page.evaluate(MENU);
       if (!up || !(ui === 'iron' ? await openBag(page) : await openWin(page, 'b', 'inventory'))) fails.push('IY-6 CONTROL: the Inventory did not open (' + ui + ')');
       else {
@@ -261,8 +268,9 @@ async function checks(overrides, shots, opts) {
         if (shots) await shot(page, 'steady-menu-' + ui);
         await page.keyboard.press('Escape');
         /* a player's name as a chat line or a party row carries it (src/shell/context-menu.js markPlayer) */
-        await page.evaluate(() => { const e = document.createElement('b'); e.textContent = 'Tobin'; e.id = 'iy6'; e.style.cssText = 'position:absolute;left:500px;top:300px;z-index:99;pointer-events:auto';
-          for (const [k, v] of [['', ''], ['-id', '22222222-2222-4222-8222-222222222222'], ['-name', 'Tobin']]) e.setAttribute('data-hs-player' + k, v); document.querySelector('.hs-shell').appendChild(e); });
+        const named = (id, name, slot) => page.evaluate((who) => { const e = document.getElementById('iy6') || document.createElement('b'); e.textContent = who.name; e.id = 'iy6'; e.style.cssText = 'position:absolute;left:500px;top:300px;z-index:99;pointer-events:auto';
+          for (const [k, v] of [['', ''], ['-id', who.id], ['-name', who.name], ['-slot', who.slot]]) if (v !== null) e.setAttribute('data-hs-player' + k, v); document.querySelector('.hs-shell').appendChild(e); }, { id, name, slot });
+        await named('22222222-2222-4222-8222-222222222222', 'Tobin', null);
         await page.click('#iy6', { button: 'right', timeout: 3000, force: true }).catch(() => {});
         await page.waitForTimeout(200);
         const was = await menu();
@@ -270,9 +278,16 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(150);
         const asks = await menu(), of = (x) => (x.rows.find((r) => r.act === 'block') || {}).says;
         if (shots) await shot(page, 'steady-ask-' + ui);
+        await page.keyboard.press('Escape');
+        await named(UID, 'Hero 1', 1);
+        await page.click('#iy6', { button: 'right', timeout: 3000, force: true }).catch(() => {});
+        await page.waitForTimeout(200);
+        const own = (await menu()).rows.map((r) => r.act).filter((a) => /^party-(leave|remove)$/.test(a)).join();
+        if (own !== (ui === 'iron' ? 'party-leave' : 'party-leave,party-remove')) fails.push('IY-6 your own hero\'s menu offers ' + JSON.stringify(own) + ' (' + ui + ')');
         if (ui === 'iron') {
           if (!/tip\.png/.test(m.frame) || m.heads.join() !== 'Loot Rule' || m.rules.join() !== 'Keep,Deposit,Sell,Ignore' || m.lines !== 1) fails.push('IY-6 a stack\'s menu: ' + JSON.stringify(m));
-          if (of(was) !== 'Block' || of(asks) !== 'Block?' || asks.say !== 'Block Tobin?' || asks.w !== was.w) fails.push('IY-6 Block pressed once: ' + JSON.stringify([was, asks]));
+          if (!was.rows.some((r) => r.says === 'Add Friend')) fails.push('IY-6 a player\'s menu reads ' + was.rows.map((r) => r.says).join());
+          if (of(was) !== 'Block' || of(asks) !== 'Confirm' || asks.say !== 'Block Tobin?' || asks.w !== was.w) fails.push('IY-6 Block pressed once: ' + JSON.stringify([was, asks]));
         } else if (/tip\.png/.test(m.frame) || m.heads.join() !== 'Loot Rule,On pickup' || of(asks) !== 'Confirm') fails.push('IY-6 with the switch off: ' + JSON.stringify([m, asks]));
       }
       if (errors.length) fails.push('IY-6 console errors (' + ui + '): ' + errors.slice(0, 2).join(' | '));
@@ -295,7 +310,8 @@ const MUTANTS = [
   ['IY-6 the menu keeps the old steel frame', 'src/styles/iron.css', ':root[data-ui="iron"] :is(.hw-menu, .hs-launch-menu) { padding', ':root[data-ui="iron"] .hs-launch-menu { padding'],
   ['IY-6 Deposit and Sell read twice', 'src/shell/windows/inventory/iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],
   ['IY-6 the question widens the menu', 'src/styles/iron.css', '.hw-menu-say { contain: inline-size;', '.hw-menu-say { contain: none; padding-right: 200px !important;'],
-  ['IY-6 Block asks Sure?', 'src/shell/context-menu.js', "iron ? e.label + '?' : t('controls.sure')", "t('controls.sure')"],
+  ['IY-6 a player\'s menu keeps today\'s sentence case', 'src/shell/context-menu.js', 'if (iron) for (const e of list)', 'if (false) for (const e of list)'],
+  ['IY-6 your own hero\'s menu says Leave Party twice', 'src/shell/context-menu.js', 'iron ? actOnce(all) : all', 'all'],
   ['IY-1 the window is as tall as what it says', 'src/styles/hunt.css', FIXED, ''],
   ['IY-2 a cache in the report has no Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', true);"],
   ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', false);"],

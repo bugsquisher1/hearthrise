@@ -570,6 +570,10 @@
 :root[data-ui="iron"] .ik-tip-rar.r-unique { background: var(--rar-unique); }
 :root[data-ui="iron"] .ik-tip-body { padding: calc(4.5 * var(--m-ap)) calc(5 * var(--m-ap)) calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ik-tip-body > .ik-row { gap: calc(8 * var(--m-ap)); line-height: 1.45; }
+/* a value longer than the tip ("Dropped by … at …") takes a second line inside it */
+:root[data-ui="iron"] .ik-tip-body > .ik-row > :last-child { min-width: 0; white-space: normal; text-align: right; }
+/* the kit's tip brings its own plate: its host draws none, or the plate stands inside a second one */
+:root[data-ui="iron"] .hw-tip:has(> .ik-tip) { width: max-content; padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .ik-tip-rule { height: var(--m-ap); margin: calc(3 * var(--m-ap)) 0; background: var(--k-rule-dark); }
 :root[data-ui="iron"] .ik-tip-cmp { margin-bottom: var(--m-ap); font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
 

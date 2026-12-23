@@ -67,10 +67,14 @@ export function createWalkScene(map, o) {
      behind it, so the hero went into the stonework (town review T15); it goes to the row before the thing's foot instead. */
   const opts = { opens: OPENS, sites: SITE_OPENS, maps: o.maps };
   function besideOf(pick, act) {
-    if (!(o.front && o.front())) return pick.tile;
-    const hit = (pick.hits || []).find((h) => tapAction(map, { tile: pick.tile, hits: [h] }, opts).kind === act.kind), s = hit && o.sprites[hit.id], foot = s && s.footprint;
-    if (!foot || pick.tile[1] >= hit.ty) return pick.tile;
-    return [Math.max(hit.tx, Math.min(hit.tx + foot[0] - 1, pick.tile[0])), hit.ty + foot[1]];
+    const hits = (o.front && o.front() && pick.hits) || [], hit = hits.find((h) => tapAction(map, { tile: pick.tile, hits: [h] }, opts).kind === act.kind);
+    if (!hit) return pick.tile;
+    /* the fire is a picture of its own on the stonework: what the hero must stand before is the thing under it that blocks the ground */
+    const footOf = (h) => (o.sprites[h.id] && o.sprites[h.id].footprint) || [0, 0];
+    const under = hits.filter((h) => { const [w, d] = footOf(h); return hit.tx >= h.tx && hit.tx < h.tx + w && hit.ty >= h.ty && hit.ty < h.ty + d; }).sort((a, b) => b.ty + footOf(b)[1] - a.ty - footOf(a)[1])[0];
+    if (!under) return pick.tile;
+    const [w, d] = footOf(under);
+    return pick.tile[1] >= under.ty + d ? pick.tile : [Math.max(under.tx, Math.min(under.tx + w - 1, pick.tile[0])), under.ty + d];
   }
 
   function furnishing(env) {

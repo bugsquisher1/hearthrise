@@ -22,7 +22,7 @@
 // ci-step: in-page-22 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
+// mutant-anchors: src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -194,6 +194,13 @@ async function houseRules(open, fails) {
     /* where a creature's material drops reads whole on its line: the place, never cut off behind the names of who drops it */
     const from = await m.page.evaluate((e) => [...document.querySelectorAll(e + '.ti-mat small > *')].map((x) => [x.textContent, x.scrollWidth <= x.clientWidth + 1]), w('house'));
     if (!from.some(([x]) => /^Dropped at [A-Z]/.test(x)) || from.some(([, fits]) => !fits)) fails.push('TI-3 a material\'s source reads ' + JSON.stringify(from));
+    /* ...and who drops it reads whole in the tip, inside the tip's one plate (town review T41) */
+    await m.page.hover(w('house') + '.ti-mat[data-mat="wolf_pelt"] b');
+    await m.page.waitForTimeout(150);
+    const tip = await m.page.evaluate(() => { const h = document.querySelector('.hw-tip.is-on'), r = h && h.getBoundingClientRect(), rows = h ? [...h.querySelectorAll('.ik-row')] : [];
+      return h && { says: h.textContent, plates: [h, h.firstElementChild].filter((x) => getComputedStyle(x).borderImageSource !== 'none').length, out: rows.filter((x) => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect().right > r.right; }).length }; });
+    if (!tip || !/Briarcoat Wolf/.test(tip.says) || tip.out || tip.plates !== 1) fails.push('TI-3 the Wolf Pelt\'s tip: ' + JSON.stringify(tip));
+    await m.page.mouse.move(5, 5);
     /* the longest source there is ("Only a harder hunt at … summons the …") keeps to one line too */
     const tall = await m.page.evaluate((e) => { const x = document.querySelector(e + '.ti-mat small > *'), was = x.textContent, h0 = x.parentElement.clientHeight; x.textContent = was + ' ' + was + ' ' + was; const h = x.parentElement.clientHeight; x.textContent = was; return [h0, h]; }, w('house'));
     if (tall[0] !== tall[1]) fails.push('TI-3 a long source makes its line ' + tall[1] + ' px tall, not ' + tall[0]);
@@ -329,6 +336,8 @@ const MUTANTS = [
   ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
   ['TI-2 Tend forgets the crop picked', 'src/shell/windows/farm-iron.js', "sc.tendCrop = el.getAttribute('data-crop') || null;", 'sc.tendCrop = null;'],
   ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
+  ['TI-3 a long source runs out of its tip', 'src/styles/iron.css', '> :last-child { min-width: 0; white-space: normal; text-align: right; }', '> :last-child { text-align: right; }'],
+  ['TI-3 a tip stands in two frames', 'src/styles/iron.css', '.hw-tip:has(> .ik-tip) { width: max-content; padding: 0; border: 0;', '.hw-tip:has(> .ik-tip) { width: max-content;'],
   ['TI-3 the place a pelt drops at is cut off', 'src/shell/windows/house-iron.js', "ground ? t('estate.mat_drops', { place: ground }) : place", 'place'],
   ['TI-2 Buy Seeds opens every shelf', 'src/shell/windows/farm-iron.js', "{ tab: 'buy:seed' }", "{ tab: 'buy' }"],
   ['TI-3 an answer pushes the last material out', 'src/styles/iron-town.css', '.ti-said:not(:empty) + .ik-row { display: none; }', '.ti-said:not(:empty) + .ik-row { display: grid; }'],

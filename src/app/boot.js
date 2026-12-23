@@ -294,7 +294,7 @@ function startApp(win) {
        link carries THIS login's token only (auth.tokensFor), never another account's a later sign-in left on the device */
     const tokens = auth.tokensFor(auth.userId());
     const tokenForCall = async () => { const t = await tokens.fresh(); timing.sending(); return t; };
-    const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection, press: G.createPressKeys,
+    const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, kept: tokens.kept, watch: connection, press: G.createPressKeys,
       stale: () => fresh.check(true) });
     account = new G.AccountSession({ auth, server, tab: HS.session, channel: G.channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
       social: (acc) => new G.SocialSession({ account: acc, realtime: G.createSocialRealtime(client, auth.token, { fresh: tokens.fresh, delay: G.reconnectDelay }) }) });

@@ -361,7 +361,11 @@ async function loadEngine(db, env) {
   engineLoaded = import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/index.ts')).href);
   await engineLoaded;
   if (!handler) throw new Error('local-world: index.ts registered no handler');
-  return handler;
+  /* one process stands in for every worker, so its CPU meter starts again where the host would retire it (local-world.mjs) */
+  const hs = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/hunt-settle.js')).href);
+  if (!hs.countWorkerCpu || !hs.WORKER_RETIRES_MS) return handler;
+  const worker = hs.countWorkerCpu();
+  return (req) => { if (worker.cpuMs >= hs.WORKER_RETIRES_MS) Object.assign(worker, hs.workerMeter()); return handler(req); };
 }
 
 // ── THE AUTH SHIM (GoTrue's /auth/v1, what supabase-js calls) ────────────

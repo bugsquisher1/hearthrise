@@ -120,6 +120,9 @@
 :root[data-ui="iron"] .sm-ac-two > div > .ik-sec:not(:first-child) { margin-top: 10px; }
 :root[data-ui="iron"] .sm-ac-form .ik-row { display: grid; grid-template-columns: minmax(min-content, 1fr) auto; gap: 10px; white-space: normal; }   /* a long label takes a second line before its value does */
 :root[data-ui="iron"] .sm-ac-form .ik-row > :last-child { text-align: right; text-wrap: balance; }
+:root[data-ui="iron"] .sm-ac-town > b { margin-left: 6px; font-weight: 700; }
+:root[data-ui="iron"] .sm-ac-town > .is-gain { color: var(--k-gain); }
+:root[data-ui="iron"] .sm-ac-town > .is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .sm-ac-field { display: block; margin-top: 4px; }
 :root[data-ui="iron"] .sm-ac-field > span { display: block; margin: 0 0 2px 2px; color: var(--k-label); }
 

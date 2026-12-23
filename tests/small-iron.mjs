@@ -91,7 +91,7 @@ async function openReport(page) {
   await page.evaluate(() => { const b = [...document.querySelectorAll('[role="menuitem"]')].find((x) => ['Report', 'Denunciar', 'Zgłoś'].includes(x.textContent.trim())); if (b) b.click(); });
 }
 async function up(open, fails, rule, id, o = {}) {
-  const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts }), page = r.page;
+  const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts, oneHero: id === 'account' }), page = r.page;
   if (r.up) { if (id === 'report-player') await openReport(page).catch(() => {}); else if (id === 'hud') await openWin(page, 'u', 'hud'); else await openById(page, id); }
   const drawn = r.up && await wait(page, ([q, flex]) => { const e = document.querySelector(q); return !!e && (!flex || getComputedStyle(e).display !== 'block') && e.innerText.length > 30; }, o.iron === false ? [w(id) + '.hs-win-body', false] : [w(id) + '.sm', true], 12000);
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open: ' + JSON.stringify(await page.$eval(w(id), (e) => e.innerText.slice(0, 80)).catch(() => 'no window')) + ' ' + r.errors.slice(0, 2).join(' | '));
@@ -143,7 +143,7 @@ async function tongues(open, shot, fails) {
   const one = async ({ lang, view, page: asPage }) => {
     const [id, o, pages] = view || ['settings', {}, []], at = (n) => n + '-' + (lang || 'en');
     if (asPage) {
-      const srv = server({}, true, lang), r = await open({ viewport: SIZES[0], before: srv.before, mutateEnv: town, shippedFonts: true }), { page } = r;
+      const srv = server({}, true, lang), r = await open({ viewport: SIZES[0], before: srv.before, mutateEnv: town, shippedFonts: true, oneHero: true }), { page } = r;
       await openRow(page, 'account.data');
       if (!(await wait(page, (q) => document.querySelector(q), w('account') + '.sm', 12000))) fails.push('SM-9 CONTROL: Settings did not open ' + at('account'));
       else for (const form of [false, true]) {
@@ -152,6 +152,7 @@ async function tongues(open, shot, fails) {
         const h = await page.evaluate(HEAD, 'settings'), l = await page.evaluate(LOOK, 'account');
         await shot(page, 'small-page-' + at('account' + (form ? '-form' : '')));
         if (h.over || h.tight || h.past || !/›/.test(h.says)) fails.push('SM-9 the title of ' + at('account') + ' in Settings reads ' + JSON.stringify(h));
+        if (form && !(await page.$eval(w('account') + '.sm-ac-town', (e) => /1\/1/.test(e.textContent)))) fails.push('SM-9 CONTROL: ' + at('account') + ' does not count the heroes in town, so it is a line shorter than a player\'s');
         if (l.out.length || l.cut.length || l.wide > 1 || l.scrolls > 1) fails.push('SM-9 ' + at('account' + (form ? '-form' : '')) + ' in Settings reads ' + JSON.stringify(l));
       }
       await r.ctx.close();
@@ -431,7 +432,7 @@ const MUTANTS = [
   ['SM-6 saved talents do not say where they went', DIR + 'share.js', "kept = r.state === 'same' && !r.held", 'kept = false'],
   ['SM-6 a refused Copy leaves the code unselected', 'src/shell/windows/plan-share.js', 'if (!ok) { out.focus(); out.select(); }', ''],
   ['SM-9 the page\'s name lies over the window\'s', 'src/styles/iron.css', '.hs-win-crumb:not([hidden]) + .hs-win-name { margin-left: 0; }', '.hs-win-crumb:not([hidden]) + .hs-win-name { }'],
-  ['SM-9 the account\'s two lists are as wide as their words', 'src/styles/iron-small.css', 'gap: 10px; white-space: normal; }', 'gap: 10px; }'],
+  ['SM-9 the account\'s two lists stand one over the other', 'src/styles/iron-small.css', '.is-facts { grid-template-columns: auto auto; ', '.is-facts { grid-template-columns: 1fr; '],
   ['SM-9 the button is as narrow as its English word', 'src/styles/iron-small.css', 'minmax(0, 1fr) 132px', 'minmax(0, 1fr) 112px'],
   ['SM-10 Settings opens Friends where it was', 'src/shell/windows/settings.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);', 'if (r && r.open && r.tab) ctx.show(r.open);'],
   ['SM-10 Friends does not take the tab it was asked for', 'src/shell/windows/friends.js', 'if (want) { st.tab = want; st.pick = null; }', ''],

@@ -170,7 +170,7 @@ export const ANNEX = {
   ac_deleted: 'Usunięte',
   ac_everything: 'Wszystko',
   ac_heroes: 'Bohaterowie',
-  ac_heroes_v: 'Z Poziomami i sprzętem',
+  ac_heroes_v: 'Razem ze sprzętem',
   ac_storage: 'Magazyn i złoto',
   ac_crowns: 'Korony',
   ac_house: 'Dom i farma',

@@ -53,8 +53,9 @@ export const ALERT_KINDS = Object.freeze([
   /* Own heroes out on one ground, each alone (src/shell/own-party.js): up while it is so; Invite all puts them in one party, a close is kept. */
   Object.freeze({ id: 'split', label: 'Heroes hunting apart', glyph: 'uiPeople', action: 'group', button: 'Invite all' }),
   /* Tamsin paid a tally (2026-12-23-tally-tasks.sql): her gold and her pick, once per payment the server made. */
-  /* ...ONE LINE FOR THE PARTY (Tyler 2026-12-07: four heroes paid for the Rat King and nothing told him): its lines stand as one, the gold summed */
-  Object.freeze({ id: 'tally', label: 'Tamsin pays for a task', glyph: 'navBounty', action: 'bag', button: 'Open Inventory', fadeMs: 60000, merge: 'tally.paid_heroes' }),
+  /* ...ONE LINE FOR THE PARTY (Tyler 2026-12-07: four heroes paid for the Rat King and nothing told him): its lines stand as one, the gold summed;
+     it lasts as long as every other news line (copy-tonight QA #7: it stood twice as long, over the next hunt) */
+  Object.freeze({ id: 'tally', label: 'Tamsin pays for a task', glyph: 'navBounty', action: 'bag', button: 'Open Inventory', fadeMs: 30000, merge: 'tally.paid_heroes' }),
   /* Another hero of this party took a tally task (1177-tally-party.sql tally_party.asks): Take / No thanks, this hero's one answer. It waits. */
   Object.freeze({ id: 'tallyask', label: 'Party tally offers', glyph: 'navBounty', action: 'tallytake', button: 'Take', decline: 'No thanks', merge: 'tally.ask_heroes' }),
   /* The Weighhouse (market design 2026-10-24): a sale, or goods back in Storage, batched per minute (src/shell/market-watch.js). */

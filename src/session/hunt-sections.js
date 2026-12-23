@@ -507,6 +507,8 @@ export function analyzerOf(cs) {
   const a = section(cs, 'hunt_analyzer');
   return analyzerFrom(cs, a);
 }
+/** The hero's own loot this hunt as the server counts it ({ item: n }, the section's own record: the same one until the next save), or null. */
+export const lootCountsOf = (cs) => { const a = section(cs, 'hunt_analyzer'); return a && isObj(a.hero) && isObj(a.hero.loot) ? a.hero.loot : null; };
 
 /** The same reading of one analyzer answer `a` (the section's shape: hr_hunt_analyzer_of), here an earlier session's that the server
     sent on request (src/session/past-hunt.js, the hunt a yard took over). Null when it is not one. */

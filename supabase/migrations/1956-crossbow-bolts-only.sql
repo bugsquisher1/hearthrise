@@ -19,8 +19,8 @@
 --   a hero who fights with a crossbow and wears arrows wears the same rung's bolts instead, and the arrows of that kind in its bag become as
 --     many bolts (every paid arrow in the bag when it carries no bow). Storage is not touched: it may feed another hero's bow.
 --   in a hunt the bolts go on at the seed horizon, as every mid-hunt change does (1175-hunt-equip.sql), and as many bolts as its hunt bag has
---     arrows left land with them (1129-carry-horizon.sql). Those arrows come home with the hunt. A hunt bag with no free line, or no arrow left,
---     takes the free Bronze Bolts, which need no line.
+--     arrows left land with them (1129-carry-horizon.sql). Those arrows come home with the hunt. One with Bronze Arrows, or no arrow left, gets a
+--     free Bronze Bolt (one in hand keeps it loaded). In a hunt bag with no free line the arrows' own line becomes the bolts'.
 --   a saved setup of a crossbow and arrows names the bolts, or the free ones when the hero holds none of that rung.
 --   every hero with Bronze Arrows, a crossbow or a setup that names one gets the 50 free Bronze Bolts a new hero starts with (worth 0 gold).
 --   Bars are not touched: a slot that names an arrow is skipped by a crossbow and marked on the bar.
@@ -424,13 +424,16 @@ begin
     v_did := 'worn';
   elsif not exists (select 1 from public.hunt_equip_pending p where p.session_id = v_s.id and p.equip_slot = 'ammo') then
     -- IN A HUNT: on at the seed horizon, the bolts its hunt bag needs beside it
+    -- (the free rung too: one in the hunt bag keeps it loaded, abilities.js payBasic)
     select b.qty_left into v_left from public.hunt_bag b where b.session_id = v_s.id and b.item_id = v_arrow and b.qty_left > 0;
-    if v_arrow = 'bronze_arrows' or v_left is null
-       or (not exists (select 1 from public.hunt_bag b where b.session_id = v_s.id and b.item_id = v_bolt)
-           and (select count(*) from (select b.item_id from public.hunt_bag b where b.session_id = v_s.id
-                                      union select p.item_id from public.hunt_bag_pending p where p.session_id = v_s.id) x)
-               >= coalesce((select value from public.hr_hunt_limits where key = 'bag_lines'), 0)) then
-      v_bolt := 'bronze_bolts'; v_left := null;
+    if v_left is null or v_arrow = 'bronze_arrows' then v_bolt := 'bronze_bolts'; v_left := 1; end if;
+    if not exists (select 1 from public.hunt_bag b where b.session_id = v_s.id and b.item_id = v_bolt)
+       and (select count(*) from (select b.item_id from public.hunt_bag b where b.session_id = v_s.id
+                                  union select p.item_id from public.hunt_bag_pending p where p.session_id = v_s.id) x)
+           >= coalesce((select value from public.hr_hunt_limits where key = 'bag_lines'), 0) then
+      -- NO FREE LINE: an eleventh would fail the settle that lands it (hr_hunt_bag_fuse), so the arrows' own line becomes the bolts'
+      update public.hunt_bag set item_id = v_bolt where session_id = v_s.id and item_id = v_arrow;
+      v_left := null;
     end if;
     v_at := public.hr_hunt_lever_at(p_user, p_slot);
     v_at := date_trunc('milliseconds', v_at) + case when v_at > date_trunc('milliseconds', v_at) then interval '1 millisecond' else interval '0' end;

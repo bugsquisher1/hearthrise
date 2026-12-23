@@ -56,8 +56,15 @@ export const inWorktree = (cwd) => /[\\/]\.claude[\\/]worktrees[\\/]/.test(`${cw
 export const SHIP_RULES = Object.freeze({
   worktreeRefusesGo: true, version: true, branch: true, clean: true, onOrigin: true, mainUnder: true, proof: true,
   stagedOnly: true, unknownRefuses: true, token: true, keepFirst: true, edgeBeforePush: true, mainStill: true, stopAtFirst: true,
-  edgeOrder: true, edgePlanRefuses: true,
+  edgeOrder: true, edgePlanRefuses: true, retryLocks: true,
 });
+
+/* A file that lost a lock race with the running world (deadlock 40P01, lock timeout 55P03) rolled back whole, as every apply is one
+   transaction, so it is tried again, at most LOCK_TRIES in all, a little later each time. Any other failure still stops at once. */
+export const LOCK_TRIES = 3;
+export const LOCK_WAIT_MS = [5000, 15000];
+export const lockLost = (out) => /\b40P01\b|\b55P03\b|deadlock detected|lock timeout/i.test(out || '');
+
 
 /**
  * Which side of the hr-accrue deploy each file applies on, from tools/release-plan.mjs planOf (its one source of truth, never its
@@ -189,7 +196,12 @@ export async function runSteps(steps, io, k = {}) {
   for (const s of steps) {
     const t = io.now();
     let r;
-    try { r = await io.step(s); } catch (e) { r = { ok: false, out: String(e?.message || e) }; }
+    for (let n = 1; ; n++) {
+      try { r = await io.step(s); } catch (e) { r = { ok: false, out: String(e?.message || e) }; }
+      if (r.ok || s.kind !== 'db' || !K.retryLocks || !lockLost(r.out) || n >= LOCK_TRIES) break;
+      console.log(`      ${s.file} lost a lock race (try ${n} of ${LOCK_TRIES}): it rolled back whole, trying again`);
+      await (io.sleep || ((ms) => new Promise((ok) => setTimeout(ok, ms))))(LOCK_WAIT_MS[n - 1] ?? 30000);
+    }
     results.push({ id: s.id, ok: !!r.ok, attempted: !!r.attempted, out: r.out || '', ms: io.now() - t, at: t });
     io.record?.(results);
     if (!r.ok && K.stopAtFirst) break;
@@ -359,10 +371,10 @@ export function plantedFacts(o = {}) {
     edgePlan: { edgeAfter: null, refusals: [], plan: ['1300-one.sql', '1301-two.sql', '1303-three.sql'].map((file) => ({ file, edge: 'either' })), files: [] },
     migrations: [{ file: '1300-one.sql', state: 'STAGED' }, { file: '1301-two.sql', state: 'STAGED' }, { file: '1302-done.sql', state: 'APPLIED' }, { file: '1303-three.sql', state: 'STAGED' }], ...o };
 }
-function stubIo(failAt, { attempted = true } = {}) {
+function stubIo(failAt, { attempted = true, out = 'planted failure', times = Infinity } = {}) {
   let t = 1000;
   const ran = [];
-  return { ran, now: () => (t += 10000), async step(s) { ran.push(s.id); return s.id === failAt ? { ok: false, attempted, out: 'planted failure' } : { ok: true, attempted: true, out: 'ok' }; } };
+  return { ran, now: () => (t += 10000), sleep: async () => {}, async step(s) { ran.push(s.id); return s.id === failAt && times-- > 0 ? { ok: false, attempted, out } : { ok: true, attempted: true, out: 'ok' }; } };
 }
 export async function shipChecks(k = {}) {
   const fails = [];
@@ -406,6 +418,17 @@ export async function shipChecks(k = {}) {
   const r2 = await runSteps(steps, pushFail, k);
   const w2 = stateWords(f, steps, r2, { edge: 'e'.repeat(64), site: '9.9.8' }).join('\n');
   want(!pushFail.ran.includes('site') && /engine: deployed/.test(w2) && /main: NOT pushed/.test(w2), 'a refused push reads as shipped');
+  /* a lost lock race is tried again; a real failure, or a race that never clears, still stops */
+  const dead = 'FAILED: HTTP 400: {"message":"ERROR:  40P01: deadlock detected"}';
+  const once = stubIo('apply:1301-two.sql', { out: dead, times: 1 });
+  const rOnce = await runSteps(steps, once, k);
+  want(rOnce.every((x) => x.ok) && once.ran.filter((x) => x === 'apply:1301-two.sql').length === 2, `a file that lost one deadlock is not tried again (ran ${once.ran.join(',')})`);
+  const lockT = stubIo('apply:1300-one.sql', { out: 'ERROR: 55P03: canceling statement due to lock timeout', times: 1 });
+  want((await runSteps(steps, lockT, k)).every((x) => x.ok), 'a file that hit a lock timeout once is not tried again');
+  const stuck = stubIo('apply:1301-two.sql', { out: dead });
+  await runSteps(steps, stuck, k);
+  want(stuck.ran.filter((x) => x === 'apply:1301-two.sql').length === LOCK_TRIES && !stuck.ran.includes('apply:1303-three.sql'), `a deadlock that never clears is tried ${stuck.ran.filter((x) => x === 'apply:1301-two.sql').length} times or goes on`);
+  want(io.ran.filter((x) => x === 'apply:1301-two.sql').length === 1, 'a planted failure that is no lock race is tried again');
   const all = await runSteps(steps, stubIo('none'), k);
   want(gapSeconds(steps, all) === 130, `the gap of a full ship reads ${gapSeconds(steps, all)} s, not the 130 s from the first apply starting to the site serving`);
   return fails;

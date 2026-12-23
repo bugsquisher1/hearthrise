@@ -92,7 +92,7 @@ export default definePack({
     crucible: {
       name: 'Crucible', icon: '🫕', tier: 3, level: 42, cls: 'elemental', family: 'Elemental', speed: 2800,
       elements: { ember: 50, frost: -15 },
-      spells: ['slag_toss'],
+      spells: ['smelter_slag_toss'],
       /* the caster: a pot of molten copper on three legs, and it throws what is in it. The legs, the staff and the spellbook */
       role: 'caster',
       drops: [{ id: 'magic_essence', everyHours: 0.0816, ch: 0.7, band: 'common' }, { id: 'copper_ore', everyHours: 0.098, ch: 0.583, band: 'common' }, { id: 'crucible_handle', everyHours: 0.49, ch: 0.117, band: 'uncommon' },
@@ -102,7 +102,7 @@ export default definePack({
       hp: 95, atk: 25, aim: 47, evasion: 28, def: 10, xp: 669, gp: [14, 42], formula: true },
     the_old_furnace: {
       name: 'The Old Furnace', icon: '🏭', tier: 3, level: 47, cls: 'construct', family: 'Construct', speed: 2600,
-      spells: ['slag_rain'],
+      spells: ['smelter_slag_rain'],
       /* the brute and the rare carrier: the first furnace the goblins built, all copper, still lit. It climbed out of its pit */
       role: 'brute',
       drops: [{ id: 'magic_essence', ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.4286, ch: 0.933, band: 'common' }, { id: 'furnace_hinge', everyHours: 2.86, ch: 0.14, band: 'uncommon' },
@@ -120,6 +120,12 @@ export default definePack({
     the_old_furnace: 'elite',   // the bruiser and the rare carrier
   },
   /* THE PARTS (src/data/imbuements.js's rule: one a body, its book value 2 gold a Level of its dropper, raw) */
+  /* the ground's own rows, with the Chief's numbers and names (tools/pack.mjs: a pack's monster casts only its own pack's rows, so a change to
+     the Warrens' Chief never moves the Smelter). The Crucible throws its molten copper; the Old Furnace's slag comes down on the whole party */
+  spells: {
+    smelter_slag_toss: { n: 'Slag Toss', shape: 'cone', len: 4, range: 1, windupMs: 1800, cdMs: 14000, hitPm: 1200, element: 'ember' },
+    smelter_slag_rain: { n: 'Slag Rain', shape: 'group', range: 6, windupMs: 2000, cdMs: 20000, hitPm: 400, element: 'ember' },
+  },
   items: {
     slag_glass: { n: 'Slag Glass', icon: '🟢', v: 72, raw: true, part: true },
     coalers_scarf: { n: 'Coaler\'s Scarf', icon: '🧣', v: 76, raw: true, part: true },

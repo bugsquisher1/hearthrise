@@ -27,7 +27,7 @@
 //   WK-9  IN PORTUGUESE AND POLISH the workstations' pictures are drawn and no value of the board is cut
 //   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another (review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Work under the new interface - the rack, one order by amount a press, benches ask first
+// ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
 // mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css

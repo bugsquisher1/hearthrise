@@ -318,7 +318,7 @@ async function checks(overrides, shots, opts) {
     /* mutant-rules-start */
     if (runs('AW-141')) { // AW-141 the iron Inventory in a hunt keeps the worn set and three bag rows (first, behind runs(): no other mutant walks it)
       const RARE = '44444444-4444-4444-8444-444444444444';
-      for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 1366, height: 641 }]) {   // 641: the page of a small laptop, where six rows no longer fit
         const at = ' at ' + viewport.width + 'x' + viewport.height;
         const { ctx, page, errors, up } = await open({ viewport, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')),
           mutateEnv: (e) => { e.state = Object.assign({}, e.state, { bank_cap: 100 }); e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886 }], sell_left: 20, give_left: 3 }; } });
@@ -362,6 +362,7 @@ async function checks(overrides, shots, opts) {
         if (rest.overBar) fails.push('AW-141 the Inventory lies over the action bar (P1-1)' + at);
         if (rest.why !== 'Rares use no Inventory Slots.') fails.push('AW-141 nothing says why All counts more than the slots (H152)' + at + ': ' + JSON.stringify(rest.why));
         if (rest.rares !== 1) fails.push('AW-141 the Rare does not stand in the bag' + at + ': ' + JSON.stringify(rest));
+        if (viewport.height < 700) { if (shots) await shot(page, 'iron-hunt-inventory-low'); await ctx.close(); continue; }   // the presses are walked at the two sizes above
         const press = async (sel) => { const why = await pressBlock(page, sel); if (why) { fails.push('AW-141 could not press ' + sel + ': ' + why + at); return false; } await page.click(sel); await page.waitForTimeout(400); return true; };
         const still = (d, what) => { if (d.winH !== rest.winH || d.form !== rest.form || d.rows !== rest.rows || d.bagH !== rest.bagH || d.lost.length || d.dollH !== rest.dollH) fails.push('AW-141 ' + what + ' moves the bag or the doll (P1-3)' + at + ': ' + JSON.stringify({ rest, d })); };
         if (await press('[data-hs-win="inventory"] .iv-more > summary')) {

@@ -20,7 +20,7 @@
 //   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
 //   TI-8  the switch off, the shared wording: each fact is said once, a label and its value stand apart, and two facts never run together on one line
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
+// ci-step: in-page-70 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
 // mutant-anchors: src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/hunt-log.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css

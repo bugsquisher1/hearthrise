@@ -29,7 +29,7 @@
 //   IC-12 in a hunt a window dragged to the top stands under Tasks, Heroes and the gold where it crosses them, which are drawn over it: its X is free (H155)
 //   IC-7  the Inventory let go low on the right stays there against the edge (H52); let go near the dock's top, or above it, it docks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
+// ci-step: in-page-74 | The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
 // ci-run: node tests/iron-centre.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-centre.mjs --mutate
 // mutant-anchors: src/shell/iron-place.js src/shell/iron-sizes.js src/shell/window-manager.js src/shell/window-fit.js src/shell/shell.js src/styles/iron-hud.css src/styles/report.css src/styles/iron.css

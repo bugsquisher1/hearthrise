@@ -65,6 +65,8 @@
 //               `node tools/release-proven.mjs --gate` with NEEDS = toJSON(needs); and every other job carries an if: the gate
 //               knows (tools/lib/release-proof.mjs JOB_IFS). A ruleset on main can require that one check, so a job it does
 //               not need is a result nobody reads, and a step on !cancelled() turns a cancelled run into a skipped, green check
+//   CI-SHAPE-19 an upload stands after its job's last guard: one above the generated region saves what was there before that region's
+//               guards ran, so their failure pictures were lost in ten jobs, and the lineup readings were handed on empty (2026-12-23)
 //
 // ── THE REGISTER ────────────────────────────────────────────────────────────
 // tests/ci-shape.baseline.json maps every guard command to the job that owns
@@ -331,6 +333,13 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
         + 'wave sets the run\'s wall time. Move it up to where its timeout puts it.');
     }
     prev = j;
+  }
+
+  // CI-SHAPE-19 — an upload saves what the guards left, so it comes after the last of them.
+  for (const j of jobs) {
+    const last = j.steps.findLastIndex((x) => guardCommands([{ ...j, steps: [x] }]).length);
+    const early = j.steps.findIndex((x) => /^actions\/upload-artifact@/.test(x.uses || ''));
+    if (early >= 0 && early < last) fail('CI-SHAPE-19', `job "${j.name}" uploads in "${j.steps[early].name}" before "${j.steps[last].name}" runs, so nothing that guard writes is saved. Move the upload to the end of the job.`);
   }
 
   // CI-SHAPE-18 — the one check: last, needing every job, always(), judging every if:.
@@ -753,6 +762,15 @@ async function selftest() {
       const to = ls.findIndex((l, i) => i > at && /^    timeout-minutes:/.test(l));
       if (to < 0) throw harness('--selftest could not find the edge job timeout');
       ls[to] = '    timeout-minutes: 999';
+      return { workflowText: ls.join('\n'), baseline, listText };
+    }],
+    ['an upload above the guards whose files it saves (nothing is saved)', 'CI-SHAPE-19', () => {
+      const ls = [...lines];
+      const up = ls.findIndex((l, i) => /^ {8}uses: actions\/upload-artifact@/.test(l) && ls.slice(0, i).findLastIndex((x) => /END SELF-REGISTERED/.test(x)) > ls.slice(0, i).findLastIndex((x) => /^ {2}[\w-]+:$/.test(x)));
+      const from = ls.slice(0, up + 1).findLastIndex((l) => /^ {6}- /.test(l)); const to = ls.findIndex((l, i) => i > up && !/^ {8}/.test(l));
+      const region = ls.slice(0, from).findLastIndex((l) => /SELF-REGISTERED GUARDS: generated/.test(l));
+      if (up < 0 || region < 0) throw harness('--selftest: no job uploads after a SELF-REGISTERED region');
+      ls.splice(region, 0, ...ls.splice(from, to - from));
       return { workflowText: ls.join('\n'), baseline, listText };
     }],
     ...gateArms(),

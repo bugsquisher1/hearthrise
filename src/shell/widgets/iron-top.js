@@ -28,6 +28,8 @@ const BARE_PX = 18, ALLY_MIN = 76;
 const FRAME_PX = 12, PLACE_PX = 380;
 /* the place as pictures alone (iron-top.css .is-icons), and what Heroes' press gives up beside its word there */
 const PLACE_ICONS_PX = 150, GO_AIR_PX = 10;
+/* ...and what the hourglass and the crest keep, which go last (.is-bare) */
+const GLASS_PX = 18, CREST_PX = 42;
 
 const FACE_HTML = '<span class="it-face"><canvas width="' + 2 * HEAD_ART_PX + '" height="' + 2 * HEAD_ART_PX + '" aria-hidden="true"></canvas><b></b></span>';
 const STAM_HTML = '<span class="it-stam"><i aria-hidden="true"></i><b></b></span>';
@@ -94,11 +96,15 @@ function fitStrip(host, box) {
     const stam = wide(doc, li.querySelector('.it-stam > b'));
     return { ally: li.classList.contains('is-ally'), pad: li.querySelector('.it-face') ? FACE_PX : BARE_PX,
       name: wide(doc, li.querySelector('.char-tab-name')) + (li.querySelector('.char-lead:not([hidden])') ? 15 : 0),
-      line: Math.max(stam && stam + 18, wide(doc, li.querySelector('.char-unopened-line') || li.querySelector('.char-tab-doing'))) };
+      stam, doing: wide(doc, li.querySelector('.char-unopened-line') || li.querySelector('.char-tab-doing')) };
   });
-  /* A BROWSER ON HALF THE SCREEN (review T134: at 955 each Stamina ran into the next hero): the place and Heroes keep their pictures and give the heroes their words' room */
-  const said = rowWidths(rows, room), { px, close } = said.over ? rowWidths(rows, room + PLACE_PX - PLACE_ICONS_PX + word) : said;
+  /* A BROWSER ON HALF THE SCREEN (review T134: at 955 each Stamina ran into the next hero): the place and Heroes keep their pictures and give the heroes their words' room. A friend's hero beside four
+     there still cut "11 h 59 min" in Polish (T168): the hourglass and the crest go, so a time and the player's own names stand whole */
+  const fit = (glass, more) => rowWidths(rows.map((x) => ({ ...x, line: Math.max(x.stam && x.stam + glass, x.doing) })), room + more);
+  const said = fit(GLASS_PX, 0), icons = PLACE_PX - PLACE_ICONS_PX + word, small = said.over ? fit(GLASS_PX, icons) : said, bare = small.over;
+  const { px, close } = bare ? fit(0, icons + CREST_PX) : small;
   cls(host, 'is-icons', said.over);
+  cls(host, 'is-bare', bare);
   for (const b of host.querySelectorAll('.world-scene')) attr(b, 'title', said.over ? b.textContent : null);
   put('--it-r', said.over ? tools - word : tools);
   lis.forEach((li, i) => { if (li.style.width !== px[i] + 'px') li.style.width = px[i] + 'px'; });

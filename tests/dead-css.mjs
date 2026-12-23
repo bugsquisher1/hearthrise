@@ -29,10 +29,18 @@
 //   A RULE is deletable only when EVERY selector in it is dead — a rule with
 //   one live selector in a comma list keeps the whole rule.
 //
+// A LATE SHEET STYLES ITS OWN WINDOW (v0.3.40)
+// --------------------------------------------
+// A sheet that comes with its window (lazySheet) stays on the page. One bare
+// `.hw-fit-name` in work.css restyled the Inventory's slot list after Work had been
+// opened: on a phone every item's name and stats were gone. So a one-class rule in
+// a late sheet may not name a class that windows.css rules and that more than one
+// window builds: name the element for its window, or scope the rule.
+//
 // USAGE
-//   node tests/dead-css.mjs            # guard: fail if a dead class rule exists
+//   node tests/dead-css.mjs            # guard: fail if a dead class rule or a leaking one exists
 //   node tests/dead-css.mjs --report   # print the census
-//   node tests/dead-css.mjs --selftest # mutation proof: plant a dead rule -> red
+//   node tests/dead-css.mjs --selftest # mutation proof: plant a dead rule, then a leaking one -> red
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -95,13 +103,16 @@ function rules(css) {
       start = i + 1;
     } else if (ch === '}') {
       const r = stack.pop();
-      if (r) { r.end = i + 1; out.push(r); }
+      if (r) { r.end = i + 1; r.nested = stack.some(p => !/^\s*@/.test(p.prelude)); out.push(r); }
       start = i + 1;
     }
   }
   // At-rule preludes (@media, @supports, @keyframes) are containers, not rules.
   return out.filter(r => r.end != null && !/^\s*@/.test(r.prelude) && r.prelude.includes('.'));
 }
+
+// The hunt's reports are drawn by several windows on purpose.
+const SHARED_LATE = new Set(['summary.css', 'report.css']);
 
 function classesIn(prelude) {
   const out = new Set();
@@ -175,8 +186,30 @@ function census() {
   return sheetRows;
 }
 
+/** The one-class rules of the sheets that load with a window which also restyle another window. */
+function leaks() {
+  const js = consumerFiles().filter(rel => rel.startsWith('src/') && rel.endsWith('.js'))
+    .map(rel => [rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')]);
+  const read = rel => rules(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+  const late = new Set();
+  for (const [, text] of js) for (const m of text.matchAll(/lazySheet\(new URL\('[^']*styles\/([\w-]+\.css)'/g)) if (!SHARED_LATE.has(m[1])) late.add('src/styles/' + m[1]);
+  if (late.size < 10) return ['only ' + late.size + ' late sheet(s) were found: the reader of lazySheet calls is broken'];
+  const early = new Set();
+  for (const r of read('src/styles/windows.css')) for (const c of classesIn(r.prelude)) early.add(c);
+  // windows/work.js, work-bench.js and work-iron/body.js are one window: work
+  const windowsOf = c => { const re = new RegExp('(?<![\\w-])' + c + '(?![\\w-])');
+    return new Set(js.filter(([, text]) => text.includes(c) && re.test(text)).map(([rel]) => (/^src\/shell\/windows\/([a-z]+)/.exec(rel) || [])[1]).filter(Boolean)); };
+  const out = [];
+  for (const rel of [...late].sort()) for (const r of read(rel)) if (!r.nested) for (const b of r.prelude.split(/,(?![^()]*\))/)) {
+    const c = (/^(?:\.hs-win\s+)?\.([\w-]+)$/.exec(b.trim()) || [])[1];
+    const wins = c && early.has(c) ? [...windowsOf(c)] : [];
+    if (wins.length > 1) out.push(rel + '  ' + b.trim() + '  (built by ' + wins.sort().join(', ') + ')');
+  }
+  return out;
+}
+
 function main() {
-  const rows = census();
+  const rows = census(), leaking = leaks();
   if (process.argv.includes('--report')) {
     console.log('dead class rules: ' + rows.length);
     for (const r of rows) console.log('  ' + r.file + ':' + r.line + '  ' + r.selector);
@@ -188,7 +221,13 @@ function main() {
     console.error('Delete the rule, or give the class a consumer.');
     return 1;
   }
-  console.log('PASS dead-css: every class rule across ' + sheets().length + ' stylesheets is named by shipped JS or HTML.');
+  if (leaking.length) {
+    console.error('FAIL dead-css: ' + leaking.length + ' rule(s) of a sheet that loads with its window restyle other windows once it is open.');
+    for (const l of leaking) console.error('  ' + l);
+    console.error('Give the element a class of its own window, or scope the rule to the window.');
+    return 1;
+  }
+  console.log('PASS dead-css: every class rule across ' + sheets().length + ' stylesheets is named by shipped JS or HTML, and no window\'s own sheet restyles another.');
   return 0;
 }
 
@@ -206,6 +245,13 @@ function selftest() {
   if (red === 0) { console.error('SELFTEST FAIL: planted dead rule did not turn the guard red.'); return 1; }
   if (census().length !== 0) { console.error('SELFTEST FAIL: guard stayed red after removing the probe.'); return 1; }
   console.log('SELFTEST PASS dead-css: planted rule -> RED (' + red + '), removed -> GREEN.');
+  // the rule v0.3.40 nearly shipped: the tool fitting's label, named like a row of the Inventory's slot list
+  const work = path.join(ROOT, 'src', 'styles', 'work.css'), was = fs.readFileSync(work, 'utf8');
+  if (leaks().length) { console.error('SELFTEST INCONCLUSIVE: a leaking rule stands already.'); return 1; }
+  let leaked = 0;
+  try { fs.writeFileSync(work, was + '\n.hs-win .hw-fit-name { display: none; }\n'); leaked = leaks().length; } finally { fs.writeFileSync(work, was); }
+  if (leaked !== 1) { console.error('SELFTEST FAIL: the planted leak read ' + leaked + ' rule(s), not 1.'); return 1; }
+  console.log('SELFTEST PASS dead-css: a leaking rule in work.css -> RED, removed -> GREEN.');
   return 0;
 }
 

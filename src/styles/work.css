@@ -168,7 +168,7 @@
 .hw-jobs-detail > .hw-work-row > .hw-job-tool.is-due { color: var(--ink); }
 /* the fitting its trade's tool takes: the picker with the fitting in its slot, what is left of it under them */
 .hw-job-fit:not([hidden]) { flex: 1 1 100%; min-width: 0; font-size: var(--t-small); line-height: 1.35; }
-.hw-fit-name { display: block; margin-bottom: 2px; color: var(--ink-2); }
+.hw-job-fit-name { display: block; margin-bottom: 2px; color: var(--ink-2); }
 .hw-fit-pick { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .hw-fit-pick > .hh-select { flex: 1 1 0; min-width: 0; min-height: 32px; }
 .hw-job-fit > small { display: block; margin: 2px 0 0 38px; font-size: var(--t-micro); color: var(--ink-2); }
@@ -203,7 +203,7 @@
   .hs-win .hw-job-fit:not([hidden]).is-owned, .hs-win .hw-job-fit > label { display: contents; }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-line-name { order: -2; }
   .hs-win .hw-jobs-detail > .hw-work-row:has(> .hw-job-fit.is-owned:not([hidden])) > .hw-line-name { flex-basis: 100%; }
-  .hs-win .hw-fit-name { display: none; }
+  .hs-win .hw-job-fit-name { display: none; }
   .hs-win .hw-fit-pick { order: -1; align-self: center; position: relative; flex: none; }
   .hs-win .hw-fit-ico { width: 40px; height: 40px; }
   .hs-win .hw-fit-pick > .hh-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }

@@ -43,6 +43,8 @@
 //   IT-23 a 1280x720 page (1920 x 1080 at Windows' 150%): in town and in a hunt the action bar meets neither the menu, the loot list, the Party nor the
 //         Analyzer, and a locked slot holds its padlock and its Level, or the weapon it needs, whole (hunting review H159); from 1279 to 955 the menu
 //         stands as one row over the bar with its three words, nothing of the HUD lies on another, and a board makes the menu wait (town review T158, T159)
+//   IT-29 a hunt under 1280 px with its whole plate: a notice lies on nothing, the menu's row over the bar included, the four cards stand whole from
+//         720 px of page height up, and a long hunting ground name stands clear of the gold (town review T166, T167)
 //   IT-22 Start Hunt with the ground's pictures still on their way: the town keeps its own screen and Hunts stays as the press left it, then the World, the
 //         strip and the hunt's panels turn in one frame; a ground that never loads hides the panels for 8 s at most (hunting review H105)
 //   IT-27 the action bar's last slot reads Ammo or Whetstone by the hero's weapon, with its picture, so does its window, and a Wand hero has none (owner 2026-12-23)
@@ -861,6 +863,34 @@ async function slimAt({ page }, where, fails, shot) {
   if (JSON.stringify(back) !== JSON.stringify(wide)) fails.push('IT-23 ' + where + ' the menu and the bar do not come back at 1280: ' + JSON.stringify([wide, back]));
 }
 
+/* IT-29 A HUNT UNDER 1280 px WITH ITS WHOLE PLATE AND NEWS: Depth, Risk, the time, Report and Leave Hunt (All 4) are 504 px wide, and the cards stand beside
+   it only short (at 1100x800 two of four were in view); the menu is a row over the bar, and a notice lay under it with its press (town review T166, T167) */
+const PLAYED = (e) => { LOOTED(e); NEWS(e); e.danger = { risk: 'steady', held: {}, playing: { hunt: e.hunt.hunt_id, from: 'steady', risk: 'steady', start: 0, step: 3 } }; };
+async function plateNewsRule({ fails, open, shot }) {
+  for (const load of [[1279, 720], [1024, 768]]) {
+    const o = await open({ viewport: { width: load[0], height: load[1] }, before: iron, shippedFonts: true, mutateEnv: PLAYED }), p = o.page;
+    if (!o.up || !(await wait(p, () => document.querySelectorAll('.hp-party .hp-m').length === 4 && !!document.querySelector('.hw-alert') && !!document.querySelector('.hi-dock') && !!document.querySelector('.ht-depth')?.textContent, null, 8000))) { fails.push('IT-29 no hunt with news and its Depth at ' + load); await o.ctx.close(); continue; }
+    await p.addStyleTag({ content: '.ht-tools { padding-right: 87px; }' });   // the time and "(All 4)": this page plays one hero
+    for (const [width, height] of load[0] === 1024 ? [load] : [load, [1100, 800], [955, 936], [955, 641]]) {
+      const at = 'IT-29 at ' + width + 'x' + height + ' ';
+      await p.setViewportSize({ width, height });
+      await p.waitForTimeout(1200);
+      await shot(p, 'news-' + width + 'x' + height);
+      const b = await boxes(p, { list: '.hs-widget.is-alerts:not(.is-under-dock) .hw-alert-list', more: '.hw-alerts-more', dock: '.hi-dock', zoom: '#panel-world .world-zoom', medal: '.hi-medal', bar: '.hi-bar', feed: '.hi-feed', party: '.hp-party', stats: '.hi-analyzer', plate: '.ht-bar' });
+      const on = ['dock', 'zoom', 'medal', 'bar', 'feed', 'party', 'stats', 'plate'].filter((k) => !b[k] || over(b.list, b[k]) || (b.more && over(b.more, b[k])));
+      if (!b.list || on.length) fails.push(at + (b.list ? 'the notices lie on ' + on.join() : 'no notice') + ': ' + JSON.stringify(b));
+      const cards = await p.evaluate(() => { const foot = Math.min(document.querySelector('.hi-feed').getBoundingClientRect().top, document.querySelector('.hp-members').parentElement.getBoundingClientRect().bottom + 1); return [...document.querySelectorAll('.hp-members > *')].filter((e) => e.getBoundingClientRect().bottom <= foot).length; });
+      if (height > 700 && cards !== 4) fails.push(at + cards + ' of the four cards in view');
+      /* a long name over the plate as wide as Polish has it stands clear of the gold */
+      const lies = width > 955 ? 0 : await p.evaluate(() => { const n = document.querySelector('.ht-name'), tools = document.querySelector('.ht-tools'), was = n.textContent; n.textContent = 'Gąszcz Meadowbrook'; tools.style.paddingRight = '207px';
+        const px = Math.round(document.querySelector('.ht-ground').getBoundingClientRect().right - document.querySelector('.hs-launchers').getBoundingClientRect().left); n.textContent = was; tools.style.paddingRight = ''; return px; });
+      if (lies > 0) fails.push(at + 'a long hunting ground name runs ' + lies + ' px under the gold');
+    }
+    if (o.errors.length) fails.push('IT-29 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
     if (k.runs('IT-1') || k.runs('IT-2')) await townRule(k);
@@ -888,6 +918,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-28')) await bleedRule(k);
     if (k.runs('IT-22')) await turnRule(k);
     if (k.runs('IT-23')) await smallRule(k);
+    if (k.runs('IT-29')) await plateNewsRule(k);
   });
 }
 
@@ -989,6 +1020,25 @@ async function narrowRule({ fails, open, shot }) {
       await wait(p, (i) => !document.querySelector('[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);
     }
   }
+  /* a friend's hero beside the player's four on half a screen: every time and every name of the player's stands whole, "11 h 59 min" in Polish is the long one (T168) */
+  await p.setViewportSize({ width: 955, height: 936 });
+  const five = await p.evaluate(async () => {
+    const host = document.querySelector('.char-strip'), lis = [...host.querySelectorAll('.char-tab-row')], own = lis.find((li) => li.querySelector('.it-face')), allies = lis.filter((li) => li.classList.contains('is-ally'));
+    const say = (li, name) => { const n = li.querySelector('.char-tab-name'), stam = li.querySelector('.it-stam > b'); n.textContent = name; n.classList.remove('is-long'); if (stam) stam.textContent = '11 h 59 min'; };
+    allies.slice(1).forEach((li) => li.remove());
+    say(allies[0], 'Nell');
+    say(own, 'Vera Holt');
+    for (const name of ['Ivo', 'Edda', 'Nell']) { const li = own.cloneNode(true); say(li, name); own.parentElement.append(li); }
+    document.querySelector('.hs-launchers').style.minWidth = '200px';   // Tasks and six digits of gold
+    host.style.width = host.offsetWidth - 1 + 'px';   // another size, so the row is fitted again
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+    window.__five = () => { host.style.width = document.querySelector('.hs-launchers').style.minWidth = ''; };
+    return host.className;
+  });
+  const cut = await p.evaluate(WORDS_AT, '.char-strip'), stand = await bar();
+  await shot(p, 'narrow-five');
+  if (cut.length || !stand.order) fails.push('IT-24 five heroes in the top bar on half a screen: ' + cut.join(' | ') + ' ' + JSON.stringify(stand) + ' ' + five);
+  await p.evaluate(() => window.__five());
   const out = await p.evaluate(async () => { const { BED, fieldPlan } = await import('/src/shell/windows/town-iron/field.js');
     return [441, 508, 640, 830].map((w) => { const f = fieldPlan(w, 720, 12, 8), n = 12 + f.lots; return [w, f.cols, Array.from({ length: n }, (_, i) => f.at(i)).filter(([x, y]) => x < 0 || x + BED.w > f.w || y + BED.h > f.h).length].join(':'); }).join(); });
   if (out !== '441:2:0,508:3:0,640:3:0,830:4:0') fails.push('IT-24 a field as wide, its beds a row and how many stand outside it: ' + out);
@@ -1002,7 +1052,7 @@ async function narrowRule({ fails, open, shot }) {
 
 const MUTANTS = [
   ['IT-25 the cards open short', 'src/shell/widgets/party-panel.js', '!!iron && r.anyHunting && ctx.doc', 'false && ctx.doc'],
-  ['IT-25 the open cards on a page too short for them', 'src/shell/widgets/party-panel.js', '>= CARDS_ROOM', '>= 0'],
+  ['IT-25 the open cards on a page too short for them', 'src/shell/widgets/party-panel.js', 'CARDS_ROOM = 800,', 'CARDS_ROOM = 0,'],
   ['IT-25 Remove on a card that opened by itself', 'src/styles/iron-hud.css', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { display: none; }', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { opacity: 1; }'],
   ['IT-26 the controls stand with nobody asking', 'src/styles/iron-hud.css', '.hp-manage:not(.is-open) > :not(.hp-msg) { display: none; }', '.hp-manage { display: block; }'],
   ['IT-26 the panel lies on the hunt\'s plate', 'src/shell/widgets/iron-party.js', '? p.bottom + EDGE - at.top : 0;', '? 0 : 0;'],
@@ -1034,6 +1084,10 @@ const MUTANTS = [
   ['IT-23 the menu\'s words leave on half a screen (T158)', 'src/styles/iron-hud.css', '.hi-dock-g .hs-launch-word { display: block; font', '.hi-dock-g .hs-launch-word { font'],
   ['IT-23 the players online stay under Stamina (T159)', 'src/data/hud-widgets.js', 'slim: 254', 'slim: 200'],
   ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],
+  ['IT-24 five heroes cut each other\'s time on half a screen (T168)', 'src/shell/widgets/iron-top.js', 'bare = small.over;', 'bare = false;'],
+  ['IT-29 a notice lies under the menu\'s row (T166)', 'src/shell/hud-room.js', "      way.push(...dockBars(worldHud.ownerDocument, rel));", '      '],
+  ['IT-29 a long name runs under the gold on half a screen (T167)', 'src/styles/iron-hud.css', '@container hud (max-width: 1060px)', '@container hud (max-width: 106px)'],
+  ['IT-29 the tall cards open beside a wide plate at 1100x800 (T167)', 'src/shell/widgets/party-panel.js', 'SLIM_CARDS_ROOM = 1000', 'SLIM_CARDS_ROOM = 800'],
   ['IT-23 a low half screen shows three of a party of four', 'src/shell/shell-hud.js', 'LOW_UNDER_PX = 740', 'LOW_UNDER_PX = 100'],
   ['IT-23 half a screen cuts Character to the room over the menu', 'src/shell/window-fit.js', ' || (slim && needed(w) > (dockCap(at, floor, gap) ?? Infinity))', ''],
   ['IT-23 the purse lies on the ground\'s name on half a screen', 'src/styles/iron-top.css', '  :root[data-ui="iron"]:not([data-hud-slim]) .app', '  :root[data-ui="iron"] .app'],

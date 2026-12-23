@@ -1,4 +1,4 @@
-/* ════ ATTACKS AND WHAT STOPS THEM ════ a creature's page in the approved Book, with one section added under its facts.
+/* ════ ATTACKS AND THEIR COUNTERS ════ a creature's page in the approved Book, with one section added under its facts.
    Names, effects, answers, Risks and kill numbers belong to the list "Boss and monster attacks to figure out" (2026-12-23, awaiting the owner).
    Simulated: wins on each Risk, kills. Live: one win a Risk for a boss, the kill count for the rest; an answer is the account's, kills are the hero's.
    Nothing else moves: Mastery, its four medals, their rewards and the Slayer title stay where they were approved. */
@@ -22,10 +22,10 @@ killsOf=(was=>id=>id==='rat_king'?[0,4,19,312][A.wins.size]:id==='cistern_spider
 const learned=(id,i)=>ATTACKS[id].kills?killsOf(id)>=ATTACKS[id].kills:A.wins.has(RISKS[i]);
 const shared=t=>`<div style="color:#b4ad9d;white-space:normal">${t} all heroes on the account.</div>`;
 function attackTip(id,i){const m=ATTACKS[id],[,,ab,wp,ic]=m.a[i];
- if(learned(id,i))return HK.tipHtml({icon:ABIL+ic+'.png',px:1,name:ab,sub:wp+' Ability'},HK.tr('Stops',m.a[i][0])+HK.rule+shared('Learned by'));
- return HK.tipHtml({name:'Not Yet Learned',sub:'Stops '+m.a[i][0]},(m.kills?HK.tr('Kills Required',fmt(m.kills))+HK.tr('Kills Remaining',fmt(m.kills-killsOf(id))):HK.tr('Boss',C[id].n)+HK.tr('Risk',RISKS[i])+HK.tr('Victories Required',1))+HK.rule+shared('Unlocks for'))}
+ if(learned(id,i))return HK.tipHtml({icon:ABIL+ic+'.png',px:1,name:ab,sub:wp+' Ability'},HK.tr('Counters',m.a[i][0])+HK.rule+shared('Learned by'));
+ return HK.tipHtml({name:'Not Yet Learned',sub:'Counters '+m.a[i][0]},(m.kills?HK.tr('Kills Required',fmt(m.kills))+HK.tr('Kills Remaining',fmt(m.kills-killsOf(id))):HK.tr('Boss',C[id].n)+HK.tr('Risk',RISKS[i])+HK.tr('Victories Required',1))+HK.rule+shared('Unlocks for'))}
 function attacks(id){const m=ATTACKS[id],n=m.a.filter((_,i)=>learned(id,i)).length,one=m.a.length===1,box=el('div','two atk'),k=killsOf(id);
- box.append(h2(one?'Attack':'Attacks'),h2('Stopped By',one?'':`<span class="ex">${n}</span>/${m.a.length} Learned`));
+ box.append(h2(one?'Attack':'Attacks'),h2('Countered By',one?'':`<span class="ex">${n}</span>/${m.a.length} Learned`));
  m.a.forEach(([name,does,ab,wp,ic],i)=>{const on=learned(id,i),last=i===m.a.length-1?' last':'',p=el('div','ip no'),q=el('div','an'+(on?'':' un')+last);
   if(on){const g=el('img');g.src=ABIL+ic+'.png';g.alt='';p.append(g)}else p.append(el('span','q','?'));
   q.append(p,el('div',null,on?`<b>${ab}</b><small>${wp}</small>`:m.kills?`<div class="kn"><b>Not Yet Learned</b><span><span class="ex">${fmt(k)}</span> / ${fmt(m.kills)} Kills</span></div><div class="kb"><i style="width:${Math.min(100,k/m.kills*100)}%"></i></div>`:`<b>Not Yet Learned</b><small>Requires Victory on ${RISKS[i]}</small>`));
@@ -51,7 +51,7 @@ $('bar').innerHTML=`<span>Page</span><div class="a" data-a="page"><button data-v
  <span>Monster Kills</span><div class="a" data-a="kills"><button data-v="0">0</button><button data-v="140">140</button><button data-v="200">200</button><button data-v="21340">21,340</button></div>
  <span>Size</span><div data-g="size"><button data-v="fit">Fit</button><button data-v="1366x768">1366 × 768</button><button data-v="1920x1080">1920 × 1080</button></div>`;
 $('revT').textContent='Notes';
-$('src').innerHTML='<b>Prototype only.</b> The attacks, what stops them and how each is learned are proposed. Wins, kills and finds are examples. Combat numbers, drops and chances are the game\u2019s.';
+$('src').innerHTML='<b>Prototype only.</b> The attacks, their counters and how each is learned are proposed. Wins, kills and finds are examples. Combat numbers, drops and chances are the game\u2019s.';
 $('bar').addEventListener('click',e=>{const b=e.target.closest('button'),g=b&&b.parentNode.dataset.a;if(!g)return;e.stopPropagation();const v=b.dataset.v;
  if(g==='page'){goTo('bestiary',v);return}if(g==='wins')A.wins.has(v)?A.wins.delete(v):A.wins.add(v);else A.kills=+v;const want=g==='wins'?'rat_king':'cistern_spider';
  if(V.sec!=='bestiary'||(g==='kills'?V.pick.bestiary!==want:!ATTACKS[V.pick.bestiary]||ATTACKS[V.pick.bestiary].kills))goTo('bestiary',want);else{render();rev()}},true);

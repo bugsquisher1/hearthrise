@@ -1,4 +1,4 @@
-/* The Attacks section of a creature's page: what it does on the left, what stops it on the right. Colors are the Book prototype's own inks. */
+/* The Attacks section of a creature's page: what it does on the left, what counters it on the right. Colors are the Book prototype's own inks. */
 .atk{margin-top:12px;row-gap:0}.short .atk{margin-top:7px}
 .atk .h2{margin-top:0}
 .ak,.an{min-height:48px;align-self:stretch;border-bottom:1px solid rgba(142,118,81,.45)}

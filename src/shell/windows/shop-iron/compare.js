@@ -10,7 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/stall.js';
 import { ITEMS } from '../../../data/items.js';
-import { HUNT_ROLES } from '../../../data/hunt-roles.js';
+import { roleName } from '../../role-name.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 import { equipmentOf, nameOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
@@ -24,7 +24,6 @@ import { itemName } from '../../widgets/bits.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 
-const roleWord = (r) => (HUNT_ROLES[r] ? HUNT_ROLES[r].label : '');
 export const slotWord = (slot) => (EQUIP_SLOT_META[slot] && EQUIP_SLOT_META[slot].label) || slot || '';
 const bare = (s) => String(s).replace(/\.$/, '');
 
@@ -58,7 +57,7 @@ export function fitOf(cs, id) {
   if (need) return Object.assign(base, { verdict: 'no', why: bare(need) });
   const ops = slot ? equipOps(slot, id, eq) : {}, off = handsDropped(slot, ops, eq);
   const from = roleOfSet(eq), to = roleOfSet(Object.assign({}, eq, ops));
-  if (from && to && from !== to) return Object.assign(base, { verdict: 'role', why: t('stall.why_role', { from: roleWord(from), to: roleWord(to) }) });
+  if (from && to && from !== to) return Object.assign(base, { verdict: 'role', why: t('stall.why_role', { from: roleName(from), to: roleName(to) }) });
   if (off) return Object.assign(base, { verdict: 'role', why: t('stall.why_drop', { item: itemName(off) }) });
   if (!diffs.length) return Object.assign(base, { verdict: 'same' });
   /* better at every number and still no upgrade: it plays another way (upgrade-pick.js: another family, another grip, another weight), so that is said, never a trade */

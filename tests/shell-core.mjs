@@ -1058,6 +1058,7 @@ async function runTests(mods) {
         hunt: { session_id: session, hunt_id: 'meadowbrook_thicket', ended: !!ended, session: ended ? { end_reason: 'stamina' } : {}, hero: {}, pose: { units: [] } },
         hunt_analyzer: { hero: { kills: 644, coins: 1956, waste: 400 } } })[k] });
     const back = AR.awayRecapOf(env(T0 + H2));
+    ok(back && /^Brannoc: Meadowbrook Thicket, 2h, \+[\d,]+ XP(, \+[\d,]+ gp)?$/.test(back.brief), 'the same absence as one chat line (the new interface): ' + (back && back.brief));
     ok(back && back.kind === 'away' && /^Away 2 h 0 min · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
       && /Level 5 to 10/.test(back.text) && /\+842 gold/.test(back.text) && !/1,142 gold|99,185|98,185/.test(back.text) && /544 kills/.test(back.text) && /· Still hunting$/.test(back.text),
       'the return line: ' + JSON.stringify(back));
@@ -2450,7 +2451,7 @@ const MUTANTS = [
   { test: 'W4', file: WM_FILE, from: "if (open[open.length - 1] !== id) { open.splice(open.indexOf(id), 1); open.push(id); emit(); }", to: '' },
   { test: 'W5', file: WM_FILE, from: 'if (isPhone() && !isModal(id)) for (const other of open.slice()) drop(other);', to: '' },
   { test: 'W10b', file: WM_FILE, from: 'const isModal = (id) => rows.get(id).modal === true ||', to: 'const isModal = (id) => false ||' },
-  { test: 'W10b', file: WM_FILE, from: 'y: Math.round(Math.max(0, Math.min(w.height - tall, f.y)))', to: 'y: Math.round(f.y)' },
+  { test: 'W10b', file: WM_FILE, from: 'y: Math.round(Math.max(topEdge(boxed()), Math.min(w.height - tall, f.y)))', to: 'y: Math.round(f.y)' },
   { test: 'W13', file: WM_FILE, from: "else Object.assign(e, { docked: true, right: slot.has(id) ? slot.get(id) : DOCK_EDGE,", to: "else Object.assign(e, { docked: true, right: DOCK_EDGE + open.slice(i + 1).filter((d) => !floating.has(d)).reduce((s, d) => s + width(d) + DOCK_GAP, 0)," },
   { test: 'W15', file: WM_FILE, from: "      } else if (!was && isHome(id)) floating.set(id, { home: true });\n", to: '      }\n' },
   { test: 'W15', file: WM_FILE, from: "    if (keepBottom && f && !f.home) f.y = Math.max(0, f.y - (now.h - before.h));", to: '' },
@@ -2525,7 +2526,7 @@ const MUTANTS = [
   { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0); };', to: '(!h || h.ended); };' },
   { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'x.hunting && !home(p.id, x.seat)', to: 'x.hunting' },
   /* QA pass 11 (lane/qa12-away): the loss, the absence's own find, one span */
-  { test: 'R3', file: 'src/shell/away-recap.js', from: 'xp: lv.xp - was.xp,', to: 'xp: Math.max(0, lv.xp - was.xp),' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'lvTo: lv.level, xp: lv.xp - was.xp,', to: 'lvTo: lv.level, xp: Math.max(0, lv.xp - was.xp),' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (lv.xp !== was.xp) parts.push(', to: '  if (lv.xp > was.xp) parts.push(' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'lv.level !== from) parts.push(', to: 'lv.level > from) parts.push(' },
   { test: 'R3', file: 'src/shell/windows/away.js', from: "figs: [f.xp ? { key: 'xp', label: t('summary.fig_xp'),", to: "figs: [f.xp > 0 ? { key: 'xp', label: t('summary.fig_xp')," },

@@ -122,7 +122,7 @@ const MUTANTS = [
   ['QV-CARRY the return card says no rooms', 'src/shell/windows/away.js', "? roomsCleared(catacombOf(cs), { id: a.session, hunt: f.hunt }) : '';", "? '' : '';"],
   ['QV-CARRY the room calls the hero', 'src/data/refusal-words.js', "call_only: 'That\\'s a boss room.", "call_only: 'Call him out, boss room."],
   ['QV-SYSTEM a late line stands last', 'src/social/chat-store.js', 'while (at && list[at - 1].at > l.at) at--;', ''],
-  ['QV-SYSTEM an alert stands at this browser\'s clock', 'src/social/chat-store.js', "a.text, this._serverNow()), true)", "a.text, this._now()), true)"],
+  ['QV-SYSTEM an alert stands at this browser\'s clock', 'src/social/chat-store.js', "a.text, this._serverNow())", "a.text, this._now())"],
   ['QV-PARTY Leave stays on mid-hunt', 'src/shell/widgets/party-panel.js', 'm.seat === r.selfSeat && m.hunting', 'false'],
   ['QV-PARTY Disband stays on mid-hunt', 'src/shell/widgets/party-panel.js', "r.anyHunting ? refusalWords('party_hunting') : ''", "''"],
   ['QV-PARTY a member reads Remove', 'src/shell/menu-providers.js', 'if (!p || !p.isLeader || ', 'if (!p || '],

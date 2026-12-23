@@ -26,6 +26,7 @@ import { JEWEL_PERKS, perkWords } from '../../data/jewelry.js';
 import { imbueOfItem, imbueEffect } from '../imbue-words.js';
 import { imbueBandOf } from '../../data/imbue-rules.js';
 import { demandWords } from '../market-demand.js';
+import { uiIron } from '../../render/ui-skin.js';
 
 const GAP = 10;
 
@@ -47,8 +48,11 @@ export function tipHtml(id, o) {
   /* (lane/cloud-signatures-drop) a Signature piece is named for its Signature, never its base (the found line names it so) */
   let h = '<b class="hw-tip-name' + (std ? ' is-' + std : '') + '">' + esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : itemName(id)) + '</b>'
     + '<span class="hw-tip-kind">' + esc(kindWords(id, opt.piece)) + '</span>';
-  const fl = flavourOf(id);
-  if (fl) h += '<i class="hw-tip-flavour">' + esc(fl) + '</i>';
+  /* THE NEW INTERFACE (?ui=iron) says what Item Details says (inventory/iron-item.js): a piece's numbers and no story or slot line under them,
+     a stack's one line as a sentence, and Loot Rule for the loot plan (hunting review 2026-12-22, H08) */
+  const iron = typeof document !== 'undefined' && uiIron(document), worn = iron && !!ITEMS[id] && !!ITEMS[id].slot && ITEMS[id].slot !== 'ammo';
+  const fl = worn ? '' : flavourOf(id);
+  if (fl) h += '<i class="hw-tip-flavour">' + esc(iron && !/[.!?]$/.test(fl) ? fl + '.' : fl) + '</i>';
   /* a Signature is its one fixed rule: the tooltip names it under the kind line (visual read 2026-11-26: it named none) */
   const rule = signatureRuleOf(id, opt.piece);
   if (rule) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.sig_rule')) + '</small>' + esc(rule) + '</p>';
@@ -108,7 +112,7 @@ export function tipHtml(id, o) {
   const sigFrom = std === 'signature' ? signatureSourceOf(opt.piece) : '';
   const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);
   if (src.length) h += '<p class="hw-tip-line"><small>' + t('panes.comes_from') + '</small>' + esc(src.join('. ')) + '</p>';
-  h += '<p class="hw-tip-line"><small>' + t('panes.used_for') + '</small>' + esc(usesOf(id).join('. ')) + '</p>';
+  if (!worn) h += '<p class="hw-tip-line"><small>' + t('panes.used_for') + '</small>' + esc(usesOf(id).join('. ')) + '</p>';
   /* The server's bid, for what the bag holds. No bid: the row says who won't buy it; the shop bids only on bag stacks, so an
      item the bag doesn't hold (a Buy row) just has no value line. A Trait piece is priced as ITSELF: the server's `sell`, what
      hr_piece_sell pays and the doll's Sell press sends, never the bid on a plain stack of its base (QA pass 18 P2-6: a Rare's card
@@ -126,7 +130,7 @@ export function tipHtml(id, o) {
   if (sale) h += '<p class="hw-tip-line"><small>' + t('panes.market') + '</small>' + esc(sale) + '</p>';
   for (const [k, v] of opt.rows || []) h += '<p class="hw-tip-line is-row"><small>' + esc(k) + '</small>' + esc(v) + '</p>';
   if (opt.locked) h += '<p class="hw-tip-line is-row"><small>' + t('panes.locked') + '</small>' + t('panes.bulk_sales_never_take_it') + '</p>';
-  if (opt.rule) h += '<p class="hw-tip-line is-row"><small>' + (opt.rule === 'ignore' ? t('panes.on_pickup') : t('panes.loot_plan')) + '</small>' + esc(planWords(opt.rule)) + '</p>';
+  if (opt.rule) h += '<p class="hw-tip-line is-row"><small>' + (opt.rule === 'ignore' ? t('panes.on_pickup') : t(iron ? 'bag.iv_rule' : 'panes.loot_plan')) + '</small>' + esc(planWords(opt.rule)) + '</p>';
   return h;
 }
 

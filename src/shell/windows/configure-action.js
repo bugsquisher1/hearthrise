@@ -25,6 +25,7 @@
 // every control stays off until the server has answered, and a refusal
 // keeps the draft and outlines its condition. On a phone (922×423) it is a full sheet.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ironhud.js';
 import { drawnHud } from '../widgets/iron-door.js';
 import { METRICS, MAX_CONDITIONS, VALUE_IDS } from '../../data/condition-metrics.js';
 import { huntOf, partyOf } from '../../session/hunt-sections.js';

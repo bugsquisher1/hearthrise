@@ -98,9 +98,12 @@ export function patchParts(el, parts) {
   el.innerHTML = html;
 }
 
+/* under the new interface a creature's page is the Book's own (windows/book-iron/): the Bestiary, on that creature */
+const inBook = (g) => (g && g.win === 'monster' && uiIron(globalThis.document) ? { win: 'wiki', tab: 'bestiary', find: g.tab } : g);
+
 /** Follow a pressed link: the window opens on its tab and is asked for its row. False when `el` is not a link. */
 export function followGoto(ctx, el) {
-  const g = el && el.getAttribute ? parseGoto(el.getAttribute(ATTR)) : null;
+  const g = inBook(el && el.getAttribute ? parseGoto(el.getAttribute(ATTR)) : null);
   if (!g || el.disabled || !ctx || !ctx.wm || typeof ctx.wm.goTo !== 'function' || !ctx.wm.goTo(g.win, g)) return false;
   if (typeof ctx.refresh === 'function') ctx.refresh(g.win);
   return true;

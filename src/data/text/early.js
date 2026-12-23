@@ -131,6 +131,7 @@ export const EARLY_TEXT = Object.freeze({
   wb_leave_ask: 'Leave the hunt and return to town?',
   wb_leaving: 'Leaving the hunt…',
   wb_town: 'Return to Town',
+  hunt_supplies: 'Hunt Supplies',
 
   /* THE HUNT REPORT'S WAY ON (windows/report-next.js): the recommended ground, the recruits, the tasks a hunt paid */
   nx_first: 'First Hunt Complete',

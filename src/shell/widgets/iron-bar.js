@@ -22,7 +22,6 @@ import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
-import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { ABILITY_LANES } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
@@ -35,6 +34,7 @@ import { riskOn } from '../../session/danger-sections.js';
 import { switchOn } from '../../session/player-switch.js';
 import { vitalsNow, stockNow } from '../hud-predict.js';
 import { foldOpen, setFold } from '../hud-folds.js';
+import { roleName } from '../role-name.js';
 import { slotWhy } from '../slot-waits.js';
 import { castOf } from '../cast-facts.js';
 import { serverBar, sendBar, answerWithin } from '../bar-draft.js';
@@ -52,7 +52,7 @@ import { emptyTipHtml, unmetOf } from './iron-waits.js';
 import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, WINDOW_KINDS, foodTipHtml } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
-import { openLayer, closeLayer, layerOpen, standOver, standClear, showIronTip, hideIronTip, patchIronTip } from './iron-layers.js';
+import { openLayer, closeLayer, layerOpen, standOver, standClear, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
@@ -262,7 +262,7 @@ function tipOfMedal(el) {
     + at('ironhud.food_used', 'hud.hp', l.food) + at('ironhud.drink_used', 'hud.mana', l.drink) + at('ironhud.falls_back', 'hud.hp', l.fall);
   const foot = (v.xpPct === null || v.xpPct === undefined ? '' : IK.row(t('ironhud.xp_label'), Math.floor(v.xpPct * 100) + '%'))
     + (a && a.nextLevelMs !== null ? IK.row(t('ironhud.next_level'), shortTime(a.nextLevelMs)) : '');
-  return IK.tip({ name: nameOf(cs) || t('hud.level'), sub: (v.level === null ? '' : t('hud.level') + ' ' + v.level) + (HUNT_ROLES[n.role] ? ' ' + HUNT_ROLES[n.role].label : '') }, body, foot);
+  return IK.tip({ name: nameOf(cs) || t('hud.level'), sub: (v.level === null ? '' : t('hud.level') + ' ' + v.level) + (roleName(n.role) ? ' ' + roleName(n.role) : '') }, body, foot);
 }
 
 /* A food, drink or ammunition in the open window: a rule's row, one on offer, or one that fits the Equipment slot. */
@@ -368,10 +368,12 @@ function openSupplies(ctx, el, hit, repaint) {
   if (!equip) startDraft(cs);
   closePop(el);
   SAYS.set(el, '');
+  const place = () => { if (typeof ctx.place === 'function') ctx.place(); };   // a tip that stands where the window opens waits for it (hud-room.js dockTownCoach)
   /* the bar's own sockets keep it open: a press on another kind is still a press in Supplies */
-  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { closePop(el); dropDraft(cs); }, mayClose: () => { const ok = mayClose(cs); if (!ok) repaint(); return ok; } });
+  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { closePop(el); dropDraft(cs); place(); }, mayClose: () => { const ok = mayClose(cs); if (!ok) repaint(); return ok; } });
   repaint();
   standClear(el, win, hit);
+  place();
   win.querySelector('.ik-cell').focus({ preventScroll: true });
 }
 
@@ -416,7 +418,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   switch (ev.type) {
     case 'mouseover': case 'focusin': {
       const build = NOW.has(el) && !(ev.type === 'focusin' && !ev.target.matches(':focus-visible')) ? tipFor(el, action, hit) : null;
-      if (build && (!closedOver(el) || hit.closest('.hi-pop.is-add'))) showIronTip(el, hit, build);
+      if (build && (!closedOver(el) || hit.closest('.hi-pop.is-add'))) onHover(ev, hit, () => showIronTip(el, hit, build));
       return true;
     }
     case 'mouseout': case 'focusout': if (!hit.contains(ev.relatedTarget)) hideIronTip(el); return true;

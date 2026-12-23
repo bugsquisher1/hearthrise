@@ -133,3 +133,7 @@ export function chance(f) {
 
 /** A length of time as the new HUD writes it: 9h 42m, 42m (hoursWords, each number beside its unit). */
 export const shortTime = (ms) => hoursWords(ms).replace(/(\d)\s(?=[^\d\s])/g, '$1');
+/** ...a running one's: 48s before its first minute, '' with none. */
+export const lengthWords = (ms) => (!ok(ms) ? '' : ms < 60000 ? Math.max(0, Math.floor(ms / 1000)) + 's' : shortTime(ms));
+/** ...one still to come: never "0m" (an estimate, run out before the save that brings what it counts to). */
+export const leftWords = (ms) => (ok(ms) && ms < 60000 ? '<1m' : shortTime(ms));

@@ -36,9 +36,10 @@ export function cueLine(id, d, heroes) {
   return null;
 }
 
-/** @param {string} id @param {{result?: any}} entry @returns {string|null} */
-export function askLine(id, entry) {
+/** @param {string} id @param {{verb?: string, result?: any}} entry @param {boolean} [iron]  ?ui=iron: a Blessing is named (the purchase answers no price) @returns {string|null} */
+export function askLine(id, entry, iron) {
   const paid = entry.result && entry.result.paid, known = Number.isSafeInteger(paid);
+  if (iron && entry.verb === 'blessing_buy') return t('town.blessed');
   if (id === 'buy') return known ? t('town.paid', { math: gold(Math.abs(paid)) }) : t('town.bought');
   if (id === 'sell') return known ? t('town.the_shop_paid', { paid: gold(paid) }) : t('town.sold');
   return null;

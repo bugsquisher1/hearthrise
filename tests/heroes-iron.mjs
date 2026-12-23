@@ -8,8 +8,9 @@
 //   ... --shots DIR                            the window at each size, for the visual gate
 //
 //   HI-1  one row a hero (name, Level, what it is doing), and every row stands whole in view at 1366×768 and 1920×1080, in town and in a
-//         hunt, with nothing to scroll and the action bar uncovered
-//   HI-2  a press on a row opens that hero's page and changes nothing else: no ask is sent and the game keeps the hero on screen; View shows it
+//         hunt, with nothing to scroll; in a hunt the action bar stays uncovered
+//   HI-2  a press on a row opens that hero's page and changes nothing else: no ask is sent and the game keeps the hero on screen; View Hero shows it
+//         and keeps its words on every row, lit for the hero on screen
 //   HI-3  Rename: a row's press opens the tab for that hero; the price is the server's; one ask, for that hero, at that price, after Yes
 //   HI-4  Alerts: the settings are the picked hero's own
 //   HI-5  the switch off: the live window as it was, and the new stylesheet never asked for
@@ -42,7 +43,7 @@ const LOOK = (w) => {
   const v = list.getBoundingClientRect(), bar = document.querySelector('.hb-bar'), win = root.closest('.hs-win').getBoundingClientRect();
   const li = Array.from(root.querySelectorAll('.hz-list > .hz-row'));
   const q = (s) => { const e = root.querySelector(s); return e ? e.textContent.trim() : null; };
-  return { rows: li.map((r) => ({ name: r.querySelector('.hz-name').textContent, level: r.querySelector('.hz-lv').textContent, doing: r.querySelector('.hz-doing').textContent, on: r.classList.contains('is-sel') })),
+  return { rows: li.map((r) => ({ name: r.querySelector('.hz-name').textContent, level: r.querySelector('.hz-lv').textContent, doing: r.querySelector('.hz-doing').textContent, on: r.classList.contains('is-sel'), view: r.querySelector('.hw-char-show').textContent.trim(), lit: r.querySelector('.hw-char-show').getAttribute('aria-pressed') === 'true' })),
     whole: li.filter((r) => { const b = r.getBoundingClientRect(); return b.height > 40 && b.top >= v.top - 1 && b.bottom <= v.bottom + 1; }).length,
     scrolls: list.scrollHeight > list.clientHeight + 1, win: Math.round(win.bottom), bar: bar && Math.round(bar.getBoundingClientRect().top), overBar: !!bar && win.bottom > bar.getBoundingClientRect().top + 1,
     tab: Array.from(root.querySelectorAll('[data-hs-act="hero-tab"]')).filter((b) => b.getAttribute('aria-selected') === 'true').map((b) => b.getAttribute('data-tab')).join(),
@@ -77,7 +78,7 @@ async function checks(overrides, shots, opts) {
           else {
             if (r.rows.some((x) => !x.name || !/^\d+$/.test(x.level) || !x.doing)) fails.push('HI-1 a row does not say its name, Level and activity' + at + ' ' + JSON.stringify(r.rows));
             if (r.whole !== 4 || r.scrolls) fails.push('HI-1 only ' + r.whole + ' of 4 heroes stand whole in view' + at);
-            if (r.overBar) fails.push('HI-1 the window lies over the action bar' + at);
+            if (r.overBar && !town) fails.push('HI-1 the window lies over the action bar' + at);
             if (!town) {   // a rename waits for the hunt's end: the tab says so, whole, with nothing to press
               await page.click(W + '[data-hs-act="hero-tab"][data-tab="rename"]');
               await page.waitForTimeout(250);
@@ -102,6 +103,7 @@ async function checks(overrides, shots, opts) {
           const r = await page.evaluate(LOOK, W), now = await page.evaluate(shown), moved = s.calls.slice(asks).filter((c) => !/^hr_(load|boot|account|put_client|town_here)|_(poll|view|quotes?)$|^hr-accrue$/.test(c.name)).map((c) => c.name);
           if (!r) { fails.push('HI-2 a press on a row closed the window'); await ctx.close(); return; }
           if (r.rows.map((x) => +x.on).join('') !== '0010' || r.tab !== 'hero' || r.panes !== 'hero') fails.push('HI-2 a press on the third row opened ' + JSON.stringify([r.rows.map((x) => x.on), r.tab, r.panes]));
+          if (r.rows.some((x) => x.view !== 'View Hero') || r.rows.map((x) => +x.lit).join('') !== '1000') fails.push('HI-2 View Hero is not one button, lit for the hero on screen: ' + JSON.stringify(r.rows.map((x) => [x.view, x.lit])));
           if (now !== before || moved.length) fails.push('HI-2 picking a row changed the game: hero ' + before + ' to ' + now + ', asks ' + JSON.stringify(moved));
           await row(2).locator('.hw-char-show').click();
           if (!(await wait(page, () => { const b = document.querySelector('.char-tab.is-shown'); return !!b && b.getAttribute('data-slot') === '2'; }, null, 4000))) fails.push('HI-2 View does not put the hero on screen');
@@ -159,6 +161,7 @@ const MUTANTS = [
   ['HI-1 the rows keep their full height in a hunt', 'src/shell/windows/characters-iron.js', "cls(root, 'is-hunting', !!hunt && !hunt.ended);", "cls(root, 'is-hunting', false);"],
   ['HI-1 a short screen keeps the tall rows', 'src/styles/heroes.css', 'gap: calc(1 * var(--m-ap)); margin: calc(-2 * var(--m-ap)) 0; }', '}'],
   ['HI-2 a press on a row shows the hero in the game', 'src/shell/windows/characters.js', "if (action === 'hero-pick') sc.pick = Number(el.getAttribute('data-slot'));", "if (action === 'hero-pick') { sc.pick = Number(el.getAttribute('data-slot')); ctx.goTo(sc.pick, null); }"],
+  ['HI-2 the hero on screen is not marked', 'src/shell/windows/characters-iron.js', "attr(show, 'aria-pressed', viewed ? 'true' : 'false');", "attr(show, 'aria-pressed', 'false');"],
   ['HI-3 a row\'s Rename stays on the hero in view', 'src/shell/windows/characters.js', "    sc.pick = sc.slot; sc.tab = 'rename';", "    sc.pick = ctx.character.slot; sc.tab = 'rename';"],
   ['HI-4 the alert settings write to the hero on screen', 'src/shell/windows/characters.js', '(iron && ctx.peers().find((cs) => cs.slot === scratchOf(ctx.character).pick)) || ctx.character', 'ctx.character'],
   ['HI-5 the new window is drawn for everyone', 'src/shell/windows/characters.js', 'if (uiIron(ctx.doc)) return heroesIronHtml(', 'if (true) return heroesIronHtml('],

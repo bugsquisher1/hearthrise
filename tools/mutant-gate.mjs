@@ -9,6 +9,10 @@
 // for the guards its diff touches, and the full sweep runs nightly (smoke.yml's
 // `schedule:`), where a red blocks the next release.
 //
+// SINCE 2026-12-23 (Tyler, "Yes, the whole list") THE SWITCH IS protected-only: every run but the full sweep proves only an edited
+// (or last night's red) test that guards items, gold, XP, saves, accounts or security. tools/lib/night-proofs.mjs states that rule
+// and holds its two lists. What follows down to NIGHTLY ONLY is how the values before it choose, and how any value reads a diff.
+//
 // THE GATE. Every proof command in smoke.yml is written
 //     node tools/mutant-gate.mjs node tests/x.mjs --mutate
 // and this decides, per command:
@@ -72,7 +76,13 @@
 //   plain-only      the same, but no proof at all for the guard side either: a release runs its plain suites (and the jobs the
 //                   sweep left red, in full); every proof the diff alone would pick waits for the nightly. One value away.
 //   anything else   every guard the diff touches; a stale or unreadable nightly puts every job in full (before).
-// Neither value touches STEPS MOVED above: its full sweep and its re-proved steps are the same under both.
+//   protected-only  what smoke.yml sets. Every push, pull request and rehearsal, main's push included (nothing but the nightly and a sweep
+//                   asked for by hand is a full one): a proof runs when its test is PROTECTED and was itself edited since the job's
+//                   base, or the last sweep went red on it (its step, not its job). It also holds back the plain runs of NIGHT_RUNS.
+//                   An unreadable diff runs every protected proof. STEPS MOVED starts no full sweep here; `lost` is still red.
+//                   --nightly-gate is red when no sweep that judged nine jobs in ten has finished on main for 72 h; it no longer has to
+//                   have seen the release's base, so a release can leave the day it is built.
+// The two older values leave STEPS MOVED above as it is: its full sweep and its re-proved steps are the same under both.
 // Plain runs always run either way. A dispatch with rehearse_range=full is the full sweep and needs no nightly.
 // A LANE proves the same and no more (Tyler 2026-11-21): tools/guards-for.local.mjs --run runs the proofs releaseScope keeps of
 // its own diff (preflight --proofs --as-release reads the switch from this file's text), and --remote dispatches a rehearsal of
@@ -98,8 +108,8 @@
 //   node tools/mutant-gate.mjs --explain [--base REF | --range A..B | --files a,b] [--nightly-only] [--all]
 //                                     which registered proofs a diff would run (as a push measured from its start: the
 //                                     steps it moved re-proved, or the full sweep and why)
-//   node tools/mutant-gate.mjs --nightly-gate   nightly-only: red when the last sweep does not cover this push's base, and
-//                                     (any value) when a push loses a step
+//   node tools/mutant-gate.mjs --nightly-gate   protected-only: red when no sweep has finished for 72 h; nightly-only: red when the
+//                                     last sweep does not cover this push's base; any value: red when a push loses a step
 //   node tools/mutant-gate.mjs --selftest   the selection, the modes and the CLI,
 //                                     each proved by a planted mutant
 //   node tools/mutant-gate.mjs --rules-from <run log> tests/<guard>.mjs   refresh that guard's tests/<guard>.mutant-rules.json, and
@@ -118,13 +128,14 @@ import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  PROOF_FLAG, GATE_PREFIX, unwrapGate, guardFileOf, touchedBy, guardSources, committedDiff, cacheBusterOnly, changedLines,
+  PROOF_FLAG, GATE_PREFIX, isGated, unwrapGate, guardFileOf, touchedBy, guardSources, committedDiff, cacheBusterOnly, changedLines,
 } from './lib/guard-deps.mjs';
 import { scopedProofs, committedTexts, anchorLinesIn } from './guard-anchors.mjs';
 import { scopeMutants, splitMutants, parseMutants, classifyRuleEdit } from './lib/mutant-scope.mjs';
 import { fixtureSide, readHarness, harnessPicks, isFixture } from './lib/harness-deps.mjs';
-import { readHistory, readNightly, historyPolicy, lastGreenRun, lastFullGreen, previousRelease, PREVIOUS_RULES, BRANCH_RULES, sweepCovers, githubReader, STALE_MS, WORKFLOW as WORKFLOW_PATH } from './lib/ci-history.mjs';
+import { readHistory, readNightly, readProved, historyPolicy, lastGreenRun, lastFullGreen, previousRelease, PREVIOUS_RULES, BRANCH_RULES, sweepCovers, githubReader, STALE_MS, WORKFLOW as WORKFLOW_PATH } from './lib/ci-history.mjs';
 import { pushVerdict, mergeVerdicts, reproveOf, registeredIn, runKey, sweptRed, workflowShape, lostSteps, SELF } from './lib/workflow-delta.mjs';
+import { editedGuards, nightDecide, redRuns, sweepFresh, sweepJudged } from './lib/night-proofs.mjs';
 import { parseWorkflow, flatSteps } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 
@@ -151,9 +162,8 @@ export function decideMode(env) {
      sweep (v0.2.101-103 were dispatched and ran as full sweeps, 76-78 min each against 35-53 for a push), but NOT the gate its
      push would have had: no earlier green is its base (greenBase), so it proves the release's whole diff from its merge base
      with main, and on a branch that lists 50 runs or more (next) it is the full sweep. `-f rehearse_range=full` asks for it. */
-  const shipRef = /^release\//.test(env.GITHUB_REF_NAME || '') || env.GITHUB_REF_NAME === 'next';
   if (ev === 'workflow_dispatch' && env.HR_MUTANT_GATE_RANGE === 'full') return { full: true, why: 'the dispatch asked for the full sweep' };
-  if (ev === 'workflow_dispatch' && shipRef && !env.HR_MUTANT_GATE_RANGE) return { full: false, event: ev, asPush: true };
+  if (ev === 'workflow_dispatch' && shipsFrom(env) && !env.HR_MUTANT_GATE_RANGE) return { full: false, event: ev, asPush: true };
   if (ev === 'workflow_dispatch' && env.HR_MUTANT_GATE_RANGE && env.GITHUB_REF_NAME !== 'main') return { full: false, event: ev, rehearsal: true };
   return { full: true, why: `the ${ev || 'unknown'} event is the full sweep` };
 }
@@ -161,7 +171,7 @@ export function decideMode(env) {
 /* NIGHTLY ONLY: the guard's own side, the only part of a diff a release or next push proves under it. */
 export const GUARD_SIDE = /^(tests|tools|\.github)\//;
 /** HR_RELEASE_PROOFS's values -> how much of a diff a release proves; any other value: all of it. */
-export const RELEASE_PROOFS = Object.freeze({ 'nightly-only': 'guard-side', 'plain-only': 'plain' });
+export const RELEASE_PROOFS = Object.freeze({ 'protected-only': 'protected', 'nightly-only': 'guard-side', 'plain-only': 'plain' });
 /**
  * What a release proves of `changed` under `how` (nightlyOnly's answer, or RELEASE_PROOFS[value]): { changed, deferred }, the
  * files the selection reads and how many the nightly sweep proves instead. The one rule: this gate's plan and a lane's local
@@ -170,7 +180,7 @@ export const RELEASE_PROOFS = Object.freeze({ 'nightly-only': 'guard-side', 'pla
 export function releaseScope(changed, how) {
   if (!how) return { changed: [...changed], deferred: 0 };
   const own = changed.filter((p) => GUARD_SIDE.test(p));
-  return { changed: how === 'guard-side' ? own : [], deferred: changed.length - own.length };
+  return { changed: how === 'plain' ? [] : own, deferred: changed.length - own.length };
 }
 /** The HR_RELEASE_PROOFS value smoke.yml's top-level `env:` sets, or null: a local tool reads the switch CI reads. Pure. */
 export function releaseProofsOf(workflowText) {
@@ -180,14 +190,17 @@ export function releaseProofsOf(workflowText) {
   return m ? m[1] : null;
 }
 /**
- * Does the switch govern this run, and how? 'guard-side' (nightly-only) or 'plain' (plain-only) for a release or next push (or its
- * dispatch), or a rehearsal of one; false otherwise.
+ * Does the switch govern this run, and how? 'protected' (protected-only) for every gated run, a pull request's and main's push too;
+ * 'guard-side' (nightly-only) or 'plain' (plain-only) for a release or next push (or its dispatch), or a rehearsal of one; false otherwise.
  */
 export function nightlyOnly(env, mode = decideMode(env)) {
   const how = RELEASE_PROOFS[env.HR_RELEASE_PROOFS];
   if (!how || mode.full) return false;
-  return (!!mode.rehearsal || /^release\//.test(env.GITHUB_REF_NAME || '') || env.GITHUB_REF_NAME === 'next') ? how : false;
+  if (how === 'protected') return how;
+  return mode.rehearsal || shipsFrom(env) ? how : false;
 }
+/** Is this run's branch one a release ships from? (A pull request's ref is its merge ref, never one of these.) */
+const shipsFrom = (env) => /^release\//.test(env.GITHUB_REF_NAME || '') || env.GITHUB_REF_NAME === 'next';
 
 // ── THE DIFF ──────────────────────────────────────────────────────────────
 /* Where the diff and GitHub come from. The selftest hands planFor a stand-in of the same shape; nothing in the environment can. */
@@ -392,6 +405,7 @@ export function selectGuards(changed, { base = null, extraGuards = [], sources =
 /** Run or skip one command against a plan ({ full, why } or { selected }). */
 export function decide(cmd, plan, guard = guardFileOf(cmd)) {
   const inner = unwrapGate(cmd);
+  if (plan.night) return nightDecide(cmd, plan, guard);
   if (!PROOF_FLAG.test(inner)) return { run: true, why: 'a plain run — always runs' };
   if (plan.proved) return { run: false, why: `run ${plan.proved.id} on ${plan.proved.branch} proved this exact commit` };
   if (plan.full) return { run: true, why: `full sweep: ${plan.why}` };
@@ -412,6 +426,7 @@ export function decide(cmd, plan, guard = guardFileOf(cmd)) {
 function makePlan(env, mode, io, stand) {
   const get = stand?.get || io.reader(env);
   const only = nightlyOnly(env, mode);
+  if (only === 'protected') return nightPlan(env, mode, io, get, stand);
   const job = env.GITHUB_JOB;
   /* A stand-in diff is hermetic unless it hands over a history; a rehearsal has no release to block. */
   const history = !mode.rehearsal && (!stand?.files || stand.history) ? stand?.history || readHistory(env, get) : null;
@@ -449,6 +464,63 @@ function makePlan(env, mode, io, stand) {
   return plan;
 }
 
+/**
+ * PROTECTED ONLY (tools/lib/night-proofs.mjs, the rule): the plan of one gated run under it. No answer here is the full sweep: a diff
+ * nobody can read is `all`, every protected proof; a history nobody can read costs the runs the last nightly went red on, and
+ * --nightly-gate says so in its own step. `lost` is what a push no longer runs since the release's base, red as under every value.
+ */
+function nightPlan(env, mode, io, get, stand) {
+  const plan = { full: false, night: true, all: null, base: null, tip: null, how: '', changed: [], deferred: 0, selected: {}, red: {}, lost: [] };
+  if (env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF_NAME === 'main') {
+    let proved = null;
+    try { proved = stand?.history ? stand.history.proved : readProved(env, get); } catch { /* not proved: the push's own diff decides */ }
+    if (proved) return { ...plan, proved };
+  }
+  const text = () => (stand?.workflow ?? readFileSync(WORKFLOW, 'utf8'));
+  if (!mode.rehearsal) {
+    try {
+      const n = stand?.history ? stand.history.nightly : stand?.files ? null : readNightly(get, sweepJudged);
+      if (n) plan.red = redRuns(n.failed || [], flatSteps(parseWorkflow(text())), n.id);
+    } catch (e) { console.log(`mutant-gate: the last nightly could not be read (${String(e.message).split('\n')[0]}): what it went red on is not asked again here`); }
+  }
+  try {
+    let files; let release = null;
+    if (stand?.files) { files = stand.files; plan.how = 'a stand-in diff'; } else if (mode.rehearsal) {
+      const { base, tip } = rehearsalRange(io, env.HR_MUTANT_GATE_RANGE);
+      Object.assign(plan, { base, tip, how: `a rehearsal of ${env.HR_MUTANT_GATE_RANGE}` });
+      release = base;
+      ({ files } = io.diff(`${base}..${tip}`));
+    } else {
+      const b = nightBase(env, io, get);
+      Object.assign(plan, { base: b.sha, how: b.how });
+      release = b.release;
+      ({ files } = io.diff(`${b.sha}..HEAD`));
+    }
+    const scope = releaseScope(files, 'protected');
+    Object.assign(plan, { changed: scope.changed, deferred: scope.deferred });
+    const guards = registeredGated(text()).map(guardFileOf);
+    plan.selected = Object.fromEntries(editedGuards(files, guards, guardSources(ROOT)));
+    if (release) {
+      const [was, now] = [workflowAt(io, release), workflowAt(io, plan.tip || 'HEAD')];
+      if (was !== now) plan.lost = lostSteps(workflowShape(was), workflowShape(now));
+    }
+  } catch (e) {
+    plan.all = `the diff could not be read (${String(e.message).split('\n')[0]}) — fail safe`;
+  }
+  return plan;
+}
+
+/* ciBase, but a job with no green to measure from on a branch longer than one list (next) is measured from the release's base: the
+   edits are the question here, and every one since main is in that diff. */
+function nightBase(env, io, get) {
+  if (env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF_NAME === 'main') return ciBase(env, io, get);
+  const b = releaseBase(env, io, get);
+  if (env.GITHUB_EVENT_NAME === 'pull_request') return { ...b, release: b.sha };
+  let from = b;
+  try { from = greenBase(env, io, get, b); } catch { /* no green to measure from */ }
+  return { ...from, release: b.sha };
+}
+
 /** The job's plan; computed once (cached under $RUNNER_TEMP), always fails safe to the full sweep. */
 export function planFor(env, { extraGuards = [], io = REAL, stand = null } = {}) {
   const mode = decideMode(env);
@@ -462,6 +534,7 @@ export function planFor(env, { extraGuards = [], io = REAL, stand = null } = {})
     plan = makePlan(env, mode, io, stand);
     try { writeFileSync(cache, JSON.stringify(plan)); } catch { /* recomputed next time */ }
     if (plan.full) console.log(`mutant-gate: ${plan.why}`);
+    else if (plan.night) nightSays(plan, mode, env);
     else if (plan.proved) console.log(`mutant-gate: run ${plan.proved.id} on ${plan.proved.branch} proved this exact commit; plain runs only`);
     else {
       const sel = Object.keys(plan.selected);
@@ -473,7 +546,7 @@ export function planFor(env, { extraGuards = [], io = REAL, stand = null } = {})
     }
   }
   /* A wrapped guard outside the shared source map (bash bump-version.sh): judged on its own text. */
-  if (!plan.full && !plan.proved) {
+  if (!plan.full && !plan.proved && !plan.night) {
     for (const g of extraGuards.map(norm)) {
       if (g in plan.selected || /^(tests|tools)\/.+\.mjs$/.test(g)) continue;
       let text = null;
@@ -484,6 +557,18 @@ export function planFor(env, { extraGuards = [], io = REAL, stand = null } = {})
   }
   if (existsSync(cache)) plan.cachePath = cache;
   return plan;
+}
+
+function nightSays(plan, mode, env) {
+  const say = (m) => console.log(`mutant-gate: ${m}`);
+  if (plan.proved) { say(`run ${plan.proved.id} on ${plan.proved.branch} proved this exact commit; plain runs only`); return; }
+  if (plan.all) { say(`every protected proof runs: ${plan.all}`); return; }
+  const sel = Object.entries(plan.selected);
+  say(`${mode.event} on ${env.GITHUB_REF_NAME || '?'} — base ${String(plan.base || '-').slice(0, 9)} (${plan.how}); `
+    + `${sel.length} test(s) with proofs edited since; the rest of the proofs are the nightly's (HR_RELEASE_PROOFS=${env.HR_RELEASE_PROOFS})`);
+  for (const [g, why] of sel.slice(0, 40)) say(`  edited ${g} (${why})`);
+  if (sel.length > 40) say(`  … +${sel.length - 40} more`);
+  for (const [c, why] of Object.entries(plan.red)) say(`  asks again ${c}: ${why}`);
 }
 
 /** What a push that loses a step is told, or ''. Pure. */
@@ -521,16 +606,21 @@ export function nightlyGate(env, o = {}) {
   const io = o.io || REAL; const get = o.get || io.reader(env);
   const mode = decideMode(env);
   if (mode.full) return { ok: true, why: `a full sweep needs no nightly (${mode.why})` };
-  if (!nightlyOnly(env, mode) || mode.rehearsal) {
-    return { ok: true, why: `not a release or next push under HR_RELEASE_PROOFS=nightly-only or plain-only (it is ${env.HR_RELEASE_PROOFS || 'unset'}, ref ${env.GITHUB_REF_NAME || '?'}): nothing to gate` };
+  if (!nightlyOnly(env, mode) || mode.rehearsal || !shipsFrom(env)) {
+    return { ok: true, why: `not a release or next push under HR_RELEASE_PROOFS=protected-only, nightly-only or plain-only (it is ${env.HR_RELEASE_PROOFS || 'unset'}, ref ${env.GITHUB_REF_NAME || '?'}): nothing to gate` };
   }
   const fix = 'to clear it: run the sweep on main (gh workflow run smoke.yml --ref main) and re-run this job, or sweep this commit in full (gh workflow run smoke.yml --ref <this branch> -f rehearse_range=full)';
+  const night = nightlyOnly(env, mode) === 'protected';
   let n = null;
   try {
-    const h = o.history || { nightly: readNightly(get) };
+    const h = o.history || { nightly: readNightly(get, night ? sweepJudged : undefined) };
     if (h.nightlyError) throw new Error(h.nightlyError);
     n = h.nightly;
   } catch (e) { return { ok: false, why: `the last nightly sweep could not be read (${String(e.message).split('\n')[0]}): re-run this job` }; }
+  if (night) {
+    const f = sweepFresh(n, o.now ?? Date.now());
+    return f.ok ? f : { ok: false, why: `${f.why} — ${fix}` };
+  }
   if (!n || !n.sha) return { ok: false, why: `no nightly sweep on record with its commit — ${fix}` };
   let base;
   try { base = (o.base || ((e) => releaseBase(e, io, get)))(env).sha; } catch (e) { return { ok: false, why: `this push's base could not be found (${String(e.message).split('\n')[0]}) — ${fix}` }; }
@@ -559,6 +649,9 @@ export function nightlyStep(env, { o = {}, deps = {} } = {}) {
   if (red) console.error(`mutant-gate: ${red}`);
   return r.ok && !red ? 0 : 1;
 }
+
+/** Every command behind the gate in smoke.yml's text: the proofs, and the plain runs that wait for the night. */
+export const registeredGated = (text) => flatSteps(parseWorkflow(text)).flatMap((s) => s.run).filter(isGated);
 
 /** Every proof command registered in smoke.yml, with its job. */
 export function registeredProofs(text = readFileSync(WORKFLOW, 'utf8')) {

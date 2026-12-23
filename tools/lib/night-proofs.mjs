@@ -1,0 +1,170 @@
+// ════════════════════════════════════════════════════════════════════════
+// tools/lib/night-proofs.mjs — WHAT WAITS FOR THE NIGHT (Tyler, 2026-12-23: "Yes, the whole list").
+//
+// A run spent 1,712 of its 2,293 machine-minutes breaking the code on purpose to see each test notice. "Nightly only"
+// (HR_RELEASE_PROOFS=nightly-only, 2026-11-19) was meant to keep that off releases, and 29 of the 61 long runs of
+// 12-20..12-22 were near-full sweeps all the same: an edit of smoke.yml outside its steps, a last nightly that was not green,
+// a base the nightly had not seen. In the 46 red runs of those days 171 reds were a proof's own, and none was a fault in the game.
+//
+// THE RULE (HR_RELEASE_PROOFS: protected-only). On every run but the full sweep (the nightly, a sweep asked for by hand, a local run):
+//   a plain test                 always runs, but for the few in NIGHT_RUNS
+//   a proof, or a NIGHT_RUNS     runs when ITS OWN TEST WAS EDITED since the commit this job is measured from, or when the last
+//                                nightly went red on it, and the test is PROTECTED; otherwise the nightly runs it
+// PROTECTED is every test that is not in OPEN: a new test is protected until somebody writes down why it need not be. OPEN holds
+// the tests that judge how the game looks, reads or paces: a proof of theirs that breaks says nothing about anybody's items, gold,
+// XP, saves, account or security, and the nightly says so the next morning.
+// When the diff cannot be read, every protected proof runs (fail safe). Nothing here starts a full sweep, and a command a push
+// stops running is still red (mutant-gate.mjs, STEPS MOVED, `lost`).
+//
+// tools/mutant-gate.mjs asks nightDecide per command; tests/night-proofs.mjs holds every rule and both lists to smoke.yml.
+// ════════════════════════════════════════════════════════════════════════
+import { PROOF_FLAG, guardFileOf, isGated, touchedBy, unwrapGate } from './guard-deps.mjs';
+import { runKey } from './workflow-delta.mjs';
+
+/** The plain runs that wait for the night: the command, as smoke.yml has it behind the gate -> why, and what still runs by day. */
+export const NIGHT_RUNS = Object.freeze({
+  'node tests/lineup-v4.mjs --keep-world': 'whole hunts by every mix of four, 34 to 72 minutes: party balance, which no release waits for',
+  'node tests/mutant-control.mjs': 'the clean half of the database proofs, which run at night; it proves nothing about the game',
+  'node tests/pglite-template.mjs --verify --for=db-replay': 'the test database\'s own cache; every restore checks its fingerprint by day',
+  'node tests/utc-midnight-replay.mjs --night --shard=1/4': 'ten more seconds around midnight; three clock times run by day',
+  'node tests/utc-midnight-replay.mjs --night --shard=2/4': 'ten more seconds around midnight; three clock times run by day',
+  'node tests/utc-midnight-replay.mjs --night --shard=3/4': 'ten more seconds around midnight; three clock times run by day',
+  'node tests/utc-midnight-replay.mjs --night --shard=4/4': 'ten more seconds around midnight; three clock times run by day',
+});
+
+const SCREEN = 'how a screen looks and answers';
+const WORLD = 'how the world and its art are drawn';
+const PACE = 'balance and pace';
+const SPEED = 'how fast a page is';
+/** The tests whose proofs always wait for the night: the guard file -> what it judges. Every other test is protected. */
+export const OPEN = Object.freeze({
+  'tests/alpha-windows-frame.mjs': SCREEN,
+  'tests/alpha-windows-hunts.mjs': SCREEN,
+  'tests/alpha-windows-inventory.mjs': SCREEN,
+  'tests/alpha-windows-pure.mjs': SCREEN,
+  'tests/alpha-windows-return.mjs': SCREEN,
+  'tests/alpha-windows-storage.mjs': SCREEN,
+  'tests/alpha-windows-work.mjs': SCREEN,
+  'tests/boss-call-window.mjs': SCREEN,
+  'tests/catacombs-window.mjs': SCREEN,
+  'tests/character-window.mjs': SCREEN,
+  'tests/chat-social.mjs': SCREEN,
+  'tests/death-popup.mjs': SCREEN,
+  'tests/faction-window.mjs': SCREEN,
+  'tests/farm-window.mjs': SCREEN,
+  'tests/field-contrast.mjs': SCREEN,
+  'tests/hud-reachable.mjs': SCREEN,
+  'tests/hunt-floor-warning.mjs': SCREEN,
+  'tests/hunt-screen.mjs': SCREEN,
+  'tests/hunt-summary.mjs': SCREEN,
+  'tests/instant-press.mjs': SCREEN,
+  'tests/live-events-window.mjs': SCREEN,
+  'tests/party-ui.mjs': SCREEN,
+  'tests/phone-touch.mjs': SCREEN,
+  'tests/preset-names.mjs': SCREEN,
+  'tests/question-rows.mjs': SCREEN,
+  'tests/roads-window.mjs': SCREEN,
+  'tests/say-why.mjs': SCREEN,
+  'tests/services-window.mjs': SCREEN,
+  'tests/shell-core.mjs': SCREEN,
+  'tests/tally-window.mjs': SCREEN,
+  'tests/temper-pane.mjs': SCREEN,
+  'tests/top-bar.mjs': SCREEN,
+  'tests/tower-window.mjs': SCREEN,
+  'tests/wiki-window.mjs': SCREEN,
+  'tests/window-camera.mjs': SCREEN,
+  'tests/window-doors.mjs': SCREEN,
+  'tests/window-focus.mjs': SCREEN,
+  'tests/device-px.mjs': WORLD,
+  'tests/hunt-scene.mjs': WORLD,
+  'tests/hunt-scene-live.mjs': WORLD,
+  'tests/outfit-masks.mjs': WORLD,
+  'tests/town-walk.mjs': WORLD,
+  'tests/world-assets.mjs': WORLD,
+  'tests/world-core.mjs': WORLD,
+  'tests/world-town-home.mjs': WORLD,
+  'tests/balance-calibration.mjs': PACE,
+  'tests/balance-guard.mjs': PACE,
+  'tests/ground-pack.mjs': PACE,
+  'tests/level-curve.mjs': PACE,
+  'tests/lineup-v4.mjs': PACE,
+  'tests/start-kit-pace.mjs': PACE,
+  'tests/perf-budget.mjs': SPEED,
+  'tests/return-load.mjs': SPEED,
+});
+
+const norm = (p) => p.replace(/\\/g, '/').replace(/^\.\//, '');
+export const isProtected = (guard, open = OPEN) => !Object.hasOwn(open, norm(guard));
+
+/**
+ * Is `file` the test `guard` itself: the file, a file of its name beside it (its *.mutant-rules.json, its fixture), or a file of its
+ * own folder (tests/<name>/, and for a folder's run-all.mjs the folder)? Pure.
+ */
+export function ownFile(guard, file) {
+  const g = norm(guard);
+  if (file === g) return true;
+  const stem = g.replace(/\.\w+$/, '');
+  return file.startsWith(`${stem}.`) || file.startsWith(`${stem}/`) || (g.endsWith('/run-all.mjs') && file.startsWith(g.slice(0, -'run-all.mjs'.length)));
+}
+
+/**
+ * guard -> why, for the guards of `guards` that were edited: by their own files (ownFile), and a tool's (tools/) also by a tools/
+ * file it loads: a selftest of a tool proves the tool, whose code is its lib's. Pure but for `sources` (guard-deps guardSources).
+ */
+export function editedGuards(changed, guards, sources = new Map()) {
+  const out = new Map();
+  for (const g of new Set(guards.filter(Boolean).map(norm))) {
+    const f = changed.find((c) => ownFile(g, c));
+    if (f) out.set(g, f === g ? 'the test was edited' : `${f} is its own`);
+  }
+  const tools = changed.filter((f) => f.startsWith('tools/'));
+  if (tools.length) for (const [g, why] of touchedBy(tools, sources)) if (g.startsWith('tools/') && !out.has(g)) out.set(g, `a tool it loads was edited: ${why}`);
+  return out;
+}
+
+/**
+ * The runs the last nightly went red on, as smoke.yml has them now: { run (runKey) -> why }. `failed` is the sweep's failed steps
+ * ([{ job, step }], ci-history.mjs readNightly) and `steps` smoke.yml's ({ job, name, run }, run-ci-local flatSteps): a step is known
+ * by its name, wherever it sits now. A step stops at its first red, so every run of it behind the gate is asked again. Pure.
+ */
+export function redRuns(failed, steps, id = '?') {
+  const names = new Set(failed.map((f) => f.step));
+  const out = {};
+  for (const s of steps) if (names.has(s.name)) for (const c of s.run) if (isGated(c)) out[runKey(c)] = `the last nightly (${id}) went red on "${s.name}"`;
+  return out;
+}
+
+/** Run or skip one command under the rule. `plan`: { all: why|null, proved, selected: { guard: why }, red: { run: why } }. Pure. */
+export function nightDecide(cmd, plan, guard = guardFileOf(cmd), { open = OPEN, nights = NIGHT_RUNS } = {}) {
+  const inner = unwrapGate(cmd);
+  const key = runKey(inner);
+  const proof = PROOF_FLAG.test(inner);
+  if (!proof && !Object.hasOwn(nights, key)) return { run: true, why: 'a plain run — always runs' };
+  if (plan.proved) return { run: false, why: `run ${plan.proved.id} on ${plan.proved.branch} proved this exact commit` };
+  if (!guard) return { run: true, why: 'the guard file could not be read from the command — runs (fail safe)' };
+  if (!isProtected(guard, open)) return { run: false, why: `it judges ${open[norm(guard)]}: always the nightly's` };
+  if (plan.red && Object.hasOwn(plan.red, key)) return { run: true, inFull: true, why: plan.red[key] };
+  if (proof && plan.all) return { run: true, inFull: true, why: `every protected proof: ${plan.all}` };
+  const why = (plan.selected || {})[norm(guard)];
+  return why ? { run: true, why } : { run: false, why: proof ? 'its test was not edited' : nights[key] };
+}
+
+/* THE NIGHTLY GATE under this rule. A release no longer proves what the sweep left out, so a sweep has to have happened: one that
+   judged nearly every job, on main, inside three days. It need not have seen the release's own base, which is what forced a second
+   full sweep on main after every ship; what a sweep finds is fixed forward, and what it went red on is asked again (redRuns). */
+export const SWEEP_MAX_MS = 72 * 3600 * 1000;
+export const SWEEP_JUDGED = 0.9;
+const VERDICT = new Set(['success', 'failure', 'timed_out']);
+/** Did this sweep judge enough of its jobs to count: { jobs: { name: conclusion } }? A skipped job is no part of it. Pure. */
+export function sweepJudged(jobs) {
+  const all = Object.values(jobs || {}).filter((c) => c !== 'skipped');
+  return all.length > 0 && all.filter((c) => VERDICT.has(c)).length >= all.length * SWEEP_JUDGED;
+}
+/** { ok, why } for the "Nightly gate" step, from the newest sweep that counts (ci-history.mjs readNightly) or null. Pure. */
+export function sweepFresh(n, now) {
+  if (!n) return { ok: false, why: 'no finished nightly sweep on record' };
+  const age = now - Date.parse(n.at);
+  if (!(age <= SWEEP_MAX_MS)) return { ok: false, why: `the last nightly sweep that finished (run ${n.id}, ${n.at}) is over ${SWEEP_MAX_MS / 3600000} hours old` };
+  const red = (n.failed || []).map((f) => f.step);
+  return { ok: true, why: `the last nightly sweep (run ${n.id}, ${n.at}) finished${red.length ? `; it went red on ${red.length} step(s), whose protected proofs run here: ${red.slice(0, 5).join(' | ')}${red.length > 5 ? ' | …' : ''}` : ' green'}` };
+}

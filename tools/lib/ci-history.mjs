@@ -116,24 +116,29 @@ export async function runJobsAsync(get, id) {
  * 42735502405 on main, cancelled at 5 min with 0 of 45 jobs judged, stood as the last nightly
  * for 15 h and put every job of four release runs in full; three were red for that alone). The
  * 48 h staleness still applies to whichever sweep decides. `get` is GitHub's answer, injectable for the selftest.
+ * With `counts(jobs)` (night-proofs.mjs sweepJudged) only a sweep it says yes to is the last one, and with none in the lookback
+ * there is none. `failed` is every step that went red, [{ job, step }]: a step cut off by its job's limit did not.
  */
-export function readNightly(get) {
+export function readNightly(get, counts = null) {
   /* One call for both sweep events: the token allows 1000 calls an hour and every job asks. */
   const runs = get('/actions/workflows/smoke.yml/runs?branch=main&status=completed&per_page=50').workflow_runs || [];
   const sweeps = runs.filter((r) => r.event === 'schedule' || r.event === 'workflow_dispatch').sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
   if (!sweeps.length) return null;
-  let run = sweeps[0];
+  let run = counts ? null : sweeps[0];
   let list = null;
   for (const r of sweeps.slice(0, SWEEP_LOOKBACK)) {
     const jobs = runJobs(get, r.id);
     if (r === sweeps[0]) list = jobs;
+    if (counts && !counts(Object.fromEntries(jobs.map((j) => [j.name, j.conclusion])))) continue;
     if (r.conclusion === 'cancelled' && !jobs.some((j) => JUDGED.has(j.conclusion))) continue;
     run = r; list = jobs;
     break;
   }
+  if (!run) return null;
   /* Every sweep read was cancelled unjudged: the newest stands, and every job it did not prove runs in full. */
   const explained = run.conclusion === 'success' || list.some((j) => j.conclusion !== 'success');
-  return { at: run.updated_at, id: run.id, sha: run.head_sha, jobs: explained ? Object.fromEntries(list.map((j) => [j.name, j.conclusion])) : {} };
+  const failed = list.flatMap((j) => (j.steps || []).filter((s) => s.conclusion === 'failure').map((s) => ({ job: j.name, step: s.name })));
+  return { at: run.updated_at, id: run.id, sha: run.head_sha, jobs: explained ? Object.fromEntries(list.map((j) => [j.name, j.conclusion])) : {}, failed };
 }
 
 /* WHAT MAKES A RUN PROOF OF A COMMIT, one rule each, so tools/release-proven.mjs --selftest can drop each in turn and see a

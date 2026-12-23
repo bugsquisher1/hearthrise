@@ -72,7 +72,7 @@ export function enterAskOf(o) {
   const { r, party } = o;
   if (!r || (party && !party.isLeader && !o.rejoining)) return null;
   const lead = party && !o.rejoining ? party : null;
-  const ask = withDry(withYard(withBags(floorAskOf(o, lead), o.full, r.hunt), ironPage() && o.yard, r.hunt), ironPage() && o.dry, r.hunt);
+  const ask = withDry(withYard(withBags(floorAskOf(o, lead), o.full, r.hunt), o.yard, r.hunt), o.dry, r.hunt);
   /* ...AND WHO IT WOULD LEAVE IN TOWN (QA pass 15 B: "Nobody went in. Corwenna is away." and Brannoc sat a day with Enter lit): the server's
      Start takes the seats that are here (1127-party-start-leaves-away.sql), so the leader is asked first and the button reads Go without them */
   const away = awaySeatsOf(lead);
@@ -158,7 +158,7 @@ export function yardWords(heroes) {
 
 /** ...AND A PARTY'S HUNT AGAIN LEAVES IT THERE (hr_carry_on sends whoever is free), so its ask says who trains first (played 2026-12-23: three went back
     to Wickstead without their healer, unsaid). `ask`: carryAskOf's, over the same `plan`. Pure over the plan. */
-export const withTrainees = (ask, plan) => withYard(ask, (ironPage() ? plan.heroes : []).filter((h) => h.state === 'busy' && h.why === 'training')
+export const withTrainees = (ask, plan) => withYard(ask, plan.heroes.filter((h) => h.state === 'busy' && h.why === 'training')
   .map((h) => t('away.carry_training', { name: h.name || t('away.your_hero') })).join(' '), 'go');
 
 /** THE SEATS A LEADER'S START WOULD LEAVE IN TOWN: another seat the server says is away (its page closed past the server's minute) and not
@@ -289,7 +289,7 @@ export function friendsLeftOf(plan) {
 export function carryAskOf(account, plan) {
   const going = (plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt);
   /* ...and each that starts with no Stamina, or nothing to eat and no gold to buy it, on its own ground (played 2026-12-23: the four's own Hunt Again went unasked) */
-  const own = going.map((h) => ({ cs: account.character(h.slot), hunt: h.hunt })).filter((h) => ironPage() && h.cs);
+  const own = going.map((h) => ({ cs: account.character(h.slot), hunt: h.hunt })).filter((h) => h.cs);
   const dry = [tiredWords(own.map((h) => h.cs)), own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)].filter(Boolean).join(' ');
   const ask = withDry(groupAskOf(going.map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {}))), dry, 'go');
   const left = friendsLeftOf(plan);

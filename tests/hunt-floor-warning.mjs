@@ -530,7 +530,7 @@ const CONTROLS = [
 ];
 const MUTANTS = [
   /* W7 (2026-12-23): a companion taken out of its training unasked, and one named whose training is over */
-  ['Start Hunt ends a companion\'s training unasked', 'src/shell/go-ask.js', "ironPage() && o.yard, r.hunt)", "false, r.hunt)"],
+  ['Start Hunt ends a companion\'s training unasked', 'src/shell/go-ask.js', "o.full, r.hunt), o.yard, r.hunt)", "o.full, r.hunt), false, r.hunt)"],
   ['a finished training is asked about', 'src/shell/training-words.js', 'return !!h && !h.ended && !!trainedBy(', 'return !!h && !!trainedBy('],
   ['Enter asks to press again over a full bag', 'src/shell/go-ask.js', 'x.room.near && x.room.used < x.room.cap)', 'x.room.near)'],
   ['Carry on asks to press again over a full bag', 'src/shell/go-ask.js', 'h.bag.near && h.bag.used < h.bag.cap)', 'h.bag.near)'],

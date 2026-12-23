@@ -96,6 +96,8 @@ const COMPONENT_SCOPED = {
   '--ld-cell': 'Loadouts: one socket\'s side in the gear and Action Bar rows, smaller on a low screen ([data-low]); local to .ld',
   '--ld-rack': 'Loadouts: the height of the boards the loadouts stand on, lower on a low screen; local to .ld',
   '--ld-gap': 'Loadouts: the room between its rows, closed up on a low screen; local to .ld',
+  '--dock-over': 'the Hunting HUD\'s dock: how far a socket\'s name reaches right to end at the dock\'s own corner; local to .hi-dock-c',
+  '--dock-up': 'the Hunting HUD\'s dock: how far a lower socket\'s name rises to stand over the whole dock; local to .hi-dock-c',
   '--ht-glow': 'the hunt plate\'s Depth while it lights: gold for an advance, ember for a retreat, read by its one keyframe; local to .ht-fact.is-depth[data-glow]',
   '--hi-gap': 'the Hunting HUD\'s action bar: the gap between its sockets, narrower on a short screen; local to .hi-bar',
   '--td-cell': 'paper-doll cell size; .td-doll re-declares it per breakpoint',

@@ -34,6 +34,7 @@
 //                           with a Healer cast Green Sickness watched and closed alike, nobody casts Undertow, and alone its hits land harder
 //   alone-rule-fires        QA pass 18 P2-8: a lone Healer on the default bar keeps casting Green Sickness past the top of the fight
 //                           (its 40% mana reserve), watched and closed alike
+//   counter-default   every weapon key and role: an unedited bar holds its weapon's one Counter (owner 2026-12-23)
 //   area-moves-default every weapon key and role: an unedited bar holds its discipline's area moves (playtest v0.2.127)
 //   default-rune-spells the bow's unedited set ends Raking Shot, Flame Volley on the Plain Fire Rune (the balance audit's fix 7); no tank or
 //                     sword-alone way casts a rune spell by default (Tyler 2026-11-19)
@@ -65,20 +66,22 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
 /* The metrics (Green Sickness's mark, the heal aimed at yourself; 2027-01-13-spell-content.sql, lane b-spell-content, Tyler
    2026-10-23), then the area spells' five conditions and Chill (2027-04-15-area-conditions.sql, lane/b-area-engine, Tyler 2026-11-08),
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
-   2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05): the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/1150-undertow-cut.sql';
+   2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (2026-12-23): the last full
+   replace of the rows. */
+const METRICS_MIGRATION = 'supabase/migrations/1691-weapon-abilities-bar.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
-   preset read both call, hr_hunt_place_bar (1181-prep-bar-one-rule.sql, lane/prep-bar-tally): the file's LAST ⟦starter-bar⟧ block is the one that lands. */
-const VIEW_MIGRATION = 'supabase/migrations/1181-prep-bar-one-rule.sql';
+   preset read both call, hr_hunt_place_bar (1181-prep-bar-one-rule.sql, lane/prep-bar-tally), and that rule
+   restated to read an old move as the worn weapon's own (1691, 2026-12-23): the file's LAST ⟦starter-bar⟧ block is the one that lands. */
+const VIEW_MIGRATION = 'supabase/migrations/1691-weapon-abilities-bar.sql';
 /* The role rule sets once more (every default rune spell names its store rune, Flame Volley and Rend off the default bars: lane/c-caster-starter-bars, designer 2026-11-05),
    and again (Undertow on the Healer's set: lane/b-one-difficulty, Tyler 2026-11-09), (the area moves, 2027-04-18), and Flame Volley back on the bow's set
    (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Blow, Rend the axes'
    strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05),
    and the Healer's Green Sickness on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
-   70% mana gates out (the decision audit, 2026-12-22). */
-const BAR_MIGRATION = 'supabase/migrations/1620-mage-gates-out.sql';
+   70% mana gates out (the decision audit, 2026-12-22), and each weapon type's own moves (2026-12-23). */
+const BAR_MIGRATION = 'supabase/migrations/1691-weapon-abilities-bar.sql';
 
 async function load(root) {
   const M = await loadCore(root);
@@ -249,9 +252,7 @@ const OFF_THE_DEFAULT_BAR = Object.freeze({
   shelter: 'Tyler 2026-11-19: "Do not add rune spells or XP to the tank\'s default bar" (the tank rune spells, party only)',
   /* the designer, lane/roads-wave3: wave 3's moves are the player's picks (rule-subjects.js ROLE_RULES), announced once by the new-spell
      prompt at their unlock, whose Add to bar is the one decision; an unedited bar's gold and lanes do not move under them */
-  parry: 'the designer 2026-11-23 (lane/roads-wave3): a wave-3 pick, offered by the new-spell prompt at Melee 10',
   gash: 'the designer 2026-11-23 (lane/roads-wave3): a wave-3 pick, offered by the new-spell prompt at Melee 12',
-  clear_spring: 'the designer 2026-12-23: the Staff\'s Counter costs mana and a rune for poison and other harmful effects, which most grounds never lay, so the player equips it; offered by the new-spell prompt at Magic 8',
 });
 /* A new hero on the real settle: an empty stored bar, the kit's bag. Each cast of its own ability, by the first pull's clock. */
 function newHeroCasts(M, worn, huntId, L, ground, spanMs, secret) {
@@ -507,7 +508,7 @@ const cases = {
   'saved-bar-untouched': (M) => {
     const sword = (id) => M.AD.moveOf('sword', id);
     const ids = (list) => M.cond.heroSlots(list, 'melee_dps', sword).map((r) => r.slot.action.id);
-    if (ids([]).filter((id) => M.AD.ABILITIES[id]).join() !== 'lunge,cross_cut') return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
+    if (ids([]).filter((id) => M.AD.ABILITIES[id]).join() !== 'lunge,cross_cut,parry') return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
     const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
     const got = ids(saved);
     return got.some((id) => M.AD.ABILITIES[id])
@@ -1072,6 +1073,24 @@ const cases = {
     }
     return null;
   },
+  /* A boss's one answer is on the bar of a player who never opened it: each weapon type has one Counter (abilities.js `counter`), on its default set. A wand's is
+     its other element (the boss lane's rule), so its bar holds a move of each. */
+  'counter-default': (M) => {
+    const rows = Object.values(M.AD.ABILITIES).filter((r) => r.active);
+    for (const [k, rk] of Object.entries(M.roles.ROLE_KEYS)) for (const role of rk.roles) {
+      const own = rows.filter((r) => r.disciplines.includes(rk.discipline));
+      const held = M.heroSetup({ weaponType: k, options: { role }, bar: [], partyRoles: [] }).slots.filter((r) => r.slot.action.type === 'ability').map((r) => r.slot.action.id);
+      if (rk.discipline === 'destruction') {
+        const els = new Set(held.map((id) => M.AD.ABILITIES[id].element).filter(Boolean));
+        if (!els.has('ember') || !els.has('frost')) return k + ': its default bar holds one element only: ' + [...els].join(', ');
+        continue;
+      }
+      const c = own.filter((r) => r.counter);
+      if (c.length !== 1) return k + ': ' + c.length + ' Counters, want one';
+      if (!held.includes(c[0].id)) return k + ' as ' + role + ': its default bar lacks its Counter, ' + c[0].id;
+    }
+    return null;
+  },
   'starter-bar-fires': (M) => {
     if (Object.keys(M.kit.START_INVENTORY).some((id) => /_rune$/.test(id))) return 'the start kit carries a rune: re-judge this case';
     const cellar = M.grounds.HUNT_GROUNDS.mill_cellar;
@@ -1389,10 +1408,10 @@ const mutants = [
   { name: '[alone rule] the settle never reads it (a lone Healer\'s Green Sickness lands single)', case: 'alone-rule-both-paths',
     edits: [['src/core/hunt/abilities.js', '  if (Number.isInteger(row.aloneHitPm)) v.alonePm = alonePmOf(row, aloneIn(inst.world, u));\n', '']] },
   { name: '[alone rule] Undertow back on the Healer\'s set', case: 'alone-rule-both-paths',
-    edits: [['src/data/rule-subjects.js', ", slot('green_sickness', SICKNESS_WHEN), slot('spring_tide')]),", ", slot('green_sickness', SICKNESS_WHEN), slot('undertow'), slot('spring_tide')]),"],
+    edits: [['src/data/rule-subjects.js', ", slot('green_sickness', SICKNESS_WHEN), slot('spring_tide'), ", ", slot('green_sickness', SICKNESS_WHEN), slot('undertow'), slot('spring_tide'), "],
       ['src/data/abilities.js', "  /* THE FIST LINE'S TWO STRIKES", "  ab({ id: 'undertow', n: 'Undertow', disciplines: ['restoration'], lane: 'offense', cdMs: 20000, mana: 15, rune: 'chalked_water_rune',\n    target: 'enemy', hitPm: 890, base: [8, 13], magicXpMult: 1600, versions: [15, 18, 22, 26, 31] }),\n  /* THE FIST LINE'S TWO STRIKES"]] },
   { name: 'the healer\'s default rule set has no attack-when-safe rule', case: 'healer-default-rules',
-    edits: [['src/data/rule-subjects.js', ", slot('green_sickness', SICKNESS_WHEN), slot('spring_tide')]),", ", slot('spring_tide')]),"]] },
+    edits: [['src/data/rule-subjects.js', ", slot('green_sickness', SICKNESS_WHEN), slot('spring_tide'), ", ", slot('spring_tide'), "]] },
   { name: 'the healer\'s attack spends the mana a heal needs', case: 'healer-default-rules',
     edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }]);"]] },
   /* QA pass 18 P2-8: the old 78% gate, which a Healer healing itself never reached */
@@ -1401,12 +1420,12 @@ const mutants = [
   { name: 'a saved bar whose moves are all another weapon\'s gets the role\'s moves back in its empty slot (live 2026-12-06)', case: 'saved-bar-untouched',
     edits: [['src/core/hunt/conditions.js', 'list.some((s) => s && !slotProblem(s) && LANE_OF', 'list.some((s) => keep(s) && LANE_OF']] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
   { name: 'a sword alone casts Kindled Edge by default, with no store rune (struck from minute one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "  melee_dps: Object.freeze([slot('lunge'),", "  melee_dps: Object.freeze([NO_STORE('kindled_edge'), slot('lunge'),"], NO_STORE_ROW] },
   /* Rend stands on the axes' default set since the spell rule (lane/c-spell-rule 2026-11-21: the axes lost Power Strike and Cleave, Tyler 32-2 and 32-3) */
   { name: 'Rend on the axes\' default set names no store rune', case: 'starter-bar-fires',
-    edits: [['src/data/rule-subjects.js', "slot('harrow'), slot('rend')]),", "slot('harrow'), NO_STORE('rend')]),"], NO_STORE_ROW] },
+    edits: [['src/data/rule-subjects.js', "slot('harrow'), slot('rend'), ", "slot('harrow'), NO_STORE('rend'), "], NO_STORE_ROW] },
   /* Flame Volley stands on the bow's default set since the balance audit's fix 7 (lane/d-audit-fixes-sim, 2026-11-19): its store rune is what lets it fire */
   { name: 'Flame Volley on the Ranger\'s default set names no store rune', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('raking_shot', RAKING_WHEN), slot('flame_volley'),\n", "slot('raking_shot', RAKING_WHEN), NO_STORE('flame_volley'),\n"], NO_STORE_ROW] },
@@ -1429,7 +1448,7 @@ const mutants = [
   { name: 'Arcane Barrier can never fire (HP under 0%)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('arcane_barrier')", "slot('arcane_barrier', [{ metric: 'self_hp_pct', op: 'lt', value: 0 }])"]] },
   { name: 'a new style holds a slot that waits for nobody and never fires', case: 'starter-bar-fires',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), slot('power_strike', [{ metric: 'target_is_boss', op: 'eq', value: true }])]),"]] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('power_strike', [{ metric: 'target_is_boss', op: 'eq', value: true }])]),"]] },
   { name: 'monsters do not fill the diagonal tiles of the box', case: 'full-box', edits: [['src/core/hunt/roles.js', '  if (dx && dy && (!walkable(inst.grid, tx + dx, ty) || !walkable(inst.grid, tx, ty + dy))) return false;', '  if (dx && dy) return false;']] },
   { name: 'the smallest pick sets the pull (the rule before Tyler 10-20)', case: 'density-pull',
     edits: [['src/data/hunt-grounds.js', "  const lead = list.find((h) => h.lead === true)\n    || list", "  const lead = list.filter((h) => h.density > 0).sort((a, b) => a.density - b.density)[0]\n    || list"]] },
@@ -1447,13 +1466,15 @@ const mutants = [
     edits: [['src/core/elements.js', '  if (!monster || !isElement(element)) return 1000;', "  if (element === 'poison' && monster && monster.elements && monster.elements.poison === 50) return 0;\n  if (!monster || !isElement(element)) return 1000;"],
       ['src/core/hunt/damage.js', '  const el = elementOn(target, element);\n', '  const el = elementOn(target, element);\n  if (el === 0) return { dmg: 0, absorbed: 0, killed: false };\n']] },
   { name: '[tank runes] Frost Slam on the tank\'s default bar (Tyler 2026-11-19: not on it)', case: 'area-moves-default',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), slot('frost_slam'), slot('power_strike')]),"]] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('frost_slam'), slot('power_strike')]),"]] },
+  { name: 'the Healer\'s Counter falls off its default bar', case: 'counter-default', edits: [['src/data/rule-subjects.js', "slot('spring_tide'), slot('clear_spring')]),", "slot('spring_tide')]),"]] },
+  { name: 'a weapon type with two Counters', case: 'counter-default', edits: [['src/data/abilities.js', "ab({ id: 'harrow', n: 'Harrow', type: 'area',", "ab({ id: 'harrow', n: 'Harrow', type: 'area', counter: true,"]] },
   { name: 'the area moves fall off the default bars (the v0.2.127 P1)', case: 'area-moves-default',
     edits: [['src/data/rule-subjects.js', ", slot('raking_shot', RAKING_WHEN), slot('flame_volley'),\n", ", slot('flame_volley'),\n"]] },
   { name: 'Flame Volley falls off the bow\'s default set again', case: 'default-rune-spells',
     edits: [['src/data/rule-subjects.js', "slot('raking_shot', RAKING_WHEN), slot('flame_volley'),\n", "slot('raking_shot', RAKING_WHEN),\n"]] },
   { name: 'the tank\'s default set casts Flame Strike (a rune spell to speed a lone tank, ruled out 2026-11-19)', case: 'default-rune-spells',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), slot('flame_strike'), slot('power_strike')]),"]] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('flame_strike'), slot('power_strike')]),"]] },
   { name: 'a Mark is read with no clock (a run-out Mark still holds)', case: 'roads-metrics', edits: [['src/core/hunt/conditions.js', 'int(t.markPm) > 0 && int(t.markUntil) > cx.atMs', 'int(t.markPm) > 0']] },
   { name: 'the last move is read off any lane for every slot', case: 'roads-metrics', edits: [['src/core/hunt/conditions.js', "cx.u.lastMove[row ? row.lane : 'any']", "cx.u.lastMove.any"]] },
   /* lane/moves-wave-3: my target's wind-up */

@@ -97,6 +97,7 @@ export const EARLY = {
   dc_risk: 'Risco',
   dc_depth: 'Profundidade',
   dc_lowers: 'Uma morte reduz o Risco pelo resto da caçada.',
+  dc_steady: 'No Firme, o grupo recua antes que um herói morra.',
   dc_rejoin: 'Voltar ao Grupo',
   dc_anyway: 'Voltar Mesmo Assim',
   dc_ground: 'Mudar de Área',

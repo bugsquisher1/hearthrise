@@ -105,6 +105,7 @@ export const EARLY_TEXT = Object.freeze({
   dc_risk: 'Risk',
   dc_depth: 'Depth',
   dc_lowers: 'A death lowers Risk for the rest of the hunt.',
+  dc_steady: 'On Steady, the party retreats before a hero dies.',
   dc_rejoin: 'Rejoin Party',
   dc_anyway: 'Rejoin Anyway',
   dc_ground: 'Change Hunting Ground',

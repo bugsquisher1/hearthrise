@@ -655,6 +655,8 @@ async function tallEnough(page, q, min, what, tag, fails) {
   if (!hs.length) fails.push('PH-5 [' + tag + '] no ' + what + ' to measure');
   else if (Math.min(...hs) < min) fails.push('PH-5 [' + tag + '] ' + what + ' are ' + Math.min(...hs) + ' px tall (want >= ' + min + ')');
 }
+/* a window's frame stands before its contents (each window's own files load as it opens): its first press is in, or a busy runner's 8 s have passed */
+const filled = async (page, id) => { await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] .hs-win-body :is(button, select, input)'), id, 8000); return true; };
 async function openKey(page, key, id) {
   for (let i = 0; i < 4 && await page.evaluate(() => document.querySelectorAll('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])').length > 0); i++) {
     await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
@@ -662,7 +664,7 @@ async function openKey(page, key, id) {
     await page.waitForTimeout(200);
   }
   await page.keyboard.press(key);
-  return waitWin(page, id, 4000);
+  return await waitWin(page, id, 4000) && filled(page, id);
 }
 async function bagByTouch(page, tag, fails) {
   if (!(await openKey(page, 'v', 'shop'))) fails.push('PH-5 [' + tag + '] V did not open the Shop');
@@ -1230,6 +1232,7 @@ async function groundPage(page, tag, fails, floor) {
 async function barBesideSheet(page, tag, fails) {
   await page.click('.hs-launch[data-hs-open="inventory"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelector('[data-hs-win="inventory"] .hs-win-body'), null, 4000))) { fails.push('PH-33 [' + tag + '] CONTROL: the bag did not open'); return; }
+  await filled(page, 'inventory');
   await page.waitForTimeout(700);
   /* PH-33b THE BAG READS AS A BAG (QA pass 9, 844x390 and 922x423: the category tabs ran out of the sheet at "Ammo & ru", and one row of
      pockets showed above the foot with the second cut mid-icon): every category control on show is whole inside the sheet, and as the

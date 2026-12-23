@@ -182,6 +182,9 @@ async function checks() {
       const { trainingRefusal } = await import('../src/shell/training-words.js');
       const want = [
         [{ verb: 'training_start', error: 'insufficient_gold', fee: 272, purse: 100 }, /^Not enough gold \(need 272, have 100\)$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'hours', min: 1, max: 168 }, /^Duration must be 1 to 168 hours\.$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'level', min: 31, max: 200 }, /^Target Level must be 31 to 200\.$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'reserve', min: 0, max: 2800, fee: 400 }, /^Gold Reserve must be 0 to 2,800 gp\.$/],
         [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^The next unlock costs 250,000 gp and you have 5,200 gp\.$/],
         [{ verb: 'training_start', error: 'hunt_open' }, /^Not available while hunting$/],
         [{ verb: 'training_gear_buy', error: 'insufficient_gold', price: 250000, purse: 1200 }, /^Not enough gold \(need 250,000, have 1,200\)$/],

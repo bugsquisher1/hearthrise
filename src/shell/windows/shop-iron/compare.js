@@ -10,6 +10,7 @@
 // Pure over the heroes' own sections; nothing is priced or sent here.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/stall.js';
+import '../../../data/text/late/details.js';
 import { ITEMS } from '../../../data/items.js';
 import { roleName } from '../../role-name.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';

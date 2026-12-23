@@ -63,7 +63,7 @@ import { huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold, boldPickLine } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold, boldPickLine, dressedLine } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
@@ -541,7 +541,7 @@ export function createAlertCenter(account, opts) {
 
   const offAccount = account.subscribe((why, slot) => {
     if (why === 'opening' || why === 'opened') watch(slot);
-    else if (why === 'closed') unwatch(slot);
+    else if (why === 'closed') unwatch(slot); else if (why === 'dressed') { const c = dressedLine(account, slot), cs = account.character(account.viewed); if (c && cs && fire(cs, c)) changed(); }
   });
   for (const cs of account.characters()) watch(cs.slot);
 

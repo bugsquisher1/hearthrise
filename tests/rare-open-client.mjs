@@ -209,6 +209,9 @@ async function pure(base) {
   const four = [0, 1, 2, 3].map((slot) => ({ slot })), says = (m) => new Map(Object.entries(m).map(([k, key]) => [Number(k), { key }]));
   is('RC-FIN3-5 Equip stands on the hero it is an Upgrade for', [G.heroFor(four, says({ 0: 'side', 3: 'best' }), four[0]), G.heroFor(four, says({ 0: 'side', 3: 'side' }), four[0]),
     G.heroFor(four, says({ 0: 'down', 1: 'side', 3: 'side' }), four[0]), G.heroFor(four, says({ 0: 'down' }), four[0])], [3, 0, 1, 0]);
+  /* H139: a piece that would change a hero's role leads nobody to it; one it only costs something still does */
+  const build = { key: 'side', row: { verdict: 'build' } }, cost = { key: 'side', row: { verdict: 'tradeoff' } };
+  is('RC-FIN3-5 no hero is led to give up its role', [G.heroFor(four, new Map([[0, { key: 'no' }], [2, build]]), four[0]), G.heroFor(four, new Map([[0, build], [2, build], [3, cost]]), four[0])], [0, 3]);
   const listed = (o = {}) => S.piecesOf(hero(o));
   is('RC-FIN3-17 a Rare\'s line goes once it is opened or worn', [W.pieceNewsOver(listed(), { id: ID(3), unopened: true }), W.pieceNewsOver(listed({ pieces: [raw(3, 'bronze_helm', 'helmet')] }), { id: ID(3), unopened: true }),
     W.pieceNewsOver(listed(), { id: ID(2) }), W.pieceNewsOver(listed({ pieces: [raw(2, 'bronze_helm', 'helmet', { worn: { slot: 1, equip_slot: 'helmet' } })] }), { id: ID(2) }), W.pieceNewsOver(null, { id: ID(2) })],
@@ -271,6 +274,7 @@ const MUTANTS = [
   ['RC-3 the default is asked again and again', RO, '  ASKED.add(account);\n', ''],
   ['RC-3 a refusal reads as any other', RO, 'Object.assign(refusalOf(ans), { verb })', 'refusalOf(ans)'],
   ['RC-4 the report\'s own words for a verdict', RS, "t('details.verdict_' + v)", "t('summary.rr_worn')"],
+  ['RC-FIN3-5 a healer is offered a shield that takes its staff (H139)', RS, " && (v.row || {}).verdict !== 'build'", ''],
   ['RC-4 Equip stands on the hero on screen', RS, "(by('best') || by('side') || viewed).slot", 'viewed.slot'],
   ['RC-4 every number is told to every hero', RS, 'row.changes.filter((c) => c.main).map((c) => fact(', 'row.changes.map((c) => fact('],
   ['RC-4 a Trait nobody can use is a gain', RS, 'list.filter((tr) => tr.used).map(', 'list.map('],

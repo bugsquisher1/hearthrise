@@ -702,9 +702,9 @@ async function wordsArm() {
     const store = [{ id: 'salted_shrimp', kind: 'heal', heals: 30, price: 3 }], had = globalThis.document;
     const hero = (gold, floor, item) => ({ slot: 0, status: 'open', async load() {}, async resync() {}, read: (k) => ({ state: { gold, gold_v: 1 }, inventory: { [FOOD]: 9 },
       hunt_settings: { preset: 0, role: 'tank', discipline: 'melee', gold_floor: floor, store, slots: [{ id: 'eat', action: { type: 'consume', id: item }, ...(item === FOOD ? { count: 9 } : {}) }] } })[k] });
-    const ask = async (h) => {
+    const ask = async (h, beside = []) => {
       const sent = [], sc = { pending: false, msg: '' };
-      const acct = { characters: () => [h], character: (s) => (s === 0 ? h : null), server: { rpc: async (name) => { sent.push(name); return { ok: true, body: { ok: true, go: 1, gold: 0, heroes: [{ slot: 0, state: 'go', name: 'Wren', hunt: THICKET }] } }; } } };
+      const acct = { characters: () => [h], character: (s) => (s === 0 ? h : null), server: { rpc: async (name) => { sent.push(name); return { ok: true, body: { ok: true, go: 1, gold: 0, heroes: [{ slot: 0, state: 'go', name: 'Wren', hunt: THICKET }, ...beside] } }; } } };
       const press = () => S.againAll({ account: acct, character: h, peers: () => [h] }, h, sc, () => {}, [0]), went = () => sent.filter((n) => n === 'hr_carry_on').length;
       await press();
       const first = [sc.msg, went()];
@@ -716,6 +716,9 @@ async function wordsArm() {
       const dry = await ask(hero(250, 300, 'salted_shrimp')), own = await ask(hero(250, 300, FOOD)), rich = await ask(hero(301, 300, 'salted_shrimp'));
       if (!/^No supplies can be bought below the 300 gp Gold Reserve\. .* Press again to go\.$/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt again with nothing to eat and no gold: ' + JSON.stringify(dry));
       if (/Press again/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a party that can eat is asked first: ' + JSON.stringify([own, rich]));
+      /* ...and a companion it would leave at the Training Yard is said first; one that hunts elsewhere is not in training */
+      const yard = await ask(hero(301, 300, 'salted_shrimp'), [{ slot: 1, state: 'busy', name: 'Nim', why: 'training', hunt: 'training_yard_magic' }, { slot: 2, state: 'busy', name: 'Oren', hunt: THICKET }]);
+      if (yard[0] !== 'Nim is training. Press again to go.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt again without a companion in training: ' + JSON.stringify(yard));
     } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
   }
   /* NO HERO GOES, AND WHY (played 2026-12-23: a party home from the world boss's room pressed Hunt again in town and read "Every hero is busy, so
@@ -2168,6 +2171,7 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\\.$/, '') }) });", "        : t('away.carry_training', { name }) });"] },
+  { name: 'Hunt again leaves a companion in training unsaid (2026-12-23)', arm: 'words', want: /^CO-YARD/, src: ['src/shell/carry-on.js', 'withTrainees(carryAskOf(ctx.account, plan), plan)', 'carryAskOf(ctx.account, plan)'] },
   { name: 'Hunt again with nothing to eat goes unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again/, src: ['src/shell/go-ask.js', "const dry = ironPage() ? going.map", "const dry = false ? going.map"] },
   { name: 'a friend who is away is asked about every day (2026-12-22)', arm: 'words', want: /^CO-WORDS a friend who goes, one who is away/, src: ['src/shell/go-ask.js', "!f.go && !['away', 'stays', 'bold_own'].includes(f.why)", '!f.go'] },
   { name: 'the card says the press\'s grounds twice', arm: 'words', want: /^CO-WORDS the press's grounds are said twice/, src: ['src/shell/carry-on.js', 'told.get(l.slot) !== l.text', 'true'] },

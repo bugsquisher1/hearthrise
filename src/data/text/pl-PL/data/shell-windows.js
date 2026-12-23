@@ -15,7 +15,7 @@ export const SHELL_WINDOWS = {
   Hearth: 'Palenisko',
   Character: 'Postać',
   Inventory: 'Ekwipunek',
-  Social: 'Społeczność',
+  Social: 'Gracze',
   Menu: 'Menu',
   Work: 'Praca',
   Shop: 'Sklep',

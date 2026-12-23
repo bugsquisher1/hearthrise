@@ -316,7 +316,7 @@ export const ITEM_DESCRIPTIONS = {
   'The Rat King\'s whole crown, hammered out of the Millrace\'s drain grates. Not many hunters ever get it off him': 'A coroa inteira do Rei dos Ratos, batida nas grades de ralo do canal do moinho. Poucos caçadores conseguem tirá-la dele',
   'The polished cauldron Chief Coppercap wears for a crown, dented from every fight in the Warrens': 'O caldeirão polido que o Chefe Testa-de-Cobre usa como coroa, amassado por todas as lutas nas Tocas',
   'A cape for any fighter, sewn from gray wolf pelts. The Thicket\'s gray wolves drop them': 'Uma capa para quem luta, costurada com peles de lobo cinzento. Cai dos lobos cinzentos do Matagal',
-  'A cape for any fighter, steadier than most at its Level. Cut from the thick neck fur of Old Grayjaw, the den mother': 'Uma capa para quem luta, mais firme que a maioria no seu Nível. Cortada do pelo grosso do pescoço do Velho Presa-Cinza, a mãe da toca',
+  'A cape for any fighter, steadier than most at its Level. Cut from the thick neck fur of Old Grayjaw, the den mother': 'Uma capa para quem luta, mais firme que a maioria no seu Nível. Cortada do pelo grosso do pescoço da Velha Presa-Cinza, a mãe da toca',
   'A huge claw from some very old creature. It burns hot in the Great Hearth': 'Uma garra enorme de alguma criatura muito velha. Queima forte na Grande Fogueira',
   'A rune in an old language that hums when you hold it. The builders want a dozen of them for the top homestead': 'Uma runa em uma língua antiga que zumbe quando você a segura. Os construtores querem uma dúzia delas para a melhor casa',
   'A plain cloth sash, the kind every new mage ties on': 'Uma faixa simples de pano, do tipo que todo mago novo amarra na cintura',

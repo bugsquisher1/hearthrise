@@ -337,10 +337,12 @@
 :root[data-ui="iron"] .ti-side-do > span { flex: 1; text-align: center; font: 700 var(--t-body)/2.1 var(--f-label); letter-spacing: .05em; color: var(--k-meta); }
 :root[data-ui="iron"] .ti-side-do > .is-gain { color: var(--k-gain); }
 /* it stands over the action bar in a large World; in a smaller one the bar and the dock wait under it, as under the Hunt Report */
-:root[data-ui="iron"] .hs-win.is-modal[data-hs-win="faction-join"]:not(.is-moved) { top: calc(50% - 44px); }
-@media (max-width: 1599px), (max-height: 959px) {
-  :root[data-ui="iron"] .hs-win.is-modal[data-hs-win="faction-join"]:not(.is-moved) { top: 50%; }
-  :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: hidden; }
-  :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) .hs-widget.is-action-bar { opacity: 0; pointer-events: none; }
+:root[data-ui="iron"] .hs-win.is-modal[data-hs-win="faction-join"]:not(.is-moved) { top: 50%; }
+:root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: hidden; }
+:root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) .hs-widget.is-action-bar { opacity: 0; pointer-events: none; }
+@media (min-width: 1600px) and (min-height: 960px) {
+  :root[data-ui="iron"] .hs-win.is-modal[data-hs-win="faction-join"]:not(.is-moved) { top: calc(50% - 44px); }
+  :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: visible; }
+  :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) .hs-widget.is-action-bar { opacity: var(--hs-op, 1); pointer-events: auto; }
 }
 @media (max-height: 899px) { :root[data-ui="iron"] .ti-join > .ti-scene { height: 252px; } }

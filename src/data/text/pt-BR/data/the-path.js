@@ -18,7 +18,7 @@ export const THE_PATH = {
   'Level #: The Burning Tower unlocks.': 'Nível #: Torre Ardente desbloqueada.',
   'Level #: The Hearth Chest unlocks.': 'Nível #: Baú da Fogueira desbloqueado.',
   'Level #: The Training Yard unlocks.': 'Nível #: Pátio de Treino desbloqueado.',
-  'Level #: Grayjaw\'s Ruff. Dropped by Old Grayjaw in the Thicket.': 'Nível #: Juba do Presa-Cinza. Cai do Velho Presa-Cinza no Matagal.',
+  'Level #: Grayjaw\'s Ruff. Dropped by Old Grayjaw in the Thicket.': 'Nível #: Juba da Presa-Cinza. Cai da Velha Presa-Cinza no Matagal.',
   'Level #: {Boss name} unlocks.': 'Nível #: {Boss name} desbloqueado.',
   'Level #: iron gear unlocks.': 'Nível #: equipamento de ferro desbloqueado.',
   'Level #: Mosslight Glade unlocks.': 'Nível #: Clareira do Musgo-luz desbloqueada.',

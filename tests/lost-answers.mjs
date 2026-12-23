@@ -59,13 +59,14 @@ const KEYLESS = Object.freeze({
   hr_guide_quote: 'the party guide\'s quote: no write but its rate counter, the press prices again',
   hr_gm_reports: READ,
   hr_account_export: 'the caller\'s own data, read: its one write is its export log line (three a day), and a lost answer costs one of the three, never value',
-  hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
+  hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_whispers_with: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
   hr_clan_browser: READ, hr_friend_link: READ, hr_ground_presence: READ, hr_social_poll: READ, hr_town_view: READ,
   hr_frame_rebase: 'drops this hero\'s own push memo',
   /* the start read (1183-boot-one-read.sql): hr_load a slot and the social reads in one answer; it charges nothing, and its only own write
      is the caller's push memo set to the copy it read (a second ask reads again and, at a version already handed, leaves the memo) */
   hr_boot: 'the start read: the roster, the open heroes and the social reads; nothing charged, the same again reads again',
   hr_weapon_glow_pick: 'sets an owned tier: the same again is the same',
+  hr_work_fit_set: 'sets a trade\'s tool fitting or none: the same again is the same',
   hr_mount_pick: 'sets an owned mount or none: the same again is the same',
   hr_block_set: 'sets on or off', hr_friend_request: 'one request a pair', hr_friend_answer: 'answers one request once', hr_friend_remove: 'removes one pair',
   hr_friend_link_redeem: 'one code a pair', clan_join: 'one seat an account', clan_leave: 'one seat an account', hr_clan_invite: 'one invite a pair',
@@ -171,7 +172,7 @@ async function rules(base) {
   }
   if (!/Nothing was sent/.test(M.IW.refusalText({ ok: false, error: 'offline' }))) fails.push('LA-2 a press that never left reads "' + M.IW.refusalText({ ok: false, error: 'offline' }) + '"');
   if (!/Pressing it again is safe/.test(M.IW.refusalText({ ok: false, error: 'unanswered' }))) fails.push('LA-2 an unanswered press does not say its next press is safe');
-  for (const c of ['network', 'unanswered', 'held']) if (!M.G.answerLost({ ok: false, error: c })) fails.push(`LA-2 the market reads ${c} as a refusal and drops its gesture's key`);
+  for (const c of ['network', 'unanswered', 'held', 'auth_unavailable']) if (!M.G.answerLost({ ok: false, error: c })) fails.push(`LA-2 the market reads ${c} as a refusal and drops its gesture's key`);
 
   { // LA-3
     const w = fakeWorld({ plan: ['drop', 'down', 'down'] }), t = linkOf(M, w);
@@ -298,6 +299,7 @@ async function rules(base) {
   { // LA-10
     const boot = readFileSync(join(base, 'src/app/boot.js'), 'utf8');
     if ((boot.match(/createServerLink\(\{/g) || []).length !== 1 || !/createServerLink\(\{[^}]*press: G\.createPressKeys,/.test(boot)) fails.push('LA-10 boot does not hand the press layer to its one link');
+    if (!/createServerLink\(\{[^}]*kept: tokens\.kept,/.test(boot)) fails.push('LA-10 the link is not told whether the login is held: with the login server down a press reads as signed out');
     if (!/account\.backOnline\(\)/.test(boot)) fails.push('LA-10 boot re-reads nothing when the server can be reached again');
     const w = fakeWorld({ plan: ['drop'] }), t = linkOf(M, w);
     const p = give(t);
@@ -351,6 +353,8 @@ const MUTANTS = [
   ['offline on a resend ends the press (LA-6)', PK, "new Set(['offline', 'no_token',", "new Set(['no_token',"],
   ['a rolled back transaction is asked about (LA-7)', 'src/session/server.js', '&& !(ans.body && /^[0-9A-Z]{5}$/.test(ans.body.code))', ''],
   ['a resend refused settle_first is caught up under a new key (LA-8)', PK, "'settle_first', ", ''],
+  ['the market drops its key while the login server is down (LA-2)', 'src/session/market-gesture.js', " || r.error === 'auth_unavailable'", ''],
+  ['boot does not say whether the login is held (LA-10)', 'src/app/boot.js', ' kept: tokens.kept,', ''],
   ['boot leaves the press layer out (LA-10)', 'src/app/boot.js', ' press: G.createPressKeys,', ''],
   ['a word from the server wakes no press (LA-10)', 'src/session/server.js', '    if (res.status < 500) keys.wake();\n', ''],
   ['an unanswered press re-reads nothing (LA-11)', 'src/session/refusal.js', "  if (ans && ans.error === 'unanswered') return true;", '  if (!ans) return true;'],

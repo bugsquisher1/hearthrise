@@ -47,7 +47,7 @@ import { REMAINS } from './inner-flame.js';
 import { TEMPER_KITS } from './temper.js';
 import { imbuePartUses } from './imbue-rules.js';
 /* THE TRADE DOOR (lane/k1-job-slice, 2026-11-26): a job recipe's face is made by its trade (hr_trade_job_start), its inputs spent by it */
-import { jobFaces, IMBUE_JOBS, TRADES, toolItemOf } from './trades.js';
+import { jobFaces, IMBUE_JOBS, TRADES, WORK_FITS, toolItemOf, fitItemOf } from './trades.js';
 import { BENCH_GOODS } from './bench-goods.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, CALLED_GROUNDS } from './hunt-grounds.js';
 import { DANGER_GROUNDS, GEAR_STEPS, TRAITS } from './danger.js';
@@ -128,10 +128,10 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   'sluice_crust', 'rooks_moss_charm', 'rooks_whistle',
   /* The Cellar's and the Warrens' imbuement items (loot bands phase C, the same promise), and the two boss Trophies: collector's
      pieces until the Trophy Room wall hangs boss trophies (it hangs Bestiary mounts only today). */
-  'giant_rat_hide', 'hive_wasp_stinger', 'glowing_copper_fleck', 'skulkers_shiv', 'foremans_lash', 'coppercaps_tallow',
+  'giant_rat_hide', 'hive_wasp_stinger', 'skulkers_shiv', 'foremans_lash', 'coppercaps_tallow',
   'rat_kings_crown', 'coppercaps_cauldron', 'mossbacks_claw',
   /* Wickstead's four (lane b-greenhaven-6), the same promise. */
-  'granary_whisker', 'loft_web', 'torn_company_badge',
+  'loft_web', 'torn_company_badge',
   /* the boar and the bear (lane b-unsourced-items): their imbuement items */
   'orchard_boar_tusk', 'brook_bear_tooth',
   /* the Slake's four and Hask's Ford's four (lane/b-slake-and-ford), the same promise: a Material that only sells until linings are built */
@@ -141,7 +141,7 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   'kennel_tag', 'shroud_pin', 'warrant_seal',
   'farmhands_tag', 'lookouts_whistle', 'barrow_nail', 'priests_cord', 'gatekeepers_chain',
   /* Bellstone Cut's five (the designer, 2026-12-13), the same promise */
-  'deserters_buckle', 'jackdaw_hoard', 'pit_silt', 'brills_tally',
+  'jackdaw_hoard', 'pit_silt', 'brills_tally',
   /* Hobb's Fell's five (the designer, 2026-12-14), the same promise */
   'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
   /* the Saltings' five (the designer, 2026-12-14), the same promise */
@@ -294,7 +294,8 @@ export const UNREACHABLE = Object.freeze({
   /* THE GATHERING TROPHIES (the bench cut: their node rows left with the nodes; src/data/hearthfind.js). TYPED, inside the ceiling */
   jobFind: Object.freeze(['worldroot_seed', 'deepvein_lodestar', 'tidecallers_pearl']),
   /* THE TOOLS AND THEIR HAFT (09 4.19). TYPED: held until work_benches is lit, then this row goes */
-  workTools: Object.freeze(['tool_haft', 'pickaxe', 'woodcutters_axe', 'fishing_rod', 'hoe', 'kitchen_knife', 'smithing_hammer', 'handsaw', 'stone_chisel', 'graver']),
+  workTools: Object.freeze(['tool_haft', 'pickaxe', 'woodcutters_axe', 'fishing_rod', 'hoe', 'kitchen_knife', 'smithing_hammer', 'handsaw', 'stone_chisel', 'graver',
+    'buckled_grip', 'copper_gauge', 'marking_brush']),
   premium: Object.freeze(['oak_practice_blade']),
   /* Tier 1-3 gear and Greenhaven-fit materials (roads, greenwood, farm edge, ruins) for the region's next
      grounds. Gloves, belts and the caster's cloth line have NO reachable piece today. */
@@ -509,6 +510,8 @@ export function itemUses() {
   for (const j of jobFaces({ tools: true })) for (const id of j.inputs) push(m, id, j.trade + ' job input');
   /* a trade's tool (09-crafting 4.19): a start of that trade takes a made one when the last is worn out (1522-work-tools.sql) */
   for (const t of Object.keys(TRADES)) push(m, toolItemOf(t), 'worn out by ' + t);
+  /* a fitting goes on a trade's tool and wears with the work (09-crafting 4.22, 1693-tool-fittings.sql) */
+  for (const f of Object.keys(WORK_FITS)) push(m, fitItemOf(f), 'fitted to a trade tool');
   /* a workstation's tier takes goods besides gold (src/data/bench-goods.js; hr_bench_buy, 1676-bench-goods.sql) */
   for (const id of BENCH_GOODS) push(m, id, 'pays for a workstation tier');
   for (const j of IMBUE_JOBS) push(m, j.face, 'imbued onto a worn piece');

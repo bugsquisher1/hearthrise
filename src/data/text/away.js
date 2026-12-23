@@ -81,6 +81,10 @@ export const AWAY_TEXT = Object.freeze({
   lead_yard_hours_party: 'Your heroes trained the full time.',
   lead_yard_gold_out_one: '{name} stopped training. There wasn\'t enough gold for the next hour at the yard.',
   lead_yard_gold_out_party: 'Your heroes stopped training. There wasn\'t enough gold for the next hour at the yard.',
+  lead_yard_target_level_one: '{name} reached the Target Level and stopped training.',
+  lead_yard_target_level_party: 'Your heroes reached their Target Levels and stopped training.',
+  lead_yard_gold_reserve_one: '{name} stopped training. The next hour would cut into the Gold Reserve.',
+  lead_yard_gold_reserve_party: 'Your heroes stopped training. The next hour would cut into the Gold Reserve.',
   lead_yard_ended_one: '{name}\'s training ended.',
   lead_yard_ended_party: 'Your heroes\' training ended.',
   now_job: '{job}. Done in {time}.',
@@ -95,6 +99,8 @@ export const AWAY_TEXT = Object.freeze({
   got_level_lost: 'Dropped to Level {level}.',
   got_gold: 'Earned {gold}.',
   got_gold_lost: 'Supplies cost {gold} more than the loot paid.',
+  /* a hunt, then the yard that took over: the yard's fee, said apart from what the hunt's supplies and loot came to */
+  got_gold_yard: 'Training cost {fee}.',
   got_skill: 'Reached {skill} {level}.',
   got_skill_xp: 'Earned {xp} {skill} XP.',
   total_gold: 'All heroes together: {gold}',
@@ -168,6 +174,7 @@ export const AWAY_TEXT = Object.freeze({
   next_died: 'Open Hunts and set Risk to Steady.',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
+  next_bag: 'Sell or deposit items to make room.',
   next_party: 'Open Party and find the setting called "Out of stamina or supplies". Set it to "The rest hunt on".',
   next_longer: 'You can set a longer hunt, up to the stamina you have left.',
   next_food: 'Pack more food next time.',

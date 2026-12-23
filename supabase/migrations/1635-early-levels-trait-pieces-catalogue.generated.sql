@@ -21,6 +21,8 @@ do $mig$
 begin
   if to_regclass('public.hr_hunt_grounds') is null or to_regclass('public.hr_items') is null then
     raise exception 'PRECONDITION: the hunt-sessions and items catalogues first (hr_hunt_grounds, hr_items)'; end if;
+  if to_regclass('public.piece_depth_move') is null then
+    raise exception 'PRECONDITION: 1631-piece-depth-hold.sql first (piece_depth_move)'; end if;
 end $mig$;
 
 -- ── §1 THE TABLES ────────────────────────────────────────────────────────────
@@ -87,6 +89,97 @@ comment on table public.hr_piece_depths is '1635-early-levels-trait-pieces-catal
 comment on table public.hr_piece_bases is '1635-early-levels-trait-pieces-catalogue.generated.sql: the pieces a ground drops in each Trait slot at its base item Level (src/core/drop-rate.js traitBasesOf).';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
+-- THE STEPS MOVED (1631-piece-depth-hold.sql): only when a Depth's first step really changes, so the engine that still reads the old
+-- steps has its refusals held until the deploy. A second apply of the same rows moves nothing.
+do $moved$
+begin
+  if exists (
+    with next (hunt_id, depth, step_from) as (values
+      ('ash_gardens', 1, 0), ('ash_gardens', 2, 29), ('ash_gardens', 3, 37), ('ash_gardens', 4, 44), ('ash_gardens', 5, 52),
+  ('ash_gardens', 6, 60), ('ash_gardens', 7, 67), ('ash_gardens', 8, 75), ('ash_gardens', 9, 82), ('ash_gardens', 10, 90),
+  ('ash_gardens', 11, 97), ('ash_gardens', 12, 105), ('ash_gardens', 13, 109), ('ash_gardens', 14, 112), ('ash_gardens', 15, 116),
+  ('ash_gardens', 16, 120), ('ash_gardens', 17, 123), ('ash_gardens', 18, 127), ('ash_gardens', 19, 130), ('ash_gardens', 20, 134),
+  ('bellstone_cut', 1, 0), ('bellstone_cut', 2, 86), ('bellstone_cut', 3, 97), ('bellstone_cut', 4, 108), ('bellstone_cut', 5, 119),
+  ('bellstone_cut', 6, 130), ('bellstone_cut', 7, 141), ('bellstone_cut', 8, 152), ('bellstone_cut', 9, 163), ('bellstone_cut', 10, 174),
+  ('bellstone_cut', 11, 177), ('bellstone_cut', 12, 178), ('bellstone_cut', 13, 180), ('bellstone_cut', 14, 181), ('bellstone_cut', 15, 183),
+  ('bellstone_cut', 16, 184), ('bellstone_cut', 17, 185), ('bellstone_cut', 18, 187), ('bellstone_cut', 19, 188), ('bellstone_cut', 20, 190),
+  ('charwood', 1, 0), ('charwood', 2, 18), ('charwood', 3, 24), ('charwood', 4, 30), ('charwood', 5, 36),
+  ('charwood', 6, 41), ('charwood', 7, 47), ('charwood', 8, 53), ('charwood', 9, 59), ('charwood', 10, 64),
+  ('charwood', 11, 72), ('charwood', 12, 80), ('charwood', 13, 89), ('charwood', 14, 97), ('charwood', 15, 105),
+  ('charwood', 16, 113), ('charwood', 17, 122), ('charwood', 18, 130), ('charwood', 19, 138), ('charwood', 20, 146),
+  ('cobalt_delvings', 1, 0), ('cobalt_delvings', 2, 90), ('cobalt_delvings', 3, 100), ('cobalt_delvings', 4, 110), ('cobalt_delvings', 5, 120),
+  ('cobalt_delvings', 6, 129), ('cobalt_delvings', 7, 139), ('cobalt_delvings', 8, 149), ('cobalt_delvings', 9, 159), ('cobalt_delvings', 10, 168),
+  ('cobalt_delvings', 11, 176), ('cobalt_delvings', 12, 183), ('cobalt_delvings', 13, 189), ('cobalt_delvings', 14, 196), ('cobalt_delvings', 15, 203),
+  ('cobalt_delvings', 16, 210), ('cobalt_delvings', 17, 217), ('cobalt_delvings', 18, 223), ('cobalt_delvings', 19, 230), ('cobalt_delvings', 20, 237),
+  ('coppercap_warrens', 1, 0), ('coppercap_warrens', 2, 32), ('coppercap_warrens', 3, 45), ('coppercap_warrens', 4, 58), ('coppercap_warrens', 5, 71),
+  ('coppercap_warrens', 6, 84), ('coppercap_warrens', 7, 97), ('coppercap_warrens', 8, 110), ('coppercap_warrens', 9, 123), ('coppercap_warrens', 10, 136),
+  ('coppercap_warrens', 11, 144), ('coppercap_warrens', 12, 149), ('coppercap_warrens', 13, 154), ('coppercap_warrens', 14, 158), ('coppercap_warrens', 15, 163),
+  ('coppercap_warrens', 16, 168), ('coppercap_warrens', 17, 173), ('coppercap_warrens', 18, 178), ('coppercap_warrens', 19, 183), ('coppercap_warrens', 20, 188),
+  ('gallowgate', 1, 0), ('gallowgate', 2, 42), ('gallowgate', 3, 46), ('gallowgate', 4, 50), ('gallowgate', 5, 54),
+  ('gallowgate', 6, 57), ('gallowgate', 7, 61), ('gallowgate', 8, 65), ('gallowgate', 9, 69), ('gallowgate', 10, 72),
+  ('gallowgate', 11, 76), ('gallowgate', 12, 80), ('gallowgate', 13, 83), ('gallowgate', 14, 87), ('gallowgate', 15, 91),
+  ('gallowgate', 16, 95), ('gallowgate', 17, 98), ('gallowgate', 18, 102), ('gallowgate', 19, 109), ('gallowgate', 20, 143),
+  ('hasks_ford', 1, 0), ('hasks_ford', 2, 562), ('hasks_ford', 3, 574), ('hasks_ford', 4, 586), ('hasks_ford', 5, 598),
+  ('hasks_ford', 6, 610), ('hasks_ford', 7, 622), ('hasks_ford', 8, 634), ('hasks_ford', 9, 646), ('hasks_ford', 10, 658),
+  ('hasks_ford', 11, 670), ('hasks_ford', 12, 675), ('hasks_ford', 13, 679), ('hasks_ford', 14, 683), ('hasks_ford', 15, 687),
+  ('hasks_ford', 16, 692), ('hasks_ford', 17, 696), ('hasks_ford', 18, 700), ('hasks_ford', 19, 704), ('hasks_ford', 20, 708),
+  ('krells_hold', 1, 0), ('krells_hold', 2, 7), ('krells_hold', 3, 19), ('krells_hold', 4, 31), ('krells_hold', 5, 43),
+  ('krells_hold', 6, 55), ('krells_hold', 7, 68), ('krells_hold', 8, 80), ('krells_hold', 9, 92), ('krells_hold', 10, 104),
+  ('krells_hold', 11, 116), ('krells_hold', 12, 121), ('krells_hold', 13, 125), ('krells_hold', 14, 130), ('krells_hold', 15, 135),
+  ('krells_hold', 16, 139), ('krells_hold', 17, 144), ('krells_hold', 18, 149), ('krells_hold', 19, 153), ('krells_hold', 20, 158),
+  ('lime_kilns', 1, 0), ('lime_kilns', 2, 79), ('lime_kilns', 3, 87), ('lime_kilns', 4, 94), ('lime_kilns', 5, 101),
+  ('lime_kilns', 6, 109), ('lime_kilns', 7, 116), ('lime_kilns', 8, 123), ('lime_kilns', 9, 131), ('lime_kilns', 10, 138),
+  ('lime_kilns', 11, 145), ('lime_kilns', 12, 152), ('lime_kilns', 13, 158), ('lime_kilns', 14, 164), ('lime_kilns', 15, 171),
+  ('lime_kilns', 16, 177), ('lime_kilns', 17, 183), ('lime_kilns', 18, 190), ('lime_kilns', 19, 196), ('lime_kilns', 20, 202),
+  ('meadowbrook_thicket', 1, 0), ('meadowbrook_thicket', 2, 73), ('meadowbrook_thicket', 3, 87), ('meadowbrook_thicket', 4, 101), ('meadowbrook_thicket', 5, 115),
+  ('meadowbrook_thicket', 6, 129), ('meadowbrook_thicket', 7, 144), ('meadowbrook_thicket', 8, 156), ('meadowbrook_thicket', 9, 161), ('meadowbrook_thicket', 10, 165),
+  ('meadowbrook_thicket', 11, 169), ('meadowbrook_thicket', 12, 174), ('meadowbrook_thicket', 13, 178), ('meadowbrook_thicket', 14, 182), ('meadowbrook_thicket', 15, 187),
+  ('meadowbrook_thicket', 16, 191), ('meadowbrook_thicket', 17, 195), ('meadowbrook_thicket', 18, 200), ('meadowbrook_thicket', 19, 204), ('meadowbrook_thicket', 20, 208),
+  ('mill_cellar', 1, 0), ('mill_cellar', 2, 77), ('mill_cellar', 3, 81), ('mill_cellar', 4, 84), ('mill_cellar', 5, 88),
+  ('mill_cellar', 6, 91), ('mill_cellar', 7, 95), ('mill_cellar', 8, 99), ('mill_cellar', 9, 102), ('mill_cellar', 10, 106),
+  ('mill_cellar', 11, 109), ('mill_cellar', 12, 113), ('mill_cellar', 13, 116), ('mill_cellar', 14, 120), ('mill_cellar', 15, 127),
+  ('mill_cellar', 16, 135), ('mill_cellar', 17, 143), ('mill_cellar', 18, 151), ('mill_cellar', 19, 159), ('mill_cellar', 20, 167),
+  ('millrace_sewer', 1, 0), ('millrace_sewer', 2, 3), ('millrace_sewer', 3, 9), ('millrace_sewer', 4, 15), ('millrace_sewer', 5, 21),
+  ('millrace_sewer', 6, 27), ('millrace_sewer', 7, 32), ('millrace_sewer', 8, 38), ('millrace_sewer', 9, 44), ('millrace_sewer', 10, 50),
+  ('millrace_sewer', 11, 55), ('millrace_sewer', 12, 64), ('millrace_sewer', 13, 72), ('millrace_sewer', 14, 81), ('millrace_sewer', 15, 89),
+  ('millrace_sewer', 16, 98), ('millrace_sewer', 17, 106), ('millrace_sewer', 18, 114), ('millrace_sewer', 19, 123), ('millrace_sewer', 20, 131),
+  ('mosslight_glade', 1, 0), ('mosslight_glade', 2, 6), ('mosslight_glade', 3, 18), ('mosslight_glade', 4, 30), ('mosslight_glade', 5, 42),
+  ('mosslight_glade', 6, 54), ('mosslight_glade', 7, 66), ('mosslight_glade', 8, 78), ('mosslight_glade', 9, 90), ('mosslight_glade', 10, 101),
+  ('mosslight_glade', 11, 109), ('mosslight_glade', 12, 114), ('mosslight_glade', 13, 120), ('mosslight_glade', 14, 125), ('mosslight_glade', 15, 131),
+  ('mosslight_glade', 16, 136), ('mosslight_glade', 17, 142), ('mosslight_glade', 18, 147), ('mosslight_glade', 19, 152), ('mosslight_glade', 20, 158),
+  ('muster_barrows', 1, 0), ('muster_barrows', 2, 528), ('muster_barrows', 3, 543), ('muster_barrows', 4, 559), ('muster_barrows', 5, 574),
+  ('muster_barrows', 6, 589), ('muster_barrows', 7, 604), ('muster_barrows', 8, 620), ('muster_barrows', 9, 635), ('muster_barrows', 10, 650),
+  ('muster_barrows', 11, 658), ('muster_barrows', 12, 666), ('muster_barrows', 13, 673), ('muster_barrows', 14, 681), ('muster_barrows', 15, 689),
+  ('muster_barrows', 16, 696), ('muster_barrows', 17, 704), ('muster_barrows', 18, 711), ('muster_barrows', 19, 719), ('muster_barrows', 20, 727),
+  ('pyre_field', 1, 0), ('pyre_field', 2, 6), ('pyre_field', 3, 17), ('pyre_field', 4, 27), ('pyre_field', 5, 38),
+  ('pyre_field', 6, 49), ('pyre_field', 7, 59), ('pyre_field', 8, 70), ('pyre_field', 9, 81), ('pyre_field', 10, 92),
+  ('pyre_field', 11, 99), ('pyre_field', 12, 104), ('pyre_field', 13, 108), ('pyre_field', 14, 113), ('pyre_field', 15, 118),
+  ('pyre_field', 16, 123), ('pyre_field', 17, 128), ('pyre_field', 18, 133), ('pyre_field', 19, 138), ('pyre_field', 20, 143),
+  ('sallow_moss', 1, 0), ('sallow_moss', 2, 68), ('sallow_moss', 3, 72), ('sallow_moss', 4, 77), ('sallow_moss', 5, 81),
+  ('sallow_moss', 6, 86), ('sallow_moss', 7, 90), ('sallow_moss', 8, 95), ('sallow_moss', 9, 99), ('sallow_moss', 10, 103),
+  ('sallow_moss', 11, 108), ('sallow_moss', 12, 112), ('sallow_moss', 13, 117), ('sallow_moss', 14, 121), ('sallow_moss', 15, 126),
+  ('sallow_moss', 16, 130), ('sallow_moss', 17, 135), ('sallow_moss', 18, 139), ('sallow_moss', 19, 144), ('sallow_moss', 20, 178),
+  ('the_icehouse', 1, 0), ('the_icehouse', 2, 129), ('the_icehouse', 3, 137), ('the_icehouse', 4, 144), ('the_icehouse', 5, 152),
+  ('the_icehouse', 6, 160), ('the_icehouse', 7, 167), ('the_icehouse', 8, 175), ('the_icehouse', 9, 182), ('the_icehouse', 10, 190),
+  ('the_icehouse', 11, 197), ('the_icehouse', 12, 205), ('the_icehouse', 13, 211), ('the_icehouse', 14, 217), ('the_icehouse', 15, 223),
+  ('the_icehouse', 16, 229), ('the_icehouse', 17, 235), ('the_icehouse', 18, 241), ('the_icehouse', 19, 247), ('the_icehouse', 20, 253),
+  ('the_slake', 1, 0), ('the_slake', 2, 50), ('the_slake', 3, 60), ('the_slake', 4, 69), ('the_slake', 5, 79),
+  ('the_slake', 6, 88), ('the_slake', 7, 98), ('the_slake', 8, 108), ('the_slake', 9, 117), ('the_slake', 10, 127),
+  ('the_slake', 11, 136), ('the_slake', 12, 139), ('the_slake', 13, 142), ('the_slake', 14, 145), ('the_slake', 15, 148),
+  ('the_slake', 16, 151), ('the_slake', 17, 155), ('the_slake', 18, 158), ('the_slake', 19, 161), ('the_slake', 20, 164),
+  ('the_tanyards', 1, 0), ('the_tanyards', 2, 73), ('the_tanyards', 3, 78), ('the_tanyards', 4, 83), ('the_tanyards', 5, 88),
+  ('the_tanyards', 6, 93), ('the_tanyards', 7, 98), ('the_tanyards', 8, 103), ('the_tanyards', 9, 108), ('the_tanyards', 10, 113),
+  ('the_tanyards', 11, 118), ('the_tanyards', 12, 123), ('the_tanyards', 13, 128), ('the_tanyards', 14, 133), ('the_tanyards', 15, 138),
+  ('the_tanyards', 16, 143), ('the_tanyards', 17, 148), ('the_tanyards', 18, 153), ('the_tanyards', 19, 158), ('the_tanyards', 20, 193),
+  ('wickstead', 1, 0), ('wickstead', 2, 45), ('wickstead', 3, 73), ('wickstead', 4, 102), ('wickstead', 5, 122),
+  ('wickstead', 6, 126), ('wickstead', 7, 131), ('wickstead', 8, 135), ('wickstead', 9, 140), ('wickstead', 10, 144),
+  ('wickstead', 11, 148), ('wickstead', 12, 153), ('wickstead', 13, 157), ('wickstead', 14, 162), ('wickstead', 15, 166),
+  ('wickstead', 16, 171), ('wickstead', 17, 175), ('wickstead', 18, 179), ('wickstead', 19, 184), ('wickstead', 20, 188))
+    select 1 from public.hr_piece_depths d full join next n on n.hunt_id = d.hunt_id and n.depth = d.depth
+     where d.step_from is distinct from n.step_from) then
+    update public.piece_depth_move set moved_at = now() where id;
+  end if;
+end $moved$;
 delete from public.hr_piece_rules;
 insert into public.hr_piece_rules (id, ranks, rank_depths, rare_traits, very_rare_traits, very_rare_banned, depths, found_max) values
   (true, 3, array[1, 8, 15]::int[], 1, 2, array['file_breaker+rams_head']::text[], 20, 32);
@@ -207,7 +300,7 @@ delete from public.hr_piece_grounds;
 insert into public.hr_piece_grounds (hunt_id, max_rank, gear_level, pity_step_rare, pity_step_very_rare) values
   ('ash_gardens', 3, 80, 974286, 19486),
   ('bellstone_cut', 1, 20, 1082540, 21651),
-  ('charwood', 3, 140, 1091200, 21825),
+  ('charwood', 3, 140, 995621, 19913),
   ('cobalt_delvings', 3, 140, 1091200, 21825),
   ('coppercap_warrens', 1, 40, 1136667, 22734),
   ('gallowgate', 3, 160, 960564, 19212),

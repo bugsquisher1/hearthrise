@@ -4,7 +4,7 @@
 // looks like.
 //
 // Extracted from tests/world-tick-token-leak.mjs on 2026-09-23 when
-// tests/world-tick-token-failclosed.mjs (Security T-1) needed the same fixtures
+// tests/world-tick-token-failclosed.mjs (Security T-1; retired 2026-12-23) needed the same fixtures
 // to build the (Vault, no pgcrypto) state. It is a MOVE, not a rewrite: every
 // string below is byte-for-byte what the leak guard pinned, and X-1 there still
 // pins the crypto shim against node:crypto, against the migration's own

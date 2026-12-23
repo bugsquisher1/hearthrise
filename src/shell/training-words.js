@@ -31,6 +31,7 @@ export function timeWords(ms) {
 export function endedWords(last) {
   if (!last) return '';
   if (last.reason === 'gold_out') return t('training.ended_gold_out');
+  if (last.reason === 'gold_reserve') return t('training.ended_gold_reserve');
   /* a session that reached a longest run; there is none now (Tyler 2026-12-21), so an older one reads as plainly ended */
   if (last.reason === 'hours' && TRAINING_RULES.maxHours) return t('training.ended_hours', { hours: TRAINING_RULES.maxHours });
   if (last.reason === 'left') return t('training.ended_left');
@@ -55,6 +56,7 @@ export function trainingRefusal(r) {
   if (!r || (r.verb !== 'training_start' && r.verb !== 'house_dummy')) return null;
   if (r.error === 'insufficient_gold' && num(r.fee) && num(r.purse)) return t('training.short_gold', { fee: whole(r.fee), purse: whole(r.purse) });
   if (r.error === 'insufficient_gold' && num(r.price) && num(r.purse)) return t('training.dummy_short', { price: whole(r.price), purse: gold(r.purse) });
+  if (r.error === 'bad_stop' && ['hours', 'level', 'reserve'].includes(r.why) && num(r.min) && num(r.max)) return t('training.bad_' + r.why, { min: whole(r.min), max: whole(r.max) });
   if (r.error === 'dummy_busy' && r.busy) return t('training.dummy_busy', { who: r.busy });
   if (r.error === 'hunt_open') return t('training.hunting');
   if (r.error === 'in_party') return t('training.in_party');

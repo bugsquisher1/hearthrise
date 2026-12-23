@@ -4,11 +4,17 @@
 // Runs every tests/hunt-core/*.mjs (this file excepted), each in its own node
 // process, and exits non-zero if any is red. Each test file carries its own
 // cases AND its mutation proofs (planted into temp copies of src/core +
-// src/data, never the tree), so this step is the plain run and the proof at
-// once. A core lane adds a test file here; nobody edits smoke.yml for it.
+// src/data, never the tree). A core lane adds a test file here; nobody edits smoke.yml for it.
 //
-//   node tests/hunt-core/run-all.mjs            every file
-//   node tests/hunt-core/run-all.mjs leash grid  just those
+//   node tests/hunt-core/run-all.mjs            every file's cases (every run)
+//   node tests/hunt-core/run-all.mjs --mutate   every file's cases and mutants (the nightly, behind tools/mutant-gate.mjs; a push
+//                                               that edits a file here plays that file's, tools/lib/night-proofs.mjs)
+//   node tests/hunt-core/run-all.mjs leash grid  just those (with or without --mutate)
+//   node tests/hunt-core/leash.mjs              one file, cases and mutants
+//
+// THE MUTANTS WAIT FOR THE NIGHT (Tyler, 2026-12-23). They ran inside the plain step, so no gate ever skipped them: about half of its
+// 28 minutes on every run. By day each file stops after its cases (tests/_mutant-batch.mjs casesDone), and a file that does not say it
+// stopped is red, so a new file cannot carry its mutants back into every run.
 //
 // FOUR AT A TIME, AS A POOL (lane r-green-first, 2026-11-07). This ran the files in fixed
 // batches of four and waited for each batch's slowest before starting the next, so the
@@ -21,14 +27,18 @@
 //
 // ITS OWN JOB (lane/ci-reds-1127): this step ran 11.0-26.5 min (first-week-bands alone up to 24.4) and took economy-selftests past its 52
 // on 45939361593, so it stands alone in economy-selftests-5.
-// ci-step: economy-selftests-5 | Hunt core — movement, leash, world step (cases + mutants)
+// ci-step: economy-selftests-5 | Hunt core — movement, leash, world step (cases; the mutants at night)
 // ci-run: node tests/hunt-core/run-all.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate
 import { readdirSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import { isMain } from '../_is-main.mjs';
+import { CASES_ONLY_SAID } from '../_mutant-batch.mjs';
+import { guardSources, touchedBy } from '../../tools/lib/guard-deps.mjs';
+import { fixtureSide, readHarness } from '../../tools/lib/harness-deps.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 export const POOL = 4;
@@ -85,13 +95,38 @@ export const runOne = (f, { dir = DIR, budgetMB = HEAP_BUDGET_MB, measure = heap
   });
 });
 
+/** The files a push's proof plays: those its diff edits, and those that load a fixture or a helper it edits. `changed`: the gate's
+    list (HR_MUTANT_SCOPE), or null for every file. `graphOf`: the tests and their fixtures (tools/lib/harness-deps.mjs). */
+export function picked(files, changed, graphOf = () => readHarness(join(DIR, '..', '..'), guardSources(join(DIR, '..', '..')), { engine: false })) {
+  if (!changed || changed.includes(AT + 'run-all.mjs')) return files;
+  const mine = changed.filter((f) => f.startsWith(AT) || HELPERS.includes(f));
+  if (!mine.length) return [];
+  const graph = graphOf();
+  const hit = new Set([...touchedBy(mine, graph.sources).keys(), ...fixtureSide(mine, { graph }).keys()]);
+  return files.filter((f) => hit.has(AT + f));
+}
+const AT = 'tests/hunt-core/';
+const HELPERS = ['tests/_mutant-batch.mjs', 'tests/_mutant-verdict.mjs'];
+
+/** A day's verdict on a file: red too when it never said that its mutants wait. */
+export const verdictOf = (r, mutate) => (mutate || r.code !== 0 || r.out.split('\n').includes(CASES_ONLY_SAID) ? r
+  : { ...r, code: 1, out: r.out + '\nDAY  ' + r.f + ' did not stop after its cases: call casesDone(R) (tests/_mutant-batch.mjs) where its mutants begin' });
+
+/** What the gate handed over (tools/mutant-gate.mjs), or null: every file. */
+function scopeOf(env) {
+  if (!env.HR_MUTANT_SCOPE) return null;
+  try { const c = JSON.parse(readFileSync(env.HR_MUTANT_SCOPE, 'utf8')).changed; return Array.isArray(c) ? c : null; } catch { return null; }
+}
+
 async function main(argv) {
   const only = argv.filter((a) => !a.startsWith('-'));
-  const files = readdirSync(DIR).filter((f) => f.endsWith('.mjs') && f !== 'run-all.mjs')
-    .filter((f) => !only.length || only.includes(f.replace(/\.mjs$/, ''))).sort();
+  const mutate = argv.includes('--mutate');
+  const all = readdirSync(DIR).filter((f) => f.endsWith('.mjs') && f !== 'run-all.mjs').sort();
+  const files = picked(all, mutate ? scopeOf(process.env) : null).filter((f) => !only.length || only.includes(f.replace(/\.mjs$/, '')));
   if (!files.length) { console.error('run-all: no hunt-core test files matched'); return 1; }
+  if (mutate) delete process.env.HR_CASES_ONLY; else process.env.HR_CASES_ONLY = '1';
   const t0 = Date.now();
-  const results = await pool(files, POOL, runOne);
+  const results = (await pool(files, POOL, runOne)).map((r) => verdictOf(r, mutate));
   let red = 0;
   for (const r of results) {
     const tag = r.code === 0 ? 'ok ' : 'RED';
@@ -99,7 +134,7 @@ async function main(argv) {
     if (r.code !== 0) { red++; console.log(r.out.trim().split('\n').map((l) => '    ' + l).join('\n')); }
   }
   const top = results.filter((r) => r.heap).sort((a, b) => b.heap.heapMB - a.heap.heapMB)[0];
-  console.log('hunt-core: ' + (results.length - red) + '/' + results.length + ' green, ' + Math.round((Date.now() - t0) / 1000) + ' s, ' + POOL + ' at a time'
+  console.log('hunt-core' + (mutate ? ', cases and mutants' : ', cases') + ': ' + (results.length - red) + '/' + results.length + ' green, ' + Math.round((Date.now() - t0) / 1000) + ' s, ' + POOL + ' at a time'
     + (top ? ', top heap ' + top.heap.heapMB + ' MB (' + top.f + ') of a ' + HEAP_BUDGET_MB + ' MB budget' : ''));
   return red ? 1 : 0;
 }

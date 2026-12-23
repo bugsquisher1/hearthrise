@@ -485,6 +485,8 @@ export function huntSessionFromRead(h, instanceId) {
     swingIndex: num(h.swing_index),
     bag: h.bag || {},
     hoursLimit: num(h.hours_limit),
+    /* A TRAINING SESSION'S TARGET LEVEL (hunt_sessions.stop_level, hr_training_start p_stop); absent or null = none. */
+    stopLevel: num(h.stop_level),
     leaveAtMs: num(h.leave_at_ms),
     changeAtMs: num(h.change_at_ms),
     /* THE KILL SWITCH ends the hunt at its first boundary ('server', END_ORDER

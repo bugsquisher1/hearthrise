@@ -35,6 +35,7 @@
 import { t } from '../render/player-text.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { RESUME_AFTER_END } from '../data/hunt-sessions.js';
+import { EVENT_OVER } from '../session/world-boss-sections.js';
 import { townActivityWords, partyMembershipOf } from '../session/party-sections.js';
 import { huntOf, serverNowOf, settingsOf, staminaOf } from '../session/hunt-sections.js';
 import { nameOf, carriedOf } from '../session/item-sections.js';
@@ -61,6 +62,8 @@ const NEXT = Object.freeze({ hours: 'away.next_longer', heals_out: 'away.next_fo
   stamina: 'away.next_stamina', party_member_left: 'away.next_party', party_member_died: 'away.next_party',
   /* a ground outgrown (src/data/hunt-grounds.js endsAtLevel): the way on is a harder ground, which the summary names and Hunts tags */
   outgrown: 'away.next_outgrown',
+  /* a full bag (played 2026-12-23: it named When the hunt ends, which never runs after one) */
+  bag_full: 'away.next_bag',
   /* a death (QA pass 6: "set When the hunt ends" was no next step): only Bold can die, so the way on is a safer Risk */
   died: 'away.next_died' });
 /* A training session's: its cap reached, start it again; the purse's end and every other say it all already. */
@@ -114,6 +117,9 @@ export function staminaFreeOf(cs) {
   return LOOPS.filter((l) => l.open(cs)).map((l) => ({ id: l.id, go: l.go, words: l.words.map((k) => t(k)), label: t(l.label) }));
 }
 
+/** An end nobody pressed: an automatic one (hunt-sessions.js RESUME_AFTER_END), or the world boss's event over; never a Leave by hand. */
+export const endedAlone = (reason) => RESUME_AFTER_END.includes(reason) || reason === EVENT_OVER;
+
 /* Under this share of the server's cap, stamina covers no hunt worth the trip, and the return card names the loops that use none. */
 const STAMINA_SHORT_PART = 0.25;
 /** The server's stamina is under STAMINA_SHORT_PART of its cap; false when it has not sent both. Pure. */
@@ -128,7 +134,7 @@ export function staminaShort(cs) {
  * @returns {{kind: 'went', went: string}|{kind: 'waited', idleMs: number, next: string|null, item?: string}|null}
  */
 export function afterHuntOf(st, h, nowMs, spare, leads = true) {
-  if (!h || !h.ended || !Number.isFinite(h.endedAtMs) || !Number.isFinite(nowMs) || !RESUME_AFTER_END.includes(h.endReason)) return null;
+  if (!h || !h.ended || !Number.isFinite(h.endedAtMs) || !Number.isFinite(nowMs) || !endedAlone(h.endReason)) return null;
   if (!st || typeof st !== 'object') return null;
   const ground = HUNT_INDEX[h.huntId];
   const home = h.endedAtMs + (ground && Number.isFinite(ground.travelS) ? ground.travelS * 1000 : 0);
@@ -143,6 +149,8 @@ export function afterHuntOf(st, h, nowMs, spare, leads = true) {
   const idleMs = Math.max(0, nowMs - home);
   if (roomOfHunt(h.huntId)) return { kind: 'waited', idleMs, next: null };
   if (ground && ground.tower === true) return { kind: 'waited', idleMs, next: null };
+  /* the event sends its hunts home as a Leave, which starts no "When the hunt ends" choice: no tip names one */
+  if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };
   if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };
   if (h.endReason === 'gold_out' && typeof spare === 'string') return { kind: 'waited', idleMs, next: 'away.next_bar', item: spare };
   /* a purse that ran out over a reserve of 0 has no reserve to lower (QA pass 11 F6; withFloor) */

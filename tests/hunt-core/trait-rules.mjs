@@ -28,6 +28,7 @@ import { join } from 'node:path';
 import { loadCore, plant, makeReport, ROOT } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 async function load(root) {
@@ -507,6 +508,7 @@ for (const [cn, fn] of Object.entries(cases)) {
   try { why = await fn(M0); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 if (!process.argv.includes('--no-mutants')) for (const mu of mutants) {
   if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }
   /* the trees a planted run needs: the real settle's (play-ground.mjs) and, for the view's cases, the log's own import graph */

@@ -39,6 +39,8 @@
 //             pended through 15 min of it lands; the control, three unrelated failures (other grounds, other codes), restarts
 //   STARVED ★ a throw whose ladder the body's OTHER hunts' engine time stopped is not counted; one that spent the budget alone is
 //   VALUE   ★ a commit the database refused for a value (22003) is tried once, never in halves, and counted
+//   UNREAD  ★ a hunt whose very read throws (no instance in hand) costs only itself: the hunt behind it settles in the same fire. Nothing
+//             caught it broken (2026-12-23, tick.js's catch around settleHunt taken out: ten world-tick and hunt guards stayed green)
 //   RETRY   ★ a transient database error (57014, a statement timeout) is a clean retry: never counted, the party skipped this
 //             fire, the player door's error carries its code
 // ════════════════════════════════════════════════════════════════════════
@@ -359,6 +361,22 @@ const ARMS = {
     return problems;
   }),
 
+  UNREAD: async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const h = await hunter(db, M, { ...STRONG });
+    const nb = await soloNeighbour(db, M, 1);
+    const base = makeExec(db);
+    const sels = await selOf(db, [h.sid, nb.sid]);
+    if (sels.length !== 2 || sels[0].session_id !== h.sid) problems.push(`CONTROL: the unread hunt is not first in the body: ${JSON.stringify(sels)}`);
+    const who = sels[0].user_id;
+    const r = await tick(db, M, [h.sid, nb.sid], { exec: async (text, params) => {
+      if ((params || []).some((p) => String(p).includes(who))) throw new Error('planted: this hunt cannot be read');
+      return base(text, params);
+    } });
+    if (r.settled !== 1 || r.refused !== 1) problems.push(`a body whose first hunt cannot be read answered ${JSON.stringify(r)}; want it refused and the next one settled`);
+    return problems;
+  }),
+
   VALUE: async (db, M) => inTx(db, async () => {
     const problems = [];
     const h = await hunter(db, M, { ...STRONG });
@@ -416,6 +434,8 @@ const MUTANTS = [
     from: '  const starved = () => budgetSpent(budget) && ownMs < budget.limitMs;', to: '  const starved = () => false;' },
   { arm: 'STARVED', name: 'a settle that spent the whole budget alone is never counted (it freezes)', file: HS,
     from: '  const starved = () => budgetSpent(budget) && ownMs < budget.limitMs;', to: '  const starved = () => budgetSpent(budget);' },
+  { arm: 'UNREAD', name: 'a hunt that cannot be read ends the fire for every hunt behind it', file: TK,
+    from: "        v = { outcome: 'refused', reason: (dbRetryCode(e) ?", to: "        throw e; v = { outcome: 'refused', reason: (dbRetryCode(e) ?" },
   { arm: 'VALUE', name: 'a refused value is paid in halves', file: HS, from: ' || dbDataCode(e) ||', to: ' ||' },
   { arm: 'RETRY', name: 'a transient database error is counted against the hunt', file: HS,
     from: '  return retry || skew ? { ...v, faultCovers: coversOf(plan) } : faultMark(', to: '  return false ? { ...v, faultCovers: coversOf(plan) } : faultMark(' },

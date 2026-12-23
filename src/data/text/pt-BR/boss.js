@@ -9,6 +9,8 @@ export const WORLD_BOSS = {
   health: 'Vida do Chefe',
   defeated: 'Derrotado',
   points: 'Pontos do Evento',
+  loot: 'Ouro e Espólios',
+  loot_none: 'Nenhum',
   rewards: 'Recompensas',
   no_rewards: 'Nenhuma em eventos de teste',
   at_points: '{n} Pontos',

@@ -80,6 +80,8 @@ export const ACCEPTED = Object.freeze([
   { col: 'hunt_parties.*', verbs: ['hr_hunt_party_invite_own', 'hr_hunt_party_kick'],
     why: 'a seat added or a party opened changes no open session (a hero joins a hunt only by entering: hr_hunt_enter_check refuses an open one); a kick closes the kicked session at the horizon (hr_hunt_close_at) and its read flag only stops the kicked end sending anyone home, which can bring no end forward' },
   { col: 'hunt_party_members.*', verbs: ['hr_hunt_party_invite_own', 'hr_hunt_party_kick'], why: 'the seats, as hunt_parties above' },
+  ...['hunt_parties.closed_at', 'hunt_party_members.*'].map((col) => ({ col, verbs: ['hr_hunt_party_invite_cancel'],
+    why: 'it closes a party only through hr_party_close_if_alone, whose test (hr_party_alone) answers no while any hunt is open in that party: at one seat with no hunt open, no settle reads the party, its seat or its close (1706, S-247)' })),
   { col: 'player_item_rules.*', verbs: ['hr_hunt_preset_apply'],
     why: 'a setup writes each rule\'s restock count only: locked and loot_rule pass through hr_item_rule_put as the row holds them' },
   { col: 'trait_pieces.*', verbs: ['hr_chest_open', 'hr_piece_sell'],

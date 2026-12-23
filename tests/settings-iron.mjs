@@ -9,7 +9,7 @@
 //   ... --shots DIR                              each page at each size, for the visual gate
 //
 //   ST-1  every live setting has a home in the new window, once; no page's Restore Defaults holds the language or the session recording
-//   ST-2  whose text shows: with Only My Hero another hero's number is hidden and the viewed hero's own, given or taken, stays
+//   ST-2  whose text shows: with Viewed Hero Only another hero's number is hidden and the viewed hero's own, given or taken, stays
 //   ST-3  at 1366×768 and 1920×1080, in town and in a hunt: every page opens, its presses and the foot stand in view with no scrolling, and
 //         the window is over no action bar
 //   ST-4  a preset writes its whole set, a switch thrown by hand makes it Custom, Apply to All Heroes says what it did
@@ -70,7 +70,7 @@ function pure() {
   const cs = (textFrom) => ({ slot: 0, uid: 'u', record: { residue: { textFrom, combatText: PRESETS.find((p) => p.id === 'all').shows } }, read: () => null, live: { heroUnits: () => [{ unit: 1, seat: 0, self: true }, { unit: 2, seat: 1, self: false }] } });
   const all = readHunt(cs('all')), me = readHunt(cs('me')), at = (r) => [r.shown('dealt', false, 7, 1), r.shown('taken', false, 1, 7), r.shown('heal', false, 1, 2), r.shown('dealt', false, 7, 2), r.shown('taken', false, 2, 7)].map(Number).join('');
   if (at(all) !== '11111') fails.push('ST-2 with every hero\'s text on, the numbers shown are ' + at(all));
-  if (at(me) !== '11100') fails.push('ST-2 with Only My Hero the numbers shown are ' + at(me) + ', want the viewed hero\'s three alone');
+  if (at(me) !== '11100') fails.push('ST-2 with Viewed Hero Only the numbers shown are ' + at(me) + ', want the viewed hero\'s three alone');
   /* the filter: the words and their disguises, never a word that only holds one */
   const hid = cleaned('FUCK this sh1t, kurwa, porra!'), left = 'class assassin Scunthorpe shiitake pedal cockatrice 10000 gp';
   if (/fuck|sh1t|kurwa|porra/i.test(hid) || !/this/.test(hid) || cleaned(left) !== left) fails.push('ST-8 the filter reads ' + hid + ' / ' + cleaned(left));
@@ -127,7 +127,7 @@ async function checks(overrides, shots, opts) {
         const r = readHunt({ slot: 0, uid: 'u', record: { residue: { textFrom: 'me', combatText: shows } }, read: () => null, live: { heroUnits: () => [{ unit: 1, seat: 0, self: true }, { unit: 2, seat: 1, self: false }] } });
         return [r.shown('dealt', false, 7, 1), r.shown('taken', false, 1, 7), r.shown('heal', false, 1, 2), r.shown('dealt', false, 7, 2), r.shown('taken', false, 2, 7)].map(Number).join('');
       }, PRESETS.find((p) => p.id === 'all').shows);
-      if (at !== '11100') fails.push('ST-2 in the page, Only My Hero shows ' + at + ', want 11100');
+      if (at !== '11100') fails.push('ST-2 in the page, Viewed Hero Only shows ' + at + ', want 11100');
       await ctx.close();
     }
 
@@ -362,7 +362,7 @@ async function checks(overrides, shots, opts) {
         if (/already|exist/i.test(taken) || !taken || JSON.stringify(await calls()) !== '[{"email":"new@example.test"}]' || !/Confirmation sent/.test(await said())) fails.push('ST-12 a new email: ' + JSON.stringify([taken, await calls(), await said()]));
         await page.evaluate(() => { window.__authCalls = []; });
         await press('[data-hs-act="acc-others"]');
-        if (JSON.stringify(await calls()) !== '[{"out":"others"}]' || !/Done/.test(await said()) || !(await page.$(W + '.si'))) fails.push('ST-12 Sign Out Others: ' + JSON.stringify([await calls(), await said()]));
+        if (JSON.stringify(await calls()) !== '[{"out":"others"}]' || !/^Other devices signed out/.test(await said()) || !(await page.$(W + '.si'))) fails.push('ST-12 Sign Out Others: ' + JSON.stringify([await calls(), await said()]));
       }
       if (errors.length) fails.push('ST-12 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -379,7 +379,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['ST-2 Only My Hero shows everyone', 'src/hunt-view/scene-read.js', "textFrom !== 'me' ||", "textFrom !== 'nobody' ||"],
+  ['ST-2 Viewed Hero Only shows everyone', 'src/hunt-view/scene-read.js', "textFrom !== 'me' ||", "textFrom !== 'nobody' ||"],
   ['ST-3 the foot is under the page', 'src/styles/iron-settings.css', 'height: 640px;', 'height: 1640px; flex-shrink: 0 !important;'],
   ['ST-4 a preset leaves whose text as it was', 'src/shell/windows/settings-iron/combat.js', "ctx.character.setResidue('textFrom', p.from);", ''],
   ['ST-5 Restore Defaults never asks', 'src/shell/windows/settings-iron/restore.js', "if (action === 'restore') { v.ask = true; return true; }", "if (action === 'restore') action = 'restore-yes';"],

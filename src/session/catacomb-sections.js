@@ -20,6 +20,7 @@
 // server's shape is dropped, never mended: the tab shows less, never something the server did not say.
 // ════════════════════════════════════════════════════════════════════════
 
+import { say } from '../data/lang.js';
 import { paysOf, fieldOf, climbPlaceOf, chestOf } from './tower-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -51,7 +52,7 @@ function rulesOf(r) {
 /* One wing: its id, hunt, name and the hero's numbers in it. A start list out of the server's shape is no start (never mended). */
 function wingOf(w) {
   if (!isObj(w) || !word(w.wing) || !word(w.hunt) || !name(w.name)) return null;
-  return Object.freeze({ wing: w.wing, hunt: w.hunt, name: name(w.name), best: nat(w.best) ?? 0, record: nat(w.record),
+  return Object.freeze({ wing: w.wing, hunt: w.hunt, name: say(name(w.name)), best: nat(w.best) ?? 0, record: nat(w.record),
     checkpoints: rising(w.checkpoints) || Object.freeze([]), lastStart: nat(w.last_start) });
 }
 

@@ -172,9 +172,9 @@ export const COACH = {
   offer_works_open: 'Abrir Casa',
   io_time: '+{hours} por {price}',
   io_time_party: '+{hours} por Herói, {price} no Total',
-  io_time_each: '+{hours} por compra',
+  io_time_each: '+{hours} por Compra',
   io_goal: '{name}: {price}. Também é possível comprar tempo de caça extra todos os dias.',
-  io_goal_work: 'A próxima obra do salão custa {price}. Também é possível comprar tempo de caça extra todos os dias.',
+  io_goal_work: 'A próxima obra da Casa custa {price}. Também é possível comprar tempo de caça extra todos os dias.',
   io_works: 'Ouro suficiente para a próxima obra do salão.',
   io_works_price: 'Próxima Obra: {price}',
   depth: 'O grupo vai mais fundo quando as lutas vão bem. Lá, os monstros são mais fortes e rendem mais XP e espólios.',
@@ -232,5 +232,5 @@ export const COACH = {
   iron_start_party_in: 'Pressione Iniciar Caçada. Os monstros daqui são mais difíceis, feitos para um grupo de quatro.',
   iron_loadout_head: 'Salve uma Predefinição',
   iron_loadout: 'Abra Predefinições (P), depois pressione Nova Predefinição e Salvar Predefinição.',
-  iron_loadout_in: 'Pressione Nova Predefinição, dê um nome e pressione Salvar Predefinição.',
+  iron_loadout_in: 'Pressione Nova Predefinição, digite um nome e pressione Salvar Predefinição.',
 };

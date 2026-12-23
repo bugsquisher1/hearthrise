@@ -60,7 +60,7 @@ Esta é a única coisa que coletamos que muita gente não esperaria, então aqui
 
 **Para onde vai e por quanto tempo.** Para o PostHog, nos Estados Unidos, ligada ao ID da sua conta. Configuramos o PostHog para apagar as gravações depois de 30 dias.
 
-**Vem desligada por padrão.** Você não é gravado, a menos que ligue. Para ligar, abra Ajustes (pressione Escape), busque **Compartilhar gravações da sessão** e ative a opção. Desligue no mesmo lugar. A gravação para na hora, e nada mais é gravado depois disso. A escolha é salva com seus personagens, então vale também nos seus outros aparelhos. As gravações já feitas são apagadas no prazo acima, ou antes, se você pedir.
+**Vem desligada por padrão.** Você não é gravado, a menos que ligue. Para ligar, abra Ajustes (pressione Escape), busque **Compartilhar Gravações da Sessão** e ative a opção. Desligue no mesmo lugar. A gravação para na hora, e nada mais é gravado depois disso. A escolha é salva com seus personagens, então vale também nos seus outros aparelhos. As gravações já feitas são apagadas no prazo acima, ou antes, se você pedir.
 
 **Como desligar todos os dados de uso e relatos de erro em uma visita.** Adicione ?noanalytics=1 ao final do endereço do jogo na web, por exemplo https://hearthrise.net/play.html?noanalytics=1. Nessa visita, nada é enviado ao PostHog nem ao Sentry. Você precisa fazer isso cada vez que abrir o jogo.
 

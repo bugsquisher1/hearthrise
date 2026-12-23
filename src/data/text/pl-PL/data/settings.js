@@ -100,7 +100,7 @@ export const SETTINGS = {
   'Opens or closes the Hunt summary window.': 'Otwiera lub zamyka okno Podsumowanie polowania.',
   'Open HUD Layout': 'Otwórz Układ interfejsu',
   'Opens or closes the HUD Layout window.': 'Otwiera lub zamyka okno Układ interfejsu.',
-  'Open Configure Action': 'Otwórz Ustaw akcję',
+  'Configure Action Window': 'Okno Ustaw akcję',
   'Opens or closes the Configure Action window.': 'Otwiera lub zamyka okno Ustaw akcję.',
   'Opens or closes the Chat window.': 'Otwiera lub zamyka okno Czat.',
   'Opens or closes the Friends window.': 'Otwiera lub zamyka okno Znajomi.',

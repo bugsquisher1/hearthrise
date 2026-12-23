@@ -95,5 +95,5 @@ export function joinedWords(r) {
   const joined = r && Array.isArray(r.joined) ? r.joined : [];
   const passed = r && Array.isArray(r.passed) ? r.passed : [];
   return (joined.length ? say({ one: '{names} joined the party', other: '{names} joined the party' }, { count: joined.length, names: andWords(joined) }) : say('Joined the party'))
-    + passed.map((x) => '. ' + (x.error === 'hunt_open' ? say('{name} is out hunting and stays behind', { name: x.name }) : say('{name} is in another party and stays behind', { name: x.name }))).join('') + (passed.length ? '.' : '');
+    + passed.map((x) => '. ' + (x.error === 'hunt_open' ? say('{name} is out hunting and stays behind', { name: x.name }) : say('{name} is in another party and stays behind', { name: x.name }))).join('') + '.';
 }

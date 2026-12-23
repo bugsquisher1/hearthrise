@@ -24,6 +24,8 @@
 :root[data-ui="iron"] .bt-cols { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 372px minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .bt-side { min-height: 0; padding-right: 2px; overflow: hidden auto; scrollbar-width: thin; }
 :root[data-ui="iron"] .bt-side .ik-sec { margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
+/* the wings stand over the Catacombs' page: its sections close up, so Descent starts in view */
+:root[data-ui="iron"] .bt-pane[data-pane="catacomb"] .bt-side .ik-sec { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); }
 :root[data-ui="iron"] .bt [data-hs-act="bt-tip"] { cursor: default; }
 
 /* ── THE SHAFT ── */

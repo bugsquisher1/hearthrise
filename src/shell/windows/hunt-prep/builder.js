@@ -123,7 +123,7 @@ function syncDraft(sc, view) {
 }
 
 /* The picked setup's worn gear: the server's equipment for the setup in use, its saved gear row for another. */
-function gearOf(cs, sc) {
+export function gearOf(cs, sc) {
   const mine = (setupsOf(cs) || []).find((x) => x.preset === sc.picked) || null;
   const saved = (presetsOf(cs) || []).find((p) => p.preset === sc.picked);
   return mine && mine.inUse ? equipmentOf(cs) || {} : saved ? saved.gear : {};
@@ -194,16 +194,22 @@ function patchOptions(root, sc, off, cs) {
   text(root.querySelector('.hpb-gold-line'), t(sc.goldCapped ? 'prep.gold_max' : 'prep.gold_line_max', { gold: gold(GOLD_FLOOR.max) }));
 }
 
-/** Patch the column: the view, the draft, every control, the grid and the footer's Save buttons. */
-export function patchBuilder(root, ctx, sc, hunting, repaint) {
-  const cs = ctx.character;
+/** THE PICKED SETUP AND ITS COPY, brought up to the server: { view, reading }, what a drawing of the builder starts from (this column, and the new
+    interface's page: ./loadouts.js). `reading`: 'reading', 'refused' (sc.read.error says why) or null. */
+export function readPicked(ctx, sc, repaint) {
   const view = viewOf(ctx, sc, repaint);
   syncDraft(sc, view);
   sc.view = view;
+  return { view, reading: !view && sc.read && sc.read.preset === sc.picked ? sc.read.state : null };
+}
+
+/** Patch the column: the view, the draft, every control, the grid and the footer's Save buttons. */
+export function patchBuilder(root, ctx, sc, hunting, repaint) {
+  const cs = ctx.character;
+  const { view, reading } = readPicked(ctx, sc, repaint);
   const live = settingsOf(cs);
   const current = !!live && sc.picked === live.preset;
   const off = sc.pending;
-  const reading = !view && sc.read && sc.read.preset === sc.picked ? sc.read.state : null;
   const readLine = root.querySelector('.hpb-read');
   /* A refused read says the server's why in the one table's words (rate_limited, no_character, a network miss). */
   text(readLine, reading === 'reading' ? t('prep.reading_setup') : reading === 'refused' ? refusalWords(sc.read.error) : '');
@@ -241,14 +247,14 @@ export function patchBuilder(root, ctx, sc, hunting, repaint) {
     ONE BAR TRUTH (the full-game audit's A26, 2026-11-18: Save left "Not saved: Preset 1"): the bar in use is the setup this window names,
     so when the server holds no setup row for it, Save also keeps it as one, ONE hr_hunt_preset_save under its own name after the bar
     (keepAsSetup: in town, and only on a number the server lets this hero open). */
-export function saveDraft(ctx, sc, repaint, andUse) {
+export async function saveDraft(ctx, sc, repaint, andUse) {
   const cs = ctx.character;
   if (!sc.draft || sc.pending || sc.stale) return;
   const preset = sc.picked;
   const opts = optionsOf(sc.draft);
   const keep = keepAsSetup(cs, preset);
   const name = ((presetsOf(cs) || []).find((p) => p.preset === preset) || keep || {}).name || t('prep.setup_n', { n: preset + 1 });
-  runIntent(sc, repaint, async () => {
+  return runIntent(sc, repaint, async () => {
     const r = await cs.setHuntOptions(preset, opts);
     if (!r.ok) return r;
     if (keep) { const k = await cs.savePreset(preset, keep.name); if (!k || !k.ok) return k || { ok: false, error: 'network' }; }

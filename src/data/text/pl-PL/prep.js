@@ -152,8 +152,4 @@ export const PREP = {
   setups_what: 'Sprzęt, pasek akcji i styl walki',
   use_equipped_none: 'Wybierz zapisany zestaw',
   roles: 'Inne style walki',
-  tab_bar: 'Pasek akcji',
-  tab_tactics: 'Taktyka',
-  tab_setups: 'Zestawy',
-  tab_setup: 'Zestaw',
 };

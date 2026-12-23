@@ -13,7 +13,7 @@ import { creatureArt, drawCreature } from '../../../render/creature-sprite.js';
 import { paintFace } from '../../hero-face.js';
 import { headIndex, HEAD_CROP } from '../../tower-stage.js';
 
-const S = A.SCALE, TICK_MS = 120, GAP = 42;
+const S = A.SCALE, FRAME_MS = 120, GAP = 42;
 /* the 4x4 ordered dither the dark falls through, so no band of it is a flat step */
 const BAYER = Object.freeze([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16));
 const RUNS = new WeakMap();   // the shaft's box -> { m, sig, h, live, timer }
@@ -124,7 +124,7 @@ function start(doc, box, run) {
     run.painted = box.scrollTop;
   };
   run.still = run.m.calm;
-  if (!run.timer) run.timer = win.setInterval(tick, TICK_MS);
+  if (!run.timer) run.timer = win.setInterval(tick, FRAME_MS);
   tick();
 }
 

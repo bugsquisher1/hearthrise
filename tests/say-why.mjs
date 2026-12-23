@@ -557,6 +557,13 @@ export const REASONS = Object.freeze({
     { cond: 'off || !sc.draft || sc.stale', words: "t('prep.changed')", where: 'Save: the state line says the setup changed on the bar, load it again' },
     { cond: 'off || !sc.draft || sc.stale || hunting', words: "t('prep.changed')", where: 'Save and use: the same, and the town-only note while hunting (setups.js)' },
   ],
+  /* LOADOUTS (?ui=iron, 2026-12-23): the same builder's rules, in one row under the bar */
+  'src/shell/windows/hunt-prep/loadouts.js': [
+    { cond: 'off || blank(d && d.stance)', words: "s.reading ? [t('annex.ld_loading')]", where: 'stance: off until the copy of the loadout is read (the foot says Loading, or the refusal)' },
+    { cond: 'off || blank(d && d.chase)', words: "s.reading ? [t('annex.ld_loading')]", where: 'chase: the same' },
+    { cond: 'off || blank(d && d.distance) || to < HERO_DISTANCE.min || to > HERO_DISTANCE.max', words: "s.reading ? [t('annex.ld_loading')]", where: 'distance: the same, and at the ends of HERO_DISTANCE, which the count between the two steps shows' },
+    { cond: 'off || blank(d && d.goldFloor)', words: "s.reading ? [t('annex.ld_loading')]", where: 'the gold reserve: the same' },
+  ],
   'src/shell/windows/character/titles.js': [
     { cond: 'w.off', words: "t('sheet.need_more_2', { short: gold(short) })", where: 'the row\'s own line says how much more gold; a row short of its kills has no button, its line says the count' },
   ],

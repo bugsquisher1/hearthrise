@@ -93,6 +93,16 @@ export function evenAskOf(rules, bid) {
   return ask;
 }
 
+/** The cheapest ask at which listing `qty` leaves the seller at least what the store pays for them (`each`), the cut and the listing fee both
+ *  paid: the new Sell sheet's Net Proceeds counts the fee, so its Match Shop does too (town review T77: 6,957 gp against the Shop's 7,031). */
+export function evenListAsk(rules, qty, each) {
+  const taken = rules.cutBp + rules.feeBp;
+  if (taken >= 10000 || !(qty > 0)) return Math.max(1, each);
+  let ask = Math.max(1, Math.floor(each * 10000 / (10000 - taken)) - 1);
+  while (netLotOf(rules, qty, ask) - feeOf(rules, qty, ask) < qty * each) ask++;
+  return ask;
+}
+
 /**
  * THE BUY PLAN: `want` units, cheapest first across other accounts' listings, as the lines one press sends in order.
  * Own listings never fill it (the server refuses them `own_listing`). A line's `each` becomes its `max_each`, so a

@@ -126,7 +126,9 @@
 :root[data-ui="iron"] .mk-foot { align-self: end; display: flex; align-items: center; gap: calc(5 * var(--m-ap)); min-width: 0; height: calc(16 * var(--m-ap)); white-space: nowrap; color: var(--k-label); }
 :root[data-ui="iron"] .mk-purse { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-count > b { color: var(--k-value); }
-:root[data-ui="iron"] .mk-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--k-value); }
+:root[data-ui="iron"] .mk-msg { min-width: 0; max-height: 32px; overflow: hidden; line-height: 16px; white-space: normal; text-wrap: balance; color: var(--k-value); }
+/* an answer stands whole, two rows if it must, on the count's room (town review T78: "for 7,324 g…"); the count is on My Listings' tab too */
+:root[data-ui="iron"] .mk-foot:has(> .mk-msg:not(:empty)) > .mk-count { display: none; }
 :root[data-ui="iron"] .mk-foot > .hh-tool { flex: none; margin-left: auto; }
 :root[data-ui="iron"] .mk-msg.ik-warn { color: var(--k-loss); }
 

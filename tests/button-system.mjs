@@ -59,7 +59,7 @@ export const CONTROLS = Object.freeze({
   // the same square on a page inside an iron window (iron-kit's close cell: the Inventory's slot list, its picked stack)
   'ik-cell': 'head',
   // tabs: underlined words under the band
-  'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hpi-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
+  'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
   // the new Hunts window (hunts-iron.css, depth-guide.css): the Loot tab's lists, the Depth Guide's chapters, the hunt under way over another ground's page, the map's zoom
   'hl-tab': 'tab', 'dg-tab': 'tab', 'hd-now': 'row', 'hf-pen-go': 'row', 'hmap-step': 'head', 'hf-more': 'head',
   // the new Shop (shop-iron/*, iron-shop.css): a ware on its shelf, a hero in the comparison and a savings goal are rows pressed whole; a service's room is the picked choice
@@ -72,6 +72,8 @@ export const CONTROLS = Object.freeze({
   'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab', 'ti-trophy': 'row',
   // the new Great Hearth (hearth-iron.js): the Remains on the hearth's step and how full Auto-burn keeps the fire are picked choices, Sell the Rest a switch
   'ti-rem': 'choice', 'ti-keep': 'choice', 'ti-check': 'choice',
+  // the new Loadouts (hunt-prep/loadouts.js, iron-loadouts.css): a hero standing on the boards is the picked choice
+  'ld-stand': 'choice',
   // the new Book (book-iron/*, iron-book.css): a page's name, a drop's plate, a creature on its ground and a bookmark are pressed whole, in ink on the paper; the sections' tabs; the arrow at a page's foot
   'bk-press': 'row', 'bk-tab': 'tab', 'bk-more': 'head',
   // the new Work (work-iron/*, iron-work.css): a hero of the crew is a row pressed whole, a trade's sign is the window's tab, a job a row pressed whole, Train After This Job a switch

@@ -160,6 +160,38 @@
 /* what the picked job's trade is, under its name (work-jobs.js aboutHtml) */
 .hw-jobs-detail .hw-job-about { display: block; margin: 2px 0 6px; color: var(--ink-2); }
 
+/* THE TOOL AND THE WORKSTATION (work-bench.js; only while the server's benches are lit): the tool's line under Start, then the tier owned and the
+   next one with its Buy, across the card */
+.hw-jobs-detail > .hw-work-row > .hw-job-tool { flex: 1 1 100%; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); }
+.hw-jobs-detail > .hw-work-row > .hw-job-tool:empty, .hw-bench[hidden], .hw-bench [hidden] { display: none; }
+.hw-jobs-detail > .hw-work-row > .hw-job-tool.is-due { color: var(--ink); }
+.hw-bench { position: relative; flex: 1 1 100%; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: var(--t-small); line-height: 1.35; }
+.hw-bench p { margin: 0; }
+.hw-bench-own { font-weight: 700; color: var(--gold-2); }
+.hw-bench-next:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+.hw-bench-next small { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-bench-next > .hh-tool { flex: none; }
+/* what the tier takes besides gold: a row a good, its three counts in columns; the trade's own words make way for them */
+.hw-jobs-detail .hw-work-row:has(.hw-bench.is-open) .hw-job-about { display: none; }
+.hw-bench-goods { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.hw-bench-goods:empty { display: none; }
+.hw-bench-goods th { padding: 1px 0; font-weight: 400; text-align: left; }
+.hw-bench-goods tr:first-child > th { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-bench-goods td, .hw-bench-goods tr:first-child > th + th { width: 22%; padding-left: 6px; text-align: right; }
+.hw-bench-goods td.is-off { color: var(--red); }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  /* a sheet's card has one row: the tool stands under it only when the start pays for one or takes one, the workstation only once its next tier can
+     be bought, and that question lies over the list */
+  .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: wrap; row-gap: 2px; }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-line-name { flex: 1 1 0; }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool { font-size: var(--t-micro); }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool:not(.is-due), .hs-win .hw-bench:not(.is-open), .hs-win .hw-bench-own { display: none; }
+  .hs-win .hw-bench { padding-top: 0; }
+  .hs-win .hw-bench-next > .hh-tool { min-height: 40px; }
+  .hs-win .hw-bench:not(.is-asking) > .hw-bench-pay { display: none; }
+  .hs-win .hw-bench > .hw-bench-pay { position: absolute; inset: auto 0 0; z-index: 2; padding: 8px 10px; background: var(--bg-0); border: 1px solid var(--line-strong); }
+  .hs-win .hw-bench-pay > .hw-confirm { margin: 4px 0 0; padding: 0; border: 0; box-shadow: none; }
+}
 /* ══ IRON · work-market-book — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */
 /* THE WORK WINDOW, ironwork (lane 6; prototype docs/design/ui-overhaul/P/screens/p-work.js). Size M. One flow: the trades as a tool rail over
    the board, the jobs in an iron list well, the picked job's order on parchment, where the amount, the time, the cost, the yield and Start
@@ -276,35 +308,3 @@
 :root[data-ui="iron"] .hw-jobs-detail > .hw-work-row { flex: 0 1 auto; min-height: 0; overflow: hidden auto; align-content: flex-start; scrollbar-width: thin; scrollbar-color: var(--m-paper-4) transparent; }
 /* ...and while no job can start (a hunt: the why says so over the board) what the job is worth comes before its off Start */
 :root[data-ui="iron"] .hw-jobs.is-out .hw-jobs-detail > .hw-work-row > :is(.hw-job-spans, .hw-job-amt, .hw-work-go) { order: 11; }
-/* THE TOOL AND THE WORKSTATION (work-bench.js; only while the server's benches are lit): the tool's line under Start, then the tier owned and the
-   next one with its Buy, across the card */
-.hw-jobs-detail > .hw-work-row > .hw-job-tool { flex: 1 1 100%; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); }
-.hw-jobs-detail > .hw-work-row > .hw-job-tool:empty, .hw-bench[hidden], .hw-bench [hidden] { display: none; }
-.hw-jobs-detail > .hw-work-row > .hw-job-tool.is-due { color: var(--ink); }
-.hw-bench { position: relative; flex: 1 1 100%; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: var(--t-small); line-height: 1.35; }
-.hw-bench p { margin: 0; }
-.hw-bench-own { font-weight: 700; color: var(--gold-2); }
-.hw-bench-next:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
-.hw-bench-next small { font-size: var(--t-micro); color: var(--ink-2); }
-.hw-bench-next > .hh-tool { flex: none; }
-/* what the tier takes besides gold: a row a good, its three counts in columns; the trade's own words make way for them */
-.hw-jobs-detail .hw-work-row:has(.hw-bench.is-open) .hw-job-about { display: none; }
-.hw-bench-goods { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.hw-bench-goods:empty { display: none; }
-.hw-bench-goods th { padding: 1px 0; font-weight: 400; text-align: left; }
-.hw-bench-goods tr:first-child > th { font-size: var(--t-micro); color: var(--ink-2); }
-.hw-bench-goods td, .hw-bench-goods tr:first-child > th + th { width: 22%; padding-left: 6px; text-align: right; }
-.hw-bench-goods td.is-off { color: var(--red); }
-@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
-  /* a sheet's card has one row: the tool stands under it only when the start pays for one or takes one, the workstation only once its next tier can
-     be bought, and that question lies over the list */
-  .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: wrap; row-gap: 2px; }
-  .hs-win .hw-jobs-detail > .hw-work-row > .hw-line-name { flex: 1 1 0; }
-  .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool { font-size: var(--t-micro); }
-  .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool:not(.is-due), .hs-win .hw-bench:not(.is-open), .hs-win .hw-bench-own { display: none; }
-  .hs-win .hw-bench { padding-top: 0; }
-  .hs-win .hw-bench-next > .hh-tool { min-height: 40px; }
-  .hs-win .hw-bench:not(.is-asking) > .hw-bench-pay { display: none; }
-  .hs-win .hw-bench > .hw-bench-pay { position: absolute; inset: auto 0 0; z-index: 2; padding: 8px 10px; background: var(--bg-0); border: 1px solid var(--line-strong); }
-  .hs-win .hw-bench-pay > .hw-confirm { margin: 4px 0 0; padding: 0; border: 0; box-shadow: none; }
-}

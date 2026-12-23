@@ -98,9 +98,13 @@ async function pure(base = ROOT) {
   for (const [id, line] of Object.entries(ITEM_DESC)) if (/inner flame/i.test(line)) bad('a dropped word describes ' + id + ':', line);
   fails.push(...await titleWatch(imp));
   /* two heroes who fought the same creature: the trophy is the one's who killed more, by name, at that hero's own count */
-  const { mostKills } = await imp('src/shell/windows/hunt-log.js'), named = { account: { character: (slot) => ({ read: (k) => (k === 'name' ? ['Ada', 'Edda'][slot] : null) }) } };
+  const { mostKills, huntLog, RETRY_MS } = await imp('src/shell/windows/hunt-log.js'), named = { account: { character: (slot) => ({ read: (k) => (k === 'name' ? ['Ada', 'Edda'][slot] : null) }) } };
   const top = JSON.stringify([...mostKills(named, { kills: { 0: { drain_rat: 12000, rat: 5 }, 1: { drain_rat: 21000 } } })]);
   if (top !== '[["drain_rat",{"slot":1,"by":"Edda","kills":21000}],["rat",{"slot":0,"by":"Ada","kills":5}]]') bad('BK-11 the trophies are', top);
+  /* an answer that never came is asked for again soon, not in five minutes; one that came stands */
+  let asks = 0, now = 1e6; const real = Date.now, ctx = { character: null, account: { server: { rpc: async () => (++asks === 1 ? null : { ok: true, body: { ok: true, kills: { 0: { rat: 7 } }, found: {} } }) } } };
+  const look = async (ms) => { now += ms; huntLog(ctx, () => {}); await new Promise((ok) => { setTimeout(ok, 5); }); return asks; };
+  try { Date.now = () => now; const seen = [await look(0), await look(RETRY_MS - 1), await look(1), await look(RETRY_MS * 2)], held = huntLog(ctx, () => {}); if (seen.join() !== '1,1,2,2' || !held || held.kills[0].rat !== 7) bad('a lost answer is asked for again:', [seen, held]); } finally { Date.now = real; }
   return fails;
 }
 
@@ -151,8 +155,7 @@ async function checks(overrides, shots, opts) {
   const { library, LISTS, isRareBand } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, log = LOG, env = {}) => {
-      const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => Object.assign(e, account(e), env) });
-      if (log) at.s.answer = Object.assign({}, at.s.answer, { hr_hunt_log: () => log });
+      const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => Object.assign(e, account(e), env), answer: log ? { hr_hunt_log: () => log } : null });
       const ok = at.up && await openWin(at.page, '/', 'wiki') && await wait(at.page, (w) => !!document.querySelector(w + '.bk-leaf > .bk-title, ' + w + '.bk-leaf .bk-name'), W, 9000);
       if (!ok) fails.push('BK-1 the Book did not open at ' + viewport.width);
       return Object.assign(at, { ok });
@@ -422,6 +425,7 @@ const MUTANTS = [
   ['pure: BK-10 a claimed title still counts', 'src/shell/slayer-ready.js', "&& !held.has(r.id)", ""],
   ['pure: BK-10 a gold title and a kill title share a line', 'src/shell/widgets/alerts.js', "(a.page ? '|page' : '')", "''"],
   ['BK-7 the new Book opens for everyone', 'src/shell/windows/wiki.js', 'iron = uiIron(ctx.doc), mine = iron ? IRON : door;\n  if (!host) return;', 'iron = true, mine = IRON;\n  if (!host) return;'],
+  ['pure: BK-8 a lost answer leaves the Book empty for five minutes', 'src/shell/windows/hunt-log.js', ' else mine.hold = RETRY_MS;', ''],
   ['pure: BK-8 a boss asks for as many kills as any other', 'src/data/mastery.js', 'const BOSS_SHARE = 0.1;', 'const BOSS_SHARE = 1;'],
   ['pure: BK-8 the Glossary keeps an old word', 'src/data/text/book.js', "word_slot_order: 'Action Order'", "word_slot_order: 'Slot order'"],
   ['pure: BK-8 a rank is not the kill ladder\'s', 'src/data/mastery.js', '[\'stalker\', 5000]', '[\'stalker\', 6000]'],

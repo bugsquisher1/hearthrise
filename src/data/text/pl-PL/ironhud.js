@@ -40,6 +40,8 @@ export const IRONHUD = {
   used_with: 'Używane z',
   abilities: 'Zdolności',
   combat_rules: 'Zasady walki',
+  loadout: 'Zestaw',
+  loadout_name: 'Nazwa zestawu',
   hide_controls: 'Ukryj zasady walki',
   met: 'Wszystkie warunki są spełnione.',
   in_use: 'W użyciu.',

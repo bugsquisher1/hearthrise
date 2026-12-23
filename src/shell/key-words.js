@@ -26,11 +26,13 @@ const START = ['coach.iron_start', 'coach.iron_start_in'];   // out of the windo
 const IRON_START = Object.freeze({ to_the_cellar: START, into_the_thicket: START, back_down: START, go_below: ['coach.iron_start_party', 'coach.iron_start_party_in'] });
 const ironText = (card, inWin) => {
   if (card.id === 'loot_rules') return t('coach.loot_rules_iv');
+  if (card.id === 'save_setup') return t(inWin ? 'coach.iron_loadout_in' : 'coach.iron_loadout');
   const key = IRON_START[card.id], hunt = card.done && card.done.hunt;
   return key && HUNT_INDEX[hunt] ? t(key[inWin ? 1 : 0], { ground: HUNT_INDEX[hunt].name }) : null;
 };
 
 export function coachWords(card, inWin, keyless, iron) {
+  if (iron && card.id === 'save_setup' && card.title !== t('coach.iron_loadout_head')) return coachWords({ ...card, title: t('coach.iron_loadout_head') }, inWin, keyless, iron);
   const text = (iron && ironText(card, inWin)) || (inWin && card.textIn) || card.text;
   if (!keyless) { const said = withKeys(text); return said === card.text && !(Array.isArray(card.also) && card.also.some((l) => withKeys(l) !== l)) ? card : { ...card, text: said, also: Array.isArray(card.also) ? card.also.map(withKeys) : card.also }; }
   return { ...card, text: withoutKeys(text), also: Array.isArray(card.also) ? card.also.map(withoutKeys) : card.also };

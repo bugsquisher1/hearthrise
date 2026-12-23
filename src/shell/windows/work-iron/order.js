@@ -33,7 +33,7 @@ import { shutWords, feeShort } from '../../job-words.js';
 import { withNeed } from '../../gear-gate.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
 import { faceHtml, askHtml, span } from '../shop-iron/parts.js';
-import { nameOf } from '../../../session/item-sections.js';
+import { nameOf, roleOf } from '../../../session/item-sections.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords } from '../work-jobs.js';
 import { TOOL_ITEMS } from './benches.js';
@@ -92,7 +92,7 @@ export function orderXp(st, r, ms = null) {
   /* below the job's Level the server prices it at the job's Level (1686 each): the same rate here, so the preview's XP is the server's */
   const f = factsOf(st.cs, r), tr = st.jobs && st.jobs.trades[r.trade], pm = tr ? xpPm(Math.max(tr.level, r.rLevel), r.rLevel) : null, len = ms ?? (f.ok ? f.lenMs : null);
   if (!Number.isFinite(len) || !pm) return null;
-  const xp = Math.round((len / 1000) * (pm / 1000));
+  const xp = Math.floor((len * pm) / 1000000);   // the server's own rounding (src/core/trades.js jobBound): down, so 10 shrimp promise 3, never 4
   return { xp, from: tr.level, to: tradeLevel(tr.xp + xp) };
 }
 
@@ -114,9 +114,9 @@ function boardHtml(cs) {
     + IK.btn('+', { act: 'wamt-step', attrs: { 'data-d': '1', 'aria-label': t('bench.amount_up') } }) + '</div></div>'
     + '<div class="wk-cover" aria-hidden="true"></div>'
     + '<p class="wk-supply"><span class="wk-supply-w"></span><span class="wk-go"></span></p>'
-    + '<div class="wk-facts">' + row('takes', 'bench.takes') + row('xp', 'bench.skill_xp') + row('supply', 'bench.supply') + row('worth', 'bench.shop_value', { tone: 'gold' })
+    + '<div class="wk-facts">' + row('takes', 'bench.takes') + row('xp', 'bench.skill_xp') + row('worth', 'bench.shop_value', { tone: 'gold' })
     + row('tool', 'bench.tool', { sub: true }) + row('cost', 'bench.cost', { tone: 'gold' }) + '</div>'
-    + '<div class="wk-do">' + trainHtml() + '<button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button></div>'
+    + '<div class="wk-do">' + trainHtml() + '<small class="wk-why" hidden></small><button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button></div>'
     + '</div>'
     + '<div class="wk-run" hidden><div class="wk-facts">' + row('left', 'bench.time_left') + row('sofar', 'bench.made_so_far') + row('sent', 'bench.sent_to') + row('gain', 'bench.skill_xp') + row('after', 'bench.after_job') + '</div>'
     + '<div class="wk-run-do"><small class="wk-run-note">' + esc(t('bench.stop_note')) + '</small>' + IK.btn(t('bench.stop_job'), { act: 'tjob-stop', cls: 'wk-end' }) + '</div>'
@@ -138,6 +138,11 @@ const trainTip = () => IK.tip({ name: t('bench.train_after'), sub: t('bench.trai
     .map(([k, v]) => IK.row(t(k), t(v))).join(''), '<p class="wk-tip-note">' + esc(t('bench.train_tip_early')) + '</p>');
 
 /* the switch as the server holds it; hidden on a server without the setting */
+/* the skill a first switch-on picks: the one the hero's worn weapon fights with (the server's `role`), Melee for none (town review: a healer
+   started on Melee) */
+const ROLE_SKILL = Object.freeze({ healer: 'magic', mage: 'magic', ranger: 'ranged', tank: 'defense', melee_dps: 'melee' });
+const roleSkill = (cs) => { const r = roleOf(cs), k = r && Object.hasOwn(ROLE_SKILL, r.id) ? ROLE_SKILL[r.id] : null; return k && TRAINING_SKILLS.includes(k) ? k : TRAINING_SKILLS[0]; };
+
 function patchTrain(order, cs, sc) {
   const box = order.querySelector('.wk-train'), jt = jobThenOf(cs);
   prop(box, 'hidden', !jt);
@@ -301,11 +306,11 @@ export function patchBoard(board, ctx, st, view, r, v) {
   for (const b of order.querySelectorAll('[data-hs-act="wamt-step"]')) prop(b, 'disabled', !f.max || (b.getAttribute('data-d') === '1' ? f.amount >= f.max : f.amount <= f.lot));
   /* the facts, every one the server's order; XP and the Level after it are the trades' one table over the order's time */
   const set = (k, words, tip, html) => { const row = order.querySelector('[data-f="' + k + '"]'); if (html) markup(row.lastElementChild, words); else text(row.lastElementChild, words); attr(row.lastElementChild, 'title', tip || null); prop(row, 'hidden', words === ''); };
-  set('takes', f.ok && Number.isFinite(f.lenMs) ? span(f.lenMs) : pv ? span(pv.ms) : f.asking ? t('controls.loading') : '');
+  set('takes', f.ok && Number.isFinite(f.lenMs) ? leftSpan(f.lenMs) : pv ? leftSpan(pv.ms) : f.asking ? t('controls.loading') : '');
   const gain = orderXp(st, r, pv ? pv.ms : null);
   set('xp', gain ? esc(whole(gain.xp) + ' ' + TRADES[r.trade].name) + (gain.to > gain.from ? ' <b class="is-up">' + esc(t('bench.then_rise', { from: whole(gain.from), to: whole(gain.to) })) + '</b>' : '') : '', null, true);
   const sup = f.ok ? supplyOf(st, r, f.made) : null, bid = st.shop && st.shop.bids ? st.shop.bids.get(r.face) : null;
-  set('supply', sup ? sup.hours : '', sup ? sup.tip : null);
+  /* the supply's hours are said once, by the line over the cover bar (town review: a Party Hunting Supply row said 157h 34m again) */
   set('worth', f.ok && bid > 0 ? gold(bid * f.made) : '');
   set('tool', f.ok ? toolWords(st, r, f) : '');
   set('cost', f.ok && f.gold > 0 ? gold(f.gold) : '');
@@ -317,10 +322,10 @@ export function patchBoard(board, ctx, st, view, r, v) {
   prop(order.querySelector('.wk-cover'), 'hidden', !(segs && coverMs > 0));
   /* a press past what the ingredients make (500 with 292): the order is cut to the most, and the line says so in view, not only on hover (town review) */
   const cut = !shortNow && f.ok && pressed && f.made > 0 && pressed > f.made && f.amount === f.made;
-  const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut || (f.ok && day && Number.isFinite(f.lenMs));
+  /* goods: the bar alone shows the work day, the Duration row its length ("Uses 9h 59m of the 10h Work Day" said Duration again: town review) */
+  const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut;
   text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(Object.keys(r.inputs || {})[0] || r.face, 2) })
-    : cut ? t('bench.preset_short', { n: whole(f.made), item: itemNameFor(r.face, f.made) }) : sup ? sup.words
-    : f.ok && day && Number.isFinite(f.lenMs) ? t('bench.of_day', { time: span(f.lenMs), day: span(day.capMs) }) : '');
+    : cut ? t('bench.preset_short', { n: whole(f.made), item: itemNameFor(r.face, f.made) }) : sup ? sup.words : '');
   attr(supEl.firstElementChild, 'title', sup && !shortNow && !cut ? sup.tip : null);
   cls(supEl, 'is-short', shortNow || cut);
   markup(supEl.querySelector('.wk-go'), maker ? IK.btn(t(GATHER.includes(maker.trade) ? 'bench.go_gather' : 'bench.go_open', { trade: TRADES[maker.trade].name }), { act: 'wgoto', attrs: { 'data-id': maker.id } }) : '');
@@ -335,6 +340,10 @@ export function patchBoard(board, ctx, st, view, r, v) {
   const start = order.querySelector('.wk-start');
   prop(start, 'disabled', !f.ok || f.asking || !!why || !!sc.pending || !(f.amount > 0));
   attr(start, 'data-off-why', why || null);
+  /* ...and says it beside the button, not only on a press (town review T88: a gray Start in a hunt or while training, with no reason in view) */
+  const said = !!why && !sc.pending && !f.asking;
+  text(order.querySelector('.wk-why'), said ? why : '');
+  prop(order.querySelector('.wk-why'), 'hidden', !said);
   text(start, f.asking ? t('controls.loading') : t('bench.start_trade', { trade: TRADES[r.trade].name }));
 }
 const nameWord = (cs) => nameOf(cs) || '';
@@ -342,7 +351,7 @@ const nameWord = (cs) => nameOf(cs) || '';
 /* the XP a finished job earned: its length at the trade's rate for its recipe's Level (src/core xpPm), null when either is unknown */
 function jobXp(st, job, r) {
   const tr = st.jobs && job.trade ? st.jobs.trades[job.trade] : null, pm = tr && r ? xpPm(Math.max(tr.level, r.rLevel), r.rLevel) : null;
-  return pm ? Math.round(((job.endsAt - job.startedAt) / 1000) * (pm / 1000)) : null;
+  return pm ? Math.floor(((job.endsAt - job.startedAt) * pm) / 1000000) : null;
 }
 
 /* a length still to come, rounded UP to the minute: the last minute reads 1m, never 0m (town review: "0m left", 2m 52s read 2m) */
@@ -400,7 +409,7 @@ function actTrain(ctx, st, view, action, ev, el, repaint) {
   const jt = jobThenOf(cs);
   if (!jt || sc.pending) return true;
   let skill;
-  if (action === 'wtrain') skill = jt.train ? null : (view.trainSkill || TRAINING_SKILLS[0]);
+  if (action === 'wtrain') skill = jt.train ? null : (view.trainSkill || roleSkill(cs));
   else { skill = el.getAttribute('data-skill'); if (!TRAINING_SKILLS.includes(skill) || skill === jt.train) return true; }
   if (jt.train) view.trainSkill = jt.train;
   if (skill) view.trainSkill = skill;

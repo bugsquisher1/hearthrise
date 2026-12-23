@@ -69,7 +69,7 @@ const LOOK = (w) => {
 const KIT = ['copper_ring', 'banded_signet', 'leather_gloves', 'leather_boots', 'bronze_helm', 'bronze_rimmed_shield', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_platebody', 'bronze_platelegs', 'iron_sword', 'fang_studs', 'wolfbone_necklace', 'graypelt_cloak', 'iron_belt_fine', 'iron_boots_fine', 'iron_gauntlets_fine', 'iron_helm_fine', 'iron_platebody_fine', 'iron_platelegs_fine', 'wolfbone_torc'];
 /* as long as a name goes, on the row that also holds the most upgrades */
 const LONG = 'Bartholomew Ironwood';
-const kitted = (e) => { account(e); e.state.level_xp = charXpForLevel(10); e.state.gold = e.gold = 900000; e.equipment = {}; e.hero_slots = [0, 1]; e.name = LONG; e.shop = { offers: KIT.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
+const kitted = (e) => { account(e); e.state.level_xp = charXpForLevel(10); e.state.gold = e.gold = 900000; e.equipment = {}; e.hero_slots = [0, 1]; e.name = LONG; e.shop = { offers: [...KIT, 'banded_platebody'].map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
 /* a first shelf of two rows and a second as tall, which the window's foot crosses */
 const SHELVES = ['copper_ring', 'leather_gloves', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_rimmed_shield', 'banded_helm', 'banded_platebody', 'banded_platelegs', 'banded_boots', 'banded_gauntlets', 'banded_belt'];
 const shelved = (e) => { account(e); e.shop = { offers: SHELVES.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
@@ -310,6 +310,15 @@ async function checks(overrides, shots, opts) {
         if (r.cut.length) fails.push('SI-7 a hero\'s name is cut or takes three lines' + at + ': ' + r.cut.join());
         if (r.over.length) fails.push('SI-7 an upgrade is drawn over the price' + at + ': ' + r.over.slice(0, 2).join(' | '));
         await shot(page, 'si7-' + viewport.width);
+        /* the counter's comparison beside the longest name: what stands in the way is whole, and no number's name is shortened */
+        await page.click(W + '[data-item="banded_platebody"]');
+        await page.waitForTimeout(300);
+        const fit = await page.evaluate((w) => [...document.querySelectorAll(w + '.sp-fit')].map((f) => { const b = f.getBoundingClientRect(), v = f.querySelector('.sp-v').getBoundingClientRect();
+          return { says: f.textContent, cut: [...f.querySelectorAll('.sp-fit-n, .sp-fit-w')].some((e) => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 || r.right > b.right || (r.right > v.left && r.top < v.bottom - 2 && r.bottom > v.top + 2); }) }; }), W);
+        const mine = fit.find((f) => f.says.startsWith(LONG));
+        if (!mine || !/Requires Level \d+/.test(mine.says)) fails.push('SI-7 CONTROL: the long name\'s row reads ' + JSON.stringify(fit) + at);
+        if (fit.some((f) => f.cut)) fails.push('SI-7 the comparison is cut' + at + ': ' + JSON.stringify(fit.filter((f) => f.cut)));
+        await shot(page, 'si7b-' + viewport.width);
       }
       await ctx.close();
     }
@@ -344,6 +353,7 @@ const MUTANTS = [
   ['SI-6 a mount is bought on one press', 'src/shell/windows/shop-iron/mounts.js', "if (action === 'buy') { const now", "if (action === 'buy') { buyMount(ctx.account, cs, w.id, w.price); const now"],
   ['SI-6 an owned mount is sold again', 'src/shell/windows/shop-iron/mounts.js', 'if (w.owned) return { pan', 'if (false) return { pan'],
   ['SI-7 a long name keeps the narrow column', 'src/shell/windows/shop-iron/counter.js', 'const NAME_FITS = 7;', 'const NAME_FITS = 99;'],
+  ['SI-7 what stands in the way is cut beside a long name', 'src/styles/iron-shop.css', '.sp-fit-w { display: inline-block; max-width: 100%;', '.sp-fit-w { display: inline-block; max-width: 24px; overflow: hidden; white-space: nowrap;'],
   ['SI-7 every upgrade is a socket in the row', 'src/shell/windows/shop-iron/counter.js', 'const UPGRADES_SHOWN = 5;', 'const UPGRADES_SHOWN = 99;'],
   ['SI-8 a shelf counts as one row', 'src/shell/windows/shop-iron/shelves.js', "const SHELF = 'section';", "const SHELF = 'div';"],
   ['SI-9 the party panel names the sum only', 'src/shell/windows/shop-iron/services.js', "'<b class=\"ik-gold\">' + gold(c.price) + '</b>'", "''"],

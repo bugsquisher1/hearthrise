@@ -21,6 +21,9 @@ import { serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { unopenedOf } from '../../session/piece-sections.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
+import { kindOf } from './report-kind.js';
+export { kindOf };
+import '../../data/text/late/early.js';
 
 export const ironOn = (ctx) => !!ctx && uiIron(ctx.doc);
 /** THE REPORT KEEPS NO TOWN TASKS (owner 2026-12-22): they stand in the Tasks list (../widgets/iron-tasks.js), and here only the way on leads the
@@ -83,11 +86,11 @@ function columns(root, ctx) {
 
 /** The two columns, the result's head and the stage, painted under the switch; nothing runs with it off.
  * @param {Element} root @param {any} ctx
- * @param {{ cur: any, name?: string, first?: boolean, rares?: any, mates?: any, loot?: any, newest?: boolean, town?: any, sc?: any, risk?: string|null }} v  `cur` null: no card, or a climb's, which keeps its own table: the
- *   stage then stands only while a Rare waits or was just opened. @returns {boolean} whether the stage stands */
-export function patchIronReport(root, ctx, { cur, name, rares, mates, loot, newest, town, sc, risk, first }) {
+ * @param {{ cur: any, climb?: any, name?: string, first?: boolean, rares?: any, mates?: any, loot?: any, newest?: boolean, town?: any, sc?: any, risk?: string|null }} v  `cur` null: no card, and the stage
+ *   then stands only while a Rare waits or was just opened. `climb`: what a climb came to (../tower-words.js climbEnd). @returns {boolean} whether the stage stands */
+export function patchIronReport(root, ctx, { cur, climb, name, rares, mates, loot, newest, town, sc, risk, first }) {
   if (!ironOn(ctx)) return false;
-  const cols = columns(root, ctx), stage = cols.querySelector('.rr'), told = !!cur && !cur.train, on = told || unopenedOf(ctx.character).length > 0 || (!!STAGE.body && STAGE.body.openedHere(ctx)), head = cols.querySelector('.ir-res-head');
+  const cols = columns(root, ctx), stage = cols.querySelector('.rr'), told = !!cur, on = told || unopenedOf(ctx.character).length > 0 || (!!STAGE.body && STAGE.body.openedHere(ctx)), head = cols.querySelector('.ir-res-head');
   prop(stage, 'hidden', !on);
   cls(root, 'is-loading', on && !STAGE.body);   // today's card and its presses never show for the moment the stage takes to come (report.css)
   cls(cols, 'is-staged', on);
@@ -98,7 +101,7 @@ export function patchIronReport(root, ctx, { cur, name, rares, mates, loot, newe
   if (on && !STAGE.body) { text(stage.firstElementChild, STAGE.words()); STAGE.load(() => ctx.refresh('hunt-summary')); }
   else if (on) {
     if (!stage.hasAttribute('data-stage')) { stage.innerHTML = STAGE.body.stageHtml(); attr(stage, 'data-stage', ''); }
-    STAGE.body.patchStage(root, stage, ctx, { cur: told ? cur : null, rares: rares || [], mates, loot, newest, town, sc, risk, first });
+    STAGE.body.patchStage(root, stage, ctx, { cur, climb, rares: rares || [], mates, loot, newest, town, sc, risk, first });
     growLeft(cols);
   }
   return on;
@@ -147,5 +150,6 @@ export function whoRow(el, who) {
   text(el.querySelector('b'), who || '');
 }
 
-/** The window's name under the switch ("Hunt Report"); null keeps the row's. */
-export const ironReportTitle = (ctx) => (ironOn(ctx) ? t('summary.ir_title') : null);
+const TITLES = Object.freeze({ train: 'early.re_title_train', climb: 'early.re_title_climb', descent: 'early.re_title_descent' });
+/** The window's name under the switch, by what the card on screen tells (`card()`): Hunt Report, Training Report, Climb Report; null keeps the row's. */
+export const ironReportTitle = (ctx, card) => (ironOn(ctx) ? t(TITLES[kindOf(card())] || 'summary.ir_title') : null);

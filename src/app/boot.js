@@ -44,7 +44,6 @@ import { SESSION_CONFIG } from '../session/config.js';
 import { createServerLink } from '../session/server.js';
 import { renderAuthScreen, AUTH_BRAND } from './sign-in.js';
 import { renderBannedNotice, renderClosedNotice } from './closed-notice.js';
-import { createSocialRealtime } from '../social/realtime.js';
 import { startObservability, track, trackOnce, useHeroReaders } from '../net/observability.js';
 import { GAME_MODULES } from './game-modules.js';
 import { loadGlyphs } from './glyphs-loader.js';
@@ -301,7 +300,7 @@ function startApp(win) {
     const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection, press: G.createPressKeys,
       stale: () => fresh.check(true) });
     account = new G.AccountSession({ auth, server, tab: HS.session, device: HS, channel: G.channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
-      social: (acc) => new G.SocialSession({ account: acc, realtime: createSocialRealtime(client, auth.token) }) });
+      social: (acc) => new G.SocialSession({ account: acc, realtime: G.createSocialRealtime(client, auth.token, { fresh: tokens.fresh, delay: G.reconnectDelay }) }) });
     account.subscribe((why) => {
       if (why === 'closed-game') showClosed();
       else if (why === 'viewed' && strip) showPane();

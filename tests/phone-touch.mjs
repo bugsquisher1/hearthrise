@@ -217,6 +217,9 @@ import { HEROES_TEXT } from '../src/data/text/heroes.js';
 import { HUD_TEXT } from '../src/data/text/hud.js';
 import { HUD as HUD_PT } from '../src/data/text/pt-BR/hud.js';
 import { HUD as HUD_PL } from '../src/data/text/pl-PL/hud.js';
+import { COACH_TEXT } from '../src/data/text/coach.js';
+import { COACH as COACH_PT } from '../src/data/text/pt-BR/coach.js';
+import { COACH as COACH_PL } from '../src/data/text/pl-PL/coach.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
@@ -652,6 +655,8 @@ async function tallEnough(page, q, min, what, tag, fails) {
   if (!hs.length) fails.push('PH-5 [' + tag + '] no ' + what + ' to measure');
   else if (Math.min(...hs) < min) fails.push('PH-5 [' + tag + '] ' + what + ' are ' + Math.min(...hs) + ' px tall (want >= ' + min + ')');
 }
+/* a window's frame stands before its contents (each window's own files load as it opens): its first press is in, or a busy runner's 8 s have passed */
+const filled = async (page, id) => { await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] .hs-win-body :is(button, select, input)'), id, 8000); return true; };
 async function openKey(page, key, id) {
   for (let i = 0; i < 4 && await page.evaluate(() => document.querySelectorAll('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])').length > 0); i++) {
     await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
@@ -659,7 +664,7 @@ async function openKey(page, key, id) {
     await page.waitForTimeout(200);
   }
   await page.keyboard.press(key);
-  return waitWin(page, id, 4000);
+  return await waitWin(page, id, 4000) && filled(page, id);
 }
 async function bagByTouch(page, tag, fails) {
   if (!(await openKey(page, 'v', 'shop'))) fails.push('PH-5 [' + tag + '] V did not open the Shop');
@@ -964,7 +969,7 @@ async function staminaBuy(open, fails, done) {
   /* Cannot be bought: Buy off with the server's words, the "+" still there; a free hero is told what premium adds, a premium hero its day
      (fit bar D7), the beta's with no end */
   for (const [label, prep, words, premium] of [
-    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^You've bought all the stamina you can today\. Resets in (?:\d+h )?\d+m\.$/, /^Premium: \+2h stamina cap$/],
+    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^Daily stamina purchase limit reached\. Resets in (?:\d+h )?\d+m\.$/, /^Premium: \+2h stamina cap$/],
     ['not enough gold, a premium hero', (env) => { freeHero(100, QUOTE)(env); env.premium = { active: true }; }, /^Not enough gold$/, /^Premium: 12h hunting day$/]]) {
     const o = await open(vp, HUNT, prep);
     if (!o.up) { fails.push('PH-9 [' + label + '] the hunt did not mount'); await o.ctx.close(); continue; }
@@ -1227,6 +1232,7 @@ async function groundPage(page, tag, fails, floor) {
 async function barBesideSheet(page, tag, fails) {
   await page.click('.hs-launch[data-hs-open="inventory"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelector('[data-hs-win="inventory"] .hs-win-body'), null, 4000))) { fails.push('PH-33 [' + tag + '] CONTROL: the bag did not open'); return; }
+  await filled(page, 'inventory');
   await page.waitForTimeout(700);
   /* PH-33b THE BAG READS AS A BAG (QA pass 9, 844x390 and 922x423: the category tabs ran out of the sheet at "Ammo & ru", and one row of
      pockets showed above the foot with the second cut mid-icon): every category control on show is whole inside the sheet, and as the
@@ -1477,13 +1483,20 @@ async function titlesBalance(page, sel, tag, fails) {
    at most ten words) the longest card is 57 characters, at most two lines, while the rooms hold 171 (under the hunt bar) to 283 (the town's card at
    844x390), the same on v0.2.134 and v0.2.135: every card fit however the card was drawn, and release run 44118906758 let the narrow cards, the
    presses' column, the 1.3 leading and the missing font-size-adjust through. Run together three times (57 characters is 173), the words come
-   back to the length each room holds, the guard for a longer line (a translation, a longer name): the layout reads the words the page draws. */
+   back to the length each room holds, the guard for a longer line (a translation, a longer name): the layout reads the words the page draws.
+   SAID ONCE, NO TIP IS EXCUSED (2026-12-23): the tips of two sentences (98 characters, 293 three times over) pass what a room holds, and a card
+   past its room's length was left out of the rule. So every row of the tips, in English, Portuguese and Polish with a long name in each gap, is
+   also read once, whole, in every room, whatever its length. */
+const GAPS = Object.freeze({ pct: '100', n: '100', mana: '100', gold: '100,000', level: '100', count: '100', hp: '100', slot: 'slot 10' });
+const TIP_ROWS = Object.entries({ en: COACH_TEXT, pt: COACH_PT, pl: COACH_PL }).flatMap(([lang, pack]) => Object.entries(pack)
+  .filter(([k, v]) => typeof v === 'string' && !k.endsWith('_title') && v.length > 40).map(([k, v]) => ({ id: lang + ' ' + k, words: v.replace(/\{(\w+)\}/g, (m, g) => GAPS[g] || 'Meadowbrook Thicket') })));
 async function wordsFit(page, sel, field, under, tag, where, fails, hunting = false) {
   const inTown = (c) => (c.when || []).some((w) => w && w.kind === 'in_town');
   const thrice = (s) => Array(3).fill(s).join(' ');
   const rows = HUNT_TUTORIAL.filter((c) => typeof c.text === 'string' && !(hunting && inTown(c))).map((c) => ({ id: c.id, title: c.title, words: thrice((field === 'in' && (c.textIn || c.inWindow)) || c.text), lines: hunting }));
   if (hunting && rows.length < 20) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + rows.length + ' cards a hunt can show'); return; }
-  const out = await page.evaluate(([q, list, cap]) => {
+  if (TIP_ROWS.length < 150) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + TIP_ROWS.length + ' rows of tips'); return; }
+  const out = await page.evaluate(([q, list, cap, once]) => {
     const p = document.querySelector(q); if (!p) return null;
     const t = p.querySelector('.hs-coach-text'), b = p.querySelector('b'), keep = [b.textContent, t.textContent], bad = [];
     for (const c of list) {
@@ -1492,9 +1505,13 @@ async function wordsFit(page, sel, field, under, tag, where, fails, hunting = fa
       const n = b.getBoundingClientRect().height / parseFloat(getComputedStyle(b).lineHeight);
       if (c.lines && n > 1.5) bad.push(c.id + ' title "' + c.title + '" takes ' + Math.round(n) + ' lines');
     }
+    for (const c of once) {
+      t.textContent = c.words;
+      if (t.scrollHeight > t.clientHeight + 1) bad.push(c.id + ' said once (' + c.words.length + ' characters, ' + t.clientHeight + ' of ' + t.scrollHeight + ' px)');
+    }
     b.textContent = keep[0]; t.textContent = keep[1];
     return bad;
-  }, [sel, rows, under]);
+  }, [sel, rows, under, TIP_ROWS]);
   if (out === null) fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: no open card');
   else if (out.length) fails.push('PH-27 [' + tag + ' ' + where + '] cut: ' + out.join('; '));
 }
@@ -3212,7 +3229,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const two = await open(vp, HUNT, foldsOpen);
       if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await detailsTotals(two.page, tag + ' party', fails); await shot(two.page, 'details-party-' + tag); await sheetInHunt(two.page, tag, fails); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
     }
-    for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 999, 200], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
+    for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 290, 185], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
       const o = await open(vp, ALPHA, (env) => reading(env, 'styles', 0));
       if (o.up) { await wordsFit(o.page, '.hs-launchers > .hs-pointer:not(.is-min)', 'text', town, tag, 'town', fails); await shot(o.page, 'card-town-' + tag); await done(o, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');

@@ -50,7 +50,7 @@ import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
 import { homeThenJoin } from '../../session/party-home.js';
-import { splitOf, inviteAll, groupedWords, closeSplit, inviting } from '../own-party.js';
+import { splitOf, inviteAll, groupedLine, closeSplit, inviting } from '../own-party.js';
 import { joinedWords } from '../../data/party-words.js';
 import { setFollow, tallyPartyOf, answerAsk } from '../../session/tally-party.js';
 import { tallyAskText } from '../tally-asks.js';
@@ -61,6 +61,7 @@ import { isBigFind } from '../piece-words.js';
 import { rowNeed } from '../gear-gate.js';
 import { rareSquareWish } from '../rare-square.js';
 import { t } from '../../render/player-text.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { gold } from '../../render/format.js';
 
 /* THE CLAN'S INTENTS load with the Clan window (on need: the town's boot path, SITE-10). An invite's Accept asks for them by URL when it is
@@ -252,8 +253,8 @@ async function group(ctx, el, a) {
   renderAlerts.patch(el, ctx);
   const r = await inviteAll(ctx.account);
   ctx.alerts.dismiss(key);
-  const said = [r.ok ? '' : refusalText(r, s.lead), groupedWords(r.c, r)].filter(Boolean).join(' ');
-  if (said) ctx.alerts.say(s.lead, { id: 'grouped:' + Date.now(), kind: 'party', session: null, transient: true, text: said });
+  const line = groupedLine(r.c, r, r.ok ? '' : refusalText(r, s.lead), uiIron(ctx.doc));
+  if (line) ctx.alerts.say(s.lead, line);
   renderAlerts.patch(el, ctx);
 }
 

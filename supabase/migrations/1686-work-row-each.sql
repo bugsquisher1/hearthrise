@@ -23,7 +23,7 @@ declare v_md5 text;
 begin
   -- the body restated is 1645's, or this file's own: another file's change is never overwritten blind
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = 'public.hr_trade_quotes_of(uuid,integer,text)'::regprocedure;
-  if v_md5 is null or v_md5 not in ('fd8f9b3b5fa5e72fe6c403c8db72e5dc', '071746787076941039c19a14bb081012') then
+  if v_md5 is null or v_md5 not in ('fd8f9b3b5fa5e72fe6c403c8db72e5dc', 'eeb2af651a92128098c406324bf717f5') then
     raise exception 'WORK-EACH: hr_trade_quotes_of is not the body this file restates (md5 %)', v_md5; end if;
 end $pre$;
 
@@ -107,7 +107,7 @@ begin
      cross join lateral (select a.n, a.fee from public.hr_trade_afford(r.kind, r.band, case when g.refusal is null then n.n else 0 end, v_purse) a where v_w is null
                           union all select case when g.refusal is null then n.n else 0 end, 0::bigint where v_w is not null) m
      cross join lateral (select (x.j->>'spent_ms')::bigint as ms, (x.j->>'yield_pm')::bigint as y from (select case when m.n >= 1 then
-                           public.hr_trade_job_bound(r.kind, r.rung, g.lv, false, 0, pc.n, m.n::int, 1000000000000) end as j) x) s) z), '[]'::jsonb);
+                           public.hr_trade_job_bound(r.kind, r.rung, g.lv, false, 0, pc.n, m.n::int, 1000000000000) end as j) x) s offset 0) z), '[]'::jsonb);
 end $function$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, THE PROBE ROLLED BACK ──

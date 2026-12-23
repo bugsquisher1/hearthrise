@@ -272,6 +272,14 @@ async function pure(base) {
   /* the shelves' arrow and Party Upgrades keep one limit: a ring for a bare finger is an upgrade at Level 10 and not worth a mark at 64 */
   const { upFor } = await imp('src/shell/windows/shop-iron/shelves.js'), at = (level) => ({ ...me, read: (k) => (k === 'level' ? { xp: 1, level, into: 0, need: 100 } : me.read(k)) });
   if (!upFor([at(10)], 'copper_ring') || upFor([at(64)], 'copper_ring')) fails.push('SH-10 the arrow on a Copper Ring: ' + JSON.stringify([10, 64].map((n) => upFor([at(n)], 'copper_ring'))));
+  /* the counter's line on the upgrades for sale and its first Savings Goal count one purse: the gold over the reserve (T123) */
+  const { restHtml } = await imp('src/shell/windows/shop-iron/counter.js'), ring = [{ offer: 'shop.copper_ring', item: 'copper_ring', kind: 'gear', price: 180 }];
+  const counted = [659, 690].map((purse) => {
+    const h = at(10), cs = { ...h, read: (k) => (k === 'shop' ? { offers: ring } : k === 'state' ? { gold: purse } : k === 'name' ? 'Hollis' : h.read(k)) };
+    const said = restHtml({ character: cs, peers: () => [cs], account: { characters: () => [cs] }, glyphs: {} }, { gold: purse, shop: { offers: ring } }, {}).pan.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    return /Upgrades for Sale (None affordable|Affordable) /.exec(said)[1] + ', ' + /Copper Ring for Hollis (180 gp|Affordable)/.exec(said)[1];
+  }).join(' | ');
+  if (counted !== 'None affordable, 180 gp | Affordable, Affordable') fails.push('SH-10 a ring of 180 gp with 159 and 190 to spend reads ' + counted);
   /* the counter says what a piece is in Item Details' words, its Item Level too */
   const K = await imp('src/shell/windows/shop-iron/kinds.js'), kinds = ['iron_warhammer', 'banded_platebody', 'bronze_rimmed_shield', 'copper_ring'].map((id) => K.typeWords(id) + ' ' + K.levelOfItem(id));
   if (kinds.join() !== 'Two-Handed Hammer 20,Heavy Body Armor 30,Shield 1,Ring 1' || K.levelOfItem('bronze_arrow') !== null) fails.push('SH-10 the counter names pieces ' + JSON.stringify(kinds));
@@ -305,6 +313,7 @@ const MUTANTS = [
   /* SH-10 */
   ['a Trade-off names its losses only', 'src/shell/stat-names.js', 'return other ? out.slice(0, -1).concat(other) : out;', 'return out;'],
   ['a worn piece reads Owned 0', 'src/shell/windows/shop-iron/shelves.js', '=> worn[k] && !rares[k]', '=> false && !rares[k]'],
+  ['an upgrade the reserve holds back reads Affordable', 'src/shell/windows/shop-iron/counter.js', 'next && next.gold > free ?', 'next && next.gold > purse ?'],
   ['the arrow marks a piece far behind the hero', 'src/shell/windows/shop-iron/shelves.js', 'wantsIt(h, id) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level)', 'wantsIt(h, id)'],
   ['a starter piece shows no Item Level', 'src/shell/windows/shop-iron/kinds.js', '? shownLevel(itemLevelOf(ITEMS[id])) : null', '? itemLevelOf(ITEMS[id]) || null : null'],
   ['the counter says where a piece is worn, not what it is', 'src/shell/windows/shop-iron/kinds.js', 'if (it.slot) return gearWords(id);', 'if (it.slot) return it.slot;'],

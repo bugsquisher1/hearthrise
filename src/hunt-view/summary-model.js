@@ -168,6 +168,10 @@ export function goldKeptOf(s) {
   return { coins, spent, net: coins - spent };
 }
 
+/** The new report's card of a hunt that stopped at its Gold Reserve: the setting by its name, as Chat says it (awkward moments A10: "the 300 gp you wanted
+    to keep"); what the supplies cost stands under Net Profit there. A card with no reserve kept (`floor` 0) ran out of gold and stays as it is. */
+export const reserveEnd = (s, floor) => (s.reason === 'gold_out' && floor !== 0 ? Object.assign({}, s, { reason: 'gold_reserve' }) : s);
+
 /** A BOSS ROOM'S FALL BACK names its hero and monster, as a ground's does (report.fell_one); `fell`: the report's facts (hunt-report.js). */
 export function fellWords([name, pm, monster]) {
   return t('summary.end_fell_at', { name: name || t('report.fell_hero'), pct: pm > 0 ? Math.max(1, Math.floor(pm / 10)) : 0, monster: (MONSTERS[monster] || {}).name || t('report.fell_monster') });

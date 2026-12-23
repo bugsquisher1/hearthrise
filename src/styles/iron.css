@@ -819,8 +819,6 @@
 :root[data-ui="iron"] .hw-farm .hw-tier { margin: 0 0 calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-farm .hw-farm-land { font: 700 var(--t-body)/1 var(--f-ui); color: var(--m-bone-1); }
 :root[data-ui="iron"] .hw-farm .hw-water-does { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
-/* the House and the dummy: a line's two facts stand on two lines (their text carries the break) */
-:root[data-ui="iron"] .hw-house :is(.hw-deed, .hw-rooms, .hw-chests) small, :root[data-ui="iron"] .hw-house .hs-note { white-space: pre-line; }
 :root[data-ui="iron"] .hw-house .hw-house-note { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .hw-house :is(.hw-deed, .hw-rooms, .hw-chests) > li { border-top: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-void); }
 /* Havora: a show's facts are rows over its press */

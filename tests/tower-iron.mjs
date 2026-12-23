@@ -28,7 +28,7 @@
 // ci-step: in-page-22 | Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
 // ci-run: node tests/tower-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
-// mutant-anchors: src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css src/shell/windows/report-ends.js src/shell/windows/report-kind.js src/shell/windows/hunt-summary.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-foot.js src/hunt-view/summary-recorder.js
+// mutant-anchors: src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css src/shell/windows/report-ends.js src/shell/windows/report-kind.js src/shell/windows/hunt-summary.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-foot.js src/hunt-view/summary-recorder.js src/styles/report.css
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -106,9 +106,9 @@ const training = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e);
   e.skills = Object.assign({}, e.skills, { melee: { xp: MELEE_14.xp, level: 14 } });
   e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: { skill: 'melee', where: 'yard', since: from, fee_h: 1700, paid: 1700 }, last_stop: null });
   e.hunt_analyzer = Object.assign({}, was, { hunt_ms: 2700000 }); };
-/* ...and a called boss fight lost at 91% (awkward moments A4: its cost and what it came to stood as loose lines) */
+/* ...and a called boss fight lost at 48%, his adds alive (awkward moments A4: its cost and what it came to stood as loose lines; its Tip ran out of the column) */
 const lost = (e) => { world({ others: [] })(e); ended(e, 'millrace_sewer_called', 'died', 120000); const s = e.hunt.session;
-  s.tally = { fight: { boss_pm: 905, fired: { eat: 3 } } }; s.call = e.hunt.call = { fights: 1, fight: 1, won: 0, paid_gold: 0, paid_stamina_ms: 120000 }; };
+  s.tally = { fight: { boss_pm: 480, fired: { eat: 3 } } }; s.call = e.hunt.call = { fights: 1, fight: 1, won: 0, paid_gold: 0, paid_stamina_ms: 120000 }; };
 const ENDS = [
   ['climb', climbed, { title: 'Climb Report', kick: 'Climb Complete', head: 'New Best / Floor 32', rows: ['Floors Cleared: 21 to 32', 'Knocked Out: Floor 33', 'Monster Level: 33', 'XP Lost: None', 'First-Clear Reward: 5,000 gp'], keys: ['Bronze Key, Floor 30'],
     presses: ['Return to Town', 'Climb Again', 'View Hearth Chest*'] }],
@@ -117,14 +117,14 @@ const ENDS = [
   ['training, Seals waiting', sealsWait, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
     presses: ['Train Again*', 'Close'] }],
   ['training still on', training, { title: 'Training Report', kick: 'Training', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'], presses: ['Close'] }, '.re-top', SIZES[1]],   // under today's hunt strip, which this fixture's town keeps, 1366 has 6 px too few
-  ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with the boss at 91% HP: ', 'Food eaten: 3'] }, '.rp-kick'],
+  ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with adds alive, boss at 48% HP: ', 'Area attacks cast: 0', 'Tip: Turning Blow, Fireball or Target on Lowest HP clears adds'] }, '.rp-kick'],
   ['climb still on', climbing, { title: 'Climb Report', kick: 'Climbing', keys: [], presses: ['Close'] }, '.rp-kick'],
 ];
 const REPORT = (w) => {
   const win = document.querySelector(w), seen = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', all = (q) => Array.from(win.querySelectorAll(q)).filter(seen), said = (q) => all(q).map((e) => e.textContent.trim()).join(' '), body = win.querySelector('.hs-win-body');
   return { title: win.querySelector('.hs-win-name').textContent, kick: said('.rp-kick'), head: said('.re-top .rn-kick') + ' / ' + said('.re-top h3'), figs: all('.rp-figs > div').map((d) => d.children[0].textContent + ' ' + d.children[1].textContent),
     rows: all('.re-rows .ik-row').map((r) => r.firstElementChild.textContent + ': ' + r.lastElementChild.textContent), boss: all('.rp-boss .ik-row').map((r) => r.firstElementChild.textContent + ': ' + r.lastElementChild.textContent), keys: all('.re-keys li').map((l) => l.querySelector('b').textContent + ', ' + l.querySelector('small').textContent),
-    presses: all('.hsum-actions > button').map((b) => b.textContent.trim() + (b.classList.contains('is-primary') ? '*' : '')), old: all('.hres, .hsum-climb, .hsum-party, .hsum-series, .hsum-loss').map((e) => e.className), bottom: Math.round(win.getBoundingClientRect().bottom), over: body.scrollHeight - body.clientHeight };
+    presses: all('.hsum-actions > button').map((b) => b.textContent.trim() + (b.classList.contains('is-primary') ? '*' : '')), off: all('.hsum-foot > .hh-intent-msg').map((e) => { const mid = (x) => { const r = x.getBoundingClientRect(); return (r.top + r.bottom) / 2; }; return Math.round(Math.abs(mid(e) - mid(win.querySelector('.hsum-actions')))); }).filter((n) => n > 2), out: all('.rr-left .ik-row > *').filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right > win.querySelector('.rr-left').getBoundingClientRect().right + 1; }).map((e) => e.textContent), old: all('.hres, .hsum-climb, .hsum-party, .hsum-series, .hsum-loss').map((e) => e.className), bottom: Math.round(win.getBoundingClientRect().bottom), over: body.scrollHeight - body.clientHeight };
 };
 
 /* TI-1: the server's own two functions, their text read out of the files that last made them, on three tables and a party finder of their shape */
@@ -275,6 +275,8 @@ async function checks(overrides, shots, opts) {
         const got = await page.evaluate(REPORT, card);
         for (const [k, v] of Object.entries(want)) if (JSON.stringify(got[k]) !== JSON.stringify(v)) fails.push('TI-10 a ' + kind + ' report\'s ' + k + ' reads ' + JSON.stringify(got[k]) + ', want ' + JSON.stringify(v));
         if (got.old.length || got.bottom > size.height || got.over > 1) fails.push('TI-10 a ' + kind + ' report keeps today\'s blocks or leaves the screen: ' + JSON.stringify([got.old, got.bottom, got.over]));
+        if (got.off.length) fails.push('TI-10 a ' + kind + ' report\'s foot says its line ' + got.off[0] + ' px off its presses');
+        if (got.out.length) fails.push('TI-10 a ' + kind + ' report\'s left column runs under the page beside it: ' + JSON.stringify(got.out));
       }
       if (errors.length) fails.push('TI-10 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -306,6 +308,8 @@ const MUTANTS = [
   ['TI-10 a session still at the yard is told as a hunt', 'src/shell/windows/report-ends.js', "(kindOf(cur) === 'train' ? 'train' : '')", "''"],
   ['TI-10 a session still at the yard says no cost', 'src/hunt-view/summary-recorder.js', 'trainedSoFar(cs, s), line', 'null, line'],
   ['TI-10 waiting Seals cover the skill trained', 'src/shell/windows/report-stage.js', "end && end.kind === 'train' && st.wished !== cur.id ? [] :", 'false ? [] :'],
+  ['TI-10 the line of the foot stands on its rail', 'src/styles/report.css', ':is(.hh-intent-msg:empty, .rp-purse[hidden])', '.hh-intent-msg:empty'],
+  ['TI-10 a boss\'s Tip runs out of the column', 'src/styles/report.css', '.rp-boss .ik-row { white-space: normal; }', '.rp-boss .ik-row { white-space: nowrap; }'],
   ['TI-10 every report is a hunt\'s by name', 'src/shell/windows/report-kind.js', "if (card.train) return 'train';", ''],
   ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) return \'<div class="bt"></div>\';', 'if (true) return \'<div class="bt"></div>\';'],
 ];

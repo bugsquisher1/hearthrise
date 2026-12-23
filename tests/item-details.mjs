@@ -70,9 +70,10 @@ export function checks(o = {}) {
   const worn = four[0], arc = V.verdictFor(V.itemOf(rare('goaded')), worn), heal = V.verdictFor(V.itemOf(rare('long_rite')), worn);
   must('ID-3', arc.verdict === 'upgrade', 'a damage Trait on the same helm reads ' + arc.verdict + ' for a melee hero');
   must('ID-3', heal.verdict === 'same', 'a healing Trait reads ' + heal.verdict + ' for a melee hero');
-  /* the plain item under a worn Rare of it: the server changes nothing, so no Equip is offered (G11); the Rare over the plain one still is */
+  /* the plain item over a worn Rare of it is a swap that loses the Trait (G11, 1716-plain-over-rare.sql), as the Rare over the plain one is a gain; a plain copy is no press */
   const twin = V.verdictFor(V.itemOf('mithril_helm'), Object.assign({}, worn, { pieces: { helmet: rare('goaded') } }));
-  must('ID-3', twin.copy === true && arc.copy === false, 'Equip is offered for the plain helm over a Rare one: ' + twin.copy + ', or not for the Rare: ' + arc.copy);
+  const copy = V.verdictFor(V.itemOf('mithril_helm'), worn);
+  must('ID-3', twin.copy === false && twin.verdict === 'downgrade' && arc.copy === false && copy.copy === true, 'Equip: plain over its Rare ' + !twin.copy + ' (' + twin.verdict + '), Rare over plain ' + !arc.copy + ', plain over plain ' + !copy.copy);
   /* a Signature helps whoever's weapon plays its moves and runes (G4) */
   const sigOn = (sig, base, eq) => { const r = V.verdictFor(V.itemOf({ id: 's', base, il: 70, signature: sig, traits: [] }), hero(0, eq, 99)); return r.gain.some((x) => x.signature && x.used); };
   const tank = { weapon: 'steel_sword', shield: 'mithril_faced_shield' }, mage = { weapon: 'maple_wand' }, healer = { weapon: 'maple_staff' }, axes = { weapon: 'practice_hatchets' };
@@ -131,7 +132,7 @@ const MUTANTS = [
   ['ID-1', 'a hand left empty is not counted', { verdictFor: over((r) => (r.freed ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],
   ['ID-6', 'Strength does not say where it counts', { statTip: () => '' }],
   ['ID-2', 'the first hero is Recommended', { verdictsFor: (item, hs) => hs.map((h, i) => Object.assign(Verdicts.verdictFor(item, h), i ? {} : { verdict: 'best' })) }],
-  ['ID-3', 'a plain piece goes over its own Rare', { verdictFor: over((r) => (r.verdict === 'same' ? r : Object.assign(r, { copy: false }))) }],
+  ['ID-3', 'a plain piece is no press over its own Rare', { verdictFor: (item, h) => { const r = Verdicts.verdictFor(item, h); return Object.assign(r, { copy: r.copy || (!item.piece && h.eq[r.slot] === item.id) }); } }],
   ['ID-3', 'any Trait counts for any hero', { verdictFor: over((r) => (r.gain.length && r.verdict === 'same' ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],
   ['ID-3', 'a Signature helps everyone', { verdictFor: over((r) => Object.assign(r, { gain: r.gain.map((x) => (x.signature ? { ...x, used: true } : x)) })) }],
   ['ID-4', 'the first finger always', { slotFor: () => 'ring1' }],

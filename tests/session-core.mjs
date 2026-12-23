@@ -3081,7 +3081,7 @@ async function rules(M) {
       if (r.order[r.order.length - 1] !== 'auth') return 'a ' + what + ' leave held the sign-out: ' + r.order.join(' | ');
     }
     /* an answer that never comes is waited for ONE bounded wait (no hero is open here, so it is the only timer this sign-out
-       sets): long enough for a healthy answer, short enough that Sign out still feels like a press */
+       sets): long enough for a healthy answer, short enough that Sign Out still feels like a press */
     const due = [];
     const h = rig(() => new Promise(() => {}), { setTimer: (fn, ms) => { due.push({ fn, ms }); return due.length; }, clearTimer: () => {} });
     const out = h.acc.signOut();
@@ -3167,10 +3167,10 @@ async function rules(M) {
     if (minute.join() !== 'over_request_rate_limit,429 with no code') return '"in a minute" answers something else: ' + minute.join(', ');
     /* THE HOURLY EMAIL LIMIT SAYS AN HOUR, THE WAIT BETWEEN TWO EMAILS ITS OWN SECONDS (2026-12-18: one code for both, and both read "in a minute") */
     const SOON = 'For security purposes, you can only request this after 42 seconds.';
-    if (!/Try again in an hour\.$/.test(C.emailLimit) || /minute|\bwe\b|[;—–]/i.test(C.emailLimit + C.emailSoon)) return 'the email limit words read ' + JSON.stringify([C.emailLimit, C.emailSoon]);
+    if (!/Try Again in an hour\.$/.test(C.emailLimit) || /minute|\bwe\b|[;—–]/i.test(C.emailLimit + C.emailSoon)) return 'the email limit words read ' + JSON.stringify([C.emailLimit, C.emailSoon]);
     for (const [said, err] of [['with its code', { code: 'over_email_send_rate_limit', status: 429, message: SOON }], ['with no code', { status: 429, message: SOON }]]) {
       const r = await rig(err).signUp('a@b.co', pw, pw);
-      if (r.ok || r.message !== "It's too soon to send another email. Try again in 42 seconds.") return 'the wait between two emails ' + said + ' reads ' + JSON.stringify(r);
+      if (r.ok || r.message !== "It's too soon to send another email. Try Again in 42 seconds.") return 'the wait between two emails ' + said + ' reads ' + JSON.stringify(r);
     }
     called = 0;
     const short = await rig(null).signUp('a@b.co', pw.slice(1), pw.slice(1));

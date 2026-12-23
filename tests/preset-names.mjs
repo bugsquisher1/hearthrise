@@ -246,7 +246,7 @@ async function checks(overrides) {
     await page.waitForTimeout(300);
     const late = await page.evaluate(() => ({ msg: document.querySelector('.hb-plaque .hh-intent-msg').textContent, name: document.querySelector('.hb-set .hs-name-t').textContent,
       off: document.querySelector('.hb-set .hs-name').disabled }));
-    if (!/^Couldn't connect\. Try again\.$/.test(late.msg) || late.name !== 'Tank bar' || late.off || errors.length > thrown)
+    if (!/^Couldn't connect\. Try Again\.$/.test(late.msg) || late.name !== 'Tank bar' || late.off || errors.length > thrown)
       fails.push('PN-10 a rename the server never answers left ' + JSON.stringify(late) + (errors.length > thrown ? ' and threw: ' + errors[thrown] : ''));
     s.hang = false;
     // after a reload, everything reads from the server's record

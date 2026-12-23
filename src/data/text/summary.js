@@ -71,13 +71,13 @@ export const SUMMARY_TEXT = Object.freeze({
   /* A NEARLY FULL BAG (src/shell/bag-relief.js, from 80 of 100 spaces): every material to Storage, and the bag's next spaces at their price.
      {n} the spaces each bag gains, {price} what all of them cost, {used} of {cap} the spaces taken */
   mats_n: { one: 'Deposit 1 material', other: 'Deposit {count} materials' },
-  mats_words: { one: 'Frees 1 bag space: {names}', other: 'Frees {count} bag spaces: {names}' },
-  room_one: 'Expand bag: +{n} spaces for {price}',
-  room_all: 'Expand {count} bags for {price} total: +{n} spaces each',
-  room_used: 'Bag space: {used} of {cap}',
+  mats_words: { one: 'Frees 1 bag slot: {names}', other: 'Frees {count} bag slots: {names}' },
+  room_one: 'Expand bag: +{n} slots for {price}',
+  room_all: 'Expand {count} bags for {price} total: +{n} slots each',
+  room_used: 'Bag: {used} / {cap} Slots',
   room_crew: '{name} {used} of {cap}',
-  room_ask: 'Spend {price} on bag space?',
-  room_done: { one: '+1 bag space', other: '+{count} bag spaces' },
+  room_ask: 'Spend {price} on bag slots?',
+  room_done: { one: '+1 bag slot', other: '+{count} bag slots' },
   /* Bless: the Blessings not on, each at the price the server quotes now. */
   bless_n: 'Bless {names}',
   /* ...one Blessing (lane/level-costs, 2026-11-22): the row's title is its state, its press is Bless */
@@ -228,7 +228,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_bag_full: 'The bag filled up',
   end_rule: 'Stop rule met',
   end_stamina: 'Ran out of stamina',
-  end_hours: 'Hunted the full time',
+  end_hours: 'Hunt Duration reached',
   /* a training session's own limits (src/data/hunt-sessions.js END_ORDER gold_reserve, target_level) */
   end_gold_reserve: 'Gold Reserve reached',
   end_target_level: 'Target Level reached',
@@ -267,7 +267,7 @@ export const SUMMARY_TEXT = Object.freeze({
   ir_xp_h: '{amount} XP/h',
   rp_party_xp_h: '{amount} Party XP/h',
   ir_coins: 'Gold Collected +{gold}',
-  ir_supplies: 'Supplies −{gold}',
+  ir_supplies: 'Supply Cost {gold}',
   ir_level_up: 'Level Up',
   ir_level: 'Level {from} → {to}',
   /* the report's stage (src/shell/windows/report-stage.js, src/shell/rare-square.js): unopened Rares, the opened one, the heroes under it */

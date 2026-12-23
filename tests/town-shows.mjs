@@ -960,7 +960,7 @@ const ARMS = {
       [{ error: 'show_limit', verb: 'town_powder', perDay: 7 }, 'You\'ve used all 7 powders for today. Resets in {left}.'],
       [{ error: 'show_busy', verb: 'town_powder', bookedS: 360, waitS: 60 }, 'Hearth powders are booked for 6m. You weren\'t charged.'],
       [{ error: 'show_limit', verb: 'town_round', perDay: 4 }, 'You\'ve used all 4 rounds for today. Resets in {left}.'],
-      [{ error: 'show_busy', verb: 'town_round', bookedS: 200, waitS: 20 }, 'A round is already going, and you weren\'t charged. Try again in 20s.'],
+      [{ error: 'show_busy', verb: 'town_round', bookedS: 200, waitS: 20 }, 'A round is already going, and you weren\'t charged. Try Again in 20s.'],
       [{ error: 'quote_changed', verb: 'town_powder', price: 10000 }, 'The price is now 10,000 gp. You weren\'t charged.'],
       [{ error: 'not_a_show', verb: 'town_powder' }, 'Havora doesn\'t sell that'],
     ];

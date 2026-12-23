@@ -382,7 +382,7 @@ async function checks(overrides, shots) {
         await page.click('[data-hs-win="character"] .hw-tab[data-tab="deaths"]');
         await page.waitForTimeout(300);
         const rows = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-dl-head')).map((b) => ({ by: b.querySelector('.hw-dl-by').textContent, where: b.querySelector('.hw-dl-where').textContent, xp: b.querySelector('.hw-dl-xp').textContent, ev: b.getAttribute('data-event') })));
-        if (rows.length !== 2 || rows[0].by !== 'Killed by Rat King' || rows[0].where !== 'Died in Mill Cellar' || rows[0].xp !== '90 Level XP + skill XP lost' || rows[0].ev !== '901' || rows[1].xp !== 'No XP lost')
+        if (rows.length !== 2 || rows[0].by !== 'Killed by Rat King' || rows[0].where !== 'Died in Mill Cellar' || rows[0].xp !== '90 Level XP + skill XP lost' || rows[0].ev !== '901' || rows[1].xp !== 'No XP Lost')
           fails.push('CW-5 the death rows are ' + JSON.stringify(rows));
         await page.click('.hw-dl-head[data-event="901"]');
         await page.waitForTimeout(150);
@@ -543,7 +543,7 @@ async function checks(overrides, shots) {
         await claim(claimable);
         await page.waitForTimeout(900);
         const said = await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-cs-titles .hh-intent-msg').textContent);
-        if (said !== `${c.name} takes ${c.kills.toLocaleString('en-US')} ${c.noun}. Marlow has ${(c.kills - 1).toLocaleString('en-US')}. Gold can't skip kills.`) fails.push('CW-9 the refusal says ' + JSON.stringify(said));
+        if (said !== `${c.name} takes ${c.kills.toLocaleString('en-US')} ${c.noun}. Marlow has ${(c.kills - 1).toLocaleString('en-US')}. Gold can't replace kills.`) fails.push('CW-9 the refusal says ' + JSON.stringify(said));
       } else fails.push('CW-9 the character did not open');
       if (errors.length) fails.push('CW-9 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

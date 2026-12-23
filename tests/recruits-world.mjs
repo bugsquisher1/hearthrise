@@ -40,7 +40,7 @@ try {
   // RW-1 one empty slot, and no other
   await p.page.waitForSelector('.char-row');
   const first = await p.page.evaluate(() => Array.from(document.querySelectorAll('.char-row')).map((li) => li.querySelector('.char-pick').getAttribute('data-slot') + ':' + li.textContent.replace(/\s+/g, ' ').trim()));
-  step('RW-1 a new account sees one slot to make a hero in', first.length === 1 && /^0:.*Create hero$/.test(first[0]), JSON.stringify(first));
+  step('RW-1 a new account sees one slot to make a hero in', first.length === 1 && /^0:.*Create Hero$/.test(first[0]), JSON.stringify(first));
   await p.shot('first-screen');
   await p.createHero('Recra');
   const uid = (await sql('select id from auth.users where email = $1', [p.email]))[0].id;

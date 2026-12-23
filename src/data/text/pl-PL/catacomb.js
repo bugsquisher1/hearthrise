@@ -43,7 +43,7 @@ export const CATACOMB = {
   last_not_dropped: 'Nie wypadło: {count}',
   armor_chance: 'Szansa na pancerz: {pct}',
   not_ready: 'Pancerz już wkrótce',
-  helmet_lean: 'Hełmy: {pct}',
+  helmet_lean: 'Szansa na hełm: {pct}',
   slot_helmet: 'Hełm',
   slot_boots: 'Buty',
   weight_heavy: 'Ciężki',

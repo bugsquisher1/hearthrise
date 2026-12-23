@@ -42,7 +42,7 @@ export const TALENTS = {
   kind_rank: 'Passo',
   kind_crossroads: 'Escolha',
   kind_waystone: 'Bônus',
-  kind_open: 'Pontos extras',
+  kind_open: 'Pontos Extras',
   kind_vow: 'Juramento',
   rank_name: '{move}: passo',
   planned: 'Planejado',

@@ -78,7 +78,7 @@ export const CREW = {
   applies: 'Vale Para',
   applies_v: 'Todos os heróis do grupo',
   duration: 'Duração',
-  this_hunt: 'Esta caçada',
+  this_hunt: 'Esta Caçada',
   next_rare_hunt: 'Próxima Caçada com Itens Raros',
   paid_by: 'Pago Por',
   paid_by_v: 'O jogador que compra a cota',

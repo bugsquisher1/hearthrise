@@ -88,7 +88,7 @@ export const TALENTS_TEXT = Object.freeze({
   kind_rank: 'Step',
   kind_crossroads: 'Choice',
   kind_waystone: 'Bonus',
-  kind_open: 'Spare points',
+  kind_open: 'Spare Points',
   kind_vow: 'Vow',
   rank_name: '{move} step',
   /* a rank stone's rule (core/talents.js grantsOf: an idle point costs a third of a step; a rank of a move the hero casts is not idle) */

@@ -999,7 +999,7 @@ async function checks(overrides, shots, opts) {
           rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 12 } };
         await pushEnvelope(page, s);
         const offered = await afterOf();
-        if (!offered || offered.hidden || offered.off || offered.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
+        if (!offered || offered.hidden || offered.off || offered.options.join('|') !== 'Wait in Town|Train Melee at the Training Yard|Train Ranged at the Training Yard|Train Magic at the Training Yard|Train Defense at the Training Yard'
           || offered.value !== 'wait' || offered.note !== 'No job to resume') fails.push('AW-35 When the hunt ends reads ' + JSON.stringify(offered));
         /* the server's choice is the picked one, with what it costs */
         /* no job to go back to: the fuel run was the one job a pointer ran (09-crafting 4.17), and it left with the old Inner Flame skill
@@ -1007,8 +1007,8 @@ async function checks(overrides, shots, opts) {
         s.env.hunt_after = { choice: 'train', skill: 'melee', grace_s: 60, job: null, now: null, last: null };
         await pushEnvelope(page, s);
         const picked = await afterOf();
-        if (!picked || picked.value !== 'train:melee' || picked.options[0] !== 'Wait in town'
-          || picked.note !== 'Costs 122 gp an hour, for up to 12 hours. If you run out of gold, your hero waits in town.') fails.push('AW-35 a hero that picked the yard reads ' + JSON.stringify(picked));
+        if (!picked || picked.value !== 'train:melee' || picked.options[0] !== 'Wait in Town'
+          || picked.note !== 'Training costs 122 gp/h for up to 12h. If gold runs out, the hero waits in town.') fails.push('AW-35 a hero that picked the yard reads ' + JSON.stringify(picked));
         if (shots) { await page.evaluate((w) => document.querySelector(w + '.hw-after').scrollIntoView({ block: 'center' }), W); await page.waitForTimeout(150); await shot(page, 'alpha-1440x900-hunt-after'); }
         /* a change sends ONE ask: the choice and the skill, nothing else */
         const h0 = sent(s, 'hr_hunt_after_set').length;
@@ -1016,7 +1016,7 @@ async function checks(overrides, shots, opts) {
         for (let i = 0; i < 30 && sent(s, 'hr_hunt_after_set').length === h0; i++) await page.waitForTimeout(100);
         await page.waitForTimeout(400);
         const asked = sent(s, 'hr_hunt_after_set').slice(h0).map((c) => c.body);
-        if (asked.length !== 1 || asked[0].p_choice !== 'wait' || asked[0].p_skill !== null || Object.keys(asked[0]).sort().join() !== 'p_choice,p_idem,p_skill,p_slot') fails.push('AW-35 picking Wait in town sent ' + JSON.stringify(asked));
+        if (asked.length !== 1 || asked[0].p_choice !== 'wait' || asked[0].p_skill !== null || Object.keys(asked[0]).sort().join() !== 'p_choice,p_idem,p_skill,p_slot') fails.push('AW-35 picking Wait in Town sent ' + JSON.stringify(asked));
         /* the answer's re-read is what shows: the server still says the yard */
         const back = await afterOf();
         if (!back || back.value !== 'train:melee') fails.push('AW-35 the control kept a pick the server did not send back: ' + JSON.stringify(back && back.value));

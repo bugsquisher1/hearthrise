@@ -27,7 +27,7 @@ export const CATACOMB_TEXT = Object.freeze({
   rank_party: 'Party Rank',
   descent_head: 'Descent',
   time_value: '{room}m per room',
-  door_time: 'Vault door time limit',
+  door_time: 'Vault Door Time Limit',
   door_time_value: '{room}m',
 
   /* THE VAULT DOORS, top to bottom (a Keeper Dunn every door_every rooms): the room, the key it gives in this wing, the start picked,
@@ -36,7 +36,7 @@ export const CATACOMB_TEXT = Object.freeze({
   door_room: 'Room {room}',
   entrance: 'Entrance',
   door_start: 'Start {room}',
-  door_next: 'Next key',
+  door_next: 'Next Key',
 
   /* THE START, on the foot beside Enter: the room after a vault door the server lists for this wing (0: room 1). */
   start_head: 'Start Room',
@@ -54,7 +54,7 @@ export const CATACOMB_TEXT = Object.freeze({
 
   /* THE KEYS: each family's week (the server's family rows) and the Catacomb keys held, a press opens the chest on one. */
   keys_head: 'Keys',
-  open_chest: 'Open chest',
+  open_chest: 'Open Chest',
 
   /* THE PARTY: every other seat's deepest room in the picked wing (the section's party). */
   party_head: 'Party',
@@ -63,18 +63,18 @@ export const CATACOMB_TEXT = Object.freeze({
   /* THE LAST DESCENT, as label rows (the section's `last`). */
   last_head: 'Last Descent',
   last_wing: 'Wing',
-  last_rooms: 'Rooms cleared',
+  last_rooms: 'Rooms Cleared',
   last_rooms_value: '{from} to {to}',
-  last_keys: 'Keys earned',
-  last_withheld: 'Key limit reached',
-  last_not_dropped: '{count} not dropped',
+  last_keys: 'Keys Earned',
+  last_withheld: 'Key Limit Reached',
+  last_not_dropped: 'Not Dropped: {count}',
   last_rank: 'Rank',
 
   /* AN ARMOR KEY AT THE HEARTH CHEST (2027-05-08-catacombs.sql): its chance, the slot it leans to, and what came out. */
-  armor_chance: 'Armor chance: {pct}',
+  armor_chance: 'Armor Chance: {pct}',
   /* a key whose armor is not in the chest yet (the server's chest_not_ready, `ready` false: a later tier or wing until its pieces ship) */
-  not_ready: 'Armor coming soon',
-  helmet_lean: 'Helmets: {pct}',
+  not_ready: 'Armor Coming Soon',
+  helmet_lean: 'Helmet Chance: {pct}',
   slot_helmet: 'Helmet',
   slot_boots: 'Boots',
   weight_heavy: 'Heavy',

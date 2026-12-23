@@ -119,7 +119,7 @@ const ARMS = {
     if (say.cannot_start !== 'Dorn\'s bag is full.') out.push('the cannot start row reads ' + JSON.stringify(say.cannot_start));
     /* a full bag's press opens the Inventory, a full Storage's the Storage window: Hunt prep empties neither */
     const full = (why) => { const r = X.N.needsRowsOf({ peers: () => peers, plan: { heroes: [{ slot: 3, state: 'no', why, name: 'Dorn' }] }, wearOn: false }).find((x) => x.kind === 'cannot_start'); return r && [r.text, r.label, r.go, r.slot].join('|'); };
-    if (full('bag_full') !== 'Dorn\'s bag is full.|Empty bag|bag|3') out.push('a full bag reads ' + full('bag_full'));
+    if (full('bag_full') !== 'Dorn\'s bag is full.|Empty Bag|bag|3') out.push('a full bag reads ' + full('bag_full'));
     if (full('storage_full') !== 'Storage is full, so Dorn can\'t deposit.|Open Storage|storage|3') out.push('a full Storage reads ' + full('storage_full'));
     if (say.death !== 'Wren died and lost 4,200 Level XP. No Blessing was active.') out.push('the death row reads ' + JSON.stringify(say.death));
     if (off.shown.some((r) => /[;—–]/.test(r.text))) out.push('a row has a semicolon or a dash');
@@ -219,7 +219,7 @@ ARMS['NY-NEAR'] = async (X) => {
 };
 
 /* NY-REGEAR: a hero OUT HUNTING with a plain upgrade in its bag (nothing changes inside a hunt, D-2 rule 7): the row's press is the visiting
-   player's "Equip upgrades and go back in" for that hero; never for a boss room (rule 9); a hero in town waiting on a choice goes first. */
+   player's "Equip Upgrades and Hunt" for that hero; never for a boss room (rule 9); a hero in town waiting on a choice goes first. */
 ARMS['NY-REGEAR'] = async (X) => {
   const out = [];
   const { BOSS_CALLS } = await import(pathToFileURL(join(ROOT, 'src/data/boss-calls.js')).href);
@@ -233,7 +233,7 @@ ARMS['NY-REGEAR'] = async (X) => {
     return { slot, status: 'open', read: (k) => env[k] };
   };
   const r1 = X.N.needsRowsOf({ peers: () => [out0(2, 'mill_cellar')], plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
-  if (!r1 || r1.go !== 'regear' || r1.label !== 'Equip upgrades and go back in' || JSON.stringify(r1.slots) !== '[2]' || r1.text !== '1 hero is hunting with better gear in the bag.') out.push('a hero out hunting reads ' + JSON.stringify(r1));
+  if (!r1 || r1.go !== 'regear' || r1.label !== 'Equip Upgrades and Hunt' || JSON.stringify(r1.slots) !== '[2]' || r1.text !== '1 hero is hunting with better gear in the bag.') out.push('a hero out hunting reads ' + JSON.stringify(r1));
   const r2 = X.N.needsRowsOf({ peers: () => [out0(2, room)], plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
   if (r2) out.push('a boss room offers the press: ' + JSON.stringify(r2));
   const town = hero(1, 'Bryn', 'stamina', { equipment: {}, inventory: Object.assign({}, FIXTURE.inventory, { bronze_helm: 1 }) });
@@ -346,7 +346,7 @@ ARMS['NY-TOP'] = async (X) => {
   const mTop = DANGER_GROUNDS[LAST].topStep;
   const mt = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: { [LAST]: mTop },
     playing: { hunt: LAST, from: 'steady', risk: 'steady', start: 0, step: mTop, cool: 0 } } })], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown');
-  if (!mt || mt.text !== 'Tess reached the deepest Depth.' || mt.label !== '' || mt.hunt !== null) out.push('the Ash Gardens held at its top reads ' + JSON.stringify(mt));
+  if (!mt || mt.text !== 'Tess reached the maximum Depth.' || mt.label !== '' || mt.hunt !== null) out.push('the Ash Gardens held at its top reads ' + JSON.stringify(mt));
   const none = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: {}, playing: null } })], plan: null, wearOn: true });
   if (none.some((r) => r.kind === 'outgrown')) out.push('a hero with nothing held was told it outgrew a ground');
   return out;

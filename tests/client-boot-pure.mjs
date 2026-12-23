@@ -222,7 +222,7 @@ async function pure(base) {
       let rows = await acct.roster();
       const what = lost.error || lost.body.error;
       if (rows.some((r) => !r.unknown || r.exists) || M.SO.rowsShown(rows).length) fails.push('B-9u ' + what + ': the first read unanswered reads as ' + JSON.stringify(rows) + ' and shows ' + JSON.stringify(M.SO.rowsShown(rows)));
-      if (/data-app="create"|Empty slot/.test(card(rows)) || !/Couldn't connect/.test(card(rows).replace(/&#39;|&#x27;/g, "'"))) fails.push('B-9u ' + what + ': the card offers a hero, or says nothing: ' + card(rows));
+      if (/data-app="create"|Empty Slot/.test(card(rows)) || !/Couldn't connect/.test(card(rows).replace(/&#39;|&#x27;/g, "'"))) fails.push('B-9u ' + what + ': the card offers a hero, or says nothing: ' + card(rows));
       if (acct.lastRoster() !== null || told) fails.push('B-9u ' + what + ': an unanswered read was kept as the roster');
       if (waits.length !== 1 || !(waits[0].ms > 0 && waits[0].ms <= 2000)) fails.push('B-9u ' + what + ': the read is not asked again by itself soon: ' + JSON.stringify(waits.map((w) => w.ms)));
       if (!waits.length) continue;
@@ -236,7 +236,7 @@ async function pure(base) {
       rows = await acct.roster();
       const it = rows.find((r) => r.slot === 1);
       if (!it.unknown || !it.exists || it.name !== 'Fennick' || rows.find((r) => r.slot === 0).unknown) fails.push('B-9u ' + what + ': one slot unanswered reads ' + JSON.stringify(rows.map((r) => [r.slot, r.name, r.exists, !!r.unknown])));
-      if (!/Fennick/.test(card(rows)) || /Empty slot|Room for|Heroes:/.test(card(rows))) fails.push('B-9u ' + what + ': the card over it reads ' + card(rows));
+      if (!/Fennick/.test(card(rows)) || /Empty Slot|Room for|Heroes:/.test(card(rows))) fails.push('B-9u ' + what + ': the card over it reads ' + card(rows));
       /* ...nor while a hero the press fills stands beside it: how many heroes there are is not known */
       const pressed = card(rows.map((r) => (r.slot === 0 ? { ...r, recruits: { ready: true, at: 5, level: 5, first: 0, slots: [2, 3], sets: ['healer', 'ranger'] } } : r)));
       if (/Heroes:|Room for/.test(pressed)) fails.push('B-9u ' + what + ': the card counts heroes over an unanswered slot: ' + pressed);

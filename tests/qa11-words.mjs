@@ -46,7 +46,7 @@ async function pure(base) {
     for (const risk of ['careful', 'steady', null]) if (HL.boldDieWords(hold, risk, 95, 0, xp) !== '') fails.push('QW-DIE ' + risk + ' names a death on a ground in range');
     if (HL.boldDieWords(hold, 'bold', 60, 0, xp) !== '' || !/\nDeath: about −/.test(HL.rangeWords(hold, 60, 0, 'bold', xp))) fails.push('QW-DIE under the entry the death is said ' + JSON.stringify(HL.boldDieWords(hold, 'bold', 60, 0, xp)) + ' beside rangeWords');
     /* THE DEAREST DEATH OF THE PARTY (2026-12-18: "about −22,421 (with Blessings)" over a recruit with none, who lost 44,848): the hero that would lose
-       most is the line, by name; this hero's own line where it is the dearest, and alone. The page and Hunt again read the same */
+       most is the line, by name; this hero's own line where it is the dearest, and alone. The page and Hunt Again read the same */
     {
       const GA = await imp('src/shell/go-ask.js');
       const of = (name, slot, level, permille) => ({ ...cs({ level: { xp: charXpForLevel(level) + 5, level, into: 1, need: 9 }, name, danger: { risk: 'bold', held: {}, playing: null }, inventory: {},
@@ -235,7 +235,7 @@ async function pure(base) {
     if (n !== 2 || !stop.ok || stop.paid !== 7) fails.push('QW-UNIT a sale refused midway answers ' + JSON.stringify([n, stop]));
     const cat = { last: { session: 'abc', start: 1, top: 7 } };
     const rooms = [SM.roomsCleared(cat, { id: 'ABC', hunt: 'unmarked_bone_wing' }), SM.roomsCleared(cat, { id: 'zzz', hunt: 'unmarked_bone_wing' }), SM.roomsCleared(cat, { id: 'ABC', hunt: 'millrace_sewer' }), SM.roomsCleared(null, { id: 'ABC', hunt: 'unmarked_bone_wing' })];
-    if (rooms.join(' | ') !== 'Rooms cleared: 1 to 7 |  |  | ') fails.push('QW-UNIT a descent\'s rooms read ' + JSON.stringify(rooms));
+    if (rooms.join(' | ') !== 'Rooms Cleared: 1 to 7 |  |  | ') fails.push('QW-UNIT a descent\'s rooms read ' + JSON.stringify(rooms));
   }
   return fails;
 }
@@ -250,7 +250,7 @@ const MUTANTS = [
   ['QW-CHAT a chat line sent too fast is a change', 'src/shell/windows/chat.js', "refusalWords(r.error, 'chat')", 'refusalWords(r.error)'],
   ['QW-CHAT the party tab says "No messages yet"', 'src/shell/windows/chat.js', "t(NONE_YET[tab] || 'social.no_messages_yet')", "t('social.no_messages_yet')"],
   ['QW-DIE the hunt page forgets the party', 'src/shell/windows/hunts.js', "levelXpOf(cs), stakes });", "levelXpOf(cs), stakes: [] });"],
-  ['QW-DIE Hunt again forgets the party', 'src/shell/go-ask.js', "lv.xp : null, stakesOf(how.heroes, cs));", "lv.xp : null);"],
+  ['QW-DIE Hunt Again forgets the party', 'src/shell/go-ask.js', "lv.xp : null, stakesOf(how.heroes, cs));", "lv.xp : null);"],
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
   ["QW-DIE the tank's own line is the party's", 'src/shell/room-death.js', 'RISKS[risk].fallPm * HOLDER.linePm / 10000', 'RISKS[risk].fallPm / 10'],
   ['QW-GOLD a far Steady ground hides its loss', 'src/shell/hunt-list.js', "sure && gap >= sure ? 'hunts.far_loses_gold' :", "false ? 'hunts.far_loses_gold' :"],

@@ -250,10 +250,10 @@ for (const iron of [true, false]) {
   const d = (ev) => ({ ev, at: { read, kindOf: () => 'rat_king' } });
   ok(cueLine('boss', d({ type: 'kill', u: 2, t: 9 })) === 'Tankard defeats ' + MONSTERS.rat_king.name + '.', 'SND-8 a boss: who felled whom: ' + cueLine('boss', d({ type: 'kill', u: 2, t: 9 })));
   ok(cueLine('levelup', d({ type: 'level', u: 1, level: 6 })) === 'Mira reaches Level 6.', 'SND-8 a Level: ' + cueLine('levelup', d({ type: 'level', u: 1, level: 6 })));
-  ok(/^Rare drop for Tankard: /.test(cueLine('rare', d({ type: 'rare_drop', u: 2, item: 'bronze_sword' }), [])), 'SND-8 a party member\'s rare');
+  ok(/^Rare Drop for Tankard: /.test(cueLine('rare', d({ type: 'rare_drop', u: 2, item: 'bronze_sword' }), [])), 'SND-8 a party member\'s rare');
   const mira = (off) => ({ read: (k) => (k === 'hunt' ? { session_id: 's1', hunt_id: 'millrace_sewer', hero: { unit: 1, name: 'Mira' } } : undefined), record: { residue: { alerts: { off } } } });
   const find = d({ type: 'rare_drop', u: 1, item: 'bronze_sword' });
-  ok(cueLine('rare', find, [mira([])]) === null && /^Rare drop for Mira: /.test(cueLine('rare', find, [mira(['rare'])])), 'SND-8 an own hero\'s rare is its alert\'s line; with that alert off, this one');
+  ok(cueLine('rare', find, [mira([])]) === null && /^Rare Drop for Mira: /.test(cueLine('rare', find, [mira(['rare'])])), 'SND-8 an own hero\'s rare is its alert\'s line; with that alert off, this one');
   ok(['hit', 'crit', 'kill', 'death'].every((id) => cueLine(id, d({ type: 'kill', u: 1, t: 9 })) === null), 'SND-8 a blow or a fall is no chime: no line');
   ok(askLine('sell', { result: { paid: 1200 } }) === 'Sold for 1,200 gp.' && askLine('buy', { result: {} }) === 'Bought.' && askLine('work', { result: {} }) === null, 'SND-8 a sale, a buy with no price, a knock');
   ok(askLine('buy', { verb: 'blessing_buy', result: {} }, true) === null && askLine('buy', { verb: 'blessing_buy', result: {} }) === 'Bought.' && askLine('buy', { verb: 'shop_buy', result: { paid: 5 } }, true) === 'Paid 5 gp.', 'SND-8 under the new interface a Blessing has a line of its own, any other purchase as before');

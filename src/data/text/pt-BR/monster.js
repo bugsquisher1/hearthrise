@@ -19,7 +19,7 @@ export const MONSTER = {
   how_uncommon: 'incomum',
   how_rare: 'raro',
   how_boss: 'chefe',
-  how_pull: 'só aparece em caçadas mais difíceis',
+  how_pull: 'invocado só em caçadas mais difíceis',
   h_fight: 'Combate',
   depth: 'Profundidade',
   depth_value: '{depth} de {of}',

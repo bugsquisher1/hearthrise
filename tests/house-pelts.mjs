@@ -423,7 +423,7 @@ const WORD_MUTANTS = [
   { name: 'the page lists the drops in parentheses again (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "const said = bigPullOf(hunt).map((m) => t('hunting.the', { name: m.name }));", "const said = bigPullOf(hunt).map((m) => t('hunting.the', { name: m.name }) + ' (Bear Pelt)');"]] },
   { name: 'the page\'s name is no link (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "{ words: m.name, target: link ? link(m.id) : null }", "m.name"]] },
   { name: 'the Bear Pelt\'s description says a party brings it again', edits: [['src/data/item-descriptions.js', "heavy pelt, from Mosslight Glade.", "heavy pelt, from a party or a harder hunt at Mosslight Glade."]] },
-  { name: 'the monster page says a party brings a creature again', edits: [['src/data/text/monster.js', "how_pull: 'only a harder hunt summons it',", "how_pull: 'only with a party or a harder hunt',"]] },
+  { name: 'the monster page says a party brings a creature again', edits: [['src/data/text/monster.js', "how_pull: 'summoned only on harder hunts',", "how_pull: 'only with a party or a harder hunt',"]] },
   /* lane/c-brook-bear: the ruling's own claim, and the page that has to follow it by itself */
   { name: 'the bear back in the fill rows: a hero alone on Normal meets none', edits: FILL_BEAR },
   { name: 'the page sends a hero to a party for a creature that stands there', edits: [['src/shell/hunt-ground-facts.js', '.filter((id) => !here[id]).sort()', '.filter(() => true).sort()']] },

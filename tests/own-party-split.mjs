@@ -197,7 +197,7 @@ const RULES = {
     want('one not open here, already in the party', shut, 'none');
     const town = world([['A', 5, null], ['B', 9, null], ['C', 7, null]]), rt = await M.O.inviteAll(town.account, FAST);
     if (!rt.ok || town.calls.join() !== 'invite_own 1+2,invite_own 1+0' && town.calls.join() !== 'invite_own 1+0,invite_own 1+2') bad.push('in town the press sent ' + town.calls.join());
-    if (!/Enter with party/.test(M.O.groupedWords(rt.c, rt))) bad.push('in town it says ' + M.O.groupedWords(rt.c, rt));
+    if (!/Enter with Party/.test(M.O.groupedWords(rt.c, rt))) bad.push('in town it says ' + M.O.groupedWords(rt.c, rt));
     if (who(town) !== 'none') bad.push('the press stands after everyone is in');
     const join = world([['A', 5, GLADE], ['B', 9, GLADE], ['C', 30, T1], ['D', 8, null]], { seats: [0, 1] }), rj = await M.O.inviteAll(join.account, FAST);
     if (!rj.ok || join.calls.some((x) => /leave [01]|start/.test(x)) || !join.calls.includes('enter 2 ' + GLADE) || !join.calls.includes('enter 3 ' + GLADE)) bad.push('joining a party that is out sent ' + join.calls.join() + ' ' + JSON.stringify(rj.error));
@@ -205,7 +205,7 @@ const RULES = {
     if (!/can die/.test(ask('steady', 'bold')) || ask('bold', 'bold') || ask('bold', 'steady')) bad.push('the Bold ask: ' + [ask('steady', 'bold'), ask('bold', 'bold'), ask('bold', 'steady')].join(' / '));
     /* a hero in paid training is asked about first (played 2026-12-23: Invite all ended it without a word), in town or beside a hunt */
     const yard = [GLADE, null].map((g) => M.O.inviteAsk(M.O.companyOf(world([['A', 9, g], ['B', 5, 'training_yard_melee']]).account)));
-    if (yard.some((x) => x !== 'B: Stops training. Press “Invite all” again to go.') || M.O.inviteAsk(M.O.companyOf(world([['A', 9, GLADE], ['B', 5, null]]).account))) bad.push('the training ask: ' + yard.join(' / '));
+    if (yard.some((x) => x !== 'B: Stops training. Press Invite All again to confirm.') || M.O.inviteAsk(M.O.companyOf(world([['A', 9, GLADE], ['B', 5, null]]).account))) bad.push('the training ask: ' + yard.join(' / '));
     return !bad.length || bad.join(' | ');
   },
   'OS-PAGE': async (M) => {
@@ -234,7 +234,7 @@ const MUTANTS = [
   ['OS-ALERT', OP, 'if (p && p.seats.length > 1 && p.anyHunting && cs.record', 'if (false && cs.record', 'a close is for ever'],
   ['OS-ALERT', 'src/shell/widgets/alerts.js', 'if (a.split) closeSplit(ctx.account, a.split); ', '', 'the close is forgotten on a reload'],
   ['OS-ALERT', OP, '      if (PRESSED.has(account)) return;\n', '', 'the line leaves while they walk home'],
-  ['OS-ALL', OP, '(p && out.length === free.length && !opens.length)', 'false', 'Invite all stands with everyone in one party'],
+  ['OS-ALL', OP, '(p && out.length === free.length && !opens.length)', 'false', 'Invite All stands with everyone in one party'],
   ['OS-ALL', OP, '!!p && !p.seats.every(ours)', 'false', 'a hero is pulled from a friend\'s party'],
   ['OS-ALL', OP, "    for (const slot of c.opens) await account.open(slot);\n", '', 'a hero not open here is left out'],
   ['OS-ALL', OP, 'shut.filter((s) => !sitting.has(s))', 'shut', 'a seated hero not open here keeps the press up'],

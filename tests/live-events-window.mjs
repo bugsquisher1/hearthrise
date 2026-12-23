@@ -311,11 +311,11 @@ async function checks(overrides) {
       if (r && (r.enter !== 'Enter' || r.claim !== 'Claim Rewards' || r.marks[0] !== "2,000 Points|+5% Damage, 7 days, Mossback's Claw (first time)|Ready")) fails.push('LW-POND his presses and rewards read ' + JSON.stringify(r));
       if (r && (r.kind !== 'World Boss · The Mill Pond' || r.tip !== 'Earned each time Mossback falls. A stronger Mossback pays more.')) fails.push('LW-POND his place and what a point is read ' + JSON.stringify([r.kind, r.tip]));
       /* "When the hunt ends", picked where he is entered (played 2026-12-23: only another ground's page had it, and the event's end runs it) */
-      if (r && r.after !== 'job of Repeat last job: Mine Copper Ore|Wait in town') fails.push('LW-AFTER the choice beside Enter reads ' + JSON.stringify(r.after));
-      await page.selectOption('.hw-boss [data-hs-act="after"]', { label: 'Wait in town' }).catch(() => fails.push('LW-AFTER the choice cannot be picked'));
+      if (r && r.after !== 'job of Repeat last job: Mine Copper Ore|Wait in Town') fails.push('LW-AFTER the choice beside Enter reads ' + JSON.stringify(r.after));
+      await page.selectOption('.hw-boss [data-hs-act="after"]', { label: 'Wait in Town' }).catch(() => fails.push('LW-AFTER the choice cannot be picked'));
       await page.waitForTimeout(400);
       const set = s.calls.filter((c) => c.name === 'hr_hunt_after_set').map((c) => c.body.p_choice);
-      if (set.join() !== 'wait') fails.push('LW-AFTER picking Wait in town sent ' + JSON.stringify(set));
+      if (set.join() !== 'wait') fails.push('LW-AFTER picking Wait in Town sent ' + JSON.stringify(set));
       if (r && (r.grounds < 2 || !r.title)) fails.push('LW-POND at 1366x768 his panel leaves ' + r.grounds + ' whole ground(s) on the list, the picked ground\'s name ' + (r.title ? 'whole' : 'cut'));
       if (errors.length) fails.push('LW-POND console errors: ' + errors.join(' | ').slice(0, 300));
       await ctx.close();

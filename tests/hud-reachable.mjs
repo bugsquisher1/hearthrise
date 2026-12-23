@@ -766,7 +766,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         stamped(env, {});
         env.client_state.awaySeen.lv = 1;
         /* the card as a real return reads it (local-world, 922x423): Gold with its coins and supplies under it, and a best find, so the card is
-           as long as the one whose Hunt again lay under the fold */
+           as long as the one whose Hunt Again lay under the fold */
         Object.assign(env.client_state.awaySeen, { sp: 0, b: {} });   // nothing found yet at the stamp: the helm is the absence's find
         env.hunt_analyzer = Object.assign({}, env.hunt_analyzer, { hero: Object.assign({}, env.hunt_analyzer.hero, { loot: Object.assign({}, env.hunt_analyzer.hero.loot, { bronze_helm: 1 }) }) });
         env.hunt.ended = true;
@@ -804,15 +804,15 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (!seen.whole) fails.push('HR-12 ' + at + ': the rows are cut as the card opens');
         if (!seen.centred) fails.push('HR-12 ' + at + ': the card is not the centred one');
         if (!seen.best || !/(earned|cost) [\d,]+ gp/.test(seen.gold)) fails.push('HR-12 ' + at + ' CONTROL: the card is not a full return (a best find, the gold the purse kept): ' + JSON.stringify([seen.best, seen.gold]));
-        if (!['away-go', 'away-ok'].every((act) => seen.presses.some((p) => p.act === act))) fails.push('HR-12 ' + at + ' CONTROL: the card shows no Hunt again or OK: ' + JSON.stringify(seen.presses));
+        if (!['away-go', 'away-ok'].every((act) => seen.presses.some((p) => p.act === act))) fails.push('HR-12 ' + at + ' CONTROL: the card shows no Hunt Again or OK: ' + JSON.stringify(seen.presses));
         else if (seen.presses.some((p) => !p.whole)) fails.push('HR-12 ' + at + ': a press lies under the fold as the card opens (fold at ' + seen.foldAt + '): ' + JSON.stringify(seen.presses));
-        if (JSON.stringify(seen.goldPress) !== '["away-go:Hunt again"]') fails.push('HR-12 ' + at + ': the gold presses are ' + JSON.stringify(seen.goldPress));
+        if (JSON.stringify(seen.goldPress) !== '["away-go:Hunt Again"]') fails.push('HR-12 ' + at + ': the gold presses are ' + JSON.stringify(seen.goldPress));
         if (seen.lines || seen.summary) fails.push('HR-12 ' + at + ': beside the card, ' + (seen.lines ? 'an alert line' : '') + (seen.summary ? ' the hunt summary' : ''));
         if (w === 1440) {
           await page.click(AWAY + ' [data-hs-act="away-go"]');
           await wait(page, (q) => !document.querySelector(q), AWAY, 5000);
           const sent = (s.calls || []).filter((c) => c.name === 'hr_hunt_restart');
-          if (sent.length !== 1 || sent[0].body.p_session !== s.env.hunt.session_id) fails.push('HR-12 Hunt again sent ' + JSON.stringify(sent.map((c) => c.body)));
+          if (sent.length !== 1 || sent[0].body.p_session !== s.env.hunt.session_id) fails.push('HR-12 Hunt Again sent ' + JSON.stringify(sent.map((c) => c.body)));
           if (await page.$(AWAY)) fails.push('HR-12 the card stayed after the server started the hunt again');
         } else {
           if (!(await page.evaluate(() => document.querySelectorAll('.char-badge.is-on').length))) fails.push('HR-12 ' + at + ' CONTROL: the strip counts no away line before OK');
@@ -1061,7 +1061,7 @@ const MUTANTS = [
      (each alone is proved in confirm-press CP-AWAY), so this real-page mutant takes both down */
   ['the away line is a paragraph in the alerts again (HR-12)', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];\n  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away')", '  const all = ctx.alerts ? ctx.alerts.list()'],
   ['the summary opens over the away card (HR-12)', 'src/shell/last-stand.js', "if (wm.isOpen('away')) return;", ''],
-  ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session); }', 'try { r = { ok: true }; }'],
+  ['Hunt Again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session); }', 'try { r = { ok: true }; }'],
   ['the card reads the stamp\'s Level as none (HR-12)', 'src/shell/away-party.js', "name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo)", "name: a.facts.name || '', from: null, to: int(a.facts.lvTo)"],
   ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '    else if (open && !up) { dismissAll(ctx, at !== \'away\'); at = \'away\'; }\n', '    else if (open && !up) { at = \'away\'; }\n'],
   ['the card\'s one press is gone on a phone (HR-13)', 'src/styles/summary.css', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; display: none; }'],

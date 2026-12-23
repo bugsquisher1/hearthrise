@@ -141,7 +141,7 @@ async function check(M) {
   const step = (id, o) => M.suggestionOf(Object.assign({ id, title: 'T', words: 'W', verb: 'V', icon: null, done: false, count: 1, gold: 12, cost: 0 }, o), 30);
   ok('IC-7', ['always', 'party'].every((id) => step(id) === null) && step('sell', { done: true }) === null, 'a left-out or finished step is drawn');
   ok('IC-7', step('sell').title === en.sell && step('ground', { name: 'The Sewer' }).words === 'The Sewer' && /30/.test(step('bless').words) && !/30/.test(step('bless', { cost: 500 }).words), 'a step does not read as the list says it');
-  const mats = step('materials', { count: 35, words: 'Frees 35 bag spaces: Cloth' }), bags = [1, 4].map((count) => step('room', { count, adds: 20, cost: 3000 * count, words: 'Bag space: 86 of 100' }));
+  const mats = step('materials', { count: 35, words: 'Frees 35 bag slots: Cloth' }), bags = [1, 4].map((count) => step('room', { count, adds: 20, cost: 3000 * count, words: 'Bag: 86 / 100 Slots' }));
   ok('IC-7', mats.title === en.materials && /35/.test(mats.words) && /Frees 35/.test(mats.tip) && bags.every((r) => r.title === en.room && /\+20/.test(r.words) && /86 of 100/.test(r.tip)) && /3,000 gp/.test(bags[0].words) && /^4 .*12,000 gp/.test(bags[1].words),
     'a nearly full bag\'s rows read ' + JSON.stringify([mats, ...bags].map((r) => [r.title, r.words])));
   const per = [2, 1].map((n, i) => ({ slot: i, name: ['Brannoc', 'Tamsin'][i], step: { count: n } })), crew = step('equip', { per, count: 3, icon: 'bronze_helm' });

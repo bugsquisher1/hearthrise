@@ -165,7 +165,7 @@ export const HUNTS_TEXT = Object.freeze({
   bold_floor: 'Bold: a death can drop a hero below Level {level}: {who}',
   bold_floor_you: 'Bold: a death can drop the hero below Level {level}',
   lead_follower: 'Your party leader picks the hunt.',
-  lead_party: 'Pick a hunt, then press Enter with party.',
+  lead_party: 'Pick a hunt, then press Enter with Party.',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */
   lead_solo: 'Pick a hunt, then press Enter.',
   off_follower: '{leader} leads the party and picks the hunt.',

@@ -31,8 +31,7 @@
 // breaks it): the many, the area blow's work. The Cairn Wight is cloth and dust with no armor on it (weapon override: an arrow's
 // mark; a spell sinks into the cold, as the Ford's wight). The Barrow Knight was buried in his plate (weapon override: a spell
 // goes through the visor; a blade and an arrow glance off). Captain Hask is the class as written: the tank's hammer and the Mage's
-// Fire Runes both work on him. A weakness is +20% damage and +15% accuracy (combat.js WEAKNESS_BONUS); a resistance is the
-// bestiary's words only (no engine reads weaponResist, flagged to Systems by the Slake).
+// Fire Runes both work on him. A weakness is +25% damage and +15% accuracy, a resistance -20% damage (combat.js WEAKNESS_BONUS).
 //
 // CAPTAIN HASK IS THE GAME'S FIRST GROUND BOSS BUILT TO TYLER'S BOSS RULES (2026-11-05: adds at 50% health, an enrage at 25%, a
 // real boss bar). His row carries the same `phases` a called boss does and his pocket the same `adds`, played by the one engine

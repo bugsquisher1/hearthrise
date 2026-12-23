@@ -186,7 +186,7 @@ function heroesHtml(st, rows, wide, slim, short) {
 /* ── the window ── */
 export function patchItem(root, st, ctx) {
   settleNext(st);
-  const { sc } = st, pane = root.querySelector('.iv-item'), found = subjectOf(st), sub = found && Object.assign({ itemLevel: null, unmet: null }, found);
+  const { sc } = st, pane = root.querySelector('.iv-item'), found = subjectOf(st), sub = found && Object.assign({ itemLevel: null, unmet: null, levels: 0 }, found);
   cls(pane, 'is-on', !!sub);
   attr(pane, 'data-item', sub ? sub.id : '');
   for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) cls(s, 'is-picked', !!sub && sub.slot === s.getAttribute('data-slot'));

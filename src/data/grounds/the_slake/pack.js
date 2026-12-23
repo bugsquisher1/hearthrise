@@ -21,9 +21,8 @@
 // On Normal every group meets the room as built (Tyler 2026-11-11: no party pull). Each harder tier brings ONE pull for every group.
 //
 // THE COUSIN OF THE FORD: same dead, other answers. The Ford's dead all break to a hammer. Here the commonest is weak to a sword,
-// the Bargeman to an arrow, the Mudlark to a spell, and the one hammer-weak body is the rare Color Sergeant. A weakness is +20%
-// damage and +15% accuracy (combat.js WEAKNESS_BONUS). A resistance is the bestiary's words only: no engine reads weaponResist
-// today (flagged to Systems), so the hammer's area blows still earn well here.
+// the Bargeman to an arrow, the Mudlark to a spell, and the one hammer-weak body is the rare Color Sergeant. A weakness is +25% damage
+// and +15% accuracy and a resistance -20% damage (combat.js WEAKNESS_BONUS): the fight reads both.
 //
 // THE LOOT (src/data/loot-bands.js). THE TIER-4 WEAPONS' HOME: one on each body, about hourly (sword, warhammer, bow, staff), and
 // the Maple Wand and Maplebound Spellbook as the Sergeant's Rares. The tier-4 armor comes here as it does at the Ford, in all three

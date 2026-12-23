@@ -20,9 +20,9 @@
 // On Normal every group meets the room as built (Tyler 2026-11-11: no party pull). Each harder tier brings ONE pull for every group,
 // the table's (5 and 8): this ground needs no tier row of its own.
 //
-// THE HAMMER'S GROUND. All four bodies are the Undead class as written, so a hammer breaks every one of them (+20% damage and
+// THE HAMMER'S GROUND. All four bodies are the Undead class as written, so a hammer breaks every one of them (+25% damage and
 // +15% accuracy, combat.js WEAKNESS_BONUS). The Slake, five Levels on, is the cousin with the other answers (a sword, an arrow,
-// a spell). A resistance is the bestiary's words only: no engine reads weaponResist today.
+// a spell). A resisted blow deals 20% less.
 //
 // THE LOOT (src/data/loot-bands.js). THE TIER-4 ARMOR'S FIRST HOME (worn from Level 45): the set in all three weights, each
 // piece about hourly (Pikemen boots and helmets, Fordsunk legs, Ledger Wights bodies). Rare, each about every 15 h: the

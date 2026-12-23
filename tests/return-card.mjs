@@ -336,6 +336,18 @@ const hero = (slot, o = {}) => {
 
 /* RC-16 */
 {
+  /* RC-16b A HUNT, THEN THE YARD THAT TOOK OVER (v0.3.38-to-v0.3.40 player check): the row says the yard, and the purse's loss names the
+     fee, never "Supplies cost 129,127 gp more than the loot paid" when nearly all of it was the yard's */
+  {
+    const took = { slot: 0, key: 'k0', facts: { name: 'Yardley', place: 'Training Melee', lvFrom: 9, lvTo: 9, gold: -129127, yard: 120000, tookOver: true } };
+    const [row] = heroesOf([took], () => ({ ended: false, training: true }));
+    check('RC-16', row.said === 'Training Melee. Still going.' && row.nums === 'Supplies cost 9,127 gp more than the loot paid. Training cost 120,000 gp.',
+      'a hunt the yard took over: ' + JSON.stringify(row));
+    const [own2] = heroesOf([{ slot: 0, key: 'k0', facts: Object.assign({}, took.facts, { yard: 0, place: 'Mill Cellar', tookOver: false }) }], () => ({ ended: false, training: false }));
+    const [all] = heroesOf([{ slot: 0, key: 'k0', facts: Object.assign({}, took.facts, { gold: -1700, yard: 1700 }) }], () => ({ ended: false, training: true }));
+    check('RC-16', all.nums === 'Training cost 1,700 gp.', 'the whole loss the yard\'s: the fee alone (' + all.nums + ')');
+    check('RC-16', own2.nums === 'Supplies cost 129,127 gp more than the loot paid.', 'CONTROL: no yard, the supplies line (' + own2.nums + ')');
+  }
   /* Pellow trained Melee at the yard for three hours; the fourth cost 1,500 gp over a purse of 1,038 (the live rows), and the 300 gp reserve played no part; three heroes are hours into a job */
   const yard = (o = {}) => {
     const sec = { hunt: { session_id: 's0', hunt_id: 'training_yard_melee', ended: o.ended !== false, session: { end_reason: 'gold_out' } }, stamina: { ms: o.ms ?? 12 * H, at: '2026-12-07T10:00:00.000Z', max_ms: 12 * H, hunting: false },

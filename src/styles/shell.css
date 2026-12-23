@@ -866,6 +866,8 @@
    so the answer never moves under the pointer that is about to press it (lane 7, 2026-12-21) */
 :root[data-ui="iron"] .hs-win :is(.hh-tool:not(.is-link):not(:has(.hs-glyph)), .hw-primary) { min-width: calc(36 * var(--m-ap)); }
 :root[data-ui="iron"] :where(.hs-win, .ik) .hh-tool.is-link { color: var(--k-ink); text-decoration: underline; text-decoration-color: var(--k-bronze-d); text-decoration-thickness: var(--m-ap); text-underline-offset: 4px; }
+/* Item Details' one lit press, with the prototype's ember line (the Hunt Report's too) */
+:root[data-ui="iron"] .hs-win .iv-item .hw-primary:not(.is-second, :disabled, .is-off) { padding-bottom: calc(3 * var(--m-ap)); border-image-source: url('../../assets/ui/iron/kit/btn-sel.png'); }
 :root[data-ui="iron"] .iv-sorts > .hh-tool.is-link[aria-pressed="true"] { color: var(--k-ember-3); text-decoration-color: var(--k-ember-2); }
 /* the window's one gold press: Equip upgrades stands beside the picked stack's own press only while no stack is picked */
 :root[data-ui="iron"] .hw-inv:has(.hw-pick.is-on .hw-primary.is-on) .hw-upgrade .hw-primary {

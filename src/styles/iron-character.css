@@ -32,7 +32,7 @@
    the faces and the foot stay. A screen with less room gives the window what it has (iron.js fitIron) */
 :root[data-ui="iron"] .hs-win[data-hs-win="character"] > .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 :root[data-ui="iron"] .hs-win[data-hs-win="character"] > .hs-win-body > :not(.ic) { flex: none; }
-:root[data-ui="iron"] .ic { flex: 0 1 auto; height: calc(262 * var(--m-ap)); }
+:root[data-ui="iron"] .ic { flex: 0 1 auto; height: calc(312 * var(--m-ap)); }   /* the Outfit tab with three dyes and the glow, its tallest: picking one never makes the window grow */
 :root[data-ui="iron"] .ic-panes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .ic-pane { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
 :root[data-ui="iron"] :is(.ic-top, .ic-foot) { flex: none; }

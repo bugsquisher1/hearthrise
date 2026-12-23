@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1814-party-hunt-risk.sql — A PLAYER IS TOLD THE RISK OF A FRIEND'S RUNNING HUNT BEFORE JOINING IT
+-- supabase/migrations/1911-party-hunt-risk.sql — A PLAYER IS TOLD THE RISK OF A FRIEND'S RUNNING HUNT BEFORE JOINING IT
 --
--- STATUS: supabase/migration-notes/1814-party-hunt-risk.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1911-party-hunt-risk.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1706-party-invite-cancel.sql, whose image of hr_hunt_party_view it edits: 1706 applied again after this file refuses
 --   and changes nothing, so this file goes into the release after the one that applies 1706.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-261.
@@ -22,11 +22,16 @@
 -- ── §1 THE RISK A PARTY'S HUNT PLAYS ──
 -- The stored world's (a death on Bold lowers it), else the one the hunt began on, a ground's or a boss room's (never both, 1117). The instance outlives its
 -- hunts and keeps the last one's Risk, so it is read only while a hero of the party is out in it.
+-- A HUNT IS SAVED AT THE INSTANT A HERO DIES, one step before the engine lowers its Risk (src/core/hunt/danger.js pullEnds, RISKS afterDeath), and its next save can be
+-- a minute and a half away. A stored world no older than a death in it reads the Risk that death leaves it on, as the death's own card does (played 2026-12-23: "Risk
+-- Bold to Steady" stood beside "This hunt is on Bold").
 create or replace function public.hr_party_hunt_risk(p_party uuid)
 returns text language sql stable set search_path = public, pg_catalog as $fn$
-  -- HUNT-RISK (1814-party-hunt-risk.sql)
-  select coalesce(nullif(public.hr_danger_world(i.world)->>'risk', ''), i.risk, i.room_risk)
-    from public.hunt_instances i
+  -- HUNT-RISK (1911-party-hunt-risk.sql)
+  select case when w.risk is null then coalesce(i.risk, i.room_risk)
+              when exists (select 1 from public.hunt_sessions d where d.instance_id = i.id and d.end_reason = 'died' and d.ended_at >= i.settled_to)
+              then coalesce((select s.after_death from public.hr_danger_stances s where s.risk = w.risk and not s.break_off), w.risk) else w.risk end
+    from public.hunt_instances i cross join lateral (select nullif(public.hr_danger_world(i.world)->>'risk', '') as risk) w
    where i.id = p_party and exists (select 1 from public.hunt_sessions h where h.instance_id = i.id and h.ended_at is null)
 $fn$;
 revoke all on function public.hr_party_hunt_risk(uuid) from public, anon, authenticated, service_role;
@@ -36,8 +41,8 @@ do $mig$
 declare f record; r record; v_def text; v_md5 text;
 begin
   for f in select * from (values
-    ('public.hr_hunt_party_view(uuid,integer)', '537aa7dcd0eaab533afa596c763f7b82', '6e588ec48a87aca55a5f5c1103cd3650'),
-    ('public.hr_party_invites_view(uuid,integer)', '53f2c751efaae75f840f991d9145c7f5', 'c5a6279ea139a1ee3aad47a8eeafb69d')) q(sig, pre, post) loop
+    ('public.hr_hunt_party_view(uuid,integer)', '537aa7dcd0eaab533afa596c763f7b82', '766830ca01ff0519c848374a46c928d0'),
+    ('public.hr_party_invites_view(uuid,integer)', '53f2c751efaae75f840f991d9145c7f5', '1424cdf10265d56711c5bc59150c90ff')) q(sig, pre, post) loop
     select replace(pg_get_functiondef(p.oid), chr(13), ''), md5(replace(p.prosrc, chr(13), '')) into v_def, v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
     continue when v_md5 = f.post or position('hr_party_hunt_risk(' in v_def) > 0;   -- in already: a second apply changes nothing, a later file's edit included
     if v_md5 is distinct from f.pre then raise exception 'HUNT-RISK: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
@@ -46,14 +51,14 @@ begin
        $o$    'id', v_pid, 'hunt', coalesce(v_p.hunt_id, v_own.hunt_id),
 $o$,
        $n$    'id', v_pid, 'hunt', coalesce(v_p.hunt_id, v_own.hunt_id),
-    -- HUNT-RISK (1814-party-hunt-risk.sql): the Risk the party's running hunt plays, for a member who is not in it; one who is reads its own (`danger`).
+    -- HUNT-RISK (1911-party-hunt-risk.sql): the Risk the party's running hunt plays, for a member who is not in it; one who is reads its own (`danger`).
     'hunt_risk', case when v_pid is not null and v_own.instance_id is distinct from v_pid then public.hr_party_hunt_risk(v_pid) end,
 $n$),
       ('public.hr_party_invites_view(uuid,integer)',
        $o$jsonb_build_object('id', i.id, 'party', i.party_id, 'hunt', p.hunt_id,
 $o$,
        $n$jsonb_build_object('id', i.id, 'party', i.party_id, 'hunt', p.hunt_id,
-                                                  'risk', public.hr_party_hunt_risk(p.id),   -- HUNT-RISK (1814-party-hunt-risk.sql): of its running hunt
+                                                  'risk', public.hr_party_hunt_risk(p.id),   -- HUNT-RISK (1911-party-hunt-risk.sql): of its running hunt
 $n$),
       ('public.hr_party_invites_view(uuid,integer)',
        $o$     where i.to_user = p_user and i.to_slot = p_slot and i.created_at > now() - public.hr_party_invite_ttl()
@@ -73,12 +78,12 @@ end $mig$;
 
 -- ── §3 SELF-CHECK (CLAUDE.md §4), EXECUTED, every fixture rolled back ──
 -- (a) nobody outside the server may call the read; (b) in town the party and its invitation name no Risk; (c) the leader out on Bold: the member in town and the
--- invited hero read bold, the leader itself nothing here; (c2) fallen to Steady in the stored world: both read steady; (d) a boss room's Risk is read; (e) the hunt over:
+-- invited hero read bold, the leader itself nothing here; (c2) fallen to Steady in the stored world: both read steady; (c3) a world saved as a hero died on Bold: steady at once, and an older death leaves it on Bold; (d) a boss room's Risk is read; (e) the hunt over:
 -- nothing, though the instance keeps its Risk; (f) a stranger reads nothing, and an invited hero the leader blocks loses the invitation.
 do $chk$
 declare
-  v_a constant uuid := '000000c0-0000-4000-a000-000000181401'; v_b constant uuid := '000000c0-0000-4000-a000-000000181402';
-  v_c constant uuid := '000000c0-0000-4000-a000-000000181403'; v_d constant uuid := '000000c0-0000-4000-a000-000000181404';
+  v_a constant uuid := '000000c0-0000-4000-a000-000000191101'; v_b constant uuid := '000000c0-0000-4000-a000-000000191102';
+  v_c constant uuid := '000000c0-0000-4000-a000-000000191103'; v_d constant uuid := '000000c0-0000-4000-a000-000000191104';
   v jsonb; v_u uuid; v_id uuid; v_pid uuid; v_role text;
 begin
   foreach v_role in array array['anon', 'authenticated', 'service_role'] loop
@@ -117,6 +122,13 @@ begin
       from public.hr_hunt_world_shape s where s.id) where id = v_pid;
     if public.hr_hunt_party_view(v_b, 0)->>'hunt_risk' is distinct from 'steady' or public.hr_party_invites_view(v_c, 0)->0->>'risk' is distinct from 'steady' then
       raise exception 'hunt-risk §3(c2): a hunt that fell to Steady read %', public.hr_hunt_party_view(v_b, 0)->'hunt_risk'; end if;
+    -- (c3)
+    update public.hunt_instances set world = replace(world, '"steady"', '"bold"'), settled_to = date_trunc('milliseconds', now()), next_swing_at = date_trunc('milliseconds', now()) where id = v_pid;
+    insert into public.hunt_sessions (id, user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, instance_id, ended_at, end_reason)
+      select gen_random_uuid(), v_b, 0, 'mill_cellar', now() - interval '1 minute', now() - interval '1 minute', i.settled_to, i.settled_to, v_pid, i.settled_to, 'died' from public.hunt_instances i where i.id = v_pid;
+    if public.hr_party_hunt_risk(v_pid) is distinct from 'steady' then raise exception 'hunt-risk §3(c3): saved as a hero died on Bold, read %', public.hr_party_hunt_risk(v_pid); end if;
+    update public.hunt_instances set settled_to = settled_to + interval '2 seconds' where id = v_pid;
+    if public.hr_party_hunt_risk(v_pid) is distinct from 'bold' then raise exception 'hunt-risk §3(c3): an older death lowered a later save to %', public.hr_party_hunt_risk(v_pid); end if;
     update public.hunt_instances set world = null where id = v_pid;
     -- (d)
     update public.hunt_instances set risk = null, danger = null, room_risk = 'steady' where id = v_pid;

@@ -6,7 +6,7 @@
 //   node tests/boss-call-db.mjs            the guard
 //   node tests/boss-call-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-03-12-boss-call.sql supabase/migrations/2027-03-22-live-events.sql supabase/migrations/2027-04-05-call-out-alone.sql supabase/migrations/2027-04-24-boss-call-series.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-03-12-boss-call.sql supabase/migrations/2027-03-22-live-events.sql supabase/migrations/2027-04-05-call-out-alone.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/1912-party-told-before-bold.sql
 //
 // TYLER'S RULING, 2026-11-14 ("BOSS CALL = option B with your adjustments"): a slider to fight the called boss N times in a row, on the one engine; each fight
 // costs stamina plus a small gold fee; no daily cap (stamina is the limit); pays only his drops, only on a win. This guard plays it on both doors.
@@ -63,6 +63,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { pressTold } from './_told-party.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -470,7 +471,10 @@ async function bothDoors(door, boot) {
     const inv0 = await bagOf(db, uids);
     const sheet0 = await q(db, 'select public.hr_character_sheet_view(u, 0)->$2 as b from unnest($1::uuid[]) u', [uids, 'bestiary']);
     await pickRisk(db, uids[0], job.risk);
-    const made = await call(db, uids[0], 1, FEE);
+    /* TOLD FIRST (1912): the other player's hero is told of a room on a Risk that can kill; that press opens nothing and charges nobody */
+    const told = lone || (job.risk === undefined ? 'bold' : job.risk) !== 'bold' ? null : await pressTold(db, () => call(db, uids[0], 1, FEE), async () => [await purse(db, uids[0]), await purse(db, uids[1]), await openIn(db, party0)]);
+    if (told && told.wrong) bad.push(`BD-BOTH ${door} ${job.name}: TOLD ${told.wrong}`);
+    const made = told ? told.made : await call(db, uids[0], 1, FEE);
     if (made.ok !== true) { bad.push(`BD-BOTH ${door} ${job.name}: the call answered ${JSON.stringify(made)}`); continue; }
     /* the room's instance: the party's, or a lone hero's own session (a solo session is its own instance) */
     const pid = lone ? await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 and ended_at is null', [uids[0], KING.hunt]) : party0;
@@ -609,7 +613,7 @@ async function seriesDoors(door, boot) {
     for (const uid of uids) pool0.push(await poolNow(db, uid));
     const inv0 = await bagOf(db, uids);
     await pickRisk(db, uids[0], job.risk);
-    const made = await call(db, uids[0], job.fights, FEE);
+    const made = await pressTold(db, () => call(db, uids[0], job.fights, FEE));
     if (made.ok !== true) { bad.push(`${tag}: the call answered ${JSON.stringify({ ...made, boss_call: null })}`); continue; }
     const pid = lone ? await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 and ended_at is null', [uids[0], KING.hunt]) : party0;
     /* the pool after the press: the arrival's reading, less the first fight (it never moves again but by a fight) */
@@ -742,7 +746,7 @@ async function reuseDoors(door, boot) {
     if (w.pick) await pickRisk(db, uid, w.pick);
     for (const u of uids) await db.query("update public.player_state set hp = 1000000, stamina_ms = 36000000, stamina_at = now() where user_id = $1 and slot = 0", [u]);
     let made;
-    try { made = w.on === 'ground' ? await start(db, uid, KING.from) : await call(db, uid, w.fights || 1, FEE); } catch (e) { made = { ok: false, threw: String(e.message).split('\n')[0] }; }
+    try { made = await pressTold(db, () => (w.on === 'ground' ? start(db, uid, KING.from) : call(db, uid, w.fights || 1, FEE))); } catch (e) { made = { ok: false, threw: String(e.message).split('\n')[0] }; }
     const at = await stands(db, pid), hunt = w.on === 'ground' ? KING.from : KING.hunt;
     if (made.ok !== true || await openIn(db, pid) !== 2) { bad.push(`${tag}: answered ${JSON.stringify({ ...made, boss_call: null }).slice(0, 240)}, the instance reads ${JSON.stringify(at)}`); return { bad, ends }; }
     if (at.hunt_id !== hunt || at.risk !== w.risk || at.room_risk !== w.room || (at.danger === null) !== (w.risk === null) || at.danger_top !== at.danger) {
@@ -938,7 +942,7 @@ const ARMS = {
   },
 };
 
-const FN = { view: 'public.hr_hunt_view(uuid)', admit: 'public.hr_hunt_admit(uuid,integer,text)', apply: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', verb: 'public.hr_boss_call(integer,text,integer,bigint,uuid)', quote: 'public.hr_boss_call_quote(uuid,integer,text)',
+const FN = { view: 'public.hr_hunt_view(uuid)', admit: 'public.hr_hunt_admit(uuid,integer,text)', apply: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', verb: 'public.hr_boss_call(integer,text,integer,bigint,uuid)', told: 'public.hr_party_told_ms(uuid,integer,uuid,integer,text,text)', quote: 'public.hr_boss_call_quote(uuid,integer,text)',
   settle: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', best: 'public.hr_bestiary_of(uuid,integer)', closed: 'public.hr_boss_call_closed()', felled: 'public.hr_boss_call_felled()',
   pays: 'public.hr_boss_call_pays(jsonb,text)', plan: 'public.hr_boss_call_plan(uuid,jsonb,timestamp with time zone)', step: 'public.hr_boss_call_step(uuid,integer,uuid,jsonb,jsonb)',
   inst: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', freeze: 'public.hr_danger_freeze()', read: 'public.hr_hunt_member_read(public.hunt_sessions)' };
@@ -995,6 +999,9 @@ const MUTANTS = [
   { name: 'the press spends no stamina', fn: FN.verb, find: 'set stamina_ms = v_stam - v_c.fight_stamina_ms, stamina_at = v_m.hunt_from,', repl: 'set stamina_ms = v_stam, stamina_at = v_m.hunt_from,', arm: 'verb', want: /BD-ALONE|BD-CHARGE/ },
   { name: 'a hero with no stamina may call', fn: FN.quote, find: "if v_m.user_id = p_user and v_m.slot = p_slot then v_why := 'call_stamina';", repl: 'if v_m.user_id = p_user and v_m.slot = p_slot then v_why := null;', arm: 'verb', want: /BD-SHORT/ },
   { name: 'a member with no stamina is taken along', fn: FN.quote, find: "else v_why := 'party_stamina'; v_who := public.hr_character_name(v_m.user_id, v_m.slot); end if;", repl: 'end if;', arm: 'verb', want: /BD-SHORT/ },
+  /* TOLD FIRST (1912-party-told-before-bold.sql) */
+  { name: 'a Call Out opens before the party is told', fn: FN.told, find: 'select case when min(n.at) is null then null', repl: 'select case when true then 0', arm: 'doors', want: /BD-BOTH .*TOLD the party was not told first/ },
+  { name: 'a Call Out takes back what it told', fn: FN.verb, find: "    if v_r->>'error' = 'party_told' then return v_r; end if;\n", repl: '', arm: 'doors', want: /BD-BOTH .*TOLD it left/ },
   { name: 'the next fight is free', fn: FN.step, find: 'v_g := public.hr_purse_move(p_user, -v_s.call_fee, 0);', repl: 'v_g := public.hr_purse_of(p_user);', arm: 'series', want: /BD-SERIES/ },
   { name: 'the next fight costs no stamina', fn: FN.step, find: 'set stamina_ms = stamina_ms - v_s.call_stamina_ms, stamina_at = v_at', repl: 'set stamina_ms = stamina_ms, stamina_at = v_at', arm: 'series', want: /BD-SERIES/ },
   { name: 'the next fight is charged twice', fn: FN.step, find: 'set stamina_ms = stamina_ms - v_s.call_stamina_ms, stamina_at = v_at', repl: 'set stamina_ms = stamina_ms - 2 * v_s.call_stamina_ms, stamina_at = v_at', arm: 'series', want: /BD-SERIES|BD-STAM|THREW/ },

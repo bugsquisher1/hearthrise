@@ -49,7 +49,7 @@ import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, lay
 import { actReportCache } from './report-cache.js';
 import { wearFind } from './report-wear.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
-import { allOwn, evenOf, readMates } from './report-live.js';
+import { allOwn, counted, evenOf, readMates } from './report-live.js';
 import { spriteOf as roleSprite, wayWord } from './recruit.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
@@ -392,18 +392,19 @@ function patchResult(li, ctx, o, cards, newest) {
   prop(bar, 'hidden', !newest || !lv);
   if (lv) { style(bar.firstElementChild, 'width', Math.min(100, lv.into * 100 / lv.need).toFixed(2) + '%'); attr(bar, 'title', t('summary.rp_to_next', { level: lv.level + 1, pct: Math.floor(lv.into * 100 / lv.need) })); }
   const k = leadOf(o, card), xp = k ? card[k] : card && Number.isFinite(card.xp) ? card.xp : null;
-  prop(lead, 'hidden', xp === null); text(lead.querySelector('b'), xp === null ? '' : whole(xp)); text(lead.querySelector('small'), t(k ? WORDS[k] : 'summary.rr_xp'));
+  const seen = !card || counted(card);   // a hero not counted yet reads "–", and has no part of the party's
+  prop(lead, 'hidden', xp === null); text(lead.querySelector('b'), xp === null ? '' : seen ? whole(xp) : '–'); text(lead.querySelector('small'), t(k ? WORDS[k] : 'summary.rr_xp'));
   /* its part of the party's, where every hero's card says its own, all of one moment; a friend's heroes have none here (H129: 61% of the player's two was 32% of the four) */
-  const all = k && cards.size > 1 && evenOf(cards) && allOwn(ctx) ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
+  const all = k && cards.size > 1 && evenOf(cards) && allOwn(ctx) && [...cards.values()].every(counted) ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
   prop(share, 'hidden', !(sum > 0)); text(share, sum > 0 ? t('summary.rp_share', { pct: Math.round(card[k] * 100 / sum) }) : '');
-  attr(li.querySelector('.rr-res'), 'title', k ? [['summary.rr_xp', card.xp], ['summary.rr_gold', netOf(card)], ...Object.entries(WORDS).map(([key, w]) => [w, card[key]])].filter(([, n]) => Number.isFinite(n))
+  attr(li.querySelector('.rr-res'), 'title', k && seen ? [['summary.rr_xp', card.xp], ['summary.rr_gold', netOf(card)], ...Object.entries(WORDS).map(([key, w]) => [w, card[key]])].filter(([, n]) => Number.isFinite(n))
     .map(([w, n]) => t(w) + '  ' + (w === 'summary.rr_gold' ? gold(n) : whole(n))).join('\n') : null);
-  factRows(li.querySelector('dl'), ctx.doc, huntFacts(o, card));
+  factRows(li.querySelector('dl'), ctx.doc, seen ? huntFacts(o, card) : []);
   prop(li.querySelector('.rr-more'), 'hidden', true);
 }
 
-/** A press on the report; true when it was the stage's. `pressed`: where across the page it landed, for the stack under it. */
-export function actStage(ctx, el, action, target, repaint, pressed = null) {
+/** A press on the report; true when it was the stage's. `pressed`: where across the page it landed, for the stack under it; `sc` the card's scratch, whose line stands in the foot. */
+export function actStage(ctx, el, action, target, repaint, pressed = null, sc = null) {
   if (!action.startsWith('rare-')) return false;
   const st = stageOf(ctx), cs = ctx.character, slot = Number(target.getAttribute('data-slot'));
   const moving = st.broke !== null, pick = (id) => { if (!moving && !st.pending) { st.pick = id; st.msg = ''; repaint(); } };
@@ -414,7 +415,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null) {
   if (action === 'rare-hero') { st.hero = slot; repaint(); return true; }
   if (action === 'rare-tab') { st.tab = target.getAttribute('data-id') === 'res' ? 'res' : 'gear'; repaint(); return true; }
   if (action === 'rare-loot') { st.loot = target.getAttribute('data-it'); repaint(); return true; }
-  if (actSide(ctx, st, action, repaint)) return true;
+  if (actSide(ctx, sc || st, action, repaint)) return true;
   if (action === 'rare-on') { ctx.wm.close('hunt-summary'); return true; }
   if (action === 'rare-auto') {
     const sec = piecesOf(cs), waits = unopenedOf(cs).map((p) => p.id);
@@ -484,11 +485,11 @@ const stackAt = (canvas, lay, x) => {
   return lay.length ? lay.slice().sort((p, q) => Math.abs(p.cx - at) - Math.abs(q.cx - at))[0].r : null;
 };
 
-/** The foot's own presses: Leave Hunt (asked first) and Return to Town. True when it was one of them. */
-function actSide(ctx, st, action, repaint) {
+/** The foot's own presses: Leave Hunt and Return to Town. True when it was one of them. Leave Hunt asks on the foot's own line, beside its Confirm (H136: the question stood 420 px above it). */
+function actSide(ctx, sc, action, repaint) {
   if (action === 'rare-home') { ctx.wm.close('hunt-summary'); return true; }
   if (action !== 'rare-leave') return false;
-  if (st.pending || asksFirst(st, { key: 'leave', words: t('early.wb_leave_ask') })) { repaint(); return true; }
-  runIntent(st, repaint, () => leaveNow(ctx), t('early.wb_leaving'), () => '', ctx.character);
+  if (sc.pending || asksFirst(sc, { key: 'leave', words: t('early.wb_leave_ask') })) { repaint(); return true; }
+  runIntent(sc, repaint, () => leaveNow(ctx), t('early.wb_leaving'), () => '', ctx.character);
   return true;
 }

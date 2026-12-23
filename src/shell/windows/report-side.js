@@ -42,7 +42,7 @@ const LOOT_SOCKETS = 12, SHELF = 6;
 const ON = Object.freeze({ train: 'hud.an_tab_training', climb: 'summary.party_climbing', descent: 'summary.party_descending' });   // one still on, where "Hunting Now" is not its name
 const DONE = Object.freeze({ train: 'early.re_done_train', climb: 'early.re_done_climb', descent: 'early.re_done_descent' });   // a card that is no hunt (./report-ends.js)
 const fin = Number.isFinite;
-const signed = (v) => (v < 0 ? '−' : '+') + gold(Math.abs(v));
+const signed = (v) => (v < 0 ? '−' : v > 0 ? '+' : '') + gold(Math.abs(v));   // nothing has no sign: "0 gp", never "−0 gp"
 /* a piece's rarity as the kit's gem: Very Rare violet, a Signature red wax */
 export const gemOf = (r) => ({ rare: 'rare', very_rare: 'epic', signature: 'unique' }[r] || 'rare');
 
@@ -238,7 +238,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   const net = left.querySelector('.rp-net'), high = left.querySelector('.rp-high');
   prop(net, 'hidden', !sums || sums.coins === null || (!!end && end.kind === 'train'));
   text(net.querySelector('.rp-tot'), sums && sums.net !== null ? gold(sums.net) : '');
-  factRow(net.querySelector('.rp-rows'), doc, sums && sums.coins !== null ? [[t('ironhud.gold'), signed(sums.coins)], fin(sums.loot) ? [t('ironhud.loot'), signed(sums.loot)] : null, [t('ironhud.cost'), '−' + gold(sums.spent)]] : []);
+  factRow(net.querySelector('.rp-rows'), doc, sums && sums.coins !== null ? [[t('ironhud.gold'), signed(sums.coins)], fin(sums.loot) ? [t('ironhud.loot'), signed(sums.loot)] : null, [t('ironhud.cost'), signed(-sums.spent)]] : []);
   const lines = highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes);
   prop(high, 'hidden', !lines.length);
   factRow(high.querySelector('.rp-rows'), doc, lines);
@@ -246,7 +246,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   const facts = left.querySelector('.rp-facts'), two = recruiting && cur ? [['ironhud.dealt', cur.dealt], ['ironhud.taken', cur.taken]].filter(([, n]) => Number.isInteger(n)) : [];
   prop(facts, 'hidden', !two.length);
   factRow(facts.querySelector('.rp-rows'), doc, two.map(([k, n]) => [t(k), whole(n)]));
-  patchFoot(root, ctx, { cur, newest, first, end, way, ret, st, town, sc, risk, heroes });
+  patchFoot(root, ctx, { cur, newest, first, end, way, ret, town, sc, risk, heroes });
 }
 
 /* THE HEROES THE HUNT DOES NOT NAME, from their own away lines (Welcome Back): [{ slot, name, said }] */

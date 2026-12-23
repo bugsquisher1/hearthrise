@@ -275,6 +275,7 @@
 /* why Hunt Again is off is one more fact; a press's answer or its question takes the facts' place */
 :root[data-ui="iron"] .is-told .hsum-foot:not(.is-said) > .hh-intent-msg { padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .is-told .hsum-foot.is-said > .rp-purse { display: none; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot.is-asking > .hh-intent-msg { justify-self: end; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot.is-said > .hsum-actions { grid-row: 1; }
 /* its code still on its way: neither today's card nor its presses show for that moment */
 :root[data-ui="iron"] .is-loading > .hsum-card > .hsum-foot, :root[data-ui="iron"] .is-loading .rr-left { visibility: hidden; }

@@ -249,7 +249,7 @@ function trainedSoFar(cs, s) {
 /**
  * THE HUNT ON NOW, AS ITS CARD (UI audit 2026-11-18: Summary pressed in a hunt showed the hunt before it). The open session read the way
  * its end card will be (buildSummary over the server's analyzer, its Level line from the start stamp), with `live` and the server's start
- * time `since`; never stored, and replaced by every envelope. Its falls are the window's "Just now" lines (liveDeaths), not the card's.
+ * time `since`, `saved` the moment its numbers were counted; never stored, and replaced by every envelope. Its falls are the window's "Just now" lines (liveDeaths), not the card's.
  * Null with no hunt open. Display only.
  */
 export function liveSummaryOf(cs) {
@@ -258,7 +258,7 @@ export function liveSummaryOf(cs) {
   const an = analyzerOf(cs);
   const line = levelLine(s.id, startOf(cs), levelOf(cs), skillLevelsOf(cs), trainedIn(s, an));
   const card = buildSummary(s, an, [], roleIdOf(cs), trainedSoFar(cs, s), line, factsOf(cs, huntReportOf(cs), s));
-  return card ? Object.assign(card, { live: true, since: s.enteredMs }) : null;
+  return card ? Object.assign(card, { live: true, since: s.enteredMs, saved: an ? an.settledMs : null }) : null;
 }
 
 /* How long a summary must have been up for its moment to count when the page is left. */

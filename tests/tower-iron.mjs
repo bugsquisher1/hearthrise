@@ -93,6 +93,9 @@ const LOOK = (w) => {
 const ended = (e, hunt, reason, ms) => { const at = Date.now(), end = new Date(at).toISOString(), from = new Date(at - ms).toISOString(); e.hunt = { session_id: SID, hunt_id: hunt, ended: true, session: { id: SID, hunt, phase: 'ended', preset: 0, entered_at: from, ended_at: end, end_reason: reason } }; };
 const climbed = (e) => { world({ me: 32, others: [], paid: 30 })(e); ended(e, 'the_burning_tower', 'died', 780000);
   e.tower.last = { session: SID, start: 21, top: 32, floors: 12, end_reason: 'died', ended_at: new Date().toISOString(), keys: [{ landing: 30, key: 'bronze' }], withheld: 0, first_gold: 5000, best_before: 27, board: { rank: 12, passed: 0, name: null } }; };
+/* ...and with another hero of the party still in there (awkward moments B11: "Descent Complete" and Descend Again over a hero who fights on) */
+const outFirst = (e) => { climbed(e); e.party = { id: 'aaaaaaaa-0000-4000-8000-0000000000a7', leader_seat: 0, self_seat: 0, max: 4, hunt: 'the_burning_tower', leave_together: true, invited: [],
+  members: ['Tyler', 'Mira'].map((name, seat) => ({ seat, name, level: 20, role: 'tank', hunting: seat === 1, away: false, online: true })) }; };
 /* ...and the same Tower while the party still climbs (hunting review H108: "Climb again" and "Continue Hunting" beside a climb still on) */
 const climbing = world({ run: 22, others: [] });
 const trained = (e) => { world({ others: [] })(e); ended(e, 'training_yard_melee', 'left', 2700000);
@@ -116,6 +119,7 @@ const bossOn = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e); e
 const ENDS = [
   ['climb', climbed, { title: 'Climb Report', kick: 'Climb Complete', head: 'New Best / Floor 32', rows: ['Floors Cleared: 21 to 32', 'Knocked Out: Floor 33', 'Monster Level: 33', 'XP Lost: None', 'First-Clear Reward: 5,000 gp'], keys: ['Bronze Key, Floor 30'],
     presses: ['Return to Town', 'Climb Again', 'View Hearth Chest*'] }],
+  ['climb another hero is still on', outFirst, { title: 'Climb Report', kick: 'Knocked Out', head: 'New Best / Floor 32', presses: ['Return to Town', 'View Hearth Chest*'] }],
   ['training', trained, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
     presses: ['Train Again*', 'Close'] }],
   ['training, Seals waiting', sealsWait, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
@@ -309,6 +313,8 @@ const MUTANTS = [
   ['TI-4 gold the account was paid is promised again', 'src/shell/windows/tower-iron/climb.js', 'f > (tw.firstPaid ?? tw.bestFloor)', 'f > tw.bestFloor'],
   ['TI-6 Leave goes on one press', 'src/shell/windows/tower-iron.js', "sc.leaveAsk = action === 'bt-leave'; sc.msg = '';", "if (action === 'bt-leave') { leaveNow(ctx); } sc.msg = '';"],
   ['TI-10 a climb keeps today\'s card', 'src/shell/windows/hunt-summary.js', 'patchIronReport(root, ctx, { cur, climb, name:', 'patchIronReport(root, ctx, { cur: climb ? null : cur, climb, name:'],
+  ['TI-10 a party climb whose gold was never counted does not open', 'src/shell/windows/hunt-summary.js', 'filter((f) => f && (f.key', 'filter((f) => (f.key'],
+  ['TI-10 a run another hero is still on reads complete', 'src/shell/windows/report-side.js', '!cur.live && runsOn(cs);', 'false;'],
   ['TI-10 training keeps today\'s card', 'src/shell/windows/hunt-summary-iron.js', 'told = !!cur,', 'told = !!cur && !cur.train,'],
   ['TI-10 a climb still on is offered again', 'src/shell/windows/hunt-summary.js', ' || (!!cur.live && ironOn(ctx)));', ');'],
   ['TI-10 a climb still on keeps Continue Hunting', 'src/shell/windows/report-foot.js', "const run = live && kindOf(cur) !== '';", 'const run = false;'],

@@ -41,6 +41,7 @@ import { uiIron } from '../render/ui-skin.js';
 import { heroBuilding, roofTargets, stepAlpha } from './core/roofs.js';
 import { createSeeThrough } from './core/see-through.js';
 import { readScene, activityOf, setChoice, heroPosOn, notePos, forgetPos } from './store.js';
+import { createSceneTurn } from './scene-turn.js';
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
 import { createWornSets } from './worn-sets.js';
@@ -150,6 +151,7 @@ function createEnvReader(homeNow, town) {
  *        'station' {skill}, 'room' {room}, 'house' {room}; true when the pane opened something
  * @param {(pick: object) => object|null} [opts.personOf]  the other player's hero a plain press on this pick opens ('person' is then emitted with it), or null: it walks
  * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
+ * @param {() => void} [opts.onScene]  the page turns with the World's picture (scene-turn.js): called as a new scene's first frame is about to be drawn
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
  */
 export async function bootWorld(panel, opts) {
@@ -412,17 +414,19 @@ export async function bootWorld(panel, opts) {
      word on screen): sync() steps once on every open, tab switch and visibility
      change, and every frame routes again, so the banner follows the activity. */
   let lastBanner = null;
+  const turn = createSceneTurn({ panel, name: paintChrome, onScene: opts.onScene });
   const waiting = new Set();   // the maps whose sheets are being asked for
   const monsterName = (id) => (MONSTERS[id] && MONSTERS[id].name) || id;
   function route() {
     const G = view();
-    if (!hunts.ready() && activityOf(G)) { hunts.load(); return null; }   // a fight's ground: the frame showing stays until the hunting grounds are in
+    if (!hunts.ready() && activityOf(G)) { hunts.load(); turn.aim('hunt'); return null; }   // a fight's ground: the frame showing stays until the hunting grounds are in
     let sc = readScene(G, homeMapFor(homeNow().tier));
     /* THE FALL IS SEEN (fall-hold.js): a hunt that ended `died` stays on screen until the hero's fall has played */
     if (scene && scene.kind === 'hunt' && sc.kind !== 'hunt' && character) {
       const h = huntOf(character);
       if (h && h.ended && h.endReason === 'died' && fallHoldLeft(character, h.sessionId, Date.now()) > 0) sc = scene;
     }
+    turn.aim(sc.kind);
     const grid = ROW_OF[sc.map].grid;
     if (grid && grid !== 'base' && !artOf(sc.map)) {
       /* ANOTHER GRID'S ART IS STILL LOADING: the Common stays on screen; a failed load sends the viewer back to it */
@@ -446,7 +450,7 @@ export async function bootWorld(panel, opts) {
     if (!scene || sc.map !== scene.map || sc.kind !== scene.kind) {
       if (!scene || sc.map !== scene.map) { backend.setMap(mapOf(sc.map), artOf(sc.map) || undefined); roofAlpha = {}; }
       scene = sc;
-      paintChrome(sc);
+      turn.route(sc);
     }
     const banner = unmappedBanner(G, sc, monsterName);
     if (banner !== lastBanner) { lastBanner = banner; idle.innerHTML = banner || ''; idle.hidden = !banner; }   // never per frame: `hidden`, even unchanged, restyled the page
@@ -488,6 +492,7 @@ export async function bootWorld(panel, opts) {
     if (viewSheets.held(sc.map, cast)) return;   // a sheet this frame draws is on its way: the last frame stays on screen
     /* a new map's (or zoom's) first view bakes its ground a slice a frame first: the last frame stays meanwhile */
     if (!backend.ready(cast)) return;
+    turn.drawing(scene);
     /* the hero's own label in town reads as a stranger's does: "Marlow", "the Wolfer" under it */
     backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still() }, cast));
     frames++;
@@ -592,6 +597,7 @@ export async function bootWorld(panel, opts) {
        here must not leave the loop state wrong, so it is reported and the loop
        decision still runs. A sheet or grid art landing after destroy() draws nothing (the presence stays parked). */
     if (gone) return;
+    if (running) turn.aim(activityOf(view()) ? 'hunt' : 'town');   // a hunt the server just began, before this answer paints its panels
     if (panel.classList.contains('active') && !(running && live())) {
       try { step(0); } catch (e) { failedFrame(e); }
     }

@@ -879,7 +879,7 @@ async function runTests(M) {
   });
   await t('T12d a party\'s climb says its figures once (playtest loop 9): the table holds the Level, the XP and the gold', async () => {
     const { climbResult } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/hunt-summary.js')).href);
-    const r = { level: { name: 'Level', from: 17, to: 17 }, ups: ['Melee 1 to 2'], figs: [{ key: 'xp' }, { key: 'gold' }, { key: 'kills' }] };
+    const r = { level: { name: 'Level', from: 17, to: 17 }, ups: ['Melee 1 to 2'], figs: [{ key: 'xp' }, null, { key: 'kills' }] };   // null: a record that never counted its gold (the whole report failed to open on it, 2026-12-23)
     eq([climbResult(r, 4).level, climbResult(r, 4).figs.map((f) => f.key), climbResult(r, 4).ups.length, climbResult(r, 1)], [null, ['kills'], 1, r], 'a party of four, and a lone climber');
   });
 

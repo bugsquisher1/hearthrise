@@ -489,6 +489,13 @@ async function runTests(mods) {
     hu.wm.from('inventory', () => hu.wm.open('hunts'));
     hu.wm.from('hunts', () => hu.wm.open('hunt-party'));
     ok(!hu.wm.isOpen('hunts') && hu.wm.back('hunt-party') && hu.wm.isOpen('hunts'), 'Party opened from Hunts takes its place, and Back returns to it');
+    /* ...and Esc brings a map or a board back that gave way, whether the key or a press inside it opened the next one (town review T140) */
+    const esc = harness(WM, { windows: SW, width: 1920, iron: true, stack: false });
+    esc.wm.open('shop'); esc.wm.toggle('inventory');
+    ok(!esc.wm.isOpen('shop') && esc.wm.dismiss('inventory') && esc.wm.isOpen('shop'), 'Esc after the Inventory over the Shop leaves ' + esc.wm.openIds());
+    esc.wm.close('shop'); esc.wm.open('characters');
+    esc.wm.from('characters', () => esc.wm.open('character'));
+    ok(!esc.wm.isOpen('characters') && esc.wm.dismiss('character') && esc.wm.isOpen('characters'), 'Esc after View Character leaves ' + esc.wm.openIds());
     /* the switch off keeps today's: Talents lies over the dock and a window opened after it stands on it */
     const off = harness(WM, { windows: SW, width: 1920 });
     off.wm.open('talents'); off.wm.open('character');
@@ -2448,7 +2455,8 @@ const MUTANTS = [
   { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);', to: '    return occ.length ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);' },
   { test: 'W18', file: WM_FILE, from: '    if (isOver(id)) { slot.set(id, DOCK_EDGE); return; }\n', to: '' },
   /* W45: one rule for a second window under the switch (play-test 2026-12-21 P1-1) */
-  { test: 'W45', file: WM_FILE, from: '    for (const x of live()) if (x !== id && isOver(x)) close(x);\n', to: '' },
+  { test: 'W45', file: WM_FILE, from: '    return live().filter((x) => x !== id && isOver(x) && close(x));', to: '    return [];' },
+  { test: 'W45', file: WM_FILE, from: 'const gone = gave.concat(others.filter((x) => x !== partner));', to: 'const gone = others.filter((x) => x !== partner);' },
   { test: 'W45', file: WM_FILE, from: "const isOver = (id) => (iron() ? sizeClass(id) === 'l' : rows.get(id).over === true);", to: "const isOver = (id) => rows.get(id).over === true || (iron() && sizeClass(id) === 'l');" },
   { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'l',", to: "id: 'talents', size: 'm'," },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },

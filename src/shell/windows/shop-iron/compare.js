@@ -27,8 +27,9 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 export const slotWord = (slot) => (EQUIP_SLOT_META[slot] && EQUIP_SLOT_META[slot].label) || slot || '';
 const bare = (s) => String(s).replace(/\.$/, '');
 
-/** Would Equip Upgrades put `id` on `cs` now? */
-export const wantsIt = (cs, id) => { const j = ITEMS[id] && ITEMS[id].slot ? judgeFor(cs, id) : null; return !!j && j.verdict === 'upgrade'; };
+
+/** Would Equip Upgrades put `id` on `cs` now, or on it wearing `equipment`? */
+export const wantsIt = (cs, id, equipment) => { const j = ITEMS[id] && ITEMS[id].slot ? judgeFor(cs, id, equipment) : null; return !!j && j.verdict === 'upgrade'; };
 
 const NAMED = Object.freeze({ best: 'best', upgrade: 'up', tradeoff: 'side', downgrade: 'down', build: 'role', cannot: 'no', worn: 'worn', same: 'same' });
 

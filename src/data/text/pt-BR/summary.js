@@ -149,6 +149,8 @@ export const SUMMARY = {
   end_rule: 'Regra de parada cumprida',
   end_stamina: 'O Vigor acabou',
   end_hours: 'Caçou o tempo todo',
+  end_gold_reserve: 'Reserva de Ouro atingida',
+  end_target_level: 'Nível desejado alcançado',
   end_boss_time: 'O tempo acabou',
   end_floor_time: 'O tempo do andar acabou',
   end_changed: 'Foi para outra caçada',

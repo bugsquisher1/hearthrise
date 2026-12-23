@@ -123,7 +123,7 @@ function useOf(o) {
    the server's and is priced again by hr_bench_buy. */
 function benchesOf(w) {
   if (!isObj(w)) return null;
-  const tool = isObj(w.tool) ? { lifeMs: count(w.tool.life_ms), price: count(w.tool.price) } : null;
+  const tool = isObj(w.tool) ? { lifeMs: count(w.tool.life_ms), price: count(w.tool.price), wearsFrom: count(w.tool.wears_from) } : null;
   /* each trade's own: its bench tier and pace, the work worn into its tool since the last one, the tools the next start replaces and their gold */
   const trades = {};
   if (isObj(w.trades)) for (const [k, v] of Object.entries(w.trades)) if (id(k) && isObj(v)) trades[k] = { tier: count(v.tier), pacePm: count(v.pace) ?? 1000, wornMs: count(v.worn_ms) ?? 0, lifeMs: count(v.life_ms), tools: count(v.tools) ?? 0, made: count(v.made) ?? 0, toolGold: count(v.tool_gold) ?? 0, stock: count(v.stock) ?? 0, fit: fitOf(v.fit) };
@@ -133,7 +133,9 @@ function benchesOf(w) {
   const benches = [];
   for (const b of Array.isArray(w.benches) ? w.benches : []) {
     if (!isObj(b) || !id(b.trade)) continue;
-    const tierOf = (x) => ({ tier: count(x.tier), opens: count(x.opens), price: count(x.price), pacePm: count(x.pace_pm), open: x.open === true, goods: inputsOf(x.goods) });
+    const tierOf = (x) => ({ tier: count(x.tier), opens: count(x.opens), price: count(x.price), pacePm: count(x.pace_pm), open: x.open === true, goods: inputsOf(x.goods),
+      /* how many recipes the tier opens, how many the account's hunting grounds allow today, and the lowest band still shut; null before 1800 */
+      recipes: count(x.recipes), usable: count(x.usable), band: count(x.band) });
     const n = isObj(b.next) ? tierOf(b.next) : null;
     benches.push({ trade: b.trade, tier: count(b.tier) ?? 1, top: count(b.top) ?? 1, pacePm: count(b.pace_pm) ?? 1000, level: count(b.level) ?? 1, next: n && n.tier !== null ? n : null,
       later: (Array.isArray(b.later) ? b.later : []).filter(isObj).map(tierOf).filter((x) => x.tier !== null && x.price !== null) });

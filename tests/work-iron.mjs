@@ -340,6 +340,15 @@ async function checks(overrides, shots, opts) {
         if (/Cooking/.test(at.trade)) say('the window is still in English');
         if (at.station !== 'kitchen-1.png') say('the workstation\'s picture is ' + at.station);
         if (at.cut.length) say('a value is cut: ' + at.cut.join(' | '));
+        /* T146: Buy Job Time whole inside the window, and the XP row's Level whole */
+        const foot = await page.evaluate((w) => { const root = document.querySelector(w + '.wk'), win = root.getBoundingClientRect(), b = root.querySelector('.wk-buytime'), x = root.querySelector('.wk-facts [data-f="xp"] > b');
+          /* the review's account: a longer hero name and clocks than this one's (Pozostały czas pracy: Ada Thorn 9 h 57 min,  Odnowienie za 13 h 13 min) */
+          root.querySelector('.wk-dayw > b').textContent = 'Thorn 13 h 57 min'; root.querySelector('.wk-resets > b').textContent = '13 h 13 min';
+          const r = b.getBoundingClientRect(), goes = root.querySelector('.wk-goes').getBoundingClientRect(), lh = parseFloat(getComputedStyle(root.querySelector('.wk-goes')).lineHeight) || 16;
+          return { out: r.right > win.right + 1 || b.scrollWidth > b.clientWidth + 1, xp: !!x && x.scrollWidth > x.clientWidth + 1, goes: Math.round(goes.height / lh) }; }, W);
+        if (foot.out) say('Buy Job Time runs past the window');
+        if (foot.xp) say('the Level under XP is cut');
+        if (foot.goes > 2) say('where goods go takes ' + foot.goes + ' lines in the foot');
         await shot(page, 'work-iron-' + code);
         await click(page, '[data-hs-act="wtiers"]', 500);
         const tiers = await page.$$eval(W + '.wk-tc-art', (l) => l.map((e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1]));

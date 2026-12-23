@@ -20,7 +20,8 @@
 //         server will pay (its price, no fee); after a listing nothing is picked, so a second press where the first one was lists nothing
 //   IM-8  Escape with the sort list open shuts the list and leaves the Market open
 //   IM-10 a Rare: Match Shop asks what leaves the Shop's price after the cut AND the fee, and the line after a purchase stands whole
-//   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; live unchanged
+//   IM-11 none left after a purchase, or gone at the press: the sheet stays on Buy with nothing to press, so a second press posts no Wanted
+//   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; the same with the switch off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
 // ci-run: node tests/iron-market.mjs
@@ -66,9 +67,10 @@ function stub(s, o = {}) {
     if (verb === 'market_mine') return Object.assign({ ok: true, rules, locked: false, listings: listings.slice(), pieces: [], history: HISTORY, today: { listed: 1, wanted: 1 }, wanted: [], max_wanted: 20 }, o.old ? {} : { totals: { spent: 98765, received: 4321 } });
     if (o.closed && verb !== 'market_cancel') return { ok: false, verb, error: 'market_closed' };
     if (verb === 'market_browse') return { ok: true, rules, next: null, items: (m.items || ['wolf_pelt']).map(sum) };
-    if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' ? ASKS : [], bids: o.wanted && m.item === 'wolf_pelt' ? { orders: o.wanted === 'two' ? 2 : 1, qty: 40, best_each: 45 } : { orders: 0, qty: 0, best_each: null } };
+    if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' && !s.soldOut ? ASKS : [], bids: o.wanted && m.item === 'wolf_pelt' ? { orders: o.wanted === 'two' ? 2 : 1, qty: 40, best_each: 45 } : { orders: 0, qty: 0, best_each: null } };
     if (verb === 'market_pieces') return Object.assign({ ok: true, rules, next: null, pieces: [{ listing_id: id(4), ask: 30000, expires_at: at(6), mine: false, piece: o.long ? LONG : HELM }] }, o.old ? {} : { by_trait: { trait: (!o.drops && m.trait) || null, min_rank: (!o.drops && m.min_rank) || 1 } });
     if (verb === 'market_wants' || verb === 'market_piece_wants') return { ok: true, wants: {} };
+    if (verb === 'market_buy' && o.last) { s.soldOut = true; if (o.last === 'gone') return { ok: false, verb, error: 'gone' }; }
     if (verb === 'market_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, item_id: 'wolf_pelt', qty: m.qty, ask_each: m.max_each, gold_gross: m.qty * m.max_each } });
     if (verb === 'market_piece_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, ask: 30000 } });
     if (verb === 'market_list') { listings.push({ id: id(9), item_id: m.item, qty: m.qty, qty_listed: m.qty, ask_each: m.ask_each, fee: 4, source: m.source, listed_by: 0, posted_at: at(0), expires_at: at(7), received: 0 });
@@ -144,6 +146,24 @@ async function checks(overrides, shots, opts) {
         if (!/Bought 5 Wolf Pelts for 280 gp/.test(await says(page, '.mk-msg'))) fails.push('IM-2 the answer line reads ' + JSON.stringify(await says(page, '.mk-msg')));
         await end('IM-2', A);
       }
+    }
+    if (runs('IM-11')) for (const last of ['bought', 'gone']) {
+      /* the last one bought, or gone at the press: the sheet stays on Buy with nothing to press, so a second press in the same place posts no Wanted */
+      const A = await start('IM-11', { last });
+      if (!A) continue;
+      const { page, s } = A, go = W + '[data-hs-act="mk-buy"]';
+      await page.click(go);
+      await page.waitForTimeout(400);
+      if (!bodies(s, 'market_buy').length) await page.click(go);
+      const said = last === 'gone' ? /Listing no longer available/ : /Bought 1 Wolf Pelt/;
+      await wait(page, (x) => !!document.querySelector(x).textContent.trim(), W + '.mk-msg', 5000);
+      await page.waitForTimeout(1200);
+      if (!said.test(await says(page, '.mk-msg'))) fails.push('IM-11 ' + last + ': the answer line reads ' + JSON.stringify(await says(page, '.mk-msg')));
+      const got = await page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="mk-buy"]'); return { want: !!document.querySelector(w + '[data-hs-act="mw-post"]'), buy: !!b, off: !!b && b.disabled }; }, W);
+      if (got.want || !got.buy || !got.off) fails.push('IM-11 ' + last + ': none left, and the sheet shows ' + JSON.stringify(got));
+      await page.click(W + '[data-face="want"]');
+      if (!(await wait(page, (x) => !!document.querySelector(x), W + '[data-hs-act="mw-post"]', 3000))) fails.push('IM-11 ' + last + ': the Wanted face does not open');
+      await end('IM-11', A);
     }
     if (runs('IM-3')) for (const old of [true, false]) {
       const A = await start('IM-3', { old });
@@ -310,10 +330,8 @@ async function watchRule(base) {
       await run(10000); const at = reads; sold = true;
       await run(65000);
       if (quiet !== 1) fails.push('IM-9 with nothing listed the watch read ' + quiet + ' times in two minutes');
-      if (skin) {
-        if (said.length !== 1 || !/5 Wolf Pelts? for 225 gp\. Received: 216 gp$/.test(said[0]) || loads !== 1) fails.push('IM-9 a sale of a stack listed after sign-in: said ' + JSON.stringify(said) + ', the hero read again ' + loads + ' time(s)');
-        if (reads - at > 2) fails.push('IM-9 the watch read ' + (reads - at) + ' times in 65 seconds');
-      } else if (said.length || reads !== quiet + 1) fails.push('IM-9 with the switch off the watch changed: said ' + JSON.stringify(said) + ', reads ' + reads);
+      if (said.length !== 1 || !/5 Wolf Pelts? for 225 gp\. Received: 216 gp$/.test(said[0]) || loads !== 1) fails.push('IM-9 a sale of a stack listed after sign-in: said ' + JSON.stringify(said) + ', the hero read again ' + loads + ' time(s)');
+      if (reads - at > 2) fails.push('IM-9 the watch read ' + (reads - at) + ' times in 65 seconds');
       watch.destroy();
     } finally { Date.now = real; }
   }
@@ -334,6 +352,7 @@ const RARES = 'src/shell/windows/market/iron-rares.js', SELL = 'src/shell/window
 const MUTANTS = [
   ['IM-1 the chat lines lie over the window and take its presses', 'src/styles/iron-hud.css', '.is-under-dock :is(.hi-bar, .hi-piece) { visibility: hidden; }', '.is-under-dock :is(.hi-bar, .hi-piece) { visibility: visible; }'],
   ['IM-1 Post Wanted goes back into the row of lists', IRON, "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>',", "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>' + IK.btn(t('market.mi_post_wanted'), { act: 'mw-popen' }),"],
+  ['IM-11 the last one bought, and Post Wanted takes the place of Buy', 'src/shell/windows/market/iron-browse.js', "if (sc.iron.bought === sc.pick) return 'buy';", ''],
   ['IM-3 the Trait list stands for a server that cannot read it', RARES, 'if (!sc.rares.byTrait) return out;', ''],
   ['IM-3 a page that dropped the Trait passes for filtered', 'src/shell/windows/market/state.js', "if (!f.byTrait && f.trait) { f.trait = ''; f.rank = 1; setTimeout(() => readRares(ctx, cs, sc), 0); return null; }", ''],
   ['IM-3 the rank picked is not asked for', 'src/session/market-intents.js', '  if (o && o.minRank) m.min_rank = o.minRank;\n', ''],

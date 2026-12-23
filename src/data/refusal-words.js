@@ -23,7 +23,7 @@ const MARKET_WORDS = Object.freeze({
   rate_limited: 'That was too fast. Try again.',
   not_tradeable: 'Can\'t be sold to players',
   item_locked: 'Item locked',
-  gone: 'Already bought by someone else',
+  gone: 'Listing no longer available',
   expired: 'Listing expired',
   own_listing: 'Own listing',
   storage_full: 'Storage full',

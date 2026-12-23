@@ -28,6 +28,8 @@
 // ci-step: in-page-22 | Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
 // ci-run: node tests/social-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
+//   SO-11 an invitation sent can be taken back (1706-party-invite-cancel.sql): on the seat it waits for and in Sent Invitations, each press ONE
+//         intent naming that invitation, whole in all three languages; none for one this account may not take back
 // mutant-anchors: src/shell/windows/party-iron.js src/shell/windows/friends-iron.js src/shell/windows/clan-iron.js src/shell/windows/honor-iron.js src/shell/windows/inspect-iron.js src/shell/windows/social-iron/door.js src/shell/windows/social-iron/parts.js src/styles/iron-social.css
 // ════════════════════════════════════════════════════════════════════════
 import { openWin, pageRun, plain, mutate, wait } from './_alpha-windows.mjs';
@@ -50,15 +52,16 @@ const rich = (e) => { S.alone(e); e.gold = e.state.gold = 214300; };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /* The social server: every answer a window reads, and `got`, each intent as it came ([name, body]). `rpc` replaces an answer. */
-function server(rpc, iron) {
+function server(rpc, iron, lang) {
   const got = [], art = [], reads = { hr_guide_quote: S.GUIDE, hr_social_state: S.friends(false), hr_social_poll: S.friends(false), hr_inspect: S.profile, hr_friend_heroes: S.heroes, hr_clan_roster: S.roster('leader'),
     hr_clan_browser: S.clans, hr_clan_name_check: { ok: true }, hr_leaderboard: S.board, ...rpc };
   const intents = { hr_friend_mark: (b) => ({ ok: true, id: b.p_target, favorite: b.p_favorite === true, note: b.p_note || null }) };
   for (const n of ['hr_friend_answer', 'hr_friend_remove', 'hr_friend_request', 'hr_block_set', 'hr_clan_rank', 'hr_clan_kick', 'clan_kick', 'hr_clan_found', 'clan_join', 'hr_clan_request', 'hr_hunt_party_kick', 'hr_hunt_party_invite', 'hr_hunt_party_join_with',
-    'hr_hunt_party_disband', 'hr_party_lead_give', 'hr_guide_hire', 'hr_guide_share']) intents[n] = { ok: true };
+    'hr_hunt_party_disband', 'hr_hunt_party_invite_cancel', 'hr_party_lead_give', 'hr_guide_hire', 'hr_guide_share']) intents[n] = { ok: true };
   const before = async (page) => {
     page.on('response', (r) => { if (/iron\/social\/.*png/.test(r.url()) && r.ok()) art.push(r.url()); });
     if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+    if (lang) await page.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
     for (const [name, answer] of Object.entries({ ...reads, ...intents })) {
       await page.route(new RegExp('/' + name + '(\\?|$)'), (r) => {
         const body = r.request().postDataJSON();
@@ -72,7 +75,7 @@ function server(rpc, iron) {
 
 /* one window standing open with its body, its sheet and its answer in */
 async function up(open, fails, rule, id, env, o = {}) {
-  const srv = server(o.rpc || {}, o.iron !== false), r = await open({ viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
+  const srv = server(o.rpc || {}, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
   const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 9000)));
   const drawn = opened && (o.iron === false || await wait(page, (q) => { const e = document.querySelector(q + '.so'), f = e && e.querySelector('.so-foot'); return !!f && getComputedStyle(f).display === 'flex' && e.innerText.length > 60; }, w(id), 12000));
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open (' + (!r.up ? 'the game was not up' : !opened ? 'no window' : 'its foot or its sheet was missing') + ' at ' + JSON.stringify(o.viewport || SMALL) + ')');
@@ -370,6 +373,35 @@ async function fullParty(open, shot, fails) {
   }
 }
 
+async function unask(open, shot, fails) {
+  const [MINE, THEIRS] = ['33333333-0000-4000-8000-00000000000a', '33333333-0000-4000-8000-00000000000b'], P = w('hunt-party'), press = '[data-hs-act="so-unask"]';
+  const env = S.party({ size: 2, invited: [GUEST, 'Joss'], invites: [{ id: MINE, name: GUEST, can: true }, { id: THEIRS, name: 'Joss', can: false }] });
+  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    const r = await up(open, fails, 'SO-11', 'hunt-party', env, { fonts: true, lang });
+    if (r.ok) {
+      const at = ' in ' + lang, seen = (q) => r.page.$$eval(P + q, (all) => all.filter((b) => b.getClientRects().length && getComputedStyle(b).visibility === 'visible').map((b) => b.getAttribute('data-invite') + (b.scrollWidth > b.clientWidth + 1 ? ' cut' : '')));
+      const seats = await seen('.so-seat ' + press);
+      if (!same(seats, [MINE])) fails.push('SO-11 the seats offer' + at + ' ' + JSON.stringify(seats));
+      const long = await r.page.$$eval(P + ' .so-seat.is-empty .so-seat-n', (all) => all.filter((b) => [...b.childNodes].some((n) => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect().right > b.closest('.so-seat').getBoundingClientRect().right; })).map((b) => b.textContent));
+      if (long.length) fails.push('SO-11 a name runs past its seat' + at + ': ' + long);
+      const look = await r.page.evaluate(LOOK, P);
+      if (look.cut.length || look.out.length || !look.foot) fails.push('SO-11 the window' + at + ' ' + JSON.stringify(look));
+      await shot(r.page, 'social-iron-unask-' + lang);
+      await r.click('.so-seat ' + press);
+      await r.click('[data-tab="invites"]');
+      const sent = await seen('.so-sent ' + press), words = await r.words('.so-sent');
+      if (!same(sent, [MINE]) || !words.includes(GUEST) || !words.includes('Joss')) fails.push('SO-11 Sent Invitations' + at + ' offers ' + JSON.stringify(sent) + ' and reads ' + JSON.stringify(words));
+      const names = await r.page.$$eval('.so-sent .so-row > span', (all) => all.filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent));
+      if (names.length) fails.push('SO-11 a name in Sent Invitations is cut' + at + ': ' + names);
+      await shot(r.page, 'social-iron-unask-list-' + lang);
+      await r.click('.so-sent ' + press);
+      const got = r.srv.sent(/^hr_hunt_party_invite_cancel$/);
+      if (got.length !== 2 || got.some(([, b]) => b.p_invite !== MINE || typeof b.p_idem !== 'string' || Object.keys(b).length !== 3)) fails.push('SO-11 two presses sent' + at + ' ' + JSON.stringify(got));
+    }
+    await r.done();
+  }
+}
+
 /* who chooses the ground, read from the sections alone: two heroes of one account and a friend's, `lead` the seat that leads. `base` the tree to judge. */
 async function leadRule(base) {
   const fails = [], imp = (p) => import(pathToFileURL(join(base, p)).href);
@@ -412,6 +444,7 @@ async function checks(overrides, shots, opts) {
     if (runs('SO-6')) all.push(() => switchOff(open, fails));
     if (runs('SO-7')) all.push(() => kept(open, fails));
     if (runs('SO-10')) fails.push(...await leadRule(ROOT));
+    if (runs('SO-11')) all.push(() => unask(open, shot, fails));
     if (runs('SO-9')) all.push(() => fullParty(open, shot, fails));
     if (runs('SO-8')) all.push(() => longNames(open, shot, fails));
     for (const f of all) await f();
@@ -435,6 +468,11 @@ const MUTANTS = [
   ['SO-10 the party waits for the account\'s own hero', 'src/shell/windows/party-iron.js', 'c.r.isLeader || c.own.has(c.r.leaderSeat)', 'c.r.isLeader'],
   ['SO-10 the notice names a press that isn\'t there', 'src/shell/own-party.js', "t(iron ? 'party.split_formed' : 'party.split_home')", "t('party.split_home')"],
   ['SO-10 the notice leads nowhere', 'src/shell/own-party.js', "hunts = !!s && iron &&", 'hunts = false &&'],
+  ['SO-11 an invitation this account can\'t take back has the press', 'src/shell/windows/party-iron.js', 'x.name === name && x.can)', 'x.name === name)'],
+  ['SO-11 the seat doesn\'t offer it', 'src/shell/windows/party-iron.js', "press: cancelPress(c, asked[k], sc) }", '}'],
+  ['SO-11 a long name runs into the next seat', 'src/shell/windows/party-iron.js', "longName(w.name, 12)", "''"],
+  ['SO-11 the list\'s press is too long for its row', 'src/shell/windows/party-iron.js', "sc, t('controls.cancel'))", 'sc)'],
+  ['SO-11 the press does nothing', 'src/shell/windows/party-iron.js', "action === 'so-unask'", "action === 'so-unasked'"],
   ['SO-9 the foot\'s presses give way to its line', 'src/styles/iron-social.css', '.so-foot > :is(.hh-tool, .hw-primary) { flex: none; }', '.so-foot > :is(.hh-tool, .hw-primary) { flex: 0 1 auto; }'],
   ['SO-9 the foot\'s line is cut', 'src/styles/iron-social.css', 'line-height: 18px; white-space: normal; text-wrap: balance;', 'line-height: 18px; white-space: nowrap;'],
   ['SO-9 who leaves runs over the next seat', 'src/styles/iron-social.css', 'color: var(--k-gold); text-wrap: balance; }', 'color: var(--k-gold); white-space: nowrap; font-size: 22px; }'],

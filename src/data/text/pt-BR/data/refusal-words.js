@@ -65,7 +65,7 @@ export const REFUSAL_WORDS = {
   'The Weighhouse is closed. Your listings are safe.': 'A Casa da Balança está fechada. Seus anúncios estão a salvo.',
   'That was too fast. Try again.': 'Foi rápido demais. Tente de novo.',
   'Can\'t be sold to players': 'Não pode ser vendido a jogadores',
-  'Already bought by someone else': 'Outra pessoa já comprou',
+  'Listing no longer available': 'Este anúncio não está mais disponível',
   'Listing expired': 'O anúncio expirou',
   'Own listing': 'Seu próprio anúncio',
   'Storage full': 'Depósito cheio',

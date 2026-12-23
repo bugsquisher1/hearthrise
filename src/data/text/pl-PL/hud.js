@@ -125,7 +125,7 @@ export const HUD = {
   leaving_lost: 'Wciąż brak połączenia…',
   leaving_slow: 'Wciąż łączę…',
   leaving_in: 'Wyjście za {s} s',
-  leave_why: 'Wychodzi po obecnej walce',
+  leave_why: 'Do tego czasu polowanie trwa.',
   last_hunt: 'Ostatnie polowanie: {ground}',
   depth_now: 'Ryzyko {stance} · Głębia {depth} z {of}',
   depth_after: 'Ryzyko {stance} po śmierci · Głębia {depth} z {of}',

@@ -384,8 +384,8 @@ async function checks() {
         /* the line beside Stop says it, shown (say-why: a control off for a rule shows why), and the press carries it too */
         const said = await wait(page, () => { const e = document.querySelector('[data-hs-win="training"] .tw-stop-why'); return !!e && !e.hidden && /^Leaving in \ds$/.test(e.textContent); }, null, 4000);
         const during = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="training"]'); const b = w.querySelector('[data-hs-act="train-stop"]');
-          return { off: b.disabled, why: w.querySelector('.tw-stop-why').textContent, offWhy: b.getAttribute('data-off-why'), bar: (document.querySelector('.ht-leaving') || {}).textContent || '' }; });
-        if (!said || !during.off || during.offWhy !== during.why || (during.bar && during.bar !== during.why)) fails.push('TR-9 while the Stop pends the window reads ' + JSON.stringify(during));
+          return { off: b.disabled, why: w.querySelector('.tw-stop-why').textContent, offWhy: b.getAttribute('data-off-why'), bar: (document.querySelector('.ht-leaving') || {}).textContent || '', hunt: (document.querySelector('.ht-why:not([hidden])') || {}).textContent || '' }; });
+        if (!said || !during.off || during.offWhy !== during.why || (during.bar && during.bar !== during.why) || during.hunt) fails.push('TR-9 while the Stop pends the window reads ' + JSON.stringify(during));
         /* ONE SHARED SECOND (GitHub in-page-2 flake: "6s" beside "7s"): the window repaints on its own between two ticks (here a press of its
            own Cancel) a whole second after the bar was drawn; it reads the tick's second, as the bar did, never its own. Synchronous: no tick runs. */
         const shared = await page.evaluate(() => {

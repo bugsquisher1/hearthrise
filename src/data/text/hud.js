@@ -150,8 +150,9 @@ export const HUD_TEXT = Object.freeze({
   leaving_lost: 'No connection yet…',
   leaving_slow: 'Still connecting…',
   leaving_in: 'Leaving in {s}s',
-  /* @sentence: the phone's one line under the bar says what the countdown is for */
-  leave_why: 'Leaves after the current fight',
+  /* @sentence: the one line under "Leaving in 5s" while it counts, in today's interface alone. A Leave lands on the clock, 4 to 6 s after the press, never at a fight's
+     end (1191-leave-one-hero.sql hr_hunt_close_at; owner 2026-12-23), and until then the hunt goes on: XP, loot, and a death on Bold */
+  leave_why: 'The hunt continues until then.',
   hunting: 'Hunting',
   last_hunt: 'Last hunt: {ground}',
   /* the Danger scale's live depth beside the ground's name (hunt-topbar.js; danger-sections.js depthOf): {stance} Careful, Steady or Bold */

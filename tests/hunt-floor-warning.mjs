@@ -171,7 +171,7 @@ async function run(base) {
     const a = await advice(lv, size), name = (h) => rows.find((r) => r.hunt === h).name, step = stepOf(a, lv), lines = goal(lv, a.row.hunt, size > 1, [a.row.hunt]);
     const now = step && step.band[0] <= lv, hunts = lines.filter((l) => /^Open Hunts and start /.test(l));
     ok('G8', hunts.join() === 'Open Hunts and start ' + (now ? name(step.hunt) + ' for better equipment' : name(a.row.hunt)), size + ' at ' + lv + ': the coach says ' + JSON.stringify(hunts) + ', the list tags ' + (step && step.hunt) + ' and recommends ' + a.row.hunt);
-    ok('G8', !lines.some((l) => /Better gear|Next Hunting Ground|Find a party/.test(l)), size + ' at ' + lv + ' is told what only waiting brings: ' + JSON.stringify(lines));
+    ok('G8', !lines.some((l) => /Better [Gg]ear|Next Hunting Ground|Find a party/.test(l)), size + ' at ' + lv + ' is told what only waiting brings: ' + JSON.stringify(lines));
   }
   ok('G8', goal(14, 'wickstead', false, ['wickstead'])[0] === 'Open Hunts and start Wickstead' && goal(17, 'wickstead', true, ['wickstead'])[0] === 'Open Hunts and start Mosslight Glade for better equipment',
     'QA\'s Level 14 and 17 read ' + JSON.stringify([goal(14, 'wickstead', false, ['wickstead']), goal(17, 'wickstead', true, ['wickstead'])]));

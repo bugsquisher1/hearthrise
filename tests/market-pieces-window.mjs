@@ -208,7 +208,7 @@ async function checks(overrides, shots, opts) {
       await b.waitForTimeout(500);
       const asked = await rowText(b, W + '.hw-mk-rlist', 'Rare Steel Helm');
       if (sent(B.s, 'hr-accrue', 'market_piece_buy').length !== n0) fails.push('MPW-BROWSE Buy\'s first press bought without asking');
-      if (!/Buy Rare Steel Helm for 30,000 gp\?/.test(asked || '') || !/Buy for 30,000 gp/.test(asked || '')) fails.push('MPW-BROWSE the first press does not ask on the row with the price: ' + JSON.stringify(asked));
+      if (!/Buy Rare Steel Helm for 30,000 gp\?/.test(asked || '') || !/Confirm: 30,000 gp/.test(asked || '')) fails.push('MPW-BROWSE the first press does not ask on the row with the price: ' + JSON.stringify(asked));
       await shot(b, 'market-pieces-browse-confirm-1440x900');
       await pressIn(b, W + '.hw-mk-rlist', 'Rare Steel Helm', 'mr-buy');
       await wait(b, () => ![...document.querySelectorAll('.hw-mk-rlist li')].some((li) => /Rare Steel Helm/.test(li.innerText)), null, 6000);

@@ -68,7 +68,7 @@ export const SHOP_TEXT = Object.freeze({
      each later tier is priced by the server as it is bought. */
   bless_confirm_label: 'Confirm Blessing',
   bless_for: 'Bless for {price}',
-  market_buy_confirm: 'Buy {count} for {price}',
+  market_buy_confirm: 'Confirm: {count} for {price}',
   market_buy_ask: 'Buy {count} {name} for {price}?',
   market_buy_ask_left: 'Buy {count} {name} for {price}? Gold After Purchase: {left}',
   market_paused_line: 'Trading paused. Listings are kept.',
@@ -281,7 +281,7 @@ export const SHOP_TEXT = Object.freeze({
   rares_more: 'More',
   rares_reading: 'Loading listings…',
   piece_yours: 'Yours',
-  piece_buy_confirm: 'Buy for {price}',
+  piece_buy_confirm: 'Confirm: {price}',
   piece_buy_ask: 'Buy {name} for {price}?',
   piece_buy_ask_left: 'Buy {name} for {price}? Gold After Purchase: {left}',
   piece_bought: 'Bought {name} for {price}',

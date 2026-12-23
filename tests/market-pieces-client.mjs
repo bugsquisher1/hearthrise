@@ -201,7 +201,7 @@ async function pure(base) {
     const short = R.buyWords(l, { held: false, asking: false, purse: 5200 });
     ok('MPC-4', short.off === true && short.label === 'Need 24,800 gp More' && short.why === short.label, 'a short purse does not turn Buy off saying what is missing: ' + JSON.stringify(short));
     const asked = R.buyWords(l, { held: false, asking: true, purse: 100000 });
-    ok('MPC-4', asked.label === 'Buy for 30,000 gp' && asked.off === false, 'an asked Buy does not say its price: ' + JSON.stringify(asked));
+    ok('MPC-4', asked.label === 'Confirm: 30,000 gp' && asked.off === false, 'an asked Buy does not say its price: ' + JSON.stringify(asked));
     const held = R.buyWords(l, { held: true, asking: false, purse: 5200 });
     ok('MPC-4', held.label === 'Try Again' && held.off === false, 'a lost answer does not read Try Again: ' + JSON.stringify(held));
     ok('MPC-4', P.pieceAskStep(null, l) === 'ask' && P.pieceAskStep({ listing: LIST, ask: 30000 }, l) === 'go'

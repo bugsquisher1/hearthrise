@@ -108,10 +108,10 @@ export function dangerDial(ground, step, heroes = REF_HEROES, risk = '') {
   dial.coinPm *= pull / pullAt(n0, paidOn(ground, s));
   return riskBlows(formulaPull(ground, s, heroes, dial), risk);
 }
-/* WHAT A STANCE'S MONSTERS HIT FOR (RISKS blowPm, permille, absent 1000): every blow and wind-up on it is that share of the step's, its health and
+/* WHAT A STANCE'S MONSTERS HIT FOR (RISKS foeBlowPm, permille, absent 1000): every blow and wind-up on it is that share of the step's, its health and
    its pay the step's own, so a braver stance is paid in finds (findPm) and never in Level XP or coin. */
 function riskBlows(dial, risk) {
-  const pm = own(RISKS, risk) ? RISKS[risk].blowPm : 0;
+  const pm = own(RISKS, risk) ? RISKS[risk].foeBlowPm : 0;
   if (pm) dial.dmgPm = (dial.dmgPm * pm) / 1000;
   return dial;
 }

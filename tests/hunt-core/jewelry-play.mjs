@@ -68,7 +68,7 @@ const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'obj
 function play(P, ground, L, roles, o) {
   const ids = new Set(), events = [];
   const r = P.run(ground, L, roles, { spanMs: o.spanMs || HOUR, secret: o.secret || SEEDS[0], windowMs: o.windowMs || 600000,
-    equipment: (role) => Object.assign(P.kitFor(L, role), ringsFor(o.rings)(role)),
+    equipment: (role) => Object.assign(P.kitFor(L, role), ringsFor(o.rings)(role)), ...(o.bar ? { bar: o.bar } : {}),
     onWindow: (out) => {
       for (const p of out.members) if (p.hunt && p.hunt.unit_id) ids.add(p.hunt.unit_id);
       for (const e of out.events || []) events.push(e);
@@ -119,7 +119,7 @@ const cases = {
     if (!(sum(heals, 'heals') > 40 && sg > 0.02 && sg < 0.13)) return 'Surge marked ' + sum(heals, 'surgedHeals') + ' of ' + sum(heals, 'heals') + ' heals';
     return null;
   },
-  'earrings-show': (P) => {
+  'earrings-show': (P, X) => {
     /* Steady at T2: 20% of the basic blows that would miss land (re-sized from 15%, lane/d-jewelry-2b). The miss share must fall by near
        that, never by nothing and never by half. */
     const missOf = (rs) => sum(rs, 'misses') / Math.max(1, sum(rs, 'misses') + sum(rs, 'basics'));
@@ -130,8 +130,12 @@ const cases = {
     /* Focus at T2: 2% of max mana on each kill; a plain-stud mage gets nothing back. Since plain studs help all three styles (designer
        2026-11-18: +2 Magic attack and strength) a Glade mage's casts no longer wait on mana, so the kill's mana shows in the drinks it
        spares: 37 and 34 a seed with plain studs, 18 and 17 with Focus (lane/d-jewelry-2b). Its hunt XP is the cell harness's (+3.6%). */
-    const focus = SEEDS.map((secret) => play(P, GLADE, 24, ['mage'], { secret, rings: EARS.focus }));
-    const bare = SEEDS.map((secret) => play(P, GLADE, 24, ['mage'], { secret, rings: EARS.plain }));
+    /* (on a bar of the player's own that waits for 70% mana: the Mage's default waits for none since 2026-12-22, casts itself dry and drinks
+       the same bottles for both, so the kill's mana would show as a fifth fewer drinks and more casts would hide it) */
+    const bar = () => [...P.refBar(GLADE), ...X.RS.ROLE_RULES.mage.map((r) => { const y = JSON.parse(JSON.stringify(r));
+      if (['frost_lance', 'hoarfrost'].includes(y.action.id)) y.conditions = [...(y.conditions || []), { metric: 'self_mana_pct', op: 'gte', value: 70 }]; return y; })];
+    const focus = SEEDS.map((secret) => play(P, GLADE, 24, ['mage'], { secret, rings: EARS.focus, bar }));
+    const bare = SEEDS.map((secret) => play(P, GLADE, 24, ['mage'], { secret, rings: EARS.plain, bar }));
     const fewer = sum(focus, 'drinks') / Math.max(1, sum(bare, 'drinks'));
     if (!(sum(bare, 'drinks') > 20 && fewer > 0.3 && fewer < 0.75)) return 'Focus moved a mage\'s drinks ' + sum(bare, 'drinks') + ' -> ' + sum(focus, 'drinks') + ' (casts ' + sum(bare, 'casts') + ' -> ' + sum(focus, 'casts') + ')';
     return null;
@@ -177,7 +181,7 @@ const load = async (root) => {
   const J = await imp('src/data/jewelry.js');
   const ITEMS = (await imp('src/data/items.js')).ITEMS;
   for (const rows of new Set([P.ITEMS, ITEMS])) addGraded(rows, J);
-  return { P, X: { C: await imp('src/core/combat.js'), ITEMS } };
+  return { P, X: { C: await imp('src/core/combat.js'), RS: await imp('src/data/rule-subjects.js'), ITEMS } };
 };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 const home = await load(ROOT);

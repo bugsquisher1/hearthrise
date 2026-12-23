@@ -457,7 +457,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* Tyler 2026-10-25: the stance, chase and distance sit ON the bar's right side, never behind the sliders popup. */
   step('fight_settings', 'Taking a beating?',
     'Set your bar\'s Fighting style to Defensive.',
-    'hud_vitals', { kind: 'any', of: [READ, { kind: 'stance_changed' }] },
+    'hud_vitals', { kind: 'any', of: [READ, { kind: 'on_stance', stance: 'defensive' }] },
     /* off the scale only: on it the party falls back by itself and the Risk is the answer (fell_back, risk_pick) */
     { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, FRESH, { kind: 'off_scale' }, { kind: 'eating_fast', n: BEATING_EATS, perHour: BEATING_PER_HOUR }], hooks: ['[data-coach-hook="stance"]'] }),
   /* Gated on THIS hero's Level (the server's level_xp), not only on the account having a second hero in town: a
@@ -919,7 +919,8 @@ const FACTS = Object.freeze({
   rune_owned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) === null : null),
   target_changed: (p, f) => (f.targetMode && ROLE_DEFAULTS[f.role] ? f.targetMode !== ROLE_DEFAULTS[f.role].tmode : null),
   distance_changed: (p, f) => (Number.isInteger(f.distance) && ROLE_DEFAULTS[f.role] ? f.distance !== ROLE_DEFAULTS[f.role].dist : null),
-  stance_changed: (p, f) => (f.stance && ROLE_DEFAULTS[f.role] ? f.stance !== ROLE_DEFAULTS[f.role].stance : null),
+  /* (the stance it plays, its role's default when none is set: a tank starts on Defensive, so the card that asks for it never comes) */
+  on_stance: (p, f) => { const s = f.stance || (ROLE_DEFAULTS[f.role] || {}).stance; return s ? s === p.stance : null; },
   /* this hunt, as the analyzer counts it */
   drank: (p, f) => known(used(f, 'drink'), (r) => r.length > 0),
   bought_drinks: (p, f) => known(used(f, 'drink', 'store'), (r) => sum(r) >= p.n),

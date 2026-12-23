@@ -547,7 +547,7 @@ export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, de
 export const RISKS = Object.freeze({
   careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),
   steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),
-  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, blowPm: 1150 }),
+  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),
 });
 /* BOLD FIGHTS EVERY PULL TO THE END (`breakOff: false`; the designer, lane/designer-reads-1123, 2026-11-23, 29-tuning-pass.md section 7.2).
    Careful and Steady break a pull off the moment a hero is under their line (src/core/hunt/danger.js breaksOff), so they fall back before
@@ -563,7 +563,7 @@ export const RISKS = Object.freeze({
 /* Bold's `findPm` 1250 (the decision audit, 2026-12-22: Bold paid within 2% of Steady's XP, so nothing was weighed): a Rare, a Very Rare, a
    Signature or a Rare band row is 25% likelier on every kill made on Bold (hunt-rewards.js riskFinds), the ground weekends' size; a Rare's pity is lifted so it comes 1.25x as often (personal-loot.js pityLift). A death settles
    the hunt to Steady, and the bonus with it. Never coin, XP, plain loot, a key, a cache or a Trophy.
-   Bold's `blowPm` 1150: its monsters hit 15% harder at the same health and pay (core/hunt/danger.js riskBlows). On the defaults that fight well a
+   Bold's `foeBlowPm` 1150: its monsters hit 15% harder at the same health and pay (core/hunt/danger.js riskBlows). On the defaults that fight well a
    four met its ground's top on either stance and never died on Bold, whatever its lines, so its finds were free. MEASURED (4 seeds x 10 h at the
    Thicket 12, Glade 22, Warrens 41, Muster 60, against Steady): XP -1.6 to -6.2%, gold -4.0 to -7.5%, deaths a party-day 0.25 to 1.0 (C-4); at
    1200 XP -3 to -10%, at 1250 (3 h) -7 to -14%. The lines above stand. */

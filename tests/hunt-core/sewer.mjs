@@ -1304,14 +1304,16 @@ const cases = {
     const brewed = say(R({ ...inThicket, supplies: [{ item: 'turnip_juice', source: 'own', count: 1, gold: 0 }] }));
     if (ownDrink < 0 || !brewed || brewed.id !== 'first_drink' || brewed.text !== 'Brew more Turnip Juice before it runs out.' || brewed.barSlot !== ownDrink) {
       return 'with its own juice drunk the drink card reads ' + JSON.stringify(brewed && brewed.text) + ' on slot ' + (brewed && brewed.barSlot) + ' (own juice on slot ' + ownDrink + ')'; }
-    const beat = say(R({ ...inThicket, supplies: own(3) }, 'first_eat'));
+    const beat = say(R({ ...inThicket, supplies: own(3), stance: 'balanced' }, 'first_eat'));
     /* the fight setting is "Fighting style", never "stance" (Steam EA fit bar B5: Risk is the other choice) */
     if (!beat || beat.id !== 'fight_settings' || beat.text !== 'Set your bar\'s Fighting style to Defensive.') return 'the stance card reads ' + JSON.stringify(beat && beat.text);
     if ((say(R({ ...inThicket, supplies: own(3), stance: 'defensive' }, 'first_eat')) || {}).id === 'fight_settings') return 'the stance changed, yet the stance card is up';
+    /* a tank starts on Defensive (its role's default, 2026-12-22): it is never told to switch to what it plays */
+    if ((say(R({ ...inThicket, supplies: own(3), role: 'tank', stance: null }, 'first_eat')) || {}).id === 'fight_settings') return 'a tank on its default, Defensive, is told to switch to Defensive';
     /* A BEATING IS A RATE (panel 2026-11-01: "Your hero has eaten 35 times this hunt" over a full-health hero, 8.5 h in, about 4 an hour) */
     const H = 3600000;
-    if ((say(R({ ...inThicket, supplies: own(35), huntMs: 8.5 * H }, 'first_eat', 'food_when')) || {}).id === 'fight_settings') return '35 meals in 8.5 h read as a beating';
-    if ((say(R({ ...inThicket, supplies: own(3), huntMs: 4 * 60000 }, 'first_eat')) || {}).id !== 'fight_settings') return '3 meals in 4 minutes are not a beating';
+    if ((say(R({ ...inThicket, supplies: own(35), stance: 'balanced', huntMs: 8.5 * H }, 'first_eat', 'food_when')) || {}).id === 'fight_settings') return '35 meals in 8.5 h read as a beating';
+    if ((say(R({ ...inThicket, supplies: own(3), stance: 'balanced', huntMs: 4 * 60000 }, 'first_eat')) || {}).id !== 'fight_settings') return '3 meals in 4 minutes are not a beating';
     /* BACK FROM AN ABSENCE, the "just now" cards stand aside for that hunt (they speak of what the player did not see) and come back on the next */
     const sid = { sessionId: 's-back' };
     const backNow = (more) => say(R({ ...inThicket, ...sid, back: 's-back', ...more }));
@@ -1736,7 +1738,7 @@ const cases = {
     if (!below || below.id !== 'go_below') return 'a four just gathered in town is shown ' + (below && below.id) + ', want Into the sewer, together';
     const pick = M.tut.currentCard(deep());
     const ps = pick && M.tut.cardFor(pick, deep());
-    if (!ps || ps.id !== 'risk_pick' || ps.text !== 'Open Hunts, pick ' + ground.name + ' and choose a Risk.' || ps.textIn !== 'You\'re on Steady, where your heroes can\'t die. Bold goes deeper for more XP and loot, but they can die there.') return 'at Level ' + L + ' the Risk card reads ' + JSON.stringify(ps && [ps.id, ps.text, ps.textIn]);
+    if (!ps || ps.id !== 'risk_pick' || ps.text !== 'Open Hunts, pick ' + ground.name + ' and choose a Risk.' || ps.textIn !== 'You\'re on Steady, where your heroes can\'t die. On Bold, Rares are 25% more likely, but monsters hit 15% harder and heroes can die.') return 'at Level ' + L + ' the Risk card reads ' + JSON.stringify(ps && [ps.id, ps.text, ps.textIn]);
     if (id(deep({ danger: { risk: 'steady', held: {}, playing: null } })) === 'risk_pick') return 'a Risk picked, the Risk card is still up';
     /* (lane/scale-early-grounds) the gate is a party ground ON THE SCALE at the hero's Level: read at the first Level from the recruits' on that no
        open scale ground's band holds (the Thicket's band now starts at the recruits' 5, so the Sewer's floor is no longer such a Level) */

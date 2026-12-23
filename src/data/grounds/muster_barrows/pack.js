@@ -129,9 +129,9 @@ export default definePack({
       /* THE SWARM (src/data/monster-roles.js, wave 2; the Danger scale only): each goes for the hero the fewest are on, the front first */
       role: 'swarm',
       drops: [{ id: 'bones', everyHours: 0.0346, ch: 0.5, band: 'common' }, { id: 'bone_chips', everyHours: 0.0432, ch: 0.4, band: 'common' }, { id: 'coffin_nail', everyHours: 0.216, ch: 0.08, band: 'uncommon' },
-        { id: 'mithril_boots', everyHours: 1.08, ch: 0.016, band: 'scarce' }, { id: 'snakeskin_boots', everyHours: 1.08, ch: 0.016, band: 'scarce' }, { id: 'warlock_boots', everyHours: 1.08, ch: 0.016, band: 'scarce' },
-        { id: 'mithril_helm', everyHours: 1.08, ch: 0.016, band: 'scarce' }, { id: 'snakeskin_helmet', everyHours: 1.08, ch: 0.016, band: 'scarce' }, { id: 'warlock_helmet', everyHours: 1.08, ch: 0.016, band: 'scarce' },
-        { id: 'mithril_sword', everyHours: 1.08, ch: 0.016, band: 'scarce' },
+        { id: 'mithril_boots', everyHours: 1.16, ch: 0.0149, band: 'scarce' }, { id: 'snakeskin_boots', everyHours: 1.16, ch: 0.0149, band: 'scarce' }, { id: 'warlock_boots', everyHours: 1.16, ch: 0.0149, band: 'scarce' },
+        { id: 'mithril_helm', everyHours: 1.16, ch: 0.0149, band: 'scarce' }, { id: 'snakeskin_helmet', everyHours: 1.16, ch: 0.0149, band: 'scarce' }, { id: 'warlock_helmet', everyHours: 1.16, ch: 0.0149, band: 'scarce' },
+        { id: 'mithril_sword', everyHours: 1.16, ch: 0.0149, band: 'scarce' },
         /* the shield he was buried holding (shields.js, the audit's F8): a Rare beside his Scarce sword */
         { id: 'mithril_faced_shield', everyHours: 15.7, ch: 0.0011, band: 'rare' }],
       hp: 211, atk: 25, aim: 32, evasion: 23, def: 2, xp: 989, gp: [16, 50], formula: true },

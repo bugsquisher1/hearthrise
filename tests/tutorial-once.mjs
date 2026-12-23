@@ -263,7 +263,7 @@ export async function rules(base) {
   {
     const food = { type: 'consume', id: 'cooked_shrimp', conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], enabled: true, usable: true, count: 150 };
     const drink = { type: 'consume', id: 'thin_turnip_juice', store: null, conditions: [{ metric: 'self_mana_pct', op: 'lt', value: 30 }], enabled: true, usable: true, count: null };
-    const strike = { type: 'ability', id: 'power_strike', conditions: [], enabled: true, usable: true, count: null };
+    const strike = { type: 'ability', id: 'crack_plate', conditions: [], enabled: true, usable: true, count: null };
     const read = new Set();
     const at = (sec, more) => ({ charLevel: 2, levelXp: 50, huntId: 'mill_cellar', sessionId: 's15', inParty: false, name: 'Wren', self: 0, role: 'melee_dps', discipline: 'club',
       skillXp: {}, slots: [strike, null, food, drink], read, huntMs: sec * 1000, tally: { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 3, target: 18, done: false } }, paidTasks: [] }, ...more });
@@ -283,7 +283,7 @@ export async function rules(base) {
     read.clear();
     const hp = cards.cellar_hp, mana = cards.cellar_mana, rule = cards.cellar_rule;
     if (!hp || hp.text !== 'Your hero eats Cooked Shrimp from slot 3 when HP drops under 60%. Food is how a hero heals in a hunt.' || hp.barSlot !== 2) fails.push('TO-15 Food heals you reads ' + JSON.stringify(hp && [hp.text, hp.barSlot]));
-    if (!mana || mana.text !== 'Power Strike spends 6 mana each use. Your hero drinks Thin Turnip Juice from slot 4 when mana drops under 30%.' || mana.barSlot !== 3) fails.push('TO-15 Mana and drinks reads ' + JSON.stringify(mana && [mana.text, mana.barSlot]));
+    if (!mana || mana.text !== 'Crack Plate spends 6 mana each use. Your hero drinks Thin Turnip Juice from slot 4 when mana drops under 30%.' || mana.barSlot !== 3) fails.push('TO-15 Mana and drinks reads ' + JSON.stringify(mana && [mana.text, mana.barSlot]));
     if (!rule || !/^Press slot 3 to see its rule/.test(rule.text) || !/HP under 60%/.test(rule.textIn || '') || rule.barSlot !== 2) fails.push('TO-15 Every slot has a rule reads ' + JSON.stringify(rule && [rule.text, rule.textIn]));
     /* NOTHING TO PRESS: on screen its time, the shell reads a lesson for the player (coach-lessons.js); off screen the time starts again */
     {
@@ -353,7 +353,7 @@ export async function rules(base) {
     if (!owes || owes.id !== 'tamsin_owes' || !/^Keep hunting\. This hunt ends by itself at Level 5, and Tamsin pays you in town\.$/.test(owes.text) || /Leave/.test(owes.text) || L.ringPlan(owes, { open: () => false }).some((q) => /leave/.test(q)))
       fails.push('TO-15 the finished rat count reads ' + JSON.stringify(owes && [owes.id, owes.text, L.ringPlan(owes, { open: () => false })]));
     /* home at Level 5: the recruits card explains itself in town, once the junk is sold */
-    const town = { charLevel: 5, levelXp: 3000, huntId: null, inParty: false, self: 0, read: new Set(), hid: new Set(), slots: [strike, null, food, drink], visited: new Set(['mill_cellar']), sellable: 0, upgrades: [],
+    const town = { charLevel: 5, levelXp: 3000, discipline: 'club', huntId: null, inParty: false, self: 0, read: new Set(), hid: new Set(), slots: [strike, null, food, drink], visited: new Set(['mill_cellar']), sellable: 0, upgrades: [],
       recruits: { ready: true, count: 3 }, roster: [{ slot: 0, level: 5, name: 'Wren', open: true, hunting: false }], tally: { held: 0, paid: 1, weight: true, tasks: {}, paidTasks: ['cellar_giant_rats'] } };
     const seen = [];
     let said = null;
@@ -361,12 +361,12 @@ export async function rules(base) {
     if (!/recruit 3 heroes/.test(said || '') || !/Later, any hero can stay in town/.test(said || '')) fails.push('TO-15 the recruits card reads ' + JSON.stringify(said));
     const junk = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), sellable: 4 }));
     if (junk && ['add_skill', 'recruit_town'].includes(junk.id)) fails.push('TO-15 the bar and recruits cards stand ahead of junk still to sell');
-    /* the bar card names Mend and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */
+    /* the bar card names the weapon's own recovery and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */
     const bare5 = Object.assign({}, town, { read: new Set(), hid: new Set() }), add = T.cardFor(T.currentCard(bare5), bare5);
-    if (!add || add.id !== 'add_skill' || !/Press slot 2, an empty one, and add Mend/.test(add.text) || !/HP under 50%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
-    const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'mend', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
-    if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Mend on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
-    /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): Mend is offered
+    if (!add || add.id !== 'add_skill' || !/Press slot 2, an empty one, and add Dig In/.test(add.text) || !/HP under 60%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
+    const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'dig_in', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
+    if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Dig In on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
+    /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): its own recovery is offered
        in the hunt, and the order of the food slots once store food is eaten ahead of its own */
     const slot = (id, pct, count) => ({ type: 'consume', id, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }], enabled: true, usable: true, count });
     const only = (id, over) => { const f = Object.assign({}, town, { huntId: 'millrace_sewer', inParty: true, charLevel: 6, recruits: null, huntMs: 600000, discipline: 'club', back: null, carried: { cooked_shrimp: 146 },
@@ -375,7 +375,8 @@ export async function rules(base) {
       store: [{ id: 'salted_shrimp', price: 3 }, { id: 'chalked_earth_rune', partner: 'chalked_earth_rune', price: 1 }], read: new Set(), hid: new Set(T.HUNT_TUTORIAL.map((r) => r.id).filter((x) => x !== id)) }, over || {});
       const c = T.currentCard(f); return c ? T.cardFor(c, f) : null; };
     const mendIn = only('add_skill'), orderIn = only('food_order', { charLevel: 45 }), spellIn = only('first_spell');
-    if (!mendIn || !/add Mend/.test(mendIn.text)) fails.push('TO-15 a hero in the Sewer with no heal on its bar is never offered Mend');
+    if (!mendIn || !/add Dig In/.test(mendIn.text)) fails.push('TO-15 a hammer in the Sewer with no recovery on its bar is never offered Dig In');
+    if (only('add_skill', { discipline: 'destruction' })) fails.push('TO-15 a wand, which has no recovery, is asked to add one');
     if (only('add_skill', { charLevel: 12 })) fails.push('TO-15 a Level 12 hero is still asked for a first heal');
     if (!orderIn || orderIn.barSlot !== 3) fails.push('TO-15 store food eaten ahead of free food in the Sewer is never said: ' + JSON.stringify(orderIn));
     if (only('food_order', { supplies: [] }) || only('food_order', { slots: [strike, null, slot('cooked_shrimp', 45, 146), slot('salted_shrimp', 45, null)] })) fails.push('TO-15 the food order card shows with nothing wrong');

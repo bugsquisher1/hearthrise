@@ -72,6 +72,7 @@ import { auraPm } from './signature-auras.js';
 import { isRune } from '../../data/supplies.js';
 import { slotsFor, pickSlot, bestAim, itemRow, ignores, DEFAULT_ATTACK_ROW, attackOrder, runeSupplyOf, shapedAim } from './conditions.js';
 import { place, covers } from './shapes.js';
+import { castsCovering } from './marks.js';
 import { shootsItem } from '../../data/hunt-roles.js';
 import { livingOf, targetedFoesOf, heroesByIdOf } from './unit-index.js';
 import { sideOf, isAlly, isHero } from './sides.js';
@@ -159,8 +160,9 @@ function targetFor(inst, hero, h, row, sc, cx) {
     }
     /* A self-heal (Mend) and a self-shield (Arcane Barrier) need missing HP; a self-shield's standing shell must
        also be under the one this cast lands (firstUsable: it needs the version's numbers), and a recast refunds
-       what is left of it (shieldRefund). */
-    case 'self': return pct(hero) < 100 ? hero : null;
+       what is left of it (shieldRefund). A stance (`selfStatus`, Stand Fast) is also taken at full Health while a monster winds up a
+       blow that covers the hero: that blow is what the stance is for. */
+    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
     case 'ally': {
       /* An ally heal takes a wounded ally; an ally SHIELD (Protective Ward) a wounded one holding no shield (or, with a refunding ward,
          Lasting Ward, one holding this caster's own shell chipped under what the cast lands: recastable). Its reach is the hero's and the

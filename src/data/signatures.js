@@ -164,7 +164,7 @@ export const SIGNATURES = Object.freeze({
   barrow_knights_blade: sig({ id: 'barrow_knights_blade', n: 6, name: 'Barrow Knight\'s Blade', slot: 'weapon', weapon: 'sword', move: 'turning_cut',
     /* RE-HOMED (lane/cloud-signatures-drop, 20 1.3 "Muster: 5, 6, 36"): Muster's own Barrow Knight, muster_knight; barrow_knight spawns nowhere */
     home: { kind: 'monster', id: 'muster_knight' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
-    tip: 'Turning Blow hits: gain a shield for 6% of max health',
+    tip: 'Cross Cut or Power Strike hits: gain a shield for 6% of max health',
     /* (a sword and shield casts no area strike of its own since 2026-12-23: its Power Strike counts there, and only its own, never Lunge) */
     reacts: [{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 60 }] }),
   lurchers_collar: sig({ id: 'lurchers_collar', n: 9, name: 'Ash Wolf\'s Fang', slot: 'necklace', move: 'hunters_mark',
@@ -191,11 +191,11 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'shield_break', do: 'boon', status: 'guarded', pw: 3000, ms: 8000 }] }),
   charred_sabre: sig({ id: 'charred_sabre', n: 4, name: 'Charred Saber', slot: 'weapon', weapon: 'sword', move: 'flame_strike',
     home: { kind: 'monster', id: 'charred_pikeman' }, best: { seat: 'melee_dps', ground: 'pyre_field' },
-    tip: 'Flame Strike: its target\'s next blow lands at half damage',
+    tip: 'Flame Strike or Kindled Edge: its target\'s next blow lands at half damage',
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'status', status: 'blunted' }] }),
   pikemans_gauntlets: sig({ id: 'pikemans_gauntlets', n: 5, name: 'Pikeman\'s Gauntlets', slot: 'gloves', move: 'flame_strike',
     home: { kind: 'monster', id: 'barrow_pikeman' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
-    tip: 'Flame Strike: Power Strike is ready again',
+    tip: 'Flame Strike or Kindled Edge: Power Strike or Lunge is ready again',
     reacts: [{ on: 'hit', of: 'flame_strike', do: 'ready', move: 'power_strike' }] }),
   floodwater_hatchets: sig({ id: 'floodwater_hatchets', n: 7, name: 'Floodwater Hatchets', slot: 'weapon', weapon: 'axe', move: 'rend',
     home: { kind: 'ground', id: 'catacomb_flooded_wing' }, best: { seat: 'melee_dps', ground: 'catacomb_flooded_wing' },
@@ -212,7 +212,7 @@ export const SIGNATURES = Object.freeze({
       { on: 'hit', of: 'precision_shot', do: 'reset', move: 'raking_shot', ms: 1000, capMs: 4000 }] }),
   wyvern_barb_crossbow: sig({ id: 'wyvern_barb_crossbow', n: 12, name: 'Wyvern Barb Crossbow', slot: 'weapon', weapon: 'ranged', move: 'raking_shot',
     home: { kind: 'monster', id: 'crag_wyvern' }, best: { seat: 'ranger', ground: 'wyvern_roost' },
-    tip: 'Raking Shot: also Poisons every monster hit (20% of its damage over 6 s)',
+    tip: 'Skewer: also Poisons every monster hit (20% of its damage over 6 s)',
     reacts: [{ on: 'hit', of: 'raking_shot', do: 'status', status: 'poison', pm: 200 }] }),
   hall_fire_wand: sig({ id: 'hall_fire_wand', n: 13, name: 'Hall Fire Wand', slot: 'weapon', weapon: 'magic', move: 'fireball',
     home: { kind: 'monster', id: 'lord_krell' }, best: { seat: 'mage', ground: 'krells_hold' },
@@ -236,7 +236,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'absorb', do: 'reflect', pm: 250 }] }),
   ferry_pennies: sig({ id: 'ferry_pennies', n: 23, name: 'Ferry Pennies', slot: 'earrings', move: 'mend',
     home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'tank', ground: 'muster_barrows' },
-    tip: 'Mend below 45% health: the next blow of every monster next to you lands at half',
+    tip: 'Recovery ability below 45% health: the next blow of every monster next to you lands at half',
     /* (on the cast, not the heal: a sword's and the axes' recovery heal by the damage they do, so no heal of theirs starts under the line) */
     reacts: [{ on: 'cast', of: 'mend', belowPm: 450, do: 'status', status: 'blunted', r: 1 }] }),
 
@@ -289,7 +289,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'ally_hit', belowPm: 300, do: 'heal', to: 'target', pm: 30, clockMs: 20000, per: 'target' }] }),
   teamsters_mitts: sig({ id: 'teamsters_mitts', n: 33, name: 'Teamster\'s Mitts', slot: 'gloves', move: 'power_strike',
     home: { kind: 'monster', id: 'dead_teamster' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
-    tip: 'Power Strike: the next blow you take lands at half',
+    tip: 'Power Strike, Lunge or Crack Plate: the next blow you take lands at half',
     reacts: [{ on: 'cast', of: 'power_strike', do: 'boon', to: 'self', status: 'braced' }] }),
   drowned_signet: sig({ id: 'drowned_signet', n: 38, name: 'Drowned Signet', slot: 'ring',
     home: { kind: 'monster', id: 'captain_hask' }, best: { seat: 'ranger', ground: 'muster_barrows' },
@@ -363,7 +363,7 @@ export const SIGNATURES = Object.freeze({
   /* the Tanyards: Mother Brannock's strop, the leather she hones the flesher's knives on (base dragonhide_belt) */
   fleshers_strop: sig({ id: 'fleshers_strop', n: 49, name: 'Flesher\'s Strop', slot: 'belt', move: 'precision_shot',
     home: { kind: 'monster', id: 'mother_brannock' }, best: { seat: 'ranger', ground: 'the_tanyards' },
-    tip: 'Precision Shot: hits again for 70%',
+    tip: 'Precision Shot or Siege Bolt: hits again for 70%',
     reacts: [{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 700, ms: 500 }] }),
   /* the Lime Kilns: the Burnmaster's tally of the dead he burned for lime (base ember_necklace). Quicklime and water: a Fireball on a
      chilled monster cracks it */
@@ -380,7 +380,7 @@ export const SIGNATURES = Object.freeze({
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
-    tip: 'Flame Strike: your party deals 10% more damage for 4 s',
+    tip: 'Flame Strike or Kindled Edge: your party deals 10% more damage for 4 s',
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
   /* Gallowgate: Hangman Crale's lantern, the light the body takers fear (base wolfram_shield) */
   grave_lantern: sig({ id: 'grave_lantern', n: 53, name: 'Grave Lantern', slot: 'shield',

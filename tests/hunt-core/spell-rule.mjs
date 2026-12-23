@@ -85,7 +85,9 @@ const cases = {
         const t = topOf(maxHit, row.hitPm), b = row.base || [1, 1];
         /* (the caster hunts alone here: a row under the alone rule, abilities.js aloneHitPm, lands that much harder; beside an ally, its step alone) */
         const band = (mult) => [Math.floor((Math.max(Math.ceil(t / 2), b[0]) * mult) / 1000), Math.floor((Math.max(t, b[1]) * mult) / 1000)];
-        const [lo, hi] = band(Math.floor((step * M.AD.alonePmOf(row, true)) / 1000));
+        /* (the row's own situations, abilities.js situationPm: two monsters here, so `few` always holds; a status it asks for and a monster it opened up hold on some casts) */
+        const few = row.few ? row.few.pm : 1000, most = Math.floor((few * (row.vsStatus ? row.vsStatus.pm : 1000) * (1000 + (row.opens || 0))) / 1e6);
+        const alone = Math.floor((step * M.AD.alonePmOf(row, true)) / 1000), lo = band(Math.floor((alone * few) / 1000))[0], hi = band(Math.floor((alone * most) / 1000))[1];
         const out = got.dmg.filter((n) => n < Math.max(1, lo) || n > hi);
         if (out.length) return row.id + ' at max hit ' + maxHit + ': hits ' + JSON.stringify(out.slice(0, 5)) + ' outside the rule\'s ' + lo + '..' + hi;
         if (Number.isInteger(row.aloneHitPm)) {
@@ -109,10 +111,10 @@ const cases = {
       if (seen.some((n) => n !== want && !(field === 'healPm' && n < want))) return id + ' at max hit ' + maxHit + ': landed ' + JSON.stringify(seen.slice(0, 4)) + ', the rule ' + want;
       if (field === 'healPm' && !seen.includes(want)) return id + ' at max hit ' + maxHit + ': never healed the rule\'s ' + want + ' (' + JSON.stringify(seen.slice(0, 4)) + ')';
     }
-    /* MEND: 11% of the caster's own max HP, whatever its blow (Tyler 32-4) */
+    /* THE RECOVERY ABILITIES THAT TOOK OVER FROM MEND heal a share of the caster's own max HP, whatever its blow (Tyler 32-4's rule): Stand Fast 8% */
     for (const maxHit of [5, 80]) {
-      const got = play(M, 'mend', maxHit, { maxHp: 1000, hp: 400 });
-      if (!got.heal.length || got.heal.some((n) => n !== 110)) return 'Mend at max hit ' + maxHit + ' and 1000 max HP healed ' + JSON.stringify(got.heal.slice(0, 4)) + ', the rule 110';
+      const got = play(M, 'stand_fast', maxHit, { maxHp: 1000, hp: 400 });
+      if (!got.heal.length || got.heal.some((n) => n !== 80)) return 'Stand Fast at max hit ' + maxHit + ' and 1000 max HP healed ' + JSON.stringify(got.heal.slice(0, 4)) + ', the rule 80';
     }
     return null;
   },
@@ -151,7 +153,9 @@ const cases = {
     /* (Quarry Blow reworked into Stagger, 23-spell-audit.md wave 3: still the club's Earth rune strike from Level 1, at 60% of its share) */
     const q = A.ABILITIES.stagger;
     if (A.ABILITIES.quarry_blow || !q || JSON.stringify(q.disciplines) !== '["club"]' || q.rune !== 'chalked_earth_rune' || !A.landsBlow(q) || q.unlock || q.hitPm !== 840) return 'Stagger is no club-only Earth rune strike from Level 1 at 840: ' + JSON.stringify(q);
-    if (A.ABILITIES.mend.healHpPm !== 110 || !A.ABILITIES.mend.universal) return 'Mend does not heal 11% of max HP: ' + JSON.stringify(A.ABILITIES.mend);
+    /* (Mend is gone, each weapon its own recovery, owner 2026-12-23: a share of max HP, or of the damage it does) */
+    const rec = Object.values(A.ABILITIES).filter((r) => r.type === 'recovery');
+    if (A.ABILITIES.mend || rec.length !== 6 || rec.some((r) => r.takes !== 'mend' || !(r.healHpPm || r.leechPm || r.shieldPm))) return 'the recovery abilities: ' + JSON.stringify(rec.map((r) => r.id));
     return null;
   },
   'power-strike-beats-a-swing': async (M) => {
@@ -177,9 +181,10 @@ const cases = {
     return null;
   },
   'bar-budget': (M) => {
+    /* (a Recovery ability on the offense lane, Reprisal and Red Harvest, waits for a hurt hero, about a dozen casts an hour measured: no part of the steady bar) */
     const CAP = { '*': 0.85, shield: 0.6, restoration: 0.3 };
     for (const d of M.AD.DISCIPLINE_IDS) {
-      const fill = Object.values(M.AD.ABILITIES).filter((r) => r.lane === 'offense' && !r.replaces && r.disciplines.includes(d)).reduce((s, r) => s + M.AD.ABILITY_LANES.offense / r.cdMs, 0);
+      const fill = Object.values(M.AD.ABILITIES).filter((r) => r.lane === 'offense' && !r.replaces && r.type !== 'recovery' && r.disciplines.includes(d)).reduce((s, r) => s + M.AD.ABILITY_LANES.offense / r.cdMs, 0);
       if (fill > (CAP[d] ?? CAP['*']) + 1e-9) return d + ' fills ' + fill.toFixed(2) + ' of its offense lane, its cap ' + (CAP[d] ?? CAP['*']);
     }
     return null;
@@ -217,7 +222,7 @@ const mutants = [
   { name: 'Power Strike at half its share (half a swing again, as before the rule)', case: 'power-strike-beats-a-swing',
     edits: [[AD, "    target: 'enemy', hitPm: 720, base: [7, 13] }),", "    target: 'enemy', hitPm: 350, base: [7, 13] }),"]] },
   { name: 'the axes keep Power Strike (32-3 undone: the axes over the bar budget)', case: 'bar-budget',
-    edits: [[AD, "disciplines: ['shield', 'sword', 'club', ...(FIST_LINE.live", "disciplines: ['shield', 'sword', 'dual_axe', 'club', ...(FIST_LINE.live"]] },
+    edits: [[AD, "disciplines: ['shield', ...(FIST_LINE.live", "disciplines: ['shield', 'dual_axe', ...(FIST_LINE.live"]] },
   { name: 'the beginner\'s floor is dropped (a Level 1 strike a share of a blow of 4)', case: 'the-first-hours-hold',
     edits: [[AD, "  return Array.isArray(row.base) ? [Math.max(lo, row.base[0]), Math.max(top, row.base[1])] : [lo, top];", '  return [lo, top];'],
       [AD, "  const floored = (n) => (Number.isInteger(row.base) ? Math.max(n, row.base) : n);", '  const floored = (n) => n;']] },

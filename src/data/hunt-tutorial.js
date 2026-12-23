@@ -86,7 +86,7 @@ import { LEVEL_REQ } from './gear-tiers.js';
 import { roleWeaponOf, WEAPON_ROLES, SHIELD_ARM, shootsItem } from './hunt-roles.js';
 import { isShield } from './shields.js';
 import { deriveProfile } from '../core/member.js';
-import { ABILITIES, abilitySkill, partyOnly } from './abilities.js';
+import { ABILITIES, abilitySkill, moveOf, partyOnly } from './abilities.js';
 import { skillLevelFromXp } from '../core/xp.js';
 import { CONSUMABLES } from './consumables.js';
 import { RUNE_FAMILIES } from './runes.js';
@@ -1203,11 +1203,14 @@ const SAY = Object.freeze({
   },
   cellar_waits: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_waits') } : null),
   add_skill: (f) => {
-    /* MEND, the one skill every weapon can cast at Level 5 with no rune: a heal already on the bar (added now, or a healer's own) finishes the card */
-    const heals = (s) => on(s) && s.type === 'ability' && !!ABILITIES[s.id] && ABILITIES[s.id].lane === 'heal', m = ABILITIES.mend;
-    if (!Array.isArray(f.slots) || f.slots.some(heals)) return null;
+    /* THE WEAPON'S OWN RECOVERY (Stand Fast, Reprisal, Dig In…), cast with no rune from Level 1: one already on the bar (added now, or a
+       healer's own heal) finishes the card, and a weapon with none (a wand) is never asked for one */
+    const heals = (s) => on(s) && s.type === 'ability' && !!ABILITIES[s.id] && (ABILITIES[s.id].lane === 'heal' || ABILITIES[s.id].type === 'recovery');
+    const m = ABILITIES[moveOf(f.discipline, 'mend')];
+    if (!m || !Array.isArray(f.slots) || f.slots.some(heals)) return null;
+    const pct = m.whenBelowPct || (m.trigger || []).find((c) => c.metric === 'self_hp_pct').value;
     const gap = f.slots.findIndex((x) => !x), free = gap >= 0 ? gap : f.slots.length < BAR_SLOTS ? f.slots.length : -1;
-    return free < 0 ? null : { text: t('coach.add_skill', { slot: slotWords([free]), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct: m.whenBelowPct }), barSlot: free };
+    return free < 0 ? null : { text: t('coach.add_skill', { slot: slotWords([free]), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct }), barSlot: free };
   },
   recruit_town: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.recruit_town', { count: f.recruits.count }), textIn: t('coach.recruit_town_in') } : null),
   cellar_end: () => (Number.isInteger(CELLAR_END) ? { text: t('coach.cellar_end', { end: CELLAR_END, ...RATS_WORDS }) } : null),

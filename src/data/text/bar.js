@@ -88,7 +88,7 @@ export const BAR_TEXT = Object.freeze({
   effect_blow_enemy_el: 'Target: {pct}% of basic attack damage as {element}',
   effect_blow_enemy_hits: 'Target: {hits} × {pct}% of basic attack damage',
   effect_blow_enemy_hits_el: 'Target: {hits} × {pct}% of basic attack damage as {element}',
-  /* a heal or a shell reads the same; Mend heals a share of your max HP (abilities.js healPm, shieldPm, healHpPm) */
+  /* a heal or a shell reads the same; a weapon's own recovery heals a share of your max HP (abilities.js healPm, shieldPm, healHpPm) */
   effect_heal_blow: 'Heals for {pct}% of basic attack damage',
   effect_heal_hp: 'Heals {pct}% of your max HP',
   effect_shield_blow: 'Shield: {pct}% of basic attack damage',
@@ -101,6 +101,17 @@ export const BAR_TEXT = Object.freeze({
   /* the answers to a wind-up (abilities.js interrupts, pushMs: Stagger) */
   effect_interrupt: 'Interrupts a wind-up',
   effect_push: 'Delays its next attack by {secs} s',
+  /* each weapon's own abilities (2026-12-23): the situations a hit reads, a monster opened up, Health back, a stance, burning ground */
+  effect_few: '+{pct}% damage with {n} or fewer enemies in combat',
+  effect_vs_status: '+{pct}% damage to enemies with {status}',
+  effect_opens: '+{pct}% damage to this target until it hits another',
+  effect_leech: 'Heals for {pct}% of damage dealt',
+  effect_heal_hp_over: 'Heals {pct}% of your max HP over {secs} s',
+  effect_guard: 'You take {pct}% less damage for {secs} s',
+  effect_cleanse: 'Removes harmful effects',
+  effect_status_for_armor: 'Causes {status} for {secs} s: enemy armor −{pct}%',
+  effect_status_for_ticks: 'Causes {status} for {secs} s: {pct}% of basic attack damage per second',
+  effect_patch: '{status} for {secs} s: {pct}% of basic attack damage per second',
   /* THE ALONE RULE (abilities.js aloneHitPm: Green Sickness): its hits land harder while no other hero shares the hunt */
   effect_alone: '+{pct}% damage when you hunt alone',
   /* a spell that waits for a level in its own skill (abilities.js unlock), and its slot while the hero is under it */
@@ -117,10 +128,6 @@ export const BAR_TEXT = Object.freeze({
   cooldown: '{secs} s cooldown',
   requires_any: 'Weapon: any',
   requires: 'Weapon: {weapons}',
-  /* {weapons} for a move every melee weapon holds (Power Strike), and one every melee weapon but the tank's holds (Turning Blow,
-     Tyler 2026-11-16: "all melee that doesn't have a shield on") */
-  weapons_melee: 'Melee weapon',
-  weapons_melee_no_shield: 'Melee weapon (no shield)',
 
   /* Food, drink and ammo. */
   spread: 'Half now, the rest over {secs} s',
@@ -184,6 +191,7 @@ export const BAR_TEXT = Object.freeze({
   waiting: { one: 'You have {n} in your backpack. Press to carry it in.', other: 'You have {n} in your backpack. Press to carry them in.' },
   waiting_item: { one: 'You have {n} {item} in your backpack. Press to carry it in.', other: 'You have {n} {item} in your backpack. Press to carry them in.' },
   unknown_ability: 'Unknown ability',
+  gone_ability: '{ability} is no longer in the game. Pick another ability for this slot.',
   inactive: '{ability} isn\'t in the game yet.',
   no_weapon_any: 'No weapon equipped',
   no_weapon: 'No weapon equipped',

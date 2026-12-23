@@ -167,7 +167,7 @@ export const STATUSES = Object.freeze({
     ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 95,
     tierPermille: TIERS, damageType: 'ember' }),
   /* STANDING FAST (the shield's Counter, Stand Fast): 25% less damage taken for 6 s, on its own key, so it adds to Guarded's */
-  standing_fast: Object.freeze({ id: 'standing_fast', name: 'Standing Fast', key: 'standing_fast', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -250 }),
+  standing_fast: Object.freeze({ id: 'standing_fast', name: 'Stand Fast', key: 'standing_fast', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -250 }),
   /* BURNING GROUND (15 #10 Coal Runner's Bow: "Flame Volley leaves the ground burning for 4 s, 10% of its damage a second"): a patch
      round the tile it lands on, each its own; three at most from one hero. */
   burning_ground: Object.freeze({ id: 'burning_ground', name: 'Burning Ground', key: 'burning_ground', hidden: true, refresh: 'keep',

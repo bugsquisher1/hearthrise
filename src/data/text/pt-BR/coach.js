@@ -210,7 +210,7 @@ export const COACH = {
   cellar_end: 'Ela termina sozinha no Nível {end}. Depois, equipe-se na cidade e recrute seu grupo.',
   add_skill_title: 'Adicione à sua barra',
   add_skill_any: 'Pressione um espaço vazio e escolha uma habilidade para ele.',
-  add_skill: 'Pressione o {slot}, que está vazio, e adicione {skill}. Ela cura seu herói com mana.',
+  add_skill: 'Pressione o {slot}, que está vazio, e adicione {skill}. A habilidade custa mana e ajuda seu herói a sobreviver.',
   add_skill_in: 'Escolha {skill}. A regra é PV abaixo de {pct}%, e você pode adicionar mais condições. Depois, pressione Salvar.',
   recruit_town_title: 'Recrute seu grupo',
   recruit_town: { one: 'Abra Heróis e recrute 1 herói. Ele chega no seu Nível.', other: 'Abra Heróis e recrute {count} heróis. Um segura os monstros, um cura, os outros causam dano.' },

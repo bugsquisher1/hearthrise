@@ -270,7 +270,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'harrow', n: 'Harrow', type: 'area', takes: 'turning_cut', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring',
     maxHits: 8, hitPm: 500, vsStatus: { status: 'bleed', pm: 1400 } }),
   ab({ id: 'red_harvest', n: 'Red Harvest', type: 'recovery', takes: 'mend', disciplines: ['dual_axe'], lane: 'offense', cdMs: 12000, mana: 10, target: 'ring',
-    maxHits: 8, hitPm: 300, leechPm: 400, trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }] }),
+    maxHits: 8, hitPm: 300, leechPm: 400, trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }, { metric: 'enemies_in_aoe', op: 'gte', value: 1 }] }),
   /* REND, THE AXES' COUNTER, the two axes' strike (Tyler 2026-11-21, call 32-3: it stays at 6 s): two hits and a bleed a hit, on the RUPTURE family
      (Tyler 2026-10-23); its bleed ticks a share of the axes' own blow at the rune's tier (statuses.js bleed blowPm, tierPermille). */
   ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe'], lane: 'offense', cdMs: 6000, mana: 8, rune: 'chalked_rupture_rune', target: 'enemy',
@@ -396,7 +396,7 @@ export const ABILITIES = Object.freeze([
   ...(FIST_LINE.live ? FIST_ELEMENTS.flatMap(([family, element, word]) => [
     ab({ id: family + '_hands', n: word + ' Hands', type: 'primary', disciplines: [FIST_LINE.family], skill: 'magic', lane: 'offense', cdMs: 6000, mana: 8,
       target: 'enemy', hitPm: 510, base: [8, 14], element, weakPm: 500, magicXpMult: 1600 }),
-    ab({ id: family + '_palm', n: word + ' Palm', type: 'rune', type: 'rune', disciplines: [FIST_LINE.family], skill: 'magic', lane: 'offense', cdMs: 8000, mana: 12,
+    ab({ id: family + '_palm', n: word + ' Palm', type: 'rune', disciplines: [FIST_LINE.family], skill: 'magic', lane: 'offense', cdMs: 8000, mana: 12,
       rune: 'chalked_' + family + '_rune', target: 'enemy', hitPm: 1360, base: [10, 18], element, weakPm: 500, magicXpMult: 1600, versions: [12, 14, 17, 21, 25] }),
   ]) : []),
   /* NECROTIC AND STORM, THE SAMPLE (itemization plan Appendix B3 and §11 phase 6b; Tyler 2026-11-18: "i want each weapon type to have a
@@ -427,9 +427,9 @@ export const ABILITIES = Object.freeze([
      in Hoarfrost's: [5, 9] and [4, 7] of its [5, 9]). Their sizes inside the bar budget, and Updraft's and Blight's stand-ins, are lane
      L44's (32-spell-audit.md C1, E). */
   ...(NECROTIC_STORM.live ? [
-    ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield', 'sword'], party: ['tank'], replaces: ['flame_strike', 'power_strike'], lane: 'offense', cdMs: 8000, mana: 10,
+    ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield'], party: ['tank'], replaces: ['flame_strike', 'power_strike'], lane: 'offense', cdMs: 8000, mana: 10,
       rune: 'chalked_storm_rune', unlock: 25, target: 'enemy', hitPm: 1270, base: [7, 13], element: 'storm', manaPerKill: 4, magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
-    ab({ id: 'reave', n: 'Reave', type: 'rune', disciplines: ['shield', 'sword'], party: ['tank'], replaces: ['flame_strike', 'power_strike'], lane: 'offense', cdMs: 10000, mana: 12,
+    ab({ id: 'reave', n: 'Reave', type: 'rune', disciplines: ['shield'], party: ['tank'], replaces: ['flame_strike', 'power_strike'], lane: 'offense', cdMs: 10000, mana: 12,
       rune: 'chalked_bone_rune', unlock: 40, target: 'enemy', hitPm: 890, base: [5, 9], element: 'necrotic', leechPm: 300, magicXpMult: 250, versions: [12, 14, 17, 21, 25] }),
     ab({ id: 'updraft', n: 'Updraft', type: 'area', disciplines: ['destruction'], lane: 'offense', cdMs: 10000, mana: 22, rune: 'chalked_storm_rune', unlock: 25,
       target: 'area', hitPm: 530, base: [5, 9], element: 'storm', manaPerHit: 3, magicXpMult: 1600, versions: [22, 26, 32, 38, 46] }),
@@ -503,6 +503,10 @@ export function moveOf(d, id) {
   const own = (x) => !!ABILITIES[x] && ABILITIES[x].disciplines.includes(d);
   return own(id) ? id : movesNamed(id).find((x) => x !== id && own(x)) || null;
 }
+/** MOVES THAT ARE GONE, id -> the name a player knew one by: an old hunt's report and a saved slot this weapon has nothing for still name it. */
+export const RETIRED_MOVES = Object.freeze({ mend: Object.freeze({ n: 'Mend' }) });
+/** What a move's id is called, gone or not; null for an id that never was one. */
+export const moveName = (id) => (ABILITIES[id] || RETIRED_MOVES[id] || { n: null }).n;
 /** The Counters of discipline `d`: every row marked `counter` (the Wand's two, one by element). */
 export const countersOf = (d) => Object.values(ABILITIES).filter((a) => a.counter === true && a.disciplines.includes(d)).map((a) => a.id);
 

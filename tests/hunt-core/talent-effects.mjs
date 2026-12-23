@@ -85,18 +85,19 @@ const healer = (M, id, x, y, o) => H(M, id, x, y, 'healer', Object.assign({ mana
 
 const cases = {
   'heal-over-time': (M) => {
-    const u = healer(M, 1, 12, 3, { hp: 40 });
+    /* (Mend's road acts on each weapon's own recovery that took over from it, abilities.js `takes`: a Shield hero's Stand Fast) */
+    const u = H(M, 1, 12, 3, 'tank', { hp: 40, mana: 2000, maxMana: 2000, maxHit: 40 });
     const inst = fight(M, [u]);
-    inst.heroes = { 1: entry(M, ['mend']) };
-    grant(M, u, road('mend', 'steady_mend'), 'restoration');
+    inst.heroes = { 1: entry(M, ['stand_fast']) };
+    grant(M, u, road('mend', 'steady_mend'), 'shield');
     const sc = sc2(M, 1);
     M.abilities.castAbilities(inst, sc);
-    if (!sc.events.some((e) => e.type === 'cast' && e.ability === 'mend')) return 'Mend was not cast';
+    if (!sc.events.some((e) => e.type === 'cast' && e.ability === 'stand_fast')) return 'Stand Fast was not cast';
     if (heals(sc, 1).length) return 'Steady Mend healed at once: ' + JSON.stringify(heals(sc, 1));
     const st = (u.statuses || []).find((s) => s.s === 'mending');
-    const whole = M.AD.castAmount(M.TR.rowFor(u, 'mend'), u.maxHit, u.maxHp, 1000).heal;
+    const whole = M.AD.castAmount(M.TR.rowFor(u, 'stand_fast'), u.maxHit, u.maxHp, 1000).heal;
     if (!st || st.left !== 6000 || st.amt !== Math.floor(whole / 6)) return 'no Mending stack of the heal over 6 s: ' + JSON.stringify(st) + ' heal ' + whole;
-    if (whole <= M.AD.castAmount(M.AD.ABILITIES.mend, u.maxHit, u.maxHp, 1000).heal) return 'Steady Mend\'s +25% did not reach the heal';
+    if (whole <= M.AD.castAmount(M.AD.ABILITIES.stand_fast, u.maxHit, u.maxHp, 1000).heal) return 'Steady Mend\'s +25% did not reach the heal';
     tick(M, inst, sc, 61);
     const t = heals(sc, 1);
     if (t.length !== 6 || sum(t) !== 6 * st.amt || u.hp !== 40 + 6 * st.amt) return 'the stack ticked ' + t.length + ' times for ' + sum(t);
@@ -204,9 +205,9 @@ const cases = {
     const inst = fight(M, [u, a]);
     const pm = (build, disc, move, t) => { grant(M, u, build, disc); return M.TR.outPmFor(inst, u, M.TR.rowFor(u, move), t); };
     const sw = road('mend', 'second_wind');
-    if (pm(sw, 'shield', 'mend', u) !== 800) return 'Second Wind far from the line: ' + pm(sw, 'shield', 'mend', u);
+    if (pm(sw, 'shield', 'stand_fast', u) !== 800) return 'Second Wind far from the line: ' + pm(sw, 'shield', 'stand_fast', u);
     u.hp = nearHp(M, inst, u);
-    if (pm(sw, 'shield', 'mend', u) !== 1600) return 'Second Wind near the line: ' + pm(sw, 'shield', 'mend', u);
+    if (pm(sw, 'shield', 'stand_fast', u) !== 1600) return 'Second Wind near the line: ' + pm(sw, 'shield', 'stand_fast', u);
     u.hp = 200;
     const sh = { ...road('challenge', 'long_hold'), ...road('frost_slam', 'long_frost'), ...road('shelter', 'stone_wall') };
     if (pm(sh, 'shield', 'shelter', u) !== 2000 || pm(sh, 'shield', 'shelter', a) !== 700) return 'Stone Wall: ' + pm(sh, 'shield', 'shelter', u) + ' / ' + pm(sh, 'shield', 'shelter', a);

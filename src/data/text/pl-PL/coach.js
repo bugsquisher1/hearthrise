@@ -210,7 +210,7 @@ export const COACH = {
   cellar_end: 'Skończy się samo na Poziomie {end}. Potem załóż lepszy sprzęt w mieście i zrekrutuj drużynę.',
   add_skill_title: 'Dodaj do paska',
   add_skill_any: 'Kliknij puste miejsce i wybierz dla niego umiejętność.',
-  add_skill: 'Kliknij {slot}, jest puste. Dodaj tam: {skill}. Leczy bohatera za manę.',
+  add_skill: 'Kliknij {slot}, jest puste. Dodaj tam: {skill}. Kosztuje manę i pomaga bohaterowi przetrwać.',
   add_skill_in: 'Wybierz: {skill}. Zasada to HP poniżej {pct}%, możesz też dodać więcej warunków. Potem kliknij Zapisz.',
   recruit_town_title: 'Zrekrutuj drużynę',
   recruit_town: 'Otwórz okno Bohaterowie i rekrutuj {count} [bohatera|bohaterów|bohaterów]. Jeden trzyma potwory, jeden leczy, pozostali zadają obrażenia.',

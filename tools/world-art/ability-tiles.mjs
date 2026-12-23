@@ -14,13 +14,12 @@
 //
 // The shape of each emblem is data and its shading is a rule, as in longbow-icon.mjs; nothing is read from a
 // shipped file, so the output is fixed by this script (tests/pixel-icons.mjs rule `drawn`).
-//   MEND  one leaf, torn and sewn back up: Greater Mend's green and its white plus, but a single stitched leaf
-//         rather than a plant in leaf, so the humble spell reads as the humble spell.
 //   REND  three torn gashes and the drops they shed: Challenge's reds. Nothing else on the bar is a wound, and
 //         Cleave's hatchet is one tile away, so this one shows what the axes do, not the axes.
 //   WARD  a gold-rimmed heater shield with a leaf on it inside a pale bubble: a shield put on someone else, not
 //         Challenge's steel one held up, and not the Barrier's blue disc.
-//   (UNDERTOW's whirlpool left with the move, cut 2026-12-05: 23-spell-audit.md section 4.)
+//   (UNDERTOW's whirlpool left with the move, cut 2026-12-05: 23-spell-audit.md section 4; MEND's leaf with Mend, 2026-12-23: every weapon
+//   has its own recovery, weapon-ability-tiles.py.)
 //   FROST SLAM (2026-11-19) the tank's steel sabaton stamping down, ice bursting out from under it every way.
 //   SHELTER    (2026-11-19) the earth's dome over the party: the tank's great helm in front, a mage's hat and a healer's hood.
 //         These two draw their emblems from the world palette only (ON_WORLD_PALETTE; the writer refuses a stray colour).
@@ -93,36 +92,7 @@ function lens([ax, ay], [bx, by], width, fn) {
   return out;
 }
 
-const LEAF = { lit: '#a6e8da', hi: '#7dcf4c', mid: '#5fb83f', low: '#379638', deep: '#21802e', dark: '#0c552f', stem: '#0a452c' };
 const THREAD = '#fdfeff';
-
-function mend() {
-  const g = frame();
-  const A = [8, 25], B = [25, 7];
-  const len = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
-  /** The pixel `d` across the rib (positive = the lit, upper-left side) at `t` along it. */
-  const P = (t, d) => [Math.round(A[0] + (B[0] - A[0]) * t + d * uy), Math.round(A[1] + (B[1] - A[1]) * t - d * ux)];
-  const leaf = lens(A, B, (t) => 7.4 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.85)), 0.8), (t, d, w) => {
-    const e = Math.abs(d) / w;
-    if (d > 0) return e > 0.78 ? (t > 0.3 && t < 0.72 ? LEAF.lit : LEAF.hi) : e > 0.2 ? LEAF.hi : LEAF.mid;
-    return e > 0.78 ? LEAF.dark : e > 0.45 ? LEAF.deep : LEAF.low;
-  });
-  stamp(g, leaf);
-  // veins: dark steps off the rib on the lit half, light steps on the shaded half
-  for (const t of [0.24, 0.4, 0.56, 0.72]) {
-    for (const d of [1, 2, 3, 4]) { const [x, y] = P(t + d * 0.024, d); if (g[y][x] !== INK) g[y][x] = LEAF.mid; }
-    for (const d of [1, 2, 3]) { const [x, y] = P(t + d * 0.024, -d); if (g[y][x] !== INK) g[y][x] = LEAF.mid; }
-  }
-  // the torn rib: a dark seam, and white stitches across it
-  for (let t = 0.04; t < 0.95; t += 0.01) { const [x, y] = P(t, 0); if (g[y][x] !== INK) g[y][x] = LEAF.dark; }
-  for (const t of [0.3, 0.5, 0.7]) for (const d of [-1, 0, 1]) { const [x, y] = P(t, d); g[y][x] = THREAD; }
-  // the stem
-  stamp(g, [[7, 25, LEAF.deep], [6, 26, LEAF.deep], [5, 27, LEAF.dark], [6, 25, LEAF.dark], [5, 26, LEAF.dark]]);
-  // the plus, Greater Mend's: white on a dark halo
-  for (const [x, y] of [[9, 4], [8, 5], [9, 5], [10, 5], [7, 6], [8, 6], [9, 6], [10, 6], [11, 6], [8, 7], [9, 7], [10, 7], [9, 8]]) g[y][x] = LEAF.dark;
-  for (const [x, y] of [[9, 5], [8, 6], [9, 6], [10, 6], [9, 7]]) g[y][x] = THREAD;
-  return g;
-}
 
 const GASH = { core: '#fe0010', mid: '#d10011', low: '#87001c' };
 
@@ -410,7 +380,7 @@ function powerStrike() {
   return g;
 }
 
-export const DRAW = Object.freeze({ mend, rend, protective_ward: ward, frost_slam: frostSlam, shelter, stagger: quarryBlow, parry, gash, turning_cut: turningBlow, power_strike: powerStrike });
+export const DRAW = Object.freeze({ rend, protective_ward: ward, frost_slam: frostSlam, shelter, stagger: quarryBlow, parry, gash, turning_cut: turningBlow, power_strike: powerStrike });
 
 /** The tiles whose emblems are locked to the world palette (the four above them wear their sibling tiles' colours, as the header says). */
 const ON_WORLD_PALETTE = Object.freeze(['frost_slam', 'shelter', 'stagger', 'parry', 'gash', 'turning_cut', 'power_strike']);

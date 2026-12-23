@@ -201,7 +201,8 @@ const cases = {
     return null;
   },
   rows: (M) => {
-    const moves = Object.keys(M.AD.ABILITIES);
+    /* (a name written for a move answers to each weapon's own that took over from it: condition-metrics.js MOVE_IDS) */
+    const moves = [...new Set([...Object.keys(M.AD.ABILITIES), ...Object.values(M.AD.ABILITIES).map((r) => r.takes).filter(Boolean)])];
     const SAMPLE = ['cairn_belt', 'barrow_knights_blade', 'lurchers_collar', 'the_wood_book', 'brewers_apron'];
     /* BATCH 2 (15 "Batch 2": #1 to #23 less the sample and #8; #1 dropped, #19 and #20 wait on a cell where mana binds, #22 is batch 3's) */
     const BATCH_2 = ['ossuary_helm', 'grave_guards_mail', 'charred_sabre', 'pikemans_gauntlets', 'floodwater_hatchets', 'coal_runners_bow',
@@ -311,7 +312,7 @@ const cases = {
     const sc = sc2(M, 32);
     const want = Math.floor((u.maxHp * 60) / 1000);
     if (!(want > 0)) return 'CONTROL: the hero\'s 6% is ' + want;
-    blowAt(M, inst, sc, u, ms[0], 5, 'power_strike'); M.RX.drainReactions(inst, sc);
+    blowAt(M, inst, sc, u, ms[0], 5, 'stagger'); M.RX.drainReactions(inst, sc);
     if (u.shield) return 'another move\'s hit gave the Blade\'s shield: ' + u.shield;
     for (const m of ms.slice(1)) blowAt(M, inst, sc, u, m, 5, 'turning_cut');
     M.RX.drainReactions(inst, sc);
@@ -405,7 +406,9 @@ const cases = {
       const inst = fight(M, [k, o, a, b, far], { leader: 1, risk: null });
       if (worn) wear(M, k, 'ferry_pennies');
       const sc = sc2(M, 41);
-      M.HR.landHeal(k, k, 50, sc, false, M.AD.ABILITIES.mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
+      /* (the recovery ability that took over from Mend, a tank's Stand Fast: its cast, read at the Health it began at) */
+      k.mana = 500; k.maxMana = 500; inst.heroes = { 1: entry(M, ['stand_fast']) };
+      M.abilities.fire(inst, k, { row: M.AD.ABILITIES.stand_fast, target: k, lines: [] }, sc); M.RX.drainReactions(inst, sc); k.statuses = [];
       for (const m of [a, b, far]) m.swingLeftMs = 0;
       const blunted = [a, b, far].map((m) => stacksOf(m, 'blunted').length);
       M.movement.occupancy(inst);
@@ -656,17 +659,21 @@ const cases = {
     const inst = fight(M, [u, a, b, far]);
     wear(M, u, 'ferry_pennies');
     const sc = sc2(M, 56);
-    const mend = M.AD.ABILITIES.mend;
-    M.HR.landHeal(u, u, 100, sc, false, M.AD.ABILITIES.greater_mend, false, { inst, fx: null }); u.hp = 150; M.RX.drainReactions(inst, sc);
+    u.mana = 5000; u.maxMana = 5000; inst.heroes = { 1: entry(M, ['stand_fast']) };
+    const cast = (id) => { M.abilities.fire(inst, u, { row: M.AD.ABILITIES[id], target: u, lines: [] }, sc); M.RX.drainReactions(inst, sc); };
+    cast('greater_mend'); u.hp = 150;
     if (stacksOf(a, 'blunted').length) return 'another heal under the line Blunted';
-    /* begun at 15%, healed to 45%: the line is read as the Mend begins */
-    M.HR.landHeal(u, u, 300, sc, false, mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
+    /* begun at 44%, healed past the 45% line: the line is read as the cast begins */
+    u.hp = 440;
+    cast('stand_fast');
+    if (!(u.hp > 450)) return 'CONTROL: Stand Fast healed to ' + u.hp + ' of 1000, not past the line';
     const got = [a, b, far].map((m) => stacksOf(m, 'blunted').length);
-    if (got.join() !== '1,1,0') return 'a Mend begun at 15%: Blunted on the two beside and the far one ' + got + ' (want 1,1,0)';
+    if (got.join() !== '1,1,0') return 'a Stand Fast begun at 44%: Blunted on the two beside and the far one ' + got + ' (want 1,1,0)';
     if (M.SE.effectPm(a, 'dealtPm') !== -500) return 'Blunted cuts the next blow by ' + M.SE.effectPm(a, 'dealtPm') + ' permille, not 500';
     a.statuses = []; b.statuses = [];
-    M.HR.landHeal(u, u, 100, sc, false, mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
-    if (stacksOf(a, 'blunted').length) return 'a Mend begun at ' + (u.hp - 100) / 10 + '% (over the 45% line) Blunted';
+    u.hp = 460;
+    cast('stand_fast');
+    if (stacksOf(a, 'blunted').length) return 'a Stand Fast begun at 46% (over the 45% line) Blunted';
     return null;
   },
   /* ── BATCH 3 ── */
@@ -834,13 +841,13 @@ const cases = {
   },
   'heal-mana': (M) => {
     /* #27 Riverstone Earrings (reshaped, lane/designer-sig-batch4: 10% of the heal to the hero healed read 4.1 coin steps, its mana on the
-       tank, who never drinks): a Water rune heal gives the wearer 0.5% of its own max mana; Mend (no rune) none */
+       tank, who never drinks): a Water rune heal gives the wearer 0.5% of its own max mana; a heal with no rune (Stand Fast's row) none */
     const g = H(M, 1, 10, 3, 'healer', { mana: 0, maxMana: 2000 }), a = H(M, 2, 11, 3, 'mage', { hp: 100, maxHp: 1000, mana: 0, maxMana: 1000 });
     const inst = fight(M, [g, a]);
     wear(M, g, 'riverstone_earrings');
     const sc = sc2(M, 68);
-    M.HR.landHeal(g, a, 300, sc, false, M.AD.ABILITIES.mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
-    if (g.mana || a.mana) return 'a Mend gave mana';
+    M.HR.landHeal(g, a, 300, sc, false, M.AD.ABILITIES.stand_fast, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
+    if (g.mana || a.mana) return 'a heal with no rune gave mana';
     M.HR.landHeal(g, a, 250, sc, false, M.AD.ABILITIES.greater_mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
     if (g.mana !== 10 || a.mana) return 'a Greater Mend gave the wearer ' + g.mana + ' and the healed ' + a.mana + ' mana (want 0.5% of 2000, 10, and 0)';
     /* the piece the row used to carry, mana to the healed hero as a share of the heal (a planted row): 10% of 250 */
@@ -1898,7 +1905,7 @@ const mutants = [
   { name: 'a boundary adds the rows again', case: 'worn-signature', edits: [[SR, '.filter((r) => r.sig !== true)', '.filter(() => true)']] },
   { name: 'the Roads\' rows go with the Signature', case: 'worn-signature', edits: [[SR, '    const reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);', '    const reacts = signatureReacts(id);']] },
   { name: 'a line-less hp_below passes the check', case: 'rows', edits: [['src/data/talents.js', "  if (e.on === 'hp_below' && e.belowPm === undefined) out.push('hp_below names its line (belowPm)');\n", '']] },
-  { name: 'the line is read when the queue drains, not as the blow lands', case: 'low-health-shield', edits: [[RQ, ' && holdsNow(row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ', ' && holdsToo(inst, u, row, ctx)) (inst.reactQ']] },
+  { name: 'the line is read when the queue drains, not as the blow lands', case: 'low-health-shield', edits: [[RQ, ' && holdsNow(u, row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ', ' && holdsToo(inst, u, row, ctx)) (inst.reactQ']] },
   { name: 'the hero\'s own health is never queued', case: 'low-health-shield', edits: [[DM, "  if (target.alive) queueOn(inst, target, 'hp_below', { t: target });\n", '']] },
   { name: 'a death is the killer\'s only', case: 'pass-on-death', edits: [[DM, "for (const h of rs) queueOn(inst, h, 'death',", "for (const h of rs) if (h === source) queueOn(inst, h, 'death',"]] },
   { name: 'a Mark moves onto a marked monster', case: 'pass-on-death', edits: [[RX, '(o) => !(int(o.markUntil) > sc.atMs)', '() => true']] },
@@ -1911,7 +1918,7 @@ const mutants = [
   /* ── batch 2: each row's case, its mutant ── */
   { name: 'a Blunted swing is never spent', case: 'first-blow-half', edits: [[DM, '      spendOnce(u, sc);\n      continue;', '      continue;']] },
   { name: 'Blunted cuts nothing', case: 'first-blow-half', edits: [[STD, 'dealtPm: -500, once: true', 'dealtPm: -1, once: true']] },
-  { name: 'a cast queues no moment', case: 'cast-count-shield', edits: [[AB, "  if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed });\n", '']] },
+  { name: 'a cast queues no moment', case: 'cast-count-shield', edits: [[AB, "  if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed, was: tally.was });\n", '']] },
   { name: 'a shield ignores its cap', case: 'cast-count-shield', edits: [[RX, 'row.capPm ? Math.min(n, Math.floor((int(u.maxHp) * row.capPm) / 1000)) : n', 'n']] },
   { name: 'a cast counts one monster', case: 'cast-count-shield', edits: [[RX, 'const k = ctx.n === undefined ? 1 : int(ctx.n);', 'const k = 1;']] },
   { name: 'Grave Guard\'s Mail guards at its row\'s own strength', case: 'shell-break-guard', edits: [[SG, "status: 'guarded', pw: 3000, ms: 8000 }", "status: 'guarded', ms: 8000 }"]] },
@@ -1958,7 +1965,7 @@ const mutants = [
      reads the count again and brings its case and the count's mutant back with it: HANDOFFS 2026-11-28 designer-sig-batch4 item 4) */
   { name: 'the Candle saves every third', case: 'rune-save', edits: [[SG, "saves: { family: 'ice', every: 1, of: 'frost_lance' }", "saves: { family: 'ice', every: 3, of: 'frost_lance' }"]] },
   /* (lane/signatures-batch-5, `saves.of`: the Candle on Frost Lance alone) */
-  { name: 'a rune save reads every spell of its family', case: 'rune-save', edits: [[AB, ' || (s.saves.of && s.saves.of !== pick.row.id)) return null;', ') return null;']] },
+  { name: 'a rune save reads every spell of its family', case: 'rune-save', edits: [[AB, ' || (s.saves.of && !isMove(pick.row.id, s.saves.of))) return null;', ') return null;']] },
   /* (lane/signatures-batch-4: the Ring's heal is a planted row now; its own rule Blunts the breaker, below) */
   { name: 'a heal to the moment\'s hero lands on the wearer', case: 'shell-break-heal', edits: [[RX, "for (const t of row.to === 'party' ? partyOf(inst, u) : [ctx.t]) {", "for (const t of row.to === 'party' ? partyOf(inst, u) : [u]) {"]] },
   { name: 'a heal moment carries no amount', case: 'heal-mana', edits: [[HRL, 'was, dmg: landed });', 'was });']] },
@@ -2021,7 +2028,7 @@ const mutants = [
   /* (the Plate at the 8% that read 22.0 pace steps, over the band) */
   { name: 'the Plate at 8%', case: 'aura-guard', edits: [[SG, 'aura: { takenPm: -40, r: 2 }', 'aura: { takenPm: -80, r: 2 }']] },
   { name: 'an aura reaches past its r', case: 'aura-guard', edits: [[SA, 'w === unit || (Number.isInteger(a.r) && cheb(w, unit) <= a.r)', 'w === unit || Number.isInteger(a.r)']] },
-  { name: 'a blow reads no aura', case: 'aura-guard', edits: [[DM, "isHero(u) ? auraEffects(inst, u, 'takenPm') : null", 'null']] },
+  { name: 'a blow reads no aura', case: 'aura-guard', edits: [[DM, "effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'))", "effectPm(u, 'takenPm', null)"]] },
   { name: 'a standing effect is never folded into its key', case: 'aura-guard', edits: [[SE, '  for (const e of held) keys = foldStanding(keys, e);\n', '']] },
   { name: 'regen reads no aura', case: 'aura-regen', edits: [[AB, '  if (aura) pm = Math.floor((pm * (1000 + aura)) / 1000);\n', '']] },
   /* (the Rein at the 15% whose own half read 19.0 pace steps, over the band) */

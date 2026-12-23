@@ -809,7 +809,7 @@ One Signature for each of the five new grounds (the Tanyards, Lime Kilns, Sallow
 | 49 | Flesher's Strop (ranger, belt) | dragonhide_belt | Precision Shot hits again for 70%, half a second later | +10.7 (3.0, 12) |
 | 50 | Burnmaster's Tally (mage, necklace) | ember_necklace | Fireball on a Chilled monster hits again for 100%, and the party takes 10% less for 10 s (Guarded) | +6.2 (1.6, 24): **just under**, the best legal shape of 12 |
 | 51 | Sallow's Wreath (healer, helmet) | duskweave_helmet | Green Sickness heals every hero of the party 3.5% of max health | +11.1 (2.8, 12) |
-| 52 | Kobold Idol (sword, necklace) | cobalt_necklace | Flame Strike: the party deals 10% more for 4 s (Emboldened) | +7.5 (2.9, 24) |
+| 52 | Kobold Idol (sword, necklace) | cobalt_necklace | Flame Strike: the party deals 7% more for 4 s (Emboldened's 10%, held to 20 steps) | +7.5 (2.9, 24) |
 | 53 | Grave Lantern (tank, shield) | wolfram_shield | A pull shields the tank 10% of max health for each monster of the pack, at most 50% | +8.9 (2.1, 24) |
 
 **Shapes tried and dropped** (all in `sum.mjs --batch 6`):
@@ -1018,7 +1018,7 @@ Best for: Healer
 Note: Green Sickness is the only Poison rune spell that gives Sickness. The support's Lye spends one too, but it gives Weakened. Best with Single Dose. (Batch 3, 2026-11-27: -1.3 (3.4) pace steps on Muster. Dark.) (Batch 4 ruling, 2026-11-28, "Batch 3's under rows, ruled": cut and replaced. A Sickness that moves on a death pays as the pull thins. The new rule puts it on the threat to the weakest ally, batch 4's P6.)
 
 **29. Fledgling Claw** · Necklace · Drops from: Wyvern Roost, Wyvern Fledgling
-Rupture rune spells: Bleed on the target can stack to 6 instead of 5
+Rupture rune spells: 1 more Bleed stack
 Best for: Melee, axes
 Note: Rend spends a Rupture rune, and Gash will too (wave 3). The cap counts for both. (Batch 3, 2026-11-27: the wearer's own Bleeds land a sixth stack, any other source stops at five. The axe four on Muster played the identical hunt, 0.0 (0.0): its Bleed never stands at five stacks on one monster, so the rule has no moment. Re-read once Gash lays Bleed too. Dark.) (Batch 4 ruling, 2026-11-28, "Batch 3's under rows, ruled": kept, re-read with Gash in batch 5. A second Bleed stack on each Rend read 4.4.)
 
@@ -1073,7 +1073,7 @@ Best for: Healer
 Note: Lets a healer run low on purpose.
 
 **38. Drowned Signet** · Ring · Drops from: Captain Hask
-Target boss below 25% health: +15% damage for you and your party for 10s (once per boss)
+Hitting a target below 50% health increases your party's damage by 7% for 4 s
 Best for: Melee, Ranger
 Note: Hask hits harder below a quarter. This ends him first. (Batch 3, 2026-11-27: Emboldened at 1.5 times its row, on every hero of the party, once a boss. Captain Hask is Muster's boss, about 7 kills an hour for the reference four, so the boon runs about 70 s an hour: 2.6 (3.4) pace steps. Its cell is the Captain's own fight, which the harness does not play. Dark.) (Batch 4 ruling, 2026-11-28, "Batch 3's under rows, ruled": kept. A boss Signature is sized on its boss's own fight, rule D, once the harness plays it, batch 4's P8.)
 

@@ -421,7 +421,7 @@ async function pure(base) {
     const UP = await u('src/shell/upgrade-plan.js'), XP = await u('src/core/xp.js'), sk = (level) => ({ level, xp: XP.skillXpForLevel('melee', level) });
     const worn = { weapon: 'bramble_blade', body: 'steel_platebody' };
     /* (a bane lands 7% on an open ground, so a plain Steel Sword beats this one outright; the True cut trades damage for accuracy and is a choice) */
-    const tie = UP.upgradePlan({ bag: [{ id: 'steel_sword_true', qty: 2 }], equipment: worn, skills: { defense: sk(50), melee: sk(30), ranged: sk(1), magic: sk(1) }, level: 30 });
+    const tie = UP.upgradePlan({ bag: [{ id: 'steel_sword_true', qty: 2 }], equipment: worn, skills: { defense: sk(50), melee: sk(44), ranged: sk(1), magic: sk(1) }, level: 30 });
     if (tie.choices.map((c) => c.slot).join() !== 'weapon') out.push('PC-11b (CONTROL) the fixture leaves no weapon choice: ' + JSON.stringify(tie.choices));
     const marked = Object.keys(worn).map((s) => fake({ 'data-slot': s }));
     const paint = (upgrade) => { DL.patchDoll({ querySelectorAll: () => marked }, { cs: csOf({ pieces: { pieces: [] }, equipment: worn }), eq: worn, sc: {}, upgrade }, { glyphs: {} });

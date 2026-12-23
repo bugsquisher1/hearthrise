@@ -821,7 +821,7 @@ async function planRules(base) {
     const past = plan({ weapon: 'bramble_blade', shield: 'practice_shield' }, [['steel_sword', 3], ['mithril_sword', 40]], seasoned, 55);
     if (ops2(past) !== '{"weapon":"mithril_sword"}' || past.choices.length || UP.upgradeWords(past) !== 'Upgrade: Mithril Sword (+' + d('mithril_sword', 'bramble_blade', 'atkB') + ' Melee Accuracy)')
       fails.push('AW-21 a Level 55 hero in a Bramble Blade with Mithril Swords in the bag reads ' + ops2(past) + ' / ' + JSON.stringify(past.choices) + ' / ' + UP.upgradeWords(past));
-    const vines = plan({ weapon: 'bramble_blade', shield: 'practice_shield' }, [['steel_sword_true', 2]], sk(30), 30);
+    const vines = plan({ weapon: 'bramble_blade', shield: 'practice_shield' }, [['steel_sword_true', 2]], sk(44), 30);
     if (ops2(vines) !== '{}' || JSON.stringify(vines.choices) !== '[{"slot":"weapon","ids":["steel_sword_true"],"keeps":"bramble_blade","lost":[{"cls":"plant","pct":7}]}]')
       fails.push('AW-21 a real trade stopped asking: Level 30 (the Glade, Walking Vines) in a Bramble Blade with True Steel Swords reads ' + ops2(vines) + ' / ' + JSON.stringify(vines.choices));
     /* a bane lands 7% on an open ground (the scale's cap), so the plain Steel Sword, a tier up, wins even on the Vines (systems audit 2026-12-22) */

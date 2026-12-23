@@ -467,7 +467,7 @@ const cases = {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), D = (await import(pathToFileURL(join(M.root, 'src/data/danger.js')).href + V)).DANGER_GROUNDS, HOME_MIN = 5, low = [];
     for (const id of ['pyre_tender', 'kiln_watch', 'behind_the_bar', 'empty_wagon', 'candle_stub', 'drowned_oath', 'hangmans_knot', 'short_drop', 'damped_down',
-      'bolting_team', 'lookouts_promise', 'bog_footing', 'stand_between', 'keepers_carry', 'banded_oath', 'liquor_soak', 'den_watch', 'covering_shot', 'barred_door', 'ash_walker', 'floodmark', 'tarred_through']) {
+      'bolting_team', 'lookouts_promise', 'bog_footing', 'stand_between', 'keepers_carry', 'banded_oath', 'liquor_soak', 'den_watch', 'covering_shot', 'barred_door', 'ash_walker', 'floodmark', 'tarred_through', 'rams_head', 'soft_scale']) {
       const t = M.GS.TRAITS[id], home = id === 'keepers_carry' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
       P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true,

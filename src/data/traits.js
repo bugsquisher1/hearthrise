@@ -91,9 +91,8 @@ export const TRAITS = Object.freeze({
       lamplighters_wand: 2, chandlers_wand: 2, sextons_wand: 3, kindling_wand: 3 }) }),
   soft_scale: T({ n: 2, name: 'Soft Scale', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'mosslight_glade', seat: 'ranger',
     when: W('target_weak', 'eq', true), tip: '+{pct}% damage vs targets weak to your attack' }),
-  /* (2026-12-23, counted over 960 test hunts) the mage's: only an element is resisted, so it never once held on a melee weapon. It is a
-     melee Trait again on the day a monster can resist a weapon type */
-  rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'coppercap_warrens', seat: 'mage',
+  /* (a monster resists a weapon type since 2026-12-23, src/core/combat.js weaknessInfo, so the melee hero's sword meets this in its own Warrens) */
+  rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'coppercap_warrens', seat: 'melee_dps',
     when: W('target_resists', 'eq', true), tip: '+{pct}% damage vs targets that resist your attack' }),
   worrier: T({ n: 4, name: 'Worrier', slot: 'weapon', raises: 'offense', key: 'bleed', source: 'pyre_field', seat: 'melee_dps',
     when: on('bleed'), tip: '+{pct}% damage vs bleeding targets',

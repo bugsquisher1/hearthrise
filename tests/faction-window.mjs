@@ -422,7 +422,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
   ['the tab shows with the switch off', 'src/shell/windows/character/index.js', "  prop(root.querySelector('.hw-tab[data-tab=\"faction\"]'), 'hidden', !fx);", "  prop(root.querySelector('.hw-tab[data-tab=\"faction\"]'), 'hidden', false);"],
-  ['the prompt never opens by itself', 'src/shell/windows/faction-join.js', '    if (!joinDue(cs) || ctx.wm.isOpen(\'faction-join\')) return;', '    if (true) return;'],
+  ['the prompt never opens by itself', 'src/shell/windows/faction-join.js', '    if (open || !joinDue(ctx)) return;', '    if (true) return;'],
   ['Not now is not kept', 'src/shell/windows/faction-join.js', '    if (!f0 || !f0.side) dismiss(cs);', '    if (!f0 || !f0.side) DISMISSED.add(cs);'],
   ['the sides come in the jsonb key order', 'src/session/faction-sections.js', '  const sides = [...new Set([...pieces.map((p) => p.side), ...Object.keys(standing)])];', '  const sides = Object.keys(standing);'],
   ['one side gets the gold plate', 'src/shell/windows/faction-join.js', "      + '<button type=\"button\" class=\"hh-tool\" data-hs-act=\"fx-join\"", "      + '<button type=\"button\" class=\"hh-tool' + (s === 'first_flame' ? ' is-primary' : '') + '\" data-hs-act=\"fx-join\""],

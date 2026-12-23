@@ -97,7 +97,7 @@ const LOOK = (id) => {
 const fill = async (page, id, name, value) => page.fill(w(id) + name, value);
 const VIEWS = [
   ['account', {}, [['form', (r) => r.act('del-open')], ['ready', async (r) => { await fill(r.page, 'account', '[name="ac-word"]', 'DELETE'); await fill(r.page, 'account', '[name="ac-password"]', 'pw'); }]]],
-  ['hud', {}, [['ask', (r) => r.act('hud-ask')]]],
+  ['hud', {}, [['ask', async (r) => { await r.page.click(w('hud') + '.sm-hl-row[data-wid="online"] .sm-mark'); await r.act('hud-ask'); }]]],
   ['report-player', {}, [['reason', (r) => r.page.click(w('report-player') + '.sm-rp-reasons label')]]],
   ['plan-share', {}, [['wrong', async (r) => { await fill(r.page, 'plan-share', '.sm-ps-paste', CODE.slice(0, -4) + '0000'); await r.act('ps-read'); }], ['plan', async (r) => { await fill(r.page, 'plan-share', '.sm-ps-paste', CODE); await r.act('ps-read'); }]]],
   ['credits', {}, []],
@@ -126,6 +126,9 @@ async function accountRules(open, shot, fails) {
     hr_account_keep: (b, srv) => { srv.leaving = false; return { ok: true }; } } }), { page, srv } = r;
   if (r.ok) {
     const off = () => page.$eval(ACC + '[data-hs-act="delete"]', (b) => b.disabled), said = (k) => page.$eval(ACC + '[data-said="' + k + '"]', (e) => e.textContent);
+    /* opened from Settings the band also holds that window's name: the plate shows one title (hunting review 2026-12-23, H80: two lay on each other) */
+    const plate = await page.$eval(ACC.trim() + ' .hs-win-title', (e) => { const c = e.querySelector('.hs-win-crumb'), was = [c.textContent, c.hidden]; c.textContent = 'Settings › '; c.hidden = false; const s = e.innerText.replace(/\s+/g, ' ').trim(); [c.textContent, c.hidden] = was; return s; });
+    if (!/^account$/i.test(plate)) fails.push('SM-2 the title plate reads ' + JSON.stringify(plate));
     if (!/Account Data Download My Data .*Daily Limit ?3 .*Delete Account This Account and All Heroes Deleted after 7 days/i.test(await r.words())) fails.push('SM-2 Account reads ' + JSON.stringify(await r.words()));
     const file = page.waitForEvent('download', { timeout: 8000 }).catch(() => null);
     await r.act('export');
@@ -200,6 +203,8 @@ async function hudRules(open, shot, fails) {
   if (r.ok) {
     const shown = () => page.evaluate((q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, panel), said = () => r.words('.sm-said');
     if (!/No changes/i.test(await said()) || !(await shown())) fails.push('SM-4 a layout nobody touched says ' + JSON.stringify(await said()));
+    if (!(await page.$(HUD + '[data-hs-act="hud-ask"]:disabled'))) fails.push('SM-4 Reset Layout is lit with nothing to reset');
+    if ((await page.$eval(row('launchers') + '.sm-mark > span', (e) => getComputedStyle(e).color)) === (await page.$eval(row('online') + '.sm-mark > span', (e) => getComputedStyle(e).color))) fails.push('SM-4 the row that cannot be switched off looks like one that can');
     if (!(await page.$(row('launchers') + 'input[type="checkbox"]:disabled'))) fails.push('SM-4 the menu can be hidden');
     await page.hover(row('online') + '.sm-mark');
     await page.waitForTimeout(150);
@@ -326,6 +331,8 @@ const MUTANTS = [
   ['SM-1 a small screen keeps the large rows', 'src/styles/iron-small.css', '.sm .ik-row { line-height: 1.34; }', '.sm .ik-row { line-height: 1.8; }'],
   ['SM-2 Delete lights with no password', DIR + 'account.js', 'wordTyped(word.value) && !!pass.value', 'wordTyped(word.value)'],
   ['SM-2 Cancel keeps what was typed', DIR + 'account.js', "for (const f of root.querySelectorAll('input')) f.value = '';", ''],
+  ['SM-2 Account stands under Settings\' name', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-crumb { display: none; }', ''],
+  ['SM-4 Reset Layout is lit with nothing to reset', DIR + 'layout.js', 'off: !changed && !windowMoved(ctx)', 'off: false'],
   ['SM-3 Keep Account sends without waiting', 'src/app/iron/leaving.js', "if (r.code === 'purge_started') {", "if (r.code === 'never') {"],
   ['SM-3 a week just asked for reads as six days', 'src/app/iron/leaving.js', 'Math.round(ms / DAY)', 'Math.floor(ms / DAY)'],
   ['SM-3 the way back forgets the date', 'src/app/iron/leaving.js', "IK.row(t('annex.lv_date'), localDay(at))", "''"],

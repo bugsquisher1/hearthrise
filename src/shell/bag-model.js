@@ -42,7 +42,7 @@ import { imbuePartUses } from '../data/imbue-rules.js';
 import { RETIRED_DROPS } from '../data/retired-drops.js';
 import { TRAITS } from '../data/danger.js';
 import { carryPartsOfGround } from '../data/carry-parts.js';
-import { jobRecipes } from '../core/trades.js';
+import { jobRecipes } from '../core/trades.js'; import { BENCH_GOODS } from '../data/bench-goods.js';
 import { BAG_SEEN_MAX } from '../session/residue.js';
 import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
@@ -106,10 +106,10 @@ const KIT = new Set([...Object.keys(START_INVENTORY), ...Object.values(START_EQU
 /** Is this in the starting kit? */
 export const isStartKit = (id) => KIT.has(id);
 
-let HOME_SPENDS = null;
 /* Every item some House price names, built once: the deeds and rooms a player can reach (no held offer, no rung of a held
    room: homestead-tiers.js), and the storage chests. */
 const heldRoomRung = (o) => (o.grant || []).some((g) => g && HELD_HOME_ROOMS.some((r) => g.id === 'room:' + r));
+let HOME_SPENDS = null;
 function homeSpends() {
   if (HOME_SPENDS) return HOME_SPENDS;
   HOME_SPENDS = new Set();
@@ -127,9 +127,8 @@ export const temperSpends = (id) => TEMPER_SPENDS.has(id);
 /* the parts an imbuement row names (src/data/imbue-rules.js), read once */
 let PARTS = null;
 /**
- * Is this item kept for a use the game plans but has not built? An imbuement's part: a body's part that an imbuement row names
- * (src/data/imbue-rules.js) is a Material and never bulk-sold, while the Artificing bench that makes it is dark. A part no row names is
- * Junk and sells (lane/tp-im-steps, 2026-11-26: the old field promised every part an imbuement). From the rows, so a new row files its part.
+ * Is this item kept for a use the game plans but has not built? A body's part that an imbuement row names (src/data/imbue-rules.js) is a
+ * Material and never bulk-sold while the Artificing bench is dark; a part no row names is Junk and sells. From the rows, so a new row files its part.
  */
 export const plannedUse = (id) => (PARTS || (PARTS = imbuePartUses())).has(id);
 let CARRY_PARTS = null;
@@ -143,8 +142,9 @@ function carryParts() {
 }
 /** Is this item one Carry over spends? */
 export const carrySpends = (id) => carryParts().has(id);
-/** Does any recipe, House price, Temper rank or Carry over spend this item? From the rows, so a new recipe or rung needs no list. */
-export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id);
+export const benchSpends = (id) => BENCH_GOODS.includes(id);   // does a workstation tier take this item?
+/** Does any recipe, House price, Temper rank, Carry over or workstation tier spend this item? From the rows, so a new recipe or rung needs no list. */
+export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id) || benchSpends(id);
 
 /* Is it a Rare: src/core/rare-items.js, re-exported so every reader keeps one door. */
 export { isRareRow, isRareItem };

@@ -25,6 +25,7 @@ import { DRINK_ITEMS } from '../../../data/drinks.js';
 import { workCategoryOf } from '../../../data/work-categories.js';
 import { tradeJobsOf, workDayOf, workDayLeftAt, openJobOf } from '../../../session/trade-sections.js';
 import { serverNowOf, huntOf } from '../../../session/hunt-sections.js';
+import { trainingOf } from '../../../data/training.js';
 import { jobListOf, askJobQuotes } from '../../../session/job-quotes.js';
 import { goldOf, heldOf, nameOf, shopOf } from '../../../session/item-sections.js';
 import { leaveAsks } from '../../armed-ask.js';
@@ -111,8 +112,8 @@ function patchCrew(root, ctx, view, picked) {
     }
     const h = x.h, job = openJobOf(h), hunt = huntOf(h), left = job && !job.due ? Math.max(0, job.endsAt - now) : null;
     text(b.querySelector('.wk-cw-name'), nameOf(h) || '');
-    text(b.querySelector('.wk-cw-left'), left !== null ? span(left) : '');
-    const words = job ? (job.due ? t('bench.crew_done') : goodsName(job.face, job.name)) : hunt && !hunt.ended ? t('bench.crew_hunting') : t('bench.crew_free');
+    text(b.querySelector('.wk-cw-left'), left !== null ? span(Math.ceil(left / 60000) * 60000) : '');   // rounded up: the last minute reads 1m
+    const words = job ? (job.due ? t('bench.crew_done') : goodsName(job.face, job.name)) : hunt && !hunt.ended ? t(trainingOf(hunt.huntId) ? 'bench.crew_training' : 'bench.crew_hunting') : t('bench.crew_free');
     const jw = b.querySelector('.wk-cw-job');
     text(jw, words);
     cls(jw, 'is-free', !job && !(hunt && !hunt.ended));
@@ -189,9 +190,11 @@ function patchBench(root, ctx, st, view, trade) {
     const n = b.tier < b.top ? b.tier + 1 : null, nx = b.next && b.next.tier === n ? b.next : null, lv = st.jobs && st.jobs.trades[trade];
     const opens = nx ? nx.opens : n ? 1 + (n - 1) * WORK_BENCHES.levelSpan : null, can = !!nx && nx.open && !!b.lit;
     markup(box.querySelector('.wk-bn-next'), !n ? esc(t('bench.tier_top'))
-      : esc(t('bench.tier_next', { tier: whole(n), name: t('bench.tier_' + n) })) + ' '
-        + (lv && lv.level >= opens ? '' : esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) })) + ' ')
-        + (nx ? '<em>' + esc(gold(nx.price)) + '</em> ' : '')
+      /* two lines, never one run of words (town review: "Sturdy Smithing 21 150,000 gp"): the tier, then the Level it needs and its price */
+      : '<span class="wk-bn-t">' + esc(t('bench.tier_next', { tier: whole(n), name: t('bench.tier_' + n) })) + '</span><span class="wk-bn-req">'
+        + (lv && lv.level >= opens ? (nx ? '<em>' + esc(gold(nx.price)) + '</em>' : '')
+          : nx ? esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) })) + ' · <em>' + esc(gold(nx.price)) + '</em>' : esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) })))
+        + '</span> '
         + IK.btn(t('bench.upgrade'), { act: 'wtier', link: true, cls: 'wk-link', off: !can, attrs: can ? { 'data-trade': trade, 'data-tier': n, 'data-price': nx.price } : { 'data-off-why': b.lit ? t('bench.tier_needs_why', { trade: TRADES[trade].name, level: whole(opens) }) : t('bench.stations_dark') } }));
   } else {
     text(box.querySelector('.wk-bn-name'), t('bench.place_' + trade));

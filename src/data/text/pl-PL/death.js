@@ -5,6 +5,7 @@ export const DEATH = {
   title_by: '{name} ginie {ground:w}, a zabójcą jest {monster}',
   slain_by: '{name} ginie {ground:w}. Zabójca: {monster}',
   killed: 'Śmierć zadał: {monster}',
+  slain_short: 'Zabójca: {monster}',
   lost: 'Tracisz {xp}.',
   lost_none: 'Nie tracisz XP.',
   xp_level: '{xp} XP Poziomu',

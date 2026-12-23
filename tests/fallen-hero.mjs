@@ -168,7 +168,13 @@ const RULES = {
     const got = [m('died', 'Piet'), m('died', 'Wren'), m('left', 'Piet')].map((x) => M.F.seatKiller(w.account, w.alma, x));
     if (got.join() !== 'sump_slime,,') return 'the seats name ' + JSON.stringify(got);
     const words = M.PP.stateWords({ ended: { why: 'died', hunt: SEWER }, killer: got[0] });
-    return words === 'Killed by Sump Slime' || 'the seat reads ' + words;
+    if (words !== 'Killed by Sump Slime') return 'the seat reads ' + words;
+    const keep = globalThis.document;
+    globalThis.document = { documentElement: { getAttribute: (k) => (k === 'data-ui' ? 'iron' : null) } };
+    try { const iron = M.PP.stateWords({ ended: { why: 'died', hunt: SEWER }, killer: got[0] }); if (iron !== 'Slain by Sump Slime') return 'under the new UI the seat reads ' + iron; } finally { globalThis.document = keep; }
+    /* the new UI's card says one word for it, whoever did it; a climb's fall is no death (H144) */
+    const fell = [{ ended: { why: 'died', hunt: SEWER }, killer: got[0] }, m('died', 'Wren'), m('left', 'Piet'), { ended: { why: 'died', hunt: 'the_burning_tower' } }, {}].map((x) => +M.PP.fellSeat(x));
+    return fell.join('') === '11000' || 'slain seats are ' + fell.join('');
   },
 };
 
@@ -187,6 +193,8 @@ const MUTANTS = [
   ['FH-RISK', 'src/shell/go-ask.js', 'risk = how.risk || riskOn(cs, hunt)', 'risk = riskOn(cs, hunt)'],
   ['FH-ALERT', 'src/shell/alerts.js', 'own: true, log, ...deathLine', 'own: true, ...deathLine'],
   ['FH-SEAT', 'src/shell/fallen.js', "m.ended.why !== 'died'", 'false'],
+  ['FH-SEAT', 'src/shell/widgets/party-panel.js', "!!m.killer || (!!m.ended && m.ended.why === 'died'", "!!m.killer || (!!m.ended && m.ended.why === 'left'"],
+  ['FH-SEAT', 'src/shell/widgets/bits.js', "'death.slain_short' : key", 'key : key'],
 ];
 
 async function run(M, only) {

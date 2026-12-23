@@ -32,7 +32,7 @@ import { packFor } from './hunt-list.js';
 import { lowItems } from './low-supply.js';
 import { goAskOf, leadPlays } from './go-ask.js';
 import { pressJobBlock } from './job-words.js';
-import { monsterName, itemName } from './widgets/bits.js';
+import { monsterName, itemName, slainBy } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 
@@ -49,7 +49,7 @@ const byWord = () => (typeof document !== 'undefined' && uiIron(document) ? 'dea
 export const diedWords = (name, hunt, monster) => (!hunt ? t('death.title', { name }) : monster ? t(byWord(), { name, ground: huntName(hunt), monster: monsterName(monster) })
   : t('death.title_in', { name, ground: huntName(hunt) }));
 
-const killedWords = (row) => (row.monster ? t('death.killed', { monster: monsterName(row.monster) }) : '');
+const killedWords = (row) => (row.monster ? slainBy(row.monster, 'death.killed') : '');
 /** The bar's own food the hero is out of, or ''. */
 const outWords = (cs) => { const out = lowItems(cs, { manaMax: 0 })[0]; return out ? t('death.out_of', { item: itemName(out.item) }) : ''; };
 

@@ -2000,10 +2000,10 @@ async function pureRules(M, base) {
      Bold under another player's lead, the member's own screen says so, with the Blessings press while it holds none (Shop on Services for the hero on
      screen); a Risk that falls back, an own leader and the leader itself read nothing. */
   await t('AL-BOLD', async () => {
-    const read = async ({ from = 'bold', held = false, people = null, seat = 1 } = {}) => {
+    const read = async ({ from = 'bold', risk = from, held = false, people = null, seat = 1 } = {}) => {
       const srv = fakeServer();
       const e = srv.env[0];
-      Object.assign(e, { name: 'Annika', danger: { risk: from, held: {}, playing: { hunt: e.hunt.hunt_id, from, risk: from, start: 0, step: 3 } },
+      Object.assign(e, { name: 'Annika', danger: { risk: from, held: {}, playing: { hunt: e.hunt.hunt_id, from, risk, start: 0, step: 3 } },
         blessings: { tiers: [{ tier: 1, price: 0, permille: 100, held }], permille: held ? 100 : 0, free_until: 30 } });
       e.party.self_seat = seat;
       e.party.members = [Object.assign({}, e.party.members[0], { name: 'Bramwell' }), Object.assign({}, e.party.members[1], { name: 'Annika' })];
@@ -2016,7 +2016,7 @@ async function pureRules(M, base) {
     if (!bare || bare.text !== 'Bramwell picked Bold, so Annika can die here and has no Blessing.' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
     const blessed = await read({ held: true });
     if (!blessed || blessed.text !== 'Bramwell picked Bold, so Annika can die here.' || blessed.action !== 'party') return 'a blessed member reads ' + JSON.stringify(blessed);
-    for (const [why, o] of [['on Steady', { from: 'steady' }], ['as the leader', { seat: 0 }],
+    for (const [why, o] of [['on Steady', { from: 'steady' }], ['once a death took the party to Steady (H145)', { risk: 'steady' }], ['as the leader', { seat: 0 }],
       ['under an own leader', { people: [{ seat: 0, user: '33333333-0000-4000-8000-000000000001', slot: 1, name: 'Bramwell' }, { seat: 1, user: '33333333-0000-4000-8000-000000000001', slot: 0, name: 'Annika' }] }]]) {
       const got = await read(o);
       if (got) return why + ' a member reads ' + JSON.stringify(got.text);
@@ -3264,6 +3264,7 @@ const PURE_MUTANTS = [
   ['an Invite from a hunt sends the plain invite (UI-FRIEND-HOME)', 'src/session/party-home.js', '  if (!out(cs)) {\n    if (!byId)', '  if (true) {\n    if (!byId)'],
   ['an Invite from a hunt by account id sends a name (UI-FRIEND-HOME)', 'src/session/party-intents.js', 'p_target: byId ? String(target.id) : null,', 'p_target: null,'],
   ['the stepped-out line opens the hero\'s own Hunts, not its leader\'s (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', 'Number.isInteger(lead.slot) ? lead.slot : cs.slot;', 'Number.isInteger(lead.slot) ? cs.slot : cs.slot;'],
+  ['a friend\'s Bold pick warns on after a death took the party to Steady (AL-BOLD, H145)', 'src/shell/party-end-lines.js', 'RISKS[play.risk].breakOff !== false', 'RISKS[play.from].breakOff !== false'],
   ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
   ['the stepped-out line names one hero (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "  return { names: andWords(heroes.map(who)), party: p ? p.id : undefined", "  return { names: who(cs), party: p ? p.id : undefined"],
   ['a full party says nothing before the invite (UI-FULL)', 'src/shell/windows/party.js', "  if (!room.full) return '';\n", "  return '';\n"],

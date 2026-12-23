@@ -33,6 +33,9 @@ import { dieWords } from '../hunt-list.js';
 import { refusalWords, runIntent } from '../intent-words.js';
 import { FACE, ownHeroOf, paintBust } from './iron-party.js';
 
+/** What a slain hero's card says, its own hero's here and a party seat's (party-panel.js). */
+export const slainWord = () => t('ironhud.slain');
+
 export const fallenHtml = () => '<p class="hp-your" hidden>' + t('ironhud.your_heroes') + '</p><ul class="hp-fallen is-cards" hidden></ul>';
 
 const cardHtml = () => '<li class="hp-m hp-fell is-card ik ik-panel" data-hs-act="hero">'
@@ -63,7 +66,7 @@ export function patchFallenCards(ul, list, v) {
     text(li.querySelector('.hp-name'), x.name);
     /* one that went off to hunt or train by itself is there now, no longer the slain one */
     const h = huntOf(x.cs);
-    text(li.querySelector('.hp-state'), h && !h.ended ? '' : t('ironhud.slain'));
+    text(li.querySelector('.hp-state'), h && !h.ended ? '' : slainWord());
     attr(li.querySelector('.hp-line'), 'title', [x.how, x.why].filter(Boolean).join('\n') || null);
     text(li.querySelector('.hp-fell-now'), whereNow(x.cs));
     text(li.querySelector('.hp-fell-full'), x.back ? '' : refusalWords('party_full'));

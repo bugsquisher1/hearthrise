@@ -346,7 +346,9 @@
 :root[data-ui="iron"] .ht-bar.is-iron .ht-fee { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .ht-tools { display: flex; align-items: center; }
 :root[data-ui="iron"] .ht-tools > [data-hs-act="details"][aria-pressed="true"] { display: none; }
+:root[data-ui="iron"] .ht-tools > .is-leave::after { content: '?'; visibility: hidden; }
 :root[data-ui="iron"] .ht-tools > .is-leave[data-sure] { color: var(--k-ember-3); }
+:root[data-ui="iron"] .ht-tools > .is-leave[data-sure]::after { visibility: visible; }
 :root[data-ui="iron"] .ht-bar.is-iron .ht-leaving { font: 700 var(--t-micro)/1.2 var(--f-ui); color: var(--k-ember-3); }
 :root[data-ui="iron"] .ht-bar.is-iron > .hh-intent-msg { margin-top: 4px; padding: 3px 10px; background: var(--k-body); box-shadow: inset 4px 0 0 var(--k-ember-2); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .ht-bar.is-iron > .hh-intent-msg:empty { display: none; }

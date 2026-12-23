@@ -22,7 +22,7 @@ const carries = (kind, item) => ((MONSTERS[kind] || {}).drops || []).some((d) =>
 
 export function createLootFall() {
   let hunt = null, counts = null, waiting = [];   // waiting: { item, at }, the oldest first
-  let bodies = 0, pace = LOOT_FALL.most, due = 0, gold = null, pays = true;   // the bodies since the last save, what one shows until the next, what is owed the next one
+  let bodies = 0, pace = /** @type {number} */ (LOOT_FALL.most), due = 0, gold = null, pays = true;   // the bodies since the last save, what one shows until the next, what is owed the next one
   return {
     /** The loot as the server counts it now ({ item: n }) in session `id`, and its `coins`; `watched`: the screen was drawing this hunt until now. */
     see(id, loot, now, watched, coins = null) {

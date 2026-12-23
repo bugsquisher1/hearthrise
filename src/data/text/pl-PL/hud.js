@@ -181,7 +181,6 @@ export const HUD = {
   ir_left: 'Wystarczy na około {time}',
   ir_next: 'Następny poziom: {time}',
   ir_duration: 'Czas trwania sesji',
-  ir_leave_ask: 'Opuścić polowanie?',
   ir_runs_out: 'Gdy skończy się wigor lub zapasy',
   ir_runs_out_by: 'Gdy skończy się wigor lub zapasy (ustawia {name})',
   ir_remove_ask: 'Usunąć?',

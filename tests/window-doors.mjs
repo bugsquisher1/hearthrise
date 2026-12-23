@@ -760,7 +760,7 @@ export async function checks(overrides, shots, opts = {}) {
 }
 
 const MUTANTS = [
-  ['WD-MARKET the door takes the tab its window was opened on', 'src/shell/window-door.js', '      door.load(() => ctx.refresh(id));', '      ctx.wm.takeTab(id); door.load(() => ctx.refresh(id));'],
+  ['WD-MARKET the door takes the tab its window was opened on', 'src/shell/window-door.js', '      load(ctx.refresh);', '      ctx.wm.takeTab(id); load(ctx.refresh);'],
   ['WD-MARKET the bag\'s stack is dropped on the way in', 'src/shell/windows/market/state.js', "  if (stack && want === 'sell') sellStack(sc, stack.id, stack.source);\n", ''],
   ['WD-MARKET the window is wrapped', 'src/shell/window-door.js', 'if (waits) el.innerHTML = win()(ctx);', "if (waits) el.innerHTML = '<div>' + win()(ctx) + '</div>';"],
   ['WD-MARKET a lost child is never asked for again', 'src/utils/late-import.js', '(m) => bring(new URL(m[2], url).href, seen)', '() => null'],
@@ -776,7 +776,7 @@ const MUTANTS = [
   ['WD-HAVORA Havora\'s door fetches a file that is not there', 'src/shell/windows/havora-door.js', "new URL('./havora/index.js'", "new URL('./havora/window.js'"],
   ['WD-HOUSE the House loads with the town', 'src/shell/renderers.js', "import { renderHouse } from './windows/house-door.js';", "import { renderHouse } from './windows/house.js';"],
   ['WD-HOUSE the House holds its asks under another window\'s name', 'src/shell/windows/house.js', "holdAsks('house', {", "holdAsks('home', {"],
-  ['WD-HOUSE a window shut while it loads comes back', 'src/shell/window-door.js', '      door.load(() => ctx.refresh(id));', '      door.load(() => ctx.wm.open(id));'],
+  ['WD-HOUSE a window shut while it loads comes back', 'src/shell/window-door.js', '      load(ctx.refresh);', '      load((w) => ctx.wm.open(w));'],
   ['WD-SETTINGS the Effects door\'s page is forgotten', 'src/shell/windows/settings.js', 'if (want && SETTING_CATEGORIES.some((c) => c.id === want))', 'if (false)'],
   ['WD-SETTINGS Settings\' door fetches a file that is not there', 'src/shell/windows/settings-door.js', "new URL('./settings.js'", "new URL('./setting.js'"],
   ['WD-REPORT its door fetches a file that is not there', 'src/shell/windows/report-door.js', "new URL('./report.js'", "new URL('./reports.js'"],

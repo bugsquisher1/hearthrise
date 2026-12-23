@@ -1398,6 +1398,11 @@
         "bytes": 4222267,
         "on": "2026-12-23",
         "why": "every answer names the copies of the engine a page may ask (HR_PAGE_DOORS, cors.js THE PAGE DOORS), so pages stop sharing one worker's queue; no new module"
+      },
+      {
+        "bytes": 4222412,
+        "on": "2026-12-23",
+        "why": "the early ground Levels merged onto set/v0.3.39: ground-pay.js rows for the Sewer, Thicket and Wickstead measured again at their new Levels, more knots than the old rows (+145 bytes over the set)"
       }
     ]
   }

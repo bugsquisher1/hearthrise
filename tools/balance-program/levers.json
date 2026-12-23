@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 923,
-  "typed": 39999,
+  "typed": 39177,
   "files": 368,
   "lever": 342,
   "notLever": 581,
@@ -18006,7 +18006,7 @@
      "tests/needs-you.mjs",
      "tests/new-ground.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {

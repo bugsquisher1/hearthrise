@@ -373,10 +373,12 @@ async function checks(overrides, shots, opts) {
         if (at.cut.length) say('a value is cut: ' + at.cut.join(' | '));
         /* T146: Buy Job Time whole inside the window, and the XP row's Level whole */
         const foot = await page.evaluate((w) => { const root = document.querySelector(w + '.wk'), win = root.getBoundingClientRect(), b = root.querySelector('.wk-buytime'), x = root.querySelector('.wk-facts [data-f="xp"] > b');
-          /* the review's clocks beside this account's name of twenty letters (Pozostały czas pracy: 13 h 57 min, Odnowienie za 13 h 13 min) */
-          root.querySelector('.wk-dayw > b').textContent = '13 h 57 min'; root.querySelector('.wk-resets > b').textContent = '13 h 13 min';
+          /* the review's name and longest clocks (Pozostały czas pracy: Ada Thorn 13 h 57 min, Odnowienie za 13 h 13 min); the name of twenty letters is read below, with its own */
+          const dayw = root.querySelector('.wk-dayw'), resets = root.querySelector('.wk-resets'), was = [dayw.innerHTML, resets.innerHTML];
+          dayw.firstChild.nodeValue = dayw.firstChild.nodeValue.replace('Bartholomew Ashgrove', 'Ada Thorn'); dayw.querySelector('b').textContent = '13 h 57 min'; resets.querySelector('b').textContent = '13 h 13 min';
           const r = b.getBoundingClientRect(), goes = root.querySelector('.wk-goes').getBoundingClientRect(), lh = parseFloat(getComputedStyle(root.querySelector('.wk-goes')).lineHeight) || 16;
-          return { out: r.right > win.right + 1 || b.scrollWidth > b.clientWidth + 1, xp: !!x && x.scrollWidth > x.clientWidth + 1, goes: Math.round(goes.height / lh) }; }, W);
+          const out = { out: r.right > win.right + 1 || b.scrollWidth > b.clientWidth + 1, xp: !!x && x.scrollWidth > x.clientWidth + 1, goes: Math.round(goes.height / lh) };
+          dayw.innerHTML = was[0]; resets.innerHTML = was[1]; return out; }, W);
         if (foot.out) say('Buy Job Time runs past the window');
         if (foot.xp) say('the Level under XP is cut');
         if (foot.goes > 2) say('where goods go takes ' + foot.goes + ' lines in the foot');

@@ -167,7 +167,8 @@ const LEFT_MS = 60000;
     say `cs`'s end? Its own does, and its party's: 'same' where both ended at one instant, 'soon' where the seats come home together (the server's
     `leave_together`; a boss room ends for all) and that hero's record has not come yet; '' else. The line is then the System tab's alone (alerts.js
     `log`); a hero's own end at the same instant is said by the card and by no line. `iron` (?ui=iron): so is the party's own Leave, whose heroes each leave
-    at their own swing (hunting review 2026-12-23: "Party ended: left the hunt" beside the open report, and a Chat line a hero). Pure. */
+    at their own swing (hunting review 2026-12-23: "Party ended: left the hunt" beside the open report, and a Chat line a hero), and a climb's or a descent's
+    knock-outs, a hero at a time, which its report counts (played 2026-12-23: "Party ended: knocked out" beside it for minutes). Pure. */
 export function onCard(cs, account, iron = uiIron(globalThis.document)) {
   const v = account.viewed === null ? cs : account.character(account.viewed);
   if (!v || v === cs) return v ? 'own' : '';
@@ -175,7 +176,8 @@ export function onCard(cs, account, iron = uiIron(globalThis.document)) {
   if (!h || !k || !p || !q || p.id !== q.id || h.huntId !== k.huntId) return '';
   /* ...never for an end that sends only its own hero home (a full bag, a death: hunt-sessions.js ENDS_ALONE), outside a boss room */
   const left = iron && k.endReason === 'left' && (h.endReason === 'left' || h.endBy === nameOf(v)) && Math.abs(k.endedAtMs - h.endedAtMs) <= LEFT_MS;
-  return k.ended ? (k.endedAtMs === h.endedAtMs || left ? 'same' : '') : (p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason)) || roomOfHunt(h.huntId) ? 'soon' : '';
+  const fell = iron && !!runRulesOf(h.huntId) && k.endReason === 'died' && h.endReason === 'died';
+  return k.ended ? (k.endedAtMs === h.endedAtMs || left || fell ? 'same' : '') : (p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason)) || roomOfHunt(h.huntId) ? 'soon' : '';
 }
 
 /** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */

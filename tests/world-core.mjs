@@ -1623,7 +1623,8 @@ const MUTANTS = [
   ['G5', 'a Tower seat in the flue\'s brick', 'src/data/hunt-grounds.js', [['start: Object.freeze([[30, 21], [29, 21]', 'start: Object.freeze([[30, 21], [22, 21]']]],
   ['G2', 'a missing sprite resolves to nothing', 'src/world/core/book.js', [['const sprite = (id) => sprites[id] || STUB_SPRITE;', 'const sprite = (id) => sprites[id];']]],
   ['A1', 'the scene sheets forget the heroes', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set();']]],
-  ['A5', 'the Keep draws from a place set that does not name it', 'src/data/world/atlas-sets.js', [["'home_manor', 'home_keep',", "'home_manor',"]]],
+  /* the homes set names Quickthorn Maze after the Keep since dc26189f06 */
+  ['A5', 'the Keep draws from a place set that does not name it', 'src/data/world/atlas-sets.js', [["'home_manor', 'home_keep', 'quickthorn_maze']", "'home_manor', 'quickthorn_maze']"]]],
   ['A3', 'every scene loads the faction looks again', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set(Object.values(OUTFITS));']]],
   ['A3', 'the first open reads the faction looks\' manifest again', 'src/world/atlas.js', [["import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { TOWN_SETS, ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
   ['A4', 'the town opens without the manifest of a set it draws from', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor']", "'hearth', 'havora']"]]],

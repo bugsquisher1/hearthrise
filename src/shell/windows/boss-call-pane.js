@@ -21,7 +21,7 @@ import { text, prop, cls, attr, rows, element } from '../../render/paint.js';
 import { itemName, monsterName } from '../widgets/bits.js';
 import { whole } from '../../render/format.js';
 import { BOSS_CALL_RULES, BOSS_CALL_WORDS, callFromGround, isGuarded } from '../../data/boss-calls.js';
-import { MONSTERS } from '../../data/monsters.js';
+import { MONSTERS, shownLevelOf } from '../../data/monsters.js';
 import { callOut } from '../../session/boss-intents.js';
 import { readCall } from '../../session/boss-quote.js';
 import { callGateOf } from '../../session/gate-sections.js';
@@ -80,12 +80,13 @@ export function callRefusal(r, call) {
 /* A row's odds as words: the server's parts per million as a percent of at most two decimals (1,000,000 is every win). */
 const oddsWords = (ppm) => (ppm >= 1000000 ? S.odds.always : S.odds.pct.replace('{pct}', dec(Math.round(ppm / 100) / 100)));
 
-/** THE DANGER LINES for quote `q` (its `danger`, the server's reading of the room), in the order a player fixes them: Level, a tank, a healer, food. */
+/** THE DANGER LINES for quote `q` (its `danger`, the server's reading of the room), in the order a player fixes them: Level, a tank, a healer, food.
+    His Level is the one every page shows (played 2026-12-23: the Rat King was Level 16 here and Level 10 in Enemies), and a hero who has it reads no line. */
 function dangerLines(q, call) {
   const d = q && q.danger;
   if (!d) return [];
-  const W = BOSS_CALL_WORDS.danger, out = [];
-  if (d.under > 0 && d.lowest !== null) out.push(W.under.replace('{Boss}', call.Boss).replace('{bossLevel}', String(d.bossLevel)).replace('{lowest}', String(d.lowest)));
+  const W = BOSS_CALL_WORDS.danger, out = [], level = shownLevelOf(MONSTERS[call.of]);
+  if (d.under > 0 && d.lowest !== null && d.lowest < level) out.push(W.under.replace('{Boss}', call.Boss).replace('{bossLevel}', String(level)).replace('{lowest}', String(d.lowest)));
   if (!d.tank) out.push(W.tank);
   if (!d.healer) out.push(W.healer);
   if (d.noFood > 0) out.push(d.noFood === 1 ? W.food.one : putIn(W.food.other, { n: d.noFood }));

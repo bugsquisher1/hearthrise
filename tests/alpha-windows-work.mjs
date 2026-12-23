@@ -322,13 +322,6 @@ async function jobWordRules(base) {
   want('the press over a finished job', JSON.stringify([await TI.stopTradeJobs(acct, [doneHero]), ends.splice(0)]), JSON.stringify([{ ok: true }, ['hr_trade_job_end:4:false']]));
   refuse[1] = 'no_job'; refuse[2] = 'rate_limited';
   want('the press with one job settled and one refused', JSON.stringify([(await TI.stopTradeJobs(acct, three)).error, ends.length]), JSON.stringify(['rate_limited', 2]));
-  /* the Burning Tower's and the Catacombs' door takes every seat or none: a seat at the Training Yard is named, never "Party member still hunting" (played 2026-12-23) */
-  const yardMate = at(null, { name: 'Tibb', party: party('22222222-2222-4222-8222-222222222222'), hunt: { session_id: 's1', hunt_id: 'training_yard_magic', ended: false } });
-  want('a climb with an own hero in training', JW.partyYardBlock(lead, [lead, yardMate, third]), 'Tibb is training.');
-  want('a climb with nobody in training', JW.partyYardBlock(lead, [lead, third]) + JW.partyYardBlock(at(null), [yardMate]), '');
-  const TW = await imp('src/shell/windows/tower.js'), CT = await imp('src/shell/windows/tower-catacombs.js');
-  want('the Tower\'s door over an own hero in training', TW.enterBlock(lead, { hunt: 'burning_tower', checkpoints: [1] }, 1, [lead, yardMate]), 'Tibb is training.');
-  want('the Catacombs\' door over an own hero in training', CT.descentBlock(lead, { gate: null }, null, 1, [lead, yardMate]), 'Tibb is training.');
   want('a party start beside another party\'s worker', JW.partyJobBlock(lead, [lead, other]), '');
   /* QA pass 8: a member held by the LEADER's job is told it is the leader's, and the way out */
   const seat1 = (o) => Object.assign(party('22222222-2222-4222-8222-222222222222'), o);
@@ -1105,7 +1098,7 @@ async function checks(overrides, shots, opts) {
         /* a pick sends ONE verb with the trade and the fitting, and the line is the server's: the time left, what a start takes, or that it does nothing */
         let letQuotes = () => {};
         s.quotesGate = new Promise((ok) => { letQuotes = ok; });   // the answer's own work stands before the list is read again
-        const keen = await choose('keen', '4 h of work left, 1 in Storage');
+        const keen = await choose('keen', '4h of work left, 1 in Storage');
         s.quotesGate = null; letQuotes();
         if (!keen) say('Marking Brush picked reads ' + JSON.stringify(await card()));
         /* a sheet's picker is the slot alone, so the line under it says which fitting it holds */

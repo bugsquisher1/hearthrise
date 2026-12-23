@@ -310,12 +310,12 @@ async function checks(overrides) {
       const dropsOf = (page) => page.evaluate(() => ({ head: (() => { const h = document.querySelector('.hw-call-drops-h'); return h && h.offsetParent !== null ? h.textContent : null; })(),
         rows: Array.from(document.querySelectorAll('.hw-call-drops .hw-call-drop')).filter((li) => li.offsetParent !== null).map((li) => [li.querySelector('b').textContent, li.querySelector('span').textContent]) }));
       const dangerOf = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-call-danger li')).filter((li) => li.offsetParent !== null).map((li) => li.textContent));
-      const WEAK = { boss_level: 25, under: 2, lowest: 12, tank: false, healer: false, no_food: 1 };
+      const WEAK = { boss_level: 25, under: 2, lowest: 6, tank: false, healer: false, no_food: 1 };
       const { ctx, page, s } = await open(PARTY(0), QUOTE({ danger: WEAK }));
       const d = await dropsOf(page);
       const want = [['Rat Tail', 'every win'], ['Kingstooth', '1.23% a win'], ['Rat King\'s Crown', '0.14% a win']];
       if (d.head !== 'Possible Drops' || JSON.stringify(d.rows) !== JSON.stringify(want)) fails.push('BW-9 the drops read ' + JSON.stringify(d) + ', want the server\'s three rows and odds');
-      const wantDanger = ['The Rat King: Level 25 vs. lowest hero Level 12. Likely defeat.', 'No tank. Bring a hero with a sword and a shield.',
+      const wantDanger = ['The Rat King: Level 10 vs. lowest hero Level 6. Likely defeat.', 'No tank. Bring a hero with a sword and a shield.',
         'No healer. Bring one, or stock the best food.', 'No food on 1 hero\'s bar'];
       const before = await dangerOf(page);
       if (JSON.stringify(before) !== JSON.stringify(wantDanger)) fails.push('BW-9 a weak party reads ' + JSON.stringify(before) + ' before the press');
@@ -336,6 +336,10 @@ async function checks(overrides) {
       const fit = await open(PARTY(0), QUOTE({}));
       if ((await dangerOf(fit.page)).length) fails.push('BW-9 a room that holds reads ' + JSON.stringify(await dangerOf(fit.page)));
       await fit.ctx.close();
+      /* his Level is the one Enemies shows: a Level 12 hero, under the server's 25 and over his 10, is not told to expect a loss */
+      const over = await open(PARTY(0), QUOTE({ danger: { boss_level: 25, under: 2, lowest: 12, tank: true, healer: true, no_food: 0 } }));
+      if ((await dangerOf(over.page)).length) fails.push('BW-9 a Level 12 hero over his Level 10 reads ' + JSON.stringify(await dangerOf(over.page)));
+      await over.ctx.close();
       const q = QUOTE({}); delete q.drops; delete q.danger;
       const old = await open(PARTY(0), q);
       const shown2 = await old.page.evaluate(() => ({ rows: document.querySelectorAll('.hw-call-drops .hw-call-drop').length, head: (document.querySelector('.hw-call-drops-h') || {}).hidden, danger: document.querySelectorAll('.hw-call-danger li').length }));
@@ -569,9 +573,11 @@ const MUTANTS = [
   { name: 'the drops are the data\'s table, not the server\'s', file: 'src/shell/windows/boss-call-pane.js', from: 'const drops = !v.now && q ? q.drops : [];', to: 'const drops = !v.now && q ? MONSTERS[call.monster].drops.map((x) => ({ item: x.id, ppm: Math.round(x.ch * 1000000) })) : [];', want: /BW-9/ },
   { name: 'the page never says what a win can drop', file: 'src/shell/windows/boss-call-pane.js', from: 'const drops = !v.now && q ? q.drops : [];', to: 'const drops = [];', want: /BW-9/ },
   { name: 'the odds are rounded to a whole percent', file: 'src/shell/windows/boss-call-pane.js', from: "dec(Math.round(ppm / 100) / 100)", to: 'dec(Math.round(ppm / 10000))', want: /BW-9/ },
+  { name: 'his Level is the fight\'s, not the one Enemies shows', file: 'src/shell/windows/boss-call-pane.js', from: 'level = shownLevelOf(MONSTERS[call.of]);', to: 'level = d.bossLevel;', want: /BW-9/ },
+  { name: 'a hero who has his Level is told to expect a loss', file: 'src/shell/windows/boss-call-pane.js', from: ' && d.lowest < level)', to: ')', want: /BW-9/ },
   { name: 'a weak party reads no warning', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call),", to: "rows(box.querySelector('.hw-call-danger'), [],", want: /BW-9/ },
   { name: 'a room with no tank is not told', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.tank) out.push(W.tank);\n', to: '', want: /BW-9/ },
-  { name: 'a hero under his Level is not told', file: 'src/shell/windows/boss-call-pane.js', from: 'if (d.under > 0 && d.lowest !== null) out.push(', to: 'if (false) out.push(', want: /BW-9/ },
+  { name: 'a hero under his Level is not told', file: 'src/shell/windows/boss-call-pane.js', from: 'if (d.under > 0 && d.lowest !== null && d.lowest < level) out.push(', to: 'if (false) out.push(', want: /BW-9/ },
   { name: 'the warning tells the player what to do with Challenge', file: 'src/data/boss-calls.js', from: "    tank: 'No tank. Bring a hero with a sword and a shield.',", to: "    tank: 'No tank. Bring one with Challenge on.',", want: /BW-9/ },
   { name: 'a room that holds is warned anyway', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.healer) out.push(W.healer);\n', to: '  out.push(W.healer);\n', want: /BW-9/ },
   /* THE SERIES ONCE IT RUNS */

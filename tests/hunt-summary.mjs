@@ -1494,6 +1494,11 @@ async function runTests(M) {
     /* never the shelf order: an earlier shelf's dearer rung loses to a later shelf's cheaper one (the Tempering shelf, the old earlier-and-dearer
        row here, left with lane/tp-im-steps; the chest's shelf stands before the bag's) */
     eq(shelf({ chests, bag: [{ id: 'normal_log', qty: 40 }], bagGrow: grow }).kind, 'bag', 'the bag at 1,000 over the chest at 1,500, a shelf before it');
+    /* A FULL BAG SENT THE HERO HOME (played 2026-12-23: 627,000 gp, and a 150,000 gp dummy was named over 20 bag spaces for 3,000): room first */
+    const rich = { ...all, home: deedHome(true), purse: 627000 };
+    eq([shelf(rich).kind, shelf({ ...rich, full: true }).kind], ['dummy', 'bag'], 'small change waits, but not after a hunt a full bag ended');
+    eq(shelf({ ...rich, full: true, purse: 900 }).kind, 'bag', 'CONTROL: short of the rung, it is still the nearest');
+    eq(shelf({ ...rich, full: true, bagGrow: { ...grow, next: null } }).kind, 'dummy', 'no rung left: the shelf as before');
     /* NONE COVERED: the nearest, and what it still needs (the purse's shortfall at the server's price) */
     eq(shelf({ slot: { slotId: 1, cost: 400000 } }), null, 'no hero slot is ever a next buy: all four are the account\'s from the start');
     eq(shelf({ ...all, purse: 300 }).words, 'Opens Kitchen and Garden. Need 100 gp more.', 'short of all of them: the nearest');
@@ -1978,6 +1983,7 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: 'const TIERS_BEHIND = 1;', to: 'const TIERS_BEHIND = 0;' },
   { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));", to: '' },
   { test: 'T3', file: TOWN, from: "done: true, title: did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
+  { test: 'T5', file: NEXT, from: '  if (bag && bag.gold <= o.purse) return bag;\n', to: '' },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
   /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */

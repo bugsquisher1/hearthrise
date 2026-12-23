@@ -67,7 +67,7 @@ export const DEPTH = Object.freeze({
   limit_less: 'Zmniejsz Limit Głębi',
   limit_more: 'Zwiększ Limit Głębi',
   limit_now: 'Limit Głębi {n} na tym polowaniu',
-  best_depth: 'Utrzymana',
+  best_depth: 'Największa utrzymana Głębia',
   best_depth_tip: 'Największa Głębia, którą każdy z twoich bohaterów tutaj utrzymał w walce.',
   last_death: 'Ostatnia śmierć',
   death_at: 'Głębia {n}, {ago}',

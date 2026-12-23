@@ -13,7 +13,7 @@ export const SETGUIDE = {
   top_stamina_r2: 'Tempo Extra de Caça',
   top_stamina_v2: '+{block} h, até {blocks} vezes por dia',
   top_depth: 'Profundidade e Risco',
-  top_depth_1: 'Cada área de caça tem {depths} Profundidades, e o Ousado pode passar delas. O grupo avança enquanto as lutas vão bem e recua quando ficam perigosas demais.',
+  top_depth_1: 'Cada área de caça tem {depths} Profundidades, e com Risco Ousado dá para ir além delas. O grupo avança enquanto as lutas vão bem e recua quando ficam perigosas demais.',
   top_depth_2: 'Quanto maior a Profundidade, mais fortes são os monstros e mais XP, ouro e espólios eles dão.',
   top_depth_r1: 'Cauteloso',
   top_depth_v1: 'Recua cedo',

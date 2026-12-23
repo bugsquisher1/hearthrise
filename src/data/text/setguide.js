@@ -26,7 +26,7 @@ export const SETGUIDE_TEXT = Object.freeze({
 
   /* Depth and Risk */
   top_depth: 'Depth and Risk',
-  top_depth_1: 'Each hunting ground has {depths} Depths, and Bold can go past them. The party advances while fights go well and retreats when they become too dangerous.',
+  top_depth_1: 'Each hunting ground has {depths} Depths, and a party on Bold Risk can go past them. The party advances while fights go well and retreats when they become too dangerous.',
   top_depth_2: 'Deeper monsters are stronger and give more XP, gold and loot.',
   top_depth_r1: 'Careful',
   top_depth_v1: 'Retreat early',

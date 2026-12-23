@@ -131,7 +131,7 @@ export const HUNTS = {
   depth_held: 'Última mantida: Profundidade {depth} de {of}',
   depth_new: 'Começa na Profundidade 1',
   depth_how: 'Regras de Profundidade',
-  depth_how_moves: 'Toda área tem {of} Profundidades, e o Ousado pode passar delas. Seu grupo desce por conta própria enquanto as lutas vão bem, e recua quando uma fica perigosa demais.',
+  depth_how_moves: 'Toda área tem {of} Profundidades, e com Risco Ousado o grupo pode ir além delas. Seu grupo desce por conta própria enquanto as lutas vão bem, e recua quando uma fica perigosa demais.',
   depth_how_pays: 'Cada Profundidade tem monstros mais fortes, que dão mais XP, ouro e espólios. Um abate na Profundidade {of} dá umas duas a quatro vezes o XP de um na Profundidade 1.',
   depth_how_low: 'Heróis perto do Nível mínimo de uma área de caça ganham XP bônus. Abaixo dele, o bônus diminui a cada Nível e some quando faltam 10. Heróis com equipamento e habilidades fracos demais para a área também causam menos dano e curam menos.',
   bringing: 'Levando {name}…',

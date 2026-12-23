@@ -99,7 +99,7 @@ export const SIGNATURES = {
   'Sallow\'s Wreath': 'Wieniec Sallowa',
   'Green Sickness: every hero of your party heals #% of max health': 'Zielona Choroba: każdy bohater twojej drużyny leczy się za #% maks. zdrowia',
   'Kobold Idol': 'Bożek Koboldów',
-  'Flame Strike: your party deals #% more damage for #s': 'Płomienne Uderzenie: twoja drużyna zadaje o #% więcej obrażeń przez # s',
+  "Casting Flame Strike increases your party's damage by #% for #s": 'Rzucenie Płomiennego Uderzenia zwiększa obrażenia twojej drużyny o #% na # s',
   'Grave Lantern': 'Cmentarna Latarnia',
   'When a pack turns on your party: a shield of #% of your max health for each monster in it, at most #%': 'Gdy grupa rusza na twoją drużynę: tarcza o wartości #% twojego maks. zdrowia za każdego jej potwora, najwyżej #%',
   'Quarry Chain': 'Łańcuch z Kamieniołomu',

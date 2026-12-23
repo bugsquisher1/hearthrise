@@ -165,7 +165,7 @@ export const BAG = {
   imbue_have: 'Trwa {hours} h. Masz {count}.',
   imbue_replaces: 'Trwa {hours} h. Zastępuje: {name} (zostało {left}).',
   imbue_plain: 'Nasyć',
-  imbue_ask: 'Zastąpić? {name}',
+  imbue_ask: 'Zastąpić: {name}?',
   imbue_busy: 'Nasycanie…',
   imbue_done: 'Nałożono: {name}, {hours} h.',
   imbue_needs_level: 'Wymaga Poziomu {level}',

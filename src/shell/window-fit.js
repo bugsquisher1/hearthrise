@@ -128,12 +128,20 @@ export function needed(w) {
 
 /* Rule 1 for a floating window: its foot inside the World, its head first (the place the manager keeps is unchanged); under ?ui=iron its foot
    also above the dock and the line over it where its column crosses them (`floor`), so a window dragged low on a large screen never lies
-   under the menu on a smaller one (final play-through 2026-12-22, 18-dock-over-inventory). */
+   under the menu on a smaller one (final play-through 2026-12-22, 18-dock-over-inventory). Each pass measures from the place it was put, not
+   from where the last pass held it: a page still loading has its menu at the top for a moment, and a Chat over the menu's column was pushed to
+   the top of the screen and stayed there (hunting review 2026-12-22, H28). */
+const heldAt = new WeakMap();
 function holdInside(w, layer, gap, floor = []) {
-  const room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap);
-  if (w.offsetTop + w.offsetHeight > room) w.style.top = Math.max(0, room - w.offsetHeight) + 'px';
+  const room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap), was = ironRoot(w) ? heldAt.get(w) : null;
+  const at = heldTop(was && was.top === w.style.top ? was.put : w.offsetTop, w.offsetHeight, room);
+  if (at.top !== at.put || (was && was.top === w.style.top)) { const v = at.top + 'px'; if (w.style.top !== v) w.style.top = v; }
+  if (at.top !== at.put) heldAt.set(w, { put: at.put, top: w.style.top }); else heldAt.delete(w);
   trimEnds(w);
 }
+
+/** Where a window put at `put` stands while its foot may reach `room`: there, or higher, its head first. Pure. */
+export const heldTop = (put, height, room) => ({ put, top: put + height > room ? Math.max(0, room - height) : put });
 
 /** How far down a floating window `width` px wide at `left` may reach: the World's foot, or one gap above the highest `floor` box its column
  *  crosses. Pure. */

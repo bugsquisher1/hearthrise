@@ -94,7 +94,7 @@ import { deathWords } from './death-popup.js';
 import { huntName } from '../session/party-sections.js';
 import { RESUME_AFTER_END } from '../data/hunt-sessions.js';
 import { cameHomeWords } from '../data/party-words.js';
-import { whole } from '../render/format.js';
+import { whole, gold as goldWords, shortTime } from '../render/format.js';
 import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './away-work.js';
 import { bestFind, findsOf, standoutsOf, END_WORDS, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
 import { t } from '../render/player-text.js';
@@ -164,6 +164,9 @@ const awayWords = spanWords;
 /* Plain words where the shared copy says "1:1" (that copy ships in the engine's bundle; this line is the client's). How it comes back is the end card's. */
 const STAMINA_WORDS = Object.freeze({ stamina: t('shell.out_of_stamina') });
 const signed = (n, unit) => (n >= 0 ? '+' : '−') + whole(Math.abs(n)) + ' ' + unit;
+
+/* The absence in one chat line (?ui=iron, windows/chat-iron.js): the place, how long, the XP and the gold. The rest is the Hunt Report's. */
+const briefOf = (f) => f.name + ': ' + [f.place, shortTime(f.gone), f.xp ? t('shell.n_xp', { n: (f.xp > 0 ? '+' : '−') + whole(Math.abs(f.xp)) }) : '', f.gold ? (f.gold > 0 ? '+' : '−') + goldWords(Math.abs(f.gold)) : ''].filter(Boolean).join(', ');
 
 /* The coins this hero's hunt has taken, and the store gold its supplies took (the analyzer's session tally, `coins` and `waste`), or null. */
 const coinsOf = (a) => (a && a.hero && Number.isSafeInteger(a.hero.gold) && a.hero.gold >= 0 ? a.hero.gold : null);
@@ -325,9 +328,10 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   /* `minutes`, `levels`: the absence and the Levels gained, as the line says them (telemetry reads them, alerts.js: nothing else does).
      `facts`: the same differences for the away card (windows/away.js, UI audit 2026-11-18 #2), each two server answers or null. The id is the
      stamp's, so a line is told once whichever session it follows; `session` is the one the record says now (awayLineNow follows it). */
-  return { id: idOf(was), kind: 'away', session: h.sessionId, said, ended: h.ended,
+  const place = yard ? yard.doing : hunt ? huntName(hunt) : '';
+  return { id: idOf(was), kind: 'away', session: h.sessionId, said, ended: h.ended, brief: briefOf({ name, place, gone, xp: lv.xp - was.xp, gold: gold && gold.gold }),
     at: was.at, cameAt: now, minutes: Math.floor(gone / 60000), levels: from !== null ? Math.max(0, lv.level - from) : 0,
-    facts: { name, hunt, place: yard ? yard.doing : hunt ? huntName(hunt) : '', gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,
+    facts: { name, hunt, place, gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,
       ...(gold || { gold: null }), kills, best, finds,
       train, died: over ? diedWords(cs, was.s, true) : '', after: then, tookOver: over,
       /* `ask`: the session whose tally the line still waits for; `deathSession`: a death during the absence (the card's Bless again) */

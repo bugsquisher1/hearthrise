@@ -69,6 +69,12 @@ export function paidTodayOf(tally, now) {
   return tally.recent.filter((r) => paidAt(r) >= from).sort((a, b) => paidAt(b) - paidAt(a));
 }
 
+/** Which of the day's payments `paid` (paidTodayOf) the limit does not count, or null: a hero's first task is paid on top of it, the first
+    time (1420-tally-lesson-free.sql), so "Claimed" stood over "0 / 3" (hunting review 2026-12-22, H23). Pure. */
+export function bonusOf(tally, paid) {
+  return paid.length > tally.paidToday ? paid.filter((r) => r.task === FIRST_TASK).pop() || null : null;
+}
+
 /** Why a finished task is not paid yet, as a label; '' while it still counts. Pure. */
 export function waitLabel(tally, h, hunting) {
   if (!h.done) return '';
@@ -99,8 +105,8 @@ export function suggestionOf(s, free, me = null) {
 }
 
 /* A free Blessing is the crew's, not only the hero's on screen: one press blesses every hero home below that Level, nothing spent. A priced one stays
-   the hero's own press. Null when nobody else waits for one. */
-function blessRow(crew, cs, freeUntil) {
+   the hero's own press. Null when nobody else waits for one. Pure. */
+export function blessRow(crew, cs, freeUntil) {
   const free = heroesToBless(crew, cs).filter((h) => h.left.every((x) => x.price === 0));
   if (!free.some((h) => h.cs !== cs)) return null;
   const names = free.map((h) => nameOf(h.cs) || '');
@@ -157,7 +163,7 @@ export function ironTasksHtml() {
     + '<button type="button" class="hi-cell is-minus" data-hs-act="tasks-close" title="' + t('tasks.close') + '" aria-label="' + t('tasks.close') + '"></button></header><div class="hk-tasks-body">'
     + groupHtml('paid', t('tasks.completed')) + '</section>'
     + groupHtml('do', t('tasks.suggested')) + '<button type="button" class="hk-more" data-hs-act="task-more"></button></section>'
-    + groupHtml('held', t('tasks.hunting'), '<span class="hk-paid">' + t('tasks.claimed_of') + ' <b></b></span>') + '<p class="hk-none"></p></section></div>'
+    + groupHtml('held', t('tasks.hunting'), '<span class="hk-paid">' + t('tasks.claimed_of') + ' <b></b></span>') + '<p class="hk-none"><span></span><small></small><button type="button" class="hk-do" data-hs-act="task-board">' + t('tasks.board') + '</button></p></section></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
     + '<footer><button type="button" class="hk-link" data-hs-act="task-board">' + t('tasks.board') + '</button><span class="hk-cache">' + t('tasks.cache_claimed') + '</span></footer></section>';
 }
@@ -186,7 +192,7 @@ function roomFor(el, box, doc) {
   const world = el.parentElement.getBoundingClientRect(), dock = doc.querySelector('.hi-dock'), an = doc.querySelector('.hs-widget.is-analyzer .hi-analyzer');
   const card = an ? null : doc.querySelector('.hs-launchers > .hs-pointer:not(.is-min)');
   const from = an ? an.getBoundingClientRect().bottom + 8 : world.top + 12;
-  style(box, 'max-height', Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 24 - (card ? card.offsetHeight + 20 : 0))) + 'px');
+  style(box, 'max-height', Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px');
 }
 
 /** Patch the list in place. */
@@ -206,9 +212,10 @@ export function patchIronTasks(el, ctx) {
 
   const paid = paidTodayOf(tally, now), groups = (id) => box.querySelector('.hk-group.is-' + id);
   prop(groups('paid'), 'hidden', !paid.length);
+  const bonus = bonusOf(tally, paid);
   rows(groups('paid').querySelector('ul'), paid, { key: (r) => r.claim, build: make, patch: (li, r) => {
     const task = tallyTask(r.task);
-    patchRow(li, { icon: faceHtml(task && task.monster), title: t('tasks.defeated', { name: nameOfTask(r.task) }), end: t('tasks.claimed'),
+    patchRow(li, { icon: faceHtml(task && task.monster), title: t('tasks.defeated', { name: nameOfTask(r.task) }), end: t(r === bonus ? 'tasks.bonus' : 'tasks.claimed'), tip: r === bonus ? t('tasks.bonus_tip') : null,
       words: [gold(r.gold), (r.qty > 1 ? r.qty + ' ' : '') + itemName(r.item), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(', ') });
     cls(li, 'is-fresh', view.fresh.has(r.claim));
   } });
@@ -232,11 +239,16 @@ export function patchIronTasks(el, ctx) {
     cls(li, 'is-off', !here && !x.done);
     cls(li, 'is-done', x.done);
   } });
-  const none = heldBox.querySelector('.hk-none');
+  /* none held: the board's press stands beside the words, and the foot's link to it goes; with the day's rewards taken, when they come back */
+  const none = heldBox.querySelector('.hk-none'), full = tally.paidToday >= tally.perDay, ask = !tally.held.length && !full, cache = paid.some((r) => r.cache);
   prop(none, 'hidden', tally.held.length > 0);
-  text(none, t(tally.paidToday >= tally.perDay ? 'tasks.limit' : 'tasks.none'));
+  text(none.querySelector('span'), t(full ? 'tasks.limit' : 'tasks.none'));
+  text(none.querySelector('small'), full && left ? t('tasks.resets', { left }) : '');
+  prop(none.querySelector('button'), 'hidden', !ask);
+  prop(box.querySelector('.hk-link'), 'hidden', ask);
+  prop(box.querySelector('footer'), 'hidden', ask && !cache);
   text(box.querySelector('.hh-intent-msg'), sc.msg);
-  prop(box.querySelector('.hk-cache'), 'hidden', !paid.some((r) => r.cache));
+  prop(box.querySelector('.hk-cache'), 'hidden', !cache);
 }
 
 /* A suggested action's press: the window it names, or the report's own press for it. */

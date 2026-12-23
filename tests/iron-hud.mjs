@@ -31,6 +31,11 @@
 //         it lands at once and the rest over six seconds (owner 2026-12-22: "no idea how much any of this heals for")
 //   IH-19 the Equipment slot offers only what the weapon uses, never food (owner 2026-12-22: "clicked equipment, and it took me to fish")
 //   IH-20 the Supplies window's presses change a copy of the bar, never the bar
+//   IH-21 the target frame follows the hero's plain blows, never a skill or a follow-up, and a creature that fell stays an empty bar for a moment
+//         (hunting review 2026-12-22 H01, H29: a plain blow carries the ability 'basic', so the frame was missing for a whole first hunt)
+//   IH-22 the combat feed shows this hunt's lines only, the newest first (H05: a new hunt opened on the last one's blows)
+//   IH-23 a task's count in the list is the server's plus the kills since, on the ground hunted only, never finished before the server says so (H06)
+//   IH-24 the item tip under the switch: a piece's numbers with no story, slot line or old word under them (H08), today's with the switch off
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -46,10 +51,14 @@ import { groundLootOf, nextGroundLoot, showsOnGround } from '../src/hunt-view/gr
 import { isRareItem } from '../src/core/rare-items.js';
 import { GROUND_LOOT } from '../src/session/residue.js';
 import { ITEMS } from '../src/data/items.js';
-import { lootOrder } from '../src/shell/widgets/iron-feed.js';
+import { lootOrder, feedLines } from '../src/shell/widgets/iron-feed.js';
+import { targetOf, heldView, shownTarget } from '../src/shell/widgets/iron-target.js';
+import { taskKills } from '../src/shell/hud-predict.js';
+import { tipHtml } from '../src/shell/windows/item-tip.js';
+import { t } from '../src/render/player-text.js';
 import { DOCK_ICONS, dockPlan } from '../src/shell/iron-dock.js';
 import { renderAnalyzer } from '../src/shell/widgets/analyzer.js';
-import { shortTime } from '../src/render/format.js';
+import { shortTime, lengthWords, leftWords } from '../src/render/format.js';
 import { HUD_TEXT as enHud } from '../src/data/text/hud.js';
 import { IRONHUD_TEXT as enIron } from '../src/data/text/ironhud.js';
 import { HUD as ptHud } from '../src/data/text/pt-BR/hud.js';
@@ -117,7 +126,16 @@ const cast = (id) => ({ action: { type: 'ability', id }, conditions: [], join: '
 const BAR = [cast('challenge'), use('cooked_shrimp', 60), cast('power_strike'), use('salted_shrimp', 45), use('turnip_juice', 30), { empty: true }, { action: { type: 'attack_with_item', id: 'iron_arrows' }, conditions: [], join: 'and' }, { empty: true }];
 const SET = { slots: BAR, store: [{ id: 'salted_shrimp', price: 3 }], supplySource: 'store', onEmpty: 'switch', role: 'melee' };
 
-const REAL = { offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+/* a hunt as the server sends it: the viewed hero is unit 1 */
+const HUNT21 = { hunt_id: 'mill_cellar', session_id: 's1', ended: false, hero: { unit: 1 } };
+/* the page as the switch draws it, for what reads the document itself */
+function underIron(run) {
+  const was = globalThis.document;
+  globalThis.document = { documentElement: { getAttribute: (k) => (k === 'data-ui' ? 'iron' : null) } };
+  try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
+}
+
+const REAL = { targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, leftWords, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -157,6 +175,7 @@ export function check(M) {
   /* IH-5 */
   const H = 3600000, times = [[2 * H + 35 * 60000, '2h 35m'], [42 * 60000, '42m'], [3 * H, '3h']];
   for (const [ms, says] of times) ok('IH-5', M.shortTime(ms) === says, ms + ' ms reads "' + M.shortTime(ms) + '", not "' + says + '"');
+  ok('IH-5', M.lengthWords(48200) === '48s' && M.lengthWords(15 * 60000) === '15m' && M.leftWords(20000) === '<1m' && M.leftWords(2 * H) === '2h', 'a running length reads ' + M.lengthWords(48200) + ', one to come ' + M.leftWords(20000));
   /* IH-6 */
   ok('IH-6', unscoped(M.sheet).length === 0, 'outside the switch: ' + unscoped(M.sheet).slice(0, 3).join(' | '));
   const drawn = [...M.sheet.matchAll(/url\(["']?([^"')]+)/g)].map((m) => m[1]).filter((u) => u.includes('/iron/hud/')).map((u) => u.split('/').pop().split('?')[0]);
@@ -256,6 +275,32 @@ export function check(M) {
   ok('IH-20', ids20(M.withPress(wire, 'down', 0, [0, 2])) === 'salted_shrimp,power_strike,cooked_shrimp,-,-' && ids20(wire).startsWith('cooked_shrimp'), 'Use Later answers ' + ids20(M.withPress(wire, 'down', 0, [0, 2])) + ', or it changed the bar it was given');
   ok('IH-20', M.withPress(wire, 'more', 0, [0, 2])[0].conditions[0].value === 65 && wire[0].conditions[0].value === 60 && M.withPress(wire, 'toggle', 2, [0, 2])[2].enabled === false && M.withPress(wire, 'remove', 2, [0, 2])[2] === null, 'a press does not do what it says to the copy alone');
   ok('IH-20', ids20(M.withSupply(wire, 'salted_shark', [0, 2])) === 'cooked_shrimp,power_strike,salted_shrimp,salted_shark,-' && M.withSupply(wire.map((w) => w || cast('stagger')), 'salted_shark', [0, 2]) === null, 'a shop food is not put after the last rule, or a full bar takes it');
+  /* IH-21 */
+  let hear = null;
+  const cs21 = { timeline: { subscribe: (fn) => { hear = fn; return () => {}; } }, read: (s) => (s === 'hunt' ? HUNT21 : null) }, at21 = M.targetOf(cs21), blow = (o) => hear({ type: 'dmg', u: 1, t: 7, amount: 5, ability: 'basic', ...o });
+  blow({}); ok('IH-21', at21.unit === 7, 'after a plain blow the target is ' + at21.unit);
+  blow({ t: 8, ability: 'power_strike' }); blow({ t: 9, follow: true }); blow({ t: 10, dot: true }); blow({ t: 11, u: 2 });
+  ok('IH-21', at21.unit === 7, 'a skill, a follow-up, a bleed or another hero moved it to ' + at21.unit);
+  const held = { unit: 7 }, live = { hp: 5 }, down = { hp: 0 };
+  ok('IH-21', M.heldView(held, live, 1000) === live && M.heldView(held, down, 2000) === down && M.heldView(held, down, 2600) === null && M.heldView({ unit: 8 }, down, 2000) === null, 'a creature that fell leaves at once, or stands on');
+  /* the struck one has fallen and the hero walks to the next of the pack: the frame names the next, never nothing */
+  const hps = { 7: 0, 9: 30 }, csN = { now: () => 5000, read: (s) => (s === 'hunt' ? HUNT21 : null), live: { gainsSince: () => ({ playedAt: () => ({ heroes: { 1: { target: 9 } } }) }) },
+    timeline: { kindOf: () => 'rat', hpAt: (u) => (u in hps ? { hp: hps[u], maxHp: 40 } : null), serverNowAt: (n) => n, delayMs: () => 0 } };
+  const names = (unit, alive) => (M.shownTarget(csN, { unit, alive }, 5000) || {}).hp;
+  ok('IH-21', names(7) === 30 && names(9) === 30 && names(null) === 30, 'between two creatures the frame shows ' + names(7) + ' health, want the next one\'s 30');
+  hps[9] = 0; ok('IH-21', names(7) === undefined && names(7, { unit: 7, ms: 4000 }) === 0, 'with nobody left the frame does not empty after the fall');
+  /* IH-22 */
+  const said = [['a', 'old'], ['b', 'now'], ['c', 'now']].map(([key, hunt]) => ({ key, hunt }));
+  ok('IH-22', M.feedLines(said, 'now').map((l) => l.key).join() === 'c,b', 'the feed reads ' + M.feedLines(said, 'now').map((l) => l.key));
+  /* IH-23 */
+  const csT = { read: (s) => (s === 'hunt' ? HUNT21 : null), liveLink: { engine: { gainsSince: () => ({ figures: () => ({ kinds: { rat: 3 } }) }) } } }, kills = (o) => M.taskKills(csT, { hunt: 'mill_cellar', monster: 'rat', kills: 4, target: 9, done: false, ...o });
+  ok('IH-23', kills({}) === 7 && kills({ hunt: 'the_sewer' }) === 4 && kills({ monster: 'wasp' }) === 4 && kills({ kills: 7 }) === 8 && kills({ kills: 9, done: true }) === 9, 'a task of 4 with 3 kills since reads ' + kills({}) + ', elsewhere ' + kills({ hunt: 'the_sewer' }) + ', near its end ' + kills({ kills: 7 }));
+  /* IH-24 */
+  const tip = (id, o = {}) => M.tipHtml(id, { rule: 'keep', ...o }), sword = underIron(() => tip('practice_sword')), story = 'keeping the monsters on you';
+  ok('IH-24', !sword.includes(story) && !sword.includes(t('panes.used_for')) && !sword.includes(t('panes.loot_plan')) && sword.includes(t('bag.iv_rule')), 'a sword\'s tip under the switch still carries an old line');
+  ok('IH-24', tip('practice_sword').includes(t('panes.used_for')) && tip('practice_sword').includes(t('panes.loot_plan')), 'the switch off changed the tip');
+  const helm = underIron(() => tip('bronze_helm', { worn: null }));
+  ok('IH-24', helm.includes('<dt>' + t('satchel.defense') + '</dt>') && !/<dt>[^<]*armor/i.test(helm), 'armor\'s number is not Defense, as the Inventory says it');
   /* IH-7 */
   const own = Object.keys(M.words.en).filter((k) => /^(ir|ground)_/.test(k));
   ok('IH-7', own.length > 100, 'only ' + own.length + ' of the HUD\'s own words');
@@ -311,6 +356,16 @@ const MUTANTS = [
   ['IH-19', 'a worn whetstone is not shown', { supplyPlan: (k, ...a) => ({ ...supplyPlan(k, ...a), ...(k === 'ammo' ? { next: null } : {}) }) }],
   ['IH-20', 'a press changes the bar itself', { withPress: (b, ...a) => { const o = withPress(b, ...a); if (o) o.forEach((w, i) => { b[i] = w; }); return o; } }],
   ['IH-20', 'a full bar takes a supply', { withSupply: (b, ...a) => withSupply(b, ...a) || b }],
+  ['IH-5', 'a new hunt reads 0m', { lengthWords: shortTime }],
+  ['IH-5', 'the last minute reads 0m', { leftWords: shortTime }],
+  ['IH-21', 'a skill marks its target', { targetOf: (cs) => { const at = { unit: null }; cs.timeline.subscribe((ev) => { if (ev.u === 1) at.unit = ev.t; }); return at; } }],
+  ['IH-21', 'the frame goes out at each kill', { heldView: (_at, v) => (v && v.hp > 0 ? v : null) }],
+  ['IH-21', 'the frame waits for the next blow', { shownTarget: (cs, at, now) => shownTarget({ ...cs, live: null }, at, now) }],
+  ['IH-22', 'the last hunt\'s blows stay', { feedLines: (l) => [...l].reverse() }],
+  ['IH-22', 'the oldest line stands first', { feedLines: (l, s) => feedLines(l, s).reverse() }],
+  ['IH-23', 'the list waits for the save', { taskKills: (_cs, x) => x.kills }],
+  ['IH-23', 'a task is finished before the server says so', { taskKills: (cs, x) => (x.done ? x.kills : Math.min(x.target, taskKills(cs, x) + 1)) }],
+  ['IH-24', 'the tip is today\'s', { tipHtml: (...a) => { const d = globalThis.document; delete globalThis.document; try { return tipHtml(...a); } finally { if (d) globalThis.document = d; } } }],
   ['IH-7', 'a language lost a word', { words: { en, pt, pl: { ...pl, ir_gold: undefined } } }],
   ['IH-7', 'a translation lost its {name}', { words: { en, pt: { ...pt, ir_remove_tip: 'Remover do grupo' }, pl } }],
 ];
@@ -327,5 +382,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-20 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-24 hold');
 process.exit(reds.length ? 1 : 0);

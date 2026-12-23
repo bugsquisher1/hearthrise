@@ -61,5 +61,11 @@ export function heroNow(cs, hero) {
   return h && since ? since.supplied(h, pricesOf(cs).store) : h;
 }
 
+/** The analyzer's party view `party` with what the whole party played since the save (hud-ledger.js crewOf), or `party` itself with no prediction. */
+export function partyNow(cs, party) {
+  const g = cs?.liveLink?.engine.gainsSince?.(savedAt(cs));
+  return party && g?.crew ? g.crew.supplied(g.figures().crew.gained(party), pricesOf(cs).store) : party;
+}
+
 /** The hub's vitals `v` with the XP ring filled by the gains (hud-ledger.js ringWith), or `v` itself with no prediction. */
 export const vitalsNow = (cs, v) => huntGains(cs)?.ring(v) ?? v;

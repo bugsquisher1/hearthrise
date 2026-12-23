@@ -6,7 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { MONSTERS, monsterLevelOf } from '../../data/monsters.js';
 import { headPathFor } from '../../data/monster-art.js';
-import { huntOf, liveHpOf } from '../../session/hunt-sections.js';
+import { huntOf, liveHeroOf, liveHpOf } from '../../session/hunt-sections.js';
 import { isSkill } from '../../hunt-view/clip-hook.js';
 import { attr, cls, prop, text } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -16,7 +16,8 @@ import { gaugeHtml, patchGauge } from './bits.js';
 const FALL_MS = 1500;
 const TARGETS = new WeakMap();   // CharacterSession -> { unit } of the hero's latest target; one watcher a session, never holding a ctx
 
-function targetOf(cs) {
+/** The watcher's scratch for `cs`: { unit } of the hero's latest target. */
+export function targetOf(cs) {
   const was = cs ? TARGETS.get(cs) : null;
   if (was || !cs) return was;
   const out = { unit: null };
@@ -56,10 +57,19 @@ export function heldView(at, view, now) {
   return view && at.alive && at.alive.unit === at.unit && now - at.alive.ms < FALL_MS ? view : null;
 }
 
+/** The creature the frame shows at `now`: the one the hero struck last, while it lives or just fell; between two (a pack's next is walked to and struck a
+    swing or two later, and the frame stood empty in the middle of the fight) the one the hero has turned to, as the screen plays it. */
+export function shownTarget(cs, at, now) {
+  const v = heldView(at, targetView(cs, at.unit), now);
+  if (v && v.hp > 0) return v;
+  const hero = huntOf(cs)?.hero, next = hero ? liveHeroOf(cs, hero.unit)?.target : null, w = next !== at.unit ? targetView(cs, next) : null;
+  return w && w.hp > 0 ? w : v;
+}
+
 /** Patch the frame; `quiet` while the boss's bar stands. */
 export function patchTarget(el, ctx, quiet) {
   const box = el.querySelector('.hi-target'), at = targetOf(ctx.character);
-  const v = quiet || !at ? null : heldView(at, targetView(ctx.character, at.unit), ctx.now());
+  const v = quiet || !at ? null : shownTarget(ctx.character, at, ctx.now());
   prop(box, 'hidden', !v);
   if (!v) return;
   const img = box.querySelector('img'), src = headPathFor(v.kind) || '';

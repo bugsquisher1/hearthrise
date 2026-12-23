@@ -40,6 +40,9 @@ function lootLines(cs) {
   return lootOrder(seen, loot).slice(-FEED_LINES).map((id) => by.get(id));
 }
 
+/** The combat lines the feed shows, the newest first: this hunt's (`session`), as many as fit. Pure. */
+export const feedLines = (lines, session) => lines.filter((l) => l.hunt === session).slice(-FEED_LINES).reverse();
+
 /** The skeleton (built once). */
 export function ironFeedHtml(ctx) {
   hudSheet(ctx.doc);
@@ -76,11 +79,11 @@ export function patchIronFeed(el, ctx, ground) {
     rows(box.querySelector('.is-loot'), loot, {
       key: (l) => l.item,
       build: (l) => element(ctx.doc, '<li>' + itemIconHtml(ctx.glyphs, l.item) + '<span></span><small></small><b></b></li>'),
-      patch: (li, l) => { cls(li, 'is-rare', isRareOnly(l.item)); text(li.querySelector('span'), itemName(l.item)); text(li.querySelector('small'), '×' + whole(l.count)); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
+      patch: (li, l) => { cls(li, 'is-rare', isRareOnly(l.item)); cls(li, 'is-one', l.count === 1); attr(li, 'title', itemName(l.item)); text(li.querySelector('span'), itemName(l.item)); text(li.querySelector('small'), '×' + whole(l.count)); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
     });
     text(box.querySelector('.hi-feed-ground button'), t('hud.ground_' + ground.of(cs)));
   } else {
-    rows(box.querySelector('.is-combat'), logFor(cs).lines().filter((l) => l.hunt === h.sessionId).slice(-FEED_LINES), { key: (l) => l.key, build: () => element(ctx.doc, '<li></li>'), patch: (li, l) => { attr(li, 'data-type', l.type); text(li, l.text); attr(li, 'title', l.text); } });
+    rows(box.querySelector('.is-combat'), feedLines(logFor(cs).lines(), h.sessionId), { key: (l) => l.key, build: () => element(ctx.doc, '<li></li>'), patch: (li, l) => { attr(li, 'data-type', l.type); text(li, l.text); attr(li, 'title', l.text); } });
   }
 }
 

@@ -63,7 +63,7 @@ export function ironPageHtml(v) {
     + pane('loot', lootHtml())
     + pane('prepare', prepHtml()
       + '<section class="hi-loadout">' + h4('hunts.head_go_as') + '<div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.head_go_as')) + '"></div><p class="hw-go-note"></p>'
-      + '<dl class="hf-rows"></dl><button type="button" class="hh-tool hw-go-prep" data-hs-act="go-prep">' + esc(t('hunts.open_prep')) + '</button></section>'
+      + '<dl class="hf-rows"></dl></section>'
       + afterHtml()
       + '<section class="hw-hd-party" aria-label="' + esc(t('hunts.head_party')) + '">' + h4('hunts.head_party') + '<p class="hw-hd-party-why"></p>'
       + '<div class="hw-hd-party-do"><button type="button" class="hh-tool hw-invite-here" data-hs-act="party-invite"></button><span class="hw-bring"></span></div><p class="hw-bring-none"></p></section>'

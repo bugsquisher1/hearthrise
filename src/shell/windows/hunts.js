@@ -52,7 +52,7 @@ import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
-import { detailHtml, footHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
+import { detailHtml, footHtml, patchGround, goHtml, patchGo, heroOf } from './hunt-detail.js';
 import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
 import { splitHere, splitWhy, pressSplit } from '../own-party.js';
 import { assignToBar } from '../bar-assign.js';
@@ -490,16 +490,16 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
   /* WITHDRAW (QA pass 7): a food or drink the bar names that only the account's Storage holds, into this hero's bag, by the Storage
      window's own door (ONE hr_bank_move; the server checks the stack and the bag's room). The count is the server's last `bank`. */
   if (action === 'take-storage') {
-    const item = el.getAttribute('data-item'), qty = Number(el.getAttribute('data-qty'));
-    runIntent(sc, repaint, () => cs.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),
-      () => t('bag.store_took', { n: whole(qty), item: itemNameFor(item, qty) }), cs);
+    const item = el.getAttribute('data-item'), qty = Number(el.getAttribute('data-qty')), to = heroOf(ctx, cs, el);
+    runIntent(sc, repaint, () => to.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),
+      () => t('bag.store_took', { n: whole(qty), item: itemNameFor(item, qty) }), to);
     return true;
   }
   /* PUT ON THE BAR (fast-forward round 3, pass G): an own food or drink the bag carries and no slot names, ONE bar intent (bar-assign.js
      assignToBar: ahead of the store's slot), so the hunt eats it before it buys */
   if (action === 'before-bar') {
-    const item = el.getAttribute('data-item');
-    runIntent(sc, repaint, () => assignToBar(cs, item), t('prep.putting_on_bar'), () => '', cs);
+    const item = el.getAttribute('data-item'), to = heroOf(ctx, cs, el);
+    runIntent(sc, repaint, () => assignToBar(to, item), t('prep.putting_on_bar'), () => '', to);
     return true;
   }
   if (action === 'bring-all') {

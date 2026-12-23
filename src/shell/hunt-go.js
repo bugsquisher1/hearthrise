@@ -42,7 +42,7 @@ import { shortOf } from './item-lore.js';
 import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { heroVitalsOf } from '../session/character-sections.js';
-import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
+import { weakFoodOf, weakFoodWords, weakVars, groundFloor } from './weak-food.js';
 import { cookNextOf } from './cook-next.js';
 import { storeUsePrice, CHARGE_SHEAF, sheafOfStore } from '../data/supply-basics.js';
 import { DANGER_GROUNDS, DANGER, openStepOf } from '../data/danger.js';
@@ -430,12 +430,12 @@ export function beforeLines(cs, o) {
 
 /* STORE FOOD TOO WEAK (weak-food.js, the one rule: the slot, the server's heal and HP, the food to use instead): a slot names one item until the
    player changes it, so a bar edited at Level 10 buys Salted Shrimp for good. The page drops "Safe at your level" over it (hunts.js). A heads-up,
-   never a stop. { id, text, short } or null. Hunt prep's checklist says the same line (readiness.js, post-140 audit C5). */
+   never a stop. { id, text, short, weak } or null (`weak`: its names and numbers, for the new Preparation tab's own words). Hunt prep's checklist says the same line (readiness.js, post-140 audit C5). */
 export const FOOD_WEAK_ID = 'food_weak';
 export function weakFoodLine(s, hunt, level, hpMax) {
   const floor = groundFloor(hunt, level);
-  const words = weakFoodWords('prep', weakFoodOf(s, floor), hpMax);
-  return words ? { id: FOOD_WEAK_ID, text: words, short: true } : null;
+  const weak = weakFoodOf(s, floor), words = weakFoodWords('prep', weak, hpMax);
+  return words ? { id: FOOD_WEAK_ID, text: words, short: true, weak: weakVars(weak, hpMax) } : null;
 }
 
 /* WHAT A DEATH WOULD COST, said before the risk is taken: the Blessings on, or the next one and its price. A heads-up, never a stop. All the server's. */

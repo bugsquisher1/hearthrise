@@ -194,7 +194,7 @@ export const HUNTS_TEXT = Object.freeze({
   party_bring_all: 'Bring all',
   bringing_all: 'Adding Heroes…',
   joined_all: '{names} joined the party',
-  go_on_now: 'on now',
+  go_on_now: 'Active',
   go_puts_on: 'Enter equips {setup} first',
   /* THE DANGER SCALE ON A GROUND'S PAGE (src/shell/windows/company-pane.js, 1056-danger-scale.sql). {depth} of {of}: the depth bar's notch. */
   head_stance: 'Risk',
@@ -331,7 +331,6 @@ export const HUNTS_TEXT = Object.freeze({
   fit_under: 'Above Your Level',
   move_party: 'Switch Hunting Ground',
   return_town: 'Return to Town',
-  open_prep: 'Hunt Preparation',
   hm: '{h}h {m}m',
   unlimited: 'Unlimited',
 });

@@ -53,6 +53,8 @@ import { SOCIAL } from './social.js';
 import { SHELL } from './shell.js';
 import { HUNTING } from './hunting.js';
 import { DEPTH } from './depth.js';
+import { BOOK } from './book.js';
+import { FIELDNOTES } from './fieldnotes.js';
 import { MARKET } from './market.js';
 import { WORLD_BOSS } from './boss.js';
 import { WIDGETS } from './widgets.js';
@@ -157,6 +159,8 @@ const SURFACES = {
   shell: SHELL,
   hunting: HUNTING,
   depth: DEPTH,
+  book: BOOK,
+  fieldnotes: FIELDNOTES,
   market: MARKET,
   boss: WORLD_BOSS,
   widgets: WIDGETS,

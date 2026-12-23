@@ -85,7 +85,7 @@ async function door(db, which, o = {}) {
      DZ-7 skips ends to settle long windows, then a short one. */
   const seq = (o.seq || Array.from({ length: o.windows || WINDOWS }, (_, i) => i + 2)).map((s) => (Array.isArray(s) ? s : [s, undefined]));
   const windows = Math.max(...seq.map(([w]) => w)) - 1;
-  const run = await prepare({ heroes: o.heroes || 1, windows, ...(o.windowMs ? { windowMs: o.windowMs } : {}), hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: o.gear || GEAR,
+  const run = await prepare({ heroes: o.heroes || 1, windows, ...(o.windowMs ? { windowMs: o.windowMs } : {}), hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: o.gear || GEAR,
     beforeEnter: planWith(o.risk === undefined ? 'steady' : o.risk, o.held || [HELD]) });
   /* the step each window's stored world stands at (the server's row after the commit), so a check reads the climb, not one window's end;
      `o.each(db, world)` reads the server after each window (DZ-2's section); `o.trace` collects the same steps where a refused window

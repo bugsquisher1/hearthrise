@@ -57,7 +57,7 @@ const fixture = ({ lit }) => async ({ db, uids, asUser, one: q, idem: id }) => {
 
 const EVIDENCE = [];
 async function door(db, which, o = {}) {
-  const run = await prepare({ heroes: o.heroes || 4, windows: WINDOWS, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR,
+  const run = await prepare({ heroes: o.heroes || 4, windows: WINDOWS, hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR,
     edgeRoot: o.edgeRoot, beforeEnter: fixture(o) });
   await run.warm();
   for (let w = 2; w <= WINDOWS + 1; w++) await run.step(w);

@@ -50,7 +50,7 @@ const LABELS = [
 const labelOf = (sql) => (LABELS.find(([k]) => k(sql)) || [null, 'tick: ' + sql.replace(/\s+/g, ' ').trim().slice(0, 50)])[1];
 
 export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer', windowMs = 90000, door = 'fire', db: given,
-  upTo, edgeRoot, pg = false, helloState = null, anchorMs = null, level = 20, tier = null, gear = null, beforeEnter = null } = {}) {
+  upTo, edgeRoot, pg = false, helloState = null, anchorMs = null, level = 20, tier = null, gear = null, beforeEnter = null, still = false } = {}) {
   if (!['fire', 'player', 'pieces', 'viewed'].includes(door)) throw new Error('door is fire | player | pieces | viewed');
   if (pg && upTo) throw new Error('--pg replays this tree\'s whole chain; --upto is PGlite only');
   const H = (await import('../tests/hunt-sessions-settle.mjs')).HARNESS;
@@ -199,10 +199,15 @@ export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer'
              public.hr_seed($1::uuid, $2::int, $4)::text as salt, public.hr_perks_of($1::uuid, $2::int) as perks`, [u, 0, 'accrue:x', 'intent:accrue:x']);
     /* the shipped client's ask names the version its record holds whole (character-session.js, the have field): the last answer
        that carried the character. A tree whose edge does not read it answers as it always did. */
-    const v = await M.HS.settleHunt({ exec: execSelf, user: u, slot: 0, mode: 'settle', bucket: null, project: true, live: true, ...(held === null ? {} : { have: held }), ...o });
+    const v = await M.HS.settleHunt({ exec: execSelf, user: u, slot: 0, mode: 'settle', bucket: null, project: true, live: true, ...budget(), ...(held === null ? {} : { have: held }), ...o });
     if (v && v.body && v.body.state && Number.isSafeInteger(v.body.version)) held = v.body.version;
     return v;
   };
+  /* `still`: the engine's timers stand at zero, for a test that compares what two doors store. A run is cut after HUNT_RUN_CUT_MS of real
+     time, so on a busy machine one door saved a shorter window than the other and the worlds differed with nothing wrong
+     (danger-db and carry-over-db, 2026-12-23). A cost bench leaves it off: it measures those timers. */
+  const zero = () => 0;
+  const budget = () => (still ? { budget: M.HS.engineBudget(undefined, zero, zero, null) } : {});
   const phases = { read: 0, propose: 0, commit: 0, wall: 0 };
   const kills = [];
   const killsOf = (out) => (out.members || []).reduce((n, m) => n + Number((m.delta && m.delta.journal && m.delta.journal.meta && m.delta.journal.meta.kills) || 0), 0);
@@ -225,7 +230,7 @@ export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer'
         return { fire: hunts };
       }
       if (door === 'fire') {
-        const r = (await M.TK.runTick({ exec, atMs: toMs,
+        const r = (await M.TK.runTick({ exec, atMs: toMs, ...(still ? { engineClock: zero, swingClock: zero } : {}),
           body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: windowMs, hunts: uids.map((u, i) => ({ user_id: u, slot: 0, session_id: sids[i] })) } })).body;
         if (!r.hunts || r.hunts.settled < 1) throw new Error('the fire settled nothing: ' + JSON.stringify(r.hunts || r));
         return { fire: r.hunts };

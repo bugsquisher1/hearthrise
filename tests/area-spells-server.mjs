@@ -134,7 +134,7 @@ async function door(db, which, noStagger) {
 }
 async function doorRun(db, which) {
   const refusedBars = [];
-  const run = await prepare({ heroes: 4, windows: WINDOWS, windowMs: WINDOW_MS, hunt: WARRENS, door: which, db, level: 38, anchorMs: ANCHOR, gear: (i) => GEAR[i],
+  const run = await prepare({ heroes: 4, windows: WINDOWS, windowMs: WINDOW_MS, hunt: WARRENS, door: which, still: true, db, level: 38, anchorMs: ANCHOR, gear: (i) => GEAR[i],
     beforeEnter: async ({ db: d, uids, asUser, one: ask, idem }) => {
       for (const [i, uid] of uids.entries()) {
         if (!BARS[i]) continue;

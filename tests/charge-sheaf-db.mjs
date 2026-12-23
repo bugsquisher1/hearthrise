@@ -78,7 +78,7 @@ async function proof(db) {
 async function play(db, which, control) {
   if (control) await db.query('update public.hr_hunt_basic_supplies set sheaf = 1');
   const d = DOORS[which];
-  const run = await prepare({ heroes: 1, windows: d.windows, windowMs: d.windowMs, hunt: GROUND, door: which, db, level: LEVEL, anchorMs: ANCHOR, gear: GEAR });
+  const run = await prepare({ heroes: 1, windows: d.windows, windowMs: d.windowMs, hunt: GROUND, door: which, still: true, db, level: LEVEL, anchorMs: ANCHOR, gear: GEAR });
   const sid = run.sessions[0];
   const after0 = Number(await one(db, 'select coalesce(max(id), 0) from public.player_ledger'));
   /* a window the server refuses outright (the harness's "settled nothing") is the run's verdict, never a harness fault */

@@ -132,5 +132,5 @@ export const HEROES = {
   recruits_why: 'Um grupo de quatro caça junto e enfrenta áreas que um herói só não consegue. A próxima área, o Esgoto, foi feita para um grupo.',
   recruits_change: 'A arma define como o herói luta. Você pode mudar depois, equipando outra arma na cidade.',
   recruits_next: 'Depois abra Caçadas e leve seu grupo ao Esgoto.',
-  recruits_roles: 'Grupo recomendado: 1 Tanque (Espada e Escudo), 1 Curandeiro (Cajado), 2 DPS. Escolha uma arma para cada recruta.',
+  recruits_roles: 'Grupo recomendado: 1 Tanque (Espada e Escudo), 1 Curandeiro (Cajado), 2 DPS.',
 };

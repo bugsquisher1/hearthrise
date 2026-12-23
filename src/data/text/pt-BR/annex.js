@@ -252,7 +252,7 @@ export const ANNEX = {
   ld_at_storage: 'No Depósito',
   ld_at_hero: 'Em Uso por {name}',
   ld_at_sale: 'À Venda',
-  ld_at_other: 'Reservado a Outro Herói',
+  ld_at_other: 'Item Reservado a Outro Herói',
   ld_at_none: 'Fora da Bolsa e do Depósito',
   ld_no_gear: '{slot}, espaço vazio',
   ld_overwrite: 'Substituir',

@@ -313,7 +313,7 @@ export const SHOP_TEXT = Object.freeze({
   /* the weapon a look swings (src/data/outfits.js `swing`) */
   swing_axe: 'Axe',
   swing_bow: 'Bow',
-  swing_mace: 'Mace',
+  swing_mace: 'Hammer',
   swing_staff: 'Staff',
   swing_sword: 'Sword',
   bless_free_until: 'Free Below Level {level}',

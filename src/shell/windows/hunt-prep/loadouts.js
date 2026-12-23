@@ -38,6 +38,7 @@ import { draftKey } from '../../prep-draft.js';
 import { readinessOf } from '../../readiness.js';
 import { roleName } from '../../role-name.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { loadoutName } from '../../widgets/iron-slots.js';
 import { targetOptionsHtml } from '../../widgets/settings-intent.js';
 import { figureHtml, paintFigures } from '../social-iron/figures.js';
 import { drawFor } from '../town-iron/brush.js';
@@ -65,7 +66,7 @@ function readOf(ctx, sc, repaint) {
   const rowOf = (n) => (saved || []).find((p) => p.preset === n) || null;
   /* the one in use stands on the boards too when the server keeps no loadout for it, except in town with none saved: there the form asks for the first */
   const list = !saved ? [] : (setupsOf(cs) || []).filter((x) => rowOf(x.preset) || hunting || saved.length)
-    .map((x) => ({ preset: x.preset, name: rowOf(x.preset) || saved.length ? x.name : t('annex.ld_n', { n: x.preset + 1 }), role: (!(hunting && x.inUse) && roleOfSet((rowOf(x.preset) || {}).gear)) || x.role, wears: x.role, row: rowOf(x.preset), inUse: x.inUse }));
+    .map((x) => ({ preset: x.preset, name: rowOf(x.preset) || saved.length ? loadoutName(x.name) : t('annex.ld_n', { n: x.preset + 1 }), role: (!(hunting && x.inUse) && roleOfSet((rowOf(x.preset) || {}).gear)) || x.role, wears: x.role, row: rowOf(x.preset), inUse: x.inUse }));
   const slots = setupSlotsOf(cs), count = Math.min(slots ? slots.count : 0, STANDS), full = !!saved && firstFree(saved) >= count;
   const form = !!saved && !!slots && !hunting && !full && (sc.adding || !saved.length);
   const at = form ? list.length : list.findIndex((x) => x.preset === sc.picked), on = form ? null : list[at] || null;

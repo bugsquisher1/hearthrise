@@ -53,6 +53,9 @@ export const CONTROLS = Object.freeze({
   'hs-close': 'head', 'hs-back': 'head', 'hs-help': 'head',
   // the new Chat (chat-iron.js, iron-chat.css): the bare marks in its head; the room its field speaks to is the picked choice, a setting a row with its switch
   'hk-x': 'head', 'hk-room': 'choice', 'hk-times': 'row',
+  // the first screens (src/app/iron, iron-door.css): the eye in a password's well, the language row, the six weapons and the dyes (picked choices), a hero's
+  // row, and the bare marks over what is painted on the square (a hero, the notice board)
+  'id-eye': 'head', 'id-lang': 'tab', 'id-weapon': 'choice', 'id-dye': 'choice', 'id-hero': 'row', 'id-mark': 'head',
   // the same square on a page inside an iron window (iron-kit's close cell: the Inventory's slot list, its picked stack)
   'ik-cell': 'head',
   // tabs: underlined words under the band

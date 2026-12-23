@@ -133,4 +133,19 @@ export const EARLY_TEXT = Object.freeze({
   wb_leave_ask: 'Leave the hunt and return to town?',
   wb_leaving: 'Leaving the hunt…',
   wb_town: 'Return to Town',
+  hunt_supplies: 'Hunt Supplies',
+
+  /* THE HUNT REPORT'S WAY ON (windows/report-next.js): the recommended ground, the recruits, the tasks a hunt paid */
+  nx_first: 'First Hunt Complete',
+  nx_go: 'Travel to {ground}',
+  nx_party: 'Recommended Party',
+  nx_party_n: '{n} / {of} Heroes',
+  nx_awaits: 'Your Party Awaits',
+  nx_awaits_line: { one: 'You\'ve reached Level {level} and can now recruit one more hero.', other: 'You\'ve reached Level {level} and can now recruit {count} more heroes.' },
+  nx_level: 'Hero Level',
+  nx_skill: '{skill} Skill',
+  nx_ready: 'Heroes Available',
+  nx_task: 'Hunting Task',
+  nx_today: 'Rewards Claimed Today',
+  nx_stats: 'Statistics',
 });

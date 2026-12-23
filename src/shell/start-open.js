@@ -13,6 +13,7 @@
 //   keepStart(ctx, row, open)  the player opened or closed it: their pick, written only when it changes
 //   standing(wm, layer)        the windows the player has open now, each with its tab and where it was dragged
 //   standAgain(wm, was, may)   ...opened again on the hero switched to (2026-12-18: a press on another hero's tab shut every window)
+//   shutAsk(ctx, id)           may the player's press shut this window now? (?ui=iron) one with unsaved changes asks first and stays
 //   createHomeAside(of, later) a home window never stands over the fight by itself (QA pass 9, 10): in a hunt one the player has not opened steps
 //                              aside (shut, not their pick) and comes back at its home in town; one the player opened stays, hunt after hunt,
 //                              unless its home has no room (a four-seat party panel over it): then only one opened in this hunt stands
@@ -21,6 +22,7 @@ import { switchOn, setSwitch } from '../session/player-switch.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { peersOf } from './settings-model.js';
 import { uiIron } from '../render/ui-skin.js';
+import { mayShutSlot } from './bar-draft.js';
 
 /* A startsOpen row's switch: its residue field, on until the player closes it; a row with a small form (`peek`: Chat, 8b.4) starts in it,
    shut until the player opens it. The new interface's Chat (?ui=iron) is a small see-through box, so there it starts open. */
@@ -37,6 +39,13 @@ export function keepStart(ctx, row, open) {
   const heroes = peersOf(ctx), sw = switchOf(row, ctx);
   if (switchOn(heroes, sw) === (open === true)) return false;
   return setSwitch(heroes, sw, open === true, serverNowOf(ctx.character));
+}
+
+/** May the player's press (Esc, the X, the window's key) shut `id` now? Configure action with a change not saved asks, Save or Discard, and stays. */
+export function shutAsk(ctx, id) {
+  if (id !== 'configure-action' || !uiIron(ctx.doc) || !ctx.character || mayShutSlot(ctx.character)) return true;
+  ctx.refresh(id);
+  return false;
 }
 
 /* Windows about one hunt or one thing picked, which the next hero has not picked: they stay behind. A modal and a startsOpen row have rules of their own. */

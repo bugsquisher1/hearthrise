@@ -73,6 +73,7 @@ import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor } from './slot-doors.js';
 import { depositChest } from '../../open-chest.js';
+import { DRAG_TYPE, DRAG_PIECE } from '../../drag-types.js';
 import { PIECE_ACTS, actPiece, freePiece } from './piece-acts.js';
 import { pressRareSquare } from '../../rare-square.js';
 
@@ -80,10 +81,6 @@ const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null;
 
 export const INVENTORY_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu', 'pointerdown', 'pointerup', 'pointercancel',
   'dragstart', 'dragover', 'dragleave', 'drop', 'dragend', 'mouseover', 'mouseout']);
-/** A bag stack in a drag (the action bar and the doll read it). */
-export const DRAG_TYPE = 'application/x-hearthrise-item';
-/** ...and one of the account's free Rares, by its piece id (?ui=iron: onto a Storage chest). */
-export const DRAG_PIECE = 'application/x-hearthrise-piece';
 const LONG_PRESS_MS = 500;
 /* "Link in chat": the item's id goes into the account's chat draft (ctx.account.social, src/social/chat-store.js
    addLink — the name and rarity render from the catalogue) and the chat shows. False when chat is not connected. */
@@ -361,6 +358,7 @@ function moveCursor(body, st, key) {
   const cols = first ? Math.max(1, Math.round((grid.clientWidth || grid.parentElement.clientWidth) / (first.offsetWidth + 2))) : 1;   // ?ui=iron: the list lends its cells to the grid round it
   const at = Math.max(0, ids.indexOf(st.sc.cursor));
   const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[key];
+  st.sc.picking = false;
   st.sc.cursor = ids[Math.max(0, Math.min(ids.length - 1, (st.sc.cursor ? at + step : 0)))];
 }
 
@@ -433,6 +431,7 @@ function onGridDrag(st, ev, repaint) {
 function onDoll(ctx, st, action, ev, el, repaint) {
   const sc = st.sc;
   const type = ev.type;
+  if (type === 'mouseover' && action === 'hunt-supply') { tipFor(ctx, st, el); return false; }
   if (type === 'mouseover' && (action === 'slot' || action === 'fit-row' || action === 'piece-open')) { dollTip(ctx, st, el, action); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   if (action === 'slot' && (type === 'dragover' || type === 'drop' || type === 'dragleave')) return onSlotDrag(st, ev, el, repaint);
@@ -466,7 +465,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   return false;
 }
 
-const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', ...PIECE_ACTS, 'give-piece', 'market-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
+const DOLL_ACTS = new Set(['hunt-supply', 'slot', 'fit-row', 'wear', 'unequip', ...PIECE_ACTS, 'give-piece', 'market-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;

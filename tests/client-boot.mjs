@@ -430,7 +430,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const back = await until(s.page, () => Array.from(document.querySelectorAll('link[href*="styles/windows.css"]')).some((l) => { try { return l.sheet.cssRules.length > 0; } catch (e) { return false; } }));
         const got = (await s.page.evaluate(order)).join(' ');
         if (!back) fails.push('B-19 [a stylesheet] a lost windows.css never comes back: ' + got);
-        else if (!/hunt\.css windows\.css tower\.css/.test(got)) fails.push('B-19 [a stylesheet] the sheets changed order: ' + got);
+        else if (!/hunt\.css windows\.css app\.css/.test(got)) fails.push('B-19 [a stylesheet] the sheets changed order: ' + got);
         if (docs.n !== 1) fails.push('B-19 [a stylesheet] the page reloaded under the player (' + docs.n + ' document loads)');
         if (hits < 2) fails.push('B-19 [a stylesheet] CONTROL: the route answered ' + hits + ' time(s)');
         await s.ctx.close();

@@ -21,6 +21,7 @@ import { dropPlan, SLOTS } from '../../prep-draft.js';
 import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { joinWords } from '../../../data/lang.js';
+import { CONSUMABLES } from '../../../data/consumables.js';
 
 /* A pointer that moved this far from its press is a drag, not a press. */
 const DRAG_START_PX = 6;
@@ -49,6 +50,12 @@ function whenWords(w, words = conditionWords) {
   return c.length ? t('bar.setup_when', { conditions: joinWords(c.map(words)) }) : t('prep.slot_always');
 }
 
+/* What a food or drink restores, in words, for the hover: the server's number for a store row, else the catalogue's; '' for anything else. */
+function givesWords(a, view) {
+  const c = a.type === 'consume' ? CONSUMABLES[a.id] : null, row = c && view ? (view.store || []).find((x) => x.id === a.id) : null, n = row && row.amount ? row.amount : c && c.source !== 'store' ? c.amount : 0;
+  return n > 0 ? t(c.kind === 'drink' ? 'bar.restores_mana' : 'bar.restores_health', { amount: n }) : '';
+}
+
 /** Patch the tiles from the copy; the counts are the server's (the view's slots, by action). */
 export function patchGrid(root, ctx, sc, view, off) {
   const bar = sc.draft ? sc.draft.slots : null;
@@ -71,7 +78,7 @@ export function patchGrid(root, ctx, sc, view, off) {
     const n = w && counts.has(key) ? counts.get(key) : null;
     text(li.querySelector('.hb-count'), n ? whole(n) : '');
     attr(li, 'aria-label', w ? t('prep.slot_filled', { n: i + 1, name: actionName(w.action) }) + ' ' + whenWords(w) : t('prep.slot_empty', { n: i + 1 }));
-    attr(li, 'title', w ? actionName(w.action) + ' · ' + whenWords(w, conditionTip) : null);
+    attr(li, 'title', w ? [actionName(w.action), givesWords(w.action, view), whenWords(w, conditionTip)].filter(Boolean).join(' · ') : null);
   }
 }
 

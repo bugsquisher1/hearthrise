@@ -41,10 +41,10 @@ const SHOWN = new WeakMap();            // the window's body -> the markup it ho
 
 export const KIND_NAME = Object.freeze({ food: t('hud.food'), drink: t('hud.drink'), ammo: t('hud.ammo') });
 const STAT_NAME = Object.freeze({ food: t('hud.hp'), drink: t('hud.mana') });
-const OVER_S = CONSUMABLE_RULES.overTimeMs / 1000;
+export const OVER_S = CONSUMABLE_RULES.overTimeMs / 1000;
 
 /* What one of a food or drink restores: the server's number for a shop row, else the catalogue's; null for ammunition or one it has not sent. */
-function amountOf(set, id) {
+export function amountOf(set, id) {
   const c = CONSUMABLES[id], row = (set.store || []).find((x) => x.id === id);
   return row && row.amount ? row.amount : c && c.source !== 'store' ? c.amount : null;
 }

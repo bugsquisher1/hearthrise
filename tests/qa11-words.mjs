@@ -204,7 +204,7 @@ async function pure(base) {
     if (clubWhy !== "No Club version") fails.push('QW-UNIT a Club hero reads ' + JSON.stringify(clubWhy));
     const ON = await imp('src/social/players-online.js');
     /* the new UI's short count says nothing before the server's first answer (copy-tonight QA #11: "— online") */
-    if (ON.onlineShort(null) !== '' || ON.onlineShort(214) !== '214 online') fails.push('QW-UNIT the short counter reads ' + JSON.stringify([ON.onlineShort(null), ON.onlineShort(214)]));
+    if (ON.onlineShort(null) !== '' || ON.onlineShort(214) !== '214 Players Online') fails.push('QW-UNIT the short counter reads ' + JSON.stringify([ON.onlineShort(null), ON.onlineShort(214)]));
     if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— players online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
     /* the press's Level is the server's (the roster row's `recruits` offer, 1136-recruit-any-count.sql), never a copy in the client */
     const SO = await imp('src/app/slot-offer.js');

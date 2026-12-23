@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/early-iron.mjs — THE EARLY GAME'S WINDOWS UNDER THE NEW INTERFACE (?ui=iron; the owner's approved prototype, 2026-12-22):
-// Recruit Heroes (src/shell/windows/recruit.js), the Cache (cache.js), the death card (death-iron.js), Welcome Back (src/shell/return-report.js).
+// Recruit Heroes (src/shell/windows/recruit.js), the Cache (cache.js), the death card (death-iron.js), Welcome Back (src/shell/return-report.js), and
+// what the Hunt Report leads to (report-next.js).
 //
 //   node tests/early-iron.mjs                 every rule, in the real page on a stub server
 //   node tests/early-iron.mjs --mutate        every planted defect must turn its rule RED
@@ -11,15 +12,18 @@
 //   EI-2  the Cache: its price before it is paid, asked once; the three rewards wait with Keep off until one is chosen
 //   EI-3  the death card: who fell and to what, the server's own XP lost and saved, Bless
 //   EI-4  Welcome Back: the hunt's report tells the return of a hunt it holds, and no other (a job, training, another hunt, the switch off)
+//   EI-5  the switch off: the live windows as they were, and the new stylesheet never asked for
+//   EI-6  the first Hunt Report: no Town Tasks, gold or stamina on it (owner 2026-12-22: "i thought we were removing town tasks from this screen?");
+//         the Recommended Hunt drawn, its Travel opening Hunts on that ground; Your Party Awaits with Recruit Heroes; the paid task; Close.
+//         An unopened Rare holds that place until it is opened, a second hunt is not called the first, and the live report keeps its Town Tasks
 //   EI-7  a hero slain while its party hunts on (next-copy review H15): it leaves the party's cards and stands under Your Heroes with where it is;
 //         the card's words are read over nothing of the fight, it says what Steady means, and the Blessing reads Active once bought; Rejoin asks in
 //         one line with the hero's name; with Details open it lies over no action; closed, the way back is on the hero's own card
-//   EI-5  the switch off: the live windows as they were, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back
+// ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/widgets/iron-fallen.js src/shell/widgets/party-panel.js src/styles/early.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js
+// mutant-anchors: src/shell/widgets/iron-fallen.js src/styles/early.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -230,9 +234,75 @@ async function offRule({ fails, open }) {
   await o.ctx.close();
 }
 
+/* the first hunt's report, as the owner met it: a Level 5 hero alone, the Mill Cellar outgrown, one hunting task paid, three recruits offered */
+const ENDED = Date.parse('2026-10-17T12:30:00Z'), RARE = '44444444-4444-4444-8444-444444444444';
+const firstHunt = (over = {}) => {
+  const id = '5d1c0f2e-0000-4000-8000-000000000001';   // the fixture hero's own hunt
+  const card = Object.assign({ id, hunt: 'mill_cellar', at: ENDED, reason: 'outgrown', ms: 1260000, kills: 47, xp: 388, gold: 421, lootValue: 422, balance: 807, lvFrom: 1, lvTo: 5, ups: [['melee', 1, 4]], dealt: 1964, taken: 212,
+    loot: [['rat_tail', 38]], supplies: [], bag: [], deaths: [], seen: true }, over.card);
+  return { residue: { huntSummaries: [card, ...(over.before || [])] }, mutateEnv: (e) => {
+    const h = e.hunt;
+    if (h.session_id !== id) throw new Error('the fixture hunt is ' + h.session_id);
+    inTown(e);
+    e.hunt = Object.assign({}, h, { hunt_id: card.hunt, ended: true, session: { end_reason: card.reason, ended_at: new Date(ENDED).toISOString(), phase: 'ended' } });
+    e.level = Object.assign({}, e.level, { level: 5 });
+    e.recruits = RECRUITS;
+    e.tally = Object.assign({}, e.tally, { held: [], paid_today: 1, per_day: 3, held_max: 3, recent: [{ claim: 'c1', at: new Date(ENDED).toISOString(), task: 'cellar_giant_rats', gold: 420, item: 'copper_ore', qty: 4 }] });
+    if (over.rare) e.pieces = { pieces: [{ id: RARE, rarity: 'rare', unopened: true, found_by: 0, session: id, at_ms: ENDED }], sell_left: 60, give_left: 5, auto_open: false };
+  } };
+};
+const HS = '[data-hs-win="hunt-summary"] ';
+const openReport = async (o) => {
+  await o.page.waitForTimeout(800);
+  if (!(await o.page.$(HS))) await openWin(o.page, 'l', 'hunt-summary');
+  return wait(o.page, (w) => { const h = document.querySelector(w + '.hsum-title'); return !!h && h.getClientRects().length > 0; }, HS, 8000);
+};
+const drawn = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel);
+async function reportRule({ fails, open, shot }) {
+  let o = await open({ ...VIEW, before: iron, oneHero: true, ...firstHunt() });
+  if (!o.up || !(await openReport(o))) fails.push('EI-6 the first Hunt Report did not open');
+  else {
+    const painted = await wait(o.page, (w) => { const c = document.querySelector(w + '.rn-view'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n > d.length / 8; }, HS, 8000);
+    if (!painted) fails.push('EI-6 the Recommended Hunt has no picture');
+    await o.page.waitForTimeout(500);
+    await shot(o.page, 'early-report');
+    const say = await text(o.page, HS);
+    if (/Town Tasks|Stamina|Sell Junk|Sell Spare/i.test(say) || (await drawn(o.page, HS + '.hsum-step'))) fails.push('EI-6 the report still lists Town Tasks: ' + say.slice(0, 900));
+    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the next ground', /Recommended Hunt Meadowbrook Thicket Travel to Meadowbrook Thicket/], ['its Levels', /Recommended Level 5–15/], ['the party against it', /Recommended Party 1 \/ 4 Heroes/],
+      ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['the Levels gained', /Hero Level 1 → 5/], ['the skill gained', /Melee Skill 1 → 4/], ['the paid task', /Giant Rats Defeated 420 gp, 4 Copper Ore Claimed/], ['the tasks left today', /Rewards Claimed Today 1 \/ 3/]])
+      if (!re.test(say)) fails.push('EI-6 the report leaves out ' + what + ': ' + say.slice(0, 900));
+    const cut = await o.page.evaluate((w) => { const box = document.querySelector(w.trim()).getBoundingClientRect(); return [...document.querySelectorAll(w + ':is(.rn-next, .rn-party, .rp-paid, .hsum-actions) *')].filter((e) => e.getClientRects().length && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || e.getBoundingClientRect().bottom > box.bottom)).map((e) => e.textContent.trim().slice(0, 40)); }, HS);
+    if (cut.length) fails.push('EI-6 words cut or past the window: ' + cut.slice(0, 4).join(' | '));
+    await o.page.click(HS + '.rn-recruit');
+    if (!(await wait(o.page, () => document.querySelectorAll('[data-hs-win="recruit"] .rc-hero').length === 3, null, 6000))) fails.push('EI-6 Recruit Heroes on the report does not open the recruits');
+    else await o.page.click('[data-hs-close="recruit"]');
+    if (await openReport(o)) {
+      await o.page.click(HS + '.rn-go');
+      if (!(await wait(o.page, () => { const w = document.querySelector('[data-hs-win="hunts"]'); return !!w && /Meadowbrook Thicket/.test(w.innerText); }, null, 6000))) fails.push('EI-6 Travel does not open Hunts on the ground it names');
+      else { await o.page.click('[data-hs-close="hunts"]'); await o.page.waitForTimeout(400); }
+    } else fails.push('EI-6 the report did not open again after the recruits');
+    if (await openReport(o)) {
+      await o.page.click(HS + '.rp-close');
+      if (!(await wait(o.page, (w) => !document.querySelector(w.trim() + ':not(.is-leaving)'), HS, 3000))) fails.push('EI-6 Close leaves the report open');
+    }
+  }
+  if (o.errors.length) fails.push('EI-6 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+  o = await open({ ...VIEW, before: iron, oneHero: true, ...firstHunt({ rare: true, card: { lvFrom: 4 } }) });
+  if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const b = document.querySelector(w + '.rr-break'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) fails.push('EI-6 a report with an unopened Rare does not offer to open it');
+  else {
+    if ((await drawn(o.page, HS + '.rn-next')) || (await drawn(o.page, HS + '.rn-party'))) fails.push('EI-6 the way on is drawn over an unopened Rare');
+    if (/First Hunt/.test(await text(o.page, HS))) fails.push('EI-6 a hunt begun at Level 4 is called the first');
+  }
+  await o.ctx.close();
+  o = await open({ ...VIEW, oneHero: true, ...firstHunt() });
+  if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const b = document.querySelector(w + '.hsum-step'); return !!b && b.getClientRects().length > 0; }, HS, 6000))) fails.push('EI-6 with the switch off the live report lost its Town Tasks');
+  await o.ctx.close();
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-7', slainRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
@@ -249,10 +319,15 @@ const MUTANTS = [
   ['EI-4 the report tells a hunt it does not hold', 'src/shell/return-report.js', 'top.id === a.session && ', ''],
   ['EI-4 the report tells a job', 'src/shell/return-report.js', 'a.work || ', ''],
   ['EI-5 the new death card is drawn for everyone', 'src/shell/windows/death.js', 'if (ctx && uiIron(ctx.doc)) return deathCardHtml();', 'if (ctx) return deathCardHtml();'],
+  ['EI-6 the Town Tasks stand on the report again', 'src/shell/windows/hunt-summary-iron.js', 'list: [], primary:', 'list: town.steps, primary:'],
+  ['EI-6 the way on lies over an unopened Rare', 'src/shell/windows/report-stage.js', 'open: !p, paid', 'open: true, paid'],
+  ['EI-6 Travel goes nowhere', 'src/shell/windows/report-next.js', "attr(go, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
+  ['EI-6 every lone report is the first hunt', 'src/shell/windows/hunt-summary.js', '&& !!cur && cur.lvFrom === 1', ''],
+  ['EI-6 the live report loses its Town Tasks', 'src/shell/windows/hunt-summary-iron.js', 'Object.assign({ list: town.steps }, town)', 'Object.assign({ list: [] }, town)'],
 ];
 
 async function main() {
-  const g = { guard: 'tests/early-iron.mjs', green: 'recruits by weapon with one ask; a Cache priced, asked, then chosen from; the death card on the server\'s row; Welcome Back only for the report\'s own hunt; the switch off leaves the live windows',
+  const g = { guard: 'tests/early-iron.mjs', green: 'recruits by weapon with one ask; a Cache priced, asked, then chosen from; the death card on the server\'s row; Welcome Back only for the report\'s own hunt; the first Hunt Report leads to the next ground and the recruits, with no Town Tasks; the switch off leaves the live windows',
     pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);

@@ -12,7 +12,8 @@
 //   IL-4  the Character: each row's label and each combat skill's name stand whole, and in the short form (1366) each fact's label and each
 //         section's head keep to one line (play-through fin2 3: Polish "Szansa na trafienie krytyczne" ran onto a second line the pane cut)
 //   IL-5  the Heroes: each row's presses hold their words
-//   IL-6  the Shop (play-through fin2 3): every ware's name stands whole on its board, the longest Portuguese and Polish ones too
+//   IL-6  the Shop (play-through fin2 3): every ware's name stands whole on its board, the longest Portuguese and Polish ones too,
+//         and Buy with its price stands inside its press for one and for two ("Comprar 2 por 42.000 gp")
 //   IL-7  the Hunt Report (fin2 1, 2): the foot's presses keep apart, and a hero's number keeps apart from
 //         its share of the party's, measured as a player sees the report with both drawn
 //   IL-8  English at 1366 (fin3): a long title on a narrow window (The Great Hearth, Tamsin's Tally, Friends) stands whole on
@@ -20,11 +21,15 @@
 //         left column ends on a whole task
 //   IL-9  Supplies and its Add Supply page: what a food or drink restores, its rule and its price each keep to their own column
 //         (2026-12-23: in Portuguese the price stood under the switch)
+//   IL-10 Party and Heroes with a leader of 20 letters, English too (town review T101): the name field and Invite stay in their row while a
+//         name is typed, a plate's state stands whole beside its role, and a Heroes row holds its name, role, readiness and party whole;
+//         a guide's price stands inside its press (in Polish it ran out of the window)
+//   IL-11 the Inventory: Equip Upgrades holds its words (in Portuguese they ran out of the press)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface in Portuguese and Polish - no word cut off, none over its neighbor
 // ci-run: node tests/iron-languages.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/heroes.css src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css src/data/text/pl-PL/data/shell-windows.js
+// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/iron-social.css src/styles/iron-inventory.css src/styles/heroes.css src/shell/windows/characters-iron.js src/shell/windows/party-iron.js src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css src/data/text/pl-PL/data/shell-windows.js
 // ═════════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SUMMARY as PT_SUMMARY } from '../src/data/text/pt-BR/summary.js';
@@ -33,6 +38,12 @@ import { AWAY as PT_AWAY } from '../src/data/text/pt-BR/away.js';
 import { AWAY as PL_AWAY } from '../src/data/text/pl-PL/away.js';
 import { HUNTS as PT_HUNTS } from '../src/data/text/pt-BR/hunts.js';
 import { HUNTS as PL_HUNTS } from '../src/data/text/pl-PL/hunts.js';
+import { CREW_TEXT as EN_CREW } from '../src/data/text/crew.js';
+import { CREW as PT_CREW } from '../src/data/text/pt-BR/crew.js';
+import { CREW as PL_CREW } from '../src/data/text/pl-PL/crew.js';
+import { WIDGETS as PT_WIDGETS } from '../src/data/text/pt-BR/widgets.js';
+import { WIDGETS as PL_WIDGETS } from '../src/data/text/pl-PL/widgets.js';
+import { party, GUIDE } from './_social-scenes.mjs';
 
 const RULES = { enabled: true, fee_bp: 100, fee_min: 1, cut_bp: 400, ttl_h: 168, max_listings: 50, max_lists_per_day: 200, min_level: 1, min_skill_level: 30 };
 const MARKET = '[data-hs-win="market"] ', CHARACTER = '[data-hs-win="character"] ';
@@ -45,7 +56,49 @@ const inTown = (e) => {
   e.character_sheet = { fresh: true, bestiary: { slain: 0, total: 102 }, combat: { role: 'melee_dps', damage: { min: 1, max: 16 }, accuracy_pct: 87.4, crit_pct: 12.5, defence: 27, physical_pct: 2.8 } };
   /* the wares whose names ran longest in play (fin2 3): Bronze-Rimmed Shield, Banded Leather Bracers, Banded Warhammer, Moonbloom Seed */
   e.shop = { offers: ['bronze_rimmed_shield', 'banded_leather_gloves', 'banded_warhammer', 'copper_ring', 'leather_gloves', 'moonbloom_seed']
-    .map((item, i) => ({ offer: 'gear.' + item, item, kind: 'gear', price: 100 + i * 50 })), bids: {} };
+    .map((item, i) => ({ offer: 'gear.' + item, item, kind: 'gear', price: 21000 + i * 50 })), bids: {} };
+};
+/* four heroes in town in a full party, whose leader carries the longest name a player may pick; and what the full party says beside the name field */
+const LEADER = 'Bartholomew Ironwood', FULL = { en: EN_CREW.room_made, 'pt-BR': PT_CREW.room_made, 'pl-PL': PL_CREW.room_made };
+const inParty = (e) => {
+  party()(e);
+  e.hero_slots = [0, 1, 2, 3];
+  e.account = Object.assign({}, e.account, { max_concurrent: 4 });
+  e.name = 'Maela Thornwood'; e.role = { weapon: 'sword' };
+  e.party.leader_seat = 1;
+  Object.assign(e.party.members[0], { level: 100, weapon: 'staff' });
+  Object.assign(e.party.members[1], { name: LEADER, level: 100 });
+  e.party.members[2].ended = { why: 'gold_out', at: null };   // the longest state a seat says: "Gold Reserve Reached"
+};
+/* In the page: the Party's name field against the window's top row, then each plate's second line: the state whole and inside its plate, the role
+   whole beside it or not drawn at all */
+const PLATES = (full) => {
+  const out = [], root = document.querySelector('[data-hs-win="hunt-party"]'), box = (e) => e.getBoundingClientRect(), words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  const top = box(root.querySelector('.so-top'));
+  const says = root.querySelector('.so-field-says');
+  if (full && !says.textContent) out.push('a full party says nothing beside the field');
+  if (full) says.textContent = full;   // the longest it says: whose heroes step out for the player who joins
+  for (const e of root.querySelectorAll('.so-field > *')) { const b = box(e); if (b.height && (b.top < top.top - 3 || b.bottom > top.bottom + 1)) out.push(e.className + ' leaves the top row: ' + Math.round(b.top) + '..' + Math.round(b.bottom) + ' in ' + Math.round(top.top) + '..' + Math.round(top.bottom)); }
+  const lines = [...root.querySelectorAll('.so-seat-h > .so-seat-r')].filter((e) => e.querySelector('b'));
+  if (lines.length !== 4) return out.concat('plates: ' + lines.length);
+  for (const l of lines) {
+    const b = words(l.querySelector('b')), r = l.querySelector('.so-seat-i > span:last-child'), row = box(l), w = words(r), drawn = w.top < row.bottom - 2;
+    if (b.right > row.right + 1) out.push('a state runs out of its plate: ' + l.textContent);
+    if (drawn && w.right > b.left - 3) out.push('a role meets the state: ' + l.textContent);
+  }
+  return out;
+};
+/* In the page: each Heroes row's words whole and inside the row, four rows with nothing to scroll */
+const ROWS = () => {
+  const out = [], root = document.querySelector('[data-hs-win="characters"]'), list = root.querySelector('.hz-scroll'), rows = [...root.querySelectorAll('.hz-list > .hz-row')];
+  if (rows.length !== 4) return ['rows: ' + rows.length];
+  for (const r of rows) for (const q of ['.hz-name', '.hz-role', '.hz-doing', '.hz-ready', '.hz-party']) {
+    const e = r.querySelector(q), b = e.getBoundingClientRect(), w = r.getBoundingClientRect(), who = r.querySelector('.hz-who').getBoundingClientRect();
+    if (!e.textContent || !b.width) out.push(q + ' says nothing');
+    else if (e.scrollWidth > e.clientWidth + 1 || b.right > who.right + 1 || b.bottom > w.bottom) out.push(q + ' is cut: ' + e.textContent);
+  }
+  if (list.scrollHeight > list.clientHeight + 1) out.push('the four rows scroll by ' + (list.scrollHeight - list.clientHeight) + ' of ' + list.clientHeight + ', room ' + Math.round(root.querySelector('.hz').getBoundingClientRect().bottom - root.querySelector('.hz-foot').getBoundingClientRect().bottom) + ', each ' + rows.map((r) => r.offsetHeight).join());
+  return out;
 };
 /* a hunt's kept card, so the Hunt Report has a foot and a hero column to draw (tests/alpha-windows-return.mjs AW-95's) */
 const CARD = { id: '11111111-0000-4000-8000-000000000095', hunt: 'mill_cellar', at: Date.parse('2026-10-17T12:30:00Z'), reason: 'left', ms: 910000, kills: 111, xp: 2327,
@@ -91,6 +144,7 @@ const FIT = ({ sel, apart }) => {
   for (const e of all) {
     const w = words(e), b = e.getBoundingClientRect();
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') out.push('cut: ' + name(e) + ' by ' + (e.scrollWidth - e.clientWidth));
+    else if (getComputedStyle(e).textOverflow === 'ellipsis' && w.width > e.clientWidth - parseFloat(getComputedStyle(e).paddingLeft) - parseFloat(getComputedStyle(e).paddingRight) + 0.5) out.push('ends in an ellipsis: ' + name(e));
     else if (w.width > b.width + 1 || w.height > e.parentElement.getBoundingClientRect().height + 4) out.push('past its place: ' + name(e));
   }
   const near = apart ? [...document.querySelectorAll(apart)].filter((e) => seen(e) && name(e)) : [];
@@ -152,9 +206,24 @@ async function checks(overrides, shots, opts) {
         if (!(await openWin(page, 'o', 'characters')) || !(await wait(page, () => !!document.querySelector('.hz-acts > button'), null, 6000))) fails.push('IL-5 the Heroes did not open' + at);
         else { await page.waitForTimeout(400); say('IL-5', await page.evaluate(FIT, { sel: '.hz-acts > button' })); await shot(page, 'heroes-' + lang + '-' + viewport.width); }
       }
+      if (runs('IL-11')) {
+        const wear = '[data-hs-win="inventory"] .iv .hw-upgrade';
+        if (!(await openWin(page, 'b', 'inventory')) || !(await wait(page, (x) => !!document.querySelector(x), wear + ' > button', 6000))) fails.push('IL-11 the Inventory did not open' + at);
+        else {   // this bag holds nothing better than what is worn, so the press is put up as an upgrade puts it
+          await page.waitForTimeout(400);
+          await page.evaluate(([q, words]) => { const e = document.querySelector(q), b = e.querySelector('button'); e.classList.add('is-on'); b.textContent = words; }, [wear, lang === 'pt-BR' ? PT_WIDGETS.equip_upgrades : PL_WIDGETS.equip_upgrades]);
+          say('IL-11', await page.evaluate(FIT, { sel: wear + ' > button' })); await shot(page, 'inventory-' + lang + '-' + viewport.width);
+        }
+      }
       if (runs('IL-6')) {
         if (!(await openWin(page, 'v', 'shop')) || !(await wait(page, () => document.querySelectorAll('.sp-ware .sp-bd').length > 3, null, 8000))) fails.push('IL-6 the Shop did not open' + at);
-        else { await page.waitForTimeout(400); say('IL-6', await page.evaluate(FIT, { sel: '[data-hs-win="shop"] .sp-ware:not(.is-blank) .sp-bd' })); await shot(page, 'shop-' + lang + '-' + viewport.width); }
+        else { await page.waitForTimeout(400); say('IL-6', await page.evaluate(FIT, { sel: '[data-hs-win="shop"] .sp-ware:not(.is-blank) .sp-bd' })); await shot(page, 'shop-' + lang + '-' + viewport.width);
+          await page.click('[data-hs-win="shop"] .sp-ware[data-item="banded_warhammer"]').catch(() => {});
+          for (const n of ['1', '2']) {
+            await page.click('[data-hs-win="shop"] .sp-qty [data-n="' + n + '"]', { timeout: 4000 }).catch(() => fails.push('IL-6 no amount to pick' + at)); await page.waitForTimeout(250);
+            say('IL-6 Buy ' + n, await page.evaluate(FIT, { sel: '[data-hs-win="shop"] .sp-acts > button' }));
+          }
+          await shot(page, 'shop-buy-' + lang + '-' + viewport.width); }
       }
       if (runs('IL-7')) {
         if (!(await openWin(page, 'l', 'hunt-summary')) || !(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .is-told .rp-close'), null, 8000))) fails.push('IL-7 the Hunt Report did not open' + at);
@@ -165,7 +234,7 @@ async function checks(overrides, shots, opts) {
         else {
           for (const t of ['browse', 'sell', 'offers', 'mine', 'history']) {
             await page.click(MARKET + '.ik-tab[data-tab="' + t + '"]'); await page.waitForTimeout(350);
-            say('IL-3 ' + t, await page.evaluate(FIT, { apart: MARKET + '.mk-lh > span' })); await shot(page, 'market-' + t + '-' + lang + '-' + viewport.width);
+            say('IL-3 ' + t, await page.evaluate(FIT, { apart: MARKET + '.mk-lh > span' })); if (t === 'browse') say('IL-3 the index', await page.evaluate(FIT, { sel: MARKET + '.mk-tabx' })); await shot(page, 'market-' + t + '-' + lang + '-' + viewport.width);
           }
           await page.click(MARKET + '.ik-tab[data-tab="browse"]'); await page.click(MARKET + '.mk-tabx:last-child');
           for (const [drop, v] of [['trait', 'last_file'], ['rank', '3']]) {
@@ -175,6 +244,32 @@ async function checks(overrides, shots, opts) {
         }
       }
       await A.ctx.close();
+    }
+    if (runs('IL-10')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+      const at = ' in ' + lang + ' at 1366', C = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, mutateEnv: inParty,
+        before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang) });
+      const { page } = C, say = (bad) => { if (bad.length) fails.push('IL-10' + at + ': ' + bad.slice(0, 3).join(' | ')); };
+      await page.evaluate(() => document.fonts.ready);
+      if (!C.up || !(await openWin(page, 'y', 'hunt-party')) || !(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-party"] .so-seat-h b'), null, 6000))) fails.push('IL-10 the Party did not open' + at);
+      else {
+        await page.waitForTimeout(400);
+        say(await page.evaluate(PLATES, ''));
+        await page.fill('[data-hs-win="hunt-party"] .so-field input', 'Wren'); await page.waitForTimeout(200);
+        say(await page.evaluate(PLATES, FULL[lang])); await shot(page, 'party-' + lang + '-1366');
+        await page.evaluate(() => document.activeElement.blur());
+      }
+      if (!(await openWin(page, 'o', 'characters')) || !(await wait(page, () => document.querySelectorAll('[data-hs-win="characters"] .hz-list > .hz-row').length === 4, null, 8000))) fails.push('IL-10 the Heroes did not open' + at);
+      else { await page.waitForTimeout(500); say(await page.evaluate(ROWS)); await shot(page, 'heroes-party-' + lang + '-1366'); }
+      await C.ctx.close();
+      /* the hero leads: the guides stand in Settings at this size, each with its price on the press */
+      const G = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, mutateEnv: party(), before: async (pg) => {
+        await pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
+        await pg.route(/\/hr_guide_quote(\?|$)/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ...GUIDE, state: 'none', guide: null, shares: 0, paid: [], fee: 16497 }) }));
+      } }), hire = '[data-hs-win="hunt-party"] .so-gd .hh-tool';
+      await G.page.evaluate(() => document.fonts.ready);
+      if (!G.up || !(await openWin(G.page, 'y', 'hunt-party')) || !(await G.page.click('[data-hs-win="hunt-party"] .ik-tab[data-tab="more"]', { timeout: 4000 }).then(() => true, () => false)) || !(await wait(G.page, (x) => !!document.querySelector(x), hire, 8000))) fails.push('IL-10 no guide stands for hire' + at);
+      else { await G.page.waitForTimeout(300); say(await G.page.evaluate(FIT, { sel: hire })); say(await G.page.evaluate(FIT, { sel: '[data-hs-win="hunt-party"] .so-gd-t > small' })); await shot(G.page, 'guides-' + lang + '-1366'); }
+      await G.ctx.close();
     }
     if (runs('IL-8')) {
       const at = ' in English at 1366';
@@ -251,12 +346,21 @@ const MUTANTS = [
   ['IL-3 a long column head stays on one line', 'src/styles/iron-market.css', L + '.mk-lh { align-items: end; white-space: normal;', L + '.mk-lh { align-items: end;'],
   ['IL-3 Latest Prices stays wide beside four lists', 'src/styles/iron-market.css', ', :root[data-ui="iron"]:not(:lang(en)) .mk-tools:has(> .mk-drops > :nth-child(4)) > .hh-tool {', ' {'],
   ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? word : '')", "''"],
+  ['IL-3 the index keeps the English spacing', 'src/styles/iron-market.css', L + '.mk-tabx { padding-inline: calc(2 * var(--m-ap)); letter-spacing: -.02em; }', ''],
+  ['IL-10 the field grows with what it says', 'src/styles/iron-social.css', '.so-field { display: flex; align-items: center; gap: 8px; height: 34px;', '.so-field { display: flex; align-items: center; gap: 8px;'],
+  ['IL-10 the Party\'s field takes the wide field\'s room', 'src/styles/iron-social.css', L + '.so:not(.so-party) .so-field .ik-search', L + '.so-field .ik-search'],
+  ['IL-10 a role keeps its place beside a long state', 'src/styles/iron-social.css', '.so-seat-i { flex: 1 1 0; min-width: 0; height: 1.24em; overflow: hidden; white-space: normal; }', '.so-seat-i { flex: none; }'],
+  ['IL-10 a long name keeps the wide font', 'src/shell/windows/characters-iron.js', "'is-long', sum.name.length > LONG", "'is-long', false"],
+  ['IL-10 a row\'s facts hold one line', 'src/styles/heroes.css', '.hz-who > .hz-facts { display: flex; flex-wrap: wrap;', '.hz-who > .hz-facts { display: flex;'],
+  ['IL-10 a guide\'s bonus takes the price\'s room', 'src/styles/iron-social.css', '.so-gd { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;', '.so-gd { white-space: nowrap; display: grid; grid-template-columns: 44px 1fr auto;'],
+  ['IL-11 Equip Upgrades keeps the English padding', 'src/styles/iron-inventory.css', L + '.iv .hw-upgrade > :is(.hh-tool, .hw-primary) { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }', ''],
   ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill > span { font-size: var(--t-small); line-height: 1; }', ''],
   ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(96 * var(--m-ap)) minmax(0, 1fr); }', ''],
   ['IL-9 the restore column keeps the English width', 'src/styles/iron-hud.css', 'minmax(0, 1fr) 148px 186px 76px', 'minmax(0, 1fr) 96px 186px 76px'],
   ['IL-9 the price column is a number wide', 'src/styles/iron-hud.css', '148px 186px 76px 42px', '148px 186px 40px 42px'],
   ['IL-5 a hero\'s presses keep the English width', 'src/styles/heroes.css', L + '.hz-acts { width: 142px; }', ''],
   ['IL-6 a shelf keeps its columns when a name runs past its board', 'src/shell/windows/shop-iron/shelves.js', 'while (cols > 3 && ', 'while (false && '],
+  ['IL-6 the counter\'s two presses are even halves', 'src/styles/iron-shop.css', L + '.sp-acts:has(> [data-hs-act="equip-picked"]) { grid-template-columns: auto auto; }', ''],
   ['IL-7 the foot\'s presses give way to each other', 'src/styles/report.css', '.hsum-actions > .hh-tool { flex-shrink: 0; }', '.hsum-actions > .hh-tool { flex: 0 1 0; min-width: 0; overflow: hidden; white-space: nowrap; }'],
   ['IL-7 the number and its share hold one line', 'src/styles/report.css',
     ':root[data-ui="iron"] .rr-lead:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(3 * var(--m-ap)); }\n:root[data-ui="iron"] .rr-lead small { flex: 1 0 100%; }',

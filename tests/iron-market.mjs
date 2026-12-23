@@ -285,6 +285,14 @@ async function checks(overrides, shots, opts) {
 async function watchRule(base) {
   const fails = [], imp = (p) => import(pathToFileURL(join(base, p)).href);
   const [{ mountMarketWatch }, { marketMine }] = await Promise.all([imp('src/shell/market-watch.js'), imp('src/session/market-intents.js')]);
+  /* a page loaded with a sale the player was not told of: a reload mid-play reads the same, so the new interface never says "while you were away" */
+  for (const skin of ['iron', null]) {
+    const said = [], cs = { status: 'open', record: { residue: {} }, edgeIntent: async () => ({ ok: true, body: { ok: true, rules: RULES, listings: [], pieces: [], history: [{ at: '2026-12-23T00:00:00Z', hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 5, gold: 216, each: 45, cut: 9 }] } }), setResidue() {}, load() {} };
+    const win = { document: { hidden: false, documentElement: { getAttribute: (k) => (k === 'data-ui' ? skin : null) } }, setTimeout: () => 0, clearTimeout() {} };
+    mountMarketWatch(win, { viewed: 0, character: () => cs, characters: () => [cs], subscribe: () => () => {} }, { say: (c, n) => said.push(n.text) });
+    for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+    if (said.length !== 1 || /while you were away/.test(said[0]) === !!skin || (skin && !/sold 5 Wolf Pelts? for 225 gp/.test(said[0]))) fails.push('IM-9 a sale found on ' + (skin ? 'loading' : 'signing in with the switch off') + ' said ' + JSON.stringify(said));
+  }
   for (const skin of ['iron', null]) {
     let now = Date.UTC(2026, 11, 23), reads = 0, loads = 0, sold = false, listed = false;
     const real = Date.now, timers = [], said = [];
@@ -344,6 +352,7 @@ const MUTANTS = [
   ['IM-8 Escape closes the Market over its open list', IRON, "  win.addEventListener('keydown', onKey, true);\n", ''],
   ['IM-9 a listing made after sign-in is never watched', WATCH, 'if (iron()) hearNewest();', ''],
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
+  ['IM-9 a reload is called an absence', WATCH, '!told && !iron()', '!told'],
   ['IM-9 a sale leaves the gold as it was', WATCH, '      cs.load();\n', ''],
   ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
 ];

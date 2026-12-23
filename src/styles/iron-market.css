@@ -112,6 +112,7 @@
 :root[data-ui="iron"] .mk-idx { position: absolute; right: calc(100% - 4 * var(--m-ap)); top: calc(11 * var(--m-ap)); width: calc(60 * var(--m-ap)); display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 :root[data-ui="iron"] .mk-tabx { width: calc(56 * var(--m-ap)); box-sizing: border-box; padding: 3px calc(3 * var(--m-ap)) 5px calc(3 * var(--m-ap)); border: var(--m-ap) solid var(--k-void); border-right: 0; background: var(--k-paper-e1); box-shadow: inset 2px 2px 0 var(--k-paper-e2), inset 0 -2px 0 var(--m-paper-4);
   font: 700 var(--t-micro)/1.2 var(--f-label); color: var(--k-mk-gutter); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+:root[data-ui="iron"]:not(:lang(en)) .mk-tabx { padding-inline: calc(2 * var(--m-ap)); letter-spacing: -.02em; }   /* "Amunicja i runy" and "Munição e Runas" whole */
 :root[data-ui="iron"] .mk-tabx:is(:hover, :focus-visible) { background: var(--k-paper-e2); outline: none; }
 :root[data-ui="iron"] .mk-tabx[aria-pressed="true"] { width: calc(60 * var(--m-ap)); background: var(--k-paper); color: var(--k-map-wax); box-shadow: inset 2px 2px 0 var(--k-mk-tab-hi), inset 0 -2px 0 var(--k-paper-e1); }
 :root[data-ui="iron"] .mk-tabx.is-gap { margin-top: calc(4 * var(--m-ap)); }

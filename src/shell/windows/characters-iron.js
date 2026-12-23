@@ -34,6 +34,7 @@ export const HERO_TABS = Object.freeze(['hero', 'rename', 'alerts']);
 
 /* a face's crop of the idle frame, art px a side: the row's socket and the page's */
 const FACE_ROW = 20, FACE_PAGE = 28;
+const LONG = 12;   // a name of more letters takes the row's narrower font (heroes.css .hz-name.is-long)
 
 const row = (k, label, o) => IK.row(label, '', Object.assign({ attrs: { 'data-row': k } }, o));
 const face = (px) => '<span class="hz-face' + (px === FACE_PAGE ? ' is-page' : '') + '"><canvas width="' + px * 2 + '" height="' + px * 2 + '" aria-hidden="true"></canvas></span>';
@@ -143,6 +144,7 @@ function patchHero(li, x, ctx, sc) {
   text(li.querySelector('.hz-lv'), lv ? whole(lv.level) : '');
   attr(li.querySelector('.hz-lv'), 'aria-label', lv ? t('heroes.strip_level', { level: lv.level }) : null);
   text(li.querySelector('.hz-name'), sum.name);
+  cls(li.querySelector('.hz-name'), 'is-long', sum.name.length > LONG);
   text(li.querySelector('.hz-role'), roleName(sum.role));
   const pick = li.querySelector('.hz-pick');
   attr(pick, 'data-slot', slot);
@@ -178,6 +180,7 @@ const shutRow = (doc) => element(doc, '<li class="hz-row is-shut ik-panel"><div 
 function patchShut(li, h) {
   const name = h.name || t('heroes.strip_no_name', { number: h.slot + 1 }), b = li.querySelector('button');
   text(li.querySelector('.hz-name'), name);
+  cls(li.querySelector('.hz-name'), 'is-long', name.length > LONG);
   text(li.querySelector('.hz-doing'), [h.level ? t('heroes.strip_level', { level: h.level }) : '', h.doing || ''].filter(Boolean).join(', '));
   attr(b, 'data-slot', String(h.slot));
   attr(b, 'title', t('heroes.strip_play_title', { name }));

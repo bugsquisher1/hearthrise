@@ -191,9 +191,10 @@ function paintBag(root, st, ctx, overWords) {
   patchFoot(root, st, ctx, overWords);
   patchStoreRow(root, st, ctx);
   patchSlotLine(root, st, ctx);
-  const line = root.querySelector('.iv-slot');
+  const line = root.querySelector('.iv-slot'), shut = line.querySelector('.ik-cell'), was = shut.getAttribute('data-slot');
   cls(line, 'is-on', !!sc.slot);
-  attr(line.querySelector('.ik-cell'), 'data-slot', sc.slot || null);
+  attr(shut, 'data-slot', sc.slot || null);
+  if (sc.slot && sc.slot !== was) line.scrollTop = 0;   // each slot's list opens at its best piece, not where the last one was left (hunting review H164)
   cls(root.querySelector('.iv-cache'), 'is-on', !!sc.cache);
   patchItem(root, st, ctx);
   /* with no room beside the Inventory Item Details covers it: what it opened there (a slot's list, Reroll, a cache) is shown, and it comes back after */

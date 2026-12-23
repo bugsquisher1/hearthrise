@@ -90,6 +90,7 @@ export const ASCENT_TEXT = Object.freeze({
   show_floor: 'Show Floor {floor}',
   show_room: 'Show Room {room}',
   death: 'Death Penalty',
+  death_none: 'None',
   death_tip_floor: 'A defeated hero returns to the ledge. No XP is lost and Blessings are not used.',
   death_tip_room: 'A defeated hero returns to the entrance. No XP is lost and Blessings are not used.',
   kill_xp: 'Skill XP',

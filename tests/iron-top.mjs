@@ -60,7 +60,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { clone, wait, sent, openWin, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
-import { MONSTERS, monsterLevelOf } from '../src/data/monsters.js';
+import { MONSTERS, shownLevelOf } from '../src/data/monsters.js';
 import { WIDGETS_TEXT as EN } from '../src/data/text/widgets.js';
 import { IRONHUD_TEXT as HUD_EN } from '../src/data/text/ironhud.js';
 import { WIDGETS as PT } from '../src/data/text/pt-BR/widgets.js';
@@ -568,10 +568,10 @@ async function bossRule({ fails, open, shot }) {
   await o.page.waitForTimeout(500);
   await shot(o.page, 'boss');
   const says = await read(), at = await boxes(o.page, { boss: '.hs-boss', slat: '.hi-slat' });
-  if (says !== 'framed rat_king.png Rat King | Boss · Level ' + monsterLevelOf(MONSTERS.rat_king) + ' | 1,120 / 1,400') fails.push('IT-13 the Rat King reads ' + says);
+  if (says !== 'framed rat_king.png Rat King | Boss · Level ' + shownLevelOf(MONSTERS.rat_king) + ' | 1,120 / 1,400') fails.push('IT-13 the Rat King reads ' + says);
   if (!at.boss || !at.slat || at.boss.t - at.slat.b !== 8) fails.push('IT-13 he is not where the target stood, 8 px under the plate: ' + JSON.stringify(at));
   /* every boss there is, in the three languages */
-  const all = Object.values(MONSTERS).filter((m) => m.boss).flatMap((m) => [EN, PT, PL].map((w) => [m.name, w.boss_level.replace('{n}', monsterLevelOf(m))]));
+  const all = Object.values(MONSTERS).filter((m) => m.boss).flatMap((m) => [EN, PT, PL].map((w) => [m.name, w.boss_level.replace('{n}', shownLevelOf(m))]));
   const cut = await o.page.$eval('.hs-boss', (b, l) => { const n = b.querySelector('.hi-target-name'), v = b.querySelector('.hi-target-lv'), was = [n.textContent, v.textContent];
     const out = l.filter(([name, level]) => { n.textContent = name; v.textContent = level; return n.scrollWidth > n.clientWidth; }).map((x) => x.join(', ')); [n.textContent, v.textContent] = was; return out; }, all);
   if (all.length < 30 || cut.length) fails.push('IT-13 of ' + all.length + ' the frame cuts ' + cut.slice(0, 3).join(' | '));
@@ -579,7 +579,7 @@ async function bossRule({ fails, open, shot }) {
   const dead = await next('millrace_sewer', 'rat_king', 0, 1);
   await shot(o.page, 'boss-fell');
   if (dead !== 'framed rat_king.png Rat King | Defeated | Wins: 4 | Dropped: Kingsgrate') fails.push('IT-13 killed he reads ' + dead);
-  const called = [await next('millrace_sewer_called', 'rat_king_called', 560), await next('millrace_sewer_called', 'rat_king_called', 280)].join(' // '), lv = 'framed rat_king.png The Rat King | Boss · Level ' + monsterLevelOf(MONSTERS.rat_king_called) + ' | ';
+  const called = [await next('millrace_sewer_called', 'rat_king_called', 560), await next('millrace_sewer_called', 'rat_king_called', 280)].join(' // '), lv = 'framed rat_king.png The Rat King | Boss · Level ' + shownLevelOf(MONSTERS.rat_king) + ' | ';
   if (called !== lv + '560 / 1,400 | Adds incoming | 2 lines // ' + lv + '280 / 1,400 | Enraged | 2 lines') fails.push('IT-13 past his lines he reads ' + called);
   if (o.errors.length) fails.push('IT-13 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();

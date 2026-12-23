@@ -12,6 +12,8 @@
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { createScene, NAME_Y } from './scene.js';
+import { standAt } from './parts.js';
+import '../../data/text/late/entry.js';
 
 const TIGHT_W = 1500, LOW_H = 860;
 /* the forged name's sheet: three heats beside each other, and the art px of it that hangs on the banner's pole */
@@ -30,6 +32,7 @@ export function createStage(win, version) {
   el.insertBefore(scene.canvas, mark);
   scene.ready.then(() => el.classList.add('is-lit'), () => { /* the windows stand on the dark */ });
   let now = null, frame = null, shut = null, z = 1, winL = 0;
+  /** @type {Record<string, any>} */
   const self = { el, scene, hits, hud, zoom: () => z, winLeft: () => winL, frame: () => frame };
 
   scene.onLight = (n) => { if (now && now.door) mark.style.setProperty('--heat', String(n === 6 ? 2 : n % 3)); };
@@ -53,8 +56,9 @@ export function createStage(win, version) {
       mark.style.setProperty('--z', String(z));
       /* the tagline is whole over the window, never either side of the banner (owner, 2026-12-22) */
       const mid = winL + now.width / 2, big = tight ? 22 : Math.round(z * 9.4), room = 2 * Math.min(mid - hx - NAME.w * z * 0.4, W - mid) - 24;
-      tag.style.fontSize = big + 'px';
-      if (tag.offsetWidth > room) tag.style.fontSize = Math.floor(big * room / tag.offsetWidth) + 'px';
+      const size = (px) => { tag.style.fontSize = px + 'px'; /** @type {HTMLElement} */ (tag.lastChild).style.fontSize = Math.max(12, Math.round(px * 0.74)) + 'px'; };
+      size(big);
+      if (tag.offsetWidth > room) size(Math.floor(big * room / tag.offsetWidth));
       tag.style.left = mid + 'px';
       tag.style.top = Math.max(8, frame.offsetTop - (tight ? 24 : 38) - tag.offsetHeight) + 'px';
     } else {
@@ -88,7 +92,7 @@ export function createStage(win, version) {
     const back = /** @type {HTMLElement} */ (doc.activeElement), { w: W, h: H } = self.size();
     overBox.innerHTML = IK.win('', { title: o.title, cls: 'id-win id-second', cells: [{ kind: 'close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title } });
     const box = /** @type {HTMLElement} */ (overBox.firstChild), w = Math.min(o.width, W - 60), h = Math.min(o.height, H - 60);
-    box.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + Math.round(((o.wide ? W : winL) - w) / 2) + 'px;top:' + Math.round((H - h) / 2 + 6) + 'px';
+    standAt(box, { width: w, height: h, left: Math.round(((o.wide ? W : winL) - w) / 2), top: Math.round((H - h) / 2 + 6) });
     o.body.classList.add('id-reader');
     o.body.tabIndex = 0;
     box.appendChild(o.body);

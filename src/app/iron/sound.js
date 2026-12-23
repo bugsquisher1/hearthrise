@@ -3,6 +3,7 @@
 // the player asks for it, silent in a hidden page and once the first screens are gone.
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/entry.js';
 import { IK } from '../../render/iron-kit.js';
 import { node } from './parts.js';
 

@@ -1,10 +1,12 @@
-// src/app/iron/dyes.js — THE DYES AS THE FIRST SCREENS NEED THEM: a --dye-N token's own color (src/styles/tokens.css), read once a page.
+// src/app/iron/dyes.js — THE TOKENS' OWN COLORS (src/styles/tokens.css) for what the first screens paint themselves, each read once a page.
 const HELD = new WeakMap();
 
-/** Dye `n` as '#rrggbb', or null. */
-export function colorOf(doc, n) {
+/** The color of the token `name`, or null. */
+export function tokenOf(doc, name) {
   let all = HELD.get(doc);
   if (!all) HELD.set(doc, all = new Map());
-  if (!all.has(n)) all.set(n, doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--dye-' + n).trim() || null);
-  return all.get(n);
+  if (!all.has(name)) all.set(name, doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue(name).trim() || null);
+  return all.get(name);
 }
+/** Dye `n` as '#rrggbb', or null. */
+export const colorOf = (doc, n) => tokenOf(doc, '--dye-' + n);

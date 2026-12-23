@@ -430,7 +430,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const back = await until(s.page, () => Array.from(document.querySelectorAll('link[href*="styles/windows.css"]')).some((l) => { try { return l.sheet.cssRules.length > 0; } catch (e) { return false; } }));
         const got = (await s.page.evaluate(order)).join(' ');
         if (!back) fails.push('B-19 [a stylesheet] a lost windows.css never comes back: ' + got);
-        else if (!/hunt\.css windows\.css tower\.css/.test(got)) fails.push('B-19 [a stylesheet] the sheets changed order: ' + got);
+        else if (!/hunt\.css windows\.css app\.css/.test(got)) fails.push('B-19 [a stylesheet] the sheets changed order: ' + got);
         if (docs.n !== 1) fails.push('B-19 [a stylesheet] the page reloaded under the player (' + docs.n + ' document loads)');
         if (hits < 2) fails.push('B-19 [a stylesheet] CONTROL: the route answered ' + hits + ' time(s)');
         await s.ctx.close();
@@ -1877,7 +1877,7 @@ const MUTANTS = [
   ['Enter town comes back live under a slow town', 'src/app/hero-create.js', "    hold(t('heroes.entering'));\n", ''],
   ['a lost answer\'s retry gets a new key', 'src/app/hero-create.js', "    if (!tried || tried.name !== name || tried.set !== picked) tried =", '    tried ='],
   ['a first hero comes with a way picked for the player (GR-24)', 'src/app/hero-create.js', '  let picked = null;\n', "  let picked = 'tank';\n"],
-  ['no Hearth behind the sign-in (B-23)', 'src/app/boot.js', "renderAuthScreen(box, auth, mode, { signedIn });\n    raiseBackdrop(root, win);", "renderAuthScreen(box, auth, mode, { signedIn });"],
+  ['no Hearth behind the sign-in (B-23)', 'src/app/boot.js', "renderAuthScreen(box, auth, mode, { signedIn: () => startAccount(false) });\n    raiseBackdrop(root, win);", "renderAuthScreen(box, auth, mode, { signedIn: () => startAccount(false) });"],
   ['the Hearth is asked for before the crest is in (B-23)', 'src/app/auth-backdrop.js', '  if (!crest || crest.complete) after();\n', '  ask();\n  if (!crest || crest.complete) after();\n'],
   ['the Hearth picture is let go after its load (B-23, a GC between load and draw asks again)', 'src/app/auth-backdrop.js', '      held = img;\n', ''],
   ['the Hearth is drawn at a fraction of a device px (B-23)', 'src/styles/app.css', 'calc(1024 * var(--art-px)) calc(640 * var(--art-px))', '2048px 1280px'],

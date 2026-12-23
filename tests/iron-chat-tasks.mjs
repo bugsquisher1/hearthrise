@@ -11,7 +11,7 @@
 //   IC-4  the field speaks to the tab read; All, System and Combat keep the room it spoke to, and a room that went away falls back to Global
 //   IC-5  the icon counts the payments the list has not shown; Completed is the server's day, newest first
 //   IC-6  a finished task says why it is not paid (the day's limit, a full bag, the hunt), and nothing in the list is a Claim press
-//   IC-7  the suggested actions leave out a finished step, a tie, a loot plan's offer and the report's own Recruit row
+//   IC-7  the suggested actions leave out a finished step, a tie, a loot plan's offer and the report's own Recruit row; a line lists with commas
 //   IC-8  every rule of the sheet is scoped to the switch, and the list's words exist in all three languages with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron chat and tasks - the see-through Chat and the Tasks list draw by their rules
@@ -33,6 +33,7 @@ import { TASKS as pt } from '../src/data/text/pt-BR/tasks.js';
 import { TASKS as pl } from '../src/data/text/pl-PL/tasks.js';
 
 const SHEET = readFileSync(new URL('../src/styles/iron-chat.css', import.meta.url), 'utf8');
+const LIST = readFileSync(new URL('../src/shell/widgets/iron-tasks.js', import.meta.url), 'utf8');
 const CHAT = readFileSync(new URL('../src/shell/windows/chat.js', import.meta.url), 'utf8');
 const NOW = Date.parse('2026-12-22T18:00:00Z');
 const at = (min) => new Date(NOW + min * 60000).toISOString();
@@ -53,7 +54,7 @@ const tallyWith = (o) => parseTally(Object.assign({ held: [], paid_today: 1, per
 const HELD = (o) => Object.assign({ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 9, target: 9, done: true }, o);
 const tokens = (s) => [...JSON.stringify(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().filter((x, i, a) => a.indexOf(x) === i).join();
 
-const REAL = { edgeBox, ironChatTabs, ironChatTab, ironChatLines, unreadOf, unseenOf, paidTodayOf, waitLabel, suggestionOf, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, words: { en, pt, pl } };
+const REAL = { edgeBox, ironChatTabs, ironChatTab, ironChatLines, unreadOf, unseenOf, paidTodayOf, waitLabel, suggestionOf, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, list: LIST, words: { en, pt, pl } };
 
 /** Every red of the interface `M`. */
 async function check(M) {
@@ -96,6 +97,8 @@ async function check(M) {
   const step = (id, o) => M.suggestionOf(Object.assign({ id, title: 'T', words: 'W', verb: 'V', icon: null, done: false, count: 1, gold: 12, cost: 0 }, o), 30);
   ok('IC-7', ['choose', 'always', 'party'].every((id) => step(id) === null) && step('sell', { done: true }) === null, 'a left-out or finished step is drawn');
   ok('IC-7', step('sell').title === en.sell && step('ground', { name: 'The Sewer' }).words === 'The Sewer' && /30/.test(step('bless').words) && !/30/.test(step('bless', { cost: 500 }).words), 'a step does not read as the list says it');
+  const per = [2, 1].map((n, i) => ({ slot: i, name: ['Brannoc', 'Tamsin'][i], step: { count: n } })), crew = step('equip', { per, count: 3, icon: 'bronze_helm' });
+  ok('IC-7', crew.words.replace(/\u00a0/g, ' ') === 'Brannoc 2, Tamsin 1' && !/ · /.test(M.list.replace(/^\s*(\/\/|\/?\*).*$/gm, '')), 'the crew\'s upgrades read "' + crew.words + '", or a line of the list is strung with dots');
   /* IC-8 */
   const loose = [...M.sheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{[^{}]*\}/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith(':root[data-ui="iron"]'));
   ok('IC-8', !loose.length, 'not scoped to the switch: ' + loose.join(' | '));
@@ -118,6 +121,7 @@ const MUTANTS = [
   ['IC-6', 'a Claim press', { listHtml: () => ironTasksHtml() + '<button type="button">Claim</button>' }],
   ['IC-7', 'the report\'s Recruit row doubles the list\'s', { suggestionOf: (s, f) => suggestionOf(Object.assign({}, s, { id: s.id === 'party' ? 'tower' : s.id }), f) }],
   ['IC-7', 'a priced Blessing reads Free', { suggestionOf: (s, f) => suggestionOf(Object.assign({}, s, { cost: 0 }), f) }],
+  ['IC-7', 'a reward\'s line is strung with dots', { list: LIST.replace("join(', ')", "join(' · ')") }],
   ['IC-8', 'a rule outside the switch', { sheet: SHEET + '\n.hc-chat { opacity: 0; }' }],
   ['IC-8', 'a language lost a word', { words: { en, pt, pl: { ...pl, limit: undefined } } }],
 ];

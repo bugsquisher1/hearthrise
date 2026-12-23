@@ -12,6 +12,7 @@
 //   iron-item.js   Item Details, the window beside this one: what is picked, whom it suits, every press it has (item-acts.js)
 //   iron-sums.js   Combat and Hero          iron-kinds.js   the tabs' groups, and the junk a player still holds
 //   rare-slot.js   the first square         stand.js        the hero
+//   hunt-supplies.js  what a running hunt carries, over the Food and Gear tabs
 // What a press opens stands OVER the bag (a slot's line, Advanced view), so the window never changes size under the hand. What the window SAYS (an
 // answer, a selection, a sale's question, a full bag) takes its room from the grid's foot and covers nothing (Tyler 2026-12-22); the job at work is
 // the hero strip's and the Work window's to say.
@@ -45,6 +46,7 @@ import { itemHtml, patchItem, gemOf, pieceGem } from './iron-item.js';
 import { rareShown, subjectOf } from './item-facts.js';
 import { IRON_CATS, groupCounts, junkIds } from './iron-kinds.js';
 import { rareSlotHtml, patchRareSlot } from './rare-slot.js';
+import { huntSuppliesHtml, patchHuntSupplies, SUPPLY_ROWS } from './hunt-supplies.js';
 export { actStoreRow } from './store-row.js';
 export { actItem } from './item-acts.js';
 import { storeRowHtml, patchStoreRow } from './store-row.js';
@@ -76,7 +78,7 @@ export function ironHtml(g) {
     + '<div class="iv-col">' + sumsHtml() + upgradeLineHtml() + '</div></div></section>'
     + '<section class="iv-right">' + tabs + '<div class="iv-view"><div class="iv-page" hidden>' + IK.sec('')
     + '<button type="button" class="hh-tool is-link" data-hs-act="tab" data-tab="bag">' + t('bag.iv_back') + '</button></div><div class="iv-well">'
-    + '<section class="hw-pane" data-pane="bag" data-hs-act="grid"><div class="iv-cells ik-grid" style="--ik-cols:' + COLS + '">' + rareSlotHtml()
+    + '<section class="hw-pane" data-pane="bag" data-hs-act="grid">' + huntSuppliesHtml() + '<div class="iv-cells ik-grid" style="--ik-cols:' + COLS + '">' + rareSlotHtml()
     + '<ul class="hw-pockets" role="listbox" aria-label="' + t('satchel.bag') + '" aria-multiselectable="true"></ul></div><p class="hh-empty hw-none"></p>' + elsewhereHtml() + '</section>'
     + huntPaneHtml() + ringPaneHtml() + '</div>'
     + '<div class="iv-over iv-slot ik-panel">' + CLOSE('slot') + slotLineHtml() + '</div>'
@@ -94,16 +96,16 @@ const pieceCell = (g, p) => '<li class="hw-pocket ik-sock ' + pieceGem(p) + '" r
   + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(g, p) + '</span><b class="hw-count"></b><small class="hw-barkey hw-need"></small></li>';
 
 /* The sockets with nothing in them: every space the server's cap leaves on All (grid.js freeSpaces), else enough to finish the view. */
-function empties(st, filled, form) {
+function empties(st, filled, form, over) {
   if (!filled && (st.group !== 'all' || st.sc.query)) return 0;
-  const free = freeSpaces(st, false), least = ROWS[form] * COLS - filled;
+  const free = freeSpaces(st, false), least = (ROWS[form] - (over ? SUPPLY_ROWS : 0)) * COLS - filled;
   return Math.max(free, least, (COLS - (filled + free) % COLS) % COLS + free);
 }
 
 function patchCells(root, st, ctx, rare) {
-  const waits = patchRareSlot(root, ctx), form = root.getAttribute('data-form') || 'full';
+  const waits = patchRareSlot(root, ctx), carried = patchHuntSupplies(root, st, ctx), form = root.getAttribute('data-form') || 'full';
   const list = rare.list.map((p) => ({ key: 'rare:' + p.id, p })).concat(st.shown.map((r) => ({ key: r.id, r })));
-  const spaces = st.loaded ? empties(st, list.length + (waits ? 1 : 0), form) : 0;
+  const spaces = st.loaded ? empties(st, list.length + (waits ? 1 : 0), form, carried) : 0;
   for (let i = 0; i < spaces; i++) list.push({ key: ' space:' + i });
   patchBagCells(root, st, ctx, list, {
     piece: (p) => element(ctx.doc, pieceCell(ctx.glyphs, p)),
@@ -115,7 +117,7 @@ function patchCells(root, st, ctx, rare) {
     },
     gem: gemOf,
   });
-  const none = root.querySelector('.hw-none'), empty = st.loaded && !rare.list.length && !st.shown.length;
+  const none = root.querySelector('.hw-none'), empty = st.loaded && !rare.list.length && !st.shown.length && !carried;
   const label = (IRON_CATS.find(([id]) => id === st.group) || IRON_CATS[0])[1];
   cls(none, 'is-on', empty);
   text(none, !empty ? '' : st.sc.query ? t('satchel.no_matches') : st.group === 'all' ? t('satchel.bag_empty') : t('bag.iv_no_kind', { kind: label }));
@@ -171,6 +173,14 @@ function patchFoot(root, st, ctx, overWords) {
   prop(junk, 'disabled', st.sc.pending);
 }
 
+/** Paint everything from the server's sections. `overWords`: index.js overBagWords. */
+export function patchIronBag(root, st, ctx, overWords) {
+  const doc = root.ownerDocument, held = root.contains(doc.activeElement);
+  paintBag(root, st, ctx, overWords);
+  /* the press that had the keys is gone or off (a sale, a Trait taken): the Inventory takes them, so the next Escape is still this window's */
+  const at = doc.activeElement;
+  if (held && (!root.contains(at) || at.disabled || !at.getClientRects().length || at.closest('.iv-item.is-under'))) root.focus({ preventScroll: true });
+}
 function paintBag(root, st, ctx, overWords) {
   const { sc } = st, rare = rareShown(st);
   leavePage(st);
@@ -200,15 +210,6 @@ function paintBag(root, st, ctx, overWords) {
   cls(root.querySelector('.hw-bulk'), 'is-on', sc.tab === 'bag' && selectedIds(sc, st.items).length > 1);
   patchAdvanced(root, st, ctx);
   cls(root.querySelector('.iv-adv'), 'is-on', st.prefs.advanced);
-}
-
-/** Paint everything from the server's sections. `overWords`: index.js overBagWords. */
-export function patchIronBag(root, st, ctx, overWords) {
-  const doc = root.ownerDocument, held = root.contains(doc.activeElement);
-  paintBag(root, st, ctx, overWords);
-  /* the press that had the keys is gone or off (a sale, a Trait taken): the Inventory takes them, so the next Escape is still this window's */
-  const at = doc.activeElement;
-  if (held && (!root.contains(at) || at.disabled || !at.getClientRects().length || at.closest('.iv-item.is-under'))) root.focus({ preventScroll: true });
 }
 
 /** THE WINDOW FITS THE ROOM IT HAS (a hunt at 1366 x 768 leaves less than a town): six rows, or four with the worn set in four rows round a

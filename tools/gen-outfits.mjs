@@ -43,13 +43,14 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* THE FORWARD FILE (art thread 2026-12-15): 1269 carries every row again with the five all-weapon looks (a version for every role); 1266 stays as applied history.
+/* THE FORWARD FILE (hero creation 2026-12-23): 1661 carries every row again with the Grove Robe's hood, robe and boots and the Hooded Leathers' boots in their regions; 1269 stays as applied history.
+   (art thread 2026-12-15): 1269 carried every row again with the five all-weapon looks (a version for every role); 1266 stays as applied history.
    (lane/wardrobe-dyes 2026-12-15): 1266 carried every row again with the nine dyed looks' regions; 1264 (the roles) stays as staged history.
    (lane/wardrobe-shop 2026-12-14): 1262-wardrobe-looks-outfits-catalogue.generated.sql (the sixteen wardrobe looks) stays as
    staged history; this one carries every row again WITH ITS ROLES (hr_outfits.roles: the weapon roles a look has a version for, null = every
    role's; src/data/hunt-outfits.js OUTFIT_VERSIONS) and applies after it (its §0 still refuses before 2027-05-19-faction-outfit-path.sql:
    under the reader before that file, every hero would own every faction look). hr_outfit_set reads the roles (1265-outfit-versions.sql). */
-export const OUT_FILE = '1269-all-weapon-looks-outfits-catalogue.generated.sql';
+export const OUT_FILE = '1661-grove-and-bow-colors-outfits-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /** The dye colours from the token sheet, index by index. */
@@ -132,7 +133,8 @@ export function buildSql(O, dyes, palette, factionPieces) {
 -- role's (the base outfits). The sixteen WARDROBE LOOKS (the shop's place looks and showpieces: premium, no bundle, no pieces; nine take the hero's
 -- dyes in the regions they name, seven keep their drawn colors) each name their roles. THE FACTION LOOKS (lane/c-faction-outfit-path, 2026-11-18) stay: each FACTION LOOK with the pieces it needs (hr_outfits.pieces: the Flamebearer and the Emberkeeper,
 -- alone and with one of their add-ons each, owned only by a hero holding every piece; the two outfits with their factionwear sheets' regions,
--- the four add-on looks staged, no sheet and no regions yet). STAGED,
+-- the four add-on looks staged, no sheet and no regions yet). SINCE 2026-12-23 the Grove Robe takes dyes (hood, robe, boots) and the Hooded
+-- Leathers' boots do: two rows' regions, against the applied 1269. STAGED,
 -- NOT APPLIED. ORDER: after 1068-faction-company.sql (and 2027-05-19-faction-outfit-path.sql), which add the column and make hr_outfit_owned read the company's claims;
 -- §0 refuses before it, because under the old body every hero would own every faction look.
 -- Rows are UPSERTED (player_outfits references hr_outfits); a removed row is

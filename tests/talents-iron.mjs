@@ -8,9 +8,10 @@
 //   ... --shots DIR                          the window at each size, in the game's own faces, for the visual gate
 //
 //   TI-0  every talent has its mark, and a sentence with no hole in it at Levels 1, 30, 64, 100 and 200; with no rank bonus in the rules
-//         none is claimed
+//         none is claimed; every choice of talents has a name
 //   TI-1  at 1366×768 and 1920×1080, in town and in a hunt: the foot stands whole in the window, the window clears the action bar in a hunt,
-//         nothing runs off sideways or lies over its neighbour, and in town the whole map shows without scrolling
+//         nothing runs off sideways or lies over its neighbour, in town the whole map shows without scrolling, and All Weapons
+//         keeps its words on and off
 //   TI-2  the numbers are the server's: points, ranks, counts, Levels and the reset price; a locked talent says the Level it opens at
 //   TI-3  Learn sends ONE hr_talent_spend for this hero and the map changes only from the answer; a refused one changes nothing and says why
 //   TI-4  Auto-Allocate with points to spend asks first, then sends one hr_talent_auto_set; off sends none; a reset asks first and sends the
@@ -78,13 +79,14 @@ const act = (id, more = '') => '[data-hs-act="' + id + '"]' + more;
 /* TI-0, in the page itself: every talent's own sentence and mark */
 const SENTENCES = async () => {
   await import('/src/data/text/late/roads.js');
-  const L = await import('/src/render/talent-lines.js'), A = await import('/src/shell/windows/talents/iron-art.js'), D = await import('/src/data/talents.js'), bad = [];
+  const L = await import('/src/render/talent-lines.js'), F = await import('/src/shell/windows/talents/iron-facts.js'), A = await import('/src/shell/windows/talents/iron-art.js'), D = await import('/src/data/talents.js'), bad = [];
   for (const level of [1, 30, 64, 100, 200]) for (const n of D.TALENT_NODES) for (const o of ['rank', 'open', 'hearth', 'start', 'crossing'].includes(n.kind) || n.id === 'havora' ? [] : n.options || [null]) {
     const x = L.talentLines(n, o, level), all = x.gain.concat(x.cost), name = n.id + (o ? ' ' + o.id : '');
     if (!all.length || all.some((s) => !s || /undefined|NaN|null|\{|\}|Infinity|roads\./.test(s))) bad.push(name + ' at Level ' + level + ' says ' + JSON.stringify(all));
     /* a talent of Havora Crossing shows the ability it lends */
     if (level === 1 && n.kind !== 'border' && !A.hasMark(o ? o.id : n.id)) bad.push(name + ' has no mark');
   }
+  for (const n of D.TALENT_NODES) if (F.isBranch(n) && !F.branchOf(n.id)) bad.push(n.id + ' is a choice without a name');
   return bad;
 };
 
@@ -102,7 +104,9 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, errors, up } = await start({ viewport: { width, height }, mutateEnv: hero(64, ADV, { town }), shippedFonts: true });
       if (!up || !(await opened(page))) fails.push('TI-1 the window did not open at ' + at + ' ' + errors.slice(0, 2).join(' | '));
       else for (const all of [false, true]) {
+        const words = await said(page, '.itl-more');
         if (all) await press(page, act('itl-all'));
+        if (await said(page, '.itl-more') !== words || !(await page.$(W + '.itl-more[aria-pressed="' + all + '"]'))) fails.push('TI-1 All Weapons is a switch that changes its words at ' + at);
         /* read once every mark's picture is in: a busy runner took longer than the 400 ms this waited alone */
         await wait(page, (w) => { const l = [...document.querySelectorAll(w + '.itl-over .itl-n')]; return l.length > 11 && l.every((b) => { const i = b.querySelector('img'); return !!i && i.complete && i.naturalWidth > 0; }); }, W, 8000);
         await page.waitForTimeout(400);
@@ -269,6 +273,8 @@ async function checks(overrides, shots, opts) {
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
   ['TI-0 a talent loses its sentence', 'src/render/talent-lines.js', 'export function talentLines(', 'export function talentLines() { return { gain: [], cost: [] }; }\nfunction unread('],
+  ['TI-0 a choice has no name', DIR + 'iron-facts.js', "    case 'gash.x2': return t('roads.branch_gash_x2');\n", ''],
+  ['TI-1 the switch changes its words', DIR + 'iron.js', "esc(t('roads.all_weapons'))", "esc(sc.all ? '' : t('roads.all_weapons'))"],
   ['TI-1 every weapon\'s tabs run under the faces', 'src/styles/iron-talents.css', '.itl.is-all .itl-tabs .ik-tab { padding-inline: 4px; }', '.itl.is-all .itl-tabs .ik-tab { padding-inline: 14px; }'],
   ['TI-1 the foot is pushed out', 'src/styles/iron-talents.css', '.itl-main { ', '.itl-main { min-height: 800px !important; '],
   ['TI-2 the points are counted here', DIR + 'iron-map.js', "'.itl-points b'), whole(v.left)", "'.itl-points b'), whole(v.left + 1)"],

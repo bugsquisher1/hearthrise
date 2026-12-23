@@ -68,7 +68,7 @@ const LOOK = ([w, b]) => {
   const ys = [...new Set([...root.querySelectorAll('.hw-pocket')].map((e) => e.getBoundingClientRect()).filter((q) => q.top >= well.top - .5 && q.bottom <= well.bottom + .5).map((q) => Math.round(q.top)))];
   const grow = root.querySelector('.stg-grow').getBoundingClientRect(), bar = document.querySelector('.hb-bar');
   return { chests: [...root.querySelectorAll('.stg-chest')].map((e) => e.querySelector('b').textContent + ' ' + e.querySelector('small').textContent), cut: [...root.querySelectorAll('.stg-chest > b')].filter((e) => e.scrollWidth > e.clientWidth + 1).length, rows: ys.length, items: root.querySelectorAll('.hw-pocket[data-item]').length,
-    grow: grow.height > 8 && grow.bottom <= win.bottom, lap: Math.round(bag.right - win.left), out: bag.left < 0 || win.right > innerWidth, over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
+    grow: grow.height > 8 && grow.bottom <= win.bottom, lap: Math.round(Math.min(bag.right, win.right) - Math.max(bag.left, win.left)), out: bag.left < 0 || win.right > innerWidth, over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
 };
 
 async function checks(overrides, shots, opts) {

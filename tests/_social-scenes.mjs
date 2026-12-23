@@ -24,8 +24,15 @@ export const party = (o = {}) => (e) => {
     members: [seat(0, 'Maela', 14, 'staff', more), seat(1, 'Bram', 13, 'sword', more), seat(2, 'Rook', 15, 'bow', more), seat(3, 'Tamsyn', 12, 'wand', more)].slice(0, o.size || 4) };
   e.party_people = [{ seat: 2, user: ROOK, slot: 0, name: 'Rook', player: 'Rook' }, { seat: 3, user: ROOK, slot: 1, name: 'Tamsyn', player: 'Rook' }].slice(0, Math.max(0, (o.size || 4) - 2));
 };
+/** The scene `env` with the hero out in its hunt (the page's own), so the window stands under the hunt's plate. */
+export const inHunt = (env) => (e) => {
+  const kept = Object.fromEntries(['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events'].map((k) => [k, e[k]])), state = e.state;
+  env(e);
+  Object.assign(e, kept);
+  e.state = Object.assign({}, state, { gold: e.state.gold, gold_v: e.state.gold_v });
+};
 /** Two invitations wait. */
-export const invited = (e) => { alone(e); e.party_invites = [{ id: id(70), hunt: 'mill_cellar', from: 'Rook', share: 2, can: [0, 1], bar: null }, { id: id(71), hunt: null, from: 'Wren', share: 0, can: [0], bar: 'party_full' }]; };
+export const invited = (e) => { alone(e); e.party_invites = [{ id: id(70), hunt: 'meadowbrook_thicket', from: 'Rook', share: 2, can: [0, 1], bar: null }, { id: id(71), hunt: null, from: 'Wren', share: 0, can: [0], bar: 'party_full' }]; };
 
 export const GUIDE = { ok: true, state: 'waiting', why: null, guide: 'tracker', shares: 2, share_max: 4, fee: 6480, guides: [{ guide: 'tracker', luck_pm: 50, xp_pm: 0 }, { guide: 'drillmaster', luck_pm: 0, xp_pm: 30 }], paid: [{ name: 'Maela', n: 1 }, { name: 'Rook', n: 1 }] };
 

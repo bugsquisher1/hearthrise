@@ -7,7 +7,7 @@
 //                                           that does not parse or a line with no IP id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/instant-press.mjs --shots <dir>  also write the popup and the answer in view (1440x900, 667x375)
 //
-// mutant-anchors: src/shell/press-ack.js src/session/intent-ledger.js src/session/character-session.js src/app/live-overlay.js src/shell/windows/play-cap.js src/shell/intent-words.js src/styles/windows.css src/shell/widgets/alerts.js src/shell/windows/work.js
+// mutant-anchors: src/shell/press-ack.js src/session/intent-ledger.js src/session/character-session.js src/app/live-overlay.js src/shell/windows/play-cap-door.js src/shell/intent-words.js src/styles/windows.css src/shell/widgets/alerts.js src/shell/windows/work.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs);
 // the character is tests/fixtures/alpha-envelope.json plus the Services sections.
@@ -450,7 +450,7 @@ const MUTANTS = [
   ['a second click in flight goes through', 'src/shell/press-ack.js', 'e.stopImmediatePropagation();\n      return;', 'return;'],
   ['the overlay shows for everyone', 'src/app/live-overlay.js', "return new URLSearchParams(String(search || '')).get('debug') === 'live';", 'return true;'],
   ['the ledger forgets to close an ask', 'src/session/intent-ledger.js', '      open.delete(entry.id);\n', ''],
-  ['the play cap opens no popup', 'src/shell/windows/play-cap.js', "    ctx.wm.open('play-cap');\n", ''],
+  ['the play cap opens no popup', 'src/shell/windows/play-cap-door.js', "    ctx.wm.open('play-cap');\n", ''],
   ['the play cap also shows at the window\'s foot', 'src/shell/intent-words.js', "playCapOf(r) ? '' : refusalText(r, cs)", 'refusalText(r, cs)'],
   ['a party\'s Start held back by the cap opens no popup', 'src/shell/intent-words.js', "r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats.find((x) => x && PLAY_CAP.has(x.error)) : null", 'null'],
   ['every refusal opens the popup', 'src/shell/intent-words.js', 'if (PLAY_CAP.has(r.error)) return r.error;', "if (r.error) return 'too_many_playing';"],

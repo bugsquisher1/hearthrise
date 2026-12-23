@@ -13,6 +13,7 @@ import { attr, prop, text } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { climbOf } from './tower-bar.js';
+import { bleedMarkHtml, bleedOn, patchBleed } from './iron-bleed.js';
 
 /* THE LEVEL OF EVERY MONSTER WHERE `cs` STANDS: the floor's in the Burning Tower, the room's in a Catacomb wing (src/core/hunt/tower.js reads each row at
    it, whatever the catalogue's row says: a Shrouded Pauper with 11 Health read Level 166 in Room 6; town review 2026-12-23 T97), 0 with the floor not
@@ -35,7 +36,7 @@ export function bossHtml(under) {
   return '<section class="hs-boss hi-target is-boss ik-panel" role="group" aria-label="' + t('widgets.the_boss') + '"><span class="hi-target-face"><img alt="" draggable="false"></span>'
     + '<div><p class="hi-target-line"><b class="hs-boss-name hi-target-name"></b><span class="hi-target-lv"></span></p>'
     + '<div class="hs-boss-track" role="meter" aria-label="' + t('widgets.health') + '" aria-valuemin="0"><i class="hs-boss-fill"></i><i class="hs-boss-mark is-adds"></i><i class="hs-boss-mark is-enrage"></i><em class="hs-boss-hp"></em></div>'
-    + '<p class="hs-boss-says"><span class="hs-boss-series"></span><span class="hs-boss-state"></span></p>' + under + '</div></section>';
+    + '<p class="hs-boss-says"><span class="hs-boss-series"></span><span class="hs-boss-state"></span></p>' + under + '</div>' + bleedMarkHtml() + '</section>';
 }
 
 /** Fill what only this frame has, from boss-bar.js's `v`: { monster, hp, max, fell, wins }, fought by `cs`. */
@@ -44,6 +45,7 @@ export function patchBoss(el, v, cs) {
   if (img.getAttribute('src') !== src) attr(img, 'src', src);
   prop(img, 'hidden', !src);
   text(el.querySelector('.hi-target-lv'), v.fell ? t('widgets.boss_fell') : levelWords(MONSTERS[v.monster], cs));
+  patchBleed(el.querySelector('.hi-bleed'), el.ownerDocument, v.fell ? 0 : bleedOn(cs, null, v.monster));
   const bar = el.querySelector('.hs-boss-track'), known = !v.fell && Number.isFinite(v.hp) && v.max > 0;
   prop(bar, 'hidden', v.fell && v.wins !== null);
   text(bar.lastElementChild, known ? whole(v.hp) + ' / ' + whole(v.max) : '');

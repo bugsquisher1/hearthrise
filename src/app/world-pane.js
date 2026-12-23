@@ -187,7 +187,9 @@ export async function mountWorldPane(host, character, o) {
     };
     /* ?ui=iron: the page turns as the new scene's first frame is drawn (../world/scene-turn.js): the panels paint and the camera hears their room first */
     const onScene = uiIron(doc) ? () => { if (shell) { shell.paint(); place(); } } : undefined;
-    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, personOf, onScene });
+    /* ...and a pointer on a creature's Bleed mark says what it is (../shell/widgets/iron-bleed.js) */
+    const onMark = uiIron(doc) ? (m) => { const hud = ironHud(doc); if (hud) { if (m) hud.showBleed(doc, stage, m, m.n); else hud.hideBleed(doc); } } : undefined;
+    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, personOf, onScene, onMark });
     runtime.sync();
   } catch (e) {
     console.error('[world] the world failed to load', e);

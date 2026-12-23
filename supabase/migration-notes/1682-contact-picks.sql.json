@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (iron-fs-privacy, backend-architect, 2026-12-23; the owner's two Settings rows \"Whispers From\" and \"Invites From\"; Security S-233): the account's two picks, each everyone (no row), friends or nobody. New table account_contact (no client grant; goes with the account, in its owner's data download), hr_contact_set (6 a minute, a change journalled once, answers with the envelope), the one rule hr_contact_ok (no client's), and the envelope's presence section says whispers and invites beside quiet (hr_presence_view restated from 1045, md5 pinned). No whisper and no invite changes yet. ORDER: 1682, before 1683 and 1684, which ask the rule. EDGE: none. CLIENT: either order."
+}

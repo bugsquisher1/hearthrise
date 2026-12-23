@@ -25,7 +25,7 @@ export const accountBody = () => '<div class="sm sm-ac" data-page="rows" data-da
   + IK.sec(t('account.data_title')) + line(t('annex.ac_mine'), t('account.data_what'), IK.btn(t('annex.ac_download'), { act: 'export' }))
   + '<div class="sm-ac-under">' + IK.row(t('annex.ac_daily'), String(ACCOUNT_EXPORTS_PER_DAY)) + '<p class="sm-said" data-said="data" role="status" aria-live="polite"></p></div>'
   + IK.sec(t('account.delete_title')) + line(t('annex.ac_all'), t('annex.ac_after', { days: days() }), IK.btn(t('account.delete'), { act: 'del-open' })) + '</div>'
-  + '<div class="sm-ac-form"><h3>' + esc(t('annex.ac_ask')) + '</h3><div class="sm-ac-two"><div>' + IK.sec(t('annex.ac_deleted')) + GONE.map((k) => IK.row(t('annex.ac_' + k), t(k === 'heroes' ? 'annex.ac_heroes_v' : 'annex.ac_everything'))).join('') + '</div>'
+  + '<div class="sm-ac-form"><h3>' + esc(t('annex.ac_ask')) + '</h3><div class="sm-ac-two is-facts"><div>' + IK.sec(t('annex.ac_deleted')) + GONE.map((k) => IK.row(t('annex.ac_' + k), t(k === 'heroes' ? 'annex.ac_heroes_v' : 'annex.ac_everything'))).join('') + '</div>'
   + '<div>' + IK.sec(t('annex.ac_now')) + IK.row(t('annex.ac_account'), t('annex.ac_suspended')) + IK.row(t('annex.ac_party'), t('annex.ac_party_v')) + IK.row(t('annex.ac_listings'), t('annex.ac_listings_v'))
   + IK.sec(t('annex.ac_kept')) + IK.row(t('annex.ac_trades'), t('annex.ac_record')) + IK.row(t('annex.ac_bought'), t('annex.ac_record')) + '</div></div>'
   + IK.sec(t('annex.ac_back')) + '<div class="sm-ac-two">' + IK.row(t('annex.ac_for'), days()) + IK.row(t('annex.after_days', { days: days() }), t('annex.ac_final'), { tone: 'loss' }) + '</div>' + IK.row(t('annex.ac_how'), t('annex.ac_how_v'))

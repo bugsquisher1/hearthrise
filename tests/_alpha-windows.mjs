@@ -217,6 +217,8 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
   const open = async (o = {}) => {
     const ctx = await browser.newContext({ viewport: o.viewport || { width: 1440, height: 900 } });
     const page = await ctx.newPage();
+    /* a browser lists 250 files and stops: past them "never asked for" reads true of anything (LO-3's mutant escaped, 2026-12-23) */
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
     page.setDefaultTimeout(6000);
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

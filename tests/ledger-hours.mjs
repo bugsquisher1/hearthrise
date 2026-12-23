@@ -37,6 +37,8 @@
 //  the cron's cursor keeps rows before the release and inside detail_minutes; the fence and the switch. --mutate: 10 defects.
 //  MEASURED locally on a cached chain: 9 s plain, 70 s --mutate.
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { HARNESS } from './hunt-sessions-settle.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { FIXTURES, measure } from './per-player-cost.mjs';
@@ -236,8 +238,21 @@ async function cronArms(db) {
   return red;
 }
 
+/* The older chain's limit on how fast a hero's pity may grow is older than the engine that plays here: v0.3.40 pays Meadowbrook Thicket's
+   pity at 1,091,200 a kill, STANDS_ON allows 425,289, and every save of that fixture was refused pity_over (run 51427750617). A mutant's
+   replay is given today's steps, read from the newest catalogue the generator wrote; the land that checks them is the chain's own. */
+async function pityOfToday(db) {
+  const dir = join(HARNESS.ROOT, 'supabase', 'migrations');
+  const file = readdirSync(dir).filter((f) => /^\d{4}-.*-trait-pieces-catalogue\.generated\.sql$/.test(f)).sort().pop();
+  const rows = /insert into public\.hr_piece_grounds \(hunt_id, max_rank, gear_level, pity_step_rare, pity_step_very_rare\) values\s*((?:\('\w+', \d+, \d+, \d+, \d+\),?\s*)+)/.exec(file ? readFileSync(join(dir, file), 'utf8') : '');
+  if (!rows) throw new Error(`ledger-hours: no hr_piece_grounds rows in ${file || 'any trait-pieces catalogue'}`);
+  await db.query(`update public.hr_piece_grounds g set pity_step_rare = v.r, pity_step_very_rare = v.vr
+    from (values ${rows[1].trim().replace(/,$/, '')}) v(hunt_id, max_rank, gear_level, r, vr) where v.hunt_id = g.hunt_id`);
+}
+
 async function runAll(patches) {
   const { db } = await bootReplay(patches ? { patches, upTo: STANDS_ON } : {});
+  if (patches) await pityOfToday(db);
   await plantFuelRuns(db); // town_hour_bench's fuel run left with the old skill: the inert bench is planted (tests/_fuel-runs.mjs)
   await pinDice(db);
   const M = await loadEdge(HARNESS.ROOT);

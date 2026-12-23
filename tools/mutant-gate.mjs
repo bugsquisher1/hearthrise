@@ -279,16 +279,17 @@ function releaseBase(env, io = REAL, get = io.reader(env), head = env.GITHUB_SHA
    (ci-history.mjs previousRelease). Null when none is found or GitHub cannot be read, and the caller fails safe as before. */
 function previousReleaseBase(env, io, get, head, refspecs) {
   try {
-    let deepened = false;
+    const deeper = [DEPTH, 2147483647];
     const isAncestor = (sha) => {
       if (!SHA.test(sha)) return false;
       if (!holds(io, sha)) fetchHistory(io, [`+${sha}:refs/hr-gate/previous`], 50);
       if (io.ok(['merge-base', '--is-ancestor', sha, head])) return true;
-      /* a shallow history may stop short of it: deepen once, as the merge base does */
-      if (deepened || gitOut(io, ['rev-parse', '--is-shallow-repository']) !== 'true') return false;
-      deepened = true;
-      fetchHistory(io, refspecs, DEPTH);
-      return io.ok(['merge-base', '--is-ancestor', sha, head]);
+      /* a shallow history may stop short of it: deepen, then take the whole of it (blobless), as the merge base does */
+      while (deeper.length && gitOut(io, ['rev-parse', '--is-shallow-repository']) === 'true') {
+        fetchHistory(io, [...refspecs, `+${sha}:refs/hr-gate/previous`], deeper.shift());
+        if (io.ok(['merge-base', '--is-ancestor', sha, head])) return true;
+      }
+      return false;
     };
     const p = previousRelease({ head, own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY, get, isAncestor });
     return p ? { sha: p.sha, how: `the previous release: main already holds this commit, and run ${p.id} on ${p.branch} went green at ${p.sha.slice(0, 9)}` } : null;

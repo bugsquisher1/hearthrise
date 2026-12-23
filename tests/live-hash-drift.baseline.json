@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 11961,
+  "replay_ms": 35534,
   "counts": {
     "tracked_names": 1524,
     "entries": 1321
@@ -10206,8 +10206,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c58de465ca33fed1fdac5321e3b4805a",
-        "norm_len": 68382,
+        "md5": "3ac29b443dd8443af798ebf368a9fcdc",
+        "norm_len": 68377,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -14457,6 +14457,7 @@
       "touched_by": [
         "1186-keep-going.sql",
         "1575-stamina-to-work.sql",
+        "1795-party-stamina-to-work.sql",
         "2027-04-24-bench-resume.sql",
         "2027-04-25-hunt-itinerary.sql"
       ],
@@ -14467,11 +14468,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "fe9652d58a49b5705736c751a21c28a0",
-        "norm_len": 6623,
+        "md5": "b9c41bc6406e0d4723738c3f71ecdacb",
+        "norm_len": 8278,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1186-keep-going.sql, 1575-stamina-to-work.sql, 1795-party-stamina-to-work.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1795-party-stamina-to-work.sql."
     },
     {
       "sig": "hr_hunt_risk_set(p_slot integer, p_risk text, p_idem uuid)",

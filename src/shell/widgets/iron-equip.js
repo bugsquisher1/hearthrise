@@ -26,6 +26,7 @@ import { gearLocked, wearBlock } from '../gear-gate.js';
 import { needOf, shortOf } from '../item-lore.js';
 import { assignToBar } from '../bar-assign.js';
 import { itemIconHtml, itemName } from './bits.js';
+import { statusRow, line } from './iron-waits.js';
 import { ammoKindName, lastSlotName, needRow, patchBody, ruleHtml, ruleSec } from './iron-supplies.js';
 
 const strOf = (it) => Number(it.rangeStrB || it.strB) || 0;
@@ -59,8 +60,8 @@ export function equipTipHtml(ctx, id, n) {
     + IK.row(t('ironhud.spent'), spentWords(id)) + needRow(ctx.character, id), IK.row(t('hud.ir_carried'), whole(n)));
 }
 
-/** The tooltip of the socket with nothing in it. `of`: 'ammo' or 'whetstone'. */
-export const emptySocketTip = (of) => IK.tip({ name: lastSlotName(of), sub: t('ironhud.none') }, IK.row(t('ironhud.used_with'), t('ironhud.fits_' + of)), IK.row(t('ironhud.click'), t('ironhud.change_' + of)));
+/** The tooltip of the socket with nothing in it. `of`: 'ammo' or 'whetstone'; `dry`: the hero's weapon has nothing it can fire (the red !). */
+export const emptySocketTip = (of, dry = false) => IK.tip({ name: lastSlotName(of), sub: t('ironhud.none') }, (dry ? statusRow(t('ironhud.st_miss'), 'loss') + line(t('hud.ammo_none_title')) : '') + IK.row(t('ironhud.used_with'), t('ironhud.fits_' + of)), IK.row(t('ironhud.click'), t('ironhud.change_' + of)));
 
 /**
  * Patch the open window. `n`: { plan (the ammunition's supplyPlan), role, bag (what the hero carries: [{ id, qty }]) } as the bar last read it; `msg`: its answer line.

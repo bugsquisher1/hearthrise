@@ -6,7 +6,7 @@
 // preselected, bigger or first by design. "Not now" is always there and costs nothing: the hero hunts every ground the same, and the
 // Faction tab in Character offers the choice again.
 // WHEN: the server's `factions` section says can_join (it counted the Krell kill, the hero has no side, the switch is on), and the
-// prompt was not answered "Not now" for this hero. That answer is display state: `faction:join` in the residue's `alerts.seen` (the
+// prompt was not answered "Not now" for any hero of the account. That answer is display state: `faction:join` in the residue's `alerts.seen` (the
 // death popup's own dismissal list), so a reload or another device doesn't ask again; the tab still does.
 // The Join press ASKS FIRST (the faction QA 2026-11-19 #2): "Join the First Flame?", the side lock that starts now and a swap's cost,
 // Confirm or Back. Confirm is ONE intent (src/session/faction-intents.js); the side shows only from the re-read envelope, and the prompt
@@ -35,8 +35,8 @@ const IRON = bodyLoader(new URL('./faction-join-iron.js', import.meta.url).href 
 /** The dismissal id in the residue's alerts.seen. */
 const JOIN_SEEN = 'faction:join';
 const SCRATCH = new WeakMap();
-/* pending/msg: the one Join in flight and its answer; ask: the side whose Join is asking for a Confirm, else null */
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('faction-join', { pending: false, msg: '', ask: /** @type {string|null} */ (null) }, { ask: null }); SCRATCH.set(cs, s); } return s; };
+/* pending/msg: the one Join in flight and its answer; sent: a Join was pressed here; ask: the side whose Join is asking for a Confirm, else null */
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('faction-join', { pending: false, msg: '', sent: false, ask: /** @type {string|null} */ (null) }, { ask: null }); SCRATCH.set(cs, s); } return s; };
 const alertsOf = (cs) => { const r = cs && cs.record && cs.record.residue && cs.record.residue.alerts; return r && typeof r === 'object' ? r : {}; };
 /* "Not now" on this page: an envelope that lands before the residue put can't bring the prompt back. */
 const DISMISSED = new WeakSet();
@@ -47,8 +47,12 @@ function joinDismissed(cs) {
   return DISMISSED.has(cs) || (Array.isArray(seen) && seen.includes(JOIN_SEEN));
 }
 
-/** Should the prompt open by itself for this hero now? */
-const joinDue = (cs) => { const f = factionOf(cs); return !!f && f.canJoin && !joinDismissed(cs); };
+/** Should the prompt open by itself for this hero now? ONE CHOICE FOR EVERY HERO (hr_faction_join): a side any of them stands on, or a "Not now" to any of
+ *  them, answers it for all. A hero not viewed since still holds the reading from before the join, so its own section alone asked again (town review T52). */
+const joinDue = (ctx) => {
+  const cs = ctx.character, f = factionOf(cs), all = ctx.peers ? ctx.peers().concat(cs) : [cs];
+  return !!f && f.canJoin && !all.some((o) => { const g = factionOf(o); return joinDismissed(o) || (!!g && !!g.side); });
+};
 
 /* Record "Not now" (display state only), sent at once so a reload right after doesn't ask again. */
 function dismiss(cs) {
@@ -150,7 +154,7 @@ renderFactionJoin.act = function actFactionJoin(ctx, body, action, ev, el) {
   const side = action === 'fx-join' ? el.getAttribute('data-side') : sc.ask;
   if (!f || !f.canJoin || !f.sides.includes(side) || sc.pending) return true;
   if (action === 'fx-join') { sc.ask = side; sc.msg = ''; repaint(); return true; }
-  sc.ask = null;
+  sc.ask = null; sc.sent = true;
   runIntent(sc, repaint, () => joinFaction(ctx.account, cs, side), t('factions.busy_join'), () => t('factions.joined', { side: sideName(side) }), cs);
   return true;
 };
@@ -162,7 +166,10 @@ renderFactionJoin.follow = function followFactionJoin(ctx) {
   if (!cs || typeof cs.subscribe !== 'function') return () => {};
   let showing = false;
   const check = () => {
-    if (!joinDue(cs) || ctx.wm.isOpen('faction-join')) return;
+    const open = ctx.wm.isOpen('faction-join'), f = factionOf(cs);
+    /* it opened on an old reading and the server has a side by now (joined on another device): nobody pressed Join here, so nothing is said */
+    if (open && showing && f && f.side && !scratchOf(cs).sent) ctx.wm.close('faction-join');
+    if (open || !joinDue(ctx)) return;
     showing = true;
     ctx.wm.open('faction-join');
   };

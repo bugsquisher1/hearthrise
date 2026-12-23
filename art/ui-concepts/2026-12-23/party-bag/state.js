@@ -109,7 +109,7 @@ const imbueReach = (id) => G.heroes.filter((h) => h.level >= HR.imbueWornFrom(id
 const imbuesOf = (slot) => Object.keys(HR.IMBUE_RULES).filter((id) => HR.imbueSlotOf(id) === slot).map((id) => ({ id, q: imbueHeld(id) })).sort((a, b) => !!b.q - !!a.q || imbueReach(b.id) - imbueReach(a.id));
 const imbuesFor = (h, slot) => imbuesOf(slot).filter((r) => r.q).map((r) => imbueSource(r.id, h));
 /* the empty imbuement slots something held can fill */
-const imbueGaps = () => G.heroes.flatMap((h) => IMB_SLOTS.filter((k) => h.eq[k] && !h.imbue[k] && imbuesOf(k).some((r) => r.q && h.level >= HR.imbueWornFrom(r.id, HR.imbueBandOf(r.id)))));
+const imbueGaps = (heroes = G.heroes) => heroes.flatMap((h) => IMB_SLOTS.filter((k) => h.eq[k] && !h.imbue[k] && imbuesOf(k).some((r) => r.q && h.level >= HR.imbueWornFrom(r.id, HR.imbueBandOf(r.id)))));
 
 /* ── moving a Trait onto a plain piece of the same slot ── */
 const carryFrom = (e) => ({ traits: e.piece.traits, signature: e.piece.signature, slot: I[e.id].slot, tier: I[e.id].tier });

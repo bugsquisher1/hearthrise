@@ -26,7 +26,7 @@ function sockOf(e, o) {
   if (!e) { if (o.eq) s.title = NAMES[o.slot] + ': ' + T('details.empty_slot'); return s; }
   s.dataset.e = e.uid; s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', nameOf(e) + (e.q > 1 ? ' ' + num(e.q) : ''));
   if (V.sel === e || (V.imb && V.pick && imbueOf(e) === V.pick)) s.classList.add('sel');
-  if (V.imb && V.full && !imbueOf(e) && !(o.eq && IMB_SLOTS.includes(o.slot))) s.classList.add('off');
+  if (V.imb && !imbueOf(e) && !(o.eq && IMB_SLOTS.includes(o.slot))) s.classList.add('off');
   if (!V.imb && !o.eq && REC.has(e.uid)) { const i = el('img', 'rec'); i.src = PACK['v-up']; i.alt = ''; s.appendChild(i); }
   if (V.sel !== e || !V.full) HK.hover(s, () => tipOf(e));
   return s;
@@ -134,19 +134,20 @@ function imbRows(h) {
 }
 const openSlot = (h, slot) => { V.at = V.at && V.at.h === h && V.at.slot === slot ? null : { h, slot }; V.pick = null; draw(); };
 const imbView = (on) => { V.imb = on; V.sel = V.carry = V.pick = V.at = null; draw(); };
-/* what an imbuement does for the whole party: its line, with the lowest and highest number of the heroes who can use it */
+/* what an imbuement does for the whole party: one number, never a range (owner, 2026-12-23): the average of the heroes who can use it */
 function partyLine(id) {
-  const n = G.heroes.map((h) => (imbueLine(id, h) || '').match(/[\d.]+(?=%)/)).filter(Boolean).map((m) => m[0]).sort((a, b) => a - b); if (!n.length) return T('details.need_level') + ' ' + HR.imbueWornFrom(id, HR.imbueBandOf(id));
-  return HR.IMBUE_RULES[id].tip.replace('{pct}', n[0] === n[n.length - 1] ? n[0] : n[0] + '\u2013' + n[n.length - 1]);
+  const n = G.heroes.map((h) => (HR.imbueEffect(id, HR.imbueBandOf(id), h.level) || '').match(/[\d.]+(?=%)/)).filter(Boolean).map((m) => +m[0]);
+  return n.length ? HR.IMBUE_RULES[id].tip.replace('{pct}', String(Math.round(n.reduce((a, b) => a + b, 0) / n.length * 10) / 10)) : T('details.need_level') + ' ' + HR.imbueWornFrom(id, HR.imbueBandOf(id));
 }
 /* the right column of the Imbue view: everything held, by slot; or, for one slot, what is on it and what can go on it */
-function imbuePanel(c) {
-  const at = V.at, box = el('div', 'bagbox hk-scroll imlist'); box.dataset.keep = 'imb' + (at ? at.h.i + at.slot : '');
+/* `solo`: the hero of the single window, whose every row is a press for that hero */
+function imbuePanel(c, solo) {
+  const at = V.at, who = at ? at.h : solo, box = el('div', 'bagbox hk-scroll imlist'); box.dataset.keep = 'imb' + (at ? at.h.i + at.slot : '');
   const rowOf = (r) => {
-    const e = at ? imbueSource(r.id, at.h) : heldAt(r.id)[0]?.e, rule = HR.IMBUE_RULES[r.id], why = !r.q ? '' : at ? whyNotImbue(r.id, at.h) : '', txt = (at ? imbueLine(r.id, at.h) : partyLine(r.id)) || '';
+    const e = who ? imbueSource(r.id, who) : heldAt(r.id)[0]?.e, rule = HR.IMBUE_RULES[r.id], why = !r.q ? '' : who ? whyNotImbue(r.id, who) : '', txt = (who ? imbueLine(r.id, who) || T('details.need_level') + ' ' + HR.imbueWornFrom(r.id, HR.imbueBandOf(r.id)) : partyLine(r.id));
     const n = el('div', 'irow' + (r.q ? ' pick' : ' none0') + (V.pick === r.id ? ' on' : ''), `<img alt="" src="${PACK['i/imbue_' + r.id]}"><span class="tx"><b>${rule.name}</b>${why || txt}</span><span class="q">${r.q ? '\u00d7' + r.q : 'None'}</span>`);
     n.title = r.q ? heldAt(r.id).map((x) => (x.h ? x.h.name : 'Storage') + ' ' + x.e.q).join('\n') : I[rule.part].n;
-    if (at) { if (r.q && !why) n.appendChild(btn(imbLabel(r.id), () => askImbue(e, at.h))); n.classList.remove('pick'); }
+    if (who) { if (r.q && !why) n.appendChild(btn(imbLabel(r.id), () => askImbue(e, who))); n.classList.remove('pick'); }
     else if (r.q) { n.dataset.e = e.uid; n.tabIndex = 0; n.setAttribute('role', 'button'); }
     return n;
   };
@@ -276,16 +277,17 @@ function foot(full) {
   const coin = el('span', 'coin', `<img alt="" src="${PACK['a/gen-hud/picks/coin-12.png']}" style="width:24px;height:24px;image-rendering:pixelated"> ${gp(G.gold)}`);
   const sort = btn('Sort by Value', () => { V.sorted = !V.sorted; draw(); }, '', { sel: V.sorted });
   const junk = full ? junkOf() : G.heroes[V.view].bag.filter((e) => kindOf(e) === 'junk'), sellJ = btn('Sell Junk', () => ask('Sell Junk?', [['Stacks', junk.length], [T('details.shop_value'), gp(junk.reduce((n, e) => n + valueOf(e), 0))]], 'Sell', () => { V.sel = null; done(sell(junk)); }), junk.length ? '' : 'None');
-  if (!full) { f.append(coin, el('span', 'cnt', `Bag ${G.heroes[V.view].bag.length} / ${G.heroes[V.view].cap}`), el('span', 'said', V.said), s, sort, sellJ); return f; }
+  const gaps = imbueGaps(full ? G.heroes : [G.heroes[V.view]]).length, imB = btn('Imbue' + (gaps ? ' (' + gaps + ')' : ''), () => imbView(!V.imb), '', { sel: V.imb }); imB.id = 'imbue'; imB.title = 'Empty Imbuement Slots: ' + gaps;
+  if (!full && V.imb) { f.append(coin, el('span', 'said', V.said), imB); return f; }
+  if (!full) { f.append(coin, el('span', 'cnt', `Bag ${G.heroes[V.view].bag.length} / ${G.heroes[V.view].cap}`), el('span', 'said', V.said), s, sort, sellJ, imB); return f; }
   const up = upgrades(), eqUp = btn('Equip Upgrades' + (up.length ? ' (' + up.length + ')' : ''), () => { let left = up, n = 0; while (left.length && n < 80) { const r = left[0]; wear(r.e, r.h, r.slot); n++; left = upgrades().filter((x) => !plan(x.e, x.h).off.length); } done('Equipped ' + n + ' items'); }, G.mode === 'hunt' ? TOWN : up.length ? '' : 'None'); eqUp.id = 'equp';
-  const gaps = imbueGaps().length, imB = btn('Imbue' + (gaps ? ' (' + gaps + ')' : ''), () => imbView(!V.imb), '', { sel: V.imb }); imB.id = 'imbue'; imB.title = 'Empty Imbuement Slots: ' + gaps;
   f.append(s, sort, sellJ, eqUp, imB, el('span', 'said', V.said), coin); return f;
 }
 function openWindow() {
   if (!window.READY) return; // a resize can arrive before the pictures have loaded
   measure(); const L = V.L; stage.style.width = L.w + 'px'; stage.style.height = L.h + 'px'; stage.style.transform = L.k < 1 ? `scale(${L.k})` : ''; stage.classList.toggle('isFull', V.full); stage.style.backgroundImage = `url(${PACK[G.mode]})`; stage.innerHTML = '';
   const w = V.full ? HK.window({ title: 'Inventory', w: L.w, h: L.h - 12, controls: ['small', 'close'], padX: L.pad, padY: 30 }) : HK.window({ title: 'Inventory', w: 238 + 14 + 146 + 20 + 394 + 84, h: 444, controls: ['large', 'close'] });
-  const k = V.full ? 'small' : 'large'; w.ctl[k].title = V.full ? 'Exit Full Screen' : 'Full Screen'; w.ctl[k].dataset.ctl = k; w.ctl.close.dataset.ctl = 'close'; w.ctl[k].onclick = () => size(!V.full); w.ctl.close.onclick = () => (V.full ? size(false) : say('Inventory Closed'));
+  const k = V.full ? 'small' : 'large'; w.ctl[k].title = V.full ? 'Exit Full Screen' : 'Full Screen'; w.ctl[k].dataset.ctl = k; w.ctl.close.dataset.ctl = 'close'; w.ctl[k].onclick = () => { const i = V.imb; size(!V.full); if (i) imbView(true); }; w.ctl.close.onclick = () => (V.full ? size(false) : say('Inventory Closed'));
   w.win.style.left = V.full ? 0 : Math.round((L.w - parseInt(w.win.style.width)) / 2) + 'px'; w.win.style.top = V.full ? '12px' : Math.round((L.h - 444) / 2) + 'px';
   stage.appendChild(w.win); V.win = w; draw();
 }
@@ -300,11 +302,16 @@ function draw() {
   } else {
     const h = G.heroes[V.view], nm = el('div', 'nm'), left = el('div', 'left'), sums = el('div', 'sums'), r = (l, v) => HK.row(l, v), tabs = el('div', 'tabs'), d = doll(h, 5, true); d.style.marginTop = 0;
     sums.append(HK.sec('Combat'), ...['defB', 'atkB', 'strB', 'rangeAtkB', 'magicAtkB'].map((k) => r(HR.statName(k), signed(sumOf(h, k)))), HK.sec('Hero'), r('Level', h.level), r(T('item.item_level'), ilOf(h))); left.append(d, sums);
+    if (V.imb) { /* the hero's three slots where the numbers were, and what goes on them where the bag was */
+      sums.innerHTML = ''; sums.classList.add('solo');
+      for (const k of IMB_SLOTS) { const w = h.imbue[k], n = el('div', 'imsolo' + (V.at && V.at.slot === k ? ' on' : ''), `<div class="sec">${NAMES[k]}</div><div class="r"><b class="${w ? '' : 'none0'}">${w ? HR.IMBUE_RULES[w.id].name : 'None'}</b>${w ? `<em class="${w.left < 3 ? 'low' : ''}">${Math.floor(w.left)}h</em>` : ''}</div><div class="te">${w ? imbueLine(w.id, h) : ''}</div>`); n.tabIndex = 0; n.setAttribute('role', 'button'); n.onclick = () => openSlot(h, k); sums.appendChild(n); }
+      const c = el('div', 'side solo'); nm.append(left, imbuePanel(c, h), foot(false)); b.appendChild(nm);
+    } else {
     for (const [k, l] of KINDS) { const x = el('div', 'tab' + (V.kind === k ? ' on' : ''), l + `<span class="n">${h.bag.filter((e) => k === 'all' || kindOf(e) === k).length}</span>`); x.onclick = () => { V.kind = k; draw(); }; tabs.appendChild(x); }
-    const w = el('div'); w.style.cssText = 'display:flex;min-height:0;width:394px'; w.appendChild(bag(h, 8, false)); nm.append(left, tabs, w, foot(false)); b.appendChild(nm);
+    const w = el('div'); w.style.cssText = 'display:flex;min-height:0;width:394px'; w.appendChild(bag(h, 8, false)); nm.append(left, tabs, w, foot(false)); b.appendChild(nm); }
   }
   stage.querySelectorAll('[data-keep]').forEach((n) => { if (keep[n.dataset.keep]) n.scrollTop = keep[n.dataset.keep]; });
-  if (V.full) { fit(); light(); } askBox();
+  if (V.full) fit(); if (V.full || V.imb) light(); askBox();
   document.querySelectorAll('#review [data-mode]').forEach((x) => x.classList.toggle('on', x.dataset.mode === G.mode));
 }
 const done = (said) => { V.said = said; draw(); };
@@ -347,7 +354,7 @@ document.addEventListener('pointerup', (ev) => {
   const at = placeOf(p.e);
   if (twice && at && wearable(p.e) && at.at === 'bag') return tryWear(p.e, at.h);
   /* in the Imbue view a press picks the imbuement or opens the slot; any other item goes back to the bag view with that item picked */
-  if (V.full && V.imb) {
+  if (V.imb) {
     const im = imbueOf(p.e); if (im) { V.pick = V.pick === im ? null : im; V.at = null; return draw(); }
     if (at && at.at === 'worn' && IMB_SLOTS.includes(at.slot)) return openSlot(at.h, at.slot); V.imb = false; V.pick = V.at = null;
   }
@@ -378,9 +385,9 @@ document.addEventListener('keydown', (ev) => {
   const typing = ev.target.tagName === 'INPUT';
   if (ev.key === 'Escape') { if (V.ask) { V.ask = null; return draw(); } if (typing && V.q) { V.q = ''; return draw(); } if (V.carry) { V.carry = null; return draw(); } if (V.sel) { V.sel = null; return draw(); } if (V.pick || V.at) { V.pick = V.at = null; return draw(); } if (V.imb) return imbView(false); if (V.full) size(false); return; }
   if (typing) return;
-  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[data-e],.tab,.pbtn,.pick')) { ev.preventDefault(); if (ev.target.dataset.e) { const e = byId.get(+ev.target.dataset.e), id = e.uid; V.sel = V.sel === e ? null : e; draw(); $(`[data-e="${id}"]`)?.focus(); } else ev.target.click(); }
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[data-e],.tab,.pbtn,.pick,.imr,.imsolo')) { ev.preventDefault(); if (ev.target.dataset.e) { const e = byId.get(+ev.target.dataset.e), id = e.uid; V.sel = V.sel === e ? null : e; draw(); $(`[data-e="${id}"]`)?.focus(); } else ev.target.click(); }
   if (ev.key === '/') { ev.preventDefault(); $('#find').focus(); }
-  if (V.full && (ev.key === 'i' || ev.key === 'I')) imbView(!V.imb);
+  if ((ev.key === 'i' || ev.key === 'I')) imbView(!V.imb);
   if (ev.key === 'b' || ev.key === 'B') size(!V.full);
 });
 document.querySelectorAll('#review [data-mode]').forEach((b) => (b.onclick = () => { reset(b.dataset.mode); V.sel = V.ask = V.carry = null; V.said = ''; openWindow(); }));

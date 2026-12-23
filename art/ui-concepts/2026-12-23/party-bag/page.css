@@ -96,4 +96,9 @@ body.dragging,body.dragging *{cursor:grabbing!important}body.dragging #tip{displ
 /* the Inventory at its normal size */
 .nm{position:absolute;inset:0;display:grid;grid-template-columns:auto auto;grid-template-rows:auto minmax(0,1fr) 40px;gap:8px 20px}
 .nm .ft{grid-column:1/3}.nm .left{grid-row:1/3;display:flex;gap:14px}.nm .sums{width:146px;padding-top:2px}
+/* its Imbue view */
+.nm .side.solo{grid-row:1/3;width:394px;min-height:0;display:flex;flex-direction:column;--sb:10px}.nm .side.solo::before{content:none}
+.imsolo{cursor:pointer;padding:2px 0 8px 6px;margin:0 0 4px -6px;font:500 13px/18px 'Alegreya Sans',sans-serif;color:#cbc3b2}.imsolo:hover{background:#1b1e23}.imsolo.on{background:#262119;box-shadow:inset 2px 0 #e08a3e}.imsolo .sec{margin:0 0 2px}
+.imsolo .r{display:flex;justify-content:space-between;font-size:14px}.imsolo .r b{color:#efe6cf}.imsolo .r b.none0{color:#a39c8e;font-weight:500}.imsolo .r em{font-style:normal}.imsolo .r em.low{color:#e08a3e}.imsolo .te{min-height:18px}
+.imsolo:focus-visible{outline:2px solid #ffd994}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

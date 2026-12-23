@@ -124,6 +124,7 @@ export const AWAY = {
   after_waited: 'Esperou {time} na cidade.',
   next_gather: 'Para seu herói não ficar à toa, abra Caçadas e escolha uma opção em Quando a caçada terminar.',
   next_died: 'Abra Caçadas e ponha o Risco em Firme.',
+  next_bag: 'Venda ou guarde itens para abrir espaço.',
   next_party: 'Abra Grupo e procure a opção "Sem Vigor ou suprimentos". Escolha "O resto segue caçando".',
   next_longer: 'Você pode definir uma caçada mais longa, até o Vigor que restar.',
   next_food: 'Leve mais comida da próxima vez.',

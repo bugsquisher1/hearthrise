@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 99c8c263afbe8e2d0b1d1acc7f1c003937bc265ee9704b1a6f6a9c5344590c2f
+--   digest: 72ca362f98519956195b2d0bb044569f67550c75530b60c9596ea0b7eb866fe7
 --   62 supplies, 224 hunts (named + training), 46 limits, 23 end reasons,
 --   1410 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 38 abilities, 10 action-set options, 35 hunt grounds
@@ -1193,7 +1193,7 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('skewer', array['crossbow']::text[], 'offense', 8000, 10, null, 1, true, 25, 'raking_shot'),
   ('spring_tide', array['restoration']::text[], 'heal', 60000, 120, 'chalked_water_rune', 0, true, 35, null),
   ('stagger', array['club']::text[], 'offense', 10000, 10, 'chalked_earth_rune', 0, true, 18, null),
-  ('stand_fast', array['shield']::text[], 'heal', 12000, 12, null, 0, true, 5, 'mend'),
+  ('stand_fast', array['shield']::text[], 'heal', 12000, 8, null, 0, true, 5, 'mend'),
   ('take_cover', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 27, 'mend'),
   ('turning_cut', array['club']::text[], 'offense', 8000, 8, null, 0, true, 11, null);
 delete from public.hr_hunt_ground_spawns;

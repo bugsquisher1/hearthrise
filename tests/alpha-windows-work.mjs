@@ -1385,7 +1385,6 @@ const MUTANTS = [
   ['jobs: a short job\'s dot is a word that ends a line (qa-mid-1211 b)', 'src/shell/windows/work-jobs.js', '  return [short.head].concat(short.places.length ? [SEP_PART].concat(', "  return [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? [].concat("],
   /* QA pass 14 */
   ['jobs: the real use an hour is not read', 'src/session/job-quotes.js', 'stock: stockOf(b.stock), use: useOf(b.use), work', 'stock: stockOf(b.stock), use: {}, work'],
-  ['jobs: the real use an hour is not read', 'src/session/job-quotes.js', 'stock: stockOf(b.stock), use: useOf(b.use), ', 'stock: stockOf(b.stock), use: {}, '],
   ['jobs: a bad rate is read', 'src/session/job-quotes.js', 'Number.isFinite(n) && n > 0 && n < 1e9', 'Number.isFinite(n)'],
   ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
   ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],

@@ -14,7 +14,7 @@
 //   ST-2  an item moved to another chest sends ONE put naming that chest; a full chest sends nothing and says so; a stored item withdraws once a press
 //   ST-3  the next chest and the bag's next size ask first with their price; Cancel sends nothing, the yes sends one purchase at that price
 //   ST-4  a chest's name: a short one can't be sent, a good one is sent once, Restore Name sends none (null)
-//   ST-5  the deposit buttons send one deposit into the open chest
+//   ST-5  the deposit buttons send one deposit into the open chest; with Storage shut Deposit Materials alone stands there and sends one, naming no chest
 //   ST-7  a press on the bag beside it deposits by the hint: one, the stack with Shift, a count with Ctrl, each into the open chest; the item's menu holds
 //         Deposit, the count and Item Details, which opens on nothing else and is gone when Storage opens again; with Storage shut a press opens it
 //   ST-8  on a page as low as a laptop's browser gives it, and on a narrow one: every press of Storage, and of the Inventory where there is room for both,
@@ -95,8 +95,8 @@ async function checks(overrides, shots, opts) {
         await go(page, W + '[data-chest="ironbanded_strongbox"]');
         await shot(page, 'storage-iron-next-' + viewport.width);
         await page.click(W + '[data-hs-close="storage"]');   // its X: T, which opened both, shuts both (tests/iron-top.mjs IT-16)
-        const back = await wait(page, (b) => { const d = document.querySelector(b + '.hw-doll'), w = document.querySelector(b.trim()); return !!d && d.getClientRects().length > 0 && !document.querySelector(b + '.iv-store:not([hidden])') && w.getBoundingClientRect().left >= 0 && w.getBoundingClientRect().right <= innerWidth; }, B, 3000);
-        if (!back) fails.push('ST-1 Storage closed, the Inventory did not get its Equipment back' + at);
+        const back = await wait(page, (b) => { const d = document.querySelector(b + '.hw-doll'), w = document.querySelector(b.trim()); return !!d && d.getClientRects().length > 0 && !!document.querySelector(b + '.iv-store:not([hidden]) [data-hs-act="put-materials"]') && !document.querySelector(b + '[data-hs-act="put-matching"], ' + b + '[data-hs-act="bag-grow"]') && w.getBoundingClientRect().left >= 0 && w.getBoundingClientRect().right <= innerWidth; }, B, 3000);
+        if (!back) fails.push('ST-1 Storage closed, the Inventory did not get its Equipment and its one deposit press back' + at);
       }
       if (errors.length) fails.push('ST-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -178,6 +178,12 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(400);
           const m = many();
           if (m.length !== 1 || JSON.stringify(m[0].p_items.map((x) => [x.item, x.dir, x.chest]).sort()) !== '[["bones","deposit","thicketwood_chest"],["iron_bar","deposit","thicketwood_chest"]]') fails.push('ST-5 Deposit Matching Items sent ' + JSON.stringify(m));
+          await openWin(page, 'b', 'inventory');
+          await page.waitForTimeout(400);
+          await go(page, B + '[data-hs-act="put-materials"]');
+          await page.waitForTimeout(400);
+          const b = many().slice(1);
+          if (b.length !== 1 || !b[0].p_items.length || b[0].p_items.some((x) => x.dir !== 'deposit' || x.chest)) fails.push('ST-5 with Storage shut Deposit Materials sent ' + JSON.stringify(b));
         }
       }
       if (errors.length) fails.push('ST-2 console errors: ' + errors.slice(0, 2).join(' | '));
@@ -256,6 +262,8 @@ const MUTANTS = [
   ['ST-3 the next chest is built on one press', 'src/shell/windows/storage-iron.js', '{ sc.ask = { id: store.next.chest, gold: store.next.gold }; repaint(); return true; }', "{ buyChest(ctx, sc, repaint, { id: store.next.chest, gold: store.next.gold }, () => {}); return true; }"],
   ['ST-4 a short name can be sent', 'src/shell/windows/storage-iron.js', "'disabled', !!why);", "'disabled', false);"],
   ['ST-5 the deposit buttons forget the open chest', 'src/shell/windows/inventory/store-row.js', "'deposit', depositChest())", "'deposit')"],
+  ['ST-1 Upgrade Bag stays with Storage shut', 'src/shell/windows/inventory/store-row.js', 'b = beside ?', 'b = on ?'],
+  ['ST-1 Deposit Materials goes with Storage', 'src/shell/windows/inventory/store-row.js', "const on = st.loaded && !(h && !h.ended), beside = on && !!ctx.wm && ctx.wm.openIds().includes('storage')", "const on = st.loaded && !(h && !h.ended) && !!ctx.wm && ctx.wm.openIds().includes('storage'), beside = on"],
   ['ST-7 a press on the bag opens Item Details beside Storage', 'src/shell/windows/inventory/item-acts.js', 'if (st.door && actAtStore(', 'if (false && actAtStore('],
   ['ST-7 a deposit forgets the open chest', 'src/shell/windows/storage.js', "dir === 'deposit' ? countedChest() : null)", 'null)'],
   ['ST-7 a right-click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', 'if (st.door && sc.look !== id) return null;', ''],

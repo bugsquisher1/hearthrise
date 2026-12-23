@@ -801,7 +801,7 @@ async function runTests(M) {
     /* nothing to do at all: no steps, Hunt again is the press (no plan, and no junk: the Rat Tail and the Sticky Core, a part no imbuement
        names, lane/tp-im-steps, are the bag's junk, T7) */
     const none = steps({ plan: { ops: {}, picks: [], choices: [] }, bag: bag.filter((r) => r.id !== 'rat_tail' && r.id !== 'sticky_core'), rules: { locked: new Set(), loot: {} }, blessings: { tiers: dear.tiers.map((x) => ({ ...x, held: true })), freeUntil: null } });
-    eq([none.steps, none.primary], [[], 'again'], 'nothing to do lists nothing');
+    eq([none.steps.map((s) => s.id), none.primary], [['materials'], 'again'], 'nothing to do lists the materials alone, and Hunt again is the press');
     eq(steps({ plan: null, bag: null, rules: null, bids: null, blessings: null, purse: null }).steps, [], 'sections not read yet list nothing');
   });
 
@@ -810,7 +810,7 @@ async function runTests(M) {
     eq(steps({ plan: { ops: {}, picks: [] } }).primary, 'sell', 'with nothing to wear, Sell');
     const did = new Map([['equip', 'Equip Upgrades (2)'], ['sell', 'Sell 2 stacks for 246 gp']]);
     const r = steps({ plan: { ops: {}, picks: [] }, bag: bag.filter((x) => x.id !== 'rat_tail' && x.id !== 'sticky_core'), rules: { locked: new Set(), loot: { wolf_pelt: 'deposit' } }, did });
-    eq([r.steps.map((s) => s.id + (s.done ? ':done' : '')), r.primary], [['equip:done', 'sell:done', 'deposit', 'bless'], 'deposit'], 'past the done rows, the first open step');
+    eq([r.steps.map((s) => s.id + (s.done ? ':done' : '')), r.primary], [['equip:done', 'sell:done', 'deposit', 'materials', 'bless'], 'deposit'], 'past the done rows, the first open step');
   });
 
   await t('T3 a pressed step with nothing left reads Done with the title it was pressed with, and stays', () => {
@@ -1234,7 +1234,7 @@ async function runTests(M) {
     /* on the card: one row, last, Show opens where it is bought, and it is never the gold press */
     const none = { ops: {}, picks: [], choices: [] };
     const solo = steps({ plan: none, bag: bag.filter((r) => r.id !== 'rat_tail' && r.id !== 'sticky_core'), rules: { locked: new Set(), loot: {} }, blessings: null, buy: shield });
-    eq([solo.steps.map((s) => [s.id, s.title, s.words, s.verb, s.icon]), solo.primary], [[['buy', 'Next buy: Ironbound Shield (200 gp)', GUARD, 'Show', 'ironbound_shield']], 'again'],
+    eq([solo.steps.filter((s) => s.id !== 'materials').map((s) => [s.id, s.title, s.words, s.verb, s.icon]), solo.primary], [[['buy', 'Next buy: Ironbound Shield (200 gp)', GUARD, 'Show', 'ironbound_shield']], 'again'],
       'with the bag sorted the card still names the buy, and Hunt again stays the press');
     const all = steps({ buy: shield });
     eq([all.steps.map((s) => s.id), all.primary], [['equip', 'sell', 'deposit', 'bless', 'buy'], 'equip'], 'after the other steps, never ahead of them');
@@ -1653,7 +1653,7 @@ async function runTests(M) {
     const r2 = await CC.companyPress({ peers: () => [b, hero(2, true)], account: null }, b, sc, () => {}, sell, () => []);
     eq([r2.ok, r2.error, calls.length], [false, 'item_not_sellable', 2], 'a refusal is the answer');
     /* A NEARLY FULL BAG (bag-relief.js, 2026-12-23: hunts ended on a full bag while nobody of 37 heroes had bought a space or used Storage's Deposit
-       all materials): from 80 of 100 both stand on the card, whole and priced; under it neither does. A stack with a plan is its plan's (Sell and
+       all materials): from 80 of 100 both stand on the card, whole and priced; under it the materials alone (Tyler 2026-12-23: a faster way to deposit). A stack with a plan is its plan's (Sell and
        Deposit have rows, Keep stays), a locked one stays, and nothing is named before the plans are read. */
     const fill = (n) => Array.from({ length: n }, (_, i) => ({ id: 'filler_' + i, qty: 1 }));
     const mats = [{ id: 'wolf_pelt', qty: 9 }, { id: 'iron_ore', qty: 4 }, { id: 'coal', qty: 2 }, { id: 'copper_ore', qty: 3 }, { id: 'silk_thread', qty: 6 }];
@@ -1662,7 +1662,10 @@ async function runTests(M) {
     const near = full(80), m = row(near, 'materials'), rm = row(near, 'room');
     eq(m && [m.title, m.words, m.verb, m.lines], ['Deposit 2 materials', 'Frees 2 bag spaces: Wolf Pelt and Coal', 'Deposit', [{ item: 'wolf_pelt', qty: 9 }, { item: 'coal', qty: 2 }]], 'Deposit materials at 80 of 100');
     eq(rm && [rm.title, rm.words, rm.verb, rm.cost, rm.offer], ['Expand bag: +20 spaces for 3,000 gp', 'Bag space: 80 of 100', 'Expand', 3000, 'bank.0'], 'Expand at 80 of 100: what it gives and what it costs, before the press');
-    eq([row(full(79), 'materials'), row(full(79), 'room')], [undefined, undefined], 'at 79 of 100 neither shows');
+    eq([row(full(79), 'materials').lines, row(full(79), 'room')], [m.lines, undefined], 'at 79 of 100 the materials still go in one press, and no space is sold');
+    const free = { locked: new Set(), loot: {} };
+    eq([full(79, { rules: free, purse: 0 }).primary, full(80, { rules: free, purse: 0 }).primary], ['again', 'materials'], 'with room left Hunt again is the press, in a nearly full bag the deposit');
+    eq(row(full(7, { bag: fill(7) }), 'materials') || null, null, 'a bag with no materials has no such row');
     eq([row(full(80, { rules: null }), 'materials'), row(full(80, { purse: 2999 }), 'room'), row(full(80, { grow: { next: null } }), 'room')], [undefined, undefined, undefined], 'plans unread, a short purse, the last rung');
     eq(row(full(80, { depot: { used: 99, cap: 100 } }), 'materials').lines, [{ item: 'wolf_pelt', qty: 9 }], 'only what Storage has room for');
     eq(full(100, { bag: fill(100), rules: { locked: new Set(), loot: {} } }).primary === 'room', false, 'a press that spends gold is never the gold press');
@@ -1673,6 +1676,8 @@ async function runTests(M) {
     const trio = CC.companyTown([0, 1, 2].map((slot) => ({ slot, name: 'H' + slot, town: full(90 + slot, { purse: 6500 }) }))), rooms = row(trio, 'room');
     eq([rooms.title, rooms.words, rooms.cost, rooms.per.map((p) => p.slot)], ['Expand 2 bags for 6,000 gp total: +20 spaces each', 'H0 90 of 100 · H1 91 of 100', 6000, [0, 1]], 'the company\'s bags on one purse');
     eq([row(trio, 'materials').title, plain(row(trio, 'materials').words)], ['Deposit 6 materials', 'H0 2 stacks · H1 2 stacks · H2 2 stacks'], 'the company\'s materials');
+    const crew = (a, b) => CC.companyTown([a, b].map((used, slot) => ({ slot, name: 'H' + slot, town: full(used, { rules: free, purse: 0 }) }))).primary;
+    eq([crew(20, 30), crew(20, 85)], ['again', 'materials'], 'the company\'s press is the deposit only once one of its bags is nearly full');
     const paid = [], buyer = (slot, r) => ({ slot, edgeIntent: async (verb, args) => { paid.push([slot, verb, args]); return r; } }), rsc = { pending: false, msg: '' };
     const h0 = buyer(0, { ok: true }), h1 = buyer(1, { ok: true });
     await CC.companyPress({ peers: () => [h0, h1], account: null }, h0, rsc, () => {}, rooms, () => []);
@@ -1863,7 +1868,10 @@ const MUTANTS = [
   { test: 'T10', file: 'src/shell/bag-relief.js', from: "const near = !!(o.near && o.near.near)", to: "const near = !!o.near" },
   { test: 'T10', file: 'src/shell/bag-relief.js', from: "near && !o.did.has('room')", to: "near" },
   { test: 'T10', file: 'src/shell/bag-relief.js', from: " && next.gold <= o.purse", to: "" },
-  { test: 'T10', file: 'src/shell/bag-relief.js', from: "near && o.rules ?", to: "near ?" },
+  { test: 'T10', file: 'src/shell/bag-relief.js', from: 'lines, later: !near }', to: 'lines }' },
+  { test: 'T10', file: 'src/shell/company-chores.js', from: 'later: open.every((p) => p.step.later),', to: 'later: false,' },
+  { test: 'T10', file: 'src/shell/bag-relief.js', from: "const ids = o.rules ?", to: "const ids = true ?" },
+  { test: 'T10', file: 'src/shell/bag-relief.js', from: "const ids = o.rules ?", to: "const ids = near && o.rules ?" },
   { test: 'T10', file: 'src/shell/bag-relief.js', from: "if (p.step.cost > left) return false; ", to: "" },
   { test: 'T10', file: 'src/shell/bag-relief.js', from: "shown: step.cost", to: "shown: 0" },
   { test: 'T10', file: 'src/shell/back-in-town.js', from: " && s.id !== 'room' && s.id !== 'ground'", to: " && s.id !== 'ground'" },

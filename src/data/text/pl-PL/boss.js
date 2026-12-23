@@ -9,7 +9,7 @@ export const WORLD_BOSS = {
   defeated: 'Pokonany',
   points: 'Punkty wydarzenia',
   points_tip: 'Zdobywasz je za każdym razem, gdy Mossback padnie. Im jest silniejszy, tym więcej punktów.',
-  points_until: '{n}, do {at}',
+  points_until: '{n} (możesz zdobyć więcej do {at})',
   loot: 'Złoto i łupy',
   loot_none: 'Brak',
   supplies: 'Zapasy',

@@ -400,7 +400,7 @@ export const REFUSAL_WORDS = {
   'Start Floor not reached': 'Andar Inicial ainda não alcançado',
   'Level too low for the Tower': 'Nível baixo demais para a Torre',
   'Party member\'s Level too low for the Tower': 'Nível de um membro do grupo baixo demais para a Torre',
-  'Enter from World Boss, in the Hunts window': 'Entre por Chefe Mundial, na janela Caçadas',
+  'Enter from World Boss, in the Hunts window': 'Entre pelo painel Chefe Mundial, na janela Caçadas',
   'World boss not active': 'Chefe mundial inativo',
   'Level too low for the world boss': 'Nível baixo demais para o chefe mundial',
   'Party member\'s Level too low for the world boss': 'Membro do grupo com nível baixo demais para o chefe mundial',

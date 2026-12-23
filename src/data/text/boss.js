@@ -12,7 +12,7 @@ export const WORLD_BOSS_TEXT = Object.freeze({
   defeated: 'Defeated',
   points: 'Event Points',
   points_tip: 'Earned each time Mossback falls. A stronger Mossback pays more.',
-  points_until: '{n}, open until {at}',
+  points_until: '{n} (earn more until {at})',
   loot: 'Gold and Loot',
   loot_none: 'None',
   supplies: 'Supplies',

@@ -306,7 +306,7 @@ async function checks(overrides) {
       const facts = { 'Required Level': '13', Ends: 'Sat 6:00 AM', 'Boss Health': '54%', 'Event Points': '5,478', 'Gold and Loot': 'None', Supplies: 'Full price' };
       if (!r || JSON.stringify(r.facts) !== JSON.stringify(facts)) fails.push('LW-POND his facts read ' + JSON.stringify(r && r.facts));
       if (r && (r.enter !== 'Enter' || r.claim !== 'Claim Rewards' || r.marks[0] !== "2,000 Points|+5% Damage, 7 days, Mossback's Claw (first time)|Ready")) fails.push('LW-POND his presses and rewards read ' + JSON.stringify(r));
-      if (r && (r.kind !== 'World Boss · The Mill Pond' || r.tip !== 'Earned for each time Mossback falls. The highest Level in the party sets how many.')) fails.push('LW-POND his place and what a point is read ' + JSON.stringify([r.kind, r.tip]));
+      if (r && (r.kind !== 'World Boss · The Mill Pond' || r.tip !== 'Earned each time Mossback falls. A stronger Mossback pays more.')) fails.push('LW-POND his place and what a point is read ' + JSON.stringify([r.kind, r.tip]));
       /* "When the hunt ends", picked where he is entered (played 2026-12-23: only another ground's page had it, and the event's end runs it) */
       if (r && r.after !== 'job of Repeat last job: Mine Copper Ore|Wait in town') fails.push('LW-AFTER the choice beside Enter reads ' + JSON.stringify(r.after));
       await page.selectOption('.hw-boss [data-hs-act="after"]', { label: 'Wait in town' }).catch(() => fails.push('LW-AFTER the choice cannot be picked'));
@@ -340,7 +340,7 @@ async function checks(overrides) {
       /* driven off with days left: he still falls and pays, so nothing here reads as over, and until when is said; a hero under his Level is told */
       const { ctx, page } = await open([BOSS()], QUOTE({}), 12, POND({ pool: { size: 12000, left: 0, fell: true } }), { width: 1366, height: 768 });
       await hunts(page);
-      const r = await pond(page), facts = { 'Required Level': '13', 'Boss Health': 'Defeated', 'Event Points': '5,478, open until Sat 6:00 AM', 'Gold and Loot': 'None', Supplies: 'Full price' };
+      const r = await pond(page), facts = { 'Required Level': '13', 'Boss Health': 'Defeated', 'Event Points': '5,478 (earn more until Sat 6:00 AM)', 'Gold and Loot': 'None', Supplies: 'Full price' };
       if (!r || JSON.stringify(r.facts) !== JSON.stringify(facts) || r.bar || r.enter !== 'Enter') fails.push('LW-POND after he is driven off his panel reads ' + JSON.stringify(r));
       if (!r || !/ is below Level 13$/.test(String(r.why)) || r.after !== null) fails.push('LW-POND a Level 12 hero at his door reads ' + JSON.stringify(r && [r.why, r.after]));
       await ctx.close();

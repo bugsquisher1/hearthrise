@@ -1508,6 +1508,11 @@
         "bytes": 4264821,
         "on": "2026-12-23",
         "why": "two Very Rare pairs no hero can use both halves of join the banned list (gear-steps.js), measured with rarity stats and weapon weaknesses"
+      },
+      {
+        "bytes": 4265551,
+        "on": "2026-12-23",
+        "why": "S-276 (1947-depth-at-the-end.sql): each hero's end says the step and Risk it left at (combat-sim.js endMember leftAt, accrue-hunt.js hunt.ended.danger), code and its comments"
       }
     ]
   }

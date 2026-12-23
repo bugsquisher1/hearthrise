@@ -72,7 +72,7 @@ import { deathSeen } from './death-popup.js';
 import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '../hunt-view/summary-recorder.js';
 import { awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp, pinAway, unpinAway } from './away-recap.js';
 import { askPastHunt } from '../session/past-hunt.js';
-import { jobDoneOf, titleNewsOf, renameNewsOf } from './town-news.js';
+import { jobDoneOf, titleNewsOf, renameNewsOf, notWornWatch } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf, pieceNewsOver } from './piece-words.js';
@@ -125,7 +125,7 @@ function huntGearOf(cs) {
  */
 function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, killer) {
   const log = card !== '';
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean, held?: boolean, action?: string, button?: string, go?: number}} Candidate */
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, stays?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean, held?: boolean, action?: string, button?: string, go?: number}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: t('shell.invites_to_their_party', { from: i.from, name: who(cs) }) }));
@@ -241,7 +241,7 @@ export function createAlertCenter(account, opts) {
   let n = 0;
 
   /* a line of a kind that fades, older than its fade (sinceLoad: the page's clock) */
-  const faded = (a) => { const ms = (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && Number.isFinite(a.born) && sinceLoad() - a.born >= ms; };
+  const faded = (a) => { const ms = a.stays ? 0 : (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && Number.isFinite(a.born) && sinceLoad() - a.born >= ms; };
   const changed = () => { for (const fn of Array.from(listeners)) { try { fn(); } catch (e) { console.error('[alerts] a listener failed', e); } } };
   let idle = false;   // the page shows but the player looks elsewhere (attend): no stamp is renewed, nothing is judged
   /* hidden (leaving hidden, until shown): nothing judged, no stamp renewed; the viewed hero streams on awayAfterMs and was judged early (live v0.3.12) */
@@ -276,7 +276,7 @@ export function createAlertCenter(account, opts) {
       }
     } finally { aligning = false; }
   }
-  const spells = spellWatch(), talents = talentWatch(), crops = cropWatch();
+  const spells = spellWatch(), talents = talentWatch(), crops = cropWatch(), notWorn = notWornWatch();
   /* the field's countdown ran out: the hero that read it is read once more, and only that answer says a crop is ready (farm-news.js) */
   /** @type {any} */ let cropTimer = null;
   function awaitCrops(cs) {
@@ -309,7 +309,7 @@ export function createAlertCenter(account, opts) {
        hero): a quiet line was said by its own card, so it is saved as told like a line that was shown */
     if (c.quiet) keepSeenByAll(cs, stored, ids);
     if (c.quiet) return false;
-    if (!alertShown(cs, c.kind)) return false;
+    if (!alertShown(cs, c.kind, account.characters())) return false;
     /* ONE LINE ONCE ON SCREEN (QA pass 4: "Party ended" three times, one a hero of the same party): the same words of the same kind already
        standing are not said again */
     /* ...and the hero it was dropped for has seen it too, in its saved list (QA pass 7: "Torva: Died · The rest hunt on" came back on every
@@ -323,7 +323,7 @@ export function createAlertCenter(account, opts) {
     if (c.kind === 'away' && c.session) track('away_recap_shown', { slot: cs.slot, minutes: c.minutes, still_hunting: !c.ended, levels: c.levels }, c.id);
     if (alerts.length > 32) alerts.length = 32;
     if (c.cue && globalThis.dispatchEvent) globalThis.dispatchEvent(new CustomEvent(SOUND_CUE, { detail: { find: c.cue } }));   // a big find's chime (piece-words.js `cue`; sound-watch.js plays it)
-    const fadeMs = kind.fadeMs;
+    const fadeMs = c.stays ? 0 : kind.fadeMs;   // `stays`: a line that waits for its press, whatever its kind (widgets/iron-slayer.js)
     if (fadeMs) {
       const key = alerts[0].key;
       const fade = /** @type {any} */ (setTimeout(() => { const i = alerts.findIndex((a) => a.key === key); if (i >= 0) { alerts.splice(i, 1); changed(); } }, fadeMs));
@@ -451,7 +451,7 @@ export function createAlertCenter(account, opts) {
     /* a friend leads this hunt on Bold: the members are told on their own screen (party-end-lines.js boldPickLine) */
     const bold = boldPickLine(account, cs, who);
     if (bold) now.push(bold);
-    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id))]) if (c) now.push(c);
+    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id)), notWorn(cs)]) if (c) now.push(c);
     /* A Trait piece this hero just found (piece-words.js: the answer's hunt_settle.found, or a frame's fresh find), once a piece. */
     now.push(...pieceNewsOf(cs, (id) => wasSeen(cs, id), who(cs), typeof cs.serverNow === 'function' ? cs.serverNow() : NaN));
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */

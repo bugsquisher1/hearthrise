@@ -55,6 +55,7 @@ import { tallyOf } from '../../session/tally-sections.js';
 import { dressReport, patchSide, netOf, gemOf } from './report-side.js';
 import { cardsOf, deathsOf, findsOf, idsOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
+import '../../data/text/late/details.js';
 
 const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
 /* how many Rares the shelf keeps, and how many lines a comparison shows on a short and a tall screen (the last one opens the rest) */

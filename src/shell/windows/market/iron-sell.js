@@ -95,7 +95,7 @@ export { listTerms };
 export function saleOf(r, qty, ask, bids) {
   const best = bids && bids.orders === 1 ? bids.bestEach : 0, now = ask && ask <= best ? Math.min(qty, bids.qty) : 0, rest = qty - now;
   const tot = now * best + rest * ask, net = r ? (now ? netLotOf(r, now, best) : 0) + (rest ? netLotOf(r, rest, ask) : 0) : tot;
-  return { tot, cut: tot - net, fee: r && rest && ask ? feeOf(r, rest, ask) : 0 };
+  return { tot, cut: tot - net, sold: now > 0 && !rest, fee: r && rest && ask ? feeOf(r, rest, ask) : 0 };
 }
 const patchChip = (sheet, chip, label, off) => { const b = sheet.querySelector('[data-chip="' + chip + '"]'); prop(b, 'hidden', !label); text(b, label || ''); prop(b, 'disabled', off); };
 
@@ -112,7 +112,7 @@ export function patchSellSheet(v) {
   for (const b of sheet.querySelectorAll('[data-hs-act="ms-share"]')) prop(b, 'disabled', off);
   const sug = suggested(id, s), mine = lastAsk(sc, id);
   patchChip(sheet, 'suggested', sug === null ? '' : t('market.suggested_2', { sug: whole(sug) }), off); patchChip(sheet, 'last', mine === null ? '' : t('market.mi_my_last', { n: whole(mine) }), off);
-  const qty = g ? g.qty : whole0(f.qty), ask = g ? g.ask : whole0(f.ask), { tot, cut, fee } = saleOf(r, qty, ask, bids), setup = setupHolding(cs, id);
+  const qty = g ? g.qty : whole0(f.qty), ask = g ? g.ask : whole0(f.ask), { tot, cut, fee, sold } = saleOf(r, qty, ask, bids), setup = setupHolding(cs, id);
   const why = s && !s.listable ? [t('market.mi_untradeable'), null, 'warn'] : (bagRulesOf(cs) || { locked: new Set() }).locked.has(id) ? [t('market.mi_locked'), null, 'warn']
     : !qty ? [t('market.mi_enter_qty'), null, 'warn'] : qty > have.qty ? [t('market.mi_not_enough_items'), t('market.mi_owned', { n: whole(have.qty) }), 'warn']
     : !ask ? [t('market.mi_enter_price'), null, 'warn'] : s && s.floor !== null && ask < s.floor ? [t('market.mi_min_price'), gp(s.floor), 'warn'] : s && s.ceiling !== null && ask > s.ceiling ? [t('market.mi_max_price'), gp(s.ceiling), 'warn']
@@ -121,7 +121,7 @@ export function patchSellSheet(v) {
     || (setup ? [t('market.mi_in_loadout'), t('market.mi_named', { name: nameOf(cs) || t('market.hero'), value: setup }), 'warn'] : null) || (bidEach !== null ? [t('market.want_head'), t('market.mi_each_at', { gold: gp(bidEach) }), 'gold'] : null);
   patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_listing')) : listTerms(sc, tot, cut, fee, warn), note: lost ? '' : t('market.mi_fee_note'), label: t('market.mi_net'), amount: gp(Math.max(0, tot - cut - fee)),
     back: lost ? { act: 'ms-forget', label: t('controls.cancel') } : null,
-    go: { act: 'ms-list', label: lost ? t('controls.try_again') : qty && ask ? t('market.mi_list_for', { n: whole(qty), gold: gp(tot) }) : t('controls.list'), off: v.off || !s || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
+    go: { act: 'ms-list', label: lost ? t('controls.try_again') : qty && ask ? t(sold ? 'market.mi_sell_for' : 'market.mi_list_for', { n: whole(qty), gold: gp(tot) }) : t('controls.list'), off: v.off || !s || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
   weigh(v, { id, name: itemName(id), qty, total: tot, price: ask, typical: s ? s.typical : null, quiet: !ask });
 }
 

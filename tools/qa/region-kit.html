@@ -26,6 +26,7 @@ import { createCanvasBackend } from '../../src/world/render/canvas-backend.js';
 import { mapRowOf } from '../../src/data/world/maps/index.js';
 import { REGION_KITS } from '../../src/data/world/region-kits.js';
 import { OUTFITS } from '../../src/data/hunt-outfits.js';
+import { openManifest } from '../../src/data/world/art-budget.js';
 import { BUILD } from '../../src/build-info.js';
 
 const q = new URLSearchParams(location.search);
@@ -47,7 +48,7 @@ const art = createSceneImages(o);
 await art.ensure(Object.keys(manifests));
 const extra = (q.get('extra') || '').split(',').filter(Boolean), from = q.get('from') || '';
 for (const set of extra) {
-  manifests[set] = await (await fetch(from + '/atlas-' + set + '.json', { cache: 'reload' })).json();
+  manifests[set] = openManifest(await (await fetch(from + '/atlas-' + set + '.json', { cache: 'reload' })).json());
   art.images[set] = await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = from + '/atlas-' + set + '.png'; });
 }
 const book = createBook(manifests);

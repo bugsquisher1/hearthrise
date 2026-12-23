@@ -3222,7 +3222,7 @@ const PURE_MUTANTS = [
   /* ...and a party that hunts while this hero is in town is read too (friends playthrough 2026-12-13 F21) */
   ['a party hunting while this hero is in town is never read (PR-AWAY)', 'src/session/town-poll.js', 'const seatsMove = (p) => p.anyAway || (p.anyHunting', 'const seatsMove = (p) => p.anyAway || (false'],
   /* AL-MERGE, UI-NAMES (QA pass 16) */
-  ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '');", 'const at = a.kind;'],
+  ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '')", 'const at = a.kind'],
   ['the armor-weight ask names no hero (AL-TALLY-NAMES)', 'src/shell/tally-asks.js', "t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why })", 'why'],
   /* AL-TALLY-WEIGHT (QA mid 12-11; 1203-tally-own-take.sql: the server picks the weight) */
   ['a card\'s Take sets an armor weight before its answer (AL-TALLY-WEIGHT)', 'src/shell/widgets/alerts.js', "(cs) => answerAsk(ctx.account, cs, x.ask, action === 'alert-do'));",
@@ -3261,7 +3261,7 @@ const PURE_MUTANTS = [
   ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
   ['the stepped-out line names one hero (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "  return { names: andWords(heroes.map(who)), party: p ? p.id : undefined", "  return { names: who(cs), party: p ? p.id : undefined"],
   ['a full party says nothing before the invite (UI-FULL)', 'src/shell/windows/party.js', "  if (!room.full) return '';\n", "  return '';\n"],
-  ['the sent invite names no one who steps out (UI-FULL)', 'src/shell/windows/party.js', 'const room = own ? [] : friendRoomOf(account, cs).names;', 'const room = [];'],
+  ['the sent invite names no one who steps out (UI-FULL)', 'src/shell/windows/party.js', 'const room = bare ? [] : friendRoomOf(account, cs).names;', 'const room = [];'],
   ['a refused Join whose invite is gone says nothing (AL-JOIN-SAID)', 'src/shell/widgets/alerts.js', 'up === false ? why && withNote(a.text, why) : ', ''],
   ['a full company reads Party full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? t('shell.party_full') : room.hunting ?", "return true ? t('shell.party_full') : room.hunting ?"],
   ['a full company out hunting offers the Invite (UI-FRIEND)', 'src/shell/menu-providers.js', ": room.hunting ? t('party.invite_hunting') : null;", ': null;'],
@@ -3331,7 +3331,7 @@ const PURE_MUTANTS = [
   ['the run-out event raises nothing', 'src/shell/alerts.js', 'const c = rareOf(cs, ev, heroUnit.get(cs.slot)) || runOutOf(cs, ev);', 'const c = rareOf(cs, ev, heroUnit.get(cs.slot));'],
   ['an alert fires on every read', 'src/shell/alerts.js', '    if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;\n', ''],
   ['the shown ids are not kept for the next visit', 'src/shell/alerts.js', "    cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });\n", ''],
-  ['a switched-off kind still alerts', 'src/shell/alerts.js', '    if (!alertShown(cs, c.kind)) return false;\n', ''],
+  ['a switched-off kind still alerts', 'src/shell/alerts.js', '    if (!alertShown(cs, c.kind, account.characters())) return false;\n', ''],
   ['the rare alert has no Share', 'src/data/alerts.js', ", button: 'Open Inventory', share: 'Share' })", ", button: 'Open Inventory' })"],
   ['the rare alert forgets where it was found', 'src/shell/hunt-event-alerts.js', 'place: huntName(h.huntId),', 'place: null,'],
   ['the card names no hero', 'src/shell/share-card.js', "f.hero && { text: t('shell.found_by', { hero: f.hero }),", "false && { text: t('shell.found_by', { hero: f.hero }),"],

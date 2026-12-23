@@ -31,10 +31,12 @@ export function ironWidth(size, worldWidth) {
 }
 /** The width a row takes on a big World (`bigWidth`), or null. Pure. */
 export const bigWidth = (row, worldWidth) => (row.bigWidth && worldWidth >= IRON_BIG_FROM ? Math.min(row.bigWidth, worldWidth - 2 * EDGE) : null);
-/** The width of a row that has its own (`ironWidth`): folded to its `besideWidth` while that partner is open and the World is a small one. Pure. */
-export function ownWidth(row, worldWidth, isOpen) {
+/* A World shorter than this gives a docked window too little height for two full columns (Training, 1366×768 and 1600×900). */
+export const IRON_SHORT_BELOW = 960;
+/** The width of a row that has its own (`ironWidth`): its `shortWidth` on a small or short World, folded to its `besideWidth` while that partner is open and the World is a small one. Pure. */
+export function ownWidth(row, worldWidth, isOpen, worldHeight = Infinity) {
   const b = row.besideWidth, w = b && worldWidth < IRON_COMPACT_BELOW && isOpen(b.id) ? b.w : row.ironWidth;
-  return Math.min(w, worldWidth - 2 * EDGE);
+  return Math.min(row.shortWidth && (worldWidth < IRON_COMPACT_BELOW || worldHeight < IRON_SHORT_BELOW) ? row.shortWidth : w, worldWidth - 2 * EDGE);
 }
 
 /** ?ui=iron: A CENTRED WINDOW STEPS ASIDE for a docked one opened over it (final play-through 2026-12-22: the Inventory opened from the Hunt

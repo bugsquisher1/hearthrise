@@ -26,15 +26,16 @@ export function timeWords(ms) {
   return h && r ? t('training.time_both', { hours, minutes }) : hours || minutes;
 }
 
+/* the ends with a row of their own, `ended_*` */
+const ENDS = ['gold_out', 'hours', 'target_level', 'gold_reserve', 'left'];
+
 /** Why the last session ended, as a label ("Training ended (no gold for the next hour)"), or '' when there is none. Never a hunt's words: any other
     end (a quiet stretch, the server's stop) reads "Training ended". */
 export function endedWords(last) {
   if (!last) return '';
-  if (last.reason === 'gold_out') return t('training.ended_gold_out');
-  /* a session that reached a longest run; there is none now (Tyler 2026-12-21), so an older one reads as plainly ended */
-  if (last.reason === 'hours' && TRAINING_RULES.maxHours) return t('training.ended_hours', { hours: TRAINING_RULES.maxHours });
-  if (last.reason === 'left') return t('training.ended_left');
-  return t('training.ended_other');
+  /* an older session that ran to the longest run there used to be (none since Tyler 2026-12-21) has no hours to name: it reads as plainly ended */
+  const hours = last.hours || TRAINING_RULES.maxHours, reason = ENDS.includes(last.reason) && (last.reason !== 'hours' || hours) ? last.reason : 'other';
+  return t('training.ended_' + reason, { hours });
 }
 
 /**

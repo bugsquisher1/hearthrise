@@ -64,6 +64,8 @@ export const CONTROLS = Object.freeze({
   'hl-tab': 'tab', 'dg-tab': 'tab', 'hd-now': 'row', 'hf-pen-go': 'row', 'hmap-step': 'head', 'hf-more': 'head',
   // the new Shop (shop-iron/*, iron-shop.css): a ware on its shelf, a hero in the comparison and a savings goal are rows pressed whole; a service's room is the picked choice
   'sp-ware': 'row', 'sp-fit': 'row', 'sp-goal': 'row', 'sp-niche': 'choice',
+  // the new Settings (settings-iron/*, iron-settings.css): its pages, a row's switch, a key's cap, and a panel on the HUD's plan or in its list
+  'si-cat': 'tab', 'si-tog': 'choice', 'si-key': 'choice', 'si-panel': 'choice',
   // the new Storage (storage-iron/*, iron-storage.css): a drawn chest is the picked choice; the quill on a chest's lid opens its name
   'stg-chest': 'choice', 'stg-quill': 'head', 'ic-quill': 'head',
   // the new Farm, House and Havora (town-iron/*, iron-town.css): a plot, a room and a room's door are the scene's own marks; a powder is the picked choice; the pennants are Havora's tabs
@@ -76,6 +78,12 @@ export const CONTROLS = Object.freeze({
   'wk-cw': 'row', 'wk-tool': 'tab', 'wk-job': 'row', 'wk-chk': 'choice',
   // the new social windows (social-iron/*, iron-social.css): a board of the Leaderboards is a row pressed whole; the star and the check are switches; the mark beside Promote opens its menu
   'so-lb-b': 'row', 'so-star': 'choice', 'so-check': 'choice', 'so-more': 'head',
+  // the new Training (training-iron/*, iron-training.css): a skill and a place are the picked choice, a list's line and the item switch rows pressed whole
+  'tr-plaque': 'choice', 'tr-opt': 'row', 'tr-use': 'row',
+  // the new Burning Tower (tower-iron/*, iron-tower.css): a landing's name on its ledge is a row pressed whole; a wing is the picked choice; a key's metal shows its landing
+  'bt-lb': 'row', 'bt-wing': 'choice', 'bt-tier': 'row',
+  // its Hearth Chest (tower-iron/chest-view.js, iron-chest.css): a key's plate is the picked choice
+  'ic-key': 'choice',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',

@@ -323,12 +323,13 @@ async function checks(overrides) {
       await ctx.close();
     }
     {
-      /* the Hearthrise closes 4 s into the page: the plate goes on the server's clock, before any envelope says so */
-      const { ctx, page } = await open([XP({ ends: iso(NOW + 4000) })], QUOTE({}));
-      await hunts(page);
+      /* the Hearthrise closes 9 s into the page: the plate goes on the server's clock, before any envelope says so. The plate is read as the
+         town stands and Hunts opened after, since a busy runner takes over 4 s to open Hunts */
+      const { ctx, page } = await open([XP({ ends: iso(NOW + 9000) })], QUOTE({}));
       let r = await read(page);
       if (!r.plates.length) fails.push('LW-CLOCK before the close reads ' + JSON.stringify({ plates: r.plates }));
-      const gone = await wait(page, () => !document.querySelector('.hs-event'), null, 8000);
+      await hunts(page);
+      const gone = await wait(page, () => !document.querySelector('.hs-event'), null, 13000);
       if (!gone) fails.push('LW-CLOCK the plate outlived its window');
       r = await read(page);
       if (r.page.length || Object.values(r.rows).some((l) => l.length)) fails.push('LW-CLOCK after the close reads ' + JSON.stringify({ page: r.page }));

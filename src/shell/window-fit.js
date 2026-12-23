@@ -35,6 +35,8 @@ const MORE = '--hs-row-more';
    39). Back at its top it is fitted again: a pass there moves no row. */
 const held = new WeakSet(), seen = new WeakSet();
 const kept = (e) => held.has(e) || (e.scrollTop > 0 && seen.has(e));
+/** A region drawn anew as another page (the Book's leaf) is fitted afresh at its top, though the press that turned it was inside it. */
+export const redrawn = (e) => { held.delete(e); };
 /* A HELD LIST AT ITS TOP TAKES ROOM THAT CAME FREE, when it is this much or more (playtest loop 11: the Farm's coach card closed on Tend's
    press, and its plots stayed cut at the height the card had left them). At its top a taller list moves no row. */
 const FREED_PX = 48;
@@ -122,8 +124,8 @@ function midway(w, cap, room, crest) {
 
 /* A MODAL POPUP under ?ui=iron stands midway between the top bar and the action bar where it fits there, not midway in the World with its foot on the
    bar (1911 x 936, the owner's screen). In a hunt it stands midway under the hunt's bar and the top corner (`tops`) where it fits (hunting review
-   2026-12-23 H58, H66: the report lay over Leave Hunt, its own X under the gold). It gives up a few px to stand there; a taller one lies over the action
-   bar and still starts under them, and the Hunt Report says so, so the bar waits (iron-hud.css). One the player dragged stays put, but never grows past the World's foot (H57).
+   2026-12-23 H58, H66: the report lay over Leave Hunt, its own X under the gold). One too tall for it scrolls inside, so the slot Configure Action changes stays in
+   view. The Hunt Report, a whole stage, gives up a few px to stand there; a taller one goes on over the action bar and says so, so the bar waits (iron-hud.css). One the player dragged stays put, but never grows past the World's foot (H57).
    A popup hangs by its middle (shell.css translate -50%), so offsetTop is that middle, whatever row of CSS set it; the death card has a place of its own. */
 const GIVES_PX = 48;
 function liftModal(w, layer, bars, gap, tops = []) {
@@ -138,7 +140,7 @@ function liftModal(w, layer, bars, gap, tops = []) {
     const most = head ? whole - head - 2 * gap + 'px' : '';   // what it may grow to under the hunt's bar (windows/hunt-summary-iron.js growLeft)
     if (w.style.getPropertyValue('--hs-most') !== most) w.style.setProperty('--hs-most', most);
     if (head && h > foot - head - 2 * gap) {
-      const room = h <= foot - head - 2 * gap + GIVES_PX ? foot - head - 2 * gap : whole - head - 2 * gap;
+      const room = (r && h > foot - head - 2 * gap + GIVES_PX ? whole : foot) - head - 2 * gap;
       if (h > room) { w.style.maxHeight = room + 'px'; h = room; }
       over = h > foot - head - 2 * gap;
       up = Math.round(w.offsetTop - (head + (over ? whole : foot)) / 2);

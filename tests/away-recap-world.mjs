@@ -77,15 +77,16 @@ const enter = async (account) => {
   return p;
 };
 /* The player's press: the Work window's Jobs list, this job's Start (09-crafting 4.17). */
+/* Work by its key: its bar button may stand in the Town menu */
 const startWork = async (p, row) => {
-  if (!(await p.page.$('[data-hs-win="skills-trade"]'))) await p.page.click('[data-hs-open="skills-trade"]');
+  if (!(await p.page.$('[data-hs-win="skills-trade"]'))) await p.page.keyboard.press('g');
   /* the Jobs board (work-jobs.js): the job's category, its line, then its card's Start */
   await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-cat[data-jobs~="' + row + '"]');
   await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-line[data-id="' + row + '"] .hw-jpick');
   await p.page.waitForSelector('[data-hs-win="skills-trade"] .hw-job[data-id="' + row + '"] [data-hs-act="work-go"]:not([disabled])');
   await p.page.click('.hw-job[data-id="' + row + '"] [data-hs-act="work-go"]');
   await p.page.waitForSelector('.hw-jobs-now.is-on');
-  await p.page.click('[data-hs-open="skills-trade"]');
+  await p.page.keyboard.press('g');
   await p.page.waitForFunction(() => !document.querySelector('[data-hs-win="skills-trade"]'));
 };
 /* A real goodbye: the tab closes, the stamp and the debounce go on the way out. A minute after the last stamp, as a real close is. */
@@ -188,6 +189,11 @@ try {
       await page.fill('.hero-name', 'Hidda');
       await page.click('.hero-way[data-hero-set="club"]');
       await page.click('.hero-confirm');
+      /* a new hero stands at the Hearth (owner 2026-12-22), so the walk opens Hunts and enters the Cellar itself */
+      await page.waitForSelector('.hs-launchers');
+      await page.click('[data-hs-open="hunts"]');
+      await page.click('.hw-hunt[data-hunt="mill_cellar"]');
+      await page.click('.hw-hunt-enter');
       await page.waitForSelector('[data-hs-act="leave"]');
       const uid = (await world.db.query('select id from auth.users where email = $1', [h.email])).rows[0].id;
       const last = 'select ended_at from public.hunt_sessions where user_id = $1 order by entered_at desc limit 1';
@@ -292,7 +298,7 @@ try {
     const p = await open('stopper');
     await p.createHero('Stopper');
     await startWork(p, 'fish_b0');
-    await p.page.click('[data-hs-open="skills-trade"]');
+    await p.page.keyboard.press('g');
     await p.page.click('[data-hs-act="tjob-stop"]');
     await p.page.waitForFunction(() => !document.querySelector('.hw-jobs-now.is-on'));
     await leave(p, 'idle');

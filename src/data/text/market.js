@@ -293,6 +293,7 @@ export const MARKET_TEXT = Object.freeze({
   mi_fee_note_rare: '* No refund. An unsold Rare returns to Rares.',
   mi_net: 'Net Proceeds',
   mi_list_for: 'List {n} for {gold}',
+  mi_sell_for: 'Sell {n} for {gold}',
   mi_list_one: 'List for {gold}',
   mi_market: 'Market',
   mi_lowest_like: 'Lowest {kind}',

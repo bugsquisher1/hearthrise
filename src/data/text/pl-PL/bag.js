@@ -118,6 +118,8 @@ export const BAG = {
   taking_off: 'Zdejmowanie…',
   hunt_goes_on: 'Bohater założy to w ciągu minuty.',
   hunt_going_on: 'Zakładanie: {item}',
+  not_worn: 'Nie założono ({who}): {items}. Polowanie skończyło się przed zmianą ekwipunku.',
+  not_worn_heroes: 'Nie założono przedmiotów u {count} [bohatera|bohaterów|bohaterów]. Polowanie skończyło się przed zmianą ekwipunku.',
   hunt_weapon_only: 'Podczas polowania tylko inny przedmiot tego rodzaju: {type}',
   hunt_weapon_town: 'Nieuzbrojony bohater może założyć broń tylko w mieście.',
   hunt_type_axe: 'para toporków',
@@ -227,5 +229,6 @@ export const BAG = {
   iv_worn_set: 'Wyposażenie',
   iv_effects_none: 'Brak aktywnych efektów',
   iv_worth: 'Wartość w sklepie: {gold}',
+  iv_given_to: 'Przekazano: {name}',
   iv_no_kind: '{kind}: brak',
 };

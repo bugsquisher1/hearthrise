@@ -24,7 +24,7 @@ import { gearLockWhy } from '../../gear-gate.js';
 import { targetOf, gotoKey } from '../../goto.js';
 import { buyFacts } from '../shop.js';
 import { t } from '../../../render/player-text.js';
-import { heroesOf, heroAt, faceHtml, pairsHtml, saidHtml, span } from './parts.js';
+import { askHtml, heroesOf, heroAt, faceHtml, pairsHtml, saidHtml, span } from './parts.js';
 import { fitsOf, fitsHtml, buyerOf, wantsIt } from './compare.js';
 import { typeWords, levelOfItem } from './kinds.js';
 import { ownedOf } from './shelves.js';
@@ -130,6 +130,16 @@ function pickedHtml(ctx, st, sc, view, o) {
   return { pan, foot };
 }
 
+/** The question for what the counter would buy now, or null when it would buy nothing: the picked ware, else every upgrade (`total` what it spends). */
+export function buyAskOf(ctx, st, view) {
+  const o = st.shop && view.pick ? st.shop.offers.find((x) => x.offer === view.pick) : null;
+  const all = o ? null : partyWants(ctx, st).plan, b = o ? buyingOf(ctx, st, view, o, o.kind === 'gear' ? fitsOf(heroesOf(ctx), o.item) : null) : null;
+  if (b ? b.facts.off : !all) return null;
+  const total = b ? b.total : all.total, price = gold(total), rows = [[t('stall.gold_left'), gold((st.gold || 0) - total)]];
+  return { key: b ? o.offer + ':' + b.n + ':' + b.to.slot : 'party', total, yes: t('stall.buy'), rows: b && o.kind === 'gear' && heroesOf(ctx).length > 1 ? rows.concat([[t('stall.goes_to'), nameOf(b.to) || '']]) : rows,
+    q: b ? t(b.n > 1 ? 'stall.ask_many' : 'stall.ask_one', { item: itemName(o.item), n: b.n, price }) : t('stall.ask_all', { price }) };
+}
+
 /** Draw the counter for the Buy side. */
 export function patchCounter(host, ctx, st, sc, view) {
   const o = st.shop && view.pick ? st.shop.offers.find((x) => x.offer === view.pick) : null, w = o ? null : mountPicked(ctx.character, view);
@@ -137,6 +147,8 @@ export function patchCounter(host, ctx, st, sc, view) {
   cls(host, 'is-picked', !!(o || w));
   const { pan, foot } = o ? pickedHtml(ctx, st, sc, view, o) : w ? mountPickedHtml(ctx, st, sc, w, headHtml) : restHtml(ctx, st, sc);
   markup(host.querySelector('.sp-pan'), pan);
-  markup(host.querySelector('.sp-foot'), foot);
+  const ask = !w && sc.ask && !sc.pending ? buyAskOf(ctx, st, view) : null, stands = !!ask && JSON.stringify(ask) === sc.ask.said;
+  if (!w && sc.ask && !stands && !sc.pending) sc.ask = null;   // something about it moved: it is asked again
+  markup(host.querySelector('.sp-foot'), stands ? askHtml(ask) : foot);
   if (w) paintMounts(host, ctx.doc);
 }

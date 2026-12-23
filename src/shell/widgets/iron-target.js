@@ -6,8 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { MONSTERS } from '../../data/monsters.js';
 import { headPathFor } from '../../data/monster-art.js';
-import { huntOf, liveHeroOf, liveHpOf } from '../../session/hunt-sections.js';
-import { isSkill } from '../../hunt-view/clip-hook.js';
+import { huntOf, isSkill, liveHeroOf, liveHpOf } from '../../session/hunt-sections.js';
 import { attr, cls, prop, text } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';

@@ -23,5 +23,7 @@ export function createIdleMotion(o) {
     const all = typeof o.peers === 'function' ? o.peers() : [];
     return !o.character || all.includes(o.character) ? all : all.concat(o.character);
   };
-  return { still: () => !switchOn(heroes(), IDLE_MOTION, !!(mq && mq.matches)) };
+  /* Reduced Motion (src/render/motion.js) answers for the device: On holds every idle clip still, whatever this switch says */
+  const root = o.win && o.win.document ? o.win.document.documentElement : null;
+  return { still: () => { const pick = root ? root.getAttribute('data-motion') : null; return pick === 'on' || !switchOn(heroes(), IDLE_MOTION, !pick && !!(mq && mq.matches)); } };
 }

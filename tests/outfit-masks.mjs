@@ -51,7 +51,7 @@ import { spriteFromAtlas } from '../tools/world-art/build.mjs';
 import { OUTFIT_MASKS, HELD, ROOT } from '../tools/world-art/outfit-masks.mjs';
 import { WEAPON_MASKS, NO_WEAPON } from '../tools/world-art/weapon-masks.mjs';
 import { ATLAS_SETS, LOADED_SETS, GRID_SETS, MASK_SETS, WEAPON_SETS, KEY_SETS, HERO_SETS } from '../src/data/world/atlas-sets.js';
-import { atlasPaths } from '../src/data/world/art-budget.js';
+import { atlasPaths, openManifest } from '../src/data/world/art-budget.js';
 import { OUTFITS, OUTFIT_VERSIONS } from '../src/data/hunt-outfits.js';
 import { MASK_COLOURS, WEAPON_KEY } from '../src/data/outfits.js';
 import { isMain } from './_is-main.mjs';
@@ -63,7 +63,7 @@ const SRCS = Object.keys(KEY_SETS).map((set) => [set, 'art/world/' + set]);
 /* ── what the rules read ───────────────────────────────────────────────────────────────────────────── */
 function atlasOf(set) {
   const p = atlasPaths(set);
-  return { manifest: JSON.parse(readFileSync(join(ROOT, p.manifest), 'utf8')), image: decodePNG(readFileSync(join(ROOT, p.image))) };
+  return { manifest: openManifest(JSON.parse(readFileSync(join(ROOT, p.manifest), 'utf8'))), image: decodePNG(readFileSync(join(ROOT, p.image))) };
 }
 /** Run the script into a fresh directory: Map(file -> bytes). */
 function run() {

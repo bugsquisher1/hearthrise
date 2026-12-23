@@ -56,7 +56,6 @@
 :root[data-ui="iron"] .itl .is-ability > .itl-art { width: 64px; height: 64px; }
 :root[data-ui="iron"] .itl .is-passive > .itl-art { left: 4px; top: 4px; width: 24px; height: 24px; }
 :root[data-ui="iron"] .itl .is-vow > .itl-art { left: 4px; top: 4px; }
-:root[data-ui="iron"] .itl .itl-sign { position: absolute; left: 6px; top: 6px; width: 32px; height: 32px; max-width: none; image-rendering: pixelated; }
 /* learned: full color in lit bronze. Available: a gold edge. Recommended: the ember. Locked: carved in cold stone */
 :root[data-ui="iron"] .itl .itl-n.is-learned { box-shadow: 0 0 0 2px var(--k-void), 0 0 12px 2px color-mix(in srgb, var(--k-tl-lit) 42%, transparent); }
 :root[data-ui="iron"] .itl .itl-n.is-available { box-shadow: 0 0 0 2px var(--k-tl-open), 0 0 0 4px var(--k-void); }

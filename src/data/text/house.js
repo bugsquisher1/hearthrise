@@ -116,4 +116,16 @@ export const HOUSE_TEXT = Object.freeze({
   works_rule_on: 'On',
   works_rule_off: 'Off',
   works_rule_saving: 'Saving…',
+  /* THE TRAINING DUMMY (src/shell/windows/house-dummy.js): one skill at a time, free by the hour */
+  dummy_head: 'Training Dummy',
+  dummy_lead: 'Hourly Fee: None\nLimit: 1 per Account',
+  dummy_owned: 'Unlocked',
+  dummy_locked: 'Locked',
+  dummy_next: 'Next Unlock: {price} gp',
+  dummy_needs_home: 'Requires the {home}',
+  dummy_need: 'Need {gold} more',
+  dummy_in_use: 'In use: {who}',
+  dummy_confirm: 'Unlock {skill} on the dummy for {price} gp?',
+  dummy_buying: 'Unlocking…',
+  dummy_bought: 'Dummy now trains {skill}',
 });

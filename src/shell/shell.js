@@ -67,7 +67,8 @@ import { pressWindow } from './window-drag.js';
 import { leftDockOf, clearPart, softPart, plateUnder, cornersOf, slideBar } from './iron-place.js';
 import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { chooseByHand, openWaiting } from '../session/rare-open.js';
-import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
+import { applyPlayPrefs, clearPlayPrefs } from './play-prefs.js';
+import { motionReduced } from '../render/motion.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
@@ -103,8 +104,7 @@ export function mountShell(root, o) {
   const opts = o || {};
   const host = opts.host || window;
   const doc = host.document, phoneMq = host.matchMedia(MOBILE_QUERY);
-  const motionMq = host.matchMedia('(prefers-reduced-motion: reduce)');
-  const reducedMotion = () => motionMq.matches;
+  const reducedMotion = () => motionReduced(host);   // the device's, or the player's own (Settings, Reduced Motion)
 
   const shell = doc.createElement('div');
   shell.className = 'hs-shell';
@@ -217,7 +217,7 @@ export function mountShell(root, o) {
   /* ── Widgets: shown, faded and placed from the layout ── */
   function paintWidgets() {
     /* The window opacity follows the character's residue on every repaint (a Settings drag included). */
-    applyPanelAlpha(ctx.doc, ctx.character);
+    applyPlayPrefs(ctx);
     for (const row of hud.rows()) {
       const box = row.layer === 'screen' ? screenHud : worldHud;
       let el = box.querySelector('[data-hs-widget="' + row.id + '"]');
@@ -591,7 +591,7 @@ export function mountShell(root, o) {
       doc.removeEventListener('keydown', onKey); offShield(); pressHold.destroy();
       phoneMq.removeEventListener('change', onSizeClass);
       host.removeEventListener('resize', onResize);
-      clearPanelAlpha(ctx.doc);
+      clearPlayPrefs(ctx.doc);
       shell.remove();
       screen.remove();
     },

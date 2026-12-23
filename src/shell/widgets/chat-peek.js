@@ -13,7 +13,8 @@ import { t } from '../../render/player-text.js';
 import { glyphSvg } from '../launcher.js';
 import { groundLootOf, nextGroundLoot } from '../../hunt-view/ground-loot.js';
 import { ironHud, drawnHud } from './iron-door.js';
-import { linkLabel } from '../../social/chat-lines.js';
+import { linkLabel, partsAt } from '../../social/chat-lines.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 
 /* which drops show on the ground, for the new feed's press: handed to it, so the World and the HUD keep sharing one file (SITE-10) */
 const GROUND = Object.freeze({ of: groundLootOf, next: nextGroundLoot });
@@ -25,16 +26,16 @@ export const PEEK_LINES = 2;
 const tabOf = (chat, social) => (social.chatTab && social.chatTab !== 'combat' && chat.shows(social.chatTab) ? social.chatTab : 'global');
 
 /** A line as the plate says it: { id, who, body } (a notice has no speaker; an item link reads its label, as the window's). Pure. */
-export function peekLine(l) {
-  const body = (l.parts || []).map((p) => (p && p.item ? linkLabel(p.item) : p && typeof p.text === 'string' ? p.text : '')).join('');
+export function peekLine(l, now) {
+  const body = partsAt(l, now).map((p) => (p && p.item ? linkLabel(p.item) : p && typeof p.text === 'string' ? p.text : '')).join('');
   return { id: l.id, who: l.system ? '' : l.name || '', body };
 }
 
 /** The plate's lines for the account's social side: the newest PEEK_LINES of the window's tab, oldest first; [] with no store. Pure. */
-export function peekLines(social, n = PEEK_LINES) {
+export function peekLines(social, n = PEEK_LINES, now = null) {
   const chat = social && social.chat;
   if (!chat || typeof chat.lines !== 'function') return [];
-  return chat.lines(tabOf(chat, social)).slice(-n).map(peekLine);
+  return chat.lines(tabOf(chat, social)).slice(-n).map((l) => peekLine(l, now));
 }
 
 /** The skeleton (built once): one press, the chat glyph and two lines, or its label while there are none. */
@@ -52,7 +53,7 @@ renderChatPeek.patch = function patchChatPeek(el, ctx) {
   const b = el.querySelector('.hs-peek');
   /* the window is the big form: while it stands open the plate is gone */
   prop(b, 'hidden', ctx.wm.isOpen('chat'));
-  const lines = peekLines(ctx.account && ctx.account.social);
+  const lines = peekLines(ctx.account && ctx.account.social, PEEK_LINES, serverNowOf(ctx.character));
   cls(b, 'is-empty', !lines.length);
   rows(b.querySelector('.hs-peek-lines'), lines, {
     key: (l) => String(l.id),

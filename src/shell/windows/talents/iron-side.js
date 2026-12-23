@@ -11,7 +11,6 @@ import { ABILITIES } from '../../../data/abilities.js';
 import { NODE_INDEX, TALENT_NODES, TALENT_RULES } from '../../../data/talents.js';
 import { RISKS } from '../../../data/danger.js';
 import { NEAR_FALL_PM } from '../../../core/hunt/talent-rows.js';
-import { borrowBand } from '../../../core/talents.js';
 import { IK } from '../../../render/iron-kit.js';
 import { MINUS, whole, secondsWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -20,9 +19,9 @@ import { t } from '../../../render/player-text.js';
 import { dec, joinWords } from '../../../data/lang.js';
 import { addedUp, firstLevel, pct, talentLines, usesLow, fullRanks } from '../../../render/talent-lines.js';
 import { fact } from '../character/iron-parts.js';
-import { abilityIcon, pieceUrl, talentIcon } from './iron-art.js';
+import { abilityIcon, talentIcon } from './iron-art.js';
 import { abilityLine } from './iron-map.js';
-import { abilityRows, borrowedCount, branchOf, canLearn, canUse, countryName, crossingNodes, idleEach, idleOf, inReach, isBranch, isPick, leadsTo, nameOf, needName, nextSlotAt,
+import { abilityRows, branchOf, canLearn, canUse, idleEach, idleOf, inReach, isBranch, isPick, leadsTo, nameOf, needName, nextSlotAt,
   nextGain, optionOf, optionsOf, own, pathPick, pays, rankBonus, rankOf, toneOf, upcoming, weaponsOf, whenOf, VOW_LEVEL } from './iron-facts.js';
 
 /** The Level the preview shows: every talent at its full size. */
@@ -63,18 +62,15 @@ export function pickedAt(v, sc, n) {
   return typeof held === 'string' ? held : pathPick(n) || optionsOf(n)[0].id;
 }
 
-/* an ability no more than borrowed at full strength says so: the price is part of the choice */
-const bandOf = (n, o) => { const e = o.effects.find((x) => x.kind === 'borrow'); return e ? borrowBand(e.move, n.kind === 'crossing' ? 'havora' : 'border') : undefined; };
-
 function choicePanel(ctx, sc, v, book, n) {
   const held = typeof v.nodes[n.id] === 'string' ? v.nodes[n.id] : null, picked = pickedAt(v, sc, n), o = optionOf(n, picked), L = levelShown(v, sc), nm = n.move ? ABILITIES[n.move].n : null, branch = branchOf(n.id), path = pathPick(n);
   const kind = held ? (nm ? t('roads.move_talent', { move: nm }) : nameOf(n)) : nm && branch ? t('roads.move_choose', { move: nm }) : t('roads.choose');
-  const list = n.kind === 'crossing' ? optionsOf(n).filter((x) => { const b = bandOf(n, x); return !!b; }) : optionsOf(n);
+  const list = optionsOf(n);
   let html = head(v, n.id, held || !nm ? talentIcon(ctx.doc, n, o) : abilityIcon(n.move), held ? nameOf(n, held) : nm && !branch ? t('roads.move_talent', { move: nm }) : nameOf(n), kind, whenOf(v, n.id)) + levels(v, sc, book);
   for (const x of list) {
-    const on = x.id === picked, from = firstLevel(n, x), best = !held && x.id === path, band = bandOf(n, x), name = band === undefined ? x.n : nameOf(n, x.id);
-    const mark = band === null ? t('roads.not_offered') : band && band.penaltyPm ? t('roads.power') + ' ' + MINUS + pct(band.penaltyPm) : best ? (pays(v, n, x) ? t('roads.recommended') : t('roads.recommended_from', { level: from })) : '';
-    html += '<button type="button" class="ik-panel itl-option' + (on ? ' is-sel' : '') + (held && !on ? ' is-dim' : '') + '" data-hs-act="itl-option" data-pick="' + esc(x.id) + '" aria-pressed="' + on + '"' + (held ? ' disabled' : '') + '><span class="itl-option-head"><img src="' + (talentIcon(ctx.doc, n, x, true) || '') + '" alt=""><b>' + esc(name) + '</b><em'
+    const on = x.id === picked, from = firstLevel(n, x), best = !held && x.id === path;
+    const mark = best ? (pays(v, n, x) ? t('roads.recommended') : t('roads.recommended_from', { level: from })) : '';
+    html += '<button type="button" class="ik-panel itl-option' + (on ? ' is-sel' : '') + (held && !on ? ' is-dim' : '') + '" data-hs-act="itl-option" data-pick="' + esc(x.id) + '" aria-pressed="' + on + '"' + (held ? ' disabled' : '') + '><span class="itl-option-head"><img src="' + (talentIcon(ctx.doc, n, x, true) || '') + '" alt=""><b>' + esc(x.n) + '</b><em'
       + (best && pays(v, n, x) ? ' class="is-best"' : '') + '>' + esc(mark) + '</em></span>' + effect(n, x, L) + '</button>';
   }
   return html + lowRow(book, list.map((x) => [n, x]));
@@ -90,7 +86,7 @@ function slotRows(v, book) {
 }
 function vowPanel(ctx, sc, v, book, n) {
   const l = talentLines(n, null, levelShown(v, sc, true)), far = sc.far ? ' is-far' : '';
-  return head(v, n.id, talentIcon(ctx.doc, n), n.n, n.countries ? t('roads.two_countries', { a: countryName(n.countries[0]), b: countryName(n.countries[1]) }) : t('roads.vow'), whenOf(v, n.id)) + levels(v, sc, book, true)
+  return head(v, n.id, talentIcon(ctx.doc, n), n.n, t('roads.vow'), whenOf(v, n.id)) + levels(v, sc, book, true)
     + IK.sec(t('roads.benefit')) + says(l.gain, far) + gap() + IK.sec(t('roads.drawback')) + says(l.cost, ' is-cost' + far) + lowRow(book, [[n, null]]) + gap() + slotRows(v, book);
 }
 
@@ -117,18 +113,6 @@ function abilityPanel(sc, v, book, n) {
   return html + (idle ? gap() + idle : '');
 }
 
-// ── THE HAVORA CROSSING ─────────────────────────────────────────────────
-function crossingPanel(ctx, v, book) {
-  const held = borrowedCount(v.nodes), nodes = v.disc ? crossingNodes(v.disc) : [];
-  let html = '<div class="itl-head"><span class="ik-sock v0' + (held ? ' is-eq' : '') + '"><img class="itl-art" src="' + (pieceUrl(ctx.doc, 'sign') || '') + '" alt=""></span><div><h3>' + esc(t('roads.crossing')) + '</h3><p class="itl-kind"><span>' + esc(t('roads.crossing_sub')) + '</span></p></div></div>'
-    + IK.row(t('roads.borrowed_label'), whole(held) + '/' + whole(TALENT_RULES.maxBorrowed)) + IK.row(t('roads.cost'), t('roads.each_point')) + gap();
-  const pairs = [...new Set(nodes.filter((n) => n.countries).map((n) => n.countries.join('+')))];
-  const press = (n) => '<button type="button" class="itl-way is-' + toneOf(v, n.id) + '" data-hs-act="itl-pick" data-node="' + n.id + '"><span>' + esc(typeof v.nodes[n.id] === 'string' ? nameOf(n, v.nodes[n.id]) : nameOf(n)) + '</span><b>' + esc(whenOf(v, n.id)) + '</b></button>';
-  html += nodes.filter((n) => n.kind === 'crossing').map(press).join('');
-  for (const p of pairs) html += IK.sec(t('roads.two_countries', { a: countryName(p.split('+')[0]), b: countryName(p.split('+')[1]) })) + nodes.filter((n) => n.countries && n.countries.join('+') === p).map(press).join('');
-  return html;
-}
-
 // ── WHAT THE PRESS DOES ─────────────────────────────────────────────────
 /** Why the talent can't be learned now, or '' when it can. */
 function whyNot(v, n) {
@@ -139,14 +123,14 @@ function whyNot(v, n) {
   return whenOf(v, n.id);
 }
 function action(sc, v, n, pick) {
-  const held = own(v.nodes, n.id) && n.kind !== 'open', offered = !pick || bandOf(n, optionOf(n, pick)) !== null;
+  const held = own(v.nodes, n.id) && n.kind !== 'open';
   if (held) return gap();
   if (v.plan) {
     const on = v.planned.has(n.id);
-    return '<div class="itl-act"><p class="itl-why">' + esc(sc.planWhy || t(on ? 'roads.planned_not' : 'roads.not_planned')) + '</p>' + IK.btn(t(on ? 'roads.remove_plan' : 'roads.add_plan'), { act: 'itl-plan', primary: !on, off: !on && !offered, attrs: { 'data-node': n.id, 'data-pick': pick || false } }) + '</div>';
+    return '<div class="itl-act"><p class="itl-why">' + esc(sc.planWhy || t(on ? 'roads.planned_not' : 'roads.not_planned')) + '</p>' + IK.btn(t(on ? 'roads.remove_plan' : 'roads.add_plan'), { act: 'itl-plan', primary: !on, attrs: { 'data-node': n.id, 'data-pick': pick || false } }) + '</div>';
   }
-  const can = canLearn(v, n.id) && offered && !sc.pending;
-  return '<div class="itl-act"><p class="itl-why">' + (canLearn(v, n.id) && offered ? esc(t('roads.cost')) + ' <b>' + esc(t('roads.one_point')) + '</b>' : esc(offered ? whyNot(v, n) : t('roads.not_offered'))) + '</p>'
+  const can = canLearn(v, n.id) && !sc.pending;
+  return '<div class="itl-act"><p class="itl-why">' + (canLearn(v, n.id) ? esc(t('roads.cost')) + ' <b>' + esc(t('roads.one_point')) + '</b>' : esc(whyNot(v, n))) + '</p>'
     + IK.btn(t(n.kind === 'vow' ? 'roads.take_vow' : ['rank', 'open'].includes(n.kind) ? 'roads.rank_up' : 'roads.learn'), { act: 'itl-take', primary: can, off: !can, attrs: { 'data-node': n.id, 'data-pick': pick || false } }) + '</div>';
 }
 /* what changes the moment the point is spent, read from the same numbers the ability shows */
@@ -187,8 +171,8 @@ function bonusesHtml(ctx, v, book) {
     }
     html += mine.filter((n) => !plain(n) && does(n).length).map(named).join('') + gap();
   }
-  const rest = learned.filter((n) => !n.move && does(n).length);
-  for (const [title, list] of [[t('roads.vows'), rest.filter((n) => n.kind === 'vow')], [t('roads.crossing'), rest.filter((n) => n.kind !== 'vow')]]) if (list.length) html += IK.sec(title) + list.map(named).join('') + gap();
+  const vows = learned.filter((n) => n.kind === 'vow' && does(n).length);
+  if (vows.length) html += IK.sec(t('roads.vows')) + vows.map(named).join('') + gap();
   return html;
 }
 
@@ -196,7 +180,6 @@ function bonusesHtml(ctx, v, book) {
 export function sideHtml(ctx, sc, v, book) {
   const tabs = IK.tabs([['talent', t('roads.tab_talent')], ['bonuses', t('roads.tab_bonuses')]].map(([id, label]) => IK.tab(label, { act: 'itl-side', on: sc.side === id, attrs: { 'data-side': id } })).join(''));
   if (sc.side === 'bonuses') return tabs + '<div class="itl-body">' + bonusesHtml(ctx, v, book) + '</div>';
-  if (sc.sel === 'havora') return tabs + '<div class="itl-body">' + crossingPanel(ctx, v, book) + '</div>';
   const n = NODE_INDEX[sc.sel], pick = pickedAt(v, sc, n);
   const body = isPick(n) ? choicePanel(ctx, sc, v, book, n) : n.kind === 'waystone' ? passivePanel(ctx, sc, v, book, n) : n.kind === 'vow' ? vowPanel(ctx, sc, v, book, n) : abilityPanel(sc, v, book, n);
   return tabs + '<div class="itl-body' + (isPick(n) ? ' is-choice' : '') + (sc.far ? ' is-far' : '') + '">' + body + afterLearning(v, sc, n, pick) + '</div>' + action(sc, v, n, pick) + (isPick(n) && !own(v.nodes, n.id) ? '' : unlocks(v));

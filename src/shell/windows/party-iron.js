@@ -25,7 +25,7 @@ import { huntOf } from '../../session/hunt-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { bringOrder, invitesOf, partyMembershipOf, partyPeopleOf, friendRoomOf, bringable, huntName, vitalsOf, roleIdOf } from '../../session/party-sections.js';
-import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
+import { afterLeave, disbandParty, giveLead, leaveParty } from '../../session/party-intents.js';
 import { bringPartyHome, joinHomeOf, partyOutOf } from '../../session/party-home.js';
 import { askGuide, guideOf, hireGuide } from '../../session/party-guide.js';
 import { refusalWords, runIntent } from '../intent-words.js';
@@ -197,13 +197,13 @@ function patchSeat(el, ctx, cs, c, i, sc, card, open) {
     return;
   }
   const lead = c.p && s.seat === c.r.leaderSeat && c.seats.length > 1;
-  /* a long name has its line to itself: the Level goes to the one under it, before the role (T33) */
-  const long = longName(s.name, 12), level = s.level === null ? '' : '<span class="so-seat-l"><i>' + esc(t('crew.level')) + '</i>' + s.level + '</span>';
+  /* a name with no room beside the Level has its line to itself: the Level of every seat goes to the one under it, before the role (T33, T59) */
+  const long = longName(s.name, 12), under = c.seats.some((x) => x.name.length > (x.seat === c.r.leaderSeat ? 6 : 9)), level = s.level === null ? '' : '<span class="so-seat-l"><i>' + esc(t('crew.level')) + '</i>' + s.level + '</span>';
   draw(head, '<b class="so-seat-n' + long + '"><span>' + esc(s.name) + '</span>' + (lead ? '<i class="so-crown"' + attrsHtml(card('lead', { name: t('social.party_leader'), lines: [t('crew.leader_tip')] })) + '></i>' : '')
-    + (long ? '' : level) + '</b><span class="so-seat-r"><span>' + (long ? level + ' ' : '') + esc(roleName(s.role)) + '</span><b' + (s.state.tone ? ' class="is-' + s.state.tone + '"' : '') + '>' + esc(s.state.words) + '</b></span>');
+    + (under ? '' : level) + '</b><span class="so-seat-r"><span>' + (under ? level + ' ' : '') + esc(roleName(s.role)) + '</span><b' + (s.state.tone ? ' class="is-' + s.state.tone + '"' : '') + '>' + esc(s.state.words) + '</b></span>');
   draw(bars, meter('hp', s.hp, s.hpMax) + meter('mp', s.mp, s.mpMax) + (Number.isFinite(s.stamina) ? '<span class="so-seat-r is-st"><span>' + esc(t('crew.stamina')) + '</span><b' + (s.low ? ' class="is-warn"' : '') + '>' + esc(span(s.stamina)) + '</b></span>' : ''));
   const tag = open.leaves.get(s.name), press = tag ? null : seatPress(ctx, cs, c, s, sc);
-  draw(acts, tag ? '<span class="so-tag">' + esc(tag) + '</span>' : press ? press.html : '');
+  draw(acts, tag ? '<span class="so-goes">' + esc(tag) + '</span>' : press ? press.html : '');
   cls(acts, 'is-quiet', !!press && press.quiet);
 }
 
@@ -373,6 +373,12 @@ export function actIron(ctx, root, sc, action, ev, el, repaint, invite) {
   if (action === 'so-kick') {
     const s = seatAt(Number(el.getAttribute('data-seat')));
     if (s) { ask(sc, 'kick' + s.seat, t('party.kick_ask', { name: s.name }), t('crew.remove_go'), () => runIntent(sc, repaint, () => afterLeave(ctx.account, cs, () => cs.kickSeat(s.seat)), t('widgets.removing'), () => t('crew.removed', { name: s.name }))); repaint(); }
+    return true;
+  }
+  /* only the new leader can hand it back (town review, eleventh check) */
+  if (action === 'lead-give') {
+    const s = seatAt(Number(el.getAttribute('data-seat')));
+    if (s) { ask(sc, 'lead' + s.seat, t('crew.promote_ask', { name: s.name }), t('crew.cl_promote'), () => runIntent(sc, repaint, () => giveLead(ctx.account, cs, s.seat), t('heroes.sending'), () => t('party.lead_given'), cs)); repaint(); }
     return true;
   }
   if (action === 'so-home') {

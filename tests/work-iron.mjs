@@ -64,7 +64,8 @@ function account(e, { orders = true, lit = true } = {}) {
     { id: 'meal_b0', name: 'Cook Shrimp', trade: 'cooking', kind: 'meal', band: 0, face: 'cooked_shrimp', r_level: 1, inputs: { shrimp: 1 },
       quote: { ok: true, count: 3, fee: 0, made: 438, ends_at: new Date(Date.parse(at) + 4 * HOUR).toISOString() }, order: order(438, 438, 1, 438, { shrimp: 438 }, at, 30) },
     { id: 'meal_b1', name: 'Press Turnip Juice', trade: 'cooking', kind: 'meal', band: 1, face: 'turnip_juice', r_level: 11, inputs: { turnip: 1 },
-      quote: { ok: false, error: 'short_inputs', item_id: 'turnip' }, order: Object.assign({}, short, { item_id: 'turnip' }) },
+      quote: { ok: false, error: 'short_inputs', item_id: 'turnip' }, order: Object.assign({}, short, { item_id: 'turnip' }),
+      each: { lot: 1, ms: 60000, xp: 60, level: 12, needs: { turnip: 1 }, short: { turnip: 1 } } },
     { id: 'meal_b2', name: 'Bake Bread', trade: 'cooking', kind: 'meal', band: 2, face: 'bread', r_level: 21, inputs: { wheat: 1 },
       quote: { ok: false, error: 'rung_locked', level: 12, need: 21 }, order: { ok: false, error: 'rung_locked', level: 12, need: 21, lot: 1, max: 0 } },
     { id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', kind: 'bar', band: 0, face: 'bronze_bar', r_level: 1, inputs: { copper_ore: 2 },
@@ -173,6 +174,9 @@ async function checks(overrides, shots, opts) {
         const sh = await page.$eval(W + '.wk-board', (b) => ({ short: Array.from(b.querySelectorAll('.wk-in.is-short')).map((e) => e.textContent).join(), start: b.querySelector('.wk-start').disabled, why: b.querySelector('.wk-start').getAttribute('data-off-why'), name: b.querySelector('.wk-name').textContent }));
         await shot(page, 'work-iron-short-' + viewport.width);
         if (!/Owned 0/.test(sh.short) || !/Missing/.test(sh.short) || !sh.start || !sh.why || sh.name !== 'Turnip Juice') fails.push('WK-3 the short job' + at + ' reads ' + JSON.stringify(sh));
+        /* ...and still says what 100 of it would take and give (1686 each: a minute a lot), so the player sees why to go and get turnips */
+        const pv = await page.evaluate(LOOK, W);
+        if (pv.takes !== '1h 40m' || !/^[\d,]+ Cooking/.test(pv.xp || '') || pv.out !== '100 Turnip Juice' || !/Missing 100/.test(sh.short)) fails.push('WK-3 the short job\'s preview' + at + ' reads ' + JSON.stringify({ takes: pv.takes, xp: pv.xp, out: pv.out, short: sh.short }));
         /* an order the server quotes open is never drawn short, whatever the bag holds (the coordinator's 12-23 list: Max showed a false Missing) */
         await click(page, '[data-hs-act="wjob"][data-id="meal_b0"]', 300);
         const open = await page.$$eval(W + '.wk-board .wk-in.is-short', (e) => e.length);
@@ -320,6 +324,8 @@ const MUTANTS = [
     ['WK-2 a running job is drawn short from the bag', 'src/shell/windows/work-iron/order.js', "running ? 'taken' : shortNow ? 'short' : 'held'", "running ? 'short' : shortNow ? 'short' : 'held'"],
     ['WK-2 a preset sends tries, not the amount', 'src/shell/windows/work-iron/order.js', "return pickAmount(ctx.account, cs, r.id, n, repaint);", "return pickAmount(ctx.account, cs, r.id, Math.ceil(n / Math.max(1, f.lot)) * 7, repaint);"],
     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
+    ['WK-3 a short job hides its time', 'src/shell/windows/work-iron/order.js', ": pv ? span(pv.ms) : f.asking", ": f.asking"],
+    ['WK-3 a short job previews one lot, not the amount', 'src/shell/windows/work-iron/order.js', "Math.ceil(ea.needs[id] * pv.times)", "ea.needs[id]"],
     ['WK-3 a short job loses the press to its maker', 'src/shell/windows/work-iron/order.js', "maker = shortNow ? makerOf(st, r, need) : null", "maker = null"],
     ['WK-4 Buy sends without asking', 'src/shell/windows/work-iron/benches.js', "view.ask = { kind: 'tier', trade, tier, price };\n    sc.msg = '';\n    repaint();\n    return true;", "view.ask = { kind: 'tier', trade, tier, price }; return actTiers(ctx, st, view, 'confirm-yes', el, repaint);"],
     /* a dark bench has no price to show: while hr_flags work_benches is off the server sends no work view, so benchOf has no next tier at all */

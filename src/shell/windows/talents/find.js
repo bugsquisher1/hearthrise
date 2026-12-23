@@ -29,12 +29,12 @@ function indexOf() {
   for (const moves of Object.values(COUNTRY_ROADS)) for (const m of moves) {
     if (own(ABILITIES, m) && TALENT_NODES.some((n) => n.id === m + '.r1')) out.push({ id: m + '.r1', label: ABILITIES[m].n, sub: t('talents.find_road') });
   }
-  /* a stone on a move's road is said with its move, any other with its kind; a choice is found by its options, a town by what it lends */
+  /* a stone on a move's road is said with its move, any other with its kind; a choice is found by its options */
   const whose = (n) => (n.move && own(ABILITIES, n.move) ? ABILITIES[n.move].n : t('talents.kind_' + n.kind));
   for (const n of TALENT_NODES) {
     if (n.kind === 'start' || n.kind === 'rank' || n.kind === 'open') continue;
     if (!PICK_KINDS.includes(n.kind)) out.push({ id: n.id, label: n.n, sub: whose(n) });
-    if (PICK_KINDS.includes(n.kind) && n.kind !== 'crossing') for (const o of optionsOf(n)) out.push({ id: n.id, label: o.n, sub: n.move && own(ABILITIES, n.move) ? ABILITIES[n.move].n : t('talents.kind_' + n.kind) });
+    if (PICK_KINDS.includes(n.kind)) for (const o of optionsOf(n)) out.push({ id: n.id, label: o.n, sub: n.move && own(ABILITIES, n.move) ? ABILITIES[n.move].n : t('talents.kind_' + n.kind) });
   }
   INDEX = out.map((r) => ({ ...r, low: fold(r.label) }));
   return INDEX;

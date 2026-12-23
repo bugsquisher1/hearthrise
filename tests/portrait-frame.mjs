@@ -22,6 +22,7 @@ import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const at = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -46,7 +47,7 @@ export function run(o = {}) {
   const query = o.sheetQuery || budget.sheetQuery;
   const fails = [], needs = [];
   const manifests = {};
-  for (const set of FIRST_OPEN_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, budget.atlasPaths(set).manifest), 'utf8'));
+  for (const set of FIRST_OPEN_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, budget.atlasPaths(set).manifest), 'utf8')));
   const by = new Map();
   for (const [set, m] of Object.entries(manifests)) for (const [id, row] of Object.entries(m.sprites || {})) {
     if (!by.has(id) && row.layer === 'unit' && row.anims && row.anims.idle) by.set(id, { set, row });

@@ -70,7 +70,6 @@ import { elementPermille } from '../elements.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isMonster } from './sides.js';
-import { rowFor } from './talent-rows.js';
 
 /* ruleHold: ms each stop rule has held, by its stable rule id (null = none held).
    ruleWait: the last `rule_wait` reported, per lane ('ruleId:why'), so it is reported once; '#' + a rule id: its last `rule_passed`.
@@ -515,14 +514,6 @@ const share = (v, max) => (int(max) > 0 ? { n: int(v), d: int(max) } : { n: 1, d
 /* The living units on `u`'s side by id (sides.js): the party a condition about allies reads. In a hunt, the living heroes. */
 const alliesOf = (inst, u) => alliesByIdOf(inst, sideOf(u));
 
-/* THE TILES A SLOT'S ALLIES ARE READ WITHIN: its move's reach as the hero casts it (a borrowed ally heal's native reach, talent-rows.js
-   lend: Greater Mend lent to a sword reads the healer's 7 tiles, as its target rule does), else the hero's range */
-const slotReach = (cx) => {
-  const a = cx.slot && cx.slot.action;
-  const r = a && a.type === 'ability' && cx.u ? rowFor(cx.u, a.id) : null;
-  return r && Number.isInteger(r.reach) ? r.reach : cx.h && cx.h.range;
-};
-
 /* "Whose": `lowest` = the lowest share among living heroes the hero can reach (it
    included); `self` = the hero itself (a heal aimed at yourself, roadmap p23); a role
    id = the first living hero of that role. Null = nobody. */
@@ -536,7 +527,7 @@ function allyOf(cx, subject, stat) {
   for (const a of all) {
     if (stat !== 'hp' && !(int(a.maxMana) > 0)) continue;
     if (best && int(a[stat]) * int(best[max]) >= int(best[stat]) * int(a[max])) continue;
-    if (a === cx.u || reaches(cx.inst, cx.u, slotReach(cx), a)) best = a;
+    if (a === cx.u || reaches(cx.inst, cx.u, cx.h && cx.h.range, a)) best = a;
   }
   return best;
 }

@@ -21,6 +21,7 @@ export const CONTROLS = {
   take_anyway: 'Weź mimo to',
   abandon: 'Porzuć',
   enter: 'Wejdź',
+  key_enter: 'Enter',
   enter_anyway: 'Wejdź mimo to',
   enter_with_party: 'Wejdź z drużyną',
   set_anyway: 'Ustaw mimo to',

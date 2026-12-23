@@ -8,13 +8,13 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNT_ROLES, roleForWeapon, disciplineOf } from '../data/hunt-roles.js';
-import { disciplineAbilities, ABILITIES } from '../data/abilities.js';
+import { disciplineAbilities } from '../data/abilities.js';
 import { makeUnit, makeWorld } from './hunt/world-state.js';
 import { spawnPack, pullLeader, PHASE } from './hunt/pull-cycle.js';
 import { pickLeader, settingsOf } from './hunt/roles.js';
 import { placeBar, heroStopRules, stopRulesProblem } from './hunt/conditions.js';
 import { isHero } from './hunt/sides.js';
-import { normalize, grantsOf, standingBuild, standingOf } from './talents.js';
+import { normalize, standingOf } from './talents.js';
 import { wornTraitsOf } from './hunt/trait-rules.js';
 import { wornSignatureOf } from './hunt/signature-rules.js';
 import { wornImbuesOf } from './imbue.js';
@@ -36,17 +36,11 @@ export function huntFor(activeId) {
  * by combat-sim.js syncUnit and heroUnit): a hero is the same whatever party read it.
  * Null when the weapon has no role.
  *
- * BORROWED MOVES (src/core/borrow-blow.js, src/core/hunt/talent-rows.js lend): the moves of another weapon this hero may hold, ONE list
- * (`borrowed`): the ones the server's build lends at its Level (`talents`, hr_talents_view's nodes: src/core/talents.js grantsOf, each at
- * its band's penalty and opening Level), and `o.borrowed`, a borrow handed whole (the Lab's and the tests' seam: an ability id, or
- * { move, penaltyPm } to price it; the edge's settle never hands one, hr-accrue/hunt-settle.js). They join its discipline's for the bar,
- * each reads its native weapon's blow, and each plays 17 section 3's rules (heals on Mend's clock, Magic at Mend's rate, native reach).
- *
  * THE STANDING RULE (src/core/talents.js standingBuild; `talentAuto`, `talentWalk`: the `talents` section's `auto` and `walk`, hunt-settle.js
  * memberInput): with "Spend as suggested" on, the build the engine plays at a Level is the rule's walk of `talents` at that Level, the walk
  * the commit that credits the Level writes (1069/1073 hr_talent_standing), so a Level's point plays from the swing it arrives.
  *
- * @param o { weaponType (the role key), options (player_action_sets.options), bar (the stored slots), lead (leads its party), borrowed,
+ * @param o { weaponType (the role key), options (player_action_sets.options), bar (the stored slots), lead (leads its party),
  *            hold (the party's hold seat: hunt_parties.hold_seat, null = take turns),
  *            leaveTogether (the party's one rule, All come home: 1093-party-rule.sql),
  *            wornTraits, wornSignature, wornImbues (the server's projections, hr_hunt_instance_read), readAtMs (the hunt session's
@@ -61,7 +55,7 @@ export function heroSetup(o) {
   const talents = o.talents && typeof o.talents === 'object' ? normalize(o.talents) : null;
   /* THE STANDING RULE the server writes at each Level (src/core/talents.js standingOf): none with no build or the setting off */
   const standing = talents ? standingOf(o.talentAuto, o.talentWalk) : null;
-  const { slots, fresh, borrowed, lentPm, discipline } = placedAt(o, role, talents, standing);
+  const { slots, fresh, discipline } = placedAt(o, role);
   /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js): the server's projection of its worn pieces' Traits, [{ id, rank }], handed only by
      the server's read (tests/hunt-core/trait-rules.mjs live); the Lab and the tests hand them too */
   const worn = wornTraitsOf(o.wornTraits);
@@ -81,12 +75,8 @@ export function heroSetup(o) {
        hero's discipline can act on, then an empty ability lane's role rule set
        (ROLE_RULES) and, for a hero whose bar holds nothing, the start kit's bar. */
     slots,
-    borrowed,
-    /* a handed borrow's price (talent-rows.js lentModsOf); absent with none */
-    ...(Object.keys(lentPm).length ? { lentPm: Object.freeze(lentPm) } : {}),
-    /* THE LEVEL THE BAR WAS PLACED AT and its source (heroAtLevel), only where a Level decides it (a start bar, a build) and was named */
-    ...(Number.isInteger(o.level) && (fresh || talents) ? { barLevel: o.level, barSource: { weaponType: o.weaponType || 'neutral',
-      bar: Array.isArray(o.bar) ? o.bar : [], ...(Array.isArray(o.borrowed) && o.borrowed.length ? { borrowed: o.borrowed } : {}) } } : {}),
+    /* THE LEVEL THE BAR WAS PLACED AT and its source (heroAtLevel), only where a Level decides it (a start bar) and was named */
+    ...(Number.isInteger(o.level) && fresh ? { barLevel: o.level, barSource: { weaponType: o.weaponType || 'neutral', bar: Array.isArray(o.bar) ? o.bar : [] } } : {}),
     /* the build and the weapon's discipline the settle grants it on at every boundary (combat-sim.js syncUnit); absent with no build */
     ...(talents ? { talents: Object.freeze(talents), discipline } : {}),
     /* the standing rule the engine plays the build through at every boundary (talent-rows.js syncTalents); absent while it is off */
@@ -122,38 +112,22 @@ export function heroSetup(o) {
   };
 }
 
-/* THE PART OF A HERO ITS LEVEL DECIDES (`o.level`): the build's lent moves, the handed ones, and the bar they allow, whose start bar buys
-   that Level's store food (conditions.js placeBar `fresh`) */
-function placedAt(o, role, talents, standing) {
-  const native = disciplineAbilities(disciplineOf(o.weaponType || 'neutral'));
+/* THE BAR AT A LEVEL (`o.level`): the weapon's own discipline decides the moves it may hold, whatever the build (owner 2026-12-23), and a start
+   bar buys that Level's store food (conditions.js placeBar `fresh`) */
+function placedAt(o, role) {
   const discipline = disciplineOf(o.weaponType || 'neutral');
-  /* the build the standing rule holds at this Level (the build itself with the rule off): a planned town's move lends from its Level */
-  const lent = talents ? grantsOf(standingBuild(talents, discipline, standing, o.level), discipline, o.level).borrowed : [];
-  /* a borrow handed whole: an id, or { move, penaltyPm } (its price, permille off what it lands, 1..999) */
-  const handed = Array.isArray(o.borrowed) ? o.borrowed : [];
-  const handedId = (b) => (typeof b === 'string' ? b : b && typeof b === 'object' && typeof b.move === 'string' ? b.move : null);
-  /* a borrowed move: an ability row of another discipline, once (a universal row is every weapon's already) */
-  const borrowed = [...new Set([...handed.map(handedId), ...lent])].filter((id) => typeof id === 'string'
-    && Object.prototype.hasOwnProperty.call(ABILITIES, id) && !ABILITIES[id].universal && !native.includes(id));
-  /* the handed prices, for the borrowed moves the build does not lend (the build's own band prices those: lentModsOf) */
-  const lentPm = {};
-  for (const b of handed) if (b && typeof b === 'object' && borrowed.includes(b.move) && !lent.includes(b.move)
-    && Number.isInteger(b.penaltyPm) && b.penaltyPm > 0 && b.penaltyPm < 1000) lentPm[b.move] = b.penaltyPm;
-  const allowed = native.concat(borrowed);
+  const allowed = disciplineAbilities(discipline);
   const bar = placeBar(o.bar, role, (id) => allowed.includes(id), o.level);
-  return { slots: bar.rows, fresh: bar.fresh, borrowed, lentPm, discipline };
+  return { slots: bar.rows, fresh: bar.fresh, discipline };
 }
 
-/** THE HERO AT A BOUNDARY'S LEVEL (lane/settle-window-parity): its bar and borrows placed again from `barSource`, in place on the engine's
+/** THE HERO AT A BOUNDARY'S LEVEL (lane/settle-window-parity): its start bar placed again from `barSource`, in place on the engine's
     copy (member.js), when `level` is not `barLevel`. The settle builds each window's hero at its start Level (hunt-settle.js), so a Level
     gained mid-window kept the old store food until the next settle: seconds viewed, hours closed. Answers whether it moved anything. */
 export function heroAtLevel(hero, level) {
   const src = hero && hero.barSource;
   if (!src || !Number.isInteger(level) || level < 1 || level === hero.barLevel) return false;
-  const at = placedAt(Object.assign({}, src, { level }), hero.role, hero.talents || null, hero.standing || null);
-  hero.slots = at.slots;
-  if (at.borrowed.length) hero.borrowed = at.borrowed; else delete hero.borrowed;
-  if (Object.keys(at.lentPm).length) hero.lentPm = Object.freeze(at.lentPm); else delete hero.lentPm;
+  hero.slots = placedAt(Object.assign({}, src, { level }), hero.role).slots;
   hero.barLevel = level;
   return true;
 }

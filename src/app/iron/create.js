@@ -13,7 +13,7 @@ import { ABILITY_DIR, PIXEL_DIR } from '../../data/item-art.js';
 import { ITEMS } from '../../data/items.js';
 import { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, START_BODY } from '../../data/start-kit.js';
 import { START_GOLD } from '../../data/how-to-play.js';
-import { BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, OUTFIT_ROWS } from '../../data/outfits.js';
+import { BASE_REGIONS, DYE_COUNT, OUTFIT_ROWS, lookColors, startColors, swatchColors } from '../../data/outfits.js';
 import { RECRUITS } from '../../data/recruits.js';
 import { escapeHtml as esc, roveStep } from '../../utils/dom.js';
 import { whole, gold } from '../../render/format.js';
@@ -59,7 +59,7 @@ function abilityTip(a) {
 }
 
 export function createScreen(win, stage, o) {
-  const doc = win.document, scene = stage.scene, colors = Object.assign({}, BASE_DEFAULT_COLORS);
+  const doc = win.document, scene = stage.scene, picks = {};   // picks: the colors pressed, a region each
   let set = BEST, name = '', busy = false, made = false, gone = false, tried = null, figs = [];
   const body = node(doc, '<div class="id-body id-create">'
     + '<label class="id-field is-line"><span>' + esc(t('entry.name')) + '</span><span class="id-well"><input name="hero" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + esc(t('entry.name_hint')) + '"></span></label>'
@@ -99,26 +99,26 @@ export function createScreen(win, stage, o) {
     for (const b of root.querySelectorAll('[data-id-item]')) { const id = b.getAttribute('data-id-item'); stage.tip(b, () => itemTip(id, HERO_KIT[id] || ACCOUNT_KIT[id])); }
     for (const b of root.querySelectorAll('[data-id-ability]')) stage.tip(b, () => abilityTip(ABILITIES[b.getAttribute('data-id-ability')]));
   }
-  /* the colors this weapon's outfit wears, each part by its name; an outfit with none says so */
+  /* the colors this weapon's outfit wears, each part by its name */
   function paintColors() {
-    const row = OUTFIT_ROWS[outfitFor(set)];
-    q('.id-colors').innerHTML = row.regions.length ? row.regions.map((g) => {
+    const id = outfitFor(set), row = OUTFIT_ROWS[id], colors = swatchColors(id, startColors(id, picks));
+    q('.id-colors').innerHTML = row.regions.map((g) => {
       const part = row.parts[g];
       let h = '<span>' + esc(part) + '</span><div role="radiogroup" aria-label="' + esc(t('entry.color_of', { part })) + '">';
       for (let i = 0; i < DYE_COUNT; i++) h += '<button type="button" class="id-dye" role="radio" data-id-region="' + g + '" data-id-dye="' + i + '" style="--d: var(--dye-' + i + ')" aria-label="' + esc(t('entry.color_n', { part, n: i + 1 })) + '" aria-checked="' + (colors[g] === i) + '" tabindex="' + (colors[g] === i ? 0 : -1) + '"></button>';
       return h + '</div>';
-    }).join('') : '<p class="id-says">' + esc(t('entry.fixed_colors')) + '</p>';
+    }).join('');
   }
 
-  const dyes = () => BASE_REGIONS.map((g) => colorOf(doc, colors[g]));
+  const dyesFor = (f) => { const id = outfitFor(f.sets[0]), c = lookColors(id, startColors(id, picks)); return c ? BASE_REGIONS.map((g) => colorOf(doc, c[g])) : null; };
   const spriteOf = (f) => OUTFITS[outfitFor(f.sets[0])];
   function pose(snap) {
-    const on = fighterOf(set), worn = dyes();
+    const on = fighterOf(set);
     FIGHTERS.forEach((f, i) => {
       const p = figs[i], here = i === on, spot = /** @type {HTMLElement} */ (stage.hits.children[i]);
       p.x = f.at[0]; p.y = f.at[1] + (here ? 6 : 0);
       if (snap) { p.cx = p.x; p.cy = p.y; }
-      p.on = here; p.dim = !here; p.bright = here ? 0.92 : 0; p.dyes = worn;
+      p.on = here; p.dim = !here; p.bright = here ? 0.92 : 0; p.dyes = dyesFor(f);
       if (here) p.hov = false;
       if (!spot) return;
       const z = stage.zoom(), [x, y] = scene.at(f.at[0] - REACH.w / 2, f.at[1] - 54), [px, py] = scene.at(p.x, p.y + 9);
@@ -152,7 +152,7 @@ export function createScreen(win, stage, o) {
     busy = true;
     ready();
     if (!tried || tried.name !== typed || tried.set !== set) tried = { name: typed, set, key: win.crypto.randomUUID() };
-    const r = await o.create(typed, Object.assign({}, colors), tried.key, set);
+    const r = await o.create(typed, startColors(outfitFor(set), picks), tried.key, set);
     if (gone) return;
     if (r && (r.ok || r.reason === 'already_created')) { made = true; go(); return; }
     /* an answered refusal is final for that key; a press whose answer was lost keeps it, so the server replays its answer */
@@ -188,8 +188,9 @@ export function createScreen(win, stage, o) {
     if (!b) return;
     if (b.hasAttribute('data-id-set')) choose(b.getAttribute('data-id-set'));
     else if (b.hasAttribute('data-id-dye')) {
-      colors[b.getAttribute('data-id-region')] = Number(b.getAttribute('data-id-dye'));
-      for (const s of b.parentElement.children) { s.setAttribute('aria-checked', String(s === b)); /** @type {HTMLElement} */ (s).tabIndex = s === b ? 0 : -1; }
+      picks[b.getAttribute('data-id-region')] = Number(b.getAttribute('data-id-dye'));
+      const id = outfitFor(set), worn = swatchColors(id, startColors(id, picks));
+      for (const s of /** @type {NodeListOf<HTMLElement>} */ (body.querySelectorAll('[data-id-dye]'))) { const at = worn[s.getAttribute('data-id-region')] === Number(s.getAttribute('data-id-dye')); s.setAttribute('aria-checked', String(at)); s.tabIndex = at ? 0 : -1; }
       pose();
     } else if (b.hasAttribute('data-id-kit')) supplies();
     else if (b.hasAttribute('data-id-back')) { if (!busy) o.back(); }

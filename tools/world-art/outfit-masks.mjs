@@ -41,12 +41,12 @@
 //             leather of the forearm bracers and the axe hafts and swing with them: no legs.
 //   brute     head the cap · body the shirt. The trousers are the hammer head's grey and the hammer swings
 //             across them in the north and west walks: no legs; the boots are the trousers' shadow: no feet.
-//   ranger    head the hair · legs the blue skirt panel. The white tunic shares its greys with the crossbow
-//             held across the chest: no body; the boots blink in and out of the outline: no feet.
+//   ranger    head the hair · legs the blue skirt panel · feet the boots (2026-12-23: read by rows under the skirt, for the bow is their brown). The white
+//             tunic shares its greys with the bow held across the chest: no body.
 //   sorcerer  head the hat · body the robe · feet the boots (hat and robe are one colour: height splits them).
 //   witch     head the hat · body the robe · feet the trim (board 11-04: hat, robe, trim -> head, body, feet).
 //   dawnward  body the blue cape. The cream tabard is the plate's highlight colour and blinks: not dyed.
-//   druid     HELD, no mask: see HELD below.
+//   druid     head the hood · body the robe · feet the boots (2026-12-23). The staff, its leaves and the light in the hand stay as drawn.
 //
 //   node tools/world-art/outfit-masks.mjs              write the sources + sidecars and build atlas-hunt-masks
 //   node tools/world-art/outfit-masks.mjs --check      exit 1 when a committed source differs from a fresh run, or a held
@@ -121,9 +121,10 @@ export const OUTFIT_MASKS = ({
   ranger: {
     materials: [OUTLINE(0.12), ['blue', { h: [205, 230], s: [0.4, 1] }], ['white', { s: [0, 0.2], v: [0.92, 1] }],
       ['gold', { h: [36, 50], s: [0.45, 1], v: [0.6, 1] }], ['skin', { h: [20, 40], s: [0.2, 0.4], v: [0.75, 1] }],
-      ['brown', { h: [18, 36], s: [0.45, 1], v: [0.12, 0.6] }], ['steel', { s: [0, 0.2] }]],
+      ['brown', { h: [18, 36], s: [0.45, 1], v: [0.12, 0.6] }], ['steel', { s: [0, 0.2] }], ['buff', { h: [15, 50], s: [0.4, 1], v: [0.12, 1] }]],
     bands: { head: 27, body: 15, legs: 4 },
     parts: { gold: { byBand: ['head'], n4: true, min: 4 }, blue: { region: 'legs', n4: true, below: 20 } },
+    booted: { of: ['brown', 'buff', 'gold'], hair: 'gold', least: 15, rows: 7, near: 8, stride: 9, scrap: 4, past: 20 },
   },
   sorcerer: {
     materials: [OUTLINE(0.07), ['glow', { h: [170, 195], s: [0.35, 1], v: [0.7, 1] }], ['glow', { h: [170, 195], s: [0.15, 1], v: [0.88, 1] }],
@@ -143,6 +144,14 @@ export const OUTFIT_MASKS = ({
       ['tabard', { h: [30, 55], s: [0.08, 0.25], v: [0.88, 1] }], ['steel', { s: [0, 0.3] }]],
     bands: { head: 27, body: 15, legs: 4 },
     parts: { blue: { region: 'body', n4: true } },
+  },
+  /* the Grove Robe (2026-12-23): hood, robe and boots, told apart by the pieces of each figure and not by height, so a hero lying down keeps
+     a hood on the head and boots on the feet. The staff's leaves are the robe's own greens: hoodedRegions below leaves them, the light in the hand and the staff as drawn. */
+  druid: {
+    materials: [OUTLINE(0.1), ['glow', { h: [104, 165], s: [0.3, 1], v: [0.45, 1] }], ['pale', { s: [0, 0.35], v: [0.5, 1] }],
+      ['hood', { h: [60, 92], s: [0.4, 1], v: [0.36, 0.6] }], ['trim', { h: [60, 97], s: [0.35, 1] }], ['green', { h: [97, 165], s: [0.28, 1] }], ['brown', { h: [10, 48], s: [0.4, 1] }],
+      ['tan', { h: [30, 45], s: [0.35, 0.4], v: [0.6, 0.8] }]],
+    hooded: { cloth: ['hood', 'trim', 'green'], leaf: 'green', tell: 'hood', light: 'glow', boots: ['brown', 'tan'], tall: 11, scrap: 11, reach: 12 },
   },
   /* the Sweep's Coat (lane/a-tower-art-gen, 2026-11-16; round 6 redrew it as Tyler's hooded keeper; palette-locked, so its colours are
      exact ramp entries): the soot greys (the shadow ramp's mid steps, the dark stones) are the hood and its torn cape above the shoulders'
@@ -203,13 +212,10 @@ const WARDROBE_DYED = Object.freeze({
 Object.assign(OUTFIT_MASKS, WARDROBE_DYED);
 Object.freeze(OUTFIT_MASKS);
 
-/* ── HELD: no mask ships. The druid needs a hand touch-up (not available in this lane) before it can; seven of the sixteen wardrobe looks keep their drawn colors (the other nine are dyed, WARDROBE_DYED). ──── */
+/* ── HELD: no mask ships. Seven of the sixteen wardrobe looks keep their drawn colors (the other nine are dyed, WARDROBE_DYED). ──── */
 const WARDROBE_HELD = 'a wardrobe look whose colour areas are not clean keeps its drawn colors (lane/wardrobe-dyes 2026-12-15): no mask is drawn';
 export const HELD = Object.freeze({
   ...Object.fromEntries(WARDROBE_LOOKS.map((l) => l.id.slice('outfit_'.length)).filter((k) => !OUTFIT_MASKS[k]).map((k) => [k, WARDROBE_HELD])),
-  druid: 'the leafy staff is the robe\'s own greens and crosses the body: its leaves merge into the hood in the west walk and '
-    + 'blink beside the hood in the south-west and north-east walks. Touch-up: paint the hood and robe keys by hand over the '
-    + 'scripted ones on those three walks (18 frames), leaving the staff and its leaves out.',
 });
 
 /* ── 1. MATERIAL ─────────────────────────────────────────────────────────────────────────────────── */
@@ -293,7 +299,7 @@ function cutTool(mat, cut, W, H, tl) {
  * One frame's regions: an Int8Array, per pixel a BASE_REGIONS index or -1. PURE.
  * @param {{width: number, height: number, data: Uint8Array}} img  one frame of the outfit's source sheet
  * @param {object} spec   an OUTFIT_MASKS row
- * @param {{anchor: number[], dir: string}} at  the sprite's anchor and this frame's facing
+ * @param {{anchor: number[], dir: string, weapon?: Uint8Array|null}} at  the sprite's anchor, this frame's facing and its weapon key
  */
 export function maskFrame(img, spec, at) {
   if (spec.colours) return colourRegions(img, spec.colours);
@@ -301,6 +307,7 @@ export function maskFrame(img, spec, at) {
   const mat = new Array(P).fill(null);
   for (let p = 0; p < P; p++) if (img.data[p * 4 + 3] >= ALPHA_CUT) mat[p] = materialOf(spec.materials, img.data[p * 4], img.data[p * 4 + 1], img.data[p * 4 + 2]);
   const ay = at.anchor[1];
+  if (spec.hooded) return hoodedRegions(mat, W, H, spec.hooded, at.weapon);
   const cut = new Uint8Array(P);
   if (spec.shield) cutShield(mat, cut, W, H, spec.shield, ay);
   if (spec.tool) cutTool(mat, cut, W, H, spec.tool);
@@ -330,6 +337,7 @@ export function maskFrame(img, spec, at) {
       splitPiece(c, W, part.split, bandOf, onto, region);
     }
   }
+  if (spec.booted) bootRegions(mat, region, W, H, spec.booted, at);
   return region;
 }
 
@@ -355,6 +363,94 @@ function splitPiece(c, W, tol, bandOf, onto, region) {
     if (placed.has(q)) continue;
     const r = onto(bandOf((q / W) | 0));
     if (r >= 0) region[q] = r;
+  }
+}
+
+/* ── 3a. REGION BY THE FIGURE'S OWN PIECES (the Grove Robe) ──────────────────────────────────────────────── */
+/**
+ * A hooded figure's regions, whichever way up it is. The HOOD is the cloth piece holding the most of its own olive (`tell`), cut `tall` rows under its
+ * top where it runs into the shoulders; a scrap inside the hood's box is its lining. Any other cloth is the ROBE, but for a LEAF of the staff: a scrap
+ * (`scrap` pixels or fewer) level with the hood or under the hem, or over `reach` px out from the robe. The hem's bright green (`light`, touching the robe
+ * in its last rows) is robe too. BOOTS are the brown past the hem: under it, or past its far end when the figure lies.
+ * @param {(string|null)[]} mat  each pixel's material
+ * @param {Uint8Array|null} [weapon]  the staff's key in this frame (weapon-masks.mjs): its foot is not a boot
+ * @returns {Int8Array} per pixel a BASE_REGIONS index or -1. PURE.
+ */
+export function hoodedRegions(mat, W, H, o, weapon = null) {
+  const region = new Int8Array(W * H).fill(-1);
+  const paint = (px, r) => { for (const q of px) region[q] = r; };
+  const cloth = pieces(mat.map((m) => o.cloth.includes(m)), W, H, N4);
+  const told = (c) => c.px.reduce((n, q) => n + (mat[q] === o.tell ? 1 : 0), 0);
+  /* the most olive; of two near it, the higher (a flinch bends the hood to its lining, and the robe's olive stripes come close) */
+  const most = Math.max(0, ...cloth.map(told));
+  const hood = most ? cloth.filter((c) => told(c) >= 0.6 * most).sort((a, b) => a.y0 - b.y0 || told(b) - told(a))[0] : null;
+  if (!hood) return region;
+  const chin = Math.min(hood.y1, hood.y0 + o.tall), midX = (px) => px.reduce((s, q) => s + (q % W), 0) / px.length;
+  const face = hood.px.filter((q) => ((q / W) | 0) <= chin), rest = hood.px.filter((q) => ((q / W) | 0) > chin);
+  const fx = face.map((q) => q % W), x0 = Math.min(...fx) - 1, x1 = Math.max(...fx) + 1;
+  paint(face, HEAD);
+  paint(rest, BODY);
+  const big = cloth.filter((c) => c !== hood && c.px.length > o.scrap).map((c) => c.px).concat(rest.length > o.scrap ? [rest] : []);
+  if (!big.length) return region;
+  const all = big.flat(), rx = midX(all), ys = all.map((q) => (q / W) | 0), xs = all.map((q) => q % W);
+  const hem = Math.max(...ys), left = Math.min(...xs), right = Math.max(...xs);
+  for (const c of cloth) {
+    if (c === hood) continue;
+    const cx = midX(c.px), leafy = c.px.every((q) => mat[q] === o.leaf);
+    const lit = leafy && c.px.length <= o.scrap + 5 ? c.px.filter((q) => N4.some(([dx, dy]) => mat[q + dy * W + dx] === o.light)).length : 0;
+    const slack = told(c) > 3 && (c.px.length > o.scrap || told(c) * 2 > c.px.length) ? 3 : 0;   // a half of the hood that the staff or a flinch cut off
+    if (!leafy && (slack || c.px.length <= o.scrap) && cx >= x0 - slack && cx <= x1 + slack && c.cy >= hood.y0 && c.cy <= chin) paint(c.px, HEAD);
+    else if (c.px.length > o.scrap && lit < 3) paint(c.px, BODY);
+    else if (c.px.length > o.scrap) continue;   // a spray of leaves
+    else if (!(c.cy < chin || (leafy && c.cy < chin + 2 && Math.abs(cx - rx) > 6) || c.cy > hem + 1 || Math.abs(cx - rx) > o.reach)) paint(c.px, BODY);
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const near = [];
+    for (let q = 0; q < W * H; q++) {
+      if (mat[q] !== o.light || region[q] >= 0 || ((q / W) | 0) < hem - 3 || ((q / W) | 0) > hem + 1) continue;
+      if (N8.some(([dx, dy]) => region[q + dy * W + dx] === BODY)) near.push(q);
+    }
+    paint(near, BODY);
+  }
+  /* a pixel of no named colour, held by two of one region, is that region (a flinch frame's faded patch) */
+  for (let pass = 0; pass < 3; pass++) {
+    const next = [];
+    for (let q = W; q < W * (H - 1); q++) if (mat[q] === 'other' && region[q] < 0) for (const k of [HEAD, BODY]) if (N4.filter(([dx, dy]) => region[q + dy * W + dx] === k).length >= 2) next.push([q, k]);
+    for (const [q, k] of next) region[q] = k;
+  }
+  const hx = midX(face), lies = Math.abs(hx - rx) > 11;
+  for (const c of pieces(mat.map((m) => o.boots.includes(m)), W, H, N4)) {
+    /* a piece standing well over the hem is the staff: only what lies beside its own columns there is a boot */
+    const shaft = new Set(!lies && c.y0 < hem - 6 ? c.px.filter((q) => ((q / W) | 0) < hem - 1 && ((q / W) | 0) > hem - 7).flatMap((q) => [q % W - 1, q % W, q % W + 1]) : []);
+    const cx = midX(c.px);
+    if (!lies && ((c.x1 - c.x0 < 2 && c.y1 - c.y0 > 2 && Math.abs(cx - rx) > 6) || (weapon && c.x1 - c.x0 < 3 && c.y0 >= hem - 6 && c.px.filter((q) => weapon[q]).length * 2 > c.px.length && Math.abs(cx - rx) > 4))) continue;   // the staff's foot
+    const past = c.px.filter((q) => !shaft.has(q % W) && (lies ? (hx < rx ? q % W > right - 1 : q % W < left + 1) && ((q / W) | 0) <= hem + 1 : ((q / W) | 0) > hem - 1 && Math.abs((q % W) - rx) <= o.reach));
+    if (past.length > 1) paint(past, FEET);
+  }
+  return region;
+}
+
+/* ── 3a'. HAIR AND BOOTS OF A FIGURE THAT FALLS (the Hooded Leathers) ──────────────────────────────────────── */
+/**
+ * The BOOTS of a figure whose bow is their own brown: standing, the brown and gold of its last `rows` rows within `near` px of the anchor (`stride` px seen from
+ * the side); lying, what is `past` px or more from the hair. A piece of `scrap` pixels or fewer there is the bow's thin limb or the skirt's trim,
+ * unless it is low between the feet: a boot half hidden by the other. The hair is the `head` its band found, else
+ * (a fall takes it out of the band) the largest gold piece of `least` pixels, which is painted here. Writes into `region`.
+ */
+function bootRegions(mat, region, W, H, o, { anchor: [ax, ay], dir }) {
+  const near = dir === 'e' || dir === 'w' ? o.stride : o.near;
+  const mid = (px, f) => px.reduce((s, q) => s + f(q), 0) / px.length, X = (q) => q % W, Y = (q) => (q / W) | 0;
+  let hair = [];
+  for (let q = 0; q < W * H; q++) if (region[q] === HEAD) hair.push(q);
+  if (hair.length < o.least) {
+    const down = pieces(mat.map((m) => m === o.hair), W, H, N4).sort((a, b) => b.px.length - a.px.length)[0];
+    if (down && down.px.length >= o.least) { hair = down.px; for (const q of hair) region[q] = HEAD; }
+  }
+  if (!hair.length) return;   // a fall that hides the hair: which end the boots are at is not known, so they stay as drawn
+  const lies = ay - mid(hair, Y) < 14, hx = mid(hair, X);
+  const boot = mat.map((m, q) => o.of.includes(m) && region[q] < 0 && (lies ? hx - X(q) >= o.past : ay - Y(q) <= o.rows && Math.abs(X(q) - ax) <= near));
+  for (const c of pieces(boot, W, H, N4)) {
+    if (c.px.length > o.scrap || (!lies && c.px.length > 1 && ay - c.cy < 6 && Math.abs(mid(c.px, X) - ax) < 4)) for (const q of c.px) region[q] = FEET;
   }
 }
 
@@ -406,11 +502,11 @@ export function maskSheet(sheet, sc, spec, outfit) {
   const out = createImage(sheet.width, sheet.height);
   for (const cell of cellsOf(sc, FRAME)) {
     const frame = crop(sheet, cell.x, cell.y, FRAME[0], FRAME[1]);
-    const region = maskFrame(frame, spec, { anchor: sc.anchor_px, dir: cell.dir });
-    /* a colour-ruled look's dye never reaches its weapon: the weapon key is cut out of every region */
-    const weapon = spec.colours && WEAPON_MASKS[outfit] ? weaponFrame(frame, outfit, { anim: cell.anim, dir: cell.dir, i: cell.i, anchor: sc.anchor_px }) : null;
+    /* a colour-ruled look's dye never reaches its weapon: the weapon key is cut out of every region; a hooded look reads the key to tell the staff's foot from a boot */
+    const weapon = (spec.colours || spec.hooded) && WEAPON_MASKS[outfit] ? weaponFrame(frame, outfit, { anim: cell.anim, dir: cell.dir, i: cell.i, anchor: sc.anchor_px }) : null;
+    const region = maskFrame(frame, spec, { anchor: sc.anchor_px, dir: cell.dir, weapon });
     for (let p = 0; p < region.length; p++) {
-      if (region[p] < 0 || (weapon && weapon[p])) continue;
+      if (region[p] < 0 || (spec.colours && weapon && weapon[p])) continue;
       const i = ((cell.y + ((p / FRAME[0]) | 0)) * sheet.width + cell.x + (p % FRAME[0])) * 4;
       out.data.set(MASK_COLOURS[region[p]], i);
       out.data[i + 3] = 255;

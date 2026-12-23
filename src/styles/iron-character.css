@@ -149,7 +149,7 @@
 :root[data-ui="iron"] .ic[data-form="short"] .ik-row { line-height: 1.3; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-gap { height: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-outfit .ic-doll { height: calc(116 * var(--m-ap)); }
-:root[data-ui="iron"] .ic[data-form="short"] .ic-outfit .ic-a { position: relative; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-outfit .ic-a { position: sticky; top: 0; align-self: start; }   /* the hero stays in view while its boots are dyed */
 :root[data-ui="iron"] .ic[data-form="short"] .ic-turn { position: absolute; left: 0; top: calc(98 * var(--m-ap)); width: var(--ic-doll); justify-content: space-between; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-turn > .hh-tool { width: calc(20 * var(--m-ap)); min-width: 0; padding: 0; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-turn > span { display: none; }

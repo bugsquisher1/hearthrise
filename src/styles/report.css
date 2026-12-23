@@ -49,6 +49,11 @@
 :root[data-ui="iron"] .rp-grp > .ik-sec > :is(.rp-tot, .rr-auto) { order: 3; }
 :root[data-ui="iron"] .rp-tot { font: 700 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-value); }
 :root[data-ui="iron"] .rp-rows > .ik-row { font-size: var(--t-small); line-height: 1.25; }
+/* a boss's Tip is a sentence: it takes further lines inside the column, never a way out of it (seen by playing, 2026-12-23) */
+:root[data-ui="iron"] .rp-boss .ik-row { white-space: normal; }
+:root[data-ui="iron"] .rp-boss .ik-row > :first-child { flex: none; max-width: 100%; }
+:root[data-ui="iron"] .rp-boss .ik-row > :last-child { min-width: 0; text-align: right; }
+:root[data-ui="iron"] .rp-boss .ik-row > :last-child:empty { display: none; }
 /* Details: the party's rows (report-details.js) in the place of the old card's lines, which a climb's and a training card keep */
 :root[data-ui="iron"] .is-told .hsum-more > :not(summary, .rp-more) { display: none; }
 :root[data-ui="iron"] .rp-more { padding-top: calc(2 * var(--m-ap)); }
@@ -76,13 +81,14 @@
 :root[data-ui="iron"] .rr-auto[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/report/check-on.png'); }
 :root[data-ui="iron"] .rp-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(17 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-act > span { min-width: 0; }
-:root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow-wrap: anywhere; }   /* whole, on a second line where it needs one */
 :root[data-ui="iron"] .rp-act b { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .rp-act small { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .rp-act small:empty { display: none; }
 :root[data-ui="iron"] .rp-does { display: flex; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr); gap: 4px; }   /* two presses: the name keeps its own line */
 :root[data-ui="iron"] .rp-act:has(.rp-open:not([hidden])) > .rp-does { justify-content: flex-end; }
+:root[data-ui="iron"] .rp-loot.is-long > .rp-act { min-height: calc(27 * var(--m-ap)); }   /* one find's line takes two: every pick keeps their room */
 :root[data-ui="iron"] .rp-loot.is-cached > .rp-act { min-height: calc(39 * var(--m-ap)); }   /* a report with a cache keeps the room of its two presses for every pick, so nothing under it moves */
 :root[data-ui="iron"] .rp-falls { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .rp-falls > li + li { margin-top: 4px; padding-top: 4px; box-shadow: 0 -1px 0 var(--k-groove); }
@@ -275,7 +281,7 @@
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { grid-area: 1 / 2 / span 2; flex-wrap: nowrap; margin: 4px 2px; }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg { padding: 1px calc(3 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg:empty { display: none; }
-:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot:has(> .hh-intent-msg:empty) > .hsum-actions { grid-row: 1; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot:has(> :is(.hh-intent-msg:empty, .rp-purse[hidden])) > .hsum-actions { grid-row: 1; }   /* one line of words: level with them, never on the rail */
 /* why Hunt Again is off is one more fact; a press's answer or its question takes the facts' place */
 :root[data-ui="iron"] .is-told .hsum-foot:not(.is-said) > .hh-intent-msg { padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .is-told .hsum-foot.is-said > .rp-purse { display: none; }

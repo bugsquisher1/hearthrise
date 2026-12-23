@@ -21,6 +21,8 @@
 //   IL-13 a worn plate body: "Equipped" stands whole in Compare All Stats, and its Attributes say the Max Health its weight gives; a Level 1 Rare
 //         says Item Level 1; a weaker Whetstone than the one loaded reads as a Downgrade by the damage it gives up, and a rune has no comparison (H94 to H97, G1, G3)
 //   IL-14 the menu's Equip of a two-handed weapon opens the question about the other hand at once, with no line about a Confirm there isn't (T105)
+//   IL-15 at 1366 x 768, in English, Polish and Portuguese: every press whole, four heroes in view beside a piece that trades three numbers, every number whole, the title whole on its plate, the
+//         one lit press with its ember line, the open item and the piece it is compared with ringed, as in the approved prototype
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
@@ -299,6 +301,34 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IL-15')) for (const lang of ['en', 'pl-PL', 'pt-BR']) {
+      const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); e.state.level_xp = LEVEL_5_XP * 9000; e.equipment = { weapon: 'bronze_sword', body: 'bronze_platebody' }; e.inventory = Object.assign({}, e.inventory, { studded_body_fine: 1, archmage_cloak: 1 }); } });
+      if (!up || !(await openBag(page))) fails.push('IL-15 CONTROL: the Inventory did not open in ' + lang);
+      else for (const id of ['studded_body_fine', 'archmage_cloak']) {
+        await go(page, B + '.hw-pocket[data-item="' + id + '"]');
+        await shot(page, 'item-1366-' + lang + '-' + id);
+        const bad = await page.evaluate((b) => {
+          const pane = document.querySelector(b + '.iv-item.is-on'), body = pane && pane.querySelector('.it-body'), plate = pane && pane.querySelector('.ik-plate');
+          if (!body) return ['CONTROL: no Item Details'];
+          const f = body.getBoundingClientRect(), words = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, out = [];
+          if (body.querySelectorAll('.it-rows > li').length !== 4) out.push('CONTROL: not four heroes');
+          if ([...body.querySelectorAll('.it-rows > li')].some((e) => e.getBoundingClientRect().bottom > f.bottom + 1)) out.push('a hero is out of view');
+          for (const e of body.querySelectorAll('.ik-row > :last-child, .it-v, .it-chg > *')) if (words(e).right > f.right + 1) out.push('cut: ' + e.textContent);
+          for (const e of body.querySelectorAll('.it-rows > li')) if (words(e.querySelector('.it-chg')).right > e.querySelector('.it-v').getBoundingClientRect().left) out.push('under the verdict: ' + e.textContent);
+          for (const e of body.querySelectorAll('.it-rest > *')) if (e.scrollWidth > e.clientWidth + 1 || words(e).right > e.getBoundingClientRect().right) out.push('press cut: ' + e.textContent);
+          const lit = body.closest('.iv-item').querySelector('.hw-primary'), cell = document.querySelector(b + '.hw-pocket.is-cur'), worn = document.querySelector(b + '.hw-slot.is-versus');
+          if (lit && !/btn-sel\.png/.test(getComputedStyle(lit).borderImageSource)) out.push('the lit press has no ember line');
+          if (!cell || getComputedStyle(cell).boxShadow === 'none') out.push('the open item has no ring');
+          if (worn && getComputedStyle(worn).boxShadow === 'none') out.push('the worn piece has no ring');
+          const p = words(plate), r = plate.getBoundingClientRect();
+          if (p.left < r.left + 1 || p.right > r.right - 1 || (getComputedStyle(plate).overflow !== 'visible' && plate.scrollWidth > plate.clientWidth + 1)) out.push('the title is cut');
+          return out;
+        }, B);
+        if (bad.length) fails.push('IL-15 ' + id + ' in ' + lang + ': ' + bad.slice(0, 4).join(', '));
+      }
+      await ctx.close();
+    }
   });
 }
 
@@ -322,6 +352,12 @@ const MUTANTS = [
   ['IL-9 the first column gives its words up to a long name', SHEET, 'overflow-wrap: normal;', 'overflow-wrap: anywhere;'],
   ['IL-12 the next item takes the place of the piece put on', INV + 'item-acts.js', 'afterIt(st, sub, { slot: mine ? row.slot : null });', 'afterIt(st, sub);'],
   ['IL-12 the next item opened carries the answer', INV + 'item-facts.js', "if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;", ''],
+  ['IL-15 every hero says three numbers', INV + 'iron-item.js', 'concat(words)) > lines) shown', 'concat(words)) > 9) shown'],
+  ['IL-15 a label never folds', SHEET, '.it-body .ik-row > :first-child { min-width: 0; white-space: normal; ', '.it-body .ik-row > :first-child { '],
+  ['IL-15 a press is a third of the row in every language', SHEET, 'width: auto; min-width: max-content; padding-inline: calc(2 * var(--m-ap));', 'flex: 0 0 30%; min-width: 0;'],
+  ['IL-15 the open item is not ringed', SHEET, '.hw-pocket.is-cur) { box-shadow: inset 0 0 0', '.hw-pocket.is-cur) { outline: 0 none; --x: 0 0 0'],
+  ['IL-15 the lit press is a plain one', 'src/styles/shell.css', 'padding-bottom: calc(3 * var(--m-ap)); border-image-source:', 'padding-bottom: calc(3 * var(--m-ap)); --x:'],
+  ['IL-15 a long title is cut', SHEET, 'justify-content: center; overflow: visible; letter-spacing: .02em;', 'letter-spacing: .06em;'],
   ['IL-14 the menu\'s Equip only warns', INV + 'item-acts.js', "action !== 'm-equip' || !id", 'true || !id'],
   ['IL-13 Equipped breaks like an item name', INV + 'iron-item.js', "r.verdict === 'worn' ? 'is-whole' : ''", "''"],
   ['IL-13 a plate body keeps its Max Health to itself', INV + 'iron-item.js', 'if (v || w) rows.push(', 'if (false) rows.push('],

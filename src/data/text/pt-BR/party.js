@@ -44,6 +44,8 @@ export const PARTY = {
   seat_died: 'Morreu',
   bold_pick: '{who} escolheu Ousado, então {name} pode morrer aqui.',
   bold_pick_bare: '{who} escolheu Ousado, então {name} pode morrer aqui e está sem Bênção.',
+  bold_by: '{who} escolheu Ousado. Heróis podem morrer nesta caçada.',
+  bold_by_bare: '{who} escolheu Ousado. Heróis podem morrer nesta caçada. Sem Bênção: {names}.',
   split: '{names} estão caçando em {ground}, cada um por si. Em grupo vão mais fundo, e cada um ganha mais XP e ouro.',
   split_tank: '{name} mantém a atenção dos inimigos.',
   split_healer: '{name} cura o grupo inteiro.',

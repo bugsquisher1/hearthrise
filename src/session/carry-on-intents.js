@@ -140,7 +140,10 @@ export function companyWear(account, cs, slots) {
     const envs = isObj(r.body.envelopes) ? r.body.envelopes : {};
     const all = typeof account.characters === 'function' ? account.characters() : [cs];
     await Promise.all(all.filter((o) => o && o.status !== 'closed' && typeof o.load === 'function' && isObj(envs[o.slot])).map((o) => o.load(envs[o.slot])));
-    return { ok: true, heroes: woreOf(r.body.heroes) };
+    const worn = woreOf(r.body.heroes);
+    /* the pieces came out of one hero's bag onto another: the account hears it, and the notices say it (party-end-lines.js dressedLine) */
+    if (typeof account._emit === 'function' && worn.some((h) => h.wore.length)) account._emit('dressed', worn);
+    return { ok: true, heroes: worn };
   });
 }
 

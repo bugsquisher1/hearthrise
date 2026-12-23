@@ -23,7 +23,7 @@ import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines } from './hunt-summary-lines.js';
 import { runIntent } from '../intent-words.js';
-import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
+import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared, reserveEnd } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
@@ -62,7 +62,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
+import { goAskOf, askedPressWords, partyWentWords, goingOwn, yardWords } from '../go-ask.js';
 import { dryWords } from '../hunt-go.js';
 import { locale } from '../../data/lang.js';
 import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
@@ -86,9 +86,8 @@ const againOffWords = (cur) => {
   return call ? t('summary.again_call', { ground: huntName(call.from) }) : t('summary.again_unsaved');
 };
 
-/* The tutorial card up now (a card of the guide, never the "What next" line), or null. */
-const nextStepOf = (ctx) => heldStep(ctx);
-
+/* the Gold Reserve a card's hunt kept, and that card as the new report says its end */
+const floorOf = (cs, s) => (Number.isSafeInteger(s.floor) ? s.floor : goldFloorOf(cs)), toldEnd = (ctx, cs, s) => (ironOn(ctx) ? reserveEnd(s, floorOf(cs, s)) : s);
 /* Every character the account opens is recorded from its first envelope by the recorder itself (../../hunt-view/summary-recorder.js), so this window can load on its first open. */
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunt-summary', { pending: false, msg: '', pick: null, drawn: null, did: new Map(), sold: { id: null, bySlot: {} } }); SCRATCH.set(cs, s); } return s; };
@@ -272,7 +271,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        and the floor it ended on from the climb's own end row */
     const out = climb && climb.rows.find((r) => r.id === 'out');
     const wall = ironOn(ctx) ? '' : wallWords(climb, nameOf(cs), (levelOf(cs) || {}).level);
-    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
+    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(toldEnd(ctx, cs, cur), nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, floorOf(cs, cur)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);
@@ -377,7 +376,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     if (follows) againWhy = seat.leaderName ? t('hunts.off_follower', { leader: seat.leaderName }) : t('hunts.lead_follower');
     /* the Next line never argues with a gold way or a Rejoin ("Next: Sell junk" beside Recruit your party, audit v0.3.10) */
     const back = !trainAgain && !own && !!route && againWord(partyMembershipOf(cs), route) !== 'controls.hunt_again';
-    const card = huntOpen || way || back ? null : nextStepOf(ctx), next = root.querySelector('[data-hs-act="coach-next"]');
+    const card = huntOpen || way || back ? null : heldStep(ctx), next = root.querySelector('[data-hs-act="coach-next"]');
     prop(next, 'hidden', !card); text(next, nextPressWords(card));
     /* A CLIMB'S CARD: its next move is the Tower window (the chest when it gave keys), so that is the card's press; no Hunt again */
     if (climb) {
@@ -408,7 +407,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="pick" data-id="' + s.id.replace(/[^a-z0-9-]/gi, '') + '">' + t('controls.show') + '</button></li>'),
     patch: (el, s) => {
       text(el.querySelector('b'), groundTitle(s));
-      text(el.querySelector('small'), [s.live ? t('summary.live_row') : dayTime(s.at), s.kills !== null && !(callOfHunt(s.hunt) && !s.kills) ? t('hunting.kills', { count: s.kills, kills: whole(s.kills) }) : ''].filter(Boolean).join(', ') + (s.reason ? '. ' + endWords(s.reason, s.forfeit, s.by, nameOf(cs), s.why, s.hunt).split('. ')[0].replace(/\.$/, '') : ''));
+      text(el.querySelector('small'), [s.live ? t('summary.live_row') : dayTime(s.at), s.kills !== null && !(callOfHunt(s.hunt) && !s.kills) ? t('hunting.kills', { count: s.kills, kills: whole(s.kills) }) : ''].filter(Boolean).join(', ') + (s.reason ? '. ' + endWords(toldEnd(ctx, cs, s).reason, s.forfeit, s.by, nameOf(cs), s.why, s.hunt).split('. ')[0].replace(/\.$/, '') : ''));
     },
   });
 };
@@ -514,7 +513,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   /* the card's next step: the summary closes and the card's window opens on its tab (its card and ring are there),
      or, for a card on the bar or the town, the summary closes and the card stands under the icon row */
   if (action === 'coach-next') {
-    const card = nextStepOf(ctx);
+    const card = heldStep(ctx);
     ctx.wm.close('hunt-summary');
     const win = card ? coachWindow(card) : null;
     if (win && ctx.wm.row(win) && ctx.wm.row(win).launcher !== false) {
@@ -558,7 +557,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 function againAsk(ctx, cs, hunt, how) {
   /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), and their supplies */
   const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter', heroes = goingOwn(ctx.peers(), cs, party, rejoining);
-  return goAskOf(cs, hunt, { party, rejoining, heroes, dry: dryWords(heroes, hunt) });
+  return goAskOf(cs, hunt, { party, rejoining, heroes, dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
 }
 
 /* The first press asks (a leader's other seats under the floor hear it first), the next goes while those words still stand (armed-ask.js). True while

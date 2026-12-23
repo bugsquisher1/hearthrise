@@ -55,6 +55,7 @@ export function mountUiSkin(win) {
   const draw = () => {
     const on = skinDrawn(skin, !!(phone && phone.matches));
     ironSheet(win.document, on === 'iron');
+    if (on === 'iron') SEEN.add(win.document);
     for (const el of [win.document.documentElement, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
       if (el) { if (on) el.setAttribute('data-ui', on); else el.removeAttribute('data-ui'); }
     }
@@ -72,16 +73,24 @@ export function mountUiSkin(win) {
 }
 
 /* The new interface's own stylesheet (src/styles/iron.css), asked for only while the skin is drawn, so a player with it off (or on a phone)
-   downloads none of it; at this module's own release stamp, like every other file the page asks for. */
+   downloads none of it; at this module's own release stamp, like every other file the page asks for. Back from a phone's size it stands where it
+   stood, before the sheets that add to it: put last, it hid the action bar and the dock again until a reload (town review 2026-12-23, T133). */
 const IRON_SHEET = new URL('../styles/iron.css', import.meta.url).href + new URL(import.meta.url).search;
+let next = /** @type {ChildNode | null} */ (null);
 function ironSheet(doc, on) {
   const had = doc.querySelector('link[data-ui-sheet="iron"]');
-  if (!on) { if (had) had.remove(); return; }
+  if (!on) { if (had) { next = had.nextSibling; had.remove(); } return; }
   if (had || !doc.head) return;
   const link = doc.createElement('link');
   link.rel = 'stylesheet'; link.href = IRON_SHEET; link.setAttribute('data-ui-sheet', 'iron');
-  doc.head.appendChild(link);
+  doc.head.insertBefore(link, next && next.parentNode === doc.head ? next : null);
 }
+
+/* the pages that have drawn it since they loaded */
+const SEEN = new WeakSet();
+/** Has `doc` drawn the new interface since it loaded? Then a phone's size is a window made small, not a phone: what waits for the new interface goes
+    on waiting (a Rare's Seal was opened unseen, town review 2026-12-23 T136). */
+export const ironSeen = (doc) => SEEN.has(doc);
 
 /** Is the new interface DRAWN in `doc` (picked, and not on a phone)? Every JS check of the skin reads this, the same attribute the CSS reads. */
 export const uiIron = (doc) => !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-ui') === 'iron');

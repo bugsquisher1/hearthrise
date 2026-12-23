@@ -144,6 +144,11 @@ async function pure(base) {
   const LF = await load('src/shell/loot-for.js'), found = [[['rat_tail', 3]], [['bat_wing', 2]]], from = (at) => LF.topLoot([], found[at], [{ hero: { slot: 1 - at }, name: 'b', loot: found[1 - at] }], 'a', at).map((r) => r.it);
   const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['rat_king'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
   is('RC-6 Loot Kept is in one order from any hero', from(1), from(0));
+  /* the ended hunt's card keeps every kind the hero found (12-23: a card held the best six, so Bones ×42 left Loot Kept as the hunt ended); the Top loot list of today's report still leads with six */
+  const HS = await load('src/session/hunt-summaries.js'), ten = Array.from({ length: 10 }, (_, i) => ['kind_' + i, i + 1]), kept10 = HS.sanitizeSummary({ id: 's', loot: ten }).loot, all = LF.topLoot([], kept10, [], 'a', 0);
+  is('RC-6 Loot Kept is every kind found', D.lootKept(new Map([[0, { loot: kept10 }]]), all).map((r) => [r.it, r.n]), ten);
+  is('RC-6 every kind kept is judged for the heroes', all.map((r) => r.it), ten.map((r) => r[0]));
+  is('RC-6 Top Loot is a hero\'s best six', LF.topLoot([], kept10).map((r) => r.it), ten.slice(0, 6).map((r) => r[0]));
   is('RC-6 the first kills are in one order from any hero', [kills([1, 0]), kills([0, 1]).length], [kills([0, 1]), 2]);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
   is('RC-6 a running hunt says the Depth it stands at, a finished one its deepest', [C.depthSaid({ deep: 5, held: 2 }, true), C.depthSaid({ deep: 5, held: 2 }, false), C.depthSaid({ deep: null, held: 2 }, false), C.depthSaid(null, true)], [2, 5, 2, 0]);
@@ -204,6 +209,9 @@ async function pure(base) {
   const four = [0, 1, 2, 3].map((slot) => ({ slot })), says = (m) => new Map(Object.entries(m).map(([k, key]) => [Number(k), { key }]));
   is('RC-FIN3-5 Equip stands on the hero it is an Upgrade for', [G.heroFor(four, says({ 0: 'side', 3: 'best' }), four[0]), G.heroFor(four, says({ 0: 'side', 3: 'side' }), four[0]),
     G.heroFor(four, says({ 0: 'down', 1: 'side', 3: 'side' }), four[0]), G.heroFor(four, says({ 0: 'down' }), four[0])], [3, 0, 1, 0]);
+  /* H139: a piece that would change a hero's role leads nobody to it; one it only costs something still does */
+  const build = { key: 'side', row: { verdict: 'build' } }, cost = { key: 'side', row: { verdict: 'tradeoff' } };
+  is('RC-FIN3-5 no hero is led to give up its role', [G.heroFor(four, new Map([[0, { key: 'no' }], [2, build]]), four[0]), G.heroFor(four, new Map([[0, build], [2, build], [3, cost]]), four[0])], [0, 3]);
   const listed = (o = {}) => S.piecesOf(hero(o));
   is('RC-FIN3-17 a Rare\'s line goes once it is opened or worn', [W.pieceNewsOver(listed(), { id: ID(3), unopened: true }), W.pieceNewsOver(listed({ pieces: [raw(3, 'bronze_helm', 'helmet')] }), { id: ID(3), unopened: true }),
     W.pieceNewsOver(listed(), { id: ID(2) }), W.pieceNewsOver(listed({ pieces: [raw(2, 'bronze_helm', 'helmet', { worn: { slot: 1, equip_slot: 'helmet' } })] }), { id: ID(2) }), W.pieceNewsOver(null, { id: ID(2) })],
@@ -266,6 +274,7 @@ const MUTANTS = [
   ['RC-3 the default is asked again and again', RO, '  ASKED.add(account);\n', ''],
   ['RC-3 a refusal reads as any other', RO, 'Object.assign(refusalOf(ans), { verb })', 'refusalOf(ans)'],
   ['RC-4 the report\'s own words for a verdict', RS, "t('details.verdict_' + v)", "t('summary.rr_worn')"],
+  ['RC-FIN3-5 a healer is offered a shield that takes its staff (H139)', RS, " && (v.row || {}).verdict !== 'build'", ''],
   ['RC-4 Equip stands on the hero on screen', RS, "(by('best') || by('side') || viewed).slot", 'viewed.slot'],
   ['RC-4 every number is told to every hero', RS, 'row.changes.filter((c) => c.main).map((c) => fact(', 'row.changes.map((c) => fact('],
   ['RC-4 a Trait nobody can use is a gain', RS, 'list.filter((tr) => tr.used).map(', 'list.map('],
@@ -275,6 +284,9 @@ const MUTANTS = [
   ['RC-10 every Seal in the bag is this hunt\'s', RS, 'wait.filter((p) => p.session && now.has(p.session.toLowerCase()))', 'wait'],
   ['RC-6 the header tells one hero\'s hunt', RD, 'const sum = (read) => sumOf(list, read)', 'const sum = (read) => sumOf(list.slice(0, 1), read)'],
   ['RC-6 Loot Kept follows the hero on screen', 'src/shell/loot-for.js', 'if (at !== null) finds.sort((a, b) => place(a) - place(b));', ''],
+  ['RC-6 the card keeps the best six', 'src/session/hunt-summaries.js', 'const LOOT_KEPT = 96;', 'const LOOT_KEPT = 6;'],
+  ['RC-6 Loot Kept is a top list', 'src/shell/loot-for.js', 'at === null ? (list || []).slice(0, TOP_FINDS) : list || []', '(list || []).slice(0, TOP_FINDS)'],
+  ['RC-6 Top Loot lists the lot', 'src/shell/loot-for.js', 'at === null ? (list || []).slice(0, TOP_FINDS) : list || []', 'list || []'],
   ['RC-6 the first kills follow the hero on screen', RD, '[...cards].sort(([a], [b]) => a - b).flatMap(', '[...cards].flatMap('],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],

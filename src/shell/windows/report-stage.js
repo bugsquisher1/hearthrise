@@ -55,6 +55,7 @@ import { tallyOf } from '../../session/tally-sections.js';
 import { dressReport, patchSide, netOf, gemOf } from './report-side.js';
 import { cardsOf, deathsOf, findsOf, idsOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
+import { endOf, endCards, patchEnd } from './report-ends.js';
 import '../../data/text/late/details.js';
 
 const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
@@ -178,6 +179,9 @@ const rate = (n, ms) => whole(Math.round(n * 1000 / ms));
 /* what the hunt gave one hero, from its own card: the skills it raised, what a death took, its damage or healing a second */
 export function huntFacts(cs, card) {
   if (!card) return [];
+  /* a climb's: the floor (room) it reached, then what it paid */
+  if (card.spot !== undefined) return [Number.isInteger(card.spot) ? fact(t(card.room ? 'early.re_room' : 'early.re_floor'), whole(card.spot)) : null, Number.isFinite(card.xp) ? fact(t('summary.rr_xp'), whole(card.xp)) : null,
+    netOf(card) !== null ? fact(t('summary.rr_gold'), gold(netOf(card))) : null, ...(card.ups || []).slice(0, 2).map(([sk, from, to]) => fact(skillWord(sk), t('summary.rr_from_to', { from, to })))].filter(Boolean);
   const k = leadOf(cs, card);
   if (k) {
     const lost = deathsOf(cs, card).reduce((n, d) => n + d.xp, 0), heals = k === 'healed', out = (card.ups || []).slice(0, 2).map(([sk, from, to]) => fact(skillWord(sk), t('summary.rr_from_to', { from, to })));
@@ -274,11 +278,12 @@ const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', 
 
 /**
  * Paint the whole report. `cur` the card told (null: none, or a climb's), `rares` the Rares it tells ([{ p, by }], company-chores.js raresOf),
- * `mates` its party's other own cards, `loot` its Top loot rows, `newest` whether it is the last hunt, `town` the Town Tasks.
+ * `mates` its party's other own cards, `loot` its Top loot rows, `newest` whether it is the last hunt, `town` the Town Tasks, `climb` what a climb came
+ * to (../tower-words.js climbEnd; ./report-ends.js draws it and a training session).
  */
-export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept, newest, town, sc, risk, first }) {
+export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept, newest, town, sc, risk, first, climb = null }) {
   dressReport(root, ctx);
-  const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), cards = cardsOf(ctx, cur, mates), account = heroesOf(ctx);
+  const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), account = heroesOf(ctx), end = endOf(cur, climb), cards = endCards(end, cardsOf(ctx, cur, mates), account);
   const { loot, rares } = findsOf(ctx, cards, { loot: kept, rares: told, newest });
   const wait = unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (!busy) newReport(st, cur ? cur.id : null);
@@ -306,10 +311,11 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (!heroes.some((o) => o.slot === st.hero)) st.hero = cs.slot;
   if (inked && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, cs); }
   /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
-  const way = newest && cur && !cur.live ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
+  const way = newest && cur && !cur.live && !end ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
   prop(el.querySelector('.rr-row'), 'hidden', on2.party);
+  patchEnd(root, el, ctx, { end, cur, open: !p, newest });
   cls(root, 'is-way', on2.next || on2.party); cls(root, 'is-recruiting', on2.party);
   const on = (o) => o.slot === st.hero, act = ' data-hs-act="rare-hero"', comparing = inked && st.tab === 'gear';
   prop(el.querySelector('.rr-tabs'), 'hidden', !inked);
@@ -345,7 +351,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (away) prop(store, 'disabled', true);
   attr(store, 'title', away || null); attr(store, 'data-off-why', away || null);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
-  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, cards, rares), finds, sealed: sealed || busy, sec });
+  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, end, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, cards, rares), finds, sealed: sealed || busy, sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip', { why: hold.town ? t('details.why_town') : hold.why }) : ''));
 }

@@ -43,6 +43,8 @@ export const CREW_TEXT = Object.freeze({
   leaves_when: 'Leaves When {name} Joins',
   promote: 'Promote to Leader',
   promote_ask: 'Promote {name} to Party Leader?',
+  lead_now: '{name} was promoted to Party Leader.',
+  lead_was_reset: 'Party Leader reset.',
   lead_reset: 'Reset Party Leader',
   lead_reset_tip: 'The hero at the front of the party becomes the leader.',
   remove: 'Remove from Party',

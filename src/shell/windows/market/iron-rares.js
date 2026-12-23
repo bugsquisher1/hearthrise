@@ -112,12 +112,12 @@ export function patchRareSheet(v) {
   weigh(v, { id: p.signature || p.base, icon: p, name: pieceName(p), qty: 1, one: true, total: l.ask, price: l.ask, typical: null });
   if (l.mine) {
     const asked = cancelAsked(sc, l.id);
-    patchDeal(sheet, { terms: [[t('market.ir_fee'), t('market.mi_no_refund')], [t('market.mi_returns_to'), t('bag.piece_strip')]], label: t('market.mi_asking'), amount: gp(l.ask),
+    patchDeal(sheet, { terms: [[t('market.ir_fee'), t('market.mi_no_refund')], [t('market.mi_returns_to'), t('market.s_bag')]], label: t('market.mi_asking'), amount: gp(l.ask),
       go: { act: 'mk-cancel', data: { listing: l.id }, label: t(asked ? 'market.mi_confirm_cancel' : 'market.mi_cancel_listing'), off: sc.pending, sel: asked } });
     return;
   }
   const g = sc.gesture && sc.gesture.kind === 'pbuy' && sc.gesture.listing === l.id ? sc.gesture : null, lost = !!g && !sc.pending, asking = !g && pieceAskStep(sc.rareAsk, l) === 'go', short = purse !== null && purse < l.ask;
-  const terms = lost ? lostRows(t('market.mi_purchase')) : [asking ? [t('market.mi_buy_q', { what: pieceName(p), gold: gp(l.ask) })] : [t('market.mi_send_to'), t('bag.piece_strip')], needRow(cs, p.base), ...(gateRow(sc) ? [gateRow(sc)] : purseRows(ctx, cs, l.ask))];
+  const terms = lost ? lostRows(t('market.mi_purchase')) : [asking ? [t('market.mi_buy_q', { what: pieceName(p), gold: gp(l.ask) })] : [t('market.mi_send_to'), t('market.s_bag')], needRow(cs, p.base), ...(gateRow(sc) ? [gateRow(sc)] : purseRows(ctx, cs, l.ask))];
   patchDeal(sheet, { terms, label: t('market.mi_total_cost'), amount: gp(l.ask), back: asking || lost ? { act: 'mi-rback', label: t('controls.cancel') } : null,
     go: { act: 'mr-buy', data: { listing: l.id }, label: lost ? t('controls.try_again') : asking ? t('controls.buy') : t('market.mi_buy_for', { gold: gp(l.ask) }), off: v.off || (short && !g), why: v.offWhy || (short ? t('market.need_more', { left: gp(l.ask - purse) }) : null), sel: asking } });
 }

@@ -40,7 +40,7 @@ export function benchOf(st, trade) {
 const GATHERING = Object.freeze(['mining', 'fishing', 'farming', 'woodcutting', 'artificing']);
 const place = (trade) => new URL('../../../../assets/ui/iron/work/place-' + trade + '.png', import.meta.url).href;
 
-/** The panel's skeleton: the note, a row a bench, the gathering row, the benches standing in the House, and the ask's room. */
+/** The panel's skeleton: the note, a row a bench, the gathering row, the benches standing in the House. Its ask stands apart (tiersAskHtml). */
 export function tiersHtml() {
   return '<div class="wk-tiers" hidden><div class="wk-tiers-head">' + IK.sec(t('bench.stations')) + IK.btn(t('bench.tiers_close'), { act: 'wtiers-close' }) + '</div>'
     + '<p class="wk-tiers-note">' + esc(t('bench.stations_note', { pct: whole(Math.round(WORK_BENCHES.speedStep * 100)) })) + '</p>'
@@ -48,9 +48,11 @@ export function tiersHtml() {
     + '<div class="wk-bench is-gather"><div class="wk-bench-n"><b>' + esc(t('bench.gathering')) + '</b><small>' + esc(t('bench.no_tiers')) + '</small></div><div class="wk-tcs">'
     + GATHERING.map((tr) => '<div class="wk-tc is-own"><span class="wk-tc-art" style="background-image:url(' + place(tr) + ')"><i class="wk-tc-chk" aria-hidden="true"></i></span>'
       + '<b>' + esc(t('bench.place_' + tr)) + '</b><small>' + esc(t('bench.tool_only')) + '</small><span class="wk-tc-state">' + esc(t('bench.tier_owned')) + '</span></div>').join('') + '</div></div>'
-    + '<div class="wk-house"><b>' + esc(t('bench.in_house')) + '</b><div class="wk-house-f"></div></div>'
-    + '<div class="wk-tiers-ask"></div></div>';
+    + '<div class="wk-house"><b>' + esc(t('bench.in_house')) + '</b><div class="wk-house-f"></div></div></div>';
 }
+
+/** THE UPGRADE QUESTION'S ROOM: outside the page's scroll, at the window's foot, so it never floats over a tier row (town review T86) */
+export const tiersAskHtml = () => '<div class="wk-tiers-ask" hidden></div>';
 
 /* one tier's card: its picture (a check when owned, a lock when its Level is not reached), its name, what it gives, its state: Owned, the
    Upgrade press at the server's price, or the Level that opens it with that price (the next tier's Materials open the same question, its yes off) */
@@ -61,14 +63,17 @@ function tierHtml(trade, tier, b, lv) {
   const upTo = tier < DRAWN[trade] ? opensAt(tier + 1) - 1 : null;
   const speed = tier > 1 ? t('bench.tier_speed', { pct: whole(row ? pct(row.pacePm) : Math.round(WORK_BENCHES.speedStep * 100 * (tier - 1))) }) : '';
   const recipes = upTo ? t('bench.tier_recipes', { from: whole(opens), to: whole(upTo) }) : t('bench.tier_recipes_up', { from: whole(opens) });
-  const state = owned ? t('bench.tier_owned') : press ? '' : row && b.lit ? t('bench.tier_needs_gold', { trade: TRADES[trade].name, level: whole(opens), gold: gold(row.price) })
-    : t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) });
+  /* a price never breaks inside itself ("1,600,000" over "gp": town review T87) */
+  const nw = (g) => '<span class="wk-nw">' + esc(g) + '</span>', HOLE = '\u0001';
+  const state = owned ? esc(t('bench.tier_owned')) : press ? '' : row && b.lit ? esc(t('bench.tier_needs_gold', { trade: TRADES[trade].name, level: whole(opens), gold: HOLE })).replace(HOLE, nw(gold(row.price)))
+    : esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) }));
   return '<div class="wk-tc' + (owned ? ' is-own' : press ? ' is-next' : reached ? '' : ' is-lock') + '" data-tier="' + tier + '">'
     + '<span class="wk-tc-art" style="background-image:url(' + art(trade, tier) + ')">' + (owned ? '<i class="wk-tc-chk" aria-hidden="true"></i>' : !reached ? '<i class="wk-tc-pad" aria-hidden="true"></i>' : '') + '</span>'
     + '<b>' + esc(t('bench.tier_label', { tier: whole(tier), name: t('bench.tier_' + tier) })) + '</b><small' + (speed ? ' title="' + esc(speed) + '"' : '') + '>'
     + (speed ? '<span class="wk-tc-speed">' + esc(speed) + ' </span>' : '') + esc(recipes) + '</small>'
-    + (press ? tierBtn(t('bench.tier_upgrade', { gold: gold(next.price) }), ' is-gold')
-      : '<span class="wk-tc-state">' + esc(state) + '</span>' + (next && b.lit && Object.keys(next.goods).length ? tierBtn(t('work.bench_goods'), '') : ''))
+    /* the next tier: its price on a line, then Upgrade, each inside the card's column (T87: "Upgrade · 530,000 gp" overran into the next tier) */
+    + (press ? '<span class="wk-tc-state is-price">' + nw(gold(next.price)) + '</span>' + tierBtn(t('bench.upgrade'), ' is-gold')
+      : '<span class="wk-tc-state">' + state + '</span>' + (next && b.lit && Object.keys(next.goods).length ? tierBtn(t('work.bench_goods'), '') : ''))
     + '</div>';
 }
 
@@ -80,17 +85,21 @@ function whyOff(cs, trade, next, goods) {
   return lack ? t('work.job_short_of', { need: whole(lack.need), item: itemNameFor(lack.id, lack.need), have: whole(lack.have) }) : '';
 }
 
-/* the question over the panel's foot: the tier's materials (Required, Owned over the bag and Storage, Missing; 1676-bench-goods.sql), then its answers */
+/* the question at the window's foot: the tier's gold and materials (Required, Owned over the bag and Storage, Missing; 1676-bench-goods.sql), then
+   its answers. Gold is the table's first row, so a purse that falls short says by how much (town review: only materials said so) */
 function askTierHtml(cs, ask, next) {
-  const goods = goodsRows(next, heldOf(cs)), name = benchName(ask.trade, ask.tier);
-  return (goods.length ? '<table class="wk-goods">' + goodsHtml(goods) + '</table>' : '')
-    + askHtml({ q: t(goods.length ? 'work.bench_ask_goods' : 'work.bench_ask', { name, gold: gold(next.price) }), yes: t('bench.tier_buy', { gold: gold(next.price) }), off: whyOff(cs, ask.trade, next, goods) });
+  const goods = goodsRows(next, heldOf(cs)), name = benchName(ask.trade, ask.tier), purse = goldOf(cs);
+  const goldRow = goods.length && purse !== null ? '<tr data-item="gold"><th scope="row">' + esc(t('work.bench_gold')) + '</th><td>' + whole(next.price) + '</td><td>' + whole(purse) + '</td><td'
+    + (purse < next.price ? ' class="is-off"' : '') + '>' + whole(Math.max(0, next.price - purse)) + '</td></tr>' : '';
+  const table = goods.length ? goodsHtml(goods) : '', i = table.indexOf('</tr>') + 5;
+  return (goods.length ? '<table class="wk-goods">' + table.slice(0, i) + goldRow + table.slice(i) + '</table>' : '')
+    + askHtml({ q: t(goods.length ? 'bench.tier_ask_goods' : 'bench.tier_ask', { name, gold: gold(next.price) }), yes: t('bench.tier_buy', { gold: gold(next.price) }), off: whyOff(cs, ask.trade, next, goods) });
 }
 
 /** Draw the panel from the jobs read's `work` (null while dark). */
 export function patchTiers(panel, ctx, st, view, trade) {
   prop(panel, 'hidden', !view.tiers);
-  if (!view.tiers) return;
+  if (!view.tiers) { prop(panel.parentElement.querySelector('.wk-tiers-ask'), 'hidden', true); cls(panel.parentElement, 'is-tier-ask', false); return; }
   const house = [];
   for (const row of panel.querySelectorAll('.wk-bench[data-trade]')) {
     const tr = row.getAttribute('data-trade'), b = benchOf(st, tr), lv = st.jobs && st.jobs.trades[tr] ? st.jobs.trades[tr].level : null;
@@ -101,8 +110,12 @@ export function patchTiers(panel, ctx, st, view, trade) {
   }
   markup(panel.querySelector('.wk-house-f'), house.join(''));
   const ask = view.ask && view.ask.kind === 'tier' ? view.ask : null, next = ask ? (benchOf(st, ask.trade) || {}).next : null;
-  markup(panel.querySelector('.wk-tiers-ask'), next && next.tier === ask.tier ? askTierHtml(st.cs, ask, next) : '');
-  cls(panel, 'is-asking', !!ask);
+  const room = panel.parentElement.querySelector('.wk-tiers-ask'), asking = !!next && next.tier === ask.tier;
+  markup(room, asking ? askTierHtml(st.cs, ask, next) : '');
+  prop(room, 'hidden', !asking);
+  cls(panel.parentElement, 'is-tier-ask', asking);
+  /* the pressed tier stays in view above the question, once a question (the list shortens under it) */
+  if (asking && !ask.seen) { ask.seen = true; const card = panel.querySelector('.wk-bench[data-trade="' + ask.trade + '"] .wk-tc[data-tier="' + ask.tier + '"]'); if (card && card.scrollIntoView) card.scrollIntoView({ block: 'nearest' }); }
 }
 
 /** The panel's presses; true when one was taken. */

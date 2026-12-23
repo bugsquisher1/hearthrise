@@ -118,6 +118,9 @@ async function checks(overrides, shots, opts) {
           await settled(page);
           /* closed and opened again, it says nothing of the last opening (armed-ask.js forgetSaid) */
           const answer = () => page.evaluate((w) => { const e = document.querySelector(w + '.stg-say.is-answer'); return e ? e.textContent : ''; }, W), told = await answer();
+          /* what is said lies over no socket of the chest (town review, the third recheck) */
+          const over = await page.evaluate((w) => { const box = (e) => e.getBoundingClientRect(), m = box(document.querySelector(w + '.stg-say')), well = box(document.querySelector(w + '.stg-well')); return { h: Math.round(m.height), lies: m.top < well.bottom - 1 && m.bottom > well.top }; }, W);
+          if (told && (over.lies || !over.h)) fails.push('ST-2 "' + told + '" lies over the chest\'s last row ' + JSON.stringify(over));
           await page.keyboard.press('t'); await page.waitForTimeout(400);
           if (!(await openStore(page))) fails.push('ST-2 CONTROL: Storage did not open again');
           else if (!told || (await answer())) fails.push('ST-2 opened again, Storage says ' + JSON.stringify(await answer()) + ' after ' + JSON.stringify(told));
@@ -224,6 +227,7 @@ const MUTANTS = [
   ['ST-1 the Inventory keeps its full width beside Storage on a small screen', 'src/shell/iron-sizes.js', 'isOpen(b.id) ? b.w : row.ironWidth', 'false ? b.w : row.ironWidth'],
   ['ST-1 a short screen keeps the tall chests', 'src/styles/iron-storage.css', '.stg-chest { height: calc(40 * var(--m-ap)); }', '.stg-chest { height: calc(70 * var(--m-ap)); }'],
   ['ST-2 a full chest is sent the item', 'src/shell/windows/storage-iron/carry.js', 'if (thing.item && r.full) {', 'if (false) {'],
+  ['ST-2 an answer lies over the last row', 'src/styles/iron-storage.css', 'right: calc(12 * var(--m-ap)); bottom: calc(27 * var(--m-ap)); z-index: 3;', 'right: calc(12 * var(--m-ap)); bottom: calc(34 * var(--m-ap)); z-index: 3;'],
   ['ST-2 Storage opens with the last opening\'s answer', 'src/shell/shell.js', 'followAsks(wm, () => uiIron(doc))', 'followAsks(wm)'],
   ['ST-3 the next chest is built on one press', 'src/shell/windows/storage-iron.js', '{ sc.ask = { id: store.next.chest, gold: store.next.gold }; repaint(); return true; }', "{ buyChest(ctx, sc, repaint, { id: store.next.chest, gold: store.next.gold }, () => {}); return true; }"],
   ['ST-4 a short name can be sent', 'src/shell/windows/storage-iron.js', "'disabled', !!why);", "'disabled', false);"],

@@ -19,6 +19,7 @@
 //   IM-7  Sell: the first price is the catalogue's with another player's Wanted beside it as a row, and a price that Wanted meets pays what the
 //         server will pay (its price, no fee); after a listing nothing is picked, so a second press where the first one was lists nothing
 //   IM-8  Escape with the sort list open shuts the list and leaves the Market open
+//   IM-10 a Rare: Match Shop asks what leaves the Shop's price after the cut AND the fee, and the line after a purchase stands whole
 //   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; live unchanged
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
@@ -42,8 +43,11 @@ const at = (days) => new Date(Date.now() + days * 86400000).toISOString();
 const TRAITS = [{ id: 'last_file', rank: 2 }];
 const HELM = { base: 'steel_helm', slot: 'helmet', rarity: 'rare', il: 40, traits: TRAITS, signature: null, ground: 'muster_barrows', depth: 3 };
 const ASKS = [{ each: 50, qty: 2, listings: [{ id: id(1), qty: 2, mine: false }] }, { each: 60, qty: 9, listings: [{ id: id(2), qty: 9, mine: false }] }];
-/* the account's own books: a Wanted posted (5 gp of its 505 is the fee, 500 is held), a sale into another player's Wanted, a Wanted taken back */
-const HISTORY = [{ at: at(-1), hero: 0, what: 'wanted', item_id: 'wolf_pelt', qty: 10, gold: -505, fee: 5, held: 500, max_each: 50, wanted: id(7) },
+/* a Rare of the longest base name on sale, and one of the account's own the Shop pays 7,031 for (town review T77, T78) */
+const LONG = Object.assign({}, HELM, { base: 'studded_gloves', slot: 'gloves', il: 22 });
+const OWN = { pieces: [{ id: id(20), base: 'iron_platebody', slot: 'body', rarity: 'rare', traits: TRAITS, signature: null, il: 22, ground: 'muster_barrows', depth: 3, found_by: 0, session: 's1', at_ms: Date.now() - 60000, worn: null, escrow: null, sell: 7031, give: null, given: null }], sell_left: 20, give_left: 0 };
+/* the account's own books: a listing's fee, a Wanted posted (5 gp of its 505 is the fee, 500 is held), a sale into another player's Wanted, a Wanted taken back */
+const HISTORY = [{ at: at(-0.5), hero: 0, what: 'listed', item_id: 'wolf_pelt', qty: 5, gold: -4, each: 70 }, { at: at(-1), hero: 0, what: 'wanted', item_id: 'wolf_pelt', qty: 10, gold: -505, fee: 5, held: 500, max_each: 50, wanted: id(7) },
   { at: at(-2), hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 3, gold: 144, each: 50, cut: 6, wanted: true }, { at: at(-3), hero: 0, what: 'cancelled', item_id: 'slime_gel', qty: 4, gold: 40, wanted: id(8) }];
 
 const inTown = (e) => {
@@ -62,10 +66,11 @@ function stub(s, o = {}) {
     if (verb === 'market_mine') return Object.assign({ ok: true, rules, locked: false, listings: listings.slice(), pieces: [], history: HISTORY, today: { listed: 1, wanted: 1 }, wanted: [], max_wanted: 20 }, o.old ? {} : { totals: { spent: 98765, received: 4321 } });
     if (o.closed && verb !== 'market_cancel') return { ok: false, verb, error: 'market_closed' };
     if (verb === 'market_browse') return { ok: true, rules, next: null, items: (m.items || ['wolf_pelt']).map(sum) };
-    if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' ? ASKS : [], bids: o.wanted && m.item === 'wolf_pelt' ? { orders: 1, qty: 40, best_each: 45 } : { orders: 0, qty: 0, best_each: null } };
-    if (verb === 'market_pieces') return Object.assign({ ok: true, rules, next: null, pieces: [{ listing_id: id(4), ask: 30000, expires_at: at(6), mine: false, piece: HELM }] }, o.old ? {} : { by_trait: { trait: (!o.drops && m.trait) || null, min_rank: (!o.drops && m.min_rank) || 1 } });
+    if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' ? ASKS : [], bids: o.wanted && m.item === 'wolf_pelt' ? { orders: o.wanted === 'two' ? 2 : 1, qty: 40, best_each: 45 } : { orders: 0, qty: 0, best_each: null } };
+    if (verb === 'market_pieces') return Object.assign({ ok: true, rules, next: null, pieces: [{ listing_id: id(4), ask: 30000, expires_at: at(6), mine: false, piece: o.long ? LONG : HELM }] }, o.old ? {} : { by_trait: { trait: (!o.drops && m.trait) || null, min_rank: (!o.drops && m.min_rank) || 1 } });
     if (verb === 'market_wants' || verb === 'market_piece_wants') return { ok: true, wants: {} };
     if (verb === 'market_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, item_id: 'wolf_pelt', qty: m.qty, ask_each: m.max_each, gold_gross: m.qty * m.max_each } });
+    if (verb === 'market_piece_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, ask: 30000 } });
     if (verb === 'market_list') { listings.push({ id: id(9), item_id: m.item, qty: m.qty, qty_listed: m.qty, ask_each: m.ask_each, fee: 4, source: m.source, listed_by: 0, posted_at: at(0), expires_at: at(7), received: 0 });
       s.env.bank[m.item] -= m.qty; if (!s.env.bank[m.item]) delete s.env.bank[m.item];
       return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: id(9), item_id: m.item, qty: m.qty, ask_each: m.ask_each, fee: 4 } }); }
@@ -102,7 +107,7 @@ const LOOK = (w) => {
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const start = async (rule, o = {}, viewport = { width: 1366, height: 768 }) => {
-      const A = await open({ viewport, before: o.live ? undefined : iron, mutateEnv: inTown });
+      const A = await open({ viewport, before: o.live ? undefined : iron, mutateEnv: (e) => { inTown(e); if (o.own) e.pieces = o.own; } });
       A.s.answer = { 'hr-accrue': stub(A.s, o) };
       const root = o.live ? '.hw-mk .hw-tab' : '.hw-mk.is-iron .ik-tab';
       if (!A.up || !(await openWin(A.page, 'm', 'market')) || !(await wait(A.page, (x) => !!document.querySelector(x), W + root, 6000))) { fails.push(rule + ' the Market did not open'); return null; }
@@ -172,6 +177,7 @@ async function checks(overrides, shots, opts) {
       const sums = [await says(page, '[data-s="spent"]'), await says(page, '[data-s="received"]')];
       if (old ? sums.join('') : !/98,765 gp/.test(sums[0]) || !/4,321 gp/.test(sums[1])) fails.push('IM-4 the 30-day sums ' + (old ? 'stand with none sent: ' : 'are not the server\'s: ') + JSON.stringify(sums));
       const spent = (await rowsOf(page, 'spent')).join(' ; '), got = (await rowsOf(page, 'got')).join(' ; '), back = (await rowsOf(page, 'back')).join(' ; ');
+      if (!/5 Wolf Pelts Listing Fee, listed at 70 gp each .* 4 gp ;/.test(spent)) fails.push('IM-4 a listing\'s fee reads as a price for each: ' + spent);
       if (!/Posting Fee.* 5 gp$/.test(spent) || /505/.test(spent)) fails.push('IM-4 a Wanted\'s posting reads: ' + spent);
       if (!/Sold.*144 gp/.test(got) || !/Wanted Listing Canceled.*40 gp/.test(back)) fails.push('IM-4 a sale into a Wanted and a Wanted taken back read: ' + got + ' / ' + back);
       await tab(page, 'mine');
@@ -218,6 +224,17 @@ async function checks(overrides, shots, opts) {
         await end('IM-7', A);
       }
     }
+    if (runs('IM-7')) {
+      /* two Wanted listings: the quantity is both of theirs and 45 gp only the higher one's, so nothing says 40 at 45 */
+      const A = await start('IM-7', { wanted: 'two' });
+      if (A) {
+        const { page } = A;
+        await tab(page, 'sell'); await page.click(W + '[data-l="stacks"] [data-item="wolf_pelt"]'); await page.waitForTimeout(500);
+        const row = await says(page, '.mk-ask.is-bids'), deal = await says(page, '.mk-terms');
+        if (!/^Up to 45 gp 40 Wanted$/i.test(row) || !/Wanted ?Up to 45 gp each/i.test(deal)) fails.push('IM-7 two Wanted listings read as one at the higher price: ' + JSON.stringify([row, deal]));
+        await end('IM-7', A);
+      }
+    }
     if (runs('IM-8')) {
       const A = await start('IM-8');
       if (A) {
@@ -230,6 +247,25 @@ async function checks(overrides, shots, opts) {
         await page.keyboard.press('Escape'); await page.waitForTimeout(400);
         if ((await open())[0]) fails.push('IM-8 a second Escape does not close the Market');
         await end('IM-8', A);
+      }
+    }
+    if (runs('IM-10')) {
+      const A = await start('IM-10', { long: true, own: OWN });
+      if (A) {
+        const { page, s } = A, num = (x) => Number(String(x).replace(/[^0-9]/g, ''));
+        await tab(page, 'sell'); await page.click(W + '.mk-idx [data-from="pieces"]'); await page.waitForTimeout(400);
+        await page.click(W + '[data-l="own"] .mk-lr'); await page.waitForTimeout(500);
+        const ask = page.locator(W + '[data-hs-act="mp-ask"]'), nets = async (n) => { await ask.fill(String(n)); await page.waitForTimeout(250); return [num(await says(page, '.mk-tot > b')), /Shop Pays More/.test(await says(page, '.mk-deal'))]; };
+        await ask.fill('9999'); await page.click(W + '[data-chip="match"]'); await page.waitForTimeout(250);
+        const match = num(await ask.inputValue()), at0 = await nets(match), under = await nets(match - 1), label = num(await says(page, '[data-chip="match"]'));
+        if (match !== label || at0[0] < 7031 || at0[1] || under[0] >= 7031 || !under[1]) fails.push('IM-10 Match Shop asks ' + match + ' (its label ' + label + ') and pays [net, the Shop pays more] ' + JSON.stringify([at0, under]) + ', the Shop 7,031');
+        await tab(page, 'browse'); await page.click(W + '[data-cat="pieces"]'); await page.waitForTimeout(500);
+        await page.click(W + '[data-l="rares"] .mk-lr'); await page.waitForTimeout(400);
+        for (let i = 0; i < 2 && !bodies(s, 'market_piece_buy').length; i++) { await page.click(W + '[data-b="go"]'); await page.waitForTimeout(700); }
+        const line = await page.evaluate((x) => { const e = document.querySelector(x); return [e.innerText.replace(/\s+/g, ' ').trim(), e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1]; }, W + '.mk-msg');
+        await shot(page, 'iron-market-rare-bought-1366');
+        if (!/^Bought Rare Studded Leather Bracers for 30,000 gp\.$/.test(line[0]) || !line[1]) fails.push('IM-10 after a Rare is bought the line [text, whole] is ' + JSON.stringify(line));
+        await end('IM-10', A);
       }
     }
     if (runs('IM-9')) fails.push(...await watchRule(ROOT));
@@ -300,6 +336,11 @@ const MUTANTS = [
   ['IM-7 the first price is another player\'s', SELL, 'fillPrice(sc, id, s, null, bid, have.qty);', 'fillPrice(sc, id, s, page ? page.bids : null, bid, have.qty);'],
   ['IM-7 a sale to a Wanted reads as a listing', SELL, 'sold: now > 0 && !rest', 'sold: false'],
   ['IM-7 a sale to a Wanted is charged the listing fee', SELL, 'bids && bids.orders === 1 ? bids.bestEach : 0', '0'],
+  ['IM-4 a listing\'s fee reads as a price for each', BOOKS, "const FEES = Object.freeze(['listed', 'wanted']);", 'const FEES = Object.freeze([]);'],
+  ['IM-10 the match forgets the listing fee', 'src/shell/market-model.js', '- feeOf(rules, qty, ask) < qty * each) ask++;', '< qty * each) ask++;'],
+  ['IM-10 the press asks another price than its label', 'src/shell/windows/market/sell-pieces.js', ', uiIron(ctx.doc)).find(', ').find('],
+  ['IM-10 the line after a purchase is cut', 'src/styles/iron-market.css', 'white-space: normal; text-wrap: balance; color: var(--k-value); }', 'white-space: nowrap; color: var(--k-value); }'],
+  ['IM-7 two Wanted listings read as one', 'src/shell/windows/market/iron-parts.js', "(bids.orders > 1 ? t('market.mi_up_to', { gold }) : gold)", 'gold'],
   ['IM-8 Escape closes the Market over its open list', IRON, "  win.addEventListener('keydown', onKey, true);\n", ''],
   ['IM-9 a listing made after sign-in is never watched', WATCH, 'if (iron()) hearNewest();', ''],
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],

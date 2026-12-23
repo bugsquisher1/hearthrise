@@ -56,6 +56,8 @@ export const PARTY = {
   split_going: 'Eles estão voltando para se encontrar na cidade. Depois saem para caçar juntos.',
   split_done: 'Agora {names} estão caçando em grupo em {ground}.',
   split_home: 'Eles estão na cidade, no mesmo grupo. Abra Caçadas e toque em Entrar com o grupo.',
+  split_formed: 'Grupo formado.',
+  open_hunts: 'Abrir Caçadas',
   seat_stamina: 'Sem Vigor',
   seat_supplies: 'Sem suprimentos',
   seat_gold: 'Só resta o ouro guardado',

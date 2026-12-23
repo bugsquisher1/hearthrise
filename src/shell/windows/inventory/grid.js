@@ -324,7 +324,8 @@ export function patchTools(root, st, ctx) {
   const val = st.shop ? bagValue(st.items, st.shop.bids) : null;
   /* under the bag, one short label; the stacks the shop prices nothing are counted on the pointer */
   const valEl = root.querySelector('.hw-value');
-  text(valEl, !st.shop ? t('satchel.loading_shop_prices') : !val ? t('satchel.value') : tw('satchel.worth_is', { gold: gold(val.total) }));
+  if (valEl.matches('.ik-row > *')) text(valEl, val ? gold(val.total) : st.shop ? gold(0) : '–');   // a value beside its label (iron-more.js)
+  else text(valEl, !st.shop ? t('satchel.loading_shop_prices') : !val ? t('satchel.value') : t('satchel.worth_is', { gold: gold(val.total) }));
   attr(valEl, 'title', val && val.unpriced ? t('satchel.worth_at_the_shops_prices_unpriced', { unpriced: val.unpriced }) : null);
 
   /* a sale that moved (a stack sold or spent elsewhere, another bid) is asked again (armed-ask.js) */

@@ -15,13 +15,13 @@ import { pieceName, nameWithTraits } from '../../piece-words.js';
 import { notListableWords } from '../../market-words.js';
 import { bagOf, bankOf, goldOf, rulesOf as bagRulesOf, nameOf } from '../../../session/item-sections.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
-import { feeOf, netEachOf, netLotOf, evenAskOf } from '../../market-model.js';
+import { feeOf, netEachOf, netLotOf, evenListAsk } from '../../market-model.js';
 import { pieceChips, lowestOther } from '../../market-pieces.js';
 import { viewOf, readItem, readNamed, readLow, stackPick } from './state.js';
 import { stacksOf, suggested, lastAsk, setupHolding, fillPrice } from './sell.js';
 import { lastPieceAsk, keptPieces } from './sell-pieces.js';
 import { levelCell, pieceSmall, pieceKind, pieceColsHtml, patchPieceCols, partySec, originSec } from './iron-rares.js';
-import { gp, whole0, shopBid, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, closedRow, lostRows } from './iron-parts.js';
+import { gp, whole0, shopBid, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, closedRow, lostRows, wantedAt } from './iron-parts.js';
 
 /** Where Sell takes from now: the bag, Storage or the account's Rares (while the server sends them). */
 export function sellSource(v) {
@@ -117,8 +117,8 @@ export function patchSellSheet(v) {
     : !qty ? [t('market.mi_enter_qty'), null, 'warn'] : qty > have.qty ? [t('market.mi_not_enough_items'), t('market.mi_owned', { n: whole(have.qty) }), 'warn']
     : !ask ? [t('market.mi_enter_price'), null, 'warn'] : s && s.floor !== null && ask < s.floor ? [t('market.mi_min_price'), gp(s.floor), 'warn'] : s && s.ceiling !== null && ask > s.ceiling ? [t('market.mi_max_price'), gp(s.ceiling), 'warn']
     : purse !== null && purse < fee ? [t('market.mi_not_enough'), t('market.mi_short', { gold: gp(fee - purse) }), 'warn'] : null;
-  const warn = closedRow(sc) || gateRow(sc) || why || (r && ask && bid !== null && netEachOf(r, ask) < bid ? [t('market.mi_shop_more'), t('market.mi_match', { gold: gp(evenAskOf(r, bid)) }), 'warn'] : null)
-    || (setup ? [t('market.mi_in_loadout'), t('market.mi_named', { name: nameOf(cs) || t('market.hero'), value: setup }), 'warn'] : null) || (bidEach !== null ? [t('market.want_head'), t('market.mi_each_at', { gold: gp(bidEach) }), 'gold'] : null);
+  const warn = closedRow(sc) || gateRow(sc) || why || (r && ask && qty && bid !== null && tot - cut - fee < qty * bid ? [t('market.mi_shop_more'), t('market.mi_match', { gold: gp(evenListAsk(r, qty, bid)) }), 'warn'] : null)
+    || (setup ? [t('market.mi_in_loadout'), t('market.mi_named', { name: nameOf(cs) || t('market.hero'), value: setup }), 'warn'] : null) || (bidEach !== null ? [t('market.want_head'), wantedAt(bids, t('market.mi_each_at', { gold: gp(bidEach) })), 'gold'] : null);
   patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_listing')) : listTerms(sc, tot, cut, fee, warn), note: lost ? '' : t('market.mi_fee_note'), label: t('market.mi_net'), amount: gp(Math.max(0, tot - cut - fee)),
     back: lost ? { act: 'ms-forget', label: t('controls.cancel') } : null,
     go: { act: 'ms-list', label: lost ? t('controls.try_again') : qty && ask ? t(sold ? 'market.mi_sell_for' : 'market.mi_list_for', { n: whole(qty), gold: gp(tot) }) : t('controls.list'), off: v.off || !s || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
@@ -130,7 +130,7 @@ export const sellRareHtml = () => headHtml() + pieceColsHtml() + dealHtml(field(
 export function patchSellRare(v) {
   const { cs, sc, ctx, sheet } = v, f = sc.sell, p = freePiecesOf(cs).find((x) => x.id === f.piece), r = sc.rules, purse = goldOf(cs), last = lastPieceAsk(sc, p.id);
   readLow(ctx, cs, sc, p);
-  const chips = pieceChips(r, p, last), chip = (c) => chips.find((x) => x.chip === c);
+  const chips = pieceChips(r, p, last, true), chip = (c) => chips.find((x) => x.chip === c);
   /* the first price: this piece's own last one, else the one that matches the Shop. Once: a field the player cleared stays clear. */
   if (f.pfor !== p.id && chips.length) { f.pfor = p.id; if (f.pask === '') f.pask = String((chip('last') || chip('match') || chips[0]).ask); }
   const g = sc.gesture && sc.gesture.kind === 'plist' && sc.gesture.piece === p.id ? sc.gesture : null, lost = !!g && !sc.pending, off = v.off || !!g;
@@ -143,7 +143,7 @@ export function patchSellRare(v) {
   const ask = g ? g.ask : whole0(f.pask), cut = r ? ask - netEachOf(r, ask) : 0, fee = r && ask ? feeOf(r, 1, ask) : 0;
   const why = p.sell === null ? [t('market.mi_untradeable'), null, 'warn'] : !ask ? [t('market.mi_enter_price'), null, 'warn'] : ask < p.sell ? [t('market.mi_min_price'), gp(p.sell), 'warn'] : top !== null && ask > top ? [t('market.mi_max_price'), gp(top), 'warn']
     : purse !== null && purse < fee ? [t('market.mi_not_enough'), t('market.mi_short', { gold: gp(fee - purse) }), 'warn'] : null;
-  const warn = closedRow(sc) || gateRow(sc) || why || (r && netEachOf(r, ask) < p.sell ? [t('market.mi_shop_more'), t('market.mi_match', { gold: gp(evenAskOf(r, p.sell)) }), 'warn'] : null);
+  const warn = closedRow(sc) || gateRow(sc) || why || (r && ask - cut - fee < p.sell ? [t('market.mi_shop_more'), t('market.mi_match', { gold: gp(evenListAsk(r, 1, p.sell)) }), 'warn'] : null);
   patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_listing')) : listTerms(sc, null, cut, fee, warn), note: lost ? '' : t('market.mi_fee_note_rare'), label: t('market.mi_net'), amount: gp(Math.max(0, ask - cut - fee)),
     back: lost ? { act: 'mp-forget', label: t('controls.cancel') } : null, go: { act: 'mp-list', label: lost ? t('controls.try_again') : ask ? t('market.mi_list_one', { gold: gp(ask) }) : t('controls.list'), off: v.off || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
   weigh(v, { id: p.signature || p.base, icon: p, name: pieceName(p), qty: 1, one: true, total: ask, price: ask, typical: null });

@@ -47,7 +47,7 @@ export function sameHunt(c, cur) {
 const runSectionOf = (o, hunt) => { const run = runRulesOf(hunt); return !run || !o ? null : run.family === 'catacomb' ? catacombOf(o) : towerOf(o); };
 /* WHERE AN OWN HERO'S RUN STANDS: the floor (room) its run of `card` ended on, the one after the last it cleared or the one it started on
    (tower-words.js climbEnd), from its own section; 'on' while the same climb still runs for it; null when no section says */
-function spotOf(o, card, hunt) {
+export function spotOf(o, card, hunt) {
   const sec = runSectionOf(o, hunt);
   if (!sec) return null;
   if (!card) return sec.run ? 'on' : null;
@@ -57,7 +57,7 @@ function spotOf(o, card, hunt) {
 
 /* A CLIMB'S GOLD COUNTS WHAT ITS FIRST FLOORS PAID (playtest loop 12: 34,000 gp paid, and every hero's row read a loss): the server's own sum
    for that climb (1375-tower-first-gold.sql), which the hunt's ledger leaves out */
-function firstGoldOf(o, card, hunt) {
+export function firstGoldOf(o, card, hunt) {
   const run = runRulesOf(hunt), sec = run && run.family !== 'catacomb' ? towerOf(o) : null, last = sec && sec.last;
   return last && last.firstGold > 0 && last.session === String(card.id).toLowerCase() ? last.firstGold : 0;
 }

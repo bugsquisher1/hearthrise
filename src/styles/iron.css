@@ -799,6 +799,8 @@
 /* CONFIGURE ACTION (play-test 2026-12-21 P2-18): no copy of the pick above the column heads; the pick's row is marked in the list and the
    detail beside it names it, so the heads stand at the top */
 :root[data-ui="iron"] .ca-pinned.is-on { display: none; }
+/* an empty slot has its list alone: no line telling the player to choose (the owner's brief, CLAUDE.md §11) */
+:root[data-ui="iron"] .ca.is-unpicked .ca-sentence { display: none; }
 :root[data-ui="iron"] .ca-pinned.is-on + .ca-runs .ca-head { top: 0; }
 
 /* THE TOWN'S SHOP, FARM, HOUSE AND HAVORA (fix lane town, critic 2026-12-21 P1-5 / P2-5): on the S and M size classes, drawn like Work and the

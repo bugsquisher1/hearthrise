@@ -43,8 +43,9 @@ import { markPlayer, playerTargetOf } from '../shell/context-menu.js';
 import { t } from '../render/player-text.js';
 import { lowerFirst } from '../render/format.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
+import { uiIron } from '../render/ui-skin.js';
 import { recruitsOf } from '../session/recruit-sections.js';
-import { companyOf, inviteAll, inviting, boldAsk, groupedWords } from '../shell/own-party.js';
+import { companyOf, inviteAll, inviting, boldAsk, groupedLine } from '../shell/own-party.js';
 import { refusalText } from '../shell/intent-words.js';
 import { ASK_STANDS_MS } from '../shell/armed-ask.js';
 import { alertWindow } from '../shell/alert-goes.js';
@@ -388,8 +389,8 @@ export function mountCharacterStrip(host, o) {
     patch();
     const r = await press;
     patch();
-    const said = r.c ? [r.ok ? '' : refusalText(r, r.c.lead), groupedWords(r.c, r)].filter(Boolean).join(' ') : '';
-    if (said && o.alerts) o.alerts.say(r.c.lead, { id: 'grouped:' + Date.now(), kind: 'party', session: null, transient: true, text: said });   // where the alert's own press says it
+    const line = r.c ? groupedLine(r.c, r, r.ok ? '' : refusalText(r, r.c.lead), uiIron(win.document)) : null;
+    if (line && o.alerts) o.alerts.say(r.c.lead, line);   // where the alert's own press says it
   }
 
   /** A PRESS ON A HERO'S BADGE (boot.js; Tyler 2026-12-20: "if I click it to take me to it"): that hero is shown and its newest line is

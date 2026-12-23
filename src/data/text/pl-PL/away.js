@@ -140,6 +140,7 @@ export const AWAY = {
   note_work: 'Zaczyna się, gdy skończy się wigor. Jeśli polowanie zakończy się inaczej, bohater czeka w mieście.',
   note_no_job: 'Nie ma pracy do wznowienia, więc bohater czeka w mieście.',
   train_cost: 'Kosztuje {fee} gp za godzinę, najwyżej {hours} h. Gdy skończy się złoto, bohater czeka w mieście.',
+  train_cost_open: 'Kosztuje {fee} gp za godzinę, dopóki nie przerwiesz treningu. Gdy skończy się złoto, bohater czeka w mieście.',
   train_level: 'Plac otwiera się na Poziomie {level}.',
   train_party: 'Opuść drużynę, żeby trenować.',
   after_hunting: 'Możesz to zmienić, gdy polowanie się skończy.',

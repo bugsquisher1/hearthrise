@@ -70,8 +70,9 @@ export function dummyStands(row, target) {
  * THE YARD'S EDGE (supabase/functions/hr-accrue/hunt-settle.js readHuntSettle): the instant a settle of `session` (the server's
  * read: hunt_from_ms, hours_limit) on `ground` must stop at, or Infinity. A yard session's hours_limit is the hours it has PAID
  * (hr_training_start pays the first, the settle that lands on each later hour's first instant pays that one); while it can still
- * buy one (under TRAINING_RULES.maxHours) its settle stops exactly there, so the hour is paid before a swing of it is played. At
- * the last hour, or on the house dummy (paid once), nothing is cut: the engine's own `hours` end stands. `fromMs` is the window's
+ * buy one its settle stops exactly there, so the hour is paid before a swing of it is played. There is no last hour (TRAINING_RULES.maxHours
+ * null, Tyler 2026-12-21: "I don't want there to be a limit on how long a person can train"); a whole-number maxHours brings one back, and at
+ * it nothing is cut: the engine's own `hours` end stands. The house dummy (paid once) has no hours limit, so nothing is cut there. `fromMs` is the window's
  * start: a stop the window already stands on (a server that has not paid that hour) cuts nothing, so the engine ends the session
  * `hours` at it and no session is ever left owed and unplayable.
  */
@@ -79,7 +80,8 @@ export function trainingStopMs(ground, session, fromMs) {
   if (!trainOf(ground) || !session) return Infinity;
   const hours = Math.floor(Number(session.hours_limit));
   const from = Math.floor(Number(session.hunt_from_ms));
-  if (!(hours >= 1) || hours >= TRAINING_RULES.maxHours || !Number.isFinite(from)) return Infinity;
+  const last = TRAINING_RULES.maxHours;
+  if (!(hours >= 1) || (last !== null && hours >= last) || !Number.isFinite(from)) return Infinity;
   const stop = from + hours * TRAINING_RULES.hourMs;
   return stop > Math.floor(Number(fromMs)) ? stop : Infinity;
 }

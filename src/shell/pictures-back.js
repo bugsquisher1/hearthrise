@@ -1,15 +1,17 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/app/pictures-back.js — A PICTURE ASKED FOR WHILE THE LINE WAS DOWN COMES BACK WITH IT.
+// src/shell/pictures-back.js — A PICTURE ASKED FOR WHILE THE LINE WAS DOWN COMES BACK WITH IT.
 //
 // A browser asks for a picture once (connection sweep 2026-12-23, measured in Chromium 151). An <img> that failed shows its broken mark until its
 // src is set again; a stylesheet's url() that failed is never asked for again, not even by a new element under the same rule, so a window first
 // opened in a dropped connection stood without its frames, plates and buttons until the page was reloaded.
-//   an <img>        its `error` marks it `data-lost` (app.css hides the broken mark) and it is asked for again
+//   an <img>        its `error` hides the broken mark, and it is asked for again
 //   a url() in CSS  has no event: the browser's own list of what it asked for says it failed. A copy of each sheet that names it is put beside the
 //                   sheet, which goes once the copy is in: the same rules, asked again. An inline style is taken off and put back
 //   when            the line is back (net/connection.js), and AGAIN_MS after a failure the connection never noticed, TRIES times a picture
 // Files the page loads as modules or canvases have their own way back (utils/late-import.js, render/images.js).
 // ════════════════════════════════════════════════════════════════════════
+
+import { connection } from '../net/connection.js';
 
 export const AGAIN_MS = 5000;
 export const TRIES = 2;
@@ -21,13 +23,14 @@ const fileOf = (url) => url.replace(/[?#].*$/, '').replace(/^.*\//, '');
 
 /**
  * @param {Document} doc
- * @param {{state(): string, subscribe(fn: (s: string) => void): () => void}} conn
+ * @param {{state(): string, subscribe(fn: (s: string) => void): () => void}} [conn]   the page's connection
  * @returns {{destroy(): void}}
  */
-export function mountPicturesBack(doc, conn) {
+export function mountPicturesBack(doc, conn = connection) {
   const win = doc.defaultView;
   /** @type {Set<HTMLImageElement>} */
   const imgs = new Set();
+  const hid = new WeakSet();   // its broken mark is hidden until a picture comes
   /** @type {Set<string>} */
   const urls = new Set();
   /** @type {Map<string, number>} */
@@ -68,11 +71,12 @@ export function mountPicturesBack(doc, conn) {
   const failed = (e) => {
     const img = e.target;
     if (!img || img.tagName !== 'IMG' || !img.getAttribute('src')) return;
-    img.setAttribute('data-lost', '');
+    img.style.visibility = 'hidden';
+    hid.add(img);
     imgs.add(img);
     later(img.src);
   };
-  const came = (e) => { if (e.target && e.target.tagName === 'IMG' && e.target.hasAttribute('data-lost')) { e.target.removeAttribute('data-lost'); imgs.delete(e.target); } };
+  const came = (e) => { if (hid.delete(e.target)) { e.target.style.visibility = ''; imgs.delete(e.target); } };
   doc.addEventListener('error', failed, true);
   doc.addEventListener('load', came, true);
   let list = null;

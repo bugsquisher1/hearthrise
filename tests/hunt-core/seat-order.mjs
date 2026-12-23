@@ -25,7 +25,7 @@ const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hu
 const CUTS = Object.freeze({ watched: 10000, closed: 600000 });
 /* (each hunt's found order first or second, so a mutant fails early) */
 /* (the back row at the Distances it was found on, a player's own setting since the defaults came in to 3 and 4 on 2026-12-23: at those the ring
-   is rarely in the way, so the mutant is planted on these) */
+   is rarely in the way, so the mutant is planted on these, and the floor is closer: 985 with the way round, 960 without) */
 const FAR = Object.freeze({ healer: 5, mage: 6 });
 const HUNTS = Object.freeze([
   { ground: 'mosslight_glade', level: 22, fromStep: 100, spanMs: 20 * 60000, xpFloorPm: 930, mendFloorPm: 850, orders: [
@@ -35,7 +35,7 @@ const HUNTS = Object.freeze([
   { ground: 'millrace_sewer', level: 7, fromStep: 135, spanMs: 30 * 60000, xpFloorPm: 940, mendFloorPm: 0, orders: [
     ['tank', 'mage', 'healer', 'ranger'], ['tank', 'healer', 'ranger', 'mage'], ['tank', 'ranger', 'healer', 'mage'],
   ] },
-  { ground: 'millrace_sewer', level: 7, fromStep: 135, spanMs: 30 * 60000, xpFloorPm: 940, mendFloorPm: 0, far: true, orders: [
+  { ground: 'millrace_sewer', level: 7, fromStep: 135, spanMs: 30 * 60000, xpFloorPm: 970, mendFloorPm: 0, far: true, orders: [
     ['tank', 'mage', 'healer', 'ranger'], ['tank', 'healer', 'ranger', 'mage'], ['tank', 'ranger', 'healer', 'mage'],
   ] },
 ]);

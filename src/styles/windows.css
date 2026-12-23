@@ -308,7 +308,7 @@
 .hw-tip-delta .is-gain { color: var(--green); }
 .hw-tip-delta .is-loss { color: var(--red); }
 .hw-tip-need { margin: 6px 0 0; color: var(--ink-2); }
-:is(.hw-tip-need, .hw-before-line, .hw-check, .hw-char-ready, .hw-mat).is-short { color: var(--red); }
+:is(.hw-tip-need, .hw-tip-needs, .hw-before-line, .hw-check, .hw-char-ready, .hw-mat).is-short { color: var(--red); }
 .hw-tip-line { margin: 6px 0 0; }
 .hw-tip-line small { display: block; font-family: var(--f-label); font-weight: 700; letter-spacing: .04em; color: var(--ink-3); }
 

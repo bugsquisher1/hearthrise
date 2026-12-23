@@ -1463,6 +1463,11 @@
         "bytes": 4206537,
         "on": "2026-12-23",
         "why": "set/v0.3.39 merge 84614257e1: training-words-2 7bbc9042f3, the end words of a training stopped at its Gold Reserve say it was kept (+9 B, as raised on set39)"
+      },
+      {
+        "bytes": 4207692,
+        "on": "2026-12-23",
+        "why": "eleven Trait lines carry their new numbers and wording, Keepers count as bosses (isBossRow), two Signatures name the ability they need"
       }
     ]
   }

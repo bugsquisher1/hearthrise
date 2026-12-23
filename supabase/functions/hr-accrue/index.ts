@@ -101,7 +101,7 @@ import {
   runMarketWantPlace, runMarketWantPiecePlace, runMarketWantCancel, runMarketWants, runMarketPieceWants,
 } from './market.js';
 import { runGmStop } from './gm-stop.js';
-import { withCors } from './cors.js';
+import { withCors, DOORS_HEADER, pageDoors } from './cors.js';
 /* THE WORLD TICK'S OWN ENTRY (WORLD_TICK_DESIGN.md §15c, milestone 1b). It is
    the ONE request path that reaches the engine with no player behind it, so it
    is its own module with its own adversarial review and its own test
@@ -179,10 +179,12 @@ const SUPABASE_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/+$/, '');
 const JWKS_URL = SUPABASE_URL ? `${SUPABASE_URL}/auth/v1/.well-known/jwks.json` : '';
 const ISSUER = SUPABASE_URL ? `${SUPABASE_URL}/auth/v1` : '';
 
+/* Which copies of this function a page may ask, on every answer (cors.js, THE PAGE DOORS). Unset: pages ask hr-accrue. */
+const PAGE_DOORS = pageDoors(Deno.env.get('HR_PAGE_DOORS'));
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(PAGE_DOORS ? { [DOORS_HEADER]: PAGE_DOORS } : {}) },
   });
 
 /* ── Idempotency ────────────────────────────────────────────────────────────

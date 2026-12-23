@@ -1393,6 +1393,11 @@
         "bytes": 4220935,
         "on": "2026-12-23",
         "why": "a page's poll in a worker with no CPU left answers its hunt as it stands instead of simulating (o.poll, hunt-settle.js), so pages cannot get a worker stopped with other parties' saves in it; no new module"
+      },
+      {
+        "bytes": 4222267,
+        "on": "2026-12-23",
+        "why": "every answer names the copies of the engine a page may ask (HR_PAGE_DOORS, cors.js THE PAGE DOORS), so pages stop sharing one worker's queue; no new module"
       }
     ]
   }

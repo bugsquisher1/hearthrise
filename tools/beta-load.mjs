@@ -15,7 +15,8 @@
 //                                           the chain's own dials, one url a fire in turn: what the bench's own workers can't see, the
 //                                           host's CPU limit and how many calls it puts in one worker. Several urls = several copies of the
 //                                           function. The program and how to start it: tools/perf/edge-host.mjs
-//   --page-edge=<url>                       the open pages' own asks go to a real edge program too, each under its player's signed token
+//   --page-edge=<url>[,<url>...]            the open pages' own asks go to a real edge program too, each under its player's signed token;
+//                                           several urls = the copies pages are dealt over (hr-accrue cors.js, THE PAGE DOORS), one a page
 //
 // THE v0.3.0 LOAD TEST (lane/lt-load-test, reliability-engineer, 2026-11-27; docs/design/redesign/20-v030-the-roads.md section 4 Band 6
 // LT, section 5 gate 10). --shape=lt lights the release's drop switches IN THIS SCRATCH DATABASE ONLY (tests/per-player-cost.mjs
@@ -253,7 +254,8 @@ async function workerMain() {
   /* --page-edge: the same ask as the browser sends it (hunt-ask.js askBody), under the player's own signed token, to the real edge program */
   const pageAsk = (a, early) => invoke(early ? 'hello_early' : 'hello', async (s) => {
     a.token = a.token || await signToken(workerData.pageKey, a.uid);
-    const r = await fetch(workerData.pageEdge, { method: 'POST', headers: { Authorization: 'Bearer ' + a.token, 'Content-Type': 'application/json' },
+    const doors = workerData.pageEdge.split(','); a.door = a.door || doors[parseInt(a.uid.slice(-6), 16) % doors.length];
+    const r = await fetch(a.door, { method: 'POST', headers: { Authorization: 'Bearer ' + a.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ slot: a.viewed, ...(Number.isSafeInteger(a.held) ? { have: a.held } : {}), ...(early ? {} : { confirm: true }) }) });
     const b = await r.json().catch(() => null); s.outcomes = s.outcomes || {}; const k = r.status === 200 ? (b && b.accrued ? 'paid' : 'nothing:' + ((b && b.reason) || '?')) : 'http ' + r.status; s.outcomes[k] = (s.outcomes[k] || 0) + 1;
     if (r.status !== 200) throw new Error('page ' + r.status);

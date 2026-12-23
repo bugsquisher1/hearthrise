@@ -283,12 +283,19 @@ export function partyLift(cam, vh, inset, T, hero, party) {
 export const AUTO_CLOSE = 3;
 export const AUTO_CLOSE_TILES = [13, 7];
 export const AUTO_PAD_TILES = 3;
+/* THE WIDE STEP (hunting review 2026-12-23 H169: at 1366x641, a 1366x768 laptop with its browser's bars, a healer watched an empty floor, the
+   whole fight behind the hunt bar or on the medallion). The new action bar's medallion rises into a short World's middle, so a PARTY watched
+   there is drawn one step out: seen from the healer in The Sewer 100% of the monsters stood in view so and 41% at x2, the party 100% and 13%; it
+   takes 768 px of page before x2 shows most of both. A hero alone fights at its own feet and keeps the closer look, and a viewer's own pick wins. */
+export const AUTO_WIDE_TILES = 7.5;
 
 /**
- * The CSS px per base art px a hunt draws at with no pick: AUTO_CLOSE or `base`, for an uncovered World `ow` x `oh`
- * CSS px, the hero and its fight (tiles). Pure; the backend holds a change a moment and fades across it.
+ * The CSS px per base art px a hunt draws at with no pick: AUTO_CLOSE, `base` or the wide step under it, for an uncovered World `ow` x `oh`
+ * CSS px, the hero and its fight (tiles). `over`: the CSS px of World above the medallion when a party may be drawn one step out
+ * (AUTO_WIDE_TILES), else null. Pure; the backend holds a change a moment and fades across it.
  */
-export function autoHuntZoom(ow, oh, hero, fight, base) {
+export function autoHuntZoom(ow, oh, hero, fight, base, over = null) {
+  if (over !== null && base > 1 && over < AUTO_WIDE_TILES * 32 * base) return base - 1;
   const tile = 32 * AUTO_CLOSE;   // CSS px per base tile at the close-up
   const cw = ow / tile, ch = oh / tile;
   if (cw < AUTO_CLOSE_TILES[0] || ch < AUTO_CLOSE_TILES[1]) return base;

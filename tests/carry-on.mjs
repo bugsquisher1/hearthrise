@@ -2258,7 +2258,7 @@ const MUTANTS = [
     '  const planned = plannedBeside(account, peers);', '  const planned = [];'] },
   /* QA pass 16 item 4: "Set as next hunt" during a job, and the player waited for the job's end to start it */
   { name: 'the plan\'s answer does not say what starts it (QA 16)', arm: 'controls', want: /^CO-CONTROLS the plan's answer/, src: ['src/data/text/hunts.js',
-    "  plan_saved: 'Next hunt: {ground}. Start it with \"Continue\" in the Hunt Report.',", "  plan_saved: 'Next Start: {ground}',"] },
+    "  plan_saved: 'Next hunt: {ground}. Press Continue to start it.',", "  plan_saved: 'Next Start: {ground}',"] },
   /* EVERY START PACKS WHAT THE HERO'S OWN ENTER PACKS (1107-start-packs-the-bag.sql) */
   { name: 'the One Start packs the last hunt\'s lines (the QA bug: recruits carry nothing)', arm: 'carry', want: /^CO-CARRY (closed|viewed)\/carry: Bryn/, fn: FN.press,
     find: '      v_bag := public.hr_hunt_saved_bag(v_uid, v_slot);\n',

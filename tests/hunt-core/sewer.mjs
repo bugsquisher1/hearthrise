@@ -1681,7 +1681,7 @@ const cases = {
     if (at < 0 || onIds[at - 1] !== 'tamsin_owes' || on[at].facts.huntId) return 'with the Roads on, the Talent point does not lead the way home from the Cellar: ' + onIds.join(' > ');
     if (onIds.filter((x) => x !== 'talent_point').join() !== off.join()) return 'the Roads on moves the rest of the first hour: ' + onIds.join(' > ') + ' vs ' + off.join(' > ');
     const tp = on[at].card;
-    if (tp.title !== 'Talent Point' || tp.text !== 'View Talents and spend Talent Points.' || M.tut.coachWindow(tp) !== 'character' || M.tut.coachTab(tp) !== 'talents') return 'the Talent card reads ' + JSON.stringify(tp && [tp.title, tp.text, tp.anchor]);
+    if (tp.title !== 'Talent Point' || tp.text !== 'Open Character, go to Talents and spend Talent Points.' || M.tut.coachWindow(tp) !== 'character' || M.tut.coachTab(tp) !== 'talents') return 'the Talent card reads ' + JSON.stringify(tp && [tp.title, tp.text, tp.anchor]);
     if (off.includes('talent_point')) return 'with the Roads off a Talent card comes';
     /* THE COMPANY: Level 5 in town, the recruits joined, the party made one invite at a time (played 2026-11-23: done on the first invite) */
     const floor = M.HUNTS.millrace_sewer.band[0];
@@ -2726,7 +2726,7 @@ const mutants = [
   { name: 'Cook your catch is back before the second hunt', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', "{ gotIt: true, when: [IN_TOWN, THICKET_BEHIND, { kind: 'stamina_low' }], ring: { job: 'meal_b0' },", "{ gotIt: true, when: [IN_TOWN], ring: { job: 'meal_b0' },"]] },
   { name: 'Decide once asks for every stack again', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', "inWindow: 'Press This hunt, then set one item to Sell.'", "inWindow: 'Press This hunt, then set each item to Sell.'"]] },
+    edits: [['src/data/hunt-tutorial.js', "inWindow: 'Open the Hunt Loot tab and set one item to Sell.'", "inWindow: 'Open the Hunt Loot tab and set each item to Sell.'"]] },
   { name: 'Eat on time lowers the own food and leaves the store food eating first', case: 'tutorial-bar-chain',
     edits: [['src/data/hunt-tutorial.js', "    if (j >= 0) return { text: t('coach.food_when_both',", "    if (false) return { text: t('coach.food_when_both',"]] },
   { name: 'Eat on time is back after three meals', case: 'first-hour-never-walls',

@@ -38,6 +38,9 @@ import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 import { shownLevel } from './iron-stats.js';
 
+/** The press that opens a hunt's report, by its window's own title: Hunt Report in the new interface, Hunt summary in today's (src/data/shell-windows.js). */
+export const reportWord = (doc = typeof document === 'undefined' ? null : document) => t(uiIron(doc) ? 'summary.ir_title' : 'away.card_summary');
+
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
 /* the rarities a piece stands as, each read as its item.rarity_ row */
@@ -99,7 +102,7 @@ export function pieceNewsOf(cs, told, who, nowMs) {
   const found = [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => { const place = p.ground ? placeName(p.ground) : p.unopened && h ? placeName(h.huntId) : ''; return {
     id: 'piece:' + p.id, kind: 'rare', session: p.session, piece: p,
     /* under its seal it is told by its rarity alone, with no item and no card to share: the server says no more (1511-rare-sealed.sql) */
-    ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null, action: 'seal', button: t('away.card_summary'),
+    ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null, action: 'seal', button: reportWord(),
       ...(isBigFind(p) ? { cue: 'find', find: { lead: [who, place].filter(Boolean).join(' · '), name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } } : {}) }
       : { item: p.base, text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : '') }),
     hero: who, place, at: p.atMs }; });

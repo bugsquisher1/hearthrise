@@ -34,7 +34,7 @@ export const SHEET_TEXT = Object.freeze({
   premium_2: 'Premium',
   not_owned_2: 'not owned',
   save_colors: 'Save colors: {price}',
-  asking_the_price: 'Asking the price…',
+  asking_the_price: 'Checking price…',
   need_more: 'Need {short} more',
   saving: 'Saving…',
   saved: 'Saved.',

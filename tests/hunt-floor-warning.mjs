@@ -297,7 +297,7 @@ async function run(base) {
       'the Hunts window does not turn Enter off for an outgrown seat');
     const IW = await import(pathToFileURL(join(base, 'src/shell/intent-words.js')).href + '?t=' + Math.random());
     const said = IW.refusalText({ ok: false, error: 'not_ready', seats: [{ seat: 0, name: 'Wren', error: 'outgrown', hunt: 'mill_cellar' }] });
-    ok('G9', said === 'Nobody went in. Wren has outgrown Mill Cellar.', 'the server\'s outgrown seat reads ' + JSON.stringify(said));
+    ok('G9', said === 'Hunt not started. Wren has outgrown Mill Cellar.', 'the server\'s outgrown seat reads ' + JSON.stringify(said));
   }
   /* G10 A LEVEL MINUTES AWAY COUNTS AS REACHED (newcomer audit 2026-12-05, played: a Level 4 hero 97% of the way to 5 was Recommended the Mill Cellar,
      whose hunt ends at 5, and was in it 15 s). adviceOf reads the server's `level` block and `gold_estimate` section: within NEAR_LEVEL_S of the
@@ -488,15 +488,15 @@ async function run(base) {
     ok('W6', brimRoom.near === true && HW.fullBagsOf([four[1], brim]).map((b) => b.name).join() === 'Hollis'
       && HW.groupAskOf([{ slot: 3, name: 'Tamsyn', level: 40, hunt: 'mosslight_glade', risk: 'steady', bag: brimRoom }]) === null, 'a full bag is asked about, and the second press cannot go');
     const r = RD.readinessOf(four[2], null);
-    ok('W6', r.checks.some((c) => c.id === 'bag' && !c.ok && c.text === 'Bag: 97 of 100 spaces') && r.short.includes('bag nearly full') && !r.ready
+    ok('W6', r.checks.some((c) => c.id === 'bag' && !c.ok && c.text === 'Bag: 97 / 100 Slots') && r.short.includes('bag nearly full') && !r.ready
       && RD.readinessOf(four[0], null).checks.some((c) => c.id === 'bag' && c.ok), 'the checklist reads the bag ' + JSON.stringify(r.checks));
     ok('W6', RD.readinessOf(hero(1, 'Hollis', 100, names), null).short.includes('bag full'), 'a full bag is not "bag full" on the checklist');
     /* BEFORE YOU GO (hunt-go.js beforeLines; the 160-hour playtest: prep never said bag space): this hero's spaces always, each own hero the press
        sends at the line beside it, short from the line */
     const GO = await import(pathToFileURL(join(base, 'src/shell/hunt-go.js')).href + '?t=' + Math.random());
     const bagLines = (cs, going) => (GO.beforeLines(cs, going ? { going } : undefined) || []).filter((l) => l.id.startsWith('bag')).map((l) => (l.short ? '!' : '') + l.text).join(' | ');
-    ok('W6', bagLines(four[0], p) === 'Bag: 79 of 100 spaces | !Hollis’s bag: 90 of 100 spaces | !Wren’s bag: 97 of 100 spaces | !Tamsyn’s bag: 80 of 100 spaces'
-      && bagLines(four[2]) === '!Bag: 97 of 100 spaces', 'Before you go reads the bags ' + JSON.stringify([bagLines(four[0], p), bagLines(four[2])]));
+    ok('W6', bagLines(four[0], p) === 'Bag: 79 / 100 Slots | !Hollis’s Bag: 90 / 100 Slots | !Wren’s Bag: 97 / 100 Slots | !Tamsyn’s Bag: 80 / 100 Slots'
+      && bagLines(four[2]) === '!Bag: 97 / 100 Slots', 'Before you go reads the bags ' + JSON.stringify([bagLines(four[0], p), bagLines(four[2])]));
     ok('W6', read('src/shell/windows/hunts.js').includes('const going = goingOwn(ctx.peers(), cs, party, ') && read('src/shell/windows/hunts.js').includes('other: other ? other.name : null, going });'), 'the Hunts page does not hand Before you go the heroes Enter sends');
     for (const f of ['src/shell/windows/hunts.js']) ok('W6', (read(f).match(/full: fullBagsOf\(sends\)/g) || []).length === 2 && (read(f).match(/sends = goingOwn\(ctx\.peers\(\), cs, /g) || []).length === 2, f + ' does not hand both Enter asks the going heroes\' bags');
     ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes = goingOwn(ctx.peers(), cs, party, rejoining);') && read('src/shell/windows/hunt-summary.js').includes('goAskOf(cs, hunt, { party, rejoining, heroes, '), 'the end card\'s Hunt again does not hand its going heroes\' bags');

@@ -1067,6 +1067,8 @@
      runs wide, in two columns, and never past the screen's height. */
   .hw-tip { width: 460px; columns: 2; column-gap: 16px; max-height: calc(100vh - 8px); overflow: hidden; }
   .hw-tip > * { break-inside: avoid; }
+  .hw-tip > .hw-tip-stats { break-inside: auto; }
+  .hw-tip > :is(.hw-tip-stats, .hw-tip-line, .hw-tip-need, .hw-tip-cmp):not(.is-under) { margin-top: 3px; }
   /* On touch it stands in the World beside the sheet (item-tip.js). */
   :root.is-touch .hw-tip { box-sizing: border-box; width: min(460px, calc(52vw - 16px)); columns: 150px; }
   /* This hunt on the sheet: the plan's menu under the item's name (playtest 2026-10-29: beside it, the name read one

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearthrise: sign-in, hero creation, hero select</title>
+<meta name="claude:search" content="Clickable prototype of the first screens of Hearthrise, a pixel art idle MMORPG: sign-in, account creation, hero creation and hero select, all set at the town Hearth at night. A reviewer signs in with sample details, picks a weapon and colors for a hero, and opens every other state from the review options. Nothing typed is sent or saved.">
+<!--
+PROTOTYPE. Nothing typed here is sent or kept, and nothing here may be carried into production as a rule.
+Real, copied from the live code: the screens and their links (src/app/sign-in.js, closed-notice.js, legal-reader.js, boot.js), the weapon picks
+(src/data/how-to-play.js STARTER_PICKS), starting items (src/data/start-kit.js), Level 1 abilities with their mana and cooldowns (src/data/abilities.js),
+color regions and dyes (src/data/outfits.js, tokens.css), the recolour (src/world/hero-dye.js), name rules, recruits at Level 5, the first hunt (first-hunt.js).
+The sign-in screen's own facts: the browser already stays signed in (src/net/supabase-bootstrap.js persistSession), maintenance comes from status.json (src/net/site-status.js), patch notes from CHANGELOG.md,
+events from src/data/live-events.js. NEW WORK if built: patch notes and events on this screen, the sound, the color masks make-dyes.py adds (Staff, the Bow's boots, the shield), and stamina and gains on hero select
+(both are already in every hero's load: hunt-sections.js staminaOf and watchedOf).
+NEW WORK too: hero creation opens on the Club, the live recommended pick, and picks the weapon in the window as well as in the scene.
+Stand-ins: the time until maintenance and until the servers open, the sample email, which names are taken, the four heroes on the select screen with their Levels, activities, stamina and gains while away, the notice text, all waiting times.
+-->
+<link rel="stylesheet" href="../kit/hearth-kit.css">
+<link rel="stylesheet" href="door.css">
+</head><body>
+<div id="stage">
+ <canvas id="world"></canvas><div id="veil"></div><div id="hits"></div>
+ <canvas id="mark" role="img" aria-label="Hearthrise"></canvas><div id="tag" class="tagline"></div>
+ <div id="hud" class="hk"></div><div id="snd" class="hk"></div><div id="over" class="hk"></div>
+ <div id="rev" class="shut"><button id="revT">Prototype: Review Options</button><div id="bar"></div></div>
+</div>
+<script src="../kit/hearth-kit.js"></script>
+<script src="scene.js"></script>
+<script src="door.js"></script>
+</body></html>

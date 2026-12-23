@@ -66,7 +66,7 @@ export const AWAY_TEXT = Object.freeze({
   lead_gold_out_one: '{name} stopped hunting. There wasn\'t enough gold for more supplies.',
   lead_gold_out_party: 'Your party stopped hunting. There wasn\'t enough gold for more supplies.',
   lead_bag_full_one: '{name} came home with a full bag.',
-  lead_bag_full_party: 'Your party came home with full bags.',
+  lead_bag_full_party: 'Your party returned to town with full bags.',
   lead_outgrown_one: '{name} outgrew the ground.',
   lead_outgrown_party: 'Your party outgrew the ground.',
   lead_ended_one: '{name}\'s hunt ended.',

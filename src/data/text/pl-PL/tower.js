@@ -125,6 +125,6 @@ export const TOWER = {
   fell: 'Powalenie: {name}',
   fell_blow: 'Ostatni cios',
   alert_spat: '{name} pada w Płonącej Wieży, ale nie traci XP.',
-  alert_home: 'Drużyna wróciła do domu. {member} pada, ale nie traci XP.',
+  alert_home: 'Drużyna wróciła do miasta. {member} pada, ale nie traci XP.',
   locked: 'Płonąca Wieża otwiera się na Poziomie {level}. Zdobywaj piętra, żeby dostać klucze do Skrzyni Paleniska.',
 };

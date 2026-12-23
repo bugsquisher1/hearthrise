@@ -1168,7 +1168,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const lag = s.closedAt && leaveAt !== null ? s.closedAt - leaveAt : null;
         if (!end.ok) fails.push('HS-15 the hunt never ended on screen after leave_at: ' + JSON.stringify(await label()));
         else if (lag === null || lag > 1500) fails.push('HS-15 the close was asked ' + lag + ' ms after leave_at (want within 1.5 s)');
-        const odd = [...seen].filter((x) => !/^Leaving in [1-9]\d* s$|^Leaving now…$/.test(x));
+        const odd = [...seen].filter((x) => !/^Leaving in [1-9]\d*s$|^Leaving now…$/.test(x));
         if (odd.length) fails.push('HS-15 the countdown showed ' + JSON.stringify(odd) + ' on its way to the close');
         if (lineUp) fails.push('HS-15 the leaving line stays up after the hunt ended');
         if (errors.length) fails.push('HS-15 console errors: ' + errors.slice(0, 3).join(' | '));

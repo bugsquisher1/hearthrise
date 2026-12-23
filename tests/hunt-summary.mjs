@@ -296,7 +296,7 @@ async function runTests(M) {
     eq(MD.reasonWords({ reason: 'died', hunt: 'the_burning_tower' }, 'Wren', null), 'Knocked out, no XP lost', 'the end card\'s reason');
     eq(MD.endWords('died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.died, 'a hunt\'s death keeps Died');
     /* ...and a member's fall the server named nobody for (QA pass 11): the run's own words there too */
-    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Your party came home. A party member was knocked out and lost no XP.', 'a nameless member\'s fall in a climb');
+    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Your party returned to town. A party member was knocked out and lost no XP.', 'a nameless member\'s fall in a climb');
     eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.party_member_died, 'a nameless member\'s death in a hunt');
     eq(MD.endWords('died'), MD.END_WORDS.died, 'no hunt named: Died');
     eq(MD.endWords('floor_time', false, null, 'Wren', null, 'the_burning_tower'), MD.END_WORDS.floor_time, 'another Tower end keeps its own words');

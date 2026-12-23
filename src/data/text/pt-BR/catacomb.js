@@ -55,7 +55,7 @@ export const CATACOMB = {
   end_carried: 'Resgate do grupo, nenhum XP perdido',
   seat_carried: 'Em resgate',
   alert_carried: 'Resgataram {name} das Catacumbas. Nenhum XP perdido.',
-  alert_home: 'O grupo voltou para casa. Resgataram {member}, sem perder XP.',
+  alert_home: 'O grupo voltou à cidade. Resgataram {member}, sem perder XP.',
   end_rooms: 'Salas vencidas: {rooms}',
   again_off: 'Abra a Torre Ardente e pressione Entrar na aba Catacumbas.',
   descend_again: 'Descer de novo',

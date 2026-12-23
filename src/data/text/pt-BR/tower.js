@@ -125,6 +125,6 @@ export const TOWER = {
   fell: '{name} caiu em combate',
   fell_blow: 'O último golpe',
   alert_spat: '{name} caiu na Torre Ardente. Nenhum XP perdido.',
-  alert_home: 'O grupo voltou para casa. {member} caiu, sem perder XP.',
+  alert_home: 'O grupo voltou à cidade. {member} caiu, sem perder XP.',
   locked: 'A Torre Ardente abre no Nível {level}. Suba os andares para ganhar chaves do Baú da Fogueira.',
 };

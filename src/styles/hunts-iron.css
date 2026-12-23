@@ -291,6 +291,7 @@
 :root[data-ui="iron"] .is-iron .hl-seal { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); align-items: center; }
 :root[data-ui="iron"] .is-iron .hl-seal > img { width: calc(40 * var(--m-ap)); height: calc(48 * var(--m-ap)); image-rendering: pixelated; }
 :root[data-ui="iron"] .is-iron .hl-seal-name { display: block; font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--rar-rare); }
+:root[data-ui="iron"] .is-iron .hl-seal.is-very_rare .hl-seal-name { color: var(--rar-epic); }
 :root[data-ui="iron"] .is-iron .hl-odds { display: grid; grid-template-columns: 1fr .5fr 1.3fr; margin: 0 0 calc(3 * var(--m-ap)); text-align: center; font: 500 var(--t-micro)/1.25 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hl-odds > div + div { border-left: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .is-iron .hl-odds b { display: block; font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--k-value); }

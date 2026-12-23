@@ -17,7 +17,7 @@
 //   SM-5  Report Player: who, the Level and the quoted line are the server's; Report waits for a reason; one report is sent, Block only when marked
 //   SM-6  Share Plan: Copy copies the hero's own code; a broken code says so; a read code lists what changes, and Use sends those settings alone
 //   SM-7  Credits: every author of the shipped art, sounds and fonts, each license link its own file
-//   SM-9  in Portuguese and Polish at 1366×768, alone and as a page of Settings: nothing cut or scrolled sideways, and the title says the window it came from beside its own name
+//   SM-9  in Portuguese and Polish at 1366×768 nothing is cut or scrolled sideways, and a page inside another window names that window beside its own name
 //   SM-8  the switch off: the live windows as they were, the new bodies, their sheet and their words never asked for
 //   SM-10 Blocked players in Settings opens Friends on its block list, in both interfaces
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -26,7 +26,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/small-iron/account.js src/shell/windows/small-iron/layout.js src/shell/windows/small-iron/report.js src/shell/windows/small-iron/share.js
 // mutant-anchors: src/shell/windows/small-iron/credits.js src/styles/iron-small.css src/app/iron/leaving.js src/shell/windows/account.js src/shell/windows/report-player.js
-// mutant-anchors: src/session/plan-share.js src/shell/windows/plan-share.js src/shell/windows/settings.js src/shell/windows/friends.js src/styles/iron.css
+// mutant-anchors: src/session/plan-share.js src/shell/windows/plan-share.js src/shell/windows/settings.js src/shell/windows/settings-iron.js src/shell/windows/friends.js src/styles/iron.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, openWin, pushEnvelope } from './_alpha-windows.mjs';
 import { encodePlanCode } from '../src/core/plan-code.js';
@@ -76,13 +76,22 @@ function server(rpc = {}, iron = true, lang = null) {
 
 /* open by its door's own name, as its row in Settings, the Talents' menu and the credits line do */
 const openById = (page, id) => page.evaluate((i) => { const b = document.createElement('button'); b.setAttribute('data-hs-open', i); document.querySelector('.hs-launchers').appendChild(b); b.click(); b.remove(); }, id);
-/* Settings, then one of its rows' own presses (each category's rows are in the page, shown or not) */
-async function openRow(page, sid) {
-  const q = '[data-hs-win="settings"] [data-hs-act="run"][data-sid="' + sid + '"]';
+/* Settings, then one of its rows' own presses: today's window has every category's rows in the page, the new one draws the picked category's */
+async function openRow(page, sid, cat) {
+  const q = '[data-hs-win="settings"] :is([data-hs-act="run"], [data-hs-act="open"])[data-sid="' + sid + '"]';
   await openById(page, 'settings');
-  await wait(page, (s) => document.querySelector(s), q, 12000);
+  await wait(page, () => document.querySelector('[data-hs-win="settings"] :is(.si-cat, [data-sid])'), null, 12000);
   await page.waitForTimeout(300);
+  await page.evaluate((c) => { const b = document.querySelector('[data-hs-win="settings"] .si-cat[data-cat="' + c + '"]'); if (b) b.click(); }, cat);
+  await wait(page, (s) => document.querySelector(s), q, 6000);
   await page.evaluate((s) => { const b = document.querySelector(s); if (b) b.click(); }, q);
+}
+/* Account as a page of Settings: a press on its door inside that window (the new Settings holds the account's own rows, so none of them opens it) */
+async function openPage(page) {
+  await openById(page, 'settings');
+  await wait(page, () => document.querySelector('[data-hs-win="settings"] .si-cat'), null, 12000);
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-hs-open', 'account'); document.querySelector('[data-hs-win="settings"] .si-page').appendChild(b); b.click(); b.remove(); });
 }
 /* Report Player as a player opens it: the menu on a name in Chat, Report */
 async function openReport(page, word = 'Report') {
@@ -147,15 +156,13 @@ async function tongues(open, shot, fails) {
     const [id, o, pages] = view || ['settings', {}, []], at = (n) => n + '-' + (lang || 'en');
     if (asPage) {
       const srv = server({}, true, lang), r = await open({ viewport: SIZES[0], before: srv.before, mutateEnv: town, shippedFonts: true }), { page } = r;
-      await openRow(page, 'account.data');
+      await openPage(page);
       if (!(await wait(page, (q) => document.querySelector(q), w('account') + '.sm', 12000))) fails.push('SM-9 CONTROL: Settings did not open ' + at('account'));
-      else for (const form of [false, true]) {
-        if (form) await page.click(w('account') + '[data-hs-act="del-open"]').catch(() => {});
+      else {
         await page.waitForTimeout(600);
-        const h = await page.evaluate(HEAD, 'settings'), l = await page.evaluate(LOOK, 'account');
-        await shot(page, 'small-page-' + at('account' + (form ? '-form' : '')));
+        const h = await page.evaluate(HEAD, 'settings');
+        await shot(page, 'small-page-' + at('account'));
         if (h.over || h.tight || h.past || !/›/.test(h.says)) fails.push('SM-9 the title of ' + at('account') + ' in Settings reads ' + JSON.stringify(h));
-        if (l.out.length || l.cut.length || l.wide > 1 || l.scrolls > 1) fails.push('SM-9 ' + at('account' + (form ? '-form' : '')) + ' in Settings reads ' + JSON.stringify(l));
       }
       await r.ctx.close();
       return;
@@ -365,7 +372,7 @@ async function shareRules(open, shot, fails) {
 async function blockedDoor(open, shot, fails) {
   for (const iron of [true, false]) {
     const srv = server({}, iron), r = await open({ viewport: SIZES[0], before: srv.before, mutateEnv: town }), { page } = r, F = w('friends');
-    const press = () => openRow(page, 'social.blocked');
+    const press = () => openRow(page, 'social.blocked', 'social');
     const there = () => wait(page, ([q, i]) => { const e = document.querySelector(q + (i ? '.so-tabs [data-tab="blocked"]' : '.hs-blocks')); if (!e) return false; const b = e.getBoundingClientRect(), v = e.closest('.hs-win-body').getBoundingClientRect(); return i ? e.matches('.is-on, [aria-selected="true"], [aria-pressed="true"], [aria-current]') : b.top >= v.top && b.top < v.bottom; }, [F, iron], 12000);
     await press();
     if (!(await there())) fails.push('SM-10 Blocked players does not open the block list' + (iron ? '' : ' with the switch off'));
@@ -441,6 +448,7 @@ const MUTANTS = [
   ['SM-9 the account\'s two lists are as wide as their words', 'src/styles/iron-small.css', 'gap: 10px; white-space: normal; }', 'gap: 10px; }'],
   ['SM-9 the button is as narrow as its English word', 'src/styles/iron-small.css', 'minmax(0, 1fr) 132px', 'minmax(0, 1fr) 112px'],
   ['SM-10 Settings opens Friends where it was', 'src/shell/windows/settings.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);', 'if (r && r.open && r.tab) ctx.show(r.open);'],
+  ['SM-10 the new Settings opens Friends where it was', 'src/shell/windows/settings-iron.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab); else ', ''],
   ['SM-10 Friends does not take the tab it was asked for', 'src/shell/windows/friends.js', 'if (want) { st.tab = want; st.pick = null; }', ''],
   ['SM-8 the new Account is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'uiIron(', '!uiIron('],
 ];

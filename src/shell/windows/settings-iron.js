@@ -135,6 +135,6 @@ export function actIron(ctx, root, action, ev, el, repaint) {
   }
   if (action === 'cat') { const at = el.getAttribute('data-guide'); go(v, el.getAttribute('data-cat')); if (at) v.guide = Number(at); return true; }
   if (action === 'guide') { v.guide = Number(el.getAttribute('data-n')) || 0; return true; }
-  if (action === 'open') { const r = ROWS[el.getAttribute('data-sid')]; if (r && r.open) ctx.show(r.open); return false; }
+  if (action === 'open') { const r = ROWS[el.getAttribute('data-sid')]; if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab); else if (r && r.open) ctx.show(r.open); return false; }
   return actRestore(ctx, v, action) || actCombat(ctx, v, action, el) || actPlan(ctx, v, action, el) || actKeys(ctx, v, action, el);
 }

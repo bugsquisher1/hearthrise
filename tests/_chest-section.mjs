@@ -11,7 +11,7 @@ const SIGNATURES = { bronze: [['lamplighters_robe', 'body', 'adept_body']], gold
 export function chestSection(o = {}) {
   const at = (map, id, d) => (map && map[id] !== undefined ? map[id] : d), dry = (f) => at(o.dry, f, 0);
   const row = (k) => { const n = at(o.stokes, k.id, 0), pm = n ? stokePm(n) : 1000; return { key: k.id, family: k.family, item: k.item, name: k.name, from: k.from, held: { bag: at(o.held, k.id, 0), storage: 0, ring: 0 }, base_pm: k.weaponPm,
-    chance_ppm: Math.min(1000000, Math.floor(k.weaponPm * warmthPm(dry(k.family)) * pm / 1000)), stokes_default: n, stokes: [1, 2, 3].map((i) => ({ n: i, pm: stokePm(i), cost: stokeCost(k, i) })), inside: keyHaul(k), ready: true, skill_plus: k.skillPlus || null,
+    chance_ppm: Math.min(1000000, Math.floor(k.weaponPm * warmthPm(dry(k.family)) * pm / 1000)), stokes_default: n, stokes: [1, 2, 3].map((i) => ({ n: i, pm: stokePm(i), cost: stokeCost(k, i) })), inside: Object.fromEntries(Object.entries(keyHaul(k)).sort(([a], [b]) => a.length - b.length || (a < b ? -1 : 1))), ready: true, skill_plus: k.skillPlus || null,
     outfits: CHEST_OUTFITS.filter((x) => x.pm[k.id]).map((x) => ({ outfit: x.outfit, item: x.item, pm: x.pm[k.id] })), gear: k.gear, ground: k.ground, helmet_pm: k.helmetPm,
     armor: Object.entries(k.armor || {}).map(([id, item]) => ({ slot: id.split(':')[0], weight: id.split(':')[1], item })), signatures: (SIGNATURES[k.id] || []).map(([signature, slot, base]) => ({ signature, slot, base, ppm: 259000 })) }; };
   return {

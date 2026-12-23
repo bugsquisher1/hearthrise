@@ -12,7 +12,7 @@ import '../../../data/text/late/tower.js';
 import { towerOf, familyRow } from '../../../session/tower-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { equipmentOf, nameOf } from '../../../session/item-sections.js';
-import { HEARTH_CHEST_KEYS, TOWER_KEY_FAMILY, warmthPm } from '../../../data/chests.js';
+import { CINDERS, HEARTH_CHEST_KEYS, TOWER_KEY_FAMILY, warmthPm } from '../../../data/chests.js';
 import { ARMOUR_WEIGHT } from '../../../data/core-model.js';
 import { ITEMS } from '../../../data/items.js';
 import { boostRow, chancePpm, sureBoost, cindersOf, mostPaid, lowerBoost, sharesOf } from '../../../core/chest-odds.js';
@@ -37,6 +37,8 @@ export function pct(ppm) {
 }
 /** A multiplier in permille: 2750 -> "2.75". */
 export const mult = (pm) => dec(Math.round(pm / 10) / 100);
+/** What a chest always holds as [item, count] pairs, the Cinders first (the server's rows come in no order of their own). */
+export const contentsOf = (items) => Object.entries(items).sort(([a], [b]) => (b === CINDERS) - (a === CINDERS));
 /** A chance's metal (its art's, its plate's word): the last word of its key's id. */
 export const metalOf = (k) => METALS.find((m) => k.key.endsWith(m)) || METALS[0];
 /** "3 Bronze Keys", "1 Bronze Key". */

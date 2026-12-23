@@ -15,7 +15,7 @@ import { itemName, itemIconHtml } from '../../widgets/bits.js';
 import { standingOf } from '../../item-standing.js';
 import { metalWord } from '../../tower-stage.js';
 import { signatureShown } from '../tower-chest.js';
-import { pct, mult, metalOf, keysWords, piecesOf } from './chest-model.js';
+import { pct, mult, metalOf, keysWords, piecesOf, contentsOf } from './chest-model.js';
 
 /** An item's icon file, the one the game's own item icon draws (bits.js itemIconHtml). */
 export const icon = (id) => (/src="([^"]+)"/.exec(itemIconHtml({}, id)) || ['', ''])[1];
@@ -42,7 +42,7 @@ export function leftHtml(m) {
       + '<span>' + esc(pct(Math.round(p.share * 1000000))) + '</span></div>').join('') + '</div>'
     + '<p class="ic-note is-dim">' + esc(own ? t('hearthchest.own_' + m.kind, { pct: pct(tw.chest.ownPm * 1000) }) : t('hearthchest.even_' + m.kind)) + '</p>'
     + (rare.join('') ? IK.sec(t('hearthchest.separate')) + '<div class="ic-facts is-rare">' + rare.join('') + '</div>' : '')
-    + IK.sec(t('hearthchest.every')) + '<div class="ic-facts">' + Object.entries(k.inside).map(([id, q]) => factHtml(id, 'always:' + id, '×' + whole(q), shortName(id), null)).join('') + '</div>'
+    + IK.sec(t('hearthchest.every')) + '<div class="ic-facts">' + contentsOf(k.inside).map(([id, q]) => factHtml(id, 'always:' + id, '×' + whole(q), shortName(id), null)).join('') + '</div>'
     + IK.sec(t('hearthchest.total')) + '<div class="ic-costs">'
     + IK.row(t('hearthchest.keys'), k.heldAll ? t('hearthchest.keys_of', { n: whole(n), have: whole(k.heldAll) }) + ' ' + metalWord({ key: metalOf(k), name: k.name }) : t('hearthchest.keys_none'), { tone: k.heldAll ? null : 'loss' })
     + IK.row(t('hearthchest.held'), whole(m.cinders), { tone: m.why && m.why.id === 'short' ? 'loss' : null })

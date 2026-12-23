@@ -17,7 +17,7 @@ import { itemName } from '../../widgets/bits.js';
 import { familyWord } from '../../tower-words.js';
 import { metalWord } from '../../tower-stage.js';
 import { signatureShown } from '../tower-chest.js';
-import { pct, mult } from './chest-model.js';
+import { pct, mult, contentsOf } from './chest-model.js';
 import { sock, icon, signed, gemOf } from './chest-view.js';
 import { signatureKind, warmthWords } from './chest-tips.js';
 
@@ -47,7 +47,7 @@ export function playsOf(r, k) {
 }
 
 /* what always comes, over every chest: the haul less what is a find */
-const always = (r) => { const found = r.opens.flatMap((o) => [o.weapon, o.armor, o.bundle]); return Object.entries(r.haul).filter(([id]) => !found.includes(id)); };
+const always = (r) => { const found = r.opens.flatMap((o) => [o.weapon, o.armor, o.bundle]); return contentsOf(r.haul).filter(([id]) => !found.includes(id)); };
 
 const boostWord = (r, k) => { const used = [...new Set(r.opens.map((o) => o.stokes))].map((n) => (n && k ? boostRow(k, n) : null)); return used.map((b) => (b ? t('hearthchest.times', { x: mult(b.pm) }) : t('hearthchest.none'))).join(', '); };
 

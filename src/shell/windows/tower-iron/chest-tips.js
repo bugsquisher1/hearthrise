@@ -16,7 +16,7 @@ import { levelOf } from '../../../session/character-sections.js';
 import { itemName } from '../../widgets/bits.js';
 import { signatureShown } from '../tower-chest.js';
 import { showTip, showHtml, hideTip } from '../item-tip.js';
-import { pct, mult, spanWords, piecesOf } from './chest-model.js';
+import { pct, mult, spanWords, piecesOf, contentsOf } from './chest-model.js';
 import { wasted } from './chest-view.js';
 
 const line = (label, value) => '<p class="hw-tip-line is-row"><small>' + esc(label) + '</small>' + esc(value) + '</p>';
@@ -36,7 +36,7 @@ function keyCard(m, id) {
     + (own ? line(t(armor ? 'hearthchest.key_match_armor' : 'hearthchest.key_match_weapon'), pct(own * 1000)) : '') + (!armor && k.skillPlus ? line(t('hearthchest.key_bonus'), t('hearthchest.key_bonus_v', { n: k.skillPlus })) : '')
     + k.outfits.map((o) => line(itemName(o.item), pct(o.pm * 1000))).join('')
     + k.signatures.map((s) => { const x = signatureShown(s.signature); return x ? line(x.name, pct(s.ppm)) : ''; }).join('')
-    + '<p class="hw-tip-cmp">' + esc(t('hearthchest.key_contents')) + '</p>' + Object.entries(k.inside).map(([i, q]) => line(itemName(i), '×' + whole(q))).join('')
+    + '<p class="hw-tip-cmp">' + esc(t('hearthchest.key_contents')) + '</p>' + contentsOf(k.inside).map(([i, q]) => line(itemName(i), '×' + whole(q))).join('')
     + line(t('hearthchest.key_from'), t(armor ? 'hearthchest.room' : 'hearthchest.floor', { n: k.from })));
 }
 

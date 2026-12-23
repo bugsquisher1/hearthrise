@@ -66,7 +66,7 @@ const LOOK = (c) => {
   }
   const scrolls = [win, ...win.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.className);
   const go = root.querySelector('[data-hs-act="ic-open"]').getBoundingClientRect();
-  return { out, scrolls, big: root.querySelector('.ic-num > b').textContent, over: !!bar && w.bottom > bar.getBoundingClientRect().top + 1, go: document.elementFromPoint(go.left + go.width / 2, go.top + go.height / 2)?.getAttribute('data-hs-act') || null, tall: Math.round(w.height), screen: w.bottom <= innerHeight && w.top >= 0 };
+  return { out, scrolls, big: root.querySelector('.ic-num > b').textContent, first: root.querySelector('.ic-facts:not(.is-rare) .ic-fact').textContent, over: !!bar && w.bottom > bar.getBoundingClientRect().top + 1, go: document.elementFromPoint(go.left + go.width / 2, go.top + go.height / 2)?.getAttribute('data-hs-act') || null, tall: Math.round(w.height), screen: w.bottom <= innerHeight && w.top >= 0 };
 };
 
 const opened = (rows, haul, spent) => ({ ok: true, cinders_spent: spent, haul, opens: rows.map((r) => Object.assign({ stokes: 1, chance_ppm: 748000, weapon: null, family: null }, r)) });
@@ -83,6 +83,7 @@ async function inView({ fails, open, shot }) {
     await shot(page, 'chest-' + name + '-' + viewport.width);
     const free = viewport.height < 800 && n ? r.scrolls.filter((x) => x !== 'ic-right') : r.scrolls;
     if (r.out.length || free.length || r.over || r.go !== 'ic-open' || !r.screen) fails.push('HC-1 the page' + at + ' reads ' + JSON.stringify(r).slice(0, 900));
+    if (!/Cinders$/.test(r.first)) fails.push('HC-1 In Every Chest' + at + ' starts with ' + r.first + ', not the Cinders');
     if (r.big !== big) fails.push('HC-1 the chance' + at + ' reads ' + r.big + ', not ' + big);
     if (errors.length) fails.push('HC-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
@@ -224,6 +225,7 @@ async function checks(overrides, shots, opts) {
 const D = 'src/shell/windows/tower-iron/';
 const MUTANTS = [
   ['HC-1 a short screen keeps the scene and pushes the cost out of view', 'src/styles/iron-chest.css', '.ic-left > .ic-scene, ', ''],
+  ['HC-1 the contents come in the order the server\'s row happens to have', D + 'chest-model.js', '(b === CINDERS) - (a === CINDERS)', '0'],
   ['HC-2 Open sends the saved default, not the boost on screen', D + 'chest.js', 'CHEST_ID, m.k.key, n, m.boost.n)', 'CHEST_ID, m.k.key, n)'],
   ['HC-2 Open opens one chest whatever the count', D + 'chest.js', "if (action === 'ic-open') { open(ctx, sc, m.n, repaint)", "if (action === 'ic-open') { open(ctx, sc, 1, repaint)"],
   ['HC-3 a boost the Cinders do not cover can be sent', D + 'chest-model.js', 'if (short > 0) return', 'if (false) return'],

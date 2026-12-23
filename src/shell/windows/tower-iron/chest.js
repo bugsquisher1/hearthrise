@@ -22,7 +22,7 @@ import { lazySheet } from '../../lazy-sheet.js';
 import { runIntent } from '../../intent-words.js';
 import { hideTip } from '../item-tip.js';
 import { boostRow } from '../../../core/chest-odds.js';
-import { readOf } from './chest-model.js';
+import { readOf, contentsOf } from './chest-model.js';
 import { leftHtml, rightHtml, footHtml } from './chest-view.js';
 import { playsOf, saysOf, lootHtml, lootFootHtml } from './chest-loot.js';
 import { playChest, hurryChest, clearStage, warmStage } from './chest-stage.js';
@@ -58,7 +58,7 @@ const still = (ctx) => (typeof ctx.reducedMotion === 'function' ? ctx.reducedMot
 function patchPlay(el, root, ctx, sc, m) {
   const r = sc.result, plays = playsOf(r, m.k), i = Math.min(sc.icPlay.i, plays.length - 1), p = plays[i], n = plays.length, last = i + 1 >= n, best = p.finds.find((f) => f.rare) || p.finds[0];
   const again = () => { const now = NOW.get(root); if (now) patchChest(root, now.ctx, now.sc); };
-  playChest(el.querySelector('.ic-stage'), { key: r.icAt + ':' + i, metal: r.metal, keyItem: m.k.item, boost: p.stokes, find: best ? best.id : null, always: Object.keys(m.k.inside), says: saysOf(p, m.k, m.kind), seat: n > 1 ? t('hearthchest.chest_of', { i: i + 1, n }) : '',
+  playChest(el.querySelector('.ic-stage'), { key: r.icAt + ':' + i, metal: r.metal, keyItem: m.k.item, boost: p.stokes, find: best ? best.id : null, always: contentsOf(m.k.inside).map(([id]) => id), says: saysOf(p, m.k, m.kind), seat: n > 1 ? t('hearthchest.chest_of', { i: i + 1, n }) : '',
     onReady: () => { if (sc.icPlay && sc.icPlay.i === i) { sc.icPlay.ready = true; again(); const go = el.querySelector('[data-hs-act="ic-next"]'), a = root.ownerDocument.activeElement; if (go && (!a || a === root.ownerDocument.body || root.contains(a))) go.focus({ preventScroll: true }); } },
     onNext: last ? null : () => { if (sc.icPlay && sc.icPlay.i === i) { sc.icPlay = { i: i + 1, ready: false }; again(); } } });
   const beads = n > 1 ? '<span class="ic-beads" aria-hidden="true">' + plays.map((x, at) => '<i class="' + (at < i ? (x.found ? 'is-hit' : 'is-miss') : at === i ? 'is-now' : '') + '"></i>').join('') + '</span>' : '';

@@ -122,5 +122,5 @@ export const TOWER_TEXT = Object.freeze({
   end_start: 'Start',
   again_off: 'Open the Burning Tower and press Enter on the Climb tab.',
   end_open: 'Open chest',
-  climb_again: 'Climb again',
+  climb_again: 'Climb Again',
 });

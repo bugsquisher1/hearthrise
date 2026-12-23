@@ -247,7 +247,7 @@ export const SETWIN_TEXT = Object.freeze({
   keys_swap: '{name} is now {key}. {other} is now {own}.',
   keys_no: '{key} cannot be used.',
   keys_edit: '{name}: {key}. Change key.',
-  key_prep: 'Hunt Preparation',
+  key_prep: 'Loadouts',
   key_action: 'Configure Action',
   key_services: 'Services',
   key_escape: 'Close Window or Open Settings',

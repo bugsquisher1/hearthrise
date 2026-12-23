@@ -33,19 +33,25 @@
 :root[data-ui="iron"] .hz-lv:empty { display: none; }
 :root[data-ui="iron"] .hz-who > p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .hz-name { font: 700 var(--t-lead)/1.25 var(--f-display); letter-spacing: .02em; color: var(--k-value); }
+:root[data-ui="iron"] .hz-name.is-long { font: 700 var(--t-small)/1.45 var(--f-ui); letter-spacing: -.01em; }
 :root[data-ui="iron"] .hz-role { margin-left: calc(4 * var(--m-ap)); font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .hz-name.is-long + .hz-role { margin-left: calc(2 * var(--m-ap)); letter-spacing: 0; }
 :root[data-ui="iron"] .hz-doing { font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
+/* one line of facts: one with no room left folds under it whole, never cut to "Bez druży…" (the page beside says it too) */
+:root[data-ui="iron"] .hz-row .hz-facts { display: flex; flex-wrap: wrap; gap: 0 calc(6 * var(--m-ap)); height: 1.3em; }
+:root[data-ui="iron"] .hz-facts > :empty { display: none; }
 :root[data-ui="iron"] .hz-facts { font: 500 var(--t-micro)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-count); }
-:root[data-ui="iron"] .hz-facts > span:not(:empty) { margin-right: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-ready.is-ready { color: var(--k-gain); }
 :root[data-ui="iron"] .hz-ready.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] .hz-bars { display: grid; gap: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-bars .xp > i { background: linear-gradient(var(--k-bronze) 0 2px, var(--k-bronze-d) 2px 4px, var(--k-bronze-dd) 4px); }   /* the light words of Stamina stand on dark gold, their gap kept (hunting review H104) */
+:root[data-ui="iron"] .hz-bars .ik-bar > span { word-spacing: .18em; white-space: pre; }
 :root[data-ui="iron"] .hz-acts { position: relative; display: flex; flex-direction: column; width: 104px; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-acts > .hh-tool { padding-inline: var(--m-ap); }
 :root[data-ui="iron"]:not(:lang(en)) .hz-acts { width: 142px; }
 :root[data-ui="iron"]:not(:lang(en)) .hz:not(.is-hunting) .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 136px auto; }
 :root[data-ui="iron"]:not(:lang(en)) .hz-role { letter-spacing: .02em; }
-:root[data-ui="iron"]:not(:lang(en)) .hz-facts > span:not(:empty) { margin-right: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .hz-row .hz-facts { column-gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-tag { position: absolute; right: calc(2 * var(--m-ap)); top: calc(-6 * var(--m-ap)); padding: 1px 6px 2px; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .06em; color: var(--k-void);
   background: var(--k-ember-3); box-shadow: 0 1px 0 var(--k-bronze-dd), 0 2px 0 var(--k-void); }
 :root[data-ui="iron"] .hz-tag:empty { display: none; }
@@ -125,5 +131,4 @@
   :root[data-ui="iron"] .hz.is-hunting .hz-row:not(.is-shut) .hz-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(6 * var(--m-ap)); height: 44px; overflow: hidden; }
   :root[data-ui="iron"] .hz.is-hunting .hz-row:not(.is-shut) .hz-line { flex: 0 0 100%; }
   :root[data-ui="iron"] .hz.is-hunting .hz-facts { flex: none; }
-  :root[data-ui="iron"] .hz.is-hunting .hz-facts > span:not(:empty) { margin-right: 0; }
 }

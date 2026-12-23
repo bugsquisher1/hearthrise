@@ -41,9 +41,13 @@ export function keepStart(ctx, row, open) {
   return setSwitch(heroes, sw, open === true, serverNowOf(ctx.character));
 }
 
-/** May the player's press (Esc, the X, the window's key) shut `id` now? Configure action with a change not saved asks, Save or Discard, and stays. */
+/* the windows that hold changes until they are saved: may each shut on this hero? One whose code loads at its first open says so then. */
+const ASKS = new Map([['configure-action', mayShutSlot]]);
+export const askBeforeShut = (id, may) => { ASKS.set(id, may); };
+
+/** May the player's press (Esc, the X, the window's key) shut `id` now? One with a change not saved asks, Save or Discard, and stays. */
 export function shutAsk(ctx, id) {
-  if (id !== 'configure-action' || !uiIron(ctx.doc) || !ctx.character || mayShutSlot(ctx.character)) return true;
+  if (!ASKS.has(id) || !uiIron(ctx.doc) || !ctx.character || ASKS.get(id)(ctx.character)) return true;
   ctx.refresh(id);
   return false;
 }

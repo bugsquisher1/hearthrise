@@ -230,4 +230,7 @@ export const COACH = {
   iron_start_in: 'Selecione {ground}, depois Iniciar Caçada.',
   iron_start_party: 'Abra Caçadas, escolha {ground} e pressione Iniciar Caçada. Os monstros de lá são mais difíceis, feitos para um grupo de quatro.',
   iron_start_party_in: 'Pressione Iniciar Caçada. Os monstros daqui são mais difíceis, feitos para um grupo de quatro.',
+  iron_loadout_head: 'Salve uma Predefinição',
+  iron_loadout: 'Abra Predefinições (P), depois pressione Nova Predefinição e Salvar Predefinição.',
+  iron_loadout_in: 'Pressione Nova Predefinição, dê um nome e pressione Salvar Predefinição.',
 };

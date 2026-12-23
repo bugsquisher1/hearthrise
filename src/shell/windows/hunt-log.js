@@ -3,7 +3,8 @@
 //
 // Asked as the window opens on a ground, again when a hunt starts or ends, and at most every five minutes while the window is open.
 // The Book, the House's trophies and the Slayer titles' alert read the same answer.
-// No answer (a server without 1647, a refusal, no network) leaves both tabs without these words: nothing is guessed.
+// No answer (a server without 1647, a refusal, no network) leaves both tabs without these words: nothing is guessed, and the next look asks
+// again after RETRY_MS. The Slayer titles' alert asks as the hero comes in, so one lost answer would leave the Book without a kill for five minutes.
 // ════════════════════════════════════════════════════════════════════════
 import { readHuntLog } from '../../session/hunt-records.js';
 import { huntOf } from '../../session/hunt-sections.js';
@@ -14,8 +15,9 @@ import { nameOf } from '../../session/item-sections.js';
 import { t } from '../../render/player-text.js';
 
 const STALE_MS = 5 * 60000;
+export const RETRY_MS = 15000;
 const ANSWERED = new WeakSet();   // the accounts whose first ask came back, with a log or without
-const LOGS = new WeakMap();   // the account -> { key, at, log, tell: what to draw again once the answer on its way is in, or null }
+const LOGS = new WeakMap();   // the account -> { key, at, hold: how long the answer stands, log, tell: what to draw again once the answer on its way is in, or null }
 
 /** { kills: { slot: { monster: n } }, items: Set of item ids }, or null until the server has said. `repaint` runs once a new answer is in, also for a
  *  window that opens while another's ask is still out. */
@@ -23,16 +25,16 @@ export function huntLog(ctx, repaint) {
   const account = ctx.account;
   if (!account) return null;
   const now = huntOf(ctx.character), key = now && !now.ended ? now.sessionId : 'town', was = LOGS.get(account), at = Date.now();
-  if (was && was.key === key && at - was.at < STALE_MS) {
+  if (was && was.key === key && at - was.at < was.hold) {
     if (was.tell && !was.log) was.tell.push(repaint);
     return was.log;
   }
-  const mine = { key, at, log: was ? was.log : null, tell: [repaint] };
+  const mine = { key, at, hold: STALE_MS, log: was ? was.log : null, tell: [repaint] };
   LOGS.set(account, mine);
   const first = !ANSWERED.has(account);
   const told = (log) => {
     const news = !!log && LOGS.get(account) === mine, tell = mine.tell;
-    if (news) mine.log = log;
+    if (news) mine.log = log; else mine.hold = RETRY_MS;
     mine.tell = null; ANSWERED.add(account);
     if (news || first) for (const again of tell) again();
   };

@@ -572,7 +572,7 @@ const MUTANTS = [
   /* Two layers keep Enter on the link: goto.js ownsKey in the shell, and the window manager's pressesControl (a focused button, audit
      2026-11-13). The link is a button, so either alone holds it: the mutant takes both (its fifth element: further [file, from, to]). */
   ['Enter on a link opens Chat (11-08)', 'src/shell/shell.js', 'if ((!ownsKey(e) || handHeld(e.target)) && focus.key(e, () => wm.handleKey(e)))', 'if (focus.key(e, () => wm.handleKey(e)))',
-    [['src/shell/window-manager.js', "  if (tag === 'button' || tag === 'summary') return true;", "  if (tag === 'summary') return true;"]]],
+    [['src/shell/key-map.js', "  if (tag === 'button' || tag === 'summary') return true;", "  if (tag === 'summary') return true;"]]],
   ['Plant in all runs past a refusal (0.2.95)', 'src/shell/windows/farm-body.js', 'if (!r.ok) return n ? { ok: true, n, at, stop: r } : r;', 'if (!r.ok) continue;'],
   /* Tend the field (build plan L09): the server's bill on screen, then ONE press at that bill's gold. */
   ['a failed Farm fetch is never asked again', 'src/shell/body-loader.js', 'asking = false; failed = true;', 'failed = true;'],

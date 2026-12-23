@@ -173,6 +173,9 @@
 :root[data-ui="iron"] .wk-chk:disabled { cursor: default; opacity: .55; }
 :root[data-ui="iron"] .wk-train-note { flex-basis: 100%; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .wk-tip-note { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-meta); }
+:root[data-ui="iron"] .wk-why { flex: 0 1 auto; max-width: 45%; margin-left: auto; font: 500 var(--t-small)/1.3 var(--f-ui); text-align: right; color: var(--k-label); }
+:root[data-ui="iron"] .wk-why[hidden] { display: none; }
+:root[data-ui="iron"] .wk-why:not([hidden]) + .wk-start { margin-left: 0; }
 :root[data-ui="iron"] .wk .wk-start { min-width: calc(60 * var(--m-ap)); margin: 0 0 0 auto; }
 /* the job at work: its facts, the note and Stop, the ask Stop raises */
 :root[data-ui="iron"] .wk-run { display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); }
@@ -232,7 +235,10 @@
 :root[data-ui="iron"] .wk-house > b { font: 700 var(--t-lead)/1.15 var(--f-display); letter-spacing: .04em; color: var(--k-title); white-space: nowrap; }
 :root[data-ui="iron"] .wk-house-f { display: flex; align-items: flex-end; gap: 16px; padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)) var(--m-ap); background: var(--k-void) url('../../assets/ui/iron/work/surface-wood.png') 0 0 / calc(120 * var(--m-ap)) calc(28 * var(--m-ap)) repeat; box-shadow: 0 0 0 1px var(--k-void); }
 :root[data-ui="iron"] .wk-house-p { display: block; width: calc(48 * var(--m-ap)); height: calc(30 * var(--m-ap)); background: center / 100% 100% no-repeat; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
-:root[data-ui="iron"] .wk-tiers-ask { position: sticky; bottom: 0; }
+/* the Upgrade question stands at the window's foot, under the page's scroll, never over a tier row (town review T86) */
+:root[data-ui="iron"] .wk-tiers-ask { grid-row: 4; grid-column: 1; position: relative; z-index: 3; align-self: end; margin-top: calc(2 * var(--m-ap)); background: var(--k-body); }
+:root[data-ui="iron"] .wk-tiers-ask[hidden] { display: none; }
+:root[data-ui="iron"] .wk.is-tier-ask .wk-tiers { grid-row: 1 / 4; }
 :root[data-ui="iron"] .wk-tiers-ask .hw-confirm { margin: 0; }
 /* what the pressed tier takes besides gold: a row a good, its three counts in columns, over its question */
 :root[data-ui="iron"] .wk-goods { width: 100%; border-collapse: collapse; background: var(--k-body); font: 500 var(--t-small)/1.4 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
@@ -288,3 +294,15 @@
    is more below (town review T54: the Gathering row went missing with no sign) */
 :root[data-ui="iron"] .wk-tiers { scrollbar-width: thin; scrollbar-color: var(--k-bronze-d) transparent; padding-bottom: 28px; }
 :root[data-ui="iron"] .wk-tiers::after { content: ''; position: sticky; bottom: -28px; flex: none; height: 28px; margin-top: -28px; background: linear-gradient(transparent, var(--k-body)); pointer-events: none; }
+/* A SQUEEZED BOARD (town review T88: in a hunt or while a hero trains at 1366x768 the window stays above the action bar, and the order was cut in half
+   with Amount out of view): the work surface closes up to one line, its station's name and the goods' use step aside, the art keeps its scale */
+:root[data-ui="iron"] .wk-board { container: wk-board / size; }
+@container wk-board (max-height: 340px) {
+  :root[data-ui="iron"] .wk-conv { flex-wrap: nowrap; align-items: center; gap: calc(4 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-conv :is(.wk-st-name, .wk-out-name) { display: none; }
+  :root[data-ui="iron"] .wk-name { margin-bottom: 0; }
+}
+/* a tier card's price and its Upgrade keep inside the card's column (town review T87) */
+:root[data-ui="iron"] .wk-nw { white-space: nowrap; }
+:root[data-ui="iron"] .wk-tc-state.is-price { color: var(--k-gold); }
+:root[data-ui="iron"] .wk .wk-tc > button.wk-tc-state { max-width: 100%; box-sizing: border-box; }

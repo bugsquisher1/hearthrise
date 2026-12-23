@@ -6674,6 +6674,12 @@ jobs:
         run: |
           node tests/leftovers-iron.mjs
           node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
+      # tests/loadouts-iron.mjs
+      - name: Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/loadouts-iron.mjs
+          node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
       # tests/settings-iron.mjs
       - name: Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
         if: ${{ !cancelled() }}

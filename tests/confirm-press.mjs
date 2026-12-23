@@ -86,6 +86,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/town-iron/frame.js': ['src/shell/windows/farm-body.js', 'src/shell/windows/house.js', 'src/shell/windows/havora/index.js', 'src/shell/windows/havora/works.js'],
   /* the new interface's Party and Clan: one drawing of the question in the foot, held on each window's own scratch */
   'src/shell/windows/social-iron/parts.js': ['src/shell/windows/party.js', 'src/shell/windows/clan.js'],
+  /* the workbench's next tier and the new Shop's purchase over the player's own line ask on their windows' scratches (work.js benchAsk, shop.js ask) */
+  'src/shell/windows/work-bench.js': 'src/shell/windows/work.js', 'src/shell/windows/shop-iron.js': 'src/shell/windows/shop.js',
   /* the new interface's Burning Tower: Leave Climb asks on the window's own scratch */
   'src/shell/windows/tower-iron/parts.js': 'src/shell/windows/tower.js',
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
@@ -893,7 +895,7 @@ async function checks(overrides, shots, opts = {}) {
 
 const MUTANTS = [
   ['CP-GO Hunt again goes unasked', 'src/shell/windows/hunt-summary.js', "else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(", "else if (how === 'enter') runIntent("],
-  ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", '  return null;'],
+  ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", '  return null;'],
   ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', 'if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) {', 'if (false) {'],
   ['CP-GO the plan and Enter share one ask', 'src/shell/go-ask.js', "return ask ? { key: ask.key + ':plan',", 'return ask ? { key: ask.key,'],
   ['CP-AWAY Start again goes unasked', 'src/shell/widgets/alerts.js', 'if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) {', 'if (false) {'],

@@ -52,7 +52,7 @@ export const DEPTH = Object.freeze({
   damage_healing_sub: 'W porównaniu z pełną siłą',
   minus: '−{pct}%',
   risk_high: 'Wysokie',
-  risk_none: 'Bez ryzyka śmierci',
+  risk_none: 'Brak',
   pen_head: 'Kara za śmierć',
   pen_sub: 'Każdy bohater, który zginie na Śmiałym',
   up_to: 'Do {n}',

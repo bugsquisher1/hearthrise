@@ -2,7 +2,7 @@
 // src/shell/windows/hunt-compare.js — BEFORE THE PARTY SWITCHES GROUND (?ui=iron; the owner's final prototype, 2026-12-22): the hunt under way beside
 // the ground picked, over the map. The page's Switch Hunting Ground (or Restart) opens it; its own press sends what that press always sent (hunts.js).
 //
-//   heldBack(sc, el, hunt)      hunts.js's question before it sends a move: true when this press only opened or closed the comparison
+//   heldBack(sc, el, hunt, risk, ev)   hunts.js's question before it sends a move: true when this press only opened the comparison
 //   patchCompare(root, ctx, sc, v)   after every patch of the page; it goes when the move does. `v`: hunts-depth.js patchDepth's
 //
 // Each rate is measured: this hunt's from its Analyzer, the other ground's this hero's best recorded there, never an estimate.
@@ -19,23 +19,25 @@ import { partyOutOf } from '../../session/party-home.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { shownBand } from '../hunt-list.js';
 import { moveOf } from '../party-move.js';
+import { askUp } from '../armed-ask.js';
+import { HOME_ASK } from '../go-ask.js';
 import { startOf } from '../depth-math.js';
 import { stanceName } from './company-pane.js';
 import { staminaWords } from './hunt-strip.js';
 import { featuredSprite, ofDepths, depthFacts, modeBest } from './depth-bits.js';
 
-/** `sc.versus`: the ground and Risk the comparison stands for, or null. A second press outside it closes it. */
-export function heldBack(sc, el, hunt, risk) {
-  const key = hunt + ':' + risk, sure = !!el.closest('.hc') || !!sc.asked;   // an ask already on the foot's press is answered there
-  if (sure) { sc.versus = null; return false; }
-  sc.versus = sc.versus === key ? null : key;
-  return true;
+/** `sc.versus`: the ground and Risk the comparison stands for, or null. With it open its own press goes, and the foot's, which reads the same; the
+    foot's words do not change with it, so the rest of a double-click and a held key (press-ack.js reads those by the words) are told apart here. */
+export function heldBack(sc, el, hunt, risk, ev) {
+  const key = hunt + ':' + risk;
+  if (sc.versus !== key) { sc.versus = key; return true; }
+  return !el.closest('.hc') && !(ev && ev.detail === 1);
 }
 
 const side = (k) => '<div class="hc-side"><span>' + esc(t(k)) + '</span><span class="hi-well"><canvas aria-hidden="true"></canvas></span><b></b><small></small></div>';
 const html = () => '<section class="hc ik-panel" role="group" aria-label="' + esc(t('depth.compare_hunts')) + '"><div class="hc-top">' + side('hunts.current') + '<i class="hc-arrow" aria-hidden="true"></i>' + side('depth.new_hunt') + '</div>'
   + '<div class="hc-table" role="table"></div>' + IK.sec(t('depth.what_happens'), { attrs: { role: 'heading', 'aria-level': 4 } }) + '<dl class="hc-facts"></dl>'
-  + '<div class="hc-do">' + IK.btn('', { act: 'enter', cls: 'hc-go' }) + IK.btn(t('depth.keep_hunt'), { act: 'depth-stay' }) + '</div></section>';
+  + '<div class="hc-do"><p class="hc-ask"></p>' + IK.btn('', { act: 'enter', cls: 'hc-go' }) + IK.btn(t('depth.keep_hunt'), { act: 'depth-stay' }) + '</div></section>';
 
 function paint(el, sprite) {
   const c = el.querySelector('canvas');
@@ -53,7 +55,9 @@ export function patchCompare(root, ctx, sc, v) {
   const open = !!move && !move.off && !!on && sc.versus === hunt + ':' + risk;
   if (!open) sc.versus = null;
   cls(root, 'is-versus', open);
-  attr(root.querySelector('.hw-hd-foot .hw-hunt-enter'), 'aria-expanded', move && !move.off && on ? String(open) : null);
+  const foot = root.querySelector('.hw-hd-foot .hw-hunt-enter'), asked = open && askUp(sc) && sc.asked.key !== HOME_ASK;   // Return to Town asks on its own press
+  attr(foot, 'aria-expanded', move && !move.off && on ? String(open) : null);
+  cls(root, 'is-asked', asked);
   if (!open) { if (el) el.remove(); return; }
   if (!el) { el = element(ctx.doc, html()); map.append(el); }
   const again = () => ctx.refresh('hunts'), sides = el.querySelectorAll('.hc-side'), band = (h) => { const b = shownBand(h); return b ? t('hunts.band_short', { lo: b[0], hi: b[1] }) : ''; };
@@ -86,7 +90,9 @@ export function patchCompare(root, ctx, sc, v) {
     ...(move.same ? [] : [['depth.progress', t('depth.next_from', { ground: huntName(on.hunt), at: depth(startOf(on.hunt, on.step)) })]])];
   rows(el.querySelector('.hc-facts'), facts, { key: (x) => x[0], build: (x) => element(ctx.doc, '<div class="ik-row"><dt>' + esc(t(x[0])) + '</dt><dd></dd></div>'), patch: (row, x) => text(row.lastElementChild, x[1]) });
   const go = el.querySelector('.hc-go');
-  text(go, move.same ? move.words : t('hunts.move_party'));
+  /* what the comparison does not say (a friend to warn, a seat away, a bag nearly full) is asked here, where the press was */
+  text(el.querySelector('.hc-ask'), asked ? sc.msg : '');
+  text(go, foot.textContent);
   attr(go, 'data-hunt', hunt);
   prop(go, 'disabled', !!sc.pending || !!root.querySelector('.hw-hd-foot .hw-hunt-enter').disabled);
 }

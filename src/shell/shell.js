@@ -351,7 +351,7 @@ export function mountShell(root, o) {
     const iron = uiIron(doc), wins = Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'));
     const box = (w) => { const r = w.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, z: Number(w.style.zIndex) || 0 }; };   // a centred window is placed by a transform
     const modals = iron ? wins.filter((w) => w.classList.contains('is-modal')).map(box) : [];
-    for (const w of wins) if (!w.classList.contains('is-modal')) w.classList.toggle('is-plate-under', modals.length > 0 && plateUnder(box(w), modals));
+    for (const w of wins) w.classList.toggle('is-plate-under', modals.length > 0 && plateUnder(box(w), modals));
   }
   function capDock() {
     platesUnder(); slideBar(doc, worldHud, DOCK_GAP);

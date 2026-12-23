@@ -24,7 +24,7 @@
 // ci-step: in-page-22 | Training under the new interface - the press in view, the limits sent as shown, items ask first
 // ci-run: node tests/training-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/training-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/training-iron.js src/shell/windows/training-iron/plan.js src/shell/windows/training-iron/results.js src/shell/windows/training-iron/items.js src/shell/windows/training.js src/styles/iron-training.css
+// mutant-anchors: src/shell/windows/training-iron.js src/shell/windows/training-iron/plan.js src/shell/windows/training-iron/results.js src/shell/windows/training-iron/items.js src/shell/windows/training.js src/styles/iron-training.css src/styles/iron-hud.css
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { clone, wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
@@ -186,6 +186,8 @@ async function checks(overrides, shots, opts) {
       else {
         const c = await cells(page), facts = await said(page, '.tr-facts'), off = await page.$$eval(W + '.tr-stops :is(.tr-drop, .tr-fixed)', (a) => a.map((b) => b.textContent + (b.matches('button') ? ' (a press)' : '')));
         if (!/^8h 3[56]m$/.test(c['Time Left'] || '') || off.join() !== '12h,None,100,000 gp' || !/Time Trained 3h 24m Gold Spent 10,800 gp$/.test(facts || '') || await page.$(W + '[data-hs-act="train-start"]')) fails.push('TI-4 a running session reads ' + JSON.stringify({ c, facts, off }));
+        const panel = await page.evaluate(() => { const a = document.querySelector('.hi-analyzer'), seen = (q) => [...a.querySelectorAll(q)].some((e) => e.getClientRects().length > 0); return !a ? 'no Analyzer' : a.classList.contains('is-training') + ',' + seen('.ha-train') + ',' + seen('.ha-tabs'); });
+        if (panel !== 'true,true,false') fails.push('TI-4 the Analyzer of a training session (is one, its rows, a fight\'s tabs) reads ' + panel);
         await act(page, 'train-stop');
         await page.waitForTimeout(500);
         if (sent(s, 'hr_hunt_leave').length !== 1) fails.push('TI-4 Stop sent ' + sent(s, 'hr_hunt_leave').length + ' leaves');
@@ -280,6 +282,7 @@ const MUTANTS = [
   ['TI-2 the forecast forgets the longest session', 'src/shell/windows/training-iron/plan.js', 'maxHours: tr.maxHours };', 'maxHours: null };'],
   ['TI-3 Start sends no limits', 'src/shell/windows/training.js', "iron ? IRON.body.stopToSend(cs, tr, sc) : null", 'null'],
   ['TI-3 the figures ignore what is picked', 'src/shell/windows/training-iron/plan.js', 'const whole = from(p.stop)', 'const whole = from(NONE)'],
+  ['TI-4 the Analyzer keeps a fight\'s tabs', 'src/styles/iron-hud.css', '.hi-analyzer.is-training .ha-tabs { display: none; }', '.hi-analyzer.is-training .ha-tabs { opacity: 1; }'],
   ['TI-4 a running session is counted as if it began now', 'src/shell/windows/training-iron/plan.js', 'base.goneMs = Math.max(0, saved - run.since);', 'base.goneMs = 0;'],
   ['TI-5 the size picked is not the one bought', 'src/shell/windows/training-iron/items.js', "off: sc.pending || !!why, attrs: { 'data-item': o.item } })", "off: sc.pending || !!why, attrs: { 'data-item': offers[0].item } })"],
   ['TI-6 Start is on in a party', 'src/shell/windows/training-iron.js', "off: sc.pending || !!why, attrs: { 'data-off-why': why || null }", "off: false, attrs: { 'data-off-why': why || null }"],

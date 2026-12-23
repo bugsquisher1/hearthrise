@@ -230,4 +230,7 @@ export const COACH = {
   iron_start_in: 'Wybierz łowisko {ground} i kliknij Rozpocznij polowanie.',
   iron_start_party: 'Otwórz Polowania, wybierz łowisko {ground} i kliknij Rozpocznij polowanie. Potwory są tam silniejsze, w sam raz dla czteroosobowej drużyny.',
   iron_start_party_in: 'Kliknij Rozpocznij polowanie. Potwory są tu silniejsze, w sam raz dla czteroosobowej drużyny.',
+  iron_loadout_head: 'Zapisz zestaw',
+  iron_loadout: 'Otwórz Zestawy (P), potem kliknij Nowy zestaw i Zapisz zestaw.',
+  iron_loadout_in: 'Kliknij Nowy zestaw, nazwij go i kliknij Zapisz zestaw.',
 };

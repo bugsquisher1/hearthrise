@@ -640,7 +640,8 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Press Setup on the Action Bar, then New Setup, then Save.',
     'hunt_prep', { kind: 'setup_saved' }, { when: [IN_TOWN, { kind: 'bar_saved' }, { kind: 'been', hunt: THICKET }],
       inWindow: 'Press New setup, name it, then Save.',
-      hooks: ['[data-hs-act="setups"]', '[data-hs-win="hunt-prep"] [data-coach-hook="setup-save"]'] }),
+      /* ?ui=iron: the bar's door to Loadouts stands under Combat Rules, then under the loadout's name (its words: key-words.js) */
+      hooks: ['.hi-key[data-x="hb.controls"]', '.hi-pop.is-preset > .hi-pop-go', '[data-hs-act="setups"]', '[data-hs-win="hunt-prep"] [data-coach-hook="setup-save"]'] }),
   /* ── F. Day one: each waits for the chain, then starts on its own fact ── */
   step('harvest_juice', 'Turnips Ready',
     'Harvest the turnips on the Farm, then press them into juice in Work.',

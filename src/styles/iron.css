@@ -613,49 +613,6 @@
 /* ══ IRON · hud — lane 1: the HUD (labelled menu, place banner, party rows, action bar). Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · hunts-party — lane 2: Hunts map, Hunt Prep, Party. Only this lane writes between this line and the next IRON mark. ══ */
-/* Hunt prep: the iron materials put on today's controls, inside this window only. */
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] {
-  --hp-groove: inset 0 var(--m-ap) 0 var(--m-void), inset 0 calc(2 * var(--m-ap)) 0 var(--m-iron-1);
-}
-/* section heads: small caps in bronze over an engraved groove (MATERIALS.md: .mt-section), never Cinzel in gold */
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hw-hd-h, .hw-ledger-head.is-on, .hf-h) {
-  font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; text-transform: none; color: var(--m-bronze-3);
-}
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hw-hd-h, .hw-ledger-head.is-on)::after {
-  height: calc(2 * var(--m-ap)); background: url('../../assets/ui/iron/rule.png') 0 0 / calc(4 * var(--m-ap)) calc(2 * var(--m-ap)) repeat-x; opacity: 1;
-}
-/* the one primary: the gold plate of the materials (.m-btn.primary) */
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hw-primary, .hh-tool.is-primary) {
-  min-height: 0; border-width: calc(4 * var(--m-ap)); border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch;
-  padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); color: var(--m-void); filter: none;
-  font: 700 var(--t-lead)/1 var(--f-ui); letter-spacing: .01em; text-transform: none;
-}
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hw-primary, .hh-tool.is-primary):hover:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); filter: none; }
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hw-primary, .hh-tool.is-primary):active:not(:disabled) { border-image-source: url('../../assets/ui/iron/btn-primary-down.png'); color: var(--m-ink); }
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hw-primary, .hh-tool.is-primary):disabled {
-  border-image: url('../../assets/ui/iron/btn-primary-off.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: none; color: var(--m-stone-3);
-}
-/* a choice in a group (Risk, Fighting Style): cut into one iron well, the picked one raised and underlined in bronze */
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] .hh-segs {
-  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/iron-well.png') 4 fill / calc(3 * var(--m-ap)) stretch; background: none; box-shadow: none; gap: 0;
-}
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] .hh-seg {
-  color: var(--m-stone-4); font: 700 var(--t-small)/1.15 var(--f-ui); border-bottom: calc(2 * var(--m-ap)) solid transparent; background: none;
-}
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] .hh-seg[aria-pressed="true"] { color: var(--m-bone-1); background: var(--m-raised); border-bottom-color: var(--m-bronze-2); }
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] .hh-seg:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-hover); }
-/* notes are meta, never a paragraph in bright ink */
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hs-note, .hh-empty) { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] .hh-intent-msg { font: 600 var(--t-small)/1.35 var(--f-ui); color: var(--m-bone-0); }
-/* tabs: words on the band, the picked one bone with a bronze underline (the prototype's r-tabs) */
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hw-tabs, .hpi-tabs) { display: flex; gap: calc(8 * var(--m-ap)); border: 0; box-shadow: var(--hp-groove); box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-iron-1); margin-bottom: calc(5 * var(--m-ap)); }
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hw-tab, .hpi-tab) {
-  border: 0; border-bottom: calc(2 * var(--m-ap)) solid transparent; background: none; padding: calc(2 * var(--m-ap)) 0 calc(3 * var(--m-ap));
-  font: 700 var(--t-body)/1.1 var(--f-ui); letter-spacing: .01em; text-transform: none; color: var(--m-stone-4); cursor: pointer;
-}
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hw-tab, .hpi-tab)[aria-selected="true"] { color: var(--m-bone-1); border-bottom-color: var(--m-bronze-2); }
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] :is(.hw-tab, .hpi-tab):hover { color: var(--m-bone-1); }
-
 /* ── THE HUNTS WINDOW'S PIECES OTHER WINDOWS WEAR TOO (the Tower, a boss room, a creature's facts, the Book, the Weighhouse). The Hunts window's own
    look is src/styles/hunts-iron.css, loaded with it (hunts-iron.js). ── */
 :root[data-ui="iron"] .hw-hd-page { padding: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)) calc(6 * var(--m-ap)); }
@@ -674,41 +631,6 @@
 :root[data-ui="iron"] .hw-after-wear-name { font: 500 var(--t-body)/1.3 var(--f-ui); color: var(--m-bone-0); }
 :root[data-ui="iron"] .hw-after-wear .hh-seg { min-height: 0; padding: calc(1 * var(--m-ap)) calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-after-note { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
-
-/* ── HUNT PREP (size M): three tabs over the one builder (hunt-prep.js IRON_TABS), the Action Bar first ── */
-:root[data-ui="iron"] .hpb[data-iron-tab] { grid-template-columns: minmax(0, 1fr); }
-:root[data-ui="iron"] .hpb[data-iron-tab] > .hpi-tabs { grid-column: 1 / -1; }
-:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-right { padding-left: 0; box-shadow: none; }
-:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-left { position: static; padding-right: 0; }
-:root[data-ui="iron"] .hpb[data-iron-tab]:not([data-iron-tab="setups"]) .hpb-left,
-:root[data-ui="iron"] .hpb[data-iron-tab="setups"] .hpb-right,
-:root[data-ui="iron"] .hpb[data-iron-tab="bar"] :is(.hpb-plays-box, .hpb-edit > .hpb-three, .hpb-more),
-:root[data-ui="iron"] .hpb[data-iron-tab="tactics"] :is(.hpb-barhead, .hpb-gridwrap, .hpb-carry, .hpb-under) { display: none; }
-/* Tactics opens the fold that holds the gold reserve and the roles: on its own tab nothing needs hiding behind Details */
-:root[data-ui="iron"] .hpb[data-iron-tab="tactics"] .hpb-more > summary { display: none; }
-:root[data-ui="iron"] .hpb[data-iron-tab="tactics"] .hpb-more > .hs-more-in { display: block; }
-/* the bar: ten sockets a row at 1366 in an M window (800 px), cut into one list well */
-:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-gridwrap { width: auto; border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-grid { padding: calc(2 * var(--m-ap)); grid-template-columns: repeat(10, 64px); gap: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hpb[data-iron-tab] :is(.hpb-grid .hb-slot) { width: 100%; height: auto; aspect-ratio: 1; }
-:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-barhead h3 { visibility: hidden; }
-:root[data-ui="iron"] .hpb[data-iron-tab] .hpb-gridwrap { width: max-content; }
-:root[data-ui="iron"] .hpi-tabs { align-items: baseline; }
-:root[data-ui="iron"] .hpi-setup { margin-left: auto; font: 700 var(--t-body)/1 var(--f-ui); color: var(--m-bone-1); white-space: nowrap; }
-:root[data-ui="iron"] .hpi-setup small { font: 500 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hpb-barhead small { font: 500 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hpb .hpb-three > div > p, :root[data-ui="iron"] :is(.hpb-plays p, .hpb-roles p) { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hpb-set { border-left: 0; }
-:root[data-ui="iron"] .hpb-set:hover { background: var(--m-hover); }
-:root[data-ui="iron"] .hpb-set.is-picked { background: var(--m-raised); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-bronze-2); }
-:root[data-ui="iron"] .hpb-set .hw-line-name b { font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--m-bone-0); }
-:root[data-ui="iron"] .hpb-set.is-picked .hw-line-name b { color: var(--m-bone-1); }
-:root[data-ui="iron"] .hpb-set .hw-line-name small { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
-:root[data-ui="iron"] .hpb-sets { border: calc(6 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/list-well.png') 6 fill / calc(6 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .hpb-foot { background: var(--m-void); box-shadow: inset 0 calc(2 * var(--m-ap)) 0 var(--m-iron-1); border-top: 0; }
-:root[data-ui="iron"] .hpb-ready b { font: 700 var(--t-small)/1.3 var(--f-ui); }
-:root[data-ui="iron"] .hpb-ready.is-ready b { color: var(--m-leaf-5); }
-:root[data-ui="iron"] .hpb-ready:not(.is-ready) b { color: var(--m-torch-0); }
 
 /* ══ IRON · report-return — lane 3: Hunt Report, Hunt Summary, Return. Only this lane writes between this line and the next IRON mark. ══ */
 
@@ -877,6 +799,8 @@
 /* CONFIGURE ACTION (play-test 2026-12-21 P2-18): no copy of the pick above the column heads; the pick's row is marked in the list and the
    detail beside it names it, so the heads stand at the top */
 :root[data-ui="iron"] .ca-pinned.is-on { display: none; }
+/* an empty slot has its list alone: no line telling the player to choose (the owner's brief, CLAUDE.md §11) */
+:root[data-ui="iron"] .ca.is-unpicked .ca-sentence { display: none; }
 :root[data-ui="iron"] .ca-pinned.is-on + .ca-runs .ca-head { top: 0; }
 
 /* THE TOWN'S SHOP, FARM, HOUSE AND HAVORA (fix lane town, critic 2026-12-21 P1-5 / P2-5): on the S and M size classes, drawn like Work and the

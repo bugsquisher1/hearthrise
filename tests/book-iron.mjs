@@ -8,20 +8,22 @@
 //   ... --shots DIR                          the Book at each size, for the visual gate
 //
 //   BK-1  at 1366x768 and 1920x1080 every page of every section draws with no error, its name and something under it, and the left page of
-//         every creature fits with nothing to scroll
+//         every creature and every ground fits with nothing to scroll (a ground's ends on its framed View in Hunts)
 //   BK-2  kills, ranks and "Undiscovered" are this hero's own from the server: another hero's count is never shown, a hero with no kills has
 //         none discovered, and with no answer from the server nothing is called undiscovered or not yet found
-//   BK-3  the search finds an item, and its page lists exactly the creatures whose drops hold it, each with its chance
-//   BK-4  five bookmarks; a sixth asks which one it replaces and takes that one's place, and the Book keeps them when it is closed
+//   BK-3  the search finds an item, and its page lists exactly the creatures whose drops hold it, each with its chance; a drop's name opens that page as its picture does
+//   BK-4  five bookmarks; a sixth asks which one it replaces, with no tip over the question and Escape as its Cancel, and takes that one's
+//         place; the Book keeps them when it is closed
 //   BK-5  View in Hunts opens the Hunts window on that ground, and a creature's name in Hunts opens the Book on that creature
 //   BK-6  Back returns to the page before; a chapter this hero has not found is locked and its text is not on the page
 //   BK-7  the switch off: the live Book, and the new stylesheet never asked for
-//   BK-8  every creature has a field note, a kind of ground and four rising ranks; every slot a piece is worn in has a name
+//   BK-8  every creature has a field note, a kind of ground and four rising ranks; every slot a piece is worn in has a name;
+//         every Glossary entry is in the new UI's words, its numbers the game's, and no item is described with a word the game has dropped
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The Book under the new interface - every page draws, real kills only, drops by item, bookmarks, View in Hunts
 // ci-run: node tests/book-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/book-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/book-iron/book.js src/shell/windows/book-iron/model.js src/shell/windows/book-iron/page-creature.js src/shell/windows/book-iron/page-item.js src/shell/windows/book-iron/page-reading.js src/shell/windows/book-iron/bits.js src/shell/windows/wiki.js src/shell/goto.js src/data/mastery.js src/session/residue.js
+// mutant-anchors: src/shell/windows/book-iron/book.js src/shell/windows/book-iron/model.js src/shell/windows/book-iron/page-creature.js src/shell/windows/book-iron/page-item.js src/shell/windows/book-iron/page-ground.js src/data/text/book.js src/shell/windows/book-iron/page-reading.js src/shell/windows/book-iron/bits.js src/shell/windows/wiki.js src/shell/goto.js src/data/mastery.js src/session/residue.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -51,10 +53,12 @@ const go = (page, sec, id) => page.evaluate(([w, s, i]) => {
 }, [W, sec, id]);
 const left = (page) => page.evaluate((w) => document.querySelector(w + '.bk-leaf').innerText.replace(/\s+/g, ' '), W);
 const press = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); if (e) e.click(); return !!e; }, W + sel);
+/* the hover card on show, or nothing */
+const TIP = () => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.textContent : ''; };
 const words = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.innerText.replace(/\s+/g, ' ').trim()), W + sel);
 const PAGE = (w) => {
   const [L, R] = document.querySelectorAll(w + '.bk-leaf');
-  return { name: (L.querySelector('.bk-title') || L).textContent.trim(), under: L.children.length, over: L.scrollHeight - L.clientHeight, text: L.textContent.length + R.textContent.length, raw: ((L.textContent + R.textContent).match(/undefined|NaN|\[object|\bbook\.[a-z_]+|\{[a-z]+\}/) || [''])[0] };
+  return { name: (L.querySelector('.bk-title') || L).textContent.trim(), under: L.children.length, over: L.scrollHeight - L.clientHeight, tool: parseFloat(getComputedStyle(L.querySelector('.bk-open') || L).borderTopWidth), bare: R.querySelectorAll('.bk-shelf .bk-plate').length, text: L.textContent.length + R.textContent.length, raw: ((L.textContent + R.textContent).match(/undefined|NaN|\[object|\bbook\.[a-z_]+|\{[a-z]+\}/) || [''])[0] };
 };
 
 /* the rules no page is needed for, over the src at `base` */
@@ -72,11 +76,16 @@ async function pure(base = ROOT) {
   }
   for (const g of lib.grounds.keys()) if (!BOOK_HABITAT[g]) bad('no habitat drawn for', g);
   for (const it of lib.items.values()) if (it.slot && !hasText('book.slot_' + it.slot)) bad('no name for the slot', it.slot);
+  const { LISTS, wordOf, tipOf } = await imp('src/shell/windows/book-iron/model.js'), { RISKS } = await imp('src/data/danger.js'), { ITEM_DESC } = await imp('src/data/item-descriptions.js');
+  const old = /hunting block|slot order|monster|\bjobs?\b|\btally\b|inner flame|\{/i;
+  for (const id of LISTS.glossary()) if (!hasText('book.tip_' + id) || old.test(wordOf(id) + ' ' + tipOf(id))) bad('the Glossary\'s old words, ' + id + ':', [wordOf(id), tipOf(id)]);
+  for (const n of [RISKS.careful.fallPm, RISKS.steady.fallPm, RISKS.bold.lastPm]) if (!tipOf('risk').includes(' ' + n / 10 + '%')) bad('Risk does not say when each retreats:', tipOf('risk'));
+  for (const [id, line] of Object.entries(ITEM_DESC)) if (/inner flame/i.test(line)) bad('a dropped word describes ' + id + ':', line);
   return fails;
 }
 
 async function checks(overrides, shots, opts) {
-  const { library, LISTS } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
+  const { library, LISTS, isRareBand } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, log = LOG) => {
       const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: account });
@@ -94,6 +103,8 @@ async function checks(overrides, shots, opts) {
         const r = await page.evaluate(PAGE, W);
         if (!r.name || r.under < 2 || r.text < 40 || r.raw) fails.push('BK-1 the page ' + sec + '/' + id + ' at ' + viewport.width + ' ' + JSON.stringify(r));
         if (sec === 'bestiary' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
+        if (sec === 'grounds' && (r.over > 1 || !(r.tool > 1))) fails.push('BK-1 View in Hunts on ' + id + ' at ' + viewport.width + ' is cut or has no frame: ' + JSON.stringify(r));
+        if (sec === 'bestiary' && r.bare && lib.creatures.get(id).drops.filter((d) => lib.items.get(d.id).slot && !isRareBand(d.band)).length < 4) fails.push('BK-1 ' + id + ' at ' + viewport.width + ' shows ' + r.bare + ' pieces with no name');
         if (['cistern_spider', 'muster_barrows', 'helmet'].includes(id)) { await page.waitForTimeout(500); await shot(page, 'book-iron-' + viewport.width + '-' + id); }
       }
       await done('BK-1', it);
@@ -129,12 +140,27 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'book-iron-item-' + id);
         if (got.map((g) => g[0]).sort().join() !== real.join() || got.length !== want.length || got.some((g) => !/\d/.test(g[1]))) fails.push('BK-3 ' + item.name + ' is dropped by ' + JSON.stringify(got) + ', the game says ' + real.join());
       }
+      if (it.ok && runs('BK-3')) {
+        await go(page, 'bestiary', 'gray_wolf');
+        await press(page, '.bk-loot .bk-link[data-pick="bones"]');
+        const at = (await words(page, '.bk-leaf .bk-title'))[0];
+        if (String(at).toLowerCase() !== lib.items.get('bones').name.toLowerCase()) fails.push('BK-3 the name Bones on a creature opened ' + at);
+      }
       if (it.ok) await page.fill(W + '.bk-top input', '');
       if (it.ok && runs('BK-4')) {
         const ids = ['rat', 'gray_wolf', 'drain_rat', 'cistern_spider', 'rat_king'], ribbons = () => page.evaluate((w) => [...document.querySelectorAll(w + '.bk-ribbon')].map((e) => e.getAttribute('data-pick')), W);
-        for (const id of [...ids, 'grayjaw']) { await go(page, 'bestiary', id); await press(page, '.bk-mark'); }
-        const five = await ribbons(), asks = (await words(page, '.bk-swap-row')).length;
+        for (const id of ids) { await go(page, 'bestiary', id); await press(page, '.bk-mark'); }
+        await go(page, 'bestiary', 'grayjaw');
+        await page.click(W + '.bk-mark');
+        await page.waitForTimeout(400);
+        const five = await ribbons(), asks = (await words(page, '.bk-swap-row')).length, tip = await page.evaluate(TIP);
         await shot(page, 'book-iron-bookmarks');
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+        const after = await page.evaluate((w) => [!!document.querySelector(w + '.bk'), !!document.querySelector(w + '.bk-swap')].join(), W);
+        if (tip || after !== 'true,false') fails.push('BK-4 the question, its tip and Escape: ' + JSON.stringify([tip, after]));
+        await page.mouse.move(5, 300);
+        await press(page, '.bk-mark');
         await press(page, '.bk-swap-row[data-pick="drain_rat"]');
         const swapped = await ribbons(), box = (await words(page, '.bk-swap')).length;
         if (five.join() !== ids.join() || asks !== 5) fails.push('BK-4 a sixth bookmark did not ask: ' + JSON.stringify([five, asks]));
@@ -204,6 +230,10 @@ const MUTANTS = [
   ['BK-3 an item lists its best creature alone', 'src/shell/windows/book-iron/page-item.js', 'const from = [...sources.get(o.id)]', 'const from = sources.get(o.id).slice(0, 1)'],
   ['BK-4 a sixth bookmark drops the oldest without asking', 'src/shell/windows/book-iron/book.js', 'sc.full = sc.full ? null : id;', 'keepMarks(cs, [...had.slice(1), id]);'],
   ['BK-4 the bookmark chosen is not the one replaced', 'src/shell/windows/book-iron/book.js', '(id === was ? now : id)', '(id === marksOf(ctx.character)[0] ? now : id)'],
+  ['BK-1 a ground\'s page keeps its whole map and cuts its last line', 'src/shell/windows/book-iron/page-ground.js', 'less = map && over > 0 ?', 'less = map && over > 999 ?'],
+  ['BK-3 a drop\'s name is only words', 'src/shell/windows/book-iron/bits.js', 'library().sources.has(id) ? link(', 'false ? link('],
+  ['BK-4 Escape at the question closes the Book', 'src/shell/windows/book-iron/book.js', "e.key === 'Escape' ? el", "e.key === 'Esc' ? el"],
+  ['BK-4 the bookmark\'s tip lies over the question', 'src/shell/windows/book-iron/page-creature.js', 'if (!o.full) hover(b,', 'hover(b,'],
   ['BK-5 a creature\'s name in Hunts opens the page last read', 'src/shell/windows/book-iron/book.js', 'tab || (find ? sc.sec : null)', 'tab'],
   ['BK-5 View in Hunts opens one ground for all', 'src/shell/windows/book-iron/bits.js', 'gotoKey(targetOf({ kind: \'hunt\', hunt }))', 'gotoKey(targetOf({ kind: \'hunt\', hunt: \'mill_cellar\' }))'],
   ['BK-6 Back forgets the page before', 'src/shell/windows/book-iron/book.js', 'if (!o.back) sc.past.push([from, was]);', 'if (!o.back) sc.past = [[\'bestiary\', \'gray_wolf\']];'],
@@ -212,6 +242,7 @@ const MUTANTS = [
   ['BK-6 a locked chapter doesn\'t say so', 'src/shell/windows/book-iron/page-reading.js', "p.open ? '' : t('book.locked')", "''"],
   ['BK-7 the new Book opens for everyone', 'src/shell/windows/wiki.js', 'iron = uiIron(ctx.doc), mine = iron ? IRON : door;\n  if (!host) return;', 'iron = true, mine = IRON;\n  if (!host) return;'],
   ['pure: BK-8 a boss asks for as many kills as any other', 'src/data/mastery.js', 'const BOSS_SHARE = 0.1;', 'const BOSS_SHARE = 1;'],
+  ['pure: BK-8 the Glossary keeps an old word', 'src/data/text/book.js', "word_slot_order: 'Action Order'", "word_slot_order: 'Slot order'"],
   ['pure: BK-8 a rank is not the kill ladder\'s', 'src/data/mastery.js', '[\'stalker\', 5000]', '[\'stalker\', 6000]'],
 ];
 

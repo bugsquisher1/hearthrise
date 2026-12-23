@@ -288,7 +288,7 @@ const MUTANTS = [
   ['a refusal keeps the password', 'src/shell/windows/account.js', "if (r.code !== 'network') { attr(root, 'data-idem', null); prop(pass, 'value', ''); }", "if (r.code !== 'network') { attr(root, 'data-idem', null); }"],
   ['a refused key is sent again', 'src/shell/windows/account.js', "if (r.code !== 'network') { attr(root, 'data-idem', null); prop(pass, 'value', ''); }", "prop(pass, 'value', '');"],
   ['the leaving answer is not a closed door', 'src/session/server.js', '|| body.code === LEAVING_CODE);', ');'],
-  ['the way back is the closed notice', 'src/app/boot.js', 'if (a.server.leaving() !== null && G)', 'if (false)'],
+  ['the way back is the closed notice', 'src/app/boot.js', 'const leaving = a.server.leaving() !== null && G ?', 'const leaving = false ?'],
   ['Keep does not reload', 'src/app/account-leaving.js', '    if (r.ok) { o.win.location.reload(); return; }', '    if (r.ok) return;'],
   ['a hunting hero reads as try again', 'src/session/account-privacy.js', "const REQUEST_CODES = new Set(['stale_signin', 'rate_limited', 'gm_account', 'hunt_open']);", "const REQUEST_CODES = new Set(['stale_signin', 'rate_limited', 'gm_account']);"],
   ['a started deletion reads as try again', 'src/session/account-privacy.js', "const KEEP_CODES = new Set(['account_gone', 'rate_limited', 'purge_started']);", "const KEEP_CODES = new Set(['account_gone', 'rate_limited']);"],

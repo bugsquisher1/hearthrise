@@ -20,7 +20,7 @@
 //                   the kinds and the spells on that ground, or null when it does nothing special there (a bane's own number is on the
 //                   card's stat lines: bag-model.js statLines)
 // ════════════════════════════════════════════════════════════════════════
-import { reqHave, banePctOf } from '../core/upgrade-pick.js';
+import { reqHave, banePctOf, weightOf } from '../core/upgrade-pick.js';
 import { onScale } from '../session/danger-sections.js';
 import { ITEMS } from '../data/items.js';
 import { CACHE, cacheGroundOf } from '../data/ground-caches.js';
@@ -44,6 +44,7 @@ import { dropWhereWords, dropPlaceOf, isRareItem, droppedByWords } from './hunt-
 import { JEWEL_PIECES, JEWEL_PERKS, perksFor } from '../data/jewelry.js';
 import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
+import { weightWords } from './iron-stats.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { CHESTS } from '../data/chests.js';
 import { baneIndex, baneMultFor, classOfMonster } from '../core/bane.js';
@@ -102,7 +103,7 @@ export function kindWords(id, piece) {
   if (!it) return '';
   const k = kindOf(id);
   if (k === 'gear') {
-    const parts = [typeWord(it.type, 'item.type_gear')];
+    const parts = [weightWords(weightOf(it)) || typeWord(it.type, 'item.type_gear')];
     if (it.tier) parts.push(t('item.tier', { tier: it.tier }));
     const std = standingOf(piece || id);
     if (std) parts.push(t('item.rarity_' + std));

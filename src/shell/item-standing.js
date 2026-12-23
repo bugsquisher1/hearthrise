@@ -42,7 +42,7 @@ export function standingOf(item) {
   if (!isPiece(item)) return null;
   if (typeof item.signature === 'string' && own(SIGNATURES, item.signature)) return 'signature';
   if (typeof item.base === 'string' && own(SIGNATURES, item.base)) return 'signature';
-  if (item.rarity === 'very_rare') return 'very_rare';
+  if (item.rarity === 'very_rare' || (item.unopened && item.rarity === 'signature')) return item.rarity;   // a sealed Signature says its rarity and no name yet
   if (item.rarity === 'rare' || (Array.isArray(item.traits) && item.traits.length > 0)) return 'rare';
   return null;
 }

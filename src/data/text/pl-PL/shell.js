@@ -99,6 +99,7 @@ export const SHELL = {
   and_2: '{x} oraz {a}',
   windows: 'Okna',
   dont_pick_up: 'Nie podnoś',
+  key_locked: 'Odblokuje się na poziomie {level}',
   sell_kit_from_inventory: 'Sprzedaj sprzęt startowy z Ekwipunku',
   dispatch_loot_works_in_town: 'Zasady łupów można zastosować tylko w mieście',
   loading_bag: 'Wczytywanie torby…',

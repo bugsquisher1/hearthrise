@@ -11,10 +11,9 @@ import { whole } from '../../../render/format.js';
 import { attr } from '../../../render/paint.js';
 import { MASTERY } from '../../../data/mastery.js';
 import { ITEMS } from '../../../data/items.js';
-import { wordOf, tipOf } from '../../../render/gloss.js';
 import { traitRule } from '../../../render/source-names.js';
 import { slotWord, span, oddsWords } from './bits.js';
-import { LISTS, HOW_TO, library, groupBy } from './model.js';
+import { LISTS, HOW_TO, library, groupBy, wordOf, tipOf } from './model.js';
 import { headOf, itemPicture } from './pictures.js';
 import { formulaName } from './page-formula.js';
 import { armsOf, skillWord, howWord } from './page-reading.js';
@@ -49,15 +48,15 @@ export function contents(k, box, o) {
 
   if (q) {
     const has = (words) => String(words || '').toLowerCase().includes(q), out = [];
-    const found = (words, rows) => { if (rows.length) out.push(head(words, whole(rows.length)), ...rows); };
-    found(t('book.sec_bestiary'), LISTS.bestiary().filter((id) => has(lib.creatures.get(id).name) || has(lib.creatures.get(id).family)).map(creature));
-    found(t('book.items'), LISTS.items().filter((id) => has(lib.items.get(id).name)).map((id) => { const s = lib.sources.get(id); return item(id, { under: t('book.creatures_n', { count: s.length }), count: s.length === 1 ? oddsWords(s[0].chance) : '' }); }));
-    found(t('book.sec_grounds'), LISTS.grounds().filter((id) => { const g = lib.grounds.get(id); return has(g.name) || has(g.theme) || (g.region && has(t('hunts.region_' + g.region))); }).map(ground));
-    found(t('book.sec_chronicle'), rec.story.pages.filter((p) => has(p.title) || p.paras.some(has)).map((p) => row(['chronicle', p.id], p.title, { faint: !p.open })));
-    found(t('book.sec_traits'), [...lib.traits.filter((x) => has(x.name) || has(traitRule(x.id, 1)) || has(slotWord(x.slot))).map((x) => row(['traits', x.slot], x.name, { under: slotWord(x.slot), hl: x.id })), ...HOW_TO.filter((id) => has(howWord(id))).map((id) => row(['traits', id], howWord(id)))]);
-    found(t('book.sec_skills'), LISTS.skills().filter((id) => has(skillWord(id))).map((id) => row(['skills', id], skillWord(id))));
-    found(t('book.sec_glossary'), LISTS.glossary().filter((id) => has(wordOf(id)) || has(tipOf(id))).map((id) => row(['glossary', id], wordOf(id))));
-    found(t('book.sec_formulas'), LISTS.formulas().filter((id) => has(formulaName(id))).map((id) => row(['formulas', id], formulaName(id))));
+    const matches = (words, rows) => { if (rows.length) out.push(head(words, whole(rows.length)), ...rows); };
+    matches(t('book.sec_bestiary'), LISTS.bestiary().filter((id) => has(lib.creatures.get(id).name) || has(lib.creatures.get(id).family)).map(creature));
+    matches(t('book.items'), LISTS.items().filter((id) => has(lib.items.get(id).name)).map((id) => { const s = lib.sources.get(id); return item(id, { under: t('book.creatures_n', { count: s.length }), count: s.length === 1 ? oddsWords(s[0].chance) : '' }); }));
+    matches(t('book.sec_grounds'), LISTS.grounds().filter((id) => { const g = lib.grounds.get(id); return has(g.name) || has(g.theme) || (g.region && has(t('hunts.region_' + g.region))); }).map(ground));
+    matches(t('book.sec_chronicle'), rec.story.pages.filter((p) => has(p.title) || p.paras.some(has)).map((p) => row(['chronicle', p.id], p.title, { faint: !p.open })));
+    matches(t('book.sec_traits'), [...lib.traits.filter((x) => has(x.name) || has(traitRule(x.id, 1)) || has(slotWord(x.slot))).map((x) => row(['traits', x.slot], x.name, { under: slotWord(x.slot), hl: x.id })), ...HOW_TO.filter((id) => has(howWord(id))).map((id) => row(['traits', id], howWord(id)))]);
+    matches(t('book.sec_skills'), LISTS.skills().filter((id) => has(skillWord(id))).map((id) => row(['skills', id], skillWord(id))));
+    matches(t('book.sec_glossary'), LISTS.glossary().filter((id) => has(wordOf(id)) || has(tipOf(id))).map((id) => row(['glossary', id], wordOf(id))));
+    matches(t('book.sec_formulas'), LISTS.formulas().filter((id) => has(formulaName(id))).map((id) => row(['formulas', id], formulaName(id))));
     box.replaceChildren(...(out.length ? out : [k.note(t('book.nothing'))]));
     return;
   }

@@ -47,9 +47,10 @@ const onPixelOf = (T) => (v) => Math.round(v * T) / T;
 
 /**
  * @param {object} map  compileMap() output (kind 'town' or 'home')
- * @param {{at?: [number, number]|null, sprites: object, openClasses: string[], maps: object, heroSprite?: () => string, heroDye?: () => (string|null), heroGlow?: () => (string|null), heroMount?: () => (string|null)}} o
+ * @param {{at?: [number, number]|null, sprites: object, openClasses: string[], maps: object, heroSprite?: () => string, heroDye?: () => (string|null), heroGlow?: () => (string|null), heroMount?: () => (string|null), front?: () => boolean}} o
  *   at: where the hero stood last on this map; maps: map rows by id (exits);
  *   heroSprite: the hero's outfit sprite id (src/session/hero-look.js), read every frame; heroDye: its colors' key, the same;
+ *   front: a tap on the tall part of a thing sends the hero before it (the new interface); absent, to the tile tapped;
  *   props: fixed props this scene adds to the map ([{id, x, y, ref, plate?}]: the sandbox signs,
  *   src/world/sandbox-scene.js), drawn like a home's furniture and never blocking a step;
  *   units(now): extra display-only units drawn with the scene's people (the sandbox's wanderer)
@@ -61,6 +62,20 @@ export function createWalkScene(map, o) {
   let arrived = steer.cell(), sent = false, steered = false;   // its stand; walked there by the game; steered by the player
   let framed = null, framedAt = 0;   // the arrival's hold on the camera, 0..1 before easing
   const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites }) : null;
+
+  /* WHERE A TAP ON A THING SENDS THE HERO: to the tile tapped (beside it: the thing blocks). A tap on the tall part of its art lands on a tile
+     behind it, so the hero went into the stonework (town review T15); it goes to the row before the thing's foot instead. */
+  const opts = { opens: OPENS, sites: SITE_OPENS, maps: o.maps };
+  function besideOf(pick, act) {
+    const hits = (o.front && o.front() && pick.hits) || [], hit = hits.find((h) => tapAction(map, { tile: pick.tile, hits: [h] }, opts).kind === act.kind);
+    if (!hit) return pick.tile;
+    /* the fire is a picture of its own on the stonework: what the hero must stand before is the thing under it that blocks the ground */
+    const footOf = (h) => (o.sprites[h.id] && o.sprites[h.id].footprint) || [0, 0];
+    const under = hits.filter((h) => { const [w, d] = footOf(h); return hit.tx >= h.tx && hit.tx < h.tx + w && hit.ty >= h.ty && hit.ty < h.ty + d; }).sort((a, b) => b.ty + footOf(b)[1] - a.ty - footOf(a)[1])[0];
+    if (!under) return pick.tile;
+    const [w, d] = footOf(under);
+    return pick.tile[1] >= under.ty + d ? pick.tile : [Math.max(under.tx, Math.min(under.tx + w - 1, pick.tile[0])), under.ty + d];
+  }
 
   function furnishing(env) {
     if (map.kind !== 'home') return;
@@ -113,13 +128,13 @@ export function createWalkScene(map, o) {
     },
     /** A tap ({tile, hits}) → the action it means; a walk is started here. */
     tap(pick, now) {
-      const act = tapAction(map, pick, { opens: OPENS, sites: SITE_OPENS, maps: o.maps });
+      const act = tapAction(map, pick, opts);
       if (act.kind === 'walk' || act.kind === 'skill' || act.kind === 'window') { steered = true; sent = false; }
       if (act.kind === 'walk') steer.walkTo(act.to, now, true);
       /* a station tapped: its screen opens AND the hero walks to it (next to it: the station blocks) */
-      else if (act.kind === 'skill') steer.walkTo(pick.tile, now, true);
+      else if (act.kind === 'skill') steer.walkTo(besideOf(pick, act), now, true);
       /* a keeper tapped (Tamsin at her board): her window opens AND the hero walks over */
-      else if (act.kind === 'window') steer.walkTo(pick.tile, now, true);
+      else if (act.kind === 'window') steer.walkTo(besideOf(pick, act), now, true);
       return act;
     },
     /**
@@ -139,7 +154,7 @@ export function createWalkScene(map, o) {
       steer.walkTo(to, now, false);
     },
     /** What a tap here would do, without doing it (the pointer's hover cue). */
-    peek: (pick) => tapAction(map, pick, { opens: OPENS, sites: SITE_OPENS, maps: o.maps }),
+    peek: (pick) => tapAction(map, pick, opts),
     /** Where the hero stands (or is stepping onto). */
     cell: () => steer.cell(),
   };

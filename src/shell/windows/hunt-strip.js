@@ -6,6 +6,7 @@
 import { rows, text, cls, attr, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import { shortTime } from '../../render/format.js';
 import { fitWords } from '../hunt-list.js';
 import { partyOf, staminaOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
@@ -34,8 +35,7 @@ export function stripSeats(cs, peers) {
 
 /** "12h", "2h 35m", "45m" (the owner's format, 2026-12-22). Pure. */
 export function staminaWords(ms) {
-  const all = Math.max(0, Math.floor(ms / 60000)), h = Math.floor(all / 60), m = all % 60;
-  return h && m ? t('hunts.hm', { h, m }) : h ? h + 'h' : m + 'm';
+  return shortTime(Math.max(0, ms));
 }
 
 /** The strip over the picked ground `r`. The list says how a ground suits the party: a card says its hero's own fit only when the heroes differ. */

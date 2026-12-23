@@ -1,7 +1,7 @@
 // src/data/text/pl-PL/monster.js — src/data/text/monster.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const MONSTER = {
   gold: 'Złoto',
-  gold_party: 'Złoto Drużyny',
+  gold_party: 'Złoto drużyny',
   swing_value: '{secs} s',
   open_hunts: 'Otwórz Polowania',
   band_rare: 'Rzadki',
@@ -25,8 +25,8 @@ export const MONSTER = {
   depth_value: '{depth} z {of}',
   casts: 'Zdolności',
   max_hit: 'Maksymalny Cios',
-  swing: 'Szybkość Ataku',
-  deals: 'Rodzaj Obrażeń',
+  swing: 'Szybkość ataku',
+  deals: 'Rodzaj obrażeń',
   weak: 'Słabość',
   weak_sword: 'Miecze: +{pct}% obrażeń, +{acc}% celności',
   weak_hammer: 'Młoty: +{pct}% obrażeń, +{acc}% celności',

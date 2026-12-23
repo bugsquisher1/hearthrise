@@ -145,6 +145,32 @@ export function partyWentWords(hunt, res) {
   return [t('hunts.party_on_way', { ground: huntName(hunt) }), left.length ? t('hunts.party_left', { names: listWords(left) }) : ''].filter(Boolean).join(' ');
 }
 
+/** ...on its window's line, which stands only until the server says they hunt there (hunts.js reads `enterMsg`), but for who stayed behind. */
+export function wentHere(sc, hunt, res) {
+  const words = partyWentWords(hunt, res);
+  if (words === partyWentWords(hunt, null)) sc.enterMsg = words;
+  return words;
+}
+
+/** The ask of the Hunts page's Return to Town (?ui=iron): it calls every own hero home, so it is asked once, as the hunt bar's Leave Hunt is. */
+export const HOME_ASK = 'party-home';
+
+/**
+ * BOLD AT THE FLOOR (party audit 2026-11-29 R-16: four Level 5 heroes went into the Sewer on Bold, a death took Dalla to Level 4, under its
+ * floor, and the next Enter warned of her): on Bold (only Bold can die) every hero at exactly the ground's floor Level, this one at `level`
+ * and each seat at the server's, is named before Enter; '' on Careful or Steady, or with nobody at the floor. `label`: as a label and
+ * a count, the new interface's. Pure.
+ */
+export function boldFloorWords(r, risk, party, level, label = false) {
+  if (!r || risk !== 'bold' || !Array.isArray(r.band) || !(r.band[0] > 1)) return '';
+  const seats = party ? party.seats.map((s) => ({ name: s.name, level: s.seat === party.me ? level : s.level })) : [{ name: null, level }];
+  const at = seats.filter((s) => s.level === r.band[0]);
+  if (!at.length) return '';
+  if (label) return t(party ? 'hunts.floor_n' : 'hunts.floor_one', { level: r.band[0], n: at.length, of: seats.length });
+  if (!party) return t('hunts.bold_floor_you', { level: r.band[0] });
+  return t('hunts.bold_floor', { level: r.band[0], who: at.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })).join(', ') });
+}
+
 /* The Level the server states for this hero, or null. */
 const levelIn = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
@@ -204,6 +230,10 @@ export function leadPlays(account, slot, hunt, joins) {
   if (p && !p.isLeader) c = seated.find((o) => partyMembershipOf(o).isLeader);
   return c && !p?.anyHunting ? { risk: riskOn(c, hunt) } : undefined;
 }
+
+/** The Risk a ground's page speaks of: this hero's own; under ?ui=iron, on the ground its party hunts on without it (`rejoin`), the one that hunt plays, so
+    the page's press is the way back in, never a restart (review 2026-12-23 H70: a death on Bold left its slain leader "Restart on Bold" and no Rejoin). */
+export const riskHere = (ctx, cs, hunt, rejoin) => (rejoin === hunt && uiIron(ctx.doc) && (leadPlays(ctx.account, cs.slot, hunt) || {}).risk) || riskOn(cs, hunt);
 
 /** One account hero's facts for groupAskOf: the open session's, else the roster's own Level (a hero not open still goes with a Carry on). */
 export function goerOf(account, slot, hunt, joins) {

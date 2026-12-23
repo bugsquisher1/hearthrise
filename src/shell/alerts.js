@@ -53,6 +53,7 @@
 // intent (CharacterSession.restartHunt) like every other.
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_INDEX } from '../data/alerts.js';
+import { SOUND_CUE } from '../data/sound-switches.js';
 import { alertsResidueOf as residueOf, alertShown } from './alert-prefs.js';
 export { alertShown, setAlertShown } from './alert-prefs.js';
 import { t } from '../render/player-text.js';
@@ -321,12 +322,12 @@ export function createAlertCenter(account, opts) {
       share: kind.share || null, glyph: kind.glyph, pending: false, msg: '', born: sinceLoad() }, c));
     if (c.kind === 'away' && c.session) track('away_recap_shown', { slot: cs.slot, minutes: c.minutes, still_hunting: !c.ended, levels: c.levels }, c.id);
     if (alerts.length > 32) alerts.length = 32;
+    if (c.cue && globalThis.dispatchEvent) globalThis.dispatchEvent(new CustomEvent(SOUND_CUE, { detail: { find: c.cue } }));   // a big find's chime (piece-words.js `cue`; sound-watch.js plays it)
     const fadeMs = kind.fadeMs;
     if (fadeMs) {
       const key = alerts[0].key;
       const fade = /** @type {any} */ (setTimeout(() => { const i = alerts.findIndex((a) => a.key === key); if (i >= 0) { alerts.splice(i, 1); changed(); } }, fadeMs));
-      /* a fade never holds a process open (Node's tests; a browser's timer has no unref) */
-      if (fade && typeof fade.unref === 'function') fade.unref();
+      if (fade && typeof fade.unref === 'function') fade.unref();   // a fade never holds a process open (Node's tests; a browser's timer has no unref)
     }
     /* `transient`: live news a reload never raises again, so it takes no place in the saved list; nor does a line that waits (WAITS), nor the
        away card's, which is told until it is closed (release) */
@@ -484,8 +485,7 @@ export function createAlertCenter(account, opts) {
       const a = alerts[i];
       /* A FADING LINE PAST ITS TIME GOES ON THE NEXT READ TOO (2026-12-11): a timer a hidden tab held back never keeps it up */
       if (faded(a) || (a.kind === 'crops' && !crops.standing())) { alerts.splice(i, 1); any = true; continue; }
-      /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
-      /* ...out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
+      /* ...and its own line that the rest hunt on goes once they do not (QA pass 12), out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
       if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.own && a.kind === 'ended' && onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
       /* a Rare's line goes once its seal is broken or the piece is worn, whichever hero did it (the account's newest list) */
       if (a.kind === 'rare' && pieceNewsOver(piecesOf(cs), a.piece)) { alerts.splice(i, 1); any = true; continue; }

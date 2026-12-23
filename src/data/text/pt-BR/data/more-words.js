@@ -2,7 +2,7 @@
 export const MORE_WORDS = {
   Fine: 'Superior',
   'Level': 'Nível',
-  'Hunting': 'Caçando',
+  'Hunting': 'Caça',
   'Town': 'Cidade',
   'Level comes from the creatures a hero defeats in hunts.': 'O Nível vem das criaturas que um herói derrota nas caçadas.',
   'No entries yet': 'Nenhum registro ainda',

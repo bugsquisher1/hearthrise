@@ -174,7 +174,6 @@ export const SUMMARY = {
   ir_level: 'Nível {from} → {to}',
   ir_found_by: 'Encontrado por',
   rr_break: 'Romper Lacre',
-  rr_square: { one: 'Lacre Raro', other: 'Lacre Raro ×{n}' },
   rr_rule: 'Não pode ser equipado, vendido nem anunciado antes de aberto. Não ocupa espaço no inventário.',
   rr_auto: 'Abrir Lacres Automaticamente',
   rr_auto_tip: 'Abre cada Lacre Raro assim que cai, e os que ainda estiverem lacrados.',

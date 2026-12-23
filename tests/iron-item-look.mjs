@@ -14,7 +14,7 @@
 //   IL-5  the hover card: Loot Rule, never Loot Plan; no sentence on what the weight does; no heading with nothing under it; one name per stat
 //   IL-7  Item Details over Chat folds it to one press in its own corner; Link in Chat closes Item Details, the linked item in Chat's field in view
 //   IL-8  Escape shuts a slot's list and leaves the Inventory open, with no item picked; the next Escape is the window's
-//   IL-9  a name of 20 letters stands whole in every press of Item Details
+//   IL-9  a name of 20 letters stands whole in every press of Item Details, and breaks no word of Compare All Stats' first column (T40)
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
@@ -121,6 +121,7 @@ async function checks(overrides, shots, opts) {
           if (c.heads.length || /^Equipped$/m.test(c.words)) fails.push('IL-5 a heading with nothing under it on ' + k + at + ': ' + c.heads.join());
         }
         if (cards.helm && !/Loot Rule\s*Deposit/.test(cards.helm.words)) fails.push('IL-5 the card names no Loot Rule' + at);
+        if (cards.helm && !(/Heavy Armor, Tier/.test(cards.helm.words) && /Defense\s*\+/.test(cards.helm.words) && !/Heavy Armor\s*\+|\+\d+ Heavy Armor/.test(cards.helm.words))) fails.push('IL-5 a helmet\'s Defense has another name' + at + ': ' + cards.helm.words.replace(/\n/g, ' · '));
         if (cards.staff && !/Magic Strength/.test(cards.staff.words)) fails.push('IL-5 a staff\'s card has no Magic Strength' + at + ': ' + cards.staff.words.replace(/\n/g, ' · '));
       }
       if (errors.length) fails.push('IL-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -160,6 +161,15 @@ async function checks(overrides, shots, opts) {
         if (c.bag) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); if ((await page.evaluate(OPEN, B)).bag) fails.push('IL-8 the next Escape does not close the Inventory'); }
         if (!(await page.evaluate(OPEN, B)).bag) await openBag(page);
         await go(page, B + '.hw-pocket[data-item="apprentice_staff"]');
+        for (const id of ['apprentice_staff', 'iron_platebody']) {
+          await go(page, B + '.hw-pocket[data-item="' + id + '"]'); await go(page, B + '[data-hs-act="it-wide"]');
+          await shot(page, 'item-long-name-all-' + id);
+          const cut = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-table tr > :first-child')].flatMap((c) => { const tn = document.createTreeWalker(c, 4).nextNode(); if (!tn) return []; const g = document.createRange();
+            return [...tn.data.matchAll(/\S+/g)].filter((m) => { g.setStart(tn, m.index); g.setEnd(tn, m.index + m[0].length); return new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size > 1; }).map((m) => m[0]); }), B);
+          if (cut.length) fails.push('IL-9 Compare All Stats breaks ' + cut.join(', ') + ' on ' + id);
+          await go(page, B + '[data-hs-act="it-wide"]');
+        }
+        await go(page, B + '.hw-pocket[data-item="apprentice_staff"]');
         /* the fixture's four heroes are alike, so a second press (another hero's, as on a sword Liss needs) is set beside the first */
         await page.evaluate((b) => { const f = document.querySelector(b + '.it-first'), two = f.firstElementChild.cloneNode(true); two.textContent = 'Give to Liss'; f.prepend(two); }, B);
         await shot(page, 'item-long-name');
@@ -193,10 +203,12 @@ const MUTANTS = [
   ['IL-4 today\'s menu under the new interface', INV + 'iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],
   ['IL-5 the card keeps today\'s weight sentence', 'src/shell/windows/item-tip.js', 'const wt = iron ? null : pieceWords(id)', 'const wt = pieceWords(id)'],
   ['IL-5 a staff\'s number says where it counts', 'src/shell/iron-stats.js', ", magicStrB: 'bag.iv_magic_str'", ''],
+  ['IL-5 a helmet\'s Defense by its weight\'s word', 'src/shell/iron-stats.js', "defB: 'satchel.defense', ", ''],
   ['IL-7 Chat stays drawn under Item Details', SHEET, ':not(:focus-within) { opacity: 0; pointer-events: none; }', ':not(:focus-within) { }'],
   ['IL-7 Link in Chat leaves Item Details open', INV + 'actions.js', "if (body.querySelector('.iv-item.is-lapping'))", 'if (false)'],
   ['IL-8 Escape on a slot\'s list closes the bag', INV + 'item-acts.js', "ev.key === 'Escape' && sc.slot && !(", "ev.key === 'Escape' && sub && sc.slot && !("],
   ['IL-9 two presses share one line whatever they say', SHEET, 'flex: 1 1 0; min-width: max-content;', 'flex: 1 1 0; min-width: 0;'],
+  ['IL-9 the first column gives its words up to a long name', SHEET, 'overflow-wrap: normal;', 'overflow-wrap: anywhere;'],
   ['IL-6 a shield put on reads as gear to take off', 'src/shell/gear-gate.js', "id && r && r.error === 'hunt_take_off'", 'false'],
 ];
 

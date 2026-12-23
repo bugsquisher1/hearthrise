@@ -204,7 +204,7 @@ async function checks(overrides, shots, opts) {
         if (r.plates.join() !== want.join()) fails.push('TI-2 the plates' + at + r.plates.join());
         const line = id === 'climb' ? 'Tamsin must clear Floor 30. The party can then start at Floor 31.' : 'Tamsin must clear Room 20. The party can then start at Room 21.';
         if (r.need !== line || r.low.join() !== 'Tamsin') fails.push('TI-3 the unlock line' + at + JSON.stringify([r.need, r.low]));
-        if (id === 'climb' ? !/^Goblin ScavengerGuards Floor 40\. Defeat within 10m\.Bronze KeyEvery Clear15,000 gpFirst Clear$/.test(r.keeper) || !/^Next Key Tier: Silver, Floor 80Guarded By: Charred Pikeman43 Floors to Go$/.test(r.nx)
+        if (id === 'climb' ? !/^Goblin DiggerGuards Floor 40\. Defeat within 10m\.Bronze KeyEvery Clear15,000 gpFirst Clear$/.test(r.keeper) || !/^Next Key Tier: Silver, Floor 80Guarded By: Charred Pikeman43 Floors to Go$/.test(r.nx)
           : !/^Keeper DunnGuards Room 30\. Defeat within 10m\.Start at Room 31/.test(r.keeper) || !/^Next Key: Bronze, Room 40Guarded By: Keeper Dunn14 Rooms to Go$/.test(r.nx)) fails.push('TI-4 the next Keeper and key' + at + JSON.stringify([r.keeper, r.nx]));
       }
     });
@@ -212,7 +212,7 @@ async function checks(overrides, shots, opts) {
       await play('TI-3', world({ me: 13, others: [17, 14, 12], paid: 20, cat: [0, 0, 0, 0] }), null, async (page, s, look) => {
         const r = await look();
         if (r.need !== 'All heroes must clear Floor 20 to start at Floor 21.') fails.push('TI-3 all of them reads ' + r.need);
-        if (/gp/.test(r.keeper) || !/^Next Key: Bronze, Floor 40Guarded By: Goblin Scavenger27 Floors to Go$/.test(r.nx)) fails.push('TI-4 a landing already paid, under the first key, reads ' + JSON.stringify([r.keeper, r.nx]));
+        if (/gp/.test(r.keeper) || !/^Next Key: Bronze, Floor 40Guarded By: Goblin Digger27 Floors to Go$/.test(r.nx)) fails.push('TI-4 a landing already paid, under the first key, reads ' + JSON.stringify([r.keeper, r.nx]));
         await tab(page, 'catacomb');
         const c = await look();
         await shot(page, 'tower-iron-first-room');

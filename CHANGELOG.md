@@ -17,6 +17,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Selected items no longer cover the Inventory.** With the new interface on a computer, Sell Selected, Deposit, Lock and Clear now stand on the window's bottom line, so every row of items stays in view.
 
+**Chat comes back by itself.** After the game had been in a background tab for a while, chat, whispers and live updates could stay silent until you reloaded the page. They now start again when you return to the tab.
+
 ## v0.3.40 — 2026-12-23 (Gold by Depth)
 
 **Tamsin's daily tasks.** Tamsin has nine new tasks, for Wickstead, Mosslight Glade, Bellstone Cut and the Coppercap Warrens. Her board changes every day at 00:00 UTC. Some tasks also pay a cache from their hunting ground, up to one a day for each hero. Opening it costs gold, and you choose one of the three items inside. You can now take a task during a hunt. Kills made before you take it do not count.

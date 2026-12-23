@@ -37,6 +37,7 @@ import { loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch } from '
 import { H, E, inst2, sc2, world } from './fixtures/h2.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 async function load(root) {
@@ -777,6 +778,7 @@ if (!inMutantBatch()) {
     R.ok(!why, cn + ': ' + why);
   }
 }
+casesDone(R);
 if (!process.argv.includes('--no-mutants')) {
   for (const mu of mutants) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
   const named = mutants.filter((mu) => cases[mu.case]);

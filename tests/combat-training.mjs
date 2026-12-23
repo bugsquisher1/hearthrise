@@ -8,7 +8,7 @@
 //   node tests/combat-training.mjs            the guard
 //   node tests/combat-training.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: src/core/hunt/training.js src/core/hunt-rewards.js src/core/combat-sim.js src/core/hunt/damage.js src/core/hunt/abilities.js src/data/monsters.js src/data/training.js src/data/bestiary.js
+// mutant-anchors: src/core/hunt/training.js src/core/hunt-rewards.js src/core/combat-sim.js src/core/hunt/damage.js src/core/hunt/abilities.js src/core/action-rules.js src/data/monsters.js src/data/training.js src/data/bestiary.js
 //
 //   CT-ROW     the dummy pays nothing (xp 0, gp [0, 0], no drop), has no class, never walks, is no Bestiary entry and passes the roster audit;
 //              the eight training grounds (yard and house x four skills) hold one seat, one pocket and the dummy alone, stand in no ground
@@ -35,6 +35,9 @@
 //   CT-STAMINA a training window proposes no stamina and never ends `stamina`, on an empty pool too; a hunting ground still drains
 //   CT-STOP    the yard's edge (trainingStopMs): its next unpaid hour, never past the longest session, never on the house dummy or a
 //              hunting ground, never a stop the window already stands on
+//   CT-LEVEL   THE PLAYER'S TARGET LEVEL (hunt_sessions.stop_level, iron-fs-server 2026-12-22): the session ends `target_level` at the first swing
+//              boundary where the skill's XP reaches it, one long window (browser closed) and many short ones (viewed) alike, the XP the exact
+//              rate to that instant and no more; a boosted hour gets there sooner; no target, or a target it never reaches, ends nothing
 //   CT-CUT     one long window and many short ones walk the same swings: the same XP and the same world, viewed or not (TICK-1)
 //   CT-PICK    a hero's tier pick never spawns a second dummy
 //
@@ -74,6 +77,7 @@ async function loadAll(root) {
     TH: await import(u('src/data/to-hit.js')),
     XP: await import(u('src/core/xp.js')),
     DG: await import(u('src/data/danger.js')),
+    CB: await import(u('src/core/combat.js')),
     /* the engine's own instances (src/core imports with ?v=) */
     ET: await import(u('src/data/training.js') + V),
     EM: (await import(u('src/data/monsters.js') + V)).MONSTERS,
@@ -88,7 +92,7 @@ function yard(X, skill, role, o = {}) {
   const id = X.T.trainingHuntId(o.place || 'yard', skill);
   const windows = [];
   const res = X.play.run(id, o.L || 20, [role], { ground: X.G.TRAINING_GROUNDS[id], spanMs: o.spanMs || 20 * MINUTE, windowMs: o.windowMs || 60000, xpFrac: true,
-    ...(o.session ? { session: o.session } : {}), ...(o.bag ? { bag: o.bag } : {}), ...(o.equipment ? { equipment: o.equipment } : {}),
+    ...(o.start ? { start: o.start } : {}), ...(o.session ? { session: o.session } : {}), ...(o.bag ? { bag: o.bag } : {}), ...(o.equipment ? { equipment: o.equipment } : {}),
     ...(Number.isInteger(o.density) ? { density: o.density } : {}),
     onWindow: (w, mems) => { windows.push(w); if (o.onWindow) o.onWindow(w, mems); } });
   return { res, windows, members: windows.flatMap((w) => w.members) };
@@ -305,6 +309,28 @@ async function guard(X) {
     for (const [name, g, s, from, want] of cases) if (S(g, s, from) !== want) bad.push('CT-STOP ' + name + ': ' + S(g, s, from) + ', want ' + want);
   }
 
+  /* CT-LEVEL: the target level ends the session at the boundary that reaches it, whatever the cut; the instant worked out here from the rate */
+  {
+    const swing = X.CB.COMBAT_BALANCE.tickMs;
+    const seen = (r, role) => ({ ended: r.res.members[0].ended && { reason: r.res.members[0].ended.reason, at: Date.parse(r.res.members[0].ended.at) }, xp: (r.res.heroXp[X.play.memberKey(role, 0)] || {}) });
+    for (const [name, skill, role, short, boost] of [['mid-window', 'melee', 'melee_dps', 1437, 0], ['on a window\'s edge', 'ranged', 'ranger', 1200, 0], ['Defense', 'defense', 'tank', 201, 0], ['an item\'s hours', 'melee', 'melee_dps', 1437, HOUR]]) {
+      const perHour = T.trainingXpPerHour(boost > 0, skill), after = Math.ceil(short * HOUR / (perHour * swing)) * swing, pays = Math.floor(perHour * after / HOUR);
+      const start = () => ({ skills: Object.fromEntries(['melee', 'ranged', 'magic', 'defense'].map((k) => [k, X.XP.skillXpForLevel(k, k === skill ? 31 : 30) - (k === skill ? short : 0)])) });
+      const run = (windowMs, stopLevel) => { let t0 = null; const r = yard(X, skill, role, { L: 30, spanMs: 6 * MINUTE, windowMs, start, session: { stopLevel, ...(boost ? { trainBoostMs: boost } : {}) }, onWindow: (w, mems) => { t0 = mems[0].huntSession.huntFromMs; } }); return { ...seen(r, role), t0 }; };
+      for (const [cut, windowMs] of [['closed', 6 * MINUTE], ['the tick', MINUTE], ['viewed', 9000]]) {
+        const got = run(windowMs, 31);
+        if (!got.ended || got.ended.reason !== 'target_level' || got.ended.at - got.t0 !== after || got.xp[skill] !== pays || Object.keys(got.xp).some((k) => k !== skill && got.xp[k] > 0)) bad.push(`CT-LEVEL ${name}, ${cut}: ended ${JSON.stringify(got.ended && { reason: got.ended.reason, after: got.ended.at - got.t0 })} with ${JSON.stringify(got.xp)} (want target_level after ${after} ms with ${pays})`);
+      }
+      for (const [what, stopLevel] of [['no target', null], ['a session from before targets', undefined], ['a target far off', 60]]) {
+        const got = run(MINUTE, stopLevel);
+        if (got.ended) bad.push(`CT-LEVEL ${name}, ${what}: ended ${got.ended.reason}`);
+      }
+    }
+    /* a hunt reads no target, whatever its row holds */
+    const hunt = X.play.run('mill_cellar', 4, ['tank'], { spanMs: 2 * MINUTE, windowMs: MINUTE, session: { stopLevel: 1 } });
+    if (hunt.members[0].ended) bad.push('CT-LEVEL a hunt ended ' + hunt.members[0].ended.reason);
+  }
+
   /* CT-CUT: one long window and many short ones (the tick's and a viewer's) walk the same swings and pay the same, item time too */
   {
     const a = yard(X, 'melee', 'melee_dps', { spanMs: 6 * MINUTE, windowMs: 6 * MINUTE, session: { trainBoostMs: 150000 } });
@@ -339,7 +365,7 @@ const MUTANTS = [
   { name: 'the item time is never claimed', edits: [['src/core/hunt/training.js', '    hs.tally.boostMs = (Number(hs.tally.boostMs) || 0) + tickMs;\n', '']], want: /CT-BOOST|CT-TICK/ },
   { name: 'the yard\'s bar stays open', edits: [['src/core/combat-sim.js', 'slots: train ? TRAINING_SLOTS : m.hero.slots', 'slots: m.hero.slots']], want: /CT-FREE/ },
   { name: 'the yard\'s basic is the bar\'s: a bow waits for arrows and pays for a shot', edits: [['src/core/hunt/damage.js', '      if (yard) return yard;\n', '']], want: /CT-FREE|CT-NOBLOW/ },
-  { name: 'a training session ends after ten quiet minutes', edits: [['src/core/combat-sim.js', '    if (train) for (const m of members) m.hs.fightAtMs = null;\n', '']], want: /CT-NOBLOW/ },
+  { name: 'a training session ends after ten quiet minutes', edits: [['src/core/hunt/training.js', '    m.hs.fightAtMs = null;\n', '']], want: /CT-NOBLOW/ },
   { name: 'the dummy falls', edits: [['src/core/hunt/damage.js', "  if (isMonster(target)) dummyStands(rowOf(inst, target.kind), target);\n", '']], want: /CT-DUMMY/ },
   { name: 'the dummy\'s blow has no floor', edits: [['src/core/hunt/damage.js', "dummyBlow(isMonster(source) ? rowOf(inst, source.kind) : null, target, Math.min(target.hp, n - absorbed))", 'Math.min(target.hp, n - absorbed)']], want: /CT-DUMMY/ },
   { name: 'a training session drains stamina', edits: [['src/core/combat-sim.js', '  if (train) for (const m of members) m.hs.staminaMs = null;\n', '']], want: /CT-STAMINA/ },
@@ -347,6 +373,11 @@ const MUTANTS = [
   { name: 'the dummy walks', edits: [['src/data/monsters.js', '  if (row && row.dummy === true) return 0;   // a training', '  // a training']], want: /CT-ROW/ },
   { name: 'the Bestiary counts the dummy', edits: [['src/data/bestiary.js', '    if (m.dummy === true) continue;\n', '']], want: /CT-ROW/ },
   { name: 'the yard stops at 12 hours again', edits: [['src/core/hunt/training.js', '(last !== null && hours >= last)', 'hours >= 12']], want: /CT-STOP/ },
+  { name: 'the target level is never read', edits: [['src/core/combat-sim.js', '    if (train) trainingReads(members, train);\n', '']], want: /CT-LEVEL|CT-NOBLOW/ },
+  { name: 'the target level is another skill\'s', edits: [['src/core/hunt/training.js', 'm.state.skills[train.skill]) || 0) >=', 'm.state.skills.magic) || 0) >=']], want: /CT-LEVEL/ },
+  { name: 'the target level is passed before it stops', edits: [['src/core/hunt/training.js', '|| 0) >= skillXpForLevel(', '|| 0) > skillXpForLevel(']], want: /CT-LEVEL/ },
+  { name: 'no target reads as Level 0', edits: [['src/core/hunt/training.js', 'Number.isInteger(m.hs.stopLevel) && ', '']], want: /CT-LEVEL|CT-PAY/ },
+  { name: 'the end check forgets the target', edits: [['src/core/action-rules.js', 'target_level: (hs) => hs.levelMet === true', 'target_level: () => false']], want: /CT-LEVEL/ },
   { name: 'the yard never stops', edits: [['src/core/hunt/training.js', '  return stop > Math.floor(Number(fromMs)) ? stop : Infinity;', '  return Infinity;']], want: /CT-STOP/ },
   { name: 'coin planted on the dummy', edits: [['src/data/monsters.js', 'hp: 1000, atk: 2, aim: 22, evasion: 21, def: 0, xp: 0, gp: [0, 0], drops: [] },', 'hp: 1000, atk: 2, aim: 22, evasion: 21, def: 0, xp: 0, gp: [1, 5], drops: [] },']], want: /CT-ROW/ },
   { name: 'the fee table moves', edits: [['src/data/training.js', 'const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });', 'const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 7 });']], want: /CT-ROW/ },
@@ -374,7 +405,7 @@ async function main() {
   }
   const bad = await guard(await loadAll(REPO));
   for (const p of bad) console.log('FAIL  ' + p);
-  console.log(bad.length ? 'combat-training: ' + bad.length + ' FAILED' : 'combat-training: green (the dummy, the eight grounds, the fixed rate, the item\'s hours, free swings, the floor, no stamina, the hour\'s edge, every cut)');
+  console.log(bad.length ? 'combat-training: ' + bad.length + ' FAILED' : 'combat-training: green (the dummy, the eight grounds, the fixed rate, the item\'s hours, free swings, the floor, no stamina, the hour\'s edge, the target level, every cut)');
   process.exit(bad.length ? 1 : 0);
 }
 

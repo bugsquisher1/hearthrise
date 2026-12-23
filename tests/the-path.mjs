@@ -109,7 +109,9 @@ const MUTANTS = [
   ['P-1 a semicolon in the words', (rows) => rows.map((r) => (r.id === 'thicket' ? Object.assign({}, r, { line: 'Level 5; Meadowbrook Thicket' }) : r)), 'P-1 thicket'],
   /* the one row that fills every Level: without it Levels 17 and 18 name nothing (no list excuses them since FB-11 landed) */
   ['P-6 the Talent points gone', noPoints, 'P-6 Level 17 '],
-  ['P-6 a hole at Level 12 (no Iron gear row)', (rows) => noPoints(rows).filter((r) => r.id !== 'iron_gear'), 'P-6 Level 12 '],
+  /* Iron gear shares Level 10 with five rows since the Tower, the Yard and the Chest came, so its loss opens no hole: the world boss (13)
+     is the one row between Wickstead (12) and the Mosslight (16), so without it Level 12 names nothing (main sweep 51263700588) */
+  ['P-6 a hole at Level 12 (no world boss row)', (rows) => noPoints(rows).filter((r) => r.id !== 'world_boss'), 'P-6 Level 12 '],
   ['P-6 the harder-tier list gone', noPoints, 'P-6 Level 16 ', { harder: [] }],
   /* Hoarfrost (14) is a WAY row: a guard that counted it would hide this hole */
   ['P-6 a hole a way row would hide (no Iron gear, no Mosslight)', (rows) => noPoints(rows).filter((r) => r.id !== 'iron_gear' && r.id !== 'mosslight'), 'P-6 Level 13 '],

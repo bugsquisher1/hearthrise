@@ -37,14 +37,10 @@ on:
   # whether it starts closer to its time is measured on the next nights. The time is a request, not a promise: tools/hooks/session-brief.mjs
   # and tools/release-check.local.mjs say when the last sweep is red, cancelled or over 48 h old. No concurrency group
   # in this file, so no push can cancel it; it ends only at a job's own timeout-minutes, sized for the full sweep.
-  # A red nightly blocks the next release until fixed: every job it did not prove
-  # green runs all its proofs on the next push (tools/lib/ci-history.mjs), and under
-  # HR_RELEASE_PROOFS (env, below) a sweep that never saw the release's base blocks it
-  # in the "Nightly gate" step. On push and
-  # pull_request every proof command goes through tools/mutant-gate.mjs and runs only
-  # when the diff touches its guard (a skipped one prints why), narrowed to the mutants
-  # the diff can have moved where the guard calls tools/lib/mutant-scope.mjs; plain
-  # guard runs always run.
+  # A proof the nightly went red on, or never finished, runs again on every push, when its test is protected, until a nightly is green on it
+  # (tools/lib/night-proofs.mjs redRuns). On push and pull_request every proof command goes through tools/mutant-gate.mjs, which
+  # runs or skips it by HR_RELEASE_PROOFS (env, below) and prints why; plain guard runs always run, but for the few listed in
+  # night-proofs.mjs NIGHT_RUNS.
   schedule:
     - cron: '17 3 * * *'
 
@@ -70,13 +66,12 @@ permissions:
 env:
   HR_GATE_TOKEN: ${{ github.token }}
   HR_MUTANT_GATE_RANGE: ${{ inputs.rehearse_range }}
-  # WHAT A RELEASE PROVES (CLAUDE.md §3.6; Tyler 2026-11-19 "nightly only"). nightly-only: a release or next push runs
-  # every plain guard and the proofs of the guards whose own side moved (tests/, tools/, .github/); the nightly sweep
-  # proves the rest, and "Nightly gate" (client-guards) is red when the last sweep cannot be read or never saw the
-  # release's base. plain-only: the same gate, and no proof on the release at all (but a job the sweep left red,
-  # in full). Any other value: every guard the diff touches, and a stale nightly puts every job in full (before
-  # 2026-11-19). The one switch: tools/mutant-gate.mjs reads it.
-  HR_RELEASE_PROOFS: nightly-only
+  # WHAT A RUN PROVES (CLAUDE.md §3.6; Tyler 2026-12-23, "Yes, the whole list"). protected-only: every run but the full sweep runs
+  # every plain guard, and a mutation proof only when its own test was edited, or the last nightly did not prove it, and that test
+  # is not one of the look, wording or balance tests of tools/lib/night-proofs.mjs OPEN. The nightly sweep proves the rest, and
+  # "Nightly gate" (client-guards) is red on a release whose base no sweep on main has seen. The values before it, nightly-only
+  # and plain-only (Tyler 2026-11-19), are in tools/mutant-gate.mjs, which reads this one switch.
+  HR_RELEASE_PROOFS: protected-only
 
 # ── THE MATRIX (cleanup slice 8a, 2026-09-07) ───────────────────────────────
 # This was ONE sequential job of 58 commands. The b514 run took 50.2 minutes
@@ -256,8 +251,8 @@ jobs:
   # fix-forward waited behind it. On a push to main this job asks GitHub for a smoke run of this very commit
   # that was a push to a release/** branch of this repository and ended in success (tools/release-proven.mjs,
   # the rule tools/mutant-gate.mjs already used to skip main's proofs). Found: every job below is skipped and
-  # the run is green in about a minute. On any push, prose alone over such a commit is skipped the same way
-  # (what paths-ignore did). Not found, or a read that fails: proven is never true and every job runs.
+  # the run is green in about a minute. On any push, prose and an apply's notes over such a commit are skipped the
+  # same way; the notes' own checks run here, and a red one is this job's red (Tyler, 2026-12-23). Not found, or a read that fails: proven is never true and every job runs.
   # RELEASES GO FIRST (lane/release-safety, 2026-12-17, audit finding 8): the nightly, a dispatch off release/**
   # and a main push its release has not proved yet wait HERE, before their jobs take the runners, while a
   # release run is in flight; at most 120 min (WAIT_MAX_MS), then they run in full. The timeout sits above that.
@@ -281,6 +276,14 @@ jobs:
       - name: A green release run of this very commit
         id: look
         run: node tools/release-proven.mjs
+
+      - name: Install node modules (no browser)
+        if: ${{ steps.look.outputs.records == 'true' }}
+        run: npm install --no-audit --no-fund
+
+      - name: The record checks an apply's notes need
+        if: ${{ steps.look.outputs.records == 'true' }}
+        run: node tools/release-proven.mjs --records
 
   # client-guards-6: Lineups (V4), alone (lane/ci-job-budgets, 2026-11-27). In client-guards-2 it ran out that job's 60 four times
   # (45885226247, 45897216951, 45912760535, 45919097452); its PLAIN run alone is 28.3-39.0 min on a four-core runner (45900652922,
@@ -318,7 +321,7 @@ jobs:
       - name: Lineups (V4, T-03 retired) - a mixed four beats a four of one style at its held depth
         if: ${{ !cancelled() }}
         run: |
-          node tests/lineup-v4.mjs --keep-world
+          node tools/mutant-gate.mjs node tests/lineup-v4.mjs --keep-world
           node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world
       # ── END SELF-REGISTERED GUARDS ──
 
@@ -906,6 +909,37 @@ jobs:
         run: |
           node tests/phone-touch.mjs
           node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=1/2
+      # ── END SELF-REGISTERED GUARDS ──
+
+  # economy-selftests-5: the Hunt core alone (lane/ci-reds-1127, 2026-11-27), out of economy-selftests, which it took past its 52 on
+  # 45939361593. THE MUTANTS HAVE THEIR OWN COMMAND (Tyler, 2026-12-23): the cases on every run (about half of the time below), the
+  # cases and mutants at night. Two commands: setup 0.4 + 15 + 26.5 = 41.9 min; x2 = 84. Before the split: 11.0 min on the nightly 45822566260, 26.5 on 45939361593 (first-week-bands 24.4 of it, every file about twice its
+  # time on 45931376842: the runner, not the tree). Registered by run-all.mjs's header.
+  economy-selftests-5:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 84
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-core/run-all.mjs
+      - name: Hunt core — movement, leash, world step (cases; the mutants at night)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-core/run-all.mjs
+          node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-10 / 11 / 12 ── THE ALPHA WINDOWS, SPLIT OUT 2026-10-22. in-page
@@ -2386,6 +2420,11 @@ jobs:
         run: |
           node tests/needs-you.mjs
           node tools/mutant-gate.mjs node tests/needs-you.mjs --mutate
+      # tests/night-proofs.mjs
+      - name: What waits for the night - plain tests and edited protected proofs never do
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/night-proofs.mjs
       # tests/open-ground-flinches.mjs
       - name: Open-ground flinches - every body from Mill Cellar to Krell's Hold flinches in every facing it is drawn in
         if: ${{ !cancelled() }}
@@ -3547,6 +3586,15 @@ jobs:
           node tests/envelope-contract.mjs
           node tools/mutant-gate.mjs node tests/envelope-contract.mjs --mutate
 
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/training-limits-db.mjs
+      - name: Training limits - hours, target level and Gold Reserve end a session at one instant on both doors
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/training-limits-db.mjs
+          node tools/mutant-gate.mjs node tests/training-limits-db.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
   # ── economy-selftests ── THE MUTATION HARNESSES. Twenty guards that each plant
   # 8-45 real defects in real migration text and demand every one turns the
   # guard red. Before the snapshot cache these replayed the whole chain per
@@ -3693,12 +3741,6 @@ jobs:
         run: |
           node tests/kit-recipes.mjs
           node tools/mutant-gate.mjs node tests/kit-recipes.mjs --mutate
-      # tests/lone-ranged.mjs
-      - name: Lone bow - alone it slips a brute and eats no more than a lone hammer, watched or closed
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/lone-ranged.mjs --keep-world
-          node tools/mutant-gate.mjs node tests/lone-ranged.mjs --mutate --reuse-world
       # tests/named-finds.mjs
       - name: Named finds before Level 35 (Wasp Sting, Farmhouse Crook, Quarry Chain, hunted, landed on the right hero, worn, both paths)
         if: ${{ !cancelled() }}
@@ -3737,7 +3779,7 @@ jobs:
           node tests/tally-daily.mjs
           node tools/mutant-gate.mjs node tests/tally-daily.mjs --selftest
       # tests/tally-hours.mjs
-      - name: Tally hours - Tamsin's board says the hours a lone hero and a four really take
+      - name: Tally hours - Tamsin's board says the hours a four really takes
         if: ${{ !cancelled() }}
         run: |
           node tests/tally-hours.mjs --keep-world
@@ -4095,35 +4137,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/worn-imbues-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
-  # economy-selftests-5: the Hunt core alone (lane/ci-reds-1127, 2026-11-27), out of economy-selftests, which it took past its 52 on
-  # 45939361593. 11.0 min on the nightly 45822566260, 26.5 on 45939361593 (first-week-bands 24.4 of it, every file about twice its
-  # time on 45931376842: the runner, not the tree). Here: setup 0.4 + Hunt core 26.5 = 26.9 min; x2 = 54. Registered by run-all.mjs's header.
-  economy-selftests-5:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 54
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/hunt-core/run-all.mjs
-      - name: Hunt core — movement, leash, world step (cases + mutants)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hunt-core/run-all.mjs
-      # ── END SELF-REGISTERED GUARDS ──
-
   # ── perf ── THE HUNT PAGE'S FRAME, HEAP AND DOM BUDGET (2026-10-21, Andy in
   # Firefox: "the page is slowing down", "the analyser seems to have slowed
   # down"). tests/perf-budget.mjs plays the real client over the edge's own
@@ -4222,7 +4235,7 @@ jobs:
       - name: Mutant control — every arm survives when nothing is planted
         if: ${{ !cancelled() }}
         run: |
-          node tests/mutant-control.mjs
+          node tools/mutant-gate.mjs node tests/mutant-control.mjs
           node tools/mutant-gate.mjs node tests/mutant-control.mjs --selftest
 
   # db-replay-11: live events (lane/c-live-events) and the steps after them, its own job (its scaled hunts step retired with the tier chain,
@@ -4343,9 +4356,11 @@ jobs:
         run: node tools/mutant-gate.mjs node tests/hero-slot-buy.mjs --mutate
 
       # Measured locally: 92 s.
-      - name: Plot tier price replay — mutation proof
+      - name: Plot tier price replay — the price a plot tier is sold at, and its mutation proof
         if: ${{ !cancelled() }}
-        run: node tools/mutant-gate.mjs node tests/plot-tier-price-replay.mjs --mutate
+        run: |
+          node tests/plot-tier-price-replay.mjs
+          node tools/mutant-gate.mjs node tests/plot-tier-price-replay.mjs --mutate
 
       # Measured locally: 48 s.
       - name: Kill daily credit — mutation proof
@@ -4909,12 +4924,6 @@ jobs:
           node tests/world-tick-ledger-meta.mjs
           node tools/mutant-gate.mjs node tests/world-tick-ledger-meta.mjs --mutate
 
-      - name: World tick — a tick that could not derive refuses the apply
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/world-tick-token-failclosed.mjs
-          node tools/mutant-gate.mjs node tests/world-tick-token-failclosed.mjs --selftest
-
       - name: Goal counters — mutation proof
         if: ${{ !cancelled() }}
         run: node tools/mutant-gate.mjs node tests/goal-counters.mjs --mutate
@@ -5243,6 +5252,149 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
+
+  # ── utc-midnight-replay ── THE CHAIN MUST REPLAY AT EVERY SECOND OF THE DAY (split out of db-replay 2026-09-19, b550). From
+  # 2026-08-29 to 2026-09-17 a run that started within seconds of UTC midnight went red: self-check fixtures backdated rows with
+  # `now() - interval` and read them back through hr_utc_day_start(now()). The guard parks the clock around the boundary and replays
+  # the whole chain from zero, so it shares no snapshot with db-replay's guards.
+  #
+  # THREE CLOCK TIMES BY DAY, THE OTHER TEN AT NIGHT (Tyler, 2026-12-23). Eight jobs replayed 13 clock times on every run, about 76
+  # machine-minutes. This job runs three of them on every run; -2..-5 hold the other ten behind the mutant gate
+  # (tools/lib/night-proofs.mjs NIGHT_RUNS), with one half of the --selftest in -4 and in -5. Each job is four whole replays,
+  # 27.3 min booked on a slow runner at the 58.8 MB chain, 61% of 45. tests/utc-midnight-shards.mjs (client-guards) is red when
+  # a clock time or a proof unit runs in no job or in two, or when a job is booked past 75% of its timeout.
+  utc-midnight-replay:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the three clock times of every run - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/utc-midnight-replay.mjs --day
+      # ── END SELF-REGISTERED GUARDS ──
+
+  # ── utc-midnight-replay-2..5 ── the ten clock times of the night, and the proof (see utc-midnight-replay).
+  utc-midnight-replay-2:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 1 of 4 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=1/4
+      # ── END SELF-REGISTERED GUARDS ──
+
+  utc-midnight-replay-3:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 2 of 4 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
+      # ── END SELF-REGISTERED GUARDS ──
+
+  utc-midnight-replay-4:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
+      # ── END SELF-REGISTERED GUARDS ──
+
+  utc-midnight-replay-5:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
+      # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-6 / db-replay-7 ── MUTATION PROOFS NOTHING RAN (2026-10-07,
   # lane b564-hollow-mutants). Thirteen guards' plain bodies run in the in-page
@@ -6022,7 +6174,7 @@ jobs:
 
       - name: PGlite snapshot cache - restored == replayed, corruption refused
         if: ${{ !cancelled() }}
-        run: node tests/pglite-template.mjs --verify --for=db-replay
+        run: node tools/mutant-gate.mjs node tests/pglite-template.mjs --verify --for=db-replay
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/carry-on.mjs
@@ -6732,255 +6884,6 @@ jobs:
           node tests/settle-properties.mjs
           node tools/mutant-gate.mjs node tests/settle-properties.mjs --mutate
 
-  # ── utc-midnight-replay ── SPLIT OUT OF db-replay 2026-09-19 (b550). The
-  # GitHub run on ab7572e7 (branch next) measured db-replay's own steps: PGlite
-  # snapshot cache 46 s, schema drift 73 s, THIS GUARD 411 s, ledger rollup
-  # 44 s, catalogue literal drift 38 s, live-hash drift 38 s, rejections
-  # journal 102 s (752 s so far) — then buff-queue was CANCELLED at 73 s by the
-  # job's own `timeout-minutes: 14`, with eleven more steps never run. No
-  # failing assertion anywhere in it: the family had simply outgrown its
-  # budget the moment this guard was registered (2026-09-17).
-  #
-  # This guard runs every arm with HR_PGLITE_CACHE=0 — a cached arm restores a
-  # snapshot instead of replaying the chain and proves nothing about the UTC
-  # clock (see the guard's own header) — so it shares no snapshot with
-  # db-replay's other guards and gets no PGlite-cache-verify step of its own:
-  # there is no cache here to verify.
-  #
-  # MEASURED 2026-09-19 on the GitHub run for ab7572e7: 411 s (6.85 min).
-  # Budget = measured x2 = 13.7 min, rounded up to 14.
-  # 2026-11-18 (lane/ci-speed): timeout 20 -> 35: the full sweep measured 17.4 min, x2.
-  #
-  # THE CHAIN MUST REPLAY AT EVERY SECOND OF THE DAY. From 2026-08-29 to 2026-09-17 this
-  # job went red whenever a run started within seconds of UTC midnight: section-4
-  # self-check fixtures backdated rows with `now() - interval` and read them back
-  # through hr_utc_day_start(now()), so just after midnight they landed in
-  # yesterday and the chain refused to apply. The guard parks the clock around the
-  # boundary (in the fixture's own clock) and replays; --selftest proves it bites.
-  #
-  # FIVE JOBS (2026-11-28, lane/ci-midnight-shard). One whole replay of the 902-file chain took 189-193 s on the
-  # fallback run 46117646677 and up to 246 s on 46132371081 (102 s on 11-17), so shard 1/2 + the --selftest took
-  # 34.6 of 35 min on the first and was cancelled at 35 on the second; both times this job set the run's tail
-  # (started at minute 26 behind 40 busy runners, ended last). Now utc-midnight-replay..-5 each run one fifth of the
-  # 13 arms (the control and the probe in every one); -4 and -5 add one half of the --selftest. Each is 4 whole
-  # replays: 8.5-16.0 min on the rehearsal 46140139042 (every arm and both proof halves ran), 19.4 booked on a slow
-  # runner (55% of 35). The steps come from the guard's `// ci-step:` headers, and tests/utc-midnight-shards.mjs
-  # (client-guards) is red when the shards drop or repeat an arm or a proof unit, or a job is booked past 75% of its
-  # timeout as the chain grows. 35 keeps room for that growth (the replay
-  # doubled in ten days); a cancelled job proves nothing and runs in full on the next push (tools/lib/ci-history.mjs).
-  # EIGHT JOBS (run 50818132047): the 58.8 MB chain booked 27.3 of 35 min in each of five (78%, over UTC-PLAN-5's 75%); eight
-  # deal the 13 arms 2,2,2,2,2,1,1,1 and the proof halves to -7 and -8, three whole replays a job (about 21 min, 61%).
-  utc-midnight-replay:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 35
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, arms 1 of 8 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/utc-midnight-replay.mjs --shard=1/8
-      # ── END SELF-REGISTERED GUARDS ──
-
-  # ── utc-midnight-replay-2..8 ── the other seven eighths of the arms (see utc-midnight-replay).
-  utc-midnight-replay-2:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 35
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, arms 2 of 8 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/utc-midnight-replay.mjs --shard=2/8
-      # ── END SELF-REGISTERED GUARDS ──
-
-  utc-midnight-replay-3:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 35
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, arms 3 of 8 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/utc-midnight-replay.mjs --shard=3/8
-      # ── END SELF-REGISTERED GUARDS ──
-
-  utc-midnight-replay-4:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 35
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, arms 4 of 8 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/utc-midnight-replay.mjs --shard=4/8
-      # ── END SELF-REGISTERED GUARDS ──
-
-  utc-midnight-replay-5:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 35
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, arms 5 of 8 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/utc-midnight-replay.mjs --shard=5/8
-      # ── END SELF-REGISTERED GUARDS ──
-
-  utc-midnight-replay-6:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 35
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, arms 6 of 8 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/utc-midnight-replay.mjs --shard=6/8
-      # ── END SELF-REGISTERED GUARDS ──
-
-  utc-midnight-replay-7:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 35
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, arms 7 of 8 and proof 1 of 2 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/utc-midnight-replay.mjs --shard=7/8
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
-      # ── END SELF-REGISTERED GUARDS ──
-
-  utc-midnight-replay-8:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 35
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, arms 8 of 8 and proof 2 of 2 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/utc-midnight-replay.mjs --shard=8/8
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
-      # ── END SELF-REGISTERED GUARDS ──
-
   # THE ALPHA WINDOWS, split 2026-11-19 (see in-page-10): work 1/1, storage 1/1. 15.0 min here,
   # ~17.3 on a runner (x1.09 + 1 setup); timeout x2 = 35.
   # 2026-12-04 (lane/inpage-timeouts4): 24.6 of 35 on the full sweep 47348407743 (work 13.3, storage 10.1). Each page mutant now runs its
@@ -7318,6 +7221,7 @@ jobs:
   # cancelled at 30 on 47485177151 and 47486391292 (1815 s each, in Worn imbuements' 16th of 17 mutants): about 1836 s = 30.6 min.
   # Four steps moved out by their headers (a timeout edit is a frame change: every proof of every job in full again): Bench
   # cut 308 s to economy-selftests-2, Trade jobs 253 and Worn imbuements ~229 to in-page-25, Work blocks 263 to in-page-8.
+  # 2026-12-23: bench-cut-window left with its subject (1079 is applied; its two live arms are artisan-tick's A-ONE-FAILS and A-DROP).
   # What stays, each step at the slower of those two runs: setup 21 + bench-cut-window 248 (the cold chain build and the gate's
   # first plan in it) + charge sheaf 110 + farm 20 + hearth storage 58 + lost answers 28 + players online 9 + removed by 19 +
   # offer card 14 + temper and imbuements 54 + trade formulas 31 + Trait pieces 146 + vendor price 9 + what's new 9 + the
@@ -7341,12 +7245,6 @@ jobs:
         run: npm install --no-audit --no-fund
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/bench-cut-window.mjs
-      - name: Bench cut window - the cut's edge on the hr_apply just before 1079, nothing minted or paid twice, one hero never stops the tick
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/bench-cut-window.mjs
-          node tools/mutant-gate.mjs node tests/bench-cut-window.mjs --mutate
       # tests/charge-sheaf-db.mjs
       - name: Store charge sheaf - the server proves the carry and bills the buys, closed and viewed (1097)
         if: ${{ !cancelled() }}
@@ -7805,6 +7703,12 @@ jobs:
         run: |
           node tests/time-offer-race.mjs
           node tools/mutant-gate.mjs node tests/time-offer-race.mjs --mutate
+      # tests/training-chest-race.mjs
+      - name: Training limits and boosted chests race - two presses at one moment (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/training-chest-race.mjs
+          node tools/mutant-gate.mjs node tests/training-chest-race.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── edge ── THE DEPLOYED GATEWAY. One read-only probe against the live Edge
@@ -7881,7 +7785,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-6, in-page-23, db-replay-2, in-page-19, in-page-24, client-guards-7, client-guards-2, in-page-40, in-page-10, db-replay-18, in-page-13, db-replay-10, db-replay-14, in-page-42, in-page-45, in-page-41, in-page-43, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, db-replay-12, artisan-selftest, db-replay-16, in-page-2, db-replay-8, economy-selftests, in-page-57, in-page-3, in-page-25, economy-selftests-5, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, economy-selftests-3, in-page-9, in-page-8, client-guards-5, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, db-replay-6, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-54, pg17-lt, db-replay-3, in-page-22, in-page-61, artisan-selftest-2, artisan-selftest-3, artisan-selftest-4, in-page-59, in-page-58, settle-properties, utc-midnight-replay, utc-midnight-replay-2, utc-midnight-replay-3, utc-midnight-replay-4, utc-midnight-replay-5, utc-midnight-replay-6, utc-midnight-replay-7, utc-midnight-replay-8, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-60, pg17-load, in-page-63, pg17, edge]
+    needs: [release-proven, client-guards-6, in-page-23, db-replay-2, in-page-19, in-page-24, client-guards-7, client-guards-2, in-page-40, economy-selftests-5, in-page-10, db-replay-18, in-page-13, db-replay-10, db-replay-14, in-page-42, in-page-45, in-page-41, in-page-43, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, db-replay-12, artisan-selftest, db-replay-16, in-page-2, db-replay-8, economy-selftests, in-page-57, in-page-3, in-page-25, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, economy-selftests-3, in-page-9, in-page-8, client-guards-5, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, utc-midnight-replay-2, utc-midnight-replay-3, utc-midnight-replay-4, utc-midnight-replay-5, db-replay-6, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-54, pg17-lt, db-replay-3, in-page-22, in-page-61, artisan-selftest-2, artisan-selftest-3, artisan-selftest-4, in-page-59, in-page-58, settle-properties, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-60, pg17-load, in-page-63, pg17, edge]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

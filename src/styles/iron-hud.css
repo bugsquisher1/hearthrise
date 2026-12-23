@@ -57,6 +57,8 @@
 :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { letter-spacing: -.5px; }   /* "Różdżka", "Strzelec" and "Pontaria" fit the slot */
 :root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) { inset-inline: 1px; line-height: .95; }   /* "Corpo a corpo" is two lines: the padlock beside its Level gives way (town review T102) */
 :root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) > i { width: 11px; height: 12px; }
+:root[data-ui="iron"]:not(:lang(en)) .hi-lock.is-arm { inset-inline: 0; }   /* "Machado" and "Różdżka", the weapon a slot needs, fit it */
+:root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: -1px; }
 :root[data-ui="iron"] .hi-bar .hb-slot.st-mana > .hb-slot-ico { filter: saturate(.55) brightness(.62); }
 :root[data-ui="iron"] .hi-bar .hb-slot.st-miss > .hb-slot-ico { filter: saturate(.5) brightness(.62); }
 :root[data-ui="iron"] .hi-bar .hb-slot.st-cast { z-index: 3; }
@@ -624,6 +626,17 @@
   :root[data-ui="iron"] .hi-gp:is(.is-supplies, .is-equipped) > .hi-gh { letter-spacing: .02em; }
   :root[data-ui="iron"] .hi-gp.is-supplies > .hi-gh { transform: translateX(6px); }
   :root[data-ui="iron"] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }   /* clear of the corner braces */
+}
+/* A HUD NARROWER THAN 1366 px (1920 x 1080 at Windows' 150% is 1280; its frame takes 18): the bar gives up 96 px of its 972, so it stands between the
+   loot list and the menu and lies on neither (hunting review H159). A locked slot keeps its padlock and Level, or the weapon it needs; the skill's name is in its tooltip */
+@container hud (max-width: 1344px) {
+  :root[data-ui="iron"] .hb-bar.hi-bar { --hi-slot: 40px; --hi-sup: 48px; }
+  :root[data-ui="iron"] .hb-slot > .hi-lock:not(.is-arm), :root[data-ui="iron"] .hi-lock { inset: 1px 0; row-gap: 0; line-height: 1; }
+  :root[data-ui="iron"] .hb-slot > .hi-lock:not(.is-arm) > i { grid-row: 1; grid-column: 1 / -1; justify-self: center; width: 22px; height: 24px; }
+  :root[data-ui="iron"] .hi-lock:not(.is-arm) > span { display: none; }
+  :root[data-ui="iron"] .hi-lock:not(.is-arm) > :last-child { grid-column: 1 / -1; justify-self: center; }
+  :root[data-ui="iron"] .hi-lock.is-arm > span { letter-spacing: -.5px; }
+  :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { display: none; }   /* "Machado" is wider than the slot: the weapon is in the tooltip as well */
 }
 /* Settings, Flashing Effects off: a Level gained rises on the medallion instead of bursting */
 :root[data-ui="iron"][data-flash="off"] .is-levelup .hi-hearth { background-position-y: -368px; animation: hi-soft 2s ease-out 1 both; }

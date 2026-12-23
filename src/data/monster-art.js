@@ -22,10 +22,9 @@
 //     portrait degrades silently and correctly. Art lands => add the id to
 //     `SHIPPED` => it appears. One line per delivery.
 //
-//  3. THE THREE-PLACE RENAME. An id used to appear in the PNG filename,
-//     `HR_MONSTER_GLYPHS`, and `LOCAL_MONSTER_ICON` in legacy.js, with only
-//     the last enforced. The filename is now DERIVED from the id, so those
-//     two can no longer disagree.
+//  3. THE RENAME. An id used to appear in the PNG filename and in two lists
+//     beside it, with only one enforced. The filename is now DERIVED from the
+//     id, and both lists are gone.
 //
 // TWO FOLDERS, ON PURPOSE. The 31 pre-wave portraits live in `painted/` in
 // the retired art direction; new work lands in `hearthfire/` (the lane Tyler

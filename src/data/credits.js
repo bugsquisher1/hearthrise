@@ -2,8 +2,7 @@
 // src/data/credits.js — WHO MADE WHAT THE GAME SHIPS THAT WE DID NOT MAKE, AND UNDER WHICH LICENCE (audit 2026-12-17 launch #9, #23).
 //
 // The Credits page (src/render/credits.js: Settings > Help, and the sign-in screen) is drawn from these rows only.
-//   GLYPH_SOURCES / MONSTER_GLYPH_SOURCES   every key of the baked icon atlas (src/data/glyphs.js window.HR_GLYPHS and
-//                    window.HR_MONSTER_GLYPHS) -> its game-icons.net source, 'author/icon'. Matched path for path against the
+//   GLYPH_SOURCES    every key of the baked icon atlas (src/data/glyphs.js window.HR_GLYPHS) -> its game-icons.net source, 'author/icon'. Matched path for path against the
 //                    game-icons/icons repository (master, read 2026-12-17). tests/credits.mjs is red for a baked icon with no row
 //                    here, a row whose author ICON_AUTHORS lacks, or a row for an icon the atlas no longer has.
 //   ICON_AUTHORS     an author's folder on game-icons.net -> the name the site credits (game-icons.net/about.html)
@@ -60,18 +59,6 @@ export const GLYPH_SOURCES = Object.freeze({
   uiArrow: 'delapouite/quiver', uiOre: 'faithtoken/minerals', uiCoinStack: 'lorc/cash', uiGem: 'lorc/emerald',
   uiNoAds: 'lorc/interdiction', uiPickaxe: 'lorc/mining', uiEvent: 'lorc/portal', uiPeople: 'lorc/two-shadows',
   uiHeart: 'sbed/health-normal', price: 'delapouite/two-coins', buy: 'lorc/knapsack', uiBar: 'delapouite/melting-metal',
-});
-
-/** The creature icons (window.HR_MONSTER_GLYPHS): key -> 'author/icon' on game-icons.net. */
-export const MONSTER_GLYPH_SOURCES = Object.freeze({
-  slime: 'lorc/gooey-daemon', warband_captain: 'lorc/barbute', dark_wizard: 'lorc/pointy-hat', small_wolf: 'lorc/wolf-head',
-  wraith: 'lorc/spectre', shadow_creeper: 'lorc/spectre', dire_wolf: 'lorc/wolf-head', venom_spider: 'lorc/hanging-spider',
-  death_knight: 'lorc/visored-helm', lich: 'lorc/crowned-skull', wolf: 'lorc/wolf-head', plague_swarm: 'lorc/wasp-sting',
-  warlock: 'lorc/hood', void_parasite: 'lorc/daemon-skull', rat: 'delapouite/rat', lesser_demon: 'lorc/daemon-skull',
-  archmage: 'lorc/wizard-staff', war_king: 'lorc/crowned-skull', goblin: 'delapouite/goblin-head', hobgoblin: 'delapouite/orc-head',
-  goblin_brute: 'delapouite/orc-head', goblin_warlord: 'delapouite/orc-head', giant_bat: 'delapouite/bat', dragon: 'lorc/dragon-head',
-  panther: 'lorc/cat', weak_skeleton: 'lorc/skull-crack', zombie: 'delapouite/shambling-zombie', ancient_bear: 'delapouite/bear-head',
-  bear: 'delapouite/bear-head', skeleton: 'lorc/skeleton-inside',
 });
 
 export const FONTS = Object.freeze([

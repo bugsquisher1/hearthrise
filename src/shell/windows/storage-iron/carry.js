@@ -19,7 +19,7 @@ import { buildChest } from '../../../session/home-intents.js';
 import { runIntent } from '../../intent-words.js';
 import { pieceName } from '../../piece-words.js';
 import { itemName } from '../../widgets/bits.js';
-import { DRAG_TYPE, DRAG_PIECE } from '../inventory/actions.js';
+import { DRAG_TYPE, DRAG_PIECE } from '../../drag-types.js';
 import { pieceSlotOf } from '../inventory/doll.js';
 import { putOn } from '../inventory/piece-acts.js';
 import { press } from '../storage.js';

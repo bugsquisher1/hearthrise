@@ -17,6 +17,7 @@ import { partyMovers } from './party-move.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { sceneOfResidue } from '../session/residue.js';
 import { mountShell } from '../shell/shell.js';
+import { warmWindows } from '../shell/renderers.js';
 import { leavingFor } from '../shell/window-manager.js';
 import { standing, standAgain } from '../shell/start-open.js';
 import { logFor } from '../hunt-view/combat-log.js';
@@ -195,6 +196,7 @@ export async function mountWorldPane(host, character, o) {
   }
   doc.removeEventListener('keydown', holdKey, true);
   for (const k of held) doc.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, k)));
+  const offWarm = warmWindows(doc.defaultView, shell.refresh);
   const offInset = shell.onInset((inset) => { if (runtime) runtime.setInset(inset); });
   /* ONE REPAINT PER TASK (tests/perf-budget.mjs; live v0.2.23, Andy in Firefox): an answer emits, and
      its listeners emit again inside it (an alert writes its residue, the summary recorder its list), so
@@ -212,7 +214,7 @@ export async function mountWorldPane(host, character, o) {
       gone = true;
       offChar();
       offInset();
-      shell.destroy();
+      offWarm(); shell.destroy();
       if (runtime) runtime.destroy();
       chrome.remove();
       pane.remove();

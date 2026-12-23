@@ -1786,3 +1786,7 @@
 .hw-pips i.is-new { background: var(--gold-2); box-shadow: 0 0 0 2px var(--gold-bg), 0 0 8px var(--gold); }
 /* no room until carry.css comes */
 .hw-co { display: none; }
+/* A side's mark or a piece's icon (bits.js factionIconHtml: Hunts, Character, the join prompt): the 32 px pixel icon at the screen's one density, never smoothed. */
+.hw-fx-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: max(32px, var(--icon-1)); height: max(32px, var(--icon-1)); color: var(--ink-3); }
+.hw-fx-mark:empty { display: none; }
+.hw-fx-mark .hh-icon { width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; }

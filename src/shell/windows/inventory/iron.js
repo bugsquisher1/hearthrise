@@ -173,8 +173,17 @@ function patchFoot(root, st, ctx, overWords) {
 
 /** Paint everything from the server's sections. `overWords`: index.js overBagWords. */
 export function patchIronBag(root, st, ctx, overWords) {
-  const { sc } = st, rare = rareCells(st);
+  const doc = root.ownerDocument, held = root.contains(doc.activeElement);
+  paintBag(root, st, ctx, overWords);
+  /* the press that had the keys is gone or off (a sale, a Trait taken): the Inventory takes them, so the next Escape is still this window's */
+  const at = doc.activeElement;
+  if (held && (!root.contains(at) || at.disabled || !at.getClientRects().length || at.closest('.iv-item.is-under'))) root.focus({ preventScroll: true });
+}
+function paintBag(root, st, ctx, overWords) {
+  const { sc } = st, rare = rareShown(st);
   leavePage(st);
+  /* Reroll pressed in Item Details goes with the item: the Inventory closed and opened again shows neither */
+  if (sc.reroll && sc.reroll.item && !subjectOf(st)) Object.assign(sc, { reroll: null, slot: null });
   /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */
   cls(root, 'is-folded', !!ctx.wm && ctx.wm.sizeOf('inventory') !== null && ctx.wm.sizeOf('inventory').w < FOLDED_BELOW);
   patchTabs(root, st, ctx, rare);

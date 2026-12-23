@@ -41,10 +41,6 @@ const SCRATCH = new WeakMap();
 /* `id`: the monster on this character's page. `from`: the ground (hunt id) its page was opened from, or null. `facts`: its facts as last worked out. */
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { id: null, from: null, facts: null, wornKey: null }; SCRATCH.set(cs, s); } return s; };
 
-/** The link that opens monster `id`'s page (src/shell/goto.js linkHtml, gotoAttr); `hunt`, the ground it was opened from, picks
-    whose numbers the page states (a link's `find`, taken by this page as it opens, never a row to ring). */
-export const factsTarget = (id, hunt = null) => ({ win: WIN, tab: id, find: hunt || null });
-
 const fact = (key, label) => '<div class="mf-fact"><dt>' + esc(t(label)) + '</dt><dd data-fact="' + key + '"></dd></div>';
 const head = (label, per) => '<h4 class="hw-hd-h">' + esc(t(label)) + (per ? ' <small class="hw-hd-per ' + per + '"></small>' : '') + '</h4>';
 
@@ -111,7 +107,7 @@ renderMonster.patch = function patchMonster(body, ctx) {
   const sc = scratchOf(cs);
   /* a creature's link named a monster (goto.js): only one a player can meet gets a page */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab(WIN) : null;
-  /* the same press named the ground it was opened from (factsTarget's find), spent here: no row of this page is rung for it */
+  /* the same press named the ground it was opened from (goto.js factsTarget's find), spent here: no row of this page is rung for it */
   const from = want && typeof ctx.wm.takeFind === 'function' ? ctx.wm.takeFind(WIN) : null;
   if (want && isMet(want) && (want !== sc.id || from !== sc.from)) {
     if (want !== sc.id) body.scrollTop = 0;

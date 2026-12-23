@@ -475,7 +475,7 @@ const RULES = {
     const { page, s } = await open();
     await s.visit(page);
     if (!(await workerAt(page, REAL))) return 'no worker';
-    const leaf = '/src/styles/market.css';
+    const leaf = '/src/styles/app.css';
     const key = leaf.slice(1) + '?v=' + NEXT;
     s.version = NEXT;
     s.deploy = DEPLOY_2;

@@ -12,13 +12,14 @@ import { cls, style } from '../../../render/paint.js';
 
 const WANT = 484, TIGHT_UNDER = 440, SHORT_VIEW = 900, EDGE = 8, PLATE = 26, CARDS = 160, LAP = 40;
 const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+const CHAT = '.is-home[data-hs-win="chat"]';   // Chat in its own corner: the one window the pane may lie over rather than over the bag
 const drawn = (b) => b.width > 0 && b.height > 0;
 
 /* what the pane may not cover: the windows open beside this one, the party's cards (`party`). A window this one already lies over is behind it */
 function blocksOf(frame) {
   const doc = frame.ownerDocument, f = box(frame);
   return [...doc.querySelectorAll('.hs-win:not(.is-leaving), [data-hs-widget="party"]')].filter((e) => e !== frame)
-    .map((e) => Object.assign(box(e), { party: e.matches('[data-hs-widget]') })).filter((b) => drawn(b) && b.top < f.bottom && b.bottom > f.top && (b.party || Math.min(b.right, f.right) - Math.max(b.left, f.left) < LAP));
+    .map((e) => Object.assign(box(e), { party: e.matches('[data-hs-widget]'), chat: e.matches(CHAT) })).filter((b) => drawn(b) && b.top < f.bottom && b.bottom > f.top && (b.party || Math.min(b.right, f.right) - Math.max(b.left, f.left) < LAP));
 }
 const cards = (blocks, w) => blocks.map((b) => (b.party ? Object.assign({}, b, { right: b.left + w }) : b));
 
@@ -35,12 +36,13 @@ export function placeItem(root, pane, ctx, on) {
   const party = blocks.find((b) => b.party);
   if (!was && party) PARTY.set(root, party.width);
   const gain = COL.get(root) || 0, now = box(frame), whole = was ? moved(now, gain, held) : now;
-  const seat = (f, w) => placePane(f, party ? cards(blocks, w) : blocks, EDGE, view.innerWidth - EDGE, WANT);
+  const seat = (f, w, b = blocks) => placePane(f, party ? cards(b, w) : b, EDGE, view.innerWidth - EDGE, WANT);
   let at = seat(whole, PARTY.get(root)), tight = false;
   if (gain && (at.side === 'over' || at.width < TIGHT_UNDER)) {
     const then = seat(moved(whole, -gain, held), CARDS);
     if (then.side !== 'over' && (at.side === 'over' || then.width > at.width)) { at = then; tight = true; }
   }
+  if (at.side === 'over') at = seat(whole, PARTY.get(root), blocks.filter((b) => !b.chat));
   if (tight) style(frame, '--iv-tight', Math.round((whole.right - whole.left - gain) / (box(frame).width / frame.offsetWidth)) + 'px');
   cls(root, 'is-tight', tight);
   const r = root.getBoundingClientRect(), scale = root.offsetWidth ? r.width / root.offsetWidth : 1;
@@ -60,9 +62,11 @@ export function seatItem(root, pane) {
   style(pane, 'min-height', pane.classList.contains('is-over') ? Math.round(f.height / scale) + 'px' : '');
   const p = box(pane);
   const layer = frame.closest('.hs-layer'), bar = doc.querySelector('[data-hs-widget="action-bar"]'), top = doc.querySelector('[data-hs-widget="hunt-topbar"]'), b = bar && box(bar), h = top && box(top.querySelector('.ht-bar.is-iron') || top);
-  const floor = (b && drawn(b) ? b.top : view.innerHeight) - PANE.gap;
   const roof = (h && drawn(h) && h.right > p.left && h.left < p.right ? h.bottom + PANE.gap : layer ? box(layer).top : EDGE) + PLATE / 2;
   const body = pane.querySelector('.it-body'), tall = p.height - body.getBoundingClientRect().height + body.scrollHeight * scale;
+  /* it ends over Chat where it fits there, else over the action bar */
+  const chat = doc.querySelector(CHAT), c = chat && box(chat), clear = !!c && drawn(c) && c.right > p.left && c.left < p.right && c.top - PANE.gap - Math.min(f.top, roof) >= tall;
+  const floor = (clear ? c.top : b && drawn(b) ? b.top : view.innerHeight) - PANE.gap;
   const y = Math.max(Math.min(f.top, roof), Math.min(f.top, floor - tall));
   style(pane, 'top', Math.round((y - r.top) / scale) + 'px');
   style(pane, 'max-height', Math.floor((floor - y) / scale) + 'px');

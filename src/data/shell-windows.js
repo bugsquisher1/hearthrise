@@ -81,8 +81,8 @@ import { TOWN_NAME } from './world/town/plan.js';
    hero's name as links"): the Menu's last lines on every screen, each the app's own press (`app`: its data-app, src/app/boot.js), never a
    window. `text` names the player text row of its label. */
 export const MENU_ACCOUNT = Object.freeze([
-  Object.freeze({ app: 'characters', text: 'heroes.character_list', glyph: 'uiPeople' }),
-  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', glyph: 'uiDoor' }),
+  Object.freeze({ app: 'characters', text: 'heroes.character_list', iron: 'heroes.hero_list', glyph: 'uiPeople' }),
+  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', iron: 'account.sign_out', glyph: 'uiDoor' }),
 ]);
 
 export const LAUNCHER_GROUPS = Object.freeze([

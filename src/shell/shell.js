@@ -44,7 +44,7 @@ import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
 import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
-import { pathShows } from '../session/path-sections.js';
+import { pathKeys } from './key-locked.js';
 import { switchOn } from '../session/player-switch.js';
 import { STACK_WINDOWS } from '../data/the-path.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
@@ -131,7 +131,7 @@ export function mountShell(root, o) {
     reducedMotion, byHand: handHeld, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id), mayShut: (id) => shutAsk(ctx, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
-    keyable: (id) => pathShows(ctx.peers(), ctx.account)(id),   // read on a key press, after ctx is built below: one list of heroes, ctx.peers
+    ...pathKeys(doc, () => ctx),
     stack: () => switchOn(ctx.peers(), STACK_WINDOWS),   // Settings Keep several windows open; off, one window at a time (Tyler 2026-12-20)
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */

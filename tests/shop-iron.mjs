@@ -164,6 +164,7 @@ const served = (e) => {
   e.inventory = Object.assign({}, e.inventory, { iron_helm: 2, iron_boots: 2, iron_belt: 1, copper_ring: 2, bronze_helm: 1, bronze_sword: 3 });
   e.shop.bids = Object.assign({}, e.shop.bids, { iron_helm: 40, iron_boots: 30, iron_belt: 20, copper_ring: 90, bronze_helm: 9, bronze_sword: 12 });
   e.shop.store = { limit: 20000, left: 20000, goods: ['iron_bar'] };
+  e.pieces = { pieces: [], sell_left: 0 };   // an account with no Rare: the server works out no count for it
   e.time_blocks = { hunt: { available: true, why: null, block_ms: 7200000, price: sum(1), n: 1, bought: 0, per_day: 2, level: 40, party: true, heroes: SEATS, skipped: [], auto: null } };
 };
 /* a panel as it is read: its words, whether it scrolls, and any row whose words are cut */
@@ -198,6 +199,7 @@ async function serviceRules(open, shot, fails, runs) {
       const r = await page.evaluate(PANEL, W);
       await shot(page, 'si10-' + viewport.width);
       if (!/Sales Left Today[\s\S]*Town Goods\s+20,000 gp[\s\S]*Resets In\s+\d/i.test(r.foot) || !r.footSeen) fails.push('SI-10 today\'s limits' + at + ' read ' + JSON.stringify(r.foot));
+      if (/Rares/i.test(r.foot)) fails.push('SI-10 a hero with no Rare is told how many it may still sell' + at + ': ' + JSON.stringify(r.foot));
       if (!/Sell Spare Gear/i.test(r.says) || r.unseen.length) fails.push('SI-10 CONTROL: the spare gear' + at + ' reads ' + JSON.stringify([r.unseen, r.says]));
     }
     if (errors.length) fails.push('SI-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -338,6 +340,7 @@ const MUTANTS = [
   ['SI-8 a shelf counts as one row', 'src/shell/windows/shop-iron/shelves.js', "const SHELF = 'section';", "const SHELF = 'div';"],
   ['SI-9 the party panel names the sum only', 'src/shell/windows/shop-iron/services.js', "'<b class=\"ik-gold\">' + gold(c.price) + '</b>'", "''"],
   ['SI-10 the limits stand under the spare gear and scroll away', 'src/shell/windows/shop-iron/sell.js', "return { item: null, pan, foot: IK.sec(", "return { item: null, foot: '', pan: pan + '<div style=\"height:400px\"></div>' + IK.sec("],
+  ['SI-10 no Rares reads as none left to sell', 'src/shell/windows/shop-iron/sell.js', "sales.left > 0 || holdsRares(st.cs) ? [[", "sales ? [["],
   ['SI-12 the Shop remembers Services', 'src/shell/windows/shop.js', "if (!want && !root.hasAttribute('data-opened') && st.sc.tab === 'services') st.sc.tab = 'buy';", ''],
   ['SI-5 the new Shop is drawn for everyone', 'src/shell/windows/shop.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];

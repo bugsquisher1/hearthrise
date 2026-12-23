@@ -127,6 +127,7 @@ export const ESTATE = {
   mats_needed: 'Materiais em Falta',
   mats_ready: 'Materiais Prontos',
   held_of: '{held} / {need}',
+  mat_drops: 'Cai em {place}',
   mat_n: '{item} ×{n}',
   material: 'Material',
   in_inventory: 'Inventário',

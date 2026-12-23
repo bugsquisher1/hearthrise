@@ -142,6 +142,7 @@ export const ESTATE_TEXT = Object.freeze({
   mats_needed: 'Materials Needed',
   mats_ready: 'Materials Ready',
   held_of: '{held} / {need}',
+  mat_drops: 'Dropped at {place}',
   mat_n: '{item} ×{n}',
   material: 'Material',
   in_inventory: 'Inventory',

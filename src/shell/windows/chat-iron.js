@@ -14,6 +14,7 @@
 import { CHAT_TABS } from '../../data/chat-channels.js';
 import { CHAT_ALPHA, CHAT_TIMES } from '../../data/panel-alpha.js';
 import { ALL_TAB } from '../../social/chat-store.js';
+import { findsOnce } from '../../social/chat-lines.js';
 import { isWhisperTab } from '../../social/whispers.js';
 import { switchOn, setSwitch, switchValue, setSwitchValue } from '../../session/player-switch.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
@@ -83,11 +84,11 @@ const ROOM = new WeakMap();
 /** The lines of `tab`, oldest first; All's are every room's by the server's time, the newest ALL_LINES of them. */
 export function ironChatLines(social, tab) {
   if (isWhisperTab(tab)) return social.whispers.lines(tab);
-  if (tab !== ALL_TAB) return social.chat.lines(tab);
+  if (tab !== ALL_TAB) return findsOnce(social.chat.lines(tab));
   const all = [], add = (room, lines) => { for (const l of lines) { ROOM.set(l, room); all.push(l); } };
   for (const r of ROWS) if (social.chat.shows(r.id)) add(r.id, social.chat.lines(r.id));
   for (const c of social.whispers.conversations()) add('whisper', social.whispers.lines(c.tab));
-  return all.sort((a, b) => a.at - b.at).slice(-ALL_LINES);
+  return findsOnce(all.sort((a, b) => a.at - b.at)).slice(-ALL_LINES);
 }
 
 /** A drawn line as the box shows it: coloured by its room, and on All under the room's name (System's notices say what they are). */

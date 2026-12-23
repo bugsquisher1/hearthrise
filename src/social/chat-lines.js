@@ -132,6 +132,23 @@ export function bodyOf(text, links) {
   return out;
 }
 
+/* The server's line of a found Rare, Very Rare or Signature (1511-rare-sealed.sql v_body): `finds` on its line names the finder. */
+const FOUND = /^found a (?:Rare|Very Rare|Signature)\b/;
+/* How far the finder's own alert and the server's line of one find may stand apart (piece-words.js PIECE_NEWS_MS: an alert is told that long). */
+const FIND_MS = 10 * 60 * 1000;
+
+/** `lines` with each find said once: an own alert of a find (`foundBy`, chat-store.js) goes where the server's line says the same find ("Orla found a
+ *  Rare Seal."), one for one; with the server's line missing (it tells only so many a day, and none of a hero who asked for quiet) it stays. Pure. */
+export function findsOnce(lines) {
+  const told = lines.filter((l) => l.finds);
+  if (!told.length) return lines;
+  return lines.filter((l) => {
+    const i = l.foundBy ? told.findIndex((s) => s.finds === l.foundBy && Math.abs(s.at - l.at) <= FIND_MS) : -1;
+    if (i >= 0) told.splice(i, 1);
+    return i < 0;
+  });
+}
+
 /**
  * One server row as a display line, or null.
  * @param {any} row
@@ -156,7 +173,7 @@ export function lineOf(row, o = {}) {
   /* A System row is the server's notice: one sentence, the hero's name first, no level or role tag. A town notice (a powder on the Hearth)
      is one too: with no Local channel it is written to System (1041-social-clans.sql hr_chat_zone_of), and no player can write System. */
   if (!whisper && row.channel === 'system') {
-    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null,
+    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null),
       slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)]
         : partsOf(noticeLine(TOWN_LINES, name + ' ' + body), true), toId: null, toName: null, system: true };
   }

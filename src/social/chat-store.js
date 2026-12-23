@@ -251,7 +251,8 @@ export class ChatStore {
       for (const a of alerts.list().slice().reverse()) {
         if (this._alertSeen.has(a.id)) continue;
         this._alertSeen.add(a.id);
-        this._push('system', Object.assign(systemLine('alert:' + a.id, a.text, this._serverNow()), a.brief ? { brief: a.brief } : null), true);   // brief: the new interface's shorter line (chat-iron.js)
+        this._push('system', Object.assign(systemLine('alert:' + a.id, a.text, this._serverNow()), a.brief ? { brief: a.brief } : null,
+          String(a.id).startsWith('piece:') && a.hero ? { foundBy: a.hero } : null), true);   // brief: the new interface's shorter line; foundBy: whose find it tells (chat-iron.js)
         any = true;
       }
       if (any) this._changed();

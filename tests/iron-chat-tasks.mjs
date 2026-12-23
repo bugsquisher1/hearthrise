@@ -8,7 +8,7 @@
 //   IC-1  an edge or a corner moves only its own sides, never under the smallest box nor past the World; the size is kept for every open hero; a
 //         box held up off a menu goes back where it was put (hunting review 2026-12-22, H28)
 //   IC-2  the Trade tab is there only once the server says it holds the room, in the new interface's chat and never in today's
-//   IC-3  All reads every room by the server's time; while it is on screen nothing is unread, and closed Chat counts every room and conversation
+//   IC-3  All reads every room by the server's time; a found Rare is said once (H81); while it is on screen nothing is unread, and closed Chat counts every room and conversation
 //   IC-4  the field speaks to the tab read; All, System and Combat keep the room it spoke to, and a room that went away falls back to Global
 //   IC-5  the icon counts the payments the list has not shown; Completed is the server's day, newest first; the first task, paid on top of the
 //         day's limit, is the bonus one (H23)
@@ -26,6 +26,7 @@ import { readFileSync } from 'node:fs';
 import { edgeBox, sizeStore } from '../src/shell/window-sizes.js';
 import { heldTop } from '../src/shell/window-fit.js';
 import { ChatStore, ALL_TAB } from '../src/social/chat-store.js';
+import { lineOf } from '../src/social/chat-lines.js';
 import { CHAT_TABS } from '../src/data/chat-channels.js';
 import { ironChatLines, ironChatTab, ironChatTabs } from '../src/shell/windows/chat-iron.js';
 import { unreadOf } from '../src/shell/widgets/iron-feed.js';
@@ -81,6 +82,12 @@ async function check(M) {
   /* IC-3 */
   const all = M.ironChatLines(withTrade, ALL_TAB).map((l) => l.at);
   ok('IC-3', all.length === 4 && all.every((x, i) => !i || x >= all[i - 1]), 'All holds ' + all.length + ' of 4 lines, or out of order');
+  /* a find is said once: the server's line, and this hero's own alert only where the server told nobody of it (hunting review 2026-12-23, H81) */
+  const found = await socialOf(false), line = (n, name, min) => ({ id: '00000000-0000-4000-8000-0000000001' + n, channel: 'system', from_id: '00000000-0000-4000-8000-000000000001', from_name: name, body: 'found a Rare Seal.', created_at: at(min) });
+  found.chat._lines.get('system').push(lineOf(line('01', 'Orla', 0)));
+  found.chat.followAlerts({ list: () => ['Orla', 'Orla', 'Una'].map((hero, i) => ({ id: 'piece:' + i, kind: 'rare', hero, text: 'Rare Seal for ' + hero })), subscribe: () => () => {} });
+  const says = (tab) => M.ironChatLines(found, tab).filter((l) => l.system).map((l) => l.parts.map((x) => x.text).join('')).sort().join(' | ');
+  for (const tab of ['system', ALL_TAB]) ok('IC-3', says(tab) === 'Orla found a Rare Seal. | Rare Seal for Orla | Rare Seal for Una', tab + ' says the finds ' + says(tab));
   withTrade.chat._unread.set('trade', 3);
   ok('IC-3', M.unreadOf(withTrade) === 5, 'closed Chat counts ' + M.unreadOf(withTrade) + ' of 5 unread');
   withTrade.chat.view(ALL_TAB, true);
@@ -128,6 +135,7 @@ const MUTANTS = [
   ['IC-1', 'the box forgets where it was put', { heldTop: (p, h, r) => { const x = heldTop(p, h, r); return { put: x.top, top: x.top }; } }],
   ['IC-2', 'Trade shows before the server holds it', { ironChatTabs: (s, st) => { const x = ironChatTabs(s, st); return x.some((q) => q.id === 'trade') ? x : [x[0], x[1], { id: 'trade', label: '', unread: 0 }, ...x.slice(2)]; } }],
   ['IC-2', 'today\'s chat draws Trade', { chat: CHAT.replace(/!(\w+)\.iron/g, '$1') }],
+  ['IC-3', 'a find is said twice', { ironChatLines: (s, tab) => (tab === ALL_TAB ? ironChatLines(s, tab) : s.chat.lines(tab)) }],
   ['IC-3', 'All is one room after another', { ironChatLines: (s, tab) => (tab === ALL_TAB ? ['trade', 'global'].flatMap((r) => s.chat.lines(r)).concat(s.whispers.lines()) : ironChatLines(s, tab)) }],
   ['IC-3', 'private conversations are not counted', { unreadOf: (s) => unreadOf(Object.assign({}, s, { whispers: { conversations: () => [] } })) }],
   ['IC-4', 'the field speaks to whatever tab is read', { ironChatTab: (t, s, st) => { const x = ironChatTab(t, s, st); st.say = x; return x; } }],

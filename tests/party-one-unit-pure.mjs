@@ -19,7 +19,8 @@
 //   PU-2  THE FORMATION: the followers stand behind the lead (the side it faces away from), shoulders first; only this account's other
 //         heroes of the party follow, never another player's, and never one at its job in town (lane/job-walk)
 //   PU-3  ONE PARTY, ONE END LINE: four own heroes' ended lines of one party stand as ONE line in the party's words ("Party ended: out of
-//         stamina"), its close closes all four, its press opens the summary of the hero on screen; a solo hero's line stands alone
+//         stamina"), its close closes all four, its press opens the summary of the hero on screen; a solo hero's line stands alone;
+//         under ?ui=iron the party's own Leave has no line at all, its open report says it
 //   PU-4  THE PARTY'S SUMMARY ROWS: one row a seat, an own hero's figures its own card's, another player's a dash; none for a hero alone;
 //         a climb (qa-mid-1211 e) lists every hero of the party, each with the floor its own run ended on, "Climbing" while it still climbs
 //   PU-6  THE LAST STAND: a hero down in the Tower hands the screen to an own hero still climbing, and the last one down hands it back, the first
@@ -136,6 +137,12 @@ async function pure(base) {
     if (JSON.stringify(shown) !== JSON.stringify(['Party ended: out of stamina', 'Solo’s hunt has ended'])) fails.push('PU-3 the lines read ' + JSON.stringify(shown));
     const got = [await press('alert-x', 2), await press('alert-do', 2)];
     if (JSON.stringify(got) !== JSON.stringify(['4 | ', '4 | 2:hunt-summary'])) fails.push('PU-3 the party line did ' + JSON.stringify(got) + ', want its close and press to take all four, the press onto the hero on screen');
+    /* the party's own Leave under ?ui=iron: each hero leaves at its own swing, and the open report says them all (hunting review 2026-12-23) */
+    const leave = (slot, why, s) => partyHero(slot, [0, 1, 2, 3], [], { hunt: { ...ended(slot, why), session: { end_reason: why, ended_at: new Date(Date.parse(NOW) + s * 1000).toISOString() } } });
+    const told = (iron, rest, why = 'left') => { const on = leave(0, why, 0); return rest.map((cs) => M.PEL.onCard(cs, { viewed: 0, character: () => on }, iron)).join(); };
+    const left = [leave(1, 'left', 4), leave(2, 'left', -9), leave(3, 'left', 300)], out = [leave(1, 'stamina', 4)];
+    const says = [told(true, left), told(false, left), told(true, out), told(true, out, 'stamina')];
+    if (JSON.stringify(says) !== JSON.stringify(['same,same,', ',,', '', ''])) fails.push('PU-3 a Leave of the whole party is told by its report ' + JSON.stringify(says) + ', want the two that left with it alone');
   }
 
   { // PU-4 the party's summary rows
@@ -219,6 +226,10 @@ const MUTANTS = [
   ['a hero at its job is pulled into the formation', 'src/world/party-follow.js', 'if (u.ref && u.ref.work) return true;', ''],
   ['a party\'s ends stand one line a hero', 'src/shell/widgets/alerts.js', '    if (a.fold) {\n      const row', '    if (false) {\n      const row'],
   ['the party\'s line says the hero\'s words', 'src/shell/widgets/alerts.js', 'text: a.foldText || a.text, keys', 'text: a.text, keys'],
+  ['a whole party\'s Leave stands beside its own report', 'src/shell/party-end-lines.js', '|| left ?', '?'],
+  ['any two ends a moment apart are one Leave', 'src/shell/party-end-lines.js', "const left = iron && k.endReason === 'left' && (h.endReason === 'left' || h.endBy === nameOf(v)) &&", 'const left = iron &&'],
+  ['a Leave from before is told by this report', 'src/shell/party-end-lines.js', 'const LEFT_MS = 60000;', 'const LEFT_MS = 600000;'],
+  ['the older screens lose the party\'s line', 'src/shell/party-end-lines.js', 'const left = iron && ', 'const left = '],
   ['a solo hero folds as a party', 'src/shell/party-end-lines.js', '  if (!p || !h || !h.ended) return null;\n  const sent', "  if (!h || !h.ended) return null;\n  if (!p) return { fold: 'partyend:solo:' + h.huntId, foldText: t('summary.party_ended', { why: 'out' }), main: true };\n  const sent"],
   ['the party line\'s press opens the first hero, not the one on screen', 'src/shell/widgets/alerts.js', 'const at = a.fold && ctx.character', 'const at = false && ctx.character'],
   ['the summary rows invent another player\'s figures', 'src/shell/party-result.js', 'xp: card ? card.xp : null', 'xp: card ? card.xp : 0'],

@@ -29,14 +29,11 @@
 // THE TOP RANK (21 D-4): depth opens ranks (gear-steps.js rankDepths), the flame's luck lifts how often the top open rank lands:
 //   topRankPm x (1 + luck), at most topRankMaxPm, else one rank below
 // THE TRAIT CELL (24 G8; the designer's GEAR_STEPS.traitRoll, lane/band-floor): the roller rolls the SLOT first, among the Trait slots the
-// ground DROPS a piece of and holds a Trait for (its rollable cells), then a Trait of that ground and slot, so a new Trait dilutes only its
+// ground DROPS a piece of (a cape or jewelry slot always counts) and holds a Trait for (its rollable cells), then a Trait of that ground and slot, so a new Trait dilutes only its
 // own cell. A Rare's hours are the ground's whatever its cells: every Rare is a Trait piece, none is lost to an empty cell.
-// A MADE PIECE (capes and jewelry are bench-made, never dropped: the 14 Traits on those slots roll here; the designer's call, made in this
-// lane at the band-floor lane's ask). A cape or a jewel made with a ground's PART (`made.part`: the field on the part one of its bodies drops,
-// imbuements.js's one-a-body rule) rolls a Trait from that ground's (ground, slot) cell with the same roller and the same hours: each make is
-// worth the hunted hours its part took to find, so a make rolls Rare at partHours / 8 and Very Rare at partHours / 80 (never pity: a bench
-// press is not a kill; never depth: a part carries none, so its odds and its rank roll as at depth 1, the flame's luck
-// read as on a drop). One Trait piece per 8 hunted hours of parts, made or found: the market sees the same Trait supply either way.
+// CAPES AND JEWELRY (owner, 2026-12-23: "they drop from monsters like other blues"; the November plan to make them at a bench is replaced): the
+// Traits on those four slots roll here like every other, at the same hours. A Rare's hours are the ground's whatever its cells, so a new
+// slot adds no find; it shares the ground's with the slots it had. The piece it lands on: src/data/slot-ladders.js TRAIT_LADDER.
 //
 // PITY (04 guard 5, 21 section 4.2, gear-steps.js GEAR_STEPS.pity; THE ONE PITY, designer, lane/designer-pity, 2026-11-26, 12-targets 8.6):
 // a hero's chance rises with the finds it was owed and missed, reset on a hit, so the long-run rate is the stated one and the unlucky tail
@@ -73,8 +70,6 @@ export const DROP_HOURS = Object.freeze({
   depthPm: Object.freeze([1000, 2000]),
   topRankPm: 500,
   topRankMaxPm: 800,
-  /* A MADE PIECE'S ROLL (the header): the Trait slots the bench makes, and what names a made piece's ground (its part's home) */
-  made: Object.freeze({ slots: Object.freeze(['cape', 'necklace', 'ring', 'earrings']), part: 'part' }),
 });
 
 /** THE FORMULA: the per-kill chance of a row authored `everyHours`, for a hero who sees `killsHeadHour` of its kills an hour (the ground's

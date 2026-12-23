@@ -1412,7 +1412,7 @@
   "hr_cache_traits": {
    "class": "seeded",
    "note": "Generated catalogue (1437-ground-caches-catalogue.generated.sql, tools/gen-ground-caches.mjs from src/data/ground-caches.js): the rank I Traits a cache may offer as a piece, by ground and slot. Empty, no cache ever offers a Trait piece; rebuilt from repo, never restored.",
-   "replay": 63
+   "replay": 70
   },
   "hr_carry_parts": {
    "class": "seeded",
@@ -2239,7 +2239,7 @@
   },
   "hr_piece_bases": {
    "class": "seeded",
-   "replay": 440,
+   "replay": 502,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): the bases a ground drops in each Trait slot at its base item Level. Empty, every found piece is refused (piece_base). Rebuilt from repo, never restored."
   },
   "hr_piece_depths": {

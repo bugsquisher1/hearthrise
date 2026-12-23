@@ -10,16 +10,10 @@
 // THE RULE (the Tower weapons' rule, src/data/chests.js towerWeaponItems on lane/d-tower-weapons): each piece is the STANDARD helmet or
 // boots of its slot, armor weight and its key's tier (src/data/gear-tiers.js GEAR_LADDERS, `twin`), EVERY number copied (armor, the
 // weight's accuracy fields, crit, Level, book value, rarity, tier), plus ONE special attribute on a field the engine reads:
-//   meleePlus / rangedPlus     + that combat skill while worn (src/core/combat.js SKILL_PLUS_FIELDS, built on lane/d-tower-weapons:
-//                              it plays exactly as that many more skill levels, tests/hunt-core/tower-weapons-play.mjs)
-//   resistPm { element }       less damage from one element (combat.js equipmentStats -> elements.js resistProfile, capped at 40%)
-//   steadyPm                   a share off every blow (combat.js equipmentStats -> mitigation.js steadyPmOf, the cape's field)
-// One attribute for each slot and weight, the same kind at every tier, so a player learns it once (CATACOMB_ATTRS). Sizes follow the
-// special-attribute catalogue's at that tier (lane/d-special-attributes: + the style's skill 2 to tier 4 and 3 from tier 5, 6.5% of an
-// element); the plate boots' steady is this file's (CONFLICTS 2026-11-16: one table should hold it). MEASURED, not assumed
-// (tools/balance-sim/catacomb-armor.mjs): the design's +1 Defense plate helm beat the NEXT tier's helm on damage taken at 30, 60 and 88
-// (a Defense level is worth more than a tier of helm armor), so the plate helm carries the plate wearer's +Melee instead. Past Platinum a key's
-// pieces follow the armor line instead (Tyler 2026-11-16: past tier 7 a line is a budget, never twins).
+//   mightPm   the helmets: a share more on every blow and heal (combat.js equipmentStats -> member.js -> hunt/amount.js mightSteps)
+//   steadyPm  the boots: a share off every blow (combat.js equipmentStats -> hunt/amount.js; off the scale mitigation.js steadyPmOf), a cape's field
+// One attribute a slot, the same kind at every tier and weight (CATACOMB_ATTRS), 1 / 1.5 / 2 / 3% by key. Both are the gear's own and land whole,
+// outside the caps a crit build or a meal can fill. Past Platinum a key's pieces follow the armor line instead (Tyler 2026-11-16: past tier 7 a line is a budget, never twins).
 //
 // SHIPPING: the pieces of CATACOMB_ARMOR_NOW's tiers (CATACOMB_ARMOR_SHIPPED; Bronze and Silver with lane/c-catacombs, Gold and Platinum with
 // lane/d-catacomb-gold-platinum, both 2026-11-18) are spread into src/data/items.js and their lines into item-descriptions.js; src/data/chests.js
@@ -42,15 +36,15 @@ export const WING_LEAN = Object.freeze({
   bone: Object.freeze({ wing: 'bone', name: 'Bone Key', helmet: 700, boots: 300 }),
 });
 
-/* One attribute for each slot and weight. `field` the item field, `element` the resistPm key, `size` by gear tier, `say` the card's
-   first sentence ({n} the number as the player reads it). */
+/* One attribute for each slot, the same on every armor weight, so a player learns two (owner 2026-12-23; healing with the damage is the designer's, so a healer's hat is worth wearing). `field` the item field, `size` by gear tier
+   in permille, `say` the card's first sentence ({n} the number as the player reads it). WHY THESE TWO: a + skill moves only basic-attack accuracy on
+   the open grounds since the step damage formula (0 to 0.2% damage measured, 2026-12-23), and an element's resistance played on one or two grounds
+   each and on none past Level 98. A share of every blow plays everywhere. */
+const MIGHT = Object.freeze({ field: 'mightPm', size: Object.freeze({ 2: 10, 4: 15, 6: 20, 7: 30 }), say: 'Damage and healing +{n}%.' });
+const STEADY = Object.freeze({ field: 'steadyPm', size: Object.freeze({ 2: 10, 4: 15, 6: 20, 7: 30 }), say: 'Damage taken −{n}%.' });
 export const CATACOMB_ATTRS = Object.freeze({
-  'helmet:plate': Object.freeze({ field: 'meleePlus', size: Object.freeze({ 2: 2, 4: 2, 6: 3, 7: 3 }), say: 'Your Melee counts as {n} higher while you wear it.' }),
-  'helmet:leather': Object.freeze({ field: 'rangedPlus', size: Object.freeze({ 2: 2, 4: 2, 6: 3, 7: 3 }), say: 'Your Ranged counts as {n} higher while you wear it.' }),
-  'helmet:cloth': Object.freeze({ field: 'resistPm', element: 'ember', size: Object.freeze({ 2: 65, 4: 65, 6: 65, 7: 65 }), say: 'You take {n}% less fire damage.' }),
-  'boots:plate': Object.freeze({ field: 'steadyPm', size: Object.freeze({ 2: 10, 4: 15, 6: 20, 7: 30 }), say: 'Every hit on you does {n}% less damage.' }),
-  'boots:leather': Object.freeze({ field: 'resistPm', element: 'poison', size: Object.freeze({ 2: 65, 4: 65, 6: 65, 7: 65 }), say: 'You take {n}% less poison damage.' }),
-  'boots:cloth': Object.freeze({ field: 'resistPm', element: 'frost', size: Object.freeze({ 2: 65, 4: 65, 6: 65, 7: 65 }), say: 'You take {n}% less ice damage.' }),
+  'helmet:plate': MIGHT, 'helmet:leather': MIGHT, 'helmet:cloth': MIGHT,
+  'boots:plate': STEADY, 'boots:leather': STEADY, 'boots:cloth': STEADY,
 });
 
 const p = (id, key, slot, weight, twin, name, line) => Object.freeze({ id, key, slot, weight, twin, name, line });

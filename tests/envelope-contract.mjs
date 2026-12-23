@@ -484,7 +484,7 @@ function sheetContract(R, cs, body) {
   const need = (sec, cond, msg) => { if (!cond) out.push({ sec, msg }); };
   const sh = R.CS.characterSheetOf(cs);
   const c = sh && sh.combat;
-  need('character_sheet', !!sh && sh.fresh && !!c && !!c.damage && c.damage.max >= 1 && c.defence !== null && c.accuracyPct !== null
+  need('character_sheet', !!sh && sh.fresh && !!c && !!c.damage && c.damage.max >= 1 && !!c.damageHalls && c.damageHalls.max >= 1 && c.defence !== null && c.accuracyPct !== null
     && c.critPct !== null && !!c.role,
     'after the sheet verb characterSheetOf yields ' + JSON.stringify(sh) + ' from ' + JSON.stringify(body.character_sheet));
   const ss = R.IS.setupSlotsOf(cs);
@@ -900,7 +900,8 @@ const DB_MUTANTS = [
 const EDGE_MUTANTS = [
   ['hunt_track', 'src/core/hunt-track.js', '    hunt_track: pb.steps.map(', '    track: pb.steps.map('],
   ['hunt_server_now_ms', 'src/core/hunt-track.js', '    hunt_server_now_ms: Math.floor(', '    server_now_ms: Math.floor('],
-  ['character_sheet', join(FN, 'character-sheet.js'), '    damage: { min: 1, max: snap.maxHit },', '    dmg: { min: 1, max: snap.maxHit },'],
+  ['character_sheet', join(FN, 'character-sheet.js'), '    damage: blow.ground,', '    dmg: blow.ground,'],
+  ['character_sheet', join(FN, 'character-sheet.js'), '    damage_halls: blow.hall,', '    damage_hall: blow.hall,'],
 ];
 
 async function main() {

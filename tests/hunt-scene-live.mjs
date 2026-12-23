@@ -1150,7 +1150,9 @@ async function nodeRules(M) {
         if (!e.running()) { if (at > hold[0]) for (const d of f.units) if (!d.under && d.ref && d.ref.monster) r.before.add(d.unit); return; }
         if (at < hold[1]) { r.ups = cs.liveStats().catchUps; return; }
         const alive = new Set();
-        for (const k of [e.swingIndex() - 1, e.swingIndex()]) { const w = e.worldAt(k); if (w) for (const u of LM.WS.decodeStored(JSON.parse(w)).units) if (u.alive) alive.add(u.id); }
+        /* the worlds (one a 2 s swing) from the one the DRAWN moment stands in: the picture runs delayMs behind, so just past a swing it still shows the one before
+           (three monsters killed on the very swing counted as standing for that one frame) */
+        for (let k = Math.min(e.swingIndex() - 1, Math.floor((at - cs.timeline.delayMs()) / 2000)); k <= e.swingIndex(); k++) { const w = e.worldAt(k); if (w) for (const u of LM.WS.decodeStored(JSON.parse(w)).units) if (u.alive) alive.add(u.id); }
         if (!alive.size) return;
         if (r.back === null) { r.back = at; r.killed = [...r.before].filter((u) => !alive.has(u)).length; }
         if (at < r.back + 1000) return;

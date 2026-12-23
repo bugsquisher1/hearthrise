@@ -2138,7 +2138,7 @@ async function nodeRules(M) {
       const env = clone(LIVE);
       env.hunt_settings = Object.assign({}, env.hunt_settings, { role, slots: [], store: [] });
       env.equipment = equipment; env.inventory = items;
-      if (!hunting) env.hunt = null; else delete env.hunt.bag;
+      if (!hunting) env.hunt = null; else env.hunt.session.bag = Object.entries(items).map(([item, left]) => ({ item, left }));   // a hunt spends its own bag
       const cs = new M.C.CharacterSession({ slot: 0, uid: '11111111-2222-3333-4444-555555555555',
         server: { rpc: async () => ({ ok: true, body: clone(env) }), accrue: async () => ({ ok: true, body: { ok: true, accrued: false } }) },
         setTimer: () => 0, clearTimer: () => {}, now: () => 1000 });

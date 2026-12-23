@@ -18,7 +18,8 @@
 //         Hunting Risk head goes to the rest and back (H35, H54)
 //   HU-16 over a fight at 1366x768: H lights the picked ground and opens no tooltip, nor does a pointer at rest where the window opens; a step of the
 //         focus and of the pointer does (H74); on a ground far above the party the Depth bar and its numbers are in view with one row of the action
-//         bar open, also on a screen 720 px high, and with both (H22); every ground's name is whole beside a scrollbar
+//         bar open, also on a screen 720 px high, and with both (H22); every ground's name is whole beside a scrollbar, and a hero's with
+//         both rows open
 //   HU-17 over a fight at 1366x768 in Polish and Portuguese what a death takes stands word by word apart, inside its strip, with Bold inside the page and the
 //         Depth bar in view (2026-12-23: the words ran together and pushed half of Bold under the frame)
 //   HU-15 a press while a Risk is being saved is kept (H71): the last Risk pressed is the one saved, then Start Hunt goes; a save refused starts nothing
@@ -55,9 +56,9 @@ const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { wi
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0 } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric' } = {}) => (e) => {
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
-  const kit = [['Aldric', 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
+  const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
   e.level = level; e.gold = 48200; e.skills.level = charXpForLevel(level);
   e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(level), gold: 48200 }, now ? {} : { active_kind: 'idle', active_id: null });
   e.stamina = { ms: 9 * 3600e3, at: e.now, max_ms: 12 * 3600e3, hunting: !!now };
@@ -315,7 +316,7 @@ async function checks(overrides, shots, opts) {
       await it.ctx.close();
     }));
     if (runs('HU-16')) {
-      const it = await show(SIZES[0], { now: 'bellstone_cut', risk: 'bold', level: 5, deep: 12 }), { page } = it;
+      const it = await show(SIZES[0], { now: 'bellstone_cut', risk: 'bold', level: 5, deep: 12, name: 'Bartholomew Ashgrove' }), { page } = it;
       if (!it.ok) fails.push('HU-16 CONTROL: the window did not open over a fight');
       else {
         const tip = () => page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.innerText.replace(/\s+/g, ' ').trim().slice(0, 60) : ''; });
@@ -359,7 +360,8 @@ async function checks(overrides, shots, opts) {
         await page.evaluate(() => { for (const b of document.querySelectorAll('.hi-key[data-hs-act="hi-fold"]')) b.click(); });
         await page.waitForTimeout(700);
         await shot(page, 'hunts-iron-far-above-2');
-        const two = await depth();
+        const two = await depth(), names = await page.evaluate((w) => [...document.querySelectorAll(w + '.hi-seat-name')].filter((e) => e.scrollWidth > e.clientWidth || e.clientHeight > 40).map((e) => e.textContent), W);
+        if (names.length) fails.push('HU-16 with both rows open a hero\'s name is cut or broken: ' + names.join(', '));
         if (!(two.cap < 450 && low.cap > 450 && low.cap < 530 && one.cap > 530 && [one, low, two].every((x) => x.warned && x.costs))) fails.push('HU-16 CONTROL: ' + JSON.stringify([one, low, two]));
         for (const [n, x] of [['one row', one], ['one row on a screen 720 px high', low], ['both rows', two]]) if (!x.bar || !x.ends) fails.push('HU-16 on a ground far above the party, ' + n + ' of the action bar open, the Depth bar ' + (x.bar ? 'keeps its numbers' : 'is') + ' out of view');
         /* the browser of a test draws no scrollbar: a thin one's 10 px are taken off the list */
@@ -503,6 +505,7 @@ const MUTANTS = [
   ['HU-16 the warning keeps its sentence over a fight', 'src/styles/hunts-iron.css', '.is-iron.is-short .hf-threat > p { display: none; }', '.is-iron.is-short .hf-threat > p { display: block; }'],
   ['HU-16 the reading over the Depth bar keeps two lines', 'src/styles/hunts-iron.css', '.is-iron.is-fight .hd-trip >', '.is-iron.is-fought .hd-trip >'],
   ['HU-16 the warning keeps two lines with both rows open', 'src/styles/hunts-iron.css', '.is-iron.is-low .hf-threat:not([hidden]) { display: flex;', '.is-iron.is-low .hf-threat:not([hidden]) { display: block;'],
+  ['HU-16 a hero\'s name is cut with both rows open', 'src/styles/hunts-iron.css', '.is-iron.is-low .hi-seat-name { margin: 0; font-family: var(--f-ui); }', '.is-iron.is-low .hi-seat-name { margin: 0; width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'],
   ['HU-16 the longest name is cut beside the scrollbar', 'src/styles/hunts-iron.css', '.is-iron .hw-hunt-name { margin: calc(-1 * var(--m-ap)) calc(-2 * var(--m-ap)) 0 0; }', '.is-iron .hw-hunt-name { margin-top: calc(-1 * var(--m-ap)); }'],
   ['HU-15 a Start pressed while the Risk is saved is lost', 'src/shell/windows/hunts.js', 'sc.saving.enter = hunt;', ''],
   ['HU-15 a second Risk pressed while the first is saved is lost', 'src/shell/windows/company-pane.js', 'sc.saving.risk = risk;', ''],

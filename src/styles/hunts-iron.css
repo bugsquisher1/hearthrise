@@ -489,8 +489,8 @@
 /* OVER A FIGHT WITH BOTH ROWS OF THE ACTION BAR OPEN (hunt-iron-page.js is-low; review 2026-12-23 H22): the map and Hunting Depth keep the room. The pictures,
    the map's key, the warning's sentence and the heroes' faces come back with it: the head, the figures and each hero's Level stay. */
 :root[data-ui="iron"] .is-iron.is-low :is(.hd-intro, .hd-scene, .hmap-legend, .hf-threat > p, .hi-face, .hi-seat-st, .hi-fit) { display: none; }
-:root[data-ui="iron"] .is-iron.is-low .hi-seat { grid-template: "name lv" / minmax(0, 1fr) auto; }
-:root[data-ui="iron"] .is-iron.is-low .hi-seat-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .is-iron.is-low .hi-seat:not(.is-open) { display: flex; flex-wrap: wrap; place-content: center space-between; align-items: baseline; }
+:root[data-ui="iron"] .is-iron.is-low .hi-seat-name { margin: 0; font-family: var(--f-ui); }
 /* ...a reading over the Depth bar stands on one line where its words fit, so on Bold the numbers under the bar are in view too */
 :root[data-ui="iron"] .is-iron.is-fight .hd-trip > div:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: calc(2 * var(--m-ap)); }
 /* ...and on a ground far above the party the Depth bar stays in view under the warning: with one row its sentence goes to the tooltip (hunt-facts.js), with both the

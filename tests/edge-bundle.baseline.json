@@ -1493,6 +1493,11 @@
         "bytes": 4252841,
         "on": "2026-12-23",
         "why": "the Greenfire Smelter's two creatures cast its own two spell rows (closed ground)"
+      },
+      {
+        "bytes": 4252955,
+        "on": "2026-12-23",
+        "why": "the owner's closer default Distances: a comment on rule-subjects.js ROLE_DEFAULTS (healer 3, Mage 4)"
       }
     ]
   }

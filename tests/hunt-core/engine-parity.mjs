@@ -377,6 +377,9 @@ const SEED = '-4611686018427387904';
    (594 -> 592), sewer-2 from 5 (114 -> 116), muster-steps-4 from 1 (195 as pinned); glade-1-kite held at every settle. Cause: a healer picks a
    spot it can heal the leader from, and no ranged hero walks through the ring to its spot (src/core/hunt/roles.js leaderInReach, rangedPos).
    Proved: the set without the two (998bdc649e) holds every pin. */
+/* RE-PINNED 2026-12-23 (new heroes at Distance 3 and 4, Tyler), DEFAULTS MEANT TO MOVE THEM: every pin with a healer or a Mage (kills warrens-4
+   281 -> 288, glade-4 592 -> 584, sewer-2 116 -> 115, muster-steps-4 195 -> 204); glade-1-kite, a lone ranger, held. Cause: the healer's
+   default 5 -> 3 and the Mage's 6 -> 4 (src/data/rule-subjects.js, 1826). Proved: with 5 and 6 put back every pin holds. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

@@ -214,11 +214,13 @@ async function checks(overrides) {
             : k === 'party' ? { id: PID, members: [{ seat: 0, weapon: 'club' }, { seat: 1, weapon: 'staff', role_pick: 'healer' }], self_seat: 1, leader_seat: 0 } : null) };
           barNow = barOf('salted_swordfish'); levelNow = { xp: 1, level: 85, into: 0, need: 1 };
           const pk = pane(1, { hunt: 'krells_hold', party: { id: PID, isLeader: true, seats: [{ seat: 0 }, { seat: 1 }] }, peers: [peer] }, realHall);
+          const piet = { ...peer, slot: 2, read: (k) => (k === 'name' ? 'Piet' : peer.read(k)) };
+          const two = pane(1, { hunt: 'krells_hold', party: { id: PID, isLeader: true, seats: [{ seat: 0 }, { seat: 1 }, { seat: 2 }] }, peers: [peer, piet] }, realHall);
           levelNow = { xp: 1, level: 5, into: 0, need: 1 };
           const low = pane(1, { hunt: 'krells_hold' }, realHall);
           barNow = null; levelNow = null;
           const q = (p, s) => { const e = p.det.querySelector(s); return e.hidden ? null : e.textContent; };
-          krellTable.door = { card85: q(pk, '.hw-hall-bars'), food85: q(pk, '.hw-hall-food'), card5: q(low, '.hw-hall-bars') };
+          krellTable.door = { card85: q(pk, '.hw-hall-bars'), food85: q(pk, '.hw-hall-food'), card5: q(low, '.hw-hall-bars'), two: q(two, '.hw-hall-food') };
         }
         /* the warning names the seat whose key it uses up, and the confirm sends the one verb though this hero holds no key */
         const sp = pane(0, { party: leader, sec: seatSec, partySec });
@@ -261,7 +263,7 @@ async function checks(overrides) {
     if (pn.leader.off) fails.push('BH-1 a party\'s leader with a key is off');
     if (!pn.noHall.hidden) fails.push('BH-1 a ground with no hall shows the section');
     /* Labels (lane/d-labels-sweep, Tyler 2026-11-14 "Those are much better"): the food floor, then the tips' heading, Strategy (CLAUDE.md §11). */
-    if (pn.shrimp.bars !== 'Bring Salted Lobster or better on every bar Strategy'
+    if (pn.shrimp.bars !== 'Bring Salted Lobster or better on every bar\nStrategy'
       || pn.shrimp.tips !== 'Healer: Greater Mend under 85%|Everyone: Eat under 75%' || pn.shrimp.food !== 'Salted Shrimp in slot 1 is too weak here. Use Salted Lobster.') fails.push('BH-1 the hall\'s food and bar lines read ' + JSON.stringify(pn.shrimp));
     /* QA pass 5: the hall's measured four reads as advice, and the party it would take is named from each seat's own kit (a ranger is a Ranger) */
     {
@@ -308,8 +310,9 @@ async function checks(overrides) {
       fails.push('BH-1 Krell\'s hall food line reads ' + JSON.stringify(kf));
     /* BH-1 one food a hero: the door names the stronger of the hall's floor and the hero's Level's food, and a party hero under it is told */
     const kd = r.krellTable.door;
-    if (kd.card85 !== 'Bring Salted Swordfish or better on every bar Strategy' || !/^Salted Lobster in Mender's slot 1 .* Use Salted Swordfish\.$/.test(kd.food85 || '')
-      || kd.card5 !== 'Bring Salted Lobster or better on every bar Strategy') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
+    if (kd.card85 !== 'Bring Salted Swordfish or better on every bar\nStrategy' || !/^Salted Lobster in Mender's slot 1 .* Use Salted Swordfish\.$/.test(kd.food85 || '')
+      || kd.card5 !== 'Bring Salted Lobster or better on every bar\nStrategy') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
+    if (!/^Salted Lobster in Mender's slot 1 [^.]+\. Use Salted Swordfish\. Salted Lobster in Piet's slot 1 [^.]+\. Use Salted Swordfish\.$/.test(kd.two || '')) fails.push('BH-1 two heroes under the food read ' + JSON.stringify(kd.two));
     /* BH-8 (lane/ff-round3, pass H P1): the first win's numbers are this hero's: the tank's sure roll lands its sword, plate and helm (31.3% each)
        and its two uniques (3% each), and a crossbow or a codex reads 0; a later roll's table is everyone's */
     const ktank = r.krellTable.tank;
@@ -350,6 +353,7 @@ const MUTANTS = [
   { name: 'the door names the hall floor under the hero Level food (set-reds-1203g)', file: 'src/shell/windows/boss-hall-pane.js', from: 'storeName(hallFood(hall, heroVitalsOf(cs).level))', to: 'storeName(hall.storeFloor)', want: /BH-1/ },
   { name: 'a party hero is held to the hall floor, not their Level food', file: 'src/shell/weak-food.js', from: 'inBand(hall.hunt, level) ? hallFood(hall, level) : null', to: 'inBand(hall.hunt, level) ? hall.storeFloor : null', want: /BH-1/ },
   { name: 'the hall judges the bar on now while another setup goes in', file: 'src/shell/windows/boss-hall-pane.js', from: 'hall.storeFloor && !v.other ? foodShortWords(', to: 'hall.storeFloor ? foodShortWords(', want: /BH-1/ },
+  { name: 'two heroes under the food read with two full stops (H168)', file: 'src/shell/windows/boss-hall-pane.js', from: "return out.join(' ');", to: "return out.join('. ');", want: /BH-1/ },
   { name: 'the food line reads only the viewed hero\'s bar', file: 'src/shell/windows/boss-hall-pane.js', from: '    if (theirs) out.push(theirs);', to: '    if (false) out.push(theirs);', want: /BH-1/ },
   { name: 'the hall lists none of the changes that win', file: 'src/shell/windows/boss-hall-pane.js', from: "rows(box.querySelector('.hw-hall-tips'), tipLines(hall, v.party),", to: "rows(box.querySelector('.hw-hall-tips'), [],", want: /BH-1/ },
   { name: 'the hall never says what wins', file: 'src/shell/windows/boss-hall-pane.js', from: "  prop(bars, 'hidden', !advice);", to: "  prop(bars, 'hidden', true);", want: /BH-1/ },

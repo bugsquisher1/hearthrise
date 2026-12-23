@@ -23,7 +23,7 @@ export const EARLY = {
   does_ranger: 'Causa dano à distância. Flechas de Bronze são grátis.',
   way_mage: 'Varinha e Grimório',
   does_mage: 'Causa dano de fogo e gelo à distância. Usa mana e runas.',
-  way_club: 'Porrete',
+  way_club: 'Clava',
   does_club: 'Causa muito dano de esmagamento de perto.',
   way_dual_axes: 'Machadinhas',
   does_dual_axes: 'Causa dano de perto e faz os inimigos sangrarem.',

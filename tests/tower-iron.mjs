@@ -110,7 +110,7 @@ const training = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e);
 const lost = (e) => { world({ others: [] })(e); ended(e, 'millrace_sewer_called', 'died', 120000); const s = e.hunt.session;
   s.tally = { fight: { boss_pm: 480, fired: { eat: 3 } } }; s.call = e.hunt.call = { fights: 1, fight: 1, won: 0, paid_gold: 0, paid_stamina_ms: 120000 }; };
 /* ...and a hunt against the world boss the event's end sent home (played 2026-12-23: no Event Points, and "Left the hunt"), then one still on (1796) */
-const pond = (e, home) => { e.world_boss = { hunt: 'mill_pond', min_level: 13, live: !home, rehearsal: false, starts: null, ends: null, next: null, pool: null, points: 5478, marks: [], due: 0, buff_until: null, last: { session: SID, points: 420, home } }; };
+const pond = (e, home) => { e.world_boss = { hunt: 'mill_pond', min_level: 13, live: !home, rehearsal: false, starts: null, ends: null, next: null, pool: null, points: 5478, marks: [], due: home ? 2 : 0, buff_until: null, last: { session: SID, points: 420, home } }; };
 const bossOver = (e) => { world({ others: [] })(e); ended(e, 'mill_pond', 'left', 1500000); pond(e, new Date(Date.now() - 60000).toISOString()); };
 const bossOn = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e); e.hunt = { session_id: SID, hunt_id: 'mill_pond', ended: false, session: { id: SID, hunt: 'mill_pond', phase: 'hunting', preset: 0, entered_at: new Date(Date.now() - 1500000).toISOString(), tally: {} } }; e.hunt_analyzer = was; pond(e, null); };
 const ENDS = [
@@ -122,7 +122,7 @@ const ENDS = [
     presses: ['Train Again*', 'Close'] }],
   ['training still on', training, { title: 'Training Report', kick: 'Training', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'], presses: ['Close'] }, '.re-top', SIZES[1]],   // under today's hunt strip, which this fixture's town keeps, 1366 has 6 px too few
   ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with adds alive, boss at 48% HP: ', 'Area attacks cast: 0', 'Tip: Turning Blow, Fireball or Target on Lowest HP clears adds'] }, '.rp-kick'],
-  ['world boss', bossOver, { title: 'Hunt Report', why: 'Event ended', bossHead: 'World Boss', boss: ['Event Points: +420'], shut: ['Hunt Again', 'Enter from the World Boss panel'] }, '.rp-kick'],
+  ['world boss', bossOver, { title: 'Hunt Report', why: 'Event ended', bossHead: 'World Boss', boss: ['Event Points: +420', 'Rewards: Ready'], shut: ['Hunt Again', 'Event ended'] }, '.rp-kick'],
   ['world boss still on', bossOn, { title: 'Hunt Report', bossHead: 'World Boss', boss: ['Event Points: +420'] }, '.rp-kick'],
   ['climb still on', climbing, { title: 'Climb Report', kick: 'Climbing', keys: [], presses: ['Close'] }, '.rp-kick'],
 ];
@@ -318,6 +318,7 @@ const MUTANTS = [
   ['TI-10 the line of the foot stands on its rail', 'src/styles/report.css', ':is(.hh-intent-msg:empty, .rp-purse[hidden])', '.hh-intent-msg:empty'],
   ['TI-10 a boss\'s Tip runs out of the column', 'src/styles/report.css', '.rp-boss .ik-row { white-space: normal; }', '.rp-boss .ik-row { white-space: nowrap; }'],
   ['TI-10 every report is a hunt\'s by name', 'src/shell/windows/report-kind.js', "if (card.train) return 'train';", ''],
+  ['TI-10 its report never says a reward waits', 'src/shell/windows/report-side.js', '(worldBossOf(cs) || {}).due > 0 ?', 'false ?'],
   ['TI-10 a world boss hunt names no points', 'src/shell/windows/report-side.js', 'if (event) fight.unshift(', 'if (false) fight.unshift('],
   ['TI-10 the event\'s end reads as a Leave', 'src/session/world-boss-sections.js', 'b && b.sentHome ? EVENT_OVER : why', 'why'],
   ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) return \'<div class="bt"></div>\';', 'if (true) return \'<div class="bt"></div>\';'],

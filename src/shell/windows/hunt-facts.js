@@ -98,8 +98,8 @@ export const riskHtml = () => '<section class="hw-stance hf-risk" hidden><div cl
 
 /* THE PAGE ENDS ON A WHOLE ROW (the approved prototype): what does not fit waits under it, and the arrow on the Hunting Risk head says so and goes there
    (a scrollbar a system hides says nothing). A block is read row by row, a grid or a flex line is one row, and a heading never ends the page. */
-const HEADING = '.ik-sec, .hd-head, .hw-hd-h, .hl-sec, .hp-heads', FULL = 0.6;
-function lastRow(box, lim, top) {
+const HEADING = '.ik-sec, .hd-head, .hw-hd-h, .hl-sec, .hp-heads, .dg-h', FULL = 0.6;
+export function lastRow(box, lim, top) {
   let end = 0;
   for (const el of box.children) {
     if (!el.getClientRects().length) continue;

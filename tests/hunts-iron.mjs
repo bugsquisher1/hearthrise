@@ -11,7 +11,8 @@
 //         press are whole in view with nothing to scroll; from 1920 up the action bar stays uncovered, and the 2560 window is the wide one
 //   HU-2  the map: no two names lie over each other in any region, and a press on a name picks that ground
 //   HU-14 the whole map and the whole Overview at each size (review 2026-12-23: H02, H04, H11): no scroll on Steady, every ground's name on the paper,
-//         a gap between names on one line, and the Depth Guide's leaves inside the page
+//         a gap between names on one line, and the Depth Guide's leaves inside the page. Over a running fight at 1366 the guide's first page is whole
+//         to the chart's last line, and a longer page ends on a whole row with an arrow that goes to the rest
 //   HU-12 a warned ground says so once: its Depth bar and its press in view, and the press asks without naming the heroes again (H21)
 //   HU-13 the plates stand in one place on Steady and on Bold; on Bold the record is still in view, the page ends on a whole row, and the arrow on the
 //         Hunting Risk head goes to the rest and back (H35, H54)
@@ -240,6 +241,29 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-14', it);
     }));
+    if (runs('HU-14')) {
+      const it = await show(SIZES[0], { now: 'mosslight_glade' }), { page } = it;
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-14 CONTROL: the window did not open over a fight');
+      else {
+        await page.click(W + '[data-hs-act="depth-guide"]');
+        await wait(page, (w) => { const c = document.querySelector(w + '.dg-scene'); return !!c && c.width > 0; }, W, 4000);
+        for (const tab of ['rewards', 'moves', 'records']) {
+          await page.click(W + '.dg-tab[data-tab="' + tab + '"]');
+          await page.waitForTimeout(300);
+          await shot(page, 'hunts-iron-guide-in-fight-' + tab);
+          const leaves = await page.evaluate((w) => [...document.querySelectorAll(w + '.dg-leaf')].map((e) => {
+            const b = e.getBoundingClientRect(), row = [...e.children].find((x) => { const r = x.getBoundingClientRect(); return r.top < b.bottom - 1 && r.bottom > b.bottom + 1; });
+            return { over: e.scrollHeight > e.clientHeight + 2, cut: row ? row.textContent.trim().slice(0, 40) : null, arrow: !!e.nextElementSibling.getClientRects().length };
+          }), W);
+          if (leaves.length !== 2 || leaves.some((l) => l.cut || l.over !== l.arrow || (l.over && tab === 'rewards'))) fails.push('HU-14 the Depth Guide over a fight, ' + tab + ' ' + JSON.stringify(leaves));
+          if (tab === 'moves') {
+            await page.click(W + '.dg-leaf.is-more + .dg-more');
+            if (!(await wait(page, (w) => !!document.querySelector(w + '.dg-leaf.is-more.is-end'), W, 2500))) fails.push('HU-14 the arrow of the Depth Guide goes nowhere');
+          }
+        }
+      }
+      await done('HU-14', it);
+    }
     if (runs('HU-3', 'HU-4', 'HU-9', 'HU-11')) {
       const it = await show(SIZES[0], {}), { page } = it, perf = async () => page.evaluate((w) => { const e = document.querySelector(w + '.hd-perf'); return e.innerText.replace(/\s+/g, ' '); }, W);
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-4 CONTROL: the window did not open');
@@ -355,6 +379,8 @@ const MUTANTS = [
   ['HU-14 the short window keeps no room for the page', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { padding: calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); margin-top: calc(-4 * var(--m-ap)); }', '.is-iron .hw-hd-page { padding: calc(20 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); }'],
   ['HU-14 two names may stand end to end', 'src/shell/windows/hunt-map.js', 'const APART = 12;', 'const APART = 0;'],
   ['HU-14 the guide\'s picture is wider than its page', 'src/shell/windows/depth-guide.js', "if (cut) cv.style.width = o.w + 'px';", ''],
+  ['HU-14 the chart keeps its height over a fight', 'src/shell/windows/depth-guide.js', 'Math.min(40, low)', '40'],
+  ['HU-14 a long page of the guide is cut wherever it ends', 'src/shell/windows/depth-guide.js', "if (end) leaf.style.maxHeight = Math.ceil(end) + 'px';", ''],
   ['HU-12 the ask says the warning again', 'src/shell/windows/hunts.js', 'own: uiIron(ctx.doc) ? goingOwn(ctx.peers(), cs, lead, rejoining).length : 0', 'own: 0'],
   ['HU-13 what Bold costs moves the plates', 'src/styles/hunts-iron.css', '.is-iron .hf-risks { display: grid;', '.is-iron .hf-pen:not([hidden]) ~ .hf-risks { margin-bottom: calc(20 * var(--m-ap)); } :root[data-ui="iron"] .is-iron .hf-risks { display: grid;'],
   ['HU-13 the page is cut wherever it ends', 'src/shell/windows/hunt-facts.js', 'if (end > lim * FULL) page.style.maxHeight', 'if (false) page.style.maxHeight'],

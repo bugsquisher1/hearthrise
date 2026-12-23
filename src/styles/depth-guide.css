@@ -84,6 +84,16 @@
 :root[data-ui="iron"] .dg-warn > b { font-weight: 700; line-height: 1.3; font-family: var(--f-label); letter-spacing: .06em; color: var(--k-mk-coin-4); }
 :root[data-ui="iron"] .dg-leaf > .dg-warn > p { margin: 0; color: var(--k-map-slip); }
 
+/* more of a page below its last row: the arrow of the ground's own page (hunts-iron.css), in the book's ink */
+:root[data-ui="iron"] .is-iron .dg-more { --k-head: var(--k-map-wax); position: absolute; bottom: calc(12 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .dg-leaf.is-more + .dg-more { display: grid; place-items: center; }
+:root[data-ui="iron"] .is-iron .dg-leaf.is-end + .dg-more > i { transform: scaleY(-1); }
+/* over a running fight the book is lower still: the lines close up, so the page ends on the whole chart */
+:root[data-ui="iron"] .dg[data-size="low"] .dg-t { margin: 0 0 .2em; line-height: 1.3; }
+:root[data-ui="iron"] .dg[data-size="low"] .dg-h { margin-bottom: .2em; }
+:root[data-ui="iron"] .dg[data-size="low"] .dg-h:not(:first-child) { margin-top: .35em; }
+:root[data-ui="iron"] .dg[data-size="low"] .dp-bar { margin: var(--m-ap) 0 calc(2 * var(--m-ap)); }
+
 /* A SHORT WORLD (1366 x 768): the way back stands over the book, clear of the ground's title beside it */
 @media (max-height: 899px) {
   :root[data-ui="iron"] .dg > .dg-back { right: calc(8 * var(--m-ap)); }

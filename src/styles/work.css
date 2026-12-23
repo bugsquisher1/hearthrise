@@ -175,7 +175,6 @@
 .hw-job-fit > small:empty, .hw-fit-on { display: none; }
 .hw-fit-ico { flex: none; display: grid; place-items: center; width: 32px; height: 32px; background: var(--bg-0); box-shadow: var(--steel-well); color: var(--gold-2); }
 .hw-fit-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
-.hw-fit-ico:empty::before { content: '+'; font-weight: 700; }
 .hw-bench { position: relative; flex: 1 1 100%; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: var(--t-small); line-height: 1.35; }
 .hw-bench p { margin: 0; }
 .hw-bench-own { font-weight: 700; color: var(--gold-2); }

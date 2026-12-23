@@ -152,7 +152,7 @@ function patchFit(row, work, r, sc, job, glyphs, rate) {
   markup(pick, fitOptions(fits, on, rate));
   prop(pick, 'value', on);
   const set = fits.find((f) => f.id === on);
-  markup(row.querySelector('.hw-fit-ico'), set ? itemIconHtml(glyphs, set.item) : '');
+  markup(row.querySelector('.hw-fit-ico'), set ? itemIconHtml(glyphs, set.item) : '<b aria-hidden="true">+</b>');
   text(row.querySelector('.hw-fit-on'), set ? fitSays(set, rate) : t('work.fit_option', { name: t('work.fit_label'), effect: t('work.fit_none') }));   // (a sheet's: its picker is the slot alone)
   const note = row.querySelector('small');
   text(note, fitWords(fits, st.own));

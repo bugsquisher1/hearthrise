@@ -47,6 +47,7 @@
 //         the server refuses it; a Rare's row keeps all three
 //   PC-11 A WORN TOWER WEAPON SAYS ITS STEP (doll.js patchDoll; lane/tower-trait-reads): its slot reads "Weapon: <name>, Rare", the step its
 //         row's fixed Trait gives it (item-standing.js), as a worn Rare piece's does; a plain body's says none
+//   PC-11c ...AND SHOWS ITS GEM: the kit's rarity class on the slot of a Tower weapon, a worn Rare and a worn Very Rare, none on plain gear, gone with the piece
 //   PC-11b A SLOT WITH A GEAR CHOICE WAITING IS MARKED (doll.js patchDoll over the real upgradePlan): its class, its words, one mark in windows.css; a
 //         slot with none is bare, and the mark goes with the choice
 //   PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (src/core/upgrade-pick.js; lane/tower-weapon-keep): PC-5's two paths agree
@@ -391,7 +392,8 @@ async function pure(base) {
 
   /* PC-11 A WORN TOWER WEAPON SAYS ITS STEP (lane/tower-trait-reads): the doll's slot (patchDoll) reads "Weapon: <name>, Rare" for a plain
      item whose row always carries a Trait (traits.js fixedOn, the server's hr_piece_fixed), as a worn Rare piece's does; a plain body
-     says none (CONTROL) */
+     says none (CONTROL). PC-11c its gem stands in the slot too, a worn Rare's and Very Rare's as well, and goes with the piece (2026-12-23: the new
+     Inventory hides the old frame, and a worn purple looked plain) */
   {
     const fake = (at) => {
       const on = new Set();
@@ -405,6 +407,13 @@ async function pure(base) {
     const [tw, body] = slots.map((b) => b.at['aria-label']);
     if (tw !== 'Weapon: ' + BT.itemName('bierguard_sword') + ', Rare') out.push('PC-11 a worn Tower weapon\'s slot reads ' + JSON.stringify(tw));
     if (body !== 'Body: ' + BT.itemName('steel_platebody')) out.push('PC-11 (CONTROL) a worn plain body\'s slot reads ' + JSON.stringify(body));
+    const held = [[A, 'body', 'steel_platebody', 'very_rare'], [B, 'boots', 'steel_boots', 'rare']].map(([id, slot, base, rarity]) => row(id, { base, slot, rarity, worn: { slot: 0, equip_slot: slot } }));
+    const kit = { ...eq, boots: 'steel_boots', helmet: 'steel_helm' }, gs = Object.keys(kit).map((s) => fake({ 'data-slot': s }));
+    const gems = (pieces) => { DL.patchDoll({ querySelectorAll: () => gs }, { cs: csOf({ pieces: { pieces }, equipment: kit }), eq: kit, sc: {} }, { glyphs: {} });
+      return gs.map((b) => ['r-rare', 'r-epic', 'r-unique'].filter((c) => b.classList.contains(c)).join('+') || '-').join(); };
+    const lit = gems(held), out2 = gems([]);
+    if (lit !== 'r-rare,r-epic,r-rare,-') out.push('PC-11c the gems on a Tower weapon, a Very Rare body, Rare boots and a plain helmet read ' + lit);
+    if (out2 !== 'r-rare,-,-,-') out.push('PC-11c a Rare taken off leaves its gem: ' + out2);
     /* PC-11b (2026-12-18: the line said "pick one on the doll" and no slot said which) */
     const UP = await u('src/shell/upgrade-plan.js'), XP = await u('src/core/xp.js'), sk = (level) => ({ level, xp: XP.skillXpForLevel('melee', level) });
     const worn = { weapon: 'bramble_blade', body: 'steel_platebody' };
@@ -523,6 +532,8 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['a worn Rare\'s slot carries no gem (PC-11c)', 'src/shell/windows/inventory/doll.js', "    for (const [is, gem] of GEMS) cls(b, gem, std === is);\n", ''],
+  ['a worn Very Rare\'s gem is a Rare\'s (PC-11c)', 'src/shell/windows/inventory/doll.js', "['very_rare', 'r-epic']", "['very_rare', 'r-rare']"],
   ['a slot with a gear choice waiting is not marked (PC-11b)', 'src/shell/windows/inventory/doll.js', "    cls(b, 'is-choice', choose.has(s));\n", ''],
   ['a piece reads worn with its base gone', 'src/session/piece-sections.js', ' && eq[k] === p.base) || null;', ') || null;'],
   ['the free pieces keep the worn', 'src/session/piece-sections.js', "return sec ? sec.pieces.filter((p) => !p.worn && !p.escrow && !p.stored) : [];", "return sec ? sec.pieces.filter((p) => !p.escrow && !p.stored) : [];"],

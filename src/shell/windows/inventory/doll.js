@@ -42,6 +42,7 @@ import { t } from '../../../render/player-text.js';
 import { ironOn, tw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, storedPiecesOf, piecesOf, pieceById } from '../../../session/piece-sections.js';
+import { standingOf } from '../../item-standing.js';
 import { pieceName, traitWords, traitRules, ruleWords, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { pieceGoesOn } from '../../piece-suits.js';
@@ -173,6 +174,9 @@ function goingWords(cs, way) {
   return t('bag.hunt_going_on', { item: p ? standingWord(p) + ' ' + pieceName(p) : itemName(way.item) });
 }
 
+/* a standing and the kit's gem for it (iron-item.js pieceGem) */
+const GEMS = Object.freeze([['rare', 'r-rare'], ['very_rare', 'r-epic'], ['signature', 'r-unique']]);
+
 /** Patch the worn slots from the server's `equipment`. A slot with a choice Equip upgrades leaves to the player (upgrade-plan.js `choices`) carries a
     small mark and says so: the line under the bag names the pieces, the mark says where they go. */
 export function patchDoll(root, st, ctx) {
@@ -194,6 +198,9 @@ export function patchDoll(root, st, ctx) {
       attr(b, 'draggable', id ? 'true' : 'false');
     }
     cls(b, 'is-empty', !id && !coming);
+    /* what is drawn here carries its gem, as its square in the bag does (?ui=iron: the kit's .ik-sock.r-*; its rim never says it) */
+    const drawn = comes || piece || id, std = drawn ? standingOf(drawn) : null;
+    for (const [is, gem] of GEMS) cls(b, gem, std === is);
     cls(b, 'is-open', sc.slot === s);
     cls(b, 'is-choice', choose.has(s));
     const waits = choose.has(s) ? t('bag.slot_choice') : '';

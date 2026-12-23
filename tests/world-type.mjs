@@ -138,7 +138,7 @@ async function pure(base) {
     plate('a boss shout', Object.values(BC.BOSS_CALL_WORDS.shout));
     plate('a home deed', HT.PROPERTY_TIERS.map((t) => t.name));
     plate('a sign', [SX.SANDBOX.entry.plate, SX.SANDBOX.exit.plate, HS.EMPTY_WALL, 'Level 99', 'Hero', 'the hunt']);
-    /* the hunt scene's numbers (src/hunt-view/scene.js addFloat): a blow String(n), a heal '+' + n, XP '+' + n + ' XP', the badge '×' + n */
+    /* the hunt scene's numbers (src/hunt-view/scene.js addFloat): a blow String(n), a heal '+' + n, XP '+' + n + ' XP', a mark's count String(n) */
     for (const [face, list] of [['bold', ['0123456789', '+7', '+48 XP', '×3']], ['big', ['1234567890']]]) {
       for (const s of list) if (!T.typeCovers(s, face)) fails.push('WT-COVER the ' + face + ' figures lack ' + JSON.stringify(lacks(s, face)) + ' of ' + JSON.stringify(s));
     }
@@ -319,7 +319,7 @@ async function pure(base) {
       cb.sync(state);
       await new Promise((r) => setTimeout(r, 0));
       const z = cb.snapshot ? (cb.snapshot().z || 2) : 2;
-      const words = [['Marlow', 'plate'], ['the Wolfer', 'plate'], ['Giant Rat', 'plate'], ['12', 'bold'], ['128', 'big'], ['Power Strike', 'plate'], ['+48 XP', 'bold'], ['×3', 'bold']];
+      const words = [['Marlow', 'plate'], ['the Wolfer', 'plate'], ['Giant Rat', 'plate'], ['12', 'bold'], ['128', 'big'], ['Power Strike', 'plate'], ['+48 XP', 'bold'], ['3', 'bold']];
       const typed = log.draws.filter((d) => d.src && d.a.length === 4);
       if (!log.draws.length) fails.push('WT-WORLD CONTROL the frame drew nothing');
       for (const [text, face] of words) {
@@ -329,6 +329,10 @@ async function pure(base) {
         const k = d.a[2] / w;
         if (!Number.isInteger(k) || d.a[3] !== h * k || k < T.typeScale(z, 1, face) || d.smooth !== false) fails.push('WT-WORLD ' + JSON.stringify(text) + ' is copied at ' + d.a[2] + 'x' + d.a[3] + ' (x' + k + ', smoothing ' + d.smooth + ')');
       }
+      /* the Bleed mark: after its owner's name on the name's own line, touching neither the name nor a float (owner 2026-12-23) */
+      const drawnAt = (text, face) => { const d = typed.find((x) => x.src.width === T.typeWidth(text, face) && x.src.height === T.typeHeight(face)); return d && { l: d.a[0], t: d.a[1], r: d.a[0] + d.a[2], b: d.a[1] + d.a[3] }; };
+      const rat = drawnAt('Giant Rat', 'plate'), count = drawnAt('3', 'bold');
+      if (rat && count && !(count.l > rat.r && (count.t + count.b) / 2 > rat.t && (count.t + count.b) / 2 < rat.b)) fails.push('WT-WORLD the Bleed count does not stand after the name on its line: ' + JSON.stringify({ rat, count }));
       const web = words.map(([s]) => s).filter((s) => log.texts.includes(s));
       if (web.length) fails.push('WT-WORLD drawn in the web face (fillText): ' + JSON.stringify(web));
       const rects = [['12', 'bold'], ['128', 'big'], ['Power Strike', 'plate'], ['+48 XP', 'bold']].map(([text, face]) => {
@@ -427,7 +431,8 @@ const MUTANTS = [
   ['WT-WORLD names back in the web face', 'src/world/render/canvas-backend.js', "typed: wt.covers(p.text, 'plate') && (!p.title || wt.covers(p.title, 'plate'))", 'typed: false'],
   ['WT-WORLD floats back in the web face', 'src/world/render/canvas-backend.js', "const face = f.heavy && wt.covers(f.text, 'big') ? 'big' : ['bold', 'plate'].find((n) => wt.covers(f.text, n));", 'const face = null;'],
   ['WT-WORLD a heavy blow in the plain figures', 'src/world/render/canvas-backend.js', "const face = f.heavy && wt.covers(f.text, 'big') ? 'big'", "const face = false ? 'big'"],
-  ['WT-WORLD the bleed badge back in the web face', 'src/world/render/canvas-backend.js', "typed = wt.covers(text, 'bold')", 'typed = false'],
+  ['WT-WORLD the bleed badge back in the web face', 'src/world/render/canvas-backend.js', "typed = wt.covers(text, 'bold'), dot", 'typed = false, dot'],
+  ['WT-WORLD the Bleed mark lies on the name', 'src/world/render/canvas-backend.js', 'put(m, Math.round(box.r - m.w - 1),', 'put(m, Math.round(box.l),'],
   ['WT-STACK floats print over each other', 'src/world/core/plates.js', '      for (const q of laid) if (b.l < q.r && b.r > q.l && b.t - d < q.b && b.b - d > q.t) { d = b.b - q.t; moved = true; }\n', ''],
   ['WT-STACK the oldest float keeps its spot', 'src/world/core/plates.js', 'ageOf(i) - ageOf(j) || j - i', 'ageOf(j) - ageOf(i) || i - j'],
   ['WT-WORLD the floats drawn where they would stand', 'src/world/render/canvas-backend.js', '      const y = box.b - rise[i];', '      const y = box.b;'],

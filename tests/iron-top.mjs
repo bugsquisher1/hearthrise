@@ -46,13 +46,15 @@
 //   IT-22 Start Hunt with the ground's pictures still on their way: the town keeps its own screen and Hunts stays as the press left it, then the World, the
 //         strip and the hunt's panels turn in one frame; a ground that never loads hides the panels for 8 s at most (hunting review H105)
 //   IT-27 the action bar's last slot reads Ammo or Whetstone by the hero's weapon, with its picture, so does its window, and a Wand hero has none (owner 2026-12-23)
+//   IT-28 a boss's Bleed is said in words: "Bleed: 2 Stacks" under his frame, the drop and its count beside his name in the World, and a pointer on either says what it
+//         does; it goes with the Bleed and with him (owner 2026-12-23, of the World's red "x2": "is hard to see. also idk what it means")
 //   IT-24 a browser on half the screen (955x936) and a small one (1024x768), in Polish: the heroes' row whole, the place and Heroes as pictures with their words on the
 //         hover, back at 1366; in Hunts, Heroes, the Shop and the Farm no word cut or on another, and every bed of a field inside it (town review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/widgets/party-panel.js src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js src/styles/hunts-iron.css src/styles/heroes.css src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs src/shell/widgets/iron-bar.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-equip.js src/styles/iron-shop.css src/data/hud-widgets.js
+// mutant-anchors: src/shell/widgets/party-panel.js src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js src/styles/hunts-iron.css src/styles/heroes.css src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs src/shell/widgets/iron-bar.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-equip.js src/shell/widgets/iron-party.js src/shell/widgets/iron-bleed.js src/shell/widgets/iron-fallen.js src/styles/iron-shop.css src/data/hud-widgets.js
 // ════════════════════════════════════════════════════════════════════════
 import { clone, wait, sent, openWin, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
@@ -883,9 +885,48 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-17')) await friendRule(k);
     if (k.runs('IT-24')) await narrowRule(k);
     if (k.runs('IT-27')) await lastSlotRule(k);
+    if (k.runs('IT-28')) await bleedRule(k);
     if (k.runs('IT-22')) await turnRule(k);
     if (k.runs('IT-23')) await smallRule(k);
   });
+}
+
+/* IT-28 A BOSS'S BLEED IN WORDS. Its stacks come as the server's own events; what it does is the status's own row (src/data/statuses.js). */
+async function bleedRule({ fails, open, shot }) {
+  for (const [lang, name, does, most] of [['en', (n) => 'Bleed: ' + n + (n === 1 ? ' Stack' : ' Stacks'), /^Each stack deals Physical damage every second for 6s\.$/, 'Maximum Stacks'], ['pt-BR'], ['pl-PL']]) {
+    const o = await open({ ...VIEW, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => { e.tally = TALLY; KING(e, 'millrace_sewer', 'rat_king', 1120); } }), p = o.page, at = ' (' + lang + ')';
+    if (!o.up || !(await wait(p, () => !!document.querySelector('.hs-boss')?.offsetHeight && window.__world && window.__world.stats().frames > 5, null, 9000))) { fails.push('IT-28 no boss on screen' + at); await o.ctx.close(); continue; }
+    await p.evaluate(() => document.fonts.ready);
+    let n = 0;
+    const tell = async (type, stacks) => { await p.evaluate((ev) => { const cs = window.__viewed, ms = cs.timeline.serverNowAt(cs.now()); cs.timeline.ingest({ events: [{ ...ev, atMs: Math.round(ms - cs.timeline.delayMs()) - 50 }] }, cs.now()); }, { id: 'bleed:' + (++n), type, t: 190, status: 'bleed', stacks }); await p.waitForTimeout(700); };
+    const line = () => p.evaluate(() => { const e = document.querySelector('.hs-boss .hi-bleed'), r = e.getBoundingClientRect(), f = document.querySelector('.hs-boss').getBoundingClientRect(), under = [...document.querySelectorAll('.hs-boss-track, .hs-boss-says')].filter((q) => q.offsetHeight && q.textContent.trim()).map((q) => q.getBoundingClientRect().bottom);
+      return r.height ? { says: e.innerText.trim(), whole: e.scrollWidth <= e.clientWidth && r.left >= f.left && r.right <= f.right, clear: under.every((b) => b <= r.top + 1), x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
+    const mark = () => p.evaluate(() => { const m = window.__world.stats().marks[0]; return m ? { n: m.n, x: (m.l + m.r) / 2, y: (m.t + m.b) / 2, high: m.b - m.t } : null; });
+    const tip = () => p.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e ? { name: e.querySelector('.ik-tip-name, .hw-tip-name, b')?.textContent, does: e.querySelector('.hi-bleed-does')?.textContent, rest: e.innerText.replace(/\s+/g, ' ').trim(), l: e.getBoundingClientRect().left } : null; });
+    if (await line() || await mark()) fails.push('IT-28 a boss who does not bleed is marked' + at);
+    await tell('status_on', 2);
+    const said = await line(), drop = await mark();
+    await shot(p, 'bleed-' + lang);
+    if (!said || !said.whole || !said.clear || (name && said.says !== name(2))) fails.push('IT-28 under his frame stands ' + JSON.stringify(said) + at);
+    if (!drop || drop.n !== 2 || drop.high < 12) fails.push('IT-28 the World marks him ' + JSON.stringify(drop) + at);
+    if (said && drop) {
+      await p.mouse.move(said.x, said.y); await p.waitForTimeout(250);
+      const a = await tip();
+      await p.mouse.move(drop.x, drop.y); await p.waitForTimeout(400);
+      const b = await tip();
+      await shot(p, 'bleed-tip-' + lang);
+      if (!a || !b || a.rest !== b.rest || !a.does || (name && (!does.test(a.does) || !a.rest.toLowerCase().includes(name(2).toLowerCase()) || !a.rest.endsWith(most + ' 5')))) fails.push('IT-28 a pointer on the frame says ' + JSON.stringify(a) + ', on the World\'s mark ' + JSON.stringify(b) + at);
+      if (b && b.l < drop.x) fails.push('IT-28 the World\'s tooltip lies over the fight at ' + b.l + ', the mark at ' + drop.x + at);
+      await p.mouse.move(700, 600); await p.waitForTimeout(250);
+      if (await tip()) fails.push('IT-28 the tooltip stays with the pointer gone' + at);
+      await p.mouse.move(drop.x, drop.y); await p.waitForTimeout(400);
+    }
+    if (name) { await tell('status_on', 1); const one = await line(); if (!one || one.says !== name(1)) fails.push('IT-28 one stack reads ' + JSON.stringify(one)); }
+    await tell('status_off');
+    if (await line() || await mark() || await tip()) fails.push('IT-28 the Bleed over, its mark or tooltip stays: ' + JSON.stringify([await line(), await mark(), await tip()]) + at);
+    if (o.errors.length) fails.push('IT-28 console errors' + at + ': ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
 }
 
 /* IT-27 THE BAR'S LAST SLOT IS NAMED BY THE HERO'S WEAPON (owner 2026-12-23: "whatever this is", of a slot headed Equipment): heading, picture and window
@@ -970,6 +1011,11 @@ const MUTANTS = [
   ['IT-27 the slot is Ammo for every weapon', 'src/shell/widgets/iron-supplies.js', "if (r && r.melee) return 'whetstone';", "if (r) return 'ammo';"],
   ['IT-27 a whetstone in a hunt says nothing', 'src/shell/widgets/iron-equip.js', "hunting && !shoots ? '<small", "hunting && !shoots ? '' : false ? '<small"],
   ['IT-27 its window keeps the last name', 'src/shell/widgets/iron-equip.js', "  text(pane.querySelector('.ik-plate'), lastSlotName(p.of));", ''],
+  ['IT-28 the frame says nothing of his Bleed', 'src/shell/widgets/iron-boss.js', "v.fell ? 0 : bleedOn(cs, null, v.monster)", '0'],
+  ['IT-28 a pointer on the World\'s mark says nothing', 'src/app/world-pane.js', 'personOf, onScene, onMark });', 'personOf, onScene });'],
+  ['IT-28 its tooltip lies over the fight', 'src/shell/widgets/iron-bleed.js', '() => bleedTipHtml(n), false, true);', '() => bleedTipHtml(n));'],
+  ['IT-28 the Bleed over, his frame keeps it', 'src/shell/widgets/iron-bleed.js', "else if (ev.type === 'status_off') w.on.delete(ev.t);", ''],
+  ['IT-28 the World\'s tooltip stays as the mark goes', 'src/world/world-boot.js', '    if (pointer || marked) readMark();\n', ''],
   ['IT-24 the place keeps its words on half a screen', 'src/shell/widgets/iron-top.js', "cls(host, 'is-icons', said.over);", "cls(host, 'is-icons', false);"],
   ['IT-24 the pictures say nothing on their hover', 'src/shell/widgets/iron-top.js', "attr(b, 'title', said.over ? b.textContent : null)", "attr(b, 'title', null)"],
   ['IT-24 Hunts keeps its map with no room for it', 'src/styles/hunts-iron.css', '@container hunts (max-width: 1100px)', '@container hunts (max-width: 300px)'],

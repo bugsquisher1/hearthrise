@@ -56,6 +56,8 @@ import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
 import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
 import { huntOf } from '../session/hunt-sections.js';
+import { levelOf } from '../session/character-sections.js';
+import { openJobOf } from '../session/trade-sections.js';
 import { createWalkScene } from './walk-scene.js';
 import { createPartyFollow, followInto } from './party-follow.js';
 import { nameOf } from '../session/item-sections.js';
@@ -262,7 +264,7 @@ export async function bootWorld(panel, opts) {
   wakeWorn = () => { if (!running) sync(); };
   let walk = null, lastWalk = null;
   const seeThrough = createSeeThrough();
-  const follow = createPartyFollow();
+  const follow = createPartyFollow({ apart: () => uiIron(doc) });
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
   const readEnv = createEnvReader(homeNow, town);
@@ -363,7 +365,8 @@ export async function bootWorld(panel, opts) {
     const f = walk.frame(readEnv(map.kind), now);
     /* THE PARTY WALKS AS ONE: this account's other party heroes in formation behind the hero (party-follow.js, display only) */
     followInto(follow, { map, f, character, peers: opts.peers, sprites: (artOf(map.id) || { tables }).tables.sprites, now, nameOf,
-      look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; } });
+      look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; },
+      early: uiIron(doc), busy: (o) => !!openJobOf(o), levelOf: (o) => { const l = levelOf(o); return l && Number.isInteger(l.level) ? l.level : null; } });
     /* a walker in a faction look joins the frame once its worn set lands (worn-sets.js), never as a stub box */
     f.units = worn.keep(f.units);
     worn.ride(f.hero);

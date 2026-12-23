@@ -30,7 +30,8 @@
 // never steps back; display only, the next envelope replaces it. The view, tab
 // and folds are display scratch on the panel.
 // ════════════════════════════════════════════════════════════════════════
-import { analyzerOf, isPremium, partyOf, sessionClockMs, serverNowOf, huntBagOf } from '../../session/hunt-sections.js';
+import { analyzerOf, isPremium, partyOf, sessionClockMs, serverNowOf, huntBagOf, huntOf } from '../../session/hunt-sections.js';
+import { bossHuntOf } from '../../session/world-boss-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold, clock, hoursMinutes, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -43,6 +44,7 @@ import { thenWords } from '../hunt-after.js';
 import { trainingNowOf } from '../training-now.js';
 import { skillLevelsOf } from '../../session/item-sections.js';
 import { skillBarHtml, patchSkillProgress } from '../windows/skills.js';
+import '../../data/text/late/boss.js';
 import { t } from '../../render/player-text.js';
 import { LIVE_EVENTS } from '../../data/live-events.js';
 import { heroNow } from '../hud-predict.js';
@@ -121,7 +123,7 @@ const EVENT_XP_LABEL = Object.values(LIVE_EVENTS).map((e) => (e.type === 'xp_bon
 /* Each section: its tab, its title and its body (a fixed list of stat rows, or a keyed list). A stat row is
    [key, label, format, from?]: v[key], or v[from][key]; its node is data-stat="key" (from-prefixed: "perHour.key"). */
 const SECTIONS = Object.freeze([
-  { id: 'totals', tab: 'session', title: t('hud.an_sec_totals'), stats: [['kills', t('hud.an_kills'), whole], ['levelXp', t('hud.an_level_xp'), whole], ...(EVENT_XP_LABEL ? [['eventXp', EVENT_XP_LABEL, whole]] : []), ['gold', t('hud.an_gold'), gold], ['lootValue', t('hud.an_loot_value'), gold], ['waste', t('hud.an_supplies_cost'), gold], ['balance', t('hud.an_balance'), gold]] },
+  { id: 'totals', tab: 'session', title: t('hud.an_sec_totals'), stats: [['kills', t('hud.an_kills'), whole], ['levelXp', t('hud.an_level_xp'), whole], ...(EVENT_XP_LABEL ? [['eventXp', EVENT_XP_LABEL, whole]] : []), ['bossPoints', t('boss.points'), whole], ['gold', t('hud.an_gold'), gold], ['lootValue', t('hud.an_loot_value'), gold], ['waste', t('hud.an_supplies_cost'), gold], ['balance', t('hud.an_balance'), gold]] },
   { id: 'rates', tab: 'session', title: t('hud.an_sec_rates'), stats: [['levelXp', t('hud.an_level_xp_h'), whole, 'perHour'], ['rawLevelXp', t('hud.an_raw_xp_h'), whole, 'perHour'], ['goldAndLoot', t('hud.an_gold_loot_h'), gold, 'perHour'], ['waste', t('hud.an_supplies_h'), gold, 'perHour'], ['balance', t('hud.an_balance_h'), gold, 'perHour']] },
   { id: 'supplies', tab: 'session', title: t('hud.an_sec_supplies'), list: 'supplies' },
   { id: 'loot', tab: 'session', title: t('hud.an_sec_loot'), list: 'loot' },
@@ -219,6 +221,8 @@ function patchView(root, v, ctx, premium, lasts = new Map()) {
         const dd = sec.querySelector('[data-stat="' + statId(k, from) + '"]');
         text(dd, !premium && PREMIUM_STATS.has(s.id + '.' + k) ? '' : fmt(from ? v[from][k] : v[k]));
         if (k === 'balance') cls(dd, 'is-loss', (from ? v[from][k] : v[k]) < 0);
+        /* what this hunt earned the account in the world boss's room, the server's (world-boss-sections.js); no such row anywhere else */
+        if (k === 'bossPoints') { const b = bossHuntOf(ctx.character, (huntOf(ctx.character) || {}).sessionId); text(dd, b ? whole(b.points) : ''); prop(dd, 'hidden', !b); prop(dd.previousElementSibling, 'hidden', !b); }
         /* the event's row stands only while the server counted an event's part (the party's view has none) */
         if (k === 'eventXp') { const off = !(v.eventXp > 0); prop(dd, 'hidden', off); prop(dd.previousElementSibling, 'hidden', off); }
       }

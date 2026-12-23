@@ -787,7 +787,7 @@ export const REFUSAL_WORDS = Object.freeze({
   tower_level: 'Level too low for the Tower',
   tower_party_level: 'Party member\'s Level too low for the Tower',
   /* The world boss (1562-world-boss.sql: hr_world_boss_enter and _claim; the ordinary door answers world_boss_only for his room). */
-  world_boss_only: 'Enter from the World Boss panel',
+  world_boss_only: 'Enter from World Boss, in the Hunts window',
   world_boss_closed: 'World boss not active',
   world_boss_level: 'Level too low for the world boss',
   world_boss_party_level: 'Party member\'s Level too low for the world boss',

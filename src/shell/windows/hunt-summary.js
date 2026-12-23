@@ -14,8 +14,7 @@
 //
 // The recorder (src/hunt-view/summary-recorder.js, attached when the session is
 // made) keeps the newest events of the current hunt and stores the summary once
-// when the session ends. Numbers come from the server's sections only.
-// Built once, patched in place (src/render/paint.js).
+// when the session ends. Numbers come from the server's sections only. Built once, patched in place (src/render/paint.js).
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, gold, listWords } from '../../render/format.js';
@@ -27,6 +26,7 @@ import { runIntent, refusalWords } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
 import { WORLD_BOSS } from '../../data/world-boss.js';
+import { worldBossOf } from '../../session/world-boss.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
@@ -75,8 +75,8 @@ const blessAskKey = (s) => (s && s.id === 'bless' && s.cost > 0 ? 'bless:' + s.c
 const blessAsked = (sc) => !!sc.asked && sc.asked.key.startsWith('bless:');
 
 /* Why Hunt again has nothing to send: a room's one door (a call's fee, a hall's key, the World Boss panel), or an old hunt that kept no settings. */
-const againOffWords = (cur) => {
-  if (cur.hunt === WORLD_BOSS.hunt) return refusalWords('world_boss_only');
+const againOffWords = (cur, cs) => {
+  if (cur.hunt === WORLD_BOSS.hunt) return (worldBossOf(cs) || {}).live ? refusalWords('world_boss_only') : t('boss.over');
   const run = runRulesOf(cur.hunt);   // a run starts only at its own door, the Tower window's tabs
   if (run) return run.family === 'catacomb' ? t('catacomb.again_off') : t('tower.again_off');
   const room = roomOfHunt(cur.hunt);
@@ -353,9 +353,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(go, 'disabled', sc.pending || huntOpen || !again || !(route.how || own) || !!job);
     /* ...only opens a window, which says itself whether Start can go (a session running, out hunting, the purse): never off for a rule */
     if (trainAgain) prop(go, 'disabled', sc.pending);
-    attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? t('hunting.a_hunt_is_already_running') : !again ? againOffWords(cur) : (!own && route.why) || t('hunting.same_ground_bar_and_limits'));
+    attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? t('hunting.a_hunt_is_already_running') : !again ? againOffWords(cur, ctx.character) : (!own && route.why) || t('hunting.same_ground_bar_and_limits'));
     /* Hunt again off says why on the line under it, not only in a title (say-why). */
-    againWhy = trainAgain ? '' : huntOpen ? t('hunting.hunt_again_off_a_hunt_is_already') : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why && !own ? t('hunting.hunt_again_off', { why: route.why }) : job ? t('summary.again_off', { why: job }) : '';
+    againWhy = trainAgain ? '' : huntOpen ? t('hunting.hunt_again_off_a_hunt_is_already') : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur, ctx.character) : t('summary.again_off', { why: againOffWords(cur, ctx.character) })) : route.why && !own ? t('hunting.hunt_again_off', { why: route.why }) : job ? t('summary.again_off', { why: job }) : '';
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' };
     /* the Blessing's question stands at the price it asked */

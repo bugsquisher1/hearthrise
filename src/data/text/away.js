@@ -69,6 +69,10 @@ export const AWAY_TEXT = Object.freeze({
   lead_bag_full_party: 'Your party came home with full bags.',
   lead_outgrown_one: '{name} outgrew the ground.',
   lead_outgrown_party: 'Your party outgrew the ground.',
+  lead_event_over_one: 'The event ended.',
+  lead_event_over_party: 'The event ended.',
+  boss_points: 'Event Points: {n}.',
+  boss_ready: 'Event Points: {n}. Claim rewards in Hunts.',
   lead_ended_one: '{name}\'s hunt ended.',
   lead_ended_party: 'Your party\'s hunts ended.',
   /* THE CARD IN SENTENCES (Tyler 2026-12-20, "this is confusing"; src/shell/away-party.js). now_* what a hero is doing now, beside its name ({job} "Mine

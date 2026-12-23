@@ -9,14 +9,17 @@ import '../../data/text/late/boss.js';
 import { text, prop, cls, attr, rows, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
-import { whole, localWhen, pct } from '../../render/format.js';
+import { whole, localWhen, pct, listWords } from '../../render/format.js';
 import { WORLD_BOSS, WORLD_BOSS_MARKS, WORLD_BOSS_BUFF } from '../../data/world-boss.js';
 import { LIVE_EVENT_SHOWN } from '../../data/live-events.js';
-import { HUNT_INDEX } from '../../data/hunts.js';
+import { trainingOf } from '../../data/training.js';
 import { itemName, monsterName } from '../widgets/bits.js';
 import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
-import { partyMembershipOf } from '../../session/party-sections.js';
+import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
+import { nameOf } from '../../session/item-sections.js';
+import { refusalWords } from '../intent-words.js';
+import { partyJobBlock } from '../job-words.js';
 import { afterChoices } from '../hunt-after.js';
 import { worldBossOf, enterWorldBoss, claimWorldBoss, settleBossEdge } from '../../session/world-boss.js';
 
@@ -26,6 +29,8 @@ const BUFF_PCT = dec(WORLD_BOSS_BUFF.damagePm / 10);
    his name with the two presses at its end, the facts with his health, the three rewards side by side. */
 export function worldBossHtml() {
   return '<section class="hw-boss" aria-label="' + t('boss.heading') + '"><header class="hw-boss-head"><h4 class="hw-boss-name"></h4><small class="hw-boss-kind"></small>'
+    /* what the hero goes on to when his event closes the hunt (1801-world-boss-after.sql): the ground page's own choice, picked where he is entered */
+    + '<label class="hw-boss-after"><span>' + t('away.when_ends') + '</span><select class="hh-select" data-hs-act="after"></select></label>'
     + '<small class="hw-boss-why" role="status"></small><button type="button" class="hh-tool" data-hs-act="boss-claim">' + t('boss.claim') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="boss-enter">' + t('boss.enter') + '</button></header>'
     + '<dl class="hw-boss-rows"></dl>'
@@ -50,26 +55,49 @@ const awayLong = (b, now) => !b.live && b.due < 1 && !(b.nextMs !== null && b.ne
 function factsOf(cs, b, ref) {
   const away = awayLong(b, ref);
   const left = b.pool ? b.pool.left / b.pool.size : null;
-  /* what the hero goes on to when his event closes the hunt (1801-world-boss-after.sql): the choice each ground's page sets */
-  const after = b.live ? afterChoices(cs) : null, plan = after && after.options.find((o) => o.value === after.picked);
+  /* driven off, he still pays points until the window ends (played 2026-12-23: "Defeated" beside a live Enter read as over) */
+  const open = b.live && b.endsMs !== null, fell = open && !!b.pool && b.pool.fell;
+  /* gone, with rewards left (played 2026-12-23: "Boss Health 24%" stood over an event that had ended): what is his and until when, nothing of the fight */
+  const gone = !b.live && (b.points > 0 || b.due > 0);
   return [
-    { id: 'location', l: t('boss.location'), v: (HUNT_INDEX[WORLD_BOSS.hunt] || {}).name },
     { id: 'level', l: t('boss.level'), v: String(b.minLevel) },
-    b.live && b.endsMs !== null ? { id: 'ends', l: t('boss.ends'), v: localWhen(b.endsMs, ref) } : b.nextMs !== null ? { id: 'starts', l: t('boss.starts'), v: localWhen(b.nextMs, ref) } : null,
-    left !== null && !away ? { id: 'health', l: t('boss.health'), v: b.pool.fell ? t('boss.defeated') : left > 0 && left < 0.01 ? '1%' : pct(left) } : null,
-    !away ? { id: 'points', l: t('boss.points'), v: whole(b.points) } : null,
-    !away ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,
-    plan ? { id: 'after', l: t('away.when_ends'), v: plan.label } : null,
+    fell ? null : open ? { id: 'ends', l: t('boss.ends'), v: localWhen(b.endsMs, ref) } : b.nextMs !== null ? { id: 'starts', l: t('boss.starts'), v: localWhen(b.nextMs, ref) } : null,
+    left !== null && !away && !gone ? { id: 'health', l: t('boss.health'), v: b.pool.fell ? t('boss.defeated') : left > 0 && left < 0.01 ? '1%' : pct(left) } : null,
+    !away ? { id: 'points', l: t('boss.points'), v: fell ? t('boss.points_until', { n: whole(b.points), at: localWhen(b.endsMs, ref) }) : whole(b.points), tip: t('boss.points_tip') } : null,
+    gone && b.due > 0 && b.nextMs !== null ? { id: 'expire', l: t('boss.expire'), v: localWhen(b.nextMs, ref) } : null,
+    !away && !gone ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,
+    /* his room pays nothing back for them (played 2026-12-23: a Level 25 four spent 52,876 gp in 11 h 37 min and nothing had said so) */
+    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_full') } : null,
     b.buffMs !== null && b.buffMs > ref ? { id: 'buff', l: t('boss.active_buff'), v: t('boss.active_until', { pct: BUFF_PCT, at: localWhen(b.buffMs, ref) }) } : null,
   ].filter(Boolean);
 }
 
-/** Why Enter is off, or '': the hero's own hunt, a party's member, its Level. The server decides again. */
-function offWhy(cs, b) {
-  const h = huntOf(cs), party = partyMembershipOf(cs), lv = levelOf(cs);
-  if (h && !h.ended) return t('boss.off_hunting');
+const openHunt = (cs) => { const h = huntOf(cs); return h && !h.ended ? h.huntId : null; };
+
+/** Why Enter is off, or '': the hero's own hunt, a party's member, a hero at a job or in training (named: the server's answer was "Bryn is not
+    ready", and "Party still hunting" of a hero at the yard, played 2026-12-23), a party still out, its Level. The server decides again. */
+export function offWhy(cs, b, peers) {
+  const party = partyMembershipOf(cs), lv = levelOf(cs), mine = openHunt(cs);
+  if (mine && !trainingOf(mine)) return t('boss.off_hunting');
   if (party && !party.isLeader) return t('boss.off_member');
+  const job = partyJobBlock(cs, peers);
+  if (job) return job;
+  const seated = party ? (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === party.id) : [];
+  const yard = [cs, ...seated].filter((p) => trainingOf(openHunt(p)));
+  if (yard.length) return t('boss.off_training', { count: yard.length, list: listWords(yard.map((p) => nameOf(p) || t('away.your_hero')), yard.length) });
+  if (party && party.anyHunting) return refusalWords('party_hunting');
   return Number.isInteger(lv) && lv < b.minLevel ? t('boss.off_level') : '';
+}
+
+/* "When the hunt ends", the ground page's own select (hunt-after-pane.js) and its press: while he can be entered, since a hunt's plan is fixed at Enter. */
+function patchPlan(box, cs, on, pending) {
+  const host = box.querySelector('.hw-boss-after'), pick = host.querySelector('select'), c = on ? afterChoices(cs) : null;
+  prop(host, 'hidden', !c);
+  if (!c) return;
+  rows(pick, c.options, { key: (o) => o.value, build: () => element(box.ownerDocument, '<option></option>'), patch: (el, o) => { prop(el, 'value', o.value); text(el, o.label); } });
+  if (pick.value !== c.picked) pick.value = c.picked;
+  prop(pick, 'disabled', pending);
+  attr(host, 'title', c.note);   // what the choice costs, or why it waits in town
 }
 
 export function patchWorldBoss(host, ctx, v) {
@@ -80,11 +108,11 @@ export function patchWorldBoss(host, ctx, v) {
   const clock = serverNowOf(cs), now = Number.isFinite(clock) ? clock : Date.now(), away = awayLong(b, now);
   const box = host.querySelector('.hw-boss');
   text(box.querySelector('.hw-boss-name'), monsterName(WORLD_BOSS.monster));
-  text(box.querySelector('.hw-boss-kind'), t(b.rehearsal ? 'boss.rehearsal' : 'boss.heading'));
+  text(box.querySelector('.hw-boss-kind'), t(b.rehearsal ? 'boss.rehearsal' : 'boss.heading') + ' · ' + huntName(WORLD_BOSS.hunt));
   rows(box.querySelector('.hw-boss-rows'), factsOf(cs, b, now), { key: (r) => r.id, build: () => element(box.ownerDocument, '<div><dt></dt><dd></dd></div>'),
-    patch: (el, r) => { text(el.querySelector('dt'), r.l); text(el.querySelector('dd'), r.v); } });
+    patch: (el, r) => { text(el.querySelector('dt'), r.l); text(el.querySelector('dd'), r.v); attr(el, 'title', r.tip || null); } });
   const bar = box.querySelector('.hw-boss-bar'), left = b.pool ? Math.ceil((100 * b.pool.left) / b.pool.size) : 0;
-  prop(bar, 'hidden', away || !b.pool || b.pool.fell);
+  prop(bar, 'hidden', away || !b.live || !b.pool || b.pool.fell);
   attr(bar, 'aria-valuenow', String(left));
   bar.firstElementChild.style.width = left + '%';
   const marks = b.rehearsal ? [{ mark: 0, none: true }] : away ? [] : b.marks;
@@ -95,10 +123,11 @@ export function patchWorldBoss(host, ctx, v) {
     text(li.querySelector('small'), m.none ? '' : m.claimed ? t('boss.claimed') : b.points >= m.points ? t('boss.ready') : '');
     cls(li, 'is-ready', !m.none && !m.claimed && b.points >= m.points);
   } });
-  const why = b.live ? offWhy(cs, b) : '', enter = box.querySelector('[data-hs-act="boss-enter"]'), claim = box.querySelector('[data-hs-act="boss-claim"]');
+  const why = b.live ? offWhy(cs, b, ctx.peers()) : '', enter = box.querySelector('[data-hs-act="boss-enter"]'), claim = box.querySelector('[data-hs-act="boss-claim"]');
   prop(enter, 'hidden', !b.live);
   prop(enter, 'disabled', !!why || v.pending);
   text(box.querySelector('.hw-boss-why'), why);
+  patchPlan(box, cs, b.live && (!why || why === t('boss.off_member')), !!v.pending);   // a member picks its own too
   prop(claim, 'hidden', b.due < 1);
   prop(claim, 'disabled', v.pending);
 }

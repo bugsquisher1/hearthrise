@@ -19,7 +19,7 @@
 //   IT-8  a tip in town waits while the Supplies window or another stands in its place, and points at nothing; a bar slot that comes under a pointer nobody moved
 //         opens no tooltip until it moves (hunting review H50); IT-3: the feed waits under a window over its corner (H51)
 //   IT-11 a hunt's tip stands whole and clear of the fight at 1366, under the Party, else under the Analyzer, else it waits with its ring, and a notice moves it, never
-//         the other way; Show Loot and its longest setting stand on one line (hunting review H68, H69)
+//         the other way; its More starts under its goal; Show Loot and its longest setting stand on one line (hunting review H68, H69)
 //   IT-9  Chat held up off the menu while the page still loads goes back to where the player put it (hunting review H28)
 //   IT-10 the Tasks list in town: a hunting task is in view under the suggested actions on a short screen, and a tall one shows four of them
 //   IT-14 the notices stand clear of Item Details beside the Inventory, or wait until it closes (hunting review H87)
@@ -43,7 +43,7 @@
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js
+// mutant-anchors: src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js
 // ════════════════════════════════════════════════════════════════════════
 import { clone, wait, sent, openWin, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
@@ -161,6 +161,10 @@ async function huntRule({ fails, open, shot, runs }) {
       const e = await o.page.$eval('.is-hunt-topbar > .hs-pointer', (x) => { const w = x.querySelector('.hs-coach-text'), ring = document.querySelector('[data-coach-ring]'); return { rows: [...document.querySelectorAll('.hi-feed-l.is-loot > li')].filter((l) => l.offsetHeight).length, seen: getComputedStyle(x).visibility, cut: w.scrollHeight - w.clientHeight, ring: ring ? getComputedStyle(ring).outlineStyle : 'none' }; });
       const hit = ['party', 'feed', 'stats', 'bar', 'dock', 'plate', 'notice'].filter((k) => over(q.tip, q[k])), side = q.tip.r <= 340 ? 'left' : q.tip.l >= 1060 ? 'right' : 'the fight';
       return (e.seen === 'hidden' ? (e.ring === 'none' ? 'waits' : 'waits, its ring shows') : side + (hit.length ? ' over ' + hit.join() : '') + (e.cut > 1 ? ', cut by ' + e.cut : '')) + ' ' + e.rows; };
+    /* its More starts under the goal's first letter: it stood alone in the middle of the card */
+    const more = await o.page.$eval('.is-hunt-topbar > .hs-pointer > .hs-coach-text', (e) => { const at = (x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().left; };
+      const b = document.createElement('button'); b.className = 'hs-coach-more'; b.textContent = 'More'; e.after(b); const off = Math.round(at(b) - at(e)); b.remove(); return off; });
+    if (more) fails.push('IT-11 the tip\'s More stands ' + more + ' px from the goal\'s first letter');
     const details = (on) => o.page.evaluate((v) => { const b = document.querySelector('[data-hs-widget="party"] [data-hs-act="expand"]'); if ((b.getAttribute('aria-pressed') === 'true') !== v) b.click(); }, on);
     await details(false);
     const tips = [await tipAt()];
@@ -698,6 +702,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['IT-11 the tip\'s More stands in the middle of the card', 'src/styles/iron.css', ' > .hs-coach-more { padding-inline: 0; text-align: left; text-decoration: underline; }', ' > .hs-coach-more { color: var(--k-count); }'],
   ['IT-23 a narrow HUD keeps the wide action bar (H159)', 'src/styles/iron-hud.css', '.hb-bar.hi-bar { --hi-slot: 40px; --hi-sup: 48px; }', '.hb-bar.hi-bar { --hi-slot: 48px; --hi-sup: 56px; }'],
   ['IT-23 the skill\'s name comes back to the small slot (H159)', 'src/styles/iron-hud.css', '  :root[data-ui="iron"] .hi-lock:not(.is-arm) > span { display: none; }\n', ''],
   ['IT-21 Chat lies over the dock', 'src/shell/shell.js', 'bars.concat(dockBars(doc, rel), feed', 'bars.concat(feed'],

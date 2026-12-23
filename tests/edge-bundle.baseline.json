@@ -1428,6 +1428,11 @@
         "bytes": 4231277,
         "on": "2026-12-23",
         "why": "Training stop conditions (1709): the settle ends a training at its gold reserve, its target level or its own hours, up to 168"
+      },
+      {
+        "bytes": 4231280,
+        "on": "2026-12-23",
+        "why": "the end words of a training session stopped at its Gold Reserve (END_REASON_COPY) say so, three letters longer"
       }
     ]
   }

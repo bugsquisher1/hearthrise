@@ -84,6 +84,7 @@ import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { COACH_TEXT } from '../src/data/text/coach.js';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { charXpForLevel } from '../src/core/xp.js';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* TW-10's phone: the hunt screen's own fixture, whose action bar keeps HS-22's 100 px (alpha's runs 104 px at 844x390). */
@@ -987,10 +988,14 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const mode = several ? ' (several windows open)' : '';
       const free = Object.assign(clone(BOARD), { tally: null, board: BOARD.board.map((r) => Object.assign({}, r, { held: false })) });
       const SEVERAL = several ? { client_state: { stackWindows: { on: true, at: 1 } } } : {};
-      const { ctx, page, s, up } = await open(Object.assign(clone(TOWN), { party: null, tally: Object.assign(clone(TALLY), { held: [] }) }, SEVERAL), null, free);
+      /* Level 8, where the Thicket opens: under it Enter asks once more (hunt-floor-warning.mjs) and this arm reads one press */
+      const at8 = clone(TOWN);
+      at8.state.level_xp = charXpForLevel(8);
+      at8.level = { xp: charXpForLevel(8), level: 8, into: 0, need: charXpForLevel(9) - charXpForLevel(8) };
+      const { ctx, page, s, up } = await open(Object.assign(at8, { party: null, tally: Object.assign(clone(TALLY), { held: [] }) }, SEVERAL), null, free);
       if (!(up && await show(page))) fails.push('TW-16b her window did not open' + mode);
       else {
-        /* the Thicket's row: the fixture hero is Level 7 and the Cellar's hunt ends at 5, so its Enter is off (hunt-floor-warning.mjs G9) */
+        /* the Thicket's row: the hero is Level 8 and the Cellar's hunt ends at 5, so its Enter is off (hunt-floor-warning.mjs G9) */
         await wait(page, () => document.querySelector('[data-hs-win="tally"] .ht-row[data-task="thicket_gray_wolves"] .ht-row-go .hs-goto'), null, 4000);
         await press(page, W + '.ht-row[data-task="thicket_gray_wolves"] .ht-row-go .hs-goto', 'TW-16b');
         await wait(page, () => document.querySelector('[data-hs-win="hunts"] .hw-hunt[data-hunt="meadowbrook_thicket"].is-picked'), null, 4000);

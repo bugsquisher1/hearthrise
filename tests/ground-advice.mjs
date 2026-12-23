@@ -65,10 +65,12 @@ export const CELLS = Object.freeze([
   ...['millrace_sewer', 'meadowbrook_thicket', 'wickstead', 'mosslight_glade'].map((g) => ['GA-NEW', g, 20, 'four', 'given', floorOf(g)]),
   ['GA-NEW', 'muster_barrows', 60, 'four', 'given', floorOf('muster_barrows')],
   ['GA-NEW', 'wickstead', 12, 'pair', 'given', floorOf('wickstead')],
-  ...['melee_dps', 'ranger', 'healer', 'tank'].map((s) => ['GA-NEW', 'wickstead', 10, s, 'given', floorOf('wickstead')]),
+  ...['melee_dps', 'ranger', 'healer', 'tank'].map((s) => ['GA-NEW', 'wickstead', 12, s, 'given', floorOf('wickstead')]),
   ['GA-NEW', 'mosslight_glade', 20, 'mage', 'given', floorOf('mosslight_glade')],
   ['GA-BACK', 'wickstead', 20, 'four', 'given', holdOf('wickstead', 20)],
   ['GA-BACK', 'meadowbrook_thicket', 10, 'four', 'given', holdOf('meadowbrook_thicket', 10)],
+  /* (where the first hour and the hold are furthest apart, a quarter of the XP: on the early grounds' new Levels the two above read within OFF of it) */
+  ['GA-BACK', 'muster_barrows', 70, 'four', 'given', holdOf('muster_barrows', 70)],
   ['GA-OWN', 'wickstead', 20, 'four', 'own', holdOf('wickstead', 20)],
 ]);
 const keyOf = ([, g, L, shape, bar, start]) => [g, L, shape, bar, start].join(' ');

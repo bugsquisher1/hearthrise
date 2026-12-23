@@ -24,6 +24,7 @@
 import { bagOf, equipmentOf, skillsOf } from '../session/item-sections.js';
 import { huntBagOf, settingsOf } from '../session/hunt-sections.js';
 import { carryIntoHunt, CARRY_MAX } from '../session/carry-intents.js';
+import { ownVersionOf } from '../data/consumables.js';
 import { SUPPLIES } from '../data/supplies.js';
 import { ABILITIES } from '../data/abilities.js';
 import { ITEMS } from '../data/items.js';
@@ -44,11 +45,11 @@ function running(cs) {
   return !!s && typeof s === 'object' && !s.ended_at && !s.leave_at && !s.change_at;
 }
 
-/* Does a bar action spend the item `id`: its own item (the "loaded" shot is the worn ammo, `worn`), or a rune its spell's
+/* Does a bar action spend the item `id`: its own item (the "loaded" shot is the worn ammo, `worn`), a Shop food's or drink's own version, or a rune its spell's
    slot ticked (Tyler 2026-11-08, RUNE SUPPLY PER SLOT: conditions.js runeSupplyOf; an unticked tier is never spent)? */
-function spends(a, id, worn) {
+function spends(a, id, worn, slots) {
   if (!a || !a.id) return false;
-  if (a.type === 'consume') return a.id === id;
+  if (a.type === 'consume') return a.id === id || ownVersionOf(a.id, slots) === id;
   if (a.type === 'attack_with_item') return (a.id === 'loaded' ? worn : a.id) === id;
   const sup = runeSupplyOf(a);
   return !!sup && sup.own.includes(id);
@@ -76,7 +77,7 @@ export function carryRows(cs) {
   const skills = skillsOf(cs);
   return bag.filter((r) => SUPPLIES[r.id] && r.qty > 0)
     .map((r) => ({ id: r.id, have: r.qty, inHunt: (hunt.find((x) => x.id === r.id) || {}).qty || 0,
-      max: Math.min(r.qty, CARRY_MAX), named: bar.some((a) => spends(a, r.id, worn)), wait: s ? waitOf(r.id, s.role, skills) : null }))
+      max: Math.min(r.qty, CARRY_MAX), named: bar.some((a) => spends(a, r.id, worn, s.slots)), wait: s ? waitOf(r.id, s.role, skills) : null }))
     .sort((a, b) => Number(b.named) - Number(a.named) || b.have - a.have || (a.id < b.id ? -1 : 1));
 }
 
@@ -84,8 +85,8 @@ export function carryRows(cs) {
     none, null as carryRows. */
 export function carryFor(cs, action) {
   const rows = carryRows(cs);
-  const worn = wornOf(cs);
-  return rows ? rows.filter((r) => spends(action, r.id, worn)) : null;
+  const worn = wornOf(cs), s = settingsOf(cs);
+  return rows ? rows.filter((r) => spends(action, r.id, worn, s ? s.slots : null)) : null;
 }
 
 /** The press's words for a row: "Carry 40 into this hunt". */

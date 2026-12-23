@@ -27,8 +27,8 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* 1693-weapon-abilities-ground-caches-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1437 is APPLIED history and this forward file carries it
-   whole. A crossbow row's key is the crossbow's own (1689), so it is an upgrade for a hero who fights with one. */
+/* 1693-weapon-abilities-ground-caches-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1636-early-levels-ground-caches-catalogue.generated.sql is
+   STAGED before it and this forward file carries it whole. A crossbow row's key is the crossbow's own (1689), so it is an upgrade for a hero who fights with one. */
 export const OUT_NAME = '1693-weapon-abilities-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;

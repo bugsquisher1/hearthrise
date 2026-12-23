@@ -106,7 +106,7 @@ const MUTANTS = {
   named_under_the_chest: { race: 'R12', why: 'a named flame booked while the chest burns starts under it', fn: AFTER_BURST,
     find: '  if v_end is not null and new.starts_at < v_end then\n', repl: '  if false then\n' },
   read_waits_for_good: { race: 'R16', why: 'the read setting a hero down waits as long as it takes for the row that hero\'s own read holds', fn: SEEN_MARK,
-    find: "  perform set_config('lock_timeout', '200ms', true);\n", repl: '' },
+    find: "  perform set_config('lock_timeout', '10ms', true);\n", repl: '' },
   burn_holds_the_key: { race: 'R4', why: 'the burn holds the Hearth\'s key over its charge, against a powder holding its row and waiting on the key', fn: BURN,
     find: "    -- THE BURN: the item, journalled, exactly once on this key (1155 (a): no XP moves)\n", repl: "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n" },
 };

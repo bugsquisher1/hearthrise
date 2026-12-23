@@ -29,7 +29,7 @@ export const TARGET_MODES = Object.freeze({
   weakest: Object.freeze({ label: 'Lowest HP' }),
   highest_pct: Object.freeze({ label: 'Highest HP %' }),
   strongest: Object.freeze({ label: 'Strongest' }),
-  follow: Object.freeze({ label: 'Follow the leader' }),
+  follow: Object.freeze({ label: 'Follow the Leader' }),
 });
 export const DEFAULT_TARGET_MODE = 'nearest';
 

@@ -67,7 +67,8 @@ export async function profile(name, { rounds = 1, profDir = null } = {}) {
     const start = Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [fx.sids[0]]));
     const paid = async () => Number(await one(db, 'select sum(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = any ($1::uuid[])', [fx.sids]));
     const pid = Number(await one(db, 'select pg_backend_pid()'));
-    const rows = async () => { await db.query('select pg_stat_force_next_flush()'); return Number(await one(db, `select sum(n_tup_ins + n_tup_upd + n_tup_del)::bigint from pg_stat_user_tables where schemaname = 'public'`)); };
+    const tables = async () => { await db.query('select pg_stat_force_next_flush()'); return new Map((await q(db, `select relname as t, (n_tup_ins + n_tup_upd + n_tup_del)::bigint as n, n_tup_hot_upd::bigint as hot from pg_stat_user_tables where schemaname = 'public'`)).map((r) => [r.t, [Number(r.n), Number(r.hot)]])); };
+    const rows = async () => [...(await tables()).values()].reduce((n, [r]) => n + r, 0);
     const lsn = async () => String(await one(db, 'select pg_current_wal_insert_lsn()::text'));
     const S = { tx: 0, stmts: 0, trips: 0, up: 0, down: 0, answer: 0, answerGz: 0, db: 0, js: 0, engine: 0, runs: 0, simS: 0, by: {}, saves: 0, confirms: 0, polls: 0 };
     let on = false; const sized = []; let lastLook = null; let lookTo = 0;
@@ -122,9 +123,9 @@ export async function profile(name, { rounds = 1, profDir = null } = {}) {
     if (stmts) await db.exec(`create extension if not exists pg_stat_statements with schema public; set pg_stat_statements.track = 'all'; set pg_stat_statements.track_planning = on`);
     const fnOf = async () => { await db.query('select pg_stat_force_next_flush()'); return new Map((await q(db, `select funcname as f, sum(calls)::int as c, sum(self_time) as s, sum(total_time) as t from pg_stat_user_functions group by 1`)).map((r) => [r.f, r])); };
     let fn0 = null;
-    let last = start; let saved = start; let p0; let r0; let w0; let session = null;
+    let last = start; let saved = start; let p0; let r0; let t0; let w0; let session = null;
     for (let k = 1; k <= n; k++) {
-      if (k === warm + 1) { p0 = await paid(); r0 = await rows(); w0 = await lsn(); on = true; if (funcs) fn0 = await fnOf(); if (stmts) await db.query('select public.pg_stat_statements_reset()');
+      if (k === warm + 1) { p0 = await paid(); r0 = await rows(); t0 = await tables(); w0 = await lsn(); on = true; if (funcs) fn0 = await fnOf(); if (stmts) await db.query('select public.pg_stat_statements_reset()');
         if (profDir) { session = new Session(); session.connect(); await session.post('Profiler.enable'); await session.post('Profiler.setSamplingInterval', { interval: 200 }); await session.post('Profiler.start'); } }
       const at = start + k * step + (watched ? OFF_MS : 0);
       const budget = M.HS.engineBudget(1e9);
@@ -172,12 +173,15 @@ export async function profile(name, { rounds = 1, profDir = null } = {}) {
     const wal = Number(await one(db, 'select pg_wal_lsn_diff(pg_current_wal_insert_lsn(), $1::pg_lsn)', [w0]));
     const R = (x, d = 1) => Math.round((x / partyH) * 10 ** d) / 10 ** d;
     const edge = S.js - S.engine;
+    /* the rows written a save, table by table: [all, of them updates that touched no index] */
+    const tableRows = Object.fromEntries([...(await tables())].map(([t, [n, hot]]) => [t, [n - (t0.get(t) || [0, 0])[0], hot - (t0.get(t) || [0, 0])[1]].map((x) => Math.round((x / S.saves) * 10) / 10)])
+      .filter(([, v]) => v[0] > 0).sort((x, y) => y[1][0] - x[1][0]));
     return { fixture: name, heroes: fx.heroes.length, party_hours: Math.round(partyH * 1000) / 1000, per_party_hour: {
       engine_cpu_ms: R(S.engine, 0), edge_other_cpu_ms: R(edge, 0), db_cpu_ms: R(S.db, 0), total_cpu_ms: R(S.js + S.db, 0),
       engine_runs: R(S.runs), simulated_s: R(S.simS, 0), saves: R(S.saves), confirms: R(S.confirms), browser_asks: R(S.polls),
       transactions: R(S.tx), statements: R(S.stmts), round_trips: R(S.trips), row_writes: R((await rows()) - r0, 0), wal_kb: R(wal / 1024, 0),
       db_to_edge_kb: R(S.down / 1024, 0), edge_to_db_kb: R(S.up / 1024, 0), answer_kb: R(S.answer / 1024, 0), polls_gzip_kb: R(S.answerGz / 1024, 0) },
-      ...(fnTop ? { functions: fnTop } : {}), ...(stTop ? { inner_statements: stTop } : {}),
+      rows_by_table: tableRows, ...(fnTop ? { functions: fnTop } : {}), ...(stTop ? { inner_statements: stTop } : {}),
       db_by_statement: Object.fromEntries(Object.entries(S.by).sort((a, b) => b[1].ms - a[1].ms).map(([l, c]) => [l, { a_party_hour: R(c.n), ms_each: Math.round((c.ms / c.n) * 100) / 100, cpu_ms_a_party_hour: R(c.ms, 0), kb_each: Math.round(c.down / c.n / 102.4) / 10 }])) };
   } finally { await db.close(); }
 }

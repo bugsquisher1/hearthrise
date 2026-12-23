@@ -5,7 +5,7 @@
 --   Any hand edit FAILS `node tools/gen-ground-caches.mjs --check`.
 --
 -- WHAT (lane/hunt-drops-3, 2026-12-20): what 1438-ground-caches.sql rolls on, so nothing is typed twice: hr_cache_terms, hr_cache_grounds
--- (20), hr_cache_rows (616), hr_cache_traits (63), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
+-- (20), hr_cache_rows (612), hr_cache_traits (63), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
 -- ground's entry step (checked against hr_wage in §3).
 -- NEW IN THIS FILE (2026-12-23, over 1437-ground-caches-catalogue, APPLIED): a crossbow's gear row names the crossbow's own key, a weapon type since
 --   1689-weapon-abilities-hunt-sessions-catalogue. No fee, coin, row, Trait or plan moves.
@@ -87,10 +87,10 @@ insert into public.hr_cache_grounds (item_id, hunt_id, step, fee, coin) values
   ('cache_ash_gardens', 'ash_gardens', 90, 1845, 2768), ('cache_bellstone_cut', 'bellstone_cut', 24, 1418, 2127), ('cache_charwood', 'charwood', 136, 2217, 3325),
   ('cache_cobalt_delvings', 'cobalt_delvings', 136, 2217, 3325), ('cache_coppercap_warrens', 'coppercap_warrens', 32, 1464, 2196), ('cache_gallowgate', 'gallowgate', 157, 2411, 3616),
   ('cache_hasks_ford', 'hasks_ford', 40, 1511, 2267), ('cache_krells_hold', 'krells_hold', 85, 1809, 2713), ('cache_lime_kilns', 'lime_kilns', 104, 1951, 2927),
-  ('cache_meadowbrook_thicket', 'meadowbrook_thicket', 5, 1314, 1971), ('cache_mill_cellar', 'mill_cellar', 1, 1294, 1940), ('cache_millrace_sewer', 'millrace_sewer', 5, 1314, 1971),
+  ('cache_meadowbrook_thicket', 'meadowbrook_thicket', 8, 1330, 1995), ('cache_mill_cellar', 'mill_cellar', 1, 1294, 1940), ('cache_millrace_sewer', 'millrace_sewer', 5, 1314, 1971),
   ('cache_mosslight_glade', 'mosslight_glade', 16, 1373, 2060), ('cache_muster_barrows', 'muster_barrows', 55, 1605, 2407), ('cache_pyre_field', 'pyre_field', 70, 1704, 2555),
   ('cache_sallow_moss', 'sallow_moss', 118, 2063, 3095), ('cache_the_icehouse', 'the_icehouse', 45, 1542, 2313), ('cache_the_slake', 'the_slake', 50, 1573, 2359),
-  ('cache_the_tanyards', 'the_tanyards', 95, 1882, 2823), ('cache_wickstead', 'wickstead', 10, 1341, 2011);
+  ('cache_the_tanyards', 'the_tanyards', 95, 1882, 2823), ('cache_wickstead', 'wickstead', 12, 1352, 2027);
 insert into public.hr_cache_rows (cache, kind, item_id, qty, keys) values
   ('cache_ash_gardens', 'gear', 'rune_boots_fine', 1, '{shield,sword,dual_axe,axe,club,hammer,neutral}'), ('cache_ash_gardens', 'gear', 'rune_hatchets_fine', 1, '{axe}'),
   ('cache_ash_gardens', 'gear', 'rune_helm_fine', 1, '{shield,sword,dual_axe,axe,club,hammer,neutral}'), ('cache_ash_gardens', 'gear', 'rune_platebody_fine', 1, '{shield,sword,dual_axe,axe,club,hammer,neutral}'),
@@ -267,9 +267,7 @@ insert into public.hr_cache_rows (cache, kind, item_id, qty, keys) values
   ('cache_millrace_sewer', 'gear', 'leather_pants_fine', 1, '{bow,crossbow,ranged}'), ('cache_millrace_sewer', 'parts', 'cistern_venom_gland', 6, null),
   ('cache_millrace_sewer', 'parts', 'culvert_bat_fang', 6, null), ('cache_millrace_sewer', 'parts', 'kobold_scale', 6, null),
   ('cache_millrace_sewer', 'parts', 'rat_incisor', 6, null), ('cache_millrace_sewer', 'parts', 'sump_membrane', 6, null),
-  ('cache_millrace_sewer', 'bench', 'bone_chips', 100, null), ('cache_millrace_sewer', 'bench', 'imbue_brute_ward', 1, null),
-  ('cache_millrace_sewer', 'bench', 'imbue_small_brute_edge', 1, null), ('cache_millrace_sewer', 'bench', 'imbue_small_life_leech', 1, null),
-  ('cache_millrace_sewer', 'bench', 'imbue_small_mana_leech', 1, null), ('cache_mosslight_glade', 'gear', 'adept_belt_fine', 1, '{staff,wand}'),
+  ('cache_millrace_sewer', 'bench', 'bone_chips', 100, null), ('cache_mosslight_glade', 'gear', 'adept_belt_fine', 1, '{staff,wand}'),
   ('cache_mosslight_glade', 'gear', 'adept_body_fine', 1, '{staff,wand}'), ('cache_mosslight_glade', 'gear', 'adept_boots_fine', 1, '{staff,wand}'),
   ('cache_mosslight_glade', 'gear', 'adept_gloves_fine', 1, '{staff,wand}'), ('cache_mosslight_glade', 'gear', 'adept_helmet_fine', 1, '{staff,wand}'),
   ('cache_mosslight_glade', 'gear', 'adept_pants_fine', 1, '{staff,wand}'), ('cache_mosslight_glade', 'gear', 'iron_belt_fine', 1, '{shield,sword,dual_axe,axe,club,hammer,neutral}'),
@@ -408,9 +406,9 @@ insert into public.hr_cache_traits (cache, trait_id, slot, base, item_level, ste
   ('cache_coppercap_warrens', 'barred_door', 'shield', 'coppercap_shield', 40, 32), ('cache_coppercap_warrens', 'rams_head', 'weapon', 'steel_hatchets', 40, 32), ('cache_coppercap_warrens', 'rams_head', 'weapon', 'steel_sword', 40, 32),
   ('cache_coppercap_warrens', 'rams_head', 'weapon', 'steel_warhammer', 40, 32), ('cache_gallowgate', 'short_drop', 'body', 'wolfram_platebody', 160, 157), ('cache_gallowgate', 'hangmans_knot', 'shield', 'wolfram_shield', 160, 157),
   ('cache_hasks_ford', 'carters_flight', 'boots', 'scholar_boots', 40, 40), ('cache_hasks_ford', 'goaded', 'pants', 'steel_platelegs', 40, 40), ('cache_krells_hold', 'bailey_stand', 'shield', 'runebound_shield', 80, 85),
-  ('cache_lime_kilns', 'slaked_lime', 'gloves', 'archmage_gloves', 100, 104), ('cache_lime_kilns', 'kiln_watch', 'helmet', 'archmage_helmet', 100, 104), ('cache_meadowbrook_thicket', 'den_watch', 'body', 'bronze_platebody', 0, 5),
-  ('cache_meadowbrook_thicket', 'ledge_footing', 'boots', 'leather_boots', 0, 5), ('cache_meadowbrook_thicket', 'scorched_grip', 'gloves', 'bronze_gauntlets', 0, 5), ('cache_meadowbrook_thicket', 'scatter_the_pack', 'helmet', 'apprentice_helmet', 0, 5),
-  ('cache_meadowbrook_thicket', 'briar_salve', 'pants', 'apprentice_pants', 0, 5), ('cache_mill_cellar', 'full_wick', 'helmet', 'apprentice_helmet', 0, 1), ('cache_mill_cellar', 'held_stair', 'helmet', 'leather_helmet', 0, 1),
+  ('cache_lime_kilns', 'slaked_lime', 'gloves', 'archmage_gloves', 100, 104), ('cache_lime_kilns', 'kiln_watch', 'helmet', 'archmage_helmet', 100, 104), ('cache_meadowbrook_thicket', 'den_watch', 'body', 'bronze_platebody', 0, 8),
+  ('cache_meadowbrook_thicket', 'ledge_footing', 'boots', 'leather_boots', 0, 8), ('cache_meadowbrook_thicket', 'scorched_grip', 'gloves', 'bronze_gauntlets', 0, 8), ('cache_meadowbrook_thicket', 'scatter_the_pack', 'helmet', 'apprentice_helmet', 0, 8),
+  ('cache_meadowbrook_thicket', 'briar_salve', 'pants', 'apprentice_pants', 0, 8), ('cache_mill_cellar', 'full_wick', 'helmet', 'apprentice_helmet', 0, 1), ('cache_mill_cellar', 'held_stair', 'helmet', 'leather_helmet', 0, 1),
   ('cache_mill_cellar', 'keepers_carry', 'helmet', 'apprentice_helmet', 0, 1), ('cache_mill_cellar', 'low_beam', 'helmet', 'bronze_helm', 0, 1), ('cache_mill_cellar', 'rat_catcher', 'helmet', 'bronze_helm', 0, 1),
   ('cache_millrace_sewer', 'high_and_dry', 'body', 'apprentice_body', 0, 5), ('cache_millrace_sewer', 'tarred_through', 'body', 'bronze_platebody', 0, 5), ('cache_millrace_sewer', 'floodmark', 'boots', 'leather_boots', 0, 5),
   ('cache_millrace_sewer', 'down_the_drain', 'helmet', 'apprentice_helmet', 0, 5), ('cache_millrace_sewer', 'sluice_rush', 'pants', 'bronze_platelegs', 0, 5), ('cache_mosslight_glade', 'last_light', 'boots', 'iron_boots', 20, 16),
@@ -420,8 +418,8 @@ insert into public.hr_cache_traits (cache, trait_id, slot, base, item_level, ste
   ('cache_pyre_field', 'worrier', 'weapon', 'rune_warhammer', 80, 70), ('cache_sallow_moss', 'drowned_oath', 'belt', 'dawn_belt', 120, 118), ('cache_sallow_moss', 'bog_footing', 'pants', 'dawn_platelegs', 120, 118),
   ('cache_the_icehouse', 'packed_ice', 'boots', 'steel_boots', 40, 45), ('cache_the_icehouse', 'clear_head', 'helmet', 'scholar_helmet', 40, 45), ('cache_the_slake', 'numbed', 'belt', 'steel_belt', 40, 50),
   ('cache_the_slake', 'slack_water', 'pants', 'boarhide_pants', 40, 50), ('cache_the_tanyards', 'liquor_soak', 'boots', 'ember_boots', 100, 95), ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_bow', 100, 95),
-  ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_crossbow', 100, 95), ('cache_wickstead', 'low_lamp', 'belt', 'apprentice_belt', 0, 10), ('cache_wickstead', 'first_rank', 'body', 'bronze_platebody', 0, 10),
-  ('cache_wickstead', 'hue_and_cry', 'boots', 'bronze_boots', 0, 10), ('cache_wickstead', 'hayloft', 'helmet', 'leather_helmet', 0, 10), ('cache_wickstead', 'empty_wagon', 'pants', 'apprentice_pants', 0, 10);
+  ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_crossbow', 100, 95), ('cache_wickstead', 'low_lamp', 'belt', 'apprentice_belt', 0, 12), ('cache_wickstead', 'first_rank', 'body', 'bronze_platebody', 0, 12),
+  ('cache_wickstead', 'hue_and_cry', 'boots', 'bronze_boots', 0, 12), ('cache_wickstead', 'hayloft', 'helmet', 'leather_helmet', 0, 12), ('cache_wickstead', 'empty_wagon', 'pants', 'apprentice_pants', 0, 12);
 delete from public.hr_cache_plans;
 insert into public.hr_cache_plans (plan, n, kind) values
   ('open_gear', 1, 'gear'), ('open_gear', 2, 'bench'), ('open_gear', 3, 'parts'), ('open_gear', 4, 'coin'),
@@ -432,7 +430,7 @@ insert into public.hr_cache_plans (plan, n, kind) values
 do $mig$
 declare v text;
 begin
-  if (select count(*) from public.hr_cache_terms) <> 1 or (select count(*) from public.hr_cache_grounds) <> 20 or (select count(*) from public.hr_cache_rows) <> 616
+  if (select count(*) from public.hr_cache_terms) <> 1 or (select count(*) from public.hr_cache_grounds) <> 20 or (select count(*) from public.hr_cache_rows) <> 612
      or (select count(*) from public.hr_cache_traits) <> 63 or (select count(*) from public.hr_cache_plans) <> 12 then
     raise exception 'VERIFY(a): the catalogue holds the wrong counts'; end if;
   select string_agg(x.id, ', ') into v from (select g.item_id from public.hr_cache_grounds g union select c.item_id from public.hr_cache_rows c union select t.base from public.hr_cache_traits t) x(id)
@@ -451,5 +449,5 @@ begin
     raise exception 'VERIFY(f): a gear row names a role key the server does not know'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['hr_cache_terms', 'hr_cache_grounds', 'hr_cache_rows', 'hr_cache_traits', 'hr_cache_plans']) t(n) where has_table_privilege(g.r, 'public.' || t.n, 'select')) then
     raise exception 'VERIFY(g): a client role reads the catalogue'; end if;
-  raise notice 'gen-ground-caches: % caches, % goods, % Trait pieces; all green', 20, 616, 63;
+  raise notice 'gen-ground-caches: % caches, % goods, % Trait pieces; all green', 20, 612, 63;
 end $mig$;

@@ -500,7 +500,7 @@ export const MORE_WORDS = {
   'Lowest HP': 'Najmniej zdrowia',
   'Highest HP %': 'Najwyższy % zdrowia',
   Strongest: 'Najsilniejszy',
-  'Follow the leader': 'Za przywódcą',
+  'Follow the Leader': 'Za przywódcą',
   'Melee blows land more often and hit harder': 'Ciosy wręcz częściej trafiają i biją mocniej',
   'Shots land more often and hit harder': 'Strzały częściej trafiają i biją mocniej',
   'Spells land more often and hit harder': 'Zaklęcia częściej trafiają i biją mocniej',

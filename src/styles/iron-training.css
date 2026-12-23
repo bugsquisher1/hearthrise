@@ -155,6 +155,12 @@
   :root[data-ui="iron"] .tr-cells { gap: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .tr-cells b { font-size: var(--t-small); }
   :root[data-ui="iron"] .tr-plate { padding-inline: calc(2 * var(--m-ap)); }
+  /* while the hero trains the World's own bar stands over the window: what can't be picked now steps aside, and the rows close up */
+  :root[data-ui="iron"] .tr.is-running { margin-top: calc(-5 * var(--m-ap)); }
+  :root[data-ui="iron"] .tr.is-running :is(.tr-plaque:not(.is-sel), .tr-scope.is-tab) { display: none; }
+  :root[data-ui="iron"] .tr.is-running .tr-c .ik-sec { margin-top: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .tr.is-running .tr-stops { margin-bottom: var(--m-ap); }
+  :root[data-ui="iron"] .tr.is-running .tr-fixed { padding: 0; }
   :root[data-ui="iron"] .tr-tile > u { font-size: var(--t-micro); }
   :root[data-ui="iron"] .tr-wings { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 calc(3 * var(--m-ap)); margin: calc(-3 * var(--m-ap)) 0 calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .tr-wing > .ik-sec, :root[data-ui="iron"] .tr[data-wing="items"] .tr-wing[data-part="hours"], :root[data-ui="iron"] .tr[data-wing="hours"] .tr-wing[data-part="items"] { display: none; }

@@ -46,6 +46,7 @@ function noteWords(p) {
   const max = p.tr.maxHours, any = Object.values(p.stop).some(Boolean), gold = p.home ? '' : '_gold', v = { hours: max || 0 };
   if (!p.tr.limits || (!any && max)) return max ? t('yard.note_max' + gold, v) : t('yard.note_open' + gold);
   if (!any) return t('yard.note_none' + gold);
+  if (p.run) return t('yard.note_first');   // a line less: the bar over the World takes room while the hero trains
   return t('yard.note_first' + (max && p.stop.hours !== max ? '_max' : '') + gold, v);
 }
 

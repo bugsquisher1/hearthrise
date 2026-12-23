@@ -26,12 +26,14 @@
 // ci-run: node tools/mutant-gate.mjs node tests/training-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/training-iron.js src/shell/windows/training-iron/plan.js src/shell/windows/training-iron/results.js src/shell/windows/training-iron/items.js src/shell/windows/training.js src/styles/iron-training.css
 // ════════════════════════════════════════════════════════════════════════
-import { wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
+import { readFileSync } from 'node:fs';
+import { clone, wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { pressBar } from './_bar.mjs';
 import { charXpForLevel, skillXpForLevel, skillLevelFromXp } from '../src/core/xp.js';
 import { trainingFee, trainingXpPerHour, TRAINING_GEAR, TRAINING_GEAR_ITEMS, TRAINING_SKILLS } from '../src/data/training.js';
 
 const W = '[data-hs-win="training"] ', H = 3600000;
+const YARD_HUNT = JSON.parse(readFileSync(new URL('./fixtures/alpha-envelope.json', import.meta.url), 'utf8')).hunt;
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
 const midway = (skill, level, f) => { const a = skillXpForLevel(skill, level); return a + Math.floor((skillXpForLevel(skill, level + 1) - a) * f); };
 const XP = { melee: midway('melee', 24, 0.38), ranged: midway('ranged', 10, 0.12), magic: midway('magic', 10, 0.5), defense: midway('defense', 22, 0.7) };
@@ -56,6 +58,8 @@ const account = (o = {}) => (e) => {
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: charXpForLevel(o.level || 31), gold: o.gold === undefined ? 612400 : o.gold });
   e.skills = Object.assign({}, e.skills, Object.fromEntries(TRAINING_SKILLS.map((k) => [k, { xp: XP[k], level: skillLevelFromXp(k, XP[k]), frac: 0 }])));
   e.training = section(typeof o.run === 'function' ? { ...o, run: o.run(Date.parse(e.now) || Date.now()) } : o);
+  /* the session is a hunt on a training ground: the World draws its bar over the window, and takes that room from it */
+  if (o.run) { e.hunt = Object.assign(clone(YARD_HUNT), { session_id: '00000000-0000-4000-a000-0000000000b0', hunt_id: 'training_yard_melee', ended: false, session: { id: '00000000-0000-4000-a000-0000000000b0', hunt: 'training_yard_melee', phase: 'hunting' } }); }
   if (o.env) o.env(e);
 };
 const ITEMS = { banked: 4 * H + 20 * 60000 };

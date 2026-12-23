@@ -18,7 +18,8 @@
 // under its window's id, and the shell ends what a window holds as it closes, shows another page in its place, or the hero on screen changes
 // (shell.js): the next opening asks again. A confirm drawn from its own state keeps the question it asked too, and a patch whose question moved
 // (its price, its target) drops it.
-//   holdAsks(win, sc, rest)     `sc` is a scratch window `win` asks from; `rest` its drawn confirms, each at nothing asked
+//   holdAsks(win, sc, rest, open)  `sc` is a scratch window `win` asks from; `rest` its drawn confirms, each at nothing asked; `open` what else ends as
+//                               the window is left and never by age: what it is open on
 //   leaveAsks(win)              the window was left: every ask it holds ends
 //   forgetSaid(win)             ...and what it answered: a window opened again says nothing old (the new interface; town review: Storage still said the last deposit)
 //   followAsks(wm, forgets)     the shell's mount: every window left from now on; answers the unmount, which leaves them all
@@ -95,12 +96,14 @@ export function asksFirst(sc, ask, at) {
   return true;
 }
 
+const OPEN = new WeakMap();   // a scratch -> what ends with its window and has no age (holdAsks `open`)
 const HELD = new Map();   // a window's id -> the scratches it asks from: Map(scratch -> its drawn confirms at nothing asked)
 
 /** `sc` asks in window `win`. Answers `sc`. */
-export function holdAsks(win, sc, rest = {}) {
+export function holdAsks(win, sc, rest = {}, open = null) {
   if (!HELD.has(win)) HELD.set(win, new Map());
   HELD.get(win).set(sc, rest);
+  if (open) OPEN.set(sc, open);
   return sc;
 }
 
@@ -109,6 +112,7 @@ export function leaveAsks(win) {
   for (const [sc, rest] of HELD.get(win) || []) {
     dropAsk(sc);
     Object.assign(sc, rest);
+    Object.assign(sc, OPEN.get(sc));
   }
 }
 

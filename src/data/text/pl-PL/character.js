@@ -65,7 +65,7 @@ export const CHARACTER = {
   tip_mana_2: 'Zużywana na zdolności.',
   tip_stamina: 'Czas polowania, który został na dziś.',
   tip_stamina_2: 'Polowanie tego bohatera kończy się, gdy zabraknie wigoru.',
-  tip_item_level: 'Średni Poziom przedmiotu, liczony z noszonego sprzętu.',
+  tip_item_level: 'Średni Poziom przedmiotu ze wszystkich miejsc na ekwipunek. Najbardziej liczą się broń i zbroja. Puste miejsce liczy się jako 0.',
   tip_item_level_2: 'Wyższy Poziom przedmiotu zwiększa zadawane obrażenia i zmniejsza otrzymywane.',
   tip_damage: 'Zakres obrażeń zwykłego ataku przeciw celowi bez pancerza. Zależy od Poziomu, umiejętności bojowej i broni.',
   tip_damage_2: 'Większość zdolności zadaje część tych obrażeń.',

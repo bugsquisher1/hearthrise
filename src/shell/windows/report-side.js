@@ -19,6 +19,7 @@ import { IK } from '../../render/iron-kit.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { nameOf, bagOf } from '../../session/item-sections.js';
 import { huntBestsOf, huntOf } from '../../session/hunt-sections.js';
+import { worldBossOf } from '../../session/world-boss.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { itemName, itemIconHtml, monsterName } from '../widgets/bits.js';
 import { dressFoot, patchFoot } from './report-foot.js';
@@ -184,7 +185,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   cls(root, 'is-told', !!cur);
   /* ── the world boss's Event Points this hunt earned the account, so far or in all; else a boss's fight: what it came to, what it cost and what answers it, each a row (today's card says them as loose lines) ── */
   const fight = cur && !cur.live ? [...(cur.series || '').split('. '), ...(cur.loss || '').split('\n')].map((x) => x.replace(/\.$/, '')).filter(Boolean).map((x) => { const at = x.indexOf(': '); return at > 0 ? [x.slice(0, at), x.slice(at + 2)] : [x, '']; }) : [], boss = left.querySelector('.rp-boss'), event = !!cur && cur.points !== null && cur.points !== undefined;
-  if (event) fight.unshift([t('boss.points'), (cur.points > 0 ? '+' : '') + whole(cur.points), 'gold']);
+  /* ...and that a reward waits, which only his panel in Hunts said (played 2026-12-23) */
+  if (event) fight.unshift([t('boss.points'), (cur.points > 0 ? '+' : '') + whole(cur.points), 'gold'], ...((worldBossOf(cs) || {}).due > 0 ? [[t('boss.rewards'), t('boss.ready'), 'gold']] : []));
   text(boss.querySelector('.ik-sec span'), t(event ? 'boss.heading' : 'widgets.the_boss'));
   prop(boss, 'hidden', !fight.length);
   factRow(boss.querySelector('.rp-rows'), doc, fight);

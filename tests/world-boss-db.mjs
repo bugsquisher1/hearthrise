@@ -8,7 +8,7 @@
 //   node tests/world-boss-db.mjs            the guard
 //   node tests/world-boss-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/1562-world-boss.sql supabase/migrations/1796-world-boss-hunt-points.sql src/data/world-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs
+// mutant-anchors: supabase/migrations/1562-world-boss.sql supabase/migrations/1796-world-boss-hunt-points.sql supabase/migrations/1801-world-boss-after.sql src/data/world-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs
 //
 //   WB-DATA   the server's rule, marks, cloaks and points of a fall are the data's, number for number
 //   WB-OFF    the switch off: no section, both verbs refuse world_boss_closed, his room is refused at every other door too, and nothing is written; on
@@ -24,6 +24,9 @@
 //   WB-REPORT each hunt keeps what it earned (1796-world-boss-hunt-points.sql, played 2026-12-23: the Hunt Report named no points and an event that ended read
 //             "Left the hunt"): a second hunt starts from nothing while the account's total goes on, every hero of the four reads its own session, a pressed
 //             Leave is no event's end, and the hunts his closing window sends home say when
+//   WB-AFTER  a hunt his event closed goes on to what its hero's player picked under "When the hunt ends" (1801-world-boss-after.sql), with the browser closed
+//             and with the hunt viewed: back to the last job (picked, or never picked), town for "Wait in town", the yard for a hero alone and
+//             for one in a party, each started once; the page says each. A Leave pressed before he went keeps its hero in town
 //   WB-BUFF   the damage buff is on every hero of the account, and on nobody else's; a mark claimed mid-hunt plays from the next Enter
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -38,6 +41,8 @@ import { pointsOfFall, calledStep } from '../tools/balance-program/world-boss-po
 import { normalisePerkState, permanentBonus } from '../src/core/perks.js';
 import { huntOf } from '../src/session/hunt-sections.js';
 import { endedSessionOf } from '../src/hunt-view/summary-model.js';
+import { afterDoneWords } from '../src/shell/hunt-after.js';
+import { jobRecipes } from '../src/core/trades.js';
 
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
@@ -403,7 +408,81 @@ async function reportArm(boot) {
   return bad;
 }
 
-const ARMS = { door: doorArm, pool: poolArm, report: reportArm };
+/* ── WB-AFTER ─────────────────────────────────────────────────────────────── */
+/* `slot` works one lot of `JOB` to its end by the real verbs, two hours ago */
+const JOB = 'ore_b0', JOB_NAME = jobRecipes().find((j) => j.id === JOB).name;
+async function worked(db, uid, slot) {
+  const quote = await one(db, 'select public.hr_trade_job_quote($1, $2, $3, 1)', [uid, slot, JOB]);
+  const r = await as(db, uid, 'select public.hr_trade_job_start($1, $2, 1, $3, $4::uuid)', [slot, JOB, Number(quote.work && quote.work.gold !== undefined ? quote.work.gold : quote.fee), idem()]);
+  if (!r || r.ok !== true) throw new Error('harness: the job refused: ' + short(r));
+  await db.query("update public.trade_jobs set started_at = now() - interval '3 hours', ends_at = now() - interval '2 hours' where user_id = $1 and slot = $2 and settled_at is null", [uid, slot]);
+  await db.query('select public.hr_trade_jobs_sweep(500, $1)', [uid]);
+}
+async function afterArm(boot) {
+  const bad = [];
+  const { db, M } = await booted(boot);
+  await scope(db, 'everyone');
+  await db.query("update public.hr_flags set enabled = true where key = 'trade_jobs'");
+  /* two fours, one hunting with the browser closed and one watched, and a hero alone; each hero's own choice (none: it never picked) */
+  const PICKS = [['job', null], [null, null], ['wait', null], ['train', 'melee']];
+  const who = [[A, 'closed', PICKS], [B, 'viewed', PICKS], [C, 'closed', [['train', 'melee']]]];
+  const last = async (uid, slot) => (await q(db, 'select id, end_reason, after_done from public.hunt_sessions where user_id = $1 and slot = $2 and hunt_id = $3 order by entered_at desc limit 1', [uid, slot, ROOM]))[0];
+  const jobs = (uid, slot) => num(db, 'select count(*) from public.trade_jobs where user_id = $1 and slot = $2 and settled_at is null and recipe = $3', [uid, slot, JOB]);
+  const words = async (uid, slot) => { const st = await as(db, uid, 'select public.hr_state_of($1::uuid, $2)', [uid, slot]); return afterDoneWords({ read: (k) => st[k] }, (await last(uid, slot)).id, 'Hero'); };
+  const window = (at) => db.query(`update public.hr_live_events set first_at = ${at} where event_id = $1`, [WORLD_BOSS.event]);
+  const now = Math.floor(Date.now() / 1000) * 1000, before = now - 80 * 60000, late = now - 30 * 60000;
+  const out = async (uid, picks, start) => {
+    for (const [slot, [choice, skill]] of picks.entries()) await db.query('update public.player_state set after_choice = $3, after_skill = $4 where user_id = $1 and slot = $2', [uid, slot, choice, skill]);
+    const r = await enter(db, uid);
+    if (r.ok !== true) throw new Error('harness: ' + NAMES[uid] + ' did not get in: ' + short(r));
+    await backdate(db, uid, start);
+  };
+  const home = async (uid, door, start) => {
+    await hunt(db, M, uid, door, start, 6);
+    await one(db, 'select public.hr_world_boss_tick()');
+    await db.query('update public.hunt_sessions set leave_at = to_timestamp($2::bigint) where user_id = $1 and ended_at is null', [uid, (start + 7 * 60000) / 1000]);
+    await hunt(db, M, uid, door, start + 6 * 60000, 6);
+  };
+  for (const [uid, , picks] of who) {
+    await four(db, M, uid, { heroes: picks.length });
+    for (let s = 0; s < picks.length; s++) await worked(db, uid, s);
+  }
+  /* a Leave pressed while he stood: his window closes on a hunt already leaving, and its hero waits in town with nothing done */
+  await out(A, PICKS, before);
+  await hunt(db, M, A, 'closed', before, 3);   // points of its own, so his section has the hunt
+  for (let s = 0; s < 4; s++) await db.query('select public.hr_hunt_leave_pending($1::uuid, $2)', [A, s]);
+  await window("now() + interval '20 days'");
+  await home(A, 'closed', before + 3 * 60000);
+  await one(db, 'select public.hr_hunt_after_sweep(500)');
+  for (let s = 0; s < 4; s++) {
+    const l = await last(A, s), n = await jobs(A, s);
+    if (l.end_reason !== 'left' || l.after_done !== null || n || await inRoom(db, A)) bad.push('WB-AFTER a Leave pressed before he went left hero ' + s + ' at ' + JSON.stringify({ ...l, jobs: n }));
+  }
+  if (bad.length) return bad;
+  /* the event closes on the hunts nobody was leaving */
+  await window("date_trunc('hour', now()) - interval '3 hours 30 minutes'");
+  for (const [uid, , picks] of who) await out(uid, picks, late);
+  await window("now() + interval '20 days'");
+  for (const [uid, door, picks] of who) {
+    await home(uid, door, late);
+    const ends = await Promise.all(picks.map((_, s) => last(uid, s)));
+    if (ends.some((e) => e.end_reason !== 'left')) return [...bad, 'WB-AFTER harness: the ends ' + JSON.stringify(ends)];
+    const going = await words(uid, 0), alone = picks.length === 1;
+    if (going !== (alone ? 'Hero is heading to the yard to train Melee.' : `Hero is going back to work. Job: ${JOB_NAME}.`)) bad.push(`WB-AFTER ${door}: before the sweep the page reads ` + JSON.stringify(going));
+    await one(db, 'select public.hr_hunt_after_sweep(500)');
+    await one(db, 'select public.hr_hunt_after_sweep(500)');
+    for (const [s, [choice]] of picks.entries()) {
+      const d = (await last(uid, s)).after_done, n = await jobs(uid, s), yard = await num(db, "select count(*) from public.hunt_sessions h join public.hr_training_grounds g on g.hunt_id = h.hunt_id where h.user_id = $1 and h.slot = $2 and h.ended_at is null", [uid, s]);
+      const said = await words(uid, s), got = JSON.stringify({ done: d, jobs: n, yard, said });
+      if (choice === 'wait') { if (n || yard || !d || d.why !== 'chose_wait' || said !== 'Hero waited in town') bad.push(`WB-AFTER ${door}: a hero set to wait reads ` + got); }
+      else if (choice === 'train') { if (n || yard !== 1 || !d || d.state !== 'started' || said !== 'Hero is training Melee at the yard.') bad.push(`WB-AFTER ${door}: a hero set to train reads ` + got); }
+      else if (n !== 1 || yard || !d || d.state !== 'started' || said !== `Hero went back to work. Job: ${JOB_NAME}.`) bad.push(`WB-AFTER ${door}: a hero set to ${choice || 'nothing'} stands in town: ` + got);
+    }
+  }
+  return bad;
+}
+
+const ARMS = { door: doorArm, pool: poolArm, report: reportArm, after: afterArm };
 
 const F = (n, a) => 'public.' + n + '(' + a + ')';
 const MUTANTS = [
@@ -425,6 +504,10 @@ const MUTANTS = [
   { name: 'one account\'s first settle takes every account\'s hunts', arm: 'report', fn: F('hr_world_boss_credit', 'text,integer,timestamptz,timestamptz,jsonb'), find: 'where x.user_id = v_m.u and x.last_at < w.starts', repl: 'where x.last_at < w.starts', want: /WB-REPORT once the next event is hunted/ },
   { name: 'a hunt that crosses into the next window loses its points', arm: 'report', fn: F('hr_world_boss_credit', 'text,integer,timestamptz,timestamptz,jsonb'), find: 'and not exists (select 1 from public.hunt_sessions h where h.id = x.session_id and h.ended_at is null)', repl: '', want: /WB-REPORT a running hunt that had 7/ },
   { name: 'a hunt elsewhere carries his points', arm: 'report', fn: F('hr_world_boss_view', 'uuid,integer'), find: ' where l.hunt_id = r.hunt_id', repl: '', want: /WB-REPORT a hunt elsewhere/ },
+  { name: 'the event\'s end starts nothing (as before)', arm: 'after', fn: F('hr_hunt_resume', 'uuid,integer,uuid,text,bigint'), find: 'if p_end is null or not (v_event or ', repl: 'if p_end is null or not (false or ', want: /WB-AFTER closed: (before|a hero set to job)/ },
+  { name: 'the town job starts after stamina alone', arm: 'after', fn: F('hr_hunt_resume', 'uuid,integer,uuid,text,bigint'), find: 'v_spent := v_event or ', repl: 'v_spent := ', want: /WB-AFTER closed: (before|a hero set to job)/ },
+  { name: 'a pressed Leave starts the choice', arm: 'after', fn: F('hr_hunt_resume', 'uuid,integer,uuid,text,bigint'), find: ' and x.session_id = p_session and x.home_at is not null);', repl: ' and x.session_id = p_session);', want: /WB-AFTER a Leave pressed/ },
+  { name: 'the event overrules a Leave pressed first', arm: 'after', fn: F('hr_world_boss_tick', ''), find: 'and h.leave_at is null and h.change_at is null', repl: '', want: /WB-AFTER a Leave pressed/ },
   { name: 'a mark claimed mid-hunt plays in that hunt', arm: 'pool', fn: F('hr_perks_of', 'uuid,integer'),
     find: ' and b.buff_until > now()\n           and b.buff_from <= coalesce(', repl: ' and b.buff_until > now()\n           and b.buff_from <= greatest(now(), ', want: /WB-BUFF .* plays a mark claimed/ },
 ];

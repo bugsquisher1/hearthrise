@@ -10,8 +10,8 @@
 // Party panel's Leave, the strip's right-click, the Hunts window's Start with
 // party). Last, which alerts the character on screen raises (display-only
 // residue).
-// RENAME (Tyler 2026-10-22: the first name is free, a new one costs a lot of
-// gold): each row's Rename opens one panel under the list with the price the
+// RENAME (each hero's first rename is free, a later one costs a lot of gold;
+// 1648-first-rename-free.sql): each row's Rename opens one panel under the list with the price the
 // server quotes for THAT hero (the `rename` section: base + per Level), the
 // hero's own gold and why it may not (in a hunt, renamed today). The name is
 // typed, then confirmed with the price in words; one press sends ONE
@@ -173,7 +173,7 @@ function patchRow(li, x, ctx) {
   prop(inv, 'disabled', scratchOf(ctx.character).inviting || (!!can && can.entry.off));
 }
 
-const renameAsk = (name, typed, q) => t('heroes.confirm_q', { name, typed, price: gold(q.price) });
+const renameAsk = (name, typed, q) => (q.free ? t('heroes.confirm_q_free', { name, typed }) : t('heroes.confirm_q', { name, typed, price: gold(q.price) }));
 
 /** The rename panel: the chosen hero's quote, the account's gold, the typed name and the confirm step. */
 function patchRename(root, ctx, peers) {
@@ -197,12 +197,12 @@ function patchRename(root, ctx, peers) {
   const why = q && !q.available && !(iron && q.why === 'hunt_open') ? t(Object.prototype.hasOwnProperty.call(RENAME_WHY, q.why) ? RENAME_WHY[q.why] : 'heroes.rename_cant', { name }) : '';
   /* the new interface shows the price as a row (characters-iron.js) */
   text(panel.querySelector('.hw-rename-quote'), !q ? t('heroes.rename_unpriced')
-    : [iron ? '' : t('heroes.rename_quote', { price: gold(q.price), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' '));
+    : [iron ? '' : t(q.free ? 'heroes.rename_quote_free' : 'heroes.rename_quote', { price: gold(q.fullPrice), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' '));
   const can = !!q && q.available && !short && !sc.pending;
   /* the question is the one asked (armed-ask.js): another price, or the hero called something else, takes it back */
   if (sc.confirm && (!can || renameAsk(name, sc.typed, q) !== sc.confirm)) sc.confirm = null;
   const ask = panel.querySelector('[data-hs-act="rename-ask"]');
-  text(ask, q ? t('heroes.rename_price', { price: gold(q.price) }) : t('controls.rename'));
+  text(ask, q && !q.free ? t('heroes.rename_price', { price: gold(q.price) }) : t(q && !iron ? 'heroes.rename_price_free' : 'controls.rename'));
   prop(ask, 'disabled', !can || !!sc.confirm);
   prop(panel.querySelector('.hw-rename-in'), 'disabled', sc.pending || !!sc.confirm);
   const cf = panel.querySelector('.hw-confirm');
@@ -211,8 +211,8 @@ function patchRename(root, ctx, peers) {
   cls(yes, 'is-on', !!sc.confirm);
   if (sc.confirm && q) {
     text(cf.querySelector('.hw-confirm-q'), iron ? t('roster.confirm_q', { name, typed: sc.typed }) : sc.confirm);
-    text(cf.querySelector('.hw-confirm-note'), iron ? t('roster.confirm_note') : t('heroes.confirm_note', { name }));
-    text(yes, t(iron ? 'heroes.rename_price' : 'heroes.pay', { price: gold(q.price) }));
+    text(cf.querySelector('.hw-confirm-note'), iron ? t(q.free ? 'roster.old_name' : 'roster.confirm_note') : t(q.free ? 'heroes.confirm_note_free' : 'heroes.confirm_note', { name }));
+    text(yes, q.free ? t('controls.rename') : t(iron ? 'heroes.rename_price' : 'heroes.pay', { price: gold(q.price) }));
   }
   prop(yes, 'disabled', sc.pending);
   text(panel.querySelector('.hh-intent-msg'), sc.msg);

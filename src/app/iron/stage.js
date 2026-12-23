@@ -1,0 +1,141 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/app/iron/stage.js — THE STAGE OF THE FIRST SCREENS (?ui=iron): the Great Hearth at night (./scene.js) with one framed window over it, kept
+// from screen to screen so the fire never starts over (owner-approved prototype 2026-12-22).
+//
+//   createStage(win, version)   { el, scene, show(root, screen), over(o), tip(el, html), layout(), size() }
+//     show    a screen: { door, lit, title, width, body, cls, figures(stage), place(stage), shown() }. `door`: the wide view with the name, the banner
+//             and the tagline; else the close view of the heroes. Drawn at once, under a short fade up from the dark
+//     over    a second window over the first (the reader, the notice board, the supplies): { title, width, height, body, over: 'window'|'heroes' }.
+//             Close, Escape or a press beside it closes it and gives the focus back
+// Sizes come from the page: the art is enlarged by whole pixels only, so it is never smeared.
+// ════════════════════════════════════════════════════════════════════════
+import { IK } from '../../render/iron-kit.js';
+import { t } from '../../render/player-text.js';
+import { createScene, NAME_Y } from './scene.js';
+
+const TIGHT_W = 1500, LOW_H = 860;
+/* the forged name's sheet: three heats beside each other, and the art px of it that hangs on the banner's pole */
+const NAME = Object.freeze({ w: 309, h: 54, mid: 181 });
+
+export function createStage(win, version) {
+  const doc = win.document;
+  const el = doc.createElement('main');
+  el.className = 'idoor';
+  el.innerHTML = '<div class="id-name" role="img" aria-label="Hearthrise"></div><div class="id-hits"></div>'
+    + '<p class="id-tag"><span></span><small></small></p><div class="id-hud"></div><div class="id-over" hidden></div><div class="id-veil"></div><div class="id-tip" hidden></div>';
+  const [mark, hits, tag, hud, overBox, veil, tipBox] = /** @type {HTMLElement[]} */ (Array.from(el.children));
+  tag.firstChild.textContent = t('entry.tagline');
+  tag.lastChild.textContent = t('entry.genre');
+  const scene = createScene(win, version);
+  el.insertBefore(scene.canvas, mark);
+  scene.ready.then(() => el.classList.add('is-lit'), () => { /* the windows stand on the dark */ });
+  let now = null, frame = null, shut = null, z = 1, winL = 0;
+  const self = { el, scene, hits, hud, zoom: () => z, winLeft: () => winL, frame: () => frame };
+
+  scene.onLight = (n) => { if (now && now.door) mark.style.setProperty('--heat', String(n === 6 ? 2 : n % 3)); };
+  self.size = () => ({ w: el.clientWidth || win.innerWidth, h: el.clientHeight || win.innerHeight });
+
+  self.layout = () => {
+    if (!now || !el.isConnected) return;
+    const { w: W, h: H } = self.size(), tight = W <= TIGHT_W;
+    el.classList.toggle('is-tight', !now.door && H < LOW_H);
+    frame.style.width = now.width + 'px';
+    frame.style.height = now.height ? Math.min(now.height(H), H - 32) + 'px' : '';
+    winL = W - Math.round(tight ? W * 0.03 : W * 0.065) - now.width;
+    frame.style.left = winL + 'px';
+    frame.style.top = Math.max(18, Math.round((H - frame.offsetHeight) / 2 + 8)) + 'px';
+    if (now.door) {
+      z = Math.max(1, Math.floor(Math.min(W / 640, H / 360)));
+      scene.look({ W, H, z, fx: 800, fy: 590, px: winL / 2, py: Math.max(H * 0.645, 239 * z) });
+      const [hx, ty] = scene.at(800, NAME_Y);
+      mark.style.left = Math.round(hx - NAME.mid * z) + 'px';
+      mark.style.top = Math.round(ty) + 'px';
+      mark.style.setProperty('--z', String(z));
+      /* the tagline is whole over the window, never either side of the banner (owner, 2026-12-22) */
+      const mid = winL + now.width / 2, big = tight ? 22 : Math.round(z * 9.4), room = 2 * Math.min(mid - hx - NAME.w * z * 0.4, W - mid) - 24;
+      tag.style.fontSize = big + 'px';
+      if (tag.offsetWidth > room) tag.style.fontSize = Math.floor(big * room / tag.offsetWidth) + 'px';
+      tag.style.left = mid + 'px';
+      tag.style.top = Math.max(8, frame.offsetTop - (tight ? 24 : 38) - tag.offsetHeight) + 'px';
+    } else {
+      z = Math.max(1, Math.floor(Math.min(winL / 214, H / 190)));
+      scene.look({ W, H, z, fx: 800, fy: H < LOW_H ? 741 : 750, px: winL / 2, py: H });
+    }
+    if (now.place) now.place(self);
+  };
+
+  self.show = (root, screen) => {
+    const cut = now && el.isConnected && now.key !== screen.key;
+    if (shut) shut();
+    self.untip();
+    if (el.parentNode !== root) root.appendChild(el);
+    now = screen;
+    hits.innerHTML = '';
+    hud.innerHTML = IK.win('', { title: screen.title, cls: 'id-win ' + (screen.cls || '') });
+    frame = /** @type {HTMLElement} */ (hud.firstChild);
+    frame.appendChild(screen.body);
+    el.classList.toggle('is-door', !!screen.door);
+    scene.set({ lit: !!screen.lit, banner: !!screen.door, board: false });
+    if (screen.figures) screen.figures(self); else scene.stand([]);
+    self.layout();
+    if (cut) { veil.classList.remove('is-up'); void veil.offsetWidth; veil.classList.add('is-up'); }
+  };
+  /** The window's name changed with its state (Signing In). */
+  self.title = (words) => { const p = frame && frame.querySelector('.ik-plate'); if (p) p.textContent = words; };
+
+  self.over = (o) => {
+    if (shut) shut();
+    const back = /** @type {HTMLElement} */ (doc.activeElement), { w: W, h: H } = self.size();
+    overBox.innerHTML = IK.win('', { title: o.title, cls: 'id-win id-second', cells: [{ kind: 'close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title } });
+    const box = /** @type {HTMLElement} */ (overBox.firstChild), w = Math.min(o.width, W - 60), h = Math.min(o.height, H - 60);
+    box.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + Math.round(((o.wide ? W : winL) - w) / 2) + 'px;top:' + Math.round((H - h) / 2 + 6) + 'px';
+    o.body.classList.add('id-reader');
+    o.body.tabIndex = 0;
+    box.appendChild(o.body);
+    overBox.hidden = false;
+    self.untip();
+    const close = /** @type {HTMLElement} */ (box.querySelector('.ik-cell'));
+    const key = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); shut(); }
+      else if (e.key === 'Tab') {   // the second window holds the focus while it is up
+        const all = [close, ...Array.from(o.body.querySelectorAll('button, a')), o.body], at = all.indexOf(/** @type {HTMLElement} */ (doc.activeElement));
+        e.preventDefault();
+        /** @type {HTMLElement} */ (all[(at + (e.shiftKey ? all.length - 1 : 1)) % all.length]).focus();
+      }
+    };
+    const press = (e) => { if (e.target === overBox || e.target === close) shut(); };
+    overBox.addEventListener('keydown', key);
+    overBox.addEventListener('click', press);
+    shut = () => {
+      shut = null;
+      overBox.removeEventListener('keydown', key);
+      overBox.removeEventListener('click', press);
+      overBox.hidden = true;
+      overBox.innerHTML = '';
+      if (back && back.isConnected) back.focus();
+    };
+    o.body.focus();
+    return shut;
+  };
+
+  /* ONE TOOLTIP: beside what it names, inside the page */
+  self.untip = () => { tipBox.hidden = true; };
+  self.tip = (on, html) => {
+    const show = () => {
+      tipBox.innerHTML = html();
+      tipBox.hidden = false;
+      const r = on.getBoundingClientRect(), b = el.getBoundingClientRect(), W = tipBox.offsetWidth, H = tipBox.offsetHeight;
+      const left = r.left - b.left - W - 8 > 6 ? r.left - b.left - W - 8 : Math.min(r.right - b.left + 8, b.width - W - 6);
+      tipBox.style.left = Math.max(6, left) + 'px';
+      tipBox.style.top = Math.max(6, Math.min(r.top - b.top, b.height - H - 6)) + 'px';
+    };
+    on.addEventListener('mouseenter', show);
+    on.addEventListener('focus', show);
+    on.addEventListener('mouseleave', self.untip);
+    on.addEventListener('blur', self.untip);
+  };
+
+  scene.onReady = () => self.layout();   // the heroes' art is in: names over their heads, faces in the list
+  win.addEventListener('resize', self.layout);
+  return self;
+}

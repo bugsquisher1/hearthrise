@@ -57,6 +57,7 @@ export const CHARACTER = {
   points: '[Punkt talentu|Punkty talentów|Punktów talentów]',
   heroes: 'Bohaterowie',
   switch_to: 'Pokaż: {name}',
+  rename: 'Zmień imię bohatera',
   slot_empty: 'Puste',
   tip_health: 'Rośnie z Poziomem. Każda część ciężkiego pancerza dodatkowo je zwiększa.',
   tip_health_2: 'Spadek zdrowia do 0 to śmierć, chyba że drużyna wcześniej się wycofa.',

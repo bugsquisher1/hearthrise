@@ -7,7 +7,11 @@
 //                    amount, Fewer and More by a lot; under it Expected Yield, Takes, Skill XP, Then (the trade's Level after it), the tool the
 //                    start replaces, the Cost, and for a kit how long it keeps the party hunting (1458's real use, else the catalogue's estimate)
 //   short            an ingredient the order lacks: Required · Owned · Missing, and the press to the job that makes it
-//   running          the job this hero works: Time Remaining, Made So Far, a bar of its time on the server's clock, Stop (Collect once due)
+//   running          the job this hero works: Time Remaining, Made So Far, Then (what the hero does after it), a bar of its time on the
+//                    server's clock, Stop (Collect once due)
+//   train after      "Train after this job" and the skill (1650-job-then-train.sql; Tyler 2026-12-21): the hero's standing choice, stored by
+//                    the server (job-then-intents.js setJobThen). A job that finishes by itself opens that training at the server's price; one
+//                    stopped early trains nothing
 // Every number is the server's. An amount is the server's own order for it (job-quotes.js pickAmount, hr_trade_order_quote) and Start sends
 // exactly that order (trade-intents.js startTradeOrder). On a server without orders the board orders by the whole quote and its count pick,
 // and says "about" (today's server makes whole batches). Nothing here prices anything.
@@ -30,6 +34,12 @@ import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
 import { faceHtml } from '../shop-iron/parts.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords } from '../work-jobs.js';
 import { TOOL_ITEMS } from './benches.js';
+import { jobThenOf } from '../../../session/job-then-sections.js';
+import { setJobThen } from '../../../session/job-then-intents.js';
+import { levelOf } from '../../../session/character-sections.js';
+import { TRAINING_RULES, TRAINING_SKILLS } from '../../../data/training.js';
+import { skillWord, trainingRefusal } from '../../training-words.js';
+import { showHtml, hideTip } from '../item-tip.js';
 
 const PRESETS = Object.freeze([100, 500, 1000]);
 const TYPING_MS = 400;
@@ -89,10 +99,44 @@ function boardHtml(cs) {
     + '<p class="wk-supply"><span class="wk-supply-w"></span></p>'
     + '<div class="wk-short"></div>'
     + '<div class="wk-run" hidden>' + IK.row(t('bench.time_left'), '', { attrs: { 'data-f': 'left' } }) + IK.row(t('bench.made_so_far'), '', { attrs: { 'data-f': 'sofar' } })
+    + IK.row(t('bench.after_job'), '', { attrs: { 'data-f': 'after' } })
     + IK.bar('job', 0, '', 'mid') + IK.btn(t('work.job_stop'), { act: 'tjob-stop', cls: 'wk-end' }) + '</div>'
     + '<p class="wk-last"></p>'
-    + '<div class="wk-do"><button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button></div>'
+    + '<div class="wk-do">' + trainHtml() + '<button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button></div>'
     + '</div><p class="wk-empty">' + esc(t('bench.pick_one')) + '</p>';
+}
+
+/* TRAIN AFTER THIS JOB: the switch, the skills it trains (shown while it is on), and a note (locked below the training Level, or why the last
+   job's training did not start) */
+function trainHtml() {
+  return '<div class="wk-train" hidden><button type="button" class="wk-chk" role="switch" aria-checked="false" data-hs-act="wtrain"><i aria-hidden="true"></i>'
+    + esc(t('bench.train_after')) + '</button>'
+    + IK.choices(TRAINING_SKILLS.map((k) => ({ id: k, label: skillWord(k), act: 'wtrain-skill', attrs: { 'data-skill': k } })), null, { cls: 'wk-train-skills', attrs: { 'aria-label': t('bench.train_skills') } })
+    + '<small class="wk-train-note"></small></div>';
+}
+
+const trainTip = () => IK.tip({ name: t('bench.train_after'), sub: t('bench.train_tip_sub') },
+  [['train_tip_starts', 'train_tip_starts_v'], ['train_tip_stops', 'train_tip_stops_v'], ['train_tip_long', 'train_tip_long_v'], ['train_tip_cost', 'train_tip_cost_v']]
+    .map(([k, v]) => IK.row(t('bench.' + k), t('bench.' + v))).join(''), '<p class="wk-tip-note">' + esc(t('bench.train_tip_early')) + '</p>');
+
+/* the switch as the server holds it; hidden on a server without the setting */
+function patchTrain(order, cs, sc) {
+  const box = order.querySelector('.wk-train'), jt = jobThenOf(cs);
+  prop(box, 'hidden', !jt);
+  if (!jt) return;
+  const lv = levelOf(cs), locked = !!lv && lv.level < TRAINING_RULES.minLevel, on = !!jt.train && !locked;
+  const sw = box.querySelector('.wk-chk');
+  attr(sw, 'aria-checked', String(on));
+  cls(sw, 'is-on', on);
+  prop(sw, 'disabled', locked || !!sc.pending);
+  const skills = box.querySelector('.wk-train-skills');
+  prop(skills, 'hidden', !on);
+  for (const b of skills.querySelectorAll('button')) { attr(b, 'aria-pressed', String(b.getAttribute('data-skill') === jt.train)); prop(b, 'disabled', !!sc.pending); }
+  const l = jt.last, waited = !locked && l && l.state === 'waited' && l.why !== 'moved_on';
+  const why = waited ? trainingRefusal({ verb: 'training_start', error: l.why, fee: l.fee, purse: l.purse }) : null;
+  const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) }) : waited ? t('bench.train_waited') + (why ? ' ' + why : '') : '';
+  text(box.querySelector('.wk-train-note'), note);
+  prop(box.querySelector('.wk-train-note'), 'hidden', !note);
 }
 
 /* the workstation's picture and name: a making trade's bench at the company's tier, a gathering trade's place */
@@ -178,6 +222,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   for (const part of order.querySelectorAll('.wk-amt, .wk-facts, .wk-supply, .wk-short, .wk-do')) prop(part, 'hidden', running);
   prop(order.querySelector('.wk-run'), 'hidden', !running);
   cls(order, 'is-running', running);
+  patchTrain(order, cs, sc);
   if (running) { patchRun(board, cs, v.job, !!sc.pending); text(board.querySelector('.wk-last'), ''); prop(board.querySelector('.wk-last'), 'hidden', true); return; }
   /* THE AMOUNT: the presets lit by the amount they would give, the typed box the order's amount (never while the player types in it) */
   for (const b of order.querySelectorAll('.wk-presets > button')) {
@@ -228,6 +273,9 @@ function patchRun(board, cs, job, pending) {
   const run = board.querySelector('.wk-run'), srv = serverNowOf(cs), now = Number.isFinite(srv) ? srv : Date.now();
   const span = Math.max(1, job.endsAt - job.startedAt), left = job.due ? 0 : Math.max(0, job.endsAt - now);
   const amount = job.amount ?? job.count * perTryOf(job.recipe), made = job.landed ? job.landed.made : 0;
+  const jt = jobThenOf(cs), after = run.querySelector('[data-f="after"]');
+  prop(after, 'hidden', !jt);
+  if (jt) text(after.lastElementChild, jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest'));
   text(run.querySelector('[data-f="left"] > b'), hoursWords(left));
   text(run.querySelector('[data-f="sofar"] > b'), t('bench.made_of', { made: whole(made), amount: whole(amount), item: itemNameFor(job.face, amount) }));
   const pct = Math.min(100, Math.max(0, (100 * (span - left)) / span));
@@ -248,9 +296,27 @@ function startPicked(ctx, st, r, repaint) {
   runIntent(sc, repaint, send, t('work.job_starting'), (a) => startedSaid(sc, a), cs);
 }
 
+/* the switch and its skills: a hover shows what it does; a press stores the choice on the server (off: null) */
+function actTrain(ctx, st, view, action, ev, el, repaint) {
+  const cs = st.cs, sc = st.sc, doc = el.ownerDocument;
+  if (ev.type === 'mouseover') { if (action === 'wtrain') showHtml(doc, el, 'wtrain', trainTip); return true; }
+  if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(doc); return true; }
+  if (ev.type !== 'click') return false;
+  const jt = jobThenOf(cs);
+  if (!jt || sc.pending) return true;
+  let skill;
+  if (action === 'wtrain') skill = jt.train ? null : (view.trainSkill || TRAINING_SKILLS[0]);
+  else { skill = el.getAttribute('data-skill'); if (!TRAINING_SKILLS.includes(skill) || skill === jt.train) return true; }
+  if (jt.train) view.trainSkill = jt.train;
+  if (skill) view.trainSkill = skill;
+  runIntent(sc, repaint, () => setJobThen(ctx.account, cs, skill), '', () => '', cs);
+  return true;
+}
+
 /** The board's own events; true when one was taken. */
 export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
   const cs = st.cs, sc = st.sc, board = body.querySelector('.wk-board'), r = board ? st.list.rows.find((x) => x.id === board.getAttribute('data-id')) : null;
+  if (action === 'wtrain' || action === 'wtrain-skill') return actTrain(ctx, st, view, action, ev, el, repaint);
   if (ev.type === 'pointerdown') {
     const why = el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
     if (why) sayOff(sc, repaint, why);

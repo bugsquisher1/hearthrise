@@ -16,7 +16,7 @@ export const SETTINGS = {
   'Monster names': 'Nazwy potworów',
   'Show every window': 'Pokaż wszystkie okna',
   'Keep several windows open': 'Kilka okien naraz',
-  'Show Use Lines': 'Pokaż linie użycia',
+  'Show Food and Drink Thresholds': 'Pokaż progi jedzenia i napoju',
   'Marks on the Health and Mana rings. Gold: food or drink is used. White: the party retreats.': 'Znaczniki na pierścieniach zdrowia i many. Złoty: użycie jedzenia lub napoju. Biały: odwrót drużyny.',
   'What just happened to each hero, with the press that answers it': 'Co właśnie spotkało każdego bohatera, z przyciskiem, który na to odpowiada',
   'How many players are online now': 'Ilu graczy jest teraz online',

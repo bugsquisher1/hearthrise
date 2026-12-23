@@ -41,7 +41,7 @@
 import { readFile, readdir, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, waitWin, signIn } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { harnessFail, judge, judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
@@ -546,6 +546,7 @@ export const REASONS = Object.freeze({
     { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
   ],
   'src/shell/windows/work-iron/order.js': [
+    { cond: 'locked || !!sc.pending', words: "const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) })", where: 'Train After This Job: the line under the switch names the Level it needs' },
     { cond: "!f.max || (n !== 'max' && Number(n) > f.max && f.max < f.lot)", words: "markup(shortBox, shortNow ||", where: 'an amount past what can be made: the ingredient rows under the order read Required, Owned and Missing, and Start says any other rule' },
     { cond: "!f.max || (b.getAttribute('data-d') === '1' ? f.amount >= f.max : f.amount <= f.lot)", words: "prop(num, 'value', f.max > 0 ? whole(f.amount) : '')", where: 'a step past the most or the least: the box reads that amount' },
     { cond: '!f.max', words: "markup(shortBox, shortNow ||", where: 'nothing can be made: the ingredient rows read what is missing, and Start says any other rule' },
@@ -558,6 +559,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/characters-iron.js': [
     { cond: 'viewed || !ctx.goTo', words: "t(viewed ? 'heroes.on_screen'", where: 'the button reads Viewing' },
     { cond: 'sc.inviting || (!!can && !!can.entry.off)', words: "text(inv, can ? can.entry.label", where: 'Invite: an off entry reads its reason as its label ("Party full")' },
+  ],
+  'src/shell/windows/character/iron-rename.js': [
+    { cond: '!q.available || short', words: "text(box.querySelector('.ic-ask-why')", where: 'the line over the buttons says why (renamed today), and the Gold Needed row stands above for a purse under the price' },
   ],
   'src/shell/windows/character/outfit.js': [
     { cond: '!owned || !!noVersion || (o.worn || null) === d.outfit', words: "(noVersion ? ', ' + noVersion : o && !owned ? t('sheet.not_owned') : '')", where: 'the picked outfit\'s name under the preview says not owned, or that this weapon has no version of the look ("No Sword version"; a tile so is dimmed and says so on the pointer); Equip needs another outfit' },
@@ -598,6 +602,9 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/game-master-body.js': [
     { cond: "st.pending || r.own || r.status === 'closed'", words: "t('moderation.own')", where: 'Open hero and Close on a report: the line above them says the GM is part of it, or the report\'s note line reads Closed: with its note' },
+  ],
+  'src/shell/windows/friends-iron.js': [
+    { cond: 'st.pending || !p', words: "t(p ? 'clan.quiet_hint' : 'clan.quiet_wait')", where: 'Hide from Player Lists: its title reads "Waiting for the server." until the server\'s presence section has come' },
   ],
   'src/shell/windows/friends.js': [
     { cond: '!e || !!e.off', words: 'e.label', where: 'an off entry reads its reason as its label' },
@@ -661,8 +668,8 @@ export const REASONS = Object.freeze({
     { cond: '!set', words: "prop(p, 'hidden', !set)", where: 'a food, drink or ammunition slot before the settings load: the slot is empty and every settings control beside it is hidden' },
   ],
   'src/shell/widgets/iron-supplies.js': [
-    { cond: 'now <= LEAST', words: "'<b>' + now + '%</b>'", where: 'Lower at the lowest percent: the number beside it is at its end' },
-    { cond: 'now >= MOST', words: "'<b>' + now + '%</b>'", where: 'Higher at the highest percent: the number beside it is at its end' },
+    { cond: 'atLeast(now)', words: "'<b>' + now + '%</b>'", where: 'Lower at the lowest percent: the number beside it is at its end' },
+    { cond: 'atMost(now)', words: "'<b>' + now + '%</b>'", where: 'Higher at the highest percent: the number beside it is at its end' },
     { cond: "press('up', r.slot, t('ironhud.earlier')", words: "'<li class=\"hi-rule'", where: 'Earlier on the first row and Later on the last: the list\'s own order' },
   ],
   'src/shell/widgets/first-target.js': [
@@ -784,10 +791,7 @@ async function screens(overrides) {
       });
       const shot = async (n) => { if (SHOTS) await page.screenshot({ path: join(ROOT, SHOTS, n + '-' + w + 'x' + h + '.png') }); };
       await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-      await page.fill('input[name=email]', 'qa@example.test');
-      await page.fill('input[name=password]', 'not-a-real-password');
-      await page.click('.auth-submit');
+      await signIn(page);
       await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
       await page.click('[data-app="play"][data-slot="0"]');
       if (!(await wait(page, () => document.querySelector('.hs-launchers')))) { fails.push('SW-4 the game did not open'); await ctx.close(); continue; }

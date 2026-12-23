@@ -1363,6 +1363,11 @@
         "bytes": 4211792,
         "on": "2026-12-22",
         "why": "hunt look-ahead (1618) on set/v0.3.38: hunt-look.js and its store statements"
+      },
+      {
+        "bytes": 4212419,
+        "on": "2026-12-22",
+        "why": "training has no longest session (Tyler 2026-12-21): trainingStopMs keeps the yard uncut when TRAINING_RULES.maxHours is null, and src/data/training.js says why; +698 B over the v0.3.39 base"
       }
     ]
   }

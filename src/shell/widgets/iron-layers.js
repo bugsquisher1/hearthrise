@@ -22,19 +22,21 @@ export const layerOpen = (el, kind) => !!(LAYERS.get(el) && LAYERS.get(el).has(k
 
 /**
  * Open `node` (.is-open) as the panel of `kind`. `go`: the press that opens it (it carries aria-expanded and takes the focus back on Escape).
- * `keeps(target)`: a press there leaves the panel open. `onClose` runs once, however it closes.
+ * `keeps(target)`: a press there leaves the panel open. `onClose` runs once, however it closes. `mayClose()`: asked before Escape or a press outside
+ * closes it; false keeps it open (a window with unsaved changes asks about them).
  */
-export function openLayer(el, kind, node, { doc, go = null, keeps = null, onClose = null }) {
+export function openLayer(el, kind, node, { doc, go = null, keeps = null, onClose = null, mayClose = () => true }) {
   closeLayer(el, kind);
   cls(node, 'is-open', true);
   if (go) attr(go, 'aria-expanded', 'true');
   const onKey = (e) => {
     if (!(e.key === 'Escape') || (kind === 'supplies' && layerOpen(el, 'pop'))) return;   // Escape closes the top one only
     e.preventDefault(); e.stopPropagation();
+    if (!mayClose()) return;
     closeLayer(el, kind);
     if (go && go.isConnected) go.focus();
   };
-  const onDown = (e) => { if (!node.contains(e.target) && !(go && go.contains(e.target)) && !(keeps && keeps(e.target))) closeLayer(el, kind); };
+  const onDown = (e) => { if (!node.contains(e.target) && !(go && go.contains(e.target)) && !(keeps && keeps(e.target)) && mayClose()) closeLayer(el, kind); };
   doc.addEventListener('keydown', onKey, true);
   doc.addEventListener('pointerdown', onDown, true);
   if (!LAYERS.has(el)) LAYERS.set(el, new Map());
@@ -54,6 +56,23 @@ export function standOver(el, node, at, gap = 8) {
   style(node, 'bottom', Math.round(bar.bottom - r.top + gap) + 'px');
 }
 
+/**
+ * Stand a window over the bar and off the medallion: its foot above the hero's name when the two would meet, its rows no taller than the room
+ * left over it. Under `go` (a socket) when it is narrower than the bar, else in the middle.
+ */
+export function standClear(el, node, go) {
+  const bar = el.querySelector('.hi-bar').getBoundingClientRect(), m = el.querySelector('.hi-medal'), medal = m.getBoundingClientRect(), name = m.querySelector('.hi-name').getBoundingClientRect();
+  const w = node.offsetWidth, at = go.getBoundingClientRect(), wide = w > bar.width * 0.7;
+  const left = wide ? medal.left + medal.width / 2 - w / 2 : Math.min(at.left + at.width / 2 - w / 2, bar.right - w);
+  const top = Math.min(medal.top, name.height ? name.top : medal.top), meets = left < medal.right && left + w > medal.left;
+  style(node, 'left', Math.round(left - bar.left) + 'px');
+  const foot = meets ? top - 10 : bar.top - 24;
+  style(node, 'bottom', Math.round(bar.bottom - foot) + 'px');
+  style(node, '--hi-room', Math.max(120, Math.round(foot - ROOM_OVER - (node.offsetHeight - node.querySelector('.hi-rules').offsetHeight))) + 'px');
+  style(node, '--hi-list', Math.max(120, Math.round(foot - TOP_BAR - 146)) + 'px');   // the Add Supply list, from its press up to the top bar
+}
+const TOP_BAR = 66, ROOM_OVER = TOP_BAR + 18;   // the top bar's foot, and the window's title plate under it
+
 function draw(el, tip, st) {
   const html = st.build();
   if (html !== st.html) { tip.innerHTML = html; st.html = html; }
@@ -72,6 +91,14 @@ export function showIronTip(el, at, build) {
   cls(tip, 'is-iron', true);
   cls(tip, 'is-on', true);
   standOver(el, tip, at);
+  /* over a list it stands beside it, so the rows it is compared with stay in sight; with no room above a row it stands under it */
+  const list = at.closest('.hi-pop-list'), bar = el.querySelector('.hi-bar').getBoundingClientRect(), row = at.getBoundingClientRect();
+  if (!list && tip.getBoundingClientRect().top < TOP_BAR) style(tip, 'bottom', Math.round(bar.bottom - row.bottom - tip.offsetHeight - 8) + 'px');
+  if (list) {
+    const r = list.getBoundingClientRect();
+    style(tip, 'left', Math.round(r.left - bar.left - tip.offsetWidth - 10) + 'px');
+    style(tip, 'bottom', Math.round(bar.bottom - Math.max(r.bottom, 0) + Math.max(0, r.bottom - row.top - tip.offsetHeight)) + 'px');
+  }
 }
 
 /** Put it away. A fight control's own words (fight-tips.js) share the box and are left alone. */

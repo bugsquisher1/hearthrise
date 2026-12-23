@@ -172,11 +172,11 @@ async function check(base) {
   const stackRow = D.SETTINGS.find((r) => r.id === 'ui.stackWindows');
   must(stackRow && M.visible(Object.assign({}, ctx, { isPhone: () => false }), stackRow) && !M.visible(Object.assign({}, ctx, { isPhone: () => true }), stackRow),
     'Keep several windows open must show on a desktop and be hidden on a phone, where one sheet shows at a time');
-  /* USE LINES (owner 2026-12-22): offered where the new action bar is drawn, on until the player turns it off */
+  /* USE LINES (owner 2026-12-22): offered where the new action bar is drawn, off until the player asks for them */
   const linesRow = D.SETTINGS.find((r) => r.id === 'ui.useLines');
   must(JSON.stringify(sanitizeResidueField('useLines', { on: false, at: 7 })) === '{"on":false,"at":7}', 'Use Lines: a pick must round-trip through the residue sanitizer');
-  must(linesRow && linesRow.default === true && M.visible(Object.assign({}, ctx, { iron: () => true }), linesRow) && !M.visible(Object.assign({}, ctx, { iron: () => false }), linesRow) && !M.visible(ctx, linesRow),
-    'Use Lines must be on by default and offered only with the new action bar');
+  must(linesRow && linesRow.default === false && M.visible(Object.assign({}, ctx, { iron: () => true }), linesRow) && !M.visible(Object.assign({}, ctx, { iron: () => false }), linesRow) && !M.visible(ctx, linesRow),
+    'Use Lines must be off by default and offered only with the new action bar');
   must(D.SETTING_CATEGORIES.map((c) => c.id).join() === 'gameplay,interface,combat_text,effects,sound,chat_social,controls,account,help', 'categories keep the ruled order (Help, last: the problem report)');
   /* HELP SAYS HOW THE GAME WORKS (designer 2026-10-22: Help held only "Report a problem", and nothing told a newcomer
      the hero keeps hunting with the game closed). Read-only notes, found by search, the idle promise among them. */

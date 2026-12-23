@@ -214,7 +214,7 @@ export const TRAITS = Object.freeze({
   bog_footing: T({ n: 49, name: 'Bog Footing', slot: 'pants', raises: 'defense', key: 'low_hp', source: 'sallow_moss', seat: 'tank',
     when: W('self_hp_pct', 'lt', 50), tip: '−{pct}% damage taken below 50% health' }),
   drowned_oath: T({ n: 50, name: 'Drowned Oath', slot: 'belt', raises: 'offense', key: 'rally', source: 'sallow_moss', seat: 'melee_dps',
-    when: W('allies_below', 'gte', 1, 'under_60'), tip: '+{pct}% damage while any party member is below 60% health' }),
+    when: W('allies_below', 'gte', 1, 'under_65'), tip: '+{pct}% damage while any party member is below 65% health' }),
   candle_stub: T({ n: 51, name: 'Candle Stub', slot: 'body', raises: 'heal', key: 'rescue', source: 'cobalt_delvings', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 60, 'lowest'), tip: '+{pct}% healing on targets below 60% health' }),
   seam_sense: T({ n: 52, name: 'Seam Sense', slot: 'gloves', raises: 'offense', key: 'execute', source: 'cobalt_delvings', seat: 'ranger',

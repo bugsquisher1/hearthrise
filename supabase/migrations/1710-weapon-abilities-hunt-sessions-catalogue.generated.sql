@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 842c969492ce2376e7b3611faf3490cf5ca58af273799e81e29ce5143924e221
+--   digest: 52298f9269f1aad8942b05da0d2fbcd1100c720329b726b6617f28fbc78e6c55
 --   62 supplies, 224 hunts (named + training), 45 limits, 21 end reasons,
 --   1407 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 38 abilities, 10 action-set options, 35 hunt grounds
@@ -16,9 +16,9 @@
 -- NEW IN THIS FILE (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"). It carries
 --   1595-journeyman-hunt-sessions-catalogue (STAGED) whole but for the bar's vocabulary and the shape. hr_hunt_abilities loses Mend, gains
 --   the fifteen moves that took over from one several weapon types shared, and gains `takes`, the shared move each took over from (read by
---   hr_hunt_move_of, 1691-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
+--   hr_hunt_move_of, 1712-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
 --   shape moves with the engine's. No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name, before
---   1690-weapon-abilities-rune-spells (its self-check compares the two) and 1691. EDGE: before the engine that carries the same src.
+--   1711-weapon-abilities-rune-spells (its self-check compares the two) and 1712. EDGE: before the engine that carries the same src.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills 36000, Defense 15%,
@@ -694,6 +694,10 @@ alter table public.hr_training_rules
   add column if not exists min_level   int check (min_level between 1 and 200),
   add column if not exists boost_pm    int check (boost_pm between 1001 and 10000),
   add column if not exists buy_per_day int check (buy_per_day between 1 and 100);
+-- NO LONGEST SESSION (Tyler 2026-12-21: "I don't want there to be a limit on how long a person can train"): max_hours null is no limit. The
+-- yard's hr_training_hour buys the next hour while the purse pays (its "hours_limit >= max_hours" is null, so it never stops buying), and
+-- hr_training_start opens the house dummy with hours_limit null, so the engine's hours end never fires there.
+alter table public.hr_training_rules alter column max_hours drop not null;
 create table if not exists public.hr_training_grounds (
   hunt_id     text    primary key check (hunt_id ~ '^[a-z0-9_]{1,64}$'),
   place       text    not null check (place in ('yard', 'house')),
@@ -721,7 +725,7 @@ create table if not exists public.hr_training_gear (
 comment on table public.hr_training_gear is
   'tools/gen-hunt-sessions.mjs from src/data/training.js TRAINING_GEAR: the training items, their skill, hours, bound flag and gold price (lane/c-training-gear). Names no player; character wipe c_no_player.';
 comment on table public.hr_training_rules is
-  'tools/gen-hunt-sessions.mjs from src/data/training.js: the training rate and the Level it starts at, an item''s rate, the yard''s fee, the dummy''s floor, the longest session, the house dummy''s property tier, the Arms Master''s day clamp (lane/c-combat-training, lane/c-training-gear). Names no player; character wipe c_no_player.';
+  'tools/gen-hunt-sessions.mjs from src/data/training.js: the training rate and the Level it starts at, an item''s rate, the yard''s fee, the dummy''s floor, the longest session (null: none, Tyler 2026-12-21), the house dummy''s property tier, the Arms Master''s day clamp (lane/c-combat-training, lane/c-training-gear). Names no player; character wipe c_no_player.';
 comment on table public.hr_training_grounds is
   'tools/gen-hunt-sessions.mjs from src/data/training.js and hunt-grounds.js TRAINING_GROUNDS: each training ground''s place, trained skill, hourly fee and skill XP an hour (lane/c-combat-training, lane/d-skill-dials). Names no player; character wipe c_no_player.';
 -- KEYED HALLS (boss-halls.js): which room a Hall Key opens, the boss whose kill ends it, the key it spends and its limit. Read by hr_hunt_admit,
@@ -3530,7 +3534,7 @@ alter table public.hr_boss_calls add constraint hr_boss_calls_wins_ck
 delete from public.hr_training_grounds;
 delete from public.hr_training_rules;
 insert into public.hr_training_rules (id, fee_base, fee_per_level, hp_floor_pm, max_hours, house_tier, house_tier_id, xp_per_hour, min_level, boost_pm, buy_per_day) values
-  (true, 300, 100, 500, 12, 1, 'homestead', 36000, 10, 2000, 10);
+  (true, 300, 100, 500, null, 1, 'homestead', 36000, 10, 2000, 10);
 alter table public.hr_training_rules
   alter column xp_per_hour set not null, alter column min_level set not null, alter column boost_pm set not null, alter column buy_per_day set not null;
 insert into public.hr_training_grounds (hunt_id, place, skill, ord, fee, xp_per_hour) values

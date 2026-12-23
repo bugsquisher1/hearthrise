@@ -18,8 +18,8 @@
 -- Magic) the Water family. Carried from 1149-undertow-cut-rune-spells.generated.sql (APPLIED): every other spell's runes and store rows,
 -- unchanged.
 --
--- APPLY ORDER: after 1689-weapon-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
---              it), before 1691-weapon-abilities-bar.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
+-- APPLY ORDER: after 1710-weapon-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
+--              it), before 1712-weapon-abilities-bar.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
 -- ══════════════════════════════════════════════════════════════
 
 create or replace function public.hr_hunt_rune_spells()

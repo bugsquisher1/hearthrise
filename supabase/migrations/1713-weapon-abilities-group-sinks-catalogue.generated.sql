@@ -8,8 +8,8 @@
 -- twice: hr_reroll_terms, hr_reroll_only, hr_guides, hr_guide_terms, rewritten whole; hr_reroll_fee and hr_guide_fee, internal, the SQL
 -- twins of the core's two prices (hours of hr_wage, grown, rounded up), pinned at 162 rerolls and 36 shares.
 -- NEW IN THIS FILE (2026-12-23, over 1367-group-sinks-catalogue, APPLIED): Long Draw's weapon types are the bow and the crossbow, two keys since
---   1689-weapon-abilities-hunt-sessions-catalogue; before it a crossbow's key was the bow's, so the offer a crossbow is shown does not move.
--- ORDER: the sequence in its name, after 1689; after 1072 (hr_wage) and the Trait catalogue (hr_piece_traits). Idempotent: the tables are
+--   1710-weapon-abilities-hunt-sessions-catalogue; before it a crossbow's key was the bow's, so the offer a crossbow is shown does not move.
+-- ORDER: the sequence in its name, after 1710; after 1072 (hr_wage) and the Trait catalogue (hr_piece_traits). Idempotent: the tables are
 --   made if missing, their rows rewritten whole, the functions restated. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
 --   client role. No value moves here. ON THE PRE-EA SECURITY LIST as the prices of both sinks (13-security-list.md).
@@ -64,10 +64,10 @@ begin
     execute format('revoke all on table public.%I from public, anon, authenticated, service_role', t);
   end loop;
 end $mig$;
-comment on table public.hr_reroll_terms is '1692-weapon-abilities-group-sinks-catalogue.generated.sql: what a Trait reroll costs (hours of wage by rank, growth a reroll of one piece), how many Traits it shows, the day fuse. Generated; no client read.';
-comment on table public.hr_reroll_only is '1692-weapon-abilities-group-sinks-catalogue.generated.sql: the weapon types a weapon Trait needs; a Trait with no row fits every piece of its slot. Generated; no client read.';
-comment on table public.hr_guides is '1692-weapon-abilities-group-sinks-catalogue.generated.sql: each party guide and what one share of him gives, permille. Generated; no client read.';
-comment on table public.hr_guide_terms is '1692-weapon-abilities-group-sinks-catalogue.generated.sql: the guide''s shares, their price, the smallest party, the grace, the flame''s luck ceiling. Generated; no client read.';
+comment on table public.hr_reroll_terms is '1713-weapon-abilities-group-sinks-catalogue.generated.sql: what a Trait reroll costs (hours of wage by rank, growth a reroll of one piece), how many Traits it shows, the day fuse. Generated; no client read.';
+comment on table public.hr_reroll_only is '1713-weapon-abilities-group-sinks-catalogue.generated.sql: the weapon types a weapon Trait needs; a Trait with no row fits every piece of its slot. Generated; no client read.';
+comment on table public.hr_guides is '1713-weapon-abilities-group-sinks-catalogue.generated.sql: each party guide and what one share of him gives, permille. Generated; no client read.';
+comment on table public.hr_guide_terms is '1713-weapon-abilities-group-sinks-catalogue.generated.sql: the guide''s shares, their price, the smallest party, the grace, the flame''s luck ceiling. Generated; no client read.';
 
 -- ── §2 THE ROWS (rewritten whole) ────────────────────────────────────────────
 insert into public.hr_reroll_terms (id, rank_hours_pm, growth_num, growth_den, growth_max, offers, day_max)
@@ -90,7 +90,7 @@ create or replace function public.hr_reroll_fee(p_item_level int, p_rank int, p_
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare t public.hr_reroll_terms%rowtype; v_h int; v_n int;
 begin
-  -- GROUP-SINKS (1692-weapon-abilities-group-sinks-catalogue.generated.sql; src/core/group-sinks.js rerollFee): ceil(hours by rank x wage(item Level) x growth ^ times), whole numbers
+  -- GROUP-SINKS (1713-weapon-abilities-group-sinks-catalogue.generated.sql; src/core/group-sinks.js rerollFee): ceil(hours by rank x wage(item Level) x growth ^ times), whole numbers
   -- throughout; null for a rank with no price, so the press fails closed.
   select * into t from public.hr_reroll_terms where id;
   if not found or p_item_level is null or p_rank is null or p_times is null or p_times < 0 then return null; end if;
@@ -104,7 +104,7 @@ create or replace function public.hr_guide_fee(p_level int, p_n int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare t public.hr_guide_terms%rowtype;
 begin
-  -- GROUP-SINKS (1692-weapon-abilities-group-sinks-catalogue.generated.sql; src/core/group-sinks.js guideFee): share n of a guide for a party whose highest hero is at p_level; null
+  -- GROUP-SINKS (1713-weapon-abilities-group-sinks-catalogue.generated.sql; src/core/group-sinks.js guideFee): share n of a guide for a party whose highest hero is at p_level; null
   -- past the last share.
   select * into t from public.hr_guide_terms where id;
   if not found or p_level is null or p_n is null or p_n < 1 or p_n > t.shares then return null; end if;

@@ -297,6 +297,13 @@ function server(M, mis, o) {
   return {
     inst, drops, buys,
     live: (user, slot) => M.HS.huntLive(inst, mis, user, slot || 0),
+    /* The window to `to` run and not saved, as the edge runs a confirm (hunt-settle.js confirmed): its answer and the check of the world it reached */
+    peek(to) {
+      const peers = M.HS.huntPeerKeys(inst, mis);
+      const r = M.AC.accrueHunt({ instance: { id: inst.id, nextSwingAtMs: inst.next_swing_at_ms, world: inst.world, worldSwing: inst.world_swing },
+        window: { fromMs: inst.settled_to_ms, toMs: to }, secret: SECRET, ground: where.ground, grid: where.grid, items: M.ITEMS, monsters: (o && o.monsters) || M.MONSTERS, members: mis });
+      return r.accrued ? { out: r, check: M.HS.huntCheckOf(inst, r, peers) } : null;
+    },
     commit(to) {
       /* `o.endsOut` (tests/perf-budget.mjs's death scene): a member whose hunt ENDED is out of the instance, as on the edge (an ended session is
          settled no more), instead of being seated again with a fresh unit at the next commit (a died tank came back and had to die twice) */

@@ -502,6 +502,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* Gold is the COINS received; the loot's shop price is its own line (Brannoc 10-22: loot counted as gold). */
         const want = { kills: n(a.kills), levelXp: n(a.xp.level), gold: n(a.coins) + ' gp', lootValue: n(a.loot_value) + ' gp', waste: n(a.waste) + ' gp', balance: n(a.balance) + ' gp' };
         for (const k of Object.keys(want)) if (got[k] !== want[k]) fails.push('HS-4 analyzer ' + k + ' shows "' + got[k] + '"; the server sent ' + want[k]);
+        const points = () => page.evaluate(() => { const d = document.querySelector('.ha-analyzer dd[data-stat="bossPoints"]'); return !d || d.offsetParent === null ? null : d.previousElementSibling.textContent + '|' + d.textContent; });
+        if (await points() !== null) fails.push('HS-4 a hunt outside the world boss\'s room shows ' + await points());
         /* Tracker r44: Next level in is the LEVEL's eta (1.5 h), not a skill's: the fixture's maxed Melee carries eta_h 0 and used to pin it at 00:00:00. */
         const nextClock = await page.evaluate(() => { const el = document.querySelector('.ha-analyzer [data-clock="next"]'); return el && el.textContent; });
         if (!/^01:(2\d|30):\d\d$/.test(String(nextClock))) fails.push('HS-4 Next level in shows "' + nextClock + '"; the server sent a Level eta of ' + FIXTURE.hunt_analyzer.hero.level.eta_h + ' h');
@@ -524,6 +526,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         s.env.party.members[0].hp = 90;
         s.env.hunt.hero.hp = 90;
         s.env.hunt_analyzer.hero.kills = 170;
+        /* ...and the world boss's section counts this hunt's Event Points (played 2026-12-23: three days against him and the fight never said them) */
+        s.env.world_boss = { hunt: 'mill_pond', min_level: 13, live: true, starts: null, ends: null, next: null, pool: null, points: 5478, marks: [], due: 0, last: { session: s.env.hunt.session_id, points: 423, home: null } };
         /* The Level is the server's Level XP (r09: the hub and the Character tab read one field): Level 24 and
            62% of the way to 25 on the shared curve, the hunt hero's level and xp_pct. */
         s.env.state = Object.assign({}, s.env.state, { level_xp: xpInto(24, 0.62) });
@@ -538,6 +542,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           return { rebuilt: Object.keys(now).filter((k) => now[k] !== window.__nodes[k]), kills: now.kills && now.kills.textContent, hp: now.hp && now.hp.textContent };
         }, NODES);
         if (after.rebuilt.length) fails.push('HS-2 a new envelope rebuilt ' + after.rebuilt.join(', ') + ' instead of patching it');
+        if (await points() !== 'Event Points|423') fails.push('HS-4 in the world boss\'s room the analyzer\'s Event Points read ' + await points());
         if (after.kills !== '170' || !/^90\/220$/.test(String(after.hp))) fails.push('HS-2 the patched nodes did not take the new numbers (kills ' + after.kills + ', hp ' + after.hp + ')');
         /* HS-18 THE VITALS HUB: HP, mana, level, XP and stamina are the envelope's, and the next envelope replaces them. */
         const hub = () => page.evaluate(() => {
@@ -2243,6 +2248,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
 const MUTANTS = [
   /* The mutants planted in modules with no DOM are proven in Node (tests/hunt-screen-pure.mjs): a new one goes there, by the rule
      id that catches it here. These need the page: the widgets, the windows, the stylesheets, the layout data and the clocks. */
+  ['the analyzer never shows the world boss\'s Event Points (HS-4)', 'src/shell/widgets/analyzer.js', "text(dd, b ? whole(b.points) : ''); prop(dd, 'hidden', !b);", "text(dd, ''); prop(dd, 'hidden', true);"],
   /* Tyler 2026-12-06 (HS-8): Configure action's heads hide behind the pinned pick; a hovered shot shows the slot's rune section */
   ['Configure\'s heads stick behind the pinned pick again (HS-8)', 'src/styles/hunt.css', '.ca-pinned.is-on + .ca-runs .ca-head { top: 33px; }\n', ''],
   ['Configure\'s heads go see-through again, rows read through them (HS-8)', 'src/styles/hunt.css', 'min-height: 28px; background: var(--bg-1);', 'min-height: 28px; background: var(--surf-sunken);'],

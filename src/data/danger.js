@@ -325,7 +325,7 @@ export const DANGER_GROUNDS = Object.freeze({
   /* TWO STEPS IN A ROW (owner 2026-12-22): the Sewer 5 to 9, the Thicket 8 to 14, Wickstead 12 to 18, each step paying more Level XP than the one before it.
      The Sewer has no entrySteps (its 10 broke level-curve C6); tests/danger-band-pins.json says what each hand-set number was measured at */
   wickstead: ground({ refStep: 72, floorStep: 30, topStep: 190, refKillsHead: 140, refHeld: 120, coinPm: 16100, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13, monsters: 'formula' }),
-  millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),
+  millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 10, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),
   /* (hpPm 400 -> 380, 2026-12-22: the new company's first hero is a tank and starts on Defensive now, so Level 5 came at 0.087 h, over its 0.085; 0.082 at 380)
      hpPm 400, rowsKillsHead 135 (the designer, lane/levers-1208): the Cellar is played alone and its formula rows are a four's, so a fresh
      hero's first rat took 16.8-18.8 s from Enter on local-world; at 0.4 of the health, 8.5-8.8 s at step 0. Its coin and drop rows stay at 135
@@ -374,7 +374,7 @@ export const DANGER_GROUNDS = Object.freeze({
      top 770 stands.
      coinPm 18300 -> 22500 and fadeSteps 20 -> 32 (2026-12-14): the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x (the mid four
      1.32-1.47x); the steeper fade keeps the Pyre Field paying more past 70 (Level 72: 1.23-1.66x gold, 1.37-1.47x XP; at 71 gold is even) */
-  hobbs_fell: ground({ refStep: 670, floorStep: 635, topStep: 780, refKillsHead: 121, refHeld: 730, coinPm: 20000, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
+  hobbs_fell: ground({ refStep: 670, floorStep: 635, topStep: 780, refKillsHead: 121, refHeld: 730, coinPm: 18500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   /* entrySteps 7 (the designer, lane/small-company-pay 2026-12-18): a four moving up from the Cut at 35 lost a quarter of its hour at 36 (XP 1,170 and gold
      1,050 to 930 and 737), and the Cut paid more from 32. Under the Warrens' reference Level (41) each Level adds 7 steps of pay, not 2: at 36 the four's XP an
      hour now rises over the Cut's at 35 and its gold falls 16%, not 29%; from 41 up nothing moves. At 5 the hour still fell 14%; coinPm would have paid the whole

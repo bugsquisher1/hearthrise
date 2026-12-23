@@ -65,7 +65,7 @@ import { openEnd, standOver } from './last-stand.js';
 import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
 import { pressWindow } from './window-drag.js';
 import { leftDockOf, clearPart, softPart, plateUnder, PLATE_RISE, cornersOf, slideBar } from './iron-place.js';
-import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
+import { settleDoneJob, settleNewDay, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { chooseByHand, openWaiting } from '../session/rare-open.js';
 import { applyPlayPrefs, clearPlayPrefs } from './play-prefs.js';
 import { motionReduced } from '../render/motion.js';
@@ -481,9 +481,8 @@ export function mountShell(root, o) {
     ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();
-    /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; then the party's away seat (town-poll.js). */
-    for (const p of ctx.peers()) { settleDoneJob(p); landDoneTries(ctx.account, p); }
-    if (ctx.character) settleAwaySeat(ctx.character);
+    /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; a server day that ended; then the party's away seat (town-poll.js). */
+    for (const p of ctx.peers()) { settleDoneJob(p); settleNewDay(p); landDoneTries(ctx.account, p); if (p === ctx.character || ironNow) settleAwaySeat(p, p !== ctx.character); }
     if (ctx.character && (uiIron(doc) || !ironSeen(doc))) (uiIron(doc) ? chooseByHand : openWaiting)(ctx.account, ctx.character);   // Rares open by hand where a seal is drawn (1510)
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];

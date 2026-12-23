@@ -194,7 +194,7 @@
 :root[data-ui="iron"] .wk-coin-i { width: 16px; height: 16px; background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets, .wk-goes) { white-space: nowrap; font-size: var(--t-small); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets) > b { margin-left: .2em; color: var(--k-value); }
-:root[data-ui="iron"] .wk-gap { flex: 1; }
+:root[data-ui="iron"] .wk-gap { flex: 1; margin-left: calc(-5 * var(--m-ap)); }   /* with a hero name of twenty letters the spare room is gone, and its gap with it: the note keeps two lines (T146) */
 :root[data-ui="iron"] .wk .wk-foot > button { flex: none; margin: 0; }
 /* a long word in Polish or Portuguese wraps where goods go, never pushes Buy Job Time out of the window (town review T146) */
 :root[data-ui="iron"] .wk-foot > .wk-goes { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: right; line-height: 1.2; }
@@ -308,12 +308,29 @@
 /* A SQUEEZED BOARD (town review T88: in a hunt or while a hero trains at 1366x768 the window stays above the action bar, and the order was cut in half
    with Amount out of view): the work surface closes up to one line, its station's name and the goods' use step aside, the art keeps its scale */
 :root[data-ui="iron"] .wk-board { container: wk-board / size; }
-@container wk-board (max-height: 340px) {
+@container wk-board (max-height: 340px) or ((max-width: 640px) and (max-height: 380px)) {
   :root[data-ui="iron"] .wk-conv { flex-wrap: nowrap; align-items: center; gap: calc(4 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-conv :is(.wk-st-name, .wk-out-name) { display: none; }
   :root[data-ui="iron"] .wk-name { margin-bottom: 0; }
 }
+/* the left column as short as while the hero trains on a laptop: the jobs take the next tier's room, which All Workstations shows whole (review T117: a row and a half) */
+:root[data-ui="iron"] .wk-left { container: wk-left / size; }
+@container wk-left (max-height: 345px) { :root[data-ui="iron"] .wk-bn-next { display: none; } }
 /* a tier card's price and its Upgrade keep inside the card's column (town review T87) */
 :root[data-ui="iron"] .wk-nw { white-space: nowrap; }
 :root[data-ui="iron"] .wk-tc-state.is-price { color: var(--k-gold); }
 :root[data-ui="iron"] .wk .wk-tc > button.wk-tc-state { max-width: 100%; box-sizing: border-box; }
+/* A NARROW WINDOW (a browser on half the screen; review T134; every wider screen gives this one 920): the amounts keep their row without its word, and a hero's name and a trade's stand whole */
+:root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"] .hs-win-body:has(.wk) { container: work / inline-size; }
+@container work (max-width: 910px) {
+  :root[data-ui="iron"] .wk-amt-l { display: none; }
+  /* what goes in, the station and what comes out in one row, and the foot on one line without its note: the job's own facts stand in view between them */
+  :root[data-ui="iron"] .wk-conv { gap: calc(4 * var(--m-ap)); padding-inline: calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-st-name { max-width: 128px; white-space: normal; text-align: center; }
+  :root[data-ui="iron"] .wk-goes { display: none; }
+  :root[data-ui="iron"] :is(.wk-bench, .wk-house) { grid-template-columns: 118px minmax(0, 1fr); }
+  :root[data-ui="iron"] .wk-tc > small { white-space: normal; }
+  :root[data-ui="iron"] .wk-cw-name.is-long { letter-spacing: -.03em; }
+  :root[data-ui="iron"] .wk-rack { grid-template-columns: repeat(9, auto); }
+  :root[data-ui="iron"] .wk-tn { letter-spacing: -.02em; }
+}

@@ -73,7 +73,7 @@
 :root[data-ui="iron"] .app.is-game > .char-strip > .char-place { grid-column: 2; box-shadow: 0 3px 0 color-mix(in srgb, var(--k-void) 40%, transparent); }
 :root[data-ui="iron"] .char-place > .world-chrome { align-items: stretch; gap: 0; margin: -4px 0; }
 :root[data-ui="iron"] .char-place .world-title { display: flex; align-items: center; gap: 9px; padding: 0 14px 0 4px; font: 700 var(--t-lead)/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--k-title); }
-:root[data-ui="iron"] .char-place .world-title::before { content: ''; width: 36px; height: 44px; background: url('../../assets/ui/iron/hud/top-crest.png') center / 36px 44px no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .char-place .world-title::before { content: ''; flex: none; width: 36px; height: 44px; background: url('../../assets/ui/iron/hud/top-crest.png') center / 36px 44px no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .char-place .world-scenes { order: 0; gap: 0; }
 :root[data-ui="iron"] .char-place .world-scene, :root[data-ui="iron"] .it-go { position: relative; display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 44px; margin: 0; padding: 0 11px 0 8px; border: 0; border-image: none; background: none; box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-vdiv); font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .05em; color: var(--k-head); white-space: nowrap; cursor: pointer; }
 :root[data-ui="iron"] .char-place .world-scene[hidden] { display: none; }
@@ -85,6 +85,11 @@
 :root[data-ui="iron"] .world-scene[data-world-choice="home"]::before { background-image: url('../../assets/ui/iron/hud/top-home.png'); }
 :root[data-ui="iron"] .it-go > i { background-image: url('../../assets/ui/iron/hud/top-heroes.png'); }
 :root[data-ui="iron"] .it-go > .hk-n { position: absolute; left: 25px; top: 1px; }
+
+/* where the heroes have no room beside the words (iron-top.js fitStrip): the crest and the pictures alone, each word on its hover */
+:root[data-ui="iron"] .app.is-game > .char-strip.is-icons { grid-template-columns: minmax(min(var(--it-w, 0px), 100% - var(--it-r, 290px) - 150px), 1fr) auto minmax(var(--it-r, 290px), 1fr); }
+:root[data-ui="iron"] .char-strip.is-icons .world-title { box-sizing: border-box; flex: none; width: 42px; padding: 0 0 0 3px; gap: 12px; overflow: hidden; white-space: nowrap; }
+:root[data-ui="iron"] .char-strip.is-icons .world-scene, :root[data-ui="iron"] .app.is-game:has(> .char-strip.is-icons) .hs-launchers > .it-go { box-sizing: border-box; width: 44px; padding: 0 0 0 8px; gap: 12px; overflow: hidden; white-space: nowrap; }
 
 /* ── Tasks, Heroes and the gold ── */
 :root[data-ui="iron"] .hs-widget.is-launchers:has(.it-go) { top: 8px; right: 14px; left: auto; }

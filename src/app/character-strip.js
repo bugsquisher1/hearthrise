@@ -123,6 +123,8 @@ const ALLY_HTML = '<li class="char-tab-row is-ally"><span class="char-ally">'
   + ROLE_HTML
   + '<span class="char-tab-main"><span class="char-tab-title"><span class="char-lead" role="img" hidden></span><b class="char-tab-name"></b></span><small class="char-tab-doing"></small></span></span></li>';
 
+/* ?ui=iron: how often the heroes' Stamina is counted on while nothing else changes (hunting review 2026-12-23 H141: three minutes behind the plate below it). */
+const STAMINA_TICK_MS = 5000;
 /* How long the strip's line stays up, and how far it keeps from the screen's edge. */
 const NOTE_MS = 7000;
 const EDGE_PX = 8;
@@ -336,7 +338,7 @@ export function mountCharacterStrip(host, o) {
       for (const b of tabs) text(line(b), b.title);
       if (!cut()) break;
       /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done), or the word the hero's own line brings (Idle) */
-      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
+      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(b.matches('.is-hunting') ? /^[^\s:,]+/ : /^[^:,]*/)[0]);
       if (!cut()) break;
       cls(host, 'is-names', tight);
     }
@@ -356,6 +358,8 @@ export function mountCharacterStrip(host, o) {
   }
   const fitRoom = win.ResizeObserver ? new win.ResizeObserver(() => { clearLaunchers(); if (!ironHud(doc)) fitDoing(); }) : null;
   if (fitRoom) for (const e of [host, ...beside]) fitRoom.observe(e);
+
+  const counts = win.setInterval ? win.setInterval(() => { if (!doc.hidden && host.offsetWidth && ironHud(doc)) patch(); }, STAMINA_TICK_MS) : 0;
 
   /* ONE PLAIN LINE under the strip, at the hero pressed: why that press opened nothing (boot.js openHero). Display only. */
   function say(slot, words, ms) {
@@ -437,6 +441,6 @@ export function mountCharacterStrip(host, o) {
     invitePressed,
     alertGo,
     point,
-    destroy() { win.clearTimeout(noteTimer); if (fitRoom) fitRoom.disconnect(); note.remove(); offAccount(); offAlerts(); for (const off of offs.values()) off(); offs.clear(); host.remove(); },
+    destroy() { win.clearTimeout(noteTimer); if (counts) win.clearInterval(counts); if (fitRoom) fitRoom.disconnect(); note.remove(); offAccount(); offAlerts(); for (const off of offs.values()) off(); offs.clear(); host.remove(); },
   };
 }

@@ -274,6 +274,8 @@ export const BAG_TEXT = Object.freeze({
   iv_sell: 'Sell',
   iv_sell_selected: 'Sell Selected',
   iv_market: 'List on Market',
+  iv_kit_now: '{name} updated to {role}.{loaded}',
+  iv_role_now: 'Action Bar set for {role}.{loaded}',
   iv_break: 'Break Down',
   iv_advanced: 'Advanced View',
   iv_effects: 'Active Effects',

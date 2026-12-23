@@ -25,6 +25,7 @@ import { dressFoot, patchFoot } from './report-foot.js';
 import { toldOf } from './report-live.js';
 import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
+import { cacheGroundOf } from '../../data/ground-caches.js';
 import { wearerOf, wornBy } from './report-wear.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
@@ -221,7 +222,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
       attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...r.use, gone ? t('summary.rp_gone') : ''].filter(Boolean).join('\n'));
       text(b.querySelector('.ik-q'), n > 1 ? whole(n) : '');
     } });
-  text(sec2.querySelector('.rp-tot'), sums && sums.loot > 0 ? gold(sums.loot) : '');
+  text(sec2.querySelector('.rp-tot'), sums && sums.loot > 0 ? gold(sums.loot) : ''); cls(sec2, 'is-cached', kept.some((r) => !!cacheGroundOf(r.it)));
   const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [], many = pick ? count(pick) : 0;
   /* a cache opens as it does in the Inventory, from an older hunt's report too (./report-cache.js) */
   const box = patchReportCache(sec2, ctx, { st, pick, own, heroes, live: !!(cur && cur.live), newest: here });

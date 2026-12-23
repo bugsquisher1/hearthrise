@@ -123,7 +123,9 @@ function plays(s, eq) {
   const move = (id) => !id || has.some((a) => a.id === id);
   const rune = (family, of) => !family || has.some((a) => a.rune && (ITEMS[a.rune] || {}).family === family && (of === 'heal' ? a.lane === 'heal' : of === 'shell' ? a.shieldPm > 0 : true));
   const aims = s.reacts.filter((r) => r.move), saves = s.saves || {}, raise = s.raise || {};
-  return move(s.move) && s.reacts.every((r) => move(r.of) && rune(r.family, r.on)) && (!aims.length || aims.some((r) => move(r.move)))
+  /* "when a shield you cast breaks" names no ability: any shield cast will do, and `move` is only the picture it is drawn with (Grave Guard's Mail) */
+  const starts = s.reacts.some((r) => r.on === 'shield_break' && !r.of) ? has.some((a) => a.shieldPm > 0) : move(s.move);
+  return starts && s.reacts.every((r) => move(r.of) && rune(r.family, r.on)) && (!aims.length || aims.some((r) => move(r.move)))
     && rune(s.family, s.reacts.some((r) => r.on === 'heal') ? 'heal' : raise.of) && move(saves.of) && (!saves.ammo || has.some((a) => a.disciplines.includes('ranged') && !a.universal))
     && (!s.costs || s.costs.of !== 'spell' || has.some((a) => a.rune));
 }

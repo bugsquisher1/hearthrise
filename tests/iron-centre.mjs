@@ -169,7 +169,7 @@ async function popups({ fails, page, shot, shots, size, viewport, still }) {
     if (!(b.foot < 0)) fails.push('IC-10 a strip of the World shows in the foot of ' + id + size);
     if (b.dock !== 'visible' || b.bar !== 'visible' || (id === 'hunt-summary') !== /brightness/.test(b.dim)) fails.push('IC-10 under ' + id + ' the dock and the action bar are ' + JSON.stringify(b) + size);
     if (id === 'configure-action') {
-      await page.waitForFunction(() => !!document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving) .ca-list > *'), null, { timeout: 9000 }).catch(() => {});   // the list comes with its own file
+      await page.waitForFunction(() => document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving) .ca:not(.is-empty)'), null, { timeout: 8000 }).catch(() => {});   // it reads "Loading..." until the hero's bar is in
       const ca = await page.evaluate(() => { const w = document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving)'); return [w.querySelector('.hs-win-title').textContent, [...w.querySelectorAll('.ca-list > *')].filter((e) => e.getClientRects().length).length > 0, /choose what/i.test(w.innerText)]; });
       if (ca[0] !== 'Configure Action' || !ca[1] || ca[2]) fails.push('IC-10 an empty slot is not its list under the window\'s name' + size + ': ' + JSON.stringify(ca));
     }

@@ -395,7 +395,7 @@ function patchResult(li, ctx, o, cards, newest) {
   const seen = !card || counted(card);   // a hero not counted yet reads "–", and has no part of the party's
   prop(lead, 'hidden', xp === null); text(lead.querySelector('b'), xp === null ? '' : seen ? whole(xp) : '–'); text(lead.querySelector('small'), t(k ? WORDS[k] : 'summary.rr_xp'));
   /* its part of the party's, where every hero's card says its own, all of one moment; a friend's heroes have none here (H129: 61% of the player's two was 32% of the four) */
-  const all = k && cards.size > 1 && evenOf(cards) && allOwn(ctx) && [...cards.values()].every(counted) ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
+  const all = k && cards.size > 1 && evenOf(cards) && allOwn(ctx, cards) && [...cards.values()].every(counted) ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
   prop(share, 'hidden', !(sum > 0)); text(share, sum > 0 ? t('summary.rp_share', { pct: Math.round(card[k] * 100 / sum) }) : '');
   attr(li.querySelector('.rr-res'), 'title', k && seen ? [['summary.rr_xp', card.xp], ['summary.rr_gold', netOf(card)], ...Object.entries(WORDS).map(([key, w]) => [w, card[key]])].filter(([, n]) => Number.isFinite(n))
     .map(([w, n]) => t(w) + '  ' + (w === 'summary.rr_gold' ? gold(n) : whole(n))).join('\n') : null);

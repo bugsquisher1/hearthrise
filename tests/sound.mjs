@@ -37,7 +37,7 @@ import { huntCue } from '../src/hunt-view/sound-cues.js';
 import { weightOf } from '../src/hunt-view/combat-juice.js';
 import { SOUND_CUE } from '../src/data/sound-switches.js';
 import { RUNTIME_MODULES } from '../tools/lib/site-delivery.mjs';
-import { cueLine, askLine, createBlessedNote } from '../src/shell/sound-lines.js';
+import { cueLine, askLine, createBlessedNote, createLevelNote } from '../src/shell/sound-lines.js';
 import { ChatStore } from '../src/social/chat-store.js';
 import { askSoundOf, soundLevelOf, mountSoundWatch } from '../src/shell/sound-watch.js';
 import { mountSoundPlayer, playSound, mayPlay, MAX_VOICES } from '../src/render/sound.js';
@@ -227,6 +227,23 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   ok(started() === n + 3, 'SND-4b after destroy the watch hears no cue');
 }
 
+/* SND-4c: ?ui=iron, a hero's hunt ends on a Level the scene never played: the watch reads it off the hero's own record (hunting review H133) */
+for (const iron of [true, false]) {
+  const pg = fakePage(), notes = [], subs = new Set(), rec = { level: { xp: 9, level: 4, into: 0, need: 9 }, hunt: { session_id: 's1', hunt_id: 'mill_cellar', ended: false, hero: { unit: 1, name: 'Nia' } } };
+  pg.win.setTimeout = (fn) => setTimeout(fn, 0);
+  pg.win.document = { hidden: false, addEventListener() {}, removeEventListener() {}, documentElement: { getAttribute: () => (iron ? 'iron' : null) } };
+  const cs = { slot: 0, status: 'ready', record: { residue: {} }, read: (k) => rec[k], subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); } };
+  const w = mountSoundWatch(pg.win, { social: { chat: { note: (text, news) => notes.push([text, news].join()) } }, characters: () => [cs], character: () => cs, subscribe: () => () => {} });
+  pg.fire('pointerdown');
+  await new Promise((r) => setTimeout(r, 5));
+  rec.level = Object.assign({}, rec.level, { level: 5 }); subs.forEach((fn) => fn(cs));
+  const before = notes.length;
+  rec.hunt = Object.assign({}, rec.hunt, { ended: true }); subs.forEach((fn) => fn(cs));
+  ok(before === 0 && (iron ? notes.length === 1 && / reaches Level 5\.,true$/.test(notes[0]) : !notes.length), 'SND-4c a hunt that ends on Level 5, ' + (iron ? 'the new interface' : 'today\'s') + ': ' + before + ' ' + notes.join('|'));
+  w.destroy();
+  ok(!subs.size, 'SND-4c after destroy the watch reads no hero');
+}
+
 /* SND-8: what a chime says */
 {
   const read = { viewed: 1, huntId: 'millrace_sewer', self: { name: 'Mira' }, heroes: new Map([[1, { name: 'Mira' }], [2, { name: 'Tankard' }]]) };
@@ -246,6 +263,15 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   note('begin', { verb: 'shop_buy' }); note('end', { verb: 'shop_buy', result: { ok: true } }, 'Mira');
   const early = lines.length; for (const fn of due) if (fn) fn();
   ok(early === 0 && lines.join('|') === 'Blessing received: Mira, Tankard and Wyn', 'SND-8 one press blesses three heroes: ' + early + ' ' + lines.join('|'));
+  /* the Level a hunt ends on, which its scene never plays (hunting review H133): one line once the hunt is over; none for one the scene said, for a hero first
+     read, or with the sound off */
+  const rose = [], levels = createLevelNote({ chime: () => on, say: (l) => rose.push(l) }); let on = true;
+  levels.read(0, 'Nia', 1, true); levels.heard('Nia reaches Level 4.'); levels.read(0, 'Nia', 4, true); levels.read(0, 'Nia', 5, true); levels.read(1, 'Bo', 9, false);
+  const inHunt = rose.length;
+  levels.read(0, 'Nia', 5, false); levels.read(0, 'Nia', 5, false); const twice = levels.heard('Nia reaches Level 5.');
+  levels.read(0, 'Nia', 5, true); levels.heard('Nia reaches Level 6.'); levels.read(0, 'Nia', 6, false); on = false; levels.read(1, 'Bo', 10, false); on = true;
+  levels.read(0, 'Nia', 5, true); levels.read(0, 'Nia', 6, false);   // a death took Level 6, and the next hunt ends on it again
+  ok(inHunt === 0 && rose.join('|') === 'Nia reaches Level 5.|Nia reaches Level 6.' && twice === false, 'SND-8 the Level a hunt ends on: ' + inHunt + ' ' + rose.join('|') + ' ' + twice);
   const chat = new ChatStore({ account: { viewed: null, characters: () => [] }, now: () => 1000 });
   chat.note('Paid 5 gp.', false); chat.note('Mira reaches Level 6.', true);
   ok(chat.lines('system').length === 2 && chat.lines('system').every((l) => l.system === true) && chat.unread('system') === 1, 'SND-8 the chat keeps both lines; only the news is unread');

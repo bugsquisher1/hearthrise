@@ -109,6 +109,8 @@ export function showPage(frame, pageId) {
   const own = ownBody(frame);
   let page = frame.querySelector(':scope > .hs-win-body.is-page');
   if (page && page.getAttribute('data-hs-win') !== pageId) { page.remove(); page = null; }
+  /* a page stands in its host's own size where the host's sheet asks for it (iron-loadouts.css; town review T106: 507 px, then 445, then 672 as a slot filled) */
+  if (pageId && !page && !own.hidden && frame.offsetHeight > 0) frame.style.setProperty('--hs-own-h', frame.offsetHeight + 'px');
   attr(own, 'hidden', !!pageId);
   cls(frame, 'has-page', !!pageId);
   if (!pageId || page) return null;

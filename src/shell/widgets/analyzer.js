@@ -98,7 +98,7 @@ function patchTraining(box, tn, cs) {
   }
   text(box.querySelector('.ha-train-xp-label'), t('training.an_xp_h', { skill: name }));
   text(box.querySelector('[data-train="xp"]'), tn.xpH === null ? '–' : tn.boosted ? t('training.an_xp_h_item', { xp: whole(tn.xpH) }) : whole(tn.xpH));
-  text(box.querySelector('[data-train="fee"]'), tn.place === 'house' ? t('training.an_fee_house') : tn.feeH === null ? '–' : gold(tn.feeH));
+  text(box.querySelector('[data-train="fee"]'), tn.place === 'house' ? t('training.an_fee_house') : tn.feeH === null ? '–' : t('training.fee', { gold: whole(tn.feeH) }));
   for (const n of box.querySelectorAll('[data-train-paid]')) prop(n, 'hidden', tn.place === 'house');
   text(box.querySelector('[data-train="paid"]'), tn.paid === null ? '–' : gold(tn.paid));
 }

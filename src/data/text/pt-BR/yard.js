@@ -141,7 +141,6 @@ export const YARD = {
   why_hunting: '{name} está caçando. O treino fica na cidade.',
   why_job: '{name} está trabalhando. Pare o trabalho para treinar agora.',
   why_level: 'Requer Nível {level}.',
-  why_party: 'O treino não está disponível em grupo.',
   why_closed: 'O Pátio de Treino está fechado.',
   why_busy: '{who} está usando o Boneco da Casa.',
   why_short: 'Faltam {need} gp. A primeira hora custa {fee} gp.',

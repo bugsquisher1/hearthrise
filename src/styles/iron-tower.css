@@ -10,7 +10,7 @@
 
 /* ── THE FRAME ── */
 :root[data-ui="iron"] .hs-win[data-hs-win="tower"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-:root[data-ui="iron"] .bt { flex: 0 1 auto; display: flex; flex-direction: column; height: 740px; min-height: 0; margin: 0; color: var(--k-ink); font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .bt { container: bt / size; flex: 0 1 auto; display: flex; flex-direction: column; height: 740px; min-height: 0; margin: 0; color: var(--k-ink); font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .bt [hidden] { display: none; }
 :root[data-ui="iron"] .bt :is(p, h3, ul) { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .bt :is(em, i) { font-style: normal; }
@@ -22,7 +22,7 @@
 :root[data-ui="iron"] .bt-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .bt-chest { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; }
 :root[data-ui="iron"] .bt-cols { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 372px minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
-:root[data-ui="iron"] .bt-side { min-height: 0; padding: 0 2px 18px 0; overflow: hidden auto; scrollbar-width: thin; mask-image: linear-gradient(var(--k-void) calc(100% - 18px), transparent); }
+:root[data-ui="iron"] .bt-side { min-height: 0; padding-right: 2px; overflow: hidden auto; scrollbar-width: thin; }
 :root[data-ui="iron"] .bt-side .ik-sec { margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
 /* the wings stand over the Catacombs' page: its sections close up, so Descent starts in view */
 :root[data-ui="iron"] .bt-pane[data-pane="catacomb"] .bt-side .ik-sec { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); }
@@ -182,10 +182,8 @@
 :root[data-ui="iron"] .bt-ask > .hw-confirm-q { flex: 1; font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .bt-run button { margin: 0; }
 
-/* a short World (1366 x 768, and 1911 x 936: the bar under the window leaves both about 690 px): what is told first stands whole, the next Keeper a head
-   smaller, the rest a scroll away. 999, not the short World's 899: a 1080p screen under the browser's own bars is 930 to 970 px tall, and the Tower is the
-   one page that needs the room the shared step gives away there */
-@media (max-height: 999px) {
+/* a short World (1366 x 768, the bar under the window): what is told first stands whole, the next Keeper a head smaller, the rest a scroll away */
+@media (max-height: 899px) {
   :root[data-ui="iron"] .bt-top { margin-bottom: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .bt-side .ik-sec { margin: var(--m-ap) 0; }
   :root[data-ui="iron"] .bt-foot { margin-top: calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }
@@ -197,6 +195,19 @@
   :root[data-ui="iron"] .bt-wings { margin-bottom: var(--m-ap); }
   :root[data-ui="iron"] .bt-wing { height: calc(18 * var(--m-ap)); padding-block: 0; }
   :root[data-ui="iron"] .bt-wing > span { display: flex; align-items: baseline; gap: calc(5 * var(--m-ap)); white-space: nowrap; }
+}
+/* a page under its full height: the key tiers lie icon beside words and the Keeper gives up its air, so the last row stands whole (1911 x 936) */
+@container bt (max-height: 660px) {
+  :root[data-ui="iron"] .bt-side .ik-sec, :root[data-ui="iron"] .bt-pane[data-pane="catacomb"] .bt-side .ik-sec { margin: calc(1.5 * var(--m-ap)) 0 var(--m-ap); }
+  :root[data-ui="iron"] .bt-keeper { min-height: 0; border-width: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .bt-nx { margin-top: var(--m-ap); padding-block: 0; }
+  :root[data-ui="iron"] .bt-need { margin-bottom: var(--m-ap); }
+  :root[data-ui="iron"] .bt-wings { margin-bottom: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .bt-wing { height: calc(20 * var(--m-ap)); padding-block: 0; }
+  :root[data-ui="iron"] .bt-wing > span { display: flex; align-items: baseline; gap: calc(5 * var(--m-ap)); white-space: nowrap; }
+  :root[data-ui="iron"] .bt-tier-row { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0; }
+  :root[data-ui="iron"] .bt-tier { display: grid; grid-template-columns: auto auto; column-gap: calc(2 * var(--m-ap)); align-items: center; padding: 1px 0; text-align: left; }
+  :root[data-ui="iron"] .bt-tier > img { grid-row: 1 / 3; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui="iron"] .bt-kp, :root[data-ui="iron"] .bt-in::before { animation: none; }

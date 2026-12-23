@@ -136,6 +136,9 @@ export function trainingOf(cs) {
   });
 }
 
+/** The Level a skill held before the last `gained` of its `xp`, for the report of a session still on (the ended one's `from` is the server's). Pure. */
+export const levelBefore = (skill, xp, gained) => skillLevelFromXp(skill, Math.max(0, xp - gained));
+
 /** The hero's training items for one skill (bank, switch, sealed ones), or null. Pure. */
 export const gearFor = (tr, skill) => (tr && tr.gear.find((g) => g.skill === skill)) || null;
 

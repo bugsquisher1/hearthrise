@@ -2645,7 +2645,7 @@ const MUTANTS = [
   { test: 'R3y', file: 'src/shell/away-recap.js', from: "    if (!f.ended) return SEP + t('training.away_still');\n", to: '' },
   { test: 'R3y', file: 'src/shell/alerts.js', from: '  if (trainedBy(h.huntId)) {\n    if (h.ended) out.push', to: '  if (false) {\n    if (h.ended) out.push' },
   { test: 'R3y', file: 'src/shell/alerts.js', from: "    return out;\n  }\n  const where = huntName(h.huntId);", to: "  }\n  const where = huntName(h.huntId);" },
-  { test: 'R3y', file: 'src/shell/training-words.js', from: "  if (last.reason === 'gold_out') return t('training.ended_gold_out');\n", to: '' },
+  { test: 'R3y', file: 'src/shell/training-words.js', from: "const ENDS = ['gold_out', 'hours'", to: "const ENDS = ['hours'" },
   { test: 'R3c', file: 'src/shell/away-recap.js', from: "(f.why ? SEP + f.why : '') + then + (f.stamina", to: "(f.why ? SEP + f.why : '') + (f.stamina" },
   { test: 'R3c', file: 'src/shell/away-recap.js', from: 'const ago = h.ended && !waited ? ', to: 'const ago = h.ended ? ' },
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: 'Math.abs(since - home) <= SAME_MS', to: 'true' },

@@ -81,7 +81,7 @@
 :root[data-ui="iron"] .si-presets > .hh-tool { flex: 1 1 auto; margin: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; font-size: var(--t-small); letter-spacing: .01em; }
 :root[data-ui="iron"] .si-copy { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
 :root[data-ui="iron"] .si-copy > .hh-tool { margin: 0; }
-:root[data-ui="iron"] .si-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; }
+:root[data-ui="iron"] .si-pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); gap: 0 18px; }
 :root[data-ui="iron"] .si-table { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; margin-top: 4px; }
 :root[data-ui="iron"] .si-table > * { display: flex; align-items: center; min-height: 28px; padding-left: 2px; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .si-table > :not(:nth-child(3n + 1)) { justify-content: center; padding-left: 0; }
@@ -153,8 +153,7 @@
 @container si (max-height: 520px) {
   :root[data-ui="iron"] .si-legend { display: none; }
   :root[data-ui="iron"] .si .si-cats > .si-cat.si-cat { padding: 0 10px; font-size: var(--t-small); }
-  :root[data-ui="iron"] .si-preview { height: 104px; }
-  :root[data-ui="iron"] .si-preview.is-effects { height: 138px; }
-  :root[data-ui="iron"] .si-preview:not(.is-effects) > :is(canvas, div) { transform: translateY(-58px); }
+  :root[data-ui="iron"] .si-preview { height: 138px; }
+  :root[data-ui="iron"] .si-preview:not(.is-effects) > :is(canvas, div) { transform: translateY(-6px); }
   :root[data-ui="iron"] .si-preview.is-effects > :is(canvas, div) { transform: translateY(-38px); }
 }

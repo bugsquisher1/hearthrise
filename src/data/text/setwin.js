@@ -249,7 +249,7 @@ export const SETWIN_TEXT = Object.freeze({
   keys_edit: '{name}: {key}. Change key.',
   key_prep: 'Hunt Preparation',
   key_action: 'Configure Action',
-  key_services: 'Shop, Services',
+  key_services: 'Services',
   key_escape: 'Close Window / Settings',
   key_leave: 'Leave Hunt (Press Twice)',
   key_space: 'Space',

@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 52617,
+  "replay_ms": 40027,
   "counts": {
     "tracked_names": 1523,
     "entries": 1320
@@ -20844,7 +20844,8 @@
         "1579-named-finds-trait-pieces-catalogue.generated.sql",
         "1604-wickstead-trait-pieces-catalogue.generated.sql",
         "1635-early-levels-trait-pieces-catalogue.generated.sql",
-        "1654-very-rares-trait-pieces-catalogue.generated.sql"
+        "1654-very-rares-trait-pieces-catalogue.generated.sql",
+        "1663-tower-swords-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "acb46c74f8b84b04fdf88067ebb2e43a",
@@ -20853,12 +20854,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c89269a8065250f312761ef993401675",
-        "norm_len": 494,
+        "md5": "e795db2b3b04e3419c3581336cd31e60",
+        "norm_len": 496,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1654-very-rares-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.40 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql, 1663-tower-swords-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1663-tower-swords-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -21095,7 +21096,8 @@
         "1579-named-finds-trait-pieces-catalogue.generated.sql",
         "1604-wickstead-trait-pieces-catalogue.generated.sql",
         "1635-early-levels-trait-pieces-catalogue.generated.sql",
-        "1654-very-rares-trait-pieces-catalogue.generated.sql"
+        "1654-very-rares-trait-pieces-catalogue.generated.sql",
+        "1663-tower-swords-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "3d37b6e4a31d8c04752dd3cc97d2bd1a",
@@ -21104,12 +21106,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "69d841f30fc2f5c07ab6e43078923069",
-        "norm_len": 690,
+        "md5": "e2bbf3d6e72b25793b9db0cd8ae3063f",
+        "norm_len": 692,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1654-very-rares-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.40 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql, 1663-tower-swords-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1663-tower-swords-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_unchest()",

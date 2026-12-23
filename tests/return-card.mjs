@@ -407,6 +407,13 @@ const hero = (slot, o = {}) => {
   check('RC-17', home.now === false && home.first === 'Yeva' && home.timeMs === 4.2 * H, 'CONTROL: all home, the next hunt as before');
   const spent = nextHuntOf([{ name: 'Brannoch', ms: 0, busy: '' }, { name: 'Yeva', ms: 1000, busy: '' }]);
   check('RC-17', spent.timeMs === null && !spent.now, 'CONTROL: nobody with stamina to go reads None (the warning stays for that)');
+  /* played 2026-12-23: the stamina ended the hunt and the server sent the hero to work, and the table said In Town */
+  const { stateWordOf } = await import('../src/shell/windows/away-iron.js');
+  const back = line(0, 'Hale', { hunt: 'meadowbrook_thicket' }, { ended: true, said: '' }), base = hero(0, { reason: 'stamina', ms: 0 });
+  const job = { id: 'j0', recipe: 'ore_b0', name: 'Mine Copper Ore', count: 2, started_at: '2026-12-07T09:09:00.000Z', ends_at: '2026-12-07T13:09:00.000Z', due: false };
+  const home2 = (j) => Object.assign({}, base, { read: (k) => (k === 'trade_jobs' ? { trades: {}, job: j } : base.read(k)), record: { residue: {} } });
+  check('RC-17', stateWordOf(home2(job), back) === t('away.ir_st_work'), 'a hero sent to work reads Working (' + stateWordOf(home2(job), back) + ')');
+  check('RC-17', stateWordOf(home2(null), back) === t('away.ir_st_town'), 'CONTROL: no job, In Town (' + stateWordOf(home2(null), back) + ')');
 }
 
 /* RC-18 A BURNING TOWER CLIMB OF THE ABSENCE (play-test 2026-12-23, a first climb to Floor 69): its floors, reward and keys, never a loss */

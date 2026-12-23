@@ -56,6 +56,8 @@ export const YARD_TEXT = Object.freeze({
   in_bag: 'In Inventory',
   in_storage: 'In Storage',
   none: 'None',
+  none_hours: 'None',
+  none_reserve: 'None',
   held: '{hours}h ×{n}',
   use_items: 'Use Training Items',
   size: 'Item Size',

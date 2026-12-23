@@ -29,7 +29,7 @@ function optsOf(p, k) {
   const cur = p.stop[k], level = p.levels[p.skill] ? p.levels[p.skill].level : 1;
   const list = k === 'hours' ? LIMITS.hours.filter((h) => !p.tr.maxHours || h <= p.tr.maxHours) : k === 'level' ? LIMITS.level.map((d) => level + d) : LIMITS.reserve;
   const all = cur && !list.includes(cur) ? [...list, cur].sort((a, b) => a - b) : list;
-  return [[null, t(k === 'hours' ? 'yard.no_limit' : 'yard.none')], ...all.map((v) => [v, k === 'hours' ? span(v * HOUR) : k === 'level' ? (longName(p) ? t('yard.level', { level: v }) : at(p.skill, v)) : gp(v)])];
+  return [[null, t(k === 'hours' ? 'yard.no_limit' : k === 'level' ? 'yard.none' : 'yard.none_reserve')], ...all.map((v) => [v, k === 'hours' ? span(v * HOUR) : k === 'level' ? (longName(p) ? t('yard.level', { level: v }) : at(p.skill, v)) : gp(v)])];
 }
 
 function stopHtml(p, tips, k) {

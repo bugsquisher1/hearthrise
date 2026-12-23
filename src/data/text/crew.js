@@ -81,6 +81,8 @@ export const CREW_TEXT = Object.freeze({
   guide_drillmaster: 'Drillmaster',
   guide_luck: 'Rare Drop Chance',
   guide_xp: 'Level XP',
+  guide_luck_of: 'Rare Drop Chance',
+  guide_xp_of: 'Level XP',
   per_share: '{what} per Share',
   shares: 'Shares',
   most: 'Maximum',

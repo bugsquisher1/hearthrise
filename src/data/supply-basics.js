@@ -23,9 +23,10 @@
 // The free rung (Bronze Arrows: designer 2026-10-31) stays an ordinary packed item with no store row.
 //
 // THE PLAYER PICKS THE ITEM (Tyler 2026-10-21, designer-confirmed): a bar slot
-// names ONE item. A store food or drink below is an item a slot can name, bought
-// per use; a crafted one comes from the hero's own stock only. The player builds
-// the fallback by slot order (Cooked Trout, then Salted Trout). A rune spell buys
+// names ONE item. A store food or drink below is an item a slot can name: it spends
+// the hero's own crafted version first (its `partner`; the owner, 2026-12-23), then is
+// bought per use. A crafted one comes from the hero's own stock only. The rest of the
+// fallback is the player's slot order (Cooked Lobster, then Salted Trout). A rune spell buys
 // the store rune its slot names, of any tier of its family, and only that one. The game
 // never picks: there are no per-hunt-tier store rows (the old `tiers` column is gone).
 //

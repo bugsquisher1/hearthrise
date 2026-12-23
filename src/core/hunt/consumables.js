@@ -32,10 +32,11 @@
 // analyzer's healed total (tally.js) is the sum of `heal` events, so it equals
 // the HP food actually restored (it read 0 for every food before this).
 //
-// SUPPLY. A slot names ONE item (Tyler 2026-10-21, designer-confirmed): a crafted
-// food or drink comes from the hero's own stack only (none left, the slot is out of
-// stock and the next slot fires), a store food or drink is bought per use at the
-// server catalogue's price (`resolveLine`, src/core/action-rules.js); a store use the
+// SUPPLY. A slot names ONE item: a crafted food or drink comes from the hero's own
+// stack only (none left, the slot is out of stock and the next slot fires); a store
+// food or drink spends the hero's own crafted version of it first (Turnip Juice for
+// Thin Turnip Juice; the owner, 2026-12-23), then is bought per use at the server
+// catalogue's price (`resolveLine`, src/core/action-rules.js); a store use the
 // purse cannot pay marks the session goldOut (the hunt ends gold_out). A hero
 // with nothing to eat simply keeps fighting: running out never stops a hunt.
 //
@@ -130,29 +131,30 @@ function use(inst, u, hero, kind, line, sc, d) {
 const kindOfAction = (id) => (Object.prototype.hasOwnProperty.call(CONSUMABLES, id) ? CONSUMABLES[id].kind : null);
 
 /* What a consume slot's item would use now (its conditions already passed), or why
-   not (Tyler 2026-10-21, designer-confirmed): a crafted item from the hero's own
-   stack only (none left: the slot is struck and the next slot is tried), a store
-   item bought per use. The player builds the fallback by slot order. */
-function slotWants(u, hero, action) {
-  const kind = kindOfAction(action.id);
+   not: a crafted item from the hero's own stack only (none left: the slot is struck
+   and the next slot is tried), a store item from the hero's own version of it, then
+   bought per use (resolveLine). The rest of the fallback is the player's slot order. */
+function slotWants(u, hero, slot) {
+  const action = slot.action, kind = kindOfAction(action.id);
   if (!kind) return { why: 'none' };
   /* NOTHING TO RESTORE, NOTHING EATEN: a slot with no conditions fires whenever it is ready (conditions.js),
      and a food at full HP (a drink at full mana) is not ready — it would only throw the use away. */
   const stat = CONSUMABLE_KINDS[kind].stat;
   if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;
-  const line = resolveLine(hero.hs, action.id);
+  const line = resolveLine(hero.hs, action.id, null, slot.buys);
   return line.id && !line.why ? { kind, line } : Object.assign({ kind }, line);
 }
 
 /* WHO TAKES OVER when an own stack runs dry (Tyler 2026-10-21: "Cooked Shrimp ran out:
    slot 2 (Salted Shrimp) takes over"): the first slot, in bar order, of the same kind
-   that names another item and can still supply it. { item, slot } (slot 1-based) or null. */
+   that names another item and can still supply it; a store slot that spent its own version
+   takes over from itself with the store's. { item, slot } (slot 1-based) or null. */
 function takeover(hero, kind, item) {
   for (const r of slotsFor(hero, 'consume')) {
     const id = r.slot.action.id;
     if (id === item || kindOfAction(id) !== kind) continue;
-    const w = resolveLine(hero.hs, id);
-    if (w.id && !w.why) return { item: id, slot: Number.isInteger(r.at) ? r.at + 1 : null };
+    const w = resolveLine(hero.hs, id, null, r.slot.buys);
+    if (w.id && !w.why) return { item: w.id, slot: Number.isInteger(r.at) ? r.at + 1 : null };
   }
   return null;
 }
@@ -181,7 +183,7 @@ export function consume(inst, sc) {
     if (!hero || !hero.hs) continue;
     let starved = false;
     const got = pickSlot(inst, u, hero, consumeOrder(u, slotsFor(hero, 'consume')), (slot) => {
-      const w = slotWants(u, hero, slot.action);
+      const w = slotWants(u, hero, slot);
       if (!w) return null;   // nothing to restore: not ready, and no wait to report
       if (w.why === 'gold_short') { if (w.kind === 'food') starved = true; return { why: 'gold_short' }; }
       if (w.line) return w;

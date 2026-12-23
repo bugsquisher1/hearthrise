@@ -12,7 +12,7 @@
 // mutant-anchors: supabase/migrations/2027-05-05-entry-gates.sql
 //
 //   EG-DATA   the numbers are the data's rows, never a literal: hr_tower_rules.min_level is src/data/tower.js TOWER_RULES.minLevel; each
-//             hr_boss_calls row counts its call's `of` (a ground boss its press's ground fields) at BOSS_CALL_RULES.winsToCall; the section is registered
+//             hr_boss_calls row counts its call's `of` (a ground boss its press's ground fields) at the call's own `wins`; the section is registered
 //   EG-TOWER  hr_tower_start, signed in: a hero one Level under is refused tower_level { need, have } and NOTHING opens (no session, no run, no journal
 //             row); the same key opens the climb at the Level (a refusal spends no key). A party: a seat one Level under refuses tower_party_level
 //             naming it, nobody opens; raised, every seat climbs. The `entry_gates` section says each of these before the press (ok, short)
@@ -48,9 +48,9 @@ const ROOT = H.ROOT;
 const FILE = '2027-05-05-entry-gates.sql';
 const FILES = ['2027-05-05-entry-gates-hunt-sessions-catalogue.generated.sql', '2027-05-05-entry-gates-tower-catalogue.generated.sql', FILE];
 const { TOWER_RULES } = await import(pathToFileURL(join(ROOT, 'src/data/tower.js')).href);
-const { BOSS_CALLS, BOSS_CALL_RULES } = await import(pathToFileURL(join(ROOT, 'src/data/boss-calls.js')).href);
-const NEED = TOWER_RULES.minLevel, WINS = BOSS_CALL_RULES.winsToCall;
-const KING = BOSS_CALLS.rat_king;
+const { BOSS_CALLS } = await import(pathToFileURL(join(ROOT, 'src/data/boss-calls.js')).href);
+const NEED = TOWER_RULES.minLevel;
+const KING = BOSS_CALLS.rat_king, WINS = KING.wins;
 const [A, B, C] = H.UIDS;
 const SPAN = 20 * 60000;
 const idem = () => crypto.randomUUID();
@@ -108,7 +108,7 @@ async function dataArm(db) {
   if (JSON.stringify(rows.map((x) => x.call_id)) !== JSON.stringify(want)) bad.push('EG-DATA hr_boss_calls holds ' + rows.map((x) => x.call_id) + ', the data ' + want);
   for (const x of rows) {
     const c = BOSS_CALLS[x.call_id];
-    if (!c || x.boss_id !== c.of || Number(x.wins) !== WINS) bad.push(`EG-DATA call ${x.call_id} counts ${x.boss_id} x${x.wins}, the data ${c && c.of} x${WINS}`);
+    if (!c || x.boss_id !== c.of || Number(x.wins) !== c.wins) bad.push(`EG-DATA call ${x.call_id} counts ${x.boss_id} x${x.wins}, the data ${c && c.of} x${c && c.wins}`);
     const fielded = Number(await one(db, 'select count(*)::int from public.hr_hunt_ground_spawns where hunt_id = $1 and monster_id = $2', [x.from_hunt, x.boss_id]));
     if (fielded < 1) bad.push(`EG-DATA call ${x.call_id}: its press's ground ${x.from_hunt} fields no ${x.boss_id}, so nothing could ever count`);
   }

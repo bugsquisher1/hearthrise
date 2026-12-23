@@ -34,6 +34,7 @@
 //         the list and every press keep their room
 //   AC-16 a list scrolled to the pick stays there while the shell measures the window again
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/action-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate

@@ -63,6 +63,7 @@
 //   AW-105 THE NEXT GROUND LEADS AFTER A GROUND OUTGROWN (audit 2026-11-19 L2): the Cellar's Level 5 end's ONE gold press is the summary
 //         foot's "Go to The Sewer", in view as the window opens at 1440x900, 1280x720 and 667x375, Hunt again gone
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture, waitWin } from './_client-harness.mjs';

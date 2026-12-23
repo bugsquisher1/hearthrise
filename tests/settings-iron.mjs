@@ -25,6 +25,7 @@
 //         once; Interface Style takes it to today's and back; turned off for everyone, a page in play is today's within a check, and says nothing of a choice
 //   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-71 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
 // ci-run: node tests/settings-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate

@@ -44,6 +44,7 @@
 //         4.17: no bench): a raw fish a Cooking job takes offers Cook, which opens the Work window on
 //         that job's row and sends nothing; the bag moves only from the server
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture, winDrawn } from './_client-harness.mjs';

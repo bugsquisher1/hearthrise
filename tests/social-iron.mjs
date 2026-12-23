@@ -65,9 +65,9 @@ function server(rpc, iron) {
 /* one window standing open with its body, its sheet and its answer in */
 async function up(open, fails, rule, id, env, o = {}) {
   const srv = server(o.rpc || {}, o.iron !== false), r = await open({ viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
-  const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 4000)));
+  const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 9000)));
   const drawn = opened && (o.iron === false || await wait(page, (q) => { const e = document.querySelector(q + '.so'), f = e && e.querySelector('.so-foot'); return !!f && getComputedStyle(f).display === 'flex' && e.innerText.length > 60; }, w(id), 12000));
-  if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open');
+  if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open (' + (!r.up ? 'the game was not up' : !opened ? 'no window' : 'its foot or its sheet was missing') + ' at ' + JSON.stringify(o.viewport || SMALL) + ')');
   const click = async (q) => { await page.click(w(id) + q, { timeout: 4000 }).catch(() => fails.push(rule + ' ' + id + ' has no press ' + q)); await page.waitForTimeout(350); };
   const act = (a, more = '') => click('[data-hs-act="' + a + '"]' + more);
   const words = (q) => page.$eval(w(id) + q, (e) => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');

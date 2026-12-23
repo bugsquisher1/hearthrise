@@ -145,14 +145,15 @@ renderHearth.act = function actHearth(ctx, body, action, ev, el) {
       (a) => (a.kept > 0 ? t('hearth.burned_kept', { n: whole(a.burned || 0), kept: whole(a.kept) }) : t('hearth.burned', { n: whole(a.burned || 0) })), cs);
     return true;
   }
+  const quiet = uiIron(ctx.doc);   // the new window's lit row and its mark are the answer (hearth-iron.js)
   if (action === 'flame-sell-rest') {
     if (!m.sellRest.can) return true;
     const on = !m.sellRest.on;
-    runIntent(sc, repaint, () => setSellRest(ctx.account, cs, on), t('hearth.stoke_setting'), () => t(on ? 'hearth.sell_rest_on' : 'hearth.sell_rest_off'), cs);
+    runIntent(sc, repaint, () => setSellRest(ctx.account, cs, on), t('hearth.stoke_setting'), () => (quiet ? '' : t(on ? 'hearth.sell_rest_on' : 'hearth.sell_rest_off')), cs);
     return true;
   }
   const k = m.keeps.find((x) => x.keep === el.getAttribute('data-keep'));
   if (!k || !k.can) return true;
-  runIntent(sc, repaint, () => setStoke(ctx.account, cs, k.keep), t('hearth.stoke_setting'), () => t('hearth.stoke_set', { rule: k.label }), cs);
+  runIntent(sc, repaint, () => setStoke(ctx.account, cs, k.keep), t('hearth.stoke_setting'), () => (quiet ? '' : t('hearth.stoke_set', { rule: k.label })), cs);
   return true;
 };

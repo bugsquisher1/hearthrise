@@ -200,6 +200,11 @@ export const REASONS = Object.freeze({
   'src/shell/windows/report-stage.js': [
     { cond: '!!why', words: "text(el.querySelector('.rr-msg'), st.msg || why)", where: 'Equip on an opened Rare: the bar\'s message line says why the chosen hero can\'t wear it now, and data-off-why and the title say it on a press' },
   ],
+  /* the slain heroes in Your Heroes (H15): the portrait shows a hero, Rejoin brings one back */
+  'src/shell/widgets/iron-fallen.js': [
+    { cond: 'shown', words: "cls(li, 'is-self', shown)", where: 'the portrait of the hero already shown: the card wears the shown hero\'s frame and there is nobody else to show' },
+    { cond: 'v.pending || !x.back', words: "text(li.querySelector('.hp-fell-full'), x.back ? '' : refusalWords('party_full'))", where: 'Rejoin while the party has no seat: the line on the card says the party is full; pending is the press already on its way' },
+  ],
   'src/shell/windows/report-side.js': [
     { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on Loot Kept during a hunt: the small line under the item says Deposit in Town' },
   ],
@@ -231,7 +236,24 @@ export const REASONS = Object.freeze({
   'src/shell/windows/hearth.js': [
     { cond: 'm.full', words: "text(full, m.full ? t('hearth.full') : '')", where: 'Burn while the fire is full: the "Flame is full" line under the height says why' },
   ],
-  /* the new Great Hearth (?ui=iron): Auto-burn is held while the hero hunts, and Sell the Rest needs Auto-burn on */
+  /* the small windows of the new interface (2026-12-22): the line at the foot says what a press waits for */
+  'src/shell/windows/small-iron/account.js': [
+    { cond: 'fetching ||', words: "t(fetching ? 'account.data_busy' : 'annex.ac_download')", where: 'Download while the file is being made: the press itself reads Preparing' },
+    { cond: 'busy || !ready', words: "text(said, busy || ready ? '' : t('annex.ac_need', { word: ACCOUNT_DELETE_WORD }))", where: 'Delete Account: the line at the foot says to type the word and enter the password; while it is asked the press itself says so' },
+    { cond: 'busy', words: "text(go, t(busy ? 'account.deleting' : 'account.delete'))", where: 'Cancel while the request is on its way: the press beside it says the account is being deleted' },
+  ],
+  'src/shell/windows/small-iron/layout.js': [
+    { cond: 'row.removable ?', words: "IK.row(t('annex.hud_hide'), t('annex.not_available'))", where: 'a panel that is always shown: its tooltip says it can\'t be hidden or moved' },
+    { cond: '!L.visible', words: "prop(at('[type=\"checkbox\"]'), 'checked', L.visible)", where: 'the opacity of a hidden panel: the empty mark at the head of its own row' },
+  ],
+  'src/shell/windows/small-iron/report.js': [
+    { cond: 'busy', words: "t(busy ? 'moderation.sending' : 'annex.rep_send')", where: 'the reasons while the report is on its way: the press reads Sending' },
+    { cond: '!f.reason ||', words: "text(at('.sm-said'), f.said || (f.reason ? '' : t('moderation.pick_reason')))", where: 'Send Report: the line beside it says to pick a reason' },
+  ],
+  'src/shell/windows/small-iron/share.js': [
+    { cond: '!code', words: "!code ? t('annex.ps_needs')", where: 'Copy with nothing to share: the line under the code says what a plan needs' },
+    { cond: '!sends ||', words: "t('annex.changes', { count: sends }) : t('share.nothing')", where: 'Apply Plan with nothing to change: the line at the foot says so' },
+  ],
   'src/shell/windows/hearth-iron.js': [
     { cond: 's.out || s.busy', words: "(s.out ? '<small class=\"is-why\">' + esc(t('annex.hunting')) + '</small>' : '')", where: 'the Auto-burn choices: "Unavailable While Hunting" stands in their heading; busy is a press waiting for its answer' },
     { cond: 's.out || s.busy || !s.flame.keep', words: "k.keep === 'off' ? t('annex.burns_out')", where: 'Sell the Rest: the same heading while hunting; with Auto-burn off, the lit choice right above it reads "Off: Fire burns out"' },

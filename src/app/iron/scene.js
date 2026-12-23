@@ -6,7 +6,7 @@
 //   createScene(win, version)   { canvas, ready, look(view), stand(figs), at(x, y), set(o), ignite(), zoom, top(id), onLight, onReady, stop() }
 //     look   { W, H, z, fx, fy, px, py }: a W x H CSS px screen at zoom z with the square's (fx, fy) at the screen's (px, py)
 //     stand  who is there: { id, x, y, anim, dir, ph, dyes, on, dim, bright, hov }
-//     set    { lit, banner, board }: the fire burning high, the banner out, the notice board under the pointer
+//     set    { lit, cold, banner, board }: the fire burning high, or down to its coals, the banner out, the notice board under the pointer
 // It draws only while it is in the page and the page is seen; what it keeps of the lit square goes when it leaves. Reduced motion slows it to
 // a few frames a second. Display only: it reads no game state and sends nothing.
 // ════════════════════════════════════════════════════════════════════════
@@ -38,7 +38,7 @@ export function createScene(win, version) {
   let art = null, fire = null, figures = null, glows = null;
   let view = null, zoom = 1, field = null, lit = [];
   let figs = [], sparks = [];
-  let state = { lit: false, banner: false, board: false };
+  let state = { lit: false, cold: false, banner: false, board: false };
   let catching = 0, burst = 0, level = -1, frameId = 0, last = 0;
   const cast = new Set();
   /** @type {Record<string, any>} */
@@ -90,7 +90,7 @@ export function createScene(win, version) {
   function strengthAt(now) {
     const w = Math.sin(now / 310) + Math.sin(now / 173 + 1) * 0.7 + Math.sin(now / 97) * 0.4, wander = w < -0.55 ? 0 : w < 0.6 ? 1 : 2;
     if (state.lit && catching && now < catching + 900) return 6;
-    return (state.lit ? 3 : 0) + wander;
+    return state.cold ? 0 : (state.lit ? 3 : 0) + wander;
   }
   function drawLamps(g, now) {
     g.globalCompositeOperation = 'lighter';
@@ -120,7 +120,7 @@ export function createScene(win, version) {
       g.drawImage(fire.image, at[0], at[1], w, h, x - view.x, y - view.y, w, h);
     };
     if (state.lit) put('hearth_fire', Math.floor(now / 125), FIRE[0], FIRE[1]);
-    else put('hearth_flare', Math.floor(now / 130) % 6, FIRE[0] + 4, FIRE[1] + 13);
+    else if (!state.cold) put('hearth_flare', Math.floor(now / 130) % 6, FIRE[0] + 4, FIRE[1] + 13);
     if (burst) { const n = Math.max(0, Math.floor((now - burst) / 83)); if (n < 8) put('hearth_burn_sparks', n, FIRE[0] - 6, FIRE[1] - 4); else burst = 0; }
   }
   function drawEmbers(g) {
@@ -181,7 +181,7 @@ export function createScene(win, version) {
       g.fillStyle = PAINT.board;
       for (const [a, b, w, h] of [[2, 12, 42, 1], [2, 39, 42, 1], [2, 12, 1, 28], [43, 12, 1, 28]]) g.fillRect(BOARD.x + a - view.x, BOARD.y + b - view.y, w, h);
     }
-    g.globalAlpha = state.lit ? 0.5 : 0.3;
+    g.globalAlpha = state.lit ? 0.5 : state.cold ? 0.15 : 0.3;
     g.drawImage(art.smoke, (Math.floor(now / 160) % SMOKE.n) * SMOKE.w, 0, SMOKE.w, SMOKE.h, SMOKE.x - view.x, SMOKE.y - view.y, SMOKE.w, SMOKE.h);
     g.globalAlpha = 1;
     drawFire(g, now);

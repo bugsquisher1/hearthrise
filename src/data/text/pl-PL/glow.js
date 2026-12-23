@@ -2,7 +2,7 @@
 export const GLOW = {
   showing: 'Zapisywanie…',
   none: 'Brak',
-  head: 'Blask Broni',
+  head: 'Blask broni',
   lead: 'Tylko wygląd. Blask widać na każdej broni.',
   owned: 'Masz',
   worn: 'Założone',

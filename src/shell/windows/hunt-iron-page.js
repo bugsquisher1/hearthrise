@@ -22,9 +22,10 @@ import { heroVitalsOf } from '../../session/character-sections.js';
 import { settingsOf, partyOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { residentsOf, raresOf, bigPullParts } from '../hunt-ground-facts.js';
-import { listWords, whole } from '../../render/format.js';
+import { listWords, whole, secondsWords } from '../../render/format.js';
 import { gotoKey, patchParts, factsTarget } from '../goto.js';
 import { t } from '../../render/player-text.js';
+import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { groundLines } from '../live-events-view.js';
 import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
@@ -71,10 +72,20 @@ export function ironPageHtml(v) {
     + '</div><div class="hw-hd-more" aria-hidden="true"></div>' + v.foot;
 }
 
+/** Return to Town, and its question once it was pressed (hunts.js HOME_ASK). */
+export const homeWords = (det, asked) => text(det.querySelector('[data-hs-act="party-home"]'), t(asked ? 'hunts.return_town_ask' : 'hunts.return_town'));
+
+/** The press of a hero whose party hunts on here without it: a way back in for one that fell or left, a way in for one that never went. */
+export const backWords = (party, asked) => t(asked ? 'hunts.rejoin_anyway' : rejoinWord(party) === 'hunts.join' ? 'hunts.join' : 'hunts.rejoin_party');
+
+const LOW_PX = 450;
 /** The tab shown (`tab`, one of PAGE_TABS) and the Preparation tab's warning mark (`warn`: something there stops or strips the hunt). */
 export function patchTabs(det, tab, warn) {
   const page = det.querySelector('.hw-hd-page');
   if (!page) return;
+  /* over a fight with both rows of the action bar open the window has LOW_PX or less (window-fit.js writes what it may take): the map and the Depth keep it */
+  const root = det.closest('.hw-hunts'), frame = det.closest('.hs-win');
+  if (root && frame) cls(root, 'is-low', parseFloat(frame.style.maxHeight) <= LOW_PX);
   const on = PAGE_TABS.includes(tab) ? tab : PAGE_TABS[0];
   if (page.getAttribute('data-tab') !== on) { attr(page, 'data-tab', on); page.scrollTop = 0; }
   if (!page.hdMore && typeof page.addEventListener === 'function') {
@@ -102,7 +113,7 @@ const monHtml = (m, hunt) => '<li class="hi-mon" data-monster="' + esc(m.id) + '
 const TRIOS = new WeakMap();   // the trio -> { p, n } its tooltip reads
 function patchSpawns(box, r, n, depth) {
   const p = packsOf(r.hunt, n), size = (a, b) => (a === b ? String(a) : a + '–' + b);
-  const say = { packs: String(r.packs), per_pack: p ? String(p.at(depth)) : size(r.packMin, r.packMax), respawn: (p ? p.respawnS : r.respawnS) + 's' };
+  const say = { packs: String(r.packs), per_pack: p ? String(p.at(depth)) : size(r.packMin, r.packMax), respawn: secondsWords(p ? p.respawnS : r.respawnS) };
   for (const [k] of SPAWNS) text(box.querySelector('[data-k="' + k + '"] b'), say[k]);
   if (!TRIOS.has(box)) hover(box, () => { const v = TRIOS.get(box); return v.p ? tipCard(t('depth.spawns'), t('depth.party_size', { count: v.n }), [1, DEPTHS].map((d) => tipRow(t('depth.per_pack_at', { n: d }), String(v.p.at(d)))).join('') + tipLine(t('depth.packs_grow'))) : ''; });
   TRIOS.set(box, { p, n });
@@ -112,7 +123,6 @@ function patchSpawns(box, r, n, depth) {
 export function patchIronGround(det, ctx, r, o) {
   const cs = ctx.character, row = HUNT_INDEX[r.hunt] || {}, crown = det.querySelector('.hi-crowned'), crowned = lastDepthReached(o.bests, r.hunt);
   text(det.querySelector('.hw-hd-name'), r.name);
-  text(det.querySelector('[data-hs-act="party-home"]'), t('hunts.return_town'));
   if (!crown.firstElementChild) hover(crown, () => tipCard(t('depth.crowned', { of: DEPTHS }), det.querySelector('.hw-hd-name').textContent, tipLine(t('depth.crowned_tip'))));
   patchCrown(crown, ctx.doc, t('depth.crowned', { of: DEPTHS }), crowned);
   prop(crown, 'hidden', !crowned);

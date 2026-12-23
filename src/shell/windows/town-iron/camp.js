@@ -13,6 +13,7 @@ import { actor, beat, folk, still, strip } from './strip.js';
 
 const GOLD = '255,196,104', RED = '235,84,46';
 /* what lies in each camp: [prop, its middle from the picture's, its feet under the ground line, whether the low picture keeps it] */
+/** @type {readonly [string, number, number, boolean?][]} */
 const LIES = Object.freeze([['vigilwood', -176, 52], ['bedrolls', -172, 62], ['shrine', -125, 44, true], ['kegs', 156, 36, true], ['harrycart', 200, 56], ['orepile', 239, 66]]);
 const PINES = Object.freeze([[0.03, 12], [0.17, 4], [0.3, -4], [0.44, 2], [0.55, -2], [0.68, 6], [0.81, 0], [0.94, 10]]);
 /* a banner's cloth: its middle, its light folds, its dark ones */

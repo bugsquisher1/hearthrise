@@ -61,7 +61,7 @@ function build(root, sc) {
     + '<div class="stg-well"><ul class="hw-pockets" role="listbox" aria-label="' + esc(t('bag.store_in_storage')) + '"></ul><p class="stg-none"></p></div>'
     + '<div class="stg-next"></div><i class="stg-floor" aria-hidden="true"></i></div>'
     + '<div class="stg-over"></div>'
-    + '<div class="stg-foot"><div class="stg-qty" role="group" aria-label="' + esc(t('chests.quantity')) + '"><span title="' + esc(['key_stack', 'key_some', 'key_options'].map((k) => t('chests.' + k)).join('\n')) + '">' + esc(t('chests.quantity')) + '</span>'
+    + '<div class="stg-foot"><div class="stg-qty" role="group" aria-label="' + esc(t('chests.quantity')) + '"><span title="' + esc([t('chests.key_stack'), t('chests.key_some'), t('chests.key_options')].join('\n')) + '">' + esc(t('chests.quantity')) + '</span>'
     + [['one', t('chests.one')], ['all', t('chests.stack')]].map(([id, l]) => IK.btn(l, { act: 'qty', attrs: { 'data-qty': id, 'aria-pressed': 'false' } })).join('') + '</div>'
     + IK.btn('', { act: 'next', cls: 'stg-grow' }) + '</div>'
     + '<p class="stg-say" role="status" aria-live="polite"></p>';

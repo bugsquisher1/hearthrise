@@ -44,6 +44,9 @@ export const BENCH_TEXT = Object.freeze({
   running: 'Working',
   time_left: 'Time Remaining',
   made_so_far: 'Made So Far',
+  made: 'Made',
+  sent_to: 'Sent To',
+  to_storage: 'Storage',
   made_of: '{made} of {amount} {item}',
   /* THE WORK DAY in the foot: a length, never a clock time (the owner, 2026-12-22) */
   day_none: 'None today',

@@ -94,7 +94,7 @@ export const PANES = {
   minutes: '{m} minutos',
   include_steps_expected_result_actual: 'Diga o que você fez, o que esperava e o que aconteceu.',
   what_went_wrong: 'Descrição',
-  i_clicked_leave_hunt_and_the_screen: 'Cliquei em Sair da caçada e a tela travou por alguns segundos...',
+  i_clicked_leave_hunt_and_the_screen: 'Cliquei em Sair da Caçada e a tela travou por alguns segundos...',
   include_a_picture_of_the_game_view: 'Incluir Captura de Tela',
   sent_with_it_version_character_hunt: 'Também enviados: versão, herói, caçada, erros e tamanho da tela.',
   send_report: 'Enviar Relatório',

@@ -316,6 +316,7 @@ const FIXED = `.hs-win[data-hs-win="configure-action"] { height: 680px; }
 `;
 const MUTANTS = [
   ['IY-6 the menu keeps the old steel frame', 'src/styles/iron.css', ':root[data-ui="iron"] :is(.hw-menu, .hs-launch-menu) { padding', ':root[data-ui="iron"] .hs-launch-menu { padding'],
+  ['IY-6 Deposit and Sell read twice', 'src/shell/windows/inventory/iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],
   ['IY-6 the question widens the menu', 'src/styles/iron.css', '.hw-menu-say { contain: inline-size;', '.hw-menu-say { contain: none; padding-right: 200px !important;'],
   ['IY-6 a player\'s menu keeps today\'s sentence case', 'src/shell/context-menu.js', 'if (iron) for (const e of list)', 'if (false) for (const e of list)'],
   ['IY-6 a sale keeps today\'s words', 'src/shell/windows/inventory/actions.js', 'ironOn() ? t(', 'false ? t('],

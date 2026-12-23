@@ -22,7 +22,7 @@ import { IK } from '../../render/iron-kit.js';
 import { attr, cls, markup, text, style, prop } from '../../render/paint.js';
 import { dayLeft, gold, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { itemName } from '../widgets/bits.js';
+import { itemName, monsterName } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { wherePlaces } from '../item-lore.js';
@@ -35,10 +35,13 @@ import { worksScratch, worksView, actWorks } from './house-works-body.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
 import { roomBoxes, drawHome, roomPicture, cottageCanvas } from './town-iron/house-scene.js';
 import { pxCss } from './town-iron/strip.js';
+import { trophiesOf, wallHtml, paintWall } from './town-iron/trophies.js';
+import { headsIn, trophyPicture, trophyMark } from './town-iron/trophy-art.js';
 
-const ROOMS = Object.freeze(['deed', 'store', 'dummy', 'cellar', 'garden', 'works']);
+/* the last has a door only once it holds something (./town-iron/trophies.js) */
+const ROOMS = Object.freeze(['deed', 'store', 'dummy', 'cellar', 'garden', 'works', 'trophies']);
 /* the property each room opens with; the Garden's and the Cellar's are the server's own (`opens`) */
-const OPENS = Object.freeze({ deed: 0, store: 0, dummy: 1, cellar: 2, garden: 1, works: 1 });
+const OPENS = Object.freeze({ deed: 0, store: 0, dummy: 1, cellar: 2, garden: 1, works: 1, trophies: 0 });
 const TOP = PROPERTY_TIERS.length - 1;
 const WORK_NAMES = Object.freeze(HALL_WORKS.rows.map((r) => r.name));
 
@@ -53,10 +56,10 @@ const lasts = (level) => Math.round(perk('cellar', level, 'buffDuration') * 100)
 const change = (a, b) => t('estate.from_to', { from: a, to: b });
 
 /** What the window reads for one paint, the server's. */
-function readHouse(cs) {
+function readHouse(cs, /** @type {{ id: string, kills: number }[]} */ trophies = []) {
   const home = homeOf(cs), chests = chestsOf(cs), tr = trainingOf(cs), w = hallWorksOf(cs), room = (id) => home.rooms.find((r) => r.room === id) || null;
   const cellar = room('cellar'), garden = room('garden');
-  return { cs, home, chests, tr, dummy: tr && tr.dummy, w, cellar, garden, purse: goldOf(cs), bag: bagOf(cs), bank: bankOf(cs),
+  return { cs, trophies, top: trophies.length ? trophies[0].id : null, headed: false, home, chests, tr, dummy: tr && tr.dummy, w, cellar, garden, purse: goldOf(cs), bag: bagOf(cs), bank: bankOf(cs),
     need: { ...OPENS, ...(cellar ? { cellar: cellar.opens } : {}), ...(garden ? { garden: garden.opens } : {}) } };
 }
 const shut = (st, k) => st.home.tier < st.need[k];
@@ -95,7 +98,7 @@ function patchHome(host, ctx, st, view) {
   if (!w || !h) return;
   const cs = st.cs, run = st.tr && st.tr.run && st.tr.run.where === 'house' ? st.tr.run : null, state = cs.read('state'), idle = !!state && (!state.active_kind || state.active_kind === 'idle');
   const o = { tier, preview, chests: builtChests(st).length, skills: st.dummy ? st.dummy.owned.length : 0, cellar: st.cellar ? st.cellar.level : 0, garden: st.garden ? st.garden.level : 0,
-    works: st.w && !preview ? st.w.owned : 0, open: { garden: !shut(st, 'garden'), works: !shut(st, 'works') } };
+    trophy: st.headed ? st.top : null, works: st.w && !preview ? st.w.owned : 0, open: { garden: !shut(st, 'garden'), works: !shut(st, 'works') } };
   attr(host, 'data-room', view.room);
   cls(host, 'is-preview', preview);
   text(host.querySelector('.ti-sign small'), t(preview ? 'estate.preview' : 'estate.property_now'));
@@ -212,6 +215,7 @@ function panelOf(ctx, st, view, sc, ds, ws) {
   if (view.room === 'store') return storePanel(ctx, st, sc);
   if (view.room === 'dummy') return dummyPanel(st, ds);
   if (view.room === 'works') return worksPanel(st, ws);
+  if (view.room === 'trophies') return { pan: wallHtml(st.trophies), foot: '' };
   if (view.room === 'garden') return rungPanel(ctx, st, sc, 'garden', [t('estate.farm_plots'), whole(PROPERTY_TIERS[st.home.tier].plots + (st.garden ? beds(st.garden.level) : 0))],
     { one: (n) => t('estate.plots_more', { count: beds(n) - beds(n - 1) }), row: (a, b) => [t('estate.farm_plots'), change(PROPERTY_TIERS[st.home.tier].plots + beds(a), PROPERTY_TIERS[st.home.tier].plots + beds(b))] });
   if (view.room === 'cellar') return rungPanel(ctx, st, sc, 'cellar', [t('estate.food_lasts'), t('estate.plus_pct', { pct: st.cellar ? lasts(st.cellar.level) : 0 })],
@@ -223,11 +227,11 @@ const DOORS = () => '<div class="ti-doors" role="group" aria-label="' + esc(t('h
 const HEAD = '<div class="ti-head"><i class="ti-pic"></i><span><small></small><b></b><small></small></span><div class="ti-step" hidden></div></div>';
 
 /* a picture that is a cell of the shipped homes' strip, or the Cottage drawn as it stands in the scene */
-function patchPicture(ctx, node, key, w, h, tier) {
+function patchPicture(ctx, node, key, w, h, tier, top) {
   const strip = key === 'deed' && tier > 0;
   cls(node, 'is-home', strip);
   style(node, '--hw-tier', strip ? String(tier) : null);
-  paintScene(ctx.doc, node, 'house', key + (key === 'deed' ? tier : ''), (box) => box.replaceChildren(...(strip ? [] : [key === 'deed' ? cottageCanvas() : roomPicture(key, w, h)])));
+  paintScene(ctx.doc, node, 'house', key + (key === 'deed' ? tier : key === 'trophies' ? top : ''), (box) => box.replaceChildren(...(strip ? [] : [key === 'deed' ? cottageCanvas() : key === 'trophies' ? h > 22 ? trophyPicture(top, h - 1, h) : trophyMark(top, h) : roomPicture(key, w, h)])));
 }
 
 function patchHead(root, ctx, st, view) {
@@ -235,10 +239,12 @@ function patchHead(root, ctx, st, view) {
   for (const d of root.querySelectorAll('.ti-door')) {
     const id = d.getAttribute('data-id');
     attr(d, 'aria-pressed', String(id === k)); cls(d, 'is-shut', shut(st, id));
-    patchPicture(ctx, d.querySelector('i'), id, 27, 22, st.home.tier);
+    if (id === 'trophies') prop(d, 'hidden', !st.trophies.length);
+    if (id !== 'trophies' || st.headed) patchPicture(ctx, d.querySelector('i'), id, 27, 22, st.home.tier, st.top);
   }
+  cls(root.querySelector('.ti-doors'), 'is-more', st.trophies.length > 0);
   cls(top, 'is-deed', k === 'deed');
-  patchPicture(ctx, top.querySelector('.ti-pic'), k, 48, 46, seen);
+  patchPicture(ctx, top.querySelector('.ti-pic'), k, 48, 46, seen, st.top);
   text(a, k === 'deed' ? t(seen === st.home.tier ? 'estate.property_now' : 'estate.preview') : ''); prop(a, 'hidden', k !== 'deed');
   text(top.querySelector('b'), k === 'deed' ? tierName(seen) : roomName(k));
   text(b, k === 'deed' ? t('estate.property_n', { n: seen + 1, total: TOP + 1 }) : t('estate.about_' + k));
@@ -250,16 +256,19 @@ function patchHead(root, ctx, st, view) {
 /** Draw the House into its root. `sc` is ./house.js's scratch: the question asked, whether a press is out, its answer. */
 export function patchIron(root, ctx, sc, repaint) {
   if (!root.querySelector('.ti-scene')) { buildFrame(root, repaint); root.querySelector('.ti-counter').insertAdjacentHTML('afterbegin', DOORS() + HEAD); }
-  const st = readHouse(ctx.character), view = viewOf(sc), ds = dummyScratch(st.cs), ws = worksScratch(st.cs), want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('house') : null;
+  const st = readHouse(ctx.character, trophiesOf(ctx, repaint)), view = viewOf(sc), ds = dummyScratch(st.cs), ws = worksScratch(st.cs), want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('house') : null;
   if (ROOMS.includes(want)) { view.room = want; view.see = null; }
+  if (view.room === 'trophies' && !st.top) view.room = 'deed';
+  st.headed = !!st.top && headsIn(ctx.doc, (view.room === 'trophies' ? st.trophies : st.trophies.slice(0, 1)).map((o) => o.id), repaint);
   cls(root, 'is-pending', sc.pending || ds.pending || ws.pending);
   keepingFocus(root, () => {
     patchHome(root.querySelector('.ti-scene'), ctx, st, view);
     patchHead(root, ctx, st, view);
     const pan = root.querySelector('.ti-pan'), side = panelOf(ctx, st, view, sc, ds, ws), ask = askOf(st, sc, ds, ws), where = view.room + view.see;
     markup(pan, side.pan);
+    if (view.room === 'trophies' && st.headed) paintWall(pan, JSON.stringify(st.trophies));
     if (pan.getAttribute('data-at') !== where) { attr(pan, 'data-at', where); pan.scrollTop = 0; }
-    markup(root.querySelector('.ti-foot'), ask + saidHtml(sc.msg || ds.msg || ws.msg) + purseHtml(st.purse) + (ask ? '' : side.foot));
+    markup(root.querySelector('.ti-foot'), ask + saidHtml(sc.msg || ds.msg || ws.msg) + (view.room === 'trophies' ? '' : purseHtml(st.purse)) + (ask ? '' : side.foot));
   });
 }
 
@@ -269,9 +278,11 @@ function tipOf(st, action, el) {
     const id = el.getAttribute('data-mat'), h = heldOf(st, id), from = wherePlaces(id).map((p) => p.words);
     return tip({ name: itemName(id), sub: t('estate.material') }, [[t('estate.in_inventory'), whole(h.bag)], [t('estate.in_storage'), whole(h.storage)], [t('estate.required'), whole(Number(el.getAttribute('data-n')))]].concat(from.map((w) => [t('estate.source'), w])));
   }
+  if (action === 'trophy') { const o = st.trophies.find((x) => x.id === el.getAttribute('data-id')); return o ? tip({ name: monsterName(o.id), sub: '' }, [[t('estate.kills'), whole(o.kills)]]) : ''; }
   if (action === 'ruletip') return tip({ name: t('estate.auto_build'), sub: roomName('works') }, [], esc(t('estate.auto_build_does')));
   const k = el.getAttribute('data-id');
   if (k === 'deed') return tip({ name: roomName(k), sub: '' }, [[t('estate.property_now'), tierName(st.home.tier)]]);
+  if (k === 'trophies') return tip({ name: roomName(k), sub: t('estate.about_' + k) }, []);
   return tip({ name: roomName(k), sub: t('estate.about_' + k) }, shut(st, k) ? [[t('estate.requires'), t('estate.lot_deed', { home: tierName(st.need[k]) })]] : [[t('estate.status'), t('estate.unlocked')]]);
 }
 
@@ -279,12 +290,12 @@ function tipOf(st, action, el) {
 export function actIron(ctx, sc, action, ev, el, repaint) {
   const cs = ctx.character, view = viewOf(sc);
   if (ev.type === 'mouseover') {
-    if (homeOf(cs) && (action === 'mat' || action === 'ruletip' || el.classList.contains('ti-door'))) showHtml(ctx.doc, el, action + (el.getAttribute('data-mat') || el.getAttribute('data-id') || ''), () => tipOf(readHouse(cs), action, el));
+    if (homeOf(cs) && (['mat', 'ruletip', 'trophy'].includes(action) || el.classList.contains('ti-door'))) showHtml(ctx.doc, el, action + (el.getAttribute('data-mat') || el.getAttribute('data-id') || ''), () => tipOf(readHouse(cs, trophiesOf(ctx, repaint)), action, el));
     return true;
   }
   if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return true; }
   if (ev.type !== 'click' || !homeOf(cs)) return true;
-  if (action === 'mat' || action === 'ruletip') return true;
+  if (action === 'mat' || action === 'ruletip' || action === 'trophy') return true;
   if (action === 'storage') { ctx.wm.goTo('storage', {}); return true; }
   const ds = dummyScratch(cs), ws = worksScratch(cs);
   if (action === 'room' || action === 'see') {

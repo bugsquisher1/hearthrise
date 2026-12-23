@@ -22,7 +22,7 @@ export function clampAmount(v, max) {
 
 /**
  * The picker's markup.
- * @param {{title:string, verb:string, max:number, value?:number, act:string}} o
+ * @param {{title:string, verb:string, max:number, value?:number, act:string, iron?:boolean}} o
  *   `act` is the [data-hs-act] of the confirm button (the owner's action); `iron` the new interface's, a plate under the count.
  */
 export function amountHtml(o) {

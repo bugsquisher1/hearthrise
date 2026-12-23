@@ -14,7 +14,7 @@ export const ROSTER = {
   row_stash: 'Wartość torby',
   row_price: 'Cena',
   row_next: 'Kolejne zmiany imienia',
-  row_needed: 'Brakujące Złoto',
+  row_needed: 'Brakujące złoto',
   row_cost: 'Koszt',
   row_available: 'Dostępne',
   after_hunt: 'Po polowaniu',

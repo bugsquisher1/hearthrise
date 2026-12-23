@@ -13,6 +13,7 @@
 //   piecesFoundIn(cs, sid, since)  the pieces this hero found in hunt session `sid` since then (the return card's line)
 //   unopenedOf(cs)            the account's unopened Rares, oldest first. The server says only { id, rarity, foundBy, session, atMs } of one
 //                             (1511-rare-sealed.sql), so it is never among `pieces`: nothing that weighs, wears or sells a piece can meet it
+//   findsIn(cs, sids)         how many pieces of each rarity the hunt sessions `sids` found, opened or not ({ very_rare: 1 }), or null for none
 //   foundNowOf(cs)            the pieces the answer this record came from says just landed for this hero (hunt_settle.found), as the
 //                             section holds them; [] for any other answer
 // A PIECE is { id, base, slot, rarity, traits: [{ id, rank }], signature, il, ground, depth, foundBy, session, atMs, worn: { slot,
@@ -64,10 +65,12 @@ function sealedOf(r) {
     session: typeof r.session === 'string' ? r.session : null, atMs: whole(r.at_ms) ? r.at_ms : null });
 }
 
+/* the account's newest list any open hero was told (item-sections.js accountSection): a wear or a sale on another hero moves it here */
+const sectionOf = (cs) => (cs && typeof cs.read === 'function' ? accountSection(cs, 'pieces') : undefined);
+
 /** The section, or null (no section yet, or the switch is off). */
 export function piecesOf(cs) {
-  /* the account's newest list any open hero was told (item-sections.js accountSection): a wear or a sale on another hero moves it here */
-  const raw = cs && typeof cs.read === 'function' ? accountSection(cs, 'pieces') : undefined;
+  const raw = sectionOf(cs);
   if (!isObj(raw) || !Array.isArray(raw.pieces)) return null;
   return { pieces: raw.pieces.filter((r) => !isShut(r)).map(pieceOf).filter(Boolean), sealed: raw.pieces.filter(isShut).map(sealedOf).filter(Boolean), sellLeft: whole(raw.sell_left) ? raw.sell_left : 0, giveLeft: whole(raw.give_left) ? raw.give_left : 0,
     /* Auto Open: the account's choice, null while it never chose, undefined from a server that does not know it yet */
@@ -121,6 +124,21 @@ export function piecesFoundIn(cs, sid, since) {
   const sec = piecesOf(cs);
   if (!sec || !cs || typeof sid !== 'string') return [];
   return sec.pieces.filter((p) => p.session === sid && p.foundBy === cs.slot && (since === undefined || p.atMs > since));
+}
+
+/* each list's counts, by the sessions asked for: the scene and the loot feed read them every frame */
+const COUNTED = new WeakMap();
+/** How many pieces of each rarity the hunt sessions `sids` found, opened or not, or null for none. The same object while the list is the same. */
+export function findsIn(cs, sids) {
+  const raw = sectionOf(cs);
+  if (!isObj(raw) || !Array.isArray(raw.pieces) || !sids.length) return null;
+  const key = sids.join(), had = COUNTED.get(raw.pieces) || new Map();
+  if (had.has(key)) return had.get(key);
+  const n = {};
+  for (const r of raw.pieces) if (isObj(r) && RARITIES.has(r.rarity) && sids.includes(r.session)) n[r.rarity] = (n[r.rarity] || 0) + 1;
+  const out = Object.keys(n).length ? Object.freeze(n) : null;
+  COUNTED.set(raw.pieces, had.set(key, out));
+  return out;
 }
 
 /** The pieces the answer this record came from says just landed for this hero (`hunt_settle.found`), as the section holds them. */

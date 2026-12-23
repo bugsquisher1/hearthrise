@@ -75,7 +75,7 @@ export const MARKET = {
   bag_full_send_it_to_storage: 'Twoja torba jest pełna. Wyślij to do Magazynu.',
   items: 'Przedmioty',
   the_picked_item: 'Wybrany przedmiot',
-  for_sale: 'Na Sprzedaż',
+  for_sale: 'Na sprzedaż',
   the_last_30_days: 'Ostatnie 30 dni',
   last_sales: 'Ostatnie sprzedaże',
   how_many: 'Ilość',

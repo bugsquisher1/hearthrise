@@ -4,7 +4,7 @@ export const SATCHEL = {
   loot_plan: 'Zasada łupu',
   locking: 'Blokowanie…',
   unlocking: 'Odblokowywanie…',
-  search_items: 'Szukaj przedmiotów',
+  search_items: 'Szukaj',
   no_matches: 'Brak wyników',
   bag_empty: 'Torba jest pusta',
   ammo: 'Amunicja',

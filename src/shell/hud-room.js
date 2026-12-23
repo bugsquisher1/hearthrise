@@ -22,6 +22,7 @@
 // DOM reads and style writes only. Each writes only what changed, and reads no height of its own to set its room,
 // so the size change a write causes settles in the next pass (shell.js's observer).
 // ════════════════════════════════════════════════════════════════════════
+import { standTip } from './iron-tip.js';
 import { uiIron } from '../render/ui-skin.js';
 import { DOCK_CAP_MIN_PX, alertSpot, coachNeeds, liftOverBars, panelRoom, placeWidget, slideClear, stackRoom } from './hud.js';
 
@@ -87,14 +88,20 @@ export const fullFeed = (q) => { const height = Math.max(q.height, FEED_FULL_PX)
  * there the hero stands in the middle of the World and Chat steps aside, so opening it moves no inset (hunt-screen HS-26).
  * THE MEDALLION IS A KEEP TOO (owner 2026-12-22: a new hero stood under it at the Hearth): under ?ui=iron it and the name over it rise
  * out of the action bar's middle (`hud`: the World's HUD), so the hero is held above them. The camera still centres on the bar's edge.
+ * IN A HUNT the viewed hero stands well above them and a party member behind it does not (hunting review H72): their box goes along as
+ * `medal`, which lifts the party over them where the hero's own place allows (camera.js partyLift).
  */
 export function homeKeep(inset, layer, on, hud = null) {
-  let left = 0, bottom = 0;
-  if (on && hud) {
-    const foot = hud.getBoundingClientRect().bottom;
-    for (const el of hud.querySelectorAll('.hi-medal, .hi-medal > .hi-name')) { const r = el.getBoundingClientRect(); if (r.height > 0) bottom = Math.max(bottom, Math.round(foot - r.top)); }
+  let left = 0, bottom = 0, from = Infinity, to = 0;
+  if (hud) {
+    const box = hud.getBoundingClientRect();
+    for (const el of hud.querySelectorAll('.hi-medal, .hi-medal > .hi-name')) {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0) { bottom = Math.max(bottom, Math.round(box.bottom - r.top)); from = Math.min(from, Math.round(r.left - box.left)); to = Math.max(to, Math.round(r.right - box.left)); }
+    }
   }
-  if (on) for (const w of layer.querySelectorAll('.hs-win.is-home:not(.is-leaving)')) if (w.offsetWidth > 0 && w.offsetHeight > 0) left = Math.max(left, w.offsetLeft + w.offsetWidth);
+  if (!on) return bottom > inset.bottom ? Object.assign(inset, { medal: { left: from, right: to, top: 0, bottom } }) : inset;
+  for (const w of layer.querySelectorAll('.hs-win.is-home:not(.is-leaving)')) if (w.offsetWidth > 0 && w.offsetHeight > 0) left = Math.max(left, w.offsetLeft + w.offsetWidth);
   return left > 0 || bottom > inset.bottom ? Object.assign(inset, { keep: { left: Math.round(left), right: 0, top: 0, bottom } }) : inset;
 }
 /**
@@ -298,8 +305,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       right = tip ? tip.right : right;
       const bars = worldEls().filter(isBar).concat(iron ? Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')) : []).map((e) => e.getBoundingClientRect()).filter((q) => q.height > 0 && q.left < right && q.right > right - w);
       const floor = (bars.length ? Math.min(...bars.map((q) => q.top)) : wb.bottom) - gap;
-      if (floor - top >= Math.min(COACH_MIN_ROOM, h)) at = { r: Math.round(hb.right - right), y: Math.round(top - hb.top), h: Math.floor(floor - top), tip: tip ? tip.at : null };
-      waits = iron && !at && wins.some((q) => way.includes(q));
+      if (floor - top >= (iron ? h : Math.min(COACH_MIN_ROOM, h))) at = { r: Math.round(hb.right - right), y: Math.round(top - hb.top), h: Math.floor(floor - top), tip: tip ? tip.at : null };
+      waits = iron && !at;
     }
     widget.classList.toggle('is-coach-waiting', waits);
     const now = at ? [at.r + 'px', at.y + 'px', at.h + 'px', at.tip === null ? '' : at.tip + 'px'].join() : ',,,';
@@ -337,8 +344,13 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     dockTownCoach();
     const host = coachHost();
     if (!host) return;
+    const tip = ironTip();
+    if (tip && host.offsetWidth) { dockTip(host, tip); return; }
+    shortFeed(false);
+    host.classList.remove('is-coach-waiting');
+    host.style.removeProperty('--coach-cw');
     const card = host.querySelector(':scope > .hs-pointer');
-    let at = null, tight = false, strip = Infinity, narrow = null, wide = null;
+    let at = null, tight = false, strip = Infinity;
     if (card && !isPhone() && host.offsetWidth) {
       const rel = relTo(worldHud), hb = rel(host);
       const inCol = (e) => !hud.isMoved(idOf(e)) && hud.layoutOf(idOf(e)).anchor === 'tl';
@@ -356,15 +368,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       for (const [k, v] of [['--coach-w', Math.floor(r - l) + 'px'], ['--coach-l', Math.ceil(l - hb.left) + 'px']]) if (host.style.getPropertyValue(k) !== v) host.style.setProperty(k, v);
       strip = r - l;
       /* the card's own width (the block offer stands wider than a tip, shell.css .is-offer) */
-      let cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE)
-        : (host.style.getPropertyValue('--coach-cw') ? COACH_WIDE : card.offsetWidth) || COACH_WIDE;   // never the strip's own width, which is the bar's, nor the width it was narrowed to
-      const iron = uiIron(worldHud.ownerDocument) && !card.classList.contains('is-offer'), home = barsAtHome();
-      wide = iron ? coachColumn(left, cw, col, home, gap) : null;
-      cw = wide ?? cw;
-      let bars = home.filter((q) => q.left < left + cw && q.left + q.width > left);
-      /* under ?ui=iron a bar that only clips the card's right edge narrows the card, which keeps its column (coachBeside) */
-      narrow = iron ? coachBeside(left, cw, bars, gap) : null;
-      if (narrow !== null) { cw = narrow; bars = []; }
+      const cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE) : card.offsetWidth || COACH_WIDE;   // never the strip's own width, which is the bar's
+      const bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
          lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card is a strip under the hunt bar (is-coach-tight, shell.css). */
       const plates = PLATES.map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]:not(.is-under-dock)')).filter((e) => e && e.offsetWidth && e.offsetHeight);
@@ -377,13 +382,41 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const was = [host.style.getPropertyValue('--coach-x'), host.style.getPropertyValue('--coach-y'), host.style.getPropertyValue('--coach-h')].join();
     if (!at) { if (was !== ',,') for (const k of ['--coach-x', '--coach-y', '--coach-h']) host.style.removeProperty(k); }
     else if (was !== [at.x + 'px', at.y + 'px', at.h + 'px'].join()) { host.style.setProperty('--coach-x', at.x + 'px'); host.style.setProperty('--coach-y', at.y + 'px'); host.style.setProperty('--coach-h', at.h + 'px'); }
-    const cwWas = host.style.getPropertyValue('--coach-cw'), cwNow = at && (narrow ?? wide) !== null ? (narrow ?? wide) + 'px' : '';
-    if (cwWas !== cwNow) { if (cwNow) host.style.setProperty('--coach-cw', cwNow); else host.style.removeProperty('--coach-cw'); }
     host.classList.toggle('is-coach-docked', !!at);
     host.classList.toggle('is-coach-tight', tight);
     host.classList.toggle('is-coach-narrow', tight && strip < STRIP_LINE_PX);
     host.classList.toggle('is-coach-out', tight && strip < STRIP_MIN_PX);   // a window holds its row: it waits, as a plate under the dock does
   }
+
+  /* ?ui=iron: a tip (not the block rule's offer, a decision) stands whole in the Party's column, else in the Analyzer's, else it waits (iron-tip.js).
+     In its way: every panel, window and plate as it stands, the dock with the zoom over it, and what just happened to the hero (the alerts). */
+  const ironTip = () => { const host = isPhone() || !uiIron(worldHud.ownerDocument) ? null : coachHost(); return host && host.querySelector(':scope > .hs-pointer:not(.is-offer)'); };
+  let tipWas = null;   // where the tip was read: { key, far: in the Analyzer's column, short: the loot list gave it room }
+  function dockTip(host, card) {
+    const rel = relTo(worldHud), from = rel(host), home = barsAtHome(), seen = (root, of) => Array.from(root.querySelectorAll(of)).filter((e) => e.offsetWidth && e.offsetHeight);
+    const shown = worldEls().filter((e) => e !== host && e.offsetWidth && !isBar(e) && !e.classList.contains('is-under-dock'));
+    const inCol = (at) => shown.filter((e) => !hud.isMoved(idOf(e)) && hud.layoutOf(idOf(e)).anchor === at).map(rel);
+    const party = inCol('tl'), stats = inCol('tr'), left = party.length ? Math.min(...party.map((q) => q.left)) : gap;
+    const wide = coachColumn(left, COACH_WIDE, party, home, gap) ?? COACH_WIDE, narrow = coachBeside(left, wide, home.filter((q) => q.left < left + wide && q.left + q.width > left), gap);
+    const w = Math.max(COACH_WIDE, ...stats.map((q) => q.width)), right = stats.length ? Math.max(...stats.map((q) => q.left + q.width)) : worldHud.clientWidth - gap;
+    const things = shown.concat(seen(layer, '.hs-win:not(.is-leaving)'), seen(worldHud, [BAR_PANELS, BAR_FOLD, '.hi-supwin.is-open'].join()), seen(worldHud.ownerDocument, '.hi-dock, #panel-world .world-zoom:not([hidden])'));
+    const near = { left, width: narrow ?? wide }, far = { left: right - w, width: w, far: true };
+    const stand = (cols, short) => {
+      shortFeed(short);
+      const plates = seen(screenHud, PLATES.map((id) => '[data-hs-widget="' + id + '"]:not(.is-under-dock)').concat('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) .hw-alert-list').join());
+      /* a plate stands on its foot: one that just lost lines is placed again after this pass, its foot where it was */
+      const boxOf = (e) => { const q = rel(e); return hud.row(idOf(e)) && !hud.isMoved(idOf(e)) ? { ...q, top: placeWidget(hud.layoutOf(idOf(e)), { width: worldHud.clientWidth, height: worldHud.clientHeight }, q).top } : q; };
+      const at = standTip(host, card, from, cols, things.map(rel).concat(plates.map(boxOf), home, from), worldHud.clientHeight, gap);
+      if (at) tipWas = { key, far: !!at.far, short };
+      return !!at;
+    };
+    /* the same tip stays where it was read; a loot list as long as it gets leaves no tip a place at 1366, so it gives up its older lines for one */
+    const key = card.getAttribute('data-coach'), was = tipWas && tipWas.key === key ? tipWas : {};
+    if (was.short && stand([near], true)) return;
+    if (!stand(was.far ? [far, near] : [near, far], false) && !stand([near], true)) shortFeed(false);
+  }
+  /* ?ui=iron: the loot list shows its newest lines only while a tip stands on its room (iron-hud.css .is-short) */
+  function shortFeed(on) { const plate = screenHud.querySelector('[data-hs-widget="chat-peek"]'); if (plate) plate.classList.toggle('is-short', on); }
 
   /* An alert in the docked card's column needs the room the card stands in: the card is that strip while the alert is up (what happened
      to the hero outranks a tip) and opens again when it goes. Judged after dockCoach in the same pass, which left the card open to be measured. */
@@ -404,7 +437,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const rel = relTo(screenHud), hudBox = rel(worldHud);
     const bars = worldEls().filter(isBar).map(rel);
     const floor = (bars.length ? Math.min(...bars.map((q) => q.top)) : hudBox.top + hudBox.height) - gap;
-    const over = Array.from(worldHud.querySelectorAll('[data-hs-widget="hunt-topbar"], [data-hs-widget="hunt-topbar"] > .hs-pointer:not(.is-min)')).map(rel);
+    const tip = ironTip(), over = Array.from(worldHud.querySelectorAll('[data-hs-widget="hunt-topbar"], [data-hs-widget="hunt-topbar"] > .hs-pointer:not(.is-min)')).filter((e) => e !== tip).map(rel);
     const ceil = Math.max(hudBox.top, ...over.map((q) => q.top + q.height)) + gap;
     return { floor, ceil: Math.min(ceil, floor - ALERTS_MIN_ROOM) };
   }
@@ -437,12 +470,13 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       if (left !== null) { plate.style.left = left + 'px'; way.push(Object.assign(plate.querySelector('.hi-feed:not(.is-town)') ? fullFeed(q) : q, { left })); }
     }
     const lines = alerts ? Array.from(alerts.querySelectorAll('.hw-alerts:not(.is-empty) .hw-alert')) : [];
-    if (alerts) coachYields(alerts);
+    const tip = ironTip();   // it makes way for an alert, never the other way (dockTip, below)
+    if (alerts && !tip) coachYields(alerts);
     let at = null, cut = null, room = null, narrow = false;
     if (lines.length) {
       const { floor, ceil } = alertBand(), q = rel(alerts), list = lines[0].parentElement, pad = q.height - list.offsetHeight;
       const rows = lines.map((l) => pad + l.offsetTop - lines[0].offsetTop + l.offsetHeight);
-      for (const e of [...worldHud.querySelectorAll('.hs-pointer'), ...screenHud.querySelectorAll('.hs-pointer')]) if (e.offsetWidth) way.push(rel(e));   // a coach card, folded too
+      for (const e of [...worldHud.querySelectorAll('.hs-pointer'), ...screenHud.querySelectorAll('.hs-pointer')]) if (e.offsetWidth && e !== tip && !e.closest('.is-coach-waiting')) way.push(rel(e));   // a coach card, folded too
       at = alertSpot({ rows, widths: [ALERT_WIDE, ALERT_NARROW], home: q.left, ceil, floor, way, hero: [heroAt, heroDrawn].map(spotOf).filter(Boolean), boxWidth: width, gap });
       narrow = at ? at.width === ALERT_NARROW : alerts.style.getPropertyValue('--hs-alert-w') !== '';   // hidden, it keeps its width: a place judged at one height is never taken at another
       if (at && at.rows < lines.length) cut = at.rows;
@@ -456,6 +490,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       alerts.classList.toggle('is-under-dock', lines.length > 0 && !at);
       if (at) { alerts.style.left = at.left + 'px'; alerts.style.top = at.top + 'px'; }
     }
+    if (tip && at) dockTip(coachHost(), tip);
   }
 
   /* The hero's spot round the point `of` answers, in the screen's px. */

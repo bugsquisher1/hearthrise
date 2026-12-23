@@ -799,6 +799,14 @@
 :root[data-ui="iron"] .hw-alert-x { position: absolute; top: 0; right: 0; }
 :root[data-ui="iron"] .hw-alert-text { padding: var(--m-ap) calc(12 * var(--m-ap)) var(--m-ap) 0; }
 
+/* A PLAIN CHECK BOX, wherever a window still holds the browser's own: the small windows' mark (iron-small.css .sm-mark), and its words beside it */
+:root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]) { appearance: none; flex: none; width: 14px; height: 14px; margin: 0; vertical-align: -2px; border-radius: 0; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-bronze-dd); cursor: pointer; }
+:root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]):checked { background: var(--k-ember-2); box-shadow: inset 0 0 0 2px var(--k-bronze), inset 0 0 0 4px var(--k-void); }
+:root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]):focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: 2px; }
+:root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]):disabled { opacity: .5; cursor: default; }
+/* Report a Problem: its foot lies on the window's own stone */
+:root[data-ui="iron"] .rp-foot { background: none; }
+
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */
@@ -821,6 +829,7 @@
   padding: calc(var(--m-ap)) calc(2 * var(--m-ap)); border: 0; background: none; text-align: left; cursor: pointer; color: var(--m-ink); }
 :root[data-ui="iron"] .mf-ix-row:hover { background: color-mix(in srgb, var(--m-earth-5) 18%, transparent); }
 :root[data-ui="iron"]:not(:lang(en)) .mf-ix-row { column-gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .mf-ix-row b { white-space: normal; line-height: 1.05; }
 :root[data-ui="iron"] .mf-ix-row.is-on { background: color-mix(in srgb, var(--m-earth-5) 32%, transparent); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-ink); }
 :root[data-ui="iron"] .mf-ix-row:focus-visible { outline: var(--m-ap) solid var(--m-ink); outline-offset: calc(-1 * var(--m-ap)); }
 :root[data-ui="iron"] .mf-ix-head { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
@@ -1052,7 +1061,16 @@
 :root[data-ui="iron"] .rr-trait-name[data-r="very_rare"] { color: var(--rar-epic); }
 :root[data-ui="iron"] :is(.rr-ink, .ir-find)[data-r="rare"] :is(.rr-kick, .rr-trait-name) { color: var(--m-ink-rare); }
 :root[data-ui="iron"] :is(.rr-ink, .ir-find)[data-r="very_rare"] :is(.rr-kick, .rr-trait-name) { color: var(--m-ink-epic); }
+:root[data-ui="iron"] .ir-seal[data-r="very_rare"] .ir-find-name { color: var(--m-ink-epic); }
+:root[data-ui="iron"] .ir-seal[data-r="signature"] .ir-find-name { color: var(--m-ink-red); }
 /* the square of unopened Rares on the return card (the Inventory's own is iron-inventory.css): the seal is drawn over the whole socket */
 :root[data-ui="iron"] .ir-seal .m-socket { position: relative; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; background: none; cursor: pointer; }
 :root[data-ui="iron"] .rr-square[hidden] { display: none; }
+/* A SEALED VERY RARE OR SIGNATURE, FOUND: its own wax seal on the plate, hero and ground over the name (widgets/alerts.js `is-big`) */
+:root[data-ui="iron"] .hw-alert.is-big { grid-template-columns: auto 1fr auto auto; gap: calc(1 * var(--m-ap)) calc(6 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) calc(7 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-find-seal { display: block; width: calc(40 * var(--m-ap)); height: calc(48 * var(--m-ap)); margin: calc(-5 * var(--m-ap)) 0 calc(-3 * var(--m-ap)); background: url('../../assets/ui/iron/report/seal-epic.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .hw-alert[data-std="signature"] .hw-find-seal { background-image: url('../../assets/ui/iron/report/seal-unique.png'); }
+:root[data-ui="iron"] .hw-alert.is-big .hw-find-lead { font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .05em; color: var(--k-label); }
+:root[data-ui="iron"] .hw-alert.is-big .hw-find-name { font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--std-ink); }
+:root[data-ui="iron"] .hw-alert.is-big .hw-find-traits:empty { display: none; }
 :root[data-ui="iron"] .rr-square .rr-seal { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }

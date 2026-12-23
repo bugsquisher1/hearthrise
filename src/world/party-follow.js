@@ -75,7 +75,7 @@ const onPixelOf = (T) => (v) => Math.round(v * T) / T;
  * `early` (the new interface): a hero the town has not named yet (its first word there is up to 20 s after sign-in, TOWN_PRESENCE.keepaliveMs) is
  * drawn from the account's open heroes until it is, so a party stands together from the first frame. `busy(o)`: at a job, it stands elsewhere.
  * @param {{map: object, f: object, character: object, early?: boolean, busy?: (o: object) => boolean, peers?: () => object[], sprites: object, now: number,
- *          look: (o: object) => {id: string, dye: any, glow: any}, hunting: (o: object) => boolean, nameOf: (o: object) => string}} o
+ *          look: (o: object) => {id: string, dye: any, glow: any}, hunting: (o: object) => boolean, nameOf: (o: object) => string, levelOf?: (o: object) => number|null}} o
  */
 export function followInto(follow, o) {
   const keys = partyFollowKeys(o.character);

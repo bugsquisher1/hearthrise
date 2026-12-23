@@ -256,7 +256,6 @@ export const SUMMARY_TEXT = Object.freeze({
   ir_level: 'Level {from} → {to}',
   /* the report's stage (src/shell/windows/report-stage.js, src/shell/rare-square.js): unopened Rares, the opened one, the heroes under it */
   rr_break: 'Break Seal',
-  rr_square: { one: 'Rare Seal', other: 'Rare Seal ×{n}' },
   rr_rule: 'Cannot be equipped, sold or listed until opened. Takes no inventory space.',
   rr_auto: 'Auto-Open Seals',
   rr_auto_tip: 'Opens each Rare Seal as it drops, and any still sealed.',

@@ -20,7 +20,7 @@ import { effectiveDropChance } from '../core/drops.js';
 import { depthRarePm, killsHeadHour } from '../core/drop-rate.js';
 import { dangerDial, wholePullPay } from '../core/hunt/danger.js';
 import { lootShareOf } from '../core/prize-fit.js';
-import { homesOn, killChance } from '../core/signature-roll.js';
+import { homesOn, killChance } from '../core/signature-chance.js';
 import { groundCells, rankDepthsOf } from '../render/source-names.js';
 import { stepAt } from './depth-math.js';
 

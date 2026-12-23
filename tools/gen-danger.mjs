@@ -90,7 +90,7 @@ export function rowsOf({ data, core, model, grounds, tuning, wage, boss, monster
        under that line, so a break-off there is a fall the server's report check accepts (a fall's margin under the stances' highest fall_pm) */
     if (st.lastPm !== undefined && !(st.breakOff === false && Number.isInteger(st.lastPm) && st.lastPm > 0 && st.lastPm < st.fallPm)) throw new Error('gen-danger: stance ' + id + ' last line ' + st.lastPm + ' is not a whole permille under its fall line ' + st.fallPm + ' on a stance that fights past it');
     /* what a stance pays and asks past its lines (core/hunt-rewards.js riskFinds, core/hunt/danger.js riskBlows): whole permille, never a discount and never double */
-    for (const k of ['findPm', 'blowPm']) if (st[k] !== undefined && !(Number.isInteger(st[k]) && st[k] >= 1000 && st[k] <= 2000)) throw new Error('gen-danger: stance ' + id + ' ' + k + ' ' + st[k] + ' is not 1000 to 2000');
+    for (const k of ['findPm', 'foeBlowPm']) if (st[k] !== undefined && !(Number.isInteger(st[k]) && st[k] >= 1000 && st[k] <= 2000)) throw new Error('gen-danger: stance ' + id + ' ' + k + ' ' + st[k] + ' is not 1000 to 2000');
     /* safest first: each stance holds on longer (a lower trigger) than the one before */
     if (rank > 0 && !(st.fallPm < RISKS[ids[rank - 1]].fallPm)) throw new Error('gen-danger: stance ' + id + ' is not bolder than ' + ids[rank - 1]);
   });

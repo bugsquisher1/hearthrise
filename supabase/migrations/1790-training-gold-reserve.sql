@@ -49,12 +49,18 @@ alter table public.hr_training_rules add column if not exists reserve_hours int 
 comment on column public.hr_training_rules.reserve_keep_pm is '1790-training-gold-reserve.sql: per mille of the purse a yard start with no reserve keeps, unless reserve_hours of its fee is more.';
 comment on column public.hr_training_rules.reserve_hours is '1790-training-gold-reserve.sql: hours of its fee a yard start with no reserve may always spend (the old longest session).';
 
+-- plpgsql in tools/gen-plan-cache.mjs's shape, never LANGUAGE sql: the training section calls it once a quote inside every settle's envelope, and
+-- PostgreSQL 17 re-plans a SET-clause SQL function at every call (tests/settle-budget.mjs SB-3).
 create or replace function public.hr_training_reserve_default(p_purse bigint, p_fee bigint)
-returns bigint language sql stable security definer set search_path = public, pg_catalog as $fn$
+returns bigint language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin
   -- GOLD-RESERVE (1790-training-gold-reserve.sql): the purse less the larger of what keep_pm leaves spendable and reserve_hours of the fee
-  select greatest(0, coalesce(p_purse, 0) - greatest(coalesce(p_purse, 0) * (1000 - r.reserve_keep_pm) / 1000,
-                                                     greatest(0, coalesce(p_fee, 0)) * r.reserve_hours))::bigint
-    from public.hr_training_rules r where r.id
+  return (select hr_q.v from (
+    select greatest(0, coalesce(p_purse, 0) - greatest(coalesce(p_purse, 0) * (1000 - r.reserve_keep_pm) / 1000,
+                                                       greatest(0, coalesce(p_fee, 0)) * r.reserve_hours))::bigint
+      from public.hr_training_rules r where r.id) as hr_q(v) limit 1);
+end
 $fn$;
 revoke execute on function public.hr_training_reserve_default(bigint, bigint) from public, anon, authenticated, service_role;
 
@@ -79,9 +85,18 @@ begin
     (2, 'public.hr_training_section(uuid,integer)', 'a92b8e66bd18fa2697263ebc25667a29', false,
       $a$'fee_h', public.hr_training_fee(q.lv), 'xp_h', q.xp_h,$a$,
       $b$'fee_h', public.hr_training_fee(q.lv), 'xp_h', q.xp_h,
-                     -- GOLD-RESERVE (1790-training-gold-reserve.sql): the reserve a start now would keep with no reserve named
-                     'reserve', public.hr_training_reserve_default(public.hr_purse_of(p_user), public.hr_training_fee(q.lv)),$b$),
-    (3, 'public.hr_training_section(uuid,integer)', null, true,
+                     -- GOLD-RESERVE (1790-training-gold-reserve.sql): the reserve a start now would keep with no reserve named, at the purse read once
+                     'reserve', public.hr_training_reserve_default(q.purse, public.hr_training_fee(q.lv)),$b$),
+    (3, 'public.hr_training_section(uuid,integer)', null, false,
+      $a$b.item, case when b.item then$a$,
+      $b$b.item, pp.purse, case when b.item then$b$),
+    (4, 'public.hr_training_section(uuid,integer)', null, false,
+      $a$cross join lateral (select public.hr_training_gear_budget(p_user, p_slot, g.skill) > 0 as item offset 0) b$a$,
+      $b$cross join lateral (select public.hr_training_gear_budget(p_user, p_slot, g.skill) > 0 as item offset 0) b
+            -- GOLD-RESERVE (1790-training-gold-reserve.sql): the account's purse (hr_purse_of's read, inline: a SQL function is re-planned at
+            -- every call on PostgreSQL 17, tests/settle-budget.mjs SB-3), read ONCE for every quote
+            cross join (select coalesce((select w.gold from public.account_wallet w where w.user_id = p_user), 0)::bigint as purse offset 0) pp$b$),
+    (5, 'public.hr_training_section(uuid,integer)', null, true,
       $a$    'quotes', v_quotes, 'run', v_run,$a$,
       $b$    -- GOLD-RESERVE (1790-training-gold-reserve.sql): the account's OTHER open yard sessions and their fees an hour now (one purse pays them all)
     'others', (select jsonb_build_object('n', count(*), 'fee_h', coalesce(sum(public.hr_training_fee(public.hr_skill_level(g.skill,
@@ -107,6 +122,7 @@ end $mig$;
 --   d1  the default: a rich purse keeps half, a poor one trains 12 hours (reserve 0 when they cost more than half), 0 dials = no default
 --   d2  the dials refuse -1 and past their ends
 --   s1  the start fills the reserve only when none is named and the ground bills; the section carries `reserve` and `others`
+--   p1  the default is plpgsql (planned once a backend, not at every call on PostgreSQL 17)
 --   g1  no client role runs the default
 do $$
 declare v text;
@@ -124,8 +140,10 @@ begin
   if position('if v_t.fee and v_reserve is null then' in v) = 0 or position('if v_t.fee and v_reserve is null then' in v) > position('    if v_has then' in v) then
     raise exception '1790 §4 s1: the start does not fill the reserve before it writes the limits'; end if;
   v := (select prosrc from pg_proc where oid = 'public.hr_training_section(uuid,integer)'::regprocedure);
-  if position('''reserve'', public.hr_training_reserve_default(' in v) = 0 or position('''others'', (select jsonb_build_object(''n''' in v) = 0 then
+  if position('''reserve'', public.hr_training_reserve_default(q.purse, ' in v) = 0 or position('as purse offset 0) pp' in v) = 0 or position('''others'', (select jsonb_build_object(''n''' in v) = 0 then
     raise exception '1790 §4 s1: the section does not carry the reserve and the others'; end if;
+  if (select l.lanname from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = 'public.hr_training_reserve_default(bigint,bigint)'::regprocedure) <> 'plpgsql' then
+    raise exception '1790 §4 p1: the default is not plpgsql (PostgreSQL 17 re-plans a SQL one at every call)'; end if;
   if has_function_privilege('anon', 'public.hr_training_reserve_default(bigint,bigint)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_training_reserve_default(bigint,bigint)', 'execute') then
     raise exception '1790 §4 g1: a client role runs the default'; end if;

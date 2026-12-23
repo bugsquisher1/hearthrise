@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js
+// mutant-anchors: src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -492,6 +492,22 @@ const ARMS = {
     if (paint('a', ['box', 'bones'], true) !== 'bones') out.push('a report opened again forgets the find the player picked');
     if (paint('b', ['box', 'bones']) !== 'box') out.push('the next hunt\'s report opens on ' + st.loot + ', picked on the last one\'s');
     if (paint('c', ['box', 'bones'], false, (r) => r.it === 'bones') !== 'bones') out.push('a new report leads with ' + st.loot + ', which no hero has any more');
+    /* one selection over the Seals and Loot Kept (owner 2026-12-23): the square pressed last, put away by a second press, and the next hunt's report starts over */
+    const F = await u('report-find.js'), one = { side: null, pick: 'hat', loot: 'helm', lootLed: 'helm' }, says = (press, want) => { press(); const got = F.sideOf(one, one.side === null) + ' ' + one.pick + ' ' + one.loot; if (got !== want) out.push('the presses leave ' + got + ', want ' + want); };
+    says(() => {}, 'seal hat helm');
+    says(() => F.pickFind(one, 'helm'), 'loot hat helm');
+    says(() => F.pickFind(one, 'bones'), 'loot hat bones');
+    says(() => F.pickFind(one, 'bones'), 'none hat bones');
+    says(() => F.pickPiece(one, 'hat'), 'seal hat bones');
+    says(() => F.pickPiece(one, 'cloak'), 'seal cloak bones');
+    says(() => F.pickPiece(one, 'cloak'), 'none cloak bones');
+    says(() => { F.pickSeals(one, 'seal'); F.pickSeals(one, 'seal'); }, 'seal seal bones');
+    const loreOf = () => F.findFacts(F.findOf({ it: 'silk_thread', n: 5 }), 12).rules.map((r) => r.text).join(' ');   // its row in the data has no full stop (played 2026-12-23)
+    for (let k = 0; k < 100 && !loreOf(); k++) await new Promise((r) => setTimeout(r, 20));   // the lines load for the first card that asks (item-flavour-door.js)
+    const lore = loreOf();
+    if (!/ Lathe\.$/.test(lore)) out.push('a find\'s lore ends ' + JSON.stringify(lore.slice(-24)) + ', without its full stop');
+    if (F.sideOf({ side: null }, false) !== 'loot') out.push('with nothing on the stage the find that leads is not ringed');
+    st.side = 'none'; paint('d', ['box']); if (st.side !== null) out.push('the next hunt\'s report keeps the last one\'s pick put away');
     return out;
   },
   'HR-RESIDUE': async (X) => {
@@ -584,7 +600,9 @@ const MUTANTS = [
   ['a report held above the action bar never lets go', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "if (room === whole && frame.style.maxHeight) frame.style.maxHeight = '';", ''],
   ['a Depth\'s Supply Cost is one hero\'s', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'gold(each.reduce((n, x) => n + x[1], 0))', 'gold(each[0][1])'],
   ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
-  ['the last report\'s find stays picked on the next one', 'HR-PICK', 'src/shell/windows/report-stage.js', 'st.opened = []; st.loot = null; }', 'st.opened = []; }'],
+  ['the last report\'s find stays picked on the next one', 'HR-PICK', 'src/shell/windows/report-stage.js', 'st.loot = null; st.side = null; }', 'st.side = null; }'],
+  ['a find\'s lore ends without its full stop', 'HR-PICK', 'src/shell/windows/report-find.js', ".replace(/([^.!?])$/, '$1.')", ''],
+  ['a Rare pressed again stays on the sheet', 'HR-PICK', 'src/shell/windows/report-find.js', 'st.side === null && st.pick === id', 'false'],
   ['a report opened again keeps a find nobody picked', 'HR-PICK', 'src/shell/windows/report-stage.js', 'if (again && st.loot === st.lootLed) st.loot = null;', ''],
   ['a find no hero has leads a new report', 'HR-PICK', 'src/shell/windows/report-side.js', '(kept.find(held) || kept[0]', '(kept[0]'],
   ['the running report sums each hero\'s last save (H32)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero)', 'const view = heroNow(cs, a.hero)'],

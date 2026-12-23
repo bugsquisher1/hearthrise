@@ -24,6 +24,9 @@
 //   GA-NIGHT  A FIRST NIGHT IN THE SEWER STILL PAYS (2026-12-23): its band tops at 9 and a twelve-hour night started at 7 ends at 15 or 16, so its fade is what a new
 //             account finds in the morning. The four back at its hold four Levels past the top is told FIRST_NIGHT_PM of the hour it had at the top or more (at
 //             fadeSteps 55 a night from Level 7 paid 0.61 of v0.3.38's Level XP and 0.44 of its gold), and the Thicket is told more at every Level of its band past 9
+//   GA-ON     THE NEXT EARLY GROUND IS THE BETTER ONE FROM ITS FIRST LEVEL (owner 2026-12-22: each step pays more Level XP than the one before it; 2026-12-23
+//             a four at 8 and 9 was sent back from the Thicket to the Sewer): in the Levels the Sewer and the Thicket share, and the Thicket and Wickstead,
+//             the pick is never the earlier ground, and the later one's Level XP at the hold is never under it by more than a row's own reading (ROW_OFF)
 //   GA-SOLO   A LONE HERO OR A PAIR DOES NOT FARM A GROUND (Security S-126 C-1, lane/levels-19-31 2026-12-17: at Level 24 on Bellstone Cut a lone
 //             hammer was told 1776 permille net of the wage, a four 701 a head): on SOLO_HELD, at every Level of its band, on both bars, from the hold, each
 //             lone role and the pair is told at most SOLO_MAX_PM net and at most SOLO_X_PM of the four's head at the same Level and bar. Only the Cut is
@@ -59,6 +62,9 @@ export const OFF = 0.17, PICK_OFF = 110, ROAD_OFF = 0.7;
 export const SOLO_HELD = Object.freeze(['bellstone_cut', 'hasks_ford', 'the_icehouse', 'the_slake', 'the_tanyards', 'lime_kilns', 'sallow_moss', 'cobalt_delvings', 'gallowgate']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
 /* what a four's hour at the Sewer keeps four Levels past its band: 976 of 1000 told at fadeSteps 10, 400 at 55 */
 export const FIRST_NIGHT_PM = 800;
+/* GA-ON: the early road's grounds that share Levels, the earlier first */
+export const ROW_OFF = 45;   // what a stored row may miss a measured one by (ground-pay.mjs --write)
+export const ROAD_ON = Object.freeze([['millrace_sewer', 'meadowbrook_thicket'], ['meadowbrook_thicket', 'wickstead']]);
 const SEED = 7000;
 const WORLD_FILE = join(tmpdir(), 'hr-ground-advice-world.json');
 const SIZE = { four: 4, pair: 2 };
@@ -158,6 +164,18 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
   const sewer = 'millrace_sewer', thicket = 'meadowbrook_thicket', edge = HUNT_INDEX[sewer].band[1], late = held4(sewer, edge + 4), early = held4(sewer, edge);
   if (!(late * 1000 >= early * FIRST_NIGHT_PM)) red.push(`GA-NIGHT a four at ${edge + 4} in the Sewer is told ${Math.round(late)}, at ${edge} it was told ${Math.round(early)}`);
   for (let L = edge + 1; L <= HUNT_INDEX[thicket].band[1]; L++) if (!(held4(thicket, L) > held4(sewer, L))) red.push(`GA-NIGHT a four at ${L} is told ${held4(sewer, L)} in the Sewer, ${held4(thicket, L)} in the Thicket`);
+  /* GA-ON: in the Levels two early grounds share, a four new to both, and one that holds both, is sent on */
+  for (const [was, on] of ROAD_ON) for (let L = HUNT_INDEX[on].band[0]; L <= HUNT_INDEX[was].band[1]; L++) {
+    const four = (g, open) => pay(g, { level: L, size: 4, role: null, own: 0, open });
+    for (const [who, from] of [['new to both', floorOf], ['holding both', () => 4000]]) {
+      const pays = {};
+      for (const g of Object.keys(GROUND_PAY)) { const o = four(g, from(g)), h = four(g, 4000); if (o && h) pays[g] = Math.trunc((o.xp + o.net + h.xp + h.net) / 4); }
+      const said = pick(Array(4).fill(L), huntRows(), pays).row.hunt;
+      if (HUNT_INDEX[said].band[0] < HUNT_INDEX[on].band[0]) red.push(`GA-ON a four at ${L}, ${who}, is sent to ${said} (${pays[said]}), not on to ${on} (${pays[on]})`);
+    }
+    const a = four(was, 4000), b = four(on, 4000);
+    if (a && b && !(b.xp + ROW_OFF >= a.xp)) red.push(`GA-ON a four at ${L} is told ${b.xp} of the hours table in ${on}, ${a.xp} in ${was} before it`);
+  }
   /* GA-SOLO: every lone role and the pair against the four, at its hold, on both bars, Level by Level through the band */
   let lone = 0;
   for (const g of SOLO_HELD) {
@@ -222,6 +240,9 @@ export function mutants(w, files) {
     /* THE FIRST NIGHT, PLANTED: the Sewer at fadeSteps 55 (400 of its top's hour at Level 13), and a Sewer that never fades */
     ['the Sewer drops to its floor four Levels past its band (fadeSteps 55)', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 ? { ...p, xp: Math.round(p.xp * 0.5), net: Math.round(p.net * 0.3) } : p)), advise, w, files]],
     ['the Sewer keeps its pay through the Thicket\'s Levels', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 && c.level < 15 ? { ...p, xp: 1400, net: 1150 } : p)), advise, w, files]],
+    /* THE THICKET'S FIRST LEVELS WITHOUT ITS entrySteps, PLANTED (the played hour of 2026-12-23 over 1.007 to the power of 28 at 8 and 14 at 9), and its XP alone */
+    ['the Thicket pays Levels 8 and 9 no more than its Depth does', 'GA-ON', [moved((h, c, p) => (h === 'meadowbrook_thicket' && c.level < 10 ? { ...p, xp: Math.round(p.xp / 1.007 ** (14 * (10 - c.level))), net: Math.round(p.net / 1.007 ** (14 * (10 - c.level))) } : p)), advise, w, files]],
+    ['the Sewer out-levels the Thicket at 8 and 9 for the same hour', 'GA-ON', [moved((h, c, p) => (h === 'millrace_sewer' && (c.level === 8 || c.level === 9) ? { ...p, xp: p.xp + 200, net: p.net - 200 } : p)), advise, w, files]],
     /* S-126 C-1, PLANTED: the Cut's lone hammer at its 2026-12-17 reading (topStep 245: 1598 net at 24, given bar) */
     ['a lone hammer farms Bellstone Cut (S-126 C-1)', 'GA-SOLO', [moved((h, c, p) => (h === 'bellstone_cut' && c.role === 'melee_dps' ? { ...p, net: Math.max(p.net, 1598) } : p)), advise, w, files]],
     ['a pair on Bellstone Cut is paid 1.5 of the four\'s head', 'GA-SOLO', [(h, c) => { const p = payPm(h, c); if (!p || h !== 'bellstone_cut' || c.size !== 2) return p; const f = payPm(h, { ...c, size: 4, own: c.own ? 4 : 0 }); return { ...p, net: Math.round(f.net * 1.5) }; }, advise, w, files]],

@@ -63,7 +63,8 @@ function clearOfAnswer(el) {
   while (box !== body && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
   const own = box !== body && !box.contains(line);
   const a = line.getBoundingClientRect(), b = el.getBoundingClientRect(), foot = own ? Math.min(box.getBoundingClientRect().bottom, a.top) : a.top;
-  if (b.bottom > foot && (own || b.top < a.bottom)) box.scrollTop += b.bottom - foot + 8;
+  /* a part of a pixel under the edge is a whole control: a stack at the foot of its well stood 0.4 px over and slid by 8 (AW-65) */
+  if (b.bottom - foot >= 1 && (own || b.top < a.bottom)) box.scrollTop += b.bottom - foot + 8;
 }
 
 /* A confirm's box, never its parts (.hw-confirm-q, .hw-confirm-do) or a button named for one. */
@@ -110,8 +111,8 @@ function roomOf(el) {
     const b = p.getBoundingClientRect();
     /* The answer line stands stuck to the box's foot (windows.css): a press under it is no more in view than one under the fold. On a phone the next
        Bless, ringed, lay behind "Blessing I is yours." (door panel 2026-11-04). */
-    /* ...and so is a foot that sticks (the cards that report); a line that stands in its card's flow is no floor */
-    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
+    /* ...and so is a foot that sticks (the cards that report, Tamsin's reward line: the Rat King's Take lay under it, 1366x768); a line that stands in its card's flow is no floor */
+    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot, .ht-pick')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
     return { box: p, top: b.top, floor };
   }
   return null;

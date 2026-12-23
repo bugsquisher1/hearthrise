@@ -455,8 +455,6 @@
 .hero-look { flex: none; width: 192px; display: flex; flex-direction: column; gap: 4px; }
 .hero-preview { display: block; width: 192px; height: 192px; image-rendering: pixelated;
   background: url('../../assets/ui/ground-shadow.png') 50% calc(100% - 8px) / calc(48 * var(--art-px)) calc(10 * var(--art-px)) no-repeat, var(--bg-2); box-shadow: var(--steel-well); }
-.hero-others { display: flex; justify-content: space-between; }
-.hero-other { display: block; width: 64px; height: 64px; image-rendering: pixelated; background: var(--bg-2); box-shadow: var(--steel-well); }
 .hero-no-colors { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hero-facts { margin: 0; font-size: var(--t-micro); }
 .hero-fact { display: flex; justify-content: space-between; gap: 12px; }

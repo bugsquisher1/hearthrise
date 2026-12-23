@@ -14,7 +14,7 @@
 //   HN-6  the Heroes list with four such heroes: every name whole beside its role, and the facts under it (hunting review H104, "Bartholomew As…")
 //   HN-4  in town, where the bag holds them, no such section shows
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Hero names and hunt supplies under the new interface - whole names, the carried food in the Food tab
+// ci-step: in-page-74 | Hero names and hunt supplies under the new interface - whole names, the carried food in the Food tab
 // ci-run: node tests/hero-names-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hero-names-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/characters-iron.js src/shell/windows/inventory/hunt-supplies.js src/shell/windows/inventory/actions.js src/styles/iron-inventory.css src/styles/hunts-iron.css src/styles/iron-character.css

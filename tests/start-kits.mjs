@@ -34,7 +34,7 @@ import { isMain } from './_is-main.mjs';
 import { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, START_CURRENCY, START_BODY } from '../src/data/start-kit.js';
 import { ITEMS } from '../src/data/items.js';
 import { roleForWeapon, shootsItem, wornRoleKey } from '../src/data/hunt-roles.js';
-import { ROLE_SKILL } from '../src/data/hunt-tutorial.js';
+import { ROLE_SKILL } from './_role-wear.mjs';
 import { pressMade } from './_slots.mjs';
 
 const KITS = '1038-start-kits.sql';

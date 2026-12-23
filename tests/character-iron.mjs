@@ -24,7 +24,7 @@
 //         opening it; a bad or unchanged name sends nothing; one press sends ONE hr_hero_rename at the price shown; the new name is the
 //         envelope's; in a hunt the panel says when and has no field; the panel stands whole in the window at every size
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Character under the new interface - every tab fits, the server's numbers, one ask a press
+// ci-step: in-page-72 | Character under the new interface - every tab fits, the server's numbers, one ask a press
 // ci-run: node tests/character-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/iron-titles.js src/shell/windows/character/titles.js src/shell/windows/character/index.js src/styles/iron-character.css
@@ -162,7 +162,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await start({ mutateEnv: hero(true) });
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '44', Role: 'Melee', Damage: '18–28', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '44', Role: 'Melee', Damage: '18–28', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
         await wait(page, (q) => [...document.querySelectorAll(q + '.ic-over .ik-row')].some((r) => /Bestiary\s*\d/.test(r.textContent)), W);   // blank until the log's answer is in, or the lack of one
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
         /* no log of kills on this server: the sheet's own pair. With one, the Book's count (town review T71: 4/104 here, 3/99 there) */

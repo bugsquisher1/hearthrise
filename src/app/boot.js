@@ -54,11 +54,11 @@ import { mountLauncherNames } from '../shell/launcher-names.js';
 import { connection, mountConnectionLine } from '../net/connection.js';
 import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
-import { mountDevicePx, sizePicked, SIZE_PARTS } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js';
+import { frameOf, mountDevicePx, sizePicked, SIZE_PARTS } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 import { say, pageLang } from '../data/lang.js';
 import { keepTrying } from '../net/retry.js';
-import { createSiteStatus, mountSiteNotice } from './site-notice.js';
+import { mountSiteNotice, startWith } from './site-notice.js';
 import { lostWords } from '../net/site-status.js';
 
 /** When the signed-in account was made (the auth user's created_at), in ms, or null. Display only (the What's new card's fresh line). */
@@ -83,7 +83,9 @@ const RECONNECT_SHOW_MS = 4000;
    startAccount awaits it. */
 /** @type {typeof import('./game-half.js')} */
 let G = /** @type {any} */ (null);
-function loadGameHalf(doc) {
+let preloaded = false;
+function preloadGame(doc) {
+  if (preloaded) return; preloaded = true;
   /* at this module's own stamp (the site build writes one on every import): a preload at any other key is a second fetch */
   const stamp = new URL(import.meta.url).search;
   for (const path of GAME_MODULES) {
@@ -92,12 +94,15 @@ function loadGameHalf(doc) {
     link.href = path + stamp;
     doc.head.appendChild(link);
   }
+}
+function loadGameHalf(doc) {
+  preloadGame(doc);
   /* in another language the game's tables are read and put in it first (in-language.js), so every module of the game half finds its words */
   const ready = pageLang() === 'en' ? Promise.resolve() : import((/^pl/.test(pageLang()) ? new URL('./in-polish.js', import.meta.url) : new URL('./in-language.js', import.meta.url)).href);
   return ready.then(() => import('./game-half.js')).then((m) => { G = m; useHeroReaders(m.HERO_READERS); return Promise.all([m.loadIronHud(doc), m.loadEntry(doc)]).then(() => m); });
 }
 
-function startApp(win) {
+function startApp(win, site) {
   /* What this load saw go wrong (src/net/diagnostics.js), on every host: a player's report attaches it.
      First, so its console copy sits under Sentry's. Then errors and replays (src/net/observability.js):
      telemetry only, nothing sent off hearthrise.net. */
@@ -109,10 +114,9 @@ function startApp(win) {
      would be a new spelling, tests/breakpoint-guard.mjs). */
   doc.documentElement.classList.toggle('is-touch', win.matchMedia('(hover: none) and (pointer: coarse)').matches);
   /* The screen's devicePixelRatio as --dpr, so every frame and icon draws whole device px at 125 % and 150 % too (tokens.css). */
-  mountDevicePx(win); mountUiSkin(win);   // and the new interface's switch (?ui=iron): off unless this device turned it on, never drawn on a phone
+  mountDevicePx(win); mountUiSkin(win);   // and the new interface's switch (../render/ui-skin.js): the team's word, this device's pick, never drawn on a phone
   const fresh = mountNewVersion(win);
   /* THE TEAM'S NOTICE (status.json, ./site-notice.js): a planned update's time above the app, and the words for a server that is down */
-  const site = createSiteStatus(win);
   mountSiteNotice(win, site);
   const online = () => win.navigator.onLine !== false;
   /* a window's file lost to a release (content-hashed chunks): ask now, so the Reload banner shows instead of a dead press */
@@ -121,7 +125,10 @@ function startApp(win) {
   const door = () => (G ? G.entryOf(doc) : null);
   let again = null;   // redraws the screen now up
   const rootFor = (d, redo) => { again = redo; root.className = d ? 'app' : 'app is-auth'; return d; };
-  win.addEventListener(UI_SKIN_EVENT, () => { if (pane) G.loadIronHud(doc).then(() => { if (pane) showPane(true); }, gameFailed); else if (G && again) { const f = again; G.loadEntry(doc).then(() => { if (again === f) f(); }); } });   // the size class crossed the phone query: drawn again in its skin
+  win.addEventListener(UI_SKIN_EVENT, () => {
+    if (frameOf(win)) win.parent.dispatchEvent(new Event('resize'));   // the frame's zoom is the new interface's (../render/size-frame.js)
+    if (pane) G.loadIronHud(doc).then(() => { if (pane) showPane(true); }, gameFailed); else if (G && again) { const f = again; G.loadEntry(doc).then(() => { if (again === f) f(); }); }
+  });   // the size class crossed the phone query, or the team turned the new one off: drawn again in its skin
   const HS = win.HearthriseStorage;
   const store = SESSION_CONFIG.authStore === 'tab' ? HS.session : HS;
   const authLock = authLockFor(win, store, SESSION_CONFIG.authKey);
@@ -586,6 +593,8 @@ function startApp(win) {
 /* INTERFACE SIZE (Settings): a device that picked a larger one gets the game in a zoomed frame of this same page, and this page starts nothing of
    its own. A frame that can't be made leaves the size it has. */
 if (typeof window !== 'undefined' && window.document && window.document.getElementById('app')) {
-  if (sizePicked(window)) import(new URL('../render/size-frame.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.mountFrame(window, SIZE_PARTS)).catch(() => startApp(window));
-  else startApp(window);
+  startWith(window, () => preloadGame(document), (site) => {
+    if (sizePicked(window)) import(new URL('../render/size-frame.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.mountFrame(window, SIZE_PARTS)).catch(() => startApp(window, site));
+    else startApp(window, site);
+  });
 }

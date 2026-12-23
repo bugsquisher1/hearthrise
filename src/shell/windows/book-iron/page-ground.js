@@ -43,11 +43,14 @@ export function groundPage(k, L, R, o) {
     k.el('div', '', ...list.flatMap((x, i) => { const b = k.link(x.name, 'traits', slot); b.setAttribute('data-hl', x.id); hover(b, () => tipCard(x.name, t('book.worn_trait', { slot: slotWord(slot) }), tipLine(traitRule(x.id, 1)))); return i ? [', ', b] : [b]; }))])));
 }
 
+const NAME_W = 84;
 /* the creatures standing on one line, two screen px an art px where they fit */
 function lineUp(k, all, rec, short, width) {
   const art = all.map((c) => pose(k.doc, c.id, 's', rec.known(c.id) ? 'color' : 'blot')), across = art.reduce((n, a) => n + (a ? a.width : 32) * 2 + 14, 0);
   const scale = all.length <= 3 || (!short && across < width) || across < width ? 2 : 1, row = k.el('div', 'bk-line');
-  row.style.setProperty('--bk-each', (all.length > 6 ? 22 : Math.floor(100 / all.length) - 3) + '%');
+  /* a page too narrow for them all side by side stands them in rows of even length, a name to each NAME_W */
+  const most = Math.max(2, Math.floor(width / NAME_W)), each = all.length > most ? Math.ceil(all.length / Math.ceil(all.length / most)) : all.length;
+  row.style.setProperty('--bk-each', (all.length > 6 && most > 4 ? 22 : Math.floor(100 / each) - 3) + '%');
   row.append(...all.map((c, i) => k.page(k.el('button', '', art[i] && k.picture(art[i], scale), k.el('i'), k.el('b', '', c.name), k.el('small', '', t('book.level_n', { level: whole(c.level) })), k.el('small', '', freq(c.homes[0].how))), 'bestiary', c.id)));
   return row;
 }

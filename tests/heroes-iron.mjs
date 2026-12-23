@@ -59,7 +59,7 @@ const shown = () => { const b = document.querySelector('.char-tab.is-shown'); re
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('HI-1', 'HI-6')) {
-      for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) for (const town of [true, false]) {
+      for (const viewport of [{ width: 1366, height: 641 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) for (const town of [true, false]) {
         const at = ' at ' + viewport.width + 'x' + viewport.height + (town ? ' in town' : ' in a hunt');
         const { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: account(town) });
         if (!up || !(await openFour(page))) fails.push('HI-1 four heroes did not open' + at);
@@ -67,7 +67,7 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(500);
           const r = await page.evaluate(LOOK, W);
           if (process.env.HI_SAY) console.log(at, JSON.stringify(r));
-          await shot(page, 'heroes-iron-' + viewport.width + (town ? '-town' : '-hunt'));
+          await shot(page, 'heroes-iron-' + viewport.width + 'x' + viewport.height + (town ? '-town' : '-hunt'));
           /* HI-6: each bar against the line its figures stand on */
           const thin = await page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hz-bars .ik-bar')).map((b) => {
             const t = b.querySelector('span'), g = document.createRange();
@@ -175,10 +175,11 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['HI-7 the time is squeezed beside the activity', 'src/styles/heroes.css', 'display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(6 * var(--m-ap)); height: 44px; overflow: hidden; }', 'display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 calc(6 * var(--m-ap)); height: 44px; overflow: hidden; } :root[data-ui="iron"] .hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 176px auto; } :root[data-ui="iron"] .hz.is-hunting .hz-line { grid-column: 1 / -1; }'],
+  ['HI-1 a small laptop keeps the tall rows', 'src/styles/heroes.css', '.hz:not(.is-hunting) .hz-row { padding-block: clamp(0px, 100vh - 756px, 2 * var(--m-ap)); }', '.hz:not(.is-hunting) .hz-row { padding-block: calc(4 * var(--m-ap)); }'],
+  ['HI-7 the time is squeezed beside the activity', 'src/styles/heroes.css', '.hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 140px auto; }', '.hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 320px auto; }'],
   ['HI-7 a hero not playing takes the playing row\'s columns', 'src/styles/heroes.css', '.hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 140px auto; }', '.hz.is-hunting .hz-row { grid-template-columns: 48px minmax(0, 1fr) 160px auto; }'],
   ['HI-1 the rows keep their full height in a hunt', 'src/shell/windows/characters-iron.js', "cls(root, 'is-hunting', !!hunt && !hunt.ended);", "cls(root, 'is-hunting', false);"],
-  ['HI-1 a short screen keeps the tall rows', 'src/styles/heroes.css', 'gap: calc(1 * var(--m-ap)); margin: calc(-2 * var(--m-ap)) 0; }', '}'],
+  ['HI-1 a short screen keeps the tall rows', 'src/styles/heroes.css', 'gap: 0 calc(6 * var(--m-ap)); height: 44px; overflow: hidden; }', 'gap: 0 calc(6 * var(--m-ap)); height: 120px; overflow: hidden; }'],
   ['HI-2 a press on a row shows the hero in the game', 'src/shell/windows/characters.js', "if (action === 'hero-pick') sc.pick = Number(el.getAttribute('data-slot'));", "if (action === 'hero-pick') { sc.pick = Number(el.getAttribute('data-slot')); ctx.goTo(sc.pick, null); }"],
   ['HI-2 the hero on screen is not marked', 'src/shell/windows/characters-iron.js', "attr(show, 'aria-pressed', viewed ? 'true' : 'false');", "attr(show, 'aria-pressed', 'false');"],
   ['HI-3 a row\'s Rename stays on the hero in view', 'src/shell/windows/characters.js', "    sc.pick = sc.slot; sc.tab = 'rename';", "    sc.pick = ctx.character.slot; sc.tab = 'rename';"],

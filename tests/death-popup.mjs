@@ -61,6 +61,7 @@
 //  and on return from away; OK / Hunt summary store the dismissal so it never
 //  shows twice. --mutate plants nine defects.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';

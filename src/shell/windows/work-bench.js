@@ -80,7 +80,7 @@ export function fitWords(fits, own, time = hoursWords) {
 }
 
 /** The fitting's row, over the amount: it is picked before Start (work-jobs.js rowHtml). */
-export const fitHtml = () => '<div class="hw-job-fit" hidden><label><span class="hw-fit-name">' + esc(t('work.fit_label')) + '</span>'
+export const fitHtml = () => '<div class="hw-job-fit" hidden><label><span class="hw-job-fit-name">' + esc(t('work.fit_label')) + '</span>'
   + '<span class="hw-fit-pick"><span class="hw-fit-ico"></span><select class="hh-select" data-hs-act="tjob-fit" aria-label="' + esc(t('work.fit_label')) + '"></select></span></label><b class="hw-fit-on"></b><small></small></div>';
 
 /** The tool's line and the workstation's, under Start. */

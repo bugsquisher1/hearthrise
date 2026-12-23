@@ -18,6 +18,7 @@
 //             sale is the plan's; done once the server's plan says Sell for each
 //   deposit   every stack the loot plan marks Deposit: ONE hr_bank_move_many, all
 //             or nothing (depositPlanned below, session/storage-intents.js)
+//   materials, room   at the bag's near-full line: Deposit all materials, and the bag's next rung at its price (bag-relief.js)
 //   bless     every Blessing not on, while the purse covers the next one: the
 //             Services tab's own Bless all (bless-all.js); never after a hunt whose death costs nothing (the Tower).
 //             Its line says what a Blessing does (L03, retention R6), from the server's tier rows
@@ -44,13 +45,14 @@
 // the first open step is the card's ONE gold press, else Hunt again is (after a ground outgrown, the next ground is).
 // ════════════════════════════════════════════════════════════════════════
 import { sellPlan, saleTerms, sellQty, isStartKit, lootToSell, kindOf, upgradeNeeds } from './bag-model.js';
+import { reliefSteps } from './bag-relief.js';
 import { upgradeWords } from './upgrade-plan.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { storeWords } from './intent-words.js';
 import { spareOf } from './loot-for.js';
 import { nextBuyOf, worthIt } from './next-buy.js';
 import { outfitHeroes, outfitPlan, outfitWords } from './party-outfit.js';
-import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
+import { bagOf, bagRoomOf, bankOf, depotOf, bagExpandOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { moveStorageMany } from '../session/storage-intents.js';
@@ -123,10 +125,12 @@ function crewOf(cs) {
  * @param {{ plan: object|null, bag: {id:string,qty:number}[]|null, rules: {locked:Set<string>, loot:object}|null, bids: Bids|null,
  *           store?: {limit:number, left:number, goods:Set<string>}|null, spent?: number,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
- *           buy?: {title:string, what?:string|null, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
+ *           buy?: {kind?:string, title:string, what?:string|null, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
  *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean, work?: boolean,
  *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
+ *           near?: {used:number,cap:number,near:boolean}|null, bank?: {id:string}[]|null, depot?: {used:number, cap:number, reserved?:number}|null, grow?: {next:{offer:string,gold:number,adds:number}|null}|null,
  *           spare?: {lines:{item:string,qty:number}[]}|null, side?: {id:string, words:string}[]|null }} o
+ *        near, bank, depot, grow: the bag's room, Storage and the bag's next rung (bag-relief.js);
  *        spare: Sell spare gear's sale (loot-for.js spareOf);
  *        spent: what the Sells of the company's heroes before this one take from the store's day, which is the account's;
  *        plan: upgradePlan's answer (upgrade-line.js upgradeOf); bids, store: the shop's (shopOf); purse: goldOf; did: the steps pressed on this
@@ -208,6 +212,8 @@ export function townSteps(o) {
   add({ id: 'deposit', count: dep.length, title: t(worth > 0 ? 'summary.deposit_worth' : 'summary.deposit_n', worth > 0 ? { count: dep.length, worth: gold(worth) } : { count: dep.length }),
     words: dep.length ? t('summary.deposit_words', { count: dep.length, names: names(dep.map((r) => r.id)) }) : '', verb: t('controls.deposit'), icon: dep.length ? dep[0].id : null, gold: worth,
     lines: dep.map((r) => ({ item: r.id, qty: r.qty })) });
+  /* materials, room: a nearly full bag's two ways out (bag-relief.js) */
+  for (const s of reliefSteps({ bag, rules, near: (o && o.near) || null, bank: o && o.bank, depot: o && o.depot, grow: o && o.grow, purse: o && Number.isFinite(o.purse) ? o.purse : null, did })) add(s);
   /* bless: the tiers not on, while the purse covers the next (the server prices each as it is bought); a purse not read yet reads as enough */
   const b = o && o.blessings;
   const missing = b ? b.tiers.filter((x) => !x.held) : [];
@@ -254,9 +260,10 @@ export function townSteps(o) {
   /* tower: the first climb, the press once the chores are done */
   if (o && o.tower && !o.led) out.push({ id: 'tower', count: 1, done: false, title: t('summary.tower_title'), words: t('summary.tower_words'), verb: t('summary.tower_go'), icon: null, glyph: 'uiFlame', place: { kind: 'tower' } });
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */
-  const buy = o && o.buy;
+  /* ...and never the bag space the card already sells (room) */
+  const buy = o && o.buy && !(o.buy.kind === 'bag' && out.some((s) => s.id === 'room' && !s.done)) ? o.buy : null;
   if (buy) out.push({ id: 'buy', count: 1, done: false, title: buy.title, what: buy.what || null, words: buy.words, verb: t('controls.show'), icon: buy.icon || null, glyph: buy.glyph || null, place: buy.place });
-  const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');
+  const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');
   /* A GROUND OUTGROWN (`outgrown`: the hunt ended at its endsAtLevel, src/data/hunt-grounds.js) has no Hunt again (the server refuses it), so
      the card's press is the next ground, where the hero goes now, ahead of the chores (audit 2026-11-19 L2: the chores' gold row lay under the
      sticky foot, which led with a greyed Hunt again); each chore keeps its own press */
@@ -290,7 +297,7 @@ export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
-  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: buyOf(cs, plan, heroes), free, ground: groundOf(cs, h), blessQuiet,
+  return townSteps({ plan, bag, near: bagRoomOf(cs), bank: bankOf(cs), depot: depotOf(cs), grow: bagExpandOf(cs), rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: buyOf(cs, plan, heroes), free, ground: groundOf(cs, h), blessQuiet,
     outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs),
     work: !!h && h.ended && h.endReason === 'stamina' && !rested(cs) && assignmentOf(cs).kind === 'idle', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
@@ -361,12 +368,13 @@ export function spareWords(s, max = Infinity) {
   return t('summary.spare_words', { names: listWords(best.map((p) => itemName(p.id)), max) });
 }
 
-/** A TOWN TASK THAT ASKS FIRST, { key, words }, or null: a paid Blessing by its price (QA pass 11 F4: 14,635 gp on one press, while Services asks),
+/** A TOWN TASK THAT ASKS FIRST, { key, words }, or null: a paid Blessing and a bag's next size by the price (QA pass 11 F4: 14,635 gp on one press, while Services asks),
     and Sell Spare Gear with the pieces it sells (final walkthrough 2026-12-22: it sold with no list to review). The key is the question's while it
     stands; the press after the question goes. The sale names its dearest pieces first (town review 2026-12-23 T147: the wand it sold was the "1 more");
     the press's tip names them all (windows/report-foot.js). Pure. */
 export function townAsk(s) {
   if (s && s.id === 'bless' && s.cost > 0) return { key: 'bless:' + s.cost, words: t('summary.bless_ask', { price: gold(s.cost) }) };
+  if (s && s.id === 'room' && s.cost > 0) return { key: 'room:' + s.cost, words: t('summary.room_ask', { price: gold(s.cost) }) };
   if (s && s.id === 'spare' && s.count > 0) return { key: 'spare:' + s.count + ':' + s.gold, words: s.title + '?' + (s.pieces || s.words ? '\n' + (s.pieces ? spareWords(s, Array.isArray(s.per) && s.per.length > 1 ? 2 : 3) : s.words) : '') };
   return null;
 }

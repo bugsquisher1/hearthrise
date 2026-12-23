@@ -8,6 +8,7 @@
 //                                                    tests/page-mutant-shards.mjs books each shard's job against its timeout)
 //   node tests/tower-window.mjs --shots <dir>   also write the desktop (1440x900) and phone (922x423) screenshots
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-61 | Tower window, the rules and mutants shard 1 of 2 (play.html)
 // ci-run: node tests/tower-window.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=1/2

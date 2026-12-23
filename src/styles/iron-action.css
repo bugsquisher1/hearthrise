@@ -9,7 +9,22 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] { height: 552px; }
 :root[data-ui="iron"] .hs-shell .hs-win[data-hs-win="configure-action"] > .hs-win-body:not([hidden]) { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding: 2px 12px 4px; overflow: hidden; }
 :root[data-ui="iron"] .hs-shell .hs-win > .is-page[data-hs-win="configure-action"]:not([hidden]) { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding-top: 2px; padding-bottom: 4px; overflow: hidden; }
-:root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+:root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; container: cfa / size; }
+/* a lesson read in the window stands over the slots, not on their headings */
+:root[data-ui="iron"] .hs-win > .hs-win-coach:not(:empty) ~ .hs-win-body:has(> .cfa-host) { margin-top: 0; }
+/* on a low screen it stands in the frame's own band under the title, as in Hunts: in the page's room it left none for the list, and three conditions lay on
+   the presses (player review 2026-12-23, T156) */
+@media (max-height: 899px) {
+:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach:not(:empty) { position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0; pointer-events: none; }   /* over the head, whose box reaches down to here (T164) */
+:root[data-ui="iron"] .hs-shell .hs-win[data-hs-win="configure-action"] > .hs-win-coach:not(:empty) ~ .hs-win-body { padding-block: 0; }
+/* a longer one (Polish) takes a line more: the conditions scroll before they lie on the presses */
+:root[data-ui="iron"] .hs-win > .hs-win-coach:not(:empty) ~ .hs-win-body .cfa-when { flex: 0 1 auto; overflow-y: auto; }
+:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-line { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
+:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-min { border: 0; }   /* no frame of its own over the cells of the rail */
+:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-line > .hs-coach-min { top: calc(3 * var(--m-ap)); height: calc(11 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-line > .hs-coach-foot:has(> .hs-coach-place) { width: 194px; }   /* its place, Back and Next on one row in Portuguese */
+:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer.is-line .hs-coach-got { margin-top: calc(3 * var(--m-ap)); min-height: calc(11 * var(--m-ap)); padding-block: 0; }   /* both under the cells of the rail */
+}
 :root[data-ui="iron"] .cfa { flex: 1; display: flex; flex-direction: column; min-height: 0; color: var(--k-label); font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .cfa :is(h4, p, ol, li) { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .cfa [hidden] { display: none; }
@@ -93,6 +108,13 @@
 :root[data-ui="iron"] .cfa .cfa-sel.is-op { flex: 0 1 92px; }
 :root[data-ui="iron"] .cfa .cfa-sel.is-effect { flex: 1.3 1 98px; }
 :root[data-ui="iron"] .cfa .cfa-line:has(.is-effect) > .is-op { flex-basis: 78px; }
+/* five parts on a line: each choice as wide as its own words, the number between them */
+:root[data-ui="iron"] .cfa .cfa-line.is-five { gap: 5px; }
+:root[data-ui="iron"] .cfa .cfa-line.is-five > .cfa-sel { flex: var(--cfa-n, 10) 1 calc(var(--cfa-n, 10) * .5em + 20px); padding-right: 14px; }
+:root[data-ui="iron"] .cfa .cfa-line.is-five > .cfa-sel.is-test { flex-basis: calc(var(--cfa-n, 10) * .56em + 20px); }
+:root[data-ui="iron"] .cfa-line.is-five > .cfa-val { width: 36px; }
+:root[data-ui="iron"] .cfa-line.is-five > .cfa-drop { width: 16px; }
+:root[data-ui="iron"] .cfa-line.is-five > .cfa-gauge { left: 31px; right: 21px; }
 :root[data-ui="iron"] .cfa-sel > option { background: var(--k-tip-head); color: var(--k-ink); font: 500 var(--t-small) var(--f-ui); }
 :root[data-ui="iron"] .cfa-line.is-bad .cfa-sel { box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-loss); }
 :root[data-ui="iron"] .hs-win .cfa .hh-tool.cfa-step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; min-width: 0; height: 26px; min-height: 0; padding: 0; }
@@ -157,6 +179,73 @@
 /* ── the foot ── */
 :root[data-ui="iron"] .cfa-foot { flex: none; display: flex; align-items: center; gap: 6px; height: 38px; }
 :root[data-ui="iron"] .cfa-say { flex: 1; min-width: 0; line-height: 1.1; text-wrap: balance; }
-:root[data-ui="iron"] .cfa-say.is-ask { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .cfa-say.is-ask { font-weight: 700; color: var(--k-warn); }
 :root[data-ui="iron"] .cfa-say.is-bad { color: var(--k-loss); }
 :root[data-ui="iron"] .cfa-foot > button { flex: none; }
+
+/* ── FROM LOADOUTS the page is narrower: five parts close up so each still reads whole ── */
+@container cfa (max-width: 760px) {
+:root[data-ui="iron"] .cfa .cfa-line.is-five { gap: 4px; }
+:root[data-ui="iron"] .cfa-line.is-five > .cfa-glue { width: 24px; }
+:root[data-ui="iron"] .cfa .cfa-line.is-five > .cfa-sel { flex-basis: calc(var(--cfa-n, 10) * .5em + 17px); padding: 0 12px 0 5px; background-position: right 3px center; }
+:root[data-ui="iron"] .cfa .cfa-line.is-five > .cfa-sel.is-test { flex-basis: calc(var(--cfa-n, 10) * .56em + 17px); }
+:root[data-ui="iron"] .hs-win .cfa .cfa-line.is-five > .hh-tool.cfa-step { width: 22px; }
+:root[data-ui="iron"] .cfa-line.is-five > .cfa-val { width: 28px; padding: 0 2px; }
+:root[data-ui="iron"] .cfa-line.is-five > .cfa-gauge { left: 28px; right: 20px; }
+}
+
+/* ── A LOW WINDOW (a hunt on a small laptop: 1366 x 641, 1280 x 593): the niche is one line, each row of runes has its name beside it, Add Condition
+   stands on its heading, and the presses stand under the conditions, so the facts have the side whole. What the action does and costs, a row of the
+   list and every press stand in view ── */
+@container cfa (max-height: 400px) {
+:root[data-ui="iron"] .cfa { display: grid; grid-template: 72px minmax(0, 1fr) 36px / minmax(0, 1fr) clamp(290px, 39%, 316px); gap: 0 20px; }
+:root[data-ui="iron"] .cfa-mid { display: contents; }
+:root[data-ui="iron"] .cfa-strip { grid-column: 1 / 3; height: 72px; }
+:root[data-ui="iron"] .cfa-side { grid-area: 2 / 2 / 4 / 3; padding-top: 4px; }
+:root[data-ui="iron"] .cfa-facts > .ik-row { line-height: 1.2; }
+:root[data-ui="iron"] .cfa-foot { grid-area: 3 / 1 / 4 / 2; height: 36px; }
+:root[data-ui="iron"] .cfa-top { height: 36px; margin-bottom: 5px; }
+:root[data-ui="iron"] .cfa .cfa-big { left: 2px; top: 2px; width: 32px; height: 32px; background: none; }
+:root[data-ui="iron"] .cfa .cfa-big > .hh-icon { left: 0; top: 0; width: 32px; height: 32px; }
+:root[data-ui="iron"] .cfa-name { left: 42px; right: 8px; bottom: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+:root[data-ui="iron"] .cfa-name > b { font-size: var(--t-small); white-space: nowrap; }
+:root[data-ui="iron"] .cfa-name > span { white-space: nowrap; }
+:root[data-ui="iron"] .cfa-runes { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 5px; padding-top: 3px; }
+:root[data-ui="iron"] .cfa-runes > .ik-sec, :root[data-ui="iron"] .cfa-runes > .cfa-out > .ik-sec { flex: none; margin: 0; font: 700 var(--t-micro)/1.1 var(--f-ui); letter-spacing: 0; white-space: normal; }
+:root[data-ui="iron"] .cfa-tiers { gap: 1px; }
+:root[data-ui="iron"] :is(.cfa-runes > .ik-sec, .cfa-runes > .cfa-out > .ik-sec)::after { display: none; }
+:root[data-ui="iron"] .cfa-runes > .cfa-out { flex-direction: column; align-items: flex-start; gap: 3px; margin: 0; }
+:root[data-ui="iron"] .cfa .cfa-runes > .cfa-out > .cfa-leave { gap: 4px; height: auto; font-size: var(--t-micro); line-height: 1.1; letter-spacing: 0; white-space: normal; text-align: left; }
+:root[data-ui="iron"] .cfa-when { min-height: 0; padding-top: 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+:root[data-ui="iron"] .cfa-when-h { flex: 1 1 auto; }
+:root[data-ui="iron"] .cfa-list { padding: 2px 6px 2px 0; }
+:root[data-ui="iron"] .cfa-list > .ik-sec:first-child { display: none; }
+:root[data-ui="iron"] .cfa-head { top: -2px; }
+:root[data-ui="iron"] .cfa-when > ol { display: contents; }
+:root[data-ui="iron"] .cfa-line { order: 2; flex: 0 0 100%; min-width: 0; height: 28px; padding-bottom: 4px; }
+:root[data-ui="iron"] .cfa-line.is-add { order: 1; flex: none; height: 20px; padding: 0; }
+:root[data-ui="iron"] .cfa-line.is-add > .cfa-glue { display: none; }
+}
+/* the lowest, a hunt on a small laptop: the slots keep their numbers and leave out their headings, and over three conditions the table does
+   (the facts beside it name each number of the pick) */
+@container cfa (max-height: 270px) {
+:root[data-ui="iron"] .cfa { grid-template-rows: 51px minmax(0, 1fr) 36px; }
+:root[data-ui="iron"] .cfa-strip { height: 51px; padding-bottom: 6px; }
+:root[data-ui="iron"] .cfa-slot.is-on::before { bottom: -5px; }
+:root[data-ui="iron"] .cfa-tabs > .ik-tabs > .ik-tab { padding-top: 0; padding-bottom: 4px; }
+:root[data-ui="iron"] .cfa-list { padding-top: 0; }
+:root[data-ui="iron"] .cfa-head { top: 0; }
+:root[data-ui="iron"] .cfa .cfa-ab { height: 36px; }
+:root[data-ui="iron"] .cfa .cfa-row { height: 34px; }
+:root[data-ui="iron"] .cfa-when { padding-top: 0; }
+:root[data-ui="iron"] .cfa-when-h, :root[data-ui="iron"] .cfa-line.is-add { height: 18px; }
+:root[data-ui="iron"] .cfa-line:not(.is-add) { height: 27px; padding-bottom: 3px; }
+:root[data-ui="iron"] .cfa-side { padding-top: 3px; }
+:root[data-ui="iron"] .cfa-top { margin-bottom: 3px; }
+:root[data-ui="iron"] .cfa-facts > .ik-row { line-height: 1.1; }
+:root[data-ui="iron"] .cfa-runes { gap: 0 5px; padding-top: 1px; }
+:root[data-ui="iron"] .cfa-runes > .ik-sec { align-self: start; padding-top: 2px; }
+:root[data-ui="iron"] .cfa-runes > .cfa-out { gap: 1px; margin-top: -6px; }
+:root[data-ui="iron"] .cfa-grp > h4 { display: none; }
+:root[data-ui="iron"] .cfa-list:has(+ .cfa-when .cfa-line[data-cond="2"]) .cfa-head { display: none; }
+}

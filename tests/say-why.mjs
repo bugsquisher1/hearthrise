@@ -476,7 +476,7 @@ export const REASONS = Object.freeze({
     { cond: 'off(o.value)', words: "prop(o, 'hidden', off(o.value));", where: 'kind picker: a held-only kind with none held is hidden, never shown off' },
   ],
   'src/shell/windows/storage.js': [
-    { cond: 'sc.pending || !!gWhy', words: "text(root.querySelector('.hw-store-grow .hw-why'), gWhy);", where: 'Expand in Storage: the line under it says the bag is being read, at its top, the gold is being read, or how much more gold (expandBlock)' },
+    { cond: 'sc.pending || !!gWhy', words: "text(root.querySelector('.hw-store-grow-why'), grow && grow.next ? gWhy : '');", where: 'Expand bag in Storage: the line under it says the gold is being read, or how much more gold (expandBlock); before the bag size is read, and at the largest, the press is not drawn' },
     { cond: 'sc.pending || !!dWhy', words: "text(root.querySelector('.hw-store-do .hw-why'), away || unplanned ? '' : dWhy);", where: 'Dispatch loot in Storage: its own line (the store note says a hunt; with no plan set the press is not drawn)' },
     { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ?", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
   ],
@@ -730,7 +730,7 @@ export const REASONS = Object.freeze({
   /* the same window under ?ui=iron: a press whose [data-off] its markup wrote, and Save */
   'src/shell/windows/action-iron/page.js': [
     { cond: "hasAttribute('data-off')", words: 'priorityHtml(q.strip, s.open)', where: 'Use Earlier on the first slot of its line and Use Later on the last, the number beside them; a step at the end of its range, the number between the two (when.js)' },
-    { cond: 'slotChanged(cs)', words: 'patchSide(host, ctx, q, s)', where: 'Save: with no pick the head beside the list reads Empty Slot (facts.js), and with nothing changed there is nothing to save' },
+    { cond: '!d.action.id', words: "'controls.cancel'", where: 'Save on a page of Loadouts: with no pick the head beside the list reads Empty Slot (facts.js); in its own window Save is never off' },
   ],
   'src/shell/widgets/settings-intent.js': [
     { cond: 'v === null', words: 'v === null', where: 'an option the server has not sent' },

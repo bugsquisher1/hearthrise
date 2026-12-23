@@ -32,7 +32,7 @@
 //   IL-14 at 1366 after a deep hunt, Hunts' three Depth readings and its records stand whole and apart with nothing to scroll sideways, and Friends' Invite to
 //         Party holds its words (town review 2026-12-23 T130, T131)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | The new interface in Portuguese and Polish - no word cut off, none over its neighbor
+// ci-step: in-page-74 | The new interface in Portuguese and Polish - no word cut off, none over its neighbor
 // ci-run: node tests/iron-languages.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate
 // mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/iron-social.css src/styles/iron-inventory.css src/styles/heroes.css src/shell/windows/characters-iron.js src/shell/windows/party-iron.js src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css src/data/text/pl-PL/data/shell-windows.js src/shell/windows/hunts-depth.js
@@ -441,7 +441,7 @@ const MUTANTS = [
   ['IL-3 a long column head stays on one line', 'src/styles/iron-market.css', L + '.mk-lh { align-items: end; white-space: normal;', L + '.mk-lh { align-items: end;'],
   ['IL-3 four lists and Latest Prices keep the wide presses', 'src/styles/iron-market.css', ' .mk-tools:has(> .mk-drops > :nth-child(3)) > .hh-tool { padding-inline: calc(3 * var(--m-ap)); letter-spacing: 0; }', ' .mk-tools:has(> .mk-drops > :nth-child(3)) > .hh-tool { }'],
   ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? word : '')", "''"],
-  ['IL-3 the index keeps the English spacing', 'src/styles/iron-market.css', L + '.mk-tabx { padding-inline: calc(2 * var(--m-ap)); letter-spacing: -.02em; }', ''],
+  ['IL-3 the index keeps the English spacing', 'src/styles/iron-market.css', L + '.mk-tabx { padding-inline: calc(2 * var(--m-ap)) var(--m-ap); letter-spacing: -.02em; }', ''],
   ['IL-12 the field grows with what it says', 'src/styles/iron-social.css', '.so-field { display: flex; align-items: center; gap: 8px; height: 34px;', '.so-field { display: flex; align-items: center; gap: 8px;'],
   ['IL-12 the Party\'s field takes the wide field\'s room', 'src/styles/iron-social.css', L + '.so:not(.so-party) .so-field .ik-search', L + '.so-field .ik-search'],
   ['IL-12 a role keeps its place beside a long state', 'src/styles/iron-social.css', '.so-seat-i { flex: 1 1 0; min-width: 0; height: 1.24em; overflow: hidden; white-space: normal; }', '.so-seat-i { flex: none; }'],

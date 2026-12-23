@@ -1,9 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/hunt-leave.js — A PENDING LEAVE'S CLOCK (pure, no DOM).
 //
-// hr_hunt_leave is always PENDING (2026-10-31-live-horizon.sql): the server
-// closes the hunt at its leave_at, past the last combat swing the browser was
-// shown. These read that instant against the SERVER's clock
+// hr_hunt_leave is always PENDING: the server closes the hunt at its leave_at,
+// on the clock and never at a fight's end: the first swing 4 s or more after
+// the press, so 4 to 6 s (1191-leave-one-hero.sql). These read that instant against the SERVER's clock
 // (CharacterSession.serverNow, never the device's): the hunt bar's countdown
 // (src/shell/widgets/hunt-topbar.js) and when CharacterSession asks the
 // settle that closes it. Display and timing only: nothing here is spent.

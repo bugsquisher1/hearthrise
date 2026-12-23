@@ -21,7 +21,7 @@
 //   SM-8  the switch off: the live windows as they were, the new bodies, their sheet and their words never asked for
 //   SM-10 Blocked players in Settings opens Friends on its block list, in both interfaces
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
+// ci-step: in-page-73 | The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
 // ci-run: node tests/small-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/small-iron/account.js src/shell/windows/small-iron/layout.js src/shell/windows/small-iron/report.js src/shell/windows/small-iron/share.js
@@ -103,7 +103,7 @@ async function openReport(page, word = 'Report') {
 const REPORT = { 'pt-BR': 'Denunciar', 'pl-PL': 'Zgłoś' };   // the menu's own row, in the player's language
 async function up(open, fails, rule, id, o = {}) {
   const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts, oneHero: id === 'account' }), page = r.page;
-  if (r.up) { if (id === 'report-player') await openReport(page, REPORT[o.lang]).catch(() => {}); else if (id === 'hud') await openWin(page, 'u', 'hud'); else await openById(page, id); }
+  if (r.up) { if (id === 'report-player' && !o.bare) await openReport(page, REPORT[o.lang]).catch(() => {}); else if (id === 'hud') await openWin(page, 'u', 'hud'); else await openById(page, id); }
   const drawn = r.up && await wait(page, ([q, flex]) => { const e = document.querySelector(q); return !!e && (!flex || getComputedStyle(e).display !== 'block') && e.innerText.length > 30; }, o.iron === false ? [w(id) + '.hs-win-body', false] : [w(id) + '.sm', true], 12000);
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open: ' + JSON.stringify(await page.$eval(w(id), (e) => e.innerText.slice(0, 80)).catch(() => 'no window')) + ' ' + r.errors.slice(0, 2).join(' | '));
   const words = (q = '.sm') => page.$eval(w(id) + q, (e) => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');
@@ -128,6 +128,7 @@ const VIEWS = [
   ['report-player', {}, [['reason', (r) => r.page.click(w('report-player') + '.sm-rp-reasons label')]]],
   ['plan-share', {}, [['wrong', async (r) => { await fill(r.page, 'plan-share', '.sm-ps-paste', CODE.slice(0, -4) + '0000'); await r.act('ps-read'); }], ['plan', async (r) => { await fill(r.page, 'plan-share', '.sm-ps-paste', CODE); await r.act('ps-read'); }]]],
   ['credits', {}, []],
+  ['report-player', { bare: true }, []],   // opened with no player picked: how to, in one row
 ];
 async function looks(open, shot, fails) {
   const jobs = SIZES.flatMap((viewport) => [false, true].flatMap((hunt) => VIEWS.map((view) => ({ viewport, hunt, view }))))
@@ -138,7 +139,7 @@ async function looks(open, shot, fails) {
       if (go) await go(r);
       await r.page.mouse.move(5, 300);
       await r.page.waitForTimeout(450);
-      const l = await r.page.evaluate(LOOK, id), at = id + (name ? '-' + name : '') + (hunt ? '-hunt' : '') + (lang ? '-' + lang : '') + '-' + viewport.width;
+      const l = await r.page.evaluate(LOOK, id), at = id + (name ? '-' + name : '') + (o.bare ? '-bare' : '') + (hunt ? '-hunt' : '') + (lang ? '-' + lang : '') + '-' + viewport.width;
       await shot(r.page, 'small-' + at);
       if (l.out.length || l.cut.length || l.wide > 1 || l.scrolls > 1 || !l.foot) fails.push('SM-1 ' + at + ' reads ' + JSON.stringify(l));
     }
@@ -425,6 +426,7 @@ async function checks(overrides, shots, opts) {
   });
 }
 const MUTANTS = [
+  ['SM-1 how to report runs past the side in Portuguese', 'src/styles/iron-small.css', '.ik-row > b { min-width: 0; white-space: normal; text-align: right; }', '.ik-row > b { white-space: nowrap; }'],
   ['SM-1 a plan\'s long setting names take the room of its values', 'src/styles/iron-small.css', 'grid-template-columns: fit-content(236px) minmax', 'grid-template-columns: auto minmax'],
   ['SM-1 a small screen keeps the large rows', 'src/styles/iron-small.css', '.sm .ik-row { line-height: 1.34; }', '.sm .ik-row { line-height: 1.8; }'],
   ['SM-2 Delete lights with no password', DIR + 'account.js', 'wordTyped(word.value) && !!pass.value', 'wordTyped(word.value)'],
@@ -446,7 +448,7 @@ const MUTANTS = [
   ['SM-6 a refused Copy leaves the code unselected', 'src/shell/windows/plan-share.js', 'if (!ok) { out.focus(); out.select(); }', ''],
   ['SM-9 the page\'s name lies over the window\'s', 'src/styles/iron.css', '.hs-win-crumb { display: none; }', '.hs-win-crumb { }'],
   ['SM-9 the account\'s two lists stand one over the other', 'src/styles/iron-small.css', '.is-facts { grid-template-columns: auto auto; ', '.is-facts { grid-template-columns: 1fr; '],
-  ['SM-9 the button is as narrow as its English word', 'src/styles/iron-small.css', 'minmax(0, 1fr) 132px', 'minmax(0, 1fr) 112px'],
+  ['SM-9 the button is as narrow as its English word', 'src/styles/iron-small.css', 'minmax(0, 1fr) 132px', 'minmax(0, 1fr) 72px'],
   ['SM-10 Settings opens Friends where it was', 'src/shell/windows/settings.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);', 'if (r && r.open && r.tab) ctx.show(r.open);'],
   ['SM-10 the new Settings opens Friends where it was', 'src/shell/windows/settings-iron.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab); else ', ''],
   ['SM-10 Friends does not take the tab it was asked for', 'src/shell/windows/friends.js', 'if (want) { st.tab = want; st.pick = null; }', ''],

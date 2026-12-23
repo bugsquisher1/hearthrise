@@ -854,6 +854,23 @@ async function runTests(mods) {
     hud.setFolded('analyzer', false);
     eq(store.peek(), {}, 'opened again, nothing is saved');
   });
+  t('H15b ?ui=iron keeps a layout of its own: a place saved in today\'s look never stands in it, what the player hid does', () => {
+    const store = memStore(), lit = { v: false };
+    const open = () => HUD.createHud({ widgets: SPEC_WIDGETS, sizeClass: () => 'desktop', iron: () => lit.v, store });
+    const today = open();
+    today.setPlace('analyzer', { anchor: 'tr', dx: 6, dy: 12 }); today.setVisible('vitals', false);
+    const kept = JSON.stringify(store.peek().desktop);
+    lit.v = true;
+    const iron = open();
+    ok(!iron.isMoved('analyzer') && !iron.isShown('vitals'), 'the place came along, or what was hidden did not');
+    iron.setVisible('vitals', true); iron.setPlace('analyzer', { anchor: 'bl', dx: 3, dy: 4 });
+    eq([JSON.stringify(store.peek().desktop), open().layoutOf('analyzer').dx, open().isShown('vitals')], [kept, 3, true], 'today\'s layout changed, or its own did not come back');
+    iron.reset();
+    ok(open().isShown('vitals') && !open().isMoved('analyzer'), 'Reset Layout brought today\'s layout back');
+    eq(CS.sanitizeResidueField('hudLayout', store.peek()), store.peek(), 'it survives the residue bound');
+    lit.v = false;
+    ok(open().layoutOf('analyzer').dx === 6 && !open().isShown('vitals'), 'today\'s look lost its own');
+  });
   /* H16 ROOM FOR THE STACK (v0.2.46: the 170 px desktop bar pushed the Tally, stacked under a full analyzer, off the
      World at 1440x900): the analyzer may take the height that leaves the tally one gap above the bar, read from its
      top and never its height (one pass settles it), and never under 160 px. */
@@ -1013,6 +1030,11 @@ async function runTests(mods) {
     eq(store.read('chat'), { x: 1, y: 2 }, 'the newest hero\'s');
     store.write('chat', { x: 30.6, y: 40 });
     eq([a.record.residue.winPlace, b.record.residue.winPlace], [{ at: 10, to: { chat: [31, 40] } }, { at: 10, to: { chat: [31, 40] } }], 'one pick, newer than any held, in every hero');
+    const iron = WS.placeStore(() => [b, a], () => true), sizes = (on) => WS.sizeStore(a, () => [], () => on);
+    a.record.residue.winSize = { chat: [544, 431] };
+    eq([iron.read('chat'), sizes(true).read('chat')], [null, null], '?ui=iron: a place or a size from today\'s look');
+    iron.write('chat', { x: 5, y: 6 }); sizes(true).write('chat', { w: 400, h: 200 });
+    eq([iron.read('chat'), store.read('chat'), sizes(true).read('chat'), sizes(false).read('chat')], [{ x: 5, y: 6 }, { x: 31, y: 40 }, { w: 400, h: 200 }, { w: 544, h: 431 }], 'each look keeps its own');
     store.write('chat', null);
     eq(store.read('chat'), null, 'forgotten');
   });
@@ -2434,6 +2456,9 @@ const MUTANTS = [
   { test: 'PS1', file: 'src/shell/presence-strip.js', from: 's.parties.filter((p) => p.name !== lead)', to: 's.parties.slice()' },
   /* R4b: Chat's open-at-start pick is a residue field the allowlist keeps (lane/a-chat-opens) */
   { test: 'W15c', file: WM_FILE, from: '      const was = lastAt.get(id) || placeOf(id);', to: '      const was = lastAt.get(id);' },
+  { test: 'H15b', file: HUD_FILE, from: 'unplaced(all[cls])', to: 'all[cls]' },
+  { test: 'H15b', file: HUD_FILE, from: '    if (own === IRON_LAYOUT && next.desktop) next[own] = {};\n', to: '' },
+  { test: 'R4c', file: 'src/shell/window-sizes.js', from: "(iron() ? 'iron-' : '') + id", to: 'id' },
   { test: 'R4c', file: 'src/session/residue.js', from: '  winPlace: sanitizeWinPlace,', to: '  winPlaceGone: sanitizeWinPlace,' },
   { test: 'R4b', file: 'src/session/residue.js', from: '  chatOpen: sanitizeSwitch,', to: '  chatOpenGone: sanitizeSwitch,' },
   /* R3f: when the hunt ends (lane/c-hunt-itinerary) */
@@ -2527,7 +2552,7 @@ const MUTANTS = [
   { test: 'W9', file: WM_FILE, from: 'if (reducedMotion()) { drop(id); emit(); return true; }', to: '' },
   { test: 'H2', file: HUD_FILE, from: 'const clampOpacity = (v) => Math.max(OPACITY_MIN, Math.min(OPACITY_MAX, Number(v)));', to: 'const clampOpacity = (v) => Number(v);' },
   { test: 'H3', file: HUD_FILE, from: 'if (!row.removable) L.visible = true;', to: '' },
-  { test: 'H4', file: HUD_FILE, from: "for (const k of SIZE_CLASSES) if (k !== cls && isObj(all[k])) next[k] = all[k];\n    store.write(next);\n    load();", to: 'store.write({});\n    load();' },
+  { test: 'H4', file: HUD_FILE, from: "for (const k of LAYOUTS) if (k !== own && isObj(all[k])) next[k] = all[k];\n    if (own === IRON_LAYOUT && next.desktop) next[own] = {};\n    store.write(next);\n    load();", to: 'store.write({});\n    load();' },
   { test: 'H10', file: HUD_FILE, from: "return { left: Math.round(left), push: hits(left).filter(({ i }) => i < edges.length).map(({ i }) => ({ i, top: Math.round(r.top + r.height + gap) })) };", to: 'return { left: Math.round(r.left), push: [] };' },
   { test: 'H10', file: HUD_FILE, from: '.filter(({ q }) => !q.pinned && q.top < r.top + r.height', to: '.filter(({ q }) => q.top < r.top + r.height' },
   /* H16: room for the stack above the bar */

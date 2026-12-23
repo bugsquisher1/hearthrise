@@ -141,6 +141,9 @@ async function check(M) {
   const step = (id, o) => M.suggestionOf(Object.assign({ id, title: 'T', words: 'W', verb: 'V', icon: null, done: false, count: 1, gold: 12, cost: 0 }, o), 30);
   ok('IC-7', ['always', 'party'].every((id) => step(id) === null) && step('sell', { done: true }) === null, 'a left-out or finished step is drawn');
   ok('IC-7', step('sell').title === en.sell && step('ground', { name: 'The Sewer' }).words === 'The Sewer' && /30/.test(step('bless').words) && !/30/.test(step('bless', { cost: 500 }).words), 'a step does not read as the list says it');
+  const mats = step('materials', { count: 35, words: 'Frees 35 bag spaces: Cloth' }), bags = [1, 4].map((count) => step('room', { count, adds: 20, cost: 3000 * count, words: 'Bag space: 86 of 100' }));
+  ok('IC-7', mats.title === en.materials && /35/.test(mats.words) && /Frees 35/.test(mats.tip) && bags.every((r) => r.title === en.room && /\+20/.test(r.words) && /86 of 100/.test(r.tip)) && /3,000 gp/.test(bags[0].words) && /^4 .*12,000 gp/.test(bags[1].words),
+    'a nearly full bag\'s rows read ' + JSON.stringify([mats, ...bags].map((r) => [r.title, r.words])));
   const per = [2, 1].map((n, i) => ({ slot: i, name: ['Brannoc', 'Tamsin'][i], step: { count: n } })), crew = step('equip', { per, count: 3, icon: 'bronze_helm' });
   ok('IC-7', crew.words.replace(/\u00a0/g, ' ') === 'Brannoc 2, Tamsin 1' && !/ · /.test(M.list.replace(/^\s*(\/\/|\/?\*).*$/gm, '')), 'the crew\'s upgrades read "' + crew.words + '", or a line of the list is strung with dots');
   const tie = (slot, per) => step('choose', { place: { kind: 'bag', slot }, ...(per ? { per } : {}) }), both = tie('weapon', per);
@@ -180,6 +183,7 @@ const MUTANTS = [
   ['IC-6', 'a Claim press', { listHtml: () => ironTasksHtml() + '<button type="button">Claim</button>' }],
   ['IC-7', 'the report\'s Recruit row doubles the list\'s', { suggestionOf: (s, f) => suggestionOf(Object.assign({}, s, { id: s.id === 'party' ? 'tower' : s.id }), f) }],
   ['IC-7', 'a choice of gear is left out', { suggestionOf: (s, f) => (s.id === 'choose' ? { title: '', words: '' } : suggestionOf(s, f)) }],
+  ['IC-7', 'a bigger bag is offered without its price', { suggestionOf: (s, f, m) => (s.id === 'room' ? Object.assign(suggestionOf(s, f, m), { words: s.words }) : suggestionOf(s, f, m)) }],
   ['IC-7', 'a priced Blessing reads Free', { suggestionOf: (s, f) => suggestionOf(Object.assign({}, s, { cost: 0 }), f) }],
   ['IC-7', 'a reward\'s line is strung with dots', { list: LIST.replace("join(', ')", "join(' · ')") }],
   ['IC-7', 'the press blesses one hero', { blessRow: (c, v, f) => { const r = blessRow(c, v, f); return r && { ...r, step: { ...r.step, crew: r.step.crew.slice(0, 1) } }; } }],

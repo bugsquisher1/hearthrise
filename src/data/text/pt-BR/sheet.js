@@ -19,7 +19,7 @@ export const SHEET = {
   owned: 'Adquirido',
   equipped: 'Equipado',
   stamina: 'Vigor',
-  defense: 'Defesa',
+  defense: 'Índice de Defesa',
   physical_protection: 'Proteção Física',
   elemental_protection: 'Proteção Elemental',
   physical_protection_tip: 'Reduz o dano físico sofrido nas áreas de caça, em comparação com um herói sem equipamento. Resistências contam à parte. Fontes: armadura pesada, capas, botas, algumas comidas.',

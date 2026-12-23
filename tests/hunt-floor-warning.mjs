@@ -164,21 +164,20 @@ async function run(base) {
   const road = (glade) => HL.recommendation([20, 20], rows, { wickstead: 1000, meadowbrook_thicket: 900, mosslight_glade: glade }).row.hunt;
   ok('G8', road(HL.NEXT_BAND_PM) === 'mosslight_glade' && road(HL.NEXT_BAND_PM - 1) === 'wickstead', 'the road at the line: ' + JSON.stringify([road(HL.NEXT_BAND_PM), road(HL.NEXT_BAND_PM - 1)]));
   ok('G8', HL.recommendation([], rows, {}).said === false && !HL.bestPaid(rows, {}) && !HL.bestPaid(rows, null), 'a hero whose Level the server has not said is sent somewhere');
-  /* ...and the coach names the list's own grounds: Better Gear, Find a party, the Risk card; never a ground ahead of the better gear while that is new */
+  /* ...and the coach names the list's own grounds: Next Steps' hunt (better equipment once the hero is its Level, else the recommended ground; owner 2026-12-23: a step is a press now), the Risk card */
   const goal = (lv, advised, inParty, visited = []) => { const g = STEP.nextGoal({ charLevel: lv, role: 'tank', skillLevel: lv, defenseXp: 90, land: { planted: 0, ready: {} }, inParty, gold: 0, slotCost: 50000, slotsOwned: 4, roster: [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: 'H' + slot, open: true, hunting: null })),
     visited: new Set(visited), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null, advised }); return g ? [g.text].concat(g.also) : []; };
   for (const lv of [5, 9, 14, 17, 20, 33, 47, 60]) for (const size of [1, 4]) {
     const a = await advice(lv, size), name = (h) => rows.find((r) => r.hunt === h).name, step = stepOf(a, lv), lines = goal(lv, a.row.hunt, size > 1, [a.row.hunt]);
-    const gear = lines.filter((l) => /^Better Gear: /.test(l)), ahead = lines.filter((l) => /^Next Hunting Ground: /.test(l)), pitch = lines.filter((l) => /^Find a party for /.test(l));
-    ok('G8', gear.join() === (step ? 'Better Gear: ' + name(step.hunt) + ', Level ' + step.band[0] : ''), size + ' at ' + lv + ': the coach says ' + JSON.stringify(gear) + ', the list tags ' + (step && step.hunt));
-    ok('G8', pitch.join() === (size > 1 ? '' : 'Find a party for ' + name(a.row.hunt)), size + ' at ' + lv + ' reads ' + JSON.stringify(pitch) + ', the list recommends ' + a.row.hunt);
-    ok('G8', ahead.length <= 1 && (!step || ahead.every((l) => Number((/Level (\d+)/.exec(l) || [])[1]) < step.band[0])), size + ' at ' + lv + ': the coach says ' + JSON.stringify(ahead) + ' past ' + (step && step.hunt));
+    const now = step && step.band[0] <= lv, hunts = lines.filter((l) => /^Open Hunts and start /.test(l));
+    ok('G8', hunts.join() === 'Open Hunts and start ' + (now ? name(step.hunt) + ' for better equipment' : name(a.row.hunt)), size + ' at ' + lv + ': the coach says ' + JSON.stringify(hunts) + ', the list tags ' + (step && step.hunt) + ' and recommends ' + a.row.hunt);
+    ok('G8', !lines.some((l) => /Better gear|Next Hunting Ground|Find a party/.test(l)), size + ' at ' + lv + ' is told what only waiting brings: ' + JSON.stringify(lines));
   }
-  ok('G8', goal(14, 'wickstead', false, ['wickstead']).some((l) => l === 'Better Gear: Mosslight Glade, Level 16') && !goal(14, 'wickstead', false, ['wickstead']).some((l) => /Coppercap/.test(l)) && !goal(17, 'wickstead', true, ['wickstead']).some((l) => /Coppercap/.test(l)),
+  ok('G8', goal(14, 'wickstead', false, ['wickstead'])[0] === 'Open Hunts and start Wickstead' && goal(17, 'wickstead', true, ['wickstead'])[0] === 'Open Hunts and start Mosslight Glade for better equipment',
     'QA\'s Level 14 and 17 read ' + JSON.stringify([goal(14, 'wickstead', false, ['wickstead']), goal(17, 'wickstead', true, ['wickstead'])]));
   const faraway = [{ hunt: 'muster_barrows', band: [55, 75] }];
   ok('G8', STEP.gearStep(faraway, 49, 'hasks_ford') === null && STEP.gearStep(faraway, 50, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than five Levels up, or in the first Levels');
-  ok('G8', !goal(20, null, true).some((l) => /^Better Gear|^Find a party/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
+  ok('G8', !goal(20, null, true).some((l) => /^Open Hunts/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
   const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised) => (STEP.cardFor(risk, { charLevel: 5, inParty, advised }) || {}).text;
   ok('G8', riskSays(true, 'millrace_sewer') === 'Open Hunts, pick The Sewer and choose a Risk.' && riskSays(false, 'millrace_sewer') === 'Open Hunts, pick The Sewer and choose a Risk.', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
   /* G5 (first principle, played 11-04): the window opens on the harder ground this hero last hunted and came home from; never on one that killed it, and never on one below the advice. */
@@ -610,10 +609,10 @@ const MUTANTS = [
   ['an outgrown ground gives way to any ground', 'src/shell/hunt-list.js', ' && pays[r.hunt] * 1000 >= enough).sort(', ').sort('],
   ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', 'return out || past', 'return past'],
   ['better gear is the next floor up, whatever it drops', 'src/data/hunt-tutorial.js', 'gearOf(r.hunt) > gearOf(advised) && r.band[0] - level', 'r.band[0] - level'],
-  ['the coach\'s next ground is past the better gear (Coppercap at 14)', 'src/data/hunt-tutorial.js', '(!better || HUNT_INDEX[h].band[0] < step.band[0])', '!(step && step.hunt === h)'],
+  ['the coach sends a hero to better gear before its Level', 'src/data/hunt-tutorial.js', 'const better = step && step.band[0] <= facts.charLevel && ', 'const better = step && '],
   ['better gear reaches past its dare', 'src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99'],
   ['the coach says better gear with no advice', 'src/data/hunt-tutorial.js', 'if (!advised || !Number.isInteger(level)', 'if (!Number.isInteger(level)'],
-  ['the party pitch names another ground', 'src/data/hunt-tutorial.js', "const fits = solo && facts.charLevel >= STEP_UP.fromLevel && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;", "const fits = solo && typeof facts.advised === 'string' ? 'millrace_sewer' : null;"],
+  ['the coach names another ground than the list recommends', 'src/data/hunt-tutorial.js', 'to = better ? step.hunt : facts.advised;', "to = better ? step.hunt : 'millrace_sewer';"],
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],
   /* G6 (lane/d-party-pace): the party claim on the Level tag again, where a four earns 60% under solo */
   ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');",

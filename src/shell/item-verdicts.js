@@ -35,7 +35,7 @@ import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { equipmentOf, skillsOf, roleOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
-import { traitUse, traitSeat, itemTraits } from '../render/source-names.js';
+import { traitUse, traitSeat, itemTraits, traitSlots, slotTraits } from '../render/source-names.js';
 import { equipOps, roleOfSet } from './bag-model.js';
 import { huntGear, huntBase } from './gear-gate.js';
 
@@ -134,6 +134,26 @@ function plays(s, eq) {
 const traitsOf = (it) => (it ? it.traits.map((tr) => ({ id: tr.id, rank: tr.rank })).concat(it.signature ? [{ id: null, rank: 1, signature: it.signature }] : []) : []);
 const used = (tr, hero, others, eq) => (tr.signature ? plays(SIGNATURES[tr.signature], eq) : helps(tr, hero, others));
 const beats = (tr, list) => !list.some((o) => (tr.signature ? o.signature === tr.signature : o.id === tr.id && o.rank >= tr.rank));
+
+/** The other Traits an open ground gives that never stack with Trait `id` (one key, traits.js), by the server's own rule: only the higher rank counts. */
+export function stackMates(id) {
+  const u = traitUse(id);
+  return u ? traitSlots().flatMap(slotTraits).filter((x) => x !== id && traitUse(x).key === u.key) : [];
+}
+/** What already takes Trait `id`'s place once `item` is worn by the hero of `row` (rowsFor's): { id, item, hero } of a piece that stays worn, or for a Trait
+ *  that counts once a party the copy another of `rows` wears (`hero`, else null). null when nothing does. */
+export function stackClash(id, item, row, rows = []) {
+  const u = traitUse(id);
+  if (!u || !row || !row.slot || row.need) return null;
+  const find = (hero, slots, ok) => slots.map((k) => ({ it: wornIn(hero, k) })).flatMap(({ it }) => (it ? it.traits.map((tr) => ({ id: tr.id, item: it })) : [])).find((x) => ok(traitUse(x.id) || {}));
+  const mine = find(row.hero, Object.keys(setAfter(item, row.hero, row.slot).eq).filter((k) => k !== row.slot), (o) => o.key === u.key);
+  if (mine) return { ...mine, hero: null };
+  for (const r of u.party ? rows : []) {
+    const x = r.hero.slot === row.hero.slot ? null : find(r.hero, Object.keys(r.hero.eq), (o) => o.party && o.key === u.key);
+    if (x) return { ...x, hero: r.hero };
+  }
+  return null;
+}
 
 /** The requirement this hero does not meet, { req, level, have }, or null (an unknown number is never claimed). */
 export function unmetOf(id, hero) {

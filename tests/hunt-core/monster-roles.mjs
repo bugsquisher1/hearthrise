@@ -97,6 +97,7 @@ const CASES = {
     };
     if (aim('muster_knight', trio(M), true) !== 1) return 'a brute took ' + aim('muster_knight', trio(M), true) + ', not the front row\'s tank';
     if (aim('hasks_lookout', trio(M), true) !== 3) return 'a shooter took ' + aim('hasks_lookout', trio(M), true) + ', not the farthest of the back row';
+    if (aim('culvert_bat', trio(M), true) !== 2) return 'at the pull a Culvert Bat took ' + aim('culvert_bat', trio(M), true) + ', not the weakest (the mage)';
     if (aim('cairn_wight', trio(M), true) !== 2) return 'a stalker took ' + aim('cairn_wight', trio(M), true) + ', not the weakest (the mage)';
     /* the healer in the west room is outside the pack's area: the shooter takes the mage */
     const away = trio(M); away[2].x = 5; away[2].y = 3; away[2].fx = 5; away[2].fy = 3;
@@ -155,6 +156,12 @@ const CASES = {
     if (one('muster_knight', 1) !== null) return 'a brute on a front hero turned to ' + one('muster_knight', 1) + ', a nearer front one';
     if (one('barrow_pikeman', 3) !== null) return 'a swarm turned from whom it was given';
     if (one('cairn_wight', 1, { scale: false }) !== null) return 'off the scale a stalker turned';
+    /* A ROW THAT KEEPS ITS TARGET (the Culvert Bat, the first hunt's pack): once on the tank it stays, held or not, and only his fall frees it
+       to the weakest; no other stalker keeps one */
+    if (one('culvert_bat', 1) !== null) return 'an unheld Culvert Bat left the tank for ' + one('culvert_bat', 1);
+    if (one('culvert_bat', null) !== 4) return 'a Culvert Bat with no target took ' + one('culvert_bat', null) + ', not the weakest';
+    const keepers = Object.keys(M.MONSTERS).filter((k) => M.MONSTERS[k].keepsTarget === true);
+    if (keepers.join() !== 'culvert_bat') return 'the rows that keep their target are ' + keepers.join() + ', not the Culvert Bat alone';
     /* THE CLOSE (12-targets 8.9.1): nobody in the front row (the tank set to the back, a ranger at (13, 3)). A brute beside the hero it is on
        keeps it, though the ranger is nearer; one that is not beside its target runs to the hero nearest it; a shooter with no back row keeps
        its target (the farthest is no reason to turn) */
@@ -330,6 +337,8 @@ const MUTANTS = [
   { name: 'the row setting never reaches the unit', case: 'play', edits: [['src/core/combat-sim.js', "  if (row === 'front' || row === 'back') u.row = row; else if (u.row !== undefined) delete u.row;\n", '']] },
   { name: 'a role never re-aims', case: 'redive', edits: [['src/core/hunt/targeting.js', '  for (const m of engagedMonstersOf(inst)) { const id = reaimOf(inst, m); if (id !== null) retarget(inst, m, id, sc); }\n', '']] },
   { name: 'a Challenge\'s hold is ignored', case: 'redive', edits: [['src/core/hunt/monster-roles.js', " || role.reach === 'spread' || held(role, m, inst)) return null;", " || role.reach === 'spread') return null;"]] },
+  { name: 'the Culvert Bat breaks off as every stalker does', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '  if (cur && keepsTarget(inst, m)) return null;\n', '']] },
+  { name: 'every stalker keeps its target', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '[m.kind].keepsTarget === true;', '[m.kind].role === \'stalker\';']] },
   { name: 'a stalker is held the whole hold', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '(Number.isInteger(role.heldPm) ? role.heldPm : 1000)', '1000']] },
   { name: 'every role breaks a hold early', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '(Number.isInteger(role.heldPm) ? role.heldPm : 1000)', '(Number.isInteger(role.heldPm) ? role.heldPm : 500)']] },
   { name: 'a brute leaves a front hero for a nearer one', case: 'redive', edits: [['src/core/hunt/monster-roles.js', "  if (cur && keep && rowOf(cur) === keep) return null;", ''], ['src/core/hunt/monster-roles.js', "  if (keep) return rowOf(p) === keep || (keep === 'front' && cheb(m, cur) > 1) ? pick : null;", '  if (keep) return pick;']] },

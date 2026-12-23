@@ -285,7 +285,7 @@ export const ROADS = {
   ranks_tip_bonus: 'Każda ranga wzmacnia zdolność {move}, a Rangi od 1 do 5 odblokowują też jej talenty. Powyżej Rangi {n} premia rośnie wolniej: {count} kolejnych rang daje tyle co jedna wcześniejsza.',
   on_bar: 'Pasek akcji',
   not_equipped: 'Poza paskiem',
-  idle: 'Niewydane punkty talentów',
+  idle: 'Kara za niewydane punkty',
   unspent: 'Niewydane',
   ranks_idle: 'Rangi bez efektu',
   damage_taken: 'Otrzymywane obrażenia',

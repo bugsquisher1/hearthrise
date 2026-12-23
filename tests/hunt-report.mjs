@@ -133,7 +133,7 @@ const ARMS = {
     const mend = kept && kept.rules.find((r) => r[0] === 'e0001bb02');
     if (!mend || mend[4] !== 'gold_short') out.push('a slot that waited on the gold reserve and for a target reads ' + JSON.stringify(mend));
     const said = X.W.rulesLines(kept, null).map((l) => l.text);
-    if (!said.includes('Mend never used (down to the gold you wanted to keep)')) out.push('the reserve\'s slot reads ' + JSON.stringify(said));
+    if (!said.includes('Mend never used (Gold Reserve reached)')) out.push('the reserve\'s slot reads ' + JSON.stringify(said));
     /* QA pass 10 F14: a move above the hero's skill read "not enough mana" (the engine asks its mana first), a Party only move alone "condition never
        met" (the engine never asks it): the move's own rule against the server's skills and party is the reason. Skill enough, in a party, or a counted
        wait: the counters'. (The move alone only, Undertow, is cut: a lone hunt's Frost Slam is the party rule's case.) */

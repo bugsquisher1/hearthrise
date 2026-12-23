@@ -27,8 +27,8 @@ export const DEATH_TEXT = Object.freeze({
   /* Said only when the row's level_to is under its level_from. */
   level_dropped: 'You dropped from Level {from} to Level {to}.',
   /* No Blessing was held. {free} is free_until while Blessings are free for this hero, else nothing. */
-  no_blessing: 'You had no Blessing to cut the loss.{free}',
-  free_until: ' They\'re free below Level {level}.',
+  no_blessing: 'No Blessing was active.{free}',
+  free_until: ' Blessings are free below Level {level}.',
   /* {count} is how many Blessings the death used up (the row's `blessings`), {xp} what they kept. */
   blessing_kept: { one: 'A Blessing saved {xp} and is now used up.', other: '{count} Blessings saved {xp} and are now used up.' },
   blessing_used: { one: 'A Blessing was used up.', other: '{count} Blessings were used up.' },

@@ -106,7 +106,7 @@ export const HUD_TEXT = Object.freeze({
   stam_skip_full: '{name} (stamina full)',
   stam_hero: 'Hero',
   /* the hours of this company's own hunting pay the price is (the server's estimate, 1119-ground-pay.generated.sql), on the ground the Hunts window recommends */
-  stam_cost: 'That\'s about {hours} of hunting pay in {ground}.',
+  stam_cost: 'Equal to about {hours} of hunting profit in {ground}.',
 
   /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18, OP-1 of 12-targets 20). The accounts of
      every hero playing in a browser or still active with the game closed; on hover or focus, those heroes and their lines by what they
@@ -187,7 +187,7 @@ export const HUD_TEXT = Object.freeze({
   an_hero_profit: 'Profit/h',
   an_hero_loot: 'Gold and Loot/h',
   an_hero_later: 'Hourly rates available after {min}m',
-  an_hero_soon: 'Rates in a moment',
+  an_hero_soon: 'Calculating rates…',
   an_later: 'Hourly rates available after {min}m',
   an_later_premium: 'Hourly rates available after {min}m',
   an_tab_session: 'Session',

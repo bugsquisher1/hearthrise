@@ -929,7 +929,7 @@ async function dryRule({ fails, open, shot }) {
     await wait(o.page, (q) => /Gold Reserve/.test(document.querySelector(q).innerText), HS + '.hsum-foot', 4000);
     await shot(o.page, 'early-again-dry');
     const foot = await text(o.page, HS + '.hsum-foot'), press = await text(o.page, again);
-    if (went() || !/300 gp Gold Reserve\. The hunt ends when supplies run out\. Press again to go/.test(foot) || !/^Enter Anyway$/i.test(press)) fails.push('EI-18 Hunt Again with nothing to eat and no gold ' + JSON.stringify([went(), foot, press]));
+    if (went() || !/300 gp Gold Reserve\. The hunt ends when supplies run out\./.test(foot) || /Press again/.test(foot) || !/^Enter Anyway$/i.test(press)) fails.push('EI-18 Hunt Again with nothing to eat and no gold ' + JSON.stringify([went(), foot, press]));
     await o.page.click(again);
     await until(() => went() > 0);
     if (went() !== 1) fails.push('EI-18 the second press sent ' + went());

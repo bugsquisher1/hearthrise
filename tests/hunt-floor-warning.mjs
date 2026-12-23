@@ -515,9 +515,9 @@ async function run(base) {
     try {
       globalThis.document = { documentElement: { getAttribute: () => 'iron' } };
       const one = asks({ level: 20, yard }), floor = asks({ yard }), card7 = HW.goAskOf(Object.assign({}, four[0], { read: (k) => (k === 'level' ? { xp: 0, level: 20, into: 0, need: 100 } : four[0].read(k)) }), 'mosslight_glade', { yard });
-      ok('W7', !!one && one.tell === false && one.words === 'Hollis: Stops training. Press again to go.' && asks({ level: 20, yard: '' }) === null, 'Start Hunt over a training companion asks ' + JSON.stringify(one));
-      ok('W7', !!floor && floor.key !== (asks({}) || {}).key && floor.words.startsWith('Hollis: Stops training. '), 'the floor\'s ask loses the training: ' + JSON.stringify(floor));
-      ok('W7', !!card7 && card7.words === 'Hollis: Stops training. Press again to go.', 'the report\'s Hunt Again over a training companion asks ' + JSON.stringify(card7));
+      ok('W7', !!one && one.tell === false && one.words === 'Hollis: Stops training.' && asks({ level: 20, yard: '' }) === null, 'Start Hunt over a training companion asks ' + JSON.stringify(one));
+      ok('W7', !!floor && floor.key !== (asks({}) || {}).key && /^Hollis: Stops training\.( |$)/.test(floor.words), 'the floor\'s ask loses the training: ' + JSON.stringify(floor));
+      ok('W7', !!card7 && card7.words === 'Hollis: Stops training.', 'the report\'s Hunt Again over a training companion asks ' + JSON.stringify(card7));
     } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
     ok('W7', (read('src/shell/windows/hunts.js').match(/yard: yardWords\(sends\)/g) || []).length === 2 && read('src/shell/windows/hunt-summary.js').includes('yard: yardWords(heroes)'), 'Hunts\' page, its press and the report\'s Hunt Again do not all hand the ask who trains');
   }

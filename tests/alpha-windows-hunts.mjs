@@ -115,8 +115,15 @@ async function huntsPure(imp) {
   const cellar = residentsOf('mill_cellar').map((m) => m.id + ':' + m.band + ':' + m.level).join();
   if (cellar !== 'rat:common:2,slime:uncommon:2,hive_wasp:uncommon:4') fails.push('AW-25 the Mill Cellar lives as ' + cellar);
   const thicket = residentsOf('meadowbrook_thicket').map((m) => m.id + ':' + m.band).join();
-  if (thicket !== 'gray_wolf:common,gray_whelp:common,briarcoat_wolf:uncommon,dire_gray:rare,grayjaw:rare') fails.push('AW-25 the Thicket lives as ' + thicket);
+  if (thicket !== 'gray_whelp:common,gray_wolf:common,briarcoat_wolf:uncommon,dire_gray:rare,grayjaw:rare') fails.push('AW-25 the Thicket lives as ' + thicket);
   for (const r of huntRows()) if (!residentsOf(r.hunt).some((m) => m.band === 'common')) fails.push('AW-25 ' + r.hunt + ' has no common creature');
+  /* the word follows the pull a party meets, not the two bodies a pocket is built with (2026-12-23: the Cobalt Beetle, a fifth of the Delvings, was on no list, and the Barn Wasp, a fifth
+     of Wickstead, was rare) */
+  { const { killShares } = await imp('src/core/drop-rate.js'), { OPEN_GROUNDS: OG } = await imp('src/data/hunt-grounds.js');
+    for (const g of Object.values(OG)) { const shares = killShares(g); if (!shares) continue; const listed = residentsOf(g.hunt), low = listed.find((m) => m.band !== 'common'), want = Object.keys(shares);
+      if (listed.length !== want.length || want.some((id) => !listed.some((m) => m.id === id && m.share === shares[id])) || listed.some((m, i) => i && m.share > listed[i - 1].share) || (low && low.share >= 0.25)) fails.push('AW-25S ' + g.hunt + ' lists ' + listed.map((m) => m.id + ':' + m.band).join()); }
+    const word = (h, id) => (residentsOf(h).find((m) => m.id === id) || {}).band;
+    if (word('cobalt_delvings', 'cobalt_beetle') !== 'uncommon' || word('wickstead', 'barn_wasp') !== 'uncommon') fails.push('AW-25S the Cobalt Beetle reads ' + word('cobalt_delvings', 'cobalt_beetle') + ', the Barn Wasp ' + word('wickstead', 'barn_wasp')); }
   /* What drops (the loot bands, 2026-10-23): every Rare and Trophy row of the ground's creatures, item and carrier, the
      Trophies last, never a Scarce piece; the hourly gear a line a tier, the worn weight's line word first. */
   const { homesOn } = await imp('src/core/signature-roll.js'), { OPEN_GROUNDS: OPEN_G } = await imp('src/data/hunt-grounds.js');

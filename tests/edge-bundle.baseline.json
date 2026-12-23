@@ -1448,6 +1448,11 @@
         "bytes": 4197600,
         "on": "2026-12-23",
         "why": "tool fittings (S-231, claude/project-thread-exm6eo): three item rows, their recipes and the fitting terms in src/data/trades.js and src/core/trades.js, on set/v0.3.40 b6788fbc74"
+      },
+      {
+        "bytes": 4200869,
+        "on": "2026-12-23",
+        "why": "the new interface's copy joins 0.3.40: training's stops by Level and Gold Reserve (core/hunt/training.js), the sealed finds' rules (core/rare-items.js), the hunt's risk on its row, and both sides' data rows"
       }
     ]
   }

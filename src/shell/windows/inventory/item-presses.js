@@ -151,7 +151,6 @@ function askHtml(st, sub, o) {
   } else if (ask.kind === 'hands') {
     q = t('details.ask_hands', { item }); foot = yes(t('controls.equip'));
     row(t('details.hero'), ask.hero); row(t('details.removes_k'), ask.off);
-    if (ask.kit) row(t('details.saves_to'), ask.kit);   // the loadout in use takes the change: said while Cancel still keeps it
   } else if (ask.kind === 'friend') { q = t('details.ask_give', { item, hero: ask.name }); foot = yes(t('details.give_yes')); suits(); }
   else if (ask.kind === 'burn') { q = t('details.ask_burn', { item }); foot = yes(t('hearth.burn')); }
   else if (ask.kind === 'outfit') {

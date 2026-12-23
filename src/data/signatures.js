@@ -65,7 +65,7 @@
 // BATCH 3 (15 "Decision: count and size" batch 3, lane/signatures-batch-3, 2026-11-27: the runes, procs, low health, utility rows,
 // #19 and #20's new rules, the Challenge's; the readings are 15 "Batch 3, measured"). Every rule a reaction row on the pieces above or a new
 // general one (a `pull` moment, the moment's monsters `list`, the filters `family` `single` `boss`, `every` moments, the doers'
-// `to`), except two that are no reaction and read `signature` where they act: `saves` (abilities.js fire) and `stackPlus` (status.js):
+// `to`), except one that is no reaction and reads `signature` where it acts: `saves` (abilities.js fire):
 //   #1  Bannerman's Pavise      tank      taunt -> Armor Break on each monster the Challenge took (#1's Blunted read 0: a new rule, its home kept)
 //   #19 Lock-Keeper's Chain     healer    near_fall (a hero crossing its near-fall line) -> Spring Tide ready, once a 30 s clock (the name new:
 //                                         the Tower's Gold lock already holds the Passing-Bell Hammer)
@@ -76,10 +76,12 @@
 //   #26 Thrower's Ring          healer    shield_break (a shell the wearer cast) -> that shell's hero heals 6% of its max health
 //   #27 Riverstone Earrings     healer    heal (a Water rune heal) -> the hero healed gets mana of 10% of the HP it landed (a coin piece)
 //   #28 Vault Leech Ring        healer    death (a monster carrying the wearer's Sickness) -> pass the Sickness on
-//   #29 Fledgling Claw          axes      stackPlus: the wearer's Bleed lands a sixth stack on a monster at five
+//   #29 Fledgling Claw          axes      cast (a Rupture rune spell) -> one Bleed stack more on each monster it Bleeds (2026-12-23: the raised
+//                                         stack cap it carried read 0, a monster dies at two stacks)
 //   #31 The Cellar Key          healer    death, every fifth -> heal each hero of the party 3% of its max health ("a 20% chance" drawn by no dice)
 //   #33 Teamster's Mitts        tank      kill -> 2% of the wearer's max mana (a coin piece)
-//   #38 Drowned Signet          ranger    hit (a boss, left under 25%) -> Emboldened at 1.5 times its row, 10 s, on each hero of the party, once a boss
+//   #38 Drowned Signet          ranger    hit leaving a monster under half -> Emboldened at 0.7 of its row, 4 s, on each hero of the party
+//                                         (2026-12-23: a boss left under 25%, once a boss, read 0.1% party XP)
 //   #42 Night Carter's Boots    tank      pull -> Chill 3 s on every monster of the pull's pack
 //   #43 Bull's Tooth            ranger    kill (a single-target blow) -> carry its overkill to the nearest monster
 // BATCH 3'S UNDER ROWS, RULED (game designer, lane/designer-sig-batch4, 2026-11-28; 15 "Batch 3's under rows, ruled"; each row's reading there):
@@ -92,7 +94,7 @@
 //   #43 Bull's Tooth            hit (single-target) leaving a monster under 30% -> echo of all of it (in band, fails the spread: a brute filter)
 // RULED OUT, their rows as batch 3 built them until batch 4 rewrites each on its piece (HANDOFFS 2026-11-28 designer-sig-batch4): #26
 // Thrower's Ring (a broken shell's breaker Blunted), #28 Vault Leech Ring (Sickness on the monster attacking the lowest ally), #33 Teamster's
-// Mitts (Power Strike's Signature: a one-monster taunt). #38 waits on the boss cell, #29 on Gash.
+// Mitts (Power Strike's Signature: a one-monster taunt).
 // LEFT FOR BATCH 4 (their pieces are no reaction): the auras #34 and #35 and the pair #45 and #46 (a standing effect, by distance or by a
 // partner in the party), the mana-cost rows #32, #37 and #44 (a cast that costs no mana or costs health), #40 (the drop roller's remains,
 // lane/drop-formula's roller) and #41 (an arrow returned: the reference ranger shoots store arrows bought a shot, so a returned arrow is a
@@ -124,7 +126,7 @@
 //   #33 Teamster's Mitts        cast (of Power Strike) -> Braced on the wearer: the next blow at it at half
 //   #42 Night Carter's Boots    windup at an ally under half -> Blunted on its caster: that blow at half
 //   #25 The Cold Candle         saves Frost Lance's rune only (`saves.of`)
-// #29 is read as built (Gash on the bar); #38 keeps its boss row, dark, until its ground rule is ruled (two ground shapes read under).
+// #29 and #38 have new rules since 2026-12-23 (their rows).
 // BATCH 6 (the zones thread, 2026-12-15; 15 "Batch 6, the last-pool grounds"), one a staged ground, no drop row until it opens:
 //   #49 Flesher's Strop         hit (of Precision Shot) -> echo 70%
 //   #50 Burnmaster's Tally      hit (of Fireball, on a Chilled monster) -> echo 100%, and Guarded on the party 10 s (+6.2, just under: a reaction's pm stops at 1000)
@@ -152,7 +154,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 const sig = (row) => Object.freeze({ ...row, home: Object.freeze(row.home), best: Object.freeze(row.best),
-  ...(row.saves ? { saves: Object.freeze({ ...row.saves }) } : {}), ...(row.stackPlus ? { stackPlus: Object.freeze({ ...row.stackPlus }) } : {}),
+  ...(row.saves ? { saves: Object.freeze({ ...row.saves }) } : {}),
   ...(row.costs ? { costs: Object.freeze({ ...row.costs }) } : {}), ...(row.aura ? { aura: Object.freeze({ ...row.aura }) } : {}), ...(row.save ? { save: Object.freeze({ ...row.save }) } : {}),
   ...(row.raise ? { raise: Object.freeze({ ...row.raise }) } : {}),
   reacts: Object.freeze(row.reacts.map((r) => Object.freeze({ ...r }))) });
@@ -272,8 +274,9 @@ export const SIGNATURES = Object.freeze({
     saves: { family: 'ice', every: 1, of: 'frost_lance' }, reacts: [] }),
   fledgling_claw: sig({ id: 'fledgling_claw', n: 29, name: 'Fledgling Claw', slot: 'necklace', family: 'rupture',
     home: { kind: 'monster', id: 'wyvern_fledgling' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
-    tip: 'Rupture rune spells: Bleed on the target can stack to 6 instead of 5',
-    stackPlus: { status: 'bleed', n: 1 }, reacts: [] }),
+    /* (2026-12-23: the raised stack cap read 0: a monster died at two stacks. One more pays from the first cast) */
+    tip: 'Rupture rune spells apply 1 more Bleed stack',
+    reacts: [{ on: 'cast', family: 'rupture', do: 'status', status: 'bleed' }] }),
   riverstone_earrings: sig({ id: 'riverstone_earrings', n: 27, name: 'Riverstone Earrings', slot: 'earrings', family: 'water',
     home: { kind: 'monster', id: 'banded_pikeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
     tip: 'Water rune heals: you get back 0.5% of your max mana',
@@ -292,8 +295,9 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'cast', of: 'power_strike', do: 'boon', to: 'self', status: 'braced' }] }),
   drowned_signet: sig({ id: 'drowned_signet', n: 38, name: 'Drowned Signet', slot: 'ring',
     home: { kind: 'monster', id: 'captain_hask' }, best: { seat: 'ranger', ground: 'muster_barrows' },
-    tip: 'Your target boss below 25% health: you and your party deal 15% more damage for 10 s (once per boss)',
-    reacts: [{ on: 'hit', boss: true, belowPm: 250, do: 'boon', to: 'party', status: 'emboldened', pw: 1500, ms: 10000, clockMs: 600000, per: 'target' }] }),
+    /* (2026-12-23: a boss's last quarter is about five moments an hour on Muster and read 0.1% party XP, so any target starts it, at half) */
+    tip: "Hitting a target below 50% health increases your party's damage by 7% for 4 s",
+    reacts: [{ on: 'hit', belowPm: 500, do: 'boon', to: 'party', status: 'emboldened', pw: 700, ms: 4000 }] }),
   night_carters_boots: sig({ id: 'night_carters_boots', n: 42, name: 'Night Carter\'s Boots', slot: 'boots',
     home: { kind: 'monster', id: 'night_carter' }, best: { seat: 'healer', ground: 'pyre_field' },
     tip: 'When a monster winds up a blow at an ally below half health, that blow lands at half',
@@ -379,7 +383,8 @@ export const SIGNATURES = Object.freeze({
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
-    tip: 'Flame Strike: your party deals 10% more damage for 4 s',
+    /* (the tip says 7%, not Emboldened's 10%: a hunt holds a bonus like it to 20 power steps, amount.js heldMorePct) */
+    tip: 'Flame Strike: your party deals 7% more damage for 4 s',
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
   /* Gallowgate: Hangman Crale's lantern, the light the body takers fear (base wolfram_shield) */
   grave_lantern: sig({ id: 'grave_lantern', n: 53, name: 'Grave Lantern', slot: 'shield',

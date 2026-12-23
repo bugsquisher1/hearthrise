@@ -84,6 +84,7 @@
 :root[data-ui="iron"] .bt-pl > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .bt-pl > span { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: 0; color: var(--bt-k); }
 :root[data-ui="iron"] .bt-pl > b { font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--k-value); }
+:root[data-ui="iron"] .bt-pl[data-long] > b { font-size: var(--t-h3); line-height: 1.57; }
 :root[data-ui="iron"] .bt-pl > em { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); }
 
 /* ── THE NEXT KEEPER ── */

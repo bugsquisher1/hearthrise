@@ -167,7 +167,7 @@ async function checks(overrides, shots, opts) {
         await pick(two.page, 'hours', 8);
         const e = await said(two.page, '.tr-end b');
         await shot(two.page, 'training-two-at-once-1366');
-        if (e !== 'Duration Reached and Gold Runs Out') fails.push('TI-3 two conditions at once read ' + JSON.stringify(e));
+        if (e !== 'Duration Reached, Gold Runs Out') fails.push('TI-3 two conditions at once read ' + JSON.stringify(e));
       }
       await two.ctx.close();
       const own = await on({ ...ITEMS, limits: true, max: null, dummy: { owned: ['melee'] } });
@@ -176,7 +176,7 @@ async function checks(overrides, shots, opts) {
         await own.page.waitForTimeout(200);
         const e = await said(own.page, '.tr-end b'), n = (await own.page.$$(W + '.tr-stops .tr-drop')).length, c = await cells(own.page);
         await shot(own.page, 'training-home-1366');
-        if (e !== 'Stopped by Hand' || n !== 2 || c.Duration !== 'No Limit' || c['Total Cost'] !== 'Free') fails.push('TI-3 the home dummy with no limit reads ' + JSON.stringify({ e, n, c }));
+        if (e !== 'Stopped Manually' || n !== 2 || c.Duration !== 'No Limit' || c['Total Cost'] !== 'Free') fails.push('TI-3 the home dummy with no limit reads ' + JSON.stringify({ e, n, c }));
       } else fails.push('TI-3 CONTROL: the window did not open for the home dummy');
       await own.ctx.close();
     }
@@ -211,7 +211,7 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(200);
         const q = await said(page, '.tr-ask > span');
         await shot(page, 'training-buy-ask-1366');
-        if (q !== 'Buy for 450,000 gp?' || n()) fails.push('TI-5 Buy asked ' + JSON.stringify(q) + ' and sent ' + n());
+        if (q !== 'Buy this item for 450,000 gp?' || n()) fails.push('TI-5 Buy asked ' + JSON.stringify(q) + ' and sent ' + n());
         else {
           await act(page, 'gear-no');
           await page.waitForTimeout(200);
@@ -238,7 +238,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('TI-6')) {
       const party = (e) => { e.party = { leader: 0, self: 0, leader_seat: 0, self_seat: 0, members: [{ seat: 0, unit: 0, name: 'Tyler' }, { seat: 1, unit: 1, name: 'Mira' }] }; };
-      for (const [name, o, re] of [['a party', { env: party }, /^Training is not available in a party\.$/], ['a low Level', { level: 7 }, /^Requires Level 10\.$/], ['no gold', { gold: 1840 }, /^Need 860 More gp\. The first hour costs 2,700 gp\.$/]]) {
+      for (const [name, o, re] of [['a party', { env: party }, /^Training is not available in a party\.$/], ['a low Level', { level: 7 }, /^Requires Level 10\.$/], ['no gold', { gold: 1840 }, /^Need 860 more gp\. The first hour costs 2,700 gp\.$/]]) {
         const { ctx, page, s, ready } = await on({ ...ITEMS, ...o }), why = ready ? await said(page, '.tr-why') : null, off = ready && await page.$(W + '[data-hs-act="train-start"]:disabled');
         if (ready) await shot(page, 'training-off-' + name.replace(/ /g, '-') + '-1366');
         if (!re.test(why || '') || !off) fails.push('TI-6 with ' + name + ' it says ' + JSON.stringify(why) + (off ? '' : ', and Start is on'));

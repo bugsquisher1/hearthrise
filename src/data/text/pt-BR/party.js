@@ -18,7 +18,7 @@ export const PARTY = {
   lead_words: 'Líder do Grupo: {name}',
   kick_ask: 'Remover {name} do grupo?',
   leave_ask: 'Sair do grupo?',
-  kicked: '{name} saiu do grupo por remoção',
+  kicked: '{name} não está mais no grupo.',
   lead_pin: 'Liderar',
   lead_unpin: 'Redefinir Líder',
   lead_pinned: 'O grupo tem um novo líder',

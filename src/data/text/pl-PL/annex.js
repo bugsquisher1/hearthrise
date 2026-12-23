@@ -186,7 +186,7 @@ export const ANNEX = {
   ac_kept: 'Zachowane anonimowo',
   ac_trades: 'Wymiany z graczami',
   ac_record: 'Tylko zapis',
-  ac_bought: 'Zakupy za pieniądze',
+  ac_bought: 'Zakupy za prawdziwe pieniądze',
   ac_back: 'Odzyskiwanie',
   ac_for: 'Możliwe przez',
   ac_final: 'Ostateczne usunięcie',

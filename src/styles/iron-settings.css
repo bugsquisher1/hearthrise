@@ -79,6 +79,7 @@
 /* ── COMBAT TEXT ── */
 :root[data-ui="iron"] .si-presets { display: flex; justify-content: space-between; gap: 5px; margin: 6px 0; }
 :root[data-ui="iron"] .si-presets > .hh-tool { flex: 1 1 auto; margin: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; font-size: var(--t-small); letter-spacing: .01em; }
+:root[data-ui="iron"]:lang(pl) .si-presets > .hh-tool { padding-left: 1px; padding-right: 1px; font-size: var(--t-micro); letter-spacing: 0; }   /* the longest words of the three languages, on one line */
 :root[data-ui="iron"] .si-copy { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
 :root[data-ui="iron"] .si-copy > .hh-tool { margin: 0; }
 :root[data-ui="iron"] .si-pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); gap: 0 18px; }

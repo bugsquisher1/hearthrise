@@ -14,7 +14,7 @@
 //   EW-6  signing out greets a known player; signing in lists the hero as the server holds it, and Play enters
 //   EW-7  no page error, nothing left the machine
 //   EW-8  at 1366x768 in English, Portuguese and Polish, a refusal standing: every word and press of Create Account and of hero creation (each
-//         weapon) is whole inside its window, nothing has to be scrolled to, and the sound's press is clear of the window
+//         weapon) is whole inside its window, the note beside Enter on one line, nothing has to be scrolled to, and the sound's press is clear of it
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
@@ -53,6 +53,8 @@ try {
     while (all.nextNode()) { range.selectNodeContents(all.currentNode); if (past(range.getBoundingClientRect())) out.push(all.currentNode.data.trim()); }
     for (const b of body.querySelectorAll('button, input')) if (past(b.getBoundingClientRect())) out.push('[' + (b.textContent || b.className || b.name) + ']');
     for (const e of [body, ...body.querySelectorAll('.id-fill')]) if (e.scrollHeight > e.clientHeight + 1 && getComputedStyle(e).overflowY !== 'visible') out.push('scrolls ' + (e.scrollHeight - e.clientHeight) + ' px');
+    const need = body.querySelector('.id-need');
+    if (need && need.getClientRects().length && need.textContent) { range.selectNodeContents(need); if (range.getClientRects().length > 1) out.push('"' + need.textContent + '" breaks over two lines'); }
     if (sound.left < win.right && sound.top < win.bottom) out.push('the sound lies over it');
     return out;
   });

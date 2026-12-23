@@ -164,7 +164,7 @@
 :root[data-ui="iron"] .id-kit dd { margin: 0; font-size: var(--t-micro); font-weight: 700; line-height: 1.2; color: var(--k-value); }
 :root[data-ui="iron"] .id-grow { line-height: 1.3; color: var(--k-ink); text-wrap: balance; }
 :root[data-ui="iron"] .id-create > .id-go { position: relative; display: flex; align-items: center; gap: calc(4 * var(--m-ap)); padding-top: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"]:not(:lang(en)) .id-go > button { padding-inline: calc(5 * var(--m-ap)); letter-spacing: .02em; }
+:root[data-ui="iron"]:not(:lang(en)) .id-go > button { min-width: 0; padding-inline: calc(4 * var(--m-ap)); letter-spacing: 0; }
 :root[data-ui="iron"] .id-need { margin-left: auto; color: var(--k-tab-n); }
 :root[data-ui="iron"] .id-reader > .id-kitrow { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); font-size: var(--t-micro); line-height: 1.2; }
 :root[data-ui="iron"] .id-kitrow b { display: block; font-size: var(--t-small); color: var(--k-value); }

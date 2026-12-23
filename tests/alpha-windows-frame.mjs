@@ -809,7 +809,7 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['AW-93 Hunts covers the bar on a 768 px screen', 'src/shell/window-manager.js', 'export const DOCK_ROOM_PX = 490;', 'export const DOCK_ROOM_PX = 525;'],
   ['AW-93 a docked window stops above the bar on a short World again', 'src/shell/window-manager.js', 'return Number.isFinite(cap) && (rise || cap < DOCK_ROOM_PX) && need > cap;', 'return false && need > cap;'],
-  ['AW-95 a window rises over the action bar in a hunt again', 'src/shell/window-fit.js', 'if (cap !== null && !hunt && overBar(cap, Infinity, rise)) {', 'if (cap !== null && overBar(cap, Infinity, rise)) {'],
+  ['AW-95 a window rises over the action bar in a hunt again', 'src/shell/window-fit.js', 'if (cap !== null && (!hunt || hunt.calm) && overBar(cap, Infinity, rise)) {', 'if (cap !== null && overBar(cap, Infinity, rise)) {'],
   ['AW-100 the doll\'s wells never fit a short column', 'src/shell/windows/inventory/doll.js', "    doll.style.setProperty(FIT, dollWell(room, parseFloat(cs.rowGap) || 0, parseFloat(cs.paddingTop) || 0) + 'px');\n", ''],
   ['AW-95 a docked window lies over the hunt bar again', 'src/shell/window-fit.js', '    if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);', '    if (false) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);'],
   /* a phone's sheet is full height in a hunt too (set v0.3.9, critic audit 2026-12-11): the bar steps beside it only by hunt.css, so the

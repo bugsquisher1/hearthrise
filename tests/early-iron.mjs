@@ -212,7 +212,8 @@ const twoHeroes = (env) => async (page) => {
 async function slainRule({ fails, open, shot }) {
   const env = slainWorld(), o = await open({ ...VIEW, before: twoHeroes(env) }), W = '[data-hs-win="death"] ', CARD = '.hp-fell ';
   const box = (sel) => o.page.$eval(sel, (e) => { const b = e.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom) }; }).catch(() => ({ t: null, b: null }));
-  const push = (slot) => o.page.evaluate(([uid, at, e]) => window.__hub.send('hr:' + uid + ':' + at, { t: 'state', frame: e.version, env: e }), [UID, slot, Object.assign(withServerLevel(clone(env[slot])), { version: 900 + slot })]);
+  let sent = 900;
+  const push = (slot) => o.page.evaluate(([uid, at, e]) => window.__hub.send('hr:' + uid + ':' + at, { t: 'state', frame: e.version, env: e }), [UID, slot, Object.assign(withServerLevel(clone(env[slot])), { version: sent++ })]);
   if (o.up) { await wait(o.page, () => !!document.querySelector('.hp-fell'), null, 8000); await push(0); }
   if (!o.up || !(await wait(o.page, (w) => !!document.querySelector(w + '.dc'), W, 8000))) fails.push('EI-7 no card for the slain hero of the party: ' + (await text(o.page, '.hp-party')));
   else {
@@ -223,6 +224,25 @@ async function slainRule({ fails, open, shot }) {
     if (!/^(1 )?Brannoc Slain Havora · Idle$/.test(mine) || !(await wait(o.page, () => !document.querySelector('.hp-your').hidden, null, 500))) fails.push('EI-7 Your Heroes reads ' + JSON.stringify(mine));
     if (!/Risk Bold → Steady A death lowers Risk for the rest of the hunt\. On Steady, the party retreats before a hero dies\./.test(say)) fails.push('EI-7 the card does not say what the lower Risk means: ' + say.slice(0, 400));
     if (!/Blessing None/.test(say)) fails.push('EI-7 the card says a Blessing none was held for: ' + say.slice(0, 300));
+    /* H147: until that hunt saves, its Risk still reads Bold: the card says what the death made it; a hunt the party began since keeps its own Risk */
+    const party = env[0].danger.playing, began = env[0].hunt.session.hunt_from, risks = [];
+    for (const from of [began, new Date(Date.parse(env[0].now) + 60000).toISOString()]) {
+      env[0].danger.playing = Object.assign({}, party, { risk: 'bold' }); env[0].hunt.session.hunt_from = from;
+      await push(0); await o.page.waitForTimeout(500);
+      risks.push((await text(o.page, W + '.dc-party')).replace(/ A death.*/, ''));
+    }
+    env[0].danger.playing = party; env[0].hunt.session.hunt_from = began;
+    await push(0); await o.page.waitForTimeout(500);
+    if (!/Risk Bold → Steady/.test(risks[0]) || !/Risk Bold(?! →)/.test(risks[1])) fails.push('EI-7 before the party\'s hunt has saved, and in a hunt begun since, the card reads ' + JSON.stringify(risks));
+    await o.page.evaluate(() => document.activeElement && document.activeElement.blur());
+    await o.page.keyboard.press('Enter');
+    await wait(o.page, () => !!document.querySelector('[data-hs-win="chat"]'), null, 6000);
+    await o.page.waitForTimeout(300);
+    const lies = await o.page.evaluate((w) => { const c = document.querySelector(w), chat = document.querySelector('[data-hs-win="chat"]'), b = chat && chat.getBoundingClientRect(), a = c.getBoundingClientRect(); return !b || b.top >= a.bottom || b.right <= a.left ? 'apart ' + JSON.stringify([a, b]) : Number(getComputedStyle(chat).zIndex) < Number(getComputedStyle(c).zIndex) ? 'under' : 'over'; }, W);
+    if (lies !== 'under') fails.push('EI-7 Chat lies ' + lies + ' the card, not under it');
+    await shot(o.page, 'early-slain-chat');
+    await o.page.evaluate(() => { document.activeElement.blur(); document.querySelector('[data-hs-close="chat"]').click(); });
+    await o.page.waitForTimeout(300);
     const back = await o.page.evaluate((w) => Number(getComputedStyle(document.querySelector(w.trim()), '::before').opacity), W);
     if (!(back >= 0.94)) fails.push('EI-7 the fight reads through the card: its ground is ' + back);
     const over = await o.page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="death-bless"]'), was = b.textContent; b.textContent = 'Pobłogosław: Bartholomew — 16,629 gp'; const n = b.scrollWidth - b.clientWidth; b.textContent = was; return n; }, W);
@@ -794,6 +814,9 @@ const MUTANTS = [
   ['EI-3 the card stands aside as a centred window does', 'src/styles/iron.css', ':not(.is-moved, [data-hs-win="death"])', ':not(.is-moved)'],
   ['EI-7 a slain hero keeps its place in the party', 'src/shell/widgets/iron-fallen.js', 'return !own || !slots.has(own.slot);', 'return true;'],
   ['EI-7 the fight shows through the card', 'src/styles/early.css', '::before { opacity: .96;', '::before { opacity: .74;'],
+  ['EI-7 the card says Bold until the hunt saves', 'src/shell/windows/death-iron.js', "h.huntFromMs <= d.row.atMs) plays", "false) plays"],
+  ['EI-7 a new hunt\'s Risk is taken for the old one\'s', 'src/shell/windows/death-iron.js', "h.huntFromMs <= d.row.atMs) plays", "true) plays"],
+  ['EI-7 Chat lies over the card', 'src/shell/shell.js', "keep.has('death') && uiIron(doc) ? 9 : p.z", "false ? 9 : p.z"],
   ['EI-7 a long press never takes a second line', 'src/styles/early.css', 'white-space: normal; text-wrap: balance; }', '}'],
   ['EI-7 Details lengthen the card again', 'src/styles/early.css', '.dc-swap > * { grid-area: 1 / 1; min-width: 0; }', '.dc-swap > * { min-width: 0; }'],
   ['EI-7 the row says None once Blessed', 'src/shell/windows/death-iron.js', "missing === false ? ['hunts.f_blessing_on', 'gain'] : ", ''],

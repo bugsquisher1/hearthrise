@@ -3,7 +3,7 @@
 //
 // stripSeats is who they are, for the strip and for whatever else on the page speaks of the party (hunt-facts.js, hunts-iron.js). Display only.
 // ════════════════════════════════════════════════════════════════════════
-import { rows, text, cls, attr, element } from '../../render/paint.js';
+import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { shortTime } from '../../render/format.js';
@@ -54,7 +54,9 @@ export function patchParty(ul, ctx, r) {
       text(word, fitSay(fit));
       attr(word, 'data-tone', fit ? fit.tone : null);
       text(li.querySelector('.hi-seat-lv'), Number.isInteger(s.level) ? t('hunting.level', { level: s.level }) : '');
-      text(li.querySelector('.hi-seat-st > b'), Number.isFinite(s.staminaMs) ? staminaWords(s.staminaMs) : '');
+      const st = li.querySelector('.hi-seat-st'), known = Number.isFinite(s.staminaMs);   // another player's Stamina is not told to this one: no label without its value
+      prop(st, 'hidden', !known);
+      text(st.lastElementChild, known ? staminaWords(s.staminaMs) : '');
     },
   });
 }

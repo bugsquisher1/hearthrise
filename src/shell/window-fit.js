@@ -75,6 +75,7 @@ export function dockedHeight(w) {
  *  THE HUNT'S CONTROLS STAY IN REACH (`hunt`, play gate 2026-11-13: at 1280x720 the bag docked in town lay over Leave hunt and the
  *  bar's Setup, Target and stance; Tyler 10-25: "Not having it there is dangerous for the player"). In a hunt no window rises over
  *  the bar, and a docked window whose column crosses a top bar (`hunt.tops`, the rows marked keepClear) starts one gap below it.
+ *  A training (`hunt.calm`) keeps them clear of the top bar and lets them rise as in town: Work's order was cut in half at 1366x768 (town review T109).
  *  `floor`: the navigation dock under ?ui=iron (iron-dock.js), which no S or M window lies over, risen or not; an L window covers it (iron-hud.css). */
 export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = []) {
   for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal)')) {
@@ -88,14 +89,15 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
        above it and fits its content to that room (play-test 2026-12-21 P1-1: the Hunt Report and the bag covered the bar's right half; the
        bag recomposes instead, inventory/iron.js); in a hunt nothing rises, as ever */
     const rise = w.classList.contains('is-rise') || (ironRoot(w) && (w.classList.contains('is-size-l') || w.classList.contains('is-size-r')));
-    if (cap !== null && !hunt && overBar(cap, Infinity, rise)) {
+    if (cap !== null && (!hunt || hunt.calm) && overBar(cap, Infinity, rise)) {
       /* what it needs: its height with no cap and no trims (the frame's own CSS still holds it inside the World) */
       clearTrims(w);
       if (w.style.maxHeight) w.style.maxHeight = '';
       /* a few px short is no reason to cover the bar: the page gives them up (the 2560 Hunts window needs 6) */
       over = overBar(cap + (ironRoot(w) ? gap : 0), w.offsetHeight, rise);
     }
-    const least = over && stand.length ? dockCap(at, stand, gap) : null;
+    const dockAt = over && stand.length ? dockCap(at, stand, gap) : null, foot = over && hunt ? layer.clientHeight - gap - at.top : null;   // started lower than its CSS counts on, it still ends inside the World
+    const least = dockAt === null || foot === null ? dockAt ?? foot : Math.min(dockAt, foot);
     const v = over ? (least === null ? '' : least + 'px') : cap === null ? '' : cap + 'px';
     if (w.style.maxHeight !== v) w.style.maxHeight = v;
     dockedCap.set(w, { cap: v ? parseFloat(v) : null, over });

@@ -187,7 +187,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
       else cls(b, 'is-dep', x.p.stored);
     } });
   const waits = stacks.reduce((n, s) => n + s.n, 0), now = stacks.reduce((n, s) => n + s.now, 0);
-  factRow(seals.querySelector('.rp-rows'), doc, cur && (waits || found) ? [[t('summary.rp_found_now'), whole(found)], waits > now ? [t('summary.rp_found_before'), whole(waits - now)] : null] : []);
+  factRow(seals.querySelector('.rp-rows'), doc, cur && (waits || found) ? [found || !end ? [t('summary.rp_found_now'), whole(found)] : null, waits > now ? [t('summary.rp_found_before'), whole(waits - now)] : null] : []);
   /* ── Deaths ── */
   const falls = heroes.flatMap((o) => deathsOf(o, cards.get(o.slot)).map((x, i) => Object.assign({ k: o.slot + ':' + i, name: nameOf(o) }, x))), deaths = left.querySelector('.rp-deaths');
   prop(deaths, 'hidden', !falls.length);

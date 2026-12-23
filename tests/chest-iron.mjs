@@ -232,6 +232,7 @@ const MUTANTS = [
   ['HC-3 a boost the Cinders do not cover can be sent', D + 'chest-model.js', 'if (short > 0) return', 'if (false) return'],
   ['HC-4 a boost that adds nothing is not said', D + 'chest-view.js', 'b.cost > m.sure.cost', 'false'],
   ['HC-5 a Super Rare is left out of the loot', D + 'chest-loot.js', 'if (o.bundle) out.push(', 'if (false) out.push('],
+  ['HC-5 a chest of several names the chance of one with no Cinders, not the next one\'s own', D + 'chest-loot.js', 'const next = then ? then.ppm : k', 'const next = k'],
   ['HC-5 the opening plays with reduced motion on', D + 'chest.js', 'sc.icPlay = still(ctx) ? null :', 'sc.icPlay = false ? null :'],
   ['HC-6 a refusal says nothing', D + 'chest-view.js', "sc.pending ? '' : sc.msg || (w && w.words)", "sc.pending ? '' : (w && w.words)"],
   ['HC-7 the week\'s limit does not hold Open off', D + 'chest-model.js', 'if (m.left === 0) return', 'if (false) return'],

@@ -16,6 +16,7 @@
 //   HU-12 a warned ground says so once: its Depth bar and its press in view, and the press asks without naming the heroes again (H21)
 //   HU-13 the plates stand in one place on Steady and on Bold; on Bold the record is still in view, the page ends on a whole row, and the arrow on the
 //         Hunting Risk head goes to the rest and back (H35, H54)
+//   HU-15 a press while a Risk is being saved is kept (H71): the last Risk pressed is the one saved, then Start Hunt goes; a save refused starts nothing
 //   HU-3  on Bold what a death takes stands under the Risk on every tab; on Steady it does not
 //   HU-4  XP and profit an hour are the player's own record or "No Record Yet", never an estimate
 //   HU-5  leaving a hunt for another ground opens the comparison and sends nothing; its presses and the foot's are whole in
@@ -290,6 +291,23 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-14', it);
     }
+    if (runs('HU-15')) await Promise.all([true, false].map(async (saves) => {
+      const it = await show(SIZES[0], { answer: { hr_hunt_risk_set: (b) => {
+        if (!saves) return { ok: false, error: 'rate_limited' };
+        it.s.env.danger = Object.assign({}, it.s.env.danger, { risk: b.p_risk });
+        return { ok: true, envelope: it.s.next() };
+      } } }), { page, s } = it;
+      await page.route(/hr_hunt_risk_set/, async (r) => { await new Promise((ok) => setTimeout(ok, 500)); await r.fallback(); });
+      if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-15 CONTROL: the window did not open'); await it.ctx.close(); return; }
+      await page.waitForTimeout(400);
+      const from = s.calls.length, went = () => s.calls.slice(from).filter((c) => c.name === 'hr_hunt_risk_set' || /enter|start/.test((c.body && c.body.verb) || c.name)).map((c) => (c.name === 'hr_hunt_risk_set' ? c.body.p_risk : 'start'));
+      for (const sel of ['[data-risk="bold"]', '[data-risk="careful"]', '.hw-hunt-enter']) { await page.evaluate((q) => document.querySelector(q).click(), W + sel); await page.waitForTimeout(60); }
+      const soon = went(), off = await page.evaluate((w) => document.querySelector(w + '.hw-hunt-enter').disabled, W);
+      await page.waitForTimeout(2200);
+      const all = went(), want = saves ? 'bold,careful,start' : 'bold';
+      if (soon.includes('start') || !off || [...new Set(all)].join() !== want) fails.push('HU-15 Bold, Careful and Start Hunt pressed at once, the save ' + (saves ? 'kept' : 'refused') + ': ' + JSON.stringify([soon, off, all]));
+      await it.ctx.close();
+    }));
     if (runs('HU-3', 'HU-4', 'HU-9', 'HU-11')) {
       const it = await show(SIZES[0], {}), { page } = it, perf = async () => page.evaluate((w) => { const e = document.querySelector(w + '.hd-perf'); return e.innerText.replace(/\s+/g, ' '); }, W);
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-4 CONTROL: the window did not open');
@@ -402,6 +420,9 @@ async function planted(over) {
 const MUTANTS = [
   ['HU-1 the wide window is given to no screen', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', bigWidth: 2160,", "id: 'hunts', size: 'l',"],
   ['HU-2 the names never move off each other', 'src/shell/windows/hunt-map.js', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy);', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy).slice(0, 1);'],
+  ['HU-15 a Start pressed while the Risk is saved is lost', 'src/shell/windows/hunts.js', 'sc.saving.enter = hunt;', ''],
+  ['HU-15 a second Risk pressed while the first is saved is lost', 'src/shell/windows/company-pane.js', 'sc.saving.risk = risk;', ''],
+  ['HU-15 a Start goes though the Risk was refused', 'src/shell/windows/company-pane.js', 'if (r.ok && held.enter)', 'if (held.enter)'],
   ['HU-14 a picture that comes late is never painted', 'src/shell/windows/depth-guide.js', 'if (cv.isConnected) paint();', ''],
   ['HU-14 a low window keeps its pictures and loses the Depth bar', 'src/shell/windows/hunt-iron-page.js', "cls(root, 'is-low', ", "cls(root, 'is-lo', "],
   ['HU-14 the short window keeps no room for the page', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { padding: calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); margin-top: calc(-4 * var(--m-ap)); }', '.is-iron .hw-hd-page { padding: calc(20 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); }'],

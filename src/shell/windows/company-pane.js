@@ -147,7 +147,7 @@ export function patchPlan(det, ctx, o) {
 export const PLAN_ACTS = Object.freeze(['go-as', 'plan-here', 'stance']);
 
 /** The page's presses for the plan's two lines and the Risk. */
-export function actPlan(ctx, sc, repaint, action, el) {
+export function actPlan(ctx, sc, repaint, action, el, enter) {
   const cs = ctx.character;
   if (action === 'plan-here') {
     const hunt = el.getAttribute('data-hunt');
@@ -160,13 +160,22 @@ export function actPlan(ctx, sc, repaint, action, el) {
     return true;
   }
   if (action === 'stance') {
-    const risk = el.getAttribute('data-risk'), d = dangerOf(cs);
-    if (sc.pending || !d || !STANCE_IDS.includes(risk) || d.risk === risk) return true;
-    const iron = uiIron(ctx.doc), busy = t('heroes.sending'), out = () => partyOutOf(ctx.account, cs);
+    const risk = el.getAttribute('data-risk'), d = dangerOf(cs), iron = uiIron(ctx.doc);
+    if (!d || !STANCE_IDS.includes(risk)) return true;
+    /* A PRESS WHILE A RISK IS BEING SAVED IS KEPT (review 2026-12-23 H71: Bold, then Start Hunt within a third of a second, and the Start was lost without a
+       word): the last Risk pressed is saved after it, and the page's Enter, `sc.saving.enter` its ground, goes once they are. A save refused sends neither. */
+    if (iron && sc.saving) { sc.saving.risk = risk; return true; }
+    if (sc.pending || d.risk === risk) return true;
+    const busy = t('heroes.sending'), out = () => partyOutOf(ctx.account, cs), held = { risk, enter: null };
     /* the new page's plates say which Risk is on, so its answer is only when it starts, on the head's own line (sayFoot): no plate moves under the pointer */
-    const said = () => (!iron ? stanceSavedWords(dangerOf(cs), risk, out()) : (dangerOf(cs) || {}).playing || out() ? t('hunts.risk_next') : '');
-    if (iron) sc.risked = busy;
-    runIntent(sc, repaint, () => setRisk(ctx.account, cs, risk), busy, () => { const words = said(); if (iron) sc.risked = words; return words; }, cs);
+    const said = (to) => (!iron ? stanceSavedWords(dangerOf(cs), to, out()) : (dangerOf(cs) || {}).playing || out() ? t('hunts.risk_next') : '');
+    const save = (to) => {
+      if (iron) sc.risked = busy;
+      return runIntent(sc, repaint, () => setRisk(ctx.account, cs, to), busy, () => { const words = said(to); if (iron) sc.risked = words; return words; }, cs)
+        .then((r) => (r.ok && held.risk !== to ? save(held.risk) : r));
+    };
+    if (iron) sc.saving = held;
+    save(risk).then((r) => { if (!iron) return; sc.saving = null; repaint(); if (r.ok && held.enter) enter(held.enter); });
     return true;
   }
   if (action === 'go-as') {

@@ -14,8 +14,8 @@ import { rankWord } from '../../widgets/rank-pips.js';
 import { skillName, itemName } from '../../widgets/bits.js';
 import { huntName } from '../../../session/party-sections.js';
 import { rankSources, levelXpRows } from '../../wiki-model.js';
-import { slotWord } from './bits.js';
-import { mapOf, levelsOf } from './page-ground.js';
+import { slotWord, span } from './bits.js';
+import { mapOf } from './page-ground.js';
 import { itemPicture, pose } from './pictures.js';
 import { illustration, shelf } from './journal.js';
 import { LISTS, HOW_TO, wordOf, tipOf } from './model.js';
@@ -38,7 +38,7 @@ export function storyPage(k, L, R, o) {
   L.append(k.note(p.teaser));
   if (p.open) { R.append(k.el('div', 'bk-story', ...p.paras.map((w) => k.el('p', '', w)))); return; }
   L.append(k.head(t('book.unlock')));
-  if (p.how.hunt) { const g = k.lib.grounds.get(p.how.hunt); L.append(k.row(t('book.hunt_at'), k.link(huntName(p.how.hunt), 'grounds', p.how.hunt)), g && k.row(t('book.recommended'), levelsOf(g))); }
+  if (p.how.hunt) { const g = k.lib.grounds.get(p.how.hunt); L.append(k.row(t('book.hunt_at'), k.link(huntName(p.how.hunt), 'grounds', p.how.hunt)), g && k.row(t('book.recommended'), span(g.band))); }
   else L.append(k.note(p.how.words));
 }
 
@@ -82,11 +82,18 @@ export function traitsPage(k, L, R, o) {
   if (HOW_TO.includes(o.id)) { howPage(k, L, o.id); return; }
   const rank = o.rank || 1, list = k.lib.traits.filter((x) => x.slot === o.id).sort((a, b) => Number(!a.rank) - Number(!b.rank)), shown = rankPercents();
   const rows = rankSources().map((r, i) => { const tr = k.act(k.el('tr', i + 1 === rank ? 'is-me' : '', k.el('td', '', k.act(k.el('button', 'bk-link', t('book.rank_n', { rank: rankWord(i + 1) })), 'bk-rank', { rank: i + 1 })), k.el('td', '', t('book.pct', { n: shown[i] })), k.el('td', '', r.level > 1 ? t('book.or_higher', { level: whole(r.level) }) : t('book.any'))), 'bk-rank', { rank: i + 1 }); return tr; });
-  L.append(...k.title(slotWord(o.id), t('book.sec_traits'), ''), k.el('table', 'bk-table is-press', k.el('thead', '', k.el('tr', '', ...['book.trait_rank', 'book.bonus', 'book.ground_level'].map((w) => k.el('th', '', t(w))))), k.el('tbody', '', ...rows)), k.head(t('book.sec_traits')));
-  flow(L, R, list.map((x) => {
+  L.append(...k.title(slotWord(o.id), t('book.sec_traits'), ''), k.el('table', 'bk-table is-press', k.el('thead', '', k.el('tr', '', ...['book.trait_rank', 'book.bonus', 'book.ground_level'].map((w) => k.el('th', '', t(w))))), k.el('tbody', '', ...rows)));
+  const entries = list.map((x) => {
     const fixed = x.fixed[0], e = k.el('div', 'bk-entry is-trait' + (x.id === o.hl ? ' is-on' : ''), k.el('div', '', k.el('b', '', x.name), x.home ? k.link(x.home.name, 'grounds', x.home.hunt) : fixed ? k.link(huntName(fixed.hunt), 'grounds', fixed.hunt) : k.el('small', '', t('book.not_yet'))),
       k.el('p', '', traitRule(x.id, rank)), fixed && k.el('p', '', t('book.always_on', { item: itemName(fixed.item), rank: rankWord(fixed.rank) })));
     attr(e, 'data-trait', x.id);
     return e;
-  }));
+  });
+  /* the Traits have the right page to themselves; more than it holds run from the left one on */
+  const head = k.head(t('book.sec_traits'));
+  R.append(head, ...entries);
+  if (R.scrollHeight <= R.clientHeight + 2) return;
+  R.replaceChildren();
+  L.append(head);
+  flow(L, R, entries);
 }

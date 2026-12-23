@@ -92,13 +92,12 @@ import { pastHuntOf } from '../session/past-hunt.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
 import { deathWords } from './death-popup.js';
 import { huntName } from '../session/party-sections.js';
-import { RESUME_AFTER_END } from '../data/hunt-sessions.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { whole, gold as goldWords, shortTime } from '../render/format.js';
 import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './away-work.js';
-import { bestFind, findsOf, standoutsOf, END_WORDS, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
+import { bestFind, findsOf, standoutsOf, endLabel, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
 import { t } from '../render/player-text.js';
-import { afterHuntOf, afterHuntWords, withFloor, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
+import { afterHuntOf, afterHuntWords, endedAlone, withFloor, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
 import { afterDoneWords } from './hunt-after.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { trainingOf as trainedBy } from '../data/training.js';
@@ -127,8 +126,8 @@ export const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;
 export const IDLE_AWAY_MIN_MS = 60 * 60 * 1000;
 /* The stamp of a hero whose last end has been told, or whose job stopped in view: it never raises a line. */
 export const IDLE_STAMP = 'idle';
-/* A hunt that ended on its own (hunt-sessions.js RESUME_AFTER_END): a Leave by hand, or a change, is the player's own stop and says nothing after. */
-const endedItself = (h) => !!h && h.ended === true && RESUME_AFTER_END.includes(h.endReason);
+/* A hunt that ended on its own (after-hunt.js endedAlone): a Leave by hand, or a change, is the player's own stop and says nothing after. */
+const endedItself = (h) => !!h && h.ended === true && endedAlone(h.endReason);
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const stampOf = (cs) => {
@@ -377,7 +376,7 @@ function nowFacts(cs, hunt, now, idle = false) {
   /* OUT OF GOLD SAYS WHY (post-patch audit 2026-11-18 B3): what the store's supplies cost against the coins, the hunt's own tally, and the
      reserve it fell to, the server's setting (summary-model.js goldOutWords, the end card's same words) */
   const goldOut = h.ended && h.endReason === 'gold_out' ? goldOutWords((analyzerOf(cs) || {}).hero, h.goldFloor) : '';
-  const why = goldOut ? bare(goldOut) : h.ended ? bare(runEndWords(h.endReason, h.endBy, h.huntId) || cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS[h.endReason] || END_WORDS[h.endReason] || '') : '';
+  const why = goldOut ? bare(goldOut) : h.ended ? bare(runEndWords(h.endReason, h.endBy, h.huntId) || cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS[h.endReason] || endLabel(h.endReason)) : '';
   return { training: false, ended: h.ended, ago, why, next, stamina, freeSaid };
 }
 

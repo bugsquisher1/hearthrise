@@ -20,7 +20,8 @@ import { ITEMS } from '../data/items.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
 import { spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
 import { gainsOf } from './upgrade-plan.js';
-import { equipmentOf, nameOf } from '../session/item-sections.js';
+import { equipmentOf, nameOf, presetsOf } from '../session/item-sections.js';
+import { settingsOf } from '../session/hunt-sections.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 
@@ -78,6 +79,7 @@ function noUse(cs, id) {
   return Object.prototype.hasOwnProperty.call(CUT_IDS, baseOfCut(id)) ? { verdict: 'spare' } : null;
 }
 
+const TOP_FINDS = 6;
 /**
  * TOP LOOT, AS THE END CARD LISTS IT: each find `[item, count]` of the card (its own order, best first: summary-model.js rankLoot) with who
  * it is for (lootFor, the viewed hero first in `heroes`; none on an older card), the finds a hero can use first (an upgrade, a sidegrade,
@@ -88,13 +90,15 @@ function noUse(cs, id) {
  * read for its finder; `what` is a named row's use without its finder (the iron report's best find labels the finder itself).
  * `at`: the slot of the hero on screen: finds of one worth then keep the account's own order of heroes, whoever that is (?ui=iron; town review
  * 2026-12-23: Loot Kept came in another order each time the report opened). None: this hero's own finds first.
+ * With no `at` the list is a TOP list, each hero's best TOP_FINDS; with one it is all that was kept (the new UI's Loot Kept).
  * @returns {{it:string, n:number, use:string, by?:string, what?:string}[]}
  */
 export function topLoot(heroes, loot, mates = [], self = '', at = null) {
+  const top = (list) => (at === null ? (list || []).slice(0, TOP_FINDS) : list || []);
   const own = { hero: heroes && heroes[0], name: self, loot }, finds = [own, ...(mates || [])], place = (h) => (h === own ? at : h.hero ? h.hero.slot : finds.length);
   if (at !== null) finds.sort((a, b) => place(a) - place(b));
   const named = finds.length > 1;
-  const rows = finds.flatMap((h) => (h.loot || []).map(([it, n]) => ({ it, n, h }))).map(({ it, n, h }, i) => {
+  const rows = finds.flatMap((h) => top(h.loot).map(([it, n]) => ({ it, n, h }))).map(({ it, n, h }, i) => {
     const f = heroes && heroes.length ? lootFor(heroes, it) || noUse(h.hero || heroes[0], it) : null;
     const by = named ? h.name || '' : '', sealed = !!(ITEMS[it] && ITEMS[it].type === 'cache');
     /* a sealed cache first, saying what it is for (blind player 2026-12-20: it sat unseen in Valuables) */
@@ -127,9 +131,17 @@ export function spareOf(cs, bag, rules, shop, heroes) {
   return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted: wantedOf(cs, bag, heroes), isRare: isRareOnly });
 }
 
-/** The pieces of `bag` a hero of the company has a use for: what neither Sell spare gear nor the bag's Select outgrown takes. */
+/* What this hero's OTHER saved loadouts wear and the hero does not wear now (played 2026-12-23: the sale took Loadout 3's helm, and Equip Loadout
+   then refused the whole set). The loadout in use is the worn set, so a second copy of a worn piece is still spare. */
+function loadoutPieces(cs) {
+  const use = settingsOf(cs), worn = Object.values(equipmentOf(cs) || {});
+  return (presetsOf(cs) || []).filter((p) => !use || p.preset !== use.preset).flatMap((p) => Object.values(p.gear)).filter((id) => !worn.includes(id));
+}
+
+/** The pieces of `bag` a hero of the company has a use for, a saved loadout's among them: what neither Sell spare gear nor the bag's Select outgrown takes. */
 export function wantedOf(cs, bag, heroes) {
   const wanted = upgradeWanted(upgradeOf(cs));
+  for (const id of loadoutPieces(cs)) wanted.add(id);
   for (const { id } of bag) if ((heroes || [cs]).some((h) => { const j = judgeFor(h, id); return j && (h !== cs || RANK[j.verdict]); })) wanted.add(id);
   for (const { id } of bag) if (offWeightKept(equipmentOf(cs) || {}, id)) wanted.add(id);
   return wanted;

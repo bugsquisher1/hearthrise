@@ -21,7 +21,7 @@ import { skillName } from './widgets/bits.js';
 import { listWords, whole, gold, dayLeft } from '../render/format.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { marketRefusal } from './market-words.js';
-import { setupFullWords } from './setup-words.js';
+import { setupFullWords, setupGearWords } from './setup-words.js';
 import { TITLES } from '../data/titles.js';
 import { sinkRefusal } from './sink-words.js';
 import { t } from '../render/player-text.js';
@@ -170,6 +170,9 @@ export function refusalText(r, cs) {
   /* A job: what stopped its press, or the press it stopped (job-words.js). */
   const job = jobRefusal(r, cs);
   if (job) return job;
+  /* A saved setup's gear: the piece the server named, and where it is (setup-words.js). */
+  const gear = setupGearWords(r, cs);
+  if (gear) return gear;
   /* A Shop offer the server holds shut (1089-shop-seed-gate.sql), in its row's own label; one it does not list at all. */
   if (r && r.error === 'offer_locked') return offerNeedWords(r.needs) || t('shop.offer_locked');
   if (r && r.error === 'offer_not_served') return t('shop.offer_not_served');

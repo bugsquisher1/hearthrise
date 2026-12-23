@@ -29,11 +29,13 @@
 //         a guide's price stands inside its press (in Polish it ran out of the window)
 //   IL-13 a locked slot of the action bar holds its skill, the padlock and the Level whole (town review 2026-12-23 T102: "Corpo a corpo" takes
 //         two lines, and the slot's top cut the first)
+//   IL-14 at 1366 after a deep hunt, Hunts' three Depth readings and its records stand whole and apart with nothing to scroll sideways, and Friends' Invite to
+//         Party holds its words (town review 2026-12-23 T130, T131)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface in Portuguese and Polish - no word cut off, none over its neighbor
 // ci-run: node tests/iron-languages.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/iron-social.css src/styles/iron-inventory.css src/styles/heroes.css src/shell/windows/characters-iron.js src/shell/windows/party-iron.js src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css src/data/text/pl-PL/data/shell-windows.js
+// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/iron-social.css src/styles/iron-inventory.css src/styles/heroes.css src/shell/windows/characters-iron.js src/shell/windows/party-iron.js src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css src/data/text/pl-PL/data/shell-windows.js src/shell/windows/hunts-depth.js
 // ═════════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SUMMARY as PT_SUMMARY } from '../src/data/text/pt-BR/summary.js';
@@ -49,7 +51,7 @@ import { CREW as PT_CREW } from '../src/data/text/pt-BR/crew.js';
 import { CREW as PL_CREW } from '../src/data/text/pl-PL/crew.js';
 import { WIDGETS as PT_WIDGETS } from '../src/data/text/pt-BR/widgets.js';
 import { WIDGETS as PL_WIDGETS } from '../src/data/text/pl-PL/widgets.js';
-import { party, GUIDE } from './_social-scenes.mjs';
+import { party, GUIDE, friends, heroes, profile } from './_social-scenes.mjs';
 
 const RULES = { enabled: true, fee_bp: 100, fee_min: 1, cut_bp: 400, ttl_h: 168, max_listings: 50, max_lists_per_day: 200, min_level: 1, min_skill_level: 30 };
 const MARKET = '[data-hs-win="market"] ', CHARACTER = '[data-hs-win="character"] ';
@@ -301,6 +303,32 @@ async function checks(overrides, shots, opts) {
       else { await G.page.waitForTimeout(300); say(await G.page.evaluate(FIT, { sel: hire })); say(await G.page.evaluate(FIT, { sel: '[data-hs-win="hunt-party"] .so-gd-t > small' })); await shot(G.page, 'guides-' + lang + '-1366'); }
       await G.ctx.close();
     }
+    if (runs('IL-14')) for (const lang of ['pt-BR', 'pl-PL']) {
+      const C = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); localStorage.setItem('hr.lang', l + '@1'); }, lang),
+        answer: { hr_social_state: () => friends(false), hr_social_poll: () => friends(false), hr_inspect: profile, hr_friend_heroes: heroes },
+        mutateEnv: (e) => { inTown(e); e.danger = { risk: 'steady', held: { mosslight_glade: 20 } }; e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 1168783, balance_h: 111573, supply_h: 1240, deep: 30 } } } }; } });
+      const H = '[data-hs-win="hunts"] ', F = '[data-hs-win="friends"] ', bad = [], up = C.up && await openWin(C.page, 'h', 'hunts');
+      if (up) await C.page.click(H + '[data-hunt="mosslight_glade"]', { timeout: 4000 }).catch(() => {});
+      if (!up || !(await wait(C.page, (q) => document.querySelectorAll(q + '.hd-trip > div:not([hidden])').length === 3, H, 8000))) fails.push('IL-14 CONTROL: Hunts shows no three readings in ' + lang);
+      else {
+        await C.page.evaluate(() => document.fonts.ready); await C.page.waitForTimeout(500);
+        bad.push(...await C.page.evaluate(FIT, { sel: H + '.hd-trip i', apart: H + '.hd-trip i' }), ...await C.page.evaluate((q) => {
+          const pane = document.querySelector(q + '.hd-trip').closest('.hw-hd-scroll, [data-pane], .hw-hunt-detail'), out = [];
+          for (let e = document.querySelector(q + '.hd-trip'); e && !e.matches('.hs-win'); e = e.parentElement) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push('scrolls sideways: ' + e.className + ' ' + e.scrollWidth + ' in ' + e.clientWidth);
+          return pane ? out : ['no pane'];
+        }, H));
+        await shot(C.page, 'hunts-deep-' + lang + '-1366');
+      }
+      await C.page.keyboard.press('Escape'); await C.page.waitForTimeout(400);
+      if (!(await openWin(C.page, 'n', 'friends')) || !(await wait(C.page, (q) => !!document.querySelector(q + '.so-acts > [data-entry="party-invite"]'), F, 8000))) fails.push('IL-14 CONTROL: Friends has no Invite to Party in ' + lang);
+      else {
+        await C.page.waitForTimeout(400);
+        bad.push(...await C.page.evaluate(FIT, { sel: F + '.so-acts > .hh-tool, ' + F + '.so-acts > .hw-primary' }));
+        await shot(C.page, 'friends-' + lang + '-1366');
+      }
+      if (bad.length) fails.push('IL-14 in ' + lang + ': ' + bad.slice(0, 4).join(' | '));
+      await C.ctx.close();
+    }
     if (runs('IL-10')) for (const lang of ['pt-BR', 'pl-PL']) {
       const C = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); localStorage.setItem('hr.lang', l + '@1'); }, lang) });
       if (!C.up || !(await openWin(C.page, 'h', 'hunts')) || !(await wait(C.page, () => document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt-name').length > 5, null, 8000))) fails.push('IL-10 Hunts did not open in ' + lang);
@@ -390,13 +418,15 @@ async function checks(overrides, shots, opts) {
 const L = ':root[data-ui="iron"]:not(:lang(en)) ';
 const MUTANTS = [
   ['IL-5 a hero\'s facts are cut at the row\'s end', 'src/styles/heroes.css', '.hz-who > .hz-facts { display: flex; flex-wrap: wrap;', '.hz-who > .hz-facts { display: flex;'],
+  ['IL-14 the three Depth readings run together', 'src/styles/hunts-iron.css', '.hd-trip i { white-space: normal; }', '.hd-trip i { white-space: nowrap; }'],
+  ['IL-14 Friends\' presses split their row evenly', 'src/styles/iron-social.css', '.so[data-short] .so-acts { grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr); }', '.so[data-short] .so-acts { grid-template-columns: 1fr 1fr; }'],
   ['IL-10 a ground\'s name is cut', 'src/styles/hunts-iron.css', ':not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; white-space: normal; }', ':not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; }'],
   /* one long plate for every language since fitTitle (IL-8); the older rule for Portuguese and Polish alone said the same twice, so it is gone */
   ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap));', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title {'],
   ['IL-2 a menu word is wider than its press', 'src/data/text/pl-PL/data/shell-windows.js', "Social: 'Gracze'", "Social: 'Społeczność'"],
   ['IL-2 the dock\'s three presses stand too close for their words', 'src/styles/iron-hud.css', ':root[data-ui="iron"] .hi-dock-g { display: grid; grid-template-columns: repeat(3, 52px);', ':root[data-ui="iron"] .hi-dock-g { display: grid; grid-template-columns: repeat(3, 30px);'],
   ['IL-3 a long column head stays on one line', 'src/styles/iron-market.css', L + '.mk-lh { align-items: end; white-space: normal;', L + '.mk-lh { align-items: end;'],
-  ['IL-3 Latest Prices stays wide beside four lists', 'src/styles/iron-market.css', ', :root[data-ui="iron"]:not(:lang(en)) .mk-tools:has(> .mk-drops > :nth-child(4)) > .hh-tool {', ' {'],
+  ['IL-3 four lists and Latest Prices keep the wide presses', 'src/styles/iron-market.css', ' .mk-tools:has(> .mk-drops > :nth-child(3)) > .hh-tool { padding-inline: calc(3 * var(--m-ap)); letter-spacing: 0; }', ' .mk-tools:has(> .mk-drops > :nth-child(3)) > .hh-tool { }'],
   ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? word : '')", "''"],
   ['IL-3 the index keeps the English spacing', 'src/styles/iron-market.css', L + '.mk-tabx { padding-inline: calc(2 * var(--m-ap)); letter-spacing: -.02em; }', ''],
   ['IL-12 the field grows with what it says', 'src/styles/iron-social.css', '.so-field { display: flex; align-items: center; gap: 8px; height: 34px;', '.so-field { display: flex; align-items: center; gap: 8px;'],

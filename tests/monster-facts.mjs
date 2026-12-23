@@ -109,7 +109,7 @@ function expected(id, hunt) {
     labels: ['hp', 'Health', 'swing', 'Attack Speed', 'deals', 'Damage Type', 'weak', 'Weakness', 'takes', 'Elemental Damage Taken'].join(' / '),
     /* the page has no Tier row (the tiers retired), so a fact that asks for one is red */
     tierRow: false,
-    swing: COMBAT_BALANCE.tickMs / 1000 + ' s',
+    swing: COMBAT_BALANCE.tickMs / 1000 + 's',
     weak: t('monster.weak_' + row.weaponWeak, { pct: heldMorePct(Math.round((WEAKNESS_BONUS.damage - 1) * 1000)), acc: Math.round((WEAKNESS_BONUS.accuracy - 1) * 100) }),
     takes: els.length ? (els.length > 1 ? els.slice(0, -1).join(', ') + ' and ' + els.at(-1) : els[0]) : t('monster.takes_all'),
     /* a walking boss pays by his Health on the four grounds whose row says so (danger.js bossXpPm, restXpPm), read off the row here */
@@ -369,7 +369,7 @@ const MUTANTS = [
   ['the depth\'s Health is left out', 'src/shell/ground-fight.js', 'dial = row ? dangerDial(g, a.step, a.size) : null;', 'dial = row ? { ...dangerDial(g, a.step, a.size), hpPm: 1100 } : null;'],
   ['a weakness says the old formula\'s 20%', 'src/shell/monster-facts.js', 'const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);', 'const more = (pct) => pct;'],
   ['the ground\'s own drops are left off the page', 'src/shell/monster-facts.js', '((rowsOn(g)[id] || row).drops || [])', '(row.drops || [])'],
-  ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size })', '({ step: depthAt(cs, hunt), size })'],
+  ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size, findMult', '({ step: depthAt(cs, hunt), size, findMult'],
   ['a drop\'s chance is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '      chance: effectiveDropChance(d, mods),', '      chance: effectiveDropChance(d, mods) * 0.55,'],
   ['a drop\'s chance forgets the monster\'s own drop bonus', 'src/shell/ground-fight.js', 'dropMult: weaknessInfo(MONSTERS[monster], null).dropMult, share', 'share'],
   ['a boss says who should hunt him again', 'src/shell/windows/monster.js', '<small class="mf-home-how"></small></li>', '<small class="mf-home-how"></small><small class="mf-home-party">Recommended: 2+ players</small></li>'],

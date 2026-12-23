@@ -1260,7 +1260,7 @@ const MUTANTS = [
   /* 'hunts:' (the pure AW-25 arm): the page's hero is Level 1 and alone on the Cellar, Thicket and Sewer, where no Signature lives and a hero's
      part is the party's; the pure rules read every open ground's Signatures (homesOn) and a party of four on the Muster Barrows */
   ['hunts: AW-25 the page leaves the Signatures out', 'src/shell/ground-fight.js', '  if (!p) return [];', '  return [];'],
-  ['hunts: AW-25 a hero is shown the party\'s chance', 'src/shell/ground-fight.js', 'share: a.share, ...(row', 'share: 1, ...(row'],
+  ['hunts: AW-25 a hero is shown the party\'s chance', 'src/shell/ground-fight.js', 'share: a.share, featuredMult', 'share: 1, featuredMult'],
   ['AW-25 the casters note is never shown', 'src/shell/windows/hunt-detail.js', "prop(det.querySelector('.hw-hd-casts'), 'hidden', !casts);", "prop(det.querySelector('.hw-hd-casts'), 'hidden', true);"],
   ['AW-101 Hunt prep stays under the dock in town, its bar under Close and Save', 'src/data/shell-windows.js', "over: true, rise: true, help: 'windows.help_prep'", "over: true, help: 'windows.help_prep'"],
   ['AW-94 the header never shows Back', 'src/shell/window-head.js', "  attr(back, 'hidden', !(inner || to));", "  attr(back, 'hidden', true);"],
@@ -1317,7 +1317,7 @@ const MUTANTS = [
   ['AW-25 the phone shows the list and the page at once', 'src/styles/windows.css', '  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }\n', '  .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }\n'],
   ['AW-26 the chosen setup is never put on', 'src/shell/windows/hunts.js', '  if (s && Number.isInteger(want) && want !== s.preset) {', '  if (false) {'],
   ['AW-26 the setup on now is put on again', 'src/shell/windows/hunts.js', '  if (s && Number.isInteger(want) && want !== s.preset) {', '  if (s && Number.isInteger(want)) {'],
-  ['AW-26 a refused apply still enters', 'src/shell/windows/hunts.js', "    if (!a || !a.ok) return a || { ok: false, error: 'network' };\n", ''],
+  ['AW-26 a refused apply still enters', 'src/shell/windows/hunts.js', "    if (!a || !a.ok) return heldBy(a, ctx) || { ok: false, error: 'network' };\n", ''],
   ['AW-26b Enter dresses nobody with Wear upgrades on', 'src/shell/windows/hunts.js', '(preset) => wearForStart(ctx.account, cs, [cs]).then(() => cs.enterHunt(', '(preset) => Promise.resolve().then(() => cs.enterHunt('],
   ['AW-26b a start dresses with the Wear upgrades line off', 'src/session/carry-on-intents.js', '  if (!plan || !plan.wearOn || !slots.length) return null;', '  if (!slots.length) return null;'],
   ['AW-26 Go as stays on while in flight', 'src/shell/windows/hunt-detail.js', "      prop(b, 'disabled', v.off);", "      prop(b, 'disabled', false);"],

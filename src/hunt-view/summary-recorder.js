@@ -143,6 +143,13 @@ function fillLoot(cs, id) {
   if (filled) cs.setResidue('huntSummaries', withSummary(summariesOf(cs), filled));
 }
 
+/* ...and a world boss's hunt recorded before his section said how it closed takes its last points and that the event ended it */
+function fillEvent(cs, s) {
+  const card = s.points === null ? null : summariesOf(cs).find((x) => x && x.id === s.id);
+  if (!card || (card.points === s.points && card.reason === s.reason)) return;
+  cs.setResidue('huntSummaries', summariesOf(cs).map((x) => (x === card ? Object.assign({}, x, { points: s.points, reason: s.reason }) : x)));
+}
+
 /* THE HUNT'S START, STAMPED ONCE (UI audit 2026-11-18 #1): the server's Level and skill levels while the session has paid nothing yet
    (summary-model.js atStart), so the end card can say "Level 9 → 10" from two server answers. A session first read mid-hunt is not
    stamped: its card names the Level it ended at and no start. Display state only (residue `huntStart`). */
@@ -173,6 +180,8 @@ export function attach(cs) {
     const s = endedSessionOf(cs);
     if (!s) return;
     if (!s.ended) {
+      /* the last hunt's end is old news once the next one runs (hunting review 2026-12-23 H157: a press on each other hero's card opened its report over the fight) */
+      if (a.sid !== s.id && !trainedBy(s.hunt)) a.fresh = null;
       if (a.sid !== s.id) { a.started = a.sid !== null || a.done.size > 0; a.rec.reset(); a.sid = s.id; a.hunt = s.hunt; a.live = null; a.liveSig = ''; }
       const was = startOf(cs);
       if (was && was.s !== s.id) a.prevStart = was.s;
@@ -181,7 +190,7 @@ export function attach(cs) {
     }
     const tr = trainingOf(cs);
     const stop = tr ? tr.lastStop : null;
-    if (a.done.has(s.id)) fillLoot(cs, s.id);
+    if (a.done.has(s.id)) { fillLoot(cs, s.id); fillEvent(cs, s); }
     if (a.done.has(s.id)) return fillTraining(cs, stop);
     a.done.add(s.id);
     /* Recorded on an earlier page and NOT CLOSED: it opens again until the player closes it (Steam EA fit bar C2; critic audit 2026-12-11, phone:

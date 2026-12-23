@@ -30,4 +30,4 @@ export const pastWords = (low, open) => t(open ? 'hunts.past_hide' : 'hunts.past
     where the hero or its party is, the one a link named). Pure. */
 export const lowRows = (past, stay) => { const low = past.filter((r) => !stay.has(r.hunt)); return low.length > 1 ? low : []; };
 export const FOLD = Object.freeze({ hunt: '~far' });
-export const PAST = Object.freeze({ hunt: '~past' });
+export const PAST = Object.freeze({ hunt: '~pastfold' });   // its own key: the Outgrown heading's is '~past' (hunts-iron.js head), and a list draws one line a key (H167)

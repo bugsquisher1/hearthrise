@@ -115,6 +115,7 @@ export function patchGrounds(root, ctx, sc, v) {
       attr(li, 'data-hs-first', on);
       if (!TIPS.has(li)) hover(li, () => { const h = TIPS.get(li); return groundTip(h.ctx, h.r, h.v); });
       TIPS.set(li, { ctx, r, v: at });
+      cls(li, 'is-afar', !!own && own !== region);   // its region is named after its Levels, so its pay takes a line of its own (H166)
       patchCrown(lv, ctx.doc, t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }) + (own && own !== region ? ' · ' + t('hunts.region_' + own) : ''), lastDepthReached(v.bests, r.hunt));
       /* AN HOUR'S PAY IS THE HERO'S OWN RECORD (owner 2026-12-22): its best over a hunt of ten minutes, of the kind the party hunts; nothing before one */
       const pay = li.querySelector('.hw-hunt-pay'), xp = best && best.xpH > 0;

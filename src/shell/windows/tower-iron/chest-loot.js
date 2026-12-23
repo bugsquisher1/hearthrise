@@ -62,7 +62,7 @@ export function lootHtml(m, r) {
   const net = (r.haul[CINDERS] || 0) - r.cindersSpent;
   return scene + IK.sec(finds.length ? t('hearthchest.sec_found') : t('hearthchest.none_' + m.kind)) + (finds.length ? list : '') + (found ? '' : none)
     + IK.sec(n > 1 ? t('hearthchest.sec_all', { n }) : t('hearthchest.key_contents')) + '<div class="ic-facts">' + always(r).map(([id, q]) => '<div class="ic-fact">' + sock(id, 'always:' + id, null) + '<div><b>×' + esc(whole(q)) + '</b>' + esc(itemName(id)) + '</div></div>').join('') + '</div>'
-    + '<div class="ic-after"><div>' + IK.sec(n > 1 ? t('hearthchest.sec_by') : t('hearthchest.sec_chance')) + '<div class="ic-log">' + log + '</div></div><div>' + IK.sec(t('hearthchest.sec_cost'))
+    + '<div class="ic-after"><div>' + IK.sec(t('hearthchest.sec_' + m.kind)) + '<div class="ic-log">' + log + '</div></div><div>' + IK.sec(t('hearthchest.sec_cost'))
     + IK.row(t('hearthchest.keys'), whole(n) + ' ' + metalWord({ key: r.metal, name: k.name })) + IK.row(t('hearthchest.spent'), r.cindersSpent ? MINUS + whole(r.cindersSpent) : t('hearthchest.none')) + IK.row(t('hearthchest.net'), signed(net), { cls: net < 0 ? 'is-hot' : '', tone: net < 0 ? null : 'gold' })
     + IK.row(t('hearthchest.boost'), boostWord(r, k)) + '</div></div>';
 }

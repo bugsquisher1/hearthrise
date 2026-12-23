@@ -75,8 +75,10 @@ function scripted() {
   s.clock = (ms = 0) => new Date(Date.parse(said) + Date.now() - born + ms).toISOString();
   /* (A case that sets its own clock, AW-24's, keeps it.) */
   /* The server states the Level itself (hr_state_of's `level` block): the stub states it for the XP a case set (./_server-level.mjs). */
-  s.next = () => {
+  /* (`o.names`: { slot: name }, a case that tells the account's heroes apart; every other field is the one hero's) */
+  s.next = (slot) => {
     const e = withServerLevel(clone(s.env));
+    if (s.names && s.names[slot]) e.name = s.names[slot];
     return Object.assign(e, { version: ++s.version, client_state: clone(s.residue), now: e.now === said ? new Date(Date.parse(said) + Date.now() - born).toISOString() : e.now });
   };
   return s;
@@ -96,9 +98,9 @@ async function stub(page, s) {
     if (s.answer && typeof s.answer[name] === 'function') return json(s.answer[name](body));
     /* an account of ONE hero in four slots (o.oneHero): every other slot answers the bare no_character, as the server does for an empty slot */
     /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
-    if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.oneHero && slot > 0 ? { ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] } : s.next())));
+    if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.oneHero && slot > 0 ? { ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] } : s.next(slot))));
     if (name === 'hr_load' && s.oneHero && body.p_slot > 0) return json({ ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] });
-    if (name === 'hr_load') return json(s.next());
+    if (name === 'hr_load') return json(s.next(body.p_slot));
     if (name === 'hr-accrue') {
       if (body.verb) {
         await new Promise((ok) => setTimeout(ok, s.delayMs));
@@ -110,9 +112,9 @@ async function stub(page, s) {
             body: JSON.stringify(Object.assign(withServerLevel(clone(s.env)), { version: s.version, ok: false, verb: body.verb, error })) });
         }
         if (s.onEdge) s.onEdge(body);
-        return json(Object.assign({ ok: true, accrued: true }, s.next()));
+        return json(Object.assign({ ok: true, accrued: true }, s.next(body.slot)));
       }
-      return json(Object.assign({ accrued: true }, s.next()));
+      return json(Object.assign({ accrued: true }, s.next(body.slot)));
     }
     if (ITEM_RPCS.includes(name)) { await new Promise((ok) => setTimeout(ok, s.delayMs)); return json(s.reply); }
     /* the Jobs list's read: held back while `s.quotesGate` is pending, then as `s.quotesNo` refuses or the section's fixture answers */
@@ -228,6 +230,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const s = scripted();
     if (o.shippedFonts) s.shippedFonts = true;
+    if (o.names) s.names = o.names;
     if (o.mutateEnv) o.mutateEnv(s.env);
     if (o.answer) s.answer = Object.assign({}, s.answer, o.answer);   // ready before the page asks: the HUD asks some of them as it stands up
     if (o.oneHero) { s.oneHero = true; s.env.hero_slots = [0, 1, 2, 3]; }

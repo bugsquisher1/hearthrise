@@ -79,6 +79,12 @@ const FEED_FULL_PX = 216;
 const FEED_MIN_PX = 150;
 /** The feed's box as tall as it gets, its foot where it is: what is placed over three lines still stands clear once six have come (hunting review H64). Pure. */
 export const fullFeed = (q) => { const height = Math.max(q.height, FEED_FULL_PX); return { ...q, top: q.top + q.height - height, height }; };
+/** The feed `e` as Chat's floor, its box `q`: whole while a tip has it short. Judged short, Chat came home into the tip's place, so the feed grew back, so Chat
+    left, and the page stopped between the two: a tip over the list, or its foot under the screen (hunting review 2026-12-23 H148). */
+export const feedFloor = (e, q) => (e.closest('.is-short') ? fullFeed(q) : q);
+/** ?ui=iron: the dock at the screen's bottom right and the line over it (the World's zoom, iron-hud.css), their boxes by `rel`: a floor for what stands
+    in their column. None with the switch off. */
+export const dockBars = (doc, rel) => (uiIron(doc) ? Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel) : []);
 
 /**
  * THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (game designer 2026-12-03, CONFLICTS.md): what stays docked frames the hero, what you
@@ -188,7 +194,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
   function dockFloor(rel) {
     const doc = worldHud.ownerDocument;
     if (!uiIron(doc)) return [];
-    const out = Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel);
+    const out = dockBars(doc, rel);
     const feed = screenHud.querySelector('[data-hs-widget="chat-peek"] > .hi-feed:not(.is-town, [hidden])');
     if (!feed || !feed.offsetHeight) return out;
     const q = fullFeed(rel(feed)), at = placeWidget(hud.layoutOf('chat-peek'), { width: worldHud.clientWidth, height: worldHud.clientHeight }, { width: q.width, height: q.height });

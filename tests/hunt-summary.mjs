@@ -313,6 +313,16 @@ async function runTests(M) {
       [null, null, null], 'another session\'s loot, a card with loot already, or none: nothing');
   });
 
+  /* S10b (play 2026-12-23: a Mage's first night found a Wasp Sting and no card said so): the card keeps six finds, and a piece that is Rare
+     wherever it drops is one of them, however little the shop pays for it */
+  await t('S10b a night\'s named find is on the card, over everyday gear the shop pays more for', () => {
+    const everyday = ['leather_body_fine', 'bronze_platelegs_fitted', 'apprentice_body_reinforced', 'bronze_platebody_reinforced', 'bronze_helm_fine', 'leather_body_fitted', 'bronze_platelegs'];
+    const rows = [...everyday.map((item, i) => ({ item, count: 1, value: 90 - i })), { item: 'cache_wickstead', count: 5, value: 2700 }, { item: 'wasp_sting', count: 1, value: 22 }, { item: 'bones', count: 273, value: 273 }];
+    const card = { id: 'sess-ws', hunt: 'wickstead', at: 1, reason: 'stamina', ms: 60000, loot: [], supplies: [], bag: [], deaths: [], kills: 1, xp: 10, gold: 0, lootValue: 0 };
+    const late = MD.withLateLoot(card, { session: { id: 'sess-ws' }, hero: { loot: rows, lootValue: 4, supplies: [] } });
+    eq(late && late.loot.slice(0, 3), [['cache_wickstead', 5], ['wasp_sting', 1], ['leather_body_fine', 1]], 'the sealed cache, the named find, then the dearest everyday piece');
+  });
+
   /* S8 (the designer's coherence pass 2026-11-15, walk rows 5 and 7): an hour of Defense at the yard read "You left the hunt. Monsters 0,
      Level XP 0, Gold 0 gp" and left out the Defense 18 to 20 and the 176 g; its 12-hour end read "The hunt reached its time limit." */
   await t('S8 a training session\'s card is the skill it gave and the fee it cost, from the server, in the yard\'s own words', () => {
@@ -1785,6 +1795,7 @@ const MUTANTS = [
   { test: 'A1', file: SESSION, from: "if (!a || !ITEM.test(String(a.hunt)) ||", to: "if (!a ||" },
   { test: 'A5', file: RECORDER, from: 'a.started = a.sid !== null || a.done.size > 0;', to: 'a.started = false;' },
   { test: 'A2', file: RECORDER, from: "    if (a.done.has(s.id)) return fillTraining(cs, stop);\n    a.done.add(s.id);", to: "    a.done.add(s.id);" },
+  { test: 'S10b', file: MODEL, from: ' || (Number(isRareOnly(b.item)) - Number(isRareOnly(a.item)))', to: '' },
   { test: 'S10', file: MODEL, from: '  if (!summary || summary.train || (summary.loot && summary.loot.length) || !hero || !an.session || an.session.id !== summary.id) return null;', to: '  return null;' },
   { test: 'A2', file: RECORDER, from: "const ex = a.sid === s.id ? explainDeaths(a.rec.events(), { whoOf, words: fallWordsOf(s.hunt) }) : { deaths: [] };", to: "const ex = { deaths: [] };" },
   /* the level line (L1, L2) */

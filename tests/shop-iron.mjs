@@ -21,6 +21,7 @@
 //   SI-9  Services for a party of four, at both sizes: Extra Hunting Time lists each hero with its own price, then their sum, what the next purchase costs
 //         and how long until the day resets (a length, never a clock time); Tempering's rank, Item Level and salts read whole; no row of either is out of view
 //   SI-10 Sell with nothing picked: today's limits stand in view under the spare gear at both sizes
+//   SI-12 the Services key (R) leaves no mark on the Shop's own: V after it opens the shelves
 //   SI-11 a food picked to sell says what it restores
 //   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -221,6 +222,13 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('SI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('SI-12')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account });
+      const on = () => page.$eval(W + '.sp-sign[aria-selected="true"]', (e) => e.getAttribute('data-tab')).catch(() => null);
+      if (!up || !(await openWin(page, 'r', 'shop')) || !(await wait(page, (q) => !!document.querySelector(q + '.sp-sign'), W, 8000)) || await on() !== 'services') fails.push('SI-12 CONTROL: R did not open Services but ' + await on());
+      else if (!(await openShop(page)) || await on() !== 'buy') fails.push('SI-12 V after R opened ' + await on());
+      await ctx.close();
+    }
     if (runs('SI-2', 'SI-3', 'SI-4', 'SI-11')) {
       const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account });
       if (!up || !(await openShop(page))) fails.push('SI-2 CONTROL: the Shop did not open');
@@ -330,6 +338,7 @@ const MUTANTS = [
   ['SI-8 a shelf counts as one row', 'src/shell/windows/shop-iron/shelves.js', "const SHELF = 'section';", "const SHELF = 'div';"],
   ['SI-9 the party panel names the sum only', 'src/shell/windows/shop-iron/services.js', "'<b class=\"ik-gold\">' + gold(c.price) + '</b>'", "''"],
   ['SI-10 the limits stand under the spare gear and scroll away', 'src/shell/windows/shop-iron/sell.js', "return { item: null, pan, foot: IK.sec(", "return { item: null, foot: '', pan: pan + '<div style=\"height:400px\"></div>' + IK.sec("],
+  ['SI-12 the Shop remembers Services', 'src/shell/windows/shop.js', "if (!want && !root.hasAttribute('data-opened') && st.sc.tab === 'services') st.sc.tab = 'buy';", ''],
   ['SI-5 the new Shop is drawn for everyone', 'src/shell/windows/shop.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 

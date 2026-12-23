@@ -37,8 +37,8 @@ export const HUNTS_TEXT = Object.freeze({
 
   /* How crowded a ground is. {size} is a count or pack_range. */
   pack_range: '{min} to {max}',
-  packs: { one: '{count} pack of {size}, respawn {secs} s', other: '{count} packs of {size}, respawn {secs} s' },
-  packs_boss: { one: '{count} pack of {size} + boss, respawn {secs} s', other: '{count} packs of {size} + boss, respawn {secs} s' },
+  packs: { one: '{count} pack of {size}, respawn {secs}s', other: '{count} packs of {size}, respawn {secs}s' },
+  packs_boss: { one: '{count} pack of {size} + boss, respawn {secs}s', other: '{count} packs of {size} + boss, respawn {secs}s' },
 
   /* The band, and a ground above the hero. */
   band: 'Levels {lo}–{hi}',
@@ -68,7 +68,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* a called room or a keyed hall on its Risk (BR-1, 12-targets 15.2 part 7): {pct} the stance's own line, {tank} the holding tank's
      (danger.js HOLDER: QA pass 12, a Steady four won with its tank at 22% under 'Falls back under 25% health'); Bold never falls back */
   room_die: 'Death: Possible',
-  room_safe: 'Fall Back: Below {pct}% Health (Tank {tank}%)',
+  room_safe: 'Retreat: Below {pct}% Health (Tank {tank}%)',
   room_leader: 'Death: Bold Only',
   room_warned: 'Party warned',
   /* a seat in the danger lines (under the floor, Bold's floor): 'Brennick (5)' */
@@ -98,7 +98,6 @@ export const HUNTS_TEXT = Object.freeze({
   /* Where the hero stands, and who may come. */
   /* the three the map's legend says too (hunt-list.js fitWords): far above keeps its own tone, and every ground under the hero is Outgrown, a
      ground whose hunt ends at a Level this hero stands at (hunt-grounds.js endsAtLevel: the Mill Cellar's 5) too, which the server refuses */
-  fit_above: 'Above Level',
   fit_in: 'In Range',
   fit_outgrown: 'Outgrown',
   heroes_up_to: 'Heroes: 1–{max}',
@@ -127,11 +126,11 @@ export const HUNTS_TEXT = Object.freeze({
   plan_here: 'Set as Next Hunt',
   /* the press once set, pressed (company-pane.js patchPlan); what each does is its tooltip: "Set as next hunt" never said that nothing starts (2026-12-18) */
   plan_is: '✓ Next Hunt',
-  plan_tip: 'Sets the next hunt. Press "Continue" to start it.',
+  plan_tip: 'Sets the next hunt. Start it with "Continue" in the Hunt Report.',
   plan_clear_tip: 'Clear Next Hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
-  plan_saved: 'Next hunt: {ground}. It starts when you press Continue.',
+  plan_saved: 'Next hunt: {ground}. Start it with "Continue" in the Hunt Report.',
   plan_undone: 'Next hunt: same as last',
   setup_saved: 'Setup set to {ground}',
   head_before: 'Before Entering',
@@ -155,9 +154,9 @@ export const HUNTS_TEXT = Object.freeze({
   join: 'Join',
   /* R-12: own heroes in no party that Enter alone would leave behind */
   alone_left: 'Not in your party: {names}.',
-  bring_enter: 'Bring all and enter',
-  bring_enter_one: 'Bring {name} and enter',
-  enter_alone: 'Enter alone',
+  bring_enter: 'Bring All and Enter',
+  bring_enter_one: 'Bring {name} and Enter',
+  enter_alone: 'Enter Alone',
   /* Bold at the ground's floor Level: a death takes a Level, under the floor */
   bold_floor: 'Bold: a death drops {who} under Level {level}',
   bold_floor_you: 'Bold: a death drops the hero below Level {level}',
@@ -296,7 +295,7 @@ export const HUNTS_TEXT = Object.freeze({
   f_blessing_on: 'Active',
   f_next_blessing: 'Next Blessing',
   f_none: 'None',
-  f_xp_loss: 'XP Lost on Death',
+  f_xp_loss: 'XP Loss on Death',
   f_xp: '{xp} XP',
   f_up_to: 'Up to {xp} XP',
   f_best: 'Personal Best',
@@ -318,14 +317,14 @@ export const HUNTS_TEXT = Object.freeze({
   f_share: 'Level XP Share',
   f_share_seat: 'Level XP Share · {name}',
   f_share_tip: 'A hero far below the party\'s highest Level ({top}) earns less Level XP.',
-  f_skill_loss: 'Skill Progress Lost on Death',
+  f_skill_loss: 'Skill Loss on Death',
   f_skill_loss_of: '{pct}% of skill level progress',
   f_skill_loss_to: 'Up to {pct}% of skill level progress',
   f_price: '{price} gp {each}',
   f_gold_reserve: 'Gold Reserve',
   /* the new interface's own words for lines today's shares (the owner's language brief, 2026-12-22): today's keep theirs until it is on */
   enter_party: 'Start Hunt',
-  not_slotted: 'Not on the action bar: {item} ×{qty}',
+  not_slotted: 'Not on the Action Bar: {item} ×{qty}',
   add_to_bar: 'Add to Action Bar',
   odds_in: '1 in {n}',
   current: 'Current Hunt',

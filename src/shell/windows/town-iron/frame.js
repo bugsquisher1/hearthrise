@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/town-iron/frame.js — THE FRAME THE FARM, THE HOUSE AND HAVORA SHARE (?ui=iron; the owner's approved town screens, 2026-12-22):
+// src/shell/windows/town-iron/frame.js — THE FRAME THE FARM, THE HOUSE, HAVORA AND THE GREAT HEARTH SHARE (?ui=iron; the owner's approved town screens, 2026-12-22):
 // a drawn place on the left, a 372 px counter on the right (a picture or a row of doors, a panel that scrolls, a foot that never does).
 //
 // Pure layout: what is said and what is sent is each window's own. The picture waits for its sheets (./brush.js loadArt) and is painted again
@@ -36,7 +36,7 @@ export function paintScene(doc, host, win, sig, draw) {
 }
 
 /* THE KEYBOARD STAYS WHERE IT WAS over a redrawn counter: the very press that was held is asked for again (shop-iron.js heldKey) */
-const MARKS = Object.freeze(['data-hs-act', 'data-plot', 'data-crop', 'data-id', 'data-kind', 'data-n', 'data-tab', 'data-flame', 'data-all']);
+const MARKS = Object.freeze(['data-hs-act', 'data-plot', 'data-crop', 'data-id', 'data-kind', 'data-n', 'data-tab', 'data-flame', 'data-all', 'data-item', 'data-keep']);
 export function keepingFocus(root, fn) {
   const el = root.ownerDocument.activeElement;
   const held = el && root.contains(el) && el.getAttribute('data-hs-act') ? MARKS.filter((a) => el.hasAttribute(a)).map((a) => '[' + a + '="' + el.getAttribute(a) + '"]').join('') : null;

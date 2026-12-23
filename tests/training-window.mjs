@@ -231,7 +231,7 @@ async function checks() {
         if (!/^Melee 21 within 5 hours$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
         /* TR-11: how long the purse lasts, said before the press */
         const covers = await q(page, '.tw-covers');
-        if (!/^Gold covers (\d+ of 12|the full 12) h, paid hourly in advance$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
+        if (!/^Gold covers (\d+ of 12|the full 12)h, paid hourly in advance$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
         await page.click('[data-hs-act="train-start"]');
         await wait(page, () => { const r = document.querySelector('[data-hs-win="training"] .tw-stop'); return !!r && !r.hidden; }, null, 4000);
         const starts = s.calls.filter((c) => c.name === 'hr_training_start');
@@ -300,7 +300,7 @@ async function checks() {
         if (before.hidden || before.off || before.why) fails.push('TR-9 before the press Stop reads ' + JSON.stringify(before));
         await page.click('[data-hs-act="train-stop"]');
         /* the line beside Stop says it, shown (say-why: a control off for a rule shows why), and the press carries it too */
-        const said = await wait(page, () => { const e = document.querySelector('[data-hs-win="training"] .tw-stop-why'); return !!e && !e.hidden && /^Leaving in \d s$/.test(e.textContent); }, null, 4000);
+        const said = await wait(page, () => { const e = document.querySelector('[data-hs-win="training"] .tw-stop-why'); return !!e && !e.hidden && /^Leaving in \ds$/.test(e.textContent); }, null, 4000);
         const during = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="training"]'); const b = w.querySelector('[data-hs-act="train-stop"]');
           return { off: b.disabled, why: w.querySelector('.tw-stop-why').textContent, offWhy: b.getAttribute('data-off-why'), bar: (document.querySelector('.ht-leaving') || {}).textContent || '' }; });
         if (!said || !during.off || during.offWhy !== during.why || (during.bar && during.bar !== during.why)) fails.push('TR-9 while the Stop pends the window reads ' + JSON.stringify(during));

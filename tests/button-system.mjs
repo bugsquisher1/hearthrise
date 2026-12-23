@@ -68,8 +68,10 @@ export const CONTROLS = Object.freeze({
   'stg-chest': 'choice', 'stg-quill': 'head', 'ic-quill': 'head',
   // the new Farm, House and Havora (town-iron/*, iron-town.css): a plot, a room and a room's door are the scene's own marks; a powder is the picked choice; the pennants are Havora's tabs
   'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab',
-  // the new Work (work-iron/*, iron-work.css): a trade's sign is the window's tab, a job a row pressed whole, Train After This Job a switch
-  'wk-tool': 'tab', 'wk-job': 'row', 'wk-chk': 'choice',
+  // the new Great Hearth (hearth-iron.js): the Remains on the hearth's step and how full Auto-burn keeps the fire are picked choices, Sell the Rest a switch
+  'ti-rem': 'choice', 'ti-keep': 'choice', 'ti-check': 'choice',
+  // the new Work (work-iron/*, iron-work.css): a hero of the crew is a row pressed whole, a trade's sign is the window's tab, a job a row pressed whole, Train After This Job a switch
+  'wk-cw': 'row', 'wk-tool': 'tab', 'wk-job': 'row', 'wk-chk': 'choice',
   // the new social windows (social-iron/*, iron-social.css): a board of the Leaderboards is a row pressed whole; the star and the check are switches; the mark beside Promote opens its menu
   'so-lb-b': 'row', 'so-star': 'choice', 'so-check': 'choice', 'so-more': 'head',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)

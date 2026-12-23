@@ -299,7 +299,8 @@
 :root[data-ui="iron"] .is-iron :is(.hl-item, .hl-signs) b { display: block; font: 600 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .is-iron .hl-item small { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-gold); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hl-item.is-rare b { color: var(--k-xp-0); }
-:root[data-ui="iron"] .is-iron .hl-item.is-had .ik-sock::after { content: '\2713'; position: absolute; right: 0; top: 0; width: calc(7 * var(--m-ap)); background: var(--k-void); color: var(--k-gain); font: 700 var(--t-micro)/1.1 var(--f-ui); text-align: center; }
+:root[data-ui="iron"] .is-iron .hl-item.is-had .ik-sock::before { content: ''; position: absolute; z-index: 1; right: 0; top: 0; width: calc(7 * var(--m-ap)); height: calc(7 * var(--m-ap)); background: var(--k-void); }
+:root[data-ui="iron"] .is-iron .hl-item.is-had .ik-sock::after { content: ''; position: absolute; z-index: 1; right: calc(2.5 * var(--m-ap)); top: var(--m-ap); width: calc(1.5 * var(--m-ap)); height: calc(3.5 * var(--m-ap)); border: solid var(--k-gain); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 :root[data-ui="iron"] .is-iron .hl-item.is-off { opacity: .5; }
 :root[data-ui="iron"] .is-iron :is(.hl-item, .hl-seal, .hl-signs > li):focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 1px; }
 :root[data-ui="iron"] .is-iron .hl-by { display: flex; justify-content: space-between; align-items: baseline; margin: calc(3.5 * var(--m-ap)) 0 calc(1.5 * var(--m-ap)); font: 700 var(--t-body)/1.25 var(--f-display); color: var(--k-title); }

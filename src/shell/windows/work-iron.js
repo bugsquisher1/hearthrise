@@ -14,6 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { text, cls, attr, prop, style } from '../../render/paint.js';
 import { whole, gold, hoursWords } from '../../render/format.js';
+import { say } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { t } from '../../render/player-text.js';
@@ -36,7 +37,7 @@ export function orderHtml(doc) {
 }
 
 /* A kit's hunting hours: the goods over an hour's use, whole hours from one, a decimal under ten */
-const supplyWords = (h) => (h >= 10 ? whole(Math.round(h)) : (Math.round(h * 10) / 10).toFixed(1)) + ' h';
+const supplyWords = (h) => say('{h}h', { h: h >= 10 ? whole(Math.round(h)) : (Math.round(h * 10) / 10).toFixed(1) });
 
 /** Patch the block from `s` (the row with the quote Start sends), `v` (the pane's view: job, hold) and the quote read's `use` (the company's
     real goods an hour, {} before 1458) beside `est` (the catalogue's goods an hour, null for a good no hunt burns). */

@@ -17,14 +17,17 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 
-/** The residue adapter for ONE character: { read(id) -> {w, h}|null, write(id, {w, h}) }. */
-export function sizeStore(character) {
+/** The residue adapter for ONE character: { read(id) -> {w, h}|null, write(id, {w, h}) }. `peers`: every open hero, who take the size too
+    (?ui=iron: a Chat made larger was small again on the next hero, at the same place). */
+export function sizeStore(character, peers = () => []) {
   const all = () => { const r = character && character.record; const v = r && r.residue && r.residue.winSize; return v && typeof v === 'object' ? v : {}; };
   return {
     read(id) { const s = all()[id]; return Array.isArray(s) && s.length === 2 ? { w: s[0], h: s[1] } : null; },
     write(id, size) {
       if (!character || !size) return;
-      character.setResidue('winSize', Object.assign({}, all(), { [id]: [Math.round(size.w), Math.round(size.h)] }));
+      const at = [Math.round(size.w), Math.round(size.h)];
+      character.setResidue('winSize', Object.assign({}, all(), { [id]: at }));
+      for (const cs of peers()) if (cs && cs !== character && typeof cs.setResidue === 'function') cs.setResidue('winSize', Object.assign({}, (cs.record && cs.record.residue && cs.record.residue.winSize) || {}, { [id]: at }));
     },
   };
 }

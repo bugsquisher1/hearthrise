@@ -13,8 +13,9 @@ import { hallWorksOf } from '../../session/hall-works-sections.js';
 import { buyHallWork } from '../../session/hall-works-intents.js';
 import { answerTimeOffer } from '../../session/time-intents.js';
 import { goldOf } from '../../session/item-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { text, cls, prop, rows, element } from '../../render/paint.js';
-import { whole, gold } from '../../render/format.js';
+import { whole, gold, dayLeft } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/house.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -43,16 +44,16 @@ export const worksScratch = scratchOf;
 
 /**
  * What the section shows, from the server's section `w` (hallWorksOf), the works' names, the purse (null unknown) and whether a press
- * is out. Pure. `shown` false hides the section; `canBuy` is the Buy's state; `why` why it is off ('' when the server is to judge).
+ * is out, at the server's `nowMs`. Pure. `shown` false hides the section; `canBuy` is the Buy's state; `why` why it is off ('' when the server is to judge).
  */
-export function worksView(w, names, purse, pending) {
+export function worksView(w, names, purse, pending, nowMs) {
   if (!w || !w.open || !names) return { shown: false, lines: [], canBuy: false, why: '', next: '', count: '' };
   const lines = names.slice(0, w.count || names.length).map((name, n) => ({
     n, name, state: n < w.owned ? 'built' : w.next && n === w.next.work ? 'next' : 'later',
   }));
   const nx = w.next;
   const short = !!nx && purse !== null && purse < nx.price;
-  const why = !nx ? '' : w.why === 'work_daily_cap' ? t('house.works_day_cap', { n: whole(w.perDay || 0) })
+  const why = !nx ? '' : w.why === 'work_daily_cap' ? t('house.works_day_cap', { n: whole(w.perDay || 0), left: dayLeft(nowMs) })
     : short ? t('house.works_short', { price: gold(nx.price), purse: whole(purse) }) : '';
   return {
     shown: true, lines, why,
@@ -67,7 +68,7 @@ export function patchWorks(box, ctx) {
   const cs = ctx.character;
   const w = hallWorksOf(cs);
   const sc = scratchOf(cs);
-  const v = worksView(w, NAMES, goldOf(cs), sc.pending);
+  const v = worksView(w, NAMES, goldOf(cs), sc.pending, serverNowOf(cs));
   prop(box, 'hidden', !v.shown);
   if (!v.shown) return;
   if (!box.querySelector('.hk-list')) box.innerHTML = SKELETON;

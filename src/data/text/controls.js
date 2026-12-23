@@ -24,7 +24,7 @@
 //   Take / Abandon       Tamsin's tally: take a task, drop one (was Give up); a task far above the hero's Level asks Take Anyway
 //   Enter                Hunts: Enter, Enter Anyway, Enter with party (was Start with party / Start anyway); every press into a hunt
 //                        that asks first answers with Enter Anyway (src/shell/go-ask.js), Set as next hunt with Set Anyway
-//   Sure?                the second press of Equip (a two-handed swap) and of Disband
+//   Confirm                the second press of Equip (a two-handed swap) and of Disband
 //   Leave party          the party panel, Hunts
 //   Buy / Sell           Shop tabs, the House, the bag, the Market, the loot plan
 //   Deposit / Withdraw   Storage (was Store / Take), the loot plan (was Deposit in storage)
@@ -70,7 +70,7 @@ export const CONTROLS_TEXT = Object.freeze({
   enter_anyway: 'Enter Anyway',
   enter_with_party: 'Enter with party',
   set_anyway: 'Set Anyway',
-  sure: 'Sure?',
+  sure: 'Confirm',
   /* gold for a service or a thing kept, asked about once (src/shell/intent-words.js paysFirst) */
   pay_ask: 'Pay {price}? You\'ll have {left} left.',
   /* ...and its press, off, when the server's purse can't pay it (QA pass 16) */
@@ -116,7 +116,7 @@ export const CONTROLS_TEXT = Object.freeze({
   stop: 'Stop',
   remove: 'Remove',
   disband: 'Disband',
-  dispatch_loot: 'Dispatch Loot',
+  dispatch_loot: 'Apply Loot Rules',
   hunt_again: 'Hunt again',
   open_bag: 'Open Inventory',
   expand: 'Expand',

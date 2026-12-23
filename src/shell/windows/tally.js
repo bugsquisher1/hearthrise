@@ -41,7 +41,7 @@ import { targetOf, patchParts } from '../goto.js';
 import { FAR_UNDER_LEVELS } from '../hunt-list.js';
 import { levelOf } from '../../session/character-sections.js';
 import { runIntent, refusalText } from '../intent-words.js';
-import { dec } from '../../data/lang.js';
+import { dec, say } from '../../data/lang.js';
 import { moreHtml, showMore } from '../more.js';
 
 const SCRATCH = new WeakMap();
@@ -84,8 +84,8 @@ export function sharedPieces(board) {
     half hours past it. Pure. */
 const aboutWords = (pm) => {
   const mid = pm.reduce((a, x) => a + x, 0) / pm.length;
-  if (mid < 875) { const m = mid * 0.06; return (m < 10 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5) + ' m'; }
-  return Math.round(mid / 500) / 2 + ' h';
+  if (mid < 875) { const m = mid * 0.06; return say('{m}m', { m: m < 10 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5 }); }
+  return say('{h}h', { h: dec(Math.round(mid / 500) / 2) });
 };
 
 /** A board row's small line after its ground: its Level, and how long the count is to hunt (audit 2026-11-29 R-28: 25 rats

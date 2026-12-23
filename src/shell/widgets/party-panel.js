@@ -55,7 +55,7 @@ import { markPlayer } from '../context-menu.js';
 import { hudSheet } from './iron-hud-sheet.js';
 import { gaugeHtml, patchGauge, panelHtml, monsterName } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
-import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
+import { ruleHtml, ruleView, patchRule, ruleAct, keepsRow, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
 import { ownPartyOut } from '../../session/party-home.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { targetOf, patchParts } from '../goto.js';
@@ -241,12 +241,12 @@ export function leaveOrDisband(ctx, cs, sc, repaint, action) {
   } else return false;
   return true;
 }
-/* Leave party's ask (armed-ask.js), and its word: "Sure?" while a first press has asked */
+/* Leave party's ask (armed-ask.js), and its word: "Confirm" while a first press has asked */
 export const LEAVE_ASK = 'leave-party';
 export const leaveWord = (sc) => t(askStands(sc, LEAVE_ASK) ? 'controls.sure' : 'controls.leave_party');
-/* Sure? stands as long as every other question (armed-ask.js; QA pass 6: it reset too soon) */
+/* Confirm stands as long as every other question (armed-ask.js; QA pass 6: it reset too soon) */
 export const DISBAND_ARMED_MS = ASK_STANDS_MS;
-/** Disband's word: "Sure?" while a first press has armed it. */
+/** Disband's word: "Confirm" while a first press has armed it. */
 export const disbandWord = (sc) => (sc.disbandArmed ? t('controls.sure') : t('controls.disband'));
 
 const scratch = new WeakMap();
@@ -397,13 +397,13 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   text(el.querySelector('.hp-msg'), fallen.some((x) => x.slot === sc.fellAt) ? '' : sc.msg);
   patchHold(el, r.hold, sc.pending, ctx.doc);
   const rule = ruleView(r);
-  patchRule(el, rule, sc.pending, iron ? rule.isLeader || !rule.leader ? t('hud.ir_runs_out') : t('hud.ir_runs_out_by', { name: rule.leader }) : null);
+  patchRule(el, rule, sc.pending, iron ? t('hud.ir_runs_out') : null, iron && !rule.isLeader && rule.leader ? t('hud.ir_set_by', { name: rule.leader }) : '');
   /* SAID ONCE (iron play-test P2-17): where the hunt bar's Leave Hunt already takes every own hero (hunt-topbar.js, ownPartyOut), the board
      does not print the same press again; beside a friend's seats, or on "The rest hunt on", the board's press is the only one */
   const own = leaveOwnView(ctx.account, ctx.character);
-  patchLeaveOwn(el, ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own, sc);
-  /* its row stays while the account holds two seats here, so the second-last hero home does not pull the panel up */
-  cls(el.querySelector('.hp-leave-own'), 'is-kept', r.anyHunting && ownSeats(ctx.account, ctx.character) > 1);
+  const covered = ownPartyOut(ctx.account, ctx.character).length > 1;
+  patchLeaveOwn(el, covered ? { show: false, n: own.n } : own, sc);
+  cls(el.querySelector('.hp-leave-own'), 'is-kept', keepsRow(!!iron, covered, r.anyHunting, ownSeats(ctx.account, ctx.character)));
 };
 
 /* How many of this account's heroes sit in the party of `cs`. */

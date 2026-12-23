@@ -123,7 +123,7 @@ export const BOSS_HALL_WORDS = Object.freeze({
   /* LABELS, one a line (Tyler 2026-11-14), the same shape as a called room's (boss-calls.js warn). */
   warn: Object.freeze([
     'Hits hard\n50% HP: summons adds that target non-tanks{guard}\n25% HP: hits even harder{haste}\n{ends}',
-    'Uses {whose} {key}, win or lose\nTime limit: {minutes} min',
+    'Uses {whose} {key}, win or lose\nTime limit: {minutes}m',
   ]),
   /* {whose} in the line above: this hero's own key, or the seat's the server names (any seat's key opens the hall) */
   whose: Object.freeze({ own: 'your', seat: '{name}\'s' }),
@@ -153,7 +153,7 @@ export const BOSS_HALL_WORDS = Object.freeze({
   /* The end card's line when the hall's boss is down (summary-model.js END_WORDS.boss_felled is a called room's: it names a title). */
   felled: '{Boss} defeated.',
   /* The boss bar (src/shell/widgets/boss-bar.js): the spell that speeds up, counting down, and a named add while he stands. */
-  bar: Object.freeze({ soon: '{spell} in {s} s', casting: '{spell} is coming', named: '{pct}%', namedRage: 'Enraged' }),
+  bar: Object.freeze({ soon: '{spell} in {s}s', casting: '{spell} is coming', named: '{pct}%', namedRage: 'Enraged' }),
   /* The combat log's line when his adds come with a named add among them (src/hunt-view/combat-log.js), after his name. */
   log: Object.freeze({
     named: 'summons {names} and adds to attack non-tanks',

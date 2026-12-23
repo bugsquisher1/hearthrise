@@ -55,6 +55,9 @@ const PEOPLE = { 'Król Szczurów': 'Króla Szczurów', 'Wódz Miedziany Łeb': 
 /* a monster whose English reads alike for one and for many ("Fordsunk"), beside its count on Tamsin's board */
 const MANY = { 'Topielec z Brodu': 'Topielce z Brodu' };
 
+/* a rarity said of a seal ("pieczęć", feminine): "{rarity:f} pieczęć" */
+const OF_A_SEAL = { 'Rzadki': 'Rzadka', 'Bardzo Rzadki': 'Bardzo Rzadka', 'Unikatowy': 'Unikatowa' };
+
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /** Whether `name` has its own row for `kase` (the test asks). */
@@ -65,6 +68,7 @@ export const NAMES = Object.freeze([...Object.keys(PLACES), ...Object.keys(PEOPL
 /** `word` in the form `kase` asks for. Pure. */
 export function bend(word, kase) {
   if (kase === 'many') return own(MANY, word) ? MANY[word] : word;
+  if (kase === 'f') return own(OF_A_SEAL, word) ? OF_A_SEAL[word] : word;
   if (kase === 'acc') return own(PEOPLE, word) ? PEOPLE[word] : objectOf(word);
   if (own(PLACES, word)) return PLACES[word][PLACE_FORMS[kase]];
   return word ? LEADS[kase] + word : word;

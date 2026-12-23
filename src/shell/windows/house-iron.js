@@ -11,16 +11,16 @@ import '../../data/text/late/house.js';
 import '../../data/text/late/estate.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { bagOf, bankOf, goldOf, nameOf } from '../../session/item-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { trainingOf } from '../../session/training-sections.js';
 import { hallWorksOf } from '../../session/hall-works-sections.js';
-import { serverNowOf } from '../../session/hunt-sections.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS } from '../../data/homestead-tiers.js';
 import { ROOM_PERKS } from '../../data/perks.js';
 import { HALL_WORKS } from '../../data/hall-works.js';
 import { say } from '../../data/lang.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, cls, markup, text, style, prop } from '../../render/paint.js';
-import { gold, shortTime, whole } from '../../render/format.js';
+import { dayLeft, gold, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
@@ -68,6 +68,12 @@ function unlocksOf(st, n) {
   return rooms.concat(rungs).join(', ');
 }
 
+/** The line a purchase answers with: what a property opened, by the server's re-read `home`, or the name of what was built. */
+export function boughtWords(cs, offer, label) {
+  const st = readHouse(cs), tier = st.home && st.home.tiers.find((x) => x.offer === offer), un = tier ? unlocksOf(st, tier.tier) : '';
+  return un ? t('estate.bought_unlocks', { list: un }) : t('estate.bought_item', { name: rungOf(label) });
+}
+
 /* ── THE HOME ── */
 
 const plateValue = (st, k) => (k === 'deed' ? t('estate.property_n', { n: st.home.tier + 1, total: TOP + 1 }) : k === 'store' ? (st.chests ? t('estate.slots', { n: whole(st.chests.cap) }) : '')
@@ -109,10 +115,8 @@ function matLine(ctx, st, it, short) {
 /* the materials still short, each with where it comes from, then what is ready */
 function matsHtml(ctx, st, items) {
   const short = items.filter((it) => heldOf(st, it.id).all < it.qty), ready = items.filter((it) => !short.includes(it));
-  const few = !short.length && ready.length <= 4;
   return (short.length ? IK.sec(t('estate.mats_needed')) + short.map((it) => matLine(ctx, st, it, true)).join('') : '')
-    + (ready.length ? IK.sec(t('estate.mats_ready')) + (few ? ready.map((it) => matLine(ctx, st, it, false)).join('')
-      : '<div class="ti-ready">' + ready.map((it) => '<span data-hs-act="mat" data-mat="' + esc(it.id) + '" data-n="' + it.qty + '">' + iconHtml(ctx.glyphs, it.id) + '<small>×' + esc(whole(it.qty)) + '</small></span>').join('') + '</div>') : '');
+    + (ready.length ? IK.sec(t('estate.mats_ready')) + ready.map((it) => matLine(ctx, st, it, false)).join('') : '');
 }
 
 /* one step for sale: `o` { sec, name, side, rows, kind, id, step: { gold, items }, need, verb, off } */
@@ -171,8 +175,7 @@ function dummyPanel(st, ds) {
 }
 
 /* the day's builds are counted by the server's day (UTC): the time left of it, once its clock is read */
-const DAY_MS = 86400000;
-const againRow = (cs) => { const now = serverNowOf(cs); return Number.isFinite(now) ? IK.row(t('estate.works_again'), shortTime(DAY_MS - now % DAY_MS), { tone: 'loss' }) : ''; };
+const againRow = (cs) => { const now = serverNowOf(cs); return Number.isFinite(now) ? IK.row(t('estate.works_again'), dayLeft(now), { tone: 'loss' }) : ''; };
 
 function worksPanel(st, ws) {
   const w = st.w;

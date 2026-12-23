@@ -23,7 +23,7 @@
 //         counts only on a hunt started with at least twice its threshold
 //   GS-5  THE POOL: the 40 of 14-trait-candidates.md by number, name and ground; every Trait slot holds 2 or more Traits of 2 or more
 //         keys (so a Very Rare can roll), every similar group the doc lists shares one key, no Very Rare pair shares a key, every
-//         ground's pool serves 2 or more seats; every scale ground's gearLevel is a whole tier and its traits are exactly its pool;
+//         ground's pool serves 2 or more seats (one not open yet is read as it opens, movesTo); every scale ground's gearLevel is a whole tier and its traits are exactly its pool;
 //         THE ROLL (GEAR_STEPS.traitRoll, 24-content-pipeline.md G8): slot first, then the (ground, slot) cell, no cell over cellMax
 //   GS-6  ONE DOOR: the only files under src/ or supabase/functions/ that import gear-steps.js are src/data/danger.js, the roller
 //         src/core/trait-roll.js, the worn-Trait rules src/core/hunt/trait-rules.js and the hunt view's name resolver
@@ -284,7 +284,9 @@ export function problems(d) {
     if (solo && ids.length > roll.cellMax && new Set(ids.map((id) => d.TRAITS[id].best.seat)).size !== ids.length) out.push('GS-5 the lone cell ' + k + ' holds two Traits for one seat: ' + ids.join(', '));
   }
   for (const src of pools) {
-    const pool = d.traitPool(src);
+    /* a ground not open yet is read as it opens: with the Traits that move to it (traits.js movesTo), less the ones it lends an open ground */
+    const staged = !!d.HUNT_INDEX[src] && d.HUNT_INDEX[src].staged === true;
+    const pool = staged ? rows.filter(([, t]) => (t.movesTo || t.source) === src).map(([id]) => id) : d.traitPool(src);
     if (new Set(pool.map((id) => d.TRAITS[id].best.seat)).size < 2) out.push('GS-5 ' + src + '\'s pool serves one seat');
     for (const s of Object.keys(G.traitSlots)) {
       for (const [a, b] of d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s, everyGround)) {
@@ -393,6 +395,7 @@ const MUTANTS = [
   ['GS-5 a slot that cannot roll a Very Rare', (d) => { d.GEAR_STEPS.traitSlots.offhand = ['weapon']; }],
   ['GS-5 a similar pair on two keys', (d) => { d.TRAITS.stair_bearer.key = 'tank_save'; }],
   ['GS-5 a pool of one seat', (d) => { for (const id of d.traitPool('wyvern_roost')) d.TRAITS[id].best.seat = 'ranger'; }],
+  ['GS-5 a ground not open yet that never gets back the Trait it lent', (d) => { delete d.TRAITS.bolting_team.movesTo; }],
   ['GS-5 a pair roller that pairs one key', (d) => { d.veryRarePairs = (tr, b, src, s) => (s === 'cape' ? [['captains_due', 'raised_colors']] : []); }],
   ['GS-5 a slot whose only pairs are banned', (d) => { d.GEAR_STEPS.veryRareBanned = ['banded_oath+bottom_of_the_quiver', 'banded_oath+full_cellar', 'banded_oath+hasks_bargain', 'banded_oath+lookouts_promise', 'bottom_of_the_quiver+full_cellar', 'bottom_of_the_quiver+hasks_bargain', 'bottom_of_the_quiver+lookouts_promise', 'full_cellar+hasks_bargain', 'full_cellar+lookouts_promise', 'hasks_bargain+lookouts_promise']; }],
   ['GS-5 a cell of three', (d) => { d.TRAITS.keepers_carry.source = 'catacomb_bone_wing'; d.TRAITS.keepers_carry.best.ground = 'catacomb_bone_wing'; }],

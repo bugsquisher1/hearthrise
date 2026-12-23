@@ -80,7 +80,10 @@ export async function loadGear(root) {
   const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
   /* an event's reward (items.js `event`) is no kit's gear: a kit is what a player gets by hunting and buying */
   const noEvent = (m) => new Map([...m].filter(([id]) => !(own(ITEMS, id) && ITEMS[id].event)));
-  const reach = noEvent(CC.reachableSources());
+  /* a piece only a Rare gives (a cape or a jewel, 09-crafting 4.21) is no kit's gear either: a hero finds a Rare in hours, over every slot its
+     ground rolls, so most heroes lack it. `doors.rares` puts it back, for a run that measures it worn */
+  const noRare = (m) => new Map([...m].filter(([, door]) => !door.startsWith(CC.TRAIT_FIND_DOOR)));
+  const reach = noRare(noEvent(CC.reachableSources()));
   /* the grounds a player can enter with `ids` opened: the open grounds and open halls, each opened ground, and its pack's hall */
   const groundsWith = (ids) => {
     const out = { ...OPEN_GROUNDS, ...OPEN_HALL_GROUNDS };
@@ -91,19 +94,18 @@ export async function loadGear(root) {
     return out;
   };
   const openIds = (also) => [...new Set(also || [])].filter((g) => !own(OPEN_GROUNDS, g)).sort();
-  /* the reachable set with `also` grounds opened (one per distinct list, built once). doors.traitCraft: Artificing's Trait craft is open
-     too, over the bases of a band the opened grounds reach (catalogue-coherence UNREACHABLE_FATES traitBase: the craft's row of a band
-     exists only where an open ground of that band does, 09-crafting 4.13; a base past the deepest opened band stays shut) */
+  /* the reachable set with `also` grounds opened (one per distinct list, built once). doors.rares: the capes and jewels a Rare lands on there
+     too, a held rung (catalogue-coherence UNREACHABLE_FATES traitBase) at most as deep as the deepest opened band */
   const reaches = new Map();
   const reachWith = (also, doors = null) => {
     const ids = openIds(also);
-    const trait = !!(doors && doors.traitCraft);
-    if (!ids.length && !trait) return reach;
-    const key = ids.join(',') + (trait ? '|traitCraft' : '');
-    if (!reaches.has(key) && trait) {
+    const rares = !!(doors && doors.rares);
+    if (!ids.length && !rares) return reach;
+    const key = ids.join(',') + (rares ? '|rares' : '');
+    if (!reaches.has(key) && rares) {
       const grounds = groundsWith(ids), deepest = CC.deepestBandOf(grounds);
-      const m = noEvent(CC.reachableSources({ grounds, traitCraft: true }));
-      for (const [id, door] of [...m]) if (door === CC.TRAIT_CRAFT_DOOR && !(Math.floor((Number(ITEMS[id] && ITEMS[id].iL) || 0) / GEAR_STEPS.tierSteps) <= deepest)) m.delete(id);
+      const m = noEvent(CC.reachableSources({ grounds, traitHomes: true }));
+      for (const [id, door] of [...m]) if (door.startsWith(CC.TRAIT_FIND_DOOR) && !(Math.floor((Number(ITEMS[id] && ITEMS[id].iL) || 0) / GEAR_STEPS.tierSteps) <= deepest)) m.delete(id);
       reaches.set(key, m);
     }
     if (!reaches.has(key)) {
@@ -111,7 +113,7 @@ export async function loadGear(root) {
       /* the open keyed halls too (reachableSources' own default: an open pack's hall pays like its ground), and each opened pack's own hall.
          Without them a staged ground was graded without Lord Krell's drops, so at Carter's Rest a Level 110 hammer wore the Ember Warhammer
          and a bow the Runewood Bow while the Mage kept its Duskwood wand (lane/d-mage-110) */
-      reaches.set(key, noEvent(CC.reachableSources({ grounds: groundsWith(ids) })));
+      reaches.set(key, noRare(noEvent(CC.reachableSources({ grounds: groundsWith(ids) }))));
     }
     return reaches.get(key);
   };

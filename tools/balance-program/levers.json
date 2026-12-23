@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 918,
-  "typed": 39129,
+  "typed": 39128,
   "files": 368,
   "lever": 339,
   "notLever": 579,
@@ -8276,11 +8276,11 @@
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/boss-call.mjs",
+     "tests/break-down.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/character-sheet-core.mjs",
-     "tests/content-coherence.mjs"
+     "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 62,
+    "mentionCount": 63,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8518,11 +8518,11 @@
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/boss-call.mjs",
+     "tests/break-down.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/character-sheet-core.mjs",
-     "tests/content-coherence.mjs"
+     "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 64,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8687,11 +8687,11 @@
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/boss-call.mjs",
+     "tests/break-down.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/character-sheet-core.mjs",
-     "tests/content-coherence.mjs"
+     "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 62,
+    "mentionCount": 63,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11626,31 +11626,31 @@
    "sites": [
     {
      "file": "src/data/gear-tiers.js",
-     "line": 123,
+     "line": 119,
      "text": "export const MATERIAL_TIERS = [",
      "binding": "STEP_TIERS"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 155,
+     "line": 150,
      "text": "export const ARMOUR_SLOTS = [",
      "binding": "ARMOUR_SLOTS"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 297,
+     "line": 292,
      "text": "{ key: 'plate', vmul: 1.00, icon: '🛡️',",
      "binding": "ARMOUR_LINES"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 300,
+     "line": 295,
      "text": "{ key: 'leather', vmul: 0.70, icon: '🎽', craftMat: 'plank',",
      "binding": "ARMOUR_LINES"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 311,
+     "line": 306,
      "text": "{ key: 'cloth', vmul: 0.70, icon: '🧥', craftMat: 'plank',",
      "binding": "ARMOUR_LINES"
     },
@@ -11662,7 +11662,7 @@
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 173,
+     "line": 168,
      "text": "const SHIPPED_FAMILIES = [",
      "binding": "SHIPPED_FAMILIES"
     }
@@ -11837,19 +11837,19 @@
    "sites": [
     {
      "file": "src/data/slot-ladders.js",
-     "line": 71,
+     "line": 70,
      "text": "export const SLOT_ITEMS = withGearStats({",
      "binding": "SLOT_ITEMS"
     },
     {
      "file": "src/data/slot-ladders.js",
-     "line": 52,
+     "line": 51,
      "text": "const STEP_JEWELS = Object.freeze([",
      "binding": "STEP_JEWELS"
     },
     {
      "file": "src/data/slot-ladders.js",
-     "line": 61,
+     "line": 60,
      "text": "const STEP_CAPE = Object.freeze({ firstPm: 15, tierPm: 5 });",
      "binding": "STEP_CAPE"
     }
@@ -13015,43 +13015,43 @@
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 54,
+     "line": 51,
      "text": "chDigits: 3,",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 62,
+     "line": 59,
      "text": "rare: Object.freeze({ everyHours: 8, valueHours: 20, band: Object.freeze([6, 12]) }),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 66,
+     "line": 63,
      "text": "very_rare: Object.freeze({ everyHours: 80, valueHours: 40, band: Object.freeze([60, 120]) }),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 67,
+     "line": 64,
      "text": "signature: Object.freeze({ everyHours: 45, band: Object.freeze([30, 60]) }),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 73,
+     "line": 70,
      "text": "depthPm: Object.freeze([1000, 2000]),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 74,
+     "line": 71,
      "text": "topRankPm: 500,",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 75,
+     "line": 72,
      "text": "topRankMaxPm: 800,",
      "binding": "DROP_HOURS"
     }
@@ -13078,7 +13078,6 @@
      }
     ],
     "mentions": [
-     "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs",
      "tests/market-wanted-window.mjs",
@@ -13087,7 +13086,7 @@
      "tests/signature-drop.mjs",
      "tests/trait-pieces-db.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13239,11 +13238,11 @@
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/boss-call.mjs",
+     "tests/break-down.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/character-sheet-core.mjs",
-     "tests/content-coherence.mjs"
+     "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 62,
+    "mentionCount": 63,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13314,11 +13313,11 @@
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/boss-call.mjs",
+     "tests/break-down.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/character-sheet-core.mjs",
-     "tests/content-coherence.mjs"
+     "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 62,
+    "mentionCount": 63,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14729,7 +14728,7 @@
    "sites": [
     {
      "file": "src/data/imbuements.js",
-     "line": 22,
+     "line": 21,
      "text": "export const IMBUE_DROP = Object.freeze({ above: 0.05, max: 0.15 });",
      "binding": "IMBUE_DROP"
     }
@@ -18144,19 +18143,19 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 55,
+     "line": 57,
      "text": "xpPerHour: 36000,",
      "binding": "TRAINING_RULES"
     },
     {
      "file": "src/data/training.js",
-     "line": 47,
+     "line": 49,
      "text": "const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });",
      "binding": "FEE_HOURS_PM"
     },
     {
      "file": "src/data/training.js",
-     "line": 171,
+     "line": 175,
      "text": "export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });",
      "binding": "TRAINING_RATE_PM"
     }
@@ -18230,7 +18229,7 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 112,
+     "line": 116,
      "text": "boostPermille: 2000,",
      "binding": "TRAINING_GEAR"
     }
@@ -22965,11 +22964,10 @@
    "keys": [
     "hourMs",
     "hpFloorPm",
-    "maxHours",
     "minLevel",
     "xpPerHour"
    ],
-   "typed": 5,
+   "typed": 4,
    "bindings": 1
   },
   "src/data/training.js#FEE_HOURS_PM": {

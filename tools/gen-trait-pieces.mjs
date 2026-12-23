@@ -17,7 +17,8 @@
 //                        designer, lane/designer-pity, 12-targets 8.6: src/core/personal-loot.js pityAfter at the ground's highest chance,
 //                        a hero alone at its top depth on the fullest flame; PITY_STEP below), the land's bound on a window's pity
 //   hr_piece_depths      every such ground that rolls a rank: the first step of each depth 1..DEPTHS (depthOf, monotone, checked here)
-//   hr_piece_bases       every such ground's bases by Trait slot (drop-rate.js traitBasesOf at its gearLevel)
+//   hr_piece_bases       every such ground's bases by Trait slot (drop-rate.js traitBasesOf at its gearLevel; a cape or a jewel, which no
+//                        ground drops plain, is its ladder's rung, src/data/slot-ladders.js TRAIT_LADDER)
 //   hr_piece_signatures  every Signature: its equip slot (the worn projection names only a known one)
 //   hr_piece_depth_of(hunt, step), hr_piece_top_rank(hunt, depth)   internal twins, pinned in the self-check at every ground's floor,
 //                        reference and top steps and at each depth's first step
@@ -61,7 +62,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    every ground's Very Rare pity step follows its hours, 400 to 80. */
 /* 1663-tower-swords-trait-pieces-catalogue (claude/project-thread-zgagy4, 2026-12-23): 1654 is staged before it and this forward file carries it whole.
    hr_piece_fixed: the four Tower swords carry Pruning Cut in place of Worrier, the same ranks. */
-export const OUT_NAME = '1663-tower-swords-trait-pieces-catalogue.generated.sql';
+/* 1695-capes-and-jewelry-trait-pieces-catalogue (claude/project-thread-m51mlm, 2026-12-23; owner: capes and jewelry "drop from monsters like other
+   blues"): 1654 and 1663 are staged before it and this forward file carries both whole. hr_piece_bases: the cape, ring, necklace and earrings a Rare lands
+   on at each ground; hr_piece_traits: Early Start is at the Slake until Hobb's Fell opens, Bolting Team at the Icehouse until the Ox Road opens. */
+export const OUT_NAME = '1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

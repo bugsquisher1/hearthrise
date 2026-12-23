@@ -168,7 +168,7 @@ export const TRAITS = Object.freeze({
     when: on('sickness'), tip: '+{pct}% damage vs poisoned targets' }),
   dunns_warning: T({ n: 31, name: 'Dunn\'s Warning', slot: 'necklace', raises: 'heal', key: 'forewarn', source: 'catacomb_bone_wing', seat: 'healer',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% healing while an enemy is casting' }),
-  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'ox_road', movesTo: 'hobbs_fell', seat: 'melee_dps',
+  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'the_slake', movesTo: 'hobbs_fell', seat: 'melee_dps',
     when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% damage vs targets above 70% health' }),
   /* ring */
   banded_oath: T({ n: 33, name: 'Banded Oath', slot: 'ring', raises: 'defense', key: 'party_hurt', scope: 'party', source: 'bellstone_cut', seat: 'tank',
@@ -185,7 +185,7 @@ export const TRAITS = Object.freeze({
   /* earrings */
   stair_bearer: T({ n: 38, name: 'Stair Bearer', slot: 'earrings', raises: 'heal', key: 'rescue', source: 'catacomb_bone_wing', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 50, 'tank'), tip: '+{pct}% healing on your tank below 50% health' }),
-  bolting_team: T({ n: 39, name: 'Bolting Team', slot: 'earrings', raises: 'offense', key: 'rally', source: 'ox_road', seat: 'melee_dps',
+  bolting_team: T({ n: 39, name: 'Bolting Team', slot: 'earrings', raises: 'offense', key: 'rally', source: 'the_icehouse', movesTo: 'ox_road', seat: 'melee_dps',
     when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% damage while the party is below 50% health' }),
   sour_vault: T({ n: 40, name: 'Sour Vault', slot: 'earrings', raises: 'defense', key: 'status_guard', source: 'catacomb_flooded_wing', seat: 'tank',
     when: on('sickness'), tip: '−{pct}% damage taken from poisoned enemies' }),

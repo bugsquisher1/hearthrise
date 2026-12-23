@@ -1433,6 +1433,11 @@
         "bytes": 4194085,
         "on": "2026-12-23",
         "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets: combat.js, member.js, combat-sim.js, amount.js, catacomb-armor.js), and the Character window's Damage is a hunting ground's blow with the halls' beside it (S-242: amount.js damageRange, character-sheet.js); on set/v0.3.40 89208a4d61"
+      },
+      {
+        "bytes": 4194271,
+        "on": "2026-12-23",
+        "why": "capes and jewelry drop from monsters (S-240): the slot ladders and the lent Traits' homes, on the tree joined with S-224 and S-225"
       }
     ]
   }

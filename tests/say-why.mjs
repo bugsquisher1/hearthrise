@@ -730,7 +730,7 @@ export const REASONS = Object.freeze({
   /* the same window under ?ui=iron: a press whose [data-off] its markup wrote, and Save */
   'src/shell/windows/action-iron/page.js': [
     { cond: "hasAttribute('data-off')", words: 'priorityHtml(q.strip, s.open)', where: 'Use Earlier on the first slot of its line and Use Later on the last, the number beside them; a step at the end of its range, the number between the two (when.js)' },
-    { cond: 'slotChanged(cs)', words: 'patchSide(host, ctx, q, s)', where: 'Save: with no pick the head beside the list reads Empty Slot (facts.js), and with nothing changed there is nothing to save' },
+    { cond: '!changed', words: "changed ? 'controls.cancel' : 'controls.close'", where: 'Save: with nothing changed the press beside it reads Close, and with no pick the head beside the list reads Empty Slot (facts.js)' },
   ],
   'src/shell/widgets/settings-intent.js': [
     { cond: 'v === null', words: 'v === null', where: 'an option the server has not sent' },

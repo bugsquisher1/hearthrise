@@ -1,0 +1,3 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+53yIx_Np 60gfdDd1 7-RP_2S9 9b0APKTV B352yOh9 C7fohkE2 HmFHhPXN IsyotyrT NEAMjJNy TQyxbfFj ULYbpmlT VaknzFEm Y5qxaGNL _TF8kDGh b0dEsIYI bQR9SAA7
+m3kK3Hw_ pP9mVw6t pbPpSTpB vIUUc134 wqvvVosK

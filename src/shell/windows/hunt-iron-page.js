@@ -50,15 +50,15 @@ export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepar
 const SOCKET_SPRITE = Object.freeze({ scale: 1, dir: PORTRAIT_DIR });
 const h4 = (k, c = '') => IK.sec(t(k), { cls: c, attrs: { role: 'heading', 'aria-level': 4 } });
 
-/** The page's skeleton. `v`: { foot, doors }: the foot's own presses and the boss doors, hunts.js's. */
+/** The page's skeleton, an event on this ground first: under the depths it stood below the page's edge (seen 2026-12-23, 1440x900). `v`: { foot, doors }: the foot's own presses and the boss doors, hunts.js's. */
 export function ironPageHtml(v) {
   const pane = (k, inner) => '<div class="hw-hd-pane" data-pane="' + k + '" role="tabpanel" aria-label="' + esc(t('hunts.tab_' + k)) + '">' + inner + '</div>';
   return '<header class="hi-head"><h3 class="hw-hd-name"></h3><p class="hi-crowned" tabindex="0" hidden></p></header>'
     + '<nav class="hw-hd-tabs" role="tablist">' + PAGE_TABS.map((k) => '<button type="button" role="tab" class="hw-hd-tab" data-hs-act="hd-tab" data-tab="' + k + '" aria-selected="false">'
       + esc(t('hunts.tab_' + k)) + '</button>').join('') + '</nav>'
     + '<div class="hw-hd-page" data-tab="overview">'
-    + pane('overview', nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
-      + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
+    + pane('overview', '<div class="hw-hd-events"></div>' + nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
+      + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
     + pane('creatures', h4('depth.spawns') + '<div class="hi-trio" tabindex="0">' + SPAWNS.map(([k, words]) => '<div data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></div>').join('') + '</div>'
       + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', lootHtml())

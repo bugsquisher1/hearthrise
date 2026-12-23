@@ -312,9 +312,11 @@ const AGAIN_MUTANTS = [
 ];
 
 /* THE BEAR BACK IN THE FILL ROWS, as it stood before lane/c-brook-bear: no open ground has a creature only a bigger pull brings since it moved, so
-   the words for one are played on a planted tree with this edit (wordsFails `fill`). */
+   the words for one are played on a planted tree with this edit (wordsFails `fill`): the bear eighth in both its boxes, past the seven Depth 1 pulls. */
 const FILL_BEAR = [['src/data/hunt-grounds.js', "['walking_vine', 'brook_bear'], ['carrion_crow', 'walking_vine', 'glade_poacher', 'carrion_crow', 'carrion_crow', 'walking_vine']",
-  "['walking_vine', 'carrion_crow'], ['brook_bear', 'walking_vine', 'glade_poacher', 'carrion_crow', 'carrion_crow', 'walking_vine']"]];
+  "['walking_vine', 'carrion_crow'], ['walking_vine', 'glade_poacher', 'carrion_crow', 'carrion_crow', 'walking_vine', 'brook_bear']"],
+['src/data/hunt-grounds.js', "['walking_vine', 'walking_vine'], ['brook_bear', 'walking_vine', 'carrion_crow', 'goblin_sluicer', 'walking_vine', 'carrion_crow']",
+  "['walking_vine', 'walking_vine'], ['walking_vine', 'carrion_crow', 'goblin_sluicer', 'walking_vine', 'carrion_crow', 'brook_bear']"]];
 
 /* HP-5, on the tree at `root` (a planted copy for its mutants). `fill`: the tree carries FILL_BEAR, and only the words for a
    creature a bigger pull brings are read (the rest of HP-5 reads the shipped tree). */
@@ -334,7 +336,7 @@ async function wordsFails(root, fill = false) {
   /* NO PARTY WORDS (Tyler 2026-11-11: one pack on Normal for every group): nothing a player reads for the bear says a party brings it */
   for (const [what, words] of [['the tip', src], ['the House', shortLine.where], ['the page', page]]) if (/party/i.test(words)) out.push((fill ? 'fill: ' : '') + what + ' says a party changes Normal: ' + words);
   if (fill) {
-    if (at(0) || at(2) || !at(3)) out.push('CONTROL: on the fill tree the engine brings the bear as built ' + at(0) + ', at pull 2 ' + at(2) + ', at pull 3 ' + at(3) + ': the words below state 3');
+    if (at(0) || at(7) || !at(8)) out.push('CONTROL: on the fill tree the engine brings the bear as built ' + at(0) + ', at pull 7 (the Glade\'s Depth 1) ' + at(7) + ', at pull 8 ' + at(8) + ': the words below are for a creature only a deeper pull brings');
     /* Tyler 2026-11-11: "just link the monster fact, don't do the parenthesis", then "say summons": one plain sentence, the name a link to its facts */
     const told = /^Only a harder hunt at Mosslight Glade summons the Brook Bear$/;
     if (!told.test(src)) out.push('fill: the tip\'s Comes from reads: ' + src);
@@ -424,7 +426,7 @@ const WORD_MUTANTS = [
   { name: 'the monster page says a party brings a creature again', edits: [['src/data/text/monster.js', "how_pull: 'only a harder hunt summons it',", "how_pull: 'only with a party or a harder hunt',"]] },
   /* lane/c-brook-bear: the ruling's own claim, and the page that has to follow it by itself */
   { name: 'the bear back in the fill rows: a hero alone on Normal meets none', edits: FILL_BEAR },
-  { name: 'the page sends a hero to a party for a creature that stands there', edits: [['src/shell/hunt-ground-facts.js', '.filter((id) => !standsAsBuilt(g, id)).sort()', '.filter(() => true).sort()']] },
+  { name: 'the page sends a hero to a party for a creature that stands there', edits: [['src/shell/hunt-ground-facts.js', '.filter((id) => !here[id]).sort()', '.filter(() => true).sort()']] },
 ];
 
 /* THE PLANTED DEFECTS: each runs inside its arm's transaction, before the arm. `js` plants on the edge's own data. */

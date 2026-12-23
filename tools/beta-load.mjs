@@ -15,6 +15,7 @@
 //                                           the chain's own dials, one url a fire in turn: what the bench's own workers can't see, the
 //                                           host's CPU limit and how many calls it puts in one worker. Several urls = several copies of the
 //                                           function. The program and how to start it: tools/perf/edge-host.mjs
+//   --fold=<n>            a hunt no page watches is saved every n flushes (hr_tick_config.fold_windows; the chain's own is 1)
 //   --page-edge=<url>[,<url>...]            the open pages' own asks go to a real edge program too, each under its player's signed token;
 //                                           several urls = the copies pages are dealt over (hr-accrue cors.js, THE PAGE DOORS), one a page
 //
@@ -432,6 +433,8 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
   else await db.query(`update public.hr_tick_config set enabled = true, flush_seconds = 90, cadence_seconds = 10, batch_limit = 200, lease_ms = 30000,
     shards = 1, fold_windows = 1, catchup_windows = 1, hunt_body_max = 4, hunt_bodies_max = 32, frame_push = true,
     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
+  /* --fold=N: a hunt no page watches is saved every N flushes (hr_tick_config.fold_windows; the engine's HUNT_SETTLE_SPAN_MS must cover them) */
+  if (arg('fold', '')) await db.query('update public.hr_tick_config set fold_windows = $1::int, catchup_windows = greatest(catchup_windows, $1::int) where id', [Number(arg('fold', '1'))]);
   const kit = { inv: { cooked_shrimp: 400 }, bag: [{ item: 'cooked_shrimp', qty: 300 }] };
   const stacks = (await db.query(`select item_id from public.hr_items order by item_id limit 60`)).rows.map((r) => r.item_id);
   const grounds = (await db.query('select hunt_id from public.hr_hunt_grounds')).rows.map((r) => r.hunt_id);
@@ -868,7 +871,7 @@ async function main() {
     const s = Date.now(); let status = 0, h = null, why = '';
     try { const a = await fetch(url, { method: 'POST', headers: r.h, body: r.b }); status = a.status; const j = await a.json().catch(() => null); h = j && j.hunts; if (!h) why = String((j && (j.error || j.code || j.msg)) || '').slice(0, 60); }
     catch (e) { why = String(e.message).slice(0, 60); }
-    edgeCalls.push({ s, ms: Date.now() - s, status, settled: (h && h.settled) || 0, deferred: (h && h.deferred) || 0, reasons: (h && h.reasons) || {}, why });
+    edgeCalls.push({ s, ms: Date.now() - s, status, settled: (h && h.settled) || 0, deferred: (h && h.deferred) || 0, engineMs: (h && h.engine_ms) || 0, engineMax: (h && h.engine_max_ms) || 0, reasons: (h && h.reasons) || {}, why });
   };
   const fireWalls = []; const bodiesPerFire = []; const packedPerFire = []; const busy = new Set();
   const fire = async () => {
@@ -1067,10 +1070,12 @@ async function main() {
     const why = {}; const by = {};
     for (const c of edgeCalls) { by[c.status] = (by[c.status] || 0) + 1; for (const [k, v] of Object.entries(c.reasons)) why[k] = (why[k] || 0) + Number(v); if (c.why) why[c.status + ' ' + c.why] = (why[c.status + ' ' + c.why] || 0) + 1; }
     const sum = (k) => edgeCalls.reduce((n, c) => n + c[k], 0);
-    report.measured.edge = { pools: edge.length, calls: edgeCalls.length, by_status: by, saved: sum('settled'), deferred: sum('deferred') / 4, saves_a_fire: r2(sum('settled') / Math.max(1, fires)),
+    const runs = edgeCalls.filter((c) => c.engineMax).map((c) => c.engineMax);
+    report.measured.edge = { pools: edge.length, calls: edgeCalls.length, by_status: by, saved: sum('settled'), deferred: sum('deferred') / 4, saves_a_fire: r2(sum('settled') / Math.max(1, fires)), save_covers_s: r1((paidHeroHours * 3600) / 4 / Math.max(1, sum('settled'))), engine_ms_a_save: Math.round(sum('engineMs') / Math.max(1, sum('settled'))),
+      longest_run_ms: { p50: pct(runs, 0.5), p90: pct(runs, 0.9), max: pct(runs, 1) },
       ms_p50: pct(edgeCalls.map((c) => c.ms), 0.5), ms_max: pct(edgeCalls.map((c) => c.ms), 1), reasons: why };
     log(`EDGE ${accounts} parties, ${edge.length} pool(s): ${report.measured.edge.saves_a_fire} parties saved a fire, ${bodiesPosted} calls in ${fires} fires, by status ${JSON.stringify(by)}, `
-      + `parties saved ${sum('settled')} deferred ${sum('deferred') / 4}, lag median ${r1(pct(lagReadings, 0.5))} s p95 ${r1(pct(lagReadings, 0.95))} s max ${r1(pct(lagReadings, 1))} s, reasons ${JSON.stringify(why)}`);
+      + `parties saved ${sum('settled')}, ${report.measured.edge.save_covers_s} s of hunting and ${report.measured.edge.engine_ms_a_save} ms of engine a save (a call's longest run ${JSON.stringify(report.measured.edge.longest_run_ms)}), deferred ${sum('deferred') / 4}, lag median ${r1(pct(lagReadings, 0.5))} s p95 ${r1(pct(lagReadings, 0.95))} s max ${r1(pct(lagReadings, 1))} s, reasons ${JSON.stringify(why)}`);
   }
   if (pageEdge) {
     const h = rows.hello || {}; const e = rows.hello_early || {}; const line = (k, r) => `${k} ${r.n || 0} answered, ${r.errors || 0} failed, wall p50 ${Math.round(r.p50 || 0)} p95 ${Math.round(r.p95 || 0)} ms ${JSON.stringify(r.outcomes || {})}`;

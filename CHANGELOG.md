@@ -5,6 +5,46 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.38 — 2026-12-23 (Steady and Bold)
+
+**Stronger default fight settings.** Heroes start with better action bars and fighting styles. On them, a party with a Mage levels about 23% faster and a party without one about 13% faster. To use them on a hero you set up yourself, open Hunt prep (P), pick the setup, press Basic setup, then press Save. This replaces the whole action bar and the fighting style. A hero on its own settings plays as before.
+
+**Careful and Steady never die.** On Careful or Steady, a party falls back and recovers before a hero dies. Only Bold can die.
+
+**Bold finds more.** On Bold, every roll for a Rare, a Very Rare or a Signature is 25% more likely, and monsters hit 15% harder.
+
+**Lower Levels are judged by gear and skills.** A hero below a ground's entry Level is weakened only when its gear and skill Levels fall short, not for its Level alone.
+
+**Talent ranks strengthen their ability.** Each of an ability's first five ranks adds 1% to the damage, healing or shield it lands, and every rank after that adds a little more.
+
+**Co-op Bonus.** When heroes of two or more accounts hunt together, the party XP bonus rises from 15% to 20%. It does not apply in the Burning Tower or the Catacombs.
+
+**Three new finds before Level 35.** Wasp Sting, Farmhouse Crook and Quarry Chain. Wasp Sting drops from Wickstead's Barn Wasps.
+
+**Rings and earrings with perks at Level 15.** The Shop sells three rings and two pairs of earrings for 14,000 gp each. Each has one perk: Keen, Follow-through, Surge, Steady or Focus.
+
+**Larger houses make hunting blocks cheaper.** The Farmstead takes 10% off every hunting block for the whole account, the Manor 15%, the Keep 20% and the Castle 25%.
+
+**Tower first-clear gold pays once per account.** Each landing pays the first hero on the account who clears it. Floors 10 to 40 pay 36,400 gp in all, down from 145,600 gp for a party of four. Gold already paid is kept.
+
+**Bosses give XP by their Health.** A boss that walks a hunting ground now pays about 7 to 8 times a normal kill. Other kills there pay a little less, so an hour pays about the same.
+
+**Your own best XP per hour.** Hunting grounds no longer show an estimated XP/h or Profit/h. After a hunt of 10 minutes or more, a ground shows your best recorded XP per hour.
+
+**Playing with friends.** A friend's party spot is held for 48 hours. Carry on takes friends who are online and ready. A shared Mill Cellar hunt runs until the last hero reaches Level 5. Hide my heroes is now Appear Offline.
+
+**Rares in Storage, in town.** Deposit a Rare from your Inventory while in town. Rares can't be stored or taken out during a hunt.
+
+**Gear works on every hunting ground.** Ammo, banes, Traits, Temper and imbuements now count in every hunt. Monster, ground and item pages show what a hunt does.
+
+**The Great Hearth burns Remains.** Remains burned by hand or in a hunt feed the fire.
+
+**Out of stamina, back to work.** A hero whose hunt ends out of stamina goes back to its last town job.
+
+**Detailed history is kept for 30 days.** Detailed gold, item and hunt records are kept for 30 days instead of 90.
+
+**Smaller fixes.** Big fights no longer stall a hunt while it saves. Monsters in the Mill Cellar have 5% less Health. The Slake pays less past Level 65. A tank already on Defensive is no longer told to set Defensive. The training card keeps what the last training gained. /w takes two-word names. A Wanted can't ask for a Very Rare. The House Cellar is off sale until it has an effect. First-fight pop-ups wait for the fight to end, and the crop notice leaves after 30 seconds. On Android, the turn-your-phone card has a Play in Landscape button.
+
 ## v0.3.37 — 2026-12-22 (Rares Mid-Hunt)
 
 **Equip Rares during a hunt.** Rares, Very Rares and Signatures go on mid-hunt by the same rules as other gear.

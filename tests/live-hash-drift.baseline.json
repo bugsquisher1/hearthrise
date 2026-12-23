@@ -27,8 +27,8 @@
   "live_measured": "2026-12-22",
   "replay_ms": 37135,
   "counts": {
-    "tracked_names": 1514,
-    "entries": 1311
+    "tracked_names": 1515,
+    "entries": 1312
   },
   "functions": [
     {
@@ -27846,11 +27846,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "9a90b4da48f89c9aa44c3493316d1a77",
-        "norm_len": 6252,
+        "md5": "7d66cc29fd52daf70e16160650a76ba7",
+        "norm_len": 6060,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1685-town-read-order.sql, which splices it (md5-pinned; the chain's touched_by misses a splice): its three writes of town_seen go through hr_town_seen_mark, so two town reads never wait on each other. Live is the current body, replay is the staged body from 1685-town-read-order.sql."
     },
     {
       "sig": "hr_town_note_job()",
@@ -28082,6 +28083,25 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_town_seen_mark(p_user uuid, p_slot integer, p_at timestamp with time zone)",
+      "name": "hr_town_seen_mark",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1685-town-read-order.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "2497375aff3c7a1dd3c2fabe1a24afe6",
+        "norm_len": 811,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1685-town-read-order.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1685-town-read-order.sql."
     },
     {
       "sig": "hr_town_show(p_slot integer, p_show text, p_price bigint, p_idem uuid)",
@@ -29281,7 +29301,8 @@
         "1073-k1-job-slice.sql",
         "1365-job-landing.sql",
         "1502-work-benches.sql",
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1681-work-switch-marker.sql"
       ],
       "live": {
         "md5": "f6e846d9c60d08264a7f49327f2e0275",
@@ -29290,12 +29311,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "26bc971008fa52b17920617b93b50101",
-        "norm_len": 2811,
+        "md5": "c740f5c0a8425e330560f037cb18f046",
+        "norm_len": 3042,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql, 1681-work-switch-marker.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1681-work-switch-marker.sql."
     },
     {
       "sig": "hr_trade_level(p_xp bigint)",

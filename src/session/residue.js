@@ -112,6 +112,14 @@ const sanitizeStoreSeen = (v) => sanitizeSeen(v, STORE_SEEN_MAX);
 /* When a view was picked (shared-view.js: the newest of the account's heroes shows). */
 const stampView = (v, out) => { if (Number.isSafeInteger(v.at) && v.at >= 0) out.at = v.at; return out; };
 
+/** The creatures a player has bookmarked in the Book, in the order they were marked. */
+const BOOK_MARKS_MAX = 5;
+function sanitizeBookMarks(v) {
+  if (!isObj(v)) return {};
+  const ids = Array.isArray(v.ids) ? [...new Set(v.ids.filter((id) => typeof id === 'string' && ID.test(id)))].slice(0, BOOK_MARKS_MAX) : [];
+  return stampView(v, { ids });
+}
+
 /** The bag's remembered view: the category row and the sort (src/shell/bag-model.js ids). */
 function sanitizeBagView(v) {
   const out = {};
@@ -337,6 +345,7 @@ const SANITIZERS = Object.freeze({
   combatLog: sanitizeCombatLog,     // display preference: the combat log's filters; gates and spends nothing
   bagSeen: sanitizeBagSeen,         // display state: which bag stacks carry the "new" mark; gates and spends nothing
   bagView: sanitizeBagView,         // display preference: the Inventory's category, sort and Advanced view; gates and spends nothing
+  bookMarks: sanitizeBookMarks,     // display preference: the creatures bookmarked in the Book, one list for every hero (src/shell/windows/book-iron/book.js); gates and spends nothing
   storeView: sanitizeStoreView,     // display preference: the Storage window's category, sort and what a press moves; gates and spends nothing
   storeSeen: sanitizeStoreSeen,     // display state: when each storage stack was last added to, for the Newest sort; gates and spends nothing
   alerts: sanitizeAlerts,           // display state: which alert kinds show and which events were shown; gates and spends nothing

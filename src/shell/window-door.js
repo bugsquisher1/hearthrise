@@ -55,6 +55,7 @@ export function windowDoor(id, url, pick, also = undefined) {
   renderDoor.follow = undefined;
   /* its code before anyone opens it (renderers.js warmWindows); `refresh` paints it if it was opened meanwhile */
   renderDoor.warm = load;
+  renderDoor.owed = door.owed;
   /**
    * The `follow` of a window that opens itself (shell.js calls it at the mount): once `due(ctx)` holds, at the mount or when `hear(ctx, fn)`
    * calls back, its code comes and the window's own follow takes over. A lost fetch is asked again by itself: nothing on screen would.

@@ -213,7 +213,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         if (errors.length) fails.push('FW-1 console errors: ' + errors.join(' | ').slice(0, 300));
         const plots = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot')].map((li) => li.querySelector('.hw-plot-say').textContent));
-        if (plots.length !== 3 || !/^Turnip1 h 30 m left$/.test(plots[0]) || plots[1] !== 'TurnipReady' || plots[2] !== 'Empty') fails.push('FW-1 the field reads ' + JSON.stringify(plots));
+        if (plots.length !== 3 || !/^Turnip1h 30m left$/.test(plots[0]) || plots[1] !== 'TurnipReady' || plots[2] !== 'Empty') fails.push('FW-1 the field reads ' + JSON.stringify(plots));
         /* THE PLOT'S WORDS STAND CENTRED UNDER IT, as its press does (v0.2.141 gate: "Empty" at the left edge over a centred Plant): the words' own
            extent, not their box (a box can stretch the plot's width and still hold its words at the left) */
         const off = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot')].map((li) => {
@@ -468,7 +468,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           return { press: [Math.round(q.top), Math.round(q.bottom)], body: [Math.round(w.top), Math.round(w.bottom)], whole: q.height > 0 && q.top >= w.top && q.bottom <= Math.min(w.bottom, innerHeight), hit };
         });
         if (!seen.whole || !seen.hit) fails.push('FW-14 at ' + at + ' Tend the field opens out of view: ' + JSON.stringify(seen));
-        if (!(await shown(page, W + '.hw-water-does')) || (await txt(page, W + '.hw-water-does')) !== 'Watering: 2× Growth Speed for 2 h') fails.push('FW-14 Water does not say what it does: ' + JSON.stringify(await txt(page, W + '.hw-water-does')));
+        if (!(await shown(page, W + '.hw-water-does')) || (await txt(page, W + '.hw-water-does')) !== 'Watering: 2× Growth Speed for 2h') fails.push('FW-14 Water does not say what it does: ' + JSON.stringify(await txt(page, W + '.hw-water-does')));
       }
       await ctx.close();
     }

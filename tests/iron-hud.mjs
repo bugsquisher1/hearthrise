@@ -49,7 +49,7 @@ import { ITEMS } from '../src/data/items.js';
 import { lootOrder } from '../src/shell/widgets/iron-feed.js';
 import { DOCK_ICONS, dockPlan } from '../src/shell/iron-dock.js';
 import { renderAnalyzer } from '../src/shell/widgets/analyzer.js';
-import { shortTime } from '../src/render/format.js';
+import { shortTime, timeLeft } from '../src/render/format.js';
 import { HUD_TEXT as enHud } from '../src/data/text/hud.js';
 import { IRONHUD_TEXT as enIron } from '../src/data/text/ironhud.js';
 import { HUD as ptHud } from '../src/data/text/pt-BR/hud.js';
@@ -117,7 +117,7 @@ const cast = (id) => ({ action: { type: 'ability', id }, conditions: [], join: '
 const BAR = [cast('challenge'), use('cooked_shrimp', 60), cast('power_strike'), use('salted_shrimp', 45), use('turnip_juice', 30), { empty: true }, { action: { type: 'attack_with_item', id: 'iron_arrows' }, conditions: [], join: 'and' }, { empty: true }];
 const SET = { slots: BAR, store: [{ id: 'salted_shrimp', price: 3 }], supplySource: 'store', onEmpty: 'switch', role: 'melee' };
 
-const REAL = { offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, timeLeft, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -157,6 +157,8 @@ export function check(M) {
   /* IH-5 */
   const H = 3600000, times = [[2 * H + 35 * 60000, '2h 35m'], [42 * 60000, '42m'], [3 * H, '3h']];
   for (const [ms, says] of times) ok('IH-5', M.shortTime(ms) === says, ms + ' ms reads "' + M.shortTime(ms) + '", not "' + says + '"');
+  /* what is still to come never reads 0m (the hunting review 2026-12-23: "Next Level 0m"), and is rounded up */
+  for (const [ms, says] of [[0, '1m'], [20000, '1m'], [61000, '2m'], [4 * H + 11.5 * 60000, '4h 12m'], [53 * H, '2d 5h'], [-1, '–']]) ok('IH-5', M.timeLeft(ms) === says, 'what is left at ' + ms + ' ms reads "' + M.timeLeft(ms) + '", not "' + says + '"');
   /* IH-6 */
   ok('IH-6', unscoped(M.sheet).length === 0, 'outside the switch: ' + unscoped(M.sheet).slice(0, 3).join(' | '));
   const drawn = [...M.sheet.matchAll(/url\(["']?([^"')]+)/g)].map((m) => m[1]).filter((u) => u.includes('/iron/hud/')).map((u) => u.split('/').pop().split('?')[0]);
@@ -273,6 +275,7 @@ const MUTANTS = [
   ['IH-3', 'the feed keeps the first order', { lootOrder: (seen, loot) => { for (const l of loot) seen.set(l.item, l.count); return [...seen.keys()]; } }],
   ['IH-4', 'an undrawn window is dropped', { dockPlan: (p, t) => { const d = dockPlan(p, t); return { ...d, sockets: d.sockets.filter((r) => DOCK_ICONS[r.id]) }; } }],
   ['IH-4', 'the rows keep the launcher\'s order', { dockPlan: (p, t) => ({ ...dockPlan(p, t), sockets: p.filter((e) => e.row).map((e) => e.row).concat(t) }) }],
+  ['IH-5', 'what is still to come reads 0m', { timeLeft: (ms) => (ms === 0 ? '0m' : timeLeft(ms)) }],
   ['IH-5', 'the unit stands apart from its number', { shortTime: (ms) => shortTime(ms).replace(/(\d)([hm])/g, '$1 $2') }],
   ['IH-6', 'a rule outside the switch', { sheet: SHEET + '\n.hs-widget { opacity: 0; }' }],
   ['IH-6', 'a picture that is not there', { sheet: SHEET + '\n:root[data-ui="iron"] .x { background: url("../../assets/ui/iron/hud/no-such.png"); }' }],

@@ -572,7 +572,7 @@ async function wordsArm() {
   /* every hero is named, the one out hunting too (QA pass 13: never some sent and one unsaid); an out-of-range one never */
   if (lines.length !== 5 || p.heroes.length !== 5) bad.push('CO-WORDS a hero went unsaid or an out-of-range one got a line: ' + JSON.stringify(txt));
   /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says the Risk the hero goes back on (Steady, the default) */
-  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blesses again for 450 gp\. Runs the loot plan first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
+  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blesses again for 450 gp\. Applies loot rules first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
   if (txt[1] !== 'Bryn stays in town: no stamina left.' || txt[2] !== 'Tess is waiting for Marlow, the party leader.' || txt[3] !== 'Dorn stays in town: left the hunt.' || txt[4] !== 'Ash is hunting Mill Cellar.') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
   /* THE PRESS SAYS WHO STAYS (2026-12-18: "Carry on" sent three of four and said nothing): fewer than are free, the count; a hero out hunting or at a job is not free */
@@ -2226,7 +2226,7 @@ const MUTANTS = [
     '  const planned = plannedBeside(account, peers);', '  const planned = [];'] },
   /* QA pass 16 item 4: "Set as next hunt" during a job, and the player waited for the job's end to start it */
   { name: 'the plan\'s answer does not say what starts it (QA 16)', arm: 'controls', want: /^CO-CONTROLS the plan's answer/, src: ['src/data/text/hunts.js',
-    "  plan_saved: 'Next hunt: {ground}. It starts when you press Continue.',", "  plan_saved: 'Next Start: {ground}',"] },
+    "  plan_saved: 'Next hunt: {ground}. Start it with \"Continue\" in the Hunt Report.',", "  plan_saved: 'Next Start: {ground}',"] },
   /* EVERY START PACKS WHAT THE HERO'S OWN ENTER PACKS (1107-start-packs-the-bag.sql) */
   { name: 'the One Start packs the last hunt\'s lines (the QA bug: recruits carry nothing)', arm: 'carry', want: /^CO-CARRY (closed|viewed)\/carry: Bryn/, fn: FN.press,
     find: '      v_bag := public.hr_hunt_saved_bag(v_uid, v_slot);\n',

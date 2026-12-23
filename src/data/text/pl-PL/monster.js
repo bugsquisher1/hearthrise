@@ -23,7 +23,7 @@ export const MONSTER = {
   h_fight: 'Walka',
   depth: 'Głębia',
   depth_value: '{depth} z {of}',
-  casts: 'Umiejętności',
+  casts: 'Zdolności',
   max_hit: 'Maksymalny Cios',
   swing: 'Szybkość Ataku',
   deals: 'Rodzaj Obrażeń',

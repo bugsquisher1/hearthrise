@@ -32,7 +32,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { analyzerOf, isPremium, partyOf, sessionClockMs, serverNowOf, huntBagOf } from '../../session/hunt-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
-import { whole, gold, clock, hoursMinutes, hoursWords, shortTime } from '../../render/format.js';
+import { whole, gold, clock, hoursMinutes, hoursWords, shortTime, timeLeft } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { panelHtml, itemIconHtml, itemName, monsterName, abilityName, elementName, skillName } from './bits.js';
 import { rowNeed } from '../gear-gate.js';
@@ -237,7 +237,7 @@ function patchView(root, v, ctx, premium, lasts = new Map()) {
         text(li.querySelector('.ha-name'), skillName(it.skill));
         text(li.querySelector('.ha-count'), '+' + whole(it.xp));
         text(li.querySelector('.ha-val'), it.perHour === null ? '–' : t('hud.an_per_hour', { n: whole(it.perHour) }));
-        text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: shortTime(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));
+        text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: timeLeft(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));
       }, ctx);
     } else if (s.list === 'supplies') {
       /* what the store was paid in all, its own row when the lines can't each say theirs (hunt-sections.js suppliesOf) */

@@ -54,7 +54,7 @@ export const CHESTS = {
   reserved: 'Reservado para Anúncios no Mercado: {n}',
   key_stack: 'Shift+clique: Mover Pilha Inteira',
   key_some: 'Ctrl+clique: Outra Quantidade',
-  key_options: 'Botão direito: Opções',
+  key_options: 'Botão Direito: Opções',
   key_drag: 'Arraste até um baú',
   options: 'Opções do Item',
   some: 'Retirar Outra Quantidade',

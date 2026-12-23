@@ -109,8 +109,8 @@ async function checks(overrides, shots, opts) {
       const r = await page.evaluate(LOOK, W);
       await shot(page, 'work-iron-' + viewport.width);
       if (!r || r.tools.join() !== 'Lv 1,Lv 1,Lv 5,Lv 1,Lv 12,Lv 24,Lv 1,Lv 1,Lv 1' || r.picked !== 'cooking' || r.job !== 'meal_b0') fails.push('WK-1 the rack or the pick' + at + ' reads ' + JSON.stringify(r));
-      else if (!r.start || !r.convSeen || r.over || r.amount !== '438' || r.out !== '438 Cooked Shrimp' || r.takes !== '3 h 39 m' || !/^about 13,1\d\d$/.test(r.xp) || r.then !== THEN || r.cost !== 'None'
-        || r.supply !== 'Enough for 4 h 8 m of party hunting, based on recent hunts.' || !/Kitchen Knife, 9 h of work left/.test(r.tool) || r.day !== '8 h' || !/^Resets in /.test(r.resets)) fails.push('WK-1 the board' + at + ' reads ' + JSON.stringify(r));
+      else if (!r.start || !r.convSeen || r.over || r.amount !== '438' || r.out !== '438 Cooked Shrimp' || r.takes !== '3h 39m' || !/^about 13,1\d\d$/.test(r.xp) || r.then !== THEN || r.cost !== 'None'
+        || r.supply !== 'Enough for 4h 8m of party hunting, based on recent hunts.' || !/Kitchen Knife, 9h of work left/.test(r.tool) || r.day !== '8h' || !/^Resets in /.test(r.resets)) fails.push('WK-1 the board' + at + ' reads ' + JSON.stringify(r));
       if (r && r.small.length) fails.push('WK-1 text under 12 px' + at + ': ' + r.small.slice(0, 3).join(' | '));
       if (errors.length) fails.push('WK-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       if (runs('WK-2') && r && r.job === 'meal_b0') {
@@ -135,7 +135,7 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => !!document.querySelector(w + '.wk-run:not([hidden])'), W, 4000);
         const run = await page.$eval(W + '.wk-board', (b) => ({ left: b.querySelector('[data-f="left"] > b').textContent, sofar: b.querySelector('[data-f="sofar"] > b').textContent, end: b.querySelector('.wk-end').textContent, start: !b.querySelector('.wk-do').hidden }));
         await shot(page, 'work-iron-running-' + viewport.width);
-        if (!/^2 h [45] m$/.test(run.left) || run.sofar !== '0 of 250 Cooked Shrimp' || run.end !== 'Stop' || run.start) fails.push('WK-2 the running job' + at + ' reads ' + JSON.stringify(run));
+        if (!/^2h [45]m$/.test(run.left) || run.sofar !== '0 of 250 Cooked Shrimp' || run.end !== 'Stop' || run.start) fails.push('WK-2 the running job' + at + ' reads ' + JSON.stringify(run));
       }
       if (runs('WK-3') && viewport.width === 1920) {
         /* the running job of WK-2 ends on the server first: the board is an order board again */
@@ -146,7 +146,7 @@ async function checks(overrides, shots, opts) {
         await click(page, '[data-hs-act="wjob"][data-id="bar_b0"]', 300);
         /* the crafted hammer: 15 h of life, 13 worn, so 2 h left (the Shop tool's 12 h would read it as spent; economy thread's review) */
         const hammer = await page.$eval(W + '.wk-board [data-f="tool"] > b', (b) => b.textContent);
-        if (hammer !== 'Smithing Hammer, 2 h of work left') fails.push('WK-3 the crafted tool' + at + ' reads ' + JSON.stringify(hammer));
+        if (hammer !== 'Smithing Hammer, 2h of work left') fails.push('WK-3 the crafted tool' + at + ' reads ' + JSON.stringify(hammer));
         /* Bronze Bars: 7 is all the ore allows; the board says so with no short block; Turnip Juice lacks every turnip */
         await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 300);
         await click(page, '[data-hs-act="wjob"][data-id="meal_b1"]', 400);
@@ -178,7 +178,7 @@ async function checks(overrides, shots, opts) {
       const tiers = await page.$$eval(W + '.wk-bench', (rows) => rows.map((r) => r.getAttribute('data-trade') + ':' + Array.from(r.querySelectorAll('.wk-tc')).map((c) => (c.classList.contains('is-own') ? '*' : '') + (c.tagName === 'BUTTON' ? '!' : '') + c.querySelector('.wk-tc-state').textContent).join(',')));
       await shot(page, 'work-iron-tiers-' + (lit ? 'lit' : 'dark'));
       if (lit) {
-        if (tiers.join('|') !== 'cooking:*Owned,Opens at Level 21,Opens at Level 41,Opens at Level 61,Opens at Level 81|smithing:*Owned,!Buy for 150,000 gp,Opens at Level 41,Opens at Level 61,Opens at Level 81|woodcrafting:*Owned,Opens at Level 21,Opens at Level 41,Opens at Level 61|runecutting:*Owned,Opens at Level 21,Opens at Level 41') fails.push('WK-4 the tiers read ' + tiers.join('|'));
+        if (tiers.join('|') !== 'cooking:*Owned,Unlocks at Level 21,Unlocks at Level 41,Unlocks at Level 61,Unlocks at Level 81|smithing:*Owned,!Buy for 150,000 gp,Unlocks at Level 41,Unlocks at Level 61,Unlocks at Level 81|woodcrafting:*Owned,Unlocks at Level 21,Unlocks at Level 41,Unlocks at Level 61|runecutting:*Owned,Unlocks at Level 21,Unlocks at Level 41') fails.push('WK-4 the tiers read ' + tiers.join('|'));
         await click(page, '[data-hs-act="wtier"][data-trade="smithing"]', 300);
         const ask = await page.$eval(W + '.wk-tiers-ask', (e) => e.textContent);
         if (!/^Buy the Sturdy Forge for 150,000 gp\?/.test(ask) || asked(s, 'hr_bench_buy').length) fails.push('WK-4 Buy asked ' + JSON.stringify(ask) + ' and sent ' + asked(s, 'hr_bench_buy').length);
@@ -190,7 +190,7 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => /bought/.test(document.querySelector(w + '.wk-said').textContent), W, 4000);
         const b = asked(s, 'hr_bench_buy'), after = await page.$$eval(W + '.wk-bench[data-trade="smithing"] .wk-tc', (cs) => cs.map((c) => (c.classList.contains('is-own') ? '*' : '') + c.querySelector('.wk-tc-state').textContent).join(','));
         if (b.length !== 1 || b[0].p_trade !== 'smithing' || b[0].p_tier !== 2 || b[0].p_price !== 150000) fails.push('WK-4 the yes sent ' + JSON.stringify(b));
-        if (after !== '*Owned,*Owned,Opens at Level 41,Opens at Level 61,Opens at Level 81') fails.push('WK-4 after the purchase the Forge reads ' + after);
+        if (after !== '*Owned,*Owned,Unlocks at Level 41,Unlocks at Level 61,Unlocks at Level 81') fails.push('WK-4 after the purchase the Forge reads ' + after);
         await shot(page, 'work-iron-tier-bought');
       } else if (tiers.some((t) => /!|gp/.test(t))) fails.push('WK-4 dark benches offer a tier: ' + tiers.join('|'));
       if (errors.length) fails.push('WK-4 console errors: ' + errors.slice(0, 2).join(' | '));
@@ -224,7 +224,7 @@ async function checks(overrides, shots, opts) {
         if (!off.shown || off.on !== 'false' || off.skills !== null || off.label !== 'Train After This Job' || off.note) fails.push('WK-7 the switch off reads ' + JSON.stringify(off));
         await page.hover(W + '.wk-chk'); await page.waitForTimeout(300);
         const tip = await page.evaluate(() => { const e = document.querySelector('.ik-tip'); return e ? e.textContent : ''; });
-        if (!/No limit/.test(tip) || !/At the end of the job/.test(tip)) fails.push('WK-7 the tip reads ' + JSON.stringify(tip));
+        if (!/None/.test(tip) || !/After the job/.test(tip)) fails.push('WK-7 the tip reads ' + JSON.stringify(tip));
         await click(page, '.wk-chk', 500);
         const on = await sw();
         if (sent().join() !== 'melee' || on.on !== 'true' || on.skills !== '*Melee,Ranged,Magic,Defense') fails.push('WK-7 the first press sent ' + JSON.stringify(sent()) + ' and reads ' + JSON.stringify(on));
@@ -247,7 +247,7 @@ async function checks(overrides, shots, opts) {
       if (!low.up || !(await openWork(low.page))) fails.push('WK-7 the Work window did not open at Level 5'); else {
         await low.page.waitForTimeout(300);
         const r = await low.page.$eval(W + '.wk-train', (b) => ({ off: b.querySelector('.wk-chk').disabled, on: b.querySelector('.wk-chk').getAttribute('aria-checked'), note: b.querySelector('.wk-train-note').textContent }));
-        if (!r.off || r.on !== 'false' || r.note !== 'Training opens at Level 10') fails.push('WK-7 at Level 5 the switch reads ' + JSON.stringify(r));
+        if (!r.off || r.on !== 'false' || r.note !== 'Training unlocks at Level 10') fails.push('WK-7 at Level 5 the switch reads ' + JSON.stringify(r));
       }
       await low.ctx.close();
       const old = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: account });

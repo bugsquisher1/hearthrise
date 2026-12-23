@@ -3,7 +3,7 @@ export const DEATH = {
   title: '{name} morreu',
   title_in: '{name} morreu em {ground}',
   title_by: '{name} morreu para {monster} em {ground}',
-  killed: 'Morte causada por {monster}',
+  killed: 'Morte Causada por {monster}',
   lost: 'Você perdeu {xp}.',
   lost_none: 'Você não perdeu XP.',
   xp_level: '{xp} XP de Nível',

@@ -241,12 +241,12 @@ export function leaveOrDisband(ctx, cs, sc, repaint, action) {
   } else return false;
   return true;
 }
-/* Leave party's ask (armed-ask.js), and its word: "Sure?" while a first press has asked */
+/* Leave party's ask (armed-ask.js), and its word: "Confirm" while a first press has asked */
 export const LEAVE_ASK = 'leave-party';
 export const leaveWord = (sc) => t(askStands(sc, LEAVE_ASK) ? 'controls.sure' : 'controls.leave_party');
-/* Sure? stands as long as every other question (armed-ask.js; QA pass 6: it reset too soon) */
+/* Confirm stands as long as every other question (armed-ask.js; QA pass 6: it reset too soon) */
 export const DISBAND_ARMED_MS = ASK_STANDS_MS;
-/** Disband's word: "Sure?" while a first press has armed it. */
+/** Disband's word: "Confirm" while a first press has armed it. */
 export const disbandWord = (sc) => (sc.disbandArmed ? t('controls.sure') : t('controls.disband'));
 
 const scratch = new WeakMap();

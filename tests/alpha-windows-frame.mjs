@@ -405,7 +405,7 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(300);
           const seen = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'); const b = w.querySelector('[data-hs-act="again"]'); return { off: b.disabled, why: w.querySelector('.hh-intent-msg').textContent, reason: w.querySelector('.hsum-reason').textContent }; });
           if (!seen.off || seen.why !== 'Your party leader picks the hunt.') fails.push('AW-61 a member\'s Hunt again reads ' + JSON.stringify(seen));
-          if (!/Your party came home\. Bramwell ran out of stamina\./.test(seen.reason)) fails.push('AW-61 the member\'s end card reads ' + seen.reason);
+          if (!/Your party returned to town\. Bramwell ran out of stamina\./.test(seen.reason)) fails.push('AW-61 the member\'s end card reads ' + seen.reason);
           /* the leader's own press is the party's Start, never a lone Enter */
           s.env.party = Object.assign({}, s.env.party, { self_seat: 0, leader_seat: 0 });
           await pushEnvelope(page, s);
@@ -465,7 +465,7 @@ async function checks(overrides, shots, opts) {
             await page.click('[data-hs-win="hunt-party"] [data-hs-act="disband"]').catch(() => fails.push('AW-63 could not press ' + "'[data-hs-win=\"hunt-party\"] [data-hs-act=\"disband\"]'"));
             await page.waitForTimeout(150);
             const armed = await page.evaluate(() => document.querySelector('[data-hs-win="hunt-party"] [data-hs-act="disband"]').textContent);
-            if (armed !== 'Sure?' || s.calls.slice(dk).some((c) => /disband/.test(c.name))) fails.push('AW-63 Disband\'s first press: ' + armed);
+            if (armed !== 'Confirm' || s.calls.slice(dk).some((c) => /disband/.test(c.name))) fails.push('AW-63 Disband\'s first press: ' + armed);
             await page.keyboard.press('y');
           }
           /* AW-63 a lone hero far under a ground's floor (Tyler 2026-11-04 UTC: never blocked): Enter is live under the words, the first press arms "Enter anyway" and sends nothing */

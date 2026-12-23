@@ -34,9 +34,9 @@ export const TRAINING_TEXT = Object.freeze({
   xp_item: '{xp} {skill} XP/h at 200%',
   /* the server's hours are rounded up: "About 1 hour" stood for 16 minutes (QA pass 13) */
   to_level: '{skill} {level} within {hours}',
-  max_hours: 'Max session: {hours} h',
-  covers: 'Gold covers {hours} of {max} h, paid hourly in advance',
-  covers_all: 'Gold covers the full {max} h, paid hourly in advance',
+  max_hours: 'Max session: {hours}h',
+  covers: 'Gold covers {hours} of {max}h, paid hourly in advance',
+  covers_all: 'Gold covers the full {max}h, paid hourly in advance',
   covers_open: 'Gold covers {hours}h, paid hourly in advance',
   covers_week: 'Gold covers more than a week, paid hourly in advance',
 
@@ -54,7 +54,7 @@ export const TRAINING_TEXT = Object.freeze({
      2026-11-16), in the end card's label form (src/data/text/summary.js end_*). The Training window, the end card, the away line and
      the alert all read these. {hours} the longest session. */
   ended_gold_out: 'Training ended (no gold for the next hour)',
-  ended_hours: 'Training ended ({hours} h reached)',
+  ended_hours: 'Training ended ({hours}h reached)',
   ended_left: 'Training stopped',
   ended_other: 'Training ended',
   /* THE AWAY LINE (src/shell/away-recap.js) and THE ALERT (src/shell/alerts.js) for a training session. {at} the bar's place words,

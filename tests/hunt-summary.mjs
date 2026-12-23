@@ -166,7 +166,7 @@ async function runTests(M) {
     ok(r2.add({ key: 'i:5.0', type: 'dmg', atMs: 5, u: 101, t: 1, amount: 1 }) && !r2.add({ key: 'i:5.0', type: 'dmg', atMs: 5, u: 101, t: 1, amount: 1 }), 'a key is kept once');
   });
 
-  await t('D3 only the last 10 s is blamed, and no rule events means no rule clause', () => {
+  await t('D3 only the last 10s is blamed, and no rule events means no rule clause', () => {
     const plain = STREAM.filter((e) => e.type !== 'rule_wait');
     const f = EX.explainDeaths(recorded(plain, MD).events(), { whoOf }).deaths[0];
     ok(!f.lines[0].includes('99'), 'the 15 s old blow is not blamed: ' + f.lines[0]);
@@ -187,7 +187,7 @@ async function runTests(M) {
     for (const r of END_ORDER) ok(/^[A-Z][^]*\S$/.test(MD.endWords(r)) && MD.endWords(r) !== 'Hunt ended', r + ' has its own words (a label, Tyler 2026-11-14)');
     ok(MD.endWords('nonsense') === 'Hunt ended', 'an unknown reason still reads');
     /* out of stamina: why, how it comes back, and what the hero has now (panel 2026-11-01: "Your stamina ran out." and nothing else) */
-    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. You have 5 h 46 min back now, and you get 1 h of stamina back every hour.', 'the stamina end says what is rested');
+    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. Stamina now: 5h 46m. It recovers 1h every hour.', 'the stamina end says what is rested');
     eq(MD.END_WORDS.stamina, 'Ran out of stamina', 'the stamina end says why');
     eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', null), MD.END_WORDS.stamina, 'an older hunt, or a server that has not said: no number');
     eq(MD.reasonWords({ reason: 'left' }, 'Pip', 3600000), MD.END_WORDS.left, 'another end says nothing of stamina');
@@ -203,7 +203,7 @@ async function runTests(M) {
     ok(!('fell' in HR.reportFacts(rep, { reason: 'boss_time', hunt: 'millrace_sewer_called' })), 'another end names no fall');
     const card = SUM.sanitizeSummaries([{ id: 'sess-room', hunt: 'millrace_sewer_called', at: 1, reason: 'fell_back', ms: 1, report: facts }])[0];
     eq(card.report.fell, ['Bram', 217, 'rat_king_called'], 'the card keeps it');
-    eq([MD.reasonWords(card, 'Ivo'), MD.reasonWords({ reason: 'fell_back', hunt: 'krells_hold_hall' }, 'Ivo')], ['Fell back when Rat King took Bram to 21% health', 'Fell back'], 'the end card');
+    eq([MD.reasonWords(card, 'Ivo'), MD.reasonWords({ reason: 'fell_back', hunt: 'krells_hold_hall' }, 'Ivo')], ['Retreated when Rat King took Bram to 21% health', 'Party Retreated'], 'the end card');
     eq(BL.lossLine({ hunt: 'millrace_sewer_called', reason: 'fell_back', fight: { boss_pm: 940, fired: { eat: 5 } }, role: 'melee_dps' }).split('\n')[0], 'Lost with the boss at 94% HP', 'the losing line reads it as a loss');
   });
 
@@ -296,7 +296,7 @@ async function runTests(M) {
     eq(MD.reasonWords({ reason: 'died', hunt: 'the_burning_tower' }, 'Wren', null), 'Knocked out, no XP lost', 'the end card\'s reason');
     eq(MD.endWords('died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.died, 'a hunt\'s death keeps Died');
     /* ...and a member's fall the server named nobody for (QA pass 11): the run's own words there too */
-    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Your party came home. A party member was knocked out and lost no XP.', 'a nameless member\'s fall in a climb');
+    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Your party returned to town. A party member was knocked out and lost no XP.', 'a nameless member\'s fall in a climb');
     eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.party_member_died, 'a nameless member\'s death in a hunt');
     eq(MD.endWords('died'), MD.END_WORDS.died, 'no hunt named: Died');
     eq(MD.endWords('floor_time', false, null, 'Wren', null, 'the_burning_tower'), MD.END_WORDS.floor_time, 'another Tower end keeps its own words');
@@ -333,7 +333,7 @@ async function runTests(M) {
     eq([MD.withTrainingStop(early, { ...stop, session: 'sess-other' }), MD.withTrainingStop(c, stop)], [null, null], 'another session\'s stop, or a card already full: nothing');
     /* why it ended: the Training window's words, never a hunt's */
     eq(MD.endWords('left', false, null, 'Wren', null, 'training_yard_defense'), 'Training stopped', 'stopped');
-    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended', 'an older session at the 12-hour end there was: training has no last hour since Tyler 2026-12-21 (1649)');
+    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended', 'an hours end from before training had no limit');
     eq(MD.endWords('gold_out', false, null, 'Wren', null, 'training_yard_defense'), 'Training ended (no gold for the next hour)', 'out of gold');
     /* Tyler 2026-11-16: a yard session's end read "You went 10 minutes without landing a blow, so you headed home." Every end a
        training session can carry reads as training, never a hunt's words. */
@@ -518,7 +518,7 @@ async function runTests(M) {
     const card = M.REC.summariesOf(cs)[0];
     eq(card && card.standing, [['first_flame', 11 * H]], 'the card holds First Flame +11 h and nothing for the side the hunt did not raise');
     const W = await import(pathToFileURL(join(ROOT, 'src/shell/windows/hunt-summary.js')).href);
-    eq(W.resultOf(card).ups, ['First Flame Standing +11 h'], 'the card\'s line');
+    eq(W.resultOf(card).ups, ['First Flame Standing +11h'], 'the card\'s line');
     eq(MD.standingLine('sess-8', cs.record.residue.huntStart, { first_flame: 12 * H }), [], 'another session\'s stamp gives no line');
     eq(MD.standingLine('sess-9', { s: 'sess-9', lv: 5, sk: {} }, { first_flame: 12 * H }), [], 'a stamp from before the factions gives no line');
     const S = M.RES.sanitizeResidueField('huntStart', { s: 'sess-9', lv: 5, sk: {}, fx: { first_flame: -1, 'x y': 3, last_ember: 5 } });
@@ -1490,7 +1490,7 @@ async function runTests(M) {
     /* A REFILL, when the caller gives the server's quote (only after a hunt that ran out of stamina, nextBuyOf) */
     /* a bought hunting block (1058-hunting-blocks.sql): item-sections.js huntBlockOf's shape */
     const refill = { available: true, why: null, price: 1600, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
-    eq(see(shelf({ refill })), ['refill', 'Next buy: Hunting block (1,600 gp)', '+2 h of stamina', { kind: 'services' }], 'a hunting block, its hours the server\'s');
+    eq(see(shelf({ refill })), ['refill', 'Next buy: Hunting block (1,600 gp)', '+2h of stamina', { kind: 'services' }], 'a hunting block, its hours the server\'s');
     eq(targetOf({ kind: 'services' }), { win: 'shop', tab: 'services', find: null }, 'Show opens the Shop\'s Services');
     eq(shelf({ refill: { ...refill, available: false, price: null } }), null, 'none to buy: nothing');
     /* POWER FIRST: a Shop piece Equip upgrades would put on stays ahead of the whole shelf (the designer's order) */
@@ -1542,7 +1542,7 @@ async function runTests(M) {
     const dummy = { hasHome: true, nextPrice: 150000, busy: null };
     const block = { available: true, why: null, price: 53616, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
     eq(see(goals({ dummy, block })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee', { win: 'house', tab: null, find: null }],
-      ['block', 'Hunting block (53,616 gp)', '+2 h of stamina', { win: 'shop', tab: 'services', find: null }]], 'the dummy\'s next skill, then the block, each Show to where it is bought');
+      ['block', 'Hunting block (53,616 gp)', '+2h of stamina', { win: 'shop', tab: 'services', find: null }]], 'the dummy\'s next skill, then the block, each Show to where it is bought');
     eq(see(goals({ dummy, block, purse: 50000 })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee. Need 100,000 gp more.', { win: 'house', tab: null, find: null }]],
       'a purse short of both: the nearest goal with what it needs, and no block');
     eq(goals({ dummy, block: { ...block, available: false, why: 'block_limit' } }).map((x) => x.kind), ['dummy'], 'no block the server will not sell now, whatever price it carries');
@@ -1699,7 +1699,7 @@ async function runTests(M) {
     eq([W.t('hud.an_balance'), W.t('hud.an_balance_h')], ['Profit', 'Profit/h'], 'the gain labels');
     ok(W.t('hud.an_raw_xp_h').length <= 40, 'the base XP row is a short label: ' + W.t('hud.an_raw_xp_h'));
     ok(!/'Balance/.test(readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8')), 'the summary spells a Balance label of its own');
-    ok(!/no room/.test(W.t('work.block_day_ending', { hours: '2 h' })), 'the work block day-end line: ' + W.t('work.block_day_ending', { hours: '2 h' }));
+    ok(!/no room/.test(W.t('work.block_day_ending', { hours: '2h', left: '4h' })), 'the work block day-end line: ' + W.t('work.block_day_ending', { hours: '2h', left: '4h' }));
   });
 
   return fails;

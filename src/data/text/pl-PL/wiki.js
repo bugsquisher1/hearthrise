@@ -72,7 +72,7 @@ export const WIKI = {
   reroll_sum: 'Przelosowanie zamienia Cechę na inną',
   reroll_p1: 'W Ekwipunku naciśnij „Przelosuj Cechę” na Rzadkim przedmiocie z jedną Cechą. Płacisz złotem i widzisz najwyżej dwie inne Cechy na to samo miejsce, tej samej rangi.',
   reroll_p2: 'Weź jedną z nich albo zostaw swoją. Złoto przepada tak czy inaczej.',
-  trait_slots: 'Rodzaj ekwipunku',
+  trait_slots: 'Rodzaj sprzętu',
   trait_all: 'Wszystkie',
   trait_rank: 'Ranga {rank}',
   trait_rank_show: 'Pokaż rangę',

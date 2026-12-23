@@ -53,7 +53,7 @@ export const SINKS = {
   cache_piece: 'Rzadki: {item}',
   cache_seat_tank: 'Dla bohatera, który przyjmuje ciosy',
   cache_seat_healer: 'Dla bohatera, który leczy',
-  cache_seat_mage: 'Dla bohatera, który rzuca czary',
+  cache_seat_mage: 'Dla bohatera, który rzuca zaklęcia',
   cache_seat_melee_dps: 'Dla bohatera, który walczy wręcz',
   cache_seat_ranger: 'Dla bohatera, który strzela z dystansu',
 };

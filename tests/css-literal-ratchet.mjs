@@ -37,6 +37,9 @@
 //    hwb( lab( lch( oklab( oklch( color( , or one of the 148 CSS named colours
 //    as a whole token. `transparent`, `currentColor` and `inherit` are NOT
 //    literals — they carry no palette decision.
+//  · A PAINTED PICTURE is not a palette decision (PICTURES below, 2026-12-22): a module that only draws pixels into a canvas, as a
+//    PNG would hold them, may name its paints. Each is named with its reason, and holds the exemption only while it writes no
+//    markup and puts no colour on an element; the scene's paints can never reach a control, a label or a sheet.
 //  · `!important` is a raw occurrence count over the comment-stripped text.
 //  · The JS table counts hex colours inside string literals in src/**/*.js —
 //    the other door the same debt walks through (inline styles, canvas fills).
@@ -104,7 +107,8 @@ const HEX_RE = /#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![0-9a-z])/gi;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ');
 
 /* A THEME BLOCK is where the token ladder is allowed to hold raw values. Only
-   these shapes qualify; an empty selector (top level) never does. */
+   these shapes qualify; an empty selector (top level) never does. The skin switch (<html|body data-ui="iron">) is a theme
+   like data-theme; tests/token-single-source.mjs keeps every such block in tokens.css. */
 function isThemeBlock(sel) {
   const s = String(sel || '').trim();
   if (!s) return false;
@@ -112,7 +116,7 @@ function isThemeBlock(sel) {
     const p = part.trim();
     if (!p) return false;
     return /^:root(\[[^\]]*\])?$/.test(p)
-      || /^(html|body)\[data-theme[^\]]*\]$/.test(p)
+      || /^(html|body)\[data-(?:theme|ui)[^\]]*\]$/.test(p)   // data-ui: the interface skin (?ui=iron, src/render/ui-skin.js), a theme block in tokens.css
       || /^\[data-theme[^\]]*\]$/.test(p)
       || /^:root\s*,?$/.test(p);
   });
@@ -161,6 +165,26 @@ export function countJs(text) {
   return { literals: n };
 }
 
+/* THE PICTURES: the owner-approved scenes of the Farm, the House and Havora (2026-12-22, art/ui-concepts/2026-12-22/town), drawn one art pixel to
+   two screen pixels. A new file is not one until it is named here. */
+const TOWN = 'src/shell/windows/town-iron/';
+export const PICTURES = Object.freeze({
+  [TOWN + 'beasts.js']: 'the farm\'s animals', [TOWN + 'chest-front.js']: 'a storage chest\'s front', [TOWN + 'field.js']: 'the farm\'s plots',
+  [TOWN + 'estate-brush.js']: 'the great houses\' brushes', [TOWN + 'estate-grounds.js']: 'their grounds', [TOWN + 'estate.js']: 'the Manor, the Keep and the Castle',
+  [TOWN + 'house-scene.js']: 'the House scene', [TOWN + 'home-house.js']: 'the smaller houses', [TOWN + 'home-cellar.js']: 'the cellar', [TOWN + 'home-land.js']: 'the land round them',
+  [TOWN + 'havora-scene.js']: 'Havora\'s square', [TOWN + 'tavern-scene.js']: 'the tavern', [TOWN + 'work-art.js']: 'the Weighhouse as it is built', [TOWN + 'trophy-art.js']: 'the House\'s framed trophies',
+  /* the owner's leftover screens (2026-12-22, art/ui-concepts/2026-12-22/leftovers) */
+  [TOWN + 'camp.js']: 'the road between the two sides', [TOWN + 'firebox.js']: 'the Great Hearth\'s fire, close', [TOWN + 'fitting-room.js']: 'the Wardrobe\'s fitting room',
+  [TOWN + 'loadout-rack.js']: 'the boards the loadouts stand on',
+  'src/shell/windows/action-iron/alcove.js': 'the stone niche Configure Action\'s pick stands in',
+});
+/** Does a picture's source write markup, or put a colour on an element? Then it is interface, and its colours count. Pure. */
+export function paintsInterface(text) {
+  const src = text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ');
+  return /\b(?:innerHTML|outerHTML|insertAdjacentHTML|markup\(|element\()|<[a-z]+[ >][^\n]*class=|setAttribute\(\s*['"]style/.test(src)
+    || /\.style\b[^\n]*?(?:\.|:|;|'|\b)(?:color|background|border|box-?shadow|text-?shadow|fill)\b/i.test(src);
+}
+
 const walk = (dir, out = []) => {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
@@ -187,7 +211,9 @@ export function measure(root) {
          take our tokens, and its colours are its own disabled UI (PostHog's toolbar, surveys).
          Out of scope as in tests/platform-seam.mjs and the run-smoke supply-chain guard. */
       if (rel.startsWith('src/vendor/')) continue;
-      const r = countJs(readFileSync(p, 'utf8'));
+      const text = readFileSync(p, 'utf8');
+      if (Object.hasOwn(PICTURES, rel) && !paintsInterface(text)) continue;
+      const r = countJs(text);
       if (r.literals) js[rel] = { literals: r.literals };
     }
   }
@@ -330,6 +356,14 @@ function selftest() {
   if (countJs('const c = "#ff8800";').literals !== 1) fails.push('SELFTEST: js hex-in-string not counted');
   if (countJs('const c = 0x112233;').literals !== 0) fails.push('SELFTEST: a js number literal was counted as a colour');
   if (countJs('// #ff8800\n').literals !== 0) fails.push('SELFTEST: a js line-comment hex was counted');
+
+  // a picture keeps its exemption only while it is one
+  if (paintsInterface("q.fillStyle = '#c4d2be'; el.style.cssText = pxCss({ left: 2 });")) fails.push('SELFTEST: a canvas paint was read as interface');
+  for (const [what, src] of [['writes a coloured style', "el.style.color = '#c4d2be';"], ['writes a coloured cssText', "el.style.cssText = 'top:0;background:#c4d2be';"],
+    ['writes markup', "host.innerHTML = '<i>x</i>';"], ['sets a style attribute', "el.setAttribute('style', 'color:#c4d2be');"]]) {
+    if (!paintsInterface(src)) fails.push('SELFTEST: a picture that ' + what + ' keeps its exemption');
+  }
+  for (const f of Object.keys(PICTURES)) if (!existsSync(join(ROOT, f))) fails.push('SELFTEST: the picture ' + f + ' is gone: drop its row');
 
   if (fails.length) { for (const f of fails) console.error('  ✗ ' + f); return 1; }
   console.log('✓ css-literal-ratchet --selftest: 6 planted defects each caught by THIS guard; '

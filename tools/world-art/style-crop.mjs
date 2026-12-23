@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG, createImage, blit, scaleNearest } from './png.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const [out, k, ...ids0] = process.argv.slice(2);
 // `--terrain`: the interior tile (1111) of every terrain of every atlas, 3 per row group, x2, with mean luma/sat printed.
@@ -11,7 +12,7 @@ if (ids0[0] === '--terrain') {
   const { readdirSync } = await import('node:fs');
   const tiles = [];
   for (const f of readdirSync(join(ROOT, 'assets/world')).filter((n) => /^atlas-.*\.json$/.test(n))) {
-    const a = JSON.parse(readFileSync(join(ROOT, 'assets/world', f), 'utf8'));
+    const a = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world', f), 'utf8')));
     if (!a.terrain) continue;
     const img = decodePNG(readFileSync(join(ROOT, 'assets/world', a.image)));
     for (const [id, t] of Object.entries(a.terrain)) {
@@ -36,7 +37,7 @@ if (SET) {
 }
 const items = ids.map((s) => {
   const [set, id] = s.split(':');
-  const a = JSON.parse(readFileSync(join(ROOT, `assets/world/atlas-${set}.json`), 'utf8'));
+  const a = openManifest(JSON.parse(readFileSync(join(ROOT, `assets/world/atlas-${set}.json`), 'utf8')));
   const sp = a.sprites[id]; if (!sp) throw new Error(`no ${s}`);
   const an = sp.anims.idle || Object.values(sp.anims)[0];
   const [x, y] = (an.dirs.s || Object.values(an.dirs)[0])[0];

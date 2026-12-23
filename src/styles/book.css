@@ -117,3 +117,5 @@
   .wk-trait-home { grid-column: 1 / -1; grid-row: auto; flex-direction: row; gap: 8px; margin-top: 2px; }
   .wk-trait > .hw-pips { grid-column: 2; }
 }
+
+/* ══ IRON · work-market-book — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */

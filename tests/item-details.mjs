@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/item-details.mjs — THE ITEM DETAILS WINDOW'S OWN RULES (?ui=iron; approved 2026-12-22). The window on screen is
+// tests/alpha-windows-inventory.mjs AW-141; this holds what it computes.
+//
+//   node tests/item-details.mjs             the guard
+//   node tests/item-details.mjs --selftest  each check goes red on a planted defect
+//
+//   ID-1  the verdict: more of what the hero's role uses and none of it lost is an Upgrade, some lost a Trade-off, only lost a Downgrade,
+//         a set that changes the role a Different Build, too low a Level Cannot Equip, the same piece Same Stats; a Whetstone and arrows by
+//         the damage the fight gives them against the ammo loaded (H95, G1); a bonus against a monster type as the catalogue line says it (G2);
+//         a one-handed weapon for a two-handed one leaves a hand empty, so it is never an Upgrade (G13)
+//   ID-2  one hero of four is Recommended, the one it does most for, and never a hero it is not an Upgrade for
+//   ID-3  a Trait lifts the verdict only of a hero who can use it, a Signature of one whose weapon plays its moves and rune spells (G4)
+//   ID-4  a ring is read against an empty finger first, then the weaker of the two
+//   ID-5  the window stands left of the Inventory, else right of it, clear of the party's cards and other windows, and over it only with room on
+//         neither side; it never leaves the World
+//   ID-6  every line is written in three languages, and Strength of each kind says where it counts (G9)
+//   ID-7  a piece put on is never swapped for its neighbor in the bag: the window follows it to its slot once it is there, and shuts while it is
+//         on its way in a hunt or on another hero; a piece sold still hands over to the next one
+// Exit: 0 green · 1 a check failed · 2 harness error.
+// ci-step: client-guards | Item Details - its verdicts, its place and its words
+// ci-run: node tests/item-details.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/item-details.mjs --selftest
+// mutant-anchors: none — every mutant is planted in memory
+// ════════════════════════════════════════════════════════════════════════
+import * as Verdicts from '../src/shell/item-verdicts.js';
+import * as Names from '../src/shell/stat-names.js';
+import * as Place from '../src/shell/windows/inventory/item-place.js';
+import * as Facts from '../src/shell/windows/inventory/item-facts.js';
+import { roleOfSet, statLines } from '../src/shell/bag-model.js';
+import { DETAILS_TEXT } from '../src/data/text/details.js';
+import { DETAILS as PT } from '../src/data/text/pt-BR/details.js';
+import { DETAILS as PL } from '../src/data/text/pl-PL/details.js';
+
+const hero = (slot, eq, level = 64) => ({ cs: {}, slot, name: 'H' + slot, level, skills: {}, eq, pieces: {}, role: roleOfSet(eq) });
+const melee = { weapon: 'steel_sword', body: 'steel_platebody', helmet: 'steel_helm', boots: 'steel_boots' };
+const TOP = { left: 1019, right: 1899, top: 75, bottom: 549 };
+const party = { left: 21, right: 281, top: 75, bottom: 420 };
+
+/** Every finding as "RULE words"; `o` swaps in a planted defect. */
+export function checks(o = {}) {
+  const V = { ...Verdicts, ...o }, P = { ...Place, ...o }, pl = o.pl || PL, bad = [];
+  const must = (rule, ok, say) => { if (!ok) bad.push(rule + ' ' + say); };
+  const of = (id, h) => V.verdictFor(V.itemOf(id), h).verdict;
+  /* ID-1 */
+  const m = hero(0, melee);
+  const want = [['mithril_sword', 'upgrade'], ['bronze_sword', 'downgrade'], ['mithril_sword_true', 'tradeoff'], ['maple_bow', 'build'], ['rune_sword', 'cannot'], ['steel_helm', 'same']];
+  const wear = Object.assign({}, m, { eq: Object.assign({}, melee, { weapon: 'mithril_sword' }) });
+  for (const [id, v] of want) { const got = of(id, id === 'mithril_sword_true' ? wear : m); must('ID-1', got === v, id + ' reads ' + got + ', not ' + v); }
+  const ammoOf = (id, eq) => { const r = V.verdictFor(V.itemOf(id), hero(0, eq)); return r.verdict + ' ' + r.changes.filter((c) => c.main).map((c) => c.key + c.delta).join(); };
+  const bow = { weapon: 'maple_bow' };
+  for (const [id, eq, v] of [['coarse_whetstone', melee, 'same '], ['iron_whetstone', melee, 'upgrade damage0.0141'], ['coarse_whetstone', Object.assign({ ammo: 'iron_whetstone' }, melee), 'downgrade damage-0.0141'], ['iron_whetstone', Object.assign({ ammo: 'iron_whetstone' }, melee), 'worn '],
+    ['rune_arrows', Object.assign({ ammo: 'mithril_arrows' }, bow), 'upgrade damage0.011'], ['iron_arrows', Object.assign({ ammo: 'mithril_arrows' }, bow), 'downgrade damage-0.0287'], ['coarse_whetstone', bow, 'cannot ']]) { const got = ammoOf(id, eq); must('ID-1', got === v, id + ' over ' + (eq.ammo || 'nothing') + ' reads "' + got + '", not "' + v + '"'); }
+  const bane = V.verdictFor(V.itemOf('bramble_blade'), m).changes.find((c) => c.key.startsWith('bane.')), line = statLines('bramble_blade').find((s) => s.key.startsWith('bane.'));
+  must('ID-1', bane && line && bane.key === line.key && Math.abs(bane.delta - line.value) < 1e-9, 'Bramble Blade: a hero\'s row says ' + JSON.stringify(bane) + ', the piece ' + JSON.stringify(line));
+  /* five pieces of a tier are a set (G5): the sixth slot's better piece keeps it, one in the set's place breaks it */
+  const five = { weapon: 'steel_sword', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', gloves: 'steel_gauntlets' };
+  const broke = V.verdictFor(V.itemOf('mithril_helm'), hero(0, five)), crit = broke.changes.find((c) => c.key === 'critB');
+  must('ID-1', broke.verdict === 'tradeoff' && crit && crit.delta < -0.02, 'a piece that breaks the set reads ' + broke.verdict + ' ' + JSON.stringify(broke.changes));
+  const hands = [['oak_crossbow', { weapon: 'longbow' }, 'downgrade', true], ['iron_sword', { weapon: 'stone_maul' }, 'tradeoff', true], ['iron_sword', { weapon: 'bronze_sword' }, 'upgrade', false], ['maple_bow', { weapon: 'longbow' }, 'upgrade', false]];
+  for (const [id, eq, v, freed] of hands) { const r = V.verdictFor(V.itemOf(id), hero(0, eq)); must('ID-1', r.verdict === v && r.freed === freed, id + ' over ' + eq.weapon + ' reads ' + r.verdict + ', off-hand ' + (r.freed ? 'empty' : 'as it was')); }
+  must('ID-1', !Facts.isWorn('carved_fire_rune') && Facts.isWorn('iron_arrows') && Facts.isWorn('steel_helm'), 'a rune is offered to be put on, or arrows are not');
+  /* ID-2 */
+  const four = [hero(0, Object.assign({}, melee, { helmet: 'mithril_helm' })), hero(1, melee), hero(2, Object.assign({}, melee, { helmet: null })), hero(3, melee, 10)];
+  const rows = V.verdictsFor(V.itemOf('mithril_helm'), four), best = rows.filter((r) => r.verdict === 'best');
+  must('ID-2', best.length === 1 && best[0].hero.slot === 2, 'Recommended is ' + JSON.stringify(rows.map((r) => r.verdict)));
+  /* ID-3 */
+  const rare = (use) => ({ id: 'p', base: 'mithril_helm', il: 60, signature: null, traits: [{ id: use, rank: 2 }] });
+  const worn = four[0], arc = V.verdictFor(V.itemOf(rare('goaded')), worn), heal = V.verdictFor(V.itemOf(rare('long_rite')), worn);
+  must('ID-3', arc.verdict === 'upgrade', 'a damage Trait on the same helm reads ' + arc.verdict + ' for a melee hero');
+  must('ID-3', heal.verdict === 'same', 'a healing Trait reads ' + heal.verdict + ' for a melee hero');
+  /* the plain item over a worn Rare of it is a swap that loses the Trait (G11, 1716-plain-over-rare.sql), as the Rare over the plain one is a gain; a plain copy is no press */
+  const twin = V.verdictFor(V.itemOf('mithril_helm'), Object.assign({}, worn, { pieces: { helmet: rare('goaded') } }));
+  const copy = V.verdictFor(V.itemOf('mithril_helm'), worn);
+  must('ID-3', twin.copy === false && twin.verdict === 'downgrade' && arc.copy === false && copy.copy === true, 'Equip: plain over its Rare ' + !twin.copy + ' (' + twin.verdict + '), Rare over plain ' + !arc.copy + ', plain over plain ' + !copy.copy);
+  /* a Signature helps whoever's weapon plays its moves and runes (G4) */
+  const sigOn = (sig, base, eq) => { const r = V.verdictFor(V.itemOf({ id: 's', base, il: 70, signature: sig, traits: [] }), hero(0, eq, 99)); return r.gain.some((x) => x.signature && x.used); };
+  const tank = { weapon: 'steel_sword', shield: 'mithril_faced_shield' }, mage = { weapon: 'maple_wand' }, healer = { weapon: 'maple_staff' }, axes = { weapon: 'practice_hatchets' };
+  for (const [sig, base, eq, who, on] of [['riverstone_earrings', 'spidereye_studs', healer, 'healer', true], ['riverstone_earrings', 'spidereye_studs', tank, 'tank', false], ['riverstone_earrings', 'spidereye_studs', mage, 'mage', false],
+    ['grave_guards_mail', 'mithril_platebody', tank, 'tank', true], ['grave_guards_mail', 'mithril_platebody', mage, 'mage', true], ['grave_guards_mail', 'mithril_platebody', axes, 'hatchet hero', false],
+    ['pikemans_gauntlets', 'mithril_gauntlets', tank, 'tank', true], ['pikemans_gauntlets', 'mithril_gauntlets', axes, 'hatchet hero', false], ['stokers_ring', 'ruby_signet', mage, 'mage', true], ['stokers_ring', 'ruby_signet', bow, 'ranger', false],
+    ['slake_waders', 'steel_boots', bow, 'ranger', true], ['bannermans_pavise', 'coppercap_shield', { weapon: 'steel_sword', shield: 'mithril_faced_shield' }, 'tank', true]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
+  /* ID-4 */
+  const ring = V.itemOf('ruby_signet'), one = V.slotFor(ring, hero(0, Object.assign({ ring1: 'ruby_signet' }, melee))), two = V.slotFor(ring, hero(0, Object.assign({ ring1: 'ruby_signet', ring2: 'copper_ring' }, melee)));
+  must('ID-4', one === 'ring2' && two === 'ring2', 'a second ring goes to ' + one + ', a third to ' + two);
+  /* ID-5 */
+  const at = (f, blocks, hi = 1912) => P.placePane(f, blocks, 8, hi, 484);
+  const free = at(TOP, [party]);
+  must('ID-5', free.side === 'left' && free.width === 484 && free.x + free.width < TOP.left && free.x > party.right, 'at 1920: ' + JSON.stringify(free));
+  const docked = at({ left: 21, right: 901, top: 75, bottom: 549 }, []);
+  must('ID-5', docked.side === 'right' && docked.x > 901, 'left-docked: ' + JSON.stringify(docked));
+  const hunt = at({ left: 629, right: 1345, top: 161, bottom: 539 }, [Object.assign({}, party, { right: 181 })], 1358);
+  must('ID-5', hunt.side === 'left' && hunt.width === 440 && hunt.x === 185, 'a hunt at 1366: ' + JSON.stringify(hunt));
+  const none = at({ left: 171, right: 640, top: 75, bottom: 605 }, [{ left: 650, right: 1345, top: 75, bottom: 585 }], 1358);
+  must('ID-5', none.side === 'over' && none.x === 171 && none.width === 469, 'beside Storage: ' + JSON.stringify(none));
+  /* Open Chat, over a window that reaches down to Chat's foot: under the window beside the action bar, never on its frame (hunting review H140) */
+  const chat = { left: 24, right: 384, top: 420, bottom: 606 }, press = { w: 107, h: 34 }, bar = { left: 197, right: 1168, top: 617, bottom: 748 };
+  const spots = [[535, chat], [612, chat], [612, { left: 260, right: 620, top: 420, bottom: 606 }], [740, chat]].map(([low, c]) => P.chatPressAt({ left: 12, right: 460, top: 75, bottom: low }, c, press, bar, 768));
+  must('ID-5', spots.join() === '572,616,572,572', 'Open Chat stands at ' + spots.join() + ', under a short window, a long one, a long one with Chat over the action bar, and one to the screen\'s foot');
+  /* ID-6 */
+  const keys = Object.keys(DETAILS_TEXT);
+  for (const k of [...V.STAT_KEYS, 'hp', 'mana']) { const told = (o.statTip || Names.statTip)(k); must('ID-6', !!told === /^(range|magic)?str/i.test(k), k + (told ? ' says it counts only in ' + told : ' does not say where it counts')); }
+  for (const [lang, w] of [['pt-BR', PT], ['pl-PL', pl]]) { const lost = keys.filter((k) => !w[k]); must('ID-6', !lost.length, lang + ' lacks ' + lost.slice(0, 4).join(', ')); }
+  /* ID-7: a Rare hat between two others; `gone` is the bag after the press, `eq` and `on` what the viewed hero wears by then */
+  const F = { ...Facts, ...o }, pid = (n) => String(n).repeat(8) + '-1111-4111-8111-' + String(n).repeat(12);
+  const row = (n, base, slot = null) => ({ id: pid(n), base, rarity: 'rare', il: 5, traits: [], worn: slot && { slot: 0, equip_slot: slot } });
+  const after = (worn, eq, slot) => {
+    const rows = [row(1, 'steel_helm'), row(2, 'mithril_helm'), row(3, 'maple_bow')], view = { equipment: { helmet: 'steel_helm' }, pieces: { pieces: rows, sell_left: 1, give_left: 1 } };
+    const cs = { slot: 0, read: (k) => view[k] }, sc = { tab: 'bag', query: '', piece: pid(2), worn: null, cursor: null, itNext: null };
+    const st = { cs, sc, group: 'all', shown: [], items: [], qty: new Map(), eq: view.equipment };
+    F.afterIt(st, F.subjectOf(st), worn);
+    view.pieces.pieces = slot === 'gone' ? [rows[0], rows[2]] : [rows[0], row(2, 'mithril_helm', slot), rows[2]];
+    st.eq = view.equipment = { helmet: eq };
+    F.settleNext(st);
+    return sc.worn || sc.piece || sc.cursor || 'shut';
+  };
+  const HAT = { slot: 'helmet' };
+  for (const [what, got, meant] of [['put on in town', after(HAT, 'mithril_helm', 'helmet'), 'helmet'], ['on its way in a hunt', after(HAT, 'steel_helm', 'gone'), 'shut'],
+    ['on its way over one of the same base', after(HAT, 'mithril_helm', 'gone'), 'shut'], ['on another hero', after({ slot: null }, 'steel_helm', 'gone'), 'shut'], ['sold', after(null, 'steel_helm', 'gone'), pid(3)]]) {
+    must('ID-7', got === meant, 'a Rare ' + what + ' leaves the window on ' + got + ', not ' + meant);
+  }
+  return bad;
+}
+
+const over = (fn) => (item, h) => fn(Verdicts.verdictFor(item, h));
+const MUTANTS = [
+  ['ID-1', 'any ammo that fits is an Upgrade', { verdictFor: over((r) => (r.slot === 'ammo' && r.verdict === 'downgrade' ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],
+  ['ID-1', 'a monster bonus in the raw multiplier', { verdictFor: over((r) => Object.assign(r, { changes: r.changes.map((c) => (c.key.startsWith('bane.') ? { ...c, delta: 0.4 } : c)) })) }],
+  ['ID-1', 'a Trade-off is called an Upgrade', { verdictFor: over((r) => Object.assign(r, { verdict: r.verdict === 'tradeoff' ? 'upgrade' : r.verdict })) }],
+  ['ID-1', 'a low Level is not said', { verdictFor: (item, h) => Verdicts.verdictFor(item, Object.assign({}, h, { level: 99 })) }],
+  ['ID-1', 'a hand left empty is not counted', { verdictFor: over((r) => (r.freed ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],
+  ['ID-6', 'Strength does not say where it counts', { statTip: () => '' }],
+  ['ID-2', 'the first hero is Recommended', { verdictsFor: (item, hs) => hs.map((h, i) => Object.assign(Verdicts.verdictFor(item, h), i ? {} : { verdict: 'best' })) }],
+  ['ID-3', 'a plain piece is no press over its own Rare', { verdictFor: (item, h) => { const r = Verdicts.verdictFor(item, h); return Object.assign(r, { copy: r.copy || (!item.piece && h.eq[r.slot] === item.id) }); } }],
+  ['ID-3', 'any Trait counts for any hero', { verdictFor: over((r) => (r.gain.length && r.verdict === 'same' ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],
+  ['ID-3', 'a Signature helps everyone', { verdictFor: over((r) => Object.assign(r, { gain: r.gain.map((x) => (x.signature ? { ...x, used: true } : x)) })) }],
+  ['ID-4', 'the first finger always', { slotFor: () => 'ring1' }],
+  ['ID-5', 'it covers the party', { placePane: (f, b, lo, hi, w) => Place.placePane(f, [], lo, hi, w) }],
+  ['ID-5', 'always on the left', { placePane: (f, b, lo, hi, w) => ({ side: 'left', x: f.left - w - 4, width: w }) }],
+  ['ID-5', 'Open Chat stays on the window\'s frame', { chatPressAt: (o, c, k) => c.bottom - k.h }],
+  ['ID-7', 'the neighbor takes the place of a piece put on (H79)', { afterIt: (st, sub) => Facts.afterIt(st, sub) }],
+  ['ID-7', 'the piece still worn is read as the new one', { settleNext: (st) => { const n = st.sc.itNext; Facts.settleNext(st); if (n.worn && st.eq[n.worn]) st.sc.worn = n.worn; } }],
+  ['ID-6', 'a Polish line is missing', { pl: Object.assign({}, PL, { title: '' }) }],
+];
+
+const bad = checks();
+if (process.argv.includes('--selftest')) {
+  let red = bad.length;
+  for (const b of bad) console.log('✗ clean tree: ' + b);
+  for (const [rule, what, o] of MUTANTS) { const hit = checks(o).some((b) => b.startsWith(rule)); console.log((hit ? '✓ caught: ' : '✗ MISSED: ') + rule + ' ' + what); if (!hit) red++; }
+  process.exit(red ? 1 : 0);
+}
+for (const b of bad) console.log('✗ ' + b);
+if (!bad.length) console.log('✓ item-details: verdicts, place, words and what follows a press hold');
+process.exit(bad.length ? 1 : 0);

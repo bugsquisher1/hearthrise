@@ -93,7 +93,6 @@ function castsOf(world, atMs) {
   }
   return out;
 }
-
 /*
  * THE DRAWN TIMING OF A SWING'S STEPS (display only: nothing reads it back). The engine stamps a step
  * with the 100 ms sub-step it began in, but a unit rolls continuously at its own speed (movement.js
@@ -447,6 +446,7 @@ export function createLiveEngine(o) {
       const side = st && st.world && !st.ended ? st.sides.find((x) => x.member.unitId === unit) : null;
       return side ? slotTesterOf(st.world, st.where.grid, side.member, st.items, st.next) : null;
     },
+    peek: () => (st && st.world && !st.ended ? { st, monsters } : null),   // to read, never to write (cast-view.js); null when none runs
     /**
      * THE CLIMB in the world this prediction runs (the Burning Tower): { floor (the room standing, or about to), endsAtMs (the instant its
      * time runs out: tower.js towerEndsAt), atMs (the instant that world stands at) }, or null off the Tower or with none running. The hunt

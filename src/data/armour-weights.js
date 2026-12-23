@@ -67,6 +67,12 @@ export function pieceWords(id) {
     { pool: POOL_WORDS[POOL[w]], guard: r.guard, one: pct(sharePm(w, 1)), full: pct(r.fullPm), weight: r.name.toLowerCase(), n: ARMOUR_SLOTS.length }) };
 }
 
+/** What one piece adds to its hero, as a fact: { pool: 'hp' | 'mana', pm: 46, pct: '+4.6%' }, or null (no armor weight, or one that adds neither). */
+export function pieceVital(id) {
+  const w = weightOf(id);
+  return w && POOL[w] ? { pool: POOL[w], pm: sharePm(w, 1), pct: pct(sharePm(w, 1)) } : null;
+}
+
 /** The worn set's weights, from the server's `equipment`: [{ w, n, text }] heavy, medium, light ("2 heavy (+9.3% max HP)"). */
 export function wornWeights(equipment) {
   const n = { heavy: 0, medium: 0, light: 0 };
@@ -79,4 +85,11 @@ export function wornWeights(equipment) {
     if (!n[w]) return { w, n: 0, text: none && i === 0 ? say('None worn') : '' };
     return { w, n: n[w], text: n[w] + ' ' + r.name.toLowerCase() + ', ' + (POOL[w] ? pct(sharePm(w, n[w])) + ' ' + POOL_WORDS[POOL[w]] : r.guard) };
   });
+}
+
+/** The same as facts, for a label and value row: [{ w, n, of, pool: 'hp' | 'mana' | null, pct: '+28%' | '' }], a weight with nothing worn left out. */
+export function wornShares(equipment) {
+  const n = { heavy: 0, medium: 0, light: 0 };
+  for (const id of Object.values(equipment || {})) { const w = id ? weightOf(id) : null; if (w) n[w] += 1; }
+  return WEIGHT_ORDER.filter((w) => n[w]).map((w) => ({ w, n: n[w], of: ARMOUR_SLOTS.length, pool: POOL[w], pct: POOL[w] ? pct(sharePm(w, n[w])) : '' }));
 }

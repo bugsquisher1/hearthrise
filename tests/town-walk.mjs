@@ -121,6 +121,7 @@ import { townStations, OUT_FILE as CATALOGUE } from '../tools/gen-town-stations.
 import { TOWN_NAME } from '../src/data/world/town/plan.js';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -831,7 +832,7 @@ async function pureRules(M) {
       fail('TW-16 hr_town_look names a walker\'s role with ' + (said ? said[0] : 'nothing') + ', not its own `role` section\'s ('
         + roleFn + '(user, slot)->>\'id\'): every peer that chose no outfit is drawn in the wrong look');
     const manifests = {};
-    for (const set of M.sets.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+    for (const set of M.sets.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
     const book = M.bookm.createBook(manifests);
     const common = M.mapc.compileMap(M.maps.WORLD_MAPS.find((m) => m.id === 'town_common'), { materials: M.terrain.MATERIALS, sprites: book.sprites,
       openClasses: M.terrain.OPEN_CLASSES, treeClasses: M.terrain.TREE_CLASSES, lights: M.terrain.LIGHTS, terrains: book.terrains });
@@ -1262,7 +1263,7 @@ const PURE_MUTANTS = [
 ];
 const PAGE_MUTANTS = [
   ['the World never tells the presence it is in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);\n", ''],
-  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, personOf });', 'runtime = await bootWorld(pane, { view, character, emit, peers: opts.peers, chrome, onChoice, personOf });'],
+  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, personOf, onScene });', 'runtime = await bootWorld(pane, { view, character, emit, peers: opts.peers, chrome, onChoice, personOf, onScene });'],
   ['a switch starts the hero at the map start', 'src/world/world-boot.js', "const at = held ? town.placeOn(map.id) : heroPosOn(G, map.id);", 'const at = heroPosOn(G, map.id);'],
   ['each pane mount makes a new display scratch', 'src/app/world-pane.js', '  const scratch = scratchOf(character);', "  const scratch = { choice: 'town' };"],
   ['the home scene stays in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);", "  else if (map.kind === 'town') town.show(map.id);"],
@@ -1273,7 +1274,7 @@ const PAGE_MUTANTS = [
       + '      if (me && at && me.work && (at[0] !== me.at[0] || at[1] !== me.at[1])) walkStand = null;   // at work, off its stand: back to it\n', ''],
   ['a press on another hero only walks', 'src/world/world-boot.js', "    if (who && emit('person', who)) return;\n", ''],
   ['a press on another hero opens it and walks too', 'src/world/world-boot.js', "if (who && emit('person', who)) return;", "if (who) emit('person', who);"],
-  ['the hero jumps to its new stand', 'src/world/walk-scene.js', '    goTo(to, now) { steer.walkTo(to, now, false); },', '    goTo(to, now) { steer.walkTo(to, now - 600000, false); },'],
+  ['the hero jumps to its new stand', 'src/world/walk-scene.js', '      steer.walkTo(to, now, false);\n    },', '      steer.walkTo(to, now - 600000, false);\n    },'],
 ];
 
 function copySrc() {

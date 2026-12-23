@@ -15,8 +15,10 @@
 //   steel-arrow.png        3x5: the dark arrow on a primary that goes somewhere (Enter)
 //   ground-shadow.png     24x5: the shadow a creature stands on in a window (shadow at half alpha)
 //   std-frame-rare.png     7x7, slice 3: the Rare frame under an item's icon (frost and water; hunt.css .hh-std)
+//   (iron/map/paper.png is the drawn region maps' own sheet since 2026-12-22, painted with them and not by this file)
 //   std-frame-very-rare.png 9x9, slice 4: the Very Rare frame (arcane; two studs a corner, one a Trait)
 //   std-frame-signature.png 9x9, slice 4: the Signature frame (gold, bronze and a torch-lit corner point)
+//   iron/map/tack.png      6x6: the bronze tack in each corner of the map (?ui=iron)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createImage, encodePNG, decodePNG } from './world-art/png.mjs';
 import { isMain } from '../tests/_is-main.mjs';
@@ -171,7 +173,14 @@ function groundShadow() {
   return im;
 }
 
-export const ART = {
+function tack() {
+  const im = img(6), box = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) im.put(i, j, c); };
+  box(1, 0, 4, 6, '#050607'); box(0, 1, 6, 4, '#050607');
+  box(1, 1, 4, 4, '#8f7445'); box(2, 1, 2, 1, '#e6c986'); box(1, 2, 1, 2, '#b59658'); box(3, 3, 2, 2, '#5e4a2c');
+  return im;
+}
+
+const ART = {
   'steel-frame.png': frame,
   'steel-frame-thin.png': thin,
   'steel-grain.png': grain,
@@ -183,6 +192,7 @@ export const ART = {
   'std-frame-rare.png': rareFrame,
   'std-frame-very-rare.png': veryRareFrame,
   'std-frame-signature.png': signatureFrame,
+  'iron/map/tack.png': tack,
 };
 
 const urlOf = (name) => new URL('../assets/ui/' + name, import.meta.url);

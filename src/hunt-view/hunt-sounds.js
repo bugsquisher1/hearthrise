@@ -12,7 +12,7 @@
 //                        screen) and it is not more than LATE_MS behind (a catch-up replay), so a reload or a switch back never
 //                        plays a burst of old blows
 //   cueSoundOf(detail)   the row of a SOUND_CUE event's detail ({ ev, at, heavy }, ./sound-cues.js huntCue) when it is due, or null
-// Loaded only with the sound watch (src/shell/sound-watch.js, behind src/shell/sound-door.js's import(), SITE-10): nothing on the
+// Loaded only with the sound watch (src/shell/sound-watch.js, behind src/shell/watch-doors.js's import(), SITE-10): nothing on the
 // town stage imports it. Display only (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 

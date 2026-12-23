@@ -149,6 +149,7 @@ import { MATERIALS } from '../src/data/world/terrain.js';
 import { lock, regradeFinding, paletteLocked, rimLight } from '../tools/world-art/lock.mjs';
 import { importTileset, wangTiles, tileRows, keyOf } from '../tools/world-art/tileset.mjs';
 import { REGRADE_KEPT } from '../tools/world-art/validate.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 /* ONE STYLE (tools/world-art/style1.mjs): what the renderer loads, what is in the tree, and
    everything a player can reach, read from the shipped data. */
@@ -371,7 +372,7 @@ function loadAtlases(root = ROOT) {
   if (!existsSync(dir)) return [];
   /* atlas: the set's decoded pages, page 1 first (pageImage picks a record's own); a page whose file is missing is undefined ([reach]) */
   return readdirSync(dir).filter((f) => /^atlas-.+\.json$/.test(f)).sort().map((f) => {
-    const manifest = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    const manifest = openManifest(JSON.parse(readFileSync(join(dir, f), 'utf8')));
     return { file: `${OUT_DIR}/${f}`, manifest, atlas: readPages(root, manifest) };
   });
 }

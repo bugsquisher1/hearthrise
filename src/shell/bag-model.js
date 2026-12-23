@@ -48,11 +48,10 @@ import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
-import { t } from '../render/player-text.js';
+import { t } from '../render/player-text.js'; import { ironStat } from './iron-stats.js';
 import { weightOf, banePctOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
-import { bandOf } from '../core/drops.js';
-import { REVEAL_BANDS } from '../data/loot-bands.js';
+import { isRareRow, isRareItem } from '../core/rare-items.js';
 import { dec, fold } from '../data/lang.js';
 import { perkSwaps } from '../render/source-names.js';
 
@@ -147,14 +146,8 @@ export const benchSpends = (id) => workSwitchOn() && BENCH_GOODS.includes(id);  
 /** Does any recipe, House price, Temper rank, Carry over or workstation tier spend this item? From the rows, so a new recipe or rung needs no list. */
 export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id) || benchSpends(id);
 
-/** A Rare row: a revealed band (a Rare or Trophy row), not a server-only surprise. */
-export const isRareRow = (d) => !!d && d.lucky !== true && d.salvage !== true && d.ch < 1 && REVEAL_BANDS.includes(bandOf(d));
-let RARE_ITEMS = null;
-/** Is this item a Rare somewhere (the Hunts page's own test, and the away card's "Best find")? From the rows, built once. */
-export function isRareItem(id) {
-  if (!RARE_ITEMS) { RARE_ITEMS = new Set(); for (const m of Object.values(MONSTERS)) for (const d of (m && m.drops) || []) if (isRareRow(d)) RARE_ITEMS.add(d.id); }
-  return RARE_ITEMS.has(id);
-}
+/* Is it a Rare: src/core/rare-items.js, re-exported so every reader keeps one door. */
+export { isRareRow, isRareItem };
 let EVERYDAY = null;
 /** Is this item a Rare wherever it drops (Rook's Whistle), not a ground's everyday piece as well (the Iron Helm: Rare on the Thicket's den mother, Scarce in the Glade)? */
 export function isRareOnly(id) {
@@ -420,13 +413,13 @@ const STATS = Object.freeze([
 ]);
 
 /* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Medium armor" on the plan). */
-const statLabel = (it, k, label) => { const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
+const statLabel = (it, k, label) => { const own = ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
 const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
 /* A PIECE'S RESISTANCE (`resistPm`: { ember | frost | poison | physical: permille less taken }; src/core/elements.js heroElementPermille is the
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the
    monster page's own element names (src/data/text/monster.js), so fire is called the same thing on both. */
 const resistValue = (it, k) => (it && it.resistPm && Number.isFinite(it.resistPm[k]) ? it.resistPm[k] : 0);
-const resistLabel = (k) => t('item.resist_taken', { element: t('monster.el_' + k) });
+const resistLabel = (k) => { const v = { element: t('monster.el_' + k) }; return ironStat('resist', v) || t('item.resist_taken', v); };
 const pctWords = (v) => dec(Math.round(v * 1000) / 10) + '%';
 const cutWords = (v) => dec(Math.abs(v) / 10) + '%';
 
@@ -449,7 +442,7 @@ export function statLines(id) {
   for (const [k, label, kind] of STATS) {
     const v = statValue(it, k);
     if (!v) continue;
-    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '') + (kind === 'pct' ? pctWords(v) : kind === 'more' ? cutWords(v) : v) });
+    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(v)) : kind === 'more' ? cutWords(Math.abs(v)) : Math.abs(v)) });   // a loss takes the true minus sign (language guide §4; play-through 2026-12-22: the Rare card's "-1")
   }
   for (const k of HERO_RESIST_KEYS) {
     const v = resistValue(it, k);
@@ -478,7 +471,7 @@ export function compare(id, worn, hero) {
     }
     const d = statValue(a, k) - statValue(b, k);
     if (Math.abs(d) < 1e-9) continue;
-    out.push({ label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : kind === 'more' ? cutWords(Math.abs(d)) : Math.abs(d)) });
+    out.push({ key: k, label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : kind === 'more' ? cutWords(Math.abs(d)) : Math.abs(d)) });
   }
   for (const k of HERO_RESIST_KEYS) {
     const d = resistValue(a, k) - resistValue(b, k);
@@ -502,8 +495,8 @@ function vitalsSwap(id, worn, hero) {
   const hp = maxHpFor(hero.level, then.heavy) - maxHpFor(hero.level, now.heavy);
   const mp = maxManaFor(hero.level, then.light) - maxManaFor(hero.level, now.light);
   const out = [];
-  if (hp) out.push({ label: t('bag.stat_max_hp'), delta: hp, text: (hp > 0 ? '+' : '−') + Math.abs(hp) });
-  if (mp) out.push({ label: t('bag.stat_max_mana'), delta: mp, text: (mp > 0 ? '+' : '−') + Math.abs(mp) });
+  if (hp) out.push({ label: ironStat('hp') || t('bag.stat_max_hp'), delta: hp, text: (hp > 0 ? '+' : '−') + Math.abs(hp) });
+  if (mp) out.push({ label: ironStat('mana') || t('bag.stat_max_mana'), delta: mp, text: (mp > 0 ? '+' : '−') + Math.abs(mp) });
   return out;
 }
 

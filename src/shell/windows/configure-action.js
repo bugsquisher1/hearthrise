@@ -34,7 +34,7 @@ import { rows, text, attr, prop, cls, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml, itemNameFor } from '../widgets/bits.js';
 import { spendable } from '../widgets/vitals-hub.js';
-import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, blankCondition, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, conditionsAfterPick, valueName } from '../bar-draft.js';
+import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, blankCondition, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
 import { startSupply } from '../rune-supply.js';
 import { runesHtml, patchRunes, runesEdit } from './configure-runes.js';
 import { TABS, tabOf, factsOf, carried, healWarning, weaponWarning, sharedCooldownOf } from '../action-facts.js';
@@ -44,7 +44,12 @@ import { tableOf, rowIn, cellsOf, sentenceOf, compareLines, wasteLine, effectLin
 import { carryFor, carryWords, askCarry } from '../carry-in.js';
 import { whole, sepHtml } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import { ironDoor } from './social-iron/door.js';
+import { lazySheet } from '../lazy-sheet.js';
 
+/* ?ui=iron (the owner's leftover screens, 2026-12-22): the window's own body; the draft, the picks and the intents stay here */
+const IRON = ironDoor(new URL('./action-iron/page.js', import.meta.url).href + new URL(import.meta.url).search,
+  lazySheet(new URL('../../styles/iron-action.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-action'));
 const METRIC = new Map(METRICS.map((m) => [m.id, m]));
 const options = (pairs) => pairs.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('');
 const VIEW = new WeakMap();   // CharacterSession -> { tab, hover, all: every row shown } (display scratch)
@@ -55,6 +60,7 @@ const SAID = new WeakMap();
 const markup = (el, html) => { if (el && SAID.get(el) !== html) { SAID.set(el, html); el.innerHTML = html; } };
 /* The tab of the slot type the player last picked (an empty slot opens on it, else Spells: art spec §9). */
 const LAST_TAB = new WeakMap();
+const tabShown = (cs, s, v) => v.tab || (s.draft.action.id || s.draft.action.type === 'attack_with_item' ? tabOf(s.draft.action) : s.tab || LAST_TAB.get(cs) || 'spells');
 
 function tool(x, label, extra) {
   return '<button type="button" class="hh-tool' + (extra || '') + '" data-hs-act="cfg" data-x="' + x + '">' + label + '</button>';
@@ -66,7 +72,7 @@ function tool(x, label, extra) {
 function condHtml(i) {
   const b = (x, label, body) => '<button type="button" class="hh-seg ca-step" data-hs-act="cfg" data-x="' + x + '" data-i="' + i + '" aria-label="' + label + '">' + body + '</button>';
   const whose = (cls) => '<select class="ca-token ' + cls + '" data-hs-act="cfg-f" data-f="subject" data-i="' + i + '" aria-label="' + t('hunting.whose') + '"></select>';
-  return '<li class="ca-cond" data-cond="' + i + '"><span class="ca-glue">' + (i ? 'and' : 'when') + '</span> '
+  return '<li class="ca-cond" data-cond="' + i + '"><span class="ca-glue">' + (i ? t('hunting.and_word') : t('hunting.when_word')) + '</span> '
     + '<select class="ca-token" data-hs-act="cfg-f" data-f="metric" data-i="' + i + '" aria-label="' + t('hunting.test', { i: i + 1 }) + '">' + options(METRICS.map((m) => [m.id, m.say])) + '</select>'
     + whose('ca-whose')
     + '<select class="ca-token" data-hs-act="cfg-f" data-f="op" data-i="' + i + '" aria-label="' + t('hunting.comparison') + '"></select>'
@@ -80,6 +86,7 @@ function condHtml(i) {
 /** The skeleton (built once per opening). The sentence and the list share `.ca-mid`: one box on a desktop
  *  (display: contents), the phone sheet's one scroller between its fixed top row and foot (hunt.css). */
 export function renderConfigureAction(ctx) {
+  if (ctx && IRON.on(ctx.doc)) return '<div class="cfa-host"></div>';
   let conds = '';
   for (let i = 0; i < MAX_CONDITIONS; i++) conds += condHtml(i);
   const move = '<span class="ca-move">' + tool('up', t('bar.move_up')) + tool('down', t('bar.move_down')) + '</span>';
@@ -119,7 +126,7 @@ export function renderConfigureAction(ctx) {
 
 /* A select's options, rebuilt only when the list it should hold changes. */
 function fill(sel, pairs) {
-  const key = pairs.map((p) => p[0]).join('|');
+  const key = pickerKey(pairs);
   if (sel.getAttribute('data-for') === key) return;
   sel.innerHTML = options(pairs);
   attr(sel, 'data-for', key);
@@ -152,7 +159,7 @@ function patchCond(row, c, i, s, doc) {
   if (m.range) { prop(row.querySelector('[data-x="dec"]'), 'disabled', Number(c.value) <= m.range[0]); prop(row.querySelector('[data-x="inc"]'), 'disabled', Number(c.value) >= m.range[1]); }
   /* the unit, from the registry: a percent's % inside the number box, a count's noun after it */
   text(row.querySelector('.ca-num .ca-unit'), m.value === 'pct' ? unitWords(m, c.value) : '');
-  const noun = m.value === 'count' ? unitWords(m, c.value).trim() : '';
+  const noun = countNoun(m, c.value);
   text(row.querySelector('.ca-noun'), noun);
   prop(row.querySelector('.ca-noun'), 'hidden', !noun);
   /* A NAMED VALUE (condition-metrics.js VALUE_IDS): an effect, or a move ("my last move is [Rend]"), from its kind's ids */
@@ -215,6 +222,8 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const s = draftOf(cs);
   /* Opened by its key with no slot picked: the first empty slot (else slot 1). */
   if (set && (s.open === null || !s.draft)) { const e = set.slots.findIndex((x) => !x || x.empty); openSlot(cs, e >= 0 && e < SLOTS ? e : 0); }
+  const host = body.querySelector('.cfa-host');
+  if (host) { const v = viewOf(cs); IRON.patch(host, () => ctx.refresh('configure-action'), (m) => m.patchAction(host, ctx, v, () => tabShown(cs, s, v))); return; }
   const root = body.querySelector('.ca');
   const on = !!set && s.open !== null && !!s.draft;
   cls(root, 'is-empty', !on);
@@ -226,7 +235,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   /* What the hero carries NOW (carriedOf): in a hunt, the hunt bag; in town, the Storage a start draws too. */
   const bag = spendable(cs, carriedOf(cs), set);
   const v = viewOf(cs);
-  const tab = v.tab || (d.action.id || d.action.type === 'attack_with_item' ? tabOf(d.action) : LAST_TAB.get(cs) || 'spells');
+  const tab = tabShown(cs, s, v);
   /* What a use costs and lands is this hero's (cast-facts.js): its bag, the server's store rows, its skills, its supply setting, its worn ammo. */
   const facts = { bag, store: set.store, skills: skillsOf(cs), set, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo };
   const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, set, worn: facts.worn, picked: d.action });
@@ -348,13 +357,19 @@ function nudge(c, by) {
   c.value = Math.max(m.range[0], Math.min(m.range[1], (Number(c.value) || 0) + by * step));
 }
 
-renderConfigureAction.events = ['mouseover', 'focusin'];
+const EVENTS = Object.freeze(['mouseover', 'focusin']), IRON_EVENTS = Object.freeze([...EVENTS, 'mouseout', 'focusout', 'pointerdown']);
+Object.defineProperty(renderConfigureAction, 'events', { get: () => (IRON.body ? IRON_EVENTS : EVENTS) });
 
 renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, hit) {
   const cs = ctx.character;
   const s = draftOf(cs);
   const v = viewOf(cs);
   const repaint = () => ctx.refresh('configure-action');
+  const host = IRON.body ? body.querySelector('.cfa-host') : null;
+  if (host) {
+    const own = IRON.body.actAction(host, ctx, v, () => tabShown(cs, s, v), action, ev, hit, repaint);
+    if (own !== undefined) return own;
+  }
   /* Hover or focus compares a row against the pick (display only). */
   if ((ev.type === 'mouseover' || ev.type === 'focusin') && action === 'cfg') {
     if (hit.getAttribute('data-x') !== 'pick') return false;
@@ -367,6 +382,7 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, h
     return false;
   }
   if (s.pending || !s.draft) return;
+  if (ev.type === 'click' || ev.type === 'change') s.ask = false;   // ?ui=iron: going on with it answers the question (bar-draft.js mayShutSlot)
   const done = () => { VIEW.delete(cs); ctx.wm.close('configure-action'); };
   const d = s.draft;
   const c = d.conditions[Number(hit.getAttribute('data-i'))];

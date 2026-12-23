@@ -155,7 +155,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     const HS = await import(new URL('../src/session/home-sections.js', import.meta.url).href);
     const home = HS.homeOf({ read: (k) => clone(SECTIONS)[k] });   // as the window reads it: the held rooms marked (HELD_HOME_ROOMS)
     const said = [H.boughtWords(home, 'property.homestead', 'House'), H.boughtWords(home, 'room.garden.2', 'Garden: Herb Rows')];
-    if (JSON.stringify(said) !== JSON.stringify(['Bought the House. It opens the Garden.', 'Bought the Garden: Herb Rows'])) fails.push('HW-10 the deed\'s answer reads ' + JSON.stringify(said));
+    if (JSON.stringify(said) !== JSON.stringify(['Bought the House. Opens Garden.', 'Bought the Garden: Herb Rows'])) fails.push('HW-10 the deed\'s answer reads ' + JSON.stringify(said));
   }
   try {
     {
@@ -164,14 +164,14 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         if (errors.length) fails.push('HW-1 console errors: ' + errors.join(' | ').slice(0, 300));
         const head = (await txt(page, '.hw-house-name')) + ' / ' + (await txt(page, '.hw-house-note'));
-        if (!/House/.test(head) || !/All your heroes share this house\. Building uses your gold, then materials from your bag and from Storage\.$/.test(head)) fails.push('HW-1 the head reads ' + JSON.stringify(head));
+        if (!/House/.test(head) || !/Shared by All Heroes$/.test(head)) fails.push('HW-1 the head reads ' + JSON.stringify(head));
         // HW-2
         const deed = await lines(page, '.hw-deed');
         /* the next size alone, under "Upgrade House", its button named for the house, never a room (Tyler 2026-12-07) */
         const upBtn = await txt(page, '.hw-deed [data-hs-act="house-ask"]');
         const roomBtns = await page.evaluate((q) => [...document.querySelectorAll(q)].map((b) => b.textContent), W + '.hw-rooms [data-hs-act="house-ask"].is-on');
         if (deed.length !== 1 || upBtn !== 'Upgrade House' || roomBtns.some((b) => /House/.test(b)) || !roomBtns.includes('Upgrade Room')
-          || !/Farmstead/.test(deed[0].t) || !/It adds 2 farm beds for all your heroes\. Hunting blocks cost 10% less\./.test(deed[0].t) || /It opens/.test(deed[0].t) || !/2,500 gp/.test(deed[0].t) || deed[0].btn !== 'off' || !deed[0].short.some((m) => /Oak Log/i.test(m))
+          || !/Farmstead/.test(deed[0].t) || !/Farm Plots: \+2\nExtra Hunting Time Price: −10%/.test(deed[0].t) || /Opens:/.test(deed[0].t) || !/2,500 gp/.test(deed[0].t) || deed[0].btn !== 'off' || !deed[0].short.some((m) => /Oak Log/i.test(m))
           || deed[0].short.some((m) => /Copper/i.test(m)) || /10,000/.test(deed[0].t)) {
           fails.push('HW-2 the deed reads ' + JSON.stringify(deed));
         }
@@ -180,24 +180,24 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         // HW-3
         const rooms = await lines(page, '.hw-rooms');
         const by = (n) => rooms.find((r) => r.t.startsWith(n)) || { t: '', btn: '?' };
-        if (!/Hearthstone, 1 of 5\. Nothing to build yet\./.test(by('Kitchen').t) || /cooking|Iron Stove|gp/.test(by('Kitchen').t) || by('Kitchen').btn !== 'none') fails.push('HW-3 the held Kitchen reads ' + JSON.stringify(by('Kitchen')));
+        if (!/Hearthstone, 1 of 5\nNothing to Build/.test(by('Kitchen').t) || /cooking|Iron Stove|gp/.test(by('Kitchen').t) || by('Kitchen').btn !== 'none') fails.push('HW-3 the held Kitchen reads ' + JSON.stringify(by('Kitchen')));
         /* the Cellar is held (systems audit item 9: no hunt reads a longer food effect), so it says no perk and names no price */
-        if (!/^CellarNothing to build yet/.test(by('Cellar').t) || /longer|gp/.test(by('Cellar').t) || by('Cellar').btn !== 'none') fails.push('HW-3 the Cellar reads ' + JSON.stringify(by('Cellar')));
+        if (!/^CellarNothing to Build/.test(by('Cellar').t) || /longer|gp/.test(by('Cellar').t) || by('Cellar').btn !== 'none') fails.push('HW-3 the Cellar reads ' + JSON.stringify(by('Cellar')));
         // The Garden has a purpose (game-designer ruling 2026-10-22): its rung is offered and says what it builds,
         // on the ONE field the account's heroes share (Tyler 2026-10-23, 2026-12-14-shared-farm.sql).
-        if (!/Kitchen Garden, 1 of 5: 1 more shared farm bed\. Next is Herb Rows: 2 more shared farm beds\./.test(by('Garden').t) || by('Garden').btn === 'none' || !/600 gp/.test(by('Garden').t)) fails.push('HW-3 the Garden reads ' + JSON.stringify(by('Garden')));
+        if (!/Kitchen Garden, 1 of 5: 1 more shared farm plot\nNext: Herb Rows, 2 more shared farm plots/.test(by('Garden').t) || by('Garden').btn === 'none' || !/600 gp/.test(by('Garden').t)) fails.push('HW-3 the Garden reads ' + JSON.stringify(by('Garden')));
         /* HW-7 60 logs: 40 in the bag alone is short, 40 + 25 in Storage is not. */
         if (!/Normal Log 60 \(40 in bag \+ 25 in Storage\)/.test(by('Garden').t) || by('Garden').btn !== 'on' || by('Garden').short.length)
           fails.push('HW-7 the Garden (bag + Storage) reads ' + JSON.stringify(by('Garden')));
         // HW-9
         const held = by('Trophy Room');
-        if (!/Trophy Wall, 1 of 5\. Nothing to build yet\./.test(held.t) || /bestiary trophies|The Hall|gp/.test(held.t) || held.btn !== 'none')
+        if (!/Trophy Wall, 1 of 5\nNothing to Build/.test(held.t) || /bestiary trophies|The Hall|gp/.test(held.t) || held.btn !== 'none')
           fails.push('HW-9 the held Trophy Room reads ' + JSON.stringify(held));
         // HW-4
         const chests = await lines(page, '.hw-chests');
         /* the built one and the next one: the third comes when it is next (Tyler 2026-12-19) */
-        if (chests.length !== 2 || !/It is built/.test(chests[0].t) || chests[0].btn !== 'none' || chests[1].btn !== 'on'
-          || !/54 of 120 stacks used/.test(await txt(page, '.hw-chest-n') || '')) fails.push('HW-4 the chests read ' + JSON.stringify(chests));
+        if (chests.length !== 2 || !/Capacity: \+20 Stacks\nBuilt/.test(chests[0].t) || chests[0].btn !== 'none' || chests[1].btn !== 'on'
+          || !/54 \/ 120 Stacks/.test(await txt(page, '.hw-chest-n') || '')) fails.push('HW-4 the chests read ' + JSON.stringify(chests));
         await press(page, W + '.hw-chests > li:nth-child(2) [data-hs-act="house-ask"]', 'HW-4');
         await page.waitForTimeout(150);
         if (sent(s, (c) => c.name === 'hr_storage_chest_build').length) fails.push('HW-4 Build sent before the confirmation');
@@ -214,7 +214,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await idle(page);
         const ub = sent(s, (c) => c.name === 'hr-accrue' && c.body.verb === 'unlock_buy');
         if (ub.length !== 1 || ub[0].body.offer !== 'room.garden.2' || Object.keys(ub[0].body).some((k) => /price|gold|cost/i.test(k))) fails.push('HW-5 Pay sent ' + JSON.stringify(ub.map((c) => c.body)));
-        if (!/^You need a bigger home\. Buy the next one on the Deed tab in House\./.test(await txt(page, '.hh-intent-msg') || '')) fails.push('HW-5 the refusal reads ' + JSON.stringify(await txt(page, '.hh-intent-msg')));
+        if (!/^Requires a larger house\. Upgrade it in the House window\./.test(await txt(page, '.hh-intent-msg') || '')) fails.push('HW-5 the refusal reads ' + JSON.stringify(await txt(page, '.hh-intent-msg')));
         // HW-7 the confirmation names the order; HW-8 the server's shortfall in its own numbers
         await press(page, W + '.hw-rooms > li:first-child [data-hs-act="house-ask"]', 'HW-7');
         const note = await txt(page, '.hw-confirm-note') || '';
@@ -244,8 +244,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         const deed = await lines(page, '.hw-deed');
         const held = (await lines(page, '.hw-rooms')).find((r) => r.t.startsWith('Trophy Room')) || { t: '', btn: '?' };
-        if (!deed[0] || /It opens|Trophy/.test(deed[0].t)) fails.push('HW-9 the next deed reads ' + JSON.stringify(deed[0] && deed[0].t));
-        if (!/^Trophy RoomNothing to build yet/.test(held.t) || held.btn !== 'none') fails.push('HW-9 the unopened held Trophy Room reads ' + JSON.stringify(held));
+        if (!deed[0] || /Opens:|Trophy/.test(deed[0].t)) fails.push('HW-9 the next deed reads ' + JSON.stringify(deed[0] && deed[0].t));
+        if (!/^Trophy RoomNothing to Build/.test(held.t) || held.btn !== 'none') fails.push('HW-9 the unopened held Trophy Room reads ' + JSON.stringify(held));
       }
       await ctx.close();
     }
@@ -258,8 +258,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         const deed = await lines(page, '.hw-deed');
         const garden = (await lines(page, '.hw-rooms')).find((r) => r.t.startsWith('Garden')) || { t: '', btn: '?' };
-        if (!deed[0] || !/It opens the Garden\./.test(deed[0].t)) fails.push('HW-3 the first deed reads ' + JSON.stringify(deed[0] && deed[0].t));
-        if (!/Opens with the House\. Once built: 1 more shared farm bed\./.test(garden.t) || garden.btn !== 'none') fails.push('HW-3 the unopened Garden reads ' + JSON.stringify(garden));
+        if (!deed[0] || !/Opens: Garden/.test(deed[0].t)) fails.push('HW-3 the first deed reads ' + JSON.stringify(deed[0] && deed[0].t));
+        if (!/Requires House\nEffect: 1 more shared farm plot/.test(garden.t) || garden.btn !== 'none') fails.push('HW-3 the unopened Garden reads ' + JSON.stringify(garden));
       }
       await ctx.close();
     }
@@ -293,7 +293,7 @@ const MUTANTS = [
   ['the reader invents a home', 'src/session/home-sections.js', "  const h = read(cs, 'home');\n", "  const h = read(cs, 'home') || { tier: 0, tiers: [{ offer: 'property.homestead', name: 'Home', tier: 1, need: 0, gold: 1, items: {} }], rooms: [] };\n"],
   ['the room rung goes to the wrong verb', 'src/session/home-intents.js', "cs.edgeIntent('unlock_buy', { offer, shown: shownGold })", "cs.edgeIntent('shop_buy', { offer, qty: 1, shown: shownGold })"],
   ['the Storage is not counted (the bag alone pays)', 'src/shell/windows/house.js', 'const inStorage = stored ? stored.get(it.id) || 0 : null;', 'const inStorage = null;'],
-  ['the head still says the hero pays from their own gold and bag', 'src/data/text/house.js', "  head_note: 'All your heroes share this house.", "  head_note: 'This house is for one hero."],
+  ['the head still says the hero pays from their own gold and bag', 'src/data/text/house.js', "  head_note: 'Shared by All Heroes',", "  head_note: 'One Hero Only',"],
   ['the confirmation breaks on its own words', 'src/shell/windows/house.js', '    const who = nameOf(cs);\n', ''],
   ['a chest past the next one is listed', 'src/shell/windows/house.js', 'chests.chests.filter((c) => c.built || (chests.next && chests.next.chest === c.chest))', 'chests.chests'],
   ['the refusal drops the server\'s counts', 'src/session/refusal.js', '    counts: countsOf(named),\n', '    counts: null,\n'],

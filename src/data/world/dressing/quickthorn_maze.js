@@ -3,7 +3,7 @@
 // arches, benches, urns and the fountain are the map row's own; these are what lies on the ground.
 export default Object.freeze([
   /* the Gate Lawn: a morning out, dropped at the gate */
-  { ids: ['tc_lost_hat', 'tc_child_toys', 'mb_forager_basket', 'square_decal_leaves_a'], box: [2, 14, 15, 24], where: 'floor', clusters: 2, per: [2, 3], spread: 2, gap: 6, seed: 1 },
+  { ids: ['tc_lost_hat', 'mb_forager_basket', 'square_decal_leaves_a'], box: [2, 14, 15, 24], where: 'floor', clusters: 2, per: [2, 3], spread: 2, gap: 6, seed: 1 },
   /* the west walks: people who looked for the gate */
   { ids: ['bones', 'tc_lost_hat', 'square_decal_leaves_b'], box: [2, 25, 21, 36], where: 'floor', clusters: 2, per: [2, 3], spread: 2, gap: 7, seed: 2 },
   /* the Rose Walk and the Sundial Court: the gardener's tools, where she put them down */

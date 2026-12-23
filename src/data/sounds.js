@@ -14,12 +14,14 @@
 //   INTENT_SOUNDS   an ask's verb (src/session/intent-ledger.js) -> the sound its ACCEPTED answer plays
 //   REFUSE_QUIET    the refused answers that play nothing: not the server saying no (a closed session, a bad local ask)
 // The player's switch and volume and the cue event are src/data/sound-switches.js (read on the boot path; these rows load only
-// with the sound watch, behind src/shell/sound-door.js's import(), SITE-10).
+// with the sound watch, behind src/shell/watch-doors.js's import(), SITE-10).
 //
 // Display only: nothing reads these to gate or spend (CLAUDE.md §6). PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
 const row = (r) => Object.freeze(Object.assign({ more: [], gapMs: 60, gain: 1 }, r));
+/** Whose share of the volume a sound takes (Settings: Combat Sounds, Loot and Level-Up Sounds, Interface Sounds); any id not here is the interface's. */
+export const SOUND_KIND = Object.freeze({ hit: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', loot: 'loot', rare: 'loot', levelup: 'loot' });
 
 export const SOUNDS = Object.freeze({
   click: row({ file: 'click.mp3', gapMs: 50 }),

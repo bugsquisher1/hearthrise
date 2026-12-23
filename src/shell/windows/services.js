@@ -27,7 +27,7 @@ import { timeRuleOf } from '../../session/time-sections.js';
 import { premiumStatus, premiumGives } from '../premium-words.js';
 import { staminaAskWords, staminaWhoWords } from '../widgets/stamina-buy.js';
 import { text, cls, prop, rows, element } from '../../render/paint.js';
-import { whole, gold, hoursWords as hoursText } from '../../render/format.js';
+import { whole, gold, dayLeft, hoursWords as hoursText } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { moreHtml, showMore } from '../more.js';
 import { runIntent } from '../intent-words.js';
@@ -117,7 +117,7 @@ export function patchServicesPane(body, ctx) {
   const ask = root.querySelector('[data-hs-act="stam-ask"]');
   if (!q) { text(quote, t('hud.stam_unpriced')); text(ask, t('hud.stam_buy')); }
   else if (!q.available) {
-    text(quote, q.why === 'stamina_full' ? t('shop.block_full') : t('shop.block_used', { max: whole(q.perDay) }));
+    text(quote, q.why === 'stamina_full' ? t('shop.block_full') : t('shop.block_used', { max: whole(q.perDay), left: dayLeft(serverNowOf(cs)) }));
     text(ask, t('hud.stam_buy'));
   } else {
     text(quote, t(purse !== null && purse < q.price ? 'shop.block_quote_short' : 'shop.block_quote', { hours: hoursText(q.blockMs), price: gold(q.price),

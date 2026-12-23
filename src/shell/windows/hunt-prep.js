@@ -35,27 +35,38 @@ import { whole } from '../../render/format.js';
 import { readinessOf, readinessLine } from '../readiness.js';
 import { t } from '../../render/player-text.js';
 import { setupsHtml, patchSetups, actSetups } from './hunt-prep/setups.js';
-import { builderHtml, basicPressHtml, patchBuilder, actBuilder, dropDraft } from './hunt-prep/builder.js';
+import { builderHtml, basicPressHtml, patchBuilder, actBuilder, dropDraft, draftDirty } from './hunt-prep/builder.js';
 import { holdAsks } from '../armed-ask.js';
 import { assignToBar, barKind } from '../bar-assign.js';
 import { runIntent } from '../intent-words.js';
+import { ironDoor } from './social-iron/door.js';
+import { lazySheet } from '../lazy-sheet.js';
+import { askBeforeShut } from '../start-open.js';
 
 /* a food or a drink: a bar slot of its own eats or drinks it (bar-assign.js barKind) */
 const barConsume = (id) => { const k = barKind(id); return k === 'food' || k === 'drink'; };
 
 const SCRATCH = new WeakMap();
+/* THE NEW INTERFACE'S PAGE (?ui=iron): Loadouts, its body and sheet asked for the first time it is drawn (./social-iron/door.js) */
+const IRON = ironDoor(new URL('./hunt-prep/loadouts.js', import.meta.url).href + new URL(import.meta.url).search,
+  lazySheet(new URL('../../styles/iron-loadouts.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-loadouts'));
 /* The window's state for one character: `pending` and `msg` (intent-words.js runIntent), `naming` the setup whose name
    field is open, `arming` the setup whose Delete asked, `adding` the New row open, `readyOpen` the checklist shown, and
-   the builder's draft (builder.js): `picked`, `draft`, `base`, `read`, `stale`, `sorted`, `drag`. */
+   the builder's draft (builder.js): `picked`, `draft`, `base`, `read`, `stale`, `sorted`, `drag`. The new interface's page (hunt-prep/loadouts.js) keeps
+   `leave` (where the player was going when changes not saved were asked about) and `page` ('supplies' or ''). */
 export const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
-  if (!s) { s = holdAsks('hunt-prep', { pending: false, msg: '', naming: null, arming: null, armingEquipped: false, adding: false, readyOpen: false, picked: null, draft: null, draftFor: null, base: '', read: null, stale: false, sorted: false, cleared: false, basic: false, roleHint: null, drag: null }, { arming: null, armingEquipped: false }); SCRATCH.set(cs, s); }
+  if (!s) { s = holdAsks('hunt-prep', { pending: false, msg: '', naming: null, arming: null, armingEquipped: false, adding: false, readyOpen: false, picked: null, draft: null, draftFor: null, base: '', read: null, stale: false, sorted: false, cleared: false, basic: false, roleHint: null, drag: null, leave: null, page: '' }, { arming: null, armingEquipped: false, leave: null }); SCRATCH.set(cs, s); }
   return s;
 };
 
 /** The skeleton (built once per opening). A fresh opening throws any old draft away: it starts from the server's row. */
 export function renderHuntPrep(ctx) {
   if (ctx && ctx.character) dropDraft(scratchOf(ctx.character));
+  if (ctx && IRON.on(ctx.doc)) {
+    if (ctx.character) Object.assign(scratchOf(ctx.character), { leave: null, page: '', naming: null, adding: false, msg: '' });
+    return '<div class="ld-host"></div>';
+  }
   return '<div class="hw-prep hpb">'
     + '<div class="hpb-left">' + setupsHtml(basicPressHtml()) + '</div>'
     + '<div class="hpb-right">'
@@ -80,8 +91,10 @@ function readyRow(ctx) {
 renderHuntPrep.patch = function patchHuntPrep(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
-  const root = body.querySelector('.hw-prep');
   const repaint = () => renderHuntPrep.patch(body, ctx);
+  const host = body.querySelector('.ld-host');
+  if (host) { IRON.patch(host, repaint, (m) => m.patchLoadouts(host, ctx, sc, repaint)); return; }
+  const root = body.querySelector('.hw-prep');
   const h = huntOf(cs);
   const hunting = !!h && !h.ended;
   patchSetups(root, ctx, sc, hunting);
@@ -151,6 +164,11 @@ renderHuntPrep.act = function actHuntPrep(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHuntPrep.patch(body, ctx);
+  const host = body.querySelector('.ld-host');
+  if (host) {
+    const own = IRON.body ? IRON.body.actLoadouts(host, ctx, sc, action, ev, el, repaint) : true;
+    if (own !== undefined) return own;
+  }
   if (action === 'carry' && ev.type === 'click') {
     const row = (carryRows(cs) || []).find((r) => r.id === el.getAttribute('data-item'));
     const at = el.getBoundingClientRect();
@@ -169,4 +187,16 @@ renderHuntPrep.act = function actHuntPrep(ctx, body, action, ev, el) {
   if (done !== undefined) return done;
   return actBuilder(ctx, body, sc, repaint, action, ev, el);
 };
-renderHuntPrep.events = Object.freeze(['keydown', 'pointerdown']);
+/* the pointer's own events only once the new page is in: its tooltips are read from them */
+const EVENTS = Object.freeze(['keydown', 'pointerdown']), IRON_EVENTS = Object.freeze([...EVENTS, 'mouseover', 'mouseout']);
+Object.defineProperty(renderHuntPrep, 'events', { get: () => (IRON.body ? IRON_EVENTS : EVENTS) });
+renderHuntPrep.title = (ctx) => (IRON.on(ctx && ctx.doc) ? t('windows.loadouts') : null);
+
+/** ?ui=iron: may the player's press shut the window now? With changes not saved the page asks (Cancel, Discard, Save) and it stays (../start-open.js shutAsk). */
+function mayShutPrep(cs) {
+  const sc = SCRATCH.get(cs);
+  if (!sc || sc.pending || !draftDirty(sc)) return true;
+  sc.leave = { to: 'close' };
+  return false;
+}
+askBeforeShut('hunt-prep', mayShutPrep);

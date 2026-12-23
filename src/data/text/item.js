@@ -18,11 +18,13 @@ export const ITEM_TEXT = Object.freeze({
   item_level: 'Item Level',
   temper: 'Temper',
   temper_of: '{rank} of {cap}',
-  temper_unseated: '{rank} of {cap} (needs a re-seat)',
+  temper_unseated: '{rank} / {cap}, inactive',
   imbued: 'Imbued',
   imbue_left: '{name} · {left} left',
-  piece_found_depth: '{ground}, depth {depth}',
+  piece_found_depth: '{ground}, Depth {depth}',
   piece_found_for: '{standing} for {hero}: {name}',
+  /* the same find still under its seal (?ui=iron): its name is what opening it tells */
+  piece_sealed_for: '{standing} Seal for {hero}',
   /* a Rare a friend gave this hero (piece-words.js pieceNewsOf; 1267-piece-give.sql) */
   piece_given_by: '{standing} from {by} for {hero}: {name}',
   /* the tooltip's head over a Signature's one fixed rule (src/data/signatures.js tip) */
@@ -92,8 +94,8 @@ export const ITEM_TEXT = Object.freeze({
 
   /* A tool, and who won't buy it. */
   tool_effect: '{skill} {speed} faster, {xp} more XP, {extra} extra yield',
-  own_use: 'Own use only, can\'t be sold',
-  kit_unlisted: 'Sells to the Shop only, not at the Weighhouse',
+  own_use: 'Cannot Be Sold',
+  kit_unlisted: 'Shop Only',
   qty_item: '{qty} {item}',
   sells_rares: 'Sells rare finds: {items}',
 
@@ -107,7 +109,7 @@ export const ITEM_TEXT = Object.freeze({
   cook_it: 'Cookable (requires {skill} {level})',
   plant_it: 'Plant it on the Farm',
   cache_open: 'Open in town: keep 1 of {count}',
-  train_open: 'Open in Training: {hours} h of 200% {skill} XP',
+  train_open: 'Open in Training: {hours}h of 200% {skill} XP',
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',

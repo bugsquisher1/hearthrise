@@ -10,6 +10,7 @@
 //   Blessings      (while the hero lacks one; "Bless again" once this death used them up) closes it and opens the Shop on its Services tab
 //   Hunt summary   closes it and opens the hunt summary (windows/hunt-summary.js)
 //   OK             closes it
+// Under ?ui=iron the same window is the light death card (death-iron.js).
 // Closing it any way records the dismissal (death-popup.js followDeaths). Every
 // line is the server's death row; built once, patched in place.
 // ════════════════════════════════════════════════════════════════════════
@@ -21,6 +22,8 @@ import { deathLogOf } from '../../session/character-sections.js';
 import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { asksFirst, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { runIntent } from '../intent-words.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { deathCardHtml, patchDeathCard, actDeathCard, deathCardTitle } from './death-iron.js';
 import { t } from '../../render/player-text.js';
 
 const LINES = Object.freeze(['town', 'lost', 'level', 'saved', 'what', 'why']);
@@ -34,7 +37,8 @@ const wayOf = (ctx) => { const w = ctx.account ? wayBackOf(ctx.account, ctx.char
 
 /** The skeleton (built once): the headline, where the hero is now, what dying cost set apart in a sunk well, the rest under Details; the
     next step is the foot's one gold press. */
-export function renderDeath() {
+export function renderDeath(ctx) {
+  if (ctx && uiIron(ctx.doc)) return deathCardHtml();
   return '<div class="hdeath">'
     + '<p class="hs-note hdeath-none">' + t('panes.no_death_to_show') + '</p>'
     + '<section class="hdeath-card"><h3 class="hdeath-title"></h3>'
@@ -44,7 +48,7 @@ export function renderDeath() {
     + '<div class="hdeath-also">'
     /* the way to the Blessings a death used up (the Shop's Services tab), while the hero lacks one */
     + '<button type="button" class="hh-tool" data-hs-act="death-bless" hidden></button>'
-    + '<button type="button" class="hh-tool is-link" data-hs-act="death-summary">' + t('panes.hunt_summary') + '</button></div></details>'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="death-summary">' + t('away.card_summary') + '</button></div></details>'
     + '<p class="hh-intent-msg hdeath-say" role="status"></p>'
     + '<div class="hsum-actions hdeath-actions">'
     + '<button type="button" class="hh-tool is-primary" data-hs-act="death-way" hidden></button>'
@@ -62,6 +66,7 @@ function shownOf(cs) {
 }
 
 renderDeath.patch = function patchDeath(body, ctx) {
+  if (body.querySelector('.dc')) { patchDeathCard(body, ctx); return; }
   const root = body.querySelector('.hdeath');
   const d = shownOf(ctx.character);
   cls(root, 'is-empty', !d);
@@ -97,6 +102,7 @@ async function rejoin(ctx, body) {
 }
 
 renderDeath.act = function actDeath(ctx, body, action, ev) {
+  if (body.querySelector('.dc')) return actDeathCard(ctx, body, action, ev);
   if (ev.type !== 'click' || (action !== 'death-ok' && action !== 'death-summary' && action !== 'death-bless' && action !== 'death-way')) return false;
   if (action === 'death-way' && wayOf(ctx)) { rejoin(ctx, body); return true; }
   dropAsk(saidOf(ctx.character));
@@ -106,3 +112,6 @@ renderDeath.act = function actDeath(ctx, body, action, ev) {
   if (action === 'death-bless') ctx.wm.openTab('shop', 'services');
   return true;
 };
+
+/* the band of the light card is its headline; the switch off keeps the row's own title */
+renderDeath.title = (ctx) => (uiIron(ctx.doc) ? deathCardTitle(ctx) : null);

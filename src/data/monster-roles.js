@@ -37,7 +37,7 @@
 //             and Steady never die). At step 580 a Wight's largest blow is 386 against a Level 60 back-row hero's 740 HP; at 500 permille
 //             one death was left in 32 days, so a stalker lands 400 (MEASURED: tools/balance-program/redesign/w2/summary.txt). The rule
 //             under it: a single blow at the back row must stay under the Steady line's 25%.
-//   targets, answer  the tooltip labels ("Targets: front row", "Countered by: shields, armor"): short genre labels, never sentences
+//   targets, answer  the tooltip labels ('Targets: front row', "Countered by: shields, armor"): short genre labels, never sentences
 //             (Tyler's voice rule for text outside lore). The engine never reads them.
 // tests/hunt-core/monster-roles.mjs `data` holds every row to these rules (a reach the engine plays, a range inside MONSTER_RANGE, a
 // splash of r >= 1 and pm 1..1000, both labels) and every monster row's `role` to a row here.

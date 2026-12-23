@@ -74,6 +74,7 @@ function harness(WMmod, opts) {
     reducedMotion: () => env.reduced,
     schedule: (fn, ms) => env.timers.push({ fn, ms }),
     sizeOf: o.sizeOf,
+    iron: o.iron ? () => true : undefined,   // the new interface's switch (src/render/ui-skin.js): rows take their size class
     stack: () => o.stack !== false,   // the dock's own rules; W31 plays the default, one window at a time
   });
   const events = [];
@@ -456,6 +457,50 @@ async function runTests(mods) {
     over.wm.open('friends');
     ok(over.wm.isOpen('hunts') && over.wm.isOpen('friends'), 'a window opened over Hunts made room by closing Hunts: ' + over.wm.openIds());
   });
+  /* ── W45: ONE RULE FOR A SECOND WINDOW under ?ui=iron (owner 2026-12-21: S, M and L, only a map or a board is L; play-test 2026-12-21 P1-1:
+     Character opened on top of Talents, Talents' Build tab took the whole World) ── */
+  t('W45 under the switch a second window opens beside the first or takes its place, never on top; only an L lies over the dock', () => {
+    const box = (p, w) => (p.docked ? [w - p.right - p.width, w - p.right] : [p.x, p.x + p.width]);
+    const crosses = (a, b) => a[0] < b[1] && b[0] < a[1];
+    const sized = SW.filter((r) => r.size && !r.modal && !r.home && !r.pageOf && !r.resizable).map((r) => r.id);
+    for (const width of [1920, 1366]) for (const a of sized) for (const b of sized) {
+      if (a === b) continue;
+      const { wm } = harness(WM, { windows: SW, width, iron: true });
+      wm.open(a); wm.open(b);
+      const L = wm.layout().filter((p) => !p.leaving), nb = L.find((p) => p.id === b);
+      ok(nb && nb.top, width + ': ' + b + ' opened after ' + a + ' is not open on top');
+      if (nb.size === 'l') { ok(wm.isOpen(a), width + ': the L ' + b + ' closed ' + a + ' under it'); continue; }
+      for (const p of L) if (p.id !== b) ok(!crosses(box(nb, width), box(p, width)), width + ': ' + b + ' opened on top of ' + p.id);
+    }
+    /* Talents is the L map (owner 2026-12-22): it lies over the dock and closes nothing, and a window opened over the map closes it */
+    const tl = harness(WM, { windows: SW, width: 1920, iron: true });
+    tl.wm.open('character');
+    tl.wm.from('character', () => tl.wm.open('talents'));
+    const t1 = tl.wm.layout().find((p) => p.id === 'talents');
+    eq([t1.size, t1.width], ['l', 1104], 'Talents draws at L, at its own width');
+    ok(tl.wm.isOpen('character') && t1.top, 'Talents (L) closed Character under it: ' + tl.wm.openIds());
+    tl.wm.open('inventory');
+    ok(!tl.wm.isOpen('talents') && tl.wm.isOpen('inventory'), 'a window opened over the map lay on it: ' + tl.wm.openIds());
+    const hu = harness(WM, { windows: SW, width: 1920, iron: true });
+    hu.wm.open('inventory'); hu.wm.open('hunts');
+    ok(hu.wm.isOpen('inventory') && hu.wm.layout().find((p) => p.id === 'hunts').top, 'Hunts (L) lies over the dock and closes nothing');
+    hu.wm.toggle('inventory');
+    ok(hu.wm.isOpen('inventory') && !hu.wm.isOpen('hunts'), 'the bag raised over the map lay on it: ' + hu.wm.openIds());
+    hu.wm.from('inventory', () => hu.wm.open('hunts'));
+    hu.wm.from('hunts', () => hu.wm.open('hunt-party'));
+    ok(!hu.wm.isOpen('hunts') && hu.wm.back('hunt-party') && hu.wm.isOpen('hunts'), 'Party opened from Hunts takes its place, and Back returns to it');
+    /* ...and Esc brings a map or a board back that gave way, whether the key or a press inside it opened the next one (town review T140) */
+    const esc = harness(WM, { windows: SW, width: 1920, iron: true, stack: false });
+    esc.wm.open('shop'); esc.wm.toggle('inventory');
+    ok(!esc.wm.isOpen('shop') && esc.wm.dismiss('inventory') && esc.wm.isOpen('shop'), 'Esc after the Inventory over the Shop leaves ' + esc.wm.openIds());
+    esc.wm.close('shop'); esc.wm.open('characters');
+    esc.wm.from('characters', () => esc.wm.open('character'));
+    ok(!esc.wm.isOpen('characters') && esc.wm.dismiss('character') && esc.wm.isOpen('characters'), 'Esc after View Character leaves ' + esc.wm.openIds());
+    /* the switch off keeps today's: Talents lies over the dock and a window opened after it stands on it */
+    const off = harness(WM, { windows: SW, width: 1920 });
+    off.wm.open('talents'); off.wm.open('character');
+    eq(off.wm.openIds(), ['talents', 'character'], 'with the switch off Talents and Character stay open as today');
+  });
   t('W31 one window at a time (Tyler 2026-12-20: "opening windows is cluttering"): a new window takes the place of the open one, a beside pair stays, Chat and pop-ups are never closed, Back returns', () => {
     const { wm } = harness(WM, { windows: SW, width: 2560, stack: false });
     wm.open('character'); wm.open('skills-trade');
@@ -678,8 +723,8 @@ async function runTests(mods) {
     const there = { total: 2, parties: [{ name: 'Ann', size: 2 }, { name: 'Zed', size: 1 }] };
     eq([PS.othersOf(there, cs('sewer'), true).total, PS.othersOf(there, cs('sewer'), true).parties.map((p) => p.name), PS.othersOf(there, cs('sewer'), false).total], [1, ['Zed'], 2],
       'its own party, led by Ann and listed by the server, counts as another');
-    eq(PS.headWords(0, 'The Sewer', true), 'Your party is at The Sewer', 'alone with its own party');
-    eq(PS.headWords(2, 'The Sewer', true), '3 parties are at The Sewer, yours included', 'its own and two others');
+    eq(PS.headWords(0, 'The Sewer', true), 'Party at The Sewer', 'alone with its own party');
+    eq(PS.headWords(2, 'The Sewer', true), '3 parties at The Sewer, including this one', 'its own and two others');
     eq(PS.headWords(0, 'The Sewer', false), '', 'nobody (nothing to say, Tyler 2026-12-19)');
   });
   t('H11 a docked window never covers a right-anchored widget: it slides left of the dock, else waits hidden (r11)', () => {
@@ -1020,7 +1065,8 @@ async function runTests(mods) {
         hunt: { session_id: session, hunt_id: 'meadowbrook_thicket', ended: !!ended, session: ended ? { end_reason: 'stamina' } : {}, hero: {}, pose: { units: [] } },
         hunt_analyzer: { hero: { kills: 644, coins: 1956, waste: 400 } } })[k] });
     const back = AR.awayRecapOf(env(T0 + H2));
-    ok(back && back.kind === 'away' && /^Away 2 h 0 min · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
+    ok(back && /^Brannoc: Meadowbrook Thicket, 2h, \+[\d,]+ XP(, \+[\d,]+ gp)?$/.test(back.brief), 'the same absence as one chat line (the new interface): ' + (back && back.brief));
+    ok(back && back.kind === 'away' && /^Away 2h · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
       && /Level 5 to 10/.test(back.text) && /\+842 gold/.test(back.text) && !/1,142 gold|99,185|98,185/.test(back.text) && /544 kills/.test(back.text) && /· Still hunting$/.test(back.text),
       'the return line: ' + JSON.stringify(back));
     ok(back && back.id === 'away:s-1:' + T0, 'the line is shown once: its id carries the stamp ' + (back && back.id));
@@ -1067,29 +1113,29 @@ async function runTests(mods) {
     /* A FRIEND'S END SAYS WHAT ENDED IT (friends' panel 2026-11-01: a leader's stamina read "left the hunt"), the server's end_by_why */
     const sentHome = (why) => { const e = env(T0 + H2, true), r = e.read; return Object.assign(e, { read: (k) => (k === 'hunt' ? { ...r(k), session: { end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: why } } : r(k)) }); };
     const tired = AR.awayRecapOf(sentHome('stamina'));
-    ok(tired && /Your party came home\. Bramwell ran out of stamina/.test(tired.text), 'a friend\'s stamina on the return line: ' + JSON.stringify(tired && tired.text));
+    ok(tired && /Your party returned to town\. Bramwell ran out of stamina/.test(tired.text), 'a friend\'s stamina on the return line: ' + JSON.stringify(tired && tired.text));
     const walked = AR.awayRecapOf(sentHome(null));
-    ok(walked && /Your party came home. Bramwell left the hunt/.test(walked.text), 'a friend who left on the return line: ' + JSON.stringify(walked && walked.text));
+    ok(walked && /Your party returned to town. Bramwell left the hunt/.test(walked.text), 'a friend who left on the return line: ' + JSON.stringify(walked && walked.text));
     /* A RUN KILLS NOBODY (QA pass 11): a climb's own end, and the fall of a friend in one, in the run's words on the return line; a hunt's keep Died */
     const runEnd = (hunt, reason, by) => { const e = env(T0 + H2, true), r = e.read; return AR.awayRecapOf(Object.assign(e, { read: (k) => (k === 'hunt' ? { ...r(k), hunt_id: hunt, session: { end_reason: reason, end_by: by } } : r(k)) })).text; };
     const falls = [['the_burning_tower', 'died', undefined, / · Knocked out, no XP lost/], ['unmarked_bone_wing', 'died', undefined, / · Carried up, no XP lost/], ['meadowbrook_thicket', 'died', undefined, / · Died/],
-      ['the_burning_tower', 'party_member_died', 'Beryl', / · Your party came home\. Beryl was knocked out and lost no XP/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Your party came home. Beryl died/]];
+      ['the_burning_tower', 'party_member_died', 'Beryl', / · Your party returned to town\. Beryl was knocked out and lost no XP/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Your party returned to town. Beryl died/]];
     for (const [hunt, reason, by, want] of falls) ok(want.test(runEnd(hunt, reason, by)), hunt + ' ' + reason + ' on the return line: ' + runEnd(hunt, reason, by));
     /* THE RETURN SAYS WHAT NEXT (panel 2026-11-01): the stamina left, how long ago a hunt ended, the stamina rested since; never "1:1" */
     const withStamina = (cs, ms, at) => { const r = cs.read; return Object.assign(cs, { read: (k) => (k === 'stamina' ? { ms, max_ms: 43200000 } : k === 'hunt' && at ? { ...r(k), session: { ...r(k).session, ended_at: at } } : r(k)) }); };
     const going = AR.awayRecapOf(withStamina(env(T0 + H2), 3 * 3600000 + 25 * 60000));
-    ok(going && /Still hunting, 3 h 25 min of stamina left$/.test(going.text), 'a hunt still running says the stamina left: ' + JSON.stringify(going && going.text));
+    ok(going && /Still hunting, 3h 25m of stamina left$/.test(going.text), 'a hunt still running says the stamina left: ' + JSON.stringify(going && going.text));
     const idle = AR.awayRecapOf(withStamina(env(T0 + 8 * 3600000, true), 5 * 3600000 + 46 * 60000, new Date(T0 + 8 * 3600000 - (5 * 3600000 + 46 * 60000)).toISOString()));
-    ok(idle && /Hunt ended 5 h 46 min ago · Out of stamina · Stamina now: 5 h 46 min$/.test(idle.text) && !/1:1/.test(idle.text), 'a hunt that ran out while the player was away says when, and what now: ' + JSON.stringify(idle && idle.text));
+    ok(idle && /Hunt ended 5h 46m ago · Out of stamina · Stamina now: 5h 46m$/.test(idle.text) && !/1:1/.test(idle.text), 'a hunt that ran out while the player was away says when, and what now: ' + JSON.stringify(idle && idle.text));
     /* A WEEK AWAY READS IN DAYS, ONE SENTENCE A FACT (QA audit 2026-11-18 N6: "Away 176 h 2 min: Wren hunted ...: Level 5 to 10 ... The hunt has ended 164 h 15 min ago") */
     const W = 7 * 24 * 3600000 + 8 * 3600000 + 2 * 60000;
     const week = AR.awayRecapOf(withStamina(env(T0 + W, true), 12 * 3600000, new Date(T0 + W - (6 * 24 * 3600000 + 20 * 3600000 + 15 * 60000)).toISOString()));
     ok(week && /^Away 7 days · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(week.text) && /Hunt ended 6 days ago · /.test(week.text)
       && !/ h \d+ min ago|\d{3,} h /.test(week.text) && !/[a-z]: [A-Z]|\w: Level/.test(week.text), 'a week away: ' + JSON.stringify(week && week.text));
-    eq(AH.spanWords(48 * 3600000), '48 h 0 min', 'two days to the minute still reads in hours');
+    eq(AH.spanWords(48 * 3600000), '48h', 'two days to the minute still reads in hours');
     eq(AH.spanWords(48 * 3600000 + 60000), '2 days', 'past two days, whole days');
     /* QA pass 9 shot 48: a short hunt's summary read "Kills 5 in 0 min": under a minute says seconds */
-    eq([AH.spanWords(50000), AH.spanWords(59999), AH.spanWords(60000)].join(' | '), '50 s | 59 s | 1 min', 'a span under a minute reads in seconds, never 0 min');
+    eq([AH.spanWords(50000), AH.spanWords(59999), AH.spanWords(60000)].join(' | '), '50s | 59s | 1m', 'a span under a minute reads in seconds, never 0 min');
     /* N7 (QA audit 2026-11-18, assumed): a week card counting the 8 h the player had already seen. Ruled out: a return to a hunt still running
        renews the stamp on the first stampAway after the card is read (alerts.js holds it AWAY_READ_MS, 8 s), not ten minutes later, so a tab
        killed a minute after the return leaves the return's stamp, and the next line counts from there (played on the local world: 168 h, Level 8 to 9). */
@@ -1164,12 +1210,12 @@ async function runTests(mods) {
        its own says the night after it (audit 2026-11-29 R-01): the hero waited in town, when and why the hunt ended, nothing earned. */
     const overBefore = endedAt(T0 + H2, T0 - 5 * MIN);
     const night = AR.awayRecapOf(overBefore);
-    ok(night && night.text === 'Away 2 h 0 min · Brannoc waited in town · Hunt ended 2 h 5 min ago · Out of stamina' && night.facts.idle === true
+    ok(night && night.text === 'Away 2h · Brannoc waited in town · Hunt ended 2h 5m ago · Out of stamina' && night.facts.idle === true
       && !night.facts.xp && !night.facts.gold && !night.facts.kills && !night.facts.lvTo,
       'a hunt that ended on its own before the stamp: the night after it, no figure: ' + JSON.stringify(night));
     /* THE CARD NEVER OUTLIVES ITS WORDS (friends' panel): what the hunt does now is the record's; a hunt that ends with the card up takes the card. */
     const up = AR.awayRecapOf(withStamina(env(T0 + H2), 3 * 3600000));
-    ok(AR.awayLineNow(withStamina(env(T0 + H2), 2 * 3600000), up) === up.said + ' · Still hunting, 2 h 0 min of stamina left', 'the stamina is the record\'s now');
+    ok(AR.awayLineNow(withStamina(env(T0 + H2), 2 * 3600000), up) === up.said + ' · Still hunting, 2h of stamina left', 'the stamina is the record\'s now');
     ok(AR.awayLineNow(env(T0 + H2, true), up) === null && AR.awayLineNow(env(T0 + H2, false, 's-2'), up) === null, 'the hunt over, or another one open: the card goes');
     /* AN END THAT IS PART OF THE RETURN KEEPS THE CARD (audit 2026-11-15 F9: stamina ran out as the player came back, the settle ended the hunt seconds after the card came up, and "Level 17 to 24" went with it):
        dated by the server within two minutes of the card, the card stays, says the hunt ended and keeps what happened; dated later, the player watched it end and the card goes. */
@@ -1195,7 +1241,7 @@ async function runTests(mods) {
         hunt: { session_id: 's-1', hunt_id: 'meadowbrook_thicket', ended: false, session: {}, hero: {}, pose: { units: [] } },
         hunt_analyzer: { hero: { kills: 644, coins: 1956, waste: 400 } }, watched })[k] });
     const line = AR.awayRecapOf(back(T0 + H2, mark));
-    ok(line && /^Away 1 h 51 min · Brannoc hunted Meadowbrook Thicket · Level 7 to 12, /.test(line.text)
+    ok(line && /^Away 1h 51m · Brannoc hunted Meadowbrook Thicket · Level 7 to 12, /.test(line.text)
       && line.facts.xp === XP_NOW - XP_SEEN && line.facts.gold === (1956 - 1500) - (400 - 300) && line.facts.kills === 244 && line.at === T0 + 9 * MIN,
       'the absence and its numbers count from the server\'s mark, not the renewal: ' + JSON.stringify(line && { text: line.text, facts: line.facts, at: line.at }));
     ok(line && line.facts.xp < XP_NOW - renewal.xp && line.id === 'away:s-1:' + (T0 + 9 * MIN), 'the nine watched minutes are not counted as away: ' + JSON.stringify(line && line.id));
@@ -1235,7 +1281,7 @@ async function runTests(mods) {
     eq(AR.FIRST_AWAY_MIN_MS, 3 * MIN, 'the first return speaks from three minutes');
     ok(AR.awayRecapOf(hero(T0 + 3 * MIN - 1000)) === null, 'under three minutes away is a look, not an absence');
     const first = AR.awayRecapOf(hero(T0 + 3 * MIN));
-    ok(first && /^Away 3 min · Odalys hunted Mill Cellar · Level 3 to 4, /.test(first.text) && /40 kills/.test(first.text) && /\+30 gold/.test(first.text),
+    ok(first && /^Away 3m · Odalys hunted Mill Cellar · Level 3 to 4, /.test(first.text) && /40 kills/.test(first.text) && /\+30 gold/.test(first.text),
       'a new hero back after three minutes is told, from the server\'s numbers: ' + JSON.stringify(first && first.text));
     ok(first && first.minutes === 3 && first.levels === 1 && first.at === T0, 'the line carries its minutes, its Levels and its stamp: ' + JSON.stringify(first));
     /* the hero left at Level 4 and is back at 5: new by the STAMP's Level, not the Level it returns at */
@@ -1274,7 +1320,7 @@ async function runTests(mods) {
     const stamp = { s: 'town:job:' + ID, at: T0, h: 'fish_b0' };
     /* a hero who has never hunted: no hunt section at all */
     const back = AR.awayRecapOf(hero(T0 + H2, true, stamp));
-    ok(back && /^Away 2 h 0 min · Tess at work: Catch Shrimp · /.test(back.text), 'the job line: ' + JSON.stringify(back && back.text));
+    ok(back && /^Away 2h · Tess at work: Catch Shrimp · /.test(back.text), 'the job line: ' + JSON.stringify(back && back.text));
     ok(back && back.action === 'work' && back.button === 'Stop or change it' && back.session === null && back.id === 'away:town:job:' + ID + ':' + T0, 'it opens the Work window and is shown once: ' + JSON.stringify(back));
     /* past its end and not collected yet: the line waits for the server's read */
     const due = hero(T0 + H4 + 5 * MIN, true, stamp);
@@ -1384,18 +1430,17 @@ async function runTests(mods) {
     const hero = (e, stamp) => ({ slot: 0, env: e, record: { residue: stamp ? { awaySeen: { s: 's-y', at: T0, xp: XP.charXpForLevel(30), lv: 30 } } : {} },
       read: (k) => e[k], serverNow: () => T0 + H2, flushResidue: () => Promise.resolve(),
       setResidue(f, v) { this.record = { residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; }, subscribe: () => () => {} });
-    /* the away line: what it did, and why it ended, in training's words */
-    /* 'hours' names no limit since training has none (owner 2026-12-21, src/data/training.js maxHours null): it ends plainly */
-    for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended$/], ['left', /Training stopped$/]]) {
+    /* the away line: what it did, and why it ended, in training's words ('hours': the Duration the player picked) */
+    for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended \(Duration reached\)$/], ['left', /Training stopped$/]]) {
       const line = AR.awayRecapOf(hero(env('training_yard_ranged', true, reason), true));
-      ok(line && /^Away 2 h 0 min · Wren trained Ranged at the Training Yard · /.test(line.text) && want.test(line.text) && !HUNTISH.test(line.text),
+      ok(line && /^Away 2h · Wren trained Ranged at the Training Yard · /.test(line.text) && want.test(line.text) && !HUNTISH.test(line.text),
         'a yard session ended ' + reason + ': ' + JSON.stringify(line && line.text));
     }
     const still = AR.awayRecapOf(hero(env('training_house_magic', false), true));
     ok(still && /Wren trained Magic on the home dummy · Still training$/.test(still.text) && !HUNTISH.test(still.text), 'a session still running: ' + JSON.stringify(still && still.text));
     /* the alert of a hero not on screen: the label, and Training's own door (never the hunt's restart) */
     const centreOf = (e) => AL.createAlertCenter({ viewed: 1, character: () => hero(e, false), characters: () => [hero(e, false)], subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
-    for (const [reason, want] of [['gold_out', 'Wren: Training ended (no gold for the next hour)'], ['no_fight', 'Wren: Training ended'], ['hours', 'Wren: Training ended']]) {
+    for (const [reason, want] of [['gold_out', 'Wren: Training ended (no gold for the next hour)'], ['no_fight', 'Wren: Training ended'], ['hours', 'Wren: Training ended (Duration reached)']]) {
       const c = centreOf(env('training_yard_ranged', true, reason));
       const lines = c.list();
       ok(lines.length === 1 && lines[0].kind === 'trained' && lines[0].text === want && lines[0].action === 'training', 'a yard session ended ' + reason + ' alerts ' + JSON.stringify(lines));
@@ -1433,11 +1478,11 @@ async function runTests(mods) {
   const STAMINA_NEXT = 'While your stamina refills, you can work a job.';
   t('R3c the browser closed: the away card says the hero waited in town, and the one thing that would have filled it', () => {
     const night = AR.awayRecapOf(wrenna(NOW, idleSince(END + 8000)));
-    ok(night && night.text.includes('Hunt ended · Out of stamina · Waited in town for 5 h 46 min. '
-      + STAMINA_NEXT.replace(/\.$/, '') + ' · Stamina now: 5 h 46 min')
+    ok(night && night.text.includes('Hunt ended · Out of stamina · Waited in town for 5h 46m. '
+      + STAMINA_NEXT.replace(/\.$/, '') + ' · Stamina now: 5h 46m')
       && !/ ago\./.test(night.text), 'the second night: ' + JSON.stringify(night && night.text));
     /* the line follows the record while the card is up: the wait grows, and it is the server's clock that says so */
-    ok(AR.awayLineNow(wrenna(NOW + 10 * MIN, idleSince(END + 8000)), night).includes('Waited in town for 5 h 56 min.'), 'the wait is the record\'s now');
+    ok(AR.awayLineNow(wrenna(NOW + 10 * MIN, idleSince(END + 8000)), night).includes('Waited in town for 5h 56m.'), 'the wait is the record\'s now');
     /* the server put the hero back on its gathering job at the walk home's end (active_since = ended_at + travel): it says so, no wait, no advice */
     const went = AR.awayRecapOf(wrenna(NOW, mining(END)));
     ok(went && went.text.includes('Out of stamina · Back to training') && !/Waited|Start mining/.test(went.text),
@@ -1461,13 +1506,13 @@ async function runTests(mods) {
     ok(!/Waited in town|Back to /.test((AR.awayRecapOf(wrenna(NOW, idleSince(END + 2 * H))) || {}).text || ''), 'idle since long after the end: something happened between');
     ok(!/Waited in town|Back to /.test((AR.awayRecapOf(wrenna(NOW, mining(END + 2 * H))) || {}).text || ''), 'a job started later was not a resume');
     const unsaid = (AR.awayRecapOf(wrenna(NOW, { gold: 5 })) || {}).text || '';
-    ok(/Hunt ended 5 h 46 min ago · /.test(unsaid) && !/Waited in town|Back to /.test(unsaid), 'no pointer from the server: the old line, nothing guessed: ' + unsaid);
+    ok(/Hunt ended 5h 46m ago · /.test(unsaid) && !/Waited in town|Back to /.test(unsaid), 'no pointer from the server: the old line, nothing guessed: ' + unsaid);
   });
   t('R3d the hunt viewed: the summary card says what came after, from the server\'s pointer', () => {
     const atEnd = AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000)), 's-1');
     eq(atEnd, STAMINA_NEXT, 'watched as it ends: the one next thing, no wait yet');
     const leftOpen = AH.endCardAfter(wrenna(END + 2 * H, idleSince(END + 8000)), 's-1');
-    eq(leftOpen, 'Waited in town for 2 h 0 min. ' + STAMINA_NEXT, 'a page left open on the card');
+    eq(leftOpen, 'Waited in town for 2h. ' + STAMINA_NEXT, 'a page left open on the card');
     eq(AH.endCardAfter(wrenna(END + MIN, mining(END)), 's-1'), 'Back to training', 'a resumed job');
     eq(AH.endCardAfter(wrenna(END + MIN, fueling(END)), 's-1'), '', 'a retired fuel run\'s pointer says nothing');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END), 'stamina', { session: 's-2' }), 's-1'), '', 'an older summary says nothing of today');
@@ -1527,20 +1572,20 @@ async function runTests(mods) {
   t('R3e the next line fits the end: a boss room says none, a purse run dry with food off the bar says to put it on', () => {
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'boss_felled', { hunt: 'krells_hold_hall' }), 's-1'), '', 'Krell\'s Hall won, watched as it ends');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'boss_felled', { hunt: 'millrace_sewer_called' }), 's-1'), '', 'a called room won');
-    eq(AH.endCardAfter(wrenna(END + 2 * H, idleSince(END + 8000), 'died', { hunt: 'krells_hold_hall' }), 's-1'), 'Waited in town for 2 h 0 min.', 'a hall lost, the page left open: the wait, no advice');
+    eq(AH.endCardAfter(wrenna(END + 2 * H, idleSince(END + 8000), 'died', { hunt: 'krells_hold_hall' }), 's-1'), 'Waited in town for 2h.', 'a hall lost, the page left open: the wait, no advice');
     /* A CLIMB (QA gate 2026-11-17: "Start a gathering job" topped the Tower's card after a fall and a party member leaving): its own label
        rows say how it ended, so no hunt advice under any end */
     eq(['died', 'party_member_left', 'gold_out', 'stamina'].map((r) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), r, { hunt: 'the_burning_tower' }), 's-1')),
       ['', '', '', ''], 'a climb\'s end gives no hunt advice');
     const bar = { preset: 1, supply_source: 'mine', on_empty: 'switch', slots: [{ action: { type: 'consume', id: 'cooked_shrimp' } }] };
     const goldOut = (inventory) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'gold_out', { settings: bar, inventory }), 's-1');
-    eq(goldOut({ cooked_trout: 12, copper_ore: 3 }), 'Put Cooked Trout on your action bar, so you use it before buying more.', 'food in the bag, off the bar (the label, lane/d-labels-sweep)');
+    eq(goldOut({ cooked_trout: 12, copper_ore: 3 }), 'Put Cooked Trout on your Action Bar, so you use it before buying more.', 'food in the bag, off the bar (the label, lane/d-labels-sweep)');
     eq(goldOut({ cooked_shrimp: 4, copper_ore: 3 }), 'Lower Gold to keep in Hunt prep, or pack your own supplies.', 'only what the bar names: the old line');
     eq(goldOut({}), 'Lower Gold to keep in Hunt prep, or pack your own supplies.', 'nothing in the bag: the old line');
     const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), 'gold_out', { settings: bar, inventory: { cooked_trout: 12 } })) || {}).text || '';
-    ok(away.includes('Waited in town for 5 h 46 min. Put Cooked Trout on your action bar, so you use it before buying more'), 'the away card says it too: ' + away);
+    ok(away.includes('Waited in town for 5h 46m. Put Cooked Trout on your Action Bar, so you use it before buying more'), 'the away card says it too: ' + away);
     const hall = (AR.awayRecapOf(wrenna(NOW, idleSince(END), 'boss_felled', { hunt: 'krells_hold_hall' })) || {}).text || '';
-    ok(hall.includes('Waited in town for 5 h 46 min · Stamina now: 5 h 46 min') && !/Start mining|  /.test(hall), 'the away card after a hall: ' + JSON.stringify(hall));
+    ok(hall.includes('Waited in town for 5h 46m · Stamina now: 5h 46m') && !/Start mining|  /.test(hall), 'the away card after a hall: ' + JSON.stringify(hall));
   });
   /* R3f WHEN THE HUNT ENDS (Tyler 2026-11-15, the itinerary; src/shell/hunt-after.js): the hunt page's one control, the running
      hunt's plan and what came of an ended hunt's choice, each from the server's sections alone. */
@@ -1553,10 +1598,10 @@ async function runTests(mods) {
     const ROCK = { kind: 'artisan', id: 'fuel_bones' };
     const a = HA.afterChoices(hero({ choice: 'job', skill: null, job: ROCK }));
     eq(JSON.stringify(a.options.map((o) => o.value)), '["wait","train:melee","train:ranged"]', 'the choices, in the data\'s order, with no retired fuel run');
-    ok(a.picked === 'wait' && /no job to go back to/.test(a.note), 'the server\'s job choice over a retired fuel run reads as waiting: ' + JSON.stringify(a));
+    ok(a.picked === 'wait' && /^No job to resume$/.test(a.note), 'the server\'s job choice over a retired fuel run reads as waiting: ' + JSON.stringify(a));
     /* no job to go back to: the job is not offered, and the default reads as what will happen */
     const c = HA.afterChoices(hero({ choice: 'job', skill: null, job: null }));
-    ok(!c.options.some((o) => o.value === 'job') && c.picked === 'wait' && /no job to go back to/.test(c.note), 'no job: ' + JSON.stringify(c));
+    ok(!c.options.some((o) => o.value === 'job') && c.picked === 'wait' && /^No job to resume$/.test(c.note), 'no job: ' + JSON.stringify(c));
     /* training: the yard's fee and its longest stay, the server's; under its Level, why the hero would wait */
     const d = HA.afterChoices(hero({ choice: 'train', skill: 'melee', job: ROCK }));
     eq(d.picked, 'train:melee', 'a training choice is picked with its skill');
@@ -1598,11 +1643,19 @@ async function runTests(mods) {
     eq(run('job', null, WORK), 'When stamina runs out, your hero repeats the last job: Mine Copper Ore.', 'then: the last town job');
     eq(run('train', 'melee', ROCK), 'After this, your hero trains Melee at the yard.', 'then: the yard');
     eq(HA.thenWords(hero({ choice: 'job', skill: null, job: ROCK })), '', 'no hunt running: no plan line');
+    /* the Analyzer's After Hunt row (iron play-test P1-4): the value is the Hunts window's own option words, never a sentence */
+    const val = (choice, skill, job) => HA.thenValue(hero({ choice: 'wait', skill: null, job, now: { session: 's-9', choice, skill } }));
+    eq(val('job', null, null), 'Wait in town', 'then row: no job is waiting');
+    eq(val('train', 'melee', ROCK), 'Train Melee at the yard', 'then row: the yard');
+    eq(HA.thenValue(hero({ choice: 'job', skill: null, job: ROCK })), '', 'then row: no hunt running, no row');
     /* a training session never reads as a hunt (lane/a-training-leftovers: the yard's analyzer read "After this hunt ..."): the plan is a label
        that names no session (lane/c-training-gear-arm), the same for the yard, the house dummy and a hunt */
     const on = (huntId) => HA.thenWords({ read: (k) => ({ hunt_after: { choice: 'wait', skill: null, job: null, now: { session: 's-9', choice: 'wait', skill: null } },
       training: TR, hunt: { session_id: 's-9', hunt_id: huntId } })[k] });
     eq(on('mill_cellar'), 'After this, your hero waits in town.', 'then: a hunt\'s own plan');
+    /* ...and it spends no stamina, which is what starts the last town job again (played on v0.3.40, 2026-12-23) */
+    eq(HA.thenWords({ read: (k) => ({ hunt_after: { choice: 'job', skill: null, job: WORK, now: { session: 's-9', choice: 'job', skill: null } },
+      training: TR, hunt: { session_id: 's-9', hunt_id: 'training_yard_melee' } })[k] }), 'After this, your hero waits in town.', 'then: training repeats no town job');
     ok(![on('training_yard_melee'), on('training_house_defense')].some((w) => !w || /hunt/i.test(w)), 'then: never "hunt" for a training session: ' + JSON.stringify([on('training_yard_melee'), on('training_house_defense')]));
     /* what came of the ended hunt's choice */
     const came = (done, id = 's-1') => HA.afterDoneWords(hero({ choice: 'job', skill: null, job: null, last: { session: 's-1', choice: 'train', skill: 'melee', done } }), id, 'Wrenna');
@@ -1679,7 +1732,7 @@ async function runTests(mods) {
       const centre = centreOf(cs);
       const line = awayLine(centre);
       ok(line, 'the return raised no card: ' + JSON.stringify(centre.list().map((a) => a.kind)));
-      ok(/^Away 13 h 0 min · Ashwick hunted Mosslight Glade · Level 57 to 58, \+[\d,]+ Level XP · /.test(line.text), 'the hunt the yard took over is told: ' + line.text);
+      ok(/^Away 13h · Ashwick hunted Mosslight Glade · Level 57 to 58, \+[\d,]+ Level XP · /.test(line.text), 'the hunt the yard took over is told: ' + line.text);
       ok(line.text.includes('Ashwick was killed by Warband Captain in Mosslight Glade · You lost 441,672 Level XP · 3 Blessings saved 1,325,016 Level XP and are now used up'),
         'the death is told, in the server\'s numbers: ' + line.text);
       ok(/Ashwick is training Melee at the yard · Melee 40 to 42, \+[\d,]+ Melee XP · Still training$/.test(line.text), 'then the yard, its levels and where it stands: ' + line.text);
@@ -1695,7 +1748,7 @@ async function runTests(mods) {
       /* the yard ended too: the server's link has moved on to it, and its start past the stamp still says it took over */
       const over = heroOf(yard({ ended: true, from: T0 + 12 * H }), STAMP, T0 + 30 * H);
       const overC = centreOf(over), later = awayLine(overC);
-      ok(later && /Ashwick hunted Mosslight Glade/.test(later.text) && /Training ended \(6 h 0 min ago\)$/.test(later.text), 'a yard over since: ' + JSON.stringify(later && later.text));
+      ok(later && /Ashwick hunted Mosslight Glade/.test(later.text) && / · Training ended \(Duration reached\) \(6h ago\)$/.test(later.text), 'a yard over since: ' + JSON.stringify(later && later.text));
       overC.destroy();
       /* never another session: a yard started before the stamp, with no link to it, is no part of the absence */
       const before = heroOf(Object.assign(yard({ ended: true, from: T0 - H }), {}), STAMP, T0 + 30 * H);
@@ -1718,7 +1771,7 @@ async function runTests(mods) {
         hunt: { session_id: S2, hunt_id: 'training_yard_melee', ended: false, session: {}, hero: {}, pose: { units: [] } } };
       const cs = heroOf(env, { s: S2, at: T0, xp: XP57, lv: 57, h: 'training_yard_melee', k: 'melee', sx: MX40, sl: 40 }, T0 + 10 * H);
       const line = AR.awayRecapOf(cs);
-      ok(line && /^Away 10 h 0 min · Ashwick trained Melee at the Training Yard · Melee 40 to 42, \+[\d,]+ Melee XP · Still training$/.test(line.text), 'the yard\'s line: ' + JSON.stringify(line && line.text));
+      ok(line && /^Away 10h · Ashwick trained Melee at the Training Yard · Melee 40 to 42, \+[\d,]+ Melee XP · Still training$/.test(line.text), 'the yard\'s line: ' + JSON.stringify(line && line.text));
       const block = AW.awayBlockOf(cs, line);
       eq([block.result.level, block.result.figs.map((f) => f.label)], [{ name: 'Melee', from: 40, to: 42 }, ['Melee XP']], 'the card: Melee 40 to 42, and its XP');
       eq([block.go, block.label], ['train', 'Open Training'], 'its door is Training, never "See the hunt"');
@@ -1999,6 +2052,30 @@ async function runTests(mods) {
       } finally { globalThis.setTimeout = real; }
     });
 
+    t('R32 an Equip in a hunt that the hunt\'s end came before is said once, and one that landed never (review 2026-12-23 H88)', () => {
+      const ID = '11111111-1111-4111-8111-111111111111', going = (slot, item, piece = null) => ({ equip_slot: slot, item, piece, lands_at_ms: T0 + 30000 });
+      const env = (hunt, pending, equipment, worn = null) => ({ name: 'Dinah', hunt: hunt && { session_id: hunt, hunt_id: 'meadowbrook_thicket', ended: false, session: {}, hero: {}, pose: { units: [] } },
+        hunt_equip: pending ? { pending } : null, equipment, pieces: { pieces: [{ id: ID, base: 'bronze_platelegs', rarity: 'rare', il: 5, traits: [], worn: worn && { slot: 0, equip_slot: worn } }], sell_left: 1, give_left: 1 } });
+      const run = (...envs) => {
+        const cs = heroOf(envs[0], null, T0), centre = centreOf(cs, 1);
+        for (const e of envs.slice(1)) { cs.env = e; for (const fn of cs.subs) fn(cs, 'changed'); }
+        const lines = centre.list().filter((a) => a.kind === 'notworn').map((a) => a.text);
+        centre.destroy();
+        return lines.join(' | ');
+      };
+      const LEGS = [going('legs', 'bronze_platelegs', ID)], BOOTS = going('boots', 'bronze_boots');
+      const cases = [
+        ['left before it went on', run(env('s-1', LEGS, {}), env(null, null, {}), env(null, null, {})), 'Not equipped on Dinah: Bronze Platelegs. The hunt ended first.'],
+        ['two of them, into another hunt', run(env('s-1', LEGS.concat(BOOTS), {}), env('s-2', null, {})), 'Not equipped on Dinah: Bronze Platelegs, Bronze Boots. The hunt ended first.'],
+        ['over a plain one of the same base', run(env('s-1', LEGS, { legs: 'bronze_platelegs' }), env(null, null, { legs: 'bronze_platelegs' })), 'Not equipped on Dinah: Bronze Platelegs. The hunt ended first.'],
+        ['still in the hunt', run(env('s-1', LEGS, {}), env('s-1', LEGS, {})), ''],
+        ['landed, then left', run(env('s-1', LEGS, {}), env('s-1', null, { legs: 'bronze_platelegs' }, 'legs'), env(null, null, {})), ''],
+        ['landed in the end\'s own read', run(env('s-1', LEGS, {}), env(null, null, { legs: 'bronze_platelegs' }, 'legs')), ''],
+        ['nothing on its way', run(env('s-1', null, {}), env(null, null, {})), ''],
+      ];
+      for (const [what, got, want] of cases) ok(got === want, what + ': ' + JSON.stringify(got));
+    });
+
     /* ── R3k-R3m: the post-patch audit's return findings (2026-11-18, v0.2.139: B3 B4 B5) ── */
     const tick = () => new Promise((r) => setTimeout(r, 0));
     const centreWith = (cs, server, viewed = 0) => AL.createAlertCenter({ viewed, character: () => cs, characters: () => [cs], subscribe: () => () => {}, server },
@@ -2189,7 +2266,7 @@ async function runTests(mods) {
         const back = heroOf(env(), bye.record.residue.awaySeen, END + 30 * MIN + 10 * H);
         const centre = centreOf(back);
         const line = awayLine(centre);
-        ok(line && line.facts.idle === true && /^Away 10 h 0 min · Wrenna waited in town · Hunt ended 10 h 30 min ago · Ground outgrown/.test(line.text)
+        ok(line && line.facts.idle === true && /^Away 10h · Wrenna waited in town · Hunt ended 10h 30m ago · Ground outgrown/.test(line.text)
           && !/Level \d+ to|Level XP|gold|kills/.test(line.text), 'the hunt viewed: the night after it is told, with no figure: ' + JSON.stringify(line && line.text));
         const b = line ? AW.awayBlockOf(back, line) : {};
         eq([b.place, b.result && b.result.level, b.result && b.result.figs.length, b.best, b.cause, b.flame, b.why, b.go, b.label],
@@ -2198,7 +2275,7 @@ async function runTests(mods) {
         const seen = heroOf(env(), bye.record.residue.awaySeen, END + 30 * MIN + 10 * H);
         seen.env.state = { active_kind: 'idle', active_since: iso(END + MIN) };
         const wait = AW.awayBlockOf(seen, AR.awayRecapOf(seen));
-        ok(/^It ended 10 h 30 min ago\. Recruit your party, /.test(wait.when) && !/Waited in town/.test(wait.when), 'an idle card counts its wait from one moment: ' + wait.when);
+        ok(/^It ended 10h 30m ago\. Recruit your party, /.test(wait.when) && !/Waited in town/.test(wait.when), 'an idle card counts its wait from one moment: ' + wait.when);
         /* read (closed): the stamp goes idle, and the next return, however long, says nothing of this hunt again */
         centre.dismiss(line.key);
         for (const fn of back.subs) fn(back, 'changed');
@@ -2215,7 +2292,7 @@ async function runTests(mods) {
       /* THE BROWSER CLOSED: the stamp was the running hunt's when the game closed, and the Cellar ended in the night: the hunt's own line */
       const closed = heroOf(env(), running, END + 8 * H);
       const hunted = AR.awayRecapOf(closed);
-      ok(hunted && !hunted.facts.idle && /^Away 8 h 1 min · Wrenna hunted Mill Cellar · Level 4 to 5, /.test(hunted.text) && /Ground outgrown/.test(hunted.text),
+      ok(hunted && !hunted.facts.idle && /^Away 8h 1m · Wrenna hunted Mill Cellar · Level 4 to 5, /.test(hunted.text) && /Ground outgrown/.test(hunted.text),
         'the browser closed: the hunt line, its Levels and why it ended: ' + JSON.stringify(hunted && hunted.text));
       const cb = hunted ? AW.awayBlockOf(closed, hunted) : {};
       eq([cb.result && cb.result.level && cb.result.level.to, cb.flame, cb.go, cb.label], [5, 'The Great Hearth burned 12 Remains for +5% Luck.', 'ground', 'Go to The Sewer'],
@@ -2262,7 +2339,7 @@ async function runTests(mods) {
     t('R10 the analyzer says which figure its coins row is, on the hero\'s tab and the party\'s (post-patch audit, analyzer)', () => {
       const html = AN.renderAnalyzer({});
       ok(/<dt>Coins<\/dt><dd data-stat="gold">/.test(html) && !/<dt>Gold<\/dt><dd data-stat="gold">/.test(html), 'the coins row is labelled Coins');
-      ok(/<dt>Coins and loot value per hour<\/dt><dd data-stat="perHour\.goldAndLoot">/.test(html), 'and its rate says it is coins and loot');
+      ok(/<dt>Gold and Loot\/h<\/dt><dd data-stat="perHour\.goldAndLoot">/.test(html), 'and its rate says it is gold and loot');
     });
 
     t('R11 an own supply says how long it lasts at the hunt\'s rate, once the server rates it (critic 2026-12-13 C1-F28)', () => {
@@ -2270,7 +2347,7 @@ async function runTests(mods) {
         { item: 'small_potion', source: 'own', count: 0 }] };
       const bag = [{ id: 'cooked_shrimp', qty: 83 }, { id: 'raw_meat', qty: 5 }, { id: 'small_potion', qty: 4 }];
       const got = AN.ownSuppliesLast(hero, bag, 60 * MIN);
-      eq([...got.entries()], [['cooked_shrimp', 83 * MIN]], '60 eaten in 1 h, 83 left: 1 h 23 m; a store line and an unused one say nothing');
+      eq([...got.entries()], [['cooked_shrimp', 83 * MIN]], '60 eaten in 1h, 83 left: 1h 23m; a store line and an unused one say nothing');
       eq(AN.ownSuppliesLast(Object.assign({}, hero, { rated: false }), bag, 60 * MIN).size, 0, 'before the server rates the hunt: no forecast');
       eq(AN.ownSuppliesLast(hero, [], 60 * MIN).size, 0, 'none left in the bag: no line');
     });
@@ -2337,8 +2414,8 @@ const MUTANTS = [
   { test: 'W43', file: WM_FILE, from: 'width: Math.min(width(id), Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE))', to: 'width: width(id)' },
   { test: 'W44', file: 'src/styles/hunt.css', from: '@media (max-width: 900px) { .hb-read-r { display: none; } }', to: '' },
   { test: 'R6', file: 'src/session/residue.js', from: "  scene: sanitizeScene,", to: '' },
-  { test: 'W15c', file: WM_FILE, from: 'Math.min(r.width, wd.width * (r.share || 1))', to: 'r.width' },
-  { test: 'W15c', file: WM_FILE, from: 'Number.isFinite(s.w) ? s.w : Math.min(', to: 'Math.min(' },
+  { test: 'W15c', file: 'src/shell/window-box.js', from: 'Math.min(row.width, wd.width * (row.share || 1))', to: 'row.width' },
+  { test: 'W15c', file: 'src/shell/window-box.js', from: 'Number.isFinite(s.w) ? s.w : box ? box[0] : Math.min(', to: 'box ? box[0] : Math.min(' },
   { test: 'W15c', file: WM_FILE, from: ' && !leaving.has(x));', to: ');' },
   /* W15b: a window open from the start (lane/a-chat-opens) */
   { test: 'W15b', file: WM_FILE, from: '    if (isPhone()) return [];\n', to: '' },
@@ -2363,7 +2440,8 @@ const MUTANTS = [
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "job.kind !== 'trade_job') return null;", to: "job.kind) return null;" },
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  if (d.kind === 'trade_job') return workDoneWords(d, name);\n", to: '' },
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  const d = a && a.last && a.last.session === id ? a.last.done : null;\n", to: "  const d = a && a.last ? a.last.done : null;\n" },
-  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  if (!a || !a.now) return '';\n", to: "  if (!a) return '';\n" },
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "return a && a.now ? planWords(", to: "return a ? planWords(" },
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "h && trainingHuntOf(h.huntId) ? null : a.job;", to: "a.job;" },
   /* newcomer audit 2026-12-05: a Level gained in view is told again as gained away (the off-screen heroes' "Level 5 → 10") */
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'was.s === next.s && (was.lv === next.lv || !Number.isSafeInteger(was.lv)) && next.at', to: 'was.s === next.s && next.at' },
   /* newcomer audit 2026-12-05: the yard offered under its Level */
@@ -2383,13 +2461,18 @@ const MUTANTS = [
   { test: 'W17', file: WH_FILE, from: "  const key = row.key && !row.noShortcut && !touch ?", to: '  const key = row.key ?' },
   { test: 'W17', file: 'src/data/shell-windows.js', from: "help: 'windows.help_shop', ", to: '' },
   { test: 'W17', file: 'src/shell/window-rows.js', from: "    if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id)))", to: '    if (false)' },
-  { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * DOCK_MAX;', to: '    return world().width * DOCK_MAX;' },
-  { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * DOCK_MAX;', to: '    return occ.length ? world().width - DOCK_EDGE : world().width * DOCK_MAX;' },
+  { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);', to: '    return world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);' },
+  { test: 'W18', file: WM_FILE, from: '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);', to: '    return occ.length ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);' },
   { test: 'W18', file: WM_FILE, from: '    if (isOver(id)) { slot.set(id, DOCK_EDGE); return; }\n', to: '' },
+  /* W45: one rule for a second window under the switch (play-test 2026-12-21 P1-1) */
+  { test: 'W45', file: WM_FILE, from: '    return live().filter((x) => x !== id && isOver(x) && close(x));', to: '    return [];' },
+  { test: 'W45', file: WM_FILE, from: 'const gone = gave.concat(others.filter((x) => x !== partner));', to: 'const gone = others.filter((x) => x !== partner);' },
+  { test: 'W45', file: WM_FILE, from: "const isOver = (id) => (iron() ? sizeClass(id) === 'l' : rows.get(id).over === true);", to: "const isOver = (id) => rows.get(id).over === true || (iron() && sizeClass(id) === 'l');" },
+  { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'l',", to: "id: 'talents', size: 'm'," },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
-  { test: 'W31', file: WM_FILE, from: '    if (!stack() && !isPhone() && !isModal(id) && !starting && !rows.get(id).startsOpen) {', to: '    if (false) {' },
-  { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x)).pop();", to: "      const partner = null;" },
-  { test: 'W31', file: WM_FILE, from: "      const others = open.filter((x) => x !== id && !isModal(x) && !leaving.has(x) && !rows.get(x).startsOpen);", to: "      const others = open.filter((x) => x !== id && !leaving.has(x));" },
+  { test: 'W31', file: WM_FILE, from: '    if (!stack() && !isPhone() && turns(id) && !starting && !rows.get(id).startsOpen) {', to: '    if (false) {' },
+  { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x) || roomBeside(id, x)).pop();", to: "      const partner = null;" },
+  { test: 'W31', file: WM_FILE, from: "      const others = open.filter((x) => x !== id && turns(x) && !leaving.has(x) && !rows.get(x).startsOpen);", to: "      const others = open.filter((x) => x !== id && !leaving.has(x));" },
   { test: 'W31', file: 'src/data/shell-windows.js', from: ", beside: Object.freeze(['character']) }),", to: " }),"},
   { test: 'W31b', file: WM_FILE, from: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);', to: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);' },
   { test: 'W31b', file: WM_FILE, from: '      if (gone.length && !returning) tookPlace.set(id, gone);', to: '      if (gone.length && !returning) tookPlace.set(id, gone.slice(-1));' },
@@ -2410,17 +2493,17 @@ const MUTANTS = [
   { test: 'W1', file: WM_FILE, from: 'export const MAX_OPEN = 3;', to: 'export const MAX_OPEN = 4;' },
   { test: 'W2', file: WM_FILE, from: 'export const DOCK_MAX = 0.6;', to: 'export const DOCK_MAX = 0.9;' },
   { test: 'W3', file: WM_FILE, from: 'for (const r of rows.values()) if (r.escape) return openWindow(r.id);', to: '' },
-  { test: 'W4', file: WM_FILE, from: "if (open[open.length - 1] !== id) { open.splice(open.indexOf(id), 1); open.push(id); emit(); }", to: '' },
+  { test: 'W4', file: WM_FILE, from: "if (up.some((x, i) => open[at + i] !== x)) { for (const x of up) { open.splice(open.indexOf(x), 1); open.push(x); } emit(); }", to: '' },
   { test: 'W5', file: WM_FILE, from: 'if (isPhone() && !isModal(id)) for (const other of open.slice()) drop(other);', to: '' },
-  { test: 'W10b', file: WM_FILE, from: 'const isModal = (id) => rows.get(id).modal === true;', to: 'const isModal = () => false;' },
-  { test: 'W10b', file: WM_FILE, from: 'y: Math.round(Math.max(0, Math.min(w.height - tall, f.y)))', to: 'y: Math.round(f.y)' },
+  { test: 'W10b', file: WM_FILE, from: 'const isModal = (id) => rows.get(id).modal === true ||', to: 'const isModal = (id) => false ||' },
+  { test: 'W10b', file: WM_FILE, from: 'y: Math.round(Math.max(topEdge(boxed()), Math.min(w.height - tall, f.y)))', to: 'y: Math.round(f.y)' },
   { test: 'W13', file: WM_FILE, from: "else Object.assign(e, { docked: true, right: slot.has(id) ? slot.get(id) : DOCK_EDGE,", to: "else Object.assign(e, { docked: true, right: DOCK_EDGE + open.slice(i + 1).filter((d) => !floating.has(d)).reduce((s, d) => s + width(d) + DOCK_GAP, 0)," },
   { test: 'W15', file: WM_FILE, from: "      } else if (!was && isHome(id)) floating.set(id, { home: true });\n", to: '      }\n' },
   { test: 'W15', file: WM_FILE, from: "    if (keepBottom && f && !f.home) f.y = Math.max(0, f.y - (now.h - before.h));", to: '' },
   { test: 'W16', file: WM_FILE, from: '    if (find) findWanted.set(id, find); else findWanted.delete(id);', to: '' },
   { test: 'W16', file: WM_FILE, from: '    findWanted.delete(id);\n', to: '' },
   { test: 'W16', file: WM_FILE, from: '    const done = tab ? openTab(id, tab) : openWindow(id);', to: '    const done = openWindow(id);' },
-  { test: 'W15', file: WM_FILE, from: "      w: Math.round(Math.max(RESIZE_MIN.w, Math.min(Math.max(RESIZE_MIN.w, wd.width - 2 * DOCK_EDGE), w))),", to: '      w: Math.round(w),' },
+  { test: 'W15', file: 'src/shell/window-box.js', from: '    w: Math.round(Math.max(min.w, Math.min(Math.max(min.w, wd.width - 2 * DOCK_EDGE), w))),', to: '    w: Math.round(w),' },
   { test: 'H12', file: HUD_FILE, from: '  return cap >= DOCK_CAP_MIN_PX ? cap : null;', to: '  return null;' },
   { test: 'H12', file: HUD_FILE, from: "  return { bottom: Math.max(bottom, Math.round(boxHeight - top + gap)), max: Math.max(0, Math.round(top - 2 * gap)) };", to: '  return { bottom, max: null };' },
   { test: 'H12', file: HUD_FILE, from: '    if (left + pane.width > box.width - gap) break;\n    at = fit(left);', to: '    break;' },
@@ -2488,7 +2571,7 @@ const MUTANTS = [
   { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0); };', to: '(!h || h.ended); };' },
   { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'x.hunting && !home(p.id, x.seat)', to: 'x.hunting' },
   /* QA pass 11 (lane/qa12-away): the loss, the absence's own find, one span */
-  { test: 'R3', file: 'src/shell/away-recap.js', from: 'xp: lv.xp - was.xp,', to: 'xp: Math.max(0, lv.xp - was.xp),' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'lvTo: lv.level, xp: lv.xp - was.xp,', to: 'lvTo: lv.level, xp: Math.max(0, lv.xp - was.xp),' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (lv.xp !== was.xp) parts.push(', to: '  if (lv.xp > was.xp) parts.push(' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'lv.level !== from) parts.push(', to: 'lv.level > from) parts.push(' },
   { test: 'R3', file: 'src/shell/windows/away.js', from: "figs: [f.xp ? { key: 'xp', label: t('summary.fig_xp'),", to: "figs: [f.xp > 0 ? { key: 'xp', label: t('summary.fig_xp')," },
@@ -2498,9 +2581,9 @@ const MUTANTS = [
   { test: 'R3', file: 'src/hunt-view/summary-model.js', from: 'rows.filter((l) => l.count > 0 && standout(l.item))', to: 'rows' },
   { test: 'R3', file: 'src/session/residue.js', from: 'return isObj(v.b) && b.length <= AWAY_FINDS ?', to: 'return isObj(v.b) ?' },
   { test: 'R3', file: 'src/session/residue.js', from: 'b: Object.fromEntries(b.sort())', to: 'b: Object.fromEntries(b)' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most;' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most - least < ONE_SPAN_MS ? most : 0;' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', to: 'const ONE_SPAN_MS = 60000;' },
+  { test: 'R3', file: 'src/shell/return-report.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most;' },
+  { test: 'R3', file: 'src/shell/return-report.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most - least < ONE_SPAN_MS ? most : 0;' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', to: 'const ONE_SPAN_MS = 60000;' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen', to: 'seen' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at >', to: 'own && seen.at - own.at >' },
   /* R3r (fit bar C2): the away card stays until it is closed or a new hunt takes it; a reload tells the same card */
@@ -2530,12 +2613,12 @@ const MUTANTS = [
   /* R3m (post-140 audit C9): the reserve line claims no cause */
   { test: 'R3m', file: 'src/data/text/summary.js', from: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins.'", to: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins, so your gold fell to your {floor} reserve.'" },
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
-  { test: 'R3p', file: 'src/data/text/away.js', from: 'find the setting called "Out of stamina or supplies". Set it to "The rest hunt on".', to: 'find Leave if anyone leaves.' },
-  { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'To keep your hero busy, open Hunts and choose an option under When the hunt ends.'", to: "next_gather: 'To keep your hero busy, open Hunts and choose an option under After the hunt.'" },
+  { test: 'R3p', file: 'src/data/text/away.js', from: 'Set "When Stamina or Supplies Run Out" to "Continue Hunting" in the Party window.', to: 'set Leave if anyone leaves.' },
+  { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'To keep your hero busy, open Hunts and choose an option under Completion Settings.'", to: "next_gather: 'To keep your hero busy, open Hunts and choose an option under After the hunt.'" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',
     also: [{ file: 'src/session/past-hunt.js', from: '  if (m.has(session)) { const v = m.get(session); return v instanceof Promise ? v : pastHuntOf(cs, session); }\n', to: '' }] },
-  { test: 'R3l', file: 'src/shell/windows/away.js', from: "summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };", to: "summary: go === 'again' || go === 'ground', bless: '' };" },
+  { test: 'R3l', file: 'src/shell/windows/away.js', from: "(atJob && go === 'summary'), bless: blessOf(cs, f) };", to: "(atJob && go === 'summary'), bless: '' };" },
   { test: 'R3l', file: 'src/shell/windows/away.js', from: "else if (go === 'bless' && own) ctx.wm.openTab('shop', 'services');", to: '' },
   { test: 'R3l', file: 'src/shell/away-recap.js', from: ": h.ended && h.endReason === 'died' ? h.sessionId : null },", to: ': null },' },
   { test: 'R3m', file: 'src/hunt-view/summary-model.js', from: "  const why = s.reason === 'gold_out' && s.forfeit !== true ? goldOutWords(s, floor)", to: '  const why = false ? goldOutWords(s, floor)' },
@@ -2548,6 +2631,10 @@ const MUTANTS = [
   { test: 'R31', file: 'src/shell/alerts.js', from: " || (a.kind === 'crops' && !crops.standing())", to: '' },
   { test: 'R31', file: 'src/shell/alerts.js', from: '    if (crop) now.push(crop);\n', to: '' },
   { test: 'R31', file: 'src/shell/alerts.js', from: '    awaitCrops(cs);\n', to: '' },
+  { test: 'R32', file: 'src/shell/alerts.js', from: ', notWorn(cs)]) if', to: ']) if' },
+  { test: 'R32', file: 'src/shell/town-news.js', from: 'eq[p.slot] !== p.item || (', to: 'true || (' },
+  { test: 'R32', file: 'src/shell/town-news.js', from: ' || (!!p.piece && (!on || on.id !== p.piece))', to: '' },
+  { test: 'R32', file: 'src/shell/town-news.js', from: '(!was || was.session === open)', to: '(true)' },
   { test: 'R9', file: 'src/shell/windows/hunt-summary.js', from: '      goldFig(goldKeptOf(cur), cur.gold),', to: '      goldFig(null, cur.gold),' },
   { test: 'R9', file: 'src/shell/result-block.js', from: "  return Number.isFinite(coins) ? { key: 'gold', label: t('summary.fig_coins'),", to: "  return Number.isFinite(coins) ? { key: 'gold', label: t('summary.fig_gold')," },
   { test: 'R10', file: 'src/data/text/hud.js', from: "  an_gold: 'Coins',", to: "  an_gold: 'Gold'," },
@@ -2607,7 +2694,7 @@ const MUTANTS = [
   { test: 'R3y', file: 'src/shell/away-recap.js', from: "    if (!f.ended) return SEP + t('training.away_still');\n", to: '' },
   { test: 'R3y', file: 'src/shell/alerts.js', from: '  if (trainedBy(h.huntId)) {\n    if (h.ended) out.push', to: '  if (false) {\n    if (h.ended) out.push' },
   { test: 'R3y', file: 'src/shell/alerts.js', from: "    return out;\n  }\n  const where = huntName(h.huntId);", to: "  }\n  const where = huntName(h.huntId);" },
-  { test: 'R3y', file: 'src/shell/training-words.js', from: "  if (last.reason === 'gold_out') return t('training.ended_gold_out');\n", to: '' },
+  { test: 'R3y', file: 'src/shell/training-words.js', from: "const ENDS = ['gold_out', 'hours'", to: "const ENDS = ['hours'" },
   { test: 'R3c', file: 'src/shell/away-recap.js', from: "(f.why ? SEP + f.why : '') + then + (f.stamina", to: "(f.why ? SEP + f.why : '') + (f.stamina" },
   { test: 'R3c', file: 'src/shell/away-recap.js', from: 'const ago = h.ended && !waited ? ', to: 'const ago = h.ended ? ' },
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: 'Math.abs(since - home) <= SAME_MS', to: 'true' },
@@ -2633,7 +2720,7 @@ const MUTANTS = [
   { test: 'R3e', file: 'src/shell/after-hunt.js', from: ' && !named.has(r.id));', to: ');' },
   { test: 'R3e', file: 'src/shell/away-recap.js', from: 'afterHuntWords(state, h, at, name, spareSupplyOf(cs), ', to: 'afterHuntWords(state, h, at, name, null, ' },
   /* R3s (audit 2026-11-19 L4): the return with stamina short offers the open stamina-free loops, by the server's sections */
-  { test: 'R3s', file: 'src/shell/windows/away.js', from: '    if (staminaShort(cs)) {', to: '    if (false) {' },
+  { test: 'R3s', file: 'src/shell/windows/away.js', from: '    if (!atJob && staminaShort(cs)) {', to: '    if (false) {' },
   { test: 'R3s', file: 'src/shell/after-hunt.js', from: 'r.level >= r.minLevel && !partyMembershipOf(cs);', to: 'true;' },
   { test: 'R3s', file: 'src/shell/after-hunt.js', from: 'r.level >= r.minLevel && !partyMembershipOf(cs);', to: 'r.level >= r.minLevel;' },
   { test: 'R3s', file: 'src/shell/after-hunt.js', from: 'return !!f && f.cap > 0;', to: 'return true;' },

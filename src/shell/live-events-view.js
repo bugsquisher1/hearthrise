@@ -22,17 +22,15 @@ import { levelOf } from '../session/character-sections.js';
 import { LIVE_EVENTS, LIVE_EVENT_SHOWN, LIVE_EVENT_TYPES } from '../data/live-events.js';
 import { FIRE_WORDS } from '../data/hearthrise.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { localWhen, whole } from '../render/format.js';
+import { timeLeft, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { joinWords, dec } from '../data/lang.js';
 
-const MIN_MS = 60000;
 const DAY_MS = 86400000;
 const ON = new Set(['on', 'ending']);
 
 /* A permille dial as the percent it adds: 1250 reads 25, 1255 reads 25.5. */
 const pctOf = (pm) => (pm - 1000) / 10;
-const minsLeft = (e, now) => String(Math.max(1, Math.ceil((e.endsMs - now) / MIN_MS)));
 
 /* The dials a hero gains by: Level XP a kill, or a Rare's chance on one ground (a ground weekend, MM-42). */
 const GAIN = new Set(['xpPm', 'findPm']);
@@ -40,12 +38,11 @@ const gains = (e) => GAIN.has(e.dial);
 /* A ground weekend's ground by name, from the server's scope; '' for every other event. */
 const placeOf = (e) => (e.dial === 'findPm' && HUNT_INDEX[e.scope[0]] ? HUNT_INDEX[e.scope[0]].name : '');
 
-/* An event's words filled: {ground} a ground weekend's ground, {pct} the server's dial, {start} and {end} its window in the player's clock (long form, the day named against
-   `ref`), {mins} the minutes left on the server's clock. */
+/* An event's words filled: {ground} a ground weekend's ground, {pct} the server's dial, {start} and {end} how long until it begins and is over
+   (owner, 2026-12-22: what is still to come is a length, never a clock time). */
 function fill(line, x) {
-  const vars = { pct: dec(pctOf(x.e.pm)), start: localWhen(x.e.startsMs, x.ref, true), end: localWhen(x.e.endsMs, x.ref, true),
-    mins: x.now === null ? '' : minsLeft(x.e, x.now), ground: placeOf(x.e) };
-  return String(line || '').replace(/\{(pct|start|end|mins|ground)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
+  const vars = { pct: dec(pctOf(x.e.pm)), start: timeLeft(x.e.startsMs - x.ref), end: timeLeft(x.e.endsMs - x.ref), ground: placeOf(x.e) };
+  return String(line || '').replace(/\{(pct|start|end|ground)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
 }
 
 /* soon | on | ending | later | null (over), on the SERVER's clock; with no clock yet, the server's own `live` at its read. */
@@ -106,8 +103,7 @@ export function plateLines(cs) {
     if (x.state === 'later') continue;
     const { e, w } = x;
     const soon = x.state === 'soon';
-    const when = soon ? t('events.plate_starts', { at: localWhen(e.startsMs, x.ref) })
-      : ending(x) ? t('events.plate_ends_in', { mins: minsLeft(e, x.now) }) : t('events.plate_ends', { at: localWhen(e.endsMs, x.ref) });
+    const when = soon ? t('events.plate_starts', { left: timeLeft(e.startsMs - x.ref) }) : t('events.plate_ends', { left: timeLeft(e.endsMs - x.ref) });
     out.push({ id: e.id, head: fill(soon ? w.name : w.chip, x), when, title: fill(soon ? w.soon : w.on, x),
       soon, gain: gains(e), ending: ending(x), hunt: groundOf(e) });
   }
@@ -136,7 +132,7 @@ export function groundLines(cs, hunt) {
   for (const x of eventsNow(cs)) {
     if (!ON.has(x.state) || !gains(x.e) || !reaches(x.e, hunt)) continue;
     out.push({ id: x.e.id, head: fill(x.w.page, x), plain: false,
-      tail: ending(x) ? t('events.ends_in', { mins: minsLeft(x.e, x.now) }) : t('events.ends_at', { at: localWhen(x.e.endsMs, x.ref, true) }) });
+      tail: t('events.ends_in', { left: timeLeft(x.e.endsMs - x.ref) }) });
   }
   return out;
 }
@@ -180,8 +176,8 @@ export function fireLines(cs) {
   return {
     title: FIRE_WORDS.title,
     marks: fillOf(FIRE_WORDS.marks, { marks: String(f.marks) }),
-    lights: lit ? fillOf(FIRE_WORDS.lit, { pct: pct(lit.pm), end: localWhen(lit.endsMs, ref, true) })
-      : f.next ? fillOf(FIRE_WORDS.lights, { start: localWhen(f.next.startsMs, ref, true), pct: pct(f.pm) }) : '',
+    lights: lit ? fillOf(FIRE_WORDS.lit, { pct: pct(lit.pm), end: timeLeft(lit.endsMs - ref) })
+      : f.next ? fillOf(FIRE_WORDS.lights, { start: timeLeft(f.next.startsMs - ref), pct: pct(f.pm) }) : '',
     next: f.full ? FIRE_WORDS.full : f.need !== null ? fillOf(FIRE_WORDS.next, { need: whole(f.need) }) : '',
     explain: FIRE_WORDS.explain,
     full: f.full, of: f.of, filled: f.marks,

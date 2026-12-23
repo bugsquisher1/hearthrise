@@ -27,61 +27,68 @@ import { itemNameFor } from './bits.js';
 import { callGateOf } from '../../session/gate-sections.js';
 import { text, cls, style, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
+import { ironHud } from './iron-door.js';
+import { hudSheet } from './iron-hud-sheet.js';
 
-/** The skeleton (built once). */
-export function renderBossBar() {
+/* The named add's line and the hasted spell's countdown, under the bar. */
+const UNDER = '<div class="hs-boss-add" hidden><b class="hs-boss-add-name"></b><span class="hs-boss-add-state"></span></div>'
+  + '<div class="hs-boss-flare" hidden><span class="hs-boss-flare-words"></span><div class="hs-boss-flare-track" role="img"><i class="hs-boss-flare-fill"></i></div></div>';
+
+/** The skeleton (built once). Under ?ui=iron the target's own frame (iron-boss.js), its shared parts under the same classes, so the one patch below fills both. */
+export function renderBossBar(ctx) {
+  const hud = ironHud(ctx && ctx.doc);
+  if (hud) { hudSheet(ctx.doc); return hud.bossHtml(UNDER); }
   return '<section class="hs-boss" role="group" aria-label="' + t('widgets.the_boss') + '"><div class="hs-boss-head"><b class="hs-boss-name"></b><span class="hs-boss-series"></span><span class="hs-boss-state"></span></div>'
-    + '<div class="hs-boss-track" role="img"><i class="hs-boss-fill"></i><i class="hs-boss-mark is-adds"></i><i class="hs-boss-mark is-enrage"></i></div>'
-    + '<div class="hs-boss-add" hidden><b class="hs-boss-add-name"></b><span class="hs-boss-add-state"></span></div>'
-    + '<div class="hs-boss-flare" hidden><span class="hs-boss-flare-words"></span><div class="hs-boss-flare-track" role="img"><i class="hs-boss-flare-fill"></i></div></div></section>';
+    + '<div class="hs-boss-track" role="img"><i class="hs-boss-fill"></i><i class="hs-boss-mark is-adds"></i><i class="hs-boss-mark is-enrage"></i></div>' + UNDER + '</section>';
 }
 
-/* Unit `u`'s HP in permille at the instant shown, from the timeline's book, else the pose's row `x`; null before either has it. */
-function pmOf(cs, u, x) {
+/* Unit `u`'s HP at the instant shown, { hp, max, pm (permille) }, from the timeline's book, else the pose's row `x`; pm null before either has it. */
+function hpOf(cs, u, x) {
   const played = cs.timeline?.hpAt?.(u, cs.now());
   const hp = played ? played.hp : x ? x.hp : NaN, max = played ? played.maxHp : x ? x.hpMax : 0;
-  return Number.isFinite(hp) && max > 0 ? Math.max(0, Math.min(1000, Math.round((hp * 1000) / max))) : null;
+  return { hp, max, pm: Number.isFinite(hp) && max > 0 ? Math.max(0, Math.min(1000, Math.round((hp * 1000) / max))) : null };
 }
 
 /* HIS BODY IS GONE FROM THE SCREEN, THE POSE IS OLDER (Tyler 2026-12-23, Chief Coppercap dead and his bar at 11%): 3 s after a kill the timeline
    forgets the unit, while the last save's row still holds it alive and hurt for up to a flush (90 s). That row is the past. */
 const clearedAway = (cs, h, u) => cs.timeline?.past?.(u, h.poseAtMs ?? 0) === true;
 
-/* EVERY UNIT THE INSTANT SHOWN HOLDS, { kind, row, pm, x (its pose row, or undefined) }: the timeline's own (the canvas draws these), then the pose's. Before
+/* EVERY UNIT THE INSTANT SHOWN HOLDS, { kind, row, hp, max, pm, x (its pose row, or undefined) }: the timeline's own (the canvas draws these), then the pose's. Before
    the first save of a hunt, and for anything spawned since the last, the pose lists nothing while the canvas already plays the fight (QA pass
    11 B: "100%" for 28 to 48 s of a one minute fight). */
 function shownUnits(cs, h) {
   const tl = cs.timeline;
   return Array.from(new Set([...(tl?.units?.() || []), ...Array.from(h.units.keys()).filter((u) => !clearedAway(cs, h, u))]), (u) => {
     const x = h.units.get(u), kind = x?.kind || tl?.kindOf?.(u);
-    return { kind, x, row: MONSTERS[kind], pm: pmOf(cs, u, x) };
+    return { kind, x, row: MONSTERS[kind], ...hpOf(cs, u, x) };
   });
 }
 
-/* His HP in permille at the instant shown, or null before the world has shown him: the one standing, if an older one's corpse still lies. Killed and
+/* His HP at the instant shown, { hp, max, pm }, pm null before the world has shown him: the one standing, if an older one's corpse still lies. Killed and
    his body cleared away, 0 until the room ends. */
-function bossPmOf(cs, h, monster) {
-  const pms = shownUnits(cs, h).flatMap((e) => (e.kind === monster && e.pm !== null ? e.pm : []));
-  if (!pms.length && Array.from(h.units).some(([u, x]) => x.kind === monster && clearedAway(cs, h, u))) return 0;
-  return pms.length ? Math.max(...pms) : null;
+function bossHpOf(cs, h, monster) {
+  const seen = shownUnits(cs, h).filter((e) => e.kind === monster && e.pm !== null).sort((a, b) => b.pm - a.pm)[0];
+  if (seen) return { hp: seen.hp, max: seen.max, pm: seen.pm };
+  const gone = Array.from(h.units).find(([u, x]) => x.kind === monster && clearedAway(cs, h, u));
+  return gone ? { hp: 0, max: gone[1].hpMax || 0, pm: 0 } : { hp: NaN, max: 0, pm: null };
 }
 
 /* A GROUND'S BOSS BEING FOUGHT: the standing boss (monsters.js `boss`) the instant shown has hurt, the lowest if two. */
 function groundBossOf(cs, h) {
   let best = null;
-  for (const { kind, x, row, pm } of shownUnits(cs, h)) {
+  for (const { kind, x, row, hp, max, pm } of shownUnits(cs, h)) {
     if ((x && (x.side !== 'monster' || x.alive === false)) || !row?.boss) continue;
     if (pm === null || pm <= 0 || pm >= 1000) continue;
-    if (!best || pm < best.pm) best = { monster: kind, name: row.name, pm };
+    if (!best || pm < best.pm) best = { monster: kind, name: row.name, hp, max, pm };
   }
   return best;
 }
 
-/* The boss the bar follows now, { monster, name, pm }, or null: a room's boss (a called room's or a keyed hall's), else a ground's. */
-function bossOf(cs, h) {
+/* The boss the bar follows now, { monster, name, hp, max, pm }, or null: a room's boss (a called room's or a keyed hall's), else a ground's. */
+export function bossOf(cs, h) {
   if (!h || h.ended) return null;
   const room = roomOfHunt(h.huntId);
-  if (room) return { monster: room.monster, name: room.Boss, pm: bossPmOf(cs, h, room.monster) };
+  if (room) return { monster: room.monster, name: room.Boss, ...bossHpOf(cs, h, room.monster) };
   return groundBossOf(cs, h);
 }
 
@@ -113,7 +120,7 @@ function dropWords(was, now) {
   return got.length ? t('widgets.boss_dropped', { items: got.map((id) => itemNameFor(id, now[id] - (was[id] || 0))).join(', ') }) : t('widgets.boss_no_rare');
 }
 
-/* THE GROUND'S BOSS THE PARTY JUST KILLED, { name, wins (the new count, or null until the server has it), drop (dropWords, with the count) }, or null. `boss`: the one being fought
+/* THE GROUND'S BOSS THE PARTY JUST KILLED, { monster, name, wins (the new count, or null until the server has it), drop (dropWords, with the count) }, or null. `boss`: the one being fought
    now. Dead is read from the instant shown: he lies at 0 HP. A boss who walked off or healed up is not. */
 function fellOf(cs, h, boss) {
   if (!h || h.ended || roomOfHunt(h.huntId)) { FOUGHT.delete(cs); return null; }
@@ -131,7 +138,7 @@ function fellOf(cs, h, boss) {
   if (rose && f.won === null) f.won = now;
   const until = f.won !== null ? Math.max(f.at + FELL_MS, f.won + FELL_WIN_MS) : f.at + (f.wins === null ? FELL_MS : FELL_MAX_MS);
   if (now >= until) { FOUGHT.delete(cs); return null; }
-  return { name: f.name, wins: rose ? wins : null, drop: rose ? dropWords(f.loot, ownLoot(cs, f.monster)) : '' };
+  return { monster: f.monster, name: f.name, wins: rose ? wins : null, drop: rose ? dropWords(f.loot, ownLoot(cs, f.monster)) : '' };
 }
 
 /* A NAMED ADD standing at the instant shown (the timeline's units: one the live view placed may not be in the pose yet): { name, pm, row }. */
@@ -166,10 +173,12 @@ renderBossBar.patch = function patchBossBar(el, ctx) {
   const fell = fellOf(cs, h, boss);
   cls(el, 'is-quiet', !boss && !fell);
   cls(el.querySelector('.hs-boss'), 'is-fell', !!fell);
+  const iron = ironHud(ctx.doc);
+  if (iron && (fell || boss)) iron.patchBoss(el, { ...(fell || boss), fell: !!fell }, ctx.character);
   if (fell) {
     text(el.querySelector('.hs-boss-name'), fell.name);
     text(el.querySelector('.hs-boss-series'), fell.wins !== null ? t('widgets.boss_win', { n: fell.wins }) : '');
-    text(el.querySelector('.hs-boss-state'), t('widgets.boss_fell'));
+    text(el.querySelector('.hs-boss-state'), iron ? '' : t('widgets.boss_fell'));   // the frame says it where the Level stood
     style(el.querySelector('.hs-boss-fill'), 'width', '0%');
     prop(el.querySelector('.hs-boss-add'), 'hidden', !fell.drop);
     text(el.querySelector('.hs-boss-add-name'), fell.drop);
@@ -183,7 +192,7 @@ renderBossBar.patch = function patchBossBar(el, ctx) {
   text(el.querySelector('.hs-boss-name'), boss.name);
   /* A CALL OUT SERIES: which fight of how many, the server's count (hunt-sections.js huntOf `call`); nothing on any other hunt. */
   text(el.querySelector('.hs-boss-series'), h.call ? BOSS_CALL_WORDS.series.now.replace('{fight}', String(h.call.fight)).replace('{fights}', String(h.call.fights)) : '');
-  text(el.querySelector('.hs-boss-state'), raging ? BOSS_CALL_WORDS.bar.enrage : wave ? BOSS_CALL_WORDS.bar[isGuarded(MONSTERS[boss.monster]) ? 'guarded' : 'adds'] : Math.ceil(now / 10) + '%');
+  text(el.querySelector('.hs-boss-state'), raging ? BOSS_CALL_WORDS.bar.enrage : wave ? BOSS_CALL_WORDS.bar[isGuarded(MONSTERS[boss.monster]) ? 'guarded' : 'adds'] : iron ? '' : Math.ceil(now / 10) + '%');   // the frame's bar has his numbers in it
   const box = el.querySelector('.hs-boss');
   cls(box, 'is-wave', wave && !raging);
   cls(box, 'is-raging', raging);

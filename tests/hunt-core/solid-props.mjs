@@ -17,6 +17,7 @@ import { pathToFileURL } from 'node:url';
 import { plant, makeReport, judgeMutants, inMutantBatch, ROOT } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 import { casesDone } from '../_mutant-batch.mjs';
 
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(import.meta.dirname, 'fixtures', 'play-ground.mjs')).href);
@@ -34,7 +35,7 @@ async function propTiles() {
   const [{ mapRowOf }, { compileMap }, { MATERIALS, OPEN_CLASSES }, { ATLAS_SETS }, { groundOfHunt }] = await Promise.all([
     imp('src/data/world/maps/index.js'), imp('src/world/core/map-compile.js'), imp('src/data/world/terrain.js'), imp('src/data/world/atlas-sets.js'), imp('src/data/hunt-grounds.js')]);
   const sprites = {};
-  for (const set of ATLAS_SETS) Object.assign(sprites, JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')).sprites);
+  for (const set of ATLAS_SETS) Object.assign(sprites, openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'))).sprites);
   const map = compileMap(mapRowOf(groundOfHunt(HUNT).map), { materials: MATERIALS, sprites, openClasses: OPEN_CLASSES, lights: {} });
   const prop = new Set(), near = new Set();
   for (let i = 0; i < map.mask.length; i++) { const m = MATERIALS[map.ground[i]]; if (map.mask[i] && m && !m.solid) prop.add(i); }

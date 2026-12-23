@@ -18,7 +18,6 @@ export const OUTFITS = {
   Hat: 'Kapelusz',
   Robe: 'Szata',
   'Grove Robe': 'Szata Gaju',
-  'Fixed green, colors kept for other outfits': 'Stała zieleń, kolory zostają dla innych strojów',
   'Quarry Brute': 'Osiłek z Kamieniołomu',
   Cap: 'Czapka',
   Shirt: 'Koszula',

@@ -6,10 +6,11 @@
 // so it asks the server for that setup's whole state when it is picked, never for every one
 // in every envelope (five bars of twenty slots would bloat it).
 //
-//   readPreset(account, cs, preset) → { ok: true, set, live, name } | { ok: false, error }
+//   readPreset(account, cs, preset, own) → { ok: true, set, live, name } | { ok: false, error }
 //     the setup in use   the envelope's own projection (settingsOf), `live: true`: the same server
 //                        row, replaced by every envelope (so the builder sees the HUD's edits), never
-//                        a read and never a client copy
+//                        a read and never a client copy. `own`: asked as any other setup, for one saved with another
+//                        weapon type than its hero wears (1794-setup-keeps-gear.sql: the projection follows the worn weapon)
 //     any other setup    ONE hr_hunt_preset_read(p_slot, p_preset) (2027-04-13-hunt-preset-read.sql,
 //                        ARCHITECTURE_CONTRACTS §15(f)): { ok: true, preset, saved, name, in_use, role,
 //                        discipline, target_mode, stance, distance, chase, gold_floor, defaults, stop_rules,
@@ -28,9 +29,9 @@ import { ACTION_SET_LIMITS } from '../data/rule-subjects.js';
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** The setup's state, as the header says. */
-export async function readPreset(account, cs, preset) {
+export async function readPreset(account, cs, preset, own = false) {
   const live = settingsOf(cs);
-  if (live && live.preset === preset) return { ok: true, set: live, live: true, name: null };
+  if (live && live.preset === preset && !own) return { ok: true, set: live, live: true, name: null };
   if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(preset) || preset < 0 || preset >= ACTION_SET_LIMITS.presets) {
     return { ok: false, error: 'bad_intent' };
   }

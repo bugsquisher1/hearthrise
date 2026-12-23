@@ -17,6 +17,14 @@ import { attr, cls, prop, text } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { keylessOn, withoutKeys } from '../key-words.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
+
+/* THE NEW INTERFACE (?ui=iron): the approved Settings (./settings-iron.js), its words and its sheet fetched with it the first time it is drawn;
+   players on today's look never load any of it. The registry and the ways a setting is read and written are one. */
+const IRON = bodyLoader(new URL('./settings-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/iron-settings.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-settings'));
 
 function control(r) {
   const sid = 'data-sid="' + esc(r.id) + '" data-hs-act="set"';
@@ -52,7 +60,8 @@ function rowHtml(r) {
 }
 
 /** The skeleton (built once). */
-export function renderSettings() {
+export function renderSettings(ctx) {
+  if (ctx && uiIron(ctx.doc)) return '<div class="st is-iron si"></div>';
   const tabs = SETTING_CATEGORIES.map((c) => '<button type="button" class="st-tab" data-hs-act="cat" data-cat="' + esc(c.id) + '">' + esc(c.label) + '</button>').join('');
   const pages = SETTING_CATEGORIES.map((c) => '<section class="st-page" data-page="' + esc(c.id) + '"><h3 class="hs-sub">' + esc(c.label) + '</h3>'
     + '<p class="hs-note">' + esc(c.blurb) + '</p>' + SETTINGS.filter((r) => r.category === c.id).map(rowHtml).join('') + '</section>').join('');
@@ -68,6 +77,12 @@ renderSettings.events = ['input'];
 renderSettings.patch = function patchSettings(body, ctx) {
   const root = body.querySelector('.st');
   if (!root) return;
+  if (uiIron(ctx.doc)) {
+    if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('settings')); return; }
+    if (!root.firstElementChild) text(root, '');
+    IRON.body.patchIron(root, ctx, ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('settings') : null);
+    return;
+  }
   /* a door asked for one category (the fight settings' Effects: window-manager.js openTab) */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('settings') : null;
   if (want && SETTING_CATEGORIES.some((c) => c.id === want)) { attr(root, 'data-cat', want); attr(root, 'data-view', 'page'); attr(root, 'data-q', null); }
@@ -107,6 +122,11 @@ renderSettings.patch = function patchSettings(body, ctx) {
 
 renderSettings.act = function actSettings(ctx, body, action, ev, el) {
   const root = body.querySelector('.st');
+  if (uiIron(ctx.doc)) {
+    const repaint = () => renderSettings.patch(body, ctx);
+    if (IRON.body && root && IRON.body.actIron(ctx, root, action, ev, el, repaint)) repaint();
+    return;
+  }
   if (action === 'search' && ev.type === 'input') {
     attr(root, 'data-q', el.value.trim() || null);
     attr(root, 'data-view', el.value.trim() ? 'page' : 'list');
@@ -126,7 +146,8 @@ renderSettings.act = function actSettings(ctx, body, action, ev, el) {
     write(ctx, r, r.type === 'toggle' ? el.checked : r.type === 'slider' ? Number(el.value) : el.value);
   } else if (action === 'run' && ev.type === 'click') {
     const r = SETTINGS.find((x) => x.id === el.getAttribute('data-sid'));
-    if (r && r.open) ctx.show(r.open);
+    if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);
+    else if (r && r.open) ctx.show(r.open);
     else if (r && ctx.character && typeof ctx.character[r.run] === 'function') ctx.character[r.run]();
   } else return;
   renderSettings.patch(body, ctx);

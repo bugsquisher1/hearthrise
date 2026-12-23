@@ -67,6 +67,24 @@ function quoteOf(q, at) {
     tier: count(q.tier), price: count(q.price), work: workOf(q.work) };
 }
 
+/* AN ORDER BY AMOUNT (the Work economy lane, 2026-12-22; the owner: "600 turnip juice instead of 2 hours of turnip juice"): a row's `order`, the
+   server's quote for an amount of the GOODS, not tries. { lot, max, amount, count, made, needs, level, lenMs, ruleMs, work } open, or a refusal
+   with `lot` beside the old quote's fields. `made` is the expected yield, under `amount` where a recipe can fail. Null on a server without it:
+   the screen then orders by the whole quote, as before. */
+function orderOf(o, at) {
+  if (!isObj(o)) return null;
+  const lot = Math.max(1, count(o.lot) ?? 1);
+  if (o.ok === true) {
+    if (count(o.amount) === null) return null;
+    const ends = ms(o.ends_at), rule = count(o.rule_ms) ?? 0, needs = {};
+    if (isObj(o.needs)) for (const [k, v] of Object.entries(o.needs)) if (id(k) && count(v) !== null) needs[k] = v;
+    return { ok: true, lot, max: count(o.max) ?? o.amount, amount: o.amount, count: count(o.count) ?? o.amount, made: count(o.made) ?? o.amount, needs,
+      level: count(o.level), ruleMs: rule, lenMs: ends !== null && at !== null ? Math.max(0, ends - at) + rule : count(o.spent_ms), work: workOf(o.work) };
+  }
+  const q = quoteOf(o, at);
+  return q ? Object.assign(q, { lot, max: count(o.max) ?? 0, amount: count(o.amount) }) : null;
+}
+
 /* WHAT A START TAKES BESIDE ITS FEE (1502-work-benches.sql §3, while the benches are lit): the trade's worn tools it replaces, their gold, and
    `gold` all the start takes. Null while dark. */
 function workOf(w) {
@@ -96,7 +114,7 @@ function rowsOf(list, at) {
   for (const r of list) {
     if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade)) continue;
     rows.push({ id: r.id, name: typeof r.name === 'string' ? say(r.name) : r.id, trade: r.trade, kind: id(r.kind), band: count(r.band) ?? 0, face: r.face,
-      rLevel: count(r.r_level) ?? 1, inputs: inputsOf(r.inputs), quote: quoteOf(r.quote, at), each: eachOf(r.each) });
+      rLevel: count(r.r_level) ?? 1, inputs: inputsOf(r.inputs), quote: quoteOf(r.quote, at), order: orderOf(r.order, at), each: eachOf(r.each) });
   }
   return rows;
 }
@@ -108,10 +126,10 @@ function lastOf(l, rows) {
   return { id: typeof l.id === 'string' ? l.id : null, recipe: l.recipe, trade: (rows.find((x) => x.id === l.recipe) || { trade: null }).trade, name: typeof l.name === 'string' ? say(l.name) : l.recipe, face: id(l.face), settledAt: ms(l.settled_at),
     end: typeof r.end === 'string' ? r.end : null, attempts: count(r.attempts) ?? 0, plain: count(r.plain) ?? 0, fine: count(r.fine) ?? 0,
     master: count(r.master) ?? 0, returned: count(r.returned) ?? 0, refunded: count(r.refunded) ?? 0, feeBack: count(r.fee_refund) ?? 0, xp: count(r.xp) ?? 0,
-    sets: count(r.sets), out: count(r.out) ?? 1, took: placesOf(r.took), back: placesOf(r.back) };
+    sets: count(r.sets), out: count(r.out) ?? 1, amount: count(l.amount) ?? count(r.amount), took: placesOf(r.took), back: placesOf(r.back) };
 }
 
-/* THE COMPANY'S REAL USE AN HOUR (1646-kit-real-hours.sql): only goods named well, each a positive finite rate */
+/* THE COMPANY'S REAL USE AN HOUR (1646-kit-real-hours.sql hr_trade_hour_use, the answer's `use.per_hour`): only goods named well, each a positive finite rate */
 function useOf(o) {
   const out = {};
   const per = isObj(o) && isObj(o.per_hour) ? o.per_hour : null;
@@ -272,8 +290,9 @@ export function replaceQuote(cs, recipe, quote) {
   h.again = h.again || !!h.out;
   h.out = 0;
   h.took = ++h.seq;
-  const p = PICKS.get(cs);
+  const p = PICKS.get(cs), o = ORDERS.get(cs);
   if (p) p.delete(recipe);
+  if (o) o.delete(recipe);
 }
 
 /* ── A PICKED AMOUNT (QA pass 15 item 2; 1128-job-amount.sql) ──────────────────────────────────────────────────────────────────────────
@@ -307,6 +326,55 @@ export function pickCount(account, cs, recipe, n, done) {
     if (done) done();
   });
   return true;
+}
+
+/* ── AN ORDER BY AMOUNT (the new Work screen, src/shell/windows/work-iron/; the owner 2026-12-22: amounts, never hours) ──────────────────
+   A pick of goods, not tries: per character session and recipe, { amount, version, order, asking, why }, the amount brought to a whole lot and
+   held to the row's `order.max`; its order the SERVER's (hr_trade_order_quote, one ask a pick, the jobs read's rate bucket). Dropped as a
+   count pick is. */
+const ORDERS = new WeakMap();
+const ordersOf = (cs) => {
+  let p = ORDERS.get(cs);
+  if (!p) { p = new Map(); ORDERS.set(cs, p); }
+  return p;
+};
+/** `n` of a row's goods as the server would take them: a whole number of lots, at least one, at most the row's max. Pure. */
+export function lotAmount(order, n) {
+  if (!order || !Number.isFinite(n)) return null;
+  const lot = order.lot || 1, max = Math.max(0, order.max || 0);
+  if (max < lot) return 0;
+  return Math.max(lot, Math.min(max, Math.round(n / lot) * lot));
+}
+
+/** Order `n` of `recipe`'s goods and ask the server's order for that amount; true when it asked (or dropped the pick: the row's max). */
+export function pickAmount(account, cs, recipe, n, done) {
+  const row = jobListOf(cs).rows.find((r) => r.id === recipe), o = row && row.order && row.order.ok ? row.order : null;
+  if (!usable(account, cs) || !o || !Number.isFinite(n)) return false;
+  const amount = lotAmount(o, n), picks = ordersOf(cs);
+  if (!amount || amount === o.max) { picks.delete(recipe); if (done) done(); return true; }
+  const p = { amount, version: versionOf(cs), order: null, asking: true, why: null };
+  picks.set(recipe, p);
+  Promise.resolve().then(() => account.server.rpc('hr_trade_order_quote', { p_slot: cs.slot, p_recipe: recipe, p_amount: amount })).catch(() => null).then((ans) => {
+    if (picks.get(recipe) !== p) return;
+    const b = ans && ans.ok && isObj(ans.body) && ans.body.ok === true ? ans.body : null;
+    p.asking = false;
+    p.order = b ? orderOf(b.order, ms(b.at)) : null;
+    p.why = b ? null : whyOf(ans);
+    if (done) done();
+  });
+  return true;
+}
+
+/** THE ORDER A ROW'S START SENDS: the picked amount's server order, else the row's own (its max). { picked, amount, order, asking, why, whole };
+    `whole` null on a server without orders, `order` null while the pick is asked or was refused. */
+export function rowOrderOf(cs, r) {
+  /* `whole` is the server's order for the row, open or refused (a refusal still carries the lot and a max of 0); null when the list has none */
+  const whole = r && r.order ? r.order : null, open = whole && whole.ok ? whole : null;
+  const picks = cs ? ORDERS.get(cs) : null;
+  let p = picks ? picks.get(r.id) : null;
+  if (p && (!open || p.amount >= open.max || (p.version !== null && versionOf(cs) !== null && versionOf(cs) > p.version))) { picks.delete(r.id); p = null; }
+  if (!p) return { picked: false, amount: whole ? whole.max : null, order: open, asking: false, why: null, whole };
+  return { picked: true, amount: p.amount, order: p.order, asking: p.asking, why: p.why, whole };
 }
 
 /** WHAT A ROW'S START SENDS: the picked count and the server's quote for it, else the list's own whole quote.

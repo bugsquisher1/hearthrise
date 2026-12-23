@@ -34,9 +34,9 @@ import { WORLD_BOSS } from '../data/world-boss.js';
 import { groundOfHunt } from '../data/hunt-grounds.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
-import { isRareItem } from '../shell/hunt-ground-facts.js';
+import { isRareItem, isRareOnly } from '../shell/hunt-ground-facts.js';
 import { t } from '../render/player-text.js';
-import { gold as gp } from '../render/format.js';
+import { gold as gp, hoursWords } from '../render/format.js';
 
 export { sanitizeSummaries };
 
@@ -140,7 +140,7 @@ export function endWords(reason, forfeit, by, hero, why, hunt) {
   if (forfeit !== true && hunt && Object.hasOwn(short, reason) && (roomOfHunt(hunt) || {}).kind === 'call') return short[reason];
   /* A GROUND OUTGROWN names the Level its hunt ends at (src/data/hunt-grounds.js endsAtLevel, the row the server's catalogue is generated from) */
   const ends = reason === 'outgrown' && hunt ? (groundOfHunt(hunt) || {}).endsAtLevel : null;
-  if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown', { level: ends });
+  if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown');
   return (forfeit === true && FORFEIT_WORDS[reason]) || endLabel(reason) || t('summary.end_plain');
 }
 
@@ -173,6 +173,10 @@ export function goldKeptOf(s) {
   return { coins, spent, net: coins - spent };
 }
 
+/** The new report's card of a hunt that stopped at its Gold Reserve: the setting by its name, as Chat says it (awkward moments A10: "the 300 gp you wanted
+    to keep"); what the supplies cost stands under Net Profit there. A card with no reserve kept (`floor` 0) ran out of gold and stays as it is. */
+export const reserveEnd = (s, floor) => (s.reason === 'gold_out' && floor !== 0 ? Object.assign({}, s, { reason: 'gold_reserve' }) : s);
+
 /** A BOSS ROOM'S FALL BACK names its hero and monster, as a ground's does (report.fell_one); `fell`: the report's facts (hunt-report.js). */
 export function fellWords([name, pm, monster]) {
   return t('summary.end_fell_at', { name: name || t('report.fell_hero'), pct: pm > 0 ? Math.max(1, Math.floor(pm / 10)) : 0, monster: (MONSTERS[monster] || {}).name || t('report.fell_monster') });
@@ -185,8 +189,7 @@ export function reasonWords(s, hero, msLeft, floor) {
     : s.reason === 'fell_back' && s.report && s.report.fell && s.forfeit !== true ? fellWords(s.report.fell)
     : s.reason ? endWords(s.reason, s.forfeit, s.by, hero, s.why, s.hunt) : t('summary.end_plain');
   if (s.reason !== 'stamina' || !Number.isFinite(msLeft)) return why;
-  const m = Math.floor(msLeft / 60000);
-  return t('summary.stamina_now', { why: why.replace(/\.$/, ''), left: t('battle.min', { math: (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) }) });
+  return t('summary.stamina_now', { why: why.replace(/\.$/, ''), left: hoursWords(msLeft) });
 }
 
 /* A tally's loot / supplies, whichever shape the server sent: {item: n}, [{item, count}] or {item: {own, store}}. */
@@ -205,13 +208,14 @@ const each = (r) => (Number.isFinite(r.value) && r.count > 0 ? r.value / r.count
 
 /**
  * TOP LOOT, BEST FIRST (designer re-read 2026-11-11: Bones, Rat Tail and Wheat led by count, and the Iron Platebody and the Alpha
- * Fangs never got a line): gear and Rares first, then the most each one is worth at the shop's bid (the server's, hunt-sections.js's
+ * Fangs never got a line): gear and Rares first, a find that is Rare wherever it drops over everyday gear (play 2026-12-23: a night's Wasp
+ * Sting sold for less than six Fine Bronze pieces, and the card keeps six), then the most each one is worth at the shop's bid (the server's, hunt-sections.js's
  * row value; a row the shop has no bid for comes after), then the most of it. Display order only.
  * @param {{item:string, count:number, value?:number|null}[]} rows
  * @returns {{item:string, count:number, value?:number|null}[]}
  */
 export function rankLoot(rows) {
-  return (rows || []).slice().sort((a, b) => (Number(isCache(b.item)) - Number(isCache(a.item))) || (standout(b.item) - standout(a.item)) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
+  return (rows || []).slice().sort((a, b) => (Number(isCache(b.item)) - Number(isCache(a.item))) || (standout(b.item) - standout(a.item)) || (Number(isRareOnly(b.item)) - Number(isRareOnly(a.item))) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
 }
 
 /** The gear and Rares in these rows, { item: count }: what the away stamp keeps of a hunt's finds. */
@@ -424,6 +428,8 @@ export function buildSummary(s, an, deaths, role, stop, line, report, roles) {
     lvFrom: line ? line.lvFrom : null, lvTo: line ? line.lvTo : null, ups: line ? line.ups : [],
     standing: line && Array.isArray(line.standing) ? line.standing : [],
     died: s.died, loot, supplies,
+    /* 1532-hunt-report-numbers.sql: the hero's own damage dealt, healing done and damage taken, and the creatures it had never killed before */
+    dealt: int(tl.dealt), healed: int(tl.healed), taken: int(tl.taken), first: Array.isArray(tl.first_kills) ? tl.first_kills : [],
     preset: s.preset, hoursLimit: s.hoursLimit, bag: s.bag, deaths,
     loss: lossLine({ hunt: s.hunt, reason: s.reason, fight: s.fight || null, role: role || null, roles: roles || null }),
     series: seriesLine(s.call || null),

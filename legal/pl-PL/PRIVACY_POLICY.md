@@ -1,6 +1,6 @@
 # Polityka prywatności — Hearthrise
 
-**Ostatnia aktualizacja:** 17 grudnia 2026
+**Ostatnia aktualizacja:** 22 grudnia 2026
 
 **Obowiązuje:** od 4 listopada 2026, dla otwartych testów Hearthrise w przeglądarce. Nowa data pojawi się tutaj, gdy gra trafi na Steam.
 
@@ -14,7 +14,7 @@
 
 * Hearthrise działa tylko przez internet. Twoje postacie, przedmioty i złoto są na naszych serwerach, a nie na twoim urządzeniu.
 * Logujesz się adresem e-mail i hasłem.
-* Podczas gry zbieramy dane analityczne oraz nagranie ekranu gry. **Nagrywanie jest domyślnie włączone.** Wpisywany tekst i czat są w nim ukryte. Wyłącza je jeden przełącznik w Ustawieniach.
+* Podczas gry zbieramy dane analityczne. Jeśli włączysz to w Ustawieniach, zbieramy też nagranie ekranu gry. **Nagrywanie jest domyślnie wyłączone.** Wpisywany tekst i czat są w nim ukryte.
 * Twoje postacie i postępy zostaną usunięte przed Wczesnym Dostępem na Steam i mogą zostać usunięte między etapami testów. Nie licz na to, że postępy zostaną na stałe.
 * Nie sprzedajemy twoich danych. Gra nie pokazuje reklam i nie wczytuje żadnego kodu reklamowego.
 
@@ -47,7 +47,7 @@ Jeśli mieszkasz w Europejskim Obszarze Gospodarczym, jesteśmy administratorem 
 
 To jedyna rzecz, którą zbieramy, a której wiele osób mogłoby się nie spodziewać, więc mówimy o niej wprost.
 
-**Co to jest.** Gdy widać ekran gry, rejestrator PostHog tworzy nagranie, które można odtworzyć jak film: to, co jest na ekranie, ruchy myszy oraz to, co klikasz i przewijasz. Oglądamy nagrania, aby dowiedzieć się, dlaczego coś się zepsuło albo gdzie gracze utykają.
+**Co to jest.** Gdy opcja jest włączona i widać ekran gry, rejestrator PostHog tworzy nagranie, które można odtworzyć jak film: to, co jest na ekranie, ruchy myszy oraz to, co klikasz i przewijasz. Oglądamy nagrania, aby dowiedzieć się, dlaczego coś się zepsuło albo gdzie gracze utykają.
 
 **Kiedy nagrywa.** Tylko na ekranie gry. Nigdy na ekranach logowania, zakładania konta, zmiany hasła, informacji o zamknięciu ani postaci (ekran postaci pokazuje twój adres e-mail). Zaczyna po wczytaniu postaci i kończy, gdy opuszczasz ekran gry lub się wylogowujesz.
 
@@ -59,7 +59,7 @@ To jedyna rzecz, którą zbieramy, a której wiele osób mogłoby się nie spodz
 
 **Dokąd trafia i na jak długo.** Do PostHog w Stanach Zjednoczonych, powiązane z identyfikatorem konta. Ustawiliśmy PostHog tak, aby usuwał nagrania po 30 dniach.
 
-**Jest domyślnie włączone.** Każdy uczestnik testów jest nagrywany, dopóki tego nie wyłączy. Aby je wyłączyć, otwórz Ustawienia (klawisz Escape), przejdź do Pomocy i odznacz **Udostępniaj nagrania sesji, aby pomóc naprawiać błędy**. Nagrywanie kończy się od razu i potem nic nie jest nagrywane. Wybór jest zapisany z twoimi postaciami, więc działa też na innych urządzeniach. Gotowe nagrania są usuwane w terminie podanym wyżej albo wcześniej, jeśli nas poprosisz.
+**Jest domyślnie wyłączone.** Nic nie jest nagrywane, dopóki tego nie włączysz. Aby je włączyć, otwórz Ustawienia (klawisz Escape), wyszukaj **Udostępniaj nagrania sesji** i włącz tę opcję. Wyłączysz ją w tym samym miejscu. Nagrywanie kończy się od razu i potem nic nie jest nagrywane. Wybór jest zapisany z twoimi postaciami, więc działa też na innych urządzeniach. Gotowe nagrania są usuwane w terminie podanym wyżej albo wcześniej, jeśli nas poprosisz.
 
 **Wyłączenie całej analityki i zgłoszeń błędów na jedną wizytę.** Dodaj ?noanalytics=1 na końcu adresu gry, na przykład https://hearthrise.net/play.html?noanalytics=1. Podczas tej wizyty nic nie jest wysyłane do PostHog ani Sentry. Trzeba to zrobić przy każdym otwarciu gry.
 

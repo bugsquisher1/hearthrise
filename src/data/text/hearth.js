@@ -22,20 +22,20 @@ export const HEARTH_TEXT = Object.freeze({
   /* the Remains in this hero's bag the fire takes (the section's fuel list), one row each with its Burn */
   remains_head: 'Remains to burn',
   remains_none: 'No Remains in bags or Storage yet. Hunt monsters to collect some.',
-  burn_all: 'Burn all',
-  burn_label: 'Burn all {item}',
+  burn_all: 'Burn All',
+  burn_label: 'Burn All {item}',
   burning: 'Burning…',
   burned: 'Burned {n}',
   burned_kept: 'Burned {n}. Kept {kept} because the fire is full.',
 
   /* the auto-burn rule (the plan's stoke rule): how full a hunt's spare Remains keep the fire */
-  stoke_label: 'Auto-burn',
+  stoke_label: 'Auto-Burn',
   keep_full: 'Keep full',
   keep_two_thirds: 'Keep 2/3',
   keep_off: 'Off',
   stoke_note: 'Burns spare Remains while you hunt. Bones are saved for runes, so if you want to burn them, do it here.',
   stoke_setting: 'Setting…',
-  stoke_set: 'Auto-burn: {rule}',
+  stoke_set: 'Auto-Burn: {rule}',
   /* the stoke rule's "Sell the rest" (1250-flame-sell-rest.sql): the Remains the fire does not take are sold while you hunt */
   sell_rest: 'Sell the rest',
   sell_rest_on: 'Sell the rest: On',

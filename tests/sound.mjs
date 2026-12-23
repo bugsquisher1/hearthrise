@@ -37,7 +37,7 @@ import { huntCue } from '../src/hunt-view/sound-cues.js';
 import { weightOf } from '../src/hunt-view/combat-juice.js';
 import { SOUND_CUE } from '../src/data/sound-switches.js';
 import { RUNTIME_MODULES } from '../tools/lib/site-delivery.mjs';
-import { cueLine, askLine } from '../src/shell/sound-lines.js';
+import { cueLine, askLine, createBlessedNote, createLevelNote } from '../src/shell/sound-lines.js';
 import { ChatStore } from '../src/social/chat-store.js';
 import { askSoundOf, soundLevelOf, mountSoundWatch } from '../src/shell/sound-watch.js';
 import { mountSoundPlayer, playSound, mayPlay, MAX_VOICES } from '../src/render/sound.js';
@@ -227,6 +227,23 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   ok(started() === n + 3, 'SND-4b after destroy the watch hears no cue');
 }
 
+/* SND-4c: ?ui=iron, a hero's hunt ends on a Level the scene never played: the watch reads it off the hero's own record (hunting review H133) */
+for (const iron of [true, false]) {
+  const pg = fakePage(), notes = [], subs = new Set(), rec = { level: { xp: 9, level: 4, into: 0, need: 9 }, hunt: { session_id: 's1', hunt_id: 'mill_cellar', ended: false, hero: { unit: 1, name: 'Nia' } } };
+  pg.win.setTimeout = (fn) => setTimeout(fn, 0);
+  pg.win.document = { hidden: false, addEventListener() {}, removeEventListener() {}, documentElement: { getAttribute: () => (iron ? 'iron' : null) } };
+  const cs = { slot: 0, status: 'ready', record: { residue: {} }, read: (k) => rec[k], subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); } };
+  const w = mountSoundWatch(pg.win, { social: { chat: { note: (text, news) => notes.push([text, news].join()) } }, characters: () => [cs], character: () => cs, subscribe: () => () => {} });
+  pg.fire('pointerdown');
+  await new Promise((r) => setTimeout(r, 5));
+  rec.level = Object.assign({}, rec.level, { level: 5 }); subs.forEach((fn) => fn(cs));
+  const before = notes.length;
+  rec.hunt = Object.assign({}, rec.hunt, { ended: true }); subs.forEach((fn) => fn(cs));
+  ok(before === 0 && (iron ? notes.length === 1 && / reaches Level 5\.,true$/.test(notes[0]) : !notes.length), 'SND-4c a hunt that ends on Level 5, ' + (iron ? 'the new interface' : 'today\'s') + ': ' + before + ' ' + notes.join('|'));
+  w.destroy();
+  ok(!subs.size, 'SND-4c after destroy the watch reads no hero');
+}
+
 /* SND-8: what a chime says */
 {
   const read = { viewed: 1, huntId: 'millrace_sewer', self: { name: 'Mira' }, heroes: new Map([[1, { name: 'Mira' }], [2, { name: 'Tankard' }]]) };
@@ -238,7 +255,23 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   const find = d({ type: 'rare_drop', u: 1, item: 'bronze_sword' });
   ok(cueLine('rare', find, [mira([])]) === null && /^Rare drop for Mira: /.test(cueLine('rare', find, [mira(['rare'])])), 'SND-8 an own hero\'s rare is its alert\'s line; with that alert off, this one');
   ok(['hit', 'crit', 'kill', 'death'].every((id) => cueLine(id, d({ type: 'kill', u: 1, t: 9 })) === null), 'SND-8 a blow or a fall is no chime: no line');
-  ok(askLine('sell', { result: { paid: 1200 } }) === 'The shop paid 1,200 gp.' && askLine('buy', { result: {} }) === 'Bought.' && askLine('work', { result: {} }) === null, 'SND-8 a sale, a buy with no price, a knock');
+  ok(askLine('sell', { result: { paid: 1200 } }) === 'Sold for 1,200 gp.' && askLine('buy', { result: {} }) === 'Bought.' && askLine('work', { result: {} }) === null, 'SND-8 a sale, a buy with no price, a knock');
+  ok(askLine('buy', { verb: 'blessing_buy', result: {} }, true) === null && askLine('buy', { verb: 'blessing_buy', result: {} }) === 'Bought.' && askLine('buy', { verb: 'shop_buy', result: { paid: 5 } }, true) === 'Paid 5 gp.', 'SND-8 under the new interface a Blessing has a line of its own, any other purchase as before');
+  /* one press, four heroes in turn (one of two tiers, one refused): one line, each hero once, only when the last purchase is in */
+  const lines = [], due = [], note = createBlessedNote({ later: (fn) => due.push(fn), drop: (n) => { due[n - 1] = null; }, say: (l) => lines.push(l) });
+  for (const [who, ok2] of [['Mira', true], ['Mira', true], ['Tankard', true], ['Bo', false], ['Wyn', true]]) { note('begin', { verb: 'blessing_buy' }); note('end', { verb: 'blessing_buy', result: { ok: ok2 } }, who); }
+  note('begin', { verb: 'shop_buy' }); note('end', { verb: 'shop_buy', result: { ok: true } }, 'Mira');
+  const early = lines.length; for (const fn of due) if (fn) fn();
+  ok(early === 0 && lines.join('|') === 'Blessing received: Mira, Tankard and Wyn', 'SND-8 one press blesses three heroes: ' + early + ' ' + lines.join('|'));
+  /* the Level a hunt ends on, which its scene never plays (hunting review H133): one line once the hunt is over; none for one the scene said, for a hero first
+     read, or with the sound off */
+  const rose = [], levels = createLevelNote({ chime: () => on, say: (l) => rose.push(l) }); let on = true;
+  levels.read(0, 'Nia', 1, true); levels.heard('Nia reaches Level 4.'); levels.read(0, 'Nia', 4, true); levels.read(0, 'Nia', 5, true); levels.read(1, 'Bo', 9, false);
+  const inHunt = rose.length;
+  levels.read(0, 'Nia', 5, false); levels.read(0, 'Nia', 5, false); const twice = levels.heard('Nia reaches Level 5.');
+  levels.read(0, 'Nia', 5, true); levels.heard('Nia reaches Level 6.'); levels.read(0, 'Nia', 6, false); on = false; levels.read(1, 'Bo', 10, false); on = true;
+  levels.read(0, 'Nia', 5, true); levels.read(0, 'Nia', 6, false);   // a death took Level 6, and the next hunt ends on it again
+  ok(inHunt === 0 && rose.join('|') === 'Nia reaches Level 5.|Nia reaches Level 6.' && twice === false, 'SND-8 the Level a hunt ends on: ' + inHunt + ' ' + rose.join('|') + ' ' + twice);
   const chat = new ChatStore({ account: { viewed: null, characters: () => [] }, now: () => 1000 });
   chat.note('Paid 5 gp.', false); chat.note('Mira reaches Level 6.', true);
   ok(chat.lines('system').length === 2 && chat.lines('system').every((l) => l.system === true) && chat.unread('system') === 1, 'SND-8 the chat keeps both lines; only the news is unread');
@@ -271,8 +304,8 @@ const bootSrc = readFileSync(join(ROOT, 'src/app/boot.js'), 'utf8'), halfSrc = r
 ok(/G\.mountSoundWatch\(win, account\)/.test(bootSrc), 'SND-7 boot mounts the sound watch (through the game half)');
 const importsOf = (src) => Array.from(src.matchAll(/^(?:import|export)[^;]*?from\s*'([^']+)'/gm), (m) => m[1]);
 ok(!importsOf(bootSrc).concat(importsOf(halfSrc)).some((f) => /sound-watch|render\/sound\.js|data\/sounds\.js/.test(f)), 'SND-7 neither boot nor the game half imports the watch, the player or the rows (SITE-10)');
-ok(importsOf(halfSrc).includes('../shell/sound-door.js'), 'SND-7 the game half hands boot the door');
-const doorSrc = readFileSync(join(ROOT, 'src/shell/sound-door.js'), 'utf8');
+ok(importsOf(halfSrc).includes('../shell/watch-doors.js'), 'SND-7 the game half hands boot the door');
+const doorSrc = readFileSync(join(ROOT, 'src/shell/watch-doors.js'), 'utf8');
 ok(/new URL\('\.\/sound-watch\.js', import\.meta\.url\)/.test(doorSrc) && !importsOf(doorSrc).some((f) => /sound-watch/.test(f)), 'SND-7 the door asks for the watch by URL, never by an import');
 ok('src/shell/sound-watch.js' in RUNTIME_MODULES, 'SND-7 the site build bundles the watch as a runtime entry');
 const cueSrc = readFileSync(join(ROOT, 'src/hunt-view/sound-cues.js'), 'utf8');

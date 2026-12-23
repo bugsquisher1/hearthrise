@@ -33,7 +33,7 @@ import { SIGNATURES, SIGNATURE_DROPS } from '../../data/signatures.js';
 import { PIXEL_DIR } from '../../data/item-art.js';
 import { TOWER_ART, SCALE } from '../../data/tower-art.js';
 import { text, attr, prop, rows, cls, element } from '../../render/paint.js';
-import { whole, localWhen } from '../../render/format.js';
+import { whole, timeLeft } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
@@ -323,7 +323,7 @@ export function patchChest(pane, cs, tw, sc) {
   prop(none, 'hidden', !!k || heldSaid);
   text(none, k || heldSaid ? '' : t('tower.no_keys'));
   patchFamilies(pane.querySelector('.tc-fams'), c ? c.families : []);
-  text(pane.querySelector('.tc-resets'), c && c.weekEnds !== null && c.families.length ? t('tower.week_resets', { when: localWhen(c.weekEnds, serverNow(cs), true) }) : '');
+  text(pane.querySelector('.tc-resets'), c && c.weekEnds !== null && c.families.length ? t('tower.week_resets', { left: timeLeft(c.weekEnds - serverNow(cs)) }) : '');
   /* A PRESS'S ANSWER stands in the keys' and the stokes' place (mock A, opened): the loot, the week, the keys of that kind left */
   cls(pane, 'is-result', !!sc.result);
   /* the stokes, the chance they move, the Cinders they burn and the warmth (shown with a key picked) */

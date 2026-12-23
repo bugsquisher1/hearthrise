@@ -153,6 +153,7 @@ export const BOOK = Object.freeze({
   use_cache: 'Baú',
   use_crafting: 'Material de Produção',
   use_trade: 'Material de {trade}',
+  use_bench: 'Material de Bancada',
   use_house: 'Material da Casa',
   use_temper: 'Material de Têmpera',
   use_carry: 'Material para Transferir Traços',
@@ -309,7 +310,7 @@ export const BOOK = Object.freeze({
   combat_skills: 'Habilidades de Combate',
   trade_skills: 'Coleta, Produção',
   /* o Glossário do novo Livro (src/data/text/book.js) */
-  word_stoke: 'Queima automática',
+  word_stoke: 'Queima Automática',
   word_temper: 'Têmpera',
   word_hunting_block: 'Tempo Extra de Caça',
   word_tally: 'Tarefas de Caça',

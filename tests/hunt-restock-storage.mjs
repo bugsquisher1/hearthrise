@@ -486,7 +486,7 @@ export function ammoUseRows() {
     const ppm = Math.round(ammoPerShot(def) * 1e6);
     if (honeOf({ ammo: id }, ITEMS)) { out[id] = { by: 'hone', ppm }; continue; }
     const roles = Object.keys(HUNT_ROLES).filter((r) => shootsItem(r, def)).sort();
-    if (roles.length) out[id] = { by: 'shot', ppm, roles };
+    if (roles.length) out[id] = { by: 'shot', ppm, roles, ...(def.firedBy ? { arm: def.firedBy } : {}) };
   }
   return out;
 }

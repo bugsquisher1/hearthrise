@@ -25,7 +25,8 @@
 //             loot, and offers Enter; at 1366x768 the picked ground keeps its name and the list a second ground; and he comes and goes on the
 //             server's clock under an open page: past the edge ONE read, no reload
 //   LW-GROUND A GROUND WEEKEND (MM-42) names its ground on the plate as a gain, writes one Hunts line, on its own ground, and says so on that
-//             ground's page and no other's; its press opens Hunts there; days off, the quiet plate names it and what it gives
+//             ground's page and no other's; its press opens Hunts there; days off, the quiet plate names it and what it gives; the day before, the
+//             plate says what it gives and when, and from a week before so does its own ground's page
 //   LW-CLOCK  THE SERVER'S CLOCK: an event starting within a day is a quiet "starts" plate and nothing in Hunts; in its last hour it
 //             counts down ("ends in 42m"); when the window closes on the server's clock the plate goes at once
 //
@@ -396,8 +397,27 @@ async function checks(overrides) {
       await hunts(page);
       const r = await read(page);
       if (r.plates.length !== 1 || r.plates[0].head !== 'Next: Mosslight Glade Weekend in 6 days' || r.plates[0].when !== '+25% Rare Drop Chance for 3 days' || r.plates[0].gain) fails.push('LW-GROUND six days off reads ' + JSON.stringify(r.plates));
-      if (Object.values(r.rows).some((l) => l.length) || r.page.length) fails.push('LW-GROUND a weekend not on yet writes in Hunts: ' + JSON.stringify({ rows: r.rows, page: r.page }));
+      if (Object.values(r.rows).some((l) => l.length)) fails.push('LW-GROUND a weekend not on yet writes in the Hunts list: ' + JSON.stringify(r.rows));
+      /* WHAT IT GIVES, BEFORE IT STARTS (played 2026-12-23: the sign and the Glade's page the day before said only when): its page says so from a week before, and no other's does */
+      const pageOf = async (id) => { await page.click('.hw-hunt[data-hunt="' + id + '"]').catch(() => fails.push('LW-GROUND ' + id + ' is not on the list')); await page.waitForTimeout(200); return (await read(page)).page; };
+      const glade = await pageOf('mosslight_glade'), sewer = await pageOf('millrace_sewer');
+      if (glade.length !== 1 || glade[0].text !== '+25% Rare Drop Chance Starts in 5d 18h' || sewer.length) fails.push('LW-GROUND six days off the pages read ' + JSON.stringify([glade, sewer]));
       await ctx.close();
+    }
+    {
+      /* the day before (the sign), and eight days off (nothing yet) */
+      const { ctx, page } = await open([FIND({ starts: iso(NOW + 17 * H), ends: iso(NOW + 77 * H), live: false })], QUOTE({}), 10);
+      const p = (await read(page)).plates[0] || {};
+      if (p.head !== 'Mosslight Glade Weekend' || p.when !== '+25% Rare Drop Chance, starts in 17h' || !p.soon || p.gain
+        || p.title !== '+25% Rare, Very Rare and Signature drop chance in Mosslight Glade. Starts in 17h.') fails.push('LW-GROUND the day before the plate reads ' + JSON.stringify(p));
+      await ctx.close();
+      const far = await open([FIND({ starts: iso(NOW + 8 * 24 * H), ends: iso(NOW + 11 * 24 * H), live: false })], QUOTE({}), 10);
+      await hunts(far.page);
+      await far.page.click('.hw-hunt[data-hunt="mosslight_glade"]').catch(() => fails.push('LW-GROUND the Glade is not on the list'));
+      await far.page.waitForTimeout(200);
+      const early = (await read(far.page)).page;
+      if (early.length) fails.push('LW-GROUND eight days off the Glade\'s page reads ' + JSON.stringify(early));
+      await far.ctx.close();
     }
     /* LW-CLOCK: soon, the last hour, and a window closing on the server's clock */
     {
@@ -449,6 +469,9 @@ const MUTANTS = [
   { name: 'a world XP event writes on every Hunts line', file: 'src/shell/live-events-view.js', from: "if (ON.has(x.state) && gains(x.e) && x.e.scope.includes(hunt))", to: "if (ON.has(x.state) && x.e.dial === 'xpPm' && reaches(x.e, hunt))", want: /LW-PLAY/ },
   { name: 'a quiet weekend says nothing', file: 'src/shell/live-events-view.js', from: '  if (out.length) return out;\n', to: '  return out;\n', want: /LW-NEXT/ },
   { name: 'a world boss reads as an XP gain', file: 'src/shell/live-events-view.js', from: "soon, gain: gains(e), ending: ending(x),", to: 'soon, gain: true, ending: ending(x),', want: /LW-BOSS/ },
+  { name: 'the day before, the sign says only when', file: 'src/shell/live-events-view.js', from: "e.dial === 'findPm' ? 'events.plate_starts_finds' : 'events.plate_starts'", to: "'events.plate_starts'", want: /LW-GROUND the day before/ },
+  { name: 'before it starts its ground says nothing', file: 'src/shell/live-events-view.js', from: "x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS", to: 'false', want: /LW-GROUND six days off the pages/ },
+  { name: 'its ground says it months before', file: 'src/shell/live-events-view.js', from: "x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS", to: "x.e.dial === 'findPm'", want: /LW-GROUND eight days off/ },
   { name: 'he comes and an open page never asks', file: 'src/shell/windows/world-boss-pane.js', from: '  settleBossEdge(cs);\n', to: '', want: /LW-POND he came/ },
   { name: 'an open page asks for his edge on every pass', file: 'src/session/world-boss.js', from: 'if (a.busy || now - a.at < Math.min(EDGE_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;', to: '', want: /LW-POND he came/ },
   { name: 'the finished event keeps its rows for three weeks', file: 'src/shell/windows/world-boss-pane.js', from: 'const awayLong = (b, now) => !b.live', to: 'const awayLong = (b, now) => false && !b.live', want: /LW-POND away with 0/ },

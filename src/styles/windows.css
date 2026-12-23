@@ -1566,6 +1566,8 @@
 /* her name whole, the day's count wrapping under itself in a narrow sheet (QA pass 14, 667x375: "Tamsin Reev" ran under "Paid today") */
 .ht-day { justify-self: end; font-size: var(--t-micro); color: var(--ink-3); text-align: right; }
 .ht-day > * { white-space: nowrap; }
+/* ...at its dots: with three pays made, the count, the reset and the cache are wider than the row, and stood over her name (played 2026-12-23, 1440x900) */
+.ht-day > .hh-sep { white-space: normal; }
 .ht-day-paid { color: var(--ink); font-weight: 700; }
 .ht-day.is-full .ht-day-paid { color: var(--gold-2); }
 .ht-voice { grid-column: 1 / -1; margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--gold); font-size: var(--t-small); line-height: 1.35; color: var(--ink); }

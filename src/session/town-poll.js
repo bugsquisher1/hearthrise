@@ -4,6 +4,7 @@
 // The re-reads the shell's display tick asks for an open hero (each answer is the whole character and REPLACES what is on screen, §6):
 //   settleDoneJob   a job whose end has passed on the server's clock (the sweep collects it and tells no one)
 //   landDoneTries   a running job with a try done since its last landing (the server puts those goods in Storage, the job runs on)
+//   settleNewDay    the server's day has ended under a hero in town
 //   settleAwaySeat  a party that holds an away seat, or hunts while this hero is in town
 // The fuel run's re-reads (watchTown, settleSpentBench, settleStaleTown: a town pointer the engine settled while the bag watched it) left
 // with the Great Hearth's fuel runs and the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05): no town pointer is left.
@@ -13,6 +14,8 @@ import { SESSION_CONFIG } from './config.js';
 import { openJobOf } from './trade-sections.js';
 import { landTradeJob } from './trade-intents.js';
 import { partyMembershipOf } from './party-sections.js';
+import { huntOf } from './hunt-sections.js';
+import { tallyOf } from './tally-sections.js';
 
 /**
  * Is a re-read due at `nowMs`? Not while one is in flight; else when townPollMs has passed since the
@@ -34,8 +37,14 @@ export function settleDoneJob(cs) {
   const job = cs && typeof cs.read === 'function' && typeof cs.load === 'function' ? openJobOf(cs) : null;
   const serverNow = job && typeof cs.serverNow === 'function' ? cs.serverNow() : null;
   if (!job || !Number.isFinite(serverNow) || serverNow < job.endsAt + JOB_SLACK_MS) return false;
-  let a = JOBS.get(cs);
-  if (!a || a.job !== job.id) { a = { job: job.id, at: -Infinity, n: 0, busy: false }; JOBS.set(cs, a); }
+  return readAgain(JOBS, cs, job.id);
+}
+const JOBS = new WeakMap();
+
+/* One more read of `cs` over `key` (the ended job, the ended day), kept in `asks`: each townPollMs further from the last, up to a minute. True when it asked. */
+function readAgain(asks, cs, key) {
+  let a = asks.get(cs);
+  if (!a || a.key !== key) { a = { key, at: -Infinity, n: 0, busy: false }; asks.set(cs, a); }
   const now = typeof cs.now === 'function' ? cs.now() : Date.now();
   if (a.busy || now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;
   a.busy = true;
@@ -44,7 +53,25 @@ export function settleDoneJob(cs) {
   Promise.resolve().then(() => cs.load()).catch(() => false).then(() => { a.busy = false; });
   return true;
 }
-const JOBS = new WeakMap();
+
+/**
+ * THE SERVER'S DAY ENDED UNDER A HERO IN TOWN (played 2026-12-23: a page left open in town over the reset kept "Paid today: 3 of 3", and Tamsin never paid
+ * the task that waited for the new day until a reload). A hero in town gets no answers, so past the day's end the section names (tally `day_ends_at`, the
+ * server's clock) every open one is read again (one hr_load, no settle) until the section names another day. A hero in a hunt has it from its own answers.
+ * The pages open at the reset ask over DAY_SPREAD_MS, never all in one second. The answer REPLACES the record (§6). True when it asked.
+ */
+export function settleNewDay(cs) {
+  const tally = cs && typeof cs.read === 'function' && typeof cs.load === 'function' ? tallyOf(cs) : null;
+  const ends = tally && tally.dayEndsAt ? Date.parse(tally.dayEndsAt) : NaN, serverNow = tally && typeof cs.serverNow === 'function' ? cs.serverNow() : null;
+  if (!Number.isFinite(ends) || !Number.isFinite(serverNow) || serverNow < ends + DAY_SLACK_MS) return false;
+  const h = huntOf(cs);
+  if (h && !h.ended) return false;
+  if (serverNow < ends + DAY_SLACK_MS + Math.abs(Math.trunc(cs.receivedAt || 0)) % DAY_SPREAD_MS) return false;
+  return readAgain(DAYS, cs, tally.dayEndsAt);
+}
+const DAYS = new WeakMap();
+const DAY_SLACK_MS = 1000;
+const DAY_SPREAD_MS = 15000;
 
 /**
  * A RUNNING JOB'S FINISHED TRIES LAND WHILE SOMEONE IS ONLINE (Tyler 2026-12-19: he had to stop a job to get its goods; 1365-job-landing.sql).

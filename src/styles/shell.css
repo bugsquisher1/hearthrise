@@ -120,6 +120,7 @@
 .hs-tally-none { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-micro); color: var(--ink-2); }
 .hs-tally-none[hidden] { display: none; }
 .hs-tally-open .hs-tally-go { font-family: var(--f-ui); letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; }
+:root[data-ui="iron"] .dc-foot > button.is-long { font-family: var(--f-ui); letter-spacing: 0; }   /* the death card's Bless over a name of twenty letters (death-iron.js) */
 .hs-tally-open:hover .hs-tally-go { color: var(--ink); }
 .hs-tally-list { min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .hs-tally-row { font-size: var(--t-micro); color: var(--ink); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }

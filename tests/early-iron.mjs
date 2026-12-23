@@ -26,7 +26,7 @@
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css
+// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -464,7 +464,7 @@ const MUTANTS = [
   ['EI-1 a bad name is sent', 'src/shell/windows/recruit.js', 'if (bad >= 0 || sameTyped(p.names) >= 0) {', 'if (false) {'],
   ['EI-2 Keep is on with nothing chosen', 'src/shell/windows/cache.js', "press('cb-keep', v.step === 'open', sc.pick === null ? t('early.cb_choose_one')", "sc.pick ??= 0; press('cb-keep', v.step === 'open', sc.pick === null ? t('early.cb_choose_one')"],
   ['EI-3 the Bless press breaks inside the name', 'src/shell/windows/death-iron.js', "{ name: held(name), price: held(gold(cost)) }", '{ name, price: gold(cost) }'],
-  ['EI-3 a long name takes the Bless press to three lines', 'src/styles/early.css', '.dc-foot > button.is-long { font-family: var(--f-ui); letter-spacing: 0; }', '.dc-foot > button.is-long { letter-spacing: .1em; }'],
+  ['EI-3 a long name takes the Bless press to three lines', 'src/styles/shell.css', '.dc-foot > button.is-long { font-family: var(--f-ui); letter-spacing: 0; }', '.dc-foot > button.is-long { letter-spacing: .1em; }'],
   ['EI-3 the card leaves out what the Blessing saved', 'src/shell/windows/death-iron.js', "t('early.dc_saved')", "t('early.dc_level')"],
   ['EI-7 a slain hero keeps its place in the party', 'src/shell/widgets/iron-fallen.js', 'return !own || !slots.has(own.slot);', 'return true;'],
   ['EI-7 the fight shows through the card', 'src/styles/early.css', '::before { opacity: .96;', '::before { opacity: .74;'],

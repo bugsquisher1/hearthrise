@@ -17,7 +17,7 @@
 //   SM-5  Report Player: who, the Level and the quoted line are the server's; Report waits for a reason; one report is sent, Block only when marked
 //   SM-6  Share Plan: Copy copies the hero's own code; a broken code says so; a read code lists what changes, and Use sends those settings alone
 //   SM-7  Credits: every author of the shipped art, sounds and fonts, each license link its own file
-//   SM-9  in Portuguese and Polish at 1366×768 nothing is cut or scrolled sideways, and a page inside another window names that window beside its own name
+//   SM-9  in Portuguese and Polish at 1366×768 nothing is cut or scrolled sideways, and a page inside another window has one name on the plate, with Back beside it
 //   SM-8  the switch off: the live windows as they were, the new bodies, their sheet and their words never asked for
 //   SM-10 Blocked players in Settings opens Friends on its block list, in both interfaces
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -102,7 +102,7 @@ async function openReport(page, word = 'Report') {
 }
 const REPORT = { 'pt-BR': 'Denunciar', 'pl-PL': 'Zgłoś' };   // the menu's own row, in the player's language
 async function up(open, fails, rule, id, o = {}) {
-  const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts }), page = r.page;
+  const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts, oneHero: id === 'account' }), page = r.page;
   if (r.up) { if (id === 'report-player') await openReport(page, REPORT[o.lang]).catch(() => {}); else if (id === 'hud') await openWin(page, 'u', 'hud'); else await openById(page, id); }
   const drawn = r.up && await wait(page, ([q, flex]) => { const e = document.querySelector(q); return !!e && (!flex || getComputedStyle(e).display !== 'block') && e.innerText.length > 30; }, o.iron === false ? [w(id) + '.hs-win-body', false] : [w(id) + '.sm', true], 12000);
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open: ' + JSON.stringify(await page.$eval(w(id), (e) => e.innerText.slice(0, 80)).catch(() => 'no window')) + ' ' + r.errors.slice(0, 2).join(' | '));
@@ -147,9 +147,9 @@ async function looks(open, shot, fails) {
   await Promise.all([0, 1].map(async () => { while (jobs.length) await one(jobs.shift()); }));
 }
 
-/* the title's two names and whether they lie over each other, and what stands past the edge of the thing that holds it */
-const HEAD = (id) => { const h = document.querySelector('[data-hs-win="' + id + '"] > .hs-win-head'), box = (e) => e.getBoundingClientRect(), crumb = h.querySelector('.hs-win-crumb:not([hidden])'), name = h.querySelector('.hs-win-name'), plate = box(h.querySelector('.hs-win-title'));
-  return { says: h.querySelector('.hs-win-title').innerText.replace(/\s+/g, ' ').trim(), over: !!crumb && box(crumb).right > box(name).left + 1, tight: !!crumb && box(name).left - box(crumb).right < 3 && !/\s$/.test(crumb.textContent), past: box(name).right > plate.right || box(crumb || name).left < plate.left }; };
+/* the page's title: the names in sight on its plate, whether the last stands past it, and Back */
+const HEAD = (id) => { const h = document.querySelector('[data-hs-win="' + id + '"] > .hs-win-head'), box = (e) => e.getBoundingClientRect(), seen = (e) => e.getClientRects().length > 0, names = [...h.querySelectorAll('.hs-win-title > span')].filter(seen), plate = box(h.querySelector('.hs-win-title'));
+  return { names: names.map((e) => e.innerText.trim()), past: names.some((e) => box(e).right > plate.right || box(e).left < plate.left), back: seen(h.querySelector('.hs-back')) }; };
 async function tongues(open, shot, fails) {
   const jobs = ['pt-BR', 'pl-PL'].flatMap((lang) => VIEWS.map((view) => ({ lang, view }))).concat([null, 'pt-BR', 'pl-PL'].map((lang) => ({ lang, page: true })));
   const one = async ({ lang, view, page: asPage }) => {
@@ -162,7 +162,7 @@ async function tongues(open, shot, fails) {
         await page.waitForTimeout(600);
         const h = await page.evaluate(HEAD, 'settings');
         await shot(page, 'small-page-' + at('account'));
-        if (h.over || h.tight || h.past || !/›/.test(h.says)) fails.push('SM-9 the title of ' + at('account') + ' in Settings reads ' + JSON.stringify(h));
+        if (h.names.length !== 1 || h.past || !h.back) fails.push('SM-9 the title of ' + at('account') + ' in Settings reads ' + JSON.stringify(h));
       }
       await r.ctx.close();
       return;
@@ -444,8 +444,8 @@ const MUTANTS = [
   ['SM-6 Current counts the plan, not what is learned', 'src/session/plan-share.js', 'learned: roads ? pointsSpent(roads.nodes) : null', 'learned: roads ? pointsSpent(roads.builds[PLAN_KEY] || roads.nodes) : null'],
   ['SM-6 saved talents do not say where they went', DIR + 'share.js', "kept = r.state === 'same' && !r.held", 'kept = false'],
   ['SM-6 a refused Copy leaves the code unselected', 'src/shell/windows/plan-share.js', 'if (!ok) { out.focus(); out.select(); }', ''],
-  ['SM-9 the page\'s name lies over the window\'s', 'src/styles/iron.css', '.hs-win-crumb:not([hidden]) + .hs-win-name { margin-left: 0; }', '.hs-win-crumb:not([hidden]) + .hs-win-name { }'],
-  ['SM-9 the account\'s two lists are as wide as their words', 'src/styles/iron-small.css', 'gap: 10px; white-space: normal; }', 'gap: 10px; }'],
+  ['SM-9 the page\'s name lies over the window\'s', 'src/styles/iron.css', '.hs-win-crumb { display: none; }', '.hs-win-crumb { }'],
+  ['SM-9 the account\'s two lists stand one over the other', 'src/styles/iron-small.css', '.is-facts { grid-template-columns: auto auto; ', '.is-facts { grid-template-columns: 1fr; '],
   ['SM-9 the button is as narrow as its English word', 'src/styles/iron-small.css', 'minmax(0, 1fr) 132px', 'minmax(0, 1fr) 112px'],
   ['SM-10 Settings opens Friends where it was', 'src/shell/windows/settings.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);', 'if (r && r.open && r.tab) ctx.show(r.open);'],
   ['SM-10 the new Settings opens Friends where it was', 'src/shell/windows/settings-iron.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab); else ', ''],

@@ -117,7 +117,6 @@
 :root[data-ui="iron"] .dc-say { margin-top: 5px; font: 700 var(--t-micro)/1.3 var(--f-ui); color: var(--k-warn); }
 :root[data-ui="iron"] .dc-foot { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
 :root[data-ui="iron"] .dc-foot > button { width: 100%; height: auto; min-height: calc(16 * var(--m-ap)); white-space: normal; text-wrap: balance; }   /* a long name or a long language takes a second line */
-:root[data-ui="iron"] .dc-foot > button.is-long { font-family: var(--f-ui); letter-spacing: 0; }
 :root[data-ui="iron"] .dc-more { margin-top: 6px; }
 :root[data-ui="iron"] .dc-swap { display: grid; }
 :root[data-ui="iron"] .dc-swap > * { grid-area: 1 / 1; min-width: 0; }

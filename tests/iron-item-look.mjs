@@ -33,6 +33,8 @@
 //   IL-19 a Trait beside a worn one of its kind says which piece takes its place; its tooltip names every other of the kind
 //   IL-20 a ring with Surge: its name on its own line, then the chance and the 50% as label and value rows, each on one line, in the three languages
 //         (owner, 2026-12-23, on "6.7% of your spells, abilities and heals land half again as hard")
+//   IL-21 a worn weapon with an imbuement for it held: Imbue stands beside Change Equipment and opens the list with its price; with none held there is no Imbue.
+//         Each fact of that list has its own line, also once Work's sheet has come (its .hw-fit-name ran them together: 2026-12-23)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
 // ci-run: node tests/iron-item-look.mjs
@@ -475,11 +477,38 @@ async function checks(overrides, shots, opts) {
       if (!r.name || r.rows.length !== 2 || !/^6[.,]7%$/.test(r.rows[0].value) || r.rows[1].value !== '+50%' || r.rows.some((x) => !x.label || !x.flat)) fails.push('IL-20 Surge in ' + lang + ' reads ' + JSON.stringify(r));
       await ctx.close();
     }
+    if (runs('IL-21')) for (const [lang, held] of [['en', 2], ['pt-BR', 2], ['pl-PL', 2], ['en', 0]]) {
+      const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => {
+        town(e); e.equipment = { weapon: 'iron_sword' }; e.state.gold = 9000; e.imbues = { worn: {}, fees: { fire_edge: 6813 }, wearable: { fire_edge: true } };
+        if (held) e.inventory = Object.assign({}, e.inventory, { imbue_fire_edge: held });
+      } });
+      if (!up || !(await openBag(page))) { fails.push('IL-21 CONTROL: the Inventory did not open in ' + lang); await ctx.close(); continue; }
+      await page.evaluate(() => new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/src/styles/work.css'; l.onload = ok; l.onerror = no; document.head.append(l); }));
+      await go(page, B + '.hw-doll [data-slot="weapon"]');
+      await shot(page, 'item-imbue-' + lang + '-' + held);
+      const acts = await page.evaluate((b) => { const l = [...document.querySelectorAll(b + '.iv-item.is-on .it-first > button')]; return { n: l.length, rows: new Set(l.map((e) => Math.round(e.getBoundingClientRect().top))).size, cut: l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; }, B);
+      if (acts.n !== (held ? 3 : 2) || acts.rows !== 1 || acts.cut.length) fails.push('IL-21 a worn sword with ' + held + ' Fire Edge held, in ' + lang + ', offers ' + JSON.stringify(acts));
+      if (held && acts.n === 3) {
+        await page.click(B + '.iv-item.is-on .it-first > button:nth-child(3)');
+        await wait(page, (b) => !!document.querySelector(b + '.iv-slot [data-hs-act="imbue"]'), B, 6000);
+        const row = await page.evaluate((b) => {
+          const e = document.querySelector(b + '.iv-slot [data-hs-act="imbue"]'), li = e && e.closest('li'), r = e && e.getBoundingClientRect(), top = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return li && { off: e.disabled, seen: !!top && e.contains(top), price: /6[.,\s\u00a0]?813/.test(e.textContent), lines: [...li.querySelectorAll('.hw-fit-name > *')].filter((x) => x.textContent).map((x) => { const q = x.getBoundingClientRect(); return [q.top, q.bottom].map(Math.round); }) };
+        }, B);
+        if (!row || row.off || !row.seen || !row.price) fails.push('IL-21 Imbue in ' + lang + ' opens ' + JSON.stringify(row));
+        else if (row.lines.length < 3 || row.lines.some((l, i) => i && l[0] < row.lines[i - 1][1] - 2)) fails.push('IL-21 the imbuement\'s facts run together in ' + lang + ': ' + JSON.stringify(row.lines));
+      }
+      await ctx.close();
+    }
   });
 }
 
 const SHEET = 'src/styles/iron-inventory.css', INV = 'src/shell/windows/inventory/';
 const MUTANTS = [
+  ['IL-21 a worn piece offers no Imbue', INV + 'item-presses.js', 'if (imbuesFor(st.cs, sub.slot)) btn(', 'if (false) btn('],
+  ['IL-21 Imbue shows with none held', INV + 'item-presses.js', 'return !!id && imbueSlotOf(id) === slot; });', 'return false; }) || !!imbueSectionOf(cs);'],
+  ['IL-21 Work\'s sheet takes the names of every list', 'src/styles/work.css', '.hw-job-fit-name { display: block;', '.hw-fit-name { display: block;'],
   ['IL-11 the two rows are read off squares a page hides', INV + 'iron.js', "root.querySelector('.iv-view').offsetHeight * 24", "((root.querySelector('.iv-cells .hw-pocket') || root).offsetHeight ? root.querySelector('.iv-view').offsetHeight : 0) * 24"],
   ['IL-10 the alerts do not count Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'", "'"],
   ['IL-10 nothing says the item closed', INV + 'iron-item.js', 'versus(root, null); tellHud(pane, ctx); return;', 'versus(root, null); return;'],

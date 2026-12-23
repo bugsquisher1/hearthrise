@@ -66,9 +66,9 @@ function account(e, { orders = true, lit = true } = {}) {
   tj.recipes = [
     { id: 'meal_b0', name: 'Cook Shrimp', trade: 'cooking', kind: 'meal', band: 0, face: 'cooked_shrimp', r_level: 1, inputs: { shrimp: 1 },
       quote: { ok: true, count: 3, fee: 0, made: 438, ends_at: new Date(Date.parse(at) + 4 * HOUR).toISOString() }, order: order(438, 438, 1, 438, { shrimp: 438 }, at, 30) },
-    { id: 'meal_b1', name: 'Press Turnip Juice', trade: 'cooking', kind: 'meal', band: 1, face: 'turnip_juice', r_level: 11, inputs: { turnip: 1 },
+    { id: 'meal_b1', name: 'Press Turnip Juice', trade: 'cooking', kind: 'meal', band: 1, face: 'turnip_juice', r_level: 11, inputs: { shrimp: 1, turnip: 1 },   // shrimp held, turnips not: the short line names the turnip (T115)
       quote: { ok: false, error: 'short_inputs', item_id: 'turnip' }, order: Object.assign({}, short, { item_id: 'turnip' }),
-      each: { lot: 1, ms: 60000, xp: 60, level: 12, needs: { turnip: 1 }, short: { turnip: 1 } } },
+      each: { lot: 1, ms: 60000, xp: 60, level: 12, needs: { shrimp: 1, turnip: 1 }, short: { turnip: 1 } } },
     { id: 'meal_b2', name: 'Bake Bread', trade: 'cooking', kind: 'meal', band: 2, face: 'bread', r_level: 21, inputs: { wheat: 1 },
       quote: { ok: false, error: 'rung_locked', level: 12, need: 21 }, order: { ok: false, error: 'rung_locked', level: 12, need: 21, lot: 1, max: 0 } },
     { id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', kind: 'bar', band: 0, face: 'bronze_bar', r_level: 1, inputs: { copper_ore: 2 },
@@ -182,6 +182,9 @@ async function checks(overrides, shots, opts) {
         const sh = await page.$eval(W + '.wk-board', (b) => ({ short: Array.from(b.querySelectorAll('.wk-in.is-short')).map((e) => e.textContent).join(), start: b.querySelector('.wk-start').disabled, why: b.querySelector('.wk-start').getAttribute('data-off-why'), name: b.querySelector('.wk-name').textContent }));
         await shot(page, 'work-iron-short-' + viewport.width);
         if (!/Owned 0/.test(sh.short) || !/Missing/.test(sh.short) || !sh.start || !sh.why || sh.name !== 'Turnip Juice') fails.push('WK-3 the short job' + at + ' reads ' + JSON.stringify(sh));
+        /* T115: the red line names the material the hero lacks, not the recipe's first one (the shrimp is held) */
+        const line = await page.$eval(W + '.wk-supply', (e) => e.firstElementChild.textContent);
+        if (!/Turnip/.test(line) || /Shrimp/.test(line)) fails.push('WK-3 the short line' + at + ' reads ' + JSON.stringify(line));
         /* ...and still says what 100 of it would take and give (1686 each: a minute a lot), so the player sees why to go and get turnips */
         const pv = await page.evaluate(LOOK, W);
         if (pv.takes !== '1h 40m' || !/^[\d,]+ Cooking/.test(pv.xp || '') || pv.out !== '100 Turnip Juice' || !/Missing 100/.test(sh.short)) fails.push('WK-3 the short job\'s preview' + at + ' reads ' + JSON.stringify({ takes: pv.takes, xp: pv.xp, out: pv.out, short: sh.short }));
@@ -370,6 +373,7 @@ const MUTANTS = [
     ['WK-2 a running job is drawn short from the bag', 'src/shell/windows/work-iron/order.js', "running ? 'taken' : shortNow ? 'short' : 'held'", "running ? 'short' : shortNow ? 'short' : 'held'"],
     ['WK-2 a preset sends tries, not the amount', 'src/shell/windows/work-iron/order.js', "return pickAmount(ctx.account, cs, r.id, n, repaint);", "return pickAmount(ctx.account, cs, r.id, Math.ceil(n / Math.max(1, f.lot)) * 7, repaint);"],
     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
+    ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lackOf(st, r, need) || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
     ['WK-3 a short job hides its time', 'src/shell/windows/work-iron/order.js', ": pv ? leftSpan(pv.ms) : f.asking", ": f.asking"],
     ['WK-3 a short job previews one lot, not the amount', 'src/shell/windows/work-iron/order.js', "Math.ceil(ea.needs[id] * pv.times)", "ea.needs[id]"],
     ['WK-3 a short job loses the press to its maker', 'src/shell/windows/work-iron/order.js', "maker = shortNow ? makerOf(st, r, need) : null", "maker = null"],

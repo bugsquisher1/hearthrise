@@ -22,8 +22,8 @@
 //   GC-9  ANOTHER WEIGHT'S ARMOR (lootShareOf, rollDropTable): a plate hero lands leather and cloth at OFF_WEIGHT_PM of the plate's pace, in the same
 //         shares of shapes, with no draw added; another way's weapon, off-hand or named piece never; a hero with no weapon lands every row whole
 //   GC-7  SPARE FOR THE WHOLE ACCOUNT (playtest 2026-12-18: a tank's Sell spare gear took the hood the mage would wear): a piece any open
-//         hero has a use for is never in the sale (loot-for.js spareOf), nor is armor of a weight its holder does not wear (lane/hunt-drops), and one no
-//         hero wants still is
+//         hero has a use for is never in the sale (loot-for.js spareOf), nor is armor of a weight its holder does not wear (lane/hunt-drops), nor what
+//         another of its saved loadouts wears, and one no hero wants still is
 //   GC-6  TOP LOOT NEVER HEADS WITH JUNK (blind playthrough 2026-12-13, C1-F17, C2-F22; loot-for.js topLoot): a find a hero can use first,
 //         with whose it is, then the card's order, Junk last; and the bag files a sell-only Rare drop under Valuables, never "Rare", the
 //         word a Trait piece stands as
@@ -134,12 +134,12 @@ export function check(o) {
   if (!sp) out.push('GC-5 no Sell spare gear row');
   else {
     if (JSON.stringify(sp.lines) !== JSON.stringify([{ item: 'bronze_helm', qty: 2 }])) out.push('GC-5 the spare row sells ' + JSON.stringify(sp.lines) + ', not the outgrown helm alone (the boots are the Sell row\'s)');
-    if (sp.title !== 'Sell 1 spare piece for 20 gp') out.push('GC-5 the spare row reads "' + sp.title + '"');
+    if (sp.title !== 'Sell 2 spare pieces for 20 gp') out.push('GC-5 the spare row reads "' + sp.title + '"');
   }
   if (!sell || !sell.lines.some((l) => l.item === 'bronze_boots')) out.push('GC-5 the Sell row lost the stack its plan marks');
   const two = o.company([{ slot: 0, name: 'Hollis', town: steps }, { slot: 1, name: 'Mirela', town: steps }]);
   const fold = two.steps.find((s) => s.id === 'spare');
-  if (!fold || fold.count !== 2 || !Array.isArray(fold.per) || fold.per.length !== 2 || fold.title !== 'Sell 2 spare pieces for 40 gp') out.push('GC-5 the company does not fold Sell spare gear into one row: ' + JSON.stringify(fold && [fold.count, fold.title]));
+  if (!fold || fold.count !== 4 || !Array.isArray(fold.per) || fold.per.length !== 2 || fold.title !== 'Sell 4 spare pieces for 40 gp') out.push('GC-5 the company does not fold Sell spare gear into one row: ' + JSON.stringify(fold && [fold.count, fold.title]));
   /* THE TIES ARE ON THE CARD (blind replay 2026-12-15: "Equip 1 better piece" beside an empty helmet slot and five pieces in the bag): a slot Equip
      upgrades leaves to the player is a Choose row naming the pieces, opening the bag, never the gold press; the company folds it by hero */
   const tie = { ops: {}, picks: [], choices: [{ slot: 'helmet', ids: ['bronze_helm', 'bronze_helm_reinforced'] }, { slot: 'boots', ids: ['bronze_boots', 'leather_boots'] }] };
@@ -174,6 +174,12 @@ export function check(o) {
   const sale = (heroes) => o.spare(tank, bag7, { locked: new Set(), loot: {} }, shop7, heroes).lines.map((l) => l.item).join();
   if (sale([tank]) !== HOOD + ',bronze_helm') out.push('GC-7 Hollis alone sells ' + sale([tank]) + ', want the old hood and the Bronze Helm, never the hood of his own tier');
   if (sale([tank, bram]) !== HOOD) out.push('GC-7 with a bare-headed plate hero on the account the tank sells ' + sale([tank, bram]) + ', want the old hood alone');
+  /* ...and a piece one of his other loadouts wears stays (played 2026-12-23: the sale took Loadout 3's Bronze Helm and Equip Loadout refused the set); the
+     loadout in use is what he wears, so a second copy of a worn piece still goes */
+  const kits = (inUse) => ({ ...tank, read: (k) => (k === 'hunt_settings' ? { preset: inUse, slots: [] } : k === 'hunt_presets' ? [{ preset: 0, name: 'Loadout 1', gear: { weapon: 'iron_sword', helmet: 'iron_helm' } }, { preset: 1, name: 'Loadout 2', gear: { weapon: 'iron_sword', helmet: 'bronze_helm' } }] : tank.read(k)) });
+  const kept = (inUse) => { const h = kits(inUse); return o.spare(h, bag7, { locked: new Set(), loot: {} }, shop7, [h]).lines.map((l) => l.item).join(); };
+  if (kept(0) !== HOOD) out.push('GC-7 with a second loadout that wears the Bronze Helm Hollis sells ' + kept(0) + ', want the old hood alone');
+  if (kept(1) !== HOOD + ',bronze_helm') out.push('GC-7 the loadout in use keeps a piece he took off: sells ' + kept(1));
   return out;
 }
 
@@ -191,6 +197,7 @@ const MUTANTS = [
   ['GC-9', 'another weight on its own die', (o) => { o.roll = (t, m, rng, fit) => rollDropTable(t, m, rng, fit && ((d) => { const s = fit(d); return s > 0 && s < 1 ? rng.next() < s : s; })); }],
   ['GC-7', 'the hood of his own tier sold too', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return { ...r, lines: [...r.lines, { item: 'adept_helmet', qty: 1 }] }; }; }],
   ['GC-7', 'an outgrown hood never sold', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf(cs, bag.filter((b) => b.id !== HOOD), rules, shop, heroes); }],
+  ['GC-7', 'the sale takes what a saved loadout wears (2026-12-23)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf({ ...cs, read: (k) => (k === 'hunt_presets' ? undefined : cs.read(k)) }, bag, rules, shop, heroes); }],
   ['GC-7', 'spare reads the viewed hero alone', (o) => { o.spare = (cs, bag, rules, shop) => spareOf(cs, bag, rules, shop); }],
   ['GC-1', 'every drop the standard piece', (o) => { o.cutOfDrop = (id) => id; }],
   ['GC-1', 'the die bent toward the standard piece', (o) => { o.cutOfDrop = (id, u) => cutOfDrop(id, u * u); }],

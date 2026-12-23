@@ -13,7 +13,7 @@ export const OUTFITS = {
   'Tunic': 'Túnica',
   'Hooded Leathers': 'Couros com Capuz',
   'Hair': 'Cabelo',
-  'Skirt Panel': 'Painel da Saia',
+  'Skirt Panel': 'Saia',
   'Scholar’s Robe': 'Manto de Erudito',
   'Hat': 'Chapéu',
   'Robe': 'Manto',

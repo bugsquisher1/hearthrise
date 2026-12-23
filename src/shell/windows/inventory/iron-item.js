@@ -28,9 +28,10 @@ import { levelOf } from '../../../session/character-sections.js';
 import { huntOf, barAbilities } from '../../../session/hunt-sections.js';
 import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
 import { pieceName, pieceLevel, traitRules, standingWord } from '../../piece-words.js';
+import { traitName, traitUse } from '../../../render/source-names.js';
 import { signatureRuleOf, signatureNeedOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
-import { itemOf, ammoDamage } from '../../item-verdicts.js';
+import { itemOf, ammoDamage, stackClash, stackMates } from '../../item-verdicts.js';
 import { shownLevel } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem, tellHud } from './item-place.js';
@@ -77,20 +78,26 @@ function headHtml(st, ctx, sub, price, sold) {
 }
 
 /* ── what it gives: attributes against what is worn there, its Traits; a stack that is no gear, its effect ── */
-function traitsHtml(st, id, piece) {
-  const sig = signatureRuleOf(id, piece), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
+/* Traits of one kind count once on a hero, a party's once in the party: red with what takes its place on this hero, else the names, on the Trait's own tooltip */
+function stackHtml(tr, item, mine, rows) {
+  const hit = stackClash(tr.id, item, mine, rows);
+  return hit ? IK.row(t('details.no_stack'), traitName(hit.id) + ' (' + (hit.hero ? hit.hero.name : hit.item.piece ? pieceName({ base: hit.item.id, signature: hit.item.signature }) : itemName(hit.item.id)) + ')', { tone: 'loss', cls: 'it-needs' }) : '';
+}
+const stackTip = (id) => { const l = stackMates(id).map(traitName).concat(traitUse(id).party ? [t('details.no_stack_party')] : []); return l.length ? t('details.no_stack') + ': ' + l.join(', ') : ''; };
+function traitsHtml(st, id, piece, mine, rows) {
+  const sig = signatureRuleOf(id, piece), item = itemOf(piece || id), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
   /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk is one short line */
-  const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : '')) => '<p class="it-trait ' + c + '">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
+  const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : ''), tip = '') => '<p class="it-trait ' + c + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
   /* the ability a Signature's rule starts from, red when the viewed hero can't play it: the hover card's own reading, so the two never differ */
   const need = sig ? signatureNeedOf(id, piece, { equipment: st.eq, bar: barAbilities(st.cs) }) : null;
   return (sig ? sec(t('details.signature'), esc(t('details.signature_one'))) + line('', sig) : '')
     + (need ? IK.row(t('item.sig_needs'), need.text, { tone: need.short ? 'loss' : '', cls: 'it-needs' }) : '')
-    + (list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x) => line(x.head, x.text)).join('') : '')
+    + (list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text, undefined, stackTip(item.traits[i].id)) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, perkWords(p, pm), 'is-perk')).join('') : '');
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');
 const HALF_ROW = 24, HOLE = '\u0001';
-function factsHtml(st, sub, mine) {
+function factsHtml(st, sub, mine, rowsOf = []) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
   if (!isWorn(id)) {
     const rows = effectsOf(id, st.level), words = flavourOf(id);
@@ -120,7 +127,7 @@ function factsHtml(st, sub, mine) {
   const side = ammo ? '' : slot ? esc(t('details.worn_by', { hero: nameOf(st.cs) || '' }))
     : worn ? esc(t('details.versus', { item: HOLE })).replace(HOLE, () => '<b>' + esc(worn.piece ? pieceName({ base: worn.id, signature: worn.signature }) : itemName(worn.id)) + '</b>')
       : mine && mine.slot ? esc(t('details.versus_empty')) : '';
-  return (rows.length ? sec(t('details.attributes'), side) + '<div class="it-two">' + rows.join('') + '</div>' : '') + traitsHtml(st, id, piece);
+  return (rows.length ? sec(t('details.attributes'), side) + '<div class="it-two">' + rows.join('') + '</div>' : '') + traitsHtml(st, id, piece, mine, rowsOf);
 }
 
 /* ── the heroes: one row each, or the whole table ── */
@@ -198,7 +205,7 @@ export function patchItem(root, st, ctx) {
   const wide = !!sc.wide && gear && rows.some((r) => r.verdict !== 'cannot') && rows[0].slot !== 'ammo';
   markup(pane.querySelector('.it-head'), headHtml(s, ctx, sub, price, at.tiny && !wide && !sub.slot));
   /* the whole table takes the place of the attributes and Traits it repeats */
-  markup(pane.querySelector('.it-facts'), wide && !sc.ask ? '' : factsHtml(s, sub, mine));
+  markup(pane.querySelector('.it-facts'), wide && !sc.ask ? '' : factsHtml(s, sub, mine, rows));
   /* a question takes the comparison's place, so the window neither grows nor scrolls for it */
   markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim, at.short) : '');
   markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short, tiny: at.tiny }));

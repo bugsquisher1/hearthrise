@@ -406,7 +406,7 @@ const MUTANTS = [
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
   ['IM-9 a reload is called an absence', WATCH, '!told && !uiIron(win.document)', '!told'],
   ['IM-9 a sale leaves the gold as it was', WATCH, '      cs.load();\n', ''],
-  ['IM-12 a small laptop keeps the scales over the order', 'src/styles/iron-market.css', '.is-low .mk-scene { display: none; }', '.is-low .mk-scene { opacity: .9; }'],
+  ['IM-12 a small laptop keeps the scales over the order', 'src/styles/iron-market.css', '.is-low:not([data-leaf="closed"]) .mk-scene { display: none; }', '.is-low .mk-scene { opacity: .9; }'],
   ['IM-12 New Offer opens its whole store on a short screen', 'src/styles/iron-market.css', '.is-short .mk-socks { max-height: calc(24 * var(--m-ap));', '.is-short .mk-socks { max-height: none;'],
   ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
 ];

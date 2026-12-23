@@ -135,14 +135,12 @@ function midway(w, cap, room, crest) {
    view. The Hunt Report, a whole stage, gives up a few px to stand there (`roomFor`); a taller one goes on over the action bar and says so, so the bar waits (iron-hud.css). One the player dragged stays put, but never grows past the World's foot (H57).
    A popup hangs by its middle (shell.css translate -50%), so offsetTop is that middle, whatever row of CSS set it; the death card has a place of its own. */
 const GIVES_PX = 48;
-/* Choose a Side hides the action bar while it stands (iron-town.css), so it takes that room too: held above a bar nobody sees, it showed two lines of each side */
-const TAKES_BAR = Object.freeze(['faction-join']);
 /** The height a report that needs `h` px is held to: `above` the action bar when it is over that by no more than it gives up and its stage (`least`, the px
  *  that never shrink) still stands there, else the `whole` room under the hunt's bar. Its left column asks for no more than this (windows/hunt-summary-iron.js
  *  growLeft): asking past it drew a second scrollbar down the window's edge to nothing (hunting review 2026-12-23 H146). Pure. */
 export const roomFor = (h, above, whole, least = 0) => (h > above && h <= above + GIVES_PX && least <= above ? above : whole);
 function liftModal(w, layer, bars, gap, tops = [], corner = []) {
-  const r = w.classList.contains('is-size-r') || TAKES_BAR.includes(w.getAttribute('data-hs-win')), whole = layer.clientHeight, foot = Math.min(...bars.map((q) => q.top), Infinity);
+  const r = w.classList.contains('is-size-r'), whole = layer.clientHeight, foot = Math.min(...bars.map((q) => q.top), Infinity);
   if (w.style.maxHeight) w.style.maxHeight = '';
   let h = w.offsetHeight, over = false, up = 0;
   const wide = w.offsetWidth, left = w.classList.contains('is-aside') ? gap : (layer.clientWidth - wide) / 2;

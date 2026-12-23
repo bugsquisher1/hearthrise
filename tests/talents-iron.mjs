@@ -67,9 +67,9 @@ const LOOK = (w) => {
   const top = [...root.querySelectorAll('.itl-tabs .ik-tab, .itl-tabs .itl-more, .itl-party button')].filter(shown), foot = [...root.querySelectorAll('.itl-foot button')].filter(shown), view = root.querySelector('.itl-view'), marks = [...root.querySelectorAll('.itl-over .itl-n')];
   const over = (l) => l.flatMap((a, i) => l.slice(i + 1).filter((b) => hit(a, b)).map((b) => (a.textContent || a.className).trim() + ' on ' + (b.textContent || b.className).trim()));
   /* the picked press stands in the middle of the map that shows, or the map is at its end */
-  const cur = root.querySelector('.itl-map [aria-pressed="true"]'), v = box(view), c = cur && box(cur), off = c ? Math.round(Math.abs(c.top + c.height / 2 - v.top - view.clientHeight / 2)) : 0;
-  const ends = view.scrollTop < 1 || view.scrollTop + view.clientHeight > view.scrollHeight - 1;
-  return { off: ends ? 0 : off, kept: foot.length > 3 && foot.every(inside), overBar: !!bar && f.bottom > box(bar).top + 1, over: over(top).concat(over(foot), over(marks)), scrolls: view.scrollHeight - view.clientHeight,
+  const cur = root.querySelector('.itl-map [aria-pressed="true"]'), v = box(view), c = cur && box(cur), off = c ? Math.round(c.top + c.height / 2 - v.top - view.clientHeight / 2) : 0;
+  const ends = (off < 0 && view.scrollTop < 1) || (off > 0 && view.scrollTop + view.clientHeight > view.scrollHeight - 1);
+  return { off: ends ? 0 : Math.abs(off), kept: foot.length > 3 && foot.every(inside), overBar: !!bar && f.bottom > box(bar).top + 1, over: over(top).concat(over(foot), over(marks)), scrolls: view.scrollHeight - view.clientHeight,
     wide: root.scrollWidth - root.clientWidth, body: root.querySelector('.itl-body') ? root.querySelector('.itl-body').clientHeight : 0,
     blank: marks.filter((b) => { const i = b.querySelector('img'); return !i || !i.complete || !i.naturalWidth; }).length, marks: marks.length, pixels: (() => { const c = root.querySelector('.itl-view canvas'); return !!c && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v); })(),
     says: root.innerText.replace(/\s+/g, ' ') };
@@ -120,6 +120,13 @@ async function checks(overrides, shots, opts) {
         if (r.over.length || r.wide > 1) fails.push('TI-1 things lie on each other (' + r.wide + ' px too wide) at ' + where + ': ' + r.over.slice(0, 4).join(' · '));
         if (town && r.scrolls > 1) fails.push('TI-1 the map scrolls ' + r.scrolls + ' px at ' + where);
         if (!all && r.off > 4) fails.push('TI-1 the picked talent stands ' + r.off + ' px off the middle of the map at ' + where);
+        /* each talent on the map in turn: the pick stands in the middle of a map that scrolls */
+        if (!all && at === 'laptop-hunt') for (let i = 0, n = await page.evaluate((w) => document.querySelectorAll(w + '.itl-map [aria-pressed]').length, W); i < n; i++) {
+          await page.evaluate(([w, k]) => document.querySelectorAll(w + '.itl-map [aria-pressed]')[k].click(), [W, i]);
+          await page.waitForTimeout(80);
+          const o = await page.evaluate(LOOK, W);
+          if (!o || o.off > 4) { fails.push('TI-1 picked talent ' + i + ' stands ' + (o && o.off) + ' px off the middle of the map at ' + where); break; }
+        }
         if (r.body < 120) fails.push('TI-1 the picked talent has ' + r.body + ' px at ' + where);
         if (r.blank || r.marks < 12 || !r.pixels) fails.push('TI-1 the map is not drawn at ' + where + ': ' + JSON.stringify([r.blank, r.marks, r.pixels]));
         if (/undefined|NaN|null|Infinity|roads\./.test(r.says)) fails.push('TI-1 the window says ' + r.says.slice(0, 300));

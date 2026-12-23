@@ -209,7 +209,7 @@ async function serviceRules(open, shot, fails, runs) {
       await shot(page, 'si10-' + viewport.width);
       if (!/Sales Left Today[\s\S]*Town Goods\s+20,000 gp[\s\S]*Resets In\s+\d/i.test(r.foot) || !r.footSeen) fails.push('SI-10 today\'s limits' + at + ' read ' + JSON.stringify(r.foot));
       if (/Rares/i.test(r.foot)) fails.push('SI-10 a hero with no Rare is told how many it may still sell' + at + ': ' + JSON.stringify(r.foot));
-      if (!/Sell Spare Gear/i.test(r.says) || r.unseen.length) fails.push('SI-10 CONTROL: the spare gear' + at + ' reads ' + JSON.stringify([r.unseen, r.says]));
+      if (!/Sell Spare Gear/i.test(r.foot) || r.unseen.length) fails.push('SI-10 CONTROL: the spare gear' + at + ' reads ' + JSON.stringify([r.unseen, r.says, r.foot]));
     }
     if (errors.length) fails.push('SI-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
     await ctx.close();

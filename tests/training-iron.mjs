@@ -375,7 +375,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['TI-8 a small laptop\'s window ends above the bar, its results under the scroll', 'src/data/shell-windows.js', "ironRise: true, place: 'town', label: 'Training'", "place: 'town', label: 'Training'"],
+  ['TI-8 a small laptop keeps the narrow window', 'src/data/shell-windows.js', "shortWidth: 1280, place: 'town', label: 'Training'", "place: 'town', label: 'Training'"],
   ['TI-1 the columns take the room they like', 'src/styles/iron-training.css', '.tr-cols { flex: 0 1 auto; min-height: 0;', '.tr-cols { flex: none; min-height: 900px;'],
   ['TI-2 the limits show without a server that takes them', 'src/shell/windows/training-iron/results.js', "if (!p.tr.limits || !p.skill) return '';", "if (!p.skill) return '';"],
   ['TI-2 the forecast forgets the longest session', 'src/shell/windows/training-iron/plan.js', 'maxHours: tr.maxHours };', 'maxHours: null };'],

@@ -198,6 +198,11 @@
 :root[data-ui="iron"] .wk .wk-foot > button { flex: none; margin: 0; }
 /* a long word in Polish or Portuguese wraps where goods go, never pushes Buy Job Time out of the window (town review T146) */
 :root[data-ui="iron"] .wk-foot > .wk-goes { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: right; line-height: 1.2; }
+/* at 1366 the gaps give way first, so where goods go keeps to two lines in Portuguese and Polish beside the longest hero's name */
+@container wk (max-width: 960px) {
+  :root[data-ui="iron"] .wk-foot { gap: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-gap { margin-left: calc(-3 * var(--m-ap)); }
+}
 /* XP and the Level it reaches: the Level wraps under the XP rather than being cut (T146) */
 :root[data-ui="iron"] .wk-facts .ik-row[data-f="xp"] > b { white-space: normal; text-align: right; }
 :root[data-ui="iron"] .wk-facts .ik-row[data-f="xp"] > b > .is-up { white-space: nowrap; }

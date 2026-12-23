@@ -389,14 +389,31 @@ export function createAuth(o) {
     },
 
     async setNewPassword(password, confirm) {
-      if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);
-      if (password !== confirm) return fail(AUTH_COPY.mismatch);
+      const bad = this.badPassword(password, confirm);
+      if (bad) return fail(bad);
       try {
         const { error } = await auth.updateUser({ password });
         if (error) return fail(AUTH_COPY[copyFor(error, NEW_PASSWORD_SAYS, error.status >= 500 ? 'network' : 'passwordFailed')]);
         await refresh();
         return { ok: true, message: AUTH_COPY.passwordSet };
       } catch (err) { return fail(AUTH_COPY.network); }
+    },
+
+    goodEmail: (e) => EMAIL.test(e),
+    badPassword: (password, confirm) => (String(password || '').length < PASSWORD_MIN_LENGTH ? AUTH_COPY.shortPassword : password !== confirm ? AUTH_COPY.mismatch : null),
+    /** A signed-in player's own change, { email } or { password } (src/session/account-login.js). An email that has an account already reads as one that can't be used. */
+    async change(what) {
+      try {
+        const { data, error } = await auth.updateUser(what, { emailRedirectTo: o.redirectTo });
+        const key = error ? authErrorCopy(error) : null;
+        if (error) return fail(key === 'signUpSent' ? AUTH_COPY.emailRefused : key ? wordsOf(key, error) : error.status >= 500 ? AUTH_COPY.network : '');
+        if (data && data.user && session) session = Object.assign({}, session, { user: data.user });
+        return { ok: true, message: '' };
+      } catch (err) { return fail(AUTH_COPY.network); }
+    },
+    /** End every other device's login; this one stays. */
+    async signOutOthers() {
+      try { const { error } = await auth.signOut({ scope: 'others' }); return error ? fail(isNetwork(error) ? AUTH_COPY.network : '') : { ok: true, message: '' }; } catch (e) { return fail(AUTH_COPY.network); }
     },
 
     /** The language the account's letters come in, as it was last told: 'pt-BR', 'pl-PL', or null for none told. */

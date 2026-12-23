@@ -17,6 +17,7 @@ import { PANEL_ALPHA, CHAT_ALPHA } from '../data/panel-alpha.js';
 import { TOWN_ZOOM } from '../data/world/view-zoom.js';
 import { FX_ALPHA_ROW } from '../data/fx-alpha.js';
 import { SOUND_VOLUME } from '../data/sound-switches.js';
+import { KEY_PICK } from '../data/key-picks.js';
 import { ALERT_PICKS, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, TEXT_FROM, TEXT_SIZE } from '../data/play-switches.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -383,6 +384,7 @@ const SANITIZERS = Object.freeze({
   sfxBack: sanitizeSwitch,          // display preference: whether sound plays while another window is in use, one for every hero; gates and spends nothing
   chatSize: wordPick(CHAT_SIZE),    // display preference: the size of Chat's lines, one for every hero (src/shell/windows/chat-iron.js); gates and spends nothing
   chatClean: sanitizeSwitch,        // display preference: whether Chat hides offensive words, one for every hero (the same file); gates and spends nothing
+  keys: wordPick(KEY_PICK),         // display preference: the keys the player moved, one for every hero (src/data/key-picks.js, src/shell/key-map.js); gates and spends nothing
   buyAsk: wordPick(CONFIRM_OVER),   // display preference: the gold a purchase asks first from, one for every hero (src/shell/spend-ask.js); it adds a question and spends nothing
   ...Object.fromEntries(ALERT_PICKS.map((p) => [p.field, sanitizeSwitch])),   // display preferences: which alerts tell the player, one for every hero (src/shell/alert-prefs.js); gate and spend nothing
   sfxVol: valuePick(SOUND_VOLUME),  // display preference: the sound volume, a percent, one for every hero (src/render/sound.js); gates and spends nothing

@@ -71,6 +71,7 @@ import { keyBelongsToField } from '../utils/dom.js';
 import { ironWidth, ownWidth, IRON_DOCK_MAX, IRON_LAP, asideOf } from './iron-sizes.js';
 import { DOCK_EDGE, RESIZE_MIN, HOME_BOTTOM, IRON_HOME_BOTTOM, boxOf, insideWorld, minBox } from './window-box.js';
 import { validateWindowRows } from './window-rows.js';
+import { keyOf, tabKeyOf } from './key-map.js';
 /* the catalogue's rules live in ./window-rows.js, a window's size in ./window-box.js; their callers keep reading them here */
 export { DOCK_EDGE, RESIZE_MIN, HOME_BOTTOM } from './window-box.js';
 export { validateWindowRows, leavingFor } from './window-rows.js';
@@ -449,8 +450,8 @@ export function createWindowManager(o) {
     const k = String(ev.key || '').toLowerCase();
     if (k === 'escape') return onEscape();
     /* a typing row's key while it is open hands its field the caret (Enter starts a line); anything else toggles */
-    for (const r of rows.values()) if (r.key === k && k !== 'escape') return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));
-    for (const r of rows.values()) if (r.tabKeys && Object.prototype.hasOwnProperty.call(r.tabKeys, k)) return keyable(r.id) && openTab(r.id, r.tabKeys[k]);
+    for (const r of rows.values()) if (keyOf(r) === k && k !== 'escape') return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));
+    for (const r of rows.values()) for (const own of Object.keys(r.tabKeys || {})) if (tabKeyOf(r, own) === k) return keyable(r.id) && openTab(r.id, r.tabKeys[own]);
     return false;
   }
 

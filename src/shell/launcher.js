@@ -17,6 +17,7 @@ import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
 import { pointerFor, actCoach, rowRing, coachFactsOf, heldCard } from './launcher-coach.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
+import { keyOf } from './key-map.js';
 import { goldOf } from '../session/item-sections.js';
 import { whole } from '../render/format.js';
 import { ironHud } from './widgets/iron-door.js';
@@ -61,7 +62,7 @@ const waitingOf = (ctx, r) => { const p = pointsFor(ctx, r), n = p || betterFor(
 /* The name under an icon (shell-windows.js `named`, and every group); a phone's row has no room for it (shell.css). */
 const wordHtml = (label) => '<span class="hs-launch-word">' + esc(label) + '</span>';
 const iconHtml = (ctx, r, on, ringed) => {
-  const key = keyLabel(r.key), { n, words } = waitingOf(ctx, r);
+  const key = keyLabel(keyOf(r)), { n, words } = waitingOf(ctx, r);
   return '<button type="button" class="hs-launch' + (on ? ' is-open' : '') + '" data-hs-open="' + esc(r.id) + '"'
     + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + (n ? ', ' + esc(words) : '') + '"'
     + ' data-tip="' + esc(n ? r.label + ' · ' + words : r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : '') + '>'
@@ -69,7 +70,7 @@ const iconHtml = (ctx, r, on, ringed) => {
 };
 /* A member of a group's menu: its glyph, its name and its key (a touch screen has no keys: shell.css). */
 const itemHtml = (ctx, r, on, ringed) => {
-  const key = keyLabel(r.key);
+  const key = keyLabel(keyOf(r));
   return '<button type="button" role="menuitem" class="hs-launch-item' + (on ? ' is-open' : '') + '" data-hs-act="launch-pick" data-hs-open="' + esc(r.id) + '"'
     + (ringed ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, r.glyph) + '<span class="hs-launch-label">' + esc(r.label) + '</span>'
     + (key ? '<span class="hs-launch-key" aria-hidden="true">' + esc(key) + '</span>' : '') + '</button>';

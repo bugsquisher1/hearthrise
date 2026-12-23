@@ -26,12 +26,12 @@ export function findHtml(ctx, q) {
     /* the live window's own words count too, so a player who reads the language's row in another tongue still finds it */
     if (has(labelOf(r), helpOf(r, say), r.label || '', r.help || '')) out.push(rowHtml(r, { tag: tag(cat), told: true, say, press: r.type === 'action' ? view(cat) : '' }));
   }
-  for (const [k, cat] of [['out', 'account']]) if (has(t('setwin.' + k), t('setwin.' + k + '_h'))) out.push(lineHtml(t('setwin.' + k), t('setwin.' + k + '_h'), view(cat), { tag: tag(cat), told: true }));
+  for (const [k, cat] of [['email', 'account'], ['password', 'account'], ['out', 'account'], ['others', 'account']]) if (has(t('setwin.' + k), t('setwin.' + k + '_h'))) out.push(lineHtml(t('setwin.' + k), t('setwin.' + k + '_h'), view(cat), { tag: tag(cat), told: true }));
   for (const id of Object.keys(PLAN)) if (visible(ctx, ROWS[id]) && has(labelOf(ROWS[id]))) out.push(lineHtml(t('setwin.hud_find', { name: labelOf(ROWS[id]) }), helpOf(ROWS[id]), view('interface'), { tag: tag('interface') }));
   for (const f of FLOATS) if (has(t('setwin.f_' + f), t('setwin.monsters'), t('setwin.bosses'))) out.push(lineHtml(t('setwin.f_' + f), '', view('combat'), { tag: tag('combat') }));
   for (const k of keyList(ctx)) if (has(k.name)) out.push(lineHtml(k.name, '', '<kbd class="si-key">' + esc(k.label) + '</kbd>', { tag: tag('controls') }));
   /* a topic the words name comes before one that only speaks of them */
-  const pages = guidePages().map((p, i) => ({ p, i, named: has(p.name) })).filter((x) => x.named || x.p.lines.some((l) => has(l)));
+  const pages = guidePages(ctx).map((p, i) => ({ p, i, named: has(p.name) })).filter((x) => x.named || x.p.lines.some((l) => has(l)));
   for (const x of pages.sort((a, b) => Number(b.named) - Number(a.named) || a.i - b.i)) out.push(lineHtml(x.p.name, '', view('help', { 'data-guide': String(x.i) }), { tag: tag('help') }));
   return out.join('') || '<p class="si-none">' + esc(t('setwin.none')) + '</p>';
 }

@@ -24,7 +24,7 @@ import { actCombat, combatHtml, patchCombat } from './settings-iron/combat.js';
 import { actPlan, patchPlan, planHtml } from './settings-iron/plan.js';
 import { actKeys, keysHtml } from './settings-iron/keys.js';
 import { guideHtml } from './settings-iron/guide.js';
-import { actAccount, patchAccount, signHtml, wipeHtml, dataHtml } from './settings-iron/account.js';
+import { actAccount, changeHtml, patchAccount, signHtml, wipeHtml, dataHtml } from './settings-iron/account.js';
 import { footHtml, actRestore } from './settings-iron/restore.js';
 import { findHtml } from './settings-iron/find.js';
 import { actDesk, deskHtml, patchDesk } from './settings-iron/desk.js';
@@ -71,7 +71,7 @@ const DRAWN = Object.freeze({ related: relatedHtml, keys: keysHtml, guide: guide
 
 function pageHtml(ctx, v, name) {
   const p = PAGE_INDEX[v.cat];
-  if (v.form === 'delete') return wipeHtml(ctx, v);
+  if (v.form) return v.form === 'delete' ? wipeHtml(ctx, v) : changeHtml(v);
   return (SHOWS.has(v.cat) ? previewHtml(v.cat) : '') + p.sections.map((s) => (s.id === 'guide' ? '' : headHtml(s, name))
     + (s.part ? PARTS[s.part](ctx, v, s) : s.rows.filter((id) => visible(ctx, ROWS[id])).map((id) => rowHtml(ROWS[id], { told: TOLD.has(v.cat), press: pressOf(ROWS[id]), say: { days: ACCOUNT_GRACE_DAYS } })).join(''))).join('');
 }

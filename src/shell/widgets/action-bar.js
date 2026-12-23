@@ -34,6 +34,7 @@ import { huntOf, settingsOf, wireSlot } from '../../session/hunt-sections.js';
 import { text, cls, attr, element, keyedChild, prop, style } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { glyphSvg, keyLabel } from '../launcher.js';
+import { keyOf } from '../key-map.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml } from './bits.js';
@@ -115,9 +116,9 @@ function slotHtml(i) {
    name, drawn from the window's own row (shell-windows.js): its glyph, its name and its key, so it never reads as a confirm tick; the
    bar's tooltip says its name, its key and what it is for (fight-tips.js). */
 const PREP = SHELL_WINDOWS.find((w) => w.id === 'hunt-prep');
+const prepName = () => { const key = keyLabel(keyOf(PREP)); return PREP.label + (key ? ' (' + key + ')' : ''); };
 function prepDoorHtml(g) {
-  const key = keyLabel(PREP.key);
-  return '<button type="button" class="hh-tool hb-prep" data-hs-act="setups" data-tip-for="prep" aria-label="' + esc(PREP.label) + (key ? ' (' + esc(key) + ')' : '') + '"'
+  return '<button type="button" class="hh-tool hb-prep" data-hs-act="setups" data-tip-for="prep" aria-label="' + esc(prepName()) + '"'
     + '>' + glyphSvg(g, PREP.glyph) + '</button>';
 }
 
@@ -294,6 +295,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   for (const c of nm.querySelectorAll('button, input')) prop(c, 'disabled', !s || RENAMING.has(el));
   patchControls(el.querySelector('.hb-plaque'), cs);
   patchFirstTarget(el.querySelector('.hb-plaque'), ctx);
+  attr(el.querySelector('.hb-prep'), 'aria-label', prepName());
   patchFightTip(el, ctx);
   const tip = iron ? null : el.querySelector('.hb-tip.is-on:not(.is-fight)');
   if (tip) { const li = el.querySelector('.hb-slot[data-slot="' + tip.getAttribute('data-for') + '"]'); if (li) showTip(el, li, ctx); }

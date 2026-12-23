@@ -11,6 +11,10 @@ import { attr } from '../render/paint.js';
 import { setMotion } from '../render/motion.js';
 import { DEVICE_PREF, devicePref } from '../render/device-prefs.js';
 import { lateImport } from '../utils/late-import.js';
+import { KEY_PICK } from '../data/key-picks.js';
+import { uiIron } from '../render/ui-skin.js';
+import { setKeyWord } from './key-map.js';
+import { patchHeadKeys } from './window-head.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 
 /* What draws or listens for itself loads the first time a player wants it: the frame rate and ping, and the news of a game in the background. */
@@ -32,6 +36,9 @@ export function applyPlayPrefs(ctx) {
   attr(root, 'data-flash', switchOn(heroes, FLASH) ? null : 'off');
   const motion = switchWord(heroes, MOTION);
   setMotion(ctx.doc, motion && motion.v !== 'auto' ? motion.v : null);
+  /* the keys: a window's band is drawn once, so an open one follows here; the rest is redrawn or patched by its own repaint */
+  const keys = uiIron(ctx.doc) && switchWord(heroes, KEY_PICK);
+  if (setKeyWord(keys ? keys.v : '')) patchHeadKeys(ctx);
   if (extras) extras.apply(ctx);
   else if (!asking && (devicePref('stats') === 'on' || devicePref('desk') === 'on' || ALERT_PICKS.some((p) => !p.defaultOn && switchOn(heroes, p)))) {
     asking = true;
@@ -46,5 +53,6 @@ export function clearPlayPrefs(doc) {
   for (const [name] of WORDS) attr(doc.documentElement, name, null);
   attr(doc.documentElement, 'data-flash', null);
   setMotion(doc, null);
+  setKeyWord('');
   if (extras) extras.clear();
 }

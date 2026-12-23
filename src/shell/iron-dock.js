@@ -5,6 +5,7 @@
 // The rows, the counts, the menus, the keys and the coach's ring are launcher.js's; this is only where they stand. Talents has a socket of
 // its own here while the server offers it. The purse stays in the top strip with the heroes (launcher.js purseHtml).
 // ════════════════════════════════════════════════════════════════════════
+import { keyOf } from './key-map.js';
 import { t } from '../render/player-text.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { hudSheet } from './widgets/iron-hud-sheet.js';
@@ -25,5 +26,5 @@ export function dockHtml(ctx, plan, talents, icon, group) {
   hudSheet(ctx.doc);
   const p = dockPlan(plan, talents);
   return '<div class="hi-dock hi-piece ik-panel" role="group" aria-label="' + t('shell.windows') + '"><div class="hi-dock-s">'
-    + p.sockets.map((r) => '<span class="hi-dock-c" data-nav="' + esc(DOCK_ICONS[r.id] || '') + '" data-key="' + esc(/** the key in the socket's corner, one letter or none */ r.key && r.key.length === 1 ? r.key.toUpperCase() : '') + '">' + icon(r) + '</span>').join('') + '</div><div class="hi-dock-g">' + p.words.map(group).join('') + '</div></div>';
+    + p.sockets.map((r) => '<span class="hi-dock-c" data-nav="' + esc(DOCK_ICONS[r.id] || '') + '" data-key="' + esc(/** the key in the socket's corner, one letter or none */ keyOf(r).length === 1 ? keyOf(r).toUpperCase() : '') + '">' + icon(r) + '</span>').join('') + '</div><div class="hi-dock-g">' + p.words.map(group).join('') + '</div></div>';
 }

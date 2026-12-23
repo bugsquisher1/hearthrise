@@ -33,6 +33,9 @@ import { readHunt } from '../src/hunt-view/scene-read.js';
 import { cleaned } from '../src/render/clean-words.js';
 import { mayPlay } from '../src/render/sound.js';
 import { newsBetween } from '../src/shell/desk-news.js';
+import { KEY_OWNERS, keysOf, mayTake } from '../src/data/key-picks.js';
+import { setKeyWord, withKeys } from '../src/shell/key-map.js';
+import { coachWords } from '../src/shell/key-words.js';
 import { charXpForLevel } from '../src/core/xp.js';
 
 const W = '[data-hs-win="settings"] ';
@@ -78,6 +81,11 @@ function pure() {
   for (const [want, was, now] of [['end', {}, { hunt: { id: 'h', ended: true } }], ['die', {}, { hunt: { id: 'h', ended: true, died: true } }], ['done', { hunt: { id: 'h', trains: true } }, { hunt: { id: 'h', trains: true, ended: true } }], ['end', {}, { hunt: null }],
     ['done', { job: { id: 'j', name: 'x', endsAt: 900 } }, {}], ['', { job: { id: 'j', name: 'x', endsAt: 5000 } }, {}], ['stam', {}, { full: true }], ['rare', {}, { found: [{ id: 'p' }] }], ['', {}, {}], ['', { found: null }, { found: [{ id: 'p' }] }]])
     if (news(was, now) !== want) fails.push('ST-10 ' + JSON.stringify([was, now]) + ' is told as "' + news(was, now) + '", want "' + want + '"');
+  /* the keys: only a whole, unshared set is a pick; the shipped keys are all ones a player may take back; a line names the key of now */
+  if (Object.values(KEY_OWNERS).some((k) => !mayTake(k)) || keysOf('inventory=k') || keysOf('inventory=w') || keysOf('nobody=b') || !keysOf('inventory=k configure-action=b')) fails.push('ST-11 what counts as a pick of keys is wrong');
+  setKeyWord('tally=e house=q');
+  if (withKeys("Open Tamsin's Tally (Q).") !== "Open Tamsin's Tally (E)." || coachWords({ id: 'x', text: 'Buy the House (E)' }, false, false, true).text !== 'Buy the House (Q)') fails.push('ST-11 a coach line names the old key');
+  setKeyWord('');
   return fails;
 }
 
@@ -269,6 +277,79 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    if (runs('ST-11')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: town });
+      if (!up || !(await openSettings(page))) fails.push('ST-11 Settings did not open');
+      else {
+        await cat(page, 'controls');
+        const bind = async (id, k) => { await page.click(W + '[data-key-of="' + id + '"]'); await page.waitForTimeout(100); await page.keyboard.press(k); await page.waitForTimeout(200); };
+        const note = () => page.$eval(W + '.si-note', (e) => e.textContent), at = (id) => page.$eval(W + '[data-key-of="' + id + '"]', (e) => e.textContent), isOpen = (id) => page.evaluate((q) => !!document.querySelector('.hs-win[data-hs-win="' + q + '"]'), id);
+        const dock = () => page.$eval('[data-hs-open="inventory"]', (e) => e.getAttribute('data-key') + e.closest('[data-key]:not(button)').getAttribute('data-key'));
+        await bind('inventory', 'k');
+        if (await at('inventory') !== 'K' || await at('configure-action') !== 'B' || !/now K\..*now B\./.test(await note())) fails.push('ST-11 Inventory on K reads ' + await note());
+        if (await isOpen('configure-action')) fails.push('ST-11 the key pressed for Inventory opened the window it was on');
+        for (const k of ['f', 'w', 'Enter', 'Backspace', '3', 'Tab']) { await bind('inventory', k); if (await at('inventory') !== 'K' || !/cannot be used/.test(await note())) fails.push('ST-11 ' + k + ' reads ' + await note()); }
+        await page.click(W + '[data-key-of="inventory"]'); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+        if (await at('inventory') !== 'K' || !(await isOpen('settings'))) fails.push('ST-11 Esc did not just cancel');
+        await bind('shop:services', ';');
+        if (await dock() !== 'KK') fails.push('ST-11 the dock names Inventory ' + await dock());
+        await settled(page);
+        if (!own(s, 'keys') || own(s, 'keys').v.split(' ').sort().join() !== 'configure-action=b,inventory=k,shop:services=;') fails.push('ST-11 the server was given ' + JSON.stringify(own(s, 'keys')));
+        /* the keys themselves, in a page that was reloaded */
+        await page.reload();
+        await wait(page, () => { const e = document.querySelector('[data-hs-open="inventory"]'); return !!e && e.getAttribute('data-key') === 'K'; }, null, 30000);
+        await page.keyboard.press('b'); await page.waitForTimeout(400);
+        const old = await isOpen('inventory');
+        const byKey = await openWin(page, 'k', 'inventory');
+        const chip = byKey && await page.$eval('.hs-win[data-hs-win="inventory"]', (e) => e.querySelector('.hs-key').textContent + '|' + e.querySelector('.hs-win-help').textContent);
+        if (old || !byKey || !/^K\|.*Shortcut: K/.test(chip)) fails.push('ST-11 after a reload B opens Inventory ' + old + ', K ' + byKey + ', and its band reads ' + chip);
+        if (!(await openWin(page, ';', 'shop'))) fails.push('ST-11 ; does not open the Shop on Services');
+        /* Restore Defaults, and Undo */
+        if (!(await openSettings(page))) fails.push('ST-11 Settings did not open again');
+        else {
+          await cat(page, 'controls');
+          const press = async (a) => { await page.click(W + '[data-hs-act="' + a + '"]'); await page.waitForTimeout(200); };
+          await press('restore'); await press('restore-yes');
+          const back = await at('inventory') + await dock();
+          await press('undo');
+          if (back !== 'BBB' || await at('inventory') !== 'K') fails.push('ST-11 restored to ' + back + ', undone to ' + await at('inventory'));
+        }
+      }
+      if (errors.length) fails.push('ST-11 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
+    if (runs('ST-12')) {
+      const { ctx, page, errors, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: town });
+      if (!up || !(await openSettings(page))) fails.push('ST-12 Settings did not open');
+      else {
+        await cat(page, 'account');
+        const calls = () => page.evaluate(() => (window.__authCalls || []).filter((c) => c.email || c.password || c.out)), press = async (sel) => { await page.click(W + sel); await page.waitForTimeout(250); };
+        const said = () => page.$$eval(W + '[data-said]', (es) => es.map((e) => e.textContent).join('')), type = (o) => Promise.all([]).then(async () => { for (const [k, v] of Object.entries(o)) await page.fill(W + '[name="acc-' + k + '"]', v); await press('[data-hs-act="acc-change"]'); });
+        const row = await page.$eval(W + '[data-form="mail"]', (e) => e.closest('.si-row').textContent);
+        if (!/q••••@/.test(row) || /qa@/.test(row)) fails.push('ST-12 the email reads ' + row);
+        await press('[data-form="pass"]');
+        await type({ password: 'wrong-password', new: 'a-new-password-1', again: 'a-new-password-1' });
+        const wrong = [await said(), (await calls()).length];
+        await type({ password: 'right', new: 'a-new-password-1', again: 'another' });
+        const apart = [await said(), (await calls()).length];
+        await type({ again: 'a-new-password-1' });
+        if (wrong[1] || apart[1] || !wrong[0] || !/match/.test(apart[0]) || JSON.stringify(await calls()) !== '[{"password":"a-new-password-1"},{"out":"others"}]' || !/Password changed/.test(await said())) fails.push('ST-12 a new password: ' + JSON.stringify([wrong, apart, await calls(), await said()]));
+        await press('[data-form="mail"]');
+        await page.evaluate(() => { window.__authCalls = []; window.__authSays = { status: 422, code: 'email_exists', message: 'taken' }; });
+        await type({ new: 'new@example.test', password: 'right' });
+        const taken = await said();
+        await page.evaluate(() => { window.__authCalls = []; window.__authSays = null; });
+        await type({ new: 'new@example.test' });
+        if (/already|exist/i.test(taken) || !taken || JSON.stringify(await calls()) !== '[{"email":"new@example.test"}]' || !/Confirmation sent/.test(await said())) fails.push('ST-12 a new email: ' + JSON.stringify([taken, await calls(), await said()]));
+        await page.evaluate(() => { window.__authCalls = []; });
+        await press('[data-hs-act="acc-others"]');
+        if (JSON.stringify(await calls()) !== '[{"out":"others"}]' || !/Done/.test(await said()) || !(await page.$(W + '.si'))) fails.push('ST-12 Sign Out Others: ' + JSON.stringify([await calls(), await said()]));
+      }
+      if (errors.length) fails.push('ST-12 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
     if (runs('ST-7')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: town });
       if (!up || !(await openWin(page, 'Escape', 'settings'))) fails.push('ST-7 CONTROL: the live Settings did not open');
@@ -289,6 +370,8 @@ const MUTANTS = [
   ['ST-8 a big purchase goes at once', 'src/shell/spend-ask.js', 'return total >= GOLD', 'return total < 0 && total >= GOLD'],
   ['ST-9 the frame rate limit is not kept', 'src/world/world-boot.js', 'if (last && t - last < frameGap(', 'if (last && t - last < 0 * frameGap('],
   ['ST-10 nothing is told in the background', 'src/shell/desk-news.js', 'const note = new win.Notification(', 'const note = {}; if (0) new win.Notification('],
+  ['ST-11 the page never hears the new keys', 'src/shell/play-prefs.js', "setKeyWord(keys ? keys.v : '')", "setKeyWord('')"],
+  ['ST-12 the password is never asked for', 'src/session/account-login.js', 'return r.ok ? null', 'return r ? null'],
   ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'uiIron(ctx.doc)', 'true'],
 ];
 

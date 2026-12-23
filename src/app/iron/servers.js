@@ -7,8 +7,11 @@ import { SUPABASE_CONFIG } from '../../net/supabase-bootstrap.js';
 import { readServed } from '../../session/server.js';
 import { shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/entry.js';
 
 const AGAIN_MS = 60000;
+/* any answer but a server's own failure means it is up: a refused key is still an answer, and no player reads what it said */
+const answered = async (/** @type {any[]} */ ...a) => { const r = await globalThis.fetch(.../** @type {[string]} */ (a)); return /** @type {Response} */ (/** @type {unknown} */ ({ ok: r.status < 500, text: async () => '' })); };
 
 /** What to say of `state` ({ up: true | false | null, notice }) at `now`: { kind: 'on' | 'soon' | 'off' | '', words, left }. Pure. */
 export function serverWords(state, now) {
@@ -26,14 +29,14 @@ export function watchServers(win, site, heard) {
   const state = { up: /** @type {boolean | null} */ (null), notice: null };
   let askedAt = -Infinity;
   async function ask() {
-    if (win.Date.now() - askedAt < AGAIN_MS) return;
-    askedAt = win.Date.now();
+    if (Date.now() - askedAt < AGAIN_MS) return;
+    askedAt = Date.now();
     const [notice, health] = await Promise.all([site.get(false).catch(() => null),
-      readServed(SUPABASE_CONFIG.url + '/auth/v1/health?apikey=' + encodeURIComponent(SUPABASE_CONFIG.publishableKey))]);
+      readServed(SUPABASE_CONFIG.url + '/auth/v1/health?apikey=' + encodeURIComponent(SUPABASE_CONFIG.publishableKey), answered)]);
     state.notice = notice;
     /* no answer while this device is offline says nothing about the servers */
     state.up = health !== null ? true : win.navigator.onLine === false ? null : false;
     heard();
   }
-  return { ask, now: () => serverWords(state, win.Date.now()) };
+  return { ask, now: () => serverWords(state, Date.now()) };
 }

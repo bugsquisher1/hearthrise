@@ -13,6 +13,7 @@
 //   gemOf(id)                     the rarity class of a stack's socket (iron.js)
 // Its presses are item-acts.js. Nothing here decides what may be done: a press that is off names the server's own rule beside it.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/details.js';
 import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
@@ -102,7 +103,7 @@ function factsHtml(st, sub, mine) {
 
 /* ── the heroes: one row each, or the whole table ── */
 const VERDICT = Object.freeze({ best: 'up', upgrade: 'up', tradeoff: 'side', build: 'side', downgrade: 'down', cannot: 'no', worn: 'no', same: 'no' });
-const chip = (v) => '<span class="it-v is-' + VERDICT[v] + (v === 'best' ? ' is-best' : '') + '"><i aria-hidden="true"></i>' + esc(t('details.v_' + v)) + '</span>';
+const chip = (v) => '<span class="it-v is-' + VERDICT[v] + (v === 'best' ? ' is-best' : '') + '"><i aria-hidden="true"></i>' + esc(t('details.verdict_' + v)) + '</span>';
 const reqWords = (n) => (n.req === 'level' ? t('item.need_level', { level: n.level }) : t('item.need_skill', { skill: skillWord(n.req), level: n.level }));
 const roleWords = (r) => (r.role ? t('details.role_to', { role: HUNT_ROLES[r.role].label }) : t('details.removes', { item: r.off ? itemName(r.off.id) : '' }));
 
@@ -126,13 +127,13 @@ function tableHtml(rows, me) {
     for (const x of r.gain.concat(r.lost)) if (!traits.some((y) => same(x, y))) traits.push(x);
   }
   const none = (r) => r.verdict === 'cannot' || r.verdict === 'worn', td = (words, c = '') => '<td' + (c ? ' class="' + c + '"' : '') + '>' + esc(words) + '</td>';
-  const over = (r) => (r.verdict === 'cannot' ? '–' : r.verdict === 'worn' ? t('details.v_worn') : [r.worn, r.off].filter(Boolean).map((x) => itemName(x.id)).join(', ') || t('details.empty_slot'));
+  const over = (r) => (r.verdict === 'cannot' ? '–' : r.verdict === 'worn' ? t('details.verdict_worn') : [r.worn, r.off].filter(Boolean).map((x) => itemName(x.id)).join(', ') || t('details.empty_slot'));
   const line = (label, cell, c = '') => '<tr' + (c ? ' class="' + c + '"' : '') + '><th scope="row">' + esc(label) + '</th>' + rows.map(cell).join('') + '</tr>';
   return '<table class="it-table"><tr><td></td>' + rows.map((r) => '<th scope="col"' + (r.hero.slot === me ? ' class="is-me"' : '') + '>' + esc(r.hero.name) + '</th>').join('') + '</tr>'
     + line(t('details.replaces'), (r) => td(over(r)), 'it-over')
     + keys.map((k) => line(statName(k), (r) => { const c = r.changes.find((x) => x.key === k); return none(r) ? td('–', 'is-dim') : c ? td(statText(k, c.delta), tone(c.delta) + (c.main ? '' : ' is-dim')) : td('0', 'is-dim'); })).join('')
     + traits.map((x) => line(x.signature ? t('item.rarity_signature') : traitRules({ base: '', traits: [x] })[0].head, (r) => (r.gain.some((y) => same(x, y)) ? td(t('details.new'), 'is-gain') : r.lost.some((y) => same(x, y)) ? td(t('details.lost'), 'is-loss') : td('–', 'is-dim')))).join('')
-    + line(t('details.result'), (r) => '<td class="is-' + VERDICT[r.verdict] + '">' + esc(t('details.v_' + r.verdict)) + '</td>', 'it-end') + '</table>';
+    + line(t('details.result'), (r) => '<td class="is-' + VERDICT[r.verdict] + '">' + esc(t('details.verdict_' + r.verdict)) + '</td>', 'it-end') + '</table>';
 }
 const same = (a, b) => (a.signature || null) === (b.signature || null) && a.id === b.id && a.rank === b.rank;
 

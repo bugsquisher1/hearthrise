@@ -240,7 +240,6 @@ export const HUD_TEXT = Object.freeze({
   ir_left: 'About {time} left',
   ir_next: 'Next Level: {time}',
   ir_duration: 'Session Duration',
-  ir_leave_ask: 'Leave Hunt?',
   ir_runs_out: 'When Stamina or Supplies Run Out',
   ir_runs_out_by: 'When Stamina or Supplies Run Out (Set by {name})',
   ir_remove_ask: 'Remove?',

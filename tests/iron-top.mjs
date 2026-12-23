@@ -16,6 +16,7 @@
 //   IT-5  the switch off: the strip, the World and the launcher as they were, and the new stylesheet never asked for
 //   IT-7  Chat held up off the menu while the page still loads goes back to where the player put it (hunting review H28)
 //   IT-6  a window made a phone's under the page gets today's strip back whole, and a desktop's again the new one
+//   IT-7  Leave Hunt pressed once asks with a "?" and keeps its words (who leaves) and its width under the pointer
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
@@ -97,6 +98,13 @@ async function huntRule({ fails, open, shot, runs }) {
     await o.page.setViewportSize({ width: 1366, height: 768 });
     await o.page.waitForTimeout(400);
   }
+  if (runs('IT-7')) {
+    const said = () => o.page.$eval('.ht-tools > .is-leave', (e) => ({ w: Math.round(e.getBoundingClientRect().width), says: e.innerText.trim().toLowerCase(), asks: getComputedStyle(e, '::after').visibility }));
+    const was = await said();
+    await o.page.click('.ht-tools > .is-leave');
+    const asked = await said();
+    if (!/leave hunt/.test(was.says) || was.asks !== 'hidden' || asked.asks !== 'visible' || asked.says !== was.says || asked.w !== was.w) fails.push('IT-7 Leave Hunt pressed once: ' + JSON.stringify([was, asked]));
+  }
   if (runs('IT-4')) {
     const look = await o.page.$eval('.hi-analyzer', (e) => { const s = getComputedStyle(e), before = getComputedStyle(e, '::before'), tabs = e.querySelector('.ha-tabs');
       return { frame: s.borderImageSource, plate: before.display === 'none' ? 'none' : before.backgroundImage, ground: s.backgroundColor, room: e.getBoundingClientRect().right, last: Math.max(...[...tabs.querySelectorAll('.ha-tab')].map((t) => t.getBoundingClientRect().right)), tabs: tabs.querySelectorAll('.ha-tab').length }; });
@@ -162,7 +170,7 @@ async function offRule({ fails, open }) {
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
     if (k.runs('IT-1') || k.runs('IT-2')) await townRule(k);
-    if (k.runs('IT-3') || k.runs('IT-4')) await huntRule(k);
+    if (k.runs('IT-3') || k.runs('IT-4') || k.runs('IT-7')) await huntRule(k);
     if (k.runs('IT-5')) await offRule(k);
     if (k.runs('IT-6')) await phoneRule(k);
     if (k.runs('IT-7')) await chatRule(k);
@@ -177,6 +185,7 @@ const MUTANTS = [
   ['IT-3 the small bar lies on the Analyzer', 'src/styles/iron-top.css', '{ right: 298px !important; }', '{ right: 14px !important; }'],
   ['IT-4 the charcoal comes back', 'src/styles/iron-hud.css', '.hi-analyzer.hh-panel::before { display: none; }', '.hi-analyzer.hh-panel::before { opacity: 1; }'],
   ['IT-4 the last tab is cut off', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; letter-spacing: 0; }', '.hi-analyzer .ha-tab { padding-inline: 6px; }'],
+  ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', "::after { content: '?'; visibility: hidden; }", "[data-sure]::after { content: '?'; }"],
   ['IT-5 every player gets the new strip', 'src/app/character-strip.js', 'const iron = ironHud(doc);', "const iron = { dressStrip: (h) => h.prepend(doc.createElement('i')) };"],
   ['IT-1 a long name is cut', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 236', 'HERO_MAX = 100'],
   ['IT-3 the feed runs into the action bar', 'src/shell/hud-room.js', '      holdFeed(plate, bars);\n', ''],

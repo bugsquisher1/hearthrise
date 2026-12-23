@@ -89,7 +89,6 @@ function ironTopbar(hud) {
     + '<span class="ht-leaving" role="timer" hidden></span>'
     + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
-    + '<span class="ht-leave-sure" hidden>' + t('hud.ir_leave_ask') + '</span>'
     + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span></button></div>'
     + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
     + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + hud.targetHtml();
@@ -198,10 +197,12 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const leave = el.querySelector('.is-leave');
   const sure = leave.hasAttribute('data-sure') && !train;
   const own = train ? null : leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length);
-  prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train || sure || !!own);
+  /* ?ui=iron: a "?" lights after the words, so who leaves stays said and the plate keeps its width under the pointer (iron-hud.css) */
+  const ask = leave.querySelector('.ht-leave-sure'), swap = sure && !!ask;
+  prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train || swap || !!own);
   text(leave.querySelector('.ht-leave-own'), own || '');
-  prop(leave.querySelector('.ht-leave-own'), 'hidden', !own || sure);
-  prop(leave.querySelector('.ht-leave-sure'), 'hidden', !sure);
+  prop(leave.querySelector('.ht-leave-own'), 'hidden', !own || swap);
+  if (ask) prop(ask, 'hidden', !sure);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
   const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
   attr(leave, 'aria-label', says);

@@ -39,7 +39,10 @@ import { STARTER_PICKS } from '../src/data/how-to-play.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GUARD = 'tests/phone-first-day.mjs';
 const VIEWS = [[750, 342], [844, 390], [922, 423]];
-const SHEETS = [...readFileSync(join(ROOT, 'play.html'), 'utf8').matchAll(/<link rel="stylesheet" href="(src\/styles\/[a-z]+\.css)/g)].map((m) => m[1]);
+const LINKED = [...readFileSync(join(ROOT, 'play.html'), 'utf8').matchAll(/<link rel="stylesheet" href="(src\/styles\/[a-z]+\.css)/g)].map((m) => m[1]);
+/* ...and the sheets a window brings (src/shell/lazy-sheet.js PLACED), at their place before app.css */
+const PLACED = /PLACED = Object\.freeze\(\[([^\]]+)\]/.exec(readFileSync(join(ROOT, 'src/shell/lazy-sheet.js'), 'utf8'))[1].match(/[a-z]+/g).map((n) => 'src/styles/' + n + '.css');
+const SHEETS = LINKED.flatMap((s) => (s === 'src/styles/app.css' ? [...PLACED, s] : [s]));
 const FOUR = ['Bramble', 'Tamsyn', 'Marigold', 'Osric'].map((name, slot) => ({ slot, exists: true, name, level: 10 }));
 
 const inGame = (win, id, style) => '<div class="app is-game" id="app"><main class="game"><section class="panel active" id="panel-world" data-scene="town"><div class="world-stage">'

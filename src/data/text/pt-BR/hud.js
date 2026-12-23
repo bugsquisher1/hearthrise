@@ -178,7 +178,6 @@ export const HUD = {
   ir_left: 'Restam cerca de {time}',
   ir_next: 'Próximo nível: {time}',
   ir_duration: 'Duração da sessão',
-  ir_leave_ask: 'Sair da caçada?',
   ir_runs_out: 'Quando o vigor ou os suprimentos acabarem',
   ir_runs_out_by: 'Quando o vigor ou os suprimentos acabarem (definido por {name})',
   ir_remove_ask: 'Remover?',

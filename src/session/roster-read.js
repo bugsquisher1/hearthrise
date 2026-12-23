@@ -58,11 +58,10 @@ export function heroOf(body) {
     doing: doingOf(body),
     /* What the hero wears, the World's own sprite and colors (hero-look.js), for its portrait on the list (UI audit 2026-11-18). */
     look: { sprite: heroSprite(read), base: (outfitOf(read) || {}).base || null },
+    said: body,   // the answer itself, for what only the new hero select reads of it (roster-visit.js)
     /* The recruit press the server offers the account (recruit-sections.js recruitsOf: the same on every hero), null when it said none,
        undefined when the answer carried no word on it: the characters screen points at the press or opens the empty slots (slot-offer.js). */
-    recruits: 'recruits' in body ? recruitsOf(read) : undefined,
-    /* the answer itself, for what only the new hero select reads of it (roster-visit.js) */
-    said: body };
+    recruits: 'recruits' in body ? recruitsOf(read) : undefined };
 }
 
 /* What an hr_load answer says its hero is doing, in the strip's words; null when idle in town or unread. */

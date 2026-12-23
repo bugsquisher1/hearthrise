@@ -6,7 +6,7 @@
 //     roster  AccountSession.roster() rows (../slot-offer.js rowsShown says which show); memory { slot } keeps the pick over a redraw
 // The presses are src/app/boot.js's own (data-app="play" | "create" | "sign-out"). Display only: the server opens a hero, or refuses.
 // ════════════════════════════════════════════════════════════════════════
-import '../../data/text/late/early.js';
+import '../../data/text/late/entry.js';
 import { BASE_REGIONS, lookColors } from '../../data/outfits.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
 import { BUILD } from '../../build-info.js';
@@ -20,7 +20,7 @@ import { rowsShown } from '../slot-offer.js';
 import { colorOf } from './dyes.js';
 import { FRAME } from './figures.js';
 import { openNotes } from './notices.js';
-import { node, link, messageHtml, headHtml, WAIT } from './parts.js';
+import { node, link, messageHtml, headHtml, standAt, WAIT } from './parts.js';
 
 /* where they stand: one before the fire, two beside it, up to four round it (six is the most an account can hold) */
 const SPOTS = Object.freeze({ 1: [[800, 718]], 2: [[762, 718], [838, 718]], 4: [[718, 648], [768, 716], [832, 716], [884, 648]] });
@@ -52,7 +52,7 @@ export function detailHtml(visit) {
   if (away) {
     h += IK.sec(t('entry.while_away', { time: shortTime(away.ms) }))
       + (away.level ? IK.row(t('entry.level'), t('entry.from_to', { from: away.level[0], to: away.level[1] }), { tone: 'gold' }) : '')
-      + IK.row(t('entry.level_xp'), '+' + whole(away.xp)) + (away.kills ? IK.row(t('entry.kills'), whole(away.kills)) : '')
+      + IK.row(t('entry.xp_gained'), '+' + whole(away.xp)) + (away.kills ? IK.row(t('entry.kills'), whole(away.kills)) : '')
       + (away.gold ? IK.row(t('entry.gold'), (away.gold > 0 ? '+' : '') + gold(away.gold)) : '');
   }
   return h;
@@ -106,7 +106,7 @@ export function heroesScreen(win, stage, o) {
       f.on = on; f.bright = on ? 0.92 : 0.3;
       if (!spot) return;
       const z = stage.zoom(), [x, y] = scene.at(at[0] - REACH.w / 2, at[1] - 56), [nx, ny] = scene.at(f.x, f.y - scene.top(f.id) - 4), tag = /** @type {HTMLElement} */ (spot.lastElementChild);
-      spot.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + REACH.w * z + 'px;height:' + REACH.h * z + 'px;--px:' + (nx - x) + 'px;--py:' + (ny - y) + 'px';
+      standAt(spot, { left: x, top: y, width: REACH.w * z, height: REACH.h * z, px: nx - x, py: ny - y });
       tag.classList.toggle('is-on', on);
       spot.firstElementChild.setAttribute('aria-pressed', String(on));
     });
@@ -146,7 +146,7 @@ export function heroesScreen(win, stage, o) {
     place() {
       const first = !stage.hits.firstChild;   // a redraw of the same screen lets them walk to their mark
       if (first) {
-        stage.hits.innerHTML = heroes.map((r) => '<div class="id-spot"><button type="button" data-id-spot="' + r.slot + '" aria-label="' + esc(nameOf(r)) + '"></button><p class="id-nametag">' + esc(nameOf(r)) + '</p></div>').join('');
+        stage.hits.innerHTML = heroes.map((r) => '<div class="id-spot"><button type="button" class="id-mark" data-id-spot="' + r.slot + '" aria-label="' + esc(nameOf(r)) + '"></button><p class="id-nametag">' + esc(nameOf(r)) + '</p></div>').join('');
         for (const b of stage.hits.querySelectorAll('button')) {
           const slot = Number(b.getAttribute('data-id-spot'));
           b.addEventListener('click', () => pick(slot));

@@ -257,12 +257,19 @@ export function factsOf(a, ctx) {
     const over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
     if (Number.isInteger(r.healHpPm)) numbers.push(t(over ? 'bar.effect_heal_hp_over' : 'bar.effect_heal_hp', Object.assign({ pct: sharePct(r.healHpPm, k.pm) }, over ? { secs: secs(over) } : null)));
     const self = r.selfStatus ? STATUSES[r.selfStatus] : null;
-    if (self && self.takenPm) numbers.push(t(self.each ? 'bar.effect_guard_hits' : 'bar.effect_guard', Object.assign({ pct: -heldMorePct(self.takenPm), secs: secs(self.durationMs) }, self.each ? { n: r.selfStacks } : null)));
+    if (self && self.quickPm) numbers.push(t('bar.effect_quick', { pct: self.quickPm / 10, secs: secs(self.durationMs) }));
+    if (self && self.takenPm > 0) numbers.push(t('bar.effect_exposed', { pct: heldMorePct(self.takenPm), secs: secs(self.durationMs) }));
+    if (self && self.takenPm < 0) numbers.push(t(self.each ? 'bar.effect_guard_hits' : 'bar.effect_guard', Object.assign({ pct: -heldMorePct(self.takenPm), secs: secs(self.durationMs) }, self.each ? { n: r.selfStacks } : null)));
     if (self && self.castPm) numbers.push(t('bar.effect_next', { action: nextCastName(self), pct: self.castPm / 10, secs: secs(self.durationMs) }));
+    if (self && self.gathers) numbers.push(t('bar.effect_gathers', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }));
     if (r.costHpPm) numbers.push(t('bar.effect_cost_health', { pct: r.costHpPm / 10 }));
     if (r.sheds) numbers.push(t('bar.effect_shed', { secs: secs(STATUSES[r.selfStatus].durationMs) }));
     if (r.fx && r.fx.cleanse > 0) numbers.push(t('bar.effect_cleanse'));
-    if (r.patch) { const st = STATUSES[r.patch]; numbers.push(t('bar.effect_patch', { status: st.name, secs: secs(st.durationMs), pct: tickPct(st, k.version) })); }
+    if (r.patch) {
+      const st = STATUSES[r.patch], lay = st.lays ? STATUSES[st.lays] : null;
+      numbers.push(t('bar.effect_patch', { status: st.name, secs: secs(st.durationMs), pct: tickPct(st, k.version) }));
+      if (lay && lay.slowPm) numbers.push(t('bar.effect_patch_slows', { pct: heldLessPct(lay.slowPm) }));
+    }
     if (shells(r)) numbers.push(t('bar.effect_shield_blow', { pct: basicPct(r.shieldPm, k.pm) }));
     /* the answers to a wind-up (Stagger): it ends one, and the monster's next attack waits */
     if (r.interrupts === true) numbers.push(t('bar.effect_interrupt'));

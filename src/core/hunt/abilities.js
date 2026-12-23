@@ -163,7 +163,8 @@ function targetFor(inst, hero, h, row, sc, cx) {
        what is left of it (shieldRefund). A stance (`selfStatus`, Stand Fast) is also taken at full Health while a monster winds up a
        blow that covers the hero: that blow is what the stance is for. */
     /* A WAGER (`costHpPm`, Red Wager): never while one stands, and only with twice its price in Health to spare */
-    case 'self': if (row.costHpPm) return !holds(hero, row.selfStatus) && int(hero.hp) > 2 * priceHp(hero, row) ? hero : null;
+    /* A STANCE THAT HELPS AT FULL HEALTH (a raised next cast or a quick hand: Grudge, Dug In, the wager): never while one stands */
+    case 'self': if (row.selfStatus && readies(statusRow(row.selfStatus))) return !holds(hero, row.selfStatus) && !(row.costHpPm && int(hero.hp) <= 2 * priceHp(hero, row)) ? hero : null;
       return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
     case 'ally': {
       /* An ally heal takes a wounded ally; an ally SHIELD (Protective Ward) a wounded one holding no shield (or, with a refunding ward,
@@ -476,6 +477,9 @@ function situationPm(inst, u, row, m) {
   if (row.vsStatus && holds(m, row.vsStatus.status)) pm = Math.floor((pm * row.vsStatus.pm) / 1000);
   return pm;
 }
+
+/* A status that readies its hero's own next hits, worth laying at full Health */
+const readies = (r) => !!r.castPm || !!r.quickPm;
 
 /* What a wager costs its caster, whole HP (abilities.js `costHpPm`) */
 const priceHp = (u, row) => Math.floor((int(u.maxHp) * row.costHpPm) / 1000);

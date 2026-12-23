@@ -339,7 +339,7 @@ export const PIXEL_DIR = 'assets/icons-bundle/pixel/items/';
 
 /* THE ABILITY ICONS: 32x32 pixel tiles, one per ability, under assets/icons-bundle/pixel/abilities/<id>.png
    (ported from the hunt sim's set, the same 32 px grid as the items; Rend, Protective Ward, Frost Slam,
-   Shelter, Stagger, Parry, Gash, Turning Blow and Power Strike are drawn in that family by tools/world-art/ability-tiles.mjs, the last thirty, each weapon's own of 2026-12-23, by
+   Shelter, Stagger, Parry, Gash, Turning Blow and Power Strike are drawn in that family by tools/world-art/ability-tiles.mjs, the last thirty-six, each weapon's own of 2026-12-23, by
    tools/world-art/weapon-ability-tiles.py). A new ability with no tile is a tests/pixel-icons.mjs finding. */
 export const ABILITY_DIR = 'assets/icons-bundle/pixel/abilities/';
 export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_strike', 'stagger', 'rend', 'hunters_mark', 'flame_volley', 'precision_shot',
@@ -348,6 +348,7 @@ export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_st
   'stand_fast', 'lunge', 'kindled_edge', 'cross_cut', 'reprisal', 'crack_plate', 'dig_in', 'harrow', 'red_harvest', 'bind_wounds', 'siege_bolt', 'skewer', 'firepot', 'take_cover', 'clear_spring',
   'barbed_arrow', 'arrowfall', 'rime_volley', 'slip_away', 'ember_dart', 'hailfall', 'ember_bed', 'hush',
   'press_on', 'rimed_edge', 'half_moon', 'measured_guard', 'butchers_cut', 'windrow', 'red_wager',
+  'anvil_drop', 'quake_line', 'grudge', 'caltrops', 'limepot', 'dug_in',
   'mend']);   // no weapon casts Mend (2026-12-23), but its Road is on the Talents map until the new Talents replace it
 
 /* THE SHOP'S BASIC SUPPLIES (salted food, thin drinks, plain ammo) are not items, so they are not under

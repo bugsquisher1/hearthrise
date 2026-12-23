@@ -283,6 +283,16 @@ export const ABILITIES = Object.freeze([
     target: 'enemy', hitPm: 660, base: [7, 13], status: 'armor_break' }),
   ab({ id: 'dig_in', n: 'Dig In', type: 'recovery', takes: 'mend', disciplines: ['club'], lane: 'heal', cdMs: 15000, mana: 15, target: 'self', healHpPm: 240,
     fx: Object.freeze({ hotAll: true, hotMs: 8000 }), whenBelowPct: 60 }),
+  /* THE HAMMER'S LATE THREE (owner's yes 2026-12-23), each the later half of a pair. ANVIL DROP: the biggest single hit there is, on the longest wait,
+     and not on a monster near its end. QUAKE LINE: four in a line, harder than the ring beside the hero. GRUDGE: every blow taken comes back in the next
+     Crack Plate; no healing. */
+  ab({ id: 'anvil_drop', n: 'Anvil Drop', type: 'rune', pair: 'stagger', disciplines: ['club'], lane: 'offense', cdMs: 20000, mana: 20, unlock: 25, rune: 'chalked_earth_rune',
+    target: 'enemy', prefers: ['brute', 'warder'], hitPm: 2900, magicXpMult: 250, versions: [20, 24, 29, 35, 42],
+    trigger: [{ metric: 'in_fight', op: 'eq', value: true }, { metric: 'target_hp_pct', op: 'gte', value: 40 }] }),
+  ab({ id: 'quake_line', n: 'Quake Line', type: 'area', pair: 'turning_cut', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35,
+    target: 'line', len: 4, maxHits: 4, hitPm: 1000 }),
+  ab({ id: 'grudge', n: 'Grudge', type: 'recovery', pair: 'dig_in', disciplines: ['club'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
+    target: 'self', selfStatus: 'grudge', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ── the two axes: big groups, living off what they cut (owner 2026-12-23: "dense groups through bleeding and self-sustain"). ──
      HARROW (from Turning Blow) hits everything beside the hero, 40% harder on what bleeds. RED HARVEST (from Mend) hits the same ring and
      gives 40% of what it took back as Health. */
@@ -360,6 +370,14 @@ export const ABILITIES = Object.freeze([
     rune: 'chalked_fire_rune', ammo: 1, target: 'area', hitPm: 300, base: [3, 5], element: 'ember', patch: 'pot_fire', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
   ab({ id: 'take_cover', n: 'Take Cover', type: 'recovery', takes: 'mend', disciplines: ['crossbow'], lane: 'support', cdMs: 20000, mana: 15, target: 'self',
     shieldPm: 2200, base: 30, whenBelowPct: 60 }),
+  /* THE CROSSBOW'S LATE THREE (owner's yes 2026-12-23), each the later half of a pair. CALTROPS: a patch of ground that cuts and slows. LIMEPOT: poison on
+     each monster it breaks over, wherever that monster goes, where Firepot burns the ground. DUG IN: six seconds of double speed, taking more. */
+  ab({ id: 'caltrops', n: 'Caltrops', type: 'area', pair: 'skewer', disciplines: ['crossbow'], lane: 'offense', cdMs: 10000, mana: 10, ammo: 1, unlock: 25,
+    target: 'area', hitPm: 250, patch: 'caltrops' }),
+  ab({ id: 'limepot', n: 'Limepot', type: 'rune', pair: 'firepot', disciplines: ['crossbow'], lane: 'offense', cdMs: 12000, mana: 15, unlock: 35,
+    rune: 'chalked_poison_rune', ammo: 1, target: 'area', hitPm: 350, element: 'poison', status: 'limed', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
+  ab({ id: 'dug_in', n: 'Dug In', type: 'recovery', pair: 'take_cover', disciplines: ['crossbow'], lane: 'support', cdMs: 20000, mana: 15, unlock: 60,
+    target: 'self', selfStatus: 'dug_in', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* staff — Mage (destruction) */
   /* Fireball is a FIRE rune spell (Tyler 2026-10-23, the approved spell map: "gold per cast covers heroes without
      runes"): a hero with no Fire Rune casts it on the store's, which the Mage's default slot names (rule-subjects.js). */

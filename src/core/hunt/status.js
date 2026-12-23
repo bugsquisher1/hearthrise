@@ -118,13 +118,25 @@ export function spendOnce(unit, sc, side = 'dealtPm') {
 export function deepen(unit, src, sc) {
   const st = stacksOf(unit).find((s) => s.left > 0 && s.src === src && rowOf(s).deepens === true);
   if (!st || unit.alive !== true || countOf(unit, st.s) >= rowOf(st).maxStacks) return;
+  another(unit, st, sc);
+}
+
+/* One more stack beside `st`, ending when it ends */
+function another(unit, st, sc) {
   unit.statuses = [...stacksOf(unit), { ...st }];
   sc.emit(makeEvent('status_on', sc.atMs, { t: unit.id, status: st.s, stacks: countOf(unit, st.s) }));
 }
 
+/** A BLOW KEPT (statuses.js `gathers`, Grudge): a blow that lands on hero `unit` lays one more stack, up to maxStacks. damage.js landHit. Draws nothing. */
+export function gather(unit, sc) {
+  const st = stacksOf(unit).find((s) => s.left > 0 && rowOf(s).gathers === true);
+  if (st && unit.alive === true && countOf(unit, st.s) < rowOf(st).maxStacks) another(unit, st, sc);
+}
+
 /**
  * A NEXT CAST RAISED (statuses.js `castPm` / `castOf`, Kindled; `castElement`, Stoked): `unit`'s strongest live stack whose row names `move` is spent now, and
- * its castPm answered (0 with none: a cast of any other move, or a unit that carries none, spends nothing). abilities.js fire reads it.
+ * its castPm answered (0 with none: a cast of any other move, or a unit that carries none, spends nothing). One that gathers (Grudge) is spent whole,
+ * its castPm a stack. abilities.js fire reads it.
  */
 const raises = (r, move) => (r.castOf ? r.castOf.some((m) => isMove(move, m)) : !!ABILITIES[move] && !!ABILITIES[move].rune && ABILITIES[move].element === r.castElement);
 export function spendCastPm(unit, move, sc) {
@@ -132,10 +144,10 @@ export function spendCastPm(unit, move, sc) {
   let st = null;
   for (const s of list) { const r = rowOf(s); if (s.left > 0 && r.castPm > 0 && raises(r, move) && (!st || r.castPm > rowOf(st).castPm)) st = s; }
   if (!st) return 0;
-  const spent = st;
-  unit.statuses = list.filter((s) => s !== spent);
+  const spent = st, all = rowOf(spent).gathers === true, n = all ? countOf(unit, spent.s) : 1;
+  unit.statuses = list.filter((s) => s !== spent && !(all && s.s === spent.s));
   if (!countOf(unit, spent.s)) sc.emit(makeEvent('status_off', sc.atMs, { t: unit.id, status: spent.s }));
-  return rowOf(spent).castPm;
+  return rowOf(spent).castPm * n;
 }
 
 /**
@@ -289,7 +301,7 @@ function tickOne(inst, sc, unit, row, st, units) {
     /* A PATCH THAT LAYS A STATUS (frozen ground): every enemy of its holder in it takes `lays` from the holder, in id order, no draw */
     const laid = statusRow(row.lays);
     for (const m of units) if (inPatch(unit, m, st, row.ground.r)) applyStatus(inst, m, laid, { u: unit.id, maxHit: 1, runeTier: 1 }, sc);
-    return;
+    if (!row.damageType) return;   // (caltrops cut as well: the damage below)
   }
   if (row.ground) {
     if (!piped) sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount, element: row.damageType, x: st.at[0], y: st.at[1] }));

@@ -484,7 +484,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
    the fifteen moves that took over from a shared one, each naming it in the new column `takes`; the crossbow holds its own list
    (hr_hunt_weapon_roles.discipline); the world shape moves with them. EDGE: before the engine. */
 /* 1950-late-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23 13:48Z, batch two): 1931 is STAGED before it and this
-   forward file carries it whole. hr_hunt_abilities gains the Wand's and the Bow's eight late abilities, the Sword's four and the Axes' three (each the later half of a pair, the new column `pair`: the
+   forward file carries it whole. hr_hunt_abilities gains the Wand's and the Bow's eight late abilities, the Sword's four, the Axes', the Hammer's and the Crossbow's three each (each the later half of a pair, the new column `pair`: the
    engine plays the first on the bar), hr_hunt_action_ids their ids; the world shape moves with their statuses. EDGE: before the engine. */
 export const OUT_NAME = '1950-late-abilities-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);

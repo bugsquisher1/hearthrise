@@ -170,7 +170,7 @@ async function pure(base) {
       ranged: { weapon: 'maple_bow' }, crossbow: { weapon: 'maple_crossbow' }, destruction: { weapon: 'maple_wand' }, restoration: { weapon: 'maple_staff' } };
     const WORD = { shield: 'Sword and Shield', sword: 'Sword', dual_axe: 'Hatchets', club: 'Hammer', ranged: 'Bow', crossbow: 'Crossbow', destruction: 'Wand', restoration: 'Staff' };
     const ANY = 'Any ability that casts a shield', shells = { shield: ['shelter'], crossbow: ['take_cover'], destruction: ['arcane_barrier'], restoration: ['protective_ward'] };
-    const mend = { shield: ['stand_fast'], sword: ['reprisal', 'measured_guard'], dual_axe: ['red_harvest', 'red_wager'], club: ['dig_in'], ranged: ['bind_wounds', 'slip_away'], crossbow: ['take_cover'] };
+    const mend = { shield: ['stand_fast'], sword: ['reprisal', 'measured_guard'], dual_axe: ['red_harvest', 'red_wager'], club: ['dig_in', 'grudge'], ranged: ['bind_wounds', 'slip_away'], crossbow: ['take_cover', 'dug_in'] };
     const flame = { shield: ['flame_strike'], sword: ['kindled_edge', 'rimed_edge'] };
     /* sid: [the base its piece is, { weapon type: the abilities that start its rule }] */
     const STARTS = {
@@ -185,7 +185,7 @@ async function pure(base) {
       coal_runners_bow: ['maple_bow', { ranged: ['flame_volley', 'rime_volley'] }], drovers_hat: ['mithril_helm', shells], floodwater_hatchets: ['practice_hatchets', { dual_axe: ['rend'] }],
       ledgehide_breeches: ['mithril_platelegs', { sword: ['parry'] }], ossuary_helm: ['mithril_helm', { shield: ['frost_slam'] }], stable_trolls_maul: ['mithril_warhammer', { club: ['stagger'] }],
       teamsters_mitts: ['mithril_gauntlets', { shield: ['power_strike'], sword: ['lunge', 'press_on'], club: ['crack_plate'] }], the_wood_book: ['mithril_shield', { destruction: ['frost_lance', 'ember_dart'] }],
-      troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash', 'butchers_cut'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer'] }],
+      troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash', 'butchers_cut'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer', 'caltrops'] }],
     };
     const named = Object.values(SG.SIGNATURES).filter((s) => s.move).map((s) => s.id).sort().join();
     if (named !== Object.keys(STARTS).sort().join()) out.push('IS-6 the table and the Signatures that name an ability differ: ' + named);
@@ -224,7 +224,7 @@ async function pure(base) {
       ['Stoker\'s Ring on a staff', row('stokers_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['greater_mend'] }), ' is-short' + FIRE],
       ['Thrower\'s Ring on a healer\'s ward', row('throwers_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['protective_ward'] }), '|Any shield spell with an Earth rune'],
       ['Fledgling Claw on a sword', row('fledgling_claw', 'cobalt_necklace', { equipment: HAND.sword, bar: ['reprisal'] }), ' is-short|Any Rupture rune spell (Hatchets)'],
-      ['Vault Leech Ring on a healer with Green Sickness', row('vault_leech_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['green_sickness'] }), '|Any Poison rune spell (Staff)'],
+      ['Vault Leech Ring on a healer with Green Sickness', row('vault_leech_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['green_sickness'] }), '|Any Poison rune spell'],
       ['The Cold Candle, which names its one spell', row('the_cold_candle', 'cobalt_necklace', { equipment: HAND.destruction, bar: ['fireball'] }), ' is-short|Frost Lance (Wand). Missing from the action bar'],
     ]) if (got !== w) out.push('IS-6 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(w));
     if (row('cairn_belt', 'mithril_belt', { equipment: HAND.shield, bar: [] }) !== '') out.push('IS-6 Cairn Belt, whose rule starts from no ability, has a Requires row');

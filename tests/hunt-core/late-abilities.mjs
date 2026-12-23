@@ -1,6 +1,6 @@
-// tests/hunt-core/late-abilities.mjs — THE LATE ABILITIES IN THE FIGHT (the Wand's, Bow's and Sword's four and the Axes' three, owner's yes 2026-12-23;
+// tests/hunt-core/late-abilities.mjs — THE LATE ABILITIES IN THE FIGHT (the Wand's, Bow's and Sword's four, the Axes', Hammer's and Crossbow's three, owner's yes 2026-12-23;
 // src/data/abilities.js `pair`, `side`, `sheds`, src/data/statuses.js barbed, smolder, ember_bed, hushed, slipped, measured,
-// deep_wound, wagered). Run by run-all.mjs.
+// deep_wound, wagered, grudge, caltrops, hobbled, limed, dug_in). Run by run-all.mjs.
 //
 //   one-of-a-pair       a bar that names both of a pair plays the first and never the second, in either order; the first switched off, the second
 //                       plays; every late row stands in one pair with an early row of its weapon type and type
@@ -17,11 +17,18 @@
 //   long-lines          Windrow reaches four tiles and five monsters, each bleeding, where Harrow stops short; Half Moon strikes two tiles round
 //   red-wager           it costs a tenth of maximum Health, never while one stands or with less than twice that to spare; the next Harrow or Windrow
 //                       lands half again as hard and spends it, a Rend does not
+//   anvil-drop          the hardest single hit of all, kept off a monster under 40% of its Health
+//   quake-line          four in a line, where Turning Blow stops beside the hero
+//   grudge              each blow taken lays one more, five at most, a tick none; the next Crack Plate lands 30% harder for each and spends them all, a
+//                       Stagger none; cast at full Health, never while one stands
+//   caltrops            the patch cuts and slows what stands in it each second for 8 s and nothing outside it; the slow wears off, and never adds to a Chill
+//   limepot             each monster it breaks over is Poisoned and stays so wherever it goes, where Firepot's fire stays behind
+//   dug-in              the hero swings twice as fast for 6 s and takes a quarter more; cast at full Health, never while one stands
 //   a-name-holds-both   what names the early one works on the later one in its place: a Talent, a "last ability" condition, a Signature's reaction; and
 //                       a bow's bar in a crossbow's hand reads Barbed Arrow as its Precision Shot is read
 //   a-swap-keeps-the-clock  the one put in the other's place in a hunt waits out the other's cooldown, so trading them back and forth casts nothing more
 //   both-paths          the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt, one four with the
-//                       Bow's and the Wand's, one with the Sword's and the Axes'
+//                       Bow's and the Wand's, one with the Sword's and the Axes', one with the Hammer's and the Crossbow's
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { suiteH4, oneHero, supplySession, rngOf } from './fixtures/h4.js';
@@ -31,10 +38,11 @@ import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 /* a module of the tree under test that the fixtures do not load, as the same instance the core reads */
 const of = (M, p) => import(pathToFileURL(join(M.root, p)).href + sourceQuery(M.root));
 const LATE = Object.freeze({ bow: ['barbed_arrow', 'arrowfall', 'rime_volley', 'slip_away'], wand: ['ember_dart', 'hailfall', 'ember_bed', 'hush'],
-  sword: ['press_on', 'rimed_edge', 'half_moon', 'measured_guard'], axe: ['butchers_cut', 'windrow', 'red_wager'] });
+  sword: ['press_on', 'rimed_edge', 'half_moon', 'measured_guard'], axe: ['butchers_cut', 'windrow', 'red_wager'],
+  club: ['anvil_drop', 'quake_line', 'grudge'], crossbow: ['caltrops', 'limepot', 'dug_in'] });
 const BIG = Object.freeze({ hp: 50000, maxHp: 50000 });
 const slot = (id, over) => ({ action: { type: 'ability', id }, conditions: [], join: 'and', ...over });
-const runes = (M) => supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 }, chalked_ice_rune: { loaded: 50 }, chalked_rupture_rune: { loaded: 50 } } });
+const runes = (M) => supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 }, chalked_ice_rune: { loaded: 50 }, chalked_rupture_rune: { loaded: 50 }, chalked_earth_rune: { loaded: 50 }, chalked_poison_rune: { loaded: 50 } } });
 /* `id` cast on the first of `mons` by a caster at (12, 3) */
 const castAt = (M, id, mons, over) => {
   const x = oneHero(M, { role: 'mage', maxHit: 100, ...over }, { range: 7, hs: runes(M) }, mons.map((m) => ({ ...BIG, ...m })));
@@ -69,7 +77,10 @@ const cases = {
     return null;
   },
   'bad-pair-refused': (M) => {
-    const A = M.AD.ABILITIES, said = (over) => M.AD.validate({ ...A, arrowfall: { ...A.arrowfall, ...over } }).filter((l) => l.includes('pair'));
+    const A = M.AD.ABILITIES;
+    /* (another weapon type's is asked without that type's own late one, which already has the early one) */
+    const said = (over) => M.AD.validate(Object.fromEntries(Object.entries({ ...A, arrowfall: { ...A.arrowfall, ...over } })
+      .filter(([id, r]) => id === 'arrowfall' || !(r.pair && r.pair === over.pair && !r.disciplines.includes('ranged'))))).filter((l) => l.includes('pair'));
     if (said({}).length) return 'the shipped table is refused: ' + said({});
     for (const [what, over] of [['another weapon type\'s', { pair: 'skewer' }], ['another type\'s', { pair: 'flame_volley' }], ['a row that is not there', { pair: 'nothing' }], ['one unlocked after it', { unlock: 3 }], ['one another late row has', { pair: 'precision_shot', type: 'primary' }]]) {
       if (!said(over).length) return 'a pair with ' + what + ' passed';
@@ -200,6 +211,80 @@ const cases = {
     x.h.statuses = []; x.h.cds = {}; x.h.hp = 200; x.sc.rng = rngOf(M, 9);
     return go(60000) === 0 ? null : 'Red Wager was cast at 200 Health, with a price of 100';
   },
+  'anvil-drop': (M) => {
+    const A = M.AD.ABILITIES, top = Object.values(A).reduce((a, b) => ((b.hitPm || 0) > (a.hitPm || 0) ? b : a));
+    if (top.id !== 'anvil_drop') return top.id + ' hits harder than Anvil Drop (' + top.hitPm + ' of ' + A.anvil_drop.hitPm + ')';
+    const go = (hp) => {
+      const x = oneHero(M, { role: 'melee_dps', maxHit: 100 }, { range: 1, hs: runes(M), slots: M.conditions.heroSlots([slot('anvil_drop', { action: { type: 'ability', id: 'anvil_drop', own: ['chalked_earth_rune'] }, conditions: M.AD.suggestedTrigger(A.anvil_drop) })], null) }, [{ x: 13, y: 3, hp, maxHp: 50000 }]);
+      x.sc.rng = rngOf(M, 9); x.h.mana = 100;
+      x.w.phase = 'fight'; x.w.units.find((u) => u.side !== 'mon').target = 10;
+      M.abilities.castAbilities(x.inst, x.sc);
+      return x.sc.events.filter((e) => e.type === 'cast' && e.ability === 'anvil_drop').length;
+    };
+    return go(50000) === 1 && go(15000) === 0 ? null : 'Anvil Drop fell ' + go(50000) + ' times on a whole monster and ' + go(15000) + ' on one at 30%';
+  },
+  'quake-line': (M) => {
+    const hit = (id) => castAt(M, id, [13, 14, 15, 16, 17].map((x) => ({ x, y: 3 })), { role: 'melee_dps' }).dmg().filter((e) => e.ability === id).map((e) => e.t - 9).sort((a, b) => a - b).join();
+    return hit('quake_line') === '1,2,3,4' && hit('turning_cut') === '1' ? null : 'down a line of five Quake Line hit ' + hit('quake_line') + ' and Turning Blow ' + hit('turning_cut') + ', want 1 to 4 and the first alone';
+  },
+  grudge: (M) => {
+    const A = M.AD.ABILITIES;
+    const x = oneHero(M, { role: 'melee_dps', hp: 9000, maxHp: 9000, maxHit: 100 }, { range: 1, hs: runes(M), slots: M.conditions.heroSlots([slot('grudge')], null) }, [{ x: 13, y: 3, ...BIG }]);
+    const m = x.w.units.find((u) => u.side === 'mon'), kept = () => (x.h.statuses || []).filter((st) => st.s === 'grudge').length;
+    x.sc.rng = rngOf(M, 9);
+    const go = (atMs) => { x.sc.atMs = atMs; x.h.mana = 100; x.h.lanes = {}; M.abilities.castAbilities(x.inst, x.sc); return kept(); };
+    if (go(0) !== 1) return 'at full Health Grudge laid ' + kept();
+    if (go(A.grudge.cdMs) !== 1) return 'Grudge was cast again while one stands';
+    const struck = (tag) => { M.damage.landHit(x.inst, x.sc, m, x.h, 50, null, tag || null); return kept(); };
+    if (struck({ id: 'bleed', dot: true }) !== 1) return 'a tick was kept';
+    const seen = [1, 2, 3, 4, 5].map(() => struck());
+    if (seen.join() !== '2,3,4,5,5') return 'five blows taken kept ' + seen;
+    if (new Set(x.h.statuses.map((st) => st.left)).size !== 1) return 'the kept blows end apart';
+    const most = (id) => { x.sc.events.length = 0; x.sc.rng = { int: (lo, hi) => hi, chance: () => false }; M.abilities.fire(x.inst, x.h, { row: A[id], target: m, lines: [] }, x.sc); return x.sc.events.filter((e) => e.type === 'dmg' && e.ability === id)[0].amount; };
+    most('stagger');
+    if (kept() !== 5) return 'a Stagger spent it';
+    m.statuses = []; const raised = most('crack_plate'), left = kept(), off = x.sc.events.filter((e) => e.type === 'status_off' && e.status === 'grudge').length;
+    m.statuses = []; const plain = most('crack_plate');
+    return Math.abs(raised - plain * 2.5) <= 1 && left === 0 && off === 1 ? null : 'on five kept blows Crack Plate lands ' + raised + ' over ' + plain + ' and leaves ' + left + ' (' + off + ' ends said), want 150% more and none';
+  },
+  caltrops: async (M) => {
+    const { effectPm } = await of(M, 'src/core/hunt/status-effects.js');
+    const x = castAt(M, 'caltrops', [{ x: 15, y: 3 }, { x: 16, y: 4 }, { x: 18, y: 6 }]), row = M.status.statusRow('caltrops'), after = x.mons.map((m) => m.hp), [on, , out] = x.mons;
+    let ticks = 0, slowed = 0;
+    const run = (from, to) => { for (let t = from; t <= to; t += 100) { x.sc.atMs = t; const was = on.hp; M.status.tickStatuses(x.inst, x.sc); if (on.hp < was) { ticks++; if (holds(on, 'hobbled')) slowed++; } } };
+    run(100, row.durationMs);
+    if (ticks !== 8 || slowed !== 8 || !(x.mons[1].hp < after[1])) return 'in 8 s the patch cut ' + ticks + ' times and slowed on ' + slowed + ' of them, want 8 and 8';
+    if (out.hp !== after[2] || holds(out, 'hobbled')) return 'the patch reached a monster outside it';
+    M.status.applyStatus(x.inst, on, M.status.statusRow('chill'), { u: 1, maxHit: 1, runeTier: 1 }, x.sc);
+    if (effectPm(on, 'slowPm') !== 300) return 'on a Chilled monster the slow reads ' + effectPm(on, 'slowPm') + ', want the Chill\'s own 300';
+    on.statuses = on.statuses.filter((st) => st.s === 'hobbled');
+    run(row.durationMs + 100, row.durationMs + 4000);
+    return ticks === 8 && !holds(on, 'hobbled') ? null : 'after 8 s it cut ' + (ticks - 8) + ' more times and the monster is ' + (holds(on, 'hobbled') ? 'still slowed' : 'free');
+  },
+  limepot: (M) => {
+    const lost = (id) => {
+      const x = castAt(M, id, [{ x: 15, y: 3 }, { x: 16, y: 4 }]), was = x.mons.map((m) => m.hp);
+      x.mons[0].x = 24; x.mons[0].y = 9;
+      for (let t = 100; t <= 9000; t += 100) { x.sc.atMs = t; M.status.tickStatuses(x.inst, x.sc); }
+      return x.mons.map((m, i) => was[i] - m.hp);
+    };
+    const lime = lost('limepot'), fire = lost('firepot');
+    if (!(lime[0] > 0 && lime[1] > 0)) return 'the Poison took ' + lime + ' off the one that walked away and the one that stood';
+    return fire[0] === 0 && fire[1] > 0 ? null : 'Firepot\'s fire took ' + fire;
+  },
+  'dug-in': (M) => {
+    const A = M.AD.ABILITIES, x = oneHero(M, { role: 'ranger', hp: 9000, maxHp: 9000, maxHit: 100 }, { range: 5, hs: runes(M), slots: M.conditions.heroSlots([slot('dug_in')], null) }, [{ x: 15, y: 3, ...BIG }]);
+    const m = x.w.units.find((u) => u.side === 'mon'), wait = () => { M.damage.restart(x.h, x.inst); return x.h.swingLeftMs; }, blow = () => { const hp = x.h.hp; M.damage.landHit(x.inst, x.sc, m, x.h, 100, null, null); return hp - x.h.hp; };
+    x.sc.rng = rngOf(M, 9);
+    const slow = wait(), plain = blow(), cast = (atMs) => { x.sc.atMs = atMs; x.h.mana = 100; x.h.lanes = {}; M.abilities.castAbilities(x.inst, x.sc); return x.sc.events.filter((e) => e.type === 'cast' && e.ability === 'dug_in').length; };
+    x.h.hp = x.h.maxHp;
+    if (cast(0) !== 1 || cast(A.dug_in.cdMs) !== 1) return 'Dug In was cast ' + x.sc.events.filter((e) => e.type === 'cast').length + ' times, want once at full Health and not again while it stands';
+    if (wait() * 2 !== slow) return 'Dug In, the crossbow waits ' + wait() + ' ms where it waited ' + slow;
+    const more = blow();
+    if (more !== Math.floor(plain * 1.25)) return 'a blow of ' + plain + ' lands ' + more + ' on a hero dug in, want a quarter more';
+    for (let t = 100; t <= 6100; t += 100) M.status.tickStatuses(x.inst, x.sc);
+    return wait() === slow && blow() === plain ? null : 'after 6 s it still loads in ' + wait() + ' ms';
+  },
   'a-name-holds-both': async (M) => {
     const A = M.AD, conds = await of(M, 'src/core/hunt/conditions.js'), T = await of(M, 'src/core/talents.js'), R = await of(M, 'src/core/hunt/reactions.js');
     for (const id of Object.values(LATE).flat()) {
@@ -232,13 +317,14 @@ const cases = {
     const own = (id, over) => slot(id, { conditions: M.AD.suggestedTrigger(M.AD.ABILITIES[id]), ...over });
     const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
     const sig = (r) => canon({ t: r.totals, x: r.heroXp, m: r.members }), heals = [own('greater_mend'), own('circle_of_renewal')];
-    /* (these three on no condition: ten minutes may never bring the hero under its line, or two monsters into one Windrow of a four with no tank) */
-    const always = (id) => own(id, ['slip_away', 'measured_guard', 'windrow'].includes(id) ? { conditions: [] } : {});
+    /* (these on no condition: ten minutes may never bring the hero under its line, or two monsters into one Windrow of a four with no tank) */
+    const always = (id) => own(id, ['slip_away', 'measured_guard', 'windrow', 'quake_line', 'caltrops'].includes(id) ? { conditions: [] } : {});
     const FOURS = [{ roles: ['ranger', 'mage', 'mage', 'healer'], late: ['bow', 'wand'], hands: {}, moves: [LATE.bow.map(always), LATE.wand.map(always), [own('fireball'), own('frost_lance')], heals] },
-      { roles: ['melee_dps', 'melee_dps', 'mage', 'healer'], late: ['sword', 'axe'], hands: { 0: { weapon: 'steel_sword' }, 1: { weapon: 'steel_hatchets' } }, moves: [LATE.sword.map(always), LATE.axe.map(always), [own('fireball'), own('frost_lance')], heals] }];
+      { roles: ['melee_dps', 'melee_dps', 'mage', 'healer'], late: ['sword', 'axe'], hands: { 0: { weapon: 'steel_sword' }, 1: { weapon: 'steel_hatchets' } }, moves: [LATE.sword.map(always), LATE.axe.map(always), [own('fireball'), own('frost_lance')], heals] },
+      { roles: ['melee_dps', 'ranger', 'mage', 'healer'], late: ['club', 'crossbow'], hands: { 0: { weapon: 'steel_warhammer' }, 1: { weapon: 'banded_crossbow', ammo: 'iron_bolts' } }, moves: [[own('crack_plate'), ...LATE.club.map(always)], LATE.crossbow.map(always), [own('fireball'), own('frost_lance')], heals] }];
     for (const F of FOURS) {
       const go = (windowMs, seen) => P.run(ground, 62, F.roles, { spanMs: 600000, windowMs, secret: '-4611686018427387904',
-        bag: () => Object.fromEntries([...['fire', 'ice', 'water', 'rupture'].map((r) => ['chalked_' + r + '_rune', { loaded: 900 }]), ['bronze_arrows', { loaded: 5000 }]]),
+        bag: () => Object.fromEntries([...['fire', 'ice', 'water', 'rupture', 'earth', 'poison'].map((r) => ['chalked_' + r + '_rune', { loaded: 900 }]), ['bronze_arrows', { loaded: 5000 }], ['iron_bolts', { loaded: 5000 }]]),
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'bronze_arrows' } : {}), ...(F.hands[i] || {}) }),
         bar: (role, i) => [...P.refBar(ground), ...F.moves[i]], onWindow: (out) => { for (const e of out.events || []) seen.push(e); } });
       const shut = [], seen = [], closed = go(600000, shut), viewed = go(100000, seen), who = F.late.join(' and ');
@@ -276,7 +362,19 @@ const mutants = [
   { name: 'Windrow stops where Harrow does', case: 'long-lines', edits: [['src/data/abilities.js', "len: 4, maxHits: 5, hitPm: 700", "len: 2, maxHits: 5, hitPm: 700"]] },
   { name: 'Half Moon strikes the next tile alone', case: 'long-lines', edits: [['src/data/abilities.js', "target: 'ring', r: 2, maxHits: 8, hitPm: 560", "target: 'ring', maxHits: 8, hitPm: 560"]] },
   { name: 'a wager is free', case: 'red-wager', edits: [['src/core/hunt/abilities.js', 'if (row.costHpPm) u.hp = Math.max(1, int(u.hp) - priceHp(u, row));', '']] },
-  { name: 'a wager on the last of its Health', case: 'red-wager', edits: [['src/core/hunt/abilities.js', ' && int(hero.hp) > 2 * priceHp(hero, row)', '']] },
+  { name: 'a wager on the last of its Health', case: 'red-wager', edits: [['src/core/hunt/abilities.js', ' && !(row.costHpPm && int(hero.hp) <= 2 * priceHp(hero, row))', '']] },
+  { name: 'Anvil Drop falls on a dying monster', case: 'anvil-drop', edits: [['src/data/abilities.js', ", { metric: 'target_hp_pct', op: 'gte', value: 40 }", '']] },
+  { name: 'Quake Line stops beside the hero', case: 'quake-line', edits: [['src/data/abilities.js', "target: 'line', len: 4, maxHits: 4,", "target: 'line', len: 1, maxHits: 4,"]] },
+  { name: 'no blow is kept', case: 'grudge', edits: [['src/core/hunt/damage.js', " gather(target, sc);", '']] },
+  { name: 'a kept blow is spent alone', case: 'grudge', edits: [['src/core/hunt/status.js', 'const spent = st, all = rowOf(spent).gathers === true', 'const spent = st, all = false']] },
+  { name: 'blows are kept without end', case: 'grudge', edits: [['src/core/hunt/status.js', ' && countOf(unit, st.s) < rowOf(st).maxStacks) another', ') another']] },
+  { name: 'Grudge waits for a wound', case: 'grudge', edits: [['src/core/hunt/abilities.js', 'const readies = (r) => !!r.castPm || !!r.quickPm;', 'const readies = (r) => !!r.quickPm;']] },
+  { name: 'caltrops cut and never slow', case: 'caltrops', edits: [['src/data/statuses.js', "damageType: 'physical', lays: 'hobbled'", "damageType: 'physical'"]] },
+  { name: 'caltrops slow and never cut', case: 'caltrops', edits: [['src/core/hunt/status.js', 'if (!row.damageType) return;', 'return;']] },
+  { name: 'the caltrops\' slow adds to a Chill', case: 'caltrops', edits: [['src/data/statuses.js', "name: 'Slowed', key: 'chill'", "name: 'Slowed', key: 'caltrops'"]] },
+  { name: 'Limepot poisons nobody', case: 'limepot', edits: [['src/data/abilities.js', "element: 'poison', status: 'limed'", "element: 'poison'"]] },
+  { name: 'a hero dug in loads no faster', case: 'dug-in', edits: [['src/core/hunt/damage.js', 'slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst)', 'slowed(u, COMBAT_BALANCE.tickMs, inst)']] },
+  { name: 'digging in costs nothing', case: 'dug-in', edits: [['src/data/statuses.js', 'quickPm: 1000, takenPm: 250', 'quickPm: 1000']] },
   { name: 'a wager over a wager', case: 'red-wager', edits: [['src/core/hunt/abilities.js', '!holds(hero, row.selfStatus) && ', '']] },
 ];
 

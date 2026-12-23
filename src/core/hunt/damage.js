@@ -51,7 +51,7 @@ import { reaches } from './shooters.js';
 import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
-import { applyStatus, deepen, statusRow, spendFlag, spendOnce } from './status.js';
+import { applyStatus, deepen, gather, statusRow, spendFlag, spendOnce } from './status.js';
 import { effectPm } from './status-effects.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
 import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf } from './amount.js';
@@ -317,8 +317,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   if (r.dmg > 0) roomHurt(inst, sc, target, source);
   if (lee && lee.hp) sc.emit(makeEvent('heal', sc.atMs, { u, t: u, amount: lee.hp, ability: lee.id }));
   /* (lane/signatures-batch-5) A ONE-BLOW CUT ON THE TARGET (statuses.js `once` on the taken side, Braced: Teamster's Mitts) held for this
-     blow, shell or not, and is spent now; a tick is no blow */
-  if (isHero(target) && !(ability && ability.dot) && Array.isArray(target.statuses) && target.statuses.length) spendOnce(target, sc, 'takenPm');
+     blow, shell or not, and is spent now; a tick is no blow. A GRUDGE (`gathers`) counts the same blow */
+  if (isHero(target) && !(ability && ability.dot) && Array.isArray(target.statuses) && target.statuses.length) { spendOnce(target, sc, 'takenPm'); gather(target, sc); }
   /* A WOUND THIS HERO LAID deepens on each of its blows (statuses.js `deepens`) */
   if (isMonster(target) && u !== null && isHero(source) && !(ability && ability.dot) && Array.isArray(target.statuses) && target.statuses.length) deepen(target, u, sc);
   /* A SHIELD THAT BROKE (it held before this blow and is spent now): `shield_break` names the hero who cast it (`by`) and the blow's
@@ -396,8 +396,13 @@ function focusBack(u, t) {
 /* A CRIT is gear (critB + the set bonus + a crit buff, combat.js playerCombatRolls
    critChance): rolled only on a landed hero blow and only when the chance is
    above zero, so a hero with no crit draws no extra number. */
-/* A unit that swings waits the one basic-attack interval for its next, slowed by a Chill on it as it swings (slowed). */
-export function restart(u, inst) { u.swingLeftMs = slowed(u, COMBAT_BALANCE.tickMs, inst); }
+/* A unit that swings waits the one basic-attack interval for its next, slowed by a Chill on it as it swings (slowed), and shorter while it is quick
+   (statuses.js quickPm, Dug In): ceil(ms x 1000 / (1000 + quickPm) / stepMs) x stepMs. */
+export function restart(u, inst) { u.swingLeftMs = slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst); }
+function quickened(u, ms) {
+  const pm = effectPm(u, 'quickPm');
+  return pm > 0 ? Math.ceil((ms * 1000) / ((1000 + pm) * HUNT_TUNING.stepMs)) * HUNT_TUNING.stepMs : ms;
+}
 
 /* (a monster's swing, its only caller: on the Danger scale its ROLE's share of the blow, monster-roles.js roleMaxHit; the row's off it) */
 function swing(inst, sc, u, t, accuracy, maxHit, critChance) {

@@ -1,4 +1,4 @@
-# THE FIFTEEN ABILITY TILES OF 2026-12-23 (each weapon type its own moves) AND THE LATE EIGHT, drawn by hand on the family frame and the game item sprites. No PixelLab.
+# THE FIFTEEN ABILITY TILES OF 2026-12-23 (each weapon type its own moves) AND THE LATE ONES, drawn by hand on the family frame and the game item sprites. No PixelLab.
 # python3 tools/world-art/weapon-ability-tiles.py <repo assets/icons-bundle/pixel> <out dir>
 import sys, math
 from PIL import Image
@@ -351,6 +351,71 @@ def red_wager(im):
     put(im, outline(c)); l = layer()
     art(l, ["....r....", "....r....", "...rRr...", "...rRr...", "..rRRrr..", ".rRpRRrr.", ".rRpRRRr.", "rRppRRRrd", "rRpRRRRrd", "rRRRRRrrd", ".rRRRrrd.", "..rrrrd.."], 11, 8, {'r': 'b3122a', 'R': 'e8344a', 'p': 'ffb0b0', 'd': '7a0a1e'}); put(im, outline(l))
     sparks(im, ((5, 6), (26, 7), (24, 27), (6, 27), (27, 12), (4, 12)), 'ffd75a')
+# ── THE HAMMER'S AND THE CROSSBOW'S LATE THREE EACH (2026-12-23) ──
+@icon
+def anvil_drop(im):
+    g = layer()
+    for x in range(3, 29): dot(g, x, 26, '9a7a4e'); dot(g, x, 27, '7a5c3a'); dot(g, x, 28, '5e4428')
+    for a, b in (((15, 26), (10, 28)), ((16, 26), (22, 28)), ((9, 26), (6, 27)), ((22, 26), (26, 27))): line(g, *a, *b, '1a0f08')
+    put(im, g); v = layer()
+    for x, y, n in ((8, 4, 5), (12, 3, 4), (19, 3, 4), (23, 4, 5)): line(v, x, y, x, y + n, '9fb4c2')
+    put(im, v); l = layer()
+    art(l, ["..wwwwwwwwwwwwww..", "wggggggggggggggggd", ".wgggggggggggggdd.", "...wgggggggggdd...", ".....wgggggdd.....", "......wgggdd......", "......wgggdd......", ".....wgggggdd.....", "...wggggggggddd...", "...wgggggggdddd...", "...dddddddddddd..."], 7, 11, {'w': 'dbe6ee', 'g': '7c8a96', 'd': '4a5662'})
+    put(im, outline(l)); sparks(im, ((5, 24), (3, 21), (6, 20), (26, 24), (28, 21), (25, 19), (8, 23), (23, 23)), 'ffd75a'); sparks(im, ((4, 23), (27, 23), (7, 21), (24, 21)), 'f07a18')
+@icon
+def quake_line(im):
+    g = layer()
+    for x in range(3, 29):
+        for y in range(24, 29): dot(g, x, y, '9a7a4e' if y == 24 else '7a5c3a' if y < 27 else '5e4428')
+    line(g, 3, 26, 28, 26, '1a0f08'); line(g, 5, 27, 26, 27, 'ffb340')
+    put(im, g)
+    for x, h, w in ((3, 6, 5), (9, 10, 6), (15, 14, 6), (21, 19, 7)):
+        l = layer()
+        for i in range(h):
+            half = (i + 1) * w / (2 * h)
+            for k in range(-round(half), round(half) + 1): dot(l, x + w // 2 + k, 25 - h + i, 'd8c49a' if k < -half / 3 else 'a8875a' if k < half / 2 else '6e5232')
+        put(im, outline(l))
+    sparks(im, ((6, 14), (12, 10), (18, 6), (8, 17), (14, 12), (20, 4), (4, 17)), 'd8c49a')
+@icon
+def grudge(im):
+    h = layer(); arc(h, 15.5, 16, 12, 0, 360, '7a0a1e', 2); arc(h, 15.5, 16, 10, 0, 360, 'b3122a'); put(im, h); l = layer()
+    art(l, ["..wwww.wwww....", ".wgggdwgggdww..", ".wgggdwgggdgdw.", ".wgggdwgggdgdgd", ".wggddwggddgdgd", "wwwwwwwwwdddddd", "wggggggggdggggd", "wgggggggddggggd", ".wgggggddgggdd.", "..wggggggggdd..", "...yyyyyyyy....", "...YyyyyyYo....", "...wgggggdd....", "...wgggggdd...."], 8, 9, {'w': 'eef3f6', 'g': '9fb0bc', 'd': '5c6c7a', 'y': 'e8c547', 'Y': 'fff3b0', 'o': 'a8762a'})
+    put(im, outline(l)); c = layer()
+    for x, y in ((5, 6), (9, 4), (22, 4), (26, 6)): line(c, x, y, x + 1, y + 2, 'ff8a7a', 1)
+    line(c, 15, 3, 15, 5, 'ff8a7a'); put(im, c)
+@icon
+def caltrops(im):
+    g = layer()
+    for x in range(3, 29):
+        for y in range(23, 29): dot(g, x, y, '6b7a4a' if y == 23 and x % 3 else '566a3a' if y < 26 else '3f5030')
+    put(im, g)
+    C = ["....ww....", "....wg....", "....wg....", "...wggd...", "...wggd...", "..wgggdd..", ".wggddggd.", "wgdd..ddgd", "wd......dd"]
+    for x, y in ((11, 5), (4, 16), (18, 16)):
+        l = layer(); art(l, C, x, y, {'w': 'ffffff', 'g': '9fb0bc', 'd': '5c6c7a'}); put(im, outline(l))
+    v = layer()
+    for x, y, n in ((9, 5, 3), (22, 5, 3), (15, 3, 1)): line(v, x, y, x, y + n, '9fb4c2')
+    put(im, v); sparks(im, ((8, 15), (22, 15), (15, 15)), 'ffd75a'); sparks(im, ((15, 27), (16, 25), (3, 27), (28, 27)), 'e8344a')
+@icon
+def limepot(im):
+    f = layer()
+    for x, y, r in ((9, 9, 5), (17, 7, 5), (23, 11, 4), (14, 12, 4), (6, 14, 3)):
+        for a in range(32):
+            for b in range(32):
+                q = math.hypot(a - x, b - y)
+                if q <= r: dot(f, a, b, 'f4ffd8' if q < r - 3 else 'c8f07a' if q < r - 1.2 else '7fb83c')
+    put(im, outline(f)); l = layer(); art(l, [".kkkkkkkk.", "kCCCCCCCCk", ".kkkkkkkk."], 11, 13, {'k': '4a5a2a', 'C': 'a8c86a'})
+    art(l, ["..cccccccc..", ".cCCCCCCCCd.", "cCCCCCCCCCCd", "cCHCCwwCCCCd", "cCHCwwwwCCCd", "cCCCCwwCCCdd", ".cCCCCCCCdd.", "..dddddddd.."], 10, 16, {'c': '9a9a86', 'C': '7a7a68', 'd': '44443a', 'H': 'd0d0bc', 'w': 'c8f07a'}); put(im, outline(l))
+    d = layer()
+    for x in (5, 7, 24, 26): line(d, x, 24, x, 26, 'c8f07a'); dot(d, x, 27, '7fb83c')
+    for x in range(3, 29): dot(d, x, 28, '7fb83c' if x % 4 else 'c8f07a')
+    put(im, d)
+@icon
+def dug_in(im):
+    put(im, sprite('banded_crossbow', 1, -5)); l = layer()
+    B = ["..ssssss..", ".sSSSSSSd.", "sSSSSSSSSd", "sSSSSSSSdd", ".dddddddd."]
+    for x, y in ((3, 24), (12, 24), (21, 24), (-1, 20), (8, 20), (17, 20)):
+        b = layer(); art(b, B, x, y, {'s': 'd8c49a', 'S': 'b89a68', 'd': '7a5c3a'}); put(im, outline(b))
+    s = layer(); line(s, 4, 6, 7, 6, 'ffd75a'); line(s, 4, 9, 8, 9, 'ffd75a'); line(s, 4, 12, 7, 12, 'ffd75a'); put(im, s)
 names = list(S)
 for n in names:
     im = frame(); S[n](im); im.save(f'{OUT}/{n}.png')

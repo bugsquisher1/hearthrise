@@ -80,6 +80,8 @@ export const PARTY_TEXT = Object.freeze({
   /* A FRIEND LEADS ON BOLD (friends playthrough 2026-12-13 F5): the members' own line once the hunt runs (party-end-lines.js boldPickLine) */
   bold_pick: '{who} picked Bold, so {name} can die here.',
   bold_pick_bare: '{who} picked Bold, so {name} can die here and has no Blessing.',
+  bold_by: '{who} picked Bold. Heroes can die in this hunt.',
+  bold_by_bare: '{who} picked Bold. Heroes can die in this hunt. No Blessing: {names}.',
   /* OWN HEROES OUT ON ONE GROUND, EACH ALONE (src/shell/own-party.js): the alert and the ground page; then its press, on its way and done */
   split: '{names} are each hunting {ground} alone. In one party they hunt deeper, and each of them gets more XP and gold.',
   split_tank: '{name} holds enemy attention.',

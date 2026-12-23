@@ -144,8 +144,6 @@ export const HEARTHCHEST = {
   required: 'Nível Necessário: {n}',
   sec_found: 'Equipamento Encontrado',
   sec_all: 'De Todos os {n} Baús',
-  sec_by: 'Baú por Baú',
-  sec_chance: 'Chance',
   sec_cost: 'Custo',
   log_one: 'Chance de {pct}',
   log: 'Baú {i}, Chance de {pct}',

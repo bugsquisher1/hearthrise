@@ -268,7 +268,7 @@ async function jobWordRules(base) {
   const PS = await imp('src/session/party-sections.js');
   const AS = await imp('src/session/roster-read.js');
   const TP = await imp('src/session/town-poll.js');
-  const TN = await imp('src/shell/town-news.js');
+  const TN = await imp('src/shell/town-news.js'), GOES = await imp('src/shell/alert-goes.js');
   const AW = await imp('src/shell/away-work.js');
   const BU = await imp('src/shell/windows/inventory/bury.js');
   const LN = await imp('src/session/server.js');
@@ -497,6 +497,9 @@ async function jobWordRules(base) {
   const last = { id: job().id, recipe: 'fish_b0', trade: 'fishing', name: 'Catch Shrimp', face: 'shrimp', plain: 118, fine: 2, master: 0, xp: 35964 };
   const gone = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 5 * 3600000), saw = { id: job().id, name: 'Catch Shrimp', endsAt: t0 + 4 * 3600000 };
   want('the done line', (TN.jobDoneOf(gone, saw, last) || {}).text, 'Marlow finished Catch Shrimp. 120 Raw Shrimp went to Storage (+35,964 Fishing XP).');
+  /* the new interface's press opens where the goods went (town review T118); today's stays */
+  const doneGo = (skin) => { const had = globalThis.document; globalThis.document = /** @type {any} */ ({ documentElement: { getAttribute: () => skin } }); try { const l = TN.jobDoneOf(gone, saw, last); return [l.action, l.button].join(); } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; } };
+  want('the done line\'s press, new interface and today\'s', [doneGo('iron'), doneGo(null), GOES.OPENS.storage].join(' | '), 'storage,Open Storage | , | storage');
   want('the done line with no result read', (TN.jobDoneOf(gone, saw, null) || {}).text, 'Marlow: Catch Shrimp done');
   /* FEWER THAN THE COUNT SAYS WHY (played 2026-11-28: a Turnip Juice job quoted 16 and gave 14 with no reason): the server's misses
      (attempts less goods) and its unstarted sets (refunded with their fee) */
@@ -1378,6 +1381,7 @@ const MUTANTS = [
   ['jobs: a job is read before its end', 'src/session/town-poll.js', ' || serverNow < job.endsAt + JOB_SLACK_MS) return false;', ') return false;'],
   ['jobs: an ended job is read four times a second', 'src/session/town-poll.js', 'if (a.busy || now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;', 'if (a.busy) return false;'],
   ['jobs: a job stopped early reads as done', 'src/shell/town-news.js', ' || !Number.isFinite(now) || now < saw.endsAt) return null;', ') return null;'],
+  ['jobs: goods in Storage open the Inventory', 'src/shell/town-news.js', "{ action: 'storage', button: t('away.needs_open_storage') } : null", 'null : null'],
   ['jobs: another job\'s result is told', 'src/shell/town-news.js', 'const r = last && last.id === saw.id ? last : null,', 'const r = null,'],
   ['jobs: the away stamp forgets the job', 'src/shell/away-work.js', '  return job && Number.isFinite(clock)', '  return false && Number.isFinite(clock)'],
   ['jobs: the away line is judged before the server collected', 'src/shell/away-work.js', '  return !job || job.id !== id || now < job.endsAt;', '  return true;'],

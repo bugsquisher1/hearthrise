@@ -168,6 +168,12 @@ const xpMap = (o) => {
   return out;
 };
 
+/** How many of `death_log`'s rows are a run's knock-outs (deathLogOf drops them): the server's count of deaths (state.deaths_lifetime) has them too. */
+export function runFallsOf(cs) {
+  const d = read(cs, 'death_log');
+  return Array.isArray(d) ? d.filter((r) => isObj(r) && typeof r.hunt === 'string' && !sessionModeOfHunt(r.hunt).deathLossPm).length : 0;
+}
+
 /** `death_log` (a run ground's rows dropped, above): [{ id, atMs, hunt, session, monster, xp, xpLost, saved, blessings, levelFrom, levelTo }] newest first, or null.
  *  saved: the XP a Blessing kept ({} = it kept nothing), null when no Blessing was used, undefined when the
  *  server did not say (a row from before 2026-11-07-death-popup-blessing.sql). blessings: how many the death used up, or null.

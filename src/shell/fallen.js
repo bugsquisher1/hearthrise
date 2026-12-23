@@ -143,9 +143,11 @@ export async function walkIn(account, cs, hunt) {
 }
 /** ...and what came of it. */
 export const rejoinedWords = (cs, r) => t(r && r.seated ? 'death.back_seated' : 'death.back_going', { name: nameOf(cs) || t('away.your_hero') });
+/* In the new interface the line goes once it is old news: "on the way back to the party" stood beside the finished Hunt Report. */
+const BACK_FADE_MS = 10000;
 /** The press from a line or the popup: what came of it stands as its own line; a refusal is the caller's to show. */
 export async function rejoinAndSay(ctx, cs, way) {
   const r = await rejoinPress(ctx, cs, way);
-  if (r && r.ok && ctx.alerts) ctx.alerts.say(cs, { id: 'rejoined:' + Date.now(), kind: 'party', session: null, transient: true, text: rejoinedWords(cs, r) });
+  if (r && r.ok && ctx.alerts) ctx.alerts.say(cs, { id: 'rejoined:' + Date.now(), kind: 'party', session: null, transient: true, text: rejoinedWords(cs, r), ...(uiIron(globalThis.document) ? { fadeMs: BACK_FADE_MS } : null) });
   return r;
 }

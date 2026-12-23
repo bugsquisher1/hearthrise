@@ -72,8 +72,9 @@ function upgradesHtml(ctx, mine) {
     + (rest.length ? '<span class="sp-more" title="' + esc(rest.map((b) => itemName(b.id)).join('\n')) + '">+' + rest.length + '</span>' : '');
 }
 
-/* PARTY UPGRADES, THEN WHERE THE GOLD GOES */
-function restHtml(ctx, st, sc) {
+/** PARTY UPGRADES, THEN WHERE THE GOLD GOES. An upgrade is affordable out of the gold over the Gold Reserve, as the goals under it count it (town
+    review T123: "Affordable" at 659 gp over a goal of 180 with 159 available). Pure. */
+export function restHtml(ctx, st, sc) {
   const { plan, next } = partyWants(ctx, st), purse = st.gold || 0, spent = plan ? plan.total : 0;
   const kept = Math.min(KEEP_GP, purse - spent), free = Math.max(0, purse - spent - KEEP_GP);
   let html = IK.sec(t('stall.sec_party'));
@@ -85,7 +86,7 @@ function restHtml(ctx, st, sc) {
       const mine = plan.buys.filter((b) => b.slot === h.slot);
       return mine.length ? '<div class="sp-pu' + wide + '">' + faceHtml(h, 14) + '<b>' + esc(nameOf(h) || '') + '</b><span class="sp-its">' + upgradesHtml(ctx, mine) + '</span><b class="ik-gold">' + gold(mine.reduce((n, b) => n + b.gold, 0)) + '</b></div>' : '';
     }).join('');
-  } else html += IK.row(t('stall.for_sale'), t(next && next.gold > purse ? 'stall.none_affordable' : next ? 'stall.affordable' : 'stall.none'));
+  } else html += IK.row(t('stall.for_sale'), t(next && next.gold > free ? 'stall.none_affordable' : next ? 'stall.affordable' : 'stall.none'));
   /** @type {[string, string, number][]} */
   const parts = [['a', 'upgrades', spent], ['k', 'reserved', kept], ['f', 'available', free]];
   const seg = parts.filter(([k, , v]) => v > 0 || k !== 'a');

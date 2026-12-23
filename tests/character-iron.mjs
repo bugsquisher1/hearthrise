@@ -57,7 +57,7 @@ const hero = (town, o = {}) => (e) => {
   e.account = Object.assign({}, e.account, { max_concurrent: 4 });
   const lo = charXpForLevel(64);
   e.state.level_xp = lo + Math.floor((charXpForLevel(65) - lo) * 0.71);
-  e.state.deaths_lifetime = 7;
+  e.state.deaths_lifetime = 9;   // two of them the Burning Tower's knock-outs, below
   e.progress = [['hunts', 412], ['hunt_ms', 1284 * HOUR], ['rares', 9]].map(([k, value]) => ({ kind: 'stat', key: 'life:' + k, value, period: '', state: 'active' }));
   e.vitals = { max_hp: 4310, max_mana: 1240 };
   for (const [k, l] of [['melee', 66], ['defense', 61], ['magic', 12], ['ranged', 9]]) e.skills[k] = { xp: Math.floor(skillXpForLevel(k, l) + (skillXpForLevel(k, l + 1) - skillXpForLevel(k, l)) * 0.4), level: l };
@@ -78,7 +78,8 @@ const hero = (town, o = {}) => (e) => {
   e.talents = { live: true, level: 64, nodes: {}, points: 63, spent: 60, vow_slots: 2, auto: null, asks: false, builds: {} };
   e.factions = FACTIONS(50 * DAY);
   e.death_log = [{ id: 901, at: iso(Date.now() - 5 * HOUR), hunt: 'mill_cellar', monster: 'rat_king', xp: 91400, xp_lost: { level: 90000, melee: 900, defense: 500 }, saved: { level: 90000 }, blessings: 1, level_from: 64, level_to: 63 },
-    { id: 900, at: iso(Date.now() - 3 * DAY), hunt: 'pyre_field', monster: 'wolf', xp: 40, xp_lost: { level: 40 } }];
+    { id: 900, at: iso(Date.now() - 3 * DAY), hunt: 'pyre_field', monster: 'wolf', xp: 40, xp_lost: { level: 40 } },
+    ...[899, 898].map((id) => ({ id, at: iso(Date.now() - 4 * DAY), hunt: 'the_burning_tower', monster: 'wolf', xp: 0 }))];
   e.stamina = { ms: 9 * HOUR, at: iso(Date.now()), max_ms: 12 * HOUR, hunting: false };
   Object.assign(e, o);
 };
@@ -416,6 +417,7 @@ const MUTANTS = [
   ['CI-1 the window follows each tab\'s own height', 'src/styles/iron-character.css', 'flex: 0 1 auto; height: calc(262 * var(--m-ap)); }', 'flex: 0 1 auto; }'],
   ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
+  ['CI-2 a knock-out in the Tower counts as a death', DIR + 'iron-facts.js', ' - runFallsOf(cs)', ''],
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: row.words.name", "kind: 'skill', name: row.words.name"],
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
   ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],

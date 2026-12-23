@@ -58,7 +58,7 @@ export const CHESTS = {
   key_drag: 'Przeciągnij do skrzyni',
   options: 'Opcje przedmiotu',
   some: 'Wyjmij inną ilość',
-  some_in: 'Odłóż Inną Ilość',
+  some_in: 'Odłóż inną ilość',
   move_to: 'Przenieś do: {chest}',
   moving: 'Przenoszenie…',
   moved: 'Przeniesiono: {item} → {chest}.',

@@ -34,7 +34,7 @@ import { itemOf, ammoDamage } from '../../item-verdicts.js';
 import { shownLevel } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem, tellHud } from './item-place.js';
-import { bothWays } from '../../stat-names.js';
+import { bothWays, statTip } from '../../stat-names.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords } from './item-facts.js';
 import { actsHtml } from './item-presses.js';
 
@@ -98,7 +98,7 @@ function factsHtml(st, sub, mine) {
   const long = (k) => statName(k).length > HALF_ROW;
   const rows = keys.sort((a, b) => Number(long(a)) - Number(long(b))).map((k) => {
     const v = own.get(k) || 0, d = Math.round((v - (was.get(k) || 0)) * 1e4) / 1e4;
-    return IK.row(statName(k), esc(v ? statText(k, v) : '0') + (slot || ammo ? '' : '<i class="it-dx ' + tone(d) + '">(' + (d ? statText(k, d) : '0') + ')</i>'), { html: true, cls: long(k) ? 'is-wide' : '' });
+    return IK.row(statName(k), esc(v ? statText(k, v) : '0') + (slot || ammo ? '' : '<i class="it-dx ' + tone(d) + '">(' + (d ? statText(k, d) : '0') + ')</i>'), { html: true, cls: long(k) ? 'is-wide' : '', attrs: statTip(k) ? { title: statTip(k) } : undefined });
   });
   if (ammo) rows.push(IK.row(statName('damage'), ammoDamage(id) ? statText('damage', ammoDamage(id)) : '0%'));
   /* what an armor's weight gives its hero, as the hover card says it: a share of the hero's own Health or Mana */
@@ -138,11 +138,15 @@ export function rowHtml(r, most, lines = 2) {
   if (sig) bit('is-gain', t('details.gain_signature'));
   if (n) bit('is-gain', t('details.gain_trait', { count: n }));
   if (l.length) bit('is-loss', t('details.lose_trait', { count: l.length }));
-  const main = r.changes.filter((c) => c.main), said = (c) => statName(c.key) + ' ' + statText(c.key, c.delta);
+  if (r.freed) bit('is-loss', t('details.offhand_empty'));
+  const main = r.changes.filter((c) => c.main), up = (c) => c.delta > 0, said = (c) => statName(c.key) + ' ' + statText(c.key, c.delta);
   /* a row is two lines at most, one on a short screen, or the third and fourth hero leave the window at 1366 (item sweep 2026-12-23); the rest is in Compare All Stats */
   const least = r.verdict === 'tradeoff' && !bits.length ? 2 : 1;   // a Trade-off names a gain and a loss
-  let room = Math.max(1, most - bits.length), shown = bothWays(main, room, (c) => c.delta > 0);
-  while (room > least && linesOf(shown.map(said).concat(words)) > lines) shown = bothWays(main, --room, (c) => c.delta > 0);
+  let room = Math.max(1, most - bits.length), shown = bothWays(main, room, up);
+  while (room > least && linesOf(shown.map(said).concat(words)) > lines) shown = bothWays(main, --room, up);
+  /* one number beside a Trait or an empty hand says the way they do not, or a Trade-off reads as two losses */
+  const way = !g.length;
+  if (r.verdict === 'tradeoff' && shown.length === 1 && bits.length && !(g.length && (l.length || r.freed)) && up(shown[0]) !== way) shown = [main.find((c) => up(c) === way)];
   const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(said(c)) + '</b>');
   return nums.concat(bits).join('') || '<span>' + esc(t('details.no_change')) + '</span>';
 }
@@ -159,6 +163,7 @@ function tableHtml(rows, me) {
   return '<table class="it-table"><tr><td></td>' + rows.map((r) => '<th scope="col"' + (r.hero.slot === me ? ' class="is-me"' : '') + '>' + esc(r.hero.name) + '</th>').join('') + '</tr>'
     + line(t('details.replaces'), (r) => td(over(r), r.verdict === 'worn' ? 'is-whole' : ''), 'it-over')
     + keys.map((k) => line(statName(k), (r) => { const c = r.changes.find((x) => x.key === k); return none(r) ? td('–', 'is-dim') : c ? td(statText(k, c.delta), tone(c.delta) + (c.main ? '' : ' is-dim')) : td('0', 'is-dim'); })).join('')
+    + (rows.some((r) => r.freed) ? line(t('satchel.offhand'), (r) => (r.freed ? td(t('details.empty_slot'), 'is-loss') : td('–', 'is-dim'))) : '')
     + traits.map((x) => line(x.signature ? t('item.rarity_signature') : traitRules({ base: '', traits: [x] })[0].head, (r) => (r.gain.some((y) => same(x, y)) ? td(t('details.new'), 'is-gain') : r.lost.some((y) => same(x, y)) ? td(t('details.lost'), 'is-loss') : td('–', 'is-dim')))).join('')
     + line(t('details.result'), (r) => '<td class="is-' + VERDICT[r.verdict] + '">' + esc(t('details.verdict_' + r.verdict)) + '</td>', 'it-end') + '</table>';
 }

@@ -8,13 +8,14 @@
 //
 //   ID-1  the verdict: more of what the hero's role uses and none of it lost is an Upgrade, some lost a Trade-off, only lost a Downgrade,
 //         a set that changes the role a Different Build, too low a Level Cannot Equip, the same piece Same Stats; a Whetstone and arrows by
-//         the damage the fight gives them against the ammo loaded (H95, G1); a bonus against a monster type as the catalogue line says it (G2)
+//         the damage the fight gives them against the ammo loaded (H95, G1); a bonus against a monster type as the catalogue line says it (G2);
+//         a one-handed weapon for a two-handed one leaves a hand empty, so it is never an Upgrade (G13)
 //   ID-2  one hero of four is Recommended, the one it does most for, and never a hero it is not an Upgrade for
 //   ID-3  a Trait lifts the verdict only of a hero who can use it, a Signature of one whose weapon plays its moves and rune spells (G4)
 //   ID-4  a ring is read against an empty finger first, then the weaker of the two
 //   ID-5  the window stands left of the Inventory, else right of it, clear of the party's cards and other windows, and over it only with room on
 //         neither side; it never leaves the World
-//   ID-6  every line is written in three languages
+//   ID-6  every line is written in three languages, and Strength of each kind says where it counts (G9)
 //   ID-7  a piece put on is never swapped for its neighbor in the bag: the window follows it to its slot once it is there, and shuts while it is
 //         on its way in a hunt or on another hero; a piece sold still hands over to the next one
 // Exit: 0 green · 1 a check failed · 2 harness error.
@@ -24,6 +25,7 @@
 // mutant-anchors: none — every mutant is planted in memory
 // ════════════════════════════════════════════════════════════════════════
 import * as Verdicts from '../src/shell/item-verdicts.js';
+import * as Names from '../src/shell/stat-names.js';
 import * as Place from '../src/shell/windows/inventory/item-place.js';
 import * as Facts from '../src/shell/windows/inventory/item-facts.js';
 import { roleOfSet, statLines } from '../src/shell/bag-model.js';
@@ -56,6 +58,8 @@ export function checks(o = {}) {
   const five = { weapon: 'steel_sword', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', gloves: 'steel_gauntlets' };
   const broke = V.verdictFor(V.itemOf('mithril_helm'), hero(0, five)), crit = broke.changes.find((c) => c.key === 'critB');
   must('ID-1', broke.verdict === 'tradeoff' && crit && crit.delta < -0.02, 'a piece that breaks the set reads ' + broke.verdict + ' ' + JSON.stringify(broke.changes));
+  const hands = [['oak_crossbow', { weapon: 'longbow' }, 'downgrade', true], ['iron_sword', { weapon: 'stone_maul' }, 'tradeoff', true], ['iron_sword', { weapon: 'bronze_sword' }, 'upgrade', false], ['maple_bow', { weapon: 'longbow' }, 'upgrade', false]];
+  for (const [id, eq, v, freed] of hands) { const r = V.verdictFor(V.itemOf(id), hero(0, eq)); must('ID-1', r.verdict === v && r.freed === freed, id + ' over ' + eq.weapon + ' reads ' + r.verdict + ', off-hand ' + (r.freed ? 'empty' : 'as it was')); }
   must('ID-1', !Facts.isWorn('carved_fire_rune') && Facts.isWorn('iron_arrows') && Facts.isWorn('steel_helm'), 'a rune is offered to be put on, or arrows are not');
   /* ID-2 */
   const four = [hero(0, Object.assign({}, melee, { helmet: 'mithril_helm' })), hero(1, melee), hero(2, Object.assign({}, melee, { helmet: null })), hero(3, melee, 10)];
@@ -95,6 +99,7 @@ export function checks(o = {}) {
   must('ID-5', spots.join() === '572,616,572,572', 'Open Chat stands at ' + spots.join() + ', under a short window, a long one, a long one with Chat over the action bar, and one to the screen\'s foot');
   /* ID-6 */
   const keys = Object.keys(DETAILS_TEXT);
+  for (const k of [...V.STAT_KEYS, 'hp', 'mana']) { const told = (o.statTip || Names.statTip)(k); must('ID-6', !!told === /^(range|magic)?str/i.test(k), k + (told ? ' says it counts only in ' + told : ' does not say where it counts')); }
   for (const [lang, w] of [['pt-BR', PT], ['pl-PL', pl]]) { const lost = keys.filter((k) => !w[k]); must('ID-6', !lost.length, lang + ' lacks ' + lost.slice(0, 4).join(', ')); }
   /* ID-7: a Rare hat between two others; `gone` is the bag after the press, `eq` and `on` what the viewed hero wears by then */
   const F = { ...Facts, ...o }, pid = (n) => String(n).repeat(8) + '-1111-4111-8111-' + String(n).repeat(12);
@@ -123,6 +128,8 @@ const MUTANTS = [
   ['ID-1', 'a monster bonus in the raw multiplier', { verdictFor: over((r) => Object.assign(r, { changes: r.changes.map((c) => (c.key.startsWith('bane.') ? { ...c, delta: 0.4 } : c)) })) }],
   ['ID-1', 'a Trade-off is called an Upgrade', { verdictFor: over((r) => Object.assign(r, { verdict: r.verdict === 'tradeoff' ? 'upgrade' : r.verdict })) }],
   ['ID-1', 'a low Level is not said', { verdictFor: (item, h) => Verdicts.verdictFor(item, Object.assign({}, h, { level: 99 })) }],
+  ['ID-1', 'a hand left empty is not counted', { verdictFor: over((r) => (r.freed ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],
+  ['ID-6', 'Strength does not say where it counts', { statTip: () => '' }],
   ['ID-2', 'the first hero is Recommended', { verdictsFor: (item, hs) => hs.map((h, i) => Object.assign(Verdicts.verdictFor(item, h), i ? {} : { verdict: 'best' })) }],
   ['ID-3', 'a plain piece goes over its own Rare', { verdictFor: over((r) => (r.verdict === 'same' ? r : Object.assign(r, { copy: false }))) }],
   ['ID-3', 'any Trait counts for any hero', { verdictFor: over((r) => (r.gain.length && r.verdict === 'same' ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],

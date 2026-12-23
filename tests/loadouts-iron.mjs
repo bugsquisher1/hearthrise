@@ -15,7 +15,7 @@
 //   LD-4  changes not saved are asked about before another loadout, a new one or the window's end: Cancel keeps them, Discard drops them, Save saves and goes on
 //   LD-5  in a hunt a loadout of another weapon type can't be swapped to and says what it requires, one of the same swaps the Action Bar; New, Overwrite and Delete
 //         wait for town; Hunt Supplies lists the bag's and the hunt's, and carries in with one intent
-//   LD-6  a hero stands for each loadout, painted; the one in use says so; a gold corner marks each piece Equip would change, and the head counts them
+//   LD-6  a hero stands for each loadout, painted; the one in use says so; a gold corner marks each piece Equip would change, never a Rare it keeps on, and the head counts them
 //   LD-7  a tile dragged inside its group moves; dropped on another group it stays
 //   LD-8  the switch off: today's Hunt Preparation, the new page, its sheet and its words never asked for
 //   LD-9  one name everywhere: the window, the Action Bar's press, Settings and the coach say Loadouts, and Hunts opens it from its own Loadout list
@@ -231,7 +231,7 @@ async function inTheHunt(open, fails) {
 
 const tipped = (page) => page.evaluate(() => [...document.querySelectorAll('.ik-tip')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join('|'));
 async function stands(open, fails) {
-  const r = await window1(open, L.kits());
+  const r = await window1(open, L.kits({ rare: true }));   // its Rare ring stays on under a loadout saved with the plain one, so it is never marked
   if (!r.ok) { fails.push('LD-6 Loadouts did not open'); await r.ctx.close(); return; }
   const { page } = r;
   await wait(page, (w) => document.querySelectorAll(w + 'canvas.ld-hero').length === 3, W);
@@ -504,6 +504,7 @@ const MUTANTS = [
   ['LD-5 Swap is lit for another weapon type', DIR + 'loadouts.js', "off: !swap.ok || s.dirty, attrs", 'off: s.dirty, attrs'],
   ['LD-5 a loadout whose bar alone is in use reads In Use', DIR + 'loadouts.js', "const bar = !!x && !!x.row && x.row.wearing === false;", "const bar = false;"],
   ['LD-6 the figures are never painted', DIR + 'loadouts.js', 'if (markup(stands, standsHtml(s))) paintFigures(stands, doc);', 'markup(stands, standsHtml(s));'],
+  ['LD-6 a Rare that stays on is marked to change', DIR + 'loadout-bar.js', ' && !keeps(gear[slot], now[slot])', ''],
   ['LD-6 no piece is marked', DIR + 'loadout-bar.js', "(changed.includes(slot) ? ' is-new' : '')", "''"],
   ['LD-7 a tile\'s picture takes the pointer', 'src/styles/iron-loadouts.css', 'overflow: hidden; pointer-events: none; }\n:root[data-ui="iron"] .ld-ico >', 'overflow: hidden; }\n:root[data-ui="iron"] .ld-ico >'],
   ['LD-7 a tile leaves its group', DIR + 'grid.js', "&& li.getAttribute('data-grp') === grp", ''],

@@ -235,31 +235,40 @@ async function pure(base) {
   const asked = scratchOf(rareCs).confirm;
   if (!asked || asked.piece !== PID || asked.total !== 6465 || sold.length) fails.push('SH-9 a Rare\'s Sell press: asked ' + JSON.stringify(asked) + ', sent ' + JSON.stringify(sold));
 
-  /* SH-10 what a piece is to a hero at the new counter: an upgrade, worn, over its Level, another way of fighting (a gain at every number is never
-     called a trade), another role, a step down */
+  /* SH-10 what a piece is to a hero at the new counter: an upgrade, worn, over its Level, a trade (a sword for a two-handed club frees the off-hand), another
+     role, a step down */
   const { fitOf } = await imp('src/shell/windows/shop-iron/compare.js');
   const wearer = (weapon, level) => ({ slot: 0, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment: { weapon }, inventory: {}, skills: {}, level: { xp: 1, level, into: 0, need: 100 }, state: { gold: 5, name: 'Hollis' } })[k] });
   const said = (weapon, id, level = 31) => fitOf(wearer(weapon, level), id).verdict;
   const fits = [said('bronze_sword', 'iron_sword'), said('iron_sword', 'iron_sword'), said('bronze_sword', 'iron_sword', 3), said('practice_club', 'iron_sword'), said('practice_bow', 'iron_sword'), said('iron_sword', 'bronze_sword')];
-  if (fits.join() !== 'up,worn,no,role,role,down') fails.push('SH-10 the verdicts read ' + fits.join());
+  if (fits.join() !== 'up,worn,no,side,role,down') fails.push('SH-10 the verdicts read ' + fits.join());
   /* the Shop and Item Details call one piece the same (town review T62: a robe over plate was a Trade-off at the counter, a Downgrade in the bag), Health and all */
   const V = await imp('src/shell/item-verdicts.js'), { ITEMS } = await imp('src/data/items.js');
   const dressed = (eq) => ({ slot: 0, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment: eq, inventory: {}, skills: {}, level: { xp: 1, level: 31, into: 0, need: 100 }, state: { gold: 5, name: 'Hollis' } })[k] });
   const SETS = [{ weapon: 'iron_sword', body: 'banded_platebody', pants: 'banded_platelegs' }, { weapon: 'oak_staff', body: 'banded_robe_body' }, { weapon: 'longbow', body: 'leather_body', helmet: 'banded_helm' }];
-  const NAMED = { side: 'tradeoff', down: 'downgrade' }, parted = [];
+  const NAMED = { best: 'best', up: 'upgrade', side: 'tradeoff', down: 'downgrade', role: 'build', no: 'cannot', worn: 'worn', same: 'same' }, parted = [];
+  const { fitsOf } = await imp('src/shell/windows/shop-iron/compare.js'), CROSS = { weapon: 'maple_crossbow', body: 'leather_body', ammo: 'iron_bolts' };
+  const FOUR = [...SETS, CROSS].map((eq, slot) => ({ ...dressed(eq), slot }));
   let pairs = 0;
-  for (const eq of SETS) for (const id of Object.keys(ITEMS)) {
-    const s = ITEMS[id].slot && !Object.values(eq).includes(id) ? fitOf(dressed(eq), id) : null, want = s && NAMED[s.verdict];
-    if (!want) continue;
-    pairs += 1;
-    const own = V.verdictFor(V.itemOf(id), V.heroFacts(dressed(eq)));
-    if (own.slot === s.slot && own.verdict !== want) parted.push(id + ' ' + s.verdict + '/' + own.verdict);
+  for (const id of Object.keys(ITEMS).filter((k) => ITEMS[k].slot)) {
+    const own = V.rowsFor(id, FOUR), shop = fitsOf(FOUR, id);
+    shop.forEach((s, i) => { pairs += 1; if (NAMED[s.verdict] !== (own[i].copy ? 'worn' : own[i].verdict)) parted.push(id + ' ' + s.verdict + '/' + own[i].verdict);
+      if (s.verdict !== 'worn' && s.diffs.length && s.diffs.filter((d) => / [+\u2212]\d/.test(d.text)).length !== own[i].changes.filter((c) => c.main).length) parted.push(id + ' shows ' + s.diffs.map((d) => d.text).join()); });
+    if (shop.filter((s) => s.verdict === 'best').length > 1) parted.push(id + ' twice Recommended');
   }
-  if (pairs < 20 || parted.length) fails.push('SH-10 of ' + pairs + ' pieces the Shop and Item Details part on ' + parted.length + ': ' + parted.slice(0, 5).join(', '));
+  const free = fitOf({ ...dressed(CROSS), slot: 3 }, 'bronze_rimmed_shield');
+  if (free.verdict !== 'up' || free.why) fails.push('SH-10 a shield for the hand a crossbow leaves free reads ' + JSON.stringify([free.verdict, free.why]));
+  /* the Recommended row says its reason only where no other hero gains as much */
+  const said1 = fitsOf(FOUR, 'bronze_boots').find((s) => s.verdict === 'best'), twins = fitsOf([dressed(SETS[0]), { ...dressed(SETS[0]), slot: 1 }], 'bronze_boots');
+  if (said1.say !== 'Largest Max Health gain in the party.' || twins.map((s) => s.verdict + s.say).join() !== 'best,up') fails.push('SH-10 the Recommended row says ' + JSON.stringify([said1.say, twins.map((s) => s.verdict + s.say)]));
+  /* a one-handed weapon for a two-handed one names the hand it leaves empty (gear check G13) */
+  const over = fitOf(dressed({ weapon: 'longbow', body: 'leather_body' }), 'oak_crossbow');
+  if (over.verdict !== 'down' || !over.diffs.some((d) => d.text === 'Offhand Empty' && !d.up)) fails.push('SH-10 a crossbow for a bow reads ' + JSON.stringify([over.verdict, over.diffs]));
+  if (pairs < 2000 || parted.length) fails.push('SH-10 of ' + pairs + ' pieces the Shop and Item Details part on ' + parted.length + ': ' + parted.slice(0, 5).join(', '));
   /* a Trade-off names what is gained and what is lost, however few numbers its row has room for (three losses read as a mistake) */
   const { rowHtml } = await imp('src/shell/windows/inventory/iron-item.js'), oneWay = [];
   let trades = 0;
-  for (const eq of SETS) for (const id of Object.keys(ITEMS)) {
+  for (const eq of [...SETS, { weapon: 'stone_maul' }, { weapon: 'steel_warhammer' }, { weapon: 'longbow', body: 'leather_body' }]) for (const id of Object.keys(ITEMS)) {
     const r = ITEMS[id].slot ? V.verdictFor(V.itemOf(id), V.heroFacts(dressed(eq))) : null;
     if (!r || r.verdict !== 'tradeoff') continue;
     trades += 1;
@@ -275,6 +284,8 @@ async function pure(base) {
   /* the counter says what a piece is in Item Details' words, its Item Level too */
   const K = await imp('src/shell/windows/shop-iron/kinds.js'), kinds = ['iron_warhammer', 'banded_platebody', 'bronze_rimmed_shield', 'copper_ring'].map((id) => K.typeWords(id) + ' ' + K.levelOfItem(id));
   if (kinds.join() !== 'Two-Handed Hammer 20,Heavy Body Armor 30,Shield 1,Ring 1' || K.levelOfItem('bronze_arrow') !== null) fails.push('SH-10 the counter names pieces ' + JSON.stringify(kinds));
+  const { statsHtml } = await imp('src/shell/windows/shop-iron/counter.js');
+  if (!/title="[^"]*only in Halls/.test(statsHtml('banded_sword'))) fails.push('SH-10 the counter\'s Strength does not say where it counts (G9): ' + statsHtml('banded_sword'));
   const robe = fitOf(dressed(SETS[0]), 'banded_robe_body');
   if (robe.verdict !== 'down' || !robe.diffs.some((d) => /^Max Health \u2212\d/.test(d.text))) fails.push('SH-10 a robe over plate reads ' + JSON.stringify([robe.verdict, robe.diffs]));
 
@@ -304,12 +315,16 @@ const MUTANTS = [
   ['the tip never says what the House costs', 'src/shell/time-offer-card.js', "inIron() ? t('coach.io_goal', { name: deed.name, price: gold(deed.gold) })", "false ? ''"],
   /* SH-10 */
   ['a Trade-off names its losses only', 'src/shell/stat-names.js', 'return other ? out.slice(0, -1).concat(other) : out;', 'return out;'],
+  ['a Trade-off beside an empty off-hand names two losses', 'src/shell/windows/inventory/iron-item.js', "if (r.verdict === 'tradeoff' && shown.length === 1", "if (false && shown.length === 1"],
+  ['the counter shows Strength as if it counted everywhere', 'src/shell/windows/shop-iron/counter.js', 'statTip(l.key) ? {', 'false ? {'],
   ['a worn piece reads Owned 0', 'src/shell/windows/shop-iron/shelves.js', '=> worn[k] && !rares[k]', '=> false && !rares[k]'],
   ['the arrow marks a piece far behind the hero', 'src/shell/windows/shop-iron/shelves.js', 'wantsIt(h, id) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level)', 'wantsIt(h, id)'],
   ['a starter piece shows no Item Level', 'src/shell/windows/shop-iron/kinds.js', '? shownLevel(itemLevelOf(ITEMS[id])) : null', '? itemLevelOf(ITEMS[id]) || null : null'],
   ['the counter says where a piece is worn, not what it is', 'src/shell/windows/shop-iron/kinds.js', 'if (it.slot) return gearWords(id);', 'if (it.slot) return it.slot;'],
   ['a number the role does not fight with makes a trade', 'src/shell/windows/shop-iron/compare.js', '.filter((c) => c.main).map(', '.map('],
-  ['a gain at every number reads as a trade', 'src/shell/windows/shop-iron/compare.js', 'if (diffs.every((d) => d.up)) return', 'if (false) return'],
+  ['the counter calls a trade another build', 'src/shell/windows/shop-iron/compare.js', "tradeoff: 'side'", "tradeoff: 'role'"],
+  ['the counter hides the empty off-hand', 'src/shell/windows/shop-iron/compare.js', 'if (r.freed) fit', 'if (false) fit'],
+  ['two heroes gain the same and one is said to gain most', 'src/shell/windows/shop-iron/compare.js', 'x.delta >= c.delta', 'x.delta > c.delta'],
   /* SH-9 */
   ['the gear stands on one shelf', 'src/shell/windows/shop-iron/shelves.js', 'levelNeeded(o.item) === level), suits', 'true), suits'],
   ['a Rare reads Item Level 0', 'src/shell/windows/shop.js', "[traitWords(p), levelWords(p)].filter(Boolean)", "[traitWords(p), Number.isInteger(p.il) ? t('item.piece_item_level', { level: whole(p.il) }) : ''].filter(Boolean)"],

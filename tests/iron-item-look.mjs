@@ -21,7 +21,7 @@
 //   IL-13 a worn plate body: "Equipped" stands whole in Compare All Stats, and its Attributes say the Max Health its weight gives; a Level 1 Rare
 //         says Item Level 1; a weaker Whetstone than the one loaded reads as a Downgrade by the damage it gives up, and a rune has no comparison (H94 to H97, G1, G3)
 //   IL-14 the menu's Equip of a two-handed weapon opens the question about the other hand at once, with no line about a Confirm there isn't (T105)
-//   IL-15 at 1366 x 768, in English, Polish and Portuguese: every press whole, four heroes in view beside a piece that trades three numbers, every number whole, the title whole on its plate, the
+//   IL-15 at 1366 x 768, in English, Polish and Portuguese: every press whole, four heroes in view beside a piece that trades three numbers and a sword that empties the other hand of a maul, every number whole, the title whole on its plate, the
 //         one lit press with its ember line, the open item and the piece it is compared with ringed, as in the approved prototype
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -303,16 +303,17 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IL-15')) for (const lang of ['en', 'pl-PL', 'pt-BR']) {
       const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); e.state.level_xp = LEVEL_5_XP * 9000; e.equipment = { weapon: 'bronze_sword', body: 'bronze_platebody' }; e.inventory = Object.assign({}, e.inventory, { studded_body_fine: 1, archmage_cloak: 1 }); } });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); e.state.level_xp = LEVEL_5_XP * 9000; e.equipment = { weapon: 'stone_maul', body: 'bronze_platebody' }; e.inventory = Object.assign({}, e.inventory, { studded_body_fine: 1, steel_sword: 1, archmage_cloak: 1 }); } });
       if (!up || !(await openBag(page))) fails.push('IL-15 CONTROL: the Inventory did not open in ' + lang);
-      else for (const id of ['studded_body_fine', 'archmage_cloak']) {
+      else for (const id of ['studded_body_fine', 'archmage_cloak', 'steel_sword']) {
         await go(page, B + '.hw-pocket[data-item="' + id + '"]');
         await shot(page, 'item-1366-' + lang + '-' + id);
-        const bad = await page.evaluate((b) => {
+        const bad = await page.evaluate(([b, id]) => {
           const pane = document.querySelector(b + '.iv-item.is-on'), body = pane && pane.querySelector('.it-body'), plate = pane && pane.querySelector('.ik-plate');
           if (!body) return ['CONTROL: no Item Details'];
           const f = body.getBoundingClientRect(), words = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, out = [];
           if (body.querySelectorAll('.it-rows > li').length !== 4) out.push('CONTROL: not four heroes');
+          if (id === 'steel_sword' && body.querySelectorAll('.it-chg .is-loss').length < 4) out.push('a one-handed weapon over a two-handed one does not name the empty off-hand');
           if ([...body.querySelectorAll('.it-rows > li')].some((e) => e.getBoundingClientRect().bottom > f.bottom + 1)) out.push('a hero is out of view');
           for (const e of body.querySelectorAll('.ik-row > :last-child, .it-v, .it-chg > *')) if (words(e).right > f.right + 1) out.push('cut: ' + e.textContent);
           for (const e of body.querySelectorAll('.it-rows > li')) if (words(e.querySelector('.it-chg')).right > e.querySelector('.it-v').getBoundingClientRect().left) out.push('under the verdict: ' + e.textContent);
@@ -324,7 +325,7 @@ async function checks(overrides, shots, opts) {
           const p = words(plate), r = plate.getBoundingClientRect();
           if (p.left < r.left + 1 || p.right > r.right - 1 || (getComputedStyle(plate).overflow !== 'visible' && plate.scrollWidth > plate.clientWidth + 1)) out.push('the title is cut');
           return out;
-        }, B);
+        }, [B, id]);
         if (bad.length) fails.push('IL-15 ' + id + ' in ' + lang + ': ' + bad.slice(0, 4).join(', '));
       }
       await ctx.close();

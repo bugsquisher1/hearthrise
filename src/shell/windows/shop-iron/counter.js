@@ -16,6 +16,7 @@ import { longWord } from '../../../render/name-fit.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { statLines } from '../../bag-model.js';
+import { statTip } from '../../stat-names.js';
 import { toolEffect } from '../../item-lore.js';
 import { outfitHeroes, outfitPlan, KEEP_GP } from '../../party-outfit.js';
 import { gearPicksOf, savingsOf } from '../../next-buy.js';
@@ -106,7 +107,7 @@ export function buyingOf(ctx, st, view, o, fits) {
 }
 
 /** A gear piece's or a plain item's numbers, two to a line. */
-export const statsHtml = (id) => { const list = statLines(id); return list.length ? pairsHtml(list.map((l) => [l.label, l.text])) : ''; };
+export const statsHtml = (id) => { const list = statLines(id); return list.length ? pairsHtml(list.map((l) => [l.label, l.text, statTip(l.key) ? { attrs: { title: statTip(l.key) } } : undefined])) : ''; };
 
 /* A WARE ON THE COUNTER */
 function pickedHtml(ctx, st, sc, view, o) {

@@ -2,6 +2,7 @@
 // src/shell/stat-names.js — A PIECE'S NUMBERS IN WORDS, ONE WAY WHEREVER TWO PIECES ARE COMPARED (?ui=iron): Item Details' rows and the Shop's
 // counter read the same changes (item-verdicts.js changesOf) under the same names (town review T62: "Heavy Armor −21" there, "Defense −15" here).
 //   statName(key)   the key's name, never shortened        statText(key, v)   its change, signed        bothWays(list, room, up)   the few a row has room for
+//   statTip(key)    where a number counts when that is not everywhere, or ''
 // Pure.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
@@ -20,6 +21,8 @@ export function statName(key) {
   if (k === 'bane') return t('item.stat_bane', { kind: baneKindName(kind) });
   return t(NAMES[k]);
 }
+/** Strength of each kind is read by the old maximum hit alone (core/combat.js), so a hunting ground's fight never sees it: its row's tip says where it counts, or ''. */
+export const statTip = (key) => (key === 'strB' || key === 'rangeStrB' || key === 'magicStrB' ? t('details.strength_tip') : '');
 /** "+4", "−1.5%"; a resistance is damage not taken, so more of it reads as less. */
 export function statText(key, v) {
   const k = key.split('.')[0], up = k === 'resistPm' ? v < 0 : v > 0, n = Math.abs(v);

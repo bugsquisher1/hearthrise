@@ -114,7 +114,7 @@ export const ESTATE = {
   storage_chest: 'Skrzynia w Magazynie',
   status: 'Stan',
   upgraded: 'Ulepszono',
-  bought: 'Kupiono: {name}.',
+  bought_item: 'Kupiono: {name}.',
   bought_unlocks: 'Odblokowano: {list}.',
   fully: 'W Pełni Ulepszone',
   none: 'Brak',

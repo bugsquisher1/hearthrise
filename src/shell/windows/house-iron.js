@@ -71,7 +71,7 @@ function unlocksOf(st, n) {
 /** The line a purchase answers with: what a property opened, by the server's re-read `home`, or the name of what was built. */
 export function boughtWords(cs, offer, label) {
   const st = readHouse(cs), tier = st.home && st.home.tiers.find((x) => x.offer === offer), un = tier ? unlocksOf(st, tier.tier) : '';
-  return un ? t('estate.bought_unlocks', { list: un }) : t('estate.bought', { name: rungOf(label) });
+  return un ? t('estate.bought_unlocks', { list: un }) : t('estate.bought_item', { name: rungOf(label) });
 }
 
 /* ── THE HOME ── */

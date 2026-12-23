@@ -212,6 +212,9 @@ function blowShareLine(r, pm) {
    hero's largest blow (status.js tickScale), at the tier's step. */
 export const tickPct = (st, tier) => Math.round(basicPct(((st.tick[0] + st.tick[1]) / 2) * st.blowPm, st.tierPermille ? st.tierPermille[Math.max(1, tier || 1) - 1] : 1000) * (1000 / st.everyMs));
 
+/** The abilities a raised next cast waits for (statuses.js `castOf`), each with the other of its pair: "Harrow or Windrow". */
+export const nextCastName = (st) => listWords(st.castOf.flatMap((id) => [id, pairedWith(id)]).filter(Boolean).map(moveName), 4, 'or');
+
 /** What a status does to the monster it lands on, from its row, at the rune `tier` the cast spends (a slow grows with it: statuses.js
     slowAt), as the hunt lands it (amount.js, held steps): "Causes chill for 4 s: enemy deals 7% less damage". */
 function statusLine(st, tier) {
@@ -249,10 +252,14 @@ export function factsOf(a, ctx) {
     if (r.few) numbers.push(t('bar.effect_few', { pct: (r.few.pm - 1000) / 10, n: r.few.n }));
     if (r.vsStatus) numbers.push(t('bar.effect_vs_status', { pct: (r.vsStatus.pm - 1000) / 10, status: STATUSES[r.vsStatus.status].name }));
     if (r.opens > 0) numbers.push(t('bar.effect_opens', { pct: r.opens / 10 }));
+    if (r.again) numbers.push(t('bar.effect_again'));
     if (r.leechPm > 0) numbers.push(t('bar.effect_leech', { pct: r.leechPm / 10 }));
     const over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
     if (Number.isInteger(r.healHpPm)) numbers.push(t(over ? 'bar.effect_heal_hp_over' : 'bar.effect_heal_hp', Object.assign({ pct: sharePct(r.healHpPm, k.pm) }, over ? { secs: secs(over) } : null)));
-    if (r.selfStatus) numbers.push(t('bar.effect_guard', { pct: -heldMorePct(STATUSES[r.selfStatus].takenPm), secs: secs(STATUSES[r.selfStatus].durationMs) }));
+    const self = r.selfStatus ? STATUSES[r.selfStatus] : null;
+    if (self && self.takenPm) numbers.push(t(self.each ? 'bar.effect_guard_hits' : 'bar.effect_guard', Object.assign({ pct: -heldMorePct(self.takenPm), secs: secs(self.durationMs) }, self.each ? { n: r.selfStacks } : null)));
+    if (self && self.castPm) numbers.push(t('bar.effect_next', { action: nextCastName(self), pct: self.castPm / 10, secs: secs(self.durationMs) }));
+    if (r.costHpPm) numbers.push(t('bar.effect_cost_health', { pct: r.costHpPm / 10 }));
     if (r.sheds) numbers.push(t('bar.effect_shed', { secs: secs(STATUSES[r.selfStatus].durationMs) }));
     if (r.fx && r.fx.cleanse > 0) numbers.push(t('bar.effect_cleanse'));
     if (r.patch) { const st = STATUSES[r.patch]; numbers.push(t('bar.effect_patch', { status: st.name, secs: secs(st.durationMs), pct: tickPct(st, k.version) })); }
@@ -262,7 +269,8 @@ export function factsOf(a, ctx) {
     if (r.pushMs > 0) numbers.push(t('bar.effect_push', { secs: secs(r.pushMs) }));
     /* the alone rule (abilities.js aloneHitPm): how much harder its hits land while the hero hunts alone */
     if (Number.isInteger(r.aloneHitPm)) numbers.push(t('bar.effect_alone', { pct: (alonePmOf(r, true) - 1000) / 10 }));
-    const effect = numbers.concat(r.status && STATUSES[r.status] ? [statusLine(STATUSES[r.status], k.version)] : []);
+    const lays = r.status ? STATUSES[r.status] : null;
+    const effect = numbers.concat(lays ? [statusLine(lays, k.version)] : [], lays && lays.deepens ? [t('bar.effect_deepens', { status: lays.name, n: lays.maxStacks })] : []);
     /* (the universal self-heal needs no particular weapon) */
     return { type: targetLine(r), cost: costLine(a, ctx), cooldown: t('bar.cooldown', { secs: secs(r.cdMs) }), numbers, effect, unlock: unlockLine(r),
       requires: r.universal ? t('bar.requires_any') : t('bar.requires', { weapons: weaponsFor(r) }), alone: partyOnly(r, ctx && ctx.set ? ctx.set.role : null) ? t('bar.party_only') : null };
@@ -349,6 +357,17 @@ function weaker(a, b) {
   if ((ca.length > 1 && a.join === 'or') || (cb.length > 1 && b.join === 'or')) return false;
   const keys = new Set(cb.map(condKey));
   return ca.every((c) => keys.has(condKey(c)));
+}
+
+/** WHAT EVENT `ev` OF A HUNT DOES TO THE BAR'S CLOCKS `w` = { at: Map(ability -> the time hero `unit` cast it last), struck: Map(ability -> the monster
+    it struck) }, `now()` its time here. Food and drink share one cooldown, 'supply'. A move that is ready again once the monster it struck falls
+    (abilities.js `again`, Press On) stops cooling there, whoever felled it, as the server's does (src/core/hunt/damage.js landHit). */
+export function noteCast(w, ev, unit, now) {
+  if (ev.type === 'kill') { for (const [id, t] of w.struck) if (t === ev.t) { w.struck.delete(id); w.at.delete(id); } return; }
+  if (ev.u !== unit) return;
+  if (ev.type === 'eat' || ev.type === 'drink') w.at.set('supply', now());
+  else if (ev.type === 'cast' && ABILITIES[ev.ability]) w.at.set(ev.ability, now());
+  else if (ev.type === 'dmg' && ABILITIES[ev.ability] && ABILITIES[ev.ability].again) w.struck.set(ev.ability, ev.t);
 }
 
 /** The cooldown ability `id`'s slot shows: [the ability whose cast started it, when], the later of its own cast and the other's of its pair (the

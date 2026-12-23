@@ -52,7 +52,7 @@ import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
 import { SURGE_MULT_PM } from '../../data/jewelry.js';
 import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
-import { landHit, PIPE_TOP } from './damage.js';
+import { landHit, PIPE_TOP, AGAIN } from './damage.js';
 import { stepsOn, healAmount, chainHeal, manaOn } from './amount.js';
 import { challengeable, challengeFrom, holderTank, shedFrom } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
@@ -162,7 +162,9 @@ function targetFor(inst, hero, h, row, sc, cx) {
        also be under the one this cast lands (firstUsable: it needs the version's numbers), and a recast refunds
        what is left of it (shieldRefund). A stance (`selfStatus`, Stand Fast) is also taken at full Health while a monster winds up a
        blow that covers the hero: that blow is what the stance is for. */
-    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
+    /* A WAGER (`costHpPm`, Red Wager): never while one stands, and only with twice its price in Health to spare */
+    case 'self': if (row.costHpPm) return !holds(hero, row.selfStatus) && int(hero.hp) > 2 * priceHp(hero, row) ? hero : null;
+      return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
     case 'ally': {
       /* An ally heal takes a wounded ally; an ally SHIELD (Protective Ward) a wounded one holding no shield (or, with a refunding ward,
          Lasting Ward, one holding this caster's own shell chipped under what the cast lands: recastable). Its reach is the hero's and the
@@ -475,6 +477,9 @@ function situationPm(inst, u, row, m) {
   return pm;
 }
 
+/* What a wager costs its caster, whole HP (abilities.js `costHpPm`) */
+const priceHp = (u, row) => Math.floor((int(u.maxHp) * row.costHpPm) / 1000);
+
 /* A SPELL'S LEECH (abilities.js `leechPm`, Reave): leechPm permille of the HP one of its hits took comes back to the caster, cut on a
    Withered caster (heal-cut.js) and capped at its missing HP; a `heal` naming the spell when any landed. Not tempered: the blow it
    comes from already was. Draws nothing. A wiki formula: back = floor(hpTaken x leechPm / 1000). */
@@ -535,6 +540,8 @@ function effect(inst, u, row, t, sc, v) {
     /** @type {{ dmg: number, killed: boolean, felled?: boolean }} */
     const r = landHit(inst, sc, u, m, dmg(), el, tag, sg);
     if (row.leechPm) leechBack(u, row, r.dmg, sc);
+    /* (ready again once this monster falls: `again`, Press On; damage.js landHit reads it, its lane still waits) */
+    if (row.again) u.cds = Object.assign({}, u.cds || {}, r.killed || r.felled ? { [row.id]: sc.atMs } : { [AGAIN + row.id]: m.id });
     if (back) { if (r.dmg > 0) back.hits++; if (r.killed || r.felled) back.kills++; }
     if (tally) tally.dmg += r.dmg;
   };
@@ -610,7 +617,7 @@ function effect(inst, u, row, t, sc, v) {
     case 'self':
       to = u;
       /* (a stance beside its heal: `selfStatus`, Stand Fast) */
-      if (row.selfStatus) applyStatus(inst, u, statusRow(row.selfStatus), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+      if (row.selfStatus) for (let i = 0; i < (row.selfStacks || 1); i++) applyStatus(inst, u, statusRow(row.selfStatus), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
       if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }
       /* (the monsters on it turn away once its stance stands, so none picks it again: `sheds`, Slip Away) */
       if (row.sheds) shedFrom(inst, sc, u);
@@ -689,6 +696,8 @@ export function fire(inst, u, pick, sc) {
     if (cost.hp > 0) u.hp = int(u.hp) - cost.hp;
     u.cds = Object.assign({}, u.cds || {}, cost.writes);
   }
+  /* (a wager's price in Health: `costHpPm`, Red Wager; the pick already kept twice it) */
+  if (row.costHpPm) u.hp = Math.max(1, int(u.hp) - priceHp(u, row));
   const refund = shieldRefund(u, row, paid, pm, inst);
   /* (a refunding ward recast on an ally holding this caster's own shell, Lasting Ward: the same refund, wardRefund) */
   const wardBack = wardRefund(u, row, paid, pm, inst, pick.target);

@@ -29,7 +29,7 @@ import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { castOf, sharePct, hitPct, basicPct } from '../cast-facts.js';
-import { factsOf, actionName, rowNeed, tickPct, lastCast } from '../action-facts.js';
+import { factsOf, actionName, nextCastName, rowNeed, tickPct, lastCast } from '../action-facts.js';
 import { actionIconHtml, runeWords, skillName } from './bits.js';
 import { line, statusRow, leftRow, whenRows, unmetOf, waitRows, lockRows, missingRows } from './iron-waits.js';
 
@@ -176,8 +176,11 @@ export function effectRows(k) {
   return (r.few ? IK.row(t('ironhud.few', { n: r.few.n }), more(r.few.pm - 1000)) : '')
     + (r.vsStatus ? IK.row(t('ironhud.versus', { status: STATUSES[r.vsStatus.status].name }), more(r.vsStatus.pm - 1000)) : '')
     + (r.opens > 0 ? IK.row(t('ironhud.same_target'), more(r.opens)) : '')
+    + (r.again ? IK.row(t('ironhud.cooldown_resets'), t('ironhud.target_death')) : '')
     + (r.leechPm > 0 ? IK.row(t('ironhud.healing'), t('ironhud.of_dealt', { pct: r.leechPm / 10 })) : '')
-    + (self ? IK.row(t('ironhud.taken'), t('ironhud.taken_less', { pct: -heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
+    + (self && self.takenPm ? IK.row(t('ironhud.taken'), self.each ? t('ironhud.taken_less_hits', { pct: -heldMorePct(self.takenPm), n: r.selfStacks, secs: secsNum(self.durationMs) }) : t('ironhud.taken_less', { pct: -heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
+    + (self && self.castPm ? IK.row(t('ironhud.next_cast', { action: nextCastName(self) }), more(self.castPm)) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
+    + (r.costHpPm ? IK.row(t('ironhud.health_cost'), t('ironhud.of_health', { pct: r.costHpPm / 10 })) : '')
     + (r.sheds ? IK.row(t('ironhud.enemies_attack'), t('ironhud.other_heroes', { secs: secsNum(self.durationMs) })) : '')
     + (r.fx && r.fx.cleanse > 0 ? IK.row(t('ironhud.removes'), t('ironhud.harmful')) : '')
     + (fire ? IK.row(fire.name, secsWord(fire.durationMs)) + IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: tickPct(fire, k.version) }), { sub: true }) : '');

@@ -12,6 +12,7 @@
 //   PP-5  Add to Bar never adds it beside the other: with nothing else to add it opens Loadouts and sends nothing
 //   PP-6  the facts say it: Exclusive With, and Replaces while the other stands in another slot
 //   PP-7  a slot cools with the later cast of the two, so the one just picked in a hunt never reads ready while the other still cools
+//   PP-8  Press On's slot stops cooling when the monster this hero's Press On struck last falls, to anyone, and at no other monster's fall
 //
 //   node tests/pair-picks.mjs            the rules
 //   node tests/pair-picks.mjs --mutate   every planted defect must turn a rule RED
@@ -85,8 +86,8 @@ async function pure(base) {
   ok('PP-5', opened === 1 && full.out.length === 1 && say(full.out[0]) === 'fireball frost_lance hush - -', 'with Hush beside it, it sent ' + (full.out[0] ? say(full.out[0]) : 'nothing'));
 
   /* PP-6 */
-  const facts = (id, wires, open) => {
-    const q = { actionOf: (x) => x.action, facts: { bag: [], store: [], skills: skills(60), set: { discipline: 'destruction', role: 'mage' } }, alone: false, shares: '',
+  const facts = (id, wires, open, set = { discipline: 'destruction', role: 'mage' }) => {
+    const q = { actionOf: (x) => x.action, facts: { bag: [], store: [], skills: skills(60), set }, alone: false, shares: '',
       rivalOf: (x) => ({ rival: pairedWith(x) ? AF.actionName({ type: 'ability', id: pairedWith(x) }) : '', replaces: BD.rivalSlot(wires, open, { type: 'ability', id: x }) >= 0 }) };
     return F.factsHtml(q, { kind: 'spells', name: id, action: { type: 'ability', id } }, false).html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   };
@@ -95,12 +96,26 @@ async function pure(base) {
   ok('PP-6', /Exclusive With Fireball/.test(swap) && !/Replaces/.test(swap), 'Hailfall in Fireball\'s own slot reads ' + swap);
   ok('PP-6', /Applies Silenced, 6s Prevents Enemy Abilities/.test(hush) && !/Damage \d/.test(hush), 'Hush reads ' + hush);
   ok('PP-6', /Damage Taken −\d+% for 6s Enemies Attack Other Heroes, 6s/.test(slip), 'Slip Away reads ' + slip);
+  const blade = (id, d) => facts(id, [], 0, { discipline: d, role: 'melee_dps' });
+  ok('PP-6', /Cooldown Resets On Target Death/.test(blade('press_on', 'sword')), 'Press On reads ' + blade('press_on', 'sword'));
+  ok('PP-6', /Damage Taken −50% for 3 Hits or 10s/.test(blade('measured_guard', 'sword')), 'Measured Guard reads ' + blade('measured_guard', 'sword'));
+  ok('PP-6', /Applies Deep Wound, 10s Damage per Second \d+% of Basic Attack Stacks 1 per Hit, up to 6/.test(blade('butchers_cut', 'dual_axe')), 'Butcher’s Cut reads ' + blade('butchers_cut', 'dual_axe'));
+  ok('PP-6', /Next Harrow or Windrow \+50% Damage Duration 15s Health Cost 10% of Max Health/.test(blade('red_wager', 'dual_axe')), 'Red Wager reads ' + blade('red_wager', 'dual_axe'));
   ok('PP-6', /Applies Barbed, 8s Damage per Second \d+% of Basic Attack Ignores Armor Yes/.test(barb), 'Barbed Arrow reads ' + barb);
 
   /* PP-7 */
   const at = new Map([['fireball', 5000]]), was = AF.lastCast('hailfall', at);
   at.set('hailfall', 9000);
   ok('PP-7', was.join() === 'fireball,5000' && AF.lastCast('hailfall', at).join() === 'hailfall,9000' && AF.lastCast('fireball', at).join() === 'hailfall,9000' && AF.lastCast('frost_lance', at)[1] === undefined, 'Hailfall in Fireball\'s place cools with ' + was);
+
+  /* PP-8 */
+  const w = { at: new Map(), struck: new Map() }, tell = (ev, ms) => AF.noteCast(w, ev, 7, () => ms), cooling = () => w.at.has('press_on');
+  tell({ type: 'cast', u: 7, ability: 'press_on' }, 1000); tell({ type: 'dmg', u: 7, t: 40, ability: 'press_on', amount: 9 }, 1000);
+  tell({ type: 'dmg', u: 8, t: 41, ability: 'press_on', amount: 9 }, 1100); tell({ type: 'cast', u: 7, ability: 'lunge' }, 1200); tell({ type: 'eat', u: 7 }, 1300);
+  tell({ type: 'kill', u: 8, t: 41 }, 1400);
+  ok('PP-8', cooling() && w.at.get('press_on') === 1000 && w.at.get('supply') === 1300, 'another monster fell and the clocks read ' + JSON.stringify([...w.at]));
+  tell({ type: 'kill', u: 8, t: 40 }, 1500);
+  ok('PP-8', !cooling() && w.at.get('lunge') === 1200, 'the struck monster fell and the clocks read ' + JSON.stringify([...w.at]));
   return fails;
 }
 
@@ -113,6 +128,8 @@ const MUTANTS = [
   ['PP-4 a cell offers the other of a pair', 'src/shell/bar-groups.js', 'else if (!held.has(pairedWith(r.id))) o.add.push(r.id);', 'else o.add.push(r.id);'],
   ['PP-5 Add to Bar adds it beside the other', 'src/shell/bar-assign.js', '!held.has(pairedWith(id)) && ', ''],
   ['PP-7 the one just picked reads ready', 'src/shell/action-facts.js', 'return Number.isFinite(its) && !(mine >= its) ? [other, its] : [id, mine];', 'return [id, mine];'],
+  ['PP-8 Press On cools on after the monster it struck falls', 'src/shell/action-facts.js', "if (ev.type === 'kill') { for", "if (ev.type === 'kill') { if (false) for"],
+  ['PP-8 any fall readies Press On', 'src/shell/action-facts.js', 'if (t === ev.t) { w.struck', 'if (t) { w.struck'],
   ['PP-6 the facts never name the pair', 'src/shell/windows/action-iron/facts.js', '(p.rival ? row(', '(false ? row('],
 ];
 

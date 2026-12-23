@@ -515,6 +515,15 @@ export const COMBAT = [
     tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps']], testReads: ['STATUSES'],
     perturb: P(),
     ev: 'MEASURED (2026-12-23, six grounds, 1 h Steady, up to 3 seeds: party XP against the early half of the pair -7.8% to +3.7%, a mean within 2% of it for each)' }),
+  L('spell.late-melee-statuses', 'spells', 'content', 'The statuses the Sword\'s and the Axes\' late abilities lay: Measured Guard, Deep Wound (Butcher’s Cut), Red Wager', {
+    at: [at('src/data/statuses.js', "  measured: Object.freeze({ id: 'measured'"), at('src/data/statuses.js', "  deep_wound: Object.freeze({ id: 'deep_wound'"),
+      at('src/data/statuses.js', "  wagered: Object.freeze({ id: 'wagered'")],
+    def: 'Measured Guard: takenPm -500 on the next 3 blows, 10 s at most. Deep Wound (Butcher’s Cut): blowPm 30 a second for 10 s, one more stack a blow of the hero that laid it, 6 at most. Red Wager: castPm 500 on the next Harrow or Windrow, 15 s at most',
+    range: 'takenPm -999..0; permille above 0; maxStacks 1 and up',
+    touches: 'the Sword\'s and the Axes\' damage and the blows they take, against the early half of each pair', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
+    tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps']], testReads: ['STATUSES'],
+    perturb: P(),
+    ev: 'MEASURED (2026-12-23, four grounds, 1 h Steady, 2 seeds: party XP against the early half of the pair, Butcher’s Cut -3.4% to +5.0%, Red Wager -1.0% to +3.6%)' }),
 
   /* ── 6. HEALING AND SHIELDING ──────────────────────────────────────────────────────────────────────────────────────────────── */
   L('heal.shares', 'healing-shielding', 'content', 'Heal and shell shares of the blow', {

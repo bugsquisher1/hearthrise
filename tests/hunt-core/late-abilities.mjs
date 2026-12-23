@@ -1,5 +1,6 @@
-// tests/hunt-core/late-abilities.mjs — THE LATE ABILITIES IN THE FIGHT (the Wand's four and the Bow's four, owner's yes 2026-12-23;
-// src/data/abilities.js `pair`, `side`, `sheds`, src/data/statuses.js barbed, smolder, ember_bed, hushed, slipped). Run by run-all.mjs.
+// tests/hunt-core/late-abilities.mjs — THE LATE ABILITIES IN THE FIGHT (the Wand's, Bow's and Sword's four and the Axes' three, owner's yes 2026-12-23;
+// src/data/abilities.js `pair`, `side`, `sheds`, src/data/statuses.js barbed, smolder, ember_bed, hushed, slipped, measured,
+// deep_wound, wagered). Run by run-all.mjs.
 //
 //   one-of-a-pair       a bar that names both of a pair plays the first and never the second, in either order; the first switched off, the second
 //                       plays; every late row stands in one pair with an early row of its weapon type and type
@@ -10,10 +11,17 @@
 //   hush-silences       Hush hits nobody and Silences every monster within two tiles, for 6 s
 //   slip-away           the monsters on the bow turn on the rest of the party, a Challenged one stays; none picks it while it is unseen; it takes
 //                       40% less; alone nothing turns and the cut still holds
+//   press-on-again      Press On is ready again once the monster it struck last falls, by its own hit or by anyone's, and by no other monster's fall
+//   measured-guard      it lays three guards; each blow lands at half and spends one, a tick spends none, the fourth blow lands whole
+//   deep-wound          each blow of the hero that laid it lays one more, six at most, ending together; nobody else's blow and no tick deepens it
+//   long-lines          Windrow reaches four tiles and five monsters, each bleeding, where Harrow stops short; Half Moon strikes two tiles round
+//   red-wager           it costs a tenth of maximum Health, never while one stands or with less than twice that to spare; the next Harrow or Windrow
+//                       lands half again as hard and spends it, a Rend does not
 //   a-name-holds-both   what names the early one works on the later one in its place: a Talent, a "last ability" condition, a Signature's reaction; and
 //                       a bow's bar in a crossbow's hand reads Barbed Arrow as its Precision Shot is read
 //   a-swap-keeps-the-clock  the one put in the other's place in a hunt waits out the other's cooldown, so trading them back and forth casts nothing more
-//   both-paths          the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with all eight
+//   both-paths          the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt, one four with the
+//                       Bow's and the Wand's, one with the Sword's and the Axes'
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { suiteH4, oneHero, supplySession, rngOf } from './fixtures/h4.js';
@@ -22,10 +30,11 @@ import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
 /* a module of the tree under test that the fixtures do not load, as the same instance the core reads */
 const of = (M, p) => import(pathToFileURL(join(M.root, p)).href + sourceQuery(M.root));
-const LATE = Object.freeze({ bow: ['barbed_arrow', 'arrowfall', 'rime_volley', 'slip_away'], wand: ['ember_dart', 'hailfall', 'ember_bed', 'hush'] });
+const LATE = Object.freeze({ bow: ['barbed_arrow', 'arrowfall', 'rime_volley', 'slip_away'], wand: ['ember_dart', 'hailfall', 'ember_bed', 'hush'],
+  sword: ['press_on', 'rimed_edge', 'half_moon', 'measured_guard'], axe: ['butchers_cut', 'windrow', 'red_wager'] });
 const BIG = Object.freeze({ hp: 50000, maxHp: 50000 });
 const slot = (id, over) => ({ action: { type: 'ability', id }, conditions: [], join: 'and', ...over });
-const runes = (M) => supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 }, chalked_ice_rune: { loaded: 50 } } });
+const runes = (M) => supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 }, chalked_ice_rune: { loaded: 50 }, chalked_rupture_rune: { loaded: 50 } } });
 /* `id` cast on the first of `mons` by a caster at (12, 3) */
 const castAt = (M, id, mons, over) => {
   const x = oneHero(M, { role: 'mage', maxHit: 100, ...over }, { range: 7, hs: runes(M) }, mons.map((m) => ({ ...BIG, ...m })));
@@ -123,9 +132,77 @@ const cases = {
     slip(lone);
     return lone.ms[0].target === 1 && holds(lone.b, 'slipped') ? null : 'alone, the monster is on ' + lone.ms[0].target + ' and the cut stands: ' + holds(lone.b, 'slipped');
   },
+  'press-on-again': (M) => {
+    const at = 1000, wait = M.AD.ABILITIES.press_on.cdMs;
+    const strike = (hp) => { const x = castAt(M, 'press_on', [{ x: 13, y: 3, hp }, { x: 12, y: 4 }], { role: 'melee_dps' }); return x; };
+    const own = strike(1);
+    if (own.mons[0].alive !== false || own.h.cds.press_on !== own.sc.atMs) return 'a kill of its own leaves Press On cooling: ' + JSON.stringify(own.h.cds);
+    /* (as castAbilities leaves it: the cooldown running, the struck monster remembered) */
+    const x = strike(BIG.hp);
+    x.h.cds = { ...x.h.cds, press_on: x.sc.atMs + wait }; x.sc.atMs = at;
+    x.mons[1].hp = 1; M.damage.landHit(x.inst, x.sc, null, x.mons[1], 5000, null, null);
+    if (x.mons[1].alive !== false || x.h.cds.press_on !== wait) return 'another monster\'s fall reads ' + JSON.stringify(x.h.cds) + ', want Press On still cooling to ' + wait;
+    x.mons[0].hp = 1; M.damage.landHit(x.inst, x.sc, null, x.mons[0], 5000, null, null);
+    return x.h.cds.press_on === at && !Object.keys(x.h.cds).some((k) => k.startsWith('~again:')) ? null : 'the struck monster fell to another hand and Press On reads ' + JSON.stringify(x.h.cds);
+  },
+  'measured-guard': (M) => {
+    const x = oneHero(M, { role: 'melee_dps', hp: 5000, maxHp: 5000 }, {}, [{ x: 13, y: 3, ...BIG }]), m = x.w.units.find((u) => u.side === 'mon'), row = M.AD.ABILITIES.measured_guard;
+    x.sc.rng = rngOf(M, 5);
+    const blow = (tag) => { const hp = x.h.hp; M.damage.landHit(x.inst, x.sc, m, x.h, 100, null, tag || null); return hp - x.h.hp; }, left = () => (x.h.statuses || []).filter((st) => st.s === 'measured').length;
+    const plain = blow();
+    M.abilities.fire(x.inst, x.h, { row, target: x.h, lines: [] }, x.sc);
+    if (left() !== 3) return 'Measured Guard laid ' + left() + ' guards, want 3';
+    blow({ id: 'bleed', dot: true });
+    if (left() !== 3) return 'a tick spent a guard';
+    const three = [blow(), blow(), blow()], fourth = blow();
+    if (three.some((n) => n !== Math.floor(plain / 2)) || fourth !== plain) return 'after Measured Guard blows of ' + plain + ' landed ' + three + ' and then ' + fourth;
+    const off = x.sc.events.filter((e) => e.type === 'status_off' && e.status === 'measured').length;
+    return off === 1 && left() === 0 ? null : 'the guard ended ' + off + ' times and ' + left() + ' still stand';
+  },
+  'deep-wound': (M) => {
+    const x = castAt(M, 'butchers_cut', [{ x: 13, y: 3 }], { role: 'melee_dps' }), m = x.mons[0], max = M.status.statusRow('deep_wound').maxStacks;
+    const deep = () => m.statuses.filter((st) => st.s === 'deep_wound'), blow = (src, tag) => M.damage.landHit(x.inst, x.sc, src, m, 10, null, tag || null);
+    if (deep().length !== 1) return 'Butcher\'s Cut laid ' + deep().length + ' wounds, want 1';
+    x.w.units.push(hero(M, 2, 13, 4, { role: 'tank' }));
+    blow(x.w.units[x.w.units.length - 1]); blow(x.h, { id: 'bleed', dot: true });
+    if (deep().length !== 1) return 'another hero\'s blow, or a tick, deepened the wound to ' + deep().length;
+    for (let i = 0; i < 2000; i += 100) M.status.tickStatuses(x.inst, x.sc);
+    const seen = []; for (let i = 0; i < 7; i++) { blow(x.h); seen.push(deep().length); }
+    if (seen.join() !== [2, 3, 4, 5, 6, 6, 6].join() || max !== 6) return 'seven blows deepened the wound to ' + seen + ', want one more each and ' + max + ' at most';
+    return new Set(deep().map((st) => st.left)).size === 1 ? null : 'the wounds end apart: ' + deep().map((st) => st.left);
+  },
+  'long-lines': (M) => {
+    const line = [13, 14, 15, 16, 17].map((x) => ({ x, y: 3 }));
+    const hit = (id) => { const x = castAt(M, id, line, { role: 'melee_dps' }); return { at: x.dmg().filter((e) => e.ability === id).map((e) => e.t - 9).sort((a, b) => a - b).join(), bled: x.mons.filter((m) => holds(m, 'bleed')).length }; };
+    const long = hit('windrow'), short = hit('harrow');
+    if (long.at !== '1,2,3,4' || long.bled !== 4) return 'Windrow down a line of five hit ' + long.at + ' and left ' + long.bled + ' bleeding, want the first four';
+    if (!(short.at.length < long.at.length)) return 'Harrow reaches as far as Windrow (' + short.at + ')';
+    const round = (id) => castAt(M, id, [{ x: 13, y: 3 }, { x: 14, y: 5 }, { x: 10, y: 3 }, { x: 15, y: 3 }], { role: 'melee_dps' }).dmg().filter((e) => e.ability === id).map((e) => e.t - 9).sort((a, b) => a - b).join();
+    return round('half_moon') === '1,2,3' ? null : 'Half Moon hit ' + round('half_moon') + ', want the three within two tiles';
+  },
+  'red-wager': (M) => {
+    const A = M.AD.ABILITIES, row = A.red_wager;
+    const x = oneHero(M, { role: 'melee_dps', hp: 1000, maxHp: 1000, maxHit: 100 }, { range: 1, hs: runes(M), slots: M.conditions.heroSlots([slot('red_wager')], null) }, [{ x: 13, y: 3, ...BIG }]);
+    const go = (atMs) => { x.sc.atMs = atMs; x.h.mana = 100; x.h.lanes = {}; M.abilities.castAbilities(x.inst, x.sc); return x.sc.events.filter((e) => e.type === 'cast' && e.ability === 'red_wager').length; };
+    x.sc.rng = rngOf(M, 9);
+    if (go(0) !== 1 || x.h.hp !== 900) return 'Red Wager was cast ' + x.sc.events.filter((e) => e.type === 'cast').length + ' times and left ' + x.h.hp + ' of 1,000 Health, want 900';
+    if (go(row.cdMs) !== 1) return 'Red Wager was cast again while one stands';
+    const m = x.w.units.find((u) => u.side === 'mon'), wager = () => holds(x.h, 'wagered');
+    const most = (id) => { x.sc.events.length = 0; x.sc.rng = { int: (lo, hi) => hi, chance: () => false }; M.abilities.fire(x.inst, x.h, { row: A[id], target: m, lines: [] }, x.sc); return x.sc.events.filter((e) => e.type === 'dmg' && e.ability === id)[0].amount; };
+    most('rend');
+    if (!wager()) return 'a Rend spent the wager';
+    for (const id of ['harrow', 'windrow']) {
+      x.h.statuses = []; const plain = most(id);
+      M.status.applyStatus(x.inst, x.h, M.status.statusRow('wagered'), { u: 1, maxHit: 1, runeTier: 1 }, x.sc);
+      const raised = most(id);
+      if (Math.abs(raised - plain * 1.5) > 1 || wager()) return id + ' on a wager lands ' + raised + ' over ' + plain + (wager() ? ', and the wager still stands' : '') + ', want half again as much and the wager spent';
+    }
+    x.h.statuses = []; x.h.cds = {}; x.h.hp = 200; x.sc.rng = rngOf(M, 9);
+    return go(60000) === 0 ? null : 'Red Wager was cast at 200 Health, with a price of 100';
+  },
   'a-name-holds-both': async (M) => {
     const A = M.AD, conds = await of(M, 'src/core/hunt/conditions.js'), T = await of(M, 'src/core/talents.js'), R = await of(M, 'src/core/hunt/reactions.js');
-    for (const id of [...LATE.bow, ...LATE.wand]) {
+    for (const id of Object.values(LATE).flat()) {
       const early = A.ABILITIES[id].pair;
       if (!A.isMove(id, early) || A.isMove(early, id) || !A.movesNamed(early).includes(id)) return 'the name ' + early + ' does not reach ' + id;
       if (early !== 'arcane_barrier' && JSON.stringify(T.rankGives(id, 3)) !== JSON.stringify(T.rankGives(early, 3))) return 'three ranks give ' + id + ' ' + JSON.stringify(T.rankGives(id, 3)) + ' and ' + early + ' ' + JSON.stringify(T.rankGives(early, 3));
@@ -151,21 +228,26 @@ const cases = {
   },
   'both-paths': async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
-    const P = await loadPlay(M.root), ground = 'muster_barrows', four = ['ranger', 'mage', 'mage', 'healer'];
+    const P = await loadPlay(M.root), ground = 'muster_barrows';
     const own = (id, over) => slot(id, { conditions: M.AD.suggestedTrigger(M.AD.ABILITIES[id]), ...over });
-    /* (Slip Away on no condition: a ten-minute hunt may never bring the bow under its line) */
-    const moves = [LATE.bow.map((id) => own(id, id === 'slip_away' ? { conditions: [] } : {})), LATE.wand.map((id) => own(id)), [own('fireball'), own('frost_lance')], [own('greater_mend'), own('circle_of_renewal')]];
-    const go = (windowMs, seen) => P.run(ground, 62, four, { spanMs: 600000, windowMs, secret: '-4611686018427387904',
-      bag: () => ({ chalked_fire_rune: { loaded: 900 }, chalked_ice_rune: { loaded: 900 }, chalked_water_rune: { loaded: 900 }, bronze_arrows: { loaded: 5000 } }),
-      equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'bronze_arrows' } : {}) }),
-      bar: (role, i) => [...P.refBar(ground), ...moves[i]], onWindow: (out) => { for (const e of out.events || []) seen.push(e); } });
     const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
-    const sig = (r) => canon({ t: r.totals, x: r.heroXp, m: r.members }), shut = [], seen = [];
-    const closed = go(600000, shut), viewed = go(100000, seen);
-    if (sig(closed) !== sig(viewed)) return 'the same four settled in 10-minute and 100-second windows played two hunts';
-    if (canon(shut) !== canon(seen)) return 'the closed and the viewed windows told two stories (' + shut.length + ' and ' + seen.length + ' events)';
-    const none = [...LATE.bow, ...LATE.wand].filter((id) => !shut.some((e) => e.type === 'cast' && e.ability === id));
-    return none.length ? 'never cast on the real settle: ' + none.join(', ') : null;
+    const sig = (r) => canon({ t: r.totals, x: r.heroXp, m: r.members }), heals = [own('greater_mend'), own('circle_of_renewal')];
+    /* (these three on no condition: ten minutes may never bring the hero under its line, or two monsters into one Windrow of a four with no tank) */
+    const always = (id) => own(id, ['slip_away', 'measured_guard', 'windrow'].includes(id) ? { conditions: [] } : {});
+    const FOURS = [{ roles: ['ranger', 'mage', 'mage', 'healer'], late: ['bow', 'wand'], hands: {}, moves: [LATE.bow.map(always), LATE.wand.map(always), [own('fireball'), own('frost_lance')], heals] },
+      { roles: ['melee_dps', 'melee_dps', 'mage', 'healer'], late: ['sword', 'axe'], hands: { 0: { weapon: 'steel_sword' }, 1: { weapon: 'steel_hatchets' } }, moves: [LATE.sword.map(always), LATE.axe.map(always), [own('fireball'), own('frost_lance')], heals] }];
+    for (const F of FOURS) {
+      const go = (windowMs, seen) => P.run(ground, 62, F.roles, { spanMs: 600000, windowMs, secret: '-4611686018427387904',
+        bag: () => Object.fromEntries([...['fire', 'ice', 'water', 'rupture'].map((r) => ['chalked_' + r + '_rune', { loaded: 900 }]), ['bronze_arrows', { loaded: 5000 }]]),
+        equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'bronze_arrows' } : {}), ...(F.hands[i] || {}) }),
+        bar: (role, i) => [...P.refBar(ground), ...F.moves[i]], onWindow: (out) => { for (const e of out.events || []) seen.push(e); } });
+      const shut = [], seen = [], closed = go(600000, shut), viewed = go(100000, seen), who = F.late.join(' and ');
+      if (sig(closed) !== sig(viewed)) return 'the ' + who + ' four settled in 10-minute and 100-second windows played two hunts';
+      if (canon(shut) !== canon(seen)) return 'the closed and the viewed windows of the ' + who + ' four told two stories (' + shut.length + ' and ' + seen.length + ' events)';
+      const none = F.late.flatMap((k) => LATE[k]).filter((id) => !shut.some((e) => e.type === 'cast' && e.ability === id));
+      if (none.length) return 'never cast on the real settle: ' + none.join(', ');
+    }
+    return null;
   },
 };
 
@@ -184,6 +266,18 @@ const mutants = [
   { name: 'Slip Away turns nobody', case: 'slip-away', edits: [['src/core/hunt/abilities.js', 'if (row.sheds) shedFrom(inst, sc, u);', '']] },
   { name: 'Slip Away takes a Challenged monster off its tank', case: 'slip-away', edits: [['src/core/hunt/targeting.js', 'if (m.target !== u.id || m.holdMs > 0) continue;', 'if (m.target !== u.id) continue;']] },
   { name: 'a monster still reaches for the hero that slipped away', case: 'slip-away', edits: [['src/core/hunt/monster-roles.js', "if (hasEffect(h, 'unseen')) {", 'if (false) {']] },
+  { name: 'only its own kill readies Press On', case: 'press-on-again', edits: [['src/core/hunt/damage.js', "if (k.startsWith(AGAIN) && h.cds[k] === target.id)", 'if (false)']] },
+  { name: 'any monster\'s fall readies Press On', case: 'press-on-again', edits: [['src/core/hunt/damage.js', 'k.startsWith(AGAIN) && h.cds[k] === target.id', 'k.startsWith(AGAIN)']] },
+  { name: 'one blow spends the whole guard', case: 'measured-guard', edits: [['src/core/hunt/status.js', 'if (!rowOf(s).each || kept.has(s.s)) return !!rowOf(s).each;', 'if (!rowOf(s).each || kept.has(s.s)) return false;']] },
+  { name: 'Measured Guard lays one guard', case: 'measured-guard', edits: [['src/data/abilities.js', 'selfStacks: 3', 'selfStacks: 1']] },
+  { name: 'anyone\'s blow deepens the wound', case: 'deep-wound', edits: [['src/core/hunt/status.js', 's.left > 0 && s.src === src && rowOf(s).deepens === true', 's.left > 0 && rowOf(s).deepens === true']] },
+  { name: 'a tick deepens the wound', case: 'deep-wound', edits: [['src/core/hunt/damage.js', "if (isMonster(target) && u !== null && isHero(source) && !(ability && ability.dot) && Array", 'if (isMonster(target) && u !== null && isHero(source) && Array']] },
+  { name: 'a wound without end', case: 'deep-wound', edits: [['src/core/hunt/status.js', ' || countOf(unit, st.s) >= rowOf(st).maxStacks) return;', ') return;']] },
+  { name: 'Windrow stops where Harrow does', case: 'long-lines', edits: [['src/data/abilities.js', "len: 4, maxHits: 5, hitPm: 700", "len: 2, maxHits: 5, hitPm: 700"]] },
+  { name: 'Half Moon strikes the next tile alone', case: 'long-lines', edits: [['src/data/abilities.js', "target: 'ring', r: 2, maxHits: 8, hitPm: 560", "target: 'ring', maxHits: 8, hitPm: 560"]] },
+  { name: 'a wager is free', case: 'red-wager', edits: [['src/core/hunt/abilities.js', 'if (row.costHpPm) u.hp = Math.max(1, int(u.hp) - priceHp(u, row));', '']] },
+  { name: 'a wager on the last of its Health', case: 'red-wager', edits: [['src/core/hunt/abilities.js', ' && int(hero.hp) > 2 * priceHp(hero, row)', '']] },
+  { name: 'a wager over a wager', case: 'red-wager', edits: [['src/core/hunt/abilities.js', '!holds(hero, row.selfStatus) && ', '']] },
 ];
 
 await suiteH4('hunt-core/late-abilities', cases, mutants);

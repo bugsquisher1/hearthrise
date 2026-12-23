@@ -53,6 +53,7 @@ function statusRows(r, tier) {
   return row('configure.applies', s.durationMs ? t('configure.applies_for', { status: s.name, secs: secs(s.durationMs) }) : s.name)
     + (s.slowPm ? row('configure.enemy_damage', MINUS + heldLessPct(slowAt(s, slowScaleAt(s, tier))) + '%', { sub: true }) : s.takenPm ? row('configure.damage_taken', '+' + heldMorePct(s.takenPm) + '%', { sub: true }) : '')
     + (s.armorPm < 0 ? row('ironhud.enemy_armor', MINUS + -s.armorPm / 10 + '%', { sub: true }) : '') + (s.tick && !s.heals ? row('ironhud.per_second', t('ironhud.of_basic', { pct: tickPct(s, tier) }), { sub: true }) : '')
+    + (s.deepens ? row('ironhud.stacks', t('ironhud.stacks_per_hit', { n: s.maxStacks }), { sub: true }) : '')
     + (s.pierces ? row('ironhud.ignores_armor', t('ironhud.yes'), { sub: true }) : '') + (s.silence ? row('configure.prevents', t('configure.enemy_abilities'), { sub: true }) : '');
 }
 /** An ability's rows. `a`: the action as it would cast (the pick's own runes); `c`: the server's { bag, store, skills, set }; `p`: { pick, alone, shares (the ability it shares a cooldown with, or ''), rival (the other of its pair, or ''), replaces (does a Save take that one off the bar?) }. */

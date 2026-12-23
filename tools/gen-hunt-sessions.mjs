@@ -484,7 +484,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
    the fifteen moves that took over from a shared one, each naming it in the new column `takes`; the crossbow holds its own list
    (hr_hunt_weapon_roles.discipline); the world shape moves with them. EDGE: before the engine. */
 /* 1950-late-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23 13:48Z, batch two): 1931 is STAGED before it and this
-   forward file carries it whole. hr_hunt_abilities gains the Wand's and the Bow's eight late abilities (each the later half of a pair, the new column `pair`: the
+   forward file carries it whole. hr_hunt_abilities gains the Wand's and the Bow's eight late abilities, the Sword's four and the Axes' three (each the later half of a pair, the new column `pair`: the
    engine plays the first on the bar), hr_hunt_action_ids their ids; the world shape moves with their statuses. EDGE: before the engine. */
 export const OUT_NAME = '1950-late-abilities-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
@@ -1323,9 +1323,10 @@ export function render(src) {
 --   1932-weapon-abilities-rune-spells (its self-check compares the two) and 1933. EDGE: before the engine that carries the same src.
 -- NEW IN THIS FILE (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23, batch two). It carries 1931-weapon-abilities-hunt-sessions-catalogue
 --   (STAGED) whole but for the bar's vocabulary and the shape: hr_hunt_abilities gains the Bow's Barbed Arrow, Arrowfall, Rime Volley and Slip Away
---   and the Wand's Ember Dart, Hailfall, Ember Bed and Hush, each unlocked by a Level of its own skill and naming its early half in
+--   and the Wand's Ember Dart, Hailfall, Ember Bed and Hush, the Sword's Press On, Rimed Edge, Half Moon and Measured Guard and the Axes'
+--   Butcher's Cut, Windrow and Red Wager, each unlocked by a Level of its own skill and naming its early half in
 --   the new column \`pair\` (read by hr_hunt_move_of, 1952), and hr_hunt_action_ids their ids. The world
---   shape moves with the engine's (five statuses). No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name,
+--   shape moves with the engine's (eight statuses). No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name,
 --   before 1951-late-abilities-rune-spells (its self-check compares the two) and 1952. EDGE: before the engine that carries the same src.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill

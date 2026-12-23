@@ -1953,7 +1953,7 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    Firepot (the crossbow's) join the Fire family, Clear Spring (the staff's) the Water family; every other spell unchanged, the same create or replace.
    THE LATE ABILITIES (claude/project-thread-b3aj5x, 2026-12-23; owner's batch two): 1932-weapon-abilities-rune-spells is STAGED before it; the forward file
    comes after 1950-late-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Ember Dart and Ember Bed join the Fire family,
-   Rime Volley and Hailfall the Ice family; every other spell unchanged, the same create or replace. */
+   Rime Volley, Hailfall and Rimed Edge the Ice family, Butcher's Cut the Rupture family; every other spell unchanged, the same create or replace. */
 const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1951-late-abilities-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
@@ -1992,7 +1992,8 @@ const sqlRuneSpells = `-- ══════════════════
 -- (2027-03-08-rune-ladder-slots.sql), which hr_hunt_settings_view's \`usable\` reads: { ability: { skill,
 -- runes: { item: the level in that skill its version needs }, store: { store row: the level its version needs } } }.
 -- Server-only. New in this file (claude/project-thread-b3aj5x, 2026-12-23; owner's batch two): the Wand's Ember Dart and Ember Bed join the
--- Fire family and its Hailfall the Ice family, all three reading Magic; the Bow's Rime Volley (reading Ranged) joins the Ice family. Carried
+-- Fire family and its Hailfall the Ice family, all three reading Magic; the Bow's Rime Volley (reading Ranged) and
+-- the Sword's Rimed Edge join the Ice family and the Axes' Butcher's Cut the Rupture family (both reading Melee). Carried
 -- from 1932-weapon-abilities-rune-spells.generated.sql (STAGED): every other spell's runes and store rows, unchanged.
 --
 -- APPLY ORDER: after 1950-late-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with

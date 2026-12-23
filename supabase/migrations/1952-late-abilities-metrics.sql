@@ -5,9 +5,9 @@
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1950-late-abilities-hunt-sessions-catalogue.generated.sql (the vocabulary).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
--- WHY: the Wand and the Bow gain eight late abilities (owner 2026-12-23, batch two). "Last Ability" on a slot may name any ability a weapon holds, and
+-- WHY: the Wand, the Bow, the Sword and the Axes gain fifteen late abilities (owner 2026-12-23, batches two and three). "Last Ability" on a slot may name any ability a weapon holds, and
 --   the server refuses a value this table doesn't list.
--- WHAT: hr_hunt_condition_metrics, ⟦metrics⟧ full replace: last_move takes the eight. Every other row is the row it was (tests/hunt-core/conditions.mjs sql-rows).
+-- WHAT: hr_hunt_condition_metrics, ⟦metrics⟧ full replace: last_move takes the fifteen. Every other row is the row it was (tests/hunt-core/conditions.mjs sql-rows).
 --   hr_hunt_move_of(p_disc text, p_id text) RESTATED over 1933's (internal, STABLE, no role): the later half of a pair is read as its early one, so a
 --     bow's bar with Barbed Arrow shows Siege Bolt in a crossbow's hand, as its Precision Shot would, and Barbed Arrow again on the bow (abilities.js moveOf).
 -- NO PLAYER ROW MOVES. No other function, grant, value or price moves. CONCURRENCY: one catalogue table, read by the callers' own statements; a second apply
@@ -41,7 +41,7 @@ insert into public.hr_hunt_condition_metrics (metric, kind, ops, lo, hi, subject
   ('target_marked', 'bool', array['eq']::text[], null, null, '{}'::text[], false, '{}'::text[]),
   ('target_winding_up', 'bool', array['eq']::text[], null, null, '{}'::text[], false, '{}'::text[]),
   ('target_stacks', 'count', array['lt', 'lte', 'gt', 'gte', 'eq', 'ne']::text[], 0, 5, array['bleed']::text[], false, '{}'::text[]),
-  ('last_move', 'move', array['eq', 'ne']::text[], null, null, '{}'::text[], false, array['challenge', 'frost_slam', 'shelter', 'flame_strike', 'power_strike', 'stand_fast', 'mend', 'lunge', 'kindled_edge', 'cross_cut', 'turning_cut', 'reprisal', 'parry', 'crack_plate', 'dig_in', 'harrow', 'red_harvest', 'rend', 'gash', 'stagger', 'hunters_mark', 'flame_volley', 'precision_shot', 'raking_shot', 'bind_wounds', 'barbed_arrow', 'arrowfall', 'rime_volley', 'slip_away', 'siege_bolt', 'skewer', 'firepot', 'take_cover', 'fireball', 'frost_lance', 'hoarfrost', 'arcane_barrier', 'ember_dart', 'hailfall', 'ember_bed', 'hush', 'greater_mend', 'circle_of_renewal', 'clear_spring', 'spring_tide', 'green_sickness', 'protective_ward']::text[])
+  ('last_move', 'move', array['eq', 'ne']::text[], null, null, '{}'::text[], false, array['challenge', 'frost_slam', 'shelter', 'flame_strike', 'power_strike', 'stand_fast', 'mend', 'lunge', 'kindled_edge', 'cross_cut', 'turning_cut', 'reprisal', 'parry', 'press_on', 'rimed_edge', 'half_moon', 'measured_guard', 'crack_plate', 'dig_in', 'harrow', 'red_harvest', 'rend', 'gash', 'butchers_cut', 'windrow', 'red_wager', 'stagger', 'hunters_mark', 'flame_volley', 'precision_shot', 'raking_shot', 'bind_wounds', 'barbed_arrow', 'arrowfall', 'rime_volley', 'slip_away', 'siege_bolt', 'skewer', 'firepot', 'take_cover', 'fireball', 'frost_lance', 'hoarfrost', 'arcane_barrier', 'ember_dart', 'hailfall', 'ember_bed', 'hush', 'greater_mend', 'circle_of_renewal', 'clear_spring', 'spring_tide', 'green_sickness', 'protective_ward']::text[])
 -- ⟦/metrics⟧
 ;
 

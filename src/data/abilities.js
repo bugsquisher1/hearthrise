@@ -93,6 +93,8 @@
 //   pair: THE EARLY ROW THIS LATE ONE STANDS IN A PAIR WITH (owner 2026-12-23: "give all classes more spells and some of them are the same
 //     "type" so they can only choose one at a time"): both of its weapon type and its `type`. A bar plays ONE of a pair, the first that stands
 //     on it (src/core/hunt/conditions.js placeBar, the server's rule), and picking one in Configure Action takes the other's slot. pairOf below. (A later row needs no `base`: no hero that has it is in its first hours)
+//   again: true = once the monster it struck falls, by any hand, it is ready again (Press On). selfStacks: how many stacks its selfStatus lands with (Measured Guard).
+//   costHpPm: permille of the caster's max Health a cast costs, taken as it fires and never while the caster holds under twice it (Red Wager)
 //   sheds: true = the cast turns every monster on the caster that no Challenge holds onto the rest of the party (Slip Away; targeting.js shedFrom)
 //   fx: the heal pieces a row is born with ({ hotAll, hotMs, cleanse }: heal-rules.js), under a talent's own (talent-rows.js moddedRow)
 //   unlock: a level in the row's own skill (abilitySkill) the ability waits for: a slot set up
@@ -259,6 +261,16 @@ export const ABILITIES = Object.freeze([
      hammer's rune choice from Level 1 (call 32-5), which the first-hour card already offers (tests/hunt-core/sewer.mjs starter-bars) */
   ab({ id: 'parry', n: 'Parry', type: 'protection', counter: true, disciplines: ['sword'], lane: 'support', cdMs: 10000, mana: 10, unlock: 10, target: 'enemy', status: 'parried',
     trigger: [{ metric: 'target_winding_up', op: 'eq', value: true }] }),
+  /* THE SWORD'S LATE FOUR (owner's yes 2026-12-23), each the later half of a pair. PRESS ON: one hit, ready again once the monster it struck falls, by any hand. RIMED EDGE: the
+     cold answer to Kindled Edge. HALF MOON: everything beside the hero, softer. MEASURED GUARD: the next three blows land at half. */
+  ab({ id: 'press_on', n: 'Press On', type: 'primary', pair: 'lunge', disciplines: ['sword'], lane: 'offense', cdMs: 6000, mana: 6, unlock: 25, target: 'enemy',
+    hitPm: 1600, again: true, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'rimed_edge', n: 'Rimed Edge', type: 'rune', pair: 'kindled_edge', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 35,
+    rune: 'chalked_ice_rune', target: 'enemy', hitPm: 1950, element: 'frost', status: 'chill', magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
+  ab({ id: 'half_moon', n: 'Half Moon', type: 'area', pair: 'cross_cut', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 50,
+    target: 'ring', r: 2, maxHits: 8, hitPm: 560 }),
+  ab({ id: 'measured_guard', n: 'Measured Guard', type: 'recovery', pair: 'reprisal', disciplines: ['sword'], lane: 'support', cdMs: 12000, mana: 10, unlock: 60,
+    target: 'self', selfStatus: 'measured', selfStacks: 3, whenBelowPct: 80 }),
   /* TURNING BLOW, the hammer's own (owner 2026-12-23; every melee weapon without a shield before): every monster beside the hero, each for 60% of the hero's own largest blow (hitPm), so it
      grows with the weapon. CLEAVE MERGED INTO IT (Tyler 2026-11-21, call 32-2: "the hit-several button" twice, and the row that put the
      axes and the hammer over the bar budget), so a new slot starts at the generic area trigger, "when it would hit at least 2"
@@ -289,6 +301,14 @@ export const ABILITIES = Object.freeze([
      of the axes' offense lane (0.58 before, the emptiest bar). A new slot starts on the area rule, "when it would hit at least 2". */
   ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',
     target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed', magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
+  /* THE AXES' LATE THREE (owner's yes 2026-12-23). BUTCHER'S CUT: one deep wound, deeper with every blow after it. WINDROW: a long line, each one
+     bleeding. RED WAGER: Health spent for a harder next area hit. */
+  ab({ id: 'butchers_cut', n: 'Butcher’s Cut', type: 'rune', pair: 'gash', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 25, rune: 'chalked_rupture_rune',
+    target: 'enemy', hitPm: 600, status: 'deep_wound', magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
+  ab({ id: 'windrow', n: 'Windrow', type: 'area', pair: 'harrow', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35,
+    target: 'line', len: 4, maxHits: 5, hitPm: 700, status: 'bleed' }),
+  ab({ id: 'red_wager', n: 'Red Wager', type: 'recovery', pair: 'red_harvest', disciplines: ['dual_axe'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
+    target: 'self', selfStatus: 'wagered', costHpPm: 100, trigger: [{ metric: 'self_hp_pct', op: 'gt', value: 60 }, { metric: 'in_fight', op: 'eq', value: true }] }),
   /* STAGGER, THE HAMMER'S ANSWER TO A WIND-UP (23-spell-audit.md sections 4 and 7, wave 3: Quarry Blow, a copy of Flame Strike with its
      element taken off, reworked; 02 gives the hammer "break a wind-up"). One target, still the hammer's Earth rune strike (Tyler 2026-11-21,
      call 32-5: a rune choice from Level 1; Earth is the stone the hammer drives, never an element a monster resists), at 60% of the rune
@@ -685,7 +705,11 @@ export function validate(rows = ABILITIES) {
       && r.trigger.every((c) => c && typeof c === 'object' && typeof c.metric === 'string' && typeof c.op === 'string'))) bad('trigger is one to three { metric, op, value, subject? } conditions');
     /* A friendly target heals or shields (an ally one: the friend shield), never both (one number field, above). */
     if (r.sheds !== undefined && !(r.sheds === true && r.target === 'self' && r.selfStatus)) bad('sheds is true on a self row with a selfStatus, or absent');
-    if (['ally', 'self'].includes(r.target) && !heals(r) && !shells(r) && !r.sheds) bad('a friendly target with no heal and no shield');
+    /* (READY AGAIN on a kill; a stance of several stacks; a wager paid in Health) */
+    if (r.again !== undefined && !(r.again === true && landsBlow(r))) bad('again is true on a row that lands blows, or absent');
+    if (r.selfStacks !== undefined && !(Number.isInteger(r.selfStacks) && r.selfStatus && STATUSES[r.selfStatus] && r.selfStacks >= 2 && r.selfStacks <= STATUSES[r.selfStatus].maxStacks)) bad('selfStacks is 2 or more of its selfStatus, up to its maxStacks');
+    if (r.costHpPm !== undefined && !(Number.isInteger(r.costHpPm) && r.costHpPm >= 1 && r.costHpPm <= 300 && r.target === 'self' && r.selfStatus)) bad('costHpPm is a whole permille 1..300 of the caster\'s Health on a self row with a selfStatus');
+    if (['ally', 'self'].includes(r.target) && !heals(r) && !shells(r) && !r.selfStatus) bad('a friendly target with no heal and no shield');
     /* A PARTY row heals or shields every living hero within its radius (the tiles round the caster), never both. */
     if (r.target === 'party' && !heals(r) && !shells(r)) bad('a party row with neither heal nor shield');
     /* A heal or a shell lands on a friend, never on a monster. */

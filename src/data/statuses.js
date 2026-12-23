@@ -92,6 +92,10 @@ export const STATUS_KEYS = Object.freeze({
   barbed: Object.freeze({ combine: 'strongest' }),
   slipped: Object.freeze({ combine: 'strongest' }),
   ember_bed: Object.freeze({ combine: 'strongest' }),
+  /* the Sword's and the Axes': a guard held for three blows, a wound that deepens, an area hit raised */
+  measured: Object.freeze({ combine: 'strongest' }),
+  deep_wound: Object.freeze({ combine: 'strongest' }),
+  wagered: Object.freeze({ combine: 'strongest' }),
   /* (lane/signatures-batch-2) a monster's next blow, cut (15 #1 Bannerman's Pavise): its own key, so it adds to Weakened and never
      replaces it; and a hero's next cast of a named move, raised (15 #16 Lamplighter's Robe) */
   blunted: Object.freeze({ combine: 'strongest' }),
@@ -185,6 +189,14 @@ export const STATUSES = Object.freeze({
     tierPermille: TIERS, damageType: 'ember' }),
   hushed: Object.freeze({ id: 'hushed', name: 'Silenced', key: 'silenced', hidden: true, durationMs: 6000, maxStacks: 1, silence: true }),
   slipped: Object.freeze({ id: 'slipped', name: 'Slip Away', key: 'slipped', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -400, unseen: true }),
+  /* THE SWORD'S AND THE AXES' (the same yes). MEASURED (Measured Guard): the next three blows land at half, one stack a blow (`each`). DEEP WOUND
+     (Butcher's Cut): each of the hero's own blows on it lays one more stack (`deepens`), six at most. WAGERED (Red Wager): the next area move
+     lands harder, spent on it. */
+  measured: Object.freeze({ id: 'measured', name: 'Measured Guard', key: 'measured', hidden: true, durationMs: 10000, maxStacks: 3, takenPm: -500, once: true, each: true }),
+  deep_wound: Object.freeze({ id: 'deep_wound', name: 'Deep Wound', key: 'deep_wound', hidden: true,
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 10000, maxStacks: 6, blowPm: 30, tierPermille: TIERS, damageType: 'physical', deepens: true }),
+  wagered: Object.freeze({ id: 'wagered', name: 'Red Wager', key: 'wagered', hidden: true, durationMs: 15000, maxStacks: 1, castPm: 500,
+    castOf: Object.freeze(['harrow']) }),
   /* STANDING FAST (the shield's Counter, Stand Fast): 15% less damage taken for 6 s, on its own key, so it adds to Guarded's. MEASURED at 25%
      (2026-12-23, fours with Talents, four grounds, 2 seeds of 2 h on Steady): a second Wand in the Staff's place earned 12% more XP than the Staff,
      at 15% it is 7%, and a four with a Staff earns the same at both */
@@ -268,7 +280,7 @@ const ID = /^[a-z0-9_]{1,32}$/;
 const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces']);
+  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, silence, parry, healCutPm, castPm. */
 export function effectsOf(row) {
   const out = [];
@@ -310,6 +322,8 @@ export function validateStatus(row) {
   if (row.parry !== undefined && row.parry !== true) out.push(at + 'parry is true or absent');
   if (row.unseen !== undefined && row.unseen !== true) out.push(at + 'unseen is true or absent');
   if (row.pierces !== undefined && !(row.pierces === true && row.tick && !row.heals && !row.ground)) out.push(at + 'pierces is true on a status that ticks its holder, or absent');
+  if (row.each !== undefined && !(row.each === true && row.once === true)) out.push(at + 'each is true on a once status, or absent');
+  if (row.deepens !== undefined && !(row.deepens === true && row.tick && !row.heals && !row.ground && row.maxStacks > 1)) out.push(at + 'deepens is true on a status that ticks its holder in stacks, or absent');
   /* COUNTS AS ANOTHER STATUS where a Trait asks for that one (trait-rules.js statusOn): one step, never itself */
   if (row.countsAs !== undefined && (typeof row.countsAs !== 'string' || !ID.test(row.countsAs) || row.countsAs === row.id)) out.push(at + 'countsAs names another status id');
   /* A NEXT CAST RAISED (castPm, kindled): a whole permille and the moves whose cast spends it */

@@ -53,7 +53,7 @@ No fact is copied. The formulas and their edges stay in `formulas-architecture.j
 | Typed edges (one writes what another reads) | 325 |
 | Edges the formula register declares | 191 |
 | Calls between formula homes, read from the code | 41 |
-| Levers joined, and knobs | 276, 29 |
+| Levers joined, and knobs | 277, 29 |
 | Targets joined, and how many reach a measured outcome | 100, 37 |
 <!-- /graph:counts -->
 
@@ -215,7 +215,7 @@ CAREER      over many hunts, through earned XP becoming Levels and skill, it als
 <!-- graph:source -->
 Measured data: sensitivity-matrix, GitHub run 44969087150,44971044252,44972398698,44976040886, tree 0,1,2,3, 68 cells, 0+4 seeds. Rule: the sensitivity lane's own rule: an effect is resolved beyond Student's t times its standard error over the seeds, and beyond half a percent.
 
-Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 251 of 276.
+Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 252 of 277.
 <!-- /graph:source -->
 
 **How a direction is predicted.** A quantity's depth is the fewest mechanics between the lever and it. Its predicted direction is the direction of its shortest paths. If two shortest paths disagree the answer is "mixed" and the graph does not call it. A longer path that disagrees is kept and printed as the counter-path. This is a reading of a graph. It knows directions, never sizes.
@@ -402,14 +402,14 @@ The rank is the number of levers on the pair: the more numbers an agent can tune
 | 30 | `GF-2bcdd401` | feeds | C-SPELL-SHELL / E18 | 10 | C-SPELL-SHELL writes hero.manaCost and E18 reads it. The register holds no edge between them |
 | 31 | `GF-3c842d04` | feeds | P19 / C-WEAKNESS | 10 | P19 writes gear.special and C-WEAKNESS reads it. The register holds no edge between them |
 | 32 | `GF-6ee0cbba` | feeds | C-WEAKNESS / E45 | 10 | C-WEAKNESS writes drop.chance and E45 reads it. The register holds no edge between them |
-| 33 | `GF-c1facf18` | feeds | C-WEAKNESS / C-HERO-TOHIT | 10 | C-WEAKNESS writes hero.weakFactor and C-HERO-TOHIT reads it. The register holds no edge between them |
-| 34 | `GF-e5134636` | carrier | E10 / E12 | 10 | The register says E10 feeds E12, and E10 writes nothing E12 reads (E10 writes pull.rows) |
-| 35 | `GF-057157d5` | feeds | E18 / O-MANAWAIT | 9 | E18 writes supplies.used and O-MANAWAIT reads it. The register holds no edge between them |
-| 36 | `GF-095e2551` | carrier | P11 / C-SPELL-HIT | 9 | The register says P11 feeds C-SPELL-HIT, and P11 writes nothing C-SPELL-HIT reads (P11 writes hero.maxHp, hero.maxMana) |
-| 37 | `GF-167b8a1b` | call | C-REGEN / E12 | 9 | E12 reaches `tickHeroes` in the home of C-REGEN (src/core/hunt/pull-cycle.js:456), and no quantity is declared between them (C-REGEN writes hero.regen) |
-| 38 | `GF-27240a11` | feeds | C-HURT / E18 | 9 | C-HURT writes dmg.toHero and E18 reads it. The register holds no edge between them |
-| 39 | `GF-57f2ddf7` | carrier | C-CAST-POWER / C-SPELL-HIT | 9 | The register says C-CAST-POWER feeds C-SPELL-HIT, and C-CAST-POWER writes nothing C-SPELL-HIT reads (C-CAST-POWER writes hero.castPower) |
-| 40 | `GF-631efa95` | feeds | C-MON-DEF / C-HERO-POWER | 9 | C-MON-DEF writes mon.defCut and C-HERO-POWER reads it. The register holds no edge between them |
+| 33 | `GF-3bf19fff` | writers | C-RESIST-HERO / C-STATUS | 10 | C-RESIST-HERO and C-STATUS both write status.wither. The register holds no edge between them |
+| 34 | `GF-b4a6d538` | feeds | C-RESIST-HERO / C-STATUS | 10 | C-RESIST-HERO writes hero.resist and C-STATUS reads it. The register holds no edge between them |
+| 35 | `GF-c1facf18` | feeds | C-WEAKNESS / C-HERO-TOHIT | 10 | C-WEAKNESS writes hero.weakFactor and C-HERO-TOHIT reads it. The register holds no edge between them |
+| 36 | `GF-e5134636` | carrier | E10 / E12 | 10 | The register says E10 feeds E12, and E10 writes nothing E12 reads (E10 writes pull.rows) |
+| 37 | `GF-057157d5` | feeds | E18 / O-MANAWAIT | 9 | E18 writes supplies.used and O-MANAWAIT reads it. The register holds no edge between them |
+| 38 | `GF-095e2551` | carrier | P11 / C-SPELL-HIT | 9 | The register says P11 feeds C-SPELL-HIT, and P11 writes nothing C-SPELL-HIT reads (P11 writes hero.maxHp, hero.maxMana) |
+| 39 | `GF-167b8a1b` | call | C-REGEN / E12 | 9 | E12 reaches `tickHeroes` in the home of C-REGEN (src/core/hunt/pull-cycle.js:456), and no quantity is declared between them (C-REGEN writes hero.regen) |
+| 40 | `GF-27240a11` | feeds | C-HURT / E18 | 9 | C-HURT writes dmg.toHero and E18 reads it. The register holds no edge between them |
 
 228 ghost edges in all. The rest: `node tools/balance-program/graph.mjs --findings`.
 <!-- /graph:ghosts -->

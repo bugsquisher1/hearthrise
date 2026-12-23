@@ -170,12 +170,12 @@ async function pure(base) {
       ranged: { weapon: 'maple_bow' }, crossbow: { weapon: 'maple_crossbow' }, destruction: { weapon: 'maple_wand' }, restoration: { weapon: 'maple_staff' } };
     const WORD = { shield: 'Sword and Shield', sword: 'Sword', dual_axe: 'Hatchets', club: 'Hammer', ranged: 'Bow', crossbow: 'Crossbow', destruction: 'Wand', restoration: 'Staff' };
     const ANY = 'Any ability that casts a shield', shells = { shield: ['shelter'], crossbow: ['take_cover'], destruction: ['arcane_barrier'], restoration: ['protective_ward'] };
-    const mend = { shield: ['stand_fast'], sword: ['reprisal'], dual_axe: ['red_harvest'], club: ['dig_in'], ranged: ['bind_wounds', 'slip_away'], crossbow: ['take_cover'] };
-    const flame = { shield: ['flame_strike'], sword: ['kindled_edge'] };
+    const mend = { shield: ['stand_fast'], sword: ['reprisal', 'measured_guard'], dual_axe: ['red_harvest', 'red_wager'], club: ['dig_in'], ranged: ['bind_wounds', 'slip_away'], crossbow: ['take_cover'] };
+    const flame = { shield: ['flame_strike'], sword: ['kindled_edge', 'rimed_edge'] };
     /* sid: [the base its piece is, { weapon type: the abilities that start its rule }] */
     const STARTS = {
       lurchers_collar: ['cobalt_necklace', { ranged: ['hunters_mark'] }], bannermans_pavise: ['mithril_shield', { shield: ['challenge'] }],
-      bargemans_pole: ['maple_staff', { restoration: ['greater_mend'] }], barrow_knights_blade: ['mithril_sword', { shield: ['power_strike'], sword: ['cross_cut'] }],
+      bargemans_pole: ['maple_staff', { restoration: ['greater_mend'] }], barrow_knights_blade: ['mithril_sword', { shield: ['power_strike'], sword: ['cross_cut', 'half_moon'] }],
       burnmasters_tally: ['cobalt_necklace', { destruction: ['fireball', 'hailfall'] }], charred_sabre: ['mithril_sword', flame], ferry_pennies: ['mithril_earrings', mend],
       fleshers_strop: ['mithril_belt', { ranged: ['precision_shot', 'barbed_arrow'], crossbow: ['siege_bolt'] }], grave_guards_mail: ['mithril_platebody', shells],
       greened_bracers: ['mithril_gauntlets', { restoration: ['green_sickness'] }], hall_fire_wand: ['maple_wand', { destruction: ['fireball', 'hailfall'] }], kobold_idol: ['cobalt_necklace', flame],
@@ -184,8 +184,8 @@ async function pure(base) {
       brewers_apron: ['mithril_platebody', { restoration: ['circle_of_renewal', 'clear_spring'] }], catacomb_shroud: ['mithril_platebody', { destruction: ['hoarfrost', 'ember_bed'] }],
       coal_runners_bow: ['maple_bow', { ranged: ['flame_volley', 'rime_volley'] }], drovers_hat: ['mithril_helm', shells], floodwater_hatchets: ['practice_hatchets', { dual_axe: ['rend'] }],
       ledgehide_breeches: ['mithril_platelegs', { sword: ['parry'] }], ossuary_helm: ['mithril_helm', { shield: ['frost_slam'] }], stable_trolls_maul: ['mithril_warhammer', { club: ['stagger'] }],
-      teamsters_mitts: ['mithril_gauntlets', { shield: ['power_strike'], sword: ['lunge'], club: ['crack_plate'] }], the_wood_book: ['mithril_shield', { destruction: ['frost_lance', 'ember_dart'] }],
-      troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer'] }],
+      teamsters_mitts: ['mithril_gauntlets', { shield: ['power_strike'], sword: ['lunge', 'press_on'], club: ['crack_plate'] }], the_wood_book: ['mithril_shield', { destruction: ['frost_lance', 'ember_dart'] }],
+      troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash', 'butchers_cut'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer'] }],
     };
     const named = Object.values(SG.SIGNATURES).filter((s) => s.move).map((s) => s.id).sort().join();
     if (named !== Object.keys(STARTS).sort().join()) out.push('IS-6 the table and the Signatures that name an ability differ: ' + named);
@@ -208,7 +208,7 @@ async function pure(base) {
         }
       }
     }
-    if (row('barrow_knights_blade', 'mithril_sword', { equipment: HAND.sword, bar: ['lunge'] }) !== ' is-short|Cross Cut (Sword). Missing from the action bar') out.push('IS-6 Lunge passes for the Power Strike of Barrow Knight\'s Blade');
+    if (row('barrow_knights_blade', 'mithril_sword', { equipment: HAND.sword, bar: ['lunge'] }) !== ' is-short|Cross Cut or Half Moon (Sword). Missing from the action bar') out.push('IS-6 Lunge passes for the Power Strike of Barrow Knight\'s Blade');
     /* the six that wait for a kind of rune ability, or save the runes of one */
     const FIRE = '|Any Ice rune spell, then any Fire rune spell';
     for (const [what, got, w] of [

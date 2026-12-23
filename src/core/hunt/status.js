@@ -105,8 +105,21 @@ export function spendOnce(unit, sc, side = 'dealtPm') {
   const list = stacksOf(unit);
   const spent = (s) => rowOf(s).once === true && rowOf(s)[side] !== undefined;
   if (!list.length || !list.some(spent)) return;
-  unit.statuses = list.filter((s) => !spent(s));
-  for (const id of new Set(list.filter(spent).map((s) => s.s))) sc.emit(makeEvent('status_off', sc.atMs, { t: unit.id, status: id }));
+  /* (a guard held for several blows, `each`: this blow spends its oldest stack alone) */
+  const kept = new Set();
+  unit.statuses = list.filter((s) => { if (!spent(s)) return true; if (!rowOf(s).each || kept.has(s.s)) return !!rowOf(s).each; kept.add(s.s); return false; });
+  for (const id of new Set(list.filter(spent).map((s) => s.s))) if (!countOf(unit, id)) sc.emit(makeEvent('status_off', sc.atMs, { t: unit.id, status: id }));
+}
+
+/**
+ * A WOUND THAT DEEPENS (statuses.js `deepens`, Butcher's Cut): a blow of the hero that laid it, on the monster that carries it, lays one more
+ * stack beside those there, ending when they end, up to maxStacks. damage.js landHit calls it after a hero's blow. Draws nothing.
+ */
+export function deepen(unit, src, sc) {
+  const st = stacksOf(unit).find((s) => s.left > 0 && s.src === src && rowOf(s).deepens === true);
+  if (!st || unit.alive !== true || countOf(unit, st.s) >= rowOf(st).maxStacks) return;
+  unit.statuses = [...stacksOf(unit), { ...st }];
+  sc.emit(makeEvent('status_on', sc.atMs, { t: unit.id, status: st.s, stacks: countOf(unit, st.s) }));
 }
 
 /**

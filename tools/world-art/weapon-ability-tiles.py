@@ -292,6 +292,65 @@ def hush(im):
     line(b, 22, 18, 25, 21, '2f7fd0'); line(b, 22, 19, 24, 22, '1f4f94')
     for x in (11, 15, 19): dot(b, x, 18, 'eafcff')
     put(im, outline(b))
+# ── THE SWORD'S LATE FOUR AND THE AXES' LATE THREE (2026-12-23) ──
+STEEL = ('ffffff', 'dbe6ee', '9fb4c2')
+@icon
+def press_on(im):
+    for x, c, d in ((3, '8a5a1a', '6b4414'), (8, 'c88a2a', '8a5a1a'), (13, 'ffc83c', 'c88a2a')):
+        l = layer()
+        for i in range(8): line(l, x + i, 8 + i, x + i + 2, 8 + i, c); line(l, x + i, 24 - i, x + i + 2, 24 - i, d)
+        put(im, outline(l) if x == 13 else l)
+    l = layer(); line(l, 14, 15, 26, 15, STEEL[0]); line(l, 14, 16, 28, 16, STEEL[1]); line(l, 14, 17, 26, 17, STEEL[2])
+    line(l, 13, 12, 13, 20, 'e8c547'); line(l, 12, 12, 12, 20, 'a8762a'); line(l, 8, 15, 11, 15, WOOD[1]); line(l, 8, 16, 11, 16, WOOD[2]); line(l, 8, 17, 11, 17, WOOD[2]); put(im, outline(l))
+@icon
+def rimed_edge(im):
+    put(im, sprite('barrow_knights_blade', 0, 0)); l = layer()
+    for x, y in ((8, 12), (12, 8), (17, 4), (4, 17)): art(l, ["..w..", ".wLl.", ".lLb.", "wLLb.", ".Lbd.", "..d.."], x - 1, y - 2, ICE)
+    put(im, outline(l)); sparks(im, ((23, 20), (25, 15), (21, 25), (26, 24), (18, 22), (24, 27)), 'eafcff'); sparks(im, ((24, 20), (26, 16), (20, 24)), '7fc4f4')
+@icon
+def half_moon(im):
+    l = layer(); crescent(l, 14, 17, 14, 185, 355, ['ffffff', 'eef3f6', 'c4d6e2', '9fb4c2', '6c8296'], 8); put(im, outline(l))
+    g = layer(); crescent(g, 14, 20, 9, 205, 335, ['7f98aa', '5c7488'], 2); put(im, g)
+    l = layer(); line(l, 14, 26, 14, 28, WOOD[1], 3); line(l, 10, 25, 19, 25, 'e8c547'); line(l, 10, 26, 19, 26, 'a8762a'); line(l, 13, 18, 13, 24, STEEL[1]); line(l, 14, 16, 14, 24, STEEL[0]); line(l, 15, 18, 15, 24, STEEL[2]); put(im, outline(l))
+    sparks(im, ((4, 25), (26, 24), (7, 27), (24, 27)), 'c4d6e2')
+@icon
+def measured_guard(im):
+    l = layer()
+    for i in range(18):
+        dot(l, 6 + i, 22 - i, STEEL[0]); dot(l, 7 + i, 22 - i, STEEL[1]); dot(l, 7 + i, 23 - i, STEEL[2])
+    for k in range(-3, 4): dot(l, 8 + k, 21 + k, 'e8c547'); dot(l, 8 + k, 22 + k, 'a8762a')
+    for i in range(3): dot(l, 5 - i, 24 + i, WOOD[1]); dot(l, 6 - i, 25 + i, WOOD[2]); dot(l, 5 - i, 25 + i, WOOD[1])
+    put(im, outline(l))
+    for x, y in ((14, 21), (20, 17), (22, 24)):
+        b = layer(); art(b, ["ggggg", "gYyyd", "gyyyd", ".gyd.", "..d.."], x, y - 1, {'g': 'e8c547', 'Y': 'fff3b0', 'y': 'd8a534', 'd': '8a5a1a'}); put(im, outline(b))
+    sparks(im, ((5, 8), (8, 5), (4, 12), (12, 4)), 'ffd75a')
+@icon
+def butchers_cut(im):
+    w = layer(); crescent(w, 25, 4, 21, 95, 175, ['ff8a7a', 'e8344a', 'b3122a', '7a0a1e'], 6); put(im, outline(w)); d = layer()
+    for x, y, n in ((8, 20, 3), (13, 24, 3), (19, 26, 1)): line(d, x, y, x, y + n, 'e8344a'); line(d, x + 1, y, x + 1, y + n, '9a1026')
+    put(im, d); a = layer()
+    art(a, ["......bb", ".....bkb", "....bkb.", "wwwwwb..", "wggggggd", "wgggggdd", "wggggggd", "wgggggdd", "wwggggd.", "..wwww.."], 17, 4, {'w': 'eef3f6', 'g': 'a8b4be', 'd': '6c7a86', 'k': '5a3a1e', 'b': '8a5a2e'}); put(im, outline(a))
+@icon
+def windrow(im):
+    for x, y in ((3, 13), (9, 12), (15, 11), (21, 10)):
+        l = layer(); art(l, ["..y..", ".yYy.", "yYYyo", ".yYo.", "..o..", "..o..", "..o..", "..o..", "..o..", "..o.."], x, y, {'y': 'e8c547', 'Y': 'fff3b0', 'o': '9a6e24'}); put(im, outline(l))
+    l = layer()
+    for i in range(25):
+        w = max(1, round(4 * math.sin(math.pi * i / 24)))
+        for k in range(w): dot(l, 3 + i, 24 - i // 4 + k - w // 2, ['ffffff', 'dbe6ee', '9fb4c2', '6c8296'][min(k, 3)])
+    put(im, outline(l)); d = layer()
+    for x, y in ((6, 27), (13, 26), (20, 25), (25, 23)): dot(d, x, y - 1, 'ff8a7a'); line(d, x, y, x, y + 1, 'e8344a')
+    put(im, d)
+@icon
+def red_wager(im):
+    c = layer()
+    for y in range(32):
+        for x in range(32):
+            q = math.hypot(x - 15.5, y - 17)
+            if q <= 10.4: dot(c, x, y, 'fff3b0' if q > 9.2 and x + y < 30 else '9a6e24' if q > 9.2 else 'c88a2a' if q > 7.6 else 'e8b83c' if x + y < 33 else 'd09a2e')
+    put(im, outline(c)); l = layer()
+    art(l, ["....r....", "....r....", "...rRr...", "...rRr...", "..rRRrr..", ".rRpRRrr.", ".rRpRRRr.", "rRppRRRrd", "rRpRRRRrd", "rRRRRRrrd", ".rRRRrrd.", "..rrrrd.."], 11, 8, {'r': 'b3122a', 'R': 'e8344a', 'p': 'ffb0b0', 'd': '7a0a1e'}); put(im, outline(l))
+    sparks(im, ((5, 6), (26, 7), (24, 27), (6, 27), (27, 12), (4, 12)), 'ffd75a')
 names = list(S)
 for n in names:
     im = frame(); S[n](im); im.save(f'{OUT}/{n}.png')

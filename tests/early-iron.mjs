@@ -156,7 +156,7 @@ async function deathRule({ fails, open, shot }) {
     await o.page.waitForTimeout(400);
     await shot(o.page, 'early-death');
     const say = await text(o.page, W);
-    for (const [what, re] of [['the killer', /was slain by Rat King/], ['the Level XP lost', /Level XP lost −1,200/], ['the skill XP lost', /Melee XP lost −40/], ['the Blessing', /Blessing Consumed/], ['the XP it saved', /Level XP Saved 300/]])
+    for (const [what, re] of [['the killer', /was slain by Rat King/], ['the Level XP lost', /Level XP Lost −1,200/], ['the skill XP lost', /Melee XP Lost −40/], ['the Blessing', /Blessing Consumed/], ['the XP it saved', /Level XP Saved 300/]])
       if (!re.test(say)) fails.push('EI-3 the card leaves out ' + what + ': ' + say.slice(0, 400));
     if ((await off(o.page, W + '[data-hs-act="death-bless"]')) !== false) fails.push('EI-3 Bless is not offered');
     /* the press takes two lines at most and breaks before its price, never inside the name or the amount (H75: "Bless Cyrus" over "Vale") */

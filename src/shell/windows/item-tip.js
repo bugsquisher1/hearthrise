@@ -177,8 +177,9 @@ export function showTip(doc, anchor, id, o) {
 }
 
 /** The same card for what is no item (the Character screen's facts): `html()` is built only when `key` is not the card shown.
-    `label`: a name alone (an empty slot's), small and right over what it names, not beside the window. */
-export function showHtml(doc, anchor, key, html, label = false) {
+    `label`: a name alone (an empty slot's), small and right over what it names, not beside the window. `right`: right of it where it fits (a mark in
+    the World: the fight stands left of it). */
+export function showHtml(doc, anchor, key, html, label = false, right = false) {
   const touch = touching(doc);
   if (touch && !(pressed && anchor.contains(pressed))) return;
   tipFor = anchor;
@@ -193,7 +194,7 @@ export function showHtml(doc, anchor, key, html, label = false) {
      worn gear and half the bag. Left of the window where it fits, else right of it, else beside the item as before. */
   const win = anchor.closest('.hs-win'), b = win && !touch ? win.getBoundingClientRect() : null;
   let x = b && b.left - w - GAP >= 4 ? b.left - w - GAP : b && b.right + GAP + w <= view.innerWidth - 4 ? b.right + GAP : r.left - w - GAP;
-  if (x < 4) x = touch ? 4 : r.right + GAP;
+  if (x < 4 || (right && r.right + GAP + w <= view.innerWidth - 4)) x = touch ? 4 : r.right + GAP;
   if (x + w > view.innerWidth - 4) x = Math.max(4, view.innerWidth - w - 4);
   let y = Math.max(4, Math.min(view.innerHeight - h - 4, r.top));
   if (label && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }

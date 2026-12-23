@@ -52,11 +52,12 @@ import { withServerLevel } from './_server-level.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
 export const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
-/* A read-only test hook: the World pane's runtime (its stats() and screenOf()) on window.__world. */
+/* A read-only test hook: the World pane's runtime (its stats() and screenOf()) on window.__world, and the session it draws on window.__viewed
+   (its `timeline` takes the events a hunt's own answer carries: iron-top.mjs IT-26). */
 const PANE = 'src/app/world-pane.js';
 const PANE_SRC = await readFile(join(ROOT, PANE), 'utf8');
 if (!PANE_SRC.includes('    runtime.sync();\n')) throw new Error('alpha-windows: the world-pane hook anchor moved');
-const HOOK = { [PANE]: PANE_SRC.replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n') };
+const HOOK = { [PANE]: PANE_SRC.replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n    window.__viewed = character;\n') };
 export const clone = (o) => JSON.parse(JSON.stringify(o));
 export const LEVEL_5_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(5);
 export const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);

@@ -1230,6 +1230,20 @@ async function check(M) {
       'a pack of four must show one name per line it may step, then give way: ' + JSON.stringify(pack.map((l) => l.box.b)));
     const alone = M.platesM.layPlates([{ text: 'Giant Rat', kind: 'ambient', yields: true, x: 500, y: 500 }, { text: 'Giant Rat', kind: 'ambient', yields: true, x: 900, y: 500 }], opts);
     ok('N', alone.length === 2 && alone.every((l) => l.box.b === 500), 'two monsters apart must both show their names where they stand: ' + JSON.stringify(alone.map((l) => l.box)));
+    /* THE BLEED MARK AFTER A NAME, A BOSS'S NAME OFF THE BARS BESIDE HIM (owner 2026-12-23, of "Rat King" and his red x2 over two heroes' health):
+       the mark's room is the plate's own and no other name takes it, the name stays centred over him; he steps up from a hero's bar, never from
+       his own, and a hero's name steps for none. */
+    const king = { text: 'Rat King', kind: 'foe', unit: 103, x: 500, y: 500 }, near = { text: 'Anacid', kind: 'party', unit: 2, x: 560, y: 500 };
+    const lay = (list, more) => M.platesM.layPlates(list, Object.assign({}, opts, more)), step = 13 + M.platesM.PLATE_GAP;
+    const tail = (p) => (p.unit === 103 ? 30 : 0), barAt = (unit, x) => ({ unit, l: x - 27, r: x + 27, t: 490, b: 498 });
+    const [bare] = lay([king]), [marked, beside] = lay([king, near], { tail });
+    ok('N', marked.x === bare.x && marked.box.l === bare.box.l && marked.box.r === 500 + 'Rat King'.length * 13 * 0.55 / 2 + 30 && !touch(marked.box, beside.box),
+      'a name with a mark after it keeps its place and the mark its own room: ' + JSON.stringify({ bare: bare.box, marked: marked.box, beside: beside.box }));
+    const foot = (plate, bars) => lay([plate], { bars })[0].box.b;
+    ok('N', foot(king, [barAt(2, 530)]) === 500 - step && foot(king, [barAt(103, 500)]) === 500 && foot(king, [barAt(2, 700)]) === 500 && foot(near, [barAt(3, 560)]) === 500,
+      'a boss\'s name stands clear of a hero\'s bar, one line up, and moves for nothing else: ' + JSON.stringify([foot(king, [barAt(2, 530)]), foot(king, [barAt(103, 500)]), foot(king, [barAt(2, 700)]), foot(near, [barAt(3, 560)])]));
+    const wall = Array.from({ length: 12 }, (_, i) => ({ unit: 2, l: 0, r: 1000, t: 490 - i * 15, b: 504 - i * 15 }));
+    ok('N', foot(king, wall) === 500, 'a boss among bars at every line keeps his name over his own head: ' + foot(king, wall));
   });
 
   fam('A', () => {
@@ -1634,7 +1648,10 @@ const MUTANTS = [
   ['A3', 'the Hunts window reads the faction looks\' manifest again', 'src/render/creature-sprite.js', [["import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
   ['A1', 'the scene sheets forget the hunt effects', 'src/world/scene-sets.js', [['    for (const id of effectIds()) ids.add(id);\n', '']]],
   ['A1', 'the scene sheets forget the home\'s furniture', 'src/world/scene-sets.js', [['  const layout = ROOM_LAYOUTS[row.id];', '  const layout = null;']]],  ['A2', 'every scene loads every sheet', 'src/world/scene-sets.js', [['  return fetchOrder(sets, groundTiles, book);', '  for (const id of Object.keys(book.sprites)) note(book.frame(id).set);\n  return fetchOrder(sets, groundTiles, book);']]],
-  ['G4', 'the bleed badge floors at 11 px again', 'src/world/render/canvas-backend.js', [['const px = Math.max(Math.round(4.5 * zs), Math.round(12 * dpr));', 'const px = Math.max(Math.round(4.5 * zs), Math.round(11 * dpr));']]],
+  ['N', 'a name takes the room of another\'s Bleed mark', 'src/world/core/plates.js', [["const reach = tail ? Math.max(half, o.measure(p.text, px, p) / 2 + tail) : half;", 'const reach = half;']]],
+  ['N', 'a boss\'s name lies on a hero\'s health again', 'src/world/core/plates.js', [["if (p.kind === 'foe' && o.bars) for", 'if (false) for']]],
+  ['N', 'a boss\'s name steps up from his own bar', 'src/world/core/plates.js', [['q.unit !== p.unit && x - half', 'x - half']]],
+  ['G4', 'the bleed badge floors at 11 px again', 'src/world/render/canvas-backend.js', [['const px = Math.max(Math.round(4.5 * zs), Math.round(12 * dpr)), text = String(k.n)', 'const px = Math.max(Math.round(4.5 * zs), Math.round(11 * dpr)), text = String(k.n)']]],
   ['G3', 'sprites drawn over the roofs', 'src/world/render/canvas-backend.js', [
     ['    for (const d of list.sprites) {\n      if (d.kind === \'unit\' && d.grey) blitUnit(g, d, view);\n      else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }\n    }\n', ''],
     ['    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);', '    for (const d of list.sprites) blit(g, d, view);\n    g.globalAlpha = 1;\n    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);']]],

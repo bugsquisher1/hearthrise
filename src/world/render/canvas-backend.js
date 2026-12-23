@@ -114,7 +114,7 @@ export function createCanvasBackend(o) {
   const reduceMotion = () => motionReduced(win);
   let frames = 0, msAvg = 0, msLast = 0, last = null, lastView = null;
   /* The names drawn last frame that belong to someone, in canvas px: a press on a name picks its owner. */
-  let plateHits = [];
+  let plateHits = [], markHits = [];   // the names and the Bleed marks of the last frame, in canvas px
 
   const sizeTo = (c, w, h) => { if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; };
 
@@ -438,39 +438,48 @@ export function createCanvasBackend(o) {
   const drawDrops = createDropPaint({ doc, tone, dpr: () => dpr, landed: () => repaint() });   // items falling from a body (drop-paint.js)
   const platesOf = (list) => list.plates.slice().sort((a, b) => plateRank(a) - plateRank(b));
 
+  /* THE BLEED MARK (VW-08; owner 2026-12-23: "whatever this is x2? is hard to see. also idk what it means"): a drop of blood and the count of its stacks on one
+     dark plate, after its owner's name on the name's own line (core/plates.js `tail`), or right of the bar of a creature with no name drawn; laid clear
+     of every name and painted after them. The type's own px a dot, so the drop is never blurred. */
+  const BLOOD = Object.freeze(['..#..', '..#..', '.###.', '.o##.', '#o###', '#####', '.###.']);
+  const markOf = (k) => {
+    const px = Math.max(Math.round(4.5 * zs), Math.round(12 * dpr)), text = String(k.n), typed = wt.covers(text, 'bold'), dot = wt.scale('bold', zs);
+    if (!typed) ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
+    const wide = typed ? wt.width(text, 'bold') * dot : Math.ceil(ctx.measureText(text).width), tall = Math.max(typed ? wt.height('bold') * dot : px, BLOOD.length * dot);
+    return { k, text, typed, px, dot, wide, w: wide + (BLOOD[0].length + 5) * dot, h: tall + 2 * dot };
+  };
+  function drawMark({ text, typed, px, dot, wide, w, h }, l, t) {
+    ctx.fillStyle = tone('bleed-ink');
+    ctx.fillRect(l - 1, t - 1, w + 2, h + 2);
+    ctx.fillStyle = tone('bar-back');
+    ctx.fillRect(l, t, w, h);
+    const y0 = t + Math.round((h - BLOOD.length * dot) / 2);
+    BLOOD.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') { ctx.fillStyle = tone(c === 'o' ? 'float-hurt' : 'bleed'); ctx.fillRect(l + (2 + i) * dot, y0 + j * dot, dot, dot); } }));
+    const x = l + w - dot - wide / 2, y = t + h / 2;
+    if (typed) { wt.draw(ctx, text, x, y, { face: 'bold', fill: tone('bleed-ink'), z: zs, base: 'middle' }); return; }
+    ctx.fillStyle = tone('bleed-ink');
+    ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y);
+    ctx.textBaseline = 'bottom';
+  }
+
   /* Screen-resolution marks: the target square, HP bars, damage floats, then
      nameplates on top. Sizes scale with the zoom so they track the art. */
   function overlay(list, view, plan) {
     const at = (x, y) => [Math.round((x - view.ox) * z + plan.dx), Math.round((y - view.oy) * z + plan.dy)];
     drawDrops(ctx, list.drops || [], at);
+    const barBoxes = [];
     for (const b of list.bars || []) {
       const [x, y] = at(b.x - b.w / 2, b.y);
       const w = b.w * zs, h = Math.max(3, Math.round(1.5 * zs));
       const mh = b.mana == null ? 0 : Math.max(2, Math.round(0.75 * zs));
+      barBoxes.push({ l: x - 1, r: x + w + 1, t: y - 1, b: y + h + 1 + (mh ? mh + 1 : 0), unit: b.unit });
       ctx.fillStyle = tone('bar-back');
       ctx.fillRect(x - 1, y - 1, w + 2, h + 2 + (mh ? mh + 1 : 0));
       ctx.fillStyle = tone(b.kind === 'hero' ? 'bar-hero' : b.kind === 'foe' ? 'bar-foe' : 'bar-' + b.kind);
       ctx.fillRect(x, y, b.pct > 0 ? Math.max(1, Math.round(w * b.pct)) : 0, h); // living = at least 1 px (timeline.js T13)
       if (mh) { ctx.fillStyle = tone('bar-mana'); ctx.fillRect(x, y + h + 1, Math.round(w * b.mana), mh); }
-    }
-    /* VW-08: a bleed badge with its stack count, right of the bar: in the bold type, ringless on its own fill (the ring's clear
-       column and row are its margin, one more type px each side). */
-    for (const k of list.badges || []) {
-      const [x, y] = at(k.x, k.y);
-      const px = Math.max(Math.round(4.5 * zs), Math.round(12 * dpr));
-      const text = '×' + k.n, typed = wt.covers(text, 'bold'), bz = wt.scale('bold', zs);
-      ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
-      const w = typed ? (wt.width(text, 'bold') + 2) * bz : Math.ceil(ctx.measureText(text).width) + Math.round(px * 0.6);
-      const h = typed ? wt.height('bold') * bz : px + 2;
-      ctx.fillStyle = tone('bar-back');
-      ctx.fillRect(x - 1, y - h - 1, w + 2, h + 2);
-      ctx.fillStyle = tone('bleed');
-      ctx.fillRect(x, y - h, w, h);
-      if (typed) { wt.draw(ctx, text, x + w / 2, y - h / 2, { face: 'bold', fill: tone('bleed-ink'), z: zs, base: 'middle' }); continue; }
-      ctx.fillStyle = tone('bleed-ink');
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, x + w / 2, y - h / 2);
     }
     const font = (k) => Math.max(Math.round(k * zs), Math.round(12 * dpr));
     ctx.textAlign = 'center';
@@ -488,7 +497,7 @@ export function createCanvasBackend(o) {
     /* A plate is in the World's type when the type has every letter of its lines (`typed`); one the type lacks a letter of keeps
        the web face, at the web face's size. Every typed line is one height: yours is told by its color, not its size. */
     const plateFont = (px) => '700 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
-    const tp = wt.scale('plate', zs);
+    const tp = wt.scale('plate', zs), marks = (list.badges || []).map(markOf), markOn = (p) => (p.unit == null ? null : marks.find((m) => m.k.unit === p.unit)) || null, gap = 2 * tp;
     const laid = layPlates(platesOf(list).map((p, n) => { const [x, y] = at(p.x, p.y - 3); return Object.assign({}, p, { x, y, n, typed: wt.covers(p.text, 'plate') && (!p.title || wt.covers(p.title, 'plate')) }); }), {
       measure: (s, px, p) => {
         if (p.typed) return wt.width(s, 'plate') * tp;
@@ -498,7 +507,7 @@ export function createCanvasBackend(o) {
         if (w === undefined) { if (plateWidths.size >= 512) plateWidths.clear(); ctx.font = f; w = ctx.measureText(s).width; plateWidths.set(k, w); }
         return w;
       },
-      px: (kind, p) => (p.typed ? wt.height('plate') * tp : font(kind === 'self' ? 5 : 4.5)), width: W, edge: 16 * zs });
+      px: (kind, p) => (p.typed ? wt.height('plate') * tp : font(kind === 'self' ? 5 : 4.5)), width: W, edge: 16 * zs, bars: barBoxes, tail: (p) => { const m = markOn(p); return m ? gap + m.w + 1 : 0; } });
     for (const { plate: p, x, px, lines, box } of laid) {
       ctx.globalAlpha = p.alpha == null ? 1 : p.alpha;
       if (p.ref) plateHits.push(Object.assign({ id: p.id, ref: p.ref, n: p.n }, box));   // n: its place in platesOf (a plate that gave way is not laid)
@@ -512,6 +521,13 @@ export function createCanvasBackend(o) {
       for (const l of lines) ctx.fillText(l.text, x, l.y);
     }
     ctx.globalAlpha = 1;
+    /* the marks: on the name's line where the name is laid, else right of the bar, raised clear of every name and of each other */
+    markHits = [];
+    const put = (m, l, t) => { drawMark(m, l, t); markHits.push({ unit: m.k.unit, n: m.k.n, l: l - 1, r: l + m.w + 1, t: t - 1, b: t + m.h + 1 }); };
+    for (const { plate: p, x, px, lines, box } of laid) { const m = markOn(p); if (m) { m.laid = true; put(m, Math.round(box.r - m.w - 1), Math.round(lines[0].y - px / 2 - m.h / 2)); } }
+    const loose = marks.filter((m) => !m.laid).map((m) => { const [x, y] = at(m.k.x, m.k.y); return { m, l: x, r: x + m.w + 2, t: y - m.h - 2, b: y }; });
+    const rises = stackFloats(loose, laid.map(({ box }) => box).concat(markHits));
+    loose.forEach((q, i) => put(q.m, q.l + 1, q.t + 1 - rises[i]));
     /* FLOATS, after the names: a float over a unit (compose.js `unit`, `base`) is lifted clear of that unit's laid name plate */
     const nameTop = new Map();
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
@@ -541,7 +557,7 @@ export function createCanvasBackend(o) {
       const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));
       return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
     });
-    const rise = stackFloats(floats.map((d) => d.box), laid.map(({ box }) => ({ l: box.l, r: box.r, t: box.t - 2, b: box.b })));
+    const rise = stackFloats(floats.map((d) => d.box), laid.map(({ box }) => box).concat(markHits).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })));
     floats.forEach(({ f, face, x, k, px, box }, i) => {
       const y = box.b - rise[i];
       ctx.globalAlpha = f.alpha;
@@ -941,6 +957,13 @@ export function createCanvasBackend(o) {
       const hits = named.concat(hitsUnder(last, X, Y));
       return { tile: [Math.floor(X / T), Math.floor(Y / T)], hits };
     },
+    /** The Bleed mark under a client point in the last frame: { unit, n, left, top, width, height } in client px, or null. */
+    markAt(clientX, clientY) {
+      const r = last && canvas && canvas.getBoundingClientRect();
+      if (!r || !r.width) return null;
+      const sx = r.width / W, sy = r.height / H, x = (clientX - r.left) / sx, y = (clientY - r.top) / sy, q = markHits.find((m) => x >= m.l && x <= m.r && y >= m.t && y <= m.b);
+      return q ? { unit: q.unit, n: q.n, left: r.left + q.l * sx, top: r.top + q.t * sy, width: (q.r - q.l) * sx, height: (q.b - q.t) * sy } : null;
+    },
     /** The client point over the middle of tile (x, y) in the last frame, or null. */
     screenOf(tx, ty) {
       const r = canvas && lastView && canvas.getBoundingClientRect();
@@ -956,6 +979,7 @@ export function createCanvasBackend(o) {
           const r = canvas.getBoundingClientRect(), sx = r.width / W, sy = r.height / H;
           return { name: q.ref.player ? q.ref.player.name : null, l: r.left + q.l * sx, r: r.left + q.r * sx, t: r.top + q.t * sy, b: r.top + q.b * sy };
         }) : [],
+        marks: canvas ? markHits.map((q) => { const r = canvas.getBoundingClientRect(), sx = r.width / W, sy = r.height / H; return { unit: q.unit, n: q.n, l: r.left + q.l * sx, r: r.left + q.r * sx, t: r.top + q.t * sy, b: r.top + q.b * sy }; }) : [],
         sprites: last ? last.sprites.length : 0,
         stubbed: last ? last.sprites.concat(last.raised).filter((d) => d.kind !== 'void' && !(d.set && images[d.set])).map((d) => d.id) : [],
         roofs: last ? last.roofs : [],
@@ -967,7 +991,7 @@ export function createCanvasBackend(o) {
       if (doc.fonts && doc.fonts.removeEventListener) doc.fonts.removeEventListener('loadingdone', repaint);
       if (canvas) { canvas.remove(); canvas.width = 0; canvas.height = 0; }
       host = canvas = ctx = ro = onResize = map = last = lastView = null;
-      plateHits = [];
+      plateHits = []; markHits = [];
       if (aheadId) unlater(aheadId);
       aheadId = 0; ring = [];
       ground.clear();

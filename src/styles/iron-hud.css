@@ -431,6 +431,13 @@
 /* a boss's frame (iron-boss.js): the target's own, wide enough for "Boss · Level 110" beside the longest name, before his first blow too; his two lines
    stand on the bar as the HUD prototype draws them, and what he does stands under it */
 :root[data-ui="iron"] .hi-target.is-boss:not([hidden]) { width: 320px; }
+/* its Bleed hangs under the frame, so nothing in it moves as the stacks come and go (iron-bleed.js); the same drop as the World's mark */
+:root[data-ui="iron"] .hi-target { position: relative; }
+:root[data-ui="iron"] .hi-bleed { position: absolute; left: 54px; top: calc(100% + 2px); display: flex; align-items: center; gap: 5px; margin: 0; padding: 2px 8px 2px 6px; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-bronze-dd); font: 700 var(--t-micro)/1.3 var(--f-ui); color: var(--k-value); white-space: nowrap; cursor: help; }
+:root[data-ui="iron"] .hi-bleed[hidden] { display: none; }
+:root[data-ui="iron"] .hi-bleed > i { flex: none; width: 10px; height: 14px; background: url('../../assets/ui/iron/hud/bleed.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .hi-bleed-does { margin: 0 0 4px; }
+:root[data-ui="iron"] .hi-bleed-at { position: absolute; pointer-events: none; }
 :root[data-ui="iron"] .hs-boss.hi-target { margin-top: -4px; background: none; color: var(--k-count); }   /* its widget hangs a gap under the plate (hud-widgets.js `below`): up to where the target stood */
 :root[data-ui="iron"] .hs-boss .hs-boss-name { font-size: var(--t-micro); color: var(--k-title); }
 :root[data-ui="iron"] .hs-boss > div { min-width: 0; }

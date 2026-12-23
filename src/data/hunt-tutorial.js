@@ -46,7 +46,7 @@
 // FACTS (src/session/tutorial-sections.js tutorialFactsOf; a field the server has not sent is null or absent):
 //   levelXp, charLevel, skillLevel, benchLevel (the company's best trade Level), skillXp { skill: xp }, tradeXp { trade: xp } (the company's
 //   trade XP, the server's trade_jobs.trades: Cooking, Farming and the rest are trades since the bench cut), huntId (the open hunt), visited (Set of hunts the
-//   server has seen this hero in), unitKinds, inParty, partied (a party personal best on any ground), self (slot),
+//   server has seen this hero in), unitKinds, inParty, follows (another hero leads its party), partied (a party personal best on any ground), self (slot),
 //   name, slots (the bar the server SHOWS: [{ type, id, store, conditions, enabled, usable, count } | null]),
 //   stored (the bar it STORED: [{ type, id, conditions } | null]), discipline, role, stance, store (the server's
 //   store rows), carried { item: n } (the hunt bag in a hunt, else the bag), bag { item: n }, stacks, bagCap,
@@ -792,6 +792,8 @@ const outsideParty = (f) => {
   if (!hs || !seated) return null;
   /* a full party has no seat to bring anyone to (blind friends 2026-12-22: two players and their recruits, "Press Bring all" over a page with no such press) */
   if (seated.length >= PARTY.maxSize) return [];
+  /* ...nor has a hero who follows the press: the leader's Hunts brings (town review T160) */
+  if (f.follows) return [];
   const promised = (h) => Number.isInteger(h.joins) && (h.joins === f.self || seated.includes((hs.find((x) => x.slot === h.joins) || {}).name));
   return hs.filter((h) => h.slot !== f.self && h.open === true && typeof h.hunting === 'boolean' && !!h.name && h.withFriend !== true && !seated.includes(h.name) && !promised(h));
 };

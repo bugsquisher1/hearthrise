@@ -256,6 +256,8 @@ export function tutorialFactsOf(cs, sh) {
     /* THE RECRUIT PRESS (1053-recruits.sql, Tyler RD-Q6 a): the server's offer ({ ready, count, level }), or null when there is none */
     recruits: recruitFact(cs),
     inParty: !!party && party.seats.length >= 2,
+    /* a party another hero leads: only its leader's Hunts brings anyone in (town review T160) */
+    follows: !!party && !party.isLeader,
     /* the names on this hero's party seats, the server's ([] in no party): who of the account is still outside it */
     partyNames: party ? party.seats.map((s) => s.name).filter(Boolean) : [],
     /* who sits in this party and the role each plays, the server's seats (the first Sewer hunt's "Your party" names them) */

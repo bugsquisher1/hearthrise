@@ -448,6 +448,7 @@ export function residueStore(character) {
  * @param {readonly object[]} o.widgets    the rows (src/data/hud-widgets.js)
  * @param {() => string} o.sizeClass       'desktop' | 'phone'
  * @param {() => boolean} [o.iron]         true with ?ui=iron on: a row's `iron` place is its default
+ * @param {() => boolean} [o.slim]         true with ?ui=iron on a screen too narrow for the menu beside the bar: an unmoved row's `slim` is its dy
  * @param {{read():object|null, write(v:object):void}} o.store
  * @param {(id: string) => boolean} [o.inHunt]  true while hunt widget `id` belongs on screen (a hunt is running;
  *                                         src/shell/shell.js huntUp keeps the hunt bar until its summary is closed)
@@ -559,6 +560,8 @@ export function createHud(o) {
       if (!layout.has(id)) return null;
       const L = Object.assign({}, layout.get(id));
       if (typeof L.folded === 'string') L.folded = FOLD_RULES[L.folded](facts);
+      const up = o.slim && o.slim() && rows.get(id).slim;
+      if (up && !isMoved(id)) L.dy = up;
       return L;
     },
     rows: () => Array.from(rows.values()),

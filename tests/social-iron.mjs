@@ -215,8 +215,14 @@ async function friendRules(open, fails) {
     if (!told || tab !== 'requests') fails.push('SO-3 ' + (told ? 'the notice of a friend request opened ' + tab : 'CONTROL: no notice of a friend request'));
   }
   await r.done();
-  const o = await up(open, fails, 'SO-3', 'friends', S.alone, { rpc: { hr_social_state: S.friends(true), hr_social_poll: S.friends(true), hr_friend_heroes: { ok: false, error: 'not_found' } } });
+  const old = S.friends(true); old.friends[0].doing = S.TRAINS;
+  const o = await up(open, fails, 'SO-3', 'friends', S.alone, { rpc: { hr_social_state: old, hr_social_poll: old, hr_friend_heroes: { ok: false, error: 'not_found' } } });
   if (o.ok) {
+    /* a friend at the Training Yard trains; it doesn't hunt there (town review T161) */
+    await o.click('[data-hs-act="fr-pick"][data-id="' + S.ROOK + '"]');
+    const line = await o.words('[data-hs-act="fr-pick"][data-id="' + S.ROOK + '"]'), facts = await o.words('.so-facts');
+    if (!/Training Melee/.test(line) || /Hunting/.test(line)) fails.push('SO-3 a friend who trains reads ' + JSON.stringify(line));
+    if (!/Activity ?Training Melee/i.test(facts) || !/Location ?Training Yard/i.test(facts)) fails.push('SO-3 the facts of a friend who trains read ' + JSON.stringify(facts));
     const all = await o.words('.so');
     if (/EMBR|Emberwatch|No Clan|Good tank/.test(all) || await o.has('.so-star') || await o.has('.so-memo textarea')) fails.push('SO-3 a server that sends no marks shows ' + JSON.stringify(all));
   }
@@ -226,6 +232,8 @@ async function friendRules(open, fails) {
 async function clanRules(open, fails) {
   const r = await up(open, fails, 'SO-4', 'clan', S.alone), pick = '[data-hs-act="cl-pick"][data-id="' + S.id(20) + '"]';
   if (r.ok) {
+    const wren = await r.words('[data-hs-act="cl-pick"][data-id="' + S.id(24) + '"]');
+    if (!/Training Melee/.test(wren) || /Hunting/.test(wren)) fails.push('SO-4 a member who trains reads ' + JSON.stringify(wren));
     await r.click(pick);
     await r.asks(() => r.act('cl-rank'), /Demote Ysolde to Member\?/, /^hr_clan_rank/, (b) => JSON.stringify(b).includes(S.id(20)) && JSON.stringify(b).includes('member'));
     if (!(await r.has('[data-hs-act="cl-hand"]'))) await r.click(pick);
@@ -512,6 +520,9 @@ const MUTANTS = [
   ['SO-2 a press goes through unasked', 'src/shell/windows/social-iron/parts.js', 'sc.yes = { key, verb, run }; armAsk(sc, key, words); }', 'run(); }'],
   ['SO-3 the notice of a request opens the friends', 'src/shell/widgets/alerts.js', "if (a.kind === 'friend' && ctx.wm && uiIron(ctx.doc))", 'if (false)'],
   ['SO-3 a note saves over the star', 'src/shell/windows/friends-iron.js', 'mark(ctx.account, id, { note })', 'mark(ctx.account, id, { note, favorite: false })'],
+  ['SO-3 a friend who trains hunts in the Training Yard', 'src/shell/windows/friends-iron.js', "return byWords(d, (trainingPhrase(d.hunt) || {}).doing || ", 'return byWords(d, '],
+  ['SO-3 the facts of a friend who trains say Hunting', 'src/shell/windows/friends-iron.js', "hunting ? byWords(d, (trainingPhrase(d.hunt) || {}).doing || ", 'hunting ? byWords(d, '],
+  ['SO-4 a member who trains hunts in the Training Yard', 'src/shell/windows/clan-iron.js', "return (trainingPhrase(d.hunt) || {}).doing || ", 'return '],
   ['SO-4 a full clan can be joined', 'src/shell/windows/clan-iron.js', "if (isFull(c)) return no + IK.btn(t('clan.full'), { off: true });", ''],
   ['SO-5 the wrong board is read', 'src/shell/windows/honor-iron.js', "pick(el.getAttribute('data-board'));", "pick('skill:magic');"],
   ['SO-6 the new windows are drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc),', 'on: () => true,'],

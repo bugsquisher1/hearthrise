@@ -214,7 +214,7 @@ export const TRAITS = Object.freeze({
   slaked_lime: T({ n: 47, name: 'Slaked Lime', slot: 'gloves', raises: 'offense', move: 'spell', key: 'weakness', source: 'lime_kilns', seat: 'mage',
     when: W('target_weak', 'eq', true), tip: '+{pct}% spell damage vs targets weak to it' }),
   kiln_watch: T({ n: 48, name: 'Kiln Watch', slot: 'helmet', raises: 'heal', key: 'mass_heal', source: 'lime_kilns', seat: 'healer',
-    when: W('party_hp_pct', 'lt', 87), tip: '+{pct}% healing while the party\'s total health is below 87%' }),
+    when: W('party_hp_pct', 'lt', 85), tip: '+{pct}% healing while the party\'s total health is below 85%' }),
   bog_footing: T({ n: 49, name: 'Bog Footing', slot: 'pants', raises: 'defense', key: 'low_hp', source: 'sallow_moss', seat: 'tank',
     when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health' }),
   drowned_oath: T({ n: 50, name: 'Drowned Oath', slot: 'belt', raises: 'offense', key: 'rally', source: 'sallow_moss', seat: 'melee_dps',

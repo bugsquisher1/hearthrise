@@ -104,7 +104,7 @@ export const STATUS_KEYS = Object.freeze({
   frozen_ground: Object.freeze({ combine: 'strongest' }),
 });
 
-/* The most every short effect together takes off a blow at a hero, permille (Stand Fast 25%, Guarded's key 30%, Braced half): PROVISIONAL */
+/* The most every short effect together takes off a blow at a hero, permille (Stand Fast 15%, Guarded's key 30%, Braced half): PROVISIONAL */
 export const HERO_CUT_CAP_PM = 500;
 
 const TIERS = Object.freeze([1000, 1100, 1200, 1300, 1400]);

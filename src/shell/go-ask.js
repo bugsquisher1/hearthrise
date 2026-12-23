@@ -26,6 +26,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { huntRows, rangeWords, seatsUnder, underWords } from './hunt-list.js';
 import { emptyWords, tiredWords } from './hunt-go.js';
+import { trainsNow } from './training-words.js';
 export { dryWords } from './hunt-go.js';
 import { dangerOf, riskOn } from '../session/danger-sections.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
@@ -68,7 +69,7 @@ export function enterAskOf(o) {
   const { r, party } = o;
   if (!r || (party && !party.isLeader && !o.rejoining)) return null;
   const lead = party && !o.rejoining ? party : null;
-  const ask = withDry(withBags(floorAskOf(o, lead), o.full, r.hunt), o.dry, r.hunt);
+  const ask = withDry(withYard(withBags(floorAskOf(o, lead), o.full, r.hunt), o.yard, r.hunt), o.dry, r.hunt);
   /* ...AND WHO IT WOULD LEAVE IN TOWN (QA pass 15 B: "Nobody went in. Corwenna is away." and Brannoc sat a day with Enter lit): the server's
      Start takes the seats that are here (1127-party-start-leaves-away.sql), so the leader is asked first and the button reads Go without them */
   const away = awaySeatsOf(lead);
@@ -122,11 +123,25 @@ function withBags(ask, full, hunt) {
   return ask ? Object.assign({}, ask, { key: ask.key + ':' + key, words: words + ' ' + ask.words }) : { key: hunt + ':' + key, words: words + ' ' + t('hunts.enter_anyway_hint'), tell: false };
 }
 
-/* `o.dry` (hunt-go.js dryWords): a hunt that would end at once, a hero out of Stamina or its supplies out and no gold to spend, is said before anything else. */
-function withDry(ask, dry, hunt) {
-  if (!dry) return ask;
-  return ask ? Object.assign({}, ask, { key: ask.key + ':dry', words: dry + ' ' + ask.words }) : { key: hunt + ':dry', words: dry + ' ' + t('hunts.enter_anyway_hint'), tell: false };
+/* The ask `ask` (or none) with `words` said first, `tag` its place in the key. */
+function saidFirst(ask, words, tag, hunt) {
+  if (!words) return ask;
+  return ask ? Object.assign({}, ask, { key: ask.key + ':' + tag, words: words + ' ' + ask.words }) : { key: hunt + ':' + tag, words: words + ' ' + t('hunts.enter_anyway_hint'), tell: false };
 }
+/* `o.dry` (hunt-go.js dryWords): a hunt that would end at once, a hero out of Stamina or its supplies out and no gold to spend, is said before anything else. */
+const withDry = (ask, dry, hunt) => saidFirst(ask, dry, 'dry', hunt);
+/* `o.yard` (yardWords): a party's Start takes a seat out of its training, whose hours are paid up front (played 2026-12-23). */
+const withYard = (ask, yard, hunt) => saidFirst(ask, yard, 'yard:' + yard, hunt);
+
+/** WHAT A START ENDS AT THE TRAINING YARD: of `heroes` (goingOwn's), each one that trains, "Nim: Stops training.", or ''. Pure over the sections. */
+export function yardWords(heroes) {
+  return heroes.filter(trainsNow).map((h) => t('summary.crew_one', { name: nameOf(h) || t('away.your_hero'), words: t('away.carry_job_training') })).join(' ');
+}
+
+/** ...AND A PARTY'S HUNT AGAIN LEAVES IT THERE (hr_carry_on sends whoever is free), so its ask says who trains first (played 2026-12-23: three went back
+    to Wickstead without their healer, unsaid). `ask`: carryAskOf's, over the same `plan`. Pure over the plan. */
+export const withTrainees = (ask, plan) => withYard(ask, plan.heroes.filter((h) => h.state === 'busy' && h.why === 'training')
+  .map((h) => t('away.carry_training', { name: h.name || t('away.your_hero') })).join(' '), 'go');
 
 /** THE SEATS A LEADER'S START WOULD LEAVE IN TOWN: another seat the server says is away (its page closed past the server's minute) and not
     hunting. The leader's own heroes are never away. [] with no party to lead. Pure. */
@@ -151,10 +166,10 @@ const levelIn = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; }
     under, the risk, what a death takes). No hero is named as staying in town: Bring is the ground page's.
     `how.heroes`: this account's heroes the press sends (goingOwn), for their bags; this hero alone when absent.
     `how.risk`: the open hunt's, else this hero's own.
-    @param {{ party?: object|null, rejoining?: boolean, heroes?: any[], risk?: string|null, dry?: string }} [how]  `dry`: hunt-go.js dryWords of the heroes it sends */
+    @param {{ party?: object|null, rejoining?: boolean, heroes?: any[], risk?: string|null, dry?: string, yard?: string }} [how]  `dry`, `yard`: hunt-go.js dryWords and yardWords of the heroes it sends */
 export function goAskOf(cs, hunt, how = {}) {
   const r = rowOf(hunt), level = levelIn(cs), risk = how.risk || riskOn(cs, hunt);
-  const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining, full: fullBagsOf(how.heroes || [cs]), dry: how.dry }) : null;
+  const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining, full: fullBagsOf(how.heroes || [cs]), dry: how.dry, yard: how.yard }) : null;
   if (!ask || ask.tell) return ask;
   const blessed = blessingsOf(cs), lv = levelOf(cs);
   /* a hero in range has no range line (rangeWords null): the ask is then only who it leaves in town (QA pass 16: Hunt again threw 4 times a second) */

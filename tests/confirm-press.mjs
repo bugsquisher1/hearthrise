@@ -900,8 +900,8 @@ async function checks(overrides, shots, opts = {}) {
 
 const MUTANTS = [
   ['CP-GO Hunt again goes unasked', 'src/shell/windows/hunt-summary.js', "else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(", "else if (how === 'enter') runIntent("],
-  ['CP-DRY Enter goes unasked with no Stamina', 'src/shell/windows/hunts.js', 'rejoining, full: fullBagsOf(sends), dry: dryWords(sends, hunt) });', 'rejoining, full: fullBagsOf(sends) });'],
-  ['CP-DRY Hunt again goes unasked with no Stamina', 'src/shell/windows/hunt-summary.js', 'heroes, dry: dryWords(heroes, hunt) });', 'heroes });'],
+  ['CP-DRY Enter goes unasked with no Stamina', 'src/shell/windows/hunts.js', 'dry: dryWords(sends, hunt), yard: yardWords(sends) });', 'yard: yardWords(sends) });'],
+  ['CP-DRY Hunt again goes unasked with no Stamina', 'src/shell/windows/hunt-summary.js', 'heroes, dry: dryWords(heroes, hunt), yard: yardWords(heroes) });', 'heroes, yard: yardWords(heroes) });'],
   ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", '  return null;'],
   ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', 'if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) {', 'if (false) {'],
   ['CP-GO the plan and Enter share one ask', 'src/shell/go-ask.js', "return ask ? { key: ask.key + ':plan',", 'return ask ? { key: ask.key,'],

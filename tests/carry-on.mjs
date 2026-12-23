@@ -713,9 +713,9 @@ async function wordsArm() {
     const store = [{ id: 'salted_shrimp', kind: 'heal', heals: 30, price: 3 }];
     const hero = (gold, floor, item, stamina = 3600000) => ({ slot: 0, status: 'open', async load() {}, async resync() {}, read: (k) => ({ state: { gold, gold_v: 1 }, inventory: { [FOOD]: 9 }, stamina: { ms: stamina, max_ms: 43200000, hunting: false },
       hunt_settings: { preset: 0, role: 'tank', discipline: 'melee', gold_floor: floor, store, slots: [{ id: 'eat', action: { type: 'consume', id: item }, ...(item === FOOD ? { count: 9 } : {}) }] } })[k] });
-    const ask = async (h) => {
+    const ask = async (h, beside = []) => {
       const sent = [], sc = { pending: false, msg: '' };
-      const acct = { characters: () => [h], character: (n) => (n === 0 ? h : null), server: { rpc: async (name) => { sent.push(name); return { ok: true, body: { ok: true, go: 1, gold: 0, heroes: [{ slot: 0, state: 'go', name: 'Wren', hunt: THICKET }] } }; } } };
+      const acct = { characters: () => [h], character: (n) => (n === 0 ? h : null), server: { rpc: async (name) => { sent.push(name); return { ok: true, body: { ok: true, go: 1, gold: 0, heroes: [{ slot: 0, state: 'go', name: 'Wren', hunt: THICKET }, ...beside] } }; } } };
       const press = () => S.againAll({ account: acct, character: h, peers: () => [h] }, h, sc, () => {}, [0]), went = () => sent.filter((n) => n === 'hr_carry_on').length;
       await press();
       const first = [sc.msg, went()];
@@ -727,6 +727,9 @@ async function wordsArm() {
     if (/Press again/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a hero that can eat is asked first: ' + JSON.stringify([own, rich]));
     const tired = await ask(hero(301, 300, FOOD, 59999)), both = await ask(hero(250, 300, 'salted_shrimp', 0)), minute = await ask(hero(301, 300, FOOD, 60000));
     if (!/^\S.* ran out of stamina\. Press again to go\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt again with no Stamina left: ' + JSON.stringify(tired));
+    /* ...and a companion it would leave at the Training Yard is said first; one that hunts elsewhere is not in training */
+    const yard = await ask(hero(301, 300, FOOD), [{ slot: 1, state: 'busy', name: 'Nim', why: 'training', hunt: 'training_yard_magic' }, { slot: 2, state: 'busy', name: 'Oren', hunt: THICKET }]);
+    if (yard[0] !== 'Nim is training. Press again to go.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt again without a companion in training: ' + JSON.stringify(yard));
     if (!/ ran out of stamina\. Gold: 250 gp\. /.test(both[0]) || /Press again/.test(minute[0]) || minute[1] !== 1) bad.push('CO-DRY Stamina beside food, or a minute of it: ' + JSON.stringify([both, minute]));
   }
   if (I.scopeOf([1, 1]) !== undefined || I.scopeOf([6]) !== undefined || JSON.stringify(I.scopeOf([3, 0])) !== '[0,3]' || I.scopeOf(null) !== null) bad.push('CO-WORDS the scope rule lets a bad slot list through');
@@ -2159,6 +2162,7 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\\.$/, '') }) });", "        : t('away.carry_training', { name }) });"] },
+  { name: 'Hunt again leaves a companion in training unsaid (2026-12-23)', arm: 'words', want: /^CO-YARD/, src: ['src/shell/carry-on.js', 'withTrainees(carryAskOf(ctx.account, plan), plan)', 'carryAskOf(ctx.account, plan)'] },
   { name: 'Hunt again sends a hero with no Stamina unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with no Stamina left/, src: ['src/shell/hunt-go.js', 'st.shownMs < 60000', 'st.shownMs < 0'] },
   { name: 'Hunt again sends a hero with no food and no gold unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with nothing to eat/, src: ['src/shell/go-ask.js',
     'own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)', "''"] },

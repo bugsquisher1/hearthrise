@@ -304,6 +304,13 @@ async function jobWordRules(base) {
   want('the press over three jobs', JSON.stringify([await TI.stopTradeJobs(acct, three), ends.splice(0)]), JSON.stringify([{ ok: true }, [1, 2, 3].map((s) => 'hr_trade_job_end:' + s + ':true')]));
   refuse[1] = 'no_job'; refuse[2] = 'rate_limited';
   want('the press with one job settled and one refused', JSON.stringify([(await TI.stopTradeJobs(acct, three)).error, ends.length]), JSON.stringify(['rate_limited', 2]));
+  /* the Burning Tower's and the Catacombs' door takes every seat or none: a seat at the Training Yard is named, never "Party member still hunting" (played 2026-12-23) */
+  const yardMate = at(null, { name: 'Tibb', party: party('22222222-2222-4222-8222-222222222222'), hunt: { session_id: 's1', hunt_id: 'training_yard_magic', ended: false } });
+  want('a climb with an own hero in training', JW.partyYardBlock(lead, [lead, yardMate, third]), 'Tibb is training.');
+  want('a climb with nobody in training', JW.partyYardBlock(lead, [lead, third]) + JW.partyYardBlock(at(null), [yardMate]), '');
+  const TW = await imp('src/shell/windows/tower.js'), CT = await imp('src/shell/windows/tower-catacombs.js');
+  want('the Tower\'s door over an own hero in training', TW.enterBlock(lead, { hunt: 'burning_tower', checkpoints: [1] }, 1, [lead, yardMate]), 'Tibb is training.');
+  want('the Catacombs\' door over an own hero in training', CT.descentBlock(lead, { gate: null }, null, 1, [lead, yardMate]), 'Tibb is training.');
   want('a party start beside another party\'s worker', JW.partyJobBlock(lead, [lead, other]), '');
   /* QA pass 8: a member held by the LEADER's job is told it is the leader's, and the way out */
   const seat1 = (o) => Object.assign(party('22222222-2222-4222-8222-222222222222'), o);
@@ -1256,6 +1263,8 @@ const MUTANTS = [
   /* AW-J2 (jobWordRules), judged the same way */
   ['jobs: a hero at work reads idle', 'src/session/party-sections.js', "? openJobOf(cs) : null;", '? null : null;'],
   ['jobs: a hunt is not blocked for a hero at work', 'src/shell/job-words.js', "  return job ? t('work.block_job', { name: job.name }) : '';", "  return '';"],
+  ['jobs: the Tower\'s door forgets the hero in training', 'src/shell/windows/tower.js', " || partyYardBlock(cs, peers);", ';'],
+  ['jobs: the Catacombs\' door forgets the hero in training', 'src/shell/windows/tower-catacombs.js', " || partyYardBlock(cs, peers);", ';'],
   ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'return [cs, ...beside].filter(', 'return [cs].filter('],
   ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', '(partyMembershipOf(p) || {}).id === mine.id)', '(partyMembershipOf(p) || {}).id)'],
   ['jobs: a member under the leader\'s job is not told it is the leader\'s', 'src/shell/job-words.js', "t(!mine.isLeader && partyMembershipOf(held[0]).isLeader ? 'work.block_leader' : 'work.block_member',", "t('work.block_member',"],

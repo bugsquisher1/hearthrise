@@ -39,7 +39,7 @@ import { moreHtml } from '../more.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
 import { busyWords } from '../training-words.js';
-import { partyJobBlock, leaderJobHolds } from '../job-words.js';
+import { partyJobBlock, partyYardBlock, leaderJobHolds } from '../job-words.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
@@ -86,7 +86,7 @@ export function enterBlock(cs, tw, landing, peers) {
   const h = huntOf(cs);
   if (h && !h.ended) return h.huntId === tw.hunt ? t('tower.off_climbing') : busyWords(cs, t('tower.off_hunting'));
   /* a hero at a job goes nowhere (1073): its own, or an own hero's in its party */
-  const job = partyJobBlock(cs, peers);
+  const job = partyJobBlock(cs, peers) || partyYardBlock(cs, peers);
   if (job) return job;
   /* a party climbs together on its leader's press (hr_tower_start: every seat or none, from its lowest seat's checkpoints) */
   const party = partyMembershipOf(cs);

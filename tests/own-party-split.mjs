@@ -239,7 +239,7 @@ const MUTANTS = [
   ['OS-ALL', OP, 'shut.filter((s) => !sitting.has(s))', 'shut', 'a seated hero not open here keeps the press up'],
   ['OS-ALL', OP, 'const stay = !!p && p.at.anyHunting;', 'const stay = false;', 'the party that is out is brought home for the rest'],
   ['OS-ALL', OP, "riskChange(c) === 'bold' ?", 'false ?', 'a hero goes to Bold unasked'],
-  ['OS-ALL', OP, '[yardWords(c), ', "['', ", 'a hero\'s paid training ends unasked'],
+  ['OS-ALL', OP, '[yardWords(c ? c.heroes : []), ', "['', ", 'a hero\'s paid training ends unasked'],
   ['OS-PAGE', OP, 'PRESSED.has(account) ? null : splitOf(account)', 'splitOf(account)', 'the page offers the press twice'],
 ];
 

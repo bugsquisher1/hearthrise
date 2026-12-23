@@ -36,7 +36,7 @@ import { runRulesOf } from '../data/tower.js';
 import { PARTY } from '../data/party.js';
 import { alertsResidueOf, alertShown } from './alert-prefs.js';
 import { runIntent } from './intent-words.js';
-import { partyWentWords } from './go-ask.js';
+import { partyWentWords, yardWords } from './go-ask.js';
 import { walkIn } from './fallen.js';
 
 const heroName = (cs) => nameOf(cs) || t('shell.character', { slot: cs.slot + 1 });
@@ -118,10 +118,9 @@ function riskWords(c) {
   const risk = riskChange(c);
   return risk ? t(risk === 'bold' ? 'party.split_bold' : 'party.split_risk', { name: heroName(c.lead), risk: t('hunts.stance_' + risk) }) : '';
 }
-/* Who of them trains: the press ends it, its hours paid up front (played 2026-12-23: Invite all did so without a word). */
-const yardWords = (c) => (c ? c.heroes : []).filter((cs) => trainingOf(groundOf(cs))).map((cs) => t('summary.crew_one', { name: heroName(cs), words: t('away.carry_job_training') })).join(' ');
+/* Who of them trains is said first: the press ends it, its hours paid up front (played 2026-12-23: Invite all did so without a word). */
 export function inviteAsk(c) {
-  const said = [yardWords(c), riskChange(c) === 'bold' ? riskWords(c) : ''].filter(Boolean).join(' ');
+  const said = [yardWords(c ? c.heroes : []), riskChange(c) === 'bold' ? riskWords(c) : ''].filter(Boolean).join(' ');
   return said && said + ' ' + t('party.invite_all_again');
 }
 

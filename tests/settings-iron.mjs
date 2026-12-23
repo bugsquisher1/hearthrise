@@ -15,6 +15,10 @@
 //   ST-4  a preset writes its whole set, a switch thrown by hand makes it Custom, Apply to All Heroes says what it did
 //   ST-5  Restore Defaults asks first, puts back that page alone, and Undo puts back what was there; a search finds a setting and works it
 //   ST-6  text size, danger mark color and flashing effects are on the page at once, and gone with their default
+//   ST-8  the page obeys: Reduced Motion answers the stylesheets and the code, whatever the device says; a kind of sound at 0 is silent and sound
+//         behind another window stops; Chat's times, size and hidden words; a purchase over the line asks first and one under it does not
+//   ST-9  this device's own: the frame rate limit slows the World, FPS and ping show and go, full screen turns on and off
+//   ST-10 in the background: what ended, died, was found or filled is told once each, as the alert picks say, and only with the browser's leave
 //   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
@@ -26,6 +30,10 @@ import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SETTINGS } from '../src/data/settings.js';
 import { KEEP, PAGES, PRESETS, ROWS, SCOPES, restorable } from '../src/data/settings-iron.js';
 import { readHunt } from '../src/hunt-view/scene-read.js';
+import { cleaned } from '../src/render/clean-words.js';
+import { mayPlay } from '../src/render/sound.js';
+import { newsBetween } from '../src/shell/desk-news.js';
+import { charXpForLevel } from '../src/core/xp.js';
 
 const W = '[data-hs-win="settings"] ';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -56,6 +64,20 @@ function pure() {
   const all = readHunt(cs('all')), me = readHunt(cs('me')), at = (r) => [r.shown('dealt', false, 7, 1), r.shown('taken', false, 1, 7), r.shown('heal', false, 1, 2), r.shown('dealt', false, 7, 2), r.shown('taken', false, 2, 7)].map(Number).join('');
   if (at(all) !== '11111') fails.push('ST-2 with every hero\'s text on, the numbers shown are ' + at(all));
   if (at(me) !== '11100') fails.push('ST-2 with Only My Hero the numbers shown are ' + at(me) + ', want the viewed hero\'s three alone');
+  /* the filter: the words and their disguises, never a word that only holds one */
+  const hid = cleaned('FUCK this sh1t, kurwa, porra!'), left = 'class assassin Scunthorpe shiitake pedal cockatrice 10000 gp';
+  if (/fuck|sh1t|kurwa|porra/i.test(hid) || !/this/.test(hid) || cleaned(left) !== left) fails.push('ST-8 the filter reads ' + hid + ' / ' + cleaned(left));
+  /* a kind of sound at 0, and another window in use */
+  const page = (hidden, focus) => ({ document: { hidden, hasFocus: () => focus } }), sound = (win, lv) => ({ win, level: () => Object.assign({ on: true, volume: 60 }, lv), last: new Map(), voices: 0 });
+  const shares = { fight: 0, loot: 100, ui: 100 }, plays = (win, id, lv) => mayPlay(sound(win, lv), id, 1000);
+  if (plays(page(false, true), 'hit', { shares }) || !plays(page(false, true), 'rare', { shares }) || !plays(page(false, true), 'click', { shares })) fails.push('ST-8 Combat Sounds at 0 is not silent, or silences the others');
+  if (plays(page(false, false), 'hit', { back: false }) || !plays(page(false, false), 'hit', { back: true }) || plays(page(true, false), 'hit', {}) || !plays(page(false, false), 'hit', {})) fails.push('ST-8 Play Sound in Background does not say when a window behind another sounds');
+  /* what happened between two reads of a hero */
+  const base = { slot: 0, name: 'Mira', now: 1000, hunt: { id: 'h', ended: false, died: false, trains: false }, job: null, full: false, found: [] };
+  const news = (was, now) => newsBetween(Object.assign({}, base, was), Object.assign({}, base, now)).map((n) => n.pick).join();
+  for (const [want, was, now] of [['end', {}, { hunt: { id: 'h', ended: true } }], ['die', {}, { hunt: { id: 'h', ended: true, died: true } }], ['done', { hunt: { id: 'h', trains: true } }, { hunt: { id: 'h', trains: true, ended: true } }], ['end', {}, { hunt: null }],
+    ['done', { job: { id: 'j', name: 'x', endsAt: 900 } }, {}], ['', { job: { id: 'j', name: 'x', endsAt: 5000 } }, {}], ['stam', {}, { full: true }], ['rare', {}, { found: [{ id: 'p' }] }], ['', {}, {}], ['', { found: null }, { found: [{ id: 'p' }] }]])
+    if (news(was, now) !== want) fails.push('ST-10 ' + JSON.stringify([was, now]) + ' is told as "' + news(was, now) + '", want "' + want + '"');
   return fails;
 }
 
@@ -143,6 +165,110 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    if (runs('ST-8', 'ST-9')) {
+      const rich = (e) => { town(e); e.state.level_xp = charXpForLevel(31); e.gold = e.state.gold = 900000; e.hero_slots = [0]; e.inventory = {}; e.shop = { offers: [{ offer: 'gear.copper_ring', item: 'copper_ring', kind: 'gear', price: 180 }, { offer: 'gear.iron_warhammer', item: 'iron_warhammer', kind: 'gear', price: 120000 }], bids: {} }; };
+      const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: rich });
+      if (!up || !(await openSettings(page))) fails.push('ST-8 Settings did not open');
+      else {
+        const pick = async (id, v) => { await page.selectOption(W + '[data-sid="' + id + '"]', v); await page.waitForTimeout(150); }, tog = async (id) => { await page.click(W + '[data-sid="' + id + '"]'); await page.waitForTimeout(150); };
+        /* every reduced-motion rule of the page's sheets: does it hold now? */
+        const calm = () => page.evaluate(() => { const out = []; const walk = (rs) => { for (const r of rs) { if (r.media && /inert|0px|prefers-reduced-motion: reduce/.test(r.media.mediaText) && r.cssText.includes('animation')) out.push(matchMedia(r.media.mediaText).matches); if (r.cssRules) walk(r.cssRules); } }; for (const x of document.styleSheets) try { walk(x.cssRules); } catch (e) { /* not ours */ } return { n: out.length, on: out.filter(Boolean).length }; });
+        await cat(page, 'access');
+        const was = await calm();
+        await pick('motion.reduced', 'on');
+        const on = await calm();
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await pick('motion.reduced', 'off');
+        const off = await calm();
+        await pick('motion.reduced', 'auto');
+        const auto = await calm();
+        await page.emulateMedia({ reducedMotion: null });
+        if (!was.n || was.on || !on.on || off.on || auto.on !== on.on || await root(page, 'data-motion') !== null) fails.push('ST-8 Reduced Motion: rules that hold: untouched ' + JSON.stringify(was) + ', On ' + JSON.stringify(on) + ', Off on a device that asks ' + JSON.stringify(off) + ', the device\'s ' + JSON.stringify(auto));
+
+        await cat(page, 'social');
+        await tog('chat.times'); await pick('chat.size', 'large');
+        await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+        const chat = () => page.evaluate(() => { const b = document.querySelector('.hk-chat'); return b && { untimed: b.classList.contains('is-untimed'), big: b.classList.contains('is-big-text') }; });
+        const box = await chat();
+        if (box && (!box.untimed || !box.big)) fails.push('ST-8 Chat reads ' + JSON.stringify(box));
+        await settled(page);
+        if (!own(s, 'chatSize') || own(s, 'chatSize').v !== 'large' || !own(s, 'chatTimes') || own(s, 'chatTimes').on !== false) fails.push('ST-8 the server was given ' + JSON.stringify([own(s, 'chatSize'), own(s, 'chatTimes')]));
+
+        /* ST-9: this device's */
+        await cat(page, 'display');
+        const rate = async () => { const a = await page.evaluate(() => window.__world.stats().frames); await page.waitForTimeout(2000); return (await page.evaluate(() => window.__world.stats().frames) - a) / 2; };
+        const full = await rate();
+        await pick('screen.fps', '30');
+        const half = await rate();
+        if (half > 32 || half < 5 || (full > 45 && half > full * 0.7)) fails.push('ST-9 the World draws ' + full + ' frames a second, and ' + half + ' at a limit of 30');
+        await pick('screen.fps', '60');
+        await tog('screen.stats');
+        const shown = await wait(page, () => { const e = document.querySelector('.si-stats'); return !!e && /FPS \d+/.test(e.textContent) && /Ping/.test(e.textContent); }, null, 6000);
+        await tog('screen.stats');
+        await page.waitForTimeout(200);
+        if (!shown || await page.$('.si-stats')) fails.push('ST-9 FPS and ping: shown ' + shown + ', still there when off ' + !!(await page.$('.si-stats')));
+        if (await page.$(W + '[data-sid="screen.full"]')) {
+          await tog('screen.full'); await page.waitForTimeout(500);
+          const isFull = await page.evaluate(() => !!document.fullscreenElement);
+          await tog('screen.full'); await page.waitForTimeout(500);
+          if (!isFull || await page.evaluate(() => !!document.fullscreenElement)) fails.push('ST-9 Full Screen does not turn on and off: ' + isFull);
+        } else fails.push('ST-9 no Full Screen where the browser has one');
+
+        /* a purchase over the line asks, and one under it does not */
+        const S = '[data-hs-win="shop"] ', bought = () => s.calls.filter((c) => c.body && c.body.verb === 'shop_buy').length;
+        if (!(await openWin(page, 'v', 'shop')) || !(await wait(page, (q) => !!document.querySelector(q + '.sp-ware'), S, 8000))) fails.push('ST-8 the Shop did not open');
+        else {
+          await page.click(S + '[data-item="iron_warhammer"]'); await page.waitForTimeout(250);
+          await page.click(S + '.sp-foot [data-hs-act="buy"]'); await page.waitForTimeout(300);
+          const q = await page.$eval(S + '.sp-foot', (e) => e.textContent), held = bought();
+          if (held || !/120,000 gp\?/.test(q)) fails.push('ST-8 a purchase of 120,000 gp sent ' + held + ' and asked ' + q);
+          else {
+            await page.click(S + '[data-hs-act="confirm-no"]'); await page.waitForTimeout(200);
+            const no = bought();
+            await page.click(S + '.sp-foot [data-hs-act="buy"]'); await page.waitForTimeout(200);
+            await page.click(S + '[data-hs-act="confirm-yes"]'); await page.waitForTimeout(700);
+            if (no || bought() !== 1) fails.push('ST-8 Cancel sent ' + no + ' and the yes sent ' + bought());
+          }
+          await page.click(S + '[data-item="copper_ring"]'); await page.waitForTimeout(300);
+          const before = bought();
+          await page.click(S + '.sp-foot [data-hs-act="buy"]'); await page.waitForTimeout(700);
+          if (bought() !== before + 1) fails.push('ST-8 a purchase under the line did not go at once');
+        }
+      }
+      if (errors.length) fails.push('ST-8 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
+    if (runs('ST-10')) for (const leave of ['granted', 'denied']) {
+      /* a browser that answers `leave`, and a page the player has turned away from */
+      const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], mutateEnv: null, before: async (pg) => { await iron(pg); await pg.addInitScript((said) => {
+        window.__notes = []; window.__front = true;
+        window.Notification = function (title, o) { window.__notes.push(o.body); this.close = () => {}; };
+        window.Notification.permission = 'default';
+        window.Notification.requestPermission = () => { window.Notification.permission = said; return Promise.resolve(said); };
+        document.hasFocus = () => window.__front;
+      }, leave); } });
+      if (!up || !(await openSettings(page))) { fails.push('ST-10 Settings did not open'); await ctx.close(); continue; }
+      await cat(page, 'alerts');
+      await page.click(W + '[data-sid="alert.desk"]');
+      await page.waitForTimeout(400);
+      const stands = await page.$eval(W + '[data-sid="alert.desk"]', (e) => e.getAttribute('aria-checked')), said = await page.$eval(W + '[data-desk]', (e) => e.textContent);
+      if (stands !== String(leave === 'granted') || !!said !== (leave === 'denied')) fails.push('ST-10 a browser that says ' + leave + ' leaves the switch ' + stands + ', saying "' + said + '"');
+      if (leave === 'granted') {
+        await page.waitForTimeout(1500);
+        await page.evaluate(() => { window.__front = false; });
+        s.env.hunt.ended = true; s.env.hunt.session = Object.assign({}, s.env.hunt.session, { end_reason: 'left' });
+        const { pushEnvelope } = await import('./_alpha-windows.mjs');
+        await pushEnvelope(page, s);
+        const told = await wait(page, () => window.__notes.length > 0, null, 12000);
+        await page.waitForTimeout(6000);
+        const notes = await page.evaluate(() => window.__notes);
+        if (!told || notes.length !== 1 || !/hunt ended/.test(notes[0])) fails.push('ST-10 a hunt that ended in the background is told as ' + JSON.stringify(notes));
+      }
+      if (errors.length) fails.push('ST-10 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
     if (runs('ST-7')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: town });
       if (!up || !(await openWin(page, 'Escape', 'settings'))) fails.push('ST-7 CONTROL: the live Settings did not open');
@@ -159,6 +285,10 @@ const MUTANTS = [
   ['ST-4 a preset leaves whose text as it was', 'src/shell/windows/settings-iron/combat.js', "ctx.character.setResidue('textFrom', p.from);", ''],
   ['ST-5 Restore Defaults never asks', 'src/shell/windows/settings-iron/restore.js', "if (action === 'restore') { v.ask = true; return true; }", "if (action === 'restore') action = 'restore-yes';"],
   ['ST-6 the danger mark color is written nowhere', 'src/shell/play-prefs.js', "['data-marks', MARK_COLOR]", "['data-marks-off', MARK_COLOR]"],
+  ['ST-8 Reduced Motion leaves the stylesheets alone', 'src/render/motion.js', '  answerAll(doc);\n', ''],
+  ['ST-8 a big purchase goes at once', 'src/shell/spend-ask.js', 'return total >= GOLD', 'return total < 0 && total >= GOLD'],
+  ['ST-9 the frame rate limit is not kept', 'src/world/world-boot.js', 'if (last && t - last < frameGap(', 'if (last && t - last < 0 * frameGap('],
+  ['ST-10 nothing is told in the background', 'src/shell/desk-news.js', 'const note = new win.Notification(', 'const note = {}; if (0) new win.Notification('],
   ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'uiIron(ctx.doc)', 'true'],
 ];
 

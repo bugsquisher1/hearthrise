@@ -8,5 +8,5 @@ export { ironFeedHtml, patchIronFeed, actIronFeed } from './iron-feed.js';
 export { ironAnalyzerHtml, patchIronAnalyzer, actIronAnalyzer } from './iron-analyzer.js';
 export { depthHtml, glowDepth, openDepthGuide } from './depth-glow.js';
 export { dockHtml } from '../iron-dock.js';
-export { ironChatHtml, ironChatTabs, ironChatTab, ironChatLines, ironLine, patchIronTab, sayWords, tradeBusy, patchIronChat, actIronChat } from '../windows/chat-iron.js';
+export { ironChatHtml, ironChatTabs, ironChatTab, ironChatLines, ironLine, turnClean, patchIronTab, sayWords, tradeBusy, patchIronChat, actIronChat } from '../windows/chat-iron.js';
 export { tasksIconHtml, toggleTasks, ironTasksHtml, patchIronTasks, actIronTasks } from './iron-tasks.js';

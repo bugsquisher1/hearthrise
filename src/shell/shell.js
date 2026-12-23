@@ -69,6 +69,7 @@ import { leftDockOf, clearPart, softPart, plateUnder } from './iron-place.js';
 import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { chooseByHand, openWaiting } from '../session/rare-open.js';
 import { applyPlayPrefs, clearPlayPrefs } from './play-prefs.js';
+import { motionReduced } from '../render/motion.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
@@ -104,8 +105,7 @@ export function mountShell(root, o) {
   const opts = o || {};
   const host = opts.host || window;
   const doc = host.document, phoneMq = host.matchMedia(MOBILE_QUERY);
-  const motionMq = host.matchMedia('(prefers-reduced-motion: reduce)');
-  const reducedMotion = () => motionMq.matches;
+  const reducedMotion = () => motionReduced(host);   // the device's, or the player's own (Settings, Reduced Motion)
 
   const shell = doc.createElement('div');
   shell.className = 'hs-shell';

@@ -17,7 +17,7 @@ import { PANEL_ALPHA, CHAT_ALPHA } from '../data/panel-alpha.js';
 import { TOWN_ZOOM } from '../data/world/view-zoom.js';
 import { FX_ALPHA_ROW } from '../data/fx-alpha.js';
 import { SOUND_VOLUME } from '../data/sound-switches.js';
-import { FLASH, MARK_COLOR, TEXT_FROM, TEXT_SIZE } from '../data/play-switches.js';
+import { ALERT_PICKS, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, TEXT_FROM, TEXT_SIZE } from '../data/play-switches.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -376,6 +376,15 @@ const SANITIZERS = Object.freeze({
   textSize: wordPick(TEXT_SIZE),    // display preference: the combat text's size, one for every hero (src/shell/play-prefs.js); gates and spends nothing
   markColor: wordPick(MARK_COLOR),  // display preference: the danger marks' color, one for every hero (src/shell/play-prefs.js); gates and spends nothing
   flashFx: sanitizeSwitch,          // display preference: bright flashes, or a fade in their place, one for every hero (src/shell/play-prefs.js); gates and spends nothing
+  motion: wordPick(MOTION),         // display preference: less motion, over the device's own setting, one for every hero (src/render/motion.js); gates and spends nothing
+  sfxFight: valuePick(SFX_FIGHT),   // display preference: the fight sounds' share of the volume, one for every hero (src/shell/sound-watch.js); gates and spends nothing
+  sfxLoot: valuePick(SFX_LOOT),     // display preference: the loot sounds' share of the volume, the same way
+  sfxUi: valuePick(SFX_UI),         // display preference: the interface sounds' share of the volume, the same way
+  sfxBack: sanitizeSwitch,          // display preference: whether sound plays while another window is in use, one for every hero; gates and spends nothing
+  chatSize: wordPick(CHAT_SIZE),    // display preference: the size of Chat's lines, one for every hero (src/shell/windows/chat-iron.js); gates and spends nothing
+  chatClean: sanitizeSwitch,        // display preference: whether Chat hides offensive words, one for every hero (the same file); gates and spends nothing
+  buyAsk: wordPick(CONFIRM_OVER),   // display preference: the gold a purchase asks first from, one for every hero (src/shell/spend-ask.js); it adds a question and spends nothing
+  ...Object.fromEntries(ALERT_PICKS.map((p) => [p.field, sanitizeSwitch])),   // display preferences: which alerts tell the player, one for every hero (src/shell/alert-prefs.js); gate and spend nothing
   sfxVol: valuePick(SOUND_VOLUME),  // display preference: the sound volume, a percent, one for every hero (src/render/sound.js); gates and spends nothing
 });
 

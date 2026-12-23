@@ -11,6 +11,7 @@
 //     weigh({ key, icon, qty, total, price, typical, left, right, mid, midHead })   puts goods and gold on the pans; null empties them
 //     kick(n)                        a push on the beam: a trade the server just answered
 // ════════════════════════════════════════════════════════════════════════
+import { motionReduced } from '../../../render/motion.js';
 import { inks, rng } from './iron-art.js';
 import { text, prop, style } from '../../../render/paint.js';
 
@@ -66,7 +67,7 @@ export function makeScales(host, plate) {
   /* a: beam tilt in art px at the pan (left up is +), v its speed, t where it wants to rest; s/sv each pan's swing on its cords; drop: goods
      falling into the pan; coins: on the pan now, coinT: filling to. One step is 1/60 s. */
   const S = { a: 0, v: 0, t: 0, s: [0, 0], sv: [0, 0], drop: 0, dv: 0, coins: 0, coin0: 0, coinT: 0, fall: 0, raf: 0, last: 0, w: 0, h: 0, hy: 0, arm: 0, cord: 0, key: '', icon: null, px: false, qty: 0, total: 0, level: true, said: '' };
-  const still = () => !!(view.matchMedia && view.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const still = () => motionReduced(view);
   /** @type {{ weights?: HTMLImageElement, inkwell?: HTMLImageElement }} */
   const art = {};
   const stamp = new URL(import.meta.url).search;

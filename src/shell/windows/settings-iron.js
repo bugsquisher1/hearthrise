@@ -27,6 +27,7 @@ import { guideHtml } from './settings-iron/guide.js';
 import { actAccount, patchAccount, signHtml, wipeHtml, dataHtml } from './settings-iron/account.js';
 import { footHtml, actRestore } from './settings-iron/restore.js';
 import { findHtml } from './settings-iron/find.js';
+import { actDesk, deskHtml, patchDesk } from './settings-iron/desk.js';
 import { previewHtml, mountPreview } from './settings-iron/preview.js';
 
 const VIEW = new WeakMap();   // the window's root -> this opening's state
@@ -64,7 +65,7 @@ function relatedHtml(ctx, v) {
 const PARTS = Object.freeze({
   plan: planHtml, presets: combatHtml,
   related: () => '<div data-part="related"></div>', keys: () => '<div data-part="keys"></div>', guide: () => '<div data-part="guide" class="si-guide"></div>',
-  sign: signHtml, data: dataHtml,
+  sign: signHtml, data: dataHtml, desk: deskHtml,
 });
 const DRAWN = Object.freeze({ related: relatedHtml, keys: keysHtml, guide: guideHtml });
 
@@ -79,7 +80,12 @@ const pressOf = (r) => (r.type === 'action' ? IK.btn(t('setwin.' + r.k + '_go'),
 /** Draw the window into its root. `want`: the live category a press elsewhere asked for. */
 export function patchIron(root, ctx, want) {
   const v = viewOf(root), name = nameOf(ctx.character) || '';
-  if (!root.firstElementChild) build(root, name);
+  if (!root.firstElementChild) {
+    build(root, name);
+    /* full screen can end without this window (Esc, F11): its switch follows */
+    const doc = ctx.doc, turned = () => { if (root.isConnected) ctx.refresh('settings'); else doc.removeEventListener('fullscreenchange', turned); };
+    doc.addEventListener('fullscreenchange', turned);
+  }
   if (want) go(v, PAGE_OF[want] || want);
   if (v.hero !== ctx.character) { settle(v); v.hero = ctx.character; for (const e of root.querySelectorAll('.si-legend .is-hero')) markup(e, '<i></i>' + esc(scopeWords('hero', name)[0])); }
   const page = root.querySelector('.si-page'), find = root.querySelector('[data-hs-act="search"]');
@@ -100,6 +106,7 @@ export function patchIron(root, ctx, want) {
   for (const part of page.querySelectorAll('[data-part]')) { const id = part.getAttribute('data-part'); if (DRAWN[id]) markup(part, DRAWN[id](ctx, v)); }
   if (page.querySelector('.si-plan')) patchPlan(page, ctx);
   if (page.querySelector('.si-presets')) patchCombat(page, ctx, v);
+  patchDesk(page, ctx);
   if (!v.q && v.cat === 'account') patchAccount(page, ctx, v);
   markup(root.querySelector('.si-foot'), v.q ? '' : footHtml(ctx, v, name));
 }
@@ -122,6 +129,7 @@ export function actIron(ctx, root, action, ev, el, repaint) {
     const r = ROWS[el.getAttribute('data-sid')];
     if (!r) return false;
     v.undo = null; v.copied = '';
+    if (actDesk(ctx, r, el.getAttribute('aria-checked') !== 'true', repaint)) return true;
     write(ctx, r, el.getAttribute('aria-checked') !== 'true');
     return true;
   }

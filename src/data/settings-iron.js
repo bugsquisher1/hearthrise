@@ -7,7 +7,7 @@
 // (tests/settings-iron.mjs ST-1), so nothing is lost by the new window.
 //
 //   PAGES     [{ id, sections: [{ id, scope, rows: [setting id], part? }] }], in the order the list shows them. `part` is a piece the window
-//             draws in place of plain rows (settings-iron/*.js): plan, presets, floats, keys, guide, sign, data
+//             draws in place of plain rows (settings-iron/*.js): plan, presets, floats, keys, guide, sign, data, desk
 //   SCOPES    whose a setting is: hero (the viewed hero's), all (every hero's), account, device
 //   ROWS      a setting by id: the registry's row with `k`, the key of its words (src/data/text/setwin.js: k the label, k_h the help)
 //   FLOATS, PRESETS    the combat text table and its presets
@@ -17,7 +17,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { SETTINGS } from './settings.js';
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
-import { FLASH, MARK_COLOR, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
+import { CHAT_TIMES } from './panel-alpha.js';
+import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
 
 export const SCOPES = Object.freeze(['hero', 'all', 'account', 'device']);
 
@@ -38,11 +39,24 @@ const own = (id, k, type, more) => Object.freeze(Object.assign({ id, k, type, sc
 const pick = (id, k, sw) => own(id, k, 'choice', { default: sw.initial, options: sw.values.map((value) => Object.freeze({ value, k: k + '_' + value })), bind: Object.freeze({ store: 'switch', field: sw.field, sw }) });
 const flip = (id, k, sw) => own(id, k, 'toggle', { default: sw.defaultOn, bind: Object.freeze({ store: 'switch', field: sw.field, sw }) });
 
+const slide = (id, k, sw) => own(id, k, 'slider', { default: sw.initial, options: Object.freeze({ min: sw.min, max: sw.max, step: sw.step, unit: '%' }), bind: Object.freeze({ store: 'switch', field: sw.field, sw }) });
+/* this device's own (src/render/device-prefs.js); shown only where the browser can do it */
+const here = (id, k, type, more) => own(id, k, type, Object.assign({ scope: 'device', bind: Object.freeze({ store: 'device', id: k }) }, more));
+
 const NEW_ROWS = [
   own('text.from', 'who', 'choice', { default: TEXT_FROM.initial, options: TEXT_FROM.values.map((value) => Object.freeze({ value, k: 'who_' + value })), bind: Object.freeze({ store: 'residue', field: TEXT_FROM.field }) }),
   pick('text.size', 'size', TEXT_SIZE),
   flip('fx.flash', 'flash', FLASH),
   pick('fx.markColor', 'mark', MARK_COLOR),
+  pick('motion.reduced', 'motion', MOTION),
+  slide('sound.fight', 'vfight', SFX_FIGHT), slide('sound.loot', 'vloot', SFX_LOOT), slide('sound.ui', 'vui', SFX_UI), flip('sound.back', 'bg', SOUND_BACK),
+  flip('chat.times', 'stamp', CHAT_TIMES), pick('chat.size', 'csize', CHAT_SIZE), flip('chat.filter', 'filter', CHAT_FILTER),
+  pick('buy.confirm', 'conf', CONFIRM_OVER),
+  ...ALERT_PICKS.map((p) => flip('alert.' + p.id, 'a' + p.id, p)),
+  here('screen.full', 'full', 'toggle', { default: false, bind: Object.freeze({ store: 'screen' }), visibleWhen: (ctx) => ctx.doc.fullscreenEnabled === true }),
+  here('screen.fps', 'fps', 'choice', { default: '60', options: ['30', '60', 'none'].map((value) => Object.freeze({ value, k: 'fps_' + value })) }),
+  here('screen.stats', 'stats', 'toggle', { default: false }),
+  here('alert.desk', 'desk', 'toggle', { default: false, visibleWhen: (ctx) => !!ctx.doc.defaultView.Notification }),
 ];
 
 export const ROWS = Object.freeze(Object.fromEntries([...Object.keys(WORDS).map(live), ...SETTINGS.filter((r) => r.bind.store === 'float'), ...NEW_ROWS].map((r) => [r.id, r])));
@@ -73,12 +87,14 @@ export const PAGES = Object.freeze([
     sec('general', 'all', ['ui.language', 'ui.tips', 'ui.idleMotion', 'ui.monsterNames', 'ui.showEveryWindow', 'ui.stackWindows', 'ui.useLines']),
     sec('windows', 'hero', ['ui.windowOpacity']),
     sec('hud', 'hero', Object.keys(PLAN), 'plan')),
+  page('display', sec('screen', 'device', ['screen.full', 'screen.fps', 'screen.stats'])),
   page('combat',
     sec('presets', 'hero', ['text.from', ...FLOATS.flatMap((f) => FLOAT_TARGETS.map((t) => 'float.' + f + '.' + t))], 'presets')),
   page('effects', sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
-  page('sound', sec('sound', 'all', ['sound.on', 'sound.volume'])),
-  page('access', sec('motion', 'all', ['text.size', 'fx.flash', 'fx.markColor']), sec('related', null, [], 'related')),
-  page('social', sec('privacy', 'account', ['social.blocked'])),
+  page('sound', sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.fight', 'sound.loot', 'sound.ui', 'sound.back'])),
+  page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id)), sec('confirm', 'all', ['buy.confirm'])),
+  page('access', sec('motion', 'all', ['motion.reduced', 'text.size', 'fx.flash', 'fx.markColor']), sec('related', null, [], 'related')),
+  page('social', sec('chat', 'all', ['chat.times', 'chat.size', 'chat.filter']), sec('privacy', 'account', ['social.blocked'])),
   page('controls', sec('keys', 'all', [], 'keys')),
   page('account',
     sec('sign_in', 'account', [], 'sign'),

@@ -148,7 +148,7 @@
 @container si (max-height: 520px) {
   :root[data-ui="iron"] .si-legend { display: none; }
   :root[data-ui="iron"] .si .si-cats > button { padding: 1px 10px; font-size: var(--t-small); }
-  :root[data-ui="iron"] .si-preview { height: 118px; }
+  :root[data-ui="iron"] .si-preview { height: 124px; }
   :root[data-ui="iron"] .si-preview.is-effects { height: 138px; }
-  :root[data-ui="iron"] .si-preview > :is(canvas, div) { transform: translateY(-52px); }
+  :root[data-ui="iron"] .si-preview > :is(canvas, div) { transform: translateY(-38px); }
 }

@@ -90,7 +90,7 @@ export function mountPreview(box, ctx) {
     const step = () => {
       if (!c.isConnected) { win.clearInterval(timer); return; }
       if (doc.hidden || !ctx.character) return;
-      const val = (id) => read(ctx, ROWS[id]), now = win.performance.now() - start, T = now % ROUND, still = !val('ui.idleMotion'), soft = !val('fx.flash');
+      const val = (id) => read(ctx, ROWS[id]), now = win.performance.now() - start, T = now % ROUND, still = !val('ui.idleMotion') || win.document.documentElement.getAttribute('data-motion') === 'on', soft = !val('fx.flash');
       const idle = (set, id) => (still ? 0 : Math.floor((now * 5) / 1000)), at = (a, n) => T >= a && T < a + n;
       g.globalAlpha = 1; g.drawImage(back, 0, 0);
       const texts = [];

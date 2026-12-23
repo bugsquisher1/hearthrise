@@ -18,7 +18,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { SOUND_ON, INTENT_SOUNDS, REFUSE_QUIET, ASK_LATE_MS } from '../data/sounds.js';
 import { SOUND_VOLUME, SOUND_CUE } from '../data/sound-switches.js';
+import { SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK } from '../data/play-switches.js';
 import { switchOn, switchValue } from '../session/player-switch.js';
+import { uiIron } from '../render/ui-skin.js';
 import { mountSoundPlayer, playSound } from '../render/sound.js';
 import { cueSoundOf } from '../hunt-view/hunt-sounds.js';
 import { cueLine, askLine } from './sound-lines.js';
@@ -42,7 +44,12 @@ export function askSoundOf(entry, pressed) {
 /** @returns {{ destroy(): void }} */
 export function mountSoundWatch(win, account) {
   const heroes = () => (account && typeof account.characters === 'function' ? account.characters() : []);
-  mountSoundPlayer(win, () => soundLevelOf(heroes()));
+  /* the shares, and sound behind another window: a pick anyone made counts; the new interface's default is on */
+  mountSoundPlayer(win, () => {
+    const hs = heroes(), picked = hs.some((h) => h.record && h.record.residue && h.record.residue[SOUND_BACK.field]);
+    return Object.assign(soundLevelOf(hs), { shares: { fight: switchValue(hs, SFX_FIGHT), loot: switchValue(hs, SFX_LOOT), ui: switchValue(hs, SFX_UI) },
+      back: picked || uiIron(win.document) ? switchOn(hs, SOUND_BACK) : undefined });
+  });
   const say = (text, news) => { const chat = account && account.social && account.social.chat; if (text && chat && chat.note) chat.note(text, news); };
   const onCue = (e) => { const d = e && e.detail; const id = cueSoundOf(d); if (id && playSound(id, d.at.start - d.at.now)) say(cueLine(id, d, heroes()), true); };   // a hunt cue (sound-cues.js raises it, SITE-10)
   win.addEventListener(SOUND_CUE, onCue);

@@ -16,3 +16,22 @@ export const TEXT_SIZE = word('textSize', ['normal', 'large']);
 export const MARK_COLOR = word('markColor', ['red', 'blue', 'yellow', 'white']);
 /** Bright flashes; off, they fade in. */
 export const FLASH = Object.freeze({ field: 'flashFx', defaultOn: true });
+/** Less motion: the device's own setting, or the player's answer over it (src/render/motion.js). */
+export const MOTION = word('motion', ['auto', 'on', 'off']);
+/* a share of the sound volume, one a kind of sound (src/shell/sound-watch.js) */
+const share = (field) => Object.freeze({ field, min: 0, max: 100, step: 10, initial: 100 });
+export const SFX_FIGHT = share('sfxFight');
+export const SFX_LOOT = share('sfxLoot');
+export const SFX_UI = share('sfxUi');
+/** Sound while another window is in use. */
+export const SOUND_BACK = Object.freeze({ field: 'sfxBack', defaultOn: true });
+/** The size of Chat's lines, and whether its offensive words are hidden (src/shell/windows/chat-iron.js). */
+export const CHAT_SIZE = word('chatSize', ['normal', 'large']);
+export const CHAT_FILTER = Object.freeze({ field: 'chatClean', defaultOn: true });
+/** A purchase of this much gold or more asks first (src/shell/spend-ask.js); the presses that always ask still do. */
+export const CONFIRM_OVER = word('buyAsk', ['never', '10k', '100k', '1m'], '100k');
+/** Which alerts tell the player, in the game and as desktop notifications: `kinds` are the alert centre's (src/data/alerts.js). The two with none
+    are this file's own (src/shell/desk-news.js). */
+const told = (id, field, defaultOn, ...kinds) => Object.freeze({ id, field, defaultOn, kinds: Object.freeze(kinds) });
+export const ALERT_PICKS = Object.freeze([told('end', 'alEnd', true, 'ended'), told('die', 'alDie', true, 'death'), told('rare', 'alRare', true, 'rare'), told('done', 'alDone', true, 'work', 'trained'),
+  told('stam', 'alStam', false), told('whis', 'alWhis', true, 'whisper'), told('friend', 'alFriend', false)]);

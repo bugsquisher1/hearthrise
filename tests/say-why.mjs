@@ -658,8 +658,8 @@ export const REASONS = Object.freeze({
     { cond: '!set', words: "prop(p, 'hidden', !set)", where: 'a food, drink or ammunition slot before the settings load: the slot is empty and every settings control beside it is hidden' },
   ],
   'src/shell/widgets/iron-supplies.js': [
-    { cond: 'now <= LEAST', words: "'<b>' + now + '%</b>'", where: 'Lower at the lowest percent: the number beside it is at its end' },
-    { cond: 'now >= MOST', words: "'<b>' + now + '%</b>'", where: 'Higher at the highest percent: the number beside it is at its end' },
+    { cond: 'atLeast(now)', words: "'<b>' + now + '%</b>'", where: 'Lower at the lowest percent: the number beside it is at its end' },
+    { cond: 'atMost(now)', words: "'<b>' + now + '%</b>'", where: 'Higher at the highest percent: the number beside it is at its end' },
     { cond: "press('up', r.slot, t('ironhud.earlier')", words: "'<li class=\"hi-rule'", where: 'Earlier on the first row and Later on the last: the list\'s own order' },
   ],
   'src/shell/widgets/first-target.js': [

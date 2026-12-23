@@ -1,0 +1,88 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/widgets/iron-equip.js — THE EQUIPMENT WINDOW OF THE NEW ACTION BAR (?ui=iron; owner 2026-12-22: "clicked equipment, and it took me
+// to fish"): what stands in the bar's Equipment socket and what the hero carries that fits it.
+//
+//   Equipped     the ammunition or whetstone worn in the ammo slot
+//   Rules        a shooter's ammunition on the bar's own slots, in the order it is used (iron-supplies.js ruleHtml)
+//   Available    everything carried that this hero's weapon can use, the weakest first. In town a press equips it (ONE `equip` intent); in a hunt
+//                the slot itself is fixed (gear-gate.js), so a shooter's press puts the ammunition on the bar and a whetstone waits for town
+//
+// One it is under the skill for says what it needs where its press would stand. Display and intents only: the server judges both presses.
+// ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ironhud.js';
+import { ITEMS } from '../../data/items.js';
+import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
+import { ammoPerShot, honeOf } from '../../core/ammo.js';
+import { equipmentOf, skillsOf } from '../../session/item-sections.js';
+import { IK } from '../../render/iron-kit.js';
+import { whole } from '../../render/format.js';
+import { t } from '../../render/player-text.js';
+import { dec } from '../../data/lang.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { gearLocked, wearBlock } from '../gear-gate.js';
+import { needOf, shortOf } from '../item-lore.js';
+import { assignToBar } from '../bar-assign.js';
+import { itemIconHtml, itemName } from './bits.js';
+import { KIND_NAME, needRow, patchBody, ruleHtml } from './iron-supplies.js';
+
+const strOf = (it) => Number(it.rangeStrB || it.strB) || 0;
+
+/** Can a hero of `role` use item `id` in the ammo slot: a shot its weapon looses, or a whetstone for its blade? Pure. */
+export function fitsSlot(role, id) {
+  const it = ITEMS[id];
+  return !!it && (shootsItem(role, it) || (!!HUNT_ROLES[role] && HUNT_ROLES[role].melee && honeOf({ ammo: id }, ITEMS) === id));
+}
+
+/** What the hero carries for the slot beside what it wears, the weakest first: [{ id, n, short }]. `short`: what it still asks (item-lore.js shortOf), or null. Pure. */
+export function carriedFor(role, bag, worn, skills) {
+  return (bag || []).filter((r) => r.qty > 0 && r.id !== worn && fitsSlot(role, r.id)).map((r) => ({ id: r.id, n: r.qty, short: shortOf(r.id, skills, null) }))
+    .sort((a, b) => strOf(ITEMS[a.id]) - strOf(ITEMS[b.id]) || (a.id < b.id ? -1 : 1));
+}
+
+export const equipHtml = () => IK.win('<div class="hi-rules"></div><p class="hi-sup-msg" role="status" aria-live="polite"></p>',
+  { title: t('ironhud.equipped'), cls: 'hi-supwin is-equip', cells: [{ kind: 'close', act: 'hi-sup-close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-label': t('ironhud.equipped') } });
+
+/* how fast it is spent, in words */
+function spentWords(id) {
+  const per = ammoPerShot(ITEMS[id]);
+  return per === 0 ? t('ironhud.never_spent') : per < 1 ? t('ironhud.per_swings', { n: Math.round(1 / per) }) : t('ironhud.per_shot');
+}
+const givesHtml = (id) => '<span class="hi-gives">' + (ITEMS[id] ? '<b>' + t('ironhud.gives', { n: strOf(ITEMS[id]), what: t('ironhud.damage') }) + '</b><small>' + spentWords(id) + '</small>' : '') + '</span>';
+
+/** The tooltip of an item for the slot. `n`: how many are carried. */
+export function equipTipHtml(ctx, id, n) {
+  const it = ITEMS[id], atk = Number(it.rangeAtkB) || 0;
+  return IK.tip({ name: itemName(id), sub: KIND_NAME.ammo }, IK.row(t('ironhud.damage'), '+' + strOf(it)) + (atk ? IK.row(t('ironhud.accuracy'), '+' + atk) : '') + (it.critB ? IK.row(t('ironhud.crit'), '+' + dec((it.critB * 100).toFixed(1).replace(/\.0$/, '')) + '%') : '')
+    + IK.row(t('ironhud.spent'), spentWords(id)) + needRow(ctx.character, id), IK.row(t('hud.ir_carried'), whole(n)));
+}
+
+/** The tooltip of the socket with nothing in it. */
+export const emptySocketTip = () => IK.tip({ name: t('ironhud.equipped'), sub: t('ironhud.none') }, IK.row(t('ironhud.used_with'), t('ironhud.fits_weapons')), IK.row(t('ironhud.click'), t('ironhud.change_equipment')));
+
+/**
+ * Patch the open window. `n`: { plan (the ammunition's supplyPlan), role, bag (what the hero carries: [{ id, qty }]) } as the bar last read it; `msg`: its answer line.
+ */
+export function patchEquip(pane, ctx, n, msg) {
+  const cs = ctx.character, p = n.plan, worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null, qty = (id) => ((n.bag || []).find((r) => r.id === id) || { qty: 0 }).qty;
+  const hunting = gearLocked(cs), shoots = shootsItem(n.role, { slot: 'ammo', reqSkill: 'ranged' }), onBar = new Set(p.rules.map((r) => r.sl.action.id));
+  const line = (id, count, under, end) => '<li class="hi-rule" data-hs-act="hi-item" data-kind="ammo" data-id="' + esc(id) + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, id) + '</span><span class="hi-r-edit"><b>' + esc(itemName(id)) + '</b>' + (under ? '<small>' + under + '</small>' : '') + '</span>'
+    + givesHtml(id) + '<span class="hi-stock"><b>' + whole(count) + '</b><small>' + t('hud.ir_carried') + '</small></span><span class="hi-eq-end">' + end + '</span></li>';
+  const press = (id) => (hunting && (!shoots || onBar.has(id)) ? '' : IK.btn(t(hunting ? 'ironhud.use' : 'ironhud.equip'), { act: 'hi-rule', attrs: { 'data-x': 'wear', 'data-id': id, 'aria-label': t(hunting ? 'ironhud.use' : 'ironhud.equip') + ': ' + itemName(id) } }));
+  const list = carriedFor(n.role, n.bag, worn, skillsOf(cs)), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
+  const uses = !!worn && !!p.next && p.next.id === worn;
+  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + line(worn, qty(worn), !fitsSlot(n.role, worn) ? t('ironhud.wrong_weapon') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', '') + '</ol>' : none(t('ironhud.none')))
+    + (p.rules.length ? IK.sec(t('ironhud.ammo_rules')) + '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, givesHtml(r.id))).join('') + '</ol>' : '')
+    + IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq">' + list.map((r) => line(r.id, r.n, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.short ? '<small class="hi-eq-need">' + esc(needOf(r.id, skillsOf(cs), null).brief) + '</small>' : press(r.id))).join('') + '</ol>'
+      : none(t(shoots || (HUNT_ROLES[n.role] && HUNT_ROLES[n.role].melee) ? 'ironhud.no_equipment' : 'ironhud.no_ammo_weapon')))
+    + (hunting && !shoots && list.length ? none(esc(wearBlock(cs, list[0].id, 'ammo'))) : '');
+  patchBody(pane, ctx, html, msg);
+}
+
+/** The press on an available item: worn in town, on the bar in a hunt. The session's answer, or { ok: false, words } when the server's own sections already refuse it. */
+/* (iron-bar.js actSupplies says a refusal on the window's own line) */
+export async function wearAmmo(cs, id) {
+  if (gearLocked(cs) && shootsItem('ranger', ITEMS[id])) return assignToBar(cs, id);
+  const why = wearBlock(cs, id, 'ammo');
+  if (why) return { ok: false, words: why };
+  return cs.edgeIntent('equip', { equip: { ammo: id } });
+}

@@ -190,6 +190,8 @@ function patchThreat(det, v) {
   text(box.children[1], t(v.seats.length > 1 ? 'depth.threat_gap' : 'depth.threat_gap_one', { count: x.gap }) + ' ' + t(whyOf(x)));
   const power = box.querySelector('[data-k="power"]'), death = box.querySelector('[data-k="death"]'), can = !safe(v.risk);
   prop(power, 'hidden', !x.worst);
+  /* "Death Risk None" off this hero's own Steady, over Rejoin Party into a friend's hunt on Bold (played 2026-12-23): nothing where the server says no Risk */
+  prop(death, 'hidden', !!v.unsaid);
   text(power.lastElementChild, x.worst ? t('depth.minus', { pct: x.worst }) : '');
   text(death.lastElementChild, t(!can ? 'depth.risk_none' : x.tier === 'above' ? 'depth.possible' : 'depth.risk_high'));
   attr(death, 'data-tone', can ? 'loss' : 'ok');

@@ -64,7 +64,7 @@ import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
-import { ironOn, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle } from './hunt-summary-iron.js';
+import { ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
 export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
@@ -338,11 +338,11 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
     /* ...an ask that leaves a seat in town reads Go without it (1127-party-start-leaves-away.sql); back into the hunt its party is still on, the seat's own word, Rejoin or Join, never Hunt again (QA pass 15) */
     const armed = ask && askStands(sc, ask.key) ? ask : null;
-    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? askedPressWords(armed) : own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route)));
+    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? askedPressWords(armed) : againName(ctx, cs, cur, route, own, own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route))));
     prop(root.querySelector('[data-hs-act="ask-wait"]'), 'hidden', trainAgain || !(armed && armed.without));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
-    const job = huntOpen || trainAgain ? '' : pressJobBlock(cs, ctx.peers(), !route || route.how === 'party' || !!own);
+    const job = huntOpen || trainAgain ? '' : pressJobBlock(cs, ctx.peers(), !route || route.how === 'party' || !!own) || againWait(ctx, cs, cur, route, own);
     prop(go, 'disabled', sc.pending || huntOpen || !again || !(route.how || own) || !!job);
     /* ...only opens a window, which says itself whether Start can go (a session running, out hunting, the purse): never off for a rule */
     if (trainAgain) prop(go, 'disabled', sc.pending);
@@ -354,7 +354,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     if (blessAsked(sc) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
     patchTown(root, ctx, sc, town);
     /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off */
-    patchIronReport(root, ctx, { cur: climb ? null : cur, name: nameOf(cs) || '', rares, mates, loot, newest: cur === list[0], town, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
+    patchIronReport(root, ctx, { cur: climb ? null : cur, name: nameOf(cs) || '', rares, mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
     cls(go, 'is-primary', town.primary === 'again');
     /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
     if (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job)) cls(go, 'is-primary', false);
@@ -453,6 +453,10 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
   const at = bagHeroOf(s, cs.slot);
   if (at !== null) { if (ctx.goTo) ctx.goTo(at, 'inventory'); return; }
   const mark = (r) => { if (r && (r.ok || r.moved > 0)) { didOf(sc, cur.id).set(step, s.title); repaint(); } };
+  /* THE QUESTION FIRST, a company's row too (review 2026-12-23 H31: one press sold four heroes' 53 pieces unasked) */
+  const ask = townAsk(s);
+  if (ask && !askStands(sc, ask.key)) { armAsk(sc, ask.key, ask.words); repaint(); return; }
+  if (ask) dropAsk(sc);
   /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step */
   if (Array.isArray(s.per) && s.per.some((p) => p.slot !== cs.slot)) {
     companyPress(ctx, cs, sc, repaint, s, (h, id) => (ownTown(ctx, h, sc, cur.id).steps.find((x) => x.id === id && !x.done) || {}).lines).then((r) => {
@@ -465,8 +469,7 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
   if (step === 'equip') { equipUpgrades(cs, sc, repaint, { ops: s.ops, wear: s.wear }, ctx.account).then(mark); return; }
   /* Sell, and Sell spare gear (the outgrown pieces: nothing to plan after, a piece is never junk), each sold on until its stacks are gone */
   if (step === 'sell' || step === 'spare') {
-    if (step === 'spare' && !askStands(sc, blessAskKey(s))) { armAsk(sc, blessAskKey(s), townAsk(s).words); repaint(); return; }
-    const lines = s.lines, fresh = s.fresh || []; dropAsk(sc);
+    const lines = s.lines, fresh = s.fresh || [];
     runIntent(sc, repaint, () => sellOut((ls) => cs.edgeIntent('vendor_sell_many', { lines: ls }), () => (ownTown(ctx, cs, sc, cur.id).steps.find((x) => x.id === step && !x.done) || {}).lines, lines), t('summary.selling'),
       (r) => (r && Number.isSafeInteger(r.paid) ? t('summary.sold', { gold: gold(r.paid) }) : t('summary.sold_plain')), cs).then((r) => {
       /* the junk it sold with no plan is what "Always sell these" offers next, once the server has taken the sale */
@@ -487,9 +490,6 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
     return;
   }
   if (step === 'bless') {
-    const key = blessAskKey(s);
-    if (key && !askStands(sc, key)) { armAsk(sc, key, townAsk(s).words); repaint(); return; }
-    dropAsk(sc);
     runIntent(sc, repaint, () => blessAll(cs), t('shop.bless_all_busy'), () => { const b = blessingsOf(cs); return b ? t('shop.bless_all_done', { count: b.tiers.length }) : ''; }, cs).then(mark);
   }
 }

@@ -117,7 +117,6 @@ export const EARLY = {
   wb_net_xp: 'Zdobyte XP netto',
   wb_others: 'Inni bohaterowie',
   wb_slain: 'Zabójca: {monster}.',
-  wb_details: 'Szczegóły nieobecności',
   wb_leave: 'Opuść polowanie',
   wb_leave_ask: 'Opuścić polowanie i wrócić do miasta?',
   wb_leaving: 'Opuszczanie polowania…',

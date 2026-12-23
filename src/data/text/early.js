@@ -127,7 +127,6 @@ export const EARLY_TEXT = Object.freeze({
   wb_net_xp: 'Net XP Gained',
   wb_others: 'Other Heroes',
   wb_slain: 'Slain by {monster}.',
-  wb_details: 'Away Details',
   wb_leave: 'Leave Hunt',
   wb_leave_ask: 'Leave the hunt and return to town?',
   wb_leaving: 'Leaving the hunt…',

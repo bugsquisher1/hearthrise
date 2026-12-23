@@ -218,9 +218,72 @@ async function reportRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
+/* EI-7 THE FOOT with an own party of four home from the ground it left (review 2026-12-23 H26, H31): one hero in the browser's four slots, as the stub answers them */
+const PARTY = 'aaaaaaaa-0000-4000-8000-0000000000a7';
+const homeParty = (hunting) => ({ id: PARTY, leader_seat: 0, self_seat: 0, max: 4, hunt: hunting ? 'meadowbrook_thicket' : null, leave_together: true, invited: [],
+  members: ['Tyler', 'Mira', 'Wren', 'Bram'].map((name, seat) => ({ seat, name, level: 20, role: 'tank', hunting: hunting && seat > 0, away: false, online: true })) });
+const presses = (page) => page.$$eval(HS + '.hsum-actions > button', (l) => l.filter((b) => b.getClientRects().length).map((b) => { const r = b.getBoundingClientRect(); return b.textContent.trim() + ' @' + Math.round(r.left) + '-' + Math.round(r.right) + (b.disabled ? ' off' : ''); }));
+const until = async (ok, ms = 4000) => { for (let i = 0; i < ms / 100 && !ok(); i++) await new Promise((r) => setTimeout(r, 100)); return ok(); };
+const homeReport = (hunting, stamina) => {
+  const f = firstHunt({ card: { reason: 'left', lvFrom: 4, hunt: 'meadowbrook_thicket', preset: 0, hoursLimit: null } });
+  return { ...VIEW, before: iron, residue: f.residue, mutateEnv: (e) => {
+    f.mutateEnv(e); delete e.recruits;
+    e.level = Object.assign({}, e.level, { level: 20 });
+    e.inventory = Object.assign({}, e.inventory, { bronze_helm: 1, bronze_platelegs: 1 });
+    f.residue.huntSummaries[0].at = Date.parse(e.now) - 4000;
+    e.party = homeParty(hunting); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 });
+    e.stamina = { ms: stamina, at: e.now, max_ms: 36000000, hunting: false };
+  } };
+};
+const dressed = (page) => wait(page, (w) => { const f = document.querySelector(w + '.hsum-foot'); return !!f && !!f.querySelector('.rp-purse') && getComputedStyle(f).visibility === 'visible'; }, HS, 8000);
+async function footRule({ fails, open, shot }) {
+  let o = await open(homeReport(true, 15120000));
+  if (!o.up || !(await openReport(o))) fails.push('EI-7 the report did not open');
+  else {
+    const foot = () => text(o.page, HS + '.hsum-foot'), row = async () => (await presses(o.page)).map((x) => x.replace(/ off$/, '')).join(' | '), names = (l) => l.map((x) => x.replace(/ @[-0-9]+/, '')).join(' | ');
+    const sold = () => sent(o.s, 'hr-accrue', 'vendor_sell_many').length, tall = () => o.page.$eval(HS.trim(), (w) => w.getBoundingClientRect().height);
+    await dressed(o.page);
+    /* the party is still coming home: the press has its name already, off, and says why */
+    if (!(await wait(o.page, (w) => /Party returning to town/.test(document.querySelector(w + '.hsum-foot').innerText), HS, 6000))) fails.push('EI-7 Hunt Again does not wait for the party: ' + (await foot()));
+    await o.page.waitForTimeout(700);   // the spare gear waits on the store's prices
+    const first = await presses(o.page), at = await row();
+    if (names(first) !== 'Sell Spare Gear for 72 gp | Return to Town | Hunt Again off') fails.push('EI-7 the presses read ' + names(first));
+    if (!/Stamina Remaining 4h 12m/.test(await foot())) fails.push('EI-7 the foot leaves out the Stamina left: ' + (await foot()));
+    await shot(o.page, 'early-foot');
+    o.s.env.party = homeParty(false);
+    await pushEnvelope(o.page, o.s); await o.page.waitForTimeout(400);
+    if (names(await presses(o.page)) !== 'Sell Spare Gear for 72 gp | Return to Town | Hunt Again') fails.push('EI-7 with the party home the presses read ' + names(await presses(o.page)));
+    if ((await row()) !== at) fails.push('EI-7 a press moved as the party came home: ' + at + ' to ' + (await row()));
+    /* H31: the sale is asked first, for every hero's pieces, and nothing moves while it is */
+    const before = await tall(), where = (l) => l.map((x) => x.split('@')[1]).join();
+    const was = where(await presses(o.page));
+    await o.page.click(HS + '.rp-spare'); await o.page.waitForTimeout(350);
+    if (sold()) fails.push('EI-7 the first press on Sell Spare Gear sells ' + sold() + ' times');
+    if (!/Sell 4 spare pieces for 72 gp\? Outgrown: Shortbow/.test(await foot()) || names(await presses(o.page)) !== 'Sure? | Return to Town | Hunt Again') fails.push('EI-7 the sale is not asked: ' + (await foot()));
+    const near = (x, y) => x.split(/[-,]/).every((n, i) => Math.abs(Number(n) - Number(y.split(/[-,]/)[i])) <= 1);
+    if (!near(where(await presses(o.page)), was) || Math.abs((await tall()) - before) > 1) fails.push('EI-7 the question moves the presses or the window: ' + was + ' to ' + where(await presses(o.page)) + ', ' + before + ' to ' + (await tall()));
+    await o.page.waitForTimeout(500);
+    await o.page.click(HS + '.rp-spare');
+    if (!(await until(() => sold() === 4))) fails.push('EI-7 the answer sells for ' + sold() + ' heroes, want 4');
+  }
+  if (o.errors.length) fails.push('EI-7 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+  /* out of Stamina: the figure is red, Hunt Again is off and says so, and Return to Town is the one gold press */
+  o = await open(homeReport(false, 0));
+  if (!o.up || !(await openReport(o)) || !(await dressed(o.page))) fails.push('EI-7 the report did not open with no Stamina left');
+  else {
+    await o.page.waitForTimeout(500);
+    const out = await o.page.evaluate((w) => { const q = (x) => document.querySelector(w + x); return { red: q('.rp-stam').classList.contains('is-out'), off: q('[data-hs-act="again"]').disabled, main: [...document.querySelectorAll(w + '.hsum-actions .is-primary')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join() }; }, HS);
+    if (!out.red || !out.off || out.main !== 'Return to Town' || !/Stamina Remaining 0m .*No Stamina remaining/.test(await text(o.page, HS + '.hsum-foot'))) fails.push('EI-7 out of Stamina the foot reads ' + JSON.stringify(out) + ' ' + (await text(o.page, HS + '.hsum-foot')));
+    await shot(o.page, 'early-foot-out');
+  }
+  if (o.errors.length) fails.push('EI-7 console errors with no Stamina: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', footRule]]) if (k.runs(id)) await rule(k);
   });
 }
 

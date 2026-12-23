@@ -117,7 +117,6 @@ export const EARLY = {
   wb_net_xp: 'XP Líquido Ganho',
   wb_others: 'Outros Heróis',
   wb_slain: 'Morte por {monster}.',
-  wb_details: 'Detalhes da Ausência',
   wb_leave: 'Sair da Caçada',
   wb_leave_ask: 'Sair da caçada e voltar à cidade?',
   wb_leaving: 'Saindo da caçada…',

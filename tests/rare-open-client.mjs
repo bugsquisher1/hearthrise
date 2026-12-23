@@ -143,6 +143,13 @@ async function pure(base) {
   const old = { id: ID(9) }, here = { id: ID(8) }, st = { pick: ID(9), card: 'earlier' };
   is('RC-FIN3-4 a new report leads with its Seal', [G.stagePick(st, SID, [shut(3)], [old, here], [ID(8)]), G.stagePick(st, SID, [shut(3)], [old, here], [ID(8)])], ['seal', 'seal']);
   is('RC-FIN3-4 ...else its own Rare, and a pick stands on its own report', [G.stagePick({ pick: ID(9), card: 'earlier' }, SID, [], [old, here], [ID(8)]), G.stagePick({ pick: ID(9), card: SID }, SID, [], [old, here], [ID(8)])], [ID(8), ID(9)]);
+  /* RC-8 (review 2026-12-23 H41) what this hunt found keeps its count as its Seals open, an older hunt's Seal is never in it, and a new hunt's report
+     lets go of the Rares opened on the last one's */
+  const mineNow = new Map([[0, { id: SID }]]), rareOf = (n) => ({ p: { id: ID(n) }, by: '' });
+  is('RC-8 the count stands as they open', [G.foundIn([shut(3), shut(4)], mineNow, []), G.foundIn([shut(4)], mineNow, [rareOf(3)]), G.foundIn([], mineNow, [rareOf(3), rareOf(4)])], [2, 2, 2]);
+  is('RC-8 an older hunt\'s Seal is not this one\'s', G.foundIn([{ ...shut(3), session: 'eeeeeeee-0000-4000-8000-000000000001' }], mineNow, []), 0);
+  const last = { pick: ID(9), card: 'earlier', opened: [ID(9)] };
+  is('RC-8 a new report starts over', [G.stagePick(last, SID, [], [], []), last.opened], [null, []]);
   const four = [0, 1, 2, 3].map((slot) => ({ slot })), says = (m) => new Map(Object.entries(m).map(([k, key]) => [Number(k), { key }]));
   is('RC-FIN3-5 Equip stands on the hero it is an Upgrade for', [G.heroFor(four, says({ 0: 'side', 3: 'up' }), null, four[0]), G.heroFor(four, says({ 0: 'up', 3: 'up' }), null, four[0]),
     G.heroFor(four, says({ 1: 'best', 3: 'up' }), { cs: four[1] }, four[0]), G.heroFor(four, says({ 0: 'side' }), null, four[0])], [3, 0, 1, 0]);

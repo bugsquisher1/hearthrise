@@ -3,12 +3,15 @@
 //
 // Owner 2026-12-21 20:33Z: the Inventory drags freely, docks to the left or the right, and remembers its place. So under the switch:
 //   drag    any part of the window that is not a control moves it (window-drag.js asks grabs)
-//   right   let go within SNAP_PX of the right edge: the window manager's own dock, as before the switch. The place it starts in.
+//   right   let go within SNAP_PX of the right edge: the window manager's own dock, as before the switch. The place it starts in. Let go there well
+//           below the dock's top, it stays that low against the edge
 //   left    let go within SNAP_PX of the left edge: kept as x 0, drawn at the left edge in town and beside the party's cards in a hunt
 //   free    anywhere else stays where it was let go
 // One place for every hero, over a reload (residue winPlace, window-sizes.js placeStore): a display preference that gates and spends nothing.
 // The HUD's own reset puts it back on the right (window-manager.js goHome).
 // ════════════════════════════════════════════════════════════════════════
+
+import { DOCK_EDGE } from './window-box.js';
 
 /** How near a screen edge a window is let go to dock there (the approved prototype's distance). */
 export const SNAP_PX = 70;
@@ -29,11 +32,20 @@ export function snapOf(left, width, worldWidth) {
   return l < r ? 'left' : 'right';
 }
 
+/** Was a window let go at `y` well below the `top` the dock gives it? Higher up it would lie on the hunt's bar and Leave Hunt. Pure. */
+export const offDock = (y, top) => y - top >= SNAP_PX;
+
 /** The window let go (`frame`, its element): docked where it was let go near an edge. */
 export function settle(wm, id, frame, stage) {
   const to = snapOf(frame.offsetLeft, frame.offsetWidth, stage.clientWidth);
-  if (to === 'right') wm.dock(id);
-  else if (to === 'left') wm.float(id, { x: 0, y: frame.offsetTop });
+  if (to === 'right') {
+    /* near the right edge but well below the dock's own top, it stays as low as the hand put it, at that edge (review 2026-12-23 H52: every drop on
+       the right jumped back to the dock) */
+    const y = frame.offsetTop;
+    wm.dock(id);
+    if (offDock(y, frame.offsetTop)) wm.float(id, { x: stage.clientWidth - frame.offsetWidth - DOCK_EDGE, y });
+  }
+  if (to === 'left') wm.float(id, { x: 0, y: frame.offsetTop });
 }
 
 /** The height a window at `top` may take to stay clear of the bar at `barTop`, when its short form (`short` px) can; put lower than that by

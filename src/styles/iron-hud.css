@@ -327,6 +327,14 @@
 :root[data-ui="iron"] .hi-slat::before, :root[data-ui="iron"] .hi-slat::after { content: ''; position: absolute; top: -18px; width: 4px; height: 14px; background: linear-gradient(90deg, var(--k-bronze) 50%, var(--k-bronze-dd) 50%); box-shadow: 0 0 0 1px var(--k-void); }
 :root[data-ui="iron"] .hi-slat::before { left: 18px; }
 :root[data-ui="iron"] .hi-slat::after { right: 18px; }
+/* a low screen in a hunt: while a window is open, the ground's name folds away and the hunt's facts and Leave Hunt move up, so the window
+   gets the 38 px (review 2026-12-23 H22: Hunts 446 px tall at 1366 x 768, its map a strip); the media query is tokens.css's own */
+@media (min-width: 1280px) and (max-height: 800px) {
+  :root[data-ui="iron"]:has(.hs-win:not(.is-modal, .is-home, .is-leaving, [data-hs-win="chat"])) .ht-bar.is-iron:not(.is-last) > .ht-ground { display: none; }
+  :root[data-ui="iron"]:has(.hs-win:not(.is-modal, .is-home, .is-leaving, [data-hs-win="chat"])) .ht-bar.is-iron:not(.is-last) > .ht-ground + .hi-slat { margin-top: 0; }
+  :root[data-ui="iron"]:has(.hs-win:not(.is-modal, .is-home, .is-leaving, [data-hs-win="chat"])) .ht-bar.is-iron:not(.is-last) > .hi-slat::before,
+  :root[data-ui="iron"]:has(.hs-win:not(.is-modal, .is-home, .is-leaving, [data-hs-win="chat"])) .ht-bar.is-iron:not(.is-last) > .hi-slat::after { display: none; }
+}
 :root[data-ui="iron"] .ht-facts { display: flex; align-items: center; white-space: nowrap; font: 500 var(--t-micro)/1.2 var(--f-ui); }
 :root[data-ui="iron"] .ht-facts > :not([hidden]), :root[data-ui="iron"] .ht-tools > :not([hidden]) { padding: 0 12px; }
 :root[data-ui="iron"] .ht-facts > :not([hidden]) ~ :not([hidden]), :root[data-ui="iron"] .ht-tools > :not([hidden]) { box-shadow: inset 1px 0 0 var(--k-vdiv), inset 2px 0 0 var(--k-vdiv-lo); }

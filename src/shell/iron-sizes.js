@@ -39,12 +39,13 @@ export function ownWidth(row, worldWidth, isOpen) {
 /** ?ui=iron: A CENTRED WINDOW STEPS ASIDE for a docked one opened over it (final play-through 2026-12-22: the Inventory opened from the Hunt
     Report lay over the report's Town Tasks and their presses at 1366): while a docked window stands above it and across its centred span, a
     modal the player has not dragged stands at the World's left edge (`aside`), its own left column in view; it centres again once that
-    window closes. The entries of layout(), marked in place. Pure. */
+    window closes. The Hunt Report stands aside whichever is on top, so the press that raises it never moves it from under the pointer. The entries of
+    layout(), marked in place. Pure. */
 export function asideOf(placed, worldWidth) {
   placed.forEach((m, i) => {
     if (!m.modal || Number.isFinite(m.x) || m.leaving) return;
     const right = (worldWidth + m.width) / 2;
-    if (placed.slice(i + 1).some((d) => d.docked && !d.leaving && worldWidth - d.right - d.width < right - 1)) m.aside = true;
+    if ((m.size === 'r' ? placed : placed.slice(i + 1)).some((d) => d.docked && !d.leaving && worldWidth - d.right - d.width < right - 1)) m.aside = true;
   });
   return placed;
 }

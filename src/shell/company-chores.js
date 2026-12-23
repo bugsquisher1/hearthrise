@@ -83,7 +83,7 @@ function foldStep(id, open, me) {
   const count = open.reduce((n, p) => n + p.step.count, 0), worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);
   const solo = open.length === 1;
   /* SELL SPARE GEAR SAYS WHAT IT SELLS (playtest 2026-12-20: "Sell 13 spare pieces" named none): the pieces first, a few and how many more */
-  const what = id === 'spare' ? [t('summary.spare_words', { names: listWords(open.flatMap((p) => (p.step.lines || []).map((l) => itemName(l.item))), 4) })] : [];
+  const pieces = id === 'spare' ? open.flatMap((p) => (p.step.lines || []).map((l) => itemName(l.item))) : [], what = pieces.length ? [t('summary.spare_words', { names: listWords(pieces, 4) })] : [];
   const words = solo ? (open[0].slot === me ? open[0].step.words : t('summary.crew_one', { name: open[0].name, words: open[0].step.words }))
     : what.concat(open.map((p) => t(CREW_UNIT[id], { name: p.name, count: p.step.count, n: whole(p.step.count) }).replace(/ /g, NBSP)))
       .concat(open.map((p) => p.step.day).find(Boolean) || []).join(NBSP + '· ');
@@ -93,7 +93,8 @@ function foldStep(id, open, me) {
     : id === 'sell' ? (open.every((p) => p.step.junk) ? t('summary.sell_junk', { total: gold(worth) }) : t('summary.sell_n', { count, total: gold(worth) }))
       : id === 'deposit' ? t(worth > 0 ? 'summary.deposit_worth' : 'summary.deposit_n', worth > 0 ? { count, worth: gold(worth) } : { count })
         : open[0].step.title;
-  return Object.assign({}, open[0].step, { count, title, words, gold: worth, done: false, per: open.map((p) => ({ slot: p.slot, name: p.name, step: p.step })) });
+  /* `asks`: the pieces alone, a short line under the sale's question (../back-in-town.js townAsk) */
+  return Object.assign({}, open[0].step, { count, title, words, asks: pieces.length ? t('summary.spare_words', { names: listWords(pieces, 2) }) : '', gold: worth, done: false, per: open.map((p) => ({ slot: p.slot, name: p.name, step: p.step })) });
 }
 
 /** The hero whose bag a folded Choose row opens: the viewed one when it has a pick (listed first), else the first that does; null on an

@@ -343,6 +343,6 @@ export async function depositPlanned(account, cs, lines) {
     stands; the press after the question goes. Pure. */
 export function townAsk(s) {
   if (s && s.id === 'bless' && s.cost > 0) return { key: 'bless:' + s.cost, words: t('summary.bless_ask', { price: gold(s.cost) }) };
-  if (s && s.id === 'spare' && s.count > 0) return { key: 'spare:' + s.count + ':' + s.gold, words: s.title + '?' + (s.words ? '\n' + s.words : '') };
+  if (s && s.id === 'spare' && s.count > 0) return { key: 'spare:' + s.count + ':' + s.gold, words: s.title + '?' + (s.asks || s.words ? '\n' + (s.asks || s.words) : '') };
   return null;
 }

@@ -222,18 +222,32 @@
 :root[data-ui="iron"] .rr-verdict[data-mark="up"] > i { background-image: url('../../assets/ui/iron/report/up.png'); }
 :root[data-ui="iron"] .rr-verdict[data-mark="down"] > i { background-image: url('../../assets/ui/iron/report/down.png'); }
 :root[data-ui="iron"] .rr-verdict[data-mark="no"] > i { background-image: url('../../assets/ui/iron/report/no.png'); }
+:root[data-ui="iron"] .rr-verdict[data-mark="soon"] > i { display: none; }
+:root[data-ui="iron"] .rr-worn > .ik-sock.is-coming > * { opacity: .6; }   /* on its way: put on in a hunt, on the hero at the next save */
 :root[data-ui="iron"] .rr-verdict b { font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .03em; color: var(--k-label); }
 :root[data-ui="iron"] .rr-facts .is-gain, :root[data-ui="iron"] .rr-facts .is-gain > b { color: var(--k-gain); }
 :root[data-ui="iron"] .rr-facts .is-loss, :root[data-ui="iron"] .rr-facts .is-loss > b { color: var(--k-loss); }
 :root[data-ui="iron"] .rr-more { font: 700 var(--t-micro)/1.25 var(--f-ui); color: var(--k-head); cursor: help; }
 
-/* ── the foot ── */
-:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot { bottom: 0; margin: 0; padding: 0 0 2px; }
-:root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { flex-wrap: nowrap; margin-top: 4px; }
+/* ── the foot: its facts at the left, or in their place the line that answers a press, and the presses at the right in one order, so nothing moves under
+   the pointer (review 2026-12-23 H26: "Rejoin", then "Hunt again, all four (Steady)", and every press moved with it) ── */
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot { bottom: 0; margin: 0; padding: 0 0 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; column-gap: calc(8 * var(--m-ap));
+  min-height: calc(2.5 * var(--t-small) + 4px); }   /* two lines and their edges, so an answer never makes the window grow */
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot > :is(.rp-purse, .hh-intent-msg) { grid-column: 1; margin: 0; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { grid-area: 1 / 2 / span 2; flex-wrap: nowrap; margin: 4px 2px; }
+:root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg { padding: 1px calc(3 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg:empty { display: none; }
+/* why Hunt Again is off is one more fact; a press's answer or its question takes the facts' place */
+:root[data-ui="iron"] .is-told .hsum-foot:not(.is-said) > .hh-intent-msg { padding: 0; border: 0; background: none; box-shadow: none; }
+:root[data-ui="iron"] .is-told .hsum-foot.is-said > .rp-purse { display: none; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot.is-said > .hsum-actions { grid-row: 1; }
+/* its code still on its way: neither today's card nor its presses show for that moment */
+:root[data-ui="iron"] .is-loading > .hsum-card > .hsum-foot, :root[data-ui="iron"] .is-loading .rr-left { visibility: hidden; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions > .hh-tool { flex-shrink: 0; }
-
-:root[data-ui="iron"] .rp-close { margin-left: auto; }
+:root[data-ui="iron"] .rp-purse { display: flex; flex-wrap: wrap; gap: 2px calc(7 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .rp-purse[hidden] { display: none; }
+:root[data-ui="iron"] .rp-purse b { margin-left: 4px; font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .rp-purse .is-out b { color: var(--k-loss); }
 
 /* the panel above carries the way on, so the foot does not say it twice; the next chore is the Tasks list's to name */
 :root[data-ui="iron"] .is-way .hsum-actions > [data-hs-act="next-ground"], :root[data-ui="iron"] .is-told .hsum-actions > [data-hs-act="coach-next"] { display: none; }
@@ -270,5 +284,4 @@
 :root[data-ui="iron"] .rp-rest > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .rp-rest > li > b { color: var(--k-value); }
 :root[data-ui="iron"] .rp-rest > li > span { text-align: right; }
-:root[data-ui="iron"] .rp-others > .hh-tool { margin-top: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hsum-actions:has(> .rp-home:not([hidden])) [data-hs-act="bag"] { display: none; }   /* room for Return to Town: the launchers open the Inventory */
+:root[data-ui="iron"] .is-told:not(.is-first) .hsum-actions > [data-hs-act="bag"] { display: none; }   /* the launchers open the Inventory */

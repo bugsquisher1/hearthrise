@@ -25,7 +25,7 @@ import { gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
-import { townStepsOf } from '../back-in-town.js';
+import { townStepsOf, townAsk } from '../back-in-town.js';
 import { companyRows, crewOf } from '../company-chores.js';
 import { holdAsks, dropAsk, askStands } from '../armed-ask.js';
 import { targetOf } from '../goto.js';
@@ -203,7 +203,7 @@ export function patchIronTasks(el, ctx) {
   rows(groups('do').querySelector('ul'), shown, { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, {
     icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : r.art ? imgHtml(r.art) : glyphSvg(ctx.glyphs, r.glyph || 'navBounty'),
     title: r.title, words: r.words, tip: r.tip, step: r.id, pending: sc.pending,
-    verb: r.id === 'bless' && r.step.cost > 0 && askStands(sc, 'bless:' + r.step.cost) ? t('controls.sure') : r.verb }) });
+    verb: askStands(sc, (townAsk(r.step) || { key: '' }).key) ? t('controls.sure') : r.verb }) });
   prop(more, 'hidden', shown.length === todo.length);
   text(more, t('tasks.more', { count: todo.length - shown.length }));
 

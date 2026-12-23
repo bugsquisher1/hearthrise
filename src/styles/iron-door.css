@@ -94,6 +94,17 @@
 :root[data-ui="iron"] .id-presses { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(3 * var(--m-ap)); margin-top: calc(8 * var(--m-ap)); }
 :root[data-ui="iron"] .id-presses > button { height: calc(19 * var(--m-ap)); }
 
+/* a short page (stage.js): the same form, closer together, so the tagline keeps its place over it */
+:root[data-ui="iron"] .is-low .id-win { padding-block: calc(11 * var(--m-ap)) calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-field { margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low :is(.id-well, .id-main) { height: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-body .id-wide:not(.id-main) { height: calc(15 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-body > .id-agree { margin-top: calc(3 * var(--m-ap)); line-height: 18px; }
+:root[data-ui="iron"] .is-low :is(.id-agree, .id-legal) .is-link { min-height: 0; }
+:root[data-ui="iron"] .is-low .id-or { margin: calc(3 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .is-low .id-foot { margin-top: calc(4 * var(--m-ap)); padding-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-langs { margin: calc(2.5 * var(--m-ap)) 0; height: calc(14 * var(--m-ap)); }
+
 /* today's own notices (closed, banned) standing in this frame */
 :root[data-ui="iron"] .id-dressed :is(.auth, .auth-card) { display: block; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .id-dressed :is(.auth-brand, .auth-title) { display: none; }
@@ -161,6 +172,7 @@
 /* "Painel da Saia" is a px wider than its column: on two lines it pushed the page's last line under the presses at 1366 x 768 */
 :root[data-ui="iron"]:not(:lang(en)) .id-colors:has([role]) { column-gap: 0; letter-spacing: -.01em; }
 :root[data-ui="iron"] .id-colors > [role] { display: flex; }
+:root[data-ui="iron"] .id-colors > span { margin-block: calc(-1 * var(--m-ap)); line-height: 1.1; }
 :root[data-ui="iron"] .id-dye { flex: none; width: 18px; height: 20px; padding: 0; border: solid var(--k-void); border-width: 2px 1px; background: var(--d); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--k-value) 16%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--k-void) 35%, transparent); cursor: pointer; outline: none; }
 :root[data-ui="iron"] .id-dye:is(:hover, :focus-visible) { border-color: var(--k-bronze); }
 :root[data-ui="iron"] .id-dye[aria-checked="true"] { border: 2px solid var(--k-xp-0); }

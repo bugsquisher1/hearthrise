@@ -13,7 +13,7 @@ export const WINDOWS = {
   help_shop: 'Kupuj narzędzia i sprzęt, sprzedawaj łupy. Błogosławieństwa są w Usługach.',
   help_skills: 'Zacznij pracę albo przejrzyj profesje.',
   help_prep: 'Wybierz zestaw i kliknij Użyj przed polowaniem.',
-  help_loadouts: 'Wybierz zestaw, aby go edytować. Przycisk Załóż zestaw zakłada jego ekwipunek oraz ustawia jego Pasek akcji i zasady walki.',
+  help_loadouts: 'Wybierz zestaw, aby go edytować. Przycisk Załóż zestaw zakłada jego ekwipunek oraz ustawia jego Pasek akcji i zasady walki. Zestaw w użyciu przejmuje każdą zmianę ekwipunku. Aby go zachować, przed zmianą zapisz nowy zestaw.',
   loadouts: 'Zestawy',
   loadouts_line: 'Zapisuj, edytuj i zmieniaj zestawy',
   key_to: 'do',

@@ -35,6 +35,9 @@ function wearWhy(st, id, block) {
   return h ? h.why || t('details.why_town') : block;
 }
 
+/* the viewed hero wears this item already, plain or as a Rare: Equip would change nothing */
+const isCopy = (st, id) => heroRows(st, { id }).some((r) => r.copy && r.hero.slot === st.cs.slot);
+
 /** The menu for the stack `id`. */
 export function ironMenuHtml(ctx, st, id) {
   const { sc, shop, rules } = st, k = kindOf(id), town = t('details.why_town'), away = out(st.cs), locked = !!(rules && rules.locked.has(id));
@@ -43,7 +46,7 @@ export function ironMenuHtml(ctx, st, id) {
   let h = '<b class="hw-menu-title">' + esc(itemName(id)) + '</b>';
   /* beside an open Storage a press on the bag deposits: the count and Item Details are here, and nothing is selected (store-side.js) */
   if (st.door) h += item('m-put', t('controls.deposit')) + (st.qty.get(id) > 1 ? item('m-some', t('chests.some_in')) : '') + item('m-look', t('details.title'));
-  if (k === 'gear' || loadsAmmo(st, id)) h += item('m-equip', t('controls.equip'), wearWhy(st, id, wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : t('bag.no_slot', { item: itemName(id) }))));
+  if ((k === 'gear' && !isCopy(st, id)) || loadsAmmo(st, id)) h += item('m-equip', t('controls.equip'), wearWhy(st, id, wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : t('bag.no_slot', { item: itemName(id) }))));
   if (k === 'food') h += item('m-eat', t('bag.eat'), eatBlock(st.cs, id) ? t('details.why_full') : '');
   if (namedFuelOf(id)) h += item('m-hearth', t('details.burn'), away ? town : namedBlock(st.cs, id));
   if (bundleOutfitOf(id)) h += item('m-use', t('details.unlock_outfit'), bundleUseBlock(st.cs, id) ? t('details.why_owned') : '');

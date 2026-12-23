@@ -22,6 +22,7 @@ import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf, blessingsOf } from '../../session/item-sections.js';
 import { settingsOf, staminaOf, goldFloorOf, huntBestsOf } from '../../session/hunt-sections.js';
+import { restoresOn } from '../../hunt-view/cast-view.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
 import { beforeLines, reserveWords, storeBuysOf, supplyCells } from '../hunt-go.js';
@@ -54,7 +55,7 @@ export function beforeRow(l) {
 }
 
 /* store food too weak for the ground, by its name: the new bar shows no slot numbers (next-copy review 2026-12-23 H47) */
-const weakRow = (w) => ({ label: t('hunting.food'), value: t(w.hp ? 'depth.weak_food' : 'bar.food_weak', w), more: '' });
+const weakRow = (w, h, hunt) => ({ label: t('hunting.food'), value: t(w.hp ? 'depth.weak_food' : 'bar.food_weak', Object.assign({}, w, { heal: whole(onGround(h, hunt, 'food', w.amount)) })), more: '' });
 
 /**
  * WHAT NEEDS ATTENTION among the heroes a press sends (`going`: go-ask.js goingOwn): [{ key, cs, name, mine, label, words, short, take, bar }]. A supply that is
@@ -66,7 +67,7 @@ export function needsOf(cs, going, hunt, other) {
     const mine = h === cs, poor = reserveWords(h), cells = /** @type {any} */ (poor && supplyCells(h, hunt)) || {}, name = nameOf(h) || t('away.your_hero');
     /* with no gold to buy it, a supply that is out is out for the hunt: the store's price in its cell is no answer */
     const out = COLS.filter(([k]) => UNIT[k] && cells[k] && !cells[k].own).map(([k, label]) => ({ key: h.slot + ':no-' + k, cs: h, name, mine, label: t(label), words: t('hunts.f_none'), short: true }));
-    return out.concat((beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((/** @type {any} */ l) => ({ l, row: l.weak ? weakRow(l.weak) : l.id === 'gold' && poor ? Object.assign(beforeRow(l), { more: poor }) : beforeRow(l) }))
+    return out.concat((beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((/** @type {any} */ l) => ({ l, row: l.weak ? weakRow(l.weak, h, hunt) : l.id === 'gold' && poor ? Object.assign(beforeRow(l), { more: poor }) : beforeRow(l) }))
       .filter(({ l, row }) => l.id !== 'blessings' && l.id !== 'stamina' && (mine || l.id !== 'tally') && (l.short || !row.label || row.more || l.bar || (l.take && l.take.length)))
       .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name, mine, label: row.label, words: row.more || row.value, short: !!l.short, take: l.take, bar: l.bar })));
   }).sort((a, b) => Number(b.short) - Number(a.short));
@@ -79,17 +80,21 @@ export function needsOf(cs, going, hunt, other) {
   return [...said.values()].map((l) => Object.assign(l, { name: l.names.length === going.length ? '' : listWords(l.names) }));
 }
 
-/* what one food or drink restores to hero `h`: on its cell and its line, and in its tooltip; '' for ammunition, a rune, or a row the server has not sent */
+/* what one food or drink restores to hero `h` on the picked ground, the number the hunt gives and the action bar shows there (next-copy review
+   2026-12-23 H149: +96 here, +74 in the hunt): on its cell, its line and in its tooltip; '' for ammunition, a rune, or a row the server has not sent */
 const UNIT = Object.freeze({ food: 'hud.hp_k', drink: 'hud.mana_k' });
-const amountFor = (h, id) => { const set = settingsOf(h); return (set && id && amountOf(set, id)) || 0; };
+const onGround = (h, hunt, kind, n) => { const lv = levelOf(h); return n > 0 && lv ? restoresOn(hunt, lv.level, kind === 'food' ? 'hp' : 'mana', n) : n; };
+const amountFor = (h, id, kind, hunt) => { const set = settingsOf(h); return onGround(h, hunt, kind, (set && id && amountOf(set, id)) || 0); };
 const givesWords = (kind, n) => (n > 0 && UNIT[kind] ? t('ironhud.gives', { n: whole(n), what: t(UNIT[kind]) }) : '');
+/* " (+55 HP)" after a purchase's name, " (+55–61 HP)" to heroes of different Levels; '' as above */
+const givesAll = ({ kind, all }) => { const lo = Math.min(...all), hi = Math.max(...all); return givesWords(kind, lo) ? ' (' + t('ironhud.gives', { n: whole(lo) + (hi > lo ? '–' + whole(hi) : ''), what: t(UNIT[kind]) }) + ')' : ''; };
 const givesTip = (kind, n) => { const s = splitOf(n); return givesWords(kind, n) ? tipRow(t('ironhud.restores'), whole(n) + ' ' + t(UNIT[kind])) + tipRow(t('ironhud.at_once'), whole(s.now)) + tipRow(t('ironhud.over_time', { secs: OVER_S }), whole(s.rest)) : ''; };
 
-/* one supply cell: { icon, words, tone, gives } and its tooltip. `kind`: the column's, for what one restores to hero `h` */
-function cellOf(k, c, who, kind = '', h = null) {
+/* one supply cell: { icon, words, tone, gives } and its tooltip. `kind`: the column's, for what one restores to hero `h` on ground `hunt` */
+function cellOf(k, c, who, kind = '', h = null, hunt = '') {
   if (!c) return { icon: null, words: '', tone: null, gives: '', tip: '' };
   const { own, store } = c, sub = who + ' · ' + t(k), sells = store ? tipRow(t('depth.when_out'), store.name) + tipRow(t('depth.price'), t('hunts.f_price', { price: store.price, each: store.each })) : tipRow(t('depth.when_out'), t('depth.nothing'));
-  const n = UNIT[kind] && (own || store) ? amountFor(h, (own || store).id) : 0, gives = givesWords(kind, n), does = givesTip(kind, n);
+  const n = UNIT[kind] && (own || store) ? amountFor(h, (own || store).id, kind, hunt) : 0, gives = givesWords(kind, n), does = givesTip(kind, n);
   if (own) return { icon: own.id, words: own.free ? t('hunts.unlimited') : whole(own.n), tone: null, gives,
     tip: tipCard(own.name, sub, does + (own.free ? tipRow(t('depth.carried'), t('hunts.unlimited')) : tipRow(t('depth.carried'), whole(own.n - own.stored)) + (own.stored ? tipRow(t('depth.stored'), whole(own.stored)) : '')) + sells) };
   if (store) return { icon: store.id, words: t('depth.gp', { price: store.price }), tone: h && reserveWords(h) ? 'loss' : 'gold', gives, tip: tipCard(store.name, sub, does + tipRow(t('depth.price'), t('hunts.f_price', { price: store.price, each: store.each })) + tipLine(t('depth.as_used'))) };
@@ -115,7 +120,7 @@ function patchTable(box, ctx, heroes, hunt) {
       patchFace(el.querySelector('.hi-face'), ctx, h, null);
       paintName(el.querySelector('.hp-who b'), who, 8);
       text(el.querySelector('.hp-who small'), lv ? t('hunting.level', { level: lv.level }) : '');
-      const cells = { food: cellOf('hunting.food', c.food, who, 'food', h), drink: cellOf('hunting.drink', c.drink, who, 'drink', h), shot: cellOf(c.ammo ? 'hunting.ammo' : 'hunting.runes', c.ammo || c.rune, who), bless: blessOf(blessingsOf(h), who) };
+      const cells = { food: cellOf('hunting.food', c.food, who, 'food', h, hunt), drink: cellOf('hunting.drink', c.drink, who, 'drink', h, hunt), shot: cellOf(c.ammo ? 'hunting.ammo' : 'hunting.runes', c.ammo || c.rune, who), bless: blessOf(blessingsOf(h), who) };
       for (const cell of el.querySelectorAll('.hp-cell')) {
         const x = cells[cell.getAttribute('data-k')];
         cls(cell, 'is-none', !x.words);
@@ -161,12 +166,16 @@ export function patchHeroes(det, ctx, v) {
     },
   });
   patchTable(det.querySelector('.hp-table'), ctx, heroes, v.r.hunt);
-  /* what the store sells the heroes going, an item once: each hero's own bar and stock */
-  const sold = new Map(heroes.flatMap((h) => (v.other && h === cs ? [] : storeBuysOf(h, v.r.hunt).map((b) => Object.assign(b, { gives: givesWords(b.kind, UNIT[b.kind] ? amountFor(h, b.id) : 0) })))).map((b) => [b.name + b.price, b]));
+  /* what the store sells the heroes going, an item once: each hero's own bar and stock, and what one restores to them (from the least to the most) */
+  const sold = new Map();
+  for (const h of heroes) for (const b of v.other && h === cs ? [] : storeBuysOf(h, v.r.hunt)) {
+    const k = b.name + b.price, n = UNIT[b.kind] ? amountFor(h, b.id, b.kind, v.r.hunt) : 0, was = sold.get(k);
+    if (was) was.all.push(n); else sold.set(k, Object.assign(b, { all: [n] }));
+  }
   const buys = [...sold.values()].sort((a, b) => BUYS.indexOf(a.kind) - BUYS.indexOf(b.kind)), keep = goldFloorOf(cs);
   const store = det.querySelector('.hi-store');
   prop(store, 'hidden', !buys.length);
-  patchRows(store.querySelector('.hf-rows'), ctx, buys.map((b) => ['~' + b.name + (b.gives ? ' (' + b.gives + ')' : ''), t('hunts.f_price', { price: b.price, each: b.each || t('depth.each') }).trim(), 'gold'])
+  patchRows(store.querySelector('.hf-rows'), ctx, buys.map((b) => ['~' + b.name + givesAll(b), t('hunts.f_price', { price: b.price, each: b.each || t('depth.each') }).trim(), 'gold'])
     .concat(keep === null ? [] : [['hunts.f_gold_reserve', gold(keep), 'gold']]));
   /* the setup in use, as it stands */
   const s = settingsOf(cs), facts = [];

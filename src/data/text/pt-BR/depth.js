@@ -2,8 +2,8 @@
 export const DEPTH = Object.freeze({
   head: 'Profundidade',
   guide: 'Guia de Profundidade',
-  best_xp: 'Melhor XP por Hora',
-  best_profit: 'Melhor Lucro por Hora',
+  best_xp: 'Melhor XP/h',
+  best_profit: 'Melhor Lucro/h',
   last: 'Última Profundidade',
   now: 'Profundidade Atual',
   deep: 'Maior Profundidade',

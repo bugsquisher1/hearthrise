@@ -160,6 +160,8 @@ export function verdictFor(item, hero) {
     return judge(row);
   }
   if (!item.piece && !(hero.pieces[slot] && hero.pieces[slot].base === hero.eq[slot]) && hero.eq[slot] === item.id) { row.verdict = 'same'; row.copy = true; return row; }
+  /* a stack of the worn Rare's own item: the server reads the two as one and changes nothing (gear check G11), so it is no press */
+  row.copy = !item.piece && hero.eq[slot] === item.id;
   const after = setAfter(item, hero, slot), role = roleOfSet(after.eq);
   row.off = after.off.length ? wornIn(hero, after.off[0]) : null;
   row.changes = changesOf(item, hero, slot);

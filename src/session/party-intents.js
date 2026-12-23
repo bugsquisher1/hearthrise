@@ -154,12 +154,20 @@ export async function startPartyHunt(account, cs, hunt) {
   return askVia(cs, 'hunt_party_start', async () => {
     /* A SEAT TRAINING AFTER ITS JOB (job-then-train, town review T66): training is what a hero does while nothing else is asked of it,
        so the party's Start ends it first. Each own training hero leaves the yard (a leave lands at the server's settle), and the Start
-       goes once the server says they are home. Another account's seat is never touched: the server names it, as for a hunt. */
+       goes once the server says they are home. Another account's seat is never touched: the server names it, as for a hunt.
+       ITS HOUR IS PAID, so the server is asked first who else cannot go (played 2026-12-23: a leader's full bag kept everyone home, and the
+       healer's paid training had ended for it): the yard is left only when the training seats alone hold the Start back. */
+    const start = () => account.server.rpc('hr_hunt_party_start', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() });
+    const yard = new Set(peers.filter(training).map((o) => (partyMembershipOf(o) || {}).me));
+    if (yard.size) {
+      const ask = await start(), b = (ask && ask.body) || {}, held = seatsOf(b).filter((s) => !yard.has(s.seat));
+      if (b.error !== 'not_ready' || held.length) return settled(cs, held.length ? { ...ask, body: { ...b, seats: held } } : ask, peers.concat(planned));
+    }
     const home = await leaveTraining(peers.concat(planned));
     if (!home.ok) return { ok: false, error: home.error, seats: [] };
     for (const o of peers) await settleTownActivity(o);
     for (const o of planned) await settleTownActivity(o);
-    return settled(cs, await account.server.rpc('hr_hunt_party_start', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() }), peers.concat(planned));
+    return settled(cs, await start(), peers.concat(planned));
   });
 }
 

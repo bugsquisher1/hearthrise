@@ -144,8 +144,6 @@ export const HEARTHCHEST = {
   required: 'Wymagany Poziom: {n}',
   sec_found: 'Znaleziony sprzęt',
   sec_all: 'Łącznie z {n} skrzyń',
-  sec_by: 'Skrzynia po skrzyni',
-  sec_chance: 'Szansa',
   sec_cost: 'Koszt',
   log_one: 'Szansa {pct}',
   log: 'Skrzynia {i}, szansa {pct}',

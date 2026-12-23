@@ -179,6 +179,7 @@ const shutRow = (doc) => element(doc, '<li class="hz-row is-shut ik-panel"><div 
 function patchShut(li, h) {
   const name = h.name || t('heroes.strip_no_name', { number: h.slot + 1 }), b = li.querySelector('button');
   text(li.querySelector('.hz-name'), name);
+  cls(li.querySelector('.hz-name'), 'is-long', name.length > LONG_NAME);
   text(li.querySelector('.hz-doing'), [h.level ? t('heroes.strip_level', { level: h.level }) : '', h.doing || ''].filter(Boolean).join(', '));
   attr(b, 'data-slot', String(h.slot));
   attr(b, 'title', t('heroes.strip_play_title', { name }));

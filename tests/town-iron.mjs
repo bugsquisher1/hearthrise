@@ -80,7 +80,9 @@ const LOOK = (q) => {
   const out = signs.filter(({ b }) => b.left < s.left - 1 || b.right > s.right + 1 || b.top < s.top - 1 || b.bottom > s.bottom + 1).map((x) => x.is);
   const over = signs.flatMap((x, i) => signs.slice(i + 1).filter((y) => Math.min(x.b.right, y.b.right) - Math.max(x.b.left, y.b.left) > 3 && Math.min(x.b.bottom, y.b.bottom) - Math.max(x.b.top, y.b.top) > 3).map((y) => x.is + ' / ' + y.is));
   const f = root.querySelector('.ti-foot').getBoundingClientRect(), counter = root.querySelector('.ti-counter').getBoundingClientRect(), pan = root.querySelector('.ti-pan').getBoundingClientRect();
-  return { colors: seen.size, signs: signs.length, out, over, foot: f.height > 20 && f.bottom <= win.bottom + 1, wide: root.querySelector('.ti-pan').scrollWidth <= root.querySelector('.ti-pan').clientWidth + 1 && counter.right <= win.right + 1, pan: Math.round(pan.height), bar: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
+  /* a sign's words are never cut to its box (copy-tonight QA #8: "Cottage" and "Storage" on the House's boards) */
+  const cut = Array.from(scene.querySelectorAll('.ti-board > b')).filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  return { colors: seen.size, signs: signs.length, out, over, cut, foot: f.height > 20 && f.bottom <= win.bottom + 1, wide: root.querySelector('.ti-pan').scrollWidth <= root.querySelector('.ti-pan').clientWidth + 1 && counter.right <= win.right + 1, pan: Math.round(pan.height), bar: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
 };
 
 async function looks(open, shot, fails) {
@@ -95,7 +97,7 @@ async function looks(open, shot, fails) {
         await page.waitForTimeout(900);
         const r = await page.evaluate(LOOK, w(id)), name = id + (tab ? '-' + tab : '');
         await shot(page, 'town-iron-' + name + '-' + viewport.width);
-        if (r.colors < 40 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar || (id !== 'havora' && r.signs < 5)) fails.push('TI-1 ' + name + at + ' reads ' + JSON.stringify(r));
+        if (r.colors < 40 || r.out.length || r.over.length || r.cut.length || !r.foot || !r.wide || r.pan < 120 || r.bar || (id !== 'havora' && r.signs < 5)) fails.push('TI-1 ' + name + at + ' reads ' + JSON.stringify(r));
       }
       await page.keyboard.press(KEY[id]);
       await page.waitForTimeout(200);

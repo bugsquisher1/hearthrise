@@ -2,15 +2,12 @@
 
 Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the prototype, not in the live game.
 
-## Requires my decision (3)
+## Requires my decision (0)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
-| Prototype | Hunt Analyzer tabs | Taken · Dealt | Taken · Dealt on the tab, Damage Taken · Damage Dealt in the tooltip and heading | You asked for the full words. Five tabs do not fit in one row at a readable size, so the full words sit in the tooltip and the heading under the tab. A second row of tabs would fit them. |
-| Prototype | Sign-in and Heroes | (missing) | Remember Me | Signing in is always remembered today. A working checkbox is new work, so it needs your yes. |
-| Prototype | Sign-in and Heroes | (missing) | 1,284 Players Online (hidden) | The live count is only given to signed-in players, so this needs a server change. The number is made up |
 
-## Requires mechanical verification (13)
+## Requires mechanical verification (12)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -20,7 +17,6 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Character and Traits | Reinforced, Fitted, Heavy and True descriptions | Hold until the rule is fixed | Measured: Reinforced and Heavy only lose accuracy. Fitted and True only gain it. The promised trade does not happen. |
 | Prototype | Shop, Storage and Services | (none) | Deposit Matching Items | New button the owner asked for. The game has no such action yet |
 | Prototype | Sign-in and Heroes | Letters, numbers, spaces, hyphens and apostrophes only. | Only letters, numbers, spaces, hyphens and apostrophes are allowed. | Full rule. The live game words this rule two ways, see Doubts |
-| Prototype | Work | Stop keeps what is made. | Stop Job. The hover text says what is kept. | What a stopped job keeps has to match the game’s own rule before the line is written. |
 | Live game | Hero Creation | Letters, digits and spaces only | Only letters, numbers, spaces, hyphens and apostrophes are allowed. | The game states this rule two different ways. Check which one the server accepts, then use one line. (refusal-words.js, heroes.js) |
 | Live game | Hunt Report | Blessings saved {xp} | XP Protected by Blessings {xp} | Check that the figure is XP only, since a Blessing also halves skill loss. (report.js:40) |
 | Live game | Inventory and Storage | Rares: {count} | Rare Seals: {count} | Check the rule for this case in the game before changing the line. (bag.js:65) |
@@ -28,12 +24,28 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shop, Services and Market | Each rank adds 1 item Level to a gear slot for good, even when you swap what is in it. | +1 Item Level per Rank. Ranks belong to the slot and stay when equipment changes. | Says that ranks stay with the slot. Check the wording against inactive ranks on a higher tier. (shop.js:166) |
 | Live game | Work | End the job early | Ends the job. Finished items are kept. | Check what a stopped job keeps. (work.js:73) |
 
-## Requires correction (335)
+## Requires correction (372)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
+| Prototype | Blessing tooltip | XP Lost at Death 50% Less | XP Loss on Death −50%, Skill Progress Loss −50% | It halves both. 2026-12-22. |
+| Prototype | Cache counts | Strongboxes Left, Next Strongbox, 1 in 15 Strongboxes | Caches Left, Next Cache, 1 in 15 Caches | Same. 2026-12-22. |
+| Prototype | Cache window title | Strongbox | Cache, with the item's own name below | Only the Sewer drops a Strongbox. The other grounds drop a jar, a trunk, a crate and so on. 2026-12-22. |
+| Prototype | Cache, choosing | All 3 are kept until one is chosen. | Choose 1 of 3 rewards. The other 2 are lost. | The old line hides the cost of the choice. 2026-12-22. |
+| Prototype | Cache, gold chosen | Reward added to the Inventory. | 1,971 gp received. | Gold does not go to the Inventory. 2026-12-22. |
+| Prototype | Cache, possible rewards | Imbuements or Bone Chips everywhere | the ground's own rows | Remains differ by ground, and grounds from Level 40 also give Temper Kits. 2026-12-22. |
+| Prototype | Death card button | Receive a Blessing | Bless Brannoc — Free, or the price from Level 30 | Receive a Blessing is the Task only. 2026-12-22. |
+| Prototype | Death card, after | Blessing Received | Blessed | The status word. 2026-12-22. |
 | Prototype | HUD loot feed heading | Ground Loot | Loot | “Show Loot” is a button’s word. This is the heading of a list, so it takes the noun. |
-| Prototype | Work | Pick a job (empty work order) | Choose a Recipe | Matches “Locked Recipes” on the same screen. |
+| Prototype | Recruit, count | always 3 | Recruit 1 Hero, Recruit 2 Heroes, Recruit 3 Heroes | A party of two or three recruits fewer. 2026-12-22. |
+| Prototype | Recruit, name error | Letters and Numbers Only | Use A–Z, 0–9, spaces and - ' . _ | The rule allows spaces and four marks. 2026-12-22. |
+| Prototype | Recruit, name error | (the same error) | Start and end with a letter or number | A separate rule needs its own words. 2026-12-22. |
+| Prototype | Recruit, role lines | Health, Mana | health, mana | Lowercase inside a sentence (section 3). 2026-12-22. |
+| Prototype | Report, weapon that changes the role | Berserker becomes Ranger | Role Changes to Ranger | There are no classes. The weapon sets the role. 2026-12-22. |
+| Prototype | Training | Session (No Time Limit) | Training Session (No Time Limit) | Session is never alone. 2026-12-22. |
+| Prototype | Training | Gold Lasts | Gold Runs Out In | One label before and during training. 2026-12-22. |
+| Prototype | Work footer | Work Hours Today 7h 40m left · New day at 6:00 PM | Work Time Remaining 7h 40m · Resets in 4h 12m | Lengths, never clock times. Owner, 2026-12-22 19:36 UTC. |
+| Prototype | Work order | Takes 2 h 10 m · done 4:15 PM | Duration 2h 10m, then Time Remaining 2h 10m once started | Lengths, never clock times. Owner, 2026-12-22 19:36 UTC. |
 | Live game | Account | I couldn't connect. Try again. | Connection lost. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:21) |
 | Live game | Account | I couldn't connect. Pressing it again is safe. | Connection lost. It is safe to try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:48) |
 | Live game | Account | I couldn't connect, so your account is still set to be deleted. Try again. | Connection lost. The account is still scheduled for deletion. Try again. | The interface speaks as “I”. Interface language has no narrator. (account.js:68) |
@@ -63,6 +75,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Burning Tower | Kill XP: 50% of hunting | XP/h: About 50% of Hunting | False as written: a kill gives 37.5%. The hour is about half. (tower.js, session-modes.js) |
 | Live game | Catacomb | {room} min per room | {room}m per room | Standard number and time format. (catacomb.js:29) |
 | Live game | Catacomb | {room} min | {room}m | Standard number and time format. (catacomb.js:31) |
+| Live game | Chat | Message everyone… | Send a message to Global... | Names the channel Owner, 2026-12-22. |
 | Live game | Chat, Friends and Party | Whose lines | Show Messages From | Conversational. A standard label or state says it faster. (social.js:8) |
 | Live game | Chat, Friends and Party | Asking the Crier… | Announcing… | Conversational. A standard label or state says it faster. (social.js:12) |
 | Live game | Chat, Friends and Party | You're a party of one. Invite a player or pick a hunt. | No party members. Invite a player or choose a hunting ground. | Conversational. A standard label or state says it faster. (social.js:53) |
@@ -70,6 +83,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Chat, Friends and Party | No invites | No Invitations | The approved term, the same on every screen. (social.js:61) |
 | Live game | Chat, Friends and Party | Waiting for an answer | Awaiting Reply | The approved term, the same on every screen. (social.js:39) |
 | Live game | Chat, Friends and Party | {from}: party invite | Party invitation from {from} | Names the action, so the player can predict what the press does. (social.js:58) |
+| Live game | Chat, party tab | No messages yet | No party messages yet. | The party tab. Other tabs name their own channel. Owner, 2026-12-22 13:46 UTC. |
 | Live game | Clan | Invites for you | Clan Invitations | The approved term, the same on every screen. (clan.js:13) |
 | Live game | Clan | Invite only | Invitation Only | The approved term, the same on every screen. (clan.js:23) |
 | Live game | Clan | You founded {name}, and you lead it. | {name} was founded. | Conversational. A standard label or state says it faster. (clan.js:38) |
@@ -101,8 +115,10 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Events | Ends in {mins} min | Ends in {mins}m | Standard number and time format. (events.js:17) |
 | Live game | Every Trait tooltip (74) | +{pct}% damage vs targets above {hp}% health | Deals {x}% more damage to enemies above {hp}% health. | Each Trait’s sentence is in section 10 of the guide, checked against the rule in the code. |
 | Live game | Every button and tab | Sentence case: Leave hunt, Take off, Sell junk | Title case: Leave Hunt, Unequip, Sell Junk | The prototypes use title case. About all live controls follow the older sentence-case rule, so this changes with each rebuilt screen. |
+| Live game | Every screen | gp an hour | gp/h | Owner, 2026-12-22. |
 | Live game | Factions | Swap to the {side}? | Change faction to the {side}? | Names the action, so the player can predict what the press does. (factions.js:63) |
 | Live game | Farm | Grows in {hours} h. {status} | Growth Time {hours}h | Standard number and time format. (farm.js:79) |
+| Live game | HUD | 214 online | 214 Players Online | In the game only. Sign-in shows no count. Owner, 2026-12-22. |
 | Live game | Heroes | What the icons open | Icon Guide | Conversational. A standard label or state says it faster. (heroes.js:32) |
 | Live game | Heroes | Nothing worn | No Equipment | Conversational. A standard label or state says it faster. (heroes.js:24) |
 | Live game | Heroes | Worn | Equipped | The approved term, the same on every screen. (heroes.js:27) |
@@ -114,6 +130,10 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Heroes | How this hero fights | Combat Role | The approved term, the same on every screen. (heroes.js:143) |
 | Live game | Heroes | {names} joined you. They're waiting in town. | {names} joined. Waiting in town. | Uses a pronoun for a hero or a character. (heroes.js:165) |
 | Live game | Heroes | Short: {what} | Missing: {what} | The approved term, the same on every screen. (heroes.js:173) |
+| Live game | Heroes | Recruits Available | Heroes Available; button Recruit Heroes | Owner, 2026-12-22. |
+| Live game | Heroes and HUD | In town, idle | Idle in Havora | The hero's real location fills the name. Owner, 2026-12-22 13:46 UTC. |
+| Live game | Heroes and HUD | Level, Melee beside each other | Hero Level, Melee Skill | Where both stand together and could be confused Owner, 2026-12-22. |
+| Live game | Hunt Loot | This Hunt | Hunt Loot | Heading of the loot list Owner, 2026-12-22 13:46 UTC. |
 | Live game | Hunt Preparation | Fights as | Combat Role | The approved term, the same on every screen. (prep.js:50) |
 | Live game | Hunt Preparation | Fighting style | Combat Stance | Names the action, so the player can predict what the press does. (prep.js:62) |
 | Live game | Hunt Preparation | You run up to your target. | Moves into melee range of the target. | Unclear who or what is affected. (prep.js:72) |
@@ -139,6 +159,11 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Hunt Report | {what} never used ({why}) | {what}: not used ({why}) | Conversational. A standard label or state says it faster. (report.js:89) |
 | Live game | Hunt Report | down to the gold you wanted to keep | Gold Reserve reached | “Gold you wanted to keep” is a description. Gold Reserve is the term. (report.js:98) |
 | Live game | Hunt Report | {monster} took {name} down to {pct}% health. | {monster} reduced {name} to {pct}% HP. | Conversational. A standard label or state says it faster. (report.js:109) |
+| Live game | Hunt Report | Ground outgrown at Level 5 | You've outgrown this hunting ground. | A sentence: the hunt ended at the ground's maximum Level. The number stays in Maximum Level. Owner, 2026-12-22 13:46 UTC. |
+| Live game | Hunt Report | (first hunt only) | You're ready for a greater challenge. | The first hunt only. Later hunts keep "You've outgrown this hunting ground." Owner, 2026-12-22. |
+| Live game | Hunt Report | Levels gained as a sentence | 4 Levels Gained | 1 Level Gained for one Owner, 2026-12-22. |
+| Live game | Hunt Report | (none) | View Statistics | Button Owner, 2026-12-22. |
+| Live game | Hunt Report | (none) | Rewards Claimed Today | The Tasks list says Rewards Claimed. Hunting tasks pay automatically, so never write Ready to Claim or a Claim button for them. Owner, 2026-12-22. |
 | Live game | Hunt summary | Coins | Gold Collected | The approved term, the same on every screen. (summary.js:22) |
 | Live game | Hunt summary | {amount} per hour | {amount}/h | Standard number and time format. (summary.js:25) |
 | Live game | Hunt summary | Equip {count} better pieces | Equip Upgrades ({count}) | The approved term, the same on every screen. (summary.js:35) |
@@ -197,6 +222,9 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Hunts | {count} packs of {size}, respawn {secs} s | {count} packs of {size}, respawn {secs}s | Standard number and time format. (hunts.js:39) |
 | Live game | Hunts | {count} pack of {size} + boss, respawn {secs} s | {count} pack of {size} + boss, respawn {secs}s | Standard number and time format. (hunts.js:40) |
 | Live game | Hunts | {count} packs of {size} + boss, respawn {secs} s | {count} packs of {size} + boss, respawn {secs}s | Standard number and time format. (hunts.js:40) |
+| Live game | Hunts | Next ground | Recommended Hunt | Owner, 2026-12-22 15:47 UTC. Replaces Next Hunting Ground. |
+| Live game | Inventory | More | Item Details | Only where that is what it opens. Owner, 2026-12-22 13:46 UTC. |
+| Live game | Inventory | Slots 14 / 100 | 14 / 100 Slots | Count first Owner, 2026-12-22 13:46 UTC. |
 | Live game | Inventory and Storage | Put on the bar | Add to Action Bar | Names the action, so the player can predict what the press does. (bag.js:23) |
 | Live game | Inventory and Storage | Your plan opened 1 cache. | 1 cache was opened by your Loot Rules. | The approved term, the same on every screen. (bag.js:20) |
 | Live game | Inventory and Storage | Loot plan | Loot Rules | The approved term, the same on every screen. (bag.js:30) |
@@ -227,6 +255,9 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Market | {d} h ago | {d}h ago | Standard number and time format. (market.js:19) |
 | Live game | Market | {d} h left | {d}h left | Standard number and time format. (market.js:23) |
 | Live game | Monster | {secs} s | {secs}s | Standard number and time format. (monster.js:35) |
+| Live game | Objectives | Equip 1 better piece | Equip an Upgrade | For one upgrade. With a count, Equip Upgrades (3). Owner, 2026-12-22 13:46 UTC. |
+| Live game | Objectives | Blessed | Receive a Blessing | The objective only. The status on a hero stays Blessed. Owner, 2026-12-22 13:46 UTC. |
+| Live game | Objectives | Kill count with no name | Giant Rats Defeated | The creature, plural, then Defeated Owner, 2026-12-22. |
 | Live game | Party | Lead | Promote to Leader | The approved term, the same on every screen. (party.js:25) |
 | Live game | Party | Let the front lead | Reset Party Leader | Names the action, so the player can predict what the press does. (party.js:26) |
 | Live game | Party | The hero in front leads again | Reset Party Leader | Names the action, so the player can predict what the press does. (party.js:30) |
@@ -277,6 +308,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Return summary and alerts | Equip upgrades and go back in | Equip Upgrades and Resume Hunt | Names the action, so the player can predict what the press does. (away.js:318) |
 | Live game | Return summary and alerts | {count} s | {count}s | Standard number and time format. (away.js:31) |
 | Live game | Satchel | {m} min | {m}m | Standard number and time format. (satchel.js:20) |
+| Live game | Services | Free below Level 30 | Free Until Level 30 | Blessings Owner, 2026-12-22. |
 | Live game | Shared controls | I couldn't load this. I'm trying again… | Loading failed. Retrying… | The interface speaks as “I”. Interface language has no narrator. (controls.js:64) |
 | Live game | Shared controls | Sure? | Confirm | Names the action, so the player can predict what the press does. (controls.js:73) |
 | Live game | Shared controls | Delete it? | Delete this item? | Names the action, so the player can predict what the press does. (controls.js:58) |
@@ -286,6 +318,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Shell | Hearth powders are booked for {n} min. You weren't charged. | Hearth powders are booked for {n}m. You weren't charged. | Standard number and time format. (shell.js:124) |
 | Live game | Shell | A round is already going, and you weren't charged. Try again in {x} s. | A round is already going, and you weren't charged. Try again in {x}s. | Standard number and time format. (shell.js:125) |
 | Live game | Shell | The Crier is busy, and you weren't charged. Try again in {x} s. | The Crier is busy, and you weren't charged. Try again in {x}s. | Standard number and time format. (shell.js:130) |
+| Live game | Shop and Services | Need 140 more | Need 140 More gp | The reason beside a button. As a label and value it stays Gold Needed. Owner, 2026-12-22. |
 | Live game | Shop, Services and Market | Take off | Unequip | Names the action, so the player can predict what the press does. (shop.js:38) |
 | Live game | Shop, Services and Market | Yours while Premium runs | Available with Premium | Conversational. A standard label or state says it faster. (shop.js:26) |
 | Live game | Shop, Services and Market | Reading Premium… | Loading Premium… | Conversational. A standard label or state says it faster. (shop.js:54) |
@@ -368,7 +401,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Live game | Work | The shop pays {price} per 100 | Shop Value {price} per 100 | The approved term, the same on every screen. (work.js:191) |
 | Live game | Work | 100 covers about {hunt} of hunting | 100 is enough for {hunt} of hunting. | The approved term, the same on every screen. (work.js:193) |
 
-## Already corrected (589)
+## Already corrected (595)
 
 | Where | Screen | Existing wording | Proposed wording | Reason |
 |---|---|---|---|---|
@@ -506,6 +539,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Heroes · Roster | Show | View Hero | Names what the click does. Its tooltip adds “Other heroes keep hunting and working.” |
 | Prototype | Heroes · Tabs | Alerts · 1 | Alerts (1) | Standard counter. |
 | Prototype | Hunt Analyzer | When a Hero Runs Out of Stamina | When Stamina Runs Out | Section 2 |
+| Prototype | Hunt Analyzer tabs | Taken · Dealt | Taken · Dealt on the tab, Damage Taken · Damage Dealt in the tooltip and heading | Owner, 2026-12-22. Short tabs, full words in the tooltip and heading. |
 | Prototype | Hunt Report | 7 h 40 m | 7h 40m | The guide’s term. |
 | Prototype | Hunt Report | Profit | Net Profit | The guide’s term. |
 | Prototype | Hunt Report | Gold Looted | Gold Collected | The guide’s term. |
@@ -513,7 +547,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Hunt Report | 7 Levels Gained | 7 Party Levels Gained (one hero: 4 Levels Gained) | The guide’s term. |
 | Prototype | Hunt Report | Returned Together / Party Fell Back | Party Returned / Party Retreated | The guide’s term. |
 | Prototype | Hunt Report | Stamina Spent / Stamina Left | Out of Stamina / Stamina Remaining | The guide’s term. |
-| Prototype | Hunt Report | Ground Outgrown at Level 5 | Level Limit Reached | The game ends the hunt at a ground’s Level limit, so the line is true. |
+| Prototype | Hunt Report | Ground Outgrown at Level 5 | You've outgrown this hunting ground. | Owner, 2026-12-22 13:46 UTC. Replaces Level Limit Reached. |
 | Prototype | Hunt Report | Break All Rare / Break All Seals | Open All Rare (9) / Open All (14) | The guide’s term. |
 | Prototype | Hunt Report | Auto Open | Auto-open Seals | The guide’s term. |
 | Prototype | Hunt Report | Continue | Continue Hunting | The guide’s term. |
@@ -755,8 +789,10 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Sign-in and Heroes | (missing) | Idle MMORPG / Play Solo or with Friends | Keeps the genre clear beside a tagline that does not name it |
 | Prototype | Sign-in and Heroes | Sign In (window title) | Welcome Back | Your suggestion. |
 | Prototype | Sign-in and Heroes | (missing) | New to Hearthrise? / Create Account | Create Account is easier to find |
+| Prototype | Sign-in and Heroes | (missing) | Left out | Owner, 2026-12-22. Players always stay signed in. |
 | Prototype | Sign-in and Heroes | (missing) | Forgot Password? | Owner's wording |
-| Prototype | Sign-in and Heroes | (missing) | Servers Online / Maintenance at 9:00 PM | Status can come from the live status file and a server time check. The time is a stand-in |
+| Prototype | Sign-in and Heroes | (missing) | Servers Online / Maintenance in 2h 15m | Lengths, never clock times. Owner, 2026-12-22 19:36 UTC. |
+| Prototype | Sign-in and Heroes | (missing) | Left out | Owner, 2026-12-22. Until the server can give a real number before sign-in. |
 | Prototype | Sign-in and Heroes | Email or password incorrect. | Incorrect email or password. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | This email is not confirmed yet. | Email not confirmed. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | Hearthrise can’t be reached. Check the internet connection. | Unable to connect. Check your internet connection. | Direct, standard wording |
@@ -779,7 +815,7 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Sign-in and Heroes | Copied. | Account ID copied. | Familiar label |
 | Prototype | Sign-in and Heroes | Not on the invite list yet. | This account is not on the invite list yet. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | Hearthrise Opens | Servers Open | Familiar label |
-| Prototype | Sign-in and Heroes | Saturday 12:00 PM | Saturday, 12:00 PM | Familiar label |
+| Prototype | Sign-in and Heroes | Saturday 12:00 PM | Servers Open In: 1d 14h | Lengths, never clock times. Owner, 2026-12-22 19:36 UTC. |
 | Prototype | Sign-in and Heroes | Not open yet. | Servers are not open yet. | Familiar label |
 | Prototype | Sign-in and Heroes | This account was banned by the Game Master. Appeals are heard on Discord. | This account was banned by a Game Master. Appeals are handled on Discord. | Direct, standard wording |
 | Prototype | Sign-in and Heroes | Hearthrise Discord | Join Discord | Familiar label |
@@ -943,14 +979,14 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Training | Open | Use | Familiar label |
 | Prototype | Training | Pay … gp | Buy | The button repeats the action |
 | Prototype | Training | Buy | Buy for … gp | Familiar label |
-| Prototype | Training | 10 bought today. New day at 12:00 AM. | Daily limit reached. Resets at 6:00 PM. | Daily limits reset at midnight UTC, shown in the player’s own time. 6:00 PM is a stand-in |
+| Prototype | Training | 10 bought today. New day at 12:00 AM. | Daily limit reached. Resets in 4h 12m. | Lengths, never clock times. Owner, 2026-12-22 19:36 UTC. |
 | Prototype | Training | … gp short. | Missing Gold: … gp | Familiar label |
 | Prototype | Training | Training goes on with the game closed. | Training continues offline. | Direct, standard wording |
 | Prototype | Training | Purse | Gold | Familiar label |
 | Prototype | Training | (missing) | The hour already paid for is not refunded. / Start Training (… gp/h) | Missing before |
 | Prototype | Training | Turnip Juice, 14 left | Turnip Juice ×14 | Familiar label |
-| Prototype | Work footer | Work Hours Today 7h 40m left · New day at 6:00 PM | Work Time Remaining 7h 40m · Resets at 6:00 PM | Section 10 (replaces my 01:05Z "New day at") |
-| Prototype | Work order | Takes 2 h 10 m · done 4:15 PM | Duration 2h 10m / Completion Time 4:15 PM | Section 10 |
+| Prototype | Work | Pick a job (empty work order) | Choose a Job (gathering), Choose a Recipe (the rest) | Matches “Locked Recipes” on the same screen. |
+| Prototype | Work | Stop keeps what is made. | Ends the job. Finished items are kept. Unused ingredients are returned. | Checked in the server. Adds unused fees where a job has a fee. |
 | Prototype | Work order | Earns 5,400 Cooking XP | XP Earned 5,400 Cooking | Section 10 |
 | Prototype | Work order | Worth 1,512 gp at the Shop | Shop Value 1,512 gp | Section 10 |
 | Prototype | Work order | Held 2,190 · Short 40 | Owned 2,190 · Missing 40 | Section 10 (colon dropped: label-value row) |
@@ -961,3 +997,6 @@ Companion to `HEARTHRISE-LANGUAGE-GUIDE.md`. "Already corrected" means in the pr
 | Prototype | Work · Workstation tiers | Handmade · Fitted · Guild · Master · Hearth-marked | Rustic · Sturdy · Artisan · Masterwork · Hearthforged | You chose these on 2026-12-22. “Reinforced” and “Fitted” are gear cuts, so neither names a tier. The Work prototype shows them. |
 | Prototype | Work, finished job | Experience 5,400 Cooking | XP Earned 5,400 Cooking | Section 10 |
 | Prototype | Workbenches | Brick oven, iron door, short chimney (picture captions); "255 generations" | Level 21–40 · 5% faster; count removed | Players never see art notes |
+| Live game | Havora | Cinnabar | Emberdust | Hearth powder, burns red. Owner, 2026-12-22. Built for v0.3.37, not live yet. The item id does not change. |
+| Live game | Havora | Quicklime | Frostsalt | Hearth powder, burns white. Owner, 2026-12-22. Built for v0.3.37, not live yet. The item id does not change. |
+| Live game | Havora | Borax | Verdant Ash | Hearth powder, burns green. Owner, 2026-12-22. Built for v0.3.37, not live yet. The item id does not change. |

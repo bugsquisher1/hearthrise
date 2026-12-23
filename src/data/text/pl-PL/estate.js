@@ -9,7 +9,7 @@ export const ESTATE = {
   priced: '{action} — {price}',
   view_house: 'Zobacz Dom',
   board_plant: 'Zasadź',
-  lot: 'Wymaga: {home}',
+  lot: 'Brak aktu: {home}',
   lot_deed: 'Akt własności: {home}',
   lot_plots: 'Grządki',
   from_to: '{from} → {to}',

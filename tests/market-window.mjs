@@ -158,7 +158,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   ok('W7', n.rows.length === 3 && n.newest === T0 + 4 * 60000, 'only sold and returned, newer than the last told: ' + n.rows.length);
   ok('W7', N.noticesSince(hist, T0 + 4 * 60000).rows.length === 0, 'nothing is told twice');
   const away = N.noticeLines(n.rows, true);
-  ok('W7', /^While away, the Weighhouse sold 2 lots for 39 gp\. Received: 36 gp$/.test(away[0].text), 'the away line says what the seller received: ' + away[0].text);
+  ok('W7', /^The Weighhouse sold 2 lots for 39 gp while you were away\. Received: 36 gp$/.test(away[0].text), 'the away line says what the seller received: ' + away[0].text);
   ok('W7', /^2 Coal unsold, back in storage$/.test(away[1].text), 'the return: ' + away[1].text);
   const one = N.noticeLines(n.rows.filter((x) => x.qty === 2 && x.what === 'sold'), false);
   ok('W7', /^The Weighhouse sold 2 Coal for 26 gp\. Received: 24 gp$/.test(one[0].text), 'one sale online: ' + one[0].text);

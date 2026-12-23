@@ -225,8 +225,6 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en depth.ideal': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en crew.you': ['second-person', 'the language guide\'s rule 11: "your" and "You" stay in a label that tells this account\'s things from another player\'s, as Your Heroes does: the banner over this account\'s seats and its row on a board'],
   'en crew.in_your_party': ['second-person', 'the language guide\'s rule 11: "your" and "You" stay in a label that tells this account\'s things from another player\'s, as Your Heroes does: a friend in this party, not in another one'],
-  'en clan.invite_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
-  'en clan.removed_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en shop.offer_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en shop.offer_alert_many.one': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en shop.offer_alert_many.other': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],

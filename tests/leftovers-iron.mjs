@@ -274,12 +274,12 @@ async function wardrobeRules(open, shot, fails) {
     if (keeps().length || !new RegExp('Keep Pine Feller for ' + price + ' Crowns\\? Available To Every hero Crowns After Purchase ' + (1250 - price) + ' Cancel Keep', 'i').test(await read())) fails.push('LO-8 Keep did not ask first: ' + JSON.stringify([keeps().length, await read()]));
     await page.click(S + '[data-hs-act="confirm-yes"]');
     await page.waitForTimeout(900);
-    if (keeps().length !== 1 || keeps()[0].p_price_seen !== price || !/Available Kept for every hero/i.test(await read()) || (await page.$(S + '[data-hs-act="wd-keep"]'))) fails.push('LO-8 one Keep sent ' + JSON.stringify([keeps(), await read()]));
+    if (keeps().length !== 1 || keeps()[0].p_price_seen !== price || !/Available Owned by All Heroes/i.test(await read()) || (await page.$(S + '[data-hs-act="wd-keep"]'))) fails.push('LO-8 one Keep sent ' + JSON.stringify([keeps(), await read()]));
     if (!/Kept ?1/i.test(await words(page, S + '.sp-cats'))) fails.push('LO-8 the Kept shelf is not offered: ' + JSON.stringify(await words(page, S + '.sp-cats')));
     /* a balance short of the price, then Premium lapsed with one look kept */
     await push({ open: true, balance: 150, worn: null });
     await pick('barrow_graveknight');
-    if (!/Need \d+ more Crowns/i.test(await read()) || !(await page.$(S + '[data-hs-act="wd-keep"]:disabled'))) fails.push('LO-8 a short balance reads ' + JSON.stringify(await read()));
+    if (!/Need \d+ More Crowns/i.test(await read()) || !(await page.$(S + '[data-hs-act="wd-keep"]:disabled'))) fails.push('LO-8 a short balance reads ' + JSON.stringify(await read()));
     await push({ premium: false, kept: ['hold_captain'], worn: null });
     const lapsed = await words(page, S + '.sp-case');
     await shot(page, 'leftovers-wardrobe-lapsed');
@@ -375,7 +375,7 @@ async function hearthRules(open, shot, fails) {
       await page.click(mark);
       await page.waitForTimeout(900);
       const rule = sent(s, 'hr_flame_stoke_set'), now = await words(page, w('hearth') + '.ti-counter');
-      if (rule.length !== 1 || rule[0].body.p_rule.sell_rest !== true || was || !(await lit()) || /Sell the rest: O/i.test(now)) fails.push('LO-2 Sell the Rest sent ' + JSON.stringify(rule.map((x) => x.body)) + ' and reads ' + JSON.stringify(now));
+      if (rule.length !== 1 || rule[0].body.p_rule.sell_rest !== true || was || !(await lit()) || /Sell the Rest: O/i.test(now)) fails.push('LO-2 Sell the Rest sent ' + JSON.stringify(rule.map((x) => x.body)) + ' and reads ' + JSON.stringify(now));
     }
     if (errors.length) fails.push('LO-2 console errors: ' + errors.slice(0, 2).join(' | '));
     await ctx.close();

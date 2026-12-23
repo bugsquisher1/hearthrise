@@ -276,7 +276,7 @@ async function run(base) {
   /* The Hunts window is the list (hunts.js) and the picked ground's page (hunt-detail.js, master-detail 2026-10-22). */
   const win = read('src/shell/windows/hunts.js') + read('src/shell/windows/hunt-detail.js');
   /* G9 AN OUTGROWN GROUND IS NEVER OFFERED (blind playthrough 2026-11-19, P1, played: a Level 5 leader with a Level 1 friend saw the Mill Cellar
-     "Outgrown · Recommended" with Enter with party on, and the refusal said "Wren is not ready"; the door refuses the leader `outgrown`). By the
+     "Outgrown · Recommended" with Enter with Party on, and the refusal said "Wren is not ready"; the door refuses the leader `outgrown`). By the
      server's Levels: the advice skips a ground the top Level has outgrown, Enter is off saying who outgrew it, and the server's seat refusal is said
      as outgrown, naming the hero and the ground. A floor is still only a warning (W2): this is the door's exit, not the floor. */
   {
@@ -352,7 +352,7 @@ async function run(base) {
     ok('W2', win.includes('own: page ? going.length : 0') && win.includes('own: uiIron(ctx.doc) ? sends.length : 0') && win.includes('sends = goingOwn(ctx.peers(), cs, lead, rejoining);'), 'the page and its press do not both say how many of this account\'s heroes go');
   }
   /* a leader who changes the Risk after asking has told nobody of the new one: every Risk is its own ask, the same one the same (12-targets 12), and the end
-     card's Hunt again (goAskOf) reads the server's the same way */
+     card's Hunt Again (goAskOf) reads the server's the same way */
   {
     const perRisk = (risk) => asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }]), risk }).key;
     const keys = ['bold', 'steady', 'careful', null].map(perRisk);
@@ -360,7 +360,7 @@ async function run(base) {
     const card = (risk) => HW.goAskOf({ read: (k) => (k === 'danger' ? { risk, held: {}, playing: null } : k === 'level' ? { xp: 0, level: 10, into: 0, need: 100 } : undefined) },
       'mosslight_glade', { party: lead([{ seat: 1, name: 'Tobin', level: 5 }]) });
     ok('W2', !!card('bold') && card('bold').tell === true && card('bold').key !== card('steady').key && card('bold').key === card('bold').key,
-      'the end card\'s Hunt again asks ' + JSON.stringify([card('bold'), card('steady')]));
+      'the end card\'s Hunt Again asks ' + JSON.stringify([card('bold'), card('steady')]));
   }
   ok('W2', asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }) }) === null && asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }), rejoining: true }) !== null, 'a member\'s Enter (the leader\'s) or its Rejoin asks wrong');
   ok('W2', /:alone$/.test((asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] }) || {}).key || '') && asks({ level: 20, free: [{ slot: 1, name: 'Kett' }], rejoining: true }) === null, 'a hero leaving its own in town is asked ' + JSON.stringify(asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] })));
@@ -377,10 +377,10 @@ async function run(base) {
     ok('W2', sc.msg === 'newer' && sc.asked === null, 'dropping an ask took a newer line with it');
   }
   /* AN ASK THAT TELLS THE PARTY STANDS ONLY ONCE IT WAS TOLD (armed-ask.js armTold): a refused or a lost telling arms nothing, its own line stays, and the next
-     press asks again; and every press that tells the party answers through it (the sweep: Enter and the end card's Hunt again; Set as next hunt tells nobody),
+     press asks again; and every press that tells the party answers through it (the sweep: Enter and the end card's Hunt Again; Set as next hunt tells nobody),
      the boss panels' press (room-risk.js warnFirst, BR-1) by opening its drawn confirm only once the party was told (confirm-press CP-ROOM plays it) */
   {
-    const told1 = { msg: 'Under Level 16 · Party warned', asked: null }, no = { msg: 'Your party wasn\'t warned. Too many changes at once. Try again in a minute.', asked: null }, lost = { msg: 'x', asked: null };
+    const told1 = { msg: 'Under Level 16 · Party warned', asked: null }, no = { msg: 'Your party wasn\'t warned. Too many changes at once. Try Again in a minute.', asked: null }, lost = { msg: 'x', asked: null };
     AA.armTold(told1, { key: 'k' }, { ok: true }, told1, () => {}); AA.armTold(no, { key: 'k' }, { ok: false, error: 'rate_limited' }); AA.armTold(lost, { key: 'k' }, undefined);
     ok('W2', AA.askStands(told1, 'k') && !AA.askStands(no, 'k') && no.msg.startsWith('Your party wasn\'t warned') && !AA.askUp(no) && !AA.askUp(lost), 'a telling that did not land still asked: ' + JSON.stringify([told1, no, lost]));
     let tells = 0;
@@ -391,7 +391,7 @@ async function run(base) {
         + (s8.match(/=> warnPartyGround\(ctx\.account, ctx\.character, room\), t\('hunts\.telling'\), \(\) => t\('hunts\.room_warned'\), ctx\.character\)\s*\.then\(\(r\) => \{ if \(r && r\.ok\) \{ toldDrawn\(sc, ctx\.character, \(\) => !!sc\.warned, \(\) => dropPartyPick\(ctx\.account, ctx\.character\)\); open\(\); \} else repaint\(\); \}\);/g) || []).length,
         f + ' tells the party and arms its ask whatever the answer, or never takes it back');
     }
-    ok('W2', tells === 3, 'CONTROL: ' + tells + ' presses tell the party, want Enter, Hunt again and a boss panel');
+    ok('W2', tells === 3, 'CONTROL: ' + tells + ' presses tell the party, want Enter, Hunt Again and a boss panel');
     /* WHAT IT TOLD ENDS WITH IT (1115-far-pick-taken-back.sql): the ask over by any way out, for TOLD_BACK_MS, takes it back, once; never while it stands, over a press
        in flight, over a refused telling, or over a newer telling of the same leader's from any window */
     const S = AA.TOLD_BACK_MS, T0 = 1e6;
@@ -450,7 +450,7 @@ async function run(base) {
     'hr_hunt_enter_for / hr_hunt_enter do not answer below_range');
 
   /* W6 A BAG NEARLY FULL IS ASKED ABOUT (lane/bag-full-party, QA pass 18 P1-1: the four went in at 91, 90, 97 and 97 of 100 spaces unasked and the last
-     space ended the day). Every Enter, Hunt again and Carry on names this account's going heroes whose bag stands at the near-full line, with their
+     space ended the day). Every Enter, Hunt Again and Carry on names this account's going heroes whose bag stands at the near-full line, with their
      spaces, once: a leader's Start reads every own hero seated in its party, any other press the hero alone. The hero's checklist says it too. */
   {
     const IS = await import(pathToFileURL(join(base, 'src/session/item-sections.js')).href + '?t=' + Math.random());
@@ -480,9 +480,9 @@ async function run(base) {
     const k98 = (asks({ level: 20, full: [{ name: 'Wren', used: 98, cap: 100 }] }) || {}).key, k97 = (asks({ level: 20, full: [{ name: 'Wren', used: 97, cap: 100 }] }) || {}).key;
     ok('W6', !!k98 && !!k97 && k98 !== k97, 'a bag that filled further is not asked afresh');
     const card = HW.goAskOf(Object.assign({}, four[0], { read: (k) => (k === 'level' ? { xp: 0, level: 40, into: 0, need: 100 } : four[0].read(k)) }), 'mosslight_glade', { heroes: p });
-    ok('W6', !!card && /Wren's bag is at 97 of 100\./.test(card.words), 'the end card\'s Hunt again for the party is not asked about its bags: ' + JSON.stringify(card));
+    ok('W6', !!card && /Wren's bag is at 97 of 100\./.test(card.words), 'the end card\'s Hunt Again for the party is not asked about its bags: ' + JSON.stringify(card));
     const group = HW.groupAskOf([{ slot: 2, name: 'Wren', level: 40, hunt: 'mosslight_glade', risk: 'steady', bag: room }]);
-    ok('W6', !!group && /^Wren's bag is at 97 of 100\. Press again to go\.$/.test(group.words), 'Carry on and Hunt again, all four do not ask about a bag at the line: ' + JSON.stringify(group));
+    ok('W6', !!group && /^Wren's bag is at 97 of 100\. Press again to go\.$/.test(group.words), 'Carry on and Hunt Again, all four do not ask about a bag at the line: ' + JSON.stringify(group));
     /* a bag already full: its hero stays home (1205-full-bag-stays-home.sql), so no way in asks to press again over it (blind player 2026-12-22) */
     const brim = hero(3, 'Tamsyn', 100, names), brimRoom = IS.bagRoomOf(brim);
     ok('W6', brimRoom.near === true && HW.fullBagsOf([four[1], brim]).map((b) => b.name).join() === 'Hollis'
@@ -499,7 +499,7 @@ async function run(base) {
       && bagLines(four[2]) === '!Bag: 97 / 100 Slots', 'Before you go reads the bags ' + JSON.stringify([bagLines(four[0], p), bagLines(four[2])]));
     ok('W6', read('src/shell/windows/hunts.js').includes('const going = goingOwn(ctx.peers(), cs, party, ') && read('src/shell/windows/hunts.js').includes('other: other ? other.name : null, going });'), 'the Hunts page does not hand Before you go the heroes Enter sends');
     for (const f of ['src/shell/windows/hunts.js']) ok('W6', (read(f).match(/full: fullBagsOf\(sends\)/g) || []).length === 2 && (read(f).match(/sends = goingOwn\(ctx\.peers\(\), cs, /g) || []).length === 2, f + ' does not hand both Enter asks the going heroes\' bags');
-    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes = goingOwn(ctx.peers(), cs, party, rejoining);') && read('src/shell/windows/hunt-summary.js').includes('goAskOf(cs, hunt, { party, rejoining, heroes, '), 'the end card\'s Hunt again does not hand its going heroes\' bags');
+    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes = goingOwn(ctx.peers(), cs, party, rejoining);') && read('src/shell/windows/hunt-summary.js').includes('goAskOf(cs, hunt, { party, rejoining, heroes, '), 'the end card\'s Hunt Again does not hand its going heroes\' bags');
     /* W7 A HERO TAKEN OUT OF ITS TRAINING IS ASKED ABOUT (played 2026-12-23): every press that starts the party names it first, once; a hero that hunts,
        or whose training is over, is never named */
     const out = (h, id, ended) => Object.assign({}, h, { read: (k) => (k === 'hunt' ? { hunt_id: id, session_id: '00000000-0000-4000-8000-00000000b002', ended: !!ended } : h.read(k)) });
@@ -508,7 +508,7 @@ async function run(base) {
     const one = asks({ level: 20, yard }), floor = asks({ yard }), card7 = HW.goAskOf(Object.assign({}, four[0], { read: (k) => (k === 'level' ? { xp: 0, level: 20, into: 0, need: 100 } : four[0].read(k)) }), 'mosslight_glade', { yard });
     ok('W7', !!one && one.tell === false && one.words === 'Hollis: Stops training. Press again to go.' && asks({ level: 20, yard: '' }) === null, 'Enter over a training companion asks ' + JSON.stringify(one));
     ok('W7', !!floor && floor.key !== (asks({}) || {}).key && floor.words.startsWith('Hollis: Stops training. '), 'the floor\'s ask loses the training: ' + JSON.stringify(floor));
-    ok('W7', !!card7 && card7.words === 'Hollis: Stops training. Press again to go.', 'the end card\'s Hunt again over a training companion asks ' + JSON.stringify(card7));
+    ok('W7', !!card7 && card7.words === 'Hollis: Stops training. Press again to go.', 'the end card\'s Hunt Again over a training companion asks ' + JSON.stringify(card7));
     ok('W7', (read('src/shell/windows/hunts.js').match(/yard: yardWords\(sends\)/g) || []).length === 2 && read('src/shell/windows/hunt-summary.js').includes('yard: yardWords(heroes)'), 'Hunts\' page, its press and the end card do not all hand the ask who trains');
     /* the new interface's press already reads Enter Anyway, so its line adds nothing after the words (hunting review H151) */
     const had = globalThis.document;

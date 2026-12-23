@@ -9,11 +9,11 @@ export const SLOTS_TEXT = Object.freeze({
   /* the card's own words (src/app/character-list.js) */
   title: 'Heroes',
   signed_in: 'Signed in as {email}.',
-  unnamed: 'Unnamed hero',
-  empty: 'Empty slot',
+  unnamed: 'Unnamed Hero',
+  empty: 'Empty Slot',
   level: 'Level {level}',
-  name_hero: 'Name hero',
-  create_hero: 'Create hero',
+  name_hero: 'Name Hero',
+  create_hero: 'Create Hero',
   loading: 'Loading heroes…',
   /* a read the server did not answer, or not yet */
   no_answer: 'Couldn\'t connect. Retrying…',

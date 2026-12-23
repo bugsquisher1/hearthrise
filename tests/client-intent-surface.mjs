@@ -102,7 +102,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_job_then_set: 'the combat skill the hero trains when a town job finishes by itself, or null for off: the slot, a skill id the server checks against its training grounds, with a fresh key; no price, count or job is sent and no value moves (job-then-intents.js setJobThen; the start is hr_job_then_start on the server, 1687-job-then-train.sql)',
   hr_hunt_after_set: 'what the hero does when a hunt ends on its own: the slot, a choice id the data lists and, for training, a skill id, with a fresh key; no price, count or job is sent and no value moves (hunt-after-intents.js setHuntAfter)',
   /* Tyler's first playtest (10-18): going hunting and the home storage, both live, reviewed server verbs. */
-  hr_hunt_enter: 'go hunting with names and counts of own supplies; band, stamina and stock are the server’s (CharacterSession.enterHunt; CharacterSession.huntAgain, the Hunt again card)',
+  hr_hunt_enter: 'go hunting with names and counts of own supplies; band, stamina and stock are the server’s (CharacterSession.enterHunt; CharacterSession.huntAgain, the Hunt Again card)',
   hr_bank_move: 'move a stack between the bag and the home storage, value-neutral (CharacterSession.moveStorage)',
   /* The UX flow audit 2026-11-11 (2027-04-13-bank-move-many.sql): ids and a direction, WHOLE stacks at the server’s own count, all or nothing. */
   /* CARRY ON (1024-carry-on.sql, Tyler RULED 27-1): the plan is a read; the press names slots, the gold figure the player was shown and a key */
@@ -283,7 +283,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hearth_burn: 'burn ONE named fuel from the bag in the Great Hearth by its catalogue id and a fresh key; never an amount, an XP figure or a colour (hearth-intents.js burnNamedFuel)',
   /* THE COMPANY FLAME (1063-flame-temper.sql, 1130-lever-sweep.sql; src/session/flame-intents.js, the Hearth panel): the server prices, rooms and journals every unit */
   hr_flame_burn: 'burn up to a count of one Remains from the bag onto the account fire by its catalogue id and a fresh key; never a height, a worth or a luck (flame-intents.js burnRemains)',
-  hr_flame_stoke_set: 'set the stoke rule (Keep full, Keep 2/3, Off) the server clamps to its catalogue; refused while a hero hunts (flame-intents.js setStoke)',
+  hr_flame_stoke_set: 'set the stoke rule (Keep Full, Keep 2/3, Off) the server clamps to its catalogue; refused while a hero hunts (flame-intents.js setStoke)',
   hr_tally_drop: 'give up a held kill task by id; its count is lost (tally-intents.js dropTask)',
   hr_tally_set: 'keep a task, the armour weight she picks for or her slot order, ids only (tally-intents.js setTally)',
   hr_tally_collect: 'in town, be paid for done kill tasks; the server decides what is due, its gold and her pick (tally-intents.js collectTally)',

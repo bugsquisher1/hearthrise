@@ -71,7 +71,7 @@ function measure({ kind, picks }) {
     $('.haway-gone').textContent = 'Away 8h 2m';
     $('.haway-lead').textContent = 'Your party is still hunting.';
     $('.haway-rows').innerHTML = ['Bramble', 'Tamsyn', 'Marigold', 'Osric'].map((n) => '<li class="haway-row"><b>' + n + '</b><span class="haway-said">Still hunting Wickstead.</span><small class="haway-nums">Reached Level 17 and earned 72,287 gp.</small></li>').join('');
-    $('.haway-next').textContent = 'The Burning Tower is open to you. If you lose a fight there, you keep all your XP.';
+    $('.haway-next').textContent = 'The Burning Tower is unlocked. A defeat there costs no XP.';
     $('.haway-lead-go').textContent = 'See the Tower';
     const body = $('[data-hs-body]'), root = $('.haway'), ok = $('.haway-foot [data-hs-act="away-ok"]'), sum = $('[data-hs-act="away-summary"]');
     for (const [say, carry, link] of [['', false, false], ['Carry on: ', true, false], ['with the Summary link: ', false, true]]) {

@@ -570,7 +570,7 @@ const ARMS = {
     const c = cs([], 'Marlow');
     short.title = id;
     const said = X.IW.refusalText(short, c);
-    if (said !== `${d.name} takes ${wc(d.kills)} ${d.noun}. Marlow has 3,214. Gold can't skip kills.`) out.push('title_kills says ' + JSON.stringify(said));
+    if (said !== `${d.name} takes ${wc(d.kills)} ${d.noun}. Marlow has 3,214. Gold can't replace kills.`) out.push('title_kills says ' + JSON.stringify(said));
     if (X.IW.refusalText({ ok: false, error: 'title_owned', title: id }, c) !== 'Marlow already has that title.') out.push('title_owned says ' + X.IW.refusalText({ ok: false, error: 'title_owned', title: id }, c));
     for (const code of ['title_kills', 'title_owned', 'title_not_owned', 'unknown_title']) if (X.IW.refusalWords(code) === X.RW.REFUSAL_FALLBACK) out.push(code + ' has no plain line');
     /* ONE INTENT, THE QUOTE, NO COUNT; a stale quote re-reads; the refusal keeps its title */

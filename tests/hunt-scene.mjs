@@ -321,7 +321,7 @@ async function rules(M) {
       const v = viewer(M, cs);
       const died = clock.t = C0 + DELAY + 60000; v.at(died);
       v.scene.onEvent({ key: 'i:sc37', id: 'sc37', type: 'kill', atMs: S0 + 60000, u: 1, t: 103 }, died);
-      const said = (ms) => { clock.t = died + ms; return v.at(clock.t).floats.some((x) => x.big && x.text === MONSTERS[kind].name + ' defeated!'); };
+      const said = (ms) => { clock.t = died + ms; return v.at(clock.t).floats.some((x) => x.big && x.text === MONSTERS[kind].name + ' defeated.'); };
       const got = [said(600), said(2800), said(3600)].join();
       if (got !== (MONSTERS[kind].boss ? 'true,true,false' : 'false,false,false')) bad.push(kind + ' ' + got);
     }

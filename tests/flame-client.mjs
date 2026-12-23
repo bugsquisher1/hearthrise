@@ -17,7 +17,7 @@
 //   FC-1  THE READER (src/session/flame-sections.js): dark (no section) reads null and no hunt; lit, the section reads as the server sent it,
 //         a malformed hunt row is dropped, and a hunt's flame is the row of ITS session (the luck it froze, the Remains it burned)
 //   FC-2  THE RETURN CARD (src/shell/windows/away.js awayBlockOf): a hunt's block says what it burned and the Rare chance it rolled at, the
-//         server's numbers ("Hearth: burned 41 Remains · Luck +26%"); only the burn, or only the chance, when the other is none;
+//         server's numbers ("Hearth: burned 41 Remains · Luck: +26%"); only the burn, or only the chance, when the other is none;
 //         nothing for a hunt the section does not list, a town job or a dark section
 //   FC-3  THE HEARTH PANEL (src/shell/hearth-model.js, lane/cloud-company-flame): the head reads the section as sent (Level, height / room to
 //         the tenth, floored, the Rare chance, the burn an hour from the server's rate), the Remains the bag holds best band first and never
@@ -82,17 +82,17 @@ async function pure(base) {
   const bag = [{ id: 'bones', qty: 30 }, { id: 'oak_logs', qty: 5 }, { id: 'grave_dust', qty: 2 }];
   const lit3 = csOf({ flame: { ...SECTION, fuel: { bones: 1, grave_dust: 45 }, stoke: { keep: 'two_thirds', own_first: true } } });
   const m = HM.hearthModel(FS.flameOf(lit3), bag, false);
-  if (!m || m.title !== 'This Hearth is Level 7. It holds more fire as it rises.' || m.height !== 'The fire holds 14.2 of 19.6.' || m.luck !== 'Luck +21.7% rare drops') out.push('FC-3 the head reads ' + JSON.stringify(m && [m.title, m.height, m.luck]));
+  if (!m || m.title !== 'Hearth Level 7. Fire capacity rises with Level.' || m.height !== 'Fire: 14.2 / 19.6' || m.luck !== 'Luck: +21.7% Rare Drop Chance') out.push('FC-3 the head reads ' + JSON.stringify(m && [m.title, m.height, m.luck]));
   /* the plain lead line and the luck readout (lane/hearth-clarity, Tyler 2026-12-07: the window explained itself in invented words): the
      skeleton leads with what the window is for, the luck is the envelope's permille as a percent at the tenth, and the bar is its share of the room */
   const HW = await u('src/shell/windows/hearth.js');
-  const lead = 'Burn monster Remains here to raise your luck. More luck means more rare drops.';
+  const lead = 'Burn monster Remains here to raise Rare Drop Chance.';
   if (m.lead !== lead || !HW.renderHearth().includes('<p class="hfl-lead">' + lead + '</p>') || /Inner Flame|Stoke/.test(HW.renderHearth())) out.push('FC-3 the lead line reads ' + JSON.stringify(m && m.lead));
   if (Math.abs(m.fill - 14200 / 19660) > 1e-9) out.push('FC-3 the bar reads ' + m.fill);
   const ember1 = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, luck_pm: 1 } })), [], false);
-  if (ember1.luck !== 'Luck +0.1% rare drops') out.push('FC-3 a first burn luck reads ' + JSON.stringify(ember1.luck));
+  if (ember1.luck !== 'Luck: +0.1% Rare Drop Chance') out.push('FC-3 a first burn luck reads ' + JSON.stringify(ember1.luck));
   /* the burn an hour is the height times the server's rate: 14,200 x 79,000 / 1,000,000 = 1,121 milli-points */
-  if (!m || m.burns !== 'Each hunting hero uses 1.1 an hour.') out.push('FC-3 the burn reads ' + JSON.stringify(m && m.burns));
+  if (!m || m.burns !== 'Fire Used per Hunting Hero: 1.1/h') out.push('FC-3 the burn reads ' + JSON.stringify(m && m.burns));
   if (!m || m.remains.map((r) => r.id + ':' + r.qty).join(',') !== 'grave_dust:2,bones:30' || !m.remains.every((r) => r.canBurn)) out.push('FC-3 the Remains read ' + JSON.stringify(m && m.remains));
   if (!m || m.keeps.map((k) => k.keep + (k.on ? '*' : '') + (k.can ? '' : '-')).join(',') !== 'full,two_thirds*-,off') out.push('FC-3 the stoke reads ' + JSON.stringify(m && m.keeps));
   const busy = HM.hearthModel(FS.flameOf(lit3), bag, true);
@@ -102,9 +102,9 @@ async function pure(base) {
   if (HM.hearthModel(FS.flameOf(dark), bag, false) !== null) out.push('FC-3 a dark section shows a panel');
   /* FC-3 SELL THE REST (1250): the switch reads the server's rule, off while a press is in flight */
   const sellOn = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, stoke: { keep: 'full', sell_rest: true } } })), bag, false);
-  if (!sellOn.sellRest.on || !sellOn.sellRest.can || m.sellRest.on || busy.sellRest.can || sellOn.sellRest.label !== 'Sell the rest') out.push('FC-3 the Sell the rest switch reads ' + JSON.stringify([sellOn.sellRest, m.sellRest, busy.sellRest]));
+  if (!sellOn.sellRest.on || !sellOn.sellRest.can || m.sellRest.on || busy.sellRest.can || sellOn.sellRest.label !== 'Sell the Rest') out.push('FC-3 the Sell the Rest switch reads ' + JSON.stringify([sellOn.sellRest, m.sellRest, busy.sellRest]));
   const cold = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 0, luck_pm: 0 } })), [], false);
-  if (cold.burns !== '' || cold.luck !== 'Luck +0% rare drops' || cold.remains.length !== 0) out.push('FC-3 an empty fire reads ' + JSON.stringify(cold));
+  if (cold.burns !== '' || cold.luck !== 'Luck: +0% Rare Drop Chance' || cold.remains.length !== 0) out.push('FC-3 an empty fire reads ' + JSON.stringify(cold));
   /* a fire a few Bones high burns under a tenth an hour: no "Burns 0 an hour" line (lane/sig-flame visual gate: 6 Big Bones, 60 milli-points) */
   const ember = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 60, luck_pm: 0 } })), [], false);
   if (ember.burns !== '') out.push('FC-3 a fire under a tenth of a point an hour reads ' + JSON.stringify(ember.burns));
@@ -135,9 +135,9 @@ async function pure(base) {
   /* FC-4 SELL THE REST (1250): the rule goes back whole with sell_rest changed, the target kept */
   r = await FI.setSellRest(acct({ ok: true, body: { ok: true, envelope: ENV } }), h0, true);
   const c2 = calls[0];
-  if (!r.ok || r.sellRest !== true || !c2 || c2[0] !== 'hr_flame_stoke_set' || JSON.stringify(c2[1].p_rule) !== JSON.stringify({ keep: 'full', own_first: false, buy_per_day: 3, sell_rest: true })) out.push('FC-4 Sell the rest sent ' + JSON.stringify(c2));
+  if (!r.ok || r.sellRest !== true || !c2 || c2[0] !== 'hr_flame_stoke_set' || JSON.stringify(c2[1].p_rule) !== JSON.stringify({ keep: 'full', own_first: false, buy_per_day: 3, sell_rest: true })) out.push('FC-4 Sell the Rest sent ' + JSON.stringify(c2));
   calls.length = 0;
-  if ((await FI.setSellRest(acct({}), h0, 'yes')).error !== 'bad_intent' || calls.length) out.push('FC-4 a malformed Sell the rest press reached the server');
+  if ((await FI.setSellRest(acct({}), h0, 'yes')).error !== 'bad_intent' || calls.length) out.push('FC-4 a malformed Sell the Rest press reached the server');
   calls.length = 0;
   /* EVERY HERO'S REMAINS IN ONE PRESS (playtest loop 12): one burn a hero, the others read again once, and a full fire half way keeps the rest */
   const turns = [];
@@ -187,7 +187,7 @@ const MUTANTS = [
   /* 1250: the return card says the whole hunt's sale, not the one since the stamp */
   ['the sale ignores the stamp', 'src/shell/windows/away.js', 'Math.max(0, (h.soldGold || 0) - was.sg)', '(h.soldGold || 0)'],
   /* 1250: Sell the rest sends the rule without the switch */
-  ['Sell the rest drops its part', 'src/session/flame-intents.js', 'keep: f.keep, sell_rest: on }, { sellRest: on }', 'keep: f.keep }, { sellRest: on }'],
+  ['Sell the Rest drops its part', 'src/session/flame-intents.js', 'keep: f.keep, sell_rest: on }, { sellRest: on }', 'keep: f.keep }, { sellRest: on }'],
   ['the whole hunt\'s burn is the absence\'s', 'src/shell/windows/away.js', 'const units = h.units - ((was && was.n) || 0);', 'const units = h.units;'],
   ['any hunt reads the first one', 'src/session/flame-sections.js', 'const h = f.hunts.find((x) => x.session === sid);', 'const h = f.hunts[0];'],
   ['a malformed hunt row is kept', 'src/session/flame-sections.js', "typeof h.session === 'string' && ID.test(h.session) && whole(h.luck_pm) && whole(h.units))", "typeof h.session === 'string')"],

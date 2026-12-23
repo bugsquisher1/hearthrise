@@ -4055,7 +4055,7 @@ const DB_ARMS = {
      bag_full ended any lit hunt. The count now adds the kinds this window's walk burned for the session (hr.flame_burned): the engine counts
      a pickup the fire takes as it counts every pickup (member.js THE BAG'S ROOM).
      (a) HONEST, BOTH PATHS (the browser closed, the hunt viewed): weak skeletons drop Bones (spared for trade, it lands) and Bone Chips (the
-         fire's); the bag holds Bones and all but one space in kinds the ground never drops, no Bone Chips; the stoke rule Keep full. The first
+         fire's); the bag holds Bones and all but one space in kinds the ground never drops, no Bone Chips; the stoke rule Keep Full. The first
          Bone Chips take the engine's last space and the walk burns them to zero: the hunt ends bag_full, every window lands, the bag one
          under its cap in the database (the fire holds the last kind).
      (b) FORGED, SF-1's lit half: an empty bag, stoke Off (nothing burns), a commit tampered to end bag_full: end_not_proven, the hunt open. */

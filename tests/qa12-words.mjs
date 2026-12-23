@@ -44,15 +44,15 @@ async function pure(base) {
     const both = row({}), bare = row({ xp: 15149, xp_lost: { level: 15149 } }), blest = row({ saved: { level: 300, melee: 20 }, blessings: 1 });
     const parsed = (r) => PO.deathLogOf(cs({ death_log: [r] }))[0];
     const summary = (r) => RP.riskLines(HR.reportFacts(rep, { deaths: [parsed(r)], enteredMs: 0 }), null).map((l) => l.text).filter((x) => /Death cost|Saved by Blessings/.test(x));
-    is('QV-DEATH', summary(both), ['Death cost 15,149 Level XP + skill XP'], 'the Hunt summary of a death that took Melee XP');
-    is('QV-DEATH', summary(bare), ['Death cost 15,149 Level XP'], 'the Hunt summary of a death that took Level XP alone');
-    is('QV-DEATH', summary(blest), ['Death cost 15,149 Level XP + skill XP', 'Saved by Blessings: 300 Level XP + skill XP'], 'the Hunt summary of a blessed death');
+    is('QV-DEATH', summary(both), ['Death cost 15,149 Level XP + skill XP'], 'the Hunt Summary of a death that took Melee XP');
+    is('QV-DEATH', summary(bare), ['Death cost 15,149 Level XP'], 'the Hunt Summary of a death that took Level XP alone');
+    is('QV-DEATH', summary(blest), ['Death cost 15,149 Level XP + skill XP', 'Saved by Blessings: 300 Level XP + skill XP'], 'the Hunt Summary of a blessed death');
     is('QV-DEATH', [both, bare].map((r) => DT.lostWords(parsed(r))), ['15,149 Level XP + skill XP lost', '15,149 Level XP lost'], 'the Deaths tab, closed');
     const dead = (r) => ND.rowOf({ peers: () => [cs({ name: 'Rook', death_log: [r], blessings: { held: [], tiers: [{ tier: 1, permille: 320, price: 110, held: false }], permille: 0 },
       hunt: { ended: true, session: { id: U(1), hunt: 'millrace_sewer', end_reason: 'died', phase: 'ended', entered_at: '2026-11-01T00:00:00Z', ended_at: '2026-11-01T00:20:00Z' }, session_id: U(1), hunt_id: 'millrace_sewer' } })] });
     const need = [both, bare].map((r) => { const d = dead(r); return d ? d.text : null; });
     is('QV-DEATH', need, ['Rook died and lost 15,149 Level XP + skill XP. No Blessing was active.', 'Rook died and lost 15,149 Level XP. No Blessing was active.'], 'Needs you');
-    is('QV-DEATH', DE.deathWords(cs({ name: 'Rook', death_log: [both] }), { session: U(1), row: parsed(both) }).lost, 'You lost 15,149 Level XP and 1,200 Melee XP.', 'the popup');
+    is('QV-DEATH', DE.deathWords(cs({ name: 'Rook', death_log: [both] }), { session: U(1), row: parsed(both) }).lost, '15,149 Level XP and 1,200 Melee XP lost', 'the popup');
     is('QV-DEATH', DE.deathBlessingWords(parsed(blest)), 'A Blessing saved 300 Level XP + skill XP and is now used up.', 'the Blessing\'s label');
   }
 
@@ -66,17 +66,17 @@ async function pure(base) {
     const SM = await imp('src/hunt-view/summary-model.js'), AW = await imp('src/shell/windows/away.js'), IW = await imp('src/shell/intent-words.js');
     const w = SM.runFallWords('unmarked_bone_wing');
     const said = [w.seat, w.own, w.fell('Beryl'), w.home('Beryl'), (await imp('src/render/player-text.js')).t('catacomb.alert_carried', { name: 'Beryl' })];
-    for (const s of said) if (!/[Cc]arried up/.test(s)) fails.push('QV-CARRY a fall in the Catacombs reads ' + JSON.stringify(s));
+    for (const s of said) if (!/carried up/i.test(s)) fails.push('QV-CARRY a fall in the Catacombs reads ' + JSON.stringify(s));
     const cat = { catacomb: { wings: [{ wing: 'bone', hunt: 'unmarked_bone_wing', name: 'Bone Wing', best: 7, record: 7, checkpoints: [0], last_start: 0 }],
       rules: { room_size: 8, door_every: 10, room_limit_ms: 600000, door_limit_ms: 900000, room_top: 60 }, last: { session: U(1), wing: 'bone', start: 1, top: 7, end_reason: 'died', keys: [] } } };
     const CS = await imp('src/session/catacomb-sections.js');
     const run = CS.catacombOf(cs({ catacomb: cat.catacomb }));
     const line = SM.roomsCleared({ last: { session: U(1), start: 1, top: 7 } }, { id: U(1).toUpperCase(), hunt: 'unmarked_bone_wing' });
-    is('QV-CARRY', line, 'Rooms cleared: 1 to 7', 'a descent\'s rooms');
+    is('QV-CARRY', line, 'Rooms Cleared: 1 to 7', 'a descent\'s rooms');
     if (run && run.last) {
       const block = AW.awayBlockOf(cs({ name: 'Torr', catacomb: cat.catacomb }), { key: 'k', slot: 0, session: U(1), facts: { name: 'Torr', place: 'The Bone Wing', hunt: 'unmarked_bone_wing', xp: 5, kills: 3 } });
       is('QV-CARRY', block.cause, SM.roomsCleared(run, { id: U(1), hunt: 'unmarked_bone_wing' }), 'the return card\'s rooms');
-      if (!/^Rooms cleared/.test(block.cause)) fails.push('QV-CARRY the return card of a descent says no rooms: ' + JSON.stringify(block.cause));
+      if (!/^Rooms Cleared/.test(block.cause)) fails.push('QV-CARRY the return card of a descent says no rooms: ' + JSON.stringify(block.cause));
     } else fails.push('QV-CARRY CONTROL: the catacomb section fixture is not the server\'s shape');
     if (/\b(him|her)\b/i.test(IW.refusalWords('call_only'))) fails.push('QV-CARRY the room\'s refusal reads as calling the hero: ' + IW.refusalWords('call_only'));
   }
@@ -128,7 +128,7 @@ const MUTANTS = [
   ['QV-DEATH Needs you drops the skills', 'src/shell/needs-you/death.js', 'deathXp(xp, anySkill(row.xpLost))', 'deathXp(xp, false)'],
   ['QV-DEATH the Blessing drops the skills', 'src/shell/death-popup.js', 'deathXp(row.saved.level, anySkill(row.saved))', 'deathXp(row.saved.level, false)'],
   ['QV-DUMMY the price is said twice', 'src/shell/windows/house-dummy.js', "t('house.dummy_need', { gold: gold(d.nextPrice - purse) })", "t('training.dummy_short', { price: whole(d.nextPrice), purse: gold(purse) })"],
-  ['QV-CARRY two verbs', 'src/data/text/town.js', "seat_carried: 'Carried up'", "seat_carried: 'Carried out'"],
+  ['QV-CARRY two verbs', 'src/data/text/town.js', "seat_carried: 'Carried Up'", "seat_carried: 'Carried out'"],
   ['QV-CARRY the return card says no rooms', 'src/shell/windows/away.js', "? roomsCleared(catacombOf(cs), { id: a.session, hunt: f.hunt }) : '';", "? '' : '';"],
   ['QV-CARRY the room calls the hero', 'src/data/refusal-words.js', "call_only: 'This is a boss room.", "call_only: 'Call him out, boss room."],
   ['QV-SYSTEM a late line stands last', 'src/social/chat-store.js', 'while (at && list[at - 1].at > l.at) at--;', ''],

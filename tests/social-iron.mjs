@@ -143,7 +143,7 @@ async function partyRules(open, fails, shot) {
     await r.page.keyboard.press('Escape');
     await r.asks(() => r.act('lead-give', '[data-seat="2"]'), /Promote Rook to Party Leader\?/, /^hr_party_lead_give$/, (b) => b.p_seat === 2);
     await r.click('[data-tab="more"]');
-    await r.asks(() => r.act('so-guide'), /Add a share for 6,480 gp\?/, /^hr_guide_(hire|share)/, () => true);
+    await r.asks(() => r.act('so-guide'), /Add Share — 6,480 gp\?/, /^hr_guide_(hire|share)/, () => true);
     await r.page.fill(w('hunt-party') + '.so-field input', 'Wren');
     await r.act('so-name');
     const inv = r.srv.sent(/^hr_hunt_party_invite$/);
@@ -304,7 +304,7 @@ async function kept(open, fails) {
     await openWin(p.page, KEY['hunt-party'], 'hunt-party');
     await p.page.focus(w('hunt-party') + '.so-field input');
     const says = await p.page.$eval(w('hunt-party') + '.so-field-says', (e) => (getComputedStyle(e).visibility === 'visible' ? e.innerText : ''));
-    if (!/Party full/.test(says)) fails.push('SO-7 a full party says before an invite ' + JSON.stringify(says));
+    if (!/Party Full/.test(says)) fails.push('SO-7 a full party says before an invite ' + JSON.stringify(says));
   }
   await p.done();
   const m = await up(open, fails, 'SO-7', 'hunt-party', S.party({ friendLeads: true }));
@@ -469,7 +469,7 @@ async function leadRule(base) {
     if (lead === 2) continue;
     const s = { lead: all[lead], heroes: all, hunt: null }, [iron, live] = [true, false].map((x) => O.groupedLine(s, { ok: false, seated: true }, 'Not enough gold.', x));
     if (!iron || iron.text !== 'Not enough gold. Party formed.' || iron.action !== 'hunts' || iron.button !== 'Open Hunts' || iron.go !== lead) fails.push('SO-10 the party stands in town and the notice is ' + JSON.stringify(iron));
-    if (!live || live.action || live.button || !/Enter with party/.test(live.text)) fails.push('SO-10 with the switch off the notice changed: ' + JSON.stringify(live));
+    if (!live || live.action || live.button || !/Enter with Party/.test(live.text)) fails.push('SO-10 with the switch off the notice changed: ' + JSON.stringify(live));
   }
   return fails;
 }

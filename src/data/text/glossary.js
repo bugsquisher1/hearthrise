@@ -27,11 +27,11 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_hps: 'HPS',
   tip_hps: 'Healing per second. The party panel shows it for each hero.',
   word_party: 'Party',
-  tip_party: 'Up to {size} heroes who hunt together. Some grounds are built for a party and hit too hard alone.',
+  tip_party: 'Up to {size} heroes who hunt together. Some hunting grounds are too dangerous for one hero.',
   word_blessing: 'Blessing',
   tip_blessing: 'Cuts the cost of a death by {pct}%. Free under Level {level}.',
   word_rare: 'Rare',
-  tip_rare: 'A drop that hardly ever falls. Luck from the Great Hearth makes them a little more likely.',
+  tip_rare: 'A very uncommon drop. Luck from the Great Hearth raises its chance.',
   word_trait: 'Trait',
   tip_trait: 'A bonus on a piece of gear: a Rare has one and a Very Rare has two. Each hunting ground has its own Traits, and the item\'s card says what each one does.',
 

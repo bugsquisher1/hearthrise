@@ -584,8 +584,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (again.length) fails.push('B-14 a sheet the prewarm loaded was loaded again by the World (an image per load, not the held one): ' + again.join(', '));
       /* B-4 SIGN OUT STAYS WHERE IT WAS PRESSED (Andy 2026-11-06: "sometimes I sign out and it brings me to my character list"): on a
          desktop the strip's tools rode behind the hero tabs, so a tab arriving or a hero's status changing slid Characters under a
-         pointer aimed at Sign out. They stand against the icon row the strip keeps clear of (its padding), at one tab and at two, on
-         a 1920 px screen (at 1280 the icon row leaves the strip no room to slide in). Sign out and Character list are the Menu's now
+         pointer aimed at Sign Out. They stand against the icon row the strip keeps clear of (its padding), at one tab and at two, on
+         a 1920 px screen (at 1280 the icon row leaves the strip no room to slide in). Sign Out and Character list are the Menu's now
          (8b.4, lane/ux-first-screen-2), so the strip's one press, All characters, is the one measured. */
       const toolsAt = async () => {
         await wait(page, () => document.querySelector('.hs-launchers') && document.querySelector('nav.char-strip').style.paddingRight);
@@ -600,7 +600,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       };
       const oneTab = await toolsAt();
       if (oneTab !== 'against the icon row') fails.push('B-4 with one hero tab, ' + oneTab + ': the tools ride the tabs, and a press aimed at one lands on another when a tab grows');
-      if (await page.$('nav.char-strip [data-app="sign-out"], nav.char-strip [data-app="characters"]')) fails.push('B-4 Sign out or Character list stands in the strip again, beside the hero tabs (8b.4: the Menu\'s)');
+      if (await page.$('nav.char-strip [data-app="sign-out"], nav.char-strip [data-app="characters"]')) fails.push('B-4 Sign Out or Character list stands in the strip again, beside the hero tabs (8b.4: the Menu\'s)');
       await pressAccount(page, 'characters');
       if (!(await wait(page, () => document.querySelector('[data-app="play"][data-slot="1"]')))) fails.push('B-4 no way back to the characters screen');
       else {
@@ -645,7 +645,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       page.off('request', onAsk);
       const shown = asked.filter((a) => a.n === 'hr-accrue' || a.n === 'hr_chat_recent').map((a) => a.n);
       const later = asked.filter((a) => a.late).map((a) => a.n);
-      if (shown.length) fails.push('B-5 a Sign out press showed the next hero on its way out: ' + shown.join(', '));
+      if (shown.length) fails.push('B-5 a Sign Out press showed the next hero on its way out: ' + shown.join(', '));
       if (later.length) fails.push('B-5 after the sign-in screen the page still asked the server ' + later.join(', '));
       const left = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]
         .filter((k) => k === 'hr-auth' || k.startsWith('hr-auth-') || k.startsWith('sb-') || k === 'hr-tab-id' || k === 'hr-open' || k === 'hearthrise:supabaseSession'));
@@ -1422,7 +1422,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await ctx.close();
     }
 
-    { // B-9 one hero, two owned slots: name + level, Create hero (name + colours), both after a reload
+    { // B-9 one hero, two owned slots: name + level, Create Hero (name + colours), both after a reload
       const o = { heroes: { 0: 'Tester' }, created: [], asked: [] };
       const { ctx, page, errors } = await fresh(o);
       await page.goto(base + '/play.html', { waitUntil: 'load' });
@@ -1515,7 +1515,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await page.reload({ waitUntil: 'load' });
       await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]') && document.querySelector('[data-app="create"][data-slot="1"]'));
       const rows = await page.evaluate(() => Array.from(document.querySelectorAll('.char-row')).map((li) => li.textContent.replace(/\s+/g, ' ').trim()));
-      if (rows.length !== 2 || !/^Tester Level 10 ?Play$/.test(rows[0]) || !/Name hero$/.test(rows[1]) || !(await page.$('[data-app="create"][data-slot="1"]')))
+      if (rows.length !== 2 || !/^Tester Level 10 ?Play$/.test(rows[0]) || !/Name Hero$/.test(rows[1]) || !(await page.$('[data-app="create"][data-slot="1"]')))
         fails.push('B-9 one hero and an unnamed one list as ' + JSON.stringify(rows));
       else {
         await page.click('[data-app="create"][data-slot="1"]');
@@ -1571,7 +1571,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.reload({ waitUntil: 'load' });
         const waits = await wait(page, () => /couldn.t connect/i.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
         const over = await page.evaluate(() => ({ create: !!document.querySelector('[data-app="create"]'), card: (document.querySelector('.auth-card') || { innerText: '' }).innerText.replace(/\s+/g, ' ') }));
-        if (!waits || over.create || /Empty slot/.test(over.card)) fails.push('B-9 a reload whose read the server did not answer reads ' + JSON.stringify(over));
+        if (!waits || over.create || /Empty Slot/.test(over.card)) fails.push('B-9 a reload whose read the server did not answer reads ' + JSON.stringify(over));
         o.loadDown = false;
         const again = await wait(page, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick');
         if (!again) fails.push('B-9 the server answering again did not reopen the tab\'s two heroes by itself');
@@ -1632,7 +1632,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           return { text: n && n.textContent, px: n && parseFloat(getComputedStyle(n).fontSize), on: !!r && r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
             play: b && getComputedStyle(b.querySelector('.char-unopened-play')).display, shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot,
             open: document.querySelectorAll('.char-tab').length }; });
-        if (!capped || !said || cap.text !== 'You can play 1 hero at a time. Sign out to pick Fennick.' || !(cap.px >= 12) || !cap.on
+        if (!capped || !said || cap.text !== 'You can play 1 hero at a time. Sign Out to pick Fennick.' || !(cap.px >= 12) || !cap.on
           || cap.play !== 'none' || cap.shown !== '0' || cap.open !== 1 || reads() !== before)
           fails.push('B-9 at the play-at-once limit a press on Fennick, not open, reads ' + JSON.stringify({ capped: !!capped, said: !!said, ...cap, asked: reads() - before }));
       }
@@ -1805,7 +1805,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         o.down = true;
         await page.click(CHECK);
         await wait(page, (q) => !document.querySelector(q).disabled, CHECK, 4000);
-        if (!/^Couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
+        if (!/^Couldn.t connect\. Try Again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
         o.down = false;
         if (await page.$('form[data-auth="sign-in"]')) fails.push('B-7 a check landed on the sign-in screen');
 
@@ -1833,7 +1833,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
             if (!/doors open \w+day.* \d/i.test(said) || /invite/i.test(said)) fails.push('B-7 the day before the doors open, the notice does not name the day and time: ' + JSON.stringify(said));
           }
           await s.page.click('[data-closed-notice] [data-app="sign-out"]');
-          if (!(await wait(s.page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-7 Sign out did not work on the notice at ' + vp.width + 'x' + vp.height);
+          if (!(await wait(s.page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-7 Sign Out did not work on the notice at ' + vp.width + 'x' + vp.height);
         }
         await s.ctx.close();
       }

@@ -218,7 +218,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_bag_full: 'The bag filled up',
   end_rule: 'Stop rule met',
   end_stamina: 'Ran out of stamina',
-  end_hours: 'Hunted the full time',
+  end_hours: 'Hunt Duration reached',
   /* a training session's own limits (src/data/hunt-sessions.js END_ORDER gold_reserve, target_level) */
   end_gold_reserve: 'Gold Reserve reached',
   end_target_level: 'Target Level reached',
@@ -256,7 +256,7 @@ export const SUMMARY_TEXT = Object.freeze({
   ir_xp: '{amount} XP',
   ir_xp_h: '{amount} XP/h',
   ir_coins: 'Gold Collected +{gold}',
-  ir_supplies: 'Supplies −{gold}',
+  ir_supplies: 'Supply Cost {gold}',
   ir_level_up: 'Level Up',
   ir_level: 'Level {from} → {to}',
   /* the report's stage (src/shell/windows/report-stage.js, src/shell/rare-square.js): unopened Rares, the opened one, the heroes under it */

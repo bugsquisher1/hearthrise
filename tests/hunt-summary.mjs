@@ -187,7 +187,7 @@ async function runTests(M) {
     for (const r of END_ORDER) ok(/^[A-Z][^]*\S$/.test(MD.endWords(r)) && MD.endWords(r) !== 'Hunt ended', r + ' has its own words (a label, Tyler 2026-11-14)');
     ok(MD.endWords('nonsense') === 'Hunt ended', 'an unknown reason still reads');
     /* out of stamina: why, how it comes back, and what the hero has now (panel 2026-11-01: "Your stamina ran out." and nothing else) */
-    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. Stamina now: 5h 46m. It recovers 1h every hour.', 'the stamina end says what is rested');
+    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. Stamina Remaining: 5h 46m. It recovers 1h every hour.', 'the stamina end says what is rested');
     eq(MD.END_WORDS.stamina, 'Ran out of stamina', 'the stamina end says why');
     eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', null), MD.END_WORDS.stamina, 'an older hunt, or a server that has not said: no number');
     eq(MD.reasonWords({ reason: 'left' }, 'Pip', 3600000), MD.END_WORDS.left, 'another end says nothing of stamina');
@@ -260,7 +260,7 @@ async function runTests(M) {
     eq([free.ms, free.kills, free.xp, free.gold, free.loot, free.supplies], [60000, 7, 70, 30, [['rat_tail', 4]], [['wheat_bread', 'own', 3]]], 'the free character reads the session tally (XP = its Level key, not the skills)');
   });
 
-  await t('S5 Hunt again is the ended hunt\'s own settings', () => {
+  await t('S5 Hunt Again is the ended hunt\'s own settings', () => {
     const s = MD.buildSummary(ended(), null, []);
     eq(MD.huntAgainOf(s), { hunt: 'mill_cellar', preset: 1, hours: 2,
       bag: [{ item: 'wheat_bread', qty: 20 }, { item: 'goldenroot_tea', qty: 10, essential: true }] }, 'same ground, set, limits, bag');
@@ -377,12 +377,12 @@ async function runTests(M) {
     const word = (p) => W.t(MD.againWord(p, MD.againRoute(p, 'millrace_sewer')));
     eq(word(party(true, true)), 'Rejoin', 'a seat home from its party\'s running hunt');
     eq(word(party(false, true)), 'Join', 'a seat new to the party, its party out');
-    eq(word(null), 'Hunt again', 'a hero alone');
+    eq(word(null), 'Hunt Again', 'a hero alone');
     eq(MD.againWord(party(true, false), MD.againRoute(party(true, false), 'millrace_sewer')), 'controls.hunt_again', 'a member with nobody out (its press is off: the leader picks)');
     ok(readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8').includes('t(againWord(partyMembershipOf(cs), route))'), 'the card\'s press does not read its word from againWord');
   });
 
-  await t('A1 Hunt again sends ONE hr_hunt_enter with the same settings', async () => {
+  await t('A1 Hunt Again sends ONE hr_hunt_enter with the same settings', async () => {
     const calls = [];
     const cs = sessionOn(calls, () => endedEnv(8));
     const args = MD.huntAgainOf(MD.buildSummary(ended(), null, []));
@@ -805,7 +805,7 @@ async function runTests(M) {
     eq(steps({ plan: null, bag: null, rules: null, bids: null, blessings: null, purse: null }).steps, [], 'sections not read yet list nothing');
   });
 
-  await t('T2 the first open step is the one gold press, else Hunt again', () => {
+  await t('T2 the first open step is the one gold press, else Hunt Again', () => {
     eq(steps().primary, 'equip', 'Equip first');
     eq(steps({ plan: { ops: {}, picks: [] } }).primary, 'sell', 'with nothing to wear, Sell');
     const did = new Map([['equip', 'Equip Upgrades (2)'], ['sell', 'Sell 2 Stacks for 246 gp']]);
@@ -936,7 +936,7 @@ async function runTests(M) {
       return TN.townStepsOf(cs, new Map());
     };
     const has = (r) => r.steps.some((s) => s.id === 'work');
-    eq([has(await home('stamina', 0, 'idle')), (await home('stamina', 0, 'idle')).primary], [true, 'work'], 'out of stamina and idle: Work, never Hunt again');
+    eq([has(await home('stamina', 0, 'idle')), (await home('stamina', 0, 'idle')).primary], [true, 'work'], 'out of stamina and idle: Work, never Hunt Again');
     eq([has(await home('stamina', 5 * 3600000, 'idle')), has(await home('stamina', 0, 'gather')), has(await home('heals_out', 0, 'idle'))], [false, false, false],
       'rested again, already at a job, or another end: no such row');
   });
@@ -1032,11 +1032,11 @@ async function runTests(M) {
     const unbanded = { offers: offers.filter((x) => !/^banded_/.test(x.item)), bids: new Map() };
     const nx = goals({ ...day2, shop: unbanded });
     eq(nx.map((g) => g.kind), ['room', 'next'], 'day two: a room rung, then the next weapon');
-    eq([nx[1].title, nx[1].place.kind, /^Dropped by /.test(nx[1].words)], ['Next weapon: Steel Warhammer (Level 30)', 'hunt', true], 'the weapon, its Level and the ground that drops it: ' + JSON.stringify(nx[1]));
+    eq([nx[1].title, nx[1].place.kind, /^Dropped by /.test(nx[1].words)], ['Next Weapon: Steel Warhammer (Level 30)', 'hunt', true], 'the weapon, its Level and the ground that drops it: ' + JSON.stringify(nx[1]));
     eq(goals({ ...day2, shop: unbanded, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
     /* the Shop's armor step before the later weapon (playtest loop 10): the body of the hero's own weight, with its price and the Shop's row */
     const na = goals({ ...day2, prefer: 'heavy', chosen: 'heavy' }).find((g) => g.kind === 'next');
-    eq([na.title, na.words, na.place], ['Next armor: Banded Platebody (Level 20)', 'Shop Price: ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
+    eq([na.title, na.words, na.place], ['Next Armor: Banded Platebody (Level 20)', 'Shop Price: ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
     const two = goals({ ...day2, shop: unbanded, equipment: last });
     eq(two.map((g) => g.kind), ['room', 'save'], 'day two: a room rung, then what it saves for');
     eq(two[0].title, 'Next Purchase: Cellar Upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
@@ -1133,12 +1133,12 @@ async function runTests(M) {
     ok(poor && poor.kind !== 'deed', 'short of the House: never the House, ' + JSON.stringify(poor && poor.title));
     /* the Shop: the House is the buy, so no second House row */
     eq(goals().filter((g) => /House/.test(g.title)).length, 1, 'the Shop names the House once');
-    eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
+    eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to Buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
     /* critic 2026-12-13 C1-F13: the House it saved for stays named once the purse covers it, as ready, with where, until it is bought */
     const hg = goals({ purse: houseGold }).find((g) => /House/.test(g.title));
-    eq(hg && [hg.title, hg.words.startsWith('Sold in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
+    eq(hg && [hg.title, hg.words.startsWith('Sold in the House')], ['Ready to Buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
     const beside = goals({ purse: houseGold, level: 10, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
-    eq(beside.map((g) => g.title).slice(0, 2), ['Next Purchase: Iron Warhammer (21,000 gp)', 'Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'beside a weapon the House reads ready');
+    eq(beside.map((g) => g.title).slice(0, 2), ['Next Purchase: Iron Warhammer (21,000 gp)', 'Ready to Buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'beside a weapon the House reads ready');
     /* the House owned, the works open: gear leads the card again (a work never stands over power), and the Shop names the work beside it */
     const owned = { home: { tier: 1, tiers: tiers(1), rooms: [] }, works: open, purse: workGold + 1000 };
     const after = buy(owned);
@@ -1235,7 +1235,7 @@ async function runTests(M) {
     const none = { ops: {}, picks: [], choices: [] };
     const solo = steps({ plan: none, bag: bag.filter((r) => r.id !== 'rat_tail' && r.id !== 'sticky_core'), rules: { locked: new Set(), loot: {} }, blessings: null, buy: shield });
     eq([solo.steps.map((s) => [s.id, s.title, s.words, s.verb, s.icon]), solo.primary], [[['buy', 'Next Purchase: Ironbound Shield (200 gp)', GUARD, 'Show', 'ironbound_shield']], 'again'],
-      'with the bag sorted the card still names the buy, and Hunt again stays the press');
+      'with the bag sorted the card still names the buy, and Hunt Again stays the press');
     const all = steps({ buy: shield });
     eq([all.steps.map((s) => s.id), all.primary], [['equip', 'sell', 'deposit', 'bless', 'buy'], 'equip'], 'after the other steps, never ahead of them');
     /* NEVER A PIECE FAR BEHIND THE HERO (designer, 12-targets 23.8 (1); QA pass 15: "Next buy: Fang Studs (195 gp)" at Level 100 with 17M gold):
@@ -1312,15 +1312,15 @@ async function runTests(M) {
     eq(ground(await home('mill_cellar', 9, later, 'millrace_sewer')), ['Next Hunting Ground', 'Meadowbrook Thicket · ' + bandOf('meadowbrook_thicket'), 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
       'a party of four at 8 and 9: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
-       again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt again */
+       again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt Again */
     eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'You\'ve outgrown this hunting ground.', 'an outgrown Cellar says so as a sentence (owner 2026-12-22); its Level stays in Maximum Level');
-    eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt again');
-    ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt again');
+    eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt Again');
+    ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt Again');
     const bare = (outgrown) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown,
       ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] } }).primary;
-    eq([bare(true), bare(false)], ['ground', 'again'], 'with no chore left, an outgrown card presses the next ground and any other Hunt again');
+    eq([bare(true), bare(false)], ['ground', 'again'], 'with no chore left, an outgrown card presses the next ground and any other Hunt Again');
     /* audit 2026-11-19 L2 (played, 1440x900): the Cellar's Level 5 end opened on a greyed Hunt again while the chores' gold row and the Next
-       ground row lay under the sticky foot. Hunt again can't go, so the next ground is the press ahead of every chore, which keeps its own */
+       ground row lay under the sticky foot. Hunt Again can't go, so the next ground is the press ahead of every chore, which keeps its own */
     const chores = (outgrown) => TN.townSteps({ plan, bag, rules, bids, blessings, purse: 100, did: new Map(), buy: null, free: false, outgrown,
       ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] } });
     const out5 = chores(true);
@@ -1382,7 +1382,7 @@ async function runTests(M) {
     eq([r.primary, row(r, 'deposit').lines], ['sell', [{ item: 'troll_hide', qty: 1 }]], 'Sell is the gold press, and the planned Deposit stays the Deposit\'s');
     /* A KEY IS NEVER JUNK: the Hall Key opens Krell's Hold; the Shop's Sell all junk reads the same kind (one function, never two rules) */
     ok(kindOf('hall_key') !== 'junk', 'the Hall Key files as junk: ' + kindOf('hall_key'));
-    ok(!lootSale(jbag, jrules(), { bids: jbids }, null).lines.some((l) => l.item === 'hall_key'), 'the Shop\'s Sell all junk sells the Hall Key');
+    ok(!lootSale(jbag, jrules(), { bids: jbids }, null).lines.some((l) => l.item === 'hall_key'), 'the Shop\'s Sell All junk sells the Hall Key');
     /* a plan's gear beside the junk: the stack count, the plain names; all the junk planned: "Sell junk", and whose rule it is */
     const mixed = row(jsteps({ rules: jrules({ leather_gloves: 'sell' }) }), 'sell');
     eq([mixed.title, mixed.words, mixed.fresh], ['Sell 3 Stacks for 221 gp', 'Rat Tail, Goblin Ear and Leather Gloves', ['rat_tail', 'goblin_ear']], 'gear marked Sell beside the junk');
@@ -1751,9 +1751,9 @@ async function runTests(M) {
     eq(['left', 'party_member_left', 'died'].map((x) => WS.endReasonOf(wb(HOME), SID, x)).concat(WS.endReasonOf(wb(null), SID, 'party_member_left')), ['event_over', 'event_over', 'died', 'party_member_left'], 'whose end it was');
     eq(W.resultOf(gone.card()).figs.map((f) => [f.key, f.value]).slice(-1), [['points', '+420']], 'its figure on the summary');
     /* his room has one door, his panel's, so the card offers no Hunt again that only refuses */
-    eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt again');
+    eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt Again');
     /* ...and why it is off: while he is here, where the way in is; after his event, that it ended */
-    eq([true, false].map((live) => W.againOffWords(gone.card(), { read: (k) => (k === 'world_boss' ? { live, min_level: 13, marks: [], points: 420 } : null) })), ['Enter from the World Boss panel', 'Event ended'], 'why Hunt again is off');
+    eq([true, false].map((live) => W.againOffWords(gone.card(), { read: (k) => (k === 'world_boss' ? { live, min_level: 13, marks: [], points: 420 } : null) })), ['Enter from the World Boss panel', 'Event ended'], 'why Hunt Again is off');
     /* THE RETURN CARD (played 2026-12-23: 11 h 37 min against him said only what the supplies cost): what ended the hunts, said once for a four of
        whom one has gone on to train, and the account's points with whether a reward waits */
     const AP = await import(u('src/shell/away-party.js'));

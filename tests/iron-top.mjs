@@ -112,7 +112,7 @@ async function townRule({ fails, open, shot, runs }) {
     const four = await o.page.$eval('.char-strip', (e) => { const w = e.style.getPropertyValue('--it-w'); e.style.setProperty('--it-w', '622px'); const r = Math.round(parseFloat(getComputedStyle(e).gridTemplateColumns)); e.style.setProperty('--it-w', w); return r; });
     if (four < 620) fails.push('IT-1 four heroes get ' + four + ' px of the 622 they need');
     /* Invite All is two short lines in the row's own height: at 1366 it took the leader's name (town review, eleventh check) */
-    const inv = await o.page.$eval('.it-heroes > .char-invite', (e) => { e.hidden = false; e.textContent = 'Invite all'; const r = e.getBoundingClientRect(), h = e.parentElement.getBoundingClientRect(), says = e.innerText; e.hidden = true;
+    const inv = await o.page.$eval('.it-heroes > .char-invite', (e) => { e.hidden = false; e.textContent = 'Invite All'; const r = e.getBoundingClientRect(), h = e.parentElement.getBoundingClientRect(), says = e.innerText; e.hidden = true;
       return { w: Math.round(r.width), whole: r.top >= h.top && r.bottom <= h.bottom && r.right <= h.right, says, face: getComputedStyle(document.querySelector('.char-tab.is-shown .char-tab-name')).fontFamily === getComputedStyle(document.querySelector('.char-tab-doing')).fontFamily }; });
     /* twenty letters stand in the narrow face: beside the crown and Invite All the wide one was cut (town review, fifteenth check) */
     if (!inv.face) fails.push('IT-1 a name of twenty letters is in the wide face');

@@ -91,7 +91,7 @@ export const HUNTS = {
   bold_floor: 'Ousado: uma morte pode deixar um herói abaixo do Nível {level}: {who}',
   bold_floor_you: 'Ousado: uma morte pode deixar o herói abaixo do Nível {level}',
   lead_follower: 'O líder do grupo escolhe a caçada.',
-  lead_party: 'Escolha uma caçada e pressione Entrar com o grupo.',
+  lead_party: 'Escolha uma caçada e pressione Entrar com o Grupo.',
   lead_solo: 'Escolha uma caçada e pressione Entrar.',
   off_follower: '{leader} lidera o grupo e escolhe a caçada.',
   off_party_out: 'Seu grupo ainda está caçando em {ground}.',

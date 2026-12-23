@@ -335,7 +335,7 @@ const ARMS = {
     return h && h.ability === 'greater_mend' ? [] : ['a cast heal names ' + JSON.stringify(h)];
   },
   /* QA PASS 14: a leader's card read "Safe · Never under 25% health" on a hunt where Yeva died (her own card was right); a hero kicked in
-     the first minutes read "Maelis 0%" under Damage taken on a 12 h card; "Power Strike used 6573 times" beside "2,353" kills */
+     the first minutes read "Maelis 0%" under Damage Taken on a 12 h card; "Power Strike used 6573 times" beside "2,353" kills */
   'HR-PARTY': async (X) => {
     const out = [];
     const rep = X.RS.reportFrom(Object.assign({}, SERVER, { low: { pm: 900, by: 'rat', blow: 'basic', at: START }, close: 0, fired: { e0001aa01: 6573, d_food: 6 },

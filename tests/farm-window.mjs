@@ -423,7 +423,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const goSel = W + '[data-hs-act="tend"]';
         const want = ['Harvest 1 plot', 'Replant 1 plot', 'Seeds Bought 1 Turnip Seed', 'Seed Cost 5 gp', 'Water 2 plots', 'Plot 3 Empty'];
         if (!(await shown(page, W + '.hw-tend')) || JSON.stringify(await bill()) !== JSON.stringify(want)) fails.push('FW-11 the bill reads ' + JSON.stringify(await bill()));
-        if ((await txt(page, goSel)) !== 'Tend Field for 5 gp') fails.push('FW-11 the press reads ' + JSON.stringify(await txt(page, goSel)));
+        if ((await txt(page, goSel)) !== 'Tend Field — 5 gp') fails.push('FW-11 the press reads ' + JSON.stringify(await txt(page, goSel)));
         if (await press(page, goSel, 'FW-11')) {
           const off = await wait(page, () => !!document.querySelector('[data-hs-win="farm"] .hw-farm.is-pending')
             && document.querySelector('[data-hs-win="farm"] [data-hs-act="tend"]').disabled
@@ -439,7 +439,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         /* Plant with: Turnip in every plot it plants, the server's compact bill for it, then one press carrying that crop and that gold */
         await page.selectOption(W + '[data-hs-act="tendcrop"]', 'turnip');
         const picked = await wait(page, () => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].some((li) => li.textContent.trim() === 'Plant Turnip 2 plots'), null, 2000);
-        if (!picked || !(await bill()).includes('Seeds Bought 2 Turnip Seeds') || !(await bill()).includes('Seed Cost 10 gp') || (await txt(page, goSel)) !== 'Tend Field for 10 gp')
+        if (!picked || !(await bill()).includes('Seeds Bought 2 Turnip Seeds') || !(await bill()).includes('Seed Cost 10 gp') || (await txt(page, goSel)) !== 'Tend Field — 10 gp')
           fails.push('FW-11 the bill for Turnip reads ' + JSON.stringify(await bill()) + ' / ' + JSON.stringify(await txt(page, goSel)));
         else if (await press(page, goSel, 'FW-11')) {
           await idle(page);

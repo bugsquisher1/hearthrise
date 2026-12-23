@@ -204,7 +204,7 @@ async function jobsRules(base) {
   }
   /* a trade's unlock line and its bar */
   const u = SK.tradeUnlockLine('smithing', 5), top = SK.tradeUnlockLine('smithing', 99);
-  if (!/^Lv 11: /.test(u.one) || !/^\+\d+ more$/.test(u.more) || !u.all.startsWith(u.one) || top.one !== '') fails.push('AW-J1 the Smithing unlock reads ' + JSON.stringify([u, top]));
+  if (!/^Lv\. 11: /.test(u.one) || !/^\+\d+ more$/.test(u.more) || !u.all.startsWith(u.one) || top.one !== '') fails.push('AW-J1 the Smithing unlock reads ' + JSON.stringify([u, top]));
   /* AW-J1w THE FAST START (Tyler 2026-12-20): with the server's XP the next line says the work to it in full (its tooltip). Smithing 5 at Level 5's XP: Level 11
      is 2.7 h of work away on the table, so "3 h"; one XP short of Level 11, "5 m"; the full line is one sentence */
   {
@@ -334,7 +334,7 @@ async function jobWordRules(base) {
   want('a member\'s Enter (the party\'s start) under the leader\'s job', HW.enterJobOf(member, [member, boss], null, false), 'Your party leader Brenna is at a job (Catch Shrimp). Leave the party to go alone.');
   want('a member\'s Rejoin under its own job', HW.enterJobOf(at(job(), { party: seat1({ self_seat: 1 }) }), [boss], null, true), 'Your job (Catch Shrimp) is still running. Stop the job first.');
   want('Start Hunt on a member\'s page under its own leader\'s job', HW.enterJobOf(boss, [boss, member], null, false, member), 'Brenna is at a job (Catch Shrimp). Stop the job first.');
-  want('a member\'s Hunt again into its party\'s hunt under the leader\'s job', JW.pressJobBlock(member, [member, boss], false), '');
+  want('a member\'s Hunt Again into its party\'s hunt under the leader\'s job', JW.pressJobBlock(member, [member, boss], false), '');
   /* ...the bag says it (nothing runs unseen), its press the job's row */
   want('the bag\'s line', BU.buryLine(busy), 'Working: Catch Shrimp · 4h left');
   want('the bag\'s line past the end', BU.buryLine(hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 5 * 3600000)), 'Job done: Catch Shrimp');
@@ -397,7 +397,7 @@ async function jobWordRules(base) {
      in its name, and a kit that uses nothing still says its batch; any other row counts times */
   want('a kit that uses nothing says its batch', WJ.inputWords({ id: 'grain_b0', face: 'turnip', inputs: {} }), 'A batch is 146 Turnips');
   want('a kit\'s Amount unit', WJ.unitWords('grain_b0'), 'Batches');
-  want('a kit\'s Amount name', WJ.amountWords('meal_b0'), 'Amount in batches');
+  want('a kit\'s Amount name', WJ.amountWords('meal_b0'), 'Quantity in Batches');
   want('a plain row\'s Amount unit', WJ.unitWords('bar_b0'), 'Times');
   want('a row with no recipe of its own uses nothing', WJ.inputWords({ id: 'bar_b0', face: 'bronze_bar', inputs: {} }), '');
   {
@@ -447,12 +447,12 @@ async function jobWordRules(base) {
     want('no hero Level known', WJ.reachLevel({ character: hero(null) }), null);
   }
   want('a quote that cannot miss', WJ.quoteWords({ ok: true, count: 20, made: 20, fee: 2260, ruleMs: 0 }, '1h 26m'), 'Makes 20. Takes ' + nb('1h 26m') + ' and costs ' + nb('2,260 gp') + '.');
-  want('a quote the work rule carries', WJ.quoteWords({ ok: true, count: 49, made: 37, fee: 5537, ruleMs: 7200000 }, '3h 26m'), 'Makes about 37. Takes ' + nb('3h 26m') + ' and costs ' + nb('5,537 gp') + '. That includes the job time you buy each day.');
-  want('a row with less time than a try', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap', needMs: 251000, leftMs: 60000 })), 'Needs 4m of job time (1m left)');
+  want('a quote the work rule carries', WJ.quoteWords({ ok: true, count: 49, made: 37, fee: 5537, ruleMs: 7200000 }, '3h 26m'), 'Makes about 37. Takes ' + nb('3h 26m') + ' and costs ' + nb('5,537 gp') + '. Includes the Work Time bought each day.');
+  want('a row with less time than a try', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap', needMs: 251000, leftMs: 60000 })), 'Needs 4m of Work Time (1m left)');
   want('a meal job\'s misses are sets, not goods', JW.shortfallWords({ attempts: 20, plain: 2190, fine: 0, master: 0, sets: 15, refunded: 0 }), '5 failed');
   const ground = JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 2 }, { band: 2 }));
   if (!/^Hunt [A-Z].* first$/.test(ground) || /metal/.test(ground)) fails.push('AW-J2 band_locked row reads ' + JSON.stringify(ground) + ', want the ground to hunt');
-  want('a band no ground opens', JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 99 }, { band: 99 })), 'No ground open for it yet');
+  want('a band no ground opens', JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 99 }, { band: 99 })), 'Not Available Yet');
   /* AW-J2b (audit 2026-11-29 R-21): a shut Artificing row names the ground of its band its part drops on, the place its material line names,
      never another ground of that band (a Fire Ward said "Hunt Coppercap Warrens first" while its Ford Weed dropped at Hask's Ford) */
   want('a shut imbuement names its part\'s ground', JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 2 },
@@ -607,9 +607,9 @@ async function checks(overrides, shots, opts) {
         const sac = await say('[data-hs-win="shop"] .hw-sell-list .hw-line[data-item="venom_sac"] small');
         /* a row says what it holds and its price; what is kept is counted in Details, and the price below is the proof of it (Tyler 2026-12-19) */
         if ([gel, tail, sac].some((w) => !w || /kept|junk/i.test(w))) fails.push('AW-60 the Shop\'s rows read ' + JSON.stringify([gel, tail, sac]));
-        if (!/ for 186 gp$/.test(await say('[data-hs-win="shop"] [data-hs-act="sell-loot"]') || '')) fails.push('AW-60 Sell all junk is priced ' + await say('[data-hs-win="shop"] [data-hs-act="sell-loot"]'));
+        if (!/ for 186 gp$/.test(await say('[data-hs-win="shop"] [data-hs-act="sell-loot"]') || '')) fails.push('AW-60 Sell All junk is priced ' + await say('[data-hs-win="shop"] [data-hs-act="sell-loot"]'));
         /* AW-60n the note under the two sales reads aloud as sentences (audit 2026-11-18 A14: "Keeps worn, higher-tier and Rare pieces Keeps 8 Material
-           stacks" ran on): an outgrown Stone Maul for Sell spare gear, the kept Materials for Sell all junk, each part closed by its own stop */
+           stacks" ran on): an outgrown Stone Maul for Sell spare gear, the kept Materials for Sell All junk, each part closed by its own stop */
         const note = await say('[data-hs-win="shop"] .hw-sell-note');
         const spareSay = await say('[data-hs-win="shop"] .hw-sell-spare-say');
         if (!/^Kept by Sell All Junk: \d+ Material stacks?$/.test(note || '') || !/^Kept: Equipped Gear, Upgrades, Rares$/.test(spareSay || '')) fails.push('AW-60n the Sell tab\'s notes read ' + JSON.stringify([spareSay, note]));
@@ -1003,7 +1003,7 @@ async function checks(overrides, shots, opts) {
       else {
         await pick('meal_b2');
         const shut = await card();
-        if (shut.quote !== 'Requires Sturdy Kitchen' || shut.own !== (phone ? '' : 'Rustic Kitchen') || shut.next !== 'Sturdy Kitchen Not enough materials' || shut.buy !== 'Buy for 150,000 gp') say('a job behind its workstation reads ' + JSON.stringify(shut));
+        if (shut.quote !== 'Requires Sturdy Kitchen' || shut.own !== (phone ? '' : 'Rustic Kitchen') || shut.next !== 'Sturdy Kitchen Missing Materials' || shut.buy !== 'Buy for 150,000 gp') say('a job behind its workstation reads ' + JSON.stringify(shut));
         /* the goods: Required, Owned over the bag and Storage, Missing; a good short holds Buy and says which, and the next envelope frees it */
         const HEAD = 'Materials|Required|Owned|Missing / Iron Bars|45|45|0 / Oak Planks|45|300|0 / Silk Thread|120|';
         await page.click(W + ' [data-hs-act="tjob-bench"]');

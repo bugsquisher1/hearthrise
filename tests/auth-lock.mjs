@@ -196,9 +196,9 @@ async function checks(overrides) {
       await page.goto(base + '/play.html', { waitUntil: 'commit' });
       if (!(await roster(page))) fails.push('AL-5 no roster');
       else {
-        await pressAccount(page, 'sign-out');   // Sign out is the Menu's (8b.4, lane/ux-first-screen-2)
+        await pressAccount(page, 'sign-out');   // Sign Out is the Menu's (8b.4, lane/ux-first-screen-2)
         const out = await page.waitForSelector('form[data-auth="sign-in"]', { timeout: 120000 }).then(() => true, () => false);
-        if (!out) fails.push('AL-5 Sign out did not reach the sign-in screen');
+        if (!out) fails.push('AL-5 Sign Out did not reach the sign-in screen');
         const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k === 'hr-auth' || k.startsWith('hr-auth-') || k.startsWith('sb-')));
         if (left.length) fails.push('AL-5 sign-out left ' + left.join());
       }

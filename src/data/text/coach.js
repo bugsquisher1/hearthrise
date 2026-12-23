@@ -36,8 +36,8 @@ export const COACH_TEXT = Object.freeze({
   tower: 'Open the Town menu, pick Burning Tower and press Enter.',
   /* THE GREAT HEARTH, once, with Remains in the bag and the fire out (hunt-tutorial.js great_hearth) */
   hearth_title: 'Burn Bones for Better Drops',
-  hearth: 'Open the Town menu, pick Hearth and press Burn all. A lit fire gives more rare drops.',
-  hearth_in: 'Press Burn All to raise drop luck.',
+  hearth: 'Open the Town menu, pick Hearth and press Burn All. A lit fire gives more Rare drops.',
+  hearth_in: 'Press Burn All to raise Rare Drop Chance.',
   next_hearth: 'Burn Remains at the Hearth',
   tamsin_owes_title: 'Task Complete',
   tamsin_owes: 'All {count} {label} killed. Press Leave Hunt. Tamsin pays in town.',
@@ -61,7 +61,7 @@ export const COACH_TEXT = Object.freeze({
   cellar_bar_title: 'Slot Order',
   cellar_bar: 'Action Bar slots are checked left to right. The first slot whose rule is met is used.',
   cellar_rule_title: 'Slot Rules',
-  cellar_rule: 'Press {slot} to see its rule. Right now it eats when HP is under {pct}%.',
+  cellar_rule: 'Press {slot} to see its rule. The hero eats when health is under {pct}%.',
   cellar_rule_any: 'Press a slot to see its rule and change it.',
   cellar_rule_in: 'The rule here is HP under {pct}%. Change the number with − and +, then press Save.',
   cellar_rule_in_any: 'This is the slot\'s rule. Change when it fires, then press Save.',
@@ -82,8 +82,8 @@ export const COACH_TEXT = Object.freeze({
   /* inside Heroes the card says the roles once (iron play-test: the town line and this one both printed them, with a standing instruction) */
   recruit_town_in: 'Party Roles: one Tank, one Healer, the rest DPS.',
   next_recruit_town: 'Recruit Heroes',
-  go_below: 'Open Hunts, pick The Sewer and press Enter with party. Its monsters are harder and made for a party of four.',
-  go_below_in: 'Press Enter with party. The monsters here are harder and made for a party of four.',
+  go_below: 'Open Hunts, pick The Sewer and press Enter with Party. Its monsters are harder and made for a party of four.',
+  go_below_in: 'Press Enter with Party. The monsters here are harder and made for a party of four.',
   /* a finished trade job holds its hero until it is collected: the server refuses a hunt while the job is unsettled (trade_job_open), and its own
      sweep collects a finished job within about a minute (1073-k1-job-slice.sql section 5), so the line never says "until you do" */
   job_due_title: 'Job Complete',
@@ -171,7 +171,7 @@ export const COACH_TEXT = Object.freeze({
   /* ...or the first time a hero is home after its first town job (lane/work-discovery): the same count, for the house */
   home_job_first: '{verb} {n} {item} to build the first house.',
   home_buy: 'Open House and buy the {deed}.',
-  purse_goal: 'Buy a House deed.',
+  purse_goal: 'Buy a House Deed.',
   /* WHAT NEXT: one goal a line (hunt-tutorial.js nextGoal) */
   goal_armor: 'Buy gloves or a belt in the Shop to train Defense',
   goal_recruits: { one: 'Open Heroes and recruit 1 hero', other: 'Open Heroes and recruit {count} heroes' },
@@ -184,7 +184,7 @@ export const COACH_TEXT = Object.freeze({
   goal_house: 'Buy the House (E)',
   /* the hall's next work, once the works are open and the purse covers it ({gold}: the server's hall_works quote; hunt-tutorial.js hallLine) */
   goal_work: 'Build the next hall work for {gold} (E)',
-  goal_hearth: 'Light the Hearth for more rare drops (Town menu)',
+  goal_hearth: 'Light the Hearth for more Rare drops (Town menu)',
   goal_tower: 'Climb the Burning Tower (Town menu)',
   goal_saving: 'Next goal: a {nth} hero slot, {gold}',
   goal_party: 'Find a party for {ground}',
@@ -270,8 +270,8 @@ export const COACH_TEXT = Object.freeze({
   sewer_bar_title: 'Action Bar',
   sewer_bar: 'A hero uses the first slot whose rule is met. Press a slot to change its rule.',
   sewer_bars_title: 'One Bar per Hero',
-  sewer_bars: 'Press {name}\'s tab up top to set that hero\'s bar and Distance.',
-  sewer_bars_any: 'Press a hero\'s tab up top to set that hero\'s bar.',
+  sewer_bars: 'Press {name}\'s tab at the top of the screen to set that hero\'s Action Bar and Distance.',
+  sewer_bars_any: 'Press a hero\'s tab at the top of the screen to set that hero\'s Action Bar.',
   sewer_aggro_title: 'Monster Targeting',
   sewer_aggro: 'Kobolds shoot the farthest hero. Lower Distance or let the tank Challenge.',
   sewer_analyzer_title: 'Hunt Analyzer',

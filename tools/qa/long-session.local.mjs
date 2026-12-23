@@ -37,7 +37,7 @@ import { openWorld } from './local-world.mjs';
 import { pressMade } from '../../tests/_slots.mjs';
 
 const arg = (name, d) => { const i = process.argv.indexOf(name); return i < 0 ? d : (typeof d === 'number' ? Number(process.argv[i + 1]) : process.argv[i + 1]); };
-const O = { watch: arg('--watch', 40), every: arg('--every', 60), heroes: arg('--heroes', 4), skip: arg('--skip', 2), switches: arg('--switches', 10),
+const O = { watch: arg('--watch', 40), every: arg('--every', 60), Heroes: arg('--Heroes', 4), skip: arg('--skip', 2), switches: arg('--switches', 10),
   opens: arg('--opens', 20), hidden: arg('--hidden', 15), frozen: arg('--frozen', 5), cycles: arg('--cycles', 10), tab2: arg('--second-tab', 0), out: arg('--out', ''), snapAt: arg('--snap-at', 0), retainers: process.argv.includes('--retainers'), hunt: arg('--hunt', 'mill_cellar') };
 const PASSWORD = 'local-world-password';   // local-world's own throwaway: the account dies with the process
 const t0 = Date.now();
@@ -179,9 +179,9 @@ async function huntOn() {
   if (open[0].n > 0) return false;
   await fresh();
   await q('update public.player_state set stamina_ms = 43200000, stamina_at = now() where user_id = $1', [uid]);   // a LOCAL fixture: this in-memory world only
-  const r = O.heroes > 1 ? await rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: O.hunt, p_idem: randomUUID() }) : null;
-  if (O.heroes > 1 && (!r || r.ok !== true)) notes.push('party start refused: ' + JSON.stringify(r).slice(0, 200));
-  if (O.heroes <= 1) { await closeAll(); await p.enterHunt(O.hunt); }
+  const r = O.Heroes > 1 ? await rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: O.hunt, p_idem: randomUUID() }) : null;
+  if (O.Heroes > 1 && (!r || r.ok !== true)) notes.push('party start refused: ' + JSON.stringify(r).slice(0, 200));
+  if (O.Heroes <= 1) { await closeAll(); await p.enterHunt(O.hunt); }
   return true;
 }
 
@@ -191,7 +191,7 @@ try {
   const login = await post('/auth/v1/token?grant_type=password', { email: p.email, password: PASSWORD });
   token = login.body.access_token; uid = login.body.user.id;
   await pressMade((sql) => q(sql), uid);   // the recruit press counts as made (hr_create_hero, 1345)
-  for (let s = 1; s < O.heroes; s++) {
+  for (let s = 1; s < O.Heroes; s++) {
     const hero = () => rpc('hr_create_hero', { p_slot: s, p_name: 'Lumen' + 'ABC'[s - 1], p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, p_idem: randomUUID() });
     let r = await hero();
     if (!r || r.ok !== true) {   // a LOCAL fixture purse for the slot (this in-memory world only)
@@ -201,7 +201,7 @@ try {
     if (!r || r.ok !== true) throw new Error('hero ' + s + ': ' + JSON.stringify(r));
     await fresh();
   }
-  for (let s = 1; s < O.heroes; s++) { const r = await rpc('hr_hunt_party_invite_own', { p_slot: 0, p_other_slot: s, p_idem: randomUUID() }); if (!r || r.ok !== true) notes.push('invite ' + s + ': ' + JSON.stringify(r).slice(0, 160)); await fresh(); }
+  for (let s = 1; s < O.Heroes; s++) { const r = await rpc('hr_hunt_party_invite_own', { p_slot: 0, p_other_slot: s, p_idem: randomUUID() }); if (!r || r.ok !== true) notes.push('invite ' + s + ': ' + JSON.stringify(r).slice(0, 160)); await fresh(); }
   /* The instruments go in, then a reload boots the page under them; every hero is opened from the Characters screen. */
   await p.page.context().addInitScript({ content: INSTRUMENTS });
   p.page.on('response', async (r) => {
@@ -217,8 +217,8 @@ try {
   cdp = await p.page.context().newCDPSession(p.page);
   await cdp.send('Performance.enable');
   await seen('.char-tab[data-app="show"][data-slot="0"]');
-  for (let s = 1; s < O.heroes; s++) {
-    if (await p.page.locator('.char-tab[data-app="show"][data-slot="' + s + '"]').count()) continue;   // a reload reopens the heroes already open (sessionStorage hr-open)
+  for (let s = 1; s < O.Heroes; s++) {
+    if (await p.page.locator('.char-tab[data-app="show"][data-slot="' + s + '"]').count()) continue;   // a reload reopens the Heroes already open (sessionStorage hr-open)
     await p.page.click('.hs-launchers [data-hs-group="menu"]');   // Character list is the Menu's (src/data/shell-windows.js MENU_ACCOUNT)
     await p.page.click('.hs-launch-menu [data-app="characters"]');
     await seen('[data-app="play"][data-slot="' + s + '"]');
@@ -227,9 +227,9 @@ try {
   }
   await p.page.click('.char-tab[data-app="show"][data-slot="0"]');
   await sleep(1500);
-  if (O.heroes > 1) await huntOn(); else await p.enterHunt(O.hunt);
+  if (O.Heroes > 1) await huntOn(); else await p.enterHunt(O.hunt);
   await seen('[data-hs-act="leave"]', { timeout: 120000 });
-  say('party of ' + O.heroes + ' hunting ' + O.hunt + '; watching ' + O.watch + ' min');
+  say('party of ' + O.Heroes + ' hunting ' + O.hunt + '; watching ' + O.watch + ' min');
   await sleep(20000);
   await sample('start');
 

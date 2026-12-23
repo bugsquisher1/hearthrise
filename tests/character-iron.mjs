@@ -389,7 +389,7 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(250);
         r = await panel();
         await shot(page, 'character-iron-' + at + '-rename-paid');
-        if (!r || !r.whole || r.rows !== 'Price=42,000 gp|Rename Limit=1 per day|Name Length=3 to 20 characters' || r.go !== 'Rename for 42,000 gp') say('the paid rename reads ' + JSON.stringify(r));
+        if (!r || !r.whole || r.rows !== 'Price=42,000 gp|Rename Limit=1 per day|Name Length=3 to 20 characters' || r.go !== 'Rename — 42,000 gp') say('the paid rename reads ' + JSON.stringify(r));
         next = 50000;
         const spent = names().length;
         await go('Wrenna');   // the server's price moved after the panel was drawn: whatever is sent is the price that was on the press

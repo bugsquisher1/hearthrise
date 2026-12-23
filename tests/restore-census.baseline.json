@@ -3202,7 +3202,7 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "replay": 0,
-   "note": "PLAYER VALUE (1650-job-then-train.sql): one row a town job that finished by itself while its hero had a skill to train next; pending until hr_job_then_start opens the training (its key, once a job) or records why the hero waited. Written only by the trigger hr_job_then_note and hr_job_then_start; RLS on, no policy, no client grant. A rebuild returning it EMPTY loses the pending hand-overs (those heroes wait in town instead of training) and the Work screen's last outcome line: restore it."
+   "note": "PLAYER VALUE (1654-job-then-train.sql): one row a town job that finished by itself while its hero had a skill to train next; pending until hr_job_then_start opens the training (its key, once a job) or records why the hero waited. Written only by the trigger hr_job_then_note and hr_job_then_start; RLS on, no policy, no client grant. A rebuild returning it EMPTY loses the pending hand-overs (those heroes wait in town instead of training) and the Work screen's last outcome line: restore it."
   },
   "trade_jobs": {
    "class": "restore_only",

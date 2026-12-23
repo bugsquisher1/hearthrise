@@ -30,7 +30,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIG = join(ROOT, 'supabase', 'migrations'), NOTES = join(ROOT, 'supabase', 'migration-notes');
 
 /* each waiting ground's cache, name and line, and its creatures' Slayer titles, in the three languages (read by tests/read-receipts.mjs's readers
-   with the ground). They wait here because tests/lang-pack.mjs refuses a translation nothing asks for, and a closed ground asks for none */
+   with the ground). They wait here because tests/lang-pack.mjs refuses a translation nothing asks for, and a closed ground asks for none.
+   deadPairs: the Very Rare pairs its Traits make that no one hero can use both halves of (12-targets 8.14 ruling 3: under a fifth of their best on
+   every hero measured, 176 hunts, 2026-12-23), kept from dropping once both Traits' grounds are open */
 export const OPENINGS = Object.freeze({
   quickthorn_maze: { en: ['Visitor\'s Picnic Basket', 'Packed for one afternoon in the maze. Nobody ever opened it'],
     'pt-BR': ['Cesta de Piquenique do Visitante', 'Preparada para uma tarde no labirinto. Ninguém chegou a abrir'],
@@ -45,6 +47,7 @@ export const OPENINGS = Object.freeze({
   greenfire_smelter: { en: ['Smelter\'s Firebox', 'The coals on top are still green. Whatever is under them hasn\'t melted'],
     'pt-BR': ['Caixa de Brasas do Fundidor', 'As brasas de cima ainda estão verdes. O que está embaixo não derreteu'],
     'pl-PL': ['Popielnik Hutnika', 'Węgle na wierzchu wciąż są zielone. To, co leży pod nimi, się nie stopiło'],
+    deadPairs: ['long_burn+scorched_grip'],
     titles: [
       ['the Goblin Coaler Slayer', 'Matador de Goblins Carvoeiros', 'Pogromca Goblinów Węglarzy'],
       ['the Slagling Slayer', 'Matador de Crias da Escória', 'Pogromca Żużlaków'],
@@ -95,6 +98,7 @@ export const OPENINGS = Object.freeze({
   wyvern_roost: { en: ['Courier\'s Mailbag', 'A wyvern carried it up here, and the courier with it'],
     'pt-BR': ['Malote do Mensageiro', 'Uma wyvern trouxe o malote até aqui, junto com o mensageiro'],
     'pl-PL': ['Torba Kuriera', 'Wiwerna przyniosła ją tutaj razem z kurierem'],
+    deadPairs: ['crag_shelter+slag_skin'],
     titles: [
       ['the Wyvern Fledgling Slayer', 'Matador de Wyverns Filhotes', 'Pogromca Młodych Wiwern'],
       ['the Ledge Wyvern Slayer', 'Matador de Wyverns da Escarpa', 'Pogromca Wiwern ze Skalnych Półek'],
@@ -115,7 +119,7 @@ const node = (/** @type {string[]} */ ...a) => { console.log('· ' + a.join(' ')
 const quote = (/** @type {string} */ s) => '\'' + s.replace(/'/g, '\\\'') + '\'';
 
 const imp = (/** @type {string} */ p) => import(pathToFileURL(join(ROOT, p)).href);
-const { OPENING_MOVES } = await imp('src/data/danger.js'), { TRAITS } = await imp('src/data/traits.js'), { GROUND_PACKS } = await imp('src/data/grounds/index.js');
+const { OPENING_MOVES } = await imp('src/data/danger.js'), { TRAITS } = await imp('src/data/traits.js'), { GROUND_PACKS } = await imp('src/data/grounds/index.js'), { OPEN_GROUNDS } = await imp('src/data/hunt-grounds.js');
 const argv = process.argv.slice(2), ids = (argv[0] || '').split(',').filter((g) => g && !g.startsWith('--'));
 if (!ids.length) die('usage: node tools/open-ground.mjs <ground>[,<ground>] [--from <NNNN>] [--pay <in.json>]', 2);
 for (const g of ids) {
@@ -179,6 +183,15 @@ for (const g of ids) {
   edit('src/data/traits.js', (s) => s.replace(new RegExp('source: \'[a-z_]+\', movesTo: \'' + g + '\'', 'g'), 'source: \'' + g + '\''));
   const home = GROUND_PACKS.find((p) => p.id === g).hunt.name.replace(/^The (?=Ox)/, '');
   for (const t of Object.values(TRAITS)) if (t.movesTo === g) edit('docs/design/redesign/14-trait-candidates.md', (s) => s.replace(new RegExp('^(\\*\\*' + t.n + '\\. .*\\*\\* · ).*$', 'm'), '$1' + home));
+}
+
+/* the Very Rare pairs no one hero can use, now that both halves drop */
+{
+  const drops = (/** @type {string} */ id) => ids.includes(TRAITS[id].movesTo || TRAITS[id].source) || !!OPEN_GROUNDS[TRAITS[id].source], WORDS = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'];
+  const dead = Object.values(OPENINGS).flatMap((o) => o.deadPairs || []).filter((p) => p.split('+').some((id) => ids.includes(TRAITS[id].source)) && p.split('+').every(drops));
+  for (const p of dead) if (edit('src/data/gear-steps.js', (s) => s.includes(quote(p)) ? s : s.replace(/(veryRareBanned: Object\.freeze\(\[\n(?: {4}.*\n)+)/, '$1    ' + quote(p) + ',\n'))) {
+    edit('docs/design/redesign/12-targets.md', (s) => s.replace(new RegExp('\\*\\*(' + WORDS.join('|') + ') banned\\*\\* \\(`gear-steps'), (all, w) => all.replace(w, WORDS[WORDS.indexOf(w) + 1])));
+  }
 }
 
 /* 3  the pack, then the whole catalogues */

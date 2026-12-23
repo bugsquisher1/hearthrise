@@ -13,7 +13,7 @@
 //   TR-2  START (the happy path): the icon opens the window on the server's quote (fee, XP an hour, hours to the next level);
 //         ONE hr_training_start names the slot, the skill, the place, the fee SEEN and a key, nothing else; the run then
 //         shows from the re-read section, and Stop is the hunt's own Leave (hr_hunt_leave)
-//   TR-3  SAY WHY BEFORE THE PRESS: out hunting, in a party, a purse under the first hour, the dummy in use: Start is off
+//   TR-3  SAY WHY BEFORE THE PRESS: out hunting, a purse under the first hour, the dummy in use: Start is off
 //         with the words above it
 //   TR-4  THE HOUSE DUMMY: the House shows the four skills, held and locked, and the server's next price; short of it,
 //         Unlock is off with the words; with the gold, Unlock asks first, then ONE hr_house_dummy_unlock at the price seen
@@ -328,7 +328,6 @@ async function checks() {
     /* TR-3 */
     for (const [label, o, want, pick] of [
       ['hunting', { hunt: clone(BASE_ENV.hunt) }, /^Not available while hunting$/, null],
-      ['party', { party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } }, /^Unavailable while in a party\.$/, null],
       ['short', { gold: 100 }, /^Not enough gold \(need 272, have 100\)$/, null],
       ['busy', { training: SECTION({ dummy: DUMMY({ busy: 'Mira' }) }) }, /^Dummy in use by Mira$/, 'defense'],
     ]) {

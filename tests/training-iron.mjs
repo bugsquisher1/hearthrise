@@ -16,7 +16,7 @@
 //   TI-4  running: the server's own limits stand and can't be picked, what is left is counted, Stop sends one hr_hunt_leave
 //   TI-5  the items: Buy asks first (Cancel sends nothing, the yes sends one purchase at the price shown), the switch and Open send one intent each, the
 //         day's limit and a short purse turn Buy off and say why
-//   TI-6  why Start is off is said: hunting, in a party (with Leave Party, which asks first), under its Level, no gold, the dummy in use
+//   TI-6  why Start is off is said: hunting, under its Level, no gold, the dummy in use
 //   TI-7  the switch off: the live window as it was, and the new drawing, its sheet and its words never asked for
 //   TI-8  in English, Portuguese and Polish, in the game's own faces, the same holds: nothing cut, nothing to scroll
 //   The figures themselves are tests/training-forecast.mjs (against the engine).
@@ -238,17 +238,16 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('TI-6')) {
       const party = (e) => { e.party = { leader: 0, self: 0, leader_seat: 0, self_seat: 0, members: [{ seat: 0, unit: 0, name: 'Tyler' }, { seat: 1, unit: 1, name: 'Mira' }] }; };
-      for (const [name, o, re] of [['a party', { env: party }, /^Training is not available in a party\.$/], ['a low Level', { level: 7 }, /^Requires Level 10\.$/], ['no gold', { gold: 1840 }, /^Need 860 more gp\. The first hour costs 2,700 gp\.$/]]) {
-        const { ctx, page, s, ready } = await on({ ...ITEMS, ...o }), why = ready ? await said(page, '.tr-why') : null, off = ready && await page.$(W + '[data-hs-act="train-start"]:disabled');
+      for (const [name, o, re] of [['a low Level', { level: 7 }, /^Requires Level 10\.$/], ['no gold', { gold: 1840 }, /^Need 860 more gp\. The first hour costs 2,700 gp\.$/]]) {
+        const { ctx, page, ready } = await on({ ...ITEMS, ...o }), why = ready ? await said(page, '.tr-why') : null, off = ready && await page.$(W + '[data-hs-act="train-start"]:disabled');
         if (ready) await shot(page, 'training-off-' + name.replace(/ /g, '-') + '-1366');
         if (!re.test(why || '') || !off) fails.push('TI-6 with ' + name + ' it says ' + JSON.stringify(why) + (off ? '' : ', and Start is on'));
-        if (ready && name === 'a party') {
-          await act(page, 'leave-party');
-          await page.waitForTimeout(300);
-          if (s.calls.some((c) => /leave/.test(c.name)) || await said(page, '[data-hs-act="leave-party"]') !== 'Confirm') fails.push('TI-6 Leave Party did not ask first');
-        }
         await ctx.close();
       }
+      /* one of a party trains by itself (1654-job-then-train.sql): the window asks for no Leave Party */
+      { const { ctx, page, ready } = await on({ ...ITEMS, env: party }), why = ready ? await said(page, '.tr-why') : null;
+        if (!ready || why || !(await page.$(W + '[data-hs-act="train-start"]:not([disabled])')) || await page.$(W + '[data-hs-act="leave-party"]')) fails.push('TI-6 a hero in a party cannot start: ' + JSON.stringify(why));
+        await ctx.close(); }
       const busy = await on({ dummy: { owned: ['defense'], busy: 'Brannoc' } });
       if (busy.ready) {
         await act(busy.page, 'skill', '[data-skill="defense"]');
@@ -285,7 +284,8 @@ const MUTANTS = [
   ['TI-4 the Analyzer keeps a fight\'s tabs', 'src/styles/iron-hud.css', '.hi-analyzer.is-training .ha-tabs { display: none; }', '.hi-analyzer.is-training .ha-tabs { opacity: 1; }'],
   ['TI-4 a running session is counted as if it began now', 'src/shell/windows/training-iron/plan.js', 'base.goneMs = Math.max(0, saved - run.since);', 'base.goneMs = 0;'],
   ['TI-5 the size picked is not the one bought', 'src/shell/windows/training-iron/items.js', "off: sc.pending || !!why, attrs: { 'data-item': o.item } })", "off: sc.pending || !!why, attrs: { 'data-item': offers[0].item } })"],
-  ['TI-6 Start is on in a party', 'src/shell/windows/training-iron.js', "off: sc.pending || !!why, attrs: { 'data-off-why': why || null }", "off: false, attrs: { 'data-off-why': why || null }"],
+  ['TI-6 a hero in a party is told to leave it', 'src/shell/windows/training.js', "  const q = quoteFor(tr, skill);\n  if (!skill", "  if (cs.read('party')) return { why: 'closed' };\n  const q = quoteFor(tr, skill);\n  if (!skill"],
+  ['TI-6 Start is on under its Level', 'src/shell/windows/training-iron.js', "off: sc.pending || !!why, attrs: { 'data-off-why': why || null }", "off: false, attrs: { 'data-off-why': why || null }"],
   ['TI-7 the new window is drawn for everyone', 'src/shell/windows/training.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (ctx) return '<div"],
 ];
 

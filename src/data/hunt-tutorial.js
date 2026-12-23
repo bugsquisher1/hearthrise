@@ -844,8 +844,7 @@ const FACTS = Object.freeze({
   been: (p, f) => reached(f, p.hunt, p.past === true),
   not_in: (p, f) => f.huntId !== p.hunt,
   not_elsewhere: (p, f) => !f.huntId || f.huntId === p.hunt,
-  /* not in the Burning Tower or a Catacomb wing: a card that sends the hero to a ground waits for the end of the climb (town review 2026-12-23) */
-  not_climbing: (p, f) => !runRulesOf(f.huntId),
+  not_climbing: (p, f) => !runRulesOf(f.huntId),   // a card that sends the hero to a ground waits for a climb to end (town review 2026-12-23)
   /* out of that hunt now, or already hunting past it (back in it later is not a step back) */
   ended: (p, f, c) => f.huntId !== c.openedIn || (!!c.openedIn && reached(f, c.openedIn, true)),
   hunt_age: (p, f) => (!f.huntId || !HUNT_INDEX[f.huntId] || !past(f.huntId, p.past) ? false : known(f.huntMs, (ms) => ms >= p.min)),

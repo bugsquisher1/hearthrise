@@ -17,8 +17,6 @@ import { t } from '../../render/player-text.js';
 import { TRAINING_GEAR, TRAINING_RATE_PM, trainingFee, trainingGearId } from '../../data/training.js';
 import { PROPERTY_TIERS } from '../../data/homestead-tiers.js';
 import { quoteFor } from '../../session/training-sections.js';
-import { askStands } from '../armed-ask.js';
-import { leaveOrDisband, LEAVE_ASK } from '../widgets/party-panel.js';
 import { skillWord } from '../training-words.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { stoppingWords, skillPicked, wherePicked } from './training.js';
@@ -117,8 +115,7 @@ function factsHtml(p, why) {
 function actsHtml(p, tips, why, stopping) {
   const { sc, run, home, q } = p;
   if (run) return '<span' + (home ? '' : tipOn(tips, 'stop', () => tipHtml(t('yard.stop'), [], [t('yard.tip_stop')]))) + '>' + IK.btn(t('yard.stop'), { act: 'train-stop', off: sc.pending || !!stopping, attrs: { 'data-off-why': stopping || null } }) + '</span>';
-  return (p.block && p.block.why === 'party' ? IK.btn(t(askStands(sc, LEAVE_ASK) ? 'controls.sure' : 'controls.leave_party'), { act: 'leave-party', off: sc.pending }) : '')
-    + IK.btn(home || !q ? t('yard.start') : t('yard.start_fee', { gold: whole(q.feeH) }), { act: 'train-start', primary: !why, off: sc.pending || !!why, attrs: { 'data-off-why': why || null } });
+  return IK.btn(home || !q ? t('yard.start') : t('yard.start_fee', { gold: whole(q.feeH) }), { act: 'train-start', primary: !why, off: sc.pending || !!why, attrs: { 'data-off-why': why || null } });
 }
 
 /** Draw the window into its root. `sc` is ./training.js's scratch; `sc.view` what only this drawing keeps. */
@@ -175,7 +172,6 @@ export function actIron(ctx, cs, tr, sc, action, ev, el, repaint) {
     return true;
   }
   if (action === 'wing') { view.wing = el.getAttribute('data-wing-to') === 'hours' ? 'hours' : 'items'; view.open = null; repaint(); return true; }
-  if (action === 'leave-party') { leaveOrDisband(ctx, cs, sc, repaint, 'leave'); return true; }
   view.open = null;
   /* another skill: a target level is that skill's own, and so is an item asked about */
   if (action === 'skill' && quoteFor(tr, el.getAttribute('data-skill'))) { if (view.stop) view.stop = { ...view.stop, level: null }; sc.ask = null; }

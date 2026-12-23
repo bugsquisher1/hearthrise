@@ -278,6 +278,7 @@
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot.is-asking > .hh-intent-msg { justify-self: end; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot.is-said > .hsum-actions { grid-row: 1; }
 /* its code still on its way: neither today's card nor its presses show for that moment */
+:root[data-ui="iron"] .hsum.is-loading { min-height: min(520px, calc(100vh - 380px)); }   /* it opens at about its own height, never as a strip that jumps */
 :root[data-ui="iron"] .is-loading > .hsum-card > .hsum-foot, :root[data-ui="iron"] .is-loading .rr-left { visibility: hidden; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions > .hh-tool { flex-shrink: 0; }
 /* the main press wears the ember line, as the approved report draws Break Seal, Continue Hunting and Recruit Heroes (hunting review H17) */

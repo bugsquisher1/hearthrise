@@ -82,10 +82,10 @@ export const WIKI_TEXT = Object.freeze({
 
   /* TRAITS (wiki-traits.js): what one is, Carry over and Reroll folded under their short answers, then every Trait */
   tab_traits: 'Traits',
-  trait_lead: 'A Trait is a bonus on a Rare piece. It has three ranks, and a higher rank gives more.',
+  trait_lead: 'A Trait is a bonus on a piece of gear. A Rare has one Trait and a Very Rare has two. Each Trait has three ranks, and a higher rank gives more.',
   carry_sum: 'Carry over moves a Trait and can raise its rank',
-  carry_p1: 'In your Inventory, press Carry over on a Rare you aren\'t wearing. Then pick a piece for the same slot that has no Trait, from your bag or Storage. It has to be the same tier or higher.',
-  carry_p2: 'The Trait moves to the new piece, and the old piece is destroyed.',
+  carry_p1: 'In your Inventory, press Carry over on a Rare or Very Rare you aren\'t wearing. Then, from your bag or Storage, pick a piece with no Trait that goes in the same slot. It has to be the same tier or higher.',
+  carry_p2: 'The Trait moves to the new piece, and the old piece is destroyed. A Very Rare moves both of its Traits, and you pay for each one.',
   carry_p3: 'The Trait grows to the rank the new piece can hold. That\'s rank II on Item Level {il2} or higher, and rank III on Item Level {il3} or higher. It never loses a rank.',
   carry_p4: 'You pay gold, parts from the Trait\'s hunting ground and 1 hour of your hero\'s Work. A higher rank costs more. You see the whole price before you pay, and nothing is random.',
   reroll_sum: 'Reroll swaps a Trait for another one',

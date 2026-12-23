@@ -1423,6 +1423,11 @@
         "bytes": 4189119,
         "on": "2026-12-23",
         "why": "set/v0.3.39 merged into set/v0.3.40: the late boss loot (S-239, +853 B) and Train After This Job (training.js, +681 B) on top of the talents cut"
+      },
+      {
+        "bytes": 4191273,
+        "on": "2026-12-23",
+        "why": "Very Rares (it94d5 bcc75b0556, S-225): purple pieces can drop at any time, so the engine carries their trait-piece and value rows and the Very Rare told line"
       }
     ]
   }

@@ -111,6 +111,8 @@ function srcFiles() {
 
 /* THE VERY RARE PAIR RULE: the roller's own (src/core/trait-roll.js veryRarePairs), re-exported for the readers that took it from here */
 export { veryRarePairs };
+/* the catalogue is read with every ground open: a necklace's Traits all live on grounds still to come (what rolls today is drop-formula DF-4's) */
+const everyGround = () => true;
 
 /** The candidates doc as rows: { n, name, slot, source } by number, and the similar groups as lists of numbers. */
 export function readDoc(text) {
@@ -158,6 +160,8 @@ export function problems(d) {
   else if ((ts[2] - ts[0]) * 3 >= G.tierSteps) out.push('GS-3 rank 1 to rank 3 spans a third of a tier or more');
   if (!(G.conditionalStepsMax >= ts[2] && G.conditionalStepsMax <= G.tierSteps)) out.push('GS-3 conditionalStepsMax is under rank 3 or over a tier');
   for (const k of ['traitAverageSharePm', 'dominanceMaxPm']) if (!(Number.isInteger(G[k]) && G[k] > 0 && G[k] < 1000)) out.push('GS-3 ' + k + ' is not inside (0, 1000)');
+  const rw = G.veryRareRunaway || {};
+  if (!(rw.cellsPm > G.dominanceMaxPm && rw.cellsPm < 1000 && rw.leadSteps >= ts[2] && rw.leadSteps <= G.tierSteps)) out.push('GS-3 veryRareRunaway bans a pair for being the best, or never bans one');
   const rd = G.rankDepths || [];
   if (rd.length !== ts.length || rd[0] !== 1 || !rd.every((x, i) => Number.isInteger(x) && x <= d.DEPTHS && (i === 0 || x > rd[i - 1]))) out.push('GS-3 rankDepths is not one rising start a rank from depth 1');
   if (!G.pity || G.pity.rare !== true) out.push('GS-3 the Rare roll has no pity');
@@ -259,7 +263,7 @@ export function problems(d) {
   }
   for (const s of Object.keys(G.traitSlots)) {
     const of = rows.filter(([, t]) => t.slot === s);
-    const pairs = [...new Set(of.map(([, t]) => t.source))].flatMap((src) => d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s));
+    const pairs = [...new Set(of.map(([, t]) => t.source))].flatMap((src) => d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s, everyGround));
     if (of.length < 2 || new Set(of.map(([, t]) => t.key)).size < 2 || !pairs.length) out.push('GS-5 slot ' + s + ' cannot roll a Very Rare (no allowed pair of 2 keys)');
   }
   for (const g of doc.similar) {
@@ -283,7 +287,7 @@ export function problems(d) {
     const pool = d.traitPool(src);
     if (new Set(pool.map((id) => d.TRAITS[id].best.seat)).size < 2) out.push('GS-5 ' + src + '\'s pool serves one seat');
     for (const s of Object.keys(G.traitSlots)) {
-      for (const [a, b] of d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s)) {
+      for (const [a, b] of d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s, everyGround)) {
         if (d.TRAITS[a].key === d.TRAITS[b].key || a === b) out.push('GS-5 a Very Rare pair of one key: ' + a + ' + ' + b);
         if (d.TRAITS[a].slot !== s || d.TRAITS[b].slot !== s) out.push('GS-5 a Very Rare pair off its slot: ' + a + ' + ' + b);
       }
@@ -343,6 +347,7 @@ const MUTANTS = [
   ['GS-5 a max rank over its entry', (d) => { d.DANGER_GROUNDS.muster_barrows.maxRank = 3; }],
   ['GS-3 rank spread a third of a tier', (d) => { d.GEAR_STEPS.traitSteps = [2, 5, 9]; }],
   ['GS-3 ranks not rising', (d) => { d.GEAR_STEPS.traitSteps = [4, 4, 6]; }],
+  ['GS-3 a pair banned for winning', (d) => { d.GEAR_STEPS.veryRareRunaway = { cellsPm: 400, leadSteps: 10 }; }],
   ['GS-3 conditional cap over a tier', (d) => { d.GEAR_STEPS.conditionalStepsMax = d.GEAR_STEPS.tierSteps + 1; }],
   ['GS-3 average share at 1000', (d) => { d.GEAR_STEPS.traitAverageSharePm = 1000; }],
   ['GS-3 rank depths not from 1', (d) => { d.GEAR_STEPS.rankDepths = [2, 8, 15]; }],

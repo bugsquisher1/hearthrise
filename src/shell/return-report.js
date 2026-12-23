@@ -5,7 +5,8 @@
 //   awayLinesOf(ctx)   the away lines the alert centre holds now, oldest hero slot first (./alerts.js, kind `away`)
 //   oneSpanOf(list)    how long the player was away, one span for the party
 //   returnOf(ctx)      { ms, list } while the hero on screen has an away line of a hunt its report can tell, else null: a training session and a
-//                      climb have a report too; with the switch off, for a job or the night after a hunt that ended itself, the return card stands (windows/away.js)
+//                      climb have a report too, and so has a hunt that ended itself before the player left (H177: a new player's first break opened the
+//                      old card). With the switch off, or for a job, the return card stands (windows/away.js)
 //   othersOf(ctx, slots, slainWords)  the away rows of the heroes the report's hunt does not name: [{ slot, name, said }]
 //   leaveNow(ctx)      Leave Hunt, the hunt bar's own: the account's whole party when more than one of it is out
 // windows/away.js `follow` opens the report and reads the lines once it is closed.
@@ -32,7 +33,7 @@ export function returnOf(ctx) {
   const cs = ctx.character;
   if (!cs || !ctx.doc || !uiIron(ctx.doc)) return null;
   const list = awayLinesOf(ctx), a = list.find((x) => x.slot === cs.slot);
-  if (!a || a.work || !a.session || !a.facts || a.facts.idle === true || a.facts.tookOver === true) return null;
+  if (!a || a.work || !a.session || !a.facts || a.facts.tookOver === true) return null;
   /* the report leads with the hunt on now, else the newest stored one: only a line about that very hunt is its to tell */
   const top = liveSummaryOf(cs) || summariesOf(cs)[0];
   return top && top.id === a.session ? { ms: oneSpanOf(list), list } : null;

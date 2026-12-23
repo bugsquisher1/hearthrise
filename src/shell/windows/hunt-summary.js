@@ -149,7 +149,7 @@ export function resultOf(cur) {
 /** A PARTY'S CLIMB SAYS ITS FIGURES ONCE (playtest loop 9: this hero's Level, XP and gold stood under the party's table again, and pushed the tower
     out of view): under the table only what it does not hold, the kills and their time. Pure. */
 export function climbResult(r, crew) {
-  return crew > 1 ? Object.assign({}, r, { level: null, figs: r.figs.filter((f) => f.key === 'kills' || f.key === 'ms') }) : r;
+  return crew > 1 ? Object.assign({}, r, { level: null, figs: r.figs.filter((f) => f && (f.key === 'kills' || f.key === 'ms')) }) : r;
 }
 
 /**

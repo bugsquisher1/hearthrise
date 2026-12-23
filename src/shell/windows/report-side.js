@@ -35,6 +35,7 @@ import { returnOf, awayLinesOf } from '../return-report.js';
 import { awayNowOf } from '../away-recap.js';
 import { heroesOf } from '../away-party.js';
 import { leadPlays } from '../go-ask.js';
+import { runsOn } from '../party-end-lines.js';
 import { trainFigures } from './report-ends.js';
 import { kindOf } from './report-kind.js';
 import '../../data/text/late/early.js';
@@ -161,9 +162,12 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), told = toldOf(ctx, cur, cards), sums = cur ? figures(list, lost, told.list) : null;
   /* a return this report tells (../return-report.js): Welcome Back and how long the player was away over the ground */
   const ret = newest ? returnOf(ctx) : null;
+  /* a run another hero of the party still fights on (awkward moments B11: "Descent Complete" and Descend Again over a hero in the Catacombs) */
+  const goesOn = newest && !!end && end.kind !== 'train' && !cur.live && runsOn(cs);
+  cls(root, 'is-run-on', goesOn);
   prop(q('.rp-head'), 'hidden', !cur && root.classList.contains('is-bare'));
   prop(q('.rp-kick'), 'hidden', !cur);
-  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? ON[kindOf(cur)] || 'summary.live_row' : end ? DONE[end.kind] : first ? 'early.nx_first' : 'summary.rp_done'));
+  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? ON[kindOf(cur)] || 'summary.live_row' : goesOn ? 'early.re_out' : end ? DONE[end.kind] : first ? 'early.nx_first' : 'summary.rp_done'));
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const deep = depthSaid(depthOf(cur, cards), !!cur && !!cur.live);
   /* a reason longer than the line takes its own, so nothing divides it from the Depth */

@@ -195,7 +195,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const msg = el.querySelector('.hh-intent-msg');
   if (msg.hasAttribute('data-lost') && connection.state() !== 'lost') { attr(msg, 'data-lost', null); text(msg, ''); }
   const leave = el.querySelector('.is-leave');
-  const sure = leave.hasAttribute('data-sure') && !train;
+  const sure = leave.hasAttribute('data-sure') && (!train || !!iron);
   const own = train ? null : leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length);
   /* ?ui=iron: a "?" lights after the words, so who leaves stays said and the plate keeps its width under the pointer (iron-hud.css) */
   const ask = leave.querySelector('.ht-leave-sure'), swap = sure && !!ask;
@@ -216,7 +216,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   if (iron && going !== !!leave.style.minWidth) leave.style.minWidth = going ? leave.offsetWidth + 'px' : '';
   if (going) for (const w of leave.querySelectorAll('span:not(.ht-leaving)')) prop(w, 'hidden', true);
   if (iron) prop(leave.querySelector('.ht-leave-q'), 'hidden', going);
-  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
+  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + (sure ? '?' : '') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
   attr(leave, 'aria-label', going ? null : says);
   attr(leave, 'title', going ? null : keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
   attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
@@ -336,9 +336,10 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (action !== 'leave' || btn.hasAttribute('data-pending') || btn.hasAttribute('data-leaving')) return;
   clearTimeout(SURE.get(btn));
   const asked = btn.hasAttribute('data-sure');
-  const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));   // a trainee is on no hunt: its Stop asks once, and is told so
+  const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));   // a trainee is on no hunt, and is told so
+  /* its Stop takes one press today; ?ui=iron asks as Leave Hunt does, for the hour paid ahead is not given back (town review 2026-12-23) */
   attr(btn, 'data-sure', null);
-  if (!asked && !train) {
+  if (!asked && (!train || ironHud(ctx.doc))) {
     attr(btn, 'data-sure', true);
     SURE.set(btn, setTimeout(() => { attr(btn, 'data-sure', null); renderHuntTopbar.patch(el, ctx); }, SURE_MS));
     renderHuntTopbar.patch(el, ctx);

@@ -34,7 +34,7 @@ const TIPS = new WeakMap();   // a window's root -> what each thing in it says u
 const SKILL_TIPS = Object.freeze({ melee: 'yard.tip_melee', ranged: 'yard.tip_ranged', magic: 'yard.tip_magic', defense: 'yard.tip_defense' });
 
 function build(root, ctx, sc) {
-  root.innerHTML = '<div class="tr-cols"><div class="tr-side"><div class="tr-a"><div data-part="pick"></div><div class="tr-stick"><canvas aria-hidden="true"></canvas><div data-part="stick"></div></div></div><div class="tr-b"><div class="tr-wings" data-part="wings"></div><div class="tr-wing" data-part="items"></div></div></div>'
+  root.innerHTML = '<div class="tr-cols" data-hs-whole><div class="tr-side"><div class="tr-a"><div data-part="pick"></div><div class="tr-stick"><canvas aria-hidden="true"></canvas><div data-part="stick"></div></div></div><div class="tr-b"><div class="tr-wings" data-part="wings"></div><div class="tr-wing" data-part="items"></div></div></div>'
     + '<div class="tr-side"><div class="tr-c"><div data-part="stops"></div><div data-part="ahead"></div></div><div class="tr-wing" data-part="hours"></div></div></div>'
     + '<div class="tr-foot"><p class="tr-said" role="status" aria-live="polite"></p><div class="tr-facts"></div><div class="tr-acts"></div></div>';
   /* Escape shuts the open list and only that, wherever the focus is: heard before the page's own (review T111; ./market/iron.js) */

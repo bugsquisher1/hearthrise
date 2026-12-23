@@ -21,6 +21,8 @@
 //   TI-8  in English, Portuguese and Polish, in the game's own faces, the same holds: nothing cut, nothing to scroll
 //   TI-9  with no connection, Stop Training on the bar says nothing was sent (a trainee is on no hunt), and the connection's line covers neither the bar
 //         nor that answer, with a window open and without (connection sweep 2026-12-23)
+//         and the first press there only asks: the hour paid ahead is not given back
+//   TI-10 at 1366×641, a laptop's page under its browser's bars, the window takes the room down to the World's foot before a result scrolls away
 //   The figures themselves are tests/training-forecast.mjs (against the engine).
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Training under the new interface - the press in view, the limits sent as shown, items ask first
@@ -118,6 +120,18 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
     }
+    /* TI-10 a laptop's page under its browser's bars (awkward moments B19): the window takes the room down to the World's foot before it hides a result */
+    if (runs('TI-10')) {
+      const { ctx, page, errors, ready } = await on({ ...ITEMS, limits: true, max: null }, { width: 1366, height: 641 });
+      if (!ready) fails.push('TI-10 the window did not open');
+      else {
+        const r = await page.evaluate((w) => { const win = document.querySelector(w).getBoundingClientRect(), c = document.querySelector(w + '.tr-cols'), b = document.querySelector(w + '[data-hs-act="train-start"]').getBoundingClientRect(); return { free: Math.round(innerHeight - win.bottom), hid: c.scrollHeight - c.clientHeight, start: b.height > 10 && b.bottom <= win.bottom && win.bottom <= innerHeight }; }, W);
+        await shot(page, 'training-641');
+        if (!r.start || (r.hid > 1 && r.free > 24)) fails.push('TI-10 Training hides ' + r.hid + ' px of its results with ' + r.free + ' px free under it: ' + JSON.stringify(r));
+      }
+      if (errors.length) fails.push('TI-10 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('TI-8')) for (const lang of ['en', 'pt-BR', 'pl-PL']) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       const o = { ...ITEMS, limits: true, max: null, run: running({ hours: 12, level: 30, reserve: 500000 }), stored: [{ item: 'training_sword_12h', hours: 12, bound: false, qty: 3 }] };
       for (const [name, set] of [['running', o], ['ready', { ...o, run: null }]]) {
@@ -211,7 +225,11 @@ async function checks(overrides, shots, opts) {
       await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { get: () => false, configurable: true }); dispatchEvent(new Event('offline')); });
       await wait(page, () => !!document.querySelector('body > .conn-line:not([hidden])'), null, 4000);
       const open = await at();
-      await page.evaluate(() => document.querySelector('.ht-bar [data-hs-act="leave"]').click());
+      /* the hour paid ahead is not given back, so the bar asks before it stops, as Leave Hunt does (town review 2026-12-23) */
+      const press = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); b.click(); return [b.hasAttribute('data-sure'), b.hasAttribute('data-pending'), b.getAttribute('aria-label')].join(); });
+      const first = await press();
+      if (first !== 'true,false,Stop Training?') fails.push('TI-9 the first press of Stop Training on the bar does not ask: ' + first);
+      if (first.startsWith('true')) await press();
       await wait(page, () => !!document.querySelector('.ht-bar > .hh-intent-msg').textContent, null, 4000);
       const said = await at();
       await page.click('[data-hs-win="training"] [data-hs-close]'); await wait(page, () => !document.querySelector('[data-hs-win="training"]'), null, 4000);
@@ -315,6 +333,8 @@ const MUTANTS = [
   ['TI-5 the size picked is not the one bought', 'src/shell/windows/training-iron/items.js', "off: sc.pending || !!why, attrs: { 'data-item': o.item } })", "off: sc.pending || !!why, attrs: { 'data-item': offers[0].item } })"],
   ['TI-6 a hero in a party is told to leave it', 'src/shell/windows/training.js', "  const q = quoteFor(tr, skill);\n  if (!skill", "  if (cs.read('party')) return { why: 'closed' };\n  const q = quoteFor(tr, skill);\n  if (!skill"],
   ['TI-6 Start is on under its Level', 'src/shell/windows/training-iron.js', "off: sc.pending || !!why, attrs: { 'data-off-why': why || null }", "off: false, attrs: { 'data-off-why': why || null }"],
+  ['TI-9 one press of the bar loses the paid hour', 'src/shell/widgets/hunt-topbar.js', 'if (!asked && (!train || ironHud(ctx.doc))) {', 'if (!asked && !train) {'],
+  ['TI-10 Training scrolls over half a World free', 'src/shell/windows/training-iron.js', '<div class="tr-cols" data-hs-whole>', '<div class="tr-cols">'],
   ['TI-9 a trainee is told of a hunt', 'src/shell/widgets/hunt-topbar.js', 'noAnswer(r) || train ? refusalText(r)', 'noAnswer(r) ? refusalText(r)'],
   ['TI-9 the line lies on the training bar', 'src/styles/iron-hud.css', '> .conn-line { top: 117px; }', '> .conn-line { }'],
   ['TI-9 the line lies on the answer', 'src/styles/iron-hud.css', '> .conn-line { margin-top: 31px; }', '> .conn-line { }'],

@@ -120,7 +120,7 @@ const prepName = (name) => { const key = keyLabel(keyOf(PREP)); return name + (k
 /* `iron`: the new interface's window is Loadouts (../windows/hunt-prep/loadouts.js) */
 function prepDoorHtml(g, iron = false) {
   return '<button type="button" class="hh-tool hb-prep" data-hs-act="setups" data-tip-for="' + (iron ? 'loadouts' : 'prep') + '" aria-label="' + esc(prepName(iron ? t('windows.loadouts') : PREP.label)) + '"'
-    + '>' + glyphSvg(g, PREP.glyph) + '</button>';
+    + '>' + (iron ? esc(t('windows.loadouts')) : glyphSvg(g, PREP.glyph)) + '</button>';
 }
 
 /** The skeleton (built once). */
@@ -468,7 +468,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
     return;
   }
   /* the door to Settings > Effects: the one Settings window on its own tab (window-manager.js openTab) */
-  if (action === 'effects' && ev.type === 'click') { ctx.wm.openTab('settings', 'effects'); return; }
+  if (action === 'effects' && ev.type === 'click') { if (iron) iron.closePop(el); ctx.wm.openTab('settings', 'effects'); return; }
   if (action.startsWith('stam-')) { actStaminaBuy(ctx, el, action, ev, () => renderActionBar.patch(el, ctx)); return; }
   if (action === 'panel' && ev.type === 'click') { setPanel(ctx, el, !PANEL.has(el)); return; }
   if (action === 'drop' && ev.type === 'click') {

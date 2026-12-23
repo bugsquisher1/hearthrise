@@ -859,6 +859,8 @@
   border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/btn-hover.png') 4 fill / calc(4 * var(--m-ap)) stretch; box-shadow: none; background: none; color: var(--k-btn-hover); font-family: var(--f-label); }
 :root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool:not(.is-link), .hw-primary):is(:disabled, .is-off) { opacity: 1; cursor: default; color: var(--k-btn-off); text-shadow: none;
   border-image-source: url('../../assets/ui/iron/kit/btn-off.png'); }
+/* New Loadout: the rules are off and faded (iron-loadouts.css), and the ones it will save still read as picked */
+:root[data-ui="iron"] .hs-win .ld.is-form .ld-line > .hh-tool[aria-pressed="true"]:disabled { color: var(--k-btn-sel); border-image-source: url('../../assets/ui/iron/kit/btn-sel.png'); }
 :root[data-ui="iron"] :where(.hs-win, .ik) :is(.hh-tool:not(.is-link), .hw-primary):focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: var(--m-ap); }
 /* a press keeps one width through its two-press confirm ("Equip" to "Sure?", "Disband" to "Sure?"): every worded press is at least this wide,
    so the answer never moves under the pointer that is about to press it (lane 7, 2026-12-21) */

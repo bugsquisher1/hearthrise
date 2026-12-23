@@ -93,7 +93,7 @@ export { optionOf, optionsOf, vowSlotsAt };
 // ── NAMES ───────────────────────────────────────────────────────────────
 const moveName = (m) => ABILITIES[m].n;
 export const isBranch = (n) => n.kind === 'crossroads';
-/** What the three talents of a choice change, or null when they share nothing. */
+/** What the talents of a choice change, by name: the map writes it over the choice until one is picked. */
 export function branchOf(id) {
   switch (id) {
     case 'mend.x1': return t('roads.branch_mend_x1');
@@ -103,10 +103,15 @@ export function branchOf(id) {
     case 'frost_slam.x1': return t('roads.branch_frost_slam_x1');
     case 'frost_slam.x2': return t('roads.branch_frost_slam_x2');
     case 'shelter.x1': return t('roads.branch_shelter_x1');
+    case 'shelter.x2': return t('roads.branch_shelter_x2');
     case 'greater_mend.x1': return t('roads.branch_greater_mend_x1');
+    case 'greater_mend.x2': return t('roads.branch_greater_mend_x2');
     case 'circle_of_renewal.x1': return t('roads.branch_circle_of_renewal_x1');
     case 'circle_of_renewal.x2': return t('roads.branch_circle_of_renewal_x2');
+    case 'spring_tide.x1': return t('roads.branch_spring_tide_x1');
+    case 'spring_tide.x2': return t('roads.branch_spring_tide_x2');
     case 'green_sickness.x1': return t('roads.branch_green_sickness_x1');
+    case 'green_sickness.x2': return t('roads.branch_green_sickness_x2');
     case 'protective_ward.x1': return t('roads.branch_protective_ward_x1');
     case 'protective_ward.x2': return t('roads.branch_protective_ward_x2');
     case 'power_strike.x1': return t('roads.branch_power_strike_x1');
@@ -116,16 +121,19 @@ export function branchOf(id) {
     case 'parry.x1': return t('roads.branch_parry_x1');
     case 'parry.x2': return t('roads.branch_parry_x2');
     case 'turning_cut.x1': return t('roads.branch_turning_cut_x1');
+    case 'turning_cut.x2': return t('roads.branch_turning_cut_x2');
     case 'stagger.x1': return t('roads.branch_stagger_x1');
     case 'stagger.x2': return t('roads.branch_stagger_x2');
     case 'rend.x1': return t('roads.branch_rend_x1');
     case 'rend.x2': return t('roads.branch_rend_x2');
     case 'gash.x1': return t('roads.branch_gash_x1');
+    case 'gash.x2': return t('roads.branch_gash_x2');
     case 'precision_shot.x1': return t('roads.branch_precision_shot_x1');
     case 'precision_shot.x2': return t('roads.branch_precision_shot_x2');
     case 'hunters_mark.x1': return t('roads.branch_hunters_mark_x1');
     case 'hunters_mark.x2': return t('roads.branch_hunters_mark_x2');
     case 'raking_shot.x1': return t('roads.branch_raking_shot_x1');
+    case 'raking_shot.x2': return t('roads.branch_raking_shot_x2');
     case 'flame_volley.x1': return t('roads.branch_flame_volley_x1');
     case 'flame_volley.x2': return t('roads.branch_flame_volley_x2');
     case 'frost_lance.x1': return t('roads.branch_frost_lance_x1');

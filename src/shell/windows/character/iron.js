@@ -25,7 +25,7 @@ import { nameOf, goldOf, equipmentOf, imbuesOf, skillLevelsOf, temperStepsOf } f
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { talentsOf } from '../../../session/talent-sections.js';
 import { roleIdOf } from '../../../session/party-sections.js';
-import { HUNT_ROLES } from '../../../data/hunt-roles.js';
+import { roleName } from '../../role-name.js';
 import { paintFace } from '../../face-socket.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { hideTip, showHtml, showTip } from '../item-tip.js';
@@ -74,14 +74,14 @@ function patchParty(root, ctx, book) {
     key: (cs) => String(cs.slot),
     build: (cs) => element(ctx.doc, '<button type="button" class="ik-sock ic-face" data-hs-act="ic-hero" data-slot="' + cs.slot + '"><canvas width="' + FACE * 2 + '" height="' + FACE * 2 + '" aria-hidden="true"></canvas><b></b></button>'),
     patch: (b, cs) => {
-      const on = cs.slot === ctx.character.slot, lv = levelOf(cs), name = nameOf(cs) || '', left = leftOf(cs), role = HUNT_ROLES[roleIdOf(cs)];
+      const on = cs.slot === ctx.character.slot, lv = levelOf(cs), name = nameOf(cs) || '', left = leftOf(cs), role = roleName(roleIdOf(cs));
       cls(b, 'is-me', on);
       cls(b, 'is-eq', on);
       attr(b, 'aria-pressed', String(on));
       attr(b, 'aria-label', on ? name : t('character.switch_to', { name }));
       text(b.querySelector('b'), lv ? whole(lv.level) : '');
       paintFace(ctx.doc, b.querySelector('canvas'), cs, FACE);
-      attr(b, 'data-ic-tip', book.add('hero:' + cs.slot, { name, sub: role ? role.label : '', rows: (lv ? [[t('character.level'), whole(lv.level)]] : []).concat(left ? [[t('character.points', { count: left }), whole(left)]] : []) })['data-ic-tip']);
+      attr(b, 'data-ic-tip', book.add('hero:' + cs.slot, { name, sub: role, rows: (lv ? [[t('character.level'), whole(lv.level)]] : []).concat(left ? [[t('character.points', { count: left }), whole(left)]] : []) })['data-ic-tip']);
     },
   });
 }
@@ -116,26 +116,27 @@ export function patchIron(root, ctx, sc, art, again) {
 }
 
 // ── THE ROOM ────────────────────────────────────────────────────────────
-// The tabs, the faces and the foot always show; what a tab has no room for scrolls inside it. A tab taller than the room takes the SHORT form
-// (data-form="short", iron-character.css): the worn set in the Inventory's own four rows and a fourth column. Each hero's tab keeps the height
-// it needed in full, so the form is read off that and never flips back and forth.
+// The window is one size whatever the tab (iron-character.css .ic), so a tab never moves it; the tabs, the faces and the foot always show and
+// what a tab has no room for scrolls inside it. A tab taller than the height the screen leaves takes the SHORT form (data-form="short": the worn
+// set in the Inventory's own four rows and a fourth column). Each hero's tab keeps the height it needed in full, so the form is read off that
+// and never flips back and forth.
 const NEEDS = new WeakMap(), WATCHED = new WeakSet();
+/* the Outfit tab's columns scroll by themselves: what the tallest of them hides (the outfits are a list, and scroll at any height) */
+const hidden = (pane) => [...pane.querySelectorAll('.ic-outfit > :not(.ic-b)')].reduce((n, e) => Math.max(n, e.scrollHeight - e.clientHeight), 0);
 
 function fitIron(root, key) {
   const frame = root.closest('.hs-win'), body = root.parentElement, view = root.ownerDocument.defaultView;
   if (!frame || !body || !view || !frame.offsetHeight) return;
   root.setAttribute('data-key', key);
-  const pad = view.getComputedStyle(body), cap = parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity;
-  const beside = [...body.children].reduce((n, e) => (e === root ? n : n + e.offsetHeight + (parseFloat(view.getComputedStyle(e).marginBottom) || 0)), 0);
-  const room = cap - (frame.offsetHeight - body.offsetHeight) - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom) - beside;
   const pane = root.querySelector('.ic-pane:not([hidden])'), needs = NEEDS.get(root) || {};
-  if (root.getAttribute('data-form') !== 'short') needs[key] = root.offsetHeight - pane.offsetHeight + pane.scrollHeight;
+  if (root.getAttribute('data-form') !== 'short') needs[key] = root.offsetHeight - pane.offsetHeight + pane.scrollHeight + hidden(pane);
   NEEDS.set(root, needs);
-  const short = (needs[key] || 0) > room + 1;
+  /* a language or a face that needs more than the sheet's height gets it, once: the window grows to the tallest tab seen and never shrinks under the pointer */
+  const most = Math.max(...Object.values(needs));
+  if (most > (parseFloat(root.style.height) || root.offsetHeight) && root.offsetHeight >= Math.floor(parseFloat(view.getComputedStyle(root).height))) root.style.height = most + 'px';
+  const short = (needs[key] || 0) > root.offsetHeight + 1;
   attr(root, 'data-form', short ? 'short' : 'full');
   formOverview(root.querySelector('[data-pane="sheet"]'), short);
-  const max = Number.isFinite(room) ? Math.floor(room) + 'px' : '';
-  if (root.style.maxHeight !== max) root.style.maxHeight = max;
   if (WATCHED.has(root) || !view.ResizeObserver) return;
   WATCHED.add(root);
   let queued = false;
@@ -144,7 +145,7 @@ function fitIron(root, key) {
     queued = true;
     view.requestAnimationFrame(() => { queued = false; if (root.isConnected) fitIron(root, root.getAttribute('data-key')); else ro.disconnect(); });
   });
-  for (const e of [frame, frame.parentElement, body]) if (e) ro.observe(e);
+  for (const e of [frame, body, root]) ro.observe(e);
 }
 
 /* the worn piece's own card, as the bag's doll shows it, or the empty slot's name */

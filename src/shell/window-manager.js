@@ -68,7 +68,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { keyBelongsToField } from '../utils/dom.js';
-import { ironWidth, ownWidth, bigWidth, IRON_DOCK_MAX, IRON_LAP, asideOf } from './iron-sizes.js';
+import { ironWidth, ownWidth, bigWidth, IRON_DOCK_MAX, IRON_LAP, asideOf, centreDocked, topEdge } from './iron-sizes.js';
 import { DOCK_EDGE, RESIZE_MIN, HOME_BOTTOM, IRON_HOME_BOTTOM, boxOf, insideWorld, minBox } from './window-box.js';
 import { validateWindowRows } from './window-rows.js';
 /* the catalogue's rules live in ./window-rows.js, a window's size in ./window-box.js; their callers keep reading them here */
@@ -129,6 +129,7 @@ function pressesControl(ev) {
  * @param {(fn:Function, ms:number) => any} [o.schedule]
  * @param {(id:string) => ({w:number,h:number}|null)} [o.sizeOf]  a resizable window's saved size
  * @param {(id:string) => ({x:number,y:number}|null)} [o.placeOf]  where the player last put a home window, or a row that keepsPlace (kept across a reload)
+ * @param {(id:string) => boolean} [o.mayShut]  may the player's own press shut it now? (start-open.js shutAsk)
  * @param {() => {x:number,y:number}} [o.leftDock]  where a kept window with x 0 stands (iron-place.js)
  * @param {(el:Element) => boolean} [o.byHand]  did a pointer press, not a key, leave the focus on this control?
  * @param {(id:string, open:boolean) => any} [o.keep]  the player opened or closed a startsOpen row (the host keeps the pick)
@@ -147,6 +148,7 @@ export function createWindowManager(o) {
   const floating = new Map();    // id -> {x, y} once dragged off the dock
   const leaving = new Set();     // ids sliding out
   const entering = new Set();    // ids sliding in on the next paint
+  const stood = new Map();       // id -> where a docked window was last drawn (iron-sizes.js centreDocked)
   const listeners = new Set(), slot = new Map();        // id -> right offset (px from the World's right edge) of a docked window
   const lastAt = new Map();      // id -> { right } | { x, y }: where it was when it last closed
   const sized = new Map();       // id -> {w, h} set live by setSize (else o.sizeOf's saved one)
@@ -187,6 +189,7 @@ export function createWindowManager(o) {
     return boxOf(r, sized.get(id) || sizeOf(id), world(), boxed(), homeBottom());
   }
   const width = (id) => sizeNow(id).w;
+  const topOf = (y) => { const least = topEdge(boxed()); return Math.max(least, Math.min(Math.max(least, world().height - 48), y)); };   // a window's top, its head in reach
   /* The dock's reach for `id`: DOCK_MAX of the World, or the whole World when every window docked beside it is its partner. */
   function dockMax(id) {
     const occ = spans(id);
@@ -213,15 +216,14 @@ export function createWindowManager(o) {
     /* a window wider than the dock lies over it at the edge and moves nobody */
     if (isOver(id)) { slot.set(id, DOCK_EDGE); return; }
     for (;;) {
-      const r = freeSlot(id, prefer);
+      const r = keepsPlace(id) && spans(id).length ? null : freeSlot(id, prefer);   // ?ui=iron: the Inventory takes its own side, the window it joins the next slot
       if (r !== null) { slot.set(id, r); return; }
       const occ = spans(id);
       if (!occ.length) { slot.set(id, DOCK_EDGE); return; }
       const packed = occ.reduce((s, q) => s + q.w + DOCK_GAP, DOCK_EDGE);
       if (packed + width(id) <= dockMax(id) + (iron() ? IRON_LAP : 0)) {   // a World a little short laps two partners' frames: neither closes the other
         let at = DOCK_EDGE;
-        for (const q of occ) { slot.set(q.id, at); at += q.w + DOCK_GAP; }
-        slot.set(id, Math.min(at, world().width - DOCK_EDGE - width(id)));
+        for (const q of keepsPlace(id) ? [{ id, w: width(id) }, ...occ] : [...occ, { id, w: width(id) }]) { slot.set(q.id, Math.min(at, world().width - DOCK_EDGE - q.w)); at += q.w + DOCK_GAP; }
         return;
       }
       drop(occ.map((q) => q.id).sort((a, b) => open.indexOf(a) - open.indexOf(b))[0]);
@@ -305,7 +307,7 @@ export function createWindowManager(o) {
       if (was && was.home) floating.set(id, { home: true });
       else if (was && Number.isFinite(was.x)) {
         const w = world();
-        floating.set(id, { x: Math.max(0, Math.min(w.width - width(id), was.x)), y: Math.max(0, Math.min(w.height - 48, was.y)) });
+        floating.set(id, { x: Math.max(0, Math.min(w.width - width(id), was.x)), y: topOf(was.y) });
       } else if (!was && isHome(id)) floating.set(id, { home: true });
       else place(id, was ? was.right : null);
     }
@@ -341,6 +343,7 @@ export function createWindowManager(o) {
   /* THE PLAYER SHUTS A WINDOW (Esc, its X, its key again): one at a time, the windows it took the place of come back, as a stacked dock
      would still show them under it (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings). */
   function dismiss(id) {
+    if (o.mayShut && live().includes(id) && !o.mayShut(id)) return false;   // unsaved changes: the window asks, and stays
     const host = hostOf(id) || id, was = live().includes(host) ? tookPlace.get(host) : null;
     if (!close(id)) return false;
     if (was && host === id) {
@@ -395,7 +398,7 @@ export function createWindowManager(o) {
   function floatAt(id) {
     const f = floating.get(id), w = world();
     if (f.x === 0 && keepsPlace(id) && o.leftDock) { const at = o.leftDock(); return { x: Math.max(0, Math.min(w.width - width(id), at.x)), y: at.y }; }
-    return { x: Math.max(0, Math.min(w.width - width(id), f.x)), y: Math.max(0, Math.min(w.height - 48, f.y)) };
+    return { x: Math.max(0, Math.min(w.width - width(id), f.x)), y: topOf(f.y) };
   }
   function dockRight(id, r) {
     return Math.max(DOCK_EDGE, Math.min(r, world().width - width(id) - DOCK_EDGE));
@@ -454,11 +457,12 @@ export function createWindowManager(o) {
     return false;
   }
 
+  const modalWide = (id) => (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || rows.get(id).width;   // as drawn: the iron Hunt Report is wider than its row
   /* A moved modal's spot, held wholly inside the World (its width, and its height `h` when the host measured it). */
   function modalAt(id, f) {
     const w = world();
-    const wide = Math.min(rows.get(id).width, w.width), tall = Number.isFinite(f.h) && f.h > 0 ? Math.min(f.h, w.height) : 48;
-    return { x: Math.round(Math.max(0, Math.min(w.width - wide, f.x))), y: Math.round(Math.max(0, Math.min(w.height - tall, f.y))) };
+    const wide = Math.min(modalWide(id), w.width), tall = Number.isFinite(f.h) && f.h > 0 ? Math.min(f.h, w.height) : 48;
+    return { x: Math.round(Math.max(0, Math.min(w.width - wide, f.x))), y: Math.round(Math.max(topEdge(boxed()), Math.min(w.height - tall, f.y))) };
   }
 
   /** Float a window at {x, y} (desktop only), clamped inside the World; a modal also takes its height `h`. */
@@ -467,7 +471,7 @@ export function createWindowManager(o) {
     const w = world();
     slot.delete(id);
     if (isModal(id)) floating.set(id, Object.assign(modalAt(id, pos), Number.isFinite(pos.h) ? { h: pos.h } : {}));
-    else floating.set(id, { x: Math.round(Math.max(0, Math.min(w.width - width(id), pos.x))), y: Math.round(Math.max(0, Math.min(w.height - 48, pos.y))) });
+    else floating.set(id, { x: Math.round(Math.max(0, Math.min(w.width - width(id), pos.x))), y: Math.round(topOf(pos.y)) });
     if (open[open.length - 1] !== id) { open.splice(open.indexOf(id), 1); open.push(id); }
     emit();
     return true;
@@ -532,7 +536,7 @@ export function createWindowManager(o) {
     for (let i = 0; i < open.length; i++) {
       const id = open[i], r = rows.get(id);
       const e = /** @type {Record<string, any>} */ ({ id, z: 10 + i, top: i === open.length - 1, entering: entering.has(id), leaving: leaving.has(id), phone, size: sizeClass(id) });
-      if (isModal(id)) Object.assign(e, { docked: false, modal: true, width: (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width }, !phone && floating.has(id) ? modalAt(id, floating.get(id)) : {});
+      if (isModal(id)) Object.assign(e, { docked: false, modal: true, width: modalWide(id) }, !phone && floating.has(id) ? modalAt(id, floating.get(id)) : {});
       else if (phone) Object.assign(e, { docked: true, right: 0, width: null });
       else if (floating.has(id) && floating.get(id).home) Object.assign(e, { docked: false, x: DOCK_EDGE, bottom: homeBottom(), width: width(id), height: r.resizable ? sizeNow(id).h : null });
       else if (floating.has(id)) Object.assign(e, floatAt(id), { docked: false, width: width(id), height: r.resizable ? sizeNow(id).h : null });
@@ -542,7 +546,7 @@ export function createWindowManager(o) {
       out.push(e);
     }
     entering.clear();
-    return iron() && !phone ? asideOf(out, world().width) : out;   // a centred window a docked one opens over steps aside (iron-sizes.js)
+    return iron() && !phone ? asideOf(centreDocked(out, world().width, keepsPlace, stood), world().width) : out;   // a centred window a docked one opens over steps aside (iron-sizes.js)
   }
 
   function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }

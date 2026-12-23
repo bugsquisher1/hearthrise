@@ -585,7 +585,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     }
     if (u.grey) d.grey = Math.max(0, Math.min(1, u.grey));
     /* its colors, dye indices the server sent ("head.body.legs.feet"; the backend draws them, hero-dye.js). The hero you play is first in line for a sheet.
-       A faction look at the creation defaults draws as drawn, in its side's colors (data/outfits.js lookDyeKey). */
+       A look still on the creation defaults may wear its own colors (data/outfits.js lookDyeKey). */
     const dye = u.dye ? lookDyeKey(u.id, u.dye) : null;
     if (dye) Object.assign(d, { dye, dyeOwn: isHero });
     /* its pour (src/world/pour.js: the Burning Tower's fire), baked once a kind by the backend (monster-pour.js) */

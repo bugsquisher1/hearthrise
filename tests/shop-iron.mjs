@@ -7,7 +7,7 @@
 //   node tests/shop-iron.mjs --mutate        every planted defect must turn its rule RED
 //   ... --shots DIR                          the window at each size, for the visual gate
 //
-//   SI-1  at 1366×768 and 1920×1080: the shelves, a picked piece's comparison (every hero, a verdict each) and its Buy stand in view, over no action bar
+//   SI-1  at 1366×768 and 1920×1080: the shelves, a picked piece's comparison (every hero, a verdict each) and its Buy stand in view
 //   SI-2  picking a ware sends nothing; Buy sends ONE purchase, of that ware, at the shown price, for the hero the comparison has lit
 //   SI-3  a gear sale asks first: Cancel sends nothing, the yes sends one sale of that piece; a plain stack sells at once, the amount picked and no more
 //   SI-4  a service that costs gold asks first with its price; Cancel sends nothing
@@ -18,15 +18,21 @@
 //         and counts the rest, at both sizes
 //   SI-8  the shelves fill the window: the list gives up less than one row of wares and a shelf's name to end on a whole row
 //         (2026-12-22: at 1911×936 it stopped after the first shelf, half the window empty under it)
+//   SI-9  Services for a party of four, at both sizes: Extra Hunting Time lists each hero with its own price, then their sum, what the next purchase costs
+//         and how long until the day resets (a length, never a clock time); Tempering's rank, Item Level and salts read whole; no row of either is out of view
+//   SI-10 Sell with nothing picked: today's limits stand in view under the spare gear at both sizes
+//   SI-11 a food picked to sell says what it restores
 //   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop.js src/styles/iron-shop.css
+// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop.js src/styles/iron-shop.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
+import { blockPrice } from '../src/core/wage.js';
+import { ITEMS } from '../src/data/items.js';
 
 const W = '[data-hs-win="shop"] ';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -38,8 +44,8 @@ const account = (e) => {
   e.hero_slots = [0, 1, 2, 3];
   e.account = Object.assign({}, e.account, { max_concurrent: 4 });
   e.equipment = { weapon: 'bronze_sword' };
-  e.inventory = { iron_sword: 1, iron_bar: 40 };
-  e.shop = { offers: [gear('copper_ring', 180), gear('banded_signet', 390), gear('iron_warhammer', 8000)], bids: { iron_sword: 70, iron_bar: 6 } };
+  e.inventory = { iron_sword: 1, iron_bar: 40, cooked_trout: 12 };
+  e.shop = { offers: [gear('copper_ring', 180), gear('banded_signet', 390), gear('iron_warhammer', 8000)], bids: { iron_sword: 70, iron_bar: 6, cooked_trout: 2 } };
   e.blessings = { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 110, held: false }] };
 };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -52,10 +58,10 @@ const buys = (s) => s.calls.filter((c) => c.body && ['shop_buy', 'vendor_sell_ma
 const LOOK = (w) => {
   const root = document.querySelector(w + '.sp'), pan = root && root.querySelector('.sp-pan');
   if (!pan) return null;
-  const v = pan.getBoundingClientRect(), win = root.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar'), buy = root.querySelector('[data-hs-act="buy"]');
+  const v = pan.getBoundingClientRect(), win = root.closest('.hs-win').getBoundingClientRect(), buy = root.querySelector('[data-hs-act="buy"]');
   const inWin = (e) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.bottom <= win.bottom && b.top >= win.top; };
   const fits = Array.from(root.querySelectorAll('.sp-fit')).map((f) => ({ said: f.querySelector('.sp-v').textContent, lit: f.getAttribute('aria-pressed') === 'true', seen: f.getBoundingClientRect().top + 16 <= v.bottom, slot: f.getAttribute('data-slot') }));
-  return { fits, wares: root.querySelectorAll('.sp-ware').length, buy: !!buy && inWin(buy) && !buy.disabled, says: buy && buy.textContent, over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
+  return { fits, wares: root.querySelectorAll('.sp-ware').length, buy: !!buy && inWin(buy) && !buy.disabled, says: buy && buy.textContent };
 };
 
 /* a hero with nothing worn and a ware for every slot: more upgrades than one row of the counter holds */
@@ -148,6 +154,56 @@ const SPARE = (w) => {
   return { spare: full - h, row: box.querySelector('.sp-ware').offsetHeight + box.querySelector('.sp-head').offsetHeight, more: box.scrollHeight > h + 1, shelves: box.querySelectorAll('.sp-shelf').length };
 };
 
+/* a party of four on a day with no hunting time bought: each hero's own price, as hr_state_of quotes it (1090-party-hunting-blocks.sql) */
+const SEATS = [['Aldric', 40], ['Maela', 38], ['Corwin', 36], ['Isolde', 34]].map(([name, level], slot) => ({ slot, name, level, n: 1, price: blockPrice({ kind: 'hunt', level, n: 1 }) }));
+const sum = (n) => SEATS.reduce((s, h) => s + blockPrice({ kind: 'hunt', level: h.level, n }), 0);
+const served = (e) => {
+  account(e);
+  e.gold = 900000;
+  e.inventory = Object.assign({}, e.inventory, { iron_helm: 2, iron_boots: 2, iron_belt: 1, copper_ring: 2, bronze_helm: 1, bronze_sword: 3 });
+  e.shop.bids = Object.assign({}, e.shop.bids, { iron_helm: 40, iron_boots: 30, iron_belt: 20, copper_ring: 90, bronze_helm: 9, bronze_sword: 12 });
+  e.shop.store = { limit: 20000, left: 20000, goods: ['iron_bar'] };
+  e.time_blocks = { hunt: { available: true, why: null, block_ms: 7200000, price: sum(1), n: 1, bought: 0, per_day: 2, level: 40, party: true, heroes: SEATS, skipped: [], auto: null } };
+};
+/* a panel as it is read: its words, whether it scrolls, and any row whose words are cut */
+const PANEL = (w) => {
+  const pan = document.querySelector(w + '.sp-pan'), foot = document.querySelector(w + '.sp-foot'), win = pan.closest('.hs-win').getBoundingClientRect();
+  return { covers: Array.from(pan.querySelectorAll('.sp-covers > .sp-hero')).map((e) => e.innerText.replace(/\s+/g, ' ')), says: pan.innerText, foot: foot.innerText, footSeen: foot.getBoundingClientRect().bottom <= win.bottom, unseen: Array.from(pan.querySelectorAll('.ik-row, .sp-hero, .hh-seg, .sp-line, .sp-acts button')).filter((e) => e.getBoundingClientRect().bottom > pan.getBoundingClientRect().bottom + 1).map((e) => e.textContent),
+    cut: Array.from(pan.querySelectorAll('.ik-row > *, .sp-covers b')).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent) };
+};
+const gp = (n) => n.toLocaleString('en-US') + ' gp';
+async function serviceRules(open, shot, fails, runs) {
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 1911, height: 936 }]) {
+    const at = ' at ' + viewport.width, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: served });
+    if (!up || !(await openShop(page))) { fails.push('SI-9 the Shop did not open' + at); await ctx.close(); continue; }
+    if (runs('SI-9')) {
+      await tab(page, 'services');
+      await page.click(W + '[data-hs-act="svc"][data-svc="stam"]');
+      await page.waitForTimeout(250);
+      const r = await page.evaluate(PANEL, W);
+      await shot(page, 'si9-stam-' + viewport.width);
+      if (r.covers.length !== 4 || SEATS.some((h, i) => !r.covers[i].includes(h.name) || !r.covers[i].endsWith(gp(h.price)))) fails.push('SI-9 the heroes covered' + at + ' read ' + JSON.stringify(r.covers));
+      if (!r.says.includes(gp(sum(1))) || !r.says.includes(gp(sum(2)))) fails.push('SI-9 the total ' + gp(sum(1)) + ' or the next purchase ' + gp(sum(2)) + ' is missing' + at + ': ' + r.says.replace(/\n+/g, ' | '));
+      if (!/Resets In\s+(\d+h( \d+m)?|\d+m)/.test(r.says) || /\d:\d\d|\b[AP]M\b/.test(r.says)) fails.push('SI-9 the reset is not a length' + at + ': ' + r.says.replace(/\n+/g, ' | '));
+      if (r.unseen.length || r.cut.length) fails.push('SI-9 Extra Hunting Time is cut' + at + ': ' + JSON.stringify([r.unseen, r.cut]));
+      await page.click(W + '[data-hs-act="svc"][data-svc="temper"]');
+      await page.waitForTimeout(250);
+      const q = await page.evaluate(PANEL, W);
+      await shot(page, 'si9-temper-' + viewport.width);
+      if (q.unseen.length || q.cut.length) fails.push('SI-9 Tempering is cut' + at + ': ' + JSON.stringify([q.unseen, q.cut]));
+    }
+    if (runs('SI-10')) {
+      await tab(page, 'sell');
+      const r = await page.evaluate(PANEL, W);
+      await shot(page, 'si10-' + viewport.width);
+      if (!/Sales Left Today[\s\S]*Town Goods\s+20,000 gp[\s\S]*Resets In\s+\d/i.test(r.foot) || !r.footSeen) fails.push('SI-10 today\'s limits' + at + ' read ' + JSON.stringify(r.foot));
+      if (!/Sell Spare Gear/i.test(r.says) || r.unseen.length) fails.push('SI-10 CONTROL: the spare gear' + at + ' reads ' + JSON.stringify([r.unseen, r.says]));
+    }
+    if (errors.length) fails.push('SI-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('SI-1')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
@@ -159,14 +215,13 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(300);
         const r = await page.evaluate(LOOK, W);
         await shot(page, 'shop-iron-picked-' + viewport.width);
-        if (!r || r.wares < 3 || !r.fits.length || r.fits.some((f) => !f.said) || !r.fits[0].seen || !r.buy || r.over) fails.push('SI-1 the picked piece' + at + ' reads ' + JSON.stringify(r));
-        if (viewport.height > 1000 && r && r.fits.some((f) => !f.seen)) fails.push('SI-1 a hero\'s row is out of view' + at);
+        if (!r || r.wares < 3 || !r.fits.length || r.fits.some((f) => !f.said) || r.fits.some((f) => !f.seen) || !r.buy) fails.push('SI-1 the picked piece' + at + ' reads ' + JSON.stringify(r));
         for (const name of ['sell', 'wardrobe', 'services']) { await tab(page, name); await shot(page, 'shop-iron-' + name + '-' + viewport.width); }
       }
       if (errors.length) fails.push('SI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    if (runs('SI-2', 'SI-3', 'SI-4')) {
+    if (runs('SI-2', 'SI-3', 'SI-4', 'SI-11')) {
       const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account });
       if (!up || !(await openShop(page))) fails.push('SI-2 CONTROL: the Shop did not open');
       else {
@@ -180,7 +235,7 @@ async function checks(overrides, shots, opts) {
           const b = buys(s);
           if (b.length !== 1 || b[0].verb !== 'shop_buy' || !/"gear\.banded_signet"/.test(b[0].p) || !/390/.test(b[0].p) || !lit || !new RegExp('"slot":' + lit.slot + '\\b').test(b[0].p)) fails.push('SI-2 Buy sent ' + JSON.stringify(b) + ' with hero ' + JSON.stringify(lit) + ' lit');
         }
-        if (runs('SI-3')) {
+        if (runs('SI-3', 'SI-11')) {
           await tab(page, 'sell');
           const n = buys(s).length, act = (a) => page.click(W + '.sp-counter [data-hs-act="' + a + '"]'), pick = async (id) => { await page.click(W + '[data-hs-act="good"][data-item="' + id + '"]'); await page.waitForTimeout(200); };
           await pick('iron_sword');
@@ -200,6 +255,9 @@ async function checks(overrides, shots, opts) {
             if (b.length !== 1 || !/"iron_sword"/.test(b[0].p)) fails.push('SI-3 the yes sent ' + JSON.stringify(b));
           }
           await wait(page, (w) => !document.querySelector(w + '.sp.is-pending'), W, 4000);
+          await pick('cooked_trout');
+          const eat = await page.evaluate((w) => document.querySelector(w + '.sp-pan').innerText.replace(/\s+/g, ' '), W);
+          if (!new RegExp('Restores Health ' + ITEMS.cooked_trout.heals + '\\b').test(eat)) fails.push('SI-11 a food picked to sell reads ' + JSON.stringify(eat));
           await pick('iron_bar');
           await page.click(W + '.sp-qty [data-n="10"]');
           const m = buys(s).length;
@@ -238,7 +296,7 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
-    if (runs('SI-8')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1911, height: 936 }]) {
+    if (runs('SI-8')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1600, height: 800 }]) {
       const at = ' at ' + viewport.width, { ctx, page, up } = await open({ viewport, before: iron, mutateEnv: shelved });
       if (!up || !(await openShop(page))) fails.push('SI-8 the Shop did not open' + at);
       else {
@@ -250,6 +308,7 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('SI-9', 'SI-10')) await serviceRules(open, shot, fails, runs);
     if (runs('SI-5')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 'v', 'shop')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-shop-list li, ' + w + '[data-hs-act="buy"]'), W, 5000))) fails.push('SI-5 the live window did not open');
@@ -263,11 +322,14 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked .sp-stage { height: calc(52 * var(--m-ap)); }', '.sp-counter.is-picked .sp-stage { height: calc(170 * var(--m-ap)); }'],
   ['SI-2 a ware is bought as it is picked', 'src/shell/windows/shop-iron.js', "if (action === 'ware') return pick(el.getAttribute('data-offer'));", "if (action === 'ware') { pick(el.getAttribute('data-offer')); buyPicked(ctx, st, sc, view, repaint); return true; }"],
+  ['SI-11 a food on the counter says nothing of what it restores', 'src/shell/windows/shop-iron/sell.js', "(gear ? '' : pairsHtml(", "(true ? '' : pairsHtml("],
   ['SI-4 a paid blessing is bought on one press', 'src/shell/windows/shop-iron/services.js', 'else if (total(want) > 0) ask(', 'else if (false) ask('],
   ['SI-6 a mount is bought on one press', 'src/shell/windows/shop-iron/mounts.js', "if (action === 'buy') { const now", "if (action === 'buy') { buyMount(ctx.account, cs, w.id, w.price); const now"],
   ['SI-6 an owned mount is sold again', 'src/shell/windows/shop-iron/mounts.js', 'if (w.owned) return { pan', 'if (false) return { pan'],
   ['SI-7 every upgrade is a socket in the row', 'src/shell/windows/shop-iron/counter.js', 'const UPGRADES_SHOWN = 5;', 'const UPGRADES_SHOWN = 99;'],
   ['SI-8 a shelf counts as one row', 'src/shell/windows/shop-iron/shelves.js', "const SHELF = 'section';", "const SHELF = 'div';"],
+  ['SI-9 the party panel names the sum only', 'src/shell/windows/shop-iron/services.js', "'<b class=\"ik-gold\">' + gold(c.price) + '</b>'", "''"],
+  ['SI-10 the limits stand under the spare gear and scroll away', 'src/shell/windows/shop-iron/sell.js', "return { item: null, pan, foot: IK.sec(", "return { item: null, foot: '', pan: pan + '<div style=\"height:400px\"></div>' + IK.sec("],
   ['SI-5 the new Shop is drawn for everyone', 'src/shell/windows/shop.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 

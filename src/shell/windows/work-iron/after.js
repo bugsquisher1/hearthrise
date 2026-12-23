@@ -13,6 +13,7 @@ import { text, cls, attr, prop, rows, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
+import '../../../data/text/late/bench.js';
 import { TRADES } from '../../../data/trades.js';
 import { trainingOf } from '../../../data/training.js';
 import { huntOf } from '../../../session/hunt-sections.js';

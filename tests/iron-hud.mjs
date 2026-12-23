@@ -44,6 +44,8 @@
 //   IH-29 a creature's Bleed is the stacks the server's events say, for that creature: up to five, gone as it ends or falls, none carried into the next hunt (owner 2026-12-23)
 //   IH-30 the frame over a fight reads the Level the creature's page reads, on every open ground and in every Call Out, and so does the Bestiary's
 //         list (new-player review 2026-12-23: the Rat King read Level 25 in a fight and Level 10 on Hunts)
+//   IH-31 a hero whose weapon shoots and has nothing it can fire wears the red ! on its ammo slot, in this look and today's; ammo that fires never does, a
+//         crossbow's arrows among it, nor a melee hero's empty slot, nor a bag not read yet (owner 2026-12-23)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -92,6 +94,8 @@ import { tipTop } from '../src/shell/iron-tip.js';
 import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
 import { rowsHtml, slotState, loadoutName } from '../src/shell/widgets/iron-slots.js';
 import { unmetOf } from '../src/shell/widgets/iron-waits.js';
+import { noShot } from '../src/shell/ammo-plan.js';
+import { wornRoleKey, roleForWeapon } from '../src/data/hunt-roles.js';
 import { supplyPlan, offersOf, splitOf, lastSlotOf } from '../src/shell/widgets/iron-supplies.js';
 import { stepPct, withPress, withSupply } from '../src/shell/widgets/iron-draft.js';
 import { fitsSlot, carriedFor } from '../src/shell/widgets/iron-equip.js';
@@ -156,7 +160,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { noShot, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -316,6 +320,16 @@ export function check(M) {
   /* ...and is named by what the weapon spends (owner 2026-12-23: "Equipment" said nothing): every role in the game */
   const spent = Object.keys(HUNT_ROLES).map((r) => r + ' ' + M.lastSlotOf(r)).sort().join();
   ok('IH-19', spent === 'healer null,mage null,melee_dps whetstone,ranger ammo,tank whetstone' && M.lastSlotOf(null) === null && M.lastSlotOf('toString') === null, 'the last slot is ' + spent);
+  /* IH-31 */
+  const bag31 = [{ id: 'bronze_arrows', qty: 9 }, { id: 'iron_arrows', qty: 9 }, { id: 'iron_bolts', qty: 9 }, { id: 'copper_whetstone', qty: 9 }];
+  const marks = (weapon, ammo, bag = bag31, lv = 9) => {
+    const set = { ...SET, slots: [], store: [], role: roleForWeapon(wornRoleKey({ weapon }, ITEMS)) }, o = { count: () => 0, worn: ammo, bag, skills: { melee: { level: lv }, ranged: { level: lv } } };
+    return [M.supplyPlan('ammo', [], set, o).dry, M.noShot(set, ammo, bag, o.skills)].join();
+  };
+  const none31 = [['practice_bow', 'copper_whetstone'], ['practice_crossbow', 'copper_whetstone'], ['practice_bow', null], ['practice_crossbow', 'iron_bolts', [{ id: 'copper_whetstone', qty: 9 }]], ['practice_crossbow', 'iron_bolts', bag31, 1]].filter((a) => marks(...a) !== 'true,true');
+  ok('IH-31', !none31.length, 'no ! on a weapon with nothing it can fire: ' + JSON.stringify(none31));
+  const fires31 = [['practice_bow', 'bronze_arrows'], ['practice_crossbow', 'bronze_arrows'], ['practice_crossbow', 'iron_arrows'], ['practice_crossbow', 'iron_bolts'], ['practice_bow', 'iron_bolts'], ['bronze_sword', null], ['bronze_sword', 'copper_whetstone'], ['practice_bow', null, null]].filter((a) => marks(...a) !== 'false,false');
+  ok('IH-31', !fires31.length, 'a ! where nothing is wrong: ' + JSON.stringify(fires31));
   /* IH-20 */
   const wire = [use('cooked_shrimp', 60), cast('power_strike'), use('salted_shrimp', 45), null, null], ids20 = (b) => b && b.map((w) => (w ? w.action.id : '-')).join();
   ok('IH-20', ids20(M.withPress(wire, 'down', 0, [0, 2])) === 'salted_shrimp,power_strike,cooked_shrimp,-,-' && ids20(wire).startsWith('cooked_shrimp'), 'Use Later answers ' + ids20(M.withPress(wire, 'down', 0, [0, 2])) + ', or it changed the bar it was given');
@@ -435,6 +449,9 @@ const MUTANTS = [
   ['IH-19', 'the Equipment slot offers food', { carriedFor: (role, bag, worn) => bag.filter((r) => r.id !== worn).map((r) => ({ ...r, short: null })) }],
   ['IH-19', 'a Wand hero has a whetstone slot', { lastSlotOf: (r) => lastSlotOf(r) || 'whetstone' }],
   ['IH-19', 'a worn whetstone is not shown', { supplyPlan: (k, ...a) => ({ ...supplyPlan(k, ...a), ...(k === 'ammo' ? { next: null } : {}) }) }],
+  ['IH-31', 'an empty slot wears no !', { supplyPlan: (...a) => ({ ...supplyPlan(...a), dry: false }) }],
+  ['IH-31', 'a melee hero is told to change ammo', { noShot: (s, ...a) => noShot({ ...s, role: 'ranger' }, ...a) }],
+  ['IH-31', 'the ! flashes before the bag comes', { noShot: (s, w, bag, k) => noShot(s, w, bag || [], k) }],
   ['IH-20', 'a press changes the bar itself', { withPress: (b, ...a) => { const o = withPress(b, ...a); if (o) o.forEach((w, i) => { b[i] = w; }); return o; } }],
   ['IH-20', 'a full bar takes a supply', { withSupply: (b, ...a) => withSupply(b, ...a) || b }],
   ['IH-5', 'a new hunt reads 0m', { lengthWords: shortTime }],
@@ -471,5 +488,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-30 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-31 hold');
 process.exit(reds.length ? 1 : 0);

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "2f710ded8535bf2b",
+ "authored": "f219ceb036b9b13d",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,15 +63,15 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 268,
+  "levers": 272,
   "byCategory": {
    "base-damage": 15,
    "skill-scaling": 10,
    "level-scaling": 9,
    "weapon-power": 6,
-   "spells": 16,
+   "spells": 19,
    "healing-shielding": 2,
-   "armor-mitigation": 7,
+   "armor-mitigation": 8,
    "resistances": 5,
    "crit": 3,
    "leech": 2,
@@ -87,16 +87,16 @@
    "party": 4
   },
   "byClass": {
-   "global": 150,
+   "global": 151,
    "archetype": 30,
-   "content": 59,
+   "content": 62,
    "exception-intentional": 20,
    "exception-accidental": 9
   },
   "byPerturb": {
    "knob": 25,
    "not-playable:dead": 8,
-   "patch": 82,
+   "patch": 86,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 45,
    "not-playable:harness-fixed": 5,
@@ -106,9 +106,9 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 161,
-   "mentioned only": 87,
-   "none": 20
+   "asserted": 163,
+   "mentioned only": 86,
+   "none": 23
   },
   "flags": {
    "redundant": 36,
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 933,
-  "typed": 40536,
+  "bindings": 934,
+  "typed": 40647,
   "files": 379,
-  "lever": 345,
+  "lever": 346,
   "notLever": 588,
   "unclaimed": 0
  },
@@ -1227,8 +1227,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 24,
-     "carrying": 24,
+     "rows": 38,
+     "carrying": 38,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2264,7 +2264,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 120,
+     "line": 132,
      "text": "export const ABILITY_LANES = Object.freeze({ offense: 2000, support: 2000, heal: 1000 });",
      "binding": "ABILITY_LANES"
     }
@@ -2646,11 +2646,11 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 24,
-     "carrying": 13,
-     "distinct": 12,
-     "low": 390,
-     "high": 1400
+     "rows": 38,
+     "carrying": 24,
+     "distinct": 20,
+     "low": 300,
+     "high": 2100
     }
    },
    "flags": [
@@ -2724,7 +2724,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 24,
+     "rows": 38,
      "carrying": 1,
      "distinct": 1,
      "low": 2000,
@@ -2780,8 +2780,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 24,
-     "carrying": 22,
+     "rows": 38,
+     "carrying": 36,
      "distinct": 12,
      "low": 2,
      "high": 18
@@ -2842,9 +2842,9 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 24,
-     "carrying": 24,
-     "distinct": 8,
+     "rows": 38,
+     "carrying": 38,
+     "distinct": 9,
      "low": 2000,
      "high": 60000
     }
@@ -2905,17 +2905,17 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 24,
-      "carrying": 24,
-      "distinct": 11,
+      "rows": 38,
+      "carrying": 38,
+      "distinct": 12,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 24,
-      "carrying": 80,
-      "distinct": 37,
+      "rows": 38,
+      "carrying": 95,
+      "distinct": 38,
       "low": 6,
       "high": 249
      }
@@ -2974,8 +2974,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 24,
-     "carrying": 8,
+     "rows": 38,
+     "carrying": 12,
      "distinct": 5,
      "low": 5,
      "high": 20
@@ -2997,7 +2997,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 147,
+     "line": 165,
      "text": "areaSide: 3,",
      "binding": "ABILITY_RULES"
     }
@@ -3049,24 +3049,24 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 24,
-      "carrying": 3,
-      "distinct": 1,
-      "low": 8,
+      "rows": 38,
+      "carrying": 6,
+      "distinct": 2,
+      "low": 3,
       "high": 8
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 24,
-      "carrying": 1,
-      "distinct": 1,
-      "low": 4,
+      "rows": 38,
+      "carrying": 3,
+      "distinct": 3,
+      "low": 2,
       "high": 4
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 24,
-      "carrying": 3,
+      "rows": 38,
+      "carrying": 4,
       "distinct": 1,
       "low": 8,
       "high": 8
@@ -3083,7 +3083,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 149,
+     "line": 167,
      "text": "hitLowPm: 500,",
      "binding": "ABILITY_RULES"
     }
@@ -3225,13 +3225,13 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 250,
+     "line": 301,
      "text": "bonusPct: 20, durMs: 8000 }),",
      "binding": "ABILITIES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 122,
+     "line": 129,
      "text": "sickness: Object.freeze({ id: 'sickness', name: 'Sickness', key: 'monster_takes_more', durationMs: 6000, maxStacks: 1, takenPm: 100 }),",
      "binding": "STATUSES"
     }
@@ -3263,14 +3263,14 @@
     "mentions": [
      "tests/alpha-windows-pure.mjs",
      "tests/area-spells-server.mjs",
+     "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
      "tests/boss-hall-advice.mjs",
      "tests/bug-triage.mjs",
      "tests/content-coherence.mjs",
-     "tests/fight-explains.mjs",
-     "tests/glossary.mjs"
+     "tests/fight-explains.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 41,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3298,13 +3298,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 116,
+     "line": 123,
      "text": "blowPm: 33,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 103,
+     "line": 110,
      "text": "const TIERS = Object.freeze([1000, 1100, 1200, 1300, 1400]);",
      "binding": "TIERS"
     }
@@ -3343,7 +3343,7 @@
      "tests/hunt-core/necrotic-storm.mjs",
      "tests/hunt-core/signature-rules.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3364,109 +3364,109 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 146,
-     "text": "poison: Object.freeze({ id: 'poison', name: 'Poison', key: 'poison', hidden: true,",
+     "line": 154,
+     "text": "poison: Object.freeze({ id: 'poison', name: 'Poison', key: 'poison', hidden: true, countsAs: 'sickness',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 149,
+     "line": 157,
      "text": "armor_break: Object.freeze({ id: 'armor_break', name: 'Armor Break', key: 'armor_break', durationMs: 6000, maxStacks: 1, armorPm: -250 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 151,
+     "line": 159,
      "text": "weakened: Object.freeze({ id: 'weakened', name: 'Weakened', key: 'monster_deals_less', durationMs: 8000, maxStacks: 1, dealtPm: -80 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 153,
+     "line": 161,
      "text": "silenced: Object.freeze({ id: 'silenced', name: 'Silenced', key: 'silenced', durationMs: 3000, maxStacks: 1, silence: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 156,
+     "line": 176,
      "text": "burning_ground: Object.freeze({ id: 'burning_ground', name: 'Burning Ground', key: 'burning_ground', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 161,
+     "line": 181,
      "text": "guarded: Object.freeze({ id: 'guarded', name: 'Guarded', key: 'hero_takes_less', hidden: true, durationMs: 4000, maxStacks: 1, takenPm: -100 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 162,
+     "line": 182,
      "text": "emboldened: Object.freeze({ id: 'emboldened', name: 'Emboldened', key: 'hero_deals_more', hidden: true, durationMs: 6000, maxStacks: 1, dealtPm: 100 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 163,
+     "line": 183,
      "text": "renewing: Object.freeze({ id: 'renewing', name: 'Renewing', key: 'heal_over_time', hidden: true,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 169,
+     "line": 189,
      "text": "mending: Object.freeze({ id: 'mending', name: 'Mending', key: 'mending', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 172,
+     "line": 192,
      "text": "echo: Object.freeze({ id: 'echo', name: 'Echo', key: 'echo', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 175,
+     "line": 195,
      "text": "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', durationMs: 6000, maxStacks: 1, dealtPm: -60 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 178,
+     "line": 198,
      "text": "frozen_ground: Object.freeze({ id: 'frozen_ground', name: 'Frozen Ground', key: 'frozen_ground', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 183,
+     "line": 203,
      "text": "blunted: Object.freeze({ id: 'blunted', name: 'Blunted', key: 'blunted', hidden: true, durationMs: 10000, maxStacks: 1, dealtPm: -500, once: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 185,
+     "line": 205,
      "text": "kindled: Object.freeze({ id: 'kindled', name: 'Kindled', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 189,
+     "line": 209,
      "text": "steeped: Object.freeze({ id: 'steeped', name: 'Steeped', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 193,
+     "line": 213,
      "text": "stoked: Object.freeze({ id: 'stoked', name: 'Stoked', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 450,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 197,
+     "line": 217,
      "text": "whetted: Object.freeze({ id: 'whetted', name: 'Whetted', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 400,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 202,
+     "line": 222,
      "text": "braced: Object.freeze({ id: 'braced', name: 'Braced', key: 'braced', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -500, once: true }),",
      "binding": "STATUSES"
     }
@@ -3539,7 +3539,7 @@
      "tests/hunt-core/necrotic-storm.mjs",
      "tests/hunt-core/signature-rules.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -3558,13 +3558,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 93,
+     "line": 97,
      "text": "hero_takes_less: Object.freeze({ combine: 'add', capPm: 300 }),",
      "binding": "STATUS_KEYS"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 94,
+     "line": 98,
      "text": "hero_deals_more: Object.freeze({ combine: 'add', capPm: 300 }),",
      "binding": "STATUS_KEYS"
     }
@@ -3634,13 +3634,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 131,
+     "line": 138,
      "text": "chill: Object.freeze({ id: 'chill', name: 'Chill', key: 'chill', durationMs: 4000, maxStacks: 1, slowPm: 300,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 132,
+     "line": 139,
      "text": "tierPermille: Object.freeze([1000, 1167, 1333, 1500, 1667]) }),",
      "binding": "STATUSES"
     }
@@ -3673,7 +3673,7 @@
      "tests/hunt-core/necrotic-storm.mjs",
      "tests/hunt-core/signature-rules.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3700,13 +3700,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 127,
+     "line": 134,
      "text": "parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 2100, maxStacks: 1, parry: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/abilities.js",
-     "line": 151,
+     "line": 169,
      "text": "pushMaxMs: 4000,",
      "binding": "ABILITY_RULES"
     }
@@ -3750,7 +3750,7 @@
      "tests/hunt-core/necrotic-storm.mjs",
      "tests/hunt-core/signature-rules.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -3824,6 +3824,237 @@
    "evidence": "CONFIRMED (read)"
   },
   {
+   "id": "spell.when-more",
+   "category": "spells",
+   "name": "What a weapon type's own ability earns when its moment comes",
+   "sites": [],
+   "definition": "few { n, pm }: the hits land pm permille while at most n monsters are in reach (Cross Cut 1600 at 3 or fewer). vsStatus { status, pm }: on a monster that carries the status (Harrow 1400 on a Bleeding one). opens: permille more of everything the hero lands on the target until it strikes another first (Lunge 400)",
+   "range": "few.n 1..7, few.pm and vsStatus.pm 1001..3000 (abilities.js validate)",
+   "touches": "which weapon type wins against few monsters, a dense group or one target",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-SPELL-HIT"
+   ],
+   "reach": {
+    "feeds": 2,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "mixed: ",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/spell-rows.mjs",
+      "what": "the rows",
+      "reads": [
+       "ABILITIES"
+      ]
+     }
+    ],
+    "mentions": [],
+    "mentionCount": 0,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "a patch on one row's line (no knob: the spell rows are content)",
+    "existingPatches": []
+   },
+   "rows": {
+    "what": "few, vsStatus and opens on ABILITIES rows",
+    "homes": [
+     "src/data/abilities.js#ABILITIES"
+    ],
+    "today": [
+     {
+      "table": "src/data/abilities.js ABILITIES",
+      "rows": 38,
+      "carrying": 2,
+      "distinct": 2,
+      "low": 3,
+      "high": 1600
+     },
+     {
+      "table": "src/data/abilities.js ABILITIES",
+      "rows": 38,
+      "carrying": 1,
+      "distinct": 1,
+      "low": 1400,
+      "high": 1400
+     },
+     {
+      "table": "src/data/abilities.js ABILITIES",
+      "rows": 38,
+      "carrying": 1,
+      "distinct": 1,
+      "low": 400,
+      "high": 400
+     }
+    ]
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read)"
+  },
+  {
+   "id": "spell.own-effects",
+   "category": "spells",
+   "name": "Effects typed on a row itself (fx)",
+   "sites": [],
+   "definition": "the keys a Talent can add, on the row from the start: Dig In gives its heal over 8 s (hotAll, hotMs), Clear Spring takes every harmful effect off each hero it heals (cleanse 9)",
+   "range": "as the Talent effect of the same key (src/core/hunt/talent-effects.js)",
+   "touches": "how even a heal is, and which boss effects a party can clear",
+   "outcomes": [
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "C-SPELL-HEAL"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 2
+   },
+   "class": "content",
+   "change": "mixed: ",
+   "tests": {
+    "asserts": [],
+    "mentions": [],
+    "mentionCount": 0,
+    "verdict": "none"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "a patch on one row's line (no knob: the spell rows are content)",
+    "existingPatches": []
+   },
+   "rows": {
+    "what": "fx on ABILITIES rows",
+    "homes": [
+     "src/data/abilities.js#ABILITIES"
+    ],
+    "today": {
+     "table": "src/data/abilities.js ABILITIES",
+     "rows": 38,
+     "carrying": 2,
+     "distinct": 2,
+     "low": 9,
+     "high": 8000
+    }
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read)"
+  },
+  {
+   "id": "spell.weapon-statuses",
+   "category": "spells",
+   "name": "The statuses the weapon types' own abilities lay: Burning, Pot Fire, Standing Fast",
+   "sites": [
+    {
+     "file": "src/data/statuses.js",
+     "line": 164,
+     "text": "burning: Object.freeze({ id: 'burning', name: 'Burning', key: 'burning', hidden: true,",
+     "binding": "STATUSES"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "line": 167,
+     "text": "pot_fire: Object.freeze({ id: 'pot_fire', name: 'Burning Ground', key: 'pot_fire', hidden: true, refresh: 'keep',",
+     "binding": "STATUSES"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "line": 173,
+     "text": "standing_fast: Object.freeze({ id: 'standing_fast', name: 'Stand Fast', key: 'standing_fast', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -150 }),",
+     "binding": "STATUSES"
+    }
+   ],
+   "definition": "Burning (Kindled Edge): 1..3 a second of blowPm 55, 6 s, one a monster. Pot Fire (Firepot): the burning ground, blowPm 95 a second, 6 s. Standing Fast (Stand Fast): takenPm -150 for 6 s, on its own key",
+   "range": "permille above 0 on the ticks; takenPm -999..0",
+   "touches": "the Sword's and the crossbow's damage over time; the damage the hero in front takes",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "C-STATUS"
+   ],
+   "reach": {
+    "feeds": 4,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/status-effects.mjs",
+      "what": "each status ticks or applies, keys and caps",
+      "reads": [
+       "STATUSES"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/bug-triage.mjs",
+     "tests/hunt-core/abilities.mjs",
+     "tests/hunt-core/effect-readers.mjs",
+     "tests/hunt-core/elements.mjs",
+     "tests/hunt-core/monster-formula.mjs",
+     "tests/hunt-core/monster-spells.mjs",
+     "tests/hunt-core/necrotic-storm.mjs",
+     "tests/hunt-core/signature-rules.mjs"
+    ],
+    "mentionCount": 14,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "patch",
+    "from": [
+     "src/data/statuses.js: burning: Object.freeze({ id: 'burning', name: 'Burning', key: 'burning', hidden: true,",
+     "src/data/statuses.js: pot_fire: Object.freeze({ id: 'pot_fire', name: 'Burning Ground', key: 'pot_fire', hidden: true, refresh: 'keep',",
+     "src/data/statuses.js: standing_fast: Object.freeze({ id: 'standing_fast', name: 'Stand Fast', key: 'standing_fast', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -150 }),"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (Standing Fast, 2026-12-23: fours with Talents, 2 h on Steady: at -250 a second Wand in the Staff's place earned 12% more XP than the Staff, at -150 7%)"
+  },
+  {
    "id": "heal.shares",
    "category": "healing-shielding",
    "name": "Heal and shell shares of the blow",
@@ -3872,17 +4103,17 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 24,
-      "carrying": 3,
-      "distinct": 3,
-      "low": 1600,
+      "rows": 38,
+      "carrying": 4,
+      "distinct": 4,
+      "low": 900,
       "high": 9510
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 24,
-      "carrying": 3,
-      "distinct": 3,
+      "rows": 38,
+      "carrying": 4,
+      "distinct": 4,
       "low": 1910,
       "high": 2890
      }
@@ -3898,20 +4129,13 @@
    "evidence": "CONFIRMED (read)"
   },
   {
-   "id": "heal.mend",
+   "id": "heal.own",
    "category": "healing-shielding",
-   "name": "Mend heals a share of max HP",
-   "sites": [
-    {
-     "file": "src/data/abilities.js",
-     "line": 377,
-     "text": "lane: 'heal', cdMs: 6000, mana: 15, target: 'self', healHpPm: 110, whenBelowPct: 50, magicXpMult: 250 }),",
-     "binding": "ABILITIES"
-    }
-   ],
-   "definition": "Mend heals floor(maxHp x 110 / 1000) x power, cast below 50% HP, 15 mana, 6 s",
-   "range": "permille. RULED: ~11% of max HP (Tyler 32-4, 2026-11-21)",
-   "touches": "every hero's own heal (universal)",
+   "name": "A weapon type's own heal is a share of max HP",
+   "sites": [],
+   "definition": "floor(maxHp x healHpPm / 1000) x power on the caster alone: Stand Fast 80 (Sword and Shield, below 60% Health), Bind Wounds 220 (Bow, below 50%), Dig In 240 given over fx.hotMs (Hammer). They took the place of Mend, which every weapon type shared (owner, 2026-12-23: no weapons share skills)",
+   "range": "permille 1..1000 (abilities.js validate). Mend was ruled ~11% of max HP every 6 s (Tyler 32-4, 2026-11-21); these are slower and larger",
+   "touches": "how long the hero who casts it stands, so falls on Bold and food bought",
    "outcomes": [
     "takenPerH",
     "healPerH",
@@ -3933,28 +4157,31 @@
     "closure": 2
    },
    "class": "exception-intentional",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "change": "mixed: ",
    "tests": {
     "asserts": [],
-    "mentions": [
-     "tests/alpha-windows-pure.mjs",
-     "tests/area-spells-server.mjs",
-     "tests/balance-guard.mjs",
-     "tests/boss-hall-advice.mjs",
-     "tests/content-coherence.mjs",
-     "tests/fight-explains.mjs",
-     "tests/glossary.mjs",
-     "tests/hunt-core/abilities.mjs"
-    ],
-    "mentionCount": 35,
-    "verdict": "mentioned only"
+    "mentions": [],
+    "mentionCount": 0,
+    "verdict": "none"
    },
    "perturb": {
     "kind": "patch",
-    "from": [
-     "src/data/abilities.js: lane: 'heal', cdMs: 6000, mana: 15, target: 'self', healHpPm: 110, whenBelowPct: 50, magicXpMult: 250 }),"
-    ],
+    "note": "a patch on one row's line (no knob: the spell rows are content)",
     "existingPatches": []
+   },
+   "rows": {
+    "what": "healHpPm on ABILITIES rows",
+    "homes": [
+     "src/data/abilities.js#ABILITIES"
+    ],
+    "today": {
+     "table": "src/data/abilities.js ABILITIES",
+     "rows": 38,
+     "carrying": 3,
+     "distinct": 3,
+     "low": 80,
+     "high": 240
+    }
    },
    "flags": [],
    "evidence": "CONFIRMED (read)"
@@ -4320,6 +4547,59 @@
    "evidence": "CONFIRMED (read)"
   },
   {
+   "id": "armor.hero-cut-cap",
+   "category": "armor-mitigation",
+   "name": "The most short effects together take off a blow at a hero",
+   "sites": [
+    {
+     "file": "src/data/statuses.js",
+     "line": 108,
+     "text": "export const HERO_CUT_CAP_PM = 500;",
+     "binding": "HERO_CUT_CAP_PM"
+    }
+   ],
+   "definition": "Stand Fast (150), Guarded and Braced (500) each have their own key and add up; together they never take more than 500 permille (src/core/hunt/damage.js takenPmOf)",
+   "range": "permille 0..999. PROVISIONAL",
+   "touches": "a hero with every protective effect at once; nothing below the cap",
+   "outcomes": [
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "C-VULN"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "mentions": [],
+    "mentionCount": 0,
+    "verdict": "none"
+   },
+   "perturb": {
+    "kind": "patch",
+    "from": [
+     "src/data/statuses.js: export const HERO_CUT_CAP_PM = 500;"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read)"
+  },
+  {
    "id": "resist.hero-caps",
    "category": "resistances",
    "name": "Hero resistance caps",
@@ -4576,7 +4856,7 @@
     },
     {
      "file": "src/data/statuses.js",
-     "line": 139,
+     "line": 146,
      "text": "healCutPm: Object.freeze({ hero: 300, monster: 500 }), guard: 'necrotic' }) } : {}),",
      "binding": "STATUSES"
     }
@@ -4607,7 +4887,7 @@
      "tests/hunt-core/necrotic-storm.mjs",
      "tests/hunt-core/signature-rules.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -4860,7 +5140,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 24,
+      "rows": 38,
+      "carrying": 2,
+      "distinct": 2,
+      "low": 400,
+      "high": 500
+     },
+     {
+      "table": "src/data/abilities.js ABILITIES",
+      "rows": 38,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -4868,15 +5156,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 24,
-      "carrying": 0,
-      "distinct": 0,
-      "low": null,
-      "high": null
-     },
-     {
-      "table": "src/data/abilities.js ABILITIES",
-      "rows": 24,
+      "rows": 38,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5210,7 +5490,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 142,
+     "line": 160,
      "text": "manaRegenPctPerMin: 25,",
      "binding": "ABILITY_RULES"
     }
@@ -7881,7 +8161,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 549,
+     "line": 551,
      "text": "export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, deathSteps: 120, coolPulls: 10 });",
      "binding": "CLIMB"
     }
@@ -7950,19 +8230,19 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 556,
+     "line": 558,
      "text": "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 557,
+     "line": 559,
      "text": "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 558,
+     "line": 560,
      "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),",
      "binding": "RISKS"
     }
@@ -8031,7 +8311,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 594,
+     "line": 596,
      "text": "export const HOLDER = Object.freeze({ linePm: 700 });",
      "binding": "HOLDER"
     }
@@ -8280,7 +8560,7 @@
      "tests/catalogue-coherence.mjs",
      "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 64,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8330,157 +8610,157 @@
     },
     {
      "file": "src/data/danger.js",
-     "line": 327,
-     "text": "wickstead: ground({ refStep: 72, floorStep: 30, topStep: 190, refKillsHead: 140, refHeld: 120, coinPm: 16100, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13, monsters: 'formula' }),",
+     "line": 329,
+     "text": "wickstead: ground({ refStep: 72, floorStep: 30, topStep: 190, refKillsHead: 143, refHeld: 120, coinPm: 16100, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 328,
+     "line": 330,
      "text": "millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 336,
-     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 120, coinPm: 121220, rowsKillsHead: 135, hpPm: 380, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
+     "line": 338,
+     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 124, coinPm: 121220, rowsKillsHead: 135, hpPm: 380, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 342,
+     "line": 344,
      "text": "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 160, refKillsHead: 140, refHeld: 105, coinPm: 9310, fadeSteps: 18, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 345,
+     "line": 347,
      "text": "quickthorn_maze: ground({ refStep: 165, floorStep: 125, topStep: 285, refHeld: 210, coinPm: 17500, fadeSteps: 18, topLevel: 27, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('quickthorn_maze'), entryLevel: 18, refLevel: 22, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 358,
+     "line": 360,
      "text": "bellstone_cut: ground({ refStep: 85, floorStep: 80, topStep: 190, refKillsHead: 126, refHeld: 175, coinPm: 12000, hpPm: 1450, fadeSteps: 60, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 377,
+     "line": 379,
      "text": "hobbs_fell: ground({ refStep: 670, floorStep: 635, topStep: 780, refKillsHead: 121, refHeld: 730, coinPm: 20000, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 382,
+     "line": 384,
      "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, coinPm: 4150, fadeSteps: 3, topLevel: 50, entrySteps: 7, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 385,
+     "line": 387,
      "text": "greenfire_smelter: ground({ refStep: 145, floorStep: 130, topStep: 265, refHeld: 205, coinPm: 9000, fadeSteps: 3, topLevel: 46, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('greenfire_smelter'), entryLevel: 36, refLevel: 41, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 389,
+     "line": 391,
      "text": "the_slake: ground({ refStep: 100, floorStep: 45, topStep: 165, refHeld: 135, coinPm: 5600, fadeSteps: 3, topLevel: 65, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 402,
+     "line": 404,
      "text": "the_saltings: ground({ refStep: 90, floorStep: 60, topStep: 205, refKillsHead: 140, refHeld: 145, coinPm: 5200, fadeSteps: 3, topLevel: 88, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 406,
+     "line": 408,
      "text": "pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 145, refKillsHead: 150, refHeld: 95, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 409,
+     "line": 411,
      "text": "the_icehouse: ground({ refStep: 160, floorStep: 125, topStep: 255, refHeld: 205, coinPm: 8500, fadeSteps: 20, topLevel: 54, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_icehouse'), entryLevel: 45, refLevel: 50, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 415,
+     "line": 417,
      "text": "krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 160, refKillsHead: 137, refHeld: 115, coinPm: 3780, rowsKillsHead: 120, fadeSteps: 14, topLevel: 110, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 420,
+     "line": 422,
      "text": "ash_gardens: ground({ refStep: 80, floorStep: 25, topStep: 135, refKillsHead: 140, refHeld: 105, coinPm: 4300, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 428,
+     "line": 430,
      "text": "the_tanyards: ground({ refStep: 130, floorStep: 70, topStep: 220, refKillsHead: 125, refHeld: 160, coinPm: 4830, fadeSteps: 20, topLevel: 104, entrySteps: 3, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 431,
+     "line": 433,
      "text": "lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refHeld: 145, coinPm: 4400, fadeSteps: 20, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 435,
+     "line": 437,
      "text": "carters_rest: ground({ refStep: 155, floorStep: 25, topStep: 250, refKillsHead: 122, refHeld: 205, coinPm: 4120, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 436,
+     "line": 438,
      "text": "ox_road: ground({ refStep: 80, floorStep: 0, topStep: 200, refKillsHead: 121, refHeld: 120, coinPm: 2990, fadeSteps: 3, topLevel: 130, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 437,
+     "line": 439,
      "text": "wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refKillsHead: 134, refHeld: 100, coinPm: 3100, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 440,
+     "line": 442,
      "text": "sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refKillsHead: 125, refHeld: 145, coinPm: 3700, fadeSteps: 20, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 443,
+     "line": 445,
      "text": "cobalt_delvings: ground({ refStep: 130, floorStep: 85, topStep: 240, refKillsHead: 125, refHeld: 170, coinPm: 3260, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 448,
+     "line": 450,
      "text": "charwood: ground({ refStep: 50, floorStep: 15, topStep: 150, refKillsHead: 137, refHeld: 65, coinPm: 2000, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 452,
+     "line": 454,
      "text": "catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 555, refKillsHead: 138, refHeld: 515, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 455,
+     "line": 457,
      "text": "gallowgate: ground({ refStep: 90, floorStep: 40, topStep: 160, refKillsHead: 142, refHeld: 105, coinPm: 2870, fadeSteps: 20, topLevel: 168, formulaStep: 70, gearLevel: tierLevel(8), ladderTier: 9, traits: traitPool('gallowgate'), entryLevel: 157, refLevel: 162, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 480,
+     "line": 482,
      "text": "mill_pond: Object.freeze({ refStep: 160, floorStep: 60, topStep: 900, formulaStep: 200, gearLevel: tierLevel(2), entryLevel: 13, refLevel: 41, levelSteps: 1, refKillsHead: 9,",
      "binding": "EVENT_GROUNDS"
     }
@@ -8534,7 +8814,7 @@
      "tests/catalogue-coherence.mjs",
      "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 64,
+    "mentionCount": 65,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8565,7 +8845,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 481,
+     "line": 483,
      "text": "maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000, monsters: 'formula' }),",
      "binding": "EVENT_GROUNDS"
     }
@@ -8647,13 +8927,13 @@
     },
     {
      "file": "src/data/danger.js",
-     "line": 336,
-     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 120, coinPm: 121220, rowsKillsHead: 135, hpPm: 380, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
+     "line": 338,
+     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 124, coinPm: 121220, rowsKillsHead: 135, hpPm: 380, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 415,
+     "line": 417,
      "text": "krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 160, refKillsHead: 137, refHeld: 115, coinPm: 3780, rowsKillsHead: 120, fadeSteps: 14, topLevel: 110, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -8703,7 +8983,7 @@
      "tests/catalogue-coherence.mjs",
      "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 64,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8734,7 +9014,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 506,
+     "line": 508,
      "text": "export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });",
      "binding": "BAND_RULE"
     }
@@ -8946,7 +9226,7 @@
     {
      "file": "src/data/monster-roles.js",
      "line": 95,
-     "text": "shooter: Object.freeze({ name: 'Shooter', reach: 'back', range: 5, targets: 'Targets: back row (ranged)', answer: 'Countered by: Challenge, back-row armor',",
+     "text": "shooter: Object.freeze({ name: 'Shooter', reach: 'back', range: 5, targets: 'Targets: back row (ranged)', answer: 'Recommended: Challenge, back-row armor',",
      "binding": "MONSTER_ROLES"
     },
     {
@@ -8958,7 +9238,7 @@
     {
      "file": "src/data/monster-roles.js",
      "line": 103,
-     "text": "stalker: Object.freeze({ name: 'Stalker', reach: 'weakest', range: 0, heldPm: 500, maxHitPm: 400, targets: 'Targets: lowest max health', answer: 'Countered by: Challenge, healing',",
+     "text": "stalker: Object.freeze({ name: 'Stalker', reach: 'weakest', range: 0, heldPm: 500, maxHitPm: 400, targets: 'Targets: lowest max health', answer: 'Recommended: Challenge, healing',",
      "binding": "MONSTER_ROLES"
     }
    ],
@@ -13249,7 +13529,7 @@
      "tests/catalogue-coherence.mjs",
      "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 64,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13324,7 +13604,7 @@
      "tests/catalogue-coherence.mjs",
      "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 64,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13406,7 +13686,7 @@
      "tests/catacomb-armor.mjs",
      "tests/catalogue-coherence.mjs"
     ],
-    "mentionCount": 68,
+    "mentionCount": 69,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13673,67 +13953,67 @@
    "sites": [
     {
      "file": "src/data/talents.js",
-     "line": 159,
+     "line": 163,
      "text": "way('Light Hands', 'Mend −2 mana', [mod('mend', { mana: -2 })]),",
      "binding": "HEARTH_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 218,
+     "line": 222,
      "text": "effects: [step('defense', 18, 'last_stand', 'near_fall'), step('offense', -8, 'vow.last_stand')] }),",
      "binding": "SHIELD_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 277,
+     "line": 281,
      "text": "effects: [mod('green_sickness', { outPm: 200 }), mod('*heal', { outPm: -30 })] }),",
      "binding": "RESTORATION_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 291,
+     "line": 295,
      "text": "[opt('heavy_strike', 'Heavy Strike', '+30% damage · +2 s cooldown', [mod('power_strike', { outPm: 300, cdMs: 2000 })], true),",
      "binding": "SWORD_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 343,
+     "line": 347,
      "text": "[opt('wide_turn', 'Wide Turn', 'Hits up to 2 tiles away · −25% damage', [mod('turning_cut', { r: 1, outPm: -250 })], true),",
      "binding": "CLUB_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 384,
+     "line": 388,
      "text": "[opt('deep_cuts', 'Deep Cuts', 'Bleed lasts 50% longer', [mod('rend', { statusMs: 3000 })], true),",
      "binding": "AXE_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 427,
+     "line": 431,
      "text": "[opt('aimed_shot', 'Aimed Shot', '+25% damage · +3 mana', [mod('precision_shot', { outPm: 250, mana: 3 })], true),",
      "binding": "RANGED_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 492,
+     "line": 496,
      "text": "[opt('chilling_lance', 'Chilling Lance', 'Chill 4 s · −20% damage',",
      "binding": "DESTRUCTION_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 318,
+     "line": 322,
      "text": "[opt('riposte', 'Riposte', 'After Parry: +4% damage for 4 s', [step('offense', 11, 'riposte', 'cast:parry:4000')], true),",
      "binding": "SWORD_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 357,
+     "line": 361,
      "text": "[opt('long_stagger', 'Long Stagger', 'Stagger: Chill 4 s', [react('stagger_chill', 'hit', 'status', { of: 'stagger', status: 'chill' })], true),",
      "binding": "CLUB_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 401,
+     "line": 405,
      "text": "[opt('deep_gash', 'Deep Gash', 'Bleed +3 s', [mod('gash', { statusMs: 3000 })], true),",
      "binding": "AXE_NODES"
     }
@@ -15513,7 +15793,7 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 149,
+     "line": 151,
      "text": "export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
      "binding": "CHALLENGE"
     },
@@ -15602,7 +15882,7 @@
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 168,
+     "line": 170,
      "text": "export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });",
      "binding": "KITE"
     }
@@ -19781,10 +20061,12 @@
     "base",
     "bonusPct",
     "cdMs",
+    "cleanse",
     "durMs",
     "healHpPm",
     "healPm",
     "hitPm",
+    "hotMs",
     "leechPm",
     "len",
     "magicXpMult",
@@ -19792,6 +20074,9 @@
     "manaPerHit",
     "manaPerKill",
     "maxHits",
+    "n",
+    "opens",
+    "pm",
     "radius",
     "shieldPm",
     "unlock",
@@ -21292,7 +21577,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 49,
+   "typed": 57,
    "bindings": 1
   },
   "src/data/statuses.js#TIERS": {
@@ -21334,6 +21619,14 @@
    "pin": "count",
    "keys": [
     "markedPm"
+   ],
+   "typed": 1,
+   "bindings": 1
+  },
+  "src/data/statuses.js#HERO_CUT_CAP_PM": {
+   "pin": "count",
+   "keys": [
+    "·"
    ],
    "typed": 1,
    "bindings": 1

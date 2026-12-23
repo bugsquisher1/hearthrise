@@ -472,6 +472,31 @@ export const COMBAT = [
     perturb: P('a player can change it; the cells play the default'),
     ev: 'CONFIRMED (read)' }),
 
+  L('spell.when-more', 'spells', 'content', 'What a weapon type\'s own ability earns when its moment comes', {
+    rows: rows('few, vsStatus and opens on ABILITIES rows', [ABIL_ROWS], fields(field(ABIL, 'ABILITIES', 'few.*'), field(ABIL, 'ABILITIES', 'vsStatus.*'), field(ABIL, 'ABILITIES', 'opens'))),
+    def: 'few { n, pm }: the hits land pm permille while at most n monsters are in reach (Cross Cut 1600 at 3 or fewer). vsStatus { status, pm }: on a monster that carries the status (Harrow 1400 on a Bleeding one). opens: permille more of everything the hero lands on the target until it strikes another first (Lunge 400)',
+    range: 'few.n 1..7, few.pm and vsStatus.pm 1001..3000 (abilities.js validate)',
+    touches: 'which weapon type wins against few monsters, a dense group or one target', out: KILL, f: ['C-SPELL-HIT'],
+    tests: [['tests/hunt-core/spell-rows.mjs', 'the rows']], testReads: ['ABILITIES'],
+    perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
+    ev: 'CONFIRMED (read)' }),
+  L('spell.own-effects', 'spells', 'content', 'Effects typed on a row itself (fx)', {
+    rows: rows('fx on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'fx.*')),
+    def: 'the keys a Talent can add, on the row from the start: Dig In gives its heal over 8 s (hotAll, hotMs), Clear Spring takes every harmful effect off each hero it heals (cleanse 9)',
+    range: 'as the Talent effect of the same key (src/core/hunt/talent-effects.js)',
+    touches: 'how even a heal is, and which boss effects a party can clear', out: SURVIVE, f: ['C-SPELL-HEAL'],
+    perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
+    ev: 'CONFIRMED (read)' }),
+  L('spell.weapon-statuses', 'spells', 'content', 'The statuses the weapon types\' own abilities lay: Burning, Pot Fire, Standing Fast', {
+    at: [at('src/data/statuses.js', "  burning: Object.freeze({ id: 'burning'"), at('src/data/statuses.js', "  pot_fire: Object.freeze({ id: 'pot_fire'"),
+      at('src/data/statuses.js', "  standing_fast: Object.freeze({ id: 'standing_fast'")],
+    def: 'Burning (Kindled Edge): 1..3 a second of blowPm 55, 6 s, one a monster. Pot Fire (Firepot): the burning ground, blowPm 95 a second, 6 s. Standing Fast (Stand Fast): takenPm -150 for 6 s, on its own key',
+    range: 'permille above 0 on the ticks; takenPm -999..0',
+    touches: 'the Sword\'s and the crossbow\'s damage over time; the damage the hero in front takes', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
+    tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps']], testReads: ['STATUSES'],
+    perturb: P(),
+    ev: 'MEASURED (Standing Fast, 2026-12-23: fours with Talents, 2 h on Steady: at -250 a second Wand in the Staff\'s place earned 12% more XP than the Staff, at -150 7%)' }),
+
   /* ── 6. HEALING AND SHIELDING ──────────────────────────────────────────────────────────────────────────────────────────────── */
   L('heal.shares', 'healing-shielding', 'content', 'Heal and shell shares of the blow', {
     rows: rows('healPm and shieldPm on ABILITIES rows', [ABIL_ROWS], fields(field(ABIL, 'ABILITIES', 'healPm'), field(ABIL, 'ABILITIES', 'shieldPm'))),
@@ -481,12 +506,12 @@ export const COMBAT = [
     perturb: P(),
     flags: [flag('contradictory', 'Heal spells fall behind health from about Level 185 (both grow, at different rates)', '44 summary, Level 185 row, MEASURED there')],
     ev: 'CONFIRMED (read)' }),
-  L('heal.mend', 'healing-shielding', 'exception-intentional', 'Mend heals a share of max HP', {
-    at: [at(ABIL, 'healHpPm: 110')],
-    def: 'Mend heals floor(maxHp x 110 / 1000) x power, cast below 50% HP, 15 mana, 6 s',
-    range: 'permille. RULED: ~11% of max HP (Tyler 32-4, 2026-11-21)',
-    touches: 'every hero\'s own heal (universal)', out: SURVIVE, f: ['C-SPELL-HEAL'],
-    perturb: P(),
+  L('heal.own', 'healing-shielding', 'exception-intentional', 'A weapon type\'s own heal is a share of max HP', {
+    rows: rows('healHpPm on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'healHpPm')),
+    def: 'floor(maxHp x healHpPm / 1000) x power on the caster alone: Stand Fast 80 (Sword and Shield, below 60% Health), Bind Wounds 220 (Bow, below 50%), Dig In 240 given over fx.hotMs (Hammer). They took the place of Mend, which every weapon type shared (owner, 2026-12-23: no weapons share skills)',
+    range: 'permille 1..1000 (abilities.js validate). Mend was ruled ~11% of max HP every 6 s (Tyler 32-4, 2026-11-21); these are slower and larger',
+    touches: 'how long the hero who casts it stands, so falls on Bold and food bought', out: SURVIVE, f: ['C-SPELL-HEAL'],
+    perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
     ev: 'CONFIRMED (read)' }),
 
   /* ── 7. ARMOR AND MITIGATION ───────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -527,6 +552,14 @@ export const COMBAT = [
     def: 'a worn shield takes 30% off a marked monster spell',
     range: 'permille 0..1000',
     touches: 'the shield tank\'s damage taken from casters', out: SURVIVE, f: ['C-MON-SPELL'],
+    perturb: P(),
+    ev: 'CONFIRMED (read)' }),
+
+  L('armor.hero-cut-cap', 'armor-mitigation', 'global', 'The most short effects together take off a blow at a hero', {
+    at: [at('src/data/statuses.js', 'export const HERO_CUT_CAP_PM = 500;')],
+    def: 'Stand Fast (150), Guarded and Braced (500) each have their own key and add up; together they never take more than 500 permille (src/core/hunt/damage.js takenPmOf)',
+    range: 'permille 0..999. PROVISIONAL',
+    touches: 'a hero with every protective effect at once; nothing below the cap', out: SURVIVE, f: ['C-VULN'],
     perturb: P(),
     ev: 'CONFIRMED (read)' }),
 

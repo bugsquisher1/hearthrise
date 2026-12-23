@@ -76,6 +76,8 @@ export const LEVER_MOVES = Object.freeze({
   'spell.bleed': ['+status.tick'],
   'spell.chill': ['+unit.slow'],
   'spell.statuses-hidden': ['~status.tick', '~status.mark'],
+  'spell.weapon-statuses': ['~status.tick', '~status.mark'],
+  'armor.hero-cut-cap': [['-mon.vuln', 'takenPmOf holds a hero\'s own cuts at this cap: raised, a hero with several of them takes less']],
   'spell.status-keys': ['~status.mark'],
   'heal.shares': ['+hero.healCast', '+hero.shell'],
   'leech.on-kill-perks': ['+hero.leech'],

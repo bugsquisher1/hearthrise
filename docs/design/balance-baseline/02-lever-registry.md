@@ -24,9 +24,9 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Skill scaling | 10 | 7 | 0 | 3 | 0 | 1 | 3 | 6 |
 | Level scaling | 9 | 7 | 0 | 0 | 2 | 4 | 3 | 6 |
 | Weapon power and attack frequency | 6 | 2 | 3 | 1 | 0 | 1 | 0 | 2 |
-| Spell coefficients, costs, cooldowns and areas | 16 | 6 | 1 | 8 | 1 | 1 | 3 | 6 |
+| Spell coefficients, costs, cooldowns and areas | 19 | 6 | 1 | 11 | 1 | 1 | 3 | 8 |
 | Healing and shielding | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 0 |
-| Armor and mitigation | 7 | 4 | 2 | 0 | 1 | 3 | 2 | 3 |
+| Armor and mitigation | 8 | 5 | 2 | 0 | 1 | 3 | 2 | 3 |
 | Resistances | 5 | 2 | 0 | 2 | 1 | 0 | 2 | 2 |
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
@@ -40,14 +40,14 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 59 | 45 | 2 | 12 | 0 | 0 | 53 | 46 |
-| **All** | **268** | 150 | 30 | 59 | 29 | 25 | 156 | 161 |
+| **All** | **272** | 151 | 30 | 62 | 29 | 25 | 156 | 163 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 933 (in 379 files, 40536 typed numbers) |
-| Claimed by a lever | 345 |
+| Top-level bindings in the rule code that hold a typed number | 934 (in 379 files, 40647 typed numbers) |
+| Claimed by a lever | 346 |
 | Claimed by a not-a-lever reason | 588 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 20 and 9 |

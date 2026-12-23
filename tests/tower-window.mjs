@@ -141,6 +141,8 @@ function section(o = {}) {
 const OPEN_GATES = Object.freeze({ tower: { need: 10, level: 12, ok: true, short: [] }, calls: {} });
 const gates = (level, short = []) => ({ tower: { need: 10, level, ok: level >= 10 && !short.length, short }, calls: {} });
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
+/* the end card opens by itself when the page loads on an ended climb; L opens it only where it has not, since on an open one L closes it */
+const endCard = async (page) => { if (!(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"]'), null, 3000))) await page.keyboard.press('l'); };
 
 async function stub(page, s) {
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
@@ -675,7 +677,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.env = Object.assign(clone(BASE_ENV), { hunt, name: 'Corrabelle Wintermos' });
       s.tower = section({ best: 19, checkpoints: [0, 10], last: { session: SID, start: 11, top: 19, floors: 9, end_reason: 'died', ended_at: new Date().toISOString(), keys: [], withheld: 0, best_before: 12 } });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       if (!(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .te-stage .tt-mk')))) fails.push('TW-12 CONTROL: no end card');
       else {
         const e = await marksOf(page, '[data-hs-win="hunt-summary"] .te-stage');
@@ -1008,7 +1010,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const last = (bestBefore) => ({ session: SID, start: 21, top: 32, floors: 12, end_reason: 'died', ended_at: new Date().toISOString(), keys: [{ landing: 30, key: 'bronze' }], withheld: 1, first_gold: 5000, best_before: bestBefore, board: BOARD });
       s.tower = section({ best: 32, checkpoints: [0, 10, 20, 30], last: last(27) });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       const cardOf = () => page.evaluate(() => {
         const w = document.querySelector('[data-hs-win="hunt-summary"]'), c = w && w.querySelector('.hsum-climb');
         if (!c || c.hidden) return null;
@@ -1049,7 +1051,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.tower = section({ best: 47, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(27), { top: 47, floors: 27, withheld: 0,
         keys: [{ landing: 30, key: 'bronze' }, { landing: 40, key: 'silver' }, { landing: 10, key: 'bronze' }, { landing: 20, key: 'bronze' }] }) });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       await wait(page, () => document.querySelectorAll('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-key').length === 2, null, 8000);
       got = await cardOf();
       if (!got || got.keys.join() !== 'Bronze Key x3 | Floors 10 to 30,Silver Key x1 | Floor 40' || got.keysHead !== 'Keys earned')
@@ -1057,7 +1059,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* a climb that set no record (the server's best_before null): no New Best, no old best, no Rank or Passed (its board place is no news); with no key, Climb again is the press */
       s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(null), { keys: [], withheld: 0, first_gold: 0 }) });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows .tt-row'), null, 8000);
       got = await cardOf();
       if (!got || got.rows.join(' | ') !== 'Floors cleared: 21 to 32 | Knocked out: Floor 33 | XP lost: None' || got.labels.join(' | ') !== '21 Start'
@@ -1068,7 +1070,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       }
       s.tower = section({ best: 32, checkpoints: [0, 10, 20, 30], last: last(27) });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower"]:not([hidden])'), null, 8000);
       await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower"]').click());
       if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="chest"].is-on')))) fails.push('TW-6 Open chest opened no Chest tab');
@@ -1101,7 +1103,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.env = Object.assign(clone(s.env), { hunt: left, death_log: [] });
       s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(null), { session: SID2, end_reason: 'party_member_left', keys: [], withheld: 0, first_gold: 0 }) });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       await wait(page, () => /A party member left/.test(document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows')?.textContent || ''), null, 8000);
       const gone = await cardOf();
       if (!gone || gone.rows.join(' | ') !== 'Floors cleared: 21 to 32 | Ended: A party member left' || /gathering/i.test(gone.reason) || gone.steps.includes('bless'))

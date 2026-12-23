@@ -66,6 +66,7 @@ export function repours({ set, ground, tool, bodies, icons, props = {}, propSet 
     const own = { ...side, id, source: id + '.png', material: 'native', notes: note + ' Source sidecar: ' + side.notes };
     if (b.plain) delete own.restyle;
     if (b.rim) own.rim = b.rim;
+    if (b.lift != null) own.lift = b.lift;   // the source's own lift is for its dark steel: four steps up a leaf ramp is one flat green
     out.set(`art/world/${set}/${id}.json`, Buffer.from(JSON.stringify(own, null, 2) + '\n'));
     let head;
     if (b.headAt) head = crop(p, ...b.headAt, 32);

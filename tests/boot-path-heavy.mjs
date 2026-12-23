@@ -21,7 +21,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* what loads late -> the module that opens it, by its URL */
 const WINDOWS = 'src/shell/renderers.js', GROUNDS = 'src/world/hunt-door.js', MAPS = 'src/data/world/maps/index.js';
 export const HEAVY = Object.freeze({ 'src/shell/windows/hunt-summary.js': WINDOWS, 'src/shell/windows/tally.js': WINDOWS, 'src/shell/windows/storage.js': WINDOWS,
-  'src/world/hunt-maps.js': GROUNDS });
+  'src/shell/windows/monster.js': WINDOWS, 'src/world/hunt-maps.js': GROUNDS });
 
 /** `doors`: each door module's source, by path. */
 export function problems(gameList, page, doors) {

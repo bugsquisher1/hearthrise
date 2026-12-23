@@ -85,7 +85,8 @@ export function patchEquip(pane, ctx, n, msg) {
 /** The press on an available item: worn in town, on the bar in a hunt. The session's answer, or { ok: false, words } when the server's own sections already refuse it. */
 /* (iron-bar.js actSupplies says a refusal on the window's own line) */
 export async function wearAmmo(cs, id) {
-  if (gearLocked(cs)) return shootsItem('ranger', ITEMS[id]) ? assignToBar(cs, id) : { ok: false, words: t('details.why_town') };
+  if (gearLocked(cs) && !shootsItem('ranger', ITEMS[id])) return { ok: false, words: t('details.why_town') };
+  if (gearLocked(cs)) return assignToBar(cs, id);
   const why = wearBlock(cs, id, 'ammo');
   if (why) return { ok: false, words: why };
   return cs.edgeIntent('equip', { equip: { ammo: id } });

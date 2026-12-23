@@ -63,6 +63,7 @@ const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).joi
  * `without`: the names of the seats a leader's Start would leave in town (away), when there are any.
  * `own`: how many heroes of this account go, from a page whose own warning stands over the press and says who is how far under (?ui=iron,
  * windows/hunt-facts.js patchThreat). The ask then adds only what that box does not say, and nobody is told of a party that is all this account's.
+ * `compared`: the press is the answer to the two hunts side by side (windows/hunt-compare.js), with that box beside them: the floor is not asked of again.
  * @returns {{ key: string, words: string, tell: boolean, without?: string[], bring?: {slot:number,name:string}[] }|null}
  */
 export function enterAskOf(o) {
@@ -89,11 +90,12 @@ function floorAskOf(o, lead) {
   const under = lead ? seatsUnder(r, lead, level).under : [];
   if (under.some((s) => s.seat !== lead.me)) {
     const key = warnKey(r.hunt, under, o.risk), told = !o.own || lead.seats.length > o.own;
+    if (o.compared && !told) return null;
     return o.own ? { key, words: t(told ? 'hunts.party_warned' : 'hunts.enter_anyway_hint'), tell: told } : { key, words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
   }
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
   if (alone) return o.free.some((f) => f.job) ? { key: r.hunt + ':alone', words: alone + ' ' + t('hunts.enter_anyway_hint'), tell: false } : { key: r.hunt + ':alone', words: alone, tell: false, bring: o.free };
-  return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
+  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
 }
 
 /** THIS ACCOUNT'S HEROES A PRESS SENDS (`peers` the account's open sessions): a leader's Start takes every own hero seated in its party, any other

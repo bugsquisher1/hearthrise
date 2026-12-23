@@ -71,7 +71,7 @@ import { keyBelongsToField } from '../utils/dom.js';
 import { ironWidth, ownWidth, bigWidth, IRON_DOCK_MAX, IRON_LAP, asideOf, centreDocked, topEdge } from './iron-sizes.js';
 import { DOCK_EDGE, RESIZE_MIN, HOME_BOTTOM, IRON_HOME_BOTTOM, boxOf, insideWorld, minBox } from './window-box.js';
 import { validateWindowRows } from './window-rows.js';
-import { keyOf, tabKeyOf } from './key-map.js';
+import { keyOf, tabKeyOf, pressesControl } from './key-map.js';
 /* the catalogue's rules live in ./window-rows.js, a window's size in ./window-box.js; their callers keep reading them here */
 export { DOCK_EDGE, RESIZE_MIN, HOME_BOTTOM } from './window-box.js';
 export { validateWindowRows, leavingFor } from './window-rows.js';
@@ -100,25 +100,6 @@ function isTypingEvent(ev, gone, byHand) {
   if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return true;
   if (pressesControl(ev) && !gone(ev.target) && !byHand(ev.target)) return true;
   return keyBelongsToField(ev.target, ev.key);
-}
-
-/* The input types Enter presses (the rest are text, which keyBelongsToField already gives every key). */
-const PRESS_TYPES = new Set(['button', 'submit', 'reset', 'checkbox', 'radio', 'image']);
-
-/**
- * True when Enter lands on a focused control Enter activates (a button, a link, a role=button or menu item): the
- * press is the control's, so the shell's Enter (Chat) must not take it and cancel it (audit 2026-11-13: the item
- * menu, the action bar's drop menu and the coach card). goto.js ownsKey is the same rule for goto links.
- */
-function pressesControl(ev) {
-  const t = ev.target;
-  if (String(ev.key || '').toLowerCase() !== 'enter' || !t) return false;
-  const tag = String(t.tagName || '').toLowerCase();
-  if (tag === 'button' || tag === 'summary') return true;
-  const attr = (n) => (typeof t.getAttribute === 'function' ? t.getAttribute(n) : t[n]);
-  if (tag === 'a' && attr('href') != null) return true;
-  if (tag === 'input') return PRESS_TYPES.has(String(t.type != null ? t.type : attr('type') || '').toLowerCase());
-  return /^(button|link|menuitem|menuitemcheckbox|menuitemradio|tab|option|checkbox|radio|switch)$/.test(String(attr('role') || ''));
 }
 
 /**
@@ -162,6 +143,7 @@ export function createWindowManager(o) {
   const pages = new Map();       // host id -> the page id it shows (a pageOf row opened from inside it)
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
   const tookPlace = new Map();   // id -> the windows it closed as it opened, one at a time (dismiss brings them back)
+  const cameBack = new Set();    // the windows that stand again after the one in their place was shut
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
   const byHand = o.byHand || (() => false);
   const stack = o.stack || (() => false);   // the player's Settings switch Keep several windows open (src/data/the-path.js STACK_WINDOWS)
@@ -287,6 +269,7 @@ export function createWindowManager(o) {
     }
     if (!starting && rows.get(id).startsOpen) keep(id, true);   // opened, not raised: the player's pick
     if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);
+    if (returning) cameBack.add(id); else cameBack.delete(id);
     drop(id, true);
     if (isPhone() && !isModal(id)) for (const other of open.slice()) drop(other);
     /* ONE WINDOW AT A TIME (Tyler 2026-12-20: "opening windows is cluttering, allow only certain windows open at once (ones you may need
@@ -592,6 +575,8 @@ export function createWindowManager(o) {
     isOpen,
     /** Did an open window take `id`'s place (closing it brings `id` back)? */
     comesBack: (id) => live().some((x) => (tookPlace.get(x) || []).includes(id)),
+    /** Did `id` last come up on its own way back, not opened afresh? What it showed still stands then. */
+    cameBack: (id) => cameBack.has(id),
     back, backTo, from,
     /** The page window `id` shows in place of its own body, or null. */
     pageIn: (id) => (live().includes(id) && pages.has(id) ? pages.get(id) : null),

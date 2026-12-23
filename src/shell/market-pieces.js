@@ -24,7 +24,7 @@ import { t } from '../render/player-text.js';
 import { kindOf } from './bag-model.js';
 import { traitWords, whereWords, levelWords } from './piece-words.js';
 import { PIECE_RARITIES } from '../session/edge-intents.js';
-import { feeOf, netEachOf, evenAskOf, goldWords, leftWords } from './market-model.js';
+import { feeOf, netEachOf, evenAskOf, evenListAsk, goldWords, leftWords } from './market-model.js';
 import { isObj, whenMs, pieceFactsOf } from './market-news.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -114,10 +114,10 @@ export function pieceSheet({ rules, piece, ask, ceiling, purse }) {
 }
 
 /** The chips a seller may press, from what no other account can steer: the ask that matches the store (the server's price and cut) and
-    this piece's own last ask (the account's History). [{ chip, label, ask }] */
-export function pieceChips(rules, piece, last) {
+    this piece's own last ask (the account's History). `fee`: the match pays the listing fee too (?ui=iron). [{ chip, label, ask }] */
+export function pieceChips(rules, piece, last, fee = false) {
   const out = [];
-  if (rules && piece && Number.isSafeInteger(piece.sell)) { const a = evenAskOf(rules, piece.sell); out.push({ chip: 'match', label: t('shop.piece_match', { ask: whole(a) }), ask: a }); }
+  if (rules && piece && Number.isSafeInteger(piece.sell)) { const a = fee ? evenListAsk(rules, 1, piece.sell) : evenAskOf(rules, piece.sell); out.push({ chip: 'match', label: t('shop.piece_match', { ask: whole(a) }), ask: a }); }
   if (Number.isSafeInteger(last) && last > 0) out.push({ chip: 'last', label: t('shop.piece_last', { ask: whole(last) }), ask: last });
   return out;
 }

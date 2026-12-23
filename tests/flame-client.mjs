@@ -72,7 +72,7 @@ async function pure(base) {
   /* FC-2 SELL THE REST (1250-flame-sell-rest.sql): the gold since a stamp that kept it; a stamp without it says no sale (it would be the hunt's) */
   const sale = [block(lit, S1, { stamp: { s: S1, n: 41, sg: 30 } }).flame, block(lit, S1, { stamp: { s: S1, n: 30, sg: 30 } }).flame,
     block(lit, S1, { stamp: { s: S1, n: 41, sg: 90 } }).flame, block(lit, S2, { stamp: { s: S2, n: 12, sg: 0 } }).flame];
-  if (sale.join('|') !== 'The Great Hearth gave +26% Luck. The rest sold for 60 gold.|The Great Hearth burned 11 Remains for +26% Luck. The rest sold for 60 gold.|The Great Hearth gave +26% Luck.|')
+  if (sale.join('|') !== 'The Great Hearth gave +26% Luck. The rest sold for 60 gp.|The Great Hearth burned 11 Remains for +26% Luck. The rest sold for 60 gp.|The Great Hearth gave +26% Luck.|')
     out.push('FC-2 the sale since the stamp reads ' + JSON.stringify(sale));
   if (FS.flameHuntOf(lit, S1).soldGold !== 90 || FS.flameHuntOf(lit, S2).soldGold !== 0) out.push('FC-1 a hunt\'s sale reads ' + JSON.stringify(FS.flameHuntOf(lit, S1)));
 

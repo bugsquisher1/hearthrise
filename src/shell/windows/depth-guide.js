@@ -175,7 +175,7 @@ function movesLeaf(L, R, o) {
     return '<div class="dg-lines ' + on(id) + '"><b>' + esc(stanceName(id)) + '</b><div><canvas aria-hidden="true"></canvas><p>' + [l.retreat, l.advance].map((n) => '<span data-pct="' + n + '">' + pct(n) + '</span>').join('') + '</p></div></div>'; }).join('')
     + '<p class="dg-key">' + ['retreat', 'hold', 'advance'].map((k) => '<span class="is-' + k + '">' + esc(t('depth.key_' + k)) + '</span>').join('') + '</p>'
     + table([[[''], ...STANCE_IDS.map((id) => [stanceName(id), on(id)])], [[t('depth.tank_advances')], ...STANCE_IDS.map((id) => [pct(linesOf(id).tankAdvance), on(id)])], [[t('depth.tank_retreats')], ...STANCE_IDS.map((id) => [pct(linesOf(id).tankRetreat), on(id)])],
-      [[t('depth.death_risk')], ...STANCE_IDS.map((id) => (RISKS[id].breakOff === false ? [t('depth.possible'), 'is-foe ' + on(id)] : [t('depth.none'), on(id)]))]], 'is-risks')
+      [[t('depth.death_risk')], ...STANCE_IDS.map((id) => (RISKS[id].breakOff === false ? [t('depth.possible'), 'is-foe ' + on(id)] : [t('depth.risk_none'), on(id)]))]], 'is-risks')
     + '<dl class="dg-about">' + STANCE_IDS.map((id) => '<dt class="' + on(id) + '">' + esc(stanceName(id)) + '</dt><dd>' + esc(t('depth.about_' + id)) + '</dd>').join('') + '</dl>'
     + (risk === 'bold' ? '<div class="dg-warn"><b>' + esc(t('depth.bold_head')) + '</b><p>' + esc(t('depth.bold_1')) + '</p></div>' : '');
   R.querySelectorAll('.dg-lines').forEach((el, i) => {

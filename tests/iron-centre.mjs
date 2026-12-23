@@ -14,7 +14,8 @@
 //   IC-4  a drag by the title never grows a window, and none lies under the menu (town review 2026-12-23: Character 524 to 720 px)
 //   IC-3  a press inside a window (a tab) never moves it
 //   IC-8  (pure) a window the player placed is stepped aside for (town review 2026-12-23 T31: Storage opened over the Inventory dragged left), on the side
-//         with the room, and nothing moves while either is dragged; Chat, small and see-through, moves nothing
+//         with the room, and nothing moves while either is dragged; Chat, small and see-through, moves nothing. One left in the middle with room on neither
+//         side steps aside itself while both are open (T85: Storage hid the Inventory's last column and its X)
 //   IC-9  a board dragged keeps its whole height over the bar and the dock, both waiting under it, and opens again as tall (T32)
 //   IC-5  (pure) the Hunt Report takes its turn with the docked windows (review 2026-12-23 H40): the Inventory opened from it stands alone and closing it
 //         brings the report back; both stay on a screen with room for both; a popup opened from the report stands over it, rises and closes with it
@@ -59,6 +60,10 @@ async function asideRules(base = ROOT) {
   if (got.join() !== '480,160,640,326') bad.push('IC-8 Storage opens beside a placed window at ' + got.join());
   const held = new Map(), start = beside(0, held);
   if (beside(400, held) !== start) bad.push('IC-8 Storage moves while the Inventory is dragged');
+  /* ...and one in the middle, with room on neither side, steps aside while both are open, is dragged from there, and is back in its place after */
+  const pair = (x, was, open = true, width = 472) => { const l = place([...(open ? [{ id: 'box', docked: true, right: 12, width: 696 }] : []), { id: 'bag', docked: false, x, y: 0, width }], 1348, (q) => q === 'bag', was), bag = l[l.length - 1]; return open ? bag.x + ' ' + (1348 - l[0].right - 696) : String(bag.x); };
+  const mid = new Map(), steps = [pair(245, mid), pair(245, mid), pair(90, mid), pair(245, mid, false), pair(245, new Map(), true, 660)];
+  if (steps.join() !== '160 640,160 640,90 640,245,245 640') bad.push('IC-8 the Inventory left in the middle stands, beside Storage, at ' + steps.join());
   return bad;
 }
 
@@ -163,6 +168,10 @@ async function popups({ fails, page, shot, shots, size, viewport, still }) {
     if (a.w.t < a.bar.b || a.w.b > a.action.t || a.under || !a.leave || !b.free || Math.abs(b.off) > 1) fails.push('IC-10 ' + id + ' stands over the hunt\'s bar, the corner or the action bar' + size + ': ' + JSON.stringify([a, b]));
     if (!(b.foot < 0)) fails.push('IC-10 a strip of the World shows in the foot of ' + id + size);
     if (b.dock !== 'visible' || b.bar !== 'visible' || (id === 'hunt-summary') !== /brightness/.test(b.dim)) fails.push('IC-10 under ' + id + ' the dock and the action bar are ' + JSON.stringify(b) + size);
+    if (id === 'configure-action') {
+      const ca = await page.evaluate(() => { const w = document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving)'); return [w.querySelector('.hs-win-title').textContent, [...w.querySelectorAll('.ca-list > *')].filter((e) => e.getClientRects().length).length > 0, /choose what/i.test(w.innerText)]; });
+      if (ca[0] !== 'Configure Action' || !ca[1] || ca[2]) fails.push('IC-10 an empty slot is not its list under the window\'s name' + size + ': ' + JSON.stringify(ca));
+    }
     if (id === 'hunt-summary') {   // longer than the screen (its details open): it scrolls inside, from the hunt's bar to the World's foot
       const long = await page.addStyleTag({ content: '[data-hs-win="hunt-summary"] .hsum { min-height: 1400px; }' }), c = await still(id);
       if (c.w.t < c.bar.b || c.w.b > viewport.height - 8 || !c.leave) fails.push('IC-10 a long Hunt Report passes the hunt\'s bar or the screen\'s foot' + size + ': ' + JSON.stringify(c));
@@ -299,6 +308,9 @@ const MUTANTS = [
   ['IC-2 a window goes under the top bar', 'src/shell/iron-sizes.js', 'export const topEdge = (iron) => (iron ? EDGE : 0);', 'export const topEdge = (iron) => (iron ? -60 : 0);'],
   ['IC-4 a dragged window grows', 'src/shell/window-fit.js', 'was === undefined ? over : was === null ? Infinity : was);', 'Infinity);'],
   ['IC-8 a placed window is opened over', 'src/shell/iron-sizes.js', 'if (!met.length) return 0;', 'return 0;'],
+  ['IC-8 a window left in the middle stays under the one opened', 'src/shell/iron-sizes.js', 'if (to !== undefined) {', 'if (false) {'],
+  ['IC-8 the stepped window never goes back', 'src/shell/iron-sizes.js', 'if (!same) was.step = null;', ''],
+  ['IC-8 a drag cannot take the stepped window along', 'src/shell/iron-sizes.js', '&& f.x === was.step.from)', ')'],
   ['IC-8 a drag pushes the other window about', 'src/shell/iron-sizes.js', 'if (floats.length && same &&', 'if (false &&'],
   ['IC-9 a dragged board shrinks above the dock', 'src/shell/window-fit.js', 'if (over) room = whole;', ''],
   ['IC-9 a moved board reopens short', 'src/shell/window-fit.js', '(was ? was.over : overBar(', '(was ? was.over : false && overBar('],
@@ -313,6 +325,7 @@ const MUTANTS = [
   ['IC-6 a dragged window gives the bar its name back', 'src/styles/iron-hud.css', "[data-hs-win=\"chat\"]), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) {", "[data-hs-win=\"chat\"], .is-floating), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) {"],
   ['IC-10 a popup lies over the hunt\'s bar', 'src/shell/window-fit.js', 'liftModal(w, layer, bars, gap, hunt ? hunt.tops : [])', 'liftModal(w, layer, bars, gap)'],
   ['IC-10 Configure Action lies over the action bar', 'src/shell/window-fit.js', 'const room = (r && h >', 'const room = (h >'],
+  ['IC-10 an empty slot tells the player to choose', 'src/styles/iron.css', '.ca.is-unpicked .ca-sentence { display: none; }', '.ca.is-unpicked .ca-sentence { gap: 0; }'],
   ['IC-10 a long report leaves the screen', 'src/shell/window-fit.js', "if (h > room) { w.style.maxHeight = room + 'px'; h = room; }", 'h = Math.min(h, room);'],
   ['IC-10 the dock lies over a popup dragged across it', 'src/shell/window-fit.js', "(w.hasAttribute('data-hs-over') || w.classList.contains('is-modal'))", "w.hasAttribute('data-hs-over')"],
   ['IC-10 the dock goes as the report opens', 'src/styles/report.css', 'filter: brightness(.46)', 'visibility: hidden'],

@@ -1,0 +1,351 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/loadouts-iron.mjs — LOADOUTS, THE NEW INTERFACE'S HUNT PREPARATION (src/shell/windows/hunt-prep/loadouts.js; the owner's leftover screens,
+// 2026-12-23): saved loadouts on their boards, played as a player plays them with ?ui=iron on.
+//
+//   node tests/loadouts-iron.mjs                  green or red
+//   node tests/loadouts-iron.mjs --mutate         every planted defect must turn its rule RED
+//   ... --shots DIR                               the window at each size, for the visual gate
+//   ... --only LD-1,LD-3                          those rules alone, while one of them is being fixed (never the record run)
+//
+//   LD-1  at 1366×768, 1911×936 and 1920×1080, in town and in a hunt, and in Portuguese and Polish at 1366×768: whole on the screen, nothing cut or scrolled, and one
+//         size whatever it shows (another loadout, the form, each question, Hunt Supplies)
+//   LD-2  a pick reads and changes nothing; New, Rename, Equip, Overwrite and Delete each send their one intent, the last two only after their question
+//   LD-3  an edit of the rules or the bar sends nothing; Save sends the whole loadout once, and Save and Equip then puts it on
+//   LD-4  changes not saved are asked about before another loadout, a new one or the window's end: Cancel keeps them, Discard drops them, Save saves and goes on
+//   LD-5  in a hunt a loadout of another weapon type can't be swapped to and says what it requires, one of the same swaps the Action Bar; New, Overwrite and Delete
+//         wait for town; Hunt Supplies carries in with one intent
+//   LD-6  a hero stands for each loadout, painted; the one in use says so; a gold corner marks each piece Equip would change, and the head counts them
+//   LD-7  a tile dragged inside its group moves; dropped on another group it stays
+//   LD-8  the switch off: today's Hunt Preparation, the new page, its sheet and its words never asked for
+//   LD-9  one name everywhere: the window, the Action Bar's press, Settings and the coach say Loadouts, and Hunts opens it from its own Loadout list
+//   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
+// ci-run: node tests/loadouts-iron.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
+// mutant-anchors: src/shell/windows/hunt-prep/loadouts.js src/shell/windows/hunt-prep/loadout-bar.js src/shell/windows/hunt-prep/grid.js src/shell/windows/hunt-prep/setups.js
+// mutant-anchors: src/shell/windows/hunt-prep.js src/shell/windows/hunt-prep/builder.js src/styles/iron-loadouts.css src/shell/widgets/action-bar.js src/shell/windows/hunt-iron-page.js
+// mutant-anchors: src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js
+// ════════════════════════════════════════════════════════════════════════
+import { wait, pageRun, plain, mutate, openWin, sent } from './_alpha-windows.mjs';
+import * as L from './_loadout-scenes.mjs';
+
+const DIR = 'src/shell/windows/hunt-prep/';
+const W = '[data-hs-win="hunt-prep"] ';
+const SIZES = [[1366, 768], [1911, 936], [1920, 1080]];
+const WRITES = ['hr_hunt_preset_save', 'hr_hunt_preset_apply', 'hr_hunt_preset_rename', 'hr_hunt_preset_delete', 'hr_action_set_options', 'hr_hunt_restock'];
+const wrote = (s) => s.calls.filter((c) => WRITES.includes(c.name)).map((c) => c.name.replace(/^hr_(hunt_preset_|action_|hunt_)/, '') + ':' + (c.body.p_preset ?? c.body.p_item) + (c.body.p_name ? ':' + c.body.p_name : ''));
+const act = (page, a, more = '') => page.click(W + '[data-hs-act="' + a + '"]' + more);
+const stand = (page, n) => page.click(W + '.ld-stand:nth-child(' + n + ')');
+const says = (page) => page.evaluate((w) => { const e = document.querySelector(w + '.ld-say'); return e ? e.textContent : null; }, W);
+const name = (page) => page.evaluate((w) => { const e = document.querySelector(w + '.ld-name'); return e ? e.textContent : null; }, W);
+const settled = (page, s, n) => wait(page, ([w, k]) => !!document.querySelector(w + '.ld-foot') && !document.querySelector(w + '.ld-say.is-wait') && k >= 0, [W, n]).then(() => page.waitForTimeout(250)).then(() => wrote(s));
+
+/* what of the window is outside the screen or cut; read in the page */
+const LOOK = (sel) => {
+  const win = document.querySelector(sel.trim()), root = win && win.querySelector('.ld'), body = win && win.querySelector('.hs-win-body');
+  if (!root) return null;
+  const f = win.getBoundingClientRect(), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const b = body.getBoundingClientRect(), parts = [...root.querySelectorAll('button, input, select, .ld-cell, .ik-sock, h3, h4, p')].filter(vis);
+  const inside = (e) => { const r = e.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1 && r.top >= b.top - 1 && r.bottom <= b.bottom + 1; };
+  /* a heading and the links beside it share one line; a picked target is read whole */
+  const heads = [...root.querySelectorAll('h4, .ld-edits > button')].filter(vis).map((e) => { const g = document.createRange(); g.selectNodeContents(e); return [e.innerText, g.getBoundingClientRect()]; });
+  const over = heads.flatMap(([n, a], i) => heads.slice(i + 1).filter(([, c]) => a.left < c.right + 3 && c.left < a.right + 3 && a.top < c.bottom - 2 && c.top < a.bottom - 2).map(([m]) => n + ' over ' + m));
+  const pick = root.querySelector('.ld-target select'), pen = document.createElement('canvas').getContext('2d');
+  if (pick && vis(pick) && pick.selectedIndex >= 0) { pen.font = getComputedStyle(pick).font; const need = pen.measureText(pick.options[pick.selectedIndex].text).width; if (need + 24 > pick.getBoundingClientRect().width) over.push('the target "' + pick.options[pick.selectedIndex].text + '" needs ' + Math.round(need + 24)); }
+  return { over, size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1,
+    out: parts.filter((e) => !inside(e)).map((e) => (e.innerText || e.className || e.name || '').slice(0, 24)), scrolls: Math.max(body.scrollHeight - body.clientHeight, root.scrollHeight - root.clientHeight, body.scrollWidth - body.clientWidth),
+    cut: [...root.querySelectorAll('button, h3, h4, .ik-row b, .ld-say, .ld-note, .ld-role, .ld-stand.is-new > span')].filter((e) => vis(e) && !e.matches('.ld-stand') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.innerText.slice(0, 40)) };
+};
+const DRAWN = (w) => [...document.querySelectorAll(w + 'canvas.ld-hero')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; return n > 200; });
+
+async function window1(open, env, size = SIZES[0], o = {}) {
+  const lang = o.lang, r = await open({ viewport: { width: size[0], height: size[1] }, shippedFonts: true, mutateEnv: env, before: async (page) => {
+    if (o.iron !== false) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+    if (lang) await page.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
+  } });
+  L.serve(r.s);
+  r.ok = await openWin(r.page, 'p', 'hunt-prep') && (o.iron === false || await wait(r.page, (w) => !!document.querySelector(w + '.ld-stand'), W));
+  await r.page.waitForTimeout(300);
+  return r;
+}
+/* a page's own errors are the guard's to say */
+async function close(r, fails, rule) {
+  if (r.errors.length) fails.push(rule + ' the page threw: ' + r.errors.slice(0, 2).join(' | ').slice(0, 300));
+  await r.ctx.close();
+}
+
+async function looks(open, shot, fails) {
+  for (const [size, lang] of SIZES.map((s) => [s, null]).concat([[SIZES[0], 'pt-BR'], [SIZES[0], 'pl-PL']])) {
+    for (const hunt of [false, true]) {
+      const at = size.join('x') + (hunt ? ' in a hunt' : ' in town') + (lang ? ' ' + lang : ''), r = await window1(open, hunt ? L.kitsInHunt({ twin: true }) : L.kits({ healer: true }), size, { lang });
+      if (!r.ok) { fails.push('LD-1 ' + at + ': Loadouts did not open'); await r.ctx.close(); continue; }
+      let first = null;
+      const look = async (what) => {
+        await r.page.waitForTimeout(120);
+        const v = await r.page.evaluate(LOOK, W);
+        await shot(r.page, 'loadouts-' + (at + '-' + what).replace(/[^\w]+/g, '-'));
+        first = first || v.size;
+        if (v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.size !== first) fails.push('LD-1 ' + at + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
+      };
+      await look('the one in use');
+      await stand(r.page, 2);
+      await r.page.waitForTimeout(500);
+      await look('another');
+      if (hunt) { await act(r.page, 'ld-supplies'); await look('Hunt Supplies'); } else {
+        await act(r.page, 'delete'); await look('Delete asked'); await act(r.page, 'keep');
+        await act(r.page, 'use-equipped'); await look('Overwrite asked'); await act(r.page, 'keep-equipped');
+        await act(r.page, 'ld-rename'); await look('a name being written'); await act(r.page, 'ld-unname');
+        await act(r.page, 'd-stance', '[data-val="balanced"]'); await stand(r.page, 1); await look('changes asked about'); await act(r.page, 'ld-discard');
+        await stand(r.page, 4); await r.page.waitForTimeout(500); await look('a healer\'s');
+        await act(r.page, 'new'); await look('the form');
+      }
+      await close(r, fails, 'LD-1');
+    }
+  }
+}
+
+async function presses(open, fails) {
+  const r = await window1(open, L.kits());
+  if (!r.ok) { fails.push('LD-2 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page, s } = r, is = async (what, want) => { const got = await settled(page, s, 0); if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('LD-2 ' + what + ' sent ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); s.calls.length = 0; };
+  s.calls.length = 0;
+  await stand(page, 2); await is('a pick', []);
+  if (await name(page) !== 'Boss Nights') fails.push('LD-2 the picked loadout is not the one shown: ' + await name(page));
+  await act(page, 'apply'); await is('Equip Loadout', ['apply:1']);
+  if (!/Boss Nights/.test(await says(page) || '')) fails.push('LD-2 Equip does not name what was put on: ' + await says(page));
+  await stand(page, 3);
+  await act(page, 'use-equipped'); await is('Overwrite, before its answer', []);
+  await act(page, 'keep-equipped'); await is('Overwrite canceled', []);
+  await act(page, 'use-equipped'); await page.click(W + '.ld-foot [data-hs-act="use-equipped"]'); await is('Overwrite confirmed', ['save:2:Long Shots']);
+  await act(page, 'ld-rename'); await page.fill(W + '.ld-rename', 'Barrage'); await act(page, 'ld-named'); await is('Rename', ['rename:2:Barrage']);
+  await act(page, 'ld-rename'); await page.fill(W + '.ld-rename', 'Nothing'); await page.keyboard.press('Escape'); await is('a rename let go', []);
+  await act(page, 'delete'); await is('Delete, before its answer', []);
+  await act(page, 'keep'); await is('Delete canceled', []);
+  await act(page, 'delete'); await page.click(W + '.ld-foot [data-hs-act="delete"]'); await is('Delete confirmed', ['delete:2']);
+  await act(page, 'new'); await page.fill(W + '.hw-preset-name', 'Night Watch'); await is('the form', []);
+  await act(page, 'save-new'); await is('Save Loadout', ['save:2:Night Watch']);
+  await act(page, 'new'); await act(page, 'save-new'); await is('a loadout with no name', ['save:3:Loadout 4']);
+  if (await page.locator(W + '.ld-stand[data-preset]').count() !== 4) fails.push('LD-2 the new loadout does not stand with the others');
+  if (await page.locator(W + '[data-hs-act="delete"]').count() && await page.evaluate((w) => { const on = document.querySelector(w + '.ld-stand.is-on em'); return !!on; }, W)) fails.push('LD-2 the loadout in use can be deleted');
+  await close(r, fails, 'LD-2');
+}
+
+async function edits(open, fails) {
+  const r = await window1(open, L.kits());
+  if (!r.ok) { fails.push('LD-3 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page, s } = r;
+  await stand(page, 2); await page.waitForTimeout(500);
+  s.calls.length = 0;
+  await act(page, 'd-stance', '[data-val="balanced"]'); await act(page, 'd-chase'); await act(page, 'd-step', '[data-val="1"]').catch(() => page.click(W + '.ld-step[data-val="1"]'));
+  await page.fill(W + '.ld-gold input', '450'); await page.keyboard.press('Tab'); await act(page, 'sort');
+  if (wrote(s).length) fails.push('LD-3 an edit sent ' + JSON.stringify(wrote(s)));
+  await act(page, 'save');
+  await settled(page, s, 0);
+  const one = sent(s, 'hr_action_set_options'), o = one[0] && one[0].body.p_opts;
+  if (wrote(s).join() !== 'set_options:1' || !o || o.stance !== 'balanced' || o.gold_floor !== 450 || o.distance !== 2 || !Array.isArray(o.slots) || o.slots.length !== 20) fails.push('LD-3 Save sent ' + JSON.stringify([wrote(s), o && { ...o, slots: o.slots && o.slots.length }]));
+  s.calls.length = 0;
+  await act(page, 'd-stance', '[data-val="defensive"]'); await act(page, 'save-use'); await settled(page, s, 0);
+  if (wrote(s).join() !== 'set_options:1,apply:1') fails.push('LD-3 Save and Equip sent ' + JSON.stringify(wrote(s)));
+  await close(r, fails, 'LD-3');
+}
+
+async function unsaved(open, fails) {
+  const r = await window1(open, L.kits());
+  if (!r.ok) { fails.push('LD-4 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page, s } = r, asks = async () => (await page.locator(W + '[data-hs-act="ld-stay"]').count()) === 1, dirty = async () => { await act(page, 'd-stance', '[data-val="balanced"]'); await page.waitForTimeout(60); };
+  const lit = (v) => page.evaluate(([w, x]) => { const b = document.querySelector(w + '[data-hs-act="d-stance"][data-val="' + x + '"]'); return !!b && b.getAttribute('aria-pressed') === 'true'; }, [W, v]);
+  const isOpen = () => page.evaluate((w) => !!document.querySelector(w.trim() + ':not(.is-leaving)'), W);
+  /* the one in use, changed, then a new loadout: Discard drops the change, so it is not there when the form is let go */
+  await dirty(); await act(page, 'new'); await act(page, 'ld-discard'); await act(page, 'ld-noform'); await page.waitForTimeout(150);
+  if (/Unsaved/.test(await says(page) || '') || await lit('balanced')) fails.push('LD-4 Discard kept the change of the loadout in use');
+  await stand(page, 2); await page.waitForTimeout(500);
+  s.calls.length = 0;
+  await dirty(); await stand(page, 3);
+  if (!await asks() || await name(page) !== 'Boss Nights') fails.push('LD-4 another loadout took the page with changes not saved');
+  await act(page, 'ld-stay');
+  if (!await lit('balanced') || await asks()) fails.push('LD-4 Cancel lost the change');
+  await act(page, 'new');
+  if (!await asks()) fails.push('LD-4 New Loadout took the page with changes not saved');
+  await act(page, 'ld-stay');
+  await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+  if (!await isOpen() || !await asks()) fails.push('LD-4 the window shut on changes not saved');
+  else {
+    await act(page, 'ld-discard'); await page.waitForTimeout(400);
+    if (await isOpen()) fails.push('LD-4 Discard does not go on to shut the window');
+    if (wrote(s).length) fails.push('LD-4 Discard sent ' + JSON.stringify(wrote(s)));
+    await openWin(page, 'p', 'hunt-prep'); await page.waitForTimeout(300);
+    const kept = /Unsaved/.test(await says(page) || '');
+    await stand(page, 2); await page.waitForTimeout(400);
+    if (kept || await lit('balanced')) fails.push('LD-4 Discard kept the change');
+    await dirty(); await stand(page, 3); await act(page, 'ld-save-go'); await settled(page, s, 0);
+    if (wrote(s).join() !== 'set_options:1' || await name(page) !== 'Long Shots') fails.push('LD-4 Save did not save and go on: ' + JSON.stringify([wrote(s), await name(page)]));
+    await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    if (await isOpen()) fails.push('LD-4 the window with nothing changed does not shut');
+  }
+  await close(r, fails, 'LD-4');
+}
+
+async function inTheHunt(open, fails) {
+  const r = await window1(open, L.kitsInHunt({ twin: true }));
+  if (!r.ok) { fails.push('LD-5 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page, s } = r, off = (q) => page.evaluate(([w, x]) => { const b = document.querySelector(w + x); return b ? b.disabled : null; }, [W, q]);
+  await stand(page, 2); await page.waitForTimeout(500);
+  s.calls.length = 0;
+  if (await off('.ld-foot [data-hs-act="apply"]') !== true || !/Shield|Tank/i.test(await says(page) || '')) fails.push('LD-5 a loadout of another weapon type can be swapped to, or does not say what it requires: ' + await says(page));
+  for (const q of ['.ld-stand.is-new', '.ld-head [data-hs-act="use-equipped"]', '.ld-head [data-hs-act="delete"]']) if (await page.locator(W + q).count() && await off(q) !== true && !/delete/.test(q)) fails.push('LD-5 ' + q + ' is lit in a hunt');
+  if (await page.locator(W + '.ld-gear .is-new, ' + W + '.ld-gear .is-change').count()) fails.push('LD-5 gear is marked to change in a hunt, where only the bar changes');
+  await stand(page, 4); await page.waitForTimeout(500);
+  await act(page, 'apply'); await settled(page, s, 0);
+  if (wrote(s).join() !== 'apply:3') fails.push('LD-5 Swap Action Bar sent ' + JSON.stringify(wrote(s)));
+  if (!/Bar/.test(await page.evaluate((w) => { const e = document.querySelector(w + '.ld-stand.is-on em'); return e ? e.textContent : ''; }, W))) fails.push('LD-5 a loadout whose bar alone is in use does not say so');
+  s.calls.length = 0;
+  await act(page, 'ld-supplies');
+  const rows = await page.locator(W + '.ld-sup-row').count();
+  if (rows < 3) fails.push('LD-5 Hunt Supplies lists ' + rows + ' of the bag');
+  else {
+    await act(page, 'carry', '[data-item="cooked_trout"]'); await page.waitForTimeout(250);
+    if (wrote(s).length) fails.push('LD-5 Carry sent before its amount: ' + JSON.stringify(wrote(s)));
+    await page.click('[data-hs-act="amt-go"]'); await settled(page, s, 0);
+    if (wrote(s).join() !== 'restock:cooked_trout') fails.push('LD-5 Carry sent ' + JSON.stringify(wrote(s)));
+  }
+  await act(page, 'ld-back');
+  if (!await name(page)) fails.push('LD-5 Back does not return to the loadout');
+  await close(r, fails, 'LD-5');
+}
+
+async function stands(open, fails) {
+  const r = await window1(open, L.kits());
+  if (!r.ok) { fails.push('LD-6 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page } = r;
+  await wait(page, (w) => document.querySelectorAll(w + 'canvas.ld-hero').length === 3, W);
+  await page.waitForTimeout(900);
+  const drawn = await page.evaluate(DRAWN, W);
+  if (drawn.length !== 3 || drawn.includes(false)) fails.push('LD-6 the heroes on the boards are not painted: ' + JSON.stringify(drawn));
+  const tall = await page.evaluate((w) => [...document.querySelectorAll(w + 'canvas.ld-hero')].map((c) => Math.round(c.getBoundingClientRect().height)), W);
+  if (tall.some((h) => h !== tall[0] || h > 130)) fails.push('LD-6 a hero is taller than the boards: ' + tall.join());
+  const use = await page.evaluate((w) => [...document.querySelectorAll(w + '.ld-stand')].map((b) => (b.querySelector('em') ? 'x' : '-')).join(''), W);
+  if (use !== 'x----') fails.push('LD-6 In Use stands on ' + use);
+  if (await page.locator(W + '.ld-gear .is-new').count()) fails.push('LD-6 the loadout in use marks gear to change');
+  await stand(page, 2); await page.waitForTimeout(500);
+  const v = await page.evaluate((w) => ({ marks: document.querySelectorAll(w + '.ld-gear .is-new').length, note: (document.querySelector(w + '.ld-note') || {}).textContent }), W);
+  if (v.marks !== 2 || !/2/.test(v.note || '')) fails.push('LD-6 two pieces change, the page says ' + JSON.stringify(v));
+  await close(r, fails, 'LD-6');
+}
+
+async function drags(open, fails) {
+  const r = await window1(open, L.kits());
+  if (!r.ok) { fails.push('LD-7 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page, s } = r;
+  const bar = () => page.evaluate((w) => [...document.querySelectorAll(w + '.ld-grp')].map((g) => [...g.querySelectorAll('.ld-cell[data-tip^="slot."]')].map((c) => c.getAttribute('aria-label').split(',')[0]).join('>')), W);
+  const mid = (g, n) => page.evaluate(([w, i, k]) => { const e = document.querySelectorAll(w + '.ld-grp')[i].querySelectorAll('.ld-cell')[k], b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, [W, g, n]);
+  const drag = async (a, b) => { await page.mouse.move(...a); await page.mouse.down(); await page.mouse.move(a[0] + 8, a[1] + 3); await page.mouse.move(...b, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(400); };
+  s.calls.length = 0;
+  const was = await bar();
+  await drag(await mid(0, 0), await mid(1, 1));
+  if (JSON.stringify(await bar()) !== JSON.stringify(was)) fails.push('LD-7 a supply dropped among the abilities moved: ' + JSON.stringify([was, await bar()]));
+  await drag(await mid(0, 0), await mid(0, 1));
+  const now = await bar(), a = was[0].split('>'), b = now[0].split('>');
+  if (b[0] !== a[1] || b[1] !== a[0] || now[1] !== was[1]) fails.push('LD-7 a tile dragged onto the next one does not trade places: ' + JSON.stringify([was, now]));
+  if (wrote(s).length) fails.push('LD-7 a drag sent ' + JSON.stringify(wrote(s)));
+  await close(r, fails, 'LD-7');
+}
+
+async function switchOff(open, fails) {
+  const r = await window1(open, L.kits(), SIZES[0], { iron: false });
+  const seen = await r.page.evaluate((w) => ({ live: !!document.querySelector(w + '[data-hs-act="basic"], ' + w + '.hpb-foot'), iron: document.querySelectorAll('.ld').length,
+    asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /hunt-prep\/loadout|iron-loadouts|loadout-rack/.test(u)) }), W);
+  if (!r.ok || !seen.live || seen.iron || seen.asked.length) fails.push('LD-8 with the switch off this is not today\'s Hunt Preparation: ' + JSON.stringify(seen));
+  await close(r, fails, 'LD-8');
+}
+
+async function names(open, fails) {
+  const r = await window1(open, L.kits());
+  if (!r.ok) { fails.push('LD-9 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page } = r, head = await page.evaluate((w) => (document.querySelector(w + '.hs-win-title') || document.querySelector(w + 'h2') || {}).textContent, W);
+  if (!/^Loadouts$/.test((head || '').trim())) fails.push('LD-9 the window is named ' + JSON.stringify(head));
+  const door = await page.evaluate(() => { const b = document.querySelector('.hb-prep'); return b ? b.getAttribute('aria-label') : null; });
+  if (!/^Loadouts/.test(door || '')) fails.push('LD-9 the Action Bar\'s press is named ' + JSON.stringify(door));
+  await openWin(page, 'h', 'hunts');
+  const go = W.replace('hunt-prep', 'hunts') + '[data-hs-act="go-prep"]';
+  await wait(page, (q) => !!document.querySelector(q), go);
+  const prep = page.locator('[data-hs-win="hunts"] [role="tab"]', { hasText: 'Preparation' });
+  if (await prep.count()) await prep.first().click();
+  if (!await page.locator(go).count()) fails.push('LD-9 Hunts has no way to edit the loadouts it lists');
+  else {
+    await page.locator(go).first().click();
+    if (!await wait(page, (w) => !!document.querySelector(w + '.ld-stand'), W)) fails.push('LD-9 Edit Loadouts in Hunts does not open Loadouts');
+  }
+  const card = await page.evaluate(async () => { const at = document.querySelector('script[type="module"][src*="?v="]'), v = at ? new URL(at.src).search : ''; const k = await import(new URL('./src/shell/key-words.js' + v, document.baseURI).href); return k.coachWords({ id: 'save_setup', title: 'Save a Setup', text: 'x' }, false, false, true); });
+  if (!/Loadout/.test(card.title) || !/Loadout/.test(card.text) || /[Ss]etup/.test(card.title + card.text)) fails.push('LD-9 the coach still says setup: ' + JSON.stringify(card));
+  await close(r, fails, 'LD-9');
+}
+
+async function configure(open, shot, fails) {
+  const r = await window1(open, L.kits());
+  if (!r.ok) { fails.push('LD-10 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page, s } = r, there = () => page.evaluate((w) => { const v = (e) => !!e && e.getClientRects().length > 0; const win = document.querySelector(w.trim()); return { page: v(win.querySelector(':scope > .is-page')), ld: v(win.querySelector('.ld')), fits: win.getBoundingClientRect().bottom <= innerHeight }; }, W);
+  const was = await there();
+  await act(page, 'd-stance', '[data-val="balanced"]');
+  s.calls.length = 0;
+  await page.click(W + '.ld-cell[data-tip^="slot."]');
+  await wait(page, (w) => !!document.querySelector(w.trim() + ' > .is-page .ca-foot'), W);
+  await page.waitForTimeout(200);
+  await shot(page, 'loadouts-configure-action');
+  const now = await there();
+  if (!now.page || now.ld || !now.fits) fails.push('LD-10 Configure Action does not have the window to itself: ' + JSON.stringify([was, now]));
+  await page.click(W.trim() + ' > .hs-win-head .hs-back'); await page.waitForTimeout(250);
+  const back = await there();
+  if (back.page || !back.ld || !/Unsaved/.test(await says(page) || '')) fails.push('LD-10 Back does not return to the loadout as it was left: ' + JSON.stringify([back, await says(page)]));
+  if (wrote(s).length) fails.push('LD-10 a look at a slot sent ' + JSON.stringify(wrote(s)));
+  await close(r, fails, 'LD-10');
+}
+
+const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
+    if (runs('LD-1')) await looks(open, shot, fails);
+    if (runs('LD-2')) await presses(open, fails);
+    if (runs('LD-3')) await edits(open, fails);
+    if (runs('LD-4')) await unsaved(open, fails);
+    if (runs('LD-5')) await inTheHunt(open, fails);
+    if (runs('LD-6')) await stands(open, fails);
+    if (runs('LD-7')) await drags(open, fails);
+    if (runs('LD-8')) await switchOff(open, fails);
+    if (runs('LD-9')) await names(open, fails);
+    if (runs('LD-10')) await configure(open, shot, fails);
+  });
+}
+const MUTANTS = [
+  ['LD-1 the rules take the room of the foot', 'src/styles/iron-loadouts.css', 'gap: 3px; height: 35px; }', 'gap: 3px; height: 95px; }'],
+  ['LD-1 the edits lie over the healer\'s second heading', DIR + 'loadouts.js', "=== 'group_support_attack'", "=== 'never'"],
+  ['LD-2 Overwrite does not ask', DIR + 'setups.js', "if (!sc.armingEquipped) { sc.armingEquipped = true; repaint(); return true; }", ''],
+  ['LD-2 Delete does not ask', DIR + 'setups.js', 'if (sc.arming !== setup.preset) { sc.arming = setup.preset; repaint(); return true; }', ''],
+  ['LD-2 a rename let go is sent', DIR + 'loadouts.js', "if (k === 'commit') sendName(ctx, sc, repaint, preset, name);", 'sendName(ctx, sc, repaint, preset, name);'],
+  ['LD-3 Save drops the gold reserve', 'src/shell/prep-draft.js', 'if (known(d.goldFloor)) o.gold_floor = d.goldFloor;', ''],
+  ['LD-4 another loadout takes the page unasked', DIR + 'loadouts.js', 'const go = (to) => { if (s.dirty) {', 'const go = (to) => { if (false) {'],
+  ['LD-4 the window shuts unasked', 'src/shell/windows/hunt-prep.js', "askBeforeShut('hunt-prep', mayShutPrep);", ''],
+  ['LD-4 Discard keeps the change', DIR + 'loadouts.js', "  dropDraft(sc);\n  sc.adding = to.to === 'new';", "  sc.adding = to.to === 'new';"],
+  ['LD-5 Swap is lit for another weapon type', DIR + 'loadouts.js', "off: !swap.ok || s.dirty, attrs", 'off: s.dirty, attrs'],
+  ['LD-5 a loadout whose bar alone is in use reads In Use', DIR + 'loadouts.js', "(x.row && x.row.wearing === false ? ' data-tip", "(false ? ' data-tip"],
+  ['LD-6 the figures are never painted', DIR + 'loadouts.js', 'if (markup(stands, standsHtml(s))) paintFigures(stands, doc);', 'markup(stands, standsHtml(s));'],
+  ['LD-6 no piece is marked', DIR + 'loadout-bar.js', "(changed.includes(slot) ? ' is-new' : '')", "''"],
+  ['LD-7 a tile\'s picture takes the pointer', 'src/styles/iron-loadouts.css', 'overflow: hidden; pointer-events: none; }\n:root[data-ui="iron"] .ld-ico >', 'overflow: hidden; }\n:root[data-ui="iron"] .ld-ico >'],
+  ['LD-7 a tile leaves its group', DIR + 'grid.js', "&& li.getAttribute('data-grp') === grp", ''],
+  ['LD-8 Loadouts is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'uiIron(', '!uiIron('],
+  ['LD-10 Configure Action opens beside the loadout', 'src/styles/iron-loadouts.css', '> .hs-win-body:not(.is-page):not([hidden]) {', '> .hs-win-body:not(.is-page) {'],
+  ['LD-9 the Action Bar still says Hunt prep', 'src/shell/widgets/action-bar.js', "prepName(iron ? t('windows.loadouts') : PREP.label));", 'prepName(PREP.label));'],
+  ['LD-9 Hunts has no door', 'src/shell/windows/hunt-iron-page.js', "act: 'go-prep'", "act: 'go-nowhere'"],
+  ['LD-9 the coach says setup', 'src/shell/key-words.js', "if (card.id === 'save_setup') return", "if (card.id === 'never') return"],
+];
+async function main() {
+  const g = { guard: 'tests/loadouts-iron.mjs', green: 'Loadouts stands whole at every size in town and in a hunt, each press sends its one intent, nothing not saved is lost unasked; the switch off is today\'s Hunt Preparation',
+    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  if (process.argv.includes('--mutate')) return mutate(g);
+  return plain(g);
+}
+
+main().then((code) => process.exit(code));

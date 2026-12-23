@@ -88,7 +88,7 @@ export function nothingMadeWords(r) {
 /** Why this hero can't hunt, train or fuel the Great Hearth now: the job the server says it works. '' when it works none. */
 export function jobBlock(cs) {
   const job = openJobOf(cs);
-  return job ? t('work.block_job', { name: job.name }) : '';
+  return job ? t(job.due ? 'work.block_job_done' : 'work.block_job', { name: job.name }) : '';
 }
 
 /** The own heroes at a job that hold a press, this one first: every own seat of its party for a party's start (`party`), else this hero alone. Pure. */
@@ -104,7 +104,8 @@ export function partyJobBlock(cs, peers) {
   const mine = partyMembershipOf(cs), held = jobHolders(cs, peers, true), who = (h) => nameOf(h) || t('away.your_hero');
   if (mine && mine.isLeader && held.length > 1) return t('work.block_members', { list: listWords(held.map(who), held.length) });
   if (!held.length || held[0] === cs) return jobBlock(cs);
-  return t(!mine.isLeader && partyMembershipOf(held[0]).isLeader ? 'work.block_leader' : 'work.block_member', { who: who(held[0]), name: openJobOf(held[0]).name });
+  const leads = !mine.isLeader && partyMembershipOf(held[0]).isLeader, job = openJobOf(held[0]);
+  return t(leads ? 'work.block_leader' : job.due ? 'work.block_member_done' : 'work.block_member', { who: who(held[0]), name: job.name });
 }
 
 /** Is `block`, why a door is off, the party's job holding a MEMBER there ("Leave party to go alone")? Both run doors offer Leave party beside it. */

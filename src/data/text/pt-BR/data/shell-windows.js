@@ -25,7 +25,7 @@ export const SHELL_WINDOWS = {
   'Hearth Chest': 'Baú da Fogueira',
   'Hunt prep': 'Preparação',
   'Offline Progress': 'Progresso Offline',
-  'Configure action': 'Configurar ação',
+  'Configure Action': 'Configurar ação',
   'Defeated': 'Derrotado',
   'Hero Limit Reached': 'Limite de Heróis',
   'Inspect': 'Inspecionar',

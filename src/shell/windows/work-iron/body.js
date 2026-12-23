@@ -37,7 +37,7 @@ import { workBlocksPaneHtml } from '../time-rule-pane.js';
 import { paintFaces, faceHtml, heroesOf, span } from '../shop-iron/parts.js';
 import { typeWords } from '../inventory/item-facts.js';
 import { patchBoard, actBoard, orderXp } from './order.js';
-import { tiersHtml, patchTiers, actTiers, benchOf, TOOL_ITEMS } from './benches.js';
+import { tiersHtml, tiersAskHtml, patchTiers, actTiers, benchOf, TOOL_ITEMS } from './benches.js';
 
 /* THE RACK'S ORDER: the trades that ship, gathering first then making, as the prototype hung them */
 export const RACK = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'smithing', 'woodcrafting', 'artificing', 'runecutting']);
@@ -88,7 +88,7 @@ function build(root) {
     + '<span class="wk-goes">' + esc(t('bench.goes_to_storage')) + '</span>' + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + '</div>'
     + '<div class="wk-blocks" hidden>' + workBlocksPaneHtml() + '</div>'
     + '<section class="hw-hallmark" hidden></section>'
-    + tiersHtml()
+    + tiersHtml() + tiersAskHtml()
     + '<p class="wk-said hh-intent-msg" role="status" aria-live="polite"></p>';
 }
 

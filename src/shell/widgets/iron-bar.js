@@ -82,7 +82,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
   hudSheet(ctx.doc);
   const vital = (k, name) => '<button type="button" class="hi-vital is-' + k + '" data-hs-act="hi-pct" title="' + name + '"><i aria-hidden="true"></i><span data-v="' + k + '"><b></b><small></small></span></button>';
   const railL = popHtml('target', t('widgets.target'), targetButtonsHtml()) + popHtml('stance', t('prep.stance'), stanceButtonsHtml(), 'stance');
-  const railR = popHtml('preset', t('widgets.setup'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('widgets.new_name_for_this_setup')) + '</span>' + prepDoor)
+  const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span>' + prepDoor)
     + popHtml('move', t('hud.movement'), '<button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false">' + t('widgets.chase') + '</button>'
       + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span>', 'distance')
     + popHtml('more', t('widgets.more_fight_settings'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsDoorHtml(), '', 'is-wide');

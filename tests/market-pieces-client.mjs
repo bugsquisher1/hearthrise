@@ -282,7 +282,7 @@ const MUTANTS = [
   ['MPC-3 the sheet forgets the floor', 'src/shell/market-pieces.js', "    : ask < floor ? t('shop.piece_min', { floor: whole(floor) })\n", ''],
   ['MPC-3 the sheet nets the ask', 'src/shell/market-pieces.js', "t('shop.terms_net', { net: whole(netEachOf(rules, ask)) })", "t('shop.terms_net', { net: whole(ask) })"],
   ['MPC-3 a short purse may list', 'src/shell/market-pieces.js', 'purse !== null && purse !== undefined && purse < fee ?', 'false ?'],
-  ['MPC-3 the match chip is the store\'s own price', 'src/shell/market-pieces.js', '{ const a = evenAskOf(rules, piece.sell);', '{ const a = piece.sell;'],
+  ['MPC-3 the match chip is the store\'s own price', 'src/shell/market-pieces.js', '{ const a = fee ? evenListAsk(rules, 1, piece.sell) : evenAskOf(rules, piece.sell);', '{ const a = piece.sell;'],
   ['MPC-3 the cheapest other reads one\'s own', 'src/shell/market-pieces.js', '(rows || []).filter((r) => !r.mine && r.piece.slot', '(rows || []).filter((r) => r.piece.slot'],
   ['MPC-3 the worn are not counted', 'src/shell/windows/market/sell-pieces.js', 'const worn = sec.pieces.filter((p) => p.worn).length,', 'const worn = 0,'],
   ['MPC-4 a short purse leaves Buy on', 'src/shell/windows/market/rares.js', 'off: !!short, why: short };', 'off: false, why: short };'],

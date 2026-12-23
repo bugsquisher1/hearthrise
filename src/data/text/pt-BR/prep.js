@@ -152,8 +152,4 @@ export const PREP = {
   setups_what: 'Equipamento, Barra de Ação e Estilo de Luta',
   use_equipped_none: 'Escolha uma Predefinição Salva',
   roles: 'Outros jeitos de lutar',
-  tab_bar: 'Barra de Ação',
-  tab_tactics: 'Táticas',
-  tab_setups: 'Predefinições',
-  tab_setup: 'Predefinição',
 };

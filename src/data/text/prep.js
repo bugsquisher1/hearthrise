@@ -212,9 +212,4 @@ export const PREP_TEXT = Object.freeze({
   gold_spend_last: 'Gold: {gold} gp. That lasts about {hours}h, at the {spend} gp an hour your last hunt cost.',
   ready_word: 'ready',
   roles: 'Other ways to fight',
-  /* the new interface's tabs (?ui=iron, src/shell/windows/hunt-prep.js) */
-  tab_bar: 'Action Bar',
-  tab_tactics: 'Tactics',
-  tab_setups: 'Setups',
-  tab_setup: 'Setup',
 });

@@ -68,6 +68,7 @@ export const HUNTS = {
   head_rares: 'Rzadkie łupy',
   head_best: 'Rekord',
   head_go_as: 'Zestaw',
+  edit_loadouts: 'Edytuj zestawy',
   plan_here: 'Ustaw jako następne',
   plan_saved: 'Następne polowanie: {ground}. Rozpoczniesz je przyciskiem „Dalej” w Raporcie z polowania.',
   plan_undone: 'Następne polowanie: to samo co ostatnio',

@@ -49,8 +49,6 @@
 :root[data-ui="iron"] .hb-slot.st-lock > .hi-lock { display: grid; }
 :root[data-ui="iron"] .hi-lock > span { grid-column: 1 / -1; text-align: center; font: inherit; }
 :root[data-ui="iron"] .hi-lock > i { width: 22px; height: 24px; justify-self: end; background: url('../../assets/ui/iron/hud/g-lock.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
-:root[data-ui="iron"] .hi-lock.is-words { line-height: .95; row-gap: 0; }   /* a skill of two lines ("Corpo a corpo") over the padlock at its own size (T102) */
-:root[data-ui="iron"] .hi-lock.is-words > i { width: 11px; height: 12px; }
 :root[data-ui="iron"] .hi-lock.is-arm > i { grid-row: 1; grid-column: 1 / -1; justify-self: center; }   /* the weapon it needs, under the padlock */
 :root[data-ui="iron"]:lang(pl) .hi-lock.is-arm > span { letter-spacing: -.5px; }   /* "Różdżka" fits the slot */
 :root[data-ui="iron"] .hi-bar .hb-slot.st-mana > .hb-slot-ico { filter: saturate(.55) brightness(.62); }

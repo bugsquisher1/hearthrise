@@ -103,12 +103,15 @@ async function checks(overrides, shots, opts) {
     if (runs('HN-6')) await Promise.all(SIZES.map(async ([width, height]) => {
       for (const name of NAMES) {
         const at = name + ' at ' + width, W = '[data-hs-win="characters"] ', four = (e) => { env(name, true)(e); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); };
-        const { ctx, page, up } = await start({ viewport: { width, height }, mutateEnv: four });
+        const { ctx, page, up } = await start({ viewport: { width, height }, shippedFonts: true, mutateEnv: four });
         if (!up || !(await openWin(page, 'o', 'characters')) || !(await wait(page, (w) => document.querySelectorAll(w + '.hz-list .hz-role:not(:empty)').length === 4 && getComputedStyle(document.querySelector(w + '.hz')).visibility === 'visible', W, 6000))) { fails.push('HN-6 the Heroes window did not open for four heroes: ' + at); await ctx.close(); continue; }
+        await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(500);
         const r = await page.$$eval(W + '.hz-list .hz-who', (l) => l.map((who) => [...who.children].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent + ' in ' + e.clientWidth + ' px').join()).filter(Boolean));
         const said = await page.$$eval(W + '.hz-list .hz-name', (l) => l.map((e) => e.textContent));
         await shot(page, 'heroes-' + width + '-' + NAMES.indexOf(name));
+        const under = await page.$$eval(W + '.hz-list .hz-line', (l) => l.filter((e) => e.querySelector('.hz-role').getBoundingClientRect().top > e.querySelector('.hz-name').getBoundingClientRect().bottom - 4).length);
+        if (under) fails.push('HN-6 a role stands under its name, not beside it: ' + at + ', ' + under + ' of 4');
         if (r.length || said.some((x) => x !== name)) fails.push('HN-6 a row is cut: ' + at + ' ' + JSON.stringify(r.length ? r : said));
         await ctx.close();
       }

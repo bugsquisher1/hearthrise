@@ -136,8 +136,9 @@ declare
     /* the Great Hearth's fire (1043-hearthrise.sql): an account's fuel a day and the world boss falls that marked it, earned by heroes
        the wipe clears (the fire's one row stays and is reset below; a lit window's size stays) */
     'hr_hearth_fire_day', 'hr_hearth_fire_boss',
-    /* the world boss (1562-world-boss.sql): his windows' pools, an account's points in them, its marks and their damage buff, all earned by heroes the wipe clears */
-    'hr_world_boss_windows', 'hr_world_boss_accounts', 'hr_world_boss_shares',
+    /* the world boss (1562-world-boss.sql): his windows' pools, an account's points in them, its marks and their damage buff, all earned by heroes the wipe clears;
+       and the points each hunt in his room earned (1796-world-boss-hunt-points.sql), which go with the hunts */
+    'hr_world_boss_windows', 'hr_world_boss_accounts', 'hr_world_boss_shares', 'hr_world_boss_hunts',
     'party', 'party_hunt', 'party_hunt_roster_log', 'party_hunt_tally', 'party_invite', 'party_member', 'party_notices', 'party_seekers',
     'party_settle_boundary', 'party_tick_lease',
     'player_action_sets', 'player_blessings', 'player_cosmetics', 'player_equipment', 'player_hunt_active', 'player_hunt_presets',

@@ -498,7 +498,7 @@ export const COMBAT = [
   L('spell.weapon-statuses', 'spells', 'content', 'The statuses the weapon types\' own abilities lay: Burning, Pot Fire, Standing Fast', {
     at: [at('src/data/statuses.js', "  burning: Object.freeze({ id: 'burning'"), at('src/data/statuses.js', "  pot_fire: Object.freeze({ id: 'pot_fire'"),
       at('src/data/statuses.js', "  standing_fast: Object.freeze({ id: 'standing_fast'")],
-    def: 'Burning (Kindled Edge): 1..3 a second of blowPm 55, 6 s, one a monster. Pot Fire (Firepot): the burning ground, blowPm 95 a second, 6 s. Standing Fast (Stand Fast): takenPm -150 for 6 s, on its own key',
+    def: 'Burning (Kindled Edge): 1..3 a second of blowPm 55, 6 s, one a monster. Pot Fire (Firepot): the burning ground, blowPm 75 a second, 6 s. Standing Fast (Stand Fast): takenPm -150 for 6 s, on its own key',
     range: 'permille above 0 on the ticks; takenPm -999..0',
     touches: 'the Sword\'s and the crossbow\'s damage over time; the damage the hero in front takes', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
     tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps']], testReads: ['STATUSES'],

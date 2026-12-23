@@ -165,7 +165,7 @@ export const STATUSES = Object.freeze({
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 55, tierPermille: TIERS, damageType: 'ember' }),
   /* POT FIRE (the crossbow's Firepot): the ground it breaks on burns for 6 s; it is most of what the pot does */
   pot_fire: Object.freeze({ id: 'pot_fire', name: 'Burning Ground', key: 'pot_fire', hidden: true, refresh: 'keep',
-    ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 95,
+    ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 75,
     tierPermille: TIERS, damageType: 'ember' }),
   /* STANDING FAST (the shield's Counter, Stand Fast): 15% less damage taken for 6 s, on its own key, so it adds to Guarded's. MEASURED at 25%
      (2026-12-23, fours with Talents, four grounds, 2 seeds of 2 h on Steady): a second Wand in the Staff's place earned 12% more XP than the Staff,

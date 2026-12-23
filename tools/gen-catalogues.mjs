@@ -244,7 +244,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    earlier items catalogue. EDGE: with the engine, whose item rows carry the same four (either first: no hero owns one). */
 /* 1690-tool-fittings-items-catalogue (09-crafting 4.22, 2026-12-23): 1665 is STAGED before it and this forward file carries it whole. Three rows are
    added, the fittings of a trade's tool; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1691 and 1692. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1690-tool-fittings-items-catalogue.generated.sql');
+/* 1941-crossbow-two-hands-items-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1690 is before it and this forward file carries it whole. The
+   crossbows' two_handed turns true and no other row moves. ORDER: after 1940-crossbow-shield-off, which takes a worn shield off beside one. EDGE: with the engine. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1941-crossbow-two-hands-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

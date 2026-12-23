@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "628e23e07b24a72f",
+ "authored": "4dbf6b15d7983839",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -1233,13 +1233,13 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 48,
+     "line": 47,
      "text": "basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 50,
+     "line": 49,
      "text": "basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),",
      "binding": "HUNT_ROLES"
     }
@@ -2569,31 +2569,31 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 44,
+     "line": 43,
      "text": "tank: Object.freeze({ label: 'Tank', melee: true, range: 1, tank: true, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 45,
+     "line": 44,
      "text": "melee_dps: Object.freeze({ label: 'Melee DPS', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 46,
+     "line": 45,
      "text": "ranger: Object.freeze({ label: 'Ranged DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 47,
+     "line": 46,
      "text": "mage: Object.freeze({ label: 'Magic DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0,",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 49,
+     "line": 48,
      "text": "healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,",
      "binding": "HUNT_ROLES"
     }
@@ -2709,7 +2709,7 @@
      "table": "src/data/abilities.js ABILITIES",
      "rows": 38,
      "carrying": 24,
-     "distinct": 20,
+     "distinct": 19,
      "low": 300,
      "high": 2100
     }
@@ -4047,7 +4047,7 @@
      "binding": "STATUSES"
     }
    ],
-   "definition": "Burning (Kindled Edge): 1..3 a second of blowPm 55, 6 s, one a monster. Pot Fire (Firepot): the burning ground, blowPm 95 a second, 6 s. Standing Fast (Stand Fast): takenPm -150 for 6 s, on its own key",
+   "definition": "Burning (Kindled Edge): 1..3 a second of blowPm 55, 6 s, one a monster. Pot Fire (Firepot): the burning ground, blowPm 75 a second, 6 s. Standing Fast (Stand Fast): takenPm -150 for 6 s, on its own key",
    "range": "permille above 0 on the ticks; takenPm -999..0",
    "touches": "the Sword's and the crossbow's damage over time; the damage the hero in front takes",
    "outcomes": [
@@ -16021,13 +16021,13 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 151,
+     "line": 150,
      "text": "export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
      "binding": "CHALLENGE"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 49,
+     "line": 48,
      "text": "healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,",
      "binding": "HUNT_ROLES"
     }
@@ -16110,7 +16110,7 @@
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 170,
+     "line": 169,
      "text": "export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });",
      "binding": "KITE"
     }

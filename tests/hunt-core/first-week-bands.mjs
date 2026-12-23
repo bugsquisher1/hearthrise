@@ -7,7 +7,7 @@
 // THE FRESH HERO: the style's practice set (start-kit.js STARTER_SETS: every new hero owns all six) and its set's body piece (START_BODY,
 // the designer's NK-1 2026-11-30: the floor kit is a real hero, not a naked one); risk-ladder's unready hero wears the weapons alone,
 // every combat skill at its Level, the reference bar and store supplies bought per use (the store bill is the whole
-// supply cost). Seven ways to fight: sword + shield, dual axes, hammer, bow, crossbow + shield, wand + spellbook, staff.
+// supply cost). Seven ways to fight: sword + shield, dual axes, hammer, bow, crossbow, wand + spellbook, staff.
 //
 //   four-<ground>  ONE KIND OF HUNT (Tyler 2026-12-12: every account hunts as its four, never measured on a lone hero): for each ground the
 //                  Hunts window sends a company to in the first day (recommendedHunt, Levels 1-15, and every open ground whose floor is 15 or under: the Meadowbrook
@@ -55,7 +55,7 @@ const PACE = JSON.parse(readFileSync(join(ROOT, 'tools/balance-sim/level-pace.js
 
 const WAYS = Object.freeze(['tank', 'axes', 'hammer', 'bow', 'crossbow', 'mage', 'healer']);
 const PARTIES = Object.freeze({ duo: ['tank', 'healer'], four: ['tank', 'healer', 'bow', 'mage'] });
-/* the first day's fours: every way to fight seated once at least, a tank or a crossbow and shield to lead, a staff to mend */
+/* the first day's fours: every way to fight seated once at least, a tank or a crossbow to lead, a staff to mend */
 const FOURS = Object.freeze({ starter: PARTIES.four, melee: ['tank', 'healer', 'axes', 'hammer'], crossbow: ['crossbow', 'healer', 'bow', 'mage'] });
 const BAR = Object.freeze({ solo: { minHpP50: 60, dips: 0 }, party: { minHpP50: 50, dips: 1 }, paceShare: 0.5 });
 const HOURS = 1, FOUR_SEEDS = 1;

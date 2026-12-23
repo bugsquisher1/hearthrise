@@ -33,7 +33,7 @@ const WAYS = {
   dual_axes: { skill: 'melee', weapon: (it) => it.weaponType === 'axe', armor: 'plate', ammo: null },
   club: { skill: 'melee', weapon: (it) => it.weaponType === 'hammer' && it.twoHanded, armor: 'plate', ammo: null },
   mage: { skill: 'magic', weapon: (it) => it.weaponType === 'magic' && !it.twoHanded, shield: (id) => /spellbook|codex|primer/.test(id), armor: 'cloth', ammo: 'rune' },
-  ranger: { skill: 'ranged', weapon: (it) => it.weaponType === 'ranged' && it.twoHanded, armor: 'hide', ammo: 'arrows' },
+  ranger: { skill: 'ranged', weapon: (it) => it.weaponType === 'ranged' && it.discipline !== 'crossbow', armor: 'hide', ammo: 'arrows' },
   healer: { skill: 'magic', weapon: (it) => it.weaponType === 'magic' && it.twoHanded, armor: 'cloth', ammo: 'rune' },
 };
 const ARMOR = {

@@ -6,8 +6,7 @@
 // function, not a spec (RO-17): THE SHIELD makes a Melee tank (Tyler 2026-10-23:
 // a one-hand melee weapon and a shield; it pulls, holds and Challenges), a sword
 // alone, two axes or a club a Melee DPS (stands by the tank's target), a bow or
-// crossbow a Ranger (a crossbow and a shield: a Ranger WITH GUARD, never a tank;
-// a bow fills both hands), a wand a Mage (its spellbook rides in the off-hand), a
+// crossbow a Ranger (each fills both hands), a wand a Mage (its spellbook rides in the off-hand), a
 // staff a Healer (Tyler 2026-10-19). The worn set's ROLE KEY (roleKeyOf) names
 // its role and its ability discipline (ROLE_KEYS), all in data.
 //
@@ -64,9 +63,9 @@ export const WEIGHT_FOR_ROLE = Object.freeze({ tank: 'heavy', melee_dps: 'heavy'
    SHIELD_ARM key when a shield is worn beside it. This table is the ONE weapon -> role source: the
    server (hr_hunt_weapon_roles, generated, with the shield arm), hunt-spawn heroSetup and the client
    (import roleForWeapon, never a copy). items.js weaponType stays the COMBAT style (accuracy skill,
-   weakness), so the rows are mapped here, not renamed. Bows and crossbows both ship as `ranged`: the
-   two-handed one is a bow (it never wears a shield) and keeps that key, the one-handed one is a `crossbow`,
-   its own list since 2026-12-23 (roleWeaponOf). The `bow`, `dual_axe` and `club` keys name a weapon no item
+   weakness), so the rows are mapped here, not renamed. Bows and crossbows both ship as `ranged` and
+   both fill two hands (2026-12-23): the one whose `discipline` is 'crossbow' plays the `crossbow` key with its
+   own list (roleWeaponOf), the other is a bow and keeps `ranged`. The `bow`, `dual_axe` and `club` keys name a weapon no item
    plays by that name (WEAPON_WORDS words them). */
 const key = (roles, discipline) => Object.freeze({ roles: Object.freeze(roles), discipline });
 export const ROLE_KEYS = Object.freeze({
@@ -94,7 +93,7 @@ export const ROLE_KEYS = Object.freeze({
 export const WEAPON_ROLES = Object.freeze(Object.fromEntries(Object.entries(ROLE_KEYS).map(([k, r]) => [k, r.roles])));
 
 /* THE SHIELD ARM: weapon key → the key it plays with a shield worn beside it. Only a one-hand MELEE
-   weapon becomes the tank (a sword, or bare hands); a crossbow, a wand (or anything else one-handed)
+   weapon becomes the tank (a sword, or bare hands); a wand (or anything else one-handed)
    keeps its own key and gains only the shield's guard; a two-handed weapon cannot wear one at all
    (hr_apply refuses the pair, `two_handed`). */
 export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });
@@ -103,14 +102,14 @@ export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });
 const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'staff' });
 
 /** The WEAPON_ROLES key an equipped weapon item plays: a magic weapon by its discipline
- *  (wand / staff), a one-handed ranged one 'crossbow', any other by its weaponType; 'neutral' for no weapon. Every magic weapon
+ *  (wand / staff), a ranged one of the crossbow's discipline 'crossbow', any other by its weaponType; 'neutral' for no weapon. Every magic weapon
  *  names its discipline (roadmap p23, m03: the Demoncaller staff and the Banishing Censer heal, the
  *  Whispering Codex and the Voidmaw Scepter strike; tests/hunt-core/roles.mjs holds it); one
  *  that named none would fall to the Mage. */
 export function roleWeaponOf(item) {
   if (!item) return 'neutral';
   if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';
-  if (item.weaponType === 'ranged' && item.twoHanded !== true) return 'crossbow';
+  if (item.weaponType === 'ranged' && item.discipline === 'crossbow') return 'crossbow';
   return item.weaponType || 'neutral';
 }
 

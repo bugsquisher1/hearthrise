@@ -94,7 +94,7 @@ export const GEAR_PROFILES = Object.freeze({
   /* the hidden fist line has no Dawnsteel rung: its shape is its two sample rungs' (src/data/fists.js) */
   fists: Object.freeze({ curve: 'offense', atkB: 700, strB: 860 }),
   bow: Object.freeze({ curve: 'offense', rangeAtkB: 765, rangeStrB: 612 }),
-  crossbow: Object.freeze({ curve: 'offense', rangeAtkB: 1024, rangeStrB: 881 }),
+  crossbow: Object.freeze({ curve: 'offense', rangeAtkB: 731, rangeStrB: 629 }),
   staff: Object.freeze({ curve: 'offense', magicAtkB: 612, magicStrB: 833 }),
   wand: Object.freeze({ curve: 'offense', magicAtkB: 1000, magicStrB: 1071 }),
   /* OFF-HANDS: the Mage's book (Magic and a little armor), the shield (armor) */

@@ -404,8 +404,8 @@ export function memberSide(mi, ctx) {
       wear,
       /* THE XP ROUTE INPUTS (hunt-rewards.js): the weapon family, whether any armour
          is worn (Defense trains only then; a shield counts) and whether the hero holds a
-         shield in its off-hand (its blocks train extra), whatever its role: a crossbow
-         Ranger behind a shield blocks too (Tyler 2026-10-23). */
+         shield in its off-hand (its blocks train extra), whatever its role: a Mage
+         behind a shield blocks too (Tyler 2026-10-23). */
       family: eq.weaponType,
       armoured: wearsArmour(equipment, items),
       shield: holdsShield(equipment, items),

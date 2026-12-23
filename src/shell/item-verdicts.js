@@ -164,7 +164,7 @@ export function verdictFor(item, hero) {
   if (!item.piece && !(hero.pieces[slot] && hero.pieces[slot].base === hero.eq[slot]) && hero.eq[slot] === item.id) { row.verdict = 'same'; row.copy = true; return row; }
   const after = setAfter(item, hero, slot), role = roleOfSet(after.eq);
   row.off = after.off.length ? wornIn(hero, after.off[0]) : null;
-  /* a bow counts for both hands (gear check G13: a crossbow of its Tier in its place read as a fair trade, and an iron sword over a maul as an Upgrade) */
+  /* a two-handed weapon counts for both hands (gear check G13: an iron sword over a maul read as an Upgrade) */
   row.freed = slot === 'weapon' && !!worn && (ITEMS[worn.id] || {}).twoHanded === true && ITEMS[item.id].twoHanded !== true && !after.eq.shield;
   row.changes = changesOf(item, hero, slot);
   /* a rarity's item Levels stand in no attribute: where the two pieces' differ, the whole step in item Level is said and weighed beside them */

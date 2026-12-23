@@ -314,12 +314,13 @@ export const ABILITIES = Object.freeze([
     healHpPm: 220, whenBelowPct: 50 }),
   /* ── the crossbow: one armored target, few shots (owner 2026-12-23: bow and crossbow were the same list). ── SIEGE BOLT, ITS COUNTER: one
      heavy shot every 10 s at a Brute or a Warder first, that ends a wind-up. SKEWER goes through three in a line. FIREPOT breaks on the
-     ground and burns it for 6 s. TAKE COVER lays a shell on the hero. One shot a cast each. MEASURED against the bow's list (seven grounds,
-     1.5 h): XP -0.3%, supplies -14%. */
+     ground and burns it for 6 s. TAKE COVER lays a shell on the hero. One shot a cast each. It fills both hands (owner
+     2026-12-23), so its bolt is the heavier one. MEASURED against the bow (seven grounds, 1.5 h): party XP +1.1% beside a Mage, -0.5% beside a Hammer,
+     best where monsters wear armor (Coppercap Warrens +6.3%). */
   ab({ id: 'siege_bolt', n: 'Siege Bolt', type: 'primary', counter: true, takes: 'precision_shot', disciplines: ['crossbow'], lane: 'offense', cdMs: 10000, mana: 10,
     ammo: 1, target: 'enemy', prefers: ['brute', 'warder'], hitPm: 2100, base: [7, 12], interrupts: true, pushMs: 1000 }),
   ab({ id: 'skewer', n: 'Skewer', type: 'area', takes: 'raking_shot', disciplines: ['crossbow'], lane: 'offense', cdMs: 8000, mana: 10, ammo: 1, unlock: 5,
-    target: 'line', len: 3, hitPm: 1100 }),
+    target: 'line', len: 3, hitPm: 900 }),
   ab({ id: 'firepot', n: 'Firepot', type: 'rune', takes: 'flame_volley', disciplines: ['crossbow'], lane: 'offense', cdMs: 12000, mana: 15,
     rune: 'chalked_fire_rune', ammo: 1, target: 'area', hitPm: 300, base: [3, 5], element: 'ember', patch: 'pot_fire', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
   ab({ id: 'take_cover', n: 'Take Cover', type: 'recovery', takes: 'mend', disciplines: ['crossbow'], lane: 'support', cdMs: 20000, mana: 15, target: 'self',

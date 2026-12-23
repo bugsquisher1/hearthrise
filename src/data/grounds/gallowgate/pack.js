@@ -118,7 +118,7 @@ export default definePack({
     /* CRALE'S DROP (the designer, 2026-12-15): a named wolfram crossbow with Bane: Undead (+40%, core-model.js MAX_BANE_MULT, Brill's
        Crossbow's grammar), the bow's answer in the Bone Wing. Its stats are the crossbow's at wolfram (tools/gen-gear.mjs); never a Trait
        base (a named piece) */
-    crales_drop: { n: 'Crale\'s Drop', icon: '🏹', v: 42200, type: 'weapon', slot: 'weapon', weaponType: 'ranged', tier: 9, rarity: 'mythic',
+    crales_drop: { n: 'Crale\'s Drop', icon: '🏹', v: 42200, type: 'weapon', slot: 'weapon', weaponType: 'ranged', discipline: 'crossbow', twoHanded: true, tier: 9, rarity: 'mythic',
       reqSkill: 'level', reqLv: 150, step: 8, bane: { class: 'undead', mult: 1.4 }, effects: ['bane'] },
   },
   itemText: {

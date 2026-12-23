@@ -971,8 +971,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           return { kills: p.querySelector('[data-sec="totals"] [data-stat="kills"]').textContent, rates: shown(p.querySelector('[data-sec="rates"] .ha-stats')),
             line: shown(p.querySelector('.ha-later')) ? p.querySelector('.ha-later').textContent : null, next: p.querySelector('[data-clock="next"]').textContent, nextShown: shown(p.querySelector('[data-clock="next"]')) };
         });
-        if (!/\d/.test(early.kills) || early.rates || early.line !== 'Per hour: after 10m' || early.next !== '' || early.nextShown) {
-          fails.push('HS-4 a session under 10 minutes (per_hour null) did not show totals plus "Per hour after 10m.": ' + JSON.stringify(early));
+        if (!/\d/.test(early.kills) || early.rates || early.line !== 'Hourly rates available after 10m' || early.next !== '' || early.nextShown) {
+          fails.push('HS-4 a session under 10 minutes (per_hour null) did not show totals plus "Hourly rates available after 10m": ' + JSON.stringify(early));
         }
         s.env.hunt_analyzer = clone(FIXTURE.hunt_analyzer);
         await pushEnvelope(page, s);

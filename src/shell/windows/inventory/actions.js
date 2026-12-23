@@ -329,7 +329,7 @@ export const itemDoors = Object.freeze({ wear, doSell, doNamed, doRule, unlock: 
 function openMenu(ctx, body, st, id, at, repaint) {
   hideTip(ctx.doc);
   const sc = st.sc;
-  if (!st.door) sc.cursor = id;
+  sc.cursor = id;
   sc.menu = { id };
   /* The bag's own menu: its repaint closes only this one, never a menu another surface opened (float-menu.js). */
   sc.menuOwner = {

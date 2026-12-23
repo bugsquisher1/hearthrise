@@ -401,9 +401,9 @@ const ARMS = {
         update public.hr_road_grounds set band_lo = 10 where hunt_id = 'wickstead'`);
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
       await db.exec(work);
-      /* 1645-work-amounts.sql patched the trade's after-hunt body after 1575, and 1681-work-switch-marker.sql the jobs view after 1645 */
-      await db.exec(mig('1645-work-amounts.sql'));
-      await db.exec(mig('1681-work-switch-marker.sql'));
+      /* 1645-work-amounts.sql patched the trade's after-hunt body after 1575, and 1681-work-switch-marker.sql the jobs view after 1645;
+         1686-work-row-each.sql restated its quotes and 1693-tool-fittings.sql patched the job bodies after them all */
+      for (const f of ['1645-work-amounts.sql', '1681-work-switch-marker.sql', '1686-work-row-each.sql', '1693-tool-fittings.sql']) await db.exec(mig(f));
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1219-one-hunt-road-pick.sql'), 'utf8').replace(/\r\n/g, '\n'));
       /* 1239-road-pick-never-down.sql restated hr_road_pick after 1219 (lane/ladder-10-30): laying 1219 again puts 1219's pick back, so
          1239 is laid after it, as a retry of the staged tail does (without it the arm reads 1219's older pick as "a body moved"). */

@@ -29,8 +29,8 @@
 // TRAIT HOMES (traits.js movesTo; the list is its header): one from the Muster Barrows on a weapon and one from Hask's Ford on the
 // legs, two seats (mage and melee), moving here THE DAY THE SALTINGS OPENS (tests/content-coherence.mjs CC-9); the Pyre Field's kill
 // rate moves with it (danger.js OPENING_MOVES). The Muster keeps two seats, the Ford two.
-// STAGED until its art lands (the salt-flat tileset, the boiling shed and the brine pans, four new bodies:
-// art/briefs/ground-the_saltings.txt). The grid is the Ford's walk under the Saltings' names until the art lane draws the flat.
+// THE MAP IS ITS OWN: one open salt flat cut into square brine pans, with the plank walk between them. STAGED: opening it is the
+// owner's call.
 import { definePack, box } from '../shape.js';
 import map from './grid.js';
 
@@ -50,23 +50,23 @@ export default definePack({
     family: 'Elemental', art: BS, travelS: 0, pull: 4, respawnMs: 60000,
   },
   /* THE ROUTE: in off the Pyre road to the Cold Pans, east to the Boiling Shed, along the Crust where the gulls pick the drying salt,
-     over to the Spring, up to the Coal Stack, and back west to Ancel's Chapel at the head of the flat. */
+     back up the walk to the Spring, out to the Coal Stack, and west to Ancel's Chapel at the head of the flat. */
   ground: {
     map: 'the_saltings',
     start: [[1, 30], [1, 29], [2, 30], [1, 31]],
     pockets: [
       /* P0 the Cold Pans: the brine spirits stand in the settling pans */
-      box([3, 25, 18, 37], [10, 31], [BS, BS], [PG, BS, PF, BS, PG, BS]),
+      box([2, 25, 20, 36], [10, 31], [BS, BS], [PG, BS, PF, BS, PG, BS]),
       /* P1 the Boiling Shed: the boilers rake the pans, the fires spit */
-      box([19, 25, 37, 35], [28, 30], [SB, PF], [BS, PG, BS, PF, SB, BS]),
+      box([21, 28, 38, 36], [27, 33], [SB, PF], [BS, PG, BS, PF, SB, BS]),
       /* P2 the Crust: the gulls pick the drying salt */
-      box([40, 23, 56, 37], [49, 29], [PG, BS], [PG, BS, PF, BS, SB, PG]),
+      box([39, 27, 57, 36], [49, 31], [PG, BS], [PG, BS, PF, BS, SB, PG]),
       /* P3 the Spring: the brine comes up cold out of the rock */
-      box([22, 3, 38, 15], [29, 9], [BS, BS], [SB, PG, BS, PF, BS, PG]),
+      box([25, 13, 38, 23], [30, 18], [BS, BS], [SB, PG, BS, PF, BS, PG]),
       /* P4 the Coal Stack: the Pyre Field's coals, raked up here to fire the pans */
-      box([40, 3, 57, 11], [48, 7], [PF, PF], [BS, PG, SB, BS, PF, BS]),
+      box([40, 3, 58, 11], [50, 7], [PF, PF], [BS, PG, SB, BS, PF, BS]),
       /* P5 Ancel's Chapel: the pan priest, at the head of the flat */
-      box([6, 4, 20, 11], [15, 8], [AN, SB, PF], [BS, PG, BS, SB, PF]),
+      box([4, 3, 28, 10], [19, 6], [AN, SB, PF], [BS, PG, BS, SB, PF]),
     ],
     route: [0, 1, 2, 3, 4, 5],
     respawnMs: 60000, pullDist: 1.5, groupFit: 'both',
@@ -156,11 +156,10 @@ export default definePack({
     melee: { heal: { id: 'cooked_lobster', qty: 100 } },
     ranged: { heal: { id: 'cooked_lobster', qty: 80 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 100 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_fire_rune', qty: 650 } } },
-  /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the four the ground is built for (one-hunt-ladder.md),
+  /* THE PACK'S TEST FACTS. No bridge: the walk loops, with no single choke. dropRef: the four the ground is built for (one-hunt-ladder.md),
      at the floor in the harness's own-tier set, as the Muster's (lane/v0312-grounds-design, the designer 2026-12-14). valueToday is COMPUTED
      the Muster's way, not a pre-conversion pin: that four's expected coin a head (5,791 g/h) and commons (700) plus the
      gear-faucet's half of the coin (2,896), the most the hour's worn gear may sell for. */
-  checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank', 'ranger', 'mage', 'healer'], full: true }, valueToday: 9387 },
+  checks: { dropRef: { roles: ['tank', 'ranger', 'mage', 'healer'], full: true }, valueToday: 9387 },
   map,
 });

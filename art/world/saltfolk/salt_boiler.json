@@ -3,6 +3,9 @@
   "class": "brute",
   "style": "s1",
   "material": "native",
+  "rim": {
+    "steps": -2
+  },
   "source": "salt_boiler.png",
   "anchor_px": [
     32,

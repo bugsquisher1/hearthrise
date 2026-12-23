@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "d42e1485530975f2",
+ "authored": "0be6cc3fbc2a237f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 916,
-  "typed": 39151,
+  "bindings": 918,
+  "typed": 39129,
   "files": 368,
-  "lever": 338,
-  "notLever": 578,
+  "lever": 339,
+  "notLever": 579,
   "unclaimed": 0
  },
  "problems": [],
@@ -133,7 +133,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 391,
+     "line": 406,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -217,7 +217,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 391,
+     "line": 406,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -278,7 +278,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 391,
+     "line": 406,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -368,13 +368,13 @@
      "tests/accrual-engine.mjs",
      "tests/balance-sheet.mjs",
      "tests/basic-attack-interval.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/core-purity.mjs",
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs",
-     "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-core/monster-spells.mjs"
+     "tests/hunt-core/monster-formula.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -2239,13 +2239,13 @@
      "tests/accrual-engine.mjs",
      "tests/balance-sheet.mjs",
      "tests/basic-attack-interval.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/core-purity.mjs",
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs",
-     "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-core/monster-spells.mjs"
+     "tests/hunt-core/monster-formula.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -4675,13 +4675,13 @@
      "tests/accrual-engine.mjs",
      "tests/balance-sheet.mjs",
      "tests/basic-attack-interval.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/core-purity.mjs",
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs",
-     "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-core/monster-spells.mjs"
+     "tests/hunt-core/monster-formula.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -4757,7 +4757,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 267,
+     "line": 282,
      "text": "return { tier: +t, armourClass: cls, pieces: bestCount, critB: (+t) * 0.01 };",
      "binding": "armorSetBonus"
     }
@@ -5307,14 +5307,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5381,14 +5381,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5450,14 +5450,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5525,14 +5525,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5602,14 +5602,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5668,14 +5668,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6294,13 +6294,13 @@
      "tests/accrual-engine.mjs",
      "tests/balance-sheet.mjs",
      "tests/basic-attack-interval.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/core-purity.mjs",
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs",
-     "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-core/monster-spells.mjs"
+     "tests/hunt-core/monster-formula.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -8277,10 +8277,10 @@
      "tests/bands.mjs",
      "tests/boss-call.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/content-coherence.mjs",
-     "tests/danger-client.mjs"
+     "tests/character-sheet-core.mjs",
+     "tests/content-coherence.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 62,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8519,10 +8519,10 @@
      "tests/bands.mjs",
      "tests/boss-call.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/content-coherence.mjs",
-     "tests/danger-client.mjs"
+     "tests/character-sheet-core.mjs",
+     "tests/content-coherence.mjs"
     ],
-    "mentionCount": 62,
+    "mentionCount": 63,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8688,10 +8688,10 @@
      "tests/bands.mjs",
      "tests/boss-call.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/content-coherence.mjs",
-     "tests/danger-client.mjs"
+     "tests/character-sheet-core.mjs",
+     "tests/content-coherence.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 62,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8995,15 +8995,15 @@
     ],
     "mentions": [
      "tests/balance-sheet.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/hunt-core/abilities.mjs",
      "tests/hunt-core/hall-formula.mjs",
      "tests/hunt-core/hunt-data.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs",
-     "tests/hunt-event-names.mjs",
-     "tests/monster-facts.mjs"
+     "tests/hunt-event-names.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9073,15 +9073,15 @@
     ],
     "mentions": [
      "tests/balance-sheet.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/hunt-core/abilities.mjs",
      "tests/hunt-core/hall-formula.mjs",
      "tests/hunt-core/hunt-data.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs",
-     "tests/hunt-event-names.mjs",
-     "tests/monster-facts.mjs"
+     "tests/hunt-event-names.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9182,15 +9182,15 @@
     ],
     "mentions": [
      "tests/balance-sheet.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/hunt-core/abilities.mjs",
      "tests/hunt-core/hall-formula.mjs",
      "tests/hunt-core/hunt-data.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs",
-     "tests/hunt-event-names.mjs",
-     "tests/monster-facts.mjs"
+     "tests/hunt-event-names.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9248,15 +9248,15 @@
     ],
     "mentions": [
      "tests/balance-sheet.mjs",
+     "tests/character-sheet-core.mjs",
      "tests/hunt-core/abilities.mjs",
      "tests/hunt-core/hall-formula.mjs",
      "tests/hunt-core/hunt-data.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs",
-     "tests/hunt-event-names.mjs",
-     "tests/monster-facts.mjs"
+     "tests/hunt-event-names.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11368,13 +11368,13 @@
    "sites": [
     {
      "file": "src/data/chests.js",
-     "line": 168,
+     "line": 172,
      "text": "warmthStepPm: 1750,",
      "binding": "CHEST_LUCK"
     },
     {
      "file": "src/data/chests.js",
-     "line": 169,
+     "line": 173,
      "text": "warmthCapPm: 50000,",
      "binding": "CHEST_LUCK"
     }
@@ -11431,7 +11431,7 @@
    "sites": [
     {
      "file": "src/data/chests.js",
-     "line": 132,
+     "line": 136,
      "text": "export const CHEST_KEYS = Object.freeze([",
      "binding": "CHEST_KEYS"
     },
@@ -11443,7 +11443,7 @@
     },
     {
      "file": "src/data/chests.js",
-     "line": 121,
+     "line": 125,
      "text": "export const KEY_ODDS = Object.freeze({ firstPm: 160, fallPm: 500 });",
      "binding": "KEY_ODDS"
     }
@@ -12081,7 +12081,8 @@
      "src/data/library2-items.js#TIER_VALUE",
      "src/data/library2-items.js#round5",
      "src/data/shields.js#SHIELD_ITEMS",
-     "src/data/catacomb-armor.js#CATACOMB_ATTRS",
+     "src/data/catacomb-armor.js#MIGHT",
+     "src/data/catacomb-armor.js#STEADY",
      "src/data/catacomb-armor.js#CATACOMB_TIERS",
      "src/data/catacomb-armor.js#WING_LEAN",
      "src/data/fists.js#FIST_ITEMS"
@@ -12372,7 +12373,7 @@
      {
       "table": "src/data/items.js ITEMS",
       "rows": 1521,
-      "carrying": 19,
+      "carrying": 15,
       "distinct": 4,
       "low": 1,
       "high": 4
@@ -13239,10 +13240,10 @@
      "tests/bands.mjs",
      "tests/boss-call.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/content-coherence.mjs",
-     "tests/danger-client.mjs"
+     "tests/character-sheet-core.mjs",
+     "tests/content-coherence.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 62,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13314,10 +13315,10 @@
      "tests/bands.mjs",
      "tests/boss-call.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/content-coherence.mjs",
-     "tests/danger-client.mjs"
+     "tests/character-sheet-core.mjs",
+     "tests/content-coherence.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 62,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13399,7 +13400,7 @@
      "tests/catacomb-armor.mjs",
      "tests/catalogue-coherence.mjs"
     ],
-    "mentionCount": 67,
+    "mentionCount": 68,
     "verdict": "asserted"
    },
    "perturb": {
@@ -19251,6 +19252,10 @@
    "why": "units: blowTopBp in hundredths of a percent (10000); the lever is amount.blow-top"
   },
   {
+   "at": "src/core/hunt/amount.js#damageRange",
+   "why": "the hero sheet's words for a basic attack, no outcome reads it: units (10000), and 0.5005, the mean of an even roll of 1 to 1000 permille (combat.js), the share blowAmount takes as c.mean"
+  },
+  {
    "at": "src/core/hunt/amount.js#healAmount",
    "why": "units: blowTopBp in hundredths of a percent (10000); the lever is amount.blow-top"
   },
@@ -20223,7 +20228,7 @@
    "pin": "open",
    "bindings": 1
   },
-  "src/data/catacomb-armor.js#CATACOMB_ATTRS": {
+  "src/data/catacomb-armor.js#MIGHT": {
    "pin": "count",
    "keys": [
     "#key",
@@ -20232,7 +20237,19 @@
     "6",
     "7"
    ],
-   "typed": 38,
+   "typed": 7,
+   "bindings": 1
+  },
+  "src/data/catacomb-armor.js#STEADY": {
+   "pin": "count",
+   "keys": [
+    "#key",
+    "2",
+    "4",
+    "6",
+    "7"
+   ],
+   "typed": 7,
    "bindings": 1
   },
   "src/data/catacomb-armor.js#CATACOMB_TIERS": {

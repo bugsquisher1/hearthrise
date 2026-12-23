@@ -175,13 +175,13 @@ async function pure(base) {
     /* (lane/d-tower-chests 2026-12-10) a plain item that always carries a Trait (a Tower weapon, traits.js fixedOn) names it on its card
        like a Rare does, so the chest's best find says what it is for */
     const fixed = (TIP.tipHtml('bierguard_sword', {}).match(/<p class="hw-tip-line hw-tip-trait"><small>[^<]*<\/small>[^<]*<\/p>/g) || []);
-    if (fixed.length !== 1 || !fixed[0].includes('<small>Worrier III</small>+3.5% damage vs bleeding targets')) out.push('IS-2 a Tower weapon\'s card names its Trait as ' + JSON.stringify(fixed));
+    if (fixed.length !== 1 || !fixed[0].includes('<small>Pruning Cut III</small>+3.5% damage vs targets below 50% health')) out.push('IS-2 a Tower weapon\'s card names its Trait as ' + JSON.stringify(fixed));
   }
   /* (lane/tower-trait-reads) a Tower weapon reads as the Rare it is, the way a Trait piece does: framed in the bag, named with its Trait and
      rank on every list (piece-words.js nameWithTraits: the pocket, the compare's worn side), "Rare" on its kind line and its worn slot; a
      plain sword none of it (CONTROL) */
   {
-    const tw = 'bierguard_sword', said = B.itemName(tw) + ' · Worrier III';
+    const tw = 'bierguard_sword', said = B.itemName(tw) + ' · Pruning Cut III';
     const twPocket = P.pocketHtml(tw, G);
     if (!framed(twPocket, 'rare') || !twPocket.includes('aria-label="' + said + '"')) out.push('IS-2 the bag pocket of a Tower weapon reads ' + twPocket.slice(0, 260));
     if (!/, Rare$/.test(L.kindWords(tw))) out.push('IS-2 a Tower weapon\'s kind line is ' + L.kindWords(tw));

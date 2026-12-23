@@ -1428,6 +1428,11 @@
         "bytes": 4191273,
         "on": "2026-12-23",
         "why": "Very Rares (it94d5 bcc75b0556, S-225): purple pieces can drop at any time, so the engine carries their trait-piece and value rows and the Very Rare told line"
+      },
+      {
+        "bytes": 4194085,
+        "on": "2026-12-23",
+        "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets: combat.js, member.js, combat-sim.js, amount.js, catacomb-armor.js), and the Character window's Damage is a hunting ground's blow with the halls' beside it (S-242: amount.js damageRange, character-sheet.js); on set/v0.3.40 89208a4d61"
       }
     ]
   }

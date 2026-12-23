@@ -59,7 +59,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1604-wickstead-trait-pieces-catalogue.generated.sql is history; the Trait piece catalogue whole: its pity steps on the three grounds follow their new steps. */
 /* 1654-very-rares-trait-pieces-catalogue (claude/project-thread-it94d5, 2026-12-23, 12-targets 8.14): Very Rares roll. The banned pairs are the ten no hero can use both halves of (1604's one, banned for being the best, drops), and
    every ground's Very Rare pity step follows its hours, 400 to 80. */
-export const OUT_NAME = '1654-very-rares-trait-pieces-catalogue.generated.sql';
+/* 1663-tower-swords-trait-pieces-catalogue (claude/project-thread-zgagy4, 2026-12-23): 1654 is staged before it and this forward file carries it whole.
+   hr_piece_fixed: the four Tower swords carry Pruning Cut in place of Worrier, the same ranks. */
+export const OUT_NAME = '1663-tower-swords-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

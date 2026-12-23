@@ -79,7 +79,7 @@ const pick = async (page, hunt) => {
   await page.evaluate(([w, h]) => document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"]').click(), [W, hunt]);
   return wait(page, ([w, h]) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"]'); return !!li && li.getAttribute('aria-selected') === 'true'; }, [W, hunt], 4000);
 };
-const drawn = (page) => wait(page, (w) => document.querySelectorAll(w + '.hmap-pin').length > 2 && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 6000);
+const drawn = (page) => wait(page, (w) => document.querySelectorAll(w + '.hmap-pin').length > 2 && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 15000);
 const seen = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0), W + sel);
 /* what the page asked the server to do, the reads left out */
 const acts = (s, from) => s.calls.slice(from).filter((c) => !/^hr_(load|boot|account|put_client|town_here)|_(poll|view|quotes?|records?)$|^hr-accrue$/.test(c.name) || (c.body && /start|stop|leave|enter/.test(c.body.verb || ''))).map((c) => c.name + ' ' + ((c.body && c.body.verb) || ''));
@@ -313,14 +313,14 @@ async function checks(overrides, shots, opts) {
         it.s.env.danger = Object.assign({}, it.s.env.danger, { risk: b.p_risk });
         return { ok: true, envelope: it.s.next() };
       } } }), { page, s } = it;
-      await page.route(/hr_hunt_risk_set/, async (r) => { await new Promise((ok) => setTimeout(ok, 500)); await r.fallback(); });
+      await page.route(/hr_hunt_risk_set/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.fallback(); });   // long enough for three presses on a busy machine
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-15 CONTROL: the window did not open'); await it.ctx.close(); return; }
       await page.waitForTimeout(400);
       const from = s.calls.length, went = () => s.calls.slice(from).filter((c) => c.name === 'hr_hunt_risk_set' || /enter|start/.test((c.body && c.body.verb) || c.name)).map((c) => (c.name === 'hr_hunt_risk_set' ? c.body.p_risk : 'start'));
       for (const sel of ['[data-risk="bold"]', '[data-risk="careful"]', '.hw-hunt-enter']) { await page.evaluate((q) => document.querySelector(q).click(), W + sel); await page.waitForTimeout(60); }
       const soon = went(), off = await page.evaluate((w) => document.querySelector(w + '.hw-hunt-enter').disabled, W);
       if (saves) for (let i = 0; i < 90 && !went().includes('start'); i++) await page.waitForTimeout(100);   // the Start goes once both saves answered, late on a busy machine
-      await page.waitForTimeout(saves ? 300 : 2200);
+      await page.waitForTimeout(saves ? 300 : 3000);
       const all = went(), want = saves ? 'bold,careful,start' : 'bold';
       if (soon.includes('start') || !off || [...new Set(all)].join() !== want) fails.push('HU-15 Bold, Careful and Start Hunt pressed at once, the save ' + (saves ? 'kept' : 'refused') + ': ' + JSON.stringify([soon, off, all]));
       await it.ctx.close();

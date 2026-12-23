@@ -367,6 +367,7 @@
 :root[data-ui="iron"] .ht-bar.is-iron > .hh-intent-msg { margin-top: 4px; padding: 3px 10px; background: var(--k-body); box-shadow: inset 4px 0 0 var(--k-ember-2); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .ht-bar.is-iron > .hh-intent-msg:empty { display: none; }
 :root[data-ui="iron"] .ht-bar.is-iron.is-last .ht-facts { display: none; }
+:root[data-ui="iron"] .ht-bar.is-iron.is-last [data-hs-act="summary"] { box-shadow: none; }   /* first on the plate: nothing to part it from */
 :root[data-ui="iron"] .hi-target:not([hidden]) { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: center; width: 270px; margin: 8px auto 0; padding: 0 6px 0 2px; border-image-source: url('../../assets/ui/iron/hud/foe.png'); border-image-slice: 3 fill; border-image-width: 6px; }
 :root[data-ui="iron"] .hi-target-face { display: grid; place-items: center; width: 44px; height: 44px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .hi-target-face > img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
@@ -520,6 +521,7 @@
 :root[data-ui="iron"] .hi-feed:not([data-show="combat"]) > .hi-feed-log { display: none; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; height: 24px; padding: 0 6px; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > :first-child { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .hi-feed-coin { background: url('../../assets/ui/iron/hud/top-coin.png') center / 24px 24px no-repeat; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > span { overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > small { font: inherit; color: var(--k-label); }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > b { min-width: 56px; text-align: right; font-weight: 700; color: var(--k-gold); }
@@ -566,9 +568,8 @@
 
 /* the icons stand in the dock at the bottom right, so a card at the top right points at none: its arrow stood under Tasks whatever it named */
 :root[data-ui="iron"] .hs-launchers > .hs-pointer::before { display: none; }
-/* no place holds it whole: it waits, and so does the ring on what its words name (hud-room.js dockTownCoach, ../shell/iron-tip.js) */
+/* no place holds it whole: it waits, and a card that waits rings nothing (hud-room.js dockTownCoach, ../shell/iron-tip.js, launcher-coach.js coachOnScreen) */
 :root[data-ui="iron"] :is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: hidden; }
-:root[data-ui="iron"]:has(.is-coach-waiting) [data-coach-ring] { outline: none; }
 /* a hunt's tip is as wide as the column it stands in (../shell/iron-tip.js); only its title leaves room for the fold */
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) > .hs-coach-text { margin-right: -22px; }
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) { width: var(--coach-cw, 260px); }

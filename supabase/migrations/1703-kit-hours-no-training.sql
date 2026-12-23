@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1702-kit-hours-no-training.sql: TRAINING IS NOT HUNTING IN A KIT'S HOURS
+-- supabase/migrations/1703-kit-hours-no-training.sql: TRAINING IS NOT HUNTING IN A KIT'S HOURS
 --
--- STATUS: supabase/migration-notes/1702-kit-hours-no-training.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name. After 1646-kit-real-hours.sql (hr_trade_hour_use, restated here). Independent of 1699 to 1701.
+-- STATUS: supabase/migration-notes/1703-kit-hours-no-training.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name. After 1646-kit-real-hours.sql (hr_trade_hour_use, restated here). Independent of 1699, 1700 and 1704.
 --
 -- WHY. Work said 592 Cooked Shrimp last 778 hours of hunting; the party burns about 240 an hour. A training session is a hunt_sessions row, so
 --   hr_trade_hour_use counted its hours, which use no food; and the three heroes with a 14 minute hunt were dropped while the trained one counted, so
@@ -18,14 +18,14 @@
 do $mig$
 begin
   if not exists (select 1 from pg_proc p where p.oid = to_regprocedure('public.hr_trade_hour_use(uuid)')
-                  and (strpos(p.prosrc, 'HUNTS-ONLY (1702') > 0 or md5(replace(p.prosrc, chr(13), '')) = '4aa8e6fb57be19512a1f78044b6199a7')) then
+                  and (strpos(p.prosrc, 'HUNTS-ONLY (1703') > 0 or md5(replace(p.prosrc, chr(13), '')) = '4aa8e6fb57be19512a1f78044b6199a7')) then
     raise exception 'PIN: hr_trade_hour_use is not 1646''s; re-derive'; end if;
 end $mig$;
 create or replace function public.hr_trade_hour_use(p_user uuid)
 returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
   -- REAL-HOURS (1646-kit-real-hours.sql): each of the account's heroes' goods used over its hours hunted in the last 7 days (own
   -- stacks and the store's), summed across heroes: the company's use of each good in an hour of its hunting. Display only.
-  -- HUNTS-ONLY (1702-kit-hours-no-training.sql): a session on a training ground is not hunting. A hero with under 15 minutes counts over 15
+  -- HUNTS-ONLY (1703-kit-hours-no-training.sql): a session on a training ground is not hunting. A hero with under 15 minutes counts over 15
   -- minutes beside one that has them; with nobody at 15 minutes there is nothing to read.
   with s as (
     select h.slot, greatest(0, extract(epoch from (least(coalesce(h.ended_at, h.settled_to), h.settled_to) - h.hunt_from))) / 3600.0 as hrs,
@@ -74,7 +74,7 @@ begin
     u := public.hr_trade_hour_use(v_u);
     if (u->'per_hour'->>'cooked_shrimp')::numeric is distinct from 72 or (u->>'hours')::numeric is distinct from 1.23 then
       raise exception 'kit-hours: read %, want 72 an hour (40 / 1 h + 8 / 0.25 h) over 1.23 h', u; end if;
-    raise exception using errcode = 'HR9A9', message = '1702-kit-hours-no-training §2 complete - rolling back';
+    raise exception using errcode = 'HR9A9', message = '1703-kit-hours-no-training §2 complete - rolling back';
   exception when sqlstate 'HR9A9' then null;
   end;
 end $chk$;

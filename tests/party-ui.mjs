@@ -39,7 +39,7 @@
 //   FOLLOW (QA pass 10 F17) the one who walks in front follows nobody: the leader's bar reads Nearest and offers no Follow, in town and in a
 //         hunt (the server's pull leader there); every other seat's reads Follow with the name of the one it follows
 //   UI-LEAD (fit bar C7) the leader reads Lead on every other seat in town, a friend's too; the press hands the lead to that seat
-//   UI-ASK-CANCEL (1701-party-invite-cancel.sql, town review 2026-12-23) an invitation this account may take back stands in the Party window with its
+//   UI-ASK-CANCEL (1704-party-invite-cancel.sql, town review 2026-12-23) an invitation this account may take back stands in the Party window with its
 //         own press: ONE rpc naming the slot, the invitation and a key, then the re-read; one it may not take back, or an older server, shows none
 //   UI-FRIEND-HOME a Join on a hero out hunting brings it and ONE party mate home (the rest hunt on), then joins: ONE intent, the server
 //         finishes it (1268-leave-then.sql), the page reads the plan; an Invite from a hunt the same; the stepped-out pair's notices stand

@@ -157,7 +157,7 @@ export function leadPressOf(r, m, company, own) {
   return r.isLeader && m.seat !== r.selfSeat ? { act: 'lead-give', seat: m.seat } : null;
 }
 
-/* The invitations this account may take back, each with its Cancel Invitation (1701-party-invite-cancel.sql). */
+/* The invitations this account may take back, each with its Cancel Invitation (1704-party-invite-cancel.sql). */
 function patchAsked(root, ctx, sc, asked) {
   const ul = root.querySelector('.hw-asked');
   prop(ul, 'hidden', !asked.length);

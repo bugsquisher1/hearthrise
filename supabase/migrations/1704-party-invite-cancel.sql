@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1701-party-invite-cancel.sql — A PARTY INVITATION CAN BE TAKEN BACK
+-- supabase/migrations/1704-party-invite-cancel.sql — A PARTY INVITATION CAN BE TAKEN BACK
 --
--- STATUS: supabase/migration-notes/1701-party-invite-cancel.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1704-party-invite-cancel.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1653-hidden-hero-doors.sql.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-240.
 --
@@ -22,7 +22,7 @@ do $mig$
 declare f record; r record; v_def text; v_md5 text;
 begin
   for f in select * from (values
-    ('public.hr_hunt_party_view(uuid,integer)', '158a247d7349054ee41f86ad6e675dc0', 'a84a9771a5715ffe879066ce3558dfeb')) q(sig, pre, post) loop
+    ('public.hr_hunt_party_view(uuid,integer)', '158a247d7349054ee41f86ad6e675dc0', 'a05381358166268cfa3c445f9ffd2b85')) q(sig, pre, post) loop
     select replace(pg_get_functiondef(p.oid), chr(13), ''), md5(replace(p.prosrc, chr(13), '')) into v_def, v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
     continue when v_md5 = f.post;   -- a second apply changes nothing
     if v_md5 is distinct from f.pre then raise exception 'INVITE-CANCEL: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
@@ -31,7 +31,7 @@ begin
        $o$and i.created_at > now() - public.hr_party_invite_ttl()) end,
 $o$,
        $n$and i.created_at > now() - public.hr_party_invite_ttl()) end,
-    -- INVITE-CANCEL (1701-party-invite-cancel.sql): the same invites with their ids, and `can`: this account sent it or leads, so it may take it back.
+    -- INVITE-CANCEL (1704-party-invite-cancel.sql): the same invites with their ids, and `can`: this account sent it or leads, so it may take it back.
     'invites', case when v_pid is not null then (
                  select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'name', public.hr_character_name(i.to_user, i.to_slot),
                                                               'can', i.from_user = p_user or v_p.leader_user = p_user) order by i.created_at, i.id), '[]'::jsonb)
@@ -54,7 +54,7 @@ declare
   c_verb constant text := 'hunt_party_invite_cancel';
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_pid uuid; v_p public.hunt_parties%rowtype; v_i public.hunt_party_invites%rowtype; v_own int[]; v_envs jsonb;
 begin
-  -- INVITE-CANCEL (1701-party-invite-cancel.sql)
+  -- INVITE-CANCEL (1704-party-invite-cancel.sql)
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
@@ -88,7 +88,7 @@ revoke all on function public.hr_hunt_party_invite_cancel(integer, uuid, uuid) f
 grant execute on function public.hr_hunt_party_invite_cancel(integer, uuid, uuid) to authenticated;
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_hunt_party_invite_cancel', 'p_slot integer, p_invite uuid, p_idem uuid', 'authenticated',
-   'added 1701-party-invite-cancel.sql: take back one open invitation of the hero''s own party; only the account that sent it or the one whose hero leads; the party bucket')
+   'added 1704-party-invite-cancel.sql: take back one open invitation of the hero''s own party; only the account that sent it or the one whose hero leads; the party bucket')
 on conflict do nothing;
 
 -- ── §3 SELF-CHECK (CLAUDE.md §4), EXECUTED, every fixture rolled back ──

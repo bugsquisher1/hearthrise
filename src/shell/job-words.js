@@ -4,8 +4,9 @@
 // The server lets a hero at a job do nothing else (1073 hr_trade_job_busy: a hunt, a party's start and a fuel run are raised HRJ01), and
 // starts no job for a hero that hunts or works in town (hr_trade_job_start `busy`). Every press either refusal would meet is off BEFORE
 // it, from the server's own sections, and says why here; a press from a screen behind the server reads the same words as a refusal.
-//   jobBlock(cs)             why this hero can't go anywhere: its job, or ''
+//   jobBlock(cs, shown)      why this hero can't go anywhere: its job, or ''; by name when another hero is on screen
 //   partyJobBlock(cs, peers) the same for a party's start: this hero, else the own hero in its party that is at a job, by name
+//   partyYardBlock(cs, peers) the same for a climb's or a descent's door: the own heroes beside it that train, by name
 //   jobHolders(cs, peers, party) the own heroes whose jobs hold that press, this one first: Hunts' one press stops them
 //   leaderJobHolds(cs, peers, block) a door's off line is a member's party at a job: Leave party stands beside it
 //   pressJobBlock(cs, peers, party)  the one a press meets: a party's start partyJobBlock's, a press that walks this hero alone jobBlock's
@@ -32,7 +33,7 @@ import { wherePlaces } from './item-lore.js';
 /* an imbuement's job says what it will do (work-jobs.js reads a job's words here) */
 export { imbueJobLine } from './imbue-words.js';
 import { dropHuntsOf } from './hunt-ground-facts.js';
-import { busyWords } from './training-words.js';
+import { busyWords, trainsNow } from './training-words.js';
 
 const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
 
@@ -86,11 +87,15 @@ export function nothingMadeWords(r) {
   return t(n(r.feeBack) ? 'work.job_last_none' : 'work.job_last_none_bare', { name: r.name });
 }
 
-/** Why this hero can't hunt, train or fuel the Great Hearth now: the job the server says it works. '' when it works none. */
-export function jobBlock(cs) {
+/** Why this hero can't hunt, train or fuel the Great Hearth now: the job the server says it works. '' when it works none. `shown`: the hero on
+    screen, when the window speaks for another (hunt-scratch.js leadCtx: "Your job" on Pell's page was Hildemar's, 2026-12-23), who is then named. */
+export function jobBlock(cs, shown = cs) {
   const job = openJobOf(cs);
+  if (job && shown !== cs) return memberJobWords(cs, job);
   return job ? t(job.due ? 'work.block_job_done' : 'work.block_job', { name: job.name }) : '';
 }
+
+const memberJobWords = (h, job) => t(job.due ? 'work.block_member_done' : 'work.block_member', { who: nameOf(h) || t('away.your_hero'), name: job.name });
 
 /** The own heroes at a job that hold a press, this one first: every own seat of its party for a party's start (`party`), else this hero alone. Pure. */
 export function jobHolders(cs, peers, party) {
@@ -100,13 +105,13 @@ export function jobHolders(cs, peers, party) {
 }
 
 /** The same for a party's start: this hero's job, else the job of the own hero beside it (another account's is the server's to say); a leader
-    held by two or more reads all their names. */
-export function partyJobBlock(cs, peers) {
+    held by two or more reads all their names. `shown`: jobBlock's. */
+export function partyJobBlock(cs, peers, shown = cs) {
   const mine = partyMembershipOf(cs), held = jobHolders(cs, peers, true), who = (h) => nameOf(h) || t('away.your_hero');
   if (mine && mine.isLeader && held.length > 1) return t('work.block_members', { list: listWords(held.map(who), held.length) });
-  if (!held.length || held[0] === cs) return jobBlock(cs);
+  if (!held.length || held[0] === cs) return jobBlock(cs, shown);
   const leads = !mine.isLeader && partyMembershipOf(held[0]).isLeader, job = openJobOf(held[0]);
-  return t(leads ? 'work.block_leader' : job.due ? 'work.block_member_done' : 'work.block_member', { who: who(held[0]), name: job.name });
+  return leads ? t('work.block_leader', { who: who(held[0]), name: job.name }) : memberJobWords(held[0], job);
 }
 
 /** Is `block`, why a door is off, the party's job holding a MEMBER there ("Leave party to go alone")? Both run doors offer Leave party beside it. */
@@ -115,11 +120,19 @@ export function leaderJobHolds(cs, peers, block) {
   return !!mine && !mine.isLeader && !!block && block === partyJobBlock(cs, peers);
 }
 
+/** The same for a climb or a descent, whose door takes every seat or none: the own heroes in its party that train, "Oriane is training.", or '' (played
+    2026-12-23: the server's refusal read "Party member still hunting" over a party with nobody in a hunt). Pure. */
+export function partyYardBlock(cs, peers) {
+  const mine = partyMembershipOf(cs);
+  return !mine ? '' : (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === mine.id && trainsNow(p))
+    .map((p) => t('away.carry_training', { name: nameOf(p) || t('away.your_hero') })).join(' ');
+}
+
 /** The job that holds ONE press: a party Start (`party`: the leader's press walks every seat in) by any own seat's job (partyJobBlock); a
     press that walks this hero in alone (a solo Enter, a member's Rejoin or Hunt again into the hunt its party is on: hr_hunt_enter judges the
     caller's hero only, 1106-party-pending-start.sql) by its own job alone (QA pass 9: a member's Rejoin was off under the leader's job). */
-export function pressJobBlock(cs, peers, party) {
-  return party ? partyJobBlock(cs, peers) : jobBlock(cs);
+export function pressJobBlock(cs, peers, party, shown = cs) {
+  return party ? partyJobBlock(cs, peers, shown) : jobBlock(cs, shown);
 }
 
 /** WHAT A JOB COSTS BEFORE IT STARTS (playtest loop 11: "jobs and hunts exclude each other; nothing told me before I started"): this hero can't

@@ -296,7 +296,7 @@ export const SIGNATURES = Object.freeze({
   drowned_signet: sig({ id: 'drowned_signet', n: 38, name: 'Drowned Signet', slot: 'ring',
     home: { kind: 'monster', id: 'captain_hask' }, best: { seat: 'ranger', ground: 'muster_barrows' },
     /* (2026-12-23: a boss's last quarter is about five moments an hour on Muster and read 0.1% party XP, so any target starts it, at half) */
-    tip: "Hitting a target below 50% health increases your party's damage by 7% for 4 s",
+    tip: "Hitting a target below 50% health increases your party's damage by 7% for 4s",
     reacts: [{ on: 'hit', belowPm: 500, do: 'boon', to: 'party', status: 'emboldened', pw: 700, ms: 4000 }] }),
   night_carters_boots: sig({ id: 'night_carters_boots', n: 42, name: 'Night Carter\'s Boots', slot: 'boots',
     home: { kind: 'monster', id: 'night_carter' }, best: { seat: 'healer', ground: 'pyre_field' },
@@ -384,7 +384,7 @@ export const SIGNATURES = Object.freeze({
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
     /* (the tip says 7%, not Emboldened's 10%: a hunt holds a bonus like it to 20 power steps, amount.js heldMorePct) */
-    tip: 'Flame Strike: your party deals 7% more damage for 4 s',
+    tip: 'Flame Strike: your party deals 7% more damage for 4s',
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
   /* Gallowgate: Hangman Crale's lantern, the light the body takers fear (base wolfram_shield) */
   grave_lantern: sig({ id: 'grave_lantern', n: 53, name: 'Grave Lantern', slot: 'shield',

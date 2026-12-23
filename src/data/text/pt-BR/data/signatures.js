@@ -63,7 +63,7 @@ export const SIGNATURES = {
   'Teamster\'s Mitts': 'Luvas do Carroceiro',
   'Power Strike: the next blow you take lands at half': 'Golpe Poderoso: o próximo golpe que você recebe acerta com metade da força',
   'Drowned Signet': 'Sinete Afogado',
-  "Hitting a target below #% health increases your party's damage by #% for # s": 'Atingir um alvo com menos de #% de vida aumenta em #% o dano do seu grupo por # s',
+  "Hitting a target below #% health increases your party's damage by #% for #s": 'Atingir um alvo com menos de #% de vida aumenta em #% o dano do seu grupo por # s',
   'Night Carter\'s Boots': 'Botas do Carroceiro da Noite',
   'When a monster winds up a blow at an ally below half health, that blow lands at half': 'Quando um monstro prepara um golpe contra um aliado abaixo de metade da vida, esse golpe acerta com metade da força',
   'Bull\'s Tooth': 'Dente de Touro',

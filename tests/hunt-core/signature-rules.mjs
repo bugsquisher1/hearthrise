@@ -37,7 +37,7 @@
 //   break-kindle      #16 Lamplighter's Robe: the wearer's own shell breaking Kindles it; its next Fireball casts 30% stronger and spends it,
 //                     the one after casts plain
 //   heal-guard        #17 Bargeman's Pole: a Greater Mend on a hero under half its health as it begins (healed past the line or not) Guards it -15%
-//                     taken for 4 s; one on a hero over the line nothing
+//                     taken for 4s; one on a hero over the line nothing
 //   absorb-reflect    #21 Drover's Hat (cut to 25%, lane/designer-sig-metric: 50% read 19.6 pace steps): a monster's blow the wearer's
 //                     shell takes lands a quarter of what it took back on that monster, exact; another hero's shell nothing
 //   low-mend-blunt    #23 Ferry Pennies (reshaped): a Mend begun under 45% (healed past it or not) Blunts every monster next to the wearer
@@ -45,7 +45,7 @@
 //   reset-from-move   The Wood Book: any Frost Lance hit makes Hoarfrost ready now, another move's nothing; the has filter (a planted
 //                     row): only on a chilled target, or another move's
 //                     hit on a chilled one, nothing; the chill is read as the hit lands
-//   heal-boon         Brewer's Apron: a Circle of Renewal landing on a hero gives it Emboldened for 4 s (+10% dealt), once a hero a cast;
+//   heal-boon         Brewer's Apron: a Circle of Renewal landing on a hero gives it Emboldened for 4s (+10% dealt), once a hero a cast;
 //                     another heal gives nothing
 // BATCH 3 (lane/signatures-batch-3, 2026-11-27; one case a row, each with its mutant, a new piece's seam or filter where it has one):
 //   taunt-party-guard #1 Bannerman's Pavise (reshaped, lane/designer-sig-batch4): a Challenge that takes monsters Guards every living hero of
@@ -635,7 +635,7 @@ const cases = {
     /* healed from 25 to 60: the line is read as the heal begins */
     M.HR.landHeal(g, a, 35, sc, false, mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
     const s = stacksOf(a, 'guarded');
-    if (s.length !== 1 || s[0].left !== 4000 || M.SE.effectPm(a, 'takenPm') !== -150) return 'a Greater Mend begun at 25%: ' + JSON.stringify(a.statuses) + ' takenPm ' + M.SE.effectPm(a, 'takenPm') + ' (want Guarded -15% for 4 s)';
+    if (s.length !== 1 || s[0].left !== 4000 || M.SE.effectPm(a, 'takenPm') !== -150) return 'a Greater Mend begun at 25%: ' + JSON.stringify(a.statuses) + ' takenPm ' + M.SE.effectPm(a, 'takenPm') + ' (want Guarded -15% for 4s)';
     return null;
   },
   'absorb-reflect': (M) => {
@@ -1832,7 +1832,7 @@ const cases = {
   },
   'idol-cast-embolden': (M) => {
     /* #52 Kobold Idol (batch 6 read: the cooldown cut it was drafted with read -1.6 pace steps, Turning Blow already as often as its lane
-       lets it): a Flame Strike cast Emboldens every living hero of the party for 4 s; another move's cast nothing */
+       lets it): a Flame Strike cast Emboldens every living hero of the party for 4s; another move's cast nothing */
     const play = (move) => {
       const u = H(M, 1, 12, 3, 'melee_dps', { hp: 1000, maxHp: 1000, mana: 900, maxMana: 900, maxHit: 40 }), a = H(M, 2, 11, 3, 'healer');
       const m = E(M, 10, 0, 13, 3, 1, { hp: 90000, maxHp: 90000 });
@@ -1869,7 +1869,7 @@ const cases = {
     return null;
   },
   'chain-pack-guard': (M) => {
-    /* #54 Quarry Chain: a hit taken with three living monsters on the wearer Guards it (10% less damage) for 4 s, once every 6 s. Two on it, a third on another
+    /* #54 Quarry Chain: a hit taken with three living monsters on the wearer Guards it (10% less damage) for 4s, once every 6 s. Two on it, a third on another
        hero or fallen, another hero's own hit: nothing */
     const k = H(M, 1, 12, 3, 'tank', { hp: 9000, maxHp: 9000 }), o = H(M, 2, 11, 3, 'healer', { hp: 9000, maxHp: 9000 });
     const ms = [0, 1, 2, 3].map((i) => E(M, 10 + i, 0, 13, 2 + i, 1));
@@ -1886,7 +1886,7 @@ const cases = {
     if (stacksOf(k, 'guarded').length || stacksOf(o, 'guarded').length) return 'another hero\'s hit Guarded somebody';
     hit(k);
     const g = stacksOf(k, 'guarded');
-    if (g.length !== 1 || g[0].left !== 4000) return 'three on it: ' + JSON.stringify(g) + ' (want Guarded for 4 s)';
+    if (g.length !== 1 || g[0].left !== 4000) return 'three on it: ' + JSON.stringify(g) + ' (want Guarded for 4s)';
     if (stacksOf(o, 'guarded').length) return 'the whole party was Guarded';
     const again = (ms) => { k.statuses = []; at(inst, sc, ms); hit(k); return stacksOf(k, 'guarded').length; };
     if (again(5900)) return 'Guarded again inside 6 s';
@@ -1964,8 +1964,8 @@ const mutants = [
   { name: 'a status ignores its reach', case: 'low-mend-blunt', edits: [[RX, 'const list = Number.isInteger(row.r) ?', 'const list = false ?']] },
   { name: 'the Pennies\' line at half health', case: 'low-mend-blunt', edits: [[SG, "belowPm: 450, do: 'status', status: 'blunted', r: 1 }", "belowPm: 500, do: 'status', status: 'blunted', r: 1 }"]] },
   /* ── batch 3: each row's case, its mutant (a new piece's seam or filter, else the row itself) ── */
-  /* (lane/designer-sig-batch4) the Pavise at the -15% for 4 s that read 17.6 pace steps, over the band */
-  { name: 'the Pavise at -15% for 4 s', case: 'taunt-party-guard', edits: [[SG, "status: 'guarded', pw: 1250, ms: 3000 }", "status: 'guarded', pw: 1500, ms: 4000 }"]] },
+  /* (lane/designer-sig-batch4) the Pavise at the -15% for 4s that read 17.6 pace steps, over the band */
+  { name: 'the Pavise at -15% for 4s', case: 'taunt-party-guard', edits: [[SG, "status: 'guarded', pw: 1250, ms: 3000 }", "status: 'guarded', pw: 1500, ms: 4000 }"]] },
   { name: 'the Pavise guards only the tank', case: 'taunt-party-guard', edits: [[SG, "{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded'", "{ on: 'taunt', do: 'boon', to: 'self', status: 'guarded'"]] },
   { name: 'a taunt names no monsters', case: 'taunt-armor-break', edits: [[TG, "queueOn(inst, k, 'taunt', { n: took.length, list: took })", "queueOn(inst, k, 'taunt', { n: took.length })"]] },
   { name: 'the Chain has no clock', case: 'near-fall-ready', edits: [[SG, "move: 'spring_tide', clockMs: 60000 }", "move: 'spring_tide' }"]] },
@@ -2008,7 +2008,7 @@ const mutants = [
   { name: 'the Tooth\'s line at 30%', case: 'single-low-double', edits: [[SG, "{ on: 'hit', single: true, belowPm: 500,", "{ on: 'hit', single: true, belowPm: 300,"]] },
   /* (lane/signatures-batch-4: the Mitts' mana on a kill is retired with its row; the wearer's mana doer is #27's) */
   { name: 'boss is never read', case: 'low-target-party', edits: [[RQ, '(row.boss !== true || bossOf(inst, ctx.t))', 'true']] },
-  { name: 'the Idol says its row\'s 10%', case: 'gain-as-dealt', edits: [[SG, "tip: 'Flame Strike: your party deals 7% more damage for 4 s'", "tip: 'Flame Strike: your party deals 10% more damage for 4 s'"]] },
+  { name: 'the Idol says its row\'s 10%', case: 'gain-as-dealt', edits: [[SG, "tip: 'Flame Strike: your party deals 7% more damage for 4s'", "tip: 'Flame Strike: your party deals 10% more damage for 4 s'"]] },
   { name: 'the Signet\'s boon falls under its words', case: 'gain-as-dealt', edits: [[SG, "status: 'emboldened', pw: 700", "status: 'emboldened', pw: 400"]] },
   { name: 'the Signet reads a target at any health', case: 'low-target-party', edits: [[SG, "on: 'hit', belowPm: 500, do: 'boon', to: 'party', status: 'emboldened', pw: 700", "on: 'hit', do: 'boon', to: 'party', status: 'emboldened', pw: 700"]] },
   { name: 'a moment\'s monsters are never read', case: 'pull-chill', edits: [[RX, '    : Array.isArray(ctx.list) ? ctx.list : [ctx.src || ctx.t];', '    : [ctx.src || ctx.t];']] },

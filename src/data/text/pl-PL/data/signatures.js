@@ -63,7 +63,7 @@ export const SIGNATURES = {
   'Teamster\'s Mitts': 'Mitenki Furmana',
   'Power Strike: the next blow you take lands at half': 'Potężny Cios: następny cios, który otrzymasz, zadaje połowę obrażeń',
   'Drowned Signet': 'Sygnet Topielca',
-  "Hitting a target below #% health increases your party's damage by #% for # s": 'Trafienie celu mającego mniej niż #% zdrowia: twoja drużyna zadaje o #% więcej obrażeń przez # s',
+  "Hitting a target below #% health increases your party's damage by #% for #s": 'Trafienie celu mającego mniej niż #% zdrowia: twoja drużyna zadaje o #% więcej obrażeń przez # s',
   'Night Carter\'s Boots': 'Buty Nocnego Woźnicy',
   'When a monster winds up a blow at an ally below half health, that blow lands at half': 'Gdy potwór szykuje cios w sojusznika poniżej połowy zdrowia, ten cios zadaje połowę obrażeń',
   'Bull\'s Tooth': 'Ząb Byka',

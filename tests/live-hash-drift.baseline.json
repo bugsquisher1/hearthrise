@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 11381,
+  "replay_ms": 9292,
   "counts": {
-    "tracked_names": 1510,
-    "entries": 1307
+    "tracked_names": 1513,
+    "entries": 1310
   },
   "functions": [
     {
@@ -11366,6 +11366,25 @@
       "agree": true
     },
     {
+      "sig": "hr_hero_shows_to(p_viewer uuid, p_user uuid, p_slot integer)",
+      "name": "hr_hero_shows_to",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1653-hidden-hero-doors.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "3cb1e987123203490e62b21a06d5ae86",
+        "norm_len": 1290,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1653-hidden-hero-doors.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1653-hidden-hero-doors.sql."
+    },
+    {
       "sig": "hr_hero_slots_of(p_user uuid)",
       "name": "hr_hero_slots_of",
       "tracked_by": [
@@ -13045,7 +13064,8 @@
         "restate"
       ],
       "touched_by": [
-        "1268-leave-then.sql"
+        "1268-leave-then.sql",
+        "1653-hidden-hero-doors.sql"
       ],
       "live": {
         "md5": "cd04fbf0aed6efd6f5d67de9c07e07fa",
@@ -13054,11 +13074,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "cd04fbf0aed6efd6f5d67de9c07e07fa",
-        "norm_len": 5106,
+        "md5": "8ddcc64b2f1a634edff44ff7410b886d",
+        "norm_len": 5486,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1268-leave-then.sql, 1653-hidden-hero-doors.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1653-hidden-hero-doors.sql."
     },
     {
       "sig": "hr_hunt_leave_join(p_slot integer, p_invite uuid, p_bring integer[], p_leave integer[], p_idem uuid)",
@@ -13709,6 +13730,7 @@
         "restate"
       ],
       "touched_by": [
+        "1653-hidden-hero-doors.sql",
         "2026-10-30-party-invite-player.sql"
       ],
       "live": {
@@ -13718,11 +13740,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "12789352bc1f63b166308d0eb7b7130d",
-        "norm_len": 2011,
+        "md5": "0426ad29e6617a3be344ab1c0bcc9c81",
+        "norm_len": 2364,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1653-hidden-hero-doors.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1653-hidden-hero-doors.sql."
     },
     {
       "sig": "hr_hunt_party_join_with(p_slot integer, p_invite uuid, p_bring integer[], p_idem uuid)",
@@ -15698,6 +15721,7 @@
       "touched_by": [
         "1305-inspect-hero.sql",
         "1652-board-profile-looks.sql",
+        "1653-hidden-hero-doors.sql",
         "2026-10-25-social.sql",
         "2026-10-27-core-bodies.sql",
         "2027-01-17-social-pass.sql",
@@ -15710,12 +15734,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3cf1a4632e25b24eb3a8e191fcba3821",
-        "norm_len": 5551,
+        "md5": "8a2fbe7d36956c24a59d5c784a348e7c",
+        "norm_len": 4627,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1305-inspect-hero.sql, 1652-board-profile-looks.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1652-board-profile-looks.sql."
+      "why": "STAGED for the v0.3.39 release by 1305-inspect-hero.sql, 1652-board-profile-looks.sql, 1653-hidden-hero-doors.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1653-hidden-hero-doors.sql."
     },
     {
       "sig": "hr_intent_replay(p_uid uuid, p_slot integer, p_idem uuid, p_intent text)",
@@ -16587,7 +16611,8 @@
         "restate"
       ],
       "touched_by": [
-        "1268-leave-then.sql"
+        "1268-leave-then.sql",
+        "1653-hidden-hero-doors.sql"
       ],
       "live": {
         "md5": "22c71de3578fde047ffb5915a17df8e2",
@@ -16596,11 +16621,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "22c71de3578fde047ffb5915a17df8e2",
-        "norm_len": 3364,
+        "md5": "22e377e5c95f0338ad8fe27165f365c7",
+        "norm_len": 3358,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1268-leave-then.sql, 1653-hidden-hero-doors.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1653-hidden-hero-doors.sql."
     },
     {
       "sig": "hr_leave_then_sweep(p_limit integer)",
@@ -19520,6 +19546,25 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_party_invite_known(p_slot integer, p_target uuid, p_target_slot integer, p_idem uuid)",
+      "name": "hr_party_invite_known",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1653-hidden-hero-doors.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "330511852630fafb658e2f1cc209024a",
+        "norm_len": 1345,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1653-hidden-hero-doors.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1653-hidden-hero-doors.sql."
     },
     {
       "sig": "hr_party_invite_ttl()",
@@ -27354,6 +27399,25 @@
       "agree": true
     },
     {
+      "sig": "hr_town_body_hid()",
+      "name": "hr_town_body_hid",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1653-hidden-hero-doors.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "86348b7f48b1a2b8615088390daca6d7",
+        "norm_len": 338,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1653-hidden-hero-doors.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1653-hidden-hero-doors.sql."
+    },
+    {
       "sig": "hr_town_crier_quote(p_user uuid)",
       "name": "hr_town_crier_quote",
       "tracked_by": [
@@ -28204,6 +28268,7 @@
         "restate"
       ],
       "touched_by": [
+        "1653-hidden-hero-doors.sql",
         "2027-01-28-town-stands.sql",
         "2027-01-31-inner-flame.sql",
         "2027-02-27-gold-sinks-seams.sql"
@@ -28215,11 +28280,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ff2cc25fc03f8009684d5a7e6feea55e",
-        "norm_len": 9095,
+        "md5": "4cec44352aae104857506e7bb23fbb65",
+        "norm_len": 9489,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1653-hidden-hero-doors.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1653-hidden-hero-doors.sql."
     },
     {
       "sig": "hr_town_visit_hold(p_tiles double precision)",

@@ -105,11 +105,11 @@ const RULES = {
   },
   'IT-3': (M) => {
     const hunt = 'mosslight_glade', at = (weapon) => hits(M, hunt, 25, 1, kit(M, 1, 25, { weapon }));
-    const sword = at('iron_sword'), hammer = at('iron_warhammer'), said = (k) => M.MF.monsterFactsOf(k, hunt).weak;
+    const sword = at('iron_sword'), hammer = at('iron_warhammer'), axe = at('iron_hatchets'), said = (k) => M.MF.monsterFactsOf(k, hunt).weak;
     const bad = [];
     let read = 0;
-    const same = more(sword, hammer, (k) => { const w = said(k); return !w || (w.weapon !== 'sword' && w.weapon !== 'hammer'); });
-    for (const [weapon, lo, hi] of [['hammer', sword, hammer], ['sword', hammer, sword]]) {
+    const same = more(sword, hammer, (k) => { const w = said(k); return !w || (w.weapon !== 'sword' && w.weapon !== 'hammer' && w.weapon !== 'axe'); });
+    for (const [weapon, lo, hi] of [['hammer', sword, hammer], ['sword', hammer, sword], ['axe', sword, axe]]) {
       const kinds = Object.keys(lo).filter((k) => said(k) && said(k).weapon === weapon);
       const got = more(lo, hi, (k) => kinds.includes(k));
       if (got === null) continue;
@@ -117,7 +117,7 @@ const RULES = {
       const want = said(kinds[0]).damagePct / 100;
       if (Math.abs(got - want) > NEAR + Math.abs(same || 0)) bad.push('the page says ' + weapon + 's land ' + pct(want) + ' more, they land ' + pct(got));
     }
-    return bad.join('; ') || (read ? null : 'CONTROL: no monster here is weak to a sword or a hammer');
+    return bad.join('; ') || (read ? null : 'CONTROL: no monster here is weak to a sword, a hammer or an axe');
   },
   'IT-4': (M) => {
     /* a basic hit there rolls 1 to its top, so a mean needs too many: the same 700 fights with and without the thing, every hero wearing it, and

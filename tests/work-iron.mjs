@@ -387,6 +387,9 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await open({ viewport: NARROW[0], shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pl-PL@1')); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
       if (!up || !(await openWork(page))) fails.push('WK-10 the Work window did not open'); else for (const size of NARROW) {
         await page.setViewportSize(size); await page.waitForTimeout(500);
+        /* the foot keeps one line: a second one is taken from the job's facts above it */
+        const foot = await page.$eval(W + '.wk-foot', (f) => ({ tall: f.offsetHeight, press: f.querySelector('.wk-buytime').offsetHeight }));
+        if (!foot.press || foot.tall > foot.press + 14) fails.push('WK-10 the foot stands ' + JSON.stringify(foot) + ' at ' + size.width);
         for (const what of ['board', 'workstations']) {
           const bad = await page.evaluate(WORDS_AT, W);
           if (bad.length) fails.push('WK-10 the ' + what + ' at ' + size.width + ': ' + bad.slice(0, 4).join(' | '));
@@ -421,7 +424,7 @@ const MUTANTS = [
   ['WK-10 the amounts keep their word on half a screen', 'src/styles/iron-work.css', '  :root[data-ui="iron"] .wk-amt-l { display: none; }\n', ''],
   ['WK-9 a hero name of twenty letters is cut on its card', 'src/shell/windows/work-iron/body.js', "cls(el, 'is-long', name.length > NAME_FITS);", ''],
   ['WK-9 where goods go pushes Buy Job Time off the window', 'src/styles/iron-work.css', '.wk-goes { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: right; line-height: 1.2; }', '.wk-goes { text-align: right; }'],
-  ['WK-9 the note on where goods go takes a third line beside a name of twenty letters', 'src/styles/iron-work.css', '.wk-gap { flex: 1; margin-left: calc(-5 * var(--m-ap)); }', '.wk-gap { flex: 1; }'],
+  ['WK-9 the note on where goods go takes a third line beside a name of twenty letters', 'src/styles/iron-work.css', '.wk-gap { flex: 1; margin-left: calc(-5 * var(--m-ap)); }', '.wk-gap { flex: 1 0 calc(20 * var(--m-ap)); }'],
   ['WK-9 a long Level gain is cut', 'src/styles/iron-work.css', '.wk-facts .ik-row > b { white-space: normal; text-align: right; }', '.wk-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }'],
     ['WK-9 a workstation\'s picture goes by its name on screen', 'src/shell/windows/work-iron/benches.js', "PICTURE[trade] + '-'", "WORK_BENCHES.trades[trade].toLowerCase() + '-'"],
     ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm)', '!hunt'],

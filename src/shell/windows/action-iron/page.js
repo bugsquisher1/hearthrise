@@ -1,7 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/action-iron/page.js — CONFIGURE ACTION'S BODY UNDER ?ui=iron: ONE SLOT OF THE ACTION BAR (the owner's leftover screens, 2026-12-22).
 //
-//   the strip    where the slot stands among the ones it takes turns with (./strip.js); another cell opens in place, and the changes made so far are kept
+//   the strip    where the slot stands among the ones it takes turns with (./strip.js); another cell opens in place, and the changes made so far are kept;
+//                a pick of another kind (food with an ability's slot open) opens the slot that holds it, or takes a free one
 //   the list     what the hero can use, two columns of abilities or a table of supplies (./list.js)
 //   Use When     up to three conditions, a line each (./when.js)
 //   the facts    the row under the pointer, else the pick, in its niche (./facts.js, ./alcove.js); a spell's runes; what the hunt can still carry in
@@ -26,7 +27,7 @@ import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { healRisk, sharedCooldownWith, tabOf } from '../../action-facts.js';
 import { rowIn, tableOf } from '../../action-table.js';
-import { draftOf, editSet, hosted, keepInHost, moveSlot, openOther } from '../../bar-draft.js';
+import { draftOf, editBar, editSet, hosted, keepInHost, moveSlot, openOther } from '../../bar-draft.js';
 import { carryFor } from '../../carry-in.js';
 import { startSupply, withSupply } from '../../rune-supply.js';
 import { setupState } from '../../slot-waits.js';
@@ -39,7 +40,7 @@ import { alcove } from './alcove.js';
 import { holdCopy } from './copy.js';
 import { factsHtml, runeTip, runesHtml } from './facts.js';
 import { keyOf, patchList, seePick, shownRows, tabsHtml } from './list.js';
-import { groupsHtml, priorityHtml, readStrip } from './strip.js';
+import { freeFor, groupsHtml, priorityHtml, readStrip } from './strip.js';
 import { condTip, metricOf, whenHtml, within } from './when.js';
 
 /* the niche, art px (iron-action.css .cfa-wall draws it at x2) */
@@ -235,6 +236,18 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
     const i = Number(hit.getAttribute('data-slot')), grp = hit.getAttribute('data-grp');
     v.grp = grp;
     if (i !== s.open) { openOther(cs, i, ['food', 'drink'].includes(grp) ? 'food' : grp === 'ammo' ? 'ammo' : 'spells'); v.tab = null; v.hover = null; }
+    repaint();
+    return true;
+  }
+  /* a pick of another kind never takes the open slot's place: in an ability's slot, food did, while the strip had moved on to Food (player review 2026-12-23,
+     T165). One the bar holds opens its own slot; any other takes a free one, where today's act then puts it. */
+  if (x === 'pick' && d.action.id) {
+    const a = { type: hit.getAttribute('data-type'), id: hit.getAttribute('data-id') };
+    if (tabOf(a) === tabOf(d.action)) return undefined;
+    const held = (editBar(cs) || []).findIndex((w) => w && keyOf(w.action) === keyOf(a)), i = held < 0 ? freeFor(cs, (editSet(cs) || {}).role, a) : held;
+    /* the same list, which stays where it was pressed: another slot's would start at its top, under a pointer that never moved */
+    if (i !== null) { openOther(cs, i, tabOf(a)); v.tab = null; v.hover = null; v.seen = tabOf(a) + '|' + i + '|'; }
+    if (held < 0) return undefined;
     repaint();
     return true;
   }

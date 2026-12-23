@@ -6,7 +6,7 @@
 //   node tests/hunt-summary.mjs --selftest  every planted defect must turn a test red
 //
 // mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue-put.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
-// mutant-anchors: src/shell/company-chores.js src/shell/windows/away.js src/shell/windows/hunt-summary-lines.js
+// mutant-anchors: src/shell/bag-relief.js src/shell/company-chores.js src/shell/windows/away.js src/shell/windows/hunt-summary-lines.js
 //
 //   D1  a death from a fixture event stream names the killing blows with their
 //       amounts, the healing gap, the empty mana, and the heal rule that waited
@@ -1652,13 +1652,41 @@ async function runTests(M) {
     calls.length = 0;
     const r2 = await CC.companyPress({ peers: () => [b, hero(2, true)], account: null }, b, sc, () => {}, sell, () => []);
     eq([r2.ok, r2.error, calls.length], [false, 'item_not_sellable', 2], 'a refusal is the answer');
+    /* A NEARLY FULL BAG (bag-relief.js, 2026-12-23: hunts ended on a full bag while nobody of 37 heroes had bought a space or used Storage's Deposit
+       all materials): from 80 of 100 both stand on the card, whole and priced; under it neither does. A stack with a plan is its plan's (Sell and
+       Deposit have rows, Keep stays), a locked one stays, and nothing is named before the plans are read. */
+    const fill = (n) => Array.from({ length: n }, (_, i) => ({ id: 'filler_' + i, qty: 1 }));
+    const mats = [{ id: 'wolf_pelt', qty: 9 }, { id: 'iron_ore', qty: 4 }, { id: 'coal', qty: 2 }, { id: 'copper_ore', qty: 3 }, { id: 'silk_thread', qty: 6 }];
+    const full = (used, over) => jsteps(Object.assign({ bag: mats.concat(fill(used - mats.length)), near: { used, cap: 100, near: used >= 80 }, bank: [], depot: { used: 10, cap: 100 }, purse: 3500,
+      grow: { next: { offer: 'bank.0', gold: 3000, adds: 20 } }, rules: { locked: new Set(['silk_thread']), loot: { iron_ore: 'deposit', copper_ore: 'keep' } } }, over));
+    const near = full(80), m = row(near, 'materials'), rm = row(near, 'room');
+    eq(m && [m.title, m.words, m.verb, m.lines], ['Deposit 2 materials', 'Frees 2 bag spaces: Wolf Pelt and Coal', 'Deposit', [{ item: 'wolf_pelt', qty: 9 }, { item: 'coal', qty: 2 }]], 'Deposit materials at 80 of 100');
+    eq(rm && [rm.title, rm.words, rm.verb, rm.cost, rm.offer], ['Expand bag: +20 spaces for 3,000 gp', 'Bag space: 80 of 100', 'Expand', 3000, 'bank.0'], 'Expand at 80 of 100: what it gives and what it costs, before the press');
+    eq([row(full(79), 'materials'), row(full(79), 'room')], [undefined, undefined], 'at 79 of 100 neither shows');
+    eq([row(full(80, { rules: null }), 'materials'), row(full(80, { purse: 2999 }), 'room'), row(full(80, { grow: { next: null } }), 'room')], [undefined, undefined, undefined], 'plans unread, a short purse, the last rung');
+    eq(row(full(80, { depot: { used: 99, cap: 100 } }), 'materials').lines, [{ item: 'wolf_pelt', qty: 9 }], 'only what Storage has room for');
+    eq(full(100, { bag: fill(100), rules: { locked: new Set(), loot: {} } }).primary === 'room', false, 'a press that spends gold is never the gold press');
+    const bought = row(full(90, { did: new Map([['room', rm.title]]) }), 'room');
+    eq([bought.done, bought.title], [true, rm.title], 'bought once, it is Done on this card, never the next rung');
+    eq(row(full(90, { buy: { kind: 'bag', title: 'Next buy: Bag space (3,000 gp)', words: '', place: {} } }), 'buy') || null, null, 'the card names bag space once');
+    /* the company: one purse pays for every bag, so a third bag it cannot cover is not on the row */
+    const trio = CC.companyTown([0, 1, 2].map((slot) => ({ slot, name: 'H' + slot, town: full(90 + slot, { purse: 6500 }) }))), rooms = row(trio, 'room');
+    eq([rooms.title, rooms.words, rooms.cost, rooms.per.map((p) => p.slot)], ['Expand 2 bags for 6,000 gp total: +20 spaces each', 'H0 90 of 100 · H1 91 of 100', 6000, [0, 1]], 'the company\'s bags on one purse');
+    eq([row(trio, 'materials').title, plain(row(trio, 'materials').words)], ['Deposit 6 materials', 'H0 2 stacks · H1 2 stacks · H2 2 stacks'], 'the company\'s materials');
+    const paid = [], buyer = (slot, r) => ({ slot, edgeIntent: async (verb, args) => { paid.push([slot, verb, args]); return r; } }), rsc = { pending: false, msg: '' };
+    const h0 = buyer(0, { ok: true }), h1 = buyer(1, { ok: true });
+    await CC.companyPress({ peers: () => [h0, h1], account: null }, h0, rsc, () => {}, rooms, () => []);
+    eq([paid, rsc.msg], [[[0, 'unlock_buy', { offer: 'bank.0', shown: 3000 }], [1, 'unlock_buy', { offer: 'bank.0', shown: 3000 }]], '+40 bag spaces'], 'ONE unlock_buy a hero, naming the offer and the price shown');
+    const no = await CC.companyPress({ peers: () => [h0], account: null }, buyer(0, { ok: false, error: 'price_changed' }), rsc, () => {}, { ...rm, per: [{ slot: 0, step: rm }] }, () => []);
+    eq([no.ok, no.error], [false, 'price_changed'], 'another price is refused and said');
     /* CHOOSE OPENS THE BAG OF THE HERO WHO HOLDS THE PICK (Tyler 2026-12-20: Pellow's platebody, another hero's bag) */
     const pick = (slots) => ({ id: 'choose', per: slots.map((slot) => ({ slot, name: '', step: {} })) });
     eq([CC.bagHeroOf(pick([2]), 0), CC.bagHeroOf(pick([0, 2]), 0), CC.bagHeroOf({ id: 'choose' }, 0), CC.bagHeroOf({ id: 'sell', per: [{ slot: 2 }] }, 0)], [2, null, null, null], 'whose bag a Choose opens');
     /* the window folds the crew in and presses through it */
     const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
     ok(win.includes("if (at !== null) { if (ctx.goTo) ctx.goTo(at, 'inventory'); return; }"), 'the summary does not go to that hero');
-    ok(win.includes('companyRows([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, s,'), 'the summary does not fold the crew in, or its press does not go through it');
+    ok(/if \(ask && !askStands\(sc, ask\.key\)\) \{ armAsk[^\n]*return; \}[\s\S]*companyPress\(ctx, cs, sc/.test(win) && (await import(pathToFileURL(join(M.ROOT, 'src/shell/back-in-town.js')).href)).townAsk({ id: 'room', cost: 3000 }).key === 'room:3000', 'Expand spends gold on one press');
+    ok(win.includes('companyRows([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, { ...s, per },'), 'the summary does not fold the crew in, or its press does not go through it');
     /* THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql): each hero's Sell is planned on what the Sells before it leave, so
        the row's gold is what its press gets. 250 gold left at 2 each is 125 ore over the three heroes' 60 each. The hero it leaves ore with says why, in
        the server's own number (the day before any of these presses). */
@@ -1831,6 +1859,15 @@ const MUTANTS = [
   { test: 'T10', file: CHORES, from: '? s.per[0].slot : me;', to: '? me : me;' },
   /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */
   { test: 'T10', file: 'src/shell/windows/hunt-summary.js', from: 'companyRows([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyRows([cs' },
+  { test: 'T10', file: 'src/shell/bag-relief.js', from: "filter((r) => !plans[r.id])", to: "filter(() => true)" },
+  { test: 'T10', file: 'src/shell/bag-relief.js', from: "const near = !!(o.near && o.near.near)", to: "const near = !!o.near" },
+  { test: 'T10', file: 'src/shell/bag-relief.js', from: "near && !o.did.has('room')", to: "near" },
+  { test: 'T10', file: 'src/shell/bag-relief.js', from: " && next.gold <= o.purse", to: "" },
+  { test: 'T10', file: 'src/shell/bag-relief.js', from: "near && o.rules ?", to: "near ?" },
+  { test: 'T10', file: 'src/shell/bag-relief.js', from: "if (p.step.cost > left) return false; ", to: "" },
+  { test: 'T10', file: 'src/shell/bag-relief.js', from: "shown: step.cost", to: "shown: 0" },
+  { test: 'T10', file: 'src/shell/back-in-town.js', from: " && s.id !== 'room' && s.id !== 'ground'", to: " && s.id !== 'ground'" },
+  { test: 'T10', file: 'src/shell/back-in-town.js', from: "!(o.buy.kind === 'bag' && ", to: '!(false && ' },
   { test: 'T10', file: 'src/shell/company-chores.js', from: "    spent += (town.steps.find((s) => s.id === 'sell' && !s.done) || {}).storeGold || 0;\n", to: '' },
   { test: 'T10', file: TOWN, from: 'store: lessSpent(store, o && o.spent) });', to: 'store });' },
   { test: 'T10', file: CHORES, from: '.concat(open.map((p) => p.step.day).find(Boolean) || [])', to: '' },
@@ -1926,11 +1963,11 @@ const MUTANTS = [
   { test: 'T1', file: TOWN, from: 'const offer = can && !(o && o.free) && ', to: 'const offer = can && ' },
   { test: 'T1', file: TOWN, from: '&& !(cost === 0 && o && o.blessQuiet && ', to: '&& !(o && o.blessQuiet && ' },
   { test: 'T1', file: TOWN, from: "if (step.count > 0) out.push(Object.assign(step, { done: false }));", to: "if (step.count >= 0) out.push(Object.assign(step, { done: false }));" },
-  { test: 'T2', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out[0];" },
-  { test: 'T5', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'ground' && s.id !== 'choose');" },
+  { test: 'T2', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out[0];" },
+  { test: 'T5', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');" },
   { test: 'T5', file: TOWN, from: "  if (buy) out.push(", to: "  if (false) out.push(" },
   { test: 'T6', file: TOWN, from: 'free, ground: groundOf(cs, h),', to: 'free, ground: null,' },
-  { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'choose');" },
+  { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'choose');" },
   { test: 'T6', file: TOWN, from: 'levels: advice.levels }', to: 'levels: [] }' },
   /* T6 the outgrown card (lane/d-first-day-path): its press, its Hunt again, its reason */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return { steps: out, primary: 'ground' };\n", to: '' },

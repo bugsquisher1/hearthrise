@@ -198,21 +198,23 @@ export function keeperSay(tally, hunting, justPaid, firstMeet) {
 /** The skeleton (built once per opening): her board is asked for afresh. */
 export function renderTally(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.collected = null; sc.paidNow = false; sc.pickOpen = false; sc.msg = ''; sc.firstMeet = null; sc.weightAsked = false; sc.farAsk = null; }
+  /* HER PICK at the foot of her board; the new interface says it over the board, so nothing lies on a task (critic 2026-12-23: a held foot had a cut row showing under it) */
+  const iron = !!ctx && !!ctx.doc && uiIron(ctx.doc);
+  const pick = '<div class="ht-pick"><span class="ht-pick-line"></span><button type="button" class="hh-tool is-link" data-hs-act="pick-toggle"></button></div>'
+    + '<div class="ht-pick-open" hidden><div class="ht-weights" role="group">'
+    + TALLY_RULES.weights.map((w) => '<button type="button" class="hh-seg" data-hs-act="weight" data-weight="' + w + '" aria-pressed="false" title="' + esc(weightSentence(w)) + '"></button>').join('')
+    + '</div><p class="ht-weight-words"></p><p class="ht-order-how"></p><ol class="ht-slots"></ol><p class="ht-rule"></p></div>';
   return '<div class="hw-tally">'
     + '<header class="ht-say"><b class="ht-who"></b><span class="ht-day"><span class="ht-day-paid"></span>' + sepHtml('ht-day-sep', true) + '<span class="ht-day-new"></span>' + sepHtml('ht-day-cache-sep', true) + '<span class="ht-day-cache"></span></span><p class="ht-voice"></p></header>'
     /* A PRESS'S ANSWER STANDS OVER THE TALLIES IT CHANGED (QA pass 9: "Taken: Giant Rats" stuck to the foot over her board's rows): in the
        window's flow under her words, so it moves the rows down rather than lying on them, and stays in view at the top while she is scrolled */
     + '<p class="hh-intent-msg ht-msg" role="status" aria-live="polite"></p>'
-    + '<h3 class="hw-ledger-head ht-head ht-mine-head"><span></span><small></small></h3><ul class="ht-mine"></ul>'
+    + '<h3 class="hw-ledger-head ht-head ht-mine-head"><span></span><small></small></h3><ul class="ht-mine"></ul>' + (iron ? pick : '')
     + '<h3 class="hw-ledger-head is-on ht-head ht-board-head"><span></span></h3>'
     + '<p class="ht-board-why"><span></span><button type="button" class="hh-tool is-link" data-hs-act="to-weight" hidden></button></p>'
     /* THE TASKS FAR ABOVE THE HERO WAIT BEHIND ONE LINE, as the far grounds do on the Hunts page (Tyler 2026-12-19: locked things don't fill the
        list; five rows in a row read "Far above your Level") */
-    + '<p class="hh-empty ht-wait"></p><ul class="ht-list"></ul>' + moreHtml('<ul class="ht-list ht-far"></ul>', 'ht-far-more', '') + '<p class="ht-board-once"></p>'
-    + '<div class="ht-pick"><span class="ht-pick-line"></span><button type="button" class="hh-tool is-link" data-hs-act="pick-toggle"></button></div>'
-    + '<div class="ht-pick-open" hidden><div class="ht-weights" role="group">'
-    + TALLY_RULES.weights.map((w) => '<button type="button" class="hh-seg" data-hs-act="weight" data-weight="' + w + '" aria-pressed="false" title="' + esc(weightSentence(w)) + '"></button>').join('')
-    + '</div><p class="ht-weight-words"></p><p class="ht-order-how"></p><ol class="ht-slots"></ol><p class="ht-rule"></p></div>'
+    + '<p class="hh-empty ht-wait"></p><ul class="ht-list"></ul>' + moreHtml('<ul class="ht-list ht-far"></ul>', 'ht-far-more', '') + '<p class="ht-board-once"></p>' + (iron ? '' : pick)
     /* DETAILS (../more.js). IN A PARTY (1177-tally-party.sql): the leader's takes taken for this hero, a server column (it works with the browser closed).
        WHAT SHE PAID (Tyler 2026-12-07: four Rat King tallies paid and nothing said so): the server's pays of the last day, a task a row */
     + moreHtml('<label class="ht-keep ht-follow"><input type="checkbox" data-hs-act="follow"><span></span></label>'
@@ -344,6 +346,13 @@ function patchPick(root, st) {
   text(root.querySelector('.ht-rule'), t('tally.rule_worn'));
 }
 
+/* Rows under the window's foot: an arrow says so until it is scrolled to its end (?ui=iron: some systems hide a scroll bar). */
+function cueMore(body, root) {
+  const cue = () => cls(root, 'is-more', body.scrollTop + body.clientHeight < body.scrollHeight - 2);
+  if (!body.onscroll) body.onscroll = cue;
+  cue();
+}
+
 renderTally.patch = function patchTally(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
@@ -414,6 +423,7 @@ renderTally.patch = function patchTally(body, ctx) {
   text(follow.nextElementSibling, t('tally.follow'));
   prop(follow, 'checked', !!party && party.follow);
   prop(follow, 'disabled', !party || sc.pending);
+  if (uiIron(ctx.doc)) cueMore(body, root);
   const repaint = () => ctx.refresh('tally');
   /* A NEW DAY UNDER AN OPEN WINDOW (town-poll.js settleNewDay read the hero again): her board is another day's, so it is asked for again */
   if (tally && tally.dayEndsAt !== sc.day) { if (sc.day !== null) { sc.stale = true; sc.paidNow = false; } sc.day = tally.dayEndsAt; }

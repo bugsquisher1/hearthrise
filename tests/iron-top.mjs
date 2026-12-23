@@ -894,7 +894,7 @@ async function lastSlotRule({ fails, open, shot }) {
   const seen = [];
   for (const [lang, role, says, head = says] of [['en', 'ranger', 'Ammo'], ['en', 'tank', 'Whetstone'], ['en', 'mage', ''], ['pt-BR', 'tank', 'Pedra de Amolar', 'Pedra'], ['pl-PL', 'ranger', 'Amunicja']]) {
     const at = ' (' + lang + ', ' + role + ')', o = await open({ ...VIEW, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); },
-      mutateEnv: (e) => { e.hunt_settings.role = role; if (e.equipment) delete e.equipment.ammo; } }), p = o.page;
+      mutateEnv: (e) => { e.hunt_settings.role = role; if (e.equipment) delete e.equipment.ammo; e.inventory = Object.assign({}, e.inventory, { coarse_whetstone: 10 }); } }), p = o.page;
     if (!o.up || !(await wait(p, () => !!document.querySelector('.hi-row .hi-sup'), null, 9000))) { fails.push('IT-27 no action bar' + at); await o.ctx.close(); continue; }
     await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
     const slot = await p.evaluate(() => { const b = document.querySelector('.hi-sup[data-kind="ammo"]'), h = document.querySelector('.hi-gp.is-equipped > .hi-gh'), g = b.querySelector('*'), box = document.querySelector('.hi-bar').getBoundingClientRect();
@@ -906,6 +906,11 @@ async function lastSlotRule({ fails, open, shot }) {
     if (says) {
       await p.click('.hi-sup[data-kind="ammo"]');
       if (!(await wait(p, (w) => { const q = document.querySelector('.is-equip'); return !!q && q.getClientRects().length > 0 && q.getAttribute('aria-label') === w && q.querySelector('.ik-plate').textContent === w; }, says, 4000))) fails.push('IT-27 the slot\'s window' + at + ' is titled ' + (await p.evaluate(() => (document.querySelector('.is-equip .ik-plate') || {}).textContent)));
+      /* a whetstone carried and none on, in a hunt: the row says when it can go on, never that it is on (critic 2026-12-23: "Already equipped" under "Equipped: None") */
+      if (role === 'tank' && lang === 'en') {
+        const said = await p.evaluate(() => { const li = document.querySelector('.is-equip [data-id="coarse_whetstone"]'); return li && [li.querySelector('.hi-eq-end').textContent, /already/i.test(document.querySelector('.is-equip').textContent)].join(); });
+        if (said !== 'Available in Town,false') fails.push('IT-27 a whetstone carried in a hunt reads ' + said);
+      }
       await shot(p, 'last-slot-' + lang + '-' + role);
     }
     if (o.errors.length) fails.push('IT-27 console errors' + at + ': ' + o.errors.slice(0, 2).join(' | '));
@@ -963,6 +968,7 @@ const MUTANTS = [
   ['IT-26 the ways out stand with the choices', 'src/styles/iron-hud.css', '.hp-manage > .hp-out { order: 2; margin-top: 10px; padding-top: 10px;', '.hp-manage > .hp-out { order: 0; margin-top: 0; padding-top: 0;'],
   ['IT-27 a Wand hero keeps an empty slot', 'src/shell/widgets/iron-bar.js', "cls(bar, 'has-no-last', !of && !CHARMS);", ''],
   ['IT-27 the slot is Ammo for every weapon', 'src/shell/widgets/iron-supplies.js', "if (r && r.melee) return 'whetstone';", "if (r) return 'ammo';"],
+  ['IT-27 a whetstone in a hunt says nothing', 'src/shell/widgets/iron-equip.js', "hunting && !shoots ? '<small", "hunting && !shoots ? '' : false ? '<small"],
   ['IT-27 its window keeps the last name', 'src/shell/widgets/iron-equip.js', "  text(pane.querySelector('.ik-plate'), lastSlotName(p.of));", ''],
   ['IT-24 the place keeps its words on half a screen', 'src/shell/widgets/iron-top.js', "cls(host, 'is-icons', said.over);", "cls(host, 'is-icons', false);"],
   ['IT-24 the pictures say nothing on their hover', 'src/shell/widgets/iron-top.js', "attr(b, 'title', said.over ? b.textContent : null)", "attr(b, 'title', null)"],

@@ -73,6 +73,7 @@ import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
 import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
+import { holdDrops } from './drag-types.js';
 import { startShut, createHomeAside, shutAsk } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
 import { settledObserver } from './settled-observer.js';
@@ -559,7 +560,7 @@ export function mountShell(root, o) {
   shell.addEventListener('input', onInput);
   shell.addEventListener('change', onInput);
   layer.addEventListener('pointerdown', onPointerDown); screen.addEventListener('mousedown', quick.down);
-  doc.addEventListener('keydown', onKey); watchHand(doc);
+  doc.addEventListener('keydown', onKey); watchHand(doc); holdDrops(doc);
   phoneMq.addEventListener('change', onSizeClass);
   host.addEventListener('resize', onResize);
   followSummary();

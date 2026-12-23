@@ -683,10 +683,10 @@ async function checks(overrides, shots, opts) {
         if (!loading.on || !/^Loading/.test(loading.text || '') || loading.rows) fails.push('AW-22 while the quotes are out the list reads ' + JSON.stringify(loading));
         s.quotesNo = { ok: false, error: 'rate_limited' };
         letQuotes();
-        await wait(page, (w) => /Too fast/.test(document.querySelector(w + ' .hw-jobs-why').textContent), W);
+        await wait(page, (w) => /Updating job prices/.test(document.querySelector(w + ' .hw-jobs-why').textContent), W);
         const limited = await page.evaluate((w) => ({ why: document.querySelector(w + ' .hw-jobs-why').textContent, loading: document.querySelector(w + ' .hw-jobs-loading').classList.contains('is-on') }), W);
         s.quotesNo = { ok: false, error: 'gm_walled' };
-        if (limited.why !== 'Too fast, job prices update shortly' || limited.loading) fails.push('AW-22 a refused first read reads ' + JSON.stringify(limited));
+        if (limited.why !== 'Updating job prices…' || limited.loading) fails.push('AW-22 a refused first read reads ' + JSON.stringify(limited));
         s.quotesGate = null;
         if (await reloadAndPlay(page) && await openWin(page, 'g', 'skills-trade')) {
           /* the hold line stands while the list is read (work-window-tidy), so wait for the read's own answer */

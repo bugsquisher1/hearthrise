@@ -113,6 +113,8 @@
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] :is(.ti-glow, .ti-live.is-wander) { animation: none; } }
 
 :root[data-ui="iron"] .ti-doors { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(2 * var(--m-ap)); margin: var(--m-ap) var(--m-ap) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ti-doors.is-more { grid-template-columns: repeat(7, 1fr); }
+:root[data-ui="iron"] .ti .ti-door[hidden] { display: none; }
 :root[data-ui="iron"] .ti .ti-door { display: flex; align-items: center; justify-content: center; min-width: 0; height: calc(24 * var(--m-ap)); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--k-body); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-groove); cursor: pointer; }
 :root[data-ui="iron"] .ti .ti-door:hover { box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-bronze); }
 :root[data-ui="iron"] .ti .ti-door[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-mk-brass), inset 0 0 16px color-mix(in srgb, var(--k-ember-2) 30%, transparent); }
@@ -237,6 +239,14 @@
 :root[data-ui="iron"] :is(.ti-steps, .ti-give) > button { min-width: 0; margin: 0; padding-inline: var(--m-ap); white-space: nowrap; }
 :root[data-ui="iron"] .ti-give > input { min-width: 0; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 0; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-groove); font: 500 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
 :root[data-ui="iron"] .ti-give > input:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-bronze); }
+
+/* THE HOUSE'S TROPHIES: framed heads on an oak wall, three across (./town-iron/trophies.js draws the wood and the frames) */
+:root[data-ui="iron"] .ti-trophies { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; min-height: 100%; }
+:root[data-ui="iron"] .ti-trophies > .ti-oak { position: absolute; inset: 0; overflow: hidden; }
+:root[data-ui="iron"] .ti-trophies > span { position: relative; min-width: 0; }
+:root[data-ui="iron"] .ti .ti-trophy { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 0; margin: 0; padding: 14px 4px 8px; border: 0; background: none; cursor: pointer; text-align: center; }
+:root[data-ui="iron"] .ti-trophy > b { margin-top: 5px; font: 700 var(--t-small)/1.15 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .ti-trophy:is(:hover, :focus-visible) > b { color: var(--k-btn-sel); }
 
 /* ── SHORT SCREENS (1366×768) ── */
 @media (max-height: 899px) {

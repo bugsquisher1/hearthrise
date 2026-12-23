@@ -67,7 +67,9 @@ export const CONTROLS = Object.freeze({
   // the new Storage (storage-iron/*, iron-storage.css): a drawn chest is the picked choice; the quill on a chest's lid opens its name
   'stg-chest': 'choice', 'stg-quill': 'head', 'ic-quill': 'head',
   // the new Farm, House and Havora (town-iron/*, iron-town.css): a plot, a room and a room's door are the scene's own marks; a powder is the picked choice; the pennants are Havora's tabs
-  'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab',
+  'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab', 'ti-trophy': 'row',
+  // the new Book (book-iron/*, iron-book.css): a page's name, a drop's plate, a creature on its ground and a bookmark are pressed whole, in ink on the paper; the sections' tabs; the arrow at a page's foot
+  'bk-press': 'row', 'bk-tab': 'tab', 'bk-more': 'head',
   // the new Work (work-iron/*, iron-work.css): a trade's sign is the window's tab, a job a row pressed whole, Train After This Job a switch
   'wk-tool': 'tab', 'wk-job': 'row', 'wk-chk': 'choice',
   // the new social windows (social-iron/*, iron-social.css): a board of the Leaderboards is a row pressed whole; the star and the check are switches; the mark beside Promote opens its menu

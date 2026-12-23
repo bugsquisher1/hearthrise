@@ -122,9 +122,9 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the power step (R9) reads it'),
     ev: 'STATED (JUDGMENT: the weapon a fifth, jewelry small)' }),
   L('gear.trait-budget', 'equipment', 'global', 'Trait steps by rank and the Trait guards', {
-    at: [at(GS, 'traitSteps: Object.freeze([4, 7, 10]),'), at(GS, 'conditionalStepsMax: 20,'), at(GS, 'traitAverageSharePm: 500,'), at(GS, 'dominanceMaxPm: 400,'), at(GS, 'soloCellMax: 5'), at(GS, 'rankDepths: Object.freeze([1, 8, 15]),')],
-    def: 'a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait\'s average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there',
-    range: 'rank 1 to rank 3 under a third of a tier; the cap at least rank 3 and at most a tier; shares inside (0, 1000) (GS-3)',
+    at: [at(GS, 'traitSteps: Object.freeze([4, 7, 10]),'), at(GS, 'conditionalStepsMax: 20,'), at(GS, 'traitAverageSharePm: 500,'), at(GS, 'dominanceMaxPm: 400,'), at(GS, 'veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),'), at(GS, 'soloCellMax: 5'), at(GS, 'rankDepths: Object.freeze([1, 8, 15]),')],
+    def: 'a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait\'s average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; a Very Rare pair is banned for strength only when it is the best of its slot on veryRareRunaway.cellsPm of cells, or leadSteps ahead of the next pair where it wins; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there',
+    range: 'rank 1 to rank 3 under a third of a tier; the cap at least rank 3 and at most a tier; shares inside (0, 1000); a runaway lead from rank 3 to a tier (GS-3)',
     touches: 'how much a Rare is worth over a plain piece, and how far a lucky kit can run from an unlucky one', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/gear-steps.mjs', 'GS-3 the Trait budget']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: the Lab plays them with v1-climb --traits (trait-depth/v7, V7)'),

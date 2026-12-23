@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f59c79b06ab389bf",
+ "authored": "4d3439eb446d9242",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 924,
-  "typed": 40032,
+  "typed": 40034,
   "files": 369,
   "lever": 343,
   "notLever": 581,
@@ -12774,37 +12774,43 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 106,
+     "line": 105,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 107,
+     "line": 106,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 108,
+     "line": 107,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 105,
+     "line": 85,
+     "text": "veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),",
+     "binding": "GEAR_STEPS"
+    },
+    {
+     "file": "src/data/gear-steps.js",
+     "line": 104,
      "text": "traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 109,
+     "line": 108,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
    ],
-   "definition": "a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait's average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there",
-   "range": "rank 1 to rank 3 under a third of a tier; the cap at least rank 3 and at most a tier; shares inside (0, 1000) (GS-3)",
+   "definition": "a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait's average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; a Very Rare pair is banned for strength only when it is the best of its slot on veryRareRunaway.cellsPm of cells, or leadSteps ahead of the next pair where it wins; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there",
+   "range": "rank 1 to rank 3 under a third of a tier; the cap at least rank 3 and at most a tier; shares inside (0, 1000); a runaway lead from rank 3 to a tier (GS-3)",
    "touches": "how much a Rare is worth over a plain piece, and how far a lucky kit can run from an unlucky one",
    "outcomes": [
     "dps",
@@ -13337,7 +13343,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 115,
+     "line": 114,
      "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
@@ -14412,7 +14418,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 140,
+     "line": 139,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     },
@@ -22115,11 +22121,13 @@
     "body",
     "boots",
     "cape",
+    "cellsPm",
     "conditionalStepsMax",
     "dominanceMaxPm",
     "earrings",
     "gloves",
     "helmet",
+    "leadSteps",
     "necklace",
     "pants",
     "rank",
@@ -22137,7 +22145,7 @@
     "weapon",
     "wearAhead"
    ],
-   "typed": 35,
+   "typed": 37,
    "bindings": 1
   },
   "src/data/gear-profiles.js#FINE": {

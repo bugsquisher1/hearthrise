@@ -22,11 +22,13 @@
 //   WK-7  TRAIN AFTER THIS JOB (1654-job-then-train.sql): the switch reads the server's job_then; a press sends ONE hr_job_then_set of the skill the hero's role fights with,
 //         a skill press that skill, a press while on null (off); on again it asks the skill last picked; the running job's Then row names it; below
 //         the training Level the switch is off and says the Level; a server without the section draws no switch
+//   WK-8  WHILE THE HERO ON SCREEN TRAINS, at 1366×768: the order stands whole over the action bar as in town, under the training's own bar, inside the World
+//         (town review T109: the window ended above the bar and the order was cut in half)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
+// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
@@ -307,6 +309,22 @@ async function checks(overrides, shots, opts) {
       }
       await old.ctx.close();
     }
+    if (runs('WK-8')) {
+      const { ctx, page, up, errors } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
+        account(e); const from = new Date(Date.now() - 2700000).toISOString();
+        e.hunt = { session_id: '5b3f9a52-0c1d-4a7e-9d0a-1f2e3d4c5b6a', hunt_id: 'training_yard_melee', ended: false, session: { id: '5b3f9a52-0c1d-4a7e-9d0a-1f2e3d4c5b6a', hunt: 'training_yard_melee', phase: 'hunting', preset: 0, entered_at: from, tally: { xp: { melee: 900 } } } };
+        e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: { skill: 'melee', where: 'yard', since: from, fee_h: 1700, paid: 1700 }, last_stop: null });
+      } });
+      if (!up || !(await openWork(page))) fails.push('WK-8 the Work window did not open'); else {
+        await page.waitForTimeout(500);
+        const r = await page.evaluate((w) => { const box = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, win = box(w.trim()), strip = box('.ht-bar.is-iron'), board = document.querySelector(w + '.wk-board');
+          return { foot: Math.round(win.bottom), top: Math.round(win.top), strip: strip && strip.height ? Math.round(strip.bottom) : null, board: board.clientHeight, more: board.scrollHeight - board.clientHeight }; }, W);
+        await shot(page, 'work-iron-while-training');
+        if (r.strip === null || r.top < r.strip || r.foot > 768 || r.board < 260 || r.more > 2) fails.push('WK-8 while the hero trains the window stands ' + JSON.stringify(r));
+      }
+      if (errors.length) fails.push('WK-8 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('WK-6')) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => account(e, { orders: false }) });
       if (!up || !(await openWork(page))) fails.push('WK-6 the Work window did not open'); else {
@@ -324,6 +342,8 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+    ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm)', '!hunt'],
+    ['WK-8 a window that starts lower runs off the screen', 'src/shell/window-fit.js', 'over && hunt ? layer.clientHeight - gap - at.top : null', 'null'],
     ['WK-1 the rack loses a trade\'s Level', 'src/shell/windows/work-iron/body.js', "text(b.querySelector('.wk-lv'), tr ? whole(tr.level) : '');", "text(b.querySelector('.wk-lv'), '');"],
     ['WK-1 every preset lights when the amounts clamp alike', 'src/shell/windows/work-iron/order.js', "at === f.amount && full && !(isMax && same)", "at === f.amount"],
     ['WK-2 a finished job reads what it has made so far', 'src/shell/windows/work-iron/order.js', "t(job.due ? 'bench.made' : 'bench.made_so_far')", "t('bench.made_so_far')"],

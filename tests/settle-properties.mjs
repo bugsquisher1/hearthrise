@@ -489,7 +489,11 @@ const sizeOf = (sc) => ({ heroes: sc.heroes.length, cuts: cutOffsets(sc).length 
    the span ends. The CI seed shrank it to this until lane/leave-one-hero (2026-12-08: a Leave never sends a party home) changed what the
    seed's first cases play; the search then met KNOWN-F1 only inside a four-hero case that shrinks no further.
    The store past an empty purse (2026-12-17, the two new grounds moved what the seed plays: its search met it only in a four that shrank to
-   three): a mage with no gold, alone at the Ash Gardens. */
+   three): a mage with no gold, alone at the Ash Gardens.
+   The party's lowest Level at a boundary a certain end lands on (nightly 2026-12-23, seed 20281928, shrunk to three heroes; this is its
+   two-hero form): a Level 1 tank whose stop rule is met beside a Level 5 tank at the Cellar's exit, a cut just before the stop. The cut
+   list ended the Level 5 `outgrown` at the stop's boundary (the next window's read no longer hands the Level 1), one window a swing
+   later (the nightly's: `stamina` at the same instant). combat-sim.js stampCertain now lands those ends first at every boundary. */
 const FOUND_CASES = Object.freeze([
   { hunt: 'coppercap_warrens', risk: 'none', step: 0, density: null, secret: '0', spanMs: 168001, cuts: [], near: [1], heroes: [
     { role: 'tank', lvl: 0, over: 0, food: 0, arrows: 0, gold: 1000000, floor: 0, onEmpty: 'end', source: 'mine', stamina: null, together: false,
@@ -498,6 +502,11 @@ const FOUND_CASES = Object.freeze([
       shared: false, leaveAt: 168001, stop: null, buff: null, climb: null }] },
   { hunt: 'ash_gardens', risk: 'bold', step: 0, density: null, secret: '0', spanMs: 1000, cuts: [], near: [], heroes: [
     { role: 'mage', lvl: 0, over: 0, food: 0, arrows: 0, gold: 0, floor: 0, onEmpty: 'switch', source: 'mine', stamina: null, together: false,
+      shared: false, leaveAt: null, stop: null, buff: null, climb: null }] },
+  { hunt: 'mill_cellar', risk: 'bold', step: 0, density: null, secret: '0', spanMs: 20001, cuts: [], near: [1], heroes: [
+    { role: 'tank', lvl: 0, over: 0, food: 0, arrows: 0, gold: 0, floor: 0, onEmpty: 'switch', source: 'mine', stamina: null, together: false,
+      shared: false, leaveAt: null, stop: { pct: 95, forMs: 0 }, buff: null, climb: null },
+    { role: 'tank', lvl: 4, over: 0, food: 0, arrows: 0, gold: 1000000, floor: 0, onEmpty: 'switch', source: 'mine', stamina: null, together: false,
       shared: false, leaveAt: null, stop: null, buff: null, climb: null }] },
 ]);
 
@@ -511,7 +520,8 @@ export async function runEngine(root, o) {
     if (problems.length) throw new Error(problems.slice(0, 3).join('\n  '));
     return true;
   });
-  const details = fc.check(prop, { seed: o.seed, numRuns: o.runs, ...(o.path ? { path: o.path } : { examples: FOUND_CASES.map((c) => [c]) }),
+  /* the found cases ride a replay too: a printed --path counts them first (without them it named another case, 2026-12-23) */
+  const details = fc.check(prop, { seed: o.seed, numRuns: o.runs, examples: FOUND_CASES.map((c) => [c]), ...(o.path ? { path: o.path } : {}),
     ...(o.timeLimitMs ? { interruptAfterTimeLimit: o.timeLimitMs } : {}) });
   return { failed: details.failed, details, ms: Date.now() - t0, tally };
 }
@@ -737,7 +747,7 @@ const ENGINE_MUTANTS = [
     from: '    bag[id] = { loaded, left: Math.max(0, int(l && l.left, loaded)), essential: isEssential(id, l) };',
     to: '    bag[id] = Object.assign(l, { loaded, left: Math.max(0, int(l && l.left, loaded)), essential: isEssential(id, l) });' },
   { name: 'a certain end (a death, gold out, a rule) is stamped at the window end, not the hero\'s next swing', file: 'src/core/combat-sim.js',
-    from: '    const next = m.hs.nextSwingAtMs;', to: '    const next = toMs;' },
+    from: '    const when = (m) => (at === null ? m.hs.nextSwingAtMs : at);', to: '    const when = (m) => (at === null ? toMs : at);' },
   { name: 'the store sells past the purse (and the floor)', file: 'src/core/action-rules.js',
     from: '  return Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;', to: '  return true;' },
   /* KNOWN-F1 planted back: a survivor's unset settings read the party the read handed in (an ended partner counts until the

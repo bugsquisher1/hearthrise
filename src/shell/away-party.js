@@ -163,7 +163,7 @@ function stateOf(a, cs) {
 /* The reasons a headline names in its own words; any other end reads as the hunt that ended. */
 const SAID = Object.freeze(['hunting', 'stamina', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown']);
 /* ...and a training session's, which is no hunt (Tyler 2026-11-16; "Pellow ran out of gold for supplies" was said of a hero at the yard). */
-const YARD_SAID = Object.freeze(['hunting', 'hours', 'gold_out']);
+const YARD_SAID = Object.freeze(['hunting', 'hours', 'gold_out', 'target_level', 'gold_reserve']);
 
 /** Does this line's hero train, by the session the record holds now? */
 const trains = (a, cs) => { const h = cs ? huntOf(cs) : null; return !!h && h.sessionId === a.session && !!trainedBy(h.huntId); };

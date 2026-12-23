@@ -154,6 +154,9 @@ const APPROVED_RE = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + APPROVED.map(([a]) =>
 const plain = (/** @type {string} */ s) => s.replace(APPROVED_RE, '');
 
 /* A line a rule hits that is right as it stands: "<lang> <id>": [rule, why]. A row that hits nothing any more is red. */
+/* "Gold Reserve" is the owner's own term (HEARTHRISE-LANGUAGE-GUIDE.md, 2026-12-22: Gold Reserve, not Gold to Keep; "An approved term a guard refuses is
+   added there with its proof, never reworded into a sentence"). The guard that carries the guide reads the term out of every line (its APPROVED),
+   so once that one is merged these four rows go: it is red on a row that excuses nothing. */
 export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} */ ({
   'en entry.board_tip': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
   'en entry.servers': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
@@ -216,6 +219,10 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en refusal-words.js REFUSAL_WORDS.own_report': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_WORDS.bad_slots': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_WORDS.not_own_party': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en summary.end_gold_reserve': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en away.lead_yard_gold_reserve_one': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en away.lead_yard_gold_reserve_party': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en hunt-sessions.js END_REASON_COPY.gold_reserve.one': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
 }));
 
 /* OWED: lines CLAUDE.md §11's rules (question-heading, pronoun-label, your-heading) found on 2026-12-21, each to be re-worded by the UI

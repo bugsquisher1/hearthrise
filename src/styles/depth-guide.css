@@ -85,7 +85,7 @@
 :root[data-ui="iron"] .dg-leaf > .dg-warn > p { margin: 0; color: var(--k-map-slip); }
 
 /* more of a page below its last row: the arrow of the ground's own page (hunts-iron.css), in the book's ink */
-:root[data-ui="iron"] .is-iron .dg-more { --k-head: var(--k-map-wax); position: absolute; bottom: calc(12 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .dg-more { color: var(--k-map-wax); position: absolute; bottom: calc(12 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .dg-leaf.is-more + .dg-more { display: grid; place-items: center; }
 :root[data-ui="iron"] .is-iron .dg-leaf.is-end + .dg-more > i { transform: scaleY(-1); }
 /* over a running fight the book is lower still: the lines close up, so the page ends on the whole chart */

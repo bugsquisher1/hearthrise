@@ -5,6 +5,7 @@
 // The words are src/data/text/setguide.js: <topic> its name, <topic>_1.. its sentences, <topic>_r1.. the rows' names and _v1.. what each says.
 // Every number in them is the rules' own (`facts`), never typed twice.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/setwin.js';
 import '../../../data/text/late/setguide.js';
 import { ROWS } from '../../../data/settings-iron.js';
 import { STAMINA_MAX_MS, DEATH_XP_LOSS, DEATH_HOURS } from '../../../data/hunt-sessions.js';
@@ -46,8 +47,8 @@ export function guidePages(ctx) {
   const f = facts(), key = (id) => keyLabel(keyFor(ctx, id));
   const said = { farm_v1: key('farm'), work_v1: key('skills-trade'), training_v1: String(TRAINING_RULES.minLevel) };
   CHEST_KEYS.forEach((k, i) => { said['tower_v' + (i + 1)] = t('setguide.tower_from', { n: k.from }); });
-  return Object.entries(TOPICS).map(([id, [lines, rows]]) => ({ id, name: t('setguide.' + id), lines: Array.from({ length: lines }, (_, i) => t('setguide.' + id + '_' + (i + 1), f)),
-    rows: Array.from({ length: rows }, (_, i) => [t('setguide.' + id + '_r' + (i + 1)), said[id + '_v' + (i + 1)] || t('setguide.' + id + '_v' + (i + 1), f)]) }));
+  return Object.entries(TOPICS).map(([id, [lines, rows]]) => ({ id, name: t('setguide.top_' + id), lines: Array.from({ length: lines }, (_, i) => t('setguide.top_' + id + '_' + (i + 1), f)),
+    rows: Array.from({ length: rows }, (_, i) => [t('setguide.top_' + id + '_r' + (i + 1)), said[id + '_v' + (i + 1)] || t('setguide.top_' + id + '_v' + (i + 1), f)]) }));
 }
 
 export function guideHtml(ctx, v) {
@@ -56,4 +57,4 @@ export function guideHtml(ctx, v) {
     + '<article><h3>' + esc(p.name) + '</h3>' + p.lines.map((l) => '<p>' + esc(l) + '</p>').join('') + (p.rows.length ? '<div class="si-facts">' + p.rows.map(([k, x]) => IK.row(k, x)).join('') + '</div>' : '') + '</article>';
 }
 
-export const guideFoot = (ctx) => ['help.wiki', 'help.report', 'help.credits'].map((id) => IK.btn(ROWS[id].label, { act: 'open', attrs: { 'data-sid': id, title: t('setwin.' + ROWS[id].k + '_h', { key: keyLabel(keyFor(ctx, 'report')) }) } })).join('');
+export const guideFoot = (ctx) => ['help.wiki', 'help.report', 'help.credits'].map((id) => IK.btn(ROWS[id].label, { act: 'open', attrs: { 'data-sid': id, title: t('setwin.row_' + ROWS[id].k + '_h', { key: keyLabel(keyFor(ctx, 'report')) }) } })).join('');

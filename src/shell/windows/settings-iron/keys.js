@@ -5,6 +5,7 @@
 // anything else on the page so it opens no window: a key another window holds is swapped with it, a key that cannot move is refused by name, and
 // Esc or a press anywhere else gives up. The pick is one word for every hero (src/data/key-picks.js).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/setwin.js';
 import { SHELL_WINDOWS } from '../../../data/shell-windows.js';
 import { KEY_OWNERS, KEY_PICK, keysOf, mayTake, wordOfKeys } from '../../../data/key-picks.js';
 import { serverNowOf } from '../../../session/hunt-sections.js';
@@ -21,7 +22,10 @@ export const keyFor = (ctx, id) => keysNow(ctx)[id] || (SHELL_WINDOWS.find((w) =
 
 /** Every key a player can press, in the order the windows are listed: [{ id, name, key, label, fixed }]. */
 export function keyList(ctx) {
-  const now = keysNow(ctx), out = SHELL_WINDOWS.filter((w) => w.key && !w.escape).map((w) => ({ id: w.id, name: w.label, key: now[w.id] || w.key, fixed: !now[w.id] }));
+  /** @type {any} */
+  const now = keysNow(ctx);
+  /** @type {any[]} */
+  const out = SHELL_WINDOWS.filter((w) => w.key && !Object.hasOwn(w, 'escape')).map((w) => ({ id: w.id, name: w.label, key: now[w.id] || w.key, fixed: !now[w.id] }));
   out.splice(out.findIndex((k) => k.id === 'shop') + 1, 0, { id: 'shop:services', name: t('setwin.key_services'), key: now['shop:services'], fixed: false });
   return out.concat([{ id: 'escape', name: t('setwin.key_escape'), key: 'esc', fixed: true }, { id: 'leave', name: t('setwin.key_leave'), key: 'backspace', fixed: true }])
     .map((k) => Object.assign(k, { label: keyLabel(k.key) }));
@@ -46,7 +50,7 @@ export function setKeys(ctx, map) {
 /* The key pressed for window `id`: kept, swapped with the window that holds it, or refused. Answers the note. */
 function take(ctx, id, k) {
   const list = keyList(ctx), me = list.find((x) => x.id === id), other = list.find((x) => x.key === k && x.id !== id);
-  if (!mayTake(k)) return t('setwin.keys_no', { key: k === ' ' ? 'Space' : keyLabel(k) });
+  if (!mayTake(k)) return t('setwin.keys_no', { key: k === ' ' ? t('setwin.key_space') : keyLabel(k) });
   setKeys(ctx, Object.assign(keysNow(ctx), { [id]: k }, other ? { [other.id]: me.key } : null));
   return other ? t('setwin.keys_swap', { name: me.name, key: keyLabel(k), other: other.name, own: me.label }) : t('setwin.keys_set', { name: me.name, key: keyLabel(k) });
 }

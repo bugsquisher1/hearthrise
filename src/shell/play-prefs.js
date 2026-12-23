@@ -24,6 +24,7 @@ let extras = null, asking = false;
 let shown = null;
 const again = () => { if (shown) applyPlayPrefs(shown); };
 
+/** @type {ReadonlyArray<[string, any]>} */
 const WORDS = Object.freeze([['data-text-size', TEXT_SIZE], ['data-marks', MARK_COLOR]]);
 
 /** Write the picks of the heroes this account has open. */

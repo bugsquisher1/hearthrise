@@ -5,6 +5,7 @@
 // A press writes the HUD's own layout (hud.setVisible, the live switch's store), so the panel goes from the game's screen at once. Where each
 // panel stands is src/data/settings-iron.js PLAN. A panel the server does not offer now (the live events) is in neither.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/setwin.js';
 import { PLAN, ROWS } from '../../../data/settings-iron.js';
 import { read, visible, write } from '../../settings-model.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -20,12 +21,12 @@ const SHORT = Object.freeze({ hud_online: 1, hud_chat: 1, hud_events: 1, hud_bar
 
 export function planHtml(ctx, v, s) {
   const mine = s.rows.filter((id) => visible(ctx, ROWS[id]));
-  const press = (id, cls, inner, more) => '<button type="button" role="switch" class="si-panel ' + cls + '" data-hs-act="panel" data-panel="' + esc(id) + '" title="' + esc(t('setwin.' + ROWS[id].k + '_h')) + '"' + more + '>' + inner + '</button>';
+  const press = (id, cls, inner, more) => '<button type="button" role="switch" class="si-panel ' + cls + '" data-hs-act="panel" data-panel="' + esc(id) + '" title="' + esc(t('setwin.row_' + ROWS[id].k + '_h')) + '"' + more + '>' + inner + '</button>';
   return '<div class="si-plan"><div class="si-screen">' + groundHtml(165, 93) + mine.map((id) => {
     const [x, y, w, h] = PLAN[id], k = ROWS[id].k;
-    return press(id, 'si-spot', esc(t('setwin.' + k + (SHORT[k] ? '_s' : ''))), ' aria-label="' + esc(t('setwin.' + k)) + '" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px"');
-  }).join('') + '</div><div class="si-panels">' + mine.map((id) => press(id, 'si-check', '<i></i>' + esc(t('setwin.' + ROWS[id].k)), '')).join('')
-    + IK.btn(t('setwin.hud_open'), { act: 'open', attrs: { 'data-sid': 'ui.hudWindow', title: t('setwin.hud_open_h', { key: keyLabel(keyFor(ctx, 'hud')) }) } }) + '</div></div>';
+    return press(id, 'si-spot', esc(t('setwin.row_' + k + (SHORT[k] ? '_s' : ''))), ' aria-label="' + esc(t('setwin.row_' + k)) + '" style="left:' + x + 'px;' + 'top:' + y + 'px;' + 'width:' + w + 'px;' + 'height:' + h + 'px"');
+  }).join('') + '</div><div class="si-panels">' + mine.map((id) => press(id, 'si-check', '<i></i>' + esc(t('setwin.row_' + ROWS[id].k)), '')).join('')
+    + IK.btn(t('setwin.row_hud_open'), { act: 'open', attrs: { 'data-sid': 'ui.hudWindow', title: t('setwin.row_hud_open_h', { key: keyLabel(keyFor(ctx, 'hud')) }) } }) + '</div></div>';
 }
 
 export function patchPlan(page, ctx) {

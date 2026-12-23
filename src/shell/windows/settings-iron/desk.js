@@ -4,6 +4,7 @@
 // The press that turns it on asks the browser. It stands on only while both say yes: a browser that blocks them says so under the row.
 // Showing them is ../../desk-news.js.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/setwin.js';
 import { ROWS } from '../../../data/settings-iron.js';
 import { visible, write } from '../../settings-model.js';
 import { attr, text } from '../../../render/paint.js';

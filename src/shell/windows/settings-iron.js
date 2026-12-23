@@ -50,14 +50,14 @@ function build(root, name) {
   root.innerHTML = '<div class="si-side">' + IK.search({ placeholder: t('setwin.search'), label: t('setwin.search_label'), attrs: { 'data-hs-act': 'search' } })
     + '<nav class="si-cats" aria-label="' + esc(t('panes.setting_categories')) + '">' + PAGES.map((p) => '<button type="button" class="si-cat" data-hs-act="cat" data-cat="' + p.id + '">' + esc(t('setwin.cat_' + p.id)) + '</button>').join('') + '</nav>'
     + '<div class="si-legend">' + IK.sec(t('setwin.legend')) + [['hero', 'every_device'], ['all', 'every_device'], ['account', 'sign_in_privacy'], ['device', 'this_computer']]
-      .map(([id, k]) => '<div>' + scopeHtml(id, name) + '<small>' + esc(t('setwin.' + k)) + '</small></div>').join('') + '</div></div>'
+      .map(([id, k]) => '<div>' + scopeHtml(id, name) + '<small>' + esc(t('setwin.row_' + k)) + '</small></div>').join('') + '</div></div>'
     + '<div class="si-page" tabindex="-1"></div><div class="si-foot"></div>';
 }
 
 function relatedHtml(ctx, v) {
   const said = (id) => { const x = read(ctx, ROWS[id]); return x === true ? t('setwin.on') : x === false ? t('setwin.off') : x + '%'; };
   return [['ui.idleMotion', 'interface'], ['ui.windowOpacity', 'interface'], ['', 'combat'], ['fx.marks', 'effects'], ['fx.monster', 'effects']].map(([id, cat]) =>
-    '<div class="si-row"><span class="si-label">' + esc(id ? t('setwin.' + ROWS[id].k) : t('setwin.cat_combat')) + '</span><span class="si-go"><b>' + esc(id ? said(id) : combatHtml.current(ctx)) + '</b>'
+    '<div class="si-row"><span class="si-label">' + esc(id ? t('setwin.row_' + ROWS[id].k) : t('setwin.cat_combat')) + '</span><span class="si-go"><b>' + esc(id ? said(id) : combatHtml.current(ctx)) + '</b>'
     + IK.btn(t('setwin.view'), { act: 'cat', link: true, attrs: { 'data-cat': cat } }) + '</span></div>').join('');
 }
 
@@ -71,11 +71,11 @@ const DRAWN = Object.freeze({ related: relatedHtml, keys: keysHtml, guide: guide
 
 function pageHtml(ctx, v, name) {
   const p = PAGE_INDEX[v.cat];
-  if (v.form) return v.form === 'delete' ? wipeHtml(ctx, v) : changeHtml(v);
+  if (v.form) return v.form === 'delete' ? wipeHtml() : changeHtml(v);
   return (SHOWS.has(v.cat) ? previewHtml(v.cat) : '') + p.sections.map((s) => (s.id === 'guide' ? '' : headHtml(s, name))
     + (s.part ? PARTS[s.part](ctx, v, s) : s.rows.filter((id) => visible(ctx, ROWS[id])).map((id) => rowHtml(ROWS[id], { told: TOLD.has(v.cat), press: pressOf(ROWS[id]), say: { days: ACCOUNT_GRACE_DAYS } })).join(''))).join('');
 }
-const pressOf = (r) => (r.type === 'action' ? IK.btn(t('setwin.' + r.k + '_go'), { act: 'open', attrs: { 'data-sid': r.id } }) : '');
+const pressOf = (r) => (r.type === 'action' ? IK.btn(t('setwin.row_' + r.k + '_go'), { act: 'open', attrs: { 'data-sid': r.id } }) : '');
 
 /** Draw the window into its root. `want`: the live category a press elsewhere asked for. */
 export function patchIron(root, ctx, want) {

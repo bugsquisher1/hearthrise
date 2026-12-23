@@ -5,6 +5,7 @@
 // password, keeps its key while an answer is missing, and says the server's no in the live window's words. The confirmation takes the page, so
 // its press stands in view. What is typed here lives in its fields alone.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/setwin.js';
 import { ACCOUNT_DELETE_WORD, ACCOUNT_GRACE_DAYS, PASSWORD_MIN_LENGTH } from '../../../data/account-rules.js';
 import { ROWS } from '../../../data/settings-iron.js';
 import { exportData, requestDeletion, wordTyped } from '../../../session/account-privacy.js';
@@ -22,35 +23,35 @@ const TOLD = Object.freeze({ told: true });
 const saidHtml = (id) => '<p class="si-said" data-said="' + id + '" role="status" aria-live="polite"></p>';
 const field = (name, label, type, auto) => '<label class="si-field"><span>' + esc(label) + '</span><input name="' + name + '" type="' + type + '" data-hs-act="acc-type" autocomplete="' + auto + '" spellcheck="false"></label>';
 
-const askRow = (id, k) => lineHtml(t('setwin.' + k), id === 'mail' ? '\u00a0' : t('setwin.' + k + '_h'), IK.btn(t('setwin.' + k + '_go'), { act: 'acc-form', attrs: { 'data-form': id } }), TOLD) + saidHtml(id);
-export const signHtml = () => askRow('mail', 'email') + askRow('pass', 'password') + lineHtml(t('setwin.out'), t('setwin.out_h'), '<button type="button" class="hh-tool" data-app="sign-out">' + esc(t('setwin.out')) + '</button>', TOLD)
-  + lineHtml(t('setwin.others'), t('setwin.others_h'), IK.btn(t('setwin.others_go'), { act: 'acc-others' }), TOLD) + saidHtml('others');
+const askRow = (id, k) => lineHtml(t('setwin.row_' + k), id === 'mail' ? '\u00a0' : t('setwin.row_' + k + '_h'), IK.btn(t('setwin.row_' + k + '_go'), { act: 'acc-form', attrs: { 'data-form': id } }), TOLD) + saidHtml(id);
+export const signHtml = () => askRow('mail', 'email') + askRow('pass', 'password') + lineHtml(t('setwin.row_out'), t('setwin.row_out_h'), '<button type="button" class="hh-tool" data-app="sign-out">' + esc(t('setwin.row_out')) + '</button>', TOLD)
+  + lineHtml(t('setwin.row_others'), t('setwin.row_others_h'), IK.btn(t('setwin.row_others_go'), { act: 'acc-others' }), TOLD) + saidHtml('others');
 
-export const dataHtml = () => rowHtml(ROWS['account.data'], { told: true, press: IK.btn(t('setwin.data_go'), { act: 'acc-export' }) }) + saidHtml('data')
-  + rowHtml(ROWS['account.delete'], { told: true, say: { days: ACCOUNT_GRACE_DAYS }, press: IK.btn(t('setwin.del'), { act: 'acc-ask' }) });
+export const dataHtml = () => rowHtml(ROWS['account.data'], { told: true, press: IK.btn(t('setwin.row_data_go'), { act: 'acc-export' }) }) + saidHtml('data')
+  + rowHtml(ROWS['account.delete'], { told: true, say: { days: ACCOUNT_GRACE_DAYS }, press: IK.btn(t('setwin.row_del'), { act: 'acc-ask' }) });
 
 /** The page while the email or the password is changed. */
 export const changeHtml = (v) => (v.form === 'mail'
-  ? IK.sec(t('setwin.email_go')) + '<div class="si-form"><p>' + esc(t('setwin.email_what')) + '</p><div class="si-fields">' + field('acc-new', t('setwin.email_new'), 'email', 'email') + field('acc-password', t('setwin.password_now'), 'password', 'current-password')
-  : IK.sec(t('setwin.password_go')) + '<div class="si-form"><p>' + esc(t('setwin.password_what', { n: PASSWORD_MIN_LENGTH })) + '</p><div class="si-fields">' + field('acc-password', t('setwin.password_now'), 'password', 'current-password') + '<i></i>'
+  ? IK.sec(t('setwin.row_email_go')) + '<div class="si-form"><p>' + esc(t('setwin.email_what')) + '</p><div class="si-fields">' + field('acc-new', t('setwin.email_new'), 'email', 'email') + field('acc-password', t('setwin.password_now'), 'password', 'current-password')
+  : IK.sec(t('setwin.row_password_go')) + '<div class="si-form"><p>' + esc(t('setwin.password_what', { n: PASSWORD_MIN_LENGTH })) + '</p><div class="si-fields">' + field('acc-password', t('setwin.password_now'), 'password', 'current-password') + '<i></i>'
     + field('acc-new', t('setwin.password_new'), 'password', 'new-password') + field('acc-again', t('setwin.password_again'), 'password', 'new-password'))
-  + '</div>' + saidHtml('change') + '<div class="si-acts">' + IK.btn(t(v.form === 'mail' ? 'setwin.email_go' : 'setwin.password_go'), { act: 'acc-change', primary: true, off: true }) + IK.btn(t('setwin.cancel'), { act: 'acc-close' }) + '</div></div>';
+  + '</div>' + saidHtml('change') + '<div class="si-acts">' + IK.btn(t(v.form === 'mail' ? 'setwin.row_email_go' : 'setwin.row_password_go'), { act: 'acc-change', primary: true, off: true }) + IK.btn(t('setwin.cancel'), { act: 'acc-close' }) + '</div></div>';
 
 /** The deletion's confirmation, the page's own while it is asked. */
-export const wipeHtml = () => IK.sec(t('setwin.del')) + '<div class="si-form"><p class="is-lead">' + esc(t('setwin.del_ask')) + '</p><p>' + esc(t('setwin.del_what', { days: ACCOUNT_GRACE_DAYS })) + '</p><p>' + esc(t('setwin.del_town')) + '</p><div class="si-fields">'
-  + field('acc-word', t('setwin.del_type', { word: ACCOUNT_DELETE_WORD }), 'text', 'off') + field('acc-password', t('setwin.password'), 'password', 'current-password') + '</div>' + saidHtml('delete')
-  + '<div class="si-acts">' + IK.btn(t('setwin.del'), { act: 'acc-delete', primary: true, off: true }) + IK.btn(t('setwin.cancel'), { act: 'acc-close' }) + '</div></div>';
+export const wipeHtml = () => IK.sec(t('setwin.row_del')) + '<div class="si-form"><p class="is-lead">' + esc(t('setwin.del_ask')) + '</p><p>' + esc(t('setwin.del_what', { days: ACCOUNT_GRACE_DAYS })) + '</p><p>' + esc(t('setwin.del_town')) + '</p><div class="si-fields">'
+  + field('acc-word', t('setwin.del_type', { word: ACCOUNT_DELETE_WORD }), 'text', 'off') + field('acc-password', t('setwin.row_password'), 'password', 'current-password') + '</div>' + saidHtml('delete')
+  + '<div class="si-acts">' + IK.btn(t('setwin.row_del'), { act: 'acc-delete', primary: true, off: true }) + IK.btn(t('setwin.cancel'), { act: 'acc-close' }) + '</div></div>';
 
 const typed = (root, name) => { const e = root.querySelector('[name="' + name + '"]'); return e ? e.value : ''; };
 
 export function patchAccount(page, ctx, v) {
   for (const p of page.querySelectorAll('[data-said]')) text(p, v.said[p.getAttribute('data-said')] || '');
   const go = page.querySelector('[data-hs-act="acc-delete"]'), dl = page.querySelector('[data-hs-act="acc-export"]');
-  if (go) { prop(go, 'disabled', !!v.busy || !ctx.account || !wordTyped(typed(page, 'acc-word')) || !typed(page, 'acc-password')); text(go, v.busy === 'delete' ? t('account.deleting') : t('setwin.del')); }
-  if (dl) { prop(dl, 'disabled', !!v.busy || !ctx.account); text(dl, v.busy === 'data' ? t('account.data_busy') : t('setwin.data_go')); }
+  if (go) { prop(go, 'disabled', !!v.busy || !ctx.account || !wordTyped(typed(page, 'acc-word')) || !typed(page, 'acc-password')); text(go, v.busy === 'delete' ? t('account.deleting') : t('setwin.row_del')); }
+  if (dl) { prop(dl, 'disabled', !!v.busy || !ctx.account); text(dl, v.busy === 'data' ? t('account.data_busy') : t('setwin.row_data_go')); }
   const ch = page.querySelector('[data-hs-act="acc-change"]'), others = page.querySelector('[data-hs-act="acc-others"]'), mail = page.querySelector('[data-hs-act="acc-form"][data-form="mail"]');
-  if (ch) { prop(ch, 'disabled', !!v.busy || !ctx.account || [...page.querySelectorAll('.si-field > input')].some((e) => !e.value)); text(ch, v.busy === 'change' ? t('setwin.saving') : t(v.form === 'mail' ? 'setwin.email_go' : 'setwin.password_go')); }
-  if (others) { prop(others, 'disabled', !!v.busy || !ctx.account); text(others, v.busy === 'others' ? t('setwin.others_busy') : t('setwin.others_go')); }
+  if (ch) { prop(ch, 'disabled', !!v.busy || !ctx.account || [...page.querySelectorAll('.si-field > input')].some((e) => !e.value)); text(ch, v.busy === 'change' ? t('setwin.saving') : t(v.form === 'mail' ? 'setwin.row_email_go' : 'setwin.row_password_go')); }
+  if (others) { prop(others, 'disabled', !!v.busy || !ctx.account); text(others, v.busy === 'others' ? t('setwin.others_busy') : t('setwin.row_others_go')); }
   if (mail && ctx.account) text(mail.closest('.si-row').querySelector('small'), maskedEmail(ctx.account.auth.email()) || '\u00a0');
   for (const e of page.querySelectorAll('.si-field > input')) prop(e, 'readOnly', !!v.busy);
 }

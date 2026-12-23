@@ -10,7 +10,7 @@ import { SHELL_WINDOWS } from './shell-windows.js';
 /* Enter starts a line of Chat, Esc closes, Backspace leaves a hunt and F sends a report: these never move. */
 const FIXED = new Set(['enter', 'escape', 'f']);
 /** Every key that may move: its owner -> the key it has until the player says otherwise. */
-export const KEY_OWNERS = Object.freeze(Object.fromEntries(SHELL_WINDOWS.flatMap((w) => [...(w.key && !FIXED.has(w.key) ? [[w.id, w.key]] : []),
+export const KEY_OWNERS = Object.freeze(Object.fromEntries(SHELL_WINDOWS.flatMap((/** @type {any} */ w) => [...(w.key && !FIXED.has(w.key) ? [[w.id, w.key]] : []),
   ...Object.entries(w.tabKeys || {}).map(([k, tab]) => [w.id + ':' + tab, k])])));
 /** A key a window may take: a letter the hero does not walk with (WASD) and F does not hold, or one of the plain marks. A number is an action's. */
 export const mayTake = (k) => /^[bceg-rt-vx-z[\];'.,/-]$/.test(k);

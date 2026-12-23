@@ -8,7 +8,7 @@
 /* one height whatever the page, so a page never moves the window; the page scrolls by itself and the foot stays in view */
 :root[data-ui="iron"] .hs-win[data-hs-win="settings"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 :root[data-ui="iron"] .si { flex: 0 1 auto; height: 640px; min-height: 0; container: si / size; display: grid; grid-template: minmax(0, 1fr) auto / 168px minmax(0, 1fr); column-gap: 24px; margin: 0; padding: 0 4px;
-  --si-hero: var(--k-ember-3); --si-all: var(--k-gold); --si-acct: var(--k-gain); --si-dev: var(--k-mp-0); font: 500 var(--t-small)/18px var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
+  --si-hero: var(--k-ember-3); --si-all: var(--k-gold); --si-acct: var(--k-gain); --si-dev: var(--k-mp-0); font: 500 var(--t-small)/1 var(--f-ui); line-height: 18px; font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
 :root[data-ui="iron"] .si [hidden] { display: none; }
 :root[data-ui="iron"] .si :is(p, h3) { margin: 0; }
 
@@ -16,7 +16,7 @@
 :root[data-ui="iron"] .si-side { grid-row: 1; display: flex; flex-direction: column; min-height: 0; }
 :root[data-ui="iron"] .si-side > .ik-search { flex: none; margin-bottom: 7px; }
 :root[data-ui="iron"] .si-cats { display: flex; flex-direction: column; min-height: 0; overflow: hidden auto; }
-:root[data-ui="iron"] .si :is(.si-cats, .si-topics) > .si-cat { position: relative; flex: none; margin: 0; padding: 5px 10px; min-height: 0; border: 0; background: none; box-shadow: none; text-align: left; cursor: pointer; font: 700 var(--t-body)/20px var(--f-label); letter-spacing: .03em; color: var(--k-tab); }
+:root[data-ui="iron"] .si :is(.si-cats, .si-topics) > .si-cat { position: relative; flex: none; margin: 0; padding: 5px 10px; min-height: 0; border: 0; background: none; box-shadow: none; text-align: left; cursor: pointer; font: 700 var(--t-body)/1 var(--f-label); line-height: 20px; letter-spacing: .03em; color: var(--k-tab); }
 :root[data-ui="iron"] .si :is(.si-cats, .si-topics) > .si-cat:hover { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .si :is(.si-cats, .si-topics) > .si-cat[aria-current] { color: var(--k-tab-on); background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-1) 18%, transparent), transparent); }
 :root[data-ui="iron"] .si :is(.si-cats, .si-topics) > .si-cat[aria-current]::before { content: ''; position: absolute; left: 0; top: 5px; bottom: 5px; width: 2px; background: var(--k-ember-2); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--k-ember-2) 50%, transparent); }
@@ -24,24 +24,24 @@
 :root[data-ui="iron"] .si-legend { margin-top: auto; padding-top: 6px; }
 :root[data-ui="iron"] .si-legend > .ik-sec { margin: 0 0 3px; }
 :root[data-ui="iron"] .si-legend > div:not(.ik-sec) { padding: 2px 0; }
-:root[data-ui="iron"] .si-legend small { display: block; padding-left: 14px; font: 500 var(--t-micro)/15px var(--f-ui); color: var(--k-meta); }
-:root[data-ui="iron"] .si-scope { --s: var(--si-all); display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font: 700 var(--t-micro)/16px var(--f-label); letter-spacing: .03em; white-space: nowrap; color: color-mix(in srgb, var(--s) 55%, var(--k-value)); }
-:root[data-ui="iron"] .si-scope > i { flex: none; width: 8px; height: 8px; background: var(--s); box-shadow: 0 0 0 1px var(--k-void); }
-:root[data-ui="iron"] .si-scope.is-hero { --s: var(--si-hero); }
-:root[data-ui="iron"] .si-scope.is-account { --s: var(--si-acct); }
-:root[data-ui="iron"] .si-scope.is-device { --s: var(--si-dev); }
+:root[data-ui="iron"] .si-legend small { display: block; padding-left: 14px; font: 500 var(--t-micro)/1 var(--f-ui); line-height: 15px; color: var(--k-meta); }
+:root[data-ui="iron"] .si-scope { --si-c: var(--si-all); display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font: 700 var(--t-micro)/1 var(--f-label); line-height: 16px; letter-spacing: .03em; white-space: nowrap; color: color-mix(in srgb, var(--si-c) 55%, var(--k-value)); }
+:root[data-ui="iron"] .si-scope > i { flex: none; width: 8px; height: 8px; background: var(--si-c); box-shadow: 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .si-scope.is-hero { --si-c: var(--si-hero); }
+:root[data-ui="iron"] .si-scope.is-account { --si-c: var(--si-acct); }
+:root[data-ui="iron"] .si-scope.is-device { --si-c: var(--si-dev); }
 
 /* ── THE PAGE ── */
 :root[data-ui="iron"] .si-page { grid-row: 1; min-width: 0; min-height: 0; overflow: hidden auto; padding-right: 8px; outline: none; }
 :root[data-ui="iron"] .si-sec { margin: 12px 0 3px; }
 :root[data-ui="iron"] .si-page > .si-sec:first-child { margin-top: 2px; }
-:root[data-ui="iron"] .si-sec > .si-scope { order: 9; padding: 0 7px 1px; box-shadow: inset 0 0 0 1px var(--s); }
+:root[data-ui="iron"] .si-sec > .si-scope { order: 9; padding: 0 7px 1px; box-shadow: inset 0 0 0 1px var(--si-c); }
 :root[data-ui="iron"] .si-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 31px; padding: 0 8px 0 2px; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .si-row:hover { background: color-mix(in srgb, var(--k-groove) 22%, transparent); color: var(--k-value); }
 :root[data-ui="iron"] .si-row.is-told { padding-top: 6px; padding-bottom: 7px; }
 :root[data-ui="iron"] .si-label { flex: 1; min-width: 0; }
-:root[data-ui="iron"] .si-label > small { display: block; font: 500 var(--t-micro)/17px var(--f-ui); color: var(--k-count); }
-:root[data-ui="iron"] .si-label > em { margin-left: 6px; font: 500 var(--t-micro)/17px var(--f-ui); color: var(--k-meta); }
+:root[data-ui="iron"] .si-label > small { display: block; font: 500 var(--t-micro)/1 var(--f-ui); line-height: 17px; color: var(--k-count); }
+:root[data-ui="iron"] .si-label > em { margin-left: 6px; font: 500 var(--t-micro)/1 var(--f-ui); line-height: 17px; color: var(--k-meta); }
 :root[data-ui="iron"] .si-row > :is(.hh-tool, .hw-primary, .si-go) { flex: none; margin: 0; white-space: nowrap; }
 :root[data-ui="iron"] .si-go { display: flex; align-items: center; gap: 12px; }
 :root[data-ui="iron"] .si-go > b { color: var(--k-value); }
@@ -60,8 +60,8 @@
 /* a slider: an ember trail in a groove under a bronze handle */
 :root[data-ui="iron"] .si-slide { flex: none; display: flex; align-items: center; gap: 12px; }
 :root[data-ui="iron"] .si-slide > output { width: 42px; text-align: right; font-weight: 700; color: var(--k-value); }
-:root[data-ui="iron"] .si input[type="range"] { -webkit-appearance: none; appearance: none; width: 210px; height: 20px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
-:root[data-ui="iron"] .si input[type="range"]::-webkit-slider-runnable-track { height: 8px; background: linear-gradient(90deg, var(--k-ember-1), var(--k-ember-3)) 2px 50% / calc(var(--v) * 1% - 2px) 4px no-repeat, var(--k-void); box-shadow: 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .si input[type="range"] { --si-v: 0; -webkit-appearance: none; appearance: none; width: 210px; height: 20px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+:root[data-ui="iron"] .si input[type="range"]::-webkit-slider-runnable-track { height: 8px; background: linear-gradient(90deg, var(--k-ember-1), var(--k-ember-3)) 2px 50% / calc(var(--si-v) * 1% - 2px) 4px no-repeat, var(--k-void); box-shadow: 0 0 0 1px var(--k-rule-dark); }
 :root[data-ui="iron"] .si input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 20px; margin-top: -6px; border: 0; border-radius: 0; background: linear-gradient(var(--k-gold) 0 2px, var(--k-bronze) 2px 16px, var(--k-bronze-dd) 16px); box-shadow: 0 0 0 2px var(--k-void); }
 :root[data-ui="iron"] .si input[type="range"]::-moz-range-track { height: 8px; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-rule-dark); }
 :root[data-ui="iron"] .si input[type="range"]::-moz-range-progress { height: 4px; background: var(--k-ember-2); }
@@ -89,10 +89,10 @@
 /* ── THE SMALL FIGHT: art px at two screen px, words over it as the World prints them ── */
 :root[data-ui="iron"] .si-preview { position: relative; width: 600px; margin: 0 auto; overflow: hidden; box-shadow: 0 0 0 2px var(--k-void); }
 :root[data-ui="iron"] .si-preview > canvas { display: block; width: 600px; height: auto; image-rendering: pixelated; }
-:root[data-ui="iron"] .si-preview > b { position: absolute; bottom: 3px; transform: translateX(-50%); font: 700 var(--t-micro)/16px var(--f-label); letter-spacing: .05em; color: var(--k-value); }
+:root[data-ui="iron"] .si-preview > b { position: absolute; bottom: 3px; transform: translateX(-50%); font: 700 var(--t-micro)/1 var(--f-label); line-height: 16px; letter-spacing: .05em; color: var(--k-value); }
 :root[data-ui="iron"] .si-preview > :is(b, div) { text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
-:root[data-ui="iron"] .si-preview > div > span { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font: 700 var(--t-body)/16px var(--f-ui); font-variant-numeric: lining-nums; }
-:root[data-ui="iron"] .si-preview.is-large > div > span { font-size: calc(var(--t-body) * 1.4); line-height: 22px; }
+:root[data-ui="iron"] .si-preview > div > span { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font: 700 var(--t-body)/1 var(--f-ui); line-height: 16px; font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .si-preview.is-large > div > span { font-size: var(--t-h2); line-height: 22px; }
 :root[data-ui="iron"] .si-preview .is-going { opacity: .5; }
 :root[data-ui="iron"] .si-preview .is-hit { color: var(--world-float-hit); }
 :root[data-ui="iron"] .si-preview .is-crit { color: var(--world-float-crit); }
@@ -111,7 +111,7 @@
 :root[data-ui="iron"] .si .si-spot[aria-checked="true"] { color: var(--k-ink); background: var(--k-body); box-shadow: inset 0 0 0 1px var(--k-void), inset 0 0 0 2px var(--k-bronze); opacity: 1; }
 :root[data-ui="iron"] .si .si-spot:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1px var(--k-void), inset 0 0 0 2px var(--k-btn-sel); opacity: 1; outline: none; }
 :root[data-ui="iron"] .si-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-content: start; }
-:root[data-ui="iron"] .si .si-check { display: flex; align-items: center; gap: 8px; min-height: 0; margin: 0; padding: 3px 0; border: 0; background: none; box-shadow: none; text-align: left; cursor: pointer; font: 500 var(--t-small)/20px var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .si .si-check { display: flex; align-items: center; gap: 8px; min-height: 0; margin: 0; padding: 3px 0; border: 0; background: none; box-shadow: none; text-align: left; cursor: pointer; font: 500 var(--t-small)/1 var(--f-ui); line-height: 20px; color: var(--k-label); }
 :root[data-ui="iron"] .si .si-check:hover { color: var(--k-value); }
 :root[data-ui="iron"] .si-check > i { flex: none; width: 14px; height: 14px; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .si-check[aria-checked="true"] > i { background: linear-gradient(var(--k-ember-3), var(--k-ember-1)) 50% / 8px 8px no-repeat, var(--k-void); box-shadow: inset 0 0 0 1px var(--k-bronze); }
@@ -120,21 +120,21 @@
 /* ── KEYS, THE GUIDE, THE FORMS ── */
 :root[data-ui="iron"] .si-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
 :root[data-ui="iron"] .si-keys > .si-row { min-height: 32px; }
-:root[data-ui="iron"] .si .si-key { flex: none; display: inline-block; box-sizing: border-box; min-width: 30px; min-height: 0; margin: 0; padding: 0 6px; border: 0; border-radius: 0; text-align: center; font: 700 var(--t-micro)/20px var(--f-ui); color: var(--k-value); background: linear-gradient(var(--k-groove), var(--k-rule-dark)); box-shadow: 0 0 0 1px var(--k-void), 0 2px 0 1px var(--k-void); }
+:root[data-ui="iron"] .si .si-key { flex: none; display: inline-block; box-sizing: border-box; min-width: 30px; min-height: 0; margin: 0; padding: 0 6px; border: 0; border-radius: 0; text-align: center; font: 700 var(--t-micro)/1 var(--f-ui); line-height: 20px; color: var(--k-value); background: linear-gradient(var(--k-groove), var(--k-rule-dark)); box-shadow: 0 0 0 1px var(--k-void), 0 2px 0 1px var(--k-void); }
 :root[data-ui="iron"] .si [data-key-of].si-key { cursor: pointer; }
 :root[data-ui="iron"] .si [data-key-of].si-key:is(:hover, :focus-visible) { color: var(--k-ink); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-btn-sel); outline: none; }
 :root[data-ui="iron"] .si [data-key-of].si-key.is-on { color: var(--k-ink); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-ember-1); }
 :root[data-ui="iron"] .si .si-key.is-fixed { color: var(--k-count); background: none; box-shadow: 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .si-guide { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 20px; }
 :root[data-ui="iron"] .si-topics { display: flex; flex-direction: column; }
-:root[data-ui="iron"] .si .si-topics > .si-cat { padding: 4px 10px; font: 500 var(--t-small)/19px var(--f-ui); letter-spacing: 0; }
+:root[data-ui="iron"] .si .si-topics > .si-cat { padding: 4px 10px; font: 500 var(--t-small)/1 var(--f-ui); line-height: 19px; letter-spacing: 0; }
 :root[data-ui="iron"] .si-guide h3 { margin: 2px 0 9px; font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--k-value); }
 :root[data-ui="iron"] .si-guide article > p { margin: 0 0 8px; font: 500 var(--t-body)/1.45 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .si-facts { margin-top: 12px; }
 :root[data-ui="iron"] .si-facts > .ik-row > b { white-space: normal; text-align: right; }
 :root[data-ui="iron"] .si-form { padding-top: 8px; }
 :root[data-ui="iron"] .si-form > p { margin: 0 0 8px; line-height: 20px; max-width: 64ch; }
-:root[data-ui="iron"] .si-form > p.is-lead { font: 700 var(--t-body)/20px var(--f-ui); color: var(--k-loss); }
+:root[data-ui="iron"] .si-form > p.is-lead { font: 700 var(--t-body)/1 var(--f-ui); line-height: 20px; color: var(--k-loss); }
 :root[data-ui="iron"] .si-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0 8px; }
 :root[data-ui="iron"] .si-field > span { display: block; margin-bottom: 4px; }
 :root[data-ui="iron"] .si .si-field > input { box-sizing: border-box; width: 100%; height: calc(17 * var(--m-ap)); padding: 0 6px; border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; background: none; box-shadow: none; outline: none; font: 500 var(--t-body)/1 var(--f-ui); color: var(--k-ink); }

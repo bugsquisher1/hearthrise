@@ -13,6 +13,7 @@ export const maskedEmail = (email) => String(email || '').replace(/^(.)[^@]*(?=@
 
 /* The auth server asked for { email } or { password }: { ok, user } or its no in its own words ('' for one with none). An email that has an account
    already reads as one that can't be used. */
+/** @returns {Promise<{ ok: boolean, message?: string, user?: any }>} */
 async function change(auth, what) {
   try {
     const { data, error } = await auth.client.updateUser(what, { emailRedirectTo: auth.redirectTo });

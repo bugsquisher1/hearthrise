@@ -5,6 +5,7 @@
 // switch thrown by hand makes it Custom, since the lit preset is always worked out from what stands. Apply to All Heroes copies the viewed
 // hero's to every hero this account has open, and says so when one is not.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/setwin.js';
 import { FLOATS, PRESETS, ROWS } from '../../../data/settings-iron.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { peersOf, read } from '../../settings-model.js';
@@ -23,7 +24,7 @@ export function combatHtml() {
   return '<div class="si-presets" role="group" aria-label="' + esc(t('setwin.sec_presets')) + '">' + PRESETS.map((p) => IK.btn(t('setwin.pre_' + p.id), { act: 'preset', attrs: { 'data-id': p.id, title: t('setwin.pre_' + p.id + '_h') } })).join('') + '</div>'
     + '<div class="si-copy"></div>' + rowHtml(ROWS['text.from'])
     + '<div class="si-table"><b>' + esc(t('setwin.show_over')) + '</b><b>' + esc(t('setwin.monsters')) + '</b><b>' + esc(t('setwin.bosses')) + '</b>'
-    + FLOATS.map((f) => '<span>' + esc(t('setwin.f_' + f)) + '</span><span>' + switchHtml(ROWS['float.' + f + '.regular']) + '</span><span>' + switchHtml(ROWS['float.' + f + '.boss']) + '</span>').join('') + '</div>';
+    + FLOATS.map((f) => '<span>' + esc(t('setwin.flt_' + f)) + '</span><span>' + switchHtml(ROWS['float.' + f + '.regular']) + '</span><span>' + switchHtml(ROWS['float.' + f + '.boss']) + '</span>').join('') + '</div>';
 }
 /** The name of the preset the viewed hero's settings are, or Custom. */
 combatHtml.current = (ctx) => { const p = lit(ctx); return t('setwin.pre_' + (p ? p.id : 'custom')); };

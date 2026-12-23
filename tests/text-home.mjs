@@ -55,9 +55,6 @@ export const DIRS = ['src/shell/', 'src/hunt-view/', 'src/app/', 'src/social/'];
 
 /* Strings the tokenizer takes for player text that no player reads. Each names its file, its exact text and why. */
 export const ALLOW = Object.freeze([
-  { file: 'src/shell/windows/talents/iron-map.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the fire stands still for it' },
-  { file: 'src/shell/windows/market/iron-scales.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the Weighhouse scales stand still for it' },
-  { file: 'src/shell/windows/town-iron/strip.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the House, Farm and Havora scenes stand still for it' },
 ]);
 
 // ── The tokenizer the review page uses (.claude/text-review/extract.mjs imports it) ──────────────────

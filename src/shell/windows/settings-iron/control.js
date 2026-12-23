@@ -11,8 +11,8 @@ import { attr, prop, style, text } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 
-export const labelOf = (r) => (r.bind && r.bind.store === 'float' ? t('setwin.over', { name: t('setwin.f_' + r.bind.type), target: t(r.bind.target === 'boss' ? 'setwin.bosses' : 'setwin.monsters') }) : t('setwin.' + r.k));
-export const helpOf = (r, say) => (r.k ? t('setwin.' + r.k + '_h', say) : labelOf(r));
+export const labelOf = (r) => (r.bind && r.bind.store === 'float' ? t('setwin.over', { name: t('setwin.flt_' + r.bind.type), target: t(r.bind.target === 'boss' ? 'setwin.bosses' : 'setwin.monsters') }) : t('setwin.row_' + r.k));
+export const helpOf = (r, say) => (r.k ? t('setwin.row_' + r.k + '_h', say) : labelOf(r));
 
 /** The switch alone (the combat text table puts two on a line). */
 export const switchHtml = (r) => '<button type="button" role="switch" aria-checked="false" class="si-tog" data-hs-act="tog" data-sid="' + esc(r.id) + '" aria-label="' + esc(labelOf(r)) + '"><i></i></button>';
@@ -20,7 +20,7 @@ export const switchHtml = (r) => '<button type="button" role="switch" aria-check
 function controlHtml(r) {
   const at = 'data-hs-act="set" data-sid="' + esc(r.id) + '" aria-label="' + esc(labelOf(r)) + '"';
   if (r.type === 'toggle') return switchHtml(r);
-  if (r.type === 'choice') return '<select class="si-pick" ' + at + '>' + r.options.map((o) => '<option value="' + esc(o.value) + '">' + esc(o.k ? t('setwin.' + o.k) : o.label) + '</option>').join('') + '</select>';
+  if (r.type === 'choice') return '<select class="si-pick" ' + at + '>' + r.options.map((o) => '<option value="' + esc(o.value) + '">' + esc(o.k ? t('setwin.row_' + o.k) : o.label) + '</option>').join('') + '</select>';
   if (r.type === 'slider') return '<span class="si-slide"><input type="range" min="' + r.options.min + '" max="' + r.options.max + '" step="' + r.options.step + '" ' + at + '><output></output></span>';
   return '';
 }
@@ -40,7 +40,7 @@ export function patchRows(box, ctx, rows, off) {
     else if (r.type === 'choice') { if (c.ownerDocument.activeElement !== c || c.value !== String(v)) prop(c, 'value', String(v)); }
     else {
       if (c.ownerDocument.activeElement !== c || Number(c.value) !== v) prop(c, 'value', String(v));
-      style(c, '--v', String(((v - r.options.min) / (r.options.max - r.options.min)) * 100));
+      style(c, '--si-v', String(((v - r.options.min) / (r.options.max - r.options.min)) * 100));
       text(c.nextElementSibling, v + (r.options.unit || '%'));
     }
     if (r.type !== 'toggle') prop(c, 'disabled', !!(off && off(r)));

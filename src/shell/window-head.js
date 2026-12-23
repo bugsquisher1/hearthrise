@@ -59,8 +59,8 @@ export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx)) +
 /** Every open window's band with the keys as they are now (the player changed one: play-prefs.js). */
 export function patchHeadKeys(ctx) {
   const rows = ctx.wm.rows(), touch = keylessOn(ctx);
-  for (const win of ctx.doc.querySelectorAll('.hs-win[data-hs-win]')) {
-    const row = rows.find((r) => r.id === win.getAttribute('data-hs-win')), chip = win.querySelector(':scope > .hs-win-head .hs-key'), line = win.querySelector(':scope > p.hs-win-help, :scope > .hs-win-help > p');
+  for (const box of ctx.doc.querySelectorAll('.hs-win[data-hs-win]')) {
+    const row = rows.find((r) => r.id === box.getAttribute('data-hs-win')), chip = box.querySelector(':scope > .hs-win-head .hs-key'), line = box.querySelector(':scope > p.hs-win-help, :scope > .hs-win-help > p');
     if (!row || !row.key) continue;
     if (chip) chip.outerHTML = keyChip(keyOf(row));
     if (line) text(line, helpLine(row, touch));

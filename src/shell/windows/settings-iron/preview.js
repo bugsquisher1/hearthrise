@@ -94,7 +94,7 @@ export function mountPreview(box, ctx) {
       const idle = (set, id) => (still ? 0 : Math.floor((now * 5) / 1000)), at = (a, n) => T >= a && T < a + n;
       g.globalAlpha = 1; g.drawImage(back, 0, 0);
       const texts = [];
-      [['regular', W * 0.25, 'rat', 'outfit_berserker'], ['boss', W * 0.75, 'rat_king', 'outfit_knight']].forEach(([target, mid, foe, hero], i) => {
+      /** @type {['regular' | 'boss', number, string, string][]} */ ([['regular', W * 0.25, 'rat', 'outfit_berserker'], ['boss', W * 0.75, 'rat_king', 'outfit_knight']]).forEach(([target, mid, foe, hero], i) => {
         const hx = mid - 28, fx = mid + 22, ax = hx - 24, own = show === 'effects' && i ? val('fx.peer') / 100 : val('fx.self') / 100, tall = i ? 46 : 28;
         const fxAt = (id, from, x, y, alpha, bright) => { const f = frameOf(vfx, id, 'play', 's'), life = (f.list.length * 1000) / f.fps, age = T - from; if (age < 0 || age >= life || alpha <= 0) return; g.globalAlpha = alpha * (bright && soft ? Math.min(0.75, age / life) : 1); draw(g, vfx, id, 'play', 's', Math.floor((age * f.fps) / 1000), x, y); g.globalAlpha = 1; };
         if (at(900, 700)) mark(g, hx, foot, (T - 900) / 700, val('fx.marks') / 100, tone);
@@ -123,7 +123,7 @@ export function mountPreview(box, ctx) {
           if (age < 0 || age > (long || 1000) || (mine && ally) || !floatShown(ctx.character, type, target)) continue;
           const up = long ? 0 : Math.floor(Math.min(1, age / 700) * 13);
           const x = who === 'ally' ? ax : who === 'foe+' ? fx + 14 : who === 'side' ? fx + 24 : who === 'hero' ? hx : fx, y = (who === 'ally' ? foot - 50 : who === 'hero' ? foot - 42 : foot - tall) - up;
-          texts.push('<span class="is-' + color + (age > 800 && !long ? ' is-going' : '') + '" style="left:' + Math.round(x * 2) + 'px;top:' + y * 2 + 'px">' + esc(words) + '</span>');
+          texts.push('<span class="is-' + color + (age > 800 && !long ? ' is-going' : '') + '" style="left:' + Math.round(x * 2) + 'px;' + 'top:' + y * 2 + 'px">' + esc(words) + '</span>');
         }
       });
       const html = texts.join('');

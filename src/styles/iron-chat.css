@@ -49,7 +49,7 @@
 :root[data-ui="iron"] .hk-chat .hc-time { margin-right: 4px; color: var(--k-count); }
 :root[data-ui="iron"] .hk-chat.is-untimed .hc-time { display: none; }
 /* Settings, Chat Text Size: Large */
-:root[data-ui="iron"] .hk-chat.is-big-text .hc-log .hc-line { font-size: calc(var(--t-small) * 1.25); }
+:root[data-ui="iron"] .hk-chat.is-big-text .hc-log .hc-line { font-size: var(--t-lead); }
 :root[data-ui="iron"] .hk-chat .hc-line.is-system { color: var(--k-say-system); }
 /* a speaker is their room's colour, on every tab */
 :root[data-ui="iron"] .hk-chat :is(.hk-room[data-room], .hc-line[data-room] :is(.hc-name, .hk-tag, .hc-npc)) { color: var(--k-say-global); }

@@ -4,6 +4,7 @@
 // Restore Defaults is one page's: it asks first, then writes every changed setting's default the way a press would, and Undo writes back what
 // they were. The language and the session recording are never among them (src/data/settings-iron.js KEEP), and the account's page has none.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/setwin.js';
 import { restorable } from '../../../data/settings-iron.js';
 import { read, visible, write } from '../../settings-model.js';
 import { IK } from '../../../render/iron-kit.js';

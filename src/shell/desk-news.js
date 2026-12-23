@@ -38,14 +38,14 @@ export function snapOf(cs) {
 
 /** What happened to a hero between two reads. */
 export function newsBetween(was, now) {
-  const out = [], name = now.name || was.name, say = (id, pick, key, vars) => out.push({ id, pick, slot: now.slot, text: t('setwin.' + key, Object.assign({ name }, vars)) });
+  const out = [], name = now.name || was.name, note = (id, pick, key, vars) => out.push({ id, pick, slot: now.slot, text: t('setwin.' + key, Object.assign({ name }, vars)) });
   if (was.hunt && !was.hunt.ended && (!now.hunt || now.hunt.id !== was.hunt.id || now.hunt.ended)) {
     const h = now.hunt && now.hunt.id === was.hunt.id ? now.hunt : was.hunt;
-    if (h.died) say('die:' + h.id, 'die', 'dn_die'); else if (h.trains) say('done:' + h.id, 'done', 'dn_train'); else say('end:' + h.id, 'end', 'dn_end');
+    if (h.died) note('die:' + h.id, 'die', 'dn_die'); else if (h.trains) note('done:' + h.id, 'done', 'dn_train'); else note('end:' + h.id, 'end', 'dn_end');
   }
-  if (was.job && now.now >= was.job.endsAt) say('job:' + was.job.id, 'done', 'dn_job', { job: was.job.name });
-  if (was.full === false && now.full) say('stam:' + now.slot + ':' + Math.floor(now.now / 60000), 'stam', 'dn_stam');
-  if (was.found && now.found) { const had = new Set(was.found.map((p) => p.id)); for (const p of now.found) if (!had.has(p.id)) say('piece:' + p.id, 'rare', p.signature ? 'dn_signature' : 'dn_rare'); }
+  if (was.job && now.now >= was.job.endsAt) note('job:' + was.job.id, 'done', 'dn_job', { job: was.job.name });
+  if (was.full === false && now.full) note('stam:' + now.slot + ':' + Math.floor(now.now / 60000), 'stam', 'dn_stam');
+  if (was.found && now.found) { const had = new Set(was.found.map((p) => p.id)); for (const p of now.found) if (!had.has(p.id)) note('piece:' + p.id, 'rare', p.signature ? 'dn_signature' : 'dn_rare'); }
   return out;
 }
 

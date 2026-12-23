@@ -9,7 +9,7 @@ name: Shared test database
 
 on:
   push:
-    branches: [main, claude/project-thread-8nuz1t]
+    branches: [main]
     paths:
       - 'supabase/schema.sql'
       - 'supabase/migrations/**'

@@ -103,7 +103,7 @@ export function lootKept(cards, order = [], told = null) {
     const row = byItem.get(it) || { it, n: 0, use: [], slots: [] };
     row.n += n; row.slots.push(slot); byItem.set(it, row);
   }
-  for (const l of told || []) { const row = byItem.get(l.item) || { it: l.item, use: [], slots: [] }; row.n = l.count; byItem.set(l.item, row); }
+  for (const l of told || []) { const row = byItem.get(l.item) || { it: l.item, n: 0, use: [], slots: [] }; row.n = l.count; byItem.set(l.item, row); }
   for (const l of order) { const row = byItem.get(l.it), w = l.what || (l.by ? '' : l.use); if (w && !row.use.includes(w)) row.use.push(w); }
   return [...byItem.values()].filter((r) => r.n > 0);
 }

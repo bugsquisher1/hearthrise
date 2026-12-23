@@ -82,12 +82,10 @@
 :root[data-ui="iron"] .ic-head > .ik-sec { flex: 1; margin: 0; }
 :root[data-ui="iron"] .ic-head > .hh-tool.is-link { flex: none; min-height: 0; margin: 0 0 0 calc(5 * var(--m-ap)); padding: 0; font-size: var(--t-micro); line-height: 1.1; }
 :root[data-ui="iron"] .ic-boosts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(3.5 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .ic-boosts > .hh-tool.ic-boost { display: block; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0 0 calc(4 * var(--m-ap)); text-align: center; letter-spacing: 0; text-transform: none; font: 500 var(--t-micro)/1.1 var(--f-ui); font-variant-numeric: lining-nums; }
-:root[data-ui="iron"] .ic-boosts > .hh-tool.ic-boost[aria-pressed="true"]:hover:not(:disabled) { color: var(--k-btn-sel); border-image-source: url('../../assets/ui/iron/kit/btn-sel.png'); }
+:root[data-ui="iron"] .ic-boosts > .hh-tool.ic-boost { display: block; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0 0 calc(4 * var(--m-ap)); text-align: center; letter-spacing: 0; text-transform: none; font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .ic-boost > b { display: block; font: 700 var(--t-small)/1.15 var(--f-ui); }
 :root[data-ui="iron"] .ic-boost u { margin-left: calc(3 * var(--m-ap)); text-decoration: none; color: var(--k-new); }
 :root[data-ui="iron"] .ic-boost > span { display: block; }
-:root[data-ui="iron"] .ic-boost.is-waste:not([aria-pressed="true"]) { opacity: .55; }
 :root[data-ui="iron"] .ic-advice { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); min-height: calc(17 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); padding: 0 calc(2 * var(--m-ap)) 0 calc(4 * var(--m-ap)); color: var(--k-gold); background: color-mix(in srgb, var(--k-gold) 9%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-gold); }
 :root[data-ui="iron"] .ic-advice > p { flex: 1; }
 :root[data-ui="iron"] .ic-advice.is-bad { color: var(--k-loss); background: color-mix(in srgb, var(--k-loss) 14%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-loss); }

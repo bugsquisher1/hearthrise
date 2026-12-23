@@ -582,6 +582,14 @@ export const REASONS = Object.freeze({
     { cond: '!f.max', words: "t('bench.missing_n'", where: 'an amount with nothing to make it from: the ingredient on the board reads Owned and Missing, and Start says any other rule' },
     { cond: '!f.ok || f.asking || !!why || !!sc.pending || !(f.amount > 0)', words: "attr(start, 'data-off-why', why || null);", where: 'Start: a press on it says why (off-why.js): the job running, the trade Level, the gold short; missing ingredients are the rows over it' },
   ],
+  'src/shell/windows/settings-iron/account.js': [
+    { cond: "!wordTyped(typed(page, 'acc-word'))", words: "t('setwin.del_type', { word: ACCOUNT_DELETE_WORD })", where: 'Delete Account: the empty field over it asks for the word and the password' },
+    { cond: "[...page.querySelectorAll('.si-field > input')].some", words: "field('acc-new'", where: 'Change Email and Change Password: the fields it waits for stand empty over it' },
+    { cond: '!!v.busy || !ctx.account', words: "v.busy === 'others' ? t('setwin.others_busy')", where: 'Download Data and Sign Out Others only while a press is being answered: the press itself says so' },
+  ],
+  'src/shell/windows/settings-iron/control.js': [
+    { cond: '!!(off && off(r))', words: "if (r.type !== 'toggle') prop(c, 'disabled'", where: 'the four volumes while Sound Effects is off: that switch stands over them (../settings-iron.js)' },
+  ],
   'src/shell/windows/training-iron.js': [
     { cond: 'off || shut', words: "t('yard.not_unlocked'", where: 'the Home Dummy without this skill says so on itself; a running session\'s skill and place are the ones training, under Current Training Session' },
   ],

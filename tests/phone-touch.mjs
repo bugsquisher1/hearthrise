@@ -705,8 +705,7 @@ async function bagByTouch(page, tag, fails) {
 /* ── PH-6 ── A high Level's "What next" (the Coordinator's 10-24 gate: a Level 29 mage at 844x390, the card ran down
    over HP / XP / MP). Since the label sweep (2026-11-16) every goal is one short label, so the long card is a hero with many goals: first the deed
    (its name the server's longest: home-sections.js takes 60; since 12-targets 24.2 the day's goal leads and the harvest waits behind More), then
-   the next gear, the next ground (a party's, with how to make one), the harvest (the longest list a line holds) and the next spell. A Level 29
-   mage who has walked the grounds above her.
+   the armor, the ground to hunt and the harvest (the longest list a line holds). A Level 29 mage who has walked the grounds above her.
    NO ENGLISH LABEL RUNS PAST FIVE LINES on a phone (set v0.2.135: the whole harvest list is 4 lines at 667x375 and fits every cap), so the card's
    words never scrolled and this rule proved nothing. The cap and its scroll are still the card's guard for longer words (a translation, a
    longer name), so PH-6 serves the deed row at five times its English (LONG_WORDS, through open()'s route): the layout reads the words the
@@ -725,10 +724,12 @@ function longCoach(env) {
   /* the account's field with one plot of every crop ready (a Keep's ten plots): the longest list a line holds, behind the deed's More
      (hunt-tutorial.js nextGoal: the deed the purse covers leads, the harvest after the day's goals) */
   env.farm_land = { cap: 10, plot_level: 1, plots: Object.keys(CROPS).map((crop, i) => ({ i, crop, ready: true, ready_in_s: 0, waterable: false, regrows_left: 0, by: 0, by_name: 'Basil' })) };
-  /* walked: the Warrens (no step up ahead of the deed), Hask's Ford and the Slake, so the next ground is the Muster Barrows, a party's, and the line says how to make one */
+  /* walked: the Warrens, Hask's Ford and the Slake, so no unwalked ground has better equipment for her */
   env.hunt_bests = { min_ms: 600000, grounds: Object.fromEntries(['coppercap_warrens', 'hasks_ford', 'the_slake'].map((g) => [g, { solo: { xp_h: 90000, balance_h: 100 }, party: null }])) };
   const materials = ['crow_quill', 'glowing_copper_fleck', 'mosslight_tendril', 'coppercaps_tallow', 'dented_copper_pot', 'skulkers_shiv', 'goblin_totem', 'foremans_lash', 'snare_wire', 'raw_bear_meat', 'raw_wolf_meat', 'magic_essence', 'cooked_shrimp', 'silk_thread', 'lamp_jelly', 'bone_chips'];
   env.home = { tier: 1, rooms: [], tiers: [{ offer: 'home.stonecross', name: 'Stonecross Manor with its Walled Garden and Old Cider House', tier: 2, need: 1, owned: false, gold: 1, items: Object.fromEntries(materials.map((id) => [id, 1500])) }] };
+  /* the bag covers it: a deed short of a material is no next step (owner 2026-12-23, hunt-tutorial.js deedLine) */
+  env.inventory = Object.assign({}, env.inventory, Object.fromEntries(materials.map((id) => [id, 1500])));
   /* the reactive cards a Level 29 hero has long since read (residue coach.read), and no better gear in its bag, so
      the coach is the long "What next" line, not "Your hero just ate" or "Wear what you found" */
   env.client_state = Object.assign({}, env.client_state, { coach: { read: ['first_eat', 'first_drink', 'fight_settings', 'storage', 'stamina_low'] } });
@@ -3509,7 +3510,7 @@ const MUTANTS = [
   ['PH-14 a slot\'s sheet does not say why', 'src/shell/windows/configure-action.js', "text(root.querySelector('.ca-why'), fireWhy ? fireWhy.text : '');", ''],
   ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, st.away, suggest);"],
   ['PH-15 a sliver of card stays under a tall alert', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar.is-short-room > .hs-pointer { display: none; }\n', ''],
-  ['PH-6 a press on a folded card\'s tab opens nothing on a return', 'src/shell/coach-rest.js', 'pressed = !!r && r.seen === card.id && r.min !== true;', 'pressed = false;'],
+  ['PH-6 a press on a folded card\'s tab opens nothing on a return', 'src/shell/coach-rest.js', 'pressed = openedBy(cs, card);', 'pressed = false;'],
   ['PH-15 every alert stacks on a phone', 'src/styles/windows.css', '  .hw-alert-list > .hw-alert:not(:first-child) { display: none; }\n', ''],
   ['PH-15 the alert is see-through', 'src/styles/windows.css', 'padding: 0 0 0 10px; background: var(--bg-2); }', 'padding: 0 0 0 10px; }'],
   ['PH-15 nothing counts the alerts behind', 'src/styles/windows.css', '  .hw-alerts-more:not(:empty) { display: block; }\n', ''],

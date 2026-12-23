@@ -163,7 +163,7 @@ export function figures(cards, lost, list = cards) {
  * hunt), `found` the Rares this hunt found, opened or not, `finds` the opened Rares on the shelf, `sealed` whether the seal is picked,
  * `folded` whether the Seals stand on one line (./report-stage.js stagePick), `sec` the pieces section.
  */
-export function patchSide(root, ctx, { cur, cards, heroes, kept, told, side, newest, first, end = null, way, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, folded = false, sec }) {
+export function patchSide(root, ctx, { cur, cards, heroes, kept, told, side, newest, first, end = null, way, step = null, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, folded = false, sec }) {
   const doc = ctx.doc, cs = ctx.character, q = (s) => root.querySelector(s), left = q('.rr-left');
   /* ── the header ── */
   const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), sums = cur ? figures(list, lost, told.list) : null;
@@ -278,7 +278,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, side, new
   const facts = left.querySelector('.rp-facts'), two = recruiting && cur ? [['ironhud.dealt', cur.dealt], ['ironhud.healed', cur.healed || null], ['ironhud.taken', cur.taken]].filter(([, n]) => Number.isInteger(n)) : [];
   prop(facts, 'hidden', !two.length);
   factRow(facts.querySelector('.rp-rows'), doc, two.map(([k, n]) => [t(k), whole(n)]));
-  patchFoot(root, ctx, { cur, newest, first, end, way, ret, town, sc, risk, heroes });
+  patchFoot(root, ctx, { cur, newest, first, end, way, lead: step, ret, town, sc, risk, heroes });
 }
 
 /* THE HEROES THE HUNT DOES NOT NAME, from their own away lines (Welcome Back): [{ slot, name, said }] */

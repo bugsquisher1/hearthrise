@@ -288,7 +288,7 @@
    the pointer (review 2026-12-23 H26: "Rejoin", then "Hunt again, all four (Steady)", and every press moved with it) ── */
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot { bottom: 0; margin: 0; padding: 0 0 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; column-gap: calc(8 * var(--m-ap));
   min-height: calc(2.5 * var(--t-small) + 4px); }   /* two lines and their edges, so an answer never makes the window grow */
-:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot > :is(.rp-purse, .hh-intent-msg) { grid-column: 1; margin: 0; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot > :is(.rp-guide, .rp-purse, .hh-intent-msg) { grid-column: 1; margin: 0; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { grid-area: 1 / 2 / span 2; flex-wrap: nowrap; margin: 4px 2px; }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg { padding: 1px calc(3 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg:empty { display: none; }
@@ -310,6 +310,11 @@
 :root[data-ui="iron"] .rp-purse[hidden] { display: none; }
 :root[data-ui="iron"] .rp-purse b { margin-left: 4px; font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .rp-purse .is-out b { color: var(--k-loss); }
+
+/* a new party's next step (report-foot.js), in the facts' place */
+:root[data-ui="iron"] .hsum-foot > .rp-guide { justify-self: end; padding-left: calc(3 * var(--m-ap)); border-left: 3px solid var(--k-ember-2); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .rp-guide b { display: block; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .hsum-foot > .rp-guide[hidden], :root[data-ui="iron"] .is-said > .rp-guide { display: none; }
 
 /* the panel above carries the way on, so the foot does not say it twice; the next chore is the Tasks list's to name */
 :root[data-ui="iron"] .is-way .hsum-actions > [data-hs-act="next-ground"], :root[data-ui="iron"] .is-told .hsum-actions > [data-hs-act="coach-next"] { display: none; }

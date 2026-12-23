@@ -58,6 +58,8 @@ import { findFacts, findOf, pickFind, pickPiece, pickSeals, sideOf } from './rep
 import { cardsOf, deathsOf, findsOf, sessionsOf } from './report-cards.js';
 export { historyOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
+import { heldCard } from '../launcher-coach.js';
+import { reportStep } from '../iron-steps.js';
 import { endOf, endCards, patchEnd } from './report-ends.js';
 import '../../data/text/late/details.js';
 
@@ -331,6 +333,9 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (inked && weighs && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, cs); }
   /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
   const way = newest && cur && !cur.live && !end ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
+  /* a new party's first steps lead out of the report first (../iron-steps.js): its Close is the main press then, never Travel */
+  const step = newest && cur && !cur.live && !end && !p ? reportStep(ctx, heldCard(ctx)) : null;
+  if (step) way.lead = false;
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
   prop(el.querySelector('.rr-row'), 'hidden', on2.party);
@@ -373,7 +378,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (shut) prop(store, 'disabled', true);
   attr(store, 'title', shut || null); attr(store, 'data-off-why', shut || null);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
-  patchSide(root, ctx, { cur, cards, heroes, kept: haul, told: sums, side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
+  patchSide(root, ctx, { cur, cards, heroes, kept: haul, told: sums, side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip', { why: hold.town ? t('details.why_town') : hold.why }) : ''));
 }

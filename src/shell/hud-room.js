@@ -88,14 +88,20 @@ export const fullFeed = (q) => { const height = Math.max(q.height, FEED_FULL_PX)
  * there the hero stands in the middle of the World and Chat steps aside, so opening it moves no inset (hunt-screen HS-26).
  * THE MEDALLION IS A KEEP TOO (owner 2026-12-22: a new hero stood under it at the Hearth): under ?ui=iron it and the name over it rise
  * out of the action bar's middle (`hud`: the World's HUD), so the hero is held above them. The camera still centres on the bar's edge.
+ * IN A HUNT the viewed hero stands well above them and a party member behind it does not (hunting review H72): their box goes along as
+ * `medal`, which lifts the party over them where the hero's own place allows (camera.js partyLift).
  */
 export function homeKeep(inset, layer, on, hud = null) {
-  let left = 0, bottom = 0;
-  if (on && hud) {
-    const foot = hud.getBoundingClientRect().bottom;
-    for (const el of hud.querySelectorAll('.hi-medal, .hi-medal > .hi-name')) { const r = el.getBoundingClientRect(); if (r.height > 0) bottom = Math.max(bottom, Math.round(foot - r.top)); }
+  let left = 0, bottom = 0, from = Infinity, to = 0;
+  if (hud) {
+    const box = hud.getBoundingClientRect();
+    for (const el of hud.querySelectorAll('.hi-medal, .hi-medal > .hi-name')) {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0) { bottom = Math.max(bottom, Math.round(box.bottom - r.top)); from = Math.min(from, Math.round(r.left - box.left)); to = Math.max(to, Math.round(r.right - box.left)); }
+    }
   }
-  if (on) for (const w of layer.querySelectorAll('.hs-win.is-home:not(.is-leaving)')) if (w.offsetWidth > 0 && w.offsetHeight > 0) left = Math.max(left, w.offsetLeft + w.offsetWidth);
+  if (!on) return bottom > inset.bottom ? Object.assign(inset, { medal: { left: from, right: to, top: 0, bottom } }) : inset;
+  for (const w of layer.querySelectorAll('.hs-win.is-home:not(.is-leaving)')) if (w.offsetWidth > 0 && w.offsetHeight > 0) left = Math.max(left, w.offsetLeft + w.offsetWidth);
   return left > 0 || bottom > inset.bottom ? Object.assign(inset, { keep: { left: Math.round(left), right: 0, top: 0, bottom } }) : inset;
 }
 /**

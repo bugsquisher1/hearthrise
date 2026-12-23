@@ -556,8 +556,8 @@ export function createHuntScene(o) {
     const near = hero ? units.filter((d) => !d.under && Math.max(Math.abs(d.x - hero.x), Math.abs(d.y - hero.y)) <= FIGHT_RADIUS_TILES) : [];
     const fight = near.flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y })));   // a party member counts twice: the camera keeps its own party in view first
     /* ...and its monsters alone, whose middle the camera keeps in view however far the viewed hero stands back (core/camera.js fightFit) */
-    const foes = near.filter((d) => !isHero(d.unit)).map((d) => ({ x: d.x, y: d.y }));
-    return { hero, units, fight, foes, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    const spots = (list) => list.map((d) => ({ x: d.x, y: d.y })), foes = spots(near.filter((d) => !isHero(d.unit))), mates = spots(near.filter((d) => isHero(d.unit)));   // the party beside it: camera.js partyLift
+    return { hero, units, fight, foes, mates, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {

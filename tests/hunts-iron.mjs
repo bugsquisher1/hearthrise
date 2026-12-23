@@ -85,6 +85,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   if (events) {
     const at = (h) => new Date(Date.parse(e.now) + h * 3600e3).toISOString();
     e.live_events = [{ id: 'glade_weekend', type: 'ground_finds', dial: 'findPm', pm: 1250, scope: ['mosslight_glade'], starts: at(-6), ends: at(60), live: true, lit: true }];
+    e.hunt_after = { choice: 'wait', skill: null, grace_s: 60, job: null, now: null, last: null };   // his panel carries "When the hunt ends", as in the game
     e.world_boss = { hunt: 'mill_pond', min_level: 13, live: true, rehearsal: false, starts: at(-6), ends: at(60), next: at(500), pool: { size: 12000, left: 6480, fell: false }, points: 2400, due: 1, buff_until: null,
       marks: [2000, 6000, 12000].map((points, i) => ({ mark: i + 1, points, claimed: false })) };
   }
@@ -105,7 +106,7 @@ const pick = async (page, hunt) => {
 const drawn = (page) => wait(page, (w) => document.querySelectorAll(w + '.hmap-pin').length > 2 && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 15000);
 const seen = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0), W + sel);
 /* what the page asked the server to do, the reads left out */
-const acts = (s, from) => s.calls.slice(from).filter((c) => !/^hr_(load|boot|account|put_client|town_here)|_(poll|view|quotes?|records?)$|^hr-accrue$/.test(c.name) || (c.body && /start|stop|leave|enter/.test(c.body.verb || ''))).map((c) => c.name + ' ' + ((c.body && c.body.verb) || ''));
+const acts = (s, from) => s.calls.slice(from).filter((c) => !/^hr_(load|boot|account|put_client|town_here|ground_presence)|_(poll|view|quotes?|records?)$|^hr-accrue$/.test(c.name) || (c.body && /start|stop|leave|enter/.test(c.body.verb || ''))).map((c) => c.name + ' ' + ((c.body && c.body.verb) || ''));
 
 const LOOK = (w) => {
   const root = document.querySelector(w + '.hw-hunts'), win = root.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar').getBoundingClientRect();
@@ -720,6 +721,7 @@ const MUTANTS = [
   ['HU-10 a kill the party shared counts once a hero', 'src/shell/windows/hunt-iron-page.js', '((log && log.kills[cs.slot]) || {})[m.id] || 0', 'Object.values((log && log.kills) || {}).reduce((n, k) => n + (k[m.id] || 0), 0)'],
   ['HU-10 a Fine piece is not its base obtained', 'src/session/hunt-records.js', '.map(baseOfCut)', ''],
   ['HU-23 the world boss stands on one tab alone', 'src/shell/windows/hunts-iron.js', "</p>' + v.event", "</p>'"],
+  ['HU-23 his two presses take a row each and one ground is left in view', 'src/styles/hunts-iron.css', '.hw-boss-go { order: 1; grid-column: 1 / -1; display: flex;', '.hw-boss-go { order: 1; grid-column: 1 / -1; display: grid;'],
   ['HU-23 the Loot tab prints any day\'s chances', 'src/shell/windows/hunt-loot.js', 'findsOn(ctx.character)[hunt] || 1', '1'],
   ['HU-10 no answer reads as nothing obtained', 'src/shell/windows/hunt-loot.js', ': v.log ? t(', ": true ? ((v.log = v.log || { items: new Set() }), 0) || t("],
   ['HU-10 the supply cost is the profit', 'src/session/hunt-sections.js', 'supplyH: int(b.supply_h)', 'supplyH: int(b.balance_h)'],

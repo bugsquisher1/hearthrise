@@ -31,8 +31,8 @@ export function worldBossHtml() {
   return '<section class="hw-boss" aria-label="' + t('boss.heading') + '"><header class="hw-boss-head"><h4 class="hw-boss-name"></h4><small class="hw-boss-kind"></small>'
     /* what the hero goes on to when his event closes the hunt (1801-world-boss-after.sql): the ground page's own choice, picked where he is entered */
     + '<label class="hw-boss-after"><span>' + t('away.when_ends') + '</span><select class="hh-select" data-hs-act="after"></select></label>'
-    + '<small class="hw-boss-why" role="status"></small><button type="button" class="hh-tool" data-hs-act="boss-claim">' + t('boss.claim') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="boss-enter">' + t('boss.enter') + '</button></header>'
+    + '<small class="hw-boss-why" role="status"></small><span class="hw-boss-go"><button type="button" class="hh-tool" data-hs-act="boss-claim">' + t('boss.claim') + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="boss-enter">' + t('boss.enter') + '</button></span></header>'
     + '<dl class="hw-boss-rows"></dl>'
     + '<span class="hw-skill-bar hw-boss-bar" role="meter" aria-label="' + t('boss.health') + '" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill"></i></span>'
     + '<ul class="hw-boss-marks" aria-label="' + t('boss.rewards') + '"></ul></section>';

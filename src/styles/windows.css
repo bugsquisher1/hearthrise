@@ -523,6 +523,7 @@
 .hw-boss-kind { margin-right: auto; }
 .hw-boss-after { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-2); font-size: var(--t-small); }
 .hw-boss-after[hidden] { display: none; }
+.hw-boss-go { display: contents; }
 .hw-boss-rows { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 4px 0; }
 .hw-boss-rows > div { display: flex; gap: 6px; font-size: var(--t-small); }
 .hw-boss-rows dt { color: var(--ink-2); }

@@ -797,7 +797,7 @@ body[data-ui="iron"] {
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 /* THE TALENTS WINDOW (src/styles/iron-talents.css): the states a talent wears on the stone, and the words cut over it (2026-12-22). */
 :root[data-ui="iron"], body[data-ui="iron"] {
-  --k-tl-open: #f0d48c; --k-tl-lit: #ff7a2a; --k-tl-flare: #ffd994; --k-tl-cur: #fff0c8; --k-tl-plan: #9cc4d8; --k-tl-on: #f0a04a; --k-tl-own: #f3ead2;
+  --k-tl-open: #f0d48c; --k-tl-lit: #ff7a2a; --k-tl-flare: #ffd994; --k-tl-cur: #fff0c8; --k-tl-plan: #9cc4d8; --k-bt-wet-hi: #c8fff0; --k-bt-wet: #6fd0b4; --k-bt-wet-lo: #2f7a68; --k-tl-on: #f0a04a; --k-tl-own: #f3ead2;
 }
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */

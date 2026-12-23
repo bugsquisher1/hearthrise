@@ -80,6 +80,8 @@ export const CONTROLS = Object.freeze({
   'so-lb-b': 'row', 'so-star': 'choice', 'so-check': 'choice', 'so-more': 'head',
   // the new Training (training-iron/*, iron-training.css): a skill and a place are the picked choice, a list's line and the item switch rows pressed whole
   'tr-plaque': 'choice', 'tr-opt': 'row', 'tr-use': 'row',
+  // the new Burning Tower (tower-iron/*, iron-tower.css): a landing's name on its ledge is a row pressed whole; a wing is the picked choice; a key's metal shows its landing
+  'bt-lb': 'row', 'bt-wing': 'choice', 'bt-tier': 'row',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',

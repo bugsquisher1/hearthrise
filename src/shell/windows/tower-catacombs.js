@@ -221,7 +221,7 @@ function patchKeys(root, cat) {
 
 /* THE LAST DESCENT as label rows (the section's `last`): the wing, the rooms cleared, the keys it dropped by kind, the ones the held limit
    kept back, and its place on the board when it ended. */
-function lastRows(cat) {
+export function lastRows(cat) {
   const l = cat.last;
   if (!l) return [];
   const w = wingRow(cat, l.wing);

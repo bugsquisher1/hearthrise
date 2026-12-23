@@ -124,6 +124,7 @@ const COMPONENT_SCOPED = {
   '--an-line': 'the new interface (?ui=iron): the see-through Hunt Analyzer\'s hairline; local to .hi-analyzer.ha-analyzer (iron-hud.css)',
   '--itl-size': 'the new interface (?ui=iron): one talent socket\'s side on the stone map; varies per kind of talent; local to .itl (iron-talents.css)',
   '--itl-k': 'the new interface (?ui=iron): the arm of the picked talent\'s corner bracket; local to .itl',
+  '--bt-k': 'the new interface (?ui=iron): the color of one progress plate; varies per plate, local to .bt-pl (iron-tower.css)',
   '--fl': 'the new interface (?ui=iron): the flame color of a powder, its queue row and its card on the Great Hearth counter; set per row by data-flame, local to .ti-havora (iron-town.css)',
   '--so-cloth': 'the new interface (?ui=iron): the color of the banner over a Party seat, one per player; set per seat by data-cloth, local to .so-seat (iron-social.css)',
   '--ic-step': 'the new interface (?ui=iron): one Character doll socket and its gap; local to .ic (iron-character.css)',

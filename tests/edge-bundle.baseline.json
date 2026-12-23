@@ -1448,6 +1448,11 @@
         "bytes": 4231936,
         "on": "2026-12-23",
         "why": "Quickthorn Maze and Greenfire Smelter join the staged packs (maps, grids, ten Traits); Hobb's Fell and The Saltings stand on their own maps"
+      },
+      {
+        "bytes": 4232236,
+        "on": "2026-12-23",
+        "why": "Wyvern Roost's own map in place of the borrowed one (its walk, road and burnt crag are more grid rows), and Carter's Rest's armor hours"
       }
     ]
   }

@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-roostfolk.png",
   "size": [2048,1496],
-  "pixels": "7fb917d9c69f9ef2bfa41c2c67ebd80486bad8f35b2d488a799b5c8c63452cbf",
+  "pixels": "d19029bc488f81db0ecfd4ccff8a9cd91ca56d10ad7db5d909424cdd36ed16a5",
   "sprites": {
     "brood_wyvern": {
       "class": "brute",

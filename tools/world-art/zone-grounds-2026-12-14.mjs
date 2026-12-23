@@ -287,12 +287,16 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['7a9940ff-5a11-4fcb-9532-e6be417b936e', '09880361-b5a4-430c-81d6-1a1991f74c9d', 'abea304a-06b7-48e4-98de-0ef150a03f79'],
   }),
   wyvern_roost: Object.freeze({
-    set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128,
-    legend: { '.': 'G', ':': 'G', '=': 'G', '#': 'R', '~': 'R' },
-    fills: () => ({ G: tile('d6-c/roost-grass2', 'ca9ebfee-b6ae-4cd5-9932-e67c5c5ed184', G05), R: tile('d6-c/roost-grass2', '033b6df1-6b69-46fb-9a6f-450de0c1469a', G05) }),
-    mats: { G: { z: 0 }, R: { z: 1 } },
-    pairs: [{ a: 'G', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
-    tilesets: ['788f9e39-6b89-481e-9c54-985b0f837de0'],
+    set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128, extra: true,
+    /* the pass road is the Tanyards' earth, the burnt crag the Charwood's char: floors already owned (2026-12-23) */
+    legend: { '.': 'G', ':': 'E', ',': 'B', '#': 'R' },
+    fills: () => ({ G: tile('d6-c/roost-grass2', 'ca9ebfee-b6ae-4cd5-9932-e67c5c5ed184', G05), R: tile('d6-c/roost-grass2', '033b6df1-6b69-46fb-9a6f-450de0c1469a', G05),
+      E: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_1111.png`), B: rd(`${G14}/charwood/tiles/69ad0e95-1948-4d44-892f-53ccb58f5127/wang_1111.png`) }),
+    mats: { E: { z: 0 }, B: { z: 1 }, G: { z: 1 }, R: { z: 2 } },
+    pairs: [{ a: 'E', b: 'G', style: 'ragged', sweep: 8, warp: 7 }, { a: 'E', b: 'B', style: 'ragged', sweep: 8, warp: 7 }, { a: 'B', b: 'G', style: 'ragged', sweep: 10, warp: 9, scale: 24, mid: 3 },
+      { a: 'G', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }, { a: 'E', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
+      { a: 'B', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
+    tilesets: ['788f9e39-6b89-481e-9c54-985b0f837de0', '7d0bb45c-751f-47de-992c-a04ea89e39cb', '69ad0e95-1948-4d44-892f-53ccb58f5127'],
   }),
   quickthorn_maze: Object.freeze({
     set: 'maze', id: 'quickthorn_maze_ground', map: MAZE, seed: 18, extra: true,

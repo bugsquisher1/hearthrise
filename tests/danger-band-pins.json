@@ -365,28 +365,28 @@
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 7500 -> 7540, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "wyvern_roost": {
-   "refStep": 110,
+   "refStep": 80,
    "floorStep": 0,
-   "topStep": 220,
-   "refKillsHead": 122,
-   "refHeld": 125,
-   "coinPm": 2520,
-   "print": "b06db014dee685df",
+   "topStep": 185,
+   "refKillsHead": 134,
+   "refHeld": 100,
+   "coinPm": 3100,
+   "print": "9f748da1481b6d3e",
    "verdict": "OPEN",
    "levels": {
     "entry": 128,
     "top": 150,
     "mid": 140
    },
-   "measured": "2026-12-15",
-   "hand": "the designer 2026-12-23 (the unopened grounds' check, 2 seeds x 1 h, fours): refKillsHead 140 -> 122, coinPm 2100 -> 2520: a four earned well under the hours table at its Levels. The rest of the band stands as measured.",
+   "measured": "2026-12-23",
    "evidence": [
     "tools/balance-program/redesign/grounds/wyvern_roost-ref.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-top.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-floor.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-held.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-deep.json"
-   ]
+   ],
+   "hand": "the designer 2026-12-23, on its own map (2 seeds x 1 h, fours, with and without a Mage): refKillsHead 140 -> 134, so a four earns 0.8 to 1.1 times the hours table's XP across its Levels. coinPm and the rest of the band stand as measured."
   },
   "bellstone_cut": {
    "refStep": 85,

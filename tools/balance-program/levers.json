@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 926,
-  "typed": 40309,
-  "files": 376,
+  "bindings": 929,
+  "typed": 40525,
+  "files": 379,
   "lever": 341,
-  "notLever": 585,
+  "notLever": 588,
   "unclaimed": 0
  },
  "problems": [],
@@ -8445,7 +8445,7 @@
     {
      "file": "src/data/danger.js",
      "line": 437,
-     "text": "wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 220, refKillsHead: 122, refHeld: 125, coinPm: 2520, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
+     "text": "wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refKillsHead: 134, refHeld: 100, coinPm: 3100, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -11050,7 +11050,7 @@
       "uncommon"
      ],
      "rows": 369,
-     "distinct": 154,
+     "distinct": 155,
      "low": 0.06,
      "high": 1
     }

@@ -64,7 +64,7 @@ export default definePack({
       role: 'swarm',
       /* the swarm: the young ones, going through the inn's rooms and the last wagon for anything that shines. Humanoid, no override. */
       drops: [{ id: 'bones', everyHours: 0.0322, ch: 0.531, band: 'common' }, { id: 'troll_hide', everyHours: 0.0536, ch: 0.319, band: 'common' }, { id: 'pewter_spoon', everyHours: 0.2011, ch: 0.0851, band: 'uncommon' },
-        { id: 'ember_boots', everyHours: 1.24, ch: 0.0138, band: 'scarce' }, { id: 'dragonhide_boots', everyHours: 1.24, ch: 0.0138, band: 'scarce' }, { id: 'archmage_boots', everyHours: 1.24, ch: 0.0138, band: 'scarce' }],
+        { id: 'ember_boots', everyHours: 1.4, ch: 0.0122, band: 'scarce' }, { id: 'dragonhide_boots', everyHours: 1.4, ch: 0.0122, band: 'scarce' }, { id: 'archmage_boots', everyHours: 1.4, ch: 0.0122, band: 'scarce' }],
       hp: 160, atk: 107, aim: 108, evasion: 42, def: 4, xp: 1451, gp: [24, 70], formula: true },
     slate_thrower: {
       name: 'Slate Thrower', icon: '🧌', tier: 6, level: 114, cls: 'humanoid', family: 'Troll', speed: 3000,
@@ -72,7 +72,7 @@ export default definePack({
       /* the glass: a lanky troll on the roof, throwing slates from 5 tiles at whoever stands farthest back (`range`) */
       range: 5,
       drops: [{ id: 'bones', everyHours: 0.06671, ch: 0.655, band: 'common' }, { id: 'troll_hide', everyHours: 0.111, ch: 0.394, band: 'common' }, { id: 'roof_slate', everyHours: 0.4167, ch: 0.105, band: 'uncommon' },
-        { id: 'ember_gauntlets', everyHours: 16.5, ch: 0.00265, band: 'rare' }, { id: 'dragonhide_gloves', everyHours: 16.5, ch: 0.00265, band: 'rare' }, { id: 'archmage_gloves', everyHours: 16.5, ch: 0.00265, band: 'rare' }],
+        { id: 'ember_gauntlets', everyHours: 19, ch: 0.0023, band: 'rare' }, { id: 'dragonhide_gloves', everyHours: 19, ch: 0.0023, band: 'rare' }, { id: 'archmage_gloves', everyHours: 19, ch: 0.0023, band: 'rare' }],
       hp: 154, atk: 142, aim: 150, evasion: 43, def: 5, xp: 1694, gp: [23, 68], formula: true },
     stable_troll: {
       name: 'Stable Troll', icon: '🧌', tier: 6, level: 117, cls: 'humanoid', family: 'Troll', speed: 2400,
@@ -80,7 +80,7 @@ export default definePack({
       /* the heavy: the big one that sleeps in the stable and swings the water trough */
       spells: ['trough_swing'],
       drops: [{ id: 'big_bones', everyHours: 0.0724, ch: 0.604, band: 'common' }, { id: 'troll_hide', everyHours: 0.0724, ch: 0.604, band: 'common' }, { id: 'stable_bit', everyHours: 0.4526, ch: 0.0966, band: 'uncommon' },
-        { id: 'ember_platelegs', everyHours: 1.2, ch: 0.0364, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 1.2, ch: 0.0364, band: 'scarce' }, { id: 'archmage_pants', everyHours: 1.2, ch: 0.0364, band: 'scarce' }],
+        { id: 'ember_platelegs', everyHours: 1.4, ch: 0.0312, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 1.4, ch: 0.0312, band: 'scarce' }, { id: 'archmage_pants', everyHours: 1.4, ch: 0.0312, band: 'scarce' }],
       hp: 253, atk: 106, aim: 96, evasion: 65, def: 28, xp: 2578, gp: [37, 112], formula: true },
     troll_brewer: {
       name: 'Troll Brewer', icon: '🧌', tier: 6, level: 119, cls: 'humanoid', family: 'Troll', speed: 3000,
@@ -94,7 +94,7 @@ export default definePack({
       role: 'brute',
       /* the elite and the rare carrier: the biggest troll, in the innkeeper's apron, sitting on the cellar. He has the last ore wagon's Dawnstone. */
       drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'dawnstone_ore', everyHours: 0.9998, ch: 0.394, band: 'common' }, { id: 'cellar_tally', everyHours: 3, ch: 0.131, band: 'uncommon' },
-        { id: 'ember_belt', everyHours: 70, ch: 0.00562, band: 'rare' }, { id: 'dragonhide_belt', everyHours: 70, ch: 0.00562, band: 'rare' }, { id: 'archmage_belt', everyHours: 70, ch: 0.00562, band: 'rare' }],
+        { id: 'ember_belt', everyHours: 80, ch: 0.00492, band: 'rare' }, { id: 'dragonhide_belt', everyHours: 80, ch: 0.00492, band: 'rare' }, { id: 'archmage_belt', everyHours: 80, ch: 0.00492, band: 'rare' }],
       hp: 354, atk: 138, aim: 133, evasion: 74, def: 39, xp: 3847, gp: [52, 156], formula: true },
   },
   roster: { troll_picker: 'swarm', slate_thrower: 'glass', stable_troll: 'heavy', troll_brewer: 'regular', the_landlord: 'elite' },

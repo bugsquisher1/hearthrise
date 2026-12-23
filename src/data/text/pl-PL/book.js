@@ -153,6 +153,7 @@ export const BOOK = Object.freeze({
   use_cache: 'Skrzynka',
   use_crafting: 'Materiał rzemieślniczy',
   use_trade: 'Materiał, {trade}',
+  use_bench: 'Materiał do warsztatu',
   use_house: 'Materiał do Domu',
   use_temper: 'Materiał do hartowania',
   use_carry: 'Materiał do przenoszenia Cech',
@@ -311,8 +312,8 @@ export const BOOK = Object.freeze({
   /* Słowniczek nowej Księgi (src/data/text/book.js) */
   word_stoke: 'Samospalanie',
   word_temper: 'Hartowanie',
-  word_hunting_block: 'Dodatkowy Czas Polowania',
-  word_tally: 'Zadania łowieckie',
+  word_hunting_block: 'Dodatkowy czas polowania',
+  word_tally: 'Zlecenia łowieckie',
   word_monster_kind: 'Role stworzeń',
   word_carry_over: 'Przenieś Cechy',
   word_slot_order: 'Kolejność akcji',

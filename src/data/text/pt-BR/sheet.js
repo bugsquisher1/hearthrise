@@ -38,7 +38,7 @@ export const SHEET = {
   no_deaths_on_record: 'Nenhuma Morte',
   dying_cost: 'Perda de XP {x}',
   character: 'Personagem',
-  overview: 'Visão geral',
+  overview: 'Visão Geral',
   equipment: 'Equipamento',
   view_talents: 'Ver Talentos',
   titles: 'Títulos',

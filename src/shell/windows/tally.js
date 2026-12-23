@@ -32,7 +32,7 @@ import { TALLY_KEEPER, TALLY_RULES, TALLY_TASKS, tallyTask } from '../../data/ta
 import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element, keyedChild } from '../../render/paint.js';
 import { uiIron } from '../../render/ui-skin.js';
-import { whole, gold, sepHtml, SEP_PART, withSeps } from '../../render/format.js';
+import { whole, gold, sepHtml, SEP_PART, withSeps, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/tally.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -42,7 +42,7 @@ import { targetOf, patchParts } from '../goto.js';
 import { FAR_UNDER_LEVELS } from '../hunt-list.js';
 import { levelOf } from '../../session/character-sections.js';
 import { runIntent, refusalText } from '../intent-words.js';
-import { dec, say } from '../../data/lang.js';
+import { say } from '../../data/lang.js';
 import { moreHtml, showMore } from '../more.js';
 
 const SCRATCH = new WeakMap();
@@ -80,20 +80,20 @@ export function sharedPieces(board) {
   return both;
 }
 
-/** ONE round time from thousandths of an hour, the middle of a span: "20 m", "45 m", "1 h", "1.5 h", "2 h". A span read "0.5–1.5 h", and six
+/** ONE round time from thousandths of an hour, the middle of a span: "20m", "45m", "1h", "1h 30m", "2h". A span read "0.5–1.5 h", and six
     rows in a row read "1.5–2.5 h" (the plain-words pass 2026-12-19): a player plans "about 2 h". Minutes to the nearest five under an hour,
     half hours past it. Pure. */
 const aboutWords = (pm) => {
   const mid = pm.reduce((a, x) => a + x, 0) / pm.length;
   if (mid < 875) { const m = mid * 0.06; return say('{m}m', { m: m < 10 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5 }); }
-  return say('{h}h', { h: dec(Math.round(mid / 500) / 2) });
+  return shortTime(Math.round(mid / 500) * 1800000);
 };
 
 /** A board row's small line after its ground: its Level, and how long the count is to hunt (audit 2026-11-29 R-28: 25 rats
     beside 200 wolves read as random sizes). ONE time, the one for how this hero plays now (the declutter, 2026-12-19: two sat on every row):
     alone, the middle of the quickest way to fight and the slowest, or in a party (`party`; tally-tasks.js soloPm, fourPm; QA pass 12).
-    As its pieces, each drawn unbroken (windows.css .ht-row-lvl) with a dot between: on a narrow sheet the line wraps only at that dot, which
-    goes with the break (render/format.js sepHtml), never inside a piece and never under the reward box (QA phone 2026-12-11, 922x423). Pure. */
+    As its pieces, with a dot between: in a narrow column the line wraps (windows.css .ht-row-lvl), never under the reward box (QA phone
+    2026-12-11, 922x423). Pure. */
 export function rowLevelParts(r, /** @type {{level?: number, party?: boolean}} */ o = {}) {
   const row = tallyTask(r.task);
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;

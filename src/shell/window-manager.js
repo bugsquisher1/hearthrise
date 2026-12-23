@@ -555,7 +555,10 @@ export function createWindowManager(o) {
   return {
     open: openWindow, close, dismiss, toggle, focus, float, dock, placedAt, keepsPlace, clearWay, goHome, resize, setSize, setBox, minOf, homeBottom, handleKey, layout, subscribe, openTab, goTo, openAtStart,
     /** Open `id` beside `by`, whose opening brings it (Storage and the bag). */
-    openWith(by, id) { const on = openWindow(id); if (on) cameAlong.set(by, id); return on; },
+    openWith(by, id) {
+      if (slot.has(by) && !floating.has(by) && !placeOf(id) && width(by) + width(id) + 2 * DOCK_EDGE + DOCK_GAP > world().width + IRON_LAP) return false;   // no room for both: it would close the one just opened (T139)
+      const on = openWindow(id); if (on) cameAlong.set(by, id); return on;
+    },
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

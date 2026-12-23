@@ -13,7 +13,7 @@ export const PARTY = {
   depth_label: 'Premia drużyny',
   depth_pay: 'Większa Głębia ({place})',
   depth_tip: 'Drużyna utrzymuje większą Głębię niż jeden bohater, a każdy bohater zdobywa więcej XP i złota.',
-  recruit_at: 'Rekruci, {count}, dołączą na Poziomie {n}',
+  recruit_at: 'Rekruci: {count}, od Poziomu {n}',
   recruit_ready: 'Rekruci gotowi w mieście: {count}',
   lead_words: 'Przywódca drużyny: {name}',
   kick_ask: 'Usunąć z drużyny? {name}',

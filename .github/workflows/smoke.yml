@@ -6686,6 +6686,12 @@ jobs:
         run: |
           node tests/loadouts-iron.mjs
           node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
+      # tests/pictures-back.mjs
+      - name: Pictures after a dropped connection - a picture or frame asked for offline comes back with the line, no broken mark, no endless asking
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/pictures-back.mjs
+          node tools/mutant-gate.mjs node tests/pictures-back.mjs --mutate
       # tests/settings-iron.mjs
       - name: Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
         if: ${{ !cancelled() }}

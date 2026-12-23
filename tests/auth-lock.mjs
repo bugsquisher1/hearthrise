@@ -24,6 +24,9 @@
 //   AL-6  THE LOCK ITSELF, on real Web Locks: a step whose lock is stolen keeps going and its answer stands; a busy lock
 //         answers supabase-js's refresh tick (timeout 0) with what it skips on; the page's steps run one at a time; a
 //         step that never ends does not stop the next one past its timeout
+//   AL-7  A WRONG CLOCK STILL PLAYS (2026-12-23: a PC an hour ahead could never sign in, "You were signed out" after every try):
+//         on a device three hours ahead, and on one three hours behind, the sign-in form leads into play with the login it was
+//         given, renewed by nothing, and that login is over an hour from now by the device's own clock
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
@@ -51,6 +54,7 @@ function project(o = {}) {
     const req = r.request();
     const url = req.url();
     const json = (status, body) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) }).catch(() => {});
+    if (/\/auth\/v1\/token\?grant_type=password/.test(url)) return json(200, sessionOf('tok-0', 'rt-0', LASTING));
     if (/\/auth\/v1\/token/.test(url)) {
       const rt = JSON.parse(req.postData() || '{}').refresh_token;
       st.refreshes.push(rt);
@@ -87,6 +91,13 @@ const WATCH = `(() => {
   console.warn = (...a) => { window.__warns.push(String(a[0])); warn(...a); };
 })();`;
 
+/* A device whose clock is `ms` off the server's, from before its first script. */
+const clockOff = (ms) => `(() => {
+  const D = Date, wall = D.now.bind(D);
+  D.now = () => wall() + ${ms};
+  window.Date = new Proxy(D, { construct: (t, a, nt) => Reflect.construct(t, a.length ? a : [D.now()], nt), apply: () => new D(D.now()).toString() });
+})();`;
+
 /* SIGNED IN (R-24, 2026-11-29): a held session on an account with ONE hero (Lockfoot, hero_slots [0]) lands in play, no press:
    its world pane and its tab in the strip; the characters list on this account is a regression (AL-1 checks it is absent). */
 const ROSTER = '#panel-world[data-slot="0"]';
@@ -101,7 +112,7 @@ async function checks(overrides) {
   const { server, port } = await serve(overrides);
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
-  /* One browser profile (one lock manager): `seed` is the stored session every page finds. */
+  /* One browser profile (one lock manager): `seed` is the stored session every page finds, null for a signed-out device. */
   const profile = async (seed, o) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const stub = project(o);
@@ -110,7 +121,7 @@ async function checks(overrides) {
     await ctx.addInitScript(WATCH);
     const first = await ctx.newPage();
     await first.goto(base + '/index.html', { waitUntil: 'load' });
-    await first.evaluate(([k, s]) => localStorage.setItem(k, s), [KEY, JSON.stringify(seed)]);
+    if (seed) await first.evaluate(([k, s]) => localStorage.setItem(k, s), [KEY, JSON.stringify(seed)]);
     return { ctx, stub, holderPage: first };
   };
   /* What QA read off a frozen tab: the lock held, two more queued behind it, none ever to run. */
@@ -210,6 +221,29 @@ async function checks(overrides) {
       }
       await under.ctx.close();
     }
+    for (const hours of [3, -3]) { // AL-7
+      if (caught()) return fails;
+      const { ctx, stub, holderPage: page } = await profile(null);
+      await ctx.addInitScript(clockOff(hours * 3600e3));
+      const at = 'AL-7 a device ' + Math.abs(hours) + ' h ' + (hours > 0 ? 'ahead' : 'behind') + ' ';
+      await page.goto(base + '/play.html', { waitUntil: 'commit' });
+      const form = 'form[data-auth="sign-in"]';
+      await page.waitForSelector(form + ' input[name=password]', { timeout: 120000 });
+      await page.fill(form + ' input[name=email]', USER.email);
+      await page.fill(form + ' input[name=password]', 'a-long-password');
+      await page.press(form + ' input[name=password]', 'Enter');
+      /* a sign-in by hand lands on the characters list; one press plays the hero */
+      const played = page.waitForSelector('.char-list [data-app]', { timeout: 120000 }).then((b) => b.click()).then(() => roster(page)).then((ok) => (ok ? 'in play' : 'nowhere'), () => 'nowhere');
+      const refused = page.waitForFunction((f) => /signed out/i.test((document.querySelector(f) || { innerText: '' }).innerText), form, { timeout: 120000 }).then(() => 'signed out', () => 'nowhere');
+      const end = await Promise.race([played, refused]);
+      if (end !== 'in play') fails.push(at + 'signed in and ended ' + end);
+      else {
+        if (stub.refreshes.length) fails.push(at + 'renewed a new login ' + stub.refreshes.length + ' time(s)');
+        const left = (await stored(page)).expires_at - await page.evaluate(() => Date.now() / 1000);
+        if (!(left > LASTING - 300 && left <= LASTING + 1)) fails.push(at + 'holds a login with ' + Math.round(left) + ' s left of ' + LASTING);
+      }
+      await ctx.close();
+    }
     if (caught()) return fails;
     { // AL-6
       const ctx = await browser.newContext();
@@ -277,6 +311,7 @@ const MUTANTS = [
   ['the forced refresh is not marked (AL-4)', 'src/net/auth.js', 'await forcedRefresh(() => auth.refreshSession())', 'await auth.refreshSession()'],
   ['a stolen step loses its answer (AL-6)', 'src/net/auth-lock.js', 'if (work) return work;', ''],
   ['a busy lock throws what the tick does not skip (AL-6)', 'src/net/auth-lock.js', 'e.isAcquireTimeout = true;', ''],
+  ['a new login is timed by the server\'s clock (AL-7)', 'src/net/supabase-bootstrap.js', 'delete body.expires_at;', ''],
   ['a step that never ends holds the page (AL-6)', 'src/net/auth-lock.js', 'if (!(timeout > 0)) return prev;', 'return prev;'],
   ['the page\'s steps overlap (AL-6)', 'src/net/auth-lock.js', 'await turnOf(prev, timeout);', ''],
 ];

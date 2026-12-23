@@ -4,7 +4,8 @@
 //
 // `unopened` is what the player has SEEN: the piece is the account's from the kill, takes no bag slot, and any use opens it. So these verbs
 // move nothing of value, repeat safely and need no key. ON OK THE ANSWER IS THE ENVELOPE (rule 11), taken as the character.
-//   openRare(account, cs, piece)      hr_piece_open: this one; `piece` null opens every one waiting
+//   openRare(account, cs, piece)      hr_piece_open: this one; `piece` null opens every one waiting. Its lost answer is asked for again
+//                                     (server.js `again`): the server had opened the seal, and the player never saw what it held (2026-12-23)
 //   setAutoOpen(account, cs, on)      hr_piece_auto_open: the account's choice, remembered by the server; on also opens what waits
 //   chooseByHand(account, cs)         the default, written once: an account that never chose opens by hand from the first page that draws
 //                                     the seal. Until then its finds land opened, so nobody gathers Rares no screen of theirs can open
@@ -31,7 +32,7 @@ function ask(account, cs, verb, send) {
 
 export function openRare(account, cs, piece) {
   if (piece !== null && (!piece || !ID.test(String(piece.id)))) return bad();
-  return ask(account, cs, 'piece_open', (server) => server.rpc('hr_piece_open', { p_slot: cs.slot, p_piece: piece ? piece.id : null }));
+  return ask(account, cs, 'piece_open', (server) => server.rpc('hr_piece_open', { p_slot: cs.slot, p_piece: piece ? piece.id : null }, { again: true }));
 }
 
 export const setAutoOpen = (account, cs, on) =>
@@ -43,7 +44,7 @@ export function openWaiting(account, cs) {
   const list = account ? unopenedOf(cs) : [], newest = list.length ? list[list.length - 1].id : null;
   if (!newest || WAITED.get(account) === newest) return null;
   WAITED.set(account, newest);
-  return openRare(account, cs, null);
+  return ask(account, cs, 'piece_open', (server) => server.rpc('hr_piece_open', { p_slot: cs.slot, p_piece: null }));   // no press: nothing to ask again
 }
 
 /* the accounts this page has asked for: one ask a page, whatever comes of it (the next load asks again) */

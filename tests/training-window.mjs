@@ -13,7 +13,7 @@
 //   TR-2  START (the happy path): the icon opens the window on the server's quote (fee, XP an hour, hours to the next level);
 //         ONE hr_training_start names the slot, the skill, the place, the fee SEEN and a key, nothing else; the run then
 //         shows from the re-read section, and Stop is the hunt's own Leave (hr_hunt_leave)
-//   TR-3  SAY WHY BEFORE THE PRESS: out hunting, a purse under the first hour, the dummy in use: Start is off; in a party it is on
+//   TR-3  SAY WHY BEFORE THE PRESS: out hunting, in a party, a purse under the first hour, the dummy in use: Start is off
 //         with the words above it
 //   TR-4  THE HOUSE DUMMY: the House shows the four skills, held and locked, and the server's next price; short of it,
 //         Unlock is off with the words; with the gold, Unlock asks first, then ONE hr_house_dummy_unlock at the price seen
@@ -369,17 +369,10 @@ async function checks() {
       if (errors.length) fails.push('TR-9 console: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    /* TR-3b: a hero in a party trains on its own (1687-job-then-train.sql: the server takes the start, its party waits for it like a job) */
-    {
-      const s = world({ party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } });
-      const { ctx, page } = await open(s);
-      if (!await openTraining(page)) fails.push('TR-3 party: no window');
-      else { const r = await offWhy(page); if (r.off) fails.push('TR-3 party: Start off with ' + JSON.stringify(r.why) + ', though the server trains a hero in a party'); }
-      await ctx.close();
-    }
     /* TR-3 */
     for (const [label, o, want, pick] of [
       ['hunting', { hunt: clone(BASE_ENV.hunt) }, /^Not available while hunting$/, null],
+      ['party', { party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } }, /^You can't train in a party\. Open Social, go to Party and press Leave party\.$/, null],
       ['short', { gold: 100 }, /^Not enough gold \(need 272, have 100\)$/, null],
       ['busy', { training: SECTION({ dummy: DUMMY({ busy: 'Mira' }) }) }, /^Dummy in use by Mira$/, 'defense'],
     ]) {

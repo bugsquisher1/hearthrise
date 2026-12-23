@@ -64,7 +64,7 @@ const [GLADE, SEWER] = HUNTS;
 
 const R = 'src/core/hunt/roles.js';
 const MUTANTS = [
-  { name: 'a healer never asks if it reaches the tank', hunt: GLADE, edits: [[R, '  const k = row.tends ? leaderOf(inst) : null;', '  const k = null;']] },
+  { name: 'a healer never asks if it reaches the tank', hunt: GLADE, edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = null;']] },
   { name: 'the healer row does not tend', hunt: GLADE, edits: [['src/data/hunt-roles.js', ' tends: true,', '']] },
   { name: 'a ranged hero walks through the ring to its tile', hunt: SEWER, edits: [[R, '  if (!h.path.some(([x, y]) => off(x, y))) return;', '  return;']] },
 ];

@@ -367,7 +367,11 @@ const cases = {
     const mage = stage(WALLED, 'mage', {});
     place(M, mage.inst);
     if (!stands(mage.h)) return 'a Mage heals nobody and walked off the tile it shoots from: goal ' + JSON.stringify(mage.h.goal);
-    const lead = stage(WALLED, 'healer', {}, 'mage');
+    /* (nobody in front, a Mage leading: it stands and shoots, as a four with no front always did) */
+    const back = stage(WALLED, 'healer', {}, 'mage');
+    place(M, back.inst);
+    if (!stands(back.h)) return 'with nobody in front a healer walked off the tile it shoots from: goal ' + JSON.stringify(back.h.goal);
+    const lead = stage(WALLED, 'healer');
     lead.inst.world.leader = 2;
     place(M, lead.inst);
     return stands(lead.h) ? null : 'a healer that leads walked off the tile it shoots from: goal ' + JSON.stringify(lead.h.goal);
@@ -394,15 +398,17 @@ const cases = {
   },
   /* A RANGED HERO KEEPS OUT OF THE RING (2026-12-23, the Sewer's seat orders): no monster on it, it never walks past one it isn't beside
      already to reach a better tile. It walks round them; with no way round it steps back to any tile it can attack from, or stands. Only a
-     target it can't attack from anywhere clear takes it straight in. */
+     target it can't attack from anywhere clear takes it straight in. THE RING IS THE FRONT'S: with nobody in the front row (three Mages and a
+     healer) the pack catches whom it reaches, and it walks the straight way (tests/lineup-v4.mjs V4-3: such a four that walked clear out-earned
+     every party with a front at the Saltings and Wyvern Roost). */
   'ranged-keeps-out-of-the-ring': (M) => {
-    const stage = (rows, role, o = {}, far = null, cast = null) => {
+    const stage = (rows, role, o = {}, far = null, cast = null, held = 'tank') => {
       const grid = M.grid.makeGrid(14, rows.length, (x, y) => rows[y][x] !== '#', (x, y) => rows[y][x] === '#');
       const ground = groundRow({ start: [[1, 1], [2, 1]], route: [0], pockets: [{ room: [1, 1, 12, 8], spawns: [{ monster: 'rat', x: 2, y: 4 }] }] });
       const at = (ch) => rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === ch ? [[x, y]] : [])));
       const h = H(M, 2, 3, 6, role, Object.assign({ dist: 5 }, o));
       const mons = at('M').concat(far ? [far] : []).map(([x, y], i) => E(M, 3 + i, 0, x, y, 1, { hp: 5000, maxHp: 5000, ...(cast && i === 0 ? { cast } : {}) }));
-      const inst = { world: world(M, [H(M, 1, 3, 4, 'tank'), h, ...mons], { phase: 'fight', leader: 1, packs: [{ aggro: true, holder: 1 }] }), ground, grid, occ: null, makeUnit: M.worldstate.makeUnit };
+      const inst = { world: world(M, [H(M, 1, 3, 4, held), h, ...mons], { phase: 'fight', leader: 1, packs: [{ aggro: true, holder: 1 }] }), ground, grid, occ: null, makeUnit: M.worldstate.makeUnit };
       /* (its target: the ring's monster west of the tank, in sight from the alcove, or the one across the room) */
       h.target = (far ? mons[mons.length - 1] : mons.find((m) => m.x === 2 && m.y === 4)).id;
       M.movement.occupancy(inst);
@@ -431,6 +437,10 @@ const cases = {
       const old = stage(RING_TIGHT, role, { goal: [3, 3], path: [[3, 5], [3, 4], [3, 3]] });
       if (String(old.h.goal) !== '3,7') return 'a ' + role + ' on an old way through the ring kept to it: goal ' + old.h.goal + ', path ' + JSON.stringify(old.h.path);
     }
+    const club = stage(RING_ROOM, 'ranger', {}, null, null, 'melee_dps');
+    if (club.h.path.length || club.h.goal) return 'a hero with a club holds the ring and a ranger walked through it: path ' + JSON.stringify(club.h.path);
+    const none = stage(RING_ROOM, 'ranger', {}, null, null, 'mage');
+    if (!none.h.path.length || !into(none)) return 'with nobody in front a ranger kept out of the ring: path ' + JSON.stringify(none.h.path);
     const far = stage(RING_ROOM, 'ranger', {}, [12, 2]);
     return far.h.path.length ? null : 'its target out of range and no way round, it never went in: goal ' + JSON.stringify(far.h.goal);
   },
@@ -725,10 +735,13 @@ const mutants = [
   { name: 'with no clear tile a healer leaves the tank out of its reach', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '  if (!to && holds && !(lost && near)) {', '  if (!to && holds) {']] },
   { name: 'a healer goes in for a tile that never reaches the tank', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '!(lost && near)', '!lost']] },
   { name: 'a healer in range of its target alone looks no farther (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  if (!to && lost) to = find((x, y) => attacks(x, y) && reaches(x, y));\n', ''], [R, '!(lost && near)', 'true']] },
-  { name: 'a healer never asks if it reaches the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends ? leaderOf(inst) : null;', '  const k = null;']] },
-  { name: 'a healer never asks if it reaches the tank (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  const k = row.tends ? leaderOf(inst) : null;', '  const k = null;']] },
+  { name: 'a healer never asks if it reaches the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = null;']] },
+  { name: 'a healer never asks if it reaches the tank (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = null;']] },
   { name: 'the healer row does not tend', case: 'no-ground-hides-the-leader-from-the-healer', edits: [['src/data/hunt-roles.js', ' tends: true,', '']] },
-  { name: 'every ranged hero keeps the tank in reach', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends ? leaderOf(inst) : null;', '  const k = leaderOf(inst);']] },
+  { name: 'every ranged hero keeps the tank in reach', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = fronted(inst) ? leaderOf(inst) : null;']] },
+  { name: 'with nobody in front a ranged hero keeps out of the ring all the same', case: 'ranged-keeps-out-of-the-ring', edits: [[R, '  if (!front) return;\n', '']] },
+  { name: 'with nobody in front a healer keeps its leader in reach all the same', case: 'healer-keeps-the-leader-in-reach', edits: [[R, 'row.tends && fronted(inst) ? leaderOf', 'row.tends ? leaderOf']] },
+  { name: 'only a tank counts as the front', case: 'ranged-keeps-out-of-the-ring', edits: [[R, "some((x) => rowOf(x) === 'front')", "some((x) => x.role === 'tank')"]] },
   { name: 'reach is range alone, walls or not', case: 'healer-keeps-the-leader-in-reach', edits: [[R, ' <= row.range * row.range && los(inst.grid, { x, y }, k);', ' <= row.range * row.range;']] },
   { name: 'the kiting healer never looks for the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '    if (reaches && !reaches(h.x, h.y)) {', '    if (false) {']] },
   { name: 'a healer with no tile that reaches the tank gives up its own', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  if (!near && shoots) { stand(); return; }\n', '']] },

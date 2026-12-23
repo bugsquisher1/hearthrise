@@ -13,6 +13,7 @@
 //   wayBackOf(account, cs)        { mate, party, hunt, seated } the own party it fell out of, or null once it is back (or there is none)
 //   fallenOf(account, cs)         the fallen own heroes to list beside `cs`: itself, and the ones out of its party
 //   seatKiller(account, cs, m)    the monster that killed seat `m`, or null
+//   outOf(account, cs)            the running hunt its party is on without it, whether it fell or left: the same answer as wayBackOf's, or null
 //   rejoinPress(ctx, cs, way)     the press: session/party-home.js backToParty, packed as every Enter is
 // PURE but for rejoinPress.
 // ════════════════════════════════════════════════════════════════════════
@@ -31,8 +32,9 @@ import { packFor } from './hunt-list.js';
 import { lowItems } from './low-supply.js';
 import { goAskOf, leadPlays } from './go-ask.js';
 import { pressJobBlock } from './job-words.js';
-import { monsterName, itemName } from './widgets/bits.js';
+import { monsterName, itemName, slainBy } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 
 const heroes = (account) => (account && typeof account.characters === 'function' ? account.characters().filter((o) => o && o.status !== 'closed') : []);
 
@@ -41,11 +43,13 @@ const lastDeath = (cs) => { const log = deathLogOf(cs); return (log && log[0] &&
 /** The death row of hunt `session`, or null: the server may send the hunt's end a read before its row. */
 const deathRowOf = (cs, session) => (deathLogOf(cs) || []).find((r) => r.session === session) || null;
 
+/* the new UI's death card says "was slain by", so Chat's line does too (hunting review 2026-12-23, H100) */
+const byWord = () => (typeof document !== 'undefined' && uiIron(document) ? 'death.slain_by' : 'death.title_by');
 /** THE ONE HEADLINE OF A DEATH, the popup's and the alert's: who was killed, by what, where. */
-export const diedWords = (name, hunt, monster) => (!hunt ? t('death.title', { name }) : monster ? t('death.title_by', { name, ground: huntName(hunt), monster: monsterName(monster) })
+export const diedWords = (name, hunt, monster) => (!hunt ? t('death.title', { name }) : monster ? t(byWord(), { name, ground: huntName(hunt), monster: monsterName(monster) })
   : t('death.title_in', { name, ground: huntName(hunt) }));
 
-const killedWords = (row) => (row.monster ? t('death.killed', { monster: monsterName(row.monster) }) : '');
+const killedWords = (row) => (row.monster ? slainBy(row.monster, 'death.killed') : '');
 /** The bar's own food the hero is out of, or ''. */
 const outWords = (cs) => { const out = lowItems(cs, { manaMax: 0 })[0]; return out ? t('death.out_of', { item: itemName(out.item) }) : ''; };
 
@@ -84,6 +88,19 @@ export function wayBackOf(account, cs) {
   return null;
 }
 
+/** THE HUNT THIS HERO'S PARTY IS ON WITHOUT IT, or null: the one it fell out of (wayBackOf), or the one it left with its seat still held. Leave Hunt (All)
+    lands one hero after another, so an own hero on its way home counts as home, one at the Training Yard is not hunting, and an own seat is judged by that hero's own hunt, never by this one's older read. */
+export function outOf(account, cs) {
+  const h = huntOf(cs), p = partyMembershipOf(cs), own = heroes(account).filter((o) => o !== cs);
+  if (h && !h.ended) return null;
+  const out = (o) => { const k = huntOf(o); return !!k && !k.ended && !trainingOf(k.huntId) && o.leaveAt() === null; };
+  const seatOut = (s) => { const o = own.find((x) => { const q = partyMembershipOf(x); return !!q && q.id === p.id && q.me === s.seat; }); return o ? out(o) : s.hunting; };
+  const way = wayBackOf(account, cs);
+  if (p ? !p.seats.some((s) => s.seat !== p.me && seatOut(s)) : way && !out(way.mate)) return null;
+  if (way) return way.hunt ? way : null;
+  return p && p.hunt && !roomOfHunt(p.hunt) ? { mate: null, party: p.id, hunt: p.hunt, seated: true, full: false } : null;
+}
+
 /** The fallen own heroes the panel of `cs` lists, `cs` first: { cs, slot, name, how, why, now, back } (`back`: the press goes). */
 export function fallenOf(account, cs) {
   const here = partyMembershipOf(cs), out = [];
@@ -112,8 +129,7 @@ export const rejoinAsk = (account, cs, way) => (way && way.hunt ? goAskOf(cs, wa
   risk: leadPlays(account, (way.mate || cs).slot, way.hunt)?.risk }) : null);
 
 /** THE PRESS. Out on its own hunt, the hero leaves it first; then its seat, then the party's running hunt with what its bag holds. */
-export async function rejoinPress(ctx, cs) {
-  const way = wayBackOf(ctx.account, cs);
+export async function rejoinPress(ctx, cs, way = wayBackOf(ctx.account, cs)) {
   if (!way || way.full) return { ok: false, error: way ? 'party_full' : 'no_party' };
   if (pressJobBlock(cs, [cs], false)) return { ok: false, error: 'trade_job_open' };
   return backToParty(ctx.account, cs, way.mate, (hunt) => walkIn(ctx.account, cs, hunt));
@@ -127,9 +143,11 @@ export async function walkIn(account, cs, hunt) {
 }
 /** ...and what came of it. */
 export const rejoinedWords = (cs, r) => t(r && r.seated ? 'death.back_seated' : 'death.back_going', { name: nameOf(cs) || t('away.your_hero') });
+/* In the new interface the line goes once it is old news: "on the way back to the party" stood beside the finished Hunt Report. */
+const BACK_FADE_MS = 10000;
 /** The press from a line or the popup: what came of it stands as its own line; a refusal is the caller's to show. */
-export async function rejoinAndSay(ctx, cs) {
-  const r = await rejoinPress(ctx, cs);
-  if (r && r.ok && ctx.alerts) ctx.alerts.say(cs, { id: 'rejoined:' + Date.now(), kind: 'party', session: null, transient: true, text: rejoinedWords(cs, r) });
+export async function rejoinAndSay(ctx, cs, way) {
+  const r = await rejoinPress(ctx, cs, way);
+  if (r && r.ok && ctx.alerts) ctx.alerts.say(cs, { id: 'rejoined:' + Date.now(), kind: 'party', session: null, transient: true, text: rejoinedWords(cs, r), ...(uiIron(globalThis.document) ? { fadeMs: BACK_FADE_MS } : null) });
   return r;
 }

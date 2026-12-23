@@ -20,7 +20,7 @@ import { STAMINA_MAX_MS } from './hunt-sessions.js';
 import { TIME_BLOCKS } from './time-blocks.js';
 import { BLESSING } from './blessings.js';
 import { PARTY } from './party.js';
-import { TALENT_RULES } from './talents.js';
+import { ROAD_RULES } from './roads.js';
 
 const HOUR_MS = 3600000;
 const row = (id, forms, windows, see = null, vars = null) =>
@@ -34,13 +34,13 @@ export const GLOSSARY = Object.freeze([
     () => ({ free: STAMINA_MAX_MS.free / HOUR_MS, premium: STAMINA_MAX_MS.premium / HOUR_MS })),
   row('stoke', ['stoke', 'auto-burn'], ['hearth']),
   row('inner_flame', ['luck', 'inner flame', 'flame', 'great hearth', 'hearth'], ['hearth']),
-  row('vows', ['vow', 'vows'], ['talents', 'character'], null, () => ({ level: TALENT_RULES.vowSlots[0] })),
+  row('vows', ['vow', 'vows'], ['talents', 'character'], null, () => ({ level: ROAD_RULES.vowLevel })),
   row('dps', ['dps'], ['hunt-party']),
   row('hps', ['hps'], ['hunt-party']),
   row('distance', ['distance', 'chase'], ['hunt-prep']),
   row('target', ['target', 'target priority'], ['hunt-prep']),
-  row('roads', ['talent', 'talents', 'talent point', 'talent points', 'roads'], ['talents', 'character'], null,
-    () => ({ level: TALENT_RULES.opensAt })),
+  row('roads', ['talent', 'talents', 'talent point', 'talent points', 'road', 'roads'], ['talents', 'character'], null,
+    () => ({ level: ROAD_RULES.opensAt })),
   row('temper', ['temper', 'tempering'], ['inventory', 'character']),
   /* the rest the first day meets */
   row('level', ['level', 'levels'], ['character', 'wiki'], { sec: 'formulas', id: 'level_curve' }),

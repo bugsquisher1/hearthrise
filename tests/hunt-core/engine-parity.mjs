@@ -321,7 +321,7 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-05 (lane/talents-ux, QA pass 18 P2-8: the Healer's alone rule never fired), A BALANCE DIAL MEANT TO MOVE THEM: warrens-4, glade-4
    and sewer-2 from settle 1, world, timeline and tally (kills 245 -> 256, 520 -> 559, 108 -> 111); glade-1-kite (no Healer) and muster-steps-4 held
    whole. Cause: the Healer's default Green Sickness waits on mana at least 40%, not 78% (src/data/rule-subjects.js SICKNESS_WHEN), so a pinned
-   Healer casts it between heals and the packs die sooner. The lane's other engine change (src/core/talents.js: the suggested road follows the
+   Healer casts it between heals and the packs die sooner. The lane's other engine change (the old Talents' src/core/talents.js: the suggested road follows the
    bar) moves none: no pinned hero's settle hands the engine a build or a standing rule. Proof: this tree with SICKNESS_WHEN back on 78 holds all
    five old pins (exit 0). */
 /* NOT RE-PINNED (lane/sig-flame, 2026-12-06, the cloud branch merged over main 7489b59756, then 03ac4ca36f): the old Inner Flame skill's regen retired

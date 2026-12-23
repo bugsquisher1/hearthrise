@@ -529,7 +529,7 @@ const refusal = (status, error, extra) => ({ status, body: { ok: false, error, .
 /** The hero a member input plays as (hunt-spawn.js heroSetup), the settle's and the talent build test's (./talent-test.js): null with no role. */
 export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar, leaveTogether: m._leaveTogether,
   wornTraits: m._wornTraits, wornSignature: m._wornSignature, wornImbues: m._wornImbues, readAtMs: m._readAtMs,
-  talents: m._talents, talentAuto: m._talentAuto, talentWalk: m._talentWalk, level: charLevelFromXp(m.levelXp), lead: m._leads, hold: m._hold });
+  roads: m._roads, level: charLevelFromXp(m.levelXp), lead: m._leads, hold: m._hold });
 
 /**
  * ONE SETTLE OF THE INSTANCE THE CALLER'S OPEN SESSION HUNTS IN.
@@ -1087,14 +1087,11 @@ export function memberInput(m, inst, perks) {
     relicMults: env.account_bestiary && typeof env.account_bestiary === 'object' && env.account_bestiary.relic_mult
       && typeof env.account_bestiary.relic_mult === 'object' ? env.account_bestiary.relic_mult : null,
     _weaponType: weaponType, _options: options, _bar: m.session.bar,
-    /* THE ROADS (hr_hunt_member_state's `talents`, hr_talents_engine_of: 1141-talents-armed.sql; hr_state_of's section carries the same keys):
-       the hero's owned nodes, null while the switch is off; the engine grants them at every boundary (src/core/talents.js grantsOf,
-       combat-sim.js syncUnit) */
-    _talents: tl && tl.nodes && typeof tl.nodes === 'object' && !Array.isArray(tl.nodes) ? tl.nodes : null,
-    /* THE STANDING RULE (1069/1073 hr_talent_standing): its plan ('party' | 'solo' | 'route', null = off) and the saved build it walks first, so the
-       engine plays the walk the commit that credits a Level writes, from the swing the Level arrives (src/core/talents.js standingBuild) */
-    _talentAuto: tl && (tl.auto === 'party' || tl.auto === 'solo' || tl.auto === 'route') ? tl.auto : null,
-    _talentWalk: tl && tl.walk && typeof tl.walk === 'object' && !Array.isArray(tl.walk) ? tl.walk : null,
+    /* THE TALENTS (hr_hunt_member_state's `talents`, hr_talents_live_of: 1810-talent-roads.sql; held through a hunt's seeds shown by
+       hr_talents_engine_of): what the hero learned on every weapon type, its Hearth, its Favored Enemy and whether auto-spend is on; null while
+       the switch is off. The engine grants the build of the weapon in hand at every boundary, auto-spend's points placed from the swing a Level
+       arrives (src/core/roads.js buildOn, standingBuild), the ones the commit that credits the Level writes (hr_talent_standing) */
+    _roads: tl && tl.weapons && typeof tl.weapons === 'object' && !Array.isArray(tl.weapons) ? tl : null,
     /* THE PARTY LEADER (hr_hunt_instance_read `leads`, 2026-11-01-party-leader-density.sql): its density is the pull. */
     _leads: m.leads === true,
     /* WHO HOLDS THE PACK (Tyler 2026-10-22): the party's hold seat (hr_hunt_instance_read `hold_seat`, the server's

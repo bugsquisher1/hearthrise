@@ -83,7 +83,8 @@
 //         stands in the strip). In a hunt (844x390, 922x423: no place in the strip, so the words would have its room) none of them stands there
 //         either. At 1440x900 the strip keeps its three words, the chips stay, none of the phone's routes show
 //   PH-12 INVITE WITHOUT A LONG PRESS (the same sizes): with two heroes the other's row has a visible Invite, ONE
-//         hr_hunt_party_invite_own for its slot, the answer in words; the sheet tells a phone no "right-click" or key
+//         hr_hunt_party_invite_own for its slot, the answer in words; the sheet tells a phone no "right-click" or key, in its line or its
+//         tooltip, and its line says how a phone invites
 //   PH-13 NOTHING LOST OFF THE EDGE (667x375; the chat at 922x423 too): a gold press beside the slots brings 10 and 20 on
 //         screen and back; the chat's box and Send on the sheet, 40 px tall, no tooltip left on the sheet's title
 //   PH-14 MEANING WITHOUT HOVER (touch, 667x375 and 922x423): a held icon names itself and opens nothing, a tap opens; no
@@ -114,7 +115,8 @@
 //   PH-25 A GROUND'S PAGE GETS THE SHEET: with its card up, at least 190 px to read (it was 104), the sheet's head in reach in
 //         town, the card beside the sheet, Enter and the way back on screen at the page's end; mid-hunt the way back still works
 //   PH-26 HUNT DETAILS: all four tabs whole and clear of the fold and the close, no sideways pan; alone, no hero / party switch and
-//         at least 72 px of numbers (the list and the hero line, XP and profit an hour, 2026-12-06) with Next level in showing (it was 61, its first 30 a head that said Session again); in a party the switch stays
+//         at least 72 px of numbers (the list and the hero line, XP and profit an hour, 2026-12-06) with Next level in showing (it was 61, its first 30 a head that said Session again); in a party the switch stays, and
+//         in Portuguese and Polish words it still leaves the tabs, the fold and the close whole
 //   PH-27 EVERY CARD'S WORDS FIT: each tutorial card's words (three times over since the one-line cards) whole without a scroll, in the town's card, beside a sheet and under the
 //         hunt bar, up to the length each room holds (under the hunt bar the cards a hunt can show, each title on one line, its presses on a row under the words); a longer
 //         card's corner shows the gold tip until its words end; at 1440x900 no title of three words or more ends on one word
@@ -174,7 +176,7 @@
 //         sheet, on the picked line pinned to its foot
 //   PH-45 A NEW BAR SAYS NO ALARM IN TOWN (844x390; QA pass 16: "Out of Turnip Juice" on a new hero's slot 5, "Food: ~4 gp" read as minus 4): in
 //         town an own drink with none in the bag and a store drink after it is drawn as ever (no strike), its words "No ... in bag"; out of own
-//         food the socket reads "Food: N gp" (no sign before the price)
+//         food the socket reads "N gp each" (no sign before the price)
 //   The fast-forward playtest (2026-12-06, in town at 750x342, 667x375 and 844x390):
 //   PH-46 A PICKED ITEM'S EQUIP TAKES THE PRESS: its line pinned to the sheet's foot is on top (the bag's foot stuck on it and took the press for
 //         Dispatch loot), and Dispatch loot is in reach at the bag's end
@@ -209,6 +211,24 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows, rowIcon } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { TALLY_TEXT } from '../src/data/text/tally.js';
+import { BAG_TEXT } from '../src/data/text/bag.js';
+import { HEROES_TEXT } from '../src/data/text/heroes.js';
+import { HUD_TEXT } from '../src/data/text/hud.js';
+import { HUD as HUD_PT } from '../src/data/text/pt-BR/hud.js';
+import { HUD as HUD_PL } from '../src/data/text/pl-PL/hud.js';
+import { COACH_TEXT } from '../src/data/text/coach.js';
+import { COACH as COACH_PT } from '../src/data/text/pt-BR/coach.js';
+import { COACH as COACH_PL } from '../src/data/text/pl-PL/coach.js';
+import { MARKET_TEXT as MARKET_EN } from '../src/data/text/market.js';
+import { MARKET as MARKET_PT } from '../src/data/text/pt-BR/market.js';
+import { MARKET as MARKET_PL } from '../src/data/text/pl-PL/market.js';
+import { CONTROLS_TEXT as CONTROLS_EN } from '../src/data/text/controls.js';
+import { CONTROLS as CONTROLS_PT } from '../src/data/text/pt-BR/controls.js';
+import { CONTROLS as CONTROLS_PL } from '../src/data/text/pl-PL/controls.js';
+import { SHOP_TEXT as SHOP_EN } from '../src/data/text/shop.js';
+import { SHOP as SHOP_PT } from '../src/data/text/pt-BR/shop.js';
+import { SHOP as SHOP_PL } from '../src/data/text/pl-PL/shop.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
@@ -644,6 +664,8 @@ async function tallEnough(page, q, min, what, tag, fails) {
   if (!hs.length) fails.push('PH-5 [' + tag + '] no ' + what + ' to measure');
   else if (Math.min(...hs) < min) fails.push('PH-5 [' + tag + '] ' + what + ' are ' + Math.min(...hs) + ' px tall (want >= ' + min + ')');
 }
+/* a window's frame stands before its contents (each window's own files load as it opens): its first press is in, or a busy runner's 8 s have passed */
+const filled = async (page, id) => { await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] .hs-win-body :is(button, select, input)'), id, 8000); return true; };
 async function openKey(page, key, id) {
   for (let i = 0; i < 4 && await page.evaluate(() => document.querySelectorAll('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])').length > 0); i++) {
     await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
@@ -651,7 +673,7 @@ async function openKey(page, key, id) {
     await page.waitForTimeout(200);
   }
   await page.keyboard.press(key);
-  return waitWin(page, id, 4000);
+  return await waitWin(page, id, 4000) && filled(page, id);
 }
 async function bagByTouch(page, tag, fails) {
   if (!(await openKey(page, 'v', 'shop'))) fails.push('PH-5 [' + tag + '] V did not open the Shop');
@@ -914,7 +936,7 @@ async function staminaBuy(open, fails, done) {
   const coachUp = () => a.page.evaluate(() => { const h = document.querySelector('.hs-hud'), p = document.createElement('div'); p.className = 'hs-pointer'; p.textContent = 'x'; h.appendChild(p); const up = p.getClientRects().length > 0; p.remove(); return up; });
   if (await coachUp()) fails.push('PH-9 [' + tag + '] a coach card stands under the open stamina panel');
   const p0 = await panelOf(a.page);
-  if (!p0.on || !p0.whole || !p0.reach || !/\+2 h for 1,880 gp/.test(p0.quote) || p0.off || p0.now !== '3 h 12 m of 10 h') fails.push('PH-9 [' + tag + '] the "+" did not open the server\'s quote whole on screen: ' + JSON.stringify(p0));
+  if (!p0.on || !p0.whole || !p0.reach || !/\+2h for 1,880 gp/.test(p0.quote) || p0.off || p0.now !== '3h 12m of 10h') fails.push('PH-9 [' + tag + '] the "+" did not open the server\'s quote whole on screen: ' + JSON.stringify(p0));
   if (!p0.premium) fails.push('PH-9 [' + tag + '] a hero without premium is not told premium raises the cap');
   a.s.holdRefill = true;
   /* The first press asks, in the Shop's words, at the price the server quotes NOW (town rest moved it while the panel stood open, QA 11-14);
@@ -923,15 +945,15 @@ async function staminaBuy(open, fails, done) {
   await a.page.click('.hb-buy-go', { timeout: 2500 }).catch(() => null);
   await wait(a.page, () => /\?$/.test(document.querySelector('.hb-buy-quote').textContent), null, 4000);
   const asked = await panelOf(a.page);
-  if (!/^Buy 2 h of stamina for 1,840 gp\?$/.test(asked.quote) || a.s.calls.some((c) => c.name === 'hr_time_buy')) fails.push('PH-9 [' + tag + '] the first press on Buy (the server quotes 1,840 gp now): ' + JSON.stringify(asked));
+  if (!/^Buy 2h of stamina for 1,840 gp\?$/.test(asked.quote) || a.s.calls.some((c) => c.name === 'hr_time_buy')) fails.push('PH-9 [' + tag + '] the first press on Buy (the server quotes 1,840 gp now): ' + JSON.stringify(asked));
   a.s.onRefill = () => { a.s.env.stamina = Object.assign({}, a.s.env.stamina, { ms: a.s.env.stamina.ms + H2 }); a.s.env.time_blocks = blocks(Object.assign({}, QUOTE, { price: 520, n: 2, bought: 1 })); return { ok: true }; };
   await a.page.click('.hb-buy-go', { timeout: 2500 }).catch(() => null);
   for (let i = 0; i < 40 && !a.s.calls.some((c) => c.name === 'hr_time_buy'); i++) await a.page.waitForTimeout(50);
   const mid = await panelOf(a.page);
-  if (!mid.off || mid.now !== '3 h 12 m of 10 h') fails.push('PH-9 [' + tag + '] Buy stayed on (or the stamina moved) before the server answered: ' + JSON.stringify(mid));
+  if (!mid.off || mid.now !== '3h 12m of 10h') fails.push('PH-9 [' + tag + '] Buy stayed on (or the stamina moved) before the server answered: ' + JSON.stringify(mid));
   a.s.holdRefill = false;
   if (a.s.releaseRefill) a.s.releaseRefill();
-  const bought = await wait(a.page, () => document.querySelector('.hb-buy-now').textContent === '5 h 12 m of 10 h' && document.querySelector('.hb-buy-msg').textContent === 'Stamina added', null, 6000);
+  const bought = await wait(a.page, () => document.querySelector('.hb-buy-now').textContent === '5h 12m of 10h' && document.querySelector('.hb-buy-msg').textContent === 'Stamina added', null, 6000);
   const sent = a.s.calls.filter((c) => c.name === 'hr_time_buy');
   if (sent.length !== 1 || sent[0].body.p_price !== 1840 || sent[0].body.p_kind !== 'hunt' || sent[0].body.p_slot !== 0 || !sent[0].body.p_idem) fails.push('PH-9 [' + tag + '] Buy sent ' + JSON.stringify(sent.map((c) => c.body)));
   if (!bought) fails.push('PH-9 [' + tag + '] after the server answered the panel reads ' + JSON.stringify(await panelOf(a.page)));
@@ -956,8 +978,8 @@ async function staminaBuy(open, fails, done) {
   /* Cannot be bought: Buy off with the server's words, the "+" still there; a free hero is told what premium adds, a premium hero its day
      (fit bar D7), the beta's with no end */
   for (const [label, prep, words, premium] of [
-    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^You've bought all the stamina you can today\. More comes at midnight UTC\.$/, /^Premium: \+2 h stamina cap$/],
-    ['not enough gold, a premium hero', (env) => { freeHero(100, QUOTE)(env); env.premium = { active: true }; }, /^Not enough gold$/, /^Premium: 12 h hunting day$/]]) {
+    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^Daily stamina purchase limit reached\. Resets in (?:\d+h )?\d+m\.$/, /^Premium: \+2h stamina cap$/],
+    ['not enough gold, a premium hero', (env) => { freeHero(100, QUOTE)(env); env.premium = { active: true }; }, /^Not enough gold$/, /^Premium: 12h hunting day$/]]) {
     const o = await open(vp, HUNT, prep);
     if (!o.up) { fails.push('PH-9 [' + label + '] the hunt did not mount'); await o.ctx.close(); continue; }
     await o.page.click('.hb-stam-buy', { timeout: 2500 }).catch(() => null);
@@ -1063,7 +1085,7 @@ async function partyActs(o, tag, fails) {
   await page.waitForTimeout(200);
   const asked = await page.evaluate(() => ({ word: document.querySelector('[data-hs-win="hunt-party"] [data-hs-act="disband"]').textContent, msg: document.querySelector('[data-hs-win="hunt-party"] .hw-party > .hh-intent-msg').textContent }));
   if (s.calls.some((c) => c.name === 'hr_hunt_party_disband')) fails.push('PH-20 [' + tag + '] one press disbanded the party');
-  if (asked.word !== 'Sure?' || !/Sure\?/.test(asked.msg)) fails.push('PH-20 [' + tag + '] the first press asks nothing: ' + JSON.stringify(asked));
+  if (asked.word !== 'Confirm' || !/Confirm/.test(asked.msg)) fails.push('PH-20 [' + tag + '] the first press asks nothing: ' + JSON.stringify(asked));
   await page.click('[data-hs-win="hunt-party"] [data-hs-act="disband"]', { timeout: 2500 }).catch(() => null);
   for (let i = 0; i < 40 && !s.calls.some((c) => c.name === 'hr_hunt_party_disband'); i++) await page.waitForTimeout(50);
   if (s.calls.filter((c) => c.name === 'hr_hunt_party_disband').length !== 1) fails.push('PH-20 [' + tag + '] the second press did not disband, once');
@@ -1117,13 +1139,15 @@ async function createDoor(browser, base, vp, fails) {
    and a lead moved down and narrowed through. Twice over is about what v0.2.134 said, the length the step was built to hold (a translation, a
    longer rule). Served over the page's own copy (a served mutant stays), never written to the tree: the layout reads the words the page draws. */
 const HOW_STYLE = 'const style = (id, role, weapons, name, does, uses) => Object.freeze({ id, role, weapons: Object.freeze(weapons), name, does, uses });';
-const HOW_LEAD = /export const HOW_YOU_FIGHT_LEAD = ('(?:[^'\\]|\\.)*');/;
-const howTwice = (src) => src.replace(HOW_STYLE, () => HOW_STYLE.replace('does, uses });', "does: does + ' ' + does, uses: uses + ' ' + uses });"))
-  .replace(HOW_LEAD, (m, lit) => 'export const HOW_YOU_FIGHT_LEAD = ' + lit + " + ' ' + " + lit + ';');
+/* the rule above the cards is three label/value rows (iron play-test P1-4, CLAUDE.md §11), their values the heroes text table's: each is doubled */
+const HOW_ROWS = /(\n  create_(?:class_none|role_by|swap_when): )('(?:[^'\\]|\\.)*')/g;
+const howTwice = (src) => src.replace(HOW_STYLE, () => HOW_STYLE.replace('does, uses });', "does: does + ' ' + does, uses: uses + ' ' + uses });"));
+const rowsTwice = (src) => src.replace(HOW_ROWS, (m, k, lit) => k + lit + " + ' ' + " + lit);
 const HOW_TWICE = async (page) => {
-  const real = await readFile(join(ROOT, 'src/data/how-to-play.js'), 'utf8');
-  if (!real.includes(HOW_STYLE) || !HOW_LEAD.test(real)) throw new Error('PH-28: src/data/how-to-play.js moved its style() or its lead');
+  const real = await readFile(join(ROOT, 'src/data/how-to-play.js'), 'utf8'), words = await readFile(join(ROOT, 'src/data/text/heroes.js'), 'utf8');
+  if (!real.includes(HOW_STYLE) || (words.match(HOW_ROWS) || []).length !== 3) throw new Error('PH-28: src/data/how-to-play.js moved its style() or src/data/text/heroes.js its rule rows');
   await page.route(/\/src\/data\/how-to-play\.js(\?|$)/, async (r) => { const res = await r.fetch(); return r.fulfill({ response: res, body: howTwice(await res.text()) }); });
+  await page.route(/\/src\/data\/text\/heroes\.js(\?|$)/, async (r) => { const res = await r.fetch(); return r.fulfill({ response: res, body: rowsTwice(await res.text()) }); });
 };
 async function heroDoor(page, tag, fails) {
   await wait(page, () => document.querySelector('[data-app="create"]'));
@@ -1178,6 +1202,8 @@ const SMALL_PHONES = [{ width: 844, height: 390 }, { width: 667, height: 375 }];
 const DETAILS_SHORT_FLOOR = 34;
 /* PH-49: open Details shows at least this many whole rows of numbers at every phone size (critic audit 2026-12-11: one, at 750x342 and 844x390) */
 const DETAILS_ROWS = 5;
+/* PH-26: the This hero / Party switch in each shipped language's words, in its buttons' order (hero, party) */
+const SCOPE_WORDS = Object.freeze([['pt-BR', HUD_PT], ['pl-PL', HUD_PL]].map(([lang, T]) => [lang, [T.an_hero || HUD_TEXT.an_hero, T.an_party || HUD_TEXT.an_party]]));
 /* The analyzer's Session sections opened, as a player reading them has (residue hudFolds, src/shell/hud-folds.js): they start folded under
    the hero line, and PH-26 measures the room the numbers get when they show. */
 const foldsOpen = (env) => { env.client_state = Object.assign({}, env.client_state, { hudFolds: { 'an.totals': true, 'an.rates': true, 'an.supplies': true, 'an.loot': true } }); };
@@ -1215,6 +1241,7 @@ async function groundPage(page, tag, fails, floor) {
 async function barBesideSheet(page, tag, fails) {
   await page.click('.hs-launch[data-hs-open="inventory"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelector('[data-hs-win="inventory"] .hs-win-body'), null, 4000))) { fails.push('PH-33 [' + tag + '] CONTROL: the bag did not open'); return; }
+  await filled(page, 'inventory');
   await page.waitForTimeout(700);
   /* PH-33b THE BAG READS AS A BAG (QA pass 9, 844x390 and 922x423: the category tabs ran out of the sheet at "Ammo & ru", and one row of
      pockets showed above the foot with the second cut mid-icon): every category control on show is whole inside the sheet, and as the
@@ -1358,6 +1385,15 @@ async function detailsTabs(page, tag, fails, floor, alone) {
   if (alone && f.scope) fails.push('PH-26 [' + tag + '] a hero alone keeps the This hero / Party switch');
   if (!alone && !f.scope) fails.push('PH-26 [' + tag + '] a party lost the This hero / Party switch');
   if (f.list < floor) fails.push('PH-26 [' + tag + '] the numbers have ' + f.list + ' px, under ' + floor);
+  /* ...and with the switch in a longer language's words: the 12-21 voice cut "This hero" to "Hero", so the English switch fits the fold's and the
+     close's columns and a span over them alone no longer shows; Portuguese and Polish words still widen both. The words go back after. */
+  if (!alone) for (const [lang, words] of SCOPE_WORDS) {
+    const was = await page.evaluate((words) => Array.from(document.querySelectorAll('.ha-analyzer .ha-scope [data-scope]'), (b, i) => { const o = b.textContent; b.textContent = words[i]; return o; }), words);
+    const g = await page.evaluate(TABS_NOW);
+    await page.evaluate((was) => document.querySelectorAll('.ha-analyzer .ha-scope [data-scope]').forEach((b, i) => { b.textContent = was[i]; }), was);
+    if (was.length !== 2) fails.push('PH-26 [' + tag + ' ' + lang + '] CONTROL: the switch has ' + was.length + ' buttons');
+    if (g.bad.length || g.pan > 0 || !g.close || !g.fold) fails.push('PH-26 [' + tag + '] the switch in ' + lang + ' words cuts the tabs or widens the fold and the close: ' + JSON.stringify({ bad: g.bad, pan: g.pan, close: g.close, fold: g.fold }));
+  }
   if (f.rows < DETAILS_ROWS) fails.push('PH-49 [' + tag + '] Details shows ' + f.rows + ' whole rows of numbers, under ' + DETAILS_ROWS);
   /* ...beside the action bar, never under it: the bar steps left of the column with its slots alone, and its fight panel is back as Details closes */
   const bar = await page.evaluate(() => ({ an: window.__r('.hs-widget.is-analyzer'), bar: window.__r('.hb-bar'), plaque: !!window.__r('.hb-plaque') }));
@@ -1423,6 +1459,11 @@ async function titlesBalance(page, sel, tag, fails) {
     if (typeof keepLastWords !== 'function') return { control: 'src/render/format.js has no keepLastWords' };
     const b = p.querySelector('b'), keep = b.innerHTML, bad = [], own = b.textContent;
     if (own.trim().split(/ +/).length >= 3 && !/ \S+\s*$/.test(own)) bad.push('the open card\'s title "' + own + '" does not hold its last two words together');
+    /* the card's drawing itself (launcher-coach.js coachHtml) on a title of three words or more: the 12-21 titles are short, so the open
+       card may show two words and prove nothing on its own */
+    const { coachHtml } = await import(new URL('src/shell/launcher-coach.js?v=' + v, location.href).href);
+    const drawn = (coachHtml({ read: () => undefined, record: { residue: {} } }, { id: 'ph27', title: list[0][1], text: 'x' }).match(/<b>([^<]*)<\/b>/) || [])[1] || '';
+    if (!/\u00a0\S+$/.test(drawn)) bad.push('the card draws its title "' + drawn + '" without holding its last two words together');
     let wrapped = 0;
     /* At the card's own width, and at 150 px: the guards' fallback face is narrower than Cinzel and wraps no title at 260 px. */
     for (const w of ['', '150px']) {
@@ -1451,13 +1492,20 @@ async function titlesBalance(page, sel, tag, fails) {
    at most ten words) the longest card is 57 characters, at most two lines, while the rooms hold 171 (under the hunt bar) to 283 (the town's card at
    844x390), the same on v0.2.134 and v0.2.135: every card fit however the card was drawn, and release run 44118906758 let the narrow cards, the
    presses' column, the 1.3 leading and the missing font-size-adjust through. Run together three times (57 characters is 173), the words come
-   back to the length each room holds, the guard for a longer line (a translation, a longer name): the layout reads the words the page draws. */
+   back to the length each room holds, the guard for a longer line (a translation, a longer name): the layout reads the words the page draws.
+   SAID ONCE, NO TIP IS EXCUSED (2026-12-23): the tips of two sentences (98 characters, 293 three times over) pass what a room holds, and a card
+   past its room's length was left out of the rule. So every row of the tips, in English, Portuguese and Polish with a long name in each gap, is
+   also read once, whole, in every room, whatever its length. */
+const GAPS = Object.freeze({ pct: '100', n: '100', mana: '100', gold: '100,000', level: '100', count: '100', hp: '100', slot: 'slot 10' });
+const TIP_ROWS = Object.entries({ en: COACH_TEXT, pt: COACH_PT, pl: COACH_PL }).flatMap(([lang, pack]) => Object.entries(pack)
+  .filter(([k, v]) => typeof v === 'string' && !k.endsWith('_title') && v.length > 40).map(([k, v]) => ({ id: lang + ' ' + k, words: v.replace(/\{(\w+)\}/g, (m, g) => GAPS[g] || 'Meadowbrook Thicket') })));
 async function wordsFit(page, sel, field, under, tag, where, fails, hunting = false) {
   const inTown = (c) => (c.when || []).some((w) => w && w.kind === 'in_town');
   const thrice = (s) => Array(3).fill(s).join(' ');
   const rows = HUNT_TUTORIAL.filter((c) => typeof c.text === 'string' && !(hunting && inTown(c))).map((c) => ({ id: c.id, title: c.title, words: thrice((field === 'in' && (c.textIn || c.inWindow)) || c.text), lines: hunting }));
   if (hunting && rows.length < 20) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + rows.length + ' cards a hunt can show'); return; }
-  const out = await page.evaluate(([q, list, cap]) => {
+  if (TIP_ROWS.length < 150) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + TIP_ROWS.length + ' rows of tips'); return; }
+  const out = await page.evaluate(([q, list, cap, once]) => {
     const p = document.querySelector(q); if (!p) return null;
     const t = p.querySelector('.hs-coach-text'), b = p.querySelector('b'), keep = [b.textContent, t.textContent], bad = [];
     for (const c of list) {
@@ -1466,9 +1514,13 @@ async function wordsFit(page, sel, field, under, tag, where, fails, hunting = fa
       const n = b.getBoundingClientRect().height / parseFloat(getComputedStyle(b).lineHeight);
       if (c.lines && n > 1.5) bad.push(c.id + ' title "' + c.title + '" takes ' + Math.round(n) + ' lines');
     }
+    for (const c of once) {
+      t.textContent = c.words;
+      if (t.scrollHeight > t.clientHeight + 1) bad.push(c.id + ' said once (' + c.words.length + ' characters, ' + t.clientHeight + ' of ' + t.scrollHeight + ' px)');
+    }
     b.textContent = keep[0]; t.textContent = keep[1];
     return bad;
-  }, [sel, rows, under]);
+  }, [sel, rows, under, TIP_ROWS]);
   if (out === null) fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: no open card');
   else if (out.length) fails.push('PH-27 [' + tag + ' ' + where + '] cut: ' + out.join('; '));
 }
@@ -1488,7 +1540,7 @@ async function partyFolds(o, base, tag, fails) {
      written where the panel writes them; the next patch puts the server's back) is cut nowhere and stays inside the panel */
   const seat = await page.evaluate(() => {
     const m = document.querySelector('.hp-party .hp-m'), pr = window.__r('.hp-party');
-    m.querySelector('.hp-state').textContent = 'Away, seat kept 7 min';
+    m.querySelector('.hp-state').textContent = 'Away, seat kept 7m';
     m.querySelector('.hp-kick').hidden = false;
     return ['.hp-name', '.hp-state', '.hp-kick'].map((q) => { const e = m.querySelector(q), r = window.__r(e); return { q, shown: r.width > 0, cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1, out: r.left < pr.left - 0.5 || r.right > pr.right + 0.5 }; });
   });
@@ -1526,6 +1578,22 @@ async function weighhouse(page, tag, fails) {
     return { on: Array.from(document.querySelectorAll('[data-hs-win="market"] .hw-tab')).filter((t) => window.__cross(b, window.__r(t))).map((t) => t.textContent),
       row: window.__cross(b, window.__r('[data-hs-win="market"] .hw-mk-greet')), hits: window.__hits(document.querySelector('[data-hs-win="market"] .hw-mk-refresh')) }; });
   if (lie.on.length || !lie.row || !lie.hits) fails.push('PH-23 [' + tag + '] Refresh lies on a tab or out of the purse\'s row: ' + JSON.stringify(lie));
+  /* every tab whole in Portuguese and Polish (frozen copy 2026-12-23: History cut by 23 and 45 px at 922x423), on one row or two */
+  const small = page.viewportSize();
+  for (const size of [small, { width: 922, height: 423 }]) {
+    await page.setViewportSize(size); await page.waitForTimeout(150);
+    for (const [lang, m, c, sh] of [['en', MARKET_EN, CONTROLS_EN, SHOP_EN], ['pt-BR', MARKET_PT, CONTROLS_PT, SHOP_PT], ['pl-PL', MARKET_PL, CONTROLS_PL, SHOP_PL]]) {
+      const cut = await page.evaluate(([to, words]) => {
+        const root = document.documentElement, was = root.lang, row = document.querySelector('[data-hs-win="market"] .hw-tabs'), tabs = [...row.querySelectorAll('.hw-tab')], old = tabs.map((e) => e.textContent);
+        root.lang = to; tabs.forEach((e) => { e.textContent = words[e.getAttribute('data-tab')] || e.textContent; });
+        const edge = row.getBoundingClientRect().right, out = tabs.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > edge + 1).map((e) => e.textContent + ' +' + Math.round(e.getBoundingClientRect().right - edge));
+        root.lang = was; tabs.forEach((e, i) => { e.textContent = old[i]; });
+        return out;
+      }, [lang, { browse: m.browse, sell: c.sell, offers: sh.offer_tab, mine: m.my_listings, history: m.history }]);
+      if (cut.length) fails.push('PH-23 [' + size.width + 'x' + size.height + '] a tab is cut in ' + lang + ': ' + cut.join(', '));
+    }
+  }
+  await page.setViewportSize(small); await page.waitForTimeout(150);
   await page.click('[data-hs-win="market"] .hw-tab[data-tab="sell"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelector('.hw-mk-sell .hw-mk-row'), null, 4000))) { fails.push('PH-23 [' + tag + '] CONTROL: nothing to sell'); return; }
   await page.click('.hw-mk-sell .hw-mk-row', { timeout: 2500 }).catch(() => null);
@@ -1720,6 +1788,9 @@ async function inviteByPress(o, tag, fails) {
   await page.waitForTimeout(250);
   const line = await page.evaluate(() => document.querySelector('.hw-parties-line').textContent);
   if (/right-click|\(Y\)/i.test(line)) fails.push('PH-12 [' + tag + '] the sheet tells a phone: ' + line);
+  /* a phone has no pointer for the desktop's tooltip (characters.js partiesTip): its own line says how to invite, and no tooltip says right-click */
+  const tip = await page.evaluate(() => document.querySelector('.hw-parties-line').getAttribute('title') || '');
+  if (!line.includes(HEROES_TEXT.parties_how_phone) || /right-click/i.test(tip)) fails.push('PH-12 [' + tag + '] the sheet tells a phone no way to invite, or a tooltip it cannot hover: ' + JSON.stringify({ line, tip }));
   const inv = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('.hw-char-invite')).filter((e) => e.getClientRects().length); if (b.length !== 1) return 'shown on ' + b.length + ' rows'; b[0].scrollIntoView({ block: 'nearest' }); const r = window.__r(b[0]); return window.__onScreen(r) && window.__hits(b[0]) && r.height >= 40 ? 'ok' : JSON.stringify(r); });
   if (inv !== 'ok') { fails.push('PH-12 [' + tag + '] no Invite a thumb can press on the other hero: ' + inv); return; }
   await page.click('.hw-char-invite:not([hidden])', { timeout: 2500 }).catch(() => null);
@@ -1801,7 +1872,7 @@ async function touchHunt(page, s, tag, fails) {
   /* After her board's answer: the line once stood only until the board had loaded. */
   for (let i = 0; i < 60 && !s.calls.some((c) => c.name === 'hr_tally_view'); i++) await page.waitForTimeout(50);
   await page.waitForTimeout(400);
-  const line = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="tally"] .ht-board-why'); return !!l && l.getClientRects().length > 0 && /^You can take more tasks in town/.test(l.textContent); });
+  const line = await page.evaluate((said) => { const l = document.querySelector('[data-hs-win="tally"] .ht-board-why'); return !!l && l.getClientRects().length > 0 && l.querySelector('span').textContent === said; }, TALLY_TEXT.board_hunting);
   if (!line) fails.push('PH-14 [' + tag + '] hunting, her board does not say why every Take is grey');
 }
 
@@ -1894,7 +1965,7 @@ async function leaveWords(page, s, ctx, tag, fails) {
   if (!(await wait(page, () => /^Leaving/.test((document.querySelector('.ht-leaving') || {}).textContent || ''), null, 2000))) fails.push('PH-16 [' + tag + '] the press reads: ' + await line());
   if (!(await wait(page, () => /Still connecting/.test(document.querySelector('.ht-leaving').textContent), null, 6000))) fails.push('PH-16 [' + tag + '] a leave with no answer still reads: ' + await line());
   if (!(await onBar())) fails.push('PH-16 [' + tag + '] the leave\'s words are not on screen');
-  if (!(await wait(page, () => /Slow connection/.test((document.querySelector('.conn-line') || {}).textContent || ''), null, 8000))) fails.push('PH-16 [' + tag + '] an ask out for 8 s does not say the connection is slow');
+  if (!(await wait(page, () => /Slow connection/.test((document.querySelector('.conn-line') || {}).textContent || ''), null, 8000))) fails.push('PH-16 [' + tag + '] an ask out for 8s does not say the connection is slow');
   await ctx.setOffline(true);
   if (!(await wait(page, () => /No connection/.test(document.querySelector('.ht-leaving').textContent), null, 3000))) fails.push('PH-16 [' + tag + '] with the connection gone the leave reads: ' + await line());
   await ctx.setOffline(false);
@@ -2170,7 +2241,7 @@ async function towerBarWords(o, tag, fails, nameWhole) {
 async function seatsInView(o, tag, fails) {
   const f = await o.page.evaluate(() => {
     const body = document.querySelector('.hp-party .hh-panel-body'), b = body.getBoundingClientRect(), rows = Array.from(document.querySelectorAll('.hp-party .hp-m'));
-    const said = ['Targeted', 'Away, seat kept 7 min', 'Drinking', 'Stamina 12 min'];
+    const said = ['Targeted', 'Away, seat kept 7m', 'Drinking', 'Stamina 12m'];
     rows.forEach((m, i) => { m.querySelector('.hp-state').textContent = said[i]; m.querySelector('.hp-kick').hidden = i === 0; });
     body.scrollTop = 0;
     const inView = (r) => !!r && r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5 && r.left >= b.left - 0.5 && r.right <= b.right + 0.5;
@@ -2307,8 +2378,12 @@ async function offerPrice(page, tag, fails) {
   await page.waitForTimeout(300);
   const o = await page.evaluate((p) => {
     const card = Array.from(document.querySelectorAll('.hs-pointer.is-offer')).find((e) => e.getClientRects().length && e.textContent.includes(p));
-    /* the offer's words and its price line at a longer language's length (v0.3.22 cut the English short): the price wraps, the words scroll */
-    for (const q of ['.hs-coach-text', '.hs-coach-price']) { const e = card.querySelector(q), w = e && document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode(); if (w) w.data += ' ' + w.data; }
+    /* the offer's words and its price line at a longer language's length (v0.3.22 and the 12-21 voice cut the English short): the words
+       stand at 210 characters (twice the longest pt-BR/pl-PL offer line), the price doubled: the price wraps, the words scroll */
+    for (const q of ['.hs-coach-text', '.hs-coach-price']) {
+      const e = card.querySelector(q), w = e && document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode();
+      if (w) w.data = q === '.hs-coach-text' ? (w.data + ' ').repeat(Math.ceil(210 / (w.data.length + 1))).slice(0, 210) : w.data + ' ' + w.data;
+    }
     /* the innermost element that holds the price: its whole box shows, inside every box that clips it, at the scroll it opens with */
     const line = Array.from(card.querySelectorAll('*')).filter((e) => e.textContent.includes(p)).pop();
     const q = window.__r(line);
@@ -2332,6 +2407,8 @@ async function offerPrice(page, tag, fails) {
 }
 
 /* ── PH-44 ── The bag in a hunt: a picked piece's why in view beside its off Equip, on the line pinned to the sheet's foot. */
+/* the why a bow has beside the worn Iron Sword (src/shell/gear-gate.js huntSwapWords: hunt_weapon_type, wears 'sword') */
+const HUNT_SWORD_WHY = BAG_TEXT.hunt_weapon_only.replace('{type}', 'sword');
 async function huntBag(page, tag, fails) {
   if (!(await openKey(page, 'b', 'inventory'))) { fails.push('PH-44 [' + tag + '] CONTROL: B did not open the Inventory'); return; }
   await page.waitForTimeout(400);
@@ -2346,7 +2423,8 @@ async function huntBag(page, tag, fails) {
       body: { top: Math.round(b.top), bottom: Math.round(Math.min(b.bottom, innerHeight)) } };
   });
   if (!m.off) fails.push('PH-44 [' + tag + '] CONTROL: the bow\'s Equip is not off in a hunt ' + JSON.stringify(m));
-  else if (!/hunt/i.test(m.words) || !m.why || m.why.top < m.body.top - 1 || m.why.bottom > m.body.bottom + 1) fails.push('PH-44 [' + tag + '] the off Equip\'s why is not in the sheet: ' + JSON.stringify(m));
+  else if (m.words !== HUNT_SWORD_WHY) fails.push('PH-44 [' + tag + '] the off Equip\'s why is not the hunt\'s ("' + HUNT_SWORD_WHY + '"): ' + JSON.stringify(m));
+  else if (!m.why || m.why.top < m.body.top - 1 || m.why.bottom > m.body.bottom + 1) fails.push('PH-44 [' + tag + '] the off Equip\'s why is not in the sheet: ' + JSON.stringify(m));
 }
 
 /* ── PH-46 / 47 / 48 ── The fast-forward playtest's phone faults (2026-12-06, 750x342 and 667x375), in town. */
@@ -2425,7 +2503,7 @@ async function townBarWords(page, tag, fails) {
   });
   if (!m.slot) fails.push('PH-45 [' + tag + '] CONTROL: no Turnip Juice slot on the bar');
   else if (m.slot.off || /Out of/.test(m.slot.label) || !/You have no Turnip Juice in your bag/.test(m.slot.label)) fails.push('PH-45 [' + tag + '] a new hero\'s own juice reads as an alarm in town: ' + JSON.stringify(m.slot));
-  if (!/^Food: \d[\d,]* gp$/.test(m.food || '')) fails.push('PH-45 [' + tag + '] out of own food the socket reads ' + JSON.stringify(m.food));
+  if (!/^\d[\d,]* gp each$/.test(m.food || '')) fails.push('PH-45 [' + tag + '] out of own food the socket reads ' + JSON.stringify(m.food));
 }
 
 /* ── PH-42 ── The Work sheet's first press stands in the sheet unscrolled: a job's Start with work left, the block's Buy with the day spent. */
@@ -2677,7 +2755,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
           .map((e) => e.getBoundingClientRect()).filter((b) => b.right > Math.min(innerWidth, document.querySelector('.ht-bar').getBoundingClientRect().right) + 1).length,
         /* the countdown stands where Leave hunt was: the button (off until the hunt ends) takes no room beside it */
         leaveShown: (() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); return !!b && b.getClientRects().length > 0; })() }));
-      if (!/^Leaving in \d+ s$/.test(String(l.line))) fails.push('PH-2 [' + tag + '] CONTROL: the pending leave shows "' + l.line + '"');
+      if (!/^Leaving in \d+s$/.test(String(l.line))) fails.push('PH-2 [' + tag + '] CONTROL: the pending leave shows "' + l.line + '"');
       else if (!l.acts) fails.push('PH-2 [' + tag + '] CONTROL: the party of two shows no Leave party');
       else if (!(l.party && l.hub && l.party.top >= 0 && l.party.bottom <= l.hub.top)) fails.push('PH-2 [' + tag + '] the Party panel of two does not end on screen above the action bar: ' + JSON.stringify([l.party, l.hub]));
       else if (window_cross(l.bar, l.party)) fails.push('PH-2 [' + tag + '] the leaving hunt bar runs ' + Math.round(l.party.right - l.bar.left) + ' px over the Party panel');
@@ -2990,7 +3068,9 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const vp of run('huntbag') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }] : []) { // PH-44
       const tag = tagOf(vp);
-      const o = await open(vp, HUNT, (env) => { env.inventory = Object.assign({}, ALPHA.inventory); for (const id of MATERIALS) env.inventory[id] = 3; });   // a long bag: the picked line pins
+      /* a long bag (the picked line pins), and the Iron Sword the rule names worn: without it the hero is unarmed in the hunt and the why is
+         another rule's (bag.hunt_weapon_town) */
+      const o = await open(vp, HUNT, (env) => { env.inventory = Object.assign({}, ALPHA.inventory); for (const id of MATERIALS) env.inventory[id] = 3; env.equipment = Object.assign({}, ALPHA.equipment); });
       if (!o.up) { fails.push('PH-44 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
       await huntBag(o.page, tag, fails);
       await shot(o.page, 'hunt-bag-' + tag);
@@ -3174,7 +3254,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const two = await open(vp, HUNT, foldsOpen);
       if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await detailsTotals(two.page, tag + ' party', fails); await shot(two.page, 'details-party-' + tag); await sheetInHunt(two.page, tag, fails); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
     }
-    for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 999, 200], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
+    for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 290, 185], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
       const o = await open(vp, ALPHA, (env) => reading(env, 'styles', 0));
       if (o.up) { await wordsFit(o.page, '.hs-launchers > .hs-pointer:not(.is-min)', 'text', town, tag, 'town', fails); await shot(o.page, 'card-town-' + tag); await done(o, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
@@ -3305,9 +3385,9 @@ const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3
 const MUTANTS = [
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
   ['PH-36 the place\'s name keeps its room on a tight strip', 'src/app/character-strip.js', "    for (const tight of [false, true]) {", "    for (const tight of [false]) {"],
-  ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', '      for (const b of tabs) text(line(b), b.title.match(', '      if (false) for (const b of tabs) text(line(b), b.title.match('],
+  ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', "      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(", "      if (false) for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match("],
   ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', '.char-strip.is-tight .char-bars { width: auto; }', '.char-strip.is-tight .char-bars { width: 160px; max-width: none; }'],
-  ['PH-36 the Menu holds no way to Character list', 'src/data/shell-windows.js', "  Object.freeze({ app: 'characters', text: 'heroes.character_list', glyph: 'uiPeople' }),\n", ''],
+  ['PH-36 the Menu holds no way to Character list', 'src/data/shell-windows.js', "  Object.freeze({ app: 'characters', text: 'heroes.character_list', iron: 'heroes.hero_list', glyph: 'uiPeople' }),\n", ''],
   ['PH-36 the viewed tab never gives up room (its party unit holds it since lane/party-one-unit)', 'src/styles/app.css', '  .char-unit:has(.is-shown) { order: -1; flex: 0 1 auto; }', '  .char-unit:has(.is-shown) { order: -1; }'],
   ['PH-36 four long names keep their short words', 'src/app/character-strip.js', "      cls(host, 'is-names', tight);", '', ['longfour']],
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
@@ -3353,7 +3433,7 @@ const MUTANTS = [
   /* UI audit 2026-11-18: the list's height, a head four lines tall, the rune column, a lock with no requirement */
   ['PH-1 the phone sentence stands its condition on a line of its own', 'src/styles/hunt.css', '  .ca-conds { display: contents; }\n', ''],
   ['PH-1 the run\'s name takes a line over its heads again', 'src/shell/windows/configure-action.js', "(run.label ? ' aria-label=\"' + esc(run.label) + '\"' : '') + '>'", "'>' + (run.label ? '<h3 class=\"ca-run-label\">' + esc(run.label) + '</h3>' : '')"],
-  ['PH-1 a column head says cheapest first on four lines', 'src/data/text/bar.js', "  col_per_mana: 'g per mana',", "  col_per_mana: 'g per mana, cheapest first',"],
+  ['PH-1 a column head says cheapest first on four lines', 'src/data/text/bar.js', "  col_per_mana: 'gp per Mana',", "  col_per_mana: 'gp per Mana, cheapest first',"],
   ['PH-1 the rune column wraps beside an empty third of the window', 'src/styles/hunt.css', 'minmax(0, 1fr) 44px 76px 140px;', 'minmax(0, 1fr) 44px 76px 60px;'],
   ['PH-1 a locked row says nothing of what it needs', 'src/shell/windows/configure-action.js', "  text(el.querySelector('.ca-need-t'), r.locked ? r.need || '' : '');", "  text(el.querySelector('.ca-need-t'), '');"],
   ['PH-1 a spell under its level reads open', 'src/shell/action-facts.js', '    return have !== null && have < r.unlock ? level(abilitySkill(r), r.unlock) : null;', '    return null;'],
@@ -3364,7 +3444,7 @@ const MUTANTS = [
   ['PH-2 the phone hunt bar is as wide as the ground\'s name', 'src/styles/hunt.css', '  .ht-bar { flex-wrap: nowrap; width: auto; justify-content: flex-end; }', '  .ht-bar { flex-wrap: nowrap; width: fit-content; }'],
   ['PH-2 the phone analyzer keeps its floor over the town', 'src/shell/shell.js', "phoneMq.matches ? 'min(' + floor + ', var(--hs-room, ' + floor + '))' : floor", 'floor'],
   ['PH-2 a party of two runs under the action bar', 'src/styles/hunt.css', '  .hp-party { max-height: calc(100vh - 160px); }', ''],
-  ['PH-2 the leaving hunt bar keeps every word', 'src/styles/hunt.css', '  .ht-bar:has(.ht-leaving:not([hidden])) .is-leave { display: none; }', ''],
+  ['PH-2 the leaving hunt bar keeps every word', 'src/styles/hunt.css', '  .ht-bar:has(> .ht-leaving:not([hidden])) .is-leave { display: none; }', ''],
   ['PH-3 Play in Landscape shows on a phone that cannot turn', 'src/platform/turn-phone.js', " && typeof lock === 'function'", ''],
   ['PH-3 Play in Landscape stays after a refusal', 'src/platform/turn-phone.js', '      button.hidden = true;\n', ''],
   ['PH-3 no turn-sideways card', 'src/styles/app.css', '  .turn-phone { display: flex; }', '  .turn-phone { display: none; }'],
@@ -3409,10 +3489,11 @@ const MUTANTS = [
   ['PH-11 an account word stands in the strip again', 'src/app/character-strip.js', "<span class=\"char-badge char-all-badge\"></span></button></span>';", "<span class=\"char-badge char-all-badge\"></span></button><button type=\"button\" class=\"char-tool\" data-app=\"sign-out\">Sign out</button></span>';"],
   ['PH-11 the sheet names no icons', 'src/shell/windows/characters.js', '    + iconListHtml(ctx)\n', ''],
   ['PH-11 the sheet names only the row\'s own icons, none of a group\'s', 'src/shell/windows/characters.js', "  + iconNames(ctx, iconRows(ctx)) + '</ul></div>';", "  + iconNames(ctx, iconRows(ctx).filter((r) => !r.group)) + '</ul></div>';"],
-  ['PH-11 no way to sign out on a phone', 'src/data/shell-windows.js', "  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', glyph: 'uiDoor' }),\n", ''],
+  ['PH-11 no way to sign out on a phone', 'src/data/shell-windows.js', "  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', iron: 'account.sign_out', glyph: 'uiDoor' }),\n", ''],
   ['PH-11 the phone\'s routes show on a desktop', 'src/styles/windows.css', '.hw-phone-only, .hw-char-invite { display: none; }', '.hw-phone-only { display: block; } .hw-char-invite { display: none; }'],
   ['PH-12 no Invite on the other hero', 'src/shell/windows/characters.js', "prop(inv, 'hidden', !can);", "prop(inv, 'hidden', true);"],
   ['PH-12 the sheet still says right-click', 'src/shell/windows/characters.js', 'partiesLine(inParty, peers.length, !!(ctx.isPhone && ctx.isPhone()),', 'partiesLine(inParty, peers.length, false,'],
+  ['PH-12 a phone gets the desktop\'s right-click tooltip', 'src/shell/windows/characters.js', "'title', partiesTip(!!(ctx.isPhone && ctx.isPhone()),", "'title', partiesTip(false,"],
   ['PH-13 no page press', 'src/shell/widgets/action-bar.js', "    prop(press, 'hidden', !over);\n", ''],
   ['PH-13 the page press goes nowhere', 'src/shell/widgets/action-bar.js', "  grid.scrollLeft = atEnd(grid) ? 0 : grid.scrollWidth;\n", ''],
   ['PH-13 the chat\'s box starts below the screen', 'src/styles/hunt.css', '  .hs-win[data-hs-win="chat"] .hc-chat { flex: 1; min-height: 0; }\n', '  .hs-win[data-hs-win="chat"] .hc-chat { min-height: 520px; }\n'],
@@ -3455,12 +3536,13 @@ const MUTANTS = [
   ['PH-22 How you fight loses its height', 'src/styles/app.css', 'overflow-y: auto; overscroll-behavior: contain; }\n  .auth-card.is-create .auth-message:empty', 'overflow-y: auto; overscroll-behavior: contain; max-height: 120px; }\n  .auth-card.is-create .auth-message:empty'],
   ['PH-23 Refresh is cut in half', 'src/styles/market.css', '  .hw-mk-refresh { position: absolute; top: calc(100% + 6px); left: 0; margin: 0; }\n', ''],
   ['PH-23 Refresh lies on Browse', 'src/styles/market.css', '  .hw-mk-refresh { position: absolute; top: calc(100% + 6px); left: 0; margin: 0; }\n', '  .hw-mk-refresh { position: absolute; top: 0; left: 0; margin: 0; }\n'],
+  ['PH-23 the tabs stand on one row whatever their words', 'src/styles/market.css', '  .hw-mk > .hw-tabs { flex-wrap: wrap; }\n', ''],
   ['PH-23 the sell sheet keeps its purse and tabs', 'src/styles/market.css', '  .hw-mk:has(.hw-mk-sell.is-on.is-paged) > :is(.hw-mk-greet, .hw-tabs) { display: none; }\n', ''],
   ['PH-23 what it would fetch comes first', 'src/styles/market.css', '  .hw-mk-sell .hw-mk-facts { order: 1; }\n', '  .hw-mk-sell .hw-mk-facts { order: -1; min-height: 80px; }\n'],
   ['PH-23 Sort is cut at the sheet\'s edge', 'src/styles/windows.css', '  .hw-find .hw-search { flex: 1 1 0; min-width: 0; }\n', '  .hw-find .hw-search { flex: none; width: 260px; }\n'],
   ['PH-24 the menu\'s Invite is silent until the answer', 'src/shell/context-menu.js', "        say(t('shell.sending'));\n", ''],
   ['PH-24 no invite in the Party window','src/shell/windows/party.js', "cls(root.querySelector('.hw-invite-name'), 'is-on', true);", ''],
-  ['PH-24 the inviter is told nothing', 'src/shell/windows/party.js', "(r) => { box.value = ''; return invitedWords(ctx.account, cs, inviteeName(r, own || name), !!own); }", "(r) => { box.value = ''; return ''; }"],
+  ['PH-24 the inviter is told nothing', 'src/shell/windows/party.js', "(r) => { done(); return invitedWords(ctx.account, cs, inviteeName(r, own || name), !!own || uiIron(ctx.doc)); }", "(r) => { done(); return ''; }"],
   ['PH-24 no toast beside a sheet', 'src/styles/hunt.css', '  :root:has(.hs-win:not(.is-modal):not(.is-leaving)) .hs-widget.is-alerts { transform: translateX(calc(-1 * min(400px, 48vw) - 8px)); }\n', ''],
   ['PH-24 the red count says nothing', 'src/shell/windows/characters.js', "text(li.querySelector('.hw-char-waits'), wait ? wait.text : '');", ''],
   ['PH-24 Expand below the Storage fold on a phone', 'src/styles/windows.css', '  .hw-store > :is(.hw-store-note, .hw-store-do, .hw-store-more) { order: 2; }\n', '  .hw-store > :is(.hw-store-note, .hw-store-do) { order: 2; }\n  .hw-store > .hw-store-more { order: 5; }\n'],
@@ -3482,7 +3564,7 @@ const MUTANTS = [
   ['PH-27 the presses keep a column down the card', 'src/styles/shell.css', '  .hs-pointer:not(.is-min) > .hs-coach-min { position: static; grid-area: 1 / 3; width: 40px; height: 40px; }\n', '  .hs-pointer:not(.is-min) > .hs-coach-min { position: absolute; top: 0; right: 0; width: 44px; height: 44px; }\n  .hs-pointer:not(.is-min) { padding-right: 48px !important; }\n'],
   ['PH-27 the town\'s card stays narrow', 'src/styles/shell.css', '{ width: min(340px, calc(50vw - 56px)); right: calc(100vw - 8px - min(340px, calc(50vw - 56px))); }', '{ width: 200px; }'],
   ['PH-27 a wrapped title leaves its last word alone', 'src/render/format.js', '.split(/ +/).length >= 3 ? t.replace(', '.split(/ +/).length >= 99 ? t.replace('],
-  ['PH-27 the open card draws its title unglued', 'src/shell/launcher-coach.js', "'<b>' + esc(keepLastWords(card.title)) + '</b>", "'<b>' + esc(card.title) + '</b>"],
+  ['PH-27 the open card draws its title unglued', 'src/shell/launcher-coach.js', "<b>' + esc(keepLastWords(card.title)) + '</b>", "<b>' + esc(card.title) + '</b>"],
   ['PH-27 the words under the hunt bar set at 1.3','src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-text { line-height: 1.25; }\n', ''],
   ['PH-27 the card under the hunt bar keeps its presses on the title\'s row', 'src/styles/shell.css', '  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) { padding: 0 0 0 12px; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot > :is(.hs-coach-got, .hs-coach-off) { min-height: 40px; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-min { grid-area: 3 / 3; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > b { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }\n', '  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) { padding: 0 0 0 12px; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min) > .hs-coach-foot > :is(.hs-coach-got, .hs-coach-off) { min-height: 40px; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-min { grid-area: 3 / 3; }\n  :is(.hs-launchers, .hs-win-coach) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > b { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }\n'],
   ['PH-27 the card under the hunt bar stays narrow', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min) { width: min(320px, 100%); }\n', '  .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min) { width: min(200px, 100%); }\n'],
@@ -3496,7 +3578,8 @@ const MUTANTS = [
      reads the font's width any more; PH-7, PH-26 and PH-27 keep their own font-size-adjust lines. */
   ['PH-27 the tip never goes', 'src/styles/shell.css', "  .hs-pointer:not(.is-min) > .hs-coach-text::after { content: ''; display: block; height: .5lh; margin: -.5lh -14px 0 0; background: var(--bg-2); }\n", ''],
   ['PH-28 the lead stays in the column', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px; margin: 0; line-height: 1.3; }\n', ''],
-  ['PH-28 the longer lead runs past the step', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px;', '  .hero-how-lead { position: absolute; left: 0; top: 90px; width: 150px;'],
+  /* the rule is three short rows since the iron play-test (P1-4), so the lead is moved further down to run past the step */
+  ['PH-28 the longer lead runs past the step', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px;', '  .hero-how-lead { position: absolute; left: 0; top: 170px; width: 150px;'],
   ['PH-28 the lead lies on the name\'s field', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px;', '  .hero-how-lead { position: absolute; left: 0; top: 42px;'],
   ['PH-28 a refusal pushes Enter town off the screen', 'src/styles/app.css', '  .auth-card.is-create:has(.auth-message:not(:empty)) .hero-body { height: min(calc(100vh - 176px), 246px); }\n', ''],
   ['PH-28 nothing says the column runs on', 'src/app/hero-create.js', '    if (more.hidden !== hide) more.hidden = hide;\n', ''],
@@ -3545,13 +3628,13 @@ const MUTANTS = [
   ['PH-49 the bar stays whole under open Details', 'src/styles/hunt.css', '  #panel-world:has(.hs-widget.is-analyzer:not(.is-folded)) :is(.hb-hub, .hb-plaque) { display: none; }\n', ''],
   ['PH-49 a sheet in a hunt ends over the bar', 'src/shell/shell.js', 'const bars = phoneMq.matches ? [] : shown', 'const bars = phoneMq.matches && !hunting ? [] : shown'],
   ['PH-48 the Character tabs are 40 px', 'src/styles/character.css', '.hw-tab { min-height: var(--tap);', '.hw-tab {'],
-  ['PH-50 the price rides in the words\' scroll box', 'src/shell/time-offer-card.js', "+ '<span class=\"hs-coach-text\">' + esc(works ? t('coach.offer_works') : goldFirstWords(cs) || t('coach.offer'))", "+ '<span class=\"hs-coach-text\">' + esc(works ? t('coach.offer_works') : goldFirstWords(cs) || t('coach.offer')) + (block ? '<small class=\"hs-coach-sub\">' + esc(block) + '</small>' : '')"],
+  ['PH-50 the price rides in the words\' scroll box', 'src/shell/time-offer-card.js', "+ '<span class=\"hs-coach-text\">' + esc(works ? t(iron ? 'coach.io_works' : 'coach.offer_works') : goldFirstWords(cs) || t('coach.offer'))", "+ '<span class=\"hs-coach-text\">' + esc(works ? t(iron ? 'coach.io_works' : 'coach.offer_works') : goldFirstWords(cs) || t('coach.offer')) + (block ? '<small class=\"hs-coach-sub\">' + esc(block) + '</small>' : '')"],
   ['PH-50 the words stand their own height over the price', 'src/styles/shell.css', ':has(> .hs-coach-price) > .hs-coach-text { grid-area: 3 / 1 / 4 / -1; align-self: stretch; }', ':has(> .hs-coach-price) > .hs-coach-text { grid-area: 3 / 1 / 4 / -1; }'],
   ['PH-50 the price shares the words\' row', 'src/styles/shell.css', '  .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 2 / 1 / 3 / -1;', '  .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 3 / 1 / 4 / -1;'],
   /* PH-51, the lane's Details rule over the set's column: the bar over open Details keeps its clock and its three presses */
   ['PH-51 the hunt bar gives its clock up while Details shows', 'src/styles/hunt.css', '  .ht-bar.is-last > :is(.ht-ground, .ht-clock) { display: none; }', '  .ht-bar.is-last > :is(.ht-ground, .ht-clock), .app:has(.hs-widget.is-analyzer:not(.is-folded)) .ht-bar > .ht-clock { display: none; }'],
   ['PH-52 the colors are 16 px again', 'src/styles/app.css', '.hero-dye { width: 100%; height: 32px; }', '.hero-dye { width: 16px; height: 16px; }'],
-  ['PH-52 Pick colors before a weapon is an empty page', 'src/app/hero-create.js', "  if (!set) return t('heroes.colors_pick_first');", "  if (!set) return '';"],
+  ['PH-52 Pick colors before a weapon is an empty page', 'src/app/hero-create.js', "(set ? '' : t('heroes.colors_pick_first'))", "''"],
   ['PH-52 the next unlock shares the XP\'s line', 'src/styles/windows.css', '  .hw-trades .hw-skill-next { grid-column: 1 / -1; white-space: normal; }\n', ''],
   ['PH-52 Set as next hunt takes a row of its own', 'src/styles/windows.css', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 40px;', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 0 100%;'],
   ['PH-52 the connection\'s line lies on the hunt bar', 'src/styles/app.css', '  body:has(.ht-bar .hh-intent-msg:not(:empty)) > .conn-line { top: 132px; }\n', ''],

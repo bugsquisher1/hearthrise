@@ -1,215 +1,85 @@
-/* ══════════════════════════════════════════════════════════════════════════
-   src/styles/roads.css — THE ROADS: the Talents window's map, its node card and its band (src/shell/windows/talents/, lane/r-ui-roads).
-   docs/design/redesign/18-roads-review-ux.md sections 3 to 6, ART_DIRECTION §9-§10. Tokens only, not one colour literal. Stones and
-   labels are drawn in screen px and never scale (the map's scale moves the gaps between them). One node language: the kind is the
-   mark's shape and size (marks.js), the state its fill and edge, the same for every kind:
-     Locked   bg-3 fill, steel edge          Can buy  bg-0 fill, a 2 px ink ring (the frontier lights up)
-     On route gold wash, a 2 px gold-2 ring   Owned    solid gold, a gold-2 edge
-   Gold means owned or the route, never a stone you cannot buy. Red is never a stone's colour. No glow, gradient or texture: the world is
-   the only painted thing. Text never under --t-micro (14.5 px).
-   ══════════════════════════════════════════════════════════════════════════ */
-
-/* ── the window: the map takes what the band leaves ── */
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/roads.css — THE TALENTS WINDOW WITHOUT THE NEW INTERFACE, WHICH IS EVERY PHONE'S (src/shell/windows/talents/index.js; the new one's is
+   iron-talents.css). Three Roads side by side, or the Hearth's attributes, beside the picked talent. Tokens only. Gold means learned.
+   ════════════════════════════════════════════════════════════════════════ */
 .hs-win[data-hs-win="talents"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.rdw-door, .rdw { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.rdw-band { flex: none; display: flex; align-items: center; gap: 14px; margin: 0 2px 8px; min-height: 40px; }
-.rdw-band .hs-note { margin: 0; }
-.rdw-band .hs-note:empty { display: none; }
-.rdw-stat { margin: 0; font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
-.rdw-stat b { margin-left: 6px; color: var(--ink); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
-.rdw-gap { flex: 1 1 auto; }
-/* the phone's Plan press (the sheet with nothing picked): the desktop's card always stands beside the map */
-.rdw-band .rdw-sheet-open { display: none; }
-.rdw-tiers { margin-bottom: 0; border-bottom: 0; }
-.rdw-main { flex: 1 1 auto; height: 640px; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 10px; }
+.rdw-door, .rw { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.rw { gap: 8px; }
+.rw h3, .rw h4, .rw p { margin: 0; }
+.rw-top { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--steel-sep); }
+.rw-top .hw-tabs { margin: 0 0 -2px; border: 0; }
+.rw .hw-tab b { margin-left: 6px; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.rw-left { display: flex; gap: 6px; padding: 0 4px 6px; font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
+.rw-left b { margin-right: 8px; color: var(--gold-2); font-variant-numeric: lining-nums tabular-nums; }
+.rw-main { flex: 1 1 auto; min-height: 0; height: 460px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 36%); gap: 12px; }
 
-/* ── the map: sunk into the window, the world's own floor ── */
-.rdw-mapbox { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg-0); box-shadow: var(--steel-well); }
-.rdw-stage { position: absolute; inset: 0; touch-action: none; cursor: grab; }
-.rdw-stage:active { cursor: grabbing; }
-.rdm { display: block; overflow: hidden; }
-.rdm [hidden] { display: none; }
+/* ── the Roads ── */
+.rw-roads { min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+.rw-road { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rw-name, .rw-stop, .rw-option { border: 0; padding: 6px 8px; display: grid; text-align: left; font-family: var(--f-ui); font-size: var(--t-micro); line-height: 1.25; color: var(--ink-2); background: var(--bg-1); cursor: pointer; }
+.rw-name { grid-template-columns: minmax(0, 1fr) auto; background: none; box-shadow: inset 0 -1px 0 var(--steel-sep); }
+.rw-name b { font-family: var(--f-label); font-size: var(--t-small); color: var(--ink); }
+.rw-name span { grid-column: 1 / -1; }
+.rw-stop { flex: 1 0 auto; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 44px; box-shadow: inset 3px 0 0 var(--steel-edge); }
+.rw-stop span { color: var(--ink); }
+.rw-stop b { color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.rw-stop small { grid-column: 1 / -1; font-size: inherit; }
+.rw-stop.is-locked, .rw-stop.is-locked span { color: var(--ink-3); }
+.rw-stop.is-available { box-shadow: inset 3px 0 0 var(--ink-2); }
+.rw-stop.is-planned { box-shadow: inset 3px 0 0 var(--aqua-2); }
+.rw-stop.is-learned { box-shadow: inset 3px 0 0 var(--gold); background: var(--bg-2); }
+.rw-stop.is-learned span { color: var(--gold-2); }
+.rw-stop.is-sel, .rw-name.is-sel, .rw-option.is-sel { outline: 2px solid var(--gold-2); outline-offset: -2px; }
+.rw :is(.rw-name, .rw-stop, .rw-option):is(:hover, :focus-visible):not(:disabled) { background: var(--bg-3); }
+.rw-hearth { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-content: start; }
+.rw-roads > .hs-sub { flex: 1 1 100%; margin-top: 6px; }
 
-/* regions and the yard */
-.rdm-rg { fill: var(--bg-1); stroke: var(--steel-edge); stroke-width: 1.5; }
-.rdm-heart { fill: var(--bg-2); stroke: var(--steel-sep); stroke-width: 1.5; }
+/* ── the picked talent ── */
+.rw-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.rw-side .hw-tabs { flex: none; margin: 0; }
+.rw-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-auto-rows: max-content; gap: 6px; align-content: start; font-size: var(--t-small); }
+.rw-head h3 { font-family: var(--f-label); font-size: var(--t-body); color: var(--ink); }
+.rw-head p { display: flex; justify-content: space-between; gap: 8px; font-size: var(--t-micro); color: var(--ink-2); }
+.rw-head b { font-weight: 700; color: var(--ink); }
+.rw-head .is-learned { color: var(--gold-2); }
+.rw-head .is-locked { color: var(--ink-2); }
+.rw-fx { color: var(--ink); line-height: 1.35; }
+.rw .is-gain { color: var(--green); }
+.rw .is-loss { color: var(--red); }
+.rw .is-gold { color: var(--gold-2); }
+.rw .is-mut { color: var(--ink-2); }
+.rw em { font-style: normal; }
+.rw-body .hs-sub { margin: 4px 0 0; }
+.rw-option { gap: 2px; width: 100%; box-shadow: inset 0 0 0 1px var(--steel-sep); }
+.rw-option b { display: flex; justify-content: space-between; gap: 8px; color: var(--ink); }
+.rw-option span { display: block; }
+.rw-option .rw-two { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; }
+.rw-option small { font-size: inherit; font-weight: 400; color: var(--gold-2); }
+.rw-option:disabled { opacity: .55; cursor: default; }
+.rw-deeds { flex: none; display: grid; gap: 6px; }
+.rw-act { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rw :is(.hw-primary, .hh-tool) { margin: 0; }
+.rw-act p { color: var(--ink-2); font-size: var(--t-micro); }
+.rw-act b { color: var(--ink); }
+.rw-acts { flex: none; display: flex; justify-content: flex-end; gap: 8px; }
+.rw-build { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.rw-build input { flex: 1 1 auto; min-width: 0; min-height: 32px; padding: 0 8px; border: 0; background: var(--bg-0); box-shadow: var(--steel-well); color: var(--ink); font: inherit; }
 
-/* roads (18 section 2, rank 5): the trunk out of Havora 5 px, a move road 3 px, a side path dotted 2 px, a vow road 2 px;
-   owned is gold at the same width; nothing that is not owned is gold */
-.rdm-e { stroke: var(--steel-btn); stroke-width: 3; stroke-linecap: round; fill: none; }
-.rdm-e.is-trunk { stroke-width: 5; }
-.rdm-e.is-side { stroke: var(--steel-edge); stroke-width: 2; stroke-dasharray: 1 5; }
-.rdm-e.is-vow { stroke: var(--steel-edge); stroke-width: 2; }
-.rdm-e.is-owned { stroke: var(--gold); stroke-dasharray: none; }
-/* the plan's roads (plan.js, the server's saved build): a dotted gold-3 line under the route preview's dashes */
-.rdm-e.is-plan { stroke: var(--gold-3); stroke-dasharray: 2 4; }
-.rdm-e.is-route { stroke: var(--gold-2); stroke-width: 3; stroke-dasharray: 7 5; }
+/* ── the foot ── */
+.rw-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rw-foot .hh-intent-msg { flex: 1 1 auto; margin: 0; }
+.rw-price, .rw-plan { font-size: var(--t-micro); color: var(--ink-2); }
+.rw-plan b { color: var(--ink); }
 
-/* stones: the four states */
-.rdm-n { cursor: pointer; }
-.rdm-f { stroke-width: 1.5; }
-.rdm-n.is-locked .rdm-f { fill: var(--bg-3); stroke: var(--steel-btn); }
-.rdm-n.is-open .rdm-f { fill: var(--bg-0); stroke: var(--ink); stroke-width: 2; }
-.rdm-n.is-route .rdm-f { fill: var(--gold-bg); stroke: var(--gold-2); stroke-width: 2; }
-.rdm-n.is-owned .rdm-f { fill: var(--gold); stroke: var(--gold-2); }
-.rdm-n.is-rank.is-locked .rdm-f { stroke: var(--steel-edge); stroke-width: 1; }
-/* Planned (a stone of the plan the hero does not hold yet): the floor's dark inside a gold-3 ring, quieter than the route's wash */
-.rdm-n.is-plan:not(.is-owned) .rdm-f { fill: var(--bg-0); stroke: var(--gold-3); stroke-width: 2; }
-.rdm-n.is-plan:not(.is-owned) .rdm-od { fill: var(--gold-3); }
-/* a stone of a weapon the hero does not hold (map.js bright): there to see, never in the way */
-.rdm-n.is-dim, .rdm-e.is-dim { opacity: .2; }
-/* a choice: its question mark, a tick once chosen */
-.rdm-q { fill: var(--ink-2); font: 700 var(--t-micro) var(--f-ui); text-anchor: middle; pointer-events: none; }
-.rdm-n.is-open .rdm-q { fill: var(--ink); }
-.rdm-n.is-route .rdm-q { fill: var(--gold-2); }
-.rdm-n.is-owned .rdm-q { display: none; }
-.rdm-tick { display: none; fill: none; stroke: var(--bg-0); stroke-width: 2.5; }
-.rdm-n.is-owned .rdm-tick { display: inline; }
-.rdm-dot { fill: var(--steel); }
-.rdm-n.is-open .rdm-dot { fill: var(--ink); }
-.rdm-n.is-owned .rdm-dot { fill: var(--bg-0); }
-.rdm-cut { stroke: var(--bg-0); stroke-width: 1.5; }
-.rdm-n.is-owned .rdm-cut { stroke: var(--gold-3); }
-.rdm-od { fill: var(--ink-3); }
-.rdm-n.is-owned .rdm-od { fill: var(--gold); }
-.rdm-n.is-route .rdm-od { fill: var(--gold-2); }
-.rdm-hit { fill: transparent; }
-/* the Great Hearth: its house on the yard and its flame, the one anchor */
-.rdm-yard { fill: var(--bg-2); stroke: var(--gold-3); stroke-width: 1.5; }
-.rdm-wall { fill: var(--bg-3); stroke: var(--gold-3); stroke-width: 1.5; }
-.rdm-flame { fill: var(--scene-lit); }
-/* the pick: four forged corner brackets */
-.rdm-sel path { fill: none; stroke: var(--gold-2); stroke-width: 2; vector-effect: non-scaling-stroke; }
-/* the route's cost badge on its far stone */
-.rdm-badge rect { fill: var(--gold); }
-.rdm-badge text { fill: var(--bg-0); font: 700 var(--t-micro) var(--f-ui); text-anchor: middle; }
-
-/* a crossroads' signpost (Node view): its three options on spokes */
-.rdm-post { display: none; }
-.rdm-spoke { stroke: var(--steel-btn); stroke-width: 2; }
-.rdm-opt { fill: var(--bg-3); stroke: var(--steel-btn); stroke-width: 1.5; }
-.rdm-opt.is-owned { fill: var(--gold); stroke: var(--gold-2); }
-.rdm-opt.is-passed { fill: var(--bg-0); stroke: var(--ink-3); }
-
-/* labels: screen size at every zoom, each on a halo of the map's floor */
-.rdl { font-family: var(--f-label); font-size: var(--t-micro); fill: var(--ink-2); paint-order: stroke; stroke: var(--bg-0); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
-.rdl-move { fill: var(--ink); font-weight: 700; }
-.rdl-move.is-owned, .rdl-vow.is-owned, .rdl-pick { fill: var(--gold-2); }
-.rdl-place { font-family: var(--f-display); font-weight: 700; fill: var(--gold-2); letter-spacing: .04em; }
-.rdl-country { font-family: var(--f-display); font-size: var(--t-h2); font-weight: 700; fill: var(--gold-3); letter-spacing: .06em; text-anchor: middle; }
-.rdl-country.is-mark { opacity: .35; stroke: none; }
-.rdl-count { font-family: var(--f-ui); font-size: var(--t-micro); font-weight: 400; letter-spacing: 0; fill: var(--ink-2); }
-
-/* ── what each tier shows (18 section 3) ── */
-.rdm[data-tier="country"] :is(.rdm-n.is-rank, .rdm-n.is-waystone, .rdm-n.is-open, .rdm-n.is-vow:not(.is-owned)),
-.rdm[data-tier="country"] :is(.rdm-e.is-side, .rdm-e.is-vow) { display: none; }
-.rdm[data-tier="country"] :is(.rdm-q, .rdm-od, .rdm-n.is-owned .rdm-tick) { display: none; }
-.rdm[data-tier="country"] .rdm-n.is-crossroads .rdm-f { transform: scale(.6); }
-.rdm[data-tier="node"] .rdm-post:not(.is-dim) { display: inline; }
-
-/* ── Find talent, over the map's top left, with All weapons on ── */
-.rdw-stage:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
-/* one plate in the map's corner, so no stone or label shows through between the presses (visual read 2026-11-26: "Shield Priest"
-   and "Hold Fast" peeked out between Vows, Crossroads and Towns); the found list hangs under it and never stretches it */
-.rdw-tools { position: absolute; left: 0; top: 0; z-index: 1; display: flex; align-items: flex-start; gap: 6px; padding: 6px; background: var(--bg-1);
-  box-shadow: 2px 2px 0 var(--steel-sep); pointer-events: none; }
-.rdw-tools > * { pointer-events: auto; }
-.rdw-findbox { position: relative; width: 200px; }
-.rdw-find { box-sizing: border-box; width: 100%; min-height: 32px; padding: 0 8px; border: 1px solid var(--line-soft); border-radius: 0;
-  font-family: var(--f-ui); font-size: var(--t-micro); }
-.rdw-find:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
-/* the rows run wider than the box (a name never cut), the name first, what it belongs to after it */
-.rdw-found { position: absolute; left: 0; top: calc(100% + 2px); z-index: 1; width: 300px; margin: 0; padding: 4px 0; list-style: none; background: var(--bg-2);
-  box-shadow: inset 0 0 0 1px var(--steel-sep); }
-.rdw-found:empty, .rdw-found-none:empty { display: none; }
-.rdw-hit { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; min-height: 30px; padding: 0 8px; text-align: left; }
-.rdw-hit b { flex: none; font-weight: 700; }
-.rdw-hit small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-micro); color: var(--ink-3); }
-.rdw-tools .rdw-found-none { position: absolute; left: 0; top: calc(100% + 2px); z-index: 1; margin: 0; padding: 4px 8px; white-space: nowrap; background: var(--bg-2); }
-.rdw:not(.is-all) .rdw-tools { display: none; }
-
-/* ── Country view's list: each country and its owned count, a press that flies there ── */
-.rdw-countries { position: absolute; left: 0; top: 0; bottom: 0; width: 196px; margin: 0; padding: 8px 12px; list-style: none; overflow-y: auto;
-  box-sizing: border-box; background: var(--fill-1); box-shadow: 2px 0 0 var(--steel-sep); }
-/* the desktop names the countries on the map itself: the list is the phone's (18 section 6) */
-.rdw-countries, .rdw-countries[hidden] { display: none; }
-.rdw-country { display: flex; justify-content: space-between; gap: 8px; width: 100%; min-height: 32px; padding: 0; }
-.rdw-country span { font-size: var(--t-micro); font-variant-numeric: lining-nums tabular-nums; }
-
-/* ── the node card ── */
-.rdw-card { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 8px; }
-.rdw-card [hidden] { display: none; }
-.rdw-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.rdw-kind { margin: 0; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; }
-.rdw-x { flex: none; min-height: 32px; }
-.rdw-name { margin: 2px 0 4px; font-family: var(--f-display); font-size: var(--t-lead); font-weight: 700; color: var(--gold-2); letter-spacing: .03em; }
-.rdw-tip { margin: 0 0 4px; font-size: var(--t-micro); color: var(--ink); line-height: 1.35; }
-.rdw-tip:empty, .rdw-state:empty, .rdw-why:empty { display: none; }
-.rdw-state { margin: 0 0 4px; font-size: var(--t-micro); font-weight: 700; color: var(--gold-2); }
-.rdw-opts { margin: 8px 0 0; padding: 0; list-style: none; }
-.rdw-opts:empty { display: none; }
-.rdw-opt { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; padding: 6px 8px 6px 10px; background: var(--fill-1); box-shadow: inset 0 0 0 1px var(--steel-sep); }
-.rdw-opt.is-current { background: var(--gold-bg); box-shadow: inset 0 0 0 1px var(--gold), inset 4px 0 0 var(--gold); }
-.rdw-opt.is-passed { opacity: .7; }
-.rdw-opt-name { flex: 1 1 auto; min-width: 0; }
-.rdw-opt-name b { display: block; font-size: var(--t-micro); color: var(--ink); }
-.rdw-opt-name small { display: block; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.25; }
-.rdw-opt-name small:empty, .rdw-opt-says:empty { display: none; }
-/* what an option does, in a sentence; its numbers under it */
-.rdw-opt-says { display: block; font-style: normal; font-size: var(--t-micro); color: var(--ink); line-height: 1.25; }
-.rdw-route { margin-top: 10px; }
-.rdw-row { display: flex; justify-content: space-between; gap: 10px; margin: 0; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.6; }
-.rdw-row b { color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
-.rdw-row[data-row="cost"] b { color: var(--gold-2); }
-.rdw-do { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.rdw-do .hs-note { margin: 0; }
-.rdw-step { margin-top: 6px; }
-.rdw-none { padding-top: 4px; }
-/* what the map is, in two sentences, before anything else */
-.rdw-guide { margin: 0 0 10px; font-size: var(--t-micro); color: var(--ink); line-height: 1.35; }
-.rdw-grows { color: var(--ink-2); }
-/* where the points went (card.js, lane/talents-ux): the server's roads under the points, then the next stone */
-.rdw-spent { margin: 6px 0 8px; }
-.rdw-spent .hs-sub { margin: 0 0 2px; }
-.rdw-spent ul { margin: 0; padding: 0; list-style: none; }
-/* a long pick list wraps under its own points, and the skill keeps one line */
-.rdw-spent .rdw-row { align-items: baseline; margin: 0 0 4px; line-height: 1.35; }
-.rdw-spent .rdw-row span { flex: none; }
-/* the plan's rows under the points (plan.js), set off by one steel rule */
-.rdw-plan { margin-top: 10px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--steel-sep); }
-.rdw-planned { color: var(--gold-3); }
-.rdw-none-tip { margin-top: 2px; color: var(--ink-2); }
-/* the map's key (card.js KEY): each shape, then each state, drawn by the map's own classes, set off by one steel rule */
-.rdw-key { margin-top: 12px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--steel-sep); }
-.rdw-key .hs-sub { margin: 0 0 4px; }
-.rdw-key ul { margin: 0; padding: 0; list-style: none; }
-.rdw-key li { display: flex; align-items: center; gap: 10px; min-height: 28px; font-size: var(--t-micro); color: var(--ink-2); }
-.rdw-key-mark { flex: none; display: block; }
-.rdw-key .rdm-n { cursor: default; }
-.rdw-card .hh-intent-msg { margin-top: 8px; }
-
-/* ── Phone, landscape: the sheet is the whole width, the map fills it, the card slides in over the map's right edge (18 section 6) ── */
+/* ── Phone, landscape: the sheet is the whole width; every press is a thumb's height ── */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .hs-win[data-hs-win="talents"] { width: 100%; max-width: 100%; }
   .hs-win[data-hs-win="talents"] .hs-win-body { padding: 4px 6px 6px; }
-  .rdw-band { gap: 10px; margin-bottom: 4px; min-height: 40px; }
-  .rdw-band .hh-tool, .rdw-tiers .hw-tab { min-height: 40px; }
-  .rdw-main { display: block; position: relative; height: auto; }
-  .rdw-mapbox { position: absolute; inset: 0; }
-  .rdw-card { position: absolute; top: 0; right: 0; bottom: 0; width: min(300px, 70%); box-sizing: border-box; padding: 8px 10px; z-index: 1;
-    background: var(--bg-2); box-shadow: -2px 0 0 var(--steel-btn); transform: translateX(105%); transition: transform 120ms ease-out; }
-  /* the band's Plan opens the sheet in every view, Country too (visual read 2026-11-26: pressed there, it lit and showed nothing) */
-  .rdw.is-picked:not([data-tier="country"]) .rdw-card, .rdw.is-sheet .rdw-card { transform: none; }
-  .rdw-band .rdw-sheet-open { display: inline-block; }
-  .rdw-countries:not([hidden]) { display: block; }
-  /* Country view on a phone names the countries in its list: the map's own names would stack on a map this small */
-  .rdm[data-tier="country"] .rdl-country { display: none; }
-  .rdw-x { min-height: var(--tap); }
-  .rdw-opt .hh-tool, .rdw-take, .rdw-plan .hh-tool, .rdw-plan-go { min-height: var(--tap); }
-  /* Find talent: beside Country view's list, never under it */
-  .rdw-tools { padding: 4px; }
-  .rdw[data-tier="country"] .rdw-tools { left: 198px; }
-  .rdw-findbox { width: 160px; }
-  .rdw-find { min-height: var(--tap); }
+  .rw { gap: 6px; }
+  .rw-main { height: auto; }
+  .rw-side { gap: 4px; }
+  .rw-body { gap: 4px; }
+  .rw-body .hs-sub { margin: 0; }
+  .rw :is(.hw-tab, .hh-tool, .hw-primary, .rw-option) { min-height: 40px; }
+  .rw-build input { min-height: 40px; }
 }
-@media (prefers-reduced-motion: reduce) { .rdw-card { transition: none; } }

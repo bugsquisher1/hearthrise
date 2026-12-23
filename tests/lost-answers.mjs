@@ -11,7 +11,7 @@
 // ci-run: node tests/lost-answers.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/lost-answers.mjs --mutate
 //
-// mutant-anchors: src/session/press-keys.js src/session/server.js src/session/refusal.js src/session/market-gesture.js src/data/refusal-words.js src/shell/intent-words.js src/app/boot.js src/session/town-intents.js src/shell/windows/havora/works.js
+// mutant-anchors: src/session/press-keys.js src/session/server.js src/session/refusal.js src/session/market-gesture.js src/data/refusal-words.js src/shell/intent-words.js src/app/boot.js src/session/town-intents.js src/session/rare-open.js src/shell/windows/havora/works.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // QA PASS 13 P1 (exports/qa13-b): the reply dropped after the server acted read "No connection, nothing changed", the gold shown stayed
@@ -32,6 +32,8 @@
 //   LA-9  EVERY VERB IS KEYED: an RPC the client calls takes a key on the server or stands on KEYLESS below with why
 //   LA-10 THE PAGE USES IT: boot hands the press layer to its one server link; the server reached again wakes a waiting press at once
 //   LA-11 WHAT IS ON SCREEN: an unanswered press re-reads its hero; a replayed gift's words hold no blanks
+//   LA-12 A RARE'S SEAL (2026-12-23): opening one repeats safely, so it has no key, and its lost answer is asked for again all the same,
+//         until it comes: the seal was open on the server and the player was told "Couldn't connect", never what it held
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -46,11 +48,14 @@ const tick = () => new Promise((r) => setImmediate(r));
 const READ = 'a read';
 const KEYLESS = Object.freeze({
   hr_load: READ, hr_gm_online: READ, hr_gm_hero: READ, hr_hunt_analyzer: READ, hr_offer_view: READ, hr_carry_on_plan: READ, hr_hunt_preset_read: READ,
-  hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
+  hr_hunt_records: READ, hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
+  hr_friend_heroes: READ,
+  hr_friend_mark: 'sets the caller\'s own favorite and note (1650-friend-marks.sql): the same again is the same',
   /* a pure quote (1128-job-amount.sql): its only writes are its own trade_quotes rate counter and, past the limit, a sampled refusal note,
      as hr_trade_job_quotes; every helper it reads (hr_trade_quotes_of, hr_trade_job_quote, hr_trade_job_bound, hr_trade_work_stop) is
      `stable`, hr_access_check only reads; nothing is charged and the start prices again */
   hr_trade_job_count_quote: 'a quote for a picked count: no write but its rate counter, the start prices again',
+  hr_trade_order_quote: 'a quote for an amount of the goods: no write but its rate counter, the start prices again',
   /* carry-over's read (1144-carry-over.sql): its only write is its carry_quotes rate counter; every helper it reads (hr_carry_quote_of,
      hr_carry_target, hr_carry_piece_refusal, hr_carry_day_done, hr_work_day_view) is `stable`; nothing is charged and the press prices again */
   hr_carry_quotes: 'a carry-over quote for one piece: no write but its rate counter, the press prices again',
@@ -59,7 +64,7 @@ const KEYLESS = Object.freeze({
   hr_guide_quote: 'the party guide\'s quote: no write but its rate counter, the press prices again',
   hr_gm_reports: READ,
   hr_account_export: 'the caller\'s own data, read: its one write is its export log line (three a day), and a lost answer costs one of the three, never value',
-  hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_whispers_with: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
+  hr_hunt_log: READ, hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_whispers_with: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
   hr_clan_browser: READ, hr_friend_link: READ, hr_ground_presence: READ, hr_social_poll: READ, hr_town_view: READ,
   hr_frame_rebase: 'drops this hero\'s own push memo',
   /* the start read (1183-boot-one-read.sql): hr_load a slot and the social reads in one answer; it charges nothing, and its only own write
@@ -71,7 +76,7 @@ const KEYLESS = Object.freeze({
   hr_block_set: 'sets on or off', hr_friend_request: 'one request a pair', hr_friend_answer: 'answers one request once', hr_friend_remove: 'removes one pair',
   hr_friend_link_redeem: 'one code a pair', clan_join: 'one seat an account', clan_leave: 'one seat an account', hr_clan_invite: 'one invite a pair',
   clan_kick: 'removes one seat', clan_invite_revoke: 'removes one invite', hr_clan_rank: 'sets a rank', clan_join_policy_set: 'sets a policy',
-  hr_presence_quiet_set: 'sets on or off', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
+  hr_presence_quiet_set: 'sets on or off', hr_contact_set: 'sets the words it names', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
   hr_town_go: 'a stand in town',
   /* 1365-job-landing.sql: the job row holds what already landed, and a landing credits only past it, in the same transaction */
   hr_trade_job_land: 'a running job\'s finished tries to Storage: the same again finds nothing new and lands nothing',
@@ -82,10 +87,19 @@ const KEYLESS = Object.freeze({
   hr_clan_request_answer: 'answers the one request standing: again there is none', hr_clan_claim: 'sets who leads: again it answers already_leader',
   /* 1128-job-amount.sql's quote for a count: a read that moves nothing (it stood red here on the set until lane/sec-fix-d) */
   hr_trade_job_count_quote: READ,
+  hr_trade_order_quote: READ,
   /* 1438-ground-caches.sql: the caches' quote writes only its cache_quote rate counter (hr_cache_quote_of is `stable`); open and pick are keyed */
   hr_cache_quote: 'a cache quote: no write but its rate counter, the press prices again',
+  /* 1510-rare-open.sql: open marks the caller's own unopened Rares opened (`where ... and unopened`), so the same again finds none and
+     changes nothing; Auto Open sets the account's on or off (on also opens what waits). No gold, item or owner moves in either */
+  hr_piece_open: 'opens the caller\'s own sealed Rares: the same again finds none sealed and changes nothing',
+  hr_piece_auto_open: 'sets on or off (on also opens what waits): the same again is the same',
   /* 1512-rare-storage.sql: the named free pieces set stored or not (`stored is distinct from p_stored`), all or none; nothing is charged */
   hr_piece_store: 'sets the named pieces in or out of Storage: the same again moves nothing',
+  /* 1540-storage-chests-apart.sql: put sets the named stacks' and Rares' chest_id to the one chest (`chest_id is distinct from v_to`), name
+     upserts one chest's name (`where n.name is distinct from excluded.name`); no gold, item, count or owner moves in either */
+  hr_storage_chest_put: 'sets the named stacks and Rares in one chest: the same again finds them there and moves nothing',
+  hr_storage_chest_name: 'sets one chest\'s name, or its own back: the same again is the same',
 });
 
 /** A server that journals keys as the chain does, and loses a reply AFTER it acted. `plan` is what happens to each send's reply, in order. */
@@ -171,7 +185,7 @@ async function rules(base) {
     if (c !== 'timeout' && /(not|n.t) warned/i.test(warn)) fails.push(`LA-2 a warning with no answer (${c}) reads "${warn}"`);
   }
   if (!/Nothing was sent/.test(M.IW.refusalText({ ok: false, error: 'offline' }))) fails.push('LA-2 a press that never left reads "' + M.IW.refusalText({ ok: false, error: 'offline' }) + '"');
-  if (!/Pressing it again is safe/.test(M.IW.refusalText({ ok: false, error: 'unanswered' }))) fails.push('LA-2 an unanswered press does not say its next press is safe');
+  if (!/It's safe to try again/.test(M.IW.refusalText({ ok: false, error: 'unanswered' }))) fails.push('LA-2 an unanswered press does not say its next press is safe');
   for (const c of ['network', 'unanswered', 'held', 'auth_unavailable']) if (!M.G.answerLost({ ok: false, error: c })) fails.push(`LA-2 the market reads ${c} as a refusal and drops its gesture's key`);
 
   { // LA-3
@@ -324,6 +338,19 @@ async function rules(base) {
     const p = await M.T.throwPowder({ server, townOf: () => null }, cs, Object.keys((await imp('src/data/gold-sinks.js')).SHOW_FLAMES)[0], 250);
     if (!p.ok || p.price !== 250) fails.push('LA-11 a replayed powder reads ' + JSON.stringify(p));
   }
+  { // LA-12
+    const sent = [], held = [], piece = '11111111-1111-4111-8111-111111111111';
+    const waits = [];
+    const link = M.S.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 'jwt', offline: () => false,
+      fetch: async (url, init) => { sent.push([url.split('/').pop(), JSON.parse(init.body)]); if (sent.length < 3) throw new TypeError('connection reset'); return { ok: true, status: 200, json: async () => ({ ok: true, version: 2 }) }; },
+      watch: { asked: () => 1, answered() {}, failed() {}, hold: (on) => { held.push(on); } },
+      press: (po) => M.P.createPressKeys({ ...po, setTimer: (fn) => { waits.push(fn); } }) });
+    const took = [], cs = { slot: 0, status: 'ready', intents: null, load: async (b) => { took.push(b.version); } };
+    const p = (await imp('src/session/rare-open.js')).openRare({ server: link }, cs, { id: piece });
+    for (let n = 0; n < 6; n++) { for (let i = 0; i < 12; i++) await tick(); for (const go of waits.splice(0)) go(); }
+    const r = await soon(p), same = sent.every(([verb, b]) => verb === 'hr_piece_open' && b.p_piece === piece && b.p_slot === 0 && !('p_idem' in b));
+    if (!r.ok || sent.length !== 3 || !same || took.join() !== '2' || held.join() !== 'true,false') fails.push('LA-12 a seal whose answer was lost twice ended ' + JSON.stringify({ r, sent, took, held }));
+  }
   return fails;
 }
 
@@ -331,13 +358,15 @@ const PK = 'src/session/press-keys.js';
 const MUTANTS = [
   ['a fresh key on the retry (LA-1)', PK, '        ans = await send(body);\n      }', "        ans = await send({ ...body, [Object.keys(body).find((k) => k === 'p_idem' || k === 'intentId')]: globalThis.crypto.randomUUID() });\n      }"],
   ['a lost answer is an answer (LA-1)', PK, '    if (!p.kept && !lostAnswer(ans)) {', '    if (!p.kept) {'],
-  ['the link keys nothing (LA-1)', 'src/session/server.js', "if (args && typeof args.p_idem === 'string' && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));", ''],
+  ['the link keys nothing (LA-1)', 'src/session/server.js', "if (args && (typeof args.p_idem === 'string' || (opt && opt.again)) && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));", ''],
+  ['a seal\'s lost answer is not asked for again (LA-12)', 'src/session/rare-open.js', ', { again: true }', ''],
+  ['the link asks for no lost answer without a key (LA-12)', 'src/session/server.js', " || (opt && opt.again)", ''],
   ['the engine\'s intents are not keyed (LA-1)', 'src/session/server.js', "asked && typeof asked.intentId === 'string' ? keys.press('hr-accrue', asked, 'intentId', ask) : ask(asked);", 'ask(asked);'],
   ['a gateway error is the server\'s word (LA-1)', 'src/session/server.js', "  return ans.status === 0 ? ans.error === 'network' : ans.status >= 500", "  return ans.status === 0 ? ans.error === 'network' : ans.status >= 600"],
   ['a yes cut off on its way is a refusal (LA-1)', 'src/session/server.js', 'cut = res.ok && res.status !== 204;', 'body = null;'],
   ['a background put is held (LA-1)', 'src/session/server.js', '&& !BACKGROUND.has(name)', ''],
-  ['nothing changed on a lost answer (LA-2)', 'src/data/refusal-words.js', "  network: 'I couldn\\'t connect. Try again.',", "  network: 'No connection, nothing changed',"],
-  ['nothing changed on an unanswered press (LA-2)', 'src/data/refusal-words.js', "  unanswered: 'I couldn\\'t connect. Pressing it again is safe.',", "  unanswered: 'Not done, nothing changed',"],
+  ['nothing changed on a lost answer (LA-2)', 'src/data/refusal-words.js', "  network: 'Couldn\\'t connect. Try again.',", "  network: 'No connection, nothing changed',"],
+  ['nothing changed on an unanswered press (LA-2)', 'src/data/refusal-words.js', "  unanswered: 'Couldn\\'t connect. It\\'s safe to try again.',", "  unanswered: 'Not done, nothing changed',"],
   ['a warning nobody answered for says nobody was warned (LA-2)', 'src/shell/intent-words.js', "r.verb === 'hunt_party_warn' && !noAnswer(r)", "r.verb === 'hunt_party_warn'"],
   ['the market takes an unanswered press for a no (LA-2)', 'src/session/market-gesture.js', "r.error === 'unanswered' || ", ''],
   ['a second press of it goes out under its own key (LA-3)', PK, 'x.id === id && (x.kept || x.lost || now() - x.at >= RIDE_MS)', 'x.id === id && x.kept'],
@@ -363,5 +392,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/lost-answers.mjs', pure, mutants: MUTANTS,
-  green: 'one press is one key until its answer is known (LA-1 to LA-11)' })
+  green: 'one press is one key until its answer is known (LA-1 to LA-12)' })
   .then((code) => process.exit(code));

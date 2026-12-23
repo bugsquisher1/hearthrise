@@ -143,7 +143,7 @@ check('DC-9', bold.pressed.join() === 'bold', 'the server\'s stance wins: ' + JS
 check('DC-9', pickOf(undefined).pressed.length === 0, 'no section, nothing pressed');
 /* ...and all three lines stand at once, whatever is picked (2026-12-18: a first-hour player had to press Bold to learn Bold can kill) */
 const THREE = ['careful', 'steady', 'bold'].map((id) => HUNTS_TEXT['stance_line_' + id]);
-for (const p of [none, bold, pickOf(undefined)]) check('DC-9', p.lines.join('|') === THREE.join('|') && p.heard[2] === 'Bold: ' + THREE[2] && /^Can die/.test(p.lines[2]) && p.lines.slice(0, 2).every((x) => /^Can't die/.test(x)), 'the three Risks do not all say what they do: ' + JSON.stringify(p.lines));
+for (const p of [none, bold, pickOf(undefined)]) check('DC-9', p.lines.join('|') === THREE.join('|') && p.heard[2] === 'Bold: ' + THREE[2] && /^Death Risk/.test(p.lines[2]) && p.lines.slice(0, 2).every((x) => /^No Death/.test(x)), 'the three Risks do not all say what they do: ' + JSON.stringify(p.lines));
 
 // DC-10 (visual pass 2: 'Held depth: Depth 1 of 20' said depth twice; Tyler's label rule): the depth this hero last held, one short label
 const held = pickOf({ risk: null, held: { [M]: 590 }, playing: null }).depth;
@@ -206,6 +206,11 @@ const companyOf = (foreign) => {
     return { pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-risk']).join(), note: note.textContent };
   })();
   check('DC-15', pick.pressed === 'steady' && /^Your next hunt is on Bold\.$/.test(pick.note), 'the pick reads the party\'s hunt now and the plan next: ' + JSON.stringify(pick));
+  /* a member home while its party hunts here (played 2026-12-23: a friend's party on Bold, and the hero's own Steady was lit over Rejoin Party): the hunt's Risk
+     where an own hero plays it, none lit where the server says none */
+  const backOn = (o) => { const p = pickOf(dangerOf(lead), { follower: true, back: true, out: o }); return p.pressed.join() || 'none'; };
+  const backs = [backOn(out), backOn(null)].join(' ');
+  check('DC-15', backs === 'steady none', 'a member home while its party hunts here has lit: ' + backs);
   const party = { isLeader: true, seats: [{}, {}, {}, {}] };
   const restart = moveOf({ party, follower: false, out, hunt: M, risk: 'bold' });
   const there = moveOf({ party, follower: false, out, hunt: 'meadowbrook_thicket', risk: null });
@@ -238,7 +243,7 @@ const companyOf = (foreign) => {
     }
   }
   check('DC-17', /about two to four times/.test(HUNTS_TEXT.depth_how_pays) && !bad.length, 'the Depth line says what a kill pays: ' + JSON.stringify(bad));
-  check('DC-17', /hw-hd-depth-how/.test(readFileSync(new URL('../src/shell/windows/hunt-detail.js', import.meta.url), 'utf8')), 'the ground\'s page holds How Depth works');
+  check('DC-17', /hw-hd-depth-how/.test(readFileSync(new URL('../src/shell/windows/hunt-detail.js', import.meta.url), 'utf8')), 'the ground\'s page holds Depth Rules');
 }
 
 console.log(fails ? 'danger-client: ' + fails + ' RED' : 'danger-client: all green');

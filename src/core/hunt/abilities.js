@@ -698,8 +698,6 @@ export function fire(inst, u, pick, sc) {
   u.cds = Object.assign({}, u.cds || {}, { [row.id]: sc.atMs + row.cdMs }, took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {});
   /* (a FREE cast, a reaction's: Lifeline, takes no lane: the bar's next cast waits for nothing) */
   if (!pick.free) u.lanes = Object.assign({}, u.lanes || {}, { [row.lane]: sc.atMs + ABILITY_LANES[row.lane] });
-  /* STILL MIND (a unit rule stillMs, regenMana): the time of the hero's last cast, kept with its cooldowns (persisted) */
-  if (u.stillMs > 0) u.cds['~cast'] = sc.atMs;
   /* THE LAST MOVE (condition-metrics.js last_move: a rotation, "after Stagger"): the row cast last on its lane and on any lane,
      persisted with the world so a settle cut between two casts reads the same. */
   u.lastMove = Object.assign({}, u.lastMove && typeof u.lastMove === 'object' ? u.lastMove : {}, { [row.lane]: row.id, any: row.id });
@@ -774,8 +772,6 @@ function surged(u, row, sc) {
 function regenMana(u, dtMs, atMs, inst) {
   if (!(int(u.maxMana) > 0)) return;
   let pm = int(u.regenPm) > 0 ? int(u.regenPm) : 1000;
-  /* STILL MIND (a unit rule: stillMs without a cast, stillRegenPm more): the last cast's time is fire's '~cast' */
-  if (u.stillMs > 0 && u.stillRegenPm > 0 && atMs - readyAt(u.cds, '~cast') >= u.stillMs) pm = Math.floor((pm * (1000 + u.stillRegenPm)) / 1000);
   /* (lane/signatures-batch-4) A WORN SIGNATURE'S AURA (signature-auras.js, Sergeant's Sash): the party's within its reach regenerate more */
   const aura = auraPm(inst, u, 'regenPm');
   if (aura) pm = Math.floor((pm * (1000 + aura)) / 1000);

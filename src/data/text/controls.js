@@ -21,10 +21,10 @@
 //   Close                Farm, All characters, the legal reader, every window's corner
 //   Back                 Hunts, Market (was Back to the list), Settings (was All settings), Gathering and crafting
 //                        (was All skills), Create a hero (was Back to your characters)
-//   Take / Abandon       Tamsin's tally: take a task, drop one (was Give up); a task far above the hero's Level asks Take anyway
-//   Enter                Hunts: Enter, Enter anyway, Enter with party (was Start with party / Start anyway); every press into a hunt
-//                        that asks first answers with Enter anyway (src/shell/go-ask.js), Set as next hunt with Set anyway
-//   Sure?                the second press of Equip (a two-handed swap) and of Disband
+//   Take / Abandon       Tamsin's tally: take a task, drop one (was Give up); a task far above the hero's Level asks Take Anyway
+//   Enter                Hunts: Enter, Enter Anyway, Enter with party (was Start with party / Start anyway); every press into a hunt
+//                        that asks first answers with Enter Anyway (src/shell/go-ask.js), Set as next hunt with Set Anyway
+//   Confirm                the second press of Equip (a two-handed swap) and of Disband
 //   Leave party          the party panel, Hunts
 //   Buy / Sell           Shop tabs, the House, the bag, the Market, the loot plan
 //   Deposit / Withdraw   Storage (was Store / Take), the loot plan (was Deposit in storage)
@@ -61,21 +61,22 @@ export const CONTROLS_TEXT = Object.freeze({
   back: 'Back',
   retry: 'Retry',
   /* a window's code did not come (src/shell/body-loader.js): asked again every few seconds */
-  load_failed: 'I couldn\'t load this. I\'m trying again…',
+  load_failed: 'Couldn\'t load this. Retrying…',
   loading: 'Loading…',
   take: 'Take',
-  take_anyway: 'Take anyway',
+  take_anyway: 'Take Anyway',
   abandon: 'Abandon',
   enter: 'Enter',
-  enter_anyway: 'Enter anyway',
+  key_enter: 'Enter',   // the key on the keyboard, not the action
+  enter_anyway: 'Enter Anyway',
   enter_with_party: 'Enter with party',
-  set_anyway: 'Set anyway',
-  sure: 'Sure?',
+  set_anyway: 'Set Anyway',
+  sure: 'Confirm',
   /* gold for a service or a thing kept, asked about once (src/shell/intent-words.js paysFirst) */
   pay_ask: 'Pay {price}? You\'ll have {left} left.',
   /* ...and its press, off, when the server's purse can't pay it (QA pass 16) */
   need_gold: 'Need {price}',
-  leave_party: 'Leave party',
+  leave_party: 'Leave Party',
   buy: 'Buy',
   sell: 'Sell',
   /* the item menu's sale at once, beside its Loot plan's Sell */
@@ -116,10 +117,10 @@ export const CONTROLS_TEXT = Object.freeze({
   stop: 'Stop',
   remove: 'Remove',
   disband: 'Disband',
-  dispatch_loot: 'Dispatch loot',
+  dispatch_loot: 'Apply Loot Rules',
   hunt_again: 'Hunt again',
-  open_bag: 'Open bag',
+  open_bag: 'Open Inventory',
   expand: 'Expand',
-  expand_bag: 'Expand bag',
+  expand_bag: 'Expand Bag',
   details: 'Details',
 });

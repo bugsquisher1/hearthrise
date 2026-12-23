@@ -9,7 +9,7 @@ import '../../data/text/late/boss.js';
 import { text, prop, cls, attr, rows, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
-import { whole, localWhen, pct } from '../../render/format.js';
+import { whole, timeLeft, pct } from '../../render/format.js';
 import { WORLD_BOSS, WORLD_BOSS_MARKS, WORLD_BOSS_BUFF } from '../../data/world-boss.js';
 import { LIVE_EVENT_SHOWN } from '../../data/live-events.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
@@ -52,11 +52,11 @@ function factsOf(b, ref) {
   return [
     { id: 'location', l: t('boss.location'), v: (HUNT_INDEX[WORLD_BOSS.hunt] || {}).name },
     { id: 'level', l: t('boss.level'), v: String(b.minLevel) },
-    b.live && b.endsMs !== null ? { id: 'ends', l: t('boss.ends'), v: localWhen(b.endsMs, ref) } : b.nextMs !== null ? { id: 'starts', l: t('boss.starts'), v: localWhen(b.nextMs, ref) } : null,
+    b.live && b.endsMs !== null ? { id: 'ends', l: t('boss.ends'), v: timeLeft(b.endsMs - ref) } : b.nextMs !== null ? { id: 'starts', l: t('boss.starts'), v: timeLeft(b.nextMs - ref) } : null,
     left !== null && !away ? { id: 'health', l: t('boss.health'), v: b.pool.fell ? t('boss.defeated') : left > 0 && left < 0.01 ? '1%' : pct(left) } : null,
     !away ? { id: 'points', l: t('boss.points'), v: whole(b.points) } : null,
     !away ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,
-    b.buffMs !== null && b.buffMs > ref ? { id: 'buff', l: t('boss.active_buff'), v: t('boss.active_until', { pct: BUFF_PCT, at: localWhen(b.buffMs, ref) }) } : null,
+    b.buffMs !== null && b.buffMs > ref ? { id: 'buff', l: t('boss.active_buff'), v: t('boss.active_until', { pct: BUFF_PCT, left: timeLeft(b.buffMs - ref) }) } : null,
   ].filter(Boolean);
 }
 

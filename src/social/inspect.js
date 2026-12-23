@@ -12,12 +12,12 @@
 //   gear    [{ slot, item, piece, temper }]: piece { base, rarity, traits, signature, il } for a Rare, Very Rare or
 //           Signature (the shape src/shell/item-standing.js reads), else null; temper: its seated rank, else 0
 // ════════════════════════════════════════════════════════════════════════
+import { clanOf } from './friends.js';
 import { roleForWeapon } from '../data/hunt-roles.js';
 import { TITLE_WORDS } from '../data/titles.js';
 import { t } from '../data/player-text.js';
 import { say } from '../data/lang.js';
-import { outfitSprite } from '../data/hunt-outfits.js';
-import { dyeKeyOf } from '../data/outfits.js';
+import { lookNamed } from '../session/hero-look.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -28,11 +28,6 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const idOf = (v) => (typeof v === 'string' && ID.test(v) ? v : null);
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 
-function lookOf(l) {
-  if (!isObj(l)) return null;
-  const c = l.colors;
-  return { sprite: outfitSprite(idOf(l.outfit), idOf(l.role)), colors: dyeKeyOf(c) ? { head: c.head, body: c.body, legs: c.legs, feet: c.feet } : null };
-}
 function pieceOf(p, base) {
   if (!isObj(p) || !RARITIES.has(p.rarity)) return null;
   const traits = (Array.isArray(p.traits) ? p.traits : []).filter((x) => isObj(x) && idOf(x.id) && Number.isInteger(x.rank) && x.rank >= 1).map((x) => ({ id: x.id, rank: x.rank }));
@@ -49,9 +44,11 @@ function inspectView(b) {
     /* the title the hero wears: a catalogue's words (hr_title_of), and refused here if it ever isn't plain words */
     title: typeof b.title === 'string' && TITLE_WORDS.test(b.title) ? say(b.title) : null,
     slot: Number.isInteger(b.slot) ? b.slot : null,
+    /* 1652-board-and-profile-looks.sql: the name that player goes by and their clan (null: none, or hidden), or undefined while the server doesn't say */
+    player: typeof b.player === 'string' && b.player.trim() ? b.player.trim().slice(0, 24) : undefined, clan: clanOf(b.clan),
     level: Number.isInteger(b.level) ? b.level : null,
     role: weapon ? roleForWeapon(weapon, typeof b.role === 'string' ? b.role : null) : null,
-    look: lookOf(b.look),
+    look: lookNamed(b.look),
     stats: isObj(b.stats) ? { hp: nat(b.stats.max_hp), mana: nat(b.stats.max_mana) } : { hp: null, mana: null },
     skills: isObj(b.skills) ? SKILLS.filter((k) => nat(b.skills[k]) !== null).map((k) => ({ id: k, level: b.skills[k] })) : [],
     gear: b.gear.slice(0, 24).filter((g) => isObj(g) && idOf(g.slot) && idOf(g.item))

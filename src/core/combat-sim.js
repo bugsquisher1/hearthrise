@@ -66,7 +66,6 @@ import { sessionPayOf } from '../data/session-modes.js';
 import { dangerOn, dangerDial, openDanger, riskOf, heroCount } from './hunt/danger.js';
 import { huntPlayOf, swingRows, lootRowsOf } from './hunt/play-rows.js';
 import { isHero } from './hunt/sides.js';
-import { syncTalents } from './hunt/talent-rows.js';
 import { roadGrants, partyRoads, syncRoads } from './hunt/road-rows.js';
 import { syncTraits } from './hunt/trait-rules.js';
 import { imbuesAt } from './imbue.js';
@@ -181,12 +180,11 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   /* THE OWN HEAL (the fist line's wraps, src/data/fists.js), the same: never persisted, absent with none (pull-cycle.js tickHeroes). */
   if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;
   if (snap.mightPm) u.mightPm = snap.mightPm; else if (u.mightPm) delete u.mightPm;   // damage and healing on worn gear, the same (amount.js mightSteps)
-  syncTalents(u, m.hero, snap.level);   // THE ROADS' grants at the Level now, the same (talent-rows.js syncTalents): none with no build
   syncTraits(u, m.hero);                // THE TRAITS it wears, the same (trait-rules.js syncTraits): none while Traits are dark
   /* THE IMBUEMENTS it wears, the same (imbue.js imbuesAt: each to its run-out instant; amount.js consumable rows): none while dark */
   const imb = imbuesAt(m.hero.wornImbues, atMs);
   if (imb) u.imbues = imb; else if (u.imbues !== undefined) delete u.imbues;
-  syncSignature(u, m.hero);             // THE SIGNATURE it plays, after the Roads' reactions (signature-rules.js): none while dark
+  syncSignature(u, m.hero);             // THE SIGNATURE it plays, its reactions (signature-rules.js): none while dark
   /* A WORN SHIELD, the same (its brace takes a share off a marked monster spell: monster-spells.js, data SHIELD_BRACE). */
   if (m.shield === true) u.shieldWorn = true; else if (u.shieldWorn) delete u.shieldWorn;
   u.maxHp = Math.max(u.maxHp, m.state.playerMaxHp);

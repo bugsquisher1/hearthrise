@@ -14,6 +14,7 @@
 import '../data/text/late/market.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { mw } from './windows/market/iron-words.js';
 import { itemNameFor } from './widgets/bits.js';
 import { feeOf, goldWords, leftWords } from './market-model.js';
 import { int, count, whenMs, isObj } from './market-news.js';
@@ -86,6 +87,9 @@ export function critWords(c) {
     + (c.minRank > 1 && ROMAN[c.minRank] ? t('market.want_piece_rank', { rank: ROMAN[c.minRank] }) : '');
 }
 
+/** The same in a column's small line: "Venom II, Keen II", or "Any Trait". */
+export const critShort = (c) => (c.traits.length ? c.traits.map((id) => (nameOf(id) || id) + (c.minRank > 1 && ROMAN[c.minRank] ? ' ' + ROMAN[c.minRank] : '')).join(', ') : t('market.want_any_trait'));
+
 /** My listings' line for one Wanted: "Buying 3 of 5 Longbows, up to 9,000 each. 6 days left." */
 export function wantedLine(w, now) {
   const time = timeLeft(w.expiresAt, now);
@@ -97,24 +101,24 @@ export function wantedLine(w, now) {
     gold held (1457-market-wanted.sql: a Wanted that filled whole never rested, so its id is null). */
 export function placedWords(r) {
   const w = r && isObj(r.wanted) ? r.wanted : null, now = r && isObj(r.boughtNow) ? r.boughtNow : null;
-  if (!w) return t('market.want_up_plain');
+  if (!w) return mw('market.want_up_plain');
   const got = now ? count(now.qty) : 0, left = count(w.qty_left), held = goldWords(count(w.held)), spent = goldWords(now ? count(now.gross) : 0);
-  if (!got) return t('market.want_up', { held });
-  if (left) return t('market.want_filled_some', { n: whole(got), spent, count: left, left: whole(left), held });
-  return w.kind === 'piece' ? t('market.want_filled_piece', { spent }) : t('market.want_filled_all', { n: whole(got), item: itemNameFor(w.item_id, got), spent });
+  if (!got) return mw('market.want_up', { held });
+  if (left) return mw('market.want_filled_some', { n: whole(got), spent, count: left, left: whole(left), held });
+  return w.kind === 'piece' ? mw('market.want_filled_piece', { spent }) : mw('market.want_filled_all', { n: whole(got), item: itemNameFor(w.item_id, got), spent });
 }
 
 /** The line after a Wanted is taken down: the gold the server gave back. */
 export function canceledWords(c) {
-  return isObj(c) && pos(c.refunded) ? t('market.want_canceled', { gold: goldWords(c.refunded) }) : t('market.want_canceled_plain');
+  return isObj(c) && pos(c.refunded) ? mw('market.want_canceled', { gold: goldWords(c.refunded) }) : mw('market.want_canceled_plain');
 }
 
 /** The line after a listing that sold to Wanted orders on arrival (`sold_now`): "Sold 2 to players for 18,000." and what still waits. */
-export function soldNowWords(s, listed, each) {
+export function soldNowWords(s, listed, each, item) {
   if (!isObj(s) || !pos(s.qty)) return '';
-  const sold = t('market.want_sold_now', { n: whole(s.qty), gold: whole(count(s.gross)) });
+  const gross = count(s.gross), sold = mw('market.want_sold_now', { n: whole(s.qty), item: itemNameFor(item, s.qty), gold: whole(gross), price: goldWords(gross), net: goldWords(pos(s.net) ? s.net : gross) });
   const rest = pos(listed) && listed > s.qty ? listed - s.qty : 0;
-  return rest ? sold + ' ' + t('market.want_sold_rest', { count: rest, n: whole(rest), each: whole(each) }) : sold;
+  return rest ? sold + ' ' + mw('market.want_sold_rest', { count: rest, n: whole(rest), each: whole(each), price: goldWords(each) }) : sold;
 }
 
 /** The Sell sheet's headline for a stack with bids: "A player wants this for 9,000 each. The shop pays 310." */

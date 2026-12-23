@@ -827,6 +827,7 @@ export const GEAR_ECONOMY = [
       /* each skill's share of the rate (the designer, lane/d-skill-dials 2026-12-10): Defense 15%, so a yard night of Defense is worth about
          a night of the weapon skill at the same hours and gold (tests/combat-training.mjs CT-WORTH) */
       at('src/data/training.js', 'export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });'),
+      /* the longest time limit a player may set on a session: a bound on a choice, it moves no pay */
       at('src/data/training.js', 'stopHoursMax: 168,')],
     rows: rows('the yard\'s grounds and hunts', [home('src/data/hunt-grounds.js#TRAINING_SPOTS', 'count'), home('src/data/hunt-grounds.js#TRAINING_GROUNDS', 'count'), home('src/data/hunts.js#TRAINING_HUNTS', 'count'), home('src/data/hunts.js#TRAINING_TRAVEL_S', 'count'), home('src/data/hunts.js#TRAINING_RESPAWN_MS', 'count'), home('src/data/hunts.js#trainingHunt', 'count')]),
     def: '36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, no longest session (a time limit a player sets is at most 168 h, stopHoursMax); the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)',

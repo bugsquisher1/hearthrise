@@ -599,7 +599,10 @@ const MUTANTS = [
   /* the November plan: capes and jewelry made at a bench, so no monster drops one */
   { name: 'capes and jewelry never roll', case: 'DF-8', edits: [['src/core/drop-rate.js', 'for (const s of row ? Object.keys(traitSlots) : [])', 'for (const s of [])']] },
   { name: 'a ground finds more Rares for each slot it rolls', case: 'DF-8', edits: [['src/core/trait-roll.js', '* (tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole;', '* (tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole * (tr.slots[rarity].length / 2);']] },
-  { name: 'no open ground is home to a necklace again', case: 'DF-8', edits: [['src/data/traits.js', "source: 'the_slake', movesTo: 'hobbs_fell'", "source: 'ox_road', movesTo: 'hobbs_fell'"]] },
+  { name: 'no open ground is home to a necklace again', case: 'DF-8', edits: [['src/data/traits.js', "source: 'the_slake', movesTo: 'hobbs_fell'", "source: 'catacomb_bone_wing', movesTo: 'hobbs_fell'"],
+    /* the closed grounds' necklaces too, so the mutant still bites once they open */
+    ['src/data/traits.js', "key: 'mass_heal', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"]] },
   { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },
   { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', ch: 0.0149,"]] },
   /* lane/scale-early-grounds: a base ground's rows (src/data/monsters.js) are owned the same way */

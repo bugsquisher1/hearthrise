@@ -76,8 +76,8 @@ export function oxMoor(g, grid, { skip = () => false, bogs = OX_BOGS } = {}) {
       if (pool(x, y)) col = !pool(x, y - 1) ? (hash2(x, y, 671) > 0.4 ? '#3a4652' : '#2c2e33') : !pool(x, y + 1) ? '#231d1f' : noise(x, y, 4, 673) > 0.8 ? '#1a2c44' : '#17141a';
       else if (tussock(x, y)) col = !tussock(x, y - 1) ? (hash2(x, y, 675) > 0.4 ? '#2c4a2c' : '#1f3322') : !tussock(x, y + 1) ? '#16241a' : '#1f3322';
       else if (pool(x, y - 1) || pool(x, y - 2)) col = '#17141a';
-      /* the wet peat: one calm dark ground, a fine grain, a lighter crumb here and there (b6: the scatter read as camouflage) */
-      else col = noise(x, y, 7, 676) > 0.66 && hash2(x, y, 677) > 0.6 ? '#3d2a1d' : noise(x, y, 2.4, 679) > 0.62 ? '#231d1f' : '#2a1c14';
+      /* the wet peat: one calm dark ground, a fine grain, a lighter crumb here and there (b6: the scatter read as camouflage; its dark grain is the stream's own colour, held under half a foot: [wet]) */
+      else col = noise(x, y, 7, 676) > 0.66 && hash2(x, y, 677) > 0.6 ? '#3d2a1d' : noise(x, y, 2.4, 679) > 0.66 ? '#231d1f' : '#2a1c14';
       pt(g, x, y, col); bogged++; continue;
     }
     if (b > -0.12) {

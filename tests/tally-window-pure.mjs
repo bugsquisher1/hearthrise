@@ -78,7 +78,10 @@ const COPY_FILES = ['src/data/tally-tasks.js', 'src/data/text/tally.js', 'src/sh
    "HuntsMill Cellar"): a dot, arrow-between-words or label is markup. Allowed: '' (a box), ONE icon glyph standing alone on a control (a
    fold triangle, a page chevron), and the launcher's hover tip, which repeats its button's own label (CSS_CONTENT_OK). */
 const ICON_GLYPH = /^(?:\\(?:203[9A]|25B[48ACE]|25C[24])|[‹›▴▸▾◂])$/i;
-const CSS_CONTENT_OK = new Set(['src/styles/shell.css|attr(data-tip) "  " attr(data-key)', 'src/styles/shell.css|attr(data-key)']);
+/* the same launcher under ?ui=iron (src/shell/iron-dock.js wraps launcher.js's own button): its hover tip is the button's data-tip and its
+   socket's corner the key, both said in the button's aria-label too */
+const CSS_CONTENT_OK = new Set(['src/styles/shell.css|attr(data-tip) "  " attr(data-key)', 'src/styles/shell.css|attr(data-key)',
+  'src/styles/iron-hud.css|attr(data-tip)', 'src/styles/iron-hud.css|attr(data-key)']);
 function cssWords(base) {
   const out = [];
   const dir = join(base, 'src/styles');
@@ -157,7 +160,7 @@ async function pure(base) {
     let none;
     try { none = suggestOf(bare); } catch (e) { none = { threw: String(e && e.message).slice(0, 160) }; }
     const bareWhy = none && none.threw ? '' : M.TW.takeWhyOf(M.TS.tallyOf(bare), false, none);
-    if (none !== null || !/^Pick an armor weight first/.test(bareWhy)) fails.push('TW-13 with no worn weight and no role her board reads ' + JSON.stringify({ guess: none, why: bareWhy }));
+    if (none !== null || !/^Select an armor weight first/.test(bareWhy)) fails.push('TW-13 with no worn weight and no role her board reads ' + JSON.stringify({ guess: none, why: bareWhy }));
     /* TW-14 FIRST VISIT: her story (it outlives the weight's answer) */
     const first = M.TW.keeperSay(tally, false, false, true);
     if (first !== FIRST_LINE) fails.push('TW-14 on a first visit she says ' + JSON.stringify(first));
@@ -172,7 +175,7 @@ async function pure(base) {
       ['hunting', true, false, { held: [wolves(112)], paid_today: 0 }, '112 down, 88 to go. Every one counts, even while you\'re away.'],
       ['here', true, false, { held: [held(9, 25, 'cellar_giant_rats', 'mill_cellar', 'rat')], paid_today: 0 }, '9 down, 16 to go. Every one counts, even while you\'re away.'],
       ['paid', false, true, { held: [], paid_today: 1, recent: [{ claim: 'c9', at: '2025-10-17T11:40:00.000Z', task: 'cellar_giant_rats', gold: 100, item: 'slime_gel', qty: 4, pick: 'material' }] },
-        'There you go, 100 gold and 4 Slime Gel. Want another?'],
+        'There you go, 100 gp and 4 Slime Gel. Want another?'],
       ['none', false, false, { held: [], paid_today: 0, recent: [{ claim: 'c8', at: '2025-10-16T11:40:00.000Z', task: 'cellar_giant_rats', gold: 100, item: 'slime_gel', qty: 4, pick: 'material' }] },
         'Board\'s full of work. Take one and go hunt, and I\'ll pay you when you\'re back.'],
       ['capped', false, false, { held: [held(50, 50, 'wickstead_turncoats', 'wickstead', 'turncoat', true), wolves(140)], paid_today: 3 },
@@ -216,23 +219,26 @@ async function pure(base) {
     if (cuts !== '5,0,9,10,3') fails.push('TW-15 the marks cut ' + cuts);
     const now = Date.parse('2026-10-17T12:00:00Z');
     const reset = [M.TW.resetWords('2026-10-17T18:00:00Z', now), M.TW.resetWords('2026-10-17T12:20:00Z', now), M.TW.resetWords('2026-10-17T11:00:00Z', now), M.TW.resetWords(null, now)].join('|');
-    if (reset !== '6 h|20 m||') fails.push('TW-15 the reset reads ' + reset);
+    if (reset !== '6h|20m||') fails.push('TW-15 the reset reads ' + reset);
     if (M.TW.keeperSay(null, false, false) !== '') fails.push('TW-15 with no tally she speaks');
     /* TW-19 (audit 2026-11-29 R-28): the once note names the piece two tasks share, and every board row says how long its count hunts,
        so 25 rats beside 200 wolves reads as two lengths of hunt, not random sizes */
     const once = M.TW.onceWords(new Set(['adept_helmet']));
-    if (once !== 'She gives each of these once, for the first task you finish: Adept Hat.' || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
+    if (once !== 'First Task Bonus: Adept Hat' || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
     const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · '),
       four = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }, { party: true }).join(' · ');
-    if (rats !== 'Level 1, about 3 m' || poachers !== 'Level 16, about 2 h' || four !== 'Level 16, about 25 m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
+    if (rats !== 'Level 1, about 3m' || poachers !== 'Level 16, about 2h' || four !== 'Level 16, about 25m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
+    /* a half hour as every other screen writes it, never "1.5h" */
+    const king = M.TW.rowLevelParts({ task: 'sewer_rat_king', bandMin: 5 }).join(' · ');
+    if (king !== 'Level 5, about 1h 30m') fails.push('TW-19 an hour and a half reads ' + JSON.stringify(king));
   }
 
   { // TW-22 (1555, 2026-12-22): a task counted for a four says a time to a party and none to a hero alone, a paid cache is in her words, and
     // her board opens on the ground nearest the hero only while the server's daily board is on
     const row = { task: 'bellstone_deserters', bandMin: 24 }, alone = M.TW.rowLevelParts(row).join(' · '), four = M.TW.rowLevelParts(row, { party: true }).join(' · ');
-    if (alone !== 'Level 24' || four !== 'Level 24, about 30 m') fails.push('TW-22 a four\'s task reads ' + JSON.stringify([alone, four]));
+    if (alone !== 'Level 24' || four !== 'Level 24, about 30m') fails.push('TW-22 a four\'s task reads ' + JSON.stringify([alone, four]));
     const pay = (cache) => M.TW.keeperSay(Object.assign({}, M.TS.tallyOf(characterOf({ tally: clone(TALLY) })), { held: [], paidToday: 1, recent: [{ claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', cache }] }), false, true, null, []);
-    if (pay('cache_mosslight_glade') !== "There you go, 4,900 gold, a Steel Helm and a Poacher's Sack. Want another task?" || pay(null) !== 'There you go, 4,900 gold and a Steel Helm. Want another?') fails.push('TW-22 her pay line reads ' + JSON.stringify([pay('cache_mosslight_glade'), pay(null)]));
+    if (pay('cache_mosslight_glade') !== "There you go, 4,900 gp, a Steel Helm and a Poacher's Sack. Want another task?" || pay(null) !== 'There you go, 4,900 gp and a Steel Helm. Want another?') fails.push('TW-22 her pay line reads ' + JSON.stringify([pay('cache_mosslight_glade'), pay(null)]));
     const rows = [{ task: 'a', bandMin: 5 }, { task: 'b', bandMin: 24 }, { task: 'c', bandMin: 16 }], at = (on) => M.TW.foldBoard(rows, 16, on).near.map((r) => r.task).join('');
     if (at(true) !== 'cab' || at(false) !== 'abc') fails.push('TW-22 the board\'s order reads ' + JSON.stringify([at(true), at(false)]));
   }
@@ -243,17 +249,17 @@ async function pure(base) {
     const open = M.TS.tallyOf(characterOf({ tally: clone(TALLY) }));
     /* said once, over her board (Tyler 2026-12-19, say it once), while a Take is still open to this hero */
     const take = [capped, open].map((x) => M.TW.takeWhyOf(Object.assign({}, x, { weight: 'heavy', held: [] }), false, null));
-    if (take[0] !== 'Tamsin is done paying for today. Take a task now and she pays after the reset.' || take[1] !== '') fails.push('TW-21 over a capped day\'s board reads ' + JSON.stringify(take));
+    if (take[0] !== 'Daily paid task limit reached. Tasks pay again after the daily reset.' || take[1] !== '') fails.push('TW-21 over a capped day\'s board reads ' + JSON.stringify(take));
     /* what a new task would get of today's pay (playtest loop 11): the last one said, then none; the lesson held counts for nothing */
     const h = (task) => ({ task }), say = (held, paidToday) => M.TW.takeWhyOf(Object.assign({}, open, { weight: 'heavy', held, paidToday }), false, null);
     const spent = [say([h('glade_poachers')], 1), say([h('glade_poachers')], 2), say([h('cellar_giant_rats')], 2), say([h('cellar_giant_rats')], 1)];
-    if (spent[0] !== 'She pays for one more task today.' || !/^You've taken today's three paid tasks/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
+    if (spent[0] !== '1 paid task left today.' || !/^All three paid tasks taken today/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
     const done = capped.held.find((h) => h.done);
     const hud = M.TS.waitWords(capped, done, false, Date.parse('2025-10-17T16:00:00Z'));
-    if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2 h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
+    if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
     const far = [M.TW.farAbove({ bandMin: 85 }, 7), M.TW.farAbove({ bandMin: 16 }, 7), M.TW.farAbove({ bandMin: 85 }, null), M.TW.farAbove({ bandMin: null }, 7)];
     const farRow = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 85 }, { level: 7 }).join(' · ');
-    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85, about 3 m · Far above your Level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
+    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85, about 3m · Far Above Level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
   }
 
   { // TW-17 the pure half: a creature in the head set has a face, one the set lacks has none (the entry then draws no well and no broken image)
@@ -279,7 +285,7 @@ const MUTANTS = [
     "say_first: 'Bring me your half of the stick when the count is done, and I pay. Coin, and a piece for your back.',"],
   ['a CSS content draws a separator again', 'src/styles/windows.css', '.hw-hunt-sep { font-weight: 400; color: var(--ink-3); }', ".hw-hunt-sep { font-weight: 400; color: var(--ink-3); }\n.hw-hunt-fit:not(:empty)::before { content: ' · '; }"],
   /* TW-1, TW-6, TW-3: the marks, the HUD line, Take's body */
-  ['the marks cut a stroke ahead of the count', 'src/shell/windows/tally.js', "Math.floor((kills / target) * MARKS)", "Math.ceil((kills / target) * MARKS)"],
+  ['the marks cut a stroke ahead of the count', 'src/shell/windows/tally.js', "Math.floor((kills / target) * marks)", "Math.ceil((kills / target) * marks)"],
   ['the HUD shows one more kill than the server', 'src/session/tally-sections.js', "return label + ' ' + h.kills + '/' + h.target;", "return label + ' ' + (h.kills + 1) + '/' + h.target;"],
   ['take carries a count', 'src/session/tally-intents.js', "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_idem: newIdem() }", "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_count: 1, p_idem: newIdem() }"],
   /* TW-13 a first visit (fresh-account play 11-13) */

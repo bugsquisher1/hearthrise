@@ -5,6 +5,7 @@
 // (bar-assign.js addMovesOrOpen) write moves the same way, from the one row of src/data/basic-setups.js:
 //   basicBar(o)            twenty slots in the wire shape for the setup's discipline (the server's), or null
 //   basicStance(d)        the fight style its role starts with (rule-subjects.js ROLE_DEFAULTS), or null
+//   basicMoves(d, skills)  the setup's moves the hero can cast now, in its rule set's order, then the heal
 //   moveSlot(id, d)        one move's slot: its role rule set's own trigger and rune supply (rule-subjects.js
 //                          ROLE_RULES), else its suggested trigger (conditions.js suggestedConditions)
 //   moveReady(id, d, sk)   can a hero of discipline `d` at skills `sk` cast it now (its list, its unlock level)
@@ -53,6 +54,13 @@ export function moveSlot(id, d) {
   return { action, conditions: ruled ? copy(ruled.conditions) : suggestedConditions(action), join: 'and' };
 }
 
+/** The moves of discipline `d`'s basic setup that a hero at `skills` can cast now: its rule set's order, then the heal. [] with no row. */
+export function basicMoves(d, skills) {
+  const row = basicSetupOf(d);
+  return !row ? [] : (ROLE_RULES[row.role] || []).map((s) => s.action.id).concat(row.heal ? [row.heal] : [])
+    .filter((id, i, all) => all.indexOf(id) === i && moveReady(id, d, skills));
+}
+
 /* A supply slot: the item, with the condition a new slot of it starts with (food under half HP, drink under 30% mana). */
 const supplySlot = (id) => { const action = { type: 'consume', id }; return { action, conditions: suggestedConditions(action), join: 'and' }; };
 
@@ -92,9 +100,8 @@ export function basicBar(o) {
   const d = o && o.discipline;
   const row = basicSetupOf(d);
   if (!row) return null;
-  const moves = (ROLE_RULES[row.role] || []).map((s) => s.action.id).concat(row.heal ? [row.heal] : [])
-    .filter((id, i, all) => all.indexOf(id) === i && moveReady(id, d, o.skills));
   const supplies = [ownSupply(o, 'food'), Number.isInteger(o.level) ? storeFoodAt(o.level) : row.food, ownSupply(o, 'drink'), row.drink].filter(Boolean);
+  const moves = basicMoves(d, o.skills);
   const bar = moves.map((id) => moveSlot(id, d)).concat(supplies.map(supplySlot)).slice(0, SLOTS);
   while (bar.length < SLOTS) bar.push(null);
   return bar;

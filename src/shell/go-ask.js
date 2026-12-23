@@ -33,6 +33,7 @@ import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { blessingsOf, nameOf, bagRoomOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 import { listWords, whole } from '../render/format.js';
 
 let ROWS = null;
@@ -63,6 +64,9 @@ const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).joi
  * its words on the page and is asked once. `o`: { r, party, level, risk, free, rejoining }. Pure.
  * `bring`: this account's heroes in no party, when Enter would leave them and each is free to go: the press takes them, Enter alone does not.
  * `without`: the names of the seats a leader's Start would leave in town (away), when there are any.
+ * `own`: how many heroes of this account go, from a page whose own warning stands over the press and says who is how far under (?ui=iron,
+ * windows/hunt-facts.js patchThreat). The ask then adds only what that box does not say, and nobody is told of a party that is all this account's.
+ * `compared`: the press is the answer to the two hunts side by side (windows/hunt-compare.js), with that box beside them: the floor is not asked of again.
  * @returns {{ key: string, words: string, tell: boolean, without?: string[], bring?: {slot:number,name:string}[] }|null}
  */
 export function enterAskOf(o) {
@@ -79,15 +83,37 @@ export function enterAskOf(o) {
     words: [t(names.length > 1 ? 'hunts.seats_away' : 'hunts.seat_away', { names: listWords(names) }), ask && ask.words].filter(Boolean).join(' ') };
 }
 
+/* Is the new interface drawn (?ui=iron)? Its press already reads Enter Anyway, so the line says only that the party was told (play-through 2026-12-22). */
+const ironPage = () => typeof document !== 'undefined' && uiIron(document);
+
+/** An ask's words: `words`, then what else it asks (`rest`), or how to answer it. The new interface's press has said that by then ("Enter Anyway"), so its
+    line never says "Press again to go." after the words (hunting review H151). */
+export const askWords = (words, rest = '') => {
+  const hint = t('hunts.enter_anyway_hint');
+  return [words, rest && rest !== hint ? rest : ironPage() && words ? '' : hint].filter(Boolean).join(' ');
+};
+
 /* The rule's floor half: a seat under the ground's floor (told first), this account's idle heroes, this hero above whom it stands. */
 function floorAskOf(o, lead) {
   const { r, party, level } = o;
   /* every seat under the floor is named, the leader too (QA pass 7: the ask read the three members and not Brennick); the party hears it only for its others */
   const under = lead ? seatsUnder(r, lead, level).under : [];
-  if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under, o.risk), words: sentence(underWords(r, under, o.risk)) + ' ' + t('hunts.party_warned'), tell: true };
+  if (under.some((s) => s.seat !== lead.me)) {
+    const key = warnKey(r.hunt, under, o.risk), told = !o.own || lead.seats.length > o.own;
+    if (o.compared && !told) return null;
+    return o.own ? { key, words: t(told ? 'hunts.party_warned' : 'hunts.enter_anyway_hint'), tell: told } : { key, words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
+  }
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
-  if (alone) return o.free.some((f) => f.job) ? { key: r.hunt + ':alone', words: alone + ' ' + t('hunts.enter_anyway_hint'), tell: false } : { key: r.hunt + ':alone', words: alone, tell: false, bring: o.free };
-  return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
+  if (alone) return o.free.some((f) => f.job) ? { key: r.hunt + ':alone', words: askWords(alone), tell: false } : { key: r.hunt + ':alone', words: alone, tell: false, bring: o.free };
+  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
+}
+
+/** Whose press starts this hero's party in the Tower or the Catacombs, off the account's open heroes: the hero itself with no party or while it leads,
+    its leader when that is one of the account's own (the Hunts window lets any own hero choose too), null when another account's hero leads. */
+export function starterOf(cs, peers) {
+  const p = partyMembershipOf(cs);
+  if (!p || p.isLeader) return cs;
+  return (peers || []).find((o) => { const q = partyMembershipOf(o); return !!q && q.id === p.id && q.isLeader; }) || null;
 }
 
 /** THIS ACCOUNT'S HEROES A PRESS SENDS (`peers` the account's open sessions): a leader's Start takes every own hero seated in its party, any other
@@ -120,13 +146,13 @@ function withBags(ask, full, hunt) {
   if (!Array.isArray(full) || !full.length) return ask;
   const words = full.map((b) => t('hunts.bag_near', { name: b.name, used: whole(b.used), cap: whole(b.cap) })).join(' ');
   const key = 'bag:' + full.map((b) => b.name + '=' + b.used).join(',');
-  return ask ? Object.assign({}, ask, { key: ask.key + ':' + key, words: words + ' ' + ask.words }) : { key: hunt + ':' + key, words: words + ' ' + t('hunts.enter_anyway_hint'), tell: false };
+  return ask ? Object.assign({}, ask, { key: ask.key + ':' + key, words: askWords(words, ask.words) }) : { key: hunt + ':' + key, words: askWords(words), tell: false };
 }
 
 /* The ask `ask` (or none) with `words` said first, `tag` its place in the key. */
 function saidFirst(ask, words, tag, hunt) {
   if (!words) return ask;
-  return ask ? Object.assign({}, ask, { key: ask.key + ':' + tag, words: words + ' ' + ask.words }) : { key: hunt + ':' + tag, words: words + ' ' + t('hunts.enter_anyway_hint'), tell: false };
+  return ask ? Object.assign({}, ask, { key: ask.key + ':' + tag, words: askWords(words, ask.words) }) : { key: hunt + ':' + tag, words: askWords(words), tell: false };
 }
 /* `o.dry` (hunt-go.js dryWords): a hunt that would end at once, a hero out of Stamina or its supplies out and no gold to spend, is said before anything else. */
 const withDry = (ask, dry, hunt) => saidFirst(ask, dry, 'dry', hunt);
@@ -159,6 +185,32 @@ export function partyWentWords(hunt, res) {
   return [t('hunts.party_on_way', { ground: huntName(hunt) }), left.length ? t('hunts.party_left', { names: listWords(left) }) : ''].filter(Boolean).join(' ');
 }
 
+/** ...on its window's line, which stands only until the server says they hunt there (hunts.js reads `enterMsg`), but for who stayed behind. */
+export function wentHere(sc, hunt, res) {
+  const words = partyWentWords(hunt, res);
+  if (words === partyWentWords(hunt, null)) sc.enterMsg = words;
+  return words;
+}
+
+/** The ask of the Hunts page's Return to Town (?ui=iron): it calls every own hero home, so it is asked once, as the hunt bar's Leave Hunt is. */
+export const HOME_ASK = 'party-home';
+
+/**
+ * BOLD AT THE FLOOR (party audit 2026-11-29 R-16: four Level 5 heroes went into the Sewer on Bold, a death took Dalla to Level 4, under its
+ * floor, and the next Enter warned of her): on Bold (only Bold can die) every hero at exactly the ground's floor Level, this one at `level`
+ * and each seat at the server's, is named before Enter; '' on Careful or Steady, or with nobody at the floor. `label`: as a label and
+ * a count, the new interface's. Pure.
+ */
+export function boldFloorWords(r, risk, party, level, label = false) {
+  if (!r || risk !== 'bold' || !Array.isArray(r.band) || !(r.band[0] > 1)) return '';
+  const seats = party ? party.seats.map((s) => ({ name: s.name, level: s.seat === party.me ? level : s.level })) : [{ name: null, level }];
+  const at = seats.filter((s) => s.level === r.band[0]);
+  if (!at.length) return '';
+  if (label) return t(party ? 'hunts.floor_n' : 'hunts.floor_one', { level: r.band[0], n: at.length, of: seats.length });
+  if (!party) return t('hunts.bold_floor_you', { level: r.band[0] });
+  return t('hunts.bold_floor', { level: r.band[0], who: at.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })).join(', ') });
+}
+
 /* The Level the server states for this hero, or null. */
 const levelIn = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
@@ -166,7 +218,8 @@ const levelIn = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; }
     under, the risk, what a death takes). No hero is named as staying in town: Bring is the ground page's.
     `how.heroes`: this account's heroes the press sends (goingOwn), for their bags; this hero alone when absent.
     `how.risk`: the open hunt's, else this hero's own.
-    @param {{ party?: object|null, rejoining?: boolean, heroes?: any[], risk?: string|null, dry?: string, yard?: string }} [how]  `dry`, `yard`: hunt-go.js dryWords and yardWords of the heroes it sends */
+    `how.dry`, `how.yard`: hunt-go.js dryWords and yardWords of those heroes, for a press that starts a hunt.
+    @param {{ party?: object|null, rejoining?: boolean, heroes?: any[], risk?: string|null, dry?: string, yard?: string }} [how] */
 export function goAskOf(cs, hunt, how = {}) {
   const r = rowOf(hunt), level = levelIn(cs), risk = how.risk || riskOn(cs, hunt);
   const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining, full: fullBagsOf(how.heroes || [cs]), dry: how.dry, yard: how.yard }) : null;
@@ -199,7 +252,7 @@ export function groupAskOf(heroes) {
   if (!by.size) return withBags(null, full, 'go');
   const list = [...by];
   return withBags({ key: 'go:' + list.map(([k, g]) => k + ':' + g.seats.map((s) => s.slot).join()).join('|'), tell: false,
-    words: list.map(([, g]) => t('hunts.ask_ground', { ground: huntName(g.r.hunt), who: underWords(g.r, g.seats, g.risk) })).map(sentence).concat(t('hunts.enter_anyway_hint')).join(' ') }, full, 'go');
+    words: askWords(list.map(([, g]) => t('hunts.ask_ground', { ground: huntName(g.r.hunt), who: underWords(g.r, g.seats, g.risk) })).map(sentence).join(' ')) }, full, 'go');
 }
 
 /* THE RISK A HERO'S PARTY STARTS ON IS ITS LEADER'S (src/core/hunt/danger.js; QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a
@@ -218,6 +271,10 @@ export function leadPlays(account, slot, hunt, joins) {
   if (p && !p.isLeader) c = seated.find((o) => partyMembershipOf(o).isLeader);
   return c && !p?.anyHunting ? { risk: riskOn(c, hunt) } : undefined;
 }
+
+/** The Risk a ground's page speaks of: this hero's own; under ?ui=iron, on the ground its party hunts on without it (`rejoin`), the one that hunt plays, so
+    the page's press is the way back in, never a restart (review 2026-12-23 H70: a death on Bold left its slain leader "Restart on Bold" and no Rejoin). */
+export const riskHere = (ctx, cs, hunt, rejoin) => (rejoin === hunt && uiIron(ctx.doc) && (leadPlays(ctx.account, cs.slot, hunt) || {}).risk) || riskOn(cs, hunt);
 
 /** One account hero's facts for groupAskOf: the open session's, else the roster's own Level (a hero not open still goes with a Carry on). */
 export function goerOf(account, slot, hunt, joins) {
@@ -246,5 +303,5 @@ export function carryAskOf(account, plan) {
   const left = friendsLeftOf(plan);
   if (!left.length) return ask;
   const stay = t(left.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: listWords(left) });
-  return { key: (ask ? ask.key : 'go') + ':without:' + left.join(), tell: false, without: left, words: sentence(stay) + ' ' + (ask ? ask.words : t('hunts.enter_anyway_hint')) };
+  return { key: (ask ? ask.key : 'go') + ':without:' + left.join(), tell: false, without: left, words: askWords(sentence(stay), ask ? ask.words : '') };
 }

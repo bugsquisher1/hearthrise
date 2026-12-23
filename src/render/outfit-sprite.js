@@ -10,7 +10,7 @@
 //
 // DYES: an outfit recolours only when its sprite has a mask in its set's mask set
 // (`<sprite>_mask` in `hunt-masks` or `factionwear-masks`, region BASE_REGIONS[i] keyed MASK_COLOURS[i],
-// src/data/outfits.js; the druid has none). The recolour is the World's own
+// src/data/outfits.js). The recolour is the World's own
 // (src/world/hero-dye.js recolourPixels): a try-on shows exactly what a save will draw.
 // ════════════════════════════════════════════════════════════════════════
 import { loadAtlasSet } from '../world/atlas.js';
@@ -64,9 +64,9 @@ const setsOf = (a) => (!a ? [] : Array.isArray(a.sets) ? a.sets : [a]);
  * @param {HTMLCanvasElement} canvas
  * @param {{sets: {manifest: object, image: HTMLImageElement}[]}|{manifest: object, image: HTMLImageElement}} art  outfitArt's answer (or one atlas)
  * @param {string} sprite
- * @param {{dir?: string, scale?: number, dyes?: (string|null)[], masks?: object|null, crop?: readonly number[]}} [o]
+ * @param {{dir?: string, scale?: number, dyes?: (string|null)[], masks?: object|null, crop?: readonly number[], frame?: number}} [o]
  *   dyes: per BASE_REGIONS index, a colour or null; masks: outfitMasks' answer, when it has landed;
- *   crop: [x, y, w, h] of the frame to draw (FIGURE for a portrait), else the whole frame
+ *   crop: [x, y, w, h] of the frame to draw (FIGURE for a portrait), else the whole frame; frame: which idle frame, the first when not said
  * @returns {boolean} false when the sprite or facing is not in the art set
  */
 export function drawOutfit(canvas, art, sprite, o) {
@@ -79,7 +79,8 @@ export function drawOutfit(canvas, art, sprite, o) {
   if (!at || !at.length) return false;
   const scale = Math.max(1, Math.floor(opt.scale || 1));
   const [fw, fh] = row.frame;
-  const [sx, sy] = at[0];
+  const f = Number.isInteger(opt.frame) && opt.frame > 0 ? opt.frame : 0;
+  const [sx, sy] = at[f % at.length];
   const [cx, cy, cw, ch] = Array.isArray(opt.crop) && opt.crop.length === 4 ? opt.crop : [0, 0, fw, fh];
   if (canvas.width !== cw * scale) canvas.width = cw * scale;
   if (canvas.height !== ch * scale) canvas.height = ch * scale;
@@ -100,7 +101,8 @@ export function drawOutfit(canvas, art, sprite, o) {
   t.drawImage(set.image, sx, sy, fw, fh, 0, 0, fw, fh);
   const pix = t.getImageData(0, 0, fw, fh);
   t.clearRect(0, 0, fw, fh);
-  t.drawImage(masks.image, mAt[0][0], mAt[0][1], fw, fh, 0, 0, fw, fh);
+  const [mx, my] = mAt[f % mAt.length];
+  t.drawImage(masks.image, mx, my, fw, fh, 0, 0, fw, fh);
   const mask = t.getImageData(0, 0, fw, fh).data;
   recolourPixels(pix.data, mask, dyes);
   t.putImageData(pix, 0, 0);

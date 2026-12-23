@@ -18,7 +18,7 @@ import { tallyOf } from '../../session/tally-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { wornPiecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { wearPiece } from '../../session/piece-intents.js';
-import { pieceSeats } from '../piece-suits.js';
+import { pieceSeats, wields } from '../piece-suits.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
 import { runIntent } from '../intent-words.js';
 import { upgradePlan, upgradeWords, preferredWeight } from '../upgrade-plan.js';
@@ -29,10 +29,11 @@ import { whyLine } from './why-line.js';
 
 /** THE ACCOUNT'S FREE RARES THIS HERO MAY PUT ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a
     Trait, was never offered): the free pieces whose Traits are sized on this hero's seat (../piece-suits.js pieceSeats, the row's own
-    "Suits <name>"), so Equip upgrades never puts a tank's Rare on the archer. [] before the server has said the seat. */
+    "Suits <name>"), so Equip upgrades never puts a tank's Rare on the archer; and a weapon of the kind it wields with another seat's Trait, as its
+    base alone, the Trait no gain. [] before the server has said the seat. */
 export function freeFor(cs) {
   const seat = (roleOf(cs) || {}).id;
-  return seat ? freePiecesOf(cs).filter((p) => pieceSeats(p).includes(seat)) : [];
+  return seat ? freePiecesOf(cs).flatMap((p) => (pieceSeats(p).includes(seat) ? [p] : wields(cs, p.base) ? [{ ...p, traits: [] }] : [])) : [];
 }
 
 /** THE HERO AS THE UPGRADE PICK READS IT (src/core/upgrade-pick.js): its bag, worn set, skills, Level, worn Trait pieces, the free Rares
@@ -69,7 +70,7 @@ export function upgradeLineHtml() {
  * button's state. A tie alone shows its words with the button off (nothing to put on; upgradeWords says why).
  * `o.locked`: the server holds the hero's session open (the button is off, the line says why: the words, gear-gate.js gearLockWhy, a hunt's
  * or the yard's; `true` reads as the hunt's); `o.msg`: the last
- * press's own words.
+ * press's own words; `o.choose` (?ui=iron): with only choices left the button is Choose Upgrade and opens their pieces, never off with its reason in a tooltip.
  */
 export function patchUpgradeLine(root, plan, on, pending, o) {
   const opt = o || {};
@@ -77,8 +78,9 @@ export function patchUpgradeLine(root, plan, on, pending, o) {
   const show = !!on && (plan.picks.length > 0 || (Array.isArray(plan.choices) && plan.choices.length > 0));
   cls(line, 'is-on', show);
   text(line.querySelector('.hw-upgrade-q'), show ? upgradeWords(plan) : '');
-  const b = line.querySelector('button');
-  prop(b, 'disabled', !!pending || !plan.picks.length || !show || !!opt.locked);
+  const b = line.querySelector('button'), pick = !!opt.choose && show && !plan.picks.length;
+  if (opt.choose) { text(b, t(pick ? 'bag.choose_upgrade' : 'widgets.equip_upgrades')); attr(b, 'data-hs-act', pick ? 'choose-upgrade' : 'equip-upgrades'); }
+  prop(b, 'disabled', !!pending || (!plan.picks.length && !pick) || !show || !!opt.locked);
   attr(b, 'title', show ? upgradeWords(plan, Infinity, Infinity) : null);
   const lockWhy = typeof opt.locked === 'string' ? opt.locked : GEAR_HUNT_WORDS.upgrades;
   attr(b, 'data-off-why', show && opt.locked ? lockWhy : null);

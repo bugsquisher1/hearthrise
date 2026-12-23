@@ -12,12 +12,14 @@
 //   recruitsHtml()                     the block (built once, in the window's skeleton)
 //   patchRecruits(root, ctx)           the block as the server's section reads now
 //   actRecruits(ctx, body, action, repaint)  the press; true when the action was this pane's
+//   sendRecruits(ctx, o)               the press itself, for both places it stands: here, and ./recruit.js (?ui=iron)
 // ════════════════════════════════════════════════════════════════════════
-import { rows, text, prop, element } from '../../render/paint.js';
+import { rows, text, prop, cls, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
-import { listWords } from '../../render/format.js';
+import { listWords, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
@@ -25,15 +27,16 @@ import { recruitCompany, finishSeats } from '../../session/recruit-intents.js';
 import { bringOwnHeroes } from '../../session/party-intents.js';
 import { noteSeats, forgetSeats } from '../../session/recruit-seats.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
+import '../../data/text/late/roster.js';
 import { STARTER_PICKS } from '../../data/how-to-play.js';
 
 /* The press's scratch, per viewed hero: a press out, its answer in words, the key kept until the server answers. */
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pending: false, msg: '', key: null }; SCRATCH.set(cs, s); } return s; };
+export const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pending: false, msg: '', key: null }; SCRATCH.set(cs, s); } return s; };
 const PICK = new Map(STARTER_PICKS.map((p) => [p.set, p]));
 
 /** The offer and the hero holding it: the hero on screen's section, else another open hero's (one account: the same offer). */
-function offerOf(ctx) {
+export function offerOf(ctx) {
   for (const cs of [ctx.character, ...(ctx.peers ? ctx.peers() : [])]) {
     const o = recruitsOf(cs);
     if (o) return { cs, o };
@@ -58,7 +61,8 @@ export const pickedWays = (body) => Array.from(body.querySelectorAll('.hw-recrui
     the screen). */
 export function recruitsHtml() {
   return '<section class="hw-recruits" hidden><h3 class="hw-ledger-head is-on">' + esc(t('heroes.recruits_head')) + '</h3>'
-    + '<p class="hs-note hw-recruits-lead"></p><ol class="hw-recruits-list"></ol>'
+    + '<p class="hs-note hw-recruits-lead"></p><dl class="hw-recruits-facts" hidden><div><dt>' + esc(t('heroes.recruits_count')) + '</dt><dd data-recruits="count"></dd></div>'
+    + '<div><dt>' + esc(t('heroes.recruits_level')) + '</dt><dd data-recruits="level"></dd></div></dl><ol class="hw-recruits-list"></ol>'
     + '<div class="hw-recruits-do"><button type="button" class="hh-tool is-primary" data-hs-act="recruit-go"></button></div>'
     + '<p class="hh-intent-msg hw-recruits-msg" role="status" aria-live="polite"></p>'
     + moreHtml('<ul class="hw-recruits-guide">' + ['why', 'roles', 'change', 'work', 'next'].map((k) => '<li>' + esc(t('heroes.recruits_' + k)) + '</li>').join('') + '</ul>') + '</section>';
@@ -75,6 +79,7 @@ export function patchRecruits(root, ctx) {
   const x = offerOf(ctx);
   const sc = scratchOf(ctx.character);
   prop(el, 'hidden', !x && !sc.msg);
+  if (uiIron(ctx.doc)) cls(el, 'is-done', !x);
   text(el.querySelector('.hw-recruits-msg'), sc.msg);
   prop(el.querySelector('.hw-recruits-do'), 'hidden', !recruitPressShown(x ? x.o : null));
   const o = x ? x.o : null;
@@ -82,10 +87,14 @@ export function patchRecruits(root, ctx) {
   const name = (first && nameOf(first)) || t('away.your_hero');
   const count = o ? o.slots.length : 0;
   /* the line above the press says why it is off until the first hero reaches the Level (say-why) */
-  text(el.querySelector('.hw-recruits-lead'), !o ? '' : o.ready ? t('heroes.recruits_lead', { count, name, level: o.level }) : t('heroes.recruits_wait', { count, name, at: o.at }));
+  text(el.querySelector('.hw-recruits-lead'), !o || o.ready ? '' : t('heroes.recruits_wait', { count, name, at: o.at }));
+  /* ready: two rows, never a dot chain (iron play-test P1-4) */
+  prop(el.querySelector('.hw-recruits-facts'), 'hidden', !(o && o.ready));
+  text(el.querySelector('[data-recruits="count"]'), o && o.ready ? whole(count) : '');
+  text(el.querySelector('[data-recruits="level"]'), o && o.ready ? whole(o.level) : '');
   /* EACH RECRUIT'S WAY (1214-recruit-way-pick.sql; the newcomer audit: no Mage could be recruited): every way a first hero may pick, the
      server's suggestion (the job the company lacks) chosen until the player picks another. Before the press is ready the way is said, not picked. */
-  rows(el.querySelector('.hw-recruits-list'), o ? o.slots.map((slot, i) => ({ slot, set: o.sets[i] })) : [], {
+  rows(el.querySelector('.hw-recruits-list'), o && !uiIron(ctx.doc) ? o.slots.map((slot, i) => ({ slot, set: o.sets[i] })) : [], {
     key: (r) => r.slot + ':' + r.set,
     build: (r) => {
       const li = element(ctx.doc, '<li class="hw-recruit"><span class="hw-recruit-job"><b></b>'
@@ -111,7 +120,7 @@ export function patchRecruits(root, ctx) {
     },
   });
   const go = el.querySelector('[data-hs-act="recruit-go"]');
-  text(go, sc.pending ? t('heroes.recruiting') : t('heroes.recruits_go', { count }));
+  text(go, sc.pending ? t('heroes.recruiting') : t(uiIron(ctx.doc) ? 'roster.recruits_go' : 'heroes.recruits_go', { count }));
   prop(go, 'disabled', sc.pending || !o || !o.ready);
 }
 
@@ -141,6 +150,8 @@ export async function finishRecruits(account, alerts) {
 /** The press: ONE intent with the typed names (empty: the server names that recruit) and the kept key. */
 export function actRecruits(ctx, body, action, repaint) {
   if (action !== 'recruit-go') return false;
+  /* the new interface picks the weapons and names in the Recruit Heroes window (./recruit.js) */
+  if (uiIron(ctx.doc)) { ctx.show('recruit'); return true; }
   const x = offerOf(ctx);
   const sc = scratchOf(ctx.character);
   if (!x || !x.o.ready || sc.pending) return true;
@@ -153,9 +164,14 @@ export function actRecruits(ctx, body, action, repaint) {
     repaint();
     return true;
   }
+  sendRecruits(ctx, { x, sc, typed: fields.map((f) => f.value), ways: pickedWays(body), repaint, refused: (i) => { if (fields[i]) fields[i].focus(); } });
+  return true;
+}
+
+/** The one press, sent once: `typed` the names and `ways` the weapon sets, in the offer's slot order; `refused(i)` when the server refuses
+    name i. Resolves with the server's answer. */
+export function sendRecruits(ctx, { x, sc, typed, ways, repaint, refused }) {
   if (!sc.key) sc.key = globalThis.crypto.randomUUID();
-  const ways = pickedWays(body);
-  const typed = fields.map((f) => f.value);
   let ans = null, seated = null;
   /* RECRUIT YOUR PARTY MEANS A PARTY (02-architecture 8b.1 finding 1: four heroes stood in town with no party and no next step): once the
      server has made them, the same press seats each recruit beside the hero who earned them, by the server's own invite intent (bringOwnHeroes).
@@ -171,13 +187,13 @@ export function actRecruits(ctx, body, action, repaint) {
     else if (ans && !ans.ok && ans.answered) forgetSeats(ctx.account.userId);
     return ans;
   };
-  runIntent(sc, repaint, send, t('heroes.recruiting'),
+  return runIntent(sc, repaint, send, t('heroes.recruiting'),
     () => t(seated && seated.ok && seated.joined.length === ans.heroes.length ? 'heroes.recruits_partied' : 'heroes.recruits_done', { names: names() }), x.cs).then(() => {
     /* a lost answer keeps the key (the retry replays it); an answer, yes or no, ends it */
     if (ans && (ans.ok || ans.answered)) sc.key = null;
     const which = nameRefusal(ans, typed);
     if (which) { sc.msg = which; repaint(); }
-    if (ans && !ans.ok && Number.isInteger(ans.index) && fields[ans.index]) fields[ans.index].focus();
+    if (ans && !ans.ok && Number.isInteger(ans.index)) refused(ans.index);
+    return ans;
   });
-  return true;
 }

@@ -37,7 +37,7 @@ import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/forma
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { runIntent, refusalWords, sayOff } from '../intent-words.js';
-import { t } from '../../render/player-text.js';
+import { t } from '../../render/player-text.js'; import { say } from '../../data/lang.js';
 import { tradeUnlockLine, tradeLevelLine } from './skills.js';
 import { WORK_CATEGORIES, workCategoryOf } from '../../data/work-categories.js';
 import { whyHtml, whyOpen, patchWhy, countDone } from './work-why.js';
@@ -220,7 +220,7 @@ export const aboutHtml = (trade) => (TRADE_ABOUT[trade] ? '<small class="hw-job-
 
 /* THE PICKED JOB'S CARD (the work row's layout, windows.css .hw-work-row): what it makes, its name with the trade Level that opens it, what
    one attempt uses, then the server's quote or why it is shut; the Amount and Start under it. */
-function rowHtml(g, r, open = false) {
+function rowHtml(g, r, open = false, doc = null) {
   return '<div class="hw-line hw-work-row hw-job" data-id="' + esc(r.id) + '">'
     + '<span class="hw-ico" title="' + esc(itemName(r.face)) + '">' + itemIconHtml(g, r.face) + '</span>'
     + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv"></small></span>'
@@ -273,7 +273,7 @@ export function quoteWords(q, hours, per = 1, face = null) {
 }
 
 /* the time left on a countdown: seconds under a minute, never "0 m" while time is left (audit 2026-12-07: "Collect in 0 m" for a minute) */
-export const leftWords = (ms) => (ms < 60000 ? Math.max(1, Math.ceil(ms / 1000)) + ' s' : hoursWords(ms));
+export const leftWords = (ms) => (ms < 60000 ? say('{s}s', { s: Math.max(1, Math.ceil(ms / 1000)) }) : hoursWords(ms));
 
 /** THE RUNNING JOB'S LINE (audit 2026-12-07 part 2: "Collect in 0 m" stood, then Collect did nothing): Collect is on only when the SERVER
     says the job is done (the section's `due`, read again past the end by town-poll.js settleDoneJob). This screen's clock only words the
@@ -321,8 +321,8 @@ export function startedSaid(sc, ans) {
 /** The window's answer line: "Job started · Used 146 Raw Shrimp from Storage" while Job started stands, else the answer. Pure. */
 export const answerLine = (sc) => (sc.msg === t('work.job_started') && sc.took ? sentences([sc.msg, sc.took]) : sc.msg);
 
-/* Why the list has no say now: the server's refusal in the trades' words (a Game Master's account, not open yet), or that it is asked again. */
-const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
+/** Why the list has no say now: the server's refusal in the trades' words, or that it is asked again (work-iron/order.js reads it too). */
+export const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
 /* the list's own why while its last read was refused or lost (every Start off), else '' */
 const listWhyOf = (list) => (list.off && !list.loading ? offWords(list.why) : '');
 const poorOf = (q, purse) => !!q && q.ok && purse !== null && startGold(q) > purse;
@@ -455,7 +455,7 @@ export function patchJobsPane(root, ctx, sc) {
   const purse = goldOf(cs);
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
-  const v = { glyphs: ctx.glyphs, purse, job, off: list.off, why: startJobBlock(cs), hold: jobHoldWords(cs), held: heldOf(cs) || {}, peers: typeof ctx.peers === 'function' ? ctx.peers() : [], offWhy: listWhyOf(list) };
+  const v = { glyphs: ctx.glyphs, purse, job, off: list.off, why: startJobBlock(cs), hold: jobHoldWords(cs), held: heldOf(cs) || {}, peers: typeof ctx.peers === 'function' ? ctx.peers() : [], offWhy: listWhyOf(list), use: list.use || {} };
   /* nothing can start (the hero is out, or at other work) and no job runs: a sheet gives the card's room to the list (work.css) */
   cls(pane, 'is-out', !!v.why && !job);
   /* said only when there is a why: an empty line held a dead row over the lists (plain-words). A sheet keeps the why inside the day line's room (work.css) */
@@ -506,7 +506,7 @@ export function patchJobsPane(root, ctx, sc) {
   const card = pane.querySelector('.hw-jobs-detail'), r = sc.pick ? list.rows.find((x) => x.id === sc.pick) : null;
   let el = card.querySelector('.hw-job');
   if (!r) { if (el) el.remove(); return; }
-  if (!el || el.getAttribute('data-id') !== r.id) { if (el) el.remove(); el = element(ctx.doc, rowHtml(ctx.glyphs, r, whyOpen(cs, r))); card.appendChild(el); }
+  if (!el || el.getAttribute('data-id') !== r.id) { if (el) el.remove(); el = element(ctx.doc, rowHtml(ctx.glyphs, r, whyOpen(cs, r), ctx.doc)); card.appendChild(el); }
   /* THE FIRST AMOUNT IS THE WHOLE DAY (09-crafting 4.11: "the work day is planned whole"; fit bar C5, critic 2026-12-11: Chop Normal Logs
      started 1 batch and the hero idled 23 h): a row the player has not typed into offers the server's whole quote, the hours the list says.
      Stop gives back the fee of every set not yet tried, so a whole day costs nothing a shorter one would not. Typed, the player's number stands. */

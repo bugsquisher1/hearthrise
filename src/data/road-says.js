@@ -1,0 +1,33 @@
+// src/data/road-says.js — WHAT THE TALENTS WINDOW SAYS ABOUT EACH ROAD, beside its rules (src/data/roads.js; owner approved 2026-12-23).
+// For the page alone: the engine and the server never read it. One row a Road:
+//   c1, c2    the names of its two picks of two        plus, minus   Strength and Tradeoff, where a hero picks the Road to follow
+//   traits    three Traits (src/data/traits.js) that work toward the same end
+// tests/talents-iron.mjs holds every Road to one row and every Trait to a real one.
+const says = (c1, c2, plus, minus, traits) => Object.freeze({ c1, c2, plus, minus, traits: Object.freeze(traits) });
+
+export const ROAD_SAYS = Object.freeze({
+  gatehouse: says('Defense Focus', 'Resilience', 'Damage reduction, health', 'Lower damage', ['last_file', 'first_rank', 'deep_roots']),
+  vanguard: says('Attack Focus', 'Endurance', 'Primary and Rune Attack damage', 'More damage taken', ['rat_catcher', 'scorched_grip', 'hasks_bargain']),
+  shieldwall: says('Cover', 'Command', 'Allies take less damage', 'Little personal protection', ['deep_roots', 'low_beam', 'floodmark']),
+  duel: says('Attack Focus', 'Timing', 'Primary damage', 'Weaker Area abilities', ['pruning_cut', 'seam_sense', 'captains_due']),
+  crosswind: says('Footing', 'Edge', 'Area damage', 'Lower health', ['file_breaker', 'sluice_rush', 'rat_catcher']),
+  blood_debt: says('Recovery', 'Repayment', 'Self-healing, low-health damage', 'Less healing received', ['behind_the_bar', 'hasks_bargain', 'scorched_grip']),
+  siege: says('Attack Focus', 'Timing', 'Primary damage, low-health enemies', 'More damage taken', ['pruning_cut', 'rat_catcher', 'captains_due']),
+  landslide: says('Footing', 'Momentum', 'Area damage, weaker enemies', 'Weaker basic attacks', ['file_breaker', 'sluice_rush', 'soft_scale']),
+  anvil: says('Grit', 'Weight', 'Damage reduction, health', 'Lower damage', ['first_rank', 'low_beam', 'deep_roots']),
+  bloodletting: says('Wounds', 'Pressure', 'Bleed damage', 'Weaker basic attacks', ['worrier', 'rat_catcher', 'seam_sense']),
+  thresher: says('Swing', 'Momentum', 'Damage against groups', 'More damage taken', ['file_breaker', 'sluice_rush', 'rat_catcher']),
+  old_scars: says('Recovery', 'Grit', 'Self-healing, damage reduction', 'Lower damage', ['behind_the_bar', 'deep_roots', 'first_rank']),
+  long_shot: says('Timing', 'Attack Focus', 'Single-target damage', 'Higher mana costs', ['hayloft', 'long_draw', 'seam_sense']),
+  arrow_storm: says('Spread', 'Pace', 'Area and Rune Attack damage', 'Weaker Primary abilities', ['file_breaker', 'slack_water', 'ledge_footing']),
+  pathfinder: says('Signals', 'Trail Craft', 'Party damage', 'Lower personal damage', ['hayloft', 'raised_colors', 'slack_water']),
+  breach: says('Bolts', 'Timing', 'Primary damage, armored targets', 'Weaker basic attacks', ['long_draw', 'soft_scale', 'captains_due']),
+  firing_line: says('Spread', 'Nerve', 'Area and Rune Attack damage', 'Higher mana costs', ['file_breaker', 'ledge_footing', 'slack_water']),
+  long_watch: says('Stores', 'Cover', 'Lower mana costs, party food', 'Lower damage', ['slack_water', 'floodmark', 'first_rank']),
+  hearthkeeper: says('Healing Focus', 'Care', 'Healing', 'Lower damage', ['field_dressing', 'briar_salve', 'long_rite']),
+  reckoning: says('Attack Focus', 'Timing', 'Staff damage', 'Lower healing', ['spore_dust', 'soft_scale', 'down_the_drain']),
+  withering: says('Curse Effect', 'Spread', 'Enemies deal less damage', 'Lower healing', ['spore_dust', 'long_rite', 'high_and_dry']),
+  wildfire: says('Attack Focus', 'Timing', 'Area and Primary damage', 'More damage taken, mana costs', ['file_breaker', 'down_the_drain', 'full_wick']),
+  deep_frost: says('Chill Effect', 'Depth of Cold', 'Enemies deal less damage', 'Lower damage', ['snuffed', 'numbed', 'low_lamp']),
+  still_water: says('Barrier', 'Composure', 'Shields, lower mana costs', 'Less healing received', ['full_wick', 'low_lamp', 'floodmark']),
+});

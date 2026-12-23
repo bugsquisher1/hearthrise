@@ -1,0 +1,63 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/talents/iron-side.js — THE TALENTS WINDOW'S PANELS IN THE NEW INTERFACE (?ui=iron): the side panel, the foot, and the one panel
+// that stands over it. What they say is decided in panel.js and pops.js; this file draws those parts with the kit's pieces.
+//   sideHtml(ctx, sc, v, book)      footHtml(v, sc, book)      popHtml(ctx, sc, v, now, book)
+// ════════════════════════════════════════════════════════════════════════
+import { IK } from '../../../render/iron-kit.js';
+import { whole } from '../../../render/format.js';
+import { escapeHtml as esc } from '../../../utils/dom.js';
+import { t } from '../../../render/player-text.js';
+import { iconOf } from './iron-art.js';
+import { bonusesOf, panelOf } from './panel.js';
+import { footOf, popOf } from './pops.js';
+
+/* a sentence with its numbers lit */
+const lit = (line) => line.split(/(\d+(?:[.,]\d+)*%?)/).map((part, i) => (i % 2 ? '<b>' + part + '</b>' : esc(part))).join('');
+const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
+const pic = (ctx, icon, c = '') => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + esc(iconOf(ctx.doc, icon)) + '" alt="" draggable="false">';
+
+/* one part: panel.js and pops.js name them */
+const DRAW = {
+  head: (p, ctx) => '<div class="itl-head"><span class="ik-sock v0' + (p.eq ? ' is-eq' : '') + '">' + pic(ctx, p.icon, 'itl-art') + '</span><div><h3>' + esc(p.name) + '</h3><p class="itl-kind"><span>' + esc(p.kind) + '</span><b class="is-' + p.tone + '">' + esc(p.state) + '</b></p></div></div>',
+  fx: (p) => '<p class="itl-fx' + (p.cost ? ' is-cost' : '') + '">' + lit(p.text) + '</p>',
+  sec: (p) => IK.sec(p.text),
+  gap: () => '<div class="itl-gap"></div>',
+  none: (p) => '<p class="itl-none">' + esc(p.text) + '</p>',
+  row: (p, ctx, book) => IK.row(p.label, p.value, { tone: p.tone, cls: p.tone === 'mut' ? 'is-mut' : '', attrs: p.card ? book.add(p.key || 'row:' + p.label, p.card) : null }),
+  change: (p) => IK.row(p.label, esc(p.from) + ' <i>\u203a</i> <em class="is-' + (p.good ? 'gain' : 'loss') + '">' + esc(p.to) + '</em>', { html: true, cls: 'itl-change' }),
+  option: (p, ctx) => '<button type="button" class="ik-panel itl-option' + (p.on ? ' is-sel' : '') + (p.off ? ' is-still' : '') + '" data-hs-act="tl-option" data-pick="' + esc(p.id) + '" aria-pressed="' + p.on + '"' + (p.off ? ' disabled' : '') + '><span class="itl-option-head">' + pic(ctx, p.icon) + '<b>' + esc(p.name) + '</b><em>' + esc(p.badge) + '</em></span>'
+    + p.lines.map((l) => '<span class="itl-fx">' + lit(l) + '</span>').join('') + '</button>',
+  act: (p) => '<div class="itl-act"><p class="itl-why">' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + '</p>' + IK.btn(p.label, { act: p.act, primary: p.primary && !p.off, off: p.off, attrs: p.attrs }) + '</div>',
+  choice: (p, ctx) => '<button type="button" class="ik-panel itl-choice' + (p.on ? ' is-sel' : '') + (p.off || p.dim ? ' is-dim' : '') + '" data-hs-act="' + p.act + '"' + attrsOf(p.attrs) + ' aria-pressed="' + !!p.on + '"' + (p.off ? ' disabled' : '') + '>' + pic(ctx, p.icon) + '<span><b>' + esc(p.name) + '</b><small>' + esc(p.small) + '</small></span>'
+    + (p.value ? '<em>' + esc(p.value) + (p.under ? '<small>' + esc(p.under) + '</small>' : '') + '</em>' : '') + (p.facts ? '<span class="itl-facts">' + p.facts.map(([k, v, tone]) => '<small>' + esc(k) + '</small><span class="is-' + tone + '">' + esc(v) + '</span>').join('') + '</span>' : '') + '</button>',
+  list: (p, ctx, book) => '<div class="itl-list">' + partsHtml(ctx, p.rows, book) + '</div>',
+  name: (p) => '<label class="itl-name"><span>' + esc(p.label) + '</span><input type="text" maxlength="24" value="' + esc(p.value) + '" data-hs-act="tl-name" data-build="' + p.id + '" autocomplete="off" spellcheck="false"></label>',
+};
+const partsHtml = (ctx, parts, book) => parts.map((p) => DRAW[p.p](p, ctx, book)).join('');
+
+/** The side panel. */
+export function sideHtml(ctx, sc, v, book) {
+  const all = sc.side === 'bonuses', tabs = IK.tabs([['talent', t('roads.tab_talent')], ['bonuses', t('roads.tab_bonuses')]].map(([id, label]) => IK.tab(label, { act: 'tl-side', on: sc.side === id, attrs: { 'data-side': id } })).join(''));
+  return tabs + '<div class="itl-body">' + partsHtml(ctx, all ? bonusesOf(v) : panelOf(v, sc), book) + '</div>';
+}
+
+/** The row under the map: the presses, or the planner's own while a build is planned. */
+export function footHtml(v, sc, book) {
+  const f = footOf(v, sc), says = '<p class="itl-says" role="status" aria-live="polite">' + esc(sc.msg) + '</p>', pop = (id, label, off = false) => IK.btn(label, { act: 'tl-pop', sel: sc.pop === id, off, attrs: { 'data-pop': id, 'aria-expanded': String(sc.pop === id) } });
+  if (f.plan) {
+    return '<b class="itl-planning">' + esc(t('roads.planner')) + '</b>' + IK.vdiv() + '<span class="itl-key"><i class="is-learned"></i>' + esc(t('roads.learned')) + '</span><span class="itl-key"><i class="is-planned"></i>' + esc(t('roads.planned')) + '</span>'
+      + IK.vdiv() + '<span class="itl-key">' + esc(t('roads.required_level')) + ' <b>' + whole(f.needs) + '</b></span>' + says
+      + IK.btn(t('roads.clear'), { act: 'tl-clear', off: f.empty || f.busy }) + IK.btn(t('roads.cancel'), { act: 'tl-unplan' }) + IK.btn(t('roads.save_build'), { act: 'tl-plan-save', primary: !f.empty && !f.busy, off: f.empty || f.busy });
+  }
+  return '<button type="button" class="itl-auto" data-hs-act="tl-pop" data-pop="auto" aria-haspopup="dialog" aria-expanded="' + (sc.pop === 'auto') + '" data-on="' + f.on + '" data-ic-tip="' + book.add('auto', f.autoCard)['data-ic-tip'] + '"' + (f.busy ? ' disabled' : '') + '><i aria-hidden="true"></i>' + esc(t('roads.auto')) + ' <b>' + esc(f.road) + '</b></button>' + IK.vdiv()
+    + pop('reset', t('roads.reset'), !f.reset || f.busy) + (f.price ? '<span class="itl-price' + (f.gold ? ' is-gold' : '') + '" data-ic-tip="' + book.add('price', f.priceCard)['data-ic-tip'] + '">' + esc(f.price) + '</span>' : '') + says
+    + pop('saved', t('roads.saved')) + IK.btn(t('roads.planner'), { act: 'tl-planner', off: f.busy });
+}
+
+/** The panel over the foot, or ''. */
+export function popHtml(ctx, sc, v, now, book) {
+  const p = popOf(v, sc, now);
+  if (!p) return '';
+  return '<div class="ik-panel itl-pop' + (p.top ? ' is-top' : '') + (p.wide ? ' is-wide' : '') + '" role="dialog" aria-label="' + esc(p.title) + '"><h3>' + esc(p.title) + '</h3>' + (p.wide ? '<div class="itl-grid">' + partsHtml(ctx, p.parts, book) + '</div>' : partsHtml(ctx, p.parts, book))
+    + (p.acts.length ? '<div class="itl-act">' + p.acts.map((b) => IK.btn(b.label, { act: b.act, primary: b.primary, off: b.off, attrs: b.attrs })).join('') + '</div>' : '') + '</div>';
+}

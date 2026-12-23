@@ -222,7 +222,7 @@ async function pure(base) {
       let rows = await acct.roster();
       const what = lost.error || lost.body.error;
       if (rows.some((r) => !r.unknown || r.exists) || M.SO.rowsShown(rows).length) fails.push('B-9u ' + what + ': the first read unanswered reads as ' + JSON.stringify(rows) + ' and shows ' + JSON.stringify(M.SO.rowsShown(rows)));
-      if (/data-app="create"|Empty slot/.test(card(rows)) || !/I couldn't connect/.test(card(rows).replace(/&#39;|&#x27;/g, "'"))) fails.push('B-9u ' + what + ': the card offers a hero, or says nothing: ' + card(rows));
+      if (/data-app="create"|Empty slot/.test(card(rows)) || !/Couldn't connect/.test(card(rows).replace(/&#39;|&#x27;/g, "'"))) fails.push('B-9u ' + what + ': the card offers a hero, or says nothing: ' + card(rows));
       if (acct.lastRoster() !== null || told) fails.push('B-9u ' + what + ': an unanswered read was kept as the roster');
       if (waits.length !== 1 || !(waits[0].ms > 0 && waits[0].ms <= 2000)) fails.push('B-9u ' + what + ': the read is not asked again by itself soon: ' + JSON.stringify(waits.map((w) => w.ms)));
       if (!waits.length) continue;
@@ -345,7 +345,7 @@ const MUTANTS = [
   ['a read with no word on the press opens empty slots (B-9a)', 'src/app/slot-offer.js', 'heroes.every((r) => r.recruits === null)', 'heroes.every((r) => !r.recruits)'],
   ['a company no press fills has no slot to make one in (B-9a)', 'src/app/slot-offer.js', '.slice(0, Math.max(0, party - held.length))', '.slice(0, 0)'],
   ['the line names the press only for one hero (B-9a)', 'src/app/slot-offer.js', "  if (offer && most > 1)", "  if (offer && held.length === 1 && most > 1)"],
-  ['the roster row drops the server\'s word on the press (B-9a)', 'src/session/roster-read.js', "recruits: 'recruits' in body ? recruitsOf(read) : undefined };", 'recruits: undefined };'],
+  ['the roster row drops the server\'s word on the press (B-9a)', 'src/session/roster-read.js', "recruits: 'recruits' in body ? recruitsOf(read) : undefined }", 'recruits: undefined }'],
   /* an answer that did not come is not "no hero" (B-9u, QA pass 13) */
   ['a failed load reads as no hero (B-9u)', 'src/session/roster-read.js', 'heroOf(null), had, { unknown: true });', 'heroOf(null));'],
   ['a rate limited read reads as no hero (B-9u)', 'src/session/roster-read.js', "  return !!b && (b.ok === true || b.error === 'no_character' || b.error === 'needs_name');", '  return !!b;'],

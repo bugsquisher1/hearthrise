@@ -15,6 +15,7 @@ import { WEAPON_KEY } from '../src/data/outfits.js';
 import { OUTFITS } from '../src/data/hunt-outfits.js';
 import { WEAPON_SETS, HERO_SETS, weaponSetOf } from '../src/data/world/atlas-sets.js';
 import { NO_WEAPON } from '../tools/world-art/weapon-masks.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const bad = [];
 const pal = new Set(Object.values(JSON.parse(fs.readFileSync('art/world/palette.json', 'utf8')).ramps).flat().map((h) => parseInt(h.slice(1), 16)));
@@ -24,7 +25,7 @@ for (const g of WEAPON_GLOW.gold) {
   else for (const v of r) if (!pal.has(v)) bad.push(g.color + ' ring colour off the palette: ' + v.toString(16));
 }
 
-const atlas = (set) => ({ m: JSON.parse(fs.readFileSync('assets/world/atlas-' + set + '.json', 'utf8')), img: decodePNG(fs.readFileSync('assets/world/atlas-' + set + '.png')) });
+const atlas = (set) => ({ m: openManifest(JSON.parse(fs.readFileSync('assets/world/atlas-' + set + '.json', 'utf8'))), img: decodePNG(fs.readFileSync('assets/world/atlas-' + set + '.png')) });
 const hero = Object.fromEntries(HERO_SETS.map((s) => [s, atlas(s)]));   // every hero set, the wardrobe's four too
 const keys = Object.fromEntries(Object.keys(WEAPON_SETS).map((s) => [s, atlas(s)]));
 const frame = (a, [x, y]) => {

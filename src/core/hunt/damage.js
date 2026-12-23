@@ -153,7 +153,7 @@ function armorKept(inst, target) {
 export function hurt(inst, target, amount, source, element, ability, rng) {
   if (!target || !target.alive) return { dmg: 0, killed: false };
   /* NO IMMUNITIES (Tyler 2026-11-06): the target's element profile is a percentage, never 0 (core/elements.js). */
-  /* AN EXACT AMOUNT (an engine piece's: a second hit, an overkill carried, a bodyguard's share; its HP already taken from a blow that
+  /* AN EXACT AMOUNT (an engine piece's: a second hit, an overkill carried; its HP already taken from a blow that
      went through the chain) lands as it is, the shield first, never through the chain again */
   if (ability && ability.exact === true) return landOn(inst, target, source, Math.max(1, Math.floor(amount)), true);
   const el = elementOn(target, element);
@@ -229,11 +229,6 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
 }
 /* WHAT A BLOW DOES ONCE ITS AMOUNT IS KNOWN (both chains): the target's shield first, then HP. */
 function landOn(inst, target, source, n, exact) {
-  /* A BODYGUARD (a hero's unit rule guardPm / guardR, Bodyguard): a monster's blow at a back-row hero within the guard's reach gives the
-     guard its share, landed after this one by landHit (`guard`); the rest lands here */
-  const g = exact ? null : guardFor(inst, target, source);
-  const share = g ? Math.floor((n * g.guardPm) / 1000) : 0;
-  if (share > 0) n -= share;
   const absorbed = Number.isInteger(target.shield) && target.shield > 0 ? Math.min(target.shield, n) : 0;
   if (absorbed) target.shield -= absorbed;
   /* A TRAINING DUMMY (src/core/hunt/training.js): its blow never takes a hero under the floor, and it never falls (whole again before anyone reads a kill). */
@@ -243,17 +238,7 @@ function landOn(inst, target, source, n, exact) {
   /* A PRACTICE FIGHT (src/core/hunt/practice.js): a monster brought down stands again at once; `felled` keeps the moment for what answers a kill */
   const felled = standsAgain(inst, target);
   /* `over`: what the blow had past the HP it took (an overkill, reactions.js carry) */
-  return { dmg, absorbed, killed: target.hp <= 0, ...(felled ? { felled } : {}), over: Math.max(0, n - absorbed - dmg), ...(share > 0 ? { guard: { u: g, n: share } } : {}) };
-}
-
-/* THE GUARD a monster `source`'s blow at hero `target` shares with: the first living ally hero by id with a guard share whose reach holds
-   the target, the target standing in the back row and not the guard. Null with none (a hunt with no guard reads one list and stops). */
-function guardFor(inst, target, source) {
-  if (!isMonster(source) || !isHero(target) || !inst || !inst.world) return null;
-  const gs = inst.guards || (inst.guards = inst.world.units.filter((u) => isHero(u) && u.guardPm > 0));
-  if (!gs.length || standsIn(target) !== 'back') return null;
-  for (const u of gs) if (u !== target && u.alive === true && isAlly(u, target) && cheb(u, target) <= (u.guardR | 0)) return u;
-  return null;
+  return { dmg, absorbed, killed: target.hp <= 0, ...(felled ? { felled } : {}), over: Math.max(0, n - absorbed - dmg) };
 }
 
 /**
@@ -339,7 +324,6 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   }
   if (r.felled) focusBack(source, target);
   /* THE GUARD'S SHARE (landOn `guard`, Bodyguard): what it took off this blow lands on the guard as it is, after it */
-  if (r.guard) landHit(inst, sc, source, r.guard.u, r.guard.n, element, { id: 'bodyguard', dot: true, exact: true });
   if (reactorsOf(inst).length) noteMoments(inst, source, target, before, r, ability, crit, shieldBy !== undefined && r.absorbed > 0 && !(target.shield > 0) ? shieldBy : null, shieldBy);
   /* (the save's fall back: the pull breaks off now, on the scale, in a fight: fall-save.js fallBackNow) */
   if (saved) fallBackNow(inst, sc);

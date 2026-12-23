@@ -11,11 +11,16 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { gmOf } from '../session/character-sections.js';
 import { pathShows } from '../session/path-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
-import { talentsOf } from '../session/talent-sections.js';
+import { leftOf, talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
-import { pointerFor, actCoach, rowRing, coachFactsOf } from './launcher-coach.js';
+import { pointerFor, actCoach, rowRing, coachFactsOf, heldCard } from './launcher-coach.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
+import { keyOf } from './key-map.js';
+import { goldOf } from '../session/item-sections.js';
+import { whole } from '../render/format.js';
+import { ironHud } from './widgets/iron-door.js';
 
 /** The chip text for a row's shortcut key: 'b' -> 'B', 'enter' -> 'Enter'. */
 export function keyLabel(key) {
@@ -48,16 +53,21 @@ export function launcherRows(ctx) {
 
 /* TALENT POINTS TO SPEND, ON CHARACTER'S ICON (Tyler 2026-12-18: "There is no indication that i have points to spend"): the server's points
    less the spent (talent-sections.js), for the hero on screen. The coach's card says it once, and only with tips on. */
-const pointsFor = (ctx, r) => { const tl = r.id === 'character' ? talentsOf(ctx.character, null, 'party') : null; return tl ? tl.left : 0; };
+const pointsFor = (ctx, r) => { const tl = r.id === (uiIron(ctx.doc) ? 'talents' : 'character') ? talentsOf(ctx.character) : null; return tl ? leftOf(tl) : 0; };
 /* BETTER GEAR WAITING IN THE BAG, ON INVENTORY'S (audit 2026-12-18): what its Equip upgrades would put on, in town, where gear goes on. */
 const betterFor = (ctx, r) => { const h = r.id === 'inventory' ? huntOf(ctx.character) : null; return r.id === 'inventory' && !(h && !h.ended) ? (coachFactsOf(ctx.character, ctx.account).upgrades || []).length : 0; };
 /** What waits behind a row's icon: { n, words }, n 0 for nothing. */
-const waitingOf = (ctx, r) => { const p = pointsFor(ctx, r), n = p || betterFor(ctx, r); return { n, words: !n ? '' : p ? t('away.card_talent_left', { count: n, n: String(n) }) : t('summary.equip_n', { count: n }) }; };
+function waitingOf(ctx, r) {
+  const hud = r.id === 'wiki' ? ironHud(ctx.doc) : null, titles = hud ? hud.titlesWaiting(ctx) : null;   // ?ui=iron: a Slayer title to claim, on the Book's (widgets/iron-slayer.js)
+  if (titles) return titles;
+  const p = pointsFor(ctx, r), n = p || betterFor(ctx, r);
+  return { n, words: !n ? '' : p ? t('away.card_talent_left', { count: n, n: String(n) }) : t('summary.equip_n', { count: n }) };
+}
 
 /* The name under an icon (shell-windows.js `named`, and every group); a phone's row has no room for it (shell.css). */
 const wordHtml = (label) => '<span class="hs-launch-word">' + esc(label) + '</span>';
 const iconHtml = (ctx, r, on, ringed) => {
-  const key = keyLabel(r.key), { n, words } = waitingOf(ctx, r);
+  const key = keyLabel(keyOf(r)), { n, words } = waitingOf(ctx, r);
   return '<button type="button" class="hs-launch' + (on ? ' is-open' : '') + '" data-hs-open="' + esc(r.id) + '"'
     + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + (n ? ', ' + esc(words) : '') + '"'
     + ' data-tip="' + esc(n ? r.label + ' · ' + words : r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : '') + '>'
@@ -65,7 +75,7 @@ const iconHtml = (ctx, r, on, ringed) => {
 };
 /* A member of a group's menu: its glyph, its name and its key (a touch screen has no keys: shell.css). */
 const itemHtml = (ctx, r, on, ringed) => {
-  const key = keyLabel(r.key);
+  const key = keyLabel(keyOf(r));
   return '<button type="button" role="menuitem" class="hs-launch-item' + (on ? ' is-open' : '') + '" data-hs-act="launch-pick" data-hs-open="' + esc(r.id) + '"'
     + (ringed ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, r.glyph) + '<span class="hs-launch-label">' + esc(r.label) + '</span>'
     + (key ? '<span class="hs-launch-key" aria-hidden="true">' + esc(key) + '</span>' : '') + '</button>';
@@ -75,7 +85,7 @@ const tabItemHtml = (ctx, r, m) => '<button type="button" role="menuitem" class=
   + glyphSvg(ctx.glyphs, m.glyph) + '<span class="hs-launch-label">' + esc(m.label) + '</span></button>';
 /* A group's account press (src/data/shell-windows.js MENU_ACCOUNT: Character list, Sign out): the app's own (data-app, src/app/boot.js), after its windows. */
 const appItemHtml = (ctx, p) => '<button type="button" role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="' + esc(p.app) + '">'
-  + glyphSvg(ctx.glyphs, p.glyph) + '<span class="hs-launch-label">' + esc(t(p.text)) + '</span></button>';
+  + glyphSvg(ctx.glyphs, p.glyph) + '<span class="hs-launch-label">' + esc(t(uiIron(ctx.doc) ? p.iron : p.text)) + '</span></button>';
 /* `too`: rows of the icon row that the group's menu lists as well (src/data/shell-windows.js `menuToo`: Work in the Town menu) */
 function groupHtml(ctx, e, open, ring, menu, too = []) {
   const g = e.group, shown = menu === g.id;
@@ -93,6 +103,13 @@ function groupHtml(ctx, e, open, ring, menu, too = []) {
     + '</span>';
 }
 
+/* ══ IRON · hud: THE PURSE at the menu's end (?ui=iron; prototype .sh-purse): the account's gold as the server last said it (goldOf), never
+   counted here; nothing when the server has not said it. Display only. ══ */
+function purseHtml(ctx) {
+  const g = goldOf(ctx.character);
+  return g === null ? '' : '<span class="hs-purse" role="img" aria-label="' + esc(t('hud.purse') + ' ' + whole(g)) + '" title="' + esc(t('hud.purse')) + '"><i class="hs-coin" aria-hidden="true"></i><b>' + whole(g) + '</b></span>';
+}
+
 /** The `launchers` widget body: one button per window row that has a launcher, and one per group (its menu under it while open).
  *  The coach's ring is drawn here when the card's way starts at an icon (src/data/hunt-tutorial.js coachIcon): on the window's icon,
  *  or, for a grouped window, on its item while the menu is open and on the group's icon while it is shut, last of the button's
@@ -100,11 +117,15 @@ function groupHtml(ctx, e, open, ring, menu, too = []) {
  *  or moves a ring after it. The shell redraws the row only when this string changes (src/render/paint.js markup). */
 export function renderLaunchers(ctx) {
   const open = new Set(ctx.wm.openIds());
-  const ring = rowRing(ctx, open);
+  /* the new interface (?ui=iron) gives Talents its own socket: a card that points at Character's Talents tab rings that socket instead */
+  const rung = rowRing(ctx, open), ring = rung === 'character' && uiIron(ctx.doc) && (heldCard(ctx) || {}).anchor === 'talents' && !open.has('talents') ? 'talents' : rung;
   const menu = menuOpenOf(ctx);
   const rows = launcherRows(ctx), too = rows.filter((r) => r.menuToo);
-  const items = barPlan(rows).map((e) => (e.row ? iconHtml(ctx, e.row, open.has(e.row.id), ring === e.row.id) : groupHtml(ctx, e, open, ring, menu, too)));
-  return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + items.join('') + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
+  const plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id), group = (e) => groupHtml(ctx, e, open, ring, menu, too);
+  /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
+  const talents = ctx.wm.row && ctx.wm.row('talents');
+  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + hud.heroesHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
+  return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + row + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 
 /* The row's own controls: a group's icon (its menu), a menu's item (it opens its window), and the coach's fold and open (an icon
@@ -113,6 +134,7 @@ renderLaunchers.events = Object.freeze(['keydown']);
 renderLaunchers.act = function actLaunchers(ctx, el, action, ev, hit) {
   const menu = actMenu(ctx, el, action, ev, hit, renderLaunchers);
   if (menu !== undefined) return menu;
+  if (action === 'tasks' && ev.type === 'click' && ironHud(ctx.doc)) { ironHud(ctx.doc).toggleTasks(ctx); return true; }   // ?ui=iron: the Tasks list (widgets/iron-tasks.js)
   if (ev.type === 'click') actCoach(ctx, el, action, ev);
   return false;
 };

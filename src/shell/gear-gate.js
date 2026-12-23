@@ -142,7 +142,9 @@ export function huntWearWhy(cs, slot, id, piece) {
   const base = huntBase(cs);
   const k = slot || (id ? equipSlotFor(id, base) : null);
   if (!k) return '';
-  return huntSwapWords(huntSwapRefusal(base, huntOps(k, id, base, piece), huntPendingSlots(cs), huntPieceSlots(cs)));
+  const r = huntSwapRefusal(base, huntOps(k, id, base, piece), huntPendingSlots(cs), huntPieceSlots(cs));
+  /* a shield over a two-handed weapon takes the weapon off: that is a role's change, never "Take gear off" on a piece being put on */
+  return huntSwapWords(id && r && r.error === 'hunt_take_off' ? { error: 'hunt_role' } : r);
 }
 
 /** "Equip upgrades" in a hunt: the plan (upgrade-plan.js) cut to what the hunt's rules let on, each op kept only beside the ones kept before

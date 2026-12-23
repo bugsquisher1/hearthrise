@@ -5,9 +5,16 @@ import { CLAN } from './clan.js';
 import { FARM } from './farm.js';
 import { HEARTH } from './hearth.js';
 import { CARRY } from './carry.js';
+import { ROSTER } from './roster.js';
+import { EARLY } from './early.js';
+import { ENTRY } from './entry.js';
+import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
 import { TALENTS } from './talents.js';
 import { TALLY } from './tally.js';
+import { IRONHUD } from './ironhud.js';
+import { CHATBOX } from './chatbox.js';
+import { TASKS } from './tasks.js';
 import { WIKI } from './wiki.js';
 import { TOWER } from './tower.js';
 import { ACCOUNT } from './account.js';
@@ -46,6 +53,9 @@ import { LINK } from './link.js';
 import { SOCIAL } from './social.js';
 import { SHELL } from './shell.js';
 import { HUNTING } from './hunting.js';
+import { DEPTH } from './depth.js';
+import { BOOK } from './book.js';
+import { FIELDNOTES } from './fieldnotes.js';
 import { MARKET } from './market.js';
 import { WORLD_BOSS } from './boss.js';
 import { WIDGETS } from './widgets.js';
@@ -56,9 +66,23 @@ import { SATCHEL } from './satchel.js';
 import { WORLD } from './world.js';
 import { CHRONICLE } from './chronicle.js';
 import { GLOW } from './glow.js';
+import { DETAILS } from './details.js';
+import { STALL } from './stall.js';
+import { SETGUIDE } from './setguide.js';
+import { SETWIN } from './setwin.js';
+import { YARD } from './yard.js';
+import { ASCENT } from './ascent.js';
+import { HEARTHCHEST } from './hearthchest.js';
+import { ESTATE } from './estate.js';
+import { ANNEX } from './annex.js';
+import { CONFIGURE } from './configure.js';
+import { BENCH } from './bench.js';
+import { CHESTS } from './chests.js';
 import { MOUNTS } from './mounts.js';
+import { ROADS } from './roads.js';
 import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
+import { CREW } from './crew.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
 import { BARE_WORDS as D_BARE_WORDS } from './data/bare-words.js';
 import { BOSS_CALLS as D_BOSS_CALLS } from './data/boss-calls.js';
@@ -84,7 +108,9 @@ import { SERVER_WORDS as D_SERVER_WORDS } from './data/server-words.js';
 import { SETTINGS as D_SETTINGS } from './data/settings.js';
 import { SHELL_WINDOWS as D_SHELL_WINDOWS } from './data/shell-windows.js';
 import { SIGNATURES as D_SIGNATURES } from './data/signatures.js';
-import { TALENTS as D_TALENTS } from './data/talents.js';
+import { SLAYER_TITLES as D_SLAYER_TITLES } from './data/slayer-titles.js';
+import { ROADS as D_ROADS } from './data/roads.js';
+import { ROAD_SAYS as D_ROAD_SAYS } from './data/road-says.js';
 import { THE_PATH as D_THE_PATH } from './data/the-path.js';
 import { TRADES as D_TRADES } from './data/trades.js';
 import { bend } from './cases.js';
@@ -96,9 +122,16 @@ const SURFACES = {
   farm: FARM,
   hearth: HEARTH,
   carry: CARRY,
+  chatbox: CHATBOX,
+  tasks: TASKS,
+  roster: ROSTER,
+  early: EARLY,
+  entry: ENTRY,
+  character: CHARACTER,
   sinks: SINKS,
   talents: TALENTS,
   tally: TALLY,
+  ironhud: IRONHUD,
   wiki: WIKI,
   tower: TOWER,
   account: ACCOUNT,
@@ -137,6 +170,9 @@ const SURFACES = {
   social: SOCIAL,
   shell: SHELL,
   hunting: HUNTING,
+  depth: DEPTH,
+  book: BOOK,
+  fieldnotes: FIELDNOTES,
   market: MARKET,
   boss: WORLD_BOSS,
   widgets: WIDGETS,
@@ -147,12 +183,26 @@ const SURFACES = {
   world: WORLD,
   chronicle: CHRONICLE,
   glow: GLOW,
+  details: DETAILS,
+  stall: STALL,
+  setwin: SETWIN,
+  setguide: SETGUIDE,
+  yard: YARD,
+  ascent: ASCENT,
+  hearthchest: HEARTHCHEST,
+  estate: ESTATE,
+  annex: ANNEX,
+  configure: CONFIGURE,
+  bench: BENCH,
+  chests: CHESTS,
   mounts: MOUNTS,
+  roads: ROADS,
   house: HOUSE,
   jewel: JEWEL,
+  crew: CREW,
 };
-/** @type {Record<string, string>} */
+/** @type {Record<string, string | { one: string, other: string }>} */
 const rows = {};
 for (const [surface, table] of Object.entries(SURFACES)) for (const [k, v] of Object.entries(table)) rows[surface + '.' + k] = v;
 
-export const PACK = { rows, src: Object.assign({}, D_ALERTS, D_BARE_WORDS, D_BOSS_CALLS, D_BOSS_HALLS, D_CATACOMB_ARMOR, D_CATALOGUE_COHERENCE, D_COMPANIONS, D_CONDITION_METRICS, D_DANGER, D_GEAR_TIERS, D_GROUND_WORDS, D_GROUNDS, D_HOW_TO_PLAY, D_HUNT_SESSIONS, D_HUNT_TUTORIAL, D_HUNTS, D_ITEM_DESCRIPTIONS, D_MORE_WORDS, D_OUTFITS, D_RECRUITS, D_REFUSAL_WORDS, D_SERVER_WORDS, D_SETTINGS, D_SHELL_WINDOWS, D_SIGNATURES, D_TALENTS, D_THE_PATH, D_TRADES), bend, many: manyName };
+export const PACK = { rows, src: Object.assign({}, D_ALERTS, D_BARE_WORDS, D_BOSS_CALLS, D_BOSS_HALLS, D_CATACOMB_ARMOR, D_CATALOGUE_COHERENCE, D_COMPANIONS, D_CONDITION_METRICS, D_DANGER, D_GEAR_TIERS, D_GROUND_WORDS, D_GROUNDS, D_HOW_TO_PLAY, D_HUNT_SESSIONS, D_HUNT_TUTORIAL, D_HUNTS, D_ITEM_DESCRIPTIONS, D_MORE_WORDS, D_OUTFITS, D_RECRUITS, D_REFUSAL_WORDS, D_SERVER_WORDS, D_SETTINGS, D_SHELL_WINDOWS, D_SIGNATURES, D_ROADS, D_ROAD_SAYS, D_SLAYER_TITLES, D_THE_PATH, D_TRADES), bend, many: manyName };

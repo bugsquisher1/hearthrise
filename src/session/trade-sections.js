@@ -24,7 +24,7 @@ function jobOf(j) {
   const startedAt = ms(j.started_at), endsAt = ms(j.ends_at);
   if (startedAt === null || endsAt === null) return null;
   return { id: j.id, recipe: j.recipe, name: typeof j.name === 'string' ? say(j.name) : j.recipe, face: id(j.face), trade: id(j.trade), band: count(j.band),
-    count: j.count, fee: count(j.fee), startedAt, endsAt, attemptMs: count(j.attempt_ms), due: j.due === true,
+    count: j.count, fee: count(j.fee), amount: count(j.amount), startedAt, endsAt, attemptMs: count(j.attempt_ms), due: j.due === true,
     /* null on a server without 1365: nothing is asked and nothing is said */
     landed: isObj(j.landed) && count(j.landed.tries) !== null ? { tries: j.landed.tries, made: count(j.landed.made) ?? 0 } : null };
 }

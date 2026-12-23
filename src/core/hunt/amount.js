@@ -242,9 +242,7 @@ export function chainSteps(inst, u, channel, c, other) {
   const rows = heroRows(u, channel, c, inst, other).filter((r) => r.key !== 'food' && r.key !== 'steady');
   const t = u.temperPm || null;
   const temper = !t ? 0 : channel !== 'defense' ? t.offense : c.ward ? t.ward : t.armor;
-  /* never the unspent talent points' cost (`idle`): the scale's Rating counts a hero whole, this chain never did */
-  const own = { heroLv: u.heroLv, ledger: (u.ledger || []).filter((r) => r.key !== 'idle') };
-  return ledgerSteps(own, channel, withTraits(rows.concat(auraRowsOn(inst, u)), inst, u, channel, c)) + temper / 1000 + (channel === 'defense' ? 0 : mightSteps(u));
+  return ledgerSteps(u, channel, withTraits(rows.concat(auraRowsOn(inst, u)), inst, u, channel, c)) + temper / 1000 + (channel === 'defense' ? 0 : mightSteps(u));
 }
 /** `n` moved by those steps (a heal or a shell off the scale), a whole number of at least 1; `n` itself at 0 steps. */
 export function chainHeal(inst, u, n, c) {

@@ -17,6 +17,7 @@
 import { TOWN_ZOOM } from '../data/world/view-zoom.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { t } from '../data/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /* deltaY a wheel turns into one step (a mouse notch is ~100 px; a trackpad's small deltas add up) */
 const WHEEL_STEP = 100;
@@ -34,7 +35,8 @@ function newestPick(heroes) {
 
 /**
  * @param {{win: Window, doc: Document, stage: HTMLElement, character?: object, peers?: () => object[], mq?: MediaQueryList|null,
- *          onChange: () => void}} o  peers: the account's open heroes. onChange: the zoom changed (the World draws a frame)
+ *          wide?: () => number|null, onChange: () => void}} o  peers: the account's open heroes. wide: the step a hunt drew out to by itself
+ *          (canvas-backend.js wideStep). onChange: the zoom changed (the World draws a frame)
  */
 export function createTownZoom(o) {
   const { doc, stage, character, mq } = o;
@@ -45,8 +47,9 @@ export function createTownZoom(o) {
     const p = newestPick(heroes());
     return p ? p.z : local;
   }
-  /** The town's zoom now: the pick, else the desktop default; null on the phone (the screen class's). */
-  const current = () => (phone() ? null : picked() ?? TOWN_ZOOM.desktop);
+  /** The zoom the control steps from: the pick, else a hunt's own wide step, else the desktop default; null on the phone (the screen class's). */
+  let over = null;   // the scene under the control (show)
+  const current = () => (phone() ? null : picked() ?? ((over === 'hunt' && o.wide && o.wide()) || TOWN_ZOOM.desktop));
 
   const box = doc.createElement('div');
   box.className = 'world-zoom';
@@ -103,17 +106,31 @@ export function createTownZoom(o) {
   stage.addEventListener('wheel', onWheel, { passive: false });
 
   return {
-    /** The zoom for a scene of `kind`: the town's pick there; in a hunt the same pick, null (the backend's auto zoom, canvas-backend.js autoZoom) with none or on the phone; null (the screen class's) anywhere else. */
-    zoomOf(kind) { return kind === 'town' ? current() : kind === 'hunt' && !phone() ? picked() : null; },
+    /** The zoom for a scene of `kind`: the town's pick there; in a hunt a pick under the town's own (TOWN_ZOOM.desktop) is held, and the
+        top of the ladder (that step, or no pick) is null: the hunt's own framing (canvas-backend.js autoZoom), which on a screen wider than
+        camera.js WIDE_CSS is x3, so + always comes all the way back in (owner 2026-12-22: in the Mill Cellar at 2560 px the hunt opened
+        at x3, − went to x1 and + stopped at x2); null on the phone and anywhere else (the screen class's). */
+    zoomOf(kind) {
+      if (kind === 'town') return current();
+      const p = kind === 'hunt' && !phone() ? picked() : null;
+      return p !== null && p < TOWN_ZOOM.desktop ? p : null;
+    },
+    /** Has the viewer picked a step? A pick of the top step holds a hunt there, where no pick may draw a party one step out (camera.js AUTO_WIDE_TILES). */
+    own: () => !phone() && picked() !== null,
     /** Show the control over the town and a hunt, never on the phone. */
     show(kind) {
+      over = kind;
       const on = (kind === 'town' || kind === 'hunt') && !phone();
       if (box.hidden === on) { box.hidden = !on; wheel = 0; }
       if (on) paint();
     },
     step,
-    /** Stand `right` CSS px plus the gap in from the stage's right edge (the strip a docked panel covers). */
-    place(right) { const r = (right + 10) + 'px'; if (box.style.right !== r) box.style.right = r; },
+    /** Stand `right` CSS px plus the gap in from the stage's right edge (the strip a docked panel covers). Under ?ui=iron the control has
+        a fixed spot on the line over the dock (iron-hud.css), so a panel folding or opening never moves it (owner 2026-12-22). */
+    place(right) {
+      const r = uiIron(doc) ? '' : (right + 10) + 'px';
+      if (box.style.right !== r) box.style.right = r;
+    },
     destroy() {
       box.removeEventListener('click', onClick);
       stage.removeEventListener('wheel', onWheel);

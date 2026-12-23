@@ -1,0 +1,125 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/talents/presses.js — THE TALENTS WINDOW'S PRESSES, the same for each of its looks (iron.js, and index.js on a phone).
+//
+// A press sends ONE intent (session/talent-intents.js) and the window changes only from the server's answer. A press further up a Road learns every
+// step to it at once; the first step past the seventh asks first (sc.pop 'commit'). What is picked, planned or typed is display scratch, kept a
+// hero. A PLAN is the server's own shape ({ weapons, hearth, favored }), so it reads as a build does (core/roads.js buildOn).
+//
+//   scratchOf(cs), fresh(sc)      a hero's scratch, and what every opening starts from
+//   actTalents(ctx, sc, v, action, el, repaint, o)      one press; true when it was the window's. o: { learned(sc, v, press) after a learned one,
+//                                 field() the name typed for a saved build }
+// ════════════════════════════════════════════════════════════════════════
+import { ROAD_RULES, STEPS } from '../../../data/roads.js';
+import { t } from '../../../render/player-text.js';
+import { cleanBuild } from '../../../core/roads.js';
+import { deleteBuild, learnTalents, readBuilds, resetTalents, saveBuild, setTalentAuto, useBuild } from '../../../session/talent-intents.js';
+import { runIntent } from '../../intent-words.js';
+import { atRank, commits, FULL, ranksOn, viewOf, withBoth, without } from './reading.js';
+import { pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js';
+import { followed, quoteOf, savedRow } from './pops.js';
+
+const SCRATCH = new WeakMap();
+const START = Object.freeze({ view: null, weapon: null, sel: null, pick: null, side: 'talent', plan: null, pop: null, follow: null, commit: null, builds: null, buildsWhy: '', build: null, pulse: null, msg: '' });
+export function scratchOf(cs) {
+  let sc = SCRATCH.get(cs);
+  if (!sc) { sc = { ...START, pending: false }; SCRATCH.set(cs, sc); }
+  return sc;
+}
+/** Every opening starts on the hero's own weapon, at the next step; a hero never asked about its points is asked. */
+export const fresh = (sc) => Object.assign(sc, START, { ask: true });
+/** The question of the first point (or of the points given back), once an opening. */
+export function askOnce(v, sc) {
+  if (!sc.ask) return;
+  sc.ask = false;
+  if (v.tl.asks && v.tl.hand && v.left.road + v.left.hearth > 0) sc.pop = 'auto';
+}
+
+const shut = (sc) => Object.assign(sc, { pop: null, commit: null, build: null });
+const pick = (sc, sel) => Object.assign(sc, { sel, pick: null, side: 'talent' });
+const spent = (r) => (r.spent ? t('roads.points_spent', { count: r.spent }) : '');
+/* the plan with weapon type `v.weapon` (and the Hearth) as `b` has it */
+const plan = (sc, v, b) => { sc.plan = { ...sc.plan, weapons: { ...sc.plan.weapons, [v.weapon]: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus } }, hearth: b.hearth }; };
+
+/* where the pick goes once a press is learned: on to the next step of the Road, or the next rank */
+function onward(sc, p) {
+  if (p.kind === 'step') pick(sc, p.k + 1 < FULL ? stepSel(p.id, p.k + 1) : roadSel(p.id));
+  else if (p.kind === 'rank') pick(sc, rankSel(p.id, Math.min(ROAD_RULES.hearthMax, p.to + 1)));
+  else sc.pick = null;
+}
+function learn(ctx, sc, v, p, repaint, o) {
+  const cs = ctx.character;
+  if (v.plan) { plan(sc, v, p.build); onward(sc, p); repaint(); return; }
+  runIntent(sc, repaint, () => learnTalents(ctx.account, cs, v.weapon, p.build, p.build.hearth, v.tl.favored), t('roads.saving'), () => {
+    onward(sc, p);
+    if (o.learned) o.learned(sc, viewOf(cs, sc), p);
+    return '';
+  }, cs);
+}
+function drop(sc, v) {
+  const { kind, id, n } = pickOf(sc.sel), at = ranksOn(v.b, id);
+  if (kind === 's') plan(sc, v, without(v.b, id, n));
+  else if (kind === 'h') plan(sc, v, atRank(v.b, id, n <= at && n > 0 ? n - 1 : at - 1));
+  else plan(sc, v, cleanBuild({ ...v.b, bonus: { ...v.b.bonus, [id]: (v.b.bonus[id] || 0) - 1 } }));
+}
+
+/** One press; true when it was the window's. */
+export function actTalents(ctx, sc, v, action, el, repaint, o) {
+  const cs = ctx.character, who = ctx.account, run = (send, done) => runIntent(sc, repaint, send, t('roads.saving'), done, cs);
+  const keep = (r) => { if (r.builds) sc.builds = r.builds; };
+  switch (action) {
+    case 'tl-view': {
+      const view = el.getAttribute('data-view');
+      Object.assign(shut(sc), { view, weapon: view === 'hearth' ? v.weapon : view, sel: null, pick: null, side: 'talent' });
+      repaint();
+      return true;
+    }
+    case 'tl-side': sc.side = el.getAttribute('data-side'); repaint(); return true;
+    case 'tl-pick': shut(sc); pick(sc, el.getAttribute('data-sel')); repaint(); return true;
+    case 'tl-option': sc.pick = el.getAttribute('data-pick'); repaint(); return true;
+    case 'tl-take': {
+      const p = pressOf(v, sc);
+      if (!p || p.block) return true;
+      if (p.kind === 'step' && commits(v, p.id, p.k)) Object.assign(sc, { pop: 'commit', commit: p.id }); else { learn(ctx, sc, v, p, repaint, o); return true; }
+      repaint();
+      return true;
+    }
+    case 'tl-commit': { const p = pressOf(v, sc); shut(sc); if (p && !p.block) learn(ctx, sc, v, p, repaint, o); else repaint(); return true; }
+    case 'tl-both': { const { id, n } = pickOf(sc.sel); learn(ctx, sc, v, { kind: 'both', id, k: n, build: withBoth(v.b, id, STEPS[n]) }, repaint, o); return true; }
+    case 'tl-drop': drop(sc, v); sc.pick = null; repaint(); return true;
+    case 'tl-favored': { const { id } = pickOf(sc.sel); run(() => learnTalents(who, cs, v.weapon, v.own, v.own.hearth, id), () => ''); return true; }
+    /* ── the foot and its panels ── */
+    case 'tl-pop': {
+      const id = el.getAttribute('data-pop'), was = sc.pop;
+      shut(sc);
+      sc.pop = id && id !== was ? id : null;
+      sc.follow = null;
+      if (sc.pop === 'saved') readBuilds(who, cs).then((r) => { Object.assign(sc, { builds: r.ok ? r.builds : sc.builds, buildsWhy: r.ok ? '' : r.error }); repaint(); });
+      repaint();
+      return true;
+    }
+    case 'tl-follow': sc.follow = el.getAttribute('data-road'); repaint(); return true;
+    case 'tl-auto-on': { const road = followed(v, sc); shut(sc); sc.sel = null; run(() => setTalentAuto(who, cs, v.tl.hand, road), spent); return true; }
+    case 'tl-auto-off': shut(sc); run(() => setTalentAuto(who, cs, v.tl.hand, null), () => ''); return true;
+    case 'tl-reset': { const q = quoteOf(v); shut(sc); sc.sel = null; if (q) run(() => resetTalents(who, cs, q.price), () => ''); else repaint(); return true; }
+    case 'tl-build': { const id = Number(el.getAttribute('data-build')); sc.build = sc.build === id ? null : id; repaint(); return true; }
+    case 'tl-use': {
+      const b = (sc.builds || []).find((x) => x.id === sc.build), s = b && savedRow(v, b);
+      if (!s || s.why) return true;
+      run(() => useBuild(who, cs, b.id, s.quote.price), (r) => { keep(r); Object.assign(shut(sc), { view: null, weapon: null, sel: null, pick: null }); return ''; });
+      return true;
+    }
+    case 'tl-delete': run(() => deleteBuild(who, cs, sc.build), (r) => { keep(r); sc.build = null; return t('roads.build_deleted'); }); return true;
+    case 'tl-name': {
+      const name = o.field().trim(), b = (sc.builds || []).find((x) => x.id === sc.build);
+      if (b && name && name !== b.name) run(() => saveBuild(who, cs, { id: b.id, name }), (r) => { keep(r); return ''; });
+      return true;
+    }
+    case 'tl-save': run(() => saveBuild(who, cs, { weapon: v.weapon, build: v.own }), (r) => { keep(r); return t('roads.build_saved'); }); return true;
+    /* ── the planner ── */
+    case 'tl-planner': shut(sc); sc.plan = { weapons: v.tl.weapons, hearth: v.tl.hearth, favored: null }; Object.assign(sc, { sel: null, pick: null }); repaint(); return true;
+    case 'tl-unplan': shut(sc); Object.assign(sc, { plan: null, sel: null, pick: null }); repaint(); return true;
+    case 'tl-clear': plan(sc, v, cleanBuild({ weapon: v.weapon })); Object.assign(sc, { sel: null, pick: null }); repaint(); return true;
+    case 'tl-plan-save': run(() => saveBuild(who, cs, { weapon: v.weapon, build: v.b }), (r) => { keep(r); Object.assign(sc, { plan: null, sel: null, pop: 'saved', build: null }); return t('roads.build_saved'); }); return true;
+    default: return false;
+  }
+}

@@ -18,7 +18,8 @@
 //                                                                         catacomb_party_level { who, need, have }, bad_wing, bad_landing
 //   openChest(account, cs, chest, key, count)      hr_chest_open         the stokes are the hero's saved default (p_stokes null): the window
 //                                                                         shows the server's chance at that default, so the press can't send
-//                                                                         a different one. Refuses no_key, week_limit { family, used, limit },
+//                                                                         a different one (the new window, tower-iron/chest.js, names the
+//                                                                         count on screen). Refuses short_cinders (a boost not covered), no_key, week_limit { family, used, limit },
 //                                                                         chest_not_ready, in_hunt,
 //                                                                         bag_full, feature_off; ok answers { opens, haul, cinders_spent },
 //                                                                         each open naming the Signature its key found (1163) or none
@@ -38,7 +39,7 @@ const newIdem = () => globalThis.crypto.randomUUID();
 /* Refusals that mean the screen was behind the server: the character is re-read so the window shows what the server holds. */
 const RE_READS = Object.freeze(['bad_landing', 'party_hunting', 'feature_off', 'hunt_open', 'activity_running', 'no_key', 'week_limit', 'chest_not_ready',
   'in_hunt', 'bag_full', 'settle_first', 'party_hunt_running', 'bad_key', 'bad_stokes', 'bad_count', 'tower_level', 'tower_party_level',
-  'catacomb_level', 'catacomb_party_level', 'bad_wing']);
+  'catacomb_level', 'catacomb_party_level', 'bad_wing', 'short_cinders']);
 
 /* A refused answer, with the figures the server sent (src/shell/tower-words.js says them). */
 function refused(ans, verb) {
@@ -101,11 +102,13 @@ export function startDescent(account, cs, wing, landing) {
     return account.server.rpc('hr_catacomb_start', { p_slot: cs.slot, p_wing: wing, p_landing: landing, p_idem: newIdem() }); });
 }
 
-/** Use `count` keys of one kind at a chest, each stoked with the hero's saved default. Resolves to { ok, opens, haul } or the refusal. */
-export function openChest(account, cs, chest, key, count) {
-  if (!usable(account, cs) || !WORD.test(String(chest)) || !WORD.test(String(key)) || !(Number.isSafeInteger(count) && count > 0)) return bad('chest_open');
+/** Use `count` keys of one kind at a chest, each stoked with the hero's saved default, or `stokes` times when the window names the count it
+    shows. Resolves to { ok, opens, haul } or the refusal. */
+export function openChest(account, cs, chest, key, count, stokes = null) {
+  if (!usable(account, cs) || !WORD.test(String(chest)) || !WORD.test(String(key)) || !(Number.isSafeInteger(count) && count > 0)
+    || !(stokes === null || (Number.isSafeInteger(stokes) && stokes >= 0 && stokes <= 9))) return bad('chest_open');
   return send(cs, 'chest_open', () => account.server.rpc('hr_chest_open',
-    { p_slot: cs.slot, p_chest: chest, p_key: key, p_count: count, p_stokes: null, p_idem: newIdem() }), (b) => {
+    { p_slot: cs.slot, p_chest: chest, p_key: key, p_count: count, p_stokes: stokes, p_idem: newIdem() }), (b) => {
     /* the press may have turned the Hearth green (2027-05-05-hearth-moods.sql): the town is read at the active pace to see it */
     const town = typeof account.townOf === 'function' ? account.townOf(cs.slot) : null;
     if (town && typeof town.wake === 'function') town.wake();

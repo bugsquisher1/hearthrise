@@ -15,8 +15,7 @@
 //   trigger loses its horizon; hr_imbue_apply and hr_item_lock lose their hunt_open refusal; hr_party_leave_together_set writes the
 //   column directly; a NEW client verb writes the leader's line unguarded; the commit side: hr_flame_stoke_set loses its hunt_open refusal,
 //   a NEW verb raises the company fire, a NEW verb writes the task board, a NEW verb raises a standing take (1203's hero_tally_asks row is
-//   scoped by verb); hr_talent_build_save saves the walked ground's build mid-hunt,
-//   1141-talents-armed.sql); the play's: a talent press or a Reset in a hunt holds nothing (1366, 1491); no tracked file is patched
+//   scoped by verb)); the play's: a talent press in a hunt holds nothing, or a Reset is taken there (1366, 1810); no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
 // A settle plays its window from the window's START with the inputs it reads as they stand when it runs, and the browser holds the next
@@ -28,7 +27,7 @@
 // ── HOW (derived, never a list of verb names) ──────────────────────────────
 //   THE SETTLE'S READS  two sides, each the functions the edge's settle names, parsed from hunt-settle.js; for each function, the columns of
 //                       each table it reads that its body names. That is the set of (table, column) a settle reads.
-//                       THE READ  HUNT_READ_SQL's functions (its rate door aside) plus hr_talents_view (the build the engine reads), closed
+//                       THE READ  HUNT_READ_SQL's functions (its rate door aside) and hr_talents_engine_of (the Talents it hands the engine), closed
 //                                 over every call: what the engine plays the window from.
 //                       THE COMMIT  HUNT_APPLY_SQL's functions, closed over every call AND every trigger their writes fire (the commit's
 //                                 writes are real: a landing's triggers, a session a swap opens, a hunt's close), less the ANSWERS below
@@ -92,7 +91,10 @@ export const ACCEPTED = Object.freeze([
     why: 'training gear plays only on a yard, where nobody dies (hr_hunt_close_at closes a yard at the press); its item hours are server-banked and spent once' },
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'a GM hero never hunts (the GM wall trigger, Security part C S-21); a recruited hero is new, with no hunt' },
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
-  { col: 'hero_talent_log.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above; the read is the `asks` word alone (1360 hr_talent_asks), no number the engine plays' },
+  { col: 'hero_talents.active', side: 'apply', verbs: ['hr_talent_build_save', 'hr_talent_build_delete'],
+    why: 'which saved build the hero wears (1810-talent-roads.sql), carried over by the commit when it places a Level\'s points (hr_talent_standing): the read hands the engine no such field (hr_talents_live_of), so no fight plays it' },
+  ...['user_id', 'slot'].map((c) => ({ col: 'hero_talents.' + c, verbs: ['hr_talent_build_save'],
+    why: 'the key of the row that says which saved build the hero wears (above): the verb writes no learned Talent, and a row it makes holds none' })),
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'a hero these verbs create is new: it has no hunt open, so no settle reads it yet' })),
   { col: 'hero_pity.*', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
@@ -227,7 +229,7 @@ export async function modelOf(db, root) {
     }
     return seen;
   };
-  const roots = [...new Set([...sqlFns(HS.HUNT_READ_SQL).filter((f) => !DOOR.includes(f)), 'hr_talents_view'])];
+  const roots = [...new Set([...sqlFns(HS.HUNT_READ_SQL).filter((f) => !DOOR.includes(f)), 'hr_talents_engine_of'])];
   const settleFns = closure(roots, false);
   const readsOf = (fns) => {
     const out = new Map();
@@ -303,7 +305,7 @@ export async function play(db) {
   await db.query('begin');
   try {
     await db.query("update public.hr_flags set enabled = true where key in ('temper_steps', 'inner_flame')");
-    await db.query('update public.hr_talent_rules set live = true where id');
+    await db.query('update public.hr_talent_config set live = true where id');
     await db.query('update public.hr_hunt_config set enabled = true where id');
     await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [U]);
     await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'lever-horizon-sweep play') on conflict (user_id) do nothing`, [U]);
@@ -316,7 +318,9 @@ export async function play(db) {
     const ASK = [
       ['hr_temper_rank', 'select public.hr_temper_rank(0, $1, 0, $2::uuid)', () => [eslot, key()]],
       ['hr_temper_seat', 'select public.hr_temper_seat(0, $1, 0, $2::uuid)', () => [eslot, key()]],
-      ['hr_talent_spend_suggested', `select public.hr_talent_spend_suggested(0, 'solo', $1::uuid)`, () => [key()]],
+      /* a Reset and another build are made in town (1810-talent-roads.sql, the approved table; 1491 held the Reset) */
+      ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
+      ['hr_talent_build_use', 'select public.hr_talent_build_use(0, 1, 0, $1::uuid)', () => [key()]],
       ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
       ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
       ['hr_loot_plan_copy', 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', () => [key()]],
@@ -347,26 +351,22 @@ export async function play(db) {
     if (!e || e.ok !== true) return [...problems, `HARNESS: hr_hunt_enter answered ${JSON.stringify(e).slice(0, 200)}`];
     const image = () => one(`select md5(concat_ws('|', (select jsonb_agg(t order by t.equip_slot) from public.hero_temper t where t.user_id = $1),
         (select jsonb_agg(t) from public.hero_talents t where t.user_id = $1), (select talent_auto from public.player_state where user_id = $1 and slot = 0),
-        (select jsonb_agg(b.nodes order by b.hunt_id) from public.hero_talent_builds b where b.user_id = $1),
+        (select jsonb_agg(b order by b.id) from public.hero_talent_builds b where b.user_id = $1),
         (select jsonb_agg(r order by r.item_id) from public.player_item_rules r where r.user_id = $1),
         (select companion_equipped from public.player_state where user_id = $1 and slot = 0), (select stoke::text from public.company_flame where user_id = $1)))`, [U]);
-    /* HELD, NOT REFUSED (1366-talents-in-hunt.sql; the Reset since 1491-talent-reset-in-hunt.sql): the five talent presses answer in a hunt, and
-       what the engine reads stays as the hunt was shown until the horizon (hr_talents_engine_of answers the hold) */
+    /* HELD, NOT REFUSED (1366-talents-in-hunt.sql, 1810-talent-roads.sql): the presses that only add answer in a hunt, and what the engine reads
+       stays as the hunt was shown until the horizon (hr_talents_engine_of answers the hold) */
     await db.query("update public.player_state set level_xp = public.hr_char_xp_for_level(20) where user_id = $1 and slot = 0", [U]);
     const reads = () => one('select public.hr_talents_engine_of($1::uuid, 0)::text', [U]);
-    const PLAN = `select public.hr_talent_build_save(0, 'hero', '{"mend.r1": true, "mend.r2": true}'::jsonb, $1::uuid)`, ROUTE = "select public.hr_talent_auto_set(0, 'route', $1::uuid)";
-    for (const [verb, sql, first] of [
-      ['hr_talent_spend', "select public.hr_talent_spend(0, 'mend.r1', null, $1::uuid)", null],
-      ['hr_talent_spend_plan', "select public.hr_talent_spend_plan(0, 'hero', $1::uuid)", PLAN],
-      ['hr_talent_build_save', PLAN, ROUTE],
-      ['hr_talent_auto_set', "select public.hr_talent_auto_set(0, 'party', $1::uuid)", null],
-      /* Tyler 2026-12-21: "This is always available to be reset" (free under Level 40); a point spent first, so there is one to take back */
-      ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', "select public.hr_talent_spend(0, 'mend.r1', null, $1::uuid)"]]) {
+    const hand = await one('select d.discipline from public.hr_talent_disciplines d where d.role_key = public.hr_hunt_weapon_of($1::uuid, 0)', [U]);
+    const road = await one('select id from public.hr_talent_roads where weapon = $1 order by ord limit 1', [hand]);
+    for (const [verb, sql, args] of [
+      ['hr_talent_learn', "select public.hr_talent_learn(0, $1, jsonb_build_object('steps', jsonb_build_object($2::text, 3)), '{}'::jsonb, null, $3::uuid)", () => [hand, road, key()]],
+      ['hr_talent_auto_set', 'select public.hr_talent_auto_set(0, $1, $2, $3::uuid)', () => [hand, road, key()]]]) {
       await db.query('savepoint held');
-      if (first) { const f = await ask(first, [key()]); if (!f || f.ok !== true) problems.push(`${verb}: HARNESS: the press before it answered ${JSON.stringify(f).slice(0, 200)}`); }
       await db.query('delete from public.hunt_setup_holds');
       const shown = await reads();
-      const r = await ask(sql, [key()]);
+      const r = await ask(sql, args());
       if (!r || r.ok !== true) problems.push(`${verb}: with the hero's hunt open it answered ${JSON.stringify(r).slice(0, 200)}, not ok`);
       if (await reads() !== shown) problems.push(`${verb}: pressed in a hunt it moved the build the engine plays before the horizon`);
       if (await one('select public.hr_talents_live_of($1::uuid, 0)::text', [U]) === shown) problems.push(`${verb}: CONTROL: the press changed nothing`);
@@ -385,15 +385,15 @@ export async function play(db) {
   return problems;
 }
 
-const PLAY_VERBS = 9;
+const PLAY_VERBS = 10;
 /* the play's plants (each restated over the whole chain, put back after) */
 const PLAY_PLANTS = [
-  { name: 'hr_talent_build_save holds nothing (1366: a plan saved in a hunt is walked before the horizon)',
-    fn: 'public.hr_talent_build_save(integer,text,jsonb,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
+  { name: 'hr_talent_learn holds nothing (1366: a point learned in a hunt plays in the fight already shown)',
+    fn: 'public.hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
   { name: 'hr_talent_auto_set holds nothing (1366)',
-    fn: 'public.hr_talent_auto_set(integer,text,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
-  { name: 'hr_talent_reset holds nothing (1491: a reset in a hunt clears the build the fight already shown plays)',
-    fn: 'public.hr_talent_reset(integer,bigint,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
+    fn: 'public.hr_talent_auto_set(integer,text,text,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
+  { name: 'hr_talent_reset is taken in a hunt (1810, the approved table: in town)',
+    fn: 'public.hr_talent_reset(integer,bigint,uuid)', find: "  v_r := public.hr_hunt_open_refusal('talent_reset', v_uid, p_slot);\n", replace: '' },
   { name: 'hr_temper_rank answers an open hunt again (C-2, dark)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',
     find: '  v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);\n  if v_r is not null then return v_r; end if;\n', replace: '' },
   { name: 'hr_flame_stoke_set records its key no more (C-4: a late retry overwrites the newer rule)', fn: 'public.hr_flame_stoke_set(jsonb,integer,uuid)',

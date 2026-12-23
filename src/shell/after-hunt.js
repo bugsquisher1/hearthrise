@@ -38,6 +38,7 @@ import { RESUME_AFTER_END } from '../data/hunt-sessions.js';
 import { EVENT_OVER } from '../session/world-boss-sections.js';
 import { townActivityWords, partyMembershipOf } from '../session/party-sections.js';
 import { huntOf, serverNowOf, settingsOf, staminaOf } from '../session/hunt-sections.js';
+import { staminaStep } from '../core/action-rules.js';
 import { nameOf, carriedOf } from '../session/item-sections.js';
 import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
 import { roomOfHunt } from '../data/boss-halls.js';
@@ -45,7 +46,7 @@ import { itemName } from './widgets/bits.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { trainingOf } from '../session/training-sections.js';
 import { farmFieldOf } from '../session/farm-sections.js';
-import { listWords } from '../render/format.js';
+import { listWords, shortTime } from '../render/format.js';
 import { sessionFloorOf } from '../hunt-view/summary-recorder.js';
 
 /* Shorter than this in town is the walk home settling, not time the hero waited (the away card's own shortest absence). */
@@ -77,8 +78,7 @@ export function spanWords(ms) {
   if (ms > SPAN_DAYS_OVER_MS) return t('away.span_days', { count: Math.floor(ms / (24 * 3600 * 1000)) });
   /* under a minute says seconds (QA pass 9 shot 48: a short hunt's summary read "Kills 5 in 0 min") */
   if (!(ms >= 60000)) return t('away.span_seconds', { count: Math.max(0, Math.floor(ms / 1000) || 0) });
-  const m = Math.floor(ms / 60000);
-  return m >= 60 ? t('shell.h_min', { m: Math.floor(m / 60), m2: m % 60 }) : t('shell.min', { m });
+  return shortTime(ms);   // "1h 58m", "25m", and a whole hour "12h", as every other screen says it
 }
 
 /**
@@ -154,15 +154,28 @@ export function afterHuntOf(st, h, nowMs, spare, leads = true) {
   if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };
   if (h.endReason === 'gold_out' && typeof spare === 'string') return { kind: 'waited', idleMs, next: 'away.next_bar', item: spare };
   /* a purse that ran out over a reserve of 0 has no reserve to lower (QA pass 11 F6; withFloor) */
-  const next = h.endReason === 'gold_out' && h.goldFloor === 0 ? 'away.next_gold_gone' : NEXT[h.endReason] || 'away.next_gather';
+  let next = h.endReason === 'gold_out' && h.goldFloor === 0 ? 'away.next_gold_gone' : NEXT[h.endReason] || 'away.next_gather';
+  /* a party whose heroes ran dry together had nobody left to hunt on: its tip is the stamina end's (withFloor's `dry`) */
+  if (next === 'away.next_party' && h.dry) next = 'away.next_stamina';
   /* the party tip names the leader's switch: a hero that does not pick it is told nothing it cannot set (picksPartyRule) */
   /* ...and a hero already in a party, two friends off the Cellar, is not told to recruit one: the card's Next ground row is the way on */
   if (next === 'away.next_outgrown' && h.partied) return { kind: 'waited', idleMs, next: null };
   return { kind: 'waited', idleMs, next: next === 'away.next_party' && !leads ? null : next };
 }
 
-/** The ended hunt `h` with the gold reserve it ended at (`goldFloor`, the server's; null for not said) and whether its hero sits in a party (`partied`), which its tip reads. */
-export const withFloor = (cs, h) => Object.assign({}, h, { goldFloor: sessionFloorOf(cs, h.sessionId), partied: partyMembershipOf(cs) !== null });
+/* RAN DRY TOO (played 2026-12-23: a four that always hunts together came home on one hero's stamina with the others at zero too, stood in town all
+   night, and was told to set "The rest hunt on"). The hero's own stamina at the end is not sent, so it is read back from today's: a rest of this
+   length from DRY_MS would have come to as much or more. A full bar says nothing of where it began: false. */
+const DRY_MS = 60 * 60 * 1000;
+function ranDry(cs, h) {
+  const st = staminaOf(cs), now = serverNowOf(cs);
+  if (!st || !(st.shownMs < st.capMs) || !Number.isFinite(h.endedAtMs) || !(now >= h.endedAtMs)) return false;
+  return st.shownMs <= staminaStep(DRY_MS, now - h.endedAtMs, false, st.capMs);
+}
+
+/** The ended hunt `h` with what its tip reads: the gold reserve it ended at (`goldFloor`, the server's; null for not said), whether its hero sits in a
+    party (`partied`) and whether the hero was out of stamina too, or within the hour (`dry`). */
+export const withFloor = (cs, h) => Object.assign({}, h, { goldFloor: sessionFloorOf(cs, h.sessionId), partied: partyMembershipOf(cs) !== null, dry: ranDry(cs, h) });
 
 /** Does this hero pick its party's "If one comes home"? The leader does; a hero in no party has no rule to be told of. The party tip names that
     switch, so only the hero that can set it reads it (QA pass 9: a member read "Tip: Party → If one comes home → The rest hunt on" after its

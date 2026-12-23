@@ -45,9 +45,6 @@ export const PERSISTED = Object.freeze({
   pack: Object.freeze([]),
 });
 
-/* Is h a living hero whose monsters may not switch off it (Hold Fast: its unit rule noSwitch, talent-rows.js syncTalents) */
-const lockedOn = (h) => !!h && h.noSwitch === true && h.alive === true && isHero(h);
-
 /** The role row a unit plays, or null (a monster, or a hero with no role). */
 export const roleOf = (u) => (isHero(u) && HUNT_ROLES[u.role]) || null;
 
@@ -159,12 +156,10 @@ export function basicTarget(inst, u) {
   return null;
 }
 
-/** THE ONE WRITER OF A MONSTER'S TARGET (every turn below; a test drives it): Hold Fast keeps it, a held turn away is a taunt lost. */
+/** THE ONE WRITER OF A MONSTER'S TARGET (every turn below; a test drives it): a held turn away is a taunt lost. */
 export function retarget(inst, m, id, sc) {
   if (m.target === id) return;
   const was = isMonster(m) && Number.isInteger(m.target) ? unitById(inst, m.target) : null;
-  /* HOLD FAST (a hero's unit rule noSwitch): a monster on it keeps it while it stands; only its fall or its leaving turns the monster */
-  if (lockedOn(was)) return;
   /* A TAUNT LOST EARLY: a monster still held on its challenger turns away (a Stalker breaking off, a peel): the challenger's reactions */
   if (was && m.holdMs > 0 && isHero(was) && was.alive === true) queueOn(inst, was, 'taunt_lost', { m });
   m.target = id;
@@ -251,8 +246,7 @@ export function holderTank(inst) {
 
 /** The monsters a Challenge by tank `k` would take now (none when `k` is not a living tank). */
 export function challengeable(inst, k) {
-  /* (none on a hero whose monsters may not switch off it: Hold Fast, lockedOn) */
-  return inReachOf(inst, k).filter((m) => !lockedOn(unitById(inst, m.target)));
+  return inReachOf(inst, k);
 }
 /* the monsters tank `k`'s Challenge reaches and may take by the one-holder rule */
 function inReachOf(inst, k) {
@@ -260,13 +254,8 @@ function inReachOf(inst, k) {
   const holds = holderTank(inst) === k;
   /* a non-holder takes only what is on a hero that is not a tank */
   const onNonTank = (m) => { const t = unitById(inst, m.target); return !!t && isAlly(k, t) && !isTank(t); };
-  return engaged(inst, k).filter((m) => m.target !== k.id && !(m.holdMs > 0) && cheb(m, k) <= tauntReach(k) && (holds || onNonTank(m)));
+  return engaged(inst, k).filter((m) => m.target !== k.id && !(m.holdMs > 0) && cheb(m, k) <= CHALLENGE.radius && (holds || onNonTank(m)));
 }
-
-/* THE CHALLENGE'S REACH AND HOLD for tank `k`: CHALLENGE's, or its Roads build's (combat-sim.js syncUnit writes tauntRadius and
-   tauntHoldMs from src/core/talents.js grantsOf; absent with no build) */
-const tauntReach = (k) => (Number.isInteger(k.tauntRadius) && k.tauntRadius > 0 ? k.tauntRadius : CHALLENGE.radius);
-const tauntHold = (k) => (Number.isInteger(k.tauntHoldMs) && k.tauntHoldMs > 0 ? k.tauntHoldMs : CHALLENGE.holdMs);
 
 /**
  * THE CHALLENGE'S EFFECT, the one writer of a taunt: every monster `challengeable`
@@ -276,7 +265,7 @@ const tauntHold = (k) => (Number.isInteger(k.tauntHoldMs) && k.tauntHoldMs > 0 ?
  */
 export function challengeFrom(inst, sc, k) {
   const took = challengeable(inst, k);
-  const hold = tauntHold(k);
+  const hold = CHALLENGE.holdMs;
   for (const m of took) { retarget(inst, m, k.id, sc); m.queued = false; m.holdMs = hold; }
   if (took.length) sc.emit(makeEvent('challenge', sc.atMs, { u: k.id }));
   if (took.length) queueOn(inst, k, 'taunt', { n: took.length, list: took });

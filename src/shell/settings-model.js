@@ -11,11 +11,14 @@
 //                          open hero's residue, src/session/player-switch.js); a
 //                          'server' row calls its existing intent and keeps
 //                          nothing locally (the next envelope is the truth)
+//                          a 'device' row this device's own store (src/render/device-prefs.js); a
+//                          'screen' row the browser's full screen
 //   categoriesFor(ctx, rows, cats)   the categories that have a visible row
 //   search(rows, q)        rows whose label or help holds every word of q
 // ════════════════════════════════════════════════════════════════════════
 import { floatShown, withFloat } from '../hunt-view/float-prefs.js';
 import { switchOn, setSwitch, switchValue, setSwitchValue, switchWord, setSwitchWord } from '../session/player-switch.js';
+import { devicePref, setDevicePref } from '../render/device-prefs.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { pageLang, fold } from '../data/lang.js';
 import { keylessOn } from './key-words.js';
@@ -37,17 +40,27 @@ export function read(ctx, row) {
   const b = row.bind;
   if (b.store === 'float') return floatShown(ctx.character, b.type, b.target);
   if (b.store === 'hud') { const L = ctx.hud.layoutOf(b.id); return L ? L.visible : row.default; }
+  if (b.store === 'device') return row.type === 'toggle' ? devicePref(b.id) === 'on' : devicePref(b.id);
+  if (b.store === 'screen') return !!ctx.doc.fullscreenElement;
   if (b.store === 'residue') { const v = residueOf(ctx)[b.field]; return v === undefined ? row.default : v; }
   /* a player switch: the newest pick any open hero holds, else its default (another when the device asks for reduced motion) */
   if (b.store === 'switch' && row.type === 'slider') return switchValue(peersOf(ctx), b.sw);
-  /* the one word switch is the language: with no pick, the page's own */
-  if (b.store === 'switch' && row.type === 'choice') { const p = switchWord(peersOf(ctx), b.sw); return p ? p.v : pageLang(); }
+  /* a word switch with no pick is its initial word; the language has none, so it is the page's own */
+  if (b.store === 'switch' && row.type === 'choice') { const p = switchWord(peersOf(ctx), b.sw); return p ? p.v : b.sw.initial || pageLang(); }
   if (b.store === 'switch') return switchOn(peersOf(ctx), b.sw, typeof ctx.reducedMotion === 'function' && ctx.reducedMotion() === true);
   if (row.scope === 'server' && ctx.character && typeof ctx.character.settingOf === 'function') {
     const v = ctx.character.settingOf(row.id);
     return v === undefined ? row.default : v;
   }
   return row.default;
+}
+
+/* The whole screen, or back: the browser's own, so its Esc and F11 stand beside this switch and it reads what the browser says. */
+function fullScreen(doc, on) {
+  if (on === !!doc.fullscreenElement) return false;
+  const p = on ? doc.documentElement.requestFullscreen() : doc.exitFullscreen();
+  if (p && p.catch) p.catch(() => {});   // refused: the switch reads off again
+  return true;
 }
 
 export function write(ctx, row, value) {
@@ -60,6 +73,8 @@ export function write(ctx, row, value) {
   const b = row.bind;
   if (b.store === 'float') return ctx.character.setResidue('combatText', withFloat(ctx.character, b.type, b.target, value));
   if (b.store === 'hud') return ctx.hud.setVisible(b.id, value);
+  if (b.store === 'device') { setDevicePref(ctx.doc.defaultView, b.id, row.type === 'toggle' ? (value ? 'on' : 'off') : value); return true; }
+  if (b.store === 'screen') return fullScreen(ctx.doc, value);
   if (b.store === 'residue') return ctx.character.setResidue(b.field, value);
   if (b.store === 'switch' && row.type === 'slider') return setSwitchValue(peersOf(ctx), b.sw, value, serverNowOf(ctx.character));
   if (b.store === 'switch' && row.type === 'choice') return setSwitchWord(peersOf(ctx), b.sw, value, serverNowOf(ctx.character));

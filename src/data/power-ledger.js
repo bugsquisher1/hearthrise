@@ -55,8 +55,7 @@ export const LEDGER_SLICES = Object.freeze({
      and not another (CONFLICTS 2026-11-27 worn imbuements (2)) */
   consumable: Object.freeze({ max: POWER_LEDGER.consumableStepsMax, ramps: false, signed: false }),
   temper: Object.freeze({ max: POWER_LEDGER.temperStepsMax, ramps: false, signed: false }),
-  /* talent ranks: the idle points' cost (19 row 2: "An unspent point is -1/3", src/core/talents.js grantsOf) and the Challenge's ranks while its
-     hero holds a taunt (src/data/talents.js RANK_BONUS), whole at every Level (ranks take no ramp) */
+  /* the rows no lane writes since the three Roads (2026-12-23): they counted idle Talent points and the Challenge's ranks */
   ranks: Object.freeze({ max: POWER_LEDGER.rankStepsMax, ramps: false, signed: true }),
   /* closed (`open: false`): its cap is 0 until clans ship, so a row written early counts nothing */
   clan: Object.freeze({ max: POWER_LEDGER.clanStepsMax, ramps: false, signed: false, open: false }),

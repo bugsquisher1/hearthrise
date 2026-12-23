@@ -5,7 +5,7 @@
 //   worn-signature    the id the engine plays: an unknown id dropped, a list plays its first known one; heroSetup and the frozen peer carry it;
 //                     the boundary adds its rows after the Roads' own (named by the Signature, never ramped), twice adds them once, gone
 //                     takes them off and leaves the Roads' rows
-//   rows              every row passes the one reaction check the Roads read (src/data/talents.js reactProblems) on the live moves; its home
+//   rows              every row passes the one reaction check (fixtures/react-check.mjs) on the live moves; its home
 //                     exists as 24 section 4's contract reads it (a monster, a ground, a Hearth Chest key), its move live, its seat a hunt
 //                     role, its ground a Danger scale ground, its slot and weapon kind real; the rows are the sample and batch 2
 //   low-health-shield Cairn Belt: a blow that leaves the wearer under 30% shields it for 25% of its max health, once a 60 s clock; a blow
@@ -139,7 +139,7 @@ async function load(root) {
   M.RX = await imp('src/core/hunt/reactions.js');
   M.HR = await imp('src/core/hunt/heal-rules.js');
   M.SG = await imp('src/data/signatures.js');
-  M.TD = await imp('src/data/talents.js');
+  M.RC = await imp('tests/hunt-core/fixtures/react-check.mjs');
   M.AD = await imp('src/data/abilities.js');
   M.ST = await imp('src/data/statuses.js');
   M.DG = await imp('src/data/danger.js');
@@ -187,20 +187,20 @@ const cases = {
     const set = M.SPAWN.heroSetup({ weaponType: 'shield', wornSignature: ['cairn_belt', 'brewers_apron'] });
     if (!set || set.wornSignature !== 'cairn_belt') return 'heroSetup carries ' + JSON.stringify(set && set.wornSignature);
     if ('wornSignature' in M.SPAWN.heroSetup({ weaponType: 'shield' })) return 'heroSetup wrote a Signature for a hero with none';
-    /* after the Roads (a row as syncTalents writes one): theirs stay, the Signature's join named by it, at full size (never ramped) */
+    /* after a row another writer laid: it stays, the Signature's join named by it, at full size (never ramped) */
     const u = H(M, 1, 12, 3, 'tank');
     u.reacts = Object.freeze([Object.freeze({ kind: 'react', id: 'cold_iron', on: 'hit_taken', do: 'status', status: 'chill', ms: 2000, melee: true })]);
     const roads = (u.reacts || []).length;
     wear(M, u, 'cairn_belt');
     wear(M, u, 'cairn_belt');
     const mine = (u.reacts || []).filter((r) => r.sig === true);
-    if (u.reacts.length !== roads + 1 || mine.length !== 1) return 'two boundaries left ' + mine.length + ' Signature rows beside ' + roads + ' of the Roads';
+    if (u.reacts.length !== roads + 1 || mine.length !== 1) return 'two boundaries left ' + mine.length + ' Signature rows beside ' + roads + ' of another writer';
     if (mine[0].id !== 'cairn_belt' || mine[0].pm !== M.SG.SIGNATURES.cairn_belt.reacts[0].pm || u.signature !== 'cairn_belt') return 'the row reads ' + JSON.stringify(mine[0]);
     wear(M, u, null);
     if (u.signature !== undefined || (u.reacts || []).length !== roads || (u.reacts || []).some((r) => r.sig)) return 'a hero whose Signature went kept it';
     const bare = H(M, 2, 12, 3, 'tank');
     wear(M, bare, 'cairn_belt'); wear(M, bare, null);
-    if (bare.reacts !== undefined) return 'a hero with no Roads kept an empty reaction list';
+    if (bare.reacts !== undefined) return 'a hero with no reactions kept an empty list';
     return null;
   },
   rows: (M) => {
@@ -268,7 +268,7 @@ const cases = {
     for (const [id, s] of Object.entries(M.SG.SIGNATURES)) {
       if (s.id !== id || nums.has(s.n) || !Number.isInteger(s.n)) return id + ': its id or number';
       nums.add(s.n);
-      for (const r of s.reacts) { const bad = M.TD.reactProblems({ kind: 'react', id, ...r }, moves); if (bad.length) return id + ': ' + bad.join('; '); }
+      for (const r of s.reacts) { const bad = M.RC.reactProblems({ kind: 'react', id, ...r }, moves); if (bad.length) return id + ': ' + bad.join('; '); }
       /* the home as 24-content-pipeline.md section 4 reads it (content-coherence CC-6 holds the kinds): a monster, a ground or a chest key */
       const home = s.home.kind === 'monster' ? M.MON.MONSTERS[s.home.id] : s.home.kind === 'ground' ? M.HG.HUNT_GROUNDS[s.home.id] : s.home.kind === 'chest' ? keys.has(s.home.id) : null;
       if (!home) return id + ': its home ' + JSON.stringify(s.home);
@@ -279,13 +279,13 @@ const cases = {
       if (typeof s.tip !== 'string' || /[;—]/.test(s.tip)) return id + ': its tip';
     }
     if (M.SG.SIGNATURE_RULES.perHero !== 1) return 'more than one Signature a hero';
-    if (M.TD.reactProblems({ kind: 'react', id: 'x', on: 'hp_below', do: 'shield', pm: 250 }).length === 0) return 'CONTROL: a line-less hp_below passed the check';
+    if (M.RC.reactProblems({ kind: 'react', id: 'x', on: 'hp_below', do: 'shield', pm: 250 }).length === 0) return 'CONTROL: a line-less hp_below passed the check';
     /* (batch 4) a pair names its partner both ways */
     for (const [id, s] of Object.entries(M.SG.SIGNATURES)) if (s.aura && s.aura.with && !(M.SG.SIGNATURES[s.aura.with].aura && M.SG.SIGNATURES[s.aura.with].aura.with === id)) return id + ': its partner ' + s.aura.with + ' does not name it';
-    if (M.TD.reactProblems({ kind: 'react', id: 'x', on: 'hit', role: 'wizard', do: 'status', status: 'blunted' }).length === 0) return 'CONTROL: a role no monster plays passed the check';
+    if (M.RC.reactProblems({ kind: 'react', id: 'x', on: 'hit', role: 'wizard', do: 'status', status: 'blunted' }).length === 0) return 'CONTROL: a role no monster plays passed the check';
     /* (batch 5) a count floor only on a moment that counts, a heal again only on a cast's heals */
-    if (M.TD.reactProblems({ kind: 'react', id: 'x', on: 'hit', min: 3, do: 'boon', to: 'self', status: 'kindled' }).length === 0) return 'CONTROL: a count floor on a moment that counts nothing passed the check';
-    if (M.TD.reactProblems({ kind: 'react', id: 'x', on: 'heal', do: 'heal', to: 'again', pm: 1000 }).length === 0) return 'CONTROL: a heal again on a heal moment passed the check';
+    if (M.RC.reactProblems({ kind: 'react', id: 'x', on: 'hit', min: 3, do: 'boon', to: 'self', status: 'kindled' }).length === 0) return 'CONTROL: a count floor on a moment that counts nothing passed the check';
+    if (M.RC.reactProblems({ kind: 'react', id: 'x', on: 'heal', do: 'heal', to: 'again', pm: 1000 }).length === 0) return 'CONTROL: a heal again on a heal moment passed the check';
     return null;
   },
   'low-health-shield': (M) => {
@@ -1942,7 +1942,7 @@ const mutants = [
   { name: 'heroSetup drops the Signature', case: 'worn-signature', edits: [['src/core/hunt-spawn.js', '    ...(sg ? { wornSignature: sg } : {}),\n', '']] },
   { name: 'a boundary adds the rows again', case: 'worn-signature', edits: [[SR, '.filter((r) => r.sig !== true)', '.filter(() => true)']] },
   { name: 'the Roads\' rows go with the Signature', case: 'worn-signature', edits: [[SR, '    const reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);', '    const reacts = signatureReacts(id);']] },
-  { name: 'a line-less hp_below passes the check', case: 'rows', edits: [['src/data/talents.js', "  if (e.on === 'hp_below' && e.belowPm === undefined) out.push('hp_below names its line (belowPm)');\n", '']] },
+  { name: 'a line-less hp_below passes the check', case: 'rows', edits: [['tests/hunt-core/fixtures/react-check.mjs', "  if (e.on === 'hp_below' && e.belowPm === undefined) out.push('hp_below names its line (belowPm)');\n", '']] },
   { name: 'the line is read when the queue drains, not as the blow lands', case: 'low-health-shield', edits: [[RQ, ' && holdsNow(u, row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ', ' && holdsToo(inst, u, row, ctx)) (inst.reactQ']] },
   { name: 'the hero\'s own health is never queued', case: 'low-health-shield', edits: [[DM, "  if (target.alive) queueOn(inst, target, 'hp_below', { t: target });\n", '']] },
   { name: 'a death is the killer\'s only', case: 'pass-on-death', edits: [[DM, "for (const h of rs) queueOn(inst, h, 'death',", "for (const h of rs) if (h === source) queueOn(inst, h, 'death',"]] },

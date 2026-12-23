@@ -20,12 +20,17 @@ import { rows, text, element, cls, attr, prop } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import { socialDoor, HOST, hostIn } from './social-iron/door.js';
+
+/* THE NEW INTERFACE'S CHARACTER PROFILE (?ui=iron, ./inspect-iron.js) */
+const IRON = socialDoor(new URL('./inspect-iron.js', import.meta.url).href + new URL(import.meta.url).search);
 
 /* the body's order, top to toe; a slot this client does not know goes last */
 const ORDER = Object.keys(EQUIP_SLOT_META);
-const placeOf = (g) => { const i = ORDER.indexOf(g.slot); return i < 0 ? ORDER.length : i; };
+export const placeOf = (g) => { const i = ORDER.indexOf(g.slot); return i < 0 ? ORDER.length : i; };
 
-export function renderInspect() {
+export function renderInspect(ctx) {
+  if (IRON.on(ctx && ctx.doc)) return HOST;
   return '<div class="hi-inspect"><div class="hi-top"><canvas class="hi-portrait" width="42" height="45" aria-hidden="true"></canvas>'
     + '<div class="hi-id"><h3 class="hs-sub hi-who"></h3><p class="hi-line"></p><dl class="hi-stats"></dl></div></div>'
     + '<h3 class="hs-sub hi-worn" hidden>' + esc(t('heroes.inspect_worn')) + '</h3><ul class="hi-gear"></ul><p class="hh-empty hi-msg" role="status"></p>'
@@ -60,8 +65,12 @@ function gearHtml(ctx, g) {
 
 const inspectedOf = (ctx) => (ctx.account && ctx.account.social && ctx.account.social.inspected) || null;
 
+/** The plate's words under the new interface; the switch-off window keeps its own. */
+renderInspect.title = (ctx) => (IRON.on(ctx && ctx.doc) ? t('windows.profile') : null);
+
 renderInspect.patch = function patchInspect(body, ctx) {
-  const v = inspectedOf(ctx);
+  const v = inspectedOf(ctx), host = hostIn(body);
+  if (host) { IRON.patch(host, () => renderInspect.patch(body, ctx), (m) => m.patchIron(host, ctx, v)); return; }
   const ready = !!(v && v.gear);
   text(body.querySelector('.hi-who'), v ? (v.name || t('panes.a_player')) + (v.title ? ' ' + v.title : '') : '');
   text(body.querySelector('.hi-line'), ready ? t('panes.level_3', { level: v.level === null ? '?' : v.level, label: v.role && HUNT_ROLES[v.role] ? ', ' + HUNT_ROLES[v.role].label : '' }) : '');
@@ -85,7 +94,8 @@ renderInspect.patch = function patchInspect(body, ctx) {
 renderInspect.events = Object.freeze(['mouseover', 'mouseout']);
 
 renderInspect.act = function actInspect(ctx, body, action, ev, el) {
-  const v = inspectedOf(ctx);
+  const v = inspectedOf(ctx), host = hostIn(body);
+  if (host && IRON.body && IRON.body.actIron(ctx, host, v, action, ev, el)) return true;
   if (action === 'more' && ev.type === 'click' && v && v.gear) {
     const r = el.getBoundingClientRect();
     return ctx.menu.open({ kind: 'player', id: v.id, name: v.name, slot: v.slot, gm: v.gm === true }, { x: r.left, y: r.bottom + 4 });

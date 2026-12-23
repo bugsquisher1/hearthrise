@@ -1,0 +1,10 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+-ROYHdZm 0-ruwa7m 05LQvOQG 09Eg_DZ- 13tiXCIb 1zNwGrBO 23R9SKKH 2IziwR9E 36eGrKK2 38TzLws2 3DYNdY4I 3ZarvEQf 3crxJxB1 3rTGbsXe 4Zs19vCx 4yyz-M_H
+5HBmfaWA 6Eq0iQXO 6NaPfTJp 6eGuz-Rv 78k5B2tT 7lXvkdXD 8NX8luSx 9ETjl0ha 9WMXOd8_ 9olIjBqd AivMAHzb Bpg16IGc Bq4xCy5T C9WGqHSQ CFZh3R8p CmpQO1Sq
+D8OFyaX4 DiE4q2Yb Dku7saWM EJ-Ac_-w F0Qw1n9x He4uCT-0 HkDoqyao Hu-Fypaq IA3_tQfl IDGqIkYY ITPB2MA2 IULGK7zh KF16J3g2 Kbs1ibz6 LRHkfrjO LiwOlTAd
+LxreeHC6 M1PoxS7H MD98BxBB MpAEqVp4 NXJBysoX NfxnAtV0 NxFsTVbW O0dOesYu O75FX9JR PHHiWuR7 PaupKthQ QH3U_YNI RT1CXGqH SOcLqPSc SPHqlbRH SQ8ezC63
+TT-ufRd3 TwjI1tJ0 ULkIkpJL VZrdqIOv VqF2rONl W20QJeHY WDB50VBT WbtKodGM XX2nPnP0 XzpppTFR YTZzkuhr YhXvywrB Z71U2kh0 ZbNvE445 _isD_6CB _pHH-e2W
+aBKzEa3w al-0nYCu anzQy_Oe axWYeBz7 bcpmSqs6 bpjOmB7z c4QG30RA cjbxT2mm e5zPckiZ eE8V-8bq eH5rpSHU hEuI8dtD hO0Blb4C imraUi8E kJbfNP9L kwUuM4Dv
+l6-13AU- lJrW3-jr lPnzyI3F lW_MU5Ma mCdv_cz4 n-DEXAiX n8dxaM1i nQAP_-OO nXfKLmCE o9Ihex-_ p2ShF1GV ppjhSh_M pxJ3UIwM qXFMW_W4 qrNY91jU rWZYXZst
+rXkEeTfV t6FzBeIh tTKYqK71 tZiId7Ni tk4zQlWE tlIleDj2 uJ9tRHOh udUp23QE vBqhhYfJ wRwCtPtj waUTn8EP x0iv9Zt0 xAIl0Nep xDPrMUyV xZd7TeHt yWDToVmo
+ycui7uWO ywNarVs- z52DDz8K zJj_LNom zNoe3RdX

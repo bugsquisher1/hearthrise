@@ -17,7 +17,7 @@
 // PURE ESM, dual-runtime (the edge imports it through combat-sim.js). No DOM, no clock, no Math.random.
 // ============================================================
 
-import { ROAD_RULES, STEPS, LIMITS, HEARTH, EFFECTS, roadOf, roadsOf, attributeOf, favoredOf, TYPE_READS } from '../data/roads.js';
+import { ROAD_RULES, STEPS, LIMITS, HEARTH, EFFECTS, FIRST_ROAD, roadOf, roadsOf, attributeOf, favoredOf, TYPE_READS } from '../data/roads.js';
 
 const R = ROAD_RULES;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -66,9 +66,22 @@ export function cleanBuild(b) {
     favored: favoredOf(from.favored) ? from.favored : null, follow: follow && follow.weapon === from.weapon ? follow.id : null };
 }
 
-/** A hero's build on weapon type `weapon`, out of everything it has learned as the server holds it: { weapons: { weapon: { steps, picks, both,
-    bonus, follow } }, hearth, favored }. A weapon type with no Roads (or none learned) keeps the Hearth and the Favored Enemy. */
-export const buildOn = (all, weapon) => cleanBuild({ ...(all && all.weapons && own(all.weapons, weapon) ? all.weapons[weapon] : {}), weapon, hearth: all && all.hearth, favored: all && all.favored });
+/** THE ROAD AUTO-SPEND WALKS on weapon type `weapon`, out of what the hero learned on it: the one the player chose (`follow`), else the one walked
+    furthest, else the first offered. The server's twin is hr_talent_follow. */
+export function followOf(weapon, mine) {
+  const m = mine && typeof mine === 'object' ? mine : {}, chosen = roadOf(m.follow);
+  if (chosen && chosen.weapon === weapon) return chosen.id;
+  const first = FIRST_ROAD[weapon], walked = (id) => count(m.steps && m.steps[id]);
+  return roadsOf(weapon).reduce((best, r) => (best === null || walked(r.id) > walked(best) || (walked(r.id) === walked(best) && r.id === first) ? r.id : best), null);
+}
+
+/** A hero's build on weapon type `weapon`, out of everything it has learned as the server holds it: { auto, weapons: { weapon: { steps, picks,
+    both, bonus, follow } }, hearth, favored }. With `auto` on it follows a Road (followOf), with it off none. A weapon type with no Roads (or
+    none learned) keeps the Hearth and the Favored Enemy. */
+export const buildOn = (all, weapon) => {
+  const mine = all && all.weapons && own(all.weapons, weapon) ? all.weapons[weapon] : {};
+  return cleanBuild({ ...mine, weapon, hearth: all && all.hearth, favored: all && all.favored, follow: all && all.auto === true ? followOf(weapon, mine) : null });
+};
 
 export const spentRoad = (b) => sum(b.steps) + sum(b.bonus);
 export const spentHearth = (b) => sum(b.hearth);
@@ -106,7 +119,7 @@ export function hearthBlock(b, id, level) {
 }
 
 /** Every reason build `b` is not one a hero of Level `level` could have learned step by step, as codes; empty = legal. The server refuses on
-    the same rules (hr_road_problems). */
+    the same rules (hr_talent_problem). */
 export function buildProblems(b, level) {
   const out = [], L = lv(level), P = pointsAt(L), far = deep(b), sworn = vows(b);
   if (!b.weapon) out.push('weapon');
@@ -117,6 +130,15 @@ export function buildProblems(b, level) {
   if (b.both.length > bothAt(L)) out.push('both');
   if (b.favored && L < R.favoredLevel) out.push('favored_level');
   return out;
+}
+
+/** The highest Level a build is judged at when none is named: a plan, a saved build, a share code (the server's c_plan_level). */
+export const PLAN_LEVEL = 1000;
+/** The Level build `b` could first be learned at. */
+export function levelFor(b) {
+  let lo = 1, hi = PLAN_LEVEL;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (buildProblems(b, mid).length) lo = mid + 1; else hi = mid; }
+  return lo;
 }
 
 /** AUTO-SPEND: build `b` with every point Level `level` gives placed along the Road it follows, a new build (`b` itself when nothing is

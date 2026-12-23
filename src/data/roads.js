@@ -20,6 +20,9 @@
 export const ROAD_RULES = Object.freeze({
   /* THE SWITCH, the server's (hr_talent_config.live): off, no hero is handed a Talent and every verb answers talents_closed. */
   live: true,
+  /* the Levels that give a point, for the Path (src/data/the-path.js): every one to 61, then fewer (core/roads.js pointsAt) */
+  opensAt: 2,
+  pointLevels: Object.freeze(Array.from({ length: 60 }, (_, i) => i + 2)),
   hearthMax: 10,          // ranks an attribute holds; more on it are Bonus Ranks
   favoredLevel: 20,       // the Favored Enemy opens
   vowLevel: 30,           // the first Vow
@@ -49,7 +52,7 @@ export const STEPS = Object.freeze(['rank', 'rank', 'rank', 'c1', 'rank', 'rank'
 export const LINES = Object.freeze({ wounded: 800, healthy: 800, low: 350, fresh: 800, mend: 700, crowd: 4, pack: 3 });
 
 /* THE MOST TALENTS MAY DO, hundredths of a percent. The last three count every source on the party (statuses, Signatures and Talents). */
-export const LIMITS = Object.freeze({ taken: 3500, mana: 5000, lowTaken: 3500, allyTaken: 2000, foeDealt: 2000, allyDealt: 1500 });
+export const LIMITS = Object.freeze({ taken: 3500, healIn: 3000, mana: 5000, lowTaken: 3500, allyTaken: 2000, foeDealt: 2000, allyDealt: 1500 });
 
 /* EVERY EFFECT: `to` whom it reaches (self; allies: the other heroes; foes: every monster in the fight), `good` the way that helps its
    hero, `as` the share an ally reads it as, `when` the condition it holds on (none: always). */

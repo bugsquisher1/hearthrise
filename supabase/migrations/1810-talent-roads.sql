@@ -18,7 +18,7 @@
 --   are free in town; using a new build is free under Level 40 and for the first three of each weapon type, then costs a reset; a reset is free
 --   under Level 40, the first after that is free, then today's price.
 --   IN A HUNT a hero may learn new points and set auto-spend (both only add; auto-spend itself adds there), as today: the engine plays them from
---   the seed horizon (1366's hold). A reset, a switch and another build are made in town (hunt_open).
+--   the seed horizon (1366's hold). A reset, a switch and another build are made in town (hunt_open): this ends 1491's reset in a hunt.
 --   A DEATH that takes a Level takes no learned Talent back; no new point comes until the Level returns.
 --
 -- ── CONTRACT ─────────────────────────────────────────────────────────────────
@@ -368,7 +368,7 @@ end $fn$;
 create or replace function public.hr_talent_put(p_user uuid, p_slot integer, p_s jsonb)
 returns void language plpgsql set search_path = public, pg_catalog as $fn$
 begin
-  -- TALENT-ROADS (1810): THE ONE WRITER of what a hero has learned, from hr_talent_now's shape
+  -- TALENT-ROADS (1810): THE ONE WRITER of what a hero has learned, from hr_talent_now's shape (the saved build it wears is also set by a save)
   insert into public.hero_talents as t (user_id, slot, weapons, hearth, favored, made, active, updated_at)
     values (p_user, p_slot, p_s->'weapons', p_s->'hearth', p_s->>'favored', p_s->'made', (p_s->>'active')::int, now())
     on conflict (user_id, slot) do update set weapons = excluded.weapons, hearth = excluded.hearth, favored = excluded.favored, made = excluded.made,
@@ -706,7 +706,7 @@ begin
       perform public.hr_talent_keep(v_uid, p_slot, s, b.weapon, null, null, true) from public.hero_talent_builds b
         where b.user_id = v_uid and b.slot = p_slot and b.id = (s->>'active')::int and b.weapon <> p_weapon;
       v_id := public.hr_talent_keep(v_uid, p_slot, s, p_weapon, v_name, null, true);
-      perform public.hr_talent_put(v_uid, p_slot, s || jsonb_build_object('active', v_id));
+      insert into public.hero_talents as t (user_id, slot, active) values (v_uid, p_slot, v_id) on conflict (user_id, slot) do update set active = excluded.active;
     else
       v_id := coalesce((select max(b.id) from public.hero_talent_builds b where b.user_id = v_uid and b.slot = p_slot), 0) + 1;
       insert into public.hero_talent_builds (user_id, slot, id, name, weapon, build, hearth, used) values (v_uid, p_slot, v_id, v_name, p_weapon, v_b, v_h, false);

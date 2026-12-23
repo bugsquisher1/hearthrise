@@ -44,7 +44,7 @@ import { flameOf } from './flame-sections.js';
 import { recruitsOf } from './recruit-sections.js';
 import { tradeJobsOf } from './trade-sections.js';
 import { TRADES } from '../data/trades.js';
-import { talentsOf } from './talent-sections.js';
+import { leftOf, talentsOf } from './talent-sections.js';
 import { dangerOf, depthOf, onScale } from './danger-sections.js';
 import { huntReportOf } from './report-sections.js';
 
@@ -80,10 +80,11 @@ function shellFacts(sh) {
   const hid = hid0 || taught ? new Set([...(hid0 || []), ...(taught || [])]) : null;
   const roster = Array.isArray(o.roster) ? o.roster.slice(0, 8).filter((h) => isObj(h) && Number.isInteger(h.slot))
     .map((h) => ({ slot: h.slot, level: Number.isInteger(h.level) ? h.level : null, name: typeof h.name === 'string' ? h.name.slice(0, 40) : null,
-      open: h.open === true, hunting: typeof h.hunting === 'boolean' ? h.hunting : null, joins: Number.isInteger(h.joins) ? h.joins : null })) : null;
+      open: h.open === true, hunting: typeof h.hunting === 'boolean' ? h.hunting : null, joins: Number.isInteger(h.joins) ? h.joins : null, withFriend: h.withFriend === true })) : null;
   return {
     read: read ? new Set(Array.from(read).filter((id) => typeof id === 'string' && ID.test(id))) : null,
     hid: hid ? new Set(Array.from(hid).filter((id) => typeof id === 'string' && ID.test(id))) : null,
+    grouped: o.grouped,   // the new bar's own words, while it is the one on screen (src/shell/widgets/iron-coach.js)
     roster, slotsOwned: nat(o.slotsOwned), playLimit: nat(o.playLimit), sellable: nat(o.sellable),
     upgrades: Array.isArray(o.upgrades) ? o.upgrades.filter((id) => typeof id === 'string' && ID.test(id)).slice(0, 14) : null,
     back: typeof o.back === 'string' ? o.back : null,
@@ -132,11 +133,10 @@ function recruitFact(cs) {
   return o ? { ready: o.ready, count: o.slots.length, level: o.level } : null;
 }
 
-/* The Roads as the coach reads them: { points, left }, or null while the server sends no `talents` section (the switch off). */
+/* The Roads as the coach reads them: { left }, or null while the server sends no `talents` section (the switch off). */
 function talentFacts(cs) {
-  const tl = talentsOf(cs, null);
-  /* `auto`: the standing rule is on (the server's setting), so the point was spent for the hero (the card says so) */
-  return tl ? { points: tl.points, left: tl.left, auto: tl.auto !== null } : null;
+  const tl = talentsOf(cs);
+  return tl ? { left: leftOf(tl) } : null;
 }
 
 /* The open hunt's depth ({ depth, of }) when the `danger` section says it plays the scale, else null. */

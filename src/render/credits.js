@@ -10,17 +10,15 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { say, joinWords } from '../data/lang.js';
-import { GLYPH_SOURCES, MONSTER_GLYPH_SOURCES, ICON_AUTHORS, ICON_LICENSE, ICON_SITE, FONTS, FONT_LICENSE, LIBRARIES, NOTICES_FILE } from '../data/credits.js';
+import { GLYPH_SOURCES, ICON_AUTHORS, ICON_LICENSE, ICON_SITE, FONTS, FONT_LICENSE, LIBRARIES, NOTICES_FILE } from '../data/credits.js';
 
 /** Every author the atlas draws from, with how many distinct icons of theirs it uses. */
-export function iconCredits(sources = [GLYPH_SOURCES, MONSTER_GLYPH_SOURCES]) {
+export function iconCredits(sources = GLYPH_SOURCES) {
   const icons = new Map();   // author -> Set of icon names
-  for (const table of sources) {
-    for (const src of Object.values(table)) {
-      const [author, name] = String(src).split('/');
-      if (!icons.has(author)) icons.set(author, new Set());
-      icons.get(author).add(name);
-    }
+  for (const src of Object.values(sources)) {
+    const [author, name] = String(src).split('/');
+    if (!icons.has(author)) icons.set(author, new Set());
+    icons.get(author).add(name);
   }
   return [...icons].map(([id, names]) => ({ id, name: ICON_AUTHORS[id] || id, count: names.size, url: ICON_SITE + '/' })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }

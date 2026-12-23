@@ -1,7 +1,7 @@
 // ============================================================
 // src/core/hunt/reactions.js — WHAT A REACTION DOES: the queue react-queue.js fills, drained after every hook of a sub-step (world-step.js)
-// (lane/talent-effects; docs/design/redesign/15 "New engine pieces" and "Stacking keys", 16, 17). The Roads, Signatures and Traits share
-// these pieces: a reaction is a data row ({ id, on, do, ... }, src/data/talents.js REACT_ON / REACT_DO), never code of its own.
+// (lane/talent-effects; docs/design/redesign/15 "New engine pieces" and "Stacking keys"). Signatures and Traits share these pieces: a
+// reaction is a data row ({ id, on, do, ... }, checked by tests/hunt-core/fixtures/react-check.mjs), never code of its own.
 //
 // A ROW'S FILTERS: `of` (the moment's move: Draining Sickness reads only Green Sickness's hits), `row` (an ally hit only in that row:
 // Guarding Challenge's back row), `melee` (a hit taken only from beside), and a clock (`clockMs`, per target with per 'target': Lifeline's
@@ -40,7 +40,6 @@
 // the party ('party'). A status lands on the moment's monsters when it names them (`list`: a pull's pack, a Challenge's taunted).
 // ONCE EVERY `every` MOMENTS (lane/signatures-batch-3): the moments that pass a row's filters counted on the hero's cooldowns, the row
 // doing its work on each `every`-th (a chance played with no dice).
-// Numbers that can land (heal, shield, mana, echo, carry) are x ramp(L) already (src/core/talents.js grantsOf).
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
@@ -301,8 +300,7 @@ const STEP = HUNT_TUNING.stepMs;
 /**
  * A ONE-MONSTER TAUNT (a reaction's `taunt`, lane/signatures-batch-4: Teamster's Mitts, "Power Strike on a monster attacking an ally: it
  * turns on you for 4 s"): monster `m`, engaged on another living hero of `u`'s side and held by no Challenge (the Challenge's own rule:
- * targeting.js challengeable takes none that is held), turns on `u`, leaves its queue and is held `ms`, on the step grid. Hold Fast keeps it
- * where it is (targeting.js retarget). Answers whether it turned. Here, not in targeting.js, so it loads on need (the town reads that).
+ * targeting.js challengeable takes none that is held), turns on `u`, leaves its queue and is held `ms`, on the step grid. Answers whether it turned. Here, not in targeting.js, so it loads on need (the town reads that).
  */
 export function tauntOne(inst, sc, u, m, ms) {
   if (!m || m.alive !== true || !isMonster(m) || !u || u.alive !== true || !isHero(u) || m.holdMs > 0) return false;

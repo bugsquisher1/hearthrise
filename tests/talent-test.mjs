@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/talent-test.mjs — TESTING A TALENT BUILD BEFORE SPENDING POINTS (supabase/functions/hr-accrue/talent-test.js, src/core/practice-run.js,
-// src/core/hunt/practice.js, 1565-talent-test.sql), on the replayed chain with the shipped edge.
+// src/core/hunt/practice.js, 1565-talent-test.sql, 1810-talent-roads.sql), on the replayed chain with the shipped edge.
 //
 //   node tests/talent-test.mjs            the guard
 //   node tests/talent-test.mjs --mutate [k/n]   every planted defect must turn it red (k/n: that share of them)
 //   node tests/talent-test.mjs --cost     what one press costs, cold and warm, and twenty presses at once (no verdict on the clock)
 //
-// mutant-anchors: supabase/functions/hr-accrue/talent-test.js src/core/practice-run.js src/core/hunt/practice.js src/core/hunt/pull-cycle.js src/core/hunt/damage.js src/core/hunt-rewards.js supabase/migrations/1565-talent-test.sql
+// mutant-anchors: supabase/functions/hr-accrue/talent-test.js src/core/practice-run.js src/core/hunt/practice.js src/core/hunt/pull-cycle.js src/core/hunt/damage.js src/core/hunt-rewards.js supabase/migrations/1810-talent-roads.sql
 //
 //   TT-ANSWER   a four's press answers damage, healing, damage taken and mana a minute for both builds, each with a spread; the hero's own build as
 //               the draft reads no difference at all; a build that gives up its damage talents reads a clear loss on the Mage
@@ -16,9 +16,9 @@
 //   TT-NOTHING  a press moves no row of the database but the rate counter (every table of public counted and hashed), in town and on a hunt
 //   TT-PRACTICE no monster falls and no hero dies or falls back in a practice fight, on every stance, and a ground with no practice rules
 //               plays the hunt it always played: the rules answer nothing there
-//   TT-REAL     a build's loss in the test is the loss a hunt shows: a Level 28 Mage with no talents against its suggested build, within 10 points of
-//               the same two builds hunting Bellstone Cut
-//   TT-REFUSE   off: feature_off; a draft past the points, off the map, with an order, unreadable: refused by name; another account's hero is never
+//   TT-REAL     a build's loss in the test is the loss a hunt shows: Axes with no Talents against a crowd's (the Thresher Road), no less than the
+//               same two builds hunting Bellstone Cut and within 10 points of it
+//   TT-REFUSE   off: feature_off; a draft past the points, off the rows, for another weapon type, unreadable: refused by name; another account's hero is never
 //               read; the seventh press in a minute is rate_limited; a machine too slow says so and never guesses
 //   TT-WIRE     the body carries a draft and nothing else; shapes past the bounds are refused
 //
@@ -42,17 +42,17 @@ const GEAR = [
   { weapon: 'willow_staff', helmet: 'scholar_helmet', body: 'scholar_body' },
   { weapon: 'willow_wand', shield: 'willow_spellbook', helmet: 'scholar_helmet', body: 'scholar_body' },
   { weapon: 'maple_bow', helmet: 'boarhide_helmet', body: 'boarhide_body', ammo: 'bronze_arrows' }];
-const DISC = ['sword', 'restoration', 'destruction', 'bow'];
+const DISC = ['shield', 'restoration', 'destruction', 'ranged'];
 
 export async function load(root) {
   return { TT: await imp(root, 'supabase/functions/hr-accrue/talent-test.js'), P: await imp(root, 'src/core/practice-run.js'), HP: await imp(root, 'src/core/hunt/practice.js'),
     DM: await imp(root, 'src/core/hunt/damage.js'), RW: await imp(root, 'src/core/hunt-rewards.js'),
-    RQ: await imp(root, 'supabase/functions/hr-accrue/request.js'), T: await imp(root, 'src/core/talents.js'), G: await imp(root, 'src/data/hunt-grounds.js'),
+    RQ: await imp(root, 'supabase/functions/hr-accrue/request.js'), T: await imp(root, 'src/core/roads.js'), G: await imp(root, 'src/data/hunt-grounds.js'),
     HG: await imp(root, 'src/core/hunt-ground.js'), M: await imp(root, 'src/data/monsters.js'), I: await imp(root, 'src/data/items.js'), SIM: await imp(root, 'src/core/combat-sim.js'),
     SEED: await imp(root, 'supabase/functions/hr-accrue/hunt-seed.js'), ITT: await imp(root, 'supabase/functions/hr-accrue/intents.js') };
 }
 
-/* AN ACCOUNT WITH A FOUR at LEVEL, geared by role, each on its suggested build */
+/* AN ACCOUNT WITH A FOUR at LEVEL, geared by role, each on auto-spend's build */
 async function four(db, edge, L, uid) {
   await db.query('begin');
   await H.character(db, edge, uid, { level: LEVEL, gold: 50000 });
@@ -65,13 +65,17 @@ async function four(db, edge, L, uid) {
   await db.query('delete from public.player_equipment where user_id = $1', [uid]);
   for (const [s, set] of GEAR.entries()) {
     for (const [e, item] of Object.entries(set)) await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, $2, $3, $4)', [uid, s, e, item]);
-    const nodes = L.T.spendSuggested({}, DISC[s], 'party', LEVEL);
-    await db.query(`insert into public.hero_talents (user_id, slot, nodes, spent) values ($1, $2, $3::text::jsonb, $4) on conflict (user_id, slot) do update set nodes = excluded.nodes, spent = excluded.spent`,
-      [uid, s, JSON.stringify(nodes), L.T.pointsSpent(nodes)]);
+    const d = builds(L, s);
+    await db.query(`insert into public.hero_talents (user_id, slot, weapons, hearth) values ($1, $2, $3::text::jsonb, $4::text::jsonb) on conflict (user_id, slot) do update set weapons = excluded.weapons, hearth = excluded.hearth`,
+      [uid, s, JSON.stringify({ [d.weapon]: d.build }), JSON.stringify(d.hearth)]);
   }
   await db.query('commit');
 }
-const builds = (L, s) => L.T.spendSuggested({}, DISC[s], 'party', LEVEL);
+/* auto-spend's build of a weapon type at a Level, as the browser sends a draft (request.js readDraft); and the draft with nothing learned */
+const roadAt = (L, weapon, level) => { const b = L.T.standingBuild(L.T.buildOn({ auto: true }, weapon), level); return { weapon, build: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus }, hearth: b.hearth, favored: null }; };
+const builds = (L, s) => roadAt(L, DISC[s], LEVEL);
+const bare = (weapon) => ({ weapon, build: { steps: {}, picks: {}, both: [], bonus: {} }, hearth: {}, favored: null });
+const BARE = bare('destruction');
 const openTo = (db, uids) => db.query("update public.hr_feature_switches set scope = 'accounts', accounts = $1::uuid[] where switch_id = 'talent_test'", [uids]);
 const fresh = (db) => db.query('delete from public.hr_rate_counters');
 /* a clock that never runs out, so every press plays all its fights whatever the machine */
@@ -93,7 +97,7 @@ export async function boot(o) {
   const b = await bootReplay(o);
   await H.pinDice(b.db);
   await b.db.query('update public.hr_hunt_config set enabled = true where id');
-  await b.db.query('update public.hr_talent_rules set live = true where id');
+  await b.db.query('update public.hr_talent_config set live = true where id');
   const edge = await H.loadEdge(ROOT), L = await load((o && o.root) || ROOT);
   await four(b.db, edge, L, A);
   await openTo(b.db, [A]);
@@ -113,20 +117,20 @@ async function arms({ db, L }) {
   if (b.heroes !== 4 || b.fights !== L.P.PRACTICE.pairs || JSON.stringify(Object.keys(b.metrics)) !== JSON.stringify(KEYS)) bad.push('TT-ANSWER the answer is ' + JSON.stringify(b).slice(0, 500));
   if (!(b.metrics.damage.current.value > 0) || !(b.metrics.damage.current.spread > 0) || !(b.metrics.mana.current.value > 0)) bad.push('TT-ANSWER the Mage reads ' + JSON.stringify(b.metrics));
   for (const k of KEYS) if (b.metrics[k].change.value !== 0 || b.metrics[k].change.spread !== 0 || b.metrics[k].clear) bad.push(`TT-ANSWER the hero's own build reads a change in ${k}: ${JSON.stringify(b.metrics[k])}`);
-  const none = (await press(db, L, 2, {})).body;
+  const none = (await press(db, L, 2, BARE)).body;
   if (!none.ok || !none.metrics.damage.clear || !(none.metrics.damage.change.value < 0)) bad.push('TT-ANSWER a Mage with no talents reads ' + JSON.stringify(none.metrics || none));
-  const heals = (await press(db, L, 1, {})).body;
+  const heals = (await press(db, L, 1, bare('restoration'))).body;
   if (!heals.ok || !(heals.metrics.healing.current.value > 0)) bad.push('TT-ANSWER the healer reads ' + JSON.stringify(heals.metrics || heals));
   /* TT-SAME, TT-NOTHING: in town */
   const town = await shot(db);
-  const again = (await press(db, L, 2, {})).body;
+  const again = (await press(db, L, 2, BARE)).body;
   if (JSON.stringify(again) !== JSON.stringify(none)) bad.push('TT-SAME the same draft answered differently in town');
   let m = moved(town, await shot(db));
   if (m.length) bad.push('TT-NOTHING in town a press moved ' + m.join(', '));
   /* other dice: every number inside the two spreads together */
-  const [row] = await makeExec(db)(L.TT.TEST_READ_SQL, [A, 2, '{}']);
+  const [row] = await makeExec(db)(L.TT.TEST_READ_SQL, [A, 2, JSON.stringify(BARE)]);
   const where = L.HG.huntGroundOf(row.r.hunt), ground = L.P.practiceGround(where.ground, row.r.risk, L.M.MONSTERS);
-  const testOn = (from) => L.P.practiceTest({ lineup: (w) => L.TT.practiceLineup(row.r, 2, w ? {} : mage), key: A + ':2', ground, grid: where.grid, items: L.I.ITEMS, monsters: L.M.MONSTERS,
+  const testOn = (from) => L.P.practiceTest({ lineup: (w) => L.TT.practiceLineup(row.r, 2, w ? BARE : mage), key: A + ':2', ground, grid: where.grid, items: L.I.ITEMS, monsters: L.M.MONSTERS,
     seedOf: (i) => L.SEED.seederFor('99', 'other:' + (from + i)), clock: still, budgetMs: 1, mostMs: 1 });
   for (const from of [0, 100]) {
     const o = testOn(from);
@@ -165,29 +169,29 @@ async function arms({ db, L }) {
   if (Object.values(L.G.HUNT_GROUNDS).some((g) => g.practice)) bad.push('TT-PRACTICE a hunting ground carries practice rules');
   /* TT-REFUSE */
   const want = async (name, slot, draft, error, status, o) => { const r = await press(db, L, slot, draft, o); if (r.status !== status || r.body.error !== error || r.body.metrics) bad.push(`TT-REFUSE ${name}: ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`); };
-  const all = L.T.spendSuggested({}, 'destruction', 'party', 100);
-  await want('a draft past its points', 2, all, 'no_points', 409);
-  await want('a node off the map', 2, { 'nowhere.r1': true }, 'unknown_node', 409);
-  await want('an order', 2, { order: true }, 'bad_intent', 409);
+  await want('a draft past its points', 2, roadAt(L, 'destruction', 100), 'no_points', 409);
+  await want('a Road nobody knows', 2, { ...BARE, build: { steps: { nowhere: 1 } } }, 'bad_intent', 409);
+  await want('a build for a weapon the hero does not hold', 2, roadAt(L, 'sword', LEVEL), 'bad_draft', 409);
   await want('no draft', 2, null, 'bad_draft', 400);
-  await want('no hero', 5, {}, 'no_character', 409);
-  await want('another account, off for it', 2, {}, 'feature_off', 409, { user: B });
+  await want('no hero', 5, BARE, 'no_character', 409);
+  await want('another account, off for it', 2, BARE, 'feature_off', 409, { user: B });
   let c = 0;
-  await want('a machine too slow', 2, {}, 'test_busy', 503, { clock: () => (c += 900) });
-  if ((await one(db, 'select count(*)::int from jsonb_array_elements(public.hr_talent_test_read($1::uuid, 0, $2::text::jsonb)->$3) e where e->>$4 <> $1::text', [A, '{}', 'members', 'user'])) !== 0) bad.push("TT-REFUSE the read answers another account's hero");
+  await want('a machine too slow', 2, BARE, 'test_busy', 503, { clock: () => (c += 900) });
+  if ((await one(db, 'select count(*)::int from jsonb_array_elements(public.hr_talent_test_read($1::uuid, 0, $2::text::jsonb)->$3) e where e->>$4 <> $1::text', [A, JSON.stringify(bare('shield')), 'members', 'user'])) !== 0) bad.push("TT-REFUSE the read answers another account's hero");
   await fresh(db);
-  for (let i = 0; i < 6; i++) await makeExec(db)(L.TT.TEST_READ_SQL, [A, 0, '{}']);
-  await want('the seventh in a minute', 2, {}, 'rate_limited', 429, { keepRate: true });
+  for (let i = 0; i < 6; i++) await makeExec(db)(L.TT.TEST_READ_SQL, [A, 0, JSON.stringify(bare('shield'))]);
+  await want('the seventh in a minute', 2, BARE, 'rate_limited', 429, { keepRate: true });
   if ((await one(db, "select count(*)::int from public.hr_rejections where user_id = $1 and intent = 'talent_test' and code = 'rate_limited'", [A])) < 1) bad.push('TT-REFUSE a rate-limited press left no refusal row');
   await db.query("update public.hr_feature_switches set scope = 'off', accounts = '{}' where switch_id = 'talent_test'");
-  await want('off', 2, {}, 'feature_off', 409);
+  await want('off', 2, BARE, 'feature_off', 409);
   await openTo(db, [A]);
   /* TT-WIRE */
   const parse = (d) => L.RQ.parseIntent({ slot: 2, verb: 'talent_test', draft: d }).draft;
-  const okd = parse({ 'fireball.r1': true, 'staff.open': 3, 'fireball.x1': 'wide' });
-  if (!okd || JSON.stringify({ ...okd }) !== '{"fireball.r1":true,"staff.open":3,"fireball.x1":"wide"}') bad.push('TT-WIRE a draft reads ' + JSON.stringify(okd));
-  const over = Object.fromEntries(Array.from({ length: 401 }, (_, i) => ['n.r' + i, true]));
-  for (const d of [undefined, null, [], 'x', { a: false }, { a: 1.5 }, { a: -1 }, { a: { b: 1 } }, { 'A B': true }, { a: "x'; drop" }, over]) if (parse(d) !== null) bad.push('TT-WIRE took ' + JSON.stringify(d).slice(0, 60));
+  const okd = parse({ ...mage, extra: 1 }), rows = (o) => ({ ...BARE, build: { ...BARE.build, ...o } });
+  if (!okd || JSON.stringify({ ...okd }) !== JSON.stringify(mage)) bad.push('TT-WIRE a draft reads ' + JSON.stringify(okd));
+  const over = Object.fromEntries(Array.from({ length: 13 }, (_, i) => ['road_' + 'abcdefghijklm'[i], 1]));
+  for (const d of [undefined, null, [], 'x', {}, { weapon: 'destruction' }, { ...BARE, weapon: "x'; drop" }, { ...BARE, favored: 4 }, { ...BARE, hearth: { crit: 1.5 } }, rows({ steps: { a: -1 } }), rows({ steps: { a: true } }),
+    rows({ steps: over }), rows({ picks: { 'a.c1': 3 } }), rows({ both: ['A B'] }), rows({ both: Array(13).fill('a.c1') }), rows({ bonus: { a: { b: 1 } } })]) if (parse(d) !== null) bad.push('TT-WIRE took ' + JSON.stringify(d).slice(0, 90));
   if (L.ITT.requiresKey('talent_test') || L.ITT.collectsFirst('talent_test')) bad.push('TT-WIRE the verb asks for a key or a settle');
   /* ON A HUNT: the same promises while the four hunts */
   const hunting = row.r.hunt;
@@ -198,7 +202,7 @@ async function arms({ db, L }) {
   await db.query('commit');
   if (e.ok !== true) return [...bad, 'HARNESS: the Mage could not enter ' + hunting + ': ' + JSON.stringify(e).slice(0, 200)];
   const on = await shot(db);
-  const a1 = (await press(db, L, 2, {})).body, a2 = (await press(db, L, 2, {})).body;
+  const a1 = (await press(db, L, 2, BARE)).body, a2 = (await press(db, L, 2, BARE)).body;
   m = moved(on, await shot(db));
   if (m.length) bad.push('TT-NOTHING on a hunt a press moved ' + m.join(', '));
   if (!a1.ok || JSON.stringify(a1) !== JSON.stringify(a2)) bad.push('TT-SAME the same draft answered differently on a hunt');
@@ -206,36 +210,40 @@ async function arms({ db, L }) {
   return bad;
 }
 
-/* TT-REAL: the suggested build against none, hunted (play-ground.mjs, the settle's own engine) and tested, on one ground */
-/* (step 90, where fights last: on the default styles since 1621 a four clears step 45 so fast that its monsters' health caps what a Mage can deal,
-   and the hunt read -15% to the test's -25%; at 90 they read -23% and -25%) */
+/* TT-REAL: a build of a crowd's Talents against none, hunted (play-ground.mjs, the settle's own engine) and tested, on one ground. The Thresher
+   Road is Area Damage, more of it against four or more enemies: a test that stood fewer monsters than a hunt does would read less of it. */
+/* (step 90, where fights last: at step 45 a four clears so fast that the monsters' Health caps what one hero can deal) */
 async function realArm(root, L) {
   const { loadPlay } = await import('./hunt-core/fixtures/play-ground.mjs');
   const { run } = await loadPlay(root), TL = await imp(root, 'src/core/hunt/tally.js');
-  const roles = ['tank', 'healer', 'mage', 'ranger'], lv = 28, step = 90, id = 'bellstone_cut', AT = L.P.PRACTICE.startMs;
-  const build = (i) => L.T.spendSuggested({}, DISC[i], 'party', lv);
-  const roads = (none) => (role, i) => (i === 2 && none ? {} : build(i));
-  const opts = { fullSet: true, plan: { risk: 'steady', danger: step } };
+  const roles = ['tank', 'healer', 'melee_dps', 'ranger'], lv = LEVEL, step = 90, id = 'bellstone_cut', AT = L.P.PRACTICE.startMs;
+  const AXES = { weapon: 'steel_hatchets', helmet: 'steel_helm', body: 'steel_platebody' };
+  const crowd = (() => { const b = L.T.autoSpend(L.T.buildOn({ auto: true, weapons: { dual_axe: { follow: 'thresher', steps: { thresher: 12 }, picks: { 'thresher.c1': 'wide_swing', 'thresher.c2': 'in_the_thick' } } } }, 'dual_axe'), lv);
+    return { weapon: 'dual_axe', build: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus }, hearth: {}, favored: null }; })();
+  const all = (d) => ({ auto: false, weapons: { [d.weapon]: d.build }, hearth: d.hearth, favored: null });
+  const learned = (none) => (role, i) => all(i !== 2 ? roadAt(L, DISC[i], lv) : none ? bare('dual_axe') : crowd);
+  const opts = { equipment: (role, i) => (i === 2 ? AXES : GEAR[i]), plan: { risk: 'steady', danger: step } };
   const hunted = (none) => {
     let sum = 0;
-    for (let s = 0; s < 8; s++) run(L.G.HUNT_GROUNDS[id].hunt, lv, roles, { ...opts, spanMs: 180000, windowMs: 180000, secret: String(7919 * (s + 1)), roads: roads(none), onWindow: (out) => {
+    for (let s = 0; s < 8; s++) run(L.G.HUNT_GROUNDS[id].hunt, lv, roles, { ...opts, spanMs: 180000, windowMs: 180000, secret: String(7919 * (s + 1)), learned: learned(none), onWindow: (out) => {
       const kinds = Object.fromEntries(Object.entries(out.units).map(([k, v]) => [k, v[0]])), heroes = Object.keys(kinds).filter((k) => roles.includes(kinds[k])).map(Number);
-      const t = TL.tallyEvents(out.events, { heroes, kinds }).heroes; sum += t[heroes.find((h) => kinds[h] === 'mage')].dealt.total; } });
+      const t = TL.tallyEvents(out.events, { heroes, kinds }).heroes; sum += t[heroes.find((h) => kinds[h] === 'melee_dps')].dealt.total; } });
     return sum;
   };
-  const grab = (none) => { let ms; run(L.G.HUNT_GROUNDS[id].hunt, lv, roles, { ...opts, spanMs: 100, windowMs: 100, roads: roads(none), onWindow: (o, m) => { ms = m; } }); return ms; };
+  const grab = (none) => { let ms; run(L.G.HUNT_GROUNDS[id].hunt, lv, roles, { ...opts, spanMs: 100, windowMs: 100, learned: learned(none), onWindow: (o, m) => { ms = m; } }); return ms; };
   const both = [grab(false), grab(true)], where = L.HG.huntGroundOf(id);
   const lineup = (w) => both[w].map((m) => ({ ...m, unitId: null, hp: 1e9, gold: 1e12, huntSession: { ...m.huntSession, bag: { bronze_arrows: { loaded: 1e6 } }, huntFromMs: AT, nextSwingAtMs: AT, swingIndex: 0, staminaMs: null, carry: {} } }));
   const r = L.P.practiceTest({ lineup, key: both[0][2].key, ground: L.P.practiceGround(where.ground, 'steady', L.M.MONSTERS), grid: where.grid, items: L.I.ITEMS, monsters: L.M.MONSTERS,
     seedOf: (i) => L.SEED.seederFor('1565', 'practice:' + i), clock: still, budgetMs: 1, mostMs: 1 });
   const hunt = 100 * (hunted(true) / hunted(false) - 1), test = 100 * r.metrics.damage.change.value / r.metrics.damage.current.value;
-  return hunt < -10 && Math.abs(hunt - test) <= 10 ? [] : [`TT-REAL a Mage with no talents loses ${hunt.toFixed(1)}% hunting and ${test.toFixed(1)}% in the test`];
+  /* a practice pack never thins, so the test reads a crowd's Talents at least as well as a hunt, whose every pull ends with one monster */
+  return hunt < -10 && test - hunt <= 1 && hunt - test <= 10 ? [] : [`TT-REAL Axes with no Talents lose ${hunt.toFixed(1)}% hunting and ${test.toFixed(1)}% in the test`];
 }
 
 /* ── the mutants: a core or edge file with one line planted, in a scratch tree; the SQL one in the replayed database ── */
 const MUTANTS = [
   { name: 'both builds fight on different dice', file: 'src/core/practice-run.js', find: 'members: o.lineup(which), seed }));', put: 'members: o.lineup(which), seed: o.seedOf(got.length * 2 + which) }));', want: 'TT-ANSWER' },
-  { name: 'the draft is not played', file: 'supabase/functions/hr-accrue/talent-test.js', find: '...(mine ? { nodes } : {})', put: '', want: 'TT-ANSWER' },
+  { name: 'the draft is not played', file: 'supabase/functions/hr-accrue/talent-test.js', find: '...(mine && draft ? withDraft(talents, draft) : {})', put: '', want: 'TT-ANSWER' },
   { name: 'a pack that falls', file: 'src/core/hunt/practice.js', find: '  target.hp = target.maxHp;\n', put: '', want: 'TT-PRACTICE' },
   { name: 'half a pull stands', real: true, file: 'src/core/hunt/pull-cycle.js', find: ': pullRows(inst.ground, p, w.density)))', put: ': pullRows(inst.ground, p, w.density).slice(0, inst.ground.practice ? 2 : 99)))', want: 'TT-REAL' },
   { name: 'heroes that fall', file: 'src/core/hunt/practice.js', find: '  if (!p || !isHero(target)) return dmg;', put: '  return dmg;', want: 'TT-PRACTICE' },
@@ -245,7 +253,7 @@ const MUTANTS = [
   { name: 'a spread that says less than it is', file: 'src/core/practice-run.js', find: 'spread: (T95[', put: 'spread: 0.02 * (T95[', want: 'TT-SAME' },
   { name: 'too few fights still answer', file: 'src/core/practice-run.js', find: "  if (got.length < PRACTICE.minPairs) return { ok: false, why: 'too_slow' };\n", put: '', want: 'TT-REFUSE' },
   { name: 'the read heals the hero', sql: ["  v_party := public.hr_hunt_party_of(p_user, p_slot);\n", "  v_party := public.hr_hunt_party_of(p_user, p_slot);\n  update public.player_state set hp = hp - 1 where user_id = p_user and slot = p_slot;\n"], want: 'TT-NOTHING' },
-  { name: 'no points check', sql: ['public.hr_talent_spent(p_nodes) > public.hr_talent_points(v_lv)', 'false'], want: 'TT-REFUSE' },
+  { name: 'no points check', sql: ["else public.hr_talent_problem(v_draft, public.hr_talent_hearth_of(p_draft->'hearth'), v_lv) end", 'else null end'], want: 'TT-REFUSE' },
   { name: 'no rate limit', sql: ["if not public.hr_rate_ok(p_user, 'talent_test', c_min, interval '1 minute')", 'if false'], want: 'TT-REFUSE' },
 ];
 async function mutate(part) {
@@ -283,16 +291,16 @@ async function cost() {
   const times = [], n = [];
   for (let i = 0; i < 9; i++) {
     await fresh(db);
-    const t0 = performance.now(); const [row] = await makeExec(db)(L.TT.TEST_READ_SQL, [A, i % 4, '{}']); const t1 = performance.now();
-    const r = L.TT.testFrom(row.r, i % 4, {}, () => performance.now()); const t2 = performance.now();
+    const t0 = performance.now(); const d = bare(DISC[i % 4]), [row] = await makeExec(db)(L.TT.TEST_READ_SQL, [A, i % 4, JSON.stringify(d)]); const t1 = performance.now();
+    const r = L.TT.testFrom(row.r, i % 4, d, () => performance.now()); const t2 = performance.now();
     times.push(`${i ? 'warm' : 'cold'} hero ${i % 4}: read ${(t1 - t0).toFixed(0)} ms, engine ${(t2 - t1).toFixed(0)} ms, ${r.body.fights || r.body.error} fights`); n.push(t2 - t1);
   }
   console.log(times.join('\n'));
   /* THE LOAD: twenty presses back to back on one instance, the fuse's own clock */
   await fresh(db);
-  const [row] = await makeExec(db)(L.TT.TEST_READ_SQL, [A, 2, '{}']);
+  const [row] = await makeExec(db)(L.TT.TEST_READ_SQL, [A, 2, JSON.stringify(BARE)]);
   const t0 = performance.now(); const ms = []; let ok = 0;
-  for (let i = 0; i < 20; i++) { const a = performance.now(); if (L.TT.testFrom(row.r, 2, {}, () => performance.now()).status === 200) ok++; ms.push(performance.now() - a); }
+  for (let i = 0; i < 20; i++) { const a = performance.now(); if (L.TT.testFrom(row.r, 2, BARE, () => performance.now()).status === 200) ok++; ms.push(performance.now() - a); }
   ms.sort((a, b) => a - b);
   console.log(`load: 20 presses in ${((performance.now() - t0) / 1000).toFixed(1)} s, ${ok} answered, middle ${ms[10].toFixed(0)} ms, slowest ${ms[19].toFixed(0)} ms`);
   await db.close();

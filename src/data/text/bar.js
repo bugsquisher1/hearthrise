@@ -10,7 +10,7 @@
 export const BAR_TEXT = Object.freeze({
   /* The Configure action window's tabs (a rune spell is a spell: Tyler 2026-11-08), and the loaded-ammo slot's name. */
   tab_spells: 'Spells',
-  tab_food: 'Food & drink',
+  tab_food: 'Food & Drink',
   tab_ammo: 'Ammo',
   loaded_ammo: 'Gear ammo',
   loaded_ammo_named: 'Gear ammo: {item}',
@@ -20,17 +20,17 @@ export const BAR_TEXT = Object.freeze({
   /* WHAT EACH FIGHT CONTROL DOES, one line each in the bar's tooltip (src/shell/widgets/fight-tips.js; the owner's first hour, 2026-12-18). A
      fighting style's line is its numbers (prep.stance_more). Distance is in tiles; "melee" is a hero whose weapon reaches the next tile only. */
   tip_setup: 'Setup',
-  tip_setup_line: 'Your saved bar and fight settings. Press to rename it.',
+  tip_setup_line: 'Saved bar and fight settings. Press to rename.',
   tip_prep: 'Hunt prep',
   tip_prep_line: 'Build, save and switch setups',
   tip_more: 'More fight settings',
   tip_more_line: 'Gold to keep and effects',
   tip_target_line: 'Which monster to attack first',
-  tip_chase_melee: 'Chase is on, so your hero walks up to its target.',
-  tip_chase_ranged: 'Chase is on, so your hero walks up to its Distance from the target.',
-  tip_chase_away: 'Chase is off, so your hero steps away when a monster gets close.',
-  tip_chase_hold: 'Chase is off, so your hero holds its spot in a fight.',
-  tip_distance_ranged: 'How many tiles your hero keeps from its target.',
+  tip_chase_melee: 'Chase on: the hero walks up to its target.',
+  tip_chase_ranged: 'Chase on: the hero moves within the set Distance of the target.',
+  tip_chase_away: 'Chase off: the hero steps back when a monster gets close.',
+  tip_chase_hold: 'Chase off: the hero holds position in a fight.',
+  tip_distance_ranged: 'Tiles the hero keeps from its target.',
   tip_distance_melee: 'Distance is for ranged heroes. A melee hero fights next to its target.',
   tip_distance_away: 'That\'s too far for a melee hero. Set it to 1 or turn Chase on.',
   /* The First target (src/shell/widgets/first-target.js; the Krell's Hold design's piece 4): the monster a hero goes for first on
@@ -38,8 +38,11 @@ export const BAR_TEXT = Object.freeze({
   first_target: 'First target',
   first_target_none: 'None',
   first_target_on: 'First target on {ground}',
-  first_target_note_on: 'In {ground}, you attack {monster} first.',
-  first_target_note_off: 'You have no first target in {ground}.',
+  /* the row under it: the ground the pick is kept for */
+  first_target_ground: 'Ground',
+  /* THE FOLD-OUT'S TOOLTIPS (fight-tips.js): what each setting does, said on a hover, never a standing paragraph (iron play-test P1-4) */
+  tip_first_line: 'This creature is attacked first, ahead of the Target order. Saved for each hunting ground.',
+  tip_gold_line: 'Supply purchases stop when gold falls to this amount, and the hunt ends when supplies run out. Maximum {gold} gp.',
   /* the select is off until the server sends this hero's picks (say-why SW-2) */
   first_target_unknown: 'Still connecting…',
 
@@ -74,7 +77,7 @@ export const BAR_TEXT = Object.freeze({
   target_status_enemy_parried: 'Parries the target',
 
   /* A spell's effect lines. */
-  effect_mark: 'Target takes {pct}% more damage for {secs} s',
+  effect_mark: 'Target takes {pct}% more damage for {secs}s',
   /* what a cast lands against a basic attack of the same hero, on average, at its rune (cast-facts.js basicPct). Never a least or a most: Level, gear,
      resistances and supplies move a hit past any number written here, and a basic attack with it. {element} is the monster page's word. */
   effect_blow: 'Each monster hit: {pct}% of basic attack damage',
@@ -93,24 +96,24 @@ export const BAR_TEXT = Object.freeze({
   effect_shield_blow: 'Shield: {pct}% of basic attack damage',
   /* what a status does to the monster it lands on, from its row (statuses.js durationMs, slowPm, takenPm) */
   effect_status: 'Causes {status}',
-  effect_status_for: 'Causes {status} for {secs} s',
-  effect_status_for_slow: 'Causes {status} for {secs} s: enemy deals {pct}% less damage',
-  effect_status_for_taken: 'Causes {status} for {secs} s, {pct}% more damage taken',
-  effect_status_for_parry: 'You take no damage from its next attack within {secs} s',
+  effect_status_for: 'Causes {status} for {secs}s',
+  effect_status_for_slow: 'Causes {status} for {secs}s: enemy deals {pct}% less damage',
+  effect_status_for_taken: 'Causes {status} for {secs}s: enemy takes {pct}% more damage',
+  effect_status_for_parry: 'You take no damage from the target\'s next attack within {secs}s',
   /* the answers to a wind-up (abilities.js interrupts, pushMs: Stagger) */
   effect_interrupt: 'Interrupts a wind-up',
-  effect_push: 'Delays its next attack by {secs} s',
+  effect_push: 'Delays the target\'s next attack by {secs}s',
   /* each weapon's own abilities (2026-12-23): the situations a hit reads, a monster opened up, Health back, a stance, burning ground */
   effect_few: '+{pct}% damage with {n} or fewer enemies in combat',
   effect_vs_status: '+{pct}% damage to enemies with {status}',
   effect_opens: '+{pct}% damage to this target until you hit another',
   effect_leech: 'Heals for {pct}% of damage dealt',
-  effect_heal_hp_over: 'Heals {pct}% of your max HP over {secs} s',
-  effect_guard: 'You take {pct}% less damage for {secs} s',
+  effect_heal_hp_over: 'Heals {pct}% of your max HP over {secs}s',
+  effect_guard: 'Damage taken −{pct}% for {secs}s',
   effect_cleanse: 'Removes harmful effects',
-  effect_status_for_armor: 'Causes {status} for {secs} s: enemy armor −{pct}%',
-  effect_status_for_ticks: 'Causes {status} for {secs} s: {pct}% of basic attack damage per second',
-  effect_patch: '{status} for {secs} s: {pct}% of basic attack damage per second',
+  effect_status_for_armor: 'Causes {status} for {secs}s: enemy armor −{pct}%',
+  effect_status_for_ticks: 'Causes {status} for {secs}s: {pct}% of basic attack damage per second',
+  effect_patch: '{status} for {secs}s: {pct}% of basic attack damage per second',
   /* THE ALONE RULE (abilities.js aloneHitPm: Green Sickness): its hits land harder while no other hero shares the hunt */
   effect_alone: '+{pct}% damage when you hunt alone',
   /* a spell that waits for a level in its own skill (abilities.js unlock), and its slot while the hero is under it */
@@ -124,18 +127,18 @@ export const BAR_TEXT = Object.freeze({
   /* the rune's family alone: how many a cast takes is the cost line's (a store rune is 2 casts, your own is 1) */
   cost_rune: '{rune}',
   cost_ammo: '{ammo} ammo',
-  cooldown: '{secs} s cooldown',
+  cooldown: '{secs}s cooldown',
   requires_any: 'Weapon: any',
   requires: 'Weapon: {weapons}',
 
   /* Food, drink and ammo. */
-  spread: 'Half now, the rest over {secs} s',
+  spread: 'Half now, the rest over {secs}s',
   type_drink: 'A drink that restores mana',
   type_food: 'Food that restores health',
   restores_mana: 'Restores {amount} mana',
   restores_health: 'Restores {amount} health',
-  type_loaded: 'Shoots the ammo you have loaded',
-  type_ammo: 'Ammo, used up as you shoot',
+  type_loaded: 'Shoots the loaded ammo',
+  type_ammo: 'Ammo, consumed per shot',
 
   /* WHAT ONE USE COSTS, its one line (Tyler 2026-11-08, "Yes, cost line only"; src/shell/cast-facts.js costLine): the mana, then
      the rune, food, drink or shot the next use spends, at the store's price, as many as you have, or none left. */
@@ -206,7 +209,7 @@ export const BAR_TEXT = Object.freeze({
   store_level: 'The store rune is too high for you. Pick a lower one.',
   store_level_named: '{name} requires {needs}. Pick a lower rune.',
   server_refused: 'Can\'t use now',
-  mana_short: 'Needs {mana} mana (you have {have})',
+  mana_short: 'Needs {mana} mana ({have} available)',
   none_in_hunt: 'None in this hunt. {waiting}',
   none_left: 'You\'re out of {item}. Your next food or drink slot takes over.',
   /* in town with a later slot of its kind (action-facts.js none_town): no alarm, a new hero's own juice waits there */
@@ -225,12 +228,12 @@ export const BAR_TEXT = Object.freeze({
   col_gold: 'Gold',
   /* (one line each, UI audit 2026-11-18: "g per HP, cheapest first" stood four lines tall over a phone's list; the column's
      bold numbers show the order) */
-  col_per_hp: 'g per HP',
+  col_per_hp: 'gp per HP',
   col_carry: 'Carried',
   col_mana: 'Mana',
-  col_per_mana: 'g per mana',
+  col_per_mana: 'gp per Mana',
   col_damage: 'Damage',
-  col_per_shot: 'g / {n} shots',
+  col_per_shot: 'gp / {n} Shots',
   col_cooldown: 'Cooldown',
   col_rune: 'Rune',
   /* the name column's head where its run has no name of its own (Spells; a run's name heads it: Food, Drink) */
@@ -242,7 +245,7 @@ export const BAR_TEXT = Object.freeze({
      what this hero can use now ({n}: every row of the list) */
   move_up: 'Move up',
   move_down: 'Move down',
-  show_all: 'Show all {n}',
+  show_all: 'Show All ({n})',
   slot_need_level: 'Lv {level}',
   /* the details pane of an empty slot, by tab, until a row is pointed at or picked (action-table.js pickHint) */
   pick_spells: 'Select a spell for details',
@@ -250,8 +253,8 @@ export const BAR_TEXT = Object.freeze({
   pick_ammo: 'Select ammo for details',
   run_food: 'Food',
   run_drink: 'Drink',
-  run_ammo: 'Arrows and bolts',
-  secs: '{secs} s',
+  run_ammo: 'Arrows and Bolts',
+  secs: '{secs}s',
   no_spells: 'No spells yet',
   no_food: 'No food or drink yet',
   cell_store: 'store',
@@ -261,7 +264,7 @@ export const BAR_TEXT = Object.freeze({
   verb_shoot: 'Shoot with',
   verb_drink: 'Drink',
   verb_eat: 'Eat',
-  the_loaded_ammo: 'your gear ammo',
+  the_loaded_ammo: 'the equipped ammo',
   note_loaded: 'when no other ammo on your bar can fire.',
   note_shot: 'Your own first, then the store.',
   cmp_hp_use: '{diff} HP a use',
@@ -271,13 +274,13 @@ export const BAR_TEXT = Object.freeze({
   cmp_gold_per_mana: '{ratio}× the gold per mana',
   waste_hp: 'At {pct}% health you\'re missing only {missing} HP, so {lost} of the {amount} it heals is wasted.',
   waste_mana: 'At {pct}% mana you\'re missing only {missing}, so {lost} of the {amount} it restores is wasted.',
-  effect_food: 'Half now, the rest over {secs} s. {lane} s cooldown.',
-  effect_drink: 'Half now, the rest over {secs} s. {lane} s cooldown.',
+  effect_food: 'Half now, the rest over {secs}s. {lane}s cooldown.',
+  effect_drink: 'Half now, the rest over {secs}s. {lane}s cooldown.',
   /* A CONDITION'S WORDS (src/shell/bar-draft.js conditionWords, conditionTip): whose effect, a yes/no denied, and the short label the
      slot's hover title reads ("Target health below 30%", "Target Bleed stacks 3+", "Last move: Rend"). {label} is the test's
      own label (src/data/condition-metrics.js tip), {unit} a percent's % or nothing. */
-  cond_who_target: 'my target',
-  cond_who_ally: 'the ally I would heal',
+  cond_who_target: 'your target',
+  cond_who_ally: 'the ally you would heal',
   cond_is_not: '{is} not',
   cond_tip_lt: '{label} below {value}{unit}',
   cond_tip_lte: '{label} at most {value}{unit}',
@@ -289,7 +292,12 @@ export const BAR_TEXT = Object.freeze({
   cond_tip_named: '{label}: {name}',
   cond_tip_named_not: '{label}: not {name}',
   cond_is: 'is',
-  cond_who_self: 'I',
+  cond_who_self: 'you',
   cond_i_have: 'have',
   cond_i_lack: 'lack',
+  /* a count with its noun, by metric (bar-draft.js countTail): {who} is the subject read after it, {name} the stacking status */
+  cond_n_enemies_in_aoe: { one: '{count} monster', other: '{count} monsters' },
+  cond_n_allies_below: { one: '{count} hero under {who}', other: '{count} heroes under {who}' },
+  cond_n_enemy_casting: { one: '{count} monster casting at {who}', other: '{count} monsters casting at {who}' },
+  cond_n_target_stacks: { one: '{count} {name} stack', other: '{count} {name} stacks' },
 });

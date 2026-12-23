@@ -51,10 +51,10 @@ begin
   if not public.hr_hunt_rune_spells() ? 'kindled_edge' then
     raise exception 'PRECONDITION: apply 1711-weapon-abilities-rune-spells.generated.sql first'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)');
-  if v_md5 is null or v_md5 not in ('c5bbd717019bb5ebba0c38321b61758d', '2acc81a31685fe706310012f6a45f68c') then
+  if v_md5 is null or v_md5 not in ('c5bbd717019bb5ebba0c38321b61758d', 'fb05d21d2f1e6355b42b38231a36541f') then
     raise exception 'PIN: hr_hunt_place_bar is neither 1181-prep-bar-one-rule.sql''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_slot_check(jsonb)');
-  if v_md5 is null or v_md5 not in ('50d1ca916c66898d9fc21c0d0b97be69', '841e476474ad4fe50b1c2896a715585c') then
+  if v_md5 is null or v_md5 not in ('50d1ca916c66898d9fc21c0d0b97be69', '94ad7cb1f6cfdd4c37a10e2b9b2eb33c') then
     raise exception 'PIN: hr_hunt_slot_check is neither the chain''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_md5; end if;
 end $mig$;
 
@@ -305,10 +305,10 @@ insert into public.hr_hunt_role_rules (role, ord, slot) values
 do $chk$
 declare v_fn text;
 begin
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'::regprocedure) is distinct from '2acc81a31685fe706310012f6a45f68c' then
-    raise exception 'VERIFY: hr_hunt_place_bar did not land on this file''s image (want 2acc81a31685fe706310012f6a45f68c)'; end if;
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_slot_check(jsonb)'::regprocedure) is distinct from '841e476474ad4fe50b1c2896a715585c' then
-    raise exception 'VERIFY: hr_hunt_slot_check did not land on this file''s image (want 841e476474ad4fe50b1c2896a715585c)'; end if;
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'::regprocedure) is distinct from 'fb05d21d2f1e6355b42b38231a36541f' then
+    raise exception 'VERIFY: hr_hunt_place_bar did not land on this file''s image (want fb05d21d2f1e6355b42b38231a36541f)'; end if;
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_slot_check(jsonb)'::regprocedure) is distinct from '94ad7cb1f6cfdd4c37a10e2b9b2eb33c' then
+    raise exception 'VERIFY: hr_hunt_slot_check did not land on this file''s image (want 94ad7cb1f6cfdd4c37a10e2b9b2eb33c)'; end if;
   foreach v_fn in array array['public.hr_hunt_move_of(text,text)', 'public.hr_hunt_slot_check(jsonb)', 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'] loop
     if exists (select 1 from pg_roles r where r.rolname in ('anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick')
                 and has_function_privilege(r.oid, v_fn::regprocedure, 'execute'))

@@ -17,8 +17,8 @@ export const TALLY_TEXT = Object.freeze({
   say_done_hunting: 'That\'s all {count}. Come back to town and I\'ll pay you.',
   say_done_town: 'That\'s all {count}. Let me get your pay.',
   say_done_bag: 'That\'s all {count}, but your bag\'s full. Make room and I\'ll pay you.',
-  say_paid: 'There you go, {gold} gold and {pick}. Want another?',
-  say_paid_cache: 'There you go, {gold} gold, {pick} and {cache}. Want another task?',
+  say_paid: 'There you go, {gold} gp and {pick}. Want another?',
+  say_paid_cache: 'There you go, {gold} gp, {pick} and {cache}. Want another task?',
   say_capped: 'That\'s {n} today, and {n}\'s all I pay for. Bring the {label} back tomorrow.',
   say_capped_none: 'That\'s {n} today, and {n}\'s all I pay for. Come back tomorrow.',
   /* a held task on a ground the hero has outgrown, let go at the town visit (1133-tally-outgrown.sql; QA pass 16: the crier kept waiting) */
@@ -115,7 +115,7 @@ export const TALLY_TEXT = Object.freeze({
   checking: 'Checking tasks…',
   paid_for: { one: 'Tamsin paid for {count} task', other: 'Tamsin paid for {count} tasks' },
   /* HER BOARD'S PAID LIST (windows/tally.js): what she paid this hero over the last day, a task a row: {task}, {gold}, {pick} */
-  head_paid: 'Paid (Last 24 h)',
+  head_paid: 'Paid (Last 24h)',
   paid_row: '{task}: {gold} and {pick}',
   paid_row_cache: '{task}: {gold}, {pick} and {cache}',
   taking: 'Taking it…',

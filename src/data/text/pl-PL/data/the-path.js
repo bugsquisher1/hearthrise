@@ -1,7 +1,7 @@
 // src/data/text/pl-PL/data/the-path.js — sentences the game's data holds (src/data/the-path.js), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const THE_PATH = {
   'Open Hunts and pick the Mill Cellar.': 'Otwórz Polowania i wybierz Piwnicę Młyna.',
-  'Combat is automatic. Open an Action Bar slot to change it.': 'Walka jest automatyczna. Aby zmienić działania, otwórz miejsce na Pasku akcji.',
+  'Combat is automatic. Open an Action Bar slot to change it.': 'Walka jest automatyczna. Aby zmienić działania, otwórz miejsce na pasku akcji.',
   'Depth # of #. Rewards per kill increase with Depth.': 'Głębia # z #. Każda kolejna Głębia daje większe nagrody za zabójstwo.',
   'Level #: first Talent point, spent in the Talents window.': 'Poziom #: pierwszy punkt talentu do wydania w oknie Talenty.',
   'Giant Rat task complete. Collect the gear reward from Tamsin.': 'Zlecenie na Wielkie Szczury ukończone. Odbierz nagrodę w sprzęcie u Tamsin.',

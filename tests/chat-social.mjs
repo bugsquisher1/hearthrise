@@ -1890,7 +1890,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (!insp) fails.push('CW-4 [' + tag + '] Inspect did not show the worn sword');
         if (reached) fails.push('CW-4 [' + tag + '] a press on the menu reached the World (' + reached + ')');
         if (shots) await page.screenshot({ path: join(shots, 'inspect-' + tag + '.png') });
-        /* QA pass 16: an action against another player asks once: Block reads Sure? and its question, sends nothing; a closed menu forgets it (on the
+        /* QA pass 16: an action against another player asks once: Block reads Confirm and its question, sends nothing; a closed menu forgets it (on the
            desktop: the phone's long press is SH-1's, tests/phone-touch.mjs) */
         if (!phone) {
         const blocks = () => s.calls.filter((c) => c.name === 'hr_block_set').length, b0 = blocks();
@@ -1901,11 +1901,11 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         await page.click('.hw-menu.is-on [data-hs-act="block"]', { timeout: 4000 }).catch(() => null);
         await page.waitForTimeout(300);
         const said = await blockSays();
-        if (!/^Sure\? \| Block .+\?$/.test(said) || blocks() !== b0) fails.push('CW-4 [' + tag + '] one press of Block reads ' + JSON.stringify(said) + ' and sent ' + (blocks() - b0) + ' (QA 16: an action on another player asks once)');
+        if (!/^Confirm \| Block .+\?$/.test(said) || blocks() !== b0) fails.push('CW-4 [' + tag + '] one press of Block reads ' + JSON.stringify(said) + ' and sent ' + (blocks() - b0) + ' (QA 16: an action on another player asks once)');
         await page.keyboard.press('Escape');
         await page.waitForTimeout(200);
         if ((await blockRow()) !== 'Block | ') fails.push('CW-4 [' + tag + '] a menu opened again still asks its Block');
-        /* ...and a question nobody answers is asked no more (2026-12-18: the party's Remove read Sure? for good): as every other, armed-ask.js's
+        /* ...and a question nobody answers is asked no more (2026-12-18: the party's Remove read Confirm for good): as every other, armed-ask.js's
            30 s, run here in 300 ms; the next press asks again and sends nothing */
         await page.evaluate(() => { const real = window.setTimeout; window.__realTimeout = real; window.setTimeout = (fn, ms, ...a) => real(fn, ms === 30000 ? 300 : ms, ...a); });
         await page.click('.hw-menu.is-on [data-hs-act="block"]', { timeout: 4000 }).catch(() => null);
@@ -1913,7 +1913,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (!aged) fails.push('CW-4 [' + tag + '] a Block nobody answered still reads ' + JSON.stringify(await blockSays()));
         await page.evaluate(() => { window.setTimeout = window.__realTimeout; });
         await page.click('.hw-menu.is-on [data-hs-act="block"]', { timeout: 4000 }).catch(() => null);
-        if (!/^Sure\?/.test(await blockSays()) || blocks() !== b0) fails.push('CW-4 [' + tag + '] after its question aged, a press of Block reads ' + JSON.stringify(await blockSays()) + ' and sent ' + (blocks() - b0));
+        if (!/^Confirm/.test(await blockSays()) || blocks() !== b0) fails.push('CW-4 [' + tag + '] after its question aged, a press of Block reads ' + JSON.stringify(await blockSays()) + ' and sent ' + (blocks() - b0));
         await page.keyboard.press('Escape');
         }
       }

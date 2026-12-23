@@ -117,28 +117,28 @@ export const BOSS_CALL_WORDS = Object.freeze({
     'Hits harder than on the ground\n50% HP: summons adds that target non-tanks{guard}\n25% HP: hits even harder\n{ends}',
   ]),
   /* {ends} by the room's Risk (src/core/hunt/room-fall.js): a death on Bold, a fall back on the two safe ones. A keyed hall's warning reads it too */
-  warnEnds: Object.freeze({ dies: 'Ends if anyone dies', falls: 'Ends when the party falls back' }),
+  warnEnds: Object.freeze({ dies: 'Ends if anyone dies', falls: 'Ends when the party retreats' }),
   /* THE SERIES' LABELS (the slider; Tyler 2026-11-14). EVERY NUMBER IS THE SERVER'S QUOTE (hr_boss_call_view): {n} the fights picked (1 to its
      max_fights), {fee} and {staminaMin} one fight's price, {minutes} one fight's limit, {stamina} and {gold} the picked count's bill (the quote's
      `totals`, never a sum made in the browser), {covers} the fights the room's stamina and gold pay for right now. */
   series: Object.freeze({
-    each: 'A fight costs {staminaMin} min of stamina and {fee} gp.',
-    eachFree: 'A fight costs {staminaMin} min of stamina and no gold.',
+    each: 'A fight costs {staminaMin}m of stamina and {fee} gp.',
+    eachFree: 'A fight costs {staminaMin}m of stamina and no gold.',
     pick: 'Fight Count',
     fights: 'Fights: {n}',
-    stamina: 'Stamina: {staminaMin} min a fight',
+    stamina: 'Stamina: {staminaMin}m a fight',
     cost: 'Cost: {fee} gp a fight, win or lose',
     costFree: 'Cost: no gold',
     drops: 'Drops on a win',
     none: 'No XP or coin',
-    limit: 'Time limit: {minutes} min a fight',
-    total: 'Total: {stamina} min of stamina, {gold} gp',
-    totalFree: 'Total: {stamina} min of stamina',
+    limit: 'Time limit: {minutes}m a fight',
+    total: 'Total: {stamina}m of stamina, {gold} gp',
+    totalFree: 'Total: {stamina}m of stamina',
     covers: Object.freeze({ none: 'Affordable now: none', one: 'Affordable now: 1 fight', other: 'Affordable now: {covers} fights' }),
     /* more than one of this account's heroes in the room ({heroes}, the server's count): whose stamina, whose gold */
     heroes: 'Heroes: {heroes}. Stamina cost applies to each hero.',
     ends: 'Ends on a death, or when stamina runs out',
-    endsFalls: 'Ends on a fall back, or when stamina runs out',
+    endsFalls: 'Ends when the party retreats or stamina runs out',
     confirm: 'Call Out {n} Times',
     confirmOne: 'Call Out Once',
     /* WHAT A WIN CAN DROP (audit F24, 2026-11-15: "Why would I pay to fight the Rat King for nothing?"): the head of the list on the page, and how a row's
@@ -148,8 +148,8 @@ export const BOSS_CALL_WORDS = Object.freeze({
     /* While the fights run (the hunt's own line) and once they are over (the summary): the server's count of fights and wins, and what it charged. */
     now: 'Fight {fight} of {fights}',
     done: Object.freeze({ won: 'Fight won', lost: 'Fight lost', other: 'Won {won} of {fought} fights' }),
-    paid: 'Paid {stamina} min of stamina and {gold} gp',
-    paidFree: 'Paid {stamina} min of stamina',
+    paid: 'Paid {stamina}m of stamina and {gold} gp',
+    paidFree: 'Paid {stamina}m of stamina',
     /* Why a series ended short of its count when the hero could not pay another fight (the session's own end reason, the server's:
        src/hunt-view/summary-model.js endWords reads it for a called room). Labels, the end reasons' shape (text/summary.js end_stamina). */
     ended: Object.freeze({
@@ -187,7 +187,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
     call_wins: 'Requires {need} {name} wins',
     party_wins: '{who}: {name} wins {have}/{need}',
     call_leader: 'Party leader only',
-    call_stamina: 'Requires {staminaMin} min of stamina a fight',
+    call_stamina: 'Requires {staminaMin}m of stamina a fight',
     insufficient_gold: 'Requires {fee} gp a fight',
     party_stamina: '{who}: not enough stamina for a fight',
     party_gold: '{who}: not enough gold for a fight',
@@ -222,7 +222,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
     party_wins: '{who}: {have} of {need} {name} wins. Nobody was charged.',
     call_leader: 'Party leader only',
     bad_fights: 'Pick 1 to {max} fights. You weren\'t charged.',
-    call_stamina: 'You need {staminaMin} min of stamina for each fight. You weren\'t charged.',
+    call_stamina: 'You need {staminaMin}m of stamina for each fight. You weren\'t charged.',
     party_stamina: '{who} doesn\'t have enough stamina. Nobody was charged.',
     party_gold: '{who} can\'t afford it. Nobody was charged.',
     quote_changed: 'The price changed. You weren\'t charged.',

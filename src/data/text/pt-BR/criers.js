@@ -1,6 +1,6 @@
 // src/data/text/pt-BR/criers.js — src/data/text/criers.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const CRIERS = {
-  say_gate: 'As caçadas partem do portão. Uma caçada segue por conta própria, observada ou não.',
+  say_gate: 'As caçadas partem do portão. Uma caçada segue por conta própria, mesmo sem ninguém olhando.',
   go_gate: 'Abrir Caçadas',
   say_blessing: 'Morrer custa XP. Cada Bênção reduz essa perda em {cut}%. A Loja vende Bênçãos em Serviços.',
   go_blessing: 'Abrir Serviços',

@@ -397,7 +397,7 @@ export function fitWords(r, level) {
      (far above keeps its own tone, the warning colour's), Outgrown for every ground under the hero. A ground whose hunt ends at a Level this hero
      has reached (its endsAt: the server refuses it, 2027-05-28-cellar-outgrown.sql) is `closed` too: Enter says so beside it (outgrownWords) */
   if (Number.isInteger(r.endsAt) && level >= r.endsAt) return { words: t('hunts.fit_outgrown'), tone: 'below', closed: true };
-  if (rangeWords(r, level)) return { words: t('hunts.fit_above'), tone: r.band[0] - level < FAR_UNDER_LEVELS ? 'above' : 'far' };
+  if (rangeWords(r, level)) return { words: t('hunts.fit_under'), tone: r.band[0] - level < FAR_UNDER_LEVELS ? 'above' : 'far' };
   return level > r.band[1] ? { words: t('hunts.fit_outgrown'), tone: 'below' } : { words: t('hunts.fit_in'), tone: 'in' };
 }
 

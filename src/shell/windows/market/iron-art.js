@@ -169,8 +169,9 @@ export function drawChart(cv, days, typical, words, hot) {
   const z = days[29];
   if (z) { const a = x1 - 1, y = Y(z.avg); r(a - 1, y - 2, 3, 5, p['map-ink']); r(a - 2, y - 1, 5, 3, p['map-ink']); r(a - 1, y - 1, 3, 3, p['map-wax']); r(a - 1, y - 1, 1, 1, p['seal-hi']); }
   const R = w * 2 - 11, yy = typical ? Y(typical) * 2 + 1 : -99, say = (s, x, y, c, al, bl, wt) => { g.font = wt + ' ' + css.fontSize + ' ' + css.fontFamily; g.fillStyle = c; g.textAlign = al; g.textBaseline = bl; g.fillText(s, x, y); };
+  /* one price all month is one line, and says its number once */
   if (yy - pT * 2 > 14 || !typical) say(whole(hi), R, pT * 2 + 1, p['ink-gold'], 'right', 'middle', 700);
-  if (pB * 2 - yy > 14 || !typical) say(whole(lo), R, pB * 2 + 1, p['ink-gold'], 'right', 'middle', 700);
+  if (lo !== hi && (pB * 2 - yy > 14 || !typical)) say(whole(lo), R, pB * 2 + 1, p['ink-gold'], 'right', 'middle', 700);
   if (typical) say(whole(typical), R, yy, p['map-wax'], 'right', 'middle', 700);
   if (!low) say(words.sold, R, yB * 2, p['map-mark'], 'right', 'alphabetic', 500);
   say(words.past, x0 * 2, h * 2 - 9, p['map-mark'], 'left', 'alphabetic', 500);

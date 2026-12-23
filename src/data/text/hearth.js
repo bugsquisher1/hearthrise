@@ -29,13 +29,13 @@ export const HEARTH_TEXT = Object.freeze({
   burned_kept: 'Burned {n}. Kept {kept} because the fire is full.',
 
   /* the auto-burn rule (the plan's stoke rule): how full a hunt's spare Remains keep the fire */
-  stoke_label: 'Auto-burn',
+  stoke_label: 'Auto-Burn',
   keep_full: 'Keep full',
   keep_two_thirds: 'Keep 2/3',
   keep_off: 'Off',
   stoke_note: 'Burns spare Remains while you hunt. Bones are saved for runes, so if you want to burn them, do it here.',
   stoke_setting: 'Setting…',
-  stoke_set: 'Auto-burn: {rule}',
+  stoke_set: 'Auto-Burn: {rule}',
   /* the stoke rule's "Sell the rest" (1250-flame-sell-rest.sql): the Remains the fire does not take are sold while you hunt */
   sell_rest: 'Sell the rest',
   sell_rest_on: 'Sell the rest: On',

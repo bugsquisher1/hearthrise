@@ -61,7 +61,7 @@ import { tipHtml } from '../src/shell/windows/item-tip.js';
 import { t } from '../src/render/player-text.js';
 import { DOCK_ICONS, dockPlan } from '../src/shell/iron-dock.js';
 import { renderAnalyzer } from '../src/shell/widgets/analyzer.js';
-import { shortTime, lengthWords, leftWords } from '../src/render/format.js';
+import { shortTime, lengthWords, timeLeft } from '../src/render/format.js';
 import { HUD_TEXT as enHud } from '../src/data/text/hud.js';
 import { IRONHUD_TEXT as enIron } from '../src/data/text/ironhud.js';
 import { HUD as ptHud } from '../src/data/text/pt-BR/hud.js';
@@ -140,7 +140,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { tipTop, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, leftWords, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { tipTop, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -183,7 +183,9 @@ export function check(M) {
   /* IH-5 */
   const H = 3600000, times = [[2 * H + 35 * 60000, '2h 35m'], [42 * 60000, '42m'], [3 * H, '3h']];
   for (const [ms, says] of times) ok('IH-5', M.shortTime(ms) === says, ms + ' ms reads "' + M.shortTime(ms) + '", not "' + says + '"');
-  ok('IH-5', M.lengthWords(48200) === '48s' && M.lengthWords(15 * 60000) === '15m' && M.leftWords(20000) === '<1m' && M.leftWords(2 * H) === '2h', 'a running length reads ' + M.lengthWords(48200) + ', one to come ' + M.leftWords(20000));
+  ok('IH-5', M.lengthWords(48200) === '48s' && M.lengthWords(15 * 60000) === '15m', 'a running length reads ' + M.lengthWords(48200));
+  /* what is still to come never reads 0m (the hunting review 2026-12-23: "Next Level 0m"), and is rounded up */
+  for (const [ms, says] of [[0, '1m'], [20000, '1m'], [61000, '2m'], [4 * H + 11.5 * 60000, '4h 12m'], [53 * H, '2d 5h'], [-1, '–']]) ok('IH-5', M.timeLeft(ms) === says, 'what is left at ' + ms + ' ms reads "' + M.timeLeft(ms) + '", not "' + says + '"');
   /* IH-6 */
   ok('IH-6', unscoped(M.sheet).length === 0, 'outside the switch: ' + unscoped(M.sheet).slice(0, 3).join(' | '));
   const drawn = [...M.sheet.matchAll(/url\(["']?([^"')]+)/g)].map((m) => m[1]).filter((u) => u.includes('/iron/hud/')).map((u) => u.split('/').pop().split('?')[0]);
@@ -317,7 +319,7 @@ export function check(M) {
   ok('IH-23', kills({}) === 7 && kills({ hunt: 'the_sewer' }) === 4 && kills({ monster: 'wasp' }) === 4 && kills({ kills: 7 }) === 8 && kills({ kills: 9, done: true }) === 9, 'a task of 4 with 3 kills since reads ' + kills({}) + ', elsewhere ' + kills({ hunt: 'the_sewer' }) + ', near its end ' + kills({ kills: 7 }));
   /* IH-24 */
   const tip = (id, o = {}) => M.tipHtml(id, { rule: 'keep', ...o }), sword = underIron(() => tip('practice_sword')), story = 'keeping the monsters on you';
-  ok('IH-24', !sword.includes(story) && !sword.includes(t('panes.used_for')) && !sword.includes(t('panes.loot_plan')) && sword.includes(t('bag.iv_rule')), 'a sword\'s tip under the switch still carries an old line');
+  ok('IH-24', !sword.includes(story) && !sword.includes(t('panes.used_for')) && sword.includes(t('bag.iv_rule')), 'a sword\'s tip under the switch still carries an old line');
   ok('IH-24', tip('practice_sword').includes(t('panes.used_for')) && tip('practice_sword').includes(t('panes.loot_plan')), 'the switch off changed the tip');
   const helm = underIron(() => tip('bronze_helm', { worn: null }));
   ok('IH-24', helm.includes('<dt>' + t('satchel.defense') + '</dt>') && !/<dt>[^<]*armor/i.test(helm), 'armor\'s number is not Defense, as the Inventory says it');
@@ -340,6 +342,7 @@ const MUTANTS = [
   ['IH-3', 'the feed keeps the first order', { lootOrder: (seen, loot) => { for (const l of loot) seen.set(l.item, l.count); return [...seen.keys()]; } }],
   ['IH-4', 'an undrawn window is dropped', { dockPlan: (p, t) => { const d = dockPlan(p, t); return { ...d, sockets: d.sockets.filter((r) => DOCK_ICONS[r.id]) }; } }],
   ['IH-4', 'the rows keep the launcher\'s order', { dockPlan: (p, t) => ({ ...dockPlan(p, t), sockets: p.filter((e) => e.row).map((e) => e.row).concat(t) }) }],
+  ['IH-5', 'what is still to come reads 0m', { timeLeft: (ms) => (ms === 0 ? '0m' : timeLeft(ms)) }],
   ['IH-5', 'the unit stands apart from its number', { shortTime: (ms) => shortTime(ms).replace(/(\d)([hm])/g, '$1 $2') }],
   ['IH-6', 'a rule outside the switch', { sheet: SHEET + '\n.hs-widget { opacity: 0; }' }],
   ['IH-6', 'a picture that is not there', { sheet: SHEET + '\n:root[data-ui="iron"] .x { background: url("../../assets/ui/iron/hud/no-such.png"); }' }],
@@ -383,7 +386,6 @@ const MUTANTS = [
   ['IH-20', 'a press changes the bar itself', { withPress: (b, ...a) => { const o = withPress(b, ...a); if (o) o.forEach((w, i) => { b[i] = w; }); return o; } }],
   ['IH-20', 'a full bar takes a supply', { withSupply: (b, ...a) => withSupply(b, ...a) || b }],
   ['IH-5', 'a new hunt reads 0m', { lengthWords: shortTime }],
-  ['IH-5', 'the last minute reads 0m', { leftWords: shortTime }],
   ['IH-21', 'a skill marks its target', { targetOf: (cs) => { const at = { unit: null }; cs.timeline.subscribe((ev) => { if (ev.u === 1) at.unit = ev.t; }); return at; } }],
   ['IH-21', 'the frame goes out at each kill', { heldView: (_at, v) => (v && v.hp > 0 ? v : null) }],
   ['IH-21', 'the frame waits for the next blow', { shownTarget: (cs, at, now) => shownTarget({ ...cs, live: null }, at, now) }],

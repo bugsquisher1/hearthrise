@@ -89,7 +89,7 @@ function ironTopbar(hud) {
     + '<span class="ht-leaving" role="timer" hidden></span>'
     + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
-    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span></button></div>'
+    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i></button></div>'
     + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
     + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + hud.targetHtml();
 }

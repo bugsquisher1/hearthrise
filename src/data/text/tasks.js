@@ -47,4 +47,5 @@ export const TASKS_TEXT = Object.freeze({
   bless_one: 'Free for {name}',
   bless_crew: Object.freeze({ one: 'Free for 1 Hero', other: 'Free for {count} Heroes' }),
   blessed: Object.freeze({ one: '1 Hero Blessed', other: '{count} Heroes Blessed' }),
+  tower: 'No XP Loss on Defeat',
 });

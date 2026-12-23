@@ -113,11 +113,11 @@ export function canceledWords(c) {
 }
 
 /** The line after a listing that sold to Wanted orders on arrival (`sold_now`): "Sold 2 to players for 18,000." and what still waits. */
-export function soldNowWords(s, listed, each) {
+export function soldNowWords(s, listed, each, item) {
   if (!isObj(s) || !pos(s.qty)) return '';
-  const sold = t('market.want_sold_now', { n: whole(s.qty), gold: whole(count(s.gross)) });
+  const gross = count(s.gross), sold = mw('market.want_sold_now', { n: whole(s.qty), item: itemNameFor(item, s.qty), gold: whole(gross), price: goldWords(gross), net: goldWords(pos(s.net) ? s.net : gross) });
   const rest = pos(listed) && listed > s.qty ? listed - s.qty : 0;
-  return rest ? sold + ' ' + t('market.want_sold_rest', { count: rest, n: whole(rest), each: whole(each) }) : sold;
+  return rest ? sold + ' ' + mw('market.want_sold_rest', { count: rest, n: whole(rest), each: whole(each), price: goldWords(each) }) : sold;
 }
 
 /** The Sell sheet's headline for a stack with bids: "A player wants this for 9,000 each. The shop pays 310." */

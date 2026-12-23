@@ -164,7 +164,7 @@ const LOOK_ROWS = [row({
   id: 'ui.useLines',
   category: 'interface',
   label: USE_LINES.label,
-  help: 'Marks on the Health and Mana rings. Gold: food or drink is used. White: the party falls back.',
+  help: 'Marks on the Health and Mana rings. Gold: food or drink is used. White: the party retreats.',
   type: 'toggle',
   default: USE_LINES.defaultOn,
   bind: Object.freeze({ store: 'switch', field: USE_LINES.field, sw: USE_LINES }),

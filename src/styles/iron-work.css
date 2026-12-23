@@ -1,26 +1,44 @@
 /* ════════════════════════════════════════════════════════════════════════
-   src/styles/iron-work.css — THE WORK SCREEN (src/shell/windows/work-iron/*; the owner's approved Work prototype, 2026-12-22). Loaded with that
-   body and only under ?ui=iron, so every rule is scoped :root[data-ui="iron"]. Art: assets/ui/iron/work/ (the trades' 16 px signs, the 64×40
-   gathering places and workstation tiers), drawn at 1 art px and shown at 2 (--m-ap). The presses are the kit's, painted in shell.css; what is
-   here is the rack, the trade's page, the jobs, the board and the workstations panel.
+   src/styles/iron-work.css — THE WORK SCREEN (src/shell/windows/work-iron/*; the owner's approved Work prototype, 2026-12-22,
+   https://claude.ai/artifact/GQRfuRN2kzfLRBh9UuQPVn). Loaded with that body and only under ?ui=iron, so every rule is scoped :root[data-ui="iron"].
+   Art: assets/ui/iron/work/ (the trades' 16 px signs, the 64×40 places and workstation tiers, the 120×28 work surfaces, the 24×14 arrow), drawn
+   at 1 art px and shown at 2 (--m-ap). The presses are the kit's, painted in shell.css; here are the crew, the rack, the left column, the board,
+   the foot and the workstations panel.
    ════════════════════════════════════════════════════════════════════════ */
 
 :root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-:root[data-ui="iron"] .wk { position: relative; flex: 0 1 auto; display: grid; grid-template-rows: calc(42 * var(--m-ap)) minmax(0, 1fr) auto; box-sizing: border-box; height: 760px; min-height: 0;
+:root[data-ui="iron"] .wk { position: relative; flex: 0 1 auto; display: grid; grid-template-rows: auto calc(40 * var(--m-ap)) minmax(0, 1fr) auto auto auto; box-sizing: border-box; height: 760px; min-height: 0;
   color: var(--k-ink); font: 500 var(--t-body)/1.35 var(--f-ui); image-rendering: pixelated; }
 :root[data-ui="iron"] .wk.wk.wk [hidden][hidden] { display: none; }
 :root[data-ui="iron"] .wk :is(p, h3, h4) { margin: 0; }
 :root[data-ui="iron"] .wk .hh-icon, :root[data-ui="iron"] .wk .hh-std::before { image-rendering: pixelated; }
 
+/* ── THE CREW: four heroes, each with its job, its time left and its bar; the picked one lit ── */
+:root[data-ui="iron"] .wk-crew { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-cw { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(4 * var(--m-ap)); align-items: center; min-width: 0; margin: 0; padding: 0 calc(2 * var(--m-ap)) 0 0;
+  background-color: transparent; font: inherit; text-align: left; cursor: pointer; }
+:root[data-ui="iron"] .wk-cw-face { display: grid; place-items: center; }
+:root[data-ui="iron"] .wk-cw-face canvas { display: block; width: 32px; height: 32px; }
+:root[data-ui="iron"] .wk-cw-w { display: flex; flex-direction: column; min-width: 0; }
+:root[data-ui="iron"] .wk-cw-ln { display: flex; justify-content: space-between; align-items: baseline; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-cw-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-body)/1.2 var(--f-label); letter-spacing: .07em; color: var(--k-ink); }
+:root[data-ui="iron"] .wk-cw.is-sel .wk-cw-name { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .wk-cw-left { white-space: nowrap; font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-cw-job { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .wk-cw-job.is-free { color: var(--k-gain); }
+:root[data-ui="iron"] .wk-cw .ik-bar { margin-top: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-cw.is-shut { opacity: .7; }
+:root[data-ui="iron"] .wk-cw:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+
 /* ── THE RACK: an iron rail, nine signs hanging from their hooks, the picked one over a coal glow ── */
-:root[data-ui="iron"] .wk-rack { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); align-items: start; padding-top: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-rack { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); align-items: start; margin-top: calc(4 * var(--m-ap)); padding-top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-rack::before { content: ''; position: absolute; left: 0; right: 0; top: calc(2 * var(--m-ap)); height: calc(3 * var(--m-ap));
   background: linear-gradient(var(--k-void) 0 33%, var(--k-bronze) 33% 66%, var(--k-bronze-dd) 66%); box-shadow: 0 var(--m-ap) 0 var(--k-void); }
-:root[data-ui="iron"] .wk-tool { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; margin: 0; padding: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
-:root[data-ui="iron"] .wk-tool:nth-child(3n+2) { padding-top: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-tool { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; margin: 0; padding: calc(2 * var(--m-ap)) 0 calc(2 * var(--m-ap)); border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .wk-tool:nth-child(3n+2) { padding-top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-hook { width: calc(2 * var(--m-ap)); height: calc(4 * var(--m-ap)); background: linear-gradient(90deg, var(--k-bronze-d), var(--k-bronze) 50%, var(--k-bronze-dd)); box-shadow: 0 0 0 1px var(--k-void); }
 :root[data-ui="iron"] .wk-sign { display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); margin-top: var(--m-ap); background: center / 100% 100% no-repeat; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
-:root[data-ui="iron"] .wk-lv { position: absolute; right: calc(50% - 11 * var(--m-ap)); top: calc(14 * var(--m-ap)); padding: 0 2px; font: 700 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
+:root[data-ui="iron"] .wk-lv { position: absolute; right: calc(50% - 11 * var(--m-ap)); top: calc(14 * var(--m-ap)); padding: 0 2px; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
 :root[data-ui="iron"] .wk-tn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: calc(1.5 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); }
 :root[data-ui="iron"] .wk-tool:hover .wk-tn { color: var(--k-btn-hover); }
@@ -30,80 +48,116 @@
 :root[data-ui="iron"] .wk-tool.is-working .wk-sign { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--k-ember-3) 70%, transparent)); }
 :root[data-ui="iron"] .wk-tool:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
 
-/* ── THE MAIN: the trade's page and its jobs at the left, the board at the right ── */
-:root[data-ui="iron"] .wk-main { position: relative; display: grid; grid-template-columns: calc(150 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); min-height: 0; margin-top: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .wk-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-:root[data-ui="iron"] .wk-prog { flex: none; padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); background: color-mix(in srgb, var(--k-body) 55%, var(--k-void)); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
-:root[data-ui="iron"] .wk-prog-name { font: 700 var(--t-h2)/1.1 var(--f-display); letter-spacing: .03em; color: var(--k-title); margin-bottom: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .wk-prog .ik-row { font-size: var(--t-small); }
-:root[data-ui="iron"] .wk-prog .ik-bar { margin: calc(2 * var(--m-ap)) 0; }
-:root[data-ui="iron"] .wk-prog .wk-prog-next { display: block; }
-:root[data-ui="iron"] .wk-prog .wk-prog-next > b { display: block; white-space: normal; text-align: left; }
-:root[data-ui="iron"] .wk-left > .ik-sec { flex: none; }
-:root[data-ui="iron"] .wk-jobs { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow: hidden auto; }
+/* ── THE MAIN: the trade's jobs, its Level and its workstation at the left; the board at the right ── */
+:root[data-ui="iron"] .wk-main { position: relative; display: grid; grid-template-columns: 270px minmax(0, 1fr); column-gap: 18px; min-height: 0; margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
+:root[data-ui="iron"] .wk-left > .ik-sec { flex: none; margin-bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-left > :is(.wk-prog-h, .wk-bench-h) { margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-jobs { flex: 0 1 auto; min-height: calc(24 * var(--m-ap)); margin: 0; padding: 0 0 0 calc(4 * var(--m-ap)); list-style: none; overflow: hidden auto; }
 :root[data-ui="iron"] .wk-job-li { margin: 0; }
-:root[data-ui="iron"] .wk-job { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: calc(3 * var(--m-ap)); align-items: center; box-sizing: border-box; width: 100%; margin: 0; padding: calc(1.5 * var(--m-ap)) calc(2 * var(--m-ap)); border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-:root[data-ui="iron"] .wk-job-ic { display: block; width: 32px; height: 32px; }
+:root[data-ui="iron"] .wk-job-li + .wk-job-li { margin-top: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-job { position: relative; display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(5 * var(--m-ap)); align-items: center; box-sizing: border-box; width: 100%; margin: 0;
+  padding: calc(1.5 * var(--m-ap)) calc(3 * var(--m-ap)) calc(1.5 * var(--m-ap)) 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .wk-job-ic { display: grid; place-items: center; }
 :root[data-ui="iron"] .wk-job-ic .hh-icon { display: block; width: 32px; height: 32px; }
 :root[data-ui="iron"] .wk-job-w { display: flex; flex-direction: column; min-width: 0; }
-:root[data-ui="iron"] .wk-job-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); }
-:root[data-ui="iron"] .wk-job-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-micro)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-job-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .wk-job-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-job-line:empty { display: none; }
-:root[data-ui="iron"] .wk-job.is-shut .wk-job-ic { filter: brightness(.7) saturate(.6); }
+:root[data-ui="iron"] .wk-job.is-shut { opacity: .62; }
 :root[data-ui="iron"] .wk-job.is-shut .wk-job-name { color: var(--k-label); }
 :root[data-ui="iron"] .wk-job.is-working .wk-job-line { color: var(--k-ember-3); }
 :root[data-ui="iron"] .wk-job:hover { background: color-mix(in srgb, var(--k-groove) 35%, transparent); }
-:root[data-ui="iron"] .wk-job[aria-selected="true"] { background: color-mix(in srgb, var(--k-ember-1) 14%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-ember-2); }
+:root[data-ui="iron"] .wk-job[aria-selected="true"] { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-1) 16%, transparent), transparent 80%); }
+:root[data-ui="iron"] .wk-job[aria-selected="true"]::before { content: ''; position: absolute; left: calc(-4 * var(--m-ap)); top: calc(2 * var(--m-ap)); bottom: calc(2 * var(--m-ap)); width: calc(1.5 * var(--m-ap)); background: linear-gradient(var(--k-ember-3), var(--k-ember-1)); }
+:root[data-ui="iron"] .wk-job[aria-selected="true"] .wk-job-name { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .wk-job:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+/* the trade's Level: Level and XP on one line, the bar with what the order adds lit on it, the next unlock, the job's gain */
+:root[data-ui="iron"] .wk-prog { flex: none; }
+:root[data-ui="iron"] .wk-prog-l { display: flex; justify-content: space-between; align-items: baseline; }
+:root[data-ui="iron"] .wk-prog-level { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .wk-prog-xp { font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-prog-bar { position: relative; margin: calc(2.5 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .wk-gain { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, var(--k-gold) 0 3px, var(--k-bronze-d) 3px 5px); opacity: .85; animation: wk-gain 1.6s ease-in-out infinite; }
+@keyframes wk-gain { 0%, 100% { opacity: .85; } 50% { opacity: .45; } }
+:root[data-ui="iron"] .wk-prog :is(.wk-prog-next, .wk-prog-gain) { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-prog b { color: var(--k-ink); }
+:root[data-ui="iron"] .wk-prog .is-up, :root[data-ui="iron"] .wk .is-up { color: var(--k-gain); }
+:root[data-ui="iron"] .wk-gate { display: block; color: var(--k-warn); }
+/* the workstation: its name and tier, the steps, the next tier with its Level, price and Upgrade */
+:root[data-ui="iron"] .wk-bench-now { flex: none; }
+:root[data-ui="iron"] .wk-bn-l { display: flex; justify-content: space-between; align-items: baseline; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-bn-name { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .wk-bn-tier { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-label); }
+:root[data-ui="iron"] .wk-steps { display: flex; gap: calc(2 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-steps > i { display: block; width: 22px; height: 8px; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); }
+:root[data-ui="iron"] .wk-steps > i.is-own { background: var(--k-bronze-d); box-shadow: 0 0 0 1px var(--k-void), inset 0 1px 0 var(--k-bronze), inset 0 0 0 1px var(--k-bronze-dd); }
+:root[data-ui="iron"] .wk-steps > i.is-next { box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-bronze); }
+:root[data-ui="iron"] .wk-bn-next, :root[data-ui="iron"] .wk-bn-all { margin-top: var(--m-ap); font: 500 var(--t-small)/1.4 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-bn-next em { font-style: normal; color: var(--k-gold); }
+:root[data-ui="iron"] .wk .wk-link { margin: 0; padding: 0; min-height: 0; font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .08em; }
 
 /* ── THE BOARD ── */
 :root[data-ui="iron"] .wk-board { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden auto; padding-right: 2px; }
+:root[data-ui="iron"] .wk-board > .ik-sec { flex: none; margin-bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-name { font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-title); }
 :root[data-ui="iron"] .wk-empty { padding: calc(8 * var(--m-ap)) 0; text-align: center; color: var(--k-label); }
-/* the conversion: the ingredients, the station with the hero at it, the goods */
-:root[data-ui="iron"] .wk-conv { flex: none; display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--m-ap)); min-height: calc(50 * var(--m-ap)); padding: calc(3 * var(--m-ap)) 0;
-  background: color-mix(in srgb, var(--k-body) 45%, var(--k-void)); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
-:root[data-ui="iron"] .wk-ins { display: flex; gap: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] :is(.wk-in, .wk-out) { display: flex; flex-direction: column; align-items: center; width: calc(36 * var(--m-ap)); text-align: center; font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] :is(.wk-in, .wk-out) > b { margin-top: calc(1.5 * var(--m-ap)); font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-value); }
-:root[data-ui="iron"] :is(.wk-in, .wk-out) > small, :root[data-ui="iron"] .wk-out-name { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .wk-in-have { color: var(--k-count); }
-:root[data-ui="iron"] .wk-in.is-short > b, :root[data-ui="iron"] .wk-in.is-short .wk-in-have { color: var(--k-loss); }
-:root[data-ui="iron"] .wk-sock { display: grid; place-items: center; }
-:root[data-ui="iron"] .wk-sock .hh-icon { display: block; width: 32px; height: 32px; }
-:root[data-ui="iron"] .wk-arrow { flex: none; width: calc(7 * var(--m-ap)); height: calc(5 * var(--m-ap)); background: linear-gradient(90deg, var(--k-bronze-dd), var(--k-bronze)); clip-path: polygon(0 35%, 60% 35%, 60% 0, 100% 50%, 60% 100%, 60% 65%, 0 65%); }
-:root[data-ui="iron"] .wk-station { position: relative; flex: none; width: calc(64 * var(--m-ap)); height: calc(40 * var(--m-ap)); background: var(--k-void) center / 100% 100% no-repeat; box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); }
-:root[data-ui="iron"] .wk-station.is-working { box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-bronze), 0 0 10px color-mix(in srgb, var(--k-ember-2) 45%, transparent); }
-:root[data-ui="iron"] .wk-who { position: absolute; left: calc(-4 * var(--m-ap)); top: calc(-3 * var(--m-ap)); }
-:root[data-ui="iron"] .wk-who .sp-face { display: grid; place-items: center; box-sizing: border-box; padding: var(--m-ap); background: url('../../assets/ui/iron/kit/sock-0.png') 0 0 / 100% 100%; }
-:root[data-ui="iron"] .wk-who canvas { display: block; }
-:root[data-ui="iron"] .wk-st-name { position: absolute; left: 0; right: 0; bottom: calc(-6 * var(--m-ap)); text-align: center; white-space: nowrap; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+/* the conversion on the trade's work surface: the ingredients, the station (with the hero at it while it works) and the arrow, the goods */
+:root[data-ui="iron"] .wk-conv { position: relative; flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: calc(6 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 calc(4 * var(--m-ap)); padding: calc(6 * var(--m-ap)) calc(8 * var(--m-ap)) calc(5 * var(--m-ap));
+  background: var(--k-void) 0 0 / calc(120 * var(--m-ap)) calc(28 * var(--m-ap)) repeat; box-shadow: 0 0 0 1px var(--k-void), inset 0 1px 0 color-mix(in srgb, var(--k-ink) 8%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--k-void) 45%, transparent); }
+:root[data-ui="iron"] .wk-conv::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--k-void) 8%, transparent), color-mix(in srgb, var(--k-void) 30%, transparent)); pointer-events: none; }
+:root[data-ui="iron"] .wk-ins { display: flex; gap: calc(4 * var(--m-ap)); position: relative; z-index: 1; }
+:root[data-ui="iron"] :is(.wk-in, .wk-out) { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: calc(1.5 * var(--m-ap)); min-width: 110px; max-width: 150px; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .wk-conv .wk-sock { display: grid; place-items: center; width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-conv .wk-sock .hh-icon { display: block; width: calc(26 * var(--m-ap)); height: calc(26 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.wk-in, .wk-out) > b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
+:root[data-ui="iron"] :is(.wk-in, .wk-out) > :is(small, span:not(.ik-sock)) { font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
+:root[data-ui="iron"] .wk-in.is-short > :is(b, small) { color: var(--k-loss); }
+:root[data-ui="iron"] .wk-in.is-short > small > span { white-space: nowrap; }
+:root[data-ui="iron"] .wk-mid { position: relative; z-index: 1; flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--m-ap); }
+:root[data-ui="iron"] .wk-station { position: relative; width: calc(64 * var(--m-ap)); height: calc(40 * var(--m-ap)); background: center / 100% 100% no-repeat; filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--k-void) 55%, transparent)); }
+:root[data-ui="iron"] .wk-glow, :root[data-ui="iron"] .wk-ember { display: none; }
+:root[data-ui="iron"] .wk-station.is-live .wk-glow { display: block; position: absolute; left: 30%; right: 30%; bottom: 22%; height: 30%; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--k-ember-3) 45%, transparent), transparent 70%); animation: wk-glow 2.6s ease-in-out infinite; pointer-events: none; }
+:root[data-ui="iron"] .wk-station.is-live .wk-ember { display: block; position: absolute; bottom: 40%; width: 2px; height: 2px; background: var(--k-ember-3); box-shadow: 0 0 3px var(--k-ember-2); opacity: 0; animation: wk-rise 3.6s linear infinite; }
+:root[data-ui="iron"] .wk-station .wk-ember:nth-of-type(2) { left: 38%; } :root[data-ui="iron"] .wk-station .wk-ember:nth-of-type(3) { left: 47%; animation-delay: .9s; }
+:root[data-ui="iron"] .wk-station .wk-ember:nth-of-type(4) { left: 56%; animation-delay: 1.8s; } :root[data-ui="iron"] .wk-station .wk-ember:nth-of-type(5) { left: 65%; animation-delay: 2.7s; }
+@keyframes wk-glow { 0%, 100% { opacity: .6; transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(1.12); } }
+@keyframes wk-rise { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(-34px) translateX(4px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .wk-station .wk-ember, :root[data-ui="iron"] .wk-station .wk-glow, :root[data-ui="iron"] .wk-gain { animation: none; } }
+:root[data-ui="iron"] .wk-who { position: absolute; left: calc(-6 * var(--m-ap)); top: var(--m-ap); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+:root[data-ui="iron"] .wk-who canvas { display: block; width: 32px; height: 32px; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
+:root[data-ui="iron"] .wk-who-n { font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
+:root[data-ui="iron"] .wk-arrow { display: block; width: calc(24 * var(--m-ap)); height: calc(14 * var(--m-ap)); background: url('../../assets/ui/iron/work/arrow.png') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
+:root[data-ui="iron"] .wk-st-name { white-space: nowrap; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-ink); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
+:root[data-ui="iron"] .wk-conv.is-done .wk-out .wk-sock { box-shadow: 0 0 12px 2px color-mix(in srgb, var(--k-ember-3) 35%, transparent); }
+:root[data-ui="iron"] .wk-onboard { position: relative; z-index: 1; flex-basis: 100%; margin-top: calc(3 * var(--m-ap)); }
 
 /* the order */
-:root[data-ui="iron"] .wk-order { display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); padding-top: calc(6 * var(--m-ap)); }
-:root[data-ui="iron"] .wk-amt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'l p t' 'h h h'; align-items: center; column-gap: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .wk-amt-l { grid-area: l; font: 700 var(--t-micro)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
-:root[data-ui="iron"] .wk-presets { grid-area: p; }
-:root[data-ui="iron"] .wk .wk-presets > button { min-width: 0; margin: 0; padding-inline: calc(3 * var(--m-ap)); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .wk-typed { grid-area: t; display: flex; align-items: center; gap: var(--m-ap); }
-:root[data-ui="iron"] .wk .wk-typed > button { min-width: calc(12 * var(--m-ap)); margin: 0; padding: 0; }
-:root[data-ui="iron"] .wk .wk-num { width: calc(34 * var(--m-ap)); margin: 0; text-align: center; font: 700 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
-:root[data-ui="iron"] .wk-amt-hint { grid-area: h; margin-top: var(--m-ap); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .wk-facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(10 * var(--m-ap)); row-gap: calc(.5 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-order { display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-amt { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); flex-wrap: nowrap; }
+:root[data-ui="iron"] .wk-amt-l { margin-right: calc(2 * var(--m-ap)); font: 700 var(--t-small)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .wk-presets { display: flex; gap: calc(2.5 * var(--m-ap)); }
+:root[data-ui="iron"] .wk .wk-presets > button { min-width: 0; margin: 0; padding-inline: calc(3.5 * var(--m-ap)); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .wk .wk-presets > button.is-part { position: relative; }
+:root[data-ui="iron"] .wk .wk-presets > button.is-part::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: calc(1.5 * var(--m-ap)); height: var(--m-ap); background: var(--k-warn); }
+:root[data-ui="iron"] .wk-typed { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); margin-left: auto; }
+:root[data-ui="iron"] .wk .wk-typed > button { min-width: calc(14 * var(--m-ap)); margin: 0; padding: 0; }
+:root[data-ui="iron"] .wk .wk-num { width: 64px; margin: 0; text-align: center; font: 700 var(--t-lead)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
+:root[data-ui="iron"] .wk-cover { display: flex; gap: 3px; height: 10px; }
+:root[data-ui="iron"] .wk-cover > i { position: relative; flex: 1; overflow: hidden; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); }
+:root[data-ui="iron"] .wk-cover > i::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--f, 0) * 100%); background: linear-gradient(var(--k-ember-3) 0 2px, var(--k-ember-2) 2px 6px, var(--k-ember-1) 6px); }
+:root[data-ui="iron"] .wk-cover > i.is-miss { background: repeating-linear-gradient(135deg, var(--k-void) 0 3px, color-mix(in srgb, var(--k-loss) 40%, var(--k-void)) 3px 6px); }
+:root[data-ui="iron"] .wk-supply { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-ink); }
+:root[data-ui="iron"] .wk-supply.is-short .wk-supply-w { color: var(--k-loss); }
+:root[data-ui="iron"] .wk-supply-w[title] { border-bottom: 1px dotted var(--k-label); cursor: help; }
+:root[data-ui="iron"] .wk-go { margin-left: auto; }
+:root[data-ui="iron"] .wk .wk-go > button { margin: 0; }
+:root[data-ui="iron"] .wk-facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; row-gap: calc(.5 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-facts .ik-row { font-size: var(--t-small); }
 :root[data-ui="iron"] .wk-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .wk-supply { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-ink); }
-:root[data-ui="iron"] .wk-supply-w[title] { border-bottom: 1px dotted var(--k-label); cursor: help; }
-:root[data-ui="iron"] .wk-short { display: flex; flex-wrap: wrap; align-items: end; gap: calc(3 * var(--m-ap)) calc(6 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); background: color-mix(in srgb, var(--k-loss) 9%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-loss); }
-:root[data-ui="iron"] .wk-lack { min-width: calc(60 * var(--m-ap)); }
-:root[data-ui="iron"] .wk-lack > b { display: block; font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
-:root[data-ui="iron"] .wk-lack .ik-row { font-size: var(--t-small); }
-:root[data-ui="iron"] .wk .wk-short > button { margin: 0; }
-:root[data-ui="iron"] .wk-run { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(10 * var(--m-ap)); align-items: center; }
-:root[data-ui="iron"] .wk-run .ik-bar { grid-column: 1 / -1; margin: calc(2 * var(--m-ap)) 0; }
-:root[data-ui="iron"] .wk .wk-end { justify-self: end; grid-column: 2; margin: 0; }
 :root[data-ui="iron"] .wk-last { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
 /* Start stays at the board's foot when the board scrolls: in a hunt at 1366x768 the window ends over the action bar and Start, with its reason, lay under the fold */
-:root[data-ui="iron"] .wk-do { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: flex-end; align-items: flex-start; gap: calc(6 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); background: var(--k-body); }
+:root[data-ui="iron"] .wk-do { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: calc(6 * var(--m-ap)); margin-top: calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); background: var(--k-body); }
 /* TRAIN AFTER THIS JOB (order.js trainHtml): the switch, its skills while on, a note under them; Start keeps the right edge */
 :root[data-ui="iron"] .wk-train { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); min-width: 0; }
 :root[data-ui="iron"] .wk-train[hidden], :root[data-ui="iron"] .wk-train [hidden] { display: none; }
@@ -115,57 +169,98 @@
 :root[data-ui="iron"] .wk-chk:disabled { cursor: default; opacity: .55; }
 :root[data-ui="iron"] .wk-train-note { flex-basis: 100%; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .wk-tip-note { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-meta); }
-:root[data-ui="iron"] .wk .wk-start { min-width: calc(60 * var(--m-ap)); margin: 0; }
+:root[data-ui="iron"] .wk .wk-start { min-width: calc(60 * var(--m-ap)); margin: 0 0 0 auto; }
+/* the job at work: its facts, the note and Stop, the ask Stop raises */
+:root[data-ui="iron"] .wk-run { display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-run-do { display: flex; align-items: center; justify-content: space-between; gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-run-note { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-meta); }
+:root[data-ui="iron"] .wk .wk-end { margin: 0 0 0 auto; }
+:root[data-ui="iron"] .wk-run-ask .hw-confirm { margin: 0; }
 
-/* ── THE FOOT: the work day, Buy Job Time and Workstations ── */
-:root[data-ui="iron"] .wk-foot { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); box-shadow: inset 0 1px 0 var(--k-rule-dark); }
-:root[data-ui="iron"] .wk-foot .wk-day { flex: none; gap: calc(3 * var(--m-ap)); font-size: var(--t-small); }
-:root[data-ui="iron"] .wk-resets { flex: 1; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+/* ── THE FOOT: the purse, the hero's work time, when the day turns, where goods go, Buy Job Time ── */
+:root[data-ui="iron"] .wk-foot { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); box-shadow: inset 0 1px 0 var(--k-rule-dark); font: 500 var(--t-body)/1.3 var(--f-ui); }
+:root[data-ui="iron"] .wk-coin { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .wk-coin-i { width: 16px; height: 16px; background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
+:root[data-ui="iron"] :is(.wk-dayw, .wk-resets, .wk-goes) { white-space: nowrap; font-size: var(--t-small); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] :is(.wk-dayw, .wk-resets) > b { margin-left: .2em; color: var(--k-value); }
+:root[data-ui="iron"] .wk-gap { flex: 1; }
 :root[data-ui="iron"] .wk .wk-foot > button { flex: none; margin: 0; }
 :root[data-ui="iron"] .wk-blocks { padding-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-blocks .hw-work-blocks { position: relative; }
 :root[data-ui="iron"] .wk-said { min-height: calc(9 * var(--m-ap)); margin: 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-xp-0); }
 :root[data-ui="iron"] .wk-said:empty { display: none; }
 
-/* ── THE WORKSTATIONS: a panel over the main, every tier of every bench ── */
-:root[data-ui="iron"] .wk-rack { grid-row: 1; grid-column: 1; }
-:root[data-ui="iron"] .wk-main { grid-row: 2; grid-column: 1; }
-:root[data-ui="iron"] .wk-foot { grid-row: 3; grid-column: 1; }
-:root[data-ui="iron"] .wk-tiers { grid-row: 2 / 4; grid-column: 1; position: relative; z-index: 2; margin-top: calc(3 * var(--m-ap)); min-height: 0; display: flex; flex-direction: column; gap: calc(2 * var(--m-ap)); padding: calc(2 * var(--m-ap)) 2px 0; overflow: hidden auto; background: var(--k-body); }
-:root[data-ui="iron"] .wk.is-tiers :is(.wk-main, .wk-foot, .wk-blocks, .hw-hallmark) { visibility: hidden; }
-:root[data-ui="iron"] .wk-tiers-head { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
+/* ── THE WORKSTATIONS: a panel over the main, every tier of every bench, the gathering places, the benches in the House ── */
+:root[data-ui="iron"] .wk-crew { grid-row: 1; grid-column: 1; }
+:root[data-ui="iron"] .wk-rack { grid-row: 2; grid-column: 1; }
+:root[data-ui="iron"] .wk-main { grid-row: 3; grid-column: 1; }
+:root[data-ui="iron"] .wk-foot { grid-row: 4; grid-column: 1; }
+:root[data-ui="iron"] .wk-tiers { grid-row: 1 / 5; grid-column: 1; position: relative; z-index: 2; min-height: 0; display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); padding: calc(2 * var(--m-ap)) 2px 0; overflow: hidden auto; background: var(--k-body); }
+:root[data-ui="iron"] .wk.is-tiers :is(.wk-crew, .wk-rack, .wk-main, .wk-foot, .wk-blocks, .hw-hallmark) { visibility: hidden; }
+:root[data-ui="iron"] .wk-tiers-head { flex: none; padding-top: calc(2 * var(--m-ap)); display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-tiers-head > .ik-sec { flex: 1; margin: 0; }
 :root[data-ui="iron"] .wk .wk-tiers-head > button { margin: 0; }
 :root[data-ui="iron"] .wk-tiers-note { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .wk-bench { display: grid; grid-template-columns: calc(50 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(4 * var(--m-ap)); align-items: center; padding: var(--m-ap) 0; box-shadow: inset 0 1px 0 var(--k-rule-dark); }
-:root[data-ui="iron"] .wk-bench.is-on { background: color-mix(in srgb, var(--k-ember-1) 8%, transparent); }
-:root[data-ui="iron"] .wk-bench-n > b { display: block; font: 700 var(--t-lead)/1.15 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
-:root[data-ui="iron"] .wk-bench-n > span { display: block; font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .08em; color: var(--k-label); }
-:root[data-ui="iron"] .wk-bench-lv { font: 500 var(--t-micro)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
-:root[data-ui="iron"] .wk-tcs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .wk-tc { display: flex; flex-direction: column; align-items: center; gap: calc(.5 * var(--m-ap)); min-width: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: center; }
-:root[data-ui="iron"] .wk-tc-art { display: block; width: calc(52 * var(--m-ap)); max-width: 100%; aspect-ratio: 64 / 40; background: var(--k-void) center / 100% 100% no-repeat; box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); filter: brightness(.6) saturate(.6); }
-:root[data-ui="iron"] .wk-tc.is-own .wk-tc-art { filter: none; box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-bronze); }
-:root[data-ui="iron"] .wk-tc.is-next .wk-tc-art { filter: brightness(.85); }
-:root[data-ui="iron"] .wk-tc > b { margin-top: var(--m-ap); font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-ink); }
-:root[data-ui="iron"] .wk-tc > small { min-height: 1.2em; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .wk-tc-state { font: 500 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
+:root[data-ui="iron"] .wk-bench { display: grid; grid-template-columns: 110px minmax(0, 1fr); column-gap: 10px; align-items: center; }
+:root[data-ui="iron"] .wk-bench.is-on .wk-bench-n > b { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .wk-bench-n > b { display: block; font: 700 var(--t-lead)/1.15 var(--f-display); letter-spacing: .04em; color: var(--k-title); }
+:root[data-ui="iron"] .wk-bench-n > small { display: block; white-space: nowrap; font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .08em; font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-tcs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+:root[data-ui="iron"] .wk-tc { display: flex; flex-direction: column; align-items: center; gap: var(--m-ap); min-width: 0; text-align: center; }
+:root[data-ui="iron"] .wk-tc-art { position: relative; display: block; width: calc(64 * var(--m-ap)); max-width: 100%; aspect-ratio: 64 / 40; background: var(--k-void) center / 100% 100% no-repeat; box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); }
+:root[data-ui="iron"] .wk-tc.is-own .wk-tc-art { box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-bronze); }
+:root[data-ui="iron"] .wk-tc.is-next .wk-tc-art { box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-gold), 0 0 10px color-mix(in srgb, var(--k-ember-2) 25%, transparent); }
+:root[data-ui="iron"] .wk-tc.is-lock .wk-tc-art { filter: saturate(.35) brightness(.7); }
+:root[data-ui="iron"] .wk-tc-chk { position: absolute; right: 4px; top: 4px; width: 12px; height: 12px; background: var(--k-bronze); box-shadow: 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .wk-tc-chk::after { content: ''; position: absolute; left: 4px; top: 1px; width: 3px; height: 6px; border: solid var(--k-value); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+:root[data-ui="iron"] .wk-tc-pad { position: absolute; right: 4px; top: 7px; width: 12px; height: 10px; background: var(--k-groove); box-shadow: 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .wk-tc-pad::before { content: ''; position: absolute; left: 2px; top: -6px; width: 4px; height: 5px; border: 2px solid var(--k-label); border-bottom: 0; border-radius: 4px 4px 0 0; }
+:root[data-ui="iron"] .wk-tc > b { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-ink); }
+:root[data-ui="iron"] .wk-tc > small { min-height: 2.5em; font: 500 var(--t-micro)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-tc.is-lock > :is(b, small) { color: var(--k-meta); }
+:root[data-ui="iron"] .wk-tc-state { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk .wk-tc > button.wk-tc-state { min-height: 0; margin: 0; padding: var(--m-ap) calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-tc.is-own .wk-tc-state { color: var(--k-bronze); }
-:root[data-ui="iron"] .wk-tc-state.is-gold { color: var(--k-gold); font-weight: 700; }
-:root[data-ui="iron"] button.wk-tc { cursor: pointer; }
-:root[data-ui="iron"] button.wk-tc:hover .wk-tc-art { filter: none; }
-:root[data-ui="iron"] button.wk-tc:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
+:root[data-ui="iron"] .wk-house { display: grid; grid-template-columns: 110px minmax(0, 1fr); column-gap: 10px; align-items: center; padding-top: calc(3 * var(--m-ap)); box-shadow: inset 0 1px 0 var(--k-rule-dark); }
+:root[data-ui="iron"] .wk-house > b { font: 700 var(--t-lead)/1.15 var(--f-display); letter-spacing: .04em; color: var(--k-title); white-space: nowrap; }
+:root[data-ui="iron"] .wk-house-f { display: flex; align-items: flex-end; gap: 16px; padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)) var(--m-ap); background: var(--k-void) url('../../assets/ui/iron/work/surface-wood.png') 0 0 / calc(120 * var(--m-ap)) calc(28 * var(--m-ap)) repeat; box-shadow: 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .wk-house-p { display: block; width: calc(48 * var(--m-ap)); height: calc(30 * var(--m-ap)); background: center / 100% 100% no-repeat; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
 :root[data-ui="iron"] .wk-tiers-ask { position: sticky; bottom: 0; }
 :root[data-ui="iron"] .wk-tiers-ask .hw-confirm { margin: 0; }
 
-/* ── SHORT SCREENS (1366×768): the lower window; TALL ONES: the taller one ── */
+/* ── SHORT SCREENS (1366×768): the lower window, everything a step tighter; the Workstations rows at half-size art. TALL ONES: the taller one ── */
 @media (max-height: 899px) {
-  :root[data-ui="iron"] .wk { height: 640px; grid-template-rows: calc(38 * var(--m-ap)) minmax(0, 1fr) auto; }
+  :root[data-ui="iron"] .wk { height: 640px; grid-template-rows: auto calc(36 * var(--m-ap)) minmax(0, 1fr) auto auto auto; }
   :root[data-ui="iron"] .wk-sign { width: calc(14 * var(--m-ap)); height: calc(14 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-lv { top: calc(12 * var(--m-ap)); }
-  :root[data-ui="iron"] .wk-conv { min-height: calc(46 * var(--m-ap)); }
-  :root[data-ui="iron"] .wk-order { gap: calc(2 * var(--m-ap)); padding-top: calc(5 * var(--m-ap)); }
-  :root[data-ui="iron"] .wk-tc-art { width: calc(48 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-rack { margin-top: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-main { margin-top: calc(2 * var(--m-ap)); grid-template-columns: 250px minmax(0, 1fr); }
+  :root[data-ui="iron"] .wk-job-li + .wk-job-li { margin-top: 0; }
+  :root[data-ui="iron"] .wk-job { padding-block: var(--m-ap); }
+  :root[data-ui="iron"] .wk-left > :is(.wk-prog-h, .wk-bench-h) { margin-top: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-steps { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); }
+  :root[data-ui="iron"] .wk-tn { letter-spacing: 0; }
+  :root[data-ui="iron"] .wk-crew .ik-sock { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-cw { grid-template-columns: calc(20 * var(--m-ap)) minmax(0, 1fr); }
+  :root[data-ui="iron"] .wk-conv { padding: calc(4 * var(--m-ap)) calc(6 * var(--m-ap)); margin: var(--m-ap) 0 calc(3 * var(--m-ap)); gap: calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-conv .wk-sock { width: calc(26 * var(--m-ap)); height: calc(26 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-conv .wk-sock .hh-icon { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-station { width: calc(56 * var(--m-ap)); height: calc(35 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-order { gap: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk .wk-num { width: 52px; }
+  :root[data-ui="iron"] .wk-tiers { gap: calc(1.5 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-tiers-note { display: none; }
+  :root[data-ui="iron"] .wk-bench, :root[data-ui="iron"] .wk-house { grid-template-columns: 90px minmax(0, 1fr); column-gap: 4px; }
+  :root[data-ui="iron"] .wk-tcs { gap: 4px; }
+  :root[data-ui="iron"] .wk-tc { gap: 1px; }
+:root[data-ui="iron"] .wk-tc > small { min-height: 0; }
+  :root[data-ui="iron"] .wk-tc-speed { display: none; }
+  :root[data-ui="iron"] .wk-tiers-head { min-height: 0; }
+  :root[data-ui="iron"] .wk-tc-art { width: 56px; }
+  :root[data-ui="iron"] .wk-tc > small { white-space: nowrap; }
+  :root[data-ui="iron"] .wk-bench-n > b, :root[data-ui="iron"] .wk-house > b { font-size: var(--t-body); }
+  :root[data-ui="iron"] .wk-house-p { width: 56px; height: 35px; }
+  :root[data-ui="iron"] .wk-house-f { padding: calc(1.5 * var(--m-ap)) calc(4 * var(--m-ap)) 1px; gap: 10px; }
 }
 @media (min-width: 1600px) and (min-height: 960px) {
   :root[data-ui="iron"] .wk { height: 820px; }

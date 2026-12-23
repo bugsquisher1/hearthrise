@@ -18,7 +18,7 @@
 //   (a ground's Risk on the Danger scale is danger-intents.js setRisk, read from danger-sections.js)
 //   enterHunt(h, b, p) the go-hunting INTENT (hr_hunt_enter), re-read the same way
 //   leaveHunt()        the leave INTENT (hr_hunt_leave), re-read the same way
-//   moveStorage(i,n,d) the ACCOUNT storage INTENT (hr_bank_move), re-read (every hero shows it: bankOf); refused: resync(); many whole stacks at once: storage-intents.js
+//   moveStorage(i,n,d,chest?) the ACCOUNT storage INTENT (hr_bank_move; a deposit can name its chest), re-read (every hero shows it: bankOf); refused: resync(); many whole stacks at once: storage-intents.js
 //   edgeIntent(v, f)   an item intent through the engine (equip, sell, buy, eat; edge-intents.js): names and counts only
 //   lockItem / setLootRule / savePreset / applyPreset   the bag rules and the hunt presets: one intent each, re-read (many locks at once: storage-intents.js)
 //   leaveParty / kickSeat / inviteByName / answerInvite / restartHunt   the party and hunt-again intents, re-read the same way (party-intents.js startPartyHunt re-reads every own seat)
@@ -301,10 +301,10 @@ export class CharacterSession {
   }
 
   /** Bag to or from the ACCOUNT's storage (hr_bank_move; deposit | withdraw), re-read; refused: ONE bounded resync first. */
-  async moveStorage(item, qty, dir) {
+  async moveStorage(item, qty, dir, chest) {
     if (this._closed || !ITEM.test(String(item)) || !Number.isSafeInteger(qty) || qty < 1 || qty > 1000000 || (dir !== 'deposit' && dir !== 'withdraw')) return { ok: false, error: 'bad_intent' };
     return this.intents.track('bank_move', async () => {
-      return this._settled(await this._server.rpc('hr_bank_move', { p_slot: this.slot, p_item: item, p_qty: qty, p_dir: dir, p_idem: newIdem() }));
+      return this._settled(await this._server.rpc('hr_bank_move', Object.assign({ p_slot: this.slot, p_item: item, p_qty: qty, p_dir: dir, p_idem: newIdem() }, chest && dir === 'deposit' ? { p_chest: chest } : null)));
     });
   }
 

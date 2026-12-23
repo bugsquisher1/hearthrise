@@ -37,10 +37,12 @@ export function cueLine(id, d, heroes) {
   return null;
 }
 
-/** @param {string} id @param {{verb?: string, result?: any}} entry @param {boolean} [iron]  ?ui=iron: a Blessing is said once for all it went to (createBlessedNote) @returns {string|null} */
-export function askLine(id, entry, iron) {
+/** `iron`: under the new interface a Blessing is said once for all it went to (createBlessedNote), and any other line with no gold in it is left out, for the window has already
+    answered the press.
+    @param {string} id @param {{verb?: string, result?: any}} entry @param {boolean} [iron] @returns {string|null} */
+export function askLine(id, entry, iron = false) {
   const paid = entry.result && entry.result.paid, known = Number.isSafeInteger(paid);
-  if (iron && entry.verb === 'blessing_buy') return null;
+  if (iron && (entry.verb === 'blessing_buy' || !known)) return null;
   if (id === 'buy') return known ? t('town.paid', { math: gold(Math.abs(paid)) }) : t('town.bought');
   if (id === 'sell') return known ? t('town.the_shop_paid', { paid: gold(paid) }) : t('town.sold');
   return null;

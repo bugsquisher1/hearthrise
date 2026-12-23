@@ -109,7 +109,7 @@ async function pure(base) {
   if (!btn.disabled) out.push('PG-C2 the press is on while an answer is out');
   sc.pending = false;
   GV.patchGive(li, a, sc, 0, DOC, isFriend);
-  if (!btn.disabled || btn.textContent !== 'No gifts left today' || btn.getAttribute('data-off-why') !== 'No gifts left today') out.push('PG-C2 with the day\'s gives spent the press reads ' + JSON.stringify([btn.textContent, btn.disabled, btn.getAttribute('data-off-why')]));
+  if (!btn.disabled || btn.textContent !== 'Daily gift limit reached' || btn.getAttribute('data-off-why') !== 'Daily gift limit reached') out.push('PG-C2 with the day\'s gives spent the press reads ' + JSON.stringify([btn.textContent, btn.disabled, btn.getAttribute('data-off-why')]));
   const none = rowLi();
   GV.patchGive(none, b, sc, 2, DOC, isFriend);
   if (none.host.kids.length) out.push('PG-C2 a piece the server names nobody for offers ' + none.host.kids.length + ' press(es)');

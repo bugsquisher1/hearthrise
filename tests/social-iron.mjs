@@ -20,6 +20,7 @@
 //   SO-7  nothing the live windows had is gone: Report Player opens from Friends, the Character Profile, a party seat, a clan member and a chat name;
 //         a full party says what an invite does before it is sent; a waiting invitation opens first; a member reads the choice the leader made and whom the
 //         party waits for
+//   SO-8  a name of twenty letters is whole and runs over nothing: on a party plate, in the friends list beside "In Your Party", and on the picked friend
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
 // ci-run: node tests/social-iron.mjs
@@ -264,7 +265,7 @@ async function kept(open, fails) {
     if (!/Awaiting Rook/.test(waits)) fails.push('SO-7 a member in town reads ' + JSON.stringify(waits));
     await m.click('[data-tab="more"]');
     const rule = await m.words('.so-set');
-    if (!/When Stamina Runs Out Continue Hunting(?! Return)/.test(rule) || await m.has('.so-seg')) fails.push('SO-7 a member reads the leader\'s choice as ' + JSON.stringify(rule));
+    if (!/When Stamina or Supplies Run Out Continue Hunting(?! Return)/.test(rule) || await m.has('.so-seg')) fails.push('SO-7 a member reads the leader\'s choice as ' + JSON.stringify(rule));
   }
   await m.done();
   const i = await up(open, fails, 'SO-7', 'hunt-party', S.invited);
@@ -286,6 +287,28 @@ async function switchOff(open, fails) {
   }
 }
 
+/* twenty letters, the most a hero's name holds, in a party of four and among the friends (the town review's T33) */
+async function longNames(open, shot, fails) {
+  const LONG = 'Bartholomew Ironwood';
+  const env = (e) => { S.party()(e); for (const m of e.party.members) if (m.name !== 'Maela') m.name = LONG; for (const p of e.party_people) p.name = p.player = LONG; };
+  const people = S.friends(false); for (const f of people.friends) f.name = LONG;
+  const CUT = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).flatMap((e) => {
+    const r = document.createRange(); r.selectNodeContents(e);
+    const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(), says = e.innerText;
+    const over = [...e.parentElement.closest('.so-seat, .so-ban, .so-lan, .so-stand, .so-who-r').querySelectorAll('b, small, em, i.so-crown, .so-seat-l, .so-lan-w > span')].filter((o) => o !== e && !o.contains(e) && !e.contains(o) && o.getClientRects().length)
+      .filter((o) => { const x = document.createRange(); x.selectNodeContents(o); const u = o.childNodes.length ? x.getBoundingClientRect() : o.getBoundingClientRect(); return u.width > 0 && u.left < t.right - 1 && u.right > t.left + 1 && u.top < t.bottom - 3 && u.bottom > t.top + 3; });
+    return [e.scrollWidth > e.clientWidth + 1 && t.right > b.right + 1 ? 'cut: ' + says : '', ...over.map((o) => says + ' over ' + o.innerText)].filter(Boolean);
+  });
+  for (const viewport of SIZES) for (const [id, at] of [['hunt-party', '.so-seat-n > span:first-child, .so-ban > b > span'], ['friends', '.so-lan-w > b, .so-name-h, .so-stand-n']]) {
+    const r = await up(open, fails, 'SO-8', id, env, { viewport, fonts: true, rpc: { hr_social_state: people, hr_social_poll: people, hr_friend_heroes: (b) => ({ ok: true, id: b.p_target, clan: null, heroes: S.heroes(b).heroes.map((h) => ({ ...h, name: LONG })) }) } });
+    if (r.ok && id === 'friends') { await r.act('fr-pick'); await r.page.waitForTimeout(400); }
+    const bad = r.ok ? await r.page.evaluate(CUT, at.split(', ').map((q) => w(id) + q).join(', ')) : [];
+    await shot(r.page, 'social-iron-long-' + id + '-' + viewport.width);
+    if (bad.length) fails.push('SO-8 ' + id + ' at ' + viewport.width + ': ' + JSON.stringify(bad.slice(0, 4)));
+    await r.done();
+  }
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const all = [];
@@ -296,6 +319,7 @@ async function checks(overrides, shots, opts) {
     if (runs('SO-5')) all.push(() => honorRules(open, fails));
     if (runs('SO-6')) all.push(() => switchOff(open, fails));
     if (runs('SO-7')) all.push(() => kept(open, fails));
+    if (runs('SO-8')) all.push(() => longNames(open, shot, fails));
     for (const f of all) await f();
   });
 }
@@ -311,6 +335,8 @@ const MUTANTS = [
   ['SO-6 the new windows are drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc),', 'on: () => true,'],
   ['SO-7 a full party keeps quiet until the invite is out', 'src/shell/windows/party-iron.js', ', fullWords(ctx.account, cs));', ');'],
   ['SO-7 the profile lost its Actions', 'src/shell/windows/inspect-iron.js', "(ready && !who.mine ? IK.btn(t('crew.actions')", "(false ? IK.btn(t('crew.actions')"],
+  ['SO-8 a plate keeps the Level beside a long name', 'src/shell/windows/party-iron.js', 'const long = longName(s.name, 12)', "const long = ''"],
+  ['SO-8 the party\'s word stands on the name', 'src/shell/windows/friends-iron.js', "(low ? ' is-low' : '')", "''"],
 ];
 
 async function main() {

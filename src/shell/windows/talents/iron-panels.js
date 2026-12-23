@@ -18,7 +18,7 @@ import { PLAN_KEY } from '../../../session/talent-sections.js';
 import { resetTalents, saveBuild, setTalentAuto, spendPlan } from '../../../session/talent-intents.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { IK } from '../../../render/iron-kit.js';
-import { gold, shortTime, whole } from '../../../render/format.js';
+import { dayLeft, gold, whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import '../../../data/text/late/roads.js';
 import '../../../data/text/late/talents.js';
@@ -33,8 +33,6 @@ export const autoOn = (v) => !!v.tl.auto && v.tl.auto !== 'route';
 /** Does it spend them on the saved build? */
 const follows = (v) => v.tl.auto === 'route';
 
-/* resets are counted by the server's day (UTC): how long until the next one, never a clock time (owner, 2026-12-22 19:36Z) */
-const DAY_MS = 86400000, dayLeft = (now) => shortTime(DAY_MS - now % DAY_MS);
 const quoteOf = (v) => (v.tl.spent > 0 ? v.tl.reset : null);
 /* the next one's price: the first paid one after a free one, else double (core/wage.js) */
 const nextPrice = (v, q) => (q.price ? Math.ceil((q.price * TALENT_RESET.growthNum) / TALENT_RESET.growthDen) : resetPrice(v.level, 0));

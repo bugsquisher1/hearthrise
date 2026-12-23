@@ -29,7 +29,7 @@ export const TOWER_TEXT = Object.freeze({
   stat_uses: 'Uses',
   uses_value: 'Stamina, supplies',
   stat_time: 'Time limit',
-  time_value: '{floor} min per floor',
+  time_value: '{floor}m per floor',
   stat_party: 'Party start',
 
   /* THE TOWER DRAWN (src/shell/tower-stage.js): a landing's metal, the picked start, the next key's landing. */
@@ -55,7 +55,7 @@ export const TOWER_TEXT = Object.freeze({
   /* under the door's Level: what it is and when it opens, over the tower */
   locked: 'The Burning Tower opens at Level {level}. Climb its floors to win keys for the Hearth Chest.',
   start_head: 'Start Floor',
-  week_resets: 'Week resets: {when}',
+  week_resets: 'Week resets in {left}',
   run_now: '{name} is on floor {floor}.',
   run_ready: '{name} is entering at floor {floor}.',
   busy_start: 'Entering…',

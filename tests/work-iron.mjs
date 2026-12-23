@@ -246,8 +246,9 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'work-iron-laptop' + (hunt ? '-hunt' : ''));
         /* the job a trade opens on is in sight, however far down its list (Fable review 2026-12-23) */
         const seen = async () => { await page.waitForTimeout(250); return page.evaluate((w) => { const e = document.querySelector(w + '.wk-job[aria-selected="true"]'), x = e && e.getBoundingClientRect(); return !!x && e.contains(document.elementFromPoint(x.left + 20, x.top + 6)) && e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); }, W); };
-        const far = await page.evaluate((w) => { document.querySelector(w + '.wk-left').scrollTop = 0; const all = [...document.querySelectorAll(w + '.wk-job')], e = all[all.length - 1], x = e.getBoundingClientRect(), hid = !e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); e.click(); return hid; }, W);
-        if (!(await seen())) fails.push('WK-12 the picked job is out of sight' + at + (far ? '' : ' (it was in sight before)'));
+        const far = await page.evaluate((w) => { document.querySelector(w + '.wk-left').scrollTop = 9999; const e = document.querySelector(w + '.wk-jobs .wk-job:not([aria-selected="true"])'), x = e.getBoundingClientRect(), hid = !e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); e.click(); return hid; }, W);
+        if (!(await seen())) fails.push('WK-12 the picked job is out of sight' + at);
+        if (!far) fails.push('WK-12 no job was out of sight to begin with' + at + ', so nothing is proven');
         if (r.whole < Math.min(hunt ? 2 : 3, r.jobs) || !r.end || !r.start) fails.push('WK-12 Work' + at + ' reads ' + JSON.stringify(r));
         if (hunt) {
           await page.click(W + '[data-hs-act="wafter"]');

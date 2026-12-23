@@ -244,7 +244,7 @@ async function sellOne(p) {
     await p.page.waitForFunction((id) => !document.querySelector('.hw-mk-plist [data-piece="' + id + '"]'), second.id, { timeout: 60000 }).catch(() => {});
     await tabTo(p.page, 'mine');
     await p.page.click(W + '.hw-mk-mine [data-hs-act="mk-cancel"]');
-    if (!(await inWin(p.page, /back to Rares/))) red('sell: Cancel does not say the piece is back: ' + (await txt(p.page)).slice(0, 300));
+    if (!(await inWin(p.page, /Canceled, .*back to Rares/))) red('sell: Cancel does not say the piece is back: ' + (await txt(p.page)).slice(0, 300));
     const f2 = Math.max(1, Math.ceil(a2 / 100)), back = (await q('select user_id, escrow from public.trait_pieces where id = $1', [second.id]))[0];
     if (back.user_id !== uid || back.escrow !== null) red('sell: the canceled piece is not free: ' + JSON.stringify(back));
     if (g0 - await gold(uid) !== f2) red(`sell: list and cancel moved ${g0 - await gold(uid)}, want the fee ${f2}`);

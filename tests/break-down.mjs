@@ -16,7 +16,7 @@
 //   BD-5 THE ROW (doll.js breakWords): the first words are Break down, asked it names the parts, off in a hunt with why, and a Signature has no press.
 //   BD-6 WHAT DROPS BREAKS DOWN (S-225 C-1): for every Trait and every pair of Traits an open ground can roll, each part its homes pay is an item
 //        the server knows. A purple with a closed ground's Trait answered unknown_item for good.
-//   BD-7 A FOUND PIECE OUTLIVES ITS TRAIT'S MOVE (S-238): a cape or jewel Trait lent to an open ground (traits.js `movesTo`) goes home when its own ground opens. Each
+//   BD-7 A FOUND PIECE OUTLIVES ITS TRAIT'S MOVE (S-240): a cape or jewel Trait lent to an open ground (traits.js `movesTo`) goes home when its own ground opens. Each
 //        one's piece, found before, is then still worn, still gives its Trait, and still breaks down, into parts of the new home.
 //
 // mutant-anchors: supabase/migrations/1408-break-down.sql src/core/break-down.js src/shell/windows/inventory/doll.js

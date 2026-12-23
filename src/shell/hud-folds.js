@@ -15,7 +15,6 @@ export const FOLD_DEFAULTS = Object.freeze({
   'an.supplies': false,  // ...Supplies used
   'an.loot': false,      // ...Loot collected
   'pp.stats': false,     // the Party panel's DPS and HPS (the new cards open with them in a hunt: party-panel.js)
-  'pp.manage': false,    // ...the party's own controls under the new cards
   'hb.second': false,    // the new action bar's second row of ten
   'hb.controls': false,  // ...its combat controls
   'an.page': true,       // the new Analyzer's page under its tabs

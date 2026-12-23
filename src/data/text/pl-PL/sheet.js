@@ -30,7 +30,7 @@ export const SHEET = {
   bag_space: 'Miejsca w ekwipunku',
   need_more: 'Brakuje jeszcze {short}',
   hit_chance: 'Szansa trafienia',
-  critical_chance: 'Szansa na trafienie krytyczne',
+  critical_chance: 'Trafienie krytyczne',
   just_now: 'Przed chwilą',
   died_in: 'Śmierć {hunt:w}',
   minutes_ago: '{m} [minutę|minuty|minut] temu',

@@ -6,23 +6,47 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readHuntLog } from '../../session/hunt-records.js';
 import { huntOf } from '../../session/hunt-sections.js';
+import { characterSheetOf } from '../../session/character-sections.js';
+import { MONSTERS } from '../../data/monsters.js';
+import { isMet } from '../monster-facts.js';
 
 const STALE_MS = 5 * 60000;
 const ANSWERED = new WeakSet();   // the accounts whose first ask came back, with a log or without
-const LOGS = new WeakMap();   // the account -> { key, at, log }
+const LOGS = new WeakMap();   // the account -> { key, at, log, tell: what to draw again once the answer on its way is in, or null }
 
-/** { kills: { slot: { monster: n } }, items: Set of item ids }, or null until the server has said. `repaint` runs once a new answer is in. */
+/** { kills: { slot: { monster: n } }, items: Set of item ids }, or null until the server has said. `repaint` runs once a new answer is in, also for a
+ *  window that opens while another's ask is still out. */
 export function huntLog(ctx, repaint) {
   const account = ctx.account;
   if (!account) return null;
   const now = huntOf(ctx.character), key = now && !now.ended ? now.sessionId : 'town', was = LOGS.get(account), at = Date.now();
-  if (was && was.key === key && at - was.at < STALE_MS) return was.log;
-  const mine = { key, at, log: was ? was.log : null };
+  if (was && was.key === key && at - was.at < STALE_MS) {
+    if (was.tell && !was.log) was.tell.push(repaint);
+    return was.log;
+  }
+  const mine = { key, at, log: was ? was.log : null, tell: [repaint] };
   LOGS.set(account, mine);
-  const first = !ANSWERED.has(account), told = () => { ANSWERED.add(account); if (first) repaint(); };
-  readHuntLog(account).then((log) => { if (log && LOGS.get(account) === mine) { mine.log = log; if (!first) repaint(); } told(); }, told);
+  const first = !ANSWERED.has(account);
+  const told = (log) => {
+    const news = !!log && LOGS.get(account) === mine, tell = mine.tell;
+    if (news) mine.log = log;
+    mine.tell = null; ANSWERED.add(account);
+    if (news || first) for (const again of tell) again();
+  };
+  readHuntLog(account).then(told, () => told(null));
   return mine.log;
 }
 
 /** True once the server's first answer is in for `account`, whatever it said: until then a page can't tell "never killed" from "not asked yet". */
 export const logAnswered = (account) => !account || ANSWERED.has(account);
+
+let MET = null;
+/** This hero's Bestiary as the Book counts it, { slain, total }: the creatures a player can meet, `slain` null until the first answer. The
+ *  server's own pair also counts creatures of grounds that are not open, which have no page (town review T71): used only with no log to count from. */
+export function bestiaryOf(ctx, again) {
+  const cs = ctx.character, log = huntLog(ctx, again), said = ((cs && characterSheetOf(cs)) || {}).bestiary || null;
+  if (!cs || (!log && (!said || logAnswered(ctx.account)))) return said;
+  MET = MET || Object.keys(MONSTERS).filter(isMet);
+  const mine = log ? log.kills[cs.slot] || {} : null;
+  return { slain: mine ? MET.filter((id) => mine[id] > 0).length : null, total: MET.length };
+}

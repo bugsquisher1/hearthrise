@@ -85,6 +85,16 @@ export function seatItem(root, pane, key) {
   style(pane.querySelector('.it-acts'), 'bottom', why ? -(why.offsetHeight + 2) + 'px' : '');
 }
 
+/* The alerts and plates stand clear of this window as of any other (hud-room.js inTheWay): it is part of the Inventory's, so no size the shell
+   watches changes with it, and "Party ended" lay over the heroes' verdicts for minutes (town review T63). Asked when it opens, moves or closes. */
+const STOOD = new WeakMap();
+export function tellHud(pane, ctx) {
+  const b = pane.classList.contains('is-on') ? box(pane) : null, at = b && drawn(b) ? [b.left, b.top, b.right, b.bottom].map(Math.round).join() : '';
+  if ((STOOD.get(pane) || '') === at) return;
+  STOOD.set(pane, at);
+  if (typeof ctx.place === 'function') ctx.place();
+}
+
 /* THE ITEM DETAILS WINDOW'S PLACE: beside the Inventory, never over it while there is room (owner's review 2026-12-22: overlapping windows). */
 /** The least width the Item Details window reads at; under `SLIM` its rows drop to two columns. */
 export const PANE = Object.freeze({ gap: 4, least: 384, slim: 420 });

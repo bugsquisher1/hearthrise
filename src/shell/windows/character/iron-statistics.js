@@ -53,6 +53,6 @@ export function patchStatistics(root, ctx, sc, book) {
   draw(root.querySelector('.ic-b'), IK.sec(t('character.sec_resources')) + resources(cs, book) + bonusRows(cs, book));
   draw(root.querySelector('.ic-c'), IK.sec(t('character.sec_hunting')) + of('character.hunts', life.hunts)
     + (life.huntMs === null ? '' : IK.row(t('character.hunting_time'), time(life.huntMs))) + of('character.rare_drops', life.rares)
-    + huntingRows(cs, book) + of('sheet.deaths', life.deaths)
+    + huntingRows(ctx, book) + of('sheet.deaths', life.deaths)
     + GAP + IK.sec(t('character.sec_records')) + recordsHtml(cs));
 }

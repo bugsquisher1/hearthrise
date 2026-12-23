@@ -86,10 +86,9 @@ function ironTopbar(hud) {
     + '<div class="ht-tools">'
     + '<button type="button" class="hh-tool is-link" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-det-word">' + t('hud.top_details_aria') + '</span><span class="ht-hunt-word" hidden></span></button>'
     + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.top_summary') + '</button>' + hud.wayBackHtml()
-    + '<span class="ht-leaving" role="timer" hidden></span>'
     + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
-    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i></button></div>'
+    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i><span class="ht-leaving" hidden></span></button></div>'   // the wait stands in the press's own place
     + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
     + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + hud.targetHtml();
 }
@@ -205,10 +204,6 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   prop(leave.querySelector('.ht-leave-own'), 'hidden', !own || swap);
   if (ask) prop(ask, 'hidden', !sure);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
-  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
-  attr(leave, 'aria-label', says);
-  attr(leave, 'title', keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
-  attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
   /* LEAVING (the leave pends until the server's leave_at, 2026-10-31-live-horizon.sql): from the press
      until the hunt is over the button is off, and the line beside it says how long is left, counted
      to the SERVER's leave_at on the server's clock (CharacterSession.leaveCountdown), never a device
@@ -216,7 +211,15 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const over = !h || h.ended;
   const asked = leave.hasAttribute('data-pending');
   const cd = over ? null : ctx.character.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined);
-  const leaving = asked || cd !== null;
+  const leaving = asked || cd !== null, going = iron && leaving && !over;
+  /* ?ui=iron: the line stands in the plate itself, at the plate's own width (it read Leave Hunt, gray, beside "Leaving in 5s") */
+  if (iron && going !== !!leave.style.minWidth) leave.style.minWidth = going ? leave.offsetWidth + 'px' : '';
+  if (going) for (const w of leave.querySelectorAll('span:not(.ht-leaving)')) prop(w, 'hidden', true);
+  if (iron) prop(leave.querySelector('.ht-leave-q'), 'hidden', going);
+  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
+  attr(leave, 'aria-label', going ? null : says);
+  attr(leave, 'title', going ? null : keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
+  attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
   const line = el.querySelector('.ht-leaving');
   /* The wait is timed from the last moment the line had a countdown to show. */
   if (!leaving || over) LEAVE_SINCE.delete(el);

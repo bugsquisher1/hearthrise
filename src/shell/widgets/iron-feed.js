@@ -57,7 +57,7 @@ export function ironFeedHtml(ctx) {
   hudSheet(ctx.doc);
   return '<section class="hi-feed hi-piece" data-tab="loot"><div class="ik-tabs" role="tablist">'
     + TABS.map(([id, label]) => '<button type="button" role="tab" class="ik-tab" data-hs-act="feed-tab" data-x="' + id + '">' + label + '</button>').join('')
-    + '<button type="button" class="ik-tab hi-feed-chat" data-hs-act="feed-chat" title="' + t('windows.chat_peek_open') + '">' + t('windows.chat_peek_none') + '<b class="hk-n"></b> <kbd>' + t('controls.enter') + '</kbd></button></div>'
+    + '<button type="button" class="ik-tab hi-feed-chat" data-hs-act="feed-chat" title="' + t('windows.chat_peek_open') + '">' + t('windows.chat_peek_none') + '<b class="hk-n"></b> <kbd>' + t('controls.key_enter') + '</kbd></button></div>'
     + '<ol class="hi-feed-l is-loot"></ol><button type="button" class="hi-feed-log" data-hs-act="feed-log" aria-label="' + TABS[1][1] + '"><ol class="hi-feed-l is-combat"></ol></button>'
     + '<p class="hi-feed-none">' + t('hud.feed_none') + '</p>'
     + '<p class="hi-feed-ground ik"><span>' + t('hud.ground_loot') + '</span><button type="button" class="hh-tool" data-hs-act="feed-ground"></button></p></section>';

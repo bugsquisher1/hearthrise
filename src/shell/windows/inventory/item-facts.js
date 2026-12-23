@@ -16,18 +16,19 @@ import { DRINK_ITEMS } from '../../../data/drinks.js';
 import { CACHE, cacheGroundOf } from '../../../data/ground-caches.js';
 import { imbueBandOf } from '../../../data/imbue-rules.js';
 import { dec } from '../../../data/lang.js';
-import { whole, MINUS, shortTime } from '../../../render/format.js';
+import { whole, shortTime } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/details.js';
 import { freePiecesOf, piecesOf, wornPieceOf } from '../../../session/piece-sections.js';
 import { kindWords } from '../../item-lore.js';
 import { imbueOfItem, imbueEffect, imbueHours, imbueSlotOf } from '../../imbue-words.js';
-import { kindOf, statLines, baneKindName, namedFuelOf, isRemains, cookOf } from '../../bag-model.js';
+import { kindOf, statLines, namedFuelOf, isRemains, cookOf } from '../../bag-model.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { itemName, skillName } from '../../widgets/bits.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 import { gearLocked, huntGear, huntBase, huntOps, huntPendingSlots, huntSwapRefusal } from '../../gear-gate.js';
 import { itemOf, heroFacts, verdictsFor } from '../../item-verdicts.js';
+import { statName, statText } from '../../stat-names.js';
 import { bundleOutfitOf } from './outfit-bundle.js';
 import { selectedIds } from './selection.js';
 import { stackPieces } from './doll.js';
@@ -104,23 +105,8 @@ export function typeWords(id, piece) {
 }
 
 /* ── its numbers ── */
-const NAMES = Object.freeze({ defB: 'satchel.defense', atkB: 'bag.iv_attack', strB: 'bag.iv_strength', rangeAtkB: 'bag.iv_ranged', rangeStrB: 'bag.iv_ranged_str', magicAtkB: 'bag.iv_magic', magicStrB: 'bag.iv_magic_str',
-  critB: 'details.crit_chance', steadyPm: 'details.damage_reduction', meleePlus: 'bag.stat_melee_plus', rangedPlus: 'bag.stat_ranged_plus', magicPlus: 'bag.stat_magic_plus', defensePlus: 'bag.stat_defense_plus', hp: 'details.hp', mana: 'details.mana' });
-const SHORT = Object.freeze({ rangeAtkB: 'details.short_ranged_attack', rangeStrB: 'details.short_ranged_strength', magicAtkB: 'details.short_magic_attack', magicStrB: 'details.short_magic_strength', critB: 'details.short_crit', steadyPm: 'details.short_reduction', hp: 'details.short_health', mana: 'details.short_mana' });
-
+export { statName, statText };
 export const statsOf = (id) => new Map(id ? statLines(id).map((s) => [s.key, s.value]) : []);
-export function statName(key, short) {
-  const [k, kind] = key.split('.');
-  if (k === 'resistPm') return t('bag.iv_resist', { element: t('monster.el_' + kind) });
-  if (k === 'bane') return t('item.stat_bane', { kind: baneKindName(kind) });
-  return t((short && SHORT[k]) || NAMES[k]);
-}
-/** "+4", "−1.5%"; a resistance is damage not taken, so more of it reads as less. */
-export function statText(key, v) {
-  const k = key.split('.')[0], up = k === 'resistPm' ? v < 0 : v > 0, n = Math.abs(v);
-  return (up ? '+' : MINUS) + (k === 'critB' || k === 'bane' ? dec(Math.round(n * 1000) / 10) + '%' : k === 'steadyPm' || k === 'resistPm' ? dec(n / 10) + '%' : whole(n));
-}
-
 export function effectsOf(id, level) {
   const it = ITEMS[id] || {}, out = [], dr = DRINK_ITEMS[id], imb = imbueOfItem(id);
   if (it.heals > 0) out.push([t('details.restores_health'), whole(it.heals)]);

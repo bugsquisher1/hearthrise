@@ -21,6 +21,7 @@ export const CONTROLS = {
   take_anyway: 'Aceitar mesmo assim',
   abandon: 'Abandonar',
   enter: 'Entrar',
+  key_enter: 'Enter',
   enter_anyway: 'Entrar mesmo assim',
   enter_with_party: 'Entrar com o grupo',
   set_anyway: 'Definir mesmo assim',

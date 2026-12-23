@@ -30,6 +30,7 @@
 //  this load's console errors and a JPEG of the World; "Sent." and the rate
 //  limit read plainly. --mutate plants eight defects (two: the phone sheet answer line).
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { launchOptions } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';

@@ -1498,11 +1498,6 @@
         "bytes": 4253214,
         "on": "2026-12-23",
         "why": "the Culvert Bat keeps the hero it is on: monsters.js keepsTarget and its one reader in monster-roles.js"
-      },
-      {
-        "bytes": 4253215,
-        "on": "2026-12-23",
-        "why": "the Oak Wand's rows and the two first-hunt changes measured together on one tree"
       }
     ]
   }

@@ -141,7 +141,7 @@ export const YARD = {
   last_target_level: '{skill}, Nível Desejado Atingido',
   last_gold_reserve: '{skill}, Reserva de Ouro Atingida',
   start: 'Começar o Treino',
-  start_fee: 'Começar o Treino ({gold} gp)',
+  start_fee: 'Começar o Treino ({gold} gp/h)',
   stop: 'Parar o Treino',
   tip_stop: 'A hora já paga não é reembolsada.',
   why_hunting: '{name} está caçando. O treino fica na cidade.',

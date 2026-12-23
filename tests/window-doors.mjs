@@ -10,7 +10,7 @@
 // ci-run: node tests/window-doors.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
 //
-// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/styles/iron.css src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js src/shell/renderers.js src/shell/windows/training-door.js src/shell/windows/havora-door.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/settings.js src/shell/windows/settings-door.js src/shell/windows/report.js src/shell/windows/report-door.js src/shell/windows/friends.js src/shell/windows/inspect.js src/shell/windows/inspect-door.js src/shell/windows/character/index.js src/shell/windows/chat-crier-door.js src/shell/windows/configure-action-door.js src/shell/item-flavour-door.js
+// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/styles/iron.css src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js src/shell/renderers.js src/shell/windows/training-door.js src/shell/windows/havora-door.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/settings.js src/shell/windows/settings-door.js src/shell/windows/report.js src/shell/windows/report-door.js src/shell/windows/friends.js src/shell/windows/inspect.js src/shell/windows/inspect-door.js src/shell/windows/character/index.js src/shell/windows/chat-crier-door.js src/shell/windows/configure-action-door.js src/shell/item-flavour-door.js src/shell/windows/hunt-summary-iron.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real
 // presses, with one file of the window lost once. That the town loads none of it is tests/module-preload.mjs MP-7's and the site
@@ -50,7 +50,8 @@
 //   WD-WARM    the Inventory and Character come by themselves once the town stands (renderers.js warmWindows): no window opens, and the first open
 //              shows the bag with no loading line
 //   WD-IRON    under ?ui=iron: a first open stands at its full size while its code is held (the Shop: 600 px or more, its one line), then is the stall at once, its
-//              own body with it and no second loading line; and every other window comes behind the town with none opened by itself
+//              own body with it and no second loading line; and every other window comes behind the town with none opened by itself, the Hunt
+//              Report's stage too (final review 2026-12-23 B6: the first Leave Hunt opened it black on "Loading…")
 //   WD-JOIN    the join prompt, which opens itself, with its own file lost once: asked for again with nothing on screen; its sheets (summary.css,
 //              character.css) stand between windows.css and app.css, where play.html had them (lazy-sheet.js PLACED)
 //   WD-FLAVOUR the items' flavour lines (src/shell/item-flavour-door.js): the town asks for them by itself once it is up; a card drawn while
@@ -717,7 +718,7 @@ export async function checks(overrides, shots, opts = {}) {
       await ctx.close();
     }
     if (runs('WD-IRON')) { // WD-IRON: the new interface's windows, one wait each and fetched behind the town
-      const want = ['windows/shop-iron.js', 'windows/party-iron.js', 'windows/house-iron.js', 'windows/farm-body.js', 'windows/talents/iron.js', 'windows/tower.js', 'windows/tally.js'], came = new Set();
+      const want = ['windows/shop-iron.js', 'windows/party-iron.js', 'windows/house-iron.js', 'windows/farm-body.js', 'windows/talents/iron.js', 'windows/tower.js', 'windows/tally.js', 'windows/report-stage.js'], came = new Set();
       let go = () => {}; const gate = new Promise((ok) => { go = ok; });
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
         await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -842,6 +843,7 @@ const MUTANTS = [
   ['WD-WARM nothing comes behind the town', 'src/shell/renderers.js', 'for (const w of WARM) w.warm(refresh);', 'void refresh;'],
   ['WD-IRON the rest wait for their press', 'src/shell/renderers.js', 'if (uiIron(host.document)) next();', 'void next;'],
   ['WD-IRON a first open waits twice', 'src/shell/body-loader.js', 'await Promise.all(bodies.slice(before).map((b) => b.load()));', 'bodies.slice(before);'],
+  ['WD-IRON the Hunt Report\'s stage waits for the first report', 'src/shell/windows/hunt-summary-iron.js', ", 'report'), true);", ", 'report'));"],
   ['WD-IRON a window on its way is a small box', 'src/styles/iron.css', ' { height: 840px; }', ' { height: auto; }'],
   ['WD-JOIN a lost prompt is never asked for again', 'src/shell/window-door.js', 'again = setTimeout(heard, RETRY_MS); return;', 'return;'],
   ['WD-JOIN an open card\'s follow never takes over', 'src/shell/window-door.js', 'for (const f of mounts) f(); refresh(id);', 'refresh(id);'],

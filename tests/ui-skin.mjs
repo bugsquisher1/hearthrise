@@ -6,7 +6,11 @@
 //   node tests/ui-skin.mjs             the guard
 //   node tests/ui-skin.mjs --selftest  each check goes red on a planted defect
 //
-//   US-1  the switch: off unless asked (?ui=iron) or kept on this device; ?ui=off forgets it; a strange value is off
+//   US-1  the switch: off unless asked (?ui=iron), kept on this device or turned on by the team; ?ui=off keeps today's, ?ui=auto forgets; a
+//         strange value is no pick. The whole table of pick, team's word and screen (skinFor), and who is asked for the team's word before it draws
+//   US-10 the team's word heard on an open page (status.json `ui`): "off" takes the new interface down at once and tells the page once, whatever
+//         the device picked; "iron" waits for the next page; a file that could not be read changes nothing; Interface Style is offered only where
+//         there is a choice, and a pick outlives the address's own ?ui=
 //   US-2  every CSS rule a sheet adds after its first "IRON ·" mark is scoped :root[data-ui="iron"] (or body[data-ui="iron"], which
 //         mountUiSkin marks with it), so the switch off is today's game
 //   US-3  the sizes: S and M at 1920 and 1366, L the World less its edges, capped; under the switch an L row lies over the dock
@@ -33,7 +37,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pickUiSkin, mountUiSkin, uiIron, UI_SKIN_EVENT, UI_SKIN_KEY } from '../src/render/ui-skin.js';
+import { COMPUTER_QUERY, heardTeam, mountUiSkin, pickUiSkin, skinFor, uiIron, waitsForTeam, UI_SKIN_EVENT, UI_SKIN_KEY, UI_TEAM_KEY } from '../src/render/ui-skin.js';
+import { setStyle, styleOffered } from '../src/render/ui-style.js';
 import { MOBILE_QUERY } from '../src/render/mobile-query.js';
 import { ironWidth, IRON_L_MAX } from '../src/shell/iron-sizes.js';
 import * as WM from '../src/shell/window-manager.js';
@@ -90,21 +95,21 @@ function topLevel(list) {
 
 /* A page for mountUiSkin: <html>, <body> and <head> enough to hold data-ui and the sheet's <link>, a device store, and the phone query
    (MOBILE_QUERY only) that `phone(on)` flips as a resized window would. */
-function fakePage({ stored = 'iron', search = '', phone = false } = {}) {
+function fakePage({ stored = 'iron', search = '', phone = false, team = null, computer = true } = {}) {
   const el = () => { const a = {}; return { setAttribute: (k, v) => { a[k] = String(v); }, getAttribute: (k) => (k in a ? a[k] : null), removeAttribute: (k) => { delete a[k]; } }; };
   const links = [];
   const head = { insertBefore: (l, at) => { links.splice(at ? links.indexOf(at) : links.length, 0, l); l.parentNode = head;
     Object.defineProperty(l, 'nextSibling', { configurable: true, get: () => links[links.indexOf(l) + 1] || null }); l.remove = () => { links.splice(links.indexOf(l), 1); l.parentNode = null; }; } };
   const doc = { documentElement: el(), body: el(), head, createElement: () => el(),
     querySelector: (q) => (q === 'link[data-ui-sheet="iron"]' ? links.find((l) => l.getAttribute('data-ui-sheet') === 'iron') || null : null) };
-  const kept = { [UI_SKIN_KEY]: stored };
+  const kept = { [UI_SKIN_KEY]: stored, [UI_TEAM_KEY]: team }, went = [];
   const mq = { matches: phone, heard: [], addEventListener: (t, fn) => { if (t === 'change') mq.heard.push(fn); } };
   const told = [];
-  const win = { document: doc, location: { search }, HearthriseStorage: { get: (k) => kept[k] ?? null, set: (k, v) => { kept[k] = v; }, remove: (k) => { delete kept[k]; } },
-    matchMedia: (q) => (q === MOBILE_QUERY ? mq : { matches: false, addEventListener() {} }),
+  const win = { document: doc, location: { search, href: 'https://h.test/play.html' + search, reload: () => { went.push('reload'); }, replace: (u) => { went.push(u); } }, HearthriseStorage: { get: (k) => kept[k] ?? null, set: (k, v) => { kept[k] = v; }, remove: (k) => { delete kept[k]; } },
+    matchMedia: (q) => (q === MOBILE_QUERY ? mq : { matches: q === COMPUTER_QUERY && computer, addEventListener() {} }),
     CustomEvent: class { constructor(type, o) { this.type = type; this.detail = o && o.detail; } }, dispatchEvent: (e) => { told.push(e.type + ':' + e.detail); return true; } };
   const state = () => ({ html: doc.documentElement.getAttribute('data-ui'), body: doc.body.getAttribute('data-ui'), sheets: links.length, iron: uiIron(doc) });
-  return { win, state, told, phone(on) { mq.matches = on; for (const fn of mq.heard.slice()) fn({ matches: on }); }, heard: () => mq.heard.length,
+  return { win, state, told, kept, went, phone(on) { mq.matches = on; for (const fn of mq.heard.slice()) fn({ matches: on }); }, heard: () => mq.heard.length,
     add(name) { const l = el(); l.setAttribute('data-ui-sheet', name); head.insertBefore(l, null); }, order: () => links.map((l) => l.getAttribute('data-ui-sheet')).join() };
 }
 const drawsNothing = (s) => s.html === null && s.body === null && s.sheets === 0 && s.iron === false;
@@ -167,16 +172,48 @@ export function ownNames({ words = partWords, read = READ, rows = effectRows } =
   return bad;
 }
 
+/* the device's pick, the team's word, a computer: the skin */
+const TABLE = [['', '', true, ''], ['', '', false, ''], ['iron', '', true, 'iron'], ['iron', '', false, 'iron'], ['off', '', true, ''],
+  ['', 'iron', true, 'iron'], ['', 'iron', false, ''], ['iron', 'iron', false, 'iron'], ['off', 'iron', true, ''],
+  ['', 'off', true, ''], ['iron', 'off', true, ''], ['iron', 'off', false, ''], ['off', 'off', true, '']];
+
 function checks(o = {}) {
   const pick = o.pick || pickUiSkin, width = o.ironWidth || ironWidth, css = o.sheets || sheets(), rows = o.rows || SHELL_WINDOWS;
   const bad = [], fail = (id, what) => bad.push(id + ' ' + what);
   /* US-1 */
   const p = (s, st) => pick(s, st);
-  if (p('', null).skin !== '') fail('US-1', 'a device that never chose must have the current interface');
-  if (p('?ui=iron', null).skin !== 'iron' || p('?ui=iron', null).store !== 'iron') fail('US-1', '?ui=iron must turn it on and keep it');
-  if (p('?x=1', 'iron').skin !== 'iron' || p('?x=1', 'iron').store !== null) fail('US-1', 'a kept pick must hold over a reload, untouched');
-  if (p('?ui=off', 'iron').skin !== '' || p('?ui=off', 'iron').store !== '') fail('US-1', '?ui=off must turn it off and forget it');
-  if (p('?ui=glass', null).skin !== '' || p('', 'glass').skin !== '') fail('US-1', 'an unknown skin must be off');
+  if (p('', null).pick !== '') fail('US-1', 'a device that never chose holds no pick');
+  if (p('?ui=iron', null).pick !== 'iron' || p('?ui=iron', null).store !== 'iron') fail('US-1', '?ui=iron must turn it on and keep it');
+  if (p('?x=1', 'iron').pick !== 'iron' || p('?x=1', 'iron').store !== null) fail('US-1', 'a kept pick must hold over a reload, untouched');
+  if (p('?ui=off', 'iron').pick !== 'off' || p('?ui=off', 'iron').store !== 'off') fail('US-1', '?ui=off must pick today\'s and keep it');
+  if (p('?ui=auto', 'off').pick !== '' || p('?ui=auto', 'off').store !== '') fail('US-1', '?ui=auto must forget the pick');
+  if (p('?ui=glass', null).pick !== '' || p('', 'glass').pick !== '') fail('US-1', 'an unknown skin must be no pick');
+  const stands = o.skinFor || skinFor;
+  for (const [pk, team, pc, want] of TABLE) if (stands(pk, team, pc) !== want) fail('US-1', 'picked ' + JSON.stringify(pk) + ', the team says ' + JSON.stringify(team) + ', ' + (pc ? 'a computer' : 'a touch screen') + ': must be ' + JSON.stringify(want));
+  const waits = (x) => (o.waits || waitsForTeam)(fakePage(x).win);
+  if (!waits({ stored: null }) || !waits({ stored: null, team: 'iron' })) fail('US-1', 'a computer that never picked must hear the team before it draws');
+  for (const x of [{ stored: 'iron' }, { stored: 'off' }, { stored: null, search: '?ui=iron' }, { stored: null, phone: true }, { stored: null, computer: false }]) if (waits(x)) fail('US-1', 'a page whose interface the team\'s word cannot turn on waits for it: ' + JSON.stringify(x));
+  /* US-10 */
+  const hear = o.heard || heardTeam, drawn = (x) => { const g = fakePage(x); (o.mount || mountUiSkin)(g.win); return g; };
+  for (const x of [{ stored: null, team: 'iron' }, { stored: 'iron' }]) {
+    const g = drawn(x);
+    if (!drawsIron(g.state())) fail('US-10', 'must draw the new interface before the team\'s "off": ' + JSON.stringify(x));
+    hear(g.win, null);
+    if (!drawsIron(g.state()) || g.told.length || g.kept[UI_TEAM_KEY] !== (x.team || null)) fail('US-10', 'a file that could not be read changed the page: ' + JSON.stringify([x, g.state(), g.told, g.kept]));
+    hear(g.win, 'off'); hear(g.win, 'off');
+    if (!drawsNothing(g.state()) || g.told.join() !== UI_SKIN_EVENT + ':') fail('US-10', 'the team\'s "off" must take it down at once and tell the page once: ' + JSON.stringify([x, g.state(), g.told]));
+    g.phone(true); g.phone(false);
+    if (!drawsNothing(g.state()) || !drawsNothing(drawn({ ...x, team: g.kept[UI_TEAM_KEY] }).state())) fail('US-10', 'the team\'s "off" must hold through a size change and on the next page: ' + JSON.stringify(x));
+  }
+  const later = drawn({ stored: null });
+  hear(later.win, 'iron');
+  if (!drawsNothing(later.state()) || later.told.length || later.kept[UI_TEAM_KEY] !== 'iron') fail('US-10', 'turned on, an open page must keep today\'s until it loads again: ' + JSON.stringify([later.state(), later.told, later.kept]));
+  const offers = (x) => (o.offered || styleOffered)(fakePage(x).win);
+  if (offers({ stored: null }) || offers({ stored: 'iron', team: 'off' }) || offers({ stored: 'iron', phone: true })) fail('US-10', 'Interface Style is offered where there is nothing to pick');
+  if (!offers({ stored: null, team: 'iron' }) || !offers({ stored: 'off', team: 'iron' }) || !offers({ stored: 'iron' }) || !offers({ stored: null, team: 'iron', computer: false })) fail('US-10', 'Interface Style is missing where the player can pick');
+  const swap = fakePage({ stored: null, team: 'iron', search: '?ui=iron&friend=abcdefghij' });
+  (o.setStyle || setStyle)(swap.win, 'off');
+  if (swap.kept[UI_SKIN_KEY] !== 'off' || swap.went.join() !== 'https://h.test/play.html?friend=abcdefghij') fail('US-10', 'a pick must be kept and the page loaded again without the address\'s own ?ui=: ' + JSON.stringify([swap.kept, swap.went]));
   /* US-2 */
   for (const [f, text] of Object.entries(css)) for (const sel of unscoped(text)) fail('US-2', f + ': "' + sel + '" is not scoped :root[data-ui="iron"]');
   /* US-3 */
@@ -217,10 +254,16 @@ function checks(o = {}) {
   const dock = { left: 1172, top: 600, width: 180, height: 154 };
   if (foot(990, 472, 768, [dock], 12) !== 588) fail('US-8', 'a floating window over the dock\'s column may reach y ' + foot(990, 472, 768, [dock], 12) + ', not one gap above the dock (588)');
   if (foot(109, 472, 768, [dock], 12) !== 756) fail('US-8', 'a floating window beside the dock is held by it: y ' + foot(109, 472, 768, [dock], 12));
-  /* ...and a docked window is placed under the target's frame by the height its content needs, not the cap the last pass gave it (Work cut at 1366) */
-  const capped = { style: { maxHeight: '359px' }, get offsetHeight() { return this.style.maxHeight ? 359 : 520; } };
+  /* ...and a docked window is placed under the target's frame by the height its content needs, not the cap the last pass gave it (Work cut at 1366); a list
+     scrolled in it, which the browser pulls up while the cap is off, stands where it stood (2026-12-23) */
+  const list = { scrollTop: 36 };
+  const capped = { style: { maxHeight: '359px' }, querySelectorAll: () => [list], querySelector: () => null, get offsetHeight() { if (this.style.maxHeight) return 359; list.scrollTop = 10; return 520; } };
   const need = (o.needed || NEEDED)(capped);
   if (need !== 520 || capped.style.maxHeight !== '359px') fail('US-8', 'a capped window measures ' + need + ' px with its cap ' + JSON.stringify(capped.style.maxHeight) + ', not the 520 its content needs, cap kept');
+  if (list.scrollTop !== 36) fail('US-8', 'a list scrolled to 36 px stands at ' + list.scrollTop + ' after its window was measured');
+  /* ...counting what a trim took from its body: Loadouts, trimmed at 1366x641, "fit" and left its Save under the scroll */
+  const trimmed = { ...{ style: { maxHeight: '359px' } }, offsetHeight: 359, querySelectorAll: () => [], querySelector: () => ({ style: { maxHeight: '300px' }, scrollHeight: 420, clientHeight: 300 }) };
+  if ((o.needed || NEEDED)(trimmed) !== 479) fail('US-8', 'a trimmed window measures ' + (o.needed || NEEDED)(trimmed) + ' px, not the 479 its content needs');
   /* US-6 */
   const src = readFileSync(join(ROOT, 'src', 'shell', 'iron-sizes.js'), 'utf8');
   const m = /const EDGE = (\d+), MIN_W = (\d+);/.exec(src);
@@ -252,8 +295,17 @@ function selftest() {
   const say = (ok, what) => { console.log((ok ? '  ok    ' : '  FAILED ') + what); if (!ok) n++; };
   const has = (bad, id) => bad.some((b) => b.startsWith(id + ' '));
   say(!checks().length, 'the tree is green');
-  say(has(checks({ pick: () => ({ skin: 'iron', store: null }) }), 'US-1'), 'US-1: a switch that is always on is red');
-  say(has(checks({ pick: (s) => (/ui=off/.test(s) ? { skin: 'iron', store: 'iron' } : pickUiSkin(s, null)) }), 'US-1'), 'US-1: ?ui=off that leaves it on is red');
+  say(has(checks({ pick: () => ({ pick: 'iron', store: null }) }), 'US-1'), 'US-1: a switch that is always on is red');
+  say(has(checks({ pick: (s) => (/ui=off/.test(s) ? { pick: 'iron', store: 'iron' } : pickUiSkin(s, null)) }), 'US-1'), 'US-1: ?ui=off that leaves it on is red');
+  say(has(checks({ skinFor: (a, b, c) => skinFor(a, b === 'off' ? '' : b, c) }), 'US-1'), 'US-1: a pick that beats the team\'s "off" is red');
+  say(has(checks({ skinFor: (a, b) => skinFor(a, b, true) }), 'US-1'), 'US-1: the new interface turned on for a tablet is red');
+  say(has(checks({ waits: () => false }), 'US-1'), 'US-1: a first visit drawn before the team is heard is red');
+  say(has(checks({ waits: () => true }), 'US-1'), 'US-1: a phone that waits for the team is red');
+  say(has(checks({ heard: (w, said) => { if (said !== 'off') heardTeam(w, said); else w.HearthriseStorage.set(UI_TEAM_KEY, said); } }), 'US-10'), 'US-10: an "off" that waits for the next page is red');
+  say(has(checks({ heard: (w, said) => heardTeam(w, said === null ? 'off' : said) }), 'US-10'), 'US-10: a file that could not be read taken for "off" is red');
+  say(has(checks({ offered: () => true }), 'US-10'), 'US-10: Interface Style offered to everyone is red');
+  say(has(checks({ setStyle: (w, v) => { w.HearthriseStorage.set(UI_SKIN_KEY, v); w.location.reload(); } }), 'US-10'), 'US-10: a pick the address takes back is red');
+  say(has(checks({ needed: (w) => { const was = w.style.maxHeight; w.style.maxHeight = ''; const h = w.offsetHeight; w.style.maxHeight = was; return h; } }), 'US-8'), 'US-8: a measure that forgets a trimmed body is red');
   say(has(checks({ sheets: { 'x.css': '.a{color:red}\n/* ══ IRON · hud ══ */\n.hs-win{color:var(--m-gold)}' } }), 'US-2'), 'US-2: an unscoped rule after the mark is red');
   say(!has(checks({ sheets: { 'x.css': '.a{color:red}\n/* ══ IRON · hud ══ */\n:root[data-ui="iron"] .hs-win{color:var(--m-gold)}' } }), 'US-2'), 'US-2: a scoped rule passes, and a rule before the mark is not its business');
   say(has(checks({ ironWidth: (s, w) => (s === 'm' ? 880 : ironWidth(s, w)) }), 'US-3'), 'US-3: an M that ignores the small screen is red');

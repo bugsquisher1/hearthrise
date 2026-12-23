@@ -12,7 +12,7 @@
 //   ROWS      a setting by id: the registry's row with `k`, the key of its words (src/data/text/setwin.js: k the label, k_h the help)
 //   FLOATS, PRESETS    the combat text table and its presets
 //   PLAN      where each HUD panel stands on the little screen: [x, y, w, h] on a 330 by 186 screen
-//   KEEP      the rows Restore Defaults never touches: a player's language is not a default, nor who may see or reach them
+//   KEEP      the rows Restore Defaults never touches: a player's language or interface is not a default, nor who may see or reach them
 // PURE ESM DATA.
 // ════════════════════════════════════════════════════════════════════════
 import { SETTINGS } from './settings.js';
@@ -25,7 +25,7 @@ export const SCOPES = Object.freeze(['hero', 'all', 'account', 'device']);
 const LIVE = new Map(SETTINGS.map((r) => [r.id, r]));
 /* the words of a live row, where its id does not say them */
 const WORDS = Object.freeze({
-  'ui.language': 'lang', 'ui.tips': 'tips', 'ui.windowOpacity': 'alpha', 'ui.idleMotion': 'idle', 'ui.monsterNames': 'names', 'ui.showEveryWindow': 'every',
+  'ui.language': 'lang', 'ui.style': 'style', 'ui.tips': 'tips', 'ui.windowOpacity': 'alpha', 'ui.idleMotion': 'idle', 'ui.monsterNames': 'names', 'ui.showEveryWindow': 'every',
   'ui.stackWindows': 'stack', 'ui.useLines': 'uses', 'sound.on': 'sfx', 'sound.volume': 'vol', 'fx.self': 'fx_self', 'fx.peer': 'fx_peer',
   'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.data': 'data', 'account.delete': 'del',
   'panel.alerts': 'hud_alerts', 'panel.online': 'hud_online', 'panel.chat-peek': 'hud_chat', 'panel.events': 'hud_events', 'panel.hunt-topbar': 'hud_bar',
@@ -99,7 +99,7 @@ export const PAGES = Object.freeze([
     sec('general', 'all', ['ui.language', 'ui.tips', 'ui.idleMotion', 'ui.monsterNames', 'ui.showEveryWindow', 'ui.stackWindows', 'ui.useLines']),
     sec('windows', 'hero', ['ui.windowOpacity'])),
   page('hud', sec('hud', 'hero', Object.keys(PLAN), 'plan')),
-  page('display', sec('screen', 'device', ['screen.size', 'screen.full', 'screen.fps', 'screen.stats'])),
+  page('display', sec('screen', 'device', ['ui.style', 'screen.size', 'screen.full', 'screen.fps', 'screen.stats'])),
   page('combat',
     sec('presets', 'hero', ['text.from', 'loot.ground', ...FLOATS.flatMap((f) => FLOAT_TARGETS.map((t) => 'float.' + f + '.' + t))], 'presets')),
   page('effects', sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
@@ -116,7 +116,7 @@ export const PAGES = Object.freeze([
 ]);
 export const PAGE_INDEX = Object.freeze(Object.fromEntries(PAGES.map((p) => [p.id, p])));
 
-export const KEEP = Object.freeze(['ui.language', 'help.replay', 'social.online', 'social.whispers', 'social.invites']);
+export const KEEP = Object.freeze(['ui.language', 'ui.style', 'help.replay', 'social.online', 'social.whispers', 'social.invites']);
 /* The settings a page's Restore Defaults puts back: what it holds that has a default, less KEEP. */
 export const restorable = (id) => PAGE_INDEX[id].sections.flatMap((s) => s.rows).filter((r) => !KEEP.includes(r) && ROWS[r].type !== 'action').map((r) => ROWS[r]);
 /* The page a press elsewhere asks for by the live window's category (window-manager.js openTab). */

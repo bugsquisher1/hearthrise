@@ -128,6 +128,15 @@ try {
     if (lost.length) hidden.push(set + ': ' + lost.join(' '));
   }
   step('EW-3 the three lines on weapons stay in sight', !hidden.length, hidden.join(' | '));
+  /* a square drawn under a pointer that rests opens nothing (Fable review 2026-12-23 B7: Mend's card stood over the colors as the screen opened) */
+  const tip = () => page.evaluate(() => { const e = document.querySelector('.id-tip'); return !!e && !e.hidden; });
+  await page.hover('[data-id-ability]');
+  await page.waitForTimeout(200);
+  const moved = await tip();
+  await page.evaluate(() => { document.querySelector('.id-tip').hidden = true; document.querySelector('[data-id-set="mage"]').click(); });
+  await page.waitForTimeout(500);
+  step('EW-3 a card opens for a pointer that moves, none for one that rests', moved && !(await tip()), 'moved ' + moved + ', at rest ' + await tip());
+  await page.click('[data-id-set="ranger"]');
   await page.fill('[name=hero]', 'x');
   await page.click('[data-id-enter]');
   const short = await says();

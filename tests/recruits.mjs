@@ -42,7 +42,7 @@ import { RECRUITS, RECRUIT_GIVEN, RECRUIT_FAMILY } from '../src/data/recruits.js
 import { STARTER_SETS, HERO_KIT } from '../src/data/start-kit.js';
 import { ITEMS } from '../src/data/items.js';
 import { roleForWeapon, shootsItem, wornRoleKey } from '../src/data/hunt-roles.js';
-import { ROLE_SKILL } from '../src/data/hunt-tutorial.js';
+import { ROLE_SKILL } from './_role-wear.mjs';
 import { pressMade } from './_slots.mjs';
 
 const ANY = '1136-recruit-any-count.sql';   // the offer's body as it stands (1053's, restated for any company under four)

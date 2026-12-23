@@ -25,8 +25,7 @@
 //   tutorial-no-wall       no Got it recorder or shell facts: never a wall; no card names an empty slot
 //   tutorial-never-backward  town -> Thicket -> town -> Sewer -> town -> Cellar, reloading between:
 //                          the pointer never moves back (#58, Andy 10-22)
-//   coach-gear-by-level    "What next" names the next gear at the next Level, only pieces a player can get
-//                          and the role wears (Tyler 2026-10-24: gear is worn by the hero's Level)
+//   unlocks-a-player-can-get  a skill's or a Level's next unlock (src/data/skill-unlocks.js) names only pieces a player can get, gear by the hero's Level
 //   what-next-hall-gold    idle gold names the hall (newcomer audit v0.3.10): the House the purse covers leads What next, then the open works' next
 //                          work at the server's quote; never uncovered, hidden, or without the hall_works section
 //   coach-hold             a card the server finishes stays up long enough to read; the player's own press moves it at once
@@ -48,6 +47,7 @@ import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { openManifest } from '../../src/data/world/art-budget.js';
 import { casesDone } from '../_mutant-batch.mjs';
+import { wornByRole } from '../_role-wear.mjs';
 
 const V = sourceQuery(ROOT);
 const SEWER = ['drain_rat', 'sump_slime', 'culvert_bat', 'cistern_spider', 'kobold_tosher', 'rat_king'];
@@ -386,27 +386,16 @@ const cases = {
       advised: charLevel < 5 ? 'mill_cellar' : 'wickstead', ...more });
     const THICKET = 'meadowbrook_thicket', WICK = 'wickstead', GLADE = 'mosslight_glade', WARRENS = 'coppercap_warrens', CUT = 'bellstone_cut';
     const walk = [
-      /* Level, the facts of the stop, what the card's one line must say */
-      /* one hero first (Tyler RD-Q6 a): the server's recruit press, once ready, leads the line */
+      /* Level, the facts of the stop, what the card's one line must say. EVERY LINE IS A PRESS (owner 2026-12-23): no gear, ground or price that only time brings */
       ['one hero, the recruits ready', 10, { roster: roster(1), gold: 15000, visited: new Set([THICKET]), recruits: { ready: true, count: 3, level: 10 } }, 'Open Heroes and recruit 3 heroes'],
-      /* BETTER GEAR AT MOST FIVE LEVELS AHEAD (designer, 12-targets 22.9, lane/pace-20plus; QA pass 13: a Level 5 was told Mosslight Glade, 11 over
-         it): the Glade (16) is named from 11, so at 10 the party for the advised ground leads and no gear line is said */
-      ['two heroes, the Glade six Levels up', 10, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Find a party for Wickstead'],
-      ['two heroes, the Glade unwalked', 11, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Better gear: Mosslight Glade, Level 16'],
-      ['the Glade walked, 41k: the hero, never the Farmstead', 17, { gold: 41172, visited: new Set([THICKET, WICK, GLADE, WARRENS]), home: { owned: true, next: { name: 'Farmstead', gold: 2500, items: [{ id: 'normal_log', qty: 40 }] } } }, 'Next goal: a third hero slot, 50,000 gp'],
-      ['the purse is there', 18, { gold: 50000, visited: new Set([THICKET, WICK, GLADE]) }, 'Buy a third hero slot for 50,000 gp'],
-      /* an empty slot with the purse for the next one: the recruits, never a sale (lane/c-hollow-proofs: at 15,000 gp the purse was too short for any
-         offer, so the mutant that sells a slot past an empty one escaped once its plant could load) */
-      ['the purse is there, the recruits ready', 18, { gold: 50000, roster: roster(1), visited: new Set([THICKET, WICK, GLADE]), recruits: { ready: true, count: 3, level: 10 } }, 'Open Heroes and recruit 3 heroes'],
-      ['the Glade walked, the Warrens fifteen Levels up: no dare', 17, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Find a party for Wickstead'],
-      ['the same at sixteen', 16, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Find a party for Wickstead'],
-      ['out of stamina, gold in hand', 20, { gold: BLOCK.price + 3000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), staminaMs: 60000, refill: BLOCK }, TOP_UP],
-      /* Bellstone Cut (24-35) opened between the Glade and the Warrens (v0.3.21): its iron is the best a 27 may walk to, so it leads the card until
-         this hero has been there; the tally's stop is a hero who has */
-      ['the Cut unwalked', 27, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), tally: { held: 0, paid: 0, weight: true } }, 'Better gear: Bellstone Cut, Level 24'],
-      ['no task held, past the Sewer', 27, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS, CUT]), tally: { held: 0, paid: 0, weight: true } }, 'Take a task on Tamsin\'s Tally (Q)'],
-      /* THE GLADE'S RUNG: the longest stretch with nothing new to wear ends at Level 22, on a piece made from what the Glade drops */
-      ['nothing to buy: the gear', 21, { inParty: true, gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), land: null }, 'Next gear at Level 22: Houndskin Cloak (Mosslight Glade)'],
+      ['the Glade five Levels up: the ground the list recommends', 11, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Open Hunts and start Wickstead'],
+      ['the Glade at its Level, unwalked', 16, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Open Hunts and start Mosslight Glade for better equipment'],
+      ['the Glade walked, 41k: never the Farmstead its logs are short of', 17, { gold: 41172, visited: new Set([THICKET, WICK, GLADE, WARRENS]), home: { owned: true, next: { name: 'Farmstead', gold: 2500, items: [{ id: 'normal_log', qty: 40 }] } } }, 'Open Hunts and start Wickstead'],
+      ['the same, its logs in the bag', 17, { gold: 41172, visited: new Set([THICKET, WICK, GLADE, WARRENS]), bag: { normal_log: 40 }, home: { owned: true, next: { name: 'Farmstead', gold: 2500, items: [{ id: 'normal_log', qty: 40 }] } } }, 'Buy the Farmstead in the House'],
+      ['out of stamina, gold in hand', 20, { gold: BLOCK.price + 3000, visited: new Set([GLADE, WARRENS]), staminaMs: 60000, refill: BLOCK }, TOP_UP],
+      /* Bellstone Cut (24-35) opened between the Glade and the Warrens (v0.3.21): its iron is the best a 27 may walk to */
+      ['the Cut unwalked', 27, { gold: 1000, visited: new Set([GLADE, WARRENS]) }, 'Open Hunts and start Bellstone Cut for better equipment'],
+      ['no task held, past the Sewer', 27, { gold: 1000, visited: new Set([GLADE, WARRENS]), tally: { held: 0, paid: 0, weight: true } }, 'Take a task on Tamsin\'s Tally (Q)'],
     ];
     for (const [what, lv, more, want] of walk) {
       const g = at(lv, more);
@@ -414,9 +403,6 @@ const cases = {
       if (!Array.isArray(g.also) || g.also.includes(g.text)) return what + ': the rest of the goals read ' + JSON.stringify(g.also);
       if (!/^goal_[a-z0-9_]+$/.test(g.id)) return what + ': the id ' + g.id + ' is not a coach key';
     }
-    /* NO SALE PAST AN EMPTY SLOT, in any of the card's lines (the free hero leads, so the first line alone could not tell: lane/c-hollow-proofs) */
-    const emptyFull = at(18, { gold: 50000, roster: roster(1), visited: new Set([THICKET, WICK, GLADE]) });
-    if ([emptyFull.text, ...emptyFull.also].some((x) => /hero slot for/.test(x))) return 'with a slot empty and the purse full the card sells a slot: ' + JSON.stringify([emptyFull.text, ...emptyFull.also]);
     /* the walk's every stop is doable with what the stop holds: each ground it names is a real, open, row; a press it names is a real window */
     for (const hunt of [GLADE, CUT, WARRENS]) if (!M.HUNTS[hunt] || M.HUNTS[hunt].staged) return hunt + ' is named and not open';
     /* the empty land, which led the card for a hunter, waits behind every goal with a press */
@@ -426,19 +412,8 @@ const cases = {
        press with nothing to decide, so it never stands over a goal) */
     const ripe = at(17, { gold: 41172, visited: new Set([GLADE, WARRENS]), land: { planted: 2, ready: { turnip: 2 } } });
     if (/^Harvest/.test(ripe.text) || !ripe.also.some((x) => /^Harvest 2 Turnip plots on the Farm/.test(x))) return 'ready crops read ' + JSON.stringify([ripe.text, ...ripe.also]);
-    /* a party hears the step for the party, and no pitch */
-    const inParty = at(12, { inParty: true, visited: new Set([THICKET]), gold: 0 });
-    /* (12-targets 22.6: one name an answer. The better gear is the Glade, the list's own tag, and no ground past it is named while it is new) */
-    if ([inParty.text, ...inParty.also].some((t) => /Invite|Find a party|Next ground|Next Hunting Ground/.test(t)) || ![inParty.text, ...inParty.also].includes('Better gear: Mosslight Glade, Level 16')) return 'in a party it reads ' + JSON.stringify(inParty);
-    const walked = at(17, { visited: new Set([THICKET, WICK, GLADE]) });
-    if (![walked.text, ...walked.also].includes('Next Hunting Ground: Bellstone Cut, Level 24+')) return 'with the Glade walked it reads ' + JSON.stringify(walked);
-    /* ...and at 5 the next ground is said, never a gear ground past five Levels up (12-targets 22.9), in no line of the card */
-    const five = at(5, { visited: new Set([THICKET]), advised: THICKET });
-    const sixUp = at(10, { gold: 15000, visited: new Set([THICKET, WICK]) });
-    if (![five.text, ...five.also].includes('Next Hunting Ground: Wickstead, Level 12+') || [five, sixUp].some((g) => [g.text, ...g.also].some((t) => /^Better gear/.test(t)))) return 'at 5 and 10 it reads ' + JSON.stringify([five, sixUp]);
-    /* a hero in its first Levels, before its recruits, hears no pitch (lane/a-party-coach-card) */
-    const cellar = at(3, { visited: new Set(['mill_cellar']) });
-    if ([cellar.text, ...cellar.also].some((t) => /^Find a party for/.test(t))) return 'a lone Level 3 hears a party pitch: ' + JSON.stringify(cellar);
+    /* a hunting hero is told no hunt, and with the land planted it is told nothing */
+    if (at(12, { huntId: WICK, land: { planted: 2, ready: {} } }) !== null) return 'mid-hunt with nothing to press the card reads ' + JSON.stringify(at(12, { huntId: WICK, land: { planted: 2, ready: {} } }));
     /* a stamina quote the purse can't pay, or a hero with plenty left, says nothing */
     const tops = (more) => whatNext(at(20, { visited: new Set([GLADE, WARRENS]), refill: BLOCK, ...more })).includes('beside stamina');
     if (tops({ gold: BLOCK.price - 1, staminaMs: 60000 }) || tops({ gold: BLOCK.price + 3000, staminaMs: 1800000 })
@@ -448,7 +423,7 @@ const cases = {
     const { coachHtml, actCoach } = await import(pathToFileURL(join(M.root, 'src/shell/launcher-coach.js')).href + V);
     const reader = { read: () => null, record: { residue: {} }, setResidue: () => {} };
     const html = coachHtml(reader, hunter, false);
-    if (!/<span class="hs-coach-text">Next goal: a third hero slot, 50,000 gp/.test(html) || !/data-hs-act="coach-more"/.test(html) || !/class="hs-coach-also" hidden/.test(html) || !html.includes('Plant a seed on the Farm')) return 'the card draws ' + html;
+    if (!/<span class="hs-coach-text">Open Hunts and start Wickstead/.test(html) || !/data-hs-act="coach-more"/.test(html) || !/class="hs-coach-also" hidden/.test(html) || !html.includes('Plant a seed on the Farm')) return 'the card draws ' + html;
     /* More works where What next stands (played 11-04: in town the card sits inside the row's <nav>, so a press on More reached nothing), and stays open through a repaint of that row */
     const also = { hidden: true }, more = { textContent: 'More', setAttribute() {} };
     const ptr = { getAttribute: () => hunter.id, classList: { toggle() { throw new Error('toggled the window line'); } }, querySelector: (q) => (q === ':scope > .hs-coach-more' ? more : q === ':scope > .hs-coach-also' ? also : null) };
@@ -463,7 +438,7 @@ const cases = {
   'what-next-hall-gold': async (M) => {
     /* IDLE GOLD NAMES THE HALL (newcomer audit v0.3.10, 2026-12-13: 300,000 to 700,000 gold by day two and nothing pointed at the House deed or
        the works, which 1228 opens with it). What next names the House the moment the purse covers it, ahead of the step up and the party, and
-       once the works are open, the next work at the server's quote; never one the purse does not cover, never without the server's hall_works
+       once the works are open, the next work at the server's quote; never one the purse does not cover, never a work without the server's hall_works
        section, never with the House hidden. Every price is the data's own (the catalogue the server is generated from). */
     const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
     const SH = await imp('src/data/shops.js'), W = await imp('src/data/wage.js'), HW = await imp('src/data/hall-works.js');
@@ -478,7 +453,7 @@ const cases = {
     const at = (more) => M.tut.nextGoal({ charLevel: 11, role: 'tank', skillLevel: 11, defenseXp: 90, land: null, inParty: false, gold: 500000, roster: [], visited: new Set([THICKET, WICK]),
       staminaMs: 28800000, refill: null, tally: { held: 1 }, advised: WICK, home: house, works: shut, ...more });
     const all = (g) => (g ? [g.text, ...g.also] : []);
-    const step = 'Better gear: Mosslight Glade, Level 16';
+    const step = 'Open Hunts and start Wickstead';
     /* day two, 500,000 gold, no House: the House leads, over the step up */
     const day2 = at();
     if (!day2 || day2.text !== 'Buy the House (E)' || !day2.also.includes(step)) return 'day two with ' + houseGold + ' covered reads ' + JSON.stringify(all(day2));
@@ -486,17 +461,17 @@ const cases = {
     /* short of it: the House is not named (it is no goal yet), the step up leads */
     const short = at({ gold: houseGold - 1 });
     if (all(short).some((x) => /House/.test(x)) || short.text !== step) return 'one gold short reads ' + JSON.stringify(all(short));
-    /* a deed that asks for materials is no gold goal: it keeps its old place behind the step up */
+    /* a deed whose materials are not in the bag is no press yet */
     if (at({ home: farm }).text !== step) return 'the Farmstead leads the line: ' + JSON.stringify(all(at({ home: farm })));
-    /* the House hidden (the Path has not opened it), or no hall_works section: nothing leads from the hall */
+    /* the House hidden (the Path has not opened it): nothing is built in it. No hall_works section: no work is named */
     if (at({ shown: (id) => id !== 'house' }).text !== step) return 'a hidden House leads the line';
-    if (at({ works: null }).text !== step) return 'with no hall_works section the hall leads the line';
+    if (all(at({ home: farm, works: null })).some((x) => /hall work/.test(x))) return 'with no hall_works section a hall work is named';
     /* what is wrong now still comes first: no armor */
     if (at({ defenseXp: 0 }).text !== 'Buy gloves or a belt in the Shop to train Defense') return 'the hall goal stands over the armor line';
-    /* THE WORKS, OPEN: the next work at the server's quote leads; short of it, no work line at all */
+    /* THE WORKS, OPEN: the next work at the server's quote is the last thing named, a look and never the lead (2026-12-23); short of it, no work line at all */
     const want = 'Build the next hall work for ' + workGold.toLocaleString('en-US') + ' gp (E)';
     const built = at({ home: farm, works: open, gold: workGold + 1000 });
-    if (!built || built.text !== want) return 'the works open with ' + workGold + ' covered reads ' + JSON.stringify(all(built));
+    if (!built || built.text !== step || built.also[built.also.length - 1] !== want) return 'the works open with ' + workGold + ' covered reads ' + JSON.stringify(all(built));
     if (all(at({ home: farm, works: open, gold: workGold - 1 })).some((x) => /hall work/.test(x))) return 'a work the purse does not cover is named';
     if (!/^goal_[a-z0-9_]+$/.test(built.id) || built.id === day2.id) return 'the hall goal ids ' + JSON.stringify([day2.id, built.id]);
     /* FROM THE SERVER'S SECTIONS (tutorial-sections.js pointerCardOf): the House owned, the works open, the purse past the work's quote */
@@ -511,7 +486,7 @@ const cases = {
       home: { tier: 1, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned: true, gold: houseGold, items: [] }], rooms: [] },
       hall_works: { owned: 0, count: 8, open: true, missing: 0, level: S, per_day: 5, bought_today: 0, available: true, why: null, next: { work: 0, price: workGold } } };
     const card = pointerCardOf({ read: (k) => env[k] });
-    if (!card || card.text !== want) return 'from the server\'s sections What next reads ' + JSON.stringify(card && all(card));
+    if (!card || !all(card).includes(want)) return 'from the server\'s sections What next reads ' + JSON.stringify(card && all(card));
     return null;
   },
   'sewer-on-the-map': (M) => {
@@ -1190,7 +1165,7 @@ const cases = {
     for (const role of ['tank', 'melee_dps', 'ranger', 'mage', 'healer']) {
       const w = M.tut.WEIGHT_FOR_ROLE[role];
       const piece = Object.entries(M.items.ITEMS).find(([, it]) => it.slot === 'helmet' && M.coreModel.ARMOUR_WEIGHT[it.armourClass] === w && it.reqLv <= 5);
-      if (!piece || !M.tut.wornByRole(piece[0], role)) return 'Tamsin\'s card advises ' + w + ' for a ' + role + ', which costs its style (' + (piece && piece[0]) + ')';
+      if (!piece || !wornByRole(piece[0], role)) return 'Tamsin\'s card advises ' + w + ' for a ' + role + ', which costs its style (' + (piece && piece[0]) + ')';
     }
     const pays = said('tamsin_pays');
     if (!pays || !pays.text.includes(M.tally.tallyTask('thicket_gray_whelps').gold + ' gp from Tamsin')) return 'the paid card reads ' + JSON.stringify(pays && pays.text);
@@ -1498,38 +1473,6 @@ const cases = {
     const atClub = { ...atCloak, carried: { ...juiced.carried, chalked_fire_rune: 45 }, levelXp: M.xp.charXpForLevel(kclub.reqLv), charLevel: kclub.reqLv, weapon: 'practice_club' };
     const kc = say(R(atClub));
     if (kc && (kc.id === 'klappas_club' || /Reforge/.test(kc.text || ''))) return 'a card still reforges the club: ' + JSON.stringify(kc && { id: kc.id, text: kc.text });
-    /* What next names the rung below its Level, for every role, and never a bench (the line that said "Level 12: Grayjaw's Ruff") */
-    for (const role of ['tank', 'melee_dps', 'ranger', 'mage', 'healer']) {
-      const g = whatNext(M.tut.nextGoal({ charLevel: cloak.reqLv - 1, role, skillLevel: 5, defenseXp: 9, land: null, inParty: false }));
-      if (!g.includes('Next gear at Level ' + cloak.reqLv + ': ' + cloak.n) || /, made (at|in) /.test(g)) return role + ': What next reads ' + JSON.stringify(g);
-    }
-    /* NO BENCH MAKES A WEAPON (Tyler 2026-11-18, lane/d-drop-homes): every role's next tier leads with a drop, so no What next gear line names a bench
-       (a Level 12 Ranger read "Longbow, made at Crafting 15" until the recipe was cut). Each role, below tiers 2, 3 and 4. */
-    const lines = (L, role) => { const g = M.tut.nextGoal({ charLevel: L, role, skillLevel: L, defenseXp: 9, land: null, inParty: false }); return [g.text, ...g.also]; };
-    /* (a Level under each tier's wear: 12-targets 8.3 wears tier t from 20 x (t - 1) less 10, src/data/gear-tiers.js MATERIAL_TIERS) */
-    const { MATERIAL_TIERS } = await import(pathToFileURL(join(M.root, 'src/data/gear-tiers.js')).href + V);
-    for (const role of ['tank', 'melee_dps', 'ranger', 'mage', 'healer']) for (const L of [2, 3, 4].map((t) => MATERIAL_TIERS[t - 1].level - 1)) {
-      const gear = lines(L, role).filter((x) => /^Next gear at Level /.test(x));
-      if (!gear.length || gear.some((x) => /, made (at|in) /.test(x))) return role + ' at Level ' + L + ': What next names a bench for its next weapon: ' + JSON.stringify(gear);
-    }
-    /* (the "made at <bench> <Level>" gear line retired with the bench cut, 2026-11-28: no bench makes a piece, so What next never says it) */
-    /* WHAT THE GOLD IS FOR (panel 2026-11-01: 22,355 gp and "no idea what I'm saving for"), at the server's price */
-    const goal = (charLevel, more) => whatNext(M.tut.nextGoal({ charLevel, role: 'tank', skillLevel: charLevel, defenseXp: 9, land: null, inParty: false, ...more }));
-    if (!goal(12, { gold: 16000, slotCost: 15000, slotsOwned: 2 }).includes('Buy a third hero slot for 15,000 gp')) return 'at 16,000 gp What next reads ' + goal(12, { gold: 16000, slotCost: 15000, slotsOwned: 2 });
-    if (!goal(8, { gold: 8000, slotCost: 15000, slotsOwned: 2 }).includes('Next goal: a third hero slot, 15,000 gp')) return 'at 8,000 gp What next names no price: ' + goal(8, { gold: 8000, slotCost: 15000, slotsOwned: 2 });
-    /* THE SHARE AT THE REAL LADDER (lane/c-slots-lower): under half the next hero the house's deed speaks, from half the hero does, and the fourth reads the same way */
-    const cottage = { owned: true, next: { name: 'Cottage', gold: 8000, items: [{ id: 'normal_log', qty: 40 }] } };
-    const under = goal(8, { gold: 12499, slotCost: 25000, slotsOwned: 2, home: cottage }), half = goal(8, { gold: 12500, slotCost: 25000, slotsOwned: 2, home: cottage });
-    if (!under.includes('Buy the Cottage in the House') || /hero slot,/.test(under)) return 'at 12,499 gp of a 25,000 gp hero What next reads ' + under;
-    if (!half.includes('Next goal: a third hero slot, 25,000 gp') || half.includes('Buy the Cottage')) return 'at 12,500 gp of a 25,000 gp hero What next reads ' + half;
-    if (/hero slot,/.test(goal(20, { gold: 37499, slotCost: 75000, slotsOwned: 3 }))) return 'the fourth hero speaks under half its price';
-    if (!goal(20, { gold: 37500, slotCost: 75000, slotsOwned: 3 }).includes('Next goal: a fourth hero slot, 75,000 gp')) return 'at 37,500 gp the fourth hero reads ' + goal(20, { gold: 37500, slotCost: 75000, slotsOwned: 3 });
-    if (/hero slot/.test(goal(12, { gold: 16000, slotCost: null, slotsOwned: 5 }))) return 'with no slot for sale What next offers one';
-    if (/hero slot,/.test(goal(5, { gold: 400, slotCost: 15000, slotsOwned: 2 }))) return 'at 400 gp the third hero is held up as a goal';
-    if (!goal(20, { gold: 45000, slotCost: 40000, slotsOwned: 3 }).includes('Buy a fourth hero slot for 40,000 gp')) return 'the fourth hero reads ' + goal(20, { gold: 45000, slotCost: 40000, slotsOwned: 3 });
-    /* a deed the purse covers, once no hero is for sale; its materials are said, never hidden behind a price */
-    const deed = goal(30, { gold: 9000, slotCost: null, slotsOwned: 5, home: { owned: true, next: { name: 'Cottage', gold: 8000, items: [{ id: 'normal_log', qty: 40 }] } } });
-    if (!deed.includes('Buy the Cottage in the House')) return 'the house line reads ' + deed;
     /* the Weighhouse by its own gate, Leaderboards from the Level the gear runs thin: one read each, the icon ringed, after the chain */
     const chainDone = walkChain(M, T).pop().facts;
     /* (the walk reads the Weighhouse card at Level 7 since it opens at 5: these ask it afresh) */
@@ -1677,7 +1620,7 @@ const cases = {
     const town = walkChain(M, K).find((s) => s.id === 'tamsins_task').facts;
     const lv = 7, sewer = 'millrace_sewer';
     const roster = (hunting, where = sewer) => [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: ['Brannoc', 'Tess', 'Lark', 'Bren'][slot], open: true, hunting: slot === 0 ? false : hunting, huntId: slot === 0 || !hunting ? null : where }));
-    const sewerReads = ['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away', 'depth', 'fell_back', 'talent_point'];
+    const sewerReads = ['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away', 'sewer_challenge', 'sewer_gear', 'depth', 'fell_back', 'talent_point'];
     const base = { ...town, self: 0, name: 'Brannoc', slotsOwned: 4, playLimit: 4, recruits: null, inParty: true, partyNames: ['Brannoc', 'Tess', 'Lark', 'Bren'],
       levelXp: M.xp.charXpForLevel(lv), charLevel: lv, visited: new Set(['mill_cellar', sewer]), sellable: 0, job: false, tradeXp: {},
       read: new Set([...(town.read || []), ...sewerReads]), home: { owned: false, next: { name: 'House', gold: 400, items: [{ id: 'normal_log', qty: 30 }] } } };
@@ -1848,9 +1791,8 @@ const cases = {
     /* (out of the cellar with no town section, no bar and no shell facts sent: every town card it cannot see is passed) */
     const want = 'to_the_cellar,first_kill,leave_cellar,into_the_thicket';
     if (got !== want) return 'the launcher showed ' + got + ', wanted ' + want;
-    /* AFTER THE GUIDE (designer 2026-10-22: at Level 12 in the Sewer nothing said what to aim at): the pointer
-       names the next ground above the hero's Level, from the data, and the weapon skill's next unlock. A hero past the
-       solo chain's last ground (the Thicket's top) is past every solo card, whatever it did in town. */
+    /* AFTER THE GUIDE (owner 2026-12-23: a next step is a press): in town the pointer sends the hero to the ground the Hunts window recommends,
+       and in a hunt with nothing to press it is not drawn. A hero past the solo chain's last ground (the Thicket's top) is past every solo card. */
     const L = M.HUNTS.meadowbrook_thicket.band[1] + 1;
     /* the player has set the bar (a conditioned slot, shown and stored), so the guide is done */
     const eat = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], join: 'and' };
@@ -1858,12 +1800,11 @@ const cases = {
       skills: { melee: { xp: 0, level: 11 } },
       /* what the server says each ground pays this hero (12-targets 22.5): Wickstead most */
       gold_estimate: { level: L, grounds: { millrace_sewer: { open: 0, pay: 500, xp: 1, gold: 1 }, wickstead: { open: 0, pay: 700, xp: 1, gold: 1 } } } };
-    const html = renderLaunchers({ character: { read: (k) => sewerEnv[k] }, glyphs: {}, hud: { isShown: () => false },
-      wm: { openIds: () => [], rows: () => [], row: () => null } });
+    const drawn = (e) => renderLaunchers({ character: { read: (k) => e[k] }, glyphs: {}, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
+    const inTown = { ...sewerEnv, hunt: { ...sewerEnv.hunt, ended: true } }, html = drawn(inTown);
     const goal = (/data-tutorial="([a-z0-9_]+)"/.exec(html) || [])[1] || '';
-    const next = Object.values(M.HUNTS).filter((h) => h.staged !== true && Object.values(M.grounds.HUNT_GROUNDS).some((g) => g.hunt === h.id) && h.band[0] > Math.max(L, M.HUNTS.mosslight_glade.band[0]))   /* the gear's own ground is named */
-      .sort((a, b) => a.band[0] - b.band[0])[0];
-    if (!goal.startsWith('goal_')) return 'after the guide (Level ' + L + ', in the Sewer) the pointer shows ' + (goal || 'nothing');
+    if (goal !== 'goal_hunt_wickstead' || !html.includes('Open Hunts and start Wickstead')) return 'after the guide (Level ' + L + ', in town) the pointer shows ' + (goal || 'nothing') + ': ' + html;
+    if (/data-tutorial=/.test(drawn(sewerEnv))) return 'in the Sewer with nothing to press the pointer still stands: ' + drawn(sewerEnv);
     /* PAST THE THICKET, NO CHAIN CARD (lane/c-hollow-proofs 2026-11-20: in a hunt with no town section every town lesson is passed anyway, so the
        mutant that drops the solo cap escaped once its plant could load): each chain card the walk meets, asked of its own facts at Level L, is passed by */
     for (const s of walkChain(M, tutKit(M, 'tank'))) {
@@ -1872,32 +1813,20 @@ const cases = {
       const past = M.tut.currentCard({ ...s.facts, charLevel: L, levelXp: M.xp.charXpForLevel(L), skillLevel: L });
       if (past && past.id === c.id) return 'the chain card ' + c.id + ' is asked of a hero at Level ' + L + ', past the Thicket';
     }
-    if (!next || html.includes(next.name) || !html.includes('Better gear: Mosslight Glade, Level 16')) return 'the what-next lines do not name the better gear alone: ' + html;
-    /* THE PARTY PITCH, NOT A PARTY WALL (playtest 2026-10-24): a solo hero hears of the party ground its Level fits and
-       how to make a party; a hero in a party does not. The ground is the one the Hunts window recommends (the server's pay). */
-    const pitch = 'Find a party for Wickstead';
-    if (!html.includes(pitch) || html.includes('Find a party for The Sewer')) return 'a solo Level ' + L + ' hero hears ' + JSON.stringify(pitch) + ', not the party advice\'s ground: ' + html;
-    const partyEnv = { ...sewerEnv, party: { id: '0a47c0de-0000-4000-a000-00000000aa01', members: [{ seat: 0, name: 'Mira' }, { seat: 1, name: 'Tyler' }], self_seat: 0, leader_seat: 0 } };
-    const withParty = renderLaunchers({ character: { read: (k) => partyEnv[k] }, glyphs: {}, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
-    if (withParty.includes('make a second hero')) return 'a hero in a party is told to make a party: ' + withParty;
-    if (!/Next at Melee \d+/.test(html)) return 'the what-next line does not name the sword hero\'s next Melee unlock: ' + html;
+    /* nothing a later Level brings is a step: no gear, no ground ahead, no skill unlock, no party to look for */
+    if (/Next gear|Better gear|Next at |Level \d+|Find a party/.test(html)) return 'the pointer names what no press reaches yet: ' + html;
     /* Defense at 0 XP (no armour worn: the fresh-hero play, 117 kills) points at the Shop's gloves and belts (designer
        2026-10-22, the outfitter); once Defense has XP the line is gone. */
     const withDef = (xp) => renderLaunchers({ character: { read: (k) => ({ ...sewerEnv, skills: { ...sewerEnv.skills, defense: { xp, level: 1 } } })[k] }, glyphs: {},
       hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
     if (!withDef(0).includes('Buy gloves or a belt in the Shop')) return 'Defense at 0 XP: the what-next line does not point at the Shop\'s armour: ' + withDef(0);
     if (withDef(40).includes('Buy gloves or a belt in the Shop')) return 'Defense training: the what-next line still asks for armour';
-    /* A TRAINING SESSION RUNNING (lane/a-training-leftovers: a Melee session at the yard read "Your Defense isn't training"): the line is
-       the skill the server's `training` section says is trained, and its hours to the next level; never the armour line. */
-    const withTrain = (skill) => renderLaunchers({ character: { read: (k) => ({ ...sewerEnv, skills: { ...sewerEnv.skills, defense: { xp: 0, level: 1 } },
+    /* A TRAINING SESSION RUNNING (lane/a-training-leftovers: a Melee session at the yard read "Your Defense isn't training"): never the armour line, nor any hunt. */
+    const withTrain = (skill) => renderLaunchers({ character: { read: (k) => ({ ...inTown, skills: { ...sewerEnv.skills, defense: { xp: 0, level: 1 } },
       training: { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12, quotes: [{ skill, level: 20, fee_h: 170, xp_h: 30000, hours_to_next: 2 }],
         run: { skill, where: 'yard', since: '2026-11-15T20:00:00.000Z', fee_h: 170, paid: 170 }, last_stop: null } })[k] }, glyphs: {},
       hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
-    for (const [skill, word] of [['melee', 'Melee'], ['defense', 'Defense']]) {
-      const said = withTrain(skill);
-      /* (QA pass 13, lane/qa13-ui: the server's hours are rounded up, so the line says "within", src/data/text/training.js coach_next) */
-      if (!said.includes('Next: ' + word + ' 21 within 2 hours') || /Buy gloves or a belt in the Shop/.test(said)) return 'a ' + word + ' training session: the what-next line does not name the trained skill: ' + said;
-    }
+    for (const skill of ['melee', 'defense']) if (/data-tutorial=/.test(withTrain(skill))) return 'a hero in training is sent somewhere: ' + withTrain(skill);
     /* THE LAND IS THE ACCOUNT'S (2026-12-14-shared-farm). v0.2.35 gate: Fingerguns, 0 Farming XP, was told "Nothing
        grows on your farm yet" over 5 READY turnips the other heroes planted. The line reads the server's `farm_land`
        field, never this hero's Farming XP: empty land asks for a seed (any hero), ready plots ask for the harvest
@@ -1928,54 +1857,25 @@ const cases = {
     if (!win || win.seenAt !== 5000) return 'the coach stamped the Farm window\'s countdown clock (seenAt ' + (win && win.seenAt) + ', wanted 5000)';
     return null;
   },
-  'coach-gear-by-level': async (M) => {
-    /* Tyler 2026-10-24 ("I think all gear should just be hero level"): "What next" names the next GEAR at the next
-       Level, only pieces a player can actually get (catalogue-coherence.js reachableSources: the copy audit found the
-       coach naming five unreachable items) and only the ones the role wears; the skill line keeps its supplies. */
+  'unlocks-a-player-can-get': async (M) => {
+    /* Tyler 2026-10-24 ("I think all gear should just be hero level"): every next unlock names a piece a player can get (catalogue-coherence.js
+       reachableSources: the copy audit found five that no one could), gear under the hero's Level at that Level, and a skill keeps its supplies. */
     const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
-    const { reachableSources } = await imp('src/data/catalogue-coherence.js');
-    const { ITEMS } = await imp('src/data/items.js');
-    const reach = reachableSources();
-    const byName = new Map(Object.entries(ITEMS).map(([id, it]) => [it.n, id]));
-    const goal = (charLevel, role) => whatNext(M.tut.nextGoal({ charLevel, role, skillLevel: charLevel, defenseXp: 10, land: null }));
-    /* a Level under iron's wear (12-targets 8.3: worn from its item Level 20 less 10, src/data/gear-tiers.js MATERIAL_TIERS) */
-    const { MATERIAL_TIERS } = await imp('src/data/gear-tiers.js');
-    const IRON = MATERIAL_TIERS[1].level, under = IRON - 1;
-    const tank = goal(under, 'tank');
-    /* Wickstead (v0.2.63) makes the Bramble Blade reachable at iron's Level too, so it may stand between the two: the line names both */
-    /* (12-targets 24.6: a line whose first piece drops on an open ground names that piece and its ground: "Iron Sword (Mosslight Glade)") */
-    if (!new RegExp('Next gear at Level ' + IRON + ': Iron Sword(?: and \\d+ more| \\([A-Z][a-z]+)').test(tank)) return 'a Level-' + under + ' tank is not told the Iron Sword at Level ' + IRON + ': ' + tank;
-    const mage = goal(under, 'mage');
-    /* the third name moved with Wickstead (v0.2.63): its tier-2 gloves are reachable, and the Studded Vambraces carry no magic
-       penalty (leather's is round(def x 0.15) = 0 at def 2), so a classless Mage may wear them; the wand and its book lead */
-    if (!new RegExp('Next gear at Level ' + IRON + ': Oak Wand(?: and \\d+ more|, made at Crafting \\d+| \\([A-Z][a-z]+)').test(mage)) return 'a Level-' + under + ' Mage is not told the Oak Wand at Level ' + IRON + ': ' + mage;
-    /* (the next rune tier past the Mage's Magic, read off the gates: runes.js versionLevel, the designer's ruling 29 section 7 item 10 put Scored at 8) */
-    const RN = await imp('src/data/runes.js'), up = RN.RUNE_TIERS.find((t) => RN.versionLevel(t.tier) > under);
-    if (!up || !new RegExp('Next at Magic ' + RN.versionLevel(up.tier) + ': ' + up.name + ' ').test(mage)) return 'the Mage\'s skill line lost its runes (supplies keep their skill): ' + mage;
+    const U = await imp('src/data/skill-unlocks.js'), { reachableSources } = await imp('src/data/catalogue-coherence.js'), { ITEMS } = await imp('src/data/items.js');
+    const reach = reachableSources(), byName = new Map(Object.entries(ITEMS).map(([id, it]) => [it.n, id])), { MATERIAL_TIERS } = await imp('src/data/gear-tiers.js');
+    const iron = U.nextUnlocks('level', MATERIAL_TIERS[1].level - 1);
+    if (!iron || iron.level !== MATERIAL_TIERS[1].level || !iron.all.some((x) => x.name === ITEMS.iron_sword.n)) return 'the Iron Sword is not what Level ' + MATERIAL_TIERS[1].level + ' opens: ' + JSON.stringify(iron);
     let named = 0;
-    for (const role of ['tank', 'melee_dps', 'ranger', 'mage', 'healer']) {
-      for (let L = 1; L <= 120; L++) {
-        const g = M.tut.nextGoal({ charLevel: L, role, skillLevel: L, defenseXp: 10, land: null });
-        const text = whatNext(g);
-        for (const ln of g ? [g.text, ...(g.also || [])] : []) {
-          const m = /^Next (?:gear at Level|at [A-Za-z]+) (\d+): (.+?)(?: and \d+ more)?(?:, made (?:in|at) [A-Za-z]+(?: \d+)?)?(?: \([^()]+\))?$/.exec(ln);
-          if (!m) continue;
-          const [, lineLv, name] = m;
-          {
-            const id = byName.get(name);
-            named++;
-            if (!id) return role + ' at Level ' + L + ': the coach names "' + name + '", which is no item';
-            if (!reach.has(id)) return role + ' at Level ' + L + ': the coach names ' + id + ', which no player can get: ' + text;
-            const it = ITEMS[id];
-            if (it.slot && it.slot !== 'ammo' && !text.includes('Next gear at Level ' + it.reqLv + ':')) return id + ' (gear, Level ' + it.reqLv + ') is named outside the gear line: ' + text;
-            if (it.slot && it.slot !== 'ammo' && (it.reqSkill !== 'level' || it.reqLv !== Number(lineLv) || !M.tut.wornByRole(id, role))) {
-              return role + ' at Level ' + L + ': the gear line names ' + id + ' (' + it.reqSkill + ' ' + it.reqLv + ') under Level ' + lineLv + ': ' + text;
-            }
-          }
-        }
+    for (const skill of ['level', 'melee', 'ranged', 'magic', 'defense']) for (let L = 1; L <= 120; L++) {
+      const n = U.nextUnlocks(skill, L);
+      for (const { name } of n ? n.all : []) {
+        const id = byName.get(name), it = ITEMS[id];
+        named++;
+        if (!id || !reach.has(id)) return skill + ' at ' + L + ' names ' + name + ', which no player can get';
+        if (it.reqLv !== n.level || (it.slot && it.slot !== 'ammo') !== (skill === 'level')) return skill + ' at ' + L + ' names ' + id + ' (' + it.reqSkill + ' ' + it.reqLv + ')';
       }
     }
-    return named > 100 ? null : 'the coach named only ' + named + ' items over five roles and 120 Levels (the parse broke, not the rule)';
+    return named > 100 ? null : 'only ' + named + ' unlocks were read';
   },
   'coach-folds': async (M) => {
     /* Tyler 2026-10-24 ("need an option to minimize 'whats next'"): the coach folds to its title, stays folded
@@ -2052,6 +1952,7 @@ const cases = {
     const past = M.HUNTS.meadowbrook_thicket.band[0] + 1;
     env.state = { level_xp: M.xp.charXpForLevel(past) }; env.level = srvLevel(M, M.xp.charXpForLevel(past));
     env.hunt = Object.assign({}, env.hunt, { hunt_id: 'meadowbrook_thicket' });
+    env.skills = { defense: { xp: 0, level: 1 } };   /* no armor worn: the one next step that stands in a hunt */
     const first = key(true);
     if (!first || first.includes(':')) return 'a new card in a hunt is not open: ' + first;
     t += 60 * 60000;
@@ -2219,7 +2120,7 @@ const cases = {
       farm_land: land(1), tally: tally(1, 0), ...(more || {}) });
     const party2 = { party: { id: '0a47c0de-0000-4000-a000-00000000aa01', members: [{ seat: 0, name: 'Mira' }, { seat: 1, name: 'Tyler' }], self_seat: 0, leader_seat: 0 } };
     /* a reload reads the same server sections into a fresh session: nothing the browser held survives it */
-    const cardOf = (e) => { const s = JSON.parse(JSON.stringify(e)); const c = pointerCardOf({ read: (k) => s[k] }); return c ? c.id : null; };
+    const cardOf = (e) => { const s = JSON.parse(JSON.stringify(e)); const c = pointerCardOf({ read: (k) => s[k] }, { advised: s.level.level >= M.HUNTS.wickstead.band[0] ? 'wickstead' : 'millrace_sewer' }); return c ? c.id : null; };
     const ids = M.tut.HUNT_TUTORIAL.map((s) => s.id);
     /* a party card stands beside "What next" (a hero who makes a party after the solo chain meets it then), and so
        does a reactive card (it explains what just happened, whenever its own fact comes) */
@@ -2234,18 +2135,18 @@ const cases = {
       ['town, out of the Thicket', env(W, 'meadowbrook_thicket', true, TB), 'tamsin_pays'],
       ['reload in town', env(W, 'meadowbrook_thicket', true, TB), 'tamsin_pays'],
       /* Andy's flow (#58): on to Wickstead with the wolves still held; out of it the card stays forward */
-      ['in Wickstead, the wolves still held', env(W, 'wickstead', false, TB), 'goal'],
+      ['in Wickstead, the wolves still held', env(W, 'wickstead', false, TB), null],
       ['town, out of Wickstead, the wolves still held', env(W, 'wickstead', true, TB), 'goal'],
       ['reload in town, the wolves still held', env(W, 'wickstead', true, TB), 'goal'],
       ['paid on the way back', env(W, 'meadowbrook_thicket', true, TB, { tally: tally(0, 1) }), 'goal'],
-      ['in Wickstead', env(W, 'wickstead', false, TB, { tally: tally(0, 1) }), 'goal'],
+      ['in Wickstead', env(W, 'wickstead', false, TB, { tally: tally(0, 1) }), null],
       ['town, out of a short Wickstead hunt', env(W, 'wickstead', true, TB, { tally: tally(0, 1) }), 'goal'],
-      ['back in the Cellar (Thicket and Wickstead bests)', env(W, 'mill_cellar', false, ['meadowbrook_thicket', 'wickstead'], { tally: tally(0, 1) }), 'goal'],
+      ['back in the Cellar (Thicket and Wickstead bests)', env(W, 'mill_cellar', false, ['meadowbrook_thicket', 'wickstead'], { tally: tally(0, 1) }), null],
       /* a day later Tamsin's payment is out of the section and nothing is held; the harvest emptied the land */
       ['a day later, nothing held, the land harvested', env(W, 'mill_cellar', true, TB, { tally: tally(0, 0), farm_land: land(0) }), 'goal'],
       ['reload in town', env(W, 'mill_cellar', true, TB, { tally: tally(0, 0), farm_land: land(0) }), 'goal'],
       ['in a party at the Sewer floor (a friend joined)', env(S, 'mill_cellar', true, [], { tally: tally(0, 0), ...party2 }), 'sewer_task'],
-      ['in the Sewer with the party', env(S, 'millrace_sewer', false, TB, { tally: tally(0, 0), ...party2 }), 'goal'],
+      ['in the Sewer with the party', env(S, 'millrace_sewer', false, TB, { tally: tally(0, 0), ...party2 }), null],
       ['town, out of the Sewer, party kept', env(S, 'millrace_sewer', true, TB, { tally: tally(0, 0), ...party2 }), 'goal'],
     ];
     let prev = -1;
@@ -2253,7 +2154,8 @@ const cases = {
     for (const [where, e, want] of walk) {
       const id = cardOf(e);
       seen.push(where + ': ' + id);
-      if (!(id || '').startsWith(want)) return 'at "' + where + '" the pointer showed ' + id + ', wanted ' + want + ' (' + seen.join(' | ') + ')';
+      if (want === null ? id !== null : !(id || '').startsWith(want)) return 'at "' + where + '" the pointer showed ' + id + ', wanted ' + want + ' (' + seen.join(' | ') + ')';
+      if (id === null) continue;   /* a hunt with nothing to press draws no card */
       if (rank(id) < prev) return 'the pointer moved BACK at "' + where + '": ' + seen.join(' | ');
       prev = rank(id);
     }
@@ -2306,13 +2208,12 @@ const cases = {
     return null;
   },
   /* QA PASS 16 B's OTHER COACH FINDINGS (12-targets 24.2, 24.5, 24.6): the morning's What next leads with the day's goal, never the harvest;
-     a four that levels together still meets "Pick a Risk" (not a knowledge card a second hero past Level 5 passes by); the gear line names a
-     weapon the hero's hands wield, and where it drops. */
+     a four that levels together still meets "Pick a Risk" (not a knowledge card a second hero past Level 5 passes by). */
   'qa16-coach': async (M) => {
     const T = tutKit(M, 'tank');
     const roster = [0, 1, 2, 3].map((slot) => ({ slot, level: 8, name: 'H' + slot }));
     const home = { owned: true, next: { name: 'Farmstead', gold: 270000, items: [{ id: 'copper_ore', qty: 25 }] } };
-    const morning = tutAt(M, T, 22, { visited: new Set(['mill_cellar', 'millrace_sewer', 'meadowbrook_thicket']), land: { ready: { turnip: 5 }, planted: 5 }, home, gold: 600000,
+    const morning = tutAt(M, T, 22, { visited: new Set(['mill_cellar', 'millrace_sewer', 'meadowbrook_thicket']), land: { ready: { turnip: 5 }, planted: 5 }, home, bag: { copper_ore: 25 }, gold: 600000,
       tally: tallyFact([['sewer_rat_king', 0, false, 1]], []), inParty: true, roster, slotsOwned: 4 });
     const g = M.tut.nextGoal(morning);
     if (!g || /Harvest/.test(g.text) || !/Farmstead/.test(g.text)) return 'the morning\'s What next leads with ' + JSON.stringify(g && g.text) + ', want the Farmstead the purse covers, the harvest after it';
@@ -2327,10 +2228,6 @@ const cases = {
       f = { ...f, hid: new Set([...(f.hid || []), c.id]) };
     }
     if (!met.includes('risk_pick')) return 'a four at Level 8 home from the Sewer never meets Pick a Risk: ' + met.join(' > ');
-    /* the gear line: a club hears of hammers and where they drop, never a sword */
-    const club = M.tut.nextGoal(tutAt(M, T, 9, { role: 'melee_dps', weapon: 'practice_club', visited: new Set(['mill_cellar', 'millrace_sewer']) }));
-    const gear = club && [club.text, ...club.also].find((x) => /^Next gear/.test(x));
-    if (!gear || /Sword/.test(gear) || !/ \(.+\)$/.test(gear)) return 'a club at Level 9 reads ' + JSON.stringify(gear) + ', want a hammer and the ground that drops it';
     return null;
   },
   'tutorial-got-it-moves-on': async (M) => {
@@ -2572,13 +2469,11 @@ const cases = {
 const mutants = [
   /* IDLE GOLD NAMES THE HALL (newcomer audit v0.3.10) */
   { name: 'What next never names the hall\'s gold goal early', case: 'what-next-hall-gold',
-    edits: [['src/data/hunt-tutorial.js', '  if (hall) { lines.push(hall.text); ids.push(...hall.ids); }\n', '']] },
+    edits: [['src/data/hunt-tutorial.js', "  if (work) add('work', 'house', work);\n", '']] },
   { name: 'What next names a hall work the purse does not cover', case: 'what-next-hall-gold',
-    edits: [['src/data/hunt-tutorial.js', 'Number.isSafeInteger(w.next.price) && purse >= w.next.price ?', 'Number.isSafeInteger(w.next.price) ?']] },
+    edits: [['src/data/hunt-tutorial.js', 'Number.isSafeInteger(f.gold) && f.gold >= n.price ?', 'Number.isSafeInteger(f.gold) ?']] },
   { name: 'the coach never reads the server\'s hall_works section', case: 'what-next-hall-gold',
-    edits: [['src/session/tutorial-sections.js', ', shown: f.shown, works: hallWorksOf(cs) });', ', shown: f.shown });']] },
-  { name: 'a deed that asks materials is a gold goal', case: 'what-next-hall-gold',
-    edits: [['src/data/hunt-tutorial.js', 'Array.isArray(deed.items) && !deed.items.length ? deedLine(f, null)', 'Array.isArray(deed.items) ? deedLine(f, null)']] },
+    edits: [['src/session/tutorial-sections.js', 'works: hallWorksOf(cs), busy:', 'busy:']] },
   /* NEVER A CARD FOR A HIDDEN WINDOW (lane/ux-reveal + lane/ux-next-step) */
   { name: 'a card points at a window the Path still hides', case: 'cards-follow-the-path',
     edits: [['src/data/hunt-tutorial.js', '    if (!windowShown(facts, coachWindow(r))) continue;', '']] },
@@ -2595,11 +2490,9 @@ const mutants = [
   { name: 'Into the Thicket speaks at Level 3 (QA pass 16 d1-10)', case: 'tutorial-one-script',
     edits: [['src/data/hunt-tutorial.js', "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.', when: [THICKET_OPEN, { kind: 'not_climbing' }] }", "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.' }"]] },
   { name: 'the harvest leads What next again (QA pass 16: seven mornings of turnips)', case: 'qa16-coach',
-    edits: [['src/data/hunt-tutorial.js', '  const deed = deedLine(facts, offer);\n', "  if (land && land.ready && readyWords(land.ready).words.length) lines.push(t('coach.goal_harvest', { crops: listed(readyWords(land.ready).words) }));\n  const deed = deedLine(facts, offer);\n"]] },
+    edits: [['src/data/hunt-tutorial.js', "  const work = shown('house') ? workLine(facts) : null, deed = shown('house') ? deedLine(facts) : null;\n", "  if (facts.land && readyWords(facts.land.ready).words.length) add('harvest', 'farm', t('coach.goal_harvest', { crops: listed(readyWords(facts.land.ready).words) }));\n  const work = shown('house') ? workLine(facts) : null, deed = shown('house') ? deedLine(facts) : null;\n"]] },
   { name: 'Pick a Risk is a knowledge card a four passes by', case: 'qa16-coach',
     edits: [['src/data/hunt-tutorial.js', "'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, gotIt: true,", "'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, knowledge: true, gotIt: true,"]] },
-  { name: 'the gear line tells a club of a sword', case: 'qa16-coach',
-    edits: [['src/data/hunt-tutorial.js', "return !it || it.slot !== 'weapon' || !w || !w.weaponType || it.weaponType === w.weaponType;", 'return true;']] },
   { name: 'a card hidden with Got it stays hidden on every later visit', case: 'tutorial-got-it-moves-on',
     edits: [['src/shell/launcher-coach.js', 'Array.isArray(r.hid) && r.hidIn === visitOf(cs) ? r.hid : []', 'Array.isArray(r.hid) ? r.hid : []']] },
   { name: 'Sell junk read once never comes back', case: 'tutorial-got-it-moves-on',
@@ -2661,14 +2554,14 @@ const mutants = [
   { name: 'the what-next line never sees the land (no farm hint)', case: 'tutorial-launcher-card',
     edits: [['src/session/tutorial-sections.js', 'land: landOf(cs),', 'land: null,']] },
   { name: 'ready crops on the land are never named', case: 'tutorial-launcher-card',
-    edits: [['src/data/hunt-tutorial.js', "  if (land && land.ready && windowShown(facts, 'farm')) {", '  if (false) {']] },
+    edits: [['src/data/hunt-tutorial.js', '  if (ready && ready.words.length) add(', '  if (false) add(']] },
   { name: 'the coach stamps the Farm window\'s countdown clock', case: 'tutorial-launcher-card',
     edits: [['src/session/farm-sections.js', '  return parse(read(cs, \'farm_land\'));\n', '  return farmLandOf(cs, 0);\n']] },
   { name: 'nothing to aim at after the guide (no what-next line)', case: 'tutorial-launcher-card',
     edits: [['src/session/tutorial-sections.js', '  if (card) return cardFor(card, f);\n', '  return card && cardFor(card, f);\n']] },
   { name: 'the launcher shows only the first card', case: 'tutorial-launcher-card',
-    edits: [['src/shell/launcher-coach.js', 'card = pointerCardOf(cs, sh), gone =',
-      "card = pointerCardOf(cs, sh) && { id: 'to_the_cellar', title: 'a', text: 'b' }, gone ="]] },
+    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, pointerCardOf(cs, sh), (past)',
+      "card = pastRested(ctx, pointerCardOf(cs, sh) && { id: 'to_the_cellar', title: 'a', text: 'b' }, (past)"]] },
   { name: 'the pointer is drawn over an open window', case: 'tutorial-launcher-card',
     edits: [['src/shell/launcher-coach.js', 'coachCovered(ctx.wm)', 'ctx.wm.row(ctx.wm.openIds()[0] || "") && ctx.wm.row(ctx.wm.openIds()[0]).modal']] },
   { name: 'the launcher keeps the pointer in a hunt (over Leave hunt)', case: 'tutorial-launcher-card',
@@ -2716,11 +2609,9 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', 'risk_set: (p, f) => known(f.danger, (d) => !!d.risk),', 'risk_set: (p, f) => known(f.danger, (d) => false),']] },
   { name: 'Cash in says nothing of the party on a member\'s screen', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', "  leave_cellar: (f) => ({ text: f.inParty === true ?", "  leave_cellar: (f) => ({ text: f.inParty === 'never' ?"]] },
-  { name: 'the coach names gear no player can get (the copy audit\'s five)', case: 'coach-gear-by-level',
+  { name: 'an unlock no player can get is named (the copy audit\'s five)', case: 'unlocks-a-player-can-get',
     edits: [['src/data/skill-unlocks.js', "|| it.reqSkill === LEVEL_REQ) && reach.has(id)) add(", '|| it.reqSkill === LEVEL_REQ)) add(']] },
-  { name: 'the coach names gear the role does not wear (plate for a Mage)', case: 'coach-gear-by-level',
-    edits: [['src/data/hunt-tutorial.js', 'role ? (id) => wornByRole(id, role) : null', 'null']] },
-  { name: 'weapons stay on their style skill (the Iron Sword never reaches the Level line)', case: 'coach-gear-by-level',
+  { name: 'weapons stay on their style skill (the Iron Sword never reaches the Level line)', case: 'unlocks-a-player-can-get',
     edits: [['src/data/gear-tiers.js', "whatever the style (LEVEL_REQ, Tyler 2026-10-24). */\n        reqSkill: LEVEL_REQ,", "whatever the style (LEVEL_REQ, Tyler 2026-10-24). */\n        reqSkill: 'melee',"]] },
   { name: 'the coach fold is not kept (off the residue allowlist: open again after a reload)', case: 'coach-folds',
     edits: [['src/session/residue.js', '  coach: sanitizeCoach,', '']] },
@@ -2788,16 +2679,19 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "fresh_hunt: (p, f) => !f.back || f.back !== f.sessionId,", "fresh_hunt: () => true,"]] },
   { name: 'the envelope never says which hunt the player came back to', case: 'tutorial-reactive',
     edits: [['src/session/tutorial-sections.js', "huntId: open ? open.huntId : null, sessionId: open ? open.sessionId : null,", "huntId: open ? open.huntId : null,"]] },
-  { name: 'What next forgets the third hero', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', 'if (offer && offer.purse >= offer.slot) {', 'if (false) {']] },
+  /* A NEXT STEP IS A PRESS (owner 2026-12-23, "Next gear at Level 8: Graypelt Cloak (Meadowbrook Thicket)": "this is a bad next step") */
+  { name: 'a ground of a later Level is a next step', case: 'what-next-one-goal',
+    edits: [['src/data/hunt-tutorial.js', 'const better = step && step.band[0] <= facts.charLevel && ', 'const better = step && ']] },
+  { name: 'a deed whose materials are short is a next step', case: 'what-next-one-goal',
+    edits: [['src/data/hunt-tutorial.js', ' || deed.items.some((x) => !(f.bag && f.bag[x.id] >= x.qty))) return null;', ') return null;']] },
+  { name: 'a hunting hero is sent to a hunt', case: 'what-next-one-goal',
+    edits: [['src/data/hunt-tutorial.js', 'town = !facts.huntId && facts.busy !== true;', 'town = facts.busy !== true;']] },
+  { name: 'a hero in training is sent to a hunt', case: 'tutorial-launcher-card',
+    edits: [['src/data/hunt-tutorial.js', 'town = !facts.huntId && facts.busy !== true;', 'town = !facts.huntId;']] },
   { name: 'What next is a paragraph again (panel 2026-11-03)', case: 'what-next-one-goal',
-    edits: [['src/data/hunt-tutorial.js', "text: lines[0], also: lines.slice(1) }", "text: lines.join(' '), also: [] }"]] },
-  { name: 'the deed speaks over the hero the purse is saving for (played 11-04)', case: 'what-next-one-goal',
-    edits: [['src/data/hunt-tutorial.js', "if (purse === null || (offer && purse >= offer.slot * SAVING_FROM)) return null;", "if (purse === null) return null;"]] },
+    edits: [['src/data/hunt-tutorial.js', 'text: goals[0].text, readKey: goals[0].key, ...goals[0].way, also: goals.slice(1).map((g) => g.text) }', "text: goals.map((g) => g.text).join(' '), readKey: goals[0].key, ...goals[0].way, also: [] }"]] },
   { name: 'the better gear names a ground already hunted', case: 'what-next-one-goal',
-    edits: [['src/data/hunt-tutorial.js', 'const better = step && !visited(step.hunt);', 'const better = !!step;']] },
-  { name: 'an empty slot is sold another slot', case: 'what-next-one-goal',
-    edits: [['src/data/hunt-tutorial.js', 'return purse !== null && slot && nth && !emptySlot(f) ? { purse, slot, nth } : null;', 'return purse !== null && slot && nth ? { purse, slot, nth } : null;']] },
+    edits: [['src/data/hunt-tutorial.js', 'const better = step && step.band[0] <= facts.charLevel && !(facts.visited instanceof Set && facts.visited.has(step.hunt)),', 'const better = step && step.band[0] <= facts.charLevel,']] },
   /* THE RETIRED REFILL (lane/w-wage; R8 215f80457 moved the line to bought blocks): a stamina line that still reads the refill's 4 h quote
      (`restoreMs`) never names the block the server sells */
   { name: 'the stamina line reads the retired refill quote, not the block', case: 'what-next-one-goal',
@@ -2817,8 +2711,6 @@ const mutants = [
     edits: [['src/shell/away-recap.js', '(was && was.s === h.sessionId) || !a', '!a']] },
   { name: 'the coach keeps its goals to itself', case: 'what-next-one-goal',
     edits: [['src/shell/launcher-coach.js', "const also = Array.isArray(card.also) && card.also.length ? card.also : null;", "const also = null;"]] },
-  { name: 'What next offers a slot the server is not selling', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "const slot = Number.isSafeInteger(f.slotCost) && f.slotCost > 0 ? f.slotCost : null;", "const slot = 15000;"]] },
   { name: 'More than one hero walls a hero who wants one', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "'characters', orGotIt({ kind: 'heroes', atLeast: 2 }),", "'characters', { kind: 'heroes', atLeast: 2 },"]] },
   { name: 'the Leaderboards card is gone', case: 'tutorial-reactive',
@@ -2845,7 +2737,7 @@ const mutants = [
   { name: 'the tutorial sends a fresh character to the sewer first', case: 'tutorial-walk-through',
     edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'enter', hunt: CELLAR },", "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' },"]] },
   { name: 'the party-only Rat King card is back in the solo chain', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),",
+    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, paced: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),",
       "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true }),\n  step('the_king', 'The Rat King', 'The last room is his.', 'world', { kind: 'pull', ground: 'millrace_sewer', pocket: 5 }),"]] },
   { name: 'a hero in the sewer is sent back to the Thicket card (enter judged on the current hunt only)', case: 'tutorial-walk-through',
     edits: [['src/data/hunt-tutorial.js', ' || past(h, hunt)', '']] },
@@ -2866,7 +2758,7 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "if (!(f.inParty === true && f.charLevel >= HUNT_INDEX[r.done.hunt].band[0]) || (typeof f.advised === 'string' && aheadOf(f.advised, r.done.hunt))) return false;", 'if (!true) return false;']] },
   /* lane/d-party-pace (Tyler 2026-11-18 "Yes, open at 5"): a party at 5 is sent below before the wolves, never through the Thicket first */
   { name: 'the party card waits for the Thicket again: a fresh four at 5 is sent to the wolves', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),", "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, when: [{ kind: 'been', hunt: THICKET }] }),"]] },
+    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, paced: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),", "'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, when: [{ kind: 'been', hunt: THICKET }] }),"]] },
   { name: 'the party card meets a party below the Sewer floor', case: 'tutorial-walk-through',
     edits: [['src/data/hunt-tutorial.js', "if (!(f.inParty === true && f.charLevel >= HUNT_INDEX[r.done.hunt].band[0]) || (typeof f.advised === 'string' && aheadOf(f.advised, r.done.hunt))) return false;", "if (!(f.inParty === true) || (typeof f.advised === 'string' && aheadOf(f.advised, r.done.hunt))) return false;"]] },
   { name: 'cooking is not asked for (the town half is untaught)', case: 'tutorial-walk-through',
@@ -2887,8 +2779,6 @@ const mutants = [
     edits: [['src/session/tutorial-sections.js', 'inParty: !!party && party.seats.length >= 2,', 'inParty: false,']] },
   { name: 'the town lessons are asked of a hero past the Thicket', case: 'tutorial-launcher-card',
     edits: [['src/data/hunt-tutorial.js', '    if (past && (!r.reactive || r.dayOne)) continue;\n', '']] },
-  { name: 'a solo hero hears no way to make a party', case: 'tutorial-launcher-card',
-    edits: [['src/data/hunt-tutorial.js', "  const solo = facts.inParty !== true;\n", '  const solo = false;\n']] },
   { name: 'a card the server finishes is replaced before it can be read', case: 'coach-hold',
     edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n', '']] },
   { name: 'Got it on a held card keeps the card the chain is on quiet (12-targets 24.7)', case: 'coach-hold',
@@ -2989,7 +2879,7 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "export const AUTO_KINDS = Object.freeze(['kills', 'level', 'pull']);", "export const AUTO_KINDS = Object.freeze(['kills', 'level', 'pull', 'unlock']);"]] },
   /* lane 2: the shell's facts, Got it, read on sight, the hooks' order */
   { name: 'the shell passes the coach no facts (the twelve cards stay hidden)', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'card = pointerCardOf(cs, sh), gone =', 'card = pointerCardOf(cs, undefined), gone =']] },
+    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, pointerCardOf(cs, sh), (past)', 'card = pastRested(ctx, pointerCardOf(cs, undefined), (past)']] },
   { name: 'the coach counts the bag, not what Sell all loot sells', case: 'tutorial-shell-facts',
     edits: [['src/shell/launcher-coach.js', 'lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length', 'bag.length']] },
   { name: 'Got it records nothing', case: 'tutorial-shell-facts',

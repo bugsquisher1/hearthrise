@@ -22,11 +22,12 @@
 //   TI-7  the switch off, and any phone: today's window, with neither the new stylesheet nor the new code asked for
 //   TI-8  a talent recommended for the build names the next one on the suggested path, and no weapon in hand still opens a map;
 //         a new hero with points opens on a talent they can learn
+//   TI-9  a hovered line's card stands on the side of the window it is nearer (Fable review 2026-12-23 B2: a line at the right had its card at the screen's far left)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Talents under the new interface - the server's numbers, one ask a press, today's window with the switch off
 // ci-run: node tests/talents-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/talents.js src/shell/windows/talents/iron.js src/shell/windows/talents/iron-facts.js src/shell/windows/talents/iron-map.js src/shell/windows/talents/iron-panels.js src/shell/windows/talents/iron-side.js src/render/talent-lines.js src/styles/iron-talents.css
+// mutant-anchors: src/shell/windows/item-tip.js src/shell/windows/talents.js src/shell/windows/talents/iron.js src/shell/windows/talents/iron-facts.js src/shell/windows/talents/iron-map.js src/shell/windows/talents/iron-panels.js src/shell/windows/talents/iron-side.js src/render/talent-lines.js src/styles/iron-talents.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -56,7 +57,7 @@ const hero = (level, nodes, { town = true, talents = {}, weapon = 'mithril_sword
 };
 const MID = build(18), ADV = build(52), NEXT = nextSuggested(MID, 'sword', 'party');
 
-const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]];
+const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['laptop-hunt', 1366, 641, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]];
 /* the window as a player sees it, and what stands out of its box or on its neighbour */
 const LOOK = (w) => {
   const root = document.querySelector(w + '.itl'), win = root && root.closest('.hs-win'), bar = document.querySelector('.hb-bar');
@@ -66,7 +67,10 @@ const LOOK = (w) => {
   const hit = (a, b) => { const p = box(a), q = box(b); return p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1; };
   const top = [...root.querySelectorAll('.itl-tabs .ik-tab, .itl-tabs .itl-more, .itl-party button')].filter(shown), foot = [...root.querySelectorAll('.itl-foot button')].filter(shown), view = root.querySelector('.itl-view'), marks = [...root.querySelectorAll('.itl-over .itl-n')];
   const over = (l) => l.flatMap((a, i) => l.slice(i + 1).filter((b) => hit(a, b)).map((b) => (a.textContent || a.className).trim() + ' on ' + (b.textContent || b.className).trim()));
-  return { kept: foot.length > 3 && foot.every(inside), overBar: !!bar && f.bottom > box(bar).top + 1, over: over(top).concat(over(foot), over(marks)), scrolls: view.scrollHeight - view.clientHeight,
+  /* the picked press stands in the middle of the map that shows, or the map is at its end */
+  const cur = root.querySelector('.itl-map [aria-pressed="true"]'), v = box(view), c = cur && box(cur), off = c ? Math.round(c.top + c.height / 2 - v.top - view.clientHeight / 2) : 0;
+  const ends = (off < 0 && view.scrollTop < 1) || (off > 0 && view.scrollTop + view.clientHeight > view.scrollHeight - 1);
+  return { off: ends ? 0 : Math.abs(off), kept: foot.length > 3 && foot.every(inside), overBar: !!bar && f.bottom > box(bar).top + 1, over: over(top).concat(over(foot), over(marks)), scrolls: view.scrollHeight - view.clientHeight,
     wide: root.scrollWidth - root.clientWidth, body: root.querySelector('.itl-body') ? root.querySelector('.itl-body').clientHeight : 0,
     blank: marks.filter((b) => { const i = b.querySelector('img'); return !i || !i.complete || !i.naturalWidth; }).length, marks: marks.length, pixels: (() => { const c = root.querySelector('.itl-view canvas'); return !!c && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v); })(),
     says: root.innerText.replace(/\s+/g, ' ') };
@@ -99,7 +103,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     /* two pages at a time: four starve a four-core runner */
-    if (runs('TI-1')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2)]) await Promise.all(half.map(async ([at, width, height, town]) => {
+    if (runs('TI-1')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2, 4), SCREENS.slice(4)]) await Promise.all(half.map(async ([at, width, height, town]) => {
       const { ctx, page, errors, up } = await start({ viewport: { width, height }, mutateEnv: hero(64, ADV, { town }), shippedFonts: true });
       if (!up || !(await opened(page))) fails.push('TI-1 the window did not open at ' + at + ' ' + errors.slice(0, 2).join(' | '));
       else for (const all of [false, true]) {
@@ -116,6 +120,14 @@ async function checks(overrides, shots, opts) {
         if (!town && r.overBar) fails.push('TI-1 the window lies over the action bar at ' + where);
         if (r.over.length || r.wide > 1) fails.push('TI-1 things lie on each other (' + r.wide + ' px too wide) at ' + where + ': ' + r.over.slice(0, 4).join(' · '));
         if (town && r.scrolls > 1) fails.push('TI-1 the map scrolls ' + r.scrolls + ' px at ' + where);
+        if (!all && r.off > 4) fails.push('TI-1 the picked talent stands ' + r.off + ' px off the middle of the map at ' + where);
+        /* each talent on the map in turn: the pick stands in the middle of a map that scrolls */
+        if (!all && at === 'laptop-hunt') for (let i = 0, n = await page.evaluate((w) => document.querySelectorAll(w + '.itl-map [aria-pressed]').length, W); i < n; i++) {
+          await page.evaluate(([w, k]) => document.querySelectorAll(w + '.itl-map [aria-pressed]')[k].click(), [W, i]);
+          await page.waitForTimeout(80);
+          const o = await page.evaluate(LOOK, W);
+          if (!o || o.off > 4) { fails.push('TI-1 picked talent ' + i + ' stands ' + (o && o.off) + ' px off the middle of the map at ' + where); break; }
+        }
         if (r.body < 120) fails.push('TI-1 the picked talent has ' + r.body + ' px at ' + where);
         if (r.blank || r.marks < 12 || !r.pixels) fails.push('TI-1 the map is not drawn at ' + where + ': ' + JSON.stringify([r.blank, r.marks, r.pixels]));
         if (/undefined|NaN|null|Infinity|roads\./.test(r.says)) fails.push('TI-1 the window says ' + r.says.slice(0, 300));
@@ -134,6 +146,22 @@ async function checks(overrides, shots, opts) {
         await press(page, act('itl-side') + '[data-side="bonuses"]');
         const sum = await said(page, '.itl-side');
         if (!/Damage \+\d/.test(sum) || /Rank Bonus/i.test(sum)) fails.push('TI-2 Active Bonuses says ' + sum.slice(0, 300));
+      }
+      await ctx.close();
+    }
+    if (runs('TI-9')) {
+      const { ctx, page, up } = await start({ viewport: { width: 1920, height: 1080 }, mutateEnv: hero(22, MID) });
+      if (!up || !(await opened(page))) fails.push('TI-9 CONTROL: the window did not open');
+      else {
+        const ends = await page.evaluate((w) => { const e = [...document.querySelectorAll(w + '[data-ic-tip]')].map((n, i) => [i, n.getBoundingClientRect()]).filter(([, r]) => r.width && r.height && r.top > 150 && r.bottom < 850).sort((a, b) => a[1].left - b[1].left); return e.length > 1 ? [e[0][0], e[e.length - 1][0]] : []; }, W);
+        if (ends.length < 2) fails.push('TI-9 CONTROL: no two lines with a card');
+        for (const [k, side] of [[ends[0], 'left'], [ends[1], 'right']]) if (k !== undefined) {
+          const el = (await page.$$(W + '[data-ic-tip]'))[k];
+          await el.hover(); await page.waitForTimeout(350);
+          const at = await page.evaluate((w) => { const t = document.querySelector('.hw-tip.is-on'), b = document.querySelector(w.trim()).getBoundingClientRect(), r = t && t.getBoundingClientRect(); return !r ? 'nowhere' : r.right <= b.left ? 'left' : r.left >= b.right ? 'right' : 'over it'; }, W);
+          if (at !== side) fails.push('TI-9 the ' + side + ' line has its card ' + at);
+          await page.mouse.move(960, 5); await page.waitForTimeout(200);
+        }
       }
       await ctx.close();
     }
@@ -192,6 +220,7 @@ async function checks(overrides, shots, opts) {
         const saves = () => sent(s, 'hr_talent_build_save').map((c) => c.body);
         const [one] = saves(), id = NEXT;
         if (saves().length !== 1 || one.p_hunt !== 'hero' || !one.p_nodes || !one.p_nodes[id]) fails.push('TI-5 Save Build sent ' + JSON.stringify(saves()));
+        await page.waitForFunction((q) => /19\s+Talents/i.test((document.querySelector(q) || {}).innerText || ''), W + '.itl-pop', { timeout: 6000 }).catch(() => {});
         if (!/19 Talents/i.test(await said(page, '.itl-pop'))) fails.push('TI-5 the saved build reads ' + await said(page, '.itl-pop'));
         await press(page, act('itl-use'), 900);
         const use = sent(s, 'hr_talent_spend_plan').map((c) => c.body);
@@ -271,6 +300,8 @@ async function checks(overrides, shots, opts) {
 
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
+  ['TI-9 a card stands across the window from its line', 'src/shell/windows/item-tip.js', 'fitsLeft && !nearRight ?', 'fitsLeft ?'],
+  ['TI-1 a small laptop opens on the row over the picked talent', DIR + 'iron.js', 'box && box.height ?', 'false ?'],
   ['TI-0 a talent loses its sentence', 'src/render/talent-lines.js', 'export function talentLines(', 'export function talentLines() { return { gain: [], cost: [] }; }\nfunction unread('],
   ['TI-0 a choice has no name', DIR + 'iron-facts.js', "    case 'gash.x2': return t('roads.branch_gash_x2');\n", ''],
   ['TI-1 the switch changes its words', DIR + 'iron.js', "esc(t('roads.all_weapons'))", "esc(sc.all ? '' : t('roads.all_weapons'))"],

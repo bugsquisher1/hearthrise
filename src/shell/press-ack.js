@@ -111,8 +111,8 @@ function roomOf(el) {
     const b = p.getBoundingClientRect();
     /* The answer line stands stuck to the box's foot (windows.css): a press under it is no more in view than one under the fold. On a phone the next
        Bless, ringed, lay behind "Blessing I is yours." (door panel 2026-11-04). */
-    /* ...and so is a foot that sticks (the cards that report); a line that stands in its card's flow is no floor */
-    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
+    /* ...and so is a foot that sticks (the cards that report, Tamsin's reward line: the Rat King's Take lay under it, 1366x768); a line that stands in its card's flow is no floor */
+    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot, .ht-pick')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
     return { box: p, top: b.top, floor };
   }
   return null;

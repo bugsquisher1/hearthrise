@@ -224,7 +224,7 @@ async function pure(base) {
     const tip = hoverOf(M, characterOf(FIXTURE), 2).map((l) => l.text).join(' ');
     if (!/When your HP is at most 50%/.test(tip)) fails.push('HS-7 the slot tooltip did not show the server’s setup in plain words: ' + tip);
     const tabs = M.AF.TABS.map(([, label]) => label).join('|');
-    if (tabs !== 'Spells|Food & drink|Ammo') fails.push('HS-7 the tabs read ' + M.AF.TABS.map(([, l]) => l).join(' | '));
+    if (tabs !== 'Spells|Food & Drink|Ammo') fails.push('HS-7 the tabs read ' + M.AF.TABS.map(([, l]) => l).join(' | '));
     const cs0 = characterOf(FIXTURE), s0 = M.HS.settingsOf(cs0);
     const ctx = { store: s0.store, bag: M.IS.carriedOf(cs0), role: s0.role, discipline: s0.discipline, skills: M.IS.skillsOf(cs0), set: s0 };
     const onFood = M.AT.tableOf('food', ctx).runs.map((r) => r.kind), onAmmo = M.AT.tableOf('ammo', ctx).runs.map((r) => r.kind);

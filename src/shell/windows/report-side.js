@@ -206,7 +206,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
     patch: (li, x) => {
       const by = x.monster && MONSTERS[x.monster] ? MONSTERS[x.monster].name : '';
       text(li.querySelector('p span'), by ? t('summary.rp_slain', { name: x.name, monster: by }) : t('summary.rp_died', { name: x.name }));
-      factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('hunts.f_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('away.ir_none')]]);
+      factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('hunts.f_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('hunts.f_none')]]);
     } });
   /* the running hunt's Risk after a death: the server's playing hunt, never the report's Depth, which knows only where it stands now */
   const plays = cur && cur.live && falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null, fell = !!plays && !!plays.from && plays.from !== plays.risk;

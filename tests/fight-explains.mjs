@@ -159,7 +159,7 @@ async function checks(overrides, shots) {
       await page.waitForTimeout(300);
       const short = await list();
       await shot(page, '7-configure-' + tag);
-      if (short.locked || !short.pick || short.n < 2 || short.all !== 'Show all ' + MOVES) fails.push('FE-3 [' + tag + '] the list does not open on what this hero can use: ' + JSON.stringify(short));
+      if (short.locked || !short.pick || short.n < 2 || short.all !== 'Show All (' + MOVES + ')') fails.push('FE-3 [' + tag + '] the list does not open on what this hero can use: ' + JSON.stringify(short));
       else {
         await page.click('.ca-all');
         await wait(page, () => document.querySelectorAll('.ca-runs .ca-row.is-locked').length > 1, null, 3000);

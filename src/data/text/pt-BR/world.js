@@ -6,5 +6,5 @@ export const WORLD = {
   hunt_in_the: 'Caçar em {name}',
   zoom: 'Zoom',
   zoom_in: 'Aumentar o Zoom',
-  zoom_out: 'Diminuir o zoom',
+  zoom_out: 'Diminuir o Zoom',
 };

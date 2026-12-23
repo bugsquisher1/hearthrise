@@ -6,6 +6,6 @@ export const WORLD_TEXT = Object.freeze({
   isnt_in_the_world_yet_the_is: 'isn’t in the World yet. The {name} is.',
   hunt_in_the: 'Hunt in the {name}',
   zoom: 'Zoom',
-  zoom_in: 'Zoom in',
-  zoom_out: 'Zoom out',
+  zoom_in: 'Zoom In',
+  zoom_out: 'Zoom Out',
 });

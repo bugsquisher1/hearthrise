@@ -22,6 +22,7 @@ import { staminaOf, huntOf } from '../../session/hunt-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { openJobOf } from '../../session/trade-sections.js';
+import { trainingOf } from '../../data/training.js';
 import { spanWords } from '../after-hunt.js';
 import { resultsOf, READY_MS } from '../away-party.js';
 import { lootForWords } from '../loot-for.js';
@@ -48,7 +49,7 @@ export function nextHuntOf(heroes) {
   const byMs = free.slice().sort((a, b) => (a.ms ?? -1) - (b.ms ?? -1));
   const ready = byMs.filter((h) => h.ms !== null && (now || h.ms >= READY_MS));
   const first = ready.length ? ready[0] : null;
-  const status = (h) => (h.busy === 'hunt' ? 'busy' : h.busy === 'work' ? 'work' : h.ms === null || h.ms < READY_MS ? 'rest' : h.short ? 'short' : 'ready');
+  const status = (h) => (h.busy === 'hunt' ? (h.training ? 'train' : 'busy') : h.busy === 'work' ? 'work' : h.ms === null || h.ms < READY_MS ? 'rest' : h.short ? 'short' : 'ready');
   const out = byMs.concat(busy).map((h) => ({ name: h.name, ms: h.ms, st: status(h), first: h === first }));
   const ground = (heroes.find((h) => h.hunt) || {}).hunt || null;
   return { rows: out, first: first ? first.name : null, timeMs: first ? first.ms : null, ground, now };
@@ -77,7 +78,7 @@ function heroesFor(ctx, list) {
     const p = plan && plan.heroes ? plan.heroes.find((h) => h.slot === slot) : null;
     const h = huntOf(cs), st = staminaOf(cs);
     return { name: nameOf(cs) || (p && p.name) || '', ms: st ? st.shownMs : null,
-      busy: h && !h.ended ? 'hunt' : openJobOf(cs) ? 'work' : '',
+      busy: h && !h.ended ? 'hunt' : openJobOf(cs) ? 'work' : '', training: !!(h && trainingOf(h.huntId)),
       short: !!(p && Array.isArray(p.short) && p.short.length), hunt: p && p.state === 'go' ? p.hunt : (h && h.huntId) || null };
   }).filter(Boolean);
 }

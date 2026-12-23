@@ -11,7 +11,7 @@ export const LINK = {
   idle: 'Bez zajęcia',
   in_town: 'W mieście, {what}',
   training: 'trening',
-  in: '{label} {where}',
+  in: '{label} {where:w}',
   done_tamsin_pays_for_tasks_a_day_so: 'Gotowe. Tamsin płaci za {perDay} [zlecenie|zlecenia|zleceń] dziennie, więc za to zapłaci {left}.',
   after_the_reset_in: 'po odnowieniu za {left}',
   done_make_room_in_your_bag_for_what: 'Gotowe. Zrób w torbie miejsce na to, co da ci Tamsin.',

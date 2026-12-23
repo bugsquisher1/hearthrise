@@ -1178,6 +1178,8 @@
     "node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate": "in-page-22",
     "node tests/loadouts-iron.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate": "in-page-22",
+    "node tests/pictures-back.mjs": "in-page-22",
+    "node tools/mutant-gate.mjs node tests/pictures-back.mjs --mutate": "in-page-22",
     "node tests/settings-iron.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate": "in-page-22",
     "node tests/shop-iron.mjs": "in-page-22",

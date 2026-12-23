@@ -79,5 +79,5 @@ export const SERVER_WORDS = {
   '{ground} Weekend started: +{pct}% Rare Drop Chance.': 'Fim de Semana iniciado: {ground}. +{pct}% de Chance de Itens Raros.',
   '{name} claimed leadership of the clan. {old} was away for {days} days.': '{name} assumiu a liderança do clã. {old} ficou {days} dias fora.',
   '{name} claimed leadership of the clan.': '{name} assumiu a liderança do clã.',
-  'Preset #': 'Montagem #',
+  'Preset #': 'Predefinição #',
 };

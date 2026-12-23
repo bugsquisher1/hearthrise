@@ -25,6 +25,7 @@
 // Answers { key, words, tell } or null. Asked and answered through armed-ask.js. Display only: the server judges every press. No DOM, no clock.
 // ════════════════════════════════════════════════════════════════════════
 import { huntRows, rangeWords, seatsUnder, underWords } from './hunt-list.js';
+import { dryWords } from './hunt-go.js';
 import { dangerOf, riskOn } from '../session/danger-sections.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
@@ -271,8 +272,10 @@ export function friendsLeftOf(plan) {
 /** The ask of the press a Carry on plan is for: every hero it would send, each on its own ground, and the friends it would leave in town
     (`without`, so the armed press reads "Go without Annika" as a leader's Start does). */
 export function carryAskOf(account, plan) {
-  const ask = groupAskOf((plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt)
-    .map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {})));
+  const going = (plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt);
+  /* ...and one that starts with nothing to eat and no gold to buy it, each on its own ground (played 2026-12-23: the four's own Hunt Again went unasked) */
+  const dry = ironPage() ? going.map((h) => dryWords([account.character(h.slot)].filter(Boolean), h.hunt)).find(Boolean) : '';
+  const ask = withDry(groupAskOf(going.map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {}))), dry, 'go');
   const left = friendsLeftOf(plan);
   if (!left.length) return ask;
   const stay = t(left.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: listWords(left) });

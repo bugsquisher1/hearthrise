@@ -263,6 +263,8 @@ jobs:
     timeout-minutes: 130
     outputs:
       proven: ${{ steps.look.outputs.proven }}
+      idle: ${{ steps.look.outputs.idle }}
+      idle_pin: ${{ steps.look.outputs.idle_pin }}
 
     steps:
       - uses: actions/checkout@v4
@@ -301,7 +303,7 @@ jobs:
   client-guards-6:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|client-guards-6|') }}
     timeout-minutes: 120
 
     steps:
@@ -1042,7 +1044,7 @@ jobs:
   db-replay-18:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|db-replay-18|') }}
     timeout-minutes: 80
 
     steps:
@@ -1331,7 +1333,7 @@ jobs:
   in-page-42:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-42|') }}
     timeout-minutes: 76
 
     steps:
@@ -1410,7 +1412,7 @@ jobs:
   in-page-41:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-41|') }}
     timeout-minutes: 75
 
     steps:
@@ -1446,7 +1448,7 @@ jobs:
   in-page-43:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-43|') }}
     timeout-minutes: 73
 
     steps:
@@ -2359,6 +2361,11 @@ jobs:
         run: |
           node tests/hunt-screen-pure.mjs
           node tools/mutant-gate.mjs node tests/hunt-screen-pure.mjs --mutate
+      # tests/idle-jobs.mjs
+      - name: Jobs with nothing to run - a skip is earned, never assumed
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/idle-jobs.mjs
       # tests/item-standing.mjs
       - name: Presentation floor - the Rare and Signature frame
         if: ${{ !cancelled() }}
@@ -3931,7 +3938,7 @@ jobs:
   in-page-57:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-57|') }}
     timeout-minutes: 57
 
     steps:
@@ -4365,7 +4372,7 @@ jobs:
   in-page-55:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-55|') }}
     timeout-minutes: 51
 
     steps:
@@ -4394,7 +4401,7 @@ jobs:
   in-page-56:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-56|') }}
     timeout-minutes: 51
 
     steps:
@@ -4979,7 +4986,7 @@ jobs:
   in-page-47:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-47|') }}
     timeout-minutes: 45
 
     steps:
@@ -5014,7 +5021,7 @@ jobs:
   in-page-48:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-48|') }}
     timeout-minutes: 45
 
     steps:
@@ -5284,7 +5291,7 @@ jobs:
   utc-midnight-replay-2:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|utc-midnight-replay-2|') }}
     timeout-minutes: 45
 
     steps:
@@ -5310,7 +5317,7 @@ jobs:
   utc-midnight-replay-3:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|utc-midnight-replay-3|') }}
     timeout-minutes: 45
 
     steps:
@@ -5336,7 +5343,7 @@ jobs:
   utc-midnight-replay-4:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|utc-midnight-replay-4|') }}
     timeout-minutes: 45
 
     steps:
@@ -5363,7 +5370,7 @@ jobs:
   utc-midnight-replay-5:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|utc-midnight-replay-5|') }}
     timeout-minutes: 45
 
     steps:
@@ -5561,7 +5568,7 @@ jobs:
   in-page-16:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-16|') }}
     timeout-minutes: 42
 
     steps:
@@ -5597,7 +5604,7 @@ jobs:
   perf-2:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-2|') }}
     timeout-minutes: 42
 
     steps:
@@ -5632,7 +5639,7 @@ jobs:
   perf-3:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-3|') }}
     timeout-minutes: 42
 
     steps:
@@ -5666,7 +5673,7 @@ jobs:
   perf-4:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-4|') }}
     timeout-minutes: 42
 
     steps:
@@ -5700,7 +5707,7 @@ jobs:
   perf-5:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-5|') }}
     timeout-minutes: 42
 
     steps:
@@ -5737,7 +5744,7 @@ jobs:
   in-page-14:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-14|') }}
     timeout-minutes: 42
 
     steps:
@@ -5885,7 +5892,7 @@ jobs:
   in-page-4:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-4|') }}
     timeout-minutes: 41
 
     steps:
@@ -5920,7 +5927,7 @@ jobs:
   in-page-5:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-5|') }}
     timeout-minutes: 41
 
     steps:
@@ -6004,7 +6011,7 @@ jobs:
   in-page-50:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-50|') }}
     timeout-minutes: 41
 
     steps:
@@ -6236,7 +6243,7 @@ jobs:
   in-page-51:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-51|') }}
     timeout-minutes: 41
 
     steps:
@@ -6265,7 +6272,7 @@ jobs:
   in-page-52:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-52|') }}
     timeout-minutes: 41
 
     steps:
@@ -6294,7 +6301,7 @@ jobs:
   in-page-53:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-53|') }}
     timeout-minutes: 41
 
     steps:
@@ -6390,7 +6397,7 @@ jobs:
   in-page-54:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-54|') }}
     timeout-minutes: 40
 
     steps:
@@ -6626,7 +6633,7 @@ jobs:
   in-page-22:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-22|') }}
     timeout-minutes: 38
 
     steps:
@@ -6695,7 +6702,7 @@ jobs:
   artisan-selftest-2:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|artisan-selftest-2|') }}
     timeout-minutes: 37
 
     steps:
@@ -6719,7 +6726,7 @@ jobs:
   artisan-selftest-3:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|artisan-selftest-3|') }}
     timeout-minutes: 37
 
     steps:
@@ -6743,7 +6750,7 @@ jobs:
   artisan-selftest-4:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|artisan-selftest-4|') }}
     timeout-minutes: 37
 
     steps:
@@ -6928,7 +6935,7 @@ jobs:
   in-page-62:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-62|') }}
     timeout-minutes: 35
 
     steps:
@@ -7047,7 +7054,7 @@ jobs:
   in-page-15:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-15|') }}
     timeout-minutes: 34
 
     steps:
@@ -7773,7 +7780,7 @@ jobs:
     needs: [release-proven, client-guards-6, in-page-23, db-replay-2, in-page-19, in-page-24, client-guards-7, client-guards-2, in-page-40, economy-selftests-5, in-page-10, db-replay-18, in-page-13, db-replay-10, db-replay-14, in-page-42, in-page-45, in-page-41, in-page-43, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, db-replay-12, artisan-selftest, db-replay-16, in-page-2, db-replay-8, economy-selftests, in-page-57, in-page-3, in-page-25, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, economy-selftests-3, in-page-9, in-page-8, client-guards-5, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, utc-midnight-replay-2, utc-midnight-replay-3, utc-midnight-replay-4, utc-midnight-replay-5, db-replay-6, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-54, pg17-lt, db-replay-3, in-page-22, in-page-61, artisan-selftest-2, artisan-selftest-3, artisan-selftest-4, in-page-59, in-page-58, settle-properties, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-60, pg17-load, in-page-63, pg17, edge]
     if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
 
     steps:
       - uses: actions/checkout@v4

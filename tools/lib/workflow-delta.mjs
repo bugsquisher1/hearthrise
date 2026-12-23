@@ -51,7 +51,7 @@ export function frameFile(path, uses = []) {
 
 /* A guard command the gate meets word for word in its own argv: the program, one script path written in full (no `.`, `..` or empty
    segment), and flags. No quotes, expansions, pipes, env prefixes, continued lines, Node flags, or a second command as an argument. */
-const PLAIN_CMD = /^(?:node tools\/mutant-gate\.mjs )?(?:node (?:tests|tools)(?:\/\w[\w.-]*)+\.m?js|bash (?:\w[\w.-]*\/)*\w[\w.-]*\.sh)(?: --[a-z][a-z-]*(?:=[\w./:,-]+)?)*$/;
+export const PLAIN_CMD = /^(?:node tools\/mutant-gate\.mjs )?(?:node (?:tests|tools)(?:\/\w[\w.-]*)+\.m?js|bash (?:\w[\w.-]*\/)*\w[\w.-]*\.sh)(?: --[a-z][a-z-]*(?:=[\w./:,-]+)?)*$/;
 const CANCELLED = '        if: ${{ !cancelled() }}';
 /* A guard by its command, set-up by what it does: the other chain guards of its job read the snapshot it checked (CI-SHAPE-4). */
 const SETUP = Object.freeze(['tests/pglite-template.mjs']);
@@ -79,9 +79,13 @@ const VALUE = /^(?:'[^']*'|\[(?:[\w, /-]|'[\w*/-]*')*\]|[\w$./](?:(?!: | #).)*(?
 /* What a job that a push to release/** or next runs carries: this if: and this needs: (smoke.yml's own words), or neither key. */
 const PUSH_IF = "${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}";
 const PUSH_NEEDS = /^(?:release-proven|\[ *(?:release-proven|'release-proven') *\])$/;
+/** The if: of a job that release-proven may name as having nothing to run on this commit (tools/lib/idle-jobs.mjs). It holds the job's own name. */
+export const idleIf = (id) => `\${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|${id}|') }}`;
+/* The if: of a job a push runs: the one they all carry, or its own idleIf, which skips it only when it has nothing to run. */
+const pushIf = (job) => job.if === PUSH_IF || job.if === idleIf(job.id);
 /** Does a push to release/** or next run this job? An if: or needs: nobody taught this reader is no. needs: names that one job, bare
     or as a list of it alone (`[release-proven]`, `[ 'release-proven' ]`). */
-export const runsOnPush = (job) => (job.if === undefined && job.needs === undefined) || (job.if === PUSH_IF && PUSH_NEEDS.test(String(job.needs)));
+export const runsOnPush = (job) => (job.if === undefined && job.needs === undefined) || (pushIf(job) && PUSH_NEEDS.test(String(job.needs)));
 
 /**
  * smoke.yml in parts: { frame, jobs: Map(id -> { steps: Map(name -> step), order, body, if, needs }), uses }. `steps` are the guard
@@ -128,7 +132,7 @@ export function workflowShape(text) {
     if (indent <= 6) close();
     if (indent === 0) { inJobs = line === 'jobs:'; inSteps = false; } else if (inJobs && indent === 2) {
       if (dash || value !== undefined || jobs.has(key)) no('a new job id was expected');
-      job = { steps: new Map(), order: [], body: [] }; jobs.set(key, job);
+      job = { id: key, steps: new Map(), order: [], body: [] }; jobs.set(key, job);
     } else if (inJobs && indent === 4) {
       inSteps = line === '    steps:';
       if (key === 'if' || key === 'needs') { if (job[key] !== undefined) no(`two ${key}: keys on one job`); job[key] = value; }

@@ -759,8 +759,8 @@ mut('V-steps-elsewhere', 'steps: is found outside the jobs', D, R`else if (inJob
 mut('V-steps-elsewhere', 'an id is found outside the jobs', D, R`else if (inJobs && indent === 2) {`, R`else if (indent === 2) {`);
 mut('OFF-4', 'a job\'s if: is not read', D, R`if (key === 'if' || key === 'needs') {`, R`if (key === 'needs') {`);
 mut('OFF-10', 'a job\'s needs: is not read', D, R`if (key === 'if' || key === 'needs') {`, R`if (key === 'if') {`);
-mut('OFF-9', 'a job\'s needs: does not matter', D, R`(job.if === PUSH_IF && PUSH_NEEDS.test(String(job.needs)))`, R`(job.if === PUSH_IF)`);
-mut('OFF-9', 'any if: runs on a push', D, R`(job.if === PUSH_IF && PUSH_NEEDS.test(String(job.needs)))`, R`(PUSH_NEEDS.test(String(job.needs)))`);
+mut('OFF-9', 'a job\'s needs: does not matter', D, R`(pushIf(job) && PUSH_NEEDS.test(String(job.needs)))`, R`pushIf(job)`);
+mut('OFF-9', 'any if: runs on a push', D, R`(pushIf(job) && PUSH_NEEDS.test(String(job.needs)))`, R`(PUSH_NEEDS.test(String(job.needs)))`);
 mut('OFF-list', 'needs: is read only as the bare id', D, R`const PUSH_NEEDS = /^(?:release-proven|\[ *(?:release-proven|'release-proven') *\])$/;`, R`const PUSH_NEEDS = /^release-proven$/;`);
 mut('OFF-list', 'any list is a list of release-proven', D, R`const PUSH_NEEDS = /^(?:release-proven|\[ *(?:release-proven|'release-proven') *\])$/;`, R`const PUSH_NEEDS = /^(?:release-proven|\[.*\])$/;`);
 mut('OFF-list', 'needs: is not anchored at its end', D, R`const PUSH_NEEDS = /^(?:release-proven|\[ *(?:release-proven|'release-proven') *\])$/;`, R`const PUSH_NEEDS = /^(?:release-proven|\[ *(?:release-proven|'release-proven') *\])/;`);

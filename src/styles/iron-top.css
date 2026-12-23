@@ -7,7 +7,7 @@
 
 /* ── the World behind the bar: the canvas fills the screen, the shell (its windows and panels) keeps clear of the bar in town and takes the
    whole height in a hunt (../app/world-pane.js counts the camera's frame from the canvas) ── */
-:root[data-ui="iron"] .app.is-game > .char-strip { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: grid; grid-template-columns: minmax(min(var(--it-w, 0px), 100% - 680px), 1fr) auto minmax(290px, 1fr); height: 62px; gap: 10px; align-items: flex-start; padding: 8px 14px 0 !important; border: 0; border-image: none; background: none; pointer-events: none; }
+:root[data-ui="iron"] .app.is-game > .char-strip { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: grid; grid-template-columns: minmax(min(var(--it-w, 0px), 100% - var(--it-r, 290px) - 380px), 1fr) auto minmax(var(--it-r, 290px), 1fr); height: 62px; gap: 10px; align-items: flex-start; padding: 8px 14px 0 !important; border: 0; border-image: none; background: none; pointer-events: none; }
 :root[data-ui="iron"] .app.is-game > .char-strip > * { pointer-events: auto; }
 :root[data-ui="iron"] .game #panel-world { padding: 0; }
 :root[data-ui="iron"] #panel-world .world-stage { border: 0; }
@@ -23,12 +23,12 @@
 
 /* ── the heroes ── */
 :root[data-ui="iron"] .it-heroes { justify-self: start; min-width: 0; max-width: 100%; }
-/* the place in the middle of the screen, or past the heroes when they reach it (--it-w: what they ask for, iron-top.js) */
+/* the place in the middle of the screen, or past the heroes when they reach it (--it-w: what they ask for; --it-r: Tasks, Heroes and the gold; iron-top.js) */
 :root[data-ui="iron"] .it-heroes > .char-tabs { overflow: visible; gap: 0; margin: -4px 0; }
 :root[data-ui="iron"] .it-heroes :is(.char-unit, .char-unit.is-party) { margin: 0; border: 0; background: none; }
 :root[data-ui="iron"] .it-heroes .char-unit-heroes { gap: 0; }
 :root[data-ui="iron"] .it-heroes :is(.char-unit-head, .char-role, .char-bars) { display: none; }
-:root[data-ui="iron"] .it-heroes .char-tab-row { flex: 0 1 138px; min-width: 76px; width: 138px; }
+:root[data-ui="iron"] .it-heroes .char-tab-row { flex: 0 1 142px; min-width: 76px; width: 142px; }
 /* one hero after another, a groove between; a wider one between a party and a hero outside it */
 :root[data-ui="iron"] .it-heroes .char-tab-row + .char-tab-row { box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-vdiv); }
 :root[data-ui="iron"] .it-heroes .char-unit + .char-unit { box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-bronze-d); }

@@ -48,7 +48,7 @@ import { companyOf, inviteAll, inviting, boldAsk, groupedWords } from '../shell/
 import { refusalText } from '../shell/intent-words.js';
 import { ASK_STANDS_MS } from '../shell/armed-ask.js';
 import { alertWindow } from '../shell/alert-goes.js';
-import { ironHud } from '../shell/widgets/iron-door.js';
+import { ironHud, drawnHud } from '../shell/widgets/iron-door.js';
 
 /** THE RECRUITS' OWN PRESS (critic 2026-12-13 C1-F27: past the end card the only way to Recruit was "All characters", which did not
     sound like it): while the server's `recruits` section says an open hero's recruits are ready, the strip names them, "Recruit 3 heroes",
@@ -286,6 +286,7 @@ export function mountCharacterStrip(host, o) {
     /* ?ui=iron: framed pieces over the World, each hero a portrait of one width (iron-top.js); nothing to fit */
     const iron = ironHud(doc);
     if (iron) iron.dressStrip(host, heroes, recruits);
+    else if (host.querySelector('.it-heroes')) { drawnHud().undressStrip(host); fitKey = ''; fitDoing(); }   // the window became a phone's
     else fitDoing();   // last: Invite all and Recruit take room the tabs are fitted in
   }
 

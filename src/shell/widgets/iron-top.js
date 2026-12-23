@@ -14,17 +14,24 @@ import { shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { levelOf } from '../../session/character-sections.js';
+import { nameOf } from '../../session/item-sections.js';
 import { paintHead } from '../hero-face.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* A portrait's side in art px: 40 screen px inside the 44 px socket. */
 const HEAD_ART_PX = 20;
+/* a hero's width while there is room (iron-top.css .char-tab-row) */
+const HERO_PX = 142;
 
 const FACE_HTML = '<span class="it-face"><canvas width="' + 2 * HEAD_ART_PX + '" height="' + 2 * HEAD_ART_PX + '" aria-hidden="true"></canvas><b></b></span>';
 const STAM_HTML = '<span class="it-stam"><i aria-hidden="true"></i><b></b></span>';
 
 /** What a hero's second line is: its Stamina while it stands idle in town, else what it is doing (a hunt, a job, training). Pure. */
 export const restsNow = (x) => x.doing.kind === 'idle' && Number.isFinite(x.vitals.staminaMs);
+
+/** A doing line's head, whole at the width every hero has: a fight's first word (Hunting, Training), else up to its colon or comma (Working,
+    Job Done). The hover keeps the line. The live strip's own short word (character-strip.js fitDoing). Pure. */
+export const shortDoing = (doing) => (doing.kind === 'hunting' ? /^\S+/ : /^[^:,]*/).exec(doing.text || '')?.[0] || '';
 
 /** A hero's hover: its Level, what it is doing, then Stamina, Health and Mana, one a line. Pure. */
 export function heroTip(x, level) {
@@ -34,12 +41,17 @@ export function heroTip(x, level) {
     v.hpMax ? t('ironhud.top_health', { n: of(v.hp, v.hpMax) }) : '', v.manaMax ? t('ironhud.top_mana', { n: of(v.mana, v.manaMax) }) : ''].filter(Boolean).join('\n');
 }
 
+const FITTED = ['is-tight', 'is-names', 'is-headless', 'is-glyphs'];
+
 /** The strip's box dressed: `heroes` [{ cs, x: summaryOf }] the open heroes, `recruits` how many wait to be recruited. */
 export function dressStrip(host, heroes, recruits) {
   const doc = host.ownerDocument;
   hudSheet(doc);
   let box = host.querySelector('.it-heroes');
   if (!box) {
+    /* what the live strip fitted its tabs by (character-strip.js fitDoing): here every hero has one width */
+    for (const c of FITTED) cls(host, c, false);
+    for (const li of host.querySelectorAll('.char-tab-row')) li.style.minWidth = '';
     box = element(doc, '<div class="it-heroes"></div>');
     host.prepend(box);
     box.append(host.querySelector('.char-tabs'), host.querySelector('.char-tool.is-recruit'), host.querySelector('.char-invite'));
@@ -57,8 +69,9 @@ export function dressStrip(host, heroes, recruits) {
     const rests = restsNow(x);
     cls(tab, 'is-resting', rests);
     text(tab.querySelector('.it-stam > b'), rests ? shortTime(x.vitals.staminaMs) : '');
-    text(tab.querySelector('.char-tab-doing'), x.doing.text);
-    attr(tab, 'title', heroTip(x, lv));
+    text(tab.querySelector('.char-tab-doing'), shortDoing(x.doing));
+    /* on the two halves, not the press: the strip writes the press's own title at every patch */
+    for (const half of tab.querySelectorAll('.it-face, .char-tab-main')) attr(half, 'title', heroTip(x, lv));
   }
   /* one open seat a recruit: the whole row of them is the press */
   const rb = box.querySelector('.char-tool.is-recruit');
@@ -66,14 +79,33 @@ export function dressStrip(host, heroes, recruits) {
   while (rb.querySelectorAll('.it-seat').length < recruits) rb.append(element(doc, '<i class="it-seat" aria-hidden="true"></i>'));
   /* the width the row asks for: the place stands in the middle of the screen until the heroes reach it (iron-top.css) */
   const invite = box.querySelector('.char-invite');
-  host.style.setProperty('--it-w', box.querySelectorAll('.char-tab-row').length * 138 + 12 + (rb.hidden ? 0 : recruits * 50 + 4) + (invite.hidden ? 0 : invite.offsetWidth + 12) + 'px');
+  const put = (name, px) => { if (host.style.getPropertyValue(name) !== px + 'px') host.style.setProperty(name, px + 'px'); };
+  put('--it-w', box.querySelectorAll('.char-tab-row').length * HERO_PX + 12 + (rb.hidden ? 0 : recruits * 50 + 4) + (invite.hidden ? 0 : invite.offsetWidth + 12));
+  const right = doc.querySelector('.hs-launchers');
+  if (right && right.offsetWidth) put('--it-r', right.offsetWidth);
   attr(rb, 'title', t('tasks.recruit'));
   attr(rb, 'aria-label', t('tasks.recruit'));
 }
 
+/** The live strip again, its parts back where character-strip.js made them: the window became a phone's under the page, which draws no skin. */
+export function undressStrip(host) {
+  const box = host.querySelector('.it-heroes'), tools = host.querySelector('.char-strip-tools');
+  if (!box) return;
+  for (const e of box.querySelectorAll('.it-face, .it-stam, .it-seat')) e.remove();
+  for (const e of box.querySelectorAll('.char-tab')) { cls(e, 'is-resting', false); e.querySelector('.char-tab-main').removeAttribute('title'); }
+  const rb = box.querySelector('.char-tool.is-recruit');
+  rb.removeAttribute('title'); rb.removeAttribute('aria-label');
+  tools.prepend(box.querySelector('.char-invite'), rb);
+  box.replaceWith(box.querySelector('.char-tabs'));
+  for (const v of ['--it-w', '--it-r']) host.style.removeProperty(v);
+}
+
 /** Heroes, between Tasks and the gold, with the count of every hero's waiting lines. */
 export function heroesHtml(ctx) {
-  const waiting = ctx.alerts && ctx.account ? ctx.account.characters().reduce((n, cs) => n + ctx.alerts.countFor(cs.slot), 0) : 0, open = ctx.wm.isOpen('characters');
-  return '<button type="button" class="it-go' + (open ? ' is-on' : '') + '" data-app="all" title="' + esc(t('heroes.strip_all_title')) + '" aria-label="' + esc(t('heroes.strip_all')) + '"><i aria-hidden="true"></i><span>' + esc(t('heroes.strip_all')) + '</span>'
+  const heroes = ctx.alerts && ctx.account ? ctx.account.characters().map((cs) => ({ cs, n: ctx.alerts.countFor(cs.slot) })).filter((h) => h.n) : [];
+  const waiting = heroes.reduce((n, h) => n + h.n, 0), open = ctx.wm.isOpen('characters');
+  /* whose lines wait, the number on each */
+  const title = waiting ? heroes.map((h) => t('heroes.strip_alert_hero', { name: nameOf(h.cs) || t('shell.character', { slot: h.cs.slot + 1 }), count: h.n })).join('\n') : t('heroes.strip_all_title');
+  return '<button type="button" class="it-go' + (open ? ' is-on' : '') + '" data-app="all" title="' + esc(title) + '" aria-label="' + esc(t('heroes.strip_all')) + '"><i aria-hidden="true"></i><span>' + esc(t('heroes.strip_all')) + '</span>'
     + (waiting ? '<b class="hk-n">' + waiting + '</b>' : '') + '</button>';
 }

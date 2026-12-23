@@ -226,6 +226,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     const s = scripted();
     if (o.shippedFonts) s.shippedFonts = true;
     if (o.mutateEnv) o.mutateEnv(s.env);
+    if (o.answer) s.answer = Object.assign({}, s.answer, o.answer);   // ready before the page asks: the HUD asks some of them as it stands up
     if (o.oneHero) { s.oneHero = true; s.env.hero_slots = [0, 1, 2, 3]; }
     if (o.residue) Object.assign(s.residue, o.residue);
     /* a case's cards read are the ACCOUNT's now (1039): the coach's reads go to the account's row, the rest of the residue stays the hero's */

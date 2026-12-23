@@ -24,7 +24,7 @@
 // ci-step: in-page-22 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
 // ci-run: node tests/settings-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
-// mutant-anchors: src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron src/shell/windows/settings.js src/shell/play-prefs.js src/styles/iron-settings.css
+// mutant-anchors: src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron/account.js src/shell/windows/settings-iron/combat.js src/shell/windows/settings-iron/control.js src/shell/windows/settings-iron/desk.js src/shell/windows/settings-iron/find.js src/shell/windows/settings-iron/guide.js src/shell/windows/settings-iron/keys.js src/shell/windows/settings-iron/plan.js src/shell/windows/settings-iron/preview.js src/shell/windows/settings-iron/restore.js src/shell/windows/settings.js src/shell/play-prefs.js src/styles/iron-settings.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SETTINGS } from '../src/data/settings.js';
@@ -198,6 +198,7 @@ async function checks(overrides, shots, opts) {
         /* every reduced-motion rule of the page's sheets: does it hold now? */
         const calm = () => page.evaluate(() => { const out = []; const walk = (rs) => { for (const r of rs) { if (r.media && /inert|0px|prefers-reduced-motion: reduce/.test(r.media.mediaText) && r.cssText.includes('animation')) out.push(matchMedia(r.media.mediaText).matches); if (r.cssRules) walk(r.cssRules); } }; for (const x of document.styleSheets) try { walk(x.cssRules); } catch (e) { /* not ours */ } return { n: out.length, on: out.filter(Boolean).length }; });
         await cat(page, 'access');
+        /* a window's sheet may land between two readings: it brings its rule to both sides, so On and the device's own are matched on the rules that do NOT hold */
         const was = await calm();
         await pick('motion.reduced', 'on');
         const on = await calm();
@@ -207,7 +208,7 @@ async function checks(overrides, shots, opts) {
         await pick('motion.reduced', 'auto');
         const auto = await calm();
         await page.emulateMedia({ reducedMotion: null });
-        if (!was.n || was.on || !on.on || off.on || auto.on !== on.on || await root(page, 'data-motion') !== null) fails.push('ST-8 Reduced Motion: rules that hold: untouched ' + JSON.stringify(was) + ', On ' + JSON.stringify(on) + ', Off on a device that asks ' + JSON.stringify(off) + ', the device\'s ' + JSON.stringify(auto));
+        if (!was.n || was.on || !on.on || off.on || auto.n - auto.on !== on.n - on.on || await root(page, 'data-motion') !== null) fails.push('ST-8 Reduced Motion: rules that hold: untouched ' + JSON.stringify(was) + ', On ' + JSON.stringify(on) + ', Off on a device that asks ' + JSON.stringify(off) + ', the device\'s ' + JSON.stringify(auto));
 
         await cat(page, 'social');
         await tog('chat.times'); await pick('chat.size', 'large');

@@ -143,9 +143,19 @@ export const WINDOW_RENDERERS = Object.freeze({
 /* THE TWO A PLAYER OPENS FIRST come quietly once the town stands, so their first open waits for nothing: after the town's own files, never
    beside them. The rest wait for their press. */
 const WARM = Object.freeze([renderInventory, renderCharacter]), WARM_MS = 3000;
+/* UNDER THE NEW INTERFACE THE REST FOLLOW, one at a time in the order a new player meets them, the next only once the last has come, so a
+   press never waits behind a queue (town review 2026-12-23: every window's first open showed "Loading…" for up to 2 s). A lost one is its press's to ask for. */
+const WARM_NEXT = Object.freeze([renderHuntSummary, renderWork, renderShop, renderTalents, renderParty, renderStorage, renderCharacters, renderRecruit, renderDeath, renderCache,
+  renderHearth, renderHavora, renderFarm, renderHouse, renderMarket, renderFriends, renderHonor, renderClan, renderTraining, renderTower, renderSettings, renderTally, renderWiki]), WARM_NEXT_MS = 200;
 /** Called with the game's mount (src/app/world-pane.js); returns the cancel. `refresh`: the shell's. */
 export function warmWindows(host, refresh) {
-  const timer = host.setTimeout(() => { for (const w of WARM) w.warm(refresh); }, WARM_MS);
+  const next = () => {
+    const w = [...WARM, ...WARM_NEXT].find((d) => d.owed());
+    if (!w) return;
+    w.warm(refresh);
+    timer = host.setTimeout(next, WARM_NEXT_MS);
+  };
+  let timer = host.setTimeout(() => { for (const w of WARM) w.warm(refresh); if (uiIron(host.document)) next(); }, WARM_MS);
   return () => host.clearTimeout(timer);
 }
 

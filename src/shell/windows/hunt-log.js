@@ -8,6 +8,7 @@ import { readHuntLog } from '../../session/hunt-records.js';
 import { huntOf } from '../../session/hunt-sections.js';
 
 const STALE_MS = 5 * 60000;
+const ANSWERED = new WeakSet();   // the accounts whose first ask came back, with a log or without
 const LOGS = new WeakMap();   // the account -> { key, at, log }
 
 /** { kills: { slot: { monster: n } }, items: Set of item ids }, or null until the server has said. `repaint` runs once a new answer is in. */
@@ -18,6 +19,10 @@ export function huntLog(ctx, repaint) {
   if (was && was.key === key && at - was.at < STALE_MS) return was.log;
   const mine = { key, at, log: was ? was.log : null };
   LOGS.set(account, mine);
-  readHuntLog(account).then((log) => { if (log && LOGS.get(account) === mine) { mine.log = log; repaint(); } }, () => {});
+  const first = !ANSWERED.has(account), told = () => { ANSWERED.add(account); if (first) repaint(); };
+  readHuntLog(account).then((log) => { if (log && LOGS.get(account) === mine) { mine.log = log; if (!first) repaint(); } told(); }, told);
   return mine.log;
 }
+
+/** True once the server's first answer is in for `account`, whatever it said: until then a page can't tell "never killed" from "not asked yet". */
+export const logAnswered = (account) => !account || ANSWERED.has(account);

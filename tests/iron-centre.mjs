@@ -329,7 +329,7 @@ const MUTANTS = [
   ['IC-6 the hunt\'s name keeps its room on a low screen', 'src/styles/iron-hud.css', '.ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) { display: none; }', '.ht-bar.is-iron:not(.is-last, .is-tight) .is-fell { display: none; }'],
   ['IC-6 a dragged window gives the bar its name back', 'src/styles/iron-hud.css', "[data-hs-win=\"chat\"]), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) {", "[data-hs-win=\"chat\"], .is-floating), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) {"],
   ['IC-10 a popup lies over the hunt\'s bar', 'src/shell/window-fit.js', 'liftModal(w, layer, bars, gap, hunt ? hunt.tops : [])', 'liftModal(w, layer, bars, gap)'],
-  ['IC-10 Configure Action lies over the action bar', 'src/shell/window-fit.js', 'const room = (r && h >', 'const room = (h >'],
+  ['IC-10 Configure Action lies over the action bar', 'src/shell/window-fit.js', 'const room = r ? roomFor(', 'const room = true ? roomFor('],
   ['IC-10 an empty slot tells the player to choose', 'src/styles/iron.css', '.ca.is-unpicked .ca-sentence { display: none; }', '.ca.is-unpicked .ca-sentence { gap: 0; }'],
   ['IC-10 a long report leaves the screen', 'src/shell/window-fit.js', "if (h > room) { w.style.maxHeight = room + 'px'; h = room; }", 'h = Math.min(h, room);'],
   ['IC-10 the dock lies over a popup dragged across it', 'src/shell/window-fit.js', "(w.hasAttribute('data-hs-over') || w.classList.contains('is-modal'))", "w.hasAttribute('data-hs-over')"],

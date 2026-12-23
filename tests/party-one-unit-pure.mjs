@@ -243,7 +243,7 @@ async function pure(base) {
       { serverNow: () => T0 + 2000, record: { residue: { huntSummaries: over ? [{ id: sid(n), hunt: TOWER, at, ms: 600000, lvFrom: 13, lvTo: 13, xp: 1, gold: 0, loot: [], supplies: [], deaths: [] }] : [] } } });
     const world = (heroes, at, account, open = ['chat']) => {
       const did = [], ctx = { character: heroes[at], account, peers: () => heroes, goTo: (s, w) => did.push('to ' + s + ':' + w) };
-      return { ctx, did, end: () => { M.LS.openEnd(ctx, { isOpen: (id) => open.includes(id), openIds: () => open, open: (id) => did.push('open ' + id) }); return did.join(); } };
+      return { ctx, did, end: (iron = false) => { M.LS.openEnd(ctx, { isOpen: (id) => open.includes(id), openIds: () => open, open: (id) => did.push('open ' + id) }, iron); return did.join(); } };
     };
     const acct = {}, up = [make(0, true), make(1, true), make(2, true), make(3, false)], down = [...up.slice(0, 3), make(3, true)];
     const fell = world(up, 0, acct).end(), over = world(down, 3, acct), stands = M.LS.standOver(over.ctx), back = over.end(), after = M.LS.standOver(over.ctx);
@@ -254,6 +254,10 @@ async function pure(base) {
     const gone = up.map((h) => h); gone[0] = Object.assign(partyHero(0, all, [], { tower: tower(null), hunt: Object.assign(hunt(0, true), { session: { end_reason: 'left', ended_at: NOW } }) }), { serverNow: up[0].serverNow, record: up[0].record });
     const leaves = world(gone, 0, {}).end();
     if (leaves !== 'open hunt-summary') fails.push('PU-6 a hero that left a climb hands the screen on: ' + leaves);
+    /* The next ground picked while the hero leaves: the report stays out of an open Hunts on the iron page (its gate names the last hunt), and
+       comes up for every other end, for every other window and on the page of today (awkward moments 2026-12-23) */
+    const picks = [world(gone, 0, {}, ['chat', 'hunts']).end(true), world(gone, 0, {}, ['chat', 'hunts']).end(), world(gone, 0, {}, ['chat', 'shop']).end(true), world(down, 0, {}, ['hunts']).end(true)].join(' / ');
+    if (picks !== ' / open hunt-summary / open hunt-summary / open hunt-summary') fails.push('PU-6 a hero that left with Hunts open did ' + picks);
     const left = {}; world(up, 0, left).end();
     const other = world(down, 1, left);
     if (M.LS.standOver(other.ctx) || other.end() !== 'open hunt-summary') fails.push('PU-6 a hero the player went to is taken away');
@@ -269,7 +273,9 @@ async function pure(base) {
 const MUTANTS = [
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
   ['a short word keeps its colon', 'src/shell/widgets/iron-top.js', '/^[^\\s:]+/', '/^\\S+/'],
-  ['a Leave jumps to another hero', 'src/shell/last-stand.js', 'LEAVES_ALONE.includes(end.reason)', 'false'],
+  ['a Leave jumps to another hero', 'src/shell/last-stand.js', 'if (leftOf(cs, cur.id)) return null;', ''],
+  ['the report closes the Hunts window the next ground is picked in', 'src/shell/last-stand.js', "if (iron && wm.isOpen('hunts') && leftOf(cs)) return;", ''],
+  ['a lost fight says nothing while Hunts is open', 'src/shell/last-stand.js', "wm.isOpen('hunts') && leftOf(cs)", "wm.isOpen('hunts')"],
   ['the last stand never goes back to the first hero', 'src/shell/last-stand.js', 'if (watch && ctx.peers()', 'if (false && ctx.peers()'],
   ['the first floors\' gold is not in the party\'s rows', 'src/shell/party-result.js', ' + firstGoldOf(o, card, cur.hunt)', ''],
   ['the party is no unit in the top bar', 'src/app/party-unit.js', "    if (!p) { solo.push({ kind: 'open', x: h.x, slot: h.x.slot }); continue; }", "    if (true) { solo.push({ kind: 'open', x: h.x, slot: h.x.slot }); continue; }"],

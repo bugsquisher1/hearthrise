@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tools/open-ground.mjs — OPEN A STAGED HUNTING GROUND, ALL OF IT, ON THE TREE IT SHIPS WITH (the designer, 2026-12-23).
+//
+//   node tools/open-ground.mjs <ground>[,<ground>] --from <NNNN>
+//   node tools/open-ground.mjs <ground>[,<ground>] --from <NNNN> --pay <in.json>[,<in.json>]   then, once its pay is measured: the pay rows and the
+//                                                                                              gold estimate's own file, the next number after the rest
+//
+// A ground stays staged until the owner says yes, and its server files carry whole catalogues, so an opening written weeks early is stale by
+// the day it ships. This writes the opening on the tree in hand instead:
+//   1  its ground cache: name, line and icon (OPENINGS below; tools/world-art/cache-pours-2026-12-23.mjs draws the icon from art already owned)
+//   2  the numbers it moves on open grounds (tools/new-ground.mjs --open) and the Traits that were lent until it opened (traits.js movesTo)
+//   3  the pack opened and its own rows (tools/pack.mjs ship), then the seven whole-catalogue files, numbered from --from, each STAGED
+//   4  the derived files: gear, drop hours, language packs, levers, preloads, the restore census
+// It applies nothing and measures nothing. It ends by naming what is still owed: the pay rows (redesign/ground-pay.mjs), the safety row, the edge
+// ceiling with its reason, the tests. Run it on a clean tree and read the diff.
+// Exit 0 written · 1 refused · 2 harness.
+// ════════════════════════════════════════════════════════════════════════
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { nextMigrationName, registerNew } from './lib/apply-order.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const MIG = join(ROOT, 'supabase', 'migrations'), NOTES = join(ROOT, 'supabase', 'migration-notes');
+
+/* each waiting ground's cache, name and line, in the three languages (read by tests/read-receipts.mjs's readers with the ground) */
+export const OPENINGS = Object.freeze({
+  quickthorn_maze: { en: ['Visitor\'s Picnic Basket', 'Packed for one afternoon in the maze. Nobody ever opened it'],
+    'pt-BR': ['Cesta de Piquenique do Visitante', 'Preparada para uma tarde no labirinto. Ninguém chegou a abrir'],
+    'pl-PL': ['Kosz Piknikowy Zwiedzającego', 'Spakowany na jedno popołudnie w labiryncie. Nikt go nie otworzył'] },
+  greenfire_smelter: { en: ['Smelter\'s Firebox', 'The coals on top are still green. Whatever is under them hasn\'t melted'],
+    'pt-BR': ['Caixa de Brasas do Fundidor', 'As brasas de cima ainda estão verdes. O que está embaixo não derreteu'],
+    'pl-PL': ['Hutnicza Skrzynia na Żar', 'Węgle na wierzchu wciąż są zielone. To, co leży pod nimi, się nie stopiło'] },
+  hobbs_fell: { en: ['Hobb\'s Pay Chest', 'Hobb pays his cutters out of it. He hasn\'t paid them in a while'],
+    'pt-BR': ['Baú de Pagamento do Hobb', 'É daqui que o Hobb paga os lenhadores. Faz tempo que ninguém recebe'],
+    'pl-PL': ['Skrzynia Hobba na Wypłaty', 'Z niej Hobb płaci drwalom. Dawno nikt nie dostał wypłaty'] },
+  the_saltings: { en: ['Barrel of Packing Salt', 'Somebody packed their valuables in salt, the way people pack fish'],
+    'pt-BR': ['Barril de Sal Grosso', 'Alguém guardou no sal tudo o que tinha de valor, como se faz com peixe'],
+    'pl-PL': ['Beczka Soli', 'Ktoś zasypał solą swoje kosztowności, tak jak soli się ryby'] },
+  ox_road: { en: ['Teamster\'s Lockbox', 'The driver still has the key in his hand'],
+    'pt-BR': ['Cofre do Carreteiro', 'O carreteiro ainda está com a chave na mão'],
+    'pl-PL': ['Kasetka Woźnicy', 'Woźnica wciąż ściska w dłoni klucz'] },
+  carters_rest: { en: ['Innkeeper\'s Mead Barrel', 'The trolls drank the mead and left everything else'],
+    'pt-BR': ['Barril de Hidromel do Estalajadeiro', 'Os trolls beberam o hidromel e deixaram todo o resto'],
+    'pl-PL': ['Beczka Miodu Karczmarza', 'Trolle wypiły miód, a całą resztę zostawiły'] },
+  wyvern_roost: { en: ['Courier\'s Mailbag', 'A wyvern carried it up here, and the courier with it'],
+    'pt-BR': ['Malote do Mensageiro', 'Uma wyvern trouxe o malote até aqui, junto com o mensageiro'],
+    'pl-PL': ['Torba Kuriera', 'Wiwerna przyniosła ją tutaj razem z kurierem'] },
+});
+/* the whole-catalogue generators an opening moves, in apply order. Items come before the caches, which name them; hunt sessions come last, or
+   the server refuses every hunt on the new ground (value_over) */
+const FILES = Object.freeze([['danger', 'danger-catalogue'], ['keep-going', 'keep-going-catalogue'], ['trait-pieces', 'trait-pieces-catalogue'],
+  ['carry-over', 'carry-over-catalogue'], ['catalogues', 'items-catalogue'], ['ground-caches', 'ground-caches-catalogue'], ['hunt-sessions', 'hunt-sessions-catalogue']]);
+
+const die = (/** @type {string} */ m, code = 1) => { console.error('open-ground: ' + m); process.exit(code); };
+const edit = (/** @type {string} */ p, /** @type {(s: string) => string} */ f) => { const at = join(ROOT, p), was = readFileSync(at, 'utf8'), now = f(was); if (now !== was) writeFileSync(at, now); return now !== was; };
+const node = (/** @type {string[]} */ ...a) => { console.log('· ' + a.join(' ')); return execFileSync(process.execPath, a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] }); };
+const quote = (/** @type {string} */ s) => '\'' + s.replace(/'/g, '\\\'') + '\'';
+
+const imp = (/** @type {string} */ p) => import(pathToFileURL(join(ROOT, p)).href);
+const { OPENING_MOVES } = await imp('src/data/danger.js'), { TRAITS } = await imp('src/data/traits.js'), { GROUND_PACKS } = await imp('src/data/grounds/index.js');
+const argv = process.argv.slice(2), ids = (argv[0] || '').split(',').filter(Boolean), from = Number(argv[argv.indexOf('--from') + 1]);
+if (!ids.length || argv.indexOf('--from') < 0 || !(from > 0)) die('usage: node tools/open-ground.mjs <ground>[,<ground>] --from <NNNN>', 2);
+for (const g of ids) {
+  if (!OPENINGS[g]) die(g + ' has no opening written (OPENINGS): it is open already, or its cache has no name yet');
+  if (!existsSync(join(ROOT, 'src/data/grounds', g, 'pack.js'))) die(g + ' is not a pack');
+}
+const slug = '-open-' + ids[0].replace(/_/g, '-') + '-', say = 'STAGED, NOT APPLIED (' + ids.join(' and ') + ' opened, tools/open-ground.mjs): the whole ';
+const whose = ids.length > 1 ? 'their' : 'its', after = ' rows. Apply in number order, before the edge deploy. Undo: the file it replaces, applied again.';
+/** Point one whole-catalogue generator at a new file, write it, and give it its STAGED note. */
+function whole(/** @type {string} */ tool, /** @type {string} */ to, /** @type {string} */ what) {
+  if (!edit(tool, (s) => s.replace(/(const OUT_NAME = '|const OUT = join\(ROOT, 'supabase', 'migrations', ')\d{4}-[^']+\.generated\.sql'/, '$1' + to + '\''))) die(tool + ' names its file some other way');
+  node(tool);
+  registerNew(ROOT, to, say + what + ' with ' + whose + after);
+}
+
+/* the second run: the pay, measured on the tree the first run opened */
+if (argv.includes('--pay')) {
+  node('tools/balance-program/redesign/ground-pay.mjs', '--write', argv[argv.indexOf('--pay') + 1], '--grounds', ids.join(','));
+  whole('tools/gen-gold-estimate.mjs', (from + ids.length + FILES.length) + slug + 'gold-estimate.generated.sql', 'gold estimate');
+  process.exit(0);
+}
+
+/* 1  the caches and their words */
+for (const g of ids) {
+  const o = OPENINGS[g];
+  edit('src/data/ground-caches.js', (s) => s.includes('\n  ' + g + ': C(') ? s : s.replace('\n  wickstead: C(', '\n  ' + g + ': C(' + o.en.map(quote).join(', ') + '),\n  wickstead: C('));
+  for (const lang of ['pt-BR', 'pl-PL']) {
+    edit('src/data/text/' + lang + '/data/catalogue-coherence.js', (s) => {
+      if (s.includes(quote(o.en[0]) + ':')) return s;
+      const at = '  ' + quote('Miller\'s Savings Jar') + ':';
+      if (!s.includes(at)) die('the ' + lang + ' pack has no cache row to stand beside');
+      return s.replace(at, o.en.map((en, i) => '  ' + quote(en) + ': ' + quote(o[lang][i]) + ',\n').join('') + at);
+    });
+  }
+}
+node('tools/world-art/cache-pours-2026-12-23.mjs');
+
+/* 2  what it moves on open grounds, and the Traits it gets back */
+for (const g of ids) {
+  const moves = OPENING_MOVES[g];
+  if (moves) {
+    node('tools/new-ground.mjs', g, '--open');
+    edit('src/data/danger.js', (s) => s.replace(new RegExp('\\n  ' + g + ': Object\\.freeze\\(\\{ [a-z_]+: Object\\.freeze\\(\\{[^\\n]*\\n'), '\n'));
+    edit('tests/danger-band-pins.json', (s) => {
+      const pins = JSON.parse(s);
+      for (const [og, keys] of Object.entries(moves)) Object.assign(pins.grounds[og], keys, { hand: g + ' opened: ' + Object.keys(keys).map((k) => k + ' ' + pins.grounds[og][k] + ' -> ' + keys[k]).join(', ')
+        + ' (src/data/danger.js OPENING_MOVES, written by the design that built the ground). The band stands as measured. Before it: ' + pins.grounds[og].hand });
+      return JSON.stringify(pins, null, 1) + (s.endsWith('\n') ? '\n' : '');
+    });
+  }
+  /* the last move made leaves the list empty, and the lever registry names no list that holds no number */
+  if (/OPENING_MOVES = Object\.freeze\(\{\s*\}\)/.test(readFileSync(join(ROOT, 'src/data/danger.js'), 'utf8'))) edit('tools/balance-program/levers/world.mjs', (s) => s.replace(', home(DZ + \'#OPENING_MOVES\', \'keys\')', ''));
+  edit('src/data/traits.js', (s) => s.replace(new RegExp('source: \'[a-z_]+\', movesTo: \'' + g + '\'', 'g'), 'source: \'' + g + '\''));
+  const home = GROUND_PACKS.find((p) => p.id === g).hunt.name.replace(/^The (?=Ox)/, '');
+  for (const t of Object.values(TRAITS)) if (t.movesTo === g) edit('docs/design/redesign/14-trait-candidates.md', (s) => s.replace(new RegExp('^(\\*\\*' + t.n + '\\. .*\\*\\* · ).*$', 'm'), '$1' + home));
+}
+
+/* 3  the pack, then the whole catalogues */
+for (const [i, g] of ids.entries()) {
+  const wrote = nextMigrationName(ROOT, 'pack-' + g, { generated: true });
+  node('tools/pack.mjs', 'ship', g);
+  const name = (from + i) + '-pack-' + g + '.generated.sql';
+  if (wrote !== name) {
+    renameSync(join(MIG, wrote), join(MIG, name)); renameSync(join(NOTES, wrote + '.json'), join(NOTES, name + '.json'));
+    for (const p of ['supabase/migrations/' + name, 'supabase/migration-notes/' + name + '.json', 'src/data/grounds/' + g + '/pack.js']) edit(p, (s) => s.split(wrote).join(name));
+  }
+}
+/* what the grounds and their Traits now give out has a source, so it leaves the list of things nobody can find (read in a fresh process: this one
+   holds the tree as it was) */
+const found = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', 'const m = await import(' + quote(pathToFileURL(join(ROOT, 'src/data/catalogue-coherence.js')).href)
+  + '); console.log(JSON.stringify([...m.reachableSources().keys()]));'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }));
+edit('src/data/catalogue-coherence.js', (s) => {
+  const a = s.indexOf('  staged: Object.freeze(['), b = s.indexOf('...stagedJobGoods()', a);
+  let part = s.slice(a, b); for (const id of found) part = part.replace(new RegExp('\'' + id + '\', ?'), '');
+  return s.slice(0, a) + part.replace(/\n +(?=\n)/g, '') + s.slice(b);
+});
+node('tools/gen-gear.mjs');
+for (const [i, [gen, file]] of FILES.entries()) whole('tools/gen-' + gen + '.mjs', (from + ids.length + i) + slug + file + '.generated.sql', file.replace(/-/g, ' '));
+
+/* 4  what derives from an open ground */
+for (const a of [['tests/lang-pack.mjs', '--write'], ['tests/module-preload.mjs', '--write'], ['tests/restore-census.mjs', '--write'], ['tools/balance-program/levers.mjs', '--write']]) node(...a);
+
+console.log('open-ground: ' + ids.join(', ') + ' opened on this tree, ' + (ids.length + FILES.length) + ' files staged (' + from + ' to ' + (from + ids.length + FILES.length - 1) + '). Still owed:\n'
+  + '  its pay rows   node tools/balance-program/redesign/ground-pay.mjs --measure <out.json> --grounds ' + ids.join(',') + ', then this again with --pay <out.json>\n'
+  + '  the edge size  node tests/edge-bundle.mjs --raise "<why>"\n'
+  + '  the safety row docs/design/redesign/13-security-list.md\n'
+  + '  the tests      node tools/guards-for.local.mjs --run');

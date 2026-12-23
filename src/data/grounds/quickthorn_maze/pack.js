@@ -4,7 +4,7 @@
 //
 // WHY THIS GROUND (NG-0.2). From 19 to 23 the Glade was the only place to hunt. It looks like nothing else on the road: a clipped hedge maze with
 // lawns, rose arches and a fountain. Its fight is led by the sword, where Wickstead leads with the hammer and the Cut with the bow. And a four
-// comes home with the game's first blue capes and necklaces, hourly hatchets and wands (25 to 31 hours each at the Glade), and a sword for the Cut.
+// comes home with the game's first blue rings and necklaces, hourly hatchets and wands (25 to 31 hours each at the Glade), and a sword for the Cut.
 // It is a PAIR with the Glade, not a step past it: two grounds on one tier at one Level, as a faction pair is (NG-2.1), so it pays what the Glade pays.
 //
 // HOW IT PLAYS. The Lost Visitors walk past the shields to whoever is weakest, so the tank has to call them back. The Quickthorns grab the front

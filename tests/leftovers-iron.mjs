@@ -138,7 +138,7 @@ const factionUp = async (page) => {
 };
 const ROAD = ([q, press]) => {
   const pane = document.querySelector(q + '[data-pane="faction"]'), road = pane.querySelector('.ic-road'), b = road.getBoundingClientRect(), p = pane.querySelector(press);
-  return { tall: Math.round(b.height), full: road.querySelector('canvas').getBoundingClientRect().width >= b.width - 2, stand: Array.from(road.querySelectorAll('div.ti-live')).map((e) => Math.round((e.getBoundingClientRect().left - b.left - b.width / 2) / 2)),
+  return { tall: Math.round(b.height), grew: !!pane.closest('.ic').style.height, short: pane.closest('.ic').getAttribute('data-form') === 'short', full: road.querySelector('canvas').getBoundingClientRect().width >= b.width - 2, stand: Array.from(road.querySelectorAll('div.ti-live')).map((e) => Math.round((e.getBoundingClientRect().left - b.left - b.width / 2) / 2)),
     press: !p ? 'none' : p.getBoundingClientRect().bottom <= pane.getBoundingClientRect().bottom + 1 ? 'in view' : 'out of view', scrolls: Math.max(0, ...[pane, pane.parentElement].map((e) => (/auto|scroll/.test(getComputedStyle(e).overflowY) ? e.scrollHeight - e.clientHeight : 0))) };
 };
 async function factionLooks(open, shot, fails) {
@@ -152,14 +152,14 @@ async function factionLooks(open, shot, fails) {
         await page.waitForTimeout(name === 'changing' ? 3500 : 900);
         const r = await page.evaluate(ROAD, [w('character'), press]), said = await words(page, w('character') + '[data-pane="faction"]');
         await shot(page, 'leftovers-faction-' + name + '-' + viewport.width);
-        if (!(r.tall === 160 || (viewport.height < 900 && r.tall === 112)) || !r.full || r.press !== 'in view' || r.scrolls > 1 || !r.stand.length || r.stand.some((x) => Math.abs(x - want) > 2)) fails.push('LO-6 the road' + at + ' reads ' + JSON.stringify(r) + ', the heroes belong at ' + want);
+        if (r.tall !== (r.short ? 112 : 160) || r.grew || !r.full || r.press !== 'in view' || r.scrolls > 1 || !r.stand.length || r.stand.some((x) => Math.abs(x - want) > 2)) fails.push('LO-6 the road' + at + ' reads ' + JSON.stringify(r) + ', the heroes belong at ' + want);
         if (!re.test(said)) fails.push('LO-6 the page' + at + ' reads ' + JSON.stringify(said));
         /* the question a press asks keeps its answers in view too */
         await page.click(w('character') + '[data-pane="faction"] ' + press);
         await page.waitForTimeout(400);
         const ask = await page.evaluate(ROAD, [w('character'), '[data-hs-act="fx-confirm"]']);
         await shot(page, 'leftovers-faction-' + name + '-ask-' + viewport.width);
-        if (ask.press !== 'in view' || ask.scrolls > 1) fails.push('LO-6 the question' + at + ' reads ' + JSON.stringify(ask));
+        if (ask.press !== 'in view' || ask.scrolls > 1 || ask.grew) fails.push('LO-6 the question' + at + ' reads ' + JSON.stringify(ask));
       }
       if (errors.length) fails.push('LO-6 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();

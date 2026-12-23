@@ -787,6 +787,12 @@ export const UNREAD_PATCHERS = {
   '1628-settle-leaf-functions.sql': { patches: [],
     why: 'its self-check installs RENAMED temp copies (pg_temp.was_hr_*) of the bodies it replaces, to compare old and new; the '
       + 'new bodies are plain create or replace statements' },
+  '1705-wanted-top-quantity.sql': { patches: ['hr_market_item', 'hr_market_wants'],
+    why: 'its VALUES splice reads each body as pg_get_functiondef(p.oid) from pg_proc where p.oid = f.sig::regprocedure, a read '
+      + 'the reader does not follow; it patches exactly these two, each pinned before and after' },
+  '1706-party-invite-cancel.sql': { patches: ['hr_hunt_party_view'],
+    why: 'its VALUES splice reads the body as pg_get_functiondef(p.oid) from pg_proc where p.oid = f.sig::regprocedure, a read '
+      + 'the reader does not follow; it patches exactly this one, pinned before and after' },
 };
 
 /**

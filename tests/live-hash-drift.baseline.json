@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 4471,
+  "replay_ms": 52617,
   "counts": {
-    "tracked_names": 1521,
-    "entries": 1318
+    "tracked_names": 1523,
+    "entries": 1320
   },
   "functions": [
     {
@@ -13765,6 +13765,25 @@
       "agree": true
     },
     {
+      "sig": "hr_hunt_party_invite_cancel(p_slot integer, p_invite uuid, p_idem uuid)",
+      "name": "hr_hunt_party_invite_cancel",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1706-party-invite-cancel.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "23eed8a606f5fd7dae236d79617f2578",
+        "norm_len": 3060,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1706-party-invite-cancel.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1706-party-invite-cancel.sql."
+    },
+    {
       "sig": "hr_hunt_party_invite_own(p_slot integer, p_other_slot integer, p_idem uuid)",
       "name": "hr_hunt_party_invite_own",
       "tracked_by": [
@@ -13994,6 +14013,7 @@
         "1130-lever-sweep.sql",
         "1531-own-party-stamina.sql",
         "1587-friends-stay-grouped.sql",
+        "1706-party-invite-cancel.sql",
         "2026-10-23-hunt-party.sql",
         "2026-10-25-settle-hooks.sql",
         "2026-10-27-core-bodies.sql",
@@ -14016,11 +14036,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bbcdf23e6ee984549c798f20f4940875",
-        "norm_len": 11257,
+        "md5": "dba6daa7a28aaa8932e64e19c4bdcc08",
+        "norm_len": 11784,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1025-own-heroes-apart.sql, 1059-no-party-finder.sql, 1093-party-rule.sql, 1130-lever-sweep.sql, 1531-own-party-stamina.sql, 1587-friends-stay-grouped.sql, 1706-party-invite-cancel.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1706-party-invite-cancel.sql."
     },
     {
       "sig": "hr_hunt_party_warn(p_slot integer, p_hunt text, p_idem uuid)",
@@ -17862,6 +17883,7 @@
       "touched_by": [
         "1092-market-reserved.sql",
         "1457-market-wanted.sql",
+        "1705-wanted-top-quantity.sql",
         "2027-01-12-market-account.sql",
         "2027-01-21-market-same-network.sql"
       ],
@@ -17872,11 +17894,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "8572d57845d97ae64be607e274446351",
-        "norm_len": 2740,
+        "md5": "a55d59f2ec571c9dc86dc29c0a1eca6d",
+        "norm_len": 2930,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1092-market-reserved.sql, 1457-market-wanted.sql, 1705-wanted-top-quantity.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1705-wanted-top-quantity.sql."
     },
     {
       "sig": "hr_market_item_summary(p_item text)",
@@ -18512,7 +18535,8 @@
         "restate"
       ],
       "touched_by": [
-        "1457-market-wanted.sql"
+        "1457-market-wanted.sql",
+        "1705-wanted-top-quantity.sql"
       ],
       "live": {
         "md5": "756cbd25e0b27611fe8b6992a0acbf4e",
@@ -18521,11 +18545,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "756cbd25e0b27611fe8b6992a0acbf4e",
-        "norm_len": 1394,
+        "md5": "692101096311c67bc13e318993b65905",
+        "norm_len": 1617,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1457-market-wanted.sql, 1705-wanted-top-quantity.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1705-wanted-top-quantity.sql."
     },
     {
       "sig": "hr_materials_take(p_user uuid, p_slot integer, p_items jsonb, p_storage boolean)",
@@ -29044,16 +29069,17 @@
         "restate"
       ],
       "touched_by": [
-        "1646-kit-real-hours.sql"
+        "1646-kit-real-hours.sql",
+        "1703-kit-hours-no-training.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "d3ab9c187a5c042ee451b8c383c2a5f0",
-        "norm_len": 1535,
+        "md5": "a64534c71df0ebed9ed86136e52a29ae",
+        "norm_len": 1977,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1646-kit-real-hours.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1646-kit-real-hours.sql."
+      "why": "STAGED for the v0.3.40 release by 1646-kit-real-hours.sql, 1703-kit-hours-no-training.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1703-kit-hours-no-training.sql."
     },
     {
       "sig": "hr_trade_job_begin(p_slot integer, p_recipe text, p_count integer, p_amount bigint, p_fee bigint, p_idem uuid)",
@@ -29768,7 +29794,8 @@
         "1109-job-quote-time-left.sql",
         "1502-work-benches.sql",
         "1523-work-tools.sql",
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1689-work-row-each.sql"
       ],
       "live": {
         "md5": "da096d33bfeeaf7887b3755751a52e40",
@@ -29777,12 +29804,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7312888a9414eced44e7bce697cc5374",
-        "norm_len": 5165,
+        "md5": "be47e0555a658f67f3e0aabcf565fe0e",
+        "norm_len": 5640,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1109-job-quote-time-left.sql, 1502-work-benches.sql, 1523-work-tools.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.40 release by 1073-k1-job-slice.sql, 1109-job-quote-time-left.sql, 1502-work-benches.sql, 1523-work-tools.sql, 1645-work-amounts.sql, 1689-work-row-each.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1689-work-row-each.sql."
     },
     {
       "sig": "hr_trade_roll(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint, p_seed bigint)",
@@ -29815,6 +29842,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_trade_row_each(p_user uuid, p_slot integer, p_kind text, p_rung integer, p_r_level integer, p_out integer, p_inputs jsonb, p_level integer, p_pace integer, p_whole boolean)",
+      "name": "hr_trade_row_each",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1689-work-row-each.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "80391c77887fa634fe916c309a8d9708",
+        "norm_len": 1426,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1689-work-row-each.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1689-work-row-each.sql."
     },
     {
       "sig": "hr_trade_speed_pm(p_level integer)",

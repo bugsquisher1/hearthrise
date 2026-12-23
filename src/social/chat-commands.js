@@ -11,7 +11,8 @@
 const WHISPER_CMD = /^\/(?:w|whisper|msg|tell)(?:\s+([\s\S]*))?$/i;
 
 /* A name and the rest of the line. A HERO'S NAME MAY BE TWO WORDS (systems audit item 21: "/w Bren Ashby hi" went to "Bren", who may be somebody
-   else): a name in quotes is that name whole; else the longest known name the line starts with; else its first word. */
+   else): a name in quotes is that name whole; else the longest known name the line starts with; else its first word. A name nobody here knows may
+   still be two words (played 2026-12-23: "/w Hester Quill thanks" went to "Hester"), so `two` reads the line that way and is asked first. */
 function nameAndBody(rest, known) {
   const quoted = /^["“”„]([^"“”„]+)["“”„]\s*([\s\S]*)$/.exec(rest);
   if (quoted) return { name: quoted[1].trim(), body: quoted[2].trim() };
@@ -22,15 +23,16 @@ function nameAndBody(rest, known) {
     if (low.startsWith(p.name.toLowerCase()) && /^(\s|$)/.test(rest.slice(p.name.length)) && (!best || p.name.length > best.name.length)) best = p;
   }
   const n = best ? best.name.length : (/^\S*/.exec(rest) || [''])[0].length;
-  return { name: rest.slice(0, n), body: rest.slice(n).trim() };
+  const pair = best ? null : /^(\S+)\s+(\S+)\s+([\s\S]+)$/.exec(rest);
+  return { name: rest.slice(0, n), body: rest.slice(n).trim(), ...(pair ? { two: { name: pair[1] + ' ' + pair[2], body: pair[3].trim() } } : {}) };
 }
 
 /**
  * The chat field's text read as a command.
  * @param {string} text
  * @param {Array<{id: string, name: string}>} known  the players this account knows (conversations first, then friends)
- * @returns {null | {kind: 'whisper', id: string|null, name: string, body: string} | {kind: 'refuse', error: string}}
- *   null: a plain chat line; id null: a name the server is to find
+ * @returns {null | {kind: 'whisper', id: string|null, name: string, body: string, two?: {name: string, body: string}} | {kind: 'refuse', error: string}}
+ *   null: a plain chat line; id null: a name the server is to find, `two` (when the line can be read so) before it
  */
 export function chatCommand(text, known) {
   const s = String(text || '').trim();
@@ -38,9 +40,9 @@ export function chatCommand(text, known) {
   const m = WHISPER_CMD.exec(s);
   if (!m) return { kind: 'refuse', error: 'chat_unknown_command' };
   const people = Array.isArray(known) ? known : [];
-  const { name, body } = nameAndBody((m[1] || '').trim(), people);
+  const { name, body, two } = nameAndBody((m[1] || '').trim(), people);
   if (!name || !body) return { kind: 'refuse', error: 'whisper_usage' };
   const want = name.toLowerCase();
   const who = people.find((p) => p && typeof p.name === 'string' && p.name.toLowerCase() === want);
-  return who ? { kind: 'whisper', id: who.id, name: who.name, body } : { kind: 'whisper', id: null, name, body };
+  return who ? { kind: 'whisper', id: who.id, name: who.name, body } : { kind: 'whisper', id: null, name, body, ...(two ? { two } : {}) };
 }

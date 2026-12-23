@@ -41,6 +41,8 @@
 //         a dearer valuable; with no use, a valuable that sells high; a Trait piece still leads
 //
 //   RC-18 a Burning Tower climb says its floors, its first-clear reward and its keys, never a loss
+//   RC-19 THE STAMINA ENDED THE HUNT AND THE SERVER SENT THE PARTY TO WORK (1795, played 2026-12-23: "In town." and "3 of 4 heroes have stamina to
+//         hunt." over four heroes at work): the row says the job and its time left, everyone is busy, and no press starts a hunt; one who found no job is the press's
 //
 //   node tests/return-card.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -407,6 +409,13 @@ const hero = (slot, o = {}) => {
   check('RC-17', home.now === false && home.first === 'Yeva' && home.timeMs === 4.2 * H, 'CONTROL: all home, the next hunt as before');
   const spent = nextHuntOf([{ name: 'Brannoch', ms: 0, busy: '' }, { name: 'Yeva', ms: 1000, busy: '' }]);
   check('RC-17', spent.timeMs === null && !spent.now, 'CONTROL: nobody with stamina to go reads None (the warning stays for that)');
+  /* played 2026-12-23: the stamina ended the hunt and the server sent the hero to work, and the table said In Town */
+  const { stateWordOf } = await import('../src/shell/windows/away-iron.js');
+  const back = line(0, 'Hale', { hunt: 'meadowbrook_thicket' }, { ended: true, said: '' }), base = hero(0, { reason: 'stamina', ms: 0 });
+  const job = { id: 'j0', recipe: 'ore_b0', name: 'Mine Copper Ore', count: 2, started_at: '2026-12-07T09:09:00.000Z', ends_at: '2026-12-07T13:09:00.000Z', due: false };
+  const home2 = (j) => Object.assign({}, base, { read: (k) => (k === 'trade_jobs' ? { trades: {}, job: j } : base.read(k)), record: { residue: {} } });
+  check('RC-17', stateWordOf(home2(job), back) === t('away.ir_st_work'), 'a hero sent to work reads Working (' + stateWordOf(home2(job), back) + ')');
+  check('RC-17', stateWordOf(home2(null), back) === t('away.ir_st_town'), 'CONTROL: no job, In Town (' + stateWordOf(home2(null), back) + ')');
 }
 
 /* RC-18 A BURNING TOWER CLIMB OF THE ABSENCE (play-test 2026-12-23, a first climb to Floor 69): its floors, reward and keys, never a loss */
@@ -425,6 +434,32 @@ const hero = (slot, o = {}) => {
   check('RC-18', resultsOf(list, own).total === null, 'no party total, which leaves the reward out');
   const older = [climber(0, { session: sid(5) }), climber(1, { session: sid(6) })], hunts = (a) => older[a.slot];
   check('RC-18', heroesOf(list, () => null, hunts)[0].nums === 'Supplies cost 784 gp more than the loot paid.' && resultsOf(list, hunts).total.gold === -1568, 'CONTROL: a hunt after an older climb says its gold');
+}
+
+/* RC-19 */
+{
+  const sent = (slot, o = {}) => {
+    const h = hero(slot, { reason: slot === 3 ? 'stamina' : 'party_member_left', ms: slot === 3 ? 0 : 6 * H });
+    const job = o.job === null ? null : { id: 'j' + slot, recipe: 'ore_b0', name: 'Mine Copper Ore', count: 2, started_at: '2026-12-07T09:09:00.000Z', ends_at: '2026-12-07T13:09:00.000Z', due: o.due === true };
+    return Object.assign({}, h, { read: (k) => (k === 'trade_jobs' ? { trades: {}, job } : k === 'state' ? { active_kind: 'idle' } : h.read(k)), record: { residue: {} } });
+  };
+  const list = ['Hale', 'Yeva', 'Sabe', 'Orla'].map((n, i) => line(i, n, { lvTo: 5, hunt: 'meadowbrook_thicket' }, { ended: true, said: '' }));
+  const all = [0, 1, 2, 3].map((n) => sent(n)), own = (a) => all[a.slot], ended = () => ({ ended: true, training: false });
+  const rows = heroesOf(list, ended, own).map((r) => r.said + ' | ' + r.nums);
+  check('RC-19', rows.every((r) => r === 'Mine Copper Ore. Done in 3h 9m. | Earned 1,000 gp.'), 'each hero\'s row says its job and what the hunt earned (' + rows[0] + ')');
+  const next = nextOf(list, own);
+  check('RC-19', freeLineOf(list, own) === null && !!next && next.text === 'Everyone is busy. Nothing needs you right now.', 'nobody is free to hunt (' + JSON.stringify(next) + ')');
+  const at = (cs) => { const b = awayBlockOf(cs, list[cs.slot]); return b.go + ':' + b.label + ':' + b.summary + ':' + (b.rest !== null); };
+  check('RC-19', [all[0], all[3]].every((x) => at(x) === 'summary:' + t('away.card_summary') + ':true:false'), 'its press is the Hunt summary, never a hunt the job refuses nor another job (' + at(all[0]) + ', ' + at(all[3]) + ')');
+  const due = heroesOf(list, ended, () => sent(0, { due: true }))[0].said;
+  check('RC-19', due === 'Mine Copper Ore. Finished.', 'a job past its end (' + due + ')');
+  const short = (a) => (a.slot === 1 ? sent(1, { job: null }) : all[a.slot]), one = nextOf(list, short);
+  check('RC-19', heroesOf(list, ended, short)[1].said === 'In town.' && freeLineOf(list, short).slot === 1 && one.text === 'Yeva has stamina to hunt for 6h.', 'one found no job: in town, and the next step is that hero\'s alone (' + JSON.stringify(one) + ')');
+  const tally = { held: [{ task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', place: 1, kills: 5, target: 5, done: true }], recent: [], paid_today: 0, per_day: 3, held_max: 3, weight: null, order: [] };
+  const owed = nextOf(list, (a) => Object.assign({}, all[a.slot], { read: (k) => (k === 'tally' ? tally : all[a.slot].read(k)) })).text;
+  check('RC-19', owed === next.text, 'at work, no hunt to leave for Tamsin\'s pay (' + owed + ')');
+  const none = (a) => sent(a.slot, { job: null }), some = nextOf(list, none);
+  check('RC-19', some.text === '3 of 4 heroes have stamina to hunt.' && at(none(list[0])) === 'again:' + t('controls.hunt_again') + ':true:false', 'CONTROL: no job, the hunt again (' + JSON.stringify(some) + ', ' + at(none(list[0])) + ')');
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

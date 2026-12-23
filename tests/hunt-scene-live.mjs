@@ -2402,7 +2402,7 @@ const MUTANTS = [
   ['a member who just joined is asked about (LV-38)', 'src/session/live-link.js', 'this._posed.has(x.unit) && !units.includes(x.unit)', '!units.includes(x.unit)', /^LV-38: a hero no pose/],
   /* QA pass 12: a hunt's end on screen (LV-44) */
   ['an end on screen waits for the ordinary poll (LV-44)', 'src/session/live-link.js', '    this._noteEnd(now);\n', '', /^LV-44: CONTROL: the frail/],
-  ['an end is asked as a plain save (LV-44)', 'src/session/live-link.js', "confirming() { return this._end !== null ? 'end' : ", 'confirming() { return ', /^LV-44: a death on screen/],
+  ['an end is asked as a plain save (LV-44)', 'src/session/live-link.js', "    if (this._end !== null) return 'end';\n", '', /^LV-44: a death on screen/],
   ['an end is asked before its last blow (LV-44)', 'src/hunt-view/hud-ledger.js', 'shown: end > at ? Math.max(', 'shown: end < at ? Math.max(', /^LV-44: a death was asked/],
   ['an end is asked at its boundary only (LV-44)', 'src/hunt-view/hud-ledger.js', "Math.max(at, ...sim.events.filter((e) => e.type === 'dmg' || e.type === 'kill').map((e) => e.atMs)) : at };", 'end : at };', /^LV-44: a death was asked/],
   ['an end answered short is forgotten (LV-44)', 'src/session/live-link.js', '    if (!(this.settledToMs >= this._end)) { this.want = true; if (asked) this._tries = ++this._endN; return; }\n', '    if (!(this.settledToMs >= this._end)) return;\n', /^LV-44: a floor's start point short/],

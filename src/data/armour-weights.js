@@ -24,9 +24,9 @@ import { dec, loc, say } from './lang.js';
 const POOL = Object.freeze({ heavy: 'hp', medium: null, light: 'mana' });
 /* fullPm: that raise for a full set, permille. */
 const WEIGHT_RULES = loc(Object.freeze({
-  heavy: Object.freeze({ name: 'Heavy', fullPm: VITALS.heavyHpPermille, guard: 'absorbs part of each blow' }),
-  medium: Object.freeze({ name: 'Medium', fullPm: 0, guard: 'more blows miss' }),
-  light: Object.freeze({ name: 'Light', fullPm: VITALS.lightManaPermille, guard: 'takes a set amount off each blow' }),
+  heavy: Object.freeze({ name: 'Heavy', fullPm: VITALS.heavyHpPermille, guard: 'absorbs part of each blow', fact: ['Damage per Hit', 'Reduced by a Percentage'] }),
+  medium: Object.freeze({ name: 'Medium', fullPm: 0, guard: 'more blows miss', fact: ['Enemy Hit Chance', 'Reduced'] }),
+  light: Object.freeze({ name: 'Light', fullPm: VITALS.lightManaPermille, guard: 'takes a set amount off each blow', fact: ['Damage per Hit', 'Reduced by a Fixed Amount'] }),
 }));
 export const WEIGHT_ORDER = Object.freeze(['heavy', 'medium', 'light']);
 const POOL_WORDS = loc(Object.freeze({ hp: 'max HP', mana: 'max mana' }));
@@ -56,15 +56,15 @@ export function weightSentence(w) {
     : say('{name}: no HP or mana, {guard}', { name: r.name, guard: r.guard });
 }
 
-/** The tooltip's line for an armor piece: { head, text }, or null. */
+/** The tooltip's rows for an armor piece, a label and a value a fact: { head, rows: [[label, value]] }, or null. */
 export function pieceWords(id) {
   const w = weightOf(id);
   if (!w) return null;
   const r = WEIGHT_RULES[w];
-  const head = say('{name} armor', { name: r.name });
-  if (!POOL[w]) return { head, text: say('It adds no HP or mana but {guard}.', { guard: r.guard }) };
-  return { head, text: say('It adds {pool} and {guard}. This piece: {one} {pool}, of the {full} a full {weight} set of {n} gives.',
-    { pool: POOL_WORDS[POOL[w]], guard: r.guard, one: pct(sharePm(w, 1)), full: pct(r.fullPm), weight: r.name.toLowerCase(), n: ARMOUR_SLOTS.length }) };
+  const head = say('{name} Armor', { name: r.name });
+  if (!POOL[w]) return { head, rows: [[say('Max Health and Mana'), say('No Bonus')], r.fact] };
+  const pool = POOL[w] === 'hp' ? say('Max Health') : say('Max Mana');
+  return { head, rows: [[pool, pct(sharePm(w, 1))], [say('Total, Full Set of {n}', { n: ARMOUR_SLOTS.length }), pct(r.fullPm)], r.fact] };
 }
 
 /** What one piece adds to its hero, as a fact: { pool: 'hp' | 'mana', pm: 46, pct: '+4.6%' }, or null (no armor weight, or one that adds neither). */

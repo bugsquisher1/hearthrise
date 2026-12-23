@@ -357,6 +357,8 @@ function backAct(ctx, sc, repaint, btn) {
 /** A seat's HP and MP as its gauges say them ("214 / 219", a dash unknown). Pure. */
 const seatFigures = (m) => [m.hp === null ? '–' : whole(m.hp) + ' / ' + whole(m.hpMax), m.mana === null ? '–' : whole(m.mana) + ' / ' + whole(m.manaMax)];
 
+const CARDS_ROOM = 800;
+
 /** The skeleton (built once). The fold is the phone's (hunt.css); the desktop panel never folds. */
 export function renderPartyPanel(ctx) {
   const iron = ironHud(ctx && ctx.doc);
@@ -367,6 +369,7 @@ export function renderPartyPanel(ctx) {
     + '<div class="hp-say"><p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden><span>' + t('widgets.party_supplies') + '</span><b>' + t('widgets.party_supplies_paid') + '</b></p></div>';
   return panelHtml(iron ? 'hp-party hi-piece' : 'hp-party', t('widgets.party'),
     (iron ? '<button type="button" class="hi-cell" data-hs-act="expand" aria-pressed="false" aria-label="' + t('party.details') + '" title="' + t('party.details') + '" hidden></button>'
+        + '<button type="button" class="hi-cell is-more" data-hs-act="manage" aria-pressed="false" aria-label="' + t('hud.ir_party_settings') + '" title="' + t('hud.ir_party_settings') + '" hidden></button>'
       : '<button type="button" class="hh-tool" data-hs-act="expand" aria-pressed="false" hidden>' + t('widgets.dps_and_hps') + '</button>') + foldButtonHtml(t('widgets.party')),
     '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol>' + (iron ? iron.fallenHtml() : '<ul class="hp-fallen" hidden></ul>') + '<ol class="hp-recruits" hidden></ol>'
     + (iron ? '<div class="hp-manage ik-panel">' + rest + '</div>' : rest));
@@ -392,9 +395,14 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   patchRecruitRows(el.querySelector('.hp-recruits'), recruitRows(ctx.character, r), ctx.doc);
   const expand = el.querySelector('[data-hs-act="expand"]');
   const iron = ironHud(ctx.doc);
-  prop(expand, 'hidden', iron ? !r.members.length : !r.anyHunting);   // the new cards' details carry the party's own controls too
-  /* DPS and HPS are the secondary rows: folded until pressed, and the press kept per character (../hud-folds.js) */
-  const stats = (iron || r.anyHunting) && foldOpen(ctx.character, 'pp.stats');
+  prop(expand, 'hidden', iron ? !r.members.length : !r.anyHunting);
+  /* DPS and HPS are the secondary rows: folded until pressed, and the press kept per character (../hud-folds.js). The new cards open with them in a hunt
+     (owner 2026-12-23) where four of them, a tip and the loot list stand over the action bar: on a page under CARDS_ROOM px they hid the tips and sent Chat onto the
+     Analyzer, so it keeps the short ones until pressed */
+  const stats = (iron || r.anyHunting) && foldOpen(ctx.character, 'pp.stats', !!iron && r.anyHunting && ctx.doc.defaultView.innerHeight >= CARDS_ROOM);
+  const manage = el.querySelector('[data-hs-act="manage"]'), managed = !!iron && r.inParty && foldOpen(ctx.character, 'pp.manage');
+  if (manage) { prop(manage, 'hidden', !r.inParty); attr(manage, 'aria-pressed', String(managed)); }
+  cls(el.querySelector('.hp-party'), 'is-managed', managed);
   attr(expand, 'aria-pressed', String(stats));
   cls(el.querySelector('.hp-party'), 'is-expanded', stats);
   const leave = el.querySelector('[data-hs-act="leave"]');
@@ -433,6 +441,15 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
     if (ctx.character) setFold(ctx.character, 'pp.stats', on);
     attr(btn, 'aria-pressed', String(on));
     cls(el.querySelector('.hp-party'), 'is-expanded', on);
+    return;
+  }
+  if (action === 'manage') {
+    const on = btn.getAttribute('aria-pressed') !== 'true';
+    if (ctx.character) setFold(ctx.character, 'pp.manage', on);
+    attr(btn, 'aria-pressed', String(on));
+    cls(el.querySelector('.hp-party'), 'is-managed', on);
+    /* a tip under the cards holds the panel short (hud-room.js, on the next frames): the controls are scrolled to, not left under its foot */
+    if (on) setTimeout(() => el.querySelector('.hp-manage').scrollIntoView({ block: 'nearest' }), 120);
     return;
   }
   const cs = ctx.character;

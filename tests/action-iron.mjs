@@ -8,35 +8,43 @@
 //   ... --shots DIR                             the window at each size, for the visual gate
 //   ... --only AC-1,AC-3                        those rules alone, while one of them is being fixed (never the record run)
 //
-//   AC-1  at 1366×768 and 1911×936, in town and in a hunt, and in Portuguese and Polish at 1366×768: whole on the screen, nothing cut, no press outside it, and
+//   AC-1  at 1366×768 and 1911×936, in town and in a hunt, in a hunt at 1366×641 and 1280×593 (a laptop's browser), and in Portuguese and Polish at the first
+//         and the last: whole on the screen, nothing cut, no press outside it or under another part, four rows of facts and a row of the list in view, and
 //         one size whatever it shows (an empty slot, each list, a pick with three conditions, Show All, Unsaved Changes, a row under the pointer)
-//   AC-2  the strip: the open slot is lit, a + opens a free slot in its own group, and another slot pressed with a change not saved asks: Save sends one
-//         intent and opens it, Discard sends none and opens it
+//   AC-2  the strip: the open slot is lit, a + opens a free slot in its own group, and another slot pressed keeps what was changed: two slots, one Save, one
+//         intent with the whole bar, and the window closes
 //   AC-3  the list: what the hero can use, Show All with what each of the rest needs, a tick on what another slot holds, and each tab's own columns
 //   AC-4  the facts follow the pointer and go back to the pick, which stands there whichever tab is on show; a food is compared with the pick
 //   AC-5  the conditions: a pick starts with its own, each part changes, a typed number is kept in range, the gauge is dragged, three at most, one removed;
 //         Save sends exactly what stands there
 //   AC-6  a spell's runes: a tier ticked, the Shop's tier when they run out, or Leave Hunt, each saved as chosen
 //   AC-7  in a hunt a supply can be carried in with one intent, and in town the line is not there
-//   AC-8  Use Earlier and Use Later each send one intent and the window stays on the same action
-//   AC-9  from Loadouts nothing is sent until Save, Back keeps the change, and Save saves that loadout once
-//   AC-10 a refusal says why, marks its condition and keeps the change; while a save is out every control is off
+//   AC-8  Use Earlier and Use Later move the action in the unsaved bar, the window stays on it, and Save sends the order
+//   AC-9  from Loadouts nothing is sent until Save, Back keeps the change, and Save saves that loadout once; its narrower page stands whole on a low screen
+//   AC-10 a refusal opens the slot it names, says why, marks its condition and keeps every change; while a save is out every control is off
 //   AC-11 the switch off: today's window, and the new page, its sheet and its words never asked for
-//   AC-12 what has no words on it says what it is: a slot, the two moves, the tick, a rune, Leave Hunt, the max hit's warning and the wait's
-//   AC-13 an empty slot has no conditions and nothing to save or empty; Empty Slot sends the bar without it
+//   AC-12 what has no words on it says what it is: a slot, the two moves, the tick, a rune, Leave Hunt, the max hit's warning and the wait's; a condition whose
+//         words don't fit reads whole under the pointer, and one that does has no tooltip
+//   AC-13 an empty slot has no conditions and nothing to clear; Clear Slot empties the slot and stays on it, and Save sends the bar without it; a lesson
+//         points at Save only once something changed
+//   AC-14 as in Supplies: Save with nothing changed closes and sends nothing; the X and Escape leave a change standing, Save under the keyboard; Discard closes
+//         and drops it; a slot of the Action Bar pressed meanwhile keeps it; and a slot the server changed meanwhile is saved as it is there
+//   AC-15 a lesson open in the window on a low screen stands between the title and the slots, on neither, and the list and every press keep their room
+//   AC-16 a list scrolled to the pick stays there while the shell measures the window again
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/action-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/action-iron/page.js src/shell/windows/action-iron/strip.js src/shell/windows/action-iron/list.js src/shell/windows/action-iron/facts.js
-// mutant-anchors: src/shell/windows/action-iron/when.js src/shell/windows/configure-action.js src/shell/windows/social-iron/door.js src/styles/iron-action.css
+// mutant-anchors: src/shell/windows/action-iron/when.js src/shell/windows/action-iron/copy.js src/shell/bar-draft.js src/shell/windows/configure-action.js src/shell/windows/social-iron/door.js src/styles/iron-action.css
 // ════════════════════════════════════════════════════════════════════════
-import { wait, pageRun, plain, mutate, openWin, sent } from './_alpha-windows.mjs';
+import { wait, pageRun, plain, mutate, openWin, pushEnvelope, sent } from './_alpha-windows.mjs';
 import * as L from './_loadout-scenes.mjs';
+import { readFileSync } from 'node:fs';
 
 const DIR = 'src/shell/windows/action-iron/';
 const WIN = '.hs-win[data-hs-win="configure-action"]:not(.is-leaving) ', C = '.cfa ';
-const SIZES = [[1366, 768], [1911, 936]];
+const SIZES = [[1366, 768], [1911, 936]], LOW = [[1366, 603], [1280, 555]];   // LOW: small laptops, 1366x641 and 1280x593, less the 38 px a real ground's name takes from the window in a hunt (played 2026-12-23)
 const x = (name, more = '') => C + '[data-x="' + name + '"]' + more;
 const pick = (id) => x('pick', '[data-id="' + id + '"]');
 const slot = (i) => x('slot', '[data-slot="' + i + '"]');
@@ -69,8 +77,13 @@ const LOOK = () => {
   /* a choice reads whole, its arrow beside it */
   const pen = document.createElement('canvas').getContext('2d'), short = [...root.querySelectorAll('select')].filter(vis).filter((e) => { const g = getComputedStyle(e); pen.font = g.font; return pen.measureText(e.options[e.selectedIndex].text).width + parseFloat(g.paddingLeft) + parseFloat(g.paddingRight) > e.getBoundingClientRect().width + 1; }).map((e) => e.options[e.selectedIndex].text);
   const cut = [...root.querySelectorAll('button, h4, .cfa-say, .cfa-note, .cfa-name b, .cfa-name span, .cfa-facts b, .cfa-facts span, .cfa-ab b, .cfa-ab small, .cfa-row b, .cfa-n, .cfa-head span, .cfa-carry span, .cfa-when-h span, .ik-sec')].filter((e) => vis(e) && !e.matches('.ik-sock') && getComputedStyle(e).display !== 'inline' && !e.matches('.is-locked small') && e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText.slice(0, 40));   // what a locked one needs is whole in the facts beside it
-  const list = root.querySelector('.cfa-list').getBoundingClientRect();
-  return { size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1, over, short, cut, rows: list.height >= 120,
+  const list = root.querySelector('.cfa-list').getBoundingClientRect(), low = innerHeight < 700, facts = root.querySelector('.cfa-facts'), three = root.querySelectorAll('.cfa-line[data-cond]').length > 2;
+  /* the lines of the facts that stand whole before any scroll */
+  const lines = [...facts.querySelectorAll('.ik-row')].filter(vis), told = lines.filter((e) => e.getBoundingClientRect().bottom <= facts.getBoundingClientRect().bottom + 1).length;
+  /* the pick stands in the list under its heading, whatever is written below it */
+  const on = root.querySelector('.cfa-list .is-on'), head = on && on.closest('.cfa-run') && on.closest('.cfa-run').querySelector('.cfa-head'), o = on && on.getBoundingClientRect(), top = Math.max(list.top, head && vis(head) ? head.getBoundingClientRect().bottom : 0);
+  const lost = !!on && Math.min(o.bottom, list.bottom) - Math.max(o.top, top) < 24;
+  return { size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1, over, short, cut, lost, room: [Math.round(list.height), facts.clientHeight, told + ' of ' + lines.length], rows: list.height >= (low ? (three ? 34 : 60) : 120) && (low ? told >= Math.min(4, lines.length) : facts.clientHeight >= Math.min(120, facts.scrollHeight)),
     out: all.filter((e) => !e.closest(rolls) && !inside(e)).map((e) => (e.innerText || e.className || e.name || '').slice(0, 24)), scrolls: Math.max(root.scrollHeight - root.clientHeight, root.scrollWidth - root.clientWidth) };
 };
 
@@ -104,7 +117,7 @@ const scene = (rule, env, play, size, o) => async (open, shot, fails) => {
 
 async function looks(open, shot, fails) {
   const at = (size, hunt, lang) => size.join('x') + (hunt ? ' in a hunt' : ' in town') + (lang ? ' ' + lang : '');
-  const runs = SIZES.flatMap((size) => [[size, false, null], [size, true, null]]).concat(['pt-BR', 'pl-PL'].map((l) => [SIZES[0], true, l]));
+  const runs = SIZES.flatMap((size) => [[size, false, null], [size, true, null]]).concat(LOW.map((size) => [size, true, null]), ['pt-BR', 'pl-PL'].flatMap((l) => [[SIZES[0], true, l], [LOW[1], true, l]]));
   const walk = async ([size, hunt, lang]) => {
     const name = at(size, hunt, lang), r = await window1(open, withRunes((hunt ? L.kitsInHunt : L.kits)()), size, { lang });
     if (!r.ok) { fails.push('AC-1 ' + name + ': Configure Action did not open'); await r.ctx.close(); return; }
@@ -115,18 +128,22 @@ async function looks(open, shot, fails) {
       const v = await page.evaluate(LOOK);
       await shot(page, 'configure-action-' + (name + '-' + what).replace(/[^\w]+/g, '-'));
       first = first || v.size;
-      if (v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.short.length || !v.rows || v.size !== first) fails.push('AC-1 ' + name + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
+      if (v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.short.length || (v.lost && !/pointer|compared/.test(what)) || !v.rows || v.size !== first) fails.push('AC-1 ' + name + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
     };
     await look('an empty slot');
     await page.click(pick('gash')); await look('an ability with runes');
     await page.click(x('add')); await page.click(x('add')); if (await page.locator(x('add')).count()) await page.click(x('add'));
     await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'effect_missing'); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemies_in_aoe');
     await look('three conditions');
-    await page.click(slot(1)); await look('changes asked about');
-    await page.click(foot('cancel')); await look('another slot');
+    /* five parts on a line: whole in English; a longer language reads the rest under the pointer (AC-12) */
+    if (!lang) { await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'allies_below'); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemy_casting'); await look('conditions of five parts'); }
+    await page.keyboard.press('Escape'); await look('changes asked about');
+    await page.click(slot(1)); await look('another slot');
     await page.click(x('every')); await page.hover(pick('fireball')).catch(() => {}); await look('every ability, one of another weapon under the pointer');
     await page.click(x('tab', '[data-tab="food"]')); await look('Food and Drink');
     await page.click(pick('cooked_trout')); await page.hover(pick('salted_trout')); await look('two foods compared');
+    while (await page.locator(x('add')).count()) await page.click(x('add'));
+    await look('a food under three conditions');
     await page.click(x('tab', '[data-tab="ammo"]')); await look('Ammunition');
     await close(r, fails, 'AC-1');
   };
@@ -142,17 +159,14 @@ const strip = scene('AC-2', () => L.kits(), async (page, s, must) => {
   must(await lit() === '7:support_healing', 'the + of Support does not open a free slot there', await lit());
   await press(page, slot(0));
   must(await lit() === '0:attack' && (await facts(page)).name === 'Rend', 'a slot pressed does not open in place', [await lit(), await facts(page)]);
-  /* a change, and another slot pressed */
+  /* a change, another slot, a change there, and back */
   await press(page, x('add')); await press(page, slot(1));
-  must(await lit() === '0:attack' && /^Unsaved Changes$/i.test(await say() || '') && (await texts(page, foot('cancel')))[0].toLowerCase() === 'discard', 'another slot takes the change unasked', [await lit(), await say()]);
-  must(!bars(s).length, 'the question sent a bar', bars(s).length);
-  await press(page, foot('cancel'));
-  must(await lit() === '1:support_healing' && !bars(s).length && !(await say()), 'Discard does not drop the change and go on', [await lit(), bars(s).length, await say()]);
-  await press(page, slot(0));
-  must((await lines(page)).length === 0, 'a discarded condition is still there', await lines(page));
-  await press(page, x('add')); await press(page, slot(1)); await press(page, foot('save')); await wait(page, () => !!document.querySelector('.cfa-slot.is-on[data-slot="1"]')); await settle(page);
+  must(await lit() === '1:support_healing' && await say() === 'Unsaved Changes' && await page.locator(foot('cancel')).isVisible() && !bars(s).length, 'another slot does not open over a change, or the change is not said', [await lit(), await say(), bars(s).length]);
+  await press(page, x('add')); await press(page, slot(0));
+  must((await lines(page)).length === 1, 'the first slot\'s change is gone', await lines(page));
+  await press(page, foot('save')); await settle(page, 400);
   const b = bars(s);
-  must(b.length === 1 && b[0][0].conditions.length === 1 && await lit() === '1:support_healing', 'Save does not send the change once and go on', [b.length, b[0] && b[0][0], await lit()]);
+  must(b.length === 1 && b[0][0].conditions.length === 1 && b[0][1].conditions.length === 2 && !await page.locator(WIN).count(), 'one Save does not send both and close', [b.length, b[0] && b[0].slice(0, 2)]);
   /* the whole bar goes with it, unharmed */
   must(b.length === 1 && b[0].filter(Boolean).map((w) => w.action.id).join() === 'rend,mend,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice', 'the saved bar', b[0] && b[0].filter(Boolean).map((w) => w.action.id));
 });
@@ -223,19 +237,19 @@ const conditions = scene('AC-5', () => L.kits(), async (page, s, must) => {
   await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'enemies_in_aoe'); await settle(page);
   await page.selectOption(C + '[data-f="op"][data-i="1"]', 'gte'); await settle(page);
   await press(page, x('inc', '[data-i="1"]'));
-  const n = Number(await val(1));
   must(await page.locator(C + '[data-cond="1"] .cfa-gauge.is-pips > i.is-on').count() > 0, 'a count has no pips', await lines(page));
   await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'effect_missing'); await settle(page);
   await page.selectOption(C + '[data-f="effect"][data-i="2"]', { index: 1 }); await settle(page);
   const effect = await page.inputValue(C + '[data-f="effect"][data-i="2"]');
+  /* one removed: the others keep their places */
+  await press(page, x('drop', '[data-i="1"]'));
+  must((await lines(page)).length === 2 && /^Health/.test((await lines(page))[0]) && /^Status Effect/.test((await lines(page))[1]), 'a condition removed takes another with it', await lines(page));
+  await press(page, x('add')); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemies_in_aoe'); await settle(page);
+  await page.selectOption(C + '[data-f="op"][data-i="2"]', 'gte'); await settle(page);
+  const n = Number(await val(2));
   await press(page, foot('save')); await settle(page, 500);
   const c = (bars(s)[0] || [])[6];
-  must(bars(s).length === 1 && c && c.action.id === 'mend' && JSON.stringify(c.conditions.map((k) => [k.metric, k.op, k.value])) === JSON.stringify([['self_hp_pct', 'lt', 30], ['enemies_in_aoe', 'gte', n], ['effect_missing', c.conditions[2].op, effect]]), 'Save sent', c);
-  must(!await page.locator(WIN).count(), 'the window stays open once it is saved');
-  /* one removed: the others keep their places */
-  await openWin(page, 'k', 'configure-action'); await wait(page, () => !!document.querySelector('.cfa-foot'));
-  await press(page, slot(6)); await press(page, x('drop', '[data-i="1"]'));
-  must((await lines(page)).length === 2 && /^Health/.test((await lines(page))[0]) && /^Status Effect/.test((await lines(page))[1]), 'a condition removed takes another with it', await lines(page));
+  must(bars(s).length === 1 && c && c.action.id === 'mend' && JSON.stringify(c.conditions.map((k) => [k.metric, k.op, k.value])) === JSON.stringify([['self_hp_pct', 'lt', 30], ['effect_missing', c.conditions[1].op, effect], ['enemies_in_aoe', 'gte', n]]), 'Save sent', c);
 });
 
 const runes = scene('AC-6', () => withRunes(L.kits()), async (page, s, must) => {
@@ -270,12 +284,16 @@ const moves = scene('AC-8', () => L.kits(), async (page, s, must) => {
   await supply(page, 3);
   must(await one(page, C + '.cfa-prio b') === '2', 'the slot\'s number', await one(page, C + '.cfa-prio b'));
   await press(page, x('move', '[data-focus="earlier"]')); await settle(page, 300);
-  must(bars(s).length === 1 && bars(s)[0][2].action.id === 'salted_trout' && bars(s)[0][3].action.id === 'cooked_trout', 'Use Earlier sent', bars(s).map((b) => b.map((w) => w && w.action.id)));
   must((await facts(page)).name === 'Salted Trout' && await one(page, C + '.cfa-prio b') === '1' && await page.isDisabled(x('move', '[data-focus="earlier"]')), 'the window leaves the action it moved', [await facts(page), await one(page, C + '.cfa-prio b')]);
   await press(page, x('move', '[data-focus="later"]')); await settle(page, 300);
-  must(bars(s).length === 2 && bars(s)[1][3].action.id === 'salted_trout', 'Use Later sent', bars(s).length);
+  must(await one(page, C + '.cfa-prio b') === '2' && !(await one(page, C + '.cfa-say')), 'Use Later does not undo Use Earlier', [await one(page, C + '.cfa-prio b'), await one(page, C + '.cfa-say')]);
+  await press(page, x('move', '[data-focus="earlier"]'));
+  must(!bars(s).length && await one(page, C + '.cfa-say') === 'Unsaved Changes', 'a new order is sent before Save, or not said', [bars(s).length, await one(page, C + '.cfa-say')]);
+  await press(page, foot('save')); await settle(page, 400);
+  must(bars(s).length === 1 && bars(s)[0][2].action.id === 'salted_trout' && bars(s)[0][3].action.id === 'cooked_trout', 'the order sent', bars(s).map((b) => b.map((w) => w && w.action.id)));
 });
 
+const TILE = '.hs-win[data-hs-win="hunt-prep"] .ld-cell[data-tip="slot.0"]';
 const hosted = scene('AC-9', () => L.kits(), async (page, s, must, shot) => {
   const P = '.hs-win[data-hs-win="hunt-prep"]';
   await press(page, x('add')); await press(page, x('dec', '[data-i="0"]'));
@@ -288,16 +306,25 @@ const hosted = scene('AC-9', () => L.kits(), async (page, s, must, shot) => {
   await press(page, foot('save')); await settle(page, 500);
   must(bars(s).length === 1 && bars(s)[0][0].conditions.length === 1, 'Save does not save the loadout once', bars(s).length);
   must(await page.locator(P + ' .ld-foot').count() === 1 && !await page.locator(C).count(), 'Save does not go back to Loadouts');
-}, SIZES[0], { from: '.hs-win[data-hs-win="hunt-prep"] .ld-cell[data-tip="slot.0"]' });
+}, SIZES[0], { from: TILE });
+/* the page Loadouts hosts is narrower than the window: whole there too, on the lowest screen */
+const hostedLow = scene('AC-9', () => withRunes(L.kitsInHunt()), async (page, s, must, shot) => {
+  await page.click(x('add')); await page.click(x('add'));
+  await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'allies_below'); await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'enemy_casting'); await settle(page);
+  const v = await page.evaluate(LOOK);
+  await shot(page, 'configure-action-from-loadouts-low');
+  must(!v.off && !v.out.length && !v.cut.length && !v.over.length && !v.short.length && v.scrolls <= 1, 'from Loadouts on a low screen', v);
+}, LOW[1], { from: TILE });
 
 const refused = scene('AC-10', () => L.kits(), async (page, s, must) => {
-  await press(page, slot(1)); await press(page, x('add'));
+  await press(page, slot(1)); await press(page, x('add')); await press(page, x('slot', '.is-plus')); await press(page, x('tab', '[data-tab="food"]'));
   const fine = s.answer.hr_action_set_options;
   s.answer.hr_action_set_options = () => ({ ok: false, error: 'bad_condition', slot: 1, condition: 1 });
   const out = await page.evaluate(() => { document.querySelector('.cfa-foot [data-x="save"]').click(); return [...document.querySelectorAll('.cfa button, .cfa select, .cfa input')].filter((e) => !e.disabled).map((e) => e.className); });
   must(!out.length, 'while a save is out these still work', out.slice(0, 6));
   await settle(page, 500);
-  const say = await one(page, C + '.cfa-say');
+  const say = await one(page, C + '.cfa-say'), lit = await page.evaluate(() => document.querySelector('.cfa-slot.is-on')?.getAttribute('data-slot') + ' ' + document.querySelector('.cfa-name b').textContent);
+  must(lit === '1 Mend', 'the refused slot is not the one open', lit);
   must(!!say && !/_/.test(say) && await page.evaluate(() => document.querySelector('.cfa-say').classList.contains('is-bad')), 'a refusal says', say);
   must((await page.evaluate(() => [...document.querySelectorAll('.cfa-line.is-bad')].map((e) => e.getAttribute('data-cond')).join())) === '1', 'the refused condition is not marked', await lines(page));
   must((await lines(page)).length === 2, 'the refusal drops the change', await lines(page));
@@ -332,19 +359,100 @@ const tips = scene('AC-12', () => withRunes(L.kitsInHunt()), async (page, s, mus
   await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'enemies_in_aoe'); await settle(page);
   await page.selectOption(C + '[data-f="op"][data-i="0"]', 'gte'); await page.fill(C + '[data-f="value"][data-i="0"]', '3'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
   await says(C + '[data-tip="note"]', /\d/);
+  await says(C + '[data-f="metric"][data-i="0"]', /^$/);
 });
+const wholeTip = scene('AC-12', () => L.kits(), async (page, s, must) => {
+  await press(page, slot(0)); await press(page, x('add')); await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'enemy_casting'); await settle(page);
+  await page.hover(C + '[data-f="metric"][data-i="0"]'); await settle(page, 450);
+  const v = await page.evaluate(() => [...document.querySelectorAll('.ik-tip, .hs-tip, .hw-tip, [role="tooltip"]')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join('|'));
+  must(/Wrogowie rzucający zaklęcie.*na tego bohatera.*Co najmniej 1/.test(v), 'a condition cut short does not read whole under the pointer', v);
+}, SIZES[0], { lang: 'pl-PL' });
 
+/* the Save a lesson points at, as launcher-coach.js finds it */
+const RING = /inWin\('configure-action', '(\[data-x="save"\][^']*)'\)/.exec(readFileSync(new URL('../src/shell/launcher-coach.js', import.meta.url), 'utf8'))[1];
 const empty = scene('AC-13', () => L.kits(), async (page, s, must) => {
   const off = (n) => page.evaluate((q) => { const b = document.querySelector(q); return b.hidden || b.disabled || !b.getClientRects().length; }, foot(n));
-  must(await off('save') && await off('clear') && !await page.locator(C + '.cfa-when:visible').count(), 'an empty slot can be saved, emptied or given conditions');
+  must(await off('cancel') && await off('clear') && !await page.locator(C + '.cfa-when:visible').count(), 'an empty slot can be emptied, discarded or given conditions');
   await supply(page, 5);
-  must(await off('save') && !await off('clear'), 'a slot with nothing changed can be saved, or can\'t be emptied');
-  await press(page, foot('clear')); await settle(page, 400);
-  must(bars(s).length === 1 && !bars(s)[0][5] && bars(s)[0].filter(Boolean).length === 5, 'Empty Slot sent', bars(s).map((b) => b.filter(Boolean).length));
+  must(await off('cancel') && !await off('clear') && !await page.locator(C + RING).count(), 'a slot with nothing changed can be discarded, can\'t be emptied, or a lesson points at its Save');
+  await press(page, foot('clear'));
+  const lit = await page.evaluate(() => { const e = document.querySelector('.cfa-slot.is-on'); return e && e.getAttribute('data-slot') + ':' + e.getAttribute('data-grp') + (e.classList.contains('is-empty') ? ':empty' : ''); });
+  must(lit === '5:drink:empty' && !bars(s).length && await one(page, C + '.cfa-say') === 'Unsaved Changes' && await off('clear') && await page.locator(C + RING).count() === 1, 'a cleared slot is not the one open, empty and unsaved', [lit, bars(s).length, await one(page, C + '.cfa-say')]);
+  const focus = await page.evaluate(() => (document.activeElement.closest('.cfa') ? document.activeElement.getAttribute('data-focus') : null));
+  must(focus === 'slot.5', 'Clear Slot drops the keyboard\'s place', focus);
+  await press(page, foot('save')); await settle(page, 400);
+  must(bars(s).length === 1 && !bars(s)[0][5] && bars(s)[0].filter(Boolean).length === 5 && !await page.locator(WIN).count(), 'the bar without it', bars(s).map((b) => b.filter(Boolean).length));
 });
 
+const settles = scene('AC-14', () => L.kits(), async (page, s, must) => {
+  const say = () => one(page, C + '.cfa-say'), stands = () => page.locator(WIN).count(), again = async () => { await openWin(page, 'k', 'configure-action'); await wait(page, () => !!document.querySelector('.cfa-foot')); await settle(page, 300); };
+  await press(page, foot('save')); await settle(page);
+  must(!await stands() && !bars(s).length, 'Save with nothing changed', [await stands(), bars(s).length]);
+  await again(); await press(page, slot(1)); await press(page, x('add'));
+  for (const way of ['Escape', 'the X']) {
+    await page.focus(slot(1));
+    if (way === 'Escape') await page.keyboard.press('Escape'); else await page.click('[data-hs-close="configure-action"]');
+    await settle(page);
+    must(await stands() === 1 && await say() === 'Unsaved Changes' && await page.evaluate(() => document.activeElement.getAttribute('data-x')) === 'save', way + ' drops a change, or is not answered', [await stands(), await say()]);
+  }
+  /* a free slot of the Action Bar itself, pressed with the change unsaved */
+  await page.evaluate(() => document.querySelector('.hi-rows .hb-slot.is-empty[data-slot]').click()); await settle(page);
+  must(await say() === 'Unsaved Changes' && (await facts(page)).name === 'Empty Slot', 'the Action Bar\'s own slot drops the change', [await say(), await facts(page)]);
+  /* Loadouts opened over it, and one of its own slots looked at */
+  await page.keyboard.press('p'); await page.click(TILE); await wait(page, () => !!document.querySelector('.hs-win[data-hs-win="hunt-prep"] .cfa-foot')); await settle(page, 300);
+  must(!(await say()), 'a page of Loadouts reads the window\'s changes', await say());
+  await page.click('[data-hs-close="hunt-prep"]'); await again();
+  must(await say() === 'Unsaved Changes', 'a look at Loadouts drops the change', await say());
+  await press(page, foot('cancel')); await settle(page);
+  must(!await stands() && !bars(s).length, 'Discard leaves it open or sends', [await stands(), bars(s).length]);
+  await again(); await press(page, slot(1));
+  must((await lines(page)).length === 1 && !(await say()), 'a discarded change is still there', [await lines(page), await say()]);
+  /* the server's bar moves under the window: Rend gets a condition elsewhere */
+  await press(page, x('add'));
+  s.env.hunt_settings.slots[0].conditions = [{ metric: 'self_mana_pct', op: 'gte', value: 40 }];
+  await pushEnvelope(page, s);
+  await press(page, foot('save')); await settle(page, 400);
+  const b = bars(s)[0] || [];
+  must(bars(s).length === 1 && b[1].conditions.length === 2 && b[0].conditions.length === 1, 'a save undoes what the server changed meanwhile', b.slice(0, 2));
+});
+
+/* the shell measures the window again every second or two (window-fit.js), and whatever is scrolled in it stays where it stands */
+const stands = scene('AC-16', () => withRunes(L.kitsInHunt()), async (page, s, must) => {
+  await press(page, pick('gash'));
+  while (await page.locator(x('add')).count()) await page.click(x('add'));
+  const top = () => page.evaluate(() => Math.round(document.querySelector('.cfa-list').scrollTop));
+  const was = await top();
+  for (let i = 0; i < 3; i++) { await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await settle(page, 200); }
+  must(was > 0 && await top() === was, 'the list slides while nobody touches it', [was, await top()]);
+  must(!(await page.evaluate(LOOK)).lost, 'the picked ability left the list', null);
+}, LOW[1]);
+
+/* as launcher-coach.js writes a lesson read in a window */
+const LESSON = '<p class="hs-pointer is-line" role="note" data-tutorial="food"><button type="button" class="hs-coach-min"></button><b>Food and Healing</b> <span class="hs-coach-text">Cooked Shrimp in Supplies is eaten when HP drops under 60%. Food is the main source of healing in a hunt.</span>'
+  + '<span class="hs-coach-foot"><span class="hs-coach-place">1 of 7</span><button type="button" class="hs-coach-got">Next</button><button type="button" class="hs-coach-off">Hide Tips</button></span></p>';
+const lessons = [...LOW, SIZES[0]].map((size) => scene('AC-15', () => withRunes(L.kitsInHunt()), async (page, s, must, shot) => {
+  await page.evaluate((html) => { document.querySelector('[data-hs-win="configure-action"] > .hs-win-coach').innerHTML = html; }, LESSON);
+  const look = async (what) => {
+    await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await settle(page, 300);
+    const v = await page.evaluate(LOOK), at = await page.evaluate(() => {
+      const h = (q) => document.querySelector('[data-hs-win="configure-action"] > ' + q).getBoundingClientRect(), tip = h('.hs-win-coach > .hs-pointer'), x = h('.hs-win-head [data-hs-close]');
+      return { under: Math.round(document.querySelector('.cfa-strip').getBoundingClientRect().top - tip.bottom), over: Math.round(tip.top - h('.hs-win-head .hs-win-title').bottom), x: !document.elementFromPoint(x.left + x.width / 2, x.bottom - 2)?.closest('[data-hs-close]') };
+    });
+    await shot(page, 'configure-action-' + size.join('x') + '-lesson-' + what.replace(/ /g, '-'));
+    must(at.under >= 0 && at.over >= 0 && !at.x, 'a lesson lies on the slots, the title or the X, ' + size.join('x') + ' ' + what, at);
+    /* on the lowest screen a third condition takes the list's last row: the pick stands in its niche */
+    const roomy = what === 'one pick' || (size !== LOW[1] && what === 'three conditions');
+    must(!v.off && !v.out.length && !v.over.length && (!roomy || (!v.lost && v.room[0] >= 24)) && v.scrolls <= 1, 'under a lesson, ' + size.join('x') + ' ' + what, v);
+  };
+  await press(page, pick('gash')); await look('one pick');
+  while (await page.locator(x('add')).count()) await page.click(x('add'));
+  await look('three conditions');
+  await page.evaluate(() => { document.querySelector('.hs-win-coach .hs-coach-text').textContent += ' It is used before a potion, and one Food every six seconds at most.'; });
+  await look('a longer lesson');
+}, size));
+
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
-const RULES = [['AC-2', strip], ['AC-3', list], ['AC-3', none], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-9', hosted], ['AC-10', refused], ['AC-12', tips], ['AC-13', empty]];
+const RULES = [['AC-2', strip], ['AC-3', list], ['AC-3', none], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('AC-1')) await looks(open, shot, fails);
@@ -357,8 +465,12 @@ const MUTANTS = [
   ['AC-1 the conditions take the room of the foot', 'src/styles/iron-action.css', '.cfa-list { flex: 1; min-height: 0;', '.cfa-list { flex: none; height: 330px;'],
   ['AC-1 Leave Hunt stands beside five tiers', 'src/styles/iron-action.css', '.cfa-out { display: flex;', '.cfa-out { width: 420px; display: flex;'],
   ['AC-1 the window grows with what it shows', 'src/styles/iron-action.css', '[data-hs-win="configure-action"] { height: 552px; }', '[data-hs-win="configure-action"] { height: auto; }'],
-  ['AC-2 another slot takes the change unasked', DIR + 'page.js', 'else if (!hosted(cs) && slotChanged(cs)) {', 'else if (false) {'],
-  ['AC-2 Save forgets where it was going', DIR + 'page.js', 'saveOpen(cs, repaint, () => turn(go)); return true; }', 'saveOpen(cs, repaint, () => {}); return true; }'],
+  ['AC-1 a low window keeps the tall layout', 'src/styles/iron-action.css', '@container cfa (max-height: 400px) {', '@container cfa (max-height: 40px) {'],
+  ['AC-1 the lowest window keeps the low one\'s lines', 'src/styles/iron-action.css', '@container cfa (max-height: 270px) {', '@container cfa (max-height: 27px) {'],
+  ['AC-1 a condition more pushes the pick out of the list', 'src/shell/windows/action-iron/page.js', 'if (v.seen !== now) {', 'if (!(v.seen || "").startsWith(at)) {'],
+  ['AC-1 five parts share the line by the old widths', 'src/styles/iron-action.css', '.is-five > .cfa-sel { flex: var(--cfa-n, 10) 1 calc(var(--cfa-n, 10) * .5em + 20px);', '.is-five > .cfa-sel { flex: 1 1 84px;'],
+  ['AC-2 another slot drops the change', DIR + 'copy.js', 'write: (i, slot) => { bar[i] = slot; },', 'write: (i, slot) => { bar = serverBar(cs); bar[i] = slot; },'],
+  ['AC-2 Save leaves the window open', DIR + 'copy.js', 'done = () => { host.drop(); closeSlot(cs); onOk(); };', 'done = () => {};'],
   ['AC-2 a + opens the first group', DIR + 'strip.js', '(groups.find((g) => g.id === grp) || groups[0]).id', 'groups[0].id'],
   ['AC-3 Show All shows no more', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: !some.length ? all :'],
   ['AC-3 a hero who can use none reads an empty list', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: every ? all :'],
@@ -374,16 +486,36 @@ const MUTANTS = [
   ['AC-6 Leave Hunt still buys', DIR + 'page.js', ".onEmpty === 'leave' ? 'store' : 'leave' }", ".onEmpty === 'leave' ? 'store' : 'store' }"],
   ['AC-7 a hunt\'s supplies are not there', DIR + 'page.js', 'const c = pick || !row ? q.carry : null;', 'const c = null;'],
   ['AC-8 Use Earlier uses it later', DIR + 'strip.js', "move('earlier', t('ironhud.earlier'), '◂', p.prev)", "move('earlier', t('ironhud.earlier'), '◂', p.next)"],
+  ['AC-9 the narrower page keeps the wide line', 'src/styles/iron-action.css', '@container cfa (max-width: 760px) {', '@container cfa (max-width: 76px) {'],
   ['AC-9 Back loses an added condition', 'src/shell/windows/configure-action.js', "/* hosted by Hunt prep, the change is in its copy now: the window's Back keeps it (bar-draft.js keepInHost, the 139 audit's B1) */\n    keepInHost(cs);", ''],
   ['AC-10 a refusal marks nothing', DIR + 'page.js', 'Number.isInteger(s.error.condition) ? s.error.condition : null', 'null'],
   ['AC-10 the controls work while a save is out', DIR + 'page.js', "prop(b, 'disabled', off || b.hasAttribute('data-off'))", "prop(b, 'disabled', b.hasAttribute('data-off'))"],
   ['AC-11 the new page is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc)', 'on: () => true'],
   ['AC-12 the moves say nothing', DIR + 'page.js', "if (kind === 'earlier' || kind === 'later') return", "if (kind === 'never') return"],
   ['AC-12 the warning does not say why', DIR + 'page.js', "if (kind === 'risk') return q.risk ?", "if (kind === 'risk') return false ?"],
+  ['AC-8 a new order is not a change', DIR + 'copy.js', 'changed: () => bar.some((w, i) => keyOf(w) !== was[i])', 'changed: () => bar.some((w) => !was.includes(keyOf(w)))'],
+  ['AC-10 the refused slot stays shut', DIR + 'copy.js', '      openOther(cs, r.slot);\n', ''],
+  ['AC-12 a condition cut short says no more', DIR + 'page.js', "if (kind === 'cond') return d.conditions[Number(id)] && isCut(el) ?", "if (kind === 'cond') return false ?"],
+  ['AC-12 every condition has a tooltip', DIR + 'page.js', '&& isCut(el) ?', '&& true ?'],
+  ['AC-13 Clear Slot saves and shuts the window', DIR + 'page.js', "if (x === 'clear' && bar && bar.send) {", 'if (false) {'],
+  ['AC-13 a lesson points at a Save with nothing to save', DIR + 'page.js', "attr(foot('save'), 'data-idle', copy && !changed ? '' : null);", ''],
+  ['AC-13 the keyboard loses its place', DIR + 'page.js', 'if (to) to.focus();', ''],
+  ['AC-14 Save with nothing changed sends the bar', DIR + 'copy.js', 'if (!host.changed()) { done(); return; }', ''],
+  ['AC-14 the X drops a change', 'src/shell/bar-draft.js', '  return !s.ask;\n', '  return true;\n'],
+  ['AC-14 the X is not answered', DIR + 'page.js', "answerShut(say, foot('save')); }", '}'],
+  ['AC-14 a look at Loadouts drops a change', DIR + 'copy.js', 'if (h === was) return h; } else was = copyOf(cs);', 'if (h === was) return h; } was = copyOf(cs);'],
+  ['AC-14 the window by itself edits the loadout looked at last', DIR + 'copy.js', 'if (paged && h && h !== was) return null;', 'if (h && h !== was) return null;'],
+  ['AC-14 a discarded change comes back', DIR + 'page.js', "if (x === 'cancel' && bar && bar.drop) bar.drop();", ''],
+  ['AC-14 a save undoes what the server changed', DIR + 'copy.js', 'if (!set || set.slots === seen) return true;', 'return true;'],
+  ['AC-16 a pass of the shell slides the list', 'src/shell/window-fit.js', 'if (y && e.scrollTop !== y) e.scrollTop = y;', 'void [e, y];'],
+  ['AC-16 every pass takes the cap off first', 'src/shell/shell.js', '(p.height || !uiIron(doc))', 'true'],
+  ['AC-15 the lesson lies on the headings', 'src/styles/iron-action.css', '.hs-win-body:has(> .cfa-host) { margin-top: 0; }', '.hs-win-body:has(> .cfa-host) { margin-top: -12px; }'],
+  ['AC-15 a longer lesson lays the conditions on the presses', 'src/styles/iron-action.css', '.cfa-when { flex: 0 1 auto; overflow-y: auto; }', '.cfa-when { overflow: visible; }'],
+  ['AC-15 the lesson takes the page\'s room', 'src/styles/iron-action.css', '@media (max-height: 899px) {', '@media (max-height: 89px) {'],
   ['AC-13 an empty slot can be emptied', DIR + 'page.js', "prop(foot('clear'), 'hidden', !q.strip.wires[s.open]);", ''],
 ];
 async function main() {
-  const g = { guard: 'tests/action-iron.mjs', green: 'Configure Action stands whole at every size in town, in a hunt and from Loadouts, each press sends its one intent, no change is lost unasked; the switch off is today\'s window',
+  const g = { guard: 'tests/action-iron.mjs', green: 'Configure Action stands whole at every size in town, in a hunt and from Loadouts, each press sends its one intent, Save sends every change at once and closes, no change is lost unasked; the switch off is today\'s window',
     pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);

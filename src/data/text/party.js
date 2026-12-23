@@ -96,7 +96,7 @@ export const PARTY_TEXT = Object.freeze({
   invite_all_title: 'Invite every hero on the account',
   invite_all_going: 'Inviting…',
   invite_all_again: 'Press “Invite all” again to go.',
-  split_going: 'They are walking home to meet up. Then they go back out together.',
+  split_going: 'Returning to town to form the party. The hunt starts afterward.',
   split_done: '{names} are now hunting {ground} as one party.',
   split_home: 'They are together in town now. Open Hunts and choose "Enter with party" to send them out.',
   split_formed: 'Party formed.',

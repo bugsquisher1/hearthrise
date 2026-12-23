@@ -76,6 +76,13 @@ const FLOW_OUT = /sticky|absolute|fixed/;
    rows (2026-12-18: the Shop's gear, tool and seed lists, its Rares and its stacks each went as one row, 130 px of the window and more). */
 const PART = /^(SECTION|ARTICLE|UL|OL|DL)$/;
 
+/* A WINDOW MEASURED WITH NO CAP is taller for that moment, and the browser pulls a list scrolled near its end up to fill it: each pass slid the pick out of
+   Configure Action's list at 1280 x 593 (2026-12-23). What stood scrolled is put back once the cap is. */
+function keepScrolls(w) {
+  const at = w.style.maxHeight ? Array.from(w.querySelectorAll('*'), (e) => [e, e.scrollTop]) : [];
+  return () => { for (const [e, y] of at) if (y && e.scrollTop !== y) e.scrollTop = y; };
+}
+
 const ironRoot = (w) => w.ownerDocument.documentElement.getAttribute('data-ui') === 'iron';
 
 /** The height a docked window counts for the widgets beside it: over the bar, only the part above it (the bar stays put). */
@@ -83,6 +90,10 @@ export function dockedHeight(w) {
   const cap = Number(w.getAttribute('data-hs-over'));
   return cap > 0 ? Math.min(cap, w.offsetHeight) : w.offsetHeight;
 }
+
+/* A World under this is a 1366x768 laptop less its browser's bars (1366x641): `is-squat` on the layer is what a window's sheet reads for the layouts only that
+   screen gets, since its own height in a hunt is the same on 1366x768 with both rows of the action bar open */
+const SQUAT_PX = 700;
 
 /** Rule 1 for the docked windows in `layer`: each one's top and max height, from the bottom bars under it (`bars`, the shell's px).
  *  THE HUNT'S CONTROLS STAY IN REACH (`hunt`, play gate 2026-11-13: at 1280x720 the bag docked in town lay over Leave hunt and the
@@ -92,12 +103,13 @@ export function dockedHeight(w) {
  *  `floor`: the navigation dock under ?ui=iron (iron-dock.js), which no S or M window lies over, risen or not, while its page fits or scrolls there (`spillOf`);
  *  an L window covers it (iron-hud.css). */
 export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = []) {
+  if (layer.classList.contains('is-squat') !== layer.clientHeight < SQUAT_PX) layer.classList.toggle('is-squat');
   for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal)')) {
     if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);
     else if (w.style.top) w.style.top = '';
     const at = { left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight }, stand = w.classList.contains('is-size-l') ? [] : floor;
     const under = bars.concat(stand), cap = under.length ? dockCap(at, under, gap) : null;
-    let over = false;
+    let over = false, back;
     /* under ?ui=iron an L window (a map or a board) and the Hunt Report (size r: the owner's design, a whole stage) rise over the bar in town
        whenever their content needs the room; an S or M window stands
        above it and fits its content to that room (play-test 2026-12-21 P1-1: the Hunt Report and the bag covered the bar's right half; the
@@ -105,6 +117,7 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     const rise = w.classList.contains('is-rise') || (ironRoot(w) && (w.classList.contains('is-size-l') || w.classList.contains('is-size-r')));
     if (cap !== null && (!hunt || hunt.calm) && overBar(cap, Infinity, rise)) {
       /* what it needs: its height with no cap and no trims (the frame's own CSS still holds it inside the World) */
+      back = keepScrolls(w);
       clearTrims(w);
       if (w.style.maxHeight) w.style.maxHeight = '';
       /* a few px short is no reason to cover the bar: the page gives them up (the 2560 Hunts window needs 6) */
@@ -118,6 +131,7 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
        what it lacks, down to the World's foot, and the dock waits as it does under a popup */
     const past = dockAt !== null ? spillOf(w) : 0;
     if (past) w.style.maxHeight = Math.min(least + past, layer.clientHeight - gap - at.top) + 'px';
+    if (back) back();
     dockedCap.set(w, { cap: w.style.maxHeight ? parseFloat(w.style.maxHeight) : null, over });
     if (past) overDock(w, floor); else w.removeAttribute('data-hs-over-dock');
     if (over) w.setAttribute('data-hs-over', String(cap)); else w.removeAttribute('data-hs-over');
@@ -153,7 +167,7 @@ const GIVES_PX = 48;
  *  growLeft): asking past it drew a second scrollbar down the window's edge to nothing (hunting review 2026-12-23 H146). Pure. */
 export const roomFor = (h, above, whole, least = 0) => (h > above && h <= above + GIVES_PX && least <= above ? above : whole);
 function liftModal(w, layer, bars, gap, tops = [], corner = []) {
-  const r = w.classList.contains('is-size-r'), whole = layer.clientHeight, foot = Math.min(...bars.map((q) => q.top), Infinity);
+  const r = w.classList.contains('is-size-r'), whole = layer.clientHeight, foot = Math.min(...bars.map((q) => q.top), Infinity), back = keepScrolls(w);
   if (w.style.maxHeight) w.style.maxHeight = '';
   let h = w.offsetHeight, over = false, up = 0;
   const wide = w.offsetWidth, left = w.classList.contains('is-aside') ? gap : (layer.clientWidth - wide) / 2;
@@ -180,6 +194,7 @@ function liftModal(w, layer, bars, gap, tops = [], corner = []) {
   const v = up ? '0 ' + -up + 'px' : '';
   if (w.style.translate !== v) w.style.translate = v;
   if (over && r) w.setAttribute('data-hs-over', String(foot)); else w.removeAttribute('data-hs-over');
+  back();
 }
 
 /** How far a window `h` tall whose middle is at `mid` rises to stand midway above a bar at `foot`, and under a bar that ends at `head` when it fits between
@@ -207,13 +222,16 @@ function clearTops(w, tops, gap, soft = [], bars = [], foot = Infinity) {
   if (top !== home) w.style.top = top + 'px';
 }
 
-/** A docked window's height with no cap from the last pass (its frame's own CSS still holds it inside the World); the cap is put back. */
+/** A docked window's height with no cap from the last pass (its frame's own CSS still holds it inside the World); the cap is put back. What a trim took
+ *  from its body counts too: Loadouts, trimmed under a target's frame at 1366x641, "fit" there and stayed, its Save under the scroll. */
 export function needed(w) {
-  const was = w.style.maxHeight;
+  const was = w.style.maxHeight, b = w.querySelector(':scope > .hs-win-body[' + TRIM + ']');
   if (!was) return w.offsetHeight;
+  const back = keepScrolls(w);
   w.style.maxHeight = '';
-  const h = w.offsetHeight;
+  const h = w.offsetHeight + (b && b.style.maxHeight ? b.scrollHeight - b.clientHeight : 0);
   w.style.maxHeight = was;
+  back();
   return h;
 }
 
@@ -254,9 +272,10 @@ export const heldTop = (put, height, room, edge = 0) => ({ put, top: Math.max(ed
 export const underCorner = (left, width, corner, gap) => Math.max(topEdge(true), ...(corner || []).filter((q) => q.width > 0 && q.height > 0 && q.left < left + width && left < q.left + q.width).map((q) => Math.round(q.top + q.height + gap)));
 
 /** The px of its page that a window's body cuts or lets hang out: 0 where they fit, or where the body scrolls. A part that scrolls inside the body and asks to
- *  stand whole (`data-hs-whole`) counts what it hides: Training's results lay under the scroll with half the World free below (awkward moments B19). */
+ *  stand whole (`data-hs-whole`) counts what it hides: Training's results lay under the scroll with half the World free below (awkward moments B19).
+ *  One that drops rows to fit (the Great Hearth) gives the height that holds them all as its value. */
 function spillOf(w) {
-  const part = w.querySelector(':scope > .hs-win-body [data-hs-whole]'), hid = part ? part.scrollHeight - part.clientHeight : 0;
+  const part = w.querySelector(':scope > .hs-win-body [data-hs-whole]'), hid = part ? (Number(part.getAttribute('data-hs-whole')) || part.scrollHeight) - part.clientHeight : 0;
   if (hid > CUT_MIN_PX) return hid;
   const b = w.querySelector(':scope > .hs-win-body'), px = b ? b.scrollHeight - b.clientHeight : 0;
   return px > CUT_MIN_PX && w.ownerDocument.defaultView.getComputedStyle(b).overflowY !== 'auto' ? px : 0;

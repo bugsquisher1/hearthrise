@@ -167,7 +167,7 @@ check('DC-12', savedTown === 'Risk set to Bold.' && /starting with your next hun
 
 // DC-13 (QA pass 6): after a Bold death the server notches the open hunt to Steady; the pick and depth on that ground are the hunt's now
 const notched = pickOf({ risk: 'bold', held: {}, playing: { hunt: M, from: 'bold', risk: 'steady', start: 590, step: 590 } });
-check('DC-13', notched.pressed.join() === 'steady' && /^A death made this hunt safer\. Your next hunt is on Bold\.$/.test(notched.note) && /^Now at Depth \d+ of 20$/.test(notched.depth),
+check('DC-13', notched.pressed.join() === 'steady' && /^Risk was lowered after a death\. Your next hunt is on Bold\.$/.test(notched.note) && /^Now at Depth \d+ of 20$/.test(notched.depth),
   'the hunted ground reads the server current Risk and depth: ' + JSON.stringify(notched));
 
 // DC-15 / DC-16 (newcomer audit 2026-12-11 #3, played: a leader of four own heroes left the Sewer alone, picked Bold and read "Risk saved:

@@ -19,6 +19,7 @@ import { IK } from '../../render/iron-kit.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { nameOf, bagOf } from '../../session/item-sections.js';
 import { huntBestsOf, huntOf } from '../../session/hunt-sections.js';
+import { worldBossOf } from '../../session/world-boss.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { itemName, itemIconHtml, monsterName } from '../widgets/bits.js';
 import { dressFoot, patchFoot } from './report-foot.js';
@@ -135,7 +136,8 @@ const factRow = (host, doc, list) => rows(host, list.filter(Boolean).map(([label
   patch: (el, f) => { text(el.firstElementChild, f.label); const b = el.lastElementChild; text(b, f.value); cls(b, 'is-loss', f.tone === 'loss'); cls(b, 'is-gold', f.tone === 'gold'); attr(el, 'title', f.title || null); } });
 
 /* the four figures: [key, label, value, line under it, hover]. They always tell the whole hunt: every own hero's card in it, summed, whichever hero is
-   on screen and whoever fell on the way (review 2026-12-23 H16: the same labels were the party's in one report and one hero's in the next). `list`: a running hunt's own sums (./report-live.js),
+   on screen and whoever fell on the way (review 2026-12-23 H16: the same labels were the party's in one report and one hero's in the next); the hourly XP says so,
+   for every other place gives one hero's (Fable review 2026-12-23 A3: 830,664 XP/h over a Personal Best of 207,666). `list`: a running hunt's own sums (./report-live.js),
    else the cards; the Levels gained are always the cards'. */
 export function figures(cards, lost, list = cards) {
   const ms = Math.max(...list.map((c) => (fin(c.ms) ? c.ms : 0))), kills = Math.max(...list.map((c) => c.kills || 0));
@@ -149,7 +151,7 @@ export function figures(cards, lost, list = cards) {
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
     ms > 0 ? ['ms', t('panes.for_how_long'), lengthWords(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
-    xp !== null ? ['xp', t(lost > 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), whole(xp - lost), xpH ? t('summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
+    xp !== null ? ['xp', t(lost > 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), whole(xp - lost), xpH ? t(many ? 'summary.rp_party_xp_h' : 'summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
     net !== null ? ['net', t('summary.ir_fig_gold'), gold(net), fin(netH) ? t('summary.rp_gold_h', { gold: gold(netH) }) : ''] : null,
     /* a party's kills are every hero's: the count of the one there longest, never the sum */
     kills > 0 ? ['kills', t('summary.fig_kills'), whole(kills), rated && ms > 0 ? t('summary.rp_kills_h', { amount: whole(Math.round(kills * 3600000 / ms)) }) : ''] : null,
@@ -159,9 +161,10 @@ export function figures(cards, lost, list = cards) {
 /**
  * Paint the three parts. `cur` the card told (null: only Rares wait), `cards` cardsOf, `heroes` the stage's, `loot` the card's Top loot rows,
  * `newest` whether it is the last hunt, `first` the only one, `way` whether the way on stands on the stage, `town`, `sc` and `risk` the foot's (./report-foot.js), `recruiting` whether the recruits stand on the stage, `st` the stage's state, `stacks` [{ r, n, now }] what waits (`now`: from this
- * hunt), `found` the Rares this hunt found, opened or not, `finds` the opened Rares on the shelf, `sealed` whether the seal is picked, `sec` the pieces section.
+ * hunt), `found` the Rares this hunt found, opened or not, `finds` the opened Rares on the shelf, `sealed` whether the seal is picked,
+ * `folded` whether the Seals stand on one line (./report-stage.js stagePick), `sec` the pieces section.
  */
-export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, end = null, way, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, sec }) {
+export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, end = null, way, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, folded = false, sec }) {
   const doc = ctx.doc, cs = ctx.character, q = (s) => root.querySelector(s), left = q('.rr-left');
   /* ── the header ── */
   const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), told = toldOf(ctx, cur, cards), sums = cur ? figures(list, lost, told.list) : null;
@@ -184,12 +187,14 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   cls(root, 'is-told', !!cur);
   /* ── the world boss's Event Points this hunt earned the account, so far or in all; else a boss's fight: what it came to, what it cost and what answers it, each a row (today's card says them as loose lines) ── */
   const fight = cur && !cur.live ? [...(cur.series || '').split('. '), ...(cur.loss || '').split('\n')].map((x) => x.replace(/\.$/, '')).filter(Boolean).map((x) => { const at = x.indexOf(': '); return at > 0 ? [x.slice(0, at), x.slice(at + 2)] : [x, '']; }) : [], boss = left.querySelector('.rp-boss'), event = !!cur && cur.points !== null && cur.points !== undefined;
-  if (event) fight.unshift([t('boss.points'), (cur.points > 0 ? '+' : '') + whole(cur.points), 'gold']);
+  /* ...and that a reward waits, which only his panel in Hunts said (played 2026-12-23) */
+  if (event) fight.unshift([t('boss.points'), (cur.points > 0 ? '+' : '') + whole(cur.points), 'gold'], ...((worldBossOf(cs) || {}).due > 0 ? [[t('boss.rewards'), t('boss.ready'), 'gold']] : []));
   text(boss.querySelector('.ik-sec span'), t(event ? 'boss.heading' : 'widgets.the_boss'));
   prop(boss, 'hidden', !fight.length);
   factRow(boss.querySelector('.rp-rows'), doc, fight);
   /* ── Seals ── */
   const seals = left.querySelector('.rp-seals'), any = stacks.length + finds.length + st.hold.size > 0, can = !!sec && typeof sec.autoOpen === 'boolean';
+  cls(seals, 'is-folded', folded);
   prop(seals, 'hidden', !any);   // no row of empty squares (owner's early game report: no empty Seal section; H03); it keeps its room while the last Seals open
   const auto = seals.querySelector('.rr-auto');
   prop(auto, 'hidden', !can); prop(auto, 'disabled', st.pending);

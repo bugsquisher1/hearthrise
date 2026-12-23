@@ -205,6 +205,9 @@ export const suppliesHtml = () => IK.win('<div class="hi-rules"></div><div class
   + IK.btn(t('ironhud.add_supply'), { act: 'hi-rule', attrs: { 'data-x': 'add', 'aria-expanded': 'false' } }) + '<span class="hi-ask" role="status"></span>' + IK.btn(t('ironhud.discard'), { act: 'hi-sup-discard' }) + IK.btn(t('ironhud.save'), { act: 'hi-sup-save', primary: true }) + '</div>',
 { title: t('ironhud.supplies'), cls: 'hi-supwin', cells: [{ kind: 'close', act: 'hi-sup-close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-label': t('ironhud.supplies') } });
 
+/** A kind's head over its rules, naming what the switch at each row's end does (Fable review 2026-12-23 B5: it had no words in sight). */
+export const ruleSec = (name, rules) => rules ? '<div class="ik-sec has-switch">' + esc(name) + '<small>' + esc(t('ironhud.automation')) + '</small></div>' : IK.sec(name);
+
 /* (the name's press has the item's own tooltip over it, so no `title` of the browser's) */
 const press = (x, slot, label, body, o = '') => '<button type="button" class="hi-r-' + x + '" data-hs-act="hi-rule" data-x="' + x + '" data-n="' + slot + '" aria-label="' + esc(label) + '"' + (x === 'edit' ? '' : ' title="' + esc(label) + '"') + o + '>' + body + '</button>';
 
@@ -234,7 +237,7 @@ export function patchSupplies(pane, ctx, plans, restores, msg) {
   const set = settingsOf(ctx.character);
   patchBody(pane, ctx, WINDOW_KINDS.map((k) => {
     const p = plans[k], gives = (r) => { const n = amountOf(set, r.id); return givesHtml(k, n ? restores(k, n) : 0); };
-    return IK.sec(KIND_NAME[k]) + (p.rules.length ? '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, gives(r))).join('') + '</ol>' : '<p class="hi-rule-none">' + t('ironhud.empty_supply') + '</p>');
+    return ruleSec(KIND_NAME[k], p.rules.length) + (p.rules.length ? '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, gives(r))).join('') + '</ol>' : '<p class="hi-rule-none">' + t('ironhud.empty_supply') + '</p>');
   }).join(''), msg);
   /* said from the first change on (H43), beside the two presses that settle it */
   const changed = isChanged(ctx.character);

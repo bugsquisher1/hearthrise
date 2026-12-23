@@ -6,14 +6,17 @@
 //   createSiteStatus(win, o)   { get(force?) Promise<status|null>, last() }: the page's one reader
 //   mountSiteNotice(win, site) one calm line above the app, IN FLOW (as src/app/new-version.js), while a notice is in force:
 //                              checked every CHECK_EVERY_MS, on focus and when the tab is shown again
+//   startWith(win, meanwhile, start)  the page starts in the right interface (src/render/ui-skin.js): the file's `ui`, the team's switch, is read
+//                              first on a computer that never picked, and heard for as long as the page is open, so "off" reaches a hunt
 // The connection line (src/net/connection.js) and the Reconnecting screen (./boot.js) read the same reader.
 // ════════════════════════════════════════════════════════════════════════
 import { readServed } from '../session/server.js';
-import { readStatus, STATUS_FILE } from '../net/site-status.js';
+import { readStatus, uiOf, STATUS_FILE } from '../net/site-status.js';
+import { heardTeam, waitsForTeam } from '../render/ui-skin.js';
 
 export const SITE_NOTICE_TIMING = Object.freeze({ checkEveryMs: 3 * 60 * 1000, askGapMs: 30 * 1000 });
 
-/** @param {Window} win @param {{fetch?: typeof fetch, now?: () => number, url?: string}} [o] */
+/** `heard(text)`: every answer, as it was served (null: none came). @param {Window} win @param {{fetch?: typeof fetch, now?: () => number, url?: string, heard?: (text: string | null) => void}} [o] */
 export function createSiteStatus(win, o = {}) {
   const now = o.now || (() => Date.now());
   const url = o.url || new URL(STATUS_FILE, win.document.baseURI).href;
@@ -24,6 +27,7 @@ export function createSiteStatus(win, o = {}) {
       if (!force && now() - askedAt < SITE_NOTICE_TIMING.askGapMs) return Promise.resolve(last && readStatus(last.raw, now()) ? last.status : null);
       askedAt = now();
       inFlight = readServed(url + '?n=' + now(), o.fetch).then((text) => {
+        if (o.heard) o.heard(text);
         const status = readStatus(text, now());
         last = status ? { raw: text, status } : null;
         return status;
@@ -64,7 +68,7 @@ export function mountSiteNotice(win, site, o = {}) {
   const timer = o.timers === false ? null : win.setInterval(() => check(true), SITE_NOTICE_TIMING.checkEveryMs);
   win.addEventListener('focus', onWake);
   doc.addEventListener('visibilitychange', onWake);
-  check(true);
+  check(false);   // boot.js may have asked a moment ago
   return {
     check,
     shown: () => !!(el && el.parentNode),
@@ -77,4 +81,14 @@ export function mountSiteNotice(win, site, o = {}) {
       doc.body.classList.remove('has-site-notice');
     },
   };
+}
+
+/* the first drawing waits this long for the file at most, then what it last said stands */
+const TEAM_WAIT_MS = 700;
+/** Call start(site) once the interface to draw is known. `meanwhile`: what need not wait for it. */
+export function startWith(win, meanwhile, start) {
+  const site = createSiteStatus(win, { heard: (text) => heardTeam(win, uiOf(text)) });
+  if (!waitsForTeam(win)) { start(site); return; }
+  meanwhile();
+  Promise.race([site.get(false), new Promise((ok) => { win.setTimeout(ok, TEAM_WAIT_MS); })]).then(() => start(site));
 }

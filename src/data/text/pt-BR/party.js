@@ -57,7 +57,7 @@ export const PARTY = {
   invite_all_title: 'Convidar todos os heróis da conta',
   invite_all_going: 'Convidando…',
   invite_all_again: 'Aperte “Convidar todos” de novo para partir.',
-  split_going: 'Eles estão voltando para se encontrar na cidade. Depois saem para caçar juntos.',
+  split_going: 'Voltando à cidade para formar o grupo. A caçada começa em seguida.',
   split_done: 'Agora {names} estão caçando em grupo em {ground}.',
   split_home: 'Eles estão na cidade, no mesmo grupo. Abra Caçadas e toque em Entrar com o grupo.',
   split_formed: 'Grupo formado.',

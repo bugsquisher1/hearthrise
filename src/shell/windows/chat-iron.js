@@ -205,9 +205,9 @@ export function actIronChat(ctx, body, action, ev, el, st, repaint) {
     /* larger or back to its starting size, at its home either way: the edges are for any other size and place */
     const world = body.closest('.hs-shell'), box = ctx.wm.row('chat').ironBox;
     const size = isLarge(ctx.wm.sizeOf('chat')) ? { w: box[0], h: box[1] } : largerSize({ width: world.clientWidth, height: world.clientHeight });
-    placeStore(() => ctx.peers()).write('chat', null);
+    placeStore(() => ctx.peers(), () => true).write('chat', null);
     ctx.wm.goHome('chat');
-    sizeStore(ctx.character, () => ctx.peers()).write('chat', ctx.wm.setSize('chat', size) || size);
+    sizeStore(ctx.character, () => ctx.peers(), () => true).write('chat', ctx.wm.setSize('chat', size) || size);
     repaint();
   } else if (action === 'close-tab' && el.getAttribute('data-tab') === COMBAT.id) { st.log = false; repaint(); }
   else return false;

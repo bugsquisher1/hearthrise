@@ -29,6 +29,10 @@ on:
         description: 'A lane only: <full sha>..<full sha>, run this branch under the plan that diff gets (tools/mutant-gate.mjs). full = the full sweep. Empty = the full sweep, except on release/** and next: the whole diff from the merge base with main (no earlier green is a base), and the full sweep on a branch that lists 50 runs or more (next).'
         required: false
         default: ''
+      site_ui:
+        description: 'iron = every page that picks no interface opens in the new one, as a computer does once status.json turns it on (tools/site-status.mjs testStatus). Empty = as today.'
+        required: false
+        default: ''
   # THE NIGHTLY MUTATION SWEEP (CLAUDE.md §3.6/§4, Tyler 2026-10-21): the whole
   # matrix, every --mutate/--selftest, on main once a night (clear of the 00:00-00:10 UTC day boundary).
   # GITHUB DELAYS A SCHEDULE UNDER LOAD, AND THIS ONE BY HOURS: the 08:23 UTC cron was created 4-11 h late on each of
@@ -66,6 +70,7 @@ permissions:
 env:
   HR_GATE_TOKEN: ${{ github.token }}
   HR_MUTANT_GATE_RANGE: ${{ inputs.rehearse_range }}
+  HR_SITE_UI: ${{ inputs.site_ui }}
   # WHAT A RUN PROVES (CLAUDE.md §3.6; Tyler 2026-12-23, "Yes, the whole list"). protected-only: every run but the full sweep runs
   # every plain guard, and a mutation proof only when its own test was edited, or the last nightly did not prove it, and that test
   # is not one of the look, wording or balance tests of tools/lib/night-proofs.mjs OPEN. The nightly sweep proves the rest, and
@@ -2501,6 +2506,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/path-reveal.mjs
+      # tests/perk-rows.mjs
+      - name: Perk rows - an item's card says each stat as a label and a value
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/perk-rows.mjs
+          node tools/mutant-gate.mjs node tests/perk-rows.mjs --mutate
       # tests/piece-client.mjs
       - name: Trait pieces in the browser - the readers, the drop moment, the return card line, the two intents
         if: ${{ !cancelled() }}

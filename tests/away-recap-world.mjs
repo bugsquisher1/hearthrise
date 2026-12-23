@@ -247,7 +247,7 @@ try {
     const q = await enter('gatherer');
     const line = await cardOf(q, 30000);
     await q.shot('ar1-working');
-    step('AR-1 eight hours into a job are told', !!line && /Away 8h \d+m/.test(line) && /Tessel Catch Shrimp\. Done in 1h \d+m\./.test(line) && /Everyone is busy\. Nothing needs you right now\./.test(line) && !/hunt/i.test(line), line);
+    step('AR-1 eight hours into a job are told', !!line && /Away 8h \d+m/.test(line) && /Tessel Catch Shrimp\. Done in 1h \d+m\./.test(line) && /All heroes are busy\./.test(line) && !/hunt/i.test(line), line);
     await q.close();
   }
 

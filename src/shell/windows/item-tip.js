@@ -24,12 +24,14 @@ import { planWords } from '../loot-dispatch.js';
 import { pieceWords, pieceVital } from '../../data/armour-weights.js';
 import { ironOn, tw } from './inventory/iron-words.js';
 import { ITEMS } from '../../data/items.js';
-import { JEWEL_PERKS, perkWords } from '../../data/jewelry.js';
+import { JEWEL_PERKS } from '../../data/jewelry.js';
+import { perkRows } from '../perk-rows.js';
 import { imbueOfItem, imbueEffect } from '../imbue-words.js';
 import { imbueBandOf } from '../../data/imbue-rules.js';
 import { demandWords } from '../market-demand.js';
 
 const GAP = 10;
+const pairs = (list) => list.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
 
 /**
  * The tooltip's HTML for one item.
@@ -86,9 +88,9 @@ export function tipHtml(id, o) {
   const stats = statLines(id), adds = iron ? pieceVital(id) : null;   // the new interface: what its weight gives is one more number
   const given = stats.map((s) => ({ label: s.label, text: s.text })).concat(adds ? [{ label: t(adds.pool === 'hp' ? 'sheet.max_health' : 'sheet.max_mana'), text: adds.pct }] : []);
   if (given.length) h += '<dl class="hw-tip-stats">' + given.map((s) => '<dt>' + esc(s.label) + '</dt><dd>' + esc(s.text) + '</dd>').join('') + '</dl>';
-  /* A crafted piece's perks (src/data/jewelry.js), each in what a player sees; each counts once on a hero, however many pieces carry it. */
+  /* A piece's perks (src/data/jewelry.js): the name, then a label and value row a fact (../perk-rows.js); each counts once on a hero, however many pieces carry it. */
   const perks = ITEMS[id] && ITEMS[id].jewelPerks ? Object.entries(ITEMS[id].jewelPerks) : [];
-  if (perks.length) h += '<dl class="hw-tip-stats hw-tip-perks">' + perks.map(([p, pm]) => '<dt>' + esc(JEWEL_PERKS[p] ? JEWEL_PERKS[p].name : p) + '</dt><dd>' + esc(perkWords(p, pm)) + '</dd>').join('') + '</dl>'
+  if (perks.length) h += '<dl class="hw-tip-stats hw-tip-perks">' + perks.map(([p, pm]) => '<dt class="is-name">' + esc(JEWEL_PERKS[p] ? JEWEL_PERKS[p].name : p) + '</dt>' + pairs(perkRows(p, pm))).join('') + '</dl>'
     + '<p class="hw-tip-line"><small>' + t('panes.perks') + '</small>' + t('panes.no_stacking_across_pieces') + '</p>';
   /* a plain crafted piece: the perks a gem set in it at its bench can add (item-lore.js possiblePerksOf) */
   const may = possiblePerksOf(id);
@@ -112,7 +114,7 @@ export function tipHtml(id, o) {
   }
   /* what its weight gives (Tyler 2026-10-25: players did not know heavy, medium and light differ) */
   const wt = iron ? null : pieceWords(id);
-  if (wt) h += '<p class="hw-tip-line hw-tip-weight"><small>' + esc(wt.head) + '</small>' + esc(wt.text) + '</p>';
+  if (wt) h += '<p class="hw-tip-line hw-tip-weight"><small>' + esc(wt.head) + '</small></p><dl class="hw-tip-stats is-under">' + pairs(wt.rows) + '</dl>';
   const need = needOf(id, opt.skills, opt.level);
   if (need) h += '<p class="hw-tip-need' + (need.short ? ' is-short' : '') + '">' + esc(need.text) + '</p>';
   /* a Signature piece comes from its own home, not its base's drops (item-lore.js signatureSourceOf) */
@@ -185,14 +187,20 @@ export function showHtml(doc, anchor, key, html, label = false) {
   const el = tipEl(doc);
   if (el.getAttribute('data-for') !== key) { el.innerHTML = html(); el.setAttribute('data-for', key); }
   el.classList.toggle('is-label', label);
+  el.classList.remove('is-tall');
   el.classList.add('is-on');
   const view = doc.defaultView;
   const r = ((touch && anchor.closest('.hs-win')) || anchor).getBoundingClientRect();
+  /* a card taller than the page is drawn wider, so its last rows stay on it (a Rare in Portuguese at 1366x641: the Shop's price was off the foot) */
+  if (el.offsetHeight > view.innerHeight - 8) el.classList.add('is-tall');
   const w = el.offsetWidth, h = el.offsetHeight;
   /* BESIDE ITS WINDOW, NEVER OVER IT (Tyler 2026-12-19: "I still can't click into my inventory"): the card of a hovered item lay over the
      worn gear and half the bag. Left of the window where it fits, else right of it, else beside the item as before. */
   const win = anchor.closest('.hs-win'), b = win && !touch ? win.getBoundingClientRect() : null;
-  let x = b && b.left - w - GAP >= 4 ? b.left - w - GAP : b && b.right + GAP + w <= view.innerWidth - 4 ? b.right + GAP : r.left - w - GAP;
+  const fitsLeft = b && b.left - w - GAP >= 4, fitsRight = b && b.right + GAP + w <= view.innerWidth - 4;
+  /* ?ui=iron: on the side the pointer is nearer (Fable review 2026-12-23 B2: a row at the right of Talents had its card at the far left of the screen) */
+  const nearRight = fitsRight && ironOn() && b.right - r.right < r.left - b.left;
+  let x = fitsLeft && !nearRight ? b.left - w - GAP : fitsRight ? b.right + GAP : r.left - w - GAP;
   if (x < 4) x = touch ? 4 : r.right + GAP;
   if (x + w > view.innerWidth - 4) x = Math.max(4, view.innerWidth - w - 4);
   let y = Math.max(4, Math.min(view.innerHeight - h - 4, r.top));

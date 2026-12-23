@@ -246,6 +246,18 @@
 :root[data-ui="iron"] .mk-traits > .hh-tool { min-width: 0; }
 :root[data-ui="iron"] .is-wrap > .mk-fl { line-height: calc(16 * var(--m-ap)); }
 
+/* a low screen, and a hunt (iron.js LOW_PX): the scales go (a closed Market has no sheet, so they stay) and the sheet starts at the window's top; New Offer's goods keep one row, which scrolls */
+:root[data-ui="iron"] .is-short .mk-socks { max-height: calc(24 * var(--m-ap)); scrollbar-gutter: stable; }
+:root[data-ui="iron"] .is-low:not([data-leaf="closed"]) .mk-scene { display: none; }
+:root[data-ui="iron"] .is-low:not([data-leaf="closed"]) .mk-ctr { margin-top: calc(-8 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .mk-idx { top: calc(4 * var(--m-ap)); gap: 1px; }
+:root[data-ui="iron"] .is-low .mk-tabx { padding-block: 1px 2px; }
+:root[data-ui="iron"] .is-low .mk-tabx.is-gap { margin-top: var(--m-ap); }
+:root[data-ui="iron"] :is(.is-short:not(.is-low), .is-least) .mk-sheet[data-mode="offnew"] > .mk-cols { visibility: hidden; }   /* half a heading and no listing under it */
+/* 1366x641 in a hunt: the index runs past the book, so the purse stands beside it; the sheet takes the window's own air for a row of listings */
+:root[data-ui="iron"] .is-least .mk-ctr { margin-block: calc(-11 * var(--m-ap)) calc(-6 * var(--m-ap)); }
+:root[data-ui="iron"] .is-least:is([data-leaf="goods"], [data-leaf="rares"]) .mk-foot { padding-left: calc(60 * var(--m-ap)); }
+
 @media (max-height: 899px) {
   :root[data-ui="iron"] .hw-mk.is-iron { --mk-lw: 652px; --mk-rh: 40px; --mk-ah: 23px; }
   :root[data-ui="iron"] .mk-top { gap: calc(3 * var(--m-ap)); padding-bottom: calc(4 * var(--m-ap)); }

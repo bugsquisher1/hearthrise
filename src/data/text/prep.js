@@ -73,8 +73,8 @@ export const PREP_TEXT = Object.freeze({
   chase_off: { one: 'Holds at {count} Tile', other: 'Holds at {count} Tiles' },
   /* THE GOLD RESERVE (core/action-rules.js floorOf): a store buy never takes the purse below it; one that would sells this hunt's
      loot, cheapest first, just enough to pay, and only when that is not enough does the hunt end gold_out. */
-  gold: 'Gold to keep',
-  keep_at_least: 'Gold to keep, in gp',
+  gold: 'Gold Reserve',
+  keep_at_least: 'Gold Reserve (gp)',
   gold_word: 'gp',
   /* the server's cap on the reserve (GOLD_FLOOR.max), said beside the field so a bigger number is held there visibly */
   gold_max: 'The most you can keep is {gold}.',
@@ -186,7 +186,7 @@ export const PREP_TEXT = Object.freeze({
   go_stamina_low: 'Stamina: {left} left',
   go_stamina: 'Stamina: {left}',
   go_gold: 'Gold: {gold}',
-  go_gold_under: 'Gold: {gold}. That\'s under the {keep} you want to keep, so you won\'t buy supplies.',
+  go_gold_under: 'Gold: {gold}. Below the Gold Reserve of {keep}, so no supplies will be bought.',
   go_no_gold: 'Gold: none. The hunt ends when your supplies run out.',
   /* EVERY HERO'S CHECKLIST (src/shell/readiness.js); a hero not named yet reads heroes.slot_name. */
   ready_loading: 'Loading this hero…',
@@ -201,11 +201,11 @@ export const PREP_TEXT = Object.freeze({
   add_abilities: 'Add Abilities',
   ready_short_ammo: 'no ammo',
   /* the bag's spaces (src/shell/readiness.js; a full bag ends the hunt): short from 80 of 100 */
-  ready_bag: 'Bag: {used} of {cap} spaces',
+  ready_bag: 'Bag: {used} / {cap} Slots',
   ready_short_bag: 'bag nearly full',
   ready_short_bag_full: 'bag full',
   /* Before you go: an own hero the press sends whose bag is at the near-full line (src/shell/hunt-go.js beforeLines) */
-  go_bag_of: '{name}’s bag: {used} of {cap} spaces',
+  go_bag_of: '{name}’s Bag: {used} / {cap} Slots',
   ready_bar_later: 'Your Action Bar is checked when you pick a hunt.',
   ready_stamina: 'Stamina: {left} left',
   ready_no_stamina: 'Stamina: none',

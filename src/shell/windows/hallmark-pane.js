@@ -12,7 +12,8 @@
 // ════════════════════════════════════════════════════
 import { ITEMS } from '../../data/items.js';
 import { SKILLS_DEF } from '../../data/skills.js';
-import { JEWEL_PERKS, perkWords } from '../../data/jewelry.js';
+import { JEWEL_PERKS } from '../../data/jewelry.js';
+import { perkRows } from '../perk-rows.js';
 import { hallmarkOf, jewelLevelOf, heldForHallmark } from '../../session/jewelry-sections.js';
 import { hallmarkPiece, reforgePiece } from '../../session/hallmark-intents.js';
 import { goldOf } from '../../session/item-sections.js';
@@ -103,7 +104,7 @@ export function patchHallmarkPane(root, ctx, sc, skill) {
       const it = ITEMS[o.to];
       /* The choice is the perk: lead with it; the piece it goes on and what it does sit under it. */
       text(li.querySelector('b'), t('town.add', { perk: perkName(o.perk) }));
-      text(li.querySelector('.hw-hallmark-what'), t('town.your', { item: itemName(o.from), perkWords: it && it.jewelPerks ? ' ' + t('town.gains', { perk: perkWords(o.perk, it.jewelPerks[o.perk] || 0) }) : '.' }));
+      text(li.querySelector('.hw-hallmark-what'), t('town.your', { item: itemName(o.from), perkWords: it && it.jewelPerks ? ' ' + t('town.gains', { perk: perkRows(o.perk, it.jewelPerks[o.perk] || 0).map((r) => r.join(' ')).join(', ') }) : '.' }));
       text(li.querySelector('.hw-hallmark-need'), why || (t('town.uses_it_and_1', { item: itemName(o.gem), cs: holdWords(cs, o.gem) })));
       const btn = li.querySelector('button');
       text(btn, t('town.hallmark_for', { gold: gold(o.gold) }));

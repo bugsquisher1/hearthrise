@@ -8,7 +8,7 @@ export const HEARTH = {
   fire: 'O fogo tem {now} de {room}.',
   fire_meter: 'Fogo',
   burns: 'Cada herói que caça gasta {n} por hora.',
-  title_level: 'Esta Fogueira está no Nível {level}. Ela guarda mais fogo conforme sobe.',
+  title_level: 'Fogueira de Nível {level}. A capacidade do fogo aumenta com o Nível.',
   full: 'O fogo está cheio',
   remains_head: 'Restos para queimar',
   remains_none: 'Ainda não há Restos nas bolsas nem no Depósito. Cace monstros para conseguir alguns.',

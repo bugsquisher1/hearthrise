@@ -237,7 +237,7 @@ export const BAG_TEXT = Object.freeze({
   carried: 'Carried over onto {name}',
   /* THE NEW INVENTORY (?ui=iron, inventory/iron.js): its section heads, the worn set's sums (inventory/iron-sums.js) and its foot */
   iv_equipment: 'Equipment',
-  iv_combat: 'Combat',
+  iv_combat: 'Gear Bonuses',
   iv_hero: 'Hero',
   iv_attack: 'Attack',
   iv_strength: 'Strength',

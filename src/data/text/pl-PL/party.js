@@ -57,7 +57,7 @@ export const PARTY = {
   invite_all_title: 'Zaproś wszystkich bohaterów z konta',
   invite_all_going: 'Zapraszanie…',
   invite_all_again: 'Naciśnij „Zaproś wszystkich” jeszcze raz, aby wyruszyć.',
-  split_going: 'Wracają do miasta, żeby się spotkać. Potem wyruszą razem.',
+  split_going: 'Powrót do miasta, żeby utworzyć drużynę. Potem zacznie się polowanie.',
   split_done: '{names} polują teraz razem jako drużyna. Miejsce: {ground}.',
   split_home: 'Są w mieście, w jednej drużynie. Otwórz Polowania i kliknij Wejdź z drużyną.',
   split_formed: 'Drużyna utworzona.',

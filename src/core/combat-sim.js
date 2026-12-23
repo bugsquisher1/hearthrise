@@ -225,13 +225,13 @@ function die(m, f, out, share) {
   out.events.push(makeEvent('death', f.atMs, { monster: f.monster, xpLost }));
 }
 
-/* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another member's) is never a
-   trigger, so two ticked heroes never send each other home in a loop; nor is a Leave (LEAVES_ALONE: only that hero goes, a boss room
-   too), nor any end of a member the leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked), nor an end that is the hero's own (ENDS_ALONE: a full bag, a
-   death; lane/bag-full-party) unless the leader said Everyone Returns for those (hero.fallTogether, 1823-party-fall-together.sql); in a boss room every
-   end is everyone's (one fight), on the Burning Tower and in the Catacombs a knock-out stays the hero's own. The cascade reaches each OTHER member standing in the world, or walking
-   in and arriving by `at` (it ends on arrival, before it joins), whose rule says All come home, that has not died and has no end of its own
-   at this instant (`own`), once (the first trigger names the reason). The flagged member ends at its next boundary through END_ORDER. */
+/* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another member's) is never a trigger, so two
+   ticked heroes never send each other home in a loop; nor is a Leave (LEAVES_ALONE: only that hero goes, a boss room too), nor any end of a member the
+   leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked). A death or a full bag (ENDS_ALONE; lane/bag-full-party) asks the
+   leader's second line (hero.fallTogether, 1823-party-fall-together.sql); in a boss room every end is everyone's (one fight), on the Burning Tower and in
+   the Catacombs a knock-out stays the hero's own. It reaches each OTHER member standing in the world, or walking in and arriving by `at` (it ends on
+   arrival, before it joins), whose rule says All come home, that has not died and has no end of its own at this instant (`own`), once (the first trigger
+   names the reason). The flagged member ends at its next boundary through END_ORDER. */
 const CASCADE = Object.freeze(['party_member_died', 'party_member_left']);
 function cascadeFrom(m, why, members, own, at) {
   if (!why || CASCADE.includes(why) || LEAVES_ALONE.includes(why) || m.hs.kicked === true) return;
@@ -409,10 +409,45 @@ export function simulateHuntInstance(inst, ctx) {
     if (tw) for (const m of members) m.hs.floorEndsAtMs = world && m.unitId !== null ? towerEndsAt(world, tw) : null;
     if (train) trainingReads(members, train);
   };
+  /* AN END THAT IS ALREADY CERTAIN is stamped at the member's VERY NEXT boundary, even when it lies past this window's end: a store use
+     the purse could not cover, a stop rule met, a spell slot out of its runes that says leave (runesOut), a bag with no space left
+     (bagFull, member.js addItem), and a death on this window's last swing (none of those flags is part of the stored session, and the
+     database requires the `died` end in the SAME settle as the death row). The full end order is asked at that boundary, so an earlier
+     reason that also holds there wins, the same instant however the windows were cut. AT EVERY BOUNDARY, ONE PLACE: `at` null is the
+     window's end; inside a window (`at`) the same ends land FIRST, so the reads after them (the party's lowest Level, OUTGROWN) see the
+     party the next window's read would hand (settle-properties SPLIT, nightly 2026-12-23: a Level 1 stop rule beside a Level 5 at the
+     Cellar's exit). LEAVE TOGETHER: a member's own certain end cascades first; the ticked others end at their own next boundary, the
+     same instant (everyone standing in the world steps in lockstep; a stamped member stands in it, so its next boundary is `when`'s). */
+  const stampCertain = (at) => {
+    const atB = (m) => at === null || m.hs.nextSwingAtMs <= at;
+    const when = (m) => (at === null ? m.hs.nextSwingAtMs : at);
+    const stamped = new Map();
+    /* (the end order asked at that boundary reads what the boundary itself would: the Level the last swing left, the world's clocks) */
+    boundaryReads();
+    for (const m of members) {
+      if (m.left || m.unitId === null || !atB(m)) continue;
+      if (endCertain(m.hs)) stamped.set(m, endReasonAt(m.hs, when(m)) || 'gold_out');
+    }
+    /* A member whose OWN end holds at its next boundary (heals_out, ammo_out, outgrown...: not stamped, ended there by the next window)
+       keeps it, as the boundary's `own` keeps it when one window reads both ends there: a stamp never renames it `party_member_left`
+       (settle-properties DB-SPLIT, nightly 2026-11-19). */
+    const ownNext = new Map(stamped);
+    for (const m of members) {
+      if (m.left || ownNext.has(m) || !atB(m)) continue;
+      const why = endReasonAt(m.hs, when(m));
+      if (why && !CASCADE.includes(why)) ownNext.set(m, why);
+    }
+    for (const [m, why] of stamped) cascadeFrom(m, why, members, ownNext, m.hs.nextSwingAtMs);
+    for (const m of members) {
+      if (m.left || !(stamped.has(m) || m.hs.partyEnd)) continue;
+      if (atB(m)) endMember(m, stamped.get(m) || endReasonAt(m.hs, when(m)) || 'gold_out', when(m), world, out.get(m.key));
+    }
+  };
   while (atMs < toMs && members.some((m) => !m.left)) {
     // (0) THE NO-FIGHT CLOCK (designer 2026-10-31) for the end checks: the world's own, a hero not yet in it has none.
     //     LEAVE TOGETHER: every member whose own end holds at this boundary sends the ticked others home with
     //     it, here (they meet the flag in the end checks below), however the members are ordered.
+    if (members.some((m) => !m.left && m.hs.nextSwingAtMs <= atMs && (endCertain(m.hs) || m.hs.partyEnd))) stampCertain(atMs);
     boundaryReads();
     const own = new Map();
     for (const m of members) {
@@ -534,8 +569,7 @@ export function simulateHuntInstance(inst, ctx) {
         const o = out.get(m.key);
         if (!m.hs.died) o.deaths += 1;
         die(m, f, o, deathShare);
-        /* a boss room alone cascades here: elsewhere the boundary does, which knows whose own end falls at that instant too (a bag this swing filled) */
-        if (room) cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs);
+        if (room) cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs);   // elsewhere the boundary does, which knows whose bag this same swing filled
       }
       for (const [id, m] of byUnit) {
         const u = world.units.find((x) => x.id === id);
@@ -546,40 +580,7 @@ export function simulateHuntInstance(inst, ctx) {
     atMs += tick;
     if (world && ctx.onSwing && ctx.onSwing({ world, atMs, events: worldEvents, ending: members.some((m) => m.left || (m.unitId !== null && endCertain(m.hs))) }) === true) break;
   }
-  /* AN END THAT IS ALREADY CERTAIN is stamped at the member's VERY NEXT boundary,
-     even when it lies past this window's end: a store use the purse could not
-     cover, a stop rule met, a spell slot out of its runes that says leave (runesOut), a bag with no space left
-     (bagFull, member.js addItem), and a death on this window's last swing (none of
-     those flags is part of the stored session, and the database requires the
-     `died` end in the SAME settle as the death row). The full end order is
-     asked at that boundary, so an earlier reason that also holds there wins —
-     the same instant however the windows were cut. */
-  /* LEAVE TOGETHER: a member's own certain end cascades first; the ticked others end at their own next
-     boundary, the same instant (everyone standing in the world steps in lockstep). */
-  const stamped = new Map();
-  /* (the end order asked at that boundary reads what the boundary itself would: the Level the last swing left, the world's clocks) */
-  boundaryReads();
-  for (const m of members) {
-    if (m.left || m.unitId === null) continue;
-    if (endCertain(m.hs)) {
-      stamped.set(m, endReasonAt(m.hs, m.hs.nextSwingAtMs) || 'gold_out');
-    }
-  }
-  /* A member whose OWN end holds at its next boundary (heals_out, ammo_out, outgrown...: not stamped, ended there by the next window)
-     keeps it, as the boundary's `own` keeps it when one window reads both ends there: a stamp never renames it `party_member_left`
-     (settle-properties DB-SPLIT, nightly 2026-11-19). */
-  const ownNext = new Map(stamped);
-  for (const m of members) {
-    if (m.left || ownNext.has(m)) continue;
-    const why = endReasonAt(m.hs, m.hs.nextSwingAtMs);
-    if (why && !CASCADE.includes(why)) ownNext.set(m, why);
-  }
-  for (const [m, why] of stamped) cascadeFrom(m, why, members, ownNext, m.hs.nextSwingAtMs);
-  for (const m of members) {
-    if (m.left || !(stamped.has(m) || m.hs.partyEnd)) continue;
-    const next = m.hs.nextSwingAtMs;
-    endMember(m, stamped.get(m) || endReasonAt(m.hs, next) || 'gold_out', next, world, out.get(m.key));
-  }
+  stampCertain(null);
   const summaries = {};
   for (const m of members) {
     const o = out.get(m.key);

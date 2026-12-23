@@ -69,12 +69,16 @@ export const AWAY_TEXT = Object.freeze({
   lead_bag_full_party: 'Your party returned to town with full bags.',
   lead_outgrown_one: '{name} outgrew the ground.',
   lead_outgrown_party: 'Your party outgrew the ground.',
+  lead_event_over_one: 'The event ended.',
+  lead_event_over_party: 'The event ended.',
+  boss_points: 'Event Points: {n}.',
+  boss_ready: 'Event Points: {n}. Claim rewards in Hunts.',
   lead_ended_one: '{name}\'s hunt ended.',
   lead_ended_party: 'Your party\'s hunts ended.',
   /* THE CARD IN SENTENCES (Tyler 2026-12-20, "this is confusing"; src/shell/away-party.js). now_* what a hero is doing now, beside its name ({job} "Mine
      Copper Ore"); lead_yard_* a training session's end, which is no hunt; next_* what the player can do, over the one press; go_* that press */
-  lead_gold_kept_one: '{name} stopped hunting. You\'re down to the {gold} you wanted to keep.',
-  lead_gold_kept_party: 'Your party stopped hunting. You\'re down to the gold you wanted to keep.',
+  lead_gold_kept_one: '{name} stopped hunting. Gold Reserve of {gold} reached.',
+  lead_gold_kept_party: 'Your party stopped hunting. Gold Reserve reached.',
   lead_yard_hunting_one: '{name} is still training.',
   lead_yard_hunting_party: 'Your heroes are still training.',
   lead_yard_hours_one: '{name} trained the full time.',
@@ -110,8 +114,8 @@ export const AWAY_TEXT = Object.freeze({
   total_gold: 'All heroes together: {gold}',
   next_head: 'Next Step',
   next_ready_one: '{name} has stamina to hunt for {time}.',
-  next_busy: 'Everyone is busy. Nothing needs you right now.',
-  next_tally: 'A task for Tamsin is done. Leave the hunt when you like, and she pays you in town.',
+  next_busy: 'All heroes are busy.',
+  next_tally: 'Tamsin\'s task is complete. The reward is paid in town.',
   next_job: '{name} is free for a new job.',
   next_earn: 'The next hour of training costs {fee} and you have {gold}. A hunt earns the rest.',
   next_sell: 'Sell some loot first, so there\'s gold to spend.',
@@ -121,9 +125,9 @@ export const AWAY_TEXT = Object.freeze({
   next_tower: 'The Burning Tower is open to you. If you lose a fight there, you keep all your XP.',
   tower_next: 'See the Tower',
   cook_why: '{name} has no cooked food, so hunts buy {item}.',
-  needs_change_reserve: 'Change Gold to keep',
+  needs_change_reserve: 'Change Gold Reserve',
   /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */
-  next_hunting: 'Nothing needs you yet. There\'s stamina for another {time} of hunting.',
+  next_hunting: 'Stamina Remaining: {time}',
   /* ...said after the first thing that does need the player (a row of Needs You, in its own words) */
   next_more: 'There\'s stamina for another {time} of hunting.',
   next_rest: 'Out of stamina. Full again in {time}.',
@@ -186,7 +190,7 @@ export const AWAY_TEXT = Object.freeze({
   next_food: 'Pack more food next time.',
   next_ammo: 'Pack more ammo next time.',
   next_runes: 'Pack more runes next time.',
-  next_gold: 'Lower Gold to keep in Hunt prep, or pack your own supplies.',
+  next_gold: 'Lower the Gold Reserve in Hunt Preparation, or pack supplies.',
   next_gold_gone: 'Sell some loot, or pack your own supplies.',
   /* outgrown (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's hunt ends at Level 5): the hunt summary names the ground, Hunts tags it */
   next_outgrown: 'Recruit your party, then take it to the Sewer.',
@@ -211,7 +215,6 @@ export const AWAY_TEXT = Object.freeze({
   train_cost: 'Costs {fee} gp an hour, for up to {hours} hours. If you run out of gold, your hero waits in town.',
   train_cost_open: 'Costs {fee} gp an hour until you stop it. If you run out of gold, your hero waits in town.',
   train_level: 'The yard opens at Level {level}.',
-  train_party: 'Leave the party to train.',
   after_hunting: 'You can change this when the hunt ends.',
   saving: 'Saving…',
   /* The running session's own plan, on the analyzer: a label (Tyler 2026-11-14), the same for a hunt and a training session. */
@@ -219,6 +222,7 @@ export const AWAY_TEXT = Object.freeze({
   then_job: 'After this, your hero goes back to {doing}.',
   then_job_left: 'After this, your hero goes back to {doing} ({n} left).',
   then_work: 'When stamina runs out, your hero repeats the last job: {job}.',
+  then_work_event: 'When the event ends or stamina runs out, your hero goes back to the last job: {job}.',
   then_train: 'After this, your hero trains {skill} at the yard.',
   /* ...and once it happened: the hero is back at that job (src/shell/after-hunt.js), on the summary and the away card */
   went_job: 'Back to {doing}',
@@ -260,7 +264,7 @@ export const AWAY_TEXT = Object.freeze({
   /* ...unless the purse sits at or under the hero's gold to keep, when the store sells nothing (src/shell/carry-on.js reserveOf): {gold} that reserve */
   /* {sold} is the part of {items} the store has */
   carry_short_mixed: 'You\'re {items} short of what the last hunt used. During the hunt the store only sells {sold}.',
-  carry_short_reserve: 'You\'re {items} short of what the last hunt used. Your hero won\'t buy more, because you asked to keep {gold}.',
+  carry_short_reserve: 'You\'re {items} short of what the last hunt used. The Gold Reserve of {gold} stops further purchases.',
   carry_bless: 'Bless again: {gold}',
   carry_bless_line: 'Blesses again for {gold}.',
   carry_loot: 'Applies loot rules first.',
@@ -323,8 +327,8 @@ export const AWAY_TEXT = Object.freeze({
   needs_open_storage: 'Open Storage',
   needs_ran_out: '{name} ran out of {thing}.',
   /* gold_out is the gold to keep reached, not an empty purse (src/shell/needs-you/cannot-start.js): {gold} the hero's reserve, the server's */
-  needs_gold_out: '{name} won\'t spend the {gold} you wanted to keep.',
-  needs_gold_out_plain: '{name} is down to the gold you wanted to keep.',
+  needs_gold_out: '{name} reached the Gold Reserve of {gold}.',
+  needs_gold_out_plain: '{name} reached the Gold Reserve.',
   needs_gold_gone: '{name} ran out of gold.',
   needs_thing_heals_out: 'food',
   needs_thing_runes_out: 'runes',

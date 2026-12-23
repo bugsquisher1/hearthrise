@@ -2276,7 +2276,7 @@ async function rules(M) {
     await PI.startPartyHunt(acc, cs, 'millrace_sewer');
     return calls.slice(1).sort().join() === 'hr_load:0,hr_load:1' || 'a Start answered without envelopes was not read: ' + calls.join();
   });
-  /* START-YARD (job-then-train, town review T66: a party could not hunt while a member trained after its job; "Nobody went in. Bram is
+  /* START-YARD (job-then-train, town review T66: a party could not hunt while a member trained after its job; "Hunt not started. Bram is
      still hunting in Training Yard"): the leader's Start sends the training seat home first (hr_hunt_leave), waits until the server
      says it is home, then starts the party; a hero on a real hunt is not sent home by it. The server is asked first: with another seat that
      cannot go (a full bag, played 2026-12-23) the training, paid by the hour, goes on and that seat alone is named. */

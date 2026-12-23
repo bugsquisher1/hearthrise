@@ -341,3 +341,10 @@
 :root[data-ui="iron"] .is-run-on .hsum-actions > [data-hs-act="tower-climb"] { display: none; }   /* no Descend Again while another hero of the party is still in there */
 :root[data-ui="iron"] .is-told:not(.is-first, .is-full) .hsum-actions > [data-hs-act="bag"] { display: none; }   /* the launchers open the Inventory */
 :root[data-ui="iron"] .is-full .hsum-actions > .rp-spare:not([hidden]) ~ [data-hs-act="expand"] { display: none; }   /* no room for five; Storage has it */
+
+/* A RUNNING HUNT'S SEALS ON ONE LINE (1366x641; report-stage.js stagePick `fold`): the squares beside their heading, and the stage is the heroes' and what
+   each has gained. A square's press opens them as everywhere else, pressed again it folds them */
+:root[data-ui="iron"] .rp-seals.is-folded { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .rp-seals.is-folded > .ik-sec { flex: 1; margin: 0; }
+:root[data-ui="iron"] .rp-seals.is-folded > .rp-shelf { display: flex; justify-content: flex-end; gap: calc(2 * var(--m-ap)); margin: 0; }
+:root[data-ui="iron"] .rp-seals.is-folded :is(.rr-auto, .rp-rows, li:has(> .is-empty)) { display: none; }

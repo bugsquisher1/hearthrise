@@ -1526,7 +1526,7 @@ const MUTANTS = [
     repl: '  if false then' },
   { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'the start never writes the leader\'s ground',
     find: '    update public.hunt_parties set hunt_id = p_hunt where id = v_pid and hunt_id is distinct from p_hunt;', repl: '    perform 1;' },
-  /* QA pass 15 B: "Nobody went in. Corwenna is away." while Carry on had gone without her */
+  /* QA pass 15 B: "Hunt not started. Corwenna is away." while Carry on had gone without her */
   { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'an away seat holds the start back again (QA pass 15 B)',
     find: "      if v_why->>'error' = 'away' then", repl: '      if false then' },
   { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'the seat left in town is not named to the leader',

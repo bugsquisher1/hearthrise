@@ -149,8 +149,6 @@ export function afterHuntOf(st, h, nowMs, spare, leads = true) {
   const idleMs = Math.max(0, nowMs - home);
   if (roomOfHunt(h.huntId)) return { kind: 'waited', idleMs, next: null };
   if (ground && ground.tower === true) return { kind: 'waited', idleMs, next: null };
-  /* the event sends its hunts home as a Leave, which starts no "When the hunt ends" choice: no tip names one */
-  if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };
   /* a death or a full bag brings a party home only because its leader chose Everyone Returns (1823-party-fall-together.sql): no tip undoes a choice just made */
   if (h.endReason === 'party_member_died' || (h.endReason === 'party_member_left' && h.endWhy === 'bag_full')) return { kind: 'waited', idleMs, next: null };
   if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };

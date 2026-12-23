@@ -354,22 +354,64 @@ const cases = {
     /* the client: the server's store rows, bag and skills, as the bar holds them */
     const store = M.SB.BASIC_SUPPLIES.map((b) => ({ id: b.id, kind: b.kind, partner: b.partner, amount: b.heals || b.mana || 0, price: b.price }));
     const ctx = { bag: [], store, skills: { magic: { xp: M.XP.skillXpForLevel('magic', lv), level: lv } }, set: { supplySource: 'mine', onEmpty: 'switch' } };
-    /* THE SPELL RULE, typed: the engine's hit rolls max(ceil(top / 2), base lo)..max(top, base hi) of a blow of 40, at the cast's power; the
-       bar says the share in % of Max Hit at that power, and the floor at that power */
+    /* THE SPELL RULE, typed: off the scale the engine's hit rolls max(ceil(top / 2), base lo)..max(top, base hi) of a blow of 40, at the cast's
+       power; the bar says what that averages against a basic attack (three quarters of the share over half the blow), never a least or a most */
     const top = Math.floor((40 * fb.hitPm) / 1000), lo = Math.floor((Math.max(Math.ceil(top / 2), fb.base[0]) * cast.power) / 1000), hi = Math.floor((Math.max(top, fb.base[1]) * cast.power) / 1000);
-    const hiPct = Math.round((fb.hitPm * cast.power) / 10000), loPct = Math.round(hiPct / 2);
+    const pct = Math.round((fb.hitPm * 1.5 * cast.power) / 10000);
     if (row.n !== 'Scored Fire Rune') return 'the store\'s tier-2 Fire rune is named ' + JSON.stringify(row.n) + ', not by its tier ("Scored Fire Rune")';
-    const want = ['Cost: ' + cast.mana + ' mana, 1 Scored Fire Rune per 2 casts (' + row.price + ' g)', 'Each monster hit: ' + loPct + '% to ' + hiPct + '% of Max Hit as ember',
-      'Never less than ' + Math.floor((fb.base[0] * cast.power) / 1000) + '–' + Math.floor((fb.base[1] * cast.power) / 1000) + ' a hit',
+    const want = ['Cost: ' + cast.mana + ' mana, 1 Scored Fire Rune per 2 casts (' + row.price + ' g)', 'Each monster hit: ' + pct + '% of basic attack damage as Fire',
       (fb.cdMs / 1000) + ' s cooldown', 'When it would hit at least 2 monsters'];
     const said = M.shell.facts.hoverLines(slot, ctx, null, null).map((l) => l.text);
     if (JSON.stringify(said) !== JSON.stringify(want)) return 'the hover reads ' + JSON.stringify(said) + ', the engine cast ' + JSON.stringify(want);
-    if (hits.length !== 2 || hits.some((n) => n < lo || n > hi)) return 'the engine landed ' + JSON.stringify(hits) + ' where the bar says ' + lo + '–' + hi;
+    if (hits.length !== 2 || hits.some((n) => n < lo || n > hi)) return 'the engine landed ' + JSON.stringify(hits) + ' where its share of a blow of 40 is ' + lo + '–' + hi;
     /* Configure action's facts carry the same lines (the hover is their subset), and the cast's mana is what a short hero waits for */
     const f = M.shell.facts.factsOf(slot.action, ctx);
-    if (f.cost !== want[0] || f.effect[0] !== want[1] || f.effect[1] !== want[2] || f.cooldown !== want[3]) return 'Configure action reads other facts: ' + JSON.stringify(f);
+    if (f.cost !== want[0] || f.effect[0] !== want[1] || f.effect.length !== 1 || f.cooldown !== want[2]) return 'Configure action reads other facts: ' + JSON.stringify(f);
     const short = M.shell.facts.reasonOf({ action: slot.action, conditions: cond }, { discipline: 'destruction', store, supplySource: 'mine', onEmpty: 'switch' }, [], { mana: cast.mana - 1 }, null, ctx.skills, null);
     return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (you have ' + (cast.mana - 1) + ')' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
+  },
+  /* THE NUMBER ON THE LINE IS WHAT THE FIGHT LANDS (owner's brief 2026-12-22, section 7). The lines promised "half to all of" a share of Max Hit and
+     "never less than" the beginner's floor; a hunting ground lands neither (amount.js: the average, 20% each way, no floor). 500 real casts over
+     500 real basic attacks of the same hero, on a hunting ground at an even gap and off the scale: the line's percent within 4%. */
+  'a-line-is-what-the-fight-lands': (M) => {
+    if (!M.shell) return null;
+    const G = 'hasks_ford', g = M.DD.DANGER_GROUNDS[G], skills = Object.fromEntries(['magic', 'melee'].map((k) => [k, { level: 30, xp: M.XP.skillXpForLevel(k, 30) }]));
+    const store = M.SB.BASIC_SUPPLIES.map((b) => ({ id: b.id, kind: b.kind, partner: b.partner, amount: 0, price: b.price }));
+    for (const risk of ['steady', null]) for (const [id, role, rune] of [['power_strike', 'tank'], ['fireball', 'mage', 'fire'], ['greater_mend', 'healer', 'water'], ['arcane_barrier', 'mage', 'earth']]) {
+      const action = { type: 'ability', id, ...(rune ? { store: 'plain_' + rune + '_rune' } : {}) };
+      const average = (casting) => {
+        const rng = rngOf(M, 7);
+        let sum = 0, n = 0;
+        for (let i = 0; i < 500; i++) {
+          const x = oneHero(M, { hp: 5e5, maxHp: 1e6, mana: 5000, maxMana: 5000, maxHit: 10000, role, acc: 1000, swingLeftMs: 0, target: 10 },
+            { hs: supplySession(M, { purse: 1000, runes: true }), bar: casting ? [{ action, conditions: [], join: 'and' }] : [], range: 7, skills: Object.fromEntries(Object.entries(skills).map(([k, v]) => [k, v.xp])) },
+            [{ x: 13, y: 3, hp: 1e9, maxHp: 1e9 }]);
+          /* (the ground's reference hero: the settle writes these every boundary. Its blow is large, so no rounding is in the ratio) */
+          Object.assign(x.h, { heroLv: g.refLevel, gearPm: 1000 * g.gearLevel, armorGearPm: 0, wardPm: 0, skillGapPm: 0, blowBp: 740000 });
+          if (risk) { x.inst.world.risk = risk; x.inst.ground = Object.assign({}, x.inst.ground, { id: G }); }
+          x.sc.rng = rng;
+          (casting ? M.abilities.castAbilities : M.damage.resolveAttacks)(x.inst, x.sc);
+          for (const e of x.sc.events) if (e.u === 1 && ['dmg', 'heal', 'shield'].includes(e.type)) { sum += e.amount; n++; }
+        }
+        return n === 500 ? sum / n : NaN;
+      };
+      const line = M.shell.facts.factsOf(action, { bag: [], store, skills, set: { supplySource: 'mine', onEmpty: 'switch' } }).numbers.join(' | ');
+      const said = Number((line.match(/(\d+)% of basic attack damage/) || [])[1]), played = (100 * average(true)) / average(false);
+      if (!(Math.abs(said / played - 1) < 0.04)) return id + (risk ? ' on ' + G : ' off the scale') + ' reads "' + line + '", the fight lands ' + played.toFixed(1) + '% of a basic attack';
+      if (/at least|never less|Max Hit/i.test(line)) return id + ' promises a bound: ' + line;
+    }
+    return null;
+  },
+  /* A RUNE'S CARD NAMES EVERY SPELL THAT SPENDS IT: by name, as "Your <family> spells", or the shields as "your shield spells" (the Water rune left
+     out Spring Tide, the Rupture rune Gash, the Earth rune Stagger). */
+  'a-rune-names-its-spells': (M) => {
+    if (!M.shell) return null;
+    const words = readFileSync(join(M.root, 'src/data/item-descriptions.js'), 'utf8');
+    for (const a of Object.values(M.AD.ABILITIES).filter((x) => x.active && x.rune)) {
+      const said = (words.match(new RegExp("^  '" + a.rune + "': '((?:[^'\\\\]|\\\\.)*)'", 'm')) || [])[1] || '', label = M.runes.RUNE_FAMILIES[M.ITEMS[a.rune].family].label;
+      if (!said.includes(a.n) && !said.includes('Your ' + label + ' spells') && !(M.AD.shells(a) && /your shield spells/i.test(said))) return 'the ' + a.rune + '\'s card leaves out ' + a.n + ': ' + JSON.stringify(said);
+    }
+    return null;
   },
   /* NEVER AUTO-PICKED: a freshly picked rune spell starts on Plain, the choices run cheapest tier first, and a default bar names Plain or nothing. */
   'a-deeper-rune-is-opt-in': (M) => {
@@ -1028,8 +1070,8 @@ const cases = {
     const slam = factsOf({ type: 'ability', id: 'frost_slam' }), shell = factsOf({ type: 'ability', id: 'shelter' });
     const say = (f) => [f.type, f.alone, ...f.effect, f.unlock].join(' | ');
     if (say(slam) !== 'Chills monsters next to you | Party only | Causes chill for 4 s: enemy deals 7% less damage | Unlocks at Melee 8') return 'Frost Slam reads ' + say(slam);
-    /* (THE SPELL RULE: its shell is a share of the tank's blow, version I with no rune read, never under its beginner's floor) */
-    if (say(shell) !== 'Shields every hero near you | Party only | Blocks damage up to 289% of Max Hit | Never less than 30 | Unlocks at Melee 20') return 'Shelter reads ' + say(shell);
+    /* (THE SPELL RULE: its shell is a share of the tank's blow, version I with no rune read) */
+    if (say(shell) !== 'Shields every hero near you | Party only | Shield: 578% of basic attack damage | Unlocks at Melee 20') return 'Shelter reads ' + say(shell);
     const deep = factsOf({ type: 'ability', id: 'frost_slam', store: 'plain_graven_ice_rune' }, { bag: [], skills: { melee: { level: M.runes.versionLevel(5, 'melee') } }, store: M.SB.BASIC_SUPPLIES.filter((b) => b.id === 'plain_graven_ice_rune') });
     if (!deep.effect.includes('Causes chill for 4 s: enemy deals 7% less damage')) return 'a Graven slam reads ' + JSON.stringify(deep.effect);
     const sl = { action: { type: 'ability', id: 'frost_slam' }, conditions: [], join: 'and' };
@@ -1092,11 +1134,11 @@ const cases = {
     const has = (x, type, effect, unlock) => x.type === type && effect.every((e) => x.effect.includes(e)) && x.unlock === unlock;
     /* (the words are the text home's, src/data/text/bar.js: the shipped target lines, a line's and a ring's own beside them) */
     const rows = [
-      ['raking_shot', 'Hits every monster on a 4-tile line', ['On the line: 40% to 80% of Max Hit'], 'Unlocks at Ranged 5'],
-      ['turning_cut', 'Hits up to 8 adjacent monsters', ['Each monster reached: 30% to 60% of Max Hit'], 'Unlocks at Melee 5'],
-      /* THE SPELL RULE: a share of the hero's blow, in % of Max Hit, and the row's beginner's floor (abilities.js base) */
-      ['hoarfrost', 'Hits monsters around the target', ['Each monster hit: 27% to 53% of Max Hit as frost', 'Never less than 5–9 a hit', 'Causes chill for 4 s: enemy deals 7% less damage'], 'Unlocks at Magic 8'],
-      ['spring_tide', 'Hero and nearby allies', ['Heals 951% of Max Hit', 'Never less than 150'], 'Unlocks at Magic 20'],
+      ['raking_shot', 'Hits every monster on a 4-tile line', ['Each monster in the line: 120% of basic attack damage'], 'Unlocks at Ranged 5'],
+      ['turning_cut', 'Hits up to 8 adjacent monsters', ['Each monster in range: 90% of basic attack damage'], 'Unlocks at Melee 5'],
+      /* THE SPELL RULE: a share of the hero's blow, said against its basic attack; the element by its own word, never its id */
+      ['hoarfrost', 'Hits monsters around the target', ['Each monster hit: 80% of basic attack damage as Ice', 'Causes chill for 4 s: enemy deals 7% less damage'], 'Unlocks at Magic 8'],
+      ['spring_tide', 'Hero and nearby allies', ['Heals for 1902% of basic attack damage'], 'Unlocks at Magic 20'],
     ];
     for (const [id, type, effect, unlock] of rows) if (!has(f(id), type, effect, unlock)) return id + ' reads ' + JSON.stringify(f(id));
     if (f('power_strike').unlock !== null) return 'a row with no unlock reads one: ' + f('power_strike').unlock;
@@ -1479,8 +1521,14 @@ const mutants = [
     edits: [['src/shell/action-facts.js', "(r.maxHits ? '_max' : '')", "''"]] },
   { name: '[area-client] a hitPm row says nothing of its damage', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', '    if (landsBlow(r)) numbers.push(blowShareLine(r, k.pm));\n', '']] },
-  { name: '[area-client] the share reads its top only', case: 'configure-words', also: ['src'],
-    edits: [['src/shell/action-facts.js', 'const hi = sharePct(r.hitPm, pm), lo = Math.round((hi * ABILITY_RULES.hitLowPm) / 1000);', 'const hi = sharePct(r.hitPm, pm), lo = hi;']] },
+  { name: '[words] a hit reads its share of the largest blow, not its average', case: 'a-line-is-what-the-fight-lands', also: ['src'],
+    edits: [['src/shell/cast-facts.js', '(share * (1000 + ABILITY_RULES.hitLowPm)) / 2000', 'share']] },
+  { name: '[words] a heal reads its share of the largest blow, not of a basic attack', case: 'a-line-is-what-the-fight-lands', also: ['src'],
+    edits: [['src/shell/cast-facts.js', 'const BASIC_AVG_PM = 500;', 'const BASIC_AVG_PM = 1000;']] },
+  { name: '[words] an element reads its id (as ember)', case: 'configure-words', also: ['src'],
+    edits: [['src/shell/action-facts.js', '{ element: elementName(r.element) }', '{ element: r.element }']] },
+  { name: '[words] the Water rune leaves out Spring Tide', case: 'a-rune-names-its-spells', also: ['src'],
+    edits: [['src/data/item-descriptions.js', 'Greater Mend, Circle of Renewal and Spring Tide use', 'Greater Mend and Circle of Renewal use']] },
   { name: '[area-client] no unlock wording', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', 'effect, unlock: unlockLine(r),', 'effect, unlock: null,']] },
   { name: '[area-client] a slot under its unlock reads ready', case: 'configure-words', also: ['src'],

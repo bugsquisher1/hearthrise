@@ -19,7 +19,7 @@
 // Display only: every number is a catalogue row or the server's projection.
 // ════════════════════════════════════════════════════════════════════════
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
-import { ABILITIES, ABILITY_RULES, DISCIPLINE_IDS, DISCIPLINE_SKILL, abilitySkill, areaSpec, landsBlow, shells, partyOnly, alonePmOf } from '../data/abilities.js';
+import { ABILITIES, DISCIPLINE_IDS, DISCIPLINE_SKILL, abilitySkill, areaSpec, landsBlow, shells, partyOnly, alonePmOf } from '../data/abilities.js';
 import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
@@ -29,11 +29,11 @@ import { ITEMS } from '../data/items.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
 import { isRune } from '../data/supplies.js';
 import { WEAPON_WORDS } from '../data/hunt-hud.js';
-import { itemName, itemNameFor, abilityName, runeWords, skillName } from './widgets/bits.js';
+import { itemName, itemNameFor, abilityName, elementName, runeWords, skillName } from './widgets/bits.js';
 import { ownCount } from './rune-supply.js';
 import { shortOf } from './item-lore.js';
 import { storeOf, storeChoices, conditionWords } from './bar-draft.js';
-import { castOf, costLine, sharePct, floorWords } from './cast-facts.js';
+import { castOf, costLine, sharePct, hitPct, basicPct } from './cast-facts.js';
 import { listWords, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { dec, joinWords } from '../data/lang.js';
@@ -209,13 +209,11 @@ function targetLine(r) {
    (bar.effect_blow_<target>, a one-target row that hits more than once its _hits one); any other reads the plain one (bar.effect_blow). */
 const BLOW_TARGETS = Object.freeze(['line', 'ring', 'enemy']);
 
-/** A cast's damage in words (THE SPELL RULE: every hit is a share of the hero's biggest normal hit, src/data/abilities.js blowShare,
-    the rule a monster's spell hits by): each hit rolls from half its share to its share, at the cast's `pm` (its rune version's step
-    and the store's share, cast-facts.js castOf), so it grows with the weapon, the skill and the rune. */
+/** A cast's damage in words: what each hit averages against the hero's basic attack (cast-facts.js hitPct), at the cast's `pm` (its rune
+    version's step and the store's share, castOf), its element by the monster page's own word (Fire, never the id "ember"). */
 function blowShareLine(r, pm) {
-  const hi = sharePct(r.hitPm, pm), lo = Math.round((hi * ABILITY_RULES.hitLowPm) / 1000);
   const shape = BLOW_TARGETS.includes(r.target) ? '_' + r.target + (r.target === 'enemy' && r.hits > 1 ? '_hits' : '') : '';
-  return t('bar.effect_blow' + shape + (r.element ? '_el' : ''), Object.assign({ lo, hi }, r.hits > 1 ? { hits: r.hits } : null, r.element ? { element: r.element } : null));
+  return t('bar.effect_blow' + shape + (r.element ? '_el' : ''), Object.assign({ pct: hitPct(r.hitPm, pm) }, r.hits > 1 ? { hits: r.hits } : null, r.element ? { element: elementName(r.element) } : null));
 }
 
 /** What a status does to the monster it lands on, from its row, at the rune `tier` the cast spends (a slow grows with it: statuses.js
@@ -250,10 +248,9 @@ export function factsOf(a, ctx) {
     const numbers = [];
     if (r.target === 'mark') numbers.push(t('bar.effect_mark', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) }));
     if (landsBlow(r)) numbers.push(blowShareLine(r, k.pm));
-    if (Number.isInteger(r.healPm)) numbers.push(t('bar.effect_heal_blow', { pct: sharePct(r.healPm, k.pm) }));
+    if (Number.isInteger(r.healPm)) numbers.push(t('bar.effect_heal_blow', { pct: basicPct(r.healPm, k.pm) }));
     if (Number.isInteger(r.healHpPm)) numbers.push(t('bar.effect_heal_hp', { pct: sharePct(r.healHpPm, k.pm) }));
-    if (shells(r)) numbers.push(t('bar.effect_shield_blow', { pct: sharePct(r.shieldPm, k.pm) }));
-    if (r.base !== undefined) numbers.push(floorWords(r, k.pm, 'effect'));
+    if (shells(r)) numbers.push(t('bar.effect_shield_blow', { pct: basicPct(r.shieldPm, k.pm) }));
     /* the answers to a wind-up (Stagger): it ends one, and the monster's next attack waits */
     if (r.interrupts === true) numbers.push(t('bar.effect_interrupt'));
     if (r.pushMs > 0) numbers.push(t('bar.effect_push', { secs: secs(r.pushMs) }));

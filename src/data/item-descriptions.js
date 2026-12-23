@@ -107,12 +107,12 @@ export const ITEM_DESC = {
   ...TOWER_WEAPON_DESC,  // lane/d-tower-weapons: who left each tower weapon on the Hearth's ledge
   ...CALL_ITEM_DESC,  // lane/d-boss-call-drops: the call-only pieces
   /* THE RUNES, family x tier (lane b-spell-content, 2026-10-23): what the rune casts, then one line of the mark. */
-  'chalked_earth_rune': 'Your Earth spells, the stone shields, use one of these each cast. It feels heavy for something with just a chalk mark',
+  'chalked_earth_rune': 'Your shield spells and Stagger use one of these each cast. Just one chalk mark, yet heavier than it looks',
   'scored_earth_rune': 'A better Earth rune that needs a bit more skill to use. Grit collects in the scratched-in lines',
   'etched_earth_rune': 'An Earth rune that needs a fair amount of skill. The etched mark feels as cold as a cellar wall',
   'carved_earth_rune': 'An Earth rune for someone with a lot of skill. It\'s heavy enough that it won\'t slide off a tilted table',
   'graven_earth_rune': 'The strongest Earth rune, and it takes the most skill to use. The mark is cut so deep it rings when you tap it',
-  'chalked_water_rune': 'Greater Mend and Circle of Renewal use one of these each cast. The chalk mark always feels a little damp',
+  'chalked_water_rune': 'Greater Mend, Circle of Renewal and Spring Tide use one of these each cast. The chalk mark always feels a little damp',
   'scored_water_rune': 'A better Water rune that needs a bit more skill to use. Water collects in the scratched-in lines',
   'etched_water_rune': 'A Water rune that needs a fair amount of skill. The etching smells like a spring after the rain',
   'carved_water_rune': 'A Water rune for someone with a lot of skill. The carved groove never quite dries out',
@@ -132,7 +132,7 @@ export const ITEM_DESC = {
   'etched_poison_rune': 'A Poison rune that needs a fair amount of skill. Wear gloves, because the etching stains your hands',
   'carved_poison_rune': 'A Poison rune for someone with a lot of skill. Moss won\'t grow anywhere near it',
   'graven_poison_rune': 'The strongest Poison rune, and it takes the most skill to use. The deep cut smells like a swamp',
-  'chalked_rupture_rune': 'Rend uses one of these each time. The red chalk mark looks like a fresh scratch',
+  'chalked_rupture_rune': 'Rend and Gash use one of these each time. The red chalk mark looks like a fresh scratch',
   'scored_rupture_rune': 'A better Rupture rune that needs a bit more skill to use. The mark looks like a torn hide',
   'etched_rupture_rune': 'A Rupture rune that needs a fair amount of skill. The etched lines always look wet',
   'carved_rupture_rune': 'A Rupture rune for someone with a lot of skill. The carved tear snags on your clothes',

@@ -76,24 +76,22 @@ export const BAR_TEXT = Object.freeze({
 
   /* A spell's effect lines. */
   effect_mark: 'Target takes {pct}% more damage for {secs} s',
-  /* a spell hits for a share of your own blow (THE SPELL RULE, abilities.js hitPm, blowShare): half the share to the share, at its rune */
-  effect_blow: 'Each monster hit: {lo}% to {hi}% of Max Hit',
-  effect_blow_el: 'Each monster hit: {lo}% to {hi}% of Max Hit as {element}',
-  effect_blow_line: 'On the line: {lo}% to {hi}% of Max Hit',
-  effect_blow_line_el: 'On the line: {lo}% to {hi}% of Max Hit as {element}',
-  effect_blow_ring: 'Each monster reached: {lo}% to {hi}% of Max Hit',
-  effect_blow_ring_el: 'Each monster reached: {lo}% to {hi}% of Max Hit as {element}',
-  effect_blow_enemy: 'Target: {lo}% to {hi}% of Max Hit',
-  effect_blow_enemy_el: 'Target: {lo}% to {hi}% of Max Hit as {element}',
-  effect_blow_enemy_hits: 'Target, {hits} times: {lo}% to {hi}% of Max Hit',
-  effect_blow_enemy_hits_el: 'Target, {hits} times: {lo}% to {hi}% of Max Hit as {element}',
-  /* a heal or a shell is a share of your own blow too; Mend heals a share of your max HP (abilities.js healPm, shieldPm, healHpPm) */
-  effect_heal_blow: 'Heals {pct}% of Max Hit',
+  /* what a cast lands against a basic attack of the same hero, on average, at its rune (cast-facts.js basicPct). Never a least or a most: Level, gear,
+     resistances and supplies move a hit past any number written here, and a basic attack with it. {element} is the monster page's word. */
+  effect_blow: 'Each monster hit: {pct}% of basic attack damage',
+  effect_blow_el: 'Each monster hit: {pct}% of basic attack damage as {element}',
+  effect_blow_line: 'Each monster in the line: {pct}% of basic attack damage',
+  effect_blow_line_el: 'Each monster in the line: {pct}% of basic attack damage as {element}',
+  effect_blow_ring: 'Each monster in range: {pct}% of basic attack damage',
+  effect_blow_ring_el: 'Each monster in range: {pct}% of basic attack damage as {element}',
+  effect_blow_enemy: 'Target: {pct}% of basic attack damage',
+  effect_blow_enemy_el: 'Target: {pct}% of basic attack damage as {element}',
+  effect_blow_enemy_hits: 'Target: {hits} × {pct}% of basic attack damage',
+  effect_blow_enemy_hits_el: 'Target: {hits} × {pct}% of basic attack damage as {element}',
+  /* a heal or a shell reads the same; Mend heals a share of your max HP (abilities.js healPm, shieldPm, healHpPm) */
+  effect_heal_blow: 'Heals for {pct}% of basic attack damage',
   effect_heal_hp: 'Heals {pct}% of your max HP',
-  effect_shield_blow: 'Blocks damage up to {pct}% of Max Hit',
-  /* the beginner's floor (abilities.js base): what a cast lands while that share of your blow is smaller */
-  effect_floor_hit: 'Never less than {lo}–{hi} a hit',
-  effect_floor: 'Never less than {points}',
+  effect_shield_blow: 'Shield: {pct}% of basic attack damage',
   /* what a status does to the monster it lands on, from its row (statuses.js durationMs, slowPm, takenPm) */
   effect_status: 'Causes {status}',
   effect_status_for: 'Causes {status} for {secs} s',
@@ -160,12 +158,10 @@ export const BAR_TEXT = Object.freeze({
   shop_rune_plain: '{name}, {price} g per {n} casts',
   shop_rune_short: '{name}, {price} g per {n} casts, needs {needs}',
   /* What one cast lands for this hero (cast-facts.js outputWords). */
-  out_blow: '{lo}–{hi}% of Max Hit',
-  out_heal_blow: 'heals {pct}% of Max Hit',
+  out_blow: '{pct}% of basic attack damage',
+  out_heal_blow: 'heals for {pct}% of basic attack damage',
   out_heal_hp: 'heals {pct}% of max HP',
-  out_shield_blow: 'shields {pct}% of Max Hit',
-  out_floor_hit: 'at least {lo}–{hi}',
-  out_floor: 'at least {points}',
+  out_shield_blow: 'shields for {pct}% of basic attack damage',
 
   /* A slot's setup, and what another slot does to it. */
   setup_any: 'Any of: {conditions}',

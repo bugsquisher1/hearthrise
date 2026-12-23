@@ -76,31 +76,29 @@ export function castOf(a, ctx) {
 }
 
 /** A cast's numbers for THIS hero in a few words (Tyler 2026-11-08, "75% what?": Configure action's rune choices show what each
-    lands, against a number the hero can read, its Max Hit or its max HP, never a bare share): "77–154% of Max Hit", "heals 349% of
-    Max Hit", "shields 252% of Max Hit", or '' for a spell with none (a taunt, a mark). `k` is castOf's. */
+    lands, against something the hero can see, its basic attack or its max HP, never a bare share): "110% of basic attack damage",
+    "heals 634% of basic attack damage", or '' for a spell with none (a taunt, a mark). `k` is castOf's. */
 export function outputWords(k) {
   const r = k && k.row;
   if (!r) return '';
-  const words = (share) => (share ? [share, floorWords(r, k.pm, 'out')].filter(Boolean).join(', ') : '');
-  if (landsBlow(r)) { const hi = sharePct(r.hitPm, k.pm); return words(t('bar.out_blow', { lo: Math.round((hi * ABILITY_RULES.hitLowPm) / 1000), hi })); }
-  if (Number.isInteger(r.healPm)) return words(t('bar.out_heal_blow', { pct: sharePct(r.healPm, k.pm) }));
+  if (landsBlow(r)) return t('bar.out_blow', { pct: hitPct(r.hitPm, k.pm) });
+  if (Number.isInteger(r.healPm)) return t('bar.out_heal_blow', { pct: basicPct(r.healPm, k.pm) });
   if (Number.isInteger(r.healHpPm)) return t('bar.out_heal_hp', { pct: sharePct(r.healHpPm, k.pm) });
-  return shells(r) ? words(t('bar.out_shield_blow', { pct: sharePct(r.shieldPm, k.pm) })) : '';
+  return shells(r) ? t('bar.out_shield_blow', { pct: basicPct(r.shieldPm, k.pm) }) : '';
 }
 
-/* The floor's two lines by where they are read: Configure action's, and the rune choice's few words. */
-const FLOOR_WORDS = Object.freeze({ effect: Object.freeze(['bar.effect_floor_hit', 'bar.effect_floor']), out: Object.freeze(['bar.out_floor_hit', 'bar.out_floor']) });
-/** THE BEGINNER'S FLOOR in words (src/data/abilities.js `base`: a cast never lands under it), at the cast's `pm` as the engine lands it
-    (castAmount, hitRange), or '' for a row with none. `kind` 'effect' is Configure action's line, 'out' the rune choice's few words. */
-export function floorWords(r, pm, kind) {
-  const at = (n) => (pm === 1000 || !Number.isInteger(pm) ? n : Math.floor((n * pm) / 1000));
-  const [hit, whole] = FLOOR_WORDS[kind] || FLOOR_WORDS.effect;
-  if (Array.isArray(r.base)) return t(hit, { lo: at(r.base[0]), hi: at(r.base[1]) });
-  return Number.isInteger(r.base) ? t(whole, { points: at(r.base) }) : '';
-}
+/* A BASIC ATTACK AVERAGES HALF THE HERO'S LARGEST BLOW, on a hunting ground and off one (damage.js roll: 1 to the blow; amount.js lands that mean). */
+const BASIC_AVG_PM = 500;
+/** What `share` (permille of the hero's largest blow: a row's healPm, shieldPm) comes to against its basic attack's average, at the cast's
+    `pm` permille, as a whole percent. */
+export const basicPct = (share, pm) => Math.round((share * (Number.isInteger(pm) ? pm : 1000)) / (BASIC_AVG_PM * 10));
+/** The same for a hit: its AVERAGE, the middle of the roll its share is handed over as (abilities.js blowShare: from hitLowPm of it to all of it).
+    An average, because no least or most holds: a hunting ground rolls every amount 20% each way and then moves it by Level, gear, resistances
+    and supplies, a basic attack's as much as a cast's (src/core/hunt/amount.js). */
+export const hitPct = (share, pm) => basicPct((share * (1000 + ABILITY_RULES.hitLowPm)) / 2000, pm);
 
-/** A row's share `share` (permille of the hero's Max Hit or max HP) at the cast's `pm` permille, as a whole percent (THE SPELL
-    RULE, src/data/abilities.js castAmount: what the engine lands is that share of the hero's own number). */
+/** A row's share `share` (permille of the hero's max HP) at the cast's `pm` permille, as a whole percent
+    (src/data/abilities.js castAmount: what the engine lands is that share of the hero's own number). */
 export function sharePct(share, pm) {
   return Math.round((share * (Number.isInteger(pm) ? pm : 1000)) / 10000);
 }

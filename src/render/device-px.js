@@ -11,6 +11,21 @@
 // device: nothing gates or spends on it.
 // ════════════════════════════════════════════════════════════════════════
 
+/** Where this device keeps its Interface Size (./device-prefs.js). */
+export const SIZE_KEY = 'hr-interface-size';
+/** Does the browser's own page hold the game in a frame, for a size other than 100 %? */
+export function sizePicked(win) {
+  try { const v = win.parent === win && win.HearthriseStorage.get(SIZE_KEY); return !!v && v !== '100'; } catch (e) { return false; }
+}
+/** The mark of the frame the game runs in at another Interface Size (./interface-size.js). */
+export const SIZE_FRAME = 'data-hr-size';
+/** That frame, or null where this page is the browser's own (another site's frame cannot be read, and is none of ours). */
+export function frameOf(win) {
+  try { return win.frameElement && win.frameElement.hasAttribute(SIZE_FRAME) ? win.frameElement : null; } catch (e) { return null; }
+}
+/** The Interface Size drawn now, 1 for 100 %: what stays the size it was (the World) divides the page's devicePixelRatio by it. */
+export function sizeNow(win) { const f = frameOf(win); return (f && Number(f.style.zoom)) || 1; }
+
 /* The query that hears the next change, held here: a MediaQueryList only its own listener holds is collected, and its
    change never comes. */
 let watching = null;

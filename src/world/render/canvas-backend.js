@@ -18,6 +18,7 @@ import { motionReduced } from '../../render/motion.js';
 import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
+import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates, stackFloats, budgetFloats } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
@@ -99,7 +100,7 @@ export function createCanvasBackend(o) {
   const rocks = new WeakMap();   // rockRuns per map (the light's pools stop there)
   const ground = createGroundChunks({ doc, tone, now: () => win.performance.now() });
   let hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
-  let z = 2, dpr = 1, W = 1, H = 1, dirty = true, inset = cleanInset(null);
+  let z = 2, dpr = 1, size = 1, W = 1, H = 1, dirty = true, inset = cleanInset(null);
   /* the viewer's zoom (camera.js zoomFor pick; null: the screen class's) */
   let zoomPick = null;
   /* the hunt's auto zoom (autoZoom): the step taken, the step wanted and since when, a fade under way; the eased follow's last frame */
@@ -116,8 +117,8 @@ export function createCanvasBackend(o) {
   const sizeTo = (c, w, h) => { if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; };
 
   function measure() {
-    dpr = win.devicePixelRatio || 1;
-    z = zoomFor(win.innerWidth, dpr, map && map.grid, (map && map.kind === 'hunt' && autoPick) || zoomPick);
+    dpr = win.devicePixelRatio || 1; size = sizeNow(win);
+    z = zoomFor(win.innerWidth * size, dpr / size, map && map.grid, (map && map.kind === 'hunt' && autoPick) || zoomPick);
     zs = (z * T) / 32;
     /* THE BITMAP IS THE BOX IT IS SHOWN IN, device px for device px, so no browser resample ever touches the art: the canvas's
        own box (the stage's border is outside it: a bitmap 2 px over is squeezed back, dropping whole columns and rows), from its
@@ -611,10 +612,10 @@ export function createCanvasBackend(o) {
   /* THE HUNT'S AUTO ZOOM (camera.js autoHuntZoom) when the viewer has no pick and is not on a phone: a new step is taken
      only after it has been wanted for ZOOM_HOLD_MS, under a short fade of the World (a cut, never a scale between steps) */
   function autoZoom(state, t0, settle) {
-    const base = zoomFor(win.innerWidth, 1, GRIDS.base);   // the screen class's CSS px per art px
+    const base = zoomFor(win.innerWidth * size, 1, GRIDS.base);   // the screen class's CSS px per art px
     /* a pick of anything but the screen class's step is the viewer's own (x1: the wide view): the auto zoom stands aside */
     if ((zoomPick !== null && zoomPick !== base) || phoneMq() || (map.grid && map.grid !== GRIDS.base)) { if (autoPick !== null) { autoPick = null; dirty = true; } zoomWant = null; return; }
-    const ow = W / dpr - inset.left - inset.right, oh = H / dpr - inset.top - inset.bottom;
+    const ow = (W / dpr - inset.left - inset.right) * size, oh = (H / dpr - inset.top - inset.bottom) * size;
     const want = autoHuntZoom(ow, oh, state.hero, state.fight, base);
     if (want === (autoPick ?? base)) { zoomWant = null; return; }
     /* ENTERING A GROUND (Tyler 2026-12-07, "jumping into the tower ... jumpy"): its first step is taken before its first frame,

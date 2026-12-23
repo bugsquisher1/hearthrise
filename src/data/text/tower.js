@@ -87,6 +87,7 @@ export const TOWER_TEXT = Object.freeze({
   /* a stoke's price on its button, with its unit (audit 2026-11-18 A5: "150 / 350 / 600" named nothing) */
   stoke_cost: '{cost} Cinders',
   stoke_option: '{label}: {cost} Cinders',
+  stoke_short: 'Not enough Cinders',
   chance_head: 'Chance',
   /* a key slot's base weapon chance (QA gate 2026-11-17: a bare "16%" said nothing) */
   weapon_chance: 'Weapon chance: {pct}',

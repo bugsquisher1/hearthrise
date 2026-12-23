@@ -125,7 +125,6 @@ export const TOWN_TEXT = Object.freeze({
     key_family: '{name} Keys',
     /* Why Use is off (the screen's own knowledge of the server's numbers; the server still judges). */
     off_no_key: 'Key not owned',
-    stoke_short: 'Not enough Cinders',
     /* ...and right after the press that used it, under its loot */
     off_last_key: 'Last key used',
     off_week: 'Weekly limit reached ({max})',

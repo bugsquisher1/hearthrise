@@ -105,7 +105,7 @@ function open(ctx, sc, n, repaint) {
     const r = await openChest(ctx.account, cs, CHEST_ID, m.k.key, n, m.boost.n);
     if (r.ok && r.opens.length) { sc.result = Object.assign({}, r, { key: m.k.key, metal: m.metal, icDry: m.dry, icAt: Date.now() }); sc.icN = 1; sc.icPlay = still(ctx) ? null : { i: 0, ready: false }; }
     return r;
-  }, t('hearthchest.opening'), () => '', cs);
+  }, t('hearthchest.opening'), () => '', cs).then((r) => { if (r.error === 'short_cinders') { sc.msg = t('tower.stoke_short'); repaint(); } });
 }
 
 /** A press in the tab: true when it was this tab's. */

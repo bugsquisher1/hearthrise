@@ -156,7 +156,9 @@
 :root[data-ui="iron"] .ic-after { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 calc(13 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
 
 /* ── A SHORT SCREEN (1366 x 768, the window over the bar): the scene and the standing words step back so the choices, the cost and the press all stand in view ── */
-@media (max-height: 820px) {
+:root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: none; }
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: inline-flex; }
 :root[data-ui="iron"] .ic-left > .ic-scene, :root[data-ui="iron"] .ic-loot > .ic-scene { display: none; }
 :root[data-ui="iron"] .ic-chest .ic-note.is-offer, :root[data-ui="iron"] .ic-chest .ic-holds > .ic-note { display: none; }
 :root[data-ui="iron"] .ic-chest .ik-sec, :root[data-ui="iron"] .ic-chest .ic-head { margin: calc(1.5 * var(--m-ap)) 0 calc(.5 * var(--m-ap)); }
@@ -180,5 +182,4 @@
 :root[data-ui="iron"] .ic-stage > .ic-say { left: 64%; right: calc(4 * var(--m-ap)); top: calc(16 * var(--m-ap)); text-align: left; }
 :root[data-ui="iron"] .ic-stage > .ic-say > b { font-size: var(--t-h2); }
 }
-@media (min-height: 821px) { :root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: none; } }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .ic-scene > i { animation: none; } }

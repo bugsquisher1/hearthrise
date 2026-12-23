@@ -8,10 +8,10 @@
 //
 //   IL-1  a small window's title stands whole on its plate, clear of the rail's cells
 //   IL-2  the dock's three words (Town, Social, Menu) each keep to their own press
-//   IL-3  the Market: the heads of each ledger's columns keep apart, and the four lists of the Rares (a Trait and its rank picked) stand whole
+//   IL-3  the Market: the heads of each ledger's columns keep apart, and the four lists of the Rares (a Trait and its rank picked) and the index's words stand whole
 //   IL-4  the Character: each row's label and each combat skill's name stand whole, and in the short form (1366) each fact's label and each
 //         section's head keep to one line (play-through fin2 3: Polish "Szansa na trafienie krytyczne" ran onto a second line the pane cut)
-//   IL-5  the Heroes: each row's presses hold their words
+//   IL-5  the Heroes: each row's presses hold their words, and no fact on its line is shown in part ("Bez druży…")
 //   IL-6  the Shop (play-through fin2 3): every ware's name stands whole on its board, the longest Portuguese and Polish ones too
 //   IL-7  the Hunt Report (fin2 1, 2): the foot's presses keep apart, and a hero's number keeps apart from
 //         its share of the party's, measured as a player sees the report with both drawn
@@ -20,6 +20,7 @@
 //         left column ends on a whole task
 //   IL-9  Supplies and its Add Supply page: what a food or drink restores, its rule and its price each keep to their own column
 //         (2026-12-23: in Portuguese the price stood under the switch)
+//   IL-10 Hunts in a hunt at 1366: each ground's name in the list stands whole ("Matagal de Meadowbro…")
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface in Portuguese and Polish - no word cut off, none over its neighbor
 // ci-run: node tests/iron-languages.mjs
@@ -98,6 +99,9 @@ const FIT = ({ sel, apart }) => {
     if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) out.push('over each other: ' + name(near[i]) + ' / ' + name(near[j])); }
   return out;
 };
+/* In the page: under each `sel`, the words shown in part: a word either stands in its line whole or is folded under it whole */
+const HALF = (sel) => [...document.querySelectorAll(sel)].flatMap((e) => { const b = e.getBoundingClientRect();
+  return [...e.children].filter((c) => c.textContent && c.getClientRects().length).map((c) => [c, c.getBoundingClientRect()]).filter(([, r]) => r.top < b.bottom - 2 && (r.right > b.right + 1 || r.bottom > b.bottom + 2)).map(([c]) => 'cut: ' + c.textContent); });
 /* In the page: the words under `sel` that run onto a second line */
 const ONE_LINE = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length && e.textContent.trim()).filter((e) => {
   const r = document.createRange(); r.selectNodeContents(e); const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.2;
@@ -150,7 +154,7 @@ async function checks(overrides, shots, opts) {
       }
       if (runs('IL-5')) {
         if (!(await openWin(page, 'o', 'characters')) || !(await wait(page, () => !!document.querySelector('.hz-acts > button'), null, 6000))) fails.push('IL-5 the Heroes did not open' + at);
-        else { await page.waitForTimeout(400); say('IL-5', await page.evaluate(FIT, { sel: '.hz-acts > button' })); await shot(page, 'heroes-' + lang + '-' + viewport.width); }
+        else { await page.waitForTimeout(400); say('IL-5', await page.evaluate(FIT, { sel: '.hz-acts > button' })); say('IL-5', await page.evaluate(HALF, '.hz-row .hz-facts')); await page.evaluate(() => { document.querySelector('.hz-row .hz-party').textContent = 'Wilhelminawendmarrow, 4/4'; }); say('IL-5', await page.evaluate(HALF, '.hz-row .hz-facts')); await shot(page, 'heroes-' + lang + '-' + viewport.width); }
       }
       if (runs('IL-6')) {
         if (!(await openWin(page, 'v', 'shop')) || !(await wait(page, () => document.querySelectorAll('.sp-ware .sp-bd').length > 3, null, 8000))) fails.push('IL-6 the Shop did not open' + at);
@@ -167,7 +171,7 @@ async function checks(overrides, shots, opts) {
             await page.click(MARKET + '.ik-tab[data-tab="' + t + '"]'); await page.waitForTimeout(350);
             say('IL-3 ' + t, await page.evaluate(FIT, { apart: MARKET + '.mk-lh > span' })); await shot(page, 'market-' + t + '-' + lang + '-' + viewport.width);
           }
-          await page.click(MARKET + '.ik-tab[data-tab="browse"]'); await page.click(MARKET + '.mk-tabx:last-child');
+          await page.click(MARKET + '.ik-tab[data-tab="browse"]'); say('IL-3 index', await page.evaluate(FIT, { sel: MARKET + '.mk-tabx' })); await page.click(MARKET + '.mk-tabx:last-child');
           for (const [drop, v] of [['trait', 'last_file'], ['rank', '3']]) {
             await page.click(MARKET + '[data-hs-act="mi-drop"][data-drop="' + drop + '"]'); await page.click(MARKET + '[data-hs-act="mi-pick"][data-drop="' + drop + '"][data-v="' + v + '"]'); await page.waitForTimeout(350);
             say('IL-3 ' + drop, await page.evaluate(FIT, { sel: MARKET + '.mk-drop', apart: MARKET + ':is(.mk-drop, .mk-tools > .hh-tool)' })); await shot(page, 'market-' + drop + '-' + lang + '-' + viewport.width);
@@ -175,6 +179,18 @@ async function checks(overrides, shots, opts) {
         }
       }
       await A.ctx.close();
+    }
+    if (runs('IL-10')) for (const lang of ['pt-BR', 'pl-PL']) {
+      const C = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); localStorage.setItem('hr.lang', l + '@1'); }, lang) });
+      if (!C.up || !(await openWin(C.page, 'h', 'hunts')) || !(await wait(C.page, () => document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt-name').length > 5, null, 8000))) fails.push('IL-10 Hunts did not open in ' + lang);
+      else {
+        await C.page.evaluate(() => document.fonts.ready); await C.page.waitForTimeout(400);
+        await C.page.evaluate(() => { document.querySelector('[data-hs-win="hunts"] .hw-hunt-name').closest('.hw-hunt').style.width = '222px'; });   // the row beside a drawn scrollbar, which this browser hides
+        const bad = await C.page.evaluate(FIT, { sel: '[data-hs-win="hunts"] .hw-hunt-name' });
+        if (bad.length) fails.push('IL-10 in ' + lang + ': ' + bad.slice(0, 3).join(' | '));
+        await shot(C.page, 'hunts-' + lang + '-1366');
+      }
+      await C.ctx.close();
     }
     if (runs('IL-8')) {
       const at = ' in English at 1366';
@@ -244,6 +260,9 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"]:not(:lang(en)) ';
 const MUTANTS = [
+  ['IL-3 an index word is cut', 'src/styles/iron-market.css', ':root[data-ui="iron"]:not(:lang(en)) .mk-tabx { white-space: normal; }', ''],
+  ['IL-5 a hero\'s facts are cut at the row\'s end', 'src/styles/heroes.css', '.hz-row .hz-facts { display: flex; flex-wrap: wrap;', '.hz-row .hz-facts { display: flex;'],
+  ['IL-10 a ground\'s name is cut', 'src/styles/hunts-iron.css', ':not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; white-space: normal; }', ':not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; }'],
   /* one long plate for every language since fitTitle (IL-8); the older rule for Portuguese and Polish alone said the same twice, so it is gone */
   ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap));', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title {'],
   ['IL-2 a menu word is wider than its press', 'src/data/text/pl-PL/data/shell-windows.js', "Social: 'Gracze'", "Social: 'Społeczność'"],

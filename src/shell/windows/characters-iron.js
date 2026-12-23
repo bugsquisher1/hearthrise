@@ -62,7 +62,7 @@ export function heroesIronHtml(parts) {
     + '<div class="hz-pane" data-pane="hero">'
     + IK.sec(t('roster.sec_status')) + row('doing', t('roster.row_activity')) + row('depth', t('hud.depth')) + row('hunted', t('roster.row_hunted')) + row('left', t('roster.row_left'))
     + row('ready', t('roster.row_ready')) + row('party', t('roster.row_party')) + row('size', t('roster.row_party_size'))
-    + IK.sec(t('roster.sec_vitals')) + row('hp', t('hud.hp_k')) + row('mana', t('hud.mana_k')) + row('stamina', t('heroes.gauge_stamina'))
+    + IK.sec(t('roster.sec_vitals')) + row('hp', t('heroes.gauge_health')) + row('mana', t('heroes.gauge_mana')) + row('stamina', t('heroes.gauge_stamina'))
     + row('bag', t('roster.row_stash'), { tone: 'gold' })
     + '<div class="hz-do">' + IK.btn('', { act: 'invite', cls: 'hz-invite' }) + IK.btn(t('roster.view_sheet'), { act: 'hero-sheet' }) + '</div>'
     + '<p class="hh-intent-msg hz-invite-msg" role="status" aria-live="polite"></p></div>'

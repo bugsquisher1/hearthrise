@@ -217,6 +217,14 @@ for (const g of ids) {
   }
   for (const [i, dir] of ['', 'pt-BR/', 'pl-PL/'].entries()) edit('src/data/text/' + dir + 'fieldnotes.js', (s) => s.replace(/\}\);\s*$/, () => Object.entries(o.notes).filter(([m]) => !s.includes('  note_' + m + ':'))
     .map(([m, says]) => '  note_' + m + ': ' + quote(says[i]) + ',\n').join('') + '});\n'));
+  /* the Hunts list as a Level 1 hero reads it (AW-25), in the order of the bands */
+  const [low, high] = GROUND_PACKS.find((p) => p.id === g).hunt.band, line = (/** @type {string} */ id, /** @type {string} */ lv) => '          \'' + id + '::Levels ' + lv;
+  edit('tests/alpha-windows-hunts.mjs', (s) => {
+    if (s.includes(line(g, ''))) return s;
+    const next = [...s.matchAll(/^          '[a-z_]+::Levels (\d+)/gm)].find((m) => Number(m[1]) > low);
+    if (!next) die('tests/alpha-windows-hunts.mjs lists no ground above ' + g);
+    return s.slice(0, next.index) + line(g, low + '–' + high) + ':far:Above Your Level:::Heroes: 1–4\',\n' + s.slice(next.index);
+  });
 }
 node('tools/world-art/cache-pours-2026-12-23.mjs');
 

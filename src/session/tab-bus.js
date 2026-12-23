@@ -5,7 +5,7 @@
 // press (the server refused that press correctly: no dupe, but the browser said one thing while the server said another, CLAUDE.md §6).
 // Each tab now tells the login's other tabs the SERVER VERSIONS it was just told: { slot, v } (the hero's envelope version) and { p } (the
 // account purse's wallet version), { party } when a hero's party changed (no version moves for one: party-peers.js heard), and { read } when a
-// whisper was read (src/social/whispers.js heard: a read mark, display state, kept as one read here would be). A tab that
+// whisper was read or sent (src/social/whispers.js heard: a read mark, display state, kept as one read here would be; a sent line's id, read once). A tab that
 // holds an older one asks the server once (AccountSession._nudged, coalesced); it never applies anything those carry. A forged
 // message can cost one coalesced read, never a number.
 //

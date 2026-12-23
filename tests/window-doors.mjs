@@ -783,7 +783,7 @@ const MUTANTS = [
   /* a press reaches the window through its door (a typed word re-paints Send on any envelope too, so the input event is no witness) */
   ['WD-REPORT Send on the first open is never heard', 'src/shell/windows/report.js', "  } else if (action === 'send' && ev.type === 'click') {\n    send(ctx, root);", "  } else if (action === 'send' && ev.type === 'click') {\n    void root;"],
   ['WD-FRIENDS the block list loads with the town', 'src/shell/renderers.js', "import { renderFriends } from './windows/friends-door.js';", "import { renderFriends } from './windows/friends.js';"],
-  ['WD-FRIENDS the window hears no key', 'src/shell/windows/friends.js', "renderFriends.events = Object.freeze(['keydown']);", 'renderFriends.events = Object.freeze([]);'],
+  ['WD-FRIENDS the window hears no key', 'src/shell/windows/friends.js', "renderFriends.events = Object.freeze(['keydown', 'change', 'mouseover', 'mouseout']);", "renderFriends.events = Object.freeze(['change', 'mouseover', 'mouseout']);"],
   ['WD-INSPECT its door fetches a file that is not there', 'src/shell/windows/inspect-door.js', "new URL('./inspect.js'", "new URL('./inspects.js'"],
   ['WD-INSPECT a worn piece is never heard', 'src/shell/windows/inspect.js', "renderInspect.events = Object.freeze(['mouseover', 'mouseout']);", 'renderInspect.events = Object.freeze([]);'],
   ['WD-CLAN a window\'s own events never reach it', 'src/shell/window-door.js', 'return (w && w.events) || []; }', 'return w ? [] : []; }'],

@@ -1273,7 +1273,7 @@ const PAGE_MUTANTS = [
       + '      if (me && at && me.work && (at[0] !== me.at[0] || at[1] !== me.at[1])) walkStand = null;   // at work, off its stand: back to it\n', ''],
   ['a press on another hero only walks', 'src/world/world-boot.js', "    if (who && emit('person', who)) return;\n", ''],
   ['a press on another hero opens it and walks too', 'src/world/world-boot.js', "if (who && emit('person', who)) return;", "if (who) emit('person', who);"],
-  ['the hero jumps to its new stand', 'src/world/walk-scene.js', '    goTo(to, now) { steer.walkTo(to, now, false); },', '    goTo(to, now) { steer.walkTo(to, now - 600000, false); },'],
+  ['the hero jumps to its new stand', 'src/world/walk-scene.js', '      steer.walkTo(to, now, false);\n    },', '      steer.walkTo(to, now - 600000, false);\n    },'],
 ];
 
 function copySrc() {

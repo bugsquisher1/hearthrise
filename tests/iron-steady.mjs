@@ -227,9 +227,9 @@ const MUTANTS = [
   ['IY-3 Hunt Loot stands in town', IRON, "'hidden', !out);", "'hidden', false);"],
   ['IY-3 a page with no name and no way back', IRON, "prop(head, 'hidden', sc.tab === 'bag');", "prop(head, 'hidden', true);"],
   ['IY-3 the page outlives its hunt', IRON, "sc.pageOut !== out) sc.tab = 'bag';", 'sc.pageOut !== out) void out;'],
+  ['IY-4 Chat open in town, Item Details hides the bag', 'src/shell/windows/inventory/item-place.js', "blocks.some((b) => b.soft)", 'false'],
   ['IY-4 what the bag says lies over its grid', SHEET, ':root[data-ui="iron"] .iv-says { grid-row: 3; ', ':root[data-ui="iron"] .iv-says { grid-row: 2; align-self: end; z-index: 3; '],
   ['IY-4 a Ctrl+click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '!sc.picking && ', ''],
-  ['IY-4 Item Details covers the bag rather than Chat', 'src/shell/windows/inventory/item-place.js', 'blocks.filter((b) => !b.chat)', 'blocks'],
 ];
 
 const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, and no notice covers it', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };

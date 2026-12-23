@@ -16,11 +16,12 @@ import { goldOf, heldOf } from '../../session/item-sections.js';
 import { jobListOf, askAgain } from '../../session/job-quotes.js';
 import { buyBench, setFit } from '../../session/trade-intents.js';
 import { text, cls, prop, attr, markup } from '../../render/paint.js';
-import { whole, gold, hoursWords, listWords } from '../../render/format.js';
+import { whole, gold, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { runIntent } from '../intent-words.js';
 import { feeShort, benchName } from '../job-words.js';
+import { fitEffect } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
 
 const benchOf = (work, trade) => (work && Object.hasOwn(WORK_BENCHES.trades, trade) ? work.benches.find((b) => b.trade === trade) || null : null);
@@ -48,13 +49,6 @@ export function toolWords(work, r) {
   if (bought < 1) return t('work.tool_stored' + many, { n: whole(w.tools), name });
   return w.made ? t('work.tool_mixed', { stored: whole(w.made), bought: whole(bought), name: itemNameFor(item, bought), gold: gold(w.toolGold) })
     : t('work.tool_replaced' + many, { n: whole(w.tools), name, gold: gold(w.toolGold) });
-}
-
-/** What a fitting does, from the server's own row of it: "+10% speed". Pure. */
-export function fitEffect(f) {
-  const pct = (pm) => whole(Math.round(pm / 10));
-  return listWords([f.pacePm > 1000 && t('work.bench_speed', { pct: pct(f.pacePm - 1000) }), f.yieldPm > 0 && t('work.fit_success', { pct: pct(f.yieldPm) }),
-    f.xpPm > 1000 && t('work.fit_xp', { pct: pct(f.xpPm - 1000) })].filter(Boolean));
 }
 
 /** The fitting's picker, an option each; `on`, the one picked, may always stand. A kind the company has none of is off. Pure. */

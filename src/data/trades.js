@@ -109,7 +109,7 @@ export const WORK_BENCHES = Object.freeze({
    store's ask over a tool's own work, 09 4.6). The first of each trade is owned, and is the Shop's. No number here is typed. */
 export const WORK_TOOL = Object.freeze({ hours: TRADE_LEVERS.tool.hours, madeHours: TRADE_LEVERS.tool.hours * (1 + TRADE_LEVERS.tool.lifeRung),
   shopHours: TRADE_LEVERS.tool.work * STORE_KIT.townWageShare * STORE_KIT.storeCeiling });
-/* THE FITTINGS (09-crafting 4.20; the owner 2026-12-23: "Build all of it, in order"): a trade's tool takes one at a time, the player's pick, and each
+/* THE FITTINGS (09-crafting 4.21; the owner 2026-12-23: "Build all of it, in order"): a trade's tool takes one at a time, the player's pick, and each
    is the best at another job: Quick for a recipe long mastered, Precise for a new one, Keen for the trade's Level. Permille on a job that starts with
    it: `pacePm` its pace, `yieldPm` added to its success until none fails, `xpPm` its trade XP. One lasts a made tool's hours. */
 export const WORK_FITS = Object.freeze({
@@ -185,7 +185,7 @@ const BASE_KINDS = {
   /* TOOLS (09 3.7, 4.19): a smithed head on a haft from Woodcrafting, "the arrow turned around". SHIPS 'tools': their jobs open with the
      server's switch hr_flags 'work_benches' (1522-work-tools.sql) and are in no list while it is off */
   haft: freeze({ trade: 'woodcrafting', stage: 'make', budget: Object.freeze({ of: 'tool', share: 0.5 }), opens: 2, from: [share('shaft', 1)], ships: 'tools' }),
-  /* THE FITTINGS (09 4.20), half a tool's work each, in three trades. `finds`: whole hunted goods a set takes, the common part of one ground that nothing
+  /* THE FITTINGS (09 4.21), half a tool's work each, in three trades. `finds`: whole hunted goods a set takes, the common part of one ground that nothing
      else asks for, about what a party of four brings home in an hour there. The gauge is of band 2, whose first ground drops its part */
   fit_quick: fitting('smithing', 'bar', { deserters_buckle: 15 }),
   fit_precise: fitting('artificing', 'bar', { glowing_copper_fleck: 15 }),
@@ -399,7 +399,7 @@ export const NEW_FACES = Object.freeze({ iron_arrowheads: 'Iron Arrowheads', ste
 
 /** The item a trade's tool is (09 4.19), or null: no tool of it is made (Alchemy, until it ships). */
 export const toolItemOf = (trade) => { const id = Object.keys(TOOL_KINDS).find((k) => TOOL_KINDS[k].forTrade === trade); return (KIT_FACES[id] || []).find(Boolean) || null; };
-/** The item a fitting is (09 4.20), or null for no fitting of that name. */
+/** The item a fitting is (09 4.21), or null for no fitting of that name. */
 export const fitItemOf = (fit) => (Object.hasOwn(WORK_FITS, fit) ? KIT_FACES[WORK_FITS[fit].kind].find(Boolean) : null);
 
 /** THE JOB'S DOORS for catalogue-coherence (data only, no counts): one row a job recipe, { id, trade, band, output, inputs: [item ids] }, the
@@ -598,7 +598,7 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('tool_chisel', 1, 'Forge Stone Chisels'),
     kitRow('tool_graver', 1, 'Forge Gravers'),
   ]),
-  /* THE FITTINGS (2026-12-23, 09 4.20): three, one a trade and one a ground, each for another job, so no two are one good under two names */
+  /* THE FITTINGS (2026-12-23, 09 4.21): three, one a trade and one a ground, each for another job, so no two are one good under two names */
   batch('work-fittings', [
     kitRow('fit_quick', 1, 'Forge Buckled Grips'),
     kitRow('fit_precise', 2, 'Make Copper Gauges'),

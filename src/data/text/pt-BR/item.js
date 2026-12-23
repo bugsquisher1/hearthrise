@@ -71,6 +71,8 @@ export const ITEM = {
   temper_asks: 'Usado na têmpera de equipamento',
   carry_asks: 'Usado para transferir Traços',
   bench_asks: 'Usado para melhorar bancadas',
+  tool_use: 'Usado em serviços de {skill} por {hours} de trabalho',
+  fit_use: 'Acessório da Ferramenta: {effect} por {hours} de trabalho',
   imbue_use: 'Imbui o espaço de {slot} na cidade. Dura {hours} horas de caça.',
   way_used_in: 'Usado em {place}',
   place_house: 'Casa',

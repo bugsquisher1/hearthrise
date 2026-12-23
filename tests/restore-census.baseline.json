@@ -990,7 +990,7 @@
   "account_work_fits": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "PLAYER VALUE, small (1693-tool-fittings.sql, 09-crafting 4.20): the work-ms left on each kind of tool fitting an ACCOUNT has in use, under 0 when the next one owes it. Written only by a job's start and its settle. A rebuild returns it EMPTY: every company loses at most one crafted fitting's 15 hours a kind. The ledger (meta reason work_fit) says each one taken. Restore it with the heroes.",
+   "note": "PLAYER VALUE, small (1693-tool-fittings.sql, 09-crafting 4.21): the work-ms left on each kind of tool fitting an ACCOUNT has in use, under 0 when the next one owes it. Written only by a job's start and its settle. A rebuild returns it EMPTY: every company loses at most one crafted fitting's 15 hours a kind. The ledger (meta reason work_fit) says each one taken. Restore it with the heroes.",
    "replay": 0
   },
   "account_work_tools": {

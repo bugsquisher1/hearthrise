@@ -26,15 +26,17 @@ const usable = (account, cs) => !!account && !!account.server && typeof account.
 export const riskOk = (risk) => risk === 'none' || (typeof risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, risk));
 
 /** This hero's plan stance (a stance id, or 'none'). @returns {Promise<{ok: boolean, error?: string, verb: string}>} */
-export const setRisk = (account, cs, risk) => planAsk(account, cs, 'hunt_risk_set', riskOk(risk), { p_risk: risk });
+export const setRisk = (account, cs, risk) => planAsk(account, cs, 'hunt_risk_set', riskOk(risk),
+  () => account.server.rpc('hr_hunt_risk_set', { p_slot: cs.slot, p_risk: risk, p_idem: newIdem() }));
 
 /** This hero's Depth Limit on Bold. @returns {Promise<{ok: boolean, error?: string, verb: string}>} */
-export const setDepthLimit = (account, cs, limit) => planAsk(account, cs, 'hunt_depth_limit_set', depthLimitOk(limit), { p_limit: limit });
+export const setDepthLimit = (account, cs, limit) => planAsk(account, cs, 'hunt_depth_limit_set', depthLimitOk(limit),
+  () => account.server.rpc('hr_hunt_depth_limit_set', { p_slot: cs.slot, p_limit: limit, p_idem: newIdem() }));
 
-function planAsk(account, cs, verb, good, args) {
+function planAsk(account, cs, verb, good, send) {
   if (!usable(account, cs) || !good) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
   return askVia(cs, verb, async () => {
-    const ans = await account.server.rpc('hr_' + verb, { p_slot: cs.slot, ...args, p_idem: newIdem() });
+    const ans = await send();
     const b = ans && isObj(ans.body) ? ans.body : null;
     if (!(ans && ans.ok && b && b.ok === true)) {
       await afterRefusal(cs, ans);

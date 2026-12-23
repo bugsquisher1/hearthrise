@@ -51,7 +51,7 @@ const O = 'Rato Gigante|Javali Selvagem|Filhote de Lobo|Goblin|Kobold|Aprendiz d
   + 'Demônio Acorrentado|Draco|Elemental de Magma|Rastejador Sombrio|Urso Ancião|Rei dos Alces|Homem-árvore|Rei da Guerra|Necromante|Lich Ancião|Retornado|'
   + 'Ceifador|Vharek|Dragão Verde|Asa-cinza|Elemental da Tempestade|Colosso de Ferro|Parasita do Vazio|O Silêncio|O Apagado|Velho Presudo|'
   + 'Gnoll Senhor do Bando|O Rei do Túmulo|O Jarl do Gelo|Rato do Ralo|Morcego da Galeria|Kobold do Esgoto|Rei dos Ratos|Filhote de Lobo Cinzento|'
-  + 'Lobo Cinzento|Lobo Pelo-de-sarça|Cinzento Atroz|Velho Presa-Cinza|Goblin Catador|Goblin Espreitador|Goblin Escavador|Hobgoblin Capataz|'
+  + 'Lobo Cinzento|Lobo Pelo-de-sarça|Cinzento Atroz|Goblin Catador|Goblin Espreitador|Goblin Escavador|Hobgoblin Capataz|'
   + 'Chefe Testa-de-Cobre|Boneco de Treino|Corvo Carniceiro|Caçador Furtivo da Clareira|Goblin da Comporta|Rook, o Caçador Furtivo|Urso do Riacho|'
   + 'Rato do Celeiro|Javali do Pomar|Vira-casaca|Semeador das Cinzas|Carregador das Cinzas|Desertor da Faixa|Arqueiro Vira-casaca|Afogado do Poço|'
   + 'Sargento Brill|Troll Catador|Atirador de Ardósia|Troll do Estábulo|Troll Cervejeiro|O Estalajadeiro|Diabo de Fuligem|Carvoeiro Morto|Carvalho Queimado|'
@@ -68,6 +68,6 @@ const A = 'Gosma|Vespa da Colmeia|Mandrágora|Salamandra|Aranha Venenosa|Centope
   + 'Partícula do Vazio|Pantera Noturna|Dríade|Banshee do Túmulo|Fúria|Gárgula|Casca Estelar|Mãe da Ninhada|Mandíbula de Pedra|Noiva Vampira|Draconia|'
   + 'Brasa Anciã|A Bruxa do Brejo|Gosma do Fosso|Aranha da Cisterna|Trepadeira Andante|Vespa do Estábulo|Aranha do Estábulo|Sarça das Cinzas|'
   + 'Cuspideira de Sementes|Irmã Marl|Gralha da Pedreira|Fumarada|Fagulha do Forno|Bruxa do Musgo|Gaivota da Salina|Mãe Brannock|Sanguessuga da Cripta|'
-  + 'Parede de Ossos|Wyvern Chocadeira';
+  + 'Parede de Ossos|Wyvern Chocadeira|Velha Presa-Cinza';
 for (const n of O.split('|')) ART[n] = 'o';
 for (const n of A.split('|')) ART[n] = 'a';

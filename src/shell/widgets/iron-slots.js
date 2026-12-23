@@ -29,7 +29,7 @@ import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { castOf, sharePct, hitPct, basicPct } from '../cast-facts.js';
-import { factsOf, actionName, rowNeed, tickPct } from '../action-facts.js';
+import { factsOf, actionName, rowNeed, tickPct, lastCast } from '../action-facts.js';
 import { actionIconHtml, runeWords, skillName } from './bits.js';
 import { line, statusRow, leftRow, whenRows, unmetOf, waitRows, lockRows, missingRows } from './iron-waits.js';
 
@@ -117,9 +117,9 @@ export function drawSweep(canvas, share) {
 
 /** The time since slot `sl`'s ability was last cast and the cooldown it runs, or null when it was not. */
 export function coolOf(cs, sl, casts, now) {
-  const r = sl.empty || sl.action.type !== 'ability' ? null : ABILITIES[sl.action.id], at = r ? casts.at.get(sl.action.id) : undefined;
+  const [id, at] = sl.empty || sl.action.type !== 'ability' ? [null, undefined] : lastCast(sl.action.id, casts.at), r = ABILITIES[id];
   if (!r || !Number.isFinite(at)) return null;
-  const h = huntOf(cs), live = h && !h.ended ? cooldownOf(cs.live, h.hero.unit, sl.action.id) : null;
+  const h = huntOf(cs), live = h && !h.ended ? cooldownOf(cs.live, h.hero.unit, id) : null;
   return { since: Math.max(0, now - at), cdMs: live || r.cdMs };
 }
 
@@ -178,6 +178,7 @@ export function effectRows(k) {
     + (r.opens > 0 ? IK.row(t('ironhud.same_target'), more(r.opens)) : '')
     + (r.leechPm > 0 ? IK.row(t('ironhud.healing'), t('ironhud.of_dealt', { pct: r.leechPm / 10 })) : '')
     + (self ? IK.row(t('ironhud.taken'), t('ironhud.taken_less', { pct: -heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
+    + (r.sheds ? IK.row(t('ironhud.enemies_attack'), t('ironhud.other_heroes', { secs: secsNum(self.durationMs) })) : '')
     + (r.fx && r.fx.cleanse > 0 ? IK.row(t('ironhud.removes'), t('ironhud.harmful')) : '')
     + (fire ? IK.row(fire.name, secsWord(fire.durationMs)) + IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: tickPct(fire, k.version) }), { sub: true }) : '');
 }
@@ -215,7 +216,7 @@ export function slotNumbers(k, live, store) {
 /* What the slot is doing and why, first in its tooltip. */
 function stateRows(v) {
   const { sl, st, why, cast: k, mana } = v, status = statusRow(statusWords(st), TONE[st.k]), hint = () => IK.row(t('ironhud.right_click'), t('ironhud.enable'));
-  if (st.conflict) return status + line(t('ironhud.never', { action: actionName(sl.action), n: v.conflictRank }), 'wait');
+  if (st.conflict) return status + line(t(v.conflict && v.conflict.pair ? 'ironhud.never_pair' : 'ironhud.never', { action: actionName(sl.action), n: v.conflictRank }), 'wait');
   switch (st.k) {
     case 'ready': return status + (v.read || !sl.conditions.length ? line(t('ironhud.met')) : '');
     case 'cast': return status + line(t('ironhud.in_use'));

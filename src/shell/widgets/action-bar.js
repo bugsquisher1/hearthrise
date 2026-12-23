@@ -41,7 +41,7 @@ import { actionIconHtml } from './bits.js';
 import { hubHtml, patchHub, spendable } from './vitals-hub.js';
 import { staminaBuyHtml, patchStaminaBuy, actStaminaBuy } from './stamina-buy.js';
 import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWithin } from '../bar-draft.js';
-import { actionName, carried, hoverLines, conflictsOf } from '../action-facts.js';
+import { actionName, carried, hoverLines, conflictsOf, lastCast } from '../action-facts.js';
 import { whyFacts, slotWhy } from '../slot-waits.js';
 import { suppliesSince, carriedNow, stockNow } from '../hud-predict.js';
 import { resetConfigureView } from '../windows/configure-action-door.js';
@@ -95,8 +95,7 @@ function watchCasts(ctx) {
 }
 
 function patchCooldown(li, s, casts, now) {
-  const r = !s.empty && s.action.type === 'ability' ? ABILITIES[s.action.id] : null;
-  const t0 = r ? casts.at.get(s.action.id) : undefined;
+  const [id, t0] = !s.empty && s.action.type === 'ability' ? lastCast(s.action.id, casts.at) : [null, undefined], r = ABILITIES[id];
   const left = r && Number.isFinite(t0) ? r.cdMs - (now - t0) : 0;
   const on = left > 0;
   cls(li, 'is-cooling', on);

@@ -20,7 +20,7 @@ import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
 import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
 import { settingsOf, wireSlot } from '../session/hunt-sections.js';
-import { ABILITIES, abilitySkill, disciplineAbilities, isMove, moveName, moveOf } from '../data/abilities.js';
+import { ABILITIES, abilitySkill, disciplineAbilities, isMove, moveName, moveOf, pairedWith } from '../data/abilities.js';
 import { refusalWords } from './intent-words.js';
 import { skillName } from './widgets/bits.js';
 import { t, hasText } from '../render/player-text.js';
@@ -53,7 +53,7 @@ export function barForAnother(set) {
 /** This character's bar edit state (created empty on first use). */
 export function draftOf(cs) {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { open: null, draft: null, was: null, tab: null, from: '', ask: false, go: null, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
+  if (!s) { s = { open: null, draft: null, was: null, out: null, tab: null, from: '', ask: false, go: null, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
   return s;
 }
 
@@ -83,6 +83,7 @@ function openSlotFrom(cs, i, bar, kind) {
   const cur = bar && s.open !== null ? bar[s.open] : null;
   /* the slot as it opened, so Cancel can put a host's copy back (keepInHost writes every change there as it is made) */
   s.was = cur ? JSON.parse(JSON.stringify(cur)) : null;
+  s.out = null;
   s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' })
     : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
   s.tab = !cur && kind ? kind : null;
@@ -116,7 +117,7 @@ export function hosted(cs) { return HOST.has(cs); }
 export function closeSlot(cs) {
   const s = draftOf(cs);
   HOST.delete(cs);
-  s.open = null; s.draft = null; s.ask = false; s.go = null; s.error = null; s.msg = '';
+  s.open = null; s.draft = null; s.out = null; s.ask = false; s.go = null; s.error = null; s.msg = '';
 }
 
 /* A number test starts at the middle of a percent (50) or the lowest count; a yes/no test at yes. */
@@ -373,6 +374,30 @@ export function slotForSave(d) {
 }
 
 /**
+ * ONE OF A PAIR (abilities.js `pair`: a bar plays one of the two, conditions.js placeBar): the OTHER slot of `bar` that holds the ability `action`
+ * competes with, or -1. The pick stands in the slot the player chose, and that other slot empties on the same Save (Configure Action says so
+ * beside the pick: windows/action-iron/facts.js). Pure.
+ */
+export function rivalSlot(bar, i, action) {
+  const other = action && action.type === 'ability' ? pairedWith(action.id) : null;
+  return other && Array.isArray(bar) ? bar.findIndex((w, k) => k !== i && !!w && w.action.type === 'ability' && w.action.id === other) : -1;
+}
+/** `bar` with `slot` in place `i` and its rival's slot empty. Pure. */
+export function withPick(bar, i, slot) {
+  const out = bar.slice(), k = slot ? rivalSlot(bar, i, slot.action) : -1;
+  out[i] = slot;
+  if (k >= 0) out[k] = null;
+  return out;
+}
+
+/* A host's copy follows the pick as it changes: the rival a pick took out (`s.out`: { i, slot }) comes back once the pick is another's. */
+function rivalInHost(h, s, action) {
+  if (s.out) { h.write(s.out.i, s.out.slot); s.out = null; }
+  const bar = h.bar(), k = action ? rivalSlot(bar, s.open, action) : -1;
+  if (k >= 0) { s.out = { i: k, slot: JSON.parse(JSON.stringify(bar[k])) }; h.write(k, null); }
+}
+
+/**
  * A HOSTED EDIT LANDS IN THE HOST'S COPY AS IT IS MADE (the 139 audit's B1: Hunt prep, slot 4, Salted Trout, then the window's Back and Save, and
  * the bar kept Salted Shrimp: Back leaves the page without Configure's own Save, and the pick went with it). The builder's copy is itself unsent
  * until ITS Save, so every change to the open slot is written there at once, whatever way the page is left; Cancel puts the slot back as it
@@ -382,6 +407,7 @@ export function slotForSave(d) {
 export function keepInHost(cs) {
   const h = HOST.get(cs), s = draftOf(cs);
   if (!h || s.open === null || !s.draft || !s.draft.action || !s.draft.action.id) return false;
+  rivalInHost(h, s, s.draft.action);
   h.write(s.open, JSON.parse(JSON.stringify(slotForSave(s.draft))));
   h.after();
   return true;
@@ -407,7 +433,7 @@ export function slotChanged(cs) {
 /** Cancel: a host's slot goes back to what it held when it opened (keepInHost may have written it since), then the slot closes. */
 export function cancelOpen(cs) {
   const h = HOST.get(cs), s = draftOf(cs);
-  if (h && s.open !== null) { h.write(s.open, s.was ? JSON.parse(JSON.stringify(s.was)) : null); h.after(); }
+  if (h && s.open !== null) { rivalInHost(h, s, null); h.write(s.open, s.was ? JSON.parse(JSON.stringify(s.was)) : null); h.after(); }
   closeSlot(cs);
 }
 
@@ -415,6 +441,7 @@ export function cancelOpen(cs) {
    Configure's Save is the only Save the player presses. */
 function writeToHost(cs, slot, onOk) {
   const h = HOST.get(cs), s = draftOf(cs);
+  rivalInHost(h, s, slot && slot.action);
   h.write(s.open, slot);
   closeSlot(cs);
   if (onOk) onOk();
@@ -429,8 +456,7 @@ export function saveOpen(cs, repaint, onOk) {
   if (HOST.has(cs)) { writeToHost(cs, slotForSave(s.draft), onOk); return; }
   const bar = serverBar(cs);
   if (!bar) return;
-  bar[s.open] = slotForSave(s.draft);
-  sendBar(cs, bar, repaint, () => { closeSlot(cs); if (onOk) onOk(); });
+  sendBar(cs, withPick(bar, s.open, slotForSave(s.draft)), repaint, () => { closeSlot(cs); if (onOk) onOk(); });
 }
 
 /** Empty the open slot on the server (one intent); the slot closes on ok. In a host's draft: emptied there, then the host saves the setup. */
@@ -497,7 +523,7 @@ export function moveSlot(cs, i, by, repaint) {
   const s = draftOf(cs);
   const follow = () => { if (s.open === i) s.open = j; else if (s.open === j) s.open = i; };
   const h = HOST.get(cs);
-  if (h) { h.move(i, j); follow(); repaint(); h.after(); return true; }
+  if (h) { h.move(i, j); follow(); if (s.out) s.out.i = s.out.i === i ? j : s.out.i === j ? i : s.out.i; repaint(); h.after(); return true; }
   const bar = serverBar(cs);
   if (!bar) return false;
   [bar[i], bar[j]] = [bar[j], bar[i]];

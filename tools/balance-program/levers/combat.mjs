@@ -505,6 +505,17 @@ export const COMBAT = [
     perturb: P(),
     ev: 'MEASURED (Standing Fast, 2026-12-23: fours with Talents, 2 h on Steady: at -250 a second Wand in the Staff\'s place earned 12% more XP than the Staff, at -150 7%)' }),
 
+  L('spell.late-statuses', 'spells', 'content', 'The statuses the Bow\'s and the Wand\'s late abilities lay: Barbed, Burning (Ember Dart), Burning Ground (Ember Bed), Silenced, Slip Away', {
+    at: [at('src/data/statuses.js', "  barbed: Object.freeze({ id: 'barbed'"), at('src/data/statuses.js', "  smolder: Object.freeze({ id: 'smolder'"),
+      at('src/data/statuses.js', "  ember_bed: Object.freeze({ id: 'ember_bed'"), at('src/data/statuses.js', "  hushed: Object.freeze({ id: 'hushed'"),
+      at('src/data/statuses.js', "  slipped: Object.freeze({ id: 'slipped'")],
+    def: 'Barbed (Barbed Arrow): blowPm 26 a second for 8 s, armor not read. Burning (Ember Dart): blowPm 42 a second for 6 s. Burning Ground (Ember Bed): blowPm 50 a second for 6 s. Silenced (Hush): no enemy ability for 6 s. Slip Away: takenPm -400 for 6 s, and monsters take another hero',
+    range: 'permille above 0 on the ticks; takenPm -999..0; ms on the two holds',
+    touches: 'the Bow\'s and the Wand\'s damage over time against the early half of each pair; which hero a pull is on', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
+    tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps']], testReads: ['STATUSES'],
+    perturb: P(),
+    ev: 'MEASURED (2026-12-23, six grounds, 1 h Steady, up to 3 seeds: party XP against the early half of the pair -7.8% to +3.7%, a mean within 2% of it for each)' }),
+
   /* ── 6. HEALING AND SHIELDING ──────────────────────────────────────────────────────────────────────────────────────────────── */
   L('heal.shares', 'healing-shielding', 'content', 'Heal and shell shares of the blow', {
     rows: rows('healPm and shieldPm on ABILITIES rows', [ABIL_ROWS], fields(field(ABIL, 'ABILITIES', 'healPm'), field(ABIL, 'ABILITIES', 'shieldPm'))),

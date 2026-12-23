@@ -36,7 +36,7 @@
 //     kills 21-36% slower). The floor never grows and the version's step multiplies it as it does the share, so past about Level 15
 //     (a blow of 19 for Power Strike) every cast is its share alone and nothing decays (castAmount, hitRange).
 //   target: taunt | mark | enemy | area | line | ring | self | ally | party
-//     area   the 3x3 round its best aim; line: `len` tiles from the hero through its best aim;
+//     area   the 3x3 round its best aim (`side`: 2 makes it 5x5); line: `len` tiles from the hero through its best aim;
 //     ring   every monster within `r` (default 1) of the hero, up to `maxHits` (AREA_TARGETS, areaSpec:
 //            src/core/hunt/shapes.js is the one geometry, the monsters' spells' too)
 //   hitPm (above); element (an elements.js id), hits, maxHits, status (a statuses.js id, H3), bonusPct +
@@ -90,6 +90,10 @@
 //     vsStatus: { status, pm } on a monster holding that status (Harrow on a bleeding one)
 //     opens: pm more of everything the hero lands on this row's target, until the hero strikes another first (Lunge; amount.js openPmOn)
 //   selfStatus: a status a `self` row lays on its caster (Stand Fast); patch: a ground status a shape leaves on its middle (Firepot)
+//   pair: THE EARLY ROW THIS LATE ONE STANDS IN A PAIR WITH (owner 2026-12-23: "give all classes more spells and some of them are the same
+//     "type" so they can only choose one at a time"): both of its weapon type and its `type`. A bar plays ONE of a pair, the first that stands
+//     on it (src/core/hunt/conditions.js placeBar, the server's rule), and picking one in Configure Action takes the other's slot. pairOf below. (A later row needs no `base`: no hero that has it is in its first hours)
+//   sheds: true = the cast turns every monster on the caster that no Challenge holds onto the rest of the party (Slip Away; targeting.js shedFrom)
 //   fx: the heal pieces a row is born with ({ hotAll, hotMs, cleanse }: heal-rules.js), under a talent's own (talent-rows.js moddedRow)
 //   unlock: a level in the row's own skill (abilitySkill) the ability waits for: a slot set up
 //     early is kept and waits (`level`, the wait a locked rune version gives), never refused
@@ -117,7 +121,7 @@ import { HUNT_TUNING } from './hunt-tuning.js';
 import { isElement } from './elements.js';
 import { ITEMS } from './items.js';
 import { isRune, runeTierOf, RUNE_TIERS, versionStep } from './runes.js';
-import { shapeProblem } from './shape-kinds.js';
+import { shapeProblem, SHAPE_BOUNDS } from './shape-kinds.js';
 import { FIST_LINE, FIST_ELEMENTS } from './fists.js';
 import { NECROTIC_STORM } from './necrotic-storm.js';
 import { MONSTER_ROLES } from './monster-roles.js';
@@ -312,6 +316,17 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'raking_shot', n: 'Raking Shot', type: 'area', disciplines: ['ranged'], lane: 'offense', cdMs: 8000, mana: 10, ammo: 2, unlock: 5, target: 'line', len: 4, hitPm: 800 }),
   ab({ id: 'bind_wounds', n: 'Bind Wounds', type: 'recovery', takes: 'mend', disciplines: ['ranged'], lane: 'heal', cdMs: 15000, mana: 15, target: 'self',
     healHpPm: 220, whenBelowPct: 50 }),
+  /* THE BOW'S LATE FOUR (owner's yes 2026-12-23), each in a pair with an early one. BARBED ARROW: the bleed goes through armor, so it is the pick
+     against Brutes and Warders, which it takes first, and on a boss. ARROWFALL: a wider patch, softer. RIME VOLLEY: ice, and it Chills. SLIP AWAY:
+     the monsters on the bow turn to the rest of the party, and for 6 s it takes less. */
+  ab({ id: 'barbed_arrow', n: 'Barbed Arrow', type: 'primary', pair: 'precision_shot', disciplines: ['ranged'], lane: 'offense', cdMs: 6000, mana: 6, ammo: 1, unlock: 25,
+    target: 'enemy', prefers: ['brute', 'warder'], hitPm: 240, status: 'barbed' }),
+  ab({ id: 'arrowfall', n: 'Arrowfall', type: 'area', pair: 'raking_shot', disciplines: ['ranged'], lane: 'offense', cdMs: 10000, mana: 12, ammo: 3, unlock: 35,
+    target: 'area', side: 2, hitPm: 230 }),
+  ab({ id: 'rime_volley', n: 'Rime Volley', type: 'rune', pair: 'flame_volley', disciplines: ['ranged'], lane: 'offense', cdMs: 10000, mana: 15, rune: 'chalked_ice_rune', ammo: 3,
+    unlock: 50, target: 'area', hitPm: 800, element: 'frost', status: 'chill', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
+  ab({ id: 'slip_away', n: 'Slip Away', type: 'recovery', pair: 'bind_wounds', disciplines: ['ranged'], lane: 'support', cdMs: 15000, mana: 15, unlock: 60, target: 'self',
+    sheds: true, selfStatus: 'slipped', whenBelowPct: 60 }),
   /* ── the crossbow: one armored target, few shots (owner 2026-12-23: bow and crossbow were the same list). ── SIEGE BOLT, ITS COUNTER: one
      heavy shot every 10 s at a Brute or a Warder first, that ends a wind-up. SKEWER goes through three in a line. FIREPOT breaks on the
      ground and burns it for 6 s. TAKE COVER lays a shell on the hero. One shot a cast each. It fills both hands (owner
@@ -342,6 +357,17 @@ export const ABILITIES = Object.freeze([
      recast while its shell still stands, the unused part comes back as mana (abilities.js barrierRefund). */
   ab({ id: 'arcane_barrier', n: 'Arcane Barrier', type: 'protection', disciplines: ['destruction'], lane: 'support', cdMs: 20000, mana: 30, rune: 'chalked_earth_rune', target: 'self',
     shieldPm: 2290, base: 40, whenBelowPct: 85, magicXpMult: 1600, versions: [30, 36, 43, 52, 62] }),
+  /* THE WAND'S LATE FOUR (owner's yes 2026-12-23), each in a pair with an early one, the other element where the early one has one. EMBER DART: a
+     lighter fire hit that burns. HAILFALL: ice on a 5x5, half as often. EMBER BED: the ground burns for 6 s where the pack stands. HUSH: no
+     monster near the Mage starts an ability for 6 s. */
+  ab({ id: 'ember_dart', n: 'Ember Dart', type: 'primary', counter: true, pair: 'frost_lance', disciplines: ['destruction'], lane: 'offense', cdMs: 6000, mana: 20,
+    rune: 'chalked_fire_rune', unlock: 25, target: 'enemy', hitPm: 500, element: 'ember', status: 'smolder', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
+  ab({ id: 'hailfall', n: 'Hailfall', type: 'area', counter: true, pair: 'fireball', disciplines: ['destruction'], lane: 'offense', cdMs: 16000, mana: 45, rune: 'chalked_ice_rune',
+    unlock: 35, target: 'area', side: 2, hitPm: 660, element: 'frost', magicXpMult: 1600, versions: [45, 54, 65, 78, 94] }),
+  ab({ id: 'ember_bed', n: 'Ember Bed', type: 'control', pair: 'hoarfrost', disciplines: ['destruction'], lane: 'offense', cdMs: 10000, mana: 22, rune: 'chalked_fire_rune',
+    unlock: 50, target: 'area', hitPm: 150, element: 'ember', patch: 'ember_bed', magicXpMult: 1600, versions: [22, 26, 32, 38, 46] }),
+  ab({ id: 'hush', n: 'Hush', type: 'protection', pair: 'arcane_barrier', disciplines: ['destruction'], lane: 'support', cdMs: 18000, mana: 30, unlock: 60, target: 'area',
+    side: 2, status: 'hushed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }], magicXpMult: 1600 }),
   /* staff — Healer (restoration). Its heals are WATER rune spells (spring water closes wounds, the approved map);
      Greater Mend's mana ladder is the designer's own example (25/30/36/43/52, d3-manacost). A heal is a share of the staff's own blow
      (the spell rule), sized to today's Level 60: Greater Mend 1.42 of a same-Level monster's largest blow on a Graven rune.
@@ -488,26 +514,34 @@ export function castAmount(row, maxHit, maxHp, pm) {
     through its aim, a ring of `r` round the hero; null for a row that strikes no shape. */
 export function areaSpec(row) {
   if (!row) return null;
-  /* (a wider square: a modded row's fx.side, src/core/hunt/talent-rows.js, Wide Sickness) */
-  if (row.target === 'area') return { shape: 'square', n: ABILITY_RULES.areaSide + (row.fx && Number.isInteger(row.fx.side) ? row.fx.side : 0) };
+  /* (a wider square: the row's own `side`, Hailfall's 5x5, or a modded row's fx.side, src/core/hunt/talent-rows.js, Wide Sickness) */
+  if (row.target === 'area') return { shape: 'square', n: Math.min(SHAPE_BOUNDS.n[1], ABILITY_RULES.areaSide + (row.side || 0) + (row.fx && Number.isInteger(row.fx.side) ? row.fx.side : 0)) };
   if (row.target === 'line') return { shape: 'line', len: row.len };
   if (row.target === 'ring') return { shape: 'ring', r: Number.isInteger(row.r) ? row.r : 1 };
   return null;
 }
 
-/** IS ability `id` THE MOVE `name`: itself, or the row that took over from it (`takes`). Whatever names a move by id (a talent, a Signature, a
-    next cast raised, a saved bar) asks here, so a name written for a shared move works on the weapon's own. */
-export const isMove = (id, name) => id === name || (typeof name === 'string' && !!ABILITIES[id] && ABILITIES[id].takes === name);
-/** The ids that answer to the move `name`: itself first, then each row that took over from it. */
-export const movesNamed = (name) => NAMED[name] || (NAMED[name] = Object.freeze([name, ...Object.keys(ABILITIES).filter((id) => ABILITIES[id].takes === name)]));
+/** IS ability `id` THE MOVE `name`: itself, the row that took over from it (`takes`), or the later half of the pair it stands in (`pair`). Whatever
+    names a move by id (a talent, a Signature, a next cast raised, a condition, a saved bar) asks here, so a name written for a shared move works on
+    the weapon's own, and one written for Fireball works on the Hailfall in its place: picking the other of a pair turns nothing off. */
+export const isMove = (id, name) => id === name || (typeof name === 'string' && !!ABILITIES[id] && (ABILITIES[id].takes === name || (!!ABILITIES[id].pair && isMove(ABILITIES[id].pair, name))));
+/** The ids that answer to the move `name`: itself first, then each other row that is it (isMove). */
+export const movesNamed = (name) => NAMED[name] || (NAMED[name] = Object.freeze([name, ...Object.keys(ABILITIES).filter((id) => id !== name && isMove(id, name))]));
 const NAMED = Object.create(null);
 /** THE MOVE A HERO OF DISCIPLINE `d` CASTS FOR THE NAME `id` (a saved bar's, a rule's): `id` itself when its weapon holds it, else the
     weapon's own row out of the same old move (Power Strike and all that took over from it), else null. Both ways round, so a bar put
-    down with a hammer in hand (Crack Plate) reads right again with the sword and shield back on (Power Strike). */
+    down with a hammer in hand (Crack Plate) reads right again with the sword and shield back on (Power Strike). The later half of a pair is read
+    as its early one (a bow's Barbed Arrow on a crossbow's bar: Siege Bolt, as its Precision Shot would be). */
 export function moveOf(d, id) {
-  const own = (x) => !!ABILITIES[x] && ABILITIES[x].disciplines.includes(d);
-  return own(id) ? id : movesNamed((ABILITIES[id] && ABILITIES[id].takes) || id).find(own) || null;
+  const own = (x) => !!ABILITIES[x] && ABILITIES[x].disciplines.includes(d), base = (ABILITIES[id] && ABILITIES[id].pair) || id;
+  return own(id) ? id : movesNamed((ABILITIES[base] && ABILITIES[base].takes) || base).find(own) || null;
 }
+/** THE PAIR ability `id` stands in: the early row's id for both of the two (abilities.js `pair`), or null for a move that competes with none. */
+export const pairOf = (id) => (ABILITIES[id] ? ABILITIES[id].pair || (PAIRED[id] ? id : null) : null);
+/** The other of `id`'s pair, or null. */
+export const pairedWith = (id) => (ABILITIES[id] && ABILITIES[id].pair) || PAIRED[id] || null;
+const PAIRED = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter((r) => r.pair).map((r) => [r.pair, r.id])));
+
 /** MOVES THAT ARE GONE, id -> the row a player knew one by. An old hunt's report and a saved slot this weapon has nothing for still name it,
     and its Talents still word themselves from it (every weapon's own recovery `takes` them). Nothing casts one: it is no row of ABILITIES. */
 export const RETIRED_MOVES = Object.freeze({ mend: Object.freeze({ id: 'mend', n: 'Mend', disciplines: DISCIPLINE_IDS, skill: 'magic', lane: 'heal', cdMs: 6000, mana: 15,
@@ -584,6 +618,12 @@ export function validate(rows = ABILITIES) {
     if (!TARGETS.includes(r.target)) bad('unknown target ' + r.target);
     if (!ABILITY_TYPES.includes(r.type)) bad('type names one of ABILITY_TYPES');
     if (r.counter !== undefined && r.counter !== true) bad('counter is true or absent');
+    /* A PAIR: a late row and an early one of its own weapon type and type, each in one pair at most, the early one with none of its own. */
+    if (r.pair !== undefined) {
+      const o = rows[r.pair];
+      if (!o || o === r || o.pair !== undefined || o.type !== r.type || o.disciplines.join() !== r.disciplines.join() || !(r.unlock > (o.unlock || 1))) bad('pair names an early row of its weapon type and its type, unlocked before it');
+      if (Object.values(rows).some((x) => x !== r && x.pair === r.pair)) bad('pair ' + r.pair + ' is another row\'s too');
+    }
     /* A row takes over from a move its own weapon no longer holds, and one row a weapon does. */
     if (r.takes !== undefined && (typeof r.takes !== 'string' || r.takes === r.id || Object.values(rows).some((o) => o !== r && o.disciplines.some((d) => r.disciplines.includes(d)) && (o.id === r.takes || o.takes === r.takes)))) {
       bad('takes names a move its weapon no longer holds, each taken over once a weapon');
@@ -612,9 +652,7 @@ export function validate(rows = ABILITIES) {
     if (nums.length > 1) bad('a cast lands one number: ' + nums.join(' and '));
     /* A damaging target lands a share of the hero's own largest blow (hitPm). A SHAPE or ONE TARGET may land only its status instead
        (Frost Slam, Parry: no blow, no kill); a row with neither numbers nor a status does nothing. */
-    if (DAMAGING.includes(r.target) && r.hitPm === undefined && (AREA_TARGETS.includes(r.target) || !r.status)) {
-      bad(AREA_TARGETS.includes(r.target) ? 'a shape with no hitPm' : 'a damaging target with no hitPm and no status');
-    }
+    if (DAMAGING.includes(r.target) && r.hitPm === undefined && !r.status) bad('a damaging target with no hitPm and no status');
     /* THE ANSWERS TO A WIND-UP (the header): on a row that reaches monsters; a push is whole sub-steps, at most pushMaxMs */
     if (r.interrupts !== undefined && !(r.interrupts === true && DAMAGING.includes(r.target))) bad('interrupts is true on a row that reaches monsters, or absent');
     if (r.pushMs !== undefined && !(Number.isInteger(r.pushMs) && r.pushMs > 0 && r.pushMs % step === 0 && r.pushMs <= ABILITY_RULES.pushMaxMs && DAMAGING.includes(r.target))) {
@@ -634,6 +672,7 @@ export function validate(rows = ABILITIES) {
     /* The shape an area row strikes, in the one geometry's bounds (shapes.js: a line at most 4 long, a ring at most 2 out). */
     const spec = areaSpec(r);
     if (spec && shapeProblem(spec)) bad(shapeProblem(spec));
+    if (r.side !== undefined && !(r.target === 'area' && r.side === 2)) bad('side is 2 (a 5x5) on an area row, or absent');
     if (r.len !== undefined && r.target !== 'line') bad('only a line has a len');
     if (r.r !== undefined && r.target !== 'ring') bad('only a ring has an r');
     if (r.unlock !== undefined && !(Number.isInteger(r.unlock) && r.unlock >= 2 && r.unlock <= 99)) bad('unlock is a level 2..99 in the row\'s skill');
@@ -645,7 +684,8 @@ export function validate(rows = ABILITIES) {
     if (r.trigger !== undefined && !(Array.isArray(r.trigger) && r.trigger.length >= 1 && r.trigger.length <= 3
       && r.trigger.every((c) => c && typeof c === 'object' && typeof c.metric === 'string' && typeof c.op === 'string'))) bad('trigger is one to three { metric, op, value, subject? } conditions');
     /* A friendly target heals or shields (an ally one: the friend shield), never both (one number field, above). */
-    if (['ally', 'self'].includes(r.target) && !heals(r) && !shells(r)) bad('a friendly target with no heal and no shield');
+    if (r.sheds !== undefined && !(r.sheds === true && r.target === 'self' && r.selfStatus)) bad('sheds is true on a self row with a selfStatus, or absent');
+    if (['ally', 'self'].includes(r.target) && !heals(r) && !shells(r) && !r.sheds) bad('a friendly target with no heal and no shield');
     /* A PARTY row heals or shields every living hero within its radius (the tiles round the caster), never both. */
     if (r.target === 'party' && !heals(r) && !shells(r)) bad('a party row with neither heal nor shield');
     /* A heal or a shell lands on a friend, never on a monster. */
@@ -706,7 +746,7 @@ export function validate(rows = ABILITIES) {
   /* NO TWO WEAPON TYPES SHARE A MOVE (owner 2026-12-23), and each has its Counter (the Wand's one a element) */
   if (rows === ABILITIES) {
     for (const r of Object.values(rows)) if (r.disciplines.filter((d) => !HIDDEN_LINES.includes(d)).length > 1 && !r.universal) out.push(r.id + ': two weapon types share it');
-    for (const d of DISCIPLINE_IDS) if (!HIDDEN_LINES.includes(d) && countersOf(d).length !== (d === 'destruction' ? 2 : 1)) out.push(d + ': its Counters are ' + countersOf(d).join(', '));
+    for (const d of DISCIPLINE_IDS) if (!HIDDEN_LINES.includes(d) && countersOf(d).filter((id) => !rows[id].pair).length !== (d === 'destruction' ? 2 : 1)) out.push(d + ': its Counters are ' + countersOf(d).join(', '));
   }
   return out;
 }

@@ -314,7 +314,9 @@ const cases = {
       if (T.castableBy(d).slice().sort().join() !== own) return d + ' casts ' + T.castableBy(d).join(', ');
       const h = M.spawn.heroSetup({ weaponType: key, options: {}, bar, talents: whole, level: 400, borrowed: ['greater_mend', 'stagger', 'challenge', 'fireball', 'raking_shot'] });
       const held = [...new Set(h.slots.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => a.id))].sort().join();
-      if (held !== own) return key + ' with every talent holds ' + held + ', its own weapon ' + own;
+      /* of a pair (abilities.js `pair`) the bar plays the one placed first: here the early one */
+      const first = Object.keys(A).filter((id) => A[id].disciplines.includes(d) && !A[id].pair).sort().join();
+      if (held !== first) return key + ' with every talent holds ' + held + ', its own weapon ' + first;
       if ('borrowed' in h || 'lentPm' in h) return key + ': heroSetup still carries a borrow list';
       if ('borrowed' in T.grantsOf(whole, d, 400)) return d + ': a build still grants a borrow list';
     }

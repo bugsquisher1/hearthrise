@@ -127,6 +127,8 @@ const armourVs = (inst, target, source) => (target.armour
 /* A monster's element permille `el` for a hit tagged `ability`: a weakness (over 1000) at the tag's `weakPm` share, else `el` itself. */
 const weakShare = (el, ability) => (el > 1000 && ability && Number.isInteger(ability.weakPm) ? 1000 + Math.floor(((el - 1000) * ability.weakPm) / 1000) : el);
 
+/* A TICK THAT GOES THROUGH ARMOR (statuses.js `pierces`, the bow's Barbed Arrow): the monster's defence and its role's armor are not read */
+const pierces = (ability) => !!ability && ability.pierces === true;
 /* A MONSTER'S DEFENCE AGAINST A BLOW (combat.js defenceReduction), moved by its statuses' armorPm (status-effects.js: Armor Break -250
    keeps three quarters): floor(reduction x (1000 + armorPm) / 1000), never under 0. Unmoved, the reduction itself. */
 function defenceKept(inst, target) {
@@ -167,10 +169,10 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
   let n = Math.max(0, Math.floor(amount));
   /* A HIT THAT LANDS PART OF A WEAKNESS (`weakPm`, abilities.js: the fist line's strikes, half): the monster's bonus over 1000 at that
      share, a resistance in full (a wiki formula: weak = 1000 + floor((el - 1000) x weakPm / 1000) when el > 1000). */
-  if (isMonster(target)) n = Math.floor((n * weakShare(el, ability)) / 1000) - defenceKept(inst, target);
+  if (isMonster(target)) n = Math.floor((n * weakShare(el, ability)) / 1000) - (pierces(ability) ? 0 : defenceKept(inst, target));
   /* A FORMULA MONSTER'S ARMOR (monster-formula.js monsterArmorPm, its role's armor): a share of the blow, moved by the same statuses'
      armorPm as its defence (Armor Break -250 keeps three quarters); 0 on a hand row */
-  const arm = isMonster(target) ? armorKept(inst, target) : 0;
+  const arm = isMonster(target) && !pierces(ability) ? armorKept(inst, target) : 0;
   if (arm > 0 && n > 0) n = Math.floor((n * (1000 - arm)) / 1000);
   if (ability && Number.isInteger(ability.mult)) n = Math.floor((n * ability.mult) / 1000);
   /* A CALLED BOSS BEHIND HIS ADDS takes his guard's share of every blow (boss-phases.js); any other monster all of it. */
@@ -209,7 +211,7 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   if (isMonster(target)) mult = (mult * guardPmOf(inst, target)) / 1000;
   /* a formula monster's role armor (monsterArmorPm, Armor Break moving it: armorKept) is a share of the blow on the scale too: the monster
      formula wrote its health net of it, so secondsToKill holds and an answer that strips it is a real gain in kill time */
-  const arm = isMonster(target) ? armorKept(inst, target) : 0;
+  const arm = isMonster(target) && !pierces(ability) ? armorKept(inst, target) : 0;
   if (arm > 0) mult = (mult * (1000 - arm)) / 1000;
   mult = (mult * stanceOf(source).dealt * stanceOf(target).taken) / 1000000;
   return { source, target, mean: Math.max(0, mean), mult, el: isMonster(target) ? weakShare(el, ability) : el, ward: !!element && element !== 'physical', element: element || null, weaponPm: typePm(inst, source, target),

@@ -13,6 +13,7 @@
 import '../../../data/text/late/annex.js';
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
+import { pairedWith } from '../../../data/abilities.js';
 import { biggestBlowOn } from '../../../core/hunt/pull-cycle.js';
 import { runeSupplyOf } from '../../../core/hunt/conditions.js';
 import { huntOf, partyOf } from '../../../session/hunt-sections.js';
@@ -25,11 +26,11 @@ import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { healRisk, sharedCooldownWith, tabOf } from '../../action-facts.js';
 import { rowIn, tableOf } from '../../action-table.js';
-import { draftOf, editSet, hosted, keepInHost, moveSlot, openOther, saveOpen, slotChanged } from '../../bar-draft.js';
+import { draftOf, editSet, hosted, keepInHost, moveSlot, openOther, rivalSlot, saveOpen, slotChanged } from '../../bar-draft.js';
 import { carryFor } from '../../carry-in.js';
 import { startSupply, withSupply } from '../../rune-supply.js';
 import { setupState } from '../../slot-waits.js';
-import { actionIconHtml, itemIconHtml, itemName } from '../../widgets/bits.js';
+import { abilityName, actionIconHtml, itemIconHtml, itemName } from '../../widgets/bits.js';
 import { readBar, slotTip } from '../hunt-prep/loadout-bar.js';
 import { hideTip, showHtml } from '../item-tip.js';
 import { drawFor } from '../town-iron/brush.js';
@@ -64,6 +65,8 @@ function read(ctx, v, s, lastTab) {
   const blow = h && h.huntId ? biggestBlowOn(h.huntId) : null, risk = healRisk(d, blow, vitals.hpMax), party = p ? p.members.length : 1, shown = shownRows(table, listed, v.all);
   return { cs, set, tab, facts, table, picked, hover, strip, wires, vitals, shown, risk: risk && Number.isFinite(risk.at) ? { ...risk, max: vitals.hpMax } : null, alone: party < 2,
     note: setupState(d, party, set.role), shares: sharedCooldownWith(wires, s.open), open: shown.rows.filter((r) => !r.locked && !r.none).length, carry: d.action.id ? (carryFor(cs, d.action) || [])[0] || null : null,
+    /* the ability this one competes with, and whether a Save takes it off another slot of the bar */
+    rivalOf: (id) => { const o = pairedWith(id); return { rival: o ? abilityName(o) : '', replaces: !!o && (rivalSlot(wires, s.open, { type: 'ability', id }) >= 0 || !!s.out && s.out.slot.action.id === o) }; },
     /* the pick casts on its own runes, another row on what a pick starts with */
     actionOf: (r) => (picked && r === picked ? d.action : startSupply(r.action, set.store)),
     /* the share of Health (or Mana) the slot's own first test uses it at */

@@ -23,6 +23,7 @@ import { inArea } from './leash.js';
 import { cheb, dist2 } from './grid.js';
 import { isEnemy, isAlly, isHero, isMonster, sideOf } from './sides.js';
 import { livingOf } from './unit-index.js';
+import { hasEffect } from './status-effects.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -91,19 +92,21 @@ const fullHold = (inst, m) => !!inst && inst.world.units.some((h) => h.id === m.
  * kept to its row when the reach names one. Null when no hero stands in its area (the caller aims as it always did). Pure.
  * THE CLOSE (12-targets 8.9.1): a reach with no hero of its row in its area takes every row by its own order, never the puller by default,
  * so a four with no front seat takes the brutes and the swarm on its cloth (a back reach takes the farthest, as a shooter always did).
+ * A hero that has SLIPPED AWAY (a status with `unseen`, the bow's Slip Away) is taken only when no other hero stands in the area.
  */
 export function reachPick(inst, m, role) {
   const cmp = role && BEFORE[role.reach] ? BEFORE[role.reach](inst, m) : null;
   if (!cmp) return null;
   const keep = ROW_OF_REACH[role.reach] || null;
-  let best = null, any = null;
+  let best = null, any = null, slipped = null;
   for (const h of inst.world.units) {
     if (!isHero(h) || !h.alive || !isEnemy(m, h) || !inArea(inst, m.pocket, h.x, h.y)) continue;
+    if (hasEffect(h, 'unseen')) { if (!slipped || cmp(h, slipped) < 0) slipped = h; continue; }
     if (!any || cmp(h, any) < 0) any = h;
     if (keep && rowOf(h) !== keep) continue;
     if (!best || cmp(h, best) < 0) best = h;
   }
-  const pick = best || any;
+  const pick = best || any || slipped;
   return pick ? pick.id : null;
 }
 

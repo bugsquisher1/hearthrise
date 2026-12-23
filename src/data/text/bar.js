@@ -114,6 +114,9 @@ export const BAR_TEXT = Object.freeze({
   effect_status_for_armor: 'Causes {status} for {secs}s: enemy armor −{pct}%',
   effect_status_for_ticks: 'Causes {status} for {secs}s: {pct}% of basic attack damage per second',
   effect_patch: '{status} for {secs}s: {pct}% of basic attack damage per second',
+  effect_status_for_pierces: 'Causes {status} for {secs}s: {pct}% of basic attack damage per second, ignores armor',
+  effect_status_for_silence: 'Causes {status} for {secs}s: enemy can\'t use abilities',
+  effect_shed: 'Enemies attack other heroes for {secs}s',
   /* THE ALONE RULE (abilities.js aloneHitPm: Green Sickness): its hits land harder while no other hero shares the hunt */
   effect_alone: '+{pct}% damage when you hunt alone',
   /* a spell that waits for a level in its own skill (abilities.js unlock), and its slot while the hero is under it */
@@ -181,6 +184,8 @@ export const BAR_TEXT = Object.freeze({
   heal_warning_eat: 'Eat earlier',
   heal_warning_heal: 'Heal earlier',
   blocked_by: 'Never fires. {action} in slot {slot} always goes first.',
+  /* two abilities of one pair (abilities.js `pair`): a bar plays the first */
+  pair_blocked: 'Never fires. Exclusive with {action} in slot {slot}.',
   shared_cooldown: 'Shares a cooldown with {action} in slot {slot}.',
   holding: 'All monsters are already attacking this hero. Challenge has no effect.',
   /* A spell that casts only in a party (abilities.js `party`, the tank's rune spells, Tyler 2026-11-19: "Tank spells should be party only"):

@@ -67,9 +67,9 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
 /* The metrics (Green Sickness's mark, the heal aimed at yourself; 2027-01-13-spell-content.sql, lane b-spell-content, Tyler
    2026-10-23), then the area spells' five conditions and Chill (2027-04-15-area-conditions.sql, lane/b-area-engine, Tyler 2026-11-08),
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
-   2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (2026-12-23): the last full
-   replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
+   2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
+   the late abilities (1830, the same day): the last full replace of the rows. */
+const METRICS_MIGRATION = 'supabase/migrations/1952-late-abilities-metrics.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -1058,7 +1058,8 @@ const cases = {
   },
   /* THE AREA MOVES ON AN UNEDITED BAR (playtest v0.2.127 P1: a Level 14 sword, a Level 24 mage and a Level 36 party saw none).
      Every weapon key and role: a hero whose stored bar is empty holds every skill-unlock move of its discipline, but for the moves ruled
-     off every default bar (OFF_THE_DEFAULT_BAR, the tank rune spells), which none holds. */
+     off every default bar (OFF_THE_DEFAULT_BAR, the tank rune spells), which none holds, and the later half of a pair (abilities.js `pair`), which
+     only the player puts on. */
   'area-moves-default': (M) => {
     const gated = Object.values(M.AD.ABILITIES).filter((r) => r.active && r.unlock && !r.universal);
     if (gated.length < 4) return 'CONTROL: ' + gated.length + ' unlock-gated moves, want the four area moves';
@@ -1067,8 +1068,10 @@ const cases = {
     for (const [k, rk] of Object.entries(M.roles.ROLE_KEYS)) for (const role of rk.roles) {
       const setup = M.heroSetup({ weaponType: k, options: { role }, bar: [], partyRoles: [] });
       const held = new Set(setup.slots.filter((r) => r.slot.action.type === 'ability').map((r) => r.slot.action.id));
-      const miss = gated.filter((r) => r.disciplines.includes(rk.discipline) && !held.has(r.id) && !OFF_THE_DEFAULT_BAR[r.id]).map((r) => r.id);
+      const miss = gated.filter((r) => r.disciplines.includes(rk.discipline) && !held.has(r.id) && !OFF_THE_DEFAULT_BAR[r.id] && !r.pair).map((r) => r.id);
       if (miss.length) return k + ' as ' + role + ': its default bar lacks ' + miss.join(', ');
+      const late = [...held].filter((id) => M.AD.ABILITIES[id].pair);
+      if (late.length) return k + ' as ' + role + ': its default bar chooses the later half of a pair for the player: ' + late.join(', ');
       const ruledOff = [...held].filter((id) => OFF_THE_DEFAULT_BAR[id]);
       if (ruledOff.length) return k + ' as ' + role + ': its default bar holds ' + ruledOff.join(', ') + ' (' + OFF_THE_DEFAULT_BAR[ruledOff[0]] + ')';
     }
@@ -1362,7 +1365,7 @@ const mutants = [
   { name: 'a slot with no conditions takes a hidden default again (c21)', case: 'consume-slot', edits: [['src/core/hunt/conditions.js', '  const conds = slot.conditions;', '  const conds = slot.conditions.length ? slot.conditions : suggestedConditions(slot.action);']] },
   { name: 'a slot with no conditions takes a hidden default again (c21), an ability', case: 'no-hidden-defaults', edits: [['src/core/hunt/conditions.js', '  const conds = slot.conditions;', '  const conds = slot.conditions.length ? slot.conditions : suggestedConditions(slot.action);']] },
   { name: 'a food with nothing to restore is eaten anyway', case: 'consume-slot', edits: [['src/core/hunt/consumables.js', "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n", '']] },
-  { name: 'a slot switched Off still fires', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });', '  list.forEach((s, at) => { if (keep(s)) out.push({ rule: s.id, slot: s, at }); });']] },
+  { name: 'a slot switched Off still fires', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false && !second(s)) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });', '  list.forEach((s, at) => { if (keep(s)) out.push({ rule: s.id, slot: s, at }); });']] },
   { name: 'a slot fires while its hero fights an ignored monster', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', '    if (ignores(slot, t)) return { pass: false, mask: 0, cx };\n', '']] },
   { name: 'an ignore list holds back a food or a heal slot (S1a)', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', ' && Number.isInteger(u.target) && aimsAtMonsters(slot)) {', ' && Number.isInteger(u.target)) {']] },
   { name: '[spell-content] Protective Ward recasts over a standing shield', case: 'friend-shield-and-yourself',
@@ -1383,7 +1386,7 @@ const mutants = [
   { name: 'an empty attack stack does not fall back', case: 'attack-item', edits: [['src/core/hunt/damage.js', "    if (!l.id || l.why) return { why: shotWait(l) };\n    const size", '    if (!l.id) return { id, size: 1, aim: cx.aim || u };\n    const size']] },
   { name: 'a store food slot counts the store item, which no hero carries', case: 'metrics-misc', edits: [['src/core/hunt/conditions.js', 'return leftOf(hs, cx.slot.buys ? a.id : ownVersionOf(a.id));', 'return leftOf(hs, a.id);']] },
   { name: 'target_is_boss reads the wrong flag', case: 'metrics-misc', edits: [['src/core/hunt/conditions.js', 'MONSTERS[t.kind].boss === true', 'MONSTERS[t.kind].formation === false']] },
-  { name: 'the id is the slot position', case: 'stable-ids', edits: [['src/core/hunt/conditions.js', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: \'p\' + at, slot: s, at }); });']] },
+  { name: 'the id is the slot position', case: 'stable-ids', edits: [['src/core/hunt/conditions.js', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false && !second(s)) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: \'p\' + at, slot: s, at }); });']] },
   { name: 'the all-kept shortcut keeps a wait whose rule left the bar (lane/r-engine-profile part 2)', case: 'rekey',
     edits: [['src/core/hunt/conditions.js', '    if (!waits.length || !waits.every(([, key]) => kept(key))) {', '    if (!waits.length) {']] },
   { name: 'a wait read against one bar stands on the next', case: 'rekey', edits: [['src/core/hunt/conditions.js', 'KEPT.get(u.ruleWait) === h.slots', 'KEPT.has(u.ruleWait)']] },

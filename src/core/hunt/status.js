@@ -289,7 +289,7 @@ function tickOne(inst, sc, unit, row, st, units) {
   }
   const source = st.src === null ? null : (units.find((u) => u.id === st.src) || null);
   if (!piped) sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount, element: row.damageType }));
-  const hit = landHit(inst, sc, source, unit, amount, row.damageType, { id: st.s, dot: true });
+  const hit = landHit(inst, sc, source, unit, amount, row.damageType, { id: st.s, dot: true, ...(row.pierces ? { pierces: true } : {}) });
   if (piped) sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: hit.dmg || 0, element: row.damageType }));
 }
 

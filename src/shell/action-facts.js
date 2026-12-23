@@ -19,7 +19,7 @@
 // Display only: every number is a catalogue row or the server's projection.
 // ════════════════════════════════════════════════════════════════════════
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
-import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, shells, partyOnly, alonePmOf } from '../data/abilities.js';
+import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, pairedWith, shells, partyOnly, alonePmOf } from '../data/abilities.js';
 import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
@@ -217,8 +217,8 @@ export const tickPct = (st, tier) => Math.round(basicPct(((st.tick[0] + st.tick[
 function statusLine(st, tier) {
   const status = st.name.toLowerCase();
   if (!st.durationMs) return t('bar.effect_status', { status });
-  if (st.tick && !st.heals) return t('bar.effect_status_for_ticks', { status, secs: secs(st.durationMs), pct: tickPct(st, tier) });
-  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : null;
+  if (st.tick && !st.heals) return t(st.pierces ? 'bar.effect_status_for_pierces' : 'bar.effect_status_for_ticks', { status, secs: secs(st.durationMs), pct: tickPct(st, tier) });
+  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : st.silence ? ['_silence', 0] : null;
   return t('bar.effect_status_for' + (does ? does[0] : ''), Object.assign({ status, secs: secs(st.durationMs) }, does ? { pct: does[1] } : null));
 }
 
@@ -253,6 +253,7 @@ export function factsOf(a, ctx) {
     const over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
     if (Number.isInteger(r.healHpPm)) numbers.push(t(over ? 'bar.effect_heal_hp_over' : 'bar.effect_heal_hp', Object.assign({ pct: sharePct(r.healHpPm, k.pm) }, over ? { secs: secs(over) } : null)));
     if (r.selfStatus) numbers.push(t('bar.effect_guard', { pct: -heldMorePct(STATUSES[r.selfStatus].takenPm), secs: secs(STATUSES[r.selfStatus].durationMs) }));
+    if (r.sheds) numbers.push(t('bar.effect_shed', { secs: secs(STATUSES[r.selfStatus].durationMs) }));
     if (r.fx && r.fx.cleanse > 0) numbers.push(t('bar.effect_cleanse'));
     if (r.patch) { const st = STATUSES[r.patch]; numbers.push(t('bar.effect_patch', { status: st.name, secs: secs(st.durationMs), pct: tickPct(st, k.version) })); }
     if (shells(r)) numbers.push(t('bar.effect_shield_blow', { pct: basicPct(r.shieldPm, k.pm) }));
@@ -350,11 +351,23 @@ function weaker(a, b) {
   return ca.every((c) => keys.has(condKey(c)));
 }
 
+/** The cooldown ability `id`'s slot shows: [the ability whose cast started it, when], the later of its own cast and the other's of its pair (the
+    engine's gate: src/core/hunt/abilities.js gateOf), so an ability picked in a hunt never reads ready while the one it replaced still cools. `at`: Map
+    of ability -> the time it was last cast. Pure. */
+export function lastCast(id, at) {
+  const other = pairedWith(id), mine = at.get(id), its = other ? at.get(other) : undefined;
+  return Number.isFinite(its) && !(mine >= its) ? [other, its] : [id, mine];
+}
+
+/* The two slots of a pair (abilities.js `pair`), the first of them on. */
+const rivals = (a, b) => a.enabled !== false && a.action.type === 'ability' && b.action.type === 'ability' && pairedWith(a.action.id) === b.action.id;
+
 /**
  * Which slots can never fire, and why: Map index -> { by: earlier index, why }.
  * The engine walks a lane's slots in order and fires the first that passes and can
  * act (conditions.js pickSlot), so a later slot never fires when an earlier one
- * does the same action under conditions it always meets.
+ * does the same action under conditions it always meets. The second of a pair (abilities.js `pair`) never fires either (placeBar), whatever
+ * its conditions, while the first of the two is on.
  */
 export function conflictsOf(wires) {
   const out = new Map();
@@ -362,6 +375,7 @@ export function conflictsOf(wires) {
     if (!b) return;
     for (let i = 0; i < j; i++) {
       const a = wires[i];
+      if (a && rivals(a, b)) { out.set(j, { by: i, pair: true, why: t('bar.pair_blocked', { action: actionName(a.action), slot: i + 1 }) }); break; }
       if (!a || !weaker(a, b)) continue;
       if (a.action.type === b.action.type && a.action.id === b.action.id) {
         out.set(j, { by: i, why: t('bar.blocked_by', { action: actionName(a.action), slot: i + 1 }) });

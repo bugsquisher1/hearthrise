@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 158614,
+  "replay_ms": 11961,
   "counts": {
-    "tracked_names": 1523,
-    "entries": 1320
+    "tracked_names": 1524,
+    "entries": 1321
   },
   "functions": [
     {
@@ -30440,6 +30440,25 @@
       "why": "STAGED for the v0.3.39 release by 1201-defense-yard-rate.sql, 1687-job-then-train.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1687-job-then-train.sql."
     },
     {
+      "sig": "hr_training_reserve_default(p_purse bigint, p_fee bigint)",
+      "name": "hr_training_reserve_default",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1790-training-gold-reserve.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "914ca7196ef7996bf638b9d0a7b2f303",
+        "norm_len": 561,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1790-training-gold-reserve.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1790-training-gold-reserve.sql."
+    },
+    {
       "sig": "hr_training_section(p_user uuid, p_slot integer)",
       "name": "hr_training_section",
       "tracked_by": [
@@ -30460,8 +30479,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b870143f44edb95cb0f9c341264a4c88",
-        "norm_len": 8485,
+        "md5": "bb9530b9256d8a76265533b0529c9ed7",
+        "norm_len": 9276,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -30480,8 +30499,8 @@
       ],
       "live": null,
       "replay": {
-        "md5": "ee4e2287e6eb174ee6db41fed4c7e0c1",
-        "norm_len": 7281,
+        "md5": "4a2ddff2e70bdd0cb890803cecf96bdf",
+        "norm_len": 7777,
         "source": "computed-from-replay"
       },
       "agree": false,

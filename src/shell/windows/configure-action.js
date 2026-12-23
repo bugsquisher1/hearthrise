@@ -33,6 +33,7 @@ import { carriedOf, skillsOf, equipmentOf } from '../../session/item-sections.js
 import { rows, text, attr, prop, cls, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml, itemNameFor } from '../widgets/bits.js';
+import { spendable } from '../widgets/vitals-hub.js';
 import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, blankCondition, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, conditionsAfterPick, valueName } from '../bar-draft.js';
 import { startSupply } from '../rune-supply.js';
 import { runesHtml, patchRunes, runesEdit } from './configure-runes.js';
@@ -222,8 +223,8 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const off = s.pending;
   /* an empty slot asks for one thing, the pick: no condition, no move and no facts pane until it has an action (Tyler 2026-12-19) */
   cls(root, 'is-unpicked', !d.action.id);
-  /* What the hero carries NOW (carriedOf): in a hunt, the hunt bag. */
-  const bag = carriedOf(cs);
+  /* What the hero carries NOW (carriedOf): in a hunt, the hunt bag; in town, the Storage a start draws too. */
+  const bag = spendable(cs, carriedOf(cs), set);
   const v = viewOf(cs);
   const tab = v.tab || (d.action.id || d.action.type === 'attack_with_item' ? tabOf(d.action) : LAST_TAB.get(cs) || 'spells');
   /* What a use costs and lands is this hero's (cast-facts.js): its bag, the server's store rows, its skills, its supply setting, its worn ammo. */

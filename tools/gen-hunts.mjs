@@ -76,7 +76,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    of Bellstone Cut, Hobb's Fell and the Saltings (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1245). */
 /* 1252-new-grounds-hunts-catalogue is APPLIED history. THE WORLD BOSS'S ROOM (2026-12-22, src/data/world-boss.js) joins in 1563 with no spawn row, once
    1562-world-boss.sql's door stands: a ground with no hr_hunts row reads as Level 0, so every check that takes "the lowest ground" took his closed room. */
-export const OUT_NAME = '1563-world-boss-hunts-catalogue.generated.sql';
+/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1563-world-boss-hunts-catalogue.generated.sql is history; the hunt grounds whole: bands Sewer 5 to 9, Meadowbrook Thicket 8 to 14, Wickstead 12 to 18. */
+export const OUT_NAME = '1633-early-levels-hunts-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

@@ -67,6 +67,9 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/inspect-iron.js': 'what another player\'s hero wears: worn already, it asks nothing',
   'src/shell/windows/storage-iron/over.js': 'Equip Rare: each hero\'s line says why the piece can\'t go on (gear-gate.js wearBlock), its Equip off with it',
   'src/shell/windows/inventory/iron-item.js': 'Item Details: Required Level is a row of the item, and a hero short of it reads Cannot Equip with the Level it lacks (rowHtml reqWords), its Equip off with it',
+  'src/shell/windows/training-iron.js': 'the training item beside each skill: a picture of the skill, and the item asks nothing of the hero',
+  'src/shell/windows/training-iron/items.js': 'the training item sold and held: any hero can use it, so its row says its hours, price and limit',
+  'src/shell/windows/tower-iron/chest-view.js': 'what a Hearth Chest can hold and what one gave: no press there equips it (the Inventory and Item Details say what it asks)',
   'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',
 });
 

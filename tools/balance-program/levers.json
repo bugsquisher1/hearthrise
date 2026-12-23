@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "14b5844e47a1be9a",
+ "authored": "9c3e9aef4da49be8",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,14 +117,35 @@
   }
  },
  "census": {
-  "bindings": 940,
-  "typed": 40681,
-  "files": 374,
+  "bindings": 947,
+  "typed": 40748,
+  "files": 380,
   "lever": 343,
-  "notLever": 597,
-  "unclaimed": 0
+  "notLever": 599,
+  "unclaimed": 5
  },
- "problems": [],
+ "problems": [
+  {
+   "kind": "unclaimed",
+   "what": "src/core/chest-odds.js#SURE:17 holds 1 typed number(s) [1000000] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/core/training-forecast.js#FORECAST_HOURS:26 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/core/training-forecast.js#msToNextLevel:90 holds 1 typed number(s) [10] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/data/key-picks.js#keysOf:19 holds 1 typed number(s) [600] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/data/play-switches.js#share:22 holds 1 typed number(s) [10] and no lever row or NOT_LEVERS reason claims it"
+  }
+ ],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -3270,7 +3291,7 @@
      "tests/fight-explains.mjs",
      "tests/glossary.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3946,7 +3967,7 @@
      "tests/glossary.mjs",
      "tests/hunt-core/abilities.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11607,7 +11628,7 @@
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs"
     ],
-    "mentionCount": 96,
+    "mentionCount": 97,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12156,7 +12177,7 @@
      "tests/balance-calibration.mjs",
      "tests/book-iron.mjs"
     ],
-    "mentionCount": 76,
+    "mentionCount": 77,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12225,7 +12246,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 66,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12358,7 +12379,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 146,
+    "mentionCount": 147,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12456,7 +12477,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 146,
+    "mentionCount": 147,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15382,7 +15403,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 146,
+    "mentionCount": 147,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15799,7 +15820,7 @@
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs"
     ],
-    "mentionCount": 96,
+    "mentionCount": 97,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -18287,9 +18308,10 @@
      "tests/balance-guard.mjs",
      "tests/combat-training.mjs",
      "tests/say-why.mjs",
+     "tests/training-forecast.mjs",
      "tests/work-iron.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -18361,9 +18383,11 @@
     "mentions": [
      "tests/balance-guard.mjs",
      "tests/combat-training.mjs",
+     "tests/training-forecast.mjs",
+     "tests/training-iron.mjs",
      "tests/wage-prices.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -19206,6 +19230,14 @@
   {
    "at": "src/data/book-habitat.js#*",
    "why": "the Bestiary's ground sketches (?ui=iron): prop positions on one picture, drawing only"
+  },
+  {
+   "at": "src/data/settings-iron.js#PLAN",
+   "why": "the Settings window's small fight (?ui=iron): where the pieces stand in one drawing"
+  },
+  {
+   "at": "src/data/tower-shaft-art.js#*",
+   "why": "the Tower window's shaft and Keepers (?ui=iron): picture sizes and seats, drawing only"
   },
   {
    "at": "src/data/mastery.js#*",

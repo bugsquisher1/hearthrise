@@ -201,11 +201,12 @@ function patchTalk(body, ctx, social, st, iron) {
   const whisper = isWhisperTab(tab);
   const lines = iron ? iron.ironChatLines(social, tab) : whisper ? social.whispers.lines(tab) : social.chat.lines(tab);
   for (const el of body.querySelectorAll('.hc-log.is-talk')) cls(el, 'is-on', el.getAttribute('data-log') === tab);
+  if (iron) iron.turnClean(body, ctx, st);
   const list = logOf(body, tab);
   cls(list, 'is-on', true);
   const atBottom = isPinned(list);
   const before = list.childElementCount;
-  rows(list, lines, { key: (l) => l.id, build: (l) => (iron ? iron.ironLine(lineEl(ctx, l), l, tab) : lineEl(ctx, l)), patch: patchName });
+  rows(list, lines, { key: (l) => l.id, build: (l) => (iron ? iron.ironLine(lineEl(ctx, l), l, tab, st.clean) : lineEl(ctx, l)), patch: patchName });
   const added = list.childElementCount > before;
   const pill = body.querySelector('.hc-pill');
   if (atBottom || st.jump) { list.scrollTop = list.scrollHeight; st.jump = false; prop(pill, 'hidden', true); }

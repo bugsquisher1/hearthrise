@@ -1,6 +1,6 @@
 # Privacy Policy — Hearthrise
 
-**Last updated:** December 17, 2026
+**Last updated:** December 22, 2026
 
 **In effect:** from November 4, 2026, for the open test of Hearthrise on the web. A new date goes here when the Steam release opens.
 
@@ -12,7 +12,7 @@
 
 * Hearthrise is online only. Your characters, items and gold live on our servers, not on your device.
 * You sign in with an email address and a password.
-* While you play, we collect game analytics and a recording of your game screen. **The recording is on by default.** Typed text and chat are hidden in it. One switch in Settings turns it off.
+* While you play, we collect game analytics. If you turn it on in Settings, we also collect a recording of your game screen. **The recording is off by default.** Typed text and chat are hidden in it.
 * Your characters and progress will be wiped before Steam Early Access, and may be wiped between test phases. Do not play expecting progress to last.
 * We do not sell your information. The game shows no ads and loads no advertising code.
 
@@ -55,9 +55,9 @@ If you are in the European Economic Area, we are the data controller for the inf
 
 ## 3. Session recordings
 
-This is the one thing we collect that many people would not expect, so here it is plainly.
+We only collect this if you turn it on. Here is plainly what it is.
 
-**What it is.** While the game screen is showing, PostHog's recorder makes a recording that can be played back like a video: what is drawn on your screen, where your mouse goes, and what you click and scroll. We watch recordings to find out why something broke or where players get stuck.
+**What it is.** While the switch is on and the game screen is showing, PostHog's recorder makes a recording that can be played back like a video: what is drawn on your screen, where your mouse goes, and what you click and scroll. We watch recordings to find out why something broke or where players get stuck.
 
 **When it records.** Only on the game screen. Never on the sign-in, create-account, reset-password, closed-notice or characters screens (the characters screen shows your email address). It starts once your characters have loaded, and it stops when you leave the game screen or sign out.
 
@@ -69,11 +69,11 @@ This is the one thing we collect that many people would not expect, so here it i
 
 **Where it goes and how long.** To PostHog, in the United States, tied to your account ID. We set PostHog to delete recordings after 30 days.
 
-**It is on by default.** Everyone in the test is recorded unless they turn it off. To turn it off, open Settings (press Escape), go to Help, and untick **Share session recordings to help fix bugs**. It stops at once, and nothing is recorded after that. The choice is saved with your characters, so it follows you to other devices. Recordings already made are deleted on the schedule above, or sooner if you ask us.
+**It is off by default.** You are not recorded unless you turn it on. To turn it on, open Settings (press Escape), search for **Share Session Recordings**, and switch it on. Switch it off in the same place. It stops at once, and nothing is recorded after that. The choice is saved with your characters, so it follows you to other devices. Recordings already made are deleted on the schedule above, or sooner if you ask us.
 
 **Turning off all analytics and error reports for one visit.** Add ?noanalytics=1 to the end of the game's web address, for example https://hearthrise.net/play.html?noanalytics=1. For that visit, nothing is sent to PostHog or Sentry. You need to do this each time you open the game.
 
-<!-- Verified: src/net/observability.js (recording only while screen 'game', started only after the open heroes' residue is read, stopped at once by the Settings switch; maskAllInputs true; maskTextSelector '.ph-mask, input, textarea'; the chat window is the only .ph-mask element; no element uses .ph-no-capture today; ?noanalytics=1 is read on every load and nothing is loaded or sent), src/data/settings.js (the switch, default on, in Settings > Help), src/session/replay-pref.js (one pick for every hero, newest wins), src/net/observability-config.js. NOT VERIFIABLE FROM THE REPO: the 30-day retention (a PostHog project setting; Tyler's memory note says 30 days, set by the Coordinator on 2026-10-20). If it is not 30 days, change the sentence. "Delete sooner if you ask" needs Tyler to delete by hand in PostHog; confirm he can and will. DEFAULT: Tyler decided on 2026-11-04 that recording stays on for invitees (src/data/privacy.js defaultOn true), so the page says "on by default". LAWYER: default-on recording of an identified user, with an opt-out, is a decision to review before Early Access (EU/UK consent rules). -->
+<!-- Verified: src/net/observability.js (recording only while screen 'game', started only after the open heroes' residue is read, stopped at once by the Settings switch; maskAllInputs true; maskTextSelector '.ph-mask, input, textarea'; the chat window is the only .ph-mask element; no element uses .ph-no-capture today; ?noanalytics=1 is read on every load and nothing is loaded or sent), src/data/settings.js (the switch, default off), src/session/replay-pref.js (one pick for every hero, newest wins), src/net/observability-config.js. NOT VERIFIABLE FROM THE REPO: the 30-day retention (a PostHog project setting; Tyler's memory note says 30 days, set by the Coordinator on 2026-10-20). If it is not 30 days, change the sentence. "Delete sooner if you ask" needs Tyler to delete by hand in PostHog; confirm he can and will. DEFAULT: opt-in since 2026-12-22 (the owner: "Make session recording explicitly opt-in"; src/data/privacy.js defaultOn false), so the page says "off by default". -->
 
 ## 4. How we use it
 

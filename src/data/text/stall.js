@@ -66,6 +66,9 @@ export const STALL_TEXT = Object.freeze({
   mount_seen_town: 'While Moving in Town',
   mount_riders: 'Equipped By',
   mount_auto: 'Auto-Equipped On',
+  ask_one: 'Buy {item} for {price}?',
+  ask_many: 'Buy {item} ×{n} for {price}?',
+  ask_all: 'Buy every upgrade for {price}?',
   mount_ask: 'Buy {mount} for {price}?',
   /* what a piece is to a hero */
   verdict_best: 'Recommended',

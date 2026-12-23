@@ -1,0 +1,256 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/tower-iron.mjs — THE BURNING TOWER AND THE CATACOMBS UNDER THE NEW INTERFACE (?ui=iron; the owner's approved prototype, 2026-12-22):
+// src/shell/windows/tower-iron.js and tower-iron/*, its sheet src/styles/iron-tower.css, and src/session/tower-starts.js.
+//
+//   node tests/tower-iron.mjs                every rule: TI-1 on the server's own SQL, the rest in the real page on a stub server
+//   node tests/tower-iron.mjs --mutate       every planted defect must turn its rule RED
+//   ... --rules=TI-2,TI-6                  only these rules
+//   ... --shots DIR                          the window in each state at each size, for the visual gate
+//
+//   TI-1  WHO HOLDS THE START BACK IS THE SERVER'S RULE: over 400 random parties, hr_run_record and hr_mode_checkpoints (their bodies read out of the
+//         migrations, run on PGlite) list no start past what startsNext says, the heroes it names clearing the landing it names opens exactly the start it
+//         names, and any one of them left behind opens nothing
+//   TI-2  at 1366x768 and 1920x1080, both tabs: the start and the primary press whole in the window with no scrolling, over no action bar, no text under
+//         12 px in the page and no line of it cut; the three plates, the next Keeper and the unlock line in view
+//   TI-3  the line names exactly the heroes under the landing; all of them reads All heroes; a hero alone is named; none is said while a climb runs
+//   TI-4  the next key is shown where the next Keeper holds none (Floor 20 of a first key at Floor 40), and the next metal where he does; the first clear's
+//         gold only while the account is owed it (`first_paid`)
+//   TI-5  Enter sends ONE hr_tower_start with the picked checkpoint, the Catacombs' ONE hr_catacomb_start with the wing and the door; a landing the server
+//         lists is a press that moves the pick, one it does not is none
+//   TI-6  a climb under way: its floor, Watch and Leave Climb in the foot; Leave asks first, Cancel sends nothing, the yes sends one Leave
+//   TI-7  off is said: not the leader, a seat under the Level by name; under the Level alone the page is what the door asks, with no press
+//   TI-8  the Hearth Chest tab loads its own body; the Story opens over any tab and closes
+//   TI-9  the switch off: the live window as it was, and the new sheet, code and drawings never asked for
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
+// ci-run: node tests/tower-iron.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
+// mutant-anchors: src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css
+// ════════════════════════════════════════════════════════════════════════
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { PGlite } from '@electric-sql/pglite';
+import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { ROOT } from './_client-harness.mjs';
+import { pressBar } from './_bar.mjs';
+
+const W = '[data-hs-win="tower"] ', HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
+const SID = '0c0c0c0c-0000-4000-8000-00000000c11b', BONE = 'unmarked_bone_wing', FLOODED = 'unmarked_flooded_wing';
+const METALS = [['bronze', 40], ['silver', 80], ['gold', 120], ['platinum', 140]];
+const PAYS = { xp_pm: 375, coin: false, drops: false, bestiary: false, death_loss_pm: 0, blessings: false, stamina: true };
+const keyRow = (key, item, name, from, family, ground, held) => ({ key, item, name, from, family, ground, skill_plus: 1, held: { bag: held, storage: 0, ring: 0 }, base_pm: 160, chance_ppm: 160000, stokes_default: 0, stokes: [], inside: {}, ready: true, gear: family === 'tower' ? 'weapon' : 'armor' });
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const chest = () => ({ on: true, dry: 0, opens: 0, per_call: 20, own_pm: 500, own_family: 'sword', warmth_pm: 1000, week_ends: new Date(Date.now() + 3 * 864e5).toISOString(), cinders: { bag: 0, storage: 0, ring: 0 },
+  families: [{ family: 'tower', name: 'Tower', max: 6, held_max: 120, opened: 1, held: 0 }, { family: 'catacomb', name: 'Catacomb', max: 6, held_max: 120, opened: 2, held: 2 }],
+  keys: METALS.map(([m, f]) => keyRow(m, 'tower_key_' + m, cap(m) + ' Key', f, 'tower', 'the_burning_tower', 0))
+    .concat(METALS.map(([m, f], i) => keyRow('waterlogged_' + m, 'waterlogged_key_' + m, cap(m) + ' Waterlogged Key', f, 'catacomb', FLOODED, i ? 0 : 2)), METALS.map(([m, f]) => keyRow('bone_' + m, 'bone_key_' + m, cap(m) + ' Bone Key', f, 'catacomb', BONE, 0))) });
+const steps = (best) => Array.from({ length: Math.floor(best / 10) + 1 }, (_, i) => i * 10);
+const NAMES = ['Brannoc', 'Maela', 'Tamsin'], FITS = ['berserker', 'sorcerer', 'ranger'];
+/* the envelope of `me` with the other seats at `others`, both runs at the same numbers unless said */
+const world = ({ me = 37, others = [37, 31, 24], run = null, leader = 0, short = [], level = 25, paid, cat = [26, 26, 21, 14] } = {}) => (e) => {
+  for (const k of HUNT) delete e[k];
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+  e.company = { wear_upgrades: true, keep_going: true, heroes: others.length + 1 };
+  const seats = others.map((f, i) => ({ seat: i + 1, name: NAMES[i], outfit: FITS[i] }));
+  if (others.length) e.party = { id: '0a0a0a0a-0000-4000-8000-0000000a7a17', members: [{ seat: 0, name: 'Tyler' }, ...seats], self_seat: 0, leader_seat: leader, max: 4 };
+  e.tower = { hunt: 'the_burning_tower', rules: { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 300 }, pays: PAYS, best_floor: me, record: me, checkpoints: steps(Math.min(me, ...others)),
+    run: run === null ? null : { session: SID, start: 21, top: run - 1, floors: 4, floor: run }, last: null, party: seats.map((s, i) => ({ ...s, floor: run === null ? others[i] : run })), chest: chest(),
+    field: { rank: 214, above: [{ name: 'Osric', floor: 41, outfit: 'knight' }], below: [] }, ...(paid === undefined ? {} : { first_paid: paid }) };
+  e.catacomb = { wings: [{ wing: 'flooded', hunt: FLOODED, name: 'Flooded Wing', best: cat[0], record: cat[0], checkpoints: steps(Math.min(cat[0], ...cat.slice(1, 1 + others.length))), last_start: null }, { wing: 'bone', hunt: BONE, name: 'Bone Wing', best: 12, record: 12, checkpoints: [0, 10], last_start: null }],
+    last_wing: 'flooded', rules: { room_size: 5, door_every: 10, room_limit_ms: 180000, door_limit_ms: 600000, room_top: 300 }, gate: { need: 10, level, ok: level >= 10 && !short.length, short }, pays: PAYS, run: null,
+    last: { session: SID, wing: 'flooded', start: 11, top: 26, floors: 16, end_reason: 'died', ended_at: new Date().toISOString(), keys: [], withheld: 0 },
+    party: seats.map((s, i) => ({ ...s, best: { flooded: cat[i + 1], bone: 12 } })), field: { solo: { rank: 88, above: [], below: [] }, party: { rank: 41, above: [], below: [] } }, chest: chest() };
+  e.entry_gates = { tower: { need: 10, level, ok: level >= 10 && !short.length, short }, calls: {} };
+  e.hunt_after = { choice: 'wait', skill: null, grace_s: 60, job: null, now: null, last: null };
+  if (run !== null) e.hunt = { session_id: SID, hunt_id: 'the_burning_tower', ended: false, session: { id: SID, hunt: 'the_burning_tower', phase: 'live', preset: 0, entered_at: new Date(Date.now() - 6e5).toISOString() } };
+};
+const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+const openTower = async (page) => { await pressBar(page, 'tower'); return wait(page, (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).position === 'relative' && e.clientHeight > 60; }, W + '.bt-pane:not([hidden]) .bt-shaft', 9000); };
+const tab = async (page, id) => { await page.click(W + '.ik-tab[data-tab="' + id + '"]'); await page.waitForTimeout(350); };
+const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
+
+/* the page as a player sees it */
+const LOOK = (w) => {
+  const pane = document.querySelector(w + '.bt-pane:not([hidden])'), win = pane.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar'), side = pane.querySelector('.bt-side').getBoundingClientRect();
+  const said = (q) => { const e = pane.querySelector(q); return e && e.getClientRects().length ? e.textContent.trim() : ''; };
+  const whole = (q) => { const e = pane.querySelector(q); if (!e || !e.getClientRects().length) return false; const b = e.getBoundingClientRect(); return b.height > 8 && b.top >= win.top && b.bottom <= win.bottom && b.right <= win.right; };
+  const top = (q) => { const e = pane.querySelector(q); return !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().bottom <= side.bottom + 1; };
+  const lines = Array.from(pane.querySelectorAll('.bt-side *, .bt-foot *')).filter((e) => e.children.length === 0 && e.textContent.trim() && e.getClientRects().length);
+  const go = pane.querySelector('.bt-go');
+  return { plates: Array.from(pane.querySelectorAll('.bt-pl')).map((p) => Array.from(p.children).map((c) => c.textContent).join(' / ')), keeper: said('.bt-keeper'), nx: said('.bt-nx'), head: said('.bt-unlock .ik-sec'), need: said('.bt-need'),
+    low: Array.from(pane.querySelectorAll('.bt-lim.is-low b')).map((b) => b.textContent), why: said('.bt-why'), facts: said('.bt-facts'), run: said('.bt-run'), go: go && go.getClientRects().length ? (go.disabled ? 'off' : go.textContent) : '',
+    seen: ['.bt-go', '.bt-start select', '.bt-door .hw-after-pick'].filter((q) => !whole(q)), under: ['.bt-plates', '.bt-keeper', '.bt-need'].filter((q) => !top(q)),
+    over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1, small: lines.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.slice(0, 30)),
+    cut: lines.filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && e.tagName !== 'OPTION').map((e) => e.textContent.slice(0, 40)), picks: Array.from(pane.querySelectorAll('button.bt-lb')).map((b) => b.getAttribute('data-landing') + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')) };
+};
+
+/* TI-1: the server's own two functions, their text read out of the files that last made them, on three tables and a party finder of their shape */
+async function serverRule(overrides) {
+  const out = [], body = async (file, name) => { const s = await readFile(join(ROOT, 'supabase/migrations', file), 'utf8'), at = s.indexOf('create or replace function public.' + name + '('), end = s.indexOf('end $$;', at); if (at < 0 || end < 0) throw new Error('tower-iron: ' + name + ' is not in ' + file); return s.slice(at, end + 7); };
+  let mod;
+  if (overrides && overrides['src/session/tower-starts.js']) mod = await import('data:text/javascript,' + encodeURIComponent(overrides['src/session/tower-starts.js']));
+  else mod = await import('../src/session/tower-starts.js');
+  const db = new PGlite();
+  try {
+    await db.exec(`create table public.hr_session_modes (mode_id text primary key, checkpoint_every int); insert into public.hr_session_modes values ('burning_tower', 10);
+      create table public.hunt_party_members (party_id uuid, user_id uuid, slot int, seat int); create table public.tower_progress (user_id uuid, slot int, hunt_id text, best_floor int);
+      create function public.hr_hunt_party_of(p_user uuid, p_slot int) returns uuid language sql stable as $$ select party_id from public.hunt_party_members where user_id = p_user and slot = p_slot $$;`);
+    await db.exec(await body('2027-04-24-tower-climb.sql', 'hr_mode_checkpoints'));
+    await db.exec(await body('2027-05-08-catacombs.sql', 'hr_run_record'));
+    let seed = 7;
+    const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
+    const uid = '00000000-0000-4000-8000-00000000000a', pid = '00000000-0000-4000-8000-0000000000aa';
+    /* the starts the server would list for these bests (null: a hero who never ran it) */
+    const starts = async (bests, party) => {
+      await db.exec('delete from public.hunt_party_members; delete from public.tower_progress;');
+      for (let i = 0; i < bests.length; i++) {
+        if (party) await db.query('insert into public.hunt_party_members values ($1, $2, $3, $3)', [pid, uid, i]);
+        if (bests[i] !== null) await db.query('insert into public.tower_progress values ($1, $2, $3, $4)', [uid, i, 'g', bests[i]]);
+      }
+      return (await db.query("select public.hr_mode_checkpoints('burning_tower', public.hr_run_record($1, 0, 'g')) as c", [uid])).rows[0].c;
+    };
+    for (let k = 0; k < 400 && out.length < 3; k++) {
+      const n = 1 + rnd(4), base = rnd(12) * 10, bests = Array.from({ length: n }, () => (rnd(8) === 0 ? null : base + rnd(35))), list = await starts(bests, n > 1), heroes = bests.map((b, i) => ({ name: 'h' + i, best: b || 0 }));
+      const s = mod.startsNext({ every: 10, top: 1000, checkpoints: list, heroes }), at = JSON.stringify(bests);
+      if (!s) { out.push('TI-1 ' + at + ' says nothing beside the server\'s ' + list.join()); continue; }
+      if (list[list.length - 1] !== s.low || s.start !== s.need + 1 || list.includes(s.need)) out.push('TI-1 ' + at + ' reads a next start of ' + s.start + ', the server lists ' + list.join());
+      const names = s.short, lift = (skip) => bests.map((b, i) => (names.includes('h' + i) && 'h' + i !== skip ? Math.max(b || 0, s.need) : b));
+      if (!names.length || !(await starts(lift(null), n > 1)).includes(s.need)) out.push('TI-1 ' + at + ': ' + names.join(' and ') + ' clearing ' + s.need + ' does not open it on the server');
+      const left = names[rnd(names.length)];
+      if (left && (await starts(lift(left), n > 1)).includes(s.need)) out.push('TI-1 ' + at + ' names ' + left + ', whom the server does not wait for');
+      if (s.all !== (names.length === n)) out.push('TI-1 ' + at + ' says all: ' + s.all);
+    }
+    if (mod.startsNext({ every: 10, top: 1000, checkpoints: [0, 10], heroes: [{ name: 'a', best: 47 }] })) out.push('TI-1 a list the bests on screen do not explain is spoken for');
+  } finally { await db.close(); }
+  return out;
+}
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+    if (runs('TI-1')) fails.push(...await serverRule(overrides));
+    const play = async (id, env, viewport, body) => {
+      const { ctx, page, errors, s, up } = await open({ viewport: viewport || SIZES[0], before: iron, mutateEnv: env, shippedFonts: true });
+      if (!up || !(await openTower(page))) fails.push(id + ' CONTROL: the Tower did not open');
+      else await body(page, s, () => page.evaluate(LOOK, W));
+      if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    };
+    if (runs('TI-2', 'TI-3', 'TI-4')) for (const v of SIZES) await play('TI-2', world({ paid: 30 }), v, async (page, s, look) => {
+      for (const id of ['climb', 'catacomb']) {
+        if (id !== 'climb') await tab(page, id);
+        await page.waitForTimeout(500);
+        const r = await look(), at = ' on ' + id + ' at ' + v.width + ': ';
+        await shot(page, 'tower-iron-' + id + '-' + v.width);
+        if (r.go !== (id === 'climb' ? 'Enter Tower' : 'Enter Catacombs') || r.seen.length || r.over || r.under.length) fails.push('TI-2 out of view' + at + JSON.stringify([r.go, r.seen, r.under, r.over]));
+        if (r.small.length || r.cut.length) fails.push('TI-2 small or cut' + at + JSON.stringify([r.small, r.cut]));
+        const want = id === 'climb' ? ['Personal Best / Floor 37 / Tyler, Rank #214', 'Party Checkpoint / Floor 20 / Party Starts at 21', 'Next Milestone / Floor 40 / 3 Floors to Go'] : ['Personal Best / Room 26 / Tyler, Rank #88', 'Party Checkpoint / Room 10 / Party Starts at 11', 'Next Milestone / Room 30 / 4 Rooms to Go'];
+        if (r.plates.join() !== want.join()) fails.push('TI-2 the plates' + at + r.plates.join());
+        const line = id === 'climb' ? 'Tamsin must clear Floor 30. The party can then start at Floor 31.' : 'Tamsin must clear Room 20. The party can then start at Room 21.';
+        if (r.need !== line || r.low.join() !== 'Tamsin') fails.push('TI-3 the unlock line' + at + JSON.stringify([r.need, r.low]));
+        if (id === 'climb' ? !/^Goblin ScavengerGuards Floor 40\. Defeat within 10m\.Bronze KeyEvery Clear15,000 gpFirst Clear$/.test(r.keeper) || !/^Next Key Tier: Silver, Floor 80Keeper: Charred Pikeman43 Floors to Go$/.test(r.nx)
+          : !/^Keeper DunnGuards Room 30\. Defeat within 10m\.Start at Room 31/.test(r.keeper) || !/^Next Key: Bronze, Room 40Keeper: Keeper Dunn14 Rooms to Go$/.test(r.nx)) fails.push('TI-4 the next Keeper and key' + at + JSON.stringify([r.keeper, r.nx]));
+      }
+    });
+    if (runs('TI-3', 'TI-4')) {
+      await play('TI-3', world({ me: 13, others: [17, 14, 12], paid: 20, cat: [0, 0, 0, 0] }), null, async (page, s, look) => {
+        const r = await look();
+        if (r.need !== 'All heroes must clear Floor 20. The party can then start at Floor 21.') fails.push('TI-3 all of them reads ' + r.need);
+        if (/gp/.test(r.keeper) || !/^Next Key: Bronze, Floor 40Keeper: Goblin Scavenger27 Floors to Go$/.test(r.nx)) fails.push('TI-4 a landing already paid, under the first key, reads ' + JSON.stringify([r.keeper, r.nx]));
+        await tab(page, 'catacomb');
+        const c = await look();
+        await shot(page, 'tower-iron-first-room');
+        if (!/^Personal Best \/ None Yet \/ Tyler$/.test(c.plates[0]) || c.need !== 'All heroes must clear Room 10. The party can then start at Room 11.') fails.push('TI-3 a first descent reads ' + JSON.stringify([c.plates[0], c.need]));
+      });
+      await play('TI-3', world({ me: 24, others: [] }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-alone'); if (r.need !== 'Tyler must clear Floor 30 to start at Floor 31.' || !/^Checkpoint \/ Floor 20/.test(r.plates[1])) fails.push('TI-3 a hero alone reads ' + JSON.stringify([r.need, r.plates[1]])); });
+      for (const [w, line] of [[{ me: 24, others: [], cat: [0] }, 'Tyler must clear Room 10 to start at Room 11.'], [{ cat: [26, 26, 14, 12] }, 'Maela and Tamsin must each clear Room 20. The party can then start at Room 21.']]) await play('TI-3', world(w), null, async (page, s, look) => {
+        await tab(page, 'catacomb');
+        await page.waitForTimeout(500);
+        const r = await look();
+        if (r.need !== line || r.under.length || r.seen.length || r.cut.length) fails.push('TI-3 the Catacombs line at 1366: ' + JSON.stringify([r.need, r.under, r.seen, r.cut]));
+      });
+      await play('TI-3', world({ me: 182, others: [175, 171, 169] }), null, async (page, s, look) => { await page.waitForTimeout(1200); const r = await look(); await shot(page, 'tower-iron-past-the-picture'); if (r.need !== 'Tamsin must clear Floor 170. The party can then start at Floor 171.' || !/Guards Floor 190/.test(r.keeper) || r.nx) fails.push('TI-3 past the drawn floors reads ' + JSON.stringify([r.need, r.keeper, r.nx])); });
+    }
+    if (runs('TI-5')) await play('TI-5', world(), null, async (page, s, look) => {
+      const starts = (n) => sent(s, n);
+      let r = await look();
+      if (r.picks.join() !== '0,10,20*') fails.push('TI-5 the landings that are presses: ' + r.picks.join());
+      await page.$eval(W + '.bt-pane:not([hidden]) .bt-lb[data-landing="10"]', (b) => b.click());
+      await page.waitForTimeout(200);
+      r = await look();
+      if (!r.picks.includes('10*') || starts('hr_tower_start').length) fails.push('TI-5 a landing pressed: ' + r.picks.join() + ', sent ' + starts('hr_tower_start').length);
+      await tab(page, 'catacomb');
+      await page.click(W + '.bt-pane:not([hidden]) .bt-go');
+      await page.waitForTimeout(600);
+      const d = starts('hr_catacomb_start');
+      if (d.length !== 1 || d[0].body.p_wing !== 'flooded' || !JSON.stringify(d[0].body).includes(':10')) fails.push('TI-5 Enter Catacombs sent ' + JSON.stringify(d.map((c) => c.body)));
+      await tab(page, 'climb');
+      await wait(page, (w) => { const b = document.querySelector(w + '.bt-pane:not([hidden]) .bt-go'); return b && !b.disabled; }, W, 4000);
+      await page.click(W + '.bt-pane:not([hidden]) .bt-go');
+      await page.waitForTimeout(600);
+      const c = starts('hr_tower_start');
+      if (c.length !== 1 || c[0].body.p_landing !== 10) fails.push('TI-5 Enter Tower sent ' + JSON.stringify(c.map((x) => x.body)));
+    });
+    if (runs('TI-6')) for (const v of SIZES) await play('TI-6', world({ run: 25 }), v, async (page, s, look) => {
+      let r = await look();
+      await shot(page, 'tower-iron-running-' + v.width);
+      const left = () => s.calls.filter((c) => /leave/.test(c.name) || /leave/.test(String(c.body && c.body.verb))).length;
+      if (r.run !== 'Current Floor: 25WatchLeave Climb' || r.go || r.need) fails.push('TI-6 a climb under way reads ' + JSON.stringify([r.run, r.go, r.need]));
+      const n = left(), press = async (a) => { await page.click(W + '.bt-pane:not([hidden]) [data-hs-act="' + a + '"]'); await page.waitForTimeout(400); };
+      await press('bt-leave');
+      r = await look();
+      if (!/^Leave the climb and return to town\?/.test(r.run) || left() !== n) fails.push('TI-6 Leave asked ' + JSON.stringify(r.run) + ', sent ' + (left() - n));
+      await press('bt-stay');
+      if (left() !== n) fails.push('TI-6 Cancel left the climb');
+      await press('bt-leave'); await press('bt-leave-yes');
+      if (left() !== n + 1) fails.push('TI-6 the yes sent ' + (left() - n) + ' Leaves');
+    });
+    if (runs('TI-7')) {
+      await play('TI-7', world({ leader: 1 }), null, async (page, s, look) => { const r = await look(); if (r.go !== 'off' || !r.why) fails.push('TI-7 not the leader reads ' + JSON.stringify([r.go, r.why])); });
+      await play('TI-7', world({ short: [{ seat: 3, name: 'Tamsin', level: 9 }] }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-low-seat'); if (r.go !== 'off' || !/Level 10.*Tamsin: Level 9/.test(r.why) || r.seen.length) fails.push('TI-7 a seat under the Level reads ' + JSON.stringify([r.go, r.why, r.seen])); });
+      await play('TI-7', world({ me: 0, others: [], level: 8, paid: 0 }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-locked'); if (r.go || r.plates.length || !/Required Level10.*Level 8.*Floor 103,400 gp.*Floor 4015,000 gp and Bronze Key/.test(r.facts)) fails.push('TI-7 under the Level reads ' + JSON.stringify([r.go, r.facts])); });
+    }
+    if (runs('TI-8')) await play('TI-8', world(), null, async (page) => {
+      await tab(page, 'chest');
+      if (!(await wait(page, (w) => { const c = document.querySelector(w + '.bt-chest'); return c && c.hasAttribute('data-built') && c.textContent.length > 40; }, W, 5000))) fails.push('TI-8 the Hearth Chest did not load');
+      await page.click(W + '[data-hs-act="story"]');
+      await page.waitForTimeout(200);
+      await shot(page, 'tower-iron-story');
+      const on = await page.evaluate((w) => [document.querySelector(w + '.bt-story').getClientRects().length > 0, document.querySelectorAll(w + '.bt-pane:not([hidden])').length, document.querySelector(w + '.bt-story-link').textContent], W);
+      if (on.join() !== 'true,0,Close Story') fails.push('TI-8 the Story reads ' + on.join());
+      await page.click(W + '[data-hs-act="story"]');
+      await page.waitForTimeout(200);
+      if (await page.evaluate((w) => document.querySelector(w + '.bt-pane:not([hidden])').getAttribute('data-pane'), W) !== 'chest') fails.push('TI-8 closing the Story left the tab it was read over');
+    });
+    if (runs('TI-9')) {
+      const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: world() });
+      if (up) await pressBar(page, 'tower');
+      if (!up || !(await wait(page, (w) => !!document.querySelector(w + '.tt-pane.is-on .tt-go'), W, 6000))) fails.push('TI-9 the live window did not open');
+      const r = await page.evaluate((w) => ({ bt: document.querySelectorAll('.bt, .bt-shaft').length, tabs: document.querySelectorAll(w + '.hw-tab').length, asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /tower-iron|iron-tower|iron\/tower/.test(u)) }), W);
+      if (r.bt || r.tabs !== 3 || r.asked.length) fails.push('TI-9 with the switch off the window is not the live one: ' + JSON.stringify(r));
+      await ctx.close();
+    }
+  });
+}
+
+const PARTS = 'src/shell/windows/tower-iron/parts.js', STARTS = 'src/session/tower-starts.js';
+const MUTANTS = [
+  ['TI-1 a hero ON the landing is said to be under it', STARTS, 'ok: h.landing >= need', 'ok: h.landing > need'],
+  ['TI-1 the start is read from the best hero', STARTS, 'const low = Math.min(', 'const low = Math.max('],
+  ['TI-2 the press scrolls away with the page', 'src/styles/iron-tower.css', '.bt-pane { flex: 1; min-height: 0;', '.bt-pane { flex: none; min-height: 900px;'],
+  ['TI-6 the line stands while a climb runs', PARTS, 'const s = p.run === null ? startsNext(', 'const s = true ? startsNext('],
+  ['TI-4 a landing with no key hides the next one', PARTS, '(tier ? tier.from : null) : p.nextKey,', '(tier ? tier.from : null) : null,'],
+  ['TI-4 gold the account was paid is promised again', 'src/shell/windows/tower-iron/climb.js', 'f > (tw.firstPaid ?? tw.bestFloor)', 'f > tw.bestFloor'],
+  ['TI-6 Leave goes on one press', 'src/shell/windows/tower-iron.js', "sc.leaveAsk = action === 'bt-leave'; sc.msg = '';", "if (action === 'bt-leave') { leaveNow(ctx); } sc.msg = '';"],
+  ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) return \'<div class="bt"></div>\';', 'if (true) return \'<div class="bt"></div>\';'],
+];
+
+async function main() {
+  const only = (process.argv.find((a) => a.startsWith('--rules=')) || '').slice(8);
+  const g = { guard: 'tests/tower-iron.mjs', green: 'the line names who the server waits for, over 400 parties; the start and the press stand in view at both sizes; one start a press; Leave asks first; the switch off is the live window',
+    pure: null, checks: only ? (o, shots, opts) => checks(o, shots, { ...opts, rules: only.split(',') }) : checks, mutants: MUTANTS, companion: {}, judges: {} };
+  if (process.argv.includes('--mutate')) return mutate(g);
+  return plain(g);
+}
+
+main().then((code) => process.exit(code));

@@ -33,6 +33,7 @@ import { hideTip } from '../item-tip.js';
 import { offerForSale } from '../market-door.js';
 import { subjectOf, afterIt, huntHold } from './item-facts.js';
 import { friendSeats } from './item-presses.js';
+import { actAtStore } from './store-side.js';
 
 /** A plain stack whose sale comes to this or more is asked about first. */
 export const ASK_FROM = 5000;
@@ -51,6 +52,7 @@ export function actItem(ctx, action, ev, el, repaint) {
   const st = stateOf(ctx), { sc } = st, type = ev.type;
   /* the tooltip says less than the window open on the same thing: it stays down there */
   if (type === 'mouseover' && el.matches('.is-cur, .is-picked') && !st.sc.slot && subjectOf(st)) { hideTip(ctx.doc); return true; }
+  if (st.door && actAtStore(ctx, st, action, ev, el, repaint)) return true;
   if (type === 'keydown') return keyItem(ctx, st, ev, el, repaint);
   if (type !== 'click') return false;
   if (/^(pocket|piece-open|slot)$/.test(action)) hideTip(ctx.doc);

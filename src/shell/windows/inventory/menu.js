@@ -29,6 +29,8 @@ export function menuHtml(ctx, st, id) {
   const item = (act, label, on, extra, why) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + act + '"' + (extra || '') + off(on) + '>' + esc(label) + '</button>'
     + (!on && why ? '<small class="hw-mi-why" data-why="' + act + '">' + esc(why) + '</small>' : '');
   let h = '<b class="hw-menu-title">' + esc(itemName(id)) + '</b>';
+  /* beside an open Storage (?ui=iron) a press on the bag deposits: the count and Item Details are here, and nothing is selected (store-side.js) */
+  if (st.door) h += item('m-put', t('controls.deposit'), true) + (st.qty.get(id) > 1 ? item('m-some', t('chests.some_in'), true) : '') + item('m-look', t('details.title'), true);
   /* ammo a weapon looses loads into the quiver (state.js primaryOf) */
   const loads = loadsAmmo(st, id);
   const block = k === 'gear' || loads ? wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : t('bag.no_slot', { item: itemName(id) })) : '';
@@ -55,7 +57,7 @@ export function menuHtml(ctx, st, id) {
   else h += item('m-market', tw('controls.list_on_market'), !locked, '', lockedWhy);
   h += giveHtml(st, item);
   h += item('m-lock', locked ? t('controls.unlock') : t('controls.lock'), !!st.rules);
-  h += item('m-select', sc.sel.has(id) ? t('controls.deselect') : t('controls.select'), true);
+  if (!st.door) h += item('m-select', sc.sel.has(id) ? t('controls.deselect') : t('controls.select'), true);
   h += item('m-link', t('bag.link'), !!(ctx.account && ctx.account.social));
   /* The loot plan (what Dispatch loot does with it), then the pickup filter: the current one pressed, a plan the
      server would refuse for this item off with its reason on its own visible line (loot-dispatch.js planBlock). */

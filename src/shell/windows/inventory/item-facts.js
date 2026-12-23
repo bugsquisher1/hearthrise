@@ -53,6 +53,7 @@ export function subjectOf(st) {
     return id ? { key: 'worn:' + sc.worn, id, piece: wornPieceOf(st.cs, sc.worn), slot: sc.worn, qty: 1 } : null;
   }
   const id = sc.cursor;
+  if (st.door && sc.look !== id) return null;   // beside Storage a press moves the item: its menu opens this (store-side.js)
   return id && !sc.picking && st.qty.has(id) && selectedIds(sc, st.items).length < 2 ? { key: id, id, piece: null, slot: null, qty: st.qty.get(id) } : null;
 }
 
@@ -69,6 +70,7 @@ export function settleNext(st) {
   sc.itNext = null;
   if (was !== n.was) return;
   sc.piece = null; sc.worn = null; sc.cursor = null;
+  if (st.door) return;
   if (n.worn && st.eq[n.worn]) sc.worn = n.worn;
   else if (n.to && n.to.startsWith('rare:')) sc.piece = n.to.slice(5);
   else sc.cursor = n.to;

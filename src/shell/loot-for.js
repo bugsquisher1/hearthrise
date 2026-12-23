@@ -13,7 +13,7 @@
 // player who wears it, or it is SPARE:
 // the Back in town Sell spare gear row (bag-model.js spareSale, with the sidegrades, the later and the other-weight pieces kept out). Display only: every piece, count and number is the server's (the envelope's sections); the server judges the sale.
 // ════════════════════════════════════════════════════════════════════════
-import { judgePiece } from '../core/upgrade-pick.js';
+import { judgePiece, loadoutNeeds } from '../core/upgrade-pick.js';
 import { offWeightFor } from '../core/prize-fit.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
 import { ITEMS } from '../data/items.js';
@@ -131,12 +131,9 @@ export function spareOf(cs, bag, rules, shop, heroes) {
   return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted: wantedOf(cs, bag, heroes), isRare: isRareOnly });
 }
 
-/* What this hero's OTHER saved loadouts wear and the hero does not wear now (played 2026-12-23: the sale took Loadout 3's helm, and Equip Loadout
-   then refused the whole set). The loadout in use is the worn set, so a second copy of a worn piece is still spare. */
-function loadoutPieces(cs) {
-  const use = settingsOf(cs), worn = Object.values(equipmentOf(cs) || {});
-  return (presetsOf(cs) || []).filter((p) => !use || p.preset !== use.preset).flatMap((p) => Object.values(p.gear)).filter((id) => !worn.includes(id));
-}
+/* What this hero's saved loadouts wear and the hero does not wear now (played 2026-12-23: the sale took Loadout 3's helm, and Equip Loadout then refused
+   the whole set), by the rule the company's Start leaves them by (core/upgrade-pick.js loadoutNeeds). */
+const loadoutPieces = (cs) => Object.keys(loadoutNeeds(presetsOf(cs), (settingsOf(cs) || { discipline: null }).discipline, equipmentOf(cs)));
 
 /** The pieces of `bag` a hero of the company has a use for, a saved loadout's among them: what neither Sell spare gear nor the bag's Select outgrown takes. */
 export function wantedOf(cs, bag, heroes) {

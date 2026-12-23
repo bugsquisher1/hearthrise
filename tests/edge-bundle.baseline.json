@@ -1418,6 +1418,11 @@
         "bytes": 4187783,
         "on": "2026-12-23",
         "why": "the training limits: the engine reads a session's target level and names the two new ends, gold_reserve and target_level (S-218)"
+      },
+      {
+        "bytes": 4189529,
+        "on": "2026-12-23",
+        "why": "Start Hunt leaves a piece in the bag of the hero whose saved loadout wears it (upgrade-pick.js loadoutNeeds): it handed them to the other heroes"
       }
     ]
   }

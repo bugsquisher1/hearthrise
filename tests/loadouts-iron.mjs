@@ -487,6 +487,14 @@ async function keeps(open, shot, fails) {
     if (!/Staff/.test(await q.page.evaluate((w) => [...document.querySelectorAll(w + '.ld-gear > *')].map((e) => e.getAttribute('aria-label')).join('|'), W))) fails.push('LD-15 New Loadout does not show the staff that is on');
   }
   await close(q, fails, 'LD-15');
+  /* a Rare on over the plain boots it saved: not saved, and nothing for Equip Loadout to do (the server keeps the Rare on) */
+  const p = await window1(open, (e) => {
+    wears(L.KITS.axes)(e);
+    delete e.inventory.iron_boots;
+    e.pieces = { sell_left: 5, give_left: 0, pieces: [{ id: L.RARES.boots, base: 'iron_boots', slot: 'boots', rarity: 'rare', traits: [], signature: null, il: 20, worn: { slot: 0, equip_slot: 'boots' }, escrow: null, stored: false, sell: null }] };
+  }), pv = p.ok ? await read(p.page) : null;
+  if (!pv || pv.note !== 'Unsaved Gear' || pv.bad || pv.marked || pv.equip || !pv.over) fails.push('LD-15 a Rare on over the plain boots saved reads ' + JSON.stringify(pv));
+  await close(p, fails, 'LD-15');
   /* in a hunt the one in use is what the hunt plays; nothing is unsaved in its own weapon type, as the hunt's end saves it, and another type's is */
   for (const [gear, set, want] of [[light, null, ['', /Melee/, /Iron Hatchets/]], [L.KITS.staff, ['restoration', 'healer'], ['Unsaved Gear', /Healer/, /Staff/]]]) {
     const h = await window1(open, (e) => { L.kitsInHunt()(e); e.equipment = { ...gear }; if (set) Object.assign(e.hunt_settings, L.setOf(e, 0, ...set), { presets: e.hunt_settings.presets }); }), hv = h.ok ? await read(h.page) : null;
@@ -558,7 +566,7 @@ const MUTANTS = [
   ['LD-10 an empty tile opens the tab last used', 'src/shell/bar-draft.js', '  s.tab = !cur && kind ? kind : null;', '  s.tab = null;'],
   ['LD-11 the boards take the names\' room', 'src/styles/iron-loadouts.css', 'left: 452px; right: 0;', 'left: 552px; right: 0;'],
   ['LD-12 Chase says nothing', DIR + 'loadouts.js', "attrs: { 'data-tip': 'chase', 'aria-pressed': 'false' }", "attrs: { 'aria-pressed': 'false' }"],
-  ['LD-6 a piece taken off is not counted', DIR + 'loadout-bar.js', 'GEAR.filter((slot) => keyOf(gear[slot]) !==', 'GEAR.filter((slot) => gear[slot] && keyOf(gear[slot]) !=='],
+  ['LD-6 a piece taken off is not counted', DIR + 'loadout-bar.js', 'GEAR.filter((slot) => !isOn(', 'GEAR.filter((slot) => gear[slot] && !isOn('],
   ['LD-10 the page grows with its slot', 'src/styles/iron-loadouts.css', '.has-page { height: var(--hs-own-h); }', '.has-page { height: auto; }'],
   ['LD-13 a new role goes unsaid', 'src/shell/windows/inventory/iron-words.js', "return t('bag.iv_role_now'", "return null && t('bag.iv_role_now'"],
   ['LD-14 a piece that is not at hand is not marked', DIR + 'loadout-bar.js', "(g.gone || away[slot] ? ' is-gone' : '')", "(g.gone ? ' is-gone' : '')"],
@@ -573,7 +581,8 @@ const MUTANTS = [
   ['LD-15 it takes the role of what is worn', DIR + 'loadouts.js', 'role: (!(hunting && x.inUse) && roleOfSet((rowOf(x.preset) || {}).gear)) || x.role, wears', 'role: x.role, wears'],
   ['LD-15 it draws the bar of the weapon worn, and Save keeps that one', DIR + 'loadouts.js', 'sc.apart = other && !hunting;', 'sc.apart = false;'],
   ['LD-15 its own bar is read once and never again', DIR + 'builder.js', "at = inUse ? draftKey(draftFrom(live)) : '';", "at = '';"],
-  ['LD-15 a hunt with another weapon type says nothing of it', DIR + 'loadouts.js', 'unsaved = mine && (hunting ? other : changes.length > 0)', 'unsaved = mine && !hunting && changes.length > 0'],
+  ['LD-15 a hunt with another weapon type says nothing of it', DIR + 'loadouts.js', 'unsaved = mine && (hunting ? other : differs(gear, worn))', 'unsaved = mine && !hunting && differs(gear, worn)'],
+  ['LD-15 Equip Loadout is offered and changes nothing', DIR + 'loadout-bar.js', '|| (!!g && !!now && !g.piece && !g.gone && g.id === now.id)', ''],
   ['LD-15 in a hunt it draws the set at home', DIR + 'loadouts.js', '!on.row || (mine && hunting), gear', '!on.row, gear'],
   ['LD-9 the coach says setup', 'src/shell/key-words.js', "if (card.id === 'save_setup') return", "if (card.id === 'never') return"],
 ];

@@ -52,6 +52,8 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/inventory/hunt-supplies.js': 'what the hero carries on this hunt already: no press, and the item\'s tip on the pointer',
   'src/shell/windows/character/iron-overview.js': 'what the hero wears and its Traits: worn already, it asks nothing',
   'src/shell/windows/hunt-prep/loadout-bar.js': 'a loadout\'s gear and Action Bar: what the hero wore as it was saved, and each piece\'s tooltip is the item\'s own (item-tip.js), which says what it asks',
+  'src/shell/windows/action-iron/facts.js': 'Configure Action\'s runes and ammunition: a tier above the hero\'s skill stands dim with its Level in place of a count or price, and its tooltip and the facts beside the list say Requires (rune-supply.js and action-facts.js needs)',
+  'src/shell/windows/action-iron/page.js': 'Configure Action\'s one carried item: in the bag already, used from it, so it asks nothing here',
   'src/shell/windows/hunt-prep/loadouts.js': 'Hunt Supplies: food, drink and ammunition out of the hero\'s bag, used from it, so it asks nothing here',
   'src/shell/windows/hunt-iron-prep.js': 'the food, drink and shots each hero\'s bar uses already: no press; what the store sells is a name and a price',
   'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js huntHold), and a hero short of its Level reads Requires Level; a loot row\'s one press is Deposit',

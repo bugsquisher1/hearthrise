@@ -44,7 +44,7 @@ import { drawFor } from '../town-iron/brush.js';
 import { loadoutRack } from '../town-iron/loadout-rack.js';
 import { hideTip, showHtml } from '../item-tip.js';
 import { basicPress, draftDirty, dropDraft, gearOf, patchDraftTarget, pickSetup, readPicked, saveDraft as saveCopy } from './builder.js';
-import { awayOf, changesOf, freeTip, gearHtml, gearOfLoadout, gearTip, patchBar, readBar, slotTip } from './loadout-bar.js';
+import { awayOf, changesOf, differs, freeTip, gearHtml, gearOfLoadout, gearTip, patchBar, readBar, slotTip } from './loadout-bar.js';
 import { firstFree, keepPick, midHuntUse, useSetup, sendName } from './setups.js';
 
 const STANDS = ACTION_SET_LIMITS.presets;
@@ -75,7 +75,7 @@ function readOf(ctx, sc, repaint) {
   sc.apart = other && !hunting;
   const { view, reading } = readPicked(ctx, sc, repaint);
   const own = form || !on || !on.row || (mine && hunting), gear = gearOfLoadout(cs, on && on.row, own);
-  const changes = own || hunting ? [] : changesOf(gear, gearOfLoadout(cs, null, true)), unsaved = mine && (hunting ? other : changes.length > 0);
+  const worn = gearOfLoadout(cs, null, true), changes = own || hunting ? [] : changesOf(gear, worn), unsaved = mine && (hunting ? other : differs(gear, worn));
   return { cs, set, saved, hunting, inUse, view, reading, list, slots, count, full, form, at, on, dirty: !form && draftDirty(sc),
     gear, changes, unsaved, away: awayOf(cs, gear, changes, (n) => heroNameAt(ctx, n)), next: saved ? firstFree(saved) + 1 : 1 };
 }

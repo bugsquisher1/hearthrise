@@ -18,8 +18,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const ROAD_RULES = Object.freeze({
-  /* THE SWITCH: off, no hero reads a row of this file and the talents of src/data/talents.js play as they do. On, the other way round. */
-  live: false,
+  /* THE SWITCH, the server's (hr_talent_config.live): off, no hero is handed a Talent and every verb answers talents_closed. */
+  live: true,
   hearthMax: 10,          // ranks an attribute holds; more on it are Bonus Ranks
   favoredLevel: 20,       // the Favored Enemy opens
   vowLevel: 30,           // the first Vow
@@ -36,6 +36,9 @@ export const ROAD_RULES = Object.freeze({
   bothFrom: 300,
   bothEvery: 100,
   bothMax: 5,
+  /* a hero pays to MAKE a build, never to go back to one: this many new builds a weapon type are free, then each costs a reset */
+  newBuildsFree: 3,
+  savedBuildsMax: 32,
 });
 
 /* THE STEPS OF A ROAD, in the order they are walked */

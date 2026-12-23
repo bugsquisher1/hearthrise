@@ -947,6 +947,23 @@
 :root[data-ui="iron"] :is(.hsum, .haway) .hh-intent-msg { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .ir-party[hidden] { display: none; }
 :root[data-ui="iron"] .haway-rows[hidden] { display: none; }
+/* THE RETURN CARD READS AS THE APPROVED WINDOWS DO: its rows stand on the window's own charcoal under a hairline, never on a gray plate; the next
+   hunt's three facts stand in one line */
+:root[data-ui="iron"] .haway :is(.ir-roster, .haway-rows) { border: 0; border-image: none; padding: 0; }
+:root[data-ui="iron"] .haway .haway-rows > li, :root[data-ui="iron"] .haway .ir-roster tbody :is(th, td), :root[data-ui="iron"] .haway .ir-roster tbody tr + tr :is(th, td) {
+  padding-block: 5px; box-shadow: inset 0 1px 0 var(--k-rule-dark); }
+:root[data-ui="iron"] .haway .haway-rows > li { padding-inline: 0; }
+:root[data-ui="iron"] .haway .ir-roster tr > :first-child { padding-left: 0; }
+:root[data-ui="iron"] .haway .ir-roster tr > :last-child { padding-right: 0; text-align: right; }
+:root[data-ui="iron"] .haway .ir-roster thead th { color: var(--k-label); }
+:root[data-ui="iron"] .haway .ir-roster tbody th, :root[data-ui="iron"] .haway .haway-row b { color: var(--k-title); }
+:root[data-ui="iron"] .haway .ir-roster tr.is-first :is(th, td), :root[data-ui="iron"] .haway .ir-first dd { color: var(--k-ember-3); }
+:root[data-ui="iron"] .haway .hw-ledger-head.is-on { color: var(--k-head); }
+:root[data-ui="iron"] .haway-gone { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; color: var(--k-ember-3); }
+:root[data-ui="iron"] .haway .ir-rows { display: flex; flex-wrap: wrap; gap: 4px 32px; }
+:root[data-ui="iron"] .haway .ir-row:not([hidden]) { display: flex; align-items: baseline; gap: 10px; }
+:root[data-ui="iron"] .haway .ir-next:not([hidden]) ~ .haway-next { margin-top: 10px; }
+:root[data-ui="iron"] .haway-foot { background: var(--k-body); }
 :root[data-ui="iron"] .hsum-list .hsum-item, :root[data-ui="iron"] .hsum-loot .hsum-item { border-top: 0; min-height: 0; }
 :root[data-ui="iron"] .hsum-loot { padding: calc(1 * var(--m-ap)) calc(4 * var(--m-ap)); column-gap: 24px; }
 :root[data-ui="iron"] .hsum-loot .hsum-item { grid-template-columns: max(32px, var(--icon-1)) minmax(0, 1fr) auto; }

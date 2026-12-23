@@ -53,6 +53,7 @@
 // intent (CharacterSession.restartHunt) like every other.
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_INDEX } from '../data/alerts.js';
+import { SOUND_CUE } from '../data/sound-switches.js';
 import { alertsResidueOf as residueOf, alertShown } from './alert-prefs.js';
 export { alertShown, setAlertShown } from './alert-prefs.js';
 import { t } from '../render/player-text.js';
@@ -321,6 +322,7 @@ export function createAlertCenter(account, opts) {
       share: kind.share || null, glyph: kind.glyph, pending: false, msg: '', born: sinceLoad() }, c));
     if (c.kind === 'away' && c.session) track('away_recap_shown', { slot: cs.slot, minutes: c.minutes, still_hunting: !c.ended, levels: c.levels }, c.id);
     if (alerts.length > 32) alerts.length = 32;
+    if (c.cue && globalThis.dispatchEvent) globalThis.dispatchEvent(new CustomEvent(SOUND_CUE, { detail: { find: c.cue } }));   // a big find's chime (piece-words.js `cue`; sound-watch.js plays it)
     const fadeMs = kind.fadeMs;
     if (fadeMs) {
       const key = alerts[0].key;

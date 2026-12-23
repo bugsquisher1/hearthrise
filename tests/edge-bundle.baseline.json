@@ -1363,6 +1363,11 @@
         "bytes": 4211792,
         "on": "2026-12-22",
         "why": "hunt look-ahead (1618) on set/v0.3.38: hunt-look.js and its store statements"
+      },
+      {
+        "bytes": 4213962,
+        "on": "2026-12-23",
+        "why": "Very Rares roll on every ground (12-targets 8.14): 14 banned pairs in gear-steps.js, trait-roll.js fits a piece to a hero who can use both Traits, drop-hours.js notes"
       }
     ]
   }

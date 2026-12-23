@@ -18,7 +18,7 @@
 // THE RARITY LADDER (02 package 2: Plain, Rare, Very Rare, Signature), each in hunted hours a hero at the reference:
 //   plain       a base piece of the ground's tier, no Trait: the Scarce band (loot-bands.js BAND_TARGETS.scarce), about one an hour a slot a weight
 //   rare        a piece with ONE Trait, ANY slot, rolled by the ground (not by a monster row): one in 8 at depth 1 (lane/hunt-drops)
-//   very_rare   TWO Traits (the pair rule, 12-targets 8.1): 13-market 3.2's one in 400
+//   very_rare   TWO Traits (the pair rule, 12-targets 8.1), on every ground a Rare drops on, from Level 1: one in 80, a tenth of the Rares (8.14)
 //   signature   ONE given Signature on its home, 15-signature-candidates: 30 to 60. Not built: the ladder holds its hours for the content lane
 //               (24 section 3.5) and nothing rolls one. The flame never reads it (21 D-5) and neither does depth
 // `band` is each rung's [min, max]: the Lab tunes inside it, a value outside is red (tests/drop-formula.mjs DF-3).
@@ -34,7 +34,7 @@
 // A MADE PIECE (capes and jewelry are bench-made, never dropped: the 14 Traits on those slots roll here; the designer's call, made in this
 // lane at the band-floor lane's ask). A cape or a jewel made with a ground's PART (`made.part`: the field on the part one of its bodies drops,
 // imbuements.js's one-a-body rule) rolls a Trait from that ground's (ground, slot) cell with the same roller and the same hours: each make is
-// worth the hunted hours its part took to find, so a make rolls Rare at partHours / 8 and Very Rare at partHours / 400 (never pity: a bench
+// worth the hunted hours its part took to find, so a make rolls Rare at partHours / 8 and Very Rare at partHours / 80 (never pity: a bench
 // press is not a kill; never depth: a part carries none, so its odds and its rank roll as at depth 1, the flame's luck
 // read as on a drop). One Trait piece per 8 hunted hours of parts, made or found: the market sees the same Trait supply either way.
 //
@@ -58,17 +58,18 @@ export const DROP_HOURS = Object.freeze({
        old 15 being the reference company's deeper pace), so a four finds one about every 2 hunted hours anywhere, two or three an evening. Tyler 2026-12-12: "I want to
        look forward to hopping on to see if I looted xyz item to either a sell or b use". valueHours 20 (was 40): the hours its PRICE reads
        (src/core/piece-value.js), halved as the finds came twice as often and more, so what a hunt's Rares sell for an hour stays within the 5% the
-       redesign holds coin to; one sells for about half an hour of pay at its item Level. The Very Rare's and the Signature's prices (their own
-       drop hours) don't move */
+       redesign holds coin to; one sells for about half an hour of pay at its item Level. The Signature's price reads its drop hours */
     rare: Object.freeze({ everyHours: 8, valueHours: 20, band: Object.freeze([6, 12]) }),
-    very_rare: Object.freeze({ everyHours: 400, band: Object.freeze([300, 600]) }),
+    /* one in 80 hunted hours a hero at DEPTH 1 (claude/project-thread-it94d5, 2026-12-23, 12-targets 8.14; owner: "Give the open beta people
+       something to be excited about"; it was a planned 400 and rolled nowhere): a four finds one about every 20 hunted hours, every 10 at Depth
+       20, on any ground from Level 1, one for every ten Rares. valueHours 40: at the store it brings twice what a Rare of its rank does, which
+       keeps the gold ledger in its band (gate 7). What it is worth past that, players set on the Market */
+    very_rare: Object.freeze({ everyHours: 80, valueHours: 40, band: Object.freeze([60, 120]) }),
     signature: Object.freeze({ everyHours: 45, band: Object.freeze([30, 60]) }),
   }),
-  /* the rarities the Trait roller rolls, rarest first (one draw each, a hit on the rarer ends the kill's roll). RARES ONLY in v0.3.0
-     (designer, lane/traits-live, 2026-12-05; 20-v030-the-roads.md 1.1: Very Rare is the next patch). 'very_rare' joins first, as
-     ['very_rare', 'rare'], in the patch that ships it, once V7's pair step plays every ground a second Trait can come from (12-targets 8.1
-     step 4, 8.12). Its hours, band, pity and pair rule stay as data; a rarity not listed draws no die and moves no pity (trait-roll.js) */
-  rolls: Object.freeze(['rare']),
+  /* the rarities the Trait roller rolls, rarest first (one draw each, a hit on the rarer ends the kill's roll). A rarity not listed draws no die
+     and moves no pity (trait-roll.js). Very Rares joined on 2026-12-23, once V7's pair step had read every open ground (12-targets 8.14) */
+  rolls: Object.freeze(['very_rare', 'rare']),
   /* x1 at depth 1, x2 at depth 20 (lane/hunt-drops 2026-12-20; band 1.5 to 3 at the top), permille */
   depthPm: Object.freeze([1000, 2000]),
   topRankPm: 500,

@@ -149,6 +149,7 @@ for (const a of [['tests/lang-pack.mjs', '--write'], ['tests/module-preload.mjs'
 console.log('open-ground: ' + ids.join(', ') + ' opened on this tree, ' + (ids.length + FILES.length) + ' files staged (' + from + ' to ' + (from + ids.length + FILES.length - 1) + '). Still owed:\n'
   + '  its pay rows   node tools/balance-program/redesign/ground-pay.mjs --measure <out.json> --grounds ' + ids.join(',') + ', then this again with --pay <out.json>\n'
   + '  the edge size  node tests/edge-bundle.mjs --raise "<why>"\n'
+  + '  far under it   node tools/balance-program/redesign/far-gold-lines.mjs ' + ids.join(' ') + ', its rows into src/shell/hunt-list.js LOSES_GOLD_UNDER (qa11-words QW-GOLD)\n'
   + '  the Level pace tests/level-curve.mjs C1 goes red for a ground under Level 168: the careers are played again (its header, 2 to 3 h on 4 workers)\n'
   + '  the safety row docs/design/redesign/13-security-list.md\n'
   + '  the tests      node tools/guards-for.local.mjs --run');

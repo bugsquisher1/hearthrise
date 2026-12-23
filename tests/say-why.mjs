@@ -421,13 +421,16 @@ export const REASONS = Object.freeze({
     { cond: '!can || !!sc.wblockConfirm', words: "q.why === 'day_ending' ? t('work.block_day_ending', { hours: hoursWords(q.blockMs) }) : t('work.block_used', { max: whole(q.perDay) })", where: 'the work block quote line: not enough of today left, all of today\'s blocks bought, or how much more gold (work.block_quote_short); off while its own confirmation is open' },
     { cond: '!can || !!sc.wblockConfirm', words: "t(purse !== null && purse < q.price ? 'work.block_quote_short' : 'work.block_quote'", where: 'the work block quote line: how much more gold the next block needs' },
   ],
+  'src/shell/windows/work-bench.js': [
+    { cond: 'short || !!sc.pending || !!sc.benchAsk', words: 'short ? feeShort(cs, next.price)', where: 'the workstation\'s next tier: beside Buy, its price and how much more gold it takes (while the question is open the question stands there)' },
+  ],
   'src/shell/windows/work-jobs.js': [
     /* a kit-trade job (1073-k1-job-slice.sql): the row's quote line is the server's refusal in words; the job line above names a running job */
     /* a job row's Start (startable): one reason a line, each with the words that say it, so none can be dropped behind another.
        `off` is !startable(s, v); `!quoting` only turns a Start ON (a typed count being quoted keeps its press, QA pass 16 B), never off */
     { cond: '(off && !quoting) || sc.pending', words: '!q.ok ? shutWords(cs, r)', where: 'the quote is a refusal: the row\'s quote line says the trade Level, the ground to hunt, the day used, the fee' },
     { cond: '(off && !quoting) || sc.pending', words: 'const short = v.job ? null : shortOf(r, v.held)', where: 'the materials: the row names the one it lacks, how many are held and where it comes from (while a job runs the line above the rows says why)' },
-    { cond: '(off && !quoting) || sc.pending', words: 'poorOf(q, v.purse) ? feeShort(cs, q.fee)', where: 'the purse is under the fee on screen: the row says the fee and how much more it takes' },
+    { cond: '(off && !quoting) || sc.pending', words: 'poorOf(q, v.purse) ? feeShort(cs, startGold(q))', where: 'the purse is under the price on screen: the row says the price and how much more it takes' },
     { cond: '(off && !quoting) || sc.pending', words: "text(pane.querySelector('.hw-jobs-why'), v.why ||", where: 'the hero hunts, trains or fuels the Hearth: the line over the rows says which to stop' },
     { cond: '(off && !quoting) || sc.pending', words: 'offWords(list.why)', where: 'the list\'s last read was refused or lost: the line over the rows says so and that it is asked again' },
     { cond: '(off && !quoting) || sc.pending', words: "v.job ? t('work.jobs_one') : v.hold", where: 'a job runs: the card says so on its line under Start, and the line above the rows names it, with its Stop' },
@@ -801,7 +804,7 @@ const MUTANTS = [
     "  cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }); return send(() => Promise.resolve({ ok: true }), t('work.job_stopping'), () => t('work.job_stopped'));"],
   ['a job row short of a material is off with no words', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
   ['every Start is off while a job runs, with no words (QA pass 10)', 'src/shell/windows/work-jobs.js', "v.job ? t('work.jobs_one') : v.hold || ''", "v.hold || ''"],
-  ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) :', " : poorOf(q, v.purse) ? '' :"],
+  ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) :', " : poorOf(q, v.purse) ? '' :"],
   ['the bag lists on a paused market', 'src/shell/windows/inventory/menu.js', '  if (tradingShut(st.cs)) h +=', '  if (false) h +='],
   ['the market window never tells the bag', 'src/shell/windows/market-door.js', 'SHUT.set(cs, open === false);', 'SHUT.set(cs, false);'],
   ['the market watch never tells the bag', 'src/shell/windows/market-door.js', "typeof raw.enabled === 'boolean') noteTrading(cs, raw.enabled);", "typeof raw.enabled === 'boolean') noteTrading(cs, true);"],

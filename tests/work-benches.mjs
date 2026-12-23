@@ -46,6 +46,8 @@
 //   WA-STOP     an order stopped at every kind of instant, landed first or not: what it used and what it gave back are what it took, for a sure and a failing recipe
 //   WA-MAX      `max` is the materials in the bag and Storage, the work day left or the purse's tool, to the good; `max` starts and one lot more does not
 //   WA-FORGE    part of a lot, 0, a negative, a huge amount, a forged price, another key's amount, anon: refused and nothing moves; a key pressed twice starts once
+//   WB-GIFT     (1662-bench-gift.sql) the first lighting gives tier 2 to who is at Level 21 or more in a workstation's trade, once and at no gold; a Level
+//               reached later, the switch off and on, a tier already held and a trade with no workstation get nothing
 //   WB-ORDER    a Wanted order for a tool is not_tradeable while dark and takes no gold; lit it is placed
 // Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
 //
@@ -672,6 +674,26 @@ const ARMS = {
     return p;
   },
 
+  'WB-GIFT': async (db) => {
+    const out = [], SW = "update public.hr_flags set enabled = $1, opened_at = null where key = 'work_benches'";
+    /* a world whose switch was never lit, whatever an arm before did */
+    await db.exec('alter table public.hr_flags disable trigger hr_bench_gift'); await db.query(SW, [false]); await db.exec('alter table public.hr_flags enable trigger hr_bench_gift');
+    const a = await company(db), b = await company(db);
+    for (const [u, t, l] of [[a, 'cooking', 21], [a, 'smithing', 45], [a, 'runecutting', 20], [a, 'mining', 60], [b, 'cooking', 20], [b, 'smithing', 21]]) await setTrade(db, u, t, l);
+    await setTier(db, b, 'smithing', 3); await setPurse(db, a, 1000);
+    const tiers = async (u) => JSON.stringify(Object.fromEntries((await q(db, 'select trade, tier from public.account_work_benches where user_id = $1 order by trade', [u])).map((r) => [r.trade, r.tier])));
+    const rows = () => one(db, "select count(*)::int from public.player_ledger where user_id in ($1, $2) and intent like 'work\\_bench\\_gift:%' and gold = 0", [a, b]);
+    await lit(db);
+    if (await tiers(a) !== '{"cooking":2,"smithing":2}') out.push('WB-GIFT Cooking 21, Smithing 45, Runecutting 20 and Mining 60 were given ' + await tiers(a));
+    if (await tiers(b) !== '{"smithing":3}') out.push('WB-GIFT a held tier 3 and Cooking 20 read ' + await tiers(b));
+    if (await purse(db, a) !== 1000 || await rows() !== 2) out.push('WB-GIFT the purse reads ' + await purse(db, a) + ' and the journal ' + await rows() + ' gifts');
+    const at = await one(db, "select opened_at::text from public.hr_flags where key = 'work_benches'");
+    for (const t of ['cooking', 'woodcrafting']) await setTrade(db, b, t, 30);
+    await lit(db, false); await lit(db); await db.query(SW, [false]); await db.query(SW, [true]);
+    if (await tiers(b) !== '{"smithing":3}' || await rows() !== 2) out.push('WB-GIFT a Level reached after the first lighting was given ' + await tiers(b));
+    if (!at || await one(db, "select opened_at::text from public.hr_flags where key = 'work_benches'") !== at) out.push('WB-GIFT the moment moved');
+    return out;
+  },
   'WB-ORDER': async (db) => {
     const p = [];
     const u = await company(db, { level: 99 });
@@ -698,7 +720,7 @@ async function run(db, only) {
   return problems;
 }
 
-const BUY = 'public.hr_bench_buy(integer,text,integer,bigint,uuid)', START = 'public.hr_trade_job_begin(integer,text,integer,bigint,bigint,uuid)';
+const GIFT = 'public.hr_bench_gift()', BUY = 'public.hr_bench_buy(integer,text,integer,bigint,uuid)', START = 'public.hr_trade_job_begin(integer,text,integer,bigint,bigint,uuid)';
 const OPEN = 'public.hr_trade_open_of(uuid,integer,text)', QUOTE = 'public.hr_trade_job_quote(uuid,integer,text,integer)', TOWN = 'public.hr_work_town_of(uuid)';
 const DUE = 'public.hr_work_tools_due(bigint,bigint,bigint,bigint,bigint)', ORDER = 'public.hr_market_wanted_open_good()';
 const CLOSE = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', ROWS = 'public.hr_trade_quotes_of(uuid,integer,text)';
@@ -743,6 +765,11 @@ const MUTANTS = [
   { arm: 'WA-MAX', name: 'an amount past the work day starts', fn: 'public.hr_trade_order_decide(uuid,integer,text,bigint)', find: 'if p_amount > v_cap then', repl: 'if false then' },
   { arm: 'WA-FORGE', name: 'part of a lot starts', fn: 'public.hr_trade_order_decide(uuid,integer,text,bigint)', find: 'or p_amount % v_lot <> 0 then', repl: 'then' },
   { arm: 'WA-FORGE', name: 'the amount is not in the key', fn: START, find: "'a' || p_amount end", repl: "'a' end" },
+  { arm: 'WB-GIFT', name: 'every lighting gives', fn: GIFT, find: 'or old.opened_at is not null then', repl: 'then' },
+  { arm: 'WB-GIFT', name: 'the moment can be cleared', fn: GIFT, find: 'new.opened_at := old.opened_at; return new;', repl: 'return new;' },
+  { arm: 'WB-GIFT', name: 'Level 20 is given one', fn: GIFT, find: '>= b.opens', repl: '>= b.opens - 1' },
+  { arm: 'WB-GIFT', name: 'the third tier is given', fn: GIFT, find: 'where b.tier = 2 and', repl: 'where b.tier = 3 and' },
+  { arm: 'WB-GIFT', name: 'a held tier is taken down', fn: GIFT, find: 'on conflict (user_id, trade) do nothing', repl: 'on conflict (user_id, trade) do update set tier = 2' },
   { arm: 'WB-OPEN', name: 'a lit switch keeps an old fee', fn: CLOSE, find: '  if v_unused > 0 and j.fee > 0 then', repl: "  if v_unused > 0 and j.fee > 0 and not public.hr_flag_on('work_benches') then" },
 ];
 
@@ -751,6 +778,8 @@ async function main() {
   /* the server's clock reads hr.test_now, so an arm can pass time */
   await H.pinDice(db);
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
+  /* the one gift of 1662 is spent before any arm lights the switch, so an arm's tiers are its own; WB-GIFT opens a world where it is not */
+  await lit(db); await lit(db, false);
   const oi = process.argv.indexOf('--only'), only = oi > 0 ? process.argv[oi + 1].split(',') : null;
   if (process.argv.includes('--mutate')) {
     const clean = await run(db, only);

@@ -1316,6 +1316,10 @@ The full day with its hall sits 0.3 of a point over its range: it has something 
 
 A company past a gate at the apply buys the tier before it works those recipes again. MEASURED on 21 December: no live company has a making trade at Level 21 (the highest is Cooking, just under it), so nobody loses a recipe today. The release note says it plainly. The Crowns tool of 3.7 waits for the Crowns store.
 
+**A company past a gate already (2026-12-23, the owner: "Yes").** The first time the switch is lit, every account at Level 21 or more in Cooking, Smithing, Woodcrafting or Runecutting is given that trade's Sturdy tier free, so nobody loses jobs it had. Once an account and trade, by the Level held at that moment; higher tiers are bought as by everyone. Built in `1662-bench-gift.sql` (S-223), proven by `tests/work-benches.mjs` WB-GIFT.
+
+**Today's Work window** shows the same tool price and sells the same tiers (`src/shell/windows/work-bench.js`), because phones keep it. Proven by `tests/alpha-windows-work.mjs` AW-WB.
+
 ### 4.20 Work ordered by an exact amount (2026-12-22, game designer; the owner: "600 turnip juice", "instead of 2 hours of turnip juice")
 
 **How it plays.** The player orders goods, not hours: 600 Turnip Juice takes 600 turnips and makes 600. The time is shown beside it.

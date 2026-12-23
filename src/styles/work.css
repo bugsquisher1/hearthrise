@@ -157,3 +157,26 @@
 
 /* what the picked job's trade is, under its name (work-jobs.js aboutHtml) */
 .hw-jobs-detail .hw-job-about { display: block; margin: 2px 0 6px; color: var(--ink-2); }
+
+/* THE TOOL AND THE WORKSTATION (work-bench.js; only while the server's benches are lit): the tool's line under Start, then the tier owned and the
+   next one with its Buy, across the card */
+.hw-jobs-detail > .hw-work-row > .hw-job-tool { flex: 1 1 100%; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); }
+.hw-jobs-detail > .hw-work-row > .hw-job-tool:empty, .hw-bench[hidden], .hw-bench [hidden] { display: none; }
+.hw-jobs-detail > .hw-work-row > .hw-job-tool.is-due { color: var(--ink); }
+.hw-bench { position: relative; flex: 1 1 100%; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: var(--t-small); line-height: 1.35; }
+.hw-bench p { margin: 0; }
+.hw-bench-own { font-weight: 700; color: var(--gold-2); }
+.hw-bench-next:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+.hw-bench-next small { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-bench-next > .hh-tool { flex: none; }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  /* a sheet's card has one row: the tool stands under it only when the start pays for one or takes one, the workstation only once its next tier can
+     be bought, and that question lies over the list */
+  .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: wrap; row-gap: 2px; }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-line-name { flex: 1 1 0; }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool { font-size: var(--t-micro); }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool:not(.is-due), .hs-win .hw-bench:not(.is-open), .hs-win .hw-bench-own { display: none; }
+  .hs-win .hw-bench { padding-top: 0; }
+  .hs-win .hw-bench-next > .hh-tool { min-height: 40px; }
+  .hs-win .hw-bench > .hw-confirm { position: absolute; inset: 0 0 auto; z-index: 2; margin: 0; }
+}

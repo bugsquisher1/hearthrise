@@ -8,8 +8,8 @@
     "steps": 1,
     "into": {
       "shadow": [
-        "stone",
-        7
+        "mithril",
+        1
       ]
     }
   },

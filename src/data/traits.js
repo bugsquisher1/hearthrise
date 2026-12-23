@@ -279,11 +279,11 @@ export const TRAITS = Object.freeze({
   /* QUICKTHORN MAZE's five (the designer, 2026-12-23), one a seat as every ground under Level 40, in a gardener's words. Three sit on
      jewelry (the ring, the necklace, the earrings), which no ground under Level 24 gives a home, so a hero of 18 finds a first blue one here */
   first_bloom: T({ n: 75, name: 'First Bloom', slot: 'ring', raises: 'offense', key: 'fresh', source: 'quickthorn_maze', seat: 'ranger',
-    when: W('target_hp_pct', 'gt', 75), tip: '+{pct}% damage vs targets above 75% health' }),
+    when: W('target_hp_pct', 'gt', 65), tip: '+{pct}% damage vs targets above 65% health' }),
   evergreen: T({ n: 76, name: 'Evergreen', slot: 'necklace', raises: 'heal', key: 'mass_heal', source: 'quickthorn_maze', seat: 'healer',
     when: W('allies_below', 'gte', 2, 'under_80'), tip: '+{pct}% healing while 2+ party members are below 80% health' }),
   deadheading: T({ n: 77, name: 'Deadheading', slot: 'gloves', raises: 'offense', key: 'execute', source: 'quickthorn_maze', seat: 'melee_dps',
-    when: W('target_hp_pct', 'lt', 35), tip: '+{pct}% damage vs targets below 35% health' }),
+    when: W('target_hp_pct', 'lt', 30), tip: '+{pct}% damage vs targets below 30% health' }),
   high_hedge: T({ n: 78, name: 'High Hedge', slot: 'belt', raises: 'defense', key: 'fresh', source: 'quickthorn_maze', seat: 'tank',
     when: W('target_hp_pct', 'gt', 60), tip: '−{pct}% damage taken while your target is above 60% health' }),
   hard_frost: T({ n: 79, name: 'Hard Frost', slot: 'earrings', raises: 'offense', move: 'spell', key: 'execute', source: 'quickthorn_maze', seat: 'mage',

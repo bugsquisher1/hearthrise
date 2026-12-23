@@ -368,10 +368,12 @@ function openSupplies(ctx, el, hit, repaint) {
   if (!equip) startDraft(cs);
   closePop(el);
   SAYS.set(el, '');
+  const place = () => { if (typeof ctx.place === 'function') ctx.place(); };   // a tip that stands where the window opens waits for it (hud-room.js dockTownCoach)
   /* the bar's own sockets keep it open: a press on another kind is still a press in Supplies */
-  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { closePop(el); dropDraft(cs); }, mayClose: () => { const ok = mayClose(cs); if (!ok) repaint(); return ok; } });
+  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { closePop(el); dropDraft(cs); place(); }, mayClose: () => { const ok = mayClose(cs); if (!ok) repaint(); return ok; } });
   repaint();
   standClear(el, win, hit);
+  place();
   win.querySelector('.ik-cell').focus({ preventScroll: true });
 }
 

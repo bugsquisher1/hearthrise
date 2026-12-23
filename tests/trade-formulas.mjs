@@ -437,7 +437,7 @@ const SQL_MUTANTS = [
   ['the store twin sells a draught', 'public.hr_trade_store_ask(text,integer)', "and line in ('meal', 'charge')", ''],
   ['the contest twin rounds', 'public.hr_trade_behind_pm(integer)', 'floor(1000::float8 / v_out)', 'round(1000::float8 / v_out)'],
   ['the tool-life twin ignores quality', 'public.hr_trade_tool_life_ms(integer)', 'c.tool_life_rung_pm * least(2, greatest(0, coalesce(p_q, 0)))', '0'],
-  ['the bound twin ignores the tool', 'public.hr_trade_job_bound(text,integer,integer,boolean,integer,integer,integer,bigint)', 'least(1200, greatest(1, coalesce(p_tool_pm, 1000)))', '1000'],
+  ['the bound twin ignores the tool', 'public.hr_trade_job_bound(text,integer,integer,boolean,integer,integer,integer,bigint)', 'least(1320, greatest(1, coalesce(p_tool_pm, 1000)))', '1000'],
   ['the fee twin rounds down', 'public.hr_trade_job_fee(text,integer,integer)', '* greatest(0, coalesce(p_count, 0)) + 999, 1000)', '* greatest(0, coalesce(p_count, 0)), 1000)'],
   ['the fee twin charges a part', 'public.hr_trade_job_fee(text,integer,integer)', 'if not v_final then return 0; end if;', ''],
 ];

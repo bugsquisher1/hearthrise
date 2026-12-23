@@ -68,7 +68,7 @@ function hallOf(X) {
 function fight(X, o = {}) {
   const windows = [];
   const res = X.play.run(GROUND, o.L || 75, o.roles || ['tank', 'ranger', 'mage', 'healer'], { ground: hallOf(X), spanMs: o.spanMs || 2 * MINUTE,
-    windowMs: o.cut || 30000, dropEnded: true, ...(o.bar ? { bar: o.bar } : {}), ...(o.equipment ? { equipment: o.equipment } : {}), onWindow: (w) => windows.push(w) });
+    windowMs: o.cut || 30000, dropEnded: true, ...(o.bar ? { bar: o.bar } : {}), ...(o.options ? { options: o.options } : {}), ...(o.equipment ? { equipment: o.equipment } : {}), onWindow: (w) => windows.push(w) });
   const kinds = {};
   for (const w of windows) for (const [id, r] of Object.entries(w.units || {})) kinds[id] = r[0];
   return { res, windows, kinds, ev: windows.flatMap((w) => w.events || []) };
@@ -181,7 +181,8 @@ async function guard(X) {
   setRow(X, BOSS, { hp: 900, atk: 1, aim: 1, phases: { ...EM[BOSS].phases, enrageAtkPm: 1000000 } });
   if (holds[0]) setRow(X, holds[0].adds[0].monster, { atk: 1, aim: 1 });
   {
-    const ways = CUTS.map((cut) => fight(X, { cut, roles: ['tank', 'healer'], spanMs: 5 * MINUTE }));
+    /* (the Healer at Distance 5, where these dice were found: from its default, 3 since 2026-12-23, his enraged blows miss and the two fell him on the first try, so nothing resets) */
+    const ways = CUTS.map((cut) => fight(X, { cut, roles: ['tank', 'healer'], spanMs: 5 * MINUTE, options: (role) => (role === 'healer' ? { distance: 5 } : {}) }));
     for (const f of ways) if (keyOf(f) !== keyOf(ways[0])) bad.push('GB-RESET the cuts disagree: the ' + (f === ways[1] ? '30 s' : '10 min') + ' cut moves an event');
     const f = ways[0], hask = bossUnit(f), kind = holds[0] ? holds[0].adds[0].monster : '';
     const said = f.ev.filter((e) => e.type === 'boss_phase' && e.u === hask);

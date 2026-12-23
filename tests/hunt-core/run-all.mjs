@@ -10,6 +10,7 @@
 //   node tests/hunt-core/run-all.mjs --mutate   every file's cases and mutants (the nightly, behind tools/mutant-gate.mjs; a push
 //                                               that edits a file here plays that file's, tools/lib/night-proofs.mjs)
 //   node tests/hunt-core/run-all.mjs leash grid  just those (with or without --mutate)
+//   ...--shard=K/N                              every Nth of those files from the Kth
 //   node tests/hunt-core/leash.mjs              one file, cases and mutants
 //
 // THE MUTANTS WAIT FOR THE NIGHT (Tyler, 2026-12-23). They ran inside the plain step, so no gate ever skipped them: about half of its
@@ -29,7 +30,14 @@
 // on 45939361593, so it stands alone in economy-selftests-5.
 // ci-step: economy-selftests-5 | Hunt core — movement, leash, world step (cases; the mutants at night)
 // ci-run: node tests/hunt-core/run-all.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate
+// THE MUTANTS IN THREE JOBS (2026-12-23): v0.3.39's release run (51335892552) edited hunt-core tests, so one job played the cases (504 s) and then
+// their mutants (1,418 s): 33 of the run's 40 minutes. On that run's own times each third is 7 to 8 min of work.
+// ci-step: economy-selftests-6 | Hunt core, mutants shard 1 of 3
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=1/3
+// ci-step: economy-selftests-7 | Hunt core, mutants shard 2 of 3
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=2/3
+// ci-step: economy-selftests-8 | Hunt core, mutants shard 3 of 3
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=3/3
 import { readdirSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -108,6 +116,15 @@ export function picked(files, changed, graphOf = () => readHarness(join(DIR, '..
 const AT = 'tests/hunt-core/';
 const HELPERS = ['tests/_mutant-batch.mjs', 'tests/_mutant-verdict.mjs'];
 
+/** `--shard=K/N` as [K, N]; null without one; NaN when it is malformed. */
+export function shardArg(argv) {
+  const a = argv.find((x) => x.startsWith('--shard')); if (!a) return null;
+  const m = /^--shard=(\d+)\/(\d+)$/.exec(a);
+  return m && +m[1] >= 1 && +m[1] <= +m[2] ? [+m[1], +m[2]] : NaN;
+}
+/** Every Nth file from the Kth: N shards hold every file once. */
+export const shardOf = (files, shard) => (shard ? files.filter((_, i) => i % shard[1] === shard[0] - 1) : files);
+
 /** A day's verdict on a file: red too when it never said that its mutants wait. */
 export const verdictOf = (r, mutate) => (mutate || r.code !== 0 || r.out.split('\n').includes(CASES_ONLY_SAID) ? r
   : { ...r, code: 1, out: r.out + '\nDAY  ' + r.f + ' did not stop after its cases: call casesDone(R) (tests/_mutant-batch.mjs) where its mutants begin' });
@@ -122,8 +139,12 @@ async function main(argv) {
   const only = argv.filter((a) => !a.startsWith('-'));
   const mutate = argv.includes('--mutate');
   const all = readdirSync(DIR).filter((f) => f.endsWith('.mjs') && f !== 'run-all.mjs').sort();
-  const files = picked(all, mutate ? scopeOf(process.env) : null).filter((f) => !only.length || only.includes(f.replace(/\.mjs$/, '')));
-  if (!files.length) { console.error('run-all: no hunt-core test files matched'); return 1; }
+  const shard = shardArg(argv);
+  if (Number.isNaN(shard)) { console.error('run-all: want --shard=K/N, 1 <= K <= N'); return 2; }
+  const whole = picked(all, mutate ? scopeOf(process.env) : null).filter((f) => !only.length || only.includes(f.replace(/\.mjs$/, '')));
+  if (!whole.length) { console.error('run-all: no hunt-core test files matched'); return 1; }
+  const files = shardOf(whole, shard);
+  if (!files.length) { console.log(`hunt-core: shard ${shard.join('/')} holds none of the ${whole.length} file(s) to play (${whole.join(', ')})`); return 0; }
   if (mutate) delete process.env.HR_CASES_ONLY; else process.env.HR_CASES_ONLY = '1';
   const t0 = Date.now();
   const results = (await pool(files, POOL, runOne)).map((r) => verdictOf(r, mutate));
@@ -134,7 +155,7 @@ async function main(argv) {
     if (r.code !== 0) { red++; console.log(r.out.trim().split('\n').map((l) => '    ' + l).join('\n')); }
   }
   const top = results.filter((r) => r.heap).sort((a, b) => b.heap.heapMB - a.heap.heapMB)[0];
-  console.log('hunt-core' + (mutate ? ', cases and mutants' : ', cases') + ': ' + (results.length - red) + '/' + results.length + ' green, ' + Math.round((Date.now() - t0) / 1000) + ' s, ' + POOL + ' at a time'
+  console.log('hunt-core' + (mutate ? ', cases and mutants' : ', cases') + (shard ? ', shard ' + shard.join('/') + ' of ' + whole.length + ' files' : '') + ': ' + (results.length - red) + '/' + results.length + ' green, ' + Math.round((Date.now() - t0) / 1000) + ' s, ' + POOL + ' at a time'
     + (top ? ', top heap ' + top.heap.heapMB + ' MB (' + top.f + ') of a ' + HEAP_BUDGET_MB + ' MB budget' : ''));
   return red ? 1 : 0;
 }

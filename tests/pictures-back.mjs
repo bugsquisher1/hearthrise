@@ -11,7 +11,7 @@
 //   PB-3  a failure the connection never noticed is asked again after AGAIN_MS, and a file that is not there TRIES times, never for good
 //   PB-4  the game mounts it, behind its door (src/shell/watch-doors.js)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Pictures after a dropped connection - a picture or frame asked for offline comes back with the line, no broken mark, no endless asking
+// ci-step: in-page-74 | Pictures after a dropped connection - a picture or frame asked for offline comes back with the line, no broken mark, no endless asking
 // ci-run: node tests/pictures-back.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/pictures-back.mjs --mutate
 // mutant-anchors: src/shell/pictures-back.js src/app/boot.js

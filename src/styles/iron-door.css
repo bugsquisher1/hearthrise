@@ -182,6 +182,8 @@
 :root[data-ui="iron"] .id-kit dt { font-size: var(--t-micro); line-height: 1.1; color: var(--k-tab-n); }
 :root[data-ui="iron"] .id-kit dd { margin: 0; font-size: var(--t-micro); font-weight: 700; line-height: 1.2; color: var(--k-value); }
 :root[data-ui="iron"] .id-grow { line-height: 1.3; color: var(--k-ink); text-wrap: balance; }
+/* Polish filled lines here and in the weapon rules to 1 and 5 px of the edge: a computer that draws letters a hair wider broke one, and the page scrolled at 1366 x 768 */
+:root[data-ui="iron"] :is(.id-grow, .id-rule):is(:lang(pt), :lang(pl)) { letter-spacing: -.01em; }
 :root[data-ui="iron"] .id-create > .id-go { position: relative; display: flex; align-items: center; gap: calc(4 * var(--m-ap)); padding-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"]:not(:lang(en)) .id-go > button { min-width: 0; padding-inline: calc(4 * var(--m-ap)); letter-spacing: 0; }
 :root[data-ui="iron"] .id-need { margin-left: auto; color: var(--k-tab-n); }

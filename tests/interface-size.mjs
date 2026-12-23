@@ -14,7 +14,7 @@
 //   IS-4  at 140% no window cuts a word or lays one over another that stands clear in the same window at 100%, in English and in Polish
 //         (2026-12-23: a box measured in art px lost up to a seventh of its width, and Windows at 125% cut the same words)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Interface Size - offered where it fits, drawn by one game, whole art px, no word cut at 140%
+// ci-step: in-page-74 | Interface Size - offered where it fits, drawn by one game, whole art px, no word cut at 140%
 // ci-run: node tests/interface-size.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/interface-size.mjs --mutate
 // mutant-anchors: src/render/interface-size.js src/render/size-frame.js src/app/boot.js src/styles/tokens.css

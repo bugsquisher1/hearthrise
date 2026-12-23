@@ -6,6 +6,7 @@
 //   the left      the trade's jobs, the trade's Level and XP (what the order on the board adds), and its workstation with the next tier
 //   the board     the job as a conversion on its work surface, the order under it, or the job the picked hero works (./order.js)
 //   the foot      the purse, the picked hero's work time left, when the day turns, Buy Job Time
+//   the ready     over a hunt on the smallest laptop screen, the jobs the hero can start after it (./after.js)
 //
 // ../work.js fetches this body, its words (src/data/text/late/bench.js) and its sheet (src/styles/iron-work.css) the first time the window is
 // drawn under the switch, and hands it every patch and press. The parts: ./order.js (the board), ./benches.js (the workstations). `sc` is the
@@ -37,6 +38,7 @@ import { workBlocksPaneHtml } from '../time-rule-pane.js';
 import { paintFaces, faceHtml, heroesOf, span } from '../shop-iron/parts.js';
 import { typeWords } from '../inventory/item-facts.js';
 import { patchBoard, actBoard, orderXp } from './order.js';
+import { afterHtml, afterPress, patchAfter } from './after.js';
 import { tiersHtml, tiersAskHtml, patchTiers, actTiers, benchOf, TOOL_ITEMS } from './benches.js';
 
 /* THE RACK'S ORDER: the trades that ship, gathering first then making, as the prototype hung them */
@@ -82,10 +84,10 @@ function build(root) {
     + '<div class="ik-bar xp wk-prog-bar"><i></i><i class="wk-gain" aria-hidden="true"></i></div><p class="wk-prog-next"></p><p class="wk-prog-gain"></p></div>'
     + IK.sec(t('bench.station'), { cls: 'wk-bench-h' }) + '<div class="wk-bench-now"><p class="wk-bn-l"><b class="wk-bn-name"></b><span class="wk-bn-tier"></span></p>'
     + '<div class="wk-steps" aria-hidden="true"></div><p class="wk-bn-next"></p><p class="wk-bn-all">' + IK.btn(t('bench.all_stations'), { act: 'wtiers', link: true, cls: 'wk-link' }) + '</p></div>'
-    + '</div><div class="wk-board"></div></div>'
+    + '</div><div class="wk-board"></div></div>' + afterHtml()
     + '<div class="wk-foot"><span class="wk-coin"><i class="wk-coin-i" aria-hidden="true"></i><b class="wk-purse"></b></span><i class="ik-vdiv" aria-hidden="true"></i>'
     + '<span class="wk-dayw"></span><i class="ik-vdiv" aria-hidden="true"></i><span class="wk-resets"></span><span class="wk-gap"></span>'
-    + '<span class="wk-goes">' + esc(t('bench.goes_to_storage')) + '</span>' + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + '</div>'
+    + '<span class="wk-goes">' + esc(t('bench.goes_to_storage')) + '</span>' + afterPress() + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + '</div>'
     + '<div class="wk-blocks" hidden>' + workBlocksPaneHtml() + '</div>'
     + '<section class="hw-hallmark" hidden></section>'
     + tiersHtml() + tiersAskHtml()
@@ -272,6 +274,7 @@ export function patchIron(root, ctx, st0) {
   /* THE WORKSTATIONS panel over the main (./benches.js) */
   patchTiers(root.querySelector('.wk-tiers'), ctx, st, view, trade);
   cls(root, 'is-tiers', !!view.tiers);
+  patchAfter(root, ctx, st, view, { rack: RACK, goods: (x) => goodsName(x.face, x.name), what: (x) => whatOf(x.face) });
   cls(root, 'is-pending', !!sc.pending);
   text(root.querySelector('.wk-said'), answerLine(sc));
 }
@@ -288,7 +291,9 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
     return true;
   }
   if (action === 'wtrade') { view.trade = el.getAttribute('data-trade'); view.pick = null; view.tiers = false; view.ask = null; sc.msg = ''; leaveAsks('skills-trade'); repaint(); return true; }
-  if (action === 'wjob') { view.pick = el.getAttribute('data-id'); view.ask = null; sc.msg = ''; leaveAsks('skills-trade'); repaint(); return true; }
+  /* the jobs ready for after the hunt, or every job (./after.js) */
+  if (action === 'wafter') { view.trade = el.getAttribute('data-to') === 'all' ? tradeOf(st, view) : null; view.pick = null; view.ask = null; sc.msg = ''; leaveAsks('skills-trade'); repaint(); return true; }
+  if (action === 'wjob') { view.trade = el.getAttribute('data-trade') || view.trade; view.pick = el.getAttribute('data-id'); view.ask = null; sc.msg = ''; leaveAsks('skills-trade'); repaint(); return true; }
   /* a short order's press to the job that makes what it lacks (./order.js): that job's trade and row */
   if (action === 'wgoto') {
     const r = st.list.rows.find((x) => x.id === el.getAttribute('data-id'));

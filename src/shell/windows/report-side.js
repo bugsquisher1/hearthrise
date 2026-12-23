@@ -161,9 +161,10 @@ export function figures(cards, lost, list = cards) {
 /**
  * Paint the three parts. `cur` the card told (null: only Rares wait), `cards` cardsOf, `heroes` the stage's, `loot` the card's Top loot rows,
  * `newest` whether it is the last hunt, `first` the only one, `way` whether the way on stands on the stage, `town`, `sc` and `risk` the foot's (./report-foot.js), `recruiting` whether the recruits stand on the stage, `st` the stage's state, `stacks` [{ r, n, now }] what waits (`now`: from this
- * hunt), `found` the Rares this hunt found, opened or not, `finds` the opened Rares on the shelf, `sealed` whether the seal is picked, `sec` the pieces section.
+ * hunt), `found` the Rares this hunt found, opened or not, `finds` the opened Rares on the shelf, `sealed` whether the seal is picked,
+ * `folded` whether the Seals stand on one line (./report-stage.js stagePick), `sec` the pieces section.
  */
-export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, end = null, way, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, sec }) {
+export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, end = null, way, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, folded = false, sec }) {
   const doc = ctx.doc, cs = ctx.character, q = (s) => root.querySelector(s), left = q('.rr-left');
   /* ── the header ── */
   const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), told = toldOf(ctx, cur, cards), sums = cur ? figures(list, lost, told.list) : null;
@@ -193,6 +194,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   factRow(boss.querySelector('.rp-rows'), doc, fight);
   /* ── Seals ── */
   const seals = left.querySelector('.rp-seals'), any = stacks.length + finds.length + st.hold.size > 0, can = !!sec && typeof sec.autoOpen === 'boolean';
+  cls(seals, 'is-folded', folded);
   prop(seals, 'hidden', !any);   // no row of empty squares (owner's early game report: no empty Seal section; H03); it keeps its room while the last Seals open
   const auto = seals.querySelector('.rr-auto');
   prop(auto, 'hidden', !can); prop(auto, 'disabled', st.pending);

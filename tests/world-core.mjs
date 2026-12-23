@@ -1560,7 +1560,7 @@ const MUTANTS = [
   ['V1', 'the floor pick a fixed cycle again', 'src/world/core/ground-variety.js', [['export function subAt(x, y, seed) {\n', 'export function subAt(x, y, seed) {\n  return ((x % 4) + 4) % 4;\n']]],
   ['V2', 'the town grass and dirt drawn from one tile again', 'src/world/core/compose.js', [['const v = c[0] === c[1] && c[0] === c[2] && c[0] === c[3] ? VAR[c[0]] : null;', 'const v = null;']]],
   ['V3', 'a painted ground repeated tile drawn as painted', 'src/world/core/compose.js', [['const k = vkind ? vkind[y * map.w + x] : -1;', 'const k = -1;']]],
-  ['V4', 'a variety laid over another floor (its edges seam)', 'assets/world/atlas-common.json', [['"key": "0000"', '"key": "1111"']]],
+  ['V4', 'a variety laid over another floor (its edges seam)', 'assets/world/atlas-common.json', [['"key":"0000"', '"key":"1111"']]],
   ['V5', 'details laid side by side', 'src/world/core/ground-variety.js', [['if (rolls(x, y, seed) && !rolls(x - 1, y, seed) && !rolls(x, y - 1, seed))', 'if (rolls(x, y, seed))']]],
   ['E1', 'the rough rule redraws nothing', 'src/world/core/ground-rough.js', [['if (a === lo ? n > pSpill : n < pBite) out[y * W + x] = b;', 'void n;']]],
   ['E2', 'the rough rule narrows a two-wide road', 'src/world/core/ground-rough.js', [['for (let k = 1; k < deep; k++)', 'for (let k = 1; k < 1; k++)']]],

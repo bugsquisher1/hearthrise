@@ -288,7 +288,6 @@ export const SUMMARY_TEXT = Object.freeze({
   /* one hero's part of the party's damage, healing or damage taken */
   rp_share: '{pct}% of Party Total',
   rp_standing: '{side} Standing',
-  rp_spare: 'Sell Spare Gear',
   rp_next: 'Next Seal',
   rp_all_kind: 'Open All {rarity} ({count})',
   rp_all: 'Open All ({count})',

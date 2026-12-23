@@ -184,8 +184,8 @@ async function checks(overrides, shots, opts) {
           const two = await page.evaluate(LOOK, B);
           if (!two.says.some((c) => /hw-bulk/.test(c))) fails.push('IY-4 CONTROL: no selection strip with two stacks picked: ' + JSON.stringify(two.says));
           clear(two, 'the selection');
-          await page.evaluate((b) => { document.querySelector(b + '.hh-intent-msg').textContent = 'Equipped 2 pieces.'; }, B);
-          const said = await page.evaluate(LOOK, B);
+          /* said and measured in one step: the window's own repaint takes the words away */
+          const said = await page.evaluate('(() => { document.querySelector(' + JSON.stringify(B + '.hh-intent-msg') + ").textContent = 'Equipped 2 pieces.'; return (" + LOOK + ')(' + JSON.stringify(B) + '); })()');
           if (!said.says.some((c) => /intent-msg/.test(c)) || said.grid >= a.grid) fails.push('IY-4 CONTROL: the answer takes no room: ' + JSON.stringify(said));
           clear(said, 'an answer');
           if (shots) await shot(page, 'steady-town-bag');

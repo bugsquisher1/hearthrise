@@ -202,10 +202,9 @@ function paintBag(root, st, ctx, overWords) {
   attr(line.querySelector('.ik-cell'), 'data-slot', sc.slot || null);
   cls(root.querySelector('.iv-cache'), 'is-on', !!sc.cache);
   patchItem(root, st, ctx);
-  /* with no room beside the Inventory Item Details covers it: what it opened there (a slot's list, Reroll, a cache) is shown, and it comes back after; and
-     it stays away while several are picked, or the second could not be reached */
+  /* with no room beside the Inventory Item Details covers it: what it opened there (a slot's list, Reroll, a cache) is shown, and it comes back after */
   const pane = root.querySelector('.iv-item');
-  cls(pane, 'is-under', pane.classList.contains('is-over') && !!(sc.slot || sc.cache || (sc.many && sc.sel.size)));
+  cls(pane, 'is-under', pane.classList.contains('is-over') && !!(sc.slot || sc.cache));
   patchTools(root, st, ctx);
   /* one stack picked is the panel's: the selection's own line stands from two */
   cls(root.querySelector('.hw-bulk'), 'is-on', sc.tab === 'bag' && selectedIds(sc, st.items).length > 1);

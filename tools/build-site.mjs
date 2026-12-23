@@ -210,7 +210,7 @@ function walk(root, tops) {
 }
 
 /** CHANGELOG.md as the site serves it: its newest release alone, all the notice board reads (src/app/iron/notices.js). Pure. */
-export const newestNotes = (text) => (/^## [\s\S]*?(?=^## |$(?![\s\S]))/m.exec(text) || [text])[0];
+export const newestNotes = (text) => (/^## v[\s\S]*?(?=^## v|$(?![\s\S]))/m.exec(text) || [text])[0];
 const NOTES = 'CHANGELOG.md';
 
 /** The files the rows publish: { files: Map<path, bytes>, dead: rows that matched nothing, repo: every file under the rows' folders }. */
@@ -370,9 +370,6 @@ export function audit(site, facts, budget = SITE_BUDGET_BYTES) {
 
 /* SITE-14's files: the policy pages, linked as plain Markdown by the front page. */
 const isLegalPage = (rel) => /^legal\/.+\.md$/.test(rel);
-const NOTES = 'CHANGELOG.md';
-/** The changelog as the site serves it: its newest release alone, all the first screens read of it (src/app/iron/notices.js), not 250 KB of older ones. */
-export const newestNotes = (text) => (/^## v[\s\S]*?(?=^## v|$(?![\s\S]))/m.exec(text) || [text])[0];
 /** A policy page without its <!-- notes --> and the blank lines they leave. Pure. */
 export const stripComments = (text) => text.replace(/[ \t]*<!--[\s\S]*?-->/g, '').replace(/(\r?\n)(?:[ \t]*\r?\n){2,}/g, '$1$1');
 

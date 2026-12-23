@@ -181,6 +181,8 @@ export const IRONHUD = {
   dealt_type: 'Zadane obrażenia według typu',
   remove_tip: 'Usuń z drużyny: {name}',
   gold_reserve: 'Rezerwa złota',
+  titles_waiting: '{count} [tytuł|tytuły|tytułów] do odebrania',
+  open_bestiary: 'Otwórz Bestiariusz',
   gold: 'Zebrane złoto',
   loot: 'Wartość łupów',
   cost: 'Koszt zapasów',

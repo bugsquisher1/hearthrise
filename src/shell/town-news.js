@@ -8,6 +8,7 @@
 //                            (`last`, job-quotes.js, one read) with what it made and the XP, or just that it is done while that is unread.
 //   titleNewsOf(cs, told)    the titles the server says this hero has earned and not claimed (`titles`: its kills reached, not held),
 //                            those not told yet: one line for all of them, each title's id beside it, so each is told once.
+//   titleLine(cs, ready)     that line for any titles of this hero (the Bestiary's Slayer titles: widgets/iron-slayer.js).
 //   renameNewsOf(cs, told)   a Game Master took this hero's name back (the `rename` section says `moderated`,
 //                            1325-mod-force-rename-heroes.sql): one waiting line, Choose a name, told once a placeholder.
 // Pure readers of the envelope: nothing here gates, prices or spends.
@@ -40,10 +41,12 @@ export function jobDoneOf(cs, saw, last) {
 export function titleNewsOf(cs, told) {
   const titles = titlesOf(cs);
   const ready = titles ? titles.rows.filter((r) => !r.held && r.have >= r.kills && !told('title:' + r.id)) : [];
-  if (!ready.length) return null;
-  const first = ready[0];
-  const title = TITLES[first.id] ? TITLES[first.id].name : first.words;
-  const name = nameOf(cs) || t('away.your_hero');
+  return ready.length ? titleLine(cs, ready.map((r) => ({ id: r.id, name: TITLES[r.id] ? TITLES[r.id].name : r.words, price: r.price }))) : null;
+}
+
+/** One line for the titles `ready` ([{ id, name, price }], at least one) of this hero. */
+export function titleLine(cs, ready) {
+  const first = ready[0], title = first.name, name = nameOf(cs) || t('away.your_hero');
   const more = ready.length - 1;
   const text = more > 0 ? t('heroes.title_ready_more', { name, title, count: more })
     : t(first.price > 0 ? 'heroes.title_ready' : 'heroes.title_ready_free', { name, title, price: gold(first.price) });

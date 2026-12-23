@@ -50,7 +50,7 @@ export { SocialSession } from '../social/social-session.js';
 export { arriveByLink } from '../social/friend-link.js';
 export { pointerCardOf } from '../session/tutorial-sections.js';
 export { coachFactsOf } from '../shell/launcher-coach.js';
-export { loadIronHud } from '../shell/widgets/iron-door.js';
+export { loadIronHud, mountIronWatch } from '../shell/widgets/iron-door.js';
 export { HERO_READERS } from '../net/hero-readers.js';
 /* the shell's sounds: only their door ships with the game half, the watch and the player load behind it (SITE-10) */
 export { mountSoundWatch } from '../shell/sound-door.js';

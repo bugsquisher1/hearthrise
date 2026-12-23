@@ -1,7 +1,7 @@
 // src/data/text/pl-PL/early.js — src/data/text/early.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const EARLY = {
   rc_head: 'Zbierz drużynę',
-  rc_lead: { one: 'Gdy {name} osiągnie Poziom {level}, do drużyny dołączy jeden bohater. Broń bohatera wyznacza rolę i można ją zmienić w mieście.', other: 'Gdy {name} osiągnie Poziom {level}, do drużyny dołączy {count} bohaterów. Broń bohatera wyznacza rolę i można ją zmienić w mieście.' },
+  rc_lead: { one: '{name} zyska w drużynie jednego bohatera na Poziomie {level}. Broń bohatera wyznacza rolę i można ją zmienić w mieście.', other: '{name} zyska w drużynie {count} bohaterów na Poziomie {level}. Broń bohatera wyznacza rolę i można ją zmienić w mieście.' },
   rc_wait: { one: 'Jednego bohatera można zrekrutować, gdy {name} osiągnie Poziom {level}.',
     other: '{count} bohaterów można zrekrutować, gdy {name} osiągnie Poziom {level}.' },
   rc_weapon: 'Broń',

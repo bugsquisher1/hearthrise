@@ -197,7 +197,7 @@ export const CREW = {
   cl_remove: 'Usuń z klanu',
   cl_kicked: 'Usunięto z klanu: {name}.',
   cl_claim_go: 'Przejmij',
-  cl_claim_tip: 'Miejsce przywódcy klanu można przejąć, gdy przywódca jest offline tak długo.',
+  cl_claim_tip: 'Miejsce przywódcy klanu można przejąć, gdy przywódca jest offline przez podaną liczbę dni.',
   cl_leave_ask: 'Opuścić klan {clan}?',
   cl_left_done: 'Opuszczono klan {clan}.',
   cl_chat: 'Czat klanu',

@@ -122,7 +122,7 @@ export const MARKET = {
   in_s_setup_list_anyway: 'W zestawie, {nameOf}: {name}. Wystawić mimo to?',
   in_storage: 'w Magazynie',
   in_s_bag: 'w ekwipunku',
-  nothing: 'Nie skupuje',
+  nothing: 'Brak oferty Sklepu',
   each_for_sale: '{lowest} gp za sztukę ({forSale} w ofertach)',
   never_yet: 'Brak',
   each_2: '{lastEach} gp za sztukę, {lastAt}{line}',

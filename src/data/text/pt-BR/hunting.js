@@ -34,7 +34,7 @@ export const HUNTING = {
   a_harder_hunt_summons: 'Em caçadas mais difíceis aparece',
   the: '{name}',
   dropped_by_at: 'Cai de {names} em {place}',
-  and_at: '(Também: {more})',
+  and_at: ' (também: {more})',
   only_a_harder_hunt_at_summons_the: '{name} só aparece em uma caçada mais difícil em {hunt}',
   whose: 'Aplica-se a',
   test: 'Condição {i}',

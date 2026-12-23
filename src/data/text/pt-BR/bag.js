@@ -166,7 +166,7 @@ export const BAG = {
   imbue_plain: 'Imbuir',
   imbue_ask: 'Substituir {name} por {gold}?',
   imbue_busy: 'Imbuindo…',
-  imbue_done: '{name} aplicada por {hours} h.',
+  imbue_done: 'Imbuição aplicada por {hours} h: {name}.',
   imbue_needs_level: 'Requer Nível {level}',
   imbue_needs_piece: 'Equipe uma peça aqui primeiro',
   imbue_short_gold: 'Ouro insuficiente',

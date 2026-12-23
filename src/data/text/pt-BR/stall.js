@@ -68,7 +68,7 @@ export const STALL = {
   verdict_no: 'Não Pode Equipar',
   verdict_worn: 'Equipado',
   verdict_same: 'Sem Diferença',
-  why_role: '{from} Vira {to}',
+  why_role: 'Mudança de Função: {from} para {to}',
   why_one: 'Passa a usar uma mão',
   why_two: 'Passa a usar duas mãos',
   why_kind: 'Outro tipo de arma',

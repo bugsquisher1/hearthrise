@@ -10,6 +10,7 @@ export const LINK = {
   in_town_idle: 'Sem Atividade em {town}',
   idle: 'Sem atividade',
   in_town: 'Na cidade, {what}',
+  training: 'treino',
   in: '{label} em {where}',
   done_tamsin_pays_for_tasks_a_day_so: 'Concluída. A Tamsin paga {perDay} tarefas por dia, então esta será paga {left}.',
   after_the_reset_in: 'depois do reinício, em {left}',

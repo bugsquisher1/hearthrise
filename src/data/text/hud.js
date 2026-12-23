@@ -188,7 +188,7 @@ export const HUD_TEXT = Object.freeze({
   an_hero_later: 'Hourly rates available after {min}m',
   an_hero_soon: 'Rates in a moment',
   an_later: 'Hourly rates available after {min}m',
-  an_later_premium: 'Per hour: after {min}m',
+  an_later_premium: 'Hourly rates available after {min}m',
   an_tab_session: 'Session',
   an_tab_training: 'Training',
   an_tab_taken: 'Taken',

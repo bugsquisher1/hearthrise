@@ -393,7 +393,7 @@ export const MORE_WORDS = {
   'Cutting Blank Runes': 'Corte de Runas em Branco',
   'Hunting Food (Health)': 'Comida para Caçadas (Vida)',
   'Hunting Drinks (Mana)': 'Bebidas para Caçadas (Mana)',
-  'Arrowheads, Whetstones, Tempering Salts': 'Pontas de Flecha, Pedras de Afiar, Sais de Têmpera',
+  'Arrowheads, Whetstones, Tempering Salts': 'Pontas de Flecha, Pedras de Amolar, Sais de Têmpera',
   'Sharpening Melee Weapons': 'Afiação de Armas Corpo a Corpo',
   'Tempering Gear': 'Têmpera de Equipamento',
   'Fletching Arrows and Bolts': 'Confecção de Flechas e Virotes',

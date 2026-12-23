@@ -3330,7 +3330,7 @@ const PURE_MUTANTS = [
   ['a kick names a user', 'src/session/character-session.js', "{ p_slot: this.slot, p_seat: seat, p_idem: newIdem() }", "{ p_slot: this.slot, p_seat: seat, p_user: this.uid, p_idem: newIdem() }"],
   ['a malformed seat is sent', 'src/session/character-session.js', "if (this._closed || !Number.isInteger(seat) || seat < 0 || seat > 7) return { ok: false, error: 'bad_intent' };", "if (this._closed) return { ok: false, error: 'bad_intent' };"],
   ['the server role pick is trusted over the weapon', 'src/session/party-sections.js', "role: roleForWeapon(w, pick),", "role: pick || roleForWeapon(w, null),"],
-  ['a training pointer runs with no Stop line', 'src/session/party-sections.js', "const TOWN_KIND_WORDS = Object.freeze({ training: 'training' });", 'const TOWN_KIND_WORDS = Object.freeze({});'],
+  ['a training pointer runs with no Stop line', 'src/session/party-sections.js', "const TOWN_KIND_WORDS = Object.freeze({ training: () => t('link.training') });", 'const TOWN_KIND_WORDS = Object.freeze({});'],
   /* ('a fuel run is not named' retired with the fuel runs: the last artisan pointer left party-sections.js, lane/cloud-retire-flame-skill;
      re-read by lane/sig-flame, GitHub 47617974531) */
   ['the Stop line ignores a town pointer that is not a bury', 'src/shell/windows/inventory/bury.js', "  return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';", "  return '';"],

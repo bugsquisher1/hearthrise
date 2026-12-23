@@ -55,7 +55,7 @@ export const TOWN = {
   paid_heading_to_the_fire: 'Pago: {price}, a caminho do fogo',
   calling_for_drinks: 'Pedindo as bebidas…',
   paid_look_up_over_hearth_square: 'Pago: {price}. Olhe para cima, sobre a Praça da Fogueira.',
-  minimum_gift_have: 'Doação Mínima: {least} (no Bolso: {purse})',
+  minimum_gift_have: 'Doação Mínima: {least} (Ouro: {purse})',
   max_gift: 'Doação máxima: {purse}',
   of: '{label} de {goal}',
   more_and_it: 'a mais e {line}',

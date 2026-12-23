@@ -253,7 +253,7 @@ export const TALENTS = {
   route_saved: 'Rota salva.',
   start_over: 'Redefinir ({price})',
   start_over_ask: 'Confirmar Redefinição ({price})',
-  advanced: 'Ver Mapa das Estradas',
+  advanced: 'Ver Mapa dos Caminhos',
   ask_lead: { one: '1 Ponto de Talento Livre', other: '{count} Pontos de Talento Livres' },
   ask_later: 'O modo de distribuição pode ser alterado em Talentos.',
   later: 'Depois',

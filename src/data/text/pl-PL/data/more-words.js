@@ -42,7 +42,7 @@ export const MORE_WORDS = {
   'Train Runecutting to earn a place.': 'Trenuj Runotwórstwo, aby trafić do rankingu.',
   'No Artificing entries yet': 'Brak wpisów: Artyficerstwo',
   'Train Artificing to earn a place.': 'Trenuj Artyficerstwo, aby trafić do rankingu.',
-  'Total trade level': 'Łączny poziom profesji',
+  'Total trade level': 'Łączny Poziom profesji',
   'Every gathering and crafting Level an account has, added together.': 'Suma wszystkich Poziomów zbieractwa i rzemiosła na koncie.',
   'Finish a job in the Work window to earn a place.': 'Ukończ pracę w oknie Praca, aby zdobyć miejsce.',
   'Gold Given': 'Podarowane Złoto',

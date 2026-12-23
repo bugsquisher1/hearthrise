@@ -67,7 +67,7 @@ export const MUTANTS = {
   line_ignores_flag: { arm: 'TC-CLIENT', why: 'a Crier line draws as a plain line',
     js: ['src/social/chat-lines.js', [['    crier: !whisper && row.crier === true,', '    crier: false,']]] },
   mute_words_gone: { arm: 'TC-WORDS-C', why: 'a muted press reads the chat\'s mute line, not the Crier\'s',
-    js: ['src/data/refusal-words.js', [["    muted: 'You\\'re muted, so the Crier won\\'t take your line.',\n", '']]] },
+    js: ['src/data/refusal-words.js', [["    muted: 'The Crier is unavailable while you\\'re muted.',\n", '']]] },
   quote_drops_mute: { arm: 'TC-CLIENT', why: 'the tab never learns of the mute the server quoted',
     js: ['src/session/town-intents.js', [["mutedUntil: typeof c.muted_until === 'string' && c.muted_until ? c.muted_until : null", 'mutedUntil: null']]] },
   button_has_no_price: { arm: 'TC-CLIENT', why: 'the Crier\'s button hides the server\'s price',

@@ -57,7 +57,7 @@ export const WIDGETS = {
   boss_fell: 'Derrotado',
   boss_win: 'Vitórias: {n}',
   boss_dropped: 'Espólios: {items}',
-  boss_no_rare: 'Nenhum Raro Caiu',
+  boss_no_rare: 'Nenhum Item Raro',
   holds_every_lap: 'Segura em todas as voltas',
   holding_this_lap: 'Segurando nesta volta',
   holds_every_lap_from_next_lap: 'Segura em todas as voltas a partir da próxima',

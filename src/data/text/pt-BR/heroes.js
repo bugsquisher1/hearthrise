@@ -92,7 +92,7 @@ export const HEROES = {
   pick_needed: 'Escolha uma arma inicial primeiro.',
   bad_set: 'Escolha uma arma inicial primeiro.',
   recruits_head: 'Recrutas',
-  recruits_wait: { one: '{count} Recruta Quando {name} Chegar ao Nível {at}', other: '{count} Recrutas Quando {name} Chegar ao Nível {at}' },
+  recruits_wait: { one: '{count} recruta quando {name} chegar ao Nível {at}', other: '{count} recrutas quando {name} chegar ao Nível {at}' },
   recruits_count: 'Recrutas Disponíveis',
   recruits_level: 'Nível do Recruta',
   recruits_name: 'Nome (opcional)',

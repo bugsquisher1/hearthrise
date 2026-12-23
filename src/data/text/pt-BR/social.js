@@ -19,7 +19,7 @@ export const SOCIAL = {
   game_master: 'Mestre do Jogo',
   game_master_2: 'Mestre do Jogo:',
   whose_lines: 'Mostrar Mensagens de',
-  line_types: 'Tipos de Linha',
+  line_types: 'Tipos de Mensagem',
   asking_the_crier: 'Pedindo ao Pregoeiro…',
   paid: 'Pago: {price}. {whole}',
   of_today: '{n} de {perDay} hoje.',

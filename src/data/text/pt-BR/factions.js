@@ -23,7 +23,7 @@ export const FACTIONS = {
   press_confirm: 'Confirmar',
   later: 'Você também pode escolher depois, na aba Facção em Personagem (C).',
   busy_join: 'Entrando…',
-  joined: 'Você Entrou na {side}',
+  joined: 'Você entrou na {side}',
   said_holly_join: '{rowe} já não tem idade para a estrada, então vou eu. Vou subir até Morrow para apagar aquela brasa e dar àquela gente o descanso que merece. Venha comigo se quiser ajudar.',
   said_venn_join: 'O jeito antigo foi o que matou minha companhia. Eu não vou trazer isso de volta. Vamos tomar Morrow para quem cava lá e luta por lá. {harry} já carregou a carroça.',
   said_holly_swap: 'Quer entrar? Então faça primeiro uma vigília conosco, no nosso chão. Depois disso você é dos nossos.',

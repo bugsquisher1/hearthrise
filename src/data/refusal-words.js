@@ -597,18 +597,18 @@ export const REFUSAL_WORDS = Object.freeze({
   closed: 'Character closed',
   http_404: 'Not available yet',
   http_429: 'Too many changes at once. Try again in a moment.',
-  http_500: 'Something went wrong. Nothing changed.',
-  server_error: 'Something went wrong. Nothing changed.',
+  http_500: 'The action could not be completed. Nothing changed.',
+  server_error: 'The action could not be completed. Nothing changed.',
   engine_unconfigured: 'The game is starting up. Try again in a moment.',
-  tick_failed: 'Something went wrong. Nothing changed.',
+  tick_failed: 'The action could not be completed. Nothing changed.',
   refused: 'Action not allowed. Nothing changed.',
   apply_failed: 'The action failed. Nothing changed.',
-  sqlstate: 'Something went wrong. Nothing changed.',
-  idem_required: 'Something went wrong. Nothing changed.',
+  sqlstate: 'The action could not be completed. Nothing changed.',
+  idem_required: 'The action could not be completed. Nothing changed.',
   body_too_large: 'Too much at once',
-  method_not_allowed: 'Something went wrong. Nothing changed.',
+  method_not_allowed: 'The action could not be completed. Nothing changed.',
   bad_option: 'Not available yet',
-  bad_intent: 'Something went wrong. Nothing was sent.',
+  bad_intent: 'The action could not be completed. Nothing was sent.',
   /* Items, gold and the bag. */
   insufficient_item: 'Not enough left',
   insufficient_gold: 'Not enough gold',
@@ -907,9 +907,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_invite: 'Invitation no longer available',
   /* What followed a Leave (1268-leave-then.sql): the server dropped the Join or the Invite it was to send once the heroes were home. */
   bad_leave: 'Choose the returning heroes again',
-  plan_expired: 'The heroes took too long to return. Nothing was sent.',
+  plan_expired: 'The heroes took too long to return. The party request was canceled.',
   plan_replaced: 'Replaced by a newer choice',
-  moved_on: 'The heroes started another hunt. Nothing was sent.',
+  moved_on: 'The heroes started another hunt. The party request was canceled.',
   already_hunting: 'Party already hunting',
   away: 'Player away',
   /* the Shop's refusal of a row it does not sell (hr-accrue catalogue.js offerRefusal); the party finder's use went with it (FB-12) */
@@ -1016,7 +1016,7 @@ export const REFUSAL_WORDS = Object.freeze({
 /* A code with no line of its own reads by its shape: [pattern, words | (match) => words]. First match wins. */
 const noun = (s) => String(s).replace(/_/g, ' ');
 export const REFUSAL_FAMILIES = Object.freeze([
-  [/^(bad|missing)_[a-z0-9_]+$|_shape$|^unknown_(verb|op|delta_key|rpc)$/, 'Something went wrong. Nothing changed.'],
+  [/^(bad|missing)_[a-z0-9_]+$|_shape$|^unknown_(verb|op|delta_key|rpc)$/, 'The action could not be completed. Nothing changed.'],
   [/^unknown_([a-z0-9_]+)$/, (m) => 'Unknown ' + noun(m[1])],
   [/^insufficient_([a-z0-9_]+)$/, (m) => 'Not enough ' + noun(m[1])],
   [/^too_many_/, 'Too many. Choose fewer.'],

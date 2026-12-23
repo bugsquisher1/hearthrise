@@ -29,7 +29,7 @@ export const SUMMARY = {
   done: 'Pronto',
   again_leader: 'O líder do grupo escolhe a caçada.',
   end_left: 'Saiu da caçada',
-  end_removed: 'Remoção Feita por {name}',
+  end_removed: 'Saiu da caçada por decisão de {name}',
   end_died: 'Morreu',
   end_gold_out: 'Só restou o ouro a guardar',
   town_head: 'Tarefas na Cidade',

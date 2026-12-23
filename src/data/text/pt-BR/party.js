@@ -40,7 +40,7 @@ export const PARTY = {
   leave_own_four: 'Sair da Caçada (os 4)',
   leave_own_arm: 'Pressione de novo para confirmar',
   seat_left: 'Saiu da caçada',
-  seat_removed: 'Remoção Feita por {name}',
+  seat_removed: 'Saiu da caçada por decisão de {name}',
   seat_died: 'Morreu',
   bold_pick: '{who} escolheu Ousado, então {name} pode morrer aqui.',
   bold_pick_bare: '{who} escolheu Ousado, então {name} pode morrer aqui e está sem Bênção.',

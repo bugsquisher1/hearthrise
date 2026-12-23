@@ -115,7 +115,7 @@ try {
   const done = r.rows.find((x) => x.slot === 'weapon'), body = r.rows.find((x) => x.slot === 'body');
   step('TW-3 the next press tempers the weapon to 1, from the answer', done.now === plus && done.next === t('shop.temper_next_at', { level: 80 }) && done.btnHidden
     && r.msg === said, JSON.stringify(done) + ' | ' + r.msg);
-  step('TW-3 a slot now short of salts says how many more and where they are made', !!body && body.off && /^You need \d+ more Fine Tempering Salts$/.test(body.why) && /Smithing/.test(body.where) && body.link && /^Temper for [\d,]+ gp$/.test(body.btn), JSON.stringify(body));
+  step('TW-3 a slot now short of salts says how many more and where they are made', !!body && body.off && /^Requires \d+ more Fine Tempering Salts$/.test(body.why) && /Smithing/.test(body.where) && body.link && /^Temper for [\d,]+ gp$/.test(body.btn), JSON.stringify(body));
   if (shots) await a.shot('temper-done');
   /* the section where the smith's crier link brings it (its data-hs-find): the slots short of salts, in view */
   if (shots) { await page.evaluate(() => document.querySelector('.hw-temper').scrollIntoView({ block: 'start' })); await page.waitForTimeout(300); await a.shot('temper-short'); }

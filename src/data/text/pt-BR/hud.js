@@ -138,7 +138,7 @@ export const HUD = {
   an_hero_later: 'Valores por hora disponíveis após {min} min',
   an_hero_soon: 'XP e lucro aparecem em instantes',
   an_later: 'Valores por hora disponíveis após {min} min',
-  an_later_premium: 'Por hora: depois de {min} min',
+  an_later_premium: 'Valores por hora disponíveis após {min} min',
   an_tab_session: 'Sessão',
   an_session: 'Sessão',
   an_tab_training: 'Treino',

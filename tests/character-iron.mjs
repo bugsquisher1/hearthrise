@@ -103,6 +103,7 @@ const STALLS = (w) => {
     cards: [...box.querySelectorAll('.ic-stall')].map((b) => { const c = b.querySelector('canvas'); return b.dataset.mount + (c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v) ? '' : ' blank'); }).join() };
 };
 const TABS = { sheet: /Combat Skills/i, stats: /Hunting Records/i, outfit: /Dyes/i, titles: /Wolfslayer/i, faction: /Last Ember/i, deaths: /Rat King/i };
+const LONG_TITLE = 'the Resurrection Woman Slayer';   // the longest there is (src/data/slayer-titles.js)
 const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]].filter(([n]) => !process.env.CI_ONE || n === process.env.CI_ONE);
 
 /* the window as a player sees it: the tab's words, and what stands out of its box */
@@ -113,7 +114,7 @@ const LOOK = (w) => {
   const inside = (e) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.top >= f.top && b.bottom <= f.bottom && b.left >= f.left && b.right <= f.right; };
   return { panes: pane.map((x) => x.dataset.pane).join(), says: p.innerText, form: root.dataset.form, tall: p.clientHeight, scrolls: p.scrollHeight - p.clientHeight, wide: Math.max(p.scrollWidth - p.clientWidth, root.scrollWidth - root.clientWidth),
     kept: inside(root.querySelector('.ic-top')) && inside(root.querySelector('.ic-foot')), high: Math.round(f.height), over: p.getBoundingClientRect().bottom > root.querySelector('.ic-foot').getBoundingClientRect().top + 1, overBar: !!bar && f.bottom > bar.getBoundingClientRect().top + 1,
-    cut: [...p.querySelectorAll('.ik-row > *, .ic-name')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) };
+    cut: [...p.querySelectorAll('.ik-row > *, .ic-name, .ic-title')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) };
 };
 /* the fact rows of the tab that shows: { label: value } */
 const FACTS = (w) => Object.fromEntries([...document.querySelectorAll(w + '.ic-pane:not([hidden]) .ik-row')].map((r) => [r.firstElementChild.textContent, r.lastElementChild.textContent]));
@@ -126,7 +127,7 @@ async function checks(overrides, shots, opts) {
     const start = (o) => open(Object.assign({ viewport: { width: 1366, height: 768 }, before: iron, residue: COACH }, o));
     /* two pages at a time: four starve a four-core runner, and a starved press reads as a broken one */
     if (runs('CI-1')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2)]) await Promise.all(half.map(async ([at, width, height, town]) => {
-      const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(town), shippedFonts: true });
+      const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: (e) => { hero(town)(e); e.titles.rows[0].words = LONG_TITLE; }, shippedFonts: true });
       const tall = new Set();
       s.answer = { hr_hero_colors_view: () => ({ ok: true, price: PRICE }) };
       if (!up || !(await opened(page))) fails.push('CI-1 the window did not open at ' + at + ' ' + errors.slice(0, 2).join(' | '));
@@ -404,6 +405,7 @@ async function checks(overrides, shots, opts) {
 const DIR = 'src/shell/windows/character/';
 const MUTANTS = [
   ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > root.offsetHeight + 1;", 'const short = false;'],
+  ['CI-1 a long title is cut', 'src/styles/iron-character.css', '.ic-title { text-wrap: balance; }', '.ic-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'],
   ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 1; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
   ['CI-1 the window follows each tab\'s own height', 'src/styles/iron-character.css', 'flex: 0 1 auto; height: calc(262 * var(--m-ap)); }', 'flex: 0 1 auto; }'],
   ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],

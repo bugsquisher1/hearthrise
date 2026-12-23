@@ -21,7 +21,7 @@ import { hudSheet } from './iron-hud-sheet.js';
 /* A portrait's side in art px: 40 screen px inside the 44 px socket. */
 const HEAD_ART_PX = 20;
 /* a hero's width while there is room (iron-top.css .char-tab-row): one for all, wider for a name that needs it, up to twenty letters */
-const HERO_PX = 142, HERO_MAX = 272, FACE_PX = 61;   // FACE_PX: what stands round the name, the portrait and the gaps
+const HERO_PX = 142, HERO_MAX = 272, FACE_PX = 61, LONG_NAME = 12;   // FACE_PX: what stands round the name, the portrait and the gaps; LONG_NAME: letters before a name takes the narrow face, so twenty stand whole beside the crown and Invite All
 
 const FACE_HTML = '<span class="it-face"><canvas width="' + 2 * HEAD_ART_PX + '" height="' + 2 * HEAD_ART_PX + '" aria-hidden="true"></canvas><b></b></span>';
 const STAM_HTML = '<span class="it-stam"><i aria-hidden="true"></i><b></b></span>';
@@ -91,7 +91,8 @@ export function dressStrip(host, heroes, recruits) {
       tab.prepend(element(doc, FACE_HTML));
       tab.querySelector('.char-tab-main').append(element(doc, STAM_HTML));
     }
-    const lv = (levelOf(cs) || {}).level || null;
+    const lv = (levelOf(cs) || {}).level || null, name = tab.querySelector('.char-tab-name');
+    cls(name, 'is-long', name.textContent.length > LONG_NAME);
     if (cs.record) paintHead(doc, tab.querySelector('.it-face > canvas'), cs, HEAD_ART_PX);
     text(tab.querySelector('.it-face > b'), lv ? String(lv) : '');
     const rests = restsNow(x);
@@ -118,7 +119,7 @@ export function undressStrip(host) {
   if (FITS.has(host)) FITS.get(host).disconnect();
   FITS.delete(host);
   for (const e of box.querySelectorAll('.it-face, .it-stam, .it-seat')) e.remove();
-  for (const e of box.querySelectorAll('.char-tab')) { cls(e, 'is-resting', false); e.querySelector('.char-tab-main').removeAttribute('title'); }
+  for (const e of box.querySelectorAll('.char-tab')) { cls(e, 'is-resting', false); cls(e.querySelector('.char-tab-name'), 'is-long', false); e.querySelector('.char-tab-main').removeAttribute('title'); }
   const rb = box.querySelector('.char-tool.is-recruit');
   rb.removeAttribute('title'); rb.removeAttribute('aria-label');
   tools.prepend(box.querySelector('.char-invite'), rb);

@@ -45,7 +45,7 @@ export function fitOf(cs, id) {
   const base = { cs, name: nameOf(cs) || '', slot, worn: wornId ? (piece ? pieceName(piece) : itemName(wornId)) : '', why: '', diffs: [], judged, say: '' };
   /* the numbers this hero's role fights with, as Item Details reads them (T62): Health lost with heavy armor is one of them */
   /** @type {{ text: string, up: boolean }[]} */
-  const diffs = (hero && slot ? changesOf(item, hero, slot) : []).filter((c) => c.main).map((c) => ({ text: statName(c.key, true) + ' ' + statText(c.key, c.delta), up: c.delta > 0 }));
+  const diffs = (hero && slot ? changesOf(item, hero, slot) : []).filter((c) => c.main).map((c) => ({ text: statName(c.key) + ' ' + statText(c.key, c.delta), up: c.delta > 0 }));
   const lost = piece ? traitWords(piece) : '';
   if (lost) diffs.push({ text: t('stall.lost', { traits: lost }), up: false });
   if (judged && judged.verdict === 'upgrade') return Object.assign(base, { verdict: 'up', diffs });
@@ -92,8 +92,9 @@ export function fitsHtml(fits, to) {
   return '<div class="sp-fits">' + fits.map((f) => {
     const tag = to ? 'button' : 'div';
     return '<' + tag + (to ? ' type="button" data-hs-act="deliver" data-slot="' + f.cs.slot + '" aria-pressed="' + (f.cs === to) + '" aria-label="' + esc(t('stall.give_to', { name: f.name }) + ', ' + t('stall.verdict_' + f.verdict)) + '"' : '')
-      + ' class="sp-fit"><b class="sp-fit-n">' + esc(f.name) + '</b><span class="sp-fit-w">' + esc(f.why || f.worn || t('stall.empty_slot')) + '</span>'
+      + ' class="sp-fit"><b class="sp-fit-n">' + esc(f.name) + '</b>'
       + '<span class="sp-v is-' + MARK[f.verdict] + (f.verdict === 'best' ? ' is-best' : '') + '"><i></i>' + esc(t('stall.verdict_' + f.verdict)) + '</span>'
+      + ' <span class="sp-fit-w">' + esc(f.why || f.worn || t('stall.empty_slot')) + '</span>'
       + (f.diffs.length ? '<span class="sp-fit-d">' + bothWays(f.diffs, 4, (d) => d.up).map((d) => '<span class="' + (d.up ? 'is-gain' : 'is-loss') + '">' + esc(d.text) + '</span>').join('') + '</span>' : '')
       + (f.say ? '<span class="sp-fit-s">' + esc(f.say) + '</span>' : '') + '</' + tag + '>';
   }).join('') + '</div>';

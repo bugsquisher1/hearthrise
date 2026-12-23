@@ -68,7 +68,10 @@ async function townRule({ fails, open, shot, runs }) {
     const four = await o.page.$eval('.char-strip', (e) => { const w = e.style.getPropertyValue('--it-w'); e.style.setProperty('--it-w', '622px'); const r = Math.round(parseFloat(getComputedStyle(e).gridTemplateColumns)); e.style.setProperty('--it-w', w); return r; });
     if (four < 620) fails.push('IT-1 four heroes get ' + four + ' px of the 622 they need');
     /* Invite All is two short lines in the row's own height: at 1366 it took the leader's name (town review, eleventh check) */
-    const inv = await o.page.$eval('.it-heroes > .char-invite', (e) => { e.hidden = false; e.textContent = 'Invite all'; const r = e.getBoundingClientRect(), h = e.parentElement.getBoundingClientRect(), says = e.innerText; e.hidden = true; return { w: Math.round(r.width), whole: r.top >= h.top && r.bottom <= h.bottom && r.right <= h.right, says }; });
+    const inv = await o.page.$eval('.it-heroes > .char-invite', (e) => { e.hidden = false; e.textContent = 'Invite all'; const r = e.getBoundingClientRect(), h = e.parentElement.getBoundingClientRect(), says = e.innerText; e.hidden = true;
+      return { w: Math.round(r.width), whole: r.top >= h.top && r.bottom <= h.bottom && r.right <= h.right, says, face: getComputedStyle(document.querySelector('.char-tab.is-shown .char-tab-name')).fontFamily === getComputedStyle(document.querySelector('.char-tab-doing')).fontFamily }; });
+    /* twenty letters stand in the narrow face: beside the crown and Invite All the wide one was cut (town review, fifteenth check) */
+    if (!inv.face) fails.push('IT-1 a name of twenty letters is in the wide face');
     if (inv.w > 70 || !inv.whole || inv.says !== 'Invite All') fails.push('IT-1 Invite All stands at ' + JSON.stringify(inv));
     const seats = await o.page.$$eval('.char-tool.is-recruit .it-seat', (l) => l.length);
     if (seats !== 3) fails.push('IT-1 three recruits wait and ' + seats + ' seats are open');
@@ -335,6 +338,7 @@ const MUTANTS = [
   ['IT-5 every player gets the new strip', 'src/app/character-strip.js', 'const iron = ironHud(doc);', "const iron = { dressStrip: (h) => h.prepend(doc.createElement('i')) };"],
   ['IT-1 the gold\'s room is kept twice and four names are cut', 'src/app/character-strip.js', 'row && !ironHud(doc) ?', 'row ?'],
   ['IT-1 back from a hunt the name waits for the next look', 'src/shell/widgets/iron-top.js', 'seen.observe(host); ', ''],
+  ['IT-1 a long name keeps the wide face', 'src/shell/widgets/iron-top.js', 'LONG_NAME = 12;', 'LONG_NAME = 99;'],
   ['IT-1 a long name is cut', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 272', 'HERO_MAX = 100'],
   ['IT-3 the feed runs into the action bar', 'src/shell/hud-room.js', '      holdFeed(plate, bars);\n', ''],
   ['IT-3 the Party\'s details run down onto the feed', 'src/shell/hud-room.js', 'if (!feed || !feed.offsetHeight) return out;', 'return out;'],

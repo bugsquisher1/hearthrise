@@ -76,7 +76,7 @@ export const STALL_TEXT = Object.freeze({
   verdict_no: 'Cannot Equip',
   verdict_worn: 'Equipped',
   verdict_same: 'No Difference',
-  why_role: 'Role Change: {from} to {to}',
+  why_role: '{from} to {to}',
   why_one: 'Changes to one-handed',
   why_two: 'Changes to two-handed',
   why_kind: 'Different weapon type',

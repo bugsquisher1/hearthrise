@@ -215,6 +215,15 @@ async function checks(overrides, shots, opts) {
         if (runs('IY-3')) {
           if (a.hunt) fails.push('IY-3 Hunt Loot is offered in town');
           await go(page, B + '.iv-more > summary');
+          /* More: the sorts as presses (the browser's own list stood there), its buttons one width, Health by its name (town review, fourteenth check) */
+          const m = await page.evaluate((b) => { const p = document.querySelector(b + '.hs-more-in'), seen = (e) => e.getClientRects().length; return { list: !!p.querySelector('select'), says: p.innerText.replace(/\s+/g, ' '),
+            wide: [...new Set([...p.querySelectorAll('.hh-tool:not(.is-link)')].filter(seen).map((e) => Math.round(e.getBoundingClientRect().width)))], n: [...p.querySelectorAll('.hh-tool:not(.is-link)')].filter(seen).length }; }, B);
+          if (m.list || /\bHP\b/.test(m.says) || !/ Armor \d\/6/.test(m.says)) fails.push('IY-3 More reads ' + JSON.stringify(m));
+          if (m.n < 2 || m.wide.length !== 1) fails.push('IY-3 More\'s ' + m.n + ' buttons are ' + m.wide.join(', ') + ' px wide');
+          const names = () => page.evaluate((b) => [...document.querySelectorAll(b + '.hw-pocket[data-item]:not([data-piece])')].map((e) => e.getAttribute('data-item')).join(), B), was = await names();
+          await go(page, B + '[data-sort="name"]'); const byName = await names(), on = await page.$eval(B + '.iv-sorts [aria-pressed="true"]', (e) => e.getAttribute('data-sort'));
+          if (on !== 'name' || byName === was) fails.push('IY-3 Name pressed: the sort is ' + on + ', the bag ' + byName);
+          await go(page, B + '[data-sort="type"]');
           await go(page, B + '.iv-rules');
           const r = await page.evaluate(LOOK, B);
           if (shots) await shot(page, 'steady-loot-rules');
@@ -326,6 +335,8 @@ const MUTANTS = [
   ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', false);"],
   ['IY-2 the presses cut the cache\'s name short', 'src/styles/report.css', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr);', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto;'],
   ['IY-3 Hunt Loot stands in town', IRON, "'hidden', !out);", "'hidden', false);"],
+  ['IY-3 More sorts by nothing', 'src/shell/windows/inventory/actions.js', "case 'sort-by':", "case 'sort-off':"],
+  ['IY-3 More\'s buttons have their own widths', 'src/styles/iron-inventory.css', 'flex-direction: column; align-items: stretch; gap', 'flex-direction: column; align-items: center; gap'],
   ['IY-3 a page with no name and no way back', IRON, "prop(head, 'hidden', sc.tab === 'bag');", "prop(head, 'hidden', true);"],
   ['IY-3 the page outlives its hunt', IRON, "sc.pageOut !== out) sc.tab = 'bag';", 'sc.pageOut !== out) void out;'],
   ['IY-4 Chat open in town, Item Details hides the bag', 'src/shell/windows/inventory/item-place.js', "blocks.some((b) => b.soft)", 'false'],

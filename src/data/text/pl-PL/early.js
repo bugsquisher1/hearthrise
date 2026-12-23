@@ -115,6 +115,7 @@ export const EARLY = {
   wb_leave: 'Opuść polowanie',
   wb_leave_ask: 'Opuścić polowanie i wrócić do miasta?',
   wb_leaving: 'Opuszczanie polowania…',
+  wb_regear: 'Załóż i wróć na polowanie',
   wb_town: 'Wróć do miasta',
   hunt_supplies: 'Zapasy na polowanie',
 

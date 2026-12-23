@@ -116,6 +116,7 @@ export const EARLY = {
   wb_leave: 'Sair da Caçada',
   wb_leave_ask: 'Sair da caçada e voltar à cidade?',
   wb_leaving: 'Saindo da caçada…',
+  wb_regear: 'Equipar e Voltar à Caçada',
   wb_town: 'Voltar à Cidade',
   hunt_supplies: 'Suprimentos da Caçada',
 

@@ -6,7 +6,7 @@
 //   node tests/needs-you.mjs            the guard (pure Node: the real modules over the alpha envelope, no browser, no database)
 //   node tests/needs-you.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/needs-you.js src/shell/needs-you/outgrown.js src/session/danger-sections.js src/shell/needs-you/gear-choice.js src/shell/needs-you/death.js src/shell/needs-you/near-death.js src/data/hunt-after.js src/shell/needs-you/recruits.js src/shell/needs-you/cannot-start.js src/shell/needs-you/under-level.js
+// mutant-anchors: src/shell/needs-you.js src/shell/needs-you/outgrown.js src/session/danger-sections.js src/shell/needs-you/gear-choice.js src/shell/hunt-upgrades.js src/shell/needs-you/death.js src/shell/needs-you/near-death.js src/data/hunt-after.js src/shell/needs-you/recruits.js src/shell/needs-you/cannot-start.js src/shell/needs-you/under-level.js
 // ci-step: client-guards | Needs you on the return card - three at most, ranked, one row a kind, providers by kind
 // ci-run: node tests/needs-you.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/needs-you.mjs --mutate
@@ -17,9 +17,10 @@
 //              data's order, one a kind (the provider's first), and "{n} more" counts the rest
 //   NY-NEAR    the hunt report's Near death (FB-7, GR-66) is a row last in the costs band: the lowest fall named first, in the house's
 //              voice for its blow, "Change the plan"; a Close hunt, a death and a running hunt are none; three close calls are Near death
-//   NY-REGEAR  a hero OUT HUNTING with a plain upgrade in its bag: the row is the visiting press, "Equip upgrades and go back in", for that
-//              hero (D-2 rule 8); never for a boss room (rule 9); a hero in town waiting on a choice goes first; a Rare, which that press
-//              leaves in the bag, reads "Choose" on that hero's Inventory instead, and so does one in town with "Wear upgrades" on
+//   NY-REGEAR  a hero OUT HUNTING with better gear the hunt lets on: "Equip upgrades", which never leaves (played 2026-12-23), a Rare too; a
+//              piece the hunt's rules refuse is named and going out for it is the second press, "Equip upgrades and go back in", said to cost
+//              Depth only when it does; never for a boss room (rule 9) or a hero on its way home; a hero in town waiting on a choice goes first
+//   NY-EQUIP   that press: one hr_hunt_equip a hero and nothing else, the account's one Rare to one of them; a refusal stops only its hero
 //   NY-HEROES  the real providers over four heroes' envelopes (one outgrown, one died with no Blessing on, one with better gear in its bag,
 //              one the server's plan refuses for a full bag): the card shows outgrown, cannot start, death, in that order, and one more;
 //              with the company's "Wear upgrades" line on, plain gear is not a decision and the count drops
@@ -51,7 +52,7 @@ async function load(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
   return { N: await import(u('src/shell/needs-you.js')), P: await import(u('src/shell/needs-you/providers.js')), D: await import(u('src/data/hunt-after.js')), TU: await import(u('src/session/tutorial-sections.js')),
     CS: await import(u('src/session/character-sections.js')), DP: await import(u('src/shell/death-popup.js')), HR: await import(u('src/hunt-view/hunt-report.js')),
-    RS: await import(u('src/session/report-sections.js')), W: await import(u('src/shell/hunt-report.js')) };
+    RS: await import(u('src/session/report-sections.js')), W: await import(u('src/shell/hunt-report.js')), U: await import(u('src/shell/hunt-upgrades.js')) };
 }
 
 /* A hero as the session reads it: the alpha envelope with its hunt ended for `reason`, its name, and any extra sections. */
@@ -218,37 +219,87 @@ ARMS['NY-NEAR'] = async (X) => {
   return out;
 };
 
-/* NY-REGEAR: a hero OUT HUNTING with a plain upgrade in its bag (nothing changes inside a hunt, D-2 rule 7): the row's press is the visiting
-   player's "Equip upgrades and go back in" for that hero; never for a boss room (rule 9); a hero in town waiting on a choice goes first. */
+/* A hero out hunting: the alpha envelope with its own gear, and what else the case needs. */
+function outOn(slot, hunt, extra = {}) {
+  const env = Object.assign(clone(FIXTURE), extra);
+  env.hunt = Object.assign({}, env.hunt, { hunt_id: hunt, ended: false, session: Object.assign({}, env.hunt.session || {}, { end_reason: null }) });
+  return { slot, status: 'open', read: (k) => env[k], env };
+}
+const RARE_ID = 'aaaaaaaa-0000-4000-8000-000000000111';
+const RARE = { sell_left: 9, pieces: [{ id: RARE_ID, base: 'bronze_platebody', slot: 'body', rarity: 'rare', traits: [{ id: RARE_TRAIT, rank: 1 }], signature: null, il: 1, ground: 'mill_cellar', depth: 1, found_by: 0, session: null,
+  found_at: '2026-11-21T10:00:00Z', worn: null, listed: null }] };
+/* worn plate and chosen medium at Tamsin's: the leather body is the upgrade, and taking the plate off lowers max Health, which a hunt refuses */
+const MEDIUM = { held: [], paid_today: 0, per_day: 5, held_max: 2, weight: 'medium', order: [], recent: [] };
+const heldBack = (slot, bag, extra = {}) => outOn(slot, 'bellstone_cut', Object.assign({ equipment: { weapon: 'bronze_sword', body: 'bronze_platebody' }, inventory: bag, tally: MEDIUM }, extra));
+const deepAt = (step) => ({ danger: { risk: 'steady', held: { bellstone_cut: step }, playing: { hunt: 'bellstone_cut', from: 'steady', risk: 'steady', start: 100, step, cool: 0 } } });
+
+/* NY-REGEAR (played 2026-12-23: the card's one press took four heroes out of their hunt for gear the hunt itself lets on, and the next hunt
+   started Depths higher up): what goes on in the hunt is put on there; what cannot is named, and going out for it is the player's own press. */
 ARMS['NY-REGEAR'] = async (X) => {
   const out = [];
   const { BOSS_CALLS } = await import(pathToFileURL(join(ROOT, 'src/data/boss-calls.js')).href);
   const room = Object.values(BOSS_CALLS)[0].hunt;
-  const out0 = (slot, hunt) => {
-    const env = clone(FIXTURE);
-    env.name = 'Wren';
-    env.equipment = {};
-    env.inventory = Object.assign({}, FIXTURE.inventory, { bronze_platebody: 1 });
-    env.hunt = Object.assign({}, env.hunt, { hunt_id: hunt, ended: false, session: Object.assign({}, env.hunt.session || {}, { end_reason: null }) });
-    return { slot, status: 'open', read: (k) => env[k] };
+  const gearRow = (peers, wearOn = true) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn }).find((r) => r.kind === 'gear_choice');
+  const is = (what, r, want) => {
+    const got = r ? { text: r.text, note: r.note || '', go: r.go, label: r.label, slots: r.slots || [r.slot], also: r.also ? r.also.go + ' ' + r.also.slots.join() : '' } : null;
+    if (JSON.stringify(got) !== JSON.stringify(want)) out.push(what + ' reads ' + JSON.stringify(got));
   };
-  const r1 = X.N.needsRowsOf({ peers: () => [out0(2, 'mill_cellar')], plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
-  if (!r1 || r1.go !== 'regear' || r1.label !== 'Equip upgrades and go back in' || JSON.stringify(r1.slots) !== '[2]' || r1.text !== '1 hero is hunting with better gear in the bag.') out.push('a hero out hunting reads ' + JSON.stringify(r1));
-  const r2 = X.N.needsRowsOf({ peers: () => [out0(2, room)], plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
-  if (r2) out.push('a boss room offers the press: ' + JSON.stringify(r2));
+  const one = '1 hero is hunting with better gear in the bag.', two = '2 heroes are hunting with better gear in their bags.', stay = { go: 'equip_hunt', label: 'Equip upgrades' }, leave = 'Equip upgrades and go back in';
+  const plate = (slot, hunt = 'mill_cellar') => outOn(slot, hunt, { equipment: {}, inventory: Object.assign({}, FIXTURE.inventory, { bronze_platebody: 1 }) });
+  is('a hero out hunting', gearRow([plate(2)]), { text: one, note: '', ...stay, slots: [2], also: '' });
+  if (gearRow([plate(2, room)])) out.push('a boss room offers the press');
+  if (gearRow([Object.assign(plate(2), { leaveCountdown: () => ({ s: 20 }) })])) out.push('a hero on its way home is offered the press');
   const town = hero(1, 'Bryn', 'stamina', { equipment: {}, inventory: Object.assign({}, FIXTURE.inventory, { bronze_helm: 1 }) });
-  const r3 = X.N.needsRowsOf({ peers: () => [out0(2, 'mill_cellar'), town], plan: null, wearOn: false }).find((r) => r.kind === 'gear_choice');
+  const r3 = gearRow([plate(2), town], false);
   if (!r3 || r3.go !== 'bag' || r3.slot !== 1) out.push('a hero in town waiting on gear does not go first: ' + JSON.stringify(r3));
-  /* A RARE ALONE (played 2026-12-23: the press took the tank out of its hunt and back, the ring stayed in the bag and the row still asked) */
-  const withRare = (h) => { const inner = h.read; return Object.assign({}, h, { read: (k) => (k === 'equipment' || k === 'inventory' ? FIXTURE[k] : k === 'pieces'
-    ? { sell_left: 9, pieces: [{ id: 'aaaaaaaa-0000-4000-8000-000000000111', base: 'bronze_platebody', slot: 'body', rarity: 'rare', traits: [{ id: RARE_TRAIT, rank: 1 }], signature: null, il: 1, ground: 'mill_cellar', depth: 1, found_by: 0, session: null, at_ms: 1, worn: null, escrow: null, sell: 100 }] } : inner(k)) }); };
-  const gearRow = (peers, wearOn) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn }).find((r) => r.kind === 'gear_choice');
-  const r4 = gearRow([withRare(out0(2, 'mill_cellar'))], true);
-  if (!r4 || r4.go !== 'bag' || r4.slot !== 2 || r4.label !== 'Choose' || r4.text !== '1 hero has better gear in the bag.') out.push('a hunting hero with only a Rare to put on reads ' + JSON.stringify(r4));
-  const r5 = gearRow([withRare(out0(2, 'mill_cellar')), out0(3, 'mill_cellar')], true);
-  if (!r5 || r5.go !== 'regear' || JSON.stringify(r5.slots) !== '[3]') out.push('the press names a hero it puts nothing on: ' + JSON.stringify(r5));
-  const r6 = gearRow([withRare(hero(1, 'Bryn', 'stamina'))], true);
+  /* A RARE goes on in a hunt (1490-hunt-equip-pieces.sql), the account's one to one hero; in town no Start puts it on, so it is said */
+  const rare = (slot, extra) => outOn(slot, 'mill_cellar', Object.assign({ pieces: RARE }, extra));
+  is('a hunting hero with only a Rare to put on', gearRow([rare(2)]), { text: one, note: '', ...stay, slots: [2], also: '' });
+  is('two heroes over the account\'s one Rare', gearRow([rare(2), rare(3)]), { text: one, note: '', ...stay, slots: [2], also: '' });
+  const r6 = gearRow([hero(1, 'Bryn', 'stamina', { pieces: RARE })]);
   if (!r6 || r6.go !== 'bag' || r6.slot !== 1) out.push('a Rare no Start puts on is not said in town: ' + JSON.stringify(r6));
+  /* WHAT THE HUNT REFUSES: named, and the way out for it is the player's to press */
+  const no = "Leather Body can't be equipped during a hunt.", lower = '\nReturning to the hunt can reduce its Depth.';
+  is('a piece the hunt refuses, alone', gearRow([heldBack(0, { leather_body: 1 })]), { text: one, note: no, go: 'regear', label: leave, slots: [0], also: '' });
+  is('...at a Depth to lose', gearRow([heldBack(0, { leather_body: 1 }, deepAt(150))]), { text: one, note: no + lower, go: 'regear', label: leave, slots: [0], also: '' });
+  is('...at Depth 1', gearRow([heldBack(0, { leather_body: 1 }, deepAt(80))]), { text: one, note: no, go: 'regear', label: leave, slots: [0], also: '' });
+  is('one that goes on and one that does not', gearRow([plate(2), heldBack(3, { leather_body: 1 })]), { text: two, note: no, ...stay, slots: [2], also: 'regear 3' });
+  /* two of four gone, and the two left hunting fell from Depth 20 to 10 (played 2026-12-23): it is said with the rest still out, too */
+  const party = (cs, seat) => { cs.env.party = { id: 'aaaaaaaa-0000-4000-8000-000000000222', hunt: 'bellstone_cut', self_seat: seat, leader_seat: 0, max: 4, members: [0, 1].map((x) => ({ seat: x, name: 'Hero ' + x, hunting: true })) }; return cs; };
+  const pair = () => [party(heldBack(0, { leather_body: 1 }, deepAt(150)), 0), party(heldBack(1, {}, deepAt(150)), 1)];
+  is('one of a party still hunting', gearRow(pair()), { text: one, note: no + lower, go: 'regear', label: leave, slots: [0], also: '' });
+  /* PIECES ON THEIR WAY: the first press keeps its place, off, until they land, so the press that takes a hero out never slides under the pointer */
+  const going = (left) => heldBack(0, { leather_body: 1 }, { hunt_equip: { pending: [{ equip_slot: 'helmet', item: 'bronze_helm', piece: null, lands_at_ms: Date.now() + left }] } });
+  const r7 = gearRow([going(30000)]), r8 = gearRow([going(-1000)]);
+  if (!r7 || r7.go !== 'equip_hunt' || r7.off !== true || r7.label !== 'Equipping…' || !r7.also || r7.also.go !== 'regear') out.push('with a piece on its way the row reads ' + JSON.stringify(r7));
+  if (!r8 || r8.go !== 'regear' || r8.also) out.push('with that piece landed the row reads ' + JSON.stringify(r8));
+  /* the pieces go on together: the legs' plate makes up for the body's */
+  is('a body and legs that go on together', gearRow([heldBack(0, { leather_body: 1, bronze_platelegs: 1 })]), { text: one, note: '', ...stay, slots: [0], also: '' });
+  return out;
+};
+
+ARMS['NY-EQUIP'] = async (X) => {
+  const out = [];
+  const plate = (slot, extra) => outOn(slot, 'mill_cellar', Object.assign({ equipment: {}, inventory: { bronze_platebody: 1, bronze_helm: 1 } }, extra));
+  const run = async (heroes, answer) => {
+    const sent = [], loads = [];
+    for (const cs of heroes) cs.load = async (b) => { loads.push([cs.slot, !!b]); };
+    const account = { character: (s) => heroes.find((h) => h.slot === s) || null, server: { rpc: async (n, a) => { sent.push([n, a.p_slot, a.p_ops]); return answer(a.p_slot); } } };
+    return { r: await X.U.equipInHunt(account, heroes.map((h) => h.slot)), sent, loads };
+  };
+  const yes = () => ({ ok: true, status: 200, body: { ok: true } });
+  const a = await run([plate(0), plate(2)], yes), both = { body: 'bronze_platebody', helmet: 'bronze_helm' };
+  const ops = (x) => x.sent.map(([n, s, o]) => n + ' ' + s + ' ' + Object.keys(o).sort().map((k) => k + '=' + (o[k] && o[k].piece ? 'rare' : o[k])).join());
+  const want = [0, 2].map((s) => 'hr_hunt_equip ' + s + ' ' + Object.keys(both).sort().map((k) => k + '=' + both[k]).join());
+  if (JSON.stringify(ops(a)) !== JSON.stringify(want) || a.r.on !== 4 || a.r.stop) out.push('the press sent ' + JSON.stringify(ops(a)) + ' and answered ' + JSON.stringify(a.r));
+  /* one Rare, two heroes it suits: the first gets it, the second its own plain one */
+  const b = await run([plate(0, { pieces: RARE, inventory: {} }), plate(2, { pieces: RARE, inventory: { bronze_platebody: 1 } })], yes);
+  if (JSON.stringify(ops(b)) !== '["hr_hunt_equip 0 body=rare","hr_hunt_equip 2 body=bronze_platebody"]') out.push('one Rare went to ' + JSON.stringify(ops(b)));
+  /* a refusal is its hero's alone; a lost answer stops the press */
+  const c = await run([plate(0), plate(2)], (s) => (s === 0 ? { ok: true, status: 200, body: { ok: false, error: 'hunt_leaving' } } : yes()));
+  if (c.sent.length !== 2 || c.r.on !== 2 || !c.r.stop || c.r.stop.error !== 'hunt_leaving') out.push('after a refusal: ' + JSON.stringify([ops(c), c.r]));
+  const d = await run([plate(0), plate(2)], () => ({ ok: false, status: 0, error: 'network' }));
+  if (d.sent.length !== 1 || d.r.on !== 0 || !d.r.stop) out.push('after a lost answer: ' + JSON.stringify([ops(d), d.r]));
   return out;
 };
 
@@ -279,7 +330,7 @@ ARMS['NY-HELD'] = async (X) => {
   if (!X.N.pressHeld(row, ['ground:0'])) out.push('the row keeps a press the card already carries for Tess');
   if (X.N.pressHeld(row, ['ground:1']) || X.N.pressHeld(row, ['again:0']) || X.N.pressHeld(row, []) || X.N.pressHeld(row, undefined)) out.push('a press the card does not carry is dropped');
   const away = readFileSync(join(ROOT, 'src/shell/windows/away.js'), 'utf8');
-  if (!/needStateOf\(ctx\), \{ held \}/.test(away)) out.push('the return card does not hand patchNeeds the moves its hero blocks carry');
+  if (!/needNow\(ctx\), \{ held/.test(away)) out.push('the return card does not hand patchNeeds the moves its hero blocks carry');
   return out;
 };
 
@@ -408,13 +459,22 @@ const MUTANTS = [
   ['the recruits row shows before the press is ready', 'NY-RECRUITS', 'src/shell/needs-you/recruits.js', '      if (!o || !o.ready) continue;\n', '      if (!o) continue;\n'],
   ['the recruits row opens nothing', 'NY-RECRUITS', 'src/shell/needs-you/recruits.js', "go: 'recruits', slot: cs.slot", 'slot: cs.slot'],
   ['the visiting press is offered for a boss room', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', '!!hunt && !roomOfHunt(hunt) && ', '!!hunt && '],
-  ['a hero out hunting is never offered the press', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'if (plain) hunting.push(cs); else ', ''],
-  ['the visiting press takes a hero out for a Rare it never puts on', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'plain = plan.picks.some((p) => !p.piece)', 'plain = plan.picks.length > 0'],
-  ['a Rare no Start puts on is never said', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', '|| rare || plan', '|| plan'],
+  ['a hero out hunting is never offered the press', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'huntGear(cs) && !leaving(cs); })', 'false; })'],
+  ['a hero on its way home is offered the press', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', ' && !leaving(cs); })', '; })'],
+  ['the press leaves the hunt for gear the hunt lets on', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', "'equip_hunt', g.now)", "'regear', g.now)"],
+  ['a piece the hunt refuses is never said', 'NY-REGEAR', 'src/shell/hunt-upgrades.js', "held: plan.picks.filter((p) => !on.has(keyOf(p)) && !coming.has(p.slot))", 'held: []'],
+  ['the way back is said to cost Depth at Depth 1', 'NY-REGEAR', 'src/shell/hunt-upgrades.js', 'now.depth > first.depth', 'now.depth >= first.depth'],
+  ['the press that leaves the hunt slides under the pointer', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'g.coming.length ?', 'false ?'],
+  ['a landed piece keeps the press off', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'p.landsAtMs > now', 'p.landsAtMs > 0'],
+  ['one Rare is offered to two heroes', 'NY-REGEAR', 'src/shell/hunt-upgrades.js', '  for (const p of cut.picks) if (p.piece) taken.add(p.piece);\n', ''],
+  ['a Rare no Start puts on is never said', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', '|| plan.picks.some((p) => p.piece) || plan', '|| plan'],
+  ['the press sends one Rare for two heroes', 'NY-EQUIP', 'src/shell/hunt-upgrades.js', 'const { ops, now } = upgradesIn(cs, taken);', 'const { ops, now } = upgradesIn(cs);'],
+  ['one refusal stops every hero', 'NY-EQUIP', 'src/shell/hunt-upgrades.js', '    if (answerLost(r)) return { on, stop: stop || r };', '    return { on, stop: r };'],
+  ['a lost answer sends the rest', 'NY-EQUIP', 'src/shell/hunt-upgrades.js', '    if (answerLost(r)) return { on, stop: stop || r };\n', ''],
   ['the rows lose the data\'s order', 'NY-RANK', 'src/shell/needs-you.js', '  const all = [...byKind.values()].sort((a, b) => RANK.get(a.kind) - RANK.get(b.kind));', '  const all = [...byKind.values()];'],
   ['four rows show', 'NY-RANK', 'src/shell/needs-you.js', 'return { shown: all.slice(0, shown), more: Math.max(0, all.length - shown) };', 'return { shown: all.slice(0, shown + 1), more: Math.max(0, all.length - shown - 1) };'],
   ['a kind shows twice', 'NY-RANK', 'src/shell/needs-you.js', " || byKind.has(r.kind)) continue;\n    byKind.set(r.kind, r);", ") continue;\n    byKind.set(r.kind + byKind.size, Object.assign({}, r));"],
-  ['plain gear is a decision with the line on', 'NY-HEROES', 'src/shell/needs-you/gear-choice.js', 'if ((!ctx.wearOn && plain) || ', 'if (plain || '],
+  ['plain gear is a decision with the line on', 'NY-HEROES', 'src/shell/needs-you/gear-choice.js', 'if ((!ctx.wearOn && plan', 'if ((plan'],
   ['a death with a Blessing missing is not a row', 'NY-HEROES', 'src/shell/needs-you/death.js', "h.endReason !== 'died' || blessingsMissing(cs) !== true", "h.endReason !== 'died' || blessingsMissing(cs) !== false"],
   ['an ending may run a hunt', 'NY-DATA', 'src/data/hunt-after.js', "    if (/hunt/.test(c.runs)) out.push(c.id + ': an ending may not start a hunt');\n", ''],
   ['four shown by the data', 'NY-DATA', 'src/data/hunt-after.js', 'export const NEEDS_SHOWN = 3;', 'export const NEEDS_SHOWN = 4;'],

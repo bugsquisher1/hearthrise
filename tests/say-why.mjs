@@ -202,6 +202,13 @@ export const REASONS = Object.freeze({
   'src/shell/windows/report-stage.js': [
     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },
   ],
+  /* upgrades put on during a hunt (hunt-upgrades.js): the next press waits for the pieces on their way, and says so itself */
+  'src/shell/needs-you.js': [
+    { cond: 'd.off', words: "pending && st && st.armed && d.go === 'regear' ? st.armed : d.label", where: 'Equip upgrades on the return card while pieces are on their way: the press itself reads "Equipping…" (gear-choice.js)' },
+  ],
+  'src/shell/windows/report-gear.js': [
+    { cond: 'p.off', words: "t(p.off ? 'bag.equipping'", where: 'Equip Upgrades on Welcome Back while pieces are on their way: the press itself reads "Equipping…"' },
+  ],
   /* the slain heroes in Your Heroes (H15): the portrait shows a hero, Rejoin brings one back */
   'src/shell/widgets/iron-fallen.js': [
     { cond: 'way.full', words: "(way.full ? refusalWords('party_full') : '')", where: 'Rejoin Party on the plate in town while no seat is left: the line under the plate says the party is full' },

@@ -55,6 +55,7 @@ import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { dressReport, patchSide, netOf, gemOf, lootKept } from './report-side.js';
 import { findFacts, findOf, pickFind, pickPiece, pickSeals, sideOf } from './report-find.js';
+import { actGear } from './report-gear.js';
 import { cardsOf, deathsOf, findsOf, sessionsOf } from './report-cards.js';
 import { wentFirst } from '../hunt-times.js';
 import { END_WORDS } from './party-iron.js';
@@ -453,7 +454,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
   if (action === 'rare-hero') { st.hero = slot; repaint(); return true; }
   if (action === 'rare-tab') { st.tab = target.getAttribute('data-id') === 'res' ? 'res' : 'gear'; repaint(); return true; }
   if (action === 'rare-loot') { pick(() => pickFind(st, target.getAttribute('data-it'))); return true; }
-  if (actSide(ctx, foot, action, repaint)) return true;
+  if (actSide(ctx, foot, action, repaint) || actGear(ctx, action, foot, repaint)) return true;
   if (action === 'rare-on') { ctx.wm.close('hunt-summary'); return true; }
   if (action === 'rare-auto') {
     const sec = piecesOf(cs), waits = unopenedOf(cs).map((p) => p.id);

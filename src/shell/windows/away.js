@@ -31,7 +31,6 @@ import { goldFig } from '../result-block.js';
 import { withNeed } from '../gear-gate.js';
 import { awayNowOf, ONE_SPAN_MS } from '../away-recap.js';
 import { deathWords, blessingsMissing, deathPopupOf, seeLastDeath } from '../death-popup.js';
-import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { openJobOf } from '../../session/trade-sections.js';
@@ -49,13 +48,13 @@ import { catacombOf } from '../../session/catacomb-sections.js';
 import { roomsCleared } from '../../hunt-view/summary-model.js';
 import { renderCarry, patchCarry, followCarry, pressCarry, carryPlanFor, carryPressOf } from '../carry-on.js';
 import { renderNeeds, patchNeeds, rankNeeds, needsRowsOf } from '../needs-you.js';
-import { regear } from '../../session/carry-on-intents.js';
+import { needNow, pressNeed } from '../needs-you/press.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
 import { pieceName, traitWords, ruleWords, standingWord, standingClass, reportWord } from '../piece-words.js';
 import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
-import { boldJoin, friendRisk, goAskOf, groupAskOf, goerOf } from '../go-ask.js';
+import { boldJoin, friendRisk, goAskOf } from '../go-ask.js';
 import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, bossLineOf, rested } from '../away-party.js';
 import { cookNextOf, cookLink } from '../cook-next.js'; import { lootFor, lootForWords } from '../loot-for.js';
 import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf } from '../return-report.js';
@@ -274,7 +273,7 @@ renderAway.patch = function patchAway(body, ctx) {
     attr(el, 'data-alert', a.key);
     prop(el, 'disabled', !!a.pending);
   };
-  patchNeeds(root.querySelector('.haway-needs'), needCtx, Object.assign({}, needStateOf(ctx), { held }, { ranked }, regearArmed(ctx), regearNow(ctx)));
+  patchNeeds(root.querySelector('.haway-needs'), needCtx, Object.assign({}, needNow(ctx), { held }, { ranked }));
   /* THE RESULTS (../away-party.js): how long (the party's, one head), what ended, the tables, the best find, can they hunt now */
   const one = oneSpanOf(list);
   text(root.querySelector('.haway-gone'), awayFor(one));
@@ -390,9 +389,6 @@ renderAway.patch = function patchAway(body, ctx) {
 };
 renderAway.title = ironAwayTitle;   // the window's name under the new interface ("Hunt Summary"); null keeps the row's
 
-/* THE NEEDS YOU PRESS THAT STAYS ON THE CARD (regear): its state for this card, and the press. */
-const NEED = new WeakMap();
-const needStateOf = (ctx) => { let s = NEED.get(ctx); if (!s) { s = holdAsks('away', { pending: false, msg: '' }); NEED.set(ctx, s); } return s; };
 /* A HERO'S OWN PRESSES ASK WHAT ENTER ASKS (QA pass 10 F3, ../go-ask.js): its Hunt again on its own row, Equip upgrades and go back in on the card's
    line, each said once and answered by the next press while the words stand. */
 const AGAIN = new WeakMap();
@@ -403,46 +399,6 @@ function againAsked(ctx, a) {
   const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId, { bold: boldJoin(ctx.account, cs, h.huntId) }) : null;
   return asksFirst(againAsks(ctx), ask && { key: ask.key + a.key, words: ask.words }, a.key);
 }
-/* what its press reads while its ask stands (../needs-you.js `armed`) */
-const regearArmed = (ctx) => ({ armed: askUp(needStateOf(ctx)) ? t('controls.enter_anyway') : '' });
-/* Where each of those heroes would go back to: the ground it hunts now, the plan's own rule (carry-on-intents.js regear). */
-const regearAsk = (ctx, slots) => groupAskOf(slots.map((slot) => { const cs = ctx.account.character(slot), h = cs ? huntOf(cs) : null; return goerOf(ctx.account, slot, h ? h.huntId : null); }));
-/** WHILE IT RUNS, what it is doing and by when (QA pass 13: "Sending…" for 35 s): the heroes come home at the server's leave instants, the last of them
-    counted down, then they are dressed and go (`st.home`: home once this press, so the new hunt is not another way home). `st`: the press's state. */
-export function regearWords(st, heroes) {
-  const out = st.home ? [] : heroes.filter((h) => { const x = h && huntOf(h); return !!x && !x.ended; });
-  if (!out.length) { st.home = true; return { busy: t('away.regear_going'), msg: t('away.regear_dress') }; }
-  const s = Math.max(0, ...out.map((h) => (h.leaveCountdown() || {}).s || 0));
-  return { busy: t('away.regear_busy'), msg: s ? t('away.regear_in', { s }) : t('away.regear_soon') };
-}
-const regearNow = (ctx) => { const st = needStateOf(ctx); return st.pending && st.slots ? regearWords(st, st.slots.map((slot) => ctx.account.character(slot))) : {}; };
-async function regearPress(ctx, body, slots) {
-  const st = needStateOf(ctx), cs = ctx.character || ctx.peers()[0];
-  if (st.pending || !cs || !ctx.account || !slots.length) return;
-  if (asksFirst(st, regearAsk(ctx, slots))) { renderAway.patch(body, ctx); return; }
-  st.pending = true; st.msg = ''; st.slots = slots; st.home = false;
-  renderAway.patch(body, ctx);
-  let r;
-  try { r = await regear(ctx.account, cs, slots); } catch (e) { r = { ok: false, error: 'network' }; }
-  st.pending = false;
-  st.msg = r && r.ok ? (r.plan.went > 0 ? t('away.carry_went', { count: r.plan.went }) : t('away.carry_went_none')) : refusalWords(r && r.error);
-  if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);
-}
-
-/* BLESS ALL FROM THE CARD (needs-you/unblessed.js): the Services tab's own routine over every hero, only while each Blessing is free. */
-async function blessPress(ctx, body) {
-  const st = needStateOf(ctx);
-  if (st.pending) return;
-  st.pending = true; st.msg = '';
-  renderAway.patch(body, ctx);
-  let r;
-  try { r = await blessEveryHero(heroesToBless(ctx.peers(), null).filter((h) => h.left.every((x) => x.price === 0)).map((h) => h.cs), null); }
-  catch (e) { r = { ok: false, error: 'network' }; }
-  st.pending = false;
-  st.msg = r.ok ? t('away.needs_blessed', { count: r.heroes }) : refusalWords(r.error);
-  if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);
-}
-
 /* A PRESS AND WHAT IT ANSWERED, BOTH IN VIEW (QA pass 11 B: in a short card the armed question lay on the Enter anyway press it asked for). The
    card's lines stand in its flow under their press (summary.css), never stuck over it; the paint that writes the pressed row's line (a question at
    once, else the server's answer) moves the body just enough to show it whole above the foot. The one press answers under itself. */
@@ -504,9 +460,8 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
   /* a Needs you row's press: the window that decides it, the hero it names first (another hero's is shown first, as the hero rows do) */
   if (action === 'away-need') {
     const go = el.getAttribute('data-go');
-    /* "Equip upgrades and go back in" (D-2 rule 8): the card stays while the heroes come home, are dressed and go back; off until then */
-    if (go === 'bless_all') { blessPress(ctx, body); return true; }
-    if (go === 'regear') { regearPress(ctx, body, (el.getAttribute('data-slots') || '').split(',').filter(Boolean).map(Number)); return true; }
+    /* a press that stays on the card (../needs-you/press.js): Bless all, Equip upgrades, Equip upgrades and go back in */
+    if (pressNeed(ctx, go, (el.getAttribute('data-slots') || '').split(',').filter(Boolean).map(Number), () => { if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx); })) return true;
     openFor(ctx, Number(el.getAttribute('data-slot')), go, el);
     return true;
   }

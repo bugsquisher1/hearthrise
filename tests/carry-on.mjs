@@ -64,6 +64,8 @@
 //              the one press for that hero only; the press leaves (the lap passes with the world tick between the page's reads), the server
 //              dresses it (company_wear) and the Start sends it back to the same ground; the other hero's hunt never moves; the page sends
 //              exactly leave, wear, plan, Start
+//   CO-EQUIP  "EQUIP UPGRADES" ON THE RETURN CARD (played 2026-12-23): two of a party of four hold a Platebody the hunt lets on; the card's press
+//              sends one hr_hunt_equip a hero and nothing else, the pieces go on in the hunt, and the four are still in the one they were in
 //   CO-REGEAR-PARTY  THE PRESS FOR TWO OF A PARTY OF FOUR (QA pass 16 B, P1: "2 heroes sent out", two more stood in town): under the leader's
 //              "All come home" (unsaid or said) and under "The rest hunt on" alike the two's Leave is theirs alone (lane/leave-one-hero):
 //              the other two never leave and the two rejoin their hunt, dressed. Then THE BROWSER CLOSED: the next settles
@@ -1253,7 +1255,8 @@ async function regearArm(db, M) {
     const { server, list, account } = await clientOf(db, A, [0, 1]);
     const needs = N.rankNeeds(N.needsRowsOf({ peers: () => list, plan: null, wearOn: true }));
     const row = needs.shown.find((r) => r.kind === 'gear_choice');
-    if (!row || row.go !== 'regear' || !Array.isArray(row.slots) || !row.slots.includes(0) || row.label !== 'Equip upgrades and go back in') return bad.concat('CO-REGEAR the card offers ' + JSON.stringify(needs.shown));
+    /* the hunt lets a Platebody on, so the card's own press is CO-EQUIP's; this one is for what the hunt refuses (tests/needs-you.mjs NY-REGEAR) */
+    if (!row || row.go !== 'equip_hunt' || !Array.isArray(row.slots) || !row.slots.includes(0) || row.label !== 'Equip upgrades') return bad.concat('CO-REGEAR the card offers ' + JSON.stringify(needs.shown));
     /* THE PRESS: hero 0 leaves; its hunt ends at the next lap with the browser's pause between reads (here the world tick, the lap passed);
        then the server dresses it and the Start sends it back. Hero 1 is never touched. */
     const calls0 = server.calls.length;
@@ -1274,6 +1277,41 @@ async function regearArm(db, M) {
     if (body !== 'bronze_platebody') bad.push('CO-REGEAR hero 0 went back in ' + body + ', not the Bronze Platebody');
     if (!s1 || s1.instance_id !== (first.find((o) => o.slot === 1) || {}).instance_id) bad.push('CO-REGEAR hero 1\'s hunt moved: ' + JSON.stringify(s1));
     if (JSON.stringify(sent) !== '["hr_hunt_leave","hr_carry_on_plan","edge:company_wear","hr_carry_on"]') bad.push('CO-REGEAR the page sent ' + JSON.stringify(sent));
+    return bad;
+  });
+}
+
+/* ── CO-EQUIP: "Equip upgrades" on the return card, a party of four that stays in its hunt (played 2026-12-23) ── */
+async function equipArm(db, M) {
+  return H.inTx(db, async () => {
+    const bad = [];
+    const N = await imp('src/shell/needs-you.js'), P = await imp('src/shell/needs-you/press.js');
+    const party = await companyOut(db, M, 300);
+    await db.query(`delete from public.player_equipment where user_id = $1 and slot in (1, 2) and equip_slot = 'body'`, [A]);
+    for (const s of [1, 2]) await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, 'bronze_platebody', 1) on conflict (user_id, slot, item_id) do update set qty = 1`, [A, s]);
+    await settleNow(db, M);
+    const { server, list, ctx } = await clientOf(db, A, [0, 1, 2, 3]);
+    const rowOf = () => N.needsRowsOf({ peers: () => list, plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
+    const row = rowOf();
+    if (!row || row.go !== 'equip_hunt' || ![1, 2].every((s) => row.slots.includes(s)) || row.also) return ['CO-EQUIP the card offers ' + JSON.stringify(row)];
+    /* THE PRESS, as the card sends it */
+    const calls0 = server.calls.length;
+    let painted = 0;
+    if (P.pressNeed(ctx, row.go, row.slots, () => { painted++; }) !== true) bad.push('CO-EQUIP the card does not take the press');
+    for (let i = 0; i < 600 && P.needNow(ctx).pending; i++) await new Promise((res) => setTimeout(res, 10));
+    const sent = server.calls.slice(calls0).filter(([n]) => n !== 'hr_load').map(([n, a]) => (n === 'hr-accrue' ? 'edge:' + a.verb : n));
+    if (!sent.length || sent.some((n) => n !== 'hr_hunt_equip') || sent.length !== row.slots.length) bad.push('CO-EQUIP the page sent ' + JSON.stringify(sent));
+    if (!/^\d+ upgrades will be equipped within a minute\.$/.test(P.needNow(ctx).msg) || painted < 2) bad.push('CO-EQUIP the card answered ' + JSON.stringify(P.needNow(ctx).msg));
+    if (rowOf()) bad.push('CO-EQUIP the row still asks: ' + JSON.stringify(rowOf()));
+    /* THE BROWSER CLOSED: the pieces go on in the hunt, and the four are still in the one they were in */
+    await shift(db, 60);
+    await settleNow(db, M);
+    const open = await openOf(db, A);
+    if (open.length !== 4 || open.some((o) => o.instance_id !== party)) bad.push('CO-EQUIP the open hunts are ' + JSON.stringify(open.map((o) => [o.slot, o.instance_id === party])) + ' (ends ' + await endsOf(db, A) + ')');
+    for (const s of [1, 2]) {
+      const body = await one(db, `select item_id from public.player_equipment where user_id = $1 and slot = $2 and equip_slot = 'body'`, [A, s]);
+      if (body !== 'bronze_platebody') bad.push(`CO-EQUIP hero ${s} hunts in ${body}`);
+    }
     return bad;
   });
 }
@@ -1608,6 +1646,7 @@ async function shift(db, secs) {
   await db.query(`update public.player_state ps set ${back('stamina_at')}, ${back('party_leave_together_from')} where user_id = any ($1)`, [[A, B]]);
   await db.query(`update public.hunt_sessions set ${['entered_at', 'hunt_from', 'settled_to', 'next_swing_at', 'leave_at', 'ended_at', 'carry_at'].map(back).join(', ')} where user_id = any ($1)`, [[A, B]]);
   await db.query(`update public.hunt_bag_pending set ${back('lands_at')} where user_id = any ($1)`, [[A, B]]);
+  await db.query(`update public.hunt_equip_pending set ${back('lands_at')} where user_id = any ($1)`, [[A, B]]);
 }
 const settleNow = async (db, M, uid = A) => tickUntilHome(db, M, uid, { toMs: await nowMs(db) });
 /* Four of the account's heroes in one party led by slot 0, out on the Thicket for `secs` seconds of the engine's hunting. */
@@ -2209,7 +2248,7 @@ async function shownArm(db, M) {
 }
 
 const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: idemArm, bless: blessArm, loot: lootArm, apart: apartArm, words: wordsArm, apply: applyArm,
-  four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, controls: controlsArm,
+  four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, equiphunt: equipArm, controls: controlsArm,
   pending: pendingArm, carry: carryArm, home: homeArm, away: awayArm, regearparty: regearPartyArm, friends: friendsArm, safe: safeArm, shown: shownArm };
 
 /* ── THE MUTANTS: a defect planted in the booted chain's live body (SQL) or a served copy of a client module ── */
@@ -2385,6 +2424,8 @@ const MUTANTS = [
     find: '  if v_p.lead_pin_user is not null and exists', replace: '  if false and exists' },
   { name: 'the role order drifts from ROLE_ORDER', arm: 'lead', want: /^CO-LEAD hr_role_rank/, fn: 'public.hr_role_rank(text)',
     find: "array['tank', 'melee_dps', 'ranger', 'mage', 'healer']", replace: "array['melee_dps', 'tank', 'ranger', 'mage', 'healer']" },
+  { name: 'the card\'s Equip upgrades takes the heroes out of the hunt', arm: 'equiphunt', want: /^CO-EQUIP/, src: ['src/shell/needs-you/press.js',
+    '      const r = await equipInHunt(ctx.account, slots);', '      const went = await regear(ctx.account, ctx.character, slots), r = { on: went.ok ? slots.length : 0, stop: went.ok ? null : went };'] },
   { name: 'the visiting press never leaves (the hunt is never over)', arm: 'regear', want: /^CO-REGEAR/, src: ['src/session/carry-on-intents.js',
     '    const r = await h.leaveHunt();', '    const r = { ok: true };'] },
   { name: 'the visiting press goes back in undressed', arm: 'regear', want: /^CO-REGEAR (hero 0 went back|the page sent)/, src: ['src/session/carry-on-intents.js',

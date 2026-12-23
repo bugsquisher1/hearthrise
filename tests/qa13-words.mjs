@@ -183,7 +183,7 @@ async function pure(base) {
   }
 
   { // QX-REGEAR
-    const W = await imp('src/shell/windows/away.js');
+    const W = await imp('src/shell/needs-you/press.js');
     const out = (s) => ({ read: (k) => (k === 'hunt' ? { hunt_id: 'mill_cellar', session_id: U(1), ended: false, session: { id: U(1) }, hero: {} } : undefined), leaveCountdown: () => (s === null ? null : { phase: 'counting', s }) });
     const home = { read: (k) => (k === 'hunt' ? { hunt_id: 'mill_cellar', session_id: U(1), ended: true, session: { id: U(1) }, hero: {} } : undefined), leaveCountdown: () => null };
     const st = {};
@@ -243,8 +243,8 @@ const MUTANTS = [
   ['QX-ROOM a lost fight reads no find', 'src/shell/windows/hunt-summary.js', "cur.reason !== 'boss_felled' || ", ''],
   ['QX-POPUP the popup opens over the card that tells it', 'src/shell/death-popup.js', 'if (!d || told ||', 'if (!d ||'],
   ['QX-POPUP any away card silences a death', 'src/shell/death-popup.js', ' && a.facts.deathSession === d.session)', ')'],
-  ['QX-REGEAR no countdown', 'src/shell/windows/away.js', "s ? t('away.regear_in', { s })", "false ? t('away.regear_in', { s })"],
-  ['QX-REGEAR back out reads coming home', 'src/shell/windows/away.js', 'st.home ? [] : heroes', 'heroes'],
+  ['QX-REGEAR no countdown', 'src/shell/needs-you/press.js', "s ? t('away.regear_in', { s })", "false ? t('away.regear_in', { s })"],
+  ['QX-REGEAR back out reads coming home', 'src/shell/needs-you/press.js', 'st.home ? [] : heroes', 'heroes'],
   ['QX-CRIER a paid hero is called to the board', 'src/session/crier-facts.js', ' && tally.recent.length === 0', ''],
   ['QX-WORDS one fight counts itself', 'src/hunt-view/boss-loss.js', 'c.fight > 1 ? S.done.other :', 'true ? S.done.other :'],
   ['QX-WORDS the slot is an amulet\'s', 'src/shell/windows/inventory/doll.js', "['necklace', t('satchel.necklace'),", "['necklace', 'Amulet',"],

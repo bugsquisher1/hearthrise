@@ -21,7 +21,7 @@ import { wornItemLevel } from '../inventory/iron-sums.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { bonus, draw, fact, gem, nicheHtml, percent, span } from './iron-parts.js';
 import { QUILL } from './iron-rename.js';
-import { bonusOf, combatFacts, milestones, records, skillFacts, wornTraits, xpBonuses } from './iron-facts.js';
+import { bonusOf, combatFacts, milestones, records, skillFacts, wornTraitLines, xpBonuses } from './iron-facts.js';
 
 const SHOWN_TRAITS = 5;
 const at = (level) => t('character.at_level', { level: whole(level) });
@@ -124,7 +124,7 @@ function skillsHtml(cs, book) {
 const numbers = (s) => esc(s).replace(/\d[\d.,]*%?/g, '<b>$&</b>');
 
 function traitsHtml(cs, book, glyphs) {
-  const list = wornTraits(cs);
+  const list = wornTraitLines(cs);
   if (!list.length) return IK.sec(t('character.sec_traits')) + '<p class="ic-mut">' + esc(t('character.no_traits')) + '</p>';
   return IK.sec(t('character.sec_traits')) + list.slice(0, SHOWN_TRAITS).map((x, i) => {
     const tip = book.add('trait:' + i, { name: x.name || x.from, sub: x.name ? x.from : '', tone: x.tone, lines: [x.text] })['data-ic-tip'];

@@ -15,7 +15,7 @@
 import { readRoster, browse, found, foundFault, foundCheck, join, decline, leave, invite, kick, revoke, rank, setPolicy, askJoin, withdrawAsk, answerAsk, claim } from '../../session/clan-intents.js';
 import { refusalWords, paysFirst, payWord, purseShort } from '../intent-words.js';
 import { markPlayer } from '../context-menu.js';
-import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
+import { rows, text, cls, prop, attr, style, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
@@ -40,6 +40,14 @@ const handKey = (id) => 'hand:' + id;
 const actKey = (action, id, to) => action + ':' + id + (action === 'rank' ? ':' + to : '');
 const foundKey = (name, tag) => 'found:' + String(name).replace(/\s+/g, ' ').trim().toLowerCase() + '|' + String(tag).trim().toUpperCase();
 const tagged = (c) => (c.tag ? '[' + c.tag + '] ' : '') + c.name;
+
+/** A press that asks first: Sure? while its ask stands, at the width its own word had. Narrower, the row's presses slid under the pointer and the
+    second click of Make Officer landed on Make Leader. */
+function sureWord(b, armed, word) {
+  if (armed && !b.style.minWidth && b.offsetWidth) style(b, 'min-width', b.offsetWidth + 'px');
+  else if (!armed) style(b, 'min-width', null);
+  text(b, armed ? t('controls.sure') : word);
+}
 
 /** What a member is doing, in words, from the server's answer. Pure. */
 export function memberLine(m) {
@@ -218,12 +226,12 @@ function patchMine(body, ctx, st, r) {
       const rk = el.querySelector('[data-hs-act="rank"]');
       prop(rk, 'hidden', !lead || self);
       const to = m.role === 'officer' ? 'member' : 'officer';
-      text(rk, askStands(st, actKey('rank', m.id, to)) ? t('controls.sure') : t(to === 'member' ? 'clan.make_member' : 'clan.make_officer'));
+      sureWord(rk, askStands(st, actKey('rank', m.id, to)), t(to === 'member' ? 'clan.make_member' : 'clan.make_officer'));
       attr(rk, 'data-rank', to);
       const hand = el.querySelector('[data-hs-act="hand"]');
       prop(hand, 'hidden', !lead || self);
-      text(hand, askStands(st, handKey(m.id)) ? t('controls.sure') : t('clan.hand_over'));
-      text(el.querySelector('[data-hs-act="kick"]'), askStands(st, actKey('kick', m.id)) ? t('controls.sure') : t('clan.remove'));
+      sureWord(hand, askStands(st, handKey(m.id)), t('clan.hand_over'));
+      sureWord(el.querySelector('[data-hs-act="kick"]'), askStands(st, actKey('kick', m.id)), t('clan.remove'));
       prop(el.querySelector('[data-hs-act="kick"]'), 'hidden', self || !admin || m.role === 'leader' || (r.role === 'officer' && m.role !== 'member'));
       for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending);
     },

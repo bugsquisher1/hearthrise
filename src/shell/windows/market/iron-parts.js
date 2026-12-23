@@ -15,6 +15,7 @@ import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
 import { shopOf, goldOf, nameOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
 import { goldWords as gp, priceSample } from '../../market-model.js';
+import { rowNeed } from '../../gear-gate.js';
 import { cancelWord } from './state.js';
 import { chartDays, drawChart, chartDayAt } from './iron-art.js';
 
@@ -74,6 +75,8 @@ export const rowsHtml = (list) => list.filter(Boolean).map(([label, value, tone]
 export const gateRow = (sc) => (sc.locked && sc.rules && sc.rules.minLevel ? [t('market.mi_requires'), t('market.mi_gate', { level: whole(sc.rules.minLevel), skill: whole(sc.rules.minSkillLevel) }), 'warn'] : null);
 export const closedRow = (sc) => (sc.closed ? [t('market.mi_closed'), null, 'warn'] : null);
 export const lostRows = (what) => [[t('market.mi_conn_lost'), null, 'warn'], [what, t('market.mi_not_confirmed')]];
+/** "Requires Level 10" when the hero on screen is under what `id` asks, as a warning row, or null: buying stays allowed, wearing waits. */
+export const needRow = (cs, id) => { const need = rowNeed(cs, id); return need ? [need, null, 'warn'] : null; };
 /** "Below Gold Reserve | Brannoc, 2,000 gp" for a hero of the account whose running hunt stops buying food above what is left, or null. */
 export function reserveRow(ctx, left) {
   for (const c of heroesOf(ctx, null)) {

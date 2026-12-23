@@ -87,7 +87,7 @@ export const SATCHEL = {
   advanced_view: 'Widok zaawansowany',
   bag_spaces_used: 'Zajęte miejsca w torbie',
   bag_full_sell_or_deposit_to_make_room: 'Torba pełna: sprzedaj albo odłóż, aby zrobić miejsce',
-  of_spaces: '{used} / {cap} Miejsc',
+  of_spaces: '{used} / {cap} miejsc',
   all_selected_are_locked_nothing_sold: 'Wszystko, co zaznaczono, jest zablokowane, więc nic nie sprzedano.',
   no_shop_price_yet: 'Brak ceny w sklepie',
   sell: 'Sprzedać? {itemName}',

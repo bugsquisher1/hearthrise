@@ -81,7 +81,7 @@ export const MARKET = {
   how_many: 'Quantidade',
   goes_to: 'Vai para:',
   goes_to_2: 'Vai para',
-  stops_buying_food_below_left_after: '{nameOf} para de comprar comida abaixo de {goldFloor}. Ouro Após a Compra: {x}',
+  stops_buying_food_below_left_after: '{nameOf} para de comprar comida quando o ouro fica abaixo de {goldFloor}. Ouro Após a Compra: {x}',
   each: '{each} gp cada',
   yours: 'Você tem: {qty}',
   s_bag: 'Inventário',

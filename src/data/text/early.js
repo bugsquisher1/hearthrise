@@ -57,7 +57,7 @@ export const EARLY_TEXT = Object.freeze({
   cb_fuel: 'Remains',
   cb_gold: 'Gold',
   cb_rare: 'Rare Equipment',
-  cb_in_gear: 'Fits a hero\'s role',
+  cb_in_gear: 'Matches a hero\'s combat role',
   cb_in_parts: 'Moves Traits between items',
   cb_in_imbues: 'For imbuing',
   cb_in_kits: 'For tempering',
@@ -88,8 +88,8 @@ export const EARLY_TEXT = Object.freeze({
   cb_next: 'Next Cache',
   cb_wear: 'Equip on {name}',
   cb_worn: 'Equipped on {name}',
-  cb_ask_open: 'Pay {gold} to open it? The gold is not refunded.',
-  cb_ask_sell: 'Sell it unopened for {gold}?',
+  cb_ask_open: 'Open this cache for {gold}? The gold is not refunded.',
+  cb_ask_sell: 'Sell this cache unopened for {gold}?',
   cb_owed: 'Choose Cache Reward',
 
   /* THE DEATH CARD. Every number is the server's: the death row, the hero's Level, the hunt report's falls, the party's Risk */
@@ -107,7 +107,7 @@ export const EARLY_TEXT = Object.freeze({
   dc_lowers: 'A death lowers Risk for the rest of the hunt.',
   dc_rejoin: 'Rejoin Party',
   dc_anyway: 'Rejoin Anyway',
-  dc_ground: 'Change Ground',
+  dc_ground: 'Change Hunting Ground',
   dc_bless_free: 'Bless {name} — Free',
   dc_bless_for: 'Bless {name} — {price}',
   dc_bless_ask: 'Pay {price} to Bless {name}?',

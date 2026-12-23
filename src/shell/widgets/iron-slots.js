@@ -65,6 +65,8 @@ export function slotState(sl, why, cool, conflict) {
 /* ── the slot's markup and its patch ── */
 
 /* a lock's face: the skill over the padlock and its Level, or the padlock over the weapon it needs */
+/* ("Crossbow" is wider than the small bar's slot: there it stands as the padlock alone, the word in the tooltip; iron-hud.css .is-long) */
+export const LONG_ARM = 7;
 const lockHtml = (word, level) => '<span class="hi-lock' + (level === null ? ' is-arm' : '') + '" aria-hidden="true"><span>' + word + '</span><i></i><b>' + (level === null ? '' : level) + '</b></span>';
 const cellHtml = (c, tab) => (c.empty
   ? '<li class="hb-slot is-empty' + (c.plus ? ' is-plus' : c.later ? ' st-lock' : ' is-spare') + '"' + (c.slot === null ? '' : ' data-slot="' + c.slot + '"') + (c.later ? ' data-later="' + c.later.id + '"' : '')
@@ -135,7 +137,9 @@ export function patchCell(li, ctx, v) {
   if (st.k === 'lock') {
     const face = li.querySelector('.hi-lock');
     cls(face, 'is-arm', !st.req);
-    text(face.firstChild, st.req ? t('ironhud.sk_' + abilitySkill(cast.row)) : st.arm && cast ? t('ironhud.arm_' + cast.row.disciplines[0]) : '');
+    const word = st.req ? t('ironhud.sk_' + abilitySkill(cast.row)) : st.arm && cast ? t('ironhud.arm_' + cast.row.disciplines[0]) : '';
+    text(face.firstChild, word);
+    cls(face, 'is-long', word.length > LONG_ARM);
     text(face.lastChild, st.req ? String(st.req) : '');
   }
   text(li.querySelector('.hi-qty'), st.k === 'lock' || !rune || rune.source === 'store' ? '' : whole(st.k === 'miss' ? 0 : rune.have));

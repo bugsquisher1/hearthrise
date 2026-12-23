@@ -405,7 +405,8 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IL-17')) {
       const sig = (n, base, signature) => ({ id: RARE.slice(0, -1) + n, base, slot: 'necklace', rarity: 'signature', signature, traits: [], il: 60, worn: null, escrow: null, sell: 900 });
-      for (const [what, weapon, ability, red] of [['Flame Strike on the bar', 'iron_sword', 'flame_strike', false], ['no Flame Strike on the bar', 'iron_sword', 'mend', true], ['a hammer', 'iron_warhammer', 'flame_strike', true]]) {
+      for (const [what, weapon, ability, red] of /* an old bar's Flame Strike plays as the sword's own Kindled Edge; a weapon with neither reads both */
+        [['Kindled Edge on the bar', 'iron_sword', 'kindled_edge', false], ['an old bar\'s Flame Strike', 'iron_sword', 'flame_strike', false], ['no Kindled Edge on the bar', 'iron_sword', 'mend', true], ['a hammer', 'iron_warhammer', 'flame_strike', true]]) {
         const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
           town(e); e.equipment = { weapon }; e.pieces.pieces = [sig(1, 'cobalt_necklace', 'kobold_idol'), Object.assign(sig(2, 'mithril_belt', 'cairn_belt'), { slot: 'belt' })];
           e.hunt_settings = Object.assign({}, e.hunt_settings, { slots: e.hunt_settings.slots.map((x) => (x && x.action && x.action.type === 'ability' ? Object.assign({}, x, { action: Object.assign({}, x.action, { id: ability }) }) : x)) });
@@ -414,7 +415,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '[data-piece="' + RARE.slice(0, -1) + '1"]');
         await shot(page, 'item-signature-' + what.replace(/ /g, '-').toLowerCase());
         const row = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on .it-needs'), v = e && e.lastElementChild; return e && { words: e.innerText.replace(/\s+/g, ' '), red: v.classList.contains('is-loss'), whole: e.scrollWidth <= e.clientWidth + 1 }; }, B);
-        if (!row || !/Flame Strike \(Sword\)/.test(row.words) || !row.whole) fails.push('IL-17 Kobold Idol with ' + what + ' names its ability as ' + JSON.stringify(row));
+        if (!row || !/Kindled Edge \(Sword\)/.test(row.words) || /Flame Strike/.test(row.words) !== (weapon !== 'iron_sword') || !row.whole) fails.push('IL-17 Kobold Idol with ' + what + ' names its ability as ' + JSON.stringify(row));
         else if (row.red !== red) fails.push('IL-17 Kobold Idol with ' + what + ' is ' + (row.red ? 'red' : 'not red') + ': ' + row.words);
         await go(page, B + '[data-piece="' + RARE.slice(0, -1) + '2"]');
         const none = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e && { effect: /Signature Effect/i.test(e.innerText), row: !!e.querySelector('.it-needs') }; }, B);

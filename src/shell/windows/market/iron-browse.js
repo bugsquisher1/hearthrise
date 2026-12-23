@@ -25,14 +25,16 @@ import { gp, whole0, agoShort, leafHtml, rowEl, cell, setRow, noneIn, well, fiel
 
 /** The fore-edge's index: the bag's kinds, then the single pieces.
  * @returns {{ act: string, attr: string, id: string, l: string, gap?: boolean }[]} */
-export const browseIndex = () => [...BAG_CATS.filter(([id]) => id !== 'junk').map(([id, l]) => ({ act: 'mk-cat', attr: 'data-cat', id, l })), { act: 'mk-cat', attr: 'data-cat', id: RARES_KIND, l: t('bag.piece_strip'), gap: true }];
+export const browseIndex = () => [...BAG_CATS.filter(([id]) => id !== 'junk').map(([id, l]) => ({ act: 'mk-cat', attr: 'data-cat', id, l: id === 'ammo' ? t('market.mi_ammo') : l })), { act: 'mk-cat', attr: 'data-cat', id: RARES_KIND, l: t('bag.piece_strip'), gap: true }];
 
 export const goodsLeaf = () => leafHtml('browse', [[t('market.mi_item')], [t('market.for_sale'), 'r'], [t('market.mi_last_sold'), 'r'], [t('market.mi_lowest'), 'r is-acct']], 'goods',
   { pick: true, label: t('market.items'), more: '<button type="button" class="hh-tool mk-empty" data-hs-act="mk-to-sell" hidden>' + esc(t('market.mi_list_item')) + '</button>' });
 
 /** The order the list stands in.
  * @returns {{ id: string, label: string, short?: string, opts: readonly (readonly string[])[], on: string }} */
-export const sortDrop = (cs) => ({ id: 'sort', label: (MARKET_SORTS.find(([id]) => id === viewOf(cs).sort) || MARKET_SORTS[0])[1], opts: MARKET_SORTS, on: viewOf(cs).sort });
+export const sortDrop = (cs) => { const opts = MARKET_SORTS.map(([id, l]) => [id, SORT_WORD[id] ? t(SORT_WORD[id]) : l]), on = viewOf(cs).sort;
+  return { id: 'sort', label: (opts.find(([id]) => id === on) || opts[0])[1], opts, on }; };
+const SORT_WORD = Object.freeze({ price: 'market.mi_lowest', most: 'market.mi_sort_most', recent: 'market.mi_sort_recent' });
 
 /* the pick follows a new kind or search: an item it no longer shows gives way to the list's first. An item opened from elsewhere (Buy Again) stays. */
 function follow(v, list, view) {

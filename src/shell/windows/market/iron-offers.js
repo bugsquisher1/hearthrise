@@ -97,7 +97,7 @@ export function patchNewOffer(v) {
   for (const sel of ['.mk-glance', '.mk-cols']) prop(sheet.querySelector(sel), 'hidden', !id);
   if (id) patchMarket(sheet, v, id, page, null);
   const qty = g ? g.qty : whole0(f.qty), ask = g ? g.ask : whole0(f.ask), tot = qty * ask, cut = r ? tot - netLotOf(r, qty, ask) : 0, fee = r && qty && ask ? feeOf(r, qty, ask) : 0;
-  const why = !id ? [t(stored.length ? 'market.mi_no_goods_pick' : 'market.storage_empty'), null, 'warn'] : s && !s.listable ? [t('market.mi_untradeable'), null, 'warn'] : !qty ? [t('market.mi_enter_qty'), null, 'warn'] : have && qty > have.qty ? [t('market.mi_not_enough_items'), t('market.mi_owned', { n: whole(have.qty) }), 'warn']
+  const why = !id ? [t(stored.length ? 'market.mi_no_goods_pick' : 'market.mi_storage_empty'), null] : s && !s.listable ? [t('market.mi_untradeable'), null, 'warn'] : !qty ? [t('market.mi_enter_qty'), null, 'warn'] : have && qty > have.qty ? [t('market.mi_not_enough_items'), t('market.mi_owned', { n: whole(have.qty) }), 'warn']
     : !ask ? [t('market.mi_enter_price'), null, 'warn'] : s && s.floor !== null && ask < s.floor ? [t('market.mi_min_price'), gp(s.floor), 'warn'] : s && s.ceiling !== null && ask > s.ceiling ? [t('market.mi_max_price'), gp(s.ceiling), 'warn']
     : !f.to.trim() ? [t('market.mi_enter_player'), null] : purse !== null && purse < fee ? [t('market.mi_not_enough'), t('market.mi_short', { gold: gp(fee - purse) }), 'warn'] : null;
   patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_offer')) : listTerms(sc, tot, cut, fee, closedRow(sc) || gateRow(sc) || why), note: lost ? '' : t('market.mi_offer_note'), label: t('market.mi_net'), amount: gp(Math.max(0, tot - cut - fee)),

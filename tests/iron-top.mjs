@@ -29,6 +29,7 @@
 //         the key of a window still locked calls it by its title (H99)
 //   IT-17 six heroes in the row at 1366, two of them a friend's: the player's own names and Stamina whole, the friend's by name and Level, none over the next (H127)
 //   IT-18 in a hunt at 1366 with Chat open a notice lies on nothing: not on the medallion, the hero's name, Chat, the Analyzer or the Party (H142)
+//   IT-19 a friend's hero slain while the party hunts on: its card says "Slain" whole, beside a twenty letter name too, the killer on the hover (H144)
 //   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
 //         name whole; killed, the same frame says Defeated, the win and the drop. Switch off, today's bar (hunting review H77)
 //   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70); a window opened over it takes it along
@@ -294,6 +295,22 @@ async function noticeRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
+/* A friend's hero slain while the party hunts on, and one with a twenty letter name: each card says "Slain" whole, and the killer's line is its hover
+   (hunting review 2026-12-23 H144: "Killed by Banded Deserter" fell under the bars and the card said nothing). */
+async function slainRule({ fails, open, shot }) {
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { FOUR(e); const m = e.party.members, at = new Date(e.server_now || Date.now()).toISOString();
+    for (const i of [2, 3]) Object.assign(m[i], { hunting: false, unit: null, ended: { why: 'died', at } }); m[2].name = 'Bram';
+    e.hunt = { ...e.hunt, tally: { ...(e.hunt.tally || {}), report: { v: 1, falls: [{ at: 60, from: 5, to: 0, pm: 0, monster: 'banded_deserter', name: 'Bram' }] } } }; } }), p = o.page;
+  if (!o.up || !(await wait(p, () => document.querySelectorAll('.hp-m.is-card').length === 4 && !!document.querySelector('.hp-m.is-out'), null, 8000))) { await shot(p, 'slain-none'); fails.push('IT-19 no party with a slain friend'); await o.ctx.close(); return; }
+  await p.evaluate(() => document.fonts.ready);
+  await shot(p, 'slain-friend');
+  const r = await p.evaluate(() => [...document.querySelectorAll('.hp-m.is-out')].map((li) => { const s = li.querySelector('.hp-state'), a = s.getBoundingClientRect(), b = li.querySelector('.hp-line').getBoundingClientRect();
+    return { name: li.querySelector('.hp-name').textContent, says: s.textContent, tip: s.title, whole: s.scrollWidth <= s.clientWidth && a.bottom <= b.bottom + 1 && a.right <= b.right + 1 }; }));
+  if (r.length !== 2 || r.some((x) => x.says !== 'Slain' || !x.whole) || r.find((x) => x.name === 'Bram').tip !== 'Slain by Banded Deserter') fails.push('IT-19 the slain read ' + JSON.stringify(r));
+  if (o.errors.length) fails.push('IT-19 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 /* Seven suggested actions and a held task are more than 768 px hold: the suggestions give way, never the task. */
 async function listRule({ fails, open, shot }) {
   const held = [{ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 4, target: 40, done: false }];
@@ -541,6 +558,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-6')) await phoneRule(k);
     if (k.runs('IT-9')) await chatRule(k);
     if (k.runs('IT-18')) await noticeRule(k);
+    if (k.runs('IT-19')) await slainRule(k);
     if (k.runs('IT-8')) await tipRule(k);
     if (k.runs('IT-10')) await listRule(k);
     if (k.runs('IT-12')) await plateRule(k);
@@ -553,6 +571,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['IT-19 the slain hero\'s whole line falls under its bars', 'src/shell/widgets/party-panel.js', 'card && fellSeat(seen) ? drawnHud().slainWord() : words', 'words'],
   ['IT-1 a resting hero shows no Stamina', 'src/shell/widgets/iron-top.js', "cls(tab, 'is-resting', rests);", "cls(tab, 'is-resting', false);"],
   ['IT-1 Heroes is gone from the top bar', 'src/shell/launcher.js', 'hud.heroesHtml(ctx) + ', ''],
   ['IT-2 the World keeps its old edge', 'src/styles/iron-top.css', '.game #panel-world { padding: 0; }', '.game #panel-world { padding: 9px; }'],

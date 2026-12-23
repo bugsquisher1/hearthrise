@@ -48,7 +48,7 @@ import { pathKeys } from './key-locked.js';
 import { switchOn } from '../session/player-switch.js';
 import { STACK_WINDOWS } from '../data/the-path.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
-import { createShellHud, fightOn } from './shell-hud.js';
+import { createShellHud, fightOn, calmOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
@@ -367,7 +367,7 @@ export function mountShell(root, o) {
     /* ...and under ?ui=iron under the target's frame too, where the window still ends above the bar (iron-place.js underTarget). Its place is
        kept while it hides between fights, so the window never hops as targets come and go. */
     const soft = keepers.map((e) => { const f = softPart(e); if (f) targetSeen.set(e, rel(f)); return targetSeen.get(e) || null; }).filter(Boolean);
-    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep.concat(cornersOf(doc).map(rel)), soft } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
+    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep.concat(cornersOf(doc).map(rel)), soft, calm: uiIron(doc) && calmOn(opts) } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
        Measured from its home column every time, so it comes back when the panel gets shorter. */

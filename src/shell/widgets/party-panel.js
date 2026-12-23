@@ -53,7 +53,7 @@ import { short, whole } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
 import { markPlayer } from '../context-menu.js';
 import { hudSheet } from './iron-hud-sheet.js';
-import { gaugeHtml, patchGauge, panelHtml, monsterName } from './bits.js';
+import { gaugeHtml, patchGauge, panelHtml, slainBy } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
 import { ruleHtml, ruleView, patchRule, ruleAct, keepsRow, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
 import { ownPartyOut } from '../../session/party-home.js';
@@ -96,7 +96,8 @@ function patchMember(el, m, party, glyphs) {
   cls(lead, 'is-on', leads);
   prop(lead, 'hidden', !leads);
   const words = seatWords(seen, !!party.offline && party.offline(m.seat));
-  text(el.querySelector('.hp-state'), words);
+  text(el.querySelector('.hp-state'), card && fellSeat(seen) ? drawnHud().slainWord() : words);
+  cls(el, 'is-out', card && !m.hunting);
   /* WHY A MONSTER IS ON THIS HERO (Tyler 2026-12-06: mobs always go after the healer): the Targeted tag says it on hover */
   attr(el.querySelector('.hp-state'), 'title', stateWords(seen) === t('widgets.targeted') ? t('party.targeted_why') : words || null);
   text(el.querySelector('.hp-turn'), m.turn || '');
@@ -148,10 +149,14 @@ export function seatOffline(people, social, seat) {
   return !!f && f.online === false;
 }
 
+/** A SEAT WHOSE HERO WAS SLAIN, the killer known yet or not (a climb's fall is no death: party-leave.js seatEndWords). Its card under ?ui=iron reads "Slain",
+    as an own hero's under Your Heroes does, and the killer is its hover: the whole line fell under the bars (hunting review 2026-12-23, H144). Pure. */
+export const fellSeat = (m) => !!m.killer || (!!m.ended && m.ended.why === 'died' && seatEndWords('died', m.ended.hunt) === t('party.seat_died'));
+
 /* "Away, seat kept 7 min" (the server's seat_ms, whole minutes up); else what the hunt says it is doing. Exported for tests/party-ui.mjs (PR-4). */
 export function stateWords(m) {
   /* the party hunts on and this seat came home: how its own hunt ended (the server's), before anything else it is */
-  if (m.killer) return t('death.killed', { monster: monsterName(m.killer) });
+  if (m.killer) return slainBy(m.killer, 'death.killed');
   if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);
   /* a friend's seat is kept two days (1587-friends-stay-grouped.sql): the minutes are said in the last hour only, when they matter */
   if (m.away) return m.seatMs === null ? t('widgets.away') : m.seatMs > 3600000 ? t('widgets.away_seat_kept')

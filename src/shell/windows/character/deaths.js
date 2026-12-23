@@ -14,7 +14,7 @@ import { huntName } from '../../../session/party-sections.js';
 import { rows, text, cls, attr, element } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { monsterName } from '../../widgets/bits.js';
+import { slainBy } from '../../widgets/bits.js';
 import { deathXp, anySkill } from '../../../hunt-view/death-explain.js';
 import { t } from '../../../render/player-text.js';
 import { whenLocale } from '../../../data/lang.js';
@@ -59,7 +59,7 @@ export function patchDeaths(body, ctx, sc) {
       + '<p class="hw-dl-more"></p></li>'),
     patch: (li, r) => {
       const open = sc.openDeath === r.id;
-      text(li.querySelector('.hw-dl-by'), r.monster ? t('sheet.killed_by', { monster: monsterName(r.monster) }) : t('sheet.died'));
+      text(li.querySelector('.hw-dl-by'), r.monster ? slainBy(r.monster, 'sheet.killed_by') : t('sheet.died'));
       text(li.querySelector('.hw-dl-where'), whereWords(r));
       text(li.querySelector('.hw-dl-when'), whenWords(r.atMs, now));
       text(li.querySelector('.hw-dl-xp'), lostWords(r));

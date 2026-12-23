@@ -20,6 +20,8 @@ export function fightOn(opts) {
   const h = opts.inHunt && opts.inHunt() ? huntOf(opts.character) : null;
   return !!h && !h.ended;
 }
+/** ...and it is a training: nothing on the bar is pressed in it, so a window may lie over the bar as in town (window-fit.js). Display only. */
+export const calmOn = (opts) => !!trainingOf((huntOf(opts.character) || {}).huntId);
 
 /**
  * @param {object} o

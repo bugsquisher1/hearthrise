@@ -66,7 +66,7 @@ export const REFUSAL_WORDS = {
   'The Weighhouse is closed. Your listings are safe.': 'Dom Wagi jest zamknięty. Twoje oferty są bezpieczne.',
   'That was too fast. Try again.': 'To było za szybko. Spróbuj ponownie.',
   'Can\'t be sold to players': 'Nie można sprzedać graczom',
-  'Already bought by someone else': 'Ktoś inny już to kupił',
+  'Listing no longer available': 'Oferta nie jest już dostępna',
   'Listing expired': 'Oferta wygasła',
   'Own listing': 'To twoja oferta',
   'Storage full': 'Magazyn pełny',

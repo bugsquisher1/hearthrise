@@ -67,6 +67,9 @@ export const PARTY = {
   seat_end_alone: '{member}: {why}. {name} poluje dalej solo.',
   invited_wait: 'Zaproszeni: {names} · Oczekiwanie na odpowiedź',
   invited_more: 'Zaproszeni: {names} · Polowanie: nie wybrano',
+  asked: 'Zaproszono',
+  ask_cancel: 'Anuluj zaproszenie',
+  ask_canceled: 'Zaproszenie anulowane.',
   targeted_why: 'Potwór atakuje tego bohatera. Będzie go bił, dopóki bohater nie padnie, ktoś nie trafi potwora albo tank nie użyje Wyzwania. Strzelające potwory celują w bohatera, który stoi najdalej.',
   invite_full: 'Drużyna pełna. Gdy dołączy znajomy, twoi ostatnio dodani bohaterowie opuszczą drużynę, żeby zwolnić miejsce.',
 };

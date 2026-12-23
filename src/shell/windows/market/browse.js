@@ -342,6 +342,7 @@ async function runBuy(o, plan, deliver) {
     : raced && g.bought ? mw('market.the_rest_sold_first', { done })
     : (done ? done + '. ' : '') + said;
   if (!stop) sc.want = 1;
+  sc.iron.bought = item;
   repaint();
   await rereadAll(ctx, cs, sc);
 }
@@ -356,6 +357,7 @@ export function actBrowse(o, action, ev, el) {
     if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
     if (ev.type !== 'click') return false;
     hideTip(ctx.doc);
+    sc.iron.bought = null;
     if (sc.pick !== id) { sc.want = 1; sc.wform.open = null; sc.buyAsk = null; if (sc.gesture && sc.gesture.kind === 'buy') dropGesture(sc); }
     sc.pick = id;
     sc.paged = true;

@@ -39,6 +39,8 @@
 //   FOLLOW (QA pass 10 F17) the one who walks in front follows nobody: the leader's bar reads Nearest and offers no Follow, in town and in a
 //         hunt (the server's pull leader there); every other seat's reads Follow with the name of the one it follows
 //   UI-LEAD (fit bar C7) the leader reads Lead on every other seat in town, a friend's too; the press hands the lead to that seat
+//   UI-ASK-CANCEL (1706-party-invite-cancel.sql, town review 2026-12-23) an invitation this account may take back stands in the Party window with its
+//         own press: ONE rpc naming the slot, the invitation and a key, then the re-read; one it may not take back, or an older server, shows none
 //   UI-FRIEND-HOME a Join on a hero out hunting brings it and ONE party mate home (the rest hunt on), then joins: ONE intent, the server
 //         finishes it (1268-leave-then.sql), the page reads the plan; an Invite from a hunt the same; the stepped-out pair's notices stand
 //         as one line that opens the pair leader's Hunts
@@ -1103,6 +1105,30 @@ async function pureRules(M, base) {
     const [rpc, args] = calls[0] || [];
     if (rpc !== 'hr_party_lead_give' || args.p_slot !== 0 || args.p_seat !== 2 || typeof args.p_idem !== 'string' || Object.keys(args).length !== 3) return 'the press sent ' + JSON.stringify(calls);
     return (calls.length === 2 && calls[1][0] === 'load') || 'the answer was not re-read: ' + JSON.stringify(calls);
+  });
+
+  await t('UI-ASK-CANCEL', async () => {
+    const [mine, theirs] = ['33333333-0000-4000-8000-00000000000a', '33333333-0000-4000-8000-00000000000b'];
+    const shown = (invites) => {
+      const party = Object.assign(andyParty({ hunting: false }), invites ? { invites } : {});
+      const cs = { slot: 0, read: (k) => (k === 'party' ? party : undefined) }, win = fakeDom();
+      M.PRO.patchRoster(win.el, { character: cs, account: null, doc: win.doc, glyphs: {} }, { pending: false }, M.PS.partyMembershipOf(cs));
+      const ul = win.el.querySelector('.hw-asked');
+      return ul.hidden + ' ' + ul.kids.map((li) => li.querySelector('b').textContent + ':' + li.querySelector('button').getAttribute('data-invite')).join('|');
+    };
+    const rowsNow = shown([{ id: mine, name: 'Mira', can: true }, { id: theirs, name: 'Joss', can: false }, { id: 'junk', name: 'Bad', can: true }]);
+    if (rowsNow !== 'false Mira:' + mine) return 'the invitations read ' + rowsNow;
+    if (shown(null) !== 'true ' || shown([]) !== 'true ') return 'a party with none out reads ' + shown(null) + ' / ' + shown([]);
+    const calls = [], sc = { pending: false };
+    const cs = { slot: 0, status: 'open', read: () => undefined, load: async () => { calls.push(['load']); return true; } };
+    const account = { server: { rpc: async (n, a) => { calls.push([n, a]); return { ok: true, body: { ok: true, canceled: 'Mira' } }; } }, characters: () => [cs] };
+    if (M.PRO.actRoster({ account, character: cs, wm: null }, 'ask-cancel', () => {}, sc, { getAttribute: (k) => (k === 'data-invite' ? mine : null) }) !== true) return 'the press is not the roster\'s';
+    for (let i = 0; i < 20 && calls.length < 2; i++) await new Promise((r) => setTimeout(r, 5));
+    const [rpc, args] = calls[0] || [];
+    if (rpc !== 'hr_hunt_party_invite_cancel' || args.p_slot !== 0 || args.p_invite !== mine || typeof args.p_idem !== 'string' || Object.keys(args).length !== 3) return 'the press sent ' + JSON.stringify(calls);
+    if (calls.length !== 2 || calls[1][0] !== 'load') return 'the answer was not re-read: ' + JSON.stringify(calls);
+    const bad = await M.PI.cancelInvite(account, cs, 'junk');
+    return (bad.error === 'bad_intent' && calls.length === 2) || 'a malformed one was sent';
   });
 
   /* UI-FRIEND (1238-party-join-with.sql; the owner's "group up with my friends"; played on set/v0.3.10: from Level 5 a company is a full
@@ -3213,6 +3239,9 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  ['an invitation another account sent has a Cancel (UI-ASK-CANCEL)', 'src/shell/windows/party-roster.js', 'p.asked.filter((i) => i.can)', 'p.asked'],
+  ['the press names no invitation (UI-ASK-CANCEL)', 'src/shell/windows/party-roster.js', "attr(li.querySelector('button'), 'data-invite', i.id); ", ''],
+  ['a canceled invitation stands until a reload (UI-ASK-CANCEL)', 'src/session/party-intents.js', "p_invite: String(invite), p_idem: newIdem() }), peers)", "p_invite: String(invite), p_idem: newIdem() }), [])"],
   ['a climb\'s end stands over the next hunt', 'src/shell/alerts.js', ' || (open && a.run && a.run !== open)) {', ') {'],
   ['the badge names no more past four lines (UI-BADGE)', 'src/app/character-strip.js', "more > 0 ? [t('heroes.strip_alert_more', { count: more })] : []", "[]"],
   ['Start again from the badge opens nothing (UI-BADGE)', 'src/shell/alert-goes.js', "if (a.action === 'restart') return { win: 'hunt-summary', done: false };", ""],

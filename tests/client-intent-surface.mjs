@@ -148,6 +148,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hunt_party_kick: 'the leader removes the member in a seat (CharacterSession.kickSeat)',
   /* The party UI's asks (CONFLICTS.md 2026-10-18 party UI): staged, refused as http_404 until the server lands them. */
   hr_hunt_party_invite: 'invite a character by its display name; the server resolves it (CharacterSession.inviteByName)',
+  hr_hunt_party_invite_cancel: 'take back an open invitation of this character’s party by its id, sent by this account or while its hero leads (party-intents.js cancelInvite)',
   hr_hunt_party_accept: 'accept an invite to this character by its id (CharacterSession.answerInvite)',
   hr_hunt_party_decline: 'decline an invite to this character by its id (CharacterSession.answerInvite)',
   hr_hunt_party_start: 'the leader picks the ground and starts the party hunt, each member on its own saved setup, all or none (party-intents.js startPartyHunt)',

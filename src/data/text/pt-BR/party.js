@@ -67,6 +67,9 @@ export const PARTY = {
   seat_end_alone: '{member}: {why}. {name} segue caçando só.',
   invited_wait: 'Convidados: {names} · Aguardando Resposta',
   invited_more: 'Convidados: {names} · Caçada: Não Escolhida',
+  asked: 'Convite enviado',
+  ask_cancel: 'Cancelar convite',
+  ask_canceled: 'Convite cancelado.',
   targeted_why: 'Um monstro está atacando este herói. Ele fica no herói até cair, até alguém bater nele ou até o tanque usar Desafio. Atiradores miram no herói mais distante.',
   invite_full: 'Grupo cheio. Quando um amigo entra, seus heróis adicionados por último saem do grupo para abrir espaço.',
 };

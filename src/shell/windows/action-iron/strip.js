@@ -40,6 +40,15 @@ export function readStrip(cs, s, role, tab, grp) {
     lit: picked ? null : (groups.find((g) => g.id === grp) || groups[0]).id };
 }
 
+/** The free slot `action` would take beside its own kind, or null with all twenty in use. */
+export function freeFor(cs, role, action) {
+  const slots = (editBar(cs) || []).map(view), free = barGroups(slots, role).free;
+  if (!free.length) return null;
+  slots[free[0]] = view({ action });
+  const plan = barGroups(slots, role), own = [...plan.groups.map((g) => g.at), ...Object.values(plan.supplies)].find((at) => at.includes(free[0])).filter((i) => i !== free[0]);
+  return free.find((i) => i > Math.max(-1, ...own)) ?? free[0];
+}
+
 const cell = (i, on, inner, words, tip, cls, grp) => '<button type="button" class="ik-sock cfa-slot' + (on ? ' is-on' : '') + (cls ? ' ' + cls : '') + '"' + (on ? ' aria-current="true"' : '')
   + ' data-hs-act="cfg" data-x="slot" data-slot="' + i + '" data-grp="' + grp + '" data-focus="slot.' + i + '" data-tip="' + tip + '" aria-label="' + esc(words) + '">' + inner + '</button>';
 

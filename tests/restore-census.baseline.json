@@ -689,6 +689,7 @@
   "account_bank",
   "account_chest_names",
   "account_coach",
+  "account_contact",
   "account_crowns",
   "account_farm",
   "account_farm_plots",
@@ -905,7 +906,9 @@
    "replay": 0
   },
   "account_contact": {
-   "class": "UNCLASSIFIED — decide and edit",
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "1682-contact-picks.sql, ships EMPTY: who may whisper to an account and who may invite it (everyone, friends or nobody; no row is everyone), written only by hr_contact_set, no client grant. A player-authored privacy setting: lost, every account silently opens to whispers and invites from anyone, so a restore must carry it.",
    "replay": 0
   },
   "account_crowns": {

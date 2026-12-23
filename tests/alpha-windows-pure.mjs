@@ -128,15 +128,15 @@ async function pure() {
   const lv1 = { defense: { level: 1 }, melee: { level: 1 }, ranged: { level: 1 }, magic: { level: 1 } };
   const plan = (equipment, bag, skills = lv1, level = 5) => upgradePlan({ equipment, bag: bag.map(([id, qty]) => ({ id, qty: qty || 1 })), skills, level });
   const ops = (p) => JSON.stringify(Object.fromEntries(Object.entries(p.ops).sort(([a], [b]) => (a < b ? -1 : 1))));
-  /* A melee hero wears the outfitter's belt (heavy: -1 Magic accuracy, the gear formula's, src/data/gear-stats.generated.js); a wand hero
+  /* A melee hero wears the outfitter's belt (heavy: -1 Magic Accuracy, the gear formula's, src/data/gear-stats.generated.js); a wand hero
      does not (its accuracy would drop). */
   const sword = plan({ weapon: 'bronze_sword' }, [['leather_gloves'], ['bronze_belt']]);
   if (ops(sword) !== '{"belt":"bronze_belt","gloves":"leather_gloves"}') fails.push('AW-21 a sword hero would put on ' + ops(sword));
   const wand = plan({ weapon: 'practice_wand' }, [['leather_gloves'], ['bronze_belt']]);
-  if (ops(wand) !== '{"gloves":"leather_gloves"}') fails.push('AW-21 a wand hero would put on ' + ops(wand) + ' (the heavy belt costs Magic accuracy)');
+  if (ops(wand) !== '{"gloves":"leather_gloves"}') fails.push('AW-21 a wand hero would put on ' + ops(wand) + ' (the heavy belt costs Magic Accuracy)');
   /* Two copper rings fill both ring slots; the one-line preview names the change. */
   const rings = plan({ weapon: 'bronze_sword' }, [['copper_ring', 2]]);
-  if (ops(rings) !== '{"ring1":"copper_ring","ring2":"copper_ring"}' || upgradeWords(rings) !== 'Upgrade: Copper Ring ×2 (+1 Melee accuracy each)') fails.push('AW-21 two rings: ' + ops(rings) + ' / ' + upgradeWords(rings));
+  if (ops(rings) !== '{"ring1":"copper_ring","ring2":"copper_ring"}' || upgradeWords(rings) !== 'Upgrade: Copper Ring ×2 (+1 Melee Accuracy each)') fails.push('AW-21 two rings: ' + ops(rings) + ' / ' + upgradeWords(rings));
   /* A worn piece is never traded away: the plate Bronze Belt (more Defense) never replaces a worn Leather Belt (its critical chance). */
   const worn = plan({ weapon: 'bronze_sword', belt: 'leather_belt' }, [['bronze_belt']]);
   if ('belt' in worn.ops) fails.push('AW-21 Equip upgrades traded away a worn belt: ' + ops(worn));
@@ -769,7 +769,7 @@ async function planRules(base) {
   const pickSays = (set) => (STARTER_PICKS.find((p) => p.set === set) || {}).cost;
   const sheafSaid = [castSays([]).replace(/^Cost: \d+ mana, /, ''), castSays([{ id: 'chalked_fire_rune', qty: 9 }]).replace(/^Cost: \d+ mana, /, ''),
     storeChoiceWords({ name: 'Scored Fire Rune', price: 2, needs: '', short: false }, ''), RUN_COLUMNS.ammo[2], (/A store rune is \d+ casts\.$/.exec(pickSays('mage')) || [])[0], (/A store rune is \d+ heals\.$/.exec(pickSays('healer')) || [])[0]];
-  const sheafWant = ['1 Plain Fire Rune per ' + N + ' casts (1 g)', '1 Chalked Fire Rune, 9 left', 'Scored Fire Rune, 2 g per ' + N + ' casts', 'g / 100 shots', 'A store rune is ' + N + ' casts.', 'A store rune is ' + N + ' heals.'];
+  const sheafWant = ['1 Plain Fire Rune per ' + N + ' casts (1 g)', '1 Chalked Fire Rune, 9 left', 'Scored Fire Rune, 2 g per ' + N + ' casts', 'gp / 100 Shots', 'A store rune is ' + N + ' casts.', 'A store rune is ' + N + ' heals.'];
   if (!(N >= 2) || JSON.stringify(sheafSaid) !== JSON.stringify(sheafWant)) fails.push('AW-64s a store charge\'s cost reads ' + JSON.stringify(sheafSaid) + ', want ' + JSON.stringify(sheafWant));
   if (STARTER_PICKS.some((p) => /uses 1 /.test(p.cost || ''))) fails.push('AW-64s a creation card still says one rune a cast');
   }
@@ -792,7 +792,7 @@ async function planRules(base) {
     const hands = plan({ weapon: 'bronze_sword' }, [['practice_shield'], ['ironbound_shield']], { melee: { level: 99 }, defense: { level: 99 } }, 30);
     if (Object.keys(hands.ops).length) fails.push('AW-21 Equip upgrades would put a shield on: ' + ops2(hands));
     const tank = plan({ weapon: 'practice_sword', shield: 'practice_shield' }, [['iron_sword', 8]], lv1, 15);
-    if (ops2(tank) !== '{"weapon":"iron_sword"}' || UP.upgradeWords(tank) !== 'Upgrade: Iron Sword (+' + d('iron_sword', 'practice_sword', 'atkB') + ' Melee accuracy)') fails.push('AW-21 a sword-and-shield hero with Iron Swords at Level 15 reads ' + ops2(tank) + ' / ' + UP.upgradeWords(tank));
+    if (ops2(tank) !== '{"weapon":"iron_sword"}' || UP.upgradeWords(tank) !== 'Upgrade: Iron Sword (+' + d('iron_sword', 'practice_sword', 'atkB') + ' Melee Accuracy)') fails.push('AW-21 a sword-and-shield hero with Iron Swords at Level 15 reads ' + ops2(tank) + ' / ' + UP.upgradeWords(tank));
     if (Object.keys(plan({ weapon: 'practice_sword' }, [['iron_sword']], lv1, IT0.iron_sword.reqLv - 1).ops).length) fails.push('AW-21 an Iron Sword goes on under its Level');
     /* A TIE OF UPGRADES IS AN UPGRADE (v0.3.12 playthrough: a Level 40 hero in the Practice Sword was told "No clear upgrade" over a Steel Sword and a True Steel
        Sword, each one alone an upgrade): a tie of plain pieces goes on by itself (playtest loop 6, 2026-12-20: five better pieces stayed in the bag) */
@@ -802,7 +802,7 @@ async function planRules(base) {
     /* A BANE IS A PLUS (designer re-read 2026-11-11: Level 16 in the Practice Sword with 6 Bramble Blades in the bag): the blade goes on and its preview names the bane, the
        engine's clamped number; a worn bane is never traded away for plain numbers, and the tooltip says what the bane is. */
     const bane = plan({ weapon: 'practice_sword', shield: 'practice_shield' }, [['bramble_blade', 6]], lv1, 16);
-    if (ops2(bane) !== '{"weapon":"bramble_blade"}' || UP.upgradeWords(bane, 2, 3) !== 'Upgrade: Bramble Blade (+' + d('bramble_blade', 'practice_sword', 'atkB') + ' Melee accuracy, +' + d('bramble_blade', 'practice_sword', 'strB') + ' Melee damage, +7% damage to Plant monsters)') fails.push('AW-21 a sword hero with Bramble Blades at Level 16 reads ' + ops2(bane) + ' / ' + UP.upgradeWords(bane, 2, 3));
+    if (ops2(bane) !== '{"weapon":"bramble_blade"}' || UP.upgradeWords(bane, 2, 3) !== 'Upgrade: Bramble Blade (+' + d('bramble_blade', 'practice_sword', 'atkB') + ' Melee Accuracy, +' + d('bramble_blade', 'practice_sword', 'strB') + ' Melee Damage, +7% damage to Plant monsters)') fails.push('AW-21 a sword hero with Bramble Blades at Level 16 reads ' + ops2(bane) + ' / ' + UP.upgradeWords(bane, 2, 3));
     if ('weapon' in plan({ weapon: 'bramble_blade' }, [['iron_sword']], lv1, 16).ops) fails.push('AW-21 Equip upgrades traded a worn bane away for plain numbers');
     /* A WORN BANE AGAINST A PLAIN STRONGER BLADE IS SAID, NEVER SWAPPED (designer small call 2, 2026-11-11): the slot is a choice and the line says the trade in the
        engine's numbers (Iron Sword +7/+6 over Bramble +6/+5, the bane's landed +7%); a hand swap to the Iron Sword sticks, since the Bramble does not dominate it. */
@@ -819,7 +819,7 @@ async function planRules(base) {
     const sk = (melee) => ({ defense: { level: 50, xp: XPC.skillXpForLevel('defense', 50) }, melee: { level: melee, xp: XPC.skillXpForLevel('melee', melee) }, ranged: { level: 1, xp: 0 }, magic: { level: 1, xp: 0 } });
     const seasoned = sk(50);
     const past = plan({ weapon: 'bramble_blade', shield: 'practice_shield' }, [['steel_sword', 3], ['mithril_sword', 40]], seasoned, 55);
-    if (ops2(past) !== '{"weapon":"mithril_sword"}' || past.choices.length || UP.upgradeWords(past) !== 'Upgrade: Mithril Sword (+' + d('mithril_sword', 'bramble_blade', 'atkB') + ' Melee accuracy)')
+    if (ops2(past) !== '{"weapon":"mithril_sword"}' || past.choices.length || UP.upgradeWords(past) !== 'Upgrade: Mithril Sword (+' + d('mithril_sword', 'bramble_blade', 'atkB') + ' Melee Accuracy)')
       fails.push('AW-21 a Level 55 hero in a Bramble Blade with Mithril Swords in the bag reads ' + ops2(past) + ' / ' + JSON.stringify(past.choices) + ' / ' + UP.upgradeWords(past));
     const vines = plan({ weapon: 'bramble_blade', shield: 'practice_shield' }, [['steel_sword_true', 2]], sk(30), 30);
     if (ops2(vines) !== '{}' || JSON.stringify(vines.choices) !== '[{"slot":"weapon","ids":["steel_sword_true"],"keeps":"bramble_blade","lost":[{"cls":"plant","pct":7}]}]')
@@ -843,9 +843,9 @@ async function planRules(base) {
       const BM = await imp('src/shell/bag-model.js');
       const said = (l) => l.map((x) => x.text + ' ' + x.label + (x.delta === undefined ? '' : x.delta > 0 ? ' (gain)' : ' (loss)')).join(', ');
       for (const [got, want] of [
-        [said(BM.statLines('bramble_blade')), '+' + IT0.iron_sword.atkB + ' Melee accuracy, +' + IT0.iron_sword.strB + ' Melee damage (Halls, Tower, Catacombs), +7% Damage to Plant monsters'],
+        [said(BM.statLines('bramble_blade')), '+' + IT0.iron_sword.atkB + ' Melee Accuracy, +' + IT0.iron_sword.strB + ' Melee damage (Halls, Tower, Catacombs), +7% Damage to Plant monsters'],
         [said(BM.statLines('cauldron_lid')), '+' + IT0.coppercap_shield.defB + ' Defense, −6.5% Fire damage taken'],
-        [said(BM.statLines('kingstooth')), '+' + IT0.iron_sword.atkB + ' Melee accuracy, +' + IT0.iron_sword.strB + ' Melee damage (Halls, Tower, Catacombs), +7% Damage to Vermin monsters'],
+        [said(BM.statLines('kingstooth')), '+' + IT0.iron_sword.atkB + ' Melee Accuracy, +' + IT0.iron_sword.strB + ' Melee damage (Halls, Tower, Catacombs), +7% Damage to Vermin monsters'],
         /* a named piece is its tier's numbers (28-named-pieces.md): the compare is its rule alone */
         [said(BM.compare('kingstooth', 'iron_sword')), '+7% Damage to Vermin monsters (gain)'],
         [said(BM.compare('iron_sword', 'kingstooth')), '−7% Damage to Vermin monsters (loss)'],
@@ -882,18 +882,18 @@ async function planRules(base) {
       /* (its guard is its tier's plain shield's, the Dawnsteel Shield's: tests/special-attributes.mjs SA2) */
       if (line('krells_tollgate', 'defB') !== 'Defense +' + IT0.dawn_shield.defB || BM.statLines('krells_tollgate').length !== 2) fails.push('AW-21 Krell\'s Tollgate\'s card is not its guard and its one attribute: ' + JSON.stringify(BM.statLines('krells_tollgate')));
       if (BM.statLines('dawn_platelegs').some((s) => /^resistPm/.test(s.key))) fails.push('AW-21 a piece with no resistance shows a resistance line');
-      /* QA pass 3: an armor piece's defense names its weight's line, as upgrade-plan.js DEF_LINES says it ("+1 Medium armor"), never "Defense" */
-      if (line('leather_gloves', 'defB') !== 'Medium armor +' + IT0.leather_gloves.defB) fails.push('AW-21 Leather Gloves\' defense reads ' + line('leather_gloves', 'defB') + ', not Medium armor');
+      /* QA pass 3: an armor piece's defense names its weight's line, as upgrade-plan.js DEF_LINES says it ("+1 Medium Armor"), never "Defense" */
+      if (line('leather_gloves', 'defB') !== 'Medium Armor +' + IT0.leather_gloves.defB) fails.push('AW-21 Leather Gloves\' defense reads ' + line('leather_gloves', 'defB') + ', not Medium Armor');
       /* a loss on a card takes the true minus sign, as the comparison beside it does (play-through 2026-12-22: the Rare card read "-1" beside "−1") */
       { const neg = Object.keys(IT0).map((id) => BM.statLines(id).find((x) => x.value < 0)).find(Boolean);
         if (!neg) fails.push('AW-21 CONTROL: no item has a stat below zero to read');
         else if (!/^−\d/.test(neg.text)) fails.push('AW-21 a stat below zero reads ' + JSON.stringify(neg.text) + ', not the minus sign') }
-      /* QA pass 6: a light body against a medium one gains its Light armor and loses the Medium, never "-1 Light armor" (bag-model.js compare) */
+      /* QA pass 6: a light body against a medium one gains its Light Armor and loses the Medium, never "-1 Light Armor" (bag-model.js compare) */
       {
-        const body = (w) => Object.keys(IT0).find((id) => IT0[id].slot === 'body' && IT0[id].defB > 0 && BM.statLines(id).some((x) => x.key === 'defB' && x.label === w + ' armor'));
+        const body = (w) => Object.keys(IT0).find((id) => IT0[id].slot === 'body' && IT0[id].defB > 0 && BM.statLines(id).some((x) => x.key === 'defB' && x.label === w + ' Armor'));
         const lt = body('Light'), md = body('Medium');
-        const cmp = lt && md ? BM.compare(lt, md).filter((x) => / armor$/.test(x.label)).map((x) => x.text + ' ' + x.label).join(', ') : 'no pair';
-        if (cmp !== '+' + IT0[lt].defB + ' Light armor, −' + IT0[md].defB + ' Medium armor') fails.push('AW-21 a light body against a medium one reads ' + cmp);
+        const cmp = lt && md ? BM.compare(lt, md).filter((x) => / Armor$/.test(x.label)).map((x) => x.text + ' ' + x.label).join(', ') : 'no pair';
+        if (cmp !== '+' + IT0[lt].defB + ' Light Armor, −' + IT0[md].defB + ' Medium Armor') fails.push('AW-21 a light body against a medium one reads ' + cmp);
       }
       /* QA pass 3: a shield over a two-handed weapon names the weapon it takes off (the bag asks first); a one-hander takes nothing off */
       const club = { weapon: 'practice_club' }, sword = { weapon: 'iron_sword' };
@@ -950,9 +950,9 @@ async function planRules(base) {
     const unsaid = { picks: follow.picks.map((p) => ({ ...p, id: 'banded_signet' })), choices: [] };
     if (ops2(follow) !== '{"ring2":"banded_signet_follow"}' || UP.upgradeWords(follow) !== 'Upgrade: Banded Signet (Follow-through)' || UP.upgradeWords(unsaid) !== 'Upgrade: Banded Signet (adds Follow-through)')
       fails.push('AW-21 a Follow-through ring in the bag beside a worn Keen ring reads ' + ops2(follow) + ' / ' + UP.upgradeWords(follow) + ' / ' + UP.upgradeWords(unsaid));
-    /* a perked ring that also adds a number: the number follows the name, never a second bracket (voice lane 2026-11-09: "(Follow-through) (+1 Melee accuracy)" read wrong) */
-    const both = { picks: follow.picks.map((p) => ({ ...p, gains: [{ label: 'Melee accuracy', text: '+1 Melee accuracy' }, ...p.gains] })), choices: [] };
-    if (UP.upgradeWords(both) !== 'Upgrade: Banded Signet (Follow-through), +1 Melee accuracy') fails.push('AW-21 a perked ring that adds a number reads ' + UP.upgradeWords(both));
+    /* a perked ring that also adds a number: the number follows the name, never a second bracket (voice lane 2026-11-09: "(Follow-through) (+1 Melee Accuracy)" read wrong) */
+    const both = { picks: follow.picks.map((p) => ({ ...p, gains: [{ label: 'Melee Accuracy', text: '+1 Melee Accuracy' }, ...p.gains] })), choices: [] };
+    if (UP.upgradeWords(both) !== 'Upgrade: Banded Signet (Follow-through), +1 Melee Accuracy') fails.push('AW-21 a perked ring that adds a number reads ' + UP.upgradeWords(both));
     if (Object.keys(rings('banded_signet_follow', 'banded_signet', ['banded_signet_follow']).ops).length) fails.push('AW-21 a second Follow-through ring goes on, though a perk plays once');
     if (Object.keys(rings('banded_signet_follow', 'banded_signet_keen', ['banded_signet_surge']).ops).length) fails.push('AW-21 a Surge ring silently takes a Keen ring\'s place');
     const pick = rings('banded_signet_follow', 'banded_signet', ['banded_signet_keen', 'banded_signet_surge']);
@@ -973,8 +973,8 @@ async function planRules(base) {
       if (ops2(gain) !== '{"pants":"aw21_fire_legs"}' || UP.upgradeWords(gain) !== 'Upgrade: Fireproof Legs (\u221210% Fire damage taken)') fails.push('AW-21 fire resistance where fire is dealt reads ' + ops2(gain) + ' / ' + UP.upgradeWords(gain));
       if (Object.keys(legs('bronze_platelegs', 'aw21_fire_legs', 20).ops).length) fails.push('AW-21 fire resistance counts with no fire in range');
       const keep = legs('aw21_fire_legs', 'iron_platelegs', 17);
-      if (ops2(keep) !== '{}' || JSON.stringify(keep.choices) !== '[{"slot":"pants","ids":["iron_platelegs"],"keeps":"aw21_fire_legs","lost":[{"resist":"ember","pct":10}],"gain":"+' + d('iron_platelegs', 'bronze_platelegs', 'defB') + ' Heavy armor"}]'
-        || UP.upgradeWords(keep) !== 'No Clear Upgrade: Iron Platelegs adds +' + d('iron_platelegs', 'bronze_platelegs', 'defB') + ' Heavy armor, Fireproof Legs cuts fire damage by 10%')
+      if (ops2(keep) !== '{}' || JSON.stringify(keep.choices) !== '[{"slot":"pants","ids":["iron_platelegs"],"keeps":"aw21_fire_legs","lost":[{"resist":"ember","pct":10}],"gain":"+' + d('iron_platelegs', 'bronze_platelegs', 'defB') + ' Heavy Armor"}]'
+        || UP.upgradeWords(keep) !== 'No Clear Upgrade: Iron Platelegs adds +' + d('iron_platelegs', 'bronze_platelegs', 'defB') + ' Heavy Armor, Fireproof Legs cuts fire damage by 10%')
         fails.push('AW-21 a worn fire resistance against bigger plain numbers where fire is dealt reads ' + ops2(keep) + ' / ' + JSON.stringify(keep.choices) + ' / ' + UP.upgradeWords(keep));
       const gone = legs('aw21_fire_legs', 'iron_platelegs', 20);
       if (ops2(gone) !== '{"pants":"iron_platelegs"}' || gone.choices.length) fails.push('AW-21 a fire resistance with no fire in range holds the bigger numbers off: ' + ops2(gone) + ' / ' + JSON.stringify(gone.choices));
@@ -998,11 +998,11 @@ async function planRules(base) {
     fails.push('AW-21 the weight chosen at Tamsin\'s settles a tie as ' + tieOps);
   /* THE WEIGHT RULE (designer ruling 2b of 2026-11-18, the full-game audit's A11; it undoes the 139 audit's B6, which made a bare armor slot wait for
      the hero's weight). (1) A BARE armor slot takes the best piece that beats bare, of ANY weight: the Level 1 light Mage holding the Shop's Leather
-     Gloves and Bronze Belt and an Apprentice Hat wears the hat AND the gloves (B6 left the gloves bare); the heavy belt costs Magic accuracy, so it
+     Gloves and Bronze Belt and an Apprentice Hat wears the hat AND the gloves (B6 left the gloves bare); the heavy belt costs Magic Accuracy, so it
      stays off either way. A heavy hero's bare belt takes the medium Studded Leather Belt, or the Bronze Belt that beats it. */
   const bagOf = (ids) => ids.map((id) => ({ id, qty: 1 }));
   const mage = UP.upgradePlan({ equipment: { weapon: 'practice_wand' }, bag: bagOf(['apprentice_helmet', 'leather_gloves', 'bronze_belt']), skills: lv1, level: 1, prefer: 'light', chosen: 'light' });
-  if (ops2(mage) !== '{"gloves":"leather_gloves","helmet":"apprentice_helmet"}' || UP.upgradeWords(mage) !== 'Upgrade: Apprentice Hat (+2 Magic accuracy) and Leather Gloves (+1 Medium armor)')
+  if (ops2(mage) !== '{"gloves":"leather_gloves","helmet":"apprentice_helmet"}' || UP.upgradeWords(mage) !== 'Upgrade: Apprentice Hat (+2 Magic Accuracy) and Leather Gloves (+1 Medium Armor)')
     fails.push('AW-21 the Level 1 light Mage puts on ' + ops2(mage) + ': ' + UP.upgradeWords(mage) + ' (want the hat and the gloves, never the heavy belt)');
   const beltOf = (bag, belt) => ops2(UP.upgradePlan({ equipment: { ...kit, body: 'bronze_platebody', ...(belt ? { belt } : {}) }, bag: bagOf(bag), skills: lv1, level: 15, prefer: 'heavy', chosen: 'heavy' }));
   const belts = [beltOf(['studded_belt']), beltOf(['studded_belt', 'bronze_belt'])];
@@ -1013,7 +1013,7 @@ async function planRules(base) {
      nothing moves a worn piece to another weight. */
   const heavyIn = (worn, bag, chosen) => UP.upgradePlan({ equipment: { ...kit, body: 'bronze_platebody', ...worn }, bag: bagOf(bag), skills: lv1, level: 9, prefer: 'heavy', chosen });
   const moved = heavyIn({ gloves: 'leather_gloves' }, ['bronze_gauntlets'], 'heavy');
-  if (ops2(moved) !== '{"gloves":"bronze_gauntlets"}' || UP.upgradeWords(moved) !== 'Upgrade: Bronze Gauntlets (+1 Heavy armor, −1 Medium armor)')
+  if (ops2(moved) !== '{"gloves":"bronze_gauntlets"}' || UP.upgradeWords(moved) !== 'Upgrade: Bronze Gauntlets (+1 Heavy Armor, −1 Medium Armor)')
     fails.push('AW-21 a heavy hero\'s worn Leather Gloves with Bronze Gauntlets in the bag: ' + ops2(moved) + ' / ' + UP.upgradeWords(moved));
   const stays = [beltOf(['bronze_belt'], 'studded_belt'), ops2(heavyIn({ boots: 'bronze_boots' }, ['leather_boots'], 'heavy')), ops2(heavyIn({ boots: 'leather_boots' }, ['bronze_boots'], null))];
   if (stays.some((s) => s !== '{}')) fails.push('AW-21 a lower tier, the reverse, or no weight chosen moved a worn piece: ' + JSON.stringify(stays));
@@ -1022,7 +1022,7 @@ async function planRules(base) {
   const bow = { weapon: 'practice_bow' };
   const once = UP.upgradePlan({ equipment: bow, bag: bagOf(['leather_boots', 'bronze_boots']), skills: lv1, level: 5, prefer: 'heavy', chosen: 'heavy' });
   const twice = UP.upgradePlan({ equipment: { ...bow, ...once.ops }, bag: bagOf(['leather_boots']), skills: lv1, level: 5, prefer: 'heavy', chosen: 'heavy' });
-  if (ops2(once) !== '{"boots":"bronze_boots"}' || ops2(twice) !== '{}' || UP.upgradeWords(once) !== 'Upgrade: Bronze Boots (+2 Heavy armor)')
+  if (ops2(once) !== '{"boots":"bronze_boots"}' || ops2(twice) !== '{}' || UP.upgradeWords(once) !== 'Upgrade: Bronze Boots (+2 Heavy Armor)')
     fails.push('AW-21 a heavy bow hero\'s bare boots take ' + ops2(once) + ' (' + UP.upgradeWords(once) + '), then ' + ops2(twice));
   /* NO HERO STAYS BARE FOR WANT OF A CHOICE (played 2026-11-04: Marlow fought a night in nothing over 140 pieces; Sorrel, a hammer, was bare at hour 16): her pick, else what the hero wears most, else its role's. */
   const weightIs = [['medium', { weapon: 'practice_sword', body: 'bronze_platebody' }, 'tank', 'medium'], [null, { weapon: 'practice_sword', body: 'leather_body', boots: 'leather_boots' }, 'tank', 'medium'], [null, kit, 'melee_dps', 'heavy'], [null, kit, 'ranger', 'medium'], [null, kit, 'healer', 'light'], [null, kit, null, null]];
@@ -1495,7 +1495,7 @@ async function panelLeftovers(base) {
     /* AW-63s (blind QA 2026-12-11): each Alerts checkbox read "on"; its name is its alert and its hero, set where the box is painted */
     const box = [CW.alertBoxName('rare', 'Wren'), CW.alertBoxName('death', 'Pell')];
     const paints = readFileSync(join(base, 'src/shell/windows/characters.js'), 'utf8').includes("attr(box, 'aria-label', alertBoxName(");
-    if (JSON.stringify(box) !== JSON.stringify(['Wren\'s alerts: Rare drops', 'Pell\'s alerts: Deaths']) || !paints) fails.push('AW-63s the Alerts boxes are named ' + JSON.stringify([box, paints]));
+    if (JSON.stringify(box) !== JSON.stringify(['Wren\'s alerts: Rare Drops', 'Pell\'s alerts: Deaths']) || !paints) fails.push('AW-63s the Alerts boxes are named ' + JSON.stringify([box, paints]));
     const line = CW.partiesLine(4, 4, false);
     /* iron play-test P1-4: on a desktop how to invite is the line's tooltip, never a standing instruction; a phone, with no hover, keeps its row */
     if (line !== 'In a Party: 4 / 4' || CW.partiesTip(false) !== 'Right-click a player or a hero tab to invite.' || CW.partiesTip(false, true) !== null || CW.partiesTip(true) !== null

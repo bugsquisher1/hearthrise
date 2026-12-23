@@ -1,8 +1,8 @@
 // src/data/text/pl-PL/data/bare-words.js — sentences the game's data holds (the word tables a module keeps to itself, loc()), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const BARE_WORDS = {
   is: 'to',
-  Medium: 'Średnia',
-  Light: 'Lekka',
+  Medium: 'Średni',
+  Light: 'Lekki',
   Studded: 'Ćwiekowana',
   Boarhide: 'Dzicza Skóra',
   Snakeskin: 'Wężowa Skóra',

@@ -76,7 +76,7 @@ export const CONTROLS_TEXT = Object.freeze({
   pay_ask: 'Pay {price}? You\'ll have {left} left.',
   /* ...and its press, off, when the server's purse can't pay it (QA pass 16) */
   need_gold: 'Need {price}',
-  leave_party: 'Leave party',
+  leave_party: 'Leave Party',
   buy: 'Buy',
   sell: 'Sell',
   /* the item menu's sale at once, beside its Loot plan's Sell */

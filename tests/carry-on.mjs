@@ -700,7 +700,7 @@ async function wordsArm() {
      the new interface the press says it first, once; a hero with food in the bag, or gold over its reserve, is never asked */
   {
     const store = [{ id: 'salted_shrimp', kind: 'heal', heals: 30, price: 3 }], had = globalThis.document;
-    const hero = (gold, floor, item) => ({ slot: 0, status: 'open', async load() {}, async resync() {}, read: (k) => ({ state: { gold, gold_v: 1 }, inventory: { [FOOD]: 9 },
+    const hero = (gold, floor, item, stamina = 3600000) => ({ slot: 0, status: 'open', async load() {}, async resync() {}, read: (k) => ({ state: { gold, gold_v: 1 }, inventory: { [FOOD]: 9 }, stamina: { ms: stamina, max_ms: 43200000, hunting: false },
       hunt_settings: { preset: 0, role: 'tank', discipline: 'melee', gold_floor: floor, store, slots: [{ id: 'eat', action: { type: 'consume', id: item }, ...(item === FOOD ? { count: 9 } : {}) }] } })[k] });
     const ask = async (h, beside = []) => {
       const sent = [], sc = { pending: false, msg: '' };
@@ -716,6 +716,10 @@ async function wordsArm() {
       const dry = await ask(hero(250, 300, 'salted_shrimp')), own = await ask(hero(250, 300, FOOD)), rich = await ask(hero(301, 300, 'salted_shrimp'));
       if (!/^No supplies can be bought below the 300 gp Gold Reserve\. .* Press again to go\.$/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt again with nothing to eat and no gold: ' + JSON.stringify(dry));
       if (/Press again/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a party that can eat is asked first: ' + JSON.stringify([own, rich]));
+      /* ...a hero whose Stamina reads 0m is said first too, before its food (review 2026-12-23: the party was home 10 s later); one minute is enough to go */
+      const tired = await ask(hero(301, 300, FOOD, 59999)), both = await ask(hero(250, 300, 'salted_shrimp', 0)), minute = await ask(hero(301, 300, FOOD, 60000));
+      if (!/^\S.* ran out of stamina\. Press again to go\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt again with no Stamina left: ' + JSON.stringify(tired));
+      if (!/ ran out of stamina\. No supplies can be bought below /.test(both[0]) || /Press again/.test(minute[0]) || minute[1] !== 1) bad.push('CO-DRY Stamina beside food, or a minute of it: ' + JSON.stringify([both, minute]));
       /* ...and a companion it would leave at the Training Yard is said first; one that hunts elsewhere is not in training */
       const yard = await ask(hero(301, 300, 'salted_shrimp'), [{ slot: 1, state: 'busy', name: 'Nim', why: 'training', hunt: 'training_yard_magic' }, { slot: 2, state: 'busy', name: 'Oren', hunt: THICKET }]);
       if (yard[0] !== 'Nim is training. Press again to go.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt again without a companion in training: ' + JSON.stringify(yard));
@@ -2172,7 +2176,8 @@ const MUTANTS = [
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\\.$/, '') }) });", "        : t('away.carry_training', { name }) });"] },
   { name: 'Hunt again leaves a companion in training unsaid (2026-12-23)', arm: 'words', want: /^CO-YARD/, src: ['src/shell/carry-on.js', 'withTrainees(carryAskOf(ctx.account, plan), plan)', 'carryAskOf(ctx.account, plan)'] },
-  { name: 'Hunt again with nothing to eat goes unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again/, src: ['src/shell/go-ask.js', "const dry = ironPage() ? going.map", "const dry = false ? going.map"] },
+  { name: 'a hero with no Stamina goes unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with no Stamina/, src: ['src/shell/hunt-go.js', 'st.shownMs < 60000', 'st.shownMs < 0'] },
+  { name: 'Hunt again with nothing to eat goes unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again/, src: ['src/shell/go-ask.js', "own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)", "''"] },
   { name: 'a friend who is away is asked about every day (2026-12-22)', arm: 'words', want: /^CO-WORDS a friend who goes, one who is away/, src: ['src/shell/go-ask.js', "!f.go && !['away', 'stays', 'bold_own'].includes(f.why)", '!f.go'] },
   { name: 'the card says the press\'s grounds twice', arm: 'words', want: /^CO-WORDS the press's grounds are said twice/, src: ['src/shell/carry-on.js', 'told.get(l.slot) !== l.text', 'true'] },
   { name: 'the press names no ground', arm: 'words', want: /^CO-WORDS the card's press names no ground/, src: ['src/shell/carry-on.js', "    to: carryToWords(s.plan, leadPlays.bind(null, ctx.account)) };", "    to: '' };"] },

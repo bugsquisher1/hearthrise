@@ -122,7 +122,7 @@ export const BENCH_TEXT = Object.freeze({
   stop_ask: 'Stop making {item}?',
   /* THE FOOT */
   day_hero: '{name}\'s Work Time Left',
-  resets_in: 'Resets in',
+  resets_in: 'Resets In',
   goes_to_storage: 'Finished goods go to Storage',
   /* THE WORKSTATIONS window's own lines */
   trade_level: '{trade} {level}',

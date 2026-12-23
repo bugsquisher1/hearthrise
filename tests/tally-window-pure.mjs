@@ -228,6 +228,9 @@ async function pure(base) {
     const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · '),
       four = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }, { party: true }).join(' · ');
     if (rats !== 'Level 1, about 3m' || poachers !== 'Level 16, about 2h' || four !== 'Level 16, about 25m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
+    /* a half hour as every other screen writes it, never "1.5h" */
+    const king = M.TW.rowLevelParts({ task: 'sewer_rat_king', bandMin: 5 }).join(' · ');
+    if (king !== 'Level 5, about 1h 30m') fails.push('TW-19 an hour and a half reads ' + JSON.stringify(king));
   }
 
   { // TW-22 (1555, 2026-12-22): a task counted for a four says a time to a party and none to a hero alone, a paid cache is in her words, and

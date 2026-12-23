@@ -1085,7 +1085,7 @@ const MUTANTS = [
   /* TW-18: a separator drawn by CSS again (the old .hw-hunt-fit dot) */
   ['an entry\'s count runs together in text', 'src/shell/windows/tally.js', '<span class="ht-count"><b></b> <small></small></span>', '<span class="ht-count"><b></b><small></small></span>'],
   /* TW-21 the Level line drawn unbroken whole again (QA phone 2026-12-11: under the reward box at 922x423) */
-  ['a row\'s Level line never wraps (TW-21)', 'src/styles/windows.css', '.ht-row-lvl .hh-sep { white-space: normal; }', ''],
+  ['a row\'s Level line never wraps (TW-21)', 'src/styles/windows.css', '.ht-row-lvl { text-wrap: balance; }', '.ht-row-lvl { white-space: nowrap; }'],
   ['a row\'s ground and its Level run together in text', 'src/styles/windows.css', '.ht-row-go, .ht-row-lvl { display: block; }\n', ''],
   ['held tasks stay on her board', 'src/shell/windows/tally.js', 'const open = board.filter((r) => !r.held);', 'const open = board;'],
   ['a done entry is not lifted', 'src/shell/windows/tally.js', "  cls(li, 'is-done', h.done);", "  cls(li, 'is-done', false);"],

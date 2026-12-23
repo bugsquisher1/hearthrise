@@ -14,7 +14,7 @@
 //   INTENT_SOUNDS   an ask's verb (src/session/intent-ledger.js) -> the sound its ACCEPTED answer plays
 //   REFUSE_QUIET    the refused answers that play nothing: not the server saying no (a closed session, a bad local ask)
 // The player's switch and volume and the cue event are src/data/sound-switches.js (read on the boot path; these rows load only
-// with the sound watch, behind src/shell/sound-door.js's import(), SITE-10).
+// with the sound watch, behind src/shell/watch-doors.js's import(), SITE-10).
 //
 // Display only: nothing reads these to gate or spend (CLAUDE.md §6). PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════

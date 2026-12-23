@@ -180,20 +180,20 @@ const hero = (slot, o = {}) => {
   const two = [line(0, 'Hale', {}), line(1, 'Yeva', {})];
   const of = (m) => (a) => m[a.slot];
   const out = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 10 * 60000 }) }));
-  check('RC-8', !!out && out.rest && out.text === 'Out of stamina. Full again in 12h 0m.', 'every hero out: rest, until the last is full (' + JSON.stringify(out) + ')');
+  check('RC-8', !!out && out.rest && out.text === 'Out of stamina. Full again in 12h.', 'every hero out: rest, until the last is full (' + JSON.stringify(out) + ')');
   /* playtest loop 8: "Rest" only closed the card while four heroes stood idle, and "Everyone is busy" was said over them */
   const spent = of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 0 }) }), idle = [{ slot: 1, name: 'Yeva' }];
   const put = nextOf(two, spent, idle), press = leadOf(two[0], true, put);
-  check('RC-8', put.rest && put.work === 1 && put.text === 'Out of stamina. Full again in 12h 0m. Jobs use no stamina.', 'every hero out, one idle: a job (' + JSON.stringify(put) + ')');
+  check('RC-8', put.rest && put.work === 1 && put.text === 'Out of stamina. Full again in 12h. Jobs use no stamina.', 'every hero out, one idle: a job (' + JSON.stringify(put) + ')');
   check('RC-9', press.act === 'away-work' && press.slot === 1 && press.label === 'Pick a new job', 'the press finds the idle hero a job (' + JSON.stringify(press) + ')');
   const jobs = [{ slot: 0, key: 'w0', still: true, work: 'town:job:j0', facts: { name: 'Hale', job: 'x' } }], stood = nextOf(jobs, () => null, idle);
   check('RC-8', stood.work === 1 && stood.text === 'Yeva is free for a new job.', 'one at work, one idle: never Everyone is busy (' + JSON.stringify(stood) + ')');
   const ready = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 6 * H }), 1: hero(1, { reason: 'stamina', ms: 4 * H }) }));
-  check('RC-8', !!ready && !ready.rest && ready.text === 'Your heroes have stamina to hunt for 4h 0m.', 'every hero able: for as long as the first lasts (' + JSON.stringify(ready) + ')');
+  check('RC-8', !!ready && !ready.rest && ready.text === 'Your heroes have stamina to hunt for 4h.', 'every hero able: for as long as the first lasts (' + JSON.stringify(ready) + ')');
   const some = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 6 * H }) }));
   check('RC-8', !!some && !some.rest && some.text === '1 of 2 heroes have stamina to hunt.', 'some of each (' + JSON.stringify(some) + ')');
   const hunting = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }));
-  check('RC-8', !!hunting && hunting.text === 'Nothing needs you yet. There\'s stamina for another 3h 0m of hunting.', 'still hunting (' + JSON.stringify(hunting) + ')');
+  check('RC-8', !!hunting && hunting.text === 'Nothing needs you yet. There\'s stamina for another 3h of hunting.', 'still hunting (' + JSON.stringify(hunting) + ')');
   /* playtest loop 9: the best hour of the game was never pointed at */
   const climb = (best, level) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H });
     const sec = { tower: { hunt: TOWER_RULES.hunt, rules: { room_size: 5, landing_every: 10, floor_limit_ms: 1, landing_limit_ms: 1, floor_top: 100 }, best_floor: best }, level: { xp: 1, level, into: 1, need: 2 } };
@@ -384,6 +384,8 @@ const hero = (slot, o = {}) => {
   const n = nextHuntOf(hunting);
   check('RC-17', n.now === true && n.timeMs === 4.2 * H && n.first === 'Yeva', 'every hero hunting: the hunt on now, 4.2 h, Yeva first out (' + JSON.stringify([n.now, n.timeMs, n.first]) + ')');
   check('RC-17', n.rows.every((r) => r.st === 'busy'), 'each hunter still reads Hunting');
+  const yard = nextHuntOf(hunting.map((h, i) => ({ ...h, training: i === 1 }))).rows.map((r) => r.name + ' ' + r.st).join(', ');
+  check('RC-17', yard === 'Yeva train, Brannoch busy, Joss busy', 'a hero at the Training Yard reads Training, never Hunting (' + yard + ')');
   const home = nextHuntOf(hunting.map((h) => ({ ...h, busy: '' })));
   check('RC-17', home.now === false && home.first === 'Yeva' && home.timeMs === 4.2 * H, 'CONTROL: all home, the next hunt as before');
   const spent = nextHuntOf([{ name: 'Brannoch', ms: 0, busy: '' }, { name: 'Yeva', ms: 1000, busy: '' }]);

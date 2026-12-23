@@ -119,7 +119,7 @@ async function checks(overrides, shots, opts) {
       await shot(page, 'work-iron-' + viewport.width);
       if (!r || r.tools.join() !== '1,1,5,1,12,24,1,1,1' || r.picked !== 'cooking' || r.job !== 'meal_b0') fails.push('WK-1 the rack or the pick' + at + ' reads ' + JSON.stringify(r));
       else if (!r.start || !r.convSeen || r.over || r.amount !== '438' || r.out !== '438 Cooked Shrimp' || r.name !== 'Cooked Shrimp' || r.takes !== '3h 39m' || !new RegExp('^13,1\\d\\d Cooking ' + THEN + '$').test(r.xp) || r.cost !== null
-        || r.lit !== 'Max' || r.supply !== 'Enough for 4h 8m of party hunting, based on recent hunts.' || !/Kitchen Knife, 9h of work left/.test(r.tool) || r.day !== '8h' || !/^Resets in /.test(r.resets)) fails.push('WK-1 the board' + at + ' reads ' + JSON.stringify(r));
+        || r.lit !== 'Max' || r.supply !== 'Enough for 4h 8m of party hunting, based on recent hunts.' || !/Kitchen Knife, 9h of work left/.test(r.tool) || r.day !== '8h' || !/^Resets In /.test(r.resets)) fails.push('WK-1 the board' + at + ' reads ' + JSON.stringify(r));
       if (r && r.small.length) fails.push('WK-1 text under 12 px' + at + ': ' + r.small.slice(0, 3).join(' | '));
       if (errors.length) fails.push('WK-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       if (runs('WK-2') && r && r.job === 'meal_b0') {

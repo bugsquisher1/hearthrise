@@ -822,7 +822,7 @@ export const GEAR_ECONOMY = [
       /* the longest time limit a player may set on a session: a bound on a choice, it moves no pay */
       at('src/data/training.js', 'stopHoursMax: 168,')],
     rows: rows('the yard\'s grounds and hunts', [home('src/data/hunt-grounds.js#TRAINING_SPOTS', 'count'), home('src/data/hunt-grounds.js#TRAINING_GROUNDS', 'count'), home('src/data/hunts.js#TRAINING_HUNTS', 'count'), home('src/data/hunts.js#TRAINING_TRAVEL_S', 'count'), home('src/data/hunts.js#TRAINING_RESPAWN_MS', 'count'), home('src/data/hunts.js#trainingHunt', 'count')]),
-    def: '36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)',
+    def: '36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, no longest session (a time limit a player sets is at most 168 h, stopHoursMax); the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)',
     range: 'whole. SQL twins hr_training_rules, hr_training_grounds.xp_per_hour (1200), hr_training_fee',
     touches: 'skills of idle heroes; a gold sink', out: [], f: ['P09', 'E42'],
     tests: [['tests/combat-training.mjs', 'the yard']], testReads: ['TRAINING_RULES'],

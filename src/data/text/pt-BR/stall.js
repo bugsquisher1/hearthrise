@@ -42,7 +42,7 @@ export const STALL = {
   give_to: 'Entregar a {name}',
   total: 'Total',
   gold_left: 'Ouro Após a Compra',
-  gold_needed: 'Ouro Necessário',
+  gold_needed: 'Ouro que Falta',
   buy_one: 'Comprar por {price}',
   buy_many: 'Comprar {n} por {price}',
   bought_one: 'Comprado: {item} por {price}.',

@@ -605,7 +605,7 @@ export const REASONS = Object.freeze({
     { cond: '!!(off && off(r))', words: "if (r.type !== 'toggle') prop(c, 'disabled'", where: 'the four volumes while Sound Effects is off: that switch stands over them (../settings-iron.js)' },
   ],
   'src/shell/windows/training-iron.js': [
-    { cond: 'off || shut', words: "t('yard.not_unlocked'", where: 'the Home Dummy without this skill says so on itself; a running session\'s skill and place are the ones training, under Current Training Session' },
+    { cond: 'off || shut', words: "t('yard.not_unlocked'", where: 'the House Dummy without this skill says so on itself; a running session\'s skill and place are the ones training, under Current Training Session' },
   ],
   'src/shell/windows/training-iron/items.js': [
     { cond: 'p.sc.pending', words: "t('yard.use_items')", where: 'the item switch only while its own press is being answered' },

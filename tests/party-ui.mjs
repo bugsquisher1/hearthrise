@@ -1284,7 +1284,7 @@ async function pureRules(M, base) {
     for (let i = 0; i < 50 && sc.pending !== false; i++) await new Promise((r) => setTimeout(r, 10));
     await new Promise((r) => setTimeout(r, 20));
     const sent = srv.calls.filter((c) => c[0] === 'hr_hunt_party_leave').slice(before);
-    return (sent.length === 1 && sent[0][1].p_slot === 0 && M.PP.leaveWord(sc) === 'Leave party') || 'the second press sent ' + JSON.stringify(sent.map((c) => c[1])) + ', the button reads ' + M.PP.leaveWord(sc);
+    return (sent.length === 1 && sent[0][1].p_slot === 0 && M.PP.leaveWord(sc) === 'Leave Party') || 'the second press sent ' + JSON.stringify(sent.map((c) => c[1])) + ', the button reads ' + M.PP.leaveWord(sc);
   });
 
   /* UI-LEAVE-OWN (newcomer audit v0.3.10: "the leader's Leave brought only the leader home, the other three kept hunting"; PRIORITY_BOARD
@@ -3227,7 +3227,7 @@ async function pageRules(overrides, shots) {
               classLine: klass && !klass.hidden && klass.getBoundingClientRect().height > 0 ? klass.textContent : null,
               coop: ((d) => (d && !d.hidden && d.getBoundingClientRect().height > 0 ? d.textContent : null))(document.querySelector(q + '.hw-party-coop')),
               memberPicks: !!pick && pick.getBoundingClientRect().width > 0,
-              leave: !!leave && !leave.hidden && !leave.disabled && lr.width > 0 && leave.textContent === 'Leave party' };
+              leave: !!leave && !leave.hidden && !leave.disabled && lr.width > 0 && leave.textContent === 'Leave Party' };
           }, P);
           const names = v.seats.map((x) => x.name + (x.lead ? '*' : '') + (x.self ? '@' : '') + ':' + x.where).join('|');
           if (v.tab !== 'party' || names !== 'Tyler*:In town|Mira@:In town' || !v.seats.every((x) => x.shown) || !v.leave || v.memberPicks

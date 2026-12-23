@@ -382,10 +382,18 @@ export function reserveWords(cs) {
 
 /** ...and one of the `heroes` a press sends has already run out of what its bar buys: the hunt ends the moment it is needed (played 2026-12-23: with no food
     and 3 gp a party of four was home 14 seconds after Start Hunt, and Hunt Again did the same). What the press asks with (go-ask.js withDry), or ''. Pure. */
-export function dryWords(heroes, hunt) {
+export function emptyWords(heroes, hunt) {
   const dry = heroes.find((h) => reserveWords(h) && Object.values(supplyCells(h, hunt) || {}).some((c) => c && !c.own && c.store));
   return dry ? reserveWords(dry) : '';
 }
+
+/** ...or of Stamina: each of `heroes` whose Stamina reads 0m, "Maela ran out of stamina.", or '' (review 2026-12-23: one such hero had the party home
+    10 seconds after an unasked Hunt Again). Pure. */
+export const tiredWords = (heroes) => heroes.filter((h) => { const st = staminaOf(h); return !!st && st.shownMs < 60000; })
+  .map((h) => t('away.lead_stamina_one', { name: nameOf(h) || t('away.your_hero') })).join(' ');
+
+/** Both, for heroes going to one ground: what would end their hunt at once, or ''. Pure. */
+export const dryWords = (heroes, hunt) => [tiredWords(heroes), emptyWords(heroes, hunt)].filter(Boolean).join(' ');
 
 /**
  * "Before you go": [{ id, text, short }] for the setup in use, or null when the server sent no bar.

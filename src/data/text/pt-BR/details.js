@@ -38,7 +38,7 @@ export const DETAILS = {
   kind_outfit: 'Traje',
   kind_imbue: 'Imbuição',
   need_level: 'Nível Exigido',
-  need_skill: 'Nível de {skill} exigido',
+  need_skill: 'Requer {skill}',
   quantity: 'Quantidade',
   shop_value: 'Valor na Loja',
   stack_value: 'Valor da Pilha',

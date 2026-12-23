@@ -13,7 +13,7 @@
 //                                   on the blow's instant
 //     a big find                    the same event raised by src/shell/alerts.js with `find`: a Very Rare or Signature this account found
 //     a chime (boss, Level, rare, buy, sell) that played also leaves its line in the chat's System tab (./sound-lines.js)
-//                                   Loaded by an import() after sign-in (src/shell/sound-door.js), never on the boot path.
+//                                   Loaded by an import() after sign-in (src/shell/watch-doors.js), never on the boot path.
 //   soundLevelOf(heroes)           PURE: { on, volume } from the player's two switches, the newest pick any open hero holds
 // Display only: nothing here gates, spends or writes a number (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════

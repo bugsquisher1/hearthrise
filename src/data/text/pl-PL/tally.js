@@ -2,8 +2,8 @@
 export const TALLY = {
   saving: 'Zapisywanie…',
   weight_heavy: 'Ciężki',
-  weight_medium: 'Średnia',
-  weight_light: 'Lekka',
+  weight_medium: 'Średni',
+  weight_light: 'Lekki',
   board_level: 'Poziom {level}',
   ask_someone: 'Członek drużyny',
   head_mine: 'Zlecenia',

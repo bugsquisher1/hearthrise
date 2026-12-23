@@ -218,7 +218,7 @@ function patchPage(root, v) {
   /* its name, and a named piece's Trait (a Tower weapon: piece-words.js nameWithTraits); its row's hover card says what the Trait does */
   text(root.querySelector('.hw-mk-name'), nameWithTraits(id));
   text(root.querySelector('.hw-mk-kind'), withNeed(v.cs, id, kindWords(id)));
-  text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).join(' '));
+  text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).map((x) => (/[.!?]$/.test(x) ? x : x + '.')).join(' '));
   const page = sc.page && sc.page.id === id ? sc.page : null;
   const s = page ? page.item : sc.known.get(id) || null;
   const sample = page ? priceSample(page) : null;

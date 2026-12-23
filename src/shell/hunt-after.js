@@ -19,9 +19,11 @@
 import { t } from '../render/player-text.js';
 import { whole, gold } from '../render/format.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { townActivityWords, partyMembershipOf, huntName } from '../session/party-sections.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
+import { trainingOf as trainingHuntOf } from '../data/training.js';
 import { jobRecipes } from '../core/trades.js';
 import { skillName } from './widgets/bits.js';
 
@@ -111,11 +113,13 @@ function planWords(choice, skill, job) {
   return t('away.then_wait');
 }
 
-/** The running session's own plan, or '' when none runs or the server has not said. Pure. */
+/** The running session's own plan, or '' when none runs or the server has not said. A training session spends no stamina, and only spent stamina
+    starts the last town job (1575), so after it the hero waits in town (played on v0.3.40: the yard said "When stamina runs out ..."). Pure. */
 export function thenWords(cs) {
-  const a = huntAfterOf(cs);
+  const a = huntAfterOf(cs), h = huntOf(cs);
   if (!a || !a.now) return '';
-  return planWords(a.now.choice, a.now.skill, a.job);
+  const works = a.job && a.job.kind === 'trade_job' && h && trainingHuntOf(h.huntId);
+  return planWords(a.now.choice, a.now.skill, works ? null : a.job);
 }
 
 /* Why a town job did not start again, by the server's word; any other refusal reads as `done_work_no`. */

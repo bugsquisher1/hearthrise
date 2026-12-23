@@ -45,7 +45,8 @@ export function crop(img, x0, y0, n) {
   return out;
 }
 
-/** Every file a re-pour writes: path -> bytes. `bodies` { id: { from: 'set/id', pour, after?(img, cell), headAt?: [x, y] } }, `icons` { id: [from, pour] },
+/** Every file a re-pour writes: path -> bytes. `bodies` { id: { from: 'set/id', pour, after?(img, cell), headAt?: [x, y], plain?: the pour leaves none of
+    the colours the source's restyle moves, so the body carries none } }, `icons` { id: [from, pour] },
     `props` { id: ['set/id', pour] }, written to `propSet`. */
 export function repours({ set, ground, tool, bodies, icons, props = {}, propSet = '' }) {
   const out = new Map();
@@ -61,7 +62,9 @@ export function repours({ set, ground, tool, bodies, icons, props = {}, propSet 
     const p = after(pour(img, b.pour, cell), cell);
     const note = `${ground}'s ${id} (staged): ${b.from} re-poured by ${tool}, colours only; never moved, scaled or redrawn.`;
     out.set(`art/world/${set}/${id}.png`, encodePNG(p));
-    out.set(`art/world/${set}/${id}.json`, Buffer.from(JSON.stringify({ ...side, id, source: id + '.png', material: 'native', notes: note + ' Source sidecar: ' + side.notes }, null, 2) + '\n'));
+    const own = { ...side, id, source: id + '.png', material: 'native', notes: note + ' Source sidecar: ' + side.notes };
+    if (b.plain) delete own.restyle;
+    out.set(`art/world/${set}/${id}.json`, Buffer.from(JSON.stringify(own, null, 2) + '\n'));
     let head;
     if (b.headAt) head = crop(p, ...b.headAt, 32);
     else { const h = readArt(`assets/icons-bundle/pixel/heads/${b.from.split('/')[1]}.png`); head = after(pour(h, b.pour, h.height), h.height); }

@@ -126,7 +126,9 @@ export function readNamed(ctx, cs, sc, ids) {
       if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
       takeRules(sc, r.body.rules, cs);
       const when = Date.now();
-      for (const raw of Array.isArray(r.body.items) ? r.body.items : []) { const s = summaryOf(raw); if (s) { sc.known.set(s.id, s); sc.knownAt.set(s.id, when); } }
+      /* an item the server says nothing of was answered too: unmarked, every repaint asked for it again, four times a second (played 2026-12-23) */
+      for (const id of part) sc.knownAt.set(id, when);
+      for (const raw of Array.isArray(r.body.items) ? r.body.items : []) { const s = summaryOf(raw); if (s) sc.known.set(s.id, s); }
     }
     ctx.refresh('market');
   });

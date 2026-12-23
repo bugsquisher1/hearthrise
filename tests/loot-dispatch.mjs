@@ -384,6 +384,8 @@ const ARMS = {
       await db.exec(mig('1531-own-party-stamina.sql'));
       /* 1587-friends-stay-grouped.sql moved the seat clock inside 1531's view, so it is laid after it */
       await db.exec(mig('1587-friends-stay-grouped.sql'));
+      /* 1706-party-invite-cancel.sql added the invitations inside 1587's view, so it is laid after it */
+      await db.exec(mig('1706-party-invite-cancel.sql'));
       /* 1219-one-hunt-road-pick.sql dropped the road's party columns (one kind of hunt), which 1186's self-check reads: its columns go back first
          (inside the rolled-back transaction), then 1186, and 1219 again after it, as a retry of the staged tail does. */
       /* 1575-stamina-to-work.sql patched hr_hunt_resume and three after-hunt bodies after 1186, whose §0 accepts only its own images: 1575's one
@@ -437,6 +439,8 @@ const ARMS = {
       await db.exec(wants);
       await db.exec(mig('1550-market-trait-filter.sql'));
       await db.exec(mig('1618-hunt-look-ahead.sql'));
+      /* 1705-wanted-top-quantity.sql edits the item page and the Wanted read after 1618 */
+      await db.exec(mig('1705-wanted-top-quantity.sql'));
       /* and 1565-talent-test.sql, whose engine grant was taken back above */
       await db.exec(mig('1565-talent-test.sql'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }

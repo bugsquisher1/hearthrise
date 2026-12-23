@@ -131,7 +131,7 @@ export default definePack({
   roster: { shrouded_pauper: 'swarm', vault_leech: 'glass', bone_wall: 'heavy', night_carter: 'regular', keeper_dunn: 'elite' },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
   /* THE PARTS (src/data/imbuements.js's rule: one a body, its book value from its dropper's Level, raw): what an Artificing hero makes an
-     imbuement from once an imbuement row names it (src/data/imbue-rules.js), and what a step bench takes (drop-hours.js made.part). */
+     imbuement from once an imbuement row names it (src/data/imbue-rules.js). */
   items: {
     owing_tag: { n: 'Owing Tag', icon: '🏷️', v: 332, raw: true, part: true },
     leech_jaw: { n: 'Leech Jaw', icon: '🦷', v: 338, raw: true, part: true },

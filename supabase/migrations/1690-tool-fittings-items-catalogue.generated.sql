@@ -6,7 +6,7 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: 19fc20c1ffc147784bebc51d113549513901fca5b8ee8ff8ce49927bfbe7bd8d
+--   catalogue digest: 1a25869872d59be9add2dd490676ce5705e3d397d74c231b76cf68894369692d
 --   rows: 1485 items (27 untradeable) ·
 --         1149 item-slot pairs · 14 equip slots ·
 --         4 skills · 9 crops · 214 activities ·
@@ -1458,7 +1458,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('hall_key','Hall Key',true,null,800,null,null,null,false,null,false),
   ('handsaw','Handsaw',true,null,110,null,null,null,false,null,false),
   ('hasks_coin','Hask''s Coin',true,null,150,null,null,null,false,null,false),
-  ('heartgarnet_maul','Heartgarnet Maul',true,'weapon',990,'level',42,null,false,null,false),
+  ('heartgarnet_maul','Heartgarnet Maul',true,'weapon',990,'level',42,null,false,null,true),
   ('hearth_masons_maul','Hearth-Mason''s Maul',true,'weapon',39600,'level',110,null,false,null,true),
   ('hell_ember','Hell Ember',true,null,600,null,null,null,false,null,false),
   ('hive_wasp_stinger','Hive Wasp Stinger',true,null,8,null,null,null,false,null,false),
@@ -1556,7 +1556,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('lamp_oil_flask','Lamp Oil Flask',true,null,280,null,null,null,false,null,false),
   ('lamplighters_wand','Lamplighter''s Wand',true,'weapon',115,'level',10,null,false,null,false),
   ('lantern_drops','Lantern Drops',true,'jewelry',130,'level',15,null,false,null,false),
-  ('lazlos_maul','Lazlo''s Maul',true,'weapon',1650,'level',50,null,false,null,false),
+  ('lazlos_maul','Lazlo''s Maul',true,'weapon',1650,'level',50,null,false,null,true),
   ('leather_belt','Leather Belt',true,'armor',35,'level',1,null,false,'medium',false),
   ('leather_belt_fine','Fine Leather Belt',true,'armor',35,'level',1,null,false,'medium',false),
   ('leather_belt_fitted','Fitted Leather Belt',true,'armor',35,'level',1,null,false,'medium',false),
@@ -1749,7 +1749,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('rat_incisor','Drain Rat Incisor',true,null,20,null,null,null,false,null,false),
   ('rat_kings_crown','Rat King''s Crown',true,'trophy',4000,null,null,null,false,null,false),
   ('rat_kings_knot','Rat King''s Knot',true,null,150,null,null,null,false,null,false),
-  ('rat_stick','Rat Stick',true,'weapon',550,'level',30,null,false,null,false),
+  ('rat_stick','Rat Stick',true,'weapon',550,'level',30,null,false,null,true),
   ('rat_tail','Rat Tail',true,null,6,null,null,null,false,null,false),
   ('ratters_hood','Ratter''s Hood',true,'armor',110,'level',10,null,false,'medium',false),
   ('raw_bear_meat','Raw Bear Meat',true,null,15,null,null,null,false,null,false),
@@ -2110,7 +2110,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('verdite_platebody','Verdite Platebody',true,'armor',2700,'level',38,null,false,'heavy',false),
   ('verdite_platelegs','Verdite Platelegs',true,'armor',1980,'level',38,null,false,'heavy',false),
   ('vigil_bow','Vigil Bow',true,'weapon',13650,'level',90,null,false,null,true),
-  ('void_censer','Banishing Censer',true,'weapon',4500,'level',70,null,false,null,false),
+  ('void_censer','Banishing Censer',true,'weapon',4500,'level',70,null,false,null,true),
   ('void_chitin','Void Chitin',true,null,800,null,null,null,false,null,false),
   ('void_essence','Void Essence',false,null,3000,null,null,null,false,null,false),
   ('voidwoven_sigil','Voidwoven Sigil',true,'trophy',5000,null,null,null,false,null,false),
@@ -4384,7 +4384,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('roast_wolf',120);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, '19fc20c1ffc147784bebc51d113549513901fca5b8ee8ff8ce49927bfbe7bd8d', now())
+  values (true, '1a25869872d59be9add2dd490676ce5705e3d397d74c231b76cf68894369692d', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -4632,7 +4632,7 @@ begin
   if not (select relrowsecurity from pg_class where oid = 'public.hr_item_cuts'::regclass) then
     raise exception 'hr_item_cuts has row level security off'; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 19fc20c1ffc147784bebc51d113549513901fca5b8ee8ff8ce49927bfbe7bd8d',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 1a25869872d59be9add2dd490676ce5705e3d397d74c231b76cf68894369692d',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;
@@ -4675,6 +4675,21 @@ begin
     execute format('select count(*) from public.%I h where %s', v_t, v_w) into v_n using v_ids;
     if v_n <> 0 then raise exception 'VERIFY: % pending row(s) of public.% name an item this catalogue removes', v_n, v_t; end if;
   end loop;
+end $$;
+
+-- ── TWO HANDS, VERIFIED (§4): the 167 two-handed weapons of the source and no other, and no hero wears one beside an off-hand ──
+do $$
+declare v_n bigint; v_ids text;
+begin
+  if (select md5(string_agg(i.item_id, ',' order by i.item_id collate "C")) from public.hr_items i where i.two_handed) is distinct from 'd7084513a1d09885b6a3bfbc4d1c0f27' then
+    raise exception 'VERIFY: hr_items.two_handed is not the source''s list (expected digest d7084513a1d09885b6a3bfbc4d1c0f27)'; end if;
+  if to_regclass('public.player_equipment') is not null then
+    select count(*), string_agg(distinct w.item_id, ', ') into v_n, v_ids
+      from public.player_equipment w join public.hr_items i on i.item_id = w.item_id and i.two_handed
+     where w.equip_slot = 'weapon' and exists (select 1 from public.player_equipment o
+                                                where o.user_id = w.user_id and o.slot = w.slot and o.equip_slot = 'shield');
+    if v_n <> 0 then raise exception 'VERIFY: % hero(es) wear a two-handed weapon beside an off-hand (%)', v_n, left(v_ids, 300); end if;
+  end if;
 end $$;
 
 -- ── A regrowing plot withers after regrow_limit + 1 harvests (executed, rolled back) ──

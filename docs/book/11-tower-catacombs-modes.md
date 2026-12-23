@@ -56,10 +56,10 @@ The chest sits on the ledge of the Great Hearth. Tower landings drop keys. A key
 
 | Key | From landing | Always holds | Weapon chance | A weapon gives |
 |---|---|---|---|---|
-| **Bronze Key** | 10 | 50 Hearth Cinders, 15 salts, 20 Cooked Shrimp | 16% | Iron-tier stats, +1 combat skill |
-| **Silver Key** | 40 | 150 Cinders, 25 salts, 15 Cooked Lobster | 8% | Mithril-tier, +2 |
-| **Gold Key** | 70 | 300 Cinders, 30 salts, 20 Cooked Lobster | 4.5% | Emberforged-tier, +3 |
-| **Platinum Key** | 100 | 600 Cinders, 40 salts, 25 Cooked Lobster | 2% | Dawnsteel-tier, +4 |
+| **Bronze Key** | 40 | 50 Hearth Cinders, 15 salts, 20 Cooked Shrimp | 16% | Iron-tier stats, +1 combat skill |
+| **Silver Key** | 70 | 150 Cinders, 25 salts, 15 Cooked Lobster | 8% | Mithril-tier, +2 |
+| **Gold Key** | 120 | 300 Cinders, 30 salts, 20 Cooked Lobster | 4.5% | Emberforged-tier, +3 |
+| **Platinum Key** | 130 | 600 Cinders, 40 salts, 25 Cooked Lobster | 2% | Dawnsteel-tier, +4 |
 
 - **6 opens a week** per hero for Tower keys. Keys keep dropping with no weekly earn cap.
 - **Up to 30 held.** Past that, a new key doesn't drop.
@@ -107,10 +107,10 @@ The Catacombs sit under Havora, for Levels 165 to 185. They come two ways.
 ## 11.8 Catacomb keys and armor
 **[Later patch]**
 
-- Two key families: **Waterlogged Keys** (Flooded Wing) and **Bone Keys** (Bone Wing), each in Bronze, Silver, Gold and Platinum, from landings 10, 40, 70 and 100.
+- Two key families: **Waterlogged Keys** (Flooded Wing) and **Bone Keys** (Bone Wing), each in Bronze, Silver, Gold and Platinum, from landings 40, 70, 120 and 130.
 - They open the same Hearth Chest, with their own 6 opens a week and 30 held.
 - Instead of weapons, they find **Catacomb armor**: helmets and boots in all three weights. 24 pieces, from the Tinker's Kettle and the Midwife's Hat up to the Vault Cutter's Helm and Dunn's Slippers.
-- Catacomb helmets add combat skill levels while worn (+2 to +3 Melee on a plate helmet, Ranged on leather, Magic on cloth).
+- Catacomb helmets add 1, 1.5, 2 or 3% damage and healing by key, in every weight. Catacomb boots take 1, 1.5, 2 or 3% off every hit.
 - The Bone Wing leans to helmets, the Flooded Wing to boots.
 
 ## 11.9 Catacomb Signatures

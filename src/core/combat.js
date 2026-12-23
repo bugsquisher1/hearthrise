@@ -201,7 +201,22 @@ export function equipmentStats(equipment, items) {
      nothing; present only on a hero that wears one, so every other hero's stats are what they were. */
   const selfHeal = selfHealWorn(equipment, items);
   if (selfHeal) Object.assign(s, { selfHealPm: selfHeal });
+  /* DAMAGE AND HEALING ON A WORN PIECE (`mightPm`, the Catacombs' helmets: src/data/catacomb-armor.js), permille, summed as `steadyPm` is; present
+     only on a hero that wears one, so every other hero's stats are what they were. */
+  const might = mightWorn(equipment, items);
+  if (might) Object.assign(s, { mightPm: might });
   return s;
+}
+
+/* The summed whole `mightPm` (> 0) of a worn set, or 0. */
+function mightWorn(equipment, items) {
+  let sum = 0;
+  for (const id of Object.values(equipment || {})) {
+    const it = id && items && Object.prototype.hasOwnProperty.call(items, id) ? items[id] : null;
+    const n = it ? it.mightPm : 0;
+    if (Number.isInteger(n) && n > 0) sum += n;
+  }
+  return sum;
 }
 
 /* The largest whole `selfHealPm` (> 0) of a worn set, or 0. */

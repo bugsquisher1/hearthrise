@@ -1,6 +1,6 @@
 -- ════════════════════════════════════════════════════════════════════════
 -- supabase/migrations/1693-tool-fittings.sql — A TRADE'S TOOL TAKES A FITTING THE PLAYER CHOOSES, DARK
---   (claude/project-thread-exm6eo, 2026-12-23; docs/design/redesign/09-crafting.md section 4.21; the owner: "Build all of it, in order").
+--   (claude/project-thread-exm6eo, 2026-12-23; docs/design/redesign/09-crafting.md section 4.22; the owner: "Build all of it, in order").
 --
 -- STATUS: supabase/migration-notes/1693-tool-fittings.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: after 1645-work-amounts.sql, 1676-bench-goods.sql, 1681-work-switch-marker.sql and 1689-work-row-each.sql (the bodies it restates and splices), 1690 (the items), 1691 (their recipes, and a

@@ -191,7 +191,7 @@ function numbersOf(worn, level, set = true, skills = null) {
     dmg += num(it[profile.strengthBonusField]);
   }
   const w = armourWeights(worn, ITEMS);
-  return { acc, dmg, def: num(eq.defB), steady: num(eq.steadyPm), crit: num(eq.critB) + (set && setBonus ? num(setBonus.critB) : 0),
+  return { acc, dmg, def: num(eq.defB), steady: num(eq.steadyPm), might: num(/** @type {{ mightPm?: number }} */ (eq).mightPm), crit: num(eq.critB) + (set && setBonus ? num(setBonus.critB) : 0),
     /* each weight's armor value (shown as Heavy, Medium or Light armor; the rest of def is the to-hit Defense, combat.js guardB) */
     armor: armourValues(worn, ITEMS),
     hp: maxHpFor(level, w.heavy), mana: maxManaFor(level, w.light), style: profile.accuracySkill, perks: jewelPerksOf(worn, ITEMS) || {}, banes: banesOf(worn), prey,
@@ -223,7 +223,7 @@ export function weightFits(cur, it, chosen) {
   return weightOf(it) === weightOf(cur);
 }
 
-export const DIMS = Object.freeze(['acc', 'dmg', 'def', 'steady', 'crit', 'hp', 'mana']);
+export const DIMS = Object.freeze(['acc', 'dmg', 'might', 'def', 'steady', 'crit', 'hp', 'mana']);
 /* The perks either side plays, in the catalogue's order, and one side's size of one (permille, 0 when it plays none). */
 export const perksIn = (a, b) => Object.keys(JEWEL_PERKS).filter((p) => p in a.perks || p in b.perks);
 export const perkOf = (n, p) => num(n.perks[p]);

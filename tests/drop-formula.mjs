@@ -27,13 +27,17 @@
 //         "same as blue"): GEAR_STEPS.traitsLive is true (1136-arm-traits.sql lights the server's switches) and DROP_HOURS.rolls is the two of
 //         them, the rarest first; no src or server file but the roller and its two engine readers names `traitDrops`, and the edge hands one
 //         only on the server's switch, with none of the Lab's dials; the server's own roll on every open ground, the new player's first ones
-//         among them, finds both, a Very Rare with two Traits, and moves its pity; a rarity the list leaves out draws nothing and moves none;
-//         a made piece (drop-hours.js made, data until the bench verb) is a cape or a jewel, a slot no scale ground drops, named by a part a
-//         scale ground does drop
+//         among them, finds both, a Very Rare with two Traits, and moves its pity; a rarity the list leaves out draws nothing and moves none
 //   DF-7  NO RARE ON A BODY UNDER ITS GROUND'S TIER (12-targets 8.6.1): every Trait base a scale ground offers is its tier's piece or a later
 //         tier's (the wings' Hearth Chest hats and boots were key-tier bodies stamped 160); and NO NAMED PIECE IS A BASE (8.9 item 8): every
 //         base is a rung of the plain ladder (src/data/base-drops.js PLAIN_PIECES), which holds no twin, no ground's own piece, no cape,
-//         jewel or grate, while the Sewer, the Thicket and the Glade still drop the four one-offs the ruling named
+//         jewel or grate, while the Sewer, the Thicket and the Glade still drop the four one-offs the ruling named. A cape's or a jewel's base
+//         is its ladder's best rung at or under the ground's item Level (src/data/slot-ladders.js TRAIT_LADDER), never more than a tier under
+//         it; and whatever an open ground's Rare lands on can be worn by a hero who has just reached the ground
+//   DF-8  CAPES AND JEWELRY DROP LIKE EVERY OTHER RARE (owner, 2026-12-23: "they drop from monsters like other blues"): every Trait of an open
+//         ground can be found there; each of the four slots is found on an open ground, on its ladder's rung, with its home's Trait, as often
+//         as any other slot; the same kills find a Rare with those slots in the roll as without, so the number of Rares does not move; and
+//         Very Rares follow the same slots wherever a pair is allowed
 //
 //   node tests/drop-formula.mjs           the guard and every planted mutant (each caught by its case)
 //
@@ -50,6 +54,8 @@ import { caughtBy, missWhy } from './_mutant-verdict.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
 const V = sourceQuery(ROOT);
+/* a cape or a jewel has one kind for every hero: the ground's own rung is its only base (src/data/slot-ladders.js TRAIT_LADDER) */
+const oneKind = (M, slot) => Object.hasOwn(M.SLOT.TRAIT_LADDER, slot);
 async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
@@ -62,6 +68,7 @@ async function load(root) {
   M.PACKS = (await imp('src/data/grounds/index.js')).GROUND_PACKS;
   M.LB = await imp('src/data/loot-bands.js');
   M.BD = await imp('src/data/base-drops.js');
+  M.SLOT = await imp('src/data/slot-ladders.js');
   M.HUNTS = await imp('src/data/hunts.js');
   M.SESSION_DEPTH = existsSync(join(root, 'src/session/danger-sections.js')) ? (await imp('src/session/danger-sections.js')).depthOf : null;
   /* the edge's gate (only where the planted tree carries the edge: DF-6's edge mutants plant it) */
@@ -155,13 +162,19 @@ const CASES = {
       for (const [a, b] of M.TR.veryRarePairs(T, G.veryRareBanned, src, s)) if (a === b || T[a].key === T[b].key || T[a].slot !== s || T[b].slot !== s || (T[a].source !== src && T[b].source !== src)) return 'veryRarePairs(' + src + ', ' + s + ') allows ' + a + '+' + b;
     }
     /* NO VERY RARE IS LOST (12-targets 8.14): the roller draws the first Trait from the cell and then its partner, so a first Trait whose every
-       partner is banned would spend the hit on nothing. And every allowed pair has a seat that uses both: the base is that seat's kind */
-    const users = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+       partner is banned would spend the hit on nothing. A slot where no other open Trait has another key (the capes, whose two share one; the
+       necklace and the earrings, whose one is alone) has no Very Rare yet and is never drawn for one (DF-8). And every allowed pair has a
+       seat that uses both: the base is that seat's kind */
+    const users = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
+      : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+    /* (counted over 960 test hunts, 2026-12-23) Ram's Head was sized for the melee hero, whose blows nothing resists: it never once held there */
+    for (const [id, t] of Object.entries(T)) if (!users(t).includes(t.best.seat)) return id + ' is made for the ' + t.best.seat + ', who can never use it';
     for (const gid of Object.keys(M.D.DANGER_GROUNDS)) {
       if (!M.grounds.HUNT_GROUNDS[gid]) continue;
       for (const [s, ids] of Object.entries(M.TR.rollableCells(M.grounds.HUNT_GROUNDS[gid]))) {
         const pairs = M.TR.veryRarePairs(T, G.veryRareBanned, gid, s);
-        for (const id of ids) if (!pairs.some((p) => p.includes(id))) return gid + ' ' + s + ': ' + id + ' has no partner, so a Very Rare that draws it is lost';
+        const alone = (id) => !Object.keys(T).some((b) => T[b].slot === s && T[b].key !== T[id].key && M.grounds.OPEN_GROUNDS[T[b].source]);
+        for (const id of ids) if (!pairs.some((p) => p.includes(id)) && !(alone(id) && !pairs.length)) return gid + ' ' + s + ': ' + id + ' has no partner, so a Very Rare that draws it is lost';
         if (M.grounds.OPEN_GROUNDS[gid]) for (const id of pairs.flat()) if (!M.grounds.OPEN_GROUNDS[T[id].source]) return gid + ' ' + s + ': ' + id + ' can come with a Very Rare, and its ground ' + T[id].source + ' is closed, so nothing can break it down (S-225 C-1)';
         for (const p of pairs) for (const order of [p, [p[1], p[0]]]) {
           const seat = T[M.TR.fitTraitOf(order)].best.seat;
@@ -170,12 +183,15 @@ const CASES = {
       }
     }
     /* (lane/t1-traits-drop) the base rule on a planted ground (every shipped cell already drops one item Level): the ground's base item
-       Level only, and every piece of the slot when none sits at it */
+       Level only, and every piece of the slot when none sits at it; a cape's and a jewel's are their ladders' (none under the first rung) */
     {
-      const planted = { route: [], pockets: {}, drops: [{ id: 'mithril_sword' }, { id: 'rune_sword' }, { id: 'mithril_belt' }] };
+      const planted = { id: 'planted', route: [], pockets: {}, drops: [{ id: 'mithril_sword' }, { id: 'rune_sword' }, { id: 'mithril_belt' }] };
       const at60 = M.DR.traitBasesOf(planted, G.traitSlots, 60), at7 = M.DR.traitBasesOf(planted, G.traitSlots, 7);
-      if (JSON.stringify(at60) !== JSON.stringify({ belt: ['mithril_belt'], weapon: ['mithril_sword'] })) return 'traitBasesOf at the base Level: ' + JSON.stringify(at60);
+      if (JSON.stringify(at60) !== JSON.stringify({ belt: ['mithril_belt'], cape: ['warband_bulwark'], earrings: ['wraithglass_drops'], necklace: ['warlords_torc'], ring: ['seam_jasper_band'], weapon: ['mithril_sword'] })) return 'traitBasesOf at the base Level: ' + JSON.stringify(at60);
       if (JSON.stringify(at7.weapon) !== JSON.stringify(['mithril_sword', 'rune_sword'])) return 'traitBasesOf with no piece at the Level: ' + JSON.stringify(at7);
+      /* a Trait at home in a slot its ground never drops makes no cell (every open ground's Traits have a base since capes and jewelry drop) */
+      const cells = M.DR.rollableCells(planted, G.traitSlots, { held: { source: 'planted', slot: 'weapon' }, baseless: { source: 'planted', slot: 'helmet' } });
+      if (JSON.stringify(cells) !== JSON.stringify({ weapon: ['held'] })) return 'a ground that drops no helmet rolls ' + JSON.stringify(cells);
     }
     /* shape, on fast hours (the Lab's dial) so thousands of pieces land, Very Rares among them, so the pair rule is played */
     const seenBase = new Set();
@@ -278,7 +294,7 @@ const CASES = {
       for (let i = 0; i < 3000; i++) sm.kill(1);
       const want = (slot) => M.DR.kindOf(M.ITEMS[worn[slot]]);
       if (sm.tr.found.length < 200) return 'CONTROL: the caster found ' + sm.tr.found.length + ' pieces';
-      for (const pc of sm.tr.found) if (M.DR.kindOf(M.ITEMS[pc.base]) !== want(pc.slot)) return 'a caster in ' + worn[pc.slot] + ' found a ' + pc.slot + ' piece on ' + pc.base;
+      for (const pc of sm.tr.found) if (!oneKind(M, pc.slot) && M.DR.kindOf(M.ITEMS[pc.base]) !== want(pc.slot)) return 'a caster in ' + worn[pc.slot] + ' found a ' + pc.slot + ' piece on ' + pc.base;
       if (M.DR.kindOf(M.ITEMS.maple_wand) === M.DR.kindOf(M.ITEMS.maple_staff)) return "a wand and a healer's staff read as one kind";
       if (M.DR.kindOf(M.ITEMS.mithril_platebody) === M.DR.kindOf(M.ITEMS.warlock_body)) return 'plate and cloth read as one kind';
     }
@@ -294,6 +310,7 @@ const CASES = {
       for (const pc of hunted('bellstone_cut')) {
         const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? cut.tank : cut.mage;
         if (seat === 'tank') tanks += 1;
+        if (oneKind(M, pc.slot)) continue;
         if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w[pc.slot] || w.body])) return 'a ' + seat + ' Trait (' + pc.traits[0].id + ') found by a caster beside a tank came on ' + pc.base;
       }
       if (tanks < 50) return 'CONTROL: only ' + tanks + ' tank Traits found beside the tank';
@@ -316,6 +333,13 @@ const CASES = {
         if (M.DR.kindOf(M.ITEMS[pc.base]) !== 'armor:cloth') return 'with no mage at the kill, ' + pc.traits.map((t) => t.id).join('+') + ' came on ' + pc.base;
       }
       if (spells.rare < 20 || spells.very_rare < 20) return 'CONTROL: only ' + JSON.stringify(spells) + ' casters\' pieces found with no mage';
+      /* and Ram's Head at home, the same three heroes: never on the finder's hammer */
+      const warrens = sampler(M, 'coppercap_warrens', M.D.DANGER_GROUNDS.coppercap_warrens.floorStep, { hours: { rare: 0.01, very_rare: 0.02 }, worn: plate, company: [plate, hide, cloth] });
+      for (let i = 0; i < 6000; i++) warrens.kill(1);
+      const rams = warrens.tr.found.filter((pc) => pc.traits.some((t) => t.id === 'rams_head'));
+      if (rams.length < 20) return 'CONTROL: only ' + rams.length + ' Ram\'s Heads found in the Warrens';
+      const melee = rams.find((pc) => !['ranged', 'magic'].includes(M.ITEMS[pc.base].weaponType));
+      if (melee) return 'with no mage at the kill, Ram\'s Head came on ' + melee.base + ', whose blows nothing resists';
     }
     return null;
   },
@@ -378,10 +402,19 @@ const CASES = {
       const g = M.grounds.HUNT_GROUNDS[gid];
       if (!g) continue;
       const tier = row.gearLevel / M.GS.GEAR_STEPS.tierSteps + 1;
+      const cells = M.HUNTS.OPEN_HUNTS.some((h) => h.id === gid) ? M.TR.rollableCells(g) : {};
       for (const [slot, ids] of Object.entries(M.DR.traitBasesOf(g, M.GS.GEAR_STEPS.traitSlots, row.gearLevel, M.MONSTERS, M.ITEMS))) {
         for (const id of ids) {
           read += 1;
           const it = M.ITEMS[id];
+          if (cells[slot] && it && !(it.reqLv <= row.entryLevel)) return gid + ' offers ' + id + ' as a ' + slot + ' base, worn from Level ' + it.reqLv + ': a hero reaches the ground at ' + row.entryLevel;
+          /* a slot no ground drops a plain piece in: its ladder's best rung at or under the ground's item Level, a tier under it at most */
+          if (Object.prototype.hasOwnProperty.call(M.SLOT.TRAIT_LADDER, slot)) {
+            const over = M.SLOT.TRAIT_LADDER[slot].filter((x) => M.ITEMS[x].iL <= row.gearLevel && M.ITEMS[x].iL > it.iL);
+            if (!M.SLOT.TRAIT_LADDER[slot].includes(id) || it.iL > row.gearLevel || over.length || ids.length !== 1) return gid + ' offers ' + ids.join(', ') + ' as its ' + slot + ' base, not its ladder\'s best rung at item Level ' + row.gearLevel;
+            if (!(it.tier >= tier - 1)) return gid + ' offers ' + id + ' (tier ' + it.tier + ') as a ' + slot + ' base, over a tier under its own (' + tier + ')';
+            continue;
+          }
           if (!it || !(it.tier >= tier)) return gid + ' offers ' + id + ' (tier ' + (it && it.tier) + ') as a ' + slot + ' base, under its tier ' + tier;
           /* (lane/named-piece-drops) a named twin's door is its own Rare row: never a Trait base (its plain piece is) */
           if (typeof it.statsAs === 'string') return gid + ' offers the named twin ' + id + ' (of ' + it.statsAs + ') as a ' + slot + ' base: a Trait piece is the plain base';
@@ -398,6 +431,13 @@ const CASES = {
       const it = M.ITEMS[id];
       if (!it || !it.slot) return 'PLAIN_PIECES names ' + id + ', which is no gear item';
       if (typeof it.statsAs === 'string' || groundPieces.has(id) || it.gearProfile || it.slot === 'cape' || it.type === 'jewelry') return 'PLAIN_PIECES names the named piece ' + id;
+    }
+    /* nor does a cape or jewelry ladder: no twin, no ground's own piece, none that always carries a Trait, none of the ruling's one-offs */
+    const fixed = new Set(Object.values(M.GS.TRAITS).flatMap((t) => Object.keys(t.fixedOn || {})));
+    for (const [slot, ids] of Object.entries(M.SLOT.TRAIT_LADDER)) for (const id of ids) {
+      const it = M.ITEMS[id];
+      if (!it || M.DR.traitSlotOf(it.slot, M.GS.GEAR_STEPS.traitSlots) !== slot) return 'the ' + slot + ' ladder names ' + id + ', which is no ' + slot;
+      if (typeof it.statsAs === 'string' || groundPieces.has(id) || it.gearProfile || fixed.has(id) || ['grayjaws_ruff', 'houndskin_cloak'].includes(id)) return 'the ' + slot + ' ladder names the named piece ' + id;
     }
     /* the four one-offs the ruling named (8.9 item 8) are still dropped in a Trait slot on their grounds, so the rule above reads them */
     for (const [gid, id] of [['millrace_sewer', 'kingsgrate'], ['meadowbrook_thicket', 'grayjaws_ruff'], ['mosslight_glade', 'houndskin_cloak'], ['mosslight_glade', 'bramble_blade']]) {
@@ -483,19 +523,55 @@ const CASES = {
         if (drops.pity.h.very_rare === 5) return gid + ': the Very Rare pity carried in never moved over ' + vr.length + ' finds';
       }
     }
-    /* the made piece (drop-hours.js made, the rule as data until the bench verb lands): its slots are the bench's, never a dropped slot, and
-       its part names an item field the scale grounds' parts carry */
-    const made = M.DH.DROP_HOURS.made;
-    if (JSON.stringify([...made.slots].sort()) !== JSON.stringify(['cape', 'earrings', 'necklace', 'ring'])) return 'the made slots are not the bench ones (cape and jewelry): ' + made.slots.join(', ');
-    for (const gid of Object.keys(M.D.DANGER_GROUNDS)) {
-      const g = M.grounds.HUNT_GROUNDS[gid];
-      /* (lane/scale-early-grounds) a ground that rolls no rank (gear-steps.js maxRankAt: entry under 40) rolls no Trait at all, so a cape it
-         drops (the Thicket's Grayjaw's Ruff) is no second roll */
-      if (M.D.DANGER_GROUNDS[gid].maxRank === 0) continue;
-      if (g && made.slots.some((s) => M.DR.traitSlotsDropped(g, M.GS.GEAR_STEPS.traitSlots).includes(s))) return gid + ' drops a piece in a made slot: the made rule and the drop rule would both roll it';
+    return null;
+  },
+  /* DF-8 CAPES AND JEWELRY DROP LIKE EVERY OTHER RARE (owner, 2026-12-23: "they drop from monsters like other blues"), read through the real
+     roller on every open ground (the header) */
+  'DF-8'(M) {
+    const TS = M.GS.GEAR_STEPS.traitSlots, LADDER = M.SLOT.TRAIT_LADDER, T = M.GS.TRAITS;
+    const ladder = Object.keys(LADDER).sort();
+    if (JSON.stringify(ladder) !== JSON.stringify(['cape', 'earrings', 'necklace', 'ring'])) return 'the slots with no plain drop are ' + ladder.join(', ');
+    const open = M.HUNTS.OPEN_HUNTS.map((h) => h.id).filter((id) => M.D.DANGER_GROUNDS[id] && M.grounds.HUNT_GROUNDS[id]);
+    if (open.length < 15) return 'CONTROL: ' + open.length + ' open grounds';
+    const found = {}, pairs = {};
+    for (const gid of open) {
+      const g = M.grounds.HUNT_GROUNDS[gid], cells = M.TR.rollableCells(g);
+      /* no Trait of an open ground is one nobody can find: that was five Traits until capes and jewelry dropped */
+      const homed = Object.keys(T).filter((id) => T[id].source === gid).sort(), rolls = Object.values(cells).flat().sort();
+      if (JSON.stringify(homed) !== JSON.stringify(rolls)) return gid + ' is home to ' + homed.filter((id) => !rolls.includes(id)).join(', ') + ', which cannot roll there';
+      const mine = ladder.filter((s) => cells[s]);
+      if (!mine.length) continue;
+      const step = M.D.DANGER_GROUNDS[gid].refStep, fast = { hours: { rare: 0.2, very_rare: 2 }, seed: gid };
+      const finds = (cut) => {
+        const s = sampler(M, gid, step, fast), at = [];
+        if (cut) for (const r of ['rare', 'very_rare']) s.sw.slots[r] = s.sw.slots[r].filter((x) => !ladder.includes(x));
+        for (let k = 0; k < 40000; k++) { const p = s.kill(); if (p) at.push({ k, p }); }
+        return at;
+      };
+      const all = finds(false), before = finds(true);
+      /* THE SAME NUMBER OF RARES: the same kills find one with these slots in the roll and with them out, on one stream */
+      const kills = (xs, r) => JSON.stringify(xs.filter((x) => x.p.rarity === r).map((x) => x.k));
+      if (kills(all, 'rare') !== kills(before, 'rare')) return gid + ' finds ' + all.length + ' pieces with capes and jewelry in the roll, ' + before.length + ' without: they must share the ground\'s Rares, never add to them or take any away';
+      const rares = all.filter((x) => x.p.rarity === 'rare').map((x) => x.p), n = Object.keys(cells).length;
+      if (rares.length < 400) return 'CONTROL: ' + gid + ' found ' + rares.length + ' Rares';
+      for (const s of mine) {
+        const got = rares.filter((p) => p.slot === s);
+        /* its share is a slot's, like every other's (within five standard errors) */
+        if (Math.abs(got.length / rares.length - 1 / n) > 5 * Math.sqrt((1 / n) * (1 - 1 / n) / rares.length)) return gid + ' finds ' + got.length + ' of ' + rares.length + ' Rares as a ' + s + ', want one in ' + n;
+        const base = M.SLOT.traitRungOf(s, M.D.DANGER_GROUNDS[gid].gearLevel, M.ITEMS);
+        for (const p of got) {
+          if (p.base !== base || M.DR.traitSlotOf(M.ITEMS[p.base].slot, TS) !== s) return gid + ' lands a ' + s + ' Trait on ' + p.base + ', want ' + base;
+          if (p.traits.length !== 1 || T[p.traits[0].id].source !== gid || T[p.traits[0].id].slot !== s) return gid + ' lands ' + JSON.stringify(p.traits) + ' on a ' + s;
+        }
+        (found[s] = found[s] || []).push(gid);
+        /* a Very Rare follows the same slot wherever two open Traits of it may pair, and lands on no slot with no pair */
+        const vr = all.filter((x) => x.p.rarity === 'very_rare' && x.p.slot === s), may = M.TR.veryRarePairs(T, M.GS.GEAR_STEPS.veryRareBanned, gid, s).length;
+        if (!may !== !vr.length) return gid + ' finds ' + vr.length + ' Very Rare ' + s + ' pieces with ' + may + ' pairs allowed';
+        if (may) (pairs[s] = pairs[s] || []).push(gid);
+      }
     }
-    const parts = M.PACKS.filter((p) => M.D.DANGER_GROUNDS[p.id]).flatMap((p) => Object.values(p.items || {})).filter((it) => it && it[made.part]);
-    if (!parts.length) return 'no scale ground drops a part carrying ' + made.part + ': no made piece could name its ground';
+    for (const s of ladder) if (!(found[s] || []).length) return 'no open ground finds a ' + s;
+    if (!(pairs.ring || []).length) return 'CONTROL: no open ground finds a Very Rare ring';
     return null;
   },
 };
@@ -516,6 +592,14 @@ const MUTANTS = [
   /* the plain shield ladder taking every shield of a tier (the Kingsgrate is tier 1's second shield) */
   { name: 'a named shield on the plain ladder', case: 'DF-7', edits: [['src/data/base-drops.js',
     '...GEAR_LADDERS.flatMap((l) => l.ids), ...SHIELD_LADDER].filter(Boolean)', "...GEAR_LADDERS.flatMap((l) => l.ids), ...SHIELD_LADDER, 'kingsgrate'].filter(Boolean)"]] },
+  /* (owner, 2026-12-23) a cape found at the Muster Barrows at Level 55 that no hero there can wear until 63 */
+  { name: 'a cape lands on the rung over the ground\'s item Level', case: 'DF-7', edits: [['src/data/slot-ladders.js',
+    'if (items[id].iL <= gearLevel && (best === null || items[id].iL > items[best].iL)) best = id;', 'if (items[id].iL >= gearLevel && (best === null || items[id].iL < items[best].iL)) best = id;']] },
+  { name: 'a named cape on the ladder a Trait lands on', case: 'DF-7', edits: [['src/data/slot-ladders.js', "cape: Object.freeze(['warband_bulwark',", "cape: Object.freeze(['houndskin_cloak', 'warband_bulwark',"]] },
+  /* the November plan: capes and jewelry made at a bench, so no monster drops one */
+  { name: 'capes and jewelry never roll', case: 'DF-8', edits: [['src/core/drop-rate.js', 'for (const s of row ? Object.keys(traitSlots) : [])', 'for (const s of [])']] },
+  { name: 'a ground finds more Rares for each slot it rolls', case: 'DF-8', edits: [['src/core/trait-roll.js', '* (tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole;', '* (tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole * (tr.slots[rarity].length / 2);']] },
+  { name: 'no open ground is home to a necklace again', case: 'DF-8', edits: [['src/data/traits.js', "source: 'the_slake', movesTo: 'hobbs_fell'", "source: 'ox_road', movesTo: 'hobbs_fell'"]] },
   { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },
   { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', ch: 0.0149,"]] },
   /* lane/scale-early-grounds: a base ground's rows (src/data/monsters.js) are owned the same way */
@@ -534,6 +618,8 @@ const MUTANTS = [
   { name: 'a bare armor slot finds any weight', case: 'DF-4', edits: [['src/core/trait-roll.js', "if (!kinds.size && fit === 'seat' && ARMOR_TRAIT_SLOTS.includes(slot))", 'if (false)']] },
   { name: 'the base fits the finder, never the seat that wants it', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (fit !== \'seat\') return worn;', 'return worn;']] },
   { name: 'with no mage a spell\'s Trait lands on the finder\'s plate', case: 'DF-4', edits: [['src/core/trait-roll.js', ' || [worn, ...four].find((w) => usesAll(ids, seatOfWorn(w)))', '']] },
+  { name: 'Ram\'s Head back on a melee weapon', case: 'DF-4', edits: [['src/data/traits.js', "source: 'coppercap_warrens', seat: 'mage',", "source: 'coppercap_warrens', seat: 'melee_dps',"]] },
+  { name: 'a melee hero counts as one who can use a resisted element', case: 'DF-4', edits: [['src/core/trait-roll.js', "  : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : null);", '  : null);']] },
   { name: 'the base ignores what the finder wears', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(fitTraitOf(ids), worn, company, fit, ids), fit), rng), traits,', 'base: pick(list, rng), traits,']] },
   { name: 'a caster\'s discipline left out of its kind', case: 'DF-4', edits: [['src/core/drop-rate.js', "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '') + ':' + (it.discipline || '');", "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '');"]] },
   { name: 'the flame left out', case: 'DF-4', edits: [['src/core/trait-roll.js', '(tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole;', '(tr.rarePm / 1000) * whole;']] },

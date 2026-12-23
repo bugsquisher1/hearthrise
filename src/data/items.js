@@ -362,7 +362,7 @@ export const ITEMS={
      swing at the Mining-56 geode, so the best weapon before Mithril asks a
      smith to have MINED for it rather than to have bought bars. */
   heartgarnet_maul: {n:'Heartgarnet Maul', icon:'🔨', v:990, type:'weapon', slot:'weapon',
-    weaponType:'hammer', rarity:'epic', tier:4,
+    weaponType:'hammer', twoHanded:true, rarity:'epic', tier:4,
     reqSkill:'level', reqLv:42},
 
   /* ── Recipe outputs: crafting (planks) ── */

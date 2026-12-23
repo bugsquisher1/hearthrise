@@ -23,7 +23,8 @@
 //   depth 1 or on a slow ground, and pity banked where a kill's chance is small cannot be spent where it is big
 // A HIT (12-targets 8.1, GEAR_STEPS.traitRoll):
 //   1. the SLOT, uniformly over the ground's rollable cells: a Trait slot the ground drops a piece of (drop-rate.js traitSlotsDropped,
-//      slotFirst) that holds a Trait whose home is the ground; a Very Rare only over cells with an allowed pair
+//      slotFirst; a cape or jewelry slot always counts, a Trait being the one way it drops) that holds a Trait whose home is the ground; a
+//      Very Rare only over cells with an allowed pair
 //   2. the first Trait, uniformly from that cell (at most GEAR_STEPS.traitRoll.cellMax a cell: content-coherence / gear-steps hold it)
 //   3. a Very Rare's second: uniformly over the slot's allowed partners (veryRarePairs)
 //   4. each Trait's rank: the top rank open at the depth (rankDepths, held to the ground's maxRank), landing at topRankPm x (1 + luck), at
@@ -111,8 +112,10 @@ export function fitWornFor(traitId, worn, company, fit, ids = [traitId]) {
   return four.find((w) => seatOfWorn(w) === want) || [worn, ...four].find((w) => usesAll(ids, seatOfWorn(w))) || worn;
 }
 
-/* the seats that can use a Trait at all (null: any). Healing is the healer's, a bow's Trait the ranger's, a spell's a caster's */
-const usersOf = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer'] : null);
+/* the seats that can use a Trait at all (null: any). Healing is the healer's, a bow's Trait the ranger's, a spell's a caster's; only an
+   element is resisted, and a melee swing has none */
+const usersOf = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
+  : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : null);
 const usesAll = (ids, seat, traits = TRAITS) => ids.every((x) => { const by = usersOf(traits[x]); return !by || by.includes(seat); });
 
 /** THE TRAIT A PIECE'S BASE IS FITTED TO (12-targets 8.14): the first of `ids` whose own seat (traits.js best.seat) can use every Trait on the
@@ -206,8 +209,6 @@ function swingTables(ground, step) {
  * reads back; `hours`, `pityOn`, `baseFit` and `rolls` are the Lab's what-if dials, never the server's) with the swing's ground, step, depth and odds, and
  * `rngOf(unit)`: each hero's stream for the swing, made once and drawn on for every kill in it. Null off the scale (no reference kill
  * rate, no band, no pool).
- * A MADE PIECE (drop-hours.js made: capes and jewelry) rolls by the same rules at the bench, at its part's hours over the rung's; its roll
- * lands with the bench verb that consumes the part (wave 4/5), so no function here serves it yet.
  */
 export function traitSwing(drops, ground, step, streamOf, tables) {
   if (!drops || !ground || !own(DANGER_GROUNDS, ground.id) || !Number.isInteger(step)) return null;

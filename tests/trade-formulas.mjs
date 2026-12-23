@@ -129,7 +129,7 @@ const ARMS = {
     const { T, D, STORE_KIT, cat } = X;
     const out = [];
     const ALLOWED = new Set(['trade', 'stage', 'line', 'split', 'effect', 'opens', 'from', 'parts', 'hunted', 'rolls', 'life', 'ships', 'budget', 'family', 'forTrade', 'alt']);
-    /* a tool fitting's hunted part is a named good and a whole count of it (09 4.21); where it drops is tests/kit-recipes.mjs KR-CLOSED's */
+    /* a tool fitting's hunted part is a named good and a whole count of it (09 4.22); where it drops is tests/kit-recipes.mjs KR-CLOSED's */
     const FITS = new Set(Object.values(D.WORK_FITS).map((f) => f.kind));
     for (const [id, k] of Object.entries(D.KINDS)) {
       for (const key of Object.keys(k)) if (!ALLOWED.has(key) && !(key === 'finds' && FITS.has(id) && Object.values(k.finds).every((n) => Number.isInteger(n) && n > 0))) out.push(`${id} types its own ${key}: a kind row holds shares, rungs and names only`);

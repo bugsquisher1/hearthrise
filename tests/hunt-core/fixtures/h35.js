@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, loadCore, plant, makeReport, judgeMutants, inMutantBatch } from './h1.js';
+import { ROOT, loadCore, plant, makeReport, judgeMutants, inMutantBatch, casesDone } from './h1.js';
 import { sourceQuery } from '../../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../../_mutant-verdict.mjs';
 
@@ -37,6 +37,7 @@ export async function suite35(name, cases, mutants) {
       R.ok(!why, cn + ': ' + why);
     }
   }
+  casesDone(R);
   for (const mu of mutants || []) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
   const named = (mutants || []).filter((mu) => cases[mu.case]);
   /* a batch of them a process (tests/_mutant-batch.mjs): tally held 606 MB in one process on GitHub's Node 20 */

@@ -2,9 +2,10 @@
 // tools/release-proven.mjs — IS THIS COMMIT ALREADY PROVED GREEN? AND MAY IT GO LIVE?
 //
 //   node tools/release-proven.mjs             smoke.yml's first job (release-proven): proven=true|false to $GITHUB_OUTPUT. A push to
-//                                             main its release run proved, or a prose-only push over a proven commit, skips the
-//                                             matrix; the nightly, a dispatch off release/** and an unproved main push first wait for
+//                                             main its release run proved, or a push of prose and apply notes over a proven
+//                                             commit (records=true: --records judges the notes), skips the matrix; the nightly, a dispatch off release/** and an unproved main push first wait for
 //                                             the release runs in flight. Anywhere but GitHub it says why nothing is skipped, exit 0.
+//   node tools/release-proven.mjs --records   the record checks an apply's notes need (RECORD_CHECKS), in smoke.yml's first job
 //   node tools/release-proven.mjs --gate      smoke.yml's last job (gate): one verdict on every job's result (NEEDS = toJSON(needs))
 //   node tools/release-proven.mjs --deploy    pages.yml's first job (proof): exit 1 unless the commit is proven (tools/lib/release-proof.mjs)
 //   node tools/release-proven.mjs --selftest  every decision on planted runs, events and files; each rule dropped in turn is caught
@@ -19,7 +20,8 @@
 // (tools/lib/ci-history.mjs, the same rule mutant-gate reads): this very commit, .github/workflows/smoke.yml, a release/**
 // branch, event push (a dispatch can carry a rehearse_range that narrows its plan, and its inputs cannot be read back),
 // completed with conclusion success, this repository (not a fork), not this run. Or the push holds only prose (docs/**, a .md the
-// site does not serve) over such a commit, which is what paths-ignore skipped. A read that fails, an answer that does not parse,
+// site does not serve) and an apply's notes (the sidecars, the live-hash baseline) over such a commit: the notes' own checks run in
+// release-proven, and a red one fails that job and so the gate (Tyler, 2026-12-23). A read that fails, an answer that does not parse,
 // or no such run: proven=false, and every job runs as it always did. A failure here can only cost a full run.
 //
 // RELEASES GO FIRST, THE PROOF COMES BEFORE THE DEPLOY (lane/release-safety, 2026-12-17, audit findings 1, 2 and 8). paths-ignore
@@ -33,6 +35,7 @@
 //  finds the pins (every --check twin in any job, mutant anchors, the CI shape) before a push; release-proven lets main
 //  skip a commit a green release run proved and can be fooled by no planted run; nightly-health says when a red,
 //  cancelled or stale nightly turns every release into a full sweep.
+import { spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,7 +43,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { PROOF_RULES, PREVIOUS_RULES, provedBy, readProved, githubReader } from './lib/ci-history.mjs';
 import {
   GATE_JOB, PROOF_JOB, JOB_IFS, jobClass, expected, gateVerdict, deployVerdict, planDocsOnly, releasesInFlight, yields,
-  servedBy, isDocs, isNote, filesBetween, testFixBase, sleepSync, EMERGENCY_MIN,
+  servedBy, isDocs, isNote, filesBetween, testFixBase, sleepSync, EMERGENCY_MIN, RECORD_CHECKS,
 } from './lib/release-proof.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -69,7 +72,7 @@ export function decide(env, read = readProved, { asked = whyNotAsked } = {}) {
 }
 
 /**
- * The whole first job: decide (a main push its release proved), then a prose-only push over a proven commit, then the wait for the
+ * The whole first job: decide (a main push its release proved), then a push of prose and notes over a proven commit, then the wait for the
  * release runs in flight. `o`: { get, read, served, sleep, now, waitMax, log, docs, inFlight, mayYield }, each injectable; the last
  * three are the selftest's knobs. Never throws: a read that fails runs everything now.
  */
@@ -86,7 +89,7 @@ export function plan(env, o = {}) {
     try {
       const p = docs({ sha: env.GITHUB_SHA, get, repo: env.GITHUB_REPOSITORY, own: env.GITHUB_RUN_ID, served });
       if (p) return p;
-    } catch (e) { d = { ...d, why: `${d.why} (the prose-only check could not read GitHub: ${String(e.message || e).slice(0, 120)})` }; }
+    } catch (e) { d = { ...d, why: `${d.why} (the prose and notes check could not read GitHub: ${String(e.message || e).slice(0, 120)})` }; }
   }
   if (!mayYield(env)) return d;
   const start = now();
@@ -266,6 +269,9 @@ function planChecks(o = {}) {
   };
   const live = (id, branch = 'release/v0.3.16') => R({ id, head_sha: C.Cd, head_branch: branch, status: 'in_progress', conclusion: null });
   out.push(() => [go({ GITHUB_SHA: C.B, GITHUB_REF: 'refs/heads/release/v0.3.16' }, [GREEN_A]).proven === true, 'a prose-only push over a proven commit skips every job']);
+  out.push(() => [!go({ GITHUB_SHA: C.B }, [GREEN_A]).records, 'prose asks for no record check']);
+  out.push(() => { const r = go({ GITHUB_SHA: C.N }, [GREEN_A]); return [r.proven === true && r.records === true, 'an apply\'s notes over a proven commit skip every job and ask for the record checks']; });
+  out.push(() => [go({ GITHUB_SHA: C.S }, [GREEN_A]).proven === false, 'a staged migration over a proven commit runs every job']);
   out.push(() => [go({ GITHUB_SHA: C.Cd, GITHUB_REF: 'refs/heads/release/v0.3.16' }, [GREEN_A]).proven === false, 'a code push over a proven commit runs every job']);
   out.push(() => [go({ GITHUB_SHA: C.L, GITHUB_REF: 'refs/heads/next' }, [GREEN_A]).proven === false, 'a served .md over a proven commit runs every job']);
   out.push(() => [go({ GITHUB_SHA: C.Bx, GITHUB_REF: 'refs/heads/next' }, [RED_X]).proven === false, 'prose over a commit nothing proved runs every job']);
@@ -286,6 +292,7 @@ function selftest() {
   report(gateChecks(), 'gate: ');
   report(deployChecks(), 'deploy: ');
   report(planChecks(), 'plan: ');
+  report(recordChecks(records), 'records: ');
   /* the served set the deploy uses is build-site's own, and it serves the legal pages and no doc */
   const missed = [];
   const caught = (label, green) => { console.log(`  ${green ? 'MISSED  ' : 'CAUGHT  '} mutant: ${label}`); if (green) missed.push(label); };
@@ -327,20 +334,45 @@ function selftest() {
   const planMutants = [
     ['a release run waits too', { mayYield: (env) => yields(env) || /^refs\/heads\/release\//.test(env.GITHUB_REF || '') }],
     ['a code push over a proven commit counts as prose', { docs: (o) => planDocsOnly({ ...o, allow: () => true }) }],
+    ['an apply\'s notes skip with no record check', { docs: (o) => { const p = planDocsOnly(o); return p && { ...p, records: false }; } }],
+    ['prose asks for the record checks', { docs: (o) => { const p = planDocsOnly(o); return p && { ...p, records: true }; } }],
+    ['a staged migration counts as a note', { docs: (o) => planDocsOnly({ ...o, allow: (f) => isDocs(o.served)(f) || /^supabase\//.test(f) || isNote(f) }) }],
     ['prose over a commit nothing proved skips', { docs: (o) => planDocsOnly({ ...o, base: { list: '/actions/workflows/smoke.yml/runs?per_page=30', rules: PREVIOUS_RULES.filter(([n]) => n !== 'finished green') } }) }],
     ['a failed read of the runs in flight is waited on', { inFlight: (o) => { try { return releasesInFlight(o); } catch { return [{ id: 0, branch: '?', status: 'unread' }]; } } }],
     ['the wait has no end', { waitMax: Infinity }],
     ['a main push does not look again for its proof after the wait', { read: () => null }],
   ];
   for (const [label, o] of planMutants) caught(label, allOk(planChecks(o)));
-  const total = planted.length + gateMutants.length + deployMutants.length + planMutants.length;
+  const recordMutants = [
+    ['a red record check passes', (o) => { records(o); return 0; }],
+    ['the last record check is not run', (o) => records({ ...o, files: RECORD_CHECKS.slice(0, -1) })],
+    ['the first red one ends it', (o) => { let red = false; return records({ ...o, run: (f) => (red ? 0 : (red = o.run(f) !== 0) ? 1 : 0) }); }],
+  ];
+  for (const [label, impl] of recordMutants) caught(label, allOk(recordChecks(impl)));
+  const total = recordMutants.length + planted.length + gateMutants.length + deployMutants.length + planMutants.length;
   console.log(fails.length || missed.length
     ? `\nrelease-proven --selftest: ${fails.length} check(s) failed, ${missed.length} mutant(s) missed`
-    : `\nrelease-proven --selftest: ${checks({ provedBy, decide }).length + GATES.length + DEPLOYS.length + planChecks().length} checks green, ${total}/${total} mutants caught`);
+    : `\nrelease-proven --selftest: ${checks({ provedBy, decide }).length + GATES.length + DEPLOYS.length + planChecks().length + recordChecks(records).length} checks green, ${total}/${total} mutants caught`);
   return fails.length || missed.length ? 1 : 0;
 }
 
-/* ── the three jobs ── */
+/* ── the record checks ── */
+/** Every record check, one after another, each one's output shown; 1 when any is red (or could not run: exit 2). */
+function records({ files = RECORD_CHECKS, run: go = (f) => spawnSync(process.execPath, [f], { cwd: ROOT, stdio: 'inherit' }).status, log = console.log } = {}) {
+  const red = files.filter((f) => { log(`\n── ${f}`); return go(f) !== 0; });
+  log(red.length ? `\nrecord checks: RED (${red.join(', ')})` : `\nrecord checks: ${files.length} green`);
+  return red.length ? 1 : 0;
+}
+function recordChecks(impl) {
+  const go = (bad) => { const ran = []; const code = impl({ run: (f) => { ran.push(f); return bad.includes(f) ? 1 : 0; }, log: () => {} }); return { code, ran: ran.join() }; };
+  const all = RECORD_CHECKS.join();
+  return [
+    [go([]).code === 0 && go([]).ran === all, 'every record check runs, and all green is green'],
+    ...RECORD_CHECKS.map((f) => [go([f]).code === 1 && go([f]).ran === all, `${f} red is red, and the others still run`]),
+  ];
+}
+
+/* ── the jobs ── */
 const out = (env, line) => { if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${line}\n`); };
 
 async function served() {
@@ -377,11 +409,12 @@ async function main(argv) {
   const env = process.env;
   if (argv.includes('--gate')) return gate(env);
   if (argv.includes('--deploy')) return deploy(env);
+  if (argv.includes('--records')) return records();
   const d = env.GITHUB_ACTIONS === 'true'
     ? plan(env, { get: githubReader(env), served: await served(), log: (l) => console.log(l) })
     : plan(env);
   console.log(`release-proven: ${d.why}`);
-  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `proven=${d.proven ? 'true' : 'false'}\n`);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `proven=${d.proven ? 'true' : 'false'}\nrecords=${d.records ? 'true' : 'false'}\n`);
   out(env, `release-proven: ${d.why}`);
   return 0;
 }
